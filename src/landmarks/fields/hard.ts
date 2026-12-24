@@ -39,7 +39,9 @@ export class Ground {
     this.crowd = new Neighbors(this.people, p, d.y, at); this.net = screen(d, p.mound - 2.1);
     const flat = (x: number, z: number) => W.surface(x, z).y + 0.03;
     const venue: Venue = {
-      ...BARE, place: `field:${p.id}`, d, flat, base: p.base, mound: p.mound, speed: p.speed, wall: lineAt(p, 0), outline: () => Array.from({ length: 13 }, (_, i) => lineSpot(p, (-45 + 7.5 * i) * D)), modes: p.games.filter((q) => q !== 'sixteen') as Venue['modes'], ask: `At the plate, ${p.name}`,
+      ...BARE, place: `field:${p.id}`, d, flat,
+      // Over the heads of the neighbors, if there are some.
+      title: (tall) => (tall ? { eye: [-5, -17.5, 2.9], at: [0.4, -1, 1.5], fov: 54 } : { eye: [-5.2, -16.6, 2.9], at: [10, 5.4, 1.2], fov: 48 }), base: p.base, mound: p.mound, speed: p.speed, wall: lineAt(p, 0), outline: () => Array.from({ length: 13 }, (_, i) => lineSpot(p, (-45 + 7.5 * i) * D)), modes: p.games.filter((q) => q !== 'sixteen') as Venue['modes'], ask: `At the plate, ${p.name}`,
       rules: (w) => new Yard(W, p, d, !!w), echo: [], radio: PARK, crowd: this.crowd, screen: (on) => { this.net.visible = on; },
       // Not beyond the pennants.
       short: (x, z) => { const [f, r] = back(d, x, z), l = hypot(f, r), a = max(-45 * D, min(45 * D, atan2(r, max(0.1, f)))), most = lineAt(p, a) - 0.4; return l <= most ? [x, z] : ahead(d, cos(a) * min(l, most), sin(a) * min(l, most)); },

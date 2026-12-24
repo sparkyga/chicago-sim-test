@@ -30,7 +30,6 @@ const WAY: Key = key('KeyE', 'E', 'Pack up'), VIEW: Key = key('KeyV', 'V', 'View
 const { sin, cos, exp, min, max, hypot, PI, abs } = Math;
 const clamp = (v: number, a: number, b: number) => min(b, max(a, v)), ease = (t: number) => { const k = clamp(t, 0, 1); return k * k * (3 - 2 * k); };
 const UP = new THREE.Vector3(0, 1, 0);
-const GHOST = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
 
 /** What decides who bites, read from the sky over the player. */
 export function outside(g: Game, water: Water): Env {
@@ -190,7 +189,6 @@ class Fishing {
     this.angler = null;
     this.pay();
     this.drop();
-    this.behead(false);
     this.rod.mesh.removeFromParent(); this.rod.mesh.geometry.dispose(); (this.rod.mesh.material as THREE.Material).dispose();
     if (this.jumper) scrap(this.jumper);
     this.jumper = this.jumps = null; this.leap = this.hop = this.guest = null;
@@ -326,7 +324,7 @@ class Fishing {
       case 'cast': cast(L, Date.now()); g.store.touch(); this.from.copy(this.end); audio.hiss(900, 1.2, 0.13, 0.3, 0, 0.06, 'bandpass', 2600); audio.hiss(4200, 2.2, 0.05, a.flight, 0.12, 0.05, 'bandpass', 5200); break;
       case 'plop': this.shoal.lure(x, z); this.splash(x, z, 0.12); audio.tone(520, 0.07, 0.1, 'sine', 0, 0.004, 210); audio.hiss(1500, 0.7, 0.05, 0.13); break;
       case 'nibble': this.shoal.ring(x, z, 0.45, 0.9); audio.tone(760, 0.05, 0.05, 'sine', 0, 0.003, 480); audio.hiss(1900, 1.5, 0.05, 0.03, 0, 0.002); break;
-      case 'bite': this.splash(x, z, 0.1); this.shoal.ring(x, z, 1.1); audio.tone(400, 0.17, 0.17, 'sine', 0, 0.004, 120); audio.hiss(900, 0.8, 0.09, 0.2); navigator.vibrate?.(30); if (L.landed < 5) gauge.say(L.landed < 2 ? (g.hud.touch ? 'Tap Strike' : 'Press Space') : 'Strike', 0.9); break;
+      case 'bite': this.splash(x, z, 0.1); this.shoal.ring(x, z, 1.1); audio.tone(400, 0.17, 0.17, 'sine', 0, 0.004, 120); audio.hiss(900, 0.8, 0.09, 0.2); navigator.vibrate?.(30); if (L.landed < 5) gauge.say(L.landed < 2 ? g.hud.how('Press Space', 'Tap Strike') : 'Strike', 0.9); break;
       case 'hook': gauge.hush(); this.guest = null; this.stance.jerk(); if (a.fish && a.fish.hook === 1) audio.tone(1180, 0.05, 0.1, 'triangle', 0.02, 0.002, 1500); this.splash(x, z, 0.25); audio.hiss(2600, 2, 0.09, 0.14, 0, 0.004, 'bandpass', 4200); audio.play('splash', 0.16); break;
       case 'early': gauge.say('Too early'); this.stance.jerk(); this.bounce = { t: 1, k: 2 }; audio.hiss(1400, 1, 0.07, 0.14, 0, 0.004, 'bandpass', 2600); audio.tone(560, 0.05, 0.06, 'sine', 0, 0.003, 300); this.splash(x, z, 0.08); break;
       case 'late': gauge.say('Too late'); this.shy(); this.shoal.ring(x, z, 0.8); audio.tone(300, 0.05, 0.16, 'sine', 0, 0.01, 200); break;
@@ -370,8 +368,8 @@ class Fishing {
     g.progress.gain(o.xp);
     for (const m of o.marks) {
       const r = RODS.find((k) => k.need === m);
-      if (r) g.hud.say(`New rod: ${r.name}. ${g.hud.touch ? 'Tap Rod to change.' : 'C changes rods.'}`, 7);
-      for (const [, , items] of SLOTS) for (const i of items) if (i.need?.fish === m) g.hud.say(`New in Look: ${i.name}.${g.hud.touch ? '' : ' Press L.'}`, 7);
+      if (r) g.hud.say(`New rod: ${r.name}. ${g.hud.how('C changes rods.', 'Tap Rod to change.')}`, 7);
+      for (const [, , items] of SLOTS) for (const i of items) if (i.need?.fish === m) g.hud.say(`New in Look: ${i.name}.${g.hud.how(' Press L.', '')}`, 7);
     }
     if (o.marks.length) audio.play('level', 0.7);
     if (o.fish) g.quests.complete('fish1');
@@ -416,7 +414,7 @@ class Fishing {
 
   /** Help in the corner of the eye, and the arc. */
   private show(dt: number, a: Angler) {
-    const { gauge } = this, L = this.log, green = L.landed < 4, btn = this.g.hud.touch ? 'Cast' : 'Space';
+    const { gauge } = this, L = this.log, green = L.landed < 4, btn = this.g.hud.how('Space', 'Cast');
     switch (a.phase) {
       case 'ready': gauge.idle(); gauge.help(L.casts < 4 ? (this.span ? `Hold ${btn}, then let go` : 'Face the water') : L.landed < 10 && this.shoal.spots.some((s) => s.who && !s.gone && !s.off && s.t > 1) ? 'Cast beside the shadow' : ''); break;
       case 'load': gauge.cast(a.power); gauge.help(a.aim ? `${Math.round((a.aim * 3.28084) / 5) * 5} ft` : ''); break;
@@ -424,7 +422,7 @@ class Fishing {
       case 'fight': {
         const f = a.fish!, heavy = f.what.lb > 0.8, still = f.move.name === 'sulk';
         gauge.fight(a.tension, a.limit, a.strain, clamp(f.side / 0.62, -1, 1), f.dir, still);
-        gauge.help(L.landed > 9 ? '' : a.tension > a.limit * 0.92 || f.move.name === 'jump' ? (green ? `Let go of ${this.g.hud.touch ? 'Reel' : 'Space'}` : 'Give line') : !a.reeling && a.tension < 0.25 ? 'Reel' : heavy && still ? 'Lean to move it' : heavy && f.age > 1.5 ? `Lean ${f.dir > 0 ? 'left' : 'right'}${this.g.hud.touch ? '' : f.dir > 0 ? ' (A)' : ' (D)'}` : green ? `Hold ${this.g.hud.touch ? 'Reel' : 'Space'}` : '');
+        gauge.help(L.landed > 9 ? '' : a.tension > a.limit * 0.92 || f.move.name === 'jump' ? (green ? `Let go of ${this.g.hud.how('Space', 'Reel')}` : 'Give line') : !a.reeling && a.tension < 0.25 ? 'Reel' : heavy && still ? 'Lean to move it' : heavy && f.age > 1.5 ? `Lean ${f.dir > 0 ? 'left' : 'right'}${this.g.hud.touch ? '' : f.dir > 0 ? ` (${this.g.hud.name('KeyA', 'A')})` : ` (${this.g.hud.name('KeyD', 'D')})`}` : green ? `Hold ${this.g.hud.how('Space', 'Reel')}` : '');
         break;
       }
       default: gauge.idle(); gauge.help('');
@@ -449,25 +447,18 @@ class Fishing {
   /** 0 deep down, 1 at the surface: tired fish and fish near the angler come up. */
   private risen(a: Angler) { const f = a.fish; return f ? max(ease((0.4 - f.energy) / 0.3), ease((this.near + 4.5 - a.dist) / 3)) : 0; }
 
-  /** Seen from inside, the head is in the way. It keeps its shadow. */
-  private behead(on: boolean) {
-    const head = this.g.avatar.part('head');
-    head.traverse((o) => { if (o instanceof THREE.Mesh) { o.userData.mat ??= o.material; o.material = on ? GHOST : o.userData.mat; } });
-  }
-
   /** Camera over the right shoulder, or through the eyes. */
-  private view(dt: number) {
+  private view(dt: number): true | 'own' {
     const { g } = this, P = g.player, S = g.stage, a = this.angler!, [x, y, z] = this.base(), look = g.input.held('KeyZ');
     // A little closer to a bobber or a fish far out, so that one sees it go under.
     const out = a.dist - this.near, zoom = look ? 24 - g.settings.fov : a.phase === 'fight' ? -clamp((out - 3) * 1.7, 0, this.first ? 8 : 15) : a.phase === 'wait' ? -clamp((out - 1) * 1.5, 0, this.first ? 10 : 15) : 0;
     if (abs(S.zoom - zoom) > 0.05) { S.zoom += (zoom - S.zoom) * (1 - exp(-(look || S.zoom < -20 ? 9 : a.phase === 'wait' ? 1.1 : 2) * dt)); S.lens(); }
-    this.behead(this.first);
     // Nobody lifts a snapping turtle. This one is met at eye level, from the water.
     if (a.phase === 'land' && this.what?.kind?.id === 'snapper' && this.fish) {
       const o = this.fish.position, s = sin(this.aim), c = cos(this.aim), cx = o.x - s * 1.02 + c * 0.48, cz = o.z - c * 1.02 - s * 0.48;
       if (wet(g.world, cx, cz)) { S.camera.position.set(cx, this.sea + 0.44, cz); S.camera.lookAt(o.x, this.sea - 0.13, o.z); g.rig.cut(); return true; }
     }
-    if (this.first) { const c = cos(P.pitch) * (0.17 - 0.13 * this.stance.now.one); g.rig.first(x - sin(P.yaw) * c, y + 1.6 + sin(P.pitch) * 0.1, z - cos(P.yaw) * c, P.yaw, P.pitch); return true; }
+    if (this.first) { const c = cos(P.pitch) * (0.17 - 0.13 * this.stance.now.one); g.rig.first(x - sin(P.yaw) * c, y + 1.6 + sin(P.pitch) * 0.1, z - cos(P.yaw) * c, P.yaw, P.pitch); return 'own'; }
     const tall = innerHeight > innerWidth, close = a.phase === 'land' && this.what?.kind?.id !== 'snapper' ? (this.stance.now.two > 0.5 ? 2.6 : 2.05) : tall ? 3.7 : 3.3, side = this.boat ? -0.95 : tall ? 0.42 : 0.72; // the flag of the motorboat stands on the right
     // Aim lower, just as far as it takes to keep what is held up above the card, whatever the screen.
     const held = max(this.stance.now.one, this.stance.now.two), L = this.long;

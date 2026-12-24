@@ -11,7 +11,7 @@ import type { Crew, Fielder } from './crew';
 import { ball as ballShape, dye, GOLD, snowy, Trail, Words } from './cues';
 import { Eye, type Shot } from './eye';
 import { carry, FEET, halved, MPH, STEP, step, tamed, type Ball } from './flight';
-import { frame } from './frame';
+import { frame, own } from './frame';
 import { DOTS, overhead } from './picture';
 import { ahead, back, BIGGER, Plate, type Outcome } from './plate';
 import { Radio } from './radio';
@@ -112,9 +112,9 @@ export class Batting {
   // ------------------------------------------------------------------ round --
   start(mode: Mode) {
     if (!this.on && !this.g.claims.take(this.V.place, 'batting')) return; // the place is busy with something else
-    const { g, V } = this, P = g.player, v = g.garage.current, [mx, mz] = this.from(9, 0), fresh = !this.on, small = g.hud.touch;
+    const { g, V } = this, P = g.player, fresh = !this.on, small = g.hud.touch;
     // No jetpack on the back, and no bicycle between the pitcher and the plate.
-    if (v && (g.garage.riding || hypot(v.x - mx, v.z - mz) < 17)) g.garage.forget();
+    g.garage.makeRoom((x, z) => { const [f, r] = back(V.d, x, z); return hypot(f - V.wall / 2, r) - 0.62 * V.wall; });
     if (fresh) {
       this.act.why = g.hud.how('Finish the round first, or leave it with E', 'Finish the round first, or tap Leave');
       this.on = true; this.broken = false; this.foot = g.store.data.camera.foot; this.first = this.told = false; this.hinted = 0;
@@ -131,7 +131,7 @@ export class Batting {
     this.act.title = r.title; this.act.game = r.id;
     this.drop(); V.boards.show(r.view()); this.field(mode); this.crew.reset(); this.words.clear();
     if (mode === 'practice') V.stands.close(); else V.stands.open(small || g.settings.viewRadius < 400, V.crowd.fans);
-    this.plate.assist = r.assist; this.plate.blind = 0; this.plate.even = r.even; this.plate.speed = V.speed;
+    this.plate.assist = r.assist; this.plate.blind = 0; this.plate.even = r.even; this.plate.speed = V.speed; this.plate.brisk = mode === 'derby';
     if (mode === 'practice') { this.go('ready'); this.wait = fresh ? 1.2 : 0.7; if (!fresh) this.eye.cut(); } else { this.go('title'); this.eye.cut(); this.headline(1, r.title, r.under, 0.12, 3); }
     V.begin?.(mode, this.white);
     // Once through the numbers now, so that the first hit does not have to wait for them.
@@ -212,7 +212,7 @@ export class Batting {
   /** The seats fill, the title is read. */
   private titles(ago: number | null) {
     if (this.t < 3 && !(ago !== null && this.t > 0.6)) return;
-    this.words.clear(1); this.words.clear(2);
+    this.words.clear(1); this.words.clear(2); if (this.V.title) this.eye.cut();
     if (this.round!.mode === 'derby') { this.go('run'); this.beat = 1.4; } else { this.go('ready'); this.wait = 1.6; this.introduce(); }
   }
   /** Who throws now, in a game. */
@@ -297,7 +297,7 @@ export class Batting {
   /** Words about the swing stand in the lower third beside the plate, on the side where nobody stands: clear of ball, batter, buttons and messages. */
   private below(text: string, seconds: number, size: number) { const t = this.g.hud.touch, tall = innerWidth < innerHeight; this.words.on(0, text, this.first || tall ? 0.5 : 0.5 + 0.13 * this.plate.side, t ? (tall ? 0.60 : 0.66) : min(0.785, 1 - 135 / innerHeight), seconds, t ? size * 0.8 : size); }
   /** Two lines, a large one and what goes with it. */
-  private headline(i: number, a: string, b: string, y: number, seconds: number) { const t = this.g.hud.touch, big = t ? 38 : 64, less = t ? (b.length > 30 ? 15 : 18) : 24; this.words.on(i, a, 0.5, y + (t ? 0.02 : 0), seconds, big); this.words.on(i + 1, b, 0.5, y + (t ? 0.02 : 0) + (big * 0.62 + less * 0.95) / innerHeight, seconds, less); }
+  private headline(i: number, a: string, b: string, y: number, seconds: number) { const t = this.g.hud.touch, big = t ? 38 : 64, less = t ? (b.length > 30 ? 15 : 18) : 24; this.words.on(i, a, 0.5, this.words.high(y), seconds, big); this.words.on(i + 1, b, 0.5, this.words.high(y) + (big * 0.62 + less * 0.95) / innerHeight, seconds, less); }
   private verdict(o: Outcome, more = '') { this.below(o.word + more, o.kind === 'miss' ? 1.3 : 1.15, 32); }
 
   /** Follow a copy of the ball over the field at once, for the cameras and the fielders. */
@@ -360,7 +360,7 @@ export class Batting {
   private judge(f: Fly) {
     const P = f.park, b = f.ball, rest = b.state === 'rest', since = f.t - f.landed, derby = this.round!.mode === 'derby', { words } = this;
     if (P.homer) {
-      if (!f.feet && (f.touched || rest)) { f.feet = max(Math.round(f.far * FEET), f.where ? 0 : Math.round(this.V.wall * FEET)); if (!derby) words.at(1, `${f.feet} ft`, b.x, b.y + 1.5, b.z, 2.4, 46, true); else words.on(1, `${f.feet} ft`, 0.5, 0.2, 1.5, 44); }
+      if (!f.feet && (f.touched || rest)) { f.feet = max(Math.round(f.far * FEET), f.where ? 0 : Math.round(this.V.wall * FEET)); if (!derby) words.at(1, `${f.feet} ft`, b.x, b.y + 1.5, b.z, 2.4, 46, true); else words.on(1, `${f.feet} ft`, 0.5, words.high(0.18), 1.5, 44); }
       if (rest || (f.touched && since > (P.street && this.cutTo ? 1.6 : 0.45)) || f.t > 9.5) this.homer(f);
       return;
     }
@@ -492,7 +492,7 @@ export class Batting {
       if (f.long && !f.homer && !f.touched && f.t > 0.6) S.put(3 + i, f.x, V.flat(f.x, f.z) + 0.05, f.z, 1.3, 0.55 * soft(0.6, 1.1, f.t));
     });
   }
-  private pose(dt: number) { this.plate.first = this.first && this.phase !== 'over'; this.plate.pose(this.still > 0 ? 0 : this.slow > 0 ? dt * 0.3 : dt); }
+  private pose(dt: number) { this.plate.first = this.first && this.phase !== 'over'; own(this.first && (this.phase === 'pitch' || this.phase === 'play' || this.phase === 'run')); this.plate.pose(this.still > 0 ? 0 : this.slow > 0 ? dt * 0.3 : dt); }
   private view(dt: number, cam: THREE.PerspectiveCamera) {
     const { plate, phase, latest } = this, s: Scene = { phase, t: this.t, side: plate.side, first: this.first && phase !== 'over', eyes: plate.eyes(), gaze: this.first ? plate.gaze() : null, fly: latest?.on ? latest : null, cut: this.cutTo, small: this.g.hud.touch || innerHeight < 500 };
     this.eye.go(shot(this.V, s, cam.aspect), dt * (this.still > 0 ? 0.25 : this.slow > 0 ? 0.5 : 1), cam, this.cutTo ? undefined : this.V.flat);
