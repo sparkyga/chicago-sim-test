@@ -6,6 +6,7 @@ import { Claims, PLACE } from '../../src/game/claims';
 import { dark, later } from '../../src/game/news';
 import { seen } from '../../src/game/seen';
 import { QUESTS } from '../../src/game/quests';
+import { lantern } from './lantern';
 import { Cues, lean, show } from '../../src/landmarks/shows/cues';
 import { inRing } from '../../src/world/collision';
 import { HOME } from '../../src/landmarks/wrigley/plan';
@@ -145,6 +146,10 @@ const spot = [P.x, P.z], seat = () => ({ x: spot[0], y: W.surface(...spot).y, z:
   const bat = {}; C.take('wrigley', 'opera'); s.run(0.2); bat.hidden = prompt() !== 'Step up to the plate'; C.give('wrigley', 'opera'); s.run(0.2); bat.offered = prompt() === 'Step up to the plate'; s.tap('KeyE'); s.run(1); bat.mine = C.by('wrigley') === 'batting' && !C.take('wrigley', 'opera'); s.tap('KeyE'); s.run(0.2); bat.back = !G.act && C.by('wrigley') === null;
   s.run(0.3); s.tap('KeyE'); s.run(1); const on = C.by('wrigley'); G.goTo(HOME.x, HOME.z); s.frame(); bat.teleport = on === 'batting' && C.by('wrigley') === null; await s.go(HOME.x, HOME.z);
   t.ok(Object.values(bat).every(Boolean), `batting practice takes the ballpark, and makes way for others ${JSON.stringify(bat)}`);
+  // The lawn chair of "Dibs", from where the wind left it.
+  delete store.data.quests.dibs; await s.go(-979.6, -2701.5); await s.put(-979.6, -2700.6, 0); s.run(0.5); const chair = {}; C.take('newport', 'july'); s.run(0.2); chair.hidden = prompt() !== 'Pick up the lawn chair'; C.give('newport', 'july'); s.run(0.2); chair.offered = prompt() === 'Pick up the lawn chair';
+  s.tap('KeyE'); s.run(0.5); chair.held = C.by('newport') === 'dibs' && !!G.avatar.carrying; s.hold(['KeyS'], 1); s.tap('KeyE'); s.run(0.3); chair.down = C.by('newport') === null && !G.avatar.carrying;
+  t.ok(Object.values(chair).every(Boolean), `so does whoever carries the lawn chair ${JSON.stringify(chair)}`);
 }
 
 // ---------------------------------------------------------------- who may call
@@ -177,6 +182,15 @@ const spot = [P.x, P.z], seat = () => ({ x: spot[0], y: W.surface(...spot).y, z:
   settings.weather = 'rain'; r = await answer({ snow: true, night: true }, 'Digit1'); const both = [settings.time, settings.weather]; G.daylight(); t.ok(r[0] && both.join() === 'night,snow' && settings.time === 'live' && settings.weather === 'rain', `both at once: ${asked.at(-1)[2]}`); settings.weather = 'live';
   G.daylight(); t.ok(settings.time === 'noon', 'and N still switches to daylight'); G.daylight();
   stage.conditions.time = new Date('2026-06-21T22:30:00-05:00'); r = await answer({ night: true }); t.ok(r[0] === true && r[1] === 0 && dark(G), 'at night nobody asks');
+}
+
+// ---------------------------------------------------------------- the example of docs/building.md, played
+{
+  lantern(G); stage.conditions.time = new Date('2026-06-21T15:40:00-05:00'); settings.time = 'live'; said.length = 0;
+  await s.go(1290, -2380); await s.put(1290, -2380, 0.4); s.run(0.5); const l = prompt(); s.tap('KeyE'); s.tap('Digit1'); for (let i = 0; i < 20 && !G.act; i++) { s.frame(); await pause(); }
+  const on = G.act?.title, held = G.claims.by('sheet'), usual = cam.fov; s.run(8); const near = cam.fov; s.run(9);
+  t.ok(l === 'Sit down' && on === 'Light on a sheet' && held === 'vera' && near < usual - 20 && !G.act && G.claims.by('sheet') === null && G.quests.has('lantern') && said.filter((x) => x.startsWith('Vera')).length === 2, `the example plays: ${said.join(' | ')}`);
+  settings.time = 'live';
 }
 
 // ---------------------------------------------------------------- cost of all this in a frame

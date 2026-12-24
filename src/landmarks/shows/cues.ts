@@ -36,7 +36,9 @@ export class Cues {
 }
 
 /** A seat, and what is shown to whoever sits there. */
-export type Showing = Omit<Seat, 'done'> & {
+export type Showing = Omit<Seat, 'done' | 'view'> & {
+  /** As in a `Seat`, with the seconds of the show. */
+  view?: (dt: number, cam: THREE.PerspectiveCamera, t: number) => boolean;
   cues?: Cue[];
   /** Seconds. After that the player stands up by themselves, unless `stay`. */
   length: number;
@@ -46,7 +48,7 @@ export type Showing = Omit<Seat, 'done'> & {
   done?: (full: boolean) => void;
 };
 
-/** Sit down (`sit` of shows/kit.ts) and be shown something. It goes on only while the player sits there with no menu open. All times that `update`
+/** Sit down (`sit` of shows/kit.ts) and be shown something. It goes on only while the player sits there with no menu open. All times that `update`, `view`
  *  and `pose` get are those of the show. In first person the camera is at the sitter's eyes; `view` may add a `lean`, or place the camera itself.
  *  The act that comes back also has the `cues`, to skip in them. */
 export function show(g: Game, s: Showing): Act & { cues: Cues } {
@@ -62,7 +64,7 @@ export function show(g: Game, s: Showing): Act & { cues: Cues } {
     },
     pose: s.pose && (() => s.pose!(cues.t)),
     view: (dt, cam) => {
-      own = !!s.view?.(dt, cam);
+      own = !!s.view?.(dt, cam, cues.t);
       if (own || !g.first) return own;
       g.rig.first(P.x, P.eyeY, P.z, P.yaw, P.pitch);
       return true;

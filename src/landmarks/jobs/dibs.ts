@@ -53,7 +53,9 @@ export function dibs(g: Game) {
   };
   const show = () => { if (!o) { o = chair(); o.rotation.order = 'YXZ'; g.stage.scene.add(o); } };
   const hide = () => { if (o) { g.stage.scene.remove(o); free(o); o = null; } solidAt(false); };
-  const drop = () => { if (state !== 'held') return; g.avatar.carrying = null; };
+  const drop = () => { if (state !== 'held') return; g.avatar.carrying = null; g.claims.give('newport', ID); };
+  /** Free to use the chair: on foot, and nothing else is going on in the street. */
+  const able = () => g.garage.walking && !g.act && g.claims.free('newport', ID);
   const reset = () => { drop(); if (state !== 'home') state = 'blown'; solidAt(false); };
 
   g.sites.add({ id: 'job-dibs', x: SPOT.x, z: SPOT.z, r: 150, build() {
@@ -87,7 +89,7 @@ export function dibs(g: Game) {
     return B.built({ extra: [card, snow], update(dt, dist) {
       if ((look -= dt) < 0) { look = 0.7; snow.visible = g.stage.conditions.snowCover > 0.22; }
       if (dist > 60) return;
-      const P = g.player, d = Math.hypot(P.x - SPOT.x, P.z - SPOT.z), [nx, , nz] = B.world(cx, 0, cz), dn = Math.hypot(P.x - nx, P.z - nz), idle = g.garage.walking && !g.act;
+      const P = g.player, d = Math.hypot(P.x - SPOT.x, P.z - SPOT.z), [nx, , nz] = B.world(cx, 0, cz), dn = Math.hypot(P.x - nx, P.z - nz), idle = able();
       if (state === 'held' && d < 2.9 && idle) g.prompts.offer({ label: 'Put the chair down', dist: 0.2, act: () => {
         drop();
         state = 'home'; at.set(SPOT.x - 0.1, W.surface(SPOT.x - 0.1, SPOT.z).y, SPOT.z); turn.a = -Math.PI / 2 + 0.12; turn.tip = 0;
@@ -145,7 +147,8 @@ export function dibs(g: Game) {
     }
     if (state === 'home') return;
     if (state === 'blown' && (rattle -= dt) < 0) { rattle = 2.5 + Math.random() * 3.5; const v = audio.near(at.x, at.z, 26); if (v > 0.01) for (let i = 0; i < 3; i++) audio.tone(1500 + Math.random() * 900, 0.05 * v, 0.07, 'triangle', i * 0.09 + Math.random() * 0.03); }
-    if (idle && d < 2.1 && Math.abs(P.y - at.y) < 1.5) g.prompts.offer({ label: 'Pick up the lawn chair', dist: d, act: () => {
+    if (able() && d < 2.1 && Math.abs(P.y - at.y) < 1.5) g.prompts.offer({ label: 'Pick up the lawn chair', dist: d, act: () => {
+      if (!g.claims.take('newport', ID)) return;
       state = 'held'; bob = 0;
       solidAt(false);
       g.avatar.carrying = [[0.36, 1.0, 0.27], [0.36, 1.0, -0.27]];

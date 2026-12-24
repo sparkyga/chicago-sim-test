@@ -79,14 +79,13 @@ function sing(text: string, v: Voice, level: number, most = Infinity): { seconds
   mouth.frequency.value = colour(notes[0].open);
   const peak = PEAK * ((v.wave && SOFT[v.wave]) ?? 1);
   knob.gain.value = level;
-  for (const n of notes) {
-    const t = t0 + n.at * k, l = n.long * k;
+  for (let i = 0; i < notes.length; i++) {
+    const n = notes[i], t = t0 + n.at * k, l = n.long * k, next = notes[i + 1], rest = !next || next.at - n.at - n.long > 0.09; // tones run into each other, but not across a breath
     o.frequency.setTargetAtTime(hz * n.from, t, 0.012); o.frequency.setTargetAtTime(hz * n.to, t + l * 0.3, l * 0.28);
     mouth.frequency.setTargetAtTime(colour(n.open), t, 0.025);
-    env.gain.setTargetAtTime(peak * n.loud, t, 0.018); env.gain.setTargetAtTime(peak * n.loud * 0.1, t + l * 0.62, 0.03);
+    env.gain.setTargetAtTime(peak * n.loud, t, 0.018); env.gain.setTargetAtTime(rest ? 0 : peak * n.loud * 0.12, t + l * (rest ? 0.75 : 0.62), 0.03);
   }
   const over = t0 + long;
-  env.gain.setTargetAtTime(0, over - 0.08, 0.025);
   o.connect(env).connect(mouth);
   let tail: AudioNode = mouth;
   if (rough) {
@@ -108,7 +107,7 @@ export function murmur(text: string, v: Voice, level = 1): number { return sing(
 /** How far one hears somebody talk, in metres. */
 const EAR = 24;
 /** Lines from a place, until they are over: they fade when the player walks off. */
-const lines: { knob: GainNode; at: [number, number]; until: number; near: number }[] = [];
+const lines: { knob: GainNode; at: readonly [number, number]; until: number; near: number }[] = [];
 let follows: Game | null = null;
 function follow() {
   for (let i = lines.length - 1; i >= 0; i--) {
@@ -122,7 +121,7 @@ export const reading = (text: string) => Math.max(2.4, 1.2 + 0.055 * text.length
 
 /** Somebody speaks: the line on the screen, and a murmur that is quieter from farther away. At most two short sentences.
  *  Gives the seconds the line stays, for whatever comes next. */
-export function talk(g: Game, who: string, text: string, v: Voice, at?: [x: number, z: number]): number {
+export function talk(g: Game, who: string, text: string, v: Voice, at?: readonly [x: number, z: number]): number {
   const s = reading(text);
   g.hud.line(who, text, s);
   const near = at ? audio.near(at[0], at[1], EAR) : 1, { knob } = sing(text, v, near, s - 0.3);
