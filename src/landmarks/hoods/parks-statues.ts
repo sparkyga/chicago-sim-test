@@ -196,7 +196,19 @@ function sheridan(k: Kit) {
 }
 function taper2(p: Place, y0: number, y1: number, a: [number, number], b: [number, number], color: number) { const D = p.draw; for (const s of [1, -1]) { D.quad([-a[0] * s, y0, a[1] * s], [a[0] * s, y0, a[1] * s], [b[0] * s, y1, b[1] * s], [-b[0] * s, y1, b[1] * s], color, CUT); D.quad([a[0] * s, y0, a[1] * s], [a[0] * s, y0, -a[1] * s], [b[0] * s, y1, -b[1] * s], [b[0] * s, y1, b[1] * s], color, CUT); } p.block([[-a[0], -a[1]], [a[0], -a[1]], [a[0], a[1]], [-a[0], a[1]]], y0, y1); }
 
+/** Charitas, 1922 by Ida McClelland Stout, eight feet tall: a woman with a small child on her shoulder and a baby asleep in the crook of her arm. It was made for the sanitarium that is a theater now. Stands on its old base; the base is guessed. */
+function charitas(k: Kit) {
+  const p = k.at(1645, -732, 2.2), D = p.draw, st = 0xc2b8a6, b = foot(p, 1.5), K = 1.4; D.cyl(0, 0, b - 0.2, 0.22, 1.7, 1.66, 24, 0xb3aa9a, CUT); D.cyl(0, 0, 0.22, 0.4, 1.1, 0.98, 24, st, CUT); D.cyl(0, 0, 0.4, 1.0, 0.86, 0.82, 24, st, CUT); D.cyl(0, 0, 1.0, 1.12, 0.94, 0.94, 24, 0xcdc3b1, CUT); p.post(0, 0, 0.95, b, 1.1); p.post(0, 0, 0.45, 1.1, 3.6); p.board(0.8, 0.18, words('CHARITAS', '#5f564a'), 0.885, 0.72, 0, { px: 170, cut: true });
+  k.slow('charitas', p, function* (p) {
+    const D = p.draw, Q = scale(K); p.frame(0, 1.12, 0); const c = clay(0.036, 0.04), j = body(c, K, { woman: true, hips: [0, 0.98, 0], chest: [-0.01, 1.46, 0], look: [-0.25, 0.12], rf: [0.05, 0, 0.09], lf: [-0.03, 0, -0.09], rh: [0.12, 1.62, 0.3], re: [0.2, -0.6, 1], lh: [0.2, 1.16, -0.02], le: [-0.2, -0.6, -1] });
+    const rows: V[][] = []; for (const [y, r] of [[1.36, 0.14], [1.08, 0.15], [0.78, 0.2], [0.4, 0.22], [0.03, 0.27]]) rows.push(Array.from({ length: 21 }, (_, i) => { const a = (PI * 2 * i) / 20, f = 1 + 0.09 * Math.cos(i * 2.5) * (1.4 - y); return Q(Math.cos(a) * r * f, y, Math.sin(a) * r * f); })); c.cloth(rows, 0.07, 0.02);
+    // The child on the right shoulder, the baby in the left arm.
+    c.egg(Q(0.0, 1.74, 0.24), [0.13, 0.19, 0.13]); c.egg(Q(0.03, 1.98, 0.2), [0.115, 0.13, 0.11]); for (const s of [0.17, 0.3]) c.limb([Q(0.03, 1.64, s), Q(0.17, 1.6, s), Q(0.19, 1.42, s)], [0.07, 0.06, 0.045]); c.limb([Q(0.02, 1.84, 0.14), Q(0.06, 1.8, 0.05)], [0.05, 0.04]); c.egg(Q(0.16, 1.24, -0.12), [0.13, 0.12, 0.27]); c.egg(Q(0.15, 1.31, -0.29), [0.1, 0.1, 0.1]);
+    yield* c.skin(D, 0, 0, tint(GREEN, 2.7)); yield* face(D, K, j, blend(...GREEN, 0.8), 0, curls(26, 0.024), { woman: true, cell: CELL });
+  });
+}
+
 export function statues(g: Game) {
-  const all: [string, number, number, number, (k: Kit) => void][] = [['altgeld', 1034, -1355, 6.5, altgeld], ['schiller', 1228.6, -223.4, 5, schiller], ['shakespeare', 1143.6, -424.8, 4, shakespeare], ['franklin', 1568.3, 688.2, 7, franklin], ['lasalle', 1431.2, 735.9, 4, laSalle], ['garibaldi', 1555.4, 422.8, 5, garibaldi], ['gvblack', 1851.4, 955.2, 4.5, black], ['dreamlady', 1482.2, -127.3, 4, field], ['andersen', 1272.2, 44.1, 4, andersen], ['swedenborg', 1519.1, -1274.2, 3, swedenborg], ['sheridan', 892.2, -2273.1, 8, sheridan]];
+  const all: [string, number, number, number, (k: Kit) => void][] = [['altgeld', 1034, -1355, 6.5, altgeld], ['schiller', 1228.6, -223.4, 5, schiller], ['shakespeare', 1143.6, -424.8, 4, shakespeare], ['franklin', 1568.3, 688.2, 7, franklin], ['lasalle', 1431.2, 735.9, 4, laSalle], ['garibaldi', 1555.4, 422.8, 5, garibaldi], ['gvblack', 1851.4, 955.2, 4.5, black], ['dreamlady', 1482.2, -127.3, 4, field], ['andersen', 1272.2, 44.1, 4, andersen], ['swedenborg', 1519.1, -1274.2, 3, swedenborg], ['sheridan', 892.2, -2273.1, 8, sheridan], ['charitas', 1645, -732, 3, charitas]];
   for (const [id, x, z, r, f] of all) { clear(g, x, z, r); group(g, `lp-${id}`, x, z, 170, f); }
 }
