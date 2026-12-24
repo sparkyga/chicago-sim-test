@@ -41,6 +41,8 @@ interface NearResult {
 }
 
 const RAS = 512; // class raster cells per chunk side
+/** Metres past the line where even the last scenery is about to end. */
+export const FENCE = 100;
 const KEEP = 110; // chunks linger this far past the load radius
 /** Outer edges of the detail bands in metres. */
 const FULL = { trees: [70, 190, 1e6], cars: [70, 400] }, LITE = { trees: [38, 110, 1e6], cars: [40, 260] };
@@ -500,6 +502,28 @@ export class World {
       if (d < bd) { bd = d; bx = qx; bz = qz; }
     }
     return [bx, bz];
+  }
+
+  /** Metres outside the line around the playable area, negative inside, and the direction that leads out. */
+  past(x: number, z: number): [d: number, nx: number, nz: number] {
+    const p = this.play;
+    let bd = Infinity, bx = 0, bz = 0, k = 0;
+    for (let i = 0, j = p.length - 2; i < p.length; j = i, i += 2) {
+      const ex = p[i] - p[j], ez = p[i + 1] - p[j + 1], t = Math.max(0, Math.min(1, ((x - p[j]) * ex + (z - p[j + 1]) * ez) / (ex * ex + ez * ez))), qx = p[j] + ex * t, qz = p[j + 1] + ez * t, d = (x - qx) ** 2 + (z - qz) ** 2;
+      if (d < bd) { bd = d; bx = qx; bz = qz; k = j; }
+    }
+    const s = this.inPlay(x, z) ? -1 : 1, d = Math.sqrt(bd);
+    if (d > 0.5) return [s * d, (s * (x - bx)) / d, (s * (z - bz)) / d];
+    const n = (k + 2) % p.length, ex = p[n] - p[k], ez = p[n + 1] - p[k + 1], l = Math.hypot(ex, ez), o = this.inPlay((p[k] + p[n]) / 2 + ez / l, (p[k + 1] + p[n + 1]) / 2 - ex / l) ? -1 : 1;
+    return [s * d, (o * ez) / l, (-o * ex) / l];
+  }
+  /** Within `m` metres of the playable area, on either side of its line. */
+  within(x: number, z: number, m: number) { return this.inPlay(x, z) || this.past(x, z)[0] < m; }
+  /** Nobody gets farther out than this, whatever happens. Long before it `game/edge.ts` has turned them around. */
+  fence(x: number, z: number): [number, number] {
+    if (this.inPlay(x, z)) return [x, z];
+    const [d, nx, nz] = this.past(x, z), o = d - FENCE;
+    return o > 0 ? [x - nx * o, z - nz * o] : [x, z];
   }
 }
 
