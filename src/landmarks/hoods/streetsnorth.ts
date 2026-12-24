@@ -1,19 +1,21 @@
 import { M } from '../../game/art';
 import type { Game } from '../../game/game';
 import type { Shape } from '../../world/build/shape';
+import { cornerTurret } from './parts';
 import { bay } from '../exteriors/townhouses';
-import { stage } from '../exteriors/roofs';
+import { pitched, stage } from '../exteriors/roofs';
 import { cornice, win } from '../exteriors/facade';
-import { box, clear, group, quarter, write, SERIF, type Draw, type Kit, type Place } from '../exteriors/kit';
+import { blade, box, clear, group, quarter, write, SERIF, type Draw, type Kit, type Place } from '../exteriors/kit';
 
 /** Main streets north of Fullerton Avenue: the rows of shops: what is added by hand, see world/book/streetsnorth.ts for the walls themselves. */
 export function streetsnorth(g: Game) {
   // The best fronts are not hidden behind a tree.
-  for (const [x, z, r] of [[-369, -2206, 6], [-1568, -2207, 6], [-1580, -2193, 5], [-1561, -2171, 8], [-693, -1362, 6], [-1700, -2460, 6]]) clear(g, x, z, r, { furniture: false });
+  for (const [x, z, r] of [[-369, -2206, 6], [-1568, -2207, 6], [-1580, -2193, 5], [-1561, -2171, 8], [-693, -1362, 6], [-1700, -2460, 6], [-1650, -2181, 6], [-1660, -2181, 6], [-1671, -2181, 6]]) clear(g, x, z, r, { furniture: false });
   quarter(g, 'lincolnbelmont', -1560, -2180, [
     ['lba:1600', -1579, -2205, 260, deco],
     ['lba:klee', -1580, -2165, 260, klee],
     ['lba:goldblatt', -1462, -2118, 300, goldblatt],
+    ['lba:belmont', -1661, -2176, 280, theatre],
     ['lba:citizens', -1618, -2272, 240, citizens],
   ]);
   group(g, 'lincoln3316', -1700, -2456, 260, terracotta);
@@ -22,6 +24,10 @@ export function streetsnorth(g: Game) {
   group(g, 'belmontbank', -369, -2200, 280, trust);
   group(g, 'clark2616', 520, -1112, 240, castle);
   group(g, 'halsted3500', 30, -2855, 240, cornelia);
+  quarter(g, 'belmonthalsted', 150, -2207, [
+    ['bh:3171', 85, -2204, 220, saloon], ['bh:739', 124, -2208, 240, tudor], ['bh:711', 218, -2208, 240, belmar], ['bh:705', 235, -2204, 240, schoeneman],
+  ]);
+  group(g, 'bakery3329', -1692, -2487, 200, bakery);
   group(g, 'broadway3418', 389, -2655, 240, balls);
 }
 
@@ -210,5 +216,82 @@ function balls(k: Kit) {
   for (const q of [[381.9, -2640.2, 395.8, -2640.3], [396.3, -2641.4, 382.8, -2670.8]] as AB[]) {
     const [p, l] = face(k, q, 4.92), S = p.draw; cornice(S, 0.05, 10.35, 0, l, 0.5, 0.5, 0x6d5a4c, { step: 0.6, ends: 0.1 }); S.box(0.1, 14.35, 0, 0.36, 0.2, l + 0.1, STONE_, CUT); S.box(0.04, 14.75, 0, 0.3, 0.7, Math.min(4, l * 0.3), 0x7a4a3e, M.BRICK, 'b'); S.box(0.06, 15.15, 0, 0.4, 0.16, Math.min(4.2, l * 0.31), STONE_, CUT);
     for (const s of [1, -1]) { const z = s * (l / 2 - 0.35); S.box(-0.1, 14.8, z, 0.6, 0.8, 0.6, STONE_, CUT); S.tube([[-0.1, 15.2, z], [-0.1, 15.35, z], [-0.1, 15.65, z], [-0.1, 15.95, z], [-0.1, 16.05, z]], [0.12, 0.3, 0.4, 0.26, 0.05], 8, STONE_, CUT); }
+  }
+}
+
+/** 3171 North Halsted, a saloon of 1912: a cornice of stone that flares out, brick basketwork under it, two stone bands. */
+function saloon(k: Kit) {
+  const LIME = 0xc7bba2;
+  for (const q of [[99.9, -2210.2, 72.5, -2209.9], [72.5, -2209.9, 70.8, -2208.1], [70.8, -2208.1, 71.3, -2182.1]] as AB[]) {
+    const [p, l] = face(k, q, 6.36), S = p.draw, y = 7.35;
+    S.quad([0.05, y, l / 2], [0.05, y, -l / 2], [0.62, y + 0.75, -l / 2 - 0.25], [0.62, y + 0.75, l / 2 + 0.25], LIME, CUT); S.box(0.3, y + 0.84, 0, 0.72, 0.2, l + 0.5, LIME, CUT); for (let i = 0, n = Math.round(l / 0.55); i < n; i++) S.box(0.3, y + 0.32, l / 2 - (l * (i + 0.5)) / n, 0.1, 0.5, 0.08, 0xa89c84, 0, 'k');
+    S.box(0.07, y - 0.08, 0, 0.18, 0.18, l + 0.05, LIME, CUT, 'k');
+    if (l > 5) p.board(l - 0.2, 0.36, (c, W, H) => { box(c, 0, 0, W, H, '#7a4338'); c.fillStyle = '#945a4b'; const s = H / 3; for (let i = 0; i * s < W; i++) for (let j = 0; j < 3; j++) if ((i + j) % 2) c.fillRect(i * s + 1, j * s + 1, s - 2, s - 2); }, 0.06, y - 0.37, 0, { px: 48 });
+  }
+}
+
+/** 739 West Belmont: stone arches over the shops, pinnacles beside the corner bays, battlements. */
+function tudor(k: Kit) {
+  const LIME = 0xcabfa7, BR = 0x7c473c, [p, l] = face(k, [135.1, -2211, 113.9, -2210.4], 5.41), S = p.draw;
+  for (let i = 0, n = 15; i < n; i++) { const z = l / 2 - (l * (i + 0.5)) / n; if (i % 2 === 0) { S.box(-0.05, 18.4, z, 0.4, 1, l / n, BR, M.BRICK, 'b'); S.box(-0.05, 18.95, z, 0.5, 0.16, l / n + 0.1, LIME, CUT); } }
+  for (const [y, h] of [[4.45, 0.4], [7.3, 0.2], [14.6, 0.24], [17.9, 0.26]]) S.box(0.1, y, 0, 0.26, h, l + 0.1, LIME, CUT, 'k');
+  for (const z of [l / 2 - 0.4, l / 2 - 4.6, -l / 2 + 4.6, -l / 2 + 0.4]) { S.box(0.14, 16.4, z, 0.3, 3.4, 0.36, LIME, CUT, 'k'); S.tube([[0.14, 18.1, z], [0.14, 19.9, z]], [0.24, 0.03], 4, LIME, CUT); }
+  for (const e of [1, -1]) for (let i = 0; i < 3; i++) { const z = e * (l / 2 - 2.5) + (i - 1) * 1.25; S.quad([0.09, 17, z + 0.55], [0.09, 17, z - 0.55], [0.09, 17.75, z], [0.09, 17.75, z], LIME, CUT); }
+  for (let i = 0; i < 5; i++) { const z = l / 2 - (l * (i + 0.5)) / 5, w = l / 5; for (const s of [1, -1]) { S.box(0.13, 2.1, z + s * (w / 2), 0.28, 4.4, 0.5, LIME, STONE, 'k'); S.quad([0.2, 4.3, z + s * (w / 2 - 0.2)], [0.2, 3.35, z + s * (w / 2 - 0.2)], [0.2, 4, z], [0.2, 4.3, z], LIME, STONE, true); } }
+}
+
+/** The Belmar: a smooth stone base and round medallions that stand over the edge of the roof. */
+function belmar(k: Kit) {
+  const LIME = 0xd0c6ae, [p, l] = face(k, [226, -2212.5, 211, -2212.2], 4.62), S = p.draw;
+  S.box(0.1, 4.5, 0, 0.26, 0.5, l + 0.1, LIME, CUT, 'k'); S.box(0.1, 14.7, 0, 0.24, 0.22, l + 0.1, LIME, CUT, 'k'); S.box(0.1, 17.4, 0, 0.24, 0.3, l + 0.1, LIME, CUT, 'k');
+  for (const z of [l / 2 - 1.5, 0, 1.5 - l / 2]) { S.box(0.05, 18.4, z, 0.34, 1.5, 2, LIME, CUT); p.board(1.5, 1.2, (c, W, H) => { box(c, 0, 0, W, H, '#cbc1a9'); c.strokeStyle = '#8f8670'; c.lineWidth = 4; for (const r of [0.42, 0.3]) { c.beginPath(); c.arc(W / 2, H / 2, H * r, 0, 7); c.stroke(); } c.fillStyle = '#8f8670'; for (let i = 0; i < 6; i++) { c.beginPath(); c.arc(W / 2 + Math.cos(i * 1.047) * H * 0.17, H / 2 + Math.sin(i * 1.047) * H * 0.17, H * 0.07, 0, 7); c.fill(); } }, 0.24, 18.45, z, { px: 48, key: 'medal' }); }
+  for (const z of [-3.2, 3.2]) for (const s of [1, -1]) S.box(0.09, 11, z + s * 1.75, 0.16, 12.6, 0.24, 0xa88c5f, M.BRICK, 'k');
+}
+
+/** The house of the Schoeneman family: rough red granite, a tower with a pointed roof, and a porch of round arches on polished columns. */
+function schoeneman(k: Kit) {
+  const RED_ = 0x8a625a, SMOOTH = 0x9c736a; cornerTurret(k.at(237.9, -2206.1, Math.PI / 3, 4.57), { r: 1.95, y0: 0, y1: 10.2, floors: 3, top: 'cone', rise: 4.4, wall: RED_, code: STONE, trim: SMOOTH, roof: 0x4b4b50 });
+  const [p, l] = face(k, [235.6, -2207, 229, -2207], 4.57), S = p.draw, w = 5, z = -l / 2 + w / 2 + 0.2, d = 2.2;
+  p.box(d / 2, 0.35, z, d, 0.7, w, SMOOTH, STONE); p.box(d + 0.35, 0.12, z + 0.9, 0.7, 0.36, 1.7, SMOOTH, CUT); p.box(d + 0.12, 0.3, z + 0.9, 0.34, 0.5, 1.7, SMOOTH, CUT);
+  S.box(d / 2, 3.95, z, d, 0.9, w, SMOOTH, STONE); for (const s of [w / 2 - 0.22, -0.05, -w / 2 + 0.22]) { S.cyl(d - 0.25, z + s, 0.7, 3.15, 0.17, 0.17, 8, 0x6b3f3a); S.box(d - 0.25, 3.3, z + s, 0.5, 0.36, 0.5, SMOOTH, CUT); S.box(d - 0.25, 0.8, z + s, 0.46, 0.22, 0.46, SMOOTH, CUT); }
+  for (const [a, b] of [[-0.05, w / 2 - 0.22], [-w / 2 + 0.22, -0.05]]) { const m = z + (a + b) / 2, r = (b - a) / 2; for (let i = 0; i < 6; i++) { const t = (Math.PI * i) / 6, u = (Math.PI * (i + 1)) / 6, q = (e: number): [number, number] => [3.1 + Math.sin(e) * r * 0.42, m + Math.cos(e) * r]; const [ya, za] = q(t), [yb, zb] = q(u); S.quad([d, ya, za], [d, yb, zb], [d, 3.6, zb], [d, 3.6, za], SMOOTH, STONE, true); } }
+  for (let i = 0; i <= 10; i++) S.box(d - 0.1, 4.75, z - w / 2 + 0.15 + (i * (w - 0.3)) / 10, 0.14, 0.7, 0.14, SMOOTH, CUT, 'tb'); S.box(d - 0.1, 5.15, z, 0.26, 0.16, w, SMOOTH, CUT);
+  win(S, 0.05, 0.75, z + 0.9, 1.3, 2.4, { cols: 2, rows: 1, sill: false, frame: 0x4a2f22, lit: true });
+  pitched(S, [-0.02, 0], [-9, 0], l / 2, 10.3, 13.6, 0x4b4b50, M.SHINGLE, { wall: RED_, wallCode: STONE, over: 0.2 }); win(S, 0.02, 10.9, 0, 0.9, 1.3, { cols: 1, rows: 1, arch: true, surround: 0.16, trim: SMOOTH, frame: 0x2b2726, sill: false });
+  p.board(l - 0.4, 0.6, (c, W, H) => { box(c, 0, 0, W, H, '#8a625a'); c.fillStyle = '#b08a80'; const s = H / 2; for (let i = 0; i * s < W; i++) c.fillRect(i * s, (i % 2) * s, s, s); }, 0.06, 7.35, 0, { px: 36 });
+}
+
+/** The old bakery: an upright sign with lamps round its edge. */
+function bakery(k: Kit) { const [p, l] = face(k, [-1697.1, -2496.4, -1690, -2482.9], 6.53); blade(p, 'BAKERY', { z: l / 2 - 1.6, y: 4, h: 5.6, d: 1.25, body: 0x23262a, css: '#23262a', color: '#f3ead2', edge: 0xc9a24a }); }
+
+/** The Belmont Theatre of 1925: eight twisted columns between two pavilions of brick with baroque window frames, a balustrade and urns over all. */
+function theatre(k: Kit) {
+  const CREAM = 0xd6cab0, PALE_ = 0xe0d6be, BR = 0x86684f, [p, l] = face(k, [-1644, -2176, -1686.7, -2175.1], 6.03), S = p.draw, W = 35, m = l / 2 - W / 2 - 0.2, end = 6.6, C = W - end * 2, n = 9, w = C / n;
+  p.box(-0.36, 10.2, m, 0.8, 11.4, W, BR, M.BRICK); S.box(0.16, 5.15, m, 0.4, 0.7, W + 0.1, CREAM, CUT, 'k'); S.box(0.24, 5.6, m, 0.56, 0.22, W + 0.2, PALE_, CUT, 'k');
+  // The hall of columns: small arches below, tall windows, lattice with a roundel over them.
+  sheet(S, m - C / 2, m + C / 2, 5.6, 14.3, 0xb7ab90, CUT, 0.07); sheet(S, m - W / 2, m + W / 2, 3.7, 4.9, 0xa89c83, CUT, 0.07);
+  const lattice: Draw = (c, A, H) => { box(c, 0, 0, A, H, '#cfc3a8'); c.fillStyle = '#a89b80'; const s = A / 9; for (let i = 0; i < 9; i++) for (let j = 0; j * s < H; j++) c.fillRect(i * s + s * 0.25, j * s + s * 0.25, s * 0.5, s * 0.5); c.fillStyle = '#d8cdb4'; c.beginPath(); c.arc(A / 2, H * 0.56, A * 0.33, 0, 7); c.fill(); c.strokeStyle = '#857a62'; c.lineWidth = 5; c.stroke(); c.fillStyle = '#978b71'; c.beginPath(); c.arc(A / 2, H * 0.5, A * 0.12, 0, 7); c.fill(); c.beginPath(); c.ellipse(A / 2, H * 0.68, A * 0.18, A * 0.12, 0, Math.PI, 0); c.fill(); };
+  for (let i = 0; i < n; i++) { const z = m + C / 2 - w * (i + 0.5); win(S, 0.08, 6, z, 1.05, 1.5, { cols: 1, rows: 1, arch: true, sill: false, surround: 0.12, trim: PALE_, frame: 0x5a5244, lit: lit(i) }); win(S, 0.08, 7.95, z, w - 0.85, 3.3, { cols: 2, rows: 4, frame: 0x4a453c, trim: PALE_, lit: lit(i * 5 + 1) }); p.board(w - 0.7, 2.5, lattice, 0.1, 12.75, z, { px: 48, key: 'lattice' }); }
+  for (let i = 1; i < n; i++) {
+    const z = m + C / 2 - w * i, x = 0.52, pts = Array.from({ length: 19 }, (_, j) => { const a = j * 1.05; return [x + Math.cos(a) * 0.075, 7.9 + j * 0.31, z + Math.sin(a) * 0.075]; });
+    S.box(x, 6.6, z, 0.74, 1.8, 0.74, CREAM, CUT, 'b'); S.box(x, 7.6, z, 0.86, 0.22, 0.86, PALE_, CUT); S.tube(pts, pts.map(() => 0.33), 7, CREAM, CUT);
+  }
+  S.box(0.42, 14.6, m, 0.9, 0.6, W + 0.4, CREAM, CUT); for (let i = 0; i < 48; i++) S.box(0.9, 15, m + W / 2 - ((i + 0.5) * W) / 48, 0.24, 0.24, 0.3, CREAM); S.box(0.55, 15.25, m, 1.25, 0.26, W + 0.9, PALE_, CUT);
+  for (let i = 0; i <= n; i++) { const z = m + C / 2 - w * i; S.box(0.4, 14, z, 0.78, 0.7, 0.8, CREAM, CUT); }
+  // Balustrade and urns.
+  S.box(0.3, 15.55, m, 0.5, 0.34, W + 0.2, CREAM, CUT); S.box(0.3, 16.75, m, 0.5, 0.2, W + 0.2, PALE_, CUT); S.box(-0.1, 16.1, m, 0.14, 1, W, 0x9b8e74, CUT);
+  for (let i = 0; i < 60; i++) { const z = m + W / 2 - ((i + 0.5) * W) / 60; S.box(0.3, 16.18, z, 0.18, 1, 0.2, CREAM, 0, 'tb'); }
+  const urn = (z: number, h = 1.9) => { S.box(0.3, 16.35, z, 0.66, 1.3, 0.8, CREAM, CUT); const y = 16.95, q = h / 1.9; S.tube([[0.3, y, z], [0.3, y + 0.25 * q, z], [0.3, y + 0.6 * q, z], [0.3, y + 0.95 * q, z], [0.3, y + 1.15 * q, z], [0.3, y + 1.6 * q, z], [0.3, y + 1.9 * q, z]], [0.3, 0.16, 0.36, 0.3, 0.16, 0.22, 0.05], 7, CREAM, CUT); };
+  for (let i = 0; i <= n; i += 1) if (i % 2 === 1 || i === 0 || i === n) urn(m + C / 2 - w * i); for (const s of [1, -1]) { urn(m + s * (W / 2 - 0.5)); urn(m + s * (W / 2 - 1.5), 2.3); }
+  // Pavilions: brick between corners of cut stone, a frame like an altar, an oval shield over it.
+  const shield: Draw = (c, A, H) => { c.clearRect(0, 0, A, H); const o = (rx: number, ry: number, f: string) => { c.fillStyle = f; c.beginPath(); c.ellipse(A / 2, H / 2, A * rx, H * ry, 0, 0, 7); c.fill(); }; c.fillStyle = '#d6cab0'; for (let i = 0; i < 12; i++) { const a = i * 0.5236; c.beginPath(); c.arc(A / 2 + Math.cos(a) * A * 0.36, H / 2 + Math.sin(a) * H * 0.39, A * 0.13, 0, 7); c.fill(); } o(0.38, 0.4, '#d6cab0'); o(0.29, 0.33, '#8f8267'); o(0.24, 0.28, '#cdc1a6'); c.strokeStyle = '#8f8267'; c.lineWidth = 4; for (let i = -2; i < 3; i++) { c.beginPath(); c.ellipse(A / 2, H / 2 + i * H * 0.09, A * 0.17, H * 0.03, 0, 0, Math.PI); c.stroke(); } };
+  for (const s of [1, -1]) {
+    const z = m + s * (W / 2 - end / 2);
+    for (const e of [1, -1]) for (let i = 0; i < 12; i++) S.box(0.07, 5.98 + i * 0.7, z + e * (end / 2 - (i % 2 ? 0.45 : 0.32)), 0.16, 0.66, i % 2 ? 0.9 : 0.64, PALE_, CUT, 'k');
+    S.box(0.42, 5.75, z, 0.86, 0.5, 4.3, CREAM, CUT); S.box(0.3, 5.35, z, 0.6, 0.4, 3.4, CREAM, CUT); sheet(S, z - 1.95, z + 1.95, 6, 11.2, CREAM, CUT, 0.09);
+    win(S, 0.11, 6.4, z, 1.7, 3.9, { cols: 2, rows: 6, arch: true, sill: false, surround: 0.3, trim: PALE_, frame: 0x8a7e66, lit: true });
+    for (const e of [1, -1]) { S.tube([[0.34, 6, z + e * 1.65], [0.34, 7.2, z + e * 1.65], [0.34, 8.6, z + e * 1.65], [0.34, 10.3, z + e * 1.65]], [0.22, 0.3, 0.2, 0.26], 6, CREAM, CUT); S.box(0.34, 10.5, z + e * 1.65, 0.6, 0.4, 0.66, PALE_, CUT); S.tube(Array.from({ length: 7 }, (_, i) => { const a = i * 0.75; return [0.4, 11.45 + Math.sin(a) * (0.55 - i * 0.06), z + e * (1.35 + Math.cos(a) * (0.55 - i * 0.06))]; }), [0.14, 0.14, 0.14, 0.14, 0.13, 0.12, 0.1], 5, PALE_, CUT); }
+    S.box(0.4, 10.85, z, 0.8, 0.3, 4.3, PALE_, CUT); S.box(0.3, 11.5, z, 0.5, 1, 1.3, CREAM, CUT); S.quad([0.56, 11.95, z + 0.95], [0.56, 11.95, z - 0.95], [0.56, 12.65, z], [0.56, 12.65, z], PALE_, CUT, true);
+    p.board(1.9, 2.3, shield, 0.14, 13.25, z, { px: 60, key: 'shield', cut: true });
   }
 }
