@@ -17,6 +17,7 @@ export function westtown(g: Game) {
   const gone = (ring: XZ[], at?: XZ) => vacate(g, ring, at ?? [ring.reduce((s, q) => s + q[0], 0) / ring.length, ring.reduce((s, q) => s + q[1], 0) / ring.length]);
   gone(PULASKI); group(g, 'pulaskihouse', -1105, 1474, 'chunk', pulaskiHouse);
   gone(S.TRINITY); group(g, 'trinityhigh', -1182, 1880, 'chunk', S.trinityHigh);
+  gone(S.GRADE); group(g, 'gradeschool', -1117, 1927, 'chunk', S.gradeSchool);
   gone(S.PEABODY); group(g, 'peabody', -1190, 2217, 'chunk', S.peabody);
   gone(S.MONTESSORI); gone(S.GYM); group(g, 'montessori', -1190, 1808, 'chunk', S.montessori, S.montessoriGym);
   gone(S.ROWE); group(g, 'rowemiddle', -1127, 2220, 'chunk', S.roweMiddle);

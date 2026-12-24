@@ -1,6 +1,6 @@
 # West Town
 
-16 buildings by page in `src/world/book/westtown.ts`, 38 drawn whole in `src/landmarks/hoods/westtown-*.ts`, grounds in `westtown-grounds.ts`. Pictures: `hood-westtown-schools-park.jpg`, `hood-westtown-streets.jpg`. Scores are my own, from comparing with the photos.
+16 buildings by page in `src/world/book/westtown.ts`, 39 drawn whole in `src/landmarks/hoods/westtown-*.ts`, grounds in `westtown-grounds.ts`. Pictures: `hood-westtown-schools-park.jpg`, `hood-westtown-streets.jpg`. Scores are my own, from comparing with the photos.
 
 | Building | Source | What was done | Before | After |
 |---|---|---|---|---|
@@ -13,6 +13,7 @@
 | Rowe Middle, 1420 W Augusta | six photos of the architects | drawn whole: screen, hall, wing | 2 | 8 |
 | St. Stanislaus Kostka School, 1255 N Noble | two photos | drawn whole, open below on red columns; north wings guessed | 2 | 8 |
 | Northwestern settlement house, 1400 W Augusta | one photo from below | drawn whole; the hall at its left from another photo, the side on Noble guessed | 1 | 8 |
+| Old Holy Trinity School, 1125 N Cleaver | one photo from the yard | drawn whole; the front on Cleaver follows the side that is seen | 3 | 7 |
 | Lozano School, 1501 N Greenview | no photo found | page, name, flag | 3 | 4 |
 | Union hall, 1010 N Noble (Vittum Theater, Noble Street College Prep) | no photo found | page | 2 | 4 |
 | Holy Trinity parish hall and rectory, Noble | one photo each | drawn whole | 2 | 8 |
@@ -34,7 +35,7 @@
 
 Were there already and untouched: Holy Trinity Church, St. Stanislaus Kostka Church, Chopin Theatre, Polish Triangle, Salt Shed, Hideout.
 
-Left to the rules, no photo that surely shows them: the old school at 1125 N Cleaver, The Frontier, Mott St, The Ace on Ashland, Home Depot, Ally, the car dealers on Elston, the filling stations.
+Left to the rules, no photo that surely shows them: The Frontier, Mott St, The Ace on Ashland, Home Depot, Ally, the car dealers on Elston, the filling stations.
 
 Checks: `tsc`, `book`, `fronts`, `parts` pass. `houses` names no building of this part any more after the last two pages were added, but it was not run again after them; it still names places of other parts (`waller`, `nnskinner`, `archery`, `nnjoseph`, `clark`, `edge:124`). On foot: 26 blocks of 160 m around everything new, every doubtful place tried, nobody stuck. Over the 6,000 triangles of the brief: Montessori (three mapped buildings) 11,800, Rowe Elementary 10,400, the fieldhouse 9,600, the settlement house 9,400, Holy Trinity High 8,700, the parish hall with the rectory 8,100.
 

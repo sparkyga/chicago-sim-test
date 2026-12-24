@@ -200,3 +200,16 @@ function porch(S: Shape, p: Place, BROWN: number, STONE: number) {
   S.box(x - 0.3, 3.35, 0, 0.12, 0.95, r * 2, 0xb0472f); p.board(3.5, 0.6, (c, W, h) => { c.clearRect(0, 0, W, h); write(c, 'Rowe Elementary School', W / 2, h / 2, W * 0.96, h * 0.7, '#f4efe2', { weight: 700 }); }, x - 0.22, 3.4, 0, { on: true, cut: true, px: 60 }); letters(p, '1424', x - 0.7, 2.75, 0, 0.9, 0.34, '#e8e2d0');
   for (const z of [-3.9, 3.9]) { S.cyl(x + 1.6, z, -0.1, 0.65, 0.4, 0.55, 10, 0x2e3134); S.ball(x + 1.6, 0.9, z, 0.6, 0.4, 0.6, 7, 0x4f8a43, M.FOLIAGE); p.bump(x + 1.2, x + 2, z - 0.4, z + 0.4, -1, 0.7); }
 }
+
+/* ---- The old Holy Trinity School, 1125 N Cleaver ---- */
+export const GRADE: XZ[] = [[-1136.08, 1902.62], [-1135.11, 1952.77], [-1122.31, 1952.56], [-1122.3, 1950.89], [-1119.55, 1950.76], [-1119.53, 1947.56], [-1114.04, 1947.45], [-1114.24, 1934.04], [-1100.22, 1933.85], [-1100.31, 1925.92], [-1097.56, 1925.94], [-1097.98, 1901.86]];
+/** Dark brown brick, three rows of windows in fours between flat piers over a blank foot; the walls to the south and north are bare pale brick with one column of windows. */
+export function gradeSchool(k: Kit) {
+  const BROWN = 0x7a4c41, PALE = 0xb3a184, STONE = 0xcfc4ad, FRAME = 0x3c4144, H = 15.6; house(k, { ring: GRADE, y: 5.15, h: H, wall: BROWN, side: PALE, to: ALL, parapet: 0.9, coping: STONE }, (S, l, i) => {
+    const front = i === 0 || i === 6 || i === 10, c = front ? BROWN : PALE; wall(S, l, -1, H, c); band(S, l, -0.3, 0.6, 0.08, STONE); if (l < 5) return;
+    if (!front) { for (const y of [3.7, 7.5, 11.2]) group(S, l / 2 - 4, y, 2, 1, 2.2, { trim: BROWN, frame: FRAME, seed: y + i }); if (i === 11) for (const y of [3.7, 7.5, 11.2]) group(S, -l / 2 + 5, y, 2, 1, 2.2, { trim: BROWN, frame: FRAME, seed: y + 3 }); return; }
+    const n = Math.max(1, Math.round((l - 1) / 5.6)), s = (l - 1) / n; for (let j = 0; j < n; j++) { const z = l / 2 - 0.5 - s * (j + 0.5), way = i === 0 && j === Math.floor(n / 2); for (const y of [3.7, 7.5, 11.2]) group(S, z, y, 4, 1, 2.5, { trim: STONE, frame: FRAME, gap: 0.12, seed: j * 3 + y }); for (const y of [6.75, 10.45]) S.box(0.05, y, z, 0.1, 0.16, s - 1, STONE, CUT, 'k');
+      if (way) { S.box(0.15, 1.4, z, 0.3, 3.4, 3.2, STONE, CUT, 'k'); win(S, 0.31, 0.1, z, 2, 2.5, { cols: 2, rows: 2, frame: 0x4a3328, sill: false, lit: true }); } }
+    for (let j = 0; j <= n; j++) { const z = l / 2 - 0.5 - s * j; S.box(0.12, 7.6, z, 0.24, 15, 0.7, BROWN, B, 'kb'); S.box(0.14, 14.6, z, 0.32, 0.4, 0.8, STONE, CUT, 'k'); } band(S, l, 14.3, 0.18, 0.1, STONE);
+  });
+}
