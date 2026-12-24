@@ -1,4 +1,4 @@
-import { act, button, cos, type Fabric, folds, INK, leap, lerp, max, min, type Pen, PI, type Q, rnd, seg, sin, snap, soft, sway } from './cloth';
+import { act, button, cos, EASE, type Fabric, folds, INK, leap, lerp, max, min, type Pen, PI, type Q, rnd, seg, sin, snap, soft, sway } from './cloth';
 import { faced, look, type Sock, sock, SOCK_AT_REST } from './cast';
 import { thread } from './props';
 
@@ -44,7 +44,7 @@ export function mittens(p: Pen, b: number) {
   const down = lerp(-40, 0, soft(b, -0.4, 2.4)), o: Sock = { ...SOCK_AT_REST, s: 1.04, x: 226, y: 418 + down * 1.6 + 6 * sin(b * 1.3), ...drift(b) };
   const q = act<Sock>(b, { ...o, nod: 0.85, curl: 0.3, turn: 0.16 }, [[1.0, { nod: 0.1, turn: 0 }, 0.8, 'soft'], [2.0, { dir: -1, nod: -0.05 }, 0.2, 'even'], [5.55, { dir: 1, nod: -0.3 }, 0.4, 'soft']]);
   // The big pair crosses from the left, and his head goes with them. Then two small ones, in a hurry.
-  const x1 = -150 + (b - 1.6) * 196, y1 = 158 + 10 * sin(b * 1.4), x2 = -90 + (b - 4.3) * 262, y2 = 440 + 8 * sin(b * 3);
+  const x1 = -150 + (b - 1.6) * 196, y1 = 128 + 10 * sin(b * 1.4), x2 = -90 + (b - 4.3) * 262, y2 = 440 + 8 * sin(b * 3);
   const over = (x: number, wide: number) => max(-1, min(1, (x - q.x) / wide));
   if (b > 2.2 && b < 4.7) { q.dir = over(x1, 16); q.nod = 0.5 + 0.5 * max(0, 1 - Math.abs(x1 - q.x) / 190); q.curl = 0.25; }
   if (b >= 4.7 && b < 5.6) { q.dir = b < 4.83 ? 0 : over(x2, 22); q.nod = x2 < q.x - 60 ? -0.35 : -0.75; q.curl = -0.2; }
@@ -107,7 +107,7 @@ function seat(p: Pen, o: Flap) {
 export function passing(p: Pen, b: number) {
   p.put(abyss(p)); pearls(p, b, 40);
   // From far away and all of it, to so near that there are only buttons, buttons, buttons and the seat. It is past him. It stops. It backs up.
-  const near = soft(b, 2.5, 5.4), s = lerp(lerp(0.4, 0.5, soft(b, -0.4, 2.6)), 2.05, near * near * (1.6 - 0.6 * near)), front = lerp(lerp(330, 128, soft(b, -0.4, 2.7)), -950, soft(b, 2.6, 5.7)) + 74 * [6.0, 6.55, 7.1].reduce((o, t) => o + snap(b, t, t + 0.36), 0);
+  const near = soft(b, 2.5, 5.4), s = lerp(lerp(0.4, 0.5, soft(b, -0.4, 2.6)), 2.05, near * near * (1.6 - 0.6 * near)), front = lerp(lerp(330, 128, soft(b, -0.4, 2.7)), -950, soft(b, 2.6, 5.7)) + 74 * [5.98, 6.52, 7.06].reduce((o, t) => o + EASE.leap(seg(b, t, t + 0.5)), 0);
   whale(p, front + 286 * s, lerp(178, 206, near), s, b * 1.5);
   const base: Sock = { ...SOCK_AT_REST, s: 0.92, x: 196, y: 446 + 5 * sin(b * 1.3), ...drift(b), dir: 1, nod: -0.95, bow: 0.34, curl: -0.4, shut: 0.45 };
   const o = act<Sock>(b, base, [[0.75, { nod: 0.45, shut: 0, bow: 0, curl: 0.2 }, 0.25], [1.5, { leg: 1.22, nod: 0.6 }, 0.2, 'snap'], [1.85, { leg: 0.94, nod: 0.7 }, 0.3], [2.9, { dir: -1, nod: 0.6 }, 0.16, 'even'], [3.5, { dir: 1, nod: 1.05, leg: 0.85, curl: 0.3 }, 0.3, 'even'], [4.95, { dir: -1, nod: 0.62, leg: 0.9 }, 0.2, 'even'], [5.45, { nod: 0.12, leg: 1.0, curl: 0.1 }, 0.35, 'soft'], [6.04, { leg: 0.86, nod: 0.3, wide: 0.7 }, 0.12, 'snap'], [6.5, { face: 1, nod: 0, curl: 0, wide: 0 }, 0.14, 'even'], [7.12, { face: 0, dir: 1, nod: 0.62, leg: 0.8, curl: 0.2 }, 0.14, 'even']]);

@@ -170,5 +170,8 @@ export function missing(p: Pen, o: Sock, x: number, k = 1) {
   const long = [0]; for (let i = 1; i < seam.length; i++) long.push(long[i - 1] + hypot(seam[i][0] - seam[i - 1][0], seam[i][1] - seam[i - 1][1]));
   const L = long[long.length - 1] ?? 0, at = (d: number): [number, number] => { let i = 1; while (i < seam.length - 1 && long[i] < d) i++; const f = (d - long[i - 1]) / (long[i] - long[i - 1] || 1); return [lerp(seam[i - 1][0], seam[i][0], f), lerp(seam[i - 1][1], seam[i][1], f)]; };
   if (seam.length < 2) return;
-  for (const [w, color] of [[9.5, INK], [5.2, '#ffffff']] as const) { c.strokeStyle = color; c.lineWidth = w; c.beginPath(); for (let d = 5; d < L * k - 3; d += 19) { c.moveTo(...at(d)); c.lineTo(...at(min(L * k, d + 9.5))); } c.stroke(); }
+  // Not a stitch of it on himself: there it would only be scribbled over his face.
+  const me = outline(spine({ ...o, face: 0 }, false)).all.map(([a, b]): [number, number] => [o.x + a * o.dir * o.s * cs + b * o.s * sn, o.y - a * o.dir * o.s * sn + b * o.s * cs]), on = ([x, y]: [number, number]) => { let q = false; for (let i = 0, j = me.length - 1; i < me.length; j = i++) if (me[i][1] > y !== me[j][1] > y && x < ((me[j][0] - me[i][0]) * (y - me[i][1])) / (me[j][1] - me[i][1]) + me[i][0]) q = !q; return q; };
+  const free: number[] = []; for (let d = 5; d < L * k - 3; d += 19) if (!on(at(d)) && !on(at(d + 9.5))) free.push(d);
+  for (const [w, color] of [[9.5, INK], [5.2, '#ffffff']] as const) { c.strokeStyle = color; c.lineWidth = w; c.beginPath(); for (const d of free) { c.moveTo(...at(d)); c.lineTo(...at(min(L * k, d + 9.5))); } c.stroke(); }
 }

@@ -39,13 +39,13 @@ const SW = 150, SH = 170;
 const portrait = (p: Pen, kind: number, shut: boolean) => p.kept(`guest${kind}${shut}`, (q) => { const [body, tip] = WARDROBE[kind]; sock(q, { ...SOCK_AT_REST, x: 48, y: 160, s: 0.98, nod: 0.02 + 0.2 * (kind % 3) / 2, leg: 0.9 + 0.2 * ((kind * 5) % 4) / 3, curl: 0.12, shut: shut ? 1 : 0 }, { body, tip, eye: '#2b2350' }, 7); }, SW, SH);
 /** Portraits take their time. The film has them painted one by one before it begins. */
 export const SITTINGS = WARDROBE.flatMap((_, i) => [false, true].map((shut) => (p: Pen) => { portrait(p, i, shut); }));
-/** Draws them all. `mind` turns their heads: 1 to the fire, -1 to the one who came in from the left; `nods` shakes them. */
-function company(p: Pen, b: number, o: { from?: number; to?: number; shake?: number; hop?: number; stare?: boolean } = {}) {
+/** Draws them all. */
+function company(p: Pen, b: number, o: { from?: number; to?: number; /** Beats since they began to shake their heads, for two slow shakes. */ shake?: number; hop?: number; /** Beats at which they turn to the newcomer, and back to the fire. */ stare?: readonly [number, number] } = {}) {
   const { c } = p;
   for (const g of GUESTS) {
     if (g.y < (o.from ?? 0) || g.y >= (o.to ?? 999)) continue;
-    const beat = b + g.phase * 0.5, blink = (beat * 0.37 + g.phase * 7) % 1 > 0.94, dir = o.stare ? (g.x < 96 ? 1 : -1) : g.dir, sq = 1 + 0.035 * sin(b * PI * 2 + g.phase * 6), sh = o.shake ? sin((b - g.phase * 0.2) * PI * 4) * o.shake : 0;
-    c.save(); c.translate(g.x, g.y - (o.hop ?? 0) * max(0, sin((b + g.phase * 0.25) * PI * 2)) * 7); c.scale(g.s * dir * (Math.abs(sh) > 0.55 ? -1 : 1) / sq, g.s * sq); p.put(portrait(p, g.kind, blink), -48, -160); c.restore();
+    const beat = b + g.phase * 0.5, blink = (beat * 0.37 + g.phase * 7) % 1 > 0.94, sq = 1 + 0.035 * sin(b * PI * 2 + g.phase * 6), late = g.phase * 0.4, seen = o.stare ? soft(b, o.stare[0] + late, o.stare[0] + late + 0.45) * (1 - soft(b, o.stare[1] + late, o.stare[1] + late + 0.45)) : 0, no = (o.shake ?? 0) - (g.y > 280 ? 0.12 : 0), turn = lerp(g.dir, g.x < 96 ? 1 : -1, seen) * (no > 0 && no < 1.5 ? cos((no / 0.75) * PI * 2) : 1), dir = (turn < 0 ? -1 : 1) * max(0.32, Math.abs(turn)); // a head that turns is narrow for a moment
+    c.save(); c.translate(g.x, g.y - (o.hop ?? 0) * max(0, sin((b + g.phase * 0.25) * PI * 2)) * 7); c.scale((g.s * dir) / sq, g.s * sq); p.put(portrait(p, g.kind, blink), -48, -160); c.restore();
   }
 }
 /** A tongue of silk. */
@@ -91,7 +91,7 @@ export function match(p: Pen, b: number) {
   }
   const big = snap(b, 4.72, 5.2), flare = b < 4.7 ? snap(b, 3.0, 3.2) : 0, drop = seg(b, 4.35, 4.72), mx = lerp(258, FIRE.x, drop), my = lerp(316, FIRE.y - 8, drop * drop);
   p.put(hall(p)); p.at(125, 36, -0.02, 1, 1, () => p.put(sampler(p)));
-  company(p, b, { stare: b < 7.0 }); p.veil('rgba(46,10,52,0.42)');
+  company(p, b, { stare: [-9, 6.6] }); p.veil('rgba(46,10,52,0.42)');
   fire(p, FIRE.x, FIRE.y, big * (1 + 0.1 * sway(b, 4.8, 1, 1.4, 1)), b);
   const old = act<Sock>(b, { ...SOCK_AT_REST, x: RIGHT, y: BASE + 6, s: 1.06, dir: -1, nod: 0.05, leg: 0.86, bow: 0.3, lean: 0.05 }, [[4.2, { nod: -0.42, lean: 0.22, foot: 1.14 }, 0.3], [5.0, { nod: 0.2, lean: 0, foot: 1 }, 0.35], [5.9, { nod: 0.05 }, 0.3]]);
   old.shut = b > 5.55 && b < 5.7 ? 1 : 0.22; sock(p, old, OLD, 7);
@@ -100,6 +100,7 @@ export function match(p: Pen, b: number) {
   if (b < 4.72) {
     const R = (70 + 142 * flare + 5 * sin(b * 40)) * (1 - 0.3 * drop); night(p, mx, my - 8, R, 0.99);
     for (const g of GUESTS) { const X = g.x + g.dir * 13 * g.s, Y = g.y - 100 * g.s, k = seg(hypot(X - mx, Y - my), R * 0.74, R * 0.98); if (k > 0.05) { c.globalAlpha = k; eyes(p, X, Y, 15 * g.s, 11 * g.s, 0, g.x < 256 ? 3 : -3); c.globalAlpha = 1; } }
+    if (flare < 0.3) eyes(p, HX + 26, HY - 122, 20, 14.5, 0, 4);
   } else glow(p, FIRE.x, FIRE.y - 50, lerp(200, 420, big), b, 0.72, b > 5.4);
   if (b < 4.74) { // The match itself: a stick, a flame of yellow silk.
     p.at(mx, my, -0.5 + drop * 5, 1, 1, () => { p.cord([[0, 4], [30, 40]], 5, '#f0d2a0', 3.4, 0.3); if (flare > 0) flame(p, -2, 6, 20, 42 * flare, b * 9, 'yellow', 4); });
@@ -127,28 +128,27 @@ export function yarn(p: Pen, x: number, y: number, turn: number, s = 1) {
 
 /** They deal him in. He makes the sign that somebody has to answer, and nobody here can. Then something comes down from above. */
 export function cards(p: Pen, b: number) {
-  const { c } = p, lift = soft(b, 6.75, 8.35), up = lift * 250, near = 1 + 0.2 * soft(b, 1.7, 3.1) - 0.2 * soft(b, 6.7, 7.8), in1 = 16 * soft(b, 1.7, 3.1);
+  const { c } = p, lift = soft(b, 6.5, 7.6), up = lift * 224, near = 1 + 0.2 * soft(b, 1.7, 3.1) - 0.2 * soft(b, 6.5, 7.4), in1 = 16 * soft(b, 1.7, 3.1);
   c.save(); c.translate(256, 420); c.scale(near, near); c.translate(-256, -420 + up); p.put(hall(p)); if (up > 0) { c.fillStyle = p.of('cave'); c.fillRect(0, -300, 512, 302); }
   p.at(125, 36, -0.02 + sway(b, 4.1, 0.05, 1, 1), 1, 1, () => p.put(sampler(p)));
-  const no = b > 3.9 && b < 4.95 ? soft(b, 3.9, 4.05) * (1 - soft(b, 4.8, 4.95)) : 0;
-  company(p, b, { stare: b > 2.7 && b < 5.5, shake: no, hop: b < 1.8 ? 0.8 : 0 }); p.veil(`rgba(46,10,52,${0.42 + 0.16 * soft(b, 1.7, 3.0) - 0.16 * soft(b, 6.6, 7.4)})`);
+  company(p, b, { stare: [2.5, 5.7], shake: b - 3.75, hop: b < 1.8 ? 0.8 : 0 }); p.veil(`rgba(46,10,52,${0.42 + 0.16 * soft(b, 1.7, 3.0) - 0.16 * soft(b, 6.5, 7.2)})`);
   fire(p, FIRE.x, FIRE.y, 1, b);
   // The old one deals, looks, and has to shake his head: a sock shakes the whole foot. Then he knows where that came from.
-  const old = act<Sock>(b, { ...SOCK_AT_REST, x: RIGHT, y: BASE + 6, s: 1.06, dir: -1, nod: 0.05, leg: 0.86, bow: 0.3, lean: 0.05, shut: 0.22 }, [[0.2, { nod: -0.4 }, 0.12, 'even'], [0.34, { nod: 0.3 }, 0.12, 'snap'], [0.6, { nod: -0.4 }, 0.12, 'even'], [0.74, { nod: 0.3 }, 0.12, 'snap'], [1.0, { nod: -0.4 }, 0.12, 'even'], [1.14, { nod: 0.3 }, 0.12, 'snap'], [1.6, { nod: 0.05 }, 0.3], [3.15, { nod: 0.2, leg: 0.95, bow: 0.15, shut: 0 }, 0.35], [3.8, { nod: 0, shut: 0.3 }, 0.15], [4.95, { nod: -0.15, leg: 0.86 }, 0.4, 'soft'], [5.5, { nod: 0.7, shut: 0, bow: 0 }, 0.25, 'snap'], [6.38, { nod: 1.15, curl: 0.35, leg: 1.12, bow: -0.1 }, 0.3, 'snap'], [6.95, { nod: 0.95 }, 0.12], [7.1, { nod: 1.2 }, 0.14, 'snap'], [7.4, { nod: 0.95 }, 0.12], [7.55, { nod: 1.2 }, 0.14, 'snap']]);
-  old.x -= in1; if (b > 3.93 && b < 4.94) old.face = [0, 0.5, 1, 0.5][floor((b - 3.9) * 8) % 4];
+  const old = act<Sock>(b, { ...SOCK_AT_REST, x: RIGHT, y: BASE + 6, s: 1.06, dir: -1, nod: 0.05, leg: 0.86, bow: 0.3, lean: 0.05, shut: 0.22 }, [[0.2, { nod: -0.4 }, 0.12, 'even'], [0.34, { nod: 0.3 }, 0.12, 'snap'], [0.6, { nod: -0.4 }, 0.12, 'even'], [0.74, { nod: 0.3 }, 0.12, 'snap'], [1.0, { nod: -0.4 }, 0.12, 'even'], [1.14, { nod: 0.3 }, 0.12, 'snap'], [1.6, { nod: 0.05 }, 0.3], [3.15, { nod: 0.2, leg: 0.95, bow: 0.15, shut: 0 }, 0.35], [3.65, { nod: 0, shut: 0.3 }, 0.15], [5.2, { nod: -0.15, leg: 0.86 }, 0.35, 'soft'], [5.55, { nod: 0.7, shut: 0, bow: 0 }, 0.25, 'snap'], [6.28, { nod: 1.15, curl: 0.35, leg: 1.12, bow: -0.1 }, 0.3, 'snap'], [6.95, { nod: 0.95 }, 0.12], [7.1, { nod: 1.2 }, 0.14, 'snap'], [7.4, { nod: 0.95 }, 0.12], [7.55, { nod: 1.2 }, 0.14, 'snap']]);
+  old.x -= in1; if (b > 3.72 && b < 5.24) old.face = [0.5, 1, 1, 0.5, 0, 0][floor((b - 3.75) * 8 + 0.01) % 6] ?? 0;
   sock(p, old, OLD, 7);
-  const me = act<Sock>(b, { ...SOCK_AT_REST, x: LEFT, y: BASE, s: 1.0, leg: 0.95, nod: -0.1 }, [[1.3, { nod: -0.62, bow: 0.2 }, 0.3], [2.05, { nod: 0.05, bow: 0 }, 0.25], [2.45, { leg: 0.78, fat: 1.12, nod: -0.15 }, 0.2, 'rise'], [2.72, { ...HEART, leg: 1.2, fat: 1, shut: -1, lean: 0.06 }, 0.3, 'snap'], [4.7, { shut: 0, nod: 0.68 }, 0.16], [4.98, { leg: 0.86, nod: -0.7, curl: -0.3, foot: 1, lean: 0, bow: 0.25, shut: 0.35 }, 0.42, 'soft'], [6.18, { leg: 0.78 }, 0.1, 'even'], [6.32, { nod: 0.16, shut: 0, bow: 0, leg: 0.95 }, 0.25, 'snap'], [6.72, { nod: 1.15, curl: 0.3, leg: 1.08 }, 0.3]]);
-  me.x += in1; me.ex = sway(b, 4.7, 7, 1.2, 1) + sway(b, 6.18, 7, 1.5, 1.2);
-  const nose = sock(p, me, PAIR, 7); missing(p, me, me.x + 44, soft(b, 2.95, 3.3) * (1 - soft(b, 4.68, 4.95)));
+  const me = act<Sock>(b, { ...SOCK_AT_REST, x: LEFT, y: BASE, s: 1.0, leg: 0.95, nod: -0.1 }, [[1.3, { nod: -0.62, bow: 0.2 }, 0.3], [2.05, { nod: 0.05, bow: 0 }, 0.25], [2.45, { leg: 0.78, fat: 1.12, nod: -0.15 }, 0.2, 'rise'], [2.72, { ...HEART, leg: 1.2, fat: 1, shut: -1, lean: 0.06 }, 0.3, 'snap'], [4.55, { shut: 0, nod: 0.68 }, 0.16], [5.02, { leg: 0.86, nod: -0.7, curl: -0.3, foot: 1, lean: 0, bow: 0.25, shut: 0.35 }, 0.42, 'soft'], [6.1, { leg: 0.78 }, 0.1, 'even'], [6.22, { nod: 0.16, shut: 0, bow: 0, leg: 0.95 }, 0.22, 'snap'], [6.5, { nod: 1.15, curl: 0.3, leg: 1.08 }, 0.3]]);
+  me.x += in1; me.ex = sway(b, 4.55, 7, 1.2, 1) + sway(b, 6.1, 7, 1.5, 1.2);
+  const nose = sock(p, me, PAIR, 7); missing(p, me, me.x + 44, soft(b, 2.95, 3.3) * (1 - soft(b, 4.55, 4.9)));
   // Three cards for him. He has no use for them.
   for (const [i, at] of [0.36, 0.76, 1.16].entries()) { const k = seg(b, at, at + 0.4), away = soft(b, 2.0, 2.25); if (k <= 0) continue; const x1 = 166 + i * 31, y1 = 430 + Math.abs(i - 1) * 5; care(p, lerp(lerp(340, x1, k), 158 + i * 40, away), lerp(lerp(350, y1, k) - sin(k * PI) * 70, 462 - i * 4, away), lerp((1 - k) * 9 + (i - 1) * 0.24, 1.25 + i * 0.5, away), 1.08, [2, 1, 3][i]); }
   // The hands of the others.
   for (const [x, y, s, n] of [[336 - in1, 440, 0.98, 3], [204, 296, 0.5, 3], [308, 296, 0.5, 2]] as const) for (let i = 0; i < n; i++) care(p, x + (i - (n - 1) / 2) * 25 * s, y + Math.abs(i - (n - 1) / 2) * 6 * s, (i - (n - 1) / 2) * 0.26, s, (i + n) % 4, 1);
   glow(p, FIRE.x, FIRE.y - 50, 420, b, 0.72, up === 0 && near < 1.001);
   // It sails down as a leaf does, left and right, and comes to rest on his nose.
-  if (b > 4.92) { const k = seg(b, 4.92, 6.18), rest = b >= 6.18, w = sin(k * PI * 3) * (1 - k * 0.55); if (!rest) yarn(p, lerp(236, nose.toe[0] - 10, k) + w * 52, lerp(96, nose.toe[1] - 22, k) + 12 * cos(k * PI * 6), w * 0.5, 1.12); else yarn(p, nose.toe[0] - 14, nose.toe[1] - 20 + 3 * sway(b, 6.18, 1, 2, 2), -me.nod! * 0.6 + 0.1, 1.12); }
+  if (b > 4.95) { const k = seg(b, 4.95, 6.1), rest = b >= 6.1, w = sin(k * PI * 3) * (1 - k * 0.55); if (!rest) yarn(p, lerp(236, nose.toe[0] - 10, k) + w * 52, lerp(96, nose.toe[1] - 22, k) + 12 * cos(k * PI * 6), w * 0.5, 1.12); else yarn(p, nose.toe[0] - 14, nose.toe[1] - 20 + 3 * sway(b, 6.1, 1, 2, 2), -me.nod! * 0.6 + 0.1, 1.12); }
   // Up there: light in squares.
-  if (lift > 0.02) { grid(p, 256, -118, 1, 0.2 + 0.8 * lift); }
+  if (lift > 0.02) { grid(p, 256, -160, 0.52, 0.2 + 0.8 * lift); }
   c.restore();
 }
 
@@ -204,10 +204,11 @@ export function trap(p: Pen, b: number) {
   }
   // White.
   p.put(white(p)); lint(p, b, 34, 1);
-  const pop = snap(b, 4.75, 5.05), o = act<Sock>(b, { ...SOCK_AT_REST, x: 206, y: 418 + 120 * (1 - pop), s: 0.7, nod: 0.5, leg: 1.1 }, [[5.05, { leg: 0.9, nod: 0.12 }, 0.35], [5.75, { dir: -1, nod: 0.16 }, 0.25, 'even'], [6.35, { dir: 1, nod: 0.3 }, 0.25, 'even'], [6.9, { nod: 0.85, curl: 0.25 }, 0.5, 'soft']]);
+  // Something moves down there. A toe. All of him.
+  const o = act<Sock>(b, { ...SOCK_AT_REST, x: 206, y: 552, s: 0.7, nod: 1.0, leg: 0.9 }, [[4.78, { y: 482 }, 0.14, 'even'], [5.0, { y: 404, leg: 1.16, nod: 0.6 }, 0.2, 'rise'], [5.22, { y: 418, leg: 0.9, nod: 0.12 }, 0.3], [5.75, { dir: -1, nod: 0.16 }, 0.25, 'even'], [6.35, { dir: 1, nod: 0.3 }, 0.25, 'even'], [6.9, { nod: 0.85, curl: 0.25 }, 0.5, 'soft']]);
   faced(o); o.shut = b > 7.45 && b < 7.6 ? 1 : 0;
-  if (pop > 0) { c.save(); c.beginPath(); c.rect(-20, -20, 560, 434); c.clip(); sock(p, o, PAIR, 8); c.restore(); const m: Q[] = [[146, 420], [164, 402], [192, 406], [212, 398], [238, 406], [260, 402], [272, 420]]; p.piece([...m, [250, 432], [170, 432]], p.of('white'), 0, ''); p.line(m, 3.4, 'rgba(90,110,170,0.75)'); }
-  if (b > 4.75 && b < 5.5) for (let i = 0; i < 7; i++) { const k = (b - 4.75) / 0.75, a = -2.7 + i * 0.38; p.oval(206 + cos(a) * 110 * k, 408 + sin(a) * 90 * k + 90 * k * k, 9 - 4 * k, 8 - 4 * k); c.fillStyle = '#ffffff'; c.fill(); c.strokeStyle = 'rgba(90,110,170,0.6)'; c.lineWidth = 2; c.stroke(); }
+  if (b > 4.5) { c.save(); c.beginPath(); c.rect(-20, -20, 560, 434); c.clip(); sock(p, o, PAIR, 8); c.restore(); const h = soft(b, 4.5, 4.86) + 0.45 * sin(seg(b, 4.55, 5.1) * PI); c.save(); c.translate(0, 424); c.scale(1, max(0.02, h)); c.translate(0, -424); const m: Q[] = [[146, 420], [164, 402], [192, 406], [212, 398], [238, 406], [260, 402], [272, 420]]; p.piece([...m, [250, 432], [170, 432]], p.of('white'), 0, ''); p.line(m, 3.4, 'rgba(90,110,170,0.75)'); c.restore(); }
+  if (b > 5.0 && b < 5.7) for (let i = 0; i < 7; i++) { const k = (b - 5.0) / 0.7, a = -2.7 + i * 0.38; p.oval(206 + cos(a) * 110 * k, 408 + sin(a) * 90 * k + 90 * k * k, 9 - 4 * k, 8 - 4 * k); c.fillStyle = '#ffffff'; c.fill(); c.strokeStyle = 'rgba(90,110,170,0.6)'; c.lineWidth = 2; c.stroke(); }
   lint(p, b, 9, 2.1, 500, [[206, 350], [396, 290]]);
   if (b < 4.75) p.veil(`rgba(255,255,255,${1 - soft(b, 4.36, 4.75)})`);
 }

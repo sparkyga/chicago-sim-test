@@ -219,11 +219,11 @@ export function letters(s: string, x: number, y: number, w: number, h: number, g
   });
   return { at, long: at.length };
 }
-/** Sew a seam as far as `k` of it. Gives the place of the needle's point. */
-export function sew(p: Pen, s: Seam, k: number, w = 6.4, color = THREAD): [number, number] {
+/** Sew a seam as far as `k` of it. Gives the place of the needle's point. `flat` leaves out its light and shadow. */
+export function sew(p: Pen, s: Seam, k: number, w = 6.4, color = THREAD, flat = false): [number, number] {
   const { c } = p, d = max(0, min(1, k)) * s.long, n = floor(d), f = d - n;
   const go = (dx: number, dy: number, color: string, w: number) => { c.strokeStyle = color; c.lineWidth = w; c.beginPath(); for (let i = 0; i < min(s.long, n + 1); i++) { const q = s.at[i], e = i < n ? 1 : f; if (e <= 0.02) continue; c.moveTo(q[0] + dx, q[1] + dy); c.lineTo(lerp(q[0], q[2], e) + dx, lerp(q[1], q[3], e) + dy); } c.stroke(); };
-  go(1.6, 2.6, 'rgba(8,6,36,0.5)', w + 1); go(0, 0, color, w); go(-0.6, -1, 'rgba(255,255,255,0.7)', w * 0.25);
+  if (!flat) go(1.6, 2.6, 'rgba(8,6,36,0.5)', w + 1); go(0, 0, color, w); if (!flat) go(-0.6, -1, 'rgba(255,255,255,0.7)', w * 0.25);
   const q = s.at[min(s.long - 1, n)], e = n < s.long ? f : 1;
   return [lerp(q[0], q[2], e), lerp(q[1], q[3], e)];
 }

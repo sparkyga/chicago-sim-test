@@ -28,7 +28,7 @@ export const swell = (o: Swell, x: number) => sin(x * 0.0125 + o.t * 1.5 + (o.ph
 /** Widths in which shirts are kept ready, and their mean colour. */
 const CUT = [84, 122, 196], FLAT: Partial<Record<Fabric, string>> = { far: '#2461b0', pin: '#5c9ee4', shirt: '#2f78cf', far2: '#223f86', pin2: '#4767b8', shirt2: '#2a4f9e' };
 export function shirts(p: Pen, o: Swell) {
-  const gap = o.w * 1.02, off = (((o.drift ?? 0) % gap) + gap) % gap, n0 = Math.floor((o.drift ?? 0) / gap), base = CUT.reduce((a, b) => (abs(b - o.w) < abs(a - o.w) ? b : a)), k = o.w / base, deep = base < 100 ? 96 : base < 150 ? 150 : 172;
+  const gap = o.w * 1.02, off = (((o.drift ?? 0) % gap) + gap) % gap, n0 = Math.floor((o.drift ?? 0) / gap), base = CUT.reduce((a, b) => (abs(b - o.w) < abs(a - o.w) ? b : a)), k = o.w / base, deep = base < 100 ? 96 : base < 150 ? 200 : 172;
   p.c.fillStyle = FLAT[o.cloth] ?? '#2f78cf'; p.c.fillRect(0, o.y + 0.34 * o.w, SIZE, SIZE); // what shows between two of them
   // The ones farther from the middle lie behind.
   const all: [number, number][] = []; for (let i = -1; i < SIZE / gap + 2; i++) all.push([i * gap - gap * 0.4 + off, i - n0]);
@@ -62,9 +62,9 @@ export function sleeve(p: Pen, sh: Q, el: Q, wr: Q, w = 46) {
   const { c } = p, o: [number, number, number][] = [], n = 26; // round at the elbow, along two lines
   for (let i = 0; i <= n; i++) { const u = i / n, k = 1 - u, bend = 2 * u * k, x = k * k * sh[0] + bend * (2 * el[0] - (sh[0] + wr[0]) / 2) + u * u * wr[0], y = k * k * sh[1] + bend * (2 * el[1] - (sh[1] + wr[1]) / 2) + u * u * wr[1]; o.push([x, y, o.length ? o[o.length - 1][2] + hypot(x - o[o.length - 1][0], y - o[o.length - 1][1]) : 0]); }
   const run = (a: number, b: number) => { c.beginPath(); let on = false; for (const [x, y, d] of o) { if (d < a || d > b) continue; if (on) c.lineTo(x, y); else c.moveTo(x, y); on = true; } c.stroke(); }, L = o[n][2];
-  c.lineCap = 'butt'; c.strokeStyle = INK; c.lineWidth = w + 13; run(-1, L + 1); c.strokeStyle = p.of('sock'); c.lineWidth = w; run(-1, L + 1);
+  c.lineCap = 'butt'; c.lineJoin = 'round'; c.strokeStyle = INK; c.lineWidth = w + 13; run(-1, L + 1); c.strokeStyle = p.of('sock'); c.lineWidth = w; run(-1, L + 1);
   // Rings, each between two edges of ink.
-  const at = (d: number): [number, number] => { let i = 1; while (i < n && o[i][2] < d) i++; const f = (d - o[i - 1][2]) / (o[i][2] - o[i - 1][2] || 1); return [lerp(o[i - 1][0], o[i][0], f), lerp(o[i - 1][1], o[i][1], f)]; }, ring = (a: number, b: number) => { const q = at(max(0, a)), r = at(min(L, b)); c.beginPath(); c.moveTo(...q); if (b - a > 6) c.lineTo(...at((a + b) / 2)); c.lineTo(...r); c.stroke(); };
+  const at = (d: number): [number, number] => { let i = 1; while (i < n && o[i][2] < d) i++; const f = (d - o[i - 1][2]) / (o[i][2] - o[i - 1][2] || 1); return [lerp(o[i - 1][0], o[i][0], f), lerp(o[i - 1][1], o[i][1], f)]; }, ring = (a: number, b: number) => { c.beginPath(); for (let i = 0; i <= 4; i++) { const q = at(max(0, min(L, a + ((b - a) * i) / 4))); if (i) c.lineTo(...q); else c.moveTo(...q); } c.stroke(); };
   for (let d = L - 34; d > 4; d -= 44) { c.strokeStyle = INK; c.lineWidth = w; ring(d - 11.5, d + 11.5); c.strokeStyle = p.of('red'); ring(d - 9, d + 9); }
   c.lineCap = 'round';
   const [x0, y0] = at(L - 20), a = Math.atan2(o[n][0] - x0, y0 - o[n][1]);
