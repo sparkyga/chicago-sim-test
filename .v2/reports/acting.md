@@ -42,14 +42,28 @@ Branch `claude/v2-acting`. Two sessions worked on it. The first made the gesture
 - Left out: a wave through the bleachers and the crowd at Wrigley Field (somebody else's), hoods (there is no shape for one), audible laughter.
 - `STAND` in `trains/car.ts`: four places moved by up to 16 cm, closer to the poles.
 
-RESULTS
+## Tests
+
+New headless suites: `company` (9 checks: nothing jerks, loops close, feet stay up, the player is noticed 7% of the time), `riders` (14), `guests` (8). All pass.
+
+- `npx tsc --noEmit` clean, data tests 10 of 10.
+- The whole headless set, 99 suites, with the common branch up to 9691453 merged: 1,578 checks passed, 17 failed in 14 suites.
+  - `hall`, `halls`: mine. One had to wait until a local had finished a long sentence before asking again. Repaired, both pass.
+  - `airraces` (slalom at the Gold Coast), `grounds`, `hawk`, `over-gates`, `river`, `tinker`: fail in the same way on the common branch without my work.
+  - `meet-shows`, `meetfishing` ("1 more things in the scene"): come and go, on the common branch too.
+  - `green`, `odds`, `stations`: failed once with the machine full, passed when run again.
+  - `animals`: the goose, known from the kit report. Not run again.
+- Browser: `gestures` 27 of 27, `figures` 6 of 6 (the simple body has 418 triangles, the limit is 420), `neighbors` 37 of 37, `zoo` 14 of 14, `trains` 7 of 7, `trains-ride` 10 of 10. `phone` 49 of 49. `zoo` and the trains ran before the last small repairs. `ui` was not run.
+- Checks that were changed: `gestures` worked with exactly ten gestures in the game. It now takes the first ten and its own sixteen for the pages, finds "Fly the W" by name, and has one check more, that every open gesture can be made.
+- After a second merge of the common branch (091efea and what came with it) again: 14 suites near this work, all pass but `stations`, which fails twice in the same way on the common branch (a triangle at Sheridan in the way of the cars, two legs of the track at Diversey). A third one there, a pedestrian at Diversey, failed once and passed when repeated.
+- `trains-cost`: with a train in, Belmont has 98,000 triangles and Wellington 95,000, the limit is 90,000. On the common branch without my last commits: 98,000 and 91,000. Draw calls 25 at most, as allowed. The time the riders take per frame was not measured.
 
 ## Weak spots, for `LOG.md`
 
 - When the player looks away in a train and back again, riders start their loop anew, because cars out of the picture are not worked out.
 - Beyond about 15 m people fall back to the simple loops, so a rider with a book becomes one with the hands in the lap.
 - Paths inside a car are lines with a corner. Two who come in at once can brush through each other in the aisle.
-- A hand on a pole is up to TODO cm off for a moment when the train brakes hard.
+- A hand on a pole is up to 20 cm off for a moment (more than 8 cm in 0.1% of the pictures, 1.5 cm on average).
 - Two talking on the way through the zoo gesture by chance; the words are not related.
 - Not measured on a phone or a real graphics card.
 

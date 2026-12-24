@@ -53,5 +53,8 @@ export function worldTime(now: Date, s: Pick<Settings, 'time' | 'season'>): Date
   return new Date((sun.rise + sun.set) / 2 - 0.8 * H);
 }
 
+/** The day of this year that stands for a season, at the same hour. */
+export function seasonDay(t: Date, season: string): Date { const q = SEASON[season], p = parts(t); return q ? chicago(p.year, q[0], q[1], p.hour, p.minute) : t; }
+
 /** The same Chicago day at another hour, such as 21.5. */
 export const atHour = (t: Date, hour: number) => { const p = parts(t); return chicago(p.year, p.month, p.day, Math.floor(hour), Math.round((hour % 1) * 60)); };

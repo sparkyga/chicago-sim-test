@@ -2,10 +2,14 @@ import { f32, i8, packIndex, u32, u8 } from './mesh';
 
 export interface ShapeGeo { pos: Float32Array; nrm: Int8Array; col: Uint8Array; idx: Uint16Array | Uint32Array }
 
+const same = (p: number[], q: number[]) => p[0] === q[0] && p[1] === q[1] && p[2] === q[2];
+
 /** Builds small solid models in a turned local frame: +x forward, +y up, +z right. */
 export class Shape {
   pos = f32(3000); nrm = i8(4000); col = u8(4000); idx = u32(4000);
   v = 0;
+  /** For a material that shows both sides: no second sheet where `both` is asked for. */
+  twoSided = false;
   private ox = 0; private oy = 0; private oz = 0; private c = 1; private s = 0;
 
   /** Angle is a compass-free heading: 0 faces east, quarter turn faces north. */
@@ -13,16 +17,16 @@ export class Shape {
 
   /** One corner with its own normal, for whoever builds a surface by hand and adds to `idx`. */
   put(x: number, y: number, z: number, nx: number, ny: number, nz: number, h: number, m: number) {
-    this.pos.push(this.ox + x * this.c + z * this.s, this.oy + y, this.oz - x * this.s + z * this.c);
-    this.nrm.push((nx * this.c + nz * this.s) * 127, ny * 127, (-nx * this.s + nz * this.c) * 127, 0);
-    this.col.push((h >> 16) & 255, (h >> 8) & 255, h & 255, m);
+    this.pos.push3(this.ox + x * this.c + z * this.s, this.oy + y, this.oz - x * this.s + z * this.c);
+    this.nrm.push4((nx * this.c + nz * this.s) * 127, ny * 127, (-nx * this.s + nz * this.c) * 127, 0);
+    this.col.push4((h >> 16) & 255, (h >> 8) & 255, h & 255, m);
     return this.v++;
   }
 
   /** One corner of a grid that somebody connects through `idx`: where it is, which way it looks, colour and code. */
   at0(p: number[], n: number[], h: number, m = 0) { return this.put(p[0], p[1], p[2], n[0], n[1], n[2], h, m); }
 
-  /** Four corners, counter-clockwise from outside. */
+  /** Four corners, counter-clockwise from outside. Two may be the same: that is a triangle. */
   quad(a: number[], b: number[], c: number[], d: number[], h: number, m = 0, both = false) {
     // Cross of the diagonals, which also works when two corners coincide.
     const ux = c[0] - a[0], uy = c[1] - a[1], uz = c[2] - a[2], wx = d[0] - b[0], wy = d[1] - b[1], wz = d[2] - b[2];
@@ -31,8 +35,9 @@ export class Shape {
     nx /= l; ny /= l; nz /= l;
     const k = this.v;
     for (const p of [a, b, c, d]) this.put(p[0], p[1], p[2], nx, ny, nz, h, m);
-    this.idx.push(k, k + 1, k + 2, k, k + 2, k + 3);
-    if (both) this.quad(d, c, b, a, h, m);
+    if (!same(b, c)) this.idx.push3(k, k + 1, k + 2);
+    if (!same(c, d) && !same(a, d)) this.idx.push3(k, k + 2, k + 3);
+    if (both && !this.twoSided) this.quad(d, c, b, a, h, m);
   }
 
   /** Three corners, counter-clockwise from outside. A quad with two equal corners looks the same and costs twice as much. */

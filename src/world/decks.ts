@@ -28,7 +28,8 @@ export function buildDecks(p: Pack, size: number): DeckPack | null {
     if (!(a.tf[i] & 1)) continue;
     const ax = size / 2 + a.txy[i * 2] * 0.01, az = size / 2 + a.txy[i * 2 + 1] * 0.01, bx = size / 2 + a.txy[i * 2 + 2] * 0.01, bz = size / 2 + a.txy[i * 2 + 3] * 0.01;
     const dx = bx - ax, dz = bz - az, L = Math.hypot(dx, dz) || 1, nx = (-dz / L) * 1.75, nz = (dx / L) * 1.75, ya = a.tz[i] * 0.01 - 0.15, yb = a.tz[i + 1] * 0.01 - 0.15;
-    tri.push(ax + nx, az + nz, ya, bx + nx, bz + nz, yb, bx - nx, bz - nz, yb, 1.4, C.TIES, ax + nx, az + nz, ya, bx - nx, bz - nz, yb, ax - nx, az - nz, ya, 1.4, C.TIES);
+    const th = a.tf[i] & 2 ? 0.55 : 1.4; // the railroad's thin floor, or the girders of the L (tracks() in build/props.ts)
+    tri.push(ax + nx, az + nz, ya, bx + nx, bz + nz, yb, bx - nx, bz - nz, yb, th, C.TIES, ax + nx, az + nz, ya, bx - nx, bz - nz, yb, ax - nx, az - nz, ya, th, C.TIES);
   }
   const n = tri.length / K;
   if (!n && !segs.length) return null;
