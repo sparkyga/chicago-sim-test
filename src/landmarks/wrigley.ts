@@ -37,7 +37,7 @@ export function wrigley(g: Game) {
   // From far away a plain model takes the place of the grey box in the distant layer. It stays until the whole outside stands.
   const far = lightByTowers(distant().built()).root!, OUTSIDE = ['turf', 'front', 'foul', 'lower', 'upper', 'seats', 'upper seats', 'ring', 'street', 'annex', 'marquee', 'wall', 'bleachers', 'yards', 'boards', 'roof'].map((id) => `wrigley:${id}`);
   far.name = 'wrigley-far'; far.traverse((o) => { o.castShadow = o.receiveShadow = false; });
-  far.userData.gone = unbox(g.world); g.world.root.add(far);
+  far.userData.gone = 0; unbox(g.world, (n) => { far.userData.gone += n; }); g.world.root.add(far);
   g.each.push(() => { far.visible = Math.hypot(g.player.x + 462, g.player.z + 3130) > 260 && !OUTSIDE.every((id) => g.sites.live.has(id)); if (far.visible) floodlights(); });
   // Many small sites, because one is built per frame and none should hold up the picture.
   site('field', () => lightByTowers(fieldFittings().built({ rooms: FLOOD_ROOMS, update: floodlights })));
