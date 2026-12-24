@@ -6,26 +6,14 @@ import { bar } from '../roofs';
 import { acorn, bench, bin, bleachers, board, bow, drink, fingers, hoops, mile, rock, spot, toward } from './props';
 import { DASH, EDGE, flatPlace, HALF, LANE, PALE, WALL, wire, ZINC } from './strip';
 import { dirAt, EAST, LOOP, midZ, pathY, type P2 } from './line';
+import { ARRIVALS, lie, sideways, type Lie, type Way } from './ways';
 
 /** The ways up to The 606 and the small parks at them, from the map and from photographs. */
 const G = M.GLOSS, CUT = M.CONCRETE, RAIL = 0xa87642;
 
-/** Points every `step` metres along a bent line, its corners cut a little. */
-function smooth(pts: P2[], step = 1.5): P2[] {
-  let p = pts; for (let r = 0; r < 2; r++) p = p.flatMap((a, i): P2[] => { if (!i) return [a]; const b = p[i - 1], u = (t: number): P2 => [b[0] + (a[0] - b[0]) * t, b[1] + (a[1] - b[1]) * t]; return i === p.length - 1 ? [u(0.25), a] : i === 1 ? [u(0.75)] : [u(0.25), u(0.75)]; });
-  const out: P2[] = [p[0]]; let left = step;
-  for (let i = 1; i < p.length; i++) { let [a, b] = [p[i - 1], p[i]], l = Math.hypot(b[0] - a[0], b[1] - a[1]); while (l >= left) { const t = left / l; a = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; out.push(a); l -= left; left = step; } left -= l; }
-  const e = p[p.length - 1]; if (Math.hypot(e[0] - out[out.length - 1][0], e[1] - out[out.length - 1][1]) > 0.3) out.push(e); return out;
-}
-/** Sideways unit vectors, to the right of the way, at each point. */
-const sideways = (p: P2[]): P2[] => p.map((_, i) => { const a = p[Math.max(0, i - 1)], b = p[Math.min(p.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [-(b[1] - a[1]) / l, (b[0] - a[0]) / l]; });
-
-/** A concrete path that lies on the ground, evened out along the way. With `lanes` it is the trail itself. `from` and `to` set the height
- *  of an end, `start` turns the first cut across it, to meet something that is already there. */
-export function ribbon(k: Kit, pts: P2[], w: number, o: { lanes?: boolean; from?: number; to?: number; start?: P2 } = {}) {
-  const p = flatPlace(k), D = p.draw, L = smooth(pts), R = sideways(L).map((v, i) => (i || !o.start ? v : o.start)), n = L.length, H = L.map(([x, z], i) => { let y = -99; for (const t of [-0.95, -0.5, 0, 0.5, 0.95]) y = Math.max(y, k.ground(x + (R[i][0] * w * t) / 2, z + (R[i][1] * w * t) / 2)); return y; });
-  const flat = H.map((_, i) => { let s = 0, c = 0; for (let j = -3; j <= 3; j++) { const v = H[Math.min(n - 1, Math.max(0, i + j))]; s += v; c++; } return Math.max(s / c, H[i] - 0.05) + 0.05; });
-  const ease = (y: number, at: number) => { for (let i = 0; i < n; i++) { const d = Math.abs(i - at) * 1.5; if (d < 7) flat[i] = Math.max(flat[i] + (y - flat[at]) * (1 - d / 7), H[i] + 0.03); } }; if (o.from !== undefined) { const y = o.from; ease(y, 0); flat[0] = y; } if (o.to !== undefined) { const y = o.to; ease(y, n - 1); flat[n - 1] = y; }
+/** A concrete path that lies on the ground, see lie(). With `lanes` it is the trail itself. */
+export function ribbon(k: Kit, pts: P2[], w: number, o: Lie & { lanes?: boolean } = {}) {
+  const p = flatPlace(k), D = p.draw, { L, R, flat } = lie(k, pts, w, o), n = L.length;
   const P = (i: number, t: number, up = 0) => [L[i][0] + R[i][0] * t - k.x, flat[i] + up - k.y, L[i][1] + R[i][1] * t - k.z], lay = (i: number, a: number, b: number, c: number, code: number, up = 0) => D.quad(P(i, b, up), P(i + 1, b, up), P(i + 1, a, up), P(i, a, up), c, code);
   for (let i = 0; i + 1 < n; i++) {
     if (o.lanes) { lay(i, -EDGE, -HALF, LANE, M.FABRIC); lay(i, -HALF, HALF, PALE, M.FABRIC); lay(i, HALF, EDGE, LANE, M.FABRIC); if (i % 3 === 0) lay(i, -0.055, 0.055, DASH, 0, 0.008); } else lay(i, -w / 2, w / 2, PALE, M.FABRIC);
@@ -80,18 +68,24 @@ export function milwaukeeWest(k: Kit) {
   for (const [x, z] of [[-2757.6, 659.4], [-2757.2, 660.8], [-2756.9, 662.2]]) { const q = k.at(x, z, 0), D = q.draw; D.cyl(0, 0, -0.1, 0.95, 0.09, 0.09, 9, ZINC, G); q.post(0, 0, 0.1, 0, 0.95); }
   board(facing(k, -2834.1, 672.6), -2834.1); bench(facing(k, -2838.4, 672.7)); bin(facing(k, -2841.6, 672.5)); fingers(k.at(-2829.8, 672.4, -Math.PI / 2, pathY(-2830) + 0.08), [['WESTERN AVE', mile(-2830) - 1.7], ['WEST END', mile(-2830)]], [['DAMEN AVE', 2.18 - mile(-2830)], ['WALSH PARK', 2.7 - mile(-2830)]]);
 }
+/** One of the ways that come up through the edge of the trail, for which bed and slope make room. */
+function arrive(k: Kit, v: Way) { const o = v.o(); if (!v.stairs) return ribbon(k, v.pts, v.w, o); stairs(k, v.pts[0], v.pts[1], v.w, undefined, o.to); return null; }
 /** The park between Milwaukee and Leavitt: a path in loops up the hill, stairs straight through them, blocks of limestone. */
 export function park567(k: Kit) {
-  ribbon(k, [[-2736.3, 624], [-2733.8, 624], [-2731.8, 624.5], [-2728.8, 627.5], [-2727.6, 631.1], [-2727.6, 634.9], [-2728.5, 637.4], [-2732.2, 643.5], [-2734.7, 646.9], [-2735, 648.8], [-2733.9, 650.5], [-2732.6, 650.9], [-2730.2, 650.3], [-2722.2, 639.6], [-2720.9, 638.9], [-2719.4, 639.2], [-2718.5, 639.9], [-2717.7, 641.3], [-2718.4, 643.9], [-2724.2, 653.3], [-2724.3, 654.7], [-2723.4, 655.7], [-2721.7, 656], [-2718.8, 654.1], [-2713.8, 650.1], [-2713, 649.9], [-2711.6, 650.1], [-2710.8, 650.9], [-2710.2, 652.2], [-2708.6, 658.2]], 2.3, { to: pathY(-2708.5) + 0.02 });
-  const S: P2[] = [[-2733.7, 632.1], [-2728.2, 634.6], [-2722.6, 639.2], [-2718.1, 644.2], [-2713.3, 649.3]]; for (let i = 0; i + 1 < S.length; i++) stairs(k, S[i], S[i + 1], 3.4); stairs(k, [-2721.7, 656], [-2720.7, 659.6], 2, k.ground(-2721.7, 656), pathY(-2720.7)); stairs(k, [-2705.1, 675.2], [-2706.2, 668.2], 2.4, k.ground(-2705.1, 675.5), pathY(-2706));
+  const way = arrive(k, ARRIVALS.loops);
+  const S: P2[] = [[-2733.7, 632.1], [-2728.2, 634.6], [-2722.6, 639.2], [-2718.1, 644.2], [-2713.3, 649.3]]; 
+  // The flights end where they meet the path. Between the second and the third it is almost level, and the path runs round the same way: no steps there, and no railing across it.
+  const y = S.map(([x, z], i) => { let j = 0; if (!way) return k.ground(x, z); way.L.forEach(([u, v], n) => { if (Math.hypot(u - x, v - z) < Math.hypot(way.L[j][0] - x, way.L[j][1] - z)) j = n; }); return i ? way.flat[j] : k.ground(x, z); });
+  for (let i = 0; i + 1 < S.length; i++) if (i === 2) ribbon(k, [S[2], S[3]], 3.4, { from: y[2] - 0.015, to: y[3] - 0.015 }); else stairs(k, S[i], S[i + 1], 3.4, y[i], y[i + 1]);
+  for (const v of [ARRIVALS.shortcut, ARRIVALS.leavitt, ARRIVALS.leavittTop]) arrive(k, v);
   // Blocks along the foot of the hill, as seats and to hold the soil.
-  for (const [i, [x, z, l, a]] of ([[-2738.6, 640.4, 2.2, 0.6], [-2737.2, 643, 1.7, 0.9], [-2736.9, 637.6, 1.9, 0.2], [-2734.2, 639.6, 1.6, 0.7], [-2741.3, 636.2, 2.3, 0.5], [-2731.7, 654.6, 2, 0.8], [-2730.6, 657.2, 1.6, 0.95], [-2716.8, 676.4, 2, 2.5], [-2713.4, 678.2, 2.3, 2.6], [-2709.9, 676.6, 1.7, 2.8], [-2703, 676.2, 2.1, 0.3], [-2702.6, 673, 1.8, 1.2], [-2725, 629.6, 2.1, 0.4], [-2722.8, 632.4, 1.7, 0.9]] as number[][]).entries()) rock(k.at(x, z, a), l, 0.42 + ((i * 7) % 5) * 0.07, 0.9 + ((i * 3) % 4) * 0.12, i + 1);
+  for (const [i, [x, z, l, a]] of ([[-2738.6, 640.4, 2.2, 0.6], [-2737.2, 643, 1.7, 0.9], [-2736.9, 637.6, 1.9, 0.2], [-2734.2, 639.6, 1.6, 0.7], [-2741.3, 636.2, 2.3, 0.5], [-2731.7, 654.6, 2, 0.8], [-2730.6, 657.2, 1.6, 0.95], [-2716.8, 676.4, 2, 2.5], [-2713.4, 678.2, 2.3, 2.6], [-2709.9, 676.6, 1.7, 2.8], [-2701.9, 676.6, 2.1, 0.3], [-2702.6, 673, 1.8, 1.2], [-2725, 629.6, 2.1, 0.4], [-2722.8, 632.4, 1.7, 0.9]] as number[][]).entries()) rock(k.at(x, z, a), l, 0.42 + ((i * 7) % 5) * 0.07, 0.9 + ((i * 3) % 4) * 0.12, i + 1);
   for (const [x, z] of [[-2729.8, 641.6], [-2726.4, 647.6], [-2720.4, 652.2], [-2709.2, 646.8], [-2725.4, 631.2]]) acorn(k.at(x, z)); board(k.at(-2713.2, 657.2, -Math.PI / 2 + 0.2, k.ground(-2713.2, 657.2)), -2713); fingers(k.at(-2710.6, 662.6, -Math.PI / 2, pathY(-2710) + 0.05), [['WESTERN AVE', mile(-2710) - 1.7], ['WEST END', mile(-2710)]], [['DAMEN AVE', 2.18 - mile(-2710)], ['WALSH PARK', 2.7 - mile(-2710)]]); hoops(k.at(-2742.4, 643.7, 0.8));
 }
 /** Damen Avenue: a ramp on the west side, a path through Churchill Field on the east, and a plaza on the bridge with steps to sit on. */
 export function damen(k: Kit) {
-  ribbon(k, [[-2295, 627], [-2354.4, 628.9]], 2.6, { to: pathY(-2354) - 0.02 }); ribbon(k, [[-2354.3, 628.6], [-2354.4, 632.2]], 3.2, { from: pathY(-2354) - 0.02, to: pathY(-2354) + 0.01 });
-  ribbon(k, [[-2274, 593], [-2272, 597], [-2270, 600], [-2268, 608], [-2268, 617], [-2269, 626], [-2269, 632], [-2267, 638], [-2263, 644], [-2259, 647], [-2256, 648], [-2246, 649.5], [-2242, 650], [-2240, 651], [-2238.6, 653]], 3.1, { to: pathY(-2238.6) + 0.02 });
+  ribbon(k, [[-2295, 627], [-2352.8, 628.8]], 2.6, { to: pathY(-2354) - 0.02 }); arrive(k, ARRIVALS.damenRamp);
+  arrive(k, ARRIVALS.churchill);
   for (const [x, z] of [[-2305, 629.6], [-2322, 630.2], [-2339, 630.7], [-2265.6, 604], [-2265.3, 621], [-2265.4, 635.9], [-2250, 646.4]]) acorn(k.at(x, z));
   const y = pathY(-2286); bleachers(k.at(-2291.1, 655.25, 0, y), 15.5); bench(k.at(-2276.9, 652.9, Math.PI, y), 2.2); bench(k.at(-2276.9, 656.6, Math.PI, y), 2.2); bin(k.at(-2278.6, 643.4, -Math.PI / 2, y));
   curl(k, -2283.4, 657.6, y);
