@@ -1,11 +1,12 @@
-# Music: studio, player, eleven songs
+# Music: studio, player, songs
 
 Branch `claude/v2-music`. Composers read `.v2/reports/music-1.md` and `music/README.md`. Builders read "Music" in `docs/building.md`.
+On this branch are 26 songs, 57 MB: eleven of mine (below), seven of composer B and eight of composer C (their reports: `composer-b.md`, `composer-c.md`). Set A, seven more for weather and night, is still being made on `claude/v2-composer-a`.
 
 ## What there is
 
-- **Studio** (`music/`, Python): 44 instruments and drums, 8 sounds of places, rooms and effects, a desk that measures and sets levels, a master. `render.py <id>` plays a score, checks it, draws a picture and writes the MP3 for the game only if no limit is broken. `check.py` reads all scores in four seconds without playing them. `ear.py` gives a second opinion from networks that were trained on what people said about music. None of it runs in the game.
-- **Eleven songs** in `public/music`, 23.5 MB in all, 2:21 to 3:13 long. Each has a score in `music/tracks/` and its places and hours in `src/core/songs/`.
+- **Studio** (`music/`, Python): 44 instruments and drums, 8 sounds of places, rooms and effects, a desk that measures and sets levels, a master. `render.py <id>` plays a score, checks it, draws a picture and writes the MP3 for the game only if no limit is broken. `check.py` reads all scores in a few seconds without playing them. `ear.py` gives a second opinion from networks that were trained on what people said about music. None of it runs in the game.
+- **Eleven songs of mine** in `public/music`, 23.5 MB, 2:21 to 3:13 long. Each has a score in `music/tracks/` and its places and hours in `src/core/songs/`.
 - **Player** (`src/core/music.ts`, `src/game/soundtrack.ts`): chooses by place, hour, weather, season, what one does, how long one has played, and chance. Never one of the last eight, one to five minutes of only the city in between, longer at night. A race cuts in with its own song. Places with music of their own silence it (Music Box, organ at Wrigley Field, carousel). It steps back for speech and fanfares and is muffled behind walls. A song is loaded when it begins, never before; with music off nothing is loaded.
 - **Settings** "Music": on, volume, how often, show title. **Journal** page "Music": songs one has heard can be played, the others say where they wait.
 
@@ -32,24 +33,26 @@ Pictures: `music-late-train.jpg`, `music-high-rise.jpg` and `music-right-on-red.
 - **Three songs more than asked.** Two for a clear night: the game runs on Chicago's clock, from four to midnight it is night for 61 % of the time over the year, 86 % in December, and only two of the first eight fitted that. One for races: there are eleven courses on the water and seven in the air now, and whoever tries for medals all evening would have heard the same two and a half minutes again and again.
 - **The city keeps its own sounds.** Rain Delay has no rain in it and First Light no waves: the game makes them already. Only Late Train begins with twelve bars inside the train.
 - **Volume by measurement.** At the usual settings a song lies at about -35 LUFS, 7 dB above one's footsteps (-42) and 12 above birds and far traffic (-47). Beside engines it comes up by 3 dB. In a race music and vehicle are equally loud, recorded side by side for twelve seconds: -27.9 LUFS each for the boat in "First laps", -28.0 for the music and -28.3 for the seaplane in "Pylon laps".
-- **If nothing that fits is left**, the place is forgiven first, then fair weather, never the hour. After four more minutes the song from longest ago may come again. Without these rules rain would fall silent after one song.
+- **If nothing that fits is left**, the place is forgiven first, then fair weather, never the hour. After four more minutes the song from longest ago may come again. Without these rules a rainy day would fall silent after one or two songs.
 - **Off means off**, also for a song picked by hand. Whoever has a device that saves data gets only songs they pick.
-- **No radio in the vehicles.** Three stations need about four songs each that fit them. Eleven songs in all are too few. It can come after the composers.
-- **No song is a record (`disc`) yet.** Eight records out of eleven songs would leave three. See the end.
+- **A song for one kind of weather comes first while that weather lasts**: it counts three times. Otherwise songs that name a place, an hour and a season had pushed Rain Delay aside.
+- **Midnight.** On December 24 and 31 Nearly Midnight begins at 23:58:43 if music is on and the game shows the real night. Its five church clocks then meet at midnight. Nobody else begins a song in the five minutes before; a race or a song picked by hand is left alone. The idea is composer B's.
+- **No radio in the vehicles.** It would take songs of its own, about four for each of three stations, and the 60 to 70 MB of the brief are nearly used up.
+- **One song is a record (`disc`)**: Side B. It waits for a place in the city. See the end.
 - **The ear stays outside the repository** (4 GB, `ear.py --install`). It compares versions; it stops nothing. What stops a file are limits taken from 77 pieces by people, measured and not kept.
 
 ## How it was tested
 
 - All 48 headless suites pass on the merged state (common branch at 8027a30), `music` with 46 checks of its own: a simulated day in many places (music 44 % of the time at "Often", 26 % "Now and then", 96 % "Always"), six hours in one place without running dry, half an hour of races, a real race from the flight over the start through a restart to the result card, halls, records, offline, Stop, Next, volume through zero.
 - Browser suites, all passed: `music` 15 and 3 (a song really sounds, ducks, fades, pauses with the page hidden, nothing is loaded when music is off), `races` 26, `jobs` 15, `sound` 8, `start` 15, `ui` 25, `golf` 12, `range` 10, `lawn` 13, `murmur` 7, `wrigley` 23.
-- `tsc` and the seven data tests pass. Every song passes every check of the studio. Every song rendered from an empty folder gave the same file byte for byte (about half a minute a song).
+- `tsc` and the seven data tests pass. Every song passes every check of the studio. All 26 songs, also those of the composers, rendered with the present studio from an empty folder gave the same files byte for byte (12 minutes for all).
 - Two critics read along. One read the scores like a teacher of composition, in three rounds; what it found is corrected in the scores. In one point I did not follow: the fast version of the tune in Right on Red stays in even steps, because the exact halving stumbles. One read the player and found twelve faults; each is mended and has a check.
 
 ## Wrong or approximate (for LOG.md)
 
 - **Nobody has listened to anything.** The music was judged by its scores, by measurement and by networks.
-- The instruments are computed. Weakest: a horn alone sounds a little like an organ, the choir on "oo" is nearly a pad.
-- Few songs for some moments. By day fog, the boat, the L, high in the air and fishing have two, houses and busy streets three; whoever stays there hears the first one again after twenty to thirty minutes. Races have two that take turns.
+- The instruments are computed. Weakest: a horn alone sounds a little like an organ, the choir on "oo" is nearly a pad, a ride cymbal that keeps time lies over everything like haze.
+- Houses and busy streets by day have one song that was written for them. After it come songs that were meant for the lake, the river or the air. Different songs in six hours at one place: rain, snow 8; clear night, deep night 7; boat, L, fishing 6; races 4; fog 4.
 - Tested only in Chromium. Safari, iPhone and Firefox are written by the book and not tried: whether the first touch frees both players on an iPhone, and that other apps' music plays on.
 - On the loudspeaker of a phone the songs lose 2.5 to 5.3 LU, mostly bass. The trailer loses 5.0.
 - "The first snow" is any snow in November and December. Streets count as busy by a list of names.
@@ -65,6 +68,7 @@ Pictures: `music-late-train.jpg`, `music-high-rise.jpg` and `music-right-on-red.
 
 ## What the lead should decide
 
-1. **Let a person listen before the next fifteen songs are made**: Porch Light, Late Train and Side Street, about eight minutes. A change to an instrument reaches every song that uses it, but each of them then has to be rendered, checked and balanced again. That is cheap now and expensive with thirty songs.
-2. **Records.** The job "Day jobs" needs eight songs with `disc`. Let the composers mark eight of theirs and start that job after them.
-3. Composers: the three sets in `music-1.md`. Most missing are houses and busy streets by day, clear nights, fog, fishing and the L by day.
+1. **Let a person listen**: Porch Light, Late Train, Side Street and Bucket Brigade, about eleven minutes. A change to an instrument reaches every song that uses it, but each of them then has to be rendered, checked and balanced again: cheap now, expensive later.
+2. **Size.** With set A there will be 33 songs and about 73 MB. The brief says 60 to 70, `tests/sim/music.sim.mjs` stops at 72. Nobody ever loads more than the song that plays, about 2 MB, so I would raise the limit to 80. The other way is to leave out one or two songs.
+3. **Records.** Side B is the only one and needs a place: `g.music.unlock('side-b')`. The job "Day jobs" wants eight. Making records of songs that already play by chance would take them away from everybody who does not search. I would let the job hand out songs that one has not heard yet (`unlock` works for all of them) and keep Side B for its last record.
+4. If there is room for two more songs: a busy street by day, and the L by day.

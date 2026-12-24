@@ -49,7 +49,7 @@ export function fit(s: Song, at: Scene, minutes: number, loose: 0 | 1 | 2 = 0): 
     if (!t) continue;
     let best = 0;
     for (const n in t) best = Math.max(best, t[n] * (at[k][n] ?? 0));
-    if (best >= 0.12) w *= 1 + (2 * best) / Math.sqrt(Object.keys(t).length);
+    if (best >= 0.12) w *= (1 + (2 * best) / Math.sqrt(Object.keys(t).length)) * (k === 'sky' && !t.clear && !t.cloud ? 3 : 1); // written for this weather, which may be over in an hour
     else if (k === 'where' && (loose || race)) w *= 0.3; // a race is run wherever it is run
     else if (k === 'sky' && (loose > 1 || race) && (t.clear || t.cloud)) w *= 0.3; // but one for the rain never in the sun
     else return 0;

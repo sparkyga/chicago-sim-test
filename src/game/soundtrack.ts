@@ -44,14 +44,14 @@ export function eve(now: number): number {
 }
 
 const WHERE: Record<string, string> = { lake: 'by the lake', park: 'in the park', home: 'among the houses', busy: 'in a busy street', river: 'by the river', rail: 'on the L', air: 'high up in the air', water: 'on the water' };
-const WHEN: Record<string, string> = { dawn: 'at dawn', day: 'by day', gold: 'before sunset', night: 'at night', late: 'long after midnight', rain: 'in the rain', snow: 'when it snows', storm: 'in a thunderstorm', fog: 'in fog', heat: 'on a very hot day', holidays: 'around the holidays', firstsnow: 'in the first snow', opening: 'around opening day' };
+const WHEN: Record<string, string> = { dawn: 'at dawn', day: 'by day', gold: 'before sunset', night: 'at night', late: 'long after midnight', rain: 'in the rain', snow: 'when it snows', storm: 'in a thunderstorm', fog: 'in fog', heat: 'on a very hot day', holidays: 'around the holidays', firstsnow: 'in the first snow', opening: 'around opening day', spring: 'in spring', summer: 'in summer', autumn: 'in the fall', winter: 'in winter' };
 const DOING: Record<string, string> = { race: 'in a race', fish: 'while fishing', game: 'in the middle of a game' };
 /** Where one may hear a song: a hint for those that were not heard yet. */
 export function hint(s: Song): string {
   if (s.disc) return 'On a record, somewhere in the city';
   const top = (t?: Tags) => (t ? Object.keys(t).reduce((a, b) => (t[b] > t[a] ? b : a)) : ''), only = Object.keys(s.doing ?? {});
-  const sky = s.sky && !s.sky.clear && !s.sky.cloud ? top(s.sky) : '', days = top(s.days), when = [sky, days, top(s.hour)].find((n) => WHEN[n]) ?? '';
-  const l = [only.length === 1 ? DOING[only[0]] : '', WHERE[top(s.where)], WHEN[when], (s.after ?? 0) >= 40 ? 'after a long time outside' : ''].filter(Boolean).slice(0, 3).join(', ');
+  const special = s.sky && !s.sky.clear && !s.sky.cloud ? top(s.sky) : top(s.days), hour = top(s.hour);
+  const l = [only.length === 1 ? DOING[only[0]] : '', WHERE[top(s.where)], WHEN[special], special && hour === 'day' ? '' : WHEN[hour], (s.after ?? 0) >= 40 ? 'after a long time outside' : ''].filter(Boolean).slice(0, 3).join(', ');
   return l ? l[0].toUpperCase() + l.slice(1) : 'Anywhere, some day';
 }
 

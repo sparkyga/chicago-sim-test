@@ -114,7 +114,7 @@ They are no part of the game. They tell noise from Beethoven and a good clip fro
 | soundtracks, ambient, classical by people (the middle of each) | 6.8 to 7.2 | 7.3 to 7.5 |
 | the best tenth of them | 7.6 | 8.2 |
 | the first versions of First Light and Late Train | 6.1, 6.9 | 7.1, 7.0 |
-| the eleven that are here now | 7.1 to 7.7 | 7.8 to 8.4 |
+| the 26 that are here now | 7.1 to 7.9 | 7.6 to 8.4 |
 
 Use: a sparse track should reach about 7.0 and a full one 7.4, and no ten seconds before the end should fall more than one below the rest. Compare versions, not tracks: sparse music gets less than full music, and it should still be sparse. When it falls, find the reason in the score.
 
@@ -150,9 +150,25 @@ Known weak spots: a horn alone still sounds a little like an organ, the choir on
 | High Rise | lake and park at night | C lydian and three more, 4, 54 | harp, reed piano, strings |
 | Full Ahead | a race, on water first of all | A dorian, 4, 126 | plucked line, the trailer's band |
 | Right on Red | a race, anywhere | E minor, 4, 168 with a broken beat | vibraphone, guitar and plucked line by turns |
+| Bucket Brigade | a race on land | C major, 12/8, 132 | piano against plastic buckets |
+| Low Pass | a race in the air | G major, 4, 156 | strings over a muted guitar |
+| Green to Ashland | riding fast | E major, 4, 110 | electric guitar, flute |
+| Best of Three | small games, by day | F major, 4 swung in phrases of three bars, 96 | kalimba against marimba |
+| Whose Turn Is It | small games, evenings | G dorian, 3, 138 | vibraphone and guitar |
+| Nothing Biting | fishing | D flat major, 5, 50 | steel guitar and harp |
+| One Sailboat | river, any hour | F sharp minor, 5, 98 | two marimbas, cello |
+| Holding Pattern | high in the air | C, E and A flat by turns, 4, 66 | violin and horn over pad and piano |
+| Leaf by Leaf | park in the fall | B minor, 3, 92 | clarinet, nylon guitar |
+| Above Freezing | end of winter and spring, by day | E major, 4, 100 | harp, marimba, flute |
+| Home Opener | around opening day | A major, B major at the end, 4, 104 | guitar asks, organ answers |
+| Once a Year | winter holidays | E flat major, 6, 43 in twos | music box, felt piano |
+| Nearly Midnight | winter holidays at night | D flat major, 7, 60 | five church bells, the trailer's electric piano |
+| Four Right Turns | streets at night, after an hour | C lydian and up in minor thirds, 7, 88 | felt piano, forwards and backwards |
+| Side B | the rare record that has to be found | C major, 4 slow, 66 | cello as the singer, violin |
 
 ## What is missing most
 
 The game runs on Chicago's own clock, and people play in the evening. Between four in the afternoon and midnight it is night for 61 % of the time over the year, 86 % in December. So **every third song should fit a clear night**, on foot, among houses, in busy streets, in the park.
-Then: fishing, high in the air, river and industry, storm, fog, heat, small games, something for after an hour. Of a place or an hour that has only two songs one gets tired in one evening.
-Songs that name no place or no hour help everywhere. Free keys: C major, B major, G flat, and every minor one but E.
+**Houses and busy streets by day** have one song that was written for them, Side Street; after it one hears songs from the lake and the river there. Next the L by day, storm, fog, heat, dusk in a busy street, deep night. Of a place or an hour that has only two songs one gets tired in one evening.
+Songs that name no place or no hour help everywhere. A song for one kind of weather is three times as likely while that weather lasts.
+Four songs now name one thing only that is rarely true. That is right for them, and enough: a song nobody meets is work nobody hears.
