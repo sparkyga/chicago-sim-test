@@ -80,7 +80,7 @@ b.roots(TWO, STOP, 33, .5, long=.7).note(STOP, "e2", 12, .4).roots(BACK, BOTH, 3
 
 # A window on the far side: somebody plays an old record, in a time of its own.
 r = t.part("window", "cello", level=-11, mute=0.3, hall=-8, pan=0.5, fx=[width(0), tone(("low", 420, -16), ("high", 2300, -16)), tape(wow=0.7, age=0.5)])
-SONG = line("a#3:2/3 a3:1/3 a#3:1 f#4:2 | g#3:2/3 g3:1/3 g#3:1 e#4:2 | f#3:2/3 e#3:1/3 f#3:1 d#4:2").slow(66 / 88 * 1.78)
+SONG = line("a#3:2/3 b3:1/3 a3:2/3 a#3:1/3 f#4:2 | g#3:2/3 a#3:1/3 g3:2/3 g#3:1/3 e#4:2 | f#3:2/3 g#3:1/3 e#3:2/3 f#3:1/3 d#4:2").slow(66 / 88 * 1.78)
 r.play(TWO + 6.6, SONG, v=(.4, .5, .36), up=12)
 t.allow(TWO + 6, TWO + 10, "the record in the window does not know what we play")
 

@@ -1,6 +1,6 @@
 """Side B. A record that lay somewhere in the city: the last slow dance of an evening long ago. It begins small and worn, a gramophone in somebody's room; a cello has the part of the singer. While it
 plays (from bar 4) the walls move apart, and for the middle part (bar 17) one stands in the hall itself, with a violin and all the players around. The tune falls: C, B, A, A flat,
-G, each time with a step aside and a leap. Then it is a record again, the needle sticks (bar 30), jumps to the last chord, and runs out."""
+G, each time with a turn on the spot, as dancers do, and a leap. Then it is a record again, the needle sticks (bar 30), jumps to the last chord, and runs out."""
 import numpy as np
 
 from studio import *
@@ -55,7 +55,7 @@ class Both:
         return self
 
 
-NOTES = "e4:2/3 d#4:1/3 e4:1 c5:2 | d4:2/3 c#4:1/3 d4:1 b4:2 | c4:2/3 b3:1/3 c4:1 a4:2 | ab4:2 g4:1 f4:1 | g4:2/3 f#4:1/3 g4:1 a4:2 | f4:2/3 e4:1/3 f4:1 e4:2 | d4:1 g4:3"
+NOTES = "e4:2/3 f4:1/3 d#4:2/3 e4:1/3 c5:2 | d4:2/3 e4:1/3 c#4:2/3 d4:1/3 b4:2 | c4:2/3 d4:1/3 b3:2/3 c4:1/3 a4:2 | ab4:2 g4:1 f4:1 | g4:2/3 a4:1/3 f#4:2/3 g4:1/3 a4:2 | f4:2/3 g4:1/3 e4:2/3 f4:1/3 e4:2 | d4:1 g4:3"
 TUNE = line(NOTES)
 ce = Both("singer", "cello", 0, pan=-0.12, mute=0.45)
 vl = Both("violin", "violin", -1.5, pan=0.22, mute=0.6, fx=[tone(("bell", 2400, -4.5, 0.9))])
@@ -74,6 +74,8 @@ CHOP = ((0, .4, .8), (1, .3, 1), (2, .4, .8), (3, .3, 1))
 for p, a, b in ((gt.small, 0, 12), (gt.small, 28, STUCK), (gt.big, 4, STUCK)):
     p.comp(a, b, CHOP, 3, 50, 64, v=.45)
 gt.small.comp(STUCK, STUCK + .5, CHOP[:2], 3, 50, 64, v=.45).hold(32, 33.5, 3, 50, 64, v=.4)
+for q in (gt.small, gt.big):  # not under the B of the turn
+    q.notes = [n for n in q.notes if not (n[0] in (13.0, 45.0, 109.0) and n[1] == pitch("c4"))]
 ba = Both("bass", "upright", -4, pan=0.05, hall=-16)
 BASS = "c2:1.8 -:.2 g2:1.8 -:.2 | e2:1.8 -:.2 b1:1.8 -:.2 | a1:1.8 -:.2 e2:1.8 -:.2 | f2:1.8 -:.2 ab1:1.8 -:.2 | e2:1.8 -:.2 eb2:1.8 -:.2 | d2:1.8 -:.2 g1:1.8 -:.2 | c2:1.8 -:.2 g1:1.8 -:.2 | g1:1.8 -:.2 b1:1 d2"
 ba.play(0, "g1:1.8 -:.2 d2:1.8 -:.2", both=False, v=.5).play(1, BASS, v=.5).play(9, BASS, v=.52)

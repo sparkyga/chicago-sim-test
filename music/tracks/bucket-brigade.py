@@ -60,8 +60,6 @@ roll(REST - 1, 2.0, 2.0, .85)
 
 # The figure: five strokes over four beats, x.x.x..x.x..
 STROKES = (0, 2 * T, 4 * T, 7 * T, 3.0)
-PENTA = [n for n in range(40, 100) if n % 12 in (9, 11, 1, 4, 6)]
-fourth = lambda m: PENTA[PENTA.index(m) - 2]
 pi = t.part("piano", level=0, room=-12, hall=-15, pan=0.12, spread=0.2, loose=5, felt=0.1, fx=[ducks(0.12)])
 gt = t.part("guitar", level=-1.5, mute=0.45, room=-13, hall=-16, pan=-0.24, spread=0.1, loose=5, fx=[drive(0.35), ducks(0.1)])
 hit = t.part("answer", "pail", where="low", size=1.325, level=-0.5, pan=-0.15, room=-11, hall=-18, loose=4, takes=6)
@@ -69,9 +67,15 @@ hit2 = t.part("answer rim", "pail", where="rim", level=-1, pan=-0.05, room=-11, 
 
 
 def call(bar, notes, v=.7, beat=0.0, long=.5, strokes=STROKES):
+    """The figure on top, and under it two notes of whatever chord is there, as a hand in church would take them; only notes the figure has too."""
     for s, n in zip(strokes, notes.split()):
-        m = pitch(n)
-        pi.note(bar, m, long, v, beat=beat + s).note(bar, fourth(m), long, v * .8, beat=beat + s)
+        m, c = pitch(n), t.chord_at(bar * 4 + beat + s)
+        some = [q for q in c.notes(m - 14, m - 3) if q % 12 in (9, 11, 1, 4, 6)]
+        one = max(some)
+        two = max((q for q in some if q <= one - 3), default=one)
+        pi.note(bar, m, long, v, beat=beat + s).note(bar, one, long, v * .8, beat=beat + s)
+        if two != one:
+            pi.note(bar, two, long, v * .72, beat=beat + s)
 
 
 def answer(bar, notes, v=.7, beat=0.0, long=.45, strokes=STROKES):
@@ -118,7 +122,7 @@ b.notes = [(at, pitch("e2") if m == pitch("g#2") and t.chord_at(at).name == "A/C
 
 # An organ, only where there is room for it: before a door opens, and while everybody breathes.
 o = t.part("organ", level=-5, bars="878000000", room=-14, hall=-8, spread=0.2, fx=[leslie(((0, 0.75), (HALF + 13, 0.75), (HALF + 14, 6.4), (KIDS, 6.4), (REST, 0.75), (BEAT - 1.5, 0.75), (BEAT - .5, 6.4), (BEAT + 1, 6.4)), 0.3)])
-o.play(HALF + 14, "b3+d4+f#4:4 | a3+d4+f#4", v=.6).play(REST, "a3+c#4+e4:8 | a3+c#4+f#4 | a3+d4+f#4:4 | b3+d4+f#4", v=(.45, .7))
+o.play(HALF + 14, "b3+d4+a4:4 | a3+d4+f#4", v=.6).play(REST, "a3+c#4+e4:8 | a3+e4+f#4 | a3+d4+f#4:4 | b3+d4+f#4", v=(.45, .7))
 s = t.part("strings", level=-3.5, a=0.35, d=0.7, hall=-8, mute=0.45, spread=0.4)
 s.play(NECK, "c#6:8 | e6:4 f#6 | e6:8 | a6:4 f#6 | c#6:8 | e6:4 f#6 | a6:8 | f#6:4 e6", v=(.5, .66)).play(LAST, "c#6:8 | f#6:4 e6 | c#6:6", v=(.6, .5))
 cr = t.part("crash", level=-8, hall=-12)
