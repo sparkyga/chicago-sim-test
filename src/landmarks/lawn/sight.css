@@ -11,6 +11,8 @@
 .is-touch .sight canvas { width: 110px; height: 200px; }
 .is-touch .sight .shots { font-size: 13.5px; gap: 3px; } .is-touch .sight .shots span { padding: 4px 6px 3px; }
 .is-touch .hud:has(.ask:not([hidden])) .sight { visibility: hidden; }
+/* It takes the place of the clock. */
+.is-touch .hud:has(.sight:not([hidden])) .live { display: none; }
 @media (orientation: portrait) { .is-touch .hud:has(.sight:not([hidden])) .ride { max-width: calc(100vw - 146px); } }
 /* Held sideways it stands left of the buttons at the right edge. */
 @media (orientation: landscape) { .is-touch .sight { right: calc(108px + env(safe-area-inset-right)); } }

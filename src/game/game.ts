@@ -67,8 +67,8 @@ export interface Act {
   cancel?: () => void;
   /** Calling a vehicle simply ends it. */
   easy?: boolean;
-  /** Id of the small game it is a round of. The journal then opens at the games, what gets unlocked is told afterwards, and on a phone
-   *  minimap, sign and the round buttons at the top leave the picture to it. */
+  /** Id of the small game it belongs to: the journal then opens at the games, news about unlocked things waits until it is over, and on a phone the small map and
+   *  the buttons at the top make room for it (`body.playing` in the style sheet). */
   game?: string;
 }
 
@@ -167,7 +167,7 @@ export class Game {
     });
     this.tutorial = new Tutorial(this);
     this.ambience = new Ambience(this);
-    this.progress.quiet = () => this.tutorial.running || !!this.act?.game;
+    this.progress.quiet = () => this.tutorial.running || !!this.act?.game; // news waits until a small game is over
     this.locals = new Locals(this);
     this.finder = new Finder(this);
     this.wheel.onPick = (i) => { this.wheel.close(); this.gesture(i); };
@@ -587,11 +587,10 @@ export class Game {
     cam.rotation.set(-0.02, a, 0);
   }
 
-  /** A round of a small game is on. */
   private playing = false;
   private status() {
     const { garage: G, player: P, hud, act } = this, v = G.riding && !act ? G.current! : null;
-    if (!!act?.game !== this.playing) { this.playing = !this.playing; document.body.classList.toggle('playing', this.playing); if (!this.playing) this.progress.check(); }
+    if (!!act?.game !== this.playing) { this.playing = !!act?.game; document.body.classList.toggle('playing', this.playing); if (!this.playing) this.progress.check(); }
     if (act) { hud.setRide(act.title || act.keys ? { name: act.title ?? '', note: act.note, keys: act.keys ?? [] } : null); this.onKeys(act.keys ?? [], ''); return; }
     if (!v) { hud.setRide(null); this.onKeys(P.swimming ? [VIEW] : [key('Space', 'Space', 'Jump'), VIEW], P.swimming ? '' : 'Run'); return; }
     const d = v.def, air = d.kind === 'air' || d.kind === 'pack', keys: Key[] = [];
