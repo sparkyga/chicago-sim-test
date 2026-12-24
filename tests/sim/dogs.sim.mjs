@@ -1,4 +1,5 @@
 // Dogs on a leash: with their person, never farther than the leash is long, out of walls, on feet that hold still, and with a mind of their own.
+import { WEAR } from '../../src/render/people';
 import { boot, dice, pause, suite } from './boot.mjs';
 
 Math.random = dice(+(process.env.SEED ?? 5)); // the same walks every time
@@ -6,7 +7,7 @@ const t = suite('dogs'), s = await boot({ radius: 420, save: { tutorial: true } 
 await pause(300); // the net of streets and sidewalks
 const go = async (x, z) => { sky.time = new Date('2026-06-21T13:00:00-05:00'); await s.go(x, z); for (let i = 0; i < 900 && !W.isReady(P.x, P.z, 260); i++) { s.frame(); await pause(2); } F.fresh = true; s.run(0.5); };
 /** Whoever walks by gets a dog, until there are a few: who has one is a matter of luck otherwise. */
-const lend = (n, reach = 90) => { let have = all.filter((q) => !q.post && Math.hypot(q.c.x - P.x, q.c.z - P.z) < reach).length; for (const f of game.street.walkers.all) { if (have >= n) return; const p = f.p; if (Math.hypot(p.x - P.x, p.z - P.z) < reach && !all.some((d) => d.who === f) && p.mode === 'walk' && !p.folk.wear) { all.push(F.dogs.join(f)); have++; } } };
+const lend = (n, reach = 90) => { let have = all.filter((q) => !q.post && Math.hypot(q.c.x - P.x, q.c.z - P.z) < reach).length; for (const f of game.street.walkers.all) { if (have >= n) return; const p = f.p; if (Math.hypot(p.x - P.x, p.z - P.z) < reach && !all.some((d) => d.who === f) && p.mode === 'walk' && !(p.folk.wear & (WEAR.bag | WEAR.tray))) { all.push(F.dogs.join(f)); have++; } } };
 const step = (x, z) => { P.x = x; P.z = z; P.y = W.surface(x, z).y; P.vx = P.vy = P.vz = 0; F.last = [x, z]; };
 
 // ------------------------------------------------------------------ on a walk --
@@ -32,12 +33,13 @@ for (const [x, z] of [[-307, -2215], [1480, 480], [-1430, 1816], [860, -3210], [
   });
 }
 t.ok(looks > 1500 && !Object.keys(bad).length && ['heel', 'ahead', 'sniff'].every((m) => minds.has(m)), `${looks} looks at up to ${most} dogs at a time: they heel, pull and sniff, and none is in a wall, on the water or in the air${told()}`);
-t.ok(over < 0.02 && close > 0.2, `no leash is longer than it is (over by ${(Math.max(0, over) * 100).toFixed(1)} cm), nobody walks through their dog (${close.toFixed(2)} m)`);
+// The leash is drawn four hundredths longer than it is, so that it can hang.
+t.ok(over < 0.05 && close > 0.2, `no leash is longer than it is (over by ${(Math.max(0, over) * 100).toFixed(1)} cm), nobody walks through their dog (${close.toFixed(2)} m)`);
 t.ok(slide < 0.005 && strain < 0.05 && turn < 6, `feet hold still (${(slide * 100).toFixed(2)} cm), legs reach them (${(strain * 100).toFixed(1)} cm short at most), turns up to ${turn.toFixed(1)} rad/s`);
 
 // -------------------------------------------------- somebody stops, somebody comes --
 {
-  await go(-307, -2215); let d = null; s.run(30, () => { lend(1, 45); return !!(d = all.filter((q) => !q.post && Math.hypot(q.c.x - P.x, q.c.z - P.z) < 45)[0]); });
+  await go(-307, -2215); let d = null; s.run(30, () => { lend(1, 140); return !!(d = all.filter((q) => !q.post && Math.hypot(q.c.x - P.x, q.c.z - P.z) < 140)[0]); });
   const w = d?.who, moods = new Set(), said = new Set();
   const stay = () => { w.pace = 0; w.p.speed = 0; moods.add(d.c.mood); said.add(d.mind); };
   if (d) s.run(16, stay);
