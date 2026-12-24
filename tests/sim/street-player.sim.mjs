@@ -88,5 +88,6 @@ for (const p of N.plates) {
     if (Math.abs(h[1] - h[0]) > 0.4) steps.push(`${x.toFixed(0)},${z.toFixed(0)} ${(h[1] - h[0]).toFixed(1)}`);
   }
 }
-t.ok(N.plates.length > 10 && !steps.length, `${N.plates.length} plates over holes meet the road without a step ${steps.join(' ')}`);
+// Once there were 36 of them. Since the pipeline lays steep streets anew (grade_streets.py), few holes are left to cover.
+t.ok(N.plates.length > 0 && !steps.length, `${N.plates.length} plates over holes meet the road without a step ${steps.join(' ')}`);
 t.done();

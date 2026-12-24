@@ -229,9 +229,9 @@ export class Fleet {
     const rider = material('cycle'), base = rider.onBeforeCompile;
     rider.onBeforeCompile = (s, r) => { base.call(rider, s, r); s.fragmentShader = s.fragmentShader.replace('uniform float uNone;', `const vec3 PAL[${pals.length}] = vec3[](${pals.join(', ')});\nvec3 tintOf(float i) { return PAL[int(i + 0.5)]; }`); };
     const paintJob = material('car'), dark = shade('car');
-    this.near = new Batch(48, bodies(new THREE.InstancedBufferGeometry(), true), paintJob, dark);
+    this.near = new Batch(48, bodies(new THREE.InstancedBufferGeometry(), 0), paintJob, dark);
     this.near.mesh.castShadow = false; // the simple cars do that for them
-    this.far = new Batch(420, bodies(new THREE.InstancedBufferGeometry(), false), paintJob, dark);
+    this.far = new Batch(420, bodies(new THREE.InstancedBufferGeometry(), 1), paintJob, dark);
     const b = bus(), y = cycle();
     this.buses = new Batch(8, geometry(b, { suv: [b.uv, 2] }), material('bus', map), shade('bus'));
     this.bikes = new Batch(16, geometry(y, { limb: [y.limb, 1] }), rider, shade('cycle'));

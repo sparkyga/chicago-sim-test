@@ -122,7 +122,12 @@ Keep both few. One or two locals per landmark, about fifteen in the whole city. 
 ## Animals and traffic
 
 - City animals place themselves by ground, hour, season and weather. An outline in `SHUT` (`src/landmarks/animals/land.ts`) keeps them out of a place. A spot in `HAUNTS` (`census.ts`) makes sure a kind is found there.
-- Cars and pedestrians follow `public/data/streets.bin`. After a change to ground, bridges or street furniture, run `pipeline/build_streets.py` again, then `pipeline/write_chunks.py`.
+- `pipeline/network.py` is the one place that knows the streets: how wide they are, how lanes divide them, which junction has lights or stop signs, and which light belongs to which program. Paint (`paint_streets.py`), signs, lamps and parked cars (`build_curbs.py`) and traffic (`build_streets.py`) all ask it, so they cannot disagree. Lights are one byte: program and start. `light()` in `src/landmarks/street/net.ts`, code 14 in `src/render/materials.ts` and `tests/tools/streets.mjs` read it with the same table.
+- After a change to ground, bridges or street furniture, run `build_curbs.py`, `build_streets.py` and `write_chunks.py` again, in this order. `grade_streets.py` lays streets anew that would climb a bank; it reads `dem0.npy`, the ground as surveyed, and writes `dem.npy`, which everything after it uses.
+- `node tests/tools/streets.mjs --max 20` looks for things that stand where they should not, over the whole map, in ten seconds: parked cars on ramps, crosswalks or in walls, signs in the roadway, streets without lamps, lights that give two streets green. `npm test` runs it too.
+- `node tests/tools/tour.cjs spots.json outdir` takes pictures from a list of places, on contact sheets, to compare before and after.
+- `SIM_SECS=600 SIM_SPOTS=20 node tests/sim/run.mjs traffic` watches the traffic for ten minutes at each of twenty places: nothing may touch, slide sideways, turn on the spot, vanish in view or stand still for ever.
+- Someone or something that stands in a street stops the traffic there. A vehicle that shall be driven around goes into `street.traffic.obstacles` as `left`.
 - Things that move and are solid go into `g.world.collision.moving`. Add and remove only your own.
 
 ## Budgets

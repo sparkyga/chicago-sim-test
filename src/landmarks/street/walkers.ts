@@ -51,8 +51,8 @@ export class Walkers {
   readonly all: Walker[] = [];
   /** They wear coats. */
   cold = false;
-  /** Do people like to sit outside right now, and how many wait for a bus (1 by day)? */
-  mild = true; riders = 1;
+  /** Do people like to sit outside right now, are the shops open, and how many wait for a bus (1 by day)? */
+  mild = true; open = true; riders = 1;
   /** People who stand about: locals to walk around. */
   posts: { x: number; z: number }[] = [];
   private seats: Seat[] = []; private doors: Door[] = [];
@@ -203,7 +203,7 @@ export class Walkers {
     }
     for (const d of this.doors) {
       const fx = d.x + d.ox * d.out, fz = d.z + d.oz * d.out, l = Math.hypot(fx - P.x, fz - P.z);
-      if (l > (d.out > 1 ? 9 : 6) || l < 1 || this.rnd() < 0.5) continue;
+      if (l > (d.out > 1 ? 9 : 6) || l < 1 || (d.out <= 1 && !this.open) || this.rnd() < 0.5) continue;
       if (!this.clear2(P.x, P.z, fx, fz, P.y)) continue;
       w.way = [fx, fz, d.x + d.ox * 0.4, d.z + d.oz * 0.4, d.x - d.ox * 0.5, d.z - d.oz * 0.5]; w.doing = 'in'; w.since = 0;
       return;

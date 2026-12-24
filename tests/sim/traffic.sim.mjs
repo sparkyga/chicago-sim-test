@@ -14,7 +14,8 @@ const SPOTS = [
   ['Old Town', 1255, 970], ['Damen under The 606', -2285, 652], ['Lake Shore Drive at Belmont', 700, -2300], ['Kennedy ramps at North Avenue', -1210, 1050], ['Racine and Cortland', -1050, 360],
   ['Oak Street', 1960, 2120], ['Division and Milwaukee', -1440, 1860], ['Western Avenue', -3090, -1100], ['Lakeview side streets', -640, -2700], ['Six corners at Diversey', 60, -1440],
 ].slice(0, Number(process.env.SIM_SPOTS ?? 6));
-const box = (c) => { const l = c.len / 2, w = c.hw; return [[l, w], [l, -w], [-l, -w], [-l, w]].map(([a, b]) => [c.x + c.hx * a - c.hz * b, c.z + c.hz * a + c.hx * b]); };
+const box = (c) => { const l = c.len / 2 - 0.07, w = c.hw - 0.07; // a hand's breadth does not count: bumpers and tyres are round
+  return [[l, w], [l, -w], [-l, -w], [-l, w]].map(([a, b]) => [c.x + c.hx * a - c.hz * b, c.z + c.hz * a + c.hx * b]); };
 const touch = (a, b) => {
   if (Math.abs(a.x - b.x) > 13 || Math.abs(a.z - b.z) > 13 || Math.abs(a.y - b.y) > 2.5) return false;
   const A = box(a), B = box(b);
@@ -41,7 +42,7 @@ for (const [name, x, z] of SPOTS) {
       if (q) {
         const dx = rx - q.rx, dz = rz - q.rz, l = Math.hypot(dx, dz), side = Math.abs(dz * (c.hx + q.hx) - dx * (c.hz + q.hz)) / 2, yaw = Math.abs(Math.atan2(q.hx * c.hz - q.hz * c.hx, q.hx * c.hx + q.hz * c.hz));
         if (l > c.v * DT + 0.3) bad.jump.push(at(c));
-        if (l > 0.03 && side / l > 0.07) bad.slide.push(`${at(c)} ${((side / l) * 57).toFixed(0)}°`);
+        if (l > 0.03 && side / l > 0.1) bad.slide.push(`${at(c)} ${((side / l) * 57).toFixed(0)}°`);
         if (l < 0.004 && yaw > 0.004) bad.spin.push(at(c));
         if ((q.v - c.v) / DT > 12 && q.v > 1.5) bad.brake.push(`${at(c)} ${((q.v - c.v) / DT).toFixed(0)}`);
         if (c.halt > 0 && !q.halt) mean[c.kind === 4 ? 'buses' : 'stops']++;

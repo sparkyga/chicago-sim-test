@@ -298,7 +298,24 @@ for L in fast:
                 if w.geom_type == "LineString" and w.length > 6:
                     done.append(w)
                     walls.append((L["i"], side, shapely.get_coordinates(shapely.segmentize(w.simplify(0.05), 8.0))))
-log("barriers", len(walls), "km", round(sum(p.length for p in done) / 1000, 1))
+# Close the gaps of a few metres where two pieces of a wall end.
+tips = [(k, e, w[-1 if e else 0], w[-2 if e else 1]) for k, (_i, _s, w) in enumerate(walls) for e in (0, 1)]
+pairs = sorted((float(np.hypot(*(p - q))), a, b) for a, (k, _e, p, _p) in enumerate(tips) for b, (m, _f, q, _q) in enumerate(tips[:a]) if m != k and abs(p[0] - q[0]) < 9 and abs(p[1] - q[1]) < 9)
+used, closed = set(), 0
+for d, a, b in pairs:
+    if a in used or b in used or not 0.05 < d < 9:
+        continue
+    (ka, _ea, p, p1), (kb, _eb, q, q1) = tips[a], tips[b]
+    u = (q - p) / d
+    if (p - p1) @ u / np.hypot(*(p - p1)) < 0.75 or (q - q1) @ -u / np.hypot(*(q - q1)) < 0.75:
+        continue
+    g = shapely.LineString([p, q])
+    if any(net.links[i]["line"].intersects(g) for i in net.link_tree.query(g, predicate="intersects")):
+        continue
+    used |= {a, b}
+    closed += 1
+    walls.append((walls[ka][0], walls[ka][1], np.array([p, q])))
+log("barriers", len(walls), "km", round(sum(p.length for p in done) / 1000, 1), "gaps closed", closed)
 
 ground = [(k, p) for k, p in ground if p.is_valid and p.area > 0.02 and net.content.buffer(40).intersects(p)]
 deck = [(k, p) for k, p in deck if p.is_valid and p.area > 0.02]

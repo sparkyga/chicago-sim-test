@@ -47,7 +47,7 @@ interface NearResult {
 const RAS = 512; // class raster cells per chunk side
 const KEEP = 110; // chunks linger this far past the load radius
 /** Outer edges of the detail bands in metres. */
-const FULL = { trees: [70, 190, 1e6], cars: [50, 400] }, LITE = { trees: [38, 110, 1e6], cars: [26, 260] };
+const FULL = { trees: [70, 190, 1e6], cars: [46, 140, 400] }, LITE = { trees: [38, 110, 1e6], cars: [24, 80, 260] };
 
 export class World {
   readonly root = new THREE.Group();
@@ -71,7 +71,7 @@ export class World {
     { lod: [treeGeometry(1), treeGeometry(0), treeGeometry(0)], mat: this.mat.tree, show: () => U.uLeaf.value > 0.03 },
     { lod: [bareTreeGeometry(1), bareTreeGeometry(0), bareTreeGeometry(2)], mat: this.mat.trunk, show: () => U.uLeaf.value < 0.95 },
   ], false, [70, 190, 1e6], 3);
-  private cars = new Spread([{ lod: [bodies(new THREE.BufferGeometry(), true), bodies(new THREE.BufferGeometry(), false)], mat: this.mat.car, depth: parkedDepth() }], true, [50, 400], 1);
+  private cars = new Spread([{ lod: [0, 1, 2].map((l) => bodies(new THREE.BufferGeometry(), l as 0)), mat: this.mat.car, depth: parkedDepth() }], true, [46, 140, 400], 1);
   /** Trees of the distant layer, thinned out with distance. */
   private farTrees: { g: THREE.InstancedBufferGeometry; n: number; x: number; z: number }[] = [];
   /** Tiles of distant buildings. The tall ones come first in each. */

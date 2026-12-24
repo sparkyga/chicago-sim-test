@@ -22,6 +22,9 @@ export function buildProps(p: Pack, size: number, H: HeightGrid, posts: Posts, s
   return S.done();
 }
 
+/** The four letters on a stop sign as bars: middle to the right and up, half width and half height. */
+const STOP_BARS: number[][] = [[0, [[0, 0.1, 0.055, 0.018], [0, 0, 0.055, 0.018], [0, -0.1, 0.055, 0.018], [-0.055, 0.05, 0.018, 0.05], [0.055, -0.05, 0.018, 0.05]]], [1, [[0, 0.1, 0.065, 0.018], [0, -0.01, 0.018, 0.108]]], [2, [[0, 0.1, 0.055, 0.018], [0, -0.1, 0.055, 0.018], [-0.055, 0, 0.018, 0.1], [0.055, 0, 0.018, 0.1]]], [3, [[-0.055, 0, 0.018, 0.118], [0, 0.1, 0.055, 0.018], [0, -0.005, 0.055, 0.018], [0.055, 0.048, 0.018, 0.05]]]]
+  .flatMap(([i, bars]) => (bars as number[][]).map(([u, v, w, h]) => [((i as number) - 1.5) * 0.163 + u, v, w, h]));
 /** Variants of lamps: a short and a tall one, an arm on top of a signal mast, and the tall one with two arms in the middle of an expressway. */
 const LAMPS: [number, number, number][] = [[0, 7.4, 1.6], [0, 9.2, 2.4], [6.2, 8.9, 2.2], [0.8, 12.5, 3]];
 
@@ -66,10 +69,10 @@ function furniture(a: Pack['a'], size: number, H: HeightGrid, S: Shape, posts: P
         break;
       }
       case P.STOP:
-        S.cyl(0, 0, 0, 2.5, 0.035, 0.035, 4, 0x9aa09f, 0, false);
+        S.cyl(0, 0, 0, 3.16, 0.035, 0.035, 4, 0x9aa09f, 0, false); // up to the names of the streets
         S.disc(0.05, 2.25, 0, 0.42, 8, 0xf3f1ea, 0, 1, Math.PI / 8);
         S.disc(0.06, 2.25, 0, 0.385, 8, 0xc01722, 0, 1, Math.PI / 8);
-        S.box(0.065, 2.25, 0, 0.004, 0.11, 0.5, 0xf6f4ee, 0, 'tbklr');
+        STOP_BARS.forEach(([u, v, hu, hv]) => S.quad([0.064, 2.25 + v - hv, -u + hu], [0.064, 2.25 + v - hv, -u - hu], [0.064, 2.25 + v + hv, -u - hu], [0.064, 2.25 + v + hv, -u + hu], 0xf6f4ee));
         S.disc(0.03, 2.25, 0, 0.42, 8, 0x9ba09f, 0, -1, Math.PI / 8);
         break;
       case P.BENCH:

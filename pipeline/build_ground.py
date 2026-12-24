@@ -18,6 +18,7 @@ import cv2
 import numpy as np
 import shapely
 from common import CHUNK, NCX, NCY, WORK, Grid, chunk_box, content_polygon, log
+from scipy import ndimage as ndi
 
 FLAT = "--flat" in sys.argv
 OUT = WORK / ("ground_flat" if FLAT else "ground")
@@ -42,6 +43,16 @@ def strips():
     keep = (shapely.area(shapely.intersection(shapely.buffer(out, 5), tight)) < 12) & (shapely.area(out) > 3)
     log("sidewalks laid in front of houses at the roadway", int(keep.sum()), "of", len(near), "area", round(float(shapely.area(out[keep]).sum())))
     (WORK / "strips.pkl").write_bytes(pickle.dumps([p for g in out[keep] for p in polys(g) if p.area > 1.5]))
+
+
+def banks(x0, y1, around=24):
+    """Where the ground is as steep as a wall for more than a few metres, on a grid of 2 m around a chunk. Single steep triangles in a
+    lawn are not concrete."""
+    z = G["dem"].bilinear(*np.meshgrid(np.arange(x0 - around + 1, x0 + CHUNK + around, 2.0), np.arange(y1 + around - 1, y1 - CHUNK - around, -2.0)))
+    lab, _n = ndi.label(np.hypot(*np.gradient(z, 2.0)) > 0.8, np.ones((3, 3)))
+    big = np.bincount(lab.ravel()) >= 14
+    big[0] = False
+    return Grid(ndi.binary_dilation(big[lab], np.ones((3, 3))), x0 - around, y1 + around, 2.0)
 
 
 def init(flat):
@@ -247,7 +258,7 @@ def chunk(job):
         u, v = np.concatenate([c[:, 1] - c[:, 0], (h[:, 1] - h[:, 0])[:, None]], 1), np.concatenate([c[:, 2] - c[:, 0], (h[:, 2] - h[:, 0])[:, None]], 1)
         n = np.cross(u, v)
         steep = np.hypot(n[:, 0], n[:, 1]) / np.maximum(np.abs(n[:, 2]), 1e-9)
-        tk = np.where((steep > 0.42) & np.isin(tk, (K.STREET, K.HIGHWAY, K.PAINT_WHITE, K.PAINT_YELLOW, K.PAINT_GREEN)) | (steep > 0.95) & (area2 > 0.02) & ~np.isin(tk, (*K.WATER, K.ROCK, K.SAND, K.STEPS, K.PIER)), K.WALL, tk).astype(np.uint8)
+        tk = np.where((steep > 0.42) & np.isin(tk, (K.STREET, K.HIGHWAY, K.PAINT_WHITE, K.PAINT_YELLOW, K.PAINT_GREEN)) | (steep > 0.95) & (area2 > 0.02) & banks(x0, y1).nearest(*c.mean(1).T) & ~np.isin(tk, (*K.WATER, K.ROCK, K.SAND, K.STEPS, K.PIER)), K.WALL, tk).astype(np.uint8)
     # Edges where the surface height jumps: kerbs and water banks.
     code = (q[..., 0].astype(np.uint64) << np.uint64(16)) | q[..., 1].astype(np.uint64)
     e0 = code[:, [0, 1, 2]].ravel()

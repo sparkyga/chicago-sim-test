@@ -295,6 +295,18 @@ for poly in getattr(area, "geoms", [area]):
         need = ndi.binary_closing(np.r_[need[-4:], need, need[:4]], np.ones(3))[4:-4]
         if not need.any():
             continue
+        # Where tracks cross on a bridge, the wall goes on below it from bank to bank, up to the girders.
+        under = np.zeros(len(c), bool)
+        under[np.unique(rails.query(shapely.points(c), predicate="dwithin", distance=5.0)[0])] = True
+        gap = ndi.binary_closing(np.r_[need[-20:], need, need[:20]], np.ones(19))[20:-20] & ~need & ndi.binary_dilation(under, np.ones(5)) & ~shapely.contains_xy(area, *(c + n * 1.5).T)
+        if gap.any() and (~gap & need).any():
+            k = np.arange(len(c))
+            top[gap] = np.interp(k[gap], k[need], top[need], period=len(c))
+            need |= gap
+        below = np.zeros(len(c), bool)
+        below[np.unique(rails.query(shapely.points(c + n * 0.8), predicate="dwithin", distance=2.6)[0])] = True
+        below |= gap
+        top[below] = np.maximum(low[below] + 2.2, top[below] - 1.9)
         k0 = int(np.flatnonzero(~need)[0]) if not need.all() else 0
         order = np.r_[k0: len(c), 0: k0]
         run = need[order]
@@ -306,7 +318,7 @@ for poly in getattr(area, "geoms", [area]):
                 continue
             t = ndi.gaussian_filter1d(np.minimum(top[ids], low[ids] + 9), 1.0, mode="nearest")
             face, out = c[ids], c[ids] + n[ids] * DEEP
-            banks.append(dict(face=face, back=out, top=t, foot=low[ids], end=bank_g.bilinear(*out.T), cls="BALLAST" if len(rails.query(shapely.LineString(face).buffer(7), predicate="intersects")) else "GRASS"))
+            banks.append(dict(face=face, back=out, top=t, foot=low[ids], thin=below[ids], end=bank_g.bilinear(*out.T), cls="BALLAST" if len(rails.query(shapely.LineString(face).buffer(7), predicate="intersects")) else "GRASS"))
             for j in range(len(ids) - 1):
                 g = shapely.MultiPoint([face[j] - n[ids[j]] * 0.4, face[j + 1] - n[ids[j + 1]] * 0.4, face[j + 1] + n[ids[j + 1]] * BACK, face[j] + n[ids[j]] * BACK]).convex_hull
                 fill(behind, g, 1, 1)

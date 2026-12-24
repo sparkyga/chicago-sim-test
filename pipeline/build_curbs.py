@@ -238,10 +238,11 @@ for (i, e), c in sorted(net.ctrl.items()):
     if c != STOPS or L["len"] < 9 or net.inner(L):
         continue
     h, right, d0 = net.arriving(L, e), -1 if e else 1, max(net.bars[i, e][2:]) if (i, e) in net.bars else net.begin[i, e][0]
-    for s, out in [(s, out) for s in (0.4, 1.2, 2.2, -0.4, 3.4, 5.0, 7.0, -1.4) for out in (0.7, 1.1, 1.6)]:
+    near = [(s, out) for s in (0.4, 1.2, 2.2, -0.4, 3.4, 5.0, 7.0, -1.4) for out in (0.7, 1.1, 1.6)]
+    for side, s, out, tight in [(right, *q, False) for q in near] + [(right, *q, True) for q in near] + [(-right, *q, True) for q in near] + [(sd, s, 0.5, True) for sd in (right, -right) for s in (9.0, 11.0, 13.0)]:
         d = min(d0 + s, L["len"] * 0.6)
-        q, n = (v[0] for v in curb(L, right, L["len"] - d if e else d))
-        if stand(q + n * out, 0.1, 0.45, 0.3, 0.3, False, 0.5):
+        q, n = (v[0] for v in curb(L, side, L["len"] - d if e else d))
+        if stand(q + n * out, *((0.05, 0.12, 0.15, 0.1, False, 0.2) if tight else (0.1, 0.45, 0.3, 0.3, False, 0.5))):
             put(*(q + n * out), STOP, h + math.pi, 0, 0.3)
             break
     else:

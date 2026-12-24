@@ -123,13 +123,13 @@ export class Traffic {
   // ------------------------------------------------------------- junctions --
   private width(m: number) { return this.net.sort[this.net.start[m]] === BIKE ? 0.45 : 1; }
 
-  /** Where the paths of two movements come close: distances along the first and the second, or null. */
-  private clash(m: number, k: number): Conflict | null {
-    const lo = Math.min(m, k), hi = Math.max(m, k), id = lo * this.net.moves + hi;
+  /** Where the paths of two movements come close: distances along the first and the second, or null. A bus needs more room (`big`). */
+  private clash(m: number, k: number, big = false): Conflict | null {
+    const lo = Math.min(m, k), hi = Math.max(m, k), id = (lo * this.net.moves + hi) * 2 + (big ? 1 : 0);
     let c = this.clashes.get(id);
     if (c === undefined) {
       if (this.clashes.size > 30000) this.clashes.clear();
-      const P = this.net.curve(lo), Q = this.net.curve(hi), w = this.width(lo) + this.width(hi), touch = w * 1.1, near = w * 1.28;
+      const P = this.net.curve(lo), Q = this.net.curve(hi), w = this.width(lo) + this.width(hi), touch = w * 1.1 + (big ? 0.7 : 0), near = w * 1.28 + (big ? 1 : 0);
       let min = 1e9, a0 = 1e9, a1 = -1e9, b0 = 1e9, b1 = -1e9;
       for (let s = 0, i = 0; ; s = Math.min(P.len, s + 0.8)) {
         i = piece(P, s, i);
@@ -212,7 +212,7 @@ export class Traffic {
       if (o === c) continue;
       const inside = e & 1, k = inside ? o.past : o.move;
       if (k < 0) continue;
-      const z = this.clash(m, k);
+      const z = this.clash(m, k, c.kind === BUS || o.kind === BUS);
       if (!z || N.way[N.start[k]] === N.way[t]) continue;
       const at = inside ? o.pastS : -this.ahead(o);
       if (inside || o.leave) {
@@ -485,7 +485,7 @@ export class Traffic {
       if (o === c || !(inside || o.leave)) continue;
       const k = inside ? o.past : o.move, their = inside ? o.pastRank : o.rank;
       if (k < 0 || k === m || their > rank) continue;
-      const z = this.clash(m, k);
+      const z = this.clash(m, k, c.kind === BUS || o.kind === BUS);
       if (!z || (N.way[N.start[k]] === way && ((z.a0 < 1.5 && (c.kind === CYCLE) === (o.kind === CYCLE)) || N.way[N.out[k]] === N.way[N.out[m]]))) continue;
       const s = inside ? o.pastS : -this.ahead(o);
       if (s - o.len / 2 > z.b1) continue;
@@ -596,7 +596,7 @@ export class Traffic {
       c.s += go; c.spin += go; c.age += dt;
       if (c.past >= 0) { c.pastS += go; if (!c.crossing && c.pastS - c.len / 2 > c.pastLine!.len + 0.4) c.past = -1; }
       c.brake = c.v < 0.2 || (c.a < -0.55 && was > c.v) ? 1 : 0;
-      if (stop > 0 && stop - go <= 0) { if (this.net.ctrl[c.track] === SIGNAL && !c.slip && light(this.time, this.net.sign[c.track]) === 2) this.faults.red++; }
+      if (stop > 0 && stop - go <= 0) { if (this.net.ctrl[c.track] === SIGNAL && !c.slip && light(this.time - 0.6, this.net.sign[c.track]) === 2) this.faults.red++; }
       this.next(c);
       this.pose(c, dt);
     }

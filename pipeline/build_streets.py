@@ -563,13 +563,13 @@ for f, arms in G.items():
             if inner(L) or ctrl.get((L["i"], e)) == MERGE:
                 continue
             for q in of[L["i"], 1 - e]:
-                hw = 0.35 if q["kind"] == "B" else CAR_HW
+                hw = 0.35 if q["kind"] == "B" else BUS_HW if q["bus"] else 1.0
                 lines = [(m["c"], hw + (0.35 if m["i"]["kind"] == "B" else CAR_HW) + 0.2, m) for m in got if m["i"]["L"] is not L]
                 if not lines:
                     continue
                 here = shapely.Point(q["p1"])
-                turning = [m for c, _w, m in lines if m["i"]["kind"] != "B" and m["k"] != STRAIGHT and here.distance(shapely.LineString(c)) < 14]
-                swept = shapely.polygons(np.concatenate([footprint(m["c"], 2.45, 0.96, 1.4)[:, [0, 1, 3, 2]] for m in turning])) if turning else np.zeros(0, object)
+                by = [m for c, _w, m in lines if m["i"]["kind"] != "B" and here.distance(shapely.LineString(c)) < 14]  # as big as a delivery van
+                swept = shapely.polygons(np.concatenate([footprint(m["c"], 2.95, 1.02, 1.7)[:, [0, 1, 3, 2]] for m in by])) if by else np.zeros(0, object)
                 lo, hi = q["s"]
                 far = min(16.0, (hi - lo) * 0.5)
                 for extra in np.arange(0, far, 1.0):

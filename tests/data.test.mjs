@@ -2,7 +2,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { gunzipSync } from 'node:zlib';
+import { audit, load } from './tools/streets.mjs';
 
 const D = new URL('../public/data/', import.meta.url);
 const T = { u1: Uint8Array, i1: Int8Array, u2: Uint16Array, i2: Int16Array, u4: Uint32Array, i4: Int32Array, f4: Float32Array };
@@ -145,4 +147,28 @@ test('the files that belong to the whole map are there and make sense', () => {
   assert.ok(n.hoods.length > 10 && n.streets.names.length > 200 && n.trains.length >= 4);
   for (const l of n.streets.lines) assert.ok(l[0] < n.streets.names.length && l.length >= 5);
   for (const t of n.trains) assert.ok(t.stops.length >= 2 && t.p.length % 3 === 0);
+});
+
+// What nobody should ever see in the streets, for every parked car, sign, lamp and tree of the map. `node tests/tools/streets.mjs --max 20`
+// lists the places. Where a number is not 0, the reason stands next to it.
+const MAY = {
+  'car on an expressway or ramp': 0, 'car on or under a bridge': 0, 'car in a junction': 0, 'car at a hydrant': 0, 'cars in each other': 0, 'car in something': 0,
+  'car not on pavement': 8, // a corner of the car on the curb, or at the edge of the map
+  'car on a crosswalk': 25, // within 25 cm of the line people walk along, not on the paint
+  'car within 9 m of a stop line or crosswalk': 260, // of 47,000. Where the law has 20 feet the rule has 4.5 to 5.5 m, which is what one sees
+  'car at a bus stop': 3, 'car across an alley or driveway': 14, // the lane runs along behind the sidewalk
+  'car against a tree': 8, 'car in a wall': 18, // in tight lots, closer than 15 cm
+  'car on tracks': 8, // below the L, on spurs that are paved over
+  'car at an angle to the street': 40, // parked nose to the curb, as the map says there, or in the bend of a street
+  'car facing the traffic': 6, 'car far from the curb': 6,
+  'in the roadway': 6, // bus stops on islands
+  'in water': 0, 'in a wall': 0, 'tree at a pole': 0, 'on or below a bridge': 0,
+  'two things in one place': 4, 'sunk or floating': 10, // long docks and benches on a slope, by half a step
+  'stop without a sign': 6, 'light without a mast': 5, // the street bends right at the line
+  'two streets have green together': 2, 'street without lamps': 2, 'wall across a lane': 1,
+};
+test('cars, signs and lamps stand where they belong', () => {
+  const M = load(fileURLToPath(D)), out = audit(M);
+  assert.ok(M.cars.length > 40000 && M.props.length > 15000 && M.links.length > 2000);
+  for (const [k, l] of Object.entries(out)) assert.ok(l.length <= (MAY[k] ?? 0), `${k}: ${l.length}, e.g. ${l.slice(0, 8).map((q) => `${q[0].toFixed(0)},${q[1].toFixed(0)} ${q[2]}`).join('  ')}`);
 });

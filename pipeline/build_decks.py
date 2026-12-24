@@ -247,7 +247,7 @@ def slabs():
     for n, b in enumerate(q["banks"]):
         face, back, top, foot, end = (np.asarray(b[k], float) for k in ("face", "back", "top", "foot", "end"))
         for i in range(len(face)):  # not over a trail that runs along the top, nor into a house
-            for f in (1, 0.8, 0.6, 0.45, 0.3, 0.12):
+            for f in (0.05,) if b["thin"][i] else (1, 0.8, 0.6, 0.45, 0.3, 0.12):
                 g = shapely.LineString([face[i], face[i] + (back[i] - face[i]) * f]).buffer(0.3)
                 if not keep.intersects(g) and not (houses is not None and houses.intersects(g)):
                     break

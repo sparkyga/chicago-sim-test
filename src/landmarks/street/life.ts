@@ -8,6 +8,7 @@ import { Fleet, RIDER } from './cars';
 import { cold, report } from './cold';
 import { BIKE, FAST, Net, THROUGH, WALK, at, type BusStop } from './net';
 import { pave } from './plates';
+import { gantries, NameSigns } from './signs';
 import { BUS, CYCLE, SEDAN, SUV, TAXI, Traffic, VAN, type Car, type Obstacle } from './traffic';
 import { FAR, Walkers, type You } from './walkers';
 
@@ -29,6 +30,7 @@ export class StreetLife {
   traffic: Traffic | null = null;
   walkers: Walkers | null = null;
   private fleet: Fleet | null = null;
+  private names: NameSigns | null = null;
   /** Lanes near the player with their share of the traffic, as running totals: streets, then bicycles. */
   private lanes: { track: Int32Array; sum: Float64Array; n: number }[] = [0, 1].map(() => ({ track: new Int32Array(0), sum: new Float64Array(0), n: 0 }));
   private size = [0, 0];
@@ -72,6 +74,9 @@ export class StreetLife {
       g.stage.scene.add(this.fleet.root, this.walkers.people.root);
       g.onEmote.push((id) => { if (id === 'wave') this.walkers!.greet(g.player.x, g.player.z); });
       pave(g, net);
+      gantries(g, net);
+      this.names = new NameSigns(g);
+      g.stage.scene.add(this.names.mesh);
     }).catch((e) => console.error('street life:', e));
   }
   get ready() { return !!this.net; }
@@ -84,6 +89,7 @@ export class StreetLife {
     const { g, net, traffic: T, fleet, walkers: F } = this;
     if (!net || !T || !fleet || !F) return;
     const t0 = performance.now(), P = g.player, life = g.settings.life;
+    this.names?.update();
     fleet.root.visible = F.people.root.visible = life > 0;
     if (!life) { if (this.level) { T.clear(); F.clear(); this.boxes.clear(); this.solids(); } this.level = 0; return; }
     if (!g.settled) { this.last = [1e9, 1e9]; return; }
@@ -168,7 +174,7 @@ export class StreetLife {
     const h = this.hour, day = chicagoDay(C.time), D = DAY[day === 0 || day === 6 ? 1 : 0].find((q) => h < q[0])!, k = this.share, foul = Math.max(C.rain, C.snow), wide = R / REACH;
     this.game = game(g) * Math.max(0, 1 - Math.max(0, Math.hypot(P.x - PARK[0], P.z - PARK[1]) - 350) / 500);
     const T = this.traffic!, slow = 1 - 0.18 * C.rain - 0.35 * Math.max(C.snow, C.snowCover);
-    this.want[0] = Math.round(31 * wide * (1 - Math.exp(-this.size[0] / 1500)) * D[1] * k * (1 - 0.3 * C.snow) * (1 + 0.4 * this.game));
+    this.want[0] = Math.round(42 * wide * (1 - Math.exp(-this.size[0] / 1500)) * D[1] * k * (1 - 0.3 * C.snow) * (1 + 0.4 * this.game));
     this.want[1] = Math.round(Math.min(6, this.size[1] / 300) * k * (h < 6 || h > 21 ? 0.35 : 1) * (this.cold ? 0.4 : 1) * (1 - 0.8 * foul));
     const cars = Math.min((this.g.input.touch ? STREAM_PHONE : STREAM) * Math.min(1.3, k), (fast * D[2] * Math.min(1.25, k)) / 1000);
     this.space = cars > 1 ? fast / cars : 1e9;
@@ -190,10 +196,10 @@ export class StreetLife {
     }
     W.walk.length = W.sum.length = n;
     const awake = h < 5 ? 0.12 : h < 7 ? 0.5 : h < 21 ? 1 : h < 23 ? 0.6 : 0.35, frost = w && w.temp < 25 ? 0.6 : 1;
-    this.crowd = (1.6 * Math.min(1, local / 90) + 14 * (1 - Math.exp(-Math.max(0, local - 55) / 800))) * (1 + (FAR - near) / near * 0.8) * awake * frost * (1 - 0.55 * C.rain) * (1 - 0.5 * C.snow) * (1 + 1.6 * this.game) * this.share;
+    this.crowd = (1.6 * Math.min(1, local / 90) + 19 * (1 - Math.exp(-Math.max(0, local - 55) / 800))) * (1 + (FAR - near) / near * 0.8) * awake * frost * (1 - 0.55 * C.rain) * (1 - 0.5 * C.snow) * (1 + 1.6 * this.game) * this.share;
     const F2 = this.walkers!, calls: { b: BusStop; hx: number; hz: number }[] = [];
     F2.cold = this.cold; F2.around = W.walk;
-    F2.mild = !this.cold && C.rain < 0.1 && h > 7 && h < 22;
+    F2.mild = !this.cold && C.rain < 0.1 && h > 7 && h < 22; F2.open = h > 8 && h < 22;
     F2.riders = (h < 5 ? 0.15 : h < 6.5 ? 0.6 : h < 9.5 ? 1.5 : h < 15 ? 0.9 : h < 19 ? 1.5 : h < 22 ? 0.8 : 0.4) * this.share;
     F2.survey(P.x, P.z);
     for (const l of this.near) for (const w of [l * 2, l * 2 + 1]) for (const b of N.stops.get(w) ?? []) {
@@ -229,7 +235,7 @@ export class StreetLife {
     if ((this.moodT -= dt) < 0) { this.moodT = 25 + 30 * Math.random(); this.mood = 0.65 + 0.7 * Math.random(); this.luck = Math.random(); } // never quite the same number
     const some = this.few;
     for (let i = F.all.length - 1; i >= 0; i--) { const w = F.all[i], d = Math.hypot(w.p.x - P.x, w.p.z - P.z); if (d > FAR || (!w.way && F.strolling > some + 1 && Math.random() < 0.02 && d > 30 && !F.crossing(w) && this.hidden(w.p.x, w.p.y, w.p.z))) F.remove(w); }
-    if (F.strolling < some) { if (Math.random() < 0.5) { if (Math.random() < 0.25) F.leaveHouse(P.x, P.z, this.paths.walk, this.hour > 7 && this.hour < 22 && Math.random() < 0.75); } else if (Math.random() < 0.6) this.stroll(false); }
+    if (F.strolling < some) { if (Math.random() < 0.5) { if (Math.random() < 0.25) F.leaveHouse(P.x, P.z, this.paths.walk, F.open && Math.random() < 0.75); } else if (Math.random() < 0.6) this.stroll(false); }
     const F1 = this.wide;
     for (let i = T.cars.length - 1; i >= 0; i--) {
       const c = T.cars[i], d = Math.hypot(c.x - P.x, c.z - P.z);

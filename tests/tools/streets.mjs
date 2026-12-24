@@ -28,7 +28,7 @@ const inRing = (r, x, z) => { let on = false; for (let i = 0, j = r.length - 2; 
 
 export function load(dir) {
   const man = JSON.parse(readFileSync(`${dir}/manifest.json`)), S = man.chunk, W = man.nx * 512, H = man.nz * 512, cls = new Uint8Array(W * H), N = man.nx * 128 + 1, hgt = new Int16Array(N * (man.nz * 128 + 1));
-  const M = { man, cars: [], props: [], trees: [], houses: [], rails: [], decks: [], cls, W, H };
+  const M = { man, cars: [], props: [], trees: [], houses: [], rails: [], decks: [], edges: [], cls, W, H };
   for (const [i, j] of man.chunks) {
     const { a } = read(`${dir}/c/${i}_${j}.bin`), X = man.x0 + i * S, Z = man.z0 + j * S, q = S / 65535;
     for (let r = 0; r < 512; r++) cls.set(a.cls.subarray(r * 512, r * 512 + 512), (j * 512 + r) * W + i * 512);
@@ -38,6 +38,7 @@ export function load(dir) {
     for (let k = 0; k < (a.tx?.length ?? 0); k++) M.trees.push({ x: X + a.tx[k] * q, z: Z + a.ty[k] * q, h: a.th[k] * 0.2, r: Math.min(0.42, 0.1 + a.th[k] * 0.2 * 0.018), crown: a.tr[k] * 0.05 });
     for (let b = 0; b < a.bstyle.length; b++) { const p = a.pr0[a.bp0[b]], s = a.rv0[p], n = a.rv0[p + 1] - s, r = new Float64Array(n * 2); for (let k = 0; k < n; k++) { r[k * 2] = X + S / 2 + a.vxy[(s + k) * 2] / 100; r[k * 2 + 1] = Z + S / 2 + a.vxy[(s + k) * 2 + 1] / 100; } M.houses.push({ r, style: a.bstyle[b], f: a.vf.slice(s, s + n), flag: a.bflag[b], seed: a.bseed[b], h: a.bh[b] / 100 }); }
     if (a.t0) for (let l = 0; l + 1 < a.t0.length; l++) for (let k = a.t0[l]; k + 1 < a.t0[l + 1]; k++) M.rails.push({ ax: X + S / 2 + a.txy[k * 2] / 100, az: Z + S / 2 + a.txy[k * 2 + 1] / 100, bx: X + S / 2 + a.txy[k * 2 + 2] / 100, bz: Z + S / 2 + a.txy[k * 2 + 3] / 100, y: a.tz[k] / 100, up: a.tf[k] & 1 });
+    if (a.dek) for (let k = 0; k < a.dek.length; k++) if (a.dek[k] === 2 || a.dek[k] === 5) M.edges.push([X + a.dex[k * 4] * q, Z + a.dex[k * 4 + 1] * q, X + a.dex[k * 4 + 2] * q, Z + a.dex[k * 4 + 3] * q, (a.dez[k * 2] + a.dez[k * 2 + 1]) / 200]);
     if (a.di) for (let t = 0; t < a.di.length; t += 3) { const v = [a.di[t], a.di[t + 1], a.di[t + 2]]; M.decks.push({ r: v.flatMap((e) => [X + a.dxy[e * 2] * q, Z + a.dxy[e * 2 + 1] * q]), y: v.map((e) => a.dz[e] / 100), k: a.dk[v[0]] }); }
   }
   M.at = (x, z) => { const u = Math.floor((x - man.x0) * 2), v = Math.floor((z - man.z0) * 2); return u < 0 || v < 0 || u >= W || v >= H ? 0 : cls[v * W + u]; };
@@ -46,7 +47,8 @@ export function load(dir) {
   const { a, m } = read(`${dir}/streets.bin`), sum = (n) => { const o = new Uint32Array(n.length + 1); for (let i = 0; i < n.length; i++) o[i + 1] = o[i] + n[i]; return o; }, lv = sum(a.lv);
   M.links = [];
   for (let i = 0, k = 0; i < m.links; i++) { let x = a.lx[i], z = a.lz[i]; const p = [x / 100, z / 100]; for (let v = lv[i] + 1; v < lv[i + 1]; v++) { x += a.vd[k++]; z += a.vd[k++]; p.push(x / 100, z / 100); } M.links.push({ i, p, k: a.lk[i] & 7, one: a.lk[i] > 7, a: a.la[i], b: a.lb[i], tracks: [] }); }
-  for (let t = 0; t < m.tracks; t++) M.links[a.tl[t] >> 1].tracks.push({ t, back: a.tl[t] & 1, kind: a.tk[t] & 3, ctrl: a.tc[t], s0: a.t0[t] / 10, s1: a.t1[t] / 10 });
+  for (let t = 0; t < m.tracks; t++) M.links[a.tl[t] >> 1].tracks.push({ t, back: a.tl[t] & 1, kind: a.tk[t] & 3, ctrl: a.tc[t], sign: a.tg?.[t] ?? 0, s0: a.t0[t] / 10, s1: a.t1[t] / 10 });
+  { const lh = sum(a.lh); M.links.forEach((l, i) => { l.a = a.la[i]; l.b = a.lb[i]; l.up = lh[i + 1] > lh[i] ? Array.from(a.hz.subarray(lh[i], lh[i + 1]), (v) => v / 100) : null; }); }
   M.walks = [];
   for (let w = 0, v = 0; w < m.walks; w++) { const A = a.wa[w], B = a.wb[w]; let x = a.fx[A] / 10 + m.ox, z = a.fz[A] / 10 - m.oz; const p = [x, z]; for (let e = 0; e < a.wv[w]; e++, v++) { x += a.wx[v] / 10; z += a.wz[v] / 10; p.push(x, z); } p.push(a.fx[B] / 10 + m.ox, a.fz[B] / 10 - m.oz); M.walks.push({ p, k: a.wk[w], a: A, b: B }); }
   M.inPlay = (x, z) => inRing(man.play.flat(), x, z);
@@ -111,7 +113,7 @@ export function audit(M) {
   }
 
   // ------------------------------------------------------------------------------------------------- street furniture --
-  start('in the roadway', 'in water', 'in a wall', 'two things in one place', 'tree at a pole', 'on or below a bridge', 'sunk or floating', 'stop sign without a stop', 'stop without a sign', 'stop sign faces the wrong way', 'long thing off the sidewalk');
+  start('in the roadway', 'in water', 'in a wall', 'two things in one place', 'tree at a pole', 'on or below a bridge', 'sunk or floating', 'stop without a sign', 'light without a mast', 'two streets have green together', 'street without lamps', 'wall across a lane');
   const R = { [LAMP]: 0.2, [SIGNAL]: 0.2, [STOP]: 0.42, [BENCH]: 0.85, [BUS]: 0.25, [HYDRANT]: 0.2, [DIVVY]: 0.6, [BIKERACK]: 0.4, [BIN]: 0.32, [COLUMN]: 0.35, [PIER]: 0.5, [MAILBOX]: 0.35 };
   /** The ground a thing takes: points along its length. */
   const plan = (p) => { const o = [[p.x, p.z]], put = (mid, long, a, b) => { for (let s = -long / 2; s <= long / 2 + 0.01; s += Math.max(0.4, long / 16)) for (const e of [a, b]) o.push([p.x - p.uz * (mid + s) + p.ux * e, p.z + p.ux * (mid + s) + p.uz * e]); }; if (p.k === BENCH) put(0, 1.7, -0.22, 0.22); if (p.k === BUS && p.v) put(p.v === 2 ? -2.6 : 2.6, 4, -0.7, 0.7); if (p.k === DIVVY) put(0, Math.max(6, Math.min(16, p.v & 63)) * 0.9, p.v > 63 ? 0.1 : -0.4, 1.2); return p.k === DIVVY && p.v > 63 ? o.slice(1) : o; };
@@ -125,6 +127,38 @@ export function audit(M) {
     for (const o of things.get(p.x, p.z, 3)) if (o !== p && !(p.k === LAMP && p.v === 2) && !(o.k === LAMP && o.v === 2) && (o.x > p.x || (o.x === p.x && o.z > p.z)) && Math.hypot(o.x - p.x, o.z - p.z) < R[p.k] + R[o.k] + 0.15) bad('two things in one place', p, `${n} and ${NAMES[o.k]}`);
     if (solid) for (const t of trunks.get(p.x, p.z, 2)) if (Q.some(([x, z]) => Math.hypot(x - t.x, z - t.z) < t.r + 0.25)) { bad('tree at a pole', p, n); break; }
     if (solid && !p.high) { const y = M.ground(p.x, p.z); for (const d of decks.get(p.x, p.z, 1)) if (inRing(d.r, p.x, p.z)) { const h = Math.max(...d.y) - y; if (h > 0.3 && h < 9) { bad('on or below a bridge', p, `${n} ${h.toFixed(1)}`); break; } } const g = Q.map(([x, z]) => M.ground(x, z)); if (Math.max(...g) - Math.min(...g) > 0.35) bad('sunk or floating', p, `${n} ${(Math.max(...g) - Math.min(...g)).toFixed(1)}`); }
+  }
+
+  // -------------------------------------------------------------------------------------------------- signs and lights --
+  const ends = []; // where drivers arrive at a sign or a light: the stop line, the way they drive, what rules there
+  for (const l of M.links) for (const back of [0, 1]) {
+    const T = l.tracks.filter((t) => t.back === back && t.kind === 0), t = T[T.length - 1];
+    if (!t || (t.ctrl !== 1 && t.ctrl !== 2)) continue;
+    let s = back ? t.s0 : t.s1, i = 0;
+    for (; i + 5 < l.p.length; i += 2) { const d = Math.hypot(l.p[i + 2] - l.p[i], l.p[i + 3] - l.p[i + 1]); if (s <= d) break; s -= d; }
+    const dx = l.p[i + 2] - l.p[i], dz = l.p[i + 3] - l.p[i + 1], n = Math.hypot(dx, dz) || 1, f = s / n, g = back ? -1 : 1;
+    ends.push({ l, x: l.p[i] + dx * f, z: l.p[i + 1] + dz * f, ux: (dx / n) * g, uz: (dz / n) * g, ctrl: t.ctrl, sign: t.sign, joint: back ? l.a : l.b, taken: false });
+  }
+  for (const [k, ctrl, far, none] of [[STOP, 1, 22, 'stop without a sign'], [SIGNAL, 2, 62, 'light without a mast']]) { // signs on streets without traffic in the game are not looked at: nobody arrives there
+    // Which way drivers look at it. A mast stands with its arm at an angle: see pipeline/build_curbs.py.
+    const mine = props.filter((p) => p.k === k).map((p) => { if (k === STOP) return p; const h = Math.atan2(-p.uz, p.ux) - 0.75 * Math.PI; return { ...p, ux: -Math.cos(h), uz: Math.sin(h) }; });
+    for (const e of ends) if (e.ctrl === ctrl && !mine.some((p) => Math.hypot(p.x - e.x, p.z - e.z) < far && p.ux * e.ux + p.uz * e.uz < -0.75)) bad(none, e, mine.some((p) => Math.hypot(p.x - e.x, p.z - e.z) < far) ? 'one that faces elsewhere' : '');
+  }
+  // Two streets that cross must never have green or yellow at the same time. The table of light() in src/landmarks/street/net.ts.
+  const G = [25, 25, 15, 15, 15, 33, 17, 25], B = [0, 30, 0, 20, 40, 0, 38, 0], open = (sign, t) => ((((t - (sign >> 3) * 1.875 - B[sign & 7]) % 60) + 60) % 60) < G[sign & 7] + 3, joints = new Map();
+  for (const e of ends) if (e.ctrl === 2) joints.set(e.joint, [...(joints.get(e.joint) ?? []), e]);
+  for (const J of joints.values()) for (let i = 0; i < J.length; i++) for (let j = 0; j < i; j++) if (Math.abs(J[i].ux * J[j].uz - J[i].uz * J[j].ux) > 0.8) { let n = 0; for (let t = 0; t < 60; t += 0.5) if (open(J[i].sign, t) && open(J[j].sign, t)) n++; if (n > 1) bad('two streets have green together', J[i], `${n / 2} s`); }
+  for (const l of M.links) {
+    if (l.k < 2) continue;
+    let n = 0, dark = 0, x = 0, z = 0;
+    for (let i = 0; i + 3 < l.p.length; i += 2) { const d = Math.hypot(l.p[i + 2] - l.p[i], l.p[i + 3] - l.p[i + 1]); for (let s = 0; s < d; s += 8) { const a = l.p[i] + ((l.p[i + 2] - l.p[i]) * s) / d, b = l.p[i + 1] + ((l.p[i + 3] - l.p[i + 1]) * s) / d; n++; if (![...things.get(a, b, 46)].some((p) => p.k === LAMP && Math.hypot(p.x - a, p.z - b) < 46)) { dark++; x = a; z = b; } } }
+    if (n > 7 && dark > n * 0.35) bad('street without lamps', { x, z }, `${((dark / n) * 100).toFixed(0)} % of ${n * 8} m`);
+  }
+  for (const [ax, az, bx, bz, y] of M.edges) for (const l of links.get((ax + bx) / 2, (az + bz) / 2, 6)) for (let i = 0; i + 3 < l.p.length; i += 2) {
+    const cx = l.p[i], cz = l.p[i + 1], dx = l.p[i + 2], dz = l.p[i + 3], o = (px, pz, qx, qz, rx, rz) => Math.sign((qx - px) * (rz - pz) - (qz - pz) * (rx - px));
+    if (!l.tracks.length || o(ax, az, bx, bz, cx, cz) === o(ax, az, bx, bz, dx, dz) || o(cx, cz, dx, dz, ax, az) === o(cx, cz, dx, dz, bx, bz)) continue;
+    const road = l.up ? l.up[Math.round(((i / 2 + 0.5) / (l.p.length / 2 - 1)) * (l.up.length - 1))] : M.ground((ax + bx) / 2, (az + bz) / 2);
+    if (Math.abs(road - y) < 2) bad('wall across a lane', { x: (ax + bx) / 2, z: (az + bz) / 2 }, `class ${l.k} ${(y - road).toFixed(1)} m`);
   }
   return out;
 }

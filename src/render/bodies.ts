@@ -3,8 +3,8 @@ import { CARS } from '../world/palette';
 import { Shape } from '../world/build/shape';
 import { lambert } from './materials';
 
-/** Car bodies, for those at the curb and those in traffic. All of them, near and far versions, sit in one texture and are looked up by
- *  vertex number, so cars of every kind go out in one draw call. +x forward, +y up, +z right. */
+/** Car bodies, for those at the curb and those in traffic. All of them sit in one texture, in three versions with less and less detail,
+ *  and are looked up by vertex number, so cars of every kind go out in one draw call. +x forward, +y up, +z right. */
 
 /** Alpha codes of the vertex colours. */
 export const CODE = { PAINT: 255, HEAD: 1, TAIL: 2, LEFT: 3, RIGHT: 4, GLASS: 5, SIGN: 6 } as const;
@@ -43,20 +43,21 @@ function body(b: number, near: boolean) {
   const line = (x: number) => { let i = 0; while (i < n - 2 && top[i + 1][0] < x) i++; const [a, b] = [top[i], top[i + 1]]; return a[1] + ((b[1] - a[1]) * (x - a[0])) / (b[0] - a[0] || 1); };
   // Sides, with openings for the wheels: bulging a little up to a crease below the windows, then leaning in.
   const at = top.map((p) => p[0]), IN = 0.07, crease = near ? 0.15 : 0;
-  if (near) for (const a of axles) for (let k = 0; k <= 6; k++) at.push(a - Math.cos((k / 6) * Math.PI) * arch);
+  if (near) { at.push(x0 + 0.17, x1 - 0.17); for (const a of axles) for (let k = 0; k <= 6; k++) at.push(a - Math.cos((k / 6) * Math.PI) * arch); }
   at.sort((p, q) => p - q);
   const low = (x: number) => { if (near) for (const a of axles) { const d = Math.abs(x - a); if (d < arch - 1e-4) return R + Math.sqrt(arch * arch - d * d); } return SILL; };
   for (let i = 0; i + 1 < at.length; i++) {
     const a = at[i], c = at[i + 1];
     if (c - a < 1e-3) continue;
-    const la = low(a + 1e-3), lc = low(c - 1e-3), ta = line(a), tc = line(c), z = (y: number, t: number) => hw - 0.05 * (1 - Math.min(1, Math.max(0, (y - SILL) / (t - crease - SILL))));
+    const la = low(a + 1e-3), lc = low(c - 1e-3), ta = line(a), tc = line(c), full = (x: number) => Math.min(1, (x - x0) / 0.17, (x1 - x) / 0.17); // rounded off toward both ends
+    const z = (x: number, y: number, t: number) => hw - IN + full(x) * (IN - 0.05 * (1 - Math.min(1, Math.max(0, (y - SILL) / (t - crease - SILL))))), za = hw - IN * (1 - full(a)), zc = hw - IN * (1 - full(c));
     both((s, q) => {
-      if (near) { q([a, la, s * z(la, ta)], [c, lc, s * z(lc, tc)], [c, tc - crease, s * hw], [a, ta - crease, s * hw], W, PAINT); q([a, ta - crease, s * hw], [c, tc - crease, s * hw], [c, tc, s * (hw - IN)], [a, ta, s * (hw - IN)], W, PAINT); } else q([a, la, s * (hw - 0.03)], [c, lc, s * (hw - 0.03)], [c, tc, s * (hw - IN)], [a, ta, s * (hw - IN)], W, PAINT);
+      if (near) { q([a, la, s * z(a, la, ta)], [c, lc, s * z(c, lc, tc)], [c, tc - crease, s * zc], [a, ta - crease, s * za], W, PAINT); q([a, ta - crease, s * za], [c, tc - crease, s * zc], [c, tc, s * (hw - IN)], [a, ta, s * (hw - IN)], W, PAINT); } else q([a, la, s * (hw - 0.03)], [c, lc, s * (hw - 0.03)], [c, tc, s * (hw - IN)], [a, ta, s * (hw - IN)], W, PAINT);
     });
   }
   // Bonnet, boot, front and back.
   for (let i = 0; i + 1 < n; i++) { const [a, c] = [top[i], top[i + 1]]; if (a[0] >= cab[0] - 1e-3 && c[0] <= cab[3] + 1e-3) continue; if (bed && a[0] < bed[1] && c[0] > bed[0]) continue; S.quad([a[0], a[1], hw - IN], [c[0], c[1], hw - IN], [c[0], c[1], IN - hw], [a[0], a[1], IN - hw], W, PAINT); }
-  const f = top[n - 1], r = top[0], e = hw - 0.05;
+  const f = top[n - 1], r = top[0], e = hw - IN;
   for (const [q, s, B] of [[f, 1, 0.34], [r, -1, 0.4]] as const) { // bumpers: painted, with a dark lip below
     const x = (y: number) => q[0] - s * 0.05 * (1 - (y - SILL) / (q[1] - SILL)), g = (y0: number, y1: number, z0: number, z1: number, h: number, m: number) => (s > 0 ? S.quad([x(y0), y0, z0], [x(y0), y0, -z0], [x(y1), y1, -z1], [x(y1), y1, z1], h, m) : S.quad([x(y0), y0, -z0], [x(y0), y0, z0], [x(y1), y1, z1], [x(y1), y1, -z1], h, m));
     g(SILL, B, e, e, TRIM, 0); g(B, q[1], e, hw - IN, W, PAINT);
@@ -89,8 +90,8 @@ function body(b: number, near: boolean) {
   }, F = face(true), B = face(false), o = hw - IN;
   for (const s of [1, -1]) {
     const z = (p: number, q: number): [number, number] => (s > 0 ? [p, q] : [-q, -p]), y = s > 0 ? RIGHT : LEFT;
-    F(...z(o - 0.42, o - 0.09), 0.36, 0.9, 0xf4f3ea, HEAD); F(...z(o - 0.085, o - 0.005), 0.36, 0.9, 0xd98a1e, y);
-    B(...z(o - 0.34, o - 0.01), 0.42, 0.92, 0xb01c1c, TAIL); B(...z(o - 0.43, o - 0.35), 0.42, 0.92, 0xc9731a, y);
+    F(...z(o - 0.42, o - 0.09), 0.36, 0.9, 0xf4f3ea, HEAD); B(...z(o - 0.34, o - 0.01), 0.42, 0.92, 0xb01c1c, TAIL);
+    if (near) { F(...z(o - 0.085, o - 0.005), 0.36, 0.9, 0xd98a1e, y); B(...z(o - 0.43, o - 0.35), 0.42, 0.92, 0xc9731a, y); }
   }
   F(0.45 - o, o - 0.45, 0.2, 0.84, 0x16181a);
   if (near) {
@@ -120,7 +121,7 @@ function body(b: number, near: boolean) {
         if (near) S.quad(ring(k, R, z - s * 0.21), ring(k, R, z), ring(k + 1, R, z), ring(k + 1, R, z - s * 0.21), TYRE, 0);
         if (near) quad(ring(k, R, z), ring(k + 1, R, z), ring(k + 1, R * 0.64, z), ring(k, R * 0.64, z), TYRE);
       }
-      if (near) { for (let k = 0; k < N / 2 - 1; k++) quad(ring(0, R * 0.64, z), ring(k * 2 + 1, R * 0.64, z), ring(k * 2 + 2, R * 0.64, z), ring(k * 2 + 3, R * 0.64, z), HUB); for (let k = 0; k < 5; k++) { const o = z + s * 0.006, w = (u: number, q: number) => [x + Math.cos(u) * q, R + Math.sin(u) * q, o], u = (k / 5) * 6.28319; quad(w(u, 0.075), w(u - 0.3, 0.185), w(u + 0.3, 0.185), w(u, 0.075), 0x3a3d40); } } else for (const [q, h, dz] of [[R, TYRE, 0.012], [R * 0.6, HUB, 0.02]]) for (let k = 0; k < 2; k++) quad(ring(k * 2, q, z + s * (0.05 + dz)), ring(k * 2 + 1, q, z + s * (0.05 + dz)), ring(k * 2 + 2, q, z + s * (0.05 + dz)), k ? ring(0, q, z + s * (0.05 + dz)) : ring(3 + 0.0001, q, z + s * (0.05 + dz)), h);
+      if (near) { for (let k = 0; k < N / 2 - 1; k++) quad(ring(0, R * 0.64, z), ring(k * 2 + 1, R * 0.64, z), ring(k * 2 + 2, R * 0.64, z), ring(k * 2 + 3, R * 0.64, z), HUB); for (let k = 0; k < 5; k++) { const o = z + s * 0.006, w = (u: number, q: number) => [x + Math.cos(u) * q, R + Math.sin(u) * q, o], u = (k / 5) * 6.28319; quad(w(u, 0.075), w(u - 0.3, 0.185), w(u + 0.3, 0.185), w(u, 0.075), 0x3a3d40); } } else for (let k = 0; k < 2; k++) quad(ring(k * 3, R, z + s * 0.06), ring(k * 3 + 1, R, z + s * 0.06), ring(k * 3 + 2, R, z + s * 0.06), ring(k * 3 + 3, R, z + s * 0.06), TYRE);
       for (let v = v0; v < S.v; v++) { wheel[v] = i ? z - s * 0.1 : z - s * 0.1 + s * 10; hub[v] = x; }
     }
   });
@@ -129,12 +130,28 @@ function body(b: number, near: boolean) {
   return { ...q, wheel, hub };
 }
 
-const parts = [true, false].map((near) => SPECS.map((_, b) => body(b, near))), most = [0, 1].map((l) => Math.max(...parts[l].map((q) => q.idx.length)));
+/** Hardly more than two boxes, for cars that are a few pixels high. */
+function dot(b: number) {
+  const S = new Shape(), { top, cab: [a, bb, c, d], roof: t, slim, glass } = SPECS[b], [, hw] = CARS[b], n = top.length, L = [top[1], [a, SPECS[b].belt], [d, SPECS[b].belt], top[n - 2]], o = hw - 0.05, r = hw - slim, low = 0.3;
+  for (const s of [1, -1]) {
+    const q = (p: P3[], h: number, m = 0) => { if (s < 0) p.reverse(); S.quad(p[0], p[1], p[2], p[3], h, m); };
+    for (let i = 0; i < 3; i++) q([[L[i][0], low, s * o], [L[i + 1][0], low, s * o], [L[i + 1][0], L[i + 1][1], s * o], [L[i][0], L[i][1], s * o]], W, PAINT);
+    q([[a, L[1][1], s * o], [d, L[2][1], s * o], [c, t, s * r], [bb, t, s * r]], glass > a + 0.3 ? W : DARK, glass > a + 0.3 ? PAINT : GLASS);
+    q([[L[0][0] + 0.5, 0.03, s * (o - 0.03)], [L[3][0] - 0.5, 0.03, s * (o - 0.03)], [L[3][0] - 0.5, low, s * (o - 0.03)], [L[0][0] + 0.5, low, s * (o - 0.03)]], TYRE);
+  }
+  for (const [i, k] of [[0, 1], [2, 3]]) S.quad([L[i][0], L[i][1], o], [L[k][0], L[k][1], o], [L[k][0], L[k][1], -o], [L[i][0], L[i][1], -o], W, PAINT);
+  S.quad([bb, t, r], [c, t, r], [c, t, -r], [bb, t, -r], W, PAINT);
+  S.quad([a, L[1][1], -o], [a, L[1][1], o], [bb, t, r], [bb, t, -r], DARK, GLASS); S.quad([d, L[2][1], o], [d, L[2][1], -o], [c, t, -r], [c, t, r], DARK, GLASS);
+  S.quad([L[0][0], low, -o], [L[0][0], low, o], [L[0][0], L[0][1], o], [L[0][0], L[0][1], -o], 0x8a3a35, PAINT); S.quad([L[3][0], low, o], [L[3][0], low, -o], [L[3][0], L[3][1], -o], [L[3][0], L[3][1], o], W, PAINT);
+  return { ...S.done(), wheel: [] as number[], hub: [] as number[] };
+}
+
+const parts = [SPECS.map((_, b) => body(b, true)), SPECS.map((_, b) => body(b, false)), SPECS.map((_, b) => dot(b))], most = parts.map((l) => Math.max(...l.map((q) => q.idx.length)));
 let map: THREE.DataTexture | null = null;
-/** Three rows per body: place and wheel, normal and hub, colour. First the near versions, then the far ones. */
+/** Three rows per body: place and wheel, normal and hub, colour. First the near versions, then the others. */
 function texture() {
   if (map) return map;
-  const wide = most[0], rows = SPECS.length * 6, a = new Float32Array(wide * rows * 4);
+  const wide = most[0], rows = SPECS.length * 9, a = new Float32Array(wide * rows * 4);
   parts.forEach((l, k) => l.forEach((g, b) => {
     const r = (k * SPECS.length + b) * 3 * wide * 4;
     for (let i = 0; i < g.idx.length; i++) {
@@ -147,25 +164,25 @@ function texture() {
   map.needsUpdate = true;
   return map;
 }
-/** The number of each vertex, and 1 for the far version. Bodies with fewer triangles than others end in empty ones. */
-function numbers(near: boolean) {
-  const n = most[near ? 0 : 1], p = new Float32Array(n * 3);
-  for (let i = 0; i < n; i++) { p[i * 3] = i; p[i * 3 + 1] = near ? 0 : 1; }
+/** The number of each vertex, and that of the version. Bodies with fewer triangles than others end in empty ones. */
+function numbers(lod: number) {
+  const n = most[lod], p = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) { p[i * 3] = i; p[i * 3 + 1] = lod; }
   return new THREE.BufferAttribute(p, 3);
 }
 /** The same bodies as plain geometry, for tools that draw without shaders. */
-function plain(near: boolean) {
+function plain(lod: number) {
   const got: THREE.BufferGeometry[] = [];
-  return (b: number) => (got[b] ??= (() => { const q = parts[near ? 0 : 1][b], g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(q.pos, 3)); g.setAttribute('pcol', new THREE.BufferAttribute(q.col, 4, true)); g.setIndex(new THREE.BufferAttribute(q.idx, 1)); return g; })());
+  return (b: number) => (got[b] ??= (() => { const q = parts[lod][b], g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(q.pos, 3)); g.setAttribute('pcol', new THREE.BufferAttribute(q.col, 4, true)); g.setIndex(new THREE.BufferAttribute(q.idx, 1)); return g; })());
 }
-export function bodies<T extends THREE.BufferGeometry>(g: T, near: boolean) { g.setAttribute('position', numbers(near)); g.userData.body = plain(near); return g; }
+export function bodies<T extends THREE.BufferGeometry>(g: T, lod: 0 | 1 | 2) { g.setAttribute('position', numbers(lod)); g.userData.body = plain(lod); return g; }
 
 /** `part(b)` fetches a vertex of body b: place `cp`, normal `cn`, colour and code `pcol`, wheel `wh` and its hub. */
 export const BODY = /* glsl */ `
 uniform highp sampler2D uBody;
 vec3 cp, cn; vec4 pcol; float wh, hub;
 void part(int b) {
-  int v = int(position.x + 0.5), r = b * 3 + (position.y > 0.5 ? ${SPECS.length * 3} : 0);
+  int v = int(position.x + 0.5), r = (b + int(position.y + 0.5) * ${SPECS.length}) * 3;
   vec4 a = texelFetch(uBody, ivec2(v, r), 0), n = texelFetch(uBody, ivec2(v, r + 1), 0);
   pcol = texelFetch(uBody, ivec2(v, r + 2), 0); cp = a.xyz; wh = a.w; cn = n.xyz; hub = n.w;
 }
