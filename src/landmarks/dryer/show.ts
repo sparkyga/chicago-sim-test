@@ -6,8 +6,8 @@ import { U } from '../../render/materials';
 import { lean, show } from '../shows/cues';
 import { ease, seated } from '../shows/kit';
 import { BPM, type Film, TURN, TURNS } from './film';
-import { builder, CHAIR, CHAIRS, GLASS, ROOM, ROW, SEVEN } from './plan';
-import { REACH } from './room';
+import { builder, CHAIR, CHAIRS, ROOM, SEVEN } from './plan';
+import { REACH, SEEN } from './room';
 import { Hum, noise, Score, swish, thump } from './score';
 
 /** What the room has to offer for the show, handed over when it is built. */
@@ -55,6 +55,8 @@ export class Show {
 
   sit(i: number) {
     const { g, B } = this, [x, y, z] = B.world(CHAIR.x - 0.02, 0, CHAIRS[i]), P = g.player, yaw = B.yaw(ROOM.x1 - CHAIR.x, SEVEN.z - CHAIRS[i]), d = Math.hypot(ROOM.x1 - CHAIR.x, SEVEN.z - CHAIRS[i]), up = Math.atan2(SEVEN.y - 1.19, d);
+    // Whoever gets up again does so in front of the chair.
+    { const [fx, , fz] = B.world(CHAIR.x + 0.72, 0, CHAIRS[i]); P.x = fx; P.z = fz; P.y = g.world.floor(fx, fz, y + 0.2).y; }
     this.close(); this.after = null; this.waiting = false; this.sat = 0;
     this.from = Math.ceil((this.beat + BEFORE) / 2) * 2;
     this.score.rewind(-2);
@@ -71,7 +73,7 @@ export class Show {
         }
         eye.set(P.x, P.eyeY, P.z).lerp(new THREE.Vector3(...this.near), e);
         cam.position.copy(eye); cam.rotation.set(P.pitch - up * e, P.yaw + (this.straight - yaw) * e, 0);
-        lean(g, cam, this.at, GLASS * 2.06, GLASS * 2.06, ease(t, 1.2, 4.2) * (1 - ease(t, T0 + LENGTH + 0.4, T0 + LENGTH + 1.6)));
+        lean(g, cam, this.at, SEEN * 2.06, SEEN * 2.06, ease(t, 1.2, 4.2) * (1 - ease(t, T0 + LENGTH + 0.4, T0 + LENGTH + 1.6)));
         return true;
       },
       done: () => { this.sat = null; this.from = null; this.fallen = Math.floor(this.beat * 2 + 0.24); this.loud = 0; },
@@ -98,7 +100,7 @@ export class Show {
     if (!H) return;
     const inside = g.inside === H.room, t = this.turns;
     if (this.sat === null) this.beat += dt * PER;
-    if (this.after !== null) { this.after += dt; if (this.after > 1.9 && this.wide === 0 && this.after < 19) { this.wide = 1; noise('peg', 0.5); audio.tone(210, 0.05, 0.7, 'triangle', 0.05, 0.1, 340); this.warmth = 7; } if (!this.waiting && this.after > 24) { this.after = null; this.close(); } }
+    if (this.after !== null) { this.after += dt; if (this.after > 1.9 && this.wide === 0 && this.after < 19) { this.wide = 1; H.film.off(); noise('peg', 0.5); audio.tone(210, 0.05, 0.7, 'triangle', 0.05, 0.1, 340); this.warmth = 7; } if (!this.waiting && this.after > 24) { this.after = null; this.close(); } }
     // Lamps, by the second.
     const want = this.sat !== null && this.after === null ? steps(this.sat, OUT) : this.after !== null && this.after < 1.6 ? steps(this.after, BACK) : 1;
     this.lamp += (want - this.lamp) * (1 - Math.exp(-(want < this.lamp ? 60 : this.sat === null ? 6 : 45) * dt)); H.on.value = this.lamp;
@@ -108,7 +110,7 @@ export class Show {
     if (film !== null) { const n = Math.floor(film), f = film - n, [h0, l0] = GLOW[n], [h1, l1] = GLOW[Math.min(TURNS - 1, n + 1)], k = ease(f, 0.95, 1); a.setHex(h0).lerp(c.setHex(h1), k); glow = l0 + (l1 - l0) * k; const b = f * 8, hit = (at: number) => (b > at && b < at + 0.4 ? 1 - (b - at) / 0.4 : 0); if (n === 6) glow += hit(2.95) + hit(5.85); if (n === 7) glow += hit(3.4); if (n === 11) glow *= b < 3 ? 0.06 : b < 4.72 ? 0.35 : 1; H.film.show(film); }
     else if (this.wide === 0 && this.open < 0.02 && (this.sat !== null || dist < 42)) { a.setHex(0x9fb4d8); const calm = this.from === null ? 0 : ease(this.beat, this.from - SLOW, this.from - 0.1); glow = (1 - this.lamp) * 0.22; H.film.idle(this.angle, calm, this.full); }
     c.setHex(0xe9f3ff); if (glow > 0) c.lerp(a, 1 - this.lamp); H.room.color = c.getHex();
-    H.room.level = 0.035 + 0.88 * this.lamp + 0.15 * glow * (1 - this.lamp); H.room.keep = (0.03 + 0.07 * day) * (0.1 + 0.9 * this.lamp);
+    H.room.level = 0.035 + 0.88 * this.lamp + 0.2 * glow * (1 - this.lamp); H.room.keep = (0.03 + 0.07 * day) * (0.1 + 0.9 * this.lamp);
     H.walk.level = night * 0.52 * this.lamp; H.walk.x = this.sat !== null ? 1e6 : this.walkX; // only three rooms are lit at a time
     H.pool.visible = glow > 0.01 && this.lamp < 0.5; (H.pool.material as THREE.MeshBasicMaterial).color.copy(a).multiplyScalar(0.55 * glow * (1 - this.lamp));
     // Blinds: half down against the sun, all the way for a film, up at night.
@@ -116,7 +118,7 @@ export class Show {
     // Door, drum, pair.
     if (Math.abs(this.wide - this.open) > 1e-3) { const was = this.open; this.open += Math.max(-dt / 0.9, Math.min(dt / 1.5, this.wide - this.open)); if (this.open < 0.02 && was >= 0.02) audio.play('bump', 0.25 * near); this.swing(H); }
     H.drum.visible = this.open > 0.01; H.pair.visible = H.drum.visible && this.waiting;
-    if (this.warmth > 0 && dt > 0) { this.warmth -= dt; if (Math.random() < dt * 9 && dist < 30) { const [x, y, z] = this.at, [ux, , uz] = this.out; g.fx.add(x + ux * 0.12, y - 0.05 + Math.random() * 0.25, z + uz * 0.12, ux * (0.25 + Math.random() * 0.25), 0.2 + Math.random() * 0.12, uz * (0.25 + Math.random() * 0.25), 2.4, 0.2, 0xfff4e0, 0.13, 0.3, 0); } }
+    if (this.warmth > 0 && dt > 0) { this.warmth -= dt; if (Math.random() < dt * 5 && dist < 30) { const [x, y, z] = this.at, [ux, , uz] = this.out, s = (Math.random() - 0.5) * 0.3; g.fx.add(x + ux * 0.1 - uz * s, y - 0.02 + Math.random() * 0.2, z + uz * 0.1 + ux * s, ux * (0.3 + Math.random() * 0.3), 0.22 + Math.random() * 0.14, uz * (0.3 + Math.random() * 0.3), 1.8, 0.1, 0xfffaf0, 0.075, 0.2, 0); } }
     this.sound(dt, near, inside);
   }
   private walkX = 0; private out: [number, number, number] = [0, 0, 0];
@@ -135,4 +137,3 @@ export class Show {
     if (n > this.fallen) { this.fallen = n; const at = Math.max(0, (n / 2 - this.beat) / PER); if (n % 2 === 0) thump(0.55 * L, at); else if (inside) swish(L * 0.8, at, 0.36); }
   }
 }
-export { ROW };

@@ -1,15 +1,15 @@
 import * as THREE from 'three';
 import { audio } from '../core/audio';
 import { day } from '../core/days';
-import { M, PANE, paint, solid } from '../game/art';
+import { PANE, paint, solid } from '../game/art';
 import type { Game } from '../game/game';
 import { decalMaterial, U } from '../render/materials';
 import { geometry } from '../render/models';
 import { Shape } from '../world/build/shape';
 import { cardsOf, CARDS, THANKS } from './dryer/cards';
 import { Film } from './dryer/film';
-import { BOARD, builder, CHAIR, CHAIRS, DOOR, GLASS, ROOM, ROW, SEVEN, VENT, Z0, Z1 } from './dryer/plan';
-import { room } from './dryer/room';
+import { BOARD, builder, CHAIR, CHAIRS, DOOR, ROOM, ROW, SEVEN, VENT, Z0, Z1 } from './dryer/plan';
+import { room, SEEN } from './dryer/room';
 import { note, row } from './dryer/row';
 import { Show } from './dryer/show';
 import { dice, Face, GLAZE, Prints, words } from './shows/kit';
@@ -47,12 +47,12 @@ export function dryer(g: Game) {
   };
 
   g.sites.add({ id: 'dryer-room', x: hall.x, z: hall.z, r: 96, build() {
-    const B = builder(), art = new Prints(1024, 1024), film = new Film(g.hud.touch ? 512 : 768), on = { value: 1 }, S = B.thin;
+    const B = builder(), art = new Prints(1024, 1024), film = new Film(g.hud.touch ? 512 : 768), on = { value: 1 };
     fresh = false;
-    const F = room(B, art, film.pen, on, !g.quests.has('dryer')); void S;
+    const F = room(B, art, film.pen, on, !g.quests.has('dryer'));
     // The glass of number 7: a shallow dome with the picture on it, larger in the middle than at the rim.
-    const dome = new THREE.BufferGeometry(), pos: number[] = [], uv: number[] = [], idx: number[] = [], RN = 9, AN = 44;
-    for (let i = 0; i <= RN; i++) for (let j = 0; j <= AN; j++) { const q = i / RN, w = (j / AN) * Math.PI * 2, r = q * GLASS, bulge = 0.042 * (1 - q * q), k = q * (0.9 + 0.1 * q * q) * 0.5; pos.push(-bulge, Math.sin(w) * r, Math.cos(w) * r); uv.push(0.5 + Math.cos(w) * k, 0.5 + Math.sin(w) * k); if (i && j) { const o = i * (AN + 1) + j, b = o - AN - 1; idx.push(b - 1, b, o, b - 1, o, o - 1); } }
+    const dome = new THREE.BufferGeometry(), pos: number[] = [], uv: number[] = [], idx: number[] = [], RN = 9, AN = 72;
+    for (let i = 0; i <= RN; i++) for (let j = 0; j <= AN; j++) { const q = i / RN, w = (j / AN) * Math.PI * 2, r = q * (SEEN + 0.004), bulge = 0.042 * (1 - q * q), k = q * (0.9 + 0.1 * q * q) * 0.5; pos.push(-bulge, Math.sin(w) * r, Math.cos(w) * r); uv.push(0.5 + Math.cos(w) * k, 0.5 + Math.sin(w) * k); if (i && j) { const o = i * (AN + 1) + j, b = o - AN - 1; idx.push(b - 1, b, o, b - 1, o, o - 1); } }
     dome.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); dome.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); dome.setIndex(idx); dome.computeVertexNormals();
     const pic = new THREE.MeshBasicMaterial({ map: film.map, side: THREE.DoubleSide }); pic.userData.own = true; const glass = new THREE.Mesh(dome, pic);
     // Inside of the drum: steel with holes, one fin, and at the end of the film a pair.
@@ -60,7 +60,7 @@ export function dryer(g: Game) {
     for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2, b = ((i + 1) / n) * Math.PI * 2; D.quad(P(a, 0), P(b, 0), P(b, deep), P(a, deep), i % 2 ? 0xaeb6bb : 0xb9c1c6, 0, true); D.quad(P(a, deep, 0.001), P(b, deep, 0.001), P(b, deep), P(a, deep), 0x99a2a8, 0, true); for (let k = 0; k < 6; k++) { const u = a + (k % 2) * 0.12, x = 0.07 + k * 0.09, e = 0.024, r = R - 0.004; D.quad(P(u - e, x, r), P(u + e, x, r), P(u + e, x + 0.018, r), P(u - e, x + 0.018, r), 0x2b3238, 0, true); } }
     D.quad([0.02, 0.29, -0.05], [deep, 0.29, -0.05], [deep, 0.2, 0], [0.02, 0.2, 0], 0xc9d0d4, 0, true); D.quad([0.02, 0.29, 0.05], [deep, 0.29, 0.05], [deep, 0.2, 0], [0.02, 0.2, 0], 0x9aa3a9, 0, true); D.disc(-0.0, 0, 0, 0.001, 3, 0xffffff);
     const drum = solid(D); drum.position.set(ROOM.x1 + 0.005, SEVEN.y, SEVEN.z); drum.castShadow = false; drum.visible = false;
-    const pair = couple(); pair.position.set(ROOM.x1 + 0.14, SEVEN.y - 0.232, SEVEN.z + 0.02); pair.visible = false;
+    const pair = couple(); pair.position.set(ROOM.x1 + 0.15, SEVEN.y - 0.215, SEVEN.z + 0.02); pair.visible = false;
     // Light of the film on the floor.
     const pool = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 3.6).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: paint(128, 128, (c, w) => { const q = c.createRadialGradient(w / 2, w / 2, 4, w / 2, w / 2, w / 2); q.addColorStop(0, '#ffffff'); q.addColorStop(0.4, '#6a6a6a'); q.addColorStop(1, '#000000'); c.fillStyle = q; c.fillRect(0, 0, w, w); }), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false }));
     pool.material.userData.own = true; pool.position.set(ROOM.x1 - 1.1, 0.02, SEVEN.z); pool.visible = false;
@@ -91,11 +91,10 @@ export function dryer(g: Game) {
     let best = -1, bd = 1.35; CHAIRS.forEach((c, i) => { const q = Math.hypot(x - CHAIR.x, (z - c) * 1.15) - (i === 3 ? 0.16 : 0); if (q < bd) { bd = q; best = i; } });
     if (best >= 0) { const i = best; g.prompts.offer({ label: 'Sit down', dist: 0.5 + bd, act: () => show.sit(i) }); }
   });
-  void M;
 }
 
 /** A pair of red-striped socks, folded into each other. */
 function couple(): THREE.Mesh {
   const t = paint(256, 128, (c, w, h) => { c.fillStyle = '#fbf2dd'; c.fillRect(0, 0, w, h); c.fillStyle = '#dc2f2b'; for (const [a, b] of [[0.16, 0.34], [0.48, 0.66]]) c.fillRect(0, h * a, w, h * (b - a)); c.strokeStyle = 'rgba(70,40,60,0.20)'; c.lineWidth = 1.2; for (let y = 0; y < h; y += 5) for (let x = 0; x < w; x += 7) { c.beginPath(); c.moveTo(x, y); c.lineTo(x + 3.5, y + 3.4); c.lineTo(x + 7, y); c.stroke(); } c.fillStyle = '#fbf2dd'; c.fillRect(w * 0.6, 0, w * 0.3, h); c.strokeStyle = 'rgba(70,40,60,0.32)'; for (let y = 2; y < h; y += 6) { c.beginPath(); c.moveTo(w * 0.6, y); c.lineTo(w * 0.9, y); c.stroke(); } c.fillStyle = 'rgba(40,20,50,0.5)'; c.fillRect(w * 0.6 - 2, 0, 3, h); c.fillRect(w * 0.9, 0, 3, h); });
-  const m = decalMaterial(t, 0); m.userData.own = true; const q = new THREE.Mesh(new THREE.SphereGeometry(0.075, 20, 14).scale(0.92, 0.84, 1.12), m); q.rotation.y = 0.5; return q;
+  const m = decalMaterial(t, 0); m.userData.own = true; const q = new THREE.Mesh(new THREE.SphereGeometry(0.092, 22, 16).scale(0.92, 0.84, 1.12), m); q.rotation.y = 0.5; return q;
 }

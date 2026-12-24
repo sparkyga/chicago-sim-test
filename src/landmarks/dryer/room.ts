@@ -30,10 +30,10 @@ function stack(): Shape {
   return S;
 }
 /** The door of a dryer: a ring of chrome on a hinge at z = 0, its middle at z = REACH. */
-export const REACH = 0.36;
+export const REACH = 0.36, SEEN = GLASS - 0.016;
 function door(): Shape {
   const S = new Shape(), F = new Face(S, 0, 0, 0, 0, 1);
-  F.ring(REACH, 0, GLASS, 0.335, 0.012, 0.06, CHROME, 0, 0, 1, 30); F.ring(REACH, 0, GLASS - 0.022, GLASS + 0.004, 0.012, 0.04, DARK, 0, 0, 1, 30);
+  F.ring(REACH, 0, GLASS, 0.335, 0.012, 0.06, CHROME, 0, 0, 1, 60); F.ring(REACH, 0, SEEN, GLASS + 0.004, 0.02, 0.05, DARK, 0, 0, 1, 60);
   F.bar(-0.02, -0.07, 0.05, 0.07, 0.0, 0.045, STEEL); F.bar(REACH + 0.3, -0.05, REACH + 0.355, 0.05, 0.05, 0.085, DARK);
   return S;
 }

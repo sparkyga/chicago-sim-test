@@ -56,6 +56,8 @@ export class Film {
 
   /** Before and after the film: what tumbles, with the drum at an angle, 12 pictures a second. See tumble.ts. */
   idle(turns: number, calm: number, pair: boolean) { const f = -1 - floor(turns * 1.3334 * FPS); if (f === this.last && !calm) return; this.last = f; const { pen: p } = this; p.begin(floor(turns * 1.3334 * FPS)); p.c.save(); tumble(p, turns, calm, pair); p.c.restore(); rim(p, turns); this.map.needsUpdate = true; }
+  /** Nothing: dark glass with a window in it. */
+  off() { const { pen: p } = this, { c } = p; this.last = -1e9; p.begin(0); const g = c.createRadialGradient(MID, MID + 60, 20, MID, MID, 262); g.addColorStop(0, '#39434c'); g.addColorStop(1, '#12171c'); c.fillStyle = g; c.fillRect(0, 0, 512, 512); c.strokeStyle = 'rgba(230,242,250,0.42)'; c.lineWidth = 16; c.beginPath(); c.arc(MID, MID, 200, 3.5, 4.3); c.stroke(); c.lineWidth = 10; c.beginPath(); c.arc(MID, MID, 200, 4.45, 4.6); c.stroke(); this.map.needsUpdate = true; }
   private ghost: Pen | null = null; private warmed = 0;
   /** Cut and sew what later pictures need, a little per call, so that none of them has to wait for it. True when all is ready. */
   warm(): boolean { const n = SCENES.length * 4; if (this.warmed >= n) return true; const i = this.warmed++, p = (this.ghost ??= this.pen.shadow()); p.begin(0); SCENES[i >> 2](p, [0.6, 3.3, 5.4, 7.4][i % 4]); return false; }
