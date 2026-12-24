@@ -58,5 +58,5 @@ Scores from 0 to 10 are my own, from comparing with the photos. A dash means tha
 ## Checks
 
 - County records against my earlier pages: of 386 with a record of the wall, 382 agreed on wood or brick. Three were changed after the record. 2015 W Thomas stays brick, because the report of 2002 says so. Of 274 with floors in both, 261 agreed; the others follow the catalogs and the survey, because the county counts some basement flats as a floor.
-- At 20:55 UTC: `tsc` clean, `book` 4/4, `fronts` 9/9. The other suites are running.
+- On the state handed in: `tsc` clean, `book` 4/4, `fronts` 9/9, `houses` 4/4. `visit` 12/12 and `free` 12/12 ran just before the last merge, which brought three spots for `houses` and texts.
 - Full sweep for places nobody gets out of, before the last 550 pages and before the door and awning at 1035 N Western: 20 places, none in this part. Of 79,528 spots in gaps between houses all have a way out.
