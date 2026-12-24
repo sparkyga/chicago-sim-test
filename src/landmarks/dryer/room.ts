@@ -63,7 +63,17 @@ export function hanging(p: Pen, kind: Kind, i: number): HTMLCanvasElement { retu
 /** Lamps whose light can be switched. */
 export const tubes = (on: { value: number }) => { const m = lambert({ name: 'tube', uniforms: { uOn: on }, fHead: 'uniform float uOn;', color: 'diffuseColor.rgb = vec3(0.86, 0.90, 0.90);\nglow = vec3(0.90, 0.97, 1.0) * 1.45 * uOn;', glow: '' }); m.userData.own = true; return m; };
 
-export interface Fittings { stacks: THREE.InstancedMesh; doors: THREE.InstancedMesh; washers: THREE.InstancedMesh; tubes: THREE.Mesh; blinds: THREE.Mesh; paper: THREE.Mesh; leaf: THREE.Mesh; /** Painting that can wait: one at a time, one for a frame. */ later: (() => void)[] }
+export interface Fittings { stacks: THREE.InstancedMesh; doors: THREE.InstancedMesh; washers: THREE.InstancedMesh; tubes: THREE.Mesh; blinds: THREE.Mesh; paper: THREE.Mesh; leaf: THREE.Mesh; shade: THREE.Mesh; /** Painting that can wait: one at a time, one for a frame. */ later: (() => void)[] }
+
+/** Under tubes nothing throws a hard shadow, but it is darker where things meet: soft shade on floor, walls and ceiling, all of it in one mesh. */
+class Shade {
+  private pos: number[] = []; private col: number[] = []; private idx: number[] = [];
+  /** Four corners around, and how dark each of them is. */
+  quad(q: readonly P3[], a: readonly number[]) { const k = this.pos.length / 3; q.forEach((v, i) => { this.pos.push(...v); this.col.push(0.02, 0.05, 0.06, a[i]); }); if (a[0] + a[2] > a[1] + a[3]) this.idx.push(k, k + 1, k + 2, k, k + 2, k + 3); else this.idx.push(k + 1, k + 2, k + 3, k + 1, k + 3, k); }
+  /** Under something that stands on the floor: dark below it, gone `soft` metres farther out. */
+  under(x0: number, z0: number, x1: number, z1: number, soft: number, a: number, y = 0.006) { const X = [x0 - soft, x0, x1, x1 + soft], Z = [z0 - soft, z0, z1, z1 + soft], on = (i: number, j: number) => (i % 3 && j % 3 ? a : 0); for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) this.quad([[X[i], y, Z[j + 1]], [X[i + 1], y, Z[j + 1]], [X[i + 1], y, Z[j]], [X[i], y, Z[j]]], [on(i, j + 1), on(i + 1, j + 1), on(i + 1, j), on(i, j)]); }
+  mesh() { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(this.col, 4)); g.setIndex(this.idx); const m = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, fog: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }); m.userData.own = true; const o = new THREE.Mesh(g, m); o.renderOrder = 1; return o; }
+}
 
 /** Everything in the laundry that stands still. */
 export function room(B: Builder, art: Prints, pen: Pen, on: { value: number }, striped: boolean): Fittings {
@@ -73,7 +83,7 @@ export function room(B: Builder, art: Prints, pen: Pen, on: { value: number }, s
   const walls: [Face, number, number][] = [[A, x0, x1], [new Face(S, 0, 0, S1, -1, 0), -x1, -x0]];
   for (const [F, a, b] of walls) { F.rect(a, 0.1, b, 1.18, 0, TILES, M.TILE); F.bar(a, 1.18, b, 1.23, 0, 0.02, TEAL); F.rect(a, 1.23, b, up, 0, WALL); F.bar(a, 0, b, 0.1, 0, 0.018, DARK); }
   const K = new Face(S, x1, 0, 0, 0, 1), z0 = MIDDLE - 2.5 * PITCH, z1 = MIDDLE + 2.5 * PITCH; // the wall that the dryers stand in
-  K.rect(N, 2.02, S1, up, 0, WALL); K.bar(z0 - 0.02, 1.985, z1 + 0.02, 2.05, 0, 0.05, TEAL); for (const [a, b] of [[N, z0], [z1, S1]]) { K.rect(a, 0.1, b, 1.18, 0, TILES, M.TILE); K.bar(a, 1.18, b, 1.23, 0, 0.02, TEAL); K.rect(a, 1.23, b, 2.02, 0, WALL); K.bar(a, 0, b, 0.1, 0, 0.018, DARK); }
+  K.rect(N, 2.02, S1, up, 0, WALL); K.bar(z0 - 0.02, 1.985, z1 + 0.02, 2.05, 0, 0.05, TEAL); for (const [a, b] of [[N, z0], [z1, S1]]) { K.rect(a, 0.1, b, 1.18, 0, TILES, M.TILE); K.bar(a, 1.18, b, 1.23, 0, 0.02, TEAL); K.rect(a, 1.23, b, 2.035, 0, WALL); K.bar(a, 0, b, 0.1, 0, 0.018, DARK); }
   W.rect(0, HEADS, S1 - N, up, 0, WALL);
   S.quad([x0 - 0.3, up, N], [x1, up, N], [x1, up, S1], [x0 - 0.3, up, S1], 0xeef0ea); for (let i = 1; i < 11; i++) S.quad([x0 + i * 1.2 - 0.012, up - 0.006, N], [x0 + i * 1.2 + 0.012, up - 0.006, N], [x0 + i * 1.2 + 0.012, up - 0.006, S1], [x0 + i * 1.2 - 0.012, up - 0.006, S1], 0xb9bfba); for (let i = 1; i < 8; i++) S.quad([x0, up - 0.006, N + i * 1.1 - 0.012], [x1, up - 0.006, N + i * 1.1 - 0.012], [x1, up - 0.006, N + i * 1.1 + 0.012], [x0, up - 0.006, N + i * 1.1 + 0.012], 0xb9bfba);
   B.block([[x1, N], [x1 + 0.7, N], [x1 + 0.7, S1], [x1, S1]], 0, up); B.block([[x0, Z0 - 0.5], [x1, Z0 - 0.5], [x1, N], [x0, N]], 0, up); B.block([[x0, S1], [x1, S1], [x1, Z1 + 0.5], [x0, Z1 + 0.5]], 0, up);
@@ -133,7 +143,12 @@ export function room(B: Builder, art: Prints, pen: Pen, on: { value: number }, s
   const paper = panel(paint(330, 116, (c, w, h) => note(['SUN FADES COLORS'], '#fbf6e2', '#b3231c')(c, w, h)), 0.98, 0.34, 0, true); paper.rotation.y = PI; paper.position.set(0.2, 1.2, 34.0);
   const Q = new Shape(), D = new Face(Q, 0, 0, 0, 0, 1), dw = DOOR.w - 0.06; for (const [a, b, c, d] of [[0, 0.03, 0.08, 2.16], [dw - 0.08, 0.03, dw, 2.16], [0.08, 0.03, dw - 0.08, 0.2], [0.08, 2.06, dw - 0.08, 2.16], [0.08, 0.98, dw - 0.08, 1.06]]) { D.bar(a, b, c, d, -0.02, 0.02, 0xb9c0c4); D.back(a, b, c, d, -0.02, 0xb9c0c4); } D.bar(dw - 0.2, 0.86, dw - 0.05, 1.18, 0.02, 0.05, CHROME);
   const leaf = new THREE.Mesh(geometry(Q.done()), PROP); leaf.position.set(0.18, 0, DOOR.z - DOOR.w / 2 + 0.03);
-  return { stacks, doors, washers, tubes: lamps, blinds, paper, leaf, later };
+  const D0 = new Shade(), wx0 = WASH.x - 0.34, wx1 = WASH.x + (WASH.n - 0.5) * WASH.gap, e = 0.006;
+  D0.under(wx0, N - 0.5, wx1, N + 0.62, 0.34, 0.5); D0.under(wx0, S1 - 0.62, wx1, S1 + 0.5, 0.34, 0.5); D0.under(x1 - 0.02, z0, x1 + 0.4, z1, 0.5, 0.52); // washers, dryers
+  for (const [z, d] of [[N, 1], [S1, -1]] as const) { D0.quad([[x0, e, z], [x1, e, z], [x1, e, z + d * 0.45], [x0, e, z + d * 0.45]], [0.3, 0.3, 0, 0]); D0.quad([[x0, up - e, z + d * 0.9], [x1, up - e, z + d * 0.9], [x1, up - e, z], [x0, up - e, z]], [0, 0, 0.17, 0.17]); D0.quad([[x0, up, z + d * e], [x1, up, z + d * e], [x1, up - 0.75, z + d * e], [x0, up - 0.75, z + d * e]], [0.2, 0.2, 0, 0]); for (const [x, k] of [[x1, -1], [x0, 1]] as const) D0.quad([[x, 0.1, z + d * e * 2], [x + k * 0.7, 0.1, z + d * e * 2], [x + k * 0.7, up, z + d * e * 2], [x, up, z + d * e * 2]], [0.2, 0, 0, 0.2]); }
+  D0.quad([[x1, e, N], [x1, e, S1], [x1 - 0.45, e, S1], [x1 - 0.45, e, N]], [0.26, 0.26, 0, 0]); D0.quad([[x1, up - e, N], [x1, up - e, S1], [x1 - 0.9, up - e, S1], [x1 - 0.9, up - e, N]], [0.17, 0.17, 0, 0]); D0.quad([[x1 - e, up, N], [x1 - e, up, S1], [x1 - e, up - 0.75, S1], [x1 - e, up - 0.75, N]], [0.2, 0.2, 0, 0]); for (const [z, d] of [[N, 1], [S1, -1]] as const) D0.quad([[x1 - e * 2, 0.1, z], [x1 - e * 2, 0.1, z + d * 0.7], [x1 - e * 2, up, z + d * 0.7], [x1 - e * 2, up, z]], [0.2, 0, 0, 0.2]);
+  D0.under(CHAIR.x - 0.16, CHAIRS[0] - 0.12, CHAIR.x + 0.12, CHAIRS[4] + 0.12, 0.3, 0.42); D0.under(2.5, 33.95, 4.3, 34.45, 0.4, 0.34); D0.under(8.45, 34.25, 8.75, 34.55, 0.34, 0.36); D0.under(6.25, 38.75, 6.55, 39.05, 0.34, 0.36); D0.under(1.2, N, 2.9, N + 0.12, 0.3, 0.3);
+  return { stacks, doors, washers, tubes: lamps, blinds, paper, leaf, shade: D0.mesh(), later };
 }
 /** Where the glass of the street front ends and the wall inside goes on. */
 const HEADS = 2.7;

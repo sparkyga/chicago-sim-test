@@ -74,7 +74,7 @@ export function dryer(g: Game) {
     let ajar = 0;
     return B.built({
       waits: () => F.later.length > 0,
-      extra: [art.mesh(), F.stacks, F.doors, F.washers, F.tubes, F.blinds, F.paper, F.leaf, glass, drum, pair, pool, cork], rooms: [lamps, walk],
+      extra: [art.mesh(), F.stacks, F.doors, F.washers, F.tubes, F.blinds, F.paper, F.leaf, F.shade, glass, drum, pair, pool, cork], rooms: [lamps, walk],
       update: (dt, dist) => {
         if (F.later.length) { F.later.shift()!(); if (!F.later.length) art.map.needsUpdate = true; }
         show.update(dt, dist);
