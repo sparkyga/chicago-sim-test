@@ -98,4 +98,10 @@ export const towersnorth: Page[] = [
   { at: [202.5, -3794.2], what: '3941 N Pine Grove, 1930: 8 storeys, brick by the rules', kind: 'towerOld', floors: 8, round: true },
   { at: [237.1, -3619.2], what: '661 W Sheridan, 1930: 9 storeys, brick by the rules', kind: 'towerOld', floors: 9, round: true },
   { at: [232.4, -3988.1], what: 'Bittersweet Gardens, 700 W Bittersweet, 1951: 10 storeys, colour guessed', kind: 'towerConcrete', floors: 10, wall: 0xc6a888, roof: 0xa9a294, round: true, marks: [] },
+  // South of Fullerton, what `towerssouth` does not have.
+  { at: [232.6, -569.6], what: 'The Apartments at Lincoln Common, 2345 N Lincoln, 2019, by Skidmore, Owings and Merrill: twenty storeys of glass in a frame of bone-white metal', kind: 'towerGlass', floors: 20, high: 76, wall: 0xeef0ee, roof: 0xc9cac6, round: true, marks: [] },
+  { at: [964.4, -475.9], what: '2300 N Commonwealth, 1961: rose brick and rows of windows between thin concrete edges', kind: 'towerConcrete', floors: 7, wall: 0xb98570, roof: 0xb0a898, round: true, marks: [] },
+  { at: [1105.4, -55.5], what: 'The Pierre, 2100 N Lincoln Park West, 1919: 12 storeys, brick by the rules', kind: 'towerOld', floors: 12, round: true },
+  { at: [1073.5, 947.3], what: '300 North Park Tower, 300 W North, 1974: 16 storeys, colour guessed', kind: 'towerConcrete', floors: 16, wall: 0xcdbfa8, roof: 0xa9a294, round: true, marks: ['garden'] },
+  { at: [533.5, -273], what: '550 W Webster, 1975: colour guessed, storeys fitted to the height', kind: 'towerConcrete', floors: 8, wall: 0xb98f74, roof: 0xa9a294, round: true, marks: [] },
 ];

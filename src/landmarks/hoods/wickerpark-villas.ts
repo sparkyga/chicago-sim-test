@@ -246,3 +246,16 @@ export function gabled(k: Kit) {
   { const z = 2.6, x = 1; p.box(x, 0.45, z, 2, 1.8, 2.7, 0x8b5a48, B, 'b'); D.box(x, 4.4, z, 2.3, 0.26, 2.9, K); pitched(D, [x + 1.2, z], [0, z], 1.55, 4.5, 5.7, SL, ROOF, { wall: S, over: 0.15 }); for (const v of [-1.15, 1.15]) D.cyl(x + 0.85, z + v, 1.35, 4.3, 0.08, 0.08, 7, K); for (let i = 0; i < 9; i++) D.box(x + 0.95, 4.12, z - 1.1 + i * 0.275, 0.05, 0.32, 0.06, 0xc9bfa8); balusters(D, [0, z + 1.2], [x + 0.9, z + 1.2], 1.35, 0.8, K); steps(p, 2, z, 1.35, 1.8, 0x7d6a55); }
   panes(p, left(4), [-4, -9, -14].flatMap((x): [number, number, number, number][] => [[x, 1.9, 1, 2.2], [x, 5.6, 1, 1.8]]), { trim: S, frame: K }); panes(p, right(-4), [[-3, 1.9, 1, 2.2], [-3, 5.6, 1, 1.8], [-14, 1.9, 1, 2.2], [-14, 5.6, 1, 1.8]], { trim: S, frame: K }); panes(p, right(-5.8), [[-8, 1.9, 1.2, 2.3], [-8, 5.6, 1.2, 1.9]], { trim: S, frame: K }); D.quad([-4.8, 8, -6], [-11.2, 8, -6], [-11.2, 9.6, -3], [-4.8, 9.6, -3], SL, ROOF, true); chimney(p, -6, 3.2, 8.6, 13, R); railing(p, [[5.6, -4.4], [5.6, -1], [5.6, 1.2]], 1.1);
 }
+/** The Cohn house, 1941 W Schiller, 1890, after a photo: a slim round tower under a slate cone at the corner of a grey stone front, a small gable, a stone porch with a balcony. The house itself stays as mapped. */
+export function cohn(k: Kit) {
+  const p = k.at(-2192.6, 1441.62, TURN.north), D = p.draw, S = 0xaeaca0, L = 0xc6c2b4, SL = 0x5d636c, F = 0x7a3a34, T = 0x9c5a48, x = -0.5, z = 2.2, r = 1.45, q = drum(p, x, z, r, -0.6, 11.4, 12, S, ST), as = [-0.15, -1.2];
+  for (const [y, h, o] of [[1.1, 0.25, 0.12], [5, 0.22, 0.08], [8.4, 0.22, 0.08], [11.3, 0.3, 0.22]]) ring(p, x, z, r + o, y, h, 12, L); ring(p, x, z, r + 0.08, 10.85, 0.45, 12, T, B); for (const [y, h] of [[1.9, 2.3], [5.6, 2.2], [9, 1.5]]) round(p, x, z, q, as, y, 0.72, h, { trim: L, frame: F });
+  stage(D, x, z, 11.6, 15.6, r + 0.4, 0.05, 12, SL, ROOF, { turn: Math.PI / 12 }); D.cyl(x, z, 15.4, 16.5, 0.05, 0.02, 6, SL, G); pitched(D, [0.12, -0.7], [-3, -0.7], 1.7, 10.6, 12.7, SL, ROOF, { wall: S, over: 0.12 });
+  { const v = -4.4, u = -0.3; p.box(u, 0.35, v, 2.2, 1.9, 3.6, S, ST, 'b'); D.box(u, 4.45, v, 2.5, 0.36, 3.8, L, CUT); for (const w of [-1.5, 1.5]) D.cyl(0.55, v + w, 1.3, 4.3, 0.19, 0.16, 9, T, ST); balusters(D, [0.8, v - 1.75], [0.8, v + 1.75], 4.63, 0.8, L); steps(p, 0.8, v, 1.3, 2, 0x8f8a7e); p.frame(-1.38, 0, v); D.box(0.05, 2.6, 0, 0.12, 2.6, 1.7, 0x4a2c22, WOOD, 'k'); D.box(0.12, 2.75, 0, 0.04, 1.7, 1.1, 0x3a464c, M.WINDOW, 'k'); p.frame(); }
+}
+/** The Quales house, 1951 W Schiller, front of about 1890, after a photo: a round tower of red brick with bands of brownstone under a grey cone. The house itself stays as mapped. */
+export function quales(k: Kit) {
+  const p = k.at(-2219.1, 1447.6, TURN.north), D = p.draw, R = 0x9c4f42, L = 0xb3a48f, SL = 0x7b8089, r = 2.45, q = drum(p, 0, 0, r, -0.6, 10.4, 12, R, B), as = [0, 1.05, -1.05];
+  ring(p, 0, 0, r + 0.1, -0.6, 1.5, 12, L, ST); for (const [y, h, o] of [[4.5, 0.3, 0.08], [7.5, 0.7, 0.06], [10.2, 0.35, 0.24]]) ring(p, 0, 0, r + o, y, h, 12, y > 10 ? 0x8a4338 : L); for (const [y, h] of [[1.5, 2.3], [5.1, 2], [8.4, 1.5]]) round(p, 0, 0, q, as, y, 1, h, { trim: L, frame: 0x6d7f8c });
+  stage(D, 0, 0, 10.55, 14.2, r + 0.45, 0.05, 12, SL, ROOF, { turn: Math.PI / 12 }); D.cyl(0, 0, 14, 14.9, 0.05, 0.02, 6, SL, G);
+}
