@@ -1,3 +1,4 @@
+import { parkedShade, quad } from '../render/contact';
 import * as THREE from 'three';
 import { C, RAISE, isWater } from './classes';
 import { CollisionWorld, inRing, slab, stoop, type Post, type Prism, type Seg, type Solids } from './collision';
@@ -98,7 +99,7 @@ export class World {
   get grove() { return this.green.grove; }
   get yards() { return this.green.yards; }
   get sprigs() { return this.green.sprigs; }
-  private cars = new Spread([{ lod: [0, 1, 2].map((l) => bodies(new THREE.BufferGeometry(), l as 0)), mat: this.mat.car, depth: parkedDepth() }], true, [46, 140, 400], 1);
+  private cars = new Spread([{ lod: [0, 1, 2].map((l) => bodies(new THREE.BufferGeometry(), l as 0)), mat: this.mat.car, depth: parkedDepth() }, { lod: [quad(), quad(), quad()], mat: parkedShade(), flat: 2 }], true, [46, 140, 400], 1);
   /** Tiles of distant buildings, the tall ones first in each, and their trees, thinned out with distance. */
   private fars: { g: THREE.BufferGeometry; tall: number; /** Those over 20 m. */ high: number; all: number; x: number; z: number; I: number; J: number; trees: THREE.InstancedBufferGeometry | null; n: number }[] = [];
   /** Fewer details for phones. */

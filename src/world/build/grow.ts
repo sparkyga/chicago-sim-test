@@ -28,13 +28,18 @@ let greens: Promise<Pack | null> | null = null;
 const greensFrom = (url: string) => (greens ??= loadPack(url).catch((e) => { console.warn(e); greens = null; return null; }));
 
 /** Comes after everything else, because it stays out of its way. Adds what is solid in yards to `posts`. `doors` and `pads`: the front doors and the porches, see houseTrim.ts. */
-export async function grow(p: Pack, j: NearJob, H: HeightGrid, ground: GroundGeo, trees: Instances, posts: Posts, steps: number[], doors: number[], pads: number[]): Promise<Grown> {
+export async function grow(p: Pack, j: NearJob, H: HeightGrid, ground: GroundGeo, trees: Instances, posts: Posts, steps: number[], doors: number[], pads: number[], decks: Float32Array | null = null): Promise<Grown> {
   const swept = (j.clear ?? []).filter((c) => c.what & 8192).map((c) => Array.from({ length: c.ring.length / 2 }, (_, i): [number, number] => [c.ring[i * 2], c.ring[i * 2 + 1]]));
   const [, u, v] = /(\d+)_(\d+)\.bin/.exec(j.url) ?? [], map = await greensFrom(j.url.replace(/c\/[^/]*$/, 'green.bin')), size = j.size, plan = withHouses(p, size, pads);
-  if (!map) return { cover: plan && buildCover(plan, trees, size), drift: buildDrift(p, size, H, ground, [], swept), sprigs: null, yards: { geo: null, segs: new Float32Array(0) } };
+  const over: number[] = [];
+  if (decks) for (let i = 0; i < decks.length; i += 11) { // see decks.ts: x, z, y of three corners. Only what one can walk under
+    const T = decks.subarray(i, i + 9), x = (T[0] + T[3] + T[6]) / 3, z = (T[1] + T[4] + T[7]) / 3;
+    if ((T[2] + T[5] + T[8]) / 3 - H.at(x, z) > 2.4) over.push(T[0], T[1], T[3], T[4], T[6], T[7]);
+  }
+  if (!map) return { cover: plan && buildCover(plan, trees, size, [], over), drift: buildDrift(p, size, H, ground, [], swept), sprigs: null, yards: { geo: null, segs: new Float32Array(0) } };
   const x0 = map.m.x0 + Number(u) * size, z0 = map.m.z0 + Number(v) * size, G = greensOf(map.a, size, x0, z0);
   // Places that only leave out platforms or parked cars do not mind a garden. Lawn laid over bare earth is common ground: no yards, no fences.
   const free = (j.clear ?? []).filter((c: Clearing) => c.what & ~20), laid = new Laid(ground, p.a.gi?.length ?? 0, H), yards = buildYards(p, plan, size, laid, trees, posts, steps, doors, free, G, x0, z0);
-  const cover = plan && buildCover(plan, trees, size, yards.beds), drift = buildDrift(p, size, H, ground, yards.walks, swept);
+  const cover = plan && buildCover(plan, trees, size, yards.beds, over), drift = buildDrift(p, size, H, ground, yards.walks, swept);
   return { cover, drift, sprigs: buildSprigs(p, plan, size, laid, cover, yards.walks, free, G, yards.sown, x0, z0), yards: { geo: yards.geo, segs: new Float32Array(yards.segs) } };
 }
