@@ -48,6 +48,16 @@ await pause();
 }
 await pause();
 
+// Left and right are also the arrow keys, as in every other game. Whoever holds the mouse in the left hand could not milk the cow.
+{
+  await s.put(1359, 251.4, 0, 6.1); let on = false;
+  for (let i = 0; i < 600 && game.prompts.current?.label !== 'Milk the cow'; i++) { s.frame(); await pause(); } // the barn is built part by part
+  s.tap('KeyE'); on = game.act?.title === 'Milking';
+  let n = 0; for (; n < 24 && on && !/full pail/i.test(news()); n++) { s.tap(n % 2 ? 'ArrowRight' : 'ArrowLeft'); s.run(0.1); }
+  t.ok(on && n > 10 && n < 24, `the arrow keys milk the cow (${on ? `${n} pulls` : 'the game did not start'})`); if (game.act) game.leaveAct();
+}
+await pause();
+
 // Saves with one to four things broken anywhere in them: the journal, the quests, the figure and the garage take what is left.
 // A vehicle that this version does not know kept the start card at "Loading map" for ever.
 {
