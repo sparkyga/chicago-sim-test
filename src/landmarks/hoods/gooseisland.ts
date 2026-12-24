@@ -1,7 +1,7 @@
 import type { Game } from '../../game/game';
 import { clear, clearWall, group, quarter } from '../exteriors/kit';
 import { josaphat, josaphatSchool } from './gooseisland-josaphat';
-import { loft1315, ogdenYard, wrigleyLantern, yard32 } from './gooseisland-river';
+import { loft1315, ogdenYard, powerYard, wrigleyLantern, yard32 } from './gooseisland-river';
 import { cloverPark, facets, fullerton1237, halstedStore, horween, liars, ludlow, southportLofts, webster1515, websterCinema, websterPlace } from './gooseisland-shops';
 import { theatre } from './gooseisland-theatre';
 
@@ -41,4 +41,6 @@ export function gooseisland(g: Game) {
   // Drawn whole: its glass stands back behind a free frame.
   g.world.clearing([[-891, -573.5], [-890, -538], [-753, -541], [-753.5, -576.5]], { trees: false, furniture: false, cars: false, buildings: true });
   group(g, 'fullerton1237', -822, -560, 'chunk', fullerton1237);
+  g.world.clearing([[-165, 2110], [-211, 2175], [-324, 2146], [-423, 2107], [-462, 2064], [-373, 2018], [-318, 2092], [-184, 2104]], { furniture: false, cars: false });
+  group(g, 'poweryard', -300, 2115, 380, powerYard);
 }

@@ -24,12 +24,14 @@ Pictures: `hood-gooseisland-1.jpg` (streets), `hood-gooseisland-2.jpg` (river an
 | Storehouse, 1015 N Halsted | one photo of the owner | page, painted south wall with a picture of our own | 4 | 7 |
 | Stone yard south of the island ("Yard 32") | photo from a boat, 2024; belts and walls on the map | heaps, belts, steel wall, two barges, tug | 1 | 8 |
 | Yard for sand upstream of it | map; a corner of one photo | bins, belts, mixing tower | 1 | 6 |
-| 909 W Bliss, 1229 N North Branch, nursery school at 2230 N Dominick | written descriptions, no photo | pages | 3 | 5 |
+| 1229 N North Branch, nursery school at 2230 N Dominick | written descriptions, no photo | pages | 3 | 5 |
+| 1111 N Cherry, 908 and 909 W Bliss | one aerial photo of a television station, 2024 | pages | 3 | 6 |
+| Power station, 1110 N North Branch | map (every busbar and transformer), one aerial photo of a television station | lattice portals, bars, three transformers by hand; the grove that the survey saw there is gone | 0 | 7 |
 | 900 W Division, 1111 W Division | no photo, only their use | pages: no flats, no shops | 2 | 4 |
 
 ## Second round: pages in bulk
 
-About 50 more pages for shops, banks, stores, workshops and homes with a name. For none of them was a photo found. What they say comes from the map (storeys, year, height), city pages and sales listings: Thomas School (a listing dates a "Thomas School House" to 1889), Fullerton Court Apartments (1981), the bank house at 1640 W Fullerton (2004, two storeys), Clybourn Center and Clybourn Commons, St. Mary's Home (two storeys), the city drop-off for household chemicals (a city page calls it the blue building). **All other colours and kinds of brick are guesses in the manner of the year.** They are there so that a bank from 2004 does not look like a tavern from 1900, not because they look like their photographs. My score for them: before 3 to 4, after 4 to 5, and none can be checked against a picture. The one exception is the hall of the Wrigley laboratory at [-489, 1275], which is in a photo on Wikimedia: 7.
+About 50 more pages for shops, banks, stores, workshops and homes with a name. For none of them was a photo found. What they say comes from the map (storeys, year, height), city pages and sales listings: Thomas School, 1445 W Belden (1889), Fullerton Court Apartments (1981), the bank house at 1640 W Fullerton (2004, two storeys), Clybourn Center and Clybourn Commons, St. Mary's Home (two storeys), the city drop-off for household chemicals (a city page calls it the blue building). **All other colours and kinds of brick are guesses in the manner of the year.** They are there so that a bank from 2004 does not look like a tavern from 1900, not because they look like their photographs. My score for them: before 3 to 4, after 4 to 5, and none can be checked against a picture. The one exception is the hall of the Wrigley laboratory at [-489, 1275], which is in a photo on Wikimedia: 7.
 
 I looked at 42 more large halls without a name on Goose Island, Mendell, Clybourn and Halsted. Most of them already look like workshops under the rules, so they got no page. Three did: 1200 N North Branch, and two workshops on Shakespeare Avenue that were drawn as homes.
 
@@ -37,7 +39,8 @@ I looked at 42 more large halls without a name on Goose Island, Mendell, Clybour
 
 - Goose Island and Clybourn: about 50 shops, banks and workshops have the right number of storeys and the right age, but guessed colours.
 
-- Goose Island: the colours of 900 and 1111 W Division, 909 W Bliss and 1229 N North Branch are guesses; only use, year or number of storeys are known.
+- 909 W Bliss: six storeys are estimated from its height; the photo shows only a corner of its walls.
+- Goose Island: the colours of 900 and 1111 W Division and 1229 N North Branch are guesses; only use, year or number of storeys are known.
 - Saint Josaphat: heights are measured in a photo of 1913 against the mapped width of the front (towers 31 m, spires 40 m). The figure in the niche and the glass of the rose are simplified.
 - The Theatre School and 1515 W Webster: floors are taken from photos, the back sides are invented.
 - 1237 W Fullerton: the south side is invented.
@@ -48,7 +51,7 @@ I looked at 42 more large halls without a name on Goose Island, Mendell, Clybour
 
 ## Left to the rules
 
-The transit warehouse at 901 W Division, the city fuel station, and the large halls without a name.
+The city fuel station and the large halls without a name.
 
 ## Checks
 
