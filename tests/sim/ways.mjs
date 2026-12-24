@@ -23,9 +23,14 @@ export async function load(s, x, z, r = 60) {
   const waits = () => game.sites.list.some((q) => { const b = game.sites.live.get(q.id); return b && !b.root && !b.solids && b.update && typeof q.r === 'number' && Math.hypot(q.x - x, q.z - z) < q.r - 115 + r; });
   /** Large places reach in here from a middle that lies farther away: a net, a fence. They are built when the ground there has come. */
   const large = game.sites.list.filter((q) => typeof q.r === 'number' && q.r < 420 && Math.hypot(q.x - x, q.z - z) < Math.min(q.r - 115 + r, 300) && Math.hypot(q.x - x, q.z - z) > r - 45), there = () => large.every((q) => W.isReady(q.x, q.z, 30));
+  // Groups that were built before all of their ground had come are built again after a few seconds of the game: let those pass once.
+  let passed = false;
   for (const t0 = Date.now(), late = (ms) => Date.now() - t0 > ms; !late(15000);) {
     W.update(x, z); game.sites.update(0, x, z); game.ladders?.update(x, z);
-    if (W.isReady(x, z, r) && (there() || (late(6000) && (s.blind = (s.blind ?? 0) + 1))) && game.sites.ready(x, z) && !game.ladders?.todo.length && (!waits() || late(4000))) { for (let k = 0; game.ladders && k < 240; k++) game.ladders.update(x, z); return true; }
+    if (W.isReady(x, z, r) && (there() || (late(6000) && (s.blind = (s.blind ?? 0) + 1))) && game.sites.ready(x, z) && !game.ladders?.todo.length && (!waits() || late(4000))) {
+      if (!passed) { passed = true; for (let k = 0; k < 9; k++) game.sites.update(0.6, x, z); continue; }
+      for (let k = 0; game.ladders && k < 240; k++) game.ladders.update(x, z); return true;
+    }
     await new Promise((f) => setImmediate(f));
   }
   s.blind = (s.blind ?? 0) + 1;

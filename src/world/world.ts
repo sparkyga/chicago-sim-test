@@ -343,7 +343,7 @@ export class World {
 
     const solids: Solids = { prisms: makePrisms(r.keep, x0 + s / 2, z0 + s / 2), segs: [], posts: [] };
     const B = r.cars.box;
-    for (let q = 0; q < B.length; q += 5) solids.prisms.push(carPrism(x0 + B[q], z0 + B[q + 1], B[q + 2], B[q + 3], B[q + 4]));
+    for (let q = 0; q < B.length; q += 5) solids.prisms.push(...carPrisms(x0 + B[q], z0 + B[q + 1], B[q + 2], B[q + 3], B[q + 4]));
     for (let q = 0; q < r.steps.length; q += 6) solids.prisms.push(...stoop(x0 + r.steps[q], z0 + r.steps[q + 1], r.steps[q + 2], r.steps[q + 3], r.steps[q + 4], r.steps[q + 5]));
     for (let q = 0; q < r.posts.length; q += 5) solids.posts.push({ x: x0 + r.posts[q], z: z0 + r.posts[q + 1], r: r.posts[q + 2], y0: r.posts[q + 3], y1: r.posts[q + 4] } as Post);
     if (r.decks) for (let q = 0, g = r.decks.segs; q < g.length; q += 6) {
@@ -587,12 +587,14 @@ function byteTexture(a: Uint8Array, w: number, h: number) {
   return t;
 }
 
-/** Box around a parked car: low bonnet and boot are ignored. */
-function carPrism(x: number, z: number, a: number, y: number, type: number): Prism {
-  const c = Math.cos(a), s = Math.sin(a), l = [2.3, 2.32, 2.5][type], w = [0.91, 0.91, 0.97][type], r = new Float32Array(8);
-  [[l, w], [l, -w], [-l, -w], [-l, w]].forEach(([p, q], i) => { r[i * 2] = x + p * c + q * s; r[i * 2 + 1] = z - p * s + q * c; });
-  const ex = Math.abs(l * c) + Math.abs(w * s), ez = Math.abs(l * s) + Math.abs(w * c);
-  return { minX: x - ex, maxX: x + ex, minZ: z - ez, maxZ: z + ez, z0: y - 0.3, z1: y + [1.43, 1.72, 2.05][type], rings: [r], style: -1 };
+/** A parked car as it is drawn (render/models.ts): its body up to the windows, and the cabin on top of it. */
+function carPrisms(x: number, z: number, a: number, y: number, type: number): Prism[] {
+  const c = Math.cos(a), s = Math.sin(a), l = [2.3, 2.32, 2.5][type], w = [0.91, 0.91, 0.97][type], box = (x0: number, x1: number, w: number, z0: number, z1: number): Prism => {
+    const r = new Float32Array(8);
+    [[x1, w], [x1, -w], [x0, -w], [x0, w]].forEach(([p, q], i) => { r[i * 2] = x + p * c + q * s; r[i * 2 + 1] = z - p * s + q * c; });
+    return { minX: Math.min(r[0], r[2], r[4], r[6]), maxX: Math.max(r[0], r[2], r[4], r[6]), minZ: Math.min(r[1], r[3], r[5], r[7]), maxZ: Math.max(r[1], r[3], r[5], r[7]), z0, z1, rings: [r], style: -1 };
+  }, belt = [0.88, 1, 1.1][type], [x0, x1] = [[-1.25, 0.7], [-2.05, 0.8], [-2.4, 1.45]][type];
+  return [box(-l, l, w, y - 0.3, y + belt), box(x0, x1, w - 0.1, y + belt, y + [1.43, 1.72, 2.05][type])];
 }
 
 function makePrisms(a: Record<string, Arr>, cx: number, cz: number): Prism[] {

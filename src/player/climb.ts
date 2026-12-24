@@ -110,7 +110,7 @@ function cross(W: World, x: number, y: number, z: number, cx: number, cz: number
     if (!room(W, ...at(0.2), top, 0.95, 0.24)) continue; // it goes on higher up
     if (W.ceiling(cx, cz, y + 1) < top + 0.95 || C.resolve(cx, cz, y + low, top + 0.95, 0.22, 0).hx) return null; // no way up along it
     const rise = top - (wet ? sea : y), lie = land(W, at, top, y, rise, wet);
-    if (!lie) return null;
+    if (!lie) continue; // a ledge too narrow to stand on, such as the sill below the windows of a car
     const [u, v, h, over] = lie;
     // Not in with the animals, nor onto the wall from which the next step leads there.
     for (const k of [0, 0.6, 1.2, 1.8]) { const shut = W.enclosed(u + ex * k, v + ez * k); if (shut && shut !== pen) return null; }

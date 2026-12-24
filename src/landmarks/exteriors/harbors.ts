@@ -94,6 +94,8 @@ export function afloat(g: Game) {
     g.world.clearing([p(-3, -4), p(17, -4), p(17, 4), p(-3, 4)], { trees: false, furniture: true, cars: false, decks: true });
     const [t0, t1, y] = ENDS[i];
     g.world.abut([...p(t0 - 1, 0), ...p(t1 + 0.5, 0)], 2.2, y);
+    // The light of its lamps on the planks and the water: they stand where `docks` puts them, from the foot of the bridge on.
+    for (let t = Math.max(4, (y + 0.03 - DOCK) / 0.2 - t0) + 5.6; t < L; t += 14.4) g.world.lamp(...p(-t, 0), 9, 150);
   }
   for (const d of STARS) g.world.float(d, 17, DOCK);
 }
@@ -122,11 +124,22 @@ export const docks = (list: Dock[]) => (kit: Kit) => {
     }
     /** Half the width of the dock on one side, or 0 where a finger starts. */
     const wide = (t: number, s: number) => { let w = 0.4; for (const e of [0.25, 0.05]) while (w < 2.3 && cls(...p(t, s * (w + e))) === C.PIER) w += e; return w > 2.2 || w < 0.7 ? 0 : w; };
+    /** The same from the outline that is drawn, which the raster only follows by half a metre. */
+    const edge = (t: number, s: number) => {
+      const [x, z] = p(t), c = W.chunkAt(x, z), b = c?.raw.banks; let best = 9;
+      for (let o = 0; c && b && o < b.length; o += 4) {
+        const ex = c.x0 + b[o] - ax, ez = c.z0 + b[o + 1] - az, fx = c.x0 + b[o + 2] - ax, fz = c.z0 + b[o + 3] - az, e = ex * ux + ez * uz - t, f = fx * ux + fz * uz - t;
+        if (e * f > 0 || e === f) continue;
+        const v = ez * ux - ex * uz, w = s * (v + ((fz * ux - fx * uz - v) * e) / (e - f));
+        if (w > 0.3 && w < best) best = w;
+      }
+      return best;
+    };
     // Swimmers get up anywhere. A ladder now and then says so.
     for (let t = Math.max(t1, 0) + 7, s = 1; t < L - 2; t += 36, s = -s) for (let d = 0; d < 12; d += 0.6) {
-      const k = d < 6 ? s : -s, a = [-0.45, 0, 0.45].map((e) => wide(t + (d % 6) + e, k)), w = Math.min(...a);
-      if (!w || Math.max(...a) - w > 0.12) continue;
-      const [x, z] = p(t + (d % 6), k * w);
+      const k = d < 6 ? s : -s, at0 = t + (d % 6), a = [-0.5, 0, 0.5].map((e) => edge(at0 + e, k));
+      if (Math.max(...a) > 2.2 || Math.max(...a) - Math.min(...a) > 0.05 || ![-0.6, 0, 0.6].every((e) => wide(at0 + e, k))) continue;
+      const [x, z] = p(at0, k * a[1]);
       ladders.push(m.compose(at.set(x - kit.x, DOCK - kit.y, z - kit.z), q.setFromAxisAngle(up, Math.atan2(-ux * k, -uz * k)), one).clone());
       break;
     }
