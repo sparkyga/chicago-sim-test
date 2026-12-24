@@ -6,10 +6,13 @@ import { oldTownSchool } from './exteriors/aldine';
 import { archbishop } from './exteriors/archbishop';
 import { biograph } from './exteriors/biograph';
 import { charnley } from './exteriors/charnley';
+import * as J from './exteriors/dearborn';
 import { esquire } from './exteriors/esquire';
 import { BELMONT, boats, DIVERSEY } from './exteriors/harbors';
 import { honeycomb } from './exteriors/honeycomb';
+import * as K from './exteriors/germania';
 import * as C from './exteriors/goldcoast';
+import * as Y from './exteriors/latin';
 import { clear, clearWall, group, shell } from './exteriors/kit';
 import * as L from './exteriors/lakeview';
 import * as A from './exteriors/lincolnpark';
@@ -140,6 +143,17 @@ export function exteriors(g: Game) {
   group(g, 'ambassador', 1780, 1549, 180, C.ambassador);
   g.world.cut(1992, 2105, 21.1); // the height of the front in 1938, as measured from a photo: what stands there now is higher
   group(g, 'esquire', 1993, 2121, 210, esquire);
+  // The Latin School between Clark Street and Dearborn. The survey took the edges of its roofs and the lamp posts at the crossing for tall trees.
+  for (const [x, z] of [[1556.7, 1026.9], [1608.2, 1010.9]]) clear(g, x, z, 4, { trees: false, furniture: false, buildings: true });
+  for (const [x, z] of [[1574.8, 1000.1], [1563.8, 991.7], [1534.1, 1038.8], [1534.1, 1032.8], [1607.8, 984.2], [1533.6, 1002.7], [1533.6, 996.7], [1531.5, 985.5], [1529.5, 988.5], [1537.8, 973.7], [1526.5, 965.5]]) clear(g, x, z, 1, { furniture: false });
+  group(g, 'latin', 1582, 1010, 'chunk', Y.upperSchool, Y.middleSchool, (k) => Y.streetSign(k, 1529.6, 990.9, 'LATIN SCHOOL BLVD', 0));
+  for (const [x, z] of [[1682.9, 1060.5], [1674, 1027.9], [1678.5, 1079.4], [1604.3, 1038.4], [1608.6, 1046.1], [1613.4, 1052.3], [1612.4, 1070.3]]) clear(g, x, z, 2, { trees: false, furniture: false, buildings: true });
+  for (const [x, z] of [[1660.2, 1029.8], [1659.2, 1085.8], [1677.7, 1044.1], [1685.5, 1043.5], [1673.7, 1022.1], [1651.5, 1021.5], [1651.5, 1015.5], [1627.3, 1078.6], [1624.5, 1048.5], [1611.8, 1048.3], [1612.5, 1058.5], [1625.5, 1054.5]]) clear(g, x, z, 1, { furniture: false });
+  group(g, 'dearborn', 1675, 1050, 'chunk', J.lowerSchool, J.mansion, J.annex);
+  group(g, 'rowhouses', 1620, 1046, 'chunk', J.goldenHouse, J.brownHouse, J.redHouse, J.parkside);
+  for (const [x, z] of [[1486.9, 1042.3], [1486, 1014.9], [1504.1, 996.5]]) clear(g, x, z, 2, { trees: false, furniture: false, buildings: true });
+  for (const [x, z] of [[1511.2, 1016.7], [1511.5, 1029.5], [1511.5, 1040.5], [1511.5, 1048.5], [1511.5, 1056.5], [1500.5, 1058.5], [1465.5, 1059.5], [1476.5, 1059.5], [1461.7, 1046.8], [1510.5, 1006.5]]) clear(g, x, z, 1, { furniture: false });
+  group(g, 'germania', 1490, 1026, 'chunk', K.germania, K.village, K.cornerShop);
   group(g, 'oakbeach', 2250, 1885, 220, T.oakBeach);
   group(g, 'moody', 1440, 896, 'chunk', H.moody);
 
