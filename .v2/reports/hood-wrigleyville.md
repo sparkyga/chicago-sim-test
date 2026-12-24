@@ -1,6 +1,6 @@
 # Wrigleyville and Northalsted
 
-Files: `src/world/book/wrigleyville.ts` (5 pages), `src/landmarks/hoods/wrigleyville*.ts` (16 places by hand in 19 groups, those marked "whole" replace the mapped box). Scores are my own, out of 10, against the source named.
+Files: `src/world/book/wrigleyville.ts` (40 pages), `src/landmarks/hoods/wrigleyville*.ts` (17 places by hand in 20 groups, those marked "whole" replace the mapped box). Scores are my own, out of 10, against the source named.
 
 | Building | Source | What was done | Before | After |
 |---|---|---|---|---|
@@ -23,6 +23,10 @@ Files: `src/world/book/wrigleyville.ts` (5 pages), `src/landmarks/hoods/wrigleyv
 | Broadway Youth Center, 1023 W Irving Park | 2 photos | whole: patchwork of brick, scattered windows, glass room at the corner | 2 | 8 |
 | Byron's hot dogs, 1017 W Irving Park | 1 photo | whole: white hut, yellow signs (own drawings), tables | 2 | 8 |
 | Hawthorne Terrace, 3434 N Broadway | photo of the court on the hotel's website | page, awnings, ivy, court with tubs and tables | 3 | 7 |
+| Corner of Clark and Waveland, 3700 N Clark | Commons: 1 photo of 2008 | whole: golden brick, small tower with a slate cap, yellow teeth under the parapet, red awnings | 2 | 8 |
+| 3710, 3714 and 3716 N Clark | the same photo | pages | 3 | 6 |
+| Shops at 3700 to 3720 N Broadway | Commons: 1 photo of 2018 | page | 3 | 6 |
+| Newport Avenue District, 31 houses between Halsted and Clark | landmark report of 2004: photos of 855, 826, 845, 815, 842, 822, 900, 924, 925 to 931, 938; words for the others | pages: limestone, bays, cornices, porches | 3 | 6 to 7 |
 
 Looked at and left as they were, because they were made with care before: the ballpark, Hotel Zachary, the club's offices, the sports hall on Addison, Addison & Clark, Engine 78, Metro, the taverns, the rooftops, Nettelhorst School, Center on Halsted, Alta Vista Terrace.
 
