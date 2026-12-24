@@ -27,6 +27,7 @@
 //   --go                    the figure moves along the ground instead of the ground under it       --curves knee,elbow,hip,...  angles below ("all" for all)
 //   --near 1.2              in the game: also what is within that many metres, such as the bench, the wheel, the club
 //   --look '{"top":"hoodie"}'   clothes of the player     --with file.ts  a module of yours, given to the code as X (it may export things(), title(code), length(code))     --cols 2  rows side by side     --numbers  prints the angles
+//   --faults                no pictures (the first word is ignored): a line for each, with pops, bent and folded joints, arms in the body, heads turned too far, sliding feet (tests/sim/faults.mjs)
 // What is under the floor is magenta. The marks on the ground move with it, 25 cm apart: a foot that carries weight keeps its mark.
 import { spawnSync } from 'node:child_process';
 import { resolve } from 'node:path';
