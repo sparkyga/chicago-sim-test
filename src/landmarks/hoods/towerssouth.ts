@@ -96,8 +96,8 @@ function n2020(H: High) {
   H.bar(E, 0, E.l, y1 - 1.2, y1 + 0.9, 0.3, C, M.CONCRETE, -0.4); H.bar(N, 0, N.l, y1 - 1.2, y1 + 0.9, 0.3, C, M.CONCRETE, -0.4); H.bar(So, 0, So.l, y1 - 1.2, y1 + 0.9, 0.3, C, M.CONCRETE, -0.4);
 }
 
-/** 1920 N Clark: the two sides without windows. */
-function n1920(H: High) { const C = 0xdfb7a3, J = 0xc59c89; blank(H, H.edge([1192.2, 292.13], [1175.16, 300.05]), 0, 18.7, 12.2, 55.2, 16, C, J); blank(H, H.edge([1184.15, 325.17], [1203.29, 316.3]), 0, 21, 12.2, 55.2, 16, C, J); }
+/** 1920 N Clark: the two sides without windows. The shaft between it and 1918, too narrow for a ladder, is filled up to the roof next door. */
+function n1920(H: High) { const V: P2[] = [[1187.9, 323.4], [1189.7, 324.8], [1191.5, 323.9], [1190.6, 322.3]]; H.hat(V, 5.8, 18.8, 0, 0x8e5345, M.BRICK, 0x8b8178); H.solid(V, 5.8, 18.8); const C = 0xdfb7a3, J = 0xc59c89; blank(H, H.edge([1192.2, 292.13], [1175.16, 300.05]), 0, 18.7, 12.2, 55.2, 16, C, J); blank(H, H.edge([1184.15, 325.17], [1203.29, 316.3]), 0, 21, 12.2, 55.2, 16, C, J); }
 
 /** Hemingway House, all of the tower over the low wing: the survey has a second one beside it that never stood there. Brown brick on both sides of a dark strip of windows on every step of its plan,
  *  cream concrete on the corners, cream bands between the windows to the park, a brick shaft on the roof, and a pool on the low wing. */
