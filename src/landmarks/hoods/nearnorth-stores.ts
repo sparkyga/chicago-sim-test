@@ -157,3 +157,12 @@ export function weeds(k: Kit) {
     sheet(S, -L, L, -1, H, 0xa89478, B); if (l > 10) for (const z of parts(-L + 2, L - 2, 4)) strip(S, z, 1.5, 0.9, 1.7, 1, { frame: 0x2b2a28 });
   });
 }
+
+/** The water tank over the paint works on Kingsbury Street, after a photo: a black drum with the name on it, a pointed lid, four legs of steel. */
+export function tank(k: Kit) {
+  const p = k.at(-131.6, 1399.6), S = p.draw, BL = 0x25272a, y0 = 12.6, y1 = 26.5; for (const [a, b] of [[1, 1], [1, -1], [-1, -1], [-1, 1]]) { S.beam([a * 2.9, y0, b * 2.9], [a * 2.1, y1, b * 2.1], 0.26, BL); S.beam([a * 2.9, y0 + 0.4, b * 2.9], [-b * 2.5, 19.4, a * 2.5], 0.09, BL); S.beam([-b * 2.9, y0 + 0.4, a * 2.9], [a * 2.5, 19.4, b * 2.5], 0.09, BL); S.beam([a * 2.5, 19.5, b * 2.5], [-b * 2.5, 19.5, a * 2.5], 0.14, BL); }
+  S.cyl(0, 0, y0, y1, 0.35, 0.35, 8, BL, 0, false); S.cyl(0, 0, y1, y1 + 0.35, 3.7, 3.7, 16, 0x33363a); S.cyl(0, 0, y1 + 0.35, 33.4, 3.1, 3.1, 16, BL, M.GLOSS, false); S.cyl(0, 0, 33.3, 35.4, 3.45, 0.05, 16, 0x33363a, 0, false); p.post(0, 0, 3.1, y1, 35);
+  for (let i = 0; i < 4; i++) p.board(4.4, 3.6, (c, W, h) => { c.clearRect(0, 0, W, h); write(c, 'CARBIT', W / 2, h * 0.3, W * 0.96, h * 0.36, '#e6c257', { weight: 800 }); write(c, 'PAINT', W / 2, h * 0.72, W * 0.8, h * 0.36, '#e6c257', { weight: 800 }); }, Math.cos(i * 1.571 + 0.6) * 3.2, 30.2, -Math.sin(i * 1.571 + 0.6) * 3.2, { a: i * 1.571 + 0.6, cut: true, px: 48, key: 'carb' });
+}
+/** The green point of the stair tower on Margaret Manor, which one sees from the trains. */
+export function manor(k: Kit) { const p = k.at(1061, 1927.5), S = p.draw; S.box(0, 20.6, 0, 6.4, 5.4, 6.4, 0x6e4a3c, B, 'b'); S.box(0, 23.4, 0, 7, 0.3, 7, 0xcfc3a8, CUT); for (let i = 0; i < 4; i++) { const a = (i * Math.PI) / 2; p.frame(0, 0, 0, a); S.tri([3.6, 23.5, 3.6], [3.6, 23.5, -3.6], [0, 28.2, 0], 0x4c5257, M.SHINGLE); for (const z of [-1.4, 1.4]) sheet(S, z - 0.5, z + 0.5, 20.4, 22.6, 0x2b343b, M.GLASS, 3.23); } p.frame(); S.cyl(0, 0, 27.2, 29.2, 0.8, 0.05, 8, 0x6fa58f, M.GLOSS); p.block([[-3.2, -3.2], [3.2, -3.2], [3.2, 3.2], [-3.2, 3.2]], 18, 23.5); }

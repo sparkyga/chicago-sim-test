@@ -64,5 +64,6 @@ export function nearnorth(g: Game) {
   group(g, 'nnwhole', -240, 1235, 'chunk', T.wholefoods); group(g, 'nntarget', 478, 1747, 'chunk', T.target); group(g, 'nntwain', 1505, 1811, 'chunk', T.twain);
   quarter(g, 'nncity', 260, 1300, [['nncity', 270, 1310, 'chunk', T.newcity], ['nnrocks', 217, 1270, 240, T.boulders]]);
   scenery(group(g, 'nnmile', -160, 1470, 260, P.wildmile)); group(g, 'nnweeds', 57, 1104, 'chunk', T.weeds);
+  group(g, 'nntank', -131.6, 1399.6, 420, T.tank); group(g, 'nnmanor', 1061, 1927.5, 320, T.manor);
   group(g, 'nnpolice', 535, 1870, 'chunk', S.police);
 }
