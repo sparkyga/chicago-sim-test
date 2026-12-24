@@ -69,6 +69,8 @@ export function buildYards(p: Pack, plan: Uint8Array | null, size: number, L: La
 
   /** Every flight of steps: where the door is, which way it looks, how far the steps reach. */
   const ways = Array.from({ length: steps.length / 6 }, (_, k) => [steps[k * 6], steps[k * 6 + 1], Math.cos(steps[k * 6 + 2]), Math.sin(steps[k * 6 + 2]), STOOP.landing + (steps[k * 6 + 5] - 1) * STOOP.tread]);
+  const nearWays = new Map<number, number[][]>();
+  for (const w of ways) for (let j = Math.floor((w[1] - 8) / 8); j <= Math.floor((w[1] + 8) / 8); j++) for (let i = Math.floor((w[0] - 8) / 8); i <= Math.floor((w[0] + 8) / 8); i++) { const k = j * 64 + i, c = nearWays.get(k); if (c) c.push(w); else nearWays.set(k, [w]); }
 
   /** Board fences, which nobody can jump. They are put up last, see raise(). */
   const tall: { A: [number, number]; B: [number, number]; h: number; code: number; color: number; tone: number }[] = [];
@@ -110,7 +112,7 @@ export function buildYards(p: Pack, plan: Uint8Array | null, size: number, L: La
   function beforeDoor(x: number, z: number, r = 7) { for (let k = 0; k < steps.length; k += 6) { const dx = x - steps[k], dz = z - steps[k + 1]; if (Math.abs(dx) + Math.abs(dz) > r * 1.5) continue; const c = Math.cos(steps[k + 2]), s = Math.sin(steps[k + 2]), d = dx * c - dz * s, w = dx * s + dz * c; if (d > -0.5 && d < r && Math.abs(w) < 4) return true; } return false; }
   /** Is a thing of radius r in the way of somebody who comes out of any front door? */
   function doorway(x: number, z: number, r: number) {
-    for (const [X, Z, c, s, foot] of ways) { const dx = x - X, dz = z - Z; if (dx > 8 || dx < -8 || dz > 8 || dz < -8) continue; const d = dx * c - dz * s, w = Math.abs(dx * s + dz * c); if (d > -0.4 - r && (d < 7 && w < 0.72 + r || d < foot + 0.25 + r * 0.6 && w < STOOP.width / 2 + 0.05 + r * 0.8)) return true; }
+    for (const [X, Z, c, s, foot] of nearWays.get(Math.floor(z / 8) * 64 + Math.floor(x / 8)) ?? []) { const dx = x - X, dz = z - Z; if (dx > 8 || dx < -8 || dz > 8 || dz < -8) continue; const d = dx * c - dz * s, w = Math.abs(dx * s + dz * c); if (d > -0.4 - r && (d < 7 && w < 0.72 + r || d < foot + 0.25 + r * 0.6 && w < STOOP.width / 2 + 0.05 + r * 0.8)) return true; }
     return false;
   }
   /** The parts of a line across the front, u to v, that lead past no door. `d`: how far out the line runs. */
@@ -316,10 +318,13 @@ export function buildYards(p: Pack, plan: Uint8Array | null, size: number, L: La
     const N = 512, been = new Uint8Array(N * N), fence = new Int16Array(N * N).fill(-1), todo = new Int32Array(N * N);
     const lines = tall.map(({ A, B }, f) => { const n = Math.ceil(Math.hypot(A[0] - B[0], A[1] - B[1]) * 5), out: number[] = []; for (let k = 0; k <= n; k++) { const i = Math.floor((A[0] + ((B[0] - A[0]) * k) / n) * 2), j = Math.floor((A[1] + ((B[1] - A[1]) * k) / n) * 2), o = j * N + i; if (i > 2 && j > 2 && i < N - 3 && j < N - 3 && out[out.length - 1] !== o) { out.push(o); fence[o] = f; } } return out; });
     /** Room for a person on the four cells from o on, half a metre each. */
-    const room = (o: number) => o >= 0 && o < N * (N - 1) && o % N < N - 1 && cls[o] !== C.BUILDING && cls[o + 1] !== C.BUILDING && cls[o + N] !== C.BUILDING && cls[o + N + 1] !== C.BUILDING && fence[o] < 0 && fence[o + 1] < 0 && fence[o + N] < 0 && fence[o + N + 1] < 0;
-    let n = 0; const go = (o: number) => { if (!been[o] && room(o)) { been[o] = 1; todo[n++] = o; } };
+    const free = new Uint8Array(N * N), look = (o: number) => { free[o] = cls[o] !== C.BUILDING && cls[o + 1] !== C.BUILDING && cls[o + N] !== C.BUILDING && cls[o + N + 1] !== C.BUILDING && fence[o] < 0 && fence[o + 1] < 0 && fence[o + N] < 0 && fence[o + N + 1] < 0 ? 1 : 0; };
+    for (let j = 0; j < N - 1; j++) for (let o = j * N, e = o + N - 1; o < e; o++) look(o);
+    const room = (o: number) => o >= 0 && free[o] === 1;
+    let n = 0; const go = (o: number) => { if (!been[o] && free[o]) { been[o] = 1; todo[n++] = o; } };
     // What lies beyond the border of the chunk nobody knows here, so a yard has to have its way out on this side.
-    for (let o = 0; o < N * N; o++) if (!SOFT.has(cls[o])) go(o);
+    const soft = new Uint8Array(256); for (const c of SOFT) soft[c] = 1;
+    for (let o = 0; o < N * N; o++) if (!soft[cls[o]]) go(o);
     const spread = () => { for (let k = 0; k < n; k++) { const o = todo[k], i = o % N; if (i) go(o - 1); go(o + 1); if (o >= N) go(o - N); go(o + N); } n = 0; };
     spread();
     /** At least six square metres nobody has reached, from here on. */
@@ -329,7 +334,7 @@ export function buildYards(p: Pack, plan: Uint8Array | null, size: number, L: La
       again = false;
       lines.forEach((l, f) => {
         if (down.has(f) || !l.some((o) => beside.some((d) => been[o + d])) || !l.some((o) => beside.some((d) => !been[o + d] && room(o + d) && yard(o + d)))) return;
-        down.add(f); again = true; for (const o of l) if (fence[o] === f) fence[o] = -1; for (const o of l) for (const d of beside) if (been[o + d]) { been[o + d] = 0; go(o + d); } spread();
+        down.add(f); again = true; for (const o of l) if (fence[o] === f) fence[o] = -1; for (const o of l) for (const d of [0, -1, -N, -N - 1]) look(o + d); for (const o of l) for (const d of beside) if (been[o + d]) { been[o + d] = 0; go(o + d); } spread();
       });
     }
     // Yards that nobody has reached even so may have their way out beyond the border. No fence stands at them either.

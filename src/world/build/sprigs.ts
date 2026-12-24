@@ -53,13 +53,15 @@ export function buildSprigs(p: Pack, cls: Uint8Array | null, size: number, L: La
   // What was sown in the yards: place, height of the ground, kind, size, number, reach.
   for (let q = 0; q < sown.length; q += 7) { const x = sown[q], z = sown[q + 2]; if (x > 0 && z > 0 && x < size && z < size) out[Math.floor(z / SQUARE) * SQUARES + Math.floor(x / SQUARE)].push(x0 + x, sown[q + 1], z0 + z, sown[q + 3], Math.min(255, sown[q + 4] * 100), Math.floor(sown[q + 5] * 255.9), Math.min(255, sown[q + 6] * 2)); }
 
+  let ci = 0, cj = 0, ck = 0;
+  /** Sets n plants, on average, on the square metre at hand, where the surface is still the same. */
+  const sow = (n: number, kind: number, lo: number, hi: number, near: number, far: number, bias = 1) => { for (let c = Math.floor(n + rnd()); c > 0; c--) { const x = ci + rnd(), z = cj + rnd(); if (at(x, z) === ck && !shut(x, z)) put(x, z, kind, lo + (hi - lo) * rnd(), near + (far - near) * rnd() ** bias); } };
   for (let j = 0, o = 0; j < M; j++) for (let i = 0; i < M; i++, o += 4) {
     if (garden[o >> 2]) continue;
     const k = cls[(j * 2 + 1) * 512 + i * 2 + 1];
     if (!k || k === C.BUILDING || k === C.STREET || k === C.LAKE || k === C.RIVER) continue;
-    const E = (cover[o] / 255) * EDGE, crown = cover[o + 1] / 255, trunk = (1 - cover[o + 2] / 255) * 3, wall = (cover[o + 3] / 255) * WALL, wide = (cover[page + o] / 255) * WIDE, spot = (): [number, number] => [i + rnd(), j + rnd()];
-    /** Sets n plants, on average, where the surface is still the same. */
-    const sow = (n: number, kind: number, lo: number, hi: number, near: number, far: number, bias = 1) => { for (let c = Math.floor(n + rnd()); c > 0; c--) { const [x, z] = spot(); if (at(x, z) === k && !shut(x, z)) put(x, z, kind, lo + (hi - lo) * rnd(), near + (far - near) * rnd() ** bias); } };
+    const E = (cover[o] / 255) * EDGE, crown = cover[o + 1] / 255, trunk = (1 - cover[o + 2] / 255) * 3, wall = (cover[o + 3] / 255) * WALL, wide = (cover[page + o] / 255) * WIDE;
+    ci = i; cj = j; ck = k;
     if (LAWN.has(k)) {
       const patch = soft(i, j, 11, 3), park = k === C.GRASS || wide > 5;
       sow(E < 0.7 ? 0.42 : trunk < 1.3 ? 0.9 : park ? 0.05 + 0.16 * Math.max(0, patch - 0.55) : 0.06, S.TUFT, 0.07, E < 0.7 || trunk < 1.3 ? 0.20 : 0.13, 13, 30);
@@ -82,7 +84,7 @@ export function buildSprigs(p: Pack, cls: Uint8Array | null, size: number, L: La
     else if (k === C.DIRT || k === C.BALLAST) sow(0.07, S.WEED, 0.2, 0.7, 14, 42);
     else if (k === C.POND) {
       const y = pond(i, j), belt = soft(i, j, 17, 2), lily = soft(i, j, 15, 7);
-      for (let c = 0; c < 3; c++) { const [x, z] = spot(); if (at(x, z) !== C.POND || clear.some((q) => inRing(q.ring, x, z))) continue; if (E < 1.7 && belt > 0.42 && rnd() < 0.9) put(x, z, S.REED, 1.3 + 0.9 * rnd(), 36 + 60 * rnd(), y - 0.10); else if (c === 0 && E > 1.2 && E < 7.2 && lily > 0.56 && rnd() < 0.7) put(x, z, S.PAD, 0.7 + 0.5 * rnd(), 28 + 55 * rnd(), y + 0.015); }
+      for (let c = 0; c < 3; c++) { const x = i + rnd(), z = j + rnd(); if (at(x, z) !== C.POND || clear.some((q) => inRing(q.ring, x, z))) continue; if (E < 1.7 && belt > 0.42 && rnd() < 0.9) put(x, z, S.REED, 1.3 + 0.9 * rnd(), 36 + 60 * rnd(), y - 0.10); else if (c === 0 && E > 1.2 && E < 7.2 && lily > 0.56 && rnd() < 0.7) put(x, z, S.PAD, 0.7 + 0.5 * rnd(), 28 + 55 * rnd(), y + 0.015); }
       continue;
     }
     // The bank of a pond is green too.
