@@ -98,7 +98,7 @@ export const goldcoast: Page[] = [
   { at: [1674, 1337], what: '1405 N Dearborn, pale stone with a black cornice', kind: 'greystone', floors: 3, high: 12.7, flat: true, wall: 0xc0b7a4, side: 0x8f7a6c, door: 0.2, ...by },
   { at: [1679, 1345], what: '1401 N Dearborn, the Luther McConnell house, 1877', kind: 'brick', floors: 2, high: 8.9, flat: true, wall: 0x975e4d, side: 0x975e4d, door: 0.5, ...by },
   { at: [1697, 1345], what: '20 W Schiller, the wing of the McConnell house', kind: 'brick', floors: 2, high: 8.9, flat: true, wall: 0x975e4d, side: 0x975e4d, door: 0.5, ...by },
-  { at: [1687, 1383], what: '1365 N Dearborn, the Racquet Club by Andrew Rebori, 1924', kind: 'brick', floors: 4, high: 17.4, flat: true, wall: 0x896c5c, side: 0x896c5c, door: 0.55, ...by },
+  { at: [1695.9, 1373.7], what: '1365 N Dearborn, the Racquet Club by Andrew Rebori, 1924', kind: 'brick', floors: 4, high: 17.4, flat: true, wall: 0x896c5c, side: 0x896c5c, door: 0.55, ...by },
   { at: [1686, 1407], what: '1355 N Dearborn, brick and limestone like an English hall', kind: 'brick', floors: 3, high: 13.8, flat: true, wall: 0x9b7867, side: 0x9b7867, door: 0.66, ...by },
   // The 1300 block, east side
   { at: [1688, 1456], what: '1337 N Dearborn, the Augustus Warner house, 1884, with a black wooden bay', kind: 'brick', floors: 3, high: 10.3, flat: true, wall: 0x9c6757, side: 0x906356, door: 0.19, ...by },
@@ -131,7 +131,7 @@ export const goldcoast: Page[] = [
   { at: [1628, 1407], what: '1354 N Dearborn, red brick, three storeys', kind: 'brick', floors: 3, high: 11, flat: true, wall: 0x956759, side: 0x8c6155, door: 0.17, ...by },
   { at: [1628, 1414], what: '1350 N Dearborn, the same', kind: 'brick', floors: 3, high: 11, flat: true, wall: 0x956759, side: 0x8c6155, door: 0.17, ...by },
   // The Three Arts Club and south of Goethe Street
-  { at: [1619, 1554], what: '1306 N Dearborn, the Three Arts Club by Holabird and Roche, 1914', kind: 'brick', floors: 4, high: 19.2, flat: true, wall: 0x89715d, side: 0x89715d, door: 0.5, ...by },
+  { at: [1608.2, 1545.9], what: '1306 N Dearborn, the Three Arts Club by Holabird and Roche, 1914', kind: 'brick', floors: 4, high: 19.2, flat: true, wall: 0x89715d, side: 0x89715d, door: 0.5, ...by },
   { at: [1625, 1652], what: '1240 N Dearborn, red brick with an arched window', kind: 'brick', floors: 3, high: 12.2, flat: true, wall: 0x8b574c, side: 0x835c52, door: 0.21, ...by },
   { at: [1629, 1662], what: '1236 N Dearborn, a small brick house with a white bay', kind: 'brick', floors: 2, high: 8.2, flat: true, wall: 0x725449, side: 0x835c52, door: 0.8, ...by },
   { at: [1630, 1669], what: '1234 N Dearborn, tan stone flats', kind: 'greystone', floors: 4, high: 12.5, flat: true, wall: 0xb9a886, side: 0x97816d, door: 0.78, ...by },
@@ -140,4 +140,11 @@ export const goldcoast: Page[] = [
   { at: [1607, 1713], what: '1216-1220 N Dearborn, yellow brick flats round a court', kind: 'brick', floors: 3, high: 11.2, flat: true, wall: 0xaf9d75, side: 0xa1906e, door: 0.5, ...by },
   // The low wing beside 1520 State Parkway touches it
   { at: [1720, 1074], what: '1526 N State, the garage of the tower', kind: 'modern', floors: 1, wall: 0xb3a893, side: 0xb3a893, door: 0.5, ...by },
+  // Neighbors whose walls touch a front that was built by hand
+  { at: [1669.8, 1252.3], what: '1433 N Dearborn', made: true },
+  { at: [1674.8, 1275.9], what: '1425 N Dearborn', made: true },
+  { at: [1676.5, 1419.4], what: '1347 N Dearborn', made: true },
+  { at: [1682.8, 1645], what: '1241 N Dearborn, brown brick with wide windows, five storeys', kind: 'modern', floors: 5, wall: 0x765c51, side: 0x765c51, win: 'wide', head: 'none', top: 'coping', edge: 'none', made: true },
+  { at: [1624.8, 1734.9], what: '1210 N Dearborn, a low garage', made: true },
+  { at: [1637.8, 1641.3], what: '1244 N Dearborn, the Claridge House of 1923: brown red brick on two floors of stone', made: true },
 ];
