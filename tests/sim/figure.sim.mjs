@@ -42,7 +42,8 @@ const wrong = (list) => { const m = new Map(); for (const [n, f] of list) if (f.
 }
 {
   const bad = [], b = new Body();
-  for (const e of EMOTES) for (let k = 0; k < 40; k++) { const s = (k / 39) * (e.length ?? 6); pose(b, e.pose(s)); bad.push([e.id, faults(b)]); }
+  // Every movement a gesture can have (dances: one after the other), at sixty places each; those without an end for half a minute. In push-ups and on all fours the toes are the soles.
+  for (const e of EMOTES) for (let n = 0; n < (e.id === 'dance' ? 6 : 1); n++) { const m = e.motion?.(n), long = e.length ?? 30; e.aim?.(0.4, 0.2); for (let k = 0; k < 60; k++) { const s = (k / 59) * long; if (m) { m.motion.sample((m.from ?? 0) + s, b); b.solve(); } else pose(b, e.pose(s)); bad.push([`${e.id} ${n || ''}`, faults(b)]); } }
   const w = wrong(bad); t.ok(!w.size, `${EMOTES.length} gestures${say(w)}`);
 }
 {

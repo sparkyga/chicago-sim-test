@@ -1,6 +1,5 @@
 # Builder "gap": The gap
 
-**Owner's wish, in our words:** more fun things to do, spread across the map.
 
 The bell on the Cortland Street bridge opens the bridge again, a duck swims through, and then one may jump it in a cab. One question: how long do you dare to wait? Start after `.v2/briefs/w3-kit.md` and `landmarks-west` (which rebuilt the bridge); `race` should be merged.
 Read `.v2/README.md`, `docs/building.md`, `.v2/briefs/w3-kit.md`, `w3-gap/gap.mts` beside this file (the model behind all numbers; run it with `node --experimental-strip-types`), `cortland` and `BELL` in `src/landmarks/exteriors/west.ts`, `acts.ts` (`ext:bell`), `src/game/vehicles.ts`, `src/game/garage.ts`, `src/ui/card.ts`, the river course in `src/game/race.ts` and `race/`.
