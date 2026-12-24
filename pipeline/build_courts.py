@@ -122,6 +122,8 @@ for wid, (g, t) in areas.items():
     c, u, lu, lv = rect(g)
     v, sp, hoops = turn(u), t["sport"], int(t.get("hoops", 0) or 0)
     f = (PRIVATE if t.get("access") == "private" else 0) | (ASPHALT if t.get("surface") in ("asphalt", "concrete", "paved") else 0)
+    if lv < 5:  # a hoop on a driveway, not a court
+        continue
     if "basketball" in sp:
         f |= CHAIN if t.get("surface") in ("asphalt", "concrete", "paved") and not f & PRIVATE else 0
         if hoops == 1 or (lu < 16.5 and hoops != 2):  # half court; a side of about 15 m is its baseline

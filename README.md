@@ -47,7 +47,7 @@ phone's camera. It stops when you press Ctrl+C. Nothing is put on the internet.
 npm run build
 ```
 
-This makes the folder `dist`, about 55 MB of plain files. Any web host can serve it from the top of a domain
+This makes the folder `dist`, about 70 MB of plain files. Any web host can serve it from the top of a domain
 or subdomain, not from a subfolder. There is no server part.
 On Cloudflare Pages, connect the repository and set the build command to `npm run build` and the output
 directory to `dist`.
@@ -125,8 +125,8 @@ npm run test:browser
 
 ## Rebuild the map data
 
-You only need this to change the data. It needs Python 3.11 to 3.14, about 10 GB of
-free disk, and about 15 minutes. It downloads roughly 3 GB into `data/raw`. On Windows, run it inside WSL.
+You only need this to change the data. It needs Python 3.11 to 3.14, about 18 GB of
+free disk, and about 30 minutes. It downloads roughly 5 GB into `data/raw`. On Windows, run it inside WSL.
 Ubuntu may need `sudo apt install python3-venv` first.
 
 ```bash

@@ -56,10 +56,10 @@ for (let z = man.z0; z < man.z0 + man.nz * man.chunk; z += 9) for (let x = man.x
 t.ok(m > 200 && sum / m < 0.25 && worst < 2.5, `heights meet at the border: ${(sum / m).toFixed(2)} m apart on average at ${m} spots, ${worst.toFixed(1)} m at most (${at})`);
 
 // ------------------------------------------------------------------ the houses
-/** Middle of every block and house around the map, from the corners of its roof. */
+/** Corners of the roofs of tall and wide buildings around the map. */
 const tops = [];
-for (const o of meshes('beyond-blocks')) { const p = o.geometry.attributes.position, q = o.geometry.attributes.normal, f = o.geometry.attributes.fst; for (let i = 0; i < p.count; i++) if (q.getY(i) > 0.9) tops.push([p.getX(i) + o.position.x, p.getY(i), p.getZ(i) + o.position.z, f.getX(i) > 63]); }
-const single = tops.filter((q) => !q[3]), over = single.filter((q) => [[0, 0], [8, 0], [-8, 0], [0, 8], [0, -8]].every(([u, v]) => inside(q[0] + u, q[2] + v)));
+for (const o of meshes('beyond-blocks')) { const p = o.geometry.attributes.position, q = o.geometry.attributes.normal; for (let i = 0; i < p.count; i++) if (q.getY(i) > 0.9) tops.push([p.getX(i) + o.position.x, p.getY(i), p.getZ(i) + o.position.z]); }
+const single = tops, over = single.filter((q) => [[0, 0], [8, 0], [-8, 0], [0, 8], [0, -8]].every(([u, v]) => inside(q[0] + u, q[2] + v)));
 t.ok(single.length > 20000 && over.length === 0, `none of ${single.length} roof corners around the map stands on the map (${over.length}${over.length ? `: ${over.slice(0, 4).map((q) => `${q[0].toFixed(0)},${q[2].toFixed(0)}`).join(' ')}` : ''})`);
 let sunk = 0, wet = 0;
 for (const q of single) { const b = under(q[0], q[2]); if (!b) continue; if (q[1] < b.y + 1.2) sunk++; if (b.c === C.LAKE) wet++; }
@@ -73,9 +73,8 @@ for (const lite of [false, true]) {
   for (const [x, up, z] of [[-3160, 2, -2140], [-1200, 2, -3790], [1540, 60, 2100], [-3100, 320, 200], [0, 320, 0], [1700, 12, -3800], [-3000, 30, 2250]]) {
     eye.set(x, W.roughHeight(x, z) + up, z); await settle();
     for (const p of B.patches) {
-      if (!p.solid || !p.url && !p.mapped || B.at(p) > B.reach(B.up, 'rows') - 1) continue; // farther out only what is tall
-      const far = p.mapped && W.fars.find((f) => Math.abs(f.x - p.x) < 1 && Math.abs(f.z - p.z) < 1), rows = p.solid.visible && p.solid.geometry.drawRange.count > p.wide, own = !!p.own?.houses.visible, map = !!far && far.g.drawRange.count > far.tall;
-      if (p.all === p.wide) continue;
+      if (!p.nr || !p.url && !p.mapped || B.at(p) > B.reach(B.up, 'rows') - 1) continue; // farther out only what is tall
+      const far = p.mapped && W.fars.find((f) => Math.abs(f.x - p.x) < 1 && Math.abs(f.z - p.z) < 1), rows = p.rows.visible && p.rows.geometry.instanceCount > 0, own = !!p.own?.houses.visible, map = !!far && far.g.drawRange.count > far.tall;
       asked++;
       if (rows && (own || map)) both++;
       if (!rows && !(p.url ? own : map)) neither++;

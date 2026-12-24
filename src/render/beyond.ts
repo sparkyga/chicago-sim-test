@@ -55,37 +55,57 @@ export function landMaterial() {
   });
 }
 
-/** Tall and wide buildings, and blocks that stand for rows of houses: those get lots of their own colour, gaps between them, and roofs that differ. */
+/** Windows of a building far away: a rhythm of dark glass by day, some lit at night. `on` is 0 where there are none. */
+const PANES = /* glsl */ `
+void panes(inout vec3 c, inout vec3 glow, vec3 n, vec3 V, vec2 w, float y, float st, float sd, float on) {
+  bool glass = st > 11.5 && st < 12.5;
+  float u = dot(w, vec2(-n.z, n.x)) / (glass ? 1.6 : 3.1), v = y / 3.25, px = max(fwidth(u), fwidth(v));
+  if (st < 0.5 || st > 13.5) on = 0.0;
+  float b = band(fract(u), 0.24, 0.76, fwidth(u)) * band(fract(v), 0.25, 0.8, fwidth(v)), k = smoothstep(0.35, 1.0, px), fr = 0.12 + 0.6 * pow(1.0 - max(dot(n, V), 0.0), 3.0);
+  c = mix(c, mix(vec3(0.07, 0.085, 0.10), skyAt(reflect(-V, n)), glass ? 0.55 : fr), mix(b, 0.29, k) * on * 0.9);
+  // Too small to draw one by one, they turn into fewer, brighter points.
+  float sc = max(1.0, exp2(ceil(log2(max(px, 0.02) * 1.4)))), lit = step(1.0 - uLitP, h21(floor(vec2(u, v)) + sd));
+  float far = step(1.0 - uLitP * 0.42, h21(floor(vec2(u, v) / sc) + sd * 1.7)) * smoothstep(0.60, 0.15, length(fract(vec2(u, v) / sc) - 0.5)) * 1.7;
+  glow += vec3(1.0, 0.74, 0.44) * uNight * on * mix(b * lit, mix(0.16 * uLitP, 0.62 * far, 0.8), k) * 0.8 + c * LAMP * uNight * 0.22; // the last: light of the street on the walls
+}
+`;
+
+/** Tall and wide buildings around the map. */
 export function blockMaterial() {
   return lambert({
     name: 'beyond-blocks',
-    vHead: 'attribute vec4 pcol;\nattribute vec2 fst;\nvarying vec3 vCol;\nflat varying vec3 vSt;',
-    vBegin: 'vCol = pcol.rgb;\nvSt = vec3(fst, pcol.a * 3.14159 * 255.0 / 256.0);',
-    fHead: 'varying vec3 vCol;\nflat varying vec3 vSt;',
+    vHead: 'attribute vec4 pcol;\nattribute vec2 fst;\nvarying vec3 vCol;\nflat varying vec2 vSt;',
+    vBegin: 'vCol = pcol.rgb;\nvSt = fst;',
+    fHead: `varying vec3 vCol;\nflat varying vec2 vSt;\n${PANES}`,
     color: `vec3 c = vCol; // taken as it is, like the colours of all other houses
-      float st = vSt.x, sd = vSt.y, gap = 0.0;
-      bool row = st > 63.5;
-      if (row) {
-        st -= 64.0;
-        float a = dot(w, vec2(cos(vSt.z), -sin(vSt.z))) / 7.62 + sd * 0.37, e = fwidth(a), k = floor(a), h = h21(vec2(k, sd)), h2 = h21(vec2(k + 31.0, sd));
-        vec3 other = h < 0.40 ? c : h < 0.56 ? min(c * 1.14, vec3(0.93, 0.91, 0.86)) : h < 0.70 ? c * 0.84 : h < 0.84 ? vec3(0.76, 0.73, 0.67) : n.y > 0.5 ? vec3(0.47, 0.46, 0.45) : vec3(0.62, 0.36, 0.28);
-        c = mix(other, c, smoothstep(0.5, 1.6, e));
-        if (abs(dot(n.xz, vec2(cos(vSt.z), -sin(vSt.z)))) < 0.5) gap = band(fract(a), -0.5, 0.13, e) + band(fract(a), 0.985, 1.5, e); // not on the end walls
-        c *= 1.0 - 0.42 * min(gap, 1.0);
+      if (n.y < 0.5) panes(c, glow, n, V, w, vWP.y, vSt.x, vSt.y, 1.0); else c *= 0.92 + 0.13 * vnoise(w * 0.12);
+      diffuseColor.rgb = weathered(c, n, w, 1.0);`,
+    glow: '',
+  });
+}
+
+/** Rows of houses: one box for each, on which every lot gets its own colour, a gap to its neighbour, and a flat or a pitched roof. */
+export function rowMaterial() {
+  return lambert({
+    name: 'beyond-rows',
+    vHead: 'attribute vec4 at, size, wall, roof;\nattribute float kind;\nvarying vec3 vCol;\nvarying vec2 vLot;\nflat varying vec4 vRow;\nflat varying vec2 vWay;',
+    vNormal: 'vec2 way = vec2(cos(at.w), -sin(at.w));\nvec3 objectNormal = vec3(normal.x * way.x - normal.z * way.y, normal.y, normal.x * way.y + normal.z * way.x);',
+    vBegin: `transformed = vec3(at.x + position.x * size.x * way.x - position.z * size.y * way.y, at.y + position.y * size.z, at.z + position.x * size.x * way.y + position.z * size.y * way.x);
+      vCol = normal.y > 0.5 ? roof.rgb : wall.rgb;
+      vLot = vec2((position.x * 0.5 + 0.5) * size.w, normal.x);
+      vRow = vec4(kind, wall.a * 255.0, roof.a, size.w); vWay = way;`,
+    fHead: `varying vec3 vCol;\nvarying vec2 vLot;\nflat varying vec4 vRow;\nflat varying vec2 vWay;\n${PANES}`,
+    color: `vec3 c = vCol;
+      float a = vLot.x, e = fwidth(a), k = min(floor(a), vRow.w - 1.0), sd = vRow.y, h = h21(vec2(k, sd)), h2 = h21(vec2(k + 31.0, sd)), in_ = fract(a), near = 1.0 - smoothstep(0.45, 1.5, e), gap = 0.0;
+      bool top = n.y > 0.5, side = abs(vLot.y) < 0.5; // side: a wall along the row, not one of its two ends
+      if (top || side) {
+        vec3 own = h < 0.40 ? c : h < 0.56 ? min(c * 1.14, vec3(0.93, 0.91, 0.86)) : h < 0.70 ? c * 0.84 : h < 0.84 ? vec3(0.76, 0.73, 0.67) : top ? vec3(0.47, 0.46, 0.45) : vec3(0.62, 0.36, 0.28);
+        if (top && h2 < vRow.z) own = (h < 0.5 ? vec3(0.43, 0.385, 0.355) : h < 0.8 ? vec3(0.36, 0.355, 0.37) : vec3(0.41, 0.31, 0.28)) * (1.0 + 0.30 * dot(vWay * (in_ < 0.5 ? -1.0 : 1.0), uSunDir.xz) * smoothstep(0.0, 0.3, uSunDir.y)); // two slopes, one towards the sun
+        c = mix(top ? mix(c, vec3(0.41, 0.365, 0.345), vRow.z) : c, own, near);
+        gap = band(in_, -0.5, 0.07, e) + band(in_, 0.93, 1.5, e);
+        c *= 1.0 - 0.45 * min(gap, 1.0) * (vRow.w > 1.5 ? 1.0 : 0.0);
       }
-      if (n.y < 0.5) {
-        bool glass = st > 11.5 && st < 12.5;
-        float cw = glass ? 1.6 : 3.1, u = dot(w, vec2(-n.z, n.x)) / cw, v = vWP.y / 3.25;
-        float px = max(fwidth(u), fwidth(v)), on = st < 0.5 || st > 13.5 ? 0.0 : 1.0 - min(gap, 1.0);
-        vec2 id = floor(vec2(u, v));
-        float b = band(fract(u), 0.24, 0.76, fwidth(u)) * band(fract(v), 0.25, 0.8, fwidth(v)), k = smoothstep(0.35, 1.0, px);
-        float fr = 0.12 + 0.6 * pow(1.0 - max(dot(n, V), 0.0), 3.0);
-        vec3 gl = mix(vec3(0.07, 0.085, 0.10), skyAt(reflect(-V, n)), glass ? 0.55 : fr);
-        c = mix(c, gl, mix(b, 0.29, k) * on * 0.9);
-        float sc = exp2(ceil(log2(max(px, 0.02) * 1.4))), lit = step(1.0 - uLitP, h21(id + sd)), lit2 = step(1.0 - uLitP * 0.42, h21(floor(vec2(u, v) / max(sc, 1.0)) + sd * 1.7)) * smoothstep(0.60, 0.15, length(fract(vec2(u, v) / max(sc, 1.0)) - 0.5)) * 1.7;
-        glow = vec3(1.0, 0.74, 0.44) * uNight * on * mix(b * lit, mix(0.16 * uLitP, 0.62 * lit2, 0.8), k) * 0.8;
-        glow += c * LAMP * uNight * 0.22; // light of the street on the walls
-      } else c *= 0.92 + 0.13 * vnoise(w * 0.12);
+      if (!top) panes(c, glow, n, V, w, vWP.y, vRow.x, sd, 1.0 - min(gap, 1.0)); else c *= 0.92 + 0.13 * vnoise(w * 0.12);
       diffuseColor.rgb = weathered(c, n, w, 1.0);`,
     glow: '',
   });

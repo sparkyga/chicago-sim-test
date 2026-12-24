@@ -5,16 +5,18 @@ import { buildingColor, roofColor, sideColor } from '../palette';
 import { buildFar, capIndices } from './buildings';
 import { f32, i8, packIndex, u8, u32 } from './mesh';
 
-/** Buildings of one or more tiles in one buffer. The index holds the first `wide` for wide buildings, then rows of houses. */
-export interface BlockGeo { pos: Float32Array; nrm: Int8Array; pcol: Uint8Array; fst: Uint8Array; idx: Uint16Array | Uint32Array; wide: number }
+/** Tall and wide buildings of several tiles in one buffer. The index holds the first `tall` for the tall ones. */
+export interface BlockGeo { pos: Float32Array; nrm: Int8Array; pcol: Uint8Array; fst: Uint8Array; idx: Uint16Array | Uint32Array; tall: number }
+/** Rows of houses, one box each, the largest first. at: x, foot, z, turn. size: half length, half width, height, number of lots. wall and roof: colour, then seed and share of pitched roofs. */
+export interface RowGeo { at: Float32Array; size: Float32Array; wall: Uint8Array; roof: Uint8Array; kind: Uint8Array; n: number }
 export interface BeyondTile {
-  solid: BlockGeo | null; crowns: { pos: Float32Array; dat: Float32Array } | null;
+  solid: BlockGeo | null; rows: RowGeo | null; crowns: { pos: Float32Array; dat: Float32Array } | null;
   /** x, y, z and kind of each lamp: 0 street, 1 red. */
   lamps: Float32Array | null;
   /** Lights of cars: where a stretch of road starts, the way along it, and its length, metres per second and how far along the car is. */
   cars: { from: Float32Array; way: Float32Array; run: Float32Array } | null;
 }
-/** `high`: what is seen from everywhere, that is tall buildings and lights. Otherwise the rest. `x`, `z`: how far the middle of a tile lies from the middle of the mesh. */
+/** `high`: tall and wide buildings and lights. Otherwise rows of houses and clumps of trees. `x`, `z`: how far the middle of a tile lies from the middle of the mesh. */
 export interface BlockJob { id: number; type: 'blocks'; high: boolean; parts: { data: ArrayBuffer; x: number; z: number }[] }
 export interface PlanJob { id: number; type: 'plan'; url: string; /** Half the detail, for phones. */ lite: boolean }
 export interface LandGeo { x: number; z: number; pos: Float32Array; nrm: Int8Array; cls: Uint8Array; idx: Uint16Array | Uint32Array }
@@ -22,29 +24,23 @@ export interface PlanGeo { near: Sheet; far: Sheet; land: LandGeo[]; decks: { po
 /** A picture of the ground: colours, and in alpha what kind of ground it is. */
 export interface Sheet { px: Uint8Array; w: number; h: number; box: [number, number, number, number] }
 
-/** In `fst`, added to the kind of building for a block that stands for a whole row of houses. */
-export const ROW = 64;
 /** What the alpha of the ground picture says. */
 export const ROAD = 170, WET = 100;
 
 export async function buildBlocks(j: BlockJob): Promise<BeyondTile> {
-  const pos = f32(1 << 16), nrm = i8(1 << 16), col = u8(1 << 16), fst = u8(1 << 15), idx = u32(1 << 15);
+  const pos = f32(1 << 16), nrm = i8(1 << 16), col = u8(1 << 16), fst = u8(1 << 15), idx = u32(1 << 15), low = u32(1 << 14);
   const tp: number[] = [], td: number[] = [], lamps: number[] = [], from: number[] = [], way: number[] = [], run: number[] = [], long: { a: Pack['a']; i: number; x: number; z: number; size: number }[] = [];
   let v = 0;
   for (const part of j.parts) {
     const p = parsePack(await unzip(part.data), 'tile'), a = p.a;
-    if (a.bstyle) {
-      const b = buildFar(withChunks(p)), of = new Map<number, number>(); // tall ones come first in its index
-      for (let k = j.high ? 0 : b.tall, end = j.high ? b.tall : b.idx.length; k < end; k++) {
-        const i = b.idx[k];
-        let q = of.get(i);
-        if (q === undefined) {
-          of.set(i, (q = v++));
-          pos.push(b.pos[i * 3] + part.x, b.pos[i * 3 + 1], b.pos[i * 3 + 2] + part.z); nrm.push(b.nrm[i * 4], b.nrm[i * 4 + 1], b.nrm[i * 4 + 2], 0);
-          col.push(b.col[i * 4], b.col[i * 4 + 1], b.col[i * 4 + 2], 0); fst.push(b.fst[i * 2], b.fst[i * 2 + 1]);
-        }
-        idx.push(q);
+    if (j.high && a.bstyle) {
+      const b = buildFar(withChunks(p)), n = b.pos.length / 3;
+      for (let i = 0; i < n; i++) {
+        pos.push(b.pos[i * 3] + part.x, b.pos[i * 3 + 1], b.pos[i * 3 + 2] + part.z); nrm.push(b.nrm[i * 4], b.nrm[i * 4 + 1], b.nrm[i * 4 + 2], 0);
+        col.push(b.col[i * 4], b.col[i * 4 + 1], b.col[i * 4 + 2], 255); fst.push(b.fst[i * 2], b.fst[i * 2 + 1]);
       }
+      for (let i = 0; i < b.idx.length; i++) (i < b.tall ? idx : low).push(b.idx[i] + v);
+      v += n;
     }
     if (j.high) {
       if (a.mx) for (let i = 0; i < a.mx.length; i++) lamps.push(a.mx[i] * 0.02 + part.x, a.my[i] * 0.02, a.mz[i] * 0.02 + part.z, a.mk[i]);
@@ -57,11 +53,10 @@ export async function buildBlocks(j: BlockJob): Promise<BeyondTile> {
     if (a.rx) for (let i = 0; i < a.rx.length; i++) long.push({ a, i, x: part.x, z: part.z, size: a.rl[i] * a.rw[i] * (20 + a.rh[i]) });
     if (a.kx) for (let i = 0; i < a.kx.length; i++) { tp.push(a.kx[i] * 0.02 + part.x, a.kg[i] * 0.01, a.ky[i] * 0.02 + part.z, NOWHERE); td.push(a.kh[i] * 0.2, a.kr[i] * 0.05, 1); }
   }
-  const wide = idx.n;
-  long.sort((p, q) => q.size - p.size); // the largest first: far away the rest is left out
-  for (const { a, i, x, z } of long) v = row(a, i, x, z, v, { pos, nrm, col, fst, idx });
-  const solid = v ? { pos: pos.done() as Float32Array, nrm: nrm.done() as Int8Array, pcol: col.done() as Uint8Array, fst: fst.done() as Uint8Array, idx: packIndex(idx.done() as Uint32Array, v), wide } : null;
-  return { solid, crowns: tp.length ? mixed(tp, td) : null, lamps: lamps.length ? new Float32Array(lamps) : null, cars: run.length ? { from: new Float32Array(from), way: new Float32Array(way), run: new Float32Array(run) } : null };
+  const tall = idx.n;
+  for (let i = 0; i < low.n; i++) idx.push(low.a[i]);
+  const solid = v ? { pos: pos.done() as Float32Array, nrm: nrm.done() as Int8Array, pcol: col.done() as Uint8Array, fst: fst.done() as Uint8Array, idx: packIndex(idx.done() as Uint32Array, v), tall } : null;
+  return { solid, rows: long.length ? rows(long.sort((p, q) => q.size - p.size)) : null, crowns: tp.length ? mixed(tp, td) : null, lamps: lamps.length ? new Float32Array(lamps) : null, cars: run.length ? { from: new Float32Array(from), way: new Float32Array(way), run: new Float32Array(run) } : null };
 }
 
 /** Number of a chunk that never loads: nothing hides what carries it. World leaves it a place in the mask. */
@@ -76,21 +71,16 @@ function mixed(p: number[], d: number[]) {
   return { pos, dat };
 }
 
-type Out = { pos: ReturnType<typeof f32>; nrm: ReturnType<typeof i8>; col: ReturnType<typeof u8>; fst: ReturnType<typeof u8>; idx: ReturnType<typeof u32> };
-/** A block for a row of houses: ten triangles. The shader paints single lots on it. Its turn is kept in the alpha of the colour. */
-function row(a: Pack['a'], i: number, ox: number, oz: number, v: number, o: Out) {
-  const x = a.rx[i] * 0.02 + ox, z = a.rz[i] * 0.02 + oz, l = a.rl[i] * 0.01, w = a.rw[i] * 0.01, t = (a.ra[i] / 256) * Math.PI, y0 = a.ry[i] * 0.01 - 1.4, y1 = a.ry[i] * 0.01 + a.rh[i] * 0.1, st = a.rs[i], sd = a.rd[i];
-  const c = Math.cos(t), s = Math.sin(t), f = buildingColor(st, sd), e = sideColor(st, sd, f), wall = f.map((q, k) => (q + e[k]) / 2), pitch = a.rp[i] / 255, flat = roofColor(st, sd), steep = roofColor(st, sd, true), top = flat.map((q, k) => q * (1 - pitch) + steep[k] * pitch);
-  const at = (p: number, q: number) => [x + p * l * c + q * w * s, z - p * l * s + q * w * c];
-  const K = [at(-1, 1), at(1, 1), at(1, -1), at(-1, -1)], put = (p: number[], y: number, nx: number, ny: number, nz: number, k: number[]) => { o.pos.push(p[0], y, p[1]); o.nrm.push(nx * 127, ny * 127, nz * 127, 0); o.col.push(k[0], k[1], k[2], a.ra[i]); o.fst.push(st + ROW, sd); return v++; };
-  for (let k = 0; k < 4; k++) {
-    const p = K[k], q = K[(k + 1) % 4], n = [[s, c], [c, -s], [-s, -c], [-c, s]][k], m = put(p, y0, n[0], 0, n[1], wall);
-    put(q, y0, n[0], 0, n[1], wall); put(q, y1, n[0], 0, n[1], wall); put(p, y1, n[0], 0, n[1], wall);
-    o.idx.push(m, m + 1, m + 2, m, m + 2, m + 3);
-  }
-  const m = put(K[0], y1, 0, 1, 0, top); put(K[1], y1, 0, 1, 0, top); put(K[2], y1, 0, 1, 0, top); put(K[3], y1, 0, 1, 0, top);
-  o.idx.push(m, m + 1, m + 2, m, m + 2, m + 3);
-  return v;
+/** Rows of houses as boxes: the shader draws the single lots on them. */
+function rows(L: { a: Pack['a']; i: number; x: number; z: number }[]): RowGeo {
+  const n = L.length, at = new Float32Array(n * 4), size = new Float32Array(n * 4), wall = new Uint8Array(n * 4), roof = new Uint8Array(n * 4), kind = new Uint8Array(n);
+  L.forEach(({ a, i, x, z }, k) => {
+    const st = a.rs[i], sd = a.rd[i], f = buildingColor(st, sd), e = sideColor(st, sd, f), l = a.rl[i] * 0.01, lots = Math.max(1, Math.round((l * 2) / 7.62));
+    at.set([a.rx[i] * 0.02 + x, a.ry[i] * 0.01 - 1.4, a.rz[i] * 0.02 + z, (a.ra[i] / 256) * Math.PI], k * 4); size.set([l, a.rw[i] * 0.01, a.rh[i] * 0.1 + 1.4, lots], k * 4);
+    wall.set([...f.map((q, c) => (q + e[c]) / 2), sd], k * 4); roof.set([...roofColor(st, sd), a.rp[i]], k * 4);
+    kind[k] = st;
+  });
+  return { at, size, wall, roof, kind, n };
 }
 
 const LAND = 4096;

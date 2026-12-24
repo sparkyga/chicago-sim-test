@@ -22,7 +22,7 @@ import cv2
 import numpy as np
 import shapely
 from binfmt import pack
-from common import BEYOND, BEYOND_NEAR, CHUNK, CX0, CY1, HORIZON, LAKE_Z, NCX, NCY, NEAR_BOX, OUT, WORK, Grid, content_polygon, ll_to_local, log
+from common import BEYOND, BEYOND_NEAR, CHUNK, CX0, CY1, HORIZON, LAKE_Z, NCX, NCY, NEAR_BOX, OUT, PLAN_BOX, PLAN_RES, WORK, Grid, content_polygon, ll_to_local, log
 from scipy import ndimage as ndi
 from shapely.ops import linemerge
 
@@ -31,8 +31,8 @@ DST = OUT / "beyond"
 T = 1024.0  # tile
 AROUND = 7  # tiles before the map begins, west and north
 TX0, TY1, NTX, NTY = CX0 - AROUND * T, CY1 + AROUND * T, 17, 23
-PA, RA = (-6144.0, -6400.0, 4608.0, 6912.0), 4.0  # W, S, E, N and metres per cell of the fine ground plan
-PB, RB = (-HORIZON, -HORIZON, HORIZON, HORIZON), 16.0  # the same out to the horizon
+PA, RA = PLAN_BOX, PLAN_RES
+PB, RB = (-HORIZON, -HORIZON, HORIZON, HORIZON), 16.0  # the coarse ground plan
 TALL = 12.5  # as in src/world/build/buildings.ts: from here on a building is never left out
 UNIT = 0.5  # land outlines are kept in half metres
 WALL, STEEL = 41, 44  # colours of the sides of bridges, as in src/render/beyond.ts
@@ -558,13 +558,16 @@ def tiles():
         ok = (c >= 0) & (r >= 0) & (c < plan_a.shape[1]) & (r < plan_a.shape[0])
         return np.where(ok, plan_a[r.clip(0, plan_a.shape[0] - 1), c.clip(0, plan_a.shape[1] - 1)], K.LAWN)
 
+    # A tile shows single houses only if it has all of them. Those that reach past the finely measured belt stay rows at any distance.
+    corners = lambda i, j: [shapely.Point(TX0 + (i + a) * T, TY1 - (j + b) * T) for a in (0, 1) for b in (0, 1)]  # noqa: E731
+    fine = {(i, j) for i in range(NTX) for j in range(NTY) if max(region.distance(p) for p in corners(i, j)) < BEYOND_NEAR + 250}
     near, wide, low = defaultdict(list), defaultdict(list), defaultdict(list)
     for b in S:
         c = b["poly"].centroid
         k = tuple(int(v) for v in tile_of(c.x, c.y))
         a = b["poly"].area
         b["ch"] = 65535
-        if b["near"]:
+        if k in fine:
             if b["h"] >= TALL or a >= 900:
                 wide[k].append(b)
             else:
@@ -586,12 +589,14 @@ def tiles():
     c2 = canopy("wide", BEYOND, 2.0)
     many = crowns(c2, BEYOND[0], BEYOND[3], 2.0, 2.8, 26, 1.5, 13)
     del c2
-    BAD = (K.HIGHWAY, K.LAKE, K.RIVER, K.POND, K.BALLAST)
+    BAD = (K.HIGHWAY, K.LAKE, K.RIVER, K.POND, K.BALLAST, K.DIRT)  # no trees there: gantries, masts, and what stood on a building site before it was cleared
     one, many = (A[~np.isin(where(A[:, 0], A[:, 1]), BAD)] for A in (one, many))
     many = many[many[:, 3] > 3.4]
     inn = shapely.contains_xy(region, one[:, 0], one[:, 1])
     log("trees", len(one), "on the map", int(inn.sum()), "(it has", len(load("props.pkl")["trees"]), "itself), height pct", np.percentile(one[:, 2], [5, 50, 95]).round(1), "radius", np.percentile(one[:, 3], [5, 50, 95]).round(1), "clumps", len(many), "height", np.percentile(many[:, 2], [5, 50, 95]).round(1), "radius", np.percentile(many[:, 3], [5, 50, 95]).round(1), f"{time.time() - T0:.0f}s")
-    one = one[~inn & (shapely.distance(region, shapely.points(one[:, :2])) < BEYOND_NEAR) & (one[:, 2] > 4.5) & (one[:, 3] > 1.0)]
+    one = one[~inn & (one[:, 2] > 4.5) & (one[:, 3] > 1.0)]
+    i, j = tile_of(one[:, 0], one[:, 1])
+    one = one[[(int(a), int(b)) in fine for a, b in zip(i, j)]]
     lit = lamps(osm)
     red = [(c.x, c.y, b["gmed"] + b["h"] + 2.5, 1) for b in S if b["h"] > 75 for c in [b["poly"].centroid]]  # aircraft lamps outside downtown, where the skyline has its own
     log("lamps", len(lit), "red ones", len(red))

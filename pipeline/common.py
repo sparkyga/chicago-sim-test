@@ -113,6 +113,7 @@ OUTER_HALF, OUTER_RES = 14000.0, 40.0  # coarse lake / land map around the city
 BEYOND = (-10240.0, -11264.0, 6144.0, 11264.0)
 BEYOND_NEAR = 2500.0  # this far past the detailed map every house stands by itself; farther out a row is one block
 HORIZON = 16384.0  # the ground goes on this far to all sides
+PLAN_BOX, PLAN_RES = (-6144.0, -6400.0, 4608.0, 6912.0), 4.0  # W, S, E, N and metres per cell of the fine ground plan around the map
 NEAR_BOX = (-6272.0, -6272.0, 4352.0, 6912.0)  # bounds of that belt and of downtown
 
 

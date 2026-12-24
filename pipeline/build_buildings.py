@@ -287,28 +287,33 @@ def main():
         cid[str(f["properties"]["bldg_id"]).split(".")[0]] = f
     B = []
     parts_osm = []
-    skip, skyline = Counter(), set()
+    skip, elsewhere, others = Counter(), set(), []  # city ids and outlines of what stands in the skyline or past the edge of the map
     for wid, g, t in osm["areas"]:
         if "building:part" in t and "building" not in t:
             parts_osm.append((one_poly(g), t))
             continue
         b = t.get("building")
-        if wid in HAND:  # stands in the skyline
-            skyline.add(str(t.get("chicago:building_id", "")).split(";")[0])
+        city_id = str(t.get("chicago:building_id", "")).split(";")[0]
+        if wid in HAND:
+            elsewhere.add(city_id)
             continue
         if b in (None, "no", "bridge", "construction") or t.get("location") == "underground":
             skip[str(b)] += b is not None
             continue
         p = one_poly(g)
-        if p is None or p.area < 6 or not region.intersects(p):
+        if p is None or p.area < 6:
+            continue
+        if not region.intersects(p):
+            elsewhere.add(city_id)
+            others.append(p)
             continue
         p = tidy(p)
         if p is None:
             continue
-        B.append(dict(src="osm", id=wid, poly=p, tags=t, cid=str(t.get("chicago:building_id", "")).split(";")[0]))
+        B.append(dict(src="osm", id=wid, poly=p, tags=t, cid=city_id))
     n_osm = len(B)
-    have = {b["cid"] for b in B if b["cid"]} | skyline
-    tree = shapely.STRtree([b["poly"] for b in B])
+    have = {b["cid"] for b in B if b["cid"]} | elsewhere
+    tree = shapely.STRtree([b["poly"] for b in B] + others)
     joined = 0
     for b in B:
         f = cid.get(b["cid"])
@@ -334,7 +339,7 @@ def main():
     vac = [g for _w, g, t in osm["areas"] if t.get("landuse") in ("construction", "brownfield", "greenfield") or t.get("amenity") == "parking" and "building" not in t]
     vtree = shapely.STRtree(vac)
     for p, prop, k in cp:
-        ov = sum(p.intersection(B[i]["poly"]).area for i in tree.query(p) if i < n_osm)
+        ov = sum(p.intersection(tree.geometries[i]).area for i in tree.query(p))
         if ov > 0.12 * p.area:
             continue
         c = p.representative_point()

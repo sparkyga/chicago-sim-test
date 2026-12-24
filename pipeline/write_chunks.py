@@ -17,7 +17,7 @@ import numpy as np
 import shapely
 from binfmt import pack
 from scipy import ndimage as ndi
-from common import CHUNK, CX0, CY1, LAT0, LON0, NCX, NCY, OUT, OUTER_HALF, OUTER_RES, PLAY, WORK, Grid, chunk_box, footprint, log
+from common import CHUNK, CX0, CY1, LAT0, LON0, NCX, NCY, OUT, OUTER_HALF, OUTER_RES, PLAN_BOX, PLAN_RES, PLAY, WORK, Grid, chunk_box, footprint, log
 
 STAGE = int(sys.argv[sys.argv.index("--stage") + 1]) if "--stage" in sys.argv else 4
 FLAT = STAGE == 1
@@ -361,6 +361,9 @@ def main():
         v = ((OUTER_HALF - CY1 + (r + 0.5) * 2) / OUTER_RES).astype(int)
         whole = small.copy()
         whole[r, c] = np.where(outer[np.clip(v, 0, len(outer) - 1), np.clip(u, 0, len(outer) - 1)] == 1, K.LAKE, 0)
+        if (WORK / "beyond_plan_a.npy").exists():  # the shore around the map as it is drawn, not in steps of 40 m
+            plan = np.load(WORK / "beyond_plan_a.npy")
+            whole[r, c] = np.where(plan[((PLAN_BOX[3] - CY1 + (r + 0.5) * 2) / PLAN_RES).astype(int), ((CX0 + (c + 0.5) * 2 - PLAN_BOX[0]) / PLAN_RES).astype(int)] == K.LAKE, K.LAKE, 0)
         ov["aux"] = aux_raster(whole, P["props"]).ravel()
     outer = np.load(WORK / "outer.npy")
     ov["outer"] = np.where(outer == 1, K.LAKE, K.CITY).astype(np.uint8).ravel()

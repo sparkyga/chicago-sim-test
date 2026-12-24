@@ -5,6 +5,8 @@ wide_*  2 m, all of BEYOND
   bmax  highest building return   omax  highest unclassified return   vmax  highest vegetation return
   gsum / gcnt  ground returns     bcnt  building returns
 dem8.npy  ground every 8 m in metres above the lake. Where the map itself has its finer terrain, that is used.
+
+usage: raster_beyond.py [--raster | --ground]    only the rasters, or only dem8.npy, which needs prepare_dem.py
 """
 import json
 import multiprocessing as mp
@@ -129,5 +131,6 @@ if __name__ == "__main__":
                 tot += n
                 log(f"band {i} {n / 1e6:.1f}M points {time.time() - t0:.0f}s")
         log(f"total {tot / 1e6:.0f}M points {time.time() - t0:.0f}s")
-    ground()
+    if "--raster" not in sys.argv:
+        ground()
     log(f"{time.time() - t0:.0f}s")

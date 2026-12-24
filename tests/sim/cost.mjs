@@ -14,7 +14,7 @@ function count() {
   game.stage.scene.traverseVisible((o) => {
     if (!(o.isMesh || o.isPoints) || !o.geometry?.attributes.position) return;
     if (o.frustumCulled && !F.intersectsObject(o)) return;
-    const g = o.geometry, all = g.index ? g.index.count : g.attributes.position.count, n = Math.max(0, Math.min(all, g.drawRange.start + g.drawRange.count) - g.drawRange.start), k = o.isInstancedMesh ? o.count : g.isInstancedBufferGeometry ? (g.instanceCount === Infinity ? g.attributes.tpos?.count ?? 1 : g.instanceCount) : 1;
+    const g = o.geometry, all = g.index ? g.index.count : g.attributes.position.count, n = Math.max(0, Math.min(all, g.drawRange.start + g.drawRange.count) - g.drawRange.start), k = o.isInstancedMesh ? o.count : g.isInstancedBufferGeometry ? (g.instanceCount === Infinity ? (g.attributes.tpos ?? g.attributes.at)?.count ?? 1 : g.instanceCount) : 1;
     if (!n || !k) return;
     const t = o.isPoints ? 0 : (n / 3) * k, name = `${[o.material].flat()[0].name || o.material.type}${o.isPoints ? ' points' : ''}`, b = by.get(name) ?? [0, 0];
     b[0] += t; b[1]++; by.set(name, b); tri += t; calls++;

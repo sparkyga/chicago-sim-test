@@ -1,20 +1,21 @@
 import * as THREE from 'three';
-import { blockMaterial, carPoints, lampPoints, landMaterial, setPlan, spanMaterial } from '../render/beyond';
+import { blockMaterial, carPoints, lampPoints, landMaterial, rowMaterial, setPlan, spanMaterial } from '../render/beyond';
 import { U } from '../render/materials';
-import type { BeyondTile, BlockGeo, PlanGeo } from './build/beyond';
+import type { BeyondTile, PlanGeo, RowGeo } from './build/beyond';
 import type { BoxGeo } from './build/buildings';
 import type { World } from './world';
 
 /** public/data/beyond/index.json, written by pipeline/build_beyond.py. */
 interface Index { tile: number; x0: number; z0: number; nx: number; nz: number; /** Tiles before the map begins, west and north. */ around: number; /** Column, row, offset and length in far.bin. */ far: [number, number, number, number][]; /** Column, row, bytes, houses. */ near: [number, number, number, number][] }
-/** One tile of the map or of the city around it, or four of them where it is far away. Its tall buildings are not in here. */
-interface Patch { x: number; z: number; half: number; solid: THREE.Mesh | null; /** How far the index goes for wide buildings, and with all rows. */ wide: number; all: number; crowns: THREE.Mesh | null; n: number; /** Tile of single houses, if there is one. */ url: string; own: Own | null; state: 'none' | 'asked' | 'there'; failed: number; /** The map has houses of its own here. */ mapped: boolean; /** Shows single houses now, not rows. */ single: boolean }
+interface Spot { x: number; z: number; half: number }
+/** One tile of the map or of the city around it, or four of them where it is far away: rows of houses and clumps of trees, and how many. */
+interface Patch extends Spot { rows: THREE.Mesh | null; nr: number; crowns: THREE.Mesh | null; nc: number; /** Tile of single houses, if there is one. */ url: string; own: Own | null; state: 'none' | 'asked' | 'there'; failed: number; /** The map has houses of its own here. */ mapped: boolean; /** Shows single houses now, not rows. */ single: boolean }
 interface Own { houses: THREE.Mesh; trees: THREE.Mesh | null; n: number }
 
 /** Distances in metres to the nearest side of a tile, for an eye in the street and one high up: single houses and trees to the first, rows
  *  and clumps to the second, from there on only what is tall. From the street other houses hide what is far away. */
 const FULL = { one: [900, 2200], rows: [2800, 7600] }, LITE = { one: [560, 1050], rows: [1500, 3400] };
-/** Tiles along each side of a piece of the city's tall buildings and lights. */
+/** Tiles along each side of a piece of the city's tall and wide buildings and lights. */
 const BIG = 4;
 const smooth = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
@@ -29,10 +30,12 @@ export class Beyond {
   /** Tells whoever draws a map that there is more to draw now. */
   onReady: (() => void)[] = [];
   private patches: Patch[] = [];
+  /** Tall and wide buildings in large pieces. Close enough all are drawn, farther out only the `tall` part of the index. */
+  private blocks: (Spot & { mesh: THREE.Mesh; tall: number })[] = [];
   private byTile = new Map<number, Patch>();
   /** Lamps and cars, drawn at night only. */
   private lights: THREE.Points[] = [];
-  private mat = { land: landMaterial(), block: blockMaterial(), span: spanMaterial(), lamp: lampPoints(), car: carPoints() };
+  private mat = { land: landMaterial(), block: blockMaterial(), row: rowMaterial(), span: spanMaterial(), lamp: lampPoints(), car: carPoints() };
   private busy = 0;
   private index: Index | null = null;
   private eye = new THREE.Vector3(1e9, 0, 0);
@@ -109,13 +112,19 @@ export class Beyond {
     this.world.around(true);
   }
 
-  /** Tall buildings and lights of a large piece of the city: there from any distance. */
+  /** Tall and wide buildings and lights of a large piece of the city. */
   private tall(x: number, z: number, r: BeyondTile) {
-    if (r.solid) this.add(new THREE.Mesh(solidGeometry(r.solid), this.mat.block), x, 0, z);
+    const half = (BIG / 2) * this.index!.tile;
+    if (r.solid) {
+      const { solid: b } = r, g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.BufferAttribute(b.pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(b.nrm, 4, true)); g.setAttribute('pcol', new THREE.BufferAttribute(b.pcol, 4, true)); g.setAttribute('fst', new THREE.BufferAttribute(b.fst, 2));
+      g.setIndex(new THREE.BufferAttribute(b.idx, 1));
+      this.blocks.push({ x, z, half, mesh: this.add(new THREE.Mesh(g, this.mat.block), x, 0, z), tall: b.tall });
+    }
     const points = (mat: THREE.ShaderMaterial, attrs: Record<string, [Float32Array, number]>) => {
       const g = new THREE.BufferGeometry(), o = new THREE.Points(g, mat);
       for (const [n, [v, k]] of Object.entries(attrs)) g.setAttribute(n, new THREE.BufferAttribute(v, k));
-      g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 10, 0), (BIG / 2) * this.index!.tile * 1.5);
+      g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 10, 0), half * 1.5);
       o.onBeforeRender = (q, _s, c) => { mat.uniforms.uScale.value = (q.getDrawingBufferSize(SIZE).y / 2) * c.projectionMatrix.elements[5]; };
       o.renderOrder = 4; o.visible = false;
       this.lights.push(this.add(o, x, 0, z));
@@ -125,9 +134,9 @@ export class Beyond {
   }
 
   private patch(x: number, z: number, half: number, r: BeyondTile | null, url: string, key: number, mapped: boolean) {
-    const p: Patch = { x, z, half, solid: null, wide: 0, all: 0, crowns: null, n: 0, url, own: null, state: 'none', failed: 0, mapped, single: false };
-    if (r?.solid) { p.solid = this.add(new THREE.Mesh(solidGeometry(r.solid), this.mat.block), x, 0, z); p.wide = r.solid.wide; p.all = r.solid.idx.length; }
-    if (r?.crowns) { p.crowns = this.add(this.world.farTreeMesh(r.crowns.pos, r.crowns.dat, half), x, 0, z); p.n = r.crowns.pos.length / 4; }
+    const p: Patch = { x, z, half, rows: null, nr: 0, crowns: null, nc: 0, url, own: null, state: 'none', failed: 0, mapped, single: false };
+    if (r?.rows) { p.rows = this.add(new THREE.Mesh(rowGeometry(r.rows, half), this.mat.row), x, 0, z); p.nr = r.rows.n; }
+    if (r?.crowns) { p.crowns = this.add(this.world.farTreeMesh(r.crowns.pos, r.crowns.dat, half), x, 0, z); p.nc = r.crowns.pos.length / 4; }
     this.patches.push(p);
     if (key >= 0) this.byTile.set(key, p);
     this.eye.x = 1e9; // look at everything again
@@ -140,7 +149,7 @@ export class Beyond {
   }
 
   private up = 0;
-  private at(p: Patch) { const e = this.eye; return Math.hypot(Math.max(0, Math.abs(e.x - p.x) - p.half), Math.max(0, Math.abs(e.z - p.z) - p.half)); }
+  private at(p: Spot) { const e = this.eye; return Math.hypot(Math.max(0, Math.abs(e.x - p.x) - p.half), Math.max(0, Math.abs(e.z - p.z) - p.half)); }
 
   /** Choose what is drawn for an eye at this place. Cheap enough for every frame; it only does something after a few metres. */
   see(eye: THREE.Vector3, up: number) {
@@ -154,9 +163,10 @@ export class Beyond {
         // Until its single houses are there a tile keeps its rows.
         p.single = here && (p.url ? !!own : p.mapped);
         if (own) { own.houses.visible = here; if (own.trees) { own.trees.visible = here; this.world.thin(own.trees.geometry as THREE.InstancedBufferGeometry, own.n * this.world.share(d + p.half), d + p.half); } }
-        if (p.solid) { const n = p.single ? p.wide : d < F ? p.wide + Math.ceil(((p.all - p.wide) / 30) * (1 - 0.55 * smooth(2500, 7000, d))) * 30 : 0; p.solid.visible = n > 0; p.solid.geometry.setDrawRange(0, n); } // the largest rows come first
-        if (p.crowns) { p.crowns.visible = !p.single && d < F; this.world.thin(p.crowns.geometry as THREE.InstancedBufferGeometry, p.n * (this.world.lite ? 0.6 : 1) * (1 - 0.7 * smooth(1800, 6000, d)), 1e9); } // the shader widens the rest
+        if (p.rows) { p.rows.visible = !p.single && d < F; (p.rows.geometry as THREE.InstancedBufferGeometry).instanceCount = Math.ceil(p.nr * (1 - 0.55 * smooth(2500, 7000, d))); } // the largest come first
+        if (p.crowns) { p.crowns.visible = !p.single && d < F; this.world.thin(p.crowns.geometry as THREE.InstancedBufferGeometry, p.nc * (this.world.lite ? 0.6 : 1) * (1 - 0.7 * smooth(1800, 6000, d)), 1e9); } // the shader widens the rest
       }
+      for (const b of this.blocks) { const n = this.at(b) < F ? Infinity : b.tall; b.mesh.visible = n > 0; b.mesh.geometry.setDrawRange(0, n); }
     }
     this.mat.lamp.uniforms.uFrom.value = this.mat.car.uniforms.uFrom.value = this.world.lite ? 230 : 480; // up to there the lamps and cars themselves can be seen
     for (const o of this.lights) o.visible = dark;
@@ -199,12 +209,21 @@ export function pieces(g: THREE.BufferGeometry, of: (corner: number) => number) 
 const SIZE = new THREE.Vector2();
 const size = (c: Uint8Array, box: number[]) => { const res = Math.sqrt((box[2] * box[3]) / c.length); return { res, w: Math.round(box[2] / res), h: Math.round(box[3] / res) }; };
 
-function solidGeometry(b: BlockGeo) {
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.BufferAttribute(b.pos, 3));
-  g.setAttribute('normal', new THREE.BufferAttribute(b.nrm, 4, true));
-  g.setAttribute('pcol', new THREE.BufferAttribute(b.pcol, 4, true));
-  g.setAttribute('fst', new THREE.BufferAttribute(b.fst, 2));
-  g.setIndex(new THREE.BufferAttribute(b.idx, 1));
+/** The box every row is drawn with: from -1 to 1 along and across, from 0 up to 1, without a floor. */
+const BOX = (() => {
+  const pos: number[] = [], nrm: number[] = [], idx: number[] = [];
+  for (const [n, c] of [[[1, 0, 0], [[1, 0, 1], [1, 0, -1], [1, 1, -1], [1, 1, 1]]], [[-1, 0, 0], [[-1, 0, -1], [-1, 0, 1], [-1, 1, 1], [-1, 1, -1]]], [[0, 0, 1], [[-1, 0, 1], [1, 0, 1], [1, 1, 1], [-1, 1, 1]]], [[0, 0, -1], [[1, 0, -1], [-1, 0, -1], [-1, 1, -1], [1, 1, -1]]], [[0, 1, 0], [[-1, 1, 1], [1, 1, 1], [1, 1, -1], [-1, 1, -1]]]]) {
+    const k = pos.length / 3;
+    for (const p of c as number[][]) { pos.push(...p); nrm.push(...(n as number[])); }
+    idx.push(k, k + 1, k + 2, k, k + 2, k + 3);
+  }
+  return { pos: new THREE.Float32BufferAttribute(pos, 3), nrm: new THREE.Float32BufferAttribute(nrm, 3), idx: new THREE.Uint16BufferAttribute(idx, 1) };
+})();
+function rowGeometry(r: RowGeo, half: number) {
+  const g = new THREE.InstancedBufferGeometry();
+  g.setAttribute('position', BOX.pos); g.setAttribute('normal', BOX.nrm); g.setIndex(BOX.idx);
+  g.setAttribute('at', new THREE.InstancedBufferAttribute(r.at, 4)); g.setAttribute('size', new THREE.InstancedBufferAttribute(r.size, 4));
+  g.setAttribute('wall', new THREE.InstancedBufferAttribute(r.wall, 4, true)); g.setAttribute('roof', new THREE.InstancedBufferAttribute(r.roof, 4, true)); g.setAttribute('kind', new THREE.InstancedBufferAttribute(r.kind, 1));
+  g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 8, 0), half * 1.45 + 60);
   return g;
 }
