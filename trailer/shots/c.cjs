@@ -73,7 +73,7 @@ module.exports = [
       this.spot = { ...r().grab.spot }; this.note(r().n, r().left, this.spot, r().me.x, r().me.z);
     },
     frame(t) { this.chase(true); const r = sim.game.hawk.peek().round; if (r.phase !== 'air' && !this.got) { this.got = t; this.note('in the glove', t, r.phase); } },
-    camera(t) { const g = this.spot, y = sim.player.y, [x, h, z, tx, th, tz] = this.way([[0, 0.9, 0.5, -4.3, -0.2, 2.9, 2], [1, 0.6, 0.55, -3.8, -0.1, 2.4, 2], [2.4, 0.1, 0.7, -3.3, 0, 1.7, 2]], t); this.see([g.x + x, y + h, g.z + z], [g.x + tx, y + th, g.z + tz], 58); } },
+    camera(t) { const g = this.spot, y = sim.player.y, [x, h, z, tx, th, tz] = this.way([[0, 0.8, 0.5, -3.9, -0.1, 2.8, 2], [1, 0.55, 0.55, -3.4, 0, 2.3, 2], [2.4, 0.1, 0.7, -2.9, 0.1, 1.7, 2]], t); this.see([g.x + x, y + h, g.z + z], [g.x + tx, y + th, g.z + tz], 58); } },
 
   { ...play, id: '604-strike', date: '2026-06-20T17:20:00-05:00',
     async setup() {
@@ -104,10 +104,10 @@ module.exports = [
       const { Keys } = await import('/tests/sim/rackets.mjs');
       await R.go(568, -3370.7, 0); await this.luck(67); let T, Y; for (const m of sim.game.sites.live.get('courts:29').root.children) if (m.userData.tennis) { T = m.userData.tennis; Y = m.userData.court; }
       this.T = T; T.start(Y, Y.courts[0], 'hit'); await this.run(0.4); this.key = new Keys({ input: sim.input }, 'very good', this.dice(4));
-      await this.till(() => T.rally.phase === 'live' && T.rally.n >= 2, () => this.key.frame(T, 1 / 30)); await this.run(0.75, () => this.key.frame(T, 1 / 30)); /* their ball is on its way back */ this.F = T.frame; this.note(T.rally.phase, T.rally.n);
+      await this.till(() => T.rally.phase === 'live' && T.rally.n >= 2, () => this.key.frame(T, 1 / 30)); await this.run(1.0, () => this.key.frame(T, 1 / 30)); /* their ball is on its way back */ this.F = T.frame; this.note(T.rally.phase, T.rally.n);
     },
     frame(t) { this.key.frame(this.T, 1 / 30); const n = this.T.rally.n; if (n !== this.n) { this.n = n; this.note('stroke', n, t); } },
-    camera(t) { const F = this.F, y = sim.player.y, w = (u, v, h) => { const [x, z] = F.world(u, v); return [x, y + h, z]; }, [u, v, h] = this.way([[0, -15.6, 3.3, 0.8], [1.9, -14.6, 2.7, 0.9]], t); this.see(w(u, v, h), w(-6, -1.2, 1.25), 46); } },
+    camera(t) { const F = this.F, y = sim.player.y, w = (u, v, h) => { const [x, z] = F.world(u, v); return [x, y + h, z]; }, [u, v, h] = this.way([[0, -15.6, 3.3, 0.8], [1.9, -14.6, 2.7, 0.9]], t); this.see(w(u, v, h), w(-6, -2.2, 1.25), 46); } },
 
   { ...play, id: '608-volley', date: '2026-06-20T18:10:00-05:00',
     async setup() {
