@@ -18,6 +18,7 @@ import * as S from './exteriors/statues';
 import { endWalls, UNDER } from './exteriors/trail';
 import * as W from './exteriors/west';
 import { corner, sheffield, waveland } from './exteriors/rooftops';
+import { southport } from './exteriors/southport';
 import { clarkAddison, clarkNorth } from './exteriors/taverns';
 import { lowerFar, offices, plazaSigns, sportsbook, zachary } from './exteriors/wrigleyville';
 
@@ -75,7 +76,10 @@ export function exteriors(g: Game) {
   group(g, 'waveland-east', -395, -3245, 'chunk', corner);
   group(g, 'sheffield', -336, -3125, 'chunk', sheffield);
   group(g, 'sluggers', -513, -2956, 200, R.sluggers);
-  group(g, 'southport', -1157, -3360, 180, L.mercury);
+  // Southport Avenue on both sides of the Music Box, which has a file of its own.
+  for (const [x, z] of [[-1145, -3325], [-1140, -3338], [-1140, -3360], [-1148, -3380], [-1148, -3387], [-1148, -3395], [-1145, -3242], [-1140, -3253]]) g.world.cut(x, z);
+  g.world.clearing([[-1167, -3399], [-1157, -3399], [-1155.5, -3322], [-1166, -3322]], { furniture: false, cars: false }); g.world.clearing([[-1165, -3260], [-1155, -3260], [-1155, -3239], [-1165, -3239]], { furniture: false, cars: false });
+  group(g, 'southport', -1150, -3340, 'chunk', southport);
   group(g, 'vic', -330, -2168, 180, L.vic);
   group(g, 'briar', 74, -2099, 190, L.briar);
   group(g, 'schubas', -1120, -2184, 180, L.schubas);

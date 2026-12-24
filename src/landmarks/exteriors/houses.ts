@@ -1,6 +1,6 @@
 import { M } from '../../game/art';
 import type { Shape } from '../../world/build/shape';
-import { each, mine, win, type Win } from './facade';
+import { curtain, each, mine, win, type Win } from './facade';
 import { box, write, type Draw, type Kit, type Place } from './kit';
 import { flat, type XZ } from './roofs';
 
@@ -10,7 +10,7 @@ const B = M.BRICK, CUT = M.CONCRETE, G = M.GLASS;
 export const LIME = 0xd2c7ae, IRON = 0x23262a, DARK = 0x2a2624, COMMON = 0x9b8676;
 export const rnd = (n: number) => { const v = Math.sin(n * 12.9898 + 4.1) * 43758.5453; return v - Math.floor(v); };
 
-export interface House { ring: XZ[]; y: number; h: number; wall: number; side?: number; code?: number; parapet?: number; roof?: number; /** Which way the streets are. */ to: XZ | XZ[]; coping?: number }
+export interface House { ring: XZ[]; y: number; h: number; wall: number; side?: number; code?: number; parapet?: number; roof?: number; /** Which way the streets are. */ to: XZ | XZ[]; coping?: number; /** Outlines that stop people, where that is not the whole house: recesses one can step into. */ solid?: XZ[][] }
 /** A house from its outline: plain brick with a few windows at the sides and the back, `front` for every wall that looks at the street. The roof is a floor, the parapet a fence. */
 export function house(k: Kit, o: House, front: (S: Shape, l: number, i: number, p: Place) => void) {
   const { ring, h, wall, side = COMMON, code = B, parapet = 0.9, roof = 0x9d978b, coping = LIME } = o, to = (typeof o.to[0] === 'number' ? [o.to] : o.to) as XZ[], n = ring.length;
@@ -21,7 +21,7 @@ export function house(k: Kit, o: House, front: (S: Shape, l: number, i: number, 
     q(-0.24, T, h, street ? wall : side, code, -1); S.box(-0.12, h + 0.04, 0, 0.36, 0.1, l, coping, CUT);
     p.fence(...edge(r, i), T - 0.2, h + 0.05);
   });
-  flat(p.draw, r, T, roof, CUT); p.block(r, -1, T);
+  flat(p.draw, r, T, roof, CUT); for (const q of o.solid ?? [ring]) p.block(mine(p, q), -1, T);
   return { p, r, T };
 }
 /** A window for walls nobody comes close to: flat, ten triangles. */
@@ -59,3 +59,18 @@ export function edgeOf(p: Place, q: XZ[], i = 0) { const r = mine(p, q), a = r[i
 
 /** Stone steps up to a door, from the street wall outwards. */
 export function stoop(p: Place, S: Shape, z: number, w: number, y: number, color = LIME, x = 0) { const n = Math.round(y / 0.18); for (let i = 0; i < n; i++) { const h = y - (i * y) / n; S.box(x + 0.3 + i * 0.28 + (i ? 0.16 : 0), h / 2 - 0.2, z, i ? 0.28 : 0.6, h + 0.4, w, color, CUT, 'kb'); } p.bump(x, x + 0.6, z - w / 2, z + w / 2, -0.5, y); }
+/** A shop between z0 and z1 of a front, up to `top`: panel, glass in slim bars, a door, a name board, an awning if it has a cloth. */
+export interface Shop { z: [number, number]; name?: string; fg?: string; bg?: string; frame?: number; cloth?: number | [number, number]; door?: number; top?: number; font?: string; seed?: number }
+export function shop(p: Place, S: Shape, o: Shop) {
+  const { z: [a, b], name, fg = '#f4ecd8', bg = '#24282a', frame = DARK, cloth, top = 3.9, seed = 1 } = o, w = b - a, m = (a + b) / 2, door = o.door ?? a + 0.85, L = 0.55, H = top - 0.95;
+  S.quad([0.02, -0.6, b], [0.02, -0.6, a], [0.02, top, a], [0.02, top, b], frame);
+  const pane = (u: number, v: number) => { if (v - u < 0.5) return; const n = Math.max(1, Math.round((v - u) / 1.35)); curtain(S, 0.05, L, H, u, v, n, 1, { glass: 0x3b464a, bar: frame, lit: 0.95, seed }); for (let i = 0; i < n * 2; i++) { const e = u + ((v - u) * (i + 0.5)) / (n * 2), h = 0.22 + rnd(seed * 7 + i) * 0.5; S.quad([0.075, L + 0.06, e + 0.2], [0.075, L + 0.06, e - 0.2], [0.075, L + h, e - 0.2], [0.075, L + h, e + 0.2], [0xb9674a, 0xd8c39a, 0x4f7d86, 0x8a9a5b, 0xc79a3e][Math.floor(rnd(seed * 3 + i * 5) * 5)]); } };
+  pane(a + 0.18, door - 0.62); pane(door + 0.62, b - 0.18); win(S, 0.03, 0.04, door, 0.98, H - 0.1, { cols: 1, rows: 1, frame, sill: false, lit: true });
+  if (name) { S.box(0.12, top - 0.42, m, 0.26, 0.74, w, parseInt(bg.slice(1), 16), 0, 'k'); words(p, name, 0.265, top - 0.42, m, Math.min(w - 0.4, name.length * 0.42 + 0.9), 0.56, fg, bg, { font: o.font }); }
+  if (cloth !== undefined) { const [c, e] = Array.isArray(cloth) ? cloth : [cloth, cloth], n = c === e ? 1 : Math.max(4, Math.round(w / 0.5)), T = p.thin, y = top - 0.85; for (let i = 0; i < n; i++) { const u = a + (w * i) / n, v = a + (w * (i + 1)) / n, k = i % 2 ? e : c; T.quad([0.1, y + 0.05, v], [1.25, y - 0.62, v], [1.25, y - 0.62, u], [0.1, y + 0.05, u], k, M.FABRIC); T.quad([1.25, y - 0.86, v], [1.25, y - 0.86, u], [1.25, y - 0.62, u], [1.25, y - 0.62, v], k, M.FABRIC); } for (const e2 of [a, b]) T.quad([0.1, y + 0.05, e2], [0.1, y - 0.62, e2], [1.25, y - 0.62, e2], [1.25, y - 0.62, e2], c, M.FABRIC); }
+}
+/** A bay window on the wall from a to b (map corners): from t0 to t1 along it, `d` deep, y0 to y1. `each` side gets its own windows. */
+export function bay(p: Place, a: XZ, b: XZ, t0: number, t1: number, d: number, y0: number, y1: number, wall: number, front: (S: Shape, l: number, i: number) => void, o: { code?: number; cap?: number } = {}) {
+  const { code = B, cap = LIME } = o, l = Math.hypot(b[0] - a[0], b[1] - a[1]), n: XZ = [-(b[1] - a[1]) / l, (b[0] - a[0]) / l], s = d / l, at = (t: number, e: number): XZ => [a[0] + (b[0] - a[0]) * t + n[0] * e, a[1] + (b[1] - a[1]) * t + n[1] * e], r = mine(p, [at(t0, 0), at(t0 + s * 0.8, d), at(t1 - s * 0.8, d), at(t1, 0)]);
+  each(p, r, (S, w, i) => { if (i > 2) return; S.quad([0, y0, w / 2], [0, y0, -w / 2], [0, y1, -w / 2], [0, y1, w / 2], wall, code); front(S, w, i); S.box(0.08, y1, 0, 0.3, 0.2, w + 0.1, cap, CUT, 'k'); }); flat(p.frame().draw, r, y1 + 0.08, cap); flat(p.draw, r, y0, cap); p.block(r, y0, y1);
+}
