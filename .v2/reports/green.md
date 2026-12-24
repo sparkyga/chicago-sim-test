@@ -1,12 +1,12 @@
 # Green: trees, gardens, parks, snow and the ground
 
-Branch `claude/v2-green`, common branch merged. The spots and seasons are those of the handover, plus 18 new ones (58 in all, `.v2/tools/green/spots.json`).
+Branch `claude/v2-green`, common branch merged. The spots and seasons are those of the handover, plus 18 new ones (58 in all, `.v2/tools/green/spots.json`). Pictures: `green-streets.jpg` and `green-parks.jpg` (V1 beside now), `green-year.jpg` (South Pond in four seasons).
 
 ## What there is, and where
 
 - **Trees** (`src/render/species.ts`, `grove.ts`, `leaves.ts`, `noise.ts`). Twelve species, two shapes each: elm, maple, oak, honey locust, pear, ginkgo, cottonwood, willow, crab apple, hawthorn, spruce, pine. Limbs in three orders, twigs, crowns of 14 clumps with gaps, single leaves up to
   about 35 m, needles and branch tips on spruces. One table says how each species looks on every day: buds, blossom, green, fall colors, what stays on in winter. All trees of the detailed map take four draw calls and up to six for shadows. Four shapes by distance (60, 130, 230 m) that turn into each other.
-  The same species and shade from near and from afar: 8,811 of 8,812 trees checked agree.
+  A trunk never stands on the walk to a door, and a spruce beside one has no low boughs. The same species and shade from near and from afar: 8,800 of 8,801 trees checked agree.
 - **Ground** (`turf.ts`, `src/world/build/cover.ts`, `plan.ts`). Lawns with dry, lush, worn and shaded patches, soil round trunks and along walls, mown bands on fields and in parks, soft borders between lawn, prairie and woods, clover and dandelions, fallen leaves, footprints and a line of weed on the beach, earthy pond banks, colors by season.
 - **Snow** (`drift.ts`, `turf.ts`). By surface: streets with tracks, salted, half shoveled and trodden walks, a blanket with thickness over soft ground, walks cut into it, plowed banks at the curb, less of it in the sun and more behind houses when it thaws. Depth comes from the live report.
 - **Ice** (`rimIce` in `materials.ts`, `U.uIce`). From the middle of December to the first week of March along the lake shore and the banks of ponds, with pancakes that float before it. The walkable ice of `landmarks/ice.ts` is untouched.
@@ -14,11 +14,29 @@ Branch `claude/v2-green`, common branch merged. The spots and seasons are those 
   trampoline, swings, shed, doghouse, laundry, pool, fire pit; low fences, flowers or stones round street trees; pumpkins in October, snowmen in deep snow, lights in the hedges from the end of November to January 5.
 - **Small plants** (`src/world/build/sprigs.ts`, `src/render/sprigs.ts`). Twenty kinds in one draw call: tufts, clover, weeds in cracks, prairie grass and flowers, cattails, water lilies, beach grass, undergrowth, tulips to mums in beds, hostas, daisies, ornamental grass, vegetables, loose leaves, raked piles of leaves in October and November.
 - **Mapped gardens** (`pipeline/build_green.py`, `public/data/green.bin`, 18 KB): 431 gardens, among them 12 community gardens with raised beds and 2 farms, 22 hedges, 77 picnic tables, planters and shrubs.
-- The lights in the zoo's trees had been dead since V1 (they needed a tree model that was gone). They work again.
+- The lights in the zoo's trees did not show any more. They work again.
 
 ## Numbers
 
-@@NUMBERS@@
+Against V1, "Far", 58 spots each, 640x360, shadows included (`look.cjs`):
+
+| | July | October | January with snow | May | July night | Christmas |
+|---|---|---|---|---|---|---|
+| triangles, mean | ×0.93 | ×0.96 | ×0.72 | ×0.60 | ×1.03 | ×0.71 |
+| triangles, worst | ×1.02 | ×1.05 | ×0.87 | ×0.78 | ×1.11 | ×0.86 |
+| draw calls, mean | -1.6 | -1.6 | +2.8 | -10.4 | +2.8 | +0.6 |
+| draw calls, worst | +11 | +11 | +15 | +2 | +7 | +13 |
+
+- Phone settings, ten dense views: triangles ×0.99 in July (worst ×1.04), ×0.84 in snow; calls -1.1 and +2.6 on average, +10 at worst. The worst cases come from the snow blanket, one call for each block close by.
+- **Loading is slower.** A block takes 164 to 217 ms in the browser here (three workers, no graphics card), 7 to 34 ms in V1. Around a new place that is 1.5 to 2.7 s instead of 0.6 to 1.0 s. It happens in the workers, nothing stutters.
+- Main thread: 0.13 ms a frame on average for 8,200 trees and all yards and plants (Node), 4 to 8 ms every 7 m when the trees are sorted again.
+- Memory: about 28 MB for the yards and 6 MB for the small plants of 26 blocks.
+- When detail changes, at most 0.18 % of the picture jumps (`pop.cjs`, two streets, three seasons); small plants and yards 0.
+- Suites: `tsc`, data 8 of 8 (one of them new, for `green.bin`), new `tests/sim/green.sim.mjs` 12 of 12 and `tests/browser/green.cjs` 14 of 14. Browser suites near the change: terrain, gpu, walk, places, animals, street, exteriors, trains-clear and phone passed; terrain, trains-clear and phone again after the last merge. A production build works. Headless: 46 suites on the merged state, 44 passed at once.
+  - `street` failed while browsers ran beside it ("nobody runs a red light", once "wheels are on the ground") and passes alone, 10 of 10, twice. Blocks take longer to build now, so on a busy machine they can arrive in the middle of a drive.
+  - `animals` 27 of 28: "a rabbit runs 0 m away". The common branch without my work (`3726999`) fails the same check: there is no rabbit at that spot.
+  - `zoo-budget` (browser) hangs close to its limit since the new figures: 110,000 to 127,000 of 120,000 triangles at the farm from run to run, 106,000 on the common branch, with the number of visitors.
+- `zoo-walls` now tests the real shape of every tree. It found one oak that reached into the lion house; that tree is felled. `sketch.mjs` draws trees again.
 
 ## Decided
 
@@ -42,9 +60,10 @@ Branch `claude/v2-green`, common branch merged. The spots and seasons are those 
 ## What others must know
 
 - **houses**: `steps` (six numbers a flight) and `posts` go into `buildYards`. If doors move, yards follow. `doorU` is imported in `yards.ts`. Pumpkins stand on stoops here too, on a third of them: one of us should drop them. For window boxes, a list of places (x, y, z, angle, width) is enough: `Plot.box` for the box and `S.sow(…, Q.POTTED, …)` for the flowers.
-- **light**: `water()` calls `rimIce()` at its end; `uIce` is in the common uniforms. Keep that line when water changes. The fourth byte of the 4 m cells (`uAux`) now holds the distance to the bank of a pond.
+- **light**: `water()` calls `rimIce()` at its end; `uIce` is in the common uniforms. Keep that line when water changes. In ponds the second byte of the 4 m cells (`uAux`, `world.shore`) now says how far the bank is; it was 0 there.
 - **landmarks-park**: the Lily Pool draws its own lilies on its branch. Mine grow there as well until that place has a `clearing`.
-- **free**: yards bring 1.75 m board fences and garden sheds. `tests/sim/green.sim.mjs` tries 320 lawns for a way out.
+- **free**: yards bring 1.75 m board fences and garden sheds. `tests/sim/green.sim.mjs` tries about 300 lawns for a way out.
+- **merging**: all of this hangs in `src/world/green.ts` and `src/world/build/grow.ts`; `world.ts` and `worker.ts` have few lines for it. Branches that still build trees with `Spread`, `treeMaterial` or `LITE.trees` (houses, street, beyond) take my side there. `zoo/lights.ts` is new, take mine.
 - **everybody**: `treeGeometry` and `bareTreeGeometry` are gone. `world.grove.kinds(key)`, `tones(key)` and `boughs()` replace them. `docs/building.md` says how.
 
 ## Tools
