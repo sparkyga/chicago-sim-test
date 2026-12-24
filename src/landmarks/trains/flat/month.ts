@@ -50,6 +50,8 @@ export interface Month {
   seated?(seat: number, s: Scene): void;
   /** The player has got off. */
   left?(s: Scene, halt: string, last: boolean): void;
+  /** How things stand, for the suites. */
+  peek?(): Record<string, unknown>;
   dispose(): void;
 }
 

@@ -20,3 +20,16 @@ export class Worn {
   update(people: People) { for (const w of this.list) { if (w.p.hidden || !people.bone(w.p, w.bone, M)) this.mesh.setMatrixAt(w.id, NONE); else { w.also?.(M); this.mesh.setMatrixAt(w.id, M); } } }
   dispose() { this.mesh.dispose(); }
 }
+
+/** Loose things of one month in one draw call: they get their places as objects do, and `done` sends them. */
+export class Loose {
+  readonly mesh: THREE.BatchedMesh; readonly list: THREE.Object3D[] = [];
+  constructor(shapes: Shape[]) {
+    const geos = shapes.map((S) => { const g = geometry(S.done()); g.setIndex(new THREE.BufferAttribute(new Uint32Array(g.index!.array), 1)); return g; });
+    this.mesh = new THREE.BatchedMesh(shapes.length, geos.reduce((a, g) => a + g.attributes.position.count, 0), geos.reduce((a, g) => a + g.index!.count, 0), CLEAN);
+    for (const g of geos) { this.mesh.addInstance(this.mesh.addGeometry(g)); this.list.push(new THREE.Object3D()); g.dispose(); }
+    this.mesh.frustumCulled = false; this.mesh.perObjectFrustumCulled = false; this.mesh.sortObjects = false; this.mesh.castShadow = this.mesh.receiveShadow = true;
+  }
+  done() { this.list.forEach((o, i) => { if (o.visible) { o.updateMatrix(); this.mesh.setMatrixAt(i, o.matrix); } else this.mesh.setMatrixAt(i, NONE); }); }
+  dispose() { this.mesh.dispose(); }
+}

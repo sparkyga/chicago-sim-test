@@ -1,0 +1,36 @@
+// Not in service, what there is to do on it: the bell, the rod, the pool, one bar of a waltz, a lawn, and where the sleigh goes.
+import { pause, suite } from './boot.mjs';
+import { at, C, DAY, dt, errors, flat, g, H, L, meet, R, ride, s, time } from './flatcarkit.mjs';
+
+const t = suite('flatcar-months');
+// ---- what there is to do ----
+const peek = () => flat.now.rig.month.peek(), press = (k) => { s.input.set(k, true); s.frame(dt); s.input.set(k, false); };
+/** Aboard at a stop, seconds after it, on a seat or on the feet. */
+const sitDown = async (m, h, seat) => { time(at(m, DAY[m], 19)); await meet(h); s.tap('KeyE'); ride(0.2); if (seat >= 0) R.take(seat); };
+{ // the bell
+  await sitDown(12, 6, 0); for (let k = 0; k < 400 && !(R.trip.tr.halt < 0 && L.next(R.trip.tr.t) === 7 && H[7].from - R.trip.tr.t < 11); k++) { ride(0.2); if (k % 5 === 0) await pause(); } if (g.asks) { g.answer(0); await pause(); }
+  const was = C.hail; press('KeyE'); ride(5.5); const w = C.walkers.filter((q) => q.state === 'wait'), wave = [...C.cast.values()].filter((c) => c.p.look === C.hail).length;
+  t.ok(!was && C.hail && peek().bell, `the bell is heard on the platform: ${wave} of ${w.length} who wait there look`); R.end(); ride(0.2); t.ok(!C.hail || !g.act, 'and no longer when one has gone');
+}
+{ // the rod: whoever pulls when it bites gets everything, and the trout at Armitage
+  await sitDown(1, 7, 0); let n = 0; for (let k = 0; k < 1500 && R.trip && peek().caught.length < 4; k++) { if (peek().bite) { n++; press('KeyE'); } ride(0.1); if (k % 8 === 0) await pause(); }
+  const c = R.trip ? peek().caught : []; t.ok(c.includes('trout') && c.length >= 2 && n >= 2, `fishing through the floor: ${c.join(', ')} with ${n} pulls`); R.end();
+}
+{ // the pool leans outward in the curves before Sedgwick and comes back, and is empty at the end
+  await sitDown(7, 8, 0); let lo = 0, hi = 0, bad = 0; for (let k = 0; k < 1700 && R.trip; k++) { ride(0.1); if (k % 8 === 0) await pause(); if (!R.trip) break; const p = peek(); lo = Math.min(lo, p.tilt); hi = Math.max(hi, p.tilt); if (p.floats.some((z) => Math.abs(z) > 0.72) || !Number.isFinite(p.tilt)) bad++; }
+  ride(3); t.ok(lo < -0.15 && hi > 0.15 && !bad && peek().level < 0.1, `the pool tips by ${(Math.atan(-lo) * 57.3).toFixed(0)} and ${(Math.atan(hi) * 57.3).toFixed(0)} degrees, nobody goes over the edge, and at the last stop it is empty`);
+}
+{ // one bar for the twelfth chair: they wait for it, and go on by themselves after a while
+  await sitDown(10, 8, 0); ride(12); let held = 0, gaze = 0, b = 0; const until = async (f) => { for (let k = 0; k < 900 && !f(); k++) { ride(0.1); if (k % 8 === 0) await pause(); held = Math.max(held, peek().held); gaze = Math.max(gaze, peek().gaze); } };
+  await until(() => peek().beat > 89 && peek().beat < 92.9); await until(() => peek().beat > 93.2 || peek().beat < 20); const slow = held; await until(() => peek().beat < 3); await until(() => peek().beat > 90.3); held = 0; press('KeyE'); const hit = peek().struck; await until(() => (b = peek().beat) > 93.4 || b < 20);
+  t.ok(slow > 3 && slow < 4 && gaze > 0.8 && hit && held < 0.1, `eleven people wait ${slow.toFixed(1)} s for the triangle and look up; when it comes in time they do not have to`); if (R.trip) R.end();
+}
+{ // he is done at Armitage, and turns round
+  await sitDown(5, 7, -1); R.trip.x = -5.6; R.trip.z = 0; for (let k = 0; k < 1200 && R.trip.tr.t < H[8].from + 8; k++) { ride(0.1); if (k % 8 === 0) await pause(); } const p = peek(); t.ok(R.trip && p.x > 4.2, `the lawn is done at Armitage: he stands at ${p.x.toFixed(1)}`); R.end();
+}
+{ // the sleigh: it goes up when the train has left the last stop
+  time(at(12, 10, 19)); await meet(9, 12); ride(12); const y0 = peek().y, e = []; for (let k = 0; k < 6; k++) { ride(2); e.push(Math.round(peek().y - y0)); } ride(24); t.ok(e[5] > 14 && !peek().flying, `after Sedgwick the sleigh leaves the train: ${e.join(' ')} m up, and is gone in the end`);
+}
+
+t.ok(!errors.length, `no errors ${errors.slice(0, 3).join(' / ')}`);
+t.done();

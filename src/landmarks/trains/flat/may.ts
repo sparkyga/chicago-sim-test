@@ -120,6 +120,7 @@ export function may(g: Game): Month {
       if (go > 0.4 && Math.random() < dt * 26) { V.set(v.x + cos(v.a) * 0.95, FLOOR + 0.16, v.z - sin(v.a) * 0.95 + (Math.random() - 0.5) * 0.4).applyMatrix4(s.m); const k = cos(s.q.a) * s.tr.v * 0.75, l = -sin(s.q.a) * s.tr.v * 0.75; g.fx.add(V.x, V.y, V.z, k + (Math.random() - 0.5), 0.9 + Math.random() * 0.7, l + (Math.random() - 0.5), 0.8, 0.035, Math.random() < 0.5 ? 0x7fb43c : 0x5f9a30, 0.95, 0, 5); }
       const near = s.trip ? max(0.25, 1 - hypot(s.me.x - v.x, s.me.z - v.z) / 9) : audio.near(s.q.x, s.q.z, 45); if (go > 0.2 && (click -= dt) < 0) { click = 0.07; audio.hiss(3400 + 500 * Math.random(), 1.6, 0.016 * near, 0.045); audio.hiss(1250, 2.4, 0.012 * near, 0.03); }
     },
+    peek: () => ({ x: pos0, z: pos1, t: mt }),
     dispose: () => { people.dispose(); worn.dispose(); push.g.traverse((o) => { if (o instanceof THREE.Mesh) o.geometry.dispose(); }); },
   };
 }

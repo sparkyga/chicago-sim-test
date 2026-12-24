@@ -1,23 +1,10 @@
 // Not in service: which train it is, getting on and off at every stop, the ride to Sedgwick, everything that cuts it short, and that the rest of the L goes on as ever.
-import { boot, pause, suite, THREE } from './boot.mjs';
+import { pause, suite } from './boot.mjs';
 import { MONTHS, monthOf } from '../../src/landmarks/trains/flatcar.ts';
 import { shut } from '../../src/landmarks/trains/fleet.ts';
+import { at, clock, DAY, errors, F, flat, g, H, L, left, meet, mine, onPlat, P, R, ride, RUN, s, st, store, T, time, C, dt } from './flatcarkit.mjs';
 
-const t = suite('flatcar'), at = (month, day, h, m = 0) => new Date(Date.UTC(2026, month - 1, day, h + (month > 3 && month < 11 ? 5 : 6), m)), DAY = { 12: 10, 1: 20, 5: 4, 7: 1, 10: 20, 11: 26, 6: 12 };
-const s = await boot({ settings: { life: 1 } }), { player: P, game: g, store } = s, T = g.trains, F = T.fleet, L = T.lines[1], H = L.halts, R = T.ride, C = T.crowd, dt = 1 / 30; let RUN = 400;
-const flat = T.flat, errors = []; { const was = console.error; console.error = (...a) => { errors.push(a.map(String).join(' ').slice(0, 200)); was(...a); }; }
-const time = (d) => { s.conditions.time = d; s.run(0.6, undefined, dt); }, clock = (sec, run = RUN) => { F.clock = L.phase + run * T.HEADWAY + sec; };
-const mine = () => F.list.find((tr) => tr.line === L && tr.run === RUN), st = (id) => T.stations.find((q) => q.plan.id === id);
-/** On the platform in front of the gate of the flatcar, `after` seconds after it has come to a stand. */
-const meet = async (h, after = 2) => {
-  if (R.trip) R.end(); RUN += 4; /* one that nobody has stood in the way of */ const id = H[h].id, S = st(id);
-  await s.go(...S.world(...S.plan.door)); for (let i = 0; i < 200 && !g.sites.live.has(`station:${id}:near`); i++) { s.frame(dt); if (i % 20 === 0) await pause(); }
-  clock(H[h].from + after); s.input.active = true; F.update(0); const tr = mine(), q = {}; L.car(F.constructor.carAt(tr, tr.flat < 0 ? 2 : tr.flat), q);
-  const c = Math.cos(q.a), n = Math.sin(q.a), z = 2.2 * tr.side; P.x = q.x + 3.55 * c + z * n; P.z = q.z - 3.55 * n + z * c; P.y = q.y + 1.12; P.vx = P.vy = P.vz = 0; P.yaw = q.a - Math.PI / 2 + (Math.PI / 2) * tr.side; g.prompts.only = null;
-  s.run(0.1, undefined, dt); return tr;
-};
-const ride = (sec) => s.run(sec, undefined, dt), left = () => { const w = flat.now.rig?.month.world, b = g.stage.scene.children.filter((o) => o.name === 'flatcar').length; return { b, w: !!w }; };
-const onPlat = (id) => { const S = st(id), [x, z] = S.local(P.x, P.z), q = S.on(x, z); return !!q && Math.abs(P.y - S.height(q, x, z)) < 0.1; };
+const t = suite('flatcar');
 
 // ---- which train it is ----
 time(at(12, 10, 19));
@@ -49,7 +36,7 @@ t.ok(on === H.length - 1 && off === on && dark === 2 * on, `on and off again at 
 // ---- the whole ride, in every month ----
 for (const m of Object.keys(MONTHS).map(Number)) {
   store.data.quests.flatcar = 0; delete store.data.counts[`flatcar:${m}`]; time(at(m, DAY[m], 19)); s.said.length = 0;
-  await meet(m === 12 ? 4 : 7); s.tap('KeyE'); ride(0.2); const deck = R.trip?.deck; if (!deck) { t.ok(false, `${m}: aboard`); continue; }
+  await meet(m === 12 ? 4 : m === 1 ? 7 : 8); s.tap('KeyE'); ride(0.2); const deck = R.trip?.deck; if (!deck) { t.ok(false, `${m}: aboard`); continue; }
   // Somebody who walks around, sits down, gets up, looks around and presses everything there is, all the way.
   const r = ((k) => () => (k = (k * 16807) % 2147483647) / 2147483647)(m * 77 + 5); let out = 0, sat = 0, did = 0, steps = 0, nan = 0, asked = 0;
   for (let k = 0; k < 4400 && R.trip; k++) {
@@ -94,5 +81,4 @@ for (const m of Object.keys(MONTHS).map(Number)) {
   t.ok(tri < 25000 && calls <= 12 && ms < 1, `month ${m}: ${Math.round(tri)} triangles in ${calls} draw calls, ${ms.toFixed(2)} ms a frame`);
 }
 t.ok(!errors.length, `no errors ${errors.slice(0, 3).join(' / ')}`);
-void THREE;
 t.done();

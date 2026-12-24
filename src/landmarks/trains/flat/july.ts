@@ -11,7 +11,7 @@ import { SIT } from '../ride';
 import { rides } from './deck';
 import { abs, clamp, cos, ease, hypot, lane, lead, max, min, mix, PI, sin, span, speaker } from './kit';
 import { place, type Month, type Scene } from './month';
-import { Worn } from './worn';
+import { Loose, Worn } from './worn';
 
 /** The pool between the two gates and beyond: half length, half width, height of its rim and of the water at rest, above the planks. */
 const HX = 2.74, HZ = 0.72, RIM = 0.74, WET = 0.57, SLOPE = 0.245 /* 14 degrees */, TILE = 0x3aa7c9, WHITE = 0xf3f1e8;
@@ -69,9 +69,9 @@ const level = (v: THREE.Vector4, x: number, z: number) => clamp(z * v.x + x * v.
 
 /** An air mattress along x: tubes side by side, a pillow at the head, -x. */
 function mattress(a: number, b: number) {
-  const S = new Shape(); for (let i = 0; i < 5; i++) S.tube([[-0.88, 0, (i - 2) * 0.128], [-0.84, 0, (i - 2) * 0.128], [0.86, 0, (i - 2) * 0.128], [0.9, 0, (i - 2) * 0.128]], [0.03, 0.068, 0.068, 0.03], 9, i % 2 ? a : b, M.GLOSS); S.tube([[-0.76, 0.075, -0.31], [-0.76, 0.075, -0.28], [-0.76, 0.075, 0.28], [-0.76, 0.075, 0.31]], [0.03, 0.068, 0.068, 0.03], 10, a, M.GLOSS); return rides(S, false, true);
+  const S = new Shape(); for (let i = 0; i < 5; i++) S.tube([[-0.88, 0, (i - 2) * 0.128], [-0.84, 0, (i - 2) * 0.128], [0.86, 0, (i - 2) * 0.128], [0.9, 0, (i - 2) * 0.128]], [0.03, 0.068, 0.068, 0.03], 9, i % 2 ? a : b, M.GLOSS); S.tube([[-0.76, 0.075, -0.31], [-0.76, 0.075, -0.28], [-0.76, 0.075, 0.28], [-0.76, 0.075, 0.31]], [0.03, 0.068, 0.068, 0.03], 10, a, M.GLOSS); return S;
 }
-function duck() { const S = new Shape(); S.ball(0, 0, 0, 0.1, 0.07, 0.075, 12, 0xf6c62e, M.GLOSS); S.ball(0.065, 0.085, 0, 0.05, 0.05, 0.046, 10, 0xf6c62e, M.GLOSS); S.ball(0.118, 0.078, 0, 0.028, 0.012, 0.022, 7, 0xe8702a, M.GLOSS); for (const s of [1, -1]) S.ball(0.095, 0.103, 0.026 * s, 0.008, 0.009, 0.006, 5, 0x1a1a1a, M.GLOSS); S.ball(-0.1, 0.035, 0, 0.035, 0.03, 0.03, 6, 0xf6c62e, M.GLOSS); return rides(S, false, true); }
+function duck() { const S = new Shape(); S.ball(0, 0, 0, 0.1, 0.07, 0.075, 12, 0xf6c62e, M.GLOSS); S.ball(0.065, 0.085, 0, 0.05, 0.05, 0.046, 10, 0xf6c62e, M.GLOSS); S.ball(0.118, 0.078, 0, 0.028, 0.012, 0.022, 7, 0xe8702a, M.GLOSS); for (const s of [1, -1]) S.ball(0.095, 0.103, 0.026 * s, 0.008, 0.009, 0.006, 5, 0x1a1a1a, M.GLOSS); S.ball(-0.1, 0.035, 0, 0.035, 0.03, 0.03, 6, 0xf6c62e, M.GLOSS); return S; }
 const shades = (S: Shape) => { for (const s of [1, -1]) S.ball(0.108, 0.108, 0.04 * s, 0.018, 0.021, 0.029, 8, 0x16181a, M.GLOSS); S.beam([0.12, 0.113, -0.015], [0.12, 0.113, 0.015], 0.008, 0x16181a); for (const s of [1, -1]) S.beam([0.105, 0.112, 0.066 * s], [0.0, 0.112, 0.112 * s], 0.008, 0x16181a); };
 const cross = (S: Shape) => { S.ball(0.045, 0.13, 0.055, 0.1, 0.045, 0.045, 8, 0xd8342a); for (const [w, h] of [[0.014, 0.05], [0.05, 0.014]]) S.box(0.138, 0.13, 0.055, 0.012, h, w, WHITE); S.tube([[0.1, 0.24, 0.05], [0.158, 0.02, 0.0], [0.1, 0.24, -0.05]], [0.004, 0.004, 0.004], 4, 0xf2c84b); S.box(0.165, 0.005, 0, 0.018, 0.02, 0.045, 0xe8d8a0, M.METAL); };
 /** Straw, with a wide brim: she has it over her face. */
@@ -82,9 +82,9 @@ const lying = (t: number, k: number): Pose => ({ hip: [0, 0.12, 0], lean: -1.47,
 
 /** A swimming pool as long as the car, and somebody who sees to it that nobody runs. */
 export function july(g: Game): Month {
-  const root = new THREE.Group(), world = new THREE.Group(), people = new People(3, 160, 160), pool = water(), toys = new THREE.Group(), mats = [mattress(0xf2c84b, WHITE), mattress(0xe8574a, 0xf6b0a0)], ring = mattress(0x3f8fc0, WHITE), bird = duck(), shade = rides((() => { const S = new Shape(), n = 8; for (let i = 0; i < n; i++) { const p = (k: number, r: number, h: number) => { const a = (k / n) * 2 * PI; return [cos(a) * r, h, sin(a) * r]; }; S.quad(p(i + 1, 0.62, 0), p(i, 0.62, 0), p(i, 0.32, 0.17), p(i + 1, 0.32, 0.17), i % 2 ? 0xd8342a : WHITE, M.FABRIC, true); S.quad(p(i + 1, 0.32, 0.17), p(i, 0.32, 0.17), [0, 0.24, 0], [0, 0.24, 0], i % 2 ? 0xd8342a : WHITE, M.FABRIC, true); } return S; })(), true, true);
+  const root = new THREE.Group(), world = new THREE.Group(), people = new People(3, 160, 160), pool = water(), toys = new Loose([mattress(0xf2c84b, WHITE), mattress(0xe8574a, 0xf6b0a0), mattress(0x3f8fc0, WHITE), duck()]), mats = toys.list, [, , ring, bird] = toys.list, shade = rides((() => { const S = new Shape(), n = 8; for (let i = 0; i < n; i++) { const p = (k: number, r: number, h: number) => { const a = (k / n) * 2 * PI; return [cos(a) * r, h, sin(a) * r]; }; S.quad(p(i + 1, 0.62, 0), p(i, 0.62, 0), p(i, 0.32, 0.17), p(i + 1, 0.32, 0.17), i % 2 ? 0xd8342a : WHITE, M.FABRIC, true); S.quad(p(i + 1, 0.32, 0.17), p(i, 0.32, 0.17), [0, 0.24, 0], [0, 0.24, 0], i % 2 ? 0xd8342a : WHITE, M.FABRIC, true); } return S; })(), true, true);
   const board = sign('NO RUNNING. NO DIVING. NO STANDING NEAR DOORS.', 1.75, 0.2, '#f6f3ea', '#1f5f8a', 0.35); board.rotation.y = -PI / 2; board.position.set(1.2, FLOOR + 0.84, 1.272); board.scale.setScalar(1);
-  toys.add(...mats, ring, bird); shade.position.set(CHAIR.x - 0.36, FLOOR + CHAIR.up + 1.42, CHAIR.z + 0.3); shade.rotation.z = 0.14; root.add(rides(basin(), false, true), pool.m, toys, shade, board); world.add(people.root);
+  shade.position.set(CHAIR.x - 0.36, FLOOR + CHAIR.up + 1.42, CHAIR.z + 0.3); shade.rotation.z = 0.14; root.add(rides(basin(), false, true), pool.m, toys.mesh, shade, board); world.add(people.root);
   const skin = [0x9a6038, 0xf0c4a4, 0x704327], guard = people.add({ x: 0, y: -99, z: 0, mode: 'sit', phase: 0.2, keen: true, folk: { skin: skin[0], hair: 0x1f1a19, top: 0xd8342a, low: 0xd8342a, accent: WHITE, wear: WEAR.shorts | WEAR.barefoot } });
   const lie = [people.add({ x: 0, y: -99, z: 0, mode: 'sit', phase: 0.5, keen: true, folk: { skin: skin[1], hair: 0xa5482a, top: 0x2f7f8f, low: 0x2f7f8f, accent: WHITE, wear: WEAR.shorts | WEAR.barefoot | WEAR.longHair } }), people.add({ x: 0, y: -99, z: 0, mode: 'sit', phase: 0.9, keen: true, folk: { skin: skin[2], hair: 0x1f1a19, top: skin[2], low: 0xe0a93b, accent: WHITE, wear: WEAR.shorts | WEAR.barefoot } })];
   const worn = new Worn([{ p: guard, bone: 'head', draw: shades }, { p: guard, bone: 'chest', draw: cross }, { p: lie[0], bone: 'head', draw: straw }, { p: lie[1], bone: 'head', draw: shades }]); world.add(worn.mesh);
@@ -126,7 +126,7 @@ export function july(g: Game): Month {
         // Over the rim it goes, and down into the street.
         if (!far && abs(ax) > 0.2 && (slop -= dt) < 0) { slop = 0.05; for (let i = 0; i < 3; i++) { F.set((Math.random() - 0.5) * 5, FLOOR + RIM + 0.06, Math.sign(ax) * (HZ + 0.1)).applyMatrix4(s.m); const c = cos(s.q.a), e = sin(s.q.a), o = Math.sign(ax) * (0.8 + Math.random()); g.fx.add(F.x, F.y, F.z, c * s.tr.v * 0.8 + e * o, 0.9 + Math.random(), -e * s.tr.v * 0.8 + c * o, 0.8, 0.09, 0xbfe8f4, 0.7, 0.05, 9); } if (Math.random() < 0.12) audio.play('splash', 0.22 * (s.trip ? 1 : audio.near(s.q.x, s.q.z, 60))); }
         if (s.trip) audio.loop('water', min(0.16, 0.012 + hard * 0.09), 0.9 + min(0.5, hard * 0.4));
-        for (const f of float) { const half = f === float[3] ? 0.1 : 0.36, lx = f === float[3] ? 0.1 : 0.92; f.w += (-ax * 9.8 * 0.5 - f.w * 1.9 + (Math.random() - 0.5) * chop * 0.5) * dt * (f === float[3] ? 1.3 : 0.7); f.z = clamp(f.z + f.w * dt, -HZ + half, HZ - half); if (abs(f.z) > HZ - half - 0.001) f.w *= -0.35; f.v += (-az * 9.8 * 0.6 - f.v * 0.9) * dt; f.x = clamp(f.x + f.v * dt, -HX + lx, HX - lx); }
+        for (const f of float) { const half = f === float[3] ? 0.1 : 0.36, lx = f === float[3] ? 0.1 : 0.92; f.w += (ax * 9.8 * 0.5 - f.w * 1.9 + (Math.random() - 0.5) * chop * 0.5) * dt * (f === float[3] ? 1.3 : 0.7); f.z = clamp(f.z + f.w * dt, -HZ + half, HZ - half); if (abs(f.z) > HZ - half - 0.001) f.w *= -0.35; f.v += (-az * 9.8 * 0.6 - f.v * 0.9) * dt; f.x = clamp(f.x + f.v * dt, -HX + lx, HX - lx); }
         // Three in a row, end to end, and nobody goes through anybody.
         const [a, b, c] = float; a.x = max(a.x, 0.95); b.x = min(b.x, -0.95); c.x = clamp(c.x, b.x + 1.86, a.x - 1.86); spin += dt * (0.2 + abs(ax) * 4);
         if (whistle > 0) whistle -= dt; const busy = ran < 0 ? 1 : 0; if (ran < 0) ran = min(0, ran + dt); point += ((ran < -3.6 ? 1 : 0) - point) * (1 - Math.exp(-6 * dt));
@@ -141,12 +141,13 @@ export function july(g: Game): Month {
       }
       tip.set(ax * (1 - dry), az * (1 - dry), (s2 - ax) * 0.9 * (1 - dry), 0); pool.u.uChop.value = chop * (1 - 0.7 * dry);
       const on = (m: THREE.Object3D, f: { x: number; z: number }, h: number) => { const y = FLOOR + WET + level(tip, f.x, f.z) + 0.012 * chop * sin(s.fleet.clock * 3.1 + f.x * 2); m.position.set(f.x, max(FLOOR + 0.07, y - low + h), f.z); m.rotation.set(-Math.atan(ax) * (1 - dry), 0, Math.atan(az) * (1 - dry), 'YXZ'); };
-      on(mats[0], float[0], 0.02); on(mats[1], float[1], 0.02); on(ring, float[2], 0.02); on(bird, float[3], 0.03); bird.rotation.y = spin;
+      on(mats[0], float[0], 0.02); on(mats[1], float[1], 0.02); on(ring, float[2], 0.02); on(bird, float[3], 0.03); bird.rotation.y = spin; toys.done();
       place(guard, s, CHAIR.x - 0.02, CHAIR.z, 0, CHAIR.up - 0.04); lie.forEach((p, i) => { const f = float[i]; place(p, s, f.x, f.z, 0, mats[i].position.y - FLOOR + 0.03); });
       SEATS[0][0] = float[2].x - 0.12; SEATS[0][1] = float[2].z; SEATS[0][3] = ring.position.y - FLOOR - 0.36; if (s.trip?.seat === 0) { s.trip.x = SEATS[0][0]; s.trip.z = SEATS[0][1]; }
       people.update(g.stage.camera.position); worn.update(people);
     },
-    dispose: () => { people.dispose(); worn.dispose(); for (const m of [...mats, ring, bird]) m.geometry.dispose(); }
+    peek: () => ({ tilt: ax, along: az, floats: float.map((f) => f.z), level: pool.m.position.y - FLOOR }),
+    dispose: () => { people.dispose(); worn.dispose(); toys.dispose(); }
   };
 }
 /** The mattress that is free, which floats, and two deck chairs. */

@@ -93,7 +93,7 @@ export function october(g: Game): Month {
   let mt = (Date.now() / 1000) % LONG, held = 0, struck = -1, ting = -9, near = 0, gaze = 0, nod = 0, sits = false, lap = -1, out = 0; const left = () => BAND.filter((_, i) => out < gone(i)).length;
   const lev = (n: number) => () => near * n * (left() / 11) ** 0.5, melody = new Tune([line(TUNE, 0, 1)], BPM, bowed(lev(0.038), 2.6)), reed = new Tune([line(SONG, 0, 1)], BPM, (f, s, v, t) => { const L = v * near * 0.02 * (out > 0.35 ? 0 : 1); audio.tone(f, L, s + 0.1, 'sine', t, 0.07); audio.tone(f * 3, L * 0.35, s * 0.9, 'sine', t, 0.08); audio.tone(f * 5, L * 0.12, s * 0.7, 'sine', t, 0.08); });
   const oom = new Tune([line(CHORDS.map((c, i) => (c === '-' ? '.:3' : i === 31 ? `${UPPER[c]}:3` : `.:1 ${UPPER[c]}:1 ${UPPER[c]}:1`)).join(' '), 0, 1)], BPM, bowed(lev(0.0125), 3.2, 0.6)), low = new Tune([line(CHORDS.map((c, i) => (c === '-' ? '.:3' : `${ROOT[c][i % 2]}:${i === 31 ? 3 : 2} ${i === 31 ? '' : '.:1'}`)).join(' '), 0, 1)], BPM, (f, s, v, t) => { const L = v * near * 0.055; audio.tone(f * 2, L * 0.45, s * 0.8, 'triangle', t, 0.03); audio.tone(f, L, s, 'triangle', t, 0.03); });
-  const all = [melody, reed, oom, low];
+  const R4 = new THREE.Matrix4(), Q4s = new THREE.Quaternion(), all = [melody, reed, oom, low];
   const hit = (s: Scene) => {
     ting = 0; for (const [f, l, d] of [[4186, 0.045, 1.8], [5587, 0.026, 1.3], [8372, 0.012, 0.8], [2793, 0.012, 0.6]]) audio.tone(f, l, d, 'sine', 0, 0.001);
     const b = mt / BEAT; if (b > REST - 0.7 && b < NEXT + 0.01 && struck !== lap) { struck = lap; nod = 1; if (!once(s, 'ting')) g.hud.say('Thirty bars of rest, one note. That was it.', 3.4); }
@@ -123,8 +123,11 @@ export function october(g: Game): Month {
       if (!sits) return false; const A = g.avatar, up = ting >= 0 && ting < 0.35 ? sin(ting / 0.35 * PI) : 0, b = mt / BEAT, ready = ease((b - REST + 6) / 4) * (b < NEXT + 1 ? 1 : 0);
       if (stick.parent !== A.hand(0)) A.hold(stick); if (tri.parent !== A.hand(1)) A.hand(1).add(tri);
       A.update(dt, 'ride', 0, { pose: { ...SIT, lean: 0.02, hands: [[0.33 + 0.02 * up, 0.72 + 0.14 * ready + 0.02 * up, 0.17 - 0.07 * ready - 0.06 * up], [0.42, 0.84 + 0.18 * ready, -0.13]], palm: [null, null], tips: [null, null], bar: [[0.75, 0.2, -0.6], [1, 0, 0]], grip: [0.8, 0.9] } });
+      // It hangs straight down from the hand, whichever way that is turned.
+      const H = A.hand(1); H.updateWorldMatrix(true, false); tri.position.set(0, -0.075, 0.02); tri.quaternion.setFromRotationMatrix(R4.extractRotation(H.matrixWorld)).invert().multiply(Q4s.setFromRotationMatrix(R4.extractRotation(A.root.matrixWorld)));
       return true;
     },
+    peek: () => ({ beat: mt / BEAT, held, gaze, struck: struck === lap, left: left() }),
     update: (dt, s) => {
       const far = s.tr.near > 170; root.visible = s.tr.near < 220; out = s.gone > 0 ? 1 : s.out * 1.02;
       near = s.trip ? 1 : far ? 0 : audio.near(s.q.x, s.q.z, 75) * 0.9; if (!g.input.active) near = 0;

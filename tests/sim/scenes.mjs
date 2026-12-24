@@ -185,6 +185,14 @@ const aboard = (sits) => async (s) => {
   s.run(0.2); if (sits) s.tap('Space'); s.run(45); s.player.pitch = -0.75; if (!sits) { const q = tr.line.car(T.fleet.constructor.carAt(tr, 3), {}); s.player.yaw = q.a + Math.PI / 2; keys(s, ['KeyW']); s.run(0.4); }
   return { length: sits ? 2 : 1.6 };
 };
+/** On the flatcar of a month, some seconds before a stop: E gets off there. `seat` is the one to take. */
+const onFlatcar = (time, { stop = 'armitage', before = 9, seat = -1, x = 0, z = 0.9, length = 4, prep } = {}) => async (s) => {
+  const T = s.game.trains, st = T.stations.find((q) => q.plan.id === stop), l = T.lines[1], n = l.halts.findIndex((k) => k.id === stop), a = l.halts[n - 1], q = {};
+  s.conditions.time = new Date(time); await fresh(s, ...st.world(...st.plan.door)); for (let i = 0; i < 300 && !s.game.sites.live.has(`station:${stop}:near`); i++) { s.frame(); await pause(); } /* or the train waits outside */ const run = 4 * Math.ceil(Math.random() * 1e4), at = (t) => { T.fleet.clock = l.phase + run * T.HEADWAY + t; };
+  at(a.from + 4); T.fleet.update(0); T.flat.update(0); const tr = T.fleet.list.find((k) => k.line === l && k.run === run); T.ride.board(tr, 2, x, z);
+  at(l.halts[n].from - before); /* at once: on the way there the platform would be taken down again */ s.run(0.1); if (seat >= 0) T.ride.take(seat); prep?.(s, T); s.run(0.5);
+  return { length, at: () => { l.car(T.fleet.constructor.carAt(tr, 2), q); return { x: s.player.x, y: s.player.y, z: s.player.z, yaw: q.a - Math.PI / 2 }; }, with: () => [s.game.avatar.root, T.flat.now.rig?.month.world].filter(Boolean) };
+};
 /** Both ends of a flight of stairs at a station: a step before it, looking along it. */
 async function flight(s) {
   const st = s.game.trains.stations.find((q) => q.plan.stairs.some((f) => f.up.length === 1 && !f.moving)) ?? s.game.trains.stations[0], f = st.plan.stairs.find((q) => q.up.length === 1 && !q.moving).up[0], G = st.plan.floor ?? 0;
@@ -228,6 +236,9 @@ const over = (h, d, run = 1.1) => async (s) => {
 /** Swimming at an edge or a ladder until the hands are on it. */
 const grab = (s) => { keys(s, ['KeyW']); for (let k = 0; !s.player.climb && k < 400; k++) s.frame(); };
 export const SCENES = {
+  /** Not in service: the sleigh in December, the rod in January, the air mattress in July, the triangle in October, the lawn in May. */
+  flatcar: onFlatcar('2026-12-10T19:00:00-06:00', { seat: 0 }), flatcarrod: onFlatcar('2026-01-20T19:00:00-06:00', { seat: 0 }), flatcarpool: onFlatcar('2026-07-01T21:00:00-05:00', { seat: 0 }),
+  flatcarnote: onFlatcar('2026-10-20T19:00:00-05:00', { seat: 0 }), flatcarlawn: onFlatcar('2026-05-04T21:00:00-05:00', { x: 0, z: 0 }),
   // Somebody in a train or on a platform of the L: who holds on to a pole, sits, gets up for the stop, comes in and sits down; two who talk, somebody who waits, a bench.
   async riderhold(s) { return rider(s, (w, p) => p.led && !w); }, async ridersit(s) { return rider(s, (w, p) => p.mode === 'sit' && !w); }, async riderup(s) { return rider(s, (w) => w?.state === 'ride' && w.act === 'up' && w.at < 0.1, 5); }, async riderdown(s) { return rider(s, (w) => w?.state === 'ride' && w.seat >= 0 && !w.act && w.via.length > 1, 7); },
   async zoochat(s) { return guest(s, (o) => o.wait && !o.boss && o.act && o.mate?.act && o.long > 8, 9); }, async zoowalk(s) { return guest(s, (o) => !o.wait && !o.boss && o.mate && !o.mate.kid, 9); }, async zookid(s) { return guest(s, (o) => o.wait > 6 && o.mate?.kid && o.q.speed === 0, 9); }, async zoorain(s) { return guest(s, (o) => o.q.prop === 'paper' && !o.wait, 3, { rain: 0.8 }); },

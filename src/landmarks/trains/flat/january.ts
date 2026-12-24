@@ -184,6 +184,7 @@ export function january(g: Game): Month {
       if (dt > 0 && s.trip && s.me.x < -3.6 && (spark -= dt) < 0) { spark = 0.1 + rnd() * 0.7; audio.hiss(1800 + rnd() * 2500, 2, 0.02 + 0.02 * rnd(), 0.03); }
     },
     left: () => { mine = false; bite = null; g.avatar.hold(null); },
+    peek: () => ({ mine, bite: bite?.k ?? null, haul: haul?.k ?? null, caught: [...caught], taken }),
     dispose: () => { if (R.g.parent === g.avatar.hand(0)) g.avatar.hold(null); people.dispose(); worn.dispose(); for (const m of [R.tip, ...R.g.children]) (m as THREE.Mesh).geometry?.dispose(); },
   };
 }

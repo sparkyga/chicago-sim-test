@@ -278,6 +278,7 @@ export function december(g: Game): Month {
       const loud = flying ? 0.35 + flight.near : (s.trip ? 0.55 : audio.near(s.q.x, s.q.z, 70)) * (0.25 + 0.75 * go) * (1 - s.out); if (jingle <= 0) { jingle = flying ? 0.36 : 0.62; if (loud > 0.02) for (let i = 0; i < 5; i++) { const f = 3300 + Math.random() * 2600; audio.tone(f, 0.0085 * loud, 0.12 + Math.random() * 0.1, 'sine', i * 0.022 + Math.random() * 0.02, 0.001); } }
       people.update(g.stage.camera.position); worn.update(people);
     },
+    peek: () => ({ bell: told.bell, canes: told.canes, flying: sled.visible && !man.hidden, y: man.y }),
     left: () => { if (told.bell) { g.avatar.hold(null); } },
     dispose: () => { hail?.(false, 0); people.dispose(); worn.dispose(); lamps.dispose(); if (told.bell && mine.parent) g.avatar.hold(null); mine.geometry.dispose(); deer.geometry.dispose(); (deer.material as THREE.MeshLambertMaterial).map?.dispose(); (deer.material as THREE.Material).dispose(); deer.dispose(); cart.geometry.dispose(); void at; void EDGE_X; },
   };
