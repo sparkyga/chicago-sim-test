@@ -6,7 +6,7 @@ const kit = {
   /** Put the player on whatever is highest here, such as a pier. */
   stand(x, z, yaw) { const P = sim.player; P.place(x, z, yaw); P.y = sim.world.floor(x, z, 20).y; P.vy = 0; P.grounded = true; P.eyeY = P.y + 1.66; },
   /** People for this one picture, each along a line at an even pace: { v: metres a second, line: [[x, z] ...], skip: metres done at the start, folk }. Their steps are the game's own. */
-  cast(list) { this.who = list.map((w) => ({ ...w, q: sim.game.locals.extra({ x: w.line[0][0], y: 0, z: w.line[0][1], yaw: 0, mode: 'walk', speed: w.v, phase: w.phase ?? 0.4, scale: w.scale ?? 1, keen: true, folk: w.folk }) })); this.play(0); },
+  cast(list) { this.who = list.map((w) => ({ ...w, q: sim.game.locals.extra({ x: w.line[0][0], y: 0, z: w.line[0][1], yaw: 0, mode: w.mode ?? 'walk', speed: w.v, phase: w.phase ?? 0.4, scale: w.scale ?? 1, keen: true, folk: w.folk }) })); this.play(0); },
   play(t) {
     for (const { q, v, line: L, skip = 0 } of this.who ?? []) {
       let left = skip + v * t, i = 1; for (; i < L.length - 1; i++) { const l = Math.hypot(L[i][0] - L[i - 1][0], L[i][1] - L[i - 1][1]); if (left < l) break; left -= l; }
@@ -51,8 +51,8 @@ module.exports = [
   // From the lake over the posts of the breakwater, while the haze thins and the sun comes up.
   { ...kit, id: '101-lake', alone: true, date: '2026-06-21T05:06:00-05:00', weather: { cloud: 0.22, visibility: 2400, wind: 5, gust: 7 },
     async setup() { await R.go(2040, 400); await this.dice(31); sim.advance(4, 1 / 15); await this.gulls([
-      { at: 2.7, line: [[2100, 5, 352], [2089, 3.6, 368], [2078.2, 2.9, 386], [2070, 3.4, 404], [2060, 6, 430], [2050, 9, 455]] },
-      { at: 3.6, line: [[2030, 7, 430], [2047, 5.5, 418], [2066, 4.6, 411], [2086, 5.4, 404], [2106, 8, 400], [2126, 10, 398]] },
+      { at: 3.0, line: [[2096.5, 4.6, 366.0], [2083.7, 3.7, 378.8], [2071.0, 3.3, 391.5], [2056.9, 3.9, 405.6], [2042.7, 6, 419.8]] },
+      { at: 3.9, line: [[2088.0, 3.6, 389.1], [2072.3, 4.2, 399.6], [2056.5, 4.9, 410.0], [2037.8, 6, 422.4], [2019.2, 9, 434.8]] },
       { at: 2.2, line: [[2050, 11, 440], [2070, 9, 430], [2092, 8, 424], [2112, 9, 420], [2132, 11, 418], [2150, 12, 415]] },
     ]); },
     frame(t, dt) { if (!t) this.camera(0); V.base += dt * 1000 * 60 * 4.4; const w = sim.live.data.weather; w.visibility = 2400 + 13000 * R.ease(t / 4.6) ** 1.5; sim.live.data.at = Date.now(); sim.game.clock = 0; },
@@ -61,7 +61,7 @@ module.exports = [
   { ...kit, id: '102-street', alone: true, date: '2026-06-20T05:24:00-05:00', weather: { cloud: 0.2, ...calm }, settings: { life: 2 },
     async setup() {
       await R.go(78, 199); await this.dice(32); sim.advance(5, 1 / 15);
-      this.cast([{ v: 1.5, line: [[78, 194.2], [104, 193.6]], folk: { skin: 0xc78a5f, hair: 0x2a2220, top: 0x3f6f9e, low: 0x2f3338, accent: 0xd9d2c0, wear: 0 } }, { v: 1.35, phase: 0.1, line: [[106, 212], [106.6, 192]], skip: 6, folk: { skin: 0xe3ad88, hair: 0xa9a7a3, top: 0xb5552f, low: 0x4a5568, accent: 0xd9d2c0, wear: 0 } }]);
+      this.cast([{ v: 1.5, line: [[78, 194.2], [104, 193.6]], folk: { skin: 0xc78a5f, hair: 0x2a2220, top: 0xcfe0ea, low: 0x5a6470, accent: 0xd9d2c0, wear: 0 } }, { v: 1.4, phase: 0.1, line: [[87, 208], [87.6, 190]], folk: { skin: 0xe3ad88, hair: 0xa9a7a3, top: 0xe8b23a, low: 0x4a5568, accent: 0xd9d2c0, wear: 0 } }]);
     },
     frame(t, dt) { if (!t) this.camera(0); this.play(t); V.base += dt * 1000 * 60 * 7; sim.live.data.at = Date.now(); sim.game.clock = 0; },
     camera(t) { const y = sim.world.surface(60, 204).y, [x, h, z, a, b, c] = this.way([[0, 52, 1.1, 204.6, 200, 6, 201], [1.6, 57, 2.6, 204.2, 200, 7, 201], [3.35, 64, 8.6, 203.4, 200, 9, 201]], t); R.look([x, y + h, z], [a, y + b, c], 48); } },
@@ -69,7 +69,7 @@ module.exports = [
   { ...kit, id: '103-house', alone: true, date: '2026-06-20T06:02:00-05:00', weather: { cloud: 0.2, ...calm }, settings: { life: 2 },
     async setup() {
       await R.go(-540, -3505); await this.dice(33); sim.advance(4, 1 / 15);
-      this.cast([{ v: 1.45, line: [[-546.9, -3512], [-546.7, -3480]], folk: { skin: 0x9a6038, hair: 0x2a2220, top: 0x2f64a6, low: 0x3a3d42, accent: 0xe6d9b0, wear: 0 } }, { v: 1.2, phase: 0.7, line: [[-546.6, -3514], [-546.9, -3545]], folk: { skin: 0xe3ad88, hair: 0x7a5232, top: 0xd8a03a, low: 0x4a5568, accent: 0xd9d2c0, wear: 0 } }]);
+      this.cast([{ v: 1.45, line: [[-544.6, -3508.5], [-544.4, -3480]], folk: { skin: 0x9a6038, hair: 0x2a2220, top: 0x2f64a6, low: 0x3a3d42, accent: 0xe6d9b0, wear: 0 } }, { v: 1.2, phase: 0.7, line: [[-544.3, -3496.5], [-544.5, -3545]], folk: { skin: 0xe3ad88, hair: 0x7a5232, top: 0xd8a03a, low: 0x4a5568, accent: 0xd9d2c0, wear: 0 } }]);
     },
     frame(t) { if (!t) this.camera(0); this.play(t); },
     camera(t) { const y = sim.world.surface(-540, -3500).y, [x, h, z, a, b, c] = this.way([[0, -539.0, 2.0, -3482, -553, 3.6, -3497], [1.5, -538.6, 3.4, -3491, -553, 4.8, -3507], [3.35, -537.5, 15.5, -3499, -558, 7, -3526]], t); R.look([x, y + h, z], [a, y + b, c], 52); } },
@@ -81,8 +81,11 @@ module.exports = [
   // --------------------------------------------------------- first steps --
   // Down at the feet, up, and round from the lake to the beach house.
   { ...kit, id: '201-sand', date: '2026-06-20T07:20:00-05:00', weather: calm, settings: { life: 2 }, save: { camera: { foot: 'first', ride: 'third' } },
-    async setup() { await R.go(2163, 611.5, -1.2); await this.dice(35); await this.run(1, () => this.aim(-0.95, -0.72)); },
-    frame(t) { const [y, p] = R.at([[0, -0.95, -0.72], [0.4, -0.95, -0.7], [1.5, -1.3, 0.07], [3.3, -2.42, 0.05]], t); this.aim(y, p); } },
+    async setup() { await R.go(2163, 611.5, -1.2); await this.dice(35); await this.run(1, () => this.aim(-0.95, -0.72));
+      const f = (skin, hair, top, wear) => ({ skin, hair, top, low: 0x2b2e33, accent: 0xf1efe8, wear }); // two at their morning run
+      this.cast([{ v: 2.9, line: [[2176.4, 629.3], [2150, 605.6]], folk: f(0x9a6038, 0x2a2220, 0xf0c040, 1024) }, { v: 2.9, phase: 0.15, line: [[2176.8, 630.9], [2149.6, 606.8]], folk: f(0xe3ad88, 0x7a5232, 0x3f8fb0, 1024) }]);
+    },
+    frame(t) { const [y, p] = R.at([[0, -0.95, -0.72], [0.4, -0.95, -0.7], [1.5, -1.3, 0.07], [2.9, -2.4, 0.05], [3.4, -2.44, 0.05]], t); this.aim(y, p); this.play(t); } },
   // From a walk to a run along the trail, the city behind.
   { ...kit, id: '203-run', date: '2026-06-20T07:30:00-05:00', weather: calm, settings: { life: 2 }, save: { camera: { foot: 'third', ride: 'third' } },
     line: [[2041.44, 1190.54], [2047.67, 1260.45], [2052.76, 1299.91], [2069.44, 1392.22]],
@@ -113,7 +116,10 @@ module.exports = [
   // Off the corner of the pier, the sun behind. From the water.
   { ...kit, id: '206-dive', date: '2026-06-20T07:15:00-05:00', weather: calm, save: { camera: { foot: 'third', ride: 'third' } },
     async setup() { await R.go(1979, 360); await this.dice(38); this.yaw = -0.12; this.stand(1978.6, 361.2, this.yaw); await this.run(0.45, () => { R.keys('KeyW', 'ShiftLeft'); this.aim(this.yaw, 0); }); },
-    frame(t) { if (!t) this.camera(0); const P = sim.player; if (P.swimming || this.wet) { this.wet = true; R.keys(); } else R.keys('KeyW', 'ShiftLeft'); if (P.z < 355.6 && !this.j) { this.j = true; R.tap('Space'); } this.aim(this.yaw, 0); },
+    frame(t) {
+      if (!t) this.camera(0); const P = sim.player, F = sim.game.fx, r = () => Math.random() - 0.5;
+      if (!this.wet && P.y < -0.1) { for (let i = 0; i < 110; i++) { const a = i * 2.4, v = 0.7 + 1.9 * Math.random(); F.add(P.x + Math.cos(a) * 0.3, 0.08, P.z + Math.sin(a) * 0.3, Math.cos(a) * v + P.vx * 0.35, 1.6 + 4.6 * Math.random(), Math.sin(a) * v + P.vz * 0.35, 1.1, 0.05 + 0.1 * Math.random(), 0xf2f9fb, 0.9, 0, 11); } for (let i = 0; i < 7; i++) F.add(P.x + r() * 0.8, 0.15, P.z + r() * 0.8, r() * 1.6, 1.2 + Math.random(), r() * 1.6, 0.45, 0.22, 0xf2f9fb, 0.4, 0.8, 5); F.foam.add(P.x, 0.05, P.z, 0.7, 2.4, 1.4, 0.8); } // the game makes no splash of its own here
+      if (P.swimming || this.wet || P.y < -0.1) { this.wet = true; R.keys(); } else R.keys('KeyW', 'ShiftLeft'); if (P.z < 355.6 && !this.j) { this.j = true; R.tap('Space'); } this.aim(this.yaw, 0); },
     camera(t) { const [x, y, z, a, b, c] = this.way([[0, 1975.4, 0.6, 348.6, 1981, 3.4, 352.0], [0.8, 1975.5, 0.52, 348.4, 1982.5, 3.0, 349.4], [1.85, 1975.6, 0.42, 348.3, 1983.5, 1.2, 347.0]], t); R.look([x, y, z], [a, b, c], 60); } },
   // Swimming, the city behind.
   { ...kit, id: '207-swim', date: '2026-06-20T07:40:00-05:00', weather: calm, save: { camera: { foot: 'third', ride: 'third' } },
@@ -167,6 +173,7 @@ module.exports = [
     frame(t) { if (!t) this.camera(0); if (t < 0.35) { R.keys('KeyW'); this.aim(this.yaw, 0); } else R.keys(); },
     camera(t) {
       const y = sim.world.surface(2124, 2146).y, p = this.pole; R.look([2128.5, y + 1.4, 2147.5 + 0.03 * t], [2125.7, y + 2.05, 2156], 42);
-      if (p) { const a = Math.PI * R.ease((t - 1.0) / 0.4), m = p.children[0].geometry.boundingBox ?? (p.children[0].geometry.computeBoundingBox(), p.children[0].geometry.boundingBox), b = (m.min.y + m.max.y) / 2, c = (m.min.z + m.max.z) / 2; p.rotation.x = a; p.position.y = b - (b * Math.cos(a) - c * Math.sin(a)); p.position.z = c - (b * Math.sin(a) + c * Math.cos(a)); } // the other side says the same
+      for (const m of sim.game.locals.marks) m.visible = false;
+      if (p) { const a = Math.PI * R.ease((t - 0.95) / 0.45), m = p.children[0].geometry.boundingBox ?? (p.children[0].geometry.computeBoundingBox(), p.children[0].geometry.boundingBox), b = (m.min.y + m.max.y) / 2, c = (m.min.z + m.max.z) / 2; p.rotation.x = a; p.position.y = b - (b * Math.cos(a) - c * Math.sin(a)); p.position.z = c - (b * Math.sin(a) + c * Math.cos(a)); } // the other side says the same
     } },
 ];
