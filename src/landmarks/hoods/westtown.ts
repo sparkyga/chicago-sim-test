@@ -6,12 +6,13 @@ import { BATH, grounds } from './westtown-grounds';
 import * as H from './westtown-houses';
 import * as S from './westtown-schools';
 import * as T from './westtown-triangle';
+import * as N from './westtown-north';
 import { PULASKI, pulaskiHouse } from './westtown-pulaski';
 
 /** West Town: what is added by hand to schools, churches, parks and houses, see world/book/westtown.ts for the walls themselves. */
 export function westtown(g: Game) {
   /** Take a mapped building away that is drawn whole here. */
-  const gone = (ring: XZ[]) => vacate(g, ring, [ring.reduce((s, q) => s + q[0], 0) / ring.length, ring.reduce((s, q) => s + q[1], 0) / ring.length]);
+  const gone = (ring: XZ[], at?: XZ) => vacate(g, ring, at ?? [ring.reduce((s, q) => s + q[0], 0) / ring.length, ring.reduce((s, q) => s + q[1], 0) / ring.length]);
   gone(PULASKI); group(g, 'pulaskihouse', -1105, 1474, 'chunk', pulaskiHouse);
   gone(S.TRINITY); group(g, 'trinityhigh', -1182, 1880, 'chunk', S.trinityHigh);
   gone(S.PEABODY); group(g, 'peabody', -1190, 2217, 'chunk', S.peabody);
@@ -27,5 +28,6 @@ export function westtown(g: Game) {
   for (const [a, b, c, d, deep] of [[-1201.4, 1391, -1202, 1320, 14], [-1434, 1961, -1433.9, 1968, 5], [-1110, 1449.6, -1128, 1450, 7], [-1068, 2228.1, -1053, 2227.7, 13], [-1169, 1859.3, -1197, 1859.8, 6], [-1203, 2234.6, -1176, 2233.8, 7], [-1196, 1827.2, -1159, 1826.6, 5]]) clearWall(g, a, b, c, d, deep, { furniture: false });
   gone(T.CORNER); group(g, 'whitecorner', -1373, 1874, 'chunk', T.whiteCorner); gone(T.GLAZED); group(g, 'glazedbank', -1363, 1817, 'chunk', T.glazed, T.bankFront);
   for (const r of [T.BROWNONE, T.GABLED, T.GLASSED, T.STRIPED]) gone(r); group(g, 'divisionrow', -1419, 1876, 'chunk', T.divisionRow); group(g, 'noblesquare', -1284, 1872, 'chunk', T.squareEnds);
+  gone(N.LOFT); group(g, 'paintedloft', -1447, 707, 'chunk', N.paintedLoft); gone(N.SLATS); group(g, 'slats', -1325, 1065, 'chunk', N.slats); gone(N.SILVER, [-1351.5, 991.6]); group(g, 'silver', -1350, 970, 'chunk', N.silver);
   gone(BATH); grounds(g);
 }
