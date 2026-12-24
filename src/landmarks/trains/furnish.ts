@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { M } from '../../game/art';
 import { geometry } from '../../render/models';
 import { Shape } from '../../world/build/shape';
-import { Kit, Sheet, type Box } from './kit';
+import { BEAM, IRON, Kit, Sheet, type Box } from './kit';
 import { HEADWAY, type Line } from './line';
 import { TO, type Plan, type Plat } from './plans';
 import type { Station } from './station';
@@ -53,7 +53,7 @@ function bench(B: Kit, x: number, y: number, z: number, s: number) {
   const D = B.draw;
   for (const e of [-0.14, 0.14]) D.box(x, y + 0.43, z + e, 1.75, 0.045, 0.2, WOOD, 0);
   D.box(x, y + 0.74, z + s * 0.24, 1.75, 0.24, 0.04, WOOD, 0);
-  for (const e of [-0.72, 0.72]) { D.box(x + e, y + 0.21, z, 0.06, 0.4, 0.42, B.iron, 0, 'b'); D.box(x + e, y + 0.62, z + s * 0.27, 0.05, 0.46, 0.04, B.iron, 0, 'b'); }
+  for (const e of [-0.72, 0.72]) { D.box(x + e, y + 0.21, z, 0.06, 0.4, 0.42, IRON, 0, 'b'); D.box(x + e, y + 0.62, z + s * 0.27, 0.05, 0.46, 0.04, IRON, 0, 'b'); }
   B.block([[x - 0.88, z - 0.25], [x + 0.88, z - 0.25], [x + 0.88, z + 0.25], [x - 0.88, z + 0.25]], y, y + 0.88);
 }
 
@@ -62,9 +62,9 @@ function bin(B: Kit, x: number, y: number, z: number) { B.draw.cyl(x, z, y, y + 
 /** Frame with a pane in it that keeps the wind off. */
 function glazed(B: Kit, ax: number, az: number, bx: number, bz: number, y: number, h = 2.1) {
   B.pane(ax, az, bx, bz, y + 0.16, y + h);
-  for (const k of [0.13, h]) B.draw.beam([ax, y + k, az], [bx, y + k, bz], 0.05, B.beam);
+  for (const k of [0.13, h]) B.draw.beam([ax, y + k, az], [bx, y + k, bz], 0.05, BEAM);
 }
-const pole = (B: Kit, x: number, z: number, y: number, h = 2.13) => B.draw.beam([x, y, z], [x, y + h, z], 0.07, B.beam);
+const pole = (B: Kit, x: number, z: number, y: number, h = 2.13) => B.draw.beam([x, y, z], [x, y + h, z], 0.07, BEAM);
 
 /** Benches between glass, against the back of a side platform or down the middle of an island. */
 function screen(B: Kit, x: number, y: number, { z, s, room }: ReturnType<typeof spot>) {
@@ -90,7 +90,7 @@ export function furnish(B: Kit, st: Station, p: Plat) {
     const { x, kind } = bay, { z, s } = q, y = st.height(p, x, z);
     if (kind === 'screen') screen(B, x, y, q);
     else if (kind === 'bench') { if (s) bench(B, x, y, z - s * 0.36, s); else { bench(B, x, y, z - 0.3, 1); bench(B, x, y, z + 0.3, -1); } if (bins++ < 2) bin(B, x + 1.35, y, z - s * 0.32); }
-    else for (const e of [-0.56, 0.56]) { B.draw.beam([x + e, y, z - s * 0.12], [x + e, y + 2.26, z - s * 0.12], 0.06, B.beam); B.post(x + e, z - s * 0.12, 0.06, y, y + 2.2); }
+    else for (const e of [-0.56, 0.56]) { B.draw.beam([x + e, y, z - s * 0.12], [x + e, y + 2.26, z - s * 0.12], 0.06, BEAM); B.post(x + e, z - s * 0.12, 0.06, y, y + 2.2); }
   }
 }
 
@@ -117,7 +117,7 @@ export class Warm {
     const [x0, x1] = this.box, { y, k, back, deep } = this, D = B.draw, front = back - k * (deep - 0.05), mid = (back + front) / 2;
     glazed(B, x0, back, x1, back, y, 2.3);
     for (const x of [x0, x1]) { glazed(B, x, Math.min(back, front), x, Math.max(back, front), y, 2.3); for (const z of [back, front]) pole(B, x, z, y, 2.36); }
-    D.box((x0 + x1) / 2, y + 2.42, mid, x1 - x0 + 0.3, 0.12, deep + 0.3, B.beam);
+    D.box((x0 + x1) / 2, y + 2.42, mid, x1 - x0 + 0.3, 0.12, deep + 0.3, BEAM);
     for (const e of [-0.85, 0.85]) D.box((x0 + x1) / 2 + e, y + 2.32, mid, 1.36, 0.09, 0.3, DARK, 0, 't');
     const q = [[x0 - 0.15, back + k * 0.17], [x1 + 0.15, back + k * 0.17], [x1 + 0.15, front - k * 0.17], [x0 - 0.15, front - k * 0.17]].map(([a, b]) => B.world(a, y + 2.48, b));
     B.floors.quad(q[0], q[1], q[2], q[3], 0.12);
