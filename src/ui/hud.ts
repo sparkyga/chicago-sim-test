@@ -92,8 +92,15 @@ export class Hud {
   /** How to do something, for the way the player is playing. Keys named in `keys` are put as this keyboard prints them, or as the buttons
    *  of a controller, for which there can also be a sentence of its own. */
   how(keys: string, fingers: string, pad?: string) { return this.touch ? fingers : this.pad && pad !== undefined ? pad : keys.replace(NAMED, (n, _, at) => (/\bthe $/i.test(keys.slice(0, at)) ? n : this.name(CODES[n] ?? `Key${n}`, n))); }
-  /** The aiming dot only helps in first person. */
-  dot(on: boolean) { show(this.aim, on); }
+  /** In the seaplane messages stand at the top, or in a small window they would lie over the plane. */
+  aloft(on: boolean) { if (on !== this.up) { this.up = on; this.root.classList.toggle('aloft', on); } }
+  private up = false;
+  /** The aiming dot only helps in first person. With a place it is the ring that shows where an aircraft goes. */
+  dot(on: boolean, at: [number, number] | null = null) {
+    show(this.aim, on);
+    this.aim.classList.toggle('path', !!at);
+    this.aim.style.left = at ? `${(50 + at[0] * 50).toFixed(2)}%` : ''; this.aim.style.top = at ? `${(50 - at[1] * 50).toFixed(2)}%` : '';
+  }
   ready(label = 'Start', again = false) { this.go.disabled = false; text(this.go, label); show(this.again, again); this.go.focus(); }
   private failed = false;
   /** How much of the map has arrived, 0 to 1. Null while there is no connection. */

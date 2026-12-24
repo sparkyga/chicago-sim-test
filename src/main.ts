@@ -106,7 +106,7 @@ async function boot() {
       if (!down.size) return;
       if (any(9)) { menu.open('help'); return; }
       // B stops a timed run or turns a question down. In the air it comes down, and in the tutorial it would skip too easily.
-      if (any(1) && (!Q.root.hidden || !(game.tutorial.running || ['pack', 'air'].includes(game.garage.def?.kind ?? '')))) hud.skip();
+      if (any(1) && (!Q.root.hidden || !(game.tutorial.running || ['pack', 'air', 'plane'].includes(game.garage.def?.kind ?? '')))) hud.skip();
       if (Q.root.hidden) { if (any(0) && game.wheel.on) { game.pickGesture(); input.clear(); } return; } // not a jump
       if (any(12, 14)) Q.step(-1); else if (any(13, 15)) Q.step(1); else if (any(0)) Q.take(); else return;
       input.clear(); // not the garage, the journal or a jump
@@ -116,7 +116,7 @@ async function boot() {
       pad(dt);
       game.frame(dt);
       if (!game.settled && !started && world.isReady(player.x, player.z) && game.sites.ready(player.x, player.z)) {
-        const wet = world.surface(player.x, player.z).water, ride = back ? store.data.ride : '', up = back ? game.perch(player.x, player.z, was!.y) : null, spot = back && up === null && !(ride && wet) ? game.openSpot(player.x, player.z) : null;
+        const wet = world.surface(player.x, player.z).water, ride = back && !(store.data.ride === 'plane' && !wet) ? store.data.ride : '', up = back ? game.perch(player.x, player.z, was!.y) : null, spot = back && up === null && !(ride && wet) ? game.openSpot(player.x, player.z) : null;
         game.settled = true;
         game.arrive(spot?.[0] ?? player.x, spot?.[1] ?? player.z, player.yaw, back ? 0 : -0.04, up);
         if (ride || (back && up === null && !spot && wet)) game.garage.summon(ride || 'boat'); // on the lake nobody should come back swimming

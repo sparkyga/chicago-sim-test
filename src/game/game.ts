@@ -35,6 +35,7 @@ import { far, Finder, minutes } from './finder';
 import { Games } from './games';
 import { Garage } from './garage';
 import { Locals } from './locals';
+import { controls } from './pilot';
 import { Paper } from './news';
 import { KEYS, Progress } from './progress';
 import { Quests } from './quests';
@@ -204,6 +205,7 @@ export class Game {
       busy: () => { if (this.act?.easy) this.leaveAct(); return this.act ? this.act.why ?? 'Not right now' : null; },
       // The player and not the camera, which is still inside when one has just stepped out of the door.
       indoors: () => { const P = this.player, r = this.rooms.at(P.x, P.y + 1, P.z); return !!r && r.keep < 0.5; },
+      steering: () => ({ mouse: settings.flyByMouse, invert: settings.invertY, calm: STILL }),
     });
     this.edge = new Edge(this);
     this.tutorial = new Tutorial(this);
@@ -354,7 +356,8 @@ export class Game {
     this.player.pitch = pitch;
     this.faceYaw = yaw;
     this.rig.cut();
-    this.coverT = 0; // under a roof or not: look at once
+    // Known at once, or somebody who was brought out of a building would still count as indoors for a moment, where no bike comes.
+    this.coverT = 0; this.inside = this.rooms.at(this.player.x, this.player.eyeY, this.player.z);
   }
 
   /** Nearest open spot at street level with a way out on foot, or null. From an enclosure it is the spot where people are let out. */
@@ -419,7 +422,9 @@ export class Game {
     const { player: P, world: W, input, garage: G, settings, hud } = this;
     U.uTime.value += dt;
     audio.beat();
-    W.update(P.x, P.z);
+    // A fast plane sees the ground coming: load ahead of it.
+    const ahead = G.riding && G.current!.flight ? Math.min(2.2, (0.35 * W.radius) / Math.max(1, Math.hypot(P.vx, P.vz))) : 0;
+    W.update(P.x + P.vx * ahead, P.z + P.vz * ahead);
     this.outside(dt);
     if (!this.settled && this.landing && W.isReady(P.x, P.z) && this.sites.ready(P.x, P.z)) this.land();
     const [mx0, my0] = input.look(), turn = this.wheel.on && !input.touch ? 0 : 1, mx = mx0 * turn, my = my0 * turn, zoom = input.held('KeyZ'), s = 0.0021 * settings.sensitivity * (zoom ? 0.35 : 1);
@@ -476,7 +481,7 @@ export class Game {
     this.pose(dt);
     this.view(dt, zoom);
     this.shelter(dt);
-    this.fx.update(dt, this.stage.renderer.domElement.height); this.garage.tread.update(dt);
+    { const h = this.stage.renderer.domElement.height, v = G.riding ? G.current : null; if (v?.flight) G.pilot.effects(dt, v, this.stage.camera.position); G.pilot.always(dt, h, this.stage.conditions.wind); this.fx.update(dt, h); } this.garage.tread.update(dt);
     this.status();
     this.guide();
   }
@@ -564,7 +569,7 @@ export class Game {
     if (d < 8) return;
     this.lastAt = [P.x, P.z];
     if (d > 60) return;
-    const rail = this.act && !this.act.drives, k = rail ? 'rail' : this.garage.walking ? 'foot' : this.garage.flying ? 'air' : this.garage.def!.kind === 'water' ? 'water' : 'wheels', S = this.store.data;
+    const rail = this.act && !this.act.drives, k = rail ? 'rail' : this.garage.walking ? 'foot' : this.garage.flying ? 'air' : this.garage.def!.kind === 'water' || this.garage.def!.kind === 'plane' ? 'water' : 'wheels', S = this.store.data;
     if (rail && this.act!.why !== 'You are on a train') return;
     S.far[k] = (S.far[k] ?? 0) + d;
     this.trip += (d / 1000) * PER_KM[k];
@@ -654,16 +659,21 @@ export class Game {
     const seen = this.act?.view?.(dt, this.stage.camera);
     if (seen) { if (near.k || this.leant) this.lean(dt); this.hud.dot(false); this.avatar.ghost(seen === 'own' ? 'own' : 'none'); return; }
     const { player: P, garage: G, rig, stage, world: W } = this, v = G.riding ? G.current! : null, pack = v?.def.kind === 'pack', first = this.first;
-    if (v && !pack && v.def.kind !== 'air' && this.still > 1.3 && Math.abs(v.speed) > 2) {
+    if (v && !pack && v.def.kind !== 'air' && !v.flight && this.still > 1.3 && Math.abs(v.speed) > 2) {
       // Ease the view back behind the vehicle once the mouse has rested.
       let d = (v.yaw + (v.speed < 0 ? Math.PI : 0) - P.yaw) % (Math.PI * 2);
       if (d > Math.PI) d -= Math.PI * 2; else if (d < -Math.PI) d += Math.PI * 2;
       const k = 1 - Math.exp(-2.2 * dt);
       P.yaw += d * k; P.pitch += ((first ? -0.05 : -0.17) - P.pitch) * k * 0.6;
     }
-    const fast = Math.min(1, Math.hypot(P.vx, P.vz) / 45) * (v ? 14 : 4) + (v?.hull ? v.hull.whip * 5 : 0), want = zoom ? 24 - this.settings.fov : fast;
+    const fast = v?.flight ? Math.max(0, Math.min(1, (Math.abs(v.flight.v) - 22) / 46)) * 16 : Math.min(1, Math.hypot(P.vx, P.vz) / 45) * (v ? 14 : 4) + (v?.hull ? v.hull.whip * 5 : 0), want = zoom ? 24 - this.settings.fov : fast;
     if (first && near.k && !zoom) this.lean(dt); else if (this.leant = false, Math.abs(stage.zoom - want) > 0.05) { stage.zoom += (want - stage.zoom) * (1 - Math.exp(-9 * dt)); stage.lens(); }
     this.avatar.ghost(first ? (v && !pack || this.own ? 'own' : 'all') : rig.dist && rig.dist < 0.9 ? 'all' : 'none');
+    if (v?.flight) {
+      if (first) G.pilot.first(dt, rig, stage.camera, v, P); else G.pilot.third(dt, rig, v, P, stage.camera.aspect);
+      const m = G.pilot.mark(v, stage.camera); this.hud.dot(!!m, m);
+      return;
+    }
     this.hud.dot(first || (pack && !v!.grounded) || zoom);
     if (first) {
       if (v && !pack) {
@@ -730,10 +740,19 @@ export class Game {
   private playing = false;
   private status() {
     const { garage: G, player: P, hud, act } = this, v = G.riding && !act ? G.current! : null;
+    hud.aloft(G.riding && !!G.current!.flight && !G.current!.grounded);
     if (!!act?.game !== this.playing) { this.playing = !!act?.game; document.body.classList.toggle('playing', this.playing); hud.hold(this.playing); if (!this.playing) this.progress.check(); }
     if (act) { hud.setRide(act.title || act.keys ? { name: act.title ?? '', note: act.note, keys: act.keys ?? [], ...(act.drives ? { speed: Math.hypot(P.vx, P.vz) * MPH } : {}) } : null); this.onKeys(act.keys ?? [], act.run ?? ''); return; }
     if (!v) { hud.setRide(null); this.onKeys(P.swimming ? [VIEW] : [key('Space', 'Space', 'Jump'), VIEW], P.swimming ? '' : 'Run'); return; }
     const d = v.def, air = d.kind === 'air' || d.kind === 'pack', keys: Key[] = [];
+    if (v.flight) {
+      // A thumb or a stick climbs and turns by itself, so phones need no keys for that.
+      const f = v.flight, up = !v.grounded, off = key(hud.touch ? 'Leave' : 'KeyE', 'E', 'Get off'), smoke = key('KeyH', 'H', f.smoke ? 'Smoke off' : 'Smoke');
+      keys.push(...controls(hud.touch, this.input.padded, 'Trick', !up), smoke, ...(up ? [] : [off]), VIEW);
+      hud.setRide({ name: d.name, speed: Math.abs(f.v) * MPH, altitude: up ? Math.max(0, f.over) * FT : null, capped: v.capped, keys, note: f.sag > 0.35 ? 'Too slow' : undefined });
+      this.onKeys(keys, up ? 'Faster' : '');
+      return;
+    }
     if (air) keys.push(key('Space', 'Space', 'Up'), key('KeyC', 'C', 'Down')); else if (d.jump) keys.push(key('Space', 'Space', 'Hop')); else if (d.kind === 'ground' || d.kind === 'water') keys.push(key('Space', 'Space', d.kind === 'water' ? 'Slide' : 'Brake'));
     keys.push(key(hud.touch ? 'Leave' : 'KeyE', 'E', d.kind === 'pack' ? 'Put away' : 'Get off'), VIEW, key('KeyH', 'H', d.horn === 'bell' ? 'Bell' : d.horn === 'bleat' ? 'Bleat' : 'Horn'));
     hud.setRide({ name: d.name, speed: Math.hypot(P.vx, P.vz) * MPH, altitude: air ? Math.max(0, v.y - this.world.surface(v.x, v.z).y) * FT : null, capped: v.capped, keys });
