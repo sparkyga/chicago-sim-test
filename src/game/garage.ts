@@ -338,7 +338,7 @@ export class Garage {
           const [px, pz] = v.forward(Math.max(...d.off) * (0.55 - Math.random() * 1.1), k * d.r * 0.85), o = 1.6 + 3.4 * f * Math.random();
           fx.add(px, y + 0.1, pz, cx * o + v.vx * 0.5, 0.8 + 2.4 * f * Math.random(), cz * o + v.vz * 0.5, 0.35 + 0.35 * f, 0.07 + 0.09 * Math.random() * f, 0xf6fbfd, 0.7, 0.05, 8);
         }
-        fx.add(...v.forward(r() * 1.2, k * d.r * 0.9).reduce((q, p, i) => (i ? [q[0], y + 0.12, p] : [p, 0, 0]), [0, 0, 0]) as [number, number, number], cx * 1.6 + v.vx * 0.55, 0.5 + 0.9 * f, cz * 1.6 + v.vz * 0.55, 0.5 + 0.3 * f, 0.22 + 0.3 * f, 0xf4fafc, 0.1 + 0.16 * f, 1.5, 2.5);
+        fx.add(...v.forward(r() * 1.2, k * d.r * 0.9).reduce((q, p, i) => (i ? [q[0], y + 0.12, p] : [p, 0, 0]), [0, 0, 0]) as [number, number, number], cx * 1.6 + v.vx * 0.55, 0.5 + 0.9 * f, cz * 1.6 + v.vz * 0.55, 0.5 + 0.3 * f, 0.26 + 0.3 * f, 0xf4fafc, 0.12 + 0.2 * f, 1.3, 2.5);
       }
       // Behind a jet or an outboard at speed: a low plume, higher while it whips out of a turn.
       const p = big * (d.id === 'jetski' ? 1 : 0.45) + H.whip * 0.9;

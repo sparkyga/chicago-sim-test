@@ -4,11 +4,14 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { boot, dice } from '@/tests/sim/boot.mjs';
 import { Pilot, plain } from '@/tests/sim/pilot.mjs';
 import { crossing, layout } from '@/src/game/race';
+import { LANES, lane } from '@/src/landmarks/races/birds';
 import { byId, Vehicle } from '@/src/game/vehicles';
 const [id, sec, out, from] = process.argv.slice(2), X = [], rnd = dice(id.length * 77 + Date.now() % 1000), gauss = () => (rnd() + rnd() + rnd() + rnd() - 2) * 1.2;
 const s0 = await boot({ radius: 200, settings: { life: 0 } }), c = s0.game.races.find(id), P = [c.start, ...c.gates], x0 = Math.min(...P.map((p) => p.x)), x1 = Math.max(...P.map((p) => p.x)), z0 = Math.min(...P.map((p) => p.z)), z1 = Math.max(...P.map((p) => p.z)), span = Math.hypot(x1 - x0, z1 - z0) / 2 + 160, big = span > 1700;
+// Whatever is built by hand along the course has to stand there from the beginning.
+if (!big) for (const q of s0.game.sites.list) if (typeof q.r === 'number' && P.some((p) => Math.hypot(p.x - q.x, p.z - q.z) < Math.min(260, q.r))) q.r = 1e5;
 s0.world.radius = big ? 300 : span; await s0.put((x0 + x1) / 2, (z0 + z1) / 2);
-if (!big) for (let i = 0; i < 4000 && !P.every((p) => s0.world.isReady(p.x, p.z, 60)); i++) { s0.frame(); await new Promise((r) => setImmediate(r)); }
+if (!big) for (let i = 0; i < 6000 && !(s0.game.sites.ready(P[0].x, P[0].z) && P.every((p) => s0.world.isReady(p.x, p.z, 60))); i++) { s0.frame(); await new Promise((r) => setImmediate(r)); }
 const v = new Vehicle(byId(c.rides[0]), s0.world), plan = layout(c), total = plan.length * (c.laps ?? 1); if (big) v.afloat = () => true;
 v.pose = () => {}; v.wind = c.sea ?? 3; v.hull.over = c.over ?? null;
 export const dt = 1 / 60;
@@ -17,6 +20,7 @@ function run(line, most) {
   let t = 0, pay = 0, n = 0, was = { x: v.x, y: 0, z: v.z }, miss = 0;
   while (t < most) {
     v.update(dt, pilot.drive(v, dt, n)); t += dt;
+    if (id === 'swans') for (let i = 0; i < LANES.length; i++) { const q = lane(i, t), [x, z] = v.forward(0); if (Math.hypot(x - q.x, z - q.z) < 2.6) pay += 0.15; }
     if (v.bump > 0.05) { pay += v.bump * 2; v.bump = 0; }
     const now = { x: v.x, y: v.y, z: v.z };
     for (let k = 0; k < 3 && n < total; k++) {

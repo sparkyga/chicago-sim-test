@@ -49,8 +49,8 @@ export function build(b: Bumps, y: number, clock: () => number): { root: THREE.O
       fragmentShader: `uniform float uNight; varying float s, h, f; varying vec2 q; varying vec3 P;
         float hs(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
         float n(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(hs(i), hs(i + vec2(1, 0)), f.x), mix(hs(i + vec2(0, 1)), hs(i + vec2(1, 1)), f.x), f.y); }
-        void main() { float foam = smoothstep(0.86, 1.0, h) * smoothstep(0.35, 0.7, n(P.xz * vec2(1.3, 1.3)) * 0.6 + n(P.xz * 3.7) * 0.4) * f, d = clamp(s * 1.5, -1.0, 1.0);
-          vec3 c = mix(d > 0.0 ? vec3(0.03, 0.20, 0.34) : vec3(0.62, 0.84, 0.92), vec3(0.93, 0.97, 0.98), foam) * (1.0 - 0.75 * uNight); float a = max(foam * 0.9, min(0.62, abs(d) * 0.75 + 0.12 * h * f)); if (a < 0.01) discard; gl_FragColor = vec4(c, a);
+        void main() { float foam = smoothstep(0.80, 0.97, h) * smoothstep(0.35, 0.7, n(P.xz * vec2(1.3, 1.3)) * 0.6 + n(P.xz * 3.7) * 0.4) * f, d = clamp(s * 4.0, -1.0, 1.0);
+          vec3 c = mix(d > 0.0 ? vec3(0.03, 0.20, 0.34) : vec3(0.62, 0.84, 0.92), vec3(0.93, 0.97, 0.98), foam) * (1.0 - 0.75 * uNight); float a = max(foam * 0.9, min(0.62, abs(d) * 0.6 + 0.12 * h * f)); if (a < 0.01) discard; gl_FragColor = vec4(c, a);
         #include <colorspace_fragment>
         }`,
     }), m = new THREE.Mesh(g, mat);

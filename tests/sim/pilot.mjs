@@ -35,7 +35,7 @@ export class Pilot {
     // Gone past a gate without getting it: back to well before it, and along the line once more.
     if (next >= 0 && p[at][2] > next && at - p.findLastIndex((q) => q[2] === next) > 22) { const g = p.findLastIndex((q) => q[2] === next); at = Math.max(0, g - 45); }
     // Stopped by something: back off, wheel the other way.
-    this.stop = sp < 4.01 && this.t > 3 ? (this.stop ?? 0) + dt : 0; if (this.stop > 1.2) { this.back = 1.8; this.stop = 0; }
+    this.stop = Math.hypot(v.vx, v.vz) < 0.7 && this.t > 3 ? (this.stop ?? 0) + dt : 0; if (this.stop > 1.2) { this.back = 1.8; this.stop = 0; }
     this.i = at; this.t += dt;
     if ((this.back -= dt) > 0) return { ...IDLE, fwd: -1, side: this.side ?? 0.5, yaw: v.yaw };
     if (h && (this.off -= dt) < 0) { this.off = 0.5 + this.rnd(); this.aimOff = (this.rnd() - 0.5) * 2 * h.wobble; }
@@ -60,8 +60,10 @@ export async function race(s, id, pilot, { most = 700, fps = 60, each } = {}) {
   R.begin(id, false);
   for (let i = 0; i < 6000 && !g.settled; i++) { s.frame(); if (i % 4 === 3) await new Promise((r) => setImmediate(r)); }
   const r = R.on; let bumps = 0;
+  for (let i = 0; i < 4000 && !g.world.isReady(r.course.start.x, r.course.start.z, 150); i++) { s.frame(); await new Promise((q) => setImmediate(q)); }
+  if (r.state === 'lights') r.again();
   s.run(12, () => { if (r.state === 'lights' && r.lamps === 3 && r.clock > 0.7 + 0.8 * 3 - 0.15) I.set('KeyW', true); return r.state !== 'lights'; }, 1 / fps);
-  for (let n = 0; n < most * fps && r.state === 'run' && R.on === r; n++) { r.v.auto = pilot.drive(r.v, 1 / fps, r.next); const b = g.garage.current?.bump ?? 0; s.frame(1 / fps); if (r.v.bumped) bumps++; each?.(r); if (n % 240 === 239) await new Promise((q) => setImmediate(q)); }
+  for (let n = 0; n < most * fps && r.state === 'run' && R.on === r; n++) { r.v.auto = pilot.drive(r.v, 1 / fps, r.next); const b = g.garage.current?.bump ?? 0; s.frame(1 / fps); if (r.v.bumped) bumps++; each?.(r); if (n % 15 === 14) await new Promise((q) => setImmediate(q)); /* or no new ground would ever arrive */ }
   I.set('KeyW', false);
   return r.result ? { ...r.result, at: r.next } : null;
 }

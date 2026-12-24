@@ -346,6 +346,8 @@ export class Race {
 
   /** Lights. The clock begins with the frame in which they turn green. */
   private wait() {
+    // Where the map has not arrived yet there is a wall: no light before the first stretch is there. Not longer than ten seconds, in case it never comes.
+    if (this.clock < 0.3 && this.patience < 10) { const s = this.course.start; if (!this.g.world.isReady(s.x, s.z, 150)) { this.patience += this.clock; this.clock = 0; return; } }
     const { v } = this, lead = this.short ? 0.35 : 0.7, k = Math.floor((this.clock - lead) / LIGHT) + 1, n = Math.max(0, Math.min(4, this.clock < lead ? 0 : k)), gas = this.throttle();
     if (gas && !this.gas) this.gas = this.clock; else if (!gas) this.gas = 0;
     if (n > this.lit) { this.lit = n; if (n < 4) audio.tone(440, 0.14, 0.22, 'triangle'); }
@@ -357,7 +359,7 @@ export class Race {
     if (this.gas && this.clock - this.gas <= CLEAN[0]) this.launch();
     this.clock = 0;
   }
-  private lit = 0;
+  private lit = 0; private patience = 0;
   /** Lights that are on: 0 to 3, and 4 for green. */
   get lamps() { return this.state === 'lights' ? this.lit : this.state === 'run' && this.clock < 0.9 ? 4 : -1; }
   private throttle() { const { input: I, player: P } = this.g; return I.move()[0] > 0.4 || (this.course.kind === 'air' && I.held('Space')) || P.autoRun; }

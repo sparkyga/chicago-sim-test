@@ -15,7 +15,9 @@ function swan() {
   return S;
 }
 /** From, to, and seconds there and back. They go by the clock of the race, so that everybody meets the same swans. */
-const LANES: [number, number, number, number, number, number][] = [[1512, 278, 1516, 300, 46, 0], [1540, 318, 1549, 326, 30, 0.3], [1512, 373, 1512, 383, 38, 0.6], [1462, 350, 1474, 344, 34, 0.1], [1458, 318, 1476, 314, 52, 0.45]];
+export const LANES: [number, number, number, number, number, number][] = [[1512, 278, 1516, 300, 46, 0], [1540, 318, 1549, 326, 30, 0.3], [1512, 373, 1512, 383, 38, 0.6], [1462, 350, 1474, 344, 34, 0.1], [1458, 318, 1476, 314, 52, 0.45]];
+
+export function lane(i: number, t: number) { const [x0, z0, x1, z1, T, o] = LANES[i], a = (t / T + o) * Math.PI * 2, k = 0.5 - 0.5 * Math.cos(a); return { x: x0 + (x1 - x0) * k, z: z0 + (z1 - z0) * k, a, to: Math.atan2(z0 - z1, x1 - x0) }; }
 
 /** Real swans that do not care about a race. */
 export function birds(g: Game, _r: Race): Scene {
@@ -24,8 +26,8 @@ export function birds(g: Game, _r: Race): Scene {
   return { root, update(dt, r) {
     const t = r.state === 'run' || r.state === 'over' ? r.t + (r.state === 'over' ? r.clock : 0) : 0;
     all.forEach((m, i) => {
-      const [x0, z0, x1, z1, T, o] = LANES[i], a = (t / T + o) * Math.PI * 2, k = 0.5 - 0.5 * Math.cos(a), way = Math.sin(a) >= 0 ? 1 : -1, turn = Math.min(1, Math.abs(Math.sin(a)) * 4), to = Math.atan2(-(z1 - z0), x1 - x0);
-      m.position.set(x0 + (x1 - x0) * k, y + Math.sin(t * 1.7 + i) * 0.015, z0 + (z1 - z0) * k); m.rotation.y = to + (way > 0 ? 0 : Math.PI) + (1 - turn) * 1.57 * (Math.cos(a) > 0 ? -1 : 1) * way;
+      const { x, z, a, to } = lane(i, t), way = Math.sin(a) >= 0 ? 1 : -1, turn = Math.min(1, Math.abs(Math.sin(a)) * 4);
+      m.position.set(x, y + Math.sin(t * 1.7 + i) * 0.015, z); m.rotation.y = to + (way > 0 ? 0 : Math.PI) + (1 - turn) * 1.57 * (Math.cos(a) > 0 ? -1 : 1) * way;
       rest[i] -= dt;
       const v = r.v; if (!v || r.state !== 'run' || rest[i] > 0) return;
       if (v.def.off.some((q) => { const [px, pz] = v.forward(q); return Math.hypot(px - m.position.x, pz - m.position.z) < v.def.r + 0.45; })) { rest[i] = 2.5; v.slow(0.35); r.say('Right of way: the swan', 1.8, true); audio.play('honk', 0.5); g.fx.burst(m.position.x, y + 0.3, m.position.z, 8, 1.4, { color: 0xffffff, alpha: 0.7, life: 0.7, size: 0.12, fall: 5, up: 1.8 }); }
