@@ -86,6 +86,7 @@
 .tally.hurry b { color: #ff8f7a; }
 .under .tally, .bare .tally { visibility: hidden; }
 .result .lineup { display: block; width: 100%; height: auto; margin: 2px 0; background: #f7f5ee14; border-radius: 4px; }
+@media (max-height: 560px) { .result .lineup { width: auto; max-width: 100%; height: clamp(72px, calc(100vh - 252px), 220px); justify-self: start; } .hud:has(.result:not([hidden]) .lineup) .tally { visibility: hidden; } } /* a low screen: the result matters more than the fish */
 .is-touch .tally { top: calc(8px + env(safe-area-inset-top)); gap: 12px; padding: 6px 12px 5px; }
 @media (orientation: portrait) { .is-touch .tally { flex-wrap: wrap; justify-content: center; top: calc(58px + env(safe-area-inset-top)); gap: 4px 12px; width: max-content; max-width: calc(100vw - 24px); } .tally b { font-size: 28px; } .tally span { font-size: 21px; } }
 /* Casimir's list, a sheet from his pocket. */

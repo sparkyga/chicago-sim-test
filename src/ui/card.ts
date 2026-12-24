@@ -13,12 +13,14 @@ export interface Result {
   medal?: number;
   /** How it compares to the best so far, green when that is good news. And what comes next: "Silver at 16 of 30". `judge` fills in all three. */
   note?: string; good?: boolean; next?: string;
-  /** A picture of its own, such as the fish of a derby. */
-  art?: HTMLElement;
+  /** Something as wide as the card that already is an element, such as the fish of a derby on their ruler. */
+  strip?: HTMLElement;
   /** Rows of dots, such as five crates of five balls: 0 missed, 1 in, 2 in and worth two, -1 not played. */
   dots?: number[][];
   /** Names and values: ["Longest point", "14 strokes"]. */
   facts?: [string, string][];
+  /** Draws a little picture of the round, for instance the field from above, 336 by 252. It is shown half as large. */
+  art?: (c: CanvasRenderingContext2D, w: number, h: number) => void;
   /** Somebody has something to say about it. */
   who?: string; says?: string;
 }
@@ -47,8 +49,9 @@ export class Card {
     this.on = r; this.left = seconds;
     this.root.replaceChildren(
       el('div', 'resulthead', r.medal ? medal(r.medal, 58) : null, el('div', '', el('small', '', r.title), el('strong', r.big.length > 4 ? 'wide' : '', r.big, r.unit ? el('span', '', r.unit) : null))),
-      r.art ?? '',
+      r.strip ?? '',
       r.dots ? el('div', 'dots', ...r.dots.map((row) => el('div', '', ...row.map((v) => { const i = el('i', v < 0 ? 'none' : v > 1 ? 'two' : v ? 'one' : ''); i.style.setProperty('--n', String(n++)); return i; })))) : '',
+      r.art ? this.draw(r.art) : '',
       r.note ? el('p', r.good ? 'good' : '', r.note) : '',
       r.next ? el('p', 'resultnext', r.next) : '',
       r.facts?.length ? el('dl', '', ...r.facts.flatMap(([a, b]) => [el('dt', '', a), el('dd', '', b)])) : '',
@@ -57,6 +60,7 @@ export class Card {
     this.root.classList.remove('in'); void this.root.offsetWidth; this.root.classList.add('in');
     show(this.root, true);
   }
+  private draw(art: NonNullable<Result['art']>) { const e = el('canvas'), c = ((e.width = 336), (e.height = 252), e.getContext('2d')); if (c) art(c, 336, 252); return e; }
   close() { if (!this.on) return; this.on = null; show(this.root, false); }
 }
 

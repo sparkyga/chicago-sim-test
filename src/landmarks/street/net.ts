@@ -157,11 +157,17 @@ export class Net {
   readonly m0: Uint32Array; readonly out: Uint16Array; readonly turn: Uint8Array; readonly same: Uint8Array; readonly start: Uint16Array;
   /** Tracks of each way (link * 2 + direction): first index and count. */
   private wayAt: Int32Array; private wayN: Uint8Array;
+  /** 1 for each way (link * 2 + direction) that road works have closed: nobody drives into it. */
+  readonly shut: Uint8Array;
+  /** 1 for each track from which every move leads into a closed way, together with the turn lanes that branch off it: nobody takes it. */
+  readonly dead: Uint8Array;
   private pathOf: (Path | null)[]; private moveOf: (Path | null)[];
   private grid = new Map<number, number[]>();
   /** Holes in the ground to pave: rings of left and right kerbs. */
   readonly plates: { x: Float32Array; z: Float32Array; y: Float32Array; fast: boolean; /** Next to the lanes: 0 nothing, 1 a sidewalk, 2 more pavement. */ left: number; right: number }[] = [];
 
+  /** 1 for each walk that nobody takes any more. */
+  readonly off: Uint8Array;
   /** Corners of the walking network, and the walks between them. */
   readonly fx: Float32Array; readonly fz: Float32Array;
   readonly wa: Uint16Array; readonly wb: Uint16Array; readonly wk: Uint8Array; readonly busy: Uint8Array;
@@ -198,6 +204,7 @@ export class Net {
     this.start = new Uint16Array(this.moves);
     this.wayAt = new Int32Array(L * 2).fill(-1); this.wayN = new Uint8Array(L * 2);
     for (let t = 0; t < T; t++) { const w = this.way[t]; if (this.wayAt[w] < 0) this.wayAt[w] = t; this.wayN[w]++; for (let k = this.m0[t]; k < this.m0[t + 1]; k++) this.start[k] = t; }
+    this.shut = new Uint8Array(L * 2); this.dead = new Uint8Array(T);
     this.pathOf = new Array(T).fill(null); this.moveOf = new Array(this.moves).fill(null);
     for (let i = 0; i < L; i++) {
       if (this.wayAt[i * 2] < 0 && this.wayAt[i * 2 + 1] < 0) continue;
@@ -215,6 +222,7 @@ export class Net {
     this.fx = Float32Array.from(a.fx, (v) => v * 0.1 + m.ox); this.fz = Float32Array.from(a.fz, (v) => v * 0.1 - m.oz);
     this.wa = a.wa as Uint16Array; this.wb = a.wb as Uint16Array; this.wk = a.wk as Uint8Array; this.busy = a.ww as Uint8Array;
     const W = (this.walks = m.walks);
+    this.off = new Uint8Array(W);
     this.wv = offsets(a.wv);
     this.wx = new Float32Array(this.wv[W]); this.wz = new Float32Array(this.wv[W]);
     const count = new Uint32Array(this.fx.length + 1);
