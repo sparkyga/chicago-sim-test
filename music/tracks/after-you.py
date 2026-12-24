@@ -26,7 +26,7 @@ t.section("each goes on", 52)
 t.chords("| Ebmaj9 | . | Dm7 | . | Cm9 | . | Fmaj9 | . | Fmaj9 | . |")
 
 # The one from below: a step, a quick step, and stands. Every second bar it only stands, and there the other one has room.
-UP = line("g3:1 a3:.5 d4:2.5 | b3:3 -:1 | g3:1 a3:.5 e4:2.5 | d4:3 -:1 | a3:1 c4:.5 g4:2.5 | e4:3 -:1 | f4:1 e4:.5 c4:2.5 | d4:3 -:1")
+UP = line("g3:1 a3:.5 d4:2.5 | b3:3 -:1 | g3:1 a3:.5 e4:2.5 | e4:3 -:1 | a3:1 c4:.5 g4:2.5 | e4:3 -:1 | f4:1 e4:.5 c4:2.5 | d4:3 -:1")
 DOWN = line("-:4 | a5:1 g5:.5 d5:2.5 | -:4 | g5:1 e5:.5 b4:2.5 | -:4 | a5:1 g5:.5 c5:2.5 | -:4 | f5:1 c5:.5 a4:2.5")
 v = t.part("violin", level=0, room=-12, hall=-9, pan=-0.22, mute=0.5, press=0.3)
 c = t.part("clarinet", level=0, room=-12, hall=-9, pan=0.22)

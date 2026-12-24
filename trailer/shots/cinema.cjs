@@ -175,18 +175,19 @@ module.exports = [
       const [x, z] = C.toWorld(h, -0.75, 0), K = (this.K = G.sites.live.get('minigolf').root.userData.course), rate = 0.72 + Math.min(1, Math.hypot(...sim.stage.conditions.wind) / 14) * 0.65; this.C = C;
       P.place(x, z, 0); sim.advance(0.4, 1 / 30); sim.input.set('KeyE', true); sim.advance(1 / 30, 1 / 30); sim.input.set('KeyE', false); sim.advance(0.5, 1 / 30);
       if (!G.act?.peek) throw new Error('no hole to play');
+      for (let i = 0; i < 120 && G.act.peek().phase !== 'aim'; i++) sim.advance(1 / 30, 1 / 30); // after the first look at the hole
       /** The best stroke from here: `want` says how good an end is, smaller is better. n thirtieths of a second on the button. */
-      const think = (want, wait) => { const q = G.act.peek(), { to } = C.ahead(h, q.x, q.z), d0 = Math.atan2(to[1] - q.z, to[0] - q.x); let best = null; for (let n = 4; n < 38; n++) for (let i = -16; i <= 16; i++) { const dir = d0 + i * 0.008, b = { ...putt.ball(q.x, q.z), y: q.y }; putt.hit(b, dir, n / 30 / 1.35); let k = 0; const T0 = K.clock[3] + (wait + n / 30 + 0.133) * rate; for (; k < 3000 && (b.state === 'roll' || b.state === 'air'); k++) putt.step(h, b, T0 + (k / 300) * rate); const v = want(b, k / 300); if (!best || v < best[0]) best = [v, dir, n, k / 300]; } return best; };
+      const think = (want, wait) => { const q = G.act.peek(), { to } = C.ahead(h, q.x, q.z), d0 = Math.atan2(to[1] - q.z, to[0] - q.x); let best = null; for (let n = 4; n < 38; n++) for (let i = -16; i <= 16; i++) { const dir = d0 + i * 0.008, b = { ...putt.ball(q.x, q.z), y: q.y }; putt.hit(b, dir, n / 30 / 1.35); let k = 0; const T0 = K.clock[3] + (wait + n / 30 + 0.17 + 0.09 * Math.min(1, (n / 30 / 1.35) * 1.8)) * rate; for (; k < 3000 && (b.state === 'roll' || b.state === 'air'); k++) putt.step(h, b, T0 + (k / 300) * rate); const v = want(b, k / 300); if (!best || v < best[0]) best = [v, dir, n, k / 300]; } return best; };
       const press = (dir, n) => { P.yaw = h.a - dir - Math.PI / 2; sim.input.set('Space', true); sim.advance(n / 30, 1 / 30); sim.input.set('Space', false); };
       // The first stroke goes through the mill and stops behind it.
       const a = think((b) => (b.state === 'rest' && b.x > 6.3 ? Math.abs(b.x - 6.75) + 0.6 * Math.abs(b.z) : 99), 0); this.first = a;
       press(a[1], a[2] + 1); for (let i = 0; i < 600; i++) { sim.advance(1 / 30, 1 / 30); const q = G.act?.peek(); if (!q || (q.phase === 'aim' && q.state === 'rest')) break; }
       sim.advance(1.2, 1 / 30);
       const b = think((q, s) => (q.state === 'in' ? Math.abs(s - 1.15) : 99), 0); this.second = b; this.n = b[2];
-      P.yaw = h.a - b[1] - Math.PI / 2; sim.advance(0.5, 1 / 30); P.yaw = h.a - b[1] - Math.PI / 2;
+      this.yaw = h.a - b[1] - Math.PI / 2; P.yaw = this.yaw; sim.advance(0.5, 1 / 30); P.yaw = this.yaw;
       if (this.n > 6) { R.keys('Space'); sim.advance((this.n - 7) / 30, 1 / 30); } this.wait = 6 - Math.min(6, this.n); this.left = 7; // the ball drops at a second and a half
     },
-    frame(t) { if (!t) this.camera(0); if (this.wait-- <= 0) R.keys('Space'); if (--this.left <= 0) { R.keys(); this.wait = 99; } },
+    frame(t) { if (!t) this.camera(0); if (this.left > -2) sim.player.yaw = this.yaw; if (this.wait-- <= 0) R.keys('Space'); if (--this.left <= 0) { R.keys(); this.wait = 99; } },
     camera(t) { const y = this.K.base[3], [a, b, h, c, d, e] = this.way([[0, 10.05, -0.66, 0.42, 6.4, 0.1, 0.71], [2, 9.9, -0.54, 0.38, 6.4, 0.14, 0.68]], t), p = this.C.toWorld(this.h, a, b), q = this.C.toWorld(this.h, c, d); const o = sim.stage.scene.getObjectByName('lawn-dots')?.instanceMatrix; if (o) { o.array.fill(0, 0, 14 * 16); o.needsUpdate = true; } R.look([p[0], y + h, p[1]], [q[0], y + e, q[1]], 54); }, // the ball, without the aiming dots
   },
   {

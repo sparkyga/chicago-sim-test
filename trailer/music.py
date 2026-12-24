@@ -635,7 +635,7 @@ def small_door():
     chord("keys", (58, 62, 65, 69), 79.0, 0.9, 0.48, 0.02)
     for m, a, b in ((38, 76, 78), (34, 78, 79), (36, 79, 79.9)):
         deep(m, a, b, 0.55)
-    plucks([(76.5, 76, .6, 1.4), (77.0, 81, .62, 1.4), (77.5, 72, .68, 1.7)])  # the tune begins, and stops
+    plucks([(76.5, 76, .6, 1.4), (77.0, 81, .62, 1.4), (77.5, 74, .68, 1.7)])  # the tune begins, and stops before its fall
     for t in (76, 77, 78, 79):
         hit(t, 0.62 if t == 76 else 0.5, True)
     air(78.6, 80, 500, 5000, 0.35)
