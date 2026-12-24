@@ -22,7 +22,7 @@ class Barn {
   constructor(private k: Kit, x: number, z: number, a: number) { this.S = k.S; this.m = new Masonry(k.S); this.B = new Builder(x, 0, z, a); k.S.at(x - k.x0, 0, z - k.z0, a); }
 
   /** Hand over what people bump into and stand on. */
-  done() { const { solids: s, floors: f } = this.B, t = this.k.B; t.solids.prisms.push(...s.prisms); t.solids.segs.push(...s.segs); t.solids.posts.push(...s.posts); t.floors.tri.push(...f.tri); this.S.at(0, 0, 0, 0); }
+  done() { const { solids: s, floors: f } = this.B, t = this.k.B; t.solids.prisms.push(...s.prisms); t.solids.segs.push(...s.segs); t.solids.posts.push(...s.posts); t.floors.tri.push(...f.tri); t.floors.flights.push(...f.flights); this.S.at(0, 0, 0, 0); }
 
   /** Height of a roof line at a distance across. */
   static at(p: P2[]) { return (u: number) => { for (let i = 1; i < p.length; i++) if (u <= p[i][0] || i === p.length - 1) { const [a, b] = [p[i - 1], p[i]]; return a[1] + ((b[1] - a[1]) * (u - a[0])) / (b[0] - a[0]); } return p[0][1]; }; }
