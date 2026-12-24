@@ -66,7 +66,7 @@ export class Seats {
   private sit(s: Spot) {
     const { g } = this, P = g.player, fx = -Math.sin(s.yaw), fz = -Math.cos(s.yaw), high = s.up ?? 0, x0 = P.x, z0 = P.z, yaw0 = P.yaw;
     const { lunch } = this, food = lunch.dish;
-    let t = 0, fed = !food, sat = 0;
+    let t = 0, fed = !food, sat = 0, down = false;
     this.near = null;
     P.autoRun = false; P.vx = P.vy = P.vz = 0;
     audio.play('creak', 0.25); audio.play('mount', 0.5);
@@ -77,7 +77,7 @@ export class Seats {
       title: 'Your seat', keys: [key('KeyE', 'E', 'Get up'), key('KeyV', 'V', 'View')], why: 'Get up first',
       update: (dt) => {
         const was = t, up = g.input.hit('KeyE');
-        t = min(1, t + dt * 2.4);
+        t = min(1, t + dt * 1.8);
         const k = t * t * (3 - 2 * t), a = was * was * (3 - 2 * was);
         P.yaw += turn * (k - a); P.pitch += (-0.04 - P.pitch) * (t < 1 ? 1 - Math.exp(-6 * dt) : 0);
         P.x = x0 + (s.x - x0) * k; P.z = z0 + (s.z - z0) * k; P.y = s.y; P.vx = P.vy = P.vz = 0; P.grounded = true;
@@ -92,7 +92,7 @@ export class Seats {
         const f = s.step ?? 0.18; P.x = s.x + fx * f; P.z = s.z + fz * f; P.eyeY = s.y + 1.3 + high * 0.5;
         g.act = null;
       },
-      pose: (dt) => { const R = g.avatar.root; R.visible = g.first || !high; R.position.set(P.x, s.y + high * t * t * (3 - 2 * t), P.z); R.rotation.set(0, s.yaw + Math.PI / 2, 0); g.avatar.update(dt, 'ride', 0, { pose: fed || sat < 0.4 ? POSE : lunch.pose(sat - 0.4, 0.44) }); },
+      pose: (dt) => { const R = g.avatar.root; R.visible = g.first || !high; R.position.set(P.x, s.y + high * t * t * (3 - 2 * t), P.z); R.rotation.set(0, s.yaw + Math.PI / 2, 0); g.avatar.update(dt, 'ride', 0, { pose: fed || sat < 0.4 ? POSE : lunch.pose(sat - 0.4, 0.44) }); if (!down) { down = true; g.avatar.change(0.55); } }, // down at the speed of a person
       // From behind, at the usual height, one would see nothing but the backs of the next rows. In a dugout there is a wall behind, so there one always
       // looks through one's own eyes.
       view: (dt) => { if (g.first) return false; if (high) g.rig.first(P.x, P.eyeY, P.z, P.yaw, P.pitch); else g.rig.third(dt, P.x, P.eyeY + OVER, P.z, P.yaw, P.pitch - DOWN, this.back(P.pitch - DOWN)); return true; },

@@ -89,7 +89,7 @@ export function takeRecord(g: Game, book: Book, o: Taking): Act {
     },
     pose: (dt) => {
       const R = g.avatar.root; R.visible = true; R.position.set(P.x, P.y, P.z); R.rotation.set(0, P.yaw + PI / 2, 0);
-      g.avatar.update(dt, 'ride', 0, { pose: body() }); place();
+      g.avatar.arrive(dt, body()); place();
     },
     // Close to the eyes for everybody: it is there to be read.
     view: (dt, cam) => {

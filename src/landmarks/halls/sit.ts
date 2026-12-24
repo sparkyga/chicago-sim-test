@@ -10,13 +10,13 @@ const POSE: Pose = { hip: [-0.02, 0.53, 0], lean: -0.05, twist: 0, look: 0.04, h
  *  E, any step or a jump gets up again; a teleport ends it by itself. */
 export function sit(g: Game, at: { x: number; y: number; z: number; yaw: number }, title = 'Bench') {
   const P = g.player, fx = -Math.sin(at.yaw), fz = -Math.cos(at.yaw), x0 = P.x, z0 = P.z;
-  let t = 0;
+  let t = 0, down = false;
   P.yaw = at.yaw; P.pitch = -0.02; P.autoRun = false;
   audio.play('mount', 0.6);
   const act = {
     title, keys: [key('KeyE', 'E', 'Stand up'), key('KeyV', 'V', 'View')],
     update: (dt: number) => {
-      t = Math.min(1, t + dt * 2.6);
+      t = Math.min(1, t + dt * 1.8);
       const k = t * t * (3 - 2 * t), up = g.input.hit('KeyE');
       P.x = x0 + (at.x - x0) * k; P.z = z0 + (at.z - z0) * k; P.y = at.y;
       P.vx = P.vy = P.vz = 0;
@@ -27,7 +27,7 @@ export function sit(g: Game, at: { x: number; y: number; z: number; yaw: number 
       P.x = at.x + fx * 0.72; P.z = at.z + fz * 0.72; P.eyeY = at.y + 1.3;
       g.act = null;
     },
-    pose: (dt: number) => { const R = g.avatar.root; R.visible = true; R.position.set(P.x, at.y, P.z); R.rotation.set(0, at.yaw + Math.PI / 2, 0); g.avatar.update(dt, 'ride', 0, { pose: POSE }); },
+    pose: (dt: number) => { const R = g.avatar.root; R.visible = true; R.position.set(P.x, at.y, P.z); R.rotation.set(0, at.yaw + Math.PI / 2, 0); g.avatar.update(dt, 'ride', 0, { pose: POSE }); if (!down) { down = true; g.avatar.change(0.55); } }, // down at the speed of a person
   };
   g.act = act;
 }

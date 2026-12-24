@@ -116,6 +116,7 @@ export class Avatar {
   /** Move toward the pose for what the player is doing. Put `root` where it belongs before: walking takes its speed from there. */
   update(dt: number, gait: Gait, _speed: number, extra: Extra = {}) {
     this.clock += dt; this.step = dt; this.told = this.telling; this.telling = false;
+    this.wasX = this.root.position.x; this.wasZ = this.root.position.z;
     const m = extra.motion, b = this.body, p = this.now;
     if (gait === 'ride' && m) {
       this.turnTo(m.motion);
@@ -146,6 +147,15 @@ export class Avatar {
     }
     this.blended(dt); this.display(dt);
   }
+  /** A pose at a place that the figure has yet to get to. As long as whoever calls moves `root` along there are real steps below, already on the way down into the pose: nobody glides there with still feet. */
+  arrive(dt: number, pose: Pose) {
+    const R = this.root.position, way = hypot(R.x - this.wasX, R.z - this.wasZ), low = HIP - pose.hip[1];
+    if (dt <= 0 || way > 1 || way / dt < 0.4) { this.update(dt, 'ride', 0, { pose }); return; }
+    this.update(dt, 'stand', way / dt);
+    if (low > 0.02 || abs(pose.lean) > 0.05) this.adjust((p) => { p.hip[1] -= 0.6 * low; p.lean += 0.6 * pose.lean; });
+  }
+  /** Where `root` was in the picture before. */
+  private wasX = 0; private wasZ = 0;
   private both: [number, number] = [0.35, 0.35]; private step = 0;
   private ends: [number, number] = [0, 0];
   private aimed(p: readonly [number, number]) { this.ends[0] = p[0]; this.ends[1] = p[1]; return this.ends; }
