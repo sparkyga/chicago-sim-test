@@ -165,6 +165,18 @@ export class Kit {
     return this.at(x, z, Math.atan2(-nz, nx), y ?? this.ground(x + nx * 1.5, z + nz * 1.5));
   }
 
+  /** Something at the place of `p` that moves, or comes and goes: shapes, signs, walls and floors of its own. `mesh()` gives the meshes on a group whose middle is the place's origin, not
+   *  turned; whoever asked puts it where it belongs. Walls and floors are in the world and theirs to add and to take away. */
+  part(p: Place) {
+    const S = new Shape(), T = new Shape(), boards = new Boards(), solids: Solids = { prisms: [], segs: [], posts: [] }, floors = new Floors(), q = Place.in(this, boards, p.x, p.y, p.z, p.a);
+    Object.assign(q, { draw: S, thin: T, solids, floors, home: [p.x, p.y, p.z] }); q.frame(); p.frame();
+    return { q, solids, floors, mesh: () => {
+      const o = new THREE.Group(), b = boards.mesh(); if (T.v) fold(S, T); if (S.v) o.add(shell(S));
+      if (b) { o.add(b.mesh); this.each.push((dt, d) => { if (!b.mesh.visible) b.paint(d < 110 || !this.g.settled ? Infinity : Math.max(3, dt * 250)); }); }
+      return o;
+    } };
+  }
+
   private jobs: { key: string; S: Shape; work: Generator<unknown> }[] = [];
   /** Modelling that takes longer than a frame may. `f` draws at the same place as `p`, into a mesh of its own, and gives way now and then. It runs
    *  a little at a time while the player is still on the way, at once when he is near or on a jump, and only once: the result is kept under `key`. */
