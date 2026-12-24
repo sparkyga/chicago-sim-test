@@ -24,7 +24,7 @@ export function midtown(k: Kit) {
 
 /** The loft of six floors at Elston and Armitage: letters on an iron frame over the roof, read from the expressway. */
 export function storage(k: Kit) {
-  const p = k.wall(-1444.89, 223.57, -1374.76, 201.27, 4.54), S = p.draw, y = 20.3, art = (c: CanvasRenderingContext2D, W: number, H: number) => { c.clearRect(0, 0, W, H); write(c, 'SELF STORAGE', W / 2, H / 2, W * 0.98, H * 0.86, '#d3352e', { font: DISP, weight: 900, lit: true }); };
+  const p = k.wall(-1444.89, 223.57, -1374.76, 201.27, 4.54), S = p.draw, y = 20.3, art = (c: CanvasRenderingContext2D, W: number, H: number) => { c.clearRect(0, 0, W, H); write(c, 'SELF STORAGE', W / 2, H / 2, W * 0.98, H * 0.86, '#d3352e', { font: DISP, weight: 900 }); };
   const sign = (x: number, z: number, a: number) => { p.frame(x, 0, z, a); for (let i = 0; i < 7; i++) { const u = -7.2 + i * 2.4; S.beam([-0.15, y - 0.4, u], [-0.15, y + 5, u], 0.24, IRON); S.beam([-2, y - 0.4, u], [-0.15, y + 3.8, u], 0.18, IRON); } for (const v of [1.9, 3.4, 4.9]) S.beam([-0.12, y + v, -7.4], [-0.12, y + v, 7.4], 0.22, IRON); p.board(15, 2.8, art, 0, y + 3.4, 0, { on: true, cut: true, px: 30, key: 'self' }); p.frame(); };
   sign(-7, 28, -0.75); sign(-23, 27, -2.2); P.waterTank(p, { x: -15, z: -22, y: 20.2, legs: 5, h: 4.4, r: 2.2 });
 }
@@ -57,3 +57,16 @@ export function angelsSchool(k: Kit) {
   P.copperCross(p, { x: 0.4, y: 5.9, h: 1.7, turn: Math.PI / 2 });
 }
 
+
+/** The tavern at Webster and Seeley: its green sign with a web in the corner hangs from an iron bar at the round corner; black boards below. */
+export function webPub(k: Kit) {
+  const p = k.at(-2394.6, -163.6, -2.35), D = p.draw, y = 4.9; D.beam([0, y + 1.25, 0], [1.7, y + 1.25, 0], 0.07, IRON); D.beam([0, y + 1.9, 0], [1.5, y + 1.25, 0], 0.05, IRON); p.box(0.98, y, 0, 1.2, 2.1, 0.2, 0xb5302c); for (const s of [1, -1]) p.board(1.08, 1.96, (c, W, H) => { box(c, 0, 0, W, H, '#1f6b3f'); c.strokeStyle = 'rgba(240,235,210,.5)'; c.lineWidth = 1; for (let i = 0; i < 5; i++) { c.beginPath(); c.arc(W, H, W * (0.2 + i * 0.16), Math.PI, Math.PI * 1.5); c.stroke(); c.beginPath(); c.moveTo(W, H); c.lineTo(W - Math.cos(i * 0.39) * W, H - Math.sin(i * 0.39) * W); c.stroke(); } ['WEB', 'PUB'].forEach((t, i) => write(c, t, W / 2, H * (0.28 + i * 0.38), W * 0.84, H * 0.3, '#f3eedb', { font: "Georgia, serif", weight: 900, lit: true })); }, 0.98, y, s * 0.115, { a: -s * Math.PI / 2, key: 'web', px: 80 });
+}
+
+/** Covenant Church: a pointed door between the pier and the turret of the front, a cross over it, a cap on the turret, the board on the lawn. No free photograph shows the front;
+ *  the outline of the map has the turret and the recess. */
+export function covenant(k: Kit) {
+  const p = k.wall(-2357.58, 7.05, -2361.39, 7.17, 5.3); P.portal(p, { doors: 1, w: 1.9, h: 3.1, arch: 'pointed', trim: 0xcfc4ab, door: 0x5a3420, steps: 0.7, gable: 1.6, x: 0.02 }); P.copperCross(p, { x: 0.1, y: 19, h: 2.2, turn: Math.PI / 2 });
+  { const q = k.at(-2355.9, 8.6, 0, 5.3), D = q.draw, n = 8; for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2, b = ((i + 1) / n) * Math.PI * 2, V = (t: number, r: number, y: number) => [Math.cos(t) * r, y, Math.sin(t) * r]; D.quad(V(b, 2.9, 18.6), V(a, 2.9, 18.6), V(a, 2.9, 19.5), V(b, 2.9, 19.5), 0xcfc4ab, CUT); D.quad(V(b, 2.75, 19.5), V(a, 2.75, 19.5), V(a, 0.06, 24.2), V(b, 0.06, 24.2), 0x6f9c88, M.GLOSS); } P.copperCross(q, { y: 24, h: 1.3, turn: 0 }); }
+  P.parishSign(k.at(-2350.4, 2.6, Math.PI / 2), { name: 'COVENANT', lines: ['PRESBYTERIAN CHURCH', 'SUNDAY 10 AM'] });
+}

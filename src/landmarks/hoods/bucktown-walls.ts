@@ -48,7 +48,7 @@ export function fronts(k: Kit, ring: XZ[], y: number, o: Front, more?: (S: Shape
       const cs = [...spell(t)], sum = cs.reduce((a, q) => a + UNIT[q], 0), e = l / sum; let u = l / 2; // the reader's left is +z
       cs.forEach((q, j) => {
         const w = UNIT[q] * e, z = u - w / 2, n = COUNT[q] ?? 0; u -= w;
-        if (o.pier && j) { const [pw, pd, up] = o.pier, h = o.top + up; S.box(pd / 2, (base + h) / 2, z + w / 2, pd, h - base, pw, o.brick, B, 'kb'); S.box(pd / 2, h + 0.1, z + w / 2, pd + 0.2, 0.24, pw + 0.16, o.trim, CUT, 'k'); }
+        if (o.pier && j && !(q === '.' && cs[j - 1] === '.')) { const [pw, pd, up] = o.pier, h = o.top + up; S.box(pd / 2, (base + h) / 2, z + w / 2, pd, h - base, pw, o.brick, B, 'kb'); S.box(pd / 2, h + 0.1, z + w / 2, pd + 0.2, 0.24, pw + 0.16, o.trim, CUT, 'k'); }
         if (!n) return;
         const s = Math.min(sash, (w - 0.7 - gap * (n - 1)) / n), W = s * n + gap * (n - 1);
         for (let f = cellar && base > 1.2 ? -1 : 0; f < o.floors; f++) {

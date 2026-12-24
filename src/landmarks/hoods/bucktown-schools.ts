@@ -28,7 +28,7 @@ const cut = (t: string[], stone: string, ink: string, font = SERIF): Draw => (c,
 /** Pulaski School, after a photograph of 2015: stepped piers, stone caps, triple windows, and the carved portal with children's mosaics round the door. */
 export function pulaski(k: Kit) {
   const top = 13.6;
-  fronts(k, PULASKI, 6.25, { walls: ['ttttt', 's.', 's', 'd', undefined, 'ttttststttt', undefined, 'd', 's', '.s', 'ttttt', 'dd', 'd', 's', 's', 'd', 'tttt', 'dd', undefined, 'd', undefined, 'd', '.......tt', 'dd', undefined, 's', 'd', 'dd'], sill: 1.75, storey: 4.1, floors: 3, win: 2.45, brick: 0xae8c66, trim: LIME, frame: 0xd8d2c2, top, pier: [0.8, 0.42, 0.25], bands: [0.75, 13], sash: 1.12, gap: 0.2, not: [[5, 0, 0, 6]] });
+  fronts(k, PULASKI, 6.25, { walls: ['ttttt', 's.', 's', 'd', undefined, 'ttttststttt', undefined, 'd', 's', '.s', 'ttttt', 'dd', 'd', 's', 's', 'd', 'tttt', 'dd', undefined, 'd', undefined, 'd', '..........tt', 'dd', undefined, 's', 'd', 'dd'], sill: 1.75, storey: 4.1, floors: 3, win: 2.45, brick: 0xae8c66, trim: LIME, frame: 0xd8d2c2, top, pier: [0.8, 0.42, 0.25], bands: [0.75, 13], sash: 1.12, gap: 0.2, not: [[5, 0, 0, 6]] });
   {
     const p = at(k, PULASKI, 5, 6.25), S = p.draw, F = 0.95, z = 0, y1 = 5.7;
     // Steps, a stone front with a low arch, the name over it.

@@ -1,7 +1,7 @@
 import type { Game } from '../../game/game';
 import { vacate } from '../exteriors/house';
 import { group, quarter } from '../exteriors/kit';
-import { angelsSchool, candies, engine35, midtown, storage } from './bucktown-elston';
+import { angelsSchool, candies, covenant, engine35, midtown, storage, webPub } from './bucktown-elston';
 import { HEDWIG, hedwig } from './bucktown-hedwig';
 import { ANNEX, annex, CICS, churchyard, cics, DRUMMOND, drummond, hedwigSchool, PULASKI, pulaski, RECTORY, rectory, SCHOOL } from './bucktown-schools';
 import { boards, boards512, churchill, churchillGround, ehrler, ehrlerGround, seniors } from './bucktown-parks';
@@ -14,5 +14,5 @@ export function bucktown(g: Game) {
   group(g, 'pulaski', -2790, 140, 'chunk', pulaski, annex); group(g, 'drummond', -2032, 473, 'chunk', drummond);
   quarter(g, 'hedwigs', -2550, -260, [['hedwigschool', -2540, -280, 'chunk', hedwigSchool], ['cics', -2578, -280, 'chunk', cics], ['rectory', -2544, -250, 'chunk', rectory], ['churchyard', -2535, -200, 'chunk', churchyard]]);
   churchillGround(g); ehrlerGround(g); group(g, 'churchill', -2235, 615, 260, churchill); group(g, 'seniors', -2953, -338, 240, seniors); group(g, 'ehrler', -2795, 407, 240, ehrler); group(g, 'dontfret', -2744, 621, 160, boards); group(g, 'park512', -1563, 589, 160, boards512);
-  group(g, 'midtown', -2420, -615, 'chunk', midtown); group(g, 'storage', -1417, 199, 600, storage); group(g, 'candies', -3121, 312, 260, candies); g.world.clearing([[-2282, 405], [-2273.5, 405], [-2273, 432], [-2282, 432]], { cars: false }); strip(g, [[-2273.27, 404.74], [-2272.58, 432.33], [-2272.4, 432.33], [-2273.1, 404.74]]); group(g, 'engine35', -2270, 420, 220, engine35); group(g, 'angelsschool', -1792, 594, 260, angelsSchool);
+  group(g, 'midtown', -2420, -615, 'chunk', midtown); group(g, 'storage', -1417, 199, 600, storage); group(g, 'candies', -3121, 312, 260, candies); g.world.clearing([[-2282, 405], [-2273.5, 405], [-2273, 432], [-2282, 432]], { cars: false }); strip(g, [[-2273.27, 404.74], [-2272.58, 432.33], [-2272.4, 432.33], [-2273.1, 404.74]]); group(g, 'engine35', -2270, 420, 220, engine35); group(g, 'covenant', -2356, 10, 420, covenant); group(g, 'webpub', -2394, -164, 140, webPub); group(g, 'angelsschool', -1792, 594, 260, angelsSchool);
 }
