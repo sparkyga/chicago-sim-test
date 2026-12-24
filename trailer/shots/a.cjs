@@ -5,6 +5,25 @@ const kit = {
   ...rest, way, dice, frame: first,
   /** Put the player on whatever is highest here, such as a pier. */
   stand(x, z, yaw) { const P = sim.player; P.place(x, z, yaw); P.y = sim.world.floor(x, z, 20).y; P.vy = 0; P.grounded = true; P.eyeY = P.y + 1.66; },
+  /** People for this one picture, each along a line at an even pace: { v: metres a second, line: [[x, z] ...], skip: metres done at the start, folk }. Their steps are the game's own. */
+  cast(list) { this.who = list.map((w) => ({ ...w, q: sim.game.locals.extra({ x: w.line[0][0], y: 0, z: w.line[0][1], yaw: 0, mode: 'walk', speed: w.v, phase: w.phase ?? 0.4, scale: w.scale ?? 1, keen: true, folk: w.folk }) })); this.play(0); },
+  play(t) {
+    for (const { q, v, line: L, skip = 0 } of this.who ?? []) {
+      let left = skip + v * t, i = 1; for (; i < L.length - 1; i++) { const l = Math.hypot(L[i][0] - L[i - 1][0], L[i][1] - L[i - 1][1]); if (left < l) break; left -= l; }
+      const [a, b] = [L[i - 1], L[i]], l = Math.hypot(b[0] - a[0], b[1] - a[1]); q.x = a[0] + ((b[0] - a[0]) * left) / l; q.z = a[1] + ((b[1] - a[1]) * left) / l; q.y = sim.world.floor(q.x, q.z, sim.world.surface(q.x, q.z).y + 1.2).y; q.yaw = Math.atan2(a[0] - b[0], a[1] - b[1]);
+    }
+  },
+  /** Gulls that fly where the camera wants them: each a line of [x, y, z], and the second of the shot in which it passes its middle point. */
+  async gulls(list) {
+    const [{ Gulls }, { Route, Trip }] = await Promise.all([import('/src/landmarks/animals/flock.ts'), import('/src/landmarks/animals/flight.ts')]), all = new Set(), P = Gulls.prototype, u = P.update;
+    P.update = function (s) { all.add(this); return u.call(this, s); }; sim.advance(0.1, 1 / 30); P.update = u;
+    const birds = [...all].flatMap((b) => b.all).sort((a, b) => Math.hypot(a.bird.x - sim.player.x, a.bird.z - sim.player.z) - Math.hypot(b.bird.x - sim.player.x, b.bird.z - sim.player.z));
+    list.forEach(({ line, at }, k) => {
+      const m = birds[k]; if (!m) return; const r = new Route(line, 9, false, 1), mid = line[line.length >> 1]; let i = 0, bd = 1e9; for (let j = 0; j < r.n; j++) { const d = Math.hypot(r.p[j * 3] - mid[0], r.p[j * 3 + 2] - mid[2]); if (d < bd) { bd = d; i = j; } }
+      const e = line[line.length - 1], to = { x: e[0], y: e[1], z: e[2] }; m.trip = new Trip(r, 0, [0, 0, 0], { x: line[0][0], y: line[0][1], z: line[0][2] }, to, m.bird).skip(Math.max(1.8, r.t[i] - at)); m.at = to; m.goal = null; m.bird.pace = 0; m.bird.air = 1;
+    });
+    this.birds = birds.length;
+  },
   /** Which way to look from here to there. */
   to(x, z) { const P = sim.player; return Math.atan2(P.x - x, P.z - z); },
 };
@@ -31,17 +50,28 @@ module.exports = [
   // ---------------------------------------------------------------- dawn --
   // From the lake over the posts of the breakwater, while the haze thins and the sun comes up.
   { ...kit, id: '101-lake', alone: true, date: '2026-06-21T05:06:00-05:00', weather: { cloud: 0.22, visibility: 2400, wind: 5, gust: 7 },
-    async setup() { await R.go(2040, 400); await this.dice(31); sim.advance(4, 1 / 15); },
+    async setup() { await R.go(2040, 400); await this.dice(31); sim.advance(4, 1 / 15); await this.gulls([
+      { at: 2.7, line: [[2100, 5, 352], [2089, 3.6, 368], [2078.2, 2.9, 386], [2070, 3.4, 404], [2060, 6, 430], [2050, 9, 455]] },
+      { at: 3.6, line: [[2030, 7, 430], [2047, 5.5, 418], [2066, 4.6, 411], [2086, 5.4, 404], [2106, 8, 400], [2126, 10, 398]] },
+      { at: 2.2, line: [[2050, 11, 440], [2070, 9, 430], [2092, 8, 424], [2112, 9, 420], [2132, 11, 418], [2150, 12, 415]] },
+    ]); },
     frame(t, dt) { if (!t) this.camera(0); V.base += dt * 1000 * 60 * 4.4; const w = sim.live.data.weather; w.visibility = 2400 + 13000 * R.ease(t / 4.6) ** 1.5; sim.live.data.at = Date.now(); sim.game.clock = 0; },
     camera(t) { const [x, y, z, a, b, c] = this.way([[0, 2110, 1.0, 344, 2165, 20, 1100], [2.5, 2078, 1.7, 377, 2150, 24, 1100], [5.3, 2036, 4.6, 420, 2140, 22, 1100]], t); R.look([x, y, z], [a, b, c], 44); } },
   // Armitage Avenue toward the sun, up through the crowns.
   { ...kit, id: '102-street', alone: true, date: '2026-06-20T05:24:00-05:00', weather: { cloud: 0.2, ...calm }, settings: { life: 2 },
-    async setup() { await R.go(78, 199); await this.dice(32); sim.advance(5, 1 / 15); },
-    frame(t, dt) { if (!t) this.camera(0); V.base += dt * 1000 * 60 * 7; sim.live.data.at = Date.now(); sim.game.clock = 0; },
+    async setup() {
+      await R.go(78, 199); await this.dice(32); sim.advance(5, 1 / 15);
+      this.cast([{ v: 1.5, line: [[78, 194.2], [104, 193.6]], folk: { skin: 0xc78a5f, hair: 0x2a2220, top: 0x3f6f9e, low: 0x2f3338, accent: 0xd9d2c0, wear: 0 } }, { v: 1.35, phase: 0.1, line: [[106, 212], [106.6, 192]], skip: 6, folk: { skin: 0xe3ad88, hair: 0xa9a7a3, top: 0xb5552f, low: 0x4a5568, accent: 0xd9d2c0, wear: 0 } }]);
+    },
+    frame(t, dt) { if (!t) this.camera(0); this.play(t); V.base += dt * 1000 * 60 * 7; sim.live.data.at = Date.now(); sim.game.clock = 0; },
     camera(t) { const y = sim.world.surface(60, 204).y, [x, h, z, a, b, c] = this.way([[0, 52, 1.1, 204.6, 200, 6, 201], [1.6, 57, 2.6, 204.2, 200, 7, 201], [3.35, 64, 8.6, 203.4, 200, 9, 201]], t); R.look([x, y + h, z], [a, y + b, c], 48); } },
   // Past the fronts of Alta Vista Terrace, then up over their roofs.
   { ...kit, id: '103-house', alone: true, date: '2026-06-20T06:02:00-05:00', weather: { cloud: 0.2, ...calm }, settings: { life: 2 },
-    async setup() { await R.go(-540, -3505); await this.dice(33); sim.advance(4, 1 / 15); },
+    async setup() {
+      await R.go(-540, -3505); await this.dice(33); sim.advance(4, 1 / 15);
+      this.cast([{ v: 1.45, line: [[-546.9, -3512], [-546.7, -3480]], folk: { skin: 0x9a6038, hair: 0x2a2220, top: 0x2f64a6, low: 0x3a3d42, accent: 0xe6d9b0, wear: 0 } }, { v: 1.2, phase: 0.7, line: [[-546.6, -3514], [-546.9, -3545]], folk: { skin: 0xe3ad88, hair: 0x7a5232, top: 0xd8a03a, low: 0x4a5568, accent: 0xd9d2c0, wear: 0 } }]);
+    },
+    frame(t) { if (!t) this.camera(0); this.play(t); },
     camera(t) { const y = sim.world.surface(-540, -3500).y, [x, h, z, a, b, c] = this.way([[0, -539.0, 2.0, -3482, -553, 3.6, -3497], [1.5, -538.6, 3.4, -3491, -553, 4.8, -3507], [3.35, -537.5, 15.5, -3499, -558, 7, -3526]], t); R.look([x, y + h, z], [a, y + b, c], 52); } },
   // Over all the roofs toward downtown.
   { ...kit, id: '104-roofs', fly: true, date: '2026-06-20T06:12:00-05:00', weather: { cloud: 0.18, visibility: 16000, wind: 6 },
