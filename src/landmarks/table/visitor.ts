@@ -44,7 +44,7 @@ export class Visitor {
     const down = ease(t, 0, 5.6), up = ease(t, 12.6, LONG), pinch = ease(t, 3.8, 5.7) * (1 - ease(t, 8.3, 9.2)), pat = t > 9.4 && t < 12.4 ? Math.abs(sin((t - 9.4) * PI)) : 0, turn = ease(t, 6.2, 8.0), away = ease(t, 8.3, 9.4);
     p.a = this.a0 + 0.16 * turn; if (p.mesh) p.mesh.rotation.y = p.a;
     const high = 760 * (1 - down) + 820 * up + 9 * away + 26 * pat, dx = cos(this.from), dz = sin(this.from), side = (1 - down) * 330 + up * 300, at = new THREE.Vector3(x + dx * side, y - 3 + high, z + dz * side), a = Math.atan2(dz, -dx) + 0.16 * turn * (1 - away);
-    h.big.visible = true; set(h, true, { x: 0, z: 0, y: 0, turn: a, pitch: 0.42 + 0.2 * pinch - 0.12 * pat, pinch, let: ease(t, 8.2, 8.7) * (1 - ease(t, 9.2, 9.8)), tip: 0 }, at, SCALE, new THREE.Vector3(x + dx * 1400, y + 1300, z + dz * 1400), 0.82);
+    h.big.visible = true; set(h, true, { x: 0, z: 0, y: 0, turn: a, pitch: 0.42 + 0.2 * pinch - 0.12 * pat, pinch, let: ease(t, 8.2, 8.7) * (1 - ease(t, 9.2, 9.8)), tip: 0 }, at, SCALE, new THREE.Vector3(x + dx * 1400, y + 1000, z + dz * 1400), 0.64);
     U.uOver.value.set(h.big.position.x - dx * 190, h.big.position.y, h.big.position.z - dz * 190, 0.72 * down * (1 - up)); U.uOverD.value.set(-dx, -dz);
     if (on(0.2)) audio.hiss(150, 0.5, 0.30 * near, 6, 0, 2.4, 'lowpass', 90); if (on(5.65)) audio.tone(120, 0.10 * near, 0.3, 'triangle', 0, 0.01, 70);
     if (on(6.2)) { audio.tone(70, 0.20 * near, 1.9, 'sawtooth', 0, 0.3, 96, [220, 1.2]); audio.hiss(260, 2.2, 0.26 * near, 1.8, 0, 0.3); } for (const s of [9.9, 10.9, 11.9]) if (on(s + 0.5)) { audio.tone(64, 0.34 * near, 0.7, 'sine', 0, 0.008, 40); audio.hiss(160, 0.6, 0.30 * near, 0.5, 0, 0.01, 'lowpass', 60); if (d < 260) T.shake = 0.5; }

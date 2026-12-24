@@ -7,7 +7,7 @@ import { ease } from '../shows/kit';
 import type { Lantern } from '../table';
 import { blend, Hand, handmade, LET, PINCH, REACH, TIP, type Held } from './hand';
 import { L } from './light';
-import { AXIS, BX, BZ, FLOOR, inCity, INNER, onTable, SCALE, TABLE, TALL } from './plan';
+import { AXIS, BX, BZ, FLOOR, inCity, INNER, onTable, SCALE, TABLE, TALL, TURN } from './plan';
 import { thing, type Id } from './things';
 
 const { min, max, hypot, sin, PI } = Math;
@@ -57,7 +57,7 @@ export class Reach {
     this.n = Math.abs(u) / BX > Math.abs(v) / BZ ? [u > 0 ? -1 : 1, 0] : [0, v > 0 ? -1 : 1]; this.lat = this.n[0] ? max(-0.9, min(0.9, v)) : max(-0.9, min(0.9, u));
     this.x = this.n[0] ? -this.n[0] * (BX - 0.42) : this.lat; this.z = this.n[1] ? -this.n[1] * (BZ - 0.42) : this.lat; this.vx = this.vz = this.t = this.low = this.busy = 0; this.act = null; this.lift = 1; this.held = T.carry ? 1 : 0; this.open = 0; this.window = false; this.shown = 0; this.auto = 0; this.fresh = true; this.far = 1; this.on = true;
     P.vx = P.vz = 0; audio.play('step-wood', 0.4); this.place(0, true);
-    const end = () => { if (!this.on) return; this.on = false; if (this.hand) { this.hand.small.visible = this.hand.big.visible = false; } U.uOver.value.w = 0; L.uHand.value.w = 0; g.closer.k = 0; T.want = 0.55; T.dark = T.tipped = 0; T.arm(null); T.home(); };
+    const end = () => { if (!this.on) return; this.on = false; if (this.hand) { this.hand.small.visible = this.hand.big.visible = false; } U.uOver.value.w = 0; L.uHand.value.w = 0; g.closer.k = 0; T.want = 0.55; T.dark = T.tipped = 0; T.arm(null); T.home(); T.things.glass.visible = true; };
     g.act = {
       title: 'The whole city', note: '', music: 'none', arms: true, keys: this.keys(),
       update: (dt) => { if (g.input.hit('KeyE') && !this.busy) { g.input.eat('KeyE'); g.act = null; end(); g.rig.cut(); return; } this.step(dt); if (g.act) { g.act.note = this.under(); g.act.keys = this.keys(); } },
@@ -117,13 +117,13 @@ export class Reach {
     const hover = 0.034 * (1 - this.low) + this.lift * this.lift * 0.16, top = tall / SCALE; a.x = this.x; a.z = this.z; a.y = this.roof * TALL + (this.held > 0.02 ? top : 0) + hover + 0.006 * sin(this.t * 1.7) * (1 - this.low) + (this.held > 0.02 ? 0 : 0.012 * (1 - this.low)) + (this.act === 'take' && this.held <= 0.02 ? top : 0);
     a.turn += Math.atan2(sin(turn - a.turn), Math.cos(turn - a.turn)) * k; a.pitch += ((0.30 + 0.30 * this.held + 0.10 * this.low) - a.pitch) * k; a.pinch = this.held; a.let = this.open; a.tip = 0;
     const near = hypot(cx - AXIS[0], cz - AXIS[1]); a.tip = this.held > 0.02 ? 0 : 1 - ease(near, 60, 190); T.tipped = a.tip > 0.02 ? 1 - ease(near, 22, 75) : 0; if (a.tip > 0) a.y = a.y * (1 - a.tip) + a.tip * (57 * TALL + 0.028 * (1 - T.tipped) + 0.012);
-    const e = X.set(sx, TABLE + 0.44, sz).clone(); h.small.visible = this.shown < 0.93; set(h, false, a, new THREE.Vector3(a.x, TABLE + a.y, a.z), 1, e, 0.16); L.uHand.value.set(a.x, TABLE + a.y + 0.03, a.z, 0.55);
+    const e = X.set(sx, TABLE + 0.44, sz).clone(); h.small.visible = this.shown < 0.93; T.things.glass.visible = this.shown < 0.6; /* or the lamp is mirrored in what one looks through */ set(h, false, a, new THREE.Vector3(a.x, TABLE + a.y, a.z), 1, e, 0.16); L.uHand.value.set(a.x, TABLE + a.y + 0.03, a.z, 0.55);
     T.follow(dt, a.x, a.z);
     if (T.held) { T.held.scale.setScalar(1 / SCALE); T.held.position.set(a.x, TABLE + a.y - top + 0.004, a.z); T.held.rotation.y = a.turn + PI / 2; }
     // The big one does the same a little later, and slower to turn.
     const q = now ? 1 : 1 - Math.exp(-dt / BEHIND); this.far = max(0, this.far - dt * 0.42); for (const m of ['x', 'z', 'y', 'pitch', 'pinch', 'let', 'tip'] as const) b[m] += (a[m] - b[m]) * q; b.turn += Math.atan2(sin(a.turn - b.turn), Math.cos(a.turn - b.turn)) * q;
     const [X1, Z1] = inCity(b.x, b.z), base = T.g.world.roughHeight(X1, Z1), y = base + this.roof + (b.y - this.roof * TALL) * SCALE * (this.held > 0.02 || this.low > 0 ? 1 : 1.25) + this.far * this.far * 620, el = new THREE.Vector3(X1 + (sx - b.x) * SCALE, y + 420, Z1 + (sz - b.z) * SCALE);
-    h.big.visible = T.tipped < 0.5; set(h, true, b, new THREE.Vector3(X1, y, Z1), SCALE, el, 0.80); if (T.bigHeld) { T.bigHeld.position.set(X1, y - tall + 4, Z1); T.bigHeld.rotation.y = b.turn + PI / 2; }
+    h.big.visible = T.tipped < 0.5; set(h, true, b, new THREE.Vector3(X1, y, Z1), SCALE, el, 0.58); if (T.bigHeld) { T.bigHeld.position.set(X1, y - tall + 4, Z1); T.bigHeld.rotation.y = b.turn + PI / 2; }
     U.uOver.value.set(h.big.position.x + Math.cos(b.turn) * 190, h.big.position.y, h.big.position.z - sin(b.turn) * 190, 0.72 * (1 - this.far)); U.uOverD.value.set(Math.cos(b.turn), -sin(b.turn));
   }
 
@@ -132,7 +132,7 @@ export class Reach {
     const T = this.T, g = T.g, [nx, nz] = this.n, o = T.room.position, k = this.fresh ? 1 : 1 - Math.exp(-4 * dt); if (dt > 0 || this.fresh) {
       const back = 0.40, up = 0.60 + this.roof * TALL * 0.8, left = 0.17 + 0.13 * this.held; X.set(this.x - nx * back + nz * left, TABLE + up, this.z - nz * back - nx * left); this.eye.lerp(X, k); X.set(this.x + nx * 0.05, TABLE + 0.03, this.z + nz * 0.05); this.aim.lerp(X, k);
       // At the pane that looks towards the hand, and a lens that takes in the hand and a good part of the arm.
-      const [bx, bz] = inCity(this.b.x, this.b.z), far = hypot(bx - AXIS[0], bz - AXIS[1]) > 260 && !T.tipped, dx = far ? bx - AXIS[0] : 700, dz = far ? bz - AXIS[1] : -700, d = hypot(dx, dz), q = this.fresh ? 1 : 1 - Math.exp(-1.8 * dt); X.set((dx / d) * (INNER - 0.34), 1.66, (dz / d) * (INNER - 0.34)); this.win.lerp(X, q); X.set(dx, far ? min(300, 135 + this.roof) - FLOOR + 40 : 60, dz); this.winAim.lerp(X, q);
+      const [bx, bz] = inCity(this.b.x, this.b.z), far = hypot(bx - AXIS[0], bz - AXIS[1]) > 260 && !T.tipped, dx = far ? bx - AXIS[0] : 700, dz = far ? bz - AXIS[1] : -700, d = hypot(dx, dz), q = this.fresh ? 1 : 1 - Math.exp(-1.8 * dt); const w = Math.atan2(dz, dx), i = Math.floor((w - TURN) / (PI / 4)), m = TURN + ((i + 0.5) * PI) / 4, v = m + max(-0.17, min(0.17, w - m)) /* never behind a post */; X.set(Math.cos(v) * (INNER - 0.34), 1.66, sin(v) * (INNER - 0.34)); this.win.lerp(X, q); X.set(dx, far ? min(300, 135 + this.roof) - FLOOR + 40 : 60, dz); this.winAim.lerp(X, q);
       this.fov += (max(26, min(62, (2 * Math.atan(430 / max(260, d)) * 180) / PI)) - this.fov) * q;
       const to = this.window ? 1 : 0; this.shown += Math.sign(to - this.shown) * min(Math.abs(to - this.shown), dt / 1.5); this.fresh = false;
     }

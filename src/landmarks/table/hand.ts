@@ -41,7 +41,7 @@ export function* handmade(long: boolean): Generator<void, THREE.BufferGeometry> 
   c.egg([0.045, -0.009, -0.026], [0.036, 0.0145, 0.0185], { f: [0.85, 0, -0.5], k: 0.012 }); c.egg([0.042, -0.009, 0.0215], [0.038, 0.0125, 0.0150], { k: 0.012 }); c.egg([0.062, -0.002, 0], [0.034, 0.0125, 0.036], { k: 0.012 });
   for (const z of [-0.0115, 0.0115]) bar([long ? -0.056 : -0.075, 0, z * 0.9], [0.012, 0, z * 0.95], 0.0180, 0.0180, 0.010);
   for (const f of F) { const thumb = f === F[4], j = [0, f.l[0], f.l[0] + f.l[1], f.l[0] + f.l[1] + f.l[2] - f.r[3]], p = j.map((u) => along(f, u)); for (let i = 0; i < 3; i++) bar(p[i], p[i + 1], f.r[i], f.r[i + 1], 0.003); for (const i of [1, 2]) c.egg([p[i][0], p[i][1] + 0.0008, p[i][2]], [0.010, f.r[i] * 1.015, f.r[i] * 1.02], { f: unitX(f), k: 0.004 }); const tip = along(f, j[3] - 0.006); c.egg([tip[0], tip[1] - (thumb ? 0 : 0.0012), tip[2]], [0.0115, f.r[3] * 1.05, f.r[3] * 1.12], { f: unitX(f), k: 0.004 }); }
-  if (!long) { bar([-0.07, 0, 0], [-0.24, -0.004, 0], 0.024, 0.039, 0.02); bar([-0.24, -0.004, 0], [-0.40, 0, 0], 0.039, 0.040, 0.02); }
+  if (!long) { bar([-0.03, 0, 0], [-0.13, -0.001, 0], 0.0195, 0.0275, 0.012); bar([-0.13, -0.001, 0], [-0.26, -0.004, 0], 0.0275, 0.0385, 0.002); bar([-0.26, -0.004, 0], [-0.41, 0, 0], 0.0385, 0.043, 0.002); }
   yield* c.skin(S, 0xffffff, 0, { deep: 0.62 });
   // Nails: a curved plate on the back of every last joint.
   for (const f of F) { const l = f.l[2], w = f.r[3] * 0.98, m = frame(f, f.l[0] + f.l[1]), v = new THREE.Vector3(), at = (i: number, k: number): V => { const a = (i / 4 - 0.5) * 1.5, u = l * (0.30 + 0.52 * k) - (k > 0.8 ? 0.0011 * (Math.abs(i - 2) ** 1.5) : 0), r = w * (1.42 - 0.24 * k * k); v.set(u, cos(a) * r - (k < 0.1 ? 0.0012 : 0), sin(a) * r).applyMatrix4(m); return [v.x, v.y, v.z]; }; for (let i = 0; i < 4; i++) for (let k = 0; k < 4; k++) S.quad(at(i, k / 4), at(i + 1, k / 4), at(i + 1, (k + 1) / 4), at(i, (k + 1) / 4), 0xffffff, 1, false); }
@@ -54,7 +54,7 @@ export function* handmade(long: boolean): Generator<void, THREE.BufferGeometry> 
   const G = S.done(), n = G.pos.length / 3, bone = new Uint8Array(n * 4), pad = new Float32Array(n * 3), ss = (a: number, b: number, x: number) => { const k = min(1, max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
   for (let v = 0; v < n; v++) {
     const x = G.pos[v * 3], y = G.pos[v * 3 + 1], z = G.pos[v * 3 + 2], kind = G.col[v * 4 + 3]; let a = PALM, b = PALM, w = 0;
-    if (kind >= 2) a = b = FORE; else if (x < 0.004) { a = PALM; b = FORE; w = ss(0.004, -0.034, x); } else {
+    if (kind >= 2) a = b = FORE; else if (x < 0.018) { a = PALM; b = FORE; w = long ? ss(0.012, -0.040, x) : ss(0.018, -0.066, x); } else {
       let best = 1e9, k = -1, u = 0;
       F.forEach((f, i) => { const d = unitX(f), px = x - f.at[0], py = y - f.at[1], pz = z - f.at[2], t = px * d[0] + py * d[1] + pz * d[2], L = f.l[0] + f.l[1] + f.l[2], q = max(-0.004, min(L, t)), e = hypot(px - d[0] * q, py - d[1] * q, pz - d[2] * q) - f.r[t < f.l[0] ? 0 : 1]; if (e < best) { best = e; k = i; u = t; } });
       const f = F[k], o = k * 3, z0 = k === 4 ? 0.022 : 0.010;
@@ -85,7 +85,7 @@ vec3 handColor(out float shine) {
   if (vPad.z > 0.35) { float r = length(vPad.xy * vec2(0.8, 1.15) + vec2(0.0016, 0.0)) / 0.00115 + 0.35 * sin(vPad.y * 900.0), w = fwidth(r); c *= 1.0 - 0.20 * mix(smoothstep(0.35, 0.65, abs(fract(r) - 0.5) * 2.0), 0.5, smoothstep(0.35, 0.9, w)) * smoothstep(0.35, 0.7, vPad.z); }
   return c;
 }`;
-export const SKY_FADE = { value: new THREE.Vector2(560, 1180) };
+export const SKY_FADE = { value: new THREE.Vector2(430, 780) };
 
 /** Heights between which the arm gets lost in the sky. */
 /** The arm that reaches over the table, and the one that hangs over the city. */
