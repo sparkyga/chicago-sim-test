@@ -56,10 +56,11 @@ What is taken in the moment an act begins now also belongs to that act if it end
 
 ## Tests
 
-On the last state, with the common branch at 012e0fd merged:
+On the last code, 2766269, with the common branch up to the planes (29bf27a) merged:
 
-RESULTS
-
+- `npx tsc --noEmit` clean, data tests 7 of 7, 49 headless suites with 820 of 821 checks. The one that failed is a goose in `animals`, see below; it passed when repeated. My own suites in it: `kit` 66 checks, `benches` 14, `wardrobe` 11.
+- Browser: `gestures` 26, `pad` 9, `phone` 47, `ui` 25, `jobs` 15, `neighbors` 37, `wardrobe` 4, `shows` 12, `glasshouse` 19, `beachhouse` 17, `hands` 9, `sound` 8, all passed. `figures` 5 of 6, see below.
+- One or two merges earlier: `murmur` 7, `halls` 15, `lawn` 13, `batting` 15, `wieners` 18, all passed.
 - Cost for each frame, nothing in use: benches 0.4 µs, claims 0.02 µs. `seen` takes 3 µs a call, 19 µs over 125 m.
 - Looked at: the wheel on keyboard, phone upright and sideways and two small phones; sitting down, getting up and walking off as film strips from two sides and through one's own eyes; benches at North Pond, the Swan Pond of the zoo, Belmont Harbor, on The 606 and past the road works; hats over five kinds of hair, boots with all bottoms.
 
@@ -81,6 +82,7 @@ Checks that were changed, and why:
 
 - **`figures` fails on the common branch, not only here**: a figure near by has 2352 triangles, the limit is 2300; far away 428, the limit is 420. Both numbers are the same at 0a393b5, the commit that set the limits. Somebody has to decide between the limit and 52 triangles.
 - **`neighbors` fails now and then on a machine with nothing else to do** (36 of 37), on the common branch as well: the suite talks faster than the screen shows lines. `claude/v2-hud` has the repair (c745913).
+- **`animals` failed once in five full runs** ("spotting a goose") and passed when repeated. New flocks come by chance, and one came down in view while the player looked away. The suite and its code are those of V1.
 - **Merging `claude/v2-street`** touches three spots here. I tried it in a scratch copy, at 405d027: all bench checks pass there with solid benches. The suite still ends with 13 of 14, because the traffic of that branch throws errors until its street data are built.
   - `props.ts`: `case P.BENCH: drawBench(S); for (const k of [-0.55, 0, 0.55]) solid(0, k, 0.24, 0.48); break;` and keep the function `drawBench`.
   - `worker.ts`: keep the two lines about `j.face` in front of `const t0`, the rest from the street branch.
