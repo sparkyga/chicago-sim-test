@@ -258,6 +258,11 @@ function dearborn(k: Kit) {
   };
   side([1672.07, 1738.18, 1672.46, 1774.55], 6); side([1672.46, 1774.55, 1712.76, 1774.11], 7);
 }
+/** A round door on the reader's left and a round window beside it, with one ring of rough stone over both. */
+function doorways(D: Shape, w: number, c: number) {
+  const u = w / 4 - 0.05, r = u - 0.3; for (const s of [1, -1]) { arc(D, 0.03, 2.5, s * u, r, r + 0.34, 0.14, c, M.HEWN, 0, Math.PI, 10); arc(D, 0.03, 2.5, s * u, 0, r, 0.03, s > 0 ? 0x3a2c22 : GLASS, s > 0 ? 0 : M.WINDOW, 0, Math.PI, 8); strip(D, 0.06, s * u - r, s * u + r, s > 0 ? 0 : 1.1, 2.5, s > 0 ? 0x4a3527 : GLASS, s > 0 ? 0 : M.WINDOW); }
+  strip(D, 0.09, -u - 0.05, -u + 0.05, 1.1, 2.5 + r, 0x2b2f33); strip(D, 0.09, -u - r, -u + r, 2.45, 2.57, 0x2b2f33);
+}
 /** 47 to 51 E Division, row houses of the 1880s: a curved arch, a black bay under a gable with rays, one under a pointed roof. */
 function rowEast(k: Kit) {
   const iron = 0x2b2f33, light = 0x3d4349, stone = 0xb09160;
@@ -269,14 +274,37 @@ function rowEast(k: Kit) {
   {
     const [p, D, w, H] = front(k, [1926.72, 1791.99, 1921.57, 1792.19], 16.9), z = -0.7;
     oriel(p, slant(z, 3.1, 1.05), 4.5, H - 0.1, { body: iron, trim: light, rows: [[5.3, 2.1], [8.6, 1.9]], frame: 0x4a5057, panel: 0x363c42, up: 2.4, roof: 0x414b57 });
-    arc(D, 0.02, 2.75, w / 2 - 1.15, 0.72, 1.12, 0.2, 0x8a6458, M.HEWN, 0, Math.PI, 10);
+    doorways(D, w, 0xa87058);
   }
   {
     const [p, D, , H] = front(k, [1937.39, 1791.62, 1932.91, 1791.77], 16.9), z = 0, y = H - 1.75, r = 1.15;
     D.box(0.08, H - 1.2, z, 0.16, 3.6, 3.2, stone, M.HEWN, 'k'); arc(D, 0.14, y, z, 0, r, 0.03, GLASS, M.WINDOW, 0, Math.PI, 10); strip(D, 0.17, -r, r, y - 1.0, y, GLASS, M.WINDOW); arc(D, 0.12, y, z, r, r + 0.34, 0.16, 0xc0a270, CUT, 0, Math.PI, 14); for (const e of [-r, -0.4, 0.4, r]) strip(D, 0.2, e - 0.05, e + 0.05, y - 1.0, y + Math.sqrt(Math.max(0, r * r - e * e)), iron); strip(D, 0.2, -r, r, y - 0.06, y + 0.06, iron);
     D.tri([0.26, y + r + 0.18, 0.75], [0.26, y + r + 0.18, -0.75], [0.26, y + r + 1.35, 0], 0xc0a270, CUT); D.tri([-0.1, y + r + 0.18, -0.75], [-0.1, y + r + 0.18, 0.75], [-0.1, y + r + 1.35, 0], 0xc0a270, CUT); run(D, -0.12, [[-0.85, y + r + 0.1], [0, y + r + 1.42], [0.85, y + r + 0.1]], 0.16, 0.44, 0xc0a270, CUT); knob(D, 0.1, y + r + 1.6, 0, 0.13, 0.26, 0xc0a270);
-    oriel(p, slant(z, 2.9, 0.85), 4.5, y - 1.15, { body: iron, trim: light, rows: [[5.3, 1.9]], frame: 0x4a5057 });
+    oriel(p, slant(z, 2.9, 0.85), 4.5, y - 1.15, { body: iron, trim: light, rows: [[5.3, 1.9]], frame: 0x4a5057 }); doorways(D, 4.48, 0xc0a270);
     for (let i = 0; i <= 12; i++) D.beam([0.82, y - 1.05, -1.0 + i / 6], [0.82, y - 0.35, -1.0 + i / 6], 0.035, iron); D.beam([0.82, y - 0.33, -1.05], [0.82, y - 0.33, 1.05], 0.06, iron);
+  }
+}
+
+/** 21 to 35 E Division, limestone row houses that mirror each other: arches, a gable, two round doorways, a gable, arches; then a bay of ochre brick. */
+function rowStone(k: Kit) {
+  const c = 0xb5ac9b, l = 0xc4bbaa, dark = 0x2b2f33, T = 18.4, stone = { body: c, trim: l, frame: 0x26282a, panel: c, teeth: false, tail: 0, roof: 0x34383b, panes: 1.3 };
+  for (const [w, s, g] of [[[1850.5, 1794.28, 1842.73, 1794.52], -1, 0], [[1881.6, 1793.61, 1874.75, 1793.7], 1, 0], [[1855.69, 1794.01, 1850.5, 1794.28], -1, 1], [[1874.75, 1793.7, 1868.36, 1793.79], 1, 1]] as [[number, number, number, number], number, number][]) {
+    const [p, D, W, H] = front(k, w, T), bw = Math.min(3.3, W - 2.2), z = s * (W / 2 - bw / 2 - 0.15), y1 = 8.35, round: XZ[] = Array.from({ length: 6 }, (_, i) => { const t = (Math.PI * i) / 5; return [Math.sin(t) ** 0.7 * 0.95, z + (Math.cos(t) * bw) / 2]; });
+    oriel(p, g ? round : slant(z, bw, 0.95), -0.3, y1, { ...stone, rows: [[1.7, 2.5], [5.4, 2.1]] });
+    const d = -s * (W / 2 - 0.95); D.box(0.35, 4.75, d, 0.7, 0.18, 1.8, l, CUT); for (const e of [-0.7, 0.7]) D.box(0.25, 4.45, d + e, 0.5, 0.45, 0.2, l, CUT, 'k'); for (let i = 0; i <= 6; i++) D.box(0.66, 5.1, d - 0.8 + i * 0.267, 0.07, 0.5, 0.07, l, 0); D.box(0.66, 5.4, d, 0.12, 0.1, 1.8, l, CUT); // stone balcony over the door
+    slab(D, -W / 2, W / 2, y1 + 0.2, H - (g ? 0.3 : 1.15), 0.1, c);
+    if (g) { gable(D, z * 0.55, W - 0.7, H - 0.7, 3.0, -0.4, 0.12, c, CUT, l); for (const e of [-0.62, 0.62]) win(D, 0.12, 9.4, z * 0.55 + e, 1.0, 1.8, { trim: l, frame: dark, cols: 1, head: 0.16 }); knob(D, -0.1, H + 2.6, z * 0.55, 0.14, 0.24, l); }
+    else { for (const e of [-1, 0, 1]) { const u = z * 0.45 + e * 1.5; arc(D, 0.1, 10.1, u, 0.45, 0.68, 0.12, l, CUT, 0, Math.PI, 8); arc(D, 0.1, 10.1, u, 0, 0.45, 0.02, GLASS, M.WINDOW, 0, Math.PI, 8); strip(D, 0.12, u - 0.45, u + 0.45, 8.9, 10.1, GLASS, M.WINDOW); strip(D, 0.14, u - 0.03, u + 0.03, 8.9, 10.5, dark); D.cyl(0.2, u + 0.75, 8.9, 10.05, 0.09, 0.08, 6, l, CUT); } }
+    for (let i = 0; i <= 14; i++) { const u = z - bw / 2 + 0.3 + ((bw - 0.6) * i) / 14; D.beam([0.82, y1 + 0.1, u], [0.82, y1 + 0.75, u], 0.03, dark); } D.beam([0.82, y1 + 0.75, z - bw / 2 + 0.25], [0.82, y1 + 0.75, z + bw / 2 - 0.25], 0.05, dark);
+  }
+  {
+    const [, D, W, H] = front(k, [1866.97, 1792.88, 1856.31, 1793.25], T); // the double house in the middle
+    slab(D, -2.7, 2.7, 0, 8.3, 0.12, c); for (const s of [1, -1]) { const z = s * 1.32; arc(D, 0.12, 2.75, z, 0.98, 1.3, 0.2, l, M.HEWN, 0, Math.PI, 12); arc(D, 0.12, 2.75, z, 0, 0.98, 0.02, 0x1e2022, 0, 0, Math.PI, 10); strip(D, 0.14, z - 0.98, z + 0.98, 0, 2.75, 0x1e2022); strip(D, 0.17, z - 0.5, z + 0.5, 0.9, 3.1, 0x4c3426); strip(D, 0.13, z - 1.15, z + 1.15, 5.3, 7.6, 0x1e2022); win(D, 0.14, 5.5, z, 0.9, 2.0, { frame: 0x34383b, cols: 1, trim: l, sill: false }); D.box(0.4, 5.1, z, 0.7, 0.16, 2.5, l, CUT); D.box(0.4, 0.45, z, 0.8, 0.9, 1.9, 0x9d9585, CUT, 'kb'); }
+    for (const z of [-2.55, 0, 2.55]) { D.cyl(0.42, z, 5.2, 7.2, 0.2, 0.17, 8, l, CUT); D.box(0.36, 7.4, z, 0.6, 0.4, 0.6, l, CUT); } D.box(0.28, 7.85, 0, 0.5, 0.5, 5.9, c, CUT, 'k'); D.box(0.16, H - 0.25, 0, 0.32, 0.4, W, l, CUT, 'k');
+  }
+  {
+    const [p, D, , H] = front(k, [1888.78, 1790.62, 1884.36, 1790.74], 17.8), L = (x: number, z: number): number[] => { const [u, , v] = p.local(x, 0, z); return [u + 0.15, H + 0.05, v]; }, q = [L(1889.0, 1790.4), L(1884.2, 1790.5), L(1881.2, 1793.5), L(1881.4, 1796), L(1889.0, 1796)], t = [-2.6, H + 2.5, -0.9];
+    q.forEach((a, n) => D.tri(a, q[(n + 1) % 5], t, 0x4d5660, M.SHINGLE)); knob(D, -2.6, H + 2.75, -0.9, 0.14, 0.36, 0x4d6a5c); for (const e of [-0.8, 0.8]) D.tube([[0.02, H - 0.95, e], [0.08, H - 0.95, e]], [[0.24, 0.36], [0.22, 0.34]], 12, 0x39434a, M.GLOSS);
   }
 }
 
@@ -285,7 +313,7 @@ function rowEast(k: Kit) {
 function wedge(k: Kit) {
   for (const [w, z] of [[[1161.21, 394.75, 1178.76, 411.2], -3.4], [[1189.89, 391.17, 1161.84, 391.87], 6.5]] as [[number, number, number, number], number][]) {
     const [p, D, , H] = front(k, w, 22.6); oriel(p, slant(z, 3.4, 1.0), 5.2, H - 1.9, { body: 0x25282a, trim: 0x34383b, rows: [[6.0, 1.9], [9.6, 1.9]], frame: 0x454a4e, panel: 0x2f3336, roof: 0x25282a });
-    D.box(0.35, 2.1, z, 0.7, 0.25, 2.0, 0xd8ccb0, CUT, 'k'); for (const e of [-0.8, 0.8]) D.box(0.35, 1.0, z + e, 0.5, 2.1, 0.3, 0xd8ccb0, CUT, 'kb'); strip(D, 0.05, z - 0.62, z + 0.62, 0, 2.0, 0x2a2420, M.GLOSS);
+    D.box(0.35, 2.1, z, 0.7, 0.25, 2.0, 0xd8ccb0, CUT, 'k'); for (const e of [-0.8, 0.8]) D.box(0.35, 1.0, z + e, 0.5, 2.1, 0.3, 0xd8ccb0, CUT, 'kb'); strip(D, 0.05, z - 0.62, z + 0.62, 0, 2.0, 0x33291f);
   }
 }
 /** 2024 N Clark: red tiles between two curved parapets, a round door in the middle. */
@@ -295,17 +323,17 @@ function studios(k: Kit) {
   for (const [a, b] of [[-w / 2 + 0.4, g[0] - R], [g[0] + R, g[1] - R], [g[1] + R, w / 2 - 0.4]]) { D.quad([0.35, H - 0.1, b], [0.35, H - 0.1, a], [-1.7, H + 2.1, a], [-1.7, H + 2.1, b], tile, M.TILE); D.quad([-1.7, H - 0.3, a], [-1.7, H - 0.3, b], [-1.7, H + 2.1, b], [-1.7, H + 2.1, a], 0x8a8072); D.box(0.2, H - 0.18, (a + b) / 2, 0.5, 0.2, b - a, c, CUT); }
   for (const z of g) { crown(D, -1.7, 0.2, H - 0.4, [[z - R, H + 0.9], [z - R + 0.5, H + 0.95], [z - R + 0.52, H + 1.5], ...bow(z - R + 0.7, z + R - 0.7, H + 1.95, 0.65, 8), [z + R - 0.52, H + 1.5], [z + R - 0.5, H + 0.95], [z + R, H + 0.9]], c, CUT, 0xe0d6bf); for (const e of [-0.55, 0.55]) { arc(D, 0.06, H - 1.0, z + e, 0.4, 0.56, 0.1, 0xe0d6bf, CUT, 0, Math.PI, 8); arc(D, 0.06, H - 1.0, z + e, 0, 0.4, 0.02, GLASS, M.WINDOW, 0, Math.PI, 8); } D.box(0.24, H + 0.6, z, 0.12, 1.0, 0.7, 0xe0d6bf, CUT, 'k'); }
   for (const s of [1, -1]) crown(D, -1.9, 0.2, H - 0.4, s > 0 ? [[w / 2 - 0.42, H + 2.35], [w / 2, H + 2.35]] : [[-w / 2, H + 2.35], [-w / 2 + 0.42, H + 2.35]], c);
-  arc(D, 0.1, 2.5, 0, 0.75, 1.15, 0.2, 0xe0d6bf, CUT, 0, Math.PI, 12); for (const s of [1, -1]) D.box(0.2, 1.25, s * 0.95, 0.2, 2.5, 0.4, 0xe0d6bf, CUT, 'kb'); arc(D, 0.08, 2.5, 0, 0, 0.75, 0.03, GLASS, M.WINDOW, 0, Math.PI, 8); strip(D, 0.12, -0.75, 0.75, 0, 2.5, 0x3a2c22, M.GLOSS);
+  arc(D, 0.1, 2.5, 0, 0.75, 1.15, 0.2, 0xe0d6bf, CUT, 0, Math.PI, 12); for (const s of [1, -1]) D.box(0.2, 1.25, s * 0.95, 0.2, 2.5, 0.4, 0xe0d6bf, CUT, 'kb'); arc(D, 0.08, 2.5, 0, 0, 0.75, 0.03, GLASS, M.WINDOW, 0, Math.PI, 8); strip(D, 0.12, -0.75, 0.75, 0, 2.5, 0x4a3527);
 }
 
 /** Fronts without a tree before them. */
 const OPEN = [[-2404.07, 1068.64, -2420.47, 1069.05], [-2214.98, 1136.45, -2220.65, 1131.24], [-2122.45, 1215.68, -2139.35, 1201.46], [-2168.62, 1176.42, -2174.23, 1171.65], [-2158.43, 1158.67, -2146.77, 1168.52], [-1996.82, 1323.64, -2002.73, 1318.56],
-  [-2037.54, 1288.72, -2042.68, 1283.96], [-2032.94, 1265.89, -2010.48, 1284.99], [-1968.91, 1320.66, -1963.3, 1324.98], [-1848.72, 1422.69, -1837.44, 1432.56], [-1691.74, 1556.97, -1686.44, 1561.58], [-1644.88, 1624.40, -1650.33, 1619.78], [1937.39, 1791.62, 1921.57, 1792.19]];
+  [-2037.54, 1288.72, -2042.68, 1283.96], [-2032.94, 1265.89, -2010.48, 1284.99], [-1968.91, 1320.66, -1963.3, 1324.98], [-1848.72, 1422.69, -1837.44, 1432.56], [-1691.74, 1556.97, -1686.44, 1561.58], [-1644.88, 1624.40, -1650.33, 1619.78], [1937.39, 1791.62, 1921.57, 1792.19], [1888.78, 1792, 1842.73, 1794.5]];
 
 /** Main streets south of Fullerton Avenue: what is added by hand, see world/book/streetssouth.ts for the walls themselves. */
 export function streetssouth(g: Game) {
   // The map has a tree before every second house. The fronts one comes to see stay in sight.
-  for (const [ax, az, bx, bz] of OPEN) { const l = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / l, uz = (bz - az) / l, q = (x: number, z: number, d: number, e: number): [number, number] => [x - uz * d + ux * e, z + ux * d + uz * e]; g.world.clearing([q(ax, az, 0.5, -2.5), q(bx, bz, 0.5, 2.5), q(bx, bz, 6, 2.5), q(ax, az, 6, -2.5)], { furniture: false, cars: false }); }
+  for (const [ax, az, bx, bz] of OPEN) { const l = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / l, uz = (bz - az) / l, q = (x: number, z: number, d: number, e: number): [number, number] => [x - uz * d + ux * e, z + ux * d + uz * e]; g.world.clearing([q(ax, az, 0.5, -2.5), q(bx, bz, 0.5, 2.5), q(bx, bz, 8, 2.5), q(ax, az, 8, -2.5)], { furniture: false, cars: false }); }
   quarter(g, 'milwaukeeave', -1980, 1330, [
     ['northbaths', -2412, 1068, 230, baths],
     ['milwaukee1560', -2218, 1133, 200, n1560],
@@ -314,6 +342,6 @@ export function streetssouth(g: Game) {
     ['milwaukee1380', -1843, 1428, 200, n1391, n1389], ['milwaukee1360', -1790, 1500, 180, n1360],
     ['milwaukee1310', -1668, 1590, 220, n1323, n1308],
   ]);
-  quarter(g, 'divisioneast', 1800, 1780, [['dearborn1201', 1692, 1760, 220, dearborn], ['division49e', 1929, 1791, 190, rowEast]]);
+  quarter(g, 'divisioneast', 1800, 1780, [['dearborn1201', 1692, 1760, 220, dearborn], ['division49e', 1929, 1791, 190, rowEast], ['division29e', 1864, 1792, 200, rowStone]]);
   quarter(g, 'lincolnclark', 1140, 250, [['lincoln1853', 1172, 396, 200, wedge], ['clark2024', 1098, 93, 200, studios]]);
 }
