@@ -11,7 +11,7 @@ const t = suite('green'), s = await boot({ radius: 150, settings: { life: 0 } })
 const HOMES = [[-1296, -2287], [-1400, -2420], [700, 100], [1180, 430], [-1970, 1526], [-2496, 2067], [1868, 1301], [348, -2434], [-2430, -1880], [500, -418]], GARDENS = [[1652, 898], [-1862, 2046], [437, -152], [640, 1765], [1362, 308]], WILD = [[1318, -585], [1240, -1875], [1800, 210], [-616, -3872]];
 const list = (l, n = 5) => (l.length ? `: ${l.slice(0, n).join('; ')}${l.length > n ? ` and ${l.length - n} more` : ''}` : ''), at = (x, z) => `${x.toFixed(1)}, ${z.toFixed(1)}`;
 const SOFT = new Set([C.LAWN, C.GRASS, C.MEADOW, C.FLOWERS, C.DIRT, C.WOODS]), ROAD = new Set([C.STREET, C.PAINT_WHITE, C.PAINT_YELLOW, C.PAINT_GREEN, C.ALLEY]), OPEN = new Set([C.SIDEWALK, C.STREET, C.ALLEY, C.PLAZA, C.PATH, C.CURB, C.PARKING]);
-const seen = new Set(), chunks = [];
+const seen = new Set(), chunks = []; let boards = 0;
 /** Every chunk around the places above, once. */
 async function visit(x, z) { await s.put(x, z, 0); s.run(0.2); const fresh = []; for (const [k, c] of W.chunks) if (!seen.has(k)) { seen.add(k); fresh.push([k, c]); chunks.push(k); } return fresh; }
 
@@ -25,7 +25,7 @@ for (const [X, Z] of [...HOMES, ...GARDENS, ...WILD]) {
     const lot = W.yards.lots.get(k), geo = lot?.geo, M = c.trees, trunks = []; for (let o = 0; o < M.length; o += 16) if (M[o + 5] > 0) trunks.push([c.x0 + M[o + 12], c.z0 + M[o + 14], o / 16]);
     const stoops = c.solids.prisms.filter((q) => q.style === 16 && !q.roof && q.rings[0].length === 8).map((q) => { const R = q.rings[0], ax = (R[0] + R[2]) / 2, az = (R[1] + R[3]) / 2, bx = (R[4] + R[6]) / 2, bz = (R[5] + R[7]) / 2, l = Math.hypot(bx - ax, bz - az); return [bx, bz, (bx - ax) / l, (bz - az) / l, q.z1]; });
     if (geo) {
-      const N = geo.pos.length / 3; weights.push([N, k]); things += geo.parts.length / 6;
+      const N = geo.pos.length / 3; weights.push([N, k]); for (let v = 0; v < N; v++) if (geo.col[v * 4 + 3] === K.BOARDS) boards++; things += geo.parts.length / 6;
       for (let v = 0; v < N; v++) {
         const code = geo.col[v * 4 + 3], x = geo.pos[v * 3], y = geo.pos[v * 3 + 1], z = geo.pos[v * 3 + 2]; if (code === K.SLAB || code === K.BRICK || code === K.GRAVEL) continue;
         const cls = W.classAt(x, z), high = y - W.surface(x, z).y, lean = code >= K.PLANT ? 0.85 : 0.5; // branches may hang over the edge of a walk
@@ -36,7 +36,7 @@ for (const [X, Z] of [...HOMES, ...GARDENS, ...WILD]) {
       }
     }
     fences += c.solids.segs.length; doors += stoops.length;
-    if (HOMES.some(([a, b]) => a === X && b === Z)) { out.push(...stoops.filter(() => rnd() < 0.05)); for (let q = 0; q < 40; q++) { const x = c.x0 + rnd() * 256, z = c.z0 + rnd() * 256; if (W.classAt(x, z) === C.LAWN && !W.collision.blocked(x, z, W.surface(x, z).y + 0.3, W.surface(x, z).y + 1.7)) yards.push([x, z]); } }
+    if (HOMES.some(([a, b]) => a === X && b === Z)) { out.push(...stoops.filter(() => rnd() < 0.05)); for (let q = 0; q < 60; q++) { const x = c.x0 + rnd() * 256, z = c.z0 + rnd() * 256; if (W.classAt(x, z) === C.LAWN && !W.collision.blocked(x, z, W.surface(x, z).y + 0.3, W.surface(x, z).y + 1.7) && !W.collision.posts.near(x, z, 0.3, []).some((q) => Math.hypot(q.x - x, q.z - z) < q.r)) yards.push([x, z]); } }
     // ---------------------------------------------------------- small plants --
     const g = W.sprigs.lots.get(k)?.g;
     if (g) {
@@ -73,7 +73,7 @@ t.ok(mixed / trees < 0.002 && alone / trees < 0.05, `${trees} trees are of the s
   const cross = (g, ax, az, bx, bz) => { const d = (px, pz, qx, qz, rx, rz) => (qx - px) * (rz - pz) - (qz - pz) * (rx - px); return d(ax, az, bx, bz, g.ax, g.az) * d(ax, az, bx, bz, g.bx, g.bz) < 0 && d(g.ax, g.az, g.bx, g.bz, ax, az) * d(g.ax, g.az, g.bx, g.bz, bx, bz) < 0; };
   const leave = (x, z, fenced) => { const been = new Set(['0,0']), todo = [[0, 0]]; for (let k = 0; k < todo.length && k < 9000; k++) { const [i, j] = todo[k], X = x + i * CELL, Z = z + j * CELL; if (OPEN.has(W.classAt(X, Z))) return true; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const key = `${i + a},${j + b}`; if (been.has(key)) continue; const U = X + a * CELL, V = Z + b * CELL, y = W.surface(U, V).y; if (!W.isReady(U, V, 1) || W.collision.blocked(U, V, y + 0.5, y + 1.6)) continue; if (fenced && W.collision.segs.near((X + U) / 2, (Z + V) / 2, 0.5, []).some((g) => g.y1 - y > 1.28 && g.y0 < y + 1.5 && cross(g, X, Z, U, V))) continue; been.add(key); todo.push([i + a, j + b]); } } return false; };
   for (const [x, z] of yards) { await s.put(x, z, 0); n++; if (!leave(x, z, true) && leave(x, z, false)) shutIn.push(at(x, z)); }
-  t.ok(!shutIn.length, `${n} spots on lawns, each with a way out to a street or an alley${list(shutIn)}`);
+  t.ok(!shutIn.length, `${n} spots on lawns, each with a way out to a street or an alley, between ${boards} corners of board fences${list(shutIn)}`);
 }
 
 // ------------------------------------------------------------ the picture --

@@ -23,8 +23,9 @@ export const SQUARE = 16, SQUARES = 16;
 
 const LAWN = new Set<number>([C.LAWN, C.GRASS]);
 
-export function buildSprigs(p: Pack, size: number, L: Laid, cover: Uint8Array | null, walks: Clear[], clear: Clearing[], greens: Greens | null, sown: number[], x0: number, z0: number): SprigGeo | null {
-  const a = p.a, cls = a.cls as Uint8Array | undefined, pl = a.pl as Int16Array | undefined;
+/** `cls`: the ground with the houses drawn in, see plan.ts. */
+export function buildSprigs(p: Pack, cls: Uint8Array | null, size: number, L: Laid, cover: Uint8Array | null, walks: Clear[], clear: Clearing[], greens: Greens | null, sown: number[], x0: number, z0: number): SprigGeo | null {
+  const pl = p.a.pl as Int16Array | undefined;
   if (!cls || !cover) return null;
   const rnd = dice(Math.round(x0 * 7 + z0 * 13)), page = COVER * COVER * 4, out: number[][] = Array.from({ length: SQUARES * SQUARES }, () => []), M = COVER;
   const at = (x: number, z: number) => (x < 0 || z < 0 || x >= size || z >= size ? -1 : cls[Math.floor(z * 2) * 512 + Math.floor(x * 2)]);
@@ -65,7 +66,7 @@ export function buildSprigs(p: Pack, size: number, L: Laid, cover: Uint8Array | 
       if (patch > 0.52) sow((patch - 0.52) * 1.6, S.CLOVER, 0.05, 0.09, 9, 20);
       if (patch < 0.40) sow((0.40 - patch) * 1.0, S.WEED, 0.10, 0.20, 10, 24);
       if (crown > 0.25) sow(0.55 * crown, S.LEAF, 0.05, 0.09, 6, 16);
-      if (E < 0.8) sow(0.30, S.CLUMP, 0.07, 0.17, 12, 32);
+      if (E < 0.8 && wall > 1.6) sow(0.30, S.CLUMP, 0.07, 0.17, 12, 32);
       if (k === C.LAWN && crown > 0.05 && E > 1.1 && trunk > 1.2 && wall > 1.3 && hash(Math.floor((x0 + i) / 9) + 71, Math.floor((z0 + j) / 9) - 33) < 0.36) sow(0.020, S.PILE, 0.65, 1.20, 45, 85); // raked together, on some lawns
     } else if (k === C.MEADOW) {
       const thick = 0.55 + 0.9 * soft(i, j, 6, 1);

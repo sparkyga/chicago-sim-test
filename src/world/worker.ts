@@ -9,6 +9,7 @@ import { buildDecks } from './decks';
 import { buildCover } from './build/cover';
 import { buildDrift } from './build/drift';
 import { buildYards, greensOf } from './build/yards';
+import { withHouses } from './build/plan';
 import { buildSprigs } from './build/sprigs';
 
 /** A ring in chunk metres and what to leave out inside it: 1 trees, 2 street furniture, 4 parked cars, 8 buildings, 16 decks, 32 front doors, 64 nothing but yards and small plants. */
@@ -106,8 +107,8 @@ self.onmessage = async (e: MessageEvent<Job>) => {
       const ground = buildGround(p, j.size), facades = a.bstyle ? buildFacades(p) : null, props = buildProps(p, j.size, H, posts, steps);
       const trees = buildTrees(p, j.size, H, posts, steps), cars = buildCars(p, j.size, H), decks = buildDecks(p, j.size);
       // Places that only leave out platforms or parked cars do not mind a garden.
-      const laid = new Laid(ground, a.gi?.length ?? 0, H), free = (j.clear ?? []).filter((c) => c.what & ~20), map = await greensFrom(j.greens), G = map && greensOf(map, j.size, j.x0, j.z0), yards = buildYards(p, j.size, laid, trees, posts, steps, free, G, j.x0, j.z0);
-      const cover = a.cls ? buildCover(a.cls as Uint8Array, trees, j.size, yards.beds) : null, drift = buildDrift(p, j.size, H, ground, yards.walks), sprigs = buildSprigs(p, j.size, laid, cover, yards.walks, free, G, yards.sown, j.x0, j.z0), keep: Record<string, unknown> = {};
+      const plan = withHouses(p, j.size), laid = new Laid(ground, a.gi?.length ?? 0, H), free = (j.clear ?? []).filter((c) => c.what & ~20), map = await greensFrom(j.greens), G = map && greensOf(map, j.size, j.x0, j.z0), yards = buildYards(p, plan, j.size, laid, trees, posts, steps, free, G, j.x0, j.z0);
+      const cover = plan ? buildCover(plan, trees, j.size, yards.beds) : null, drift = buildDrift(p, j.size, H, ground, yards.walks), sprigs = buildSprigs(p, plan, j.size, laid, cover, yards.walks, free, G, yards.sown, j.x0, j.z0), keep: Record<string, unknown> = {};
       for (const k of ['cls', 'hgt', 'pl', 'vxy', 'rv0', 'pr0', 'pz0', 'pz1', 'proof', 'roof', 'bp0', 'bstyle', 'bflag', 'bbase', 'bgmed', 'px', 'py', 'pt', 'pa', 'pv', 't0', 'txy', 'tz', 'tf']) if (a[k]) keep[k] = a[k];
       res = { ground, facades, props, trees, cars, decks, cover, drift, sprigs, yards: { geo: yards.geo, segs: new Float32Array(yards.segs) }, keep, posts: new Float32Array(posts), steps: new Float32Array(steps), ms: performance.now() - t0 };
     } else {

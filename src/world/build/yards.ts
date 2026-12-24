@@ -56,10 +56,11 @@ export function bloomy(x: number, z: number, kind: number) {
   return kind === 1 ? n(9, 3) * 0.7 + n(4, 8) * 0.3 > 0.50 : n(6, 5) > 0.30;
 }
 
-export function buildYards(p: Pack, size: number, L: Laid, trees: Instances, posts: Posts, steps: number[], clear: Clearing[], greens: Greens | null, x0: number, z0: number): YardGeo {
+/** `plan`: the ground with the houses drawn in, see plan.ts. */
+export function buildYards(p: Pack, plan: Uint8Array | null, size: number, L: Laid, trees: Instances, posts: Posts, steps: number[], clear: Clearing[], greens: Greens | null, x0: number, z0: number): YardGeo {
   const a = p.a, S = new Plot((x, z) => L.y(x, z), x0, z0), segs: number[] = [], walks: Clear[] = [], beds: number[] = [], none = { geo: null, segs, walks, beds, sown: [] };
-  if (!a.cls) return none;
-  const cls = a.cls as Uint8Array, mid = size / 2, { bp0, pr0, rv0, vxy, vf, bstyle, bseed, bflag } = a;
+  if (!plan) return none;
+  const cls = plan, mid = size / 2, { bp0, pr0, rv0, vxy, vf, bstyle, bseed, bflag } = a;
   const at = (x: number, z: number) => (x < 0 || z < 0 || x >= size || z >= size ? -1 : cls[Math.floor(z * 2) * 512 + Math.floor(x * 2)]);
   const shut = (x: number, z: number) => clear.some((c) => inRing(c.ring, x, z)), planted = (x: number, z: number) => !!greens && greens.gardens.some((g) => x > g.box[0] && x < g.box[1] && z > g.box[2] && z < g.box[3] && inRing(g.ring, x, z));
   const trunks = new Map<number, number[]>();
@@ -251,7 +252,7 @@ export function buildYards(p: Pack, size: number, L: Laid, trees: Instances, pos
     else if (q < 0.35 && line !== 'iron') { const s = place(0.2, 1); if (s) { S.at(...spot(l, ...s), l.a + 1.57); S.box(0, 0, 0, 0.02, 0.35, 0.02, 0x8a8f90); S.box(0, 0.3, 0, 0.02, 0.36, 0.54, [0x2f6f9c, 0xf0ede4, 0x3f7a4c, 0xb0483c][l.seed % 4], K.PAINT, ''); S.box(0.012, 0.40, 0, 0.01, 0.05, 0.40, 0xf4f1ea); S.box(0.012, 0.50, 0, 0.01, 0.07, 0.44, 0xf4f1ea); } }
     // Winter has its own.
     if (rnd() < 0.10) { const s = place(0.5, 0.6); if (s) { S.at(...spot(l, ...s), l.a + (rnd() - 0.5) * 0.9); snowman(rnd()); } }
-    if (rnd() < 0.18 && foot > 1 && SOFT.has(on(l, 0.2, door + 1.15))) { S.at(...spot(l, 0.12, door + 1.12), l.a); S.bar([0.05, 0, 0.1], [0.12, 1.25, 0.05], 0.035, 0x9a7754, K.WINTER); S.box(0.05, 0, 0.1, 0.05, 0.38, 0.34, [0x2f5f86, 0x9c3a34, 0x4c5356][l.seed % 3], K.WINTER, ''); }
+    if (rnd() < 0.18 && foot > 1 && SOFT.has(on(l, 0.6, door + 1.15))) { S.at(...spot(l, 0.12, door + 1.12), l.a); S.bar([0.05, 0, 0.1], [0.12, 1.25, 0.05], 0.035, 0x9a7754, K.WINTER); S.box(0.05, 0, 0.1, 0.05, 0.38, 0.34, [0x2f5f86, 0x9c3a34, 0x4c5356][l.seed % 3], K.WINTER, ''); }
   }
   function flagOn(x: number, top: number, k: number) { const f = [[0x2b4c86, 0xf4f1ea, 0xb23a3a], [0xf4f1ea, 0x6fb4dc, 0xf4f1ea], [0x3f7a4c, 0xf0c840, 0xb0483c], [0xd8742c, 0x4a3a30, 0xe8d8b0]][k % 4]; f.forEach((h, i) => { const y1 = top - i * 0.13; S.quad([x, y1 - 0.13, -0.20], [x, y1 - 0.13, 0.20], [x, y1, 0.20], [x, y1, -0.20], h, K.CLOTH, 0.3, 1, [0.6 + i * 0.13, 0.6 + i * 0.13, 0.4 + i * 0.13, 0.4 + i * 0.13].map((v) => v * 0.25) as [number, number, number, number]); }); }
   function chair(h: number) { S.quad([0.42, 0.36, 0.28], [0.42, 0.36, -0.28], [-0.12, 0.28, -0.28], [-0.12, 0.28, 0.28], h); S.quad([-0.08, 0.28, 0.28], [-0.08, 0.28, -0.28], [-0.36, 0.98, -0.24], [-0.36, 0.98, 0.24], h); for (const s of [-0.33, 0.33]) { S.box(0.1, 0.52, s, 0.72, 0.03, 0.13, h, K.PAINT, ''); S.box(0.40, 0, s, 0.05, 0.52, 0.05, h, K.PAINT, 'tb'); S.bar([-0.42, 0, s * 0.85], [0.1, 0.52, s], 0.05, h); } }
@@ -299,7 +300,7 @@ export function buildYards(p: Pack, size: number, L: Laid, trees: Instances, pos
       else if (what === 'beds') { const p = lie(1.5); if (!p) continue; for (const o of [-0.8, 0.8]) { S.fine = false; S.at(...spot(l, p[0], p[1] + o), l.a); S.box(0, -0.06, 0, 2.4, 0.34, 1.0, 0x8f6f4c, K.PAINT, 'bt'); S.quad([-1.16, 0.24, 0.46], [1.16, 0.24, 0.46], [1.16, 0.24, -0.46], [-1.16, 0.24, -0.46], 0x4a3524, K.GRAVEL); crops(1.1, 0.42, 0.24, rnd); } }
       else if (what === 'trampoline') { const p = lie(1.55); if (!p) continue; S.fine = false; S.at(...spot(l, ...p), l.a); S.cyl(0, 0, 0.62, 0.72, 1.5, 1.5, 14, 0x2f6f9c, K.PAINT, true); S.cyl(0, 0, 0.72, 0.735, 1.22, 1.22, 14, 0x1f2224, K.PAINT, true); for (let i = 0; i < 5; i++) { const a = i * 1.2566; S.box(Math.cos(a) * 1.4, 0, Math.sin(a) * 1.4, 0.05, 0.64, 0.05, 0x8b9090, K.PAINT, 'tb'); } post(p[0], p[1], 1.45, 0.72); }
       else if (what === 'swings') { const p = lie(1.6); if (!p) continue; S.fine = false; S.at(...spot(l, ...p), l.a); const c = [0xb0483c, 0x3f7a4c, 0xd0a83a][l.seed % 3]; for (const x of [-1.4, 1.4]) for (const z of [-0.8, 0.8]) S.bar([x, -0.05, z], [x, 2.1, 0], 0.07, c); S.bar([-1.45, 2.1, 0], [1.45, 2.1, 0], 0.08, c); for (const x of [-0.6, 0.55]) { for (const e of [-0.2, 0.2]) S.bar([x + e, 0.5, 0], [x + e, 2.08, 0], 0.02, 0x3a3d40); S.box(x, 0.46, 0, 0.46, 0.04, 0.2, 0x2f5f86, K.PAINT, ''); } }
-      else if (what === 'shed') { const p = lie(1.3, 4); if (!p) continue; S.fine = false; S.at(...spot(l, ...p), l.a); const c = [0xb0a894, 0x8f5444, 0x7f9484, 0x9a8468][l.seed % 4]; S.box(0, -0.1, 0, 2.0, 2.0, 1.7, c, K.BOARDS, 'bt'); for (const s of [-1, 1]) S.quad([-1.1, 1.82, s * 1.0], [1.1, 1.82, s * 1.0], [1.1, 2.45, 0], [-1.1, 2.45, 0], 0x5b5a5e); for (const x of [-1, 1]) S.quad([x, 1.9, -0.85], [x, 1.9, 0.85], [x, 2.4, 0.02], [x, 2.4, -0.02], c, K.BOARDS); S.box(1.01, 0, 0, 0.03, 1.75, 0.8, 0xe6e1d6, K.PAINT, 'bk'); const q = [[1, 0.85], [1, -0.85], [-1, -0.85], [-1, 0.85]].map(([i, j]) => spot(l, p[0] + i, p[1] + j)); q.forEach((A, i) => solid(A, q[(i + 1) % 4], 2.1)); }
+      else if (what === 'shed') { const p = lie(1.3, 4); if (!p) continue; S.fine = false; S.at(...spot(l, ...p), l.a); const c = [0xb0a894, 0x8f5444, 0x7f9484, 0x9a8468][l.seed % 4]; S.box(0, -0.1, 0, 2.0, 2.0, 1.7, c, K.BOARDS, 'bt'); for (const s of [-1, 1]) S.quad([-1.1, 1.82, s * 1.0], [1.1, 1.82, s * 1.0], [1.1, 2.45, 0], [-1.1, 2.45, 0], 0x5b5a5e); for (const x of [-1, 1]) S.quad([x, 1.9, -0.85], [x, 1.9, 0.85], [x, 2.4, 0.02], [x, 2.4, -0.02], c, K.BOARDS); S.box(1.01, 0, 0, 0.03, 1.75, 0.8, 0xe6e1d6, K.PAINT, 'bk'); for (const i of [-0.35, 0.35]) post(p[0] + i, p[1], 0.86, 2.1); }
       else if (what === 'kennel') { const p = lie(0.7); if (!p) continue; S.at(...spot(l, ...p), l.a + rnd() * 6); S.box(0, 0, 0, 0.95, 0.55, 0.75, 0xa3543c, K.PAINT, 'bt'); for (const s of [-1, 1]) S.quad([-0.56, 0.48, s * 0.48], [0.56, 0.48, s * 0.48], [0.56, 0.92, 0], [-0.56, 0.92, 0], 0x5b5a5e); for (const x of [-0.475, 0.475]) S.quad([x, 0.55, -0.375], [x, 0.55, 0.375], [x, 0.88, 0.01], [x, 0.88, -0.01], 0xa3543c); S.box(0.478, 0, 0, 0.01, 0.45, 0.32, 0x1f1d1b, K.PAINT, 'bk'); post(p[0], p[1], 0.5, 0.8); }
       else if (what === 'laundry') { const p = lie(1.7); if (!p) continue; S.at(...spot(l, ...p), l.a); for (const x of [-1.7, 1.7]) { S.box(x, 0, 0, 0.07, 1.95, 0.07, 0x9aa09f, K.PAINT, 'b'); S.box(x, 1.88, 0, 0.05, 0.05, 0.8, 0x9aa09f, K.PAINT, ''); } for (const z of [-0.33, 0.33]) S.bar([-1.7, 1.91, z], [1.7, 1.91, z], 0.012, 0xd8d6cc); let x = -1.45; for (let i = 0; x < 1.1; i++) { const w = 0.35 + 0.5 * rnd(), q = 0.5 + 0.6 * rnd(), z = i % 2 ? 0.33 : -0.33, c = [0xf0ede4, 0x6f98b8, 0xd8a0a0, 0xf0ede4, 0xb0483c, 0x8fae8a][Math.floor(rnd() * 6)]; S.quad([x, 1.9 - q, z], [x + w, 1.9 - q, z], [x + w, 1.9, z], [x, 1.9, z], c, K.LINEN, rnd(), 1, [0.35, 0.35, 0, 0]); x += w + 0.14; } }
       else if (what === 'pool') { const p = lie(0.9); if (!p) continue; S.at(...spot(l, ...p), 0); S.cyl(0, 0, 0, 0.26, 0.82, 0.88, 12, [0x4f9ad0, 0xe07a90, 0x58b8a8][l.seed % 3], K.SUMMER, false); S.cyl(0, 0, 0.18, 0.2, 0.83, 0.83, 12, 0x8fd0e4, K.SUMMER); }
@@ -308,26 +309,31 @@ export function buildYards(p: Pack, size: number, L: Laid, trees: Instances, pos
       else if (what === 'snowman') { const p = lie(0.6); if (!p) continue; S.at(...spot(l, ...p), l.a + Math.PI + rnd()); snowman(rnd()); }
     }
   }
-  /** Puts up the board fences, but for those that would leave a yard without a way out: people spread from every street, walk and alley over the
-   *  block, and where they come to a fence with a yard behind it that nobody has reached, that fence is left out. */
+  /** Puts up the board fences, but for those that would leave a yard without a way out: people a metre wide spread from every street, walk and
+   *  alley over the block, and where they come to a fence with a yard behind it that nobody has reached, that fence is left out. */
   function raise() {
     if (!tall.length) return;
-    const N = 512, FREE = 0, REACHED = 1, HOUSE = 2, state = new Uint8Array(N * N), fence = new Int16Array(N * N).fill(-1), todo = new Int32Array(N * N), lines = tall.map(({ A, B }, f) => { const n = Math.ceil(Math.hypot(A[0] - B[0], A[1] - B[1]) * 5), out: number[] = []; for (let k = 0; k <= n; k++) { const i = Math.floor((A[0] + ((B[0] - A[0]) * k) / n) * 2), j = Math.floor((A[1] + ((B[1] - A[1]) * k) / n) * 2), o = j * N + i; if (i >= 0 && j >= 0 && i < N && j < N && out[out.length - 1] !== o) { out.push(o); fence[o] = f; } } return out; });
-    let n = 0; const go = (o: number) => { if (state[o] === FREE && fence[o] < 0) { state[o] = REACHED; todo[n++] = o; } };
-    for (let o = 0; o < N * N; o++) if (cls[o] === C.BUILDING) state[o] = HOUSE;
-    for (let o = 0; o < N * N; o++) { const i = o % N, j = (o / N) | 0; if (!SOFT.has(cls[o]) || !i || !j || i === N - 1 || j === N - 1) go(o); }
-    const spread = () => { for (let k = 0; k < n; k++) { const o = todo[k], i = o % N, j = (o / N) | 0; if (i) go(o - 1); if (i < N - 1) go(o + 1); if (j) go(o - N); if (j < N - 1) go(o + N); } n = 0; };
+    const N = 512, been = new Uint8Array(N * N), fence = new Int16Array(N * N).fill(-1), todo = new Int32Array(N * N);
+    const lines = tall.map(({ A, B }, f) => { const n = Math.ceil(Math.hypot(A[0] - B[0], A[1] - B[1]) * 5), out: number[] = []; for (let k = 0; k <= n; k++) { const i = Math.floor((A[0] + ((B[0] - A[0]) * k) / n) * 2), j = Math.floor((A[1] + ((B[1] - A[1]) * k) / n) * 2), o = j * N + i; if (i > 2 && j > 2 && i < N - 3 && j < N - 3 && out[out.length - 1] !== o) { out.push(o); fence[o] = f; } } return out; });
+    /** Room for a person on the four cells from o on, half a metre each. */
+    const room = (o: number) => o >= 0 && o < N * (N - 1) && o % N < N - 1 && cls[o] !== C.BUILDING && cls[o + 1] !== C.BUILDING && cls[o + N] !== C.BUILDING && cls[o + N + 1] !== C.BUILDING && fence[o] < 0 && fence[o + 1] < 0 && fence[o + N] < 0 && fence[o + N + 1] < 0;
+    let n = 0; const go = (o: number) => { if (!been[o] && room(o)) { been[o] = 1; todo[n++] = o; } };
+    // What lies beyond the border of the chunk nobody knows here, so a yard has to have its way out on this side.
+    for (let o = 0; o < N * N; o++) if (!SOFT.has(cls[o])) go(o);
+    const spread = () => { for (let k = 0; k < n; k++) { const o = todo[k], i = o % N; if (i) go(o - 1); go(o + 1); if (o >= N) go(o - N); go(o + N); } n = 0; };
     spread();
     /** At least six square metres nobody has reached, from here on. */
-    const yard = (o: number) => { const seen = new Set([o]), Q = [o]; for (let k = 0; k < Q.length && Q.length < 24; k++) for (const d of [-1, 1, -N, N]) { const q = Q[k] + d; if (q >= 0 && q < N * N && !seen.has(q) && state[q] === FREE && fence[q] < 0) { seen.add(q); Q.push(q); } } return Q.length >= 24; };
-    const down = new Set<number>();
+    const yard = (o: number) => { const seen = new Set([o]), Q = [o]; for (let k = 0; k < Q.length && Q.length < 24; k++) for (const d of [-1, 1, -N, N]) { const q = Q[k] + d; if (!seen.has(q) && !been[q] && room(q)) { seen.add(q); Q.push(q); } } return Q.length >= 24; };
+    const beside = [-2, 1, -N - 2, 1 - N, -2 * N, N, -2 * N - 1, N - 1], down = new Set<number>();
     for (let again = true, round = 0; again && round < 6; round++) {
       again = false;
       lines.forEach((l, f) => {
-        if (down.has(f) || !l.some((o) => [-1, 1, -N, N].some((d) => state[o + d] === REACHED)) || !l.some((o) => [-1, 1, -N, N].some((d) => state[o + d] === FREE && fence[o + d] < 0 && yard(o + d)))) return;
-        down.add(f); again = true; for (const o of l) if (fence[o] === f) fence[o] = -1; for (const o of l) if ([-1, 1, -N, N].some((d) => state[o + d] === REACHED)) go(o); spread();
+        if (down.has(f) || !l.some((o) => beside.some((d) => been[o + d])) || !l.some((o) => beside.some((d) => !been[o + d] && room(o + d) && yard(o + d)))) return;
+        down.add(f); again = true; for (const o of l) if (fence[o] === f) fence[o] = -1; for (const o of l) for (const d of beside) if (been[o + d]) { been[o + d] = 0; go(o + d); } spread();
       });
     }
+    // Yards that nobody has reached even so may have their way out beyond the border. No fence stands at them either.
+    lines.forEach((l, f) => { if (!down.has(f) && l.some((o) => beside.some((d) => !been[o + d] && room(o + d) && yard(o + d)))) down.add(f); });
     S.fine = false;
     tall.forEach(({ A, B, h, code, color, tone }, f) => { if (down.has(f)) return; S.fence([A, B], h, code, color, tone); solid(A, B, h); });
   }
@@ -352,7 +358,7 @@ export function buildYards(p: Pack, size: number, L: Laid, trees: Instances, pos
         grid(3.5, 2.1, (x, z, k) => {
           if (!inside(x, z, 0.9) || trunk(x, z, 1.5)) return;
           S.at(x, z, turn);
-          if (!shed && k > 0.90) { shed = true; S.fine = false; S.box(0, -0.1, 0, 1.7, 2.0, 1.4, 0x7f9484, K.BOARDS, 'bt'); S.quad([-0.95, 1.8, 0.85], [0.95, 1.8, 0.85], [0.95, 2.25, -0.85], [-0.95, 2.25, -0.85], 0x5b5a5e); for (const q of [-0.85, 0.85]) S.quad([q, 1.85, -0.7], [q, 1.85, 0.7], [q, 1.95, 0.7], [q, 2.2, -0.7], 0x7f9484); S.box(0.86, 0, 0, 0.03, 1.7, 0.75, 0xe6e1d6, K.PAINT, 'bk'); const q = [[0.85, 0.7], [0.85, -0.7], [-0.85, -0.7], [-0.85, 0.7]].map(([e, f]): [number, number] => [x + e * c + f * s, z - e * s + f * c]); q.forEach((A, n) => solid(A, q[(n + 1) % 4], 2)); S.at(x, z, turn); S.fine = true; S.cyl(-0.4, 1.0, 0, 0.85, 0.28, 0.28, 8, 0x2f4f6a); return; }
+          if (!shed && k > 0.90) { shed = true; S.fine = false; S.box(0, -0.1, 0, 1.7, 2.0, 1.4, 0x7f9484, K.BOARDS, 'bt'); S.quad([-0.95, 1.8, 0.85], [0.95, 1.8, 0.85], [0.95, 2.25, -0.85], [-0.95, 2.25, -0.85], 0x5b5a5e); for (const q of [-0.85, 0.85]) S.quad([q, 1.85, -0.7], [q, 1.85, 0.7], [q, 1.95, 0.7], [q, 2.2, -0.7], 0x7f9484); S.box(0.86, 0, 0, 0.03, 1.7, 0.75, 0xe6e1d6, K.PAINT, 'bk'); for (const e of [-0.3, 0.3]) { const [X, Z] = S.world(e, 0), y = L.y(x, z); posts.push(X, Z, 0.75, y - 0.1, y + 2); } S.at(x, z, turn); S.fine = true; S.cyl(-0.4, 1.0, 0, 0.85, 0.28, 0.28, 8, 0x2f4f6a); return; }
           if (k < 0.07) { S.fine = true; S.box(0, 0.42, 0, 1.4, 0.05, 0.36, 0x9a7754, K.PAINT, ''); for (const q of [-0.6, 0.6]) S.box(q, 0, 0, 0.06, 0.42, 0.30, 0x3f4645, K.PAINT, 'tb'); return; }
           S.fine = false; const wood = [0x8f6f4c, 0xa3855c, 0x7d6850][Math.floor(k * 90) % 3], h = 0.26 + 0.14 * ((k * 17) % 1);
           S.box(0, -0.06, 0, 2.4, h + 0.06, 1.05, wood, K.PAINT, 'bt'); S.quad([-1.15, h - 0.05, 0.47], [1.15, h - 0.05, 0.47], [1.15, h - 0.05, -0.47], [-1.15, h - 0.05, -0.47], 0x4a3524, K.GRAVEL);

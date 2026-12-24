@@ -118,7 +118,7 @@ void turf(inout vec3 c, int k, vec2 w, float px, vec4 m, vec4 o, vec3 A, vec4 B,
     if (k == 15) c = mix(SOIL * 1.25, c, smoothstep(0.42, 0.60, B.b));
     float r = (1.0 - m.z) * 3.0, ring = m.z > 0.0 ? 1.0 - smoothstep(0.35, 0.95, r + (B.b - 0.5) * 0.7) : 0.0;
     float worn = (1.0 - smoothstep(0.02, 0.42, m.x + (B.b - 0.5) * 0.5)) * smoothstep(0.42, 0.62, B.r) * (k == 15 ? 0.0 : 0.75);
-    if (k == 11 && o.x < 2.6) worn = max(worn, smoothstep(0.60, 0.74, B.r * 0.6 + B.g * 0.4) * 0.6); // dogs and feet on the strip along the street
+    if (k == 11 && o.x < 2.6) worn = max(worn, smoothstep(0.60, 0.74, B.r * 0.6 + B.g * 0.4) * 0.6 * smoothstep(3.0, 4.5, m.w)); // dogs and feet on the strip along the street
     float bed = k == 11 ? (1.0 - smoothstep(0.35, 0.60, m.w + (B.b - 0.5) * 0.3)) * 0.85 : 0.0, bare = max(max(ring * 0.9, worn), bed);
     c = mix(c, SOIL * (0.80 + 0.35 * B.b + fine * 0.5 * (F.a - 0.3)), bare);
     if (uBloom > 0.0 && k != 24) { // clover and dandelions
