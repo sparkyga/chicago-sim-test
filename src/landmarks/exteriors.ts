@@ -11,6 +11,8 @@ import * as A from './exteriors/lincolnpark';
 import * as N from './exteriors/monuments';
 import { kostka, kostkaFar, kostkaFront, kostkaTop } from './exteriors/kostka';
 import { orthodox, orthodoxFar, orthodoxTop } from './exteriors/orthodox';
+import { flatIron } from './exteriors/flatiron';
+import { robey, robeyFar } from './exteriors/robey';
 import { trinity, trinityFar, trinityFront, trinityTop } from './exteriors/trinity';
 import * as O from './exteriors/northside';
 import * as T from './exteriors/oldtown';
@@ -123,8 +125,7 @@ export function exteriors(g: Game) {
   clear(g, -1046, 679, 5, { trees: false, furniture: false, buildings: true });
   for (const [x, z, r] of [[-1037, 695, 5], [-797.4, 1476.5, 3], [-2264.5, 1066.5, 4], [-1172.1, 320.2, 2], [-1564.5, 719, 3], [-2937.2, -84.8, 3]]) clear(g, x, z, r);
   clear(g, -2223.4, 1078.7, 5, { trees: false, furniture: false, buildings: true }); clear(g, -2337.7, 1041.4, 4, { trees: false, furniture: false, buildings: true });
-  group(g, 'flatiron', -2234, 1083, 'chunk', W6.flatIron);
-  group(g, 'robey', -2338, 1040, 'chunk', W6.robey);
+  group(g, 'flatiron', -2234, 1083, 'chunk', flatIron);
   group(g, 'myopic', -2226, 1126, 200, W.myopic);
   group(g, 'rainbo', -2271, 1908, 170, W.rainbo);
   group(g, 'chopin', -1396, 1863, 180, W6.chopin);
@@ -160,12 +161,13 @@ export function exteriors(g: Game) {
   group(g, 'orthodox', -2638, 1996, 'chunk', orthodox);
   group(g, 'angels', -1832, 472, 'chunk', angels);
   // Spires and domes show from much further away than that.
-  const S0 = H.steeples(); W6.crown(S0);
+  const S0 = H.steeples();
   const far = new Standins(g, S0);
   far.add('angelsfront', -1804, 472, [-1832, 472, 38, 29.7], angelsFar, angelsFront, angelsTop);
   far.add('kostkafront', -1036, 1559, [-1008, 1559, 32, 27.6], kostkaFar, kostkaFront, kostkaTop);
   far.add('trinityfront', -1057, 1963, [-1083, 1963, 31, 25.2], trinityFar, trinityFront, trinityTop);
   far.add('orthodoxtower', -2650, 1997, [-2638, 1996.5, 17, 15.7], orthodoxFar, orthodoxTop);
+  far.add('robey', -2338, 1040, [-2337, 1037.7, 15.5, 6.5, 40], robeyFar, robey);
   g.stage.scene.add(far.mesh());
   acts(g);
 }
