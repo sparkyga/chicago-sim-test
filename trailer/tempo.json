@@ -3,7 +3,7 @@
  "fps": 30,
  "beat": 0.5,
  "bar": 2.0,
- "seconds": 185.0,
+ "seconds": 184.0,
  "chapters": [
   {
    "name": "Dawn",
@@ -13,8 +13,8 @@
     0.0,
     7.0
    ],
-   "feel": "almost nothing, then slow and wide; felt as 60 a minute",
-   "cut_every": 4
+   "feel": "almost nothing, the first note late, then slow and wide",
+   "cut_every": 3
   },
   {
    "name": "First steps",
@@ -24,8 +24,8 @@
     7.0,
     16.0
    ],
-   "feel": "light, plucked, no drums until one walks",
-   "cut_every": 2
+   "feel": "light, plucked, a pulse once one walks",
+   "cut_every": 1.5
   },
   {
    "name": "The way",
@@ -46,8 +46,8 @@
     24.0,
     36.0
    ],
-   "feel": "the groove; from 64 no drums, only air",
-   "cut_every": 1
+   "feel": "the groove; from 69 no drums, only air",
+   "cut_every": 1.5
   },
   {
    "name": "People",
@@ -58,7 +58,7 @@
     43.0
    ],
    "feel": "small and warm, call and answer",
-   "cut_every": 2
+   "cut_every": 1.5
   },
   {
    "name": "Games",
@@ -68,8 +68,8 @@
     43.0,
     59.0
    ],
-   "feel": "the groove, playful, the fullest so far",
-   "cut_every": 1
+   "feel": "a held breath, then the groove from 88, handed from one instrument to the next at every cut",
+   "cut_every": 1.5
   },
   {
    "name": "Races",
@@ -80,7 +80,7 @@
     67.0
    ],
    "feel": "driving, darker, sixteenths",
-   "cut_every": 1
+   "cut_every": 2
   },
   {
    "name": "Quests",
@@ -90,7 +90,7 @@
     67.0,
     77.0
    ],
-   "feel": "almost nothing; from 140 in threes: a cut every 1.5 s",
+   "feel": "a cinema organ, silence, and from 142.5 a small waltz: bars of 1.5 s",
    "cut_every": 1.5
   },
   {
@@ -101,51 +101,55 @@
     77.0,
     83.0
    ],
-   "feel": "one layer more with every weather",
+   "feel": "a chord and one layer more with every season",
    "cut_every": 2
   },
   {
    "name": "Yours",
    "start": 166,
-   "end": 174,
+   "end": 176,
    "bars": [
     83.0,
-    87.0
+    88.0
    ],
-   "feel": "the whole band, higher than before",
-   "cut_every": 0.5
+   "feel": "a chord a beat, a frozen world, a song; the bar lines move by one beat, to 170.5 and every 2 s after it",
+   "cut_every": 2
   },
   {
    "name": "Night",
-   "start": 174,
+   "start": 176,
    "end": 182,
    "bars": [
-    87.0,
+    88.0,
     91.0
    ],
-   "feel": "the biggest place, then one long chord",
-   "cut_every": 4
+   "feel": "the widest place, then one long chord",
+   "cut_every": 2.5
   },
   {
    "name": "After the end",
    "start": 182,
-   "end": 185.0,
+   "end": 184.0,
    "bars": [
     91.0,
-    92.5
+    92.0
    ],
-   "feel": "the music is silent and waits for the joke",
-   "cut_every": 3
+   "feel": "silence for the joke, and one dry note",
+   "cut_every": 2
   }
  ],
  "waltz": [
-  140.0,
-  141.5,
-  143.0,
-  144.5,
-  146.0,
-  147.5,
-  149.0
+  142.5,
+  144.0,
+  145.5,
+  147.0
+ ],
+ "shifted": [
+  170.5,
+  172.5,
+  174.5,
+  176.5,
+  178.5
  ],
  "bars": [
   {
@@ -1164,10 +1168,7 @@
    "bar": 92,
    "at": 184.0,
    "frame": 5520,
-   "beats": [
-    184.0,
-    184.5
-   ]
+   "beats": []
   }
  ],
  "hits": [
@@ -1180,36 +1181,28 @@
    "what": "only the lake"
   },
   {
-   "at": 2.0,
-   "frame": 60,
-   "bar": 1,
-   "beat": 1.0,
-   "strength": 1,
-   "what": "first note of the piano, far away"
-  },
-  {
-   "at": 4.0,
-   "frame": 120,
+   "at": 5.0,
+   "frame": 150,
    "bar": 2,
-   "beat": 1.0,
+   "beat": 3.0,
    "strength": 1,
-   "what": "second chord: the skyline comes out of the haze"
+   "what": "every street: the tune begins, slowly"
   },
   {
    "at": 8.0,
    "frame": 240,
    "bar": 4,
    "beat": 1.0,
-   "strength": 2,
-   "what": "strings open: up, all the roofs in the sun"
+   "strength": 1,
+   "what": "every house"
   },
   {
-   "at": 12.0,
-   "frame": 360,
-   "bar": 6,
-   "beat": 1.0,
+   "at": 11.0,
+   "frame": 330,
+   "bar": 5,
+   "beat": 3.0,
    "strength": 2,
-   "what": "horn: the number of houses stands"
+   "what": "strings open: up, all the roofs in the sun, and the number"
   },
   {
    "at": 14.0,
@@ -1220,20 +1213,20 @@
    "what": "plucked line alone: feet in the sand"
   },
   {
-   "at": 16.0,
-   "frame": 480,
+   "at": 17.0,
+   "frame": 510,
    "bar": 8,
-   "beat": 1.0,
+   "beat": 3.0,
    "strength": 1,
-   "what": "one looks around"
+   "what": "a pulse begins: walking"
   },
   {
-   "at": 18.0,
-   "frame": 540,
+   "at": 18.5,
+   "frame": 555,
    "bar": 9,
-   "beat": 1.0,
+   "beat": 2.0,
    "strength": 2,
-   "what": "a pulse begins: walking"
+   "what": "from the eyes to over the shoulder"
   },
   {
    "at": 20.0,
@@ -1241,45 +1234,37 @@
    "bar": 10,
    "beat": 1.0,
    "strength": 2,
-   "what": "twice as fast: running, the view goes over the shoulder"
+   "what": "running, twice as fast"
   },
   {
    "at": 22.0,
    "frame": 660,
    "bar": 11,
    "beat": 1.0,
-   "strength": 1,
-   "what": "off the ground (jump)"
-  },
-  {
-   "at": 22.5,
-   "frame": 675,
-   "bar": 11,
-   "beat": 2.0,
    "strength": 2,
-   "what": "and down again"
+   "what": "off the ground"
   },
   {
-   "at": 24.0,
-   "frame": 720,
-   "bar": 12,
-   "beat": 1.0,
+   "at": 23.5,
+   "frame": 705,
+   "bar": 11,
+   "beat": 4.0,
    "strength": 1,
-   "what": "a note higher on every beat until 26.0: up the ladder of the chair"
+   "what": "up the chair: a note higher on every beat, 23.5, 24, 24.5, 25"
   },
   {
-   "at": 26.0,
-   "frame": 780,
-   "bar": 13,
-   "beat": 1.0,
+   "at": 25.5,
+   "frame": 765,
+   "bar": 12,
+   "beat": 4.0,
    "strength": 0,
    "what": "held breath: the leap"
   },
   {
-   "at": 27.0,
-   "frame": 810,
+   "at": 26.5,
+   "frame": 795,
    "bar": 13,
-   "beat": 3.0,
+   "beat": 2.0,
    "strength": 2,
    "what": "under water: the music goes dull"
   },
@@ -1292,28 +1277,36 @@
    "what": "head above water: it is clear again"
   },
   {
+   "at": 30.5,
+   "frame": 915,
+   "bar": 15,
+   "beat": 2.0,
+   "strength": 1,
+   "what": "sitting down"
+  },
+  {
    "at": 32.0,
    "frame": 960,
    "bar": 16,
    "beat": 1.0,
-   "strength": 2,
-   "what": "the small map fills the picture"
-  },
-  {
-   "at": 34.0,
-   "frame": 1020,
-   "bar": 17,
-   "beat": 1.0,
-   "strength": 2,
-   "what": "the pin drops: one bell, nothing beside it"
+   "strength": 1,
+   "what": "the small map; a clock ticks"
   },
   {
    "at": 35.0,
    "frame": 1050,
    "bar": 17,
    "beat": 3.0,
-   "strength": 1,
-   "what": "the blue line runs: sixteenths until 38.0, a turn on every beat"
+   "strength": 2,
+   "what": "the pin drops: one bell, nothing beside it"
+  },
+  {
+   "at": 36.5,
+   "frame": 1095,
+   "bar": 18,
+   "beat": 2.0,
+   "strength": 2,
+   "what": "the blue line runs: sixteenths until 38"
   },
   {
    "at": 38.0,
@@ -1321,47 +1314,39 @@
    "bar": 19,
    "beat": 1.0,
    "strength": 1,
-   "what": "drums come nearer"
+   "what": "walking, with a drum"
   },
   {
-   "at": 40.0,
-   "frame": 1200,
+   "at": 40.5,
+   "frame": 1215,
    "bar": 20,
-   "beat": 1.0,
-   "strength": 3,
-   "what": "Wrigley Field: the whole band for the first time, and the tune"
-  },
-  {
-   "at": 42.0,
-   "frame": 1260,
-   "bar": 21,
-   "beat": 1.0,
+   "beat": 2.0,
    "strength": 1,
-   "what": "its name"
+   "what": "the name of the neighborhood"
   },
   {
-   "at": 43.0,
-   "frame": 1290,
+   "at": 42.5,
+   "frame": 1275,
    "bar": 21,
-   "beat": 3.0,
+   "beat": 2.0,
    "strength": 2,
-   "what": "a place is counted"
+   "what": "click on Teleport; then everything is sucked backwards"
   },
   {
    "at": 44.0,
    "frame": 1320,
    "bar": 22,
    "beat": 1.0,
-   "strength": 2,
-   "what": "the sign with street and address"
+   "strength": 3,
+   "what": "Wrigley Field: the whole band for the first time"
   },
   {
-   "at": 47.5,
-   "frame": 1425,
+   "at": 46.0,
+   "frame": 1380,
    "bar": 23,
-   "beat": 4.0,
-   "strength": 0,
-   "what": "half a second without drums"
+   "beat": 1.0,
+   "strength": 2,
+   "what": "a place is counted"
   },
   {
    "at": 48.0,
@@ -1369,7 +1354,7 @@
    "bar": 24,
    "beat": 1.0,
    "strength": 3,
-   "what": "the garage opens"
+   "what": "the garage; a card on every half beat"
   },
   {
    "at": 50.0,
@@ -1377,47 +1362,119 @@
    "bar": 25,
    "beat": 1.0,
    "strength": 2,
-   "what": "a vehicle on every beat until 54.0: 50, 50.5, 51, 51.5, 52, 52.5, 53, 53.5"
+   "what": "bicycle"
   },
   {
-   "at": 54.0,
-   "frame": 1620,
+   "at": 51.5,
+   "frame": 1545,
+   "bar": 25,
+   "beat": 4.0,
+   "strength": 2,
+   "what": "scooter"
+  },
+  {
+   "at": 53.0,
+   "frame": 1590,
+   "bar": 26,
+   "beat": 3.0,
+   "strength": 2,
+   "what": "moped"
+  },
+  {
+   "at": 54.5,
+   "frame": 1635,
    "bar": 27,
+   "beat": 2.0,
+   "strength": 2,
+   "what": "cab"
+  },
+  {
+   "at": 56.0,
+   "frame": 1680,
+   "bar": 28,
    "beat": 1.0,
    "strength": 2,
-   "what": "riding: cut every second (54 to 60), the picture is handed on"
+   "what": "the bar of points fills: a run that climbs"
   },
   {
-   "at": 60.0,
-   "frame": 1800,
-   "bar": 30,
-   "beat": 1.0,
-   "strength": 1,
-   "what": "points: a run that climbs for two seconds while the bar fills"
-  },
-  {
-   "at": 62.0,
-   "frame": 1860,
-   "bar": 31,
+   "at": 58.0,
+   "frame": 1740,
+   "bar": 29,
    "beat": 1.0,
    "strength": 3,
    "what": "the lock opens"
+  },
+  {
+   "at": 59.0,
+   "frame": 1770,
+   "bar": 29,
+   "beat": 3.0,
+   "strength": 2,
+   "what": "the L"
+  },
+  {
+   "at": 61.0,
+   "frame": 1830,
+   "bar": 30,
+   "beat": 3.0,
+   "strength": 2,
+   "what": "inside it"
+  },
+  {
+   "at": 63.0,
+   "frame": 1890,
+   "bar": 31,
+   "beat": 3.0,
+   "strength": 2,
+   "what": "hovercraft"
   },
   {
    "at": 64.0,
    "frame": 1920,
    "bar": 32,
    "beat": 1.0,
-   "strength": 3,
-   "what": "straight up: drums stop, everything lifts off"
+   "strength": 2,
+   "what": "boat"
   },
   {
-   "at": 70.0,
-   "frame": 2100,
-   "bar": 35,
+   "at": 65.0,
+   "frame": 1950,
+   "bar": 32,
+   "beat": 3.0,
+   "strength": 2,
+   "what": "jet ski"
+  },
+  {
+   "at": 66.0,
+   "frame": 1980,
+   "bar": 33,
    "beat": 1.0,
-   "strength": 0,
-   "what": "highest point: one long note over a city that is a map"
+   "strength": 1,
+   "what": "the swan boat: the band stops, a clarinet has all the time in the world"
+  },
+  {
+   "at": 67.0,
+   "frame": 2010,
+   "bar": 33,
+   "beat": 3.0,
+   "strength": 3,
+   "what": "helicopter"
+  },
+  {
+   "at": 68.0,
+   "frame": 2040,
+   "bar": 34,
+   "beat": 1.0,
+   "strength": 2,
+   "what": "the flying car of the L"
+  },
+  {
+   "at": 69.0,
+   "frame": 2070,
+   "bar": 34,
+   "beat": 3.0,
+   "strength": 3,
+   "what": "straight up: drums stop, everything lifts off"
   },
   {
    "at": 72.0,
@@ -1425,119 +1482,239 @@
    "bar": 36,
    "beat": 1.0,
    "strength": 1,
-   "what": "somebody to talk to: the question"
+   "what": "somebody to talk to"
   },
   {
-   "at": 74.0,
-   "frame": 2220,
+   "at": 75.0,
+   "frame": 2250,
    "bar": 37,
-   "beat": 1.0,
+   "beat": 3.0,
    "strength": 1,
-   "what": "the answer, from the other side"
-  },
-  {
-   "at": 76.0,
-   "frame": 2280,
-   "bar": 38,
-   "beat": 1.0,
-   "strength": 2,
-   "what": "wave"
+   "what": "a question"
   },
   {
    "at": 77.0,
    "frame": 2310,
    "bar": 38,
    "beat": 3.0,
-   "strength": 2,
-   "what": "wave back"
+   "strength": 1,
+   "what": "the wheel of gestures"
   },
   {
-   "at": 78.0,
-   "frame": 2340,
+   "at": 78.5,
+   "frame": 2355,
    "bar": 39,
-   "beat": 1.0,
+   "beat": 2.0,
    "strength": 1,
-   "what": "the dog"
+   "what": "wave"
+  },
+  {
+   "at": 79.0,
+   "frame": 2370,
+   "bar": 39,
+   "beat": 3.0,
+   "strength": 1,
+   "what": "and back"
   },
   {
    "at": 80.0,
    "frame": 2400,
    "bar": 40,
    "beat": 1.0,
-   "strength": 2,
-   "what": "pigeons: a run upwards until 81.0"
-  },
-  {
-   "at": 82.0,
-   "frame": 2460,
-   "bar": 41,
-   "beat": 1.0,
    "strength": 1,
-   "what": "the zoo"
+   "what": "dogs"
   },
   {
-   "at": 85.0,
-   "frame": 2550,
-   "bar": 42,
+   "at": 81.5,
+   "frame": 2445,
+   "bar": 40,
+   "beat": 4.0,
+   "strength": 2,
+   "what": "pigeons: a run upwards"
+  },
+  {
+   "at": 83.0,
+   "frame": 2490,
+   "bar": 41,
    "beat": 3.0,
-   "strength": 0,
-   "what": "the pitcher winds up: nothing but a heartbeat"
+   "strength": 1,
+   "what": "lions"
+  },
+  {
+   "at": 84.5,
+   "frame": 2535,
+   "bar": 42,
+   "beat": 2.0,
+   "strength": 1,
+   "what": "the pond"
   },
   {
    "at": 86.0,
    "frame": 2580,
    "bar": 43,
    "beat": 1.0,
+   "strength": 0,
+   "what": "the pitch: nothing but a heart"
+  },
+  {
+   "at": 88.0,
+   "frame": 2640,
+   "bar": 44,
+   "beat": 1.0,
    "strength": 3,
-   "what": "THE BAT, on the first beat"
+   "what": "THE BAT"
   },
   {
    "at": 90.0,
    "frame": 2700,
    "bar": 45,
    "beat": 1.0,
-   "strength": 3,
-   "what": "into the glove on Waveland Avenue"
+   "strength": 2,
+   "what": "over the wall"
   },
   {
-   "at": 92.0,
-   "frame": 2760,
+   "at": 93.0,
+   "frame": 2790,
    "bar": 46,
-   "beat": 1.0,
+   "beat": 3.0,
    "strength": 2,
-   "what": "from here a game a second until 104.0; accents on every second beat"
+   "what": "into the glove"
   },
   {
-   "at": 104.0,
-   "frame": 3120,
+   "at": 94.0,
+   "frame": 2820,
+   "bar": 47,
+   "beat": 1.0,
+   "strength": 2,
+   "what": "strike zone"
+  },
+  {
+   "at": 95.5,
+   "frame": 2865,
+   "bar": 47,
+   "beat": 4.0,
+   "strength": 2,
+   "what": "softball"
+  },
+  {
+   "at": 97.0,
+   "frame": 2910,
+   "bar": 48,
+   "beat": 3.0,
+   "strength": 2,
+   "what": "basketball"
+  },
+  {
+   "at": 98.5,
+   "frame": 2955,
+   "bar": 49,
+   "beat": 2.0,
+   "strength": 2,
+   "what": "tennis"
+  },
+  {
+   "at": 100.0,
+   "frame": 3000,
+   "bar": 50,
+   "beat": 1.0,
+   "strength": 2,
+   "what": "volleyball"
+  },
+  {
+   "at": 101.5,
+   "frame": 3045,
+   "bar": 50,
+   "beat": 4.0,
+   "strength": 2,
+   "what": "bags"
+  },
+  {
+   "at": 103.0,
+   "frame": 3090,
+   "bar": 51,
+   "beat": 3.0,
+   "strength": 2,
+   "what": "stones"
+  },
+  {
+   "at": 104.5,
+   "frame": 3135,
    "bar": 52,
-   "beat": 1.0,
-   "strength": 2,
-   "what": "second half, a step higher; the wieners stand at rush hour may take 104 to 108"
-  },
-  {
-   "at": 112.0,
-   "frame": 3360,
-   "bar": 56,
-   "beat": 1.0,
-   "strength": 2,
-   "what": "a record: three notes that climb, 112.0, 112.5, 113.0"
-  },
-  {
-   "at": 114.0,
-   "frame": 3420,
-   "bar": 57,
-   "beat": 1.0,
+   "beat": 2.0,
    "strength": 1,
-   "what": "a run-up of two bars, a cut on every beat from 116.0"
+   "what": "fishing: half as fast, room"
+  },
+  {
+   "at": 106.5,
+   "frame": 3195,
+   "bar": 53,
+   "beat": 2.0,
+   "strength": 1,
+   "what": "through the ice"
+  },
+  {
+   "at": 108.5,
+   "frame": 3255,
+   "bar": 54,
+   "beat": 2.0,
+   "strength": 1,
+   "what": "a putt: a roll that grows until it drops"
+  },
+  {
+   "at": 110.0,
+   "frame": 3300,
+   "bar": 55,
+   "beat": 1.0,
+   "strength": 3,
+   "what": "pinball, and everybody is back"
+  },
+  {
+   "at": 111.5,
+   "frame": 3345,
+   "bar": 55,
+   "beat": 4.0,
+   "strength": 2,
+   "what": "rope"
+  },
+  {
+   "at": 113.0,
+   "frame": 3390,
+   "bar": 56,
+   "beat": 3.0,
+   "strength": 2,
+   "what": "rush hour"
+  },
+  {
+   "at": 114.5,
+   "frame": 3435,
+   "bar": 57,
+   "beat": 2.0,
+   "strength": 2,
+   "what": "newspapers"
+  },
+  {
+   "at": 116.0,
+   "frame": 3480,
+   "bar": 58,
+   "beat": 1.0,
+   "strength": 3,
+   "what": "the best result"
+  },
+  {
+   "at": 117.0,
+   "frame": 3510,
+   "bar": 58,
+   "beat": 3.0,
+   "strength": 2,
+   "what": "its medal"
   },
   {
    "at": 118.0,
    "frame": 3540,
    "bar": 59,
    "beat": 1.0,
-   "strength": 0,
-   "what": "only a low note: the start"
+   "strength": 2,
+   "what": "first light"
   },
   {
    "at": 118.5,
@@ -1545,7 +1722,7 @@
    "bar": 59,
    "beat": 2.0,
    "strength": 2,
-   "what": "first light"
+   "what": "second light"
   },
   {
    "at": 119.0,
@@ -1553,63 +1730,87 @@
    "bar": 59,
    "beat": 3.0,
    "strength": 2,
-   "what": "second light"
+   "what": "third light"
   },
   {
    "at": 119.5,
    "frame": 3585,
    "bar": 59,
    "beat": 4.0,
-   "strength": 2,
-   "what": "third light"
+   "strength": 3,
+   "what": "GO"
   },
   {
    "at": 120.0,
    "frame": 3600,
    "bar": 60,
    "beat": 1.0,
-   "strength": 3,
-   "what": "GO"
+   "strength": 2,
+   "what": "beside one's own ghost"
   },
   {
-   "at": 124.0,
-   "frame": 3720,
-   "bar": 62,
-   "beat": 1.0,
+   "at": 122.5,
+   "frame": 3675,
+   "bar": 61,
+   "beat": 2.0,
    "strength": 2,
-   "what": "under the bridge: the drums drop out for a bar"
+   "what": "under the bridge: no drums"
+  },
+  {
+   "at": 124.5,
+   "frame": 3735,
+   "bar": 62,
+   "beat": 2.0,
+   "strength": 3,
+   "what": "waves"
   },
   {
    "at": 126.0,
    "frame": 3780,
    "bar": 63,
    "beat": 1.0,
-   "strength": 3,
-   "what": "out into the air: the seaplane"
+   "strength": 1,
+   "what": "two swans: the same clarinet"
   },
   {
    "at": 127.0,
    "frame": 3810,
    "bar": 63,
    "beat": 3.0,
-   "strength": 1,
-   "what": "a ring: 127, 128, 129, 130, each a note higher"
+   "strength": 3,
+   "what": "seaplane"
+  },
+  {
+   "at": 130.0,
+   "frame": 3900,
+   "bar": 65,
+   "beat": 1.0,
+   "strength": 2,
+   "what": "around the pylon"
   },
   {
    "at": 132.0,
    "frame": 3960,
    "bar": 66,
    "beat": 1.0,
-   "strength": 3,
-   "what": "the medal lands on the page; the band stops and rings out"
+   "strength": 2,
+   "what": "the clock stops"
+  },
+  {
+   "at": 133.0,
+   "frame": 3990,
+   "bar": 66,
+   "beat": 3.0,
+   "strength": 2,
+   "what": "the medal lands"
   },
   {
    "at": 134.0,
    "frame": 4020,
    "bar": 67,
    "beat": 1.0,
-   "strength": 0,
-   "what": "night. One held note"
+   "strength": 1,
+   "what": "a cinema organ in the street"
   },
   {
    "at": 138.0,
@@ -1617,87 +1818,79 @@
    "bar": 69,
    "beat": 1.0,
    "strength": 0,
-   "what": "the lights go out: true silence for one second"
+   "what": "the lights go out: silence, until 140.5"
   },
   {
-   "at": 139.0,
-   "frame": 4170,
-   "bar": 69,
-   "beat": 3.0,
-   "strength": 1,
-   "what": "the projector starts and is the only drum"
-  },
-  {
-   "at": 140.0,
-   "frame": 4200,
+   "at": 140.5,
+   "frame": 4215,
    "bar": 70,
-   "beat": 1.0,
-   "strength": 1,
-   "what": "a small waltz: bars at 140, 141.5, 143, 144.5, 146, 147.5"
-  },
-  {
-   "at": 144.5,
-   "frame": 4335,
-   "bar": 72,
    "beat": 2.0,
-   "strength": 2,
-   "what": "glimpse one"
+   "strength": 1,
+   "what": "the projector is the only drum"
   },
   {
-   "at": 146.0,
-   "frame": 4380,
-   "bar": 73,
+   "at": 142.5,
+   "frame": 4275,
+   "bar": 71,
+   "beat": 2.0,
+   "strength": 1,
+   "what": "waltz; bars at 142.5, 144, 145.5, 147"
+  },
+  {
+   "at": 144.0,
+   "frame": 4320,
+   "bar": 72,
    "beat": 1.0,
-   "strength": 2,
-   "what": "glimpse two"
+   "strength": 1,
+   "what": "one dryer"
   },
   {
-   "at": 147.5,
-   "frame": 4425,
-   "bar": 73,
+   "at": 145.5,
+   "frame": 4365,
+   "bar": 72,
    "beat": 4.0,
-   "strength": 2,
-   "what": "glimpse three"
+   "strength": 1,
+   "what": "a gap"
   },
   {
-   "at": 149.0,
-   "frame": 4470,
+   "at": 147.0,
+   "frame": 4410,
+   "bar": 73,
+   "beat": 3.0,
+   "strength": 1,
+   "what": "a box of newspapers"
+  },
+  {
+   "at": 149.5,
+   "frame": 4485,
    "bar": 74,
-   "beat": 3.0,
-   "strength": 1,
-   "what": "the journal opens"
-  },
-  {
-   "at": 151.0,
-   "frame": 4530,
-   "bar": 75,
-   "beat": 3.0,
-   "strength": 1,
-   "what": "???"
-  },
-  {
-   "at": 151.5,
-   "frame": 4545,
-   "bar": 75,
    "beat": 4.0,
    "strength": 1,
-   "what": "???"
+   "what": "the journal: a note and a page on every beat"
   },
   {
-   "at": 152.0,
-   "frame": 4560,
+   "at": 152.5,
+   "frame": 4575,
    "bar": 76,
-   "beat": 1.0,
+   "beat": 2.0,
    "strength": 1,
-   "what": "??? (the tune begins and stops before its fall)"
+   "what": "???"
   },
   {
    "at": 153.0,
    "frame": 4590,
    "bar": 76,
    "beat": 3.0,
-   "strength": 0,
-   "what": "nothing for one second"
+   "strength": 1,
+   "what": "???"
+  },
+  {
+   "at": 153.5,
+   "frame": 4605,
+   "bar": 76,
+   "beat": 4.0,
+   "strength": 1,
+   "what": "???: the tune begins and stops before its fall"
   },
   {
    "at": 154.0,
@@ -1705,7 +1898,7 @@
    "bar": 77,
    "beat": 1.0,
    "strength": 1,
-   "what": "rain: piano alone"
+   "what": "summer"
   },
   {
    "at": 156.0,
@@ -1713,7 +1906,7 @@
    "bar": 78,
    "beat": 1.0,
    "strength": 1,
-   "what": "autumn: and a bass"
+   "what": "rain"
   },
   {
    "at": 158.0,
@@ -1721,15 +1914,15 @@
    "bar": 79,
    "beat": 1.0,
    "strength": 1,
-   "what": "snow: and strings, bells"
+   "what": "autumn"
   },
   {
    "at": 160.0,
    "frame": 4800,
    "bar": 80,
    "beat": 1.0,
-   "strength": 2,
-   "what": "night: and a drum"
+   "strength": 1,
+   "what": "snow"
   },
   {
    "at": 162.0,
@@ -1737,7 +1930,15 @@
    "bar": 81,
    "beat": 1.0,
    "strength": 2,
-   "what": "the clock with the real time; everything climbs until 166.0"
+   "what": "night, and a drum"
+  },
+  {
+   "at": 164.0,
+   "frame": 4920,
+   "bar": 82,
+   "beat": 1.0,
+   "strength": 2,
+   "what": "now: everything climbs"
   },
   {
    "at": 166.0,
@@ -1745,7 +1946,31 @@
    "bar": 83,
    "beat": 1.0,
    "strength": 3,
-   "what": "the whole band, the tune in its highest key. Clothes on every beat until 168.0"
+   "what": "clothes: a chord a beat, each one higher"
+  },
+  {
+   "at": 166.5,
+   "frame": 4995,
+   "bar": 83,
+   "beat": 2.0,
+   "strength": 2,
+   "what": ""
+  },
+  {
+   "at": 167.0,
+   "frame": 5010,
+   "bar": 83,
+   "beat": 3.0,
+   "strength": 2,
+   "what": ""
+  },
+  {
+   "at": 167.5,
+   "frame": 5025,
+   "bar": 83,
+   "beat": 4.0,
+   "strength": 2,
+   "what": ""
   },
   {
    "at": 168.0,
@@ -1753,55 +1978,55 @@
    "bar": 84,
    "beat": 1.0,
    "strength": 2,
-   "what": "photo mode"
+   "what": ""
   },
   {
-   "at": 169.5,
-   "frame": 5085,
+   "at": 168.5,
+   "frame": 5055,
    "bar": 84,
-   "beat": 4.0,
-   "strength": 0,
-   "what": "half a beat of nothing: the shutter"
-  },
-  {
-   "at": 170.0,
-   "frame": 5100,
-   "bar": 85,
-   "beat": 1.0,
+   "beat": 2.0,
    "strength": 2,
-   "what": "a song starts and its name comes up"
+   "what": "photo mode: the world stands still in one chord"
   },
   {
-   "at": 171.0,
-   "frame": 5130,
+   "at": 170.5,
+   "frame": 5115,
    "bar": 85,
-   "beat": 3.0,
-   "strength": 1,
-   "what": "switches: on every beat until 172.0"
+   "beat": 2.0,
+   "strength": 3,
+   "what": "a song starts, and it is the tune"
   },
   {
    "at": 172.0,
    "frame": 5160,
    "bar": 86,
    "beat": 1.0,
-   "strength": 2,
-   "what": "the phone: the music comes out of a very small loudspeaker"
+   "strength": 1,
+   "what": "the band goes home one by one, on every half beat"
   },
   {
-   "at": 174.0,
-   "frame": 5220,
-   "bar": 87,
+   "at": 173.5,
+   "frame": 5205,
+   "bar": 86,
+   "beat": 4.0,
+   "strength": 1,
+   "what": "the phone: a very small loudspeaker"
+  },
+  {
+   "at": 176.0,
+   "frame": 5280,
+   "bar": 88,
    "beat": 1.0,
    "strength": 3,
-   "what": "and is as wide as it ever gets: the train, the lit windows"
+   "what": "as wide as it ever gets: the last train"
   },
   {
-   "at": 178.0,
-   "frame": 5340,
+   "at": 178.5,
+   "frame": 5355,
    "bar": 89,
-   "beat": 1.0,
+   "beat": 2.0,
    "strength": 3,
-   "what": "last chord: the title. It rings until 181.5"
+   "what": "last chord: the title"
   },
   {
    "at": 182.0,
@@ -1809,15 +2034,15 @@
    "bar": 91,
    "beat": 1.0,
    "strength": 0,
-   "what": "silence: the joke, up to three seconds"
+   "what": "silence"
   },
   {
-   "at": 184.0,
-   "frame": 5520,
-   "bar": 92,
-   "beat": 1.0,
+   "at": 183.25,
+   "frame": 5498,
+   "bar": 91,
+   "beat": 3.5,
    "strength": 1,
-   "what": "one dry note after it (can wait until 184.5)"
+   "what": "one dry note, when the paddle says STOP"
   }
  ]
 }
