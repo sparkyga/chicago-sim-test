@@ -29,7 +29,14 @@ export function houseTrim(a: Pack['a'], size: number, S: Shape, H: HeightGrid, p
     }
     rings.push({ r, x0, x1, z0, z1 });
   }
-  const taken = (x: number, z: number) => rings.some((q) => x > q.x0 && x < q.x1 && z > q.z0 && z < q.z1 && inRing(q.r, x, z));
+  /** Which buildings reach into a square of 8 m, so that a question about a point need not ask all of them. */
+  const N = Math.ceil(size / 8) + 4, near: (typeof rings)[] = [];
+  for (const q of rings) for (let j = Math.max(0, Math.floor((q.z0 + c) / 8) + 2); j <= Math.min(N - 1, Math.floor((q.z1 + c) / 8) + 2); j++) for (let i = Math.max(0, Math.floor((q.x0 + c) / 8) + 2); i <= Math.min(N - 1, Math.floor((q.x1 + c) / 8) + 2); i++) (near[j * N + i] ??= []).push(q);
+  const taken = (x: number, z: number) => {
+    const i = Math.floor((x + c) / 8) + 2, j = Math.floor((z + c) / 8) + 2, l = i < 0 || j < 0 || i >= N || j >= N ? rings : near[j * N + i];
+    if (l) for (const q of l) if (x > q.x0 && x < q.x1 && z > q.z0 && z < q.z1 && inRing(q.r, x, z)) return true;
+    return false;
+  };
   /** Kind of ground at a point in chunk metres. */
   const kind = (X: number, Z: number) => (a.cls as Uint8Array | undefined)?.[Math.min(511, Math.max(0, Math.floor(Z * 2))) * 512 + Math.min(511, Math.max(0, Math.floor(X * 2)))] ?? 0;
   const roadway = (k: number) => k >= 1 && k <= 4;

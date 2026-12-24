@@ -50,6 +50,7 @@ HUNG=1 node tests/sim/run.mjs houses && .venv/bin/python -I pipeline/build_house
 ```
 
 - Words on houses come from one picture, `src/render/signs.ts`: 24 rows of names, words and digits. The numbers in the shader (`letters`, `word`, `digits`) count its cells. All names are made up.
+- `Chunk.doors` lists every front door, of shops too, with four numbers each: x and z in chunk metres, the angle out, and how far one walks straight on.
 - `STOOP`, porches and walks look for the sidewalk in the ground classes of the chunk. Where there is no room, the door is at the level of the sidewalk.
 - The shader for walls comes in two programs: one for homes, garages, roofs and trim, and with `BIG` one for buildings with shops and for the big ones. Long programs take some computers seconds to get ready, so keep them short: draw brick, stone or a line of letters once and decide before that where it goes, read soft noise from `nz`, and put a new feature into the program that needs it. `world.warm` has them made while the map loads.
 - Phones (`world.lite`) get `LITE`, with less behind the windows, and cornices, awnings and porches only close by. `FEST` adds pumpkins before Halloween and lights around Christmas.

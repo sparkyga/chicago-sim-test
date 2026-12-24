@@ -3,7 +3,7 @@ import type { Pack } from '../format';
 import { STYLE, buildingColor, roofColor, sideColor } from '../palette';
 import { capIndices } from './buildings';
 import { CUT, TURRET, METALS, SHOP_H, TOP, MARK, TRIMS, dice, floors, frontOf, grand, lookOf, nameOf, signOf } from './look';
-import { f32, i8, packIndex, u32, u8 } from './mesh';
+import { f32, i16, i8, packIndex, u32, u8 } from './mesh';
 import { eaveOf, roofParams, roofPlanes, roofY, wallCuts } from './roofs';
 
 export interface FacadeGeo {
@@ -57,17 +57,18 @@ export function buildFacades(p: Pack): FacadeGeo {
   const a = p.a;
   const { bp0, pr0, rv0, vxy, vf, pz0, pz1, bstyle, bseed, bflag, bfl, bgmed, bbase } = a, cls = a.cls as Uint8Array | undefined;
   const nb = bstyle.length;
-  const pos = f32(nb * 700), nrm = i8(nb * 900), col = u8(nb * 900), uv = f32(nb * 900), inf = u8(nb * 900), lk = u8(nb * 900), idx = u32(nb * 300), bigs = u32(nb * 100), fine = u32(nb * 200);
+  const pos = f32(nb * 700), nrm = i8(nb * 900), col = u8(nb * 900), uv = i16(nb * 900), inf = u8(nb * 900), lk = u8(nb * 900), idx = u32(nb * 300), bigs = u32(nb * 100), fine = u32(nb * 200);
   let v = 0;
+  const cm = (m: number) => (m > 327.67 ? 32767 : m < -327.67 ? -32767 : Math.round(m * 100));
   /** What the building at hand says about itself: style byte and look bytes of every vertex. */
   let sb = 0, l0 = 0, l1 = 0, l2 = 0;
   const vert = (x: number, y: number, z: number, nx: number, ny: number, nz: number, c: number[], u: number, h: number, L: number, H: number, fl: number, lv: number, sd: number, w = 0) => {
-    pos.push(x, y, z);
-    nrm.push(nx * 127, ny * 127, nz * 127, 0);
-    col.push(c[0], c[1], c[2], 255);
-    uv.push(u, h, L, H);
-    inf.push(sb, fl, lv, sd);
-    lk.push(l0, l1, l2, w);
+    pos.push3(x, y, z);
+    nrm.push4(nx * 127, ny * 127, nz * 127, 0);
+    col.push4(c[0], c[1], c[2], 255);
+    uv.push4(cm(u), cm(h), cm(L), cm(H));
+    inf.push4(sb, fl, lv, sd);
+    lk.push4(l0, l1, l2, w);
     return v++;
   };
   /** Kind of ground at a point in metres from the middle of the chunk. */
@@ -125,7 +126,8 @@ export function buildFacades(p: Pack): FacadeGeo {
         vert(bx, yb, bz, nx, 0, nz, c, u1, yb - o, L, H, f, lv, s8, w8);
         vert(bx, hb, bz, nx, 0, nz, c, u1, hb - o, L, H, f, lv, s8, w8);
         vert(ax, ha, az, nx, 0, nz, c, u0, ha - o, L, H, f, lv, s8, w8);
-        ((large || w8 && !(f & 3) && st !== STYLE.GARAGE) && !(f & TRIM) ? bigs : to).push(w, w + 1, w + 2, w, w + 2, w + 3); // also pictures and what is on plain sides
+        const I = (large || w8 && !(f & 3) && st !== STYLE.GARAGE) && !(f & TRIM) ? bigs : to; // also pictures and what is on plain sides
+        I.push3(w, w + 1, w + 2); I.push3(w, w + 2, w + 3);
       };
       /** A piece of trim: four corners counter-clockwise from outside, with coordinates from 0 to its own width and height. */
       const piece = (A: number[], B: number[], C: number[], D: number[], c: number[], stuff = 0, w8 = 0, W = 1, H = 1, s = s8) => {
@@ -133,7 +135,7 @@ export function buildFacades(p: Pack): FacadeGeo {
         let nx = uy * wz - uz * wy, ny = uz * wx - ux * wz, nz = ux * wy - uy * wx; const l = Math.hypot(nx, ny, nz) || 1; nx /= l; ny /= l; nz /= l;
         const w = vert(A[0], A[1], A[2], nx, ny, nz, c, 0, 0, W, H, TRIM, stuff, s, w8);
         vert(B[0], B[1], B[2], nx, ny, nz, c, W, 0, W, H, TRIM, stuff, s, w8); vert(C[0], C[1], C[2], nx, ny, nz, c, W, H, W, H, TRIM, stuff, s, w8); vert(D[0], D[1], D[2], nx, ny, nz, c, 0, H, W, H, TRIM, stuff, s, w8);
-        to.push(w, w + 1, w + 2); if (C !== D && A !== D) to.push(w, w + 2, w + 3); // or it is a triangle
+        to.push3(w, w + 1, w + 2); if (C !== D && A !== D) to.push3(w, w + 2, w + 3); // or it is a triangle
       };
       /** The turret over a cut corner: five sides of an octagon with windows, a cornice of its own and a pointed roof. P: points along the cut. */
       const turret = (P: (t: number, d: number, y: number) => number[], L: number, c: number[], H: number, hw: number, f: number, sign: number) => {
@@ -418,9 +420,8 @@ export function buildFacades(p: Pack): FacadeGeo {
       }
     }
   }
-  const F = uv.done(), I = new Int16Array(F.length), big = bigs.n, shell = big + idx.n;
-  for (let i = 0; i < I.length; i++) I[i] = Math.max(-32767, Math.min(32767, Math.round(F[i] * 100)));
+  const big = bigs.n, shell = big + idx.n;
   const all = new Uint32Array(shell + fine.n);
   all.set(bigs.done() as Uint32Array); all.set(idx.done() as Uint32Array, big); all.set(fine.done() as Uint32Array, shell);
-  return { pos: pos.done() as Float32Array, nrm: nrm.done() as Int8Array, col: col.done() as Uint8Array, uv: I, inf: inf.done() as Uint8Array, lk: lk.done() as Uint8Array, idx: packIndex(all, v), shell, big };
+  return { pos: pos.done() as Float32Array, nrm: nrm.done() as Int8Array, col: col.done() as Uint8Array, uv: uv.done() as Int16Array, inf: inf.done() as Uint8Array, lk: lk.done() as Uint8Array, idx: packIndex(all, v), shell, big };
 }

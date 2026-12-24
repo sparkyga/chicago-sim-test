@@ -16,9 +16,9 @@ export class Shape {
   at(x: number, y: number, z: number, a = 0) { this.ox = x; this.oy = y; this.oz = z; this.c = Math.cos(a); this.s = Math.sin(a); return this; }
 
   private put(x: number, y: number, z: number, nx: number, ny: number, nz: number, h: number, m: number) {
-    this.pos.push(this.ox + x * this.c + z * this.s, this.oy + y, this.oz - x * this.s + z * this.c);
-    this.nrm.push((nx * this.c + nz * this.s) * 127, ny * 127, (-nx * this.s + nz * this.c) * 127, 0);
-    this.col.push((h >> 16) & 255, (h >> 8) & 255, h & 255, m);
+    this.pos.push3(this.ox + x * this.c + z * this.s, this.oy + y, this.oz - x * this.s + z * this.c);
+    this.nrm.push4((nx * this.c + nz * this.s) * 127, ny * 127, (-nx * this.s + nz * this.c) * 127, 0);
+    this.col.push4((h >> 16) & 255, (h >> 8) & 255, h & 255, m);
     return this.v++;
   }
 
@@ -31,8 +31,8 @@ export class Shape {
     nx /= l; ny /= l; nz /= l;
     const k = this.v;
     for (const p of [a, b, c, d]) this.put(p[0], p[1], p[2], nx, ny, nz, h, m);
-    if (!same(b, c)) this.idx.push(k, k + 1, k + 2);
-    if (!same(c, d) && !same(a, d)) this.idx.push(k, k + 2, k + 3);
+    if (!same(b, c)) this.idx.push3(k, k + 1, k + 2);
+    if (!same(c, d) && !same(a, d)) this.idx.push3(k, k + 2, k + 3);
     if (both && !this.twoSided) this.quad(d, c, b, a, h, m);
   }
 
