@@ -92,7 +92,7 @@ nothing left behind after a teleport). All passed.
 
 ## Stage 4: landmarks, and things to do
 
-Working copy: commit `STAGE4`.
+Working copy: commit `c0dcc6e`.
 
 Built:
 
