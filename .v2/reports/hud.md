@@ -10,7 +10,7 @@ Branch `claude/v2-hud`. All five points of the brief are built. How modules add 
 
 **2. Finding one's way**
 - Routes (`src/game/route.ts`): along streets, sidewalks and paths, for whatever the player travels with; by water in a boat, straight in the air. Line on both maps, and if wanted as dashes on the ground (Settings, Maps). The arrow and the distance follow the route, not the straight line. The first line is there about half a second after the waypoint is set, because its map is made while nobody needs it.
-- `src/game/scout.ts` and `public/data/ways.bin` (107 KB): where one can stand and where a fence, a bank or a wall is in the way, felt out for the whole map with the player's own steps and collisions. Each square has one level, streets first; what passes below a bridge or over a street on a deck of its own is kept as a link. While a waypoint is set the game feels out the next steps again, so a wall that was moved since makes no difference.
+- `src/game/scout.ts` and `public/data/ways.bin` (153 KB): where one can stand and where a fence, a bank or a wall is in the way, felt out for the whole map with the player's own steps and collisions. Each square has one level, streets first; what passes below a bridge or over a street on a deck of its own is kept as a link. While a waypoint is set the game feels out the next steps again, so a wall that was moved since makes no difference.
 - Big map (`src/ui/mapview.ts`, new file): grid lines with numbers, stronger when closer; address under the mouse; a card with blocks, minutes on foot and by bike, address, next trains; a dotted preview of the way; saved pins with names and five colors; a ruler; switches for what both maps show; the list behind the ribbon (waypoint, parked bike, nearest station, pins, last eight places).
 - Search takes names, addresses, "2400 N 800 W", corners, own pins, quests, games, people one has met, the parked bike.
 - "Copy this spot" gives a link such as `…/#2436N-912W`. It works on the website: a start card offers the spot and "Continue in …", a link opened while playing jumps there.
@@ -37,7 +37,27 @@ Branch `claude/v2-hud`. All five points of the brief are built. How modules add 
 
 ## Tested
 
-TESTS
+On the last state, common branch merged up to `62053cd0`:
+
+- `npx tsc --noEmit` clean, data tests 15 of 15.
+- `finder` FINDERNUM. It follows every street and sidewalk of the map through the survey: STREETNUM. The rest are named in the suite with the reason. Twenty random ways across the river are at most 1.5 times the straight line. No slice of the work took longer than 10 ms.
+- Random trips between places by made-up people who go where the arrow points and look where they are going: TRIPNUM
+- Browser: UINUM
+
+On the state before (merged up to `e14062df`):
+
+- Headless, 103 suites: 1,613 of 1,635 checks. `bugs` and `fronts` failed because of this branch and are repaired. `bloomingdale`, `green`, `grounds`, `hall`, `halls`, `hawk`, `plane`, `river`, `soak`, `stations`, `stones` and `street` fail in the same places on the common branch without this work; I ran them there in a second copy. `free` picks new places every time, one bus of 20 did not get loose.
+- Browser: `screens` 45, `ui` 25, `phone` 49, `photo` 18, `map` 21, `links` 11, `start` 15, `fit` 23, `races` 26, `tennis` 22, `courts-phone` 27, `batting-phone` 19, `lawnphone` 18, `live` 13, `trains-phone` 7, `orders` 7, `fishing-gear` 16, `beachhouse` 17, `hunt` 19 and `zoo-phone` 4 checks, all passed. `pad` 15 of 15 in five runs of six; once, with two other suites beside it, a block of the map did not arrive and everything after that stood still. `neighbors` 25 of 37, `jobs` 13 of 15 and `gestures` fail exactly so on the common branch too.
+- Looked at every page and state in nine windows from 700 by 500 to 2560 by 1080 and on nine phones and tablets, with and without a notch, at three sizes of the interface.
+
+Old checks that were changed, and why:
+
+- `ui`: K opens photo mode now, a second K takes the picture. `pad`: a new block for the page "On screen". `phone`: long words on round buttons.
+- `neighbors`: reads what was said and not what is on the screen; more than nine waiting messages are dropped, as before.
+- `bugs`: the first step of the tutorial says "Walk a little" and not "Walk down the path", because whoever begins from a link may stand anywhere.
+- `grid.sim`: only a comment.
+
+New: `finder`, `screens`, `photo`, `links`, `map`, and a check of `ways.bin` among the data tests.
 
 ## Wrong or approximate (for LOG.md)
 
@@ -50,13 +70,9 @@ TESTS
 - In windows under about 1000 pixels, or at 140 %, parts such as the clock, coordinates or XP step back while a card, a title or three messages are up.
 - Settings and pins are per browser, as before.
 
-## Found in the map, not mine to change
-
-- **Two streets are shut by a skywalk that stands on the ground as a solid box**: West Division Street at 2352 W (building c322945, x -3013, z 1888) and North Commonwealth Avenue at 2849 N (w1495606287, x 995, z -1566). Nobody gets through, on foot or by car.
-
 ## What others must know
 
-- **After the last merge of anything that changes ground, buildings, bridges, fences or hand-built places: `node tests/tools/ways.mjs`** (LAST minutes, four processes), then `node tests/sim/run.mjs finder`, and commit `public/data/ways.bin`. For a single place `node tests/tools/ways.mjs --near x z 200` does it in one or two minutes. The suite follows every street and sidewalk from end to end and names those with a wall across them. Without a new survey routes may lead against new walls until the player is near; if the size of the map changes, the old file is not used at all.
+- **After the last merge of anything that changes ground, buildings, bridges, fences or hand-built places: `node tests/tools/ways.mjs`** (eleven minutes, four processes), then `node tests/sim/run.mjs finder`, and commit `public/data/ways.bin`. For a single place `node tests/tools/ways.mjs --near x z 200` does it in one or two minutes. The suite follows every street and sidewalk from end to end and names those with a wall across them. Without a new survey routes may lead against new walls until the player is near; if the size of the map changes, the old file is not used at all.
 - A new box over the picture: see "On the screen" in `docs/building.md`. In short: `rgb(23 37 47 / calc(.9 * var(--back, 1)))`, `scale: var(--ui, 1)`, its class in `ORDER` of `screen.ts` and in `tests/browser/screens.cjs`. `position: fixed` inside `.mid` no longer works, because `.mid` is scaled; `hawk.css` shows what to do.
 - `game.photo()` opens photo mode. While it is on, `game.frame` does not run; `game.hold` keeps lamps and rooms right.
 - New settings need a line in `RANGE` or `ONE_OF` (`src/core/settings.ts`).

@@ -8,7 +8,7 @@ import { STRETCHES } from './underpasses.data';
  *  holds the bank, as it does in the city. The streets themselves are put right in the data. */
 const { hypot, max, min, abs } = Math;
 /** The wall stands so far from the middle of the walk; so far behind it the ground is cut, because it is drawn in pieces of some metres. */
-const WALL = 1.75, BEHIND = 2.6, FAR = 4.6; // `FAR` where the map has a wall already, with a slab over what lies behind it
+const WALL = 1.75, BEHIND = 2.6, FRONT = 2.3; // `FRONT` where the map has a wall already: behind it nothing may be hollowed out
 type Line = (typeof STRETCHES)[number][1];
 /** Nearest place on a line: metres from it, to the side of the street positive, its height there, the bank and the way to the curb. */
 function on([side, L]: (typeof STRETCHES)[number], x: number, z: number) {
@@ -21,6 +21,12 @@ function on([side, L]: (typeof STRETCHES)[number], x: number, z: number) {
 }
 /** Points along a line, moved to the side away from the street. */
 const beside = (side: number, L: Line, o: number) => L.map((p, i) => { const a = L[max(0, i - 1)], b = L[min(L.length - 1, i + 1)], l = hypot(b[0] - a[0], b[1] - a[1]) || 1; return [p[0] + ((b[1] - a[1]) / l) * side * o, p[1] - ((b[0] - a[0]) / l) * side * o]; });
+
+/** The rim of the strip that was cut: on the side of the street (-1) or behind the wall (1), a metre longer than the line. */
+function ends(side: number, L: Line, e: -1 | 1): [number, number][] {
+  const q = beside(side, L, e > 0 ? WALL + BEHIND + 0.4 : -Math.max(...L.map((p) => p[4])) - 1), far = (a: number[], b: number[]) => { const l = hypot(a[0] - b[0], a[1] - b[1]) || 1; return [a[0] + (a[0] - b[0]) / l, a[1] + (a[1] - b[1]) / l]; };
+  return [far(q[0], q[1]), ...q.slice(1, -1), far(q[q.length - 1], q[q.length - 2])] as [number, number][];
+}
 
 function wall(k: Kit, side: number, L: Line) {
   const P = paving(k), solid = k.at(k.x, k.z, 0, 0), A = beside(side, L, WALL), B = beside(side, L, WALL + 0.35), D = beside(side, L, WALL + BEHIND + 0.6), W = k.g.world;
@@ -40,8 +46,10 @@ function wall(k: Kit, side: number, L: Line) {
 
 export function underpasses(g: Game) {
   STRETCHES.forEach((S, n) => {
-    const [side, L] = S, deep = WALL + (L.some((p) => p[3]) ? BEHIND : FAR), X = L.map((p) => p[0]), Z = L.map((p) => p[1]), m = L[L.length >> 1];
+    const [side, L] = S, deep = (L.some((p) => p[3]) ? WALL + BEHIND : FRONT), X = L.map((p) => p[0]), Z = L.map((p) => p[1]), m = L[L.length >> 1];
     g.world.lower([min(...X) - 7, min(...Z) - 7, max(...X) + 7, max(...Z) + 7], (x, z) => { const q = on(S, x, z); return q.end > 1.2 || (q.o < 0 ? q.d > deep : q.d > q.curb + 1) ? 1e3 : q.y - RAISE[C.SIDEWALK]; });
+    // Walls that the map had put into the bank would stand across the walk now.
+    if (L.some((p) => p[3])) g.world.clearing([...ends(side, L, -1), ...ends(side, L, 1).reverse()], { trees: false, furniture: false, cars: false, banks: true });
     group(g, `underpass${n}`, m[0], m[1], 'chunk', (k) => wall(k, side, L));
   });
 }

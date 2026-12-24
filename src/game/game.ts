@@ -211,6 +211,8 @@ export class Game {
   private doing: Act | null = null;
   /** Called every frame after the player has moved. Landmarks add themselves here. */
   readonly each: ((dt: number) => void)[] = [];
+  /** The same, once the player's figure has its place and its pose for this picture, for whatever follows them without a frame of delay. */
+  readonly posed: ((dt: number) => void)[] = [];
   /** For the small copy of the screen in the settings. Set by main. */
   mirror: Mirror | null = null;
   /** Save a picture of the view. Set by main. */
@@ -531,7 +533,7 @@ export class Game {
     KEYS.forEach(([k], i) => { if (input.hit(k) && !this.act?.keys?.some((q) => q.code === k)) G.summon(VEHICLES[i].id); }); // a number that the act wants is not a vehicle
     if (this.tabs()) return;
     if (input.hit('KeyN')) this.daylight();
-    if (input.hit('KeyK')) this.photo();
+    if (input.hit('KeyK') && !this.act?.keys?.some((q) => q.code === 'KeyK')) this.photo(); // an act may have a picture of its own to save
     if (input.hit('KeyP')) { document.body.classList.toggle('bare'); if (document.body.classList.contains('bare')) setTimeout(() => hud.say(hud.how('P shows it again', 'P shows it again'), 2, true), 0); }
     if (input.hit('KeyV') && !this.act?.keys?.some((q) => q.code === 'KeyV' && q.label !== 'View')) { const k = this.cam, c = this.store.data.camera; c[k] = c[k] === 'first' ? 'third' : 'first'; this.store.touch(); }
     if (input.hit('KeyR')) this.unstick();
@@ -571,6 +573,7 @@ export class Game {
     this.prompts.update(dt, input);
     hud.setPrompt(this.prompts.current, this.prompts.progress);
     this.pose(dt);
+    for (const f of this.posed) try { f(dt); } catch (e) { console.error(e); }
     this.view(dt, zoom);
     this.shelter(dt);
     { const h = this.stage.renderer.domElement.height, v = G.riding ? G.current : null; if (v?.flight) G.pilot.effects(dt, v, this.stage.camera.position); G.pilot.always(world, h, this.stage.conditions.wind); this.breakers.update(world, this.world, this.fx, this.stage.camera.position, this.stage.conditions.wind, this.stage.conditions.waves, U.uIce.value); { const P = this.player, q = this.stage.conditions; if ((U.uIce.value > 0.35 || q.snowCover > 0.2) && !this.first && !this.act && !G.riding && P.grounded && !P.swimming && !this.stage.air.sheltered) this.breath.update(world, this.fx, P, Math.hypot(P.vx, P.vz)); this.sole.visible = this.avatar.root.visible && !this.act && !G.riding && P.grounded && !P.swimming; this.sole.position.set(P.x, P.y, P.z); } this.fx.update(world, h); } this.garage.tread.update(dt);
