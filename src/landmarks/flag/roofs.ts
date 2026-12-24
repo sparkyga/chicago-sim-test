@@ -52,10 +52,10 @@ function tubes(g: Glow) {
 function shine(g: Glow) {
   return new THREE.ShaderMaterial({
     name: 'flag-shine', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uNight: U.uNight, uSnow: U.uSnow, uLevel: g.level, uAt: g.at, uWay: g.way } as never,
-    vertexShader: 'varying vec2 vP; void main() { vP = position.xz; gl_Position = projectionMatrix * viewMatrix * modelMatrix * vec4(position, 1.0); }',
-    fragmentShader: `uniform float uNight, uSnow; varying vec2 vP; ${WAVE}
+    vertexShader: 'attribute float rim; varying float vRim; varying vec2 vP; void main() { vRim = rim; vP = position.xz; gl_Position = projectionMatrix * viewMatrix * modelMatrix * vec4(position, 1.0); }',
+    fragmentShader: `uniform float uNight, uSnow; varying float vRim; varying vec2 vP; ${WAVE}
       void main() { float r = length(vP), k = 1.0 - smoothstep(0.0, 1.0, r / ${LIGHT.toFixed(1)}); k = k * k * 0.9 + 0.35 * exp(-pow((r - 3.6) / 2.4, 2.0));
-        gl_FragColor = vec4(vec3(1.0, 0.045, 0.03) * k * uLevel * (0.4 + 0.6 * wave(vP)) * mix(0.03, 1.0, uNight) * mix(0.16, 0.62, uSnow), 1.0);
+        gl_FragColor = vec4(vec3(1.0, 0.045, 0.03) * k * uLevel * (0.4 + 0.6 * wave(vP)) * mix(0.03, 1.0, uNight) * mix(0.16, 0.62, uSnow) * vRim, 1.0);
         #include <colorspace_fragment>
       }`,
   });
@@ -71,12 +71,16 @@ export class Halos {
     g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(at.flat()), 3)); g.setAttribute('level', this.level);
     this.points = new THREE.Points(g, new THREE.ShaderMaterial({
       name: 'flag-halos', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: this.u as never,
-      vertexShader: `attribute float level; uniform float uScale, uNight; uniform vec2 uFog; varying float a;
+      vertexShader: `attribute float level; uniform float uScale, uNight; uniform vec2 uFog; varying float a, vLow;
         void main() { vec4 p = viewMatrix * vec4(position, 1.0); float d = length(p.xyz);
           a = level * uNight * mix(1.0, exp(-pow(max(d - uFog.x, 0.0) * uFog.y, 1.2)), 0.7) * smoothstep(6.0, 40.0, d) * mix(0.36, 0.8, smoothstep(200.0, 1500.0, d)) * mix(1.0, 0.35, smoothstep(0.75, 0.97, (cameraPosition.y - position.y) / d) * smoothstep(1500.0, 300.0, d)); // from above one sees the star itself
-          p.xyz *= 1.0 - min(13.0, 0.4 * d) / max(d, 1.0) * (1.0 - smoothstep(300.0, 900.0, d)); // it stands in the crowns beside the roof too
+          vLow = smoothstep(0.0, 6.0, position.y - cameraPosition.y) * (1.0 - smoothstep(200.0, 500.0, d)); a *= 1.0 - 0.35 * vLow;
+          a *= 1.0 - smoothstep(-3.0, 3.0, cameraPosition.y - position.y) * (1.0 - smoothstep(90.0, 260.0, d)); // close by and from above the roof would cut it off in a line
+          p.xyz *= 1.0 - min(10.0, 0.4 * d) / max(d, 1.0) * (1.0 - smoothstep(300.0, 900.0, d)); // it stands in the crowns beside the roof too
           gl_Position = projectionMatrix * p; gl_PointSize = level < 0.01 ? 0.0 : clamp(uScale * projectionMatrix[1][1] * 34.0 / max(d, 1.0), 5.0, 511.0); }`,
-      fragmentShader: `varying float a; void main() { float g = 1.0 - length(gl_PointCoord - 0.5) * 2.0; if (g <= 0.0) discard; gl_FragColor = vec4(vec3(1.0, 0.05, 0.03) * a * (g * g * 0.8 + pow(g, 6.0)), 1.0);
+      fragmentShader: `varying float a, vLow; void main() { float g = 1.0 - length(gl_PointCoord - 0.5) * 2.0; if (g <= 0.0) discard;
+        float up = 1.0 - vLow * smoothstep(0.36, 0.54, gl_PointCoord.y); // from the street it stands over the edge of the roof and not on the walls
+        gl_FragColor = vec4(vec3(1.0, 0.05, 0.03) * a * up * mix(g * g * 0.8 + pow(g, 6.0), g * g * g * 1.1, vLow), 1.0);
         #include <colorspace_fragment>
       }`,
     }));
@@ -156,8 +160,14 @@ export function roof(w: World, s: Star, y: number, light: Glow, o: { bare: boole
   if (!o.bare) {
     lit = new THREE.Mesh(solid(T).geometry, own(tubes(light))); lit.name = 'flag-tubes'; extra.push(lit);
     const prism = w.floor(s.x, s.z, y + 0.3).prism, f = prism?.rings[0];
-    if (f) { // red on the roof, cut out along its edge
-      const g = new THREE.ShapeGeometry(new THREE.Shape(Array.from({ length: f.length / 2 }, (_, i) => new THREE.Vector2(f[i * 2] - s.x, -(f[i * 2 + 1] - s.z))))).rotateX(-Math.PI / 2), m = new THREE.Mesh(g, own(shine(light)));
+    if (f) { // red on the roof: a fan that fades just before the parapet, or it would pass for something on the walls (`tests/sim/houses.sim.mjs`)
+      const N = 72, p: number[] = [0, 0, 0], k: number[] = [1], idx: number[] = [];
+      for (let i = 0; i < N; i++) {
+        const a = (i / N) * Math.PI * 2, c = Math.cos(a), q = Math.sin(a); let d = LIGHT + 0.72;
+        for (let e = f.length - 2, h = 0; h < f.length; e = h, h += 2) { const ax = f[e] - s.x, az = f[e + 1] - s.z, ux = f[h] - f[e], uz = f[h + 1] - f[e + 1], w = c * uz - q * ux; if (Math.abs(w) < 1e-9) continue; const t = (ax * uz - az * ux) / w, v = (ax * q - az * c) / w; if (t > 0 && t < d && v >= 0 && v <= 1) d = t; }
+        p.push(c * (d - 1.7), 0, q * (d - 1.7), c * (d - 0.72), 0, q * (d - 0.72)); k.push(1, 0); const A = 1 + i * 2, Z = 1 + ((i + 1) % N) * 2; idx.push(0, Z, A, A, Z, A + 1, Z, Z + 1, A + 1);
+      }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('rim', new THREE.Float32BufferAttribute(k, 1)); g.setIndex(idx); const m = new THREE.Mesh(g, own(shine(light)));
       m.position.y = 0.035; m.renderOrder = 3; m.name = 'flag-shine'; extra.push(m);
     }
   }
