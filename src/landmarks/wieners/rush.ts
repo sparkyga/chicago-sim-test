@@ -234,7 +234,7 @@ export class Rush {
     if (!s.over || this.carded || T < this.ended + CARD) return;
     this.carded = true; this.band.close(); show(this.says, false); if (s.served >= MEDALS[2]) this.scene!.gift(T);
     const r = this.count(s), n = s.served, who = n >= MEDALS[2] ? undefined : 'Ro', says = n >= MEDALS[2] ? undefined : n >= MEDALS[1] ? 'Do not smile. You are on the clock.' : n >= MEDALS[0] ? 'I have seen worse. He owns a restaurant now.' : 'You dress a hot dog like it owes you money.';
-    const facts: [string, string][] = [['Longest row', `${s.best}`]]; if (s.ear) facts.push(['By ear', `${s.ear}`]); facts.push(['Ketchup touched', s.ketchup ? `${s.ketchup}` : 'No']);
+    const facts: [string, string][] = [['Longest streak', `${s.best}`]]; if (s.ear) facts.push(['By ear', `${s.ear}`]); facts.push(['Ketchup touched', s.ketchup ? `${s.ketchup}` : 'No']);
     card(g).show({ title: 'Hot dogs served', big: `${n}`, ...r, facts, who, says }, 60);
   }
   /** Hand in the result. The quest, the sign on the street and the hat follow from it. */

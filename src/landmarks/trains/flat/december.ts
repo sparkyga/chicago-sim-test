@@ -228,7 +228,7 @@ export function december(g: Game): Month {
       if (s.halt && s.stood > 1.1 && toss < 0 && !told.stops.has(s.halt) && told.canes < 6) { told.stops.add(s.halt); toss = 0; }
       if (s.halt || s.next === '' || g.asks) return;
       const first = on.from === k;
-      if (first && T > 8.6) { const d = DAY.format(g.stage.conditions.time), n = d.startsWith('12/') ? Number(d.slice(3)) : 1; say(s, 'hello', n > 24 ? 'The roofs are done. The platforms take until New Year.' : n === 24 ? 'Tonight I do the roofs. The platforms come first.' : 'I do the roofs later. Tonight I do the platforms.'); }
+      if (first && T > 8.6) { const d = DAY.format(g.stage.conditions.time), n = d.startsWith('12/') ? Number(d.slice(3)) : 1; say(s, 'hello', n > 24 ? 'The roofs are done. The platforms take until New Year’s.' : n === 24 ? 'Tonight I do the roofs. The platforms come first.' : 'I do the roofs later. Tonight I do the platforms.'); }
       if (first && T > 14.5 && !told.bell) { told.bell = true; talk(g, 'Santa', 'Here. Ring it when you see a platform.', NICK); g.avatar.hold(mine); audio.tone(1396, 0.06, 0.6); g.hud.say(g.hud.how('E rings the bell', 'Ring the bell with its button', 'X rings the bell'), 4); }
       if (!first && T > 9 && !asked && s.until > 14 && k !== 'armitage') { asked = true; said.add(key); void good(s); }
       if (k === 'fullerton') { if (T > 10.5) say(s, 'hat', 'Every night, right here. It has cost me two hats.'); }

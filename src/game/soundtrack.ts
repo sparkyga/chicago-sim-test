@@ -174,10 +174,10 @@ export class Soundtrack {
   private pages() {
     const g = this.g, B = this.box;
     g.options.add({ id: 'music', title: 'Music', build: (k) => el('div', '',
-      k.toggle('music', 'Music', this.thrifty ? 'Your device saves data, so only songs you pick in the journal are loaded' : ''),
+      k.toggle('music', 'Music', this.thrifty ? 'Data saver is on, so only songs you pick in the journal are loaded' : ''),
       ...(g.settings.music ? [
         k.slide('musicVolume', 'Music volume', 0, 1, 0.05, (v) => `${Math.round(v * 100)}%`, 'Goes with the main volume'),
-        k.pick('musicOften', 'How often', [['rare', 'Now and then'], ['often', 'Often'], ['always', 'Always']], 'With a while of only the city in between'),
+        k.pick('musicOften', 'How often', [['rare', 'Now and then'], ['often', 'Often'], ['always', 'Always']], 'With stretches of just the city in between'),
         k.toggle('musicTitle', 'Show title', 'For a few seconds when a song begins')] : [])) });
     g.pages.add({ id: 'music', title: 'Music', count: () => `${SONGS.filter((s) => this.found(s.id)).length} of ${SONGS.length}`, build: (d) => {
       const now = B.now, go = (f: () => unknown) => () => { this.deck.unlock?.(); f(); d.again(); }, acts = (s: Song): Row['acts'] => (s === now ? [['Stop', go(() => B.stop(this.scene()))]] : [['Play', go(() => B.play(s.id))]]);

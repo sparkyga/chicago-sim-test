@@ -39,7 +39,7 @@ export function trains(g: Game) {
       'Red Line on the inside tracks, Brown Line on the outside. Pick wrong and you still see something.',
       'Howard is north, 95th is south. Kimball is northwest, eventually.',
       'A train every two or three minutes. People still run for this one.',
-      'Stay behind the blue strip. If you do end up on the tracks, the driver honks and you climb back up. Embarrassing, not fatal.',
+      'Stay behind the blue strip. If you do end up on the tracks, the operator honks and you climb back up. Embarrassing, not fatal.',
       'Lost and found has forty-one gloves. All left ones.',
     ],
   });

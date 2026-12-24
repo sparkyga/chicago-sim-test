@@ -62,7 +62,7 @@ export const PLACES: Place[] = [
   p('southpond', 'South Pond', 1420, -300, 48, 'The Nature Boardwalk goes all the way around.', { alt: 'Nature Boardwalk' }),
   p('grant', 'Grant Monument', 1591, -273, 26, 'Ulysses S. Grant on a stone arch, 1891.', { alt: 'statue horse' }),
   p('northbeach', 'North Avenue Beach', 2098, -664, 110, 'The beach house is shaped like a lake steamer.', { big: true, alt: 'Castaways beach house boat' }),
-  p('passerelle', 'Lincoln Park Passerelle', 1861, -516, 36, 'The footbridge over the drive, a steel arch from 1940.', { alt: 'North Avenue pedestrian bridge overpass Lake Shore Drive' }),
+  p('passerelle', 'Lincoln Park Passerelle', 1861, -516, 36, 'The footbridge over the Drive, a steel arch from 1940.', { alt: 'North Avenue pedestrian bridge overpass Lake Shore Drive' }),
   p('chess', 'Chess Pavilion', 2073, -964, 28, 'Chess by the lake since 1957.'),
   p('couch', 'Couch Tomb', 1541, -785, 18, 'Left over from when Lincoln Park was a cemetery.', { alt: 'mausoleum grave' }),
   p('lincoln', 'Standing Lincoln', 1638, -819, 20, 'Augustus Saint-Gaudens, 1887.', { alt: 'Abraham statue' }),

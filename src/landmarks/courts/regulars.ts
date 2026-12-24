@@ -76,7 +76,7 @@ export const REGULARS: Who[] = [
     lines: ['Backwards. The trains come from behind too, you get used to it. Goat?', 'I check signals all day. Green, yellow, red. This hoop is mostly green. Try me.', 'When a train goes by, the rim shakes. Wait, or do not wait. It falls in sometimes.', 'Nineteen years next to the tracks. What did you say? Goat?'],
     goat: {
       begin: 'I leave first. Stand clear.',
-      call: { back: ['Backwards. I never look, it only makes me nervous.', 'Hoop behind me, as it should be.', 'Backwards again. Same track.', 'Backwards. I always get that seat.'], any: ['Forwards, for a change.', 'From here. Doors closing.', 'From here. All stops.', 'This one is a transfer.', 'A local. No hurry.'] },
+      call: { back: ['Backwards. I never look, it only makes me nervous.', 'Hoop behind me, as it should be.', 'Backwards again. Same track.', 'Backwards. I always get that seat.'], any: ['Forward, for a change.', 'From here. Doors closing.', 'From here. All stops.', 'This one is a transfer.', 'A local. No hurry.'] },
       good: ['Clear signal.', 'On time.', 'Normal service.', 'Green all the way.'], bad: ['Signal problem. We apologize for the delay.', 'That one runs express.', 'Out of service.', 'Rerouted.'], praise: ['Proceed.', 'Good track.', 'Right on schedule.', 'That goes in the log.'],
       won: 'End of the line. Take everything with you.', lost: 'Well, I will be late for once.', again: 'Again? Next one in two minutes.' },
     crates: ['We are experiencing delays.', 'Running, with some gaps.', 'Normal service, and I inspect that for a living.', 'I have never seen a rush hour like that.'] },
@@ -86,7 +86,7 @@ export const REGULARS: Who[] = [
     goat: {
       begin: 'I begin. Eyes up, whistle stays in my pocket.',
       call: { jump: ['From here. It is only far if you think about it.', 'Long one. Legs, then arm.', 'A step farther back. For my health.', 'Way out here. You may want to stretch.'], any: ['A short one. Even I need a rest.', 'Something old-fashioned.', 'From here. Straight back, please.', 'This one is on the test.', 'A warm-up. Do not get used to it.'] },
-      good: ['That is how it is done, class.', 'As in the manual.', 'Full marks.', 'Knees first, then applause.'], bad: ['One lap for me.', 'I will write myself a note.', 'Do as I say, not as I do.', 'Needs improvement. Me, that is.'], praise: ['Good. Now do it a thousand times.', 'You were listening.', 'Somebody did their push-ups.', 'That is an A. Do not let it go to your head.'],
+      good: ['That is how it is done, class.', 'By the book.', 'Full credit.', 'Knees first, then applause.'], bad: ['One lap for me.', 'I will write myself a note.', 'Do as I say, not as I do.', 'Needs improvement. Me, that is.'], praise: ['Good. Now do it a thousand times.', 'You were listening.', 'Somebody did their push-ups.', 'That is an A. Do not let it go to your head.'],
       won: 'Showers are on the left. Same time tomorrow.', lost: 'You pass. I do not say that often.', again: 'Back for extra credit?' },
     crates: ['We do not grade on a curve here.', 'Room for improvement. Quite a lot of room.', 'Solid work. You may skip the rope today.', 'That goes on the wall of the gym.'] },
 ];

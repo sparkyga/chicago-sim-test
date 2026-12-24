@@ -121,7 +121,7 @@ export const RODS: Rod[] = [
   { id: 'light', name: 'Ultralight', line: 'You feel every nibble. Panfish love it.', need: 'kinds5', how: 'Catch 5 different kinds', cast: 17, hold: 7.5, reel: 3.8, feel: 1.35, tempt: { pan: 1.5 }, gold: 1.1 },
   { id: 'surf', name: 'Surf rod', line: 'The longest casts, for the heaviest fish.', need: 'ten', how: 'Land something over 10 pounds', cast: 30, hold: 24, reel: 3.8, feel: 0.9, tempt: { big: 1.5, pan: 0.7 }, gold: 1 },
   { id: 'ice', name: 'Ice rod', line: 'Knee-high, for cold-water fish close by.', need: 'snow', how: 'Land a fish in the snow', cast: 10, hold: 9, reel: 2.6, feel: 1.2, tempt: { cold: 1.6 }, gold: 1.1 },
-  { id: 'split', name: 'Split cane rod', line: 'Hand-built, smells of varnish. Rare fish notice.', need: 'kinds15', how: 'Catch 15 different kinds', cast: 24, hold: 15, reel: 4.4, feel: 1.2, tempt: { rare: 1.5 }, gold: 1.35 },
+  { id: 'split', name: 'Split bamboo rod', line: 'Hand-built, smells of varnish. Rare fish notice.', need: 'kinds15', how: 'Catch 15 different kinds', cast: 24, hold: 15, reel: 4.4, feel: 1.2, tempt: { rare: 1.5 }, gold: 1.35 },
   { id: 'gold', name: 'Goldenrod', line: 'It glows a little when nobody is looking.', need: 'golden', how: 'Land one particular fish', cast: 28, hold: 21, reel: 5, feel: 1.3, tempt: { rare: 1.4, big: 1.2 }, gold: 1.5 },
 ];
 export const rod = (id: string) => RODS.find((r) => r.id === id) ?? RODS[0];

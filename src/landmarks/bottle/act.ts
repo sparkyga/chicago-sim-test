@@ -137,7 +137,7 @@ export function pickUp(o: Letterbox) {
 
   const K = (code: string, name: string, label: string): Key => key(code, name, label);
   const act: Act = {
-    title: 'Bottle post', music: 'none', keys: [], own: 'own', // `show` keeps the neck under the eyes, before the bottle goes into the hand
+    title: 'Message in a bottle', music: 'none', keys: [], own: 'own', // `show` keeps the neck under the eyes, before the bottle goes into the hand
     update: (dt) => {
       const I = g.input;
       t += dt;

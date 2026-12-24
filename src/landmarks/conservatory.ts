@@ -44,7 +44,7 @@ export function conservatory(g: Game) {
       'The big fig by the door is from 1891. It has outlasted every gardener here. So far.',
       (q) => ({ spring: 'Tulips in the show house now. They peak for about nine days. I have counted.', summer: 'Petunias in the show house. The easy months. Everything grows, including the to-do list.', autumn: 'Mums in the show house. They need twelve hours of dark to flower, so do not leave a light on.', winter: 'Poinsettias in the show house. People ask if they are poisonous. Mostly they taste terrible.' })[seasonOf(q.stage.conditions.time)],
       'The fern room is a few steps down. Mind them, they never quite dry.',
-      'The glass runs all the way round, and somebody has to wash it. I know who.',
+      'The glass runs all the way around, and somebody has to wash it. I know who.',
     ],
   });
 

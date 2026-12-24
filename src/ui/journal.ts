@@ -51,7 +51,7 @@ export function journal(g: Game) {
     const by = (q: Quest) => (q.x === undefined ? 1e9 : away(q.x, q.z!)), rest = open.filter((q) => !busy.includes(q)).sort((a, b) => by(a) - by(b)), secret = QUESTS.filter((q) => q.secret), dark = secret.filter((q) => !g.quests.has(q.id));
     return el('div', '',
       busy.length ? part('Under way', rows(...busy.map((q) => quest(q, desk)))) : null,
-      rest.length ? part(busy.length ? 'Not begun, nearest first' : 'Open, nearest first', rows(...rest.map((q) => quest(q, desk)))) : null,
+      rest.length ? part(busy.length ? 'Not started, nearest first' : 'Open, nearest first', rows(...rest.map((q) => quest(q, desk)))) : null,
       !open.length ? empty('Every quest on the list is done. The ones that are not on the list may be another matter.') : null,
       // Nobody is told how to find these. Whoever has come close to one gets a hint.
       dark.length ? part(`Secret, ${secret.length - dark.length} of ${secret.length} found`, el('ul', 'secrets', ...dark.sort((a, b) => Number(!!g.quests.clue(b)) - Number(!!g.quests.clue(a))).map((q) => { const h = g.quests.clue(q); return el('li', h ? 'warm' : '', el('b', '', '???'), h ? el('span', '', h) : null); }))) : null,
@@ -96,7 +96,7 @@ export function journal(g: Game) {
   // ------------------------------------------------- animals, people, fish --
   P.add({ id: 'wildlife', title: 'Wildlife', count: () => `${spotted(d().counts)} of ${WILDLIFE.length}`, build: () => {
     const n = spotted(d().counts);
-    return el('div', '', el('h3', '', `Wildlife, ${n} of ${WILDLIFE.length}`), el('div', 'chips', ...WILDLIFE.map((k) => { const v = !!d().counts[`seen:${k.id}`]; return chip(v ? cap(k.name) : k.hint, v, v ? 'Spotted' : 'Not spotted yet', null); })), n < WILDLIFE.length ? empty('Look at one from close by and it counts. The rest are hints where to look.') : null);
+    return el('div', '', el('h3', '', `Wildlife, ${n} of ${WILDLIFE.length}`), el('div', 'chips', ...WILDLIFE.map((k) => { const v = !!d().counts[`seen:${k.id}`]; return chip(v ? cap(k.name) : k.hint, v, v ? 'Spotted' : 'Not spotted yet', null); })), n < WILDLIFE.length ? empty('Look at one from close by and it counts. The rest are hints on where to look.') : null);
   } });
   P.add({ id: 'locals', title: 'Locals', when: () => g.locals.list.length > 0, count: () => `${g.locals.met} of ${g.locals.list.length} met`, build(desk) {
     const L = g.locals, met = L.list.filter((l) => L.heard(l)), rest = L.list.filter((l) => !L.heard(l)), hood = (x: number, z: number) => g.atlas.hoodAt(x, z)?.name, where = new Map<string, number>();

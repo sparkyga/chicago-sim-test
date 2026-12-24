@@ -463,7 +463,7 @@ export function ballhawk(g: Game) {
   const p = PLACES[0], look = (q: Place): [number, number] => [q.chair[0], q.chair[1]];
   g.games.add({ id: 'hawk', name: 'Ballhawk', say: (n) => `${n} of ${MOST} points`, medals: MEDALS, x: p.chair[0] + 1.4, z: p.chair[1] + 1.2, look: look(p), spots: PLACES.map((q) => ({ name: q.name, x: q.chair[0] + 1.4, z: q.chair[1] + 1.2, look: look(q) })) });
   g.quests.add({ id: 'glovework', name: 'Glove work', what: 'Wait for home runs outside Wrigley Field and catch five on the fly in one round.', xp: 250, x: p.chair[0] + 1.4, z: p.chair[1] + 1.2, look: look(p) },
-    { id: 'sender', name: 'Return to sender', what: 'You threw a home run of the visitors back over the wall. That is how it is done here.', xp: 200, secret: true });
+    { id: 'sender', name: 'Return to sender', what: 'You threw a visitors’ home run back over the wall. That is how it is done here.', xp: 200, secret: true });
   const hawk = new Hawk(g);
   for (const q of PLACES) for (const [x, z] of q.felled ?? []) g.world.clearing([[x - 1.2, z - 1.2], [x + 1.2, z - 1.2], [x + 1.2, z + 1.2], [x - 1.2, z + 1.2]], { furniture: false, cars: false });
   for (const q of PLACES) for (const [x, z] of q.signs ?? []) g.world.clearing([[x - 1.5, z - 1.5], [x + 1.5, z - 1.5], [x + 1.5, z + 1.5], [x - 1.5, z + 1.5]], { trees: false, cars: false });

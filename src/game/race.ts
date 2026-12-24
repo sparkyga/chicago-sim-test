@@ -415,7 +415,7 @@ export class Race {
       const wrong = r.off > 0 ? null : l.g.rule?.(v) ?? null;
       if (r.off > (l.b - l.a) * 2 + 60) break; // that was somewhere else altogether
       // On the wrong side of a turning point nothing is lost yet: one can still go round it.
-      if (r.off > 0 && l.must) { this.say(l.last ? 'Through the arch, please. Go back.' : l.mark === 'left' || l.mark === 'right' ? `Go round it: ${l.mark === 'left' ? 'green on your left' : 'red on your right'}.` : 'That one cannot be left out. Go back.', 3, l.last); break; }
+      if (r.off > 0 && l.must) { this.say(l.last ? 'Through the arch, please. Go back.' : l.mark === 'left' || l.mark === 'right' ? `Go around it: ${l.mark === 'left' ? 'green on your left' : 'red on your right'}.` : 'That one cannot be left out. Go back.', 3, l.last); break; }
       if (r.off > 0 || wrong) {
         // Never cheaper than going round: twice the distance it was missed by, at full speed.
         const s = Math.round(((c.miss ?? 3) + (r.off * 2) / Math.max(4, v?.def.fast ?? 9)) * 10) / 10;

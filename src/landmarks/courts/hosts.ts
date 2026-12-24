@@ -27,7 +27,7 @@ export const HOSTS: Host[] = [
     long: ['That went on longer than some trials.', 'I had to sit down in my head.'], short: ['Brief. I like brief.', 'We will strike that one from the record.'], mine: ['Mine. I hit the net, you saw it, everybody saw it.'],
     local: { job: 'retired judge', hours: [7, 22], folk: folk(0xe3ad88, 0xa9a7a3, 0x8a93a0, 0x4f5a66, 0xd8d4c8, WEAR.cap | WEAR.longHair), lines: [
       'Thirty years on the bench, and now I call my own lines. I am hard on myself.',
-      'If it is close, it was in. If it was mine, it was out. That is how one keeps friends.',
+      'If it is close, it was in. If it was mine, it was out. That is how you keep friends.',
       (g) => (g.stage.conditions.snowCover > 0.25 ? 'Snow slows the ball down. At my age that is only fair.' : 'The wind comes off the lake. Aim at the net post and see what the lake makes of it.'),
       'That chair used to have an umpire in it. He retired before I did.',
     ] },
@@ -45,7 +45,7 @@ export const HOSTS: Host[] = [
     long: ['Eighty-eight keys, and we used most of them.', 'That had a second movement.'], short: ['A false start. It happens to the best orchestras.', 'Listen to the bounce, not to me.'], mine: ['My string broke. No, it did not. I missed.'],
     local: { job: 'piano tuner', hours: [8, 21], folk: folk(0xf3cfb3, 0x7a5232, 0x6d7f72, 0xb7ae98, 0x5a5148, WEAR.vest), lines: [
       'Green clay. Crushed stone, really. It forgives knees and remembers every ball.',
-      'I hit it short because I tune pianos all day. One gets tired of loud.',
+      'I hit it short because I tune pianos all day. You get tired of loud.',
       'Slide into it. If you stop dead on clay you will hear a note that is not on any piano.',
       (g) => (g.stage.conditions.rain > 0.1 ? 'Clay drinks the rain. Give it an hour. I give it none.' : 'Every ball leaves a mark here. Nobody argues. It is very un-Chicago.'),
     ] },

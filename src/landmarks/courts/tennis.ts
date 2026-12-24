@@ -376,7 +376,7 @@ export class Tennis {
     this.level(y, r); r.begin(this.rounds++ % 2 ? -1 : 1); this.said = false; this.fresh = 0;
     this.note = this.stake(y);
   }
-  private stake(y: Yard) { const n = this.row(y); return n ? `${n} win${n > 1 ? 's' : ''} in a row so far` : 'First to 7, two ahead'; }
+  private stake(y: Yard) { const n = this.row(y); return n ? `${n} win${n > 1 ? 's' : ''} in a row so far` : 'First to 7, win by two'; }
   /** The one thing to know, for keys and for fingers. */
   private get how() { return this.g.hud.how('Hold Space, let go when the rings meet', 'Hold the big button, let go when the rings meet'); }
   /** What to do now, for whoever has hardly done it: until three balls have been hit and three serves, and when a ball that was thrown up came down again. */
@@ -541,11 +541,11 @@ export class Tennis {
     // Too easy? There is always somebody who is better, on another court of the city.
     const up = h && won && b <= 2 ? HOSTS.filter((q) => q.s > h.s && !C[`beat:${q.id}`]).sort((p, q) => p.s - q.s)[0] : undefined;
     card(g).show({
-      title: h ? `Against ${h.name}` : y.kind === 'tennis' ? 'Tennis' : 'Pickleball', big: `${a} : ${b}`, medal: won ? j.medal : 0,
+      title: h ? `Against ${h.name}` : y.kind === 'tennis' ? 'Tennis' : 'Pickleball', big: `${a}-${b}`, medal: won ? j.medal : 0,
       note: won ? (n === 1 ? 'You win' : `${n} wins in a row${j.record && n > 1 ? ', a new best' : ''}`) : was > 1 ? `That ends a run of ${was}` : 'Not this time', good: won, next: j.next,
       facts: [['Longest point', r.longest === 1 ? '1 stroke' : `${r.longest} strokes`], ['Best run', String(g.games.best(id) ?? 0)]], ...(h ? { who: h.name, says: up ? `You are too good for me. Try ${up.name}, ${up.place}.` : pick(won ? h.won : h.lost, a * 3 + b) } : {}),
     }, 12);
-    this.note = won ? `${a} : ${b}, you win` : `${a} : ${b}`;
+    this.note = won ? `${a}-${b}, you win` : `${a}-${b}`;
     (won ? this.me : y.mate.body).feel('fist');
   }
 

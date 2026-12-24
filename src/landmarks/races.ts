@@ -28,7 +28,7 @@ export function races(g: Game) {
       id: 'rufus', name: 'Rufus', job: 'harbormaster', x: 704.6, z: -3103.4, yaw: -1.1, does: 'list', folk: { skin: 0xc78a5f, hair: 0xa9a7a3, top: 0x5d6f80, low: 0x3a4048, accent: 0xe08a1e, wear: WEAR.vest | WEAR.cap },
       lines: [
         'No wake in the harbor. It says so on the sign, and I say so from the dock.',
-        () => { const n = R.runs('harbor') + R.runs('harbor-back'); return n > 1 ? `You again. I count ${n} times. I write them down.` : n ? 'That was you, just now. I wrote it down.' : 'Somebody put up a board about a race. There is no race. There is a harbor.'; },
+        () => { const n = R.runs('harbor') + R.runs('harbor-back'); return n > 1 ? `You again. That makes ${n} times. I write them down.` : n ? 'That was you, just now. I wrote it down.' : 'Somebody put up a board about a race. There is no race. There is a harbor.'; },
         (q) => (winter(q) ? 'The boats come back in May. Until then I shout at ice.' : 'The boats stay from May to October. The docks stay all year. Remember that in the turns.'),
         'If you must go fast, go fast somewhere else. If you must go fast here, at least go straight.',
       ],
@@ -39,7 +39,7 @@ export function races(g: Game) {
         'The white ones with pedals are mine. The white ones with opinions are not.',
         'Twice around the island, red cones on your right. The real swans have the right of way. They know it.',
         () => { const b = best('swans'); return b === null ? 'Nobody has raced one yet that I know of. People usually bring a sandwich.' : `${stamp(b)}. For a swan that is indecent.`; },
-        'Brake in a turn and the whole bird swings round. It looks silly, and it works.',
+        'Brake in a turn and the whole bird swings around. It looks silly, and it works.',
       ],
     });
 }
