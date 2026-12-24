@@ -35,8 +35,8 @@ export class Finale {
       if (over) return; over = true; this.on = false; this.who.pose = was; this.disc?.removeFromParent(); if (this.disc instanceof THREE.Mesh) this.disc.geometry.dispose(); this.disc = null; g.rig.cut();
       // Whoever leaves before she has understood can count again. After that it counts.
       if (this.t < T.down && !full) return;
-      shop.clock = 2; if (!book.has(8)) book.take(8); g.music.unlock('side-b', false); if (g.sites.live.has('records-shop')) g.sites.renew('records-shop'); if (!this.speaker.now) this.speaker.play('side-b');
-      g.quests.complete('records'); // the soundtrack is told by the loudspeaker to wait: the song goes on there
+      shop.clock = 2; if (!book.has(8)) book.take(8); g.music.unlock('side-b', false); if (!this.speaker.now) this.speaker.play('side-b');
+      g.quests.complete('records'); if (g.sites.live.has('records-shop')) g.sites.renew('records-shop'); // the soundtrack is told by the loudspeaker to wait: the song goes on there
     };
     const act: Act = {
       title: 'Maxine counts', music: 'none', keys: [E('Leave')],
@@ -46,14 +46,14 @@ export class Finale {
         this.play(dt);
         if (g.input.hit('KeyE') || t > T.over) { g.input.eat('KeyE'); finish(t > T.over); if (g.act === act) g.act = null; }
       },
-      pose: (dt) => { const R = g.avatar.root; R.visible = true; R.position.set(P.x, P.y, P.z); R.rotation.set(0, PI / 2, 0); body.rest(); DOING.stand(body, this.t, 0.4, 0); body.p.look = -0.06 - 0.12 * ease(this.t, T.look, T.look + 0.8) * (1 - ease(this.t, T.down, T.glass)); body.p.face = 0.25 * ease(this.t, T.look, T.look + 0.8) * (1 - ease(this.t, T.down, T.glass)); g.avatar.update(dt, 'ride', 0, { pose: body.p }); },
+      pose: (dt) => { const R = g.avatar.root; R.visible = true; R.position.set(P.x, P.y, P.z); R.rotation.set(0, PI / 2, 0); body.rest(); DOING.stand(body, this.t, 0.4, 0); body.p.look = -0.06 - 0.12 * ease(this.t, T.look, T.look + 0.8) * (1 - ease(this.t, T.down, T.glass)); const beat = ease(this.t, T.time, T.answer) * sin((this.t * PI * 66) / 60); body.p.hip[2] += 0.028 * beat; body.p.hips[2] = -0.06 * beat; body.p.tilt = 0.07 * beat; body.p.face = -0.25 * ease(this.t, T.look, T.look + 0.8) * (1 - ease(this.t, T.down, T.glass)); g.avatar.update(dt, 'ride', 0, { pose: body.p }); },
       // Over the shoulder at first; then past her to the wall, and slowly out again when all of them turn.
       view: (_dt, cam) => {
         const t = this.t, upright = cam.aspect < 0.8 ? 1 : 0, w = (x: number, v: number, u: number, o: THREE.Vector3) => { const [a, b, c] = B.world(x, v, at(u)); return o.set(a, b, c); };
         const near = ease(t, T.look - 0.2, T.look + 2.2) * (1 - ease(t, T.down + 0.4, T.glass)), glass = ease(t, T.glass - 0.5, T.glass + 0.3) * (1 - ease(t, T.on - 0.4, T.on + 0.6)), out = ease(t, T.needle, T.over);
         w(S.deep + 1.55 + 0.3 * upright, 1.62, 4.25, eye); w(0.6, 1.5, 3.75, to);
         eye.lerp(w(S.deep - 0.35, 1.9, 3.35, mid), near); to.lerp(w(0.1, CLOCK.v - 0.02, CLOCK.u + 0.12, mid), near);
-        eye.lerp(w(S.deep + 0.78 + 0.35 * upright, 1.52, MAX.u, mid), glass); to.lerp(w(S.deep - 0.4, 1.46, MAX.u, mid), glass);
+        eye.lerp(w(S.deep - 0.28 + 0.3 * upright, 1.52, MAX.u - 0.05, mid), glass); to.lerp(w(1.2, 1.46, MAX.u, mid), glass);
         eye.lerp(w(S.deep + 4.6 + 2.6 * upright, 1.7, 3.6, mid), out); to.lerp(w(S.deep, 1.65, 2.9, mid), out);
         cam.position.copy(eye); cam.lookAt(to); void sy; g.avatar.root.visible = near + glass < 0.4 && out < 0.02 ? eye.distanceTo(g.avatar.root.position) > 1 : out > 0.35; return true;
       },
@@ -88,11 +88,11 @@ export class Finale {
   private act(time: number) {
     const t = this.t, p = K.rest().p; DOING.stand(K, time, 0.021, 0);
     const turn = ease(t, T.look, T.look + 0.7) * (1 - ease(t, T.glass - 0.7, T.glass)), up = ease(t, T.down, T.down + 0.7), hold = ease(t, T.glass - 0.6, T.glass + 0.1), put = ease(t, T.on - 0.5, T.on + 0.4), rest = ease(t, T.on + 0.7, T.on + 1.3), count = max(0, 1 - ease(t, 3.2, 4));
-    p.face = 0.95 * turn + 0.25 * count * sin(t * 2.6); p.twist = 0.75 * turn; p.look = -0.30 * turn + 0.15 * count + 0.35 * put * (1 - rest); p.lean = 0.02 + 0.1 * put * (1 - rest);
+    p.face = -0.95 * turn + 0.25 * count * sin(t * 2.6); p.twist = -0.75 * turn; p.look = -0.30 * turn + 0.15 * count + 0.35 * put * (1 - rest); p.lean = 0.02 + 0.1 * put * (1 - rest);
     // One finger counts; then both hands go up to the wall, down to the glass, and over to the platter.
     const c = count * (0.5 + 0.5 * sin(t * 7.5)); K.hand(0, 0.33, 1.06 + 0.04 * c, 0.16).hand(1, 0.33, 0.99, -0.2);
     const mix = (i: 0 | 1, x: number, y: number, z: number, k: number) => { const h = p.hands[i]; h[0] += (x - h[0]) * k; h[1] += (y - h[1]) * k; h[2] += (z - h[2]) * k; };
-    mix(0, -0.16, 1.98, -0.36, up); mix(1, -0.30, 1.98, -0.62, up); mix(0, 0.52, 1.45, 0.14, hold); mix(1, 0.52, 1.45, -0.14, hold); mix(0, 0.66, 1.11, -0.10, put); mix(1, 0.66, 1.11, -0.38, put); mix(0, 0.3, 1.0, 0.2, rest); mix(1, 0.3, 1.0, -0.2, rest);
+    mix(0, -0.30, 1.98, 0.62, up); mix(1, -0.16, 1.98, 0.36, up); mix(0, 0.52, 1.45, 0.14, hold); mix(1, 0.52, 1.45, -0.14, hold); mix(0, 0.68, 1.11, 0.40, put); mix(1, 0.68, 1.11, 0.12, put); mix(0, 0.3, 1.0, 0.2, rest); mix(1, 0.3, 1.0, -0.2, rest);
     const k = max(up * (1 - hold), hold * (1 - rest)); if (k > 0.3) { K.palm(0, 0, 0, -1).palm(1, 0, 0, 1); p.grip[0] = p.grip[1] = 0.35; }
     if (rest > 0.6) { p.hips[2] = 0.08 * sin((time * PI * 66) / 60); p.hip[2] = 0.03 * sin((time * PI * 66) / 60); p.tilt = 0.09 * sin((time * PI * 66) / 60 - 0.4); }
     return p as NonNullable<Person['pose']> & typeof p;

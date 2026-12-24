@@ -8,6 +8,8 @@ import { drummer } from './records/drum';
 import { juno } from './records/dog';
 import { Finale } from './records/finale';
 import { Glint } from './records/glint';
+import { pool } from './records/pool';
+import { table } from './records/table';
 import { chimney } from './records/roof';
 import { DOOR, maxine, MAX, Shop, shopAt, tick, VOICE } from './records/shop';
 import { Speaker } from './records/speaker';
@@ -61,7 +63,7 @@ export function records(g: Game) {
   book.onBack.push(() => { if (g.sites.live.has('records-shop')) g.sites.renew('records-shop'); });
   g.sites.add({ id: 'records-shop', x: S.x, z: S.z + 1, r: 'chunk', build: () => shop.build() });
 
-  pothole(g, book, glint); drummer(g, book, glint); chimney(g, book, glint); sparrows(g, book, glint); juno(g, book, glint);
+  pothole(g, book, glint); drummer(g, book, glint); chimney(g, book, glint); sparrows(g, book, glint); juno(g, book, glint); pool(g, book, glint); table(g, book, glint);
 
   let beat = 0;
   g.each.push((dt) => {
@@ -71,7 +73,7 @@ export function records(g: Game) {
     if (dt > 0 && !finale.on && (beat += dt) > 1) { beat %= 1; if (shop.clock === 0) tick(S.x, S.z + 1); }
     if (g.act || !g.garage.walking) return;
     const [x, , z] = B.local(P.x, P.y, P.z), u = S.w / 2 - z, q = Math.hypot(x - S.deep - 0.5, u - MAX.u);
-    if (book.many >= 7 && !book.has(8) && x > S.deep && q < 1.7) g.prompts.offer({ label: 'Count them with Maxine', dist: 0.1 + q * 0.3, act: () => finale.start() });
+    if (book.many >= 7 && !book.has(8) && x > S.deep && q < 2.7) g.prompts.offer({ label: 'Count them with Maxine', dist: 0.1 + q * 0.3, act: () => finale.start() });
     else if (x > S.deep && Math.hypot(x - S.deep - 0.4, u - (DOOR.u0 + DOOR.u1) / 2) < 0.8) g.prompts.offer({ label: 'Knock', dist: 1.6, act: () => { for (const t of [0, 0.17, 0.34]) { audio.tone(210, 0.10, 0.05, 'sine', t, 0.002, 150); audio.hiss(900, 1, 0.12, 0.03, t, 0.001); } say('There is room for one in here. That is me.'); } });
   });
   made.push({ book, shop, speaker, glint, finale });

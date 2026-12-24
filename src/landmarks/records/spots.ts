@@ -4,8 +4,8 @@ export const SPOTS = {
   shop: { x: 405.4, z: -2236.31, w: 6.2, deep: 2.25, h: 3.55 },
   /** The stump beside the wood-chip path in the bird sanctuary. */
   birds: { x: 855.6, z: -3208.4 },
-  /** The café table: its middle. The man sits to the west of it, the short leg is the one toward the street. */
-  table: { x: -1926.4, z: 1872.1 },
+  /** The café table: its middle. Nils sits to the west of it, the short leg is the one to the north and east, toward the street. */
+  table: { x: -1926.4, z: 1871.9 },
   /** Middle of the pothole. It lies where the right wheels of the westbound lane roll. */
   hole: { x: -2608, z: -2577.92, dx: -1, dz: 0 },
   /** The chimney on the factory roof (`roof` is how high that is), and the ladder: a point of the wall, and the direction that leads from it to the roof. */
