@@ -1,7 +1,7 @@
 import { M } from '../../game/art';
 import type { Game } from '../../game/game';
 import type { Shape } from '../../world/build/shape';
-import { win } from '../exteriors/facade';
+import { each, mine, volume, win } from '../exteriors/facade';
 import { group, SERIF, label, write, box, type Kit, type Place } from '../exteriors/kit';
 import { around, core, pier, rect } from '../exteriors/churches';
 import { bar, cross, flat, roofed, square, walls, type XZ } from '../exteriors/roofs';
@@ -99,6 +99,11 @@ function school(k: Kit) {
  *  of cream brick, whose roof falls toward the rectory. */
 function teresa(k: Kit) {
   const y = 5.29, con = 0xb7b1a3, cream = 0xd3c7a5, red = 0x7d4338, c = k.at(-379.2, 225.2, 0, y), S = c.draw, W = 6.4, d = 6.6, H = 9.6, t = 0.42; // x: across, z: into the church
+  { // The low building behind: red brick toward Kenmore, narrow windows high up.
+    const w = k.at(-385, 245, 0, y), ring = mine(w, [[-401.7, 249.6], [-401.5, 262], [-379.9, 261.6], [-380, 260.1], [-373, 260], [-373.4, 241.9], [-376.1, 241.9], [-376.3, 231], [-382.4, 231], [-382.4, 224.6], [-395, 224.9], [-394.5, 249.4]]);
+    volume(w, ring, -0.5, 5.2, red, B, { roof: 0x8d877b, parapet: 0.3 }); each(w, ring, (E, l, i) => { E.box(0.02, 5.2, 0, 0.36, 0.16, l + 0.2, 0xa39d90, CUT); if (l < 5 || i === 9) return; const n = Math.floor(l / 2.6); for (let j = 0; j < n; j++) win(E, 0, 2.5, -l / 2 + (l * (j + 0.5)) / n, 1.2, 1.7, { cols: 1, rows: 2, frame: DARK, trim: 0xa39d90, lit: j % 3 === 0 }); });
+  }
+  c.frame();
   const slab = (x: number, yy: number, z: number, a: number, b: number, e: number, col = con) => c.box(x, yy, z, a, b, e, col, CUT);
   slab(W / 2 - t / 2, H / 2 - 0.2, d / 2 - 1.2, t, H + 0.4, d); slab(-W / 2 + t / 2, H / 2 - 0.2, d / 2 - 1.2, t, H + 0.4, d); S.box(0, H - t / 2, d / 2 - 1.2, W, t, d, con, CUT); slab(0, H / 2 - 0.2, d - 1.4, W - t * 2, H + 0.4, 0.4, 0xc4bdae); S.quad([-W / 2 + t, H - t - 0.01, d - 1.6], [W / 2 - t, H - t - 0.01, d - 1.6], [W / 2 - t, H - t - 0.01, -1.2], [-W / 2 + t, H - t - 0.01, -1.2], 0x9b958a);
   for (const [z, v] of [[1.6, 7.2], [2.6, 6.4], [0.8, 6.6], [2, 5.6]]) S.box(W / 2 + 0.02, v, z, 0.06, 0.5, 0.5, 0x33424c, M.WINDOW, 'k');
@@ -117,5 +122,5 @@ export function churches(g: Game) {
   g.world.clearing([[-132.5, 11], [-92, 11], [-92, 39.6], [-132.5, 39.6]], { trees: false, furniture: false, cars: false, buildings: true });
   g.world.clearing([[-93.5, 22.5], [-87.8, 22.5], [-87.8, 31.5], [-93.5, 31.5]], { cars: false, doors: true });
   group(g, 'lw:james', -112, 26, 'chunk', james); group(g, 'lw:jamesschool', -62, -14, 260, school);
-  g.world.clearing([[-396, 219.5], [-373, 219.5], [-373, 232], [-396, 232]], { cars: false, doors: true }); group(g, 'lw:teresa', -388, 240, 300, teresa);
+  g.world.clearing([[-396, 219.5], [-373, 219.5], [-373, 232], [-396, 232]], { cars: false, doors: true }); g.world.clearing([[-393, 236], [-377, 236], [-377, 256], [-393, 256]], { trees: false, furniture: false, cars: false, buildings: true }); group(g, 'lw:teresa', -388, 240, 'chunk', teresa);
 }

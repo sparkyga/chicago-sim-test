@@ -24,6 +24,7 @@ export const lincolnwest: Page[] = [
   { at: [-387, 275], what: 'Parish house of Saint Teresa, 1950 N Kenmore, 1960s: low, red brick', kind: 'civic', is: 'other', floors: 1, base: 0.15, wall: 0x7c453b, side: 0x7c453b, flat: true, win: 'wide', trim: 'grey', frame: 'grey', head: 'none', top: 'coping', edge: 'none', marks: [] },
   // Parks
   { at: [-421.3, 382.5], what: 'Fieldhouse of Adams Playground Park, 1919 N Seminary: orange brick, low hipped roofs, windows in blind arches', kind: 'civic', is: 'other', floors: 1, base: 0.1, high: 3.2, flat: true, wall: 0xb07a4c, side: 0xb07a4c, round: true, trim: 'limestone', frame: 'cream', win: 'small', head: 'none', top: 'coping', edge: 'none', marks: [], ...by },
+  { at: [-414.1, 318.7], what: 'Pump house of the water garden in Adams Park: cream brick under a roof of dark metal', kind: 'garage', wall: 0xc9b385, side: 0xc9b385, flat: true, high: 3.35, ...by },
   // Armitage Avenue, north side, from Halsted to Racine
   { at: [81.2, 185.4], what: '808 W Armitage, 1891: red brick, two rose-coloured bays of pressed metal', ...flats, floors: 4, wall: 0x9a533f, win: 'tall', head: 'stone', top: 'metal', edge: 'frieze', metal: 'brown', marks: ['belt'], ...by },
   { at: [-38.8, 182], what: '850 W Armitage, 1891: grey stone, a bay with a shell and scrolls on top', ...stone, wall: 0xb9b0a0, top: 'mansard', ...by },

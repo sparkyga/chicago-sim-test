@@ -72,7 +72,10 @@ export function oriel(p: Place, l: number, o: Oriel) {
   const lo: XZ[] = [[0, m + e * 0.72], [d * 0.35, m + e * 0.5], [d * 0.35, m - e * 0.5], [0, m - e * 0.72]]; for (let i = 0; i < 3; i++) { const a = R[i], b = R[i + 1], g = lo[i], q = lo[i + 1]; D.quad([g[0], y0 - 0.55, g[1]], [q[0], y0 - 0.55, q[1]], [b[0], y0, b[1]], [a[0], y0, a[1]], body); }
   D.quad([0, y0 - 0.55, lo[0][1]], [0, y0 - 0.55, lo[3][1]], [lo[2][0], y0 - 0.55, lo[2][1]], [lo[1][0], y0 - 0.55, lo[1][1]], body);
   if (hat === 'gable') { const t = y1 + 0.05, g = e - c; D.quad([d + 0.12, t, m + g], [d + 0.12, t, m - g], [d + 0.12, t + 0.95, m], [d + 0.12, t + 0.95, m], body); for (const s of [1, -1]) { D.beam([d + 0.16, t, m + s * (g + 0.12)], [d + 0.16, t + 1.02, m], 0.17, trim); D.quad(...(s > 0 ? [[d + 0.12, t, m + g], [d + 0.12, t + 0.95, m], [0, t + 0.95, m], [0, t, m + g]] : [[d + 0.12, t + 0.95, m], [d + 0.12, t, m - g], [0, t, m - g], [0, t + 0.95, m]]) as [number[], number[], number[], number[]], roof); } }
-  if (hat === 'hip' || hat === 'tall') { const t = y1 + 0.06, H = hat === 'tall' ? 2.6 : 1.25, z0 = square ? -d * 0.4 : 0, A = [d * 0.35 + z0, t + H, m]; for (let i = 0; i < 3; i++) { const a = R[i], b = R[i + 1]; D.quad([a[0], t, a[1]], [b[0], t, b[1]], A, A, roof, M.SHINGLE, true); } D.quad([0, t, m - e], [0, t, m + e], A, A, roof, M.SHINGLE, true); if (hat === 'tall') D.cyl(A[0], m, t + H - 0.2, t + H + 0.5, 0.05, 0.02, 6, trim); }
+  if (hat === 'hip') { const t = y1 + 0.06, A = [d * 0.35, t + 1.25, m]; for (let i = 0; i < 3; i++) { const a = R[i], b = R[i + 1]; D.quad([a[0], t, a[1]], [b[0], t, b[1]], A, A, roof, M.SHINGLE, true); } D.quad([0, t, m - e], [0, t, m + e], A, A, roof, M.SHINGLE, true); }
+  if (hat === 'tall') { // a pyramid over the whole corner, half of it above the house behind
+    const t = y1 + 0.06, g = e + 0.25, x1 = d + 0.25, x0 = x1 - g * 2, A = [(x0 + x1) / 2, t + 3.3, m], K = [[x1, t, m + g], [x1, t, m - g], [x0, t, m - g], [x0, t, m + g]]; for (let i = 0; i < 4; i++) D.quad(K[i], K[(i + 1) % 4], A, A, roof, M.SHINGLE, true); D.box((x0 + x1) / 2, t - 0.35, m, x1 - x0 - 0.3, 0.8, g * 2 - 0.3, body, 0, 'b'); D.cyl(A[0], m, t + 3, t + 3.9, 0.06, 0.02, 6, trim);
+  }
   p.block(R, y0 - 0.3, y1 + 0.1);
 }
 /** Length of a wall of the map. */
