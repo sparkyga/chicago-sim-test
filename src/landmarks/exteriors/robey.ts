@@ -6,7 +6,7 @@ import { bar, flat, inset, walls, type XZ } from './roofs';
 
 /** The tower at the six corners, twelve storeys from 1929, measured in two photographs and the laser survey: window columns in green metal
  *  strips, two, then three by three between broad piers; a level parapet; and over the narrow end a front section with a cap, a lantern and a mast. */
-const B = M.BRICK, CUT = M.CONCRETE, G = M.GLOSS, STONE = 0xb4aca0, PALE = 0xc9c1b2, METAL = 0x84918a, PANE = 0x1d2327, BLACK = 0x1b1d1f, IRON = 0x5a5958, GREEN = 0x6c8580, css = '#b4aca0';
+const B = M.BRICK, CUT = M.CONCRETE, G = M.GLOSS, STONE = 0xb4aca0, PALE = 0xc9c1b2, METAL = 0x6f7b75, PANE = 0x1d2327, DIM = 0x353d41, BLACK = 0x1b1d1f, IRON = 0x5a5958, GREEN = 0x6c8580, css = '#b4aca0';
 const RY = 6.1, HX = -2338, HZ = 1040;
 /** The narrow end, Milwaukee Avenue, two walls over the roofs next door, North Avenue. The end is 3.1 m wide in the photographs; the map has the corner a metre
  *  further out. That is the face of the piers; `R` is the wall behind them, where the windows are. */
@@ -28,12 +28,12 @@ function cap(S: Shape, near: boolean) {
   tier(S, x, z, 58.22, 58.75, 0.78, 0.5, 8, 0x5f6259, 0, o); tier(S, x, z, 58.75, 59.75, 0.5, 0.07, 8, 0x5f6259, 0, o); S.cyl(x, z, 59.6, 66.9, 0.075, 0.035, 5, 0x6d6a62, G, false); knob(S, x, 67, z, 0.19, 0.19, 0x6d6a62, 6);
   if (near) { for (let i = 0; i < 8; i++) { bar(S, at(i, 0.64, 56.6), at(i, 0.64, 58.05), 0.13, GREEN); const [a, y, b] = at(i, 0.93, 55.5); if (i % 2) S.box(a, y, b, 0.2, 0.75, 0.2, GREEN, G); } knob(S, x, 66.45, z, 0.13, 0.13, 0x6d6a62); }
 }
-/** The tower from far away, instead of the mapped box. */
+/** The tower from far away, instead of the mapped box. What is painted on it stands well off the walls, or it flickers. */
 export function robeyFar(S: Shape) {
   S.at(HX, RY, HZ, 0); walls(S, R, 0, WALL, STONE); flat(S, R, WALL, 0x8f8a7e); walls(S, front(4.72), WALL, TOP - 0.4, STONE); flat(S, front(4.72), TOP - 0.4, 0x8f8a7e); cap(S, false);
   const col = (a: XZ, b: XZ, s: number, o: number) => { const u = go(a, b, s - 0.55, o), v = go(a, b, s + 0.55, o), [p, q] = o > 0 ? [u, v] : [v, u]; S.quad([p[0], BASE, p[1]], [q[0], BASE, q[1]], [q[0], CROWN, q[1]], [p[0], CROWN, p[1]], 0x59605f, M.WINDOW); };
-  for (const s of NORTH) col(R[0], R[4], s, -0.3); for (const s of MILWAUKEE) col(R[1], R[2], s, 0.3); col(R[0], R[1], 1.43, 0.3);
-  for (const [i, n] of [[2, 4], [3, 1]]) { const a = R[i], b = R[(i + 1) % 5], l = Math.hypot(b[0] - a[0], b[1] - a[1]), at = (d: number, y: number) => { const q = go(a, b, d, 0.3); return [q[0], y, q[1]]; }; for (let j = 0; j < n; j++) for (let h = 1; h < 10; h++) { const d = (l * (j + 0.5)) / n, y = SILL + STOREY * h; S.quad(at(d - 0.6, y), at(d + 0.6, y), at(d + 0.6, y + 1.8), at(d - 0.6, y + 1.8), 0x3a4146, (j * 3 + h * 5) % 7 < 2 ? M.WINDOW : 0); } }
+  for (const s of NORTH) col(R[0], R[4], s, -0.7); for (const s of MILWAUKEE) col(R[1], R[2], s, 0.7); col(R[0], R[1], 1.43, 0.7);
+  for (const [i, n] of [[2, 4], [3, 1]]) { const a = R[i], b = R[(i + 1) % 5], l = Math.hypot(b[0] - a[0], b[1] - a[1]), at = (d: number, y: number) => { const q = go(a, b, d, 0.7); return [q[0], y, q[1]]; }; for (let j = 0; j < n; j++) for (let h = 1; h < 10; h++) { const d = (l * (j + 0.5)) / n, y = SILL + STOREY * h; S.quad(at(d - 0.6, y), at(d + 0.6, y), at(d + 0.6, y + 1.8), at(d - 0.6, y + 1.8), 0x3a4146, (j * 3 + h * 5) % 7 < 2 ? M.WINDOW : 0); } }
 }
 
 const CARVE = '#776e62', LIT = '#d3cbbc';
@@ -58,11 +58,12 @@ const hall = (kind: number): Draw => (c, W, H) => {
   c.restore(); for (let i = 0; i <= n; i++) box(c, u * i - W * 0.012, 0, W * 0.024, H, f); if (kind === 1) write(c, 'CAFE', W * 0.5, H * 0.4, W * 0.2, H * 0.06, '#f4e8c9', { lit: true, weight: 600 });
 };
 
-/** A column of ten windows in its strip of green metal, `w` wide, up to the arch and the wall over it. */
+/** A column of ten windows in its strip of green metal, `w` wide, up to the arch and the wall over it. Most panes are plain dark: seen
+ *  from the street all of them would mirror the sky, and piers and windows would run together. */
 function column(p: Place, z: number, w: number, k: number, art = '') {
   const D = p.draw, r = w / 2, n = 6, d = 0.09, at = (i: number, x: number) => { const a = (i / n) * Math.PI; return [x, SPRING + Math.sin(a) * (CROWN - SPRING), z + Math.cos(a) * r]; };
   strip(D, 0.02, z - r, z + r, BASE - 0.1, CROWN, METAL);
-  for (let j = 0; j < 10; j++) { const y = SILL + STOREY * j; strip(D, 0.035, z - r + 0.06, z + r - 0.06, y, y + SASH, PANE, (k * 3 + j * 5) % 7 < 3 ? M.WINDOW : M.GLASS); strip(D, 0.05, z - r, z + r, y + SASH * 0.47, y + SASH * 0.52, 0xa3aaa5); D.box(0.07, y - 0.07, z, 0.14, 0.12, w, PALE, 0, 'kblr'); }
+  for (let j = 0; j < 10; j++) { const y = SILL + STOREY * j; { const on = (k * 3 + j * 5) % 7 < 3; strip(D, 0.035, z - r + 0.06, z + r - 0.06, y, y + SASH, on ? PANE : DIM, on ? M.WINDOW : 0); } strip(D, 0.05, z - r, z + r, y + SASH * 0.47, y + SASH * 0.52, 0xa3aaa5); D.box(0.07, y - 0.07, z, 0.14, 0.12, w, PALE, 0, 'kblr'); }
   for (let i = 0; i < n; i++) { const a = at(i, d), b = at(i + 1, d); D.quad(a, b, [d, 43.5, b[2]], [d, 43.5, a[2]], STONE, CUT); D.quad(a, at(i, 0.02), at(i + 1, 0.02), b, PALE); }
   strip(D, d, z - r, z + r, 43.5, art ? TOP - 0.3 : WALL, STONE, CUT); if (art) p.board(w - 0.04, 5.9, plant(art === 'end'), d + 0.02, 46.5, z, { px: 64, key: `robey:${art}` }); else D.box(0.08, 43.95, z, 0.16, 1.2, 0.16, STONE, 0, 'kb');
 }

@@ -72,8 +72,8 @@ const { open, suite } = require('./lib.cjs');
   });
   t.ok(!trail.length, `six bridges of The 606 rest on walls and have a road between them ${trail.join(', ')}`);
 
-  // Run at the front of each replaced building for a few seconds. `dot` is how far it got towards the wall.
-  const FRONTS = [['St. Michael', 762.5, 796, 762.5, 802.3], ['Moody Church', 1404, 911, 1412.4, 911], ['St. Alphonsus', -1146, -1763, -1155, -1763], ['St. Stanislaus', -1046, 1560, -1038, 1560], ['Holy Trinity', -1045, 1962.8, -1057.4, 1962.8], ['Orthodox cathedral', -2664, 1996.6, -2654, 1996.6], ['St. Mary', -1785, 472.3, -1801.6, 472.3], ['Archbishop', 1769, 1011, 1777.9, 1011], ['Charnley', 1848, 1371, 1860.2, 1371], ['Salt Shed stack', -806, 1476.5, -799.2, 1476.5], ['Hideout', -1034.4, 700.2, -1038.7, 692.3], ['Terra Cotta Row', -509.6, -1710, -509.6, -1718.4]];
+  // Run at the front of each replaced building for a few seconds, through an open porch up to its doors. `dot` is how far it got towards the wall.
+  const FRONTS = [['St. Michael', 762.5, 796, 762.5, 802.3], ['Moody Church', 1404, 911, 1412.4, 911], ['St. Alphonsus', -1146, -1763, -1155, -1763], ['St. Stanislaus', -1046, 1560, -1038, 1560], ['Holy Trinity', -1045, 1962.8, -1058.65, 1962.8], ['Orthodox cathedral', -2664, 1996.6, -2653, 1996.6], ['St. Mary', -1785, 472.3, -1803.7, 472.3], ['Chopin Theatre', -1395, 1855, -1395.1, 1864.8], ['The Robey', -2337.5, 1056, -2337.5, 1046.45], ['Flat Iron', -2252, 1056, -2252, 1064.9], ['Archbishop', 1769, 1011, 1777.9, 1011], ['Charnley', 1848, 1371, 1860.2, 1371], ['Salt Shed stack', -806, 1476.5, -799.2, 1476.5], ['Hideout', -1034.4, 700.2, -1038.7, 692.3], ['Terra Cotta Row', -509.6, -1710, -509.6, -1718.4]];
   const held = await p.evaluate(async (F) => {
     const r = [];
     for (const [n, x, z, tx, tz] of F) {
