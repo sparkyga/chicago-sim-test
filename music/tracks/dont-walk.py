@@ -1,11 +1,11 @@
-"""All Green. Three in the morning. Somebody walks home, and it is a double bass that does the walking, a note a step. One held tone is the traffic light: low is green,
+"""Don't Walk. Three in the morning. Somebody walks home, and it is a double bass that does the walking, a note a step. One held tone is the traffic light: low is green,
 in the middle yellow, high is red, and at red everything stands still, though there is nobody for miles. A block, a wait, another block, another chord, always the same
 light. The fourth one stays red for ever (bar 26); farther down the street the others change. A step, and back. Then the bass goes, on red. And at that moment (bar 32)
 the whole avenue turns green, a wave from near to far, five fifths on top of each other, a bell strikes three, and one can walk down the middle of the street and
 whistle. The next light turns red again, but by then nobody listens to it any more."""
 from studio import *
 
-t = Track("All Green", bpm=88, key="F major", seed=3, where="busy home river:.6 rail:.4", hour="late", after=40, line="Nobody there, and one still waits at red")
+t = Track("Don't Walk", bpm=88, key="F major", seed=3, where="busy home river:.6 rail:.4", hour="late", after=40, line="Nobody there, and one still waits at red")
 t.tempo((0, 88), (26, 88), (30, 90), (60, 90), (76, 84))
 
 t.section("a block", 0)
@@ -66,11 +66,11 @@ p.play(0, "a4+c5:20 -:8 a4+d5:24 -:8 a4+d5:16 -:8 g4+d5:20 -:12 g4+d5:8 -:4", v=
 p.play(37, "a4+d5:4 a4+c5:8 bb4+d5:8 g4+c5:8 a4+d5:8 bb4+d5:8 g4+c5:8 bb4+d5:8 g4+c5:8 a4+c5:24", v=(.4, .55, .4))
 p.play(60, "a4+d5:32 a4+c5:24", v=(.4, .3))
 
-w = t.part("whistle", "lead", level=0, room=-14, hall=-6, echo=-16, pan=-0.08, bright=0.2, glide=0.08, warble=9)
+w = t.part("whistle", level=-3, air=0.5, room=-14, hall=-6, echo=-16, pan=-0.08)
 w.play(36, "-:2 f5:1 c5:2/3 d5:1/3 | g5:3 a5:2/3 e5:1/3 | f5:1 d5:3", v=(.44, .56, .48))
-w.play(40, "-:2 e5:1 bb4:2/3 c5:1/3 | f5:3 g5:2/3 d5:1/3 | e5:1 c5:3", v=(.44, .54, .44))
+w.play(40, "-:2 e5:1 c5:2/3 d5:1/3 | f5:3 g5:2/3 d5:1/3 | e5:1 c5:3", v=(.44, .54, .44))
 w.play(48, "-:2 a5:1 f5:2/3 g5:1/3 | c6:3 d6:2/3 a5:1/3 | bb5:1 g5:3", v=(.52, .64, .54))
-w.play(52, "-:2 d5:1 a4:2/3 c5:1/3 | e5:3 f5:2/3 c5:1/3 | d5:5", v=(.44, .5, .36))
+w.play(52, "-:2 d5:1 c5:2/3 d5:1/3 | e5:3 f5:2/3 c5:1/3 | d5:5", v=(.44, .5, .36))
 t.excuse("line", "a bass that walks rests at red lights and nowhere else"), t.excuse("far lights", "they are so far off that most of them is echo")
 t.echo.update(beats=0.667, keep=0.3)
 t.tail = 6

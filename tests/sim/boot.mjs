@@ -17,8 +17,8 @@ export { THREE };
 export const pause = (ms = 0) => new Promise((r) => (ms ? setTimeout(r, ms) : setImmediate(r)));
 const STEP = 1 / 60;
 
-/** `time` is a date, `save` is laid over a new save, `radius` is how far the map is loaded. */
-export async function boot({ radius = 200, time = '2026-06-21T15:40:00-05:00', save = {}, settings: more = {} } = {}) {
+/** `time` is a date, `save` is laid over a new save, `radius` is how far the map is loaded, `beyond` also loads the city around it. */
+export async function boot({ radius = 200, time = '2026-06-21T15:40:00-05:00', save = {}, settings: more = {}, beyond = false } = {}) {
   const settings = { ...DEFAULTS, viewRadius: radius, ...more }, store = new Store();
   Object.assign(store.data, { tutorial: true }, save);
   const [man, atlas] = await Promise.all([loadManifest('data'), Atlas.load('data')]);
@@ -33,6 +33,7 @@ export async function boot({ radius = 200, time = '2026-06-21T15:40:00-05:00', s
   const live = { data: { at: 0, weather: null, aqi: null, waves: null, cubs: null, seen: [0, 0, 0] }, age: Infinity, tick() {} };
   const input = new Input(canvas), game = new Game(world, atlas, live, stage, input, hud, settings, store), player = game.player;
   await world.init();
+  if (beyond) await world.beyond.load();
   game.outside = () => { stage.conditions = conditions; }; // the test sets time and weather
   landmarks(game);
   input.active = true;
