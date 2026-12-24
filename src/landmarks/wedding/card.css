@@ -1,0 +1,9 @@
+/* A very small invitation, held very close: src/landmarks/wedding/card.ts. */
+.tinycard { position: absolute; inset: 0; display: grid; place-items: center; perspective: 1400px; pointer-events: auto; touch-action: manipulation; background: radial-gradient(ellipse at 50% 48%, #0b0f1650 25%, #05080dc4); animation: tinyin .35s ease-out; }
+.tinycard[hidden] { display: none; }
+@keyframes tinyin { from { opacity: 0; } }
+.tinycard .both { position: relative; cursor: pointer; transform-style: preserve-3d; transition: transform .62s cubic-bezier(.45,.05,.4,1); animation: tinyup .5s cubic-bezier(.2,.8,.3,1) backwards; }
+@keyframes tinyup { from { transform: translateY(30vh) scale(.06) rotate(-14deg); } }
+.tinycard .both.over { transform: rotateY(180deg); }
+.tinycard canvas { position: absolute; inset: 0; width: 100%; height: 100%; backface-visibility: hidden; filter: drop-shadow(0 14px 22px #0008); }
+.tinycard canvas + canvas { transform: rotateY(180deg); }
