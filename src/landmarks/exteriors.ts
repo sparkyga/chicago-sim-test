@@ -2,6 +2,7 @@ import type { Game } from '../game/game';
 import { acts } from './exteriors/acts';
 import * as H from './exteriors/churches';
 import { BELMONT, boats, DIVERSEY } from './exteriors/harbors';
+import { garden } from './exteriors/garden';
 import { honeycomb } from './exteriors/honeycomb';
 import * as D from './exteriors/houses';
 import { clear, clearWall, group, shell } from './exteriors/kit';
@@ -17,6 +18,7 @@ import { row } from './exteriors/row';
 import * as Q from './exteriors/shore';
 import { schubas, tiedHouse } from './exteriors/schubas';
 import * as S from './exteriors/statues';
+import { onTheLake } from './exteriors/totl';
 import { endWalls, UNDER } from './exteriors/trail';
 import * as W from './exteriors/west';
 
@@ -27,7 +29,7 @@ export function exteriors(g: Game) {
   group(g, 'honeycomb', 1463, 240, 'chunk', honeycomb);
 
   // Lincoln Park, north to south.
-  for (const [x, z, r] of [[1448.9, -1806.4, 5], [1542.4, -1465.3, 6], [944.1, -1399.9, 9], [959.1, -1301, 6], [627.2, -3218.9, 6], [1314.4, -2115.5, 7], [1226.5, -306.9, 9], [1707.1, 870.3, 4], [1638, 818.5, 12]]) clear(g, x, z, r);
+  for (const [x, z, r] of [[1448.9, -1806.4, 5], [1542.4, -1465.3, 6], [944.1, -1399.9, 9], [959.1, -1301, 6], [627.2, -3218.9, 6], [1312.5, -2115.5, 9], [1226.5, -306.9, 9], [1707.1, 870.3, 4], [1638, 818.5, 12]]) clear(g, x, z, r);
   // These the map only knows as boxes, so they are drawn here instead.
   for (const [x, z, r] of [[1586, 273, 6], [2074.5, 964.5, 4], [1541.2, 785.4, 4]]) clear(g, x, z, r, { trees: false, furniture: false, buildings: true });
   for (const [x, z, r] of [[1588, 272, 16], [2074.5, 964.5, 15], [1541.2, 785.4, 7]]) clear(g, x, z, r);
@@ -35,7 +37,8 @@ export function exteriors(g: Game) {
   group(g, 'chess', 2074, 964, 'chunk', N.chess);
   group(g, 'couch', 1541, 785, 'chunk', N.couch);
   group(g, 'kwanusila', 627, -3219, 220, S.totem);
-  group(g, 'haring', 1314, -2115, 240, S.haring);
+  g.world.clearing([[1261, -2124], [1279, -2124], [1291, -2084], [1261, -2084]], { cars: false }); clear(g, 1248, -2101, 5);
+  group(g, 'haring', 1296, -2110, 240, garden);
   group(g, 'alarm', 1449, -1806, 200, S.alarm);
   group(g, 'signal', 1542, -1465, 200, S.signal);
   group(g, 'goethe', 950, -1350, 220, S.goethe, S.hamilton);
@@ -118,7 +121,8 @@ export function exteriors(g: Game) {
   group(g, 'massacre', 1010, -107, 150, A.massacre);
   group(g, 'terracotta', -500, -1706, 'chunk', row);
   group(g, 'notebaert', 1235, -725, 'chunk', D.notebaert);
-  group(g, 'theateronthelake', 1605, -788, 'chunk', D.onTheLake);
+  g.world.cut(1605, -788); g.world.cut(1584, -773); g.world.clearing([[1610, -748], [1632, -732], [1652, -750], [1645, -770], [1600, -832], [1590, -826]], { furniture: false }); // the laser took edges of the roof for trees
+  group(g, 'theateronthelake', 1605, -788, 'chunk', onTheLake);
   group(g, 'brauer', 1332, 97, 'chunk', A.brauer);
   group(g, 'lilygate', 1386, -471, 150, A.lilyGate);
   group(g, 'clocktower', 730, -3547, 'chunk', A.clockTower);

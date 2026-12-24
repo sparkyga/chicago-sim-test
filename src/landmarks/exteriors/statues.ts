@@ -1,5 +1,4 @@
 import { M } from '../../game/art';
-import { C } from '../../world/classes';
 import { bird, dog, horse, person, type Dress, type Pose } from './figures';
 import { box, plinth, railing, warm, write, type Kit, type Place } from './kit';
 
@@ -209,29 +208,4 @@ export function totem(k: Kit) {
   }
   // The fence keeps people off the paint.
   const F = 2.75; for (const [ax, az, bx, bz] of [[F, -F, F, F], [F, F, -F, F], [-F, F, -F, -F], [-F, -F, F, -F]]) railing(p, [[ax, az], [bx, bz]], 1.25, 0x4a3b33);
-}
-
-/** The self-portrait by Keith Haring at the AIDS Garden: a green figure cut from plate, nine metres tall, all thick strokes with round ends. */
-export function haring(k: Kit) {
-  const p = k.at(1314.4, -2115.5, 0), D = p.draw, S = 9.2, w = 0.2, col = 0x62dc7a, y0 = 0.3;
-  const strokes: [number, number, number, number, number][] = [ // from, to, half width: shares of the height, seen from the lake
-    [0.02, 0.87, 0.02, 0.875, 0.115], [0.02, 0.77, 0.0, 0.47, 0.092], [0.02, 0.69, 0.19, 0.66, 0.052], [0.19, 0.66, 0.25, 0.85, 0.05], [0.25, 0.85, 0.32, 0.87, 0.042], [0.0, 0.69, -0.17, 0.62, 0.052], [-0.17, 0.62, -0.3, 0.5, 0.048], [-0.3, 0.5, -0.34, 0.515, 0.04],
-    [-0.03, 0.46, -0.1, 0.24, 0.068], [-0.1, 0.24, -0.12, 0.05, 0.056], [-0.12, 0.045, -0.2, 0.045, 0.045], [0.03, 0.45, 0.17, 0.34, 0.066], [0.17, 0.34, 0.14, 0.17, 0.054], [0.14, 0.17, 0.23, 0.155, 0.043],
-  ];
-  for (const [ax, ay, bx, by, r] of strokes) {
-    const t = Math.atan2(by - ay, bx - ax), P: number[][] = [], N = 9;
-    for (let i = 0; i <= N; i++) { const a = t - Math.PI / 2 + (Math.PI * i) / N; P.push([bx + Math.cos(a) * r, by + Math.sin(a) * r]); }
-    for (let i = 0; i <= N; i++) { const a = t + Math.PI / 2 + (Math.PI * i) / N; P.push([ax + Math.cos(a) * r, ay + Math.sin(a) * r]); }
-    const at = (q: number[], x: number) => [x, y0 + q[1] * S, -q[0] * S], n = P.length, m = [(ax + bx) / 2, (ay + by) / 2];
-    for (let i = 0; i < n; i++) { const a = P[i], b = P[(i + 1) % n]; D.quad(at(m, w), at(m, w), at(a, w), at(b, w), col, G); D.quad(at(m, -w), at(m, -w), at(b, -w), at(a, -w), col, G); D.quad(at(a, -w), at(b, -w), at(b, w), at(a, w), 0x48bf60, G); }
-  }
-D.cyl(0, 0, -0.2, 0.3, 3.4, 3.3, 28, 0xc9c2b4, M.CONCRETE);
-  p.block([[-0.3, -2.6], [0.3, -2.6], [0.3, 2.3], [-0.3, 2.3]], 0, 9);
-  // Bands of coloured concrete run out from it like rays, across the lawn and the oval walk. Boulders and ledges stand for the rocks that were here.
-  const g = (x: number, z: number, e = 0.05) => [x, p.under(x, z) + e, z], W = k.g.world, hard = (x: number, z: number) => { const [X, , Z] = p.world(x, 0, z), c = W.classAt(X, Z); return c === C.PLAZA || c === C.PATH || c === C.SIDEWALK || c === C.PAVED; };
-  for (let i = 0; i < 28; i++) {
-    const a = (i / 28) * Math.PI * 2 + 0.05, c = Math.cos(a), n = Math.sin(a), h = [0xc9806a, 0xd8b06c, 0x8fb7a6, 0xb7a3bd][i % 4], w = 0.032;
-    for (let q = 3.6; q < 19; q += 1.1) { const e = q + 1.1, m = q + 0.55; if (q > 5.4 && !hard(c * m, n * m)) continue; D.quad(g((c - n * w) * q, (n + c * w) * q), g((c - n * w) * e, (n + c * w) * e), g((c + n * w) * e, (n - c * w) * e), g((c + n * w) * q, (n - c * w) * q), h, M.CONCRETE); }
-  }
-  for (const [a, q, r] of [[0.5, 9.2, 0.7], [1.35, 8.1, 0.5], [2.2, 9.4, 0.85], [3.05, 8.3, 0.6], [3.9, 9.3, 0.75], [4.85, 8.2, 0.55], [5.7, 9.4, 0.7]]) { const x = Math.cos(a) * q, z = Math.sin(a) * q, y = p.under(x, z); p.frame(x, y, z, a * 2.7); D.box(0, r * 0.3, 0, r * 2.4, r * 0.8, r * 1.3, 0xb9b3a5, M.ROCK, 'b'); D.box(r * 0.25, r * 0.85, 0.05, r * 1.6, r * 0.45, r * 1.05, 0xaaa496, M.ROCK, 'b'); p.bump(-r * 1.2, r * 1.2, -r * 0.65, r * 0.65, -0.3, r); p.frame(); }
 }

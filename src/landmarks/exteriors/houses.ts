@@ -3,7 +3,7 @@ import { Shape } from '../../world/build/shape';
 import { arch, dentils, pane } from './facades';
 import { person } from './figures';
 import { box, front, lamplight, plinth, SERIF, write, type Kit, type Place } from './kit';
-import { flat, inset, pitched, roofed, skirt, type XZ } from './roofs';
+import { flat, inset, skirt, type XZ } from './roofs';
 import { cut } from './statues';
 
 // Houses and halls drawn from their measured outlines. Outlines are in world coordinates and run so that `Kit.wall` faces out of every edge.
@@ -161,31 +161,4 @@ export function notebaert(k: Kit) {
   // Prairie flowers by the wall and three benches at the way in.
   for (let i = 0; i < 60; i++) { const e = 22 - ((i * 7.3) % 15), x = 2.6 + ((i * 3.7) % 5), h = 0.5 + ((i * 11) % 7) * 0.09, g = p.under(x, e); D.cyl(x, e, g, g + h, 0.02, 0.015, 3, 0x7d9150, 0, false); D.ball(x, g + h, e, 0.13, 0.1, 0.13, 5, [0xe3bd3c, 0xd9a92f, 0x9f7fb4][i % 3]); }
   for (let i = 0; i < 3; i++) { const e = z + W / 2 + 1.4, x = 3 + i * 2.1, g = p.under(x, e); D.box(x, g + 0.45, e, 1.9, 0.07, 0.5, 0xc79f6b, M.BOARDS); D.box(x, g + 0.78, e + 0.27, 1.9, 0.5, 0.06, 0xc79f6b, M.BOARDS); for (const s of [0.85, -0.85]) D.box(x + s, g + 0.22, e, 0.06, 0.46, 0.5, DARK); p.block([[x - 0.95, e - 0.25], [x + 0.95, e - 0.25], [x + 0.95, e + 0.3], [x - 0.95, e + 0.3]], g, g + 0.95); }
-}
-
-// ---------------------------------------------------- Theater on the Lake ----
-/** Theater on the Lake: a low prairie hall of brown brick, its piers and tall openings under one wide roof, with a raised strip of windows along the ridge. */
-export function onTheLake(k: Kit) {
-  const y = k.ground(1598, -820), p = k.at(1605, -788.3, Math.atan2(-61.3, 44.5), y), D = p.draw, L = 37.9, H = 15.3, roof = 0x6b6455, e = 9.95 - y, brick = 0xa37c66, lime = 0xd6cbb2;
-  const R: XZ[] = [[1570.27, -810], [1587.35, -786.44], [1576.87, -778.9], [1587.78, -763.84], [1597.98, -771.17], [1614.41, -748.49], [1639.55, -766.57], [1595.12, -827.87]];
-  edges(k, R, y, (q, l, i) => {
-    const E = q.draw, n = Math.max(1, Math.round((l - 1) / 4.7)), u = (l - 1) / n;
-    E.box(0.05, e / 2 - 0.3, 0, 0.12, e + 0.6, l + 0.1, brick, B, 'kbt'); E.box(0.12, 0.25, 0, 0.24, 1.0, l + 0.2, 0xa89c86, M.STONE, 'kb'); E.box(0.13, e - 0.55, 0, 0.26, 0.24, l + 0.2, lime, CUT, 'k');
-    for (let j = 0; j < n; j++) {
-      const z = -l / 2 + 0.5 + u * (j + 0.5), w = u - 1.5, door = i === 6 ? j % 4 === 1 : i === 2 && j === 1;
-      E.box(0.1, 2.35, z, 0.1, 3.5, w + 0.2, lime, CUT, 'kb'); E.box(0.16, 2.35, z, 0.05, 3.3, w, GLASS, (i + j) % 3 ? M.WINDOW : M.GLASS, 'kb'); for (const s of [-1, 0, 1]) E.box(0.2, 2.35, z + (s * w) / 4, 0.05, 3.3, 0.08, 0x3a4a48, 0, 'ktb'); E.box(0.2, 3.1, z, 0.05, 0.1, w, 0x3a4a48, 0, 'k'); if (!door) E.box(0.2, 0.85, z, 0.14, 0.5, w + 0.1, brick, B, 'k'); E.box(0.24, 1.12, z, 0.24, 0.12, door ? 0.01 : w + 0.3, lime, 0, 'k');
-    }
-    for (let j = 0; j <= n; j++) { const z = -l / 2 + 0.5 + u * j; q.box(0.2, e / 2 - 0.4, z, 0.4, e + 0.3, 0.95, brick, B, 'kb'); E.box(0.24, 3.75, z, 0.46, 0.14, 1.05, lime, 0, 'k'); E.box(0.42, 3.2, z, 0.06, 0.75, 0.36, 0x5c7f72, 0, 'k'); if (j % 2) { E.box(0.52, 2.45, z, 0.2, 0.4, 0.2, 0xffe2a6, M.LAMP); E.box(0.5, 2.7, z, 0.28, 0.08, 0.28, DARK); } }
-  });
-  p.frame(); roofed(p, [-L - 0.2, 0], [L + 0.2, 0], H, e, e + 5.2, roof, M.SHINGLE, { hipA: 11, hipB: 11, over: 1.3 });
-  const [cx, , cz] = p.local(1582.35, y, -771.35);
-  roofed(p, [cx, cz], [cx, cz > 0 ? 3 : -3], 9.35, e, e + 3.6, roof, M.SHINGLE, { hipA: 6.5, over: 1.2 });
-  // Windows along the ridge and the ends of the steel arches that carry the roof.
-  D.box(0, e + 4.95, 0, L * 1.24, 1.5, 4.6, 0x3f4f4c, 0, 'tb'); for (const s of [1, -1]) for (let i = 0; i < 16; i++) { p.frame(-L * 0.58 + i * L * 0.0773, 0, s * 2.31, -s * Math.PI / 2); D.box(0, e + 5.2, 0, 0.05, 0.8, 2.4, GLASS, i % 3 ? M.WINDOW : M.GLASS, 'k'); } p.frame(); pitched(D, [-L * 0.62, 0], [L * 0.62, 0], 2.4, e + 5.72, e + 6.7, roof, M.SHINGLE, { hipA: 1.8, hipB: 1.8, over: 0.55 });
-  for (const s of [1, -1]) D.beam([s * L * 0.62, e + 6.6, 0], [s * L * 0.62, e + 8.4, 0], 0.08, DARK);
-  // Name towards the lake and towards the drive, on the eave.
-  for (const [q, w] of [[k.wall(1639.55, -766.57, 1595.12, -827.87, y), 15], [k.wall(1576.87, -778.9, 1587.78, -763.84, y), 12]] as [Place, number][]) { q.draw.box(1.5, e - 0.42, 0, 0.12, 0.92, w + 0.2, 0x3a4a48); q.board(w, 0.8, (c, W, h) => { box(c, 0, 0, W, h, '#3a4a48'); write(c, 'THEATER ON THE LAKE', W / 2, h / 2, W * 0.94, h * 0.72, '#f3ead2', { lit: true }); }, 1.575, e - 0.42, 0, { px: 64 }); }
-  // Tables on the terrace towards the lake, out from spring to autumn.
-  const s = k.wall(1639.55, -766.57, 1595.12, -827.87, y), S = s.draw;
-  for (let i = 0; i < 5; i++) { const z = 24 - i * 3.6 - (i > 2 ? 26 : 0), x = 4.6, g = s.under(x, z); S.cyl(x, z, g, g + 0.72, 0.05, 0.05, 6, DARK, 0, false); S.cyl(x, z, g + 0.7, g + 0.75, 0.5, 0.5, 12, 0xdad4c6); S.cyl(x, z, g + 0.75, g + 2.3, 0.03, 0.03, 5, 0xd5dadb, 0, false); s.thin.cyl(x, z, g + 2.15, g + 2.65, 1.35, 0.05, 8, i % 2 ? 0x3f7f8c : 0xf0e8d6, M.FABRIC, false); s.post(x, z, 0.5, g, g + 0.8); for (const a of [0.6, 2.7, 4.8]) { const X = x + Math.cos(a) * 0.85, Z = z + Math.sin(a) * 0.85; S.box(X, g + 0.44, Z, 0.4, 0.05, 0.4, 0x55606a); for (const [m, n] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) S.box(X + m * 0.17, g + 0.22, Z + n * 0.17, 0.03, 0.44, 0.03, 0x55606a); } }
 }
