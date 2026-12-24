@@ -101,10 +101,10 @@ function plate(l: readonly string[]) {
 const sheet = () => paint(360, 512, (c, w, h) => {
   c.fillStyle = '#f2efe3'; c.fillRect(0, 0, w, h); c.strokeStyle = '#a9c0d6'; c.lineWidth = 2; for (let y = 150; y < h - 20; y += 62) { c.beginPath(); c.moveTo(18, y); c.lineTo(w - 18, y); c.stroke(); }
   c.fillStyle = '#23262a'; c.textAlign = 'left'; c.textBaseline = 'alphabetic'; c.font = `800 58px ${DISPLAY}`; c.fillText('Applications.', 26, 88);
-  const how: [string, string, number][] = [['#24407c', `italic 400 36px ${HAND}`, -0.03], ['#8a2a22', `700 33px ${HAND}`, 0.02], ['#24407c', `400 30px Georgia, serif`, -0.015], ['#2e5a34', `400 40px ${HAND}`, 0.03], ['#333', `italic 400 34px Georgia, serif`, -0.02]];
+  const how: [string, string, number][] = [['#24407c', `italic 400 44px ${HAND}`, -0.03], ['#8a2a22', `700 38px ${HAND}`, 0.02], ['#24407c', `400 38px Georgia, serif`, -0.015], ['#2e5a34', `400 48px ${HAND}`, 0.03], ['#333', `italic 400 42px Georgia, serif`, -0.02]];
   ASKED.forEach((s, i) => {
     const [ink, font, tilt] = how[i], y = 200 + i * 62; c.save(); c.translate(30, y); c.rotate(tilt); c.fillStyle = c.strokeStyle = ink; c.font = font; c.fillText(s, 0, -6, w - 60);
-    const l = Math.min(w - 60, c.measureText(s).width); c.strokeStyle = '#b3202a'; c.lineWidth = 4; c.beginPath(); c.moveTo(-6, -14 + (i % 2) * 5); c.quadraticCurveTo(l / 2, -24 + i * 3, l + 8, -15); c.stroke(); if (i === 2) { c.beginPath(); c.moveTo(-4, -8); c.lineTo(l + 4, -22); c.stroke(); } c.restore();
+    const l = Math.min(w - 60, c.measureText(s).width); c.strokeStyle = '#b3202a'; c.globalAlpha = 0.75; c.lineWidth = 3; c.beginPath(); c.moveTo(-6, -14 + (i % 2) * 5); c.quadraticCurveTo(l / 2, -24 + i * 3, l + 8, -15); c.stroke(); if (i === 2) { c.beginPath(); c.moveTo(-4, -8); c.lineTo(l + 4, -22); c.stroke(); } c.restore();
   });
 });
 
@@ -148,8 +148,8 @@ export function roof(w: World, s: Star, y: number, light: Glow, o: { bare: boole
     const p = panel(plate(o.plate), 0.42, 0.28); p.position.set(bx + 0.127, 1.24, bz); extra.push(p);
   } else {
     const p = panel(plate(o.plate), 0.36, 0.24); p.position.set(bx + 0.127, 1.28, bz); extra.push(p);
-    const c = new THREE.Group(), C = new Shape(); C.box(0, 0, 0, 0.012, 0.42, 0.3, 0x7a5636); C.box(0.012, 0.2, 0, 0.02, 0.04, 0.12, 0xb7babb, M.METAL); C.beam([0, 0.21, 0], [-0.03, 0.36, 0.05], 0.006, 0xe2dcc8); const l = panel(sheet(), 0.27, 0.384); l.position.set(0.0095, -0.012, 0); c.add(solid(C), l);
-    c.position.set(bx + 0.145, 0.92, bz); c.rotation.set(0.05, 0, 0); extra.push(c);
+    const c = new THREE.Group(), C = new Shape(); C.box(0, 0, 0, 0.012, 0.52, 0.37, 0x7a5636); C.box(0.012, 0.25, 0, 0.02, 0.04, 0.14, 0xb7babb, M.METAL); C.beam([0, 0.26, 0], [-0.03, 0.42, 0.05], 0.006, 0xe2dcc8); const l = panel(sheet(), 0.335, 0.476); l.position.set(0.0095, -0.012, 0); c.add(solid(C), l);
+    c.position.set(bx + 0.145, 0.9, bz); c.rotation.set(0.05, 0, 0); extra.push(c);
   }
   const own = (m: THREE.ShaderMaterial) => { m.userData.own = true; return m; };
   let lit: THREE.Mesh | null = null;

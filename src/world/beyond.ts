@@ -164,7 +164,7 @@ export class Beyond {
       const D = up > HIGH ? 0 : this.reach(up), F = this.reach(up, 'rows');
       for (const p of this.patches) {
         const d = this.at(p), r = up > HIGH ? Math.hypot(d, up) : d, here = d < D + (p.single ? 90 : 0), own = p.own;
-        if (p.url && d < D + 250 && p.state === 'none' && p.failed < 3) void this.fetch(p); else if (own && d > D + 900) this.drop(p);
+        if (p.url && d < D + 250 && p.state === 'none' && p.failed < 3) void this.fetch(p); else if (own && d > this.reach(up) + 900) this.drop(p);
         // Until its single houses are there a tile keeps its rows. But not where blocks of the map are loaded: the rows would stand in front of
         // their houses, and a clump of trees seen from inside looks like a pyramid.
         p.single = here && (p.url ? !!own || (p.mapped && d < this.world.radius) : p.mapped);

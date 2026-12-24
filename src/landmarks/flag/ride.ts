@@ -16,6 +16,8 @@ export const WORDS = ['It was never a flag.', 'It is a map.'] as const;
 /** How far one may look about up there. */
 const ABOUT = (8 * Math.PI) / 180;
 const CALM = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+/** Where the white begins: at the four stars, or the five. */
+const AT = [4, 5].map((n) => STARS.slice(0, n).map((s) => [s.x, s.z] as const));
 const mix = (a: number, b: number, k: number) => a + (b - a) * k, turn = (d: number) => Math.atan2(Math.sin(d), Math.cos(d));
 
 /** Where the lens ends so that river, stars and lake fill the picture: the lake on top, or on a screen held upright at the right, and the row from top to bottom. Middle, height above the lake, angle of view, and the yaw that turns the picture so. */
@@ -60,6 +62,7 @@ export class Ride {
         this.ox = Math.max(-1, Math.min(1, this.ox + turn(P.yaw - this.yaw) / ABOUT)); this.oy = Math.max(-1, Math.min(1, this.oy + (P.pitch - this.pitch) / ABOUT)); P.yaw = this.yaw; P.pitch = this.pitch;
         if (this.t > LINE && act.keys.length < 2 && this.back < 0) act.keys = [down, pic];
         if (g.input.hit('KeyE')) { g.input.eat('KeyE'); this.down(); }
+        if (act.keys.length > 1 && g.input.hit('KeyK')) { g.input.eat('KeyK'); g.photo(); } // a key that an act lists is its own
         // Somebody has made it day, or a storm: there is nothing left to see.
         if (this.back < 0 && (g.spell.on !== 'flag' || !deep(g, -6))) this.down();
         if (this.step(dt)) { g.act = null; this.end(); }
@@ -84,7 +87,7 @@ export class Ride {
     const l = this.lights(), k = this.back < 0 ? 1 : 1 - ease(this.back, 0.2 * long, 0.62 * long), t = this.t - COLORS;
     if (l && this.t > WHITE && k > 0) {
       const x = this.high;
-      L.paint(l.tex, k); L.from(this.t < 24 ? STARS.slice(0, this.stars).map((s) => [s.x, s.z] as const) : null, (this.t - WHITE) * SPREAD); L.clock(t);
+      L.paint(l.tex, k); L.from(this.t < LINE ? AT[this.stars - 4] : null, (this.t - WHITE) * SPREAD); L.clock(t);
       L.show(0.8 * x, 1.8 * x, 1.2 * x, 60 * x, 0.6 * x * k);
       // A wind goes through it, from Irving Park down to Oak Street.
       const w = this.t - WIND, mid = STARS[0].x * U[0] + STARS[0].z * U[1]; L.gust(mid - 3400 + w * 2300, w > 0 && w < 5 ? 1.1 * ease(w, 0, 0.4) : 0, U[0], U[1]);
