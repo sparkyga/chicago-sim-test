@@ -5,7 +5,6 @@ import { C as CLASS } from '../../world/classes';
 import { person } from './figures';
 import { box, SERIF, write, type Kit, type Place } from './kit';
 import { endgame, slab } from './monuments';
-import { bar } from './roofs';
 
 const G = M.GLOSS, PI = Math.PI;
 type P2 = [number, number];
@@ -20,40 +19,43 @@ function ironwork(p: Place, ring: P2[], h: number, iron: number, curb: number) {
     for (const y of [0.4, h]) D.box(0, y, 0, l, 0.045, 0.04, iron);
     for (let j = 0; j < n; j++) {
       const x = -l / 2 + s * j;
-      D.box(x, 0.27 + h / 2, 0, 0.075, h + 0.1, 0.075, iron, 0, 'b'); D.cyl(x, 0, h + 0.3, h + 0.5, 0.05, 0.004, 5, iron);
-      // Two ovals and a ring between them in every field.
-      for (const u of [0.28, 0.72]) for (let e = 0; e < 8; e++) { const t = (e / 8) * PI * 2, q = ((e + 1) / 8) * PI * 2, v = (w: number) => [x + s * u + Math.cos(w) * s * 0.17, (0.4 + h) / 2 + Math.sin(w) * (h - 0.4) * 0.48, 0]; D.beam(v(t), v(q), 0.034, iron); }
-      for (const u of [0, 0.5, 1]) if (u === 0.5) D.beam([x + s * 0.45, (0.4 + h) / 2, 0], [x + s * 0.55, (0.4 + h) / 2, 0], 0.05, iron); else D.beam([x + s * (u ? 0.89 : 0.11), (0.4 + h) / 2, 0], [x + s * u, (0.4 + h) / 2, 0], 0.034, iron);
-      for (const u of [0.28, 0.5, 0.72]) D.cyl(x + s * u, 0, h, h + 0.17, 0.028, 0.004, 4, iron);
+      D.box(x, 0.32 + h / 2, 0, 0.1, h + 0.2, 0.1, iron, 0, 'b'); D.box(x, h + 0.36, 0, 0.15, 0.05, 0.15, iron); D.cyl(x, 0, h + 0.4, h + 0.66, 0.06, 0.004, 6, iron);
+      // Two long links in every field, joined by bars with a small ring, and arches with spear tips over the gaps.
+      const m = (0.36 + h) / 2, H = (h - 0.36) * 0.47, w = s * 0.15, link = (u: number) => { const q: P2[] = [[w, H * 0.5], [w * 0.5, H], [-w * 0.5, H], [-w, H * 0.5], [-w, -H * 0.5], [-w * 0.5, -H], [w * 0.5, -H], [w, -H * 0.5]]; q.forEach((e, i) => { const f = q[(i + 1) % 8]; D.beam([x + s * u + e[0], m + e[1], 0], [x + s * u + f[0], m + f[1], 0], 0.045, iron); }); };
+      link(0.25); link(0.75); for (const [u, v] of [[0, 0.1], [0.4, 0.6], [0.9, 1]]) D.beam([x + s * u, m, 0], [x + s * v, m, 0], 0.036, iron); D.cylZ(x + s * 0.5, m, 0, 0.055, 0.06, 7, iron);
+      for (const u of [0.5, 1]) for (let e = 0; e < 4; e++) { const t = (e / 4) * PI, q = ((e + 1) / 4) * PI, v = (g: number) => [x + s * u + Math.cos(g) * s * 0.13, h - 0.02 + Math.sin(g) * 0.13, 0]; D.beam(v(t), v(q), 0.034, iron); }
+      for (const u of [0.25, 0.5, 0.75]) D.cyl(x + s * u, 0, h + (u === 0.5 ? 0.1 : 0), h + (u === 0.5 ? 0.3 : 0.18), 0.032, 0.004, 5, iron);
     }
     p.frame();
     p.fence(ax, az, bx, bz, -0.6, h + 0.3);
   });
 }
 
-/** Couch Tomb, 1858: grey ashlar, a heavy cornice under a flat roof, and a raised front with the name in a panel. */
+/** Couch Tomb, 1858: smooth grey stone between corner piers with deep joints, a heavy cornice, and a raised front with the name in a panel. */
 export function couch(k: Kit) {
-  const p = k.at(1541.2, 785.4, -PI / 2), D = p.draw, st = 0xa9a49b, lite = 0xb9b4a9, dark = 0x8f8a81, L = 5.6, W = 4.4, H = 2.75, X = L / 2;
-  p.box(0, 0.02, 0, L + 0.5, 0.5, W + 0.5, dark, M.STONE, 'b');
-  p.box(0, 0.27 + H / 2, 0, L, H, W, st, M.STONE, 'tb');
-  // Deep joints between the courses, and the corner piers a little forward of them.
-  for (const y of [0.82, 1.37, 1.92, 2.47]) D.box(0, y, 0, L + 0.012, 0.035, W + 0.012, 0x77726a, 0, 'tb');
-  for (const s of [1, -1]) for (const e of [1, -1]) D.box(e * (X - 0.32), 0.27 + H / 2, s * (W / 2 - 0.3), 0.76, H, 0.72, lite, M.STONE, 'tb');
+  const p = k.at(1541.2, 785.4, -PI / 2), D = p.draw, st = 0xa8a096, lite = 0xb7afa3, dark = 0x8f8880, L = 5.6, W = 4.4, H = 2.75, X = L / 2;
+  p.box(0, 0.02, 0, L + 0.5, 0.5, W + 0.5, dark, 0, 'b');
+  p.box(0, 0.27 + H / 2, 0, L, H, W, st, 0, 'tb');
+  // Corner piers and long blocks along the sides, with grooves between their courses.
+  for (const s of [1, -1]) for (const e of [1, -1]) for (let j = 0; j < 7; j++) D.box(e * (X - 0.34), 0.27 + (H / 7) * (j + 0.5), s * (W / 2 - 0.31), 0.84, H / 7 - 0.045, 0.78, [lite, 0xb1a99d, 0xbab2a6][(j * 2 + (s > 0 ? 1 : 0)) % 3]);
+  for (const s of [1, -1]) for (let j = 1; j < 7; j++) D.box(0, 0.27 + (H / 7) * j, s * W / 2, L - 1.5, 0.03, 0.02, 0x6f6961); for (const s of [1, -1]) for (let j = 0; j < 7; j++) for (const u of j % 2 ? [-0.9, 0.9] : [0]) D.box(u, 0.27 + (H / 7) * (j + 0.5), s * W / 2, 0.025, H / 7 - 0.03, 0.02, 0x6f6961);
   // Cornice in three steps, then the roof with a few weeds on it.
   let y = 0.27 + H; for (const [h, o, c] of [[0.2, 0.18, st], [0.12, 0.42, lite], [0.17, 0.62, 0xc2bdb1]] as const) { D.box(0, y + h / 2, 0, L + o, h, W + o, c, M.CONCRETE); y += h; }
   D.box(-0.1, y + 0.07, 0, L - 0.5, 0.14, W - 0.4, dark, M.CONCRETE, 'b');
   p.block([[-X - 0.3, -W / 2 - 0.3], [X + 0.3, -W / 2 - 0.3], [X + 0.3, W / 2 + 0.3], [-X - 0.3, W / 2 + 0.3]], 0.27 + H, y + 0.12);
   for (const [x, z, r] of [[-1.7, 1.2, 0.34], [-0.4, -1.3, 0.28], [0.9, 1.3, 0.3], [-2, -0.9, 0.22]]) { D.ball(x, y + 0.16, z, r, r * 0.8, r, 6, 0x5c7a3e, M.FOLIAGE, -0.3, 1); }
   // Raised front with a curved top, and a lower one at the back.
-  const crest = (x: number, w: number, lo: number, hi: number, t: number) => { const N = 10, at = (i: number) => { const u = (i / N) * 2 - 1; return [u * w / 2, y + lo + (hi - lo) * (1 - u * u)]; }; for (let i = 0; i < N; i++) { const [a, ya] = at(i), [b, yb] = at(i + 1); D.quad([x + t / 2, y, b], [x + t / 2, y, a], [x + t / 2, ya, a], [x + t / 2, yb, b], lite, M.STONE); D.quad([x - t / 2, y, a], [x - t / 2, y, b], [x - t / 2, yb, b], [x - t / 2, ya, a], lite, M.STONE); D.quad([x + t / 2, ya, a], [x - t / 2, ya, a], [x - t / 2, yb, b], [x + t / 2, yb, b], 0xc2bdb1, M.CONCRETE, true); } for (const s of [1, -1]) D.quad([x + t / 2, y, s * w / 2], [x - t / 2, y, s * w / 2], [x - t / 2, y + lo, s * w / 2], [x + t / 2, y + lo, s * w / 2], lite, M.STONE, true); };
-  crest(X - 0.12, W - 0.5, 0.62, 0.98, 0.5); crest(-X + 0.15, W - 0.9, 0.3, 0.5, 0.4);
+  const crest = (x: number, w: number, lo: number, hi: number, t: number) => { const N = 10, at = (i: number) => { const u = (i / N) * 2 - 1; return [u * w / 2, y + lo + (hi - lo) * (1 - Math.abs(u) ** 1.25)]; }; for (let i = 0; i < N; i++) { const [a, ya] = at(i), [b, yb] = at(i + 1); D.quad([x + t / 2, y, b], [x + t / 2, y, a], [x + t / 2, ya, a], [x + t / 2, yb, b], lite); D.quad([x - t / 2, y, a], [x - t / 2, y, b], [x - t / 2, yb, b], [x - t / 2, ya, a], lite); D.quad([x + t / 2, ya, a], [x - t / 2, ya, a], [x - t / 2, yb, b], [x + t / 2, yb, b], 0xc2bdb1, M.CONCRETE, true); } for (const s of [1, -1]) D.quad([x + t / 2, y, s * w / 2], [x - t / 2, y, s * w / 2], [x - t / 2, y + lo, s * w / 2], [x + t / 2, y + lo, s * w / 2], lite, 0, true); };
+  crest(X - 0.12, 3.5, 0.62, 0.9, 0.5); crest(-X + 0.15, W - 0.9, 0.3, 0.5, 0.4);
   p.block([[X - 0.4, -W / 2 + 0.25], [X + 0.15, -W / 2 + 0.25], [X + 0.15, W / 2 - 0.25], [X - 0.4, W / 2 - 0.25]], y, y + 0.9);
-  D.box(X + 0.145, y + 0.45, 0, 0.03, 0.46, 1.78, 0x8b867d, 0, 'k');
-  p.board(1.62, 0.38, (c, w, h) => { box(c, 0, 0, w, h, '#8b867d'); for (const [d, col] of [[2, '#5e5a53'], [0, '#c9c4b8']] as const) write(c, 'COUCH', w / 2 + d, h / 2 + d, w * 0.9, h * 0.72, col, { font: SERIF, weight: 700 }); }, X + 0.175, y + 0.45, 0, { px: 150 });
+  p.board(1.5, 0.42, (c, w, h) => {
+    const r = h * 0.36, m = h * 0.06, shape = (e: number) => { c.beginPath(); c.moveTo(m + r + e, m + e); c.lineTo(w - m - r - e, m + e); c.arc(w - m - r * 0.75, h / 2, h / 2 - m - e, -PI / 2, PI / 2); c.lineTo(m + r + e, h - m - e); c.arc(m + r * 0.75, h / 2, h / 2 - m - e, PI / 2, PI * 1.5); c.closePath(); };
+    box(c, 0, 0, w, h, '#b7afa3'); shape(0); c.fillStyle = '#6d665e'; c.fill(); shape(h * 0.045); c.fillStyle = '#9d958a'; c.fill(); for (const [d, col] of [[2.5, '#5a544d'], [-1.5, '#d6cfc3'], [0, '#aaa297']] as const) write(c, 'COUCH', w / 2 + d, h / 2 + d, w * 0.72, h * 0.56, col, { font: SERIF, weight: 700 }); }, X + 0.14, y + 0.43, 0, { px: 170 });
   // The iron door that nobody has opened in public since, and a marble shield on each side.
-  for (const s of [1, -1]) D.box(X + 0.06, 1.5, s * 0.72, 0.2, 2.46, 0.24, lite, M.CONCRETE, 'b'); D.box(X + 0.06, 2.78, 0, 0.22, 0.24, 1.7, lite, M.CONCRETE);
+  for (const s of [1, -1]) { D.box(X + 0.03, 1.5, s * 0.78, 0.1, 2.46, 0.14, 0x7b746b, 0, 'b'); D.cyl(X + 0.07, s * 0.68, 0.27, 2.72, 0.1, 0.1, 9, 0xc6beb1, 0, false); } D.box(X + 0.06, 2.84, 0, 0.2, 0.3, 2.9, lite);
   D.box(X + 0.02, 1.46, 0, 0.06, 2.4, 1.2, 0x23222b, G); for (const z of [-0.29, 0.29]) for (const [a, b] of [[0.46, 1.36], [1.5, 2.5]]) D.box(X + 0.055, (a + b) / 2, z, 0.03, b - a, 0.44, 0x302f3a, G); D.box(X + 0.08, 1.42, 0.06, 0.04, 0.16, 0.05, 0x8a7a55, G);
   for (const s of [1, -1]) { const z = s * 1.32, m = 0xe6e3da; D.box(X + 0.13, 2.36, z, 0.12, 0.12, 0.74, m); D.box(X + 0.11, 1.92, z, 0.08, 0.78, 0.6, m, 0, 'b'); D.quad([X + 0.15, 1.53, z + 0.3], [X + 0.15, 1.36, z], [X + 0.15, 1.53, z - 0.3], [X + 0.15, 1.53, z - 0.3], m); D.box(X + 0.155, 1.95, z, 0.02, 0.5, 0.36, 0xd4d0c5); }
+  for (const [x, z, r] of [[3.5, 2.7, 0.3], [3.7, -1.6, 0.24], [-0.6, 3.0, 0.32], [1.7, -3.0, 0.26], [-3.6, -2.2, 0.34], [-3.7, 1.4, 0.26], [3.3, 0.9, 0.18], [-2.2, 3.05, 0.22]]) D.ball(x, p.under(x, z) + 0.02, z, r, r * 0.8, r, 6, 0x5f8a40, M.FOLIAGE, -0.2, 1);
   ironwork(p, [[4.4, -3.7], [4.4, 3.7], [-4.4, 3.7], [-4.4, -3.7]], 1.12, 0x202326, 0x9c968b);
   // The marker beside it.
   const m = k.at(1546.8, 792.6, -PI / 2 + 0.35), E = m.draw, br = 0x4b2c2a;
@@ -178,7 +180,7 @@ function tables(k: Kit, p: Place) {
     // End walls with a relief, and steps between them and the seats.
     p.box(3.7, -0.1, s * 8.7, 2.2, 1.9, 0.9, st, M.CONCRETE, 'b'); D.box(3.7, 0.88, s * 8.7, 2.3, 0.08, 1.0, top, M.CONCRETE);
     p.board(0.86, 1.3, relief(s < 0), 4.815, 0.12, s * 8.7, { px: 110, key: `relief${s}` }); p.board(1.3, 1.3, relief(s > 0), 3.7, 0.12, s * 9.165, { a: -s * PI / 2, px: 110, key: `reliefs${s}` });
-    p.stairs(4.7, p.under(4.7, s * 7.1), s * 7.1, 2.8, 0, s * 7.1, 2.2, dark, M.CONCRETE);
+    p.stairs(4.7, p.under(4.7, s * 7.1), s * 7.1, 2.8, 0, s * 7.1, 2.2, 0x7b8077, M.STONE); // slate
     p.box(6.4, p.under(6.4, s * 10.2) + 0.15, s * 10.2, 0.8, 0.9, 4.4, st, M.CONCRETE, 'b'); for (const z of [-1.2, 1.2]) p.board(0.6, 0.6, squares, 6.4, p.under(6.4, s * 10.2) + 0.605, s * 10.2 + z, { lean: PI / 2, key: 'chessboard' });
   }
 }
@@ -201,8 +203,9 @@ export function chess(k: Kit) {
     if (r === rows.length - 1) D.quad(lo[2], lo[3], hi[3], hi[2], 0xcfc8b9, M.CONCRETE, true);
     const w = q.map(([x, z]) => p.world(x, under(x, z) + thick(x, z), z)); p.floors.tri3(w[0], w[2], w[1], 0.25, CLASS.PAVED); p.floors.tri3(w[0], w[3], w[2], 0.25, CLASS.PAVED);
   }
-  // Ribs across the underside.
-  for (const z of [-7.6, -2.6, 2.6, 7.6]) bar(D, [-3.4, under(-3.4, z) - 0.04, z], [3.2, under(3.2, z) - 0.04, z], 0.2, 0x958e81, M.CONCRETE);
+  // Marks of the boards it was cast on, and tubes of light in short holders.
+  for (let i = 0; i < 11; i++) { const z = -10 + i * 2, w = 5.2 * Math.sqrt(Math.max(0, 1 - (z / 13) ** 2)); D.beam([-w * 0.95, under(-w * 0.95, z) - 0.004, z], [3.6, under(3.6, z) - 0.004, z], 0.03, 0x8c8578); }
+  for (const [x, z] of [[0.6, -8.4], [2.2, -6], [0.6, -3.4], [2.2, -1], [0.6, 1.4], [2.2, 4], [0.6, 6.6], [1.8, 9]]) { D.box(x, under(x, z) - 0.05, z, 0.16, 0.09, 1.5, 0xc9c4b8); D.box(x, under(x, z) - 0.11, z, 0.09, 0.05, 1.4, 0xf4f1e6, M.LAMP); }
   // Two piers that spread like tree trunks into the slab.
   for (const s of [1, -1]) {
     const z = s * 5.1, N = 7, X = -2.2, prof = (t: number) => 0.42 + 2.1 * t ** 3.4;
