@@ -6,6 +6,7 @@ import { CARD, CURRENT, east, LAST, LATER, LEG, Mail, sail, WAY, weigh } from '.
 import { lines, PAGE, WIDE } from '../../src/landmarks/bottle/paper';
 import { known, span } from '../../src/landmarks/bottle/pencil';
 import { FRESH } from '../../src/core/save';
+import { U } from '../../src/render/materials';
 
 const HOUR = 3600000, clock = Date.now;
 let shift = 0;
@@ -81,12 +82,12 @@ const forget = () => { for (const k of Object.keys(c())) if (/bottle/.test(k)) d
 const goTo = async (d = 1.0) => { await s.go(2146, 601); s.run(0.4); const p = spot(); await s.put(p.x - d, p.z + 0.1, -1.4); s.run(0.2); };
 /** Play one letter from the sand to the splash. */
 const press = async (k) => { s.tap(k); await pause(); s.frame(); };
-const answer = async (i, hold = 0.7) => { s.tap('KeyE'); s.run(3.1); let turned = 0; while (!g.question.root || !g.asking) { s.tap('KeyE'); s.run(1.2); if (++turned > 3) return 'no question'; } await press(`Digit${i + 1}`); s.run(3.4); if (!/Throw/.test(g.act?.keys.map((k) => k.label).join())) return `cannot throw: ${g.act?.note}`; s.hold('Space', hold); const from = P.x; const ok = s.run(8, () => !g.act); return ok && Math.abs(P.x - from) < 0.5 ? '' : 'the act does not end'; };
+const answer = async (i, hold = 0.7) => { s.tap('KeyE'); s.run(3.4); let turned = 0; while (!g.question.root || !g.asking) { s.tap('KeyE'); s.run(1.2); if (++turned > 3) return 'no question'; } await press(`Digit${i + 1}`); s.run(3.4); if (!/Throw/.test(g.act?.keys.map((k) => k.label).join())) return `cannot throw: ${g.act?.note}`; s.hold('Space', hold); const from = P.x; const ok = s.run(8, () => !g.act); return ok && Math.abs(P.x - from) < 0.5 ? '' : 'the act does not end'; };
 
 {
   sky.time = new Date('2026-07-10T13:40:00-05:00');
   await s.go(2067, 655); s.run(3); const early = [...said];
-  await goTo(); const p = spot().clone(); t.ok(W.surface(p.x + 1, p.z).water && !W.surface(p.x - 1.2, p.z).water && prompt() === 'Pick up the bottle', `it lies at the water's edge at ${p.x.toFixed(1)}, ${p.z.toFixed(1)}`);
+  await goTo(); const p = spot().clone(); t.ok(W.surface(p.x + 1.3, p.z).water && !W.surface(p.x - 1.2, p.z).water && prompt() === 'Pick up the bottle', `it lies at the water's edge at ${p.x.toFixed(1)}, ${p.z.toFixed(1)}`);
   t.ok(!early.some((l) => /glints/.test(l)), 'a new game is not told about it'); const q = g.quests.text({ ...s.game.quests, id: 'bottle' }); void q;
   let y0 = 9, y1 = -9, x0 = 1e9, x1 = -1e9; s.run(40, () => { const a = spot(); y0 = Math.min(y0, a.y - W.floor(a.x, a.z, 5).y); y1 = Math.max(y1, a.y - W.floor(a.x, a.z, 5).y); x0 = Math.min(x0, a.x); x1 = Math.max(x1, a.x); }); t.ok(y0 > 0.02 && y1 < 0.09 && x1 - x0 > 0.03 && x1 - x0 < 0.9, `the swash rolls it about by ${(x1 - x0).toFixed(2)} m, and it neither sinks in nor flies (${y0.toFixed(3)} to ${y1.toFixed(3)} m)`);
 }
@@ -94,12 +95,12 @@ const answer = async (i, hold = 0.7) => { s.tap('KeyE'); s.run(3.1); let turned 
 // Leaving, at every moment and in every way: the bottle is back in the sand with its letter, nothing stays behind.
 {
   await goTo(); const count = things(), body = document.body.classList, clean = () => !g.act && !body.contains('reading') && !body.contains('posting') && !body.contains('hushed') && Math.abs(stage.zoom) < 0.01 && things() === count && flask().visible;
-  const at = [['lifting', 0.5], ['pulling the cork', 1.2], ['drawing the page', 1.9], ['reading', 2.9], ['before the question', 3.3], ['the question', 4.2]]; let bad = [];
+  const at = [['lifting', 0.5], ['pulling the cork', 1.5], ['drawing the page', 2.2], ['reading', 3.0], ['before the question', 3.25], ['the question', 4.6]]; let bad = [];
   const ways = { E: () => s.tap('KeyE'), teleport: async () => { g.goTo(2100, 660); for (let i = 0; i < 400 && !g.settled; i++) { s.frame(); await pause(); } }, 'another act': () => { g.act = { update() {} }; s.run(0.1); g.act = null; }, 'a new game': () => g.leaveAct() };
   for (const [way, go] of Object.entries(ways)) for (const [name, when] of at) { await goTo(); s.tap('KeyE'); s.run(when); const on = !!g.act; await go(); await pause(); s.run(0.6); if (way === 'teleport') await goTo(); if (!on || g.asking) bad.push(`${way} while ${name}: ${on ? 'still asking' : 'no act'}`); if (!clean()) bad.push(`${way} while ${name}: ${[!!g.act, [...body.s].join('+'), stage.zoom.toFixed(2), things() - count].join(' ')}`); }
   t.ok(!bad.length, `24 ways to leave${bad.length ? `: ${bad.slice(0, 4).join('; ')}` : ', and everything is as before'}`);
-  bad = []; for (const when of [0.5, 1.9, 2.8, 4]) { await goTo(); s.tap('KeyE'); s.run(4.2); await press('Digit1'); s.run(when); s.tap('KeyE'); s.run(0.5); if (!clean() || c()['bottle:out']) bad.push(`${when} s after the answer`); } t.ok(!bad.length, `and after the answer, as long as it has not been thrown${bad.length ? `: not ${bad.join(', ')}` : ''}`);
-  await goTo(); s.input.active = false; s.input.active = true; s.tap('KeyE'); s.run(4.2); await press('Backspace'); s.run(0.4); t.ok(clean(), 'Later puts it back too');
+  bad = []; for (const when of [0.5, 1.72, 1.9, 2.8, 4]) { await goTo(); s.tap('KeyE'); s.run(4.6); await press('Digit1'); s.run(when); s.tap('KeyE'); s.run(0.5); if (!clean() || c()['bottle:out']) bad.push(`${when} s after the answer`); } t.ok(!bad.length, `and after the answer, as long as it has not been thrown${bad.length ? `: not ${bad.join(', ')}` : ''}`);
+  await goTo(); s.input.active = false; s.input.active = true; s.tap('KeyE'); s.run(4.6); await press('Backspace'); s.run(0.4); t.ok(clean(), 'Later puts it back too');
 }
 
 // The throw: any way, in any weather. It lands in the water, floats off and is gone.
@@ -107,7 +108,7 @@ const answer = async (i, hold = 0.7) => { s.tap('KeyE'); s.run(3.1); let turned 
   const bad = [], reach = []; let steps = 0;
   for (const [name, o] of [['calm', {}], ['a storm', { wind: [14, 3], rain: 1, cloud: 1 }], ['fog', { visibility: 260 }], ['January', { time: new Date('2027-01-20T14:00:00-06:00'), snowCover: 0.8 }]]) for (const [hold, yaw] of [[0.02, 0], [0.4, 1.2], [0.8, 0], [1.6, -1.2], [0.8, 3]]) {
     Object.assign(sky, { wind: [2, 0], rain: 0, cloud: 0.1, visibility: 16000, snowCover: 0, time: new Date('2026-07-10T13:40:00-05:00') }, o); forget(); await s.go(2146, 601); s.run(4.5); await goTo(); s.run(0.5);
-    const high = spot().y; s.tap('KeyE'); s.run(4.2); await press('Digit2'); s.run(3.4); P.yaw += yaw; s.run(0.3); s.hold('Space', hold); let top = 0, sunk = null; s.run(9, () => { top = Math.max(top, spot().y); return !g.act; }); const f = spot().clone(), d = Math.hypot(f.x - P.x, f.z - P.z); reach.push(d); steps++;
+    const high = spot().y; s.tap('KeyE'); s.run(4.6); await press('Digit2'); s.run(3.4); P.yaw += yaw; s.run(0.3); s.hold('Space', hold); let top = 0, sunk = null; s.run(9, () => { top = Math.max(top, spot().y); return !g.act; }); const f = spot().clone(), d = Math.hypot(f.x - P.x, f.z - P.z); reach.push(d); steps++;
     if (g.act || !c()['bottle:out'] || !W.surface(f.x, f.z).water || f.y > 0.3 || d < 4 || d > 45 || top < 1) bad.push(`${name}, ${hold} s, ${yaw}: ${d.toFixed(1)} m, ${f.y.toFixed(2)}, ${c()['bottle:out']}`); if (name === 'January' && high < 0.2) bad.push(`not on the ice: ${high.toFixed(2)}`);
     let far = 0; s.run(19, () => { if (flask().visible) far = Math.hypot(spot().x - P.x, spot().z - P.z); }); if (flask().visible) { s.run(3); if (flask().visible) bad.push(`${name}: still there after 22 s`); } if (far < d + 10 || far > 90) bad.push(`${name}: drifted from ${d.toFixed(0)} to ${far.toFixed(0)} m`); void sunk;
   }
@@ -120,7 +121,7 @@ const answer = async (i, hold = 0.7) => { s.tap('KeyE'); s.run(3.1); let turned 
   forget(); Object.assign(c(), { 'bottle:n': 3, 'bottle:read': 2, 'bottle:a2': 1, 'step:bottle': 1, 'bottle:told': 3 }); await s.go(2141, 616); s.run(2.5); const d = stage.scene.getObjectByName('bottle-dog'), at = d?.position;
   t.ok(!!d && !c()[DOG === 'bottle:dog' ? 'nothing' : DOG], 'a dog has the shoe'); await s.put(at.x + 1.4, at.z + 1.3); s.face(at.x, at.z); P.pitch = -0.5; s.run(1.6); const saw = !!c()[DOG], ask = prompt(); said.length = 0; s.tap('KeyE'); s.run(0.2);
   t.ok(saw && ask === 'Take the shoe' && said.join() === "It is the dog's shoe now.", 'it is seen, and it keeps the shoe'); await s.put(at.x + 1.5, at.z); s.face(at.x, at.z); s.hold('KeyW', 2); t.ok(Math.hypot(P.x - at.x, P.z - at.z) > 0.4, 'nobody walks through it');
-  await goTo(); s.tap('KeyE'); s.run(4.2); const n = g.question.root.children[2].children.length; await press('Digit1'); s.run(3.4); s.hold('Space', 0.6); s.run(9); t.ok(n === 4 && c()['bottle:a3'] === 1, 'whoever has seen it can say so'); await s.go(1500, -200); await s.go(2141, 616); s.run(2); t.ok(!stage.scene.getObjectByName('bottle-dog'), 'and once that is answered it is gone');
+  await goTo(); s.tap('KeyE'); s.run(4.6); const n = g.question.root.children[2].children.length; await press('Digit1'); s.run(3.4); s.hold('Space', 0.6); s.run(9); t.ok(n === 4 && c()['bottle:a3'] === 1, 'whoever has seen it can say so'); await s.go(1500, -200); await s.go(2141, 616); s.run(2); t.ok(!stage.scene.getObjectByName('bottle-dog'), 'and once that is answered it is gone');
 }
 
 // The whole way, once, with an old save and a player who comes back twice a day.
@@ -135,7 +136,8 @@ const answer = async (i, hold = 0.7) => { s.tap('KeyE'); s.run(3.1); let turned 
   }
   t.ok(!trouble, `five answers and six letters${trouble ? `: ${trouble}` : ''}`);
   const wind = said.filter((l) => /^Wind from/.test(l)), glint = said.filter((l) => /glints/.test(l)); t.ok(wind.length === 5 && glint.length === 5 && glint.filter((l) => /current/.test(l)).length === 1, `the wind was read ${wind.length} times, and news came once for each letter (${glint.length})`);
-  await goTo(); s.tap('KeyE'); s.run(3.2); s.tap('KeyE'); s.run(1); const still = !!g.act; s.tap('KeyE'); s.run(1.5); t.ok(still && !g.act && c()['bottle:read'] === 6 && c()['bottle:hat'] === 1 && flask().visible, 'the sixth: two pages, a hat, no answer, and the empty bottle stands in the sand');
+  await goTo(); s.tap('KeyE'); s.run(2.9); const wool = stage.scene.getObjectByName('bottle-hat')?.visible; s.tap('KeyE'); s.run(0.4); t.ok(wool && !g.act && !c()['bottle:hat'] && !stage.scene.getObjectByName('bottle-hat'), 'something woollen is in the neck; whoever leaves now finds it there again');
+  await goTo(); s.tap('KeyE'); s.run(5.4); s.tap('KeyE'); s.run(1); const still = !!g.act; s.tap('KeyE'); s.run(1.5); t.ok(still && !g.act && c()['bottle:read'] === 6 && c()['bottle:hat'] === 1 && flask().visible, 'the sixth: two pages, a hat, no answer, and the empty bottle stands in the sand');
   t.ok(said.some((l) => /Lake hat/.test(l)), 'the hat is announced');
 }
 
@@ -150,7 +152,8 @@ const answer = async (i, hold = 0.7) => { s.tap('KeyE'); s.run(3.1); let turned 
   said.length = 0; (await at({ time: new Date('2026-07-10T13:00:00-05:00') })); const day = prompt(); s.tap('KeyE'); await pause(); const asked = !!g.asking; await press('Digit1'); s.run(0.2); await pause(); t.ok(day === 'Look across the lake' && asked && s.settings.time === 'night', `by day it offers a clear night (${day}, ${asked}, ${s.settings.time}, ${s.settings.weather})`); Object.assign(s.settings, { time: 'live', weather: 'live' });
   // Leaving in the middle costs nothing.
   const count = things(); await at(); s.tap('KeyE'); s.run(5); s.tap('KeyE'); s.run(0.5); t.ok(!g.act && !g.quests.has('bottle') && things() === count && !document.body.classList.contains('hushed') && g.ambience.hush === 0 && prompt() === 'Blink three times', 'whoever leaves in the middle can begin again');
-  await at(); s.tap('KeyE'); s.run(5); g.goTo(2100, 660); for (let i = 0; i < 400 && !g.settled; i++) { s.frame(); await pause(); } s.run(0.5); t.ok(!g.act && !g.quests.has('bottle') && things() === count && !document.body.classList.contains('hushed'), 'a teleport too');
+  await at(); s.tap('KeyE'); s.run(5); const still = U.uStill.value; g.goTo(2100, 660); for (let i = 0; i < 400 && !g.settled; i++) { s.frame(); await pause(); } s.run(0.5); t.ok(!g.act && !g.quests.has('bottle') && things() === count && !document.body.classList.contains('hushed'), 'a teleport too');
+  s.run(3); t.ok(still > 0.99 && U.uStill.value === 0, `the lamps on the buoys go dark for her (${still.toFixed(3)}) and come back, also after a teleport`);
   // And now to the end.
   await at(); said.length = 0; const xp = store.data.xp, dot = home().children[1]; s.tap('KeyE'); let flashes = 0, was = false, mine = 0, my = false, words = 0; const n0 = said.length; let when = 0; s.run(23.4, (q) => { const k = dot.visible; if (k && !was) flashes++; was = k; if (g.garage.lit && !my) mine++; my = g.garage.lit; if (said.length > n0 && !words) { words = 1; when = q; } }); t.ok(mine === 3 && flashes === 15 && !words, `three by the player, ${flashes} by her, and not a word for 23 s`);
   s.run(2); const card = said.filter((l) => l.startsWith('* ')); t.ok(g.quests.has('bottle') && card.join() === '* Bottle post, 54 miles' && !g.act && !document.body.classList.contains('hushed') && g.ambience.hush === 0, `then only: ${card.join()}`); s.run(6.5); t.ok(store.data.xp - xp >= 300, `the XP come later, ${store.data.xp - xp}`);
@@ -164,7 +167,7 @@ const answer = async (i, hold = 0.7) => { s.tap('KeyE'); s.run(3.1); let turned 
 // Thirty days later.
 {
   await s.go(1500, -200); later((LATER - 2) * 24); s.run(8, null, 1 / 10); await goTo(); const early = flask().visible && prompt() === 'Pick up the bottle'; later(3 * 24); await s.go(1500, -200); s.run(8, null, 1 / 10); said.length = 0; await goTo(); t.ok(!early && prompt() === 'Pick up the bottle', 'thirty days later there is one last bottle');
-  s.tap('KeyE'); s.run(3.2); s.tap('KeyE'); s.run(1); s.tap('KeyE'); s.run(5); t.ok(c()['bottle:card'] === 1 && !g.act, 'a postcard with two sides'); await goTo(); s.run(5); const stand = home().children.filter((o) => o.visible && o.children.length === 2 && o !== home().children[1]).length; t.ok(prompt() !== 'Pick up the bottle' && stand === 2, `and two bottles stand side by side with a pair of mittens (${stand})`);
+  s.tap('KeyE'); s.run(3.5); s.tap('KeyE'); s.run(1); s.tap('KeyE'); s.run(5); t.ok(c()['bottle:card'] === 1 && !g.act, 'a postcard with two sides'); await goTo(); s.run(5); const stand = home().children.filter((o) => o.visible && o.children.length === 2 && o !== home().children[1]).length; t.ok(prompt() !== 'Pick up the bottle' && stand === 2, `and two bottles stand side by side with a pair of mittens (${stand})`);
 }
 
 // What it costs.

@@ -35,6 +35,8 @@ const lob = move([
   { t: 0.95, hip: [0.12, 0.9, 0], cl: 3, R: [0.06, 0.88, 0.27], L: [0.05, 0.87, -0.27], rf: [0.02, 0.13, -8], gR: 0.25, look: [0, 6] },
 ]);
 const START = 0.95, TOP = 0.36;
+/** Seconds to go down for it and up again. */
+const LIFT = 1.25;
 
 /** The way of the left hand: at the cork, away with it, back for the roll of paper, up with that; and all of it the other way round. Seconds of a phase, and a place in front of the figure. */
 type Way = [number, V3][];
@@ -136,10 +138,10 @@ export function pickUp(o: Letterbox) {
       // Step to the edge of the water and face it.
       const s = ease(phase === 'lift' ? t : 9, 0, 0.45);
       P.x = from.x + (stand.x - from.x) * s; P.z = from.z + (stand.z - from.z) * s; P.y = W.floor(P.x, P.z, P.y + 0.6).y; P.vx = P.vz = P.vy = 0; P.grounded = true;
-      const down = phase === 'lift' ? sin(PI * min(1, t / 0.95)) : 0;
+      const down = phase === 'lift' ? sin(PI * min(1, t / LIFT)) : 0;
       P.eyeY = P.y + 1.66 - 0.42 * down * down;
-      if (phase === 'lift') { P.yaw = from.yaw + turnTo(from.yaw, base) * ease(t, 0, 0.5); P.pitch = from.pitch + (-0.95 - from.pitch) * ease(t, 0, 0.35) + 0.62 * ease(t, 0.5, 0.95); }
-      if (phase === 'lift') { act.keys = [E('Put it back')]; act.note = 'There is a letter in it'; if (t > 0.95) { go('cork'); pull(); } } else if (phase === 'cork') { if (t > SPAN.cork) { if (o.gift(n)) { gifted = true; wool = loose(); g.stage.scene.add(wool); rustle(0.25); go('gift'); } else go('draw'); } } else if (phase === 'gift') { act.note = t > 0.5 ? 'A hat' : 'Something is in the neck'; if (t - dt < 0.34 && t >= 0.34) audio.tone(260, 0.10, 0.10, 'sine', 0, 0.01, 520); if (t > SPAN.gift) { o.given(); clearWool(); go('draw'); } } else if (phase === 'draw') { if (t > SPAN.draw) read(); } else if (phase === 'read') {
+      if (phase === 'lift') { P.yaw = from.yaw + turnTo(from.yaw, base) * ease(t, 0, 0.5); P.pitch = from.pitch + (-0.95 - from.pitch) * ease(t, 0, 0.45) + 0.62 * ease(t, 0.65, LIFT); }
+      if (phase === 'lift') { act.keys = [E('Put it back')]; act.note = 'There is a letter in it'; if (t > LIFT) { go('cork'); pull(); } } else if (phase === 'cork') { if (t > SPAN.cork) { if (o.gift(n)) { gifted = true; wool = loose(); g.stage.scene.add(wool); rustle(0.25); go('gift'); } else go('draw'); } } else if (phase === 'gift') { act.note = t > 0.5 ? 'A hat' : 'Something is in the neck'; if (t - dt < 0.34 && t >= 0.34) audio.tone(260, 0.10, 0.10, 'sine', 0, 0.01, 520); if (t > SPAN.gift) { o.given(); clearWool(); go('draw'); } } else if (phase === 'draw') { if (t > SPAN.draw) read(); } else if (phase === 'read') {
         const more = !reader.last;
         act.note = n === CARD ? 'A postcard' : `Letter ${n} of ${LAST}`;
         act.keys = more ? [E('Turn the page'), K('Backspace', 'Backspace', 'Put it back')] : list.length ? [E('Put it back')] : [E('Fold it up')];
@@ -163,7 +165,7 @@ export function pickUp(o: Letterbox) {
         if (clock >= 0) release();
       } else if (phase === 'fly') fly(dt);
       // Leaving is possible at any time until it is in the air.
-      if (!over && !['read', 'swing', 'fly'].includes(phase) && t > 0.1 && I.hit('KeyE')) { I.eat('KeyE'); shut(); }
+      if (!over && !['read', 'swing', 'fly'].includes(phase) && (phase !== 'lift' || t > 0.1) && I.hit('KeyE')) { I.eat('KeyE'); shut(); }
     },
     pose: (dt) => { if (!over) show(dt); },
     cancel: () => stop(phase !== 'fly'),
@@ -208,7 +210,7 @@ export function pickUp(o: Letterbox) {
     swinging = phase === 'ready' ? hold >= 0 : phase === 'swing' || phase === 'fly';
     if (swinging) V.update(dt, 'ride', 0, { motion: { motion: lob, t: max(0, clock + START) } });
     else {
-      const down = phase === 'lift' ? sin(PI * min(1, t / 0.95)) ** 1.4 : 0, sides = held() ? 1 : phase === 'stow' ? 1 - ease(t, 0, 0.12) : 0;
+      const down = phase === 'lift' ? sin(PI * min(1, t / LIFT)) ** 1.3 : 0, sides = held() ? 1 : phase === 'stow' ? 1 - ease(t, 0, 0.12) : 0;
       pose = holding(down, phase === 'lift' ? HELP : along(LEFT[phase === 'cork' || phase === 'gift' || phase === 'draw' || phase === 'stow' ? phase : 'ready'], t), sides);
       V.update(dt, 'ride', 0, { pose, look: undefined });
     }
@@ -220,7 +222,7 @@ export function pickUp(o: Letterbox) {
     A.set(0.012, -0.072, -0.036).applyMatrix4(hand.matrixWorld);
     if (swinging) B.set(0.95, 0.1, 0.15).transformDirection(hand.matrixWorld); else B.set(0.12, 0.98, -0.10).transformDirection(R.matrixWorld);
     Q0.setFromUnitVectors(Yaxis, B);
-    const s = phase === 'lift' ? ease(t, 0.34, 0.62) : 1, r = F.root;
+    const s = phase === 'lift' ? ease(t, 0.46, 0.80) : 1, r = F.root;
     // While the page is held with both hands, the bottle is under the arm.
     const rest = held() ? 1 : phase === 'stow' ? 1 - ease(t, 0, 0.14) : 0;
     if (rest) { B.set(0.22, 1.02, 0.34).applyMatrix4(R.matrixWorld); A.lerp(B, rest); }

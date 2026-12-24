@@ -61,6 +61,7 @@ export class Reader {
   get picture() { return this.made[this.at]; }
 
   open(sides: Side[], o: { dark?: boolean; asks?: boolean } = {}) {
+    clearTimeout(this.timer); // the last one may still be rolling up
     this.sides = sides; this.made = []; this.at = 0; this.asks = !!o.asks;
     this.fit(); this.paint();
     this.root.classList.remove('shut'); this.root.classList.toggle('dark', !!o.dark);
