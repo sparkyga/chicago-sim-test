@@ -248,7 +248,7 @@ kbd { display: inline-block; min-width: 1.7em; padding: 2px 6px 0; border-radius
 .osm:hover { text-decoration: underline; }
 /* Too narrow for the legend and the source side by side: the source moves up a line. */
 .legend { white-space: nowrap; }
-@media (max-width: 640px) { .osm { bottom: 52px; } .here { bottom: 84px; } }
+@media (max-width: 640px) { .osm { bottom: 52px; } .here { bottom: 84px; } .spot:not([hidden]) ~ .legend { display: none; } .spot:not([hidden]) ~ .osm { bottom: 16px; } } /* a card takes the place of the legend */
 .sw { display: inline-block; width: 14px; height: 14px; flex: none; }
 .sw.star { background: var(--ink); clip-path: polygon(50% 0, 63% 27%, 93% 25%, 76% 50%, 93% 75%, 63% 73%, 50% 100%, 37% 73%, 7% 75%, 24% 50%, 7% 25%, 37% 27%); position: relative; }
 .sw.star.on { background: var(--flag-red); }
@@ -635,8 +635,7 @@ body:not(.is-touch) .w1360.aloft:not(:has(.ask:not([hidden]))) .mid { bottom: au
   .is-touch .mapview .spot { max-height: calc(100% - 192px - env(safe-area-inset-bottom)); }
 }
 .is-touch .here { display: none; }
-.is-touch .legend { bottom: calc(12px + env(safe-area-inset-bottom)); left: calc(12px + env(safe-area-inset-left)); gap: 4px; padding: 6px 8px 5px 7px; font-size: 12px; }
-.is-touch .legend .sw:not(:first-child) { margin-left: 6px; }
+.is-touch .legend { bottom: calc(12px + env(safe-area-inset-bottom)); left: calc(12px + env(safe-area-inset-left)); }
 .is-touch .spot:not([hidden]) ~ .legend { display: none; }
 .is-touch .osm { right: calc(12px + env(safe-area-inset-right)); bottom: calc(12px + env(safe-area-inset-bottom)); }
 @media (max-width: 480px) { .is-touch .legend { gap: 5px; padding: 6px 9px 5px 7px; font-size: 12px; } .is-touch .legend .sw:not(:first-child) { margin-left: 5px; } }
