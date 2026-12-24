@@ -1,6 +1,6 @@
 # North Center
 
-26 pages in `src/world/book/northcenter.ts`, hand-made pieces in `src/landmarks/hoods/northcenter-*.ts`. Pictures: `hood-northcenter-schools-churches.jpg`, `hood-northcenter-parks-corners.jpg`. Scores are my own, from comparing with the photos.
+45 pages in `src/world/book/northcenter.ts`, hand-made pieces in `src/landmarks/hoods/northcenter-*.ts`. Pictures: `hood-northcenter-schools-churches.jpg`, `hood-northcenter-parks-corners.jpg`, `hood-northcenter-second-round.jpg`. Scores are my own, from comparing with the photos.
 
 | Building | Source | What was done | Before | After |
 |---|---|---|---|---|
@@ -27,8 +27,17 @@
 | Timber Lanes, 1851 W Irving Park | one photo at night | page, grey wall, poster, name in blue | 2 | 7 |
 | Post office, 3635 N Lincoln | one photo | page, name and flag toward the parking lot | 3 | 6 |
 | Brownstone, Constellation, Cornelia Arts | one photo each | pages | 3 | 5 |
+| Damen and Roscoe, north-west corner | two photos | drawn whole: turret, timbered gable, dormers, wooden tavern front | 3 | 8 |
+| Damen and Roscoe, north-east corner | three photos | drawn whole: two turrets, white cornice, black ground floor | 3 | 8 |
+| Two gabled wooden houses east of it, greystone west of the corner | one photo each | two drawn whole, one page | 3 | 7 |
+| Tavern at Damen and Henderson | one photo | drawn whole | 2 | 7 |
+| Damen and Addison | six photos of the crossing | pages for four houses, green bay on the south-east corner; four bus shelters that stood there as brick huts are gone | 3 | 7 |
+| Orange Garden, Irving Park Road | one photo | page and its front | 3 | 8 |
+| North-west corner of Lincoln, Damen and Irving Park | one photo | page, round corner, billboard with words of our own | 3 | 7 |
+| Western and Grace, corner tavern | one photo; which side of the street is taken from the outline | page | 3 | 6 |
+| Lock Up, American Indian Chapel, Boys & Girls Club, Mary Crane Center, Lathrop Boathouse | no photo; use, floors and year from the map | pages, so that a chapel is a chapel and a club is no row of shops | 2 | 4 |
 
-Not touched for lack of a photo that surely shows the building: Galilee Baptist Church, Church of the Good News, Lock Up, Ace Hardware, Boys & Girls Club, Mary Crane Center, 3932 and 3936 N Leavitt (their pages only say that something stands at their walls).
+Not touched for lack of a photo that surely shows the building: Galilee Baptist Church, Church of the Good News, Ace Hardware, Walgreens, 7-Eleven, the gas stations, the workshops on Nelson Street and Clybourn Avenue, 3932 and 3936 N Leavitt (their pages only say that something stands at their walls).
 
 ## For LOG.md: what is guessed
 
@@ -41,7 +50,7 @@ Not touched for lack of a photo that surely shows the building: Galilee Baptist 
 
 ## Checks
 
-- `tsc` clean. `book` 4/4, `fronts` 8/8, `visit` 12/12, `free` 12/12. `visit` ran before the last changes (the bay of the tied house, the driveways of the firehouses).
+- `tsc` clean. The state of the last hand-in passed `book` 4/4 and `free` 12/12; `fronts` 9/9 and `visit` 12/12 ran before its last small changes.
 - `houses` 3/4: after merging the common branch it names five spots, all of other parts: waller, nnskinner, archery, nnjoseph, grounds:clark. None of North Center.
 - On foot in steps of half a metre, from the sidewalk and back: both tennis courts, the key basket, pool deck, playgrounds, dog park, field house and all doors listed above are reached.
 - Triangles close by, in a picture 720 high: Bell 10,000, St. Benedict 8,600 and its tower 4,400, Alcott 6,500, Jahn 6,400, the others under 3,000. That is over the 6,000 of the brief for Bell and St. Benedict; everything around any one place stays under 25,000.

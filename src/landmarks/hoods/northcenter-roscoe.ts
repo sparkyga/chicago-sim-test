@@ -21,10 +21,10 @@ const upstairs = (S: Shape, l: number, ys: number[], step: number, frame: number
 
 /** North-west corner: pale boards, a gable toward Roscoe with timber in it, small dormers along Damen, wood below. */
 function west(k: Kit) {
-  const ring: XZ[] = [[-2377.42, -2629.23], [-2376.72, -2591.42], [-2369.54, -2591.15], [-2369.79, -2610.73], [-2368.27, -2610.72], [-2368.39, -2614.22], [-2369.77, -2614.08], [-2370.1, -2629.32]], wall = 0xd9dad5, wood = 0x9a6a42, green = 0x3f6b57;
+  const ring: XZ[] = [[-2376.9, -2629.23], [-2376.3, -2591.42], [-2369.54, -2591.15], [-2369.79, -2610.73], [-2368.27, -2610.72], [-2368.39, -2614.22], [-2369.77, -2614.08], [-2370.1, -2629.32]], wall = 0xd9dad5, wood = 0x9a6a42, green = 0x3f6b57;
   const { p } = mass(k, ring, 5.85, 7.1, wall, (S, l, i) => { S.box(0.06, 7, 0, 0.3, 0.24, l + 0.2, green, 0, 'k'); if (l < 1.8) return; if (i === 0) { upstairs(S, l, [4.4], 4.5, white, 2); return; } tavern(S, l, 3.7, wood, 0x6d4a30, i); upstairs(S, l, [4.4], i === 1 ? 2.8 : 3, 0x3f4a48, i * 5); }, { code: H, low: 0 });
-  const a = p.local(-2373.3, 0, -2591.35), b = p.local(-2373.7, 0, -2629.2), A: XZ = [a[0], a[2]], Z: XZ = [b[0], b[2]]; pitched(p.draw, A, Z, 3.75, 7.05, 11.2, slate, ROOF, { wall, wallCode: H, over: 0.3 }); p.slopes(A, Z, 3.75, 7.05, 11.2);
-  { const S = p.frame(A[0], 0, A[1], -Q).draw; sashes(S, 7.7, 0, 1.6, 1.4, 2, white, 4, 0.05); for (const s of [1, -1]) { S.beam([0.08, 7.1, s * 3.7], [0.08, 11.1, 0], 0.22, green); S.beam([0.08, 9.3, s * 1.5], [0.08, 7.2, s * 2.6], 0.14, green); } }
+  const a = p.local(-2372.95, 0, -2591.35), b = p.local(-2373.5, 0, -2629.2), A: XZ = [a[0], a[2]], Z: XZ = [b[0], b[2]]; pitched(p.draw, A, Z, 3.45, 7.05, 11.2, slate, ROOF, { wall, wallCode: H, over: 0.15 }); p.slopes(A, Z, 3.45, 7.05, 11.2);
+  { const S = p.frame(A[0], 0, A[1], -Q).draw; sashes(S, 7.7, 0, 1.6, 1.4, 2, white, 4, 0.05); for (const s of [1, -1]) { S.beam([0.08, 7.1, s * 3.4], [0.08, 11.1, 0], 0.22, green); S.beam([0.08, 9.3, s * 1.5], [0.08, 7.2, s * 2.6], 0.14, green); } }
   for (const z of [-2597, -2602.5, -2608, -2618.5, -2624]) { const [u, , v] = p.local(-2370.6, 0, z), S = p.frame(u, 0, v, 0).draw; S.box(-0.9, 8.3, 0, 1.8, 1.5, 1.5, wall, H, 'b'); sashes(S, 7.75, 0, 0.9, 1.15, 1, white, z); S.box(-0.8, 9.12, 0, 2.2, 0.14, 1.8, slate, ROOF); }
   p.frame(); turret(k.at(-2369.9, -2591.6, -Math.PI / 4, 5.85), 3.9, 8.5, 1.75, wall, green, 5.2, 0x86746c);
 }

@@ -41,6 +41,7 @@ export const northcenter: Page[] = [
   { at: [-2353, -3001], what: 'North-east corner of Damen and Addison, orange brick over a shop', kind: 'store', floors: 3, flat: true, wall: 0xad764e, side: 0xad764e, trim: 'limestone', frame: 'white', win: 'pair', head: 'none', bay: 'none', top: 'coping', edge: 'none', shop: true, made: true },
   { at: [-2334, -3002], what: 'Courtyard flats on Addison east of Damen', kind: 'brick', floors: 3, flat: true, wall: 0x7d5646, trim: 'limestone', frame: 'white', top: 'coping', edge: 'none' },
   { at: [-2420, -3815], what: 'North-west corner of Lincoln, Damen and Irving Park, white plaster with a round corner, after a photo', kind: 'store', floors: 2, high: 8.2, flat: true, wall: 0xcbcac4, side: 0xcbcac4, trim: 'grey', frame: 'black', win: 'tall', head: 'none', bay: 'none', top: 'coping', edge: 'none', shop: true, made: true },
+  { at: [-2336.8, -2503.9], what: 'House on Henderson beside the tavern', made: true },
   // No photographs of these: use, floors and year are from the map, the rest is what is usual for them.
   { at: [-2075, -3230], what: 'The Lock Up, storage in a works building of 1913, 3705 N Lincoln', kind: 'industrial', floors: 2, flat: true, wall: 0x8a5a48, round: true, win: 'steel', head: 'brick', top: 'coping', edge: 'none', shop: false },
   { at: [-2303, -2156], what: 'American Indian Chapel, 1945 W Belmont', kind: 'church', wall: 0x9a7a5c, arch: 'round' },
