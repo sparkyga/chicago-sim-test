@@ -42,11 +42,15 @@ t.ok(!wall.length, `nothing solid stands in a lane${some(wall)}`);
 t.ok(!low.length, `a bus fits under everything on the streets, a car in the alleys${some(low)}`);
 
 // The sidewalks below the railroad and the expressways lie level, with room for the tallest (1.8 m at the edge of a slab, else more than 2.1), and the bank stays behind its wall.
-{ const bad = []; let m = 0; for (const [side, L] of STRETCHES) {
+{ const bad = [], stuck = []; let m = 0; const P = s.player; for (const [side, L] of STRETCHES) {
     const mid = L[L.length >> 1]; if (!W.inPlay(mid[0], mid[1])) continue; await s.put(mid[0], mid[1], 0, mid[2] + 1); s.run(0.2); let was = null;
     for (let i = 0; i + 1 < L.length; i++) for (let f = 0; f < 1; f += 0.2) { const x = L[i][0] + (L[i + 1][0] - L[i][0]) * f, z = L[i][1] + (L[i + 1][1] - L[i][1]) * f, y = W.surface(x, z).y, want = L[i][2] + (L[i + 1][2] - L[i][2]) * f, at = `${x.toFixed(0)}, ${z.toFixed(0)}`; m += 0.6; if (was !== null && Math.abs(y - was) > 0.3) bad.push(`step at ${at}`); was = y; if (y > want + 0.35) bad.push(`bank at ${at}`); if (W.ceiling(x, z, y + 1) - y < 1.8) bad.push(`low at ${at}`); }
+    // And through it on foot, from one end to the other. Whoever meets a post or a sign steps aside.
+    const [u, , ] = L[L.length - 1], v = L[L.length - 1][1]; await s.put(L[0][0], L[0][1], 0, L[0][2] + 0.6); const left = () => Math.hypot(P.x - u, P.z - v);
+    for (let k = 0; k < 9 && left() > 1.2; k++) { let best = left(), calm = 0; s.hold(['KeyW'], 30, () => { s.face(u, v); const d = left(); if (d < best - 0.05) { best = d; calm = 0; } else calm++; return d < 1.2 || calm > 25; }); if (left() > 1.2) { s.face(u, v); s.hold([k % 2 ? 'KeyA' : 'KeyD'], 0.3 + k * 0.12); } }
+    if (left() > 1.2) stuck.push(`${P.x.toFixed(0)}, ${P.z.toFixed(0)}, ${left().toFixed(0)} m short`);
   }
-  t.ok(m > 500 && !bad.length, `${m.toFixed(0)} m of sidewalk pass level under the railroad and the expressways${some(bad)}`); }
+  t.ok(m > 500 && !bad.length, `${m.toFixed(0)} m of sidewalk pass level under the railroad and the expressways${some(bad)}`); t.ok(!stuck.length, `and one walks through all of them${some(stuck)}`); }
 
 // On foot and by eye through the tunnel under the Drive.
 { const P = s.player, a = [1138, -2017.8], b = [1185, -2065.7]; await s.put(...a, 0); let under = 0; s.hold(['KeyW', 'ShiftLeft'], 20, () => { s.face(...b); if (W.ceiling(P.x, P.z, P.y + 1.8) - P.y < 4) under++; return Math.hypot(P.x - b[0], P.z - b[1]) < 1.5; }); t.ok(under > 120 && Math.hypot(P.x - b[0], P.z - b[1]) < 2 && P.y < 3.6, `one walks through the tunnel from the park to the harbor (${P.x.toFixed(0)}, ${P.z.toFixed(0)})`); }
