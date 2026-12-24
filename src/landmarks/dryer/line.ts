@@ -1,5 +1,5 @@
 import { act, atan2, button, cos, folds, type Key, leap, lerp, letters, max, min, needle, peg, type Pen, PI, rnd, seg, sew, sin, snap, soft, sway } from './cloth';
-import { heart, type Sock, sock, SOCK_AT_REST } from './cast';
+import { faced, heart, type Sock, sock, SOCK_AT_REST } from './cast';
 import { cloud, loop, rope, shirts, swell, type Swell, thread } from './props';
 
 /** Turns 1 to 4: the title, the line, the empty peg, the sea below. All of them take the beat within the turn, 0 to 8, and a little before and after. */
@@ -18,11 +18,11 @@ export function title(p: Pen, b: number) {
   const a = -1.6 + 3.2 * k, dip = Math.abs(sin(b * PI * 4)) * 9 * (k < 1 ? 1 : 0), wx = sx - sin(a) * dip, wy = sy + cos(a) * dip, nx = lerp(wx, 610, out), ny = lerp(wy, 112, min(1, out * 1.6)), turn = lerp(a + PI * 0.78, PI, soft(out, 0, 0.5));
   const base: Sock = { ...SOCK_AT_REST, s: 1.16, leg: 1.06 };
   for (const s of [-1, 1]) {
-    // Both follow it, one a little behind the other. At the end they remember each other.
-    const t = b - (s > 0 ? 0.16 : 0), kk = seg(t, 0.2, 6.0), aa = -1.6 + 3.2 * kk, o: Sock = { ...base, x: 256 + s * 117, y: 512 + 120 * (1 - snap(t, 0.1, 0.8)) }, e = leap(t, 6.15, 7.3), gaze = toward(o, lerp(256 + sin(aa) * 185, 620, e), lerp(256 - cos(aa) * 185, 112, min(1, e * 1.6)));
+    // First there is only the needle. Then one comes up to see what is going on, then the other. Both follow it, one a little behind. At the end they remember each other.
+    const t = b - (s > 0 ? 0.16 : 0), kk = seg(t, 0.2, 6.0), aa = -1.6 + 3.2 * kk, o: Sock = { ...base, x: 256 + s * 117, y: 512 + 176 * (1 - snap(b, s < 0 ? 0.98 : 1.6, s < 0 ? 1.55 : 2.15)) }, e = leap(t, 6.15, 7.3), gaze = toward(o, lerp(256 + sin(aa) * 185, 620, e), lerp(256 - cos(aa) * 185, 112, min(1, e * 1.6)));
     Object.assign(o, gaze); o.lean = o.dir * 0.1 * (1 - Math.abs(o.nod!) * 0.5); o.bow = o.nod > 0.7 ? -0.2 : 0.06; o.shut = (b > 2.5 && b < 2.68) || (b > 4.9 && b < 5.05) ? 1 : 0;
-    const kiss = snap(b, 7.25, 7.6); if (kiss > 0) Object.assign(o, { dir: -s, nod: lerp(o.nod, 0.02, kiss), foot: lerp(1, 1.02, kiss), lean: 0, bow: 0.05 });
-    o.dir = o.dir < 0 ? -1 : 1; sock(p, o, undefined, 6.5);
+    const kiss = snap(b, 7.2, 7.56); if (b > 7.06) Object.assign(o, { dir: lerp(1, -s, seg(b, 7.06, 7.22)), nod: lerp(o.nod, 0.02, kiss), foot: lerp(0.94, 1.02, kiss), lean: lerp(-0.12, 0, kiss), bow: 0.05 });
+    sock(p, faced(o), undefined, 6.5);
   }
   if (out > 0) thread(p, -20, lerp(sy, 108, min(1, out * 1.4)), nx, ny, 60 * (1 - min(1, out * 1.3)) + 6, 6); else { const [ex, ey] = [nx + cos(turn) * 132, ny + sin(turn) * 132]; loop(p, sx, sy, ex, ey, 74 + 10 * sin(b * 4)); }
   needle(p, nx, ny, turn, 150);
@@ -71,7 +71,7 @@ export function gone(p: Pen, b: number) {
   const o = act<Sock>(b, hang(xl, 0, -1, { shut: -1, ...HEART, turn: -0.04 }), K.map(([t, q, d, e]) => [t, { ...q, ...(q.turn !== undefined ? { turn: PI + q.turn } : {}) }, d, e]));
   // While the peg swings, the head goes with it.
   if (b > 2.4 && b < 4.05) o.nod += 0.16 * cos((b - 0.12) * PI);
-  o.y = at(xl) + 12; o.dir = o.dir < 0 ? -1 : 1; o.shut = (b > 5.9 && b < 6.05) || (b > 6.25 && b < 6.4) ? 1 : o.shut; o.ex = sway(b, 1.8, 9, 1.2, 0.8) + sway(b, 5.35, 8, 1.2, 0.9);
+  o.y = at(xl) + 12; faced(o); o.shut = (b > 5.9 && b < 6.05) || (b > 6.25 && b < 6.4) ? 1 : o.shut; o.ex = sway(b, 1.8, 9, 1.2, 0.8) + sway(b, 5.35, 8, 1.2, 0.9);
   sock(p, o);
   peg(p, xl, at(xl) + 20, 0, 0, 1.12); p.at(xr, at(xr) + 2, 0, 1, 1, () => peg(p, sin(swing) * -18, 18 * cos(swing), swing, 0, 1.12));
 }

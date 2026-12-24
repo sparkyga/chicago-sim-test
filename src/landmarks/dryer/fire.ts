@@ -1,5 +1,5 @@
 import { act, cos, type Fabric, floor, folds, hypot, INK, type Key, leap, lerp, max, type Pen, PI, type Q, rnd, seg, sin, snap, soft, sway, THREAD } from './cloth';
-import { type Kind, look, PAIR, type Sock, sock, SOCK_AT_REST } from './cast';
+import { faced, type Kind, look, PAIR, type Sock, sock, SOCK_AT_REST } from './cast';
 import { FACE } from './face';
 
 /** Turns 12 to 14: inside. Forty who have lost somebody too, a fire of silk scarves, a game of cards, and the way out. */
@@ -89,7 +89,7 @@ export function match(p: Pen, b: number) {
   }
   const big = snap(b, 4.72, 5.2), flare = b < 4.7 ? snap(b, 3.0, 3.2) : 0, drop = seg(b, 4.35, 4.72), mx = lerp(258, FIRE.x, drop), my = lerp(316, FIRE.y - 8, drop * drop);
   p.put(hall(p)); p.at(125, 36, -0.02, 1, 1, () => p.put(sampler(p)));
-  company(p, b, { stare: b < 7.0 }); p.veil('rgba(46,10,52,0.30)');
+  company(p, b, { stare: b < 7.0 }); p.veil('rgba(46,10,52,0.42)');
   fire(p, FIRE.x, FIRE.y, big * (1 + 0.1 * sway(b, 4.8, 1, 1.4, 1)), b);
   const old = act<Sock>(b, { ...SOCK_AT_REST, x: RIGHT, y: BASE + 6, s: 1.06, dir: -1, nod: 0.05, leg: 0.86, bow: 0.3, lean: 0.05 }, [[4.2, { nod: -0.42, lean: 0.22, foot: 1.14 }, 0.3], [5.0, { nod: 0.2, lean: 0, foot: 1 }, 0.35], [5.9, { nod: 0.05 }, 0.3]]);
   old.shut = b > 5.55 && b < 5.7 ? 1 : 0.22; sock(p, old, OLD, 7);
@@ -124,7 +124,7 @@ export function cards(p: Pen, b: number) {
   c.save(); c.translate(0, up); p.put(hall(p)); if (up > 0) { c.fillStyle = p.of('cave'); c.fillRect(0, -300, 512, 302); }
   p.at(125, 36, -0.02 + sway(b, 4.9, 0.05, 1, 1), 1, 1, () => p.put(sampler(p)));
   const no = b > 4.55 && b < 5.75 ? soft(b, 4.55, 4.75) * (1 - soft(b, 5.5, 5.75)) : 0;
-  company(p, b, { stare: b > 3.3 && b < 5.9, shake: no, hop: b < 2.2 ? 0.8 : 0 }); p.veil('rgba(46,10,52,0.30)');
+  company(p, b, { stare: b > 3.3 && b < 5.9, shake: no, hop: b < 2.2 ? 0.8 : 0 }); p.veil('rgba(46,10,52,0.42)');
   fire(p, FIRE.x, FIRE.y, 1, b);
   const old = act<Sock>(b, { ...SOCK_AT_REST, x: RIGHT, y: BASE + 6, s: 1.06, dir: -1, nod: 0.05, leg: 0.86, bow: 0.3, lean: 0.05, shut: 0.22 }, [[0.3, { nod: -0.4 }, 0.15, 'even'], [0.5, { nod: 0.3 }, 0.12, 'snap'], [0.8, { nod: -0.4 }, 0.12, 'even'], [0.95, { nod: 0.3 }, 0.12, 'snap'], [1.3, { nod: -0.4 }, 0.12, 'even'], [1.45, { nod: 0.3 }, 0.12, 'snap'], [2.0, { nod: 0.05 }, 0.3], [4.6, { nod: -0.3, shut: 0.5 }, 0.4, 'soft'], [5.7, { nod: 0, bow: 0.1, leg: 1.0, shut: 0.1 }, 0.5], [6.3, { nod: 1.15, curl: 0.35, leg: 1.12, bow: -0.1 }, 0.35, 'snap'], [6.95, { nod: 0.95 }, 0.12], [7.1, { nod: 1.2 }, 0.14, 'snap'], [7.4, { nod: 0.95 }, 0.12], [7.55, { nod: 1.2 }, 0.14, 'snap']]);
   sock(p, old, OLD, 7);
@@ -142,15 +142,24 @@ export function cards(p: Pen, b: number) {
   c.restore();
 }
 
-/** The lint trap from below. */
-function grid(p: Pen, x: number, y: number, s: number, light: number, bulge = 0) {
-  const { c } = p, w = 116, h = 58, n = 7;
+/** The mesh of the lint trap, half as wide and high as `w`, `h`, pushed up in the middle by `bulge`. */
+function mesh(p: Pen, w: number, h: number, bulge: number) {
+  const { c } = p, n = 7, push = (u: number, v: number): [number, number] => { const d = hypot(u, v), k = bulge * Math.exp(-(d * d) / 1500); return [u + u * k * 0.5, v - k * 26]; };
+  c.strokeStyle = '#5a6488'; c.lineWidth = 4; c.beginPath();
+  for (let i = 1; i < n * 2; i++) { const u = -w + (i * w) / n; for (let j = 0; j <= 8; j++) { const q = push(u, -h + (j * h) / 4); if (j) c.lineTo(q[0], q[1]); else c.moveTo(q[0], q[1]); } } for (let i = 1; i < n; i++) { const v = -h + (i * 2 * h) / n; for (let j = 0; j <= 14; j++) { const q = push(-w + (j * w) / 7, v); if (j) c.lineTo(q[0], q[1]); else c.moveTo(q[0], q[1]); } } c.stroke();
+}
+/** Fluff in its corners: that is what it is there for. */
+const FLUFF = [[-104, 46, 13], [-84, 54, 10], [100, 49, 12], [78, 55, 8], [-108, -44, 9], [106, -46, 11], [20, 56, 7]] as const;
+/** The lint trap from below. `behind` draws whoever is already on the other side. */
+function grid(p: Pen, x: number, y: number, s: number, light: number, bulge = 0, behind?: () => void) {
+  const { c } = p, w = 116, h = 58;
   p.at(x, y, 0, s, s, () => {
     const g = c.createRadialGradient(0, 0, 20, 0, 0, 250); g.addColorStop(0, `rgba(235,246,255,${0.75 * light})`); g.addColorStop(1, 'rgba(235,246,255,0)'); c.fillStyle = g; c.fillRect(-260, -260, 520, 520);
     p.piece([[-w - 13, -h - 13, 1], [w + 13, -h - 13, 1], [w + 13, h + 13, 1], [-w - 13, h + 13, 1]], '#b9c2d8', 7, '', INK, 0.6);
-    c.fillStyle = '#ffffff'; c.fillRect(-w, -h, w * 2, h * 2); c.strokeStyle = INK; c.lineWidth = 5; c.strokeRect(-w, -h, w * 2, h * 2);
-    c.strokeStyle = '#5a6488'; c.lineWidth = 4; c.beginPath(); const push = (u: number, v: number): [number, number] => { const d = hypot(u, v), k = bulge * Math.exp(-(d * d) / 1500); return [u + u * k * 0.5, v - k * 26]; };
-    for (let i = 1; i < n * 2; i++) { const u = -w + (i * w) / n; for (let j = 0; j <= 8; j++) { const q = push(u, -h + (j * h) / 4); if (j) c.lineTo(q[0], q[1]); else c.moveTo(q[0], q[1]); } } for (let i = 1; i < n; i++) { const v = -h + (i * 2 * h) / n; for (let j = 0; j <= 14; j++) { const q = push(-w + (j * w) / 7, v); if (j) c.lineTo(q[0], q[1]); else c.moveTo(q[0], q[1]); } } c.stroke();
+    c.fillStyle = '#ffffff'; c.fillRect(-w, -h, w * 2, h * 2);
+    if (behind) { c.save(); c.beginPath(); c.rect(-w, -h, w * 2, h * 2); c.clip(); c.scale(1 / s, 1 / s); c.translate(-x, -y); behind(); c.restore(); c.fillStyle = 'rgba(255,255,255,0.42)'; c.fillRect(-w, -h, w * 2, h * 2); }
+    mesh(p, w, h, bulge); c.strokeStyle = INK; c.lineWidth = 5; c.strokeRect(-w, -h, w * 2, h * 2);
+    for (const [a, v, r] of FLUFF) { c.beginPath(); for (let i = 0; i < 4; i++) { const q = i * 1.7 + a, X = a + cos(q) * r * 0.6, Y = v + sin(q) * r * 0.45; c.moveTo(X + r * 0.72, Y); c.arc(X, Y, r * 0.72, 0, 7); } c.strokeStyle = 'rgba(70,80,120,0.7)'; c.lineWidth = 4; c.stroke(); c.fillStyle = '#dfe6f4'; c.fill(); }
   });
 }
 
@@ -171,19 +180,22 @@ export function trap(p: Pen, b: number) {
     c.fillStyle = p.of('cave'); c.fillRect(0, 0, 512, 512); c.save(); c.translate(0, (cam * 1.62) % 84); c.strokeStyle = 'rgba(30,8,30,0.4)'; c.lineWidth = 12; for (let y = -120; y < 560; y += 84) { c.beginPath(); c.moveTo(-10, y + 40); c.quadraticCurveTo(256, y - 14, 522, y + 40); c.stroke(); } c.restore();
     { const g = c.createLinearGradient(0, 0, 0, 512); g.addColorStop(0, 'rgba(200,220,255,0.30)'); g.addColorStop(0.4, 'rgba(30,8,40,0.25)'); g.addColorStop(1, 'rgba(20,4,28,0.86)'); c.fillStyle = g; c.fillRect(0, 0, 512, 512); }
     const y = 452 - climb + cam, sw = 7 * sin(b * 2.2), rope: Q[] = [[256, gy + 68 * gs], [256 + sw * 0.4, (gy + y) / 2], [256 + sw, y - 60], [256 + sw * 2.2, y + 70], [256 + sw * 3, y + 150]];
-    grid(p, 256, gy, gs, 0.9, squeeze * 1.6);
-    p.cord(rope, 9, '#fff0d0', 4.4, 0.4); { const [x, Y] = rope[4]; p.piece([[x - 11, Y - 6, 1], [x + 11, Y - 6, 1], [x + 9, Y + 26, 1], [x - 9, Y + 26, 1]], '#ffd84a', 5); }
     const o: Sock = { ...SOCK_AT_REST, s: 0.98, x: 252 + sw * 1.4, y: y + 14, leg: 0.72 + 0.5 * (reach - pull), fat: 1.12 - 0.2 * (reach - pull), nod: 1.05 + 0.2 * (reach - pull), curl: 0.3, bow: 0.22 - 0.16 * (reach - pull), lean: 0.02 };
-    if (squeeze > 0) { o.leg = lerp(o.leg, 1.75, squeeze); o.fat = lerp(o.fat, 0.66, squeeze); o.nod = 1.3; o.y = lerp(o.y, gy + 232, squeeze); o.gape = 0.4; o.foot = 1.2; }
-    const push = seg(b, 3.95, 4.3); if (push > 0) { o.y -= push * push * 330; c.save(); c.beginPath(); c.rect(-20, gy - 6, 560, 700); c.clip(); }
-    sock(p, o, PAIR, 7); if (push > 0) c.restore();
+    if (squeeze > 0) { o.leg = lerp(o.leg, 1.75, squeeze); o.fat = lerp(o.fat, 0.66, squeeze); o.nod = lerp(1.3, 1.5, squeeze); o.curl = 0.3 * (1 - squeeze); o.bow = lerp(0.2, 0, squeeze); o.y = lerp(o.y, gy + 232, squeeze); o.gape = 0.4; o.foot = 1.2; }
+    // Through one of the holes, thin as a finger: what is beyond it one sees through the mesh.
+    const push = seg(b, 3.8, 4.3), hole = gy - 14; if (push > 0) o.y -= push * push * 310;
+    grid(p, 256, gy, gs, 0.9, squeeze * 1.6, push > 0 ? () => { sock(p, { ...o }, PAIR, 7); } : undefined);
+    p.cord(rope, 9, '#fff0d0', 4.4, 0.4); { const [x, Y] = rope[4]; p.piece([[x - 11, Y - 6, 1], [x + 11, Y - 6, 1], [x + 9, Y + 26, 1], [x - 9, Y + 26, 1]], '#ffd84a', 5); }
+    const rx = 25, ring = (a: number, e: number) => { c.beginPath(); c.ellipse(o.x + 1, hole, rx, 8, 0, a, e); c.strokeStyle = INK; c.lineWidth = 11; c.stroke(); c.strokeStyle = '#7d88ab'; c.lineWidth = 5; c.stroke(); };
+    if (push > 0) { p.oval(o.x + 1, hole, rx, 8); c.fillStyle = '#ffffff'; c.fill(); ring(PI, PI * 2); c.save(); c.beginPath(); c.rect(-20, hole, 560, 700); c.clip(); }
+    sock(p, o, PAIR, 7); if (push > 0) { c.restore(); ring(0, PI); }
     if (b > 4.2) p.veil(`rgba(255,255,255,${soft(b, 4.2, 4.36)})`);
     return;
   }
   // White.
   p.put(white(p)); lint(p, b, 34, 1);
   const pop = snap(b, 4.75, 5.05), o = act<Sock>(b, { ...SOCK_AT_REST, x: 256, y: 418 + 120 * (1 - pop), s: 0.7, nod: 0.5, leg: 1.1 }, [[5.05, { leg: 0.9, nod: 0.12 }, 0.35], [5.75, { dir: -1, nod: 0.16 }, 0.25, 'even'], [6.35, { dir: 1, nod: 0.3 }, 0.25, 'even'], [6.9, { nod: 0.85, curl: 0.25 }, 0.5, 'soft']]);
-  o.dir = o.dir < 0 ? -1 : 1; o.shut = b > 7.45 && b < 7.6 ? 1 : 0;
+  faced(o); o.shut = b > 7.45 && b < 7.6 ? 1 : 0;
   if (pop > 0) { c.save(); c.beginPath(); c.rect(-20, -20, 560, 434); c.clip(); sock(p, o, PAIR, 8); c.restore(); p.piece([[196, 420], [214, 402], [242, 406], [262, 398], [288, 406], [310, 402], [322, 420], [300, 432], [220, 432]], p.of('white'), 0, ''); p.line([[196, 420], [214, 402], [242, 406], [262, 398], [288, 406], [310, 402], [322, 420]], 3.4, 'rgba(90,110,170,0.75)'); }
   if (b > 4.75 && b < 5.5) for (let i = 0; i < 7; i++) { const k = (b - 4.75) / 0.75, a = -2.7 + i * 0.38; p.oval(256 + cos(a) * 110 * k, 408 + sin(a) * 90 * k + 90 * k * k, 9 - 4 * k, 8 - 4 * k); c.fillStyle = '#ffffff'; c.fill(); c.strokeStyle = 'rgba(90,110,170,0.6)'; c.lineWidth = 2; c.stroke(); }
   lint(p, b, 9, 2.1, 500, [[256, 350]]);

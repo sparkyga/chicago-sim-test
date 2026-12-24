@@ -25,14 +25,14 @@ export type Ease = keyof typeof EASE;
 export const snap = (t: number, a: number, b: number) => { const k = seg(t, a, b); return k ? EASE.snap(k) : 0; };
 export const leap = (t: number, a: number, b: number) => EASE.leap(seg(t, a, b));
 
-/** From one held pose to the next: at beat `at` it leaves for the new numbers and is there `dur` beats later. */
+/** From one held pose to the next: at beat `at` it leaves for the new numbers and is there `dur` beats later. A change of side takes one picture in the middle of that, see `faced`. */
 export type Key<T> = [at: number, to: Partial<T>, dur?: number, how?: Ease];
 export function act<T extends object>(b: number, first: T, keys: Key<T>[]): T {
   const o = { ...first } as Record<string, number>;
   for (const [at, to, dur = 0.4, how = 'leap'] of keys) {
     if (b <= at) break;
     const k = EASE[how](min(1, (b - at) / dur));
-    for (const n in to) o[n] = lerp(o[n] ?? 0, (to as Record<string, number>)[n], k);
+    for (const n in to) o[n] = lerp(o[n] ?? 0, (to as Record<string, number>)[n], n === 'dir' ? seg(b, at + dur / 2 - 0.08, at + dur / 2 + 0.08) : k);
   }
   return o as T;
 }

@@ -41,6 +41,8 @@ export interface Sock {
   /** 1 when it hangs from its cuff: then the eyes sit on the instep, or it would look at the world upside down. */
   hung: number;
 }
+/** Whoever turns from one side to the other looks at us on the way, for one picture. Without it a head flips like a page. */
+export function faced(o: Sock): Sock { const d = o.dir; o.dir = d < 0 ? -1 : 1; if (abs(d) < 0.9) o.face = 1; return o; }
 export const SOCK_AT_REST: Sock = { x: 0, y: 0, s: 1, dir: 1, turn: 0, leg: 1, foot: 1, lean: 0, bow: 0.04, nod: 0, curl: 0.1, fat: 1, face: 0, shut: 0, ex: 0, ey: 0, gape: 0, hung: 0 };
 
 const LEG = 88, HEEL = 31, FOOT = 64, A = 9, H = 6, F = 8;

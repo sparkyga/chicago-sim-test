@@ -1,5 +1,5 @@
 import { act, cos, floor, INK, type Key, leap, lerp, letters, max, min, needle, type Pen, PI, type Q, seg, sew, sin, snap, soft, sway } from './cloth';
-import { heart, look, PAIR, type Sock, sock, SOCK_AT_REST } from './cast';
+import { faced, heart, look, PAIR, type Sock, sock, SOCK_AT_REST } from './cast';
 import { lint, white } from './fire';
 import { navy } from './line';
 import { loop } from './props';
@@ -20,36 +20,37 @@ function runner(p: Pen, x: number, y: number, s: number, t: number, dir: number,
 
 /** They run. With their eyes shut for joy one does not see much, and so they run past each other. One shot: the picture comes closer while they do. */
 export function apart(p: Pen, b: number) {
-  const { c } = p, back = soft(b, 4.5, 6.0), z = soft(b, 1.9, 3.7) - 0.55 * back, S = lerp(0.7, 1.06, z);
+  const { c } = p, seen: (readonly [number, number])[] = [], see = (q: ReturnType<typeof sock>) => { seen.push([q.x, q.y], q.toe); }, back = soft(b, 4.5, 6.0), z = soft(b, 1.9, 3.7) - 0.55 * back, S = lerp(0.7, 1.06, z);
   p.at(256, 330, 0, 1 + 0.12 * z, 1 + 0.12 * z, () => p.at(-256, -330, 0, 1, 1, () => p.put(white(p)))); lint(p, b + 8, 26, 1);
   const go = seg(b, 2.55, 5.85), t = go * 1.5, land = b > 5.85;
   // The other one: a dot with stripes, then nearer and nearer.
   const far = soft(b, 1.7, 4.2), s2 = lerp(0.2, 0.92, far * far * (2 - far)) - 0.16 * back, x2 = lerp(438, 130, go), y2 = lerp(304, 404, far * far * (2 - far)) - 8 * back;
   if (b > 0.75 && b < 1.75) for (let i = 0; i < 5; i++) { const a = -0.9 + i * 0.45, k = snap(b, 0.8, 1.05); p.line([[438 + sin(a) * 34 * k, 284 - cos(a) * 30 * k], [438 + sin(a) * 48 * k, 284 - cos(a) * 44 * k]], 4, '#dc2f2b', 0.3); }
   if (!land) {
-    if (go <= 0) { const w = b > 1.15 ? 0.45 * max(0, sin((b - 1.15) * PI * 2)) : 0; sock(p, { ...SOCK_AT_REST, x: 438, y: 304 - (b > 1.15 ? 7 * Math.abs(sin(b * PI * 2)) : 0), s: 0.2, dir: -1, nod: 0.1 + w, leg: 1.1 }, PAIR, 11); }
-    else runner(p, x2, y2, s2, t + 0.3, -1, false, { shut: b > 3.1 ? -1 : 0 }, 84);
+    if (go <= 0) { const w = b > 1.15 ? 0.45 * max(0, sin((b - 1.15) * PI * 2)) : 0; see(sock(p, { ...SOCK_AT_REST, x: 438, y: 304 - (b > 1.15 ? 7 * Math.abs(sin(b * PI * 2)) : 0), s: 0.2, dir: -1, nod: 0.1 + w, leg: 1.1 }, PAIR, 11)); }
+    else see(runner(p, x2, y2, s2, t + 0.3, -1, false, { shut: b > 3.1 ? -1 : 0 }, 84));
   }
   const me = act<Sock>(b, { ...SOCK_AT_REST, x: 256, y: 418, s: S, nod: 0.85, curl: 0.25, leg: 0.9 }, [[0.4, { nod: 0.1, curl: 0.1 }, 0.3], [0.9, { leg: 1.45, fat: 0.88, nod: 0.12, foot: 1.12 }, 0.16, 'snap'], [1.35, { leg: 1.0, fat: 1, foot: 1 }, 0.3], [1.95, { leg: 0.6, fat: 1.22, lean: -0.34, nod: -0.1 }, 0.35, 'rise']]);
   if (go <= 0) {
     const out = soft(b, 1.95, 2.2), mound: [number, number][] = [[196, 420], [214, 402], [242, 406], [262, 398], [288, 406], [310, 402], [322, 420]];
-    me.x = 256 - 62 * soft(b, 1.95, 2.5); me.y = lerp(418, 432, z) - 26 * sin(out * PI); me.ex = sway(b, 0.9, 8, 1.3, 1); sock(p, me, PAIR, 8 - z);
+    me.x = 256 - 62 * soft(b, 1.95, 2.5); me.y = lerp(418, 432, z) - 26 * sin(out * PI); me.ex = sway(b, 0.9, 8, 1.3, 1); see(sock(p, me, PAIR, 8 - z));
     if (out < 0.5) { p.piece([...mound, [300, 432], [220, 432]], p.of('white'), 0, ''); p.line(mound, 3.4, 'rgba(90,110,170,0.75)'); }
-  } else if (!land) runner(p, lerp(194, 380, go), 432 - 12 * back, S, t + 0.02, 1, true, { shut: b > 3.1 ? -1 : 0 }, 84);
+  } else if (!land) see(runner(p, lerp(194, 380, go), 432 - 12 * back, S, t + 0.02, 1, true, { shut: b > 3.1 ? -1 : 0 }, 84));
   else {
     // Arrived. They lean on somebody who is not there, and it takes a moment.
     const K = (m: number, dir: number): Key<Sock>[] => [[5.86, { leg: 0.7, fat: 1.15, lean: -0.2 }, 0.1, 'even'], [6.0, { leg: 1.0, fat: 1, lean: 0.22, bow: 0.3, foot: 1.14, curl: 0.35, nod: 0.1 }, 0.35, 'snap'], [6.62 + m, { shut: 0 }, 0.1, 'even'], [6.95 + m, { lean: -0.12, bow: 0, foot: 0.9, curl: 0, leg: 0.92 }, 0.2, 'snap'], [7.2 + m, { nod: 0.4, foot: 1 }, 0.2], [7.5, { dir: -dir, leg: 1.12, nod: 0.1, lean: 0 }, 0.14, 'even']];
     const L = act<Sock>(b, { ...SOCK_AT_REST, x: 130, y: 396, s: 0.76, dir: -1, shut: -1, nod: 0.2 }, K(0.12, -1)), R = act<Sock>(b, { ...SOCK_AT_REST, x: 380, y: 420, s: 0.862, dir: 1, shut: -1, nod: 0.2 }, K(0, 1));
-    for (const o of [L, R]) { o.dir = o.dir < 0 ? -1 : 1; p.oval(o.x, o.y + 5, 34 * o.s, 8 * o.s); c.fillStyle = SHADOW; c.fill(); }
-    sock(p, L, PAIR, 7.8); R.ex = sway(b, 5.9, 10, 1.2, 1) + sway(b, 7.5, 8, 1.3, 1); sock(p, R, PAIR, 7.4);
+    for (const o of [L, R]) { faced(o); p.oval(o.x, o.y + 5, 34 * o.s, 8 * o.s); c.fillStyle = SHADOW; c.fill(); }
+    see(sock(p, L, PAIR, 7.8)); R.ex = sway(b, 5.9, 10, 1.2, 1) + sway(b, 7.5, 8, 1.3, 1); see(sock(p, R, PAIR, 7.4));
   }
-  lint(p, b + 8, 8, 2.1, 500, [[x2 - 30, y2 - 80], [land ? 400 : 250, 330], [land ? 340 : 330, 330]]);
+  lint(p, b + 8, 8, 2.1, 500, seen);
 }
 
 /** Two socks folded into each other. `turn` rolls it, `eyes` lets them look out. */
 export function ball(p: Pen, x: number, y: number, r: number, o: { sx?: number; sy?: number; turn?: number; shut?: number; look?: number; up?: number; cuff?: number }) {
   const { c } = p;
-  p.at(x, y, o.turn ?? 0, o.sx ?? 1, o.sy ?? 1, () => {
+  // Flat is flat on the floor, however it has turned.
+  p.at(x, y, 0, o.sx ?? 1, o.sy ?? 1, () => p.at(0, 0, o.turn ?? 0, 1, 1, () => {
     const path = p.path(Array.from({ length: 12 }, (_, i) => { const a = (i / 12) * PI * 2; return [cos(a) * r * 1.16, sin(a) * r * (0.98 + 0.04 * cos(a * 2))]; }), true, 1.1);
     c.fillStyle = p.of('sock'); c.fill(path); c.save(); c.clip(path);
     // The stripes run around, the cuff of one is pulled over both.
@@ -59,7 +60,7 @@ export function ball(p: Pen, x: number, y: number, r: number, o: { sx?: number; 
     c.fillStyle = 'rgba(52,44,110,0.17)'; c.beginPath(); c.ellipse(r * 0.1, r * 0.95, r * 1.3, r * 0.5, 0, 0, 7); c.fill(); c.restore();
     c.strokeStyle = INK; c.lineWidth = 7; c.stroke(path);
     const e = o.look ?? 0, v = -(o.up ?? 0) * r * 0.16; for (const [a, h] of [[-0.62, -0.2], [-0.16, -0.26]]) look(p, r * a + e * 7, r * h + v, r * 0.2, o.shut ?? 0, '#2b2350', 0.2);
-  });
+  }));
 }
 
 /** Two of them flat on the ground, one on the other, cuffs at `x0`, and as much of them as is not rolled up yet. */
@@ -77,22 +78,23 @@ function flat(p: Pen, x0: number, x1: number, y: number, long: number, lift: num
 
 /** There is one thing that a pair of socks can do. */
 export function together(p: Pen, b: number) {
-  const { c } = p, G = 440;
+  const { c } = p, G = 440, seen: (readonly [number, number])[] = [[256, 380]], see = (q: ReturnType<typeof sock>) => { seen.push([q.x, q.y], q.toe); };
   p.put(white(p)); lint(p, b + 16, 26, 1);
   const K = (side: number): Key<Sock>[] => [[0.35, { leg: 0.98 }, 0.3], [0.7, { x: 256 + side * 121, y: 428, s: 1.06 }, 2.0, 'soft'], [2.75, { x: 256 + side * 45, foot: 1.22, curl: 0.12, shut: -1, nod: 0.86 }, 0.4, 'snap'], [4.05, { x: 256 + side * 112, foot: 1, curl: 0.1, shut: 0, nod: 0.1 }, 0.25], [4.3, { leg: 0.74, fat: 1.14, nod: 0 }, 0.22, 'rise']];
   const L = act<Sock>(b, { ...SOCK_AT_REST, x: 130, y: 396, s: 0.76, dir: 1, nod: 0.1, leg: 1.12 }, K(-1)), R = act<Sock>(b, { ...SOCK_AT_REST, x: 380, y: 420, s: 0.862, dir: -1, nod: 0.1, leg: 1.12 }, K(1));
   // Small steps, both the same.
   if (b > 0.7 && b < 2.8) { const w = Math.abs(sin(b * PI * 2)), k = soft(b, 0.7, 1.0) * (1 - soft(b, 2.5, 2.8)); for (const o of [L, R]) { o.y -= w * 10 * k; o.leg += 0.08 * w * k; } }
   R.ex = sway(b, 2.95, 6, 1.2, 1);
-  const x0 = 148, x1 = 372, jump = seg(b, 4.55, 5.0), roll = soft(b, 5.12, 5.98), done = b >= 6.0;
-  if (jump <= 0) { for (const o of [L, R]) { p.oval(o.x, o.y + 5, 34, 8); c.fillStyle = SHADOW; c.fill(); } if (b > 2.98 && b < 4.1) heart(p, L, R, 256); else { sock(p, L, PAIR, 7); sock(p, R, PAIR, 7); } }
-  else if (jump < 1) {
-    // Up, over, and down on top of each other.
-    for (const [o, d, h] of [[L, 0, 96], [R, 1, 128]] as const) { const k = jump, q: Sock = { ...o, dir: 1, leg: 1.2, fat: 0.95, foot: 1, turn: lerp(d ? -0.2 : 0.2, 1.5, soft(k, 0.1, 0.9)), x: lerp(o.x, x0 + 14, k), y: lerp(o.y, G - 12 - d * 20, k) - sin(k * PI) * h, nod: lerp(0.1, 1.35, k), bow: 0, curl: 0, shut: -1, gape: 0.7 * sin(k * PI) }; if (d && k < 0.3) q.dir = -1; sock(p, q, PAIR, 7); }
+  const x0 = 148, x1 = 372, jump = seg(b, 4.5, 4.95), lie = b < 5.06, roll = soft(b, 5.2, 5.98), done = b >= 6.0;
+  if (jump <= 0) { for (const o of [L, R]) { p.oval(o.x, o.y + 5, 34, 8); c.fillStyle = SHADOW; c.fill(); } if (b > 2.98 && b < 4.1) heart(p, L, R, 256); else { see(sock(p, L, PAIR, 7)); see(sock(p, R, PAIR, 7)); } }
+  else if (lie) {
+    // Up, over, and down on top of each other. They land as socks, and only then are they flat.
+    p.oval((x0 + x1) / 2, G + 3, lerp(60, 130, jump), 8); c.fillStyle = SHADOW; c.fill(); if (jump >= 1) { c.translate(0, G); c.scale(1.05, 0.56); c.translate(-12, -G); }
+    for (const [o, d, h] of [[L, 0, 96], [R, 1, 128]] as const) { const k = jump, q: Sock = { ...o, dir: 1, leg: 1.2, fat: 0.95, foot: 1, turn: lerp(d ? -0.2 : 0.2, 1.5, soft(k, 0.1, 0.9)), x: lerp(o.x, x0 + 14, k), y: lerp(o.y, G - 20 - d * 44, k) - sin(k * PI) * h, nod: lerp(0.1, 1.35, k), bow: 0, curl: 0, shut: -1, gape: 0.7 * sin(k * PI) }; if (d && k < 0.3) q.dir = -1; see(sock(p, q, PAIR, 7)); }
   } else if (!done) {
     p.oval((x0 + x1) / 2 - 40 * roll, G + 3, 126 - 60 * roll, 8); c.fillStyle = SHADOW; c.fill();
-    const xr = lerp(x1, x0 + 44, roll), r = lerp(15, 52, Math.sqrt(roll)), puff = sway(b, 5.0, 5, 2, 3);
-    if (roll < 0.97) flat(p, x0, xr, G - puff * 0, x1 - x0, 26 * soft(b, 5.7, 5.98));
+    const xr = lerp(x1, x0 + 44, roll), r = lerp(15, 52, Math.sqrt(roll));
+    if (roll < 0.97) flat(p, x0, xr, G, x1 - x0, 26 * soft(b, 5.7, 5.98) + 9 * (1 - soft(b, 5.0, 5.3)));
     if (roll > 0.02) {
       // The roll: around and around, stripes and all.
       const a = -roll * PI * 5.2, X = xr + 4, Y = G - r; p.oval(X, Y, r, r); c.fillStyle = p.of('sock'); c.fill(); c.save(); p.oval(X, Y, r, r); c.clip(); for (let i = 0; i < 3; i++) { c.beginPath(); c.moveTo(X, Y); c.arc(X, Y, r + 4, a + i * 2.1, a + i * 2.1 + 0.85); c.closePath(); c.fillStyle = p.of('red'); c.fill(); } c.restore();
@@ -105,7 +107,7 @@ export function together(p: Pen, b: number) {
     p.oval(x, G + 3, 62 * (1 - up / 400), 9); c.fillStyle = SHADOW; c.fill();
     ball(p, x, G - 57 - up + (1 - 1 / q) * 34, 58, { sx: q, sy: 1 / q, turn: 0.06 * sway(b, 6.1, 1, 0.8, 1) + (x - 256) * 0.012, cuff: fwip, shut: b < 6.75 ? -1 : (b > 7.25 && b < 7.4) || hop > 0 ? (hop > 0 ? -1 : 1) : 0 });
   }
-  lint(p, b + 16, 8, 2.1, 500, [[170, 320], [340, 320], [256, 400]]);
+  lint(p, b + 16, 8, 2.1, 500, seen);
 }
 
 /** Three times, then the needle. */
@@ -114,8 +116,9 @@ export function finish(p: Pen, b: number) {
   const { c } = p;
   p.put(navy(p));
   const floorY = 400, r = 58, hits = [0.98, 1.98, 2.62], hop = (t0: number, t1: number, h: number) => { const k = seg(b, t0, t1); return k > 0 && k < 1 ? 4 * h * k * (1 - k) : 0; };
-  // In from the roll, up, down; lower; lower still.
-  const y = floorY - (b < hits[0] ? 176 * (1 - (max(0, (b + 0.02)) / 1) ** 2 * 0 - 0) * max(0, 4 * ((b + 0.02) / 2 + 0.5) * (1 - ((b + 0.02) / 2 + 0.5))) : hop(hits[0], hits[1], 122) + hop(hits[1], hits[2], 54)), sq = 1 + hits.reduce((s, t, i) => s + (b >= t ? 0.3 / (i * 0.7 + 1) * Math.exp(-(b - t) * 9) : 0), 0) + (b > 2.6 ? sway(b, 2.62, 0.05, 1.6, 1.8) : 0);
+  // In from the roll, up, down; lower; lower still. Long while it flies, flat when it lands.
+  const n = hits.findIndex((t) => b < t), from = n < 0 ? 0 : [-1.02, ...hits][n], u = n < 0 ? 0 : (b - from) / (hits[n] - from), high = n < 0 ? 0 : [176, 122, 54][n], y = floorY - 4 * high * u * (1 - u);
+  const sq = 1 + hits.reduce((s, t, i) => s + (b >= t ? 0.32 / (i * 0.6 + 1) * Math.exp(-(b - t) * 9) : 0), 0) + (b > 2.6 ? sway(b, 2.62, 0.05, 1.6, 1.8) : 0) - (high / 1000) * Math.abs(1 - 2 * u) * (u < 0.5 ? soft(u, 0.1, 0.3) : 1);
   const k = seg(b, 2.75, 6.0), prick = 6.42, jump = b > prick ? hop(prick, prick + 0.62, 96) : 0, fear = sway(b, prick, 0.24, 2.2, 2.4), sq2 = b > prick + 0.62 ? 1 + 0.24 * Math.exp(-(b - prick - 0.62) * 7) : 1;
   const [sx, sy] = b > 2.6 ? sew(p, END, k, 8) : [0, 0], a = -0.98 + 2.0 * k;
   // The needle: along the seam, then down, to finish off the thread. It does not look where it goes.

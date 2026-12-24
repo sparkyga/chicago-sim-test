@@ -1,5 +1,5 @@
 import { act, button, cos, type Fabric, folds, INK, leap, lerp, max, min, type Pen, PI, type Q, rnd, seg, sin, snap, soft, sway } from './cloth';
-import { look, type Sock, sock, SOCK_AT_REST } from './cast';
+import { faced, look, type Sock, sock, SOCK_AT_REST } from './cast';
 import { thread } from './props';
 
 /** Turns 9 to 11: under the shirts. Mittens swim in pairs, and something in long johns comes by. */
@@ -45,10 +45,11 @@ export function mittens(p: Pen, b: number) {
   const q = act<Sock>(b, { ...o, nod: 0.85, curl: 0.3, turn: 0.16 }, [[1.0, { nod: 0.1, turn: 0 }, 0.8, 'soft'], [2.0, { dir: -1, nod: -0.05 }, 0.2, 'even'], [5.55, { dir: 1, nod: -0.3 }, 0.4, 'soft']]);
   // The big pair crosses from the left, and his head goes with them. Then two small ones, in a hurry.
   const x1 = -150 + (b - 1.6) * 196, y1 = 158 + 10 * sin(b * 1.4), x2 = -90 + (b - 4.3) * 262, y2 = 440 + 8 * sin(b * 3);
-  if (b > 1.95 && b < 4.7) { q.dir = x1 < q.x ? -1 : 1; q.nod = 0.5 + 0.5 * max(0, 1 - Math.abs(x1 - q.x) / 190); q.curl = 0.25; }
-  if (b >= 4.7 && b < 5.6) { q.dir = x2 < q.x ? -1 : 1; q.nod = x2 < q.x - 60 ? -0.35 : -0.75; q.curl = -0.2; }
-  if (b >= 5.6) { const k = act(b, { dir: q.dir, nod: q.nod, face: 0, lean: q.lean, bow: q.bow, shut: 0, curl: q.curl, foot: 1 }, [[5.7, { dir: 1, nod: 0.05, curl: 0.2, lean: 0.12, foot: 1.12 }, 0.4], [6.75, { foot: 1, lean: 0 }, 0.4, 'soft'], [7.0, { nod: -0.95, bow: 0.34, curl: -0.4, shut: 0.45 }, 0.6, 'soft']]); Object.assign(q, k); }
-  q.dir = q.dir < 0 ? -1 : 1; q.ex = 3 * sin(b * 2.2); q.ey = -2 + 2 * cos(b * 1.7);
+  const over = (x: number, wide: number) => max(-1, min(1, (x - q.x) / wide));
+  if (b > 2.2 && b < 4.7) { q.dir = over(x1, 16); q.nod = 0.5 + 0.5 * max(0, 1 - Math.abs(x1 - q.x) / 190); q.curl = 0.25; }
+  if (b >= 4.7 && b < 5.6) { q.dir = b < 4.83 ? 0 : over(x2, 22); q.nod = x2 < q.x - 60 ? -0.35 : -0.75; q.curl = -0.2; }
+  if (b >= 5.6) { const k = act(b, { dir: 1, nod: q.nod, face: 0, lean: q.lean, bow: q.bow, shut: 0, curl: q.curl, foot: 1 }, [[5.7, { nod: 0.05, curl: 0.2, lean: 0.12, foot: 1.12 }, 0.4], [6.75, { foot: 1, lean: 0 }, 0.4, 'soft'], [7.0, { nod: -0.95, bow: 0.34, curl: -0.4, shut: 0.45 }, 0.6, 'soft']]); Object.assign(q, k); }
+  faced(q); q.ex = 3 * sin(b * 2.2); q.ey = -2 + 2 * cos(b * 1.7);
   couple(p, x1, y1, 0.98, b, 'orange', 'yellow', 1, 0.8);
   // The place beside him, as wide as a sock.
   sock(p, q, undefined, 7);
@@ -107,7 +108,7 @@ export function passing(p: Pen, b: number) {
   whale(p, front + 286 * s, lerp(178, 206, near), s, b * 1.5);
   const base: Sock = { ...SOCK_AT_REST, s: 0.92, x: 196, y: 446 + 5 * sin(b * 1.3), ...drift(b), dir: 1, nod: -0.95, bow: 0.34, curl: -0.4, shut: 0.45 };
   const o = act<Sock>(b, base, [[0.75, { nod: 0.45, shut: 0, bow: 0, curl: 0.2 }, 0.25], [1.5, { leg: 1.22, nod: 0.6 }, 0.2, 'snap'], [1.85, { leg: 0.94, nod: 0.7 }, 0.3], [2.9, { dir: -1, nod: 0.6 }, 0.16, 'even'], [3.7, { dir: 1, nod: 1.05, leg: 0.85, curl: 0.3 }, 0.3, 'even'], [5.2, { nod: 0.75, leg: 0.94 }, 0.5, 'soft'], [6.5, { face: 1, nod: 0, curl: 0 }, 0.2, 'even'], [7.35, { face: 0, nod: 0.5 }, 0.2, 'even']]);
-  o.dir = o.dir < 0 ? -1 : 1; o.shut = b > 6.85 && b < 7.0 ? 1 : o.shut; o.ex = sway(b, 1.5, 7, 1.3, 1); sock(p, o, undefined, 7.2);
+  faced(o); o.shut = b > 6.85 && b < 7.0 ? 1 : o.shut; o.ex = sway(b, 1.5, 7, 1.3, 1); sock(p, o, undefined, 7.2);
 }
 
 /** Two buttons look at him. Then they come undone. */
