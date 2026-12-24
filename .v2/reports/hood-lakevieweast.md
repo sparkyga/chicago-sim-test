@@ -34,7 +34,7 @@ Two tools came out of it: `.v2/bin/street` (360-degree street photos of 2022, ai
 | About 45 single houses on Newport, Clifton, Racine, Wolfram, George, Barry, Aldine, Melrose, Kenmore, Cornelia | photos with the address | pages | 3 | 6 to 7 |
 
 Not done, because no photo was found: the police station at 850 W Addison, North Side Baptist Church, the mosque on Roscoe Street, Warren Barr, Lakeview Landing. They stay with the rules.
-Not checked by a player: whether one can get out of every new yard. All fences have gates or open ends.
+Getting out: the sweep over the whole map (`sweep.mjs`, phases scan, flood, try, sum, 19:24 to 19:38 UTC) found no place in this part that a player cannot leave. Its phase `gaps` (cracks narrower than half a metre) was not run.
 
 ## Lines for LOG.md
 
