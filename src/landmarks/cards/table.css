@@ -8,5 +8,5 @@ body.attable .hud:has(.ask:not([hidden])) .ride { visibility: hidden; }
 body.attable .hud:has(.ask:not([hidden])) .notes { display: none; }
 body.attable .note { text-align: left; }
 @media (orientation: landscape) { body.attable.is-touch .hud:not(:has(.ask:not([hidden]))) .mid { left: calc(12px + env(safe-area-inset-left)); right: auto; bottom: calc(12px + env(safe-area-inset-bottom)); width: min(200px, 21vw); margin: 0; justify-items: start; } }
-@media (orientation: landscape) { body.attable.is-touch .hud:has(.ask:not([hidden])) .mid { left: 44vw; right: calc(16px + env(safe-area-inset-right)); } body.attable.is-touch .ask { width: 100%; } }
+@media (orientation: landscape) { body.attable.is-touch .hud:has(.ask:not([hidden])) .mid { left: auto; right: calc(16px + env(safe-area-inset-right)); width: min(420px, 52vw); max-width: none; margin: 0; transform-origin: 100% 100%; transform: none; } body.attable.is-touch .ask { width: 100%; } }
 @media (orientation: portrait) { body.attable .note { text-align: center; } body.attable.is-touch .hud:not(:has(.ask:not([hidden]))) .mid { right: 14px; bottom: calc(196px + env(safe-area-inset-bottom)); } }

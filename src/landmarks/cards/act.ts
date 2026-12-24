@@ -117,7 +117,7 @@ export class Evening {
     const w = this.want, shot = this.side ? (K.shot === 'table' ? 'face' : 'table') : K.shot, [a, p] = this.glance(dt, yaw); place(shot, w, cam.fov, cam.aspect); const jump = this.cuts !== K.cut; this.cuts = K.cut;
     if (jump) { this.eye.copy(w.eye); this.aim.copy(w.to); } else { const k = 1 - exp(-(shot === 'wall' ? 5 : 3.4) * dt); this.eye.lerp(w.eye, k); this.aim.lerp(w.to, k); }
     // What matters stands beside the question, or over the words, and not in the middle.
-    const h = Math.tan((cam.fov * PI) / 360), wide = cam.aspect > 1.9, tall = cam.aspect < 0.8, [ox, oy] = shot === 'stuck' ? (wide ? [-0.54, 0.02] : tall ? [0, 0.42] : [0, 0.27]) : shot === 'table' || shot === 'palm' ? (tall ? [0, 0.16] : [0, 0]) : shot === 'mine' ? [0, 0.12] : [0, 0], k = 1 - exp(-4 * dt); if (jump) this.off = [ox, oy]; else this.off = [this.off[0] + (ox - this.off[0]) * k, this.off[1] + (oy - this.off[1]) * k];
+    const h = Math.tan((cam.fov * PI) / 360), wide = cam.aspect > 1.9, tall = cam.aspect < 0.8, [ox, oy] = shot === 'stuck' ? (wide ? [-0.54, 0.02] : tall ? [0, 0.42] : [0, 0.36]) : shot === 'table' ? [0, tall ? 0.25 : wide ? 0.03 : 0.13] : shot === 'palm' ? [0, tall ? 0.16 : 0] : shot === 'mine' ? [0, 0.12] : [0, 0], k = 1 - exp(-4 * dt); if (jump) this.off = [ox, oy]; else this.off = [this.off[0] + (ox - this.off[0]) * k, this.off[1] + (oy - this.off[1]) * k];
     const e = this.world(this.from.copy(this.eye)), t = this.world(w.to.copy(this.aim)); cam.position.copy(e); const dx = t.x - e.x, dy = t.y - e.y, dz = t.z - e.z; cam.rotation.set(Math.atan2(dy, hypot(dx, dz)) + p - Math.atan(h * this.off[1]), Math.atan2(-dx, -dz) + a + Math.atan(h * cam.aspect * this.off[0]), 0, 'YXZ');
   }
   private off: [number, number] = [0, 0];
@@ -184,7 +184,7 @@ export class Evening {
         since += dt; if (I.hit('KeyE')) { I.eat('KeyE'); this.stand(); return; }
         P.yaw = yaw + clamp(atan(P.yaw - yaw), -0.6, 0.6); P.pitch = clamp(P.pitch, -0.5, 0.55); const [mx, my] = I.move(); if (!I.held('ArrowLeft', 'ArrowRight')) P.yaw -= mx * 0.8 * dt; else P.yaw += ((I.held('ArrowLeft') ? 1 : 0) - (I.held('ArrowRight') ? 1 : 0)) * 0.8 * dt; P.pitch += my * 0.6 * dt;
         if (st === 'card') { if (I.hit('Space')) { I.eat('Space'); again(); } arc.hide(); return; }
-        if (st !== 'fly') left = max(0, left - dt); this.act!.note = `${min(ROUND.throws, rows.length + 1)} of ${ROUND.throws}   ${Math.ceil(left)} s`;
+        if (st !== 'fly') left = max(0, left - dt); this.act!.note = `${min(ROUND.throws, rows.length + 1)} of ${ROUND.throws}, ${Math.ceil(left)} s`;
         if (st === 'aim') { grip(); if (I.hit('Space')) { I.eat('Space'); st = 'hold'; held = I.late('Space'); } else if (left <= 0) { finish(); return; } }
         else if (st === 'hold') { grip(); if (I.slipped('Space')) { st = 'aim'; } else if (!I.held('Space')) { held = max(0, held - I.late('Space')); if (held < 0.08) st = 'aim'; else { power = strength(held); st = 'swing'; since = 0; } } else { held += dt; if (left <= 0) { power = strength(held); st = 'swing'; since = 0; } } if (st === 'hold') power = strength(held); }
         else if (st === 'swing') { grip(); if (since > 0.17) { st = 'fly'; wrong = rows.length; launch(); } }
