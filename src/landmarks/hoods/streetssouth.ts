@@ -605,19 +605,19 @@ const OPEN = [[-2404.07, 1068.64, -2420.47, 1069.05], [-2214.98, 1136.45, -2220.
 export function streetssouth(g: Game) {
   // The map has a tree before every second house. The fronts one comes to see stay in sight.
   for (const [ax, az, bx, bz] of OPEN) { const l = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / l, uz = (bz - az) / l, q = (x: number, z: number, d: number, e: number): [number, number] => [x - uz * d + ux * e, z + ux * d + uz * e]; g.world.clearing([q(ax, az, 0.5, -2.5), q(bx, bz, 0.5, 2.5), q(bx, bz, 8, 2.5), q(ax, az, 8, -2.5)], { furniture: false, cars: false }); }
-  quarter(g, 'milwaukeeave', -1980, 1330, [
-    ['northbaths', -2412, 1068, 230, baths], ['damencorner', -2270, 1032, 220, tavern], ['damen1623', -2267, 973, 190, n1623], ['damen1560', -2288, 1110, 200, n1560d], ['damen1542', -2287, 1156, 200, schulz], ['avenuewalls', -1966, 1362, 200, signs],
-    ['milwaukee1560', -2218, 1133, 200, n1560],
-    ['milwaukee1500', -2145, 1190, 230, gas, n1524, n1540, n1550, n1521, bell],
-    ['milwaukee1450', -2017, 1300, 230, n1462, n1474, n1478, n1459, n1463, n1467, n1439, n1431],
-    ['milwaukee1380', -1843, 1428, 200, n1391, n1389], ['milwaukee1360', -1790, 1500, 180, n1360],
-    ['milwaukee1310', -1668, 1590, 220, n1323, n1308], ['milwaukee1280', -1600, 1665, 230, moeller, palatine], ['milwaukee1336', -1732, 1562, 220, iverson], ['milwaukee1285', -1594, 1642, 240, wieboldt], ['milwaukee1330', -1703, 1548, 220, krause],
+  quarter(g, 'ss:milwaukeeave', -1980, 1330, [
+    ['ss:northbaths', -2412, 1068, 230, baths], ['ss:damencorner', -2270, 1032, 220, tavern], ['ss:damen1623', -2267, 973, 190, n1623], ['ss:damen1560', -2288, 1110, 200, n1560d], ['ss:damen1542', -2287, 1156, 200, schulz], ['ss:avenuewalls', -1966, 1362, 200, signs],
+    ['ss:milwaukee1560', -2218, 1133, 200, n1560],
+    ['ss:milwaukee1500', -2145, 1190, 230, gas, n1524, n1540, n1550, n1521, bell],
+    ['ss:milwaukee1450', -2017, 1300, 230, n1462, n1474, n1478, n1459, n1463, n1467, n1439, n1431],
+    ['ss:milwaukee1380', -1843, 1428, 200, n1391, n1389], ['ss:milwaukee1360', -1790, 1500, 180, n1360],
+    ['ss:milwaukee1310', -1668, 1590, 220, n1323, n1308], ['ss:milwaukee1280', -1600, 1665, 230, moeller, palatine], ['ss:milwaukee1336', -1732, 1562, 220, iverson], ['ss:milwaukee1285', -1594, 1642, 240, wieboldt], ['ss:milwaukee1330', -1703, 1548, 220, krause],
   ]);
-  group(g, 'orchard2256', 299, -390, 200, orchard);
-  group(g, 'divisionwood', -1842, 1880, 220, wood);
-  group(g, 'north853', -38, 1022, 180, arrow);
-  group(g, 'clark2350', 809, -556, 200, n2350);
-  quarter(g, 'polishtriangle', -1438, 1722, [['ashland1229', -1437, 1735, 220, bank1229], ['ashland1239', -1438, 1714, 220, n1237, n1239]]);
-  quarter(g, 'divisioneast', 1800, 1780, [['dearborn1201', 1692, 1760, 220, dearborn], ['division49e', 1929, 1791, 190, rowEast], ['division29e', 1864, 1792, 200, rowStone]]);
-  quarter(g, 'lincolnclark', 1140, 250, [['lincoln1853', 1172, 396, 200, wedge], ['clark2024', 1098, 93, 200, studios], ['clark2105', 1060, -50, 200, silsbee], ['clark1908', 1208, 335, 200, clark1908]]);
+  group(g, 'ss:orchard2256', 299, -390, 200, orchard);
+  group(g, 'ss:divisionwood', -1842, 1880, 220, wood);
+  group(g, 'ss:north853', -38, 1022, 180, arrow);
+  group(g, 'ss:clark2350', 809, -556, 200, n2350);
+  quarter(g, 'ss:polishtriangle', -1438, 1722, [['ss:ashland1229', -1437, 1735, 220, bank1229], ['ss:ashland1239', -1438, 1714, 220, n1237, n1239]]);
+  quarter(g, 'ss:divisioneast', 1800, 1780, [['ss:dearborn1201', 1692, 1760, 220, dearborn], ['ss:division49e', 1929, 1791, 190, rowEast], ['ss:division29e', 1864, 1792, 200, rowStone]]);
+  quarter(g, 'ss:lincolnclark', 1140, 250, [['ss:lincoln1853', 1172, 396, 200, wedge], ['ss:clark2024', 1098, 93, 200, studios], ['ss:clark2105', 1060, -50, 200, silsbee], ['ss:clark1908', 1208, 335, 200, clark1908]]);
 }
