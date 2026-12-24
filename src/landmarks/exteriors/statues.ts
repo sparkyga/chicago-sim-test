@@ -12,30 +12,6 @@ export const cut = (p: Place, t: string, w: number, h: number, x: number, y: num
 /** Someone in the saddle of a horse of size `hk`. */
 function rider(p: Place, hk: number, k: number, o: Partial<Pose>, d: Dress) { const h = (1.6 * hk) / k; person(p.draw, { k, hips: [-0.02, h, 0], chest: [0.02, h + 0.49, 0], rf: [0.22, h - 0.8, 0.36], lf: [0.22, h - 0.8, -0.36], rk: [1, 0.2, 0.7], lk: [1, 0.2, -0.7], ...o }, d); }
 
-export function lincoln(k: Kit) {
-  const p = k.at(1638, 818.5, -Math.PI / 2), D = p.draw;
-  // Wide steps and a curved bench by the same architect.
-  p.box(0.4, 0.12, 0, 9, 0.5, 11, 0xc4bdad, M.CONCRETE, 'b');
-  plinth(p, 0, 0, 2.9, 3.6, 1.35, 0xb9b1a2);
-  cut(p, 'LINCOLN', 2.2, 0.36, 1.82, 0.72, 0, '#b9b1a2');
-  const R = 7.6, N = 16;
-  for (let i = 0; i < N; i++) {
-    const a = Math.PI * (0.62 + (0.76 * (i + 0.5)) / N), x = 2.2 + Math.cos(a) * R, z = Math.sin(a) * R, l = (Math.PI * 0.76 * R) / N + 0.06, t = a, c = Math.cos(t), s = Math.sin(t);
-    p.frame(x, 0.35, z, -t);
-    D.box(0, 0.22, 0, 0.62, 0.46, l, LIME, M.STONE, 'b'); D.box(0.34, 0.5, 0, 0.2, 1.1, l, LIME, M.STONE, 'b'); D.box(0.34, 1.08, 0, 0.3, 0.1, l + 0.02, 0xdad1bd, M.CONCRETE);
-    p.frame();
-    const q = (u: number, v: number): [number, number] => [x + c * u - s * v, z + s * u + c * v];
-    p.block([q(-0.3, -l / 2), q(-0.3, l / 2), q(0.45, l / 2), q(0.45, -l / 2)], 0, 0.8); p.block([q(0.22, -l / 2), q(0.22, l / 2), q(0.45, l / 2), q(0.45, -l / 2)], 0.8, 1.5);
-  }
-  for (const s of [1, -1]) { const a = Math.PI * (1 + s * 0.38), x = 2.2 + Math.cos(a) * R, z = Math.sin(a) * R; D.ball(x, 1.62, z, 0.42, 0.42, 0.42, 12, BRONZE, G); p.column(x, z, 0.2, 1.3, 0.5, LIME, M.STONE); p.post(x, z, 0.42, 1, 2.1); }
-  p.frame(0.35, 1.35, 0);
-  person(D, { k: 2.05, chest: [0.03, 1.46, 0], look: [0.05, 0.42], rh: [-0.2, 0.98, 0.09], re: [-0.6, 0, 1], lh: [0.16, 1.32, -0.05], le: [0, -0.5, -1], lf: [0.2, 0, -0.1], rf: [-0.04, 0, 0.11] }, { ...metal(BRONZE), hem: 0.6, flare: 1.02, beard: true });
-  // The chair he has just left.
-  p.frame(-0.95, 1.35, 0);
-  D.box(0, 0.5, 0, 1.0, 0.2, 1.3, BRONZE, G); D.box(-0.42, 1.3, 0, 0.2, 1.5, 1.3, BRONZE, G); for (const s of [1, -1]) { D.box(0, 0.45, s * 0.6, 1.0, 0.9, 0.12, BRONZE, G); D.box(0.02, 0.95, s * 0.62, 1.0, 0.12, 0.2, BRONZE, G); }
-  D.ball(-0.42, 2.12, 0, 0.14, 0.24, 0.34, 8, BRONZE, G);
-}
-
 export function fountainGirl(k: Kit) {
   const p = k.at(1707.1, 870.3, -0.96), D = p.draw;
   D.cyl(0, 0, -0.2, 0.12, 1.5, 1.45, 20, 0xb7afa0, M.CONCRETE);
