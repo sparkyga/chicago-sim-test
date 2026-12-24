@@ -72,7 +72,10 @@ export function steeples() {
     S.box(x, 23, 0, 9.8, 30, 9.8, st, ST, 'tb'); S.box(x, 38.2, 0, 10.8, 0.8, 10.8, 0xcac4b4, CUT);
     for (const i of [1, -1]) for (const j of [1, -1]) { S.box(x + i * 4.3, 39.6, j * 4.3, 1.6, 4, 1.6, st, ST, 'b'); square(S, x + i * 4.3, j * 4.3, 41.6, 48.5, 0.95, 0.04, 0xcac4b4, CUT); }
     for (const t of [0, 1, 2, 3]) { const c = Math.cos(t * Q), s = Math.sin(t * Q); pitched(S, [x + c * 4.8, s * 4.8], [x + c * 1.5, s * 1.5], 2.9, 38.6, 45.6, st, ST); }
-    stage(S, x, 0, 38.6, 65, 4.8, 0.14, 8, SLATE, ROOF, { turn: Math.PI / 8 }); cross(S, x, 0, 65, 3.4, 0xc9a24a, G, Q);
+    // The spire is of copper gone green: a wide skirt, a ring of small gables a third of the way up, and knobs below the cross.
+    const gr = 0x7fa893; stage(S, x, 0, 38.6, 49.5, 4.8, 2.35, 8, gr, G, { turn: Math.PI / 8 }); stage(S, x, 0, 49.3, 50.0, 2.75, 2.6, 8, 0x6b9480, G, { turn: Math.PI / 8 }); stage(S, x, 0, 50, 64.6, 2.2, 0.32, 8, gr, G, { turn: Math.PI / 8 });
+    for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2, c = Math.cos(a), s = Math.sin(a), f = 2.5; S.quad([x + c * f + s * 0.8, 49.9, s * f - c * 0.8], [x + c * f - s * 0.8, 49.9, s * f + c * 0.8], [x + c * 2.1, 52.4, s * 2.1], [x + c * 2.1, 52.4, s * 2.1], 0x6b9480, G, true); S.beam([x + c * 2.15, 52.2, s * 2.15], [x + c * 2.15, 53.2, s * 2.15], 0.12, 0x6b9480, G); }
+    for (const [h, q] of [[60.2, 0.95], [61.7, 0.8], [63.2, 0.65], [64.6, 0.55]]) for (let i = 0; i < 4; i++) { const a = i * Q; S.ball(x + Math.cos(a) * q, h, Math.sin(a) * q, 0.24, 0.3, 0.24, 6, 0x6b9480, G); } cross(S, x, 0, 64.6, 3.8, 0xc9a24a, G, Q);
   }
   at('kostka');
   { // Two towers. The south one lost its cupola to lightning.

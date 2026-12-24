@@ -14,7 +14,7 @@ import * as T from './signs';
 /** Street corner of the lot nearest the taller building next door; local +x points at Clark Street, +z runs south.
  *  y is the floor inside. The building's outline comes from the 2017 laser scan: 11.5 by 7.9 m. */
 export const AT = { x: 520.27, y: 7.7, z: -1124.32, a: 0.33556 };
-const RED = 0xb9271b, YEL = 0xf1c232, STEEL = 0xb4babd, DARK = 0x3b3f42, TABLE = 0xb8322a;
+const RED = 0xb9271b, WALL = 0x9a8072, SEAM = 0x54443c, TRIM = 0x2e2825, STEEL = 0xb4babd, DARK = 0x3b3f42, TABLE = 0xb8322a;
 const N = -9.8, S0 = -1.9, BACK = -8.4, TH = 0.25, ROOF = 2.92, CEIL = 2.6;
 
 /** Tables: local x, z and turn. The first two stand in front, with room between them for the window, the others in the yard behind. */
@@ -24,7 +24,7 @@ export const seats = () => TABLES.flatMap(([x, z, a]) => picnicSeats(x, z, a));
 
 export function stand(g: Game): Built {
   const B = builder(), D = B.draw, lit = new Prints(1536, 1024), dull = new Prints(1024, 1400), pane = new Shape();
-  const base = { h: RED, m: M.TILE }, brick = { h: YEL, m: M.BRICK }, inner = { h: 0xf0ead9, m: M.TILE };
+  const base = { h: 0x877064, m: M.BRICK }, brick = { h: WALL, m: M.BRICK }, inner = { h: 0xf0ead9, m: M.TILE };
 
   // Front wall: door, a window onto the room, and the window you order through. u runs north from the south corner.
   const door = { u0: 0.5, u1: 1.55, v0: -0.4, v1: 2.12 }, view = { u0: 2.0, u1: 4.05, v0: 0.92, v1: 2.12 }, order = { u0: 4.75, u1: 7.4, v0: 1.04, v1: 2.12 };
@@ -33,11 +33,11 @@ export function stand(g: Game): Built {
   const north = shell(B, [0, N], [BACK, N], -0.45, ROOF, TH, brick, inner, [], { low: 0, top: CEIL }).out;
   shell(B, [BACK, N], [BACK, S0], -0.45, ROOF, TH, null, inner, [], { low: 0, top: CEIL });
   const south = shell(B, [BACK, S0], [0, S0], -0.45, ROOF, TH, brick, inner, [side], { edge: { h: 0xe8dcc0 }, low: 0, top: CEIL }).out;
-  // Red tiled foot, a little proud of the wall.
-  F.bar(0, -0.45, door.u0, 0.8, 0, 0.03, base.h, base.m); F.bar(door.u1, -0.45, 7.9, 0.8, 0, 0.03, base.h, base.m); F.bar(door.u1, 0.8, 7.9, 0.86, 0, 0.05, 0xe9dcc0);
+  // A course of darker brick at the foot.
+  F.bar(0, -0.45, door.u0, 0.8, 0, 0.03, base.h, base.m); F.bar(door.u1, -0.45, 7.9, 0.8, 0, 0.03, base.h, base.m); F.bar(door.u1, 0.8, 7.9, 0.86, 0, 0.05, 0xb9a898);
   north.bar(0, -0.45, 8.4, 0.8, 0, 0.03, base.h, base.m); south.bar(0, -0.45, 8.4, 0.8, 0, 0.03, base.h, base.m);
   // Frames and glass. `bar` has no back, and these are seen from inside as well.
-  const both = (f: Face, u0: number, v0: number, u1: number, v1: number, d0: number, d1: number) => { f.bar(u0, v0, u1, v1, d0, d1, RED); f.back(u0, v0, u1, v1, d0, RED); };
+  const both = (f: Face, u0: number, v0: number, u1: number, v1: number, d0: number, d1: number) => { f.bar(u0, v0, u1, v1, d0, d1, TRIM); f.back(u0, v0, u1, v1, d0, TRIM); };
   for (const [f, o, mull] of [[F, view, 2], [F, order, 0], [south, side, 2]] as const) {
     const w = 0.07;
     both(f, o.u0 - w, o.v0 - w, o.u1 + w, o.v0 + 0.02, -0.1, 0.045); both(f, o.u0 - w, o.v1 - 0.02, o.u1 + w, o.v1 + w, -0.1, 0.045); both(f, o.u0 - w, o.v0, o.u0 + 0.02, o.v1, -0.1, 0.045); both(f, o.u1 - 0.02, o.v0, o.u1 + w, o.v1, -0.1, 0.045);
@@ -48,38 +48,44 @@ export function stand(g: Game): Built {
   new Face(pane, F.x, F.y, F.z, F.rx, F.rz).rect(6.35, order.v0, order.u1, order.v1, -0.12, 0xffffff); both(F, 6.31, order.v0, 6.36, order.v1, -0.15, -0.09);
   // Door frame, and the leaf folded back against the inside of the south wall.
   both(F, door.u0 - 0.07, 0, door.u0 + 0.02, 2.19, -0.12, 0.045); both(F, door.u1 - 0.02, 0, door.u1 + 0.07, 2.19, -0.12, 0.045); both(F, door.u0, 2.1, door.u1, 2.19, -0.12, 0.045);
-  D.box(-0.8, 1.05, S0 - 0.33, 1.02, 2.06, 0.045, RED); D.box(-0.8, 1.45, S0 - 0.357, 0.66, 0.85, 0.012, 0x32414a, M.GLASS); D.box(-1.2, 1.02, S0 - 0.39, 0.03, 0.26, 0.05, STEEL);
+  D.box(-0.8, 1.05, S0 - 0.33, 1.02, 2.06, 0.045, TRIM); D.box(-0.8, 1.45, S0 - 0.357, 0.66, 0.85, 0.012, 0x32414a, M.GLASS); D.box(-1.2, 1.02, S0 - 0.39, 0.03, 0.26, 0.05, STEEL);
   // Shelf under the order window and a step at the door.
   D.box(0.2, 1.0, -7.98, 0.42, 0.05, 2.75, STEEL); B.block([[0, -9.35], [0.4, -9.35], [0.4, -6.6], [0, -6.6]], 0.85, 1.05);
   for (const z of [-6.8, -9.15]) D.beam([0.05, 0.72, z], [0.36, 0.97, z], 0.035, DARK);
   B.floor(-0.02, -3.6, 0.7, -2.25, -0.09, 0xb5ada0, M.CONCRETE, 0.3);
 
-  // Yellow band with the name, red coping.
-  F.bar(-0.06, 2.34, 7.96, 3.32, 0, 0.14, YEL); F.bar(-0.1, 3.32, 8.0, 3.4, -0.3, 0.18, RED); F.bar(-0.06, 2.92, 7.96, 3.32, -0.26, 0, YEL, 0, 'fb'); F.back(-0.06, 2.92, 7.96, 3.32, -0.26, YEL); F.back(-0.1, 3.32, 8.0, 3.4, -0.3, RED);
-  F.back(-0.06, 2.34, 7.96, 2.92, 0, YEL);
-  B.block([[-0.26, N - 0.06], [0.14, N - 0.06], [0.14, S0 + 0.06], [-0.26, S0 + 0.06]], 2.4, 3.4);
-  lit.on(F, lit.paint(1500, 180, T.band), 0, 2.38, 7.9, 3.3, 0.165);
-  // Striped awning over the windows.
-  for (let i = 0, n = 13, u0 = 1.75, u1 = 7.72; i < n; i++) { const a = u0 + ((u1 - u0) * i) / n, b = u0 + ((u1 - u0) * (i + 1)) / n, c = i % 2 ? 0xf6efdc : RED; B.thin.quad(F.p(a, 2.1, 0.92), F.p(b, 2.1, 0.92), F.p(b, 2.33, 0.13), F.p(a, 2.33, 0.13), c, M.FABRIC); B.thin.quad(F.p(a, 1.96, 0.92), F.p(b, 1.96, 0.92), F.p(b, 2.1, 0.92), F.p(a, 2.1, 0.92), c, M.FABRIC); }
-  for (const u of [1.75, 7.72]) rod(D, [F.p(u, 2.09, 0.9), F.p(u, 2.05, 0.05)], 0.012, STEEL);
+  // Brown metal roof edge all round, leaning out over the windows, with a rib every step, and the lit yellow sign over the door.
+  F.bar(-0.06, 2.34, 7.96, 3.4, -0.26, 0, SEAM); F.back(-0.06, 2.34, 7.96, 3.4, -0.26, SEAM);
+  const lid = (f: Face, u0: number, u1: number, o0: number, o1: number) => {
+    const lo = 0.72, hi = 0.16, a = f.p(u0 - lo * o0, 2.36, lo), b = f.p(u1 + lo * o1, 2.36, lo), c = f.p(u1 + hi * o1, 3.42, hi), d = f.p(u0 - hi * o0, 3.42, hi);
+    B.thin.quad(a, b, c, d, SEAM, M.GLOSS); D.quad(f.p(u0, 2.36, 0), f.p(u1, 2.36, 0), b, a, 0x3c322d, 0, true); B.thin.quad(d, c, f.p(u1, 3.42, -0.05), f.p(u0, 3.42, -0.05), 0x3f342e);
+    for (let i = 0, n = Math.round((u1 - u0) / 0.52); i <= n; i++) { const u = u0 + ((u1 - u0) * i) / n; D.beam(f.p(u, 2.36, lo + 0.015), f.p(u, 3.42, hi + 0.015), 0.045, 0x483a33); }
+  };
+  lid(F, 0, 7.9, 1, 1); lid(north, 0, 8.4, 1, 0); lid(south, 0, 8.4, 0, 1);
+  B.block([[-0.26, N - 0.06], [0.6, N - 0.06], [0.6, S0 + 0.06], [-0.26, S0 + 0.06]], 2.36, 3.4);
+  F.bar(0.1, 2.3, 3.5, 3.36, 0.1, 0.78, 0x2a2422); lit.on(F, lit.paint(960, 280, T.band), 0.17, 2.36, 3.43, 3.3, 0.8);
+  // Tubes under the edge, and an amber lamp on the bricks beside every window.
+  for (const [u0, u1] of [[2.0, 4.05], [4.75, 7.4]]) F.bar(u0, 2.24, u1, 2.31, 0.24, 0.34, 0xf4f6ee, M.LIT, 'fb');
+  for (const u of [0.24, 1.78, 4.4, 7.68]) { F.bar(u - 0.09, 1.62, u + 0.09, 1.92, 0.02, 0.16, 0xffc25a, M.LAMP); F.bar(u - 0.11, 1.92, u + 0.11, 1.96, 0, 0.18, 0x3a2c1c); F.bar(u - 0.11, 1.58, u + 0.11, 1.62, 0, 0.18, 0x3a2c1c); }
 
   // Roof: a flat slab to stand on, with the hood stack, a cooler and ducts on it.
   const roof = (x0: number, x1: number, z0: number, z1: number, lo: number, hi: number, under = false) => { D.quad([x0, hi, z1], [x1, hi, z1], [x1, hi, z0], [x0, hi, z0], 0xc9c3b6, M.CONCRETE); if (under) D.quad([x0, lo, z0], [x1, lo, z0], [x1, lo, z1], [x0, lo, z1], 0xffffff); B.block([[x0, z0], [x1, z0], [x1, z1], [x0, z1]], lo, hi); };
   roof(BACK, 0, N, S0, CEIL, ROOF, true);
-  D.quad([BACK, 2.2, N], [BACK, 2.2, S0], [BACK, ROOF, S0], [BACK, ROOF, N], YEL, M.BRICK);
-  for (const [a, b, c, d] of [[BACK, N, 0, N + 0.16], [BACK, S0 - 0.16, 0, S0], [BACK, N, BACK + 0.16, S0]]) D.box((a + c) / 2, ROOF + 0.09, (b + d) / 2, Math.abs(c - a), 0.18, Math.abs(d - b), RED);
+  D.quad([BACK, 2.2, N], [BACK, 2.2, S0], [BACK, ROOF, S0], [BACK, ROOF, N], WALL, M.BRICK);
+  for (const [a, b, c, d] of [[BACK, N, 0, N + 0.16], [BACK, S0 - 0.16, 0, S0], [BACK, N, BACK + 0.16, S0]]) D.box((a + c) / 2, ROOF + 0.09, (b + d) / 2, Math.abs(c - a), 0.18, Math.abs(d - b), SEAM);
   // Store room behind, lower than the rest.
-  D.box((-11.5 + BACK) / 2, 0.9, (N + S0) / 2, 11.5 + BACK, 2.7, S0 - N, 0xd9b64a, M.BRICK, 'fbt'); roof(-11.5, BACK, N, S0, -0.45, 2.25);
+  D.box((-11.5 + BACK) / 2, 0.9, (N + S0) / 2, 11.5 + BACK, 2.7, S0 - N, 0x8f7769, M.BRICK, 'fbt'); roof(-11.5, BACK, N, S0, -0.45, 2.25);
   const rear = new Face(D, -11.5, 0, N, 0, 1);
   rear.bar(1.2, -0.15, 2.2, 1.95, 0, 0.03, 0x7a2a22); rear.bar(1.12, 1.95, 2.28, 2.03, 0, 0.06, 0xe9dcc0); D.box(-11.62, 1.75, N + 4.6, 0.24, 0.4, 0.9, 0x9ba2a5, M.LOUVER);
   D.cyl(-7.9, -6.0, ROOF, ROOF + 0.35, 0.5, 0.42, 10, 0x9ba2a5); B.column(-7.9, -6.0, ROOF + 0.3, ROOF + 2.0, 0.24, 0xa9b0b3, 0, 10); D.tube([[-7.9, ROOF + 2.0, -6.0], [-7.9, ROOF + 2.12, -6.0]], [0.38, 0.38], 10, 0x8d9497); D.cyl(-7.9, -6.0, ROOF + 2.12, ROOF + 2.34, 0.38, 0.05, 10, 0x8d9497);
   B.box(-4.4, ROOF + 0.5, -4.0, 1.9, 0.95, 1.3, 0xa7adaf, M.LOUVER); D.cyl(-4.4, -4.0, ROOF + 0.975, ROOF + 1.02, 0.5, 0.5, 14, 0x4a5053);
   D.box(-3.2, ROOF + 0.3, -7.4, 5.6, 0.42, 0.5, 0xb3b9bb); D.box(-6.0, ROOF + 0.3, -6.4, 0.5, 0.42, 2.4, 0xb3b9bb);
 
-  // Pole sign beside the sidewalk, readable from both ways along Clark.
-  B.column(3.35, -3.35, -0.5, 6.0, 0.075, DARK, 0, 10); D.box(3.15, 4.95, -3.35, 2.78, 2.28, 0.26, RED); D.box(3.35, -0.2, -3.35, 0.5, 0.25, 0.5, 0x9b958a, M.CONCRETE);
-  const sign = lit.paint(512, 416, T.pole);
-  lit.quad(sign, [1.8, 3.86, -3.2], [4.5, 3.86, -3.2], [4.5, 6.04, -3.2], [1.8, 6.04, -3.2]); lit.quad(sign, [4.5, 3.86, -3.5], [1.8, 3.86, -3.5], [1.8, 6.04, -3.5], [4.5, 6.04, -3.5]);
+  // Pole sign beside the sidewalk, readable from both ways along Clark: the ring with the dog in it, a letter board below, bulbs round the edge.
+  B.column(3.35, -3.35, -0.5, 7.0, 0.1, 0x3a2a24, 0, 10); D.box(3.15, 5.45, -3.35, 2.1, 3.1, 0.62, 0xd9b23a); D.box(3.35, -0.2, -3.35, 0.5, 0.25, 0.5, 0x9b958a, M.CONCRETE);
+  for (const s of [1, -1]) { for (const e of [-1.02, 1.02]) D.box(3.15 + e, 5.45, -3.35 + s * 0.33, 0.1, 3.16, 0.08, 0x9c3a2a); for (const e of [-1.54, 1.54]) D.box(3.15, 5.45 + e, -3.35 + s * 0.33, 2.14, 0.1, 0.08, 0x9c3a2a); for (let i = 0; i < 12; i++) for (const e of [-1.02, 1.02]) D.ball(3.15 + e, 4.03 + i * 0.258, -3.35 + s * 0.4, 0.045, 0.045, 0.045, 6, 0xffb648, M.LAMP); for (let i = 1; i < 8; i++) for (const e of [-1.54, 1.54]) D.ball(2.13 + i * 0.255, 5.45 + e, -3.35 + s * 0.4, 0.045, 0.045, 0.045, 6, 0xffb648, M.LAMP); }
+  const sign = lit.paint(400, 612, T.pole);
+  lit.quad(sign, [2.18, 3.96, -3.025], [4.12, 3.96, -3.025], [4.12, 6.94, -3.025], [2.18, 6.94, -3.025]); lit.quad(sign, [4.12, 3.96, -3.675], [2.18, 3.96, -3.675], [2.18, 6.94, -3.675], [4.12, 6.94, -3.675]);
 
   const nk = dull.paint(230, 290, T.noKetchup);
   inside(B, dull, nk);

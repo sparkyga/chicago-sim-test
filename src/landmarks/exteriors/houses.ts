@@ -182,7 +182,7 @@ export function notebaert(k: Kit) {
   // The roof runs on past the pier on open beams.
   p.box(1.7, H + 0.02, z - 2.2, 3.4, 0.3, W + 6, white); for (let i = 0; i < 6; i++) D.box(4.2, H + 0.02, z + W / 2 + 0.6 - i * 2.9, 1.8, 0.2, 0.24, white); D.box(5.1, H + 0.02, z - 2.2, 0.26, 0.34, W + 6, white); for (const s of [z + W / 2 + 0.6, z - W / 2 - 0.9]) D.box(3.1, (H * 1.8) / 2 - 0.1, s, 0.16, H * 0.2, 0.16, white);
   // Vines on wires beside it.
-  for (let i = 0; i < 9; i++) { const e = z - W / 2 - 3 - i * 1.05, h = 3.4 + ((i * 5) % 4) * 0.7; D.tube([[0.16, 0, e], [0.2, h * 0.5, e + 0.1], [0.14, h, e]], [[0.26, 0.16], [0.24, 0.14], [0.08, 0.06]], 6, i % 2 ? 0x55793f : 0x64864a, M.IVY); }
+  for (let i = 0; i < 9; i++) { const e = z - W / 2 - 3 - i * 1.05, h = 3.4 + ((i * 5) % 4) * 0.7; D.box(0.1, h / 2, e, 0.2, h, 0.66, i % 2 ? 0x55793f : 0x64864a, M.IVY, 'kb'); D.box(0.09, h + 0.4, e + 0.1, 0.16, 0.9, 0.3, 0x64864a, M.IVY); }
   // The stack of limestone on the corner.
   pier(p, -4.5, 0.9, 17.6, 23.9, H + 0.35); pier(p, 0.6, 1.9, 16.4, 19.6, 3.2);
   // The butterfly house leans out over the prairie.

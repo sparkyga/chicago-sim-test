@@ -1,5 +1,6 @@
 import { M } from '../../game/art';
-import { bird, cloak, dog, horse, person, type Dress, type Pose } from './figures';
+import { C } from '../../world/classes';
+import { bird, dog, horse, person, type Dress, type Pose } from './figures';
 import { box, plinth, railing, warm, write, type Kit, type Place } from './kit';
 
 export const BRONZE = 0x745a38, PATINA = 0x5c7a6a, GRANITE = 0xa19b92, ROSE = 0x9b7266, LIME = 0xd2c8b2;
@@ -80,7 +81,7 @@ export function storks(k: Kit) {
 
 /** Goethe is not in this monument at all: an ideal young man in dark bronze, one foot on a rock and an eagle on his knee. */
 export function goethe(k: Kit) {
-  const p = k.at(944.1, -1399.9, -2.25), D = p.draw, K = 2.9, br = 0x5a4438, st = 0x6f7073, css = '#6f7073', d = { ...metal(br), bulk: 1.16, bare: true, sleeve: 0 };
+  const p = k.at(944.1, -1399.9, -2.25), D = p.draw, K = 2.9, br = 0x6e4c3a, st = 0x6f7073, css = '#6f7073', d = { ...metal(br), bulk: 1.16, bare: true, sleeve: 0 };
   p.box(0.2, 0.05, 0, 7.6, 0.4, 7.6, st, M.CONCRETE, 'b'); p.box(0.1, 0.35, 0, 6.2, 0.4, 6.2, st, M.CONCRETE, 'b');
   p.box(0, 1.75, 0, 3.3, 3.2, 4.4, st, M.CONCRETE, 'b'); D.box(0, 0.75, 0, 3.6, 0.4, 4.7, st, M.CONCRETE, 'b'); D.box(0, 3.2, 0, 3.66, 0.34, 4.76, 0x7b7c7f, M.CONCRETE); D.box(0, 3.45, 0, 3.5, 0.2, 4.6, 0x7b7c7f);
   for (const s of [1, -1]) D.tube([[-1.8, 2.98, s * 2.3], [1.84, 2.98, s * 2.3]], [0.3, 0.3], 14, 0x7b7c7f); // scrolls
@@ -88,16 +89,16 @@ export function goethe(k: Kit) {
   cut(p, 'GOETHE', 2.4, 0.5, -1.67, 1.85, 0, css, '#33302e', Math.PI);
   p.post(0, 0, 1.3, 3.4, 9);
   p.frame(-0.45, 3.55, -0.1);
-  D.ball(0.5, 0.02, 0.1, 1.7, 0.24, 1.7, 14, br, M.ROCK, 0, 1); for (const [x, y, z, r, h] of [[1.15, 0.45, 0.85, 0.85, 0.75], [1.2, 0.95, 0.9, 0.66, 0.6], [0.85, 0.35, 0.45, 0.6, 0.6], [1.45, 0.4, 0.55, 0.55, 0.55]]) D.ball(x, y, z, r, h, r * 0.85, 7, br, M.ROCK);
+  D.ball(0.5, 0.02, 0.1, 1.7, 0.24, 1.7, 14, br, G, 0, 1); for (const [x, y, z, r, h] of [[1.15, 0.45, 0.85, 0.85, 0.75], [1.2, 0.95, 0.9, 0.66, 0.6], [0.85, 0.35, 0.45, 0.6, 0.6], [1.45, 0.4, 0.55, 0.55, 0.55]]) D.ball(x, y, z, r, h, r * 0.85, 7, br, G);
   // Right foot on the rock, right hand behind the eagle, left hand on the hip.
   person(D, { k: K, hips: [0, 0.98, -0.02], chest: [0.05, 1.47, 0], look: [-0.28, 0.12], rf: [0.42, 0.53, 0.28], lf: [0.02, 0, -0.14], rk: [1, 0.35, 0.25], rh: [0.36, 1.18, 0.24], re: [-0.7, -0.3, 1], lh: [0.03, 1.02, -0.2], le: [-0.35, 0, -1] }, d);
   for (let i = 0; i < 9; i++) { const a = i * 0.7; D.ball((0.075 + Math.cos(a) * 0.075) * K, 1.79 * K + ((i * 5) % 3) * 0.05, Math.sin(a) * 0.08 * K, 0.13, 0.11, 0.13, 6, br, G); } // curls
   D.tube([[0.12 * K, 1.0 * K, 0.1 * K], [0.02 * K, 0.95 * K, 0], [-0.12 * K, 0.95 * K, -0.08 * K]], [[0.17 * K, 0.1 * K], [0.18 * K, 0.13 * K], [0.12 * K, 0.1 * K]], 9, br, G); // cloth over the lap
   D.tube([[0.1 * K, 1.0 * K, 0.1 * K], [0.36 * K, 1.02 * K, 0.22 * K], [0.42 * K, 0.88 * K, 0.27 * K]], [0.1 * K, 0.1 * K, 0.05 * K], 8, br, G);
-  cloak(p.thin, K, [-0.06, 1.5, -0.05], 0.62, br, G, 0.26);
+  D.tube([[0.1 * K, 1.55 * K, 0.1 * K], [0.06 * K, 1.57 * K, -0.08 * K], [-0.1 * K, 1.44 * K, -0.17 * K], [-0.17 * K, 1.1 * K, -0.2 * K], [-0.15 * K, 0.66 * K, -0.24 * K]], [[0.03 * K, 0.05 * K], [0.06 * K, 0.08 * K], [0.1 * K, 0.06 * K], [0.12 * K, 0.05 * K], [0.13 * K, 0.04 * K]], 9, br, G); // cloak
   // The eagle, wings shut, tail hanging out to the side.
-  p.frame(0.72, 3.55 + 1.03 * K, 0.98, -1.15); const E = (pts: number[][], r: (number | [number, number])[], c = br) => D.tube(pts, r, 9, c, G);
-  E([[-1.75, -0.28, 0], [-1.1, 0.06, 0], [-0.45, 0.5, 0], [0.05, 0.92, 0], [0.22, 1.2, 0]], [[0.1, 0.05], [0.24, 0.16], [0.4, 0.42], [0.34, 0.36], [0.17, 0.18]], 0x6a5142); for (const s of [1, -1]) { E([[0.02, 0.98, s * 0.26], [-0.55, 0.55, s * 0.4], [-1.3, 0.02, s * 0.2]], [[0.1, 0.24], [0.09, 0.3], [0.04, 0.1]], 0x634b3d); E([[-0.15, 0.4, s * 0.14], [-0.02, 0.0, s * 0.16]], [0.13, 0.07]); }
+  p.frame(0.72, 3.55 + 1.07 * K, 0.85, 1.95); const E = (pts: number[][], r: (number | [number, number])[], c = br) => D.tube(pts, r, 9, c, G);
+  E([[-1.7, 0.02, 0], [-1.05, 0.26, 0], [-0.45, 0.52, 0], [0.05, 0.86, 0], [0.2, 1.16, 0]], [[0.1, 0.05], [0.24, 0.16], [0.4, 0.42], [0.34, 0.36], [0.17, 0.18]], 0x6a5142); for (const s of [1, -1]) { E([[0.02, 0.92, s * 0.26], [-0.55, 0.58, s * 0.4], [-1.3, 0.2, s * 0.2]], [[0.1, 0.24], [0.09, 0.3], [0.04, 0.1]], 0x634b3d); E([[-0.15, 0.4, s * 0.14], [-0.02, 0.0, s * 0.16]], [0.13, 0.07]); }
   D.ball(0.3, 1.36, 0, 0.2, 0.17, 0.16, 9, br, G); E([[0.42, 1.38, 0], [0.62, 1.34, 0], [0.68, 1.22, 0]], [0.08, 0.055, 0.015]);
   p.frame();
 }
@@ -106,7 +107,7 @@ export function goethe(k: Kit) {
 export function hamilton(k: Kit) {
   const p = k.at(959.1, -1301, -1.4), D = p.draw, gold = 0xe2b13c, st = 0x7a4f4a;
   p.box(0, 1.65, 0, 2.7, 3.7, 2.7, st, G, 'b');
-  p.board(2.3, 0.86, (c, W, H) => { box(c, 0, 0, W, H, '#7a4f4a'); write(c, 'ALEXANDER', W / 2, H * 0.27, W * 0.74, H * 0.32, '#e6c877', { font: 'Georgia, serif', weight: 700 }); write(c, 'HAMILTON', W / 2, H * 0.72, W * 0.66, H * 0.32, '#e6c877', { font: 'Georgia, serif', weight: 700 }); }, 1.365, 2.2, 0, { px: 120 });
+  p.board(2.3, 0.86, (c, W, H) => { c.clearRect(0, 0, W, H); write(c, 'ALEXANDER', W / 2, H * 0.27, W * 0.74, H * 0.32, '#e6c877', { font: 'Georgia, serif', weight: 700 }); write(c, 'HAMILTON', W / 2, H * 0.72, W * 0.66, H * 0.32, '#e6c877', { font: 'Georgia, serif', weight: 700 }); }, 1.365, 2.2, 0, { px: 120, cut: true });
   D.box(0, 3.56, 0, 1.6, 0.14, 1.5, gold, G);
   p.frame(0, 3.62, 0); const K = 2.15, q = (x: number, y: number, z: number) => [x * K, y * K, z * K];
   person(D, { k: K, look: [0.55, -0.04], lf: [0.16, 0, -0.13], rf: [-0.04, 0, 0.12], rh: [0.02, 0.9, 0.3], lh: [-0.1, 0.98, -0.24], le: [-0.6, 0, -1], re: [-1, 0, 0.6] }, metal(gold));
@@ -142,7 +143,7 @@ export function alarm(k: Kit) {
   D.ball(0, 3.46, 0, 1.18, 0.2, 1.12, 12, gr, M.ROCK, 0, 1); p.post(0, 0, 0.9, 3.3, 6);
   p.frame(-0.12, 3.6, 0.1);
   person(D, { k: 1.38, look: [0.3, -0.05], rh: [0.2, 1.22, 0.1], lh: [0.12, 1.12, -0.16], re: [-0.2, -0.4, 1], rf: [0.14, 0, 0.11], lf: [-0.06, 0, -0.1] }, { ...m, long: true, hem: 0.42, flare: 0.98, bulk: 1.12 });
-  D.beam([0.3, 0.9, 0.42], [0.14, 2.5, -0.02], 0.06, gr, G); cloak(p.thin, 1.38, [-0.04, 1.5, 0], 0.2, gr, G, 0.25);
+  D.beam([0.3, 0.9, 0.42], [0.14, 2.5, -0.02], 0.06, gr, G); D.tube([[-0.02, 2.05, 0], [-0.12, 1.5, 0], [-0.16, 0.7, 0], [-0.18, 0.12, 0]], [[0.2, 0.12], [0.24, 0.12], [0.27, 0.1], [0.3, 0.09]], 9, gr, G); // robe
   p.frame(0.3, 3.52, -0.72, 0.25);
   person(D, { k: 1.2, hips: [0, 0.3, 0], chest: [0.05, 0.79, 0], look: [-0.3, -0.05], rf: [0.46, 0, 0.14], lf: [0.36, 0, -0.2], rh: [0.3, 0.55, 0.12], lh: [0.32, 0.62, -0.08] }, { ...m, long: true, hem: 0.06, flare: 1.4 });
   D.box(0.4, 0.72, 0.02, 0.12, 0.72, 0.34, gr, G); D.ball(0.48, 0.98, 0.02, 0.1, 0.12, 0.1, 8, gr, G); D.tube([[0.47, 0.42, 0.02], [0.5, 0.84, 0.02]], [0.11, 0.13], 8, gr, G);
@@ -158,12 +159,12 @@ export function signal(k: Kit) {
   const slope = (y0: number, y1: number, a: number, b: number, c: number, d: number) => { const v = (x: number, y: number, z: number) => [x, y, z]; for (const s of [1, -1]) { D.quad(v(-a * s, y0, b * s), v(a * s, y0, b * s), v(c * s, y1, d * s), v(-c * s, y1, d * s), lt, G); D.quad(v(a * s, y0, b * s), v(a * s, y0, -b * s), v(c * s, y1, -d * s), v(c * s, y1, d * s), lt, G); } };
   p.box(0, 0.5, 0, 3.5, 1.1, 2.1, st, M.ROCK, 'b'); slope(1.05, 1.25, 1.75, 1.05, 1.6, 0.9); p.box(0, 2.35, 0, 3.1, 2.3, 1.7, st, G, 'b'); slope(3.5, 3.85, 1.55, 0.85, 1.4, 0.62); D.box(0, 3.93, 0, 2.7, 0.2, 1.1, gr, G); p.block([[-1.4, -0.6], [1.4, -0.6], [1.4, 0.6], [-1.4, 0.6]], 3.4, 4.03);
   const plate = (c: CanvasRenderingContext2D, W: number, H: number) => { box(c, 0, 0, W, H, '#3f6a5e'); c.strokeStyle = '#8fb8a8'; c.lineWidth = W * 0.012; c.strokeRect(W * 0.03, H * 0.06, W * 0.94, H * 0.88); write(c, 'A SIGNAL OF PEACE', W / 2, H * 0.3, W * 0.82, H * 0.24, '#b9d8ca', { font: 'Georgia, serif', weight: 700 }); write(c, 'THE GIFT OF', W / 2, H * 0.56, W * 0.4, H * 0.12, '#b9d8ca', { font: 'Georgia, serif' }); write(c, 'LAMBERT TREE', W / 2, H * 0.78, W * 0.6, H * 0.18, '#b9d8ca', { font: 'Georgia, serif', weight: 700 }); };
-  D.box(1.57, 2.6, 0, 0.05, 0.66, 1.16, 0x3f6a5e, 0, 'k'); p.board(1.12, 0.62, plate, 1.6, 2.6, 0, { px: 170 }); for (const s of [1, -1]) cut(p, 'A SIGNAL OF PEACE', 2.4, 0.24, 0, 2.7, s * 0.865, '#4a4647', '#b9b2a6', (-s * Math.PI) / 2);
+  D.box(1.57, 2.6, 0, 0.05, 0.66, 1.16, 0x3f6a5e, 0, 'k'); p.board(1.12, 0.62, plate, 1.6, 2.6, 0, { px: 170 }); 
   p.frame(0, 4.03, 0);
   horse(D, hk, gr, G, { head: -0.25 }); D.tube([[1.5 * hk, 1.95 * hk, 0.09], [1.05 * hk, 1.62 * hk, 0.2], [0.5 * hk, 1.62 * hk, 0.16]], [0.018, 0.018, 0.018], 4, gr, G);
-  rider(p, hk, 1.16, { look: [0.12, -0.12], rh: [0.3, 2.22, 0.3], re: [0.3, -0.2, 1], lh: [0.22, 1.5, -0.1] }, { ...m, sleeve: 0, bare: true, long: true });
-  const x = 0.35, z = 0.35, h = 1.6 * hk + 0.71 * 1.16;
-  D.beam([x, 1.75, z], [x, 4.7, z], 0.045, gr, G); D.tube([[x, 3.7, z], [x, 3.95, z], [x, 4.2, z]], [[0.03, 0.03], [0.09, 0.04], [0.03, 0.03]], 6, gr, G); D.tube([[x, 4.35, z], [x, 4.62, z], [x, 4.8, z]], [[0.03, 0.03], [0.075, 0.03], [0.02, 0.02]], 6, gr, G);
+  rider(p, hk, 1.16, { look: [0.12, -0.12], rh: [0.24, 2.46, 0.28], re: [0.6, -0.2, 1], lh: [0.22, 1.5, -0.1] }, { ...m, sleeve: 0, bare: true, long: true });
+  const x = 0.28, z = 0.325, h = 1.6 * hk + 0.71 * 1.16;
+  D.beam([x, 2.1, z], [x, 4.7, z], 0.045, gr, G); D.tube([[x, 3.7, z], [x, 3.95, z], [x, 4.2, z]], [[0.03, 0.03], [0.09, 0.04], [0.03, 0.03]], 6, gr, G); D.tube([[x, 4.35, z], [x, 4.62, z], [x, 4.8, z]], [[0.03, 0.03], [0.075, 0.03], [0.02, 0.02]], 6, gr, G);
   // The bonnet lies back over the shoulders.
   for (let i = 0; i < 11; i++) { const a = -1.35 + (2.7 * i) / 10, c = Math.cos(a), s = Math.sin(a), y = h + 0.05; T.quad([-0.02, y + 0.1 * c, 0.1 * s - 0.03], [-0.02, y + 0.1 * c, 0.1 * s + 0.03], [-0.34, y + 0.2 * c - 0.02, 0.22 * s + 0.045], [-0.34, y + 0.2 * c - 0.02, 0.22 * s - 0.045], gr, G); }
   for (let i = 0; i < 6; i++) { const y = h - 0.1 - i * 0.16; T.quad([-0.17 - i * 0.02, y, -0.05], [-0.17 - i * 0.02, y, 0.05], [-0.28 - i * 0.02, y - 0.24, 0.12], [-0.28 - i * 0.02, y - 0.24, -0.12], gr, G); }
@@ -212,7 +213,7 @@ export function totem(k: Kit) {
 
 /** The self-portrait by Keith Haring at the AIDS Garden: a green figure cut from plate, nine metres tall, all thick strokes with round ends. */
 export function haring(k: Kit) {
-  const p = k.at(1314.4, -2115.5, 0), D = p.draw, S = 9.2, w = 0.2, col = 0x2fae4e, y0 = 0.3;
+  const p = k.at(1314.4, -2115.5, 0), D = p.draw, S = 9.2, w = 0.2, col = 0x46b85c, y0 = 0.3;
   const strokes: [number, number, number, number, number][] = [ // from, to, half width: shares of the height, seen from the lake
     [0.02, 0.87, 0.02, 0.875, 0.115], [0.02, 0.77, 0.0, 0.47, 0.092], [0.02, 0.69, 0.19, 0.66, 0.052], [0.19, 0.66, 0.25, 0.85, 0.05], [0.25, 0.85, 0.32, 0.87, 0.042], [0.0, 0.69, -0.17, 0.62, 0.052], [-0.17, 0.62, -0.3, 0.5, 0.048], [-0.3, 0.5, -0.34, 0.515, 0.04],
     [-0.03, 0.46, -0.1, 0.24, 0.068], [-0.1, 0.24, -0.12, 0.05, 0.056], [-0.12, 0.045, -0.2, 0.045, 0.045], [0.03, 0.45, 0.17, 0.34, 0.066], [0.17, 0.34, 0.14, 0.17, 0.054], [0.14, 0.17, 0.23, 0.155, 0.043],
@@ -224,6 +225,13 @@ export function haring(k: Kit) {
     const at = (q: number[], x: number) => [x, y0 + q[1] * S, -q[0] * S], n = P.length, m = [(ax + bx) / 2, (ay + by) / 2];
     for (let i = 0; i < n; i++) { const a = P[i], b = P[(i + 1) % n]; D.quad(at(m, w), at(m, w), at(a, w), at(b, w), col, G); D.quad(at(m, -w), at(m, -w), at(b, -w), at(a, -w), col, G); D.quad(at(a, -w), at(b, -w), at(b, w), at(a, w), 0x269641, G); }
   }
-  D.cyl(0, 0, -0.2, 0.3, 4.2, 4.1, 28, 0xc9c2b4, M.CONCRETE);
+D.cyl(0, 0, -0.2, 0.3, 3.4, 3.3, 28, 0xc9c2b4, M.CONCRETE);
   p.block([[-0.3, -2.6], [0.3, -2.6], [0.3, 2.3], [-0.3, 2.3]], 0, 9);
+  // Bands of coloured concrete run out from it like rays, across the lawn and the oval walk. Boulders and ledges stand for the rocks that were here.
+  const g = (x: number, z: number, e = 0.05) => [x, p.under(x, z) + e, z], W = k.g.world, hard = (x: number, z: number) => { const [X, , Z] = p.world(x, 0, z), c = W.classAt(X, Z); return c === C.PLAZA || c === C.PATH || c === C.SIDEWALK || c === C.PAVED; };
+  for (let i = 0; i < 28; i++) {
+    const a = (i / 28) * Math.PI * 2 + 0.05, c = Math.cos(a), n = Math.sin(a), h = [0xc9806a, 0xd8b06c, 0x8fb7a6, 0xb7a3bd][i % 4], w = 0.032;
+    for (let q = 3.6; q < 19; q += 1.1) { const e = q + 1.1, m = q + 0.55; if (q > 5.4 && !hard(c * m, n * m)) continue; D.quad(g((c - n * w) * q, (n + c * w) * q), g((c - n * w) * e, (n + c * w) * e), g((c + n * w) * e, (n - c * w) * e), g((c + n * w) * q, (n - c * w) * q), h, M.CONCRETE); }
+  }
+  for (const [a, q, r] of [[0.5, 9.2, 0.7], [1.35, 8.1, 0.5], [2.2, 9.4, 0.85], [3.05, 8.3, 0.6], [3.9, 9.3, 0.75], [4.85, 8.2, 0.55], [5.7, 9.4, 0.7]]) { const x = Math.cos(a) * q, z = Math.sin(a) * q, y = p.under(x, z); p.frame(x, y, z, a * 2.7); D.box(0, r * 0.3, 0, r * 2.4, r * 0.8, r * 1.3, 0xb9b3a5, M.ROCK, 'b'); D.box(r * 0.25, r * 0.85, 0.05, r * 1.6, r * 0.45, r * 1.05, 0xaaa496, M.ROCK, 'b'); p.bump(-r * 1.2, r * 1.2, -r * 0.65, r * 0.65, -0.3, r); p.frame(); }
 }
