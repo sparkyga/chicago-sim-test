@@ -55,7 +55,7 @@ Pictures beside this file: `w2-hoops-moves.jpg` (every move), `w2-hoops-places.j
 | Type check, data tests | clean, 9 of 9 |
 | All 63 headless suites, on `dce2796a` | 62 pass. `benches` fails on the common branch without me as well (`227cec2d`): one bench of 279 cannot be reached |
 | Again after the last merge | `hoops` 12/12, `goat` 5/5, `crates` 3/3, `courts` 5/5 (108 of 108 well-timed shots at 54 baskets go in), `people` 5/5, `both` 8/8 |
-| `meet` after the last merge | 4 of 5 when two suites run at once: it counts map pieces (`ext:fullertonbridge` and others) that load near its home street, not something left by a game. All 5 pass alone |
+| `meet` with `hoops`, `crates`, `goat` | 5/5. It had begun to fail now and then: it counted a piece of river bank (`ext:shore0-10`) that loads near its home street. Pieces of the map do not count any more |
 | Browser | `courts` 29/29, `hoops` 17/17, `tennis` 22/22, `phone` 47/47, `pad` 14/14, `hands` 9/9, `ui` 25/25. `courts-phone` 26 of 27: now and then one tap on "Stop" does not end tennis |
 | Gold | both halves worth 80 to 99 %, never more than 10 points apart, for every way to shoot from 2.5 to 6 m |
 | Frame rates | five crates give 16, 16, 16 points at 30, 60, 144; the same press is 27 to 35 ms late at 30, 60, 90, 144 |
@@ -65,7 +65,7 @@ Pictures beside this file: `w2-hoops-moves.jpg` (every move), `w2-hoops-places.j
 
 An independent critic played everything from pictures and on an emulated phone and brought 24 findings. 22 are repaired. Two only partly: Goat is faster (10.4 s a call before, 8.5 s now) but has no sudden death, because that would change the odds; and the letters beside the key are wider now, but from the far side they still lie across.
 
-Checks that changed because the game did: `courts` (first person holds the ball while standing, baskets count from 4 m, the way off the court), `courts-phone` (hands), `hoops` and `meet` (E asks once). None was loosened. The three failures of `courts` that round 2 of the tester could not explain were one: right after a menu the test pressed E before the game had the mouse again, and from there on everything was the wrong way round. It waits now.
+Checks that changed because the game did: `courts` (first person holds the ball while standing, baskets count from 4 m, the way off the court), `courts-phone` (hands), `hoops` (E asks once). None was loosened. The three failures of `courts` that round 2 of the tester could not explain were one: right after a menu the test pressed E before the game had the mouse again, and from there on everything was the wrong way round. It waits now.
 
 ## Wrong or approximate (for `LOG.md`)
 
