@@ -29,7 +29,7 @@ Light, plucked, a pulse once one walks. Cuts sit well every 1.5 s.
 | 0:22.0 | 22 | 660 | 11.1 | 2 | off the ground |
 | 0:23.5 | 23.5 | 705 | 11.4 | 1 | up the chair: a note higher on every beat, 23.5, 24, 24.5, 25 |
 | 0:25.5 | 25.5 | 765 | 12.4 | 0 | held breath: the leap |
-| 0:26.5 | 26.5 | 795 | 13.2 | 2 | under water: the music goes dull |
+| 0:26.6 | 26.6 | 798 | 13.2.2 | 2 | under water: the music goes dull |
 | 0:29.0 | 29 | 870 | 14.3 | 2 | head above water: it is clear again |
 | 0:30.5 | 30.5 | 915 | 15.2 | 1 | sitting down |
 
@@ -196,4 +196,4 @@ Silence for the joke, and one dry note. Cuts sit well every 2 s.
 | time | seconds | picture | bar.beat | strength | |
 | --- | --- | --- | --- | --- | --- |
 | 3:02.0 | 182 | 5460 | 91.1 | 0 | silence |
-| 3:03.2 | 183.25 | 5498 | 91.3.5 | 1 | one dry note, when the paddle says STOP |
+| 3:03.6 | 183.62 | 5509 | 91.4.24 | 1 | one dry note, right after the fish is in the water again (183.55) |
