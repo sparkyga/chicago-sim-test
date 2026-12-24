@@ -22,6 +22,7 @@ const REBUILT: Style = { ...STEEL, beam: 0x4a3f38, iron: 0x9aa3a6, top: 0x9b958b
 const STYLES: Record<string, Style> = {
   southport: { ...REBUILT, at: ['1400 W', '3400 N'], towers: [{ box: [-34.1, -31.5, 7.3, 9.9], kind: 'metal' }, { box: [-34.5, -31.9, -7.9, -5.3], kind: 'metal' }] },
   paulina: { ...REBUILT, at: ['1700 W', '3400 N'] },
+  'addison-brown': { ...REBUILT, at: ['3600 N', '1800 W'] },
   'irving-park': { ...REBUILT, at: ['4000 N', '1800 W'], towers: [{ box: [-23.4, -20.6, 6.5, 9.2], kind: 'brick' }, { box: [-23.4, -20.6, -8.5, -5.8], kind: 'brick' }] },
   // Belmont, 2009: white vaults over light steel. Addison, 1994: white pipes and ribs. Sheridan: white posts under red hipped roofs, a pair of lamps on every post.
   belmont: { ...STEEL, milk: true, strip: 0x4a90cc, bin: 0xe6e8e4, beam: 0xb7bfc1, iron: 0x9aa3a6, top: 0xe9ebe7, under: 0xf4f5f1, panel: 0, rise: 0.72, arms: true, lamps: 'mast', at: ['3200 N', '1000 W'] },

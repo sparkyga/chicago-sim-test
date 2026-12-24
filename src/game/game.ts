@@ -117,7 +117,7 @@ export class Game {
   private wheelT = 0;
   private wheelStays = false;
   private asking: { done: (i: number | null) => void; n: number; x: number; z: number } | null = null;
-  private coverT = 0;
+  private coverT = 0; private coverAt = [0, 0];
   /** False while the ground around the player is still loading. */
   settled = false;
   /** Radians the view has turned, for the tutorial. */
@@ -452,8 +452,9 @@ export class Game {
   private shelter(dt: number) {
     const c = this.stage.camera.position;
     this.rooms.update(c);
-    if ((this.coverT -= dt) > 0) return;
-    this.coverT = 0.12;
+    const far = Math.hypot(c.x - this.coverAt[0], c.z - this.coverAt[1]) > 5; // after a jump the last answer is worth nothing
+    if ((this.coverT -= dt) > 0 && !far) return;
+    this.coverT = 0.12; this.coverAt = [c.x, c.z];
     this.inside = this.rooms.at(c.x, c.y, c.z);
     this.stage.air.sheltered = !!this.inside && this.inside.keep < 0.9;
     this.stage.air.cover = this.inside || this.world.ceiling(c.x, c.z, c.y) < Infinity ? 5 : 0;

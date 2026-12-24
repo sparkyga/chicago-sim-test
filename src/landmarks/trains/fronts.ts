@@ -29,7 +29,7 @@ export function dress(st: Station, B: Kit, { G, fx, f, zc, W, h, half, trim }: F
       return { out: 0.44, wide: 4.4, y: 3.42 };
     }
     case 'paulina': for (const e of [1, -1]) B.box(X(0.16), G + 1.9, zc + e * (W / 2 - 0.2), 0.5, 4, 0.7, brick, M.BRICK, 'b'); D.box(X(0.1), G + 3.62, zc, 0.36, 0.5, W - 0.9, trim); porch(6.7, 0xe9eae6); return { out: 0.2, wide: 5.6, y: 3.6 };
-    case 'irving-park': D.box(X(0.1), G + 3.62, zc, 0.36, 0.5, W + 0.3, trim); porch(6.5, 0xe9eae6); return { out: 0.2, wide: 5.4, y: 3.62 };
+    case 'addison-brown': case 'irving-park': D.box(X(0.1), G + 3.62, zc, 0.36, 0.5, W + 0.3, trim); porch(6.5, 0xe9eae6); return { out: 0.2, wide: 5.4, y: 3.62 };
     case 'addison-red': porch(6.1, 0xf0f0ec); D.box(X(0.1), G + 3.66, zc, 0.4, 0.62, W + 0.3, 0xc3c8c6); D.box(X(0.32), G + 3.3, zc, 0.06, 0.12, W + 0.3, 0xc60c30); return { out: 0.22, wide: 5, y: 3.68 };
     case 'belmont': {
       // A band of brushed steel over the whole front, light beams behind it, white tapered columns that watch the street with eyes of small tiles.
