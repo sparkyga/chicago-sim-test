@@ -7,24 +7,25 @@ import type { Mark } from './round';
 const css = (h: number) => `#${h.toString(16).padStart(6, '0')}`;
 const STREETS = new Set<number>([C.STREET, C.PAINT_WHITE, C.PAINT_YELLOW, C.PAINT_GREEN]);
 const kept = new Map<string, HTMLCanvasElement>();
-function ground(w: World, p: Place, k: number): HTMLCanvasElement {
-  let e = kept.get(p.id);
+function ground(w: World, id: string, box: Box, k: number): HTMLCanvasElement {
+  let e = kept.get(id);
   if (e) return e;
-  const [x0, x1, z0, z1] = frame(p), W = Math.round((x1 - x0) * k), H = Math.round((z1 - z0) * k);
+  const [x0, x1, z0, z1] = box, W = Math.round((x1 - x0) * k), H = Math.round((z1 - z0) * k);
   e = document.createElement('canvas'); e.width = W; e.height = H;
   const c = e.getContext('2d')!, step = 3;
   for (let j = 0; j < H; j += step) for (let i = 0; i < W; i += step) {
     const x = x0 + (i + step / 2) / k, z = z0 + (j + step / 2) / k, s = w.surface(x, z), hard = w.collision.blocked(x, z, s.y + 2.6, s.y + 2.8);
     c.fillStyle = hard ? '#8d6f62' : STREETS.has(s.cls) ? '#5a5d66' : css(PALETTE[s.cls]); c.fillRect(i, j, step, step);
   }
-  kept.set(p.id, e);
+  kept.set(id, e);
   return e;
 }
 /** What the picture shows: the zone and a little around it. */
-const frame = (p: Place) => [p.zone[0] - 6, p.zone[1] + 6, p.zone[2] - 8, p.zone[3] + 5] as const;
+type Box = readonly [x0: number, x1: number, z0: number, z1: number];
+export const chart = (w: World, p: Place, marks: readonly Mark[]) => chartOf(w, [p.zone[0] - 6, p.zone[1] + 6, p.zone[2] - 8, p.zone[3] + 5], p.id, marks);
 
-export function chart(w: World, p: Place, marks: readonly Mark[]): HTMLCanvasElement {
-  const k = 6, base = ground(w, p, k), e = document.createElement('canvas'), c = e.getContext('2d')!, [x0, , z0] = frame(p);
+export function chartOf(w: World, box: Box, id: string, marks: readonly Mark[]): HTMLCanvasElement {
+  const k = 480 / (box[1] - box[0]), base = ground(w, id, box, k), e = document.createElement('canvas'), c = e.getContext('2d')!, [x0, , z0] = box;
   e.width = base.width; e.height = base.height;
   c.drawImage(base, 0, 0);
   for (const m of marks) {

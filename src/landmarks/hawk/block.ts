@@ -38,6 +38,8 @@ function asCar(p: Prism): Car | null {
   return { x: (r[0] + r[4]) / 2, z: (r[1] + r[5]) / 2, hx: (r[0] - r[6]) / 2 / l, hz: (r[1] - r[7]) / 2 / l, l, w, y: p.z0 + 0.3, top: p.z1, hood: p.z0 + 0.3 + (sedan ? 0.92 : van ? 1.15 : 1.05), tail: sedan, solid: p };
 }
 
+/** What a block needs to know: how far it reaches, and where one runs about. `yard` is the height of a schoolyard; without it Wrigley Field lies in front. */
+export interface Ground_ { shut: Place['shut']; field: Place['field']; yard?: number }
 export class Block implements Surroundings {
   readonly cars: Car[] = [];
   private posts: Post[] = [];
@@ -48,7 +50,9 @@ export class Block implements Surroundings {
   private out = false; private leafy = false; private hid = false;
   say: (e: Event, b: Ball) => void = () => {};
 
-  constructor(private world: World, readonly place: Place, readonly wind: [number, number]) {
+  readonly level?: number; readonly open?: boolean;
+  constructor(private world: World, readonly place: Ground_, readonly wind: [number, number]) {
+    if (place.yard !== undefined) { this.level = place.yard; this.open = true; }
     const { shut: [x0, x1, z0, z1] } = place, x = (x0 + x1) / 2, z = (z0 + z1) / 2, r = hypot(x1 - x0, z1 - z0) / 2 + 6, K = world.collision, moving = new Set(K.moving);
     this.x0 = x - r; this.z0 = z - r; this.wide = Math.ceil((2 * r) / SQUARE) + 1;
     for (let i = 0; i < this.wide * this.wide; i++) this.cells.push({ houses: [], posts: [], crowns: [] });
@@ -70,7 +74,7 @@ export class Block implements Surroundings {
   private cell(x: number, z: number) { const i = Math.floor((x - this.x0) / SQUARE), j = Math.floor((z - this.z0) / SQUARE); return i < 0 || j < 0 || i >= this.wide || j >= this.wide ? NOTHING : this.cells[j * this.wide + i]; }
 
   /** Ready for the next ball. */
-  reset() { this.out = this.leafy = this.hid = false; this.uy = 1e3; this.park.reset(); this.ux = 1e9; return this; }
+  reset() { this.out = this.place.yard !== undefined; this.hops = 0; this.leafy = this.hid = false; this.uy = 1e3; this.park.reset(); this.ux = 1e9; return this; }
   /** Did it leave the ballpark? */
   get gone() { return this.park.gone || this.out; }
   /** Is it over the street by now? */

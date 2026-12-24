@@ -48,7 +48,7 @@ export const PLACES: readonly Place[] = [WAVELAND];
 
 export const within = (b: Box, x: number, z: number, more = 0) => x > b[0] - more && x < b[1] + more && z > b[2] - more && z < b[3] + more;
 /** The nearest point where one may be. */
-export function kept(p: Place, x: number, z: number): [number, number] {
+export function kept(p: Pick<Place, 'field'>, x: number, z: number): [number, number] {
   let best = 1e9, bx = x, bz = z;
   for (const b of p.field) {
     const u = Math.min(b[1], Math.max(b[0], x)), v = Math.min(b[3], Math.max(b[2], z)), d = Math.hypot(u - x, v - z);
