@@ -33,7 +33,7 @@ Eighteen musicians wait at the light at Fullerton and Stockton. At green all lef
 ## Decisions that differ from the brief
 
 - They stand on the west side of Stockton (1153.6, -611.8), at the curb, looking east. At (1178, -620) they would already have crossed the street that lies in their way.
-- 128 beats a minute at a walk instead of 104, 168 in a hurry instead of 176. At 2 m/s and 104 a step would be 1.15 m long, and legs that long do not exist. The pace is 1.9 m/s.
+- 130 beats a minute at a walk instead of 104, 168 in a hurry instead of 176, and 1.75 m/s instead of 2. At 2 m/s and 104 a step would be 1.15 m long. At 1.9 m/s nearly every step still had a leg at its end, and the shin jerked.
 - The piece is a whole march: two strains (the first is the draft), a trio, a break, the trio again with piccolo and a second tune below it. 90 bars, so that five minutes do not repeat eight bars twenty times.
 - In third person the view goes back over the hats while one leads; the usual camera would stand in the middle of the band.
 - The lantern stick is in the belt, because both hands are busy.
@@ -43,22 +43,24 @@ Eighteen musicians wait at the light at Fullerton and Stockton. At green all lef
 
 ## Tested
 
-SUITES
-
-- Walking straight, 99.6 % of heels are within 40 ms of the beat; from Fullerton to the lake 98.8 %; back through the middle of the band and round tight corners 88 %; at a run round corners 91 %.
-- The whole way takes 302 s in the suite, with the route the finder gives.
-- Traffic: four crossings of Stockton, no moving car touched anybody.
-- Sound, recorded in a browser for 33 s: at most 22 sounds at once (limits 40, on phones 24), peak 0.33 before the last change of 2.6 dB, the sharpest edges are the crashes of the cymbals. Snare strokes are 6 ms off the beat on average, 46 ms at worst, on a machine that draws in software.
-- Cost: 0.4 ms a frame in the median, 2.9 ms in the slowest hundredth, in that browser. Instruments, hats and lanterns 19,500 triangles in one draw call; with all eighteen close by about 62,000 together, 58,000 without the lanterns; five draw calls without shadows.
+- `parade`, 64 checks in eleven parts, all pass on the last code, and the five scenes in `meet-shows`. `PARADE=lake,hat` runs only some parts.
+- Walking straight, 96.7 % of heels are within 40 ms of the beat; from Fullerton to the lake 98.1 %; back through the middle of the band and round tight corners 89.7 %; at a run round corners 91.4 %.
+- The whole way takes 326 s in the suite, with the route the finder gives. Hat: ten lights of ten. Ramp: up to The 606.
+- The full headless set ran once, before the last changes to steering and pace: 2,128 of 2,147 checks. It found two faults of mine, a musician who grazed a post and the jerk in the shin. Both are repaired, and `parade`, `steps` (96 of 96) and my scenes were repeated afterwards; the other suites were not.
+- **Fail on the common branch (17e170c4) without my work, too:** `benches`, `bugs`, `free`, `green`, `hawk`, `music`, `pages`, `plane`, `stations`, `visit`, and the browser suite `gestures` (`m.e.pose is not a function`). `guests` and one more check of `stations` failed once by chance and passed when repeated.
+- Browser: `walk` 7 of 7, `figures` 6 of 6, `phone` 49 of 49.
+- Traffic, measured once and not in the suite: four crossings of Stockton, no moving car touched anybody.
+- Sound, recorded in a browser for 33 s: at most 22 sounds at once (limits 40, on phones 24), peak 0.33 (it is 2.6 dB louder since), the sharpest edges are the crashes of the cymbals. Snare strokes are 6 ms off the beat on average, 46 ms at worst, on a machine that draws in software.
+- Cost: 0.4 ms a frame in the median, 2.9 ms in the slowest hundredth, in that browser. Instruments, hats and lanterns 19,500 triangles in one draw call; together 56,000 by day and 50,000 by night in the usual view, up to 62,000 at night if all eighteen are within 8 m; five draw calls without shadows.
 - Looked at: the walk and marking time from the side, every instrument from three sides, corner by day and in snow, lanterns under the Drive, the concert at sunset, phone upright and sideways.
 
 ## Weak spots
 
 - Nobody has listened to it. Loudness, timing, clicks and the balance of the voices are measured; whether the march is good to hear is for a person to say.
-- With all lanterns close by it is about 2,000 triangles over the 60,000 of the brief.
 - In very tight turns somebody takes an extra step and is off the beat for a moment.
-- The first step after a start can be up to 0.15 s late.
+- The first steps after a start can be up to 0.15 s off, more when they start at a run.
 - Where there is no room for three files they walk behind each other at 40 cm.
 - Lanterns glow but light nobody up.
 - The frozen trumpet in the snow and the tuba's echo under the bridge are in the code and were not checked on their own.
-- The browser suites were not run, except for my own pictures.
+- Not tried: sitting down in a train while leading. The snow picture is only of the walk.
+- The film strip shows the walk at the pace before the last change.
