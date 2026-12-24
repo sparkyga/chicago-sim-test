@@ -1,7 +1,7 @@
 import { M } from '../../game/art';
 import type { Shape } from '../../world/build/shape';
 import { mine } from '../exteriors/facade';
-import { railing, type Kit, type Place } from '../exteriors/kit';
+import { type Kit, type Place } from '../exteriors/kit';
 import { flat, type XZ } from '../exteriors/roofs';
 
 /** Fronts of single houses, laid as a thin skin over the mapped walls. A front follows the corners of the map from the reader's left to the right, so bays that are in the outline
@@ -22,6 +22,9 @@ type Zone = [y0: number, y1: number, color: number, code: number];
 /** One flat stretch of a front. u runs from its left end, y from the street. */
 export class Panel {
   readonly holes: Hole[] = [];
+  /** Its own wall, if that differs from the rest of the front. */
+  own?: Zone[];
+  paint(...z: ([number, number] | [number, number, number])[]) { this.own = zoned(z, this.f.y0); return this; }
   constructor(readonly f: Front, readonly l: number, private x: number, private z: number, private t: number) {}
   /** Draw in the frame of this panel: +x out, z to the reader's left from its middle, x = 0 on its face. */
   go(u = this.l / 2, x = 0, y = 0) { const s = this.l / 2 - u, c = Math.cos(this.t), e = Math.sin(this.t); this.f.p.frame(this.x + c * x + e * s, y, this.z - e * x + c * s, this.t); return this.f.p.draw; }
@@ -37,7 +40,7 @@ export class Panel {
   column(u: number, x: number, y0: number, y1: number, r: number, color: number) { const S = this.go(u, x); S.cyl(0, 0, y0, y1, r, r * 0.86, 10, color, CUT); S.box(0, y0 + 0.08, 0, r * 2.7, 0.16, r * 2.7, color, CUT); S.box(0, y1 - 0.09, 0, r * 2.8, 0.18, r * 2.8, color, CUT); if (y0 < 2.5) this.f.p.bump(-r, r, -r, r, y0, y1); return this; }
   /** Pitched top of a wall: a triangle on the face, coping, and a roof that runs back. */
   gable(u0: number, u1: number, y0: number, y1: number, color: number, code: number, o: { roof?: number; back?: number; trim?: number; over?: number; tip?: boolean } = {}) {
-    const { roof = C.slate, back = 6, trim = C.lime, over = 0.16, tip = false } = o, S = this.go(), a = this.l / 2 - u0, b = this.l / 2 - u1, m = (a + b) / 2, x = 0.01; S.tri([x, y0, a], [x, y0, b], [x, y1, m], color, code);
+    color = mute(color); const { roof = C.slate, back = 6, trim = C.lime, over = 0.16, tip = false } = o, S = this.go(), a = this.l / 2 - u0, b = this.l / 2 - u1, m = (a + b) / 2, x = 0.01; S.tri([x, y0, a], [x, y0, b], [x, y1, m], color, code);
     for (const [p, s] of [[a, 1], [b, -1]] as const) { const q = [[over, y0 - 0.05, p + s * 0.12], [over, y1 + 0.12, m], [-0.3, y1 + 0.12, m], [-0.3, y0 - 0.05, p + s * 0.12]]; if (s > 0) S.quad(q[0], q[1], q[2], q[3], trim, CUT); else S.quad(q[3], q[2], q[1], q[0], trim, CUT); const e = 0.24; if (s > 0) S.quad([over, y0 - 0.05 - e, p + 0.12], [over, y1 + 0.12 - e, m], [over, y1 + 0.12, m], [over, y0 - 0.05, p + 0.12], trim, CUT); else S.quad([over, y1 + 0.12 - e, m], [over, y0 - 0.05 - e, p - 0.12], [over, y0 - 0.05, p - 0.12], [over, y1 + 0.12, m], trim, CUT); 
       if (s > 0) S.quad([-0.05, y0, p], [-0.05, y1, m], [-back, y1, m], [-back, y0, p], roof, M.SHINGLE); else S.quad([-0.05, y1, m], [-0.05, y0, p], [-back, y0, p], [-back, y1, m], roof, M.SHINGLE); }
     S.tri([-back, y0, b], [-back, y0, a], [-back, y1, m], color, code); if (tip) { S.box(0, y1 + 0.35, m, 0.2, 0.6, 0.2, trim, CUT); S.ball(0, y1 + 0.8, m, 0.13, 0.22, 0.13, 6, trim); }
@@ -54,7 +57,7 @@ export class Panel {
     const { x = -0.2, back = 2.2, wall = C.dark, trim = wall, roof = C.slate, top = 'gable', frame = C.dark, on = false, n = 1, code = 0 } = o, S = this.go(u), r = w / 2 + 0.2, t = y + h + 0.18; S.box(x - back / 2, (y - 0.3 + t) / 2, 0, back, t - y + 0.3, r * 2, wall, code, 'kb');
     for (let i = 0; i < n; i++) pane(S, x + 0.02, ((i + 0.5) / n - 0.5) * -w, y, (w / n) * 0.9, h, { frame, on: on || false });
     if (top === 'flat') S.box(x - back / 2 + 0.1, t + 0.06, 0, back + 0.2, 0.14, r * 2 + 0.24, trim);
-    else if (top === 'round') { S.tube([[x + 0.12, t - 0.1, 0], [x - back, t - 0.1, 0]], [r + 0.05, r + 0.05], 14, trim, 0, true); }
+    else if (top === 'round') { const N = 6, P = (i: number, X: number, k = 0): number[] => { const a = (Math.PI * i) / N; return [X, t + Math.sin(a) * (r * 0.62 + k), Math.cos(a) * (r + k)]; }; for (let i = 0; i < N; i++) { S.tri([x + 0.02, t, 0], P(i, x + 0.02), P(i + 1, x + 0.02), wall, code); S.quad(P(i, x + 0.14, 0.12), P(i + 1, x + 0.14, 0.12), P(i + 1, x - back, 0.12), P(i, x - back, 0.12), roof, CUT, true); S.quad(P(i, x + 0.14), P(i, x + 0.14, 0.12), P(i + 1, x + 0.14, 0.12), P(i + 1, x + 0.14), trim, CUT); } }
     else { const p = t + (top === 'steep' ? r * 2.4 : r * 0.95), e = r + 0.14; S.tri([x + 0.02, t, r], [x + 0.02, t, -r], [x + 0.02, p, 0], wall, code); S.quad([x + 0.16, t - 0.06, e], [x + 0.16, p + 0.05, 0], [x - back, p + 0.05, 0], [x - back, t - 0.06, e], roof, M.SHINGLE, true); S.quad([x + 0.16, p + 0.05, 0], [x + 0.16, t - 0.06, -e], [x - back, t - 0.06, -e], [x - back, p + 0.05, 0], roof, M.SHINGLE, true); for (const s of [1, -1]) S.beam([x + 0.14, t - 0.05, s * e], [x + 0.14, p + 0.03, 0], 0.11, trim); }
     return this;
   }
@@ -123,6 +126,8 @@ function pane(S: Shape, x: number, m: number, y: number, w: number, h: number, o
   }
   for (let i = 1; i < cols; i++) { const z = m - r + (w * i) / cols, k = rise ? Math.sqrt(Math.max(0, 1 - ((z - m) / r) ** 2)) * rise : 0; sheet(z - 0.032, z + 0.032, y, ys + (fan ? 0 : k), 0.028, frame); } for (const q of rows) sheet(m - r, m + r, y + (ys - y + (rise ? 0 : 0)) * q - 0.03, y + (ys - y) * q + 0.03, 0.032, frame);
 }
+/** Brick in the light of the game comes out stronger than on a photo: a little of its colour is taken back. */
+export const mute = (c: number, k = 0.68) => { const v = [(c >> 16) & 255, (c >> 8) & 255, c & 255], g = v[0] * 0.36 + v[1] * 0.5 + v[2] * 0.14; return v.reduce((s, q) => (s << 8) | Math.round(g + (q - g) * k), 0); };
 export const shade = (c: number, k: number) => (Math.min(255, Math.round(((c >> 16) & 255) * k)) << 16) | (Math.min(255, Math.round(((c >> 8) & 255) * k)) << 8) | Math.min(255, Math.round((c & 255) * k));
 
 export class Front {
@@ -146,7 +151,7 @@ export class Front {
   }
   /** Walls and windows, and what closes the skin at its ends and on top. */
   done(ends = true) {
-    for (const q of this.panels) q.lay(this.zones); this.p.frame(); const S = this.p.draw, { line: L, y1 } = this;
+    for (const q of this.panels) q.lay(q.own ?? this.zones); this.p.frame(); const S = this.p.draw, { line: L, y1 } = this;
     if (ends) { const B = off(L, -0.45), n = L.length - 1, v = (q: XZ, y: number) => [q[0], y, q[1]]; for (const [a, b, c, code] of this.zones) { S.quad(v(B[0], a), v(L[0], a), v(L[0], b), v(B[0], b), c, code); S.quad(v(L[n], a), v(B[n], a), v(B[n], b), v(L[n], b), c, code); } for (let i = 0; i < n; i++) { S.quad(v(B[i], y1), v(L[i], y1), v(L[i + 1], y1), v(B[i + 1], y1), this.zones[this.zones.length - 1][2], CUT); S.quad(v(B[i + 1], y1 - 1.6), v(B[i], y1 - 1.6), v(B[i], y1), v(B[i + 1], y1), this.zones[this.zones.length - 1][2], this.zones[this.zones.length - 1][3]); } }
     return this;
   }
@@ -162,12 +167,11 @@ export function off(L: XZ[], d: number): XZ[] {
   return L.map((q, i) => { const a = N[Math.max(0, i - 1)], b = N[Math.min(n - 1, i)], k = d / Math.max(0.45, 1 + a[0] * b[0] + a[1] * b[1]); return [q[0] + (a[0] + b[0]) * k, q[1] + (a[1] + b[1]) * k]; });
 }
 
+const zoned = (z: ([number, number] | [number, number, number])[], y = -0.6): Zone[] => z.map(([top, c, code = M.BRICK]) => { const q: Zone = [y, top, mute(c), code]; y = top; return q; });
 /** A front on the corners `pts` of the map. The place has its origin at the street before the middle, +x out of the house. */
-export function front(k: Kit, pts: XZ[], y1: number, zones: ([number, number] | [number, number, number])[]) {
-  const a = pts[0], b = pts[pts.length - 1], p = k.wall(a[0], a[1], b[0], b[1]); let y = -0.6; const Z: Zone[] = zones.map(([top, c, code = M.BRICK]) => { const q: Zone = [y, top, c, code]; y = top; return q; }); return new Front(p, mine(p, pts), -0.6, y1, Z);
+export function front(k: Kit, pts: XZ[], y1: number, zones: ([number, number] | [number, number, number])[], ground?: number) {
+  const a = pts[0], b = pts[pts.length - 1], p = k.wall(a[0], a[1], b[0], b[1], ground); return new Front(p, mine(p, pts), -0.6, y1, zoned(zones));
 }
-/** Iron fence before a front, `d` metres out, with a gap `w` wide in front of `u` on the line from the first corner to the last. */
-export function yard(f: Front, d: number, u: number, w = 1.5, h = 1.25) { const L = f.line, a = L[0], b = L[L.length - 1], z0 = a[1], z1 = b[1], g = z0 - u; f.p.frame(); railing(f.p, [[d, z0 - 0.1], [d, Math.min(z0 - 0.1, g + w / 2)]], h, C.iron); railing(f.p, [[d, g - w / 2], [d, z1 + 0.1]], h, C.iron); }
 
 /** A round bay through three corners of the map, in `n` flat sides. */
 export function bow(a: XZ, b: XZ, c: XZ, n = 6): XZ[] {
