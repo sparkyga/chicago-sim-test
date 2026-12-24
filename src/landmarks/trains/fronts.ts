@@ -6,8 +6,8 @@ import type { Station } from './station';
 interface Front { /** Floor, face of the wall, the way it looks, its middle, width and height, half the width of the doors. */ G: number; fx: number; f: number; zc: number; W: number; h: number; half: number; trim: number }
 /** An eye laid in small tiles round a tapered column: lid, white, and rings of the iris, each a little before the last. */
 function eye(B: Kit, x: number, G: number, z: number, y: number, s: number, f: number) {
-  const r = (h: number) => 0.34 + h * 0.0387, at = (u: number, h: number, e: number) => { const R = r(h) + e, a = u / r(y); return [x + f * Math.cos(a) * R, G + h, z + Math.sin(a) * R]; };
-  const lens = (w: number, tall: (t: number) => number, c: number, e: number, n: number) => { for (let i = 0; i < n; i++) { const a = -1 + (2 * i) / n, b = -1 + (2 * (i + 1)) / n, p = [at(b * w, y - tall(b), e), at(a * w, y - tall(a), e), at(a * w, y + tall(a), e), at(b * w, y + tall(b), e)]; if (f < 0) p.reverse(); B.draw.quad(p[0], p[1], p[2], p[3], c, M.GLOSS); } };
+  const r = (h: number) => 0.42 + h * 0.045, at = (u: number, h: number, e: number) => { const R = r(h) + e, a = u / r(y); return [x + f * Math.cos(a) * R, G + h, z + Math.sin(a) * R]; };
+  const lens = (w: number, tall: (t: number) => number, c: number, e: number, n: number) => { for (let i = 0; i < n; i++) { const a = -1 + (2 * i) / n, b = -1 + (2 * (i + 1)) / n, p = [at(b * w, y - tall(b), e), at(a * w, y - tall(a), e), at(a * w, y + tall(a), e), at(b * w, y + tall(b), e)]; if (f < 0) p.reverse(); B.draw.quad(p[0], p[1], p[2], p[3], c, M.SIGN); } };
   const lid = (h: number) => (t: number) => h * Math.cos((t * Math.PI) / 2), round = (R: number) => (t: number) => R * Math.sqrt(Math.max(0, 1 - t * t));
   lens(0.42 * s, lid(0.25 * s), 0x4d3b2c, 0.006, 8); lens(0.36 * s, lid(0.2 * s), 0xb9cbd6, 0.012, 8);
   for (const [R, c, e] of [[0.2, 0x3f5f45, 0.018], [0.155, 0x8a4a2e, 0.024], [0.11, 0x2f6f8a, 0.03], [0.066, 0xc98a3a, 0.036]]) lens(R * s, round(R * s), c, e, 6);
@@ -26,6 +26,8 @@ export function dress(st: Station, B: Kit, { G, fx, f, zc, W, h, half, trim }: F
       const p = st.plan.plats[0], x = X(3.1), top = st.height(p, x, st.span(p, x)[0]) - 2.2, och = 0xc58a3f, dk = 0xa8722f, s = 3.7;
       for (const e of [1, -1]) { const z = zc + e * s; D.box(x, (G + top) / 2, z, 0.12, top - G, 0.4, och, 0, 'tb'); for (const d of [0.19, -0.19]) D.box(x + d, (G + top) / 2, z, 0.05, top - G, 0.44, dk, 0, 'tb'); D.box(x, G + 0.12, z, 0.62, 0.24, 0.62, dk, 0, 'b'); B.post(x, z, 0.28, G, top); for (let i = 0; i < 6; i++) { const a = (Math.PI / 2) * (i / 6), b = (Math.PI / 2) * ((i + 1) / 6), q = (t: number) => [x, top - 1.7 + Math.sin(t) * 1.7, z - e * (0.2 + (1 - Math.cos(t)) * 1.7)]; D.beam(q(a), q(b), 0.2, och); } }
       D.box(x, top + 0.2, zc, 0.36, 0.46, s * 2 + 0.9, och); for (const y of [0, 0.42]) D.box(x, top + y, zc, 0.52, 0.05, s * 2 + 0.9, dk);
+      // A pale ceiling between the portal and the columns, with lamps in it.
+      { const y = G + 4.24, y2 = Math.min(top - 0.1, G + 4.5), a = X(0.4), b = X(2.86), w = W / 2 + 0.1; D.quad([a, y, zc - w], [b, y2, zc - w], [b, y2, zc + w], [a, y, zc + w], 0xe9e5d9, M.BOARDS, true); for (const z of [-2.2, 0, 2.2]) D.box((a + b) / 2, (y + y2) / 2 - 0.05, zc + z, 0.9, 0.06, 0.2, 0xf6efdd, M.LAMP, 't'); }
       return { out: 0.44, wide: 4.4, y: 3.42 };
     }
     case 'paulina': for (const e of [1, -1]) B.box(X(0.16), G + 1.9, zc + e * (W / 2 - 0.2), 0.5, 4, 0.7, brick, M.BRICK, 'b'); D.box(X(0.1), G + 3.62, zc, 0.36, 0.5, W - 0.9, trim); porch(6.7, 0xe9eae6); return { out: 0.2, wide: 5.6, y: 3.6 };
@@ -33,8 +35,8 @@ export function dress(st: Station, B: Kit, { G, fx, f, zc, W, h, half, trim }: F
     case 'addison-red': porch(6.1, 0xf0f0ec); D.box(X(0.1), G + 3.66, zc, 0.4, 0.62, W + 0.3, 0xc3c8c6); D.box(X(0.32), G + 3.3, zc, 0.06, 0.12, W + 0.3, 0xc60c30); return { out: 0.22, wide: 5, y: 3.68 };
     case 'belmont': {
       // A band of brushed steel over the whole front, light beams behind it, white tapered columns that watch the street with eyes of small tiles.
-      D.box(X(0.3), G + 3.62, zc, 0.6, 1.02, W + 0.7, 0xc6cbcc, M.GLOSS); D.box(X(0.32), G + 3.08, zc, 0.7, 0.07, W + 0.8, 0x8d9699); for (let i = 0; i < 9; i++) D.box(X(-1.6), G + 4.35, zc - W / 2 + 1.2 + (i * (W - 2.4)) / 8, 5.6, 0.36, 0.2, 0xb9c0c2);
-      for (const e of [1, -1]) { const z = zc + e * (half + 3.4), x = X(1.15); D.cyl(x, z, G, G + 3.1, 0.34, 0.46, 16, 0xecebe4, 0, false); D.cyl(x, z, G, G + 0.12, 0.4, 0.38, 16, 0x8d9699, 0, false); B.post(x, z, 0.45, G, G + 3.1); for (const [y, s] of [[0.86, 0.8], [1.58, 0.92], [2.36, 1.05]]) eye(B, x, G, z, y, s, f); }
+      D.box(X(0.3), G + 3.62, zc, 0.6, 1.02, W + 0.7, 0x98a1a4, M.GLOSS); D.box(X(0.32), G + 3.08, zc, 0.7, 0.07, W + 0.8, 0x8d9699); for (let i = 0; i < 9; i++) D.box(X(-1.6), G + 4.35, zc - W / 2 + 1.2 + (i * (W - 2.4)) / 8, 5.6, 0.36, 0.2, 0xb9c0c2);
+      for (const e of [1, -1]) { const z = zc + e * (half + 3.4), x = X(1.15); D.cyl(x, z, G, G + 3.1, 0.42, 0.56, 16, 0xf1f0ea, 0, false); D.cyl(x, z, G, G + 0.12, 0.48, 0.46, 16, 0x8d9699, 0, false); B.post(x, z, 0.52, G, G + 3.1); for (const [y, s] of [[0.72, 1.05], [1.5, 1.2], [2.38, 1.38]]) eye(B, x, G, z, y, s, f); }
       return { out: 0.52, wide: 11.6, tall: 0.074, y: 3.64 };
     }
     case 'sheridan': {

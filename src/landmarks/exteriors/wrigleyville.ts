@@ -4,7 +4,7 @@ import { geometry } from '../../render/models';
 import { Shape } from '../../world/build/shape';
 import type { World } from '../../world/world';
 import { curtain, each, glaze, mine, volume } from './facade';
-import { box, glow, warm, write, type Kit, type Place } from './kit';
+import { box, glow, lamplight, warm, write, type Kit, type Place } from './kit';
 import { rim, shrub } from './houses';
 import { flat, walls, type XZ } from './roofs';
 
@@ -15,6 +15,18 @@ const B = M.BRICK, CUT = M.CONCRETE, G = M.GLOSS, BRONZE = 0x3b3936, GREEN = 0x2
 /** Lettering in front of a wall, in the frame that `each` or `p.frame` has set: `h` metres high, lit at night. */
 const name = (p: Place, t: string, x: number, y: number, z: number, w: number, h: number, fg: string, bg: string, o: { font?: string; weight?: number } = {}) => p.board(w, h, (c, W, H) => { box(c, 0, 0, W, H, bg); write(c, t, W / 2, H / 2, W * 0.94, H * 0.78, fg, { lit: true, ...o }); }, x, y, z, { on: true, px: Math.min(110, 700 / w) });
 
+/** What one sees through a shop window by day: a dark room, a few lamps, and tables, shirts, loaves or armchairs. One picture per kind for all windows. */
+type Goods = 'tables' | 'shirts' | 'loaves' | 'chairs';
+const goodsFor = (t: string): Goods => /STORE/.test(t) ? 'shirts' : /BAKERY|COFFEE/.test(t) ? 'loaves' : /HOTEL|BANK/.test(t) ? 'chairs' : 'tables';
+const display = (p: Place, kind: Goods, x: number, y: number, z: number, w: number, h: number) => p.board(w, h, (c, W, H) => {
+  const at = (n: number, i: number) => W * ((i + 0.5) / n), glass = '#2b3236'; lamplight(c, 0, 0, W, H, glass); box(c, 0, H * 0.86, W, H * 0.14, '#4a4038');
+  if (kind === 'tables') { box(c, W * 0.3, H * 0.3, W * 0.4, H * 0.24, '#5b4030'); for (let i = 0; i < 9; i++) box(c, W * (0.32 + i * 0.042), H * (0.36 + (i % 2) * 0.03), W * 0.02, H * 0.13, ['#7fa56b', '#c98a3a', '#a9483a'][i % 3]); for (let i = 0; i < 4; i++) { box(c, at(4, i) - 1, 0, 2, H * 0.2, '#171412'); c.fillStyle = '#ffd68a'; c.beginPath(); c.ellipse(at(4, i), H * 0.22, W * 0.03, H * 0.035, 0, 0, 7); c.fill(); box(c, at(4, i) - W * 0.07, H * 0.68, W * 0.14, H * 0.03, '#8a5f3c'); box(c, at(4, i) - 2, H * 0.7, 4, H * 0.18, '#2a211b'); for (const e of [-1, 1]) box(c, at(4, i) + e * W * 0.09 - 3, H * 0.6, 6, H * 0.27, '#3a2b22'); } }
+  if (kind === 'shirts') for (let i = 0; i < 7; i++) { const u = at(7, i), q = ['#2f5fc0', '#e9ebee', '#c8323a'][i % 3]; box(c, u - W * 0.042, H * 0.34, W * 0.084, H * 0.3, q); box(c, u - W * 0.06, H * 0.34, W * 0.12, H * 0.1, q); box(c, u - 1, H * 0.64, 3, H * 0.24, '#8b8f92'); box(c, u - W * 0.05, H * 0.08, W * 0.1, H * 0.03, '#fff0cc'); }
+  if (kind === 'loaves') { for (const e of [0.34, 0.5, 0.66]) { box(c, W * 0.08, H * e, W * 0.84, H * 0.025, '#8a6a48'); for (let i = 0; i < 11; i++) { c.fillStyle = ['#d6a25a', '#b97a3c', '#e8c98a'][(i + Math.round(e * 10)) % 3]; c.beginPath(); c.ellipse(W * (0.13 + i * 0.074), H * (e - 0.03), W * 0.028, H * 0.035, 0, 0, 7); c.fill(); } } box(c, W * 0.1, H * 0.74, W * 0.8, H * 0.14, '#c9bfa8'); box(c, W * 0.3, H * 0.1, W * 0.4, H * 0.12, '#f3e6c4'); }
+  if (kind === 'chairs') { for (let i = 0; i < 3; i++) { box(c, at(3, i) - W * 0.08, H * 0.62, W * 0.16, H * 0.2, i === 1 ? '#a9683a' : '#4f6a66'); box(c, at(3, i) - W * 0.1, H * 0.7, W * 0.2, H * 0.14, i === 1 ? '#8c5530' : '#40575a'); box(c, at(3, i) + W * 0.115, H * 0.4, 3, H * 0.45, '#b9a98a'); box(c, at(3, i) + W * 0.09, H * 0.32, W * 0.06, H * 0.1, '#ffe2a6'); } box(c, W * 0.38, H * 0.14, W * 0.24, H * 0.26, '#6f8f9a'); }
+  for (let i = 0; i <= 3; i++) box(c, (W * i) / 3 - 2, 0, 4, H, '#24272a');
+}, x, y, z, { on: true, key: `goods:${kind}`, px: 230 / w });
+
 /** Shops on the ground floor of a modern building: glass between piers, a canopy, a name over every second bay. */
 function shops(p: Place, S: Place['draw'], l: number, y0: number, y1: number, n: number, pier: number, code: number, names: string[], o: { frame?: number; cloth?: number[]; seed?: number } = {}) {
   const { frame = 0x24272a, cloth = [], seed = 1 } = o, w = l / n;
@@ -23,6 +35,7 @@ function shops(p: Place, S: Place['draw'], l: number, y0: number, y1: number, n:
   for (let i = 0; i < n; i++) {
     const z = -l / 2 + w * (i + 0.5), t = names[i % Math.max(1, names.length)];
     curtain(S, 0.04, y0 + 0.35, y1 - 1.35, z - w / 2 + 0.4, z + w / 2 - 0.4, Math.max(2, Math.round((w - 0.8) / 1.5)), 1, { glass: 0x3d4a4f, bar: frame, lit: 0.95, seed: seed + i }); S.box(0.08, y0 + 0.15, z, 0.2, 0.5, w - 0.8, frame, 0, 'k');
+    display(p, goodsFor(t || names[(i + names.length - 1) % Math.max(1, names.length)] || ''), 0.11, (y0 + y1 - 1) / 2, z, w - 1, y1 - y0 - 1.9);
     if (t) name(p, t, 0.3, y1 - 1.02, z, Math.min(w - 1.2, 0.36 * t.length + 0.8), 0.6, '#f6efdc', '#24272a'); S.box(0.12, y1 - 1.02, z, 0.32, 0.66, w - 0.8, 0x24272a, 0, 'k');
     if (cloth[i]) { const T = p.thin; T.quad([0.3, y1 - 1.35, z + w / 2 - 0.5], [1.5, y1 - 2, z + w / 2 - 0.5], [1.5, y1 - 2, z - w / 2 + 0.5], [0.3, y1 - 1.35, z - w / 2 + 0.5], cloth[i], M.FABRIC); T.quad([1.5, y1 - 2.25, z + w / 2 - 0.5], [1.5, y1 - 2.25, z - w / 2 + 0.5], [1.5, y1 - 2, z - w / 2 + 0.5], [1.5, y1 - 2, z + w / 2 - 0.5], cloth[i], M.FABRIC); }
   }
@@ -72,6 +85,7 @@ export function offices(k: Kit) {
   // Shops.
   { const r = ring([[-609.71, -3176.26], ...store, [-562.08, -3184.35], [-577.35, -3184.46], [-586.13, -3183.24], [-596.03, -3181.25]]); volume(p, r, -1, H[0], BRONZE, 0, { roof: 0x8d877c, parapet: 0.15 });
     each(p, r, (S, l, i) => { if (i > 5) return; const n = Math.max(2, Math.round(l / 2.7)), w = l / n; curtain(S, 0.04, 0.12, 3.9, -l / 2, l / 2, n * 2, 2, { glass: 0x3f4a4d, bar: 0x1f2122, lit: 0.9, seed: i + 60 }); for (let j = 0; j <= n; j++) S.box(0.14, 2.6, -l / 2 + w * j, 0.3, 5.3, 0.3, BRONZE, 0, 'ktb'); S.box(0.5, 4.3, 0, 1, 0.16, l, BRONZE, 0, 'k'); S.box(0.1, 4.95, 0, 0.2, 1, l + 0.1, 0x33312f, M.LOUVER, 'k');
+      for (let j = 0; j < n; j += 2) { const m = Math.min(2, n - j); display(p, i === 3 ? 'shirts' : i === 2 ? 'loaves' : 'tables', 0.11, 2.1, -l / 2 + w * (j + m / 2), w * m - 0.36, 3.2); }
       if (i === 3) { S.box(1, 4.6, 0, 1.6, 0.5, 6.4, BRONZE); name(p, 'TEAM STORE', 1.82, 4.85, 0, 5, 0.9, '#7fb0ff', '#232323'); } if (i === 2) name(p, 'COFFEE', 0.24, 4.95, 0, 2.6, 0.6, '#f4efe2', '#33312f'); }); }
   // Main part, the storey above it, the plant room on the roof.
   { const r = ring([...main, [-562.38, -3213.41], [-565.77, -3213.35], [-616.32, -3189.86]]); volume(p, r, H[0] - 1, H[2], BRONZE, 0, { roof: 0x8d877c });

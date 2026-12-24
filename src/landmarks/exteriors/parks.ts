@@ -122,7 +122,7 @@ export function coil(k: Kit) {
 export const RAT: [number, number] = [-2229, -2590.4];
 export function rat(k: Kit) {
   const p = k.at(RAT[0], RAT[1], 0.3), y = p.under(0, 0), D = p.draw;
-  p.board(0.95, 0.7, (c, W, H) => { // a rat with its legs spread, seen from above, pressed into the cement
+  p.board(0.6, 0.44, (c, W, H) => { // a rat with its legs spread, seen from above, pressed into the cement
     c.clearRect(0, 0, W, H);
     const draw = (col: string, s: number, d = 0) => {
       c.save(); c.translate(W * 0.44 + d, H / 2 + d); c.scale(s, s); c.fillStyle = c.strokeStyle = col; c.lineCap = 'round';
@@ -130,11 +130,11 @@ export function rat(k: Kit) {
       for (const e of [1, -1]) { c.beginPath(); c.arc(W * 0.2, e * H * 0.12, W * 0.035, 0, 7); c.fill(); c.lineWidth = W * 0.035; c.beginPath(); c.moveTo(W * 0.1, e * H * 0.1); c.lineTo(W * 0.16, e * H * 0.31); c.moveTo(-W * 0.12, e * H * 0.1); c.lineTo(-W * 0.2, e * H * 0.32); c.stroke(); c.lineWidth = W * 0.014; for (const f of [-1, 0, 1]) { c.beginPath(); c.moveTo(W * 0.16, e * H * 0.31); c.lineTo(W * (0.17 + f * 0.025), e * H * 0.38); c.moveTo(-W * 0.2, e * H * 0.32); c.lineTo(-W * (0.2 + f * 0.025), e * H * 0.39); c.stroke(); } }
       c.lineWidth = W * 0.022; c.beginPath(); c.moveTo(-W * 0.18, 0); c.bezierCurveTo(-W * 0.3, -H * 0.12, -W * 0.34, H * 0.16, -W * 0.42, 0); c.stroke(); c.restore();
     };
-    draw('#f6f0e2', 1.07, W * 0.008); draw('#5f584e', 1.03, -W * 0.004); draw('#9c9486', 0.95, W * 0.006); // a lit rim, a dark wall, a paler floor
-  }, 0, y + 0.025, 0, { lean: Math.PI / 2, px: 260, cut: true });
+    draw('#efe7d5', 1.05, W * 0.01); draw('#3f392f', 1.01, 0); draw('#847b6c', 0.9, W * 0.016); // the far rim in the light, the wall toward the sun in shadow, a floor darker than the pavement
+  }, 0, y + 0.02, 0, { lean: Math.PI / 2, px: 420, cut: true });
   // The coin the player leaves, and what others left: more coins, two candles, a plastic flower.
   const own = new Shape(); own.cyl(0, 0, 0, 0.009, 0.024, 0.024, 12, 0xe2b84f, G); const coin = solid(own), [cx, cy, cz] = p.world(-0.05, y + 0.03, 0.02); coin.position.set(cx - k.x, cy - k.y, cz - k.z); k.extra.push(coin); k.each.push(() => { coin.visible = !!k.g.store.data.counts['ext:coin']; });
-  for (let i = 0; i < 11; i++) { const a = i * 2.1, r = 0.36 + 0.1 * ((i * 3) % 4) / 4; D.cyl(Math.cos(a) * r * 1.25, Math.sin(a) * r, y + 0.005, y + 0.014, 0.021, 0.021, 9, i % 3 ? 0xb9bcbd : 0xb87333, G); }
+  for (let i = 0; i < 11; i++) { const a = i * 2.1, r = 0.27 + 0.1 * ((i * 3) % 4) / 4; D.cyl(Math.cos(a) * r * 1.25, Math.sin(a) * r, y + 0.005, y + 0.014, 0.021, 0.021, 9, i % 3 ? 0xb9bcbd : 0xb87333, G); }
   for (const [x, z, h, c] of [[-0.62, -0.36, 0.16, 0xb53a3a], [-0.74, -0.2, 0.11, 0xb53a3a], [-0.86, 0.3, 0.2, 0xe9e2d0], [-0.98, 0.16, 0.2, 0x3a6fb0], [-0.5, -0.56, 0.12, 0xe9e2d0]]) { D.cyl(x, z, y, y + h, 0.037, 0.037, 9, c, G); D.ball(x, y + h + 0.03, z, 0.012, 0.024, 0.012, 6, 0xffc45a, M.LAMP); }
   // Two bunches of flowers in paper, a heart on a stick, a yellow duck, playing cards, somebody's glasses, a note.
   for (const [x, z, t, m] of [[-0.95, -0.2, 0.5, 0], [-0.78, 0.62, -0.4, 3]] as const) { const cx = Math.cos(t), sz = Math.sin(t), q = (u: number, h: number, v: number) => [x + u * cx - v * sz, y + h, z + u * sz + v * cx]; D.quad(q(0, 0.015, 0.05), q(0.42, 0.03, 0.2), q(0.42, 0.13, 0), q(0, 0.05, 0), 0xe8d9b8, M.FABRIC, true); D.quad(q(0, 0.05, 0), q(0.42, 0.13, 0), q(0.42, 0.03, -0.2), q(0, 0.015, -0.05), 0xdccca8, M.FABRIC, true); D.tube([q(-0.14, 0.03, 0), q(0.1, 0.05, 0)], [0.022, 0.03], 6, 0x4f8a43); for (let i = 0; i < 9; i++) { const u = 0.4 + ((i * 0.31) % 1) * 0.12, v = -0.15 + ((i * 0.618) % 1) * 0.3, b = q(u, 0.11 + ((i * 0.43) % 1) * 0.05, v); D.ball(b[0], b[1], b[2], 0.042, 0.036, 0.042, 6, [0xd2334a, 0xe887a8, 0x8f6cc0, 0xf0c23a, 0xf1ede0][(i + m) % 5]); if (i % 2) { const l = q(u - 0.08, 0.1, v * 1.2); D.ball(l[0], l[1], l[2], 0.05, 0.025, 0.05, 5, 0x5f9a4b, M.FOLIAGE); } } }

@@ -250,15 +250,16 @@ export function theatre(B: Builder, board: Board): THREE.Object3D[] {
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx);
   const mat = decalMaterial(board.map, 0.8); mat.userData.own = true;
 
-  // The sign: a steel tower on the marquee's roof, five letters one above the other on both sides, and BOX across its foot.
-  const bx0 = -2.75, bx1 = -1.55, bz = 7.55, th = 0.62, s0 = deck, s1 = 18.55, post = (x: number, z: number, a: number, b: number) => S.beam([x, a, z], [x, b, z], 0.11, IRON), n = 13, step = (s1 - s0) / n;
-  for (const x of [bx0, bx1]) for (const z of [bz - th / 2, bz + th / 2]) post(x, z, s0, s1);
-  for (let i = 0; i <= n; i++) { const y = s0 + step * i; for (const z of [bz - th / 2, bz + th / 2]) S.beam([bx0, y, z], [bx1, y, z], 0.07, IRON); for (const x of [bx0, bx1]) { S.beam([x, y, bz - th / 2], [x, y, bz + th / 2], 0.07, IRON); if (i < n) S.beam([x, y, bz - (i % 2 ? th : -th) / 2], [x, y + step, bz + (i % 2 ? th : -th) / 2], 0.05, IRON); } if (i < n) for (const z of [bz - th / 2, bz + th / 2]) S.beam([i % 2 ? bx0 : bx1, y, z], [i % 2 ? bx1 : bx0, y + step, z], 0.05, IRON); }
-  for (const z of [bz - th / 2 - 0.12, bz + th / 2 + 0.12]) S.beam([bx0 - 0.14, s1 + 0.04, z], [bx1 + 0.14, s1 + 0.04, z], 0.09, IRON); for (const x of [bx0 - 0.14, bx1 + 0.14]) S.beam([x, s1 + 0.04, bz - th / 2 - 0.12], [x, s1 + 0.04, bz + th / 2 + 0.12], 0.09, IRON);
+  // The sign: a steel tower on the marquee's roof, narrow toward the street and wide at the wall, so that its two faces can be read from the front as well.
+  // Five letters one above the other on both, and BOX across the foot.
+  const bx0 = -2.75, bx1 = -1.55, bz = 7.55, t0 = 0.14, t1 = 0.64, s0 = deck, s1 = 18.55, n = 13, step = (s1 - s0) / n, C = [[bx0, bz - t0], [bx1, bz - t1], [bx1, bz + t1], [bx0, bz + t0]];
+  for (const [x, z] of C) S.beam([x, s0, z], [x, s1, z], 0.11, IRON);
+  for (let i = 0; i <= n; i++) { const y = s0 + step * i; C.forEach(([x, z], e) => { const [u, v] = C[(e + 1) % 4]; S.beam([x, y, z], [u, y, v], 0.07, IRON); if (i < n && e !== 3) S.beam(i % 2 ? [x, y, z] : [u, y, v], i % 2 ? [u, y + step, v] : [x, y + step, z], 0.05, IRON); }); }
+  C.forEach(([x, z], e) => { const [u, v] = C[(e + 1) % 4], o = (a: number, b: number) => [a + (a < -2 ? -0.14 : 0.14), s1 + 0.04, b + Math.sign(b - bz) * 0.12]; S.beam(o(x, z), o(u, v), 0.09, IRON); });
   for (const y of [9.4, 13.4]) for (const z of [bz - 0.2, bz + 0.2]) S.beam([bx1, y, z], [BAY, y + 0.1, z], 0.08, IRON);
-  B.block([[bx0, bz - th / 2], [bx1, bz - th / 2], [bx1, bz + th / 2], [bx0, bz + th / 2]], s0, s1 + 0.1);
+  B.block(C.map(([x, z]): [number, number] => [x, z]), s0, s1 + 0.1);
   for (const s of [1, -1]) {
-    const f = s > 0 ? new Face(S, bx0, 0, bz + th / 2, 1, 0) : new Face(S, bx1, 0, bz - th / 2, -1, 0), w = bx1 - bx0, lh = 1.42, lw = 1.02;
+    const w = Math.hypot(bx1 - bx0, t1 - t0), ux = (bx1 - bx0) / w, uz = (t1 - t0) / w, f = s > 0 ? new Face(S, bx0, 0, bz + t0, ux, uz) : new Face(S, bx1, 0, bz - t1, -ux, uz), lh = 1.42, lw = 1.02;
     [...'MUSIC'].forEach((ch, i) => { const v = s1 - 0.3 - lh - i * 1.92; neon(f, ch, w / 2 - lw / 2, v, lw, lh, 0.16, 0.135); for (const e of [v + 0.3, v + lh - 0.3]) f.bar(0, e, w, e + 0.05, 0, 0.13, IRON, 0, 'tb'); });
     f.bar(-0.75, 7.0, w + 0.75, 7.08, 0, 0.13, IRON); f.bar(-0.75, 8.0, w + 0.75, 8.08, 0, 0.13, IRON); [...'BOX'].forEach((ch, i) => neon(f, ch, w / 2 - 1.25 + i * 0.87, 7.0, 0.74, 1.12, 0.16, 0.135));
   }

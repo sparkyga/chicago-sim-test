@@ -75,7 +75,7 @@ export function sluggers(k: Kit) {
 
 /** Murphy's: brick on the corner of Waveland and Sheffield, a bronze relief with a baseball over the door, one long pale green awning, a board with movable letters. */
 export function murphys(k: Kit) {
-  const y = k.ground(-353.5, -3210.6), p = k.at(-351.9, -3210.6, Math.PI, y), D = p.draw, brick = 0x95594a, stone = 0xc6c1b4, bronze = 0x4b5a50, relief = 0xa8855a, awn = 0x86b39c;
+  const y = k.ground(-353.5, -3210.6), p = k.at(-351.9, -3210.6, Math.PI, y), D = p.draw, brick = 0xa95e48, stone = 0xc6c1b4, bronze = 0x748a80, relief = 0x8f6c42, awn = 0x86b39c;
   // The pub, one storey and a half; behind it the greystone it grew out of.
   const pub = mine(p, [[-351.91, -3214.93], [-351.78, -3206.37], [-347.56, -3206.44], [-347.4, -3200.82], [-336, -3201], [-336, -3215.2]]), back = mine(p, [[-336, -3215.2], [-336, -3201], [-315.33, -3201.3], [-315.55, -3215.49]]);
   volume(p, pub, -0.5, 6.2, brick, B, { roof: 0x8f8a80 }); volume(p, back, -0.5, 11.2, 0xb7b1a3, ST, { roof: 0x8f8a80 });

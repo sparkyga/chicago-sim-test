@@ -1,7 +1,7 @@
 import { M } from '../../game/art';
 import type { Game } from '../../game/game';
 import { cornice, win } from './facade';
-import { box, SERIF, write, type Kit, type Place } from './kit';
+import { box, clear, SERIF, write, type Kit, type Place } from './kit';
 import { band, bar, flat, walls, type XZ } from './roofs';
 
 /** Alta Vista Terrace: twenty houses on each side, and number one on the left is the twin of number twenty on the right.
@@ -92,4 +92,8 @@ export function altaLamps(k: Kit) {
   for (const [x, z, a] of [[-533.8, -3463.6, -Math.PI / 2], [-537.6, -3617.6, Math.PI / 2]]) { const p = k.at(x, z, a), D = p.draw; for (const s of [1, -1]) D.beam([0, 0, s * 0.75], [0, 1.9, s * 0.75], 0.09, 0x23302b); D.box(0, 1.5, 0, 0.08, 0.95, 1.9, 0x23302b); for (const f of [0, Math.PI]) p.board(1.75, 0.82, (c, W, H) => { box(c, 0, 0, W, H, '#5a4a2c'); write(c, 'ALTA VISTA TERRACE', W / 2, H * 0.36, W * 0.88, H * 0.3, '#e9d9a8', { font: SERIF, weight: 700 }); write(c, 'CHICAGO LANDMARK', W / 2, H * 0.7, W * 0.7, H * 0.17, '#e9d9a8', { weight: 600 }); }, f ? -0.05 : 0.05, 1.5, 0, { a: f, px: 150, key: 'alta' }); p.block([[-0.06, -0.95], [0.06, -0.95], [0.06, 0.95], [-0.06, 0.95]], 0, 2); }
 }
 /** Rings around the mapped houses of both sides, which are left out. */
-export function clearRow(g: Game) { for (const [a, b] of [[-558.5, -546.5], [-532, -521]]) g.world.clearing([[a, -3612.5], [a, -3466.5], [b, -3466.5], [b, -3612.5]], { trees: false, furniture: false, cars: false, buildings: true, doors: true }); }
+export function clearRow(g: Game) {
+  for (const [a, b] of [[-558.5, -546.5], [-532, -521]]) g.world.clearing([[a, -3612.5], [a, -3466.5], [b, -3466.5], [b, -3612.5]], { trees: false, furniture: false, cars: false, buildings: true, doors: true });
+  // Eight of the fourteen street trees, the tallest first: their crowns closed over the street and hid every gable.
+  for (const [x, z] of [[-547.3, -3587.3], [-546.3, -3540.2], [-546.5, -3569.5], [-545.5, -3501.5], [-534.4, -3495.2], [-534.5, -3521.5], [-535.4, -3558.2], [-535.9, -3582.2]]) clear(g, x, z, 1.5, { furniture: false });
+}

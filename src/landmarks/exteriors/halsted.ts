@@ -5,7 +5,8 @@ import type { XZ } from './roofs';
 
 /** Two buildings on Halsted that are drawn whole: the community center, new glass around an old garage front, and the old police station. */
 const B = M.BRICK, ST = M.STONE, CUT = M.CONCRETE, G = M.GLOSS, RAINBOW = [0xe23b3b, 0xf28a2e, 0xf4d13d, 0x3aa655, 0x3568c4, 0x7d3fa0];
-const FLAGS = [['#e23b3b', '#f28a2e', '#f4d13d', '#3aa655', '#3568c4', '#7d3fa0'], ['#8fcbe8'], ['#5bcefa', '#f5a9b8', '#ffffff', '#f5a9b8', '#5bcefa']];
+/** Nation, trans pride, city, pride. */
+const FLAGS = [[], ['#5bcefa', '#f5a9b8', '#ffffff', '#f5a9b8', '#5bcefa'], ['#8fcbe8'], ['#e23b3b', '#f28a2e', '#f4d13d', '#3aa655', '#3568c4', '#7d3fa0']];
 
 export function centerOnHalsted(k: Kit) {
   const y = 4.6, p = k.at(26.6, -3173, 0, y), D = p.draw, X = (z: number) => 25.64 + ((z + 3222.4) / 98.2) * 1.97, R = (x0: number, z0: number, z1: number, x1?: number): XZ[] => mine(p, [[x0, z0], [x0, z1], [x1 ?? X(z1), z1], [x1 ?? X(z0), z0]]), stone = 0xd9d2c2, metal = 0xaeb6b8, slab = 0x767c80;
@@ -20,13 +21,19 @@ export function centerOnHalsted(k: Kit) {
   each(p, gym, (S, l, i) => { S.box(0.04, 12.9, 0, 0.08, 4.6, l - 0.2, 0xf2f4ee, M.WINDOW, 'k'); for (let j = 0, n = Math.round(l / 1.2); j <= n; j++) S.box(0.1, 12.9, -l / 2 + (l * j) / n, 0.05, 4.6, 0.05, 0xb9c0c0, 0, 'k'); for (let j = 0; j <= 4; j++) S.box(0.1, 10.6 + j * 1.15, 0, 0.05, 0.05, l, 0xb9c0c0, 0, 'k'); void i; });
   // The long side: ribbon window at the sidewalk, plain stone, glass above.
   wall(-3191.5); { const L = 30.6; curtain(D, 0.05, 0.75, 2.9, -L / 2 + 1, L / 2 - 1, 15, 1, { seed: 4, lit: 0.8, glass: 0x3f4f55 }); curtain(D, 0.05, 5.6, 11.3, -L / 2 + 0.3, L / 2 - 0.2, 17, 3, { seed: 5, lit: 0.45 }); D.box(0.12, 5.5, 0, 0.28, 0.2, L, metal, 0, 'k'); D.box(0.12, 11.5, 0, 0.36, 0.26, L, metal, 0, 'k'); for (let i = 1; i < 12; i++) D.box(0.02, 4.2, -L / 2 + (L * i) / 12, 0.05, 2.4, 0.03, 0xb7b0a0, 0, 'k');
+    // Pictures of vegetables along the sidewalk.
+    for (let i = 0; i < 4; i++) p.board(6.9, 2.1, (c, w, h) => {
+      box(c, 0, 0, w, h, '#17191a'); const r = (n: number) => { const v = Math.sin(n * 91.7) * 43758.5; return v - Math.floor(v); }, bed = [['#c8352c', '#e0533a', '#a92a26'], ['#6f9f45', '#8fbb5a', '#4f7f38'], ['#e58a2c', '#f0ab3f', '#cf6f22']];
+      for (let j = 0; j < 84; j++) { const u = (j % 28) + r(j) * 0.8, k = Math.floor(u / 9.4) % 3, q = h * (0.17 + 0.07 * r(j + 7)), x = (w * (u + 0.3)) / 28, y = h * (0.22 + Math.floor(j / 28) * 0.29) + r(j + 3) * 7; c.fillStyle = bed[k][j % 3]; c.beginPath(); c.ellipse(x, y, q, q * 0.92, 0, 0, 7); c.fill(); c.fillStyle = 'rgba(255,255,255,.22)'; c.beginPath(); c.ellipse(x - q * 0.3, y - q * 0.35, q * 0.3, q * 0.2, 0, 0, 7); c.fill(); if (k === 0) box(c, x - 1, y - q * 0.95, 3, q * 0.35, '#4f7f38'); }
+      box(c, w * 0.36, h * 0.3, w * 0.28, h * 0.4, '#17191a'); write(c, 'GROCERIES', w / 2, h * 0.43, w * 0.25, h * 0.15, '#ffffff'); write(c, 'NEXT DOOR', w / 2, h * 0.59, w * 0.25, h * 0.12, '#f4d98a', { weight: 600 });
+    }, 0.13, 1.82, -10.7 + i * 7.15, { on: true, key: 'greens', px: 46 });
     // The banner by the old front.
     p.board(3.6, 6.2, (c, w, h) => { box(c, 0, 0, w, h, '#16181b'); RAINBOW.forEach((q, i) => box(c, w * 0.06, h * (0.06 + i * 0.095), w * 0.88, h * 0.088, `#${q.toString(16).padStart(6, '0')}`)); ['LIFE', 'HEALING', 'SUNLIGHT', 'NATURE', 'SERENITY', 'SPIRIT'].forEach((t, i) => write(c, t, w / 2, h * (0.104 + i * 0.095), w * 0.74, h * 0.055, '#ffffff', { weight: 700 })); write(c, 'COME ON IN', w / 2, h * 0.76, w * 0.8, h * 0.1, '#ffffff'); write(c, 'THERE IS A ROOF GARDEN', w / 2, h * 0.88, w * 0.8, h * 0.05, '#ffffff', { weight: 600 }); }, 0.22, 7.2, 12.6, { px: 90, on: true }); D.box(0.16, 7.2, 12.6, 0.08, 6.3, 3.7, 0x16181b, 0, 'k'); }
   // The entrance: a grey block on the corner with the name in thin letters, doors on both streets.
   wall(-3214.9); {
     const L = 15; D.box(0.45, 2.15, -4.6, 0.9, 4.5, 6, slab, 0, 'kb'); D.box(0.45, 4.35, -4.6, 1.1, 0.22, 6.2, 0x5d6367, 0); p.block([[0, -7.6], [0.9, -7.6], [0.9, -1.6], [0, -1.6]], -0.4, 4.5);
     p.board(4.4, 2.7, (c, w, h) => { box(c, 0, 0, w, h, '#50565a'); for (let i = 0; i < 4; i++) { lamplight(c, w * (0.02 + i * 0.245), h * 0.03, w * 0.225, h * 0.95, '#4c5a60'); box(c, w * (i % 2 ? 0.035 + i * 0.245 : 0.215 + i * 0.245), h * 0.35, w * 0.012, h * 0.35, '#e6e9ea'); } }, 0.92, 1.4, -4.6, { px: 80, on: true });
-    p.board(5.6, 0.62, (c, w, h) => { box(c, 0, 0, w, h, '#767c80'); write(c, 'CENTER ON HALSTED', w / 2, h / 2, w * 0.94, h * 0.74, '#eef1f1', { weight: 600, lit: true }); }, 0.92, 3.55, -4.6, { px: 120, on: true });
+    p.board(5.9, 1, (c, w, h) => { box(c, 0, 0, w, h, '#767c80'); for (const [d, q] of [[3, '#4a5054'], [0, '#f6f9f9']] as const) write(c, 'CENTER ON HALSTED', w / 2 + d, h / 2 + d, w * 0.96, h * 0.7, q, { weight: 800, lit: !d }); }, 0.92, 3.5, -4.6, { px: 120, on: true });
     curtain(D, 0.06, 0.4, 3.9, -1.4, L / 2 - 0.2, 5, 1, { seed: 8, lit: 0.9, glass: 0x55666d });
     p.board(1.7, 8.4, (c, w, h) => { box(c, 0, 0, w, h, '#c0508f'); c.fillStyle = '#f2b53c'; c.beginPath(); c.arc(w * 0.5, h * 0.3, w * 0.4, 0, 7); c.fill(); c.fillStyle = '#d8382f'; c.beginPath(); c.arc(w * 0.62, h * 0.52, w * 0.3, 0, 7); c.fill(); c.save(); c.translate(w / 2, h * 0.8); c.rotate(-Math.PI / 2); write(c, 'WELCOME', 0, 0, h * 0.34, w * 0.5, '#ffffff'); c.restore(); }, 0.14, 11.4, -3.7, { px: 60, on: true });
   }
@@ -48,11 +55,17 @@ export function centerOnHalsted(k: Kit) {
     p.board(8, 0.8, (c, w, h) => { box(c, 0, 0, w, h, '#2d5a44'); write(c, 'GROCERIES', w / 2, h / 2, w * 0.8, h * 0.7, '#f4efe0', { lit: true }); }, 0.3, 4.85, 0, { px: 80, on: true }); D.box(0.16, 4.85, 0, 0.26, 0.9, 8.1, 0x2d5a44, 0, 'k'); }
   each(p, shop, (S, l, i) => { if (i === 1) { S.box(0.05, 0.2, 0, 0.12, 0.9, l, 0x8d8577, 0, 'kb'); for (let j = 0; j < 5; j++) win(S, 0, 5.3, -l / 2 + (l * (j + 0.5)) / 5, 2.4, 1.9, { trim: 0xb7b1a3, cols: 3, rows: 1, lit: j === 2 }); } });
   p.frame();
-  // Three flags in front.
-  [[26.5, -3182.6], [26.5, -3184.4], [26.5, -3186.2]].forEach(([x, zz], i) => {
-    const q = k.at(x + 1.6, zz, 0); q.draw.cyl(0, 0, -0.1, 8.6, 0.06, 0.035, 8, 0xc3c8ca, G); q.draw.ball(0, 8.65, 0, 0.08, 0.08, 0.08, 8, 0xd9b45a, G); q.post(0, 0, 0.1, 0, 8);
-    q.board(1.9, 1.15, (c, W, H) => { const s = FLAGS[i]; if (i === 1) { box(c, 0, 0, W, H, '#ffffff'); box(c, 0, H / 6, W, H / 6, s[0]); box(c, 0, (H * 4) / 6, W, H / 6, s[0]); c.fillStyle = '#e4002b'; for (let j = 0; j < 4; j++) { c.beginPath(); for (let e = 0; e < 12; e++) { const a = (e / 12) * Math.PI * 2, r = H * (e % 2 ? 0.06 : 0.13); c.lineTo(W * (0.2 + 0.2 * j) + Math.sin(a) * r, H / 2 - Math.cos(a) * r); } c.fill(); } } else s.forEach((col, j) => box(c, 0, (H * j) / s.length, W, H / s.length + 1, col)); }, 0.99, 7.9, 0, { a: -Math.PI / 2, both: true, px: 60 });
-  });
+  // Four flags on poles that lean out from the roof over the banner.
+  wall(-3178.9);
+  for (let i = 0; i < 4; i++) {
+    const z = 2.7 - i * 1.75, a = [0.1, 11.5, z], b = [1.75, 14.5, z]; D.beam(a, b, 0.075, 0x2c2f31); D.ball(b[0], b[1] + 0.06, z, 0.09, 0.09, 0.09, 6, 0xd9b45a, G);
+    p.board(1.5, 0.98, (c, W, H) => {
+      const s = FLAGS[i]; if (i === 0) { for (let j = 0; j < 7; j++) box(c, 0, (H * j) / 7, W, H / 7 + 1, j % 2 ? '#f4f1ea' : '#b22234'); box(c, 0, 0, W * 0.42, H * 0.57, '#2e3f73'); for (let j = 0; j < 15; j++) box(c, W * (0.04 + (j % 5) * 0.075), H * (0.09 + Math.floor(j / 5) * 0.16), W * 0.022, H * 0.034, '#ffffff'); return; }
+      if (i === 2) { box(c, 0, 0, W, H, '#ffffff'); box(c, 0, H / 6, W, H / 6, s[0]); box(c, 0, (H * 4) / 6, W, H / 6, s[0]); c.fillStyle = '#e4002b'; for (let j = 0; j < 4; j++) { c.beginPath(); for (let e = 0; e < 12; e++) { const t = (e / 12) * Math.PI * 2, r = H * (e % 2 ? 0.06 : 0.13); c.lineTo(W * (0.2 + 0.2 * j) + Math.sin(t) * r, H / 2 - Math.cos(t) * r); } c.fill(); } return; }
+      s.forEach((col, j) => box(c, 0, (H * j) / s.length, W, H / s.length + 1, col));
+    }, b[0] + 0.5, b[1] - 0.72, z, { on: true, a: -Math.PI / 2, both: true, px: 80 });
+  }
+  p.frame();
 }
 
 /** Town Hall Station, 1907: dark red brick on a stone foot, green awnings, a copper cornice, and over the door an oval window with scrolls. */

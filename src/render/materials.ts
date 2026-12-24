@@ -238,11 +238,12 @@ export function propMaterial(double = false, bend?: Bending) {
       } else if (k == 8) glow = c * (0.25 + 1.2 * uNight);
       else if (k == 9 || k == 10) { // glass, gloss paint
         float f = pow(1.0 - abs(dot(n, V)), 4.0);
-        glow = skyAt(reflect(-V, n)) * (k == 9 ? 0.10 + 0.75 * f : 0.035 + 0.45 * f);
+        vec3 R = reflect(-V, n);
+        glow = skyAt(R) * (k == 9 ? (0.10 + 0.75 * f) * open_(R, vWP.y) : 0.035 + 0.45 * f);
       } else if (k == 11) glow = c * (0.06 + 1.3 * uNight); // tail light
       else if (k == 12) glow = c * 1.5; // always lit
       else if (k == 14) glow = c * (dot(skyAt(vec3(0.0, 1.0, 0.0)), vec3(0.3)) + 0.05 * uSunCol); // daylight from above
-      else if (k == 13) glow = mix(skyAt(reflect(-V, n)) * (0.10 + 0.75 * pow(1.0 - abs(dot(n, V)), 4.0)), vec3(0.62, 0.44, 0.22), uNight); // a window, lit at night
+      else if (k == 13) { vec3 R = reflect(-V, n); glow = mix(skyAt(R) * ((0.10 + 0.75 * pow(1.0 - abs(dot(n, V)), 4.0)) * open_(R, vWP.y)), vec3(0.62, 0.44, 0.22), uNight); } // a window, lit at night
       else if (k >= 20) surface(c, glow, k, vOP, normalize(vON), n, V, max(length(fwidth(vOP)) * 0.6, 1e-4), hold);
       diffuseColor.rgb = weathered(c, n, w, k == 9 ? 0.3 : hold);`,
     glow: 'totalEmissiveRadiance += lampLight(diffuseColor.rgb, w, max(vWP.y - 9.0, 0.0)) * 0.8;',

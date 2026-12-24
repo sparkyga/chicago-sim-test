@@ -16,6 +16,8 @@ import { dress } from './fronts';
 import { LINES, TO, type Plan, type Plat } from './plans';
 import { styleOf, type Style } from './style';
 
+/** How far a hipped roof slopes in at its ends. */
+const HIP = 1.9;
 /** Places along a car, in metres from its middle: those that swing out the most in curves, and the doorways. */
 const OUTLINE = [-7.3, -6.6, -2.4, -1.2, 0, 1.2, 2.4, 6.6, 7.3], DOORWAYS = [-4.3, -3.9, -3.55, -3.2, -2.8, 2.8, 3.2, 3.55, 3.9, 4.3];
 
@@ -234,6 +236,8 @@ export class Station {
         B.slab(xa, xb, a0 + (lo ? S : 0), a1 - (hi ? S : 0), b0 + (lo ? S : 0), b1 - (hi ? S : 0), h, TH, col, code, false);
         this.under(B, xa, xb, a0, a1, b0, b1, h, TH);
         B.skirt(xb, h(xb, b0), b0, xa, h(xa, a0), a0, TH, lo ? 0xd6d2c6 : 0x8f8b80); B.skirt(xa, h(xa, a1), a1, xb, h(xb, b1), b1, TH, hi ? 0xd6d2c6 : 0x8f8b80);
+        // Panels close the space under the edge toward the tracks.
+        if (this.style.apron) for (const [on, za, zb, e] of [[lo, a0, b0, 1], [hi, a1, b1, -1]] as const) if (on) { const q = (x: number, z: number, d: number) => [x, h(x, z) - d, z + e * 0.1]; B.draw.quad(q(xb, zb, 1.12), q(xa, za, 1.12), q(xa, za, TH), q(xb, zb, TH), this.style.apron, 0, true); B.fine(() => { for (let k = 0, m = Math.max(1, Math.round((xb - xa) / 2)); k < m; k++) { const x = xa + ((xb - xa) * k) / m, z = za + ((zb - za) * k) / m; B.draw.box(x, h(x, z) - 0.76, z + e * 0.07, 0.12, 0.72, 0.06, this.style.apron!, 0, 'tb'); } }); }
         if (!lo) B.edge(xa, h(xa, a0), a0 + 0.05, xb, h(xb, b0), b0 + 0.05);
         if (!hi) B.edge(xa, h(xa, a1), a1 - 0.05, xb, h(xb, b1), b1 - 0.05);
       });
@@ -272,26 +276,29 @@ export class Station {
 
   /** Section of a canopy at x, by rising z. Its edges stay clear of the trains. */
   private section(p: Plat, x: number): number[][] {
-    const { rise, hip } = this.style, [a, b] = this.span(p, x), y = this.height(p, x, (a + b) / 2), c = this.columns(p, x), lo = p.lo !== undefined;
-    if (lo && p.hi !== undefined) { const m = (a + b) / 2, w = (b - a) / 2 + 0.25; return rise ? [-1, -0.62, 0, 0.62, 1].map((t) => [x, y + 3.5 + rise * (1 - t * t), m + t * w]) : [[x, y + 3.5, a - 0.25], [x, y + 3.14, (c[0] + c[1]) / 2], [x, y + 3.5, b + 0.25]]; }
-    const f = lo ? a - 0.25 : b + 0.25, g = lo ? c[0] + 0.45 : c[0] - 0.45, L = (!rise ? [[0, 3.38], [1, 3.0]] : hip ? [[0, 3.38], [0.5, 3.38 + rise], [1, 3.3]] : [[0, 3.38], [0.36, 3.38 + rise], [0.72, 3.3 + rise * 0.7], [1, 3.06]]).map(([t, h]) => [x, y + h, f + (g - f) * t]);
+    const { rise, hip } = this.style, [a, b] = this.span(p, x), y = this.height(p, x, (a + b) / 2), c = this.columns(p, x), lo = p.lo !== undefined, up = rise * (hip ? Math.min(1, ...p.roofs.filter(([m, n]) => x > m - 0.01 && x < n + 0.01).map(([m, n]) => Math.min(x - m, n - x) / HIP)) : 1); // a hipped roof comes down at its ends too
+    if (lo && p.hi !== undefined) { const m = (a + b) / 2, w = (b - a) / 2 + 0.25; return rise ? [-1, -0.62, 0, 0.62, 1].map((t) => [x, y + 3.5 + up * (1 - t * t), m + t * w]) : [[x, y + 3.5, a - 0.25], [x, y + 3.14, (c[0] + c[1]) / 2], [x, y + 3.5, b + 0.25]]; }
+    const f = lo ? a - 0.25 : b + 0.25, g = lo ? c[0] + 0.45 : c[0] - 0.45, L = (!rise ? [[0, 3.38], [1, 3.0]] : hip ? [[0, 3.38], [0.5, 3.38 + up], [1, 3.36]] : [[0, 3.38], [0.36, 3.38 + rise], [0.72, 3.3 + rise * 0.7], [1, 3.06]]).map(([t, h]) => [x, y + h, f + (g - f) * t]);
     return lo ? L : L.reverse();
   }
   /** Height of the roof over a point of a section. */
   private over(L: number[][], z: number) { let i = 0; while (i < L.length - 2 && z > L[i + 1][2]) i++; const [a, b] = [L[i], L[i + 1]]; return a[1] + (b[1] - a[1]) * Math.min(1, Math.max(0, (z - a[2]) / (b[2] - a[2] || 1))); }
 
   private canopy(B: Kit, p: Plat) {
-    const D = B.draw, { rise, beam, arms, tube } = this.style, island = p.lo !== undefined && p.hi !== undefined, free = (x: number, z: number) => !B.mouths.some((m) => x > m[0] - 0.3 && x < m[1] + 0.3 && z > m[2] - 0.2 && z < m[3] + 0.2);
+    const D = B.draw, { rise, beam, arms, tube, hip } = this.style, island = p.lo !== undefined && p.hi !== undefined, free = (x: number, z: number) => !B.mouths.some((m) => x > m[0] - 0.3 && x < m[1] + 0.3 && z > m[2] - 0.2 && z < m[3] + 0.2);
     for (const [x0, x1] of p.roofs) {
-      const n = Math.max(1, Math.round((x1 - x0) / 6)), step = (x1 - x0) / n, line = (x: number) => this.section(p, x);
-      for (let i = 0; i < n; i++) {
-        const A = line(x0 + step * i), E = line(x0 + step * (i + 1));
+      const n = Math.max(1, Math.round((x1 - x0) / 6)), step = (x1 - x0) / n, line = (x: number) => this.section(p, x), cuts = Array.from({ length: n + 1 }, (_, i) => x0 + step * i);
+      if (hip) { cuts.splice(1, 0, x0 + HIP); cuts.splice(-1, 0, x1 - HIP); }
+      for (let i = 0, last = cuts.length - 2; i <= last; i++) {
+        const A = line(cuts[i]), E = line(cuts[i + 1]);
         for (let j = 0; j + 1 < A.length; j++) {
-          B.sheet(A[j], E[j], E[j + 1], A[j + 1], [j === 0, i === n - 1, j + 2 === A.length, i === 0]);
+          B.sheet(A[j], E[j], E[j + 1], A[j + 1], [j === 0, i === last, j + 2 === A.length, i === 0]);
           if (rise && j) B.fine(() => D.beam([A[j][0], A[j][1] - 0.1, A[j][2]], [E[j][0], E[j][1] - 0.1, E[j][2]], 0.09, beam)); // purlin
           const q = [A[j], E[j], E[j + 1], A[j + 1]].map((v) => B.world(v[0], v[1] + 0.06, v[2]));
           B.floors.quad(q[0], q[1], q[2], q[3], 0.12);
         }
+      }
+      for (let i = 0; i < n; i++) {
         const x = x0 + step * (i + 0.5), M2 = line(x), z = island ? M2[(M2.length - 1) / 2][2] : (M2[0][2] + M2[M2.length - 1][2]) / 2;
         B.fine(() => { for (const dz of island ? [-1.5, 1.5] : [0]) D.box(x, this.over(M2, z + dz) - (rise ? 0.2 : 0.1), z + dz, 1.5, 0.06, 0.16, 0xf6efdd, M.LAMP, 't'); });
       }
@@ -399,7 +406,7 @@ export class Station {
     const front = S.cell(760, 112, (c, w, h) => {
       if (!at) { c.fillStyle = '#f4f2ea'; c.fillRect(0, 0, w, h); bars(c, h - 22, w, 22); fit(c, plan.name, w / 2, (h - 22) / 2 + 4, w - 60, 82, '#17252f', 800); return; }
       if (plan.id === 'sheridan') { c.fillStyle = '#1d1b19'; c.fillRect(0, 0, w, h); c.strokeStyle = '#c9a24a'; c.lineWidth = 5; c.strokeRect(6, 6, w - 12, h - 12); fit(c, 'SHERIDAN “L”', w / 2, h / 2 + 4, w - 90, 78, '#ffe9b8', 750); return; }
-      if (plan.id === 'belmont') { const g = c.createLinearGradient(0, 0, w, h); ['#aab0b2', '#d9dddd', '#b4babb', '#cfd4d4', '#a6adaf'].forEach((q, i) => g.addColorStop(i / 4, q)); c.fillStyle = g; c.fillRect(0, 0, w, h); const t = 'Belmont   Red and Brown Lines', q = 0.503; c.scale(q, 1); fit(c, t, w / 2 / q + 4, h / 2 + 8, (w - 30) / q, 78, 'rgba(30,34,36,.6)', 700); fit(c, t, w / 2 / q, h / 2 + 4, (w - 30) / q, 78, '#ffffff', 700); return; }
+      if (plan.id === 'belmont') { const g = c.createLinearGradient(0, 0, w, h); ['#7c8589', '#a4acaf', '#8a9397', '#9ea6a9', '#788185'].forEach((q, i) => g.addColorStop(i / 4, q)); c.fillStyle = g; c.fillRect(0, 0, w, h); const t = 'Belmont   Red and Brown Lines', q = 0.503; c.scale(q, 1); fit(c, t, w / 2 / q + 4, h / 2 + 8, (w - 30) / q, 78, 'rgba(30,34,36,.6)', 700); fit(c, t, w / 2 / q, h / 2 + 4, (w - 30) / q, 78, '#ffffff', 700); return; }
       c.fillStyle = '#3d4245'; c.fillRect(0, 0, w, h); ends(c, w, h, 46); fit(c, plan.name, w / 2, h / 2 + 4, w - 160, 84, '#fff', 750);
     });
     const blade = S.cell(170, 170, (c, w, h) => { c.fillStyle = '#17252f'; c.fillRect(0, 0, w, h); bars(c, h - 34, w, 34); c.fillStyle = '#fff'; c.beginPath(); c.roundRect(w / 2 - 34, 14, 68, 56, 14); c.fill(); c.fillStyle = '#17252f'; c.fillRect(w / 2 - 25, 24, 50, 22); c.fillStyle = '#17252f'; for (const e of [-1, 1]) { c.beginPath(); c.arc(w / 2 + e * 18, 58, 5.5, 0, 7); c.fill(); } fit(c, plan.name, w / 2, 103, w - 16, 36, '#fff', 800); });

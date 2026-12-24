@@ -11,7 +11,7 @@ export const PYLONS: [number, number][] = [[25.6, -3405.6], [28.4, -3271.4], [44
 export const pylons = (from: number, to: number) => (k: Kit) => {
   for (const [x, z] of PYLONS) {
     if (z < from || z >= to) continue;
-    const p = k.at(x, z, x < 57 + (z + 2365) * 0.0225 ? Math.PI : 0), D = p.draw, tan = 0xd6bd8c, side = 0xbfa576, metal = 0x9c8a68;
+    const p = k.at(x, z, x < 57 + (z + 2365) * 0.0225 ? Math.PI : 0), D = p.draw, tan = 0xe8d2a0, side = 0xd2b888, metal = 0xb09c74;
     /** Tapered bar: at height y0 from u0 to v0 off the axis, at y1 from u1 to v1, `t` thick, on one of the four sides. */
     const fin = (turn: number, y0: number, y1: number, u0: number, v0: number, u1: number, v1: number, t: number, c = tan) => { const s = Math.sin(turn), o = Math.cos(turn), q = (u: number, y: number, w: number) => [u * o - w * s, y, u * s + w * o], h = t / 2; D.quad(q(u0, y0, h), q(v0, y0, h), q(v1, y1, h), q(u1, y1, h), c, G); D.quad(q(v0, y0, -h), q(u0, y0, -h), q(u1, y1, -h), q(v1, y1, -h), c, G); D.quad(q(v0, y0, h), q(v0, y0, -h), q(v1, y1, -h), q(v1, y1, h), side, G); D.quad(q(u0, y0, -h), q(u0, y0, h), q(u1, y1, h), q(u1, y1, -h), side, G); };
     // After photos: eight metres high, one metre wide. Four thin fins crossed at right angles carry a drum with the name, six bands of colour, a ladder of openings, and a lamp.
@@ -24,7 +24,7 @@ export const pylons = (from: number, to: number) => (k: Kit) => {
     }
     D.cyl(0, 0, drum - 0.26, drum - 0.12, 0.3, 0.3, 12, metal, G); D.cyl(0, 0, drum - 0.12, drum, 0.36, 0.42, 12, metal, G); D.cyl(0, 0, drum, 3.0, 0.48, 0.48, 8, metal, G); D.cyl(0, 0, 3.0, 3.16, 0.42, 0.38, 12, tan, G);
     for (let i = 0; i < 8; i++) { const a = (i + 0.5) * (Math.PI / 4), r = 0.48 * Math.cos(Math.PI / 8) + 0.01; p.board(0.36, 0.22, (c, W, H) => { box(c, 0, 0, W, H, '#9c8a68'); write(c, i % 2 ? 'NORTH' : 'ALSTED', W / 2, H / 2, W * 0.96, H * 0.86, '#2f2820', { weight: 700 }); }, Math.cos(a) * r, drum + 0.23, -Math.sin(a) * r, { a, key: i % 2 ? 'pylonN' : 'pylonH', px: 150 }); }
-    RAINBOW.forEach((c, i) => { const y = 4.2 - i * 0.2; D.cyl(0, 0, y, y + 0.17, 0.3, 0.3, 14, c, M.SIGN, !i); if (i) D.cyl(0, 0, y + 0.17, y + 0.2, 0.26, 0.26, 8, 0xf0d9a0, M.LAMP, false); });
+    D.cyl(0, 0, 3.16, 4.42, 0.2, 0.2, 8, 0x6b5a3c, 0, false); RAINBOW.forEach((c, i) => { const y = 4.22 - i * 0.205; D.cyl(0, 0, y, y + 0.15, 0.31, 0.31, 14, c, M.SIGN); }); // rings round a dark core
     D.cyl(0, 0, 7.3, 7.72, 0.055, 0.035, 8, tan, G, false); D.ball(0, 7.84, 0, 0.09, 0.15, 0.09, 7, 0xfff3d6, M.LAMP);
     // Two bronze plaques of the walk toward the sidewalk, left and right of a fin.
     for (const e of [1, -1]) { D.box(0.07, 1.45, e * 0.25, 0.05, 0.82, 0.34, 0x5b4527, G); D.box(0.1, 1.66, e * 0.25, 0.02, 0.26, 0.2, metal, G); for (let i = 0; i < 4; i++) D.box(0.1, 1.42 - i * 0.075, e * 0.25, 0.015, 0.025, 0.25 - (i % 2) * 0.05, metal, G); }
@@ -116,7 +116,8 @@ const tone = (c: number) => ((c >> 1) & 0x7f7f7f) + ((c >> 2) & 0x3f3f3f);
 
 /** The way in from Clark Street: a drive between two plain posts with the iron leaves standing open, a fence, and the white board with the rules. */
 export function wundersGate(k: Kit) {
-  const p = k.at(-960.4, -3746.4, Math.PI + 0.52), D = p.draw, iron = 0x23282a;
+  // Behind the sidewalk, which the map draws only two metres wide here, in the middle of the drive.
+  const p = k.at(-957.98, -3746, Math.PI + 0.52), D = p.draw, iron = 0x23282a;
   for (const s of [1, -1]) {
     const y = p.under(0, s * 3.2); D.box(0, y + 1, s * 3.2, 0.62, 2.2, 0.62, LIME, M.STONE, 'b'); D.box(0, y + 2.16, s * 3.2, 0.8, 0.14, 0.8, LIME, M.CONCRETE); D.ball(0, y + 2.42, s * 3.2, 0.24, 0.24, 0.24, 10, LIME); p.bump(-0.31, 0.31, s * 3.2 - 0.31, s * 3.2 + 0.31, y - 0.2, y + 2.2);
     // Leaf of the gate, folded back along the drive.

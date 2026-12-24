@@ -2,7 +2,7 @@ import { M } from '../../game/art';
 import { C } from '../../world/classes';
 import type { Shape } from '../../world/build/shape';
 import { each, globe, mine, win } from './facade';
-import { DARK, IRON, LIME, doors, edge, edgeOf, fans, house, iron, pierced, rnd, sash, stoop, words, type Hole } from './houses';
+import { DARK, IRON, LIME, doors, edge, edgeOf, fans, house, iron, pave, pierced, rnd, sash, stoop, words, type Hole } from './houses';
 import { box, write, type Kit, type Place } from './kit';
 import { flat, pitched, walls, type XZ } from './roofs';
 
@@ -37,7 +37,12 @@ export function stand(p: Place, o: Stand) {
 // ---------------------------------------------------------- Waveland ----
 const SOUTH: XZ = [0, 1], WEST: XZ = [-1, 0];
 
+/** Stone walks from the doors over the grass to the sidewalk: middle of the door, which way it looks, from and to in metres before it, width. */
+function walks(k: Kit, list: [x: number, z: number, to: 'south' | 'west', from: number, until: number, w?: number][]) {
+  for (const [x, z, to, from, until, w = 1.4] of list) { const p = k.at(x, z), h = w / 2; if (to === 'south') pave(k, p, [x - h, z], [x + h, z], from, until, 0xc9c1b0); else pave(k, p, [x, z - h], [x, z + h], from, until, 0xc9c1b0); }
+}
 export function waveland(k: Kit) {
+  walks(k, [[-531.9, -3238.5, 'south', 1.8, 4.3], [-524.9, -3240, 'south', 1.2, 5.7], [-516.2, -3240.94, 'south', 0, 6, 1.8], [-482.1, -3236.47, 'south', 0, 1.2, 1.8]]);
   firehouse(k); caretaker(k);
   // 1050: red brick, a porch of rough stone with a balcony on every floor, green doors, pale green seats on the roof.
   { const h = 12.3, H = house(k, { ring: [[-534.84, -3268.64], [-534.39, -3239.06], [-533.1, -3239.07], [-533.09, -3238.5], [-527.67, -3238.55], [-528.48, -3268.8]], y: 8.05, h, wall: 0x9b4a36, side: 0x94503c, to: SOUTH }, (S, l, i, p) => {
@@ -159,6 +164,7 @@ export function corner(k: Kit) {
 
 // --------------------------------------------------------- Sheffield ----
 export function sheffield(k: Kit) {
+  walks(k, [[-344.57, -3108.86, 'west', 1.2, 5.9], [-344.81, -3151.29, 'west', 3.4, 6.7], [-345.17, -3161.06, 'west', 1.8, 6.3], [-345.44, -3172.65, 'west', 0.6, 6.1, 1.9], [-345.6, -3188.2, 'west', 1.8, 6.1]]);
   // 3609: yellow brick, a stand turned toward home plate in a cut of the roof, a block with a board behind it.
   { const wall = 0xbda37a, h = 11.6, H = house(k, { ring: [[-348.22, -3073.72], [-348.02, -3059.05], [-345.8, -3057.8], [-340.51, -3058.01], [-340.41, -3055.6], [-332.73, -3055.68], [-332.76, -3059.54], [-330.32, -3059.51], [-331.01, -3075.38], [-346.36, -3075.28]], y: 6.1, h, wall, side: 0xa89273, to: WEST, parapet: 1, coping: 0xd9c9a4 }, (S, l, _, p) => {
       S.quad([0, -1, l / 2], [0, -1, -l / 2], [0, h, -l / 2], [0, h, l / 2], wall, B); if (l < 5) return; for (const y of [3.9, 10.4]) S.box(0.05, y, 0, 0.14, 0.2, l + 0.04, 0xd9c9a4, CUT, 'k');
