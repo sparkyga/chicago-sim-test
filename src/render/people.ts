@@ -148,9 +148,8 @@ class Actor {
   private mover: Mover | null = null; private roams = false; private calm = 9; private acts = '';
   /** Seconds since the last picture. */
   wait = 0;
-  /** Where they were in the world when their pose was made. Somebody who walks is drawn there, or the feet would slide until the next one. */
-  readonly place = { x: 0, y: 0, z: 0, yaw: 0 };
-  get walks() { return this.roams && !this.on; }
+  /** On the way. The feet of these stay on the ground only if every picture has a pose of its own. */
+  get walks() { return this.roams; }
   /** Neither on the way anywhere nor changing from one thing to another. */
   get quiet() { return !this.roams && this.fade >= 1; }
 
@@ -195,7 +194,6 @@ class Actor {
     else if (m) { m.sample(p.move ? p.move.t : this.time, b); b.solve(); for (const i of [0, 1] as const) this.grasp(i, m.grips?.[i] ?? 0.35, 0, dt); if (!p.move && !m.loop && this.time >= m.length) p.motion = null; }
     else if (p.pose) { const q = typeof p.pose === 'function' ? p.pose(t) : p.pose; pose(b, q); this.close(q, dt); } else { sketch(p.mode, t + p.phase * 60, p.phase, p.speed, p.seat); pose(b, S.p); this.close(S.p, dt); }
     this.x = x; this.y = y; this.z = z; this.yaw = yaw; this.on = !!o;
-    const w = this.place; w.x = p.x; w.y = p.y; w.z = p.z; w.yaw = p.yaw;
     if (!roams && (p.look || Math.abs(this.left) + Math.abs(this.down) > 0.01)) this.watch(p, dt);
     if (this.fade < 1) { this.fade = Math.min(1, this.fade + dt / this.over); const k = this.fade * this.fade * (3 - 2 * this.fade); if (k < 1) between(this.was, b, b, k); }
     cloth(this.bend, b, this.flaps, first ? 0 : dt);
@@ -308,9 +306,9 @@ class Batch {
     /** One of them as the shader draws them, for pictures without a browser. */
     this.mesh.userData.instance = (i: number) => bent(src, DATA, Math.round(this.a.doing.getX(i)) * SIZE);
   }
-  put(p: Person, slot: number, at: { x: number; y: number; z: number; yaw: number } = p) {
+  put(p: Person, slot: number) {
     const i = this.n++, f = p.folk, A = this.a;
-    A.at.setXYZW(i, at.x, at.y, at.z, at.yaw); A.doing.setXYZW(i, slot, p.scale, f.wear, 0);
+    A.at.setXYZW(i, p.x, p.y, p.z, p.yaw); A.doing.setXYZW(i, slot, p.scale, f.wear, 0);
     dye(A.cSkin, i, f.skin); dye(A.cTop, i, f.top); dye(A.cLow, i, f.low); dye(A.cHair, i, f.hair); dye(A.cAcc, i, f.accent);
   }
   end() {
@@ -387,15 +385,15 @@ export class People {
       if (!close && a) { this.leave(p); a = undefined; }
       close = !!a;
       if (a) {
-        // Twenty steps away nobody can tell whether a figure moves sixty times a second or twenty, and closer up not with somebody who just sits there.
-        const every = p.keen || p.bones || p.move ? 1 : a.quiet && CALM.has(p.mode) && !p.motion && !p.pose ? (d < 9 ? 1 : d < 49 ? 2 : 4) : d < 64 ? 1 : d < 169 ? 2 : 3;
+        // Twenty steps away nobody can tell whether somebody claps sixty times a second or twenty, and closer up not with somebody who just sits there.
+        const every = p.keen || p.bones || p.move || a.walks ? 1 : a.quiet && CALM.has(p.mode) && !p.motion && !p.pose ? (d < 9 ? 1 : d < 49 ? 2 : 4) : d < 64 ? 1 : d < 169 ? 2 : 3;
         a.wait += dt;
         if (every === 1 || (this.frame + k) % every === 0 || a.wait >= 1) { a.update(p, Math.min(a.wait, 0.2), T, d < 81); a.wait = 0; }
         if (p.holds) for (const i of [0, 1] as const) { const o = p.holds[i]; if (!o) continue; if (o.parent !== this.root) this.root.add(o); o.visible = true; a.hold(p, i, o); }
       }
       else if (p.mode === 'walk') { const l = walking(gaitOf(styleOf(p), p.speed)).long; p.stride = (p.stride + (dt * p.speed) / (l || 1)) % 1; }
-      const slot = a ? a.slot : this.seen(p), at = a?.walks && !p.holds ? a.place : p;
-      if (!p.simple && (p.keen || d < this.split * this.split) && near.n < 60 && near.n < this.max) near.put(p, slot, at); else if (plain.n < this.max) plain.put(p, slot, at);
+      const slot = a ? a.slot : this.seen(p);
+      if (!p.simple && (p.keen || d < this.split * this.split) && near.n < 60 && near.n < this.max) near.put(p, slot); else if (plain.n < this.max) plain.put(p, slot);
     }
     near.end(); plain.end();
     POOL.send();

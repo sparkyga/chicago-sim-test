@@ -2,6 +2,8 @@ import type { Input } from '../core/input';
 import type { Floor, World } from '../world/world';
 
 export const RADIUS = 0.34, HEIGHT = 1.8, EYE = 1.66;
+/** Size of the player's own body in first person: the eyes of the figure are lower than the camera. */
+export const OWN = 1.045;
 const WALK = 3.6, RUN = 9, SWIM = 2.4, GRAVITY = 20, JUMP = 6.6, STEP = 0.55, CLIMB_OUT = 2.6;
 
 /** A walking person: vertical cylinder against walls, floors underfoot. */
