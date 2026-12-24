@@ -127,6 +127,21 @@ function lead(A, fps, seconds, drive) {
   t.ok(rows[0][0] < 0.2, `and flow from one into the other: at most ${(rows[0][0] * 100).toFixed(0)} cm in a frame, ${rows.slice(0, 3).map(([v, n]) => `${n} ${(v * 100).toFixed(0)}`).join(', ')}`);
 }
 {
+  // What is drawn, near and farther away where poses are made less often: a foot that carries stays in its place.
+  const rows = [], bad = [];
+  for (const far of [4, 10, 16]) {
+    const P = new People(1, 1e4, 1e4), me = P.add({ x: 0, y: 0, z: 0, yaw: -HALF, mode: 'walk', speed: 1.35, phase: 0.21, scale: 0.96 }), nail = [null, null]; let slip = 0;
+    P.update({ x: 3, y: 1.5, z: 0 }); // near once, so that they have a pose of their own at 16 m as well
+    for (let i = 0; i < 360; i++) {
+      U.uTime.value += 1 / FPS; me.x += 1.35 / FPS; P.update({ x: me.x + far, y: 1.5, z: 0 });
+      const A = [...P.acts.values()][0], q = P.near.mesh.geometry.attributes.at, a = q.getW(0) + HALF;
+      for (const k of [0, 1]) { const [x, , z] = at(A.body, k ? 'toeL' : 'toeR'), X = q.getX(0) + 0.96 * (x * Math.cos(a) + z * Math.sin(a)), Z = q.getZ(0) + 0.96 * (z * Math.cos(a) - x * Math.sin(a)); if (i < 60 || A.mover.weight[k] < 0.5) nail[k] = null; else if (!nail[k]) nail[k] = [X, Z]; else slip = Math.max(slip, Math.hypot(X - nail[k][0], Z - nail[k][1])); }
+    }
+    rows.push(`${far} m ${(slip * 100).toFixed(1)}`); if (slip > 0.035) bad.push([`${far} m away`, [`${(slip * 100).toFixed(1)} cm`]]);
+  }
+  const w = wrong(bad); t.ok(!w.size, `passers-by do not slide either, slips in cm at ${rows.join(', ')}${say(w)}`);
+}
+{
   // In a train that starts, brakes and goes round a bend: feet go along with the floor.
   const P = new People(2, 1e4, 1e4), on = { x: 0, y: 0, z: 0, a: 0 }, me = P.add({ x: 0, y: 0, z: 0, mode: 'stand', on, phase: 0.1 }); let v = 0, slide = 0; const last = [null, null];
   for (let i = 0; i < 600; i++) {
