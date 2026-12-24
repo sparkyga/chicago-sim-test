@@ -2,6 +2,7 @@
 // way there is, left and thrown out of. Afterwards the player can walk, the picture is as before, and nothing stays behind.
 //   SIM_ONLY=bags node tests/sim/run.mjs tinker      for the ones whose name has this in it
 import { boot, dice, suite, pause } from './boot.mjs';
+import { BOARDS } from '../../src/landmarks/fishing/derby';
 import { PILES } from '../../src/landmarks/lawn/piles';
 import { PLACES as COURTS } from '../../src/landmarks/volley/court';
 
@@ -12,7 +13,8 @@ const THINGS = [
   ['Pick up the ball', -2647.2, -2839.9, 5.75],
   ['Play bags', -2499.8, -1837.2, 5.1],
   ['Take the racket', -2528.3, -1808.8, 4.93],
-  ['Fish here', -2809.3, -1536.5, 3.07],
+  ['Fish here', -2809.3, -1533, 2.26], // within 2.2 m of the water
+  ['Fish the derby', ...BOARDS.find((q) => q.id === 'wall').stand.slice(0, 2)],
   ['Skip a stone', ...(({ x, z }) => [x, z])(PILES.find((q) => q.id === 'river'))],
   ['Join in', ...(({ x, z }) => [x, z])(COURTS.find((q) => q.id === 'quiet'))],
   ['Sit on the swing', -1552.2, 661.8, 4.51],
