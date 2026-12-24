@@ -31,17 +31,17 @@ export function crilly(k: Kit) {
     // The door stays the one of the house. Beside it the wide window of the parlor.
     const [a, b] = d > 0.4 ? [-L / 2, d - 0.78] : d < -0.4 ? [d + 0.78, L / 2] : [-L / 2, d - 0.78];
     sheet(a, b, 1.25, FLOOR); if (Math.abs(d) <= 0.4) { sheet(d + 0.78, L / 2, 1.25, FLOOR); win(S, 0.05, 1.9, (d + 0.78 + L / 2) / 2, 1, 2.1, { cols: 1, rows: 2, frame: BLACK, trim: TRIM }); } else if (L / 2 - Math.abs(d) > 0.8) d > 0 ? sheet(d + 0.78, L / 2, 1.25, FLOOR) : sheet(-L / 2, d - 0.78, 1.25, FLOOR);
-    const m = (a + b) / 2, w = Math.min(2.1, b - a - 0.5); win(S, 0.05, 1.75, m, w, 2.35, { cols: Math.abs(d) <= 0.4 ? 1 : 3, rows: 2, frame: BLACK, trim: TRIM, bar: 0.09 }); S.box(0.1, 4.24, m, 0.14, 0.3, w + 0.5, ROUGH, CUT, 'k'); S.box(0.1, 3.4, m, 0.08, 0.1, w, BLACK, 0, 'k');
+    const m = (a + b) / 2, w = Math.min(2.1, b - a - 0.5); win(S, 0.05, 1.75, m, w, 2.35, { cols: Math.abs(d) <= 0.4 ? 1 : 3, rows: 2, frame: BLACK, trim: TRIM, bar: 0.09, lit: i % 3 !== 1 }); S.box(0.1, 4.24, m, 0.14, 0.3, w + 0.5, ROUGH, CUT, 'k'); S.box(0.1, 3.4, m, 0.08, 0.1, w, BLACK, 0, 'k');
     sheet(d - 0.78, d + 0.78, 4.05, FLOOR); stones(S, 0.09, 3.72, d, 0.72, 0.42);
     S.box(0.1, FLOOR, 0, 0.2, 0.26, L, TRIM, CUT, 'klr'); S.box(0.08, FLOOR - 0.42, 0, 0.1, 0.12, L, ROUGH, CUT, 'klr');
     sheet(-L / 2, L / 2, FLOOR, H + 0.35);
     const small = (z: number) => win(S, 0.05, 7.35, z, 0.85, 0.72, { cols: 2, rows: 1, frame: BLACK, trim: TRIM, bar: 0.08 });
     if (t === 'p') {
-      for (const s of [1, -1]) win(S, 0.05, 5.75, s * 0.78, 0.98, 2.35, { cols: 1, rows: 2, frame: BLACK, trim: TRIM, bar: 0.08 });
+      for (const s of [1, -1]) win(S, 0.05, 5.75, s * 0.78, 0.98, 2.35, { cols: 1, rows: 2, frame: BLACK, trim: TRIM, bar: 0.08, lit: i % 2 === 0 });
       S.box(0.3, H + 0.42, 0, 0.5, 0.16, L, BLACK, 0, 'k'); S.box(0.24, H + 1.05, 0, 0.36, 0.14, L, BLACK, 0); for (const s of [1, 0, -1]) S.box(0.26, H + 0.85, s * (L / 2 - 0.2), 0.42, 0.95, 0.36, BLACK); for (let j = 0; j < 8; j++) if (j % 4 !== 3) S.box(0.24, H + 0.75, (j - 3.5) * (L / 8.6), 0.1, 0.5, 0.42, 0x34343a, 0, 'k');
     } else {
       const s = t === 'r' ? -1 : 1, z = s * (L / 2 - 1.62); // the arch lies toward the twin
-      win(S, 0.05, 5.7, z, 1.75, 2.75, { arch: true, cols: 2, rows: 2, frame: BLACK, trim: TRIM, bar: 0.09 }); stones(S, 0.09, 5.7 + 2.75 - 0.875, z, 0.95, 0.4, 11); small(-s * (L / 2 - 1.05));
+      win(S, 0.05, 5.7, z, 1.75, 2.75, { arch: true, cols: 2, rows: 2, frame: BLACK, trim: TRIM, bar: 0.09, lit: i % 4 === 2 }); stones(S, 0.09, 5.7 + 2.75 - 0.875, z, 0.95, 0.4, 11); small(-s * (L / 2 - 1.05));
       gable(S, z, 1.75, H + 0.1, 1.95); S.box(0.3, H + 0.02, z, 0.55, 0.2, 3.7, TRIM, CUT, 'k'); S.box(0.28, H + 0.3, -s * (L / 2 - 0.8), 0.45, 0.3, 1.6, BLACK, 0, 'k');
       if (s < 0) { S.box(0.42, H + 0.6, -L / 2, 0.3, 1.5, 0.34, TRIM, CUT); S.cyl(0.42, -L / 2, H + 1.35, H + 1.65, 0.2, 0.05, 6, TRIM, CUT); } // between the two gables
     }

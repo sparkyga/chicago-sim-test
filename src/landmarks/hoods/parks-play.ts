@@ -80,7 +80,7 @@ const FENCE: Record<string, { ring: XZ[]; gates: XZ[] }> = {
 const RED = 0xc23b2e, BLUE = 0x2f6fb0, GREEN = 0x3e8a57, YELLOW = 0xe0ab2b, TEAL = 0x2c8c8c, TAN = 0xc9a874;
 
 export function playgrounds(g: Game) {
-  const add = (id: string, x: number, z: number, f: (k: Kit) => void) => { const F = FENCE[id]; if (F) g.world.clearing(F.ring, { trees: false, cars: false, plants: true }); group(g, `play${id}`, x, z, 200, (k) => { k.cast = 70; if (F) ironFence(k, F.ring, { h: 1.1, gates: F.gates, closed: true }); f(k); }); };
+  const add = (id: string, x: number, z: number, f: (k: Kit) => void) => { const F = FENCE[id]; if (F) g.world.clearing(F.ring, { trees: false, furniture: false, cars: false, plants: true }); group(g, `play${id}`, x, z, 200, (k) => { k.cast = 70; if (F) ironFence(k, F.ring, { h: 1.1, gates: F.gates, closed: true }); f(k); }); };
   for (const id of ['mages', 'sunshine', 'cummings']) repave(g, FENCE[id].ring, { [C.PLAYGROUND]: C.DIRT }, true); // wood chips
   add('mages', 520, -3700, (k) => {
     castle(k, 521, -3708, 1.15, { post: GREEN, roofs: [RED, YELLOW], slide: YELLOW, tube: RED }); little(k, 497, -3698, 0.2, { post: GREEN, roof: BLUE, slide: YELLOW }); const p = k.at(525, -3690, 0.3); swings(p, 0, 0, 0, 6, GREEN); const q = k.at(494, -3682, 0.3); swings(q, 0, 0, 0, 4, GREEN, 4); web(k.at(533, -3714), 0, 0, 2.6, 3.8, RED); const s = k.at(503, -3692); spring(s, 0, 0, 0.6, YELLOW); spring(s, 2.2, 1.5, 2.2, BLUE); spinner(k.at(541, -3693), 0, 0, YELLOW); monkey(k.at(513, -3728, 1.1), -2, 0, 2.4, 0, BLUE);
@@ -91,7 +91,7 @@ export function playgrounds(g: Game) {
   add('diversey', 1319, -1563, (k) => { little(k, 1321, -1557, 1.2, { post: GREEN, roof: RED, slide: YELLOW }); const s = k.at(1314, -1574); spring(s, 0, 0, 0.7, BLUE); spring(s, 1.8, -3.4, 1.2, RED); spinner(k.at(1318.5, -1579), 0, 0, GREEN); });
   add('sunshine', 1023, -1201, (k) => {
     // Along the hill in the middle: timber and sandstone colours.
-    castle(k, 1034, -1199, 0.95, { post: TAN, roofs: [GREEN, GREEN], slide: STEEL, tube: GREEN }); little(k, 1021, -1181, 0.9, { post: TAN, roof: GREEN, slide: YELLOW }); swings(k.at(1029, -1210, 2.55), 0, 0, 0, 4, TAN); swings(k.at(1006, -1206, 0.35), 0, 0, 0, 4, TAN, 4); const s = k.at(1016, -1216); spring(s, 0, 0, 0.6, YELLOW); spring(s, 2, 1, 2.4, GREEN); sandbox(k.at(1019, -1203.5, 0.4), 0, 0, 3, 2.4); parkSign(k.at(1005, -1187, -2.8), 'SUNSHINE', 'PLAYGROUND · LINCOLN PARK');
+    castle(k, 1034, -1199, 0.95, { post: TAN, roofs: [GREEN, GREEN], slide: STEEL, tube: GREEN }); little(k, 1025, -1176.5, 0.9, { post: TAN, roof: GREEN, slide: YELLOW }); swings(k.at(1027, -1206.5, 2.55), 0, 0, 0, 4, TAN); swings(k.at(1006, -1206, 0.35), 0, 0, 0, 4, TAN, 4); const s = k.at(1016, -1216); spring(s, 0, 0, 0.6, YELLOW); spring(s, 2, 1, 2.4, GREEN); sandbox(k.at(1023.5, -1190.5, 0.4), 0, 0, 3, 2.4); parkSign(k.at(1005, -1187, -2.8), 'SUNSHINE', 'PLAYGROUND · LINCOLN PARK');
   });
   add('cummings', 1161, -100, (k) => {
     // Timber and ropes since 2017; playhouses where the map has them.
