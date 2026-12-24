@@ -85,11 +85,11 @@ function n2130(H: High) {
 
 /** 2020 N Lincoln Park West: half round balconies, one over the other from the third floor to the roof. */
 function n2020(H: High) {
-  const C = 0xdcd4c3, y0 = 14.4, y1 = 112.8, n = 37, h = (y1 - y0) / n, { S } = H, r = 1.75, K = 5;
+  const C = 0xdcd4c3, y0 = 14.4, y1 = 112.8, n = 37, h = (y1 - y0) / n, { S } = H, r = 1.75, K = 4;
   const put = (e: Edge, at: number[]) => { for (const s of at) {
     if (H.far) { H.bar(e, s - 1.3, s + 1.3, y0, y1, 1.1, 0x9f988a); continue; }
     for (let f = 0; f < n; f++) { const y = y0 + f * h, P = (i: number, t: number) => { const a = Math.PI * (1 - i / K); return H.on(e, s + Math.cos(a) * r, Math.sin(a) * 1.5, t); };
-      for (let i = 0; i < K; i++) { S.quad(P(i, y - 0.15), P(i + 1, y - 0.15), P(i + 1, y + 0.95), P(i, y + 0.95), C, M.CONCRETE, true); S.tri(H.on(e, s, 0, y - 0.15), P(i + 1, y - 0.15), P(i, y - 0.15), 0xb5ad9e); } }
+      for (let i = 0; i < K; i++) { S.quad(P(i, y - 0.15), P(i + 1, y - 0.15), P(i + 1, y + 0.95), P(i, y + 0.95), C, M.CONCRETE); S.tri(H.on(e, s, 0, y - 0.15), P(i + 1, y - 0.15), P(i, y - 0.15), 0xb5ad9e); } }
   } };
   const N = H.edge([1105.56, 110.54], [1060.59, 112.17]), E = H.edge([1106.3, 132.65], [1105.56, 110.54]), So = H.edge([1062.9, 135.04], [1096.1, 134.6]);
   put(N, [2.1, 13, 17, 28, 32, 42.9]); put(E, [2.1, 9, 13, 20]); put(So, [8, 12, 24, 28]);
