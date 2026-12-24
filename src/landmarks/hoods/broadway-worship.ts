@@ -1,7 +1,7 @@
 import { M } from '../../game/art';
 import type { Shape } from '../../world/build/shape';
 import { box, label, write, type Kit } from '../exteriors/kit';
-import { corbels, lancet } from '../exteriors/arches';
+import { corbels, lancet, path } from '../exteriors/arches';
 import { each, mine, win } from '../exteriors/facade';
 import { flat, walls, type XZ } from '../exteriors/roofs';
 
@@ -58,6 +58,7 @@ export function temple(k: Kit) {
   const eave = up2.map(([x, z]): XZ => [cx + (x - cx) * 1.035, z * 1.035]), cap = up2.map(([x, z]): XZ => [cx + (x - cx) * 0.13, z * 0.13]);
   eave.forEach((a, i) => { const b = eave[(i + 1) % 8], c = cap[(i + 1) % 8], d = cap[i]; D.quad([a[0], TOP, a[1]], [b[0], TOP, b[1]], [c[0], 32.6, c[1]], [d[0], 32.6, d[1]], i % 2 ? roof : 0x76736c, M.SHINGLE); D.beam([a[0], TOP + 0.05, a[1]], [d[0], 32.65, d[1]], 0.22, 0x5b5953); });
   flat(D, cap, 32.6, 0x5b5953); for (const [r, y] of [[0.75, 27], [0.5, 29.4], [0.26, 31.6]]) p.block(up2.map(([x, z]): XZ => [C[0] + (x - cx) * r, z * r]), TOP - 0.5, y);
+  path(p, 22.1, 28, -8.6, 8.6, 0xc9c0ac); for (const s of [1, -1]) { D.cyl(24.6, s * 9.4, 0, 2.7, 0.09, 0.07, 8, 0x24282a); D.cyl(24.6, s * 9.4, 2.7, 3.3, 0.14, 0.24, 6, 0xffe6ac, M.LAMP, false); D.cyl(24.6, s * 9.4, 3.3, 3.55, 0.3, 0.04, 6, 0x24282a); p.post(24.6, s * 9.4, 0.12, 0, 3); for (let i = 0; i < 6; i++) D.ball(22.9 + (i % 2) * 0.4, 0.4, s * (10.2 + i * 0.75), 0.5, 0.5, 0.55, 6, i % 2 ? 0x44693a : 0x527a42, M.FOLIAGE); }
   // The name on a low stone at the corner of the lawn.
   p.box(24.2, 0.55, 13.4, 0.5, 1.5, 4.6, lt, CUT, 'b'); p.board(4.2, 0.8, label('TEMPLE SHOLOM', '#3a332a', '#cfc3a8', { pad: 0.14 }), 24.47, 0.72, 13.4, { px: 56 });
 }
