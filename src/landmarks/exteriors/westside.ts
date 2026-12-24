@@ -100,7 +100,8 @@ export function globe(p: Place, h = 3.5) {
 }
 /** The square at the Polish Triangle: brick underfoot, trees in low iron fences, lamps. */
 const TRIANGLE: XZ[] = [[-1434.9, 1805.6], [-1434.9, 1834.95], [-1401.2, 1834.95], [-1401.6, 1833.9]];
-const PITS: XZ[] = [[-1432.4, 1832.1], [-1425.6, 1832.2], [-1418.2, 1832.1], [-1411.6, 1832.2], [-1404.7, 1832.1], [-1411.6, 1825], [-1418.8, 1819.4], [-1425.3, 1814.1], [-1433.1, 1808.3], [-1432.8, 1815.7], [-1432.7, 1824.2]];
+/** Trees of the map that stand inside a box, as world x, z. */
+function treesIn(k: Kit, x0: number, z0: number, x1: number, z1: number): XZ[] { const c = k.g.world.chunkAt((x0 + x1) / 2, (z0 + z1) / 2), out: XZ[] = []; k.look((x0 + x1) / 2, (z0 + z1) / 2); if (c) for (let o = 0; o < c.trees.length; o += 16) { const x = c.x0 + c.trees[o + 12], z = c.z0 + c.trees[o + 14]; if (c.trees[o + 5] > 0.5 && x > x0 && x < x1 && z > z0 && z < z1) out.push([x, z]); } return out; }
 export function triangle(k: Kit) {
   const p = k.at(k.x, k.z, 0, k.y), D = p.draw, [A, , B, E] = TRIANGLE, v = (x: number, z: number, up = 0.03) => [x - k.x, k.ground(x, z) + up - k.y, z - k.z], east = (z: number) => (z > E[1] ? B[0] : A[0] + ((E[0] - A[0]) * (z - A[1])) / (E[1] - A[1]));
   // In rows that follow the grid of the ground, so that the bricks lie flat on it.
@@ -108,7 +109,7 @@ export function triangle(k: Kit) {
   for (let j = 0; j + 1 < Z.length; j++) { const [z0, z1] = [Z[j], Z[j + 1]], a = east(z0), b = east(z1), X = [A[0]]; for (let x = Math.ceil(A[0] / 2) * 2; x < a - 0.2; x += 2) X.push(x); for (let i = 0; i + 1 < X.length; i++) D.quad(v(X[i], z1), v(X[i + 1], z1), v(X[i + 1], z0), v(X[i], z0), BRICKS, M.BRICK); const x = X[X.length - 1]; D.quad(v(x, z1), v(Math.max(a, Math.min(b, x + 2)), z1), v(a, z0), v(x, z0), BRICKS, M.BRICK); for (let u = Math.max(a, Math.min(b, x + 2)); u < b - 0.05; u += 2) D.quad(v(u, z1), v(Math.min(b, u + 2), z1), v(a, z0), v(a, z0), BRICKS, M.BRICK); }
   // Pavement in front of the stairs, where the map has a strip of gravel.
   for (let i = 0; i < 3; i++) D.quad(v(-1440, 1826 + i * 2), v(-1434.9, 1826 + i * 2), v(-1434.9, 1824 + i * 2), v(-1440, 1824 + i * 2), 0xd8d1c4, CUT);
-  for (const [x, z] of PITS) {
+  for (const [x, z] of treesIn(k, A[0] + 0.6, A[1], B[0], B[1] - 0.6)) { if (x > east(z) - 0.8) continue;
     const y = k.ground(x, z), r = 0.8; p.frame(x - k.x, y - k.y, z - k.z); D.box(0, 0.02, 0, r * 2, 0.06, r * 2, 0x54463a, M.ROCK, 'b');
     for (let s = 0; s < 4; s++) { p.frame(x - k.x, y - k.y, z - k.z, s * Q); for (const h of [0.08, 0.3]) D.beam([r, h, -r], [r, h, r], 0.022, 0x1f2325, G); for (let i = 0; i < 8; i++) D.beam([r, 0.02, -r + (i * r * 2) / 8], [r, 0.34, -r + (i * r * 2) / 8], i ? 0.014 : 0.04, 0x1f2325, G); } p.frame();
     p.fence(x - r - k.x, z - r - k.z, x + r - k.x, z - r - k.z, y - 0.1 - k.y, y + 0.32 - k.y); p.fence(x + r - k.x, z - r - k.z, x + r - k.x, z + r - k.z, y - 0.1 - k.y, y + 0.32 - k.y); p.fence(x + r - k.x, z + r - k.z, x - r - k.x, z + r - k.z, y - 0.1 - k.y, y + 0.32 - k.y); p.fence(x - r - k.x, z + r - k.z, x - r - k.x, z - r - k.z, y - 0.1 - k.y, y + 0.32 - k.y);
