@@ -18,8 +18,9 @@ async function desk() {
   let r = await run(async () => {
     await sim.teleport(2067, 655, -2.95); sim.store.data.camera.foot = 'third'; sim.garage.summon('bike'); sim.advance(0.6); hold(['KeyW'], 1.2);
     const P = sim.player, was = [P.x, P.z], q = sim.stage.conditions, v = Math.hypot(P.vx, P.vz); window.keep = { q, time: sim.settings.time, weather: sim.settings.weather };
-    tap('KeyK'); keep.zoom = sim.booth.was.zoom; hold(['KeyW'], 1); return { on: sim.booth.on, v, moved: Math.hypot(P.x - was[0], P.z - was[1]), free: !document.pointerLockElement, panel: shows('.booth'), hud: ['.tl', '.mini', '.ride', '.prompt'].filter(shows) };
+    tap('KeyK'); keep.zoom = sim.booth.was.zoom; const old = [...document.querySelectorAll('.booth button')].find((e) => e.textContent === '1909'); hold(['KeyW'], 1); return { early: !!old && old.getClientRects().length > 0, on: sim.booth.on, v, moved: Math.hypot(P.x - was[0], P.z - was[1]), free: !document.pointerLockElement, panel: shows('.booth'), hud: ['.tl', '.mini', '.ride', '.prompt'].filter(shows) };
   });
+  t.ok(!r.early, 'the look of 1909 is only there for whoever has delivered the postcards');
   t.ok(r.on && r.v > 3 && r.moved < r.v * 0.05 && r.free && r.panel && !r.hud.length, `K stops the world in the middle of a ride (${r.v.toFixed(1)} m/s, then ${r.moved.toFixed(2)} m), frees the mouse and clears the picture`);
   // Every way it can go: it stays near, and never gets into a wall or into the ground.
   r = await run(() => {

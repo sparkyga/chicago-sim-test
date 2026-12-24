@@ -1,5 +1,49 @@
 import type { Game } from '../../game/game';
+import { clearWall, group, quarter } from '../exteriors/kit';
+import * as C from './nearnorth-churches';
+import * as H from './nearnorth-homes';
+import * as P from './nearnorth-parks';
+import * as S from './nearnorth-schools';
 
 /** Near North Side: what is added by hand to schools, churches, parks and houses, see world/book/nearnorth.ts for the walls themselves. */
-export function nearnorth(_g: Game) {
+export function nearnorth(g: Game) {
+  // These are drawn whole: the mapped house goes. A point well inside each of them.
+  const gone = (...at: [number, number][]) => { for (const [x, z] of at) g.world.cut(x, z); };
+  gone([1240, 2020], [1155, 2017], [380, 1635], [100, 1370], [534, 1866], [1388, 1893], [1460, 2091], [1085, 1969], [982, 1925], [466, 1568], [492, 1527], [762, 1990], [772, 1837], [732.5, 1705.7],
+    [850, 1840], [880, 1870], [690, 1836], [585, 1860], [588, 1970], [595, 2120]);
+  for (const o of H.ROWS) { const [a, b, c] = o.ring; g.world.cut(b[0] + (a[0] - b[0]) * 0.4 + (c[0] - b[0]) * 0.1, b[1] + (a[1] - b[1]) * 0.4 + (c[1] - b[1]) * 0.1); }
+  // Trees and lamps that the map has inside walls, canopies and doorways.
+  clearWall(g, 392, 1644.7, 403, 1644.5, 9); clearWall(g, 548.6, 1905, 548.5, 1830, 4.5); clearWall(g, 1276.2, 2052.4, 1274.6, 2029, 4);
+
+  clearWall(g, 1401.4, 1900.7, 1401.4, 1886, 5); clearWall(g, 1446.2, 2083.5, 1446.6, 2100.1, 7); clearWall(g, 1061.4, 1958, 1061.9, 1980, 6);
+  clearWall(g, 139.9, 1380.3, 139.4, 1358.5, 6);
+  clearWall(g, 989.3, 1917.05, 974.35, 1917.2, 11); clearWall(g, 974.65, 1933.7, 989.65, 1933.6, 4); clearWall(g, 453.9, 1539, 455, 1597.8, 4);
+  g.world.clearing([[908.5, 1879.5], [928.9, 1897.8], [948, 1897], [908.5, 1862]], { cars: false }); g.world.clearing([[570, 1698], [571.5, 1755], [632, 1755], [632, 1713]], { cars: false });
+  clearWall(g, 889.2, 1838.4, 873.2, 1824.6, 5); clearWall(g, 499.2, 1517.1, 483, 1517.3, 4); g.world.clearing([[1012, 1823], [1021, 1823], [1021, 1835], [1012, 1835]], { cars: false }); g.world.clearing([[898.5, 1825], [903.5, 1825], [903.5, 1830], [898.5, 1830]], { cars: false });
+  // The annex stands in the open, on the field and on Hill Street.
+  g.world.clearing([[1128, 2030], [1128, 2046], [1192, 2046], [1192, 2030]], { cars: false, furniture: false });
+
+  quarter(g, 'nnpayton', 1210, 2030, [
+    ['nnpayton', 1235, 2035, 'chunk', S.payton], ['nnannex', 1163, 2017, 'chunk', S.paytonAnnex], ['nnfield', 1154, 2095, 260, S.paytonField],
+  ]);
+  group(g, 'nnskinner', 420, 1640, 'chunk', S.skinner);
+  group(g, 'nnbritish', 100, 1370, 'chunk', S.british);
+  group(g, 'nnlasalle', 1395, 1893, 'chunk', C.lasalle);
+  group(g, 'nnannun', 1458, 2091, 'chunk', C.annunciation);
+  group(g, 'nnjoseph', 1085, 1969, 'chunk', C.joseph);
+  group(g, 'nnascension', 1444, 1913, 160, C.garden);
+  quarter(g, 'nnseward', 950, 1905, [
+    ['nnseward', 982, 1925, 'chunk', P.seward], ['nnplay', 925, 1885, 240, P.sewardPlay], ['nngate', 906, 1910, 200, P.sewardGate],
+    ['nnclock', 901, 1827.5, 'chunk', P.sewardClock], ['nnfount', 1016, 1829, 240, P.sewardFountain], ['nnorleans', 1032, 1865, 220, P.sewardFence],
+  ]);
+  quarter(g, 'nnstanton', 470, 1590, [
+    ['nnstanton', 466, 1568, 'chunk', P.natatorium], ['nnstsign', 505, 1620, 160, P.stantonGate],
+  ]);
+  group(g, 'nnfarm', 601, 1727, 300, (k) => P.farm(k, 611.6, 1731.5, -0.376, 58, 27));
+  group(g, 'nnstranger', 492, 1527, 'chunk', C.strangers);
+  group(g, 'nnjenner', 760, 1985, 'chunk', S.jenner);
+  group(g, 'nnterrace', 772, 1837, 'chunk', H.terrace); group(g, 'nnschiff', 732, 1706, 'chunk', H.schiff);
+  for (const [n, x, z] of [['hudson', 860, 1856], ['cambridge', 686, 1837], ['larrabee', 605, 1850], ['elm551', 588, 1970], ['oak', 612, 2130]] as const) group(g, `nn${n}`, x, z, 'chunk', (k) => H.midrise(k, n));
+  H.ROWS.forEach((o, i) => { const n = o.ring.length, x = o.ring.reduce((s, q) => s + q[0], 0) / n, z = o.ring.reduce((s, q) => s + q[1], 0) / n; group(g, `nnrow${i}`, x, z, 'chunk', (k) => H.row(k, o)); });
+  group(g, 'nnpolice', 535, 1870, 'chunk', S.police);
 }
