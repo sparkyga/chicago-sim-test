@@ -63,7 +63,7 @@ export function sides(n: number, mail: Pick<Mail, 'answer'>): Side[] {
   const l = LETTERS[n - 1], was = n > 1 ? mail.answer(n - 1) : 0, first = l.first?.[Math.min(was, l.first.length - 1)] ?? '', text = first ? `${first}\n${l.body}` : l.body, other: Sheet = { ...l.sheet, seed: l.sheet.seed + 1, holes: l.sheet.holes === 'right' ? 'left' : 'right', stain: l.sheet.stain?.map(([x, y, r]) => [PAGE.w - x, y, r]) };
   if (n === LAST) return [
     { draw: (c) => page(c, l.sheet, text), say: spoken(text) },
-    { draw: (c) => page(c, other, BYE, (q, y) => plan(q, y, PAGE.top + 14 * PAGE.line - 40), (q) => script(q, PS, 14, 36)), say: `${BYE} ${PS}` },
+    { draw: (c) => page(c, other, BYE, (q, y) => plan(q, y, PAGE.top + 14 * PAGE.line - 66), (q) => script(q, PS, 14, 36)), say: `${BYE} ${PS}` },
   ];
   if (l.first && !first) return [{ draw: (c) => page(c, { ...other, blank: true }, '', mark), say: 'An exclamation mark, as tall as the page, colored in.' }, { draw: (c) => page(c, l.sheet, text, l.draw), say: spoken(text) }];
   return [{ draw: (c) => page(c, l.sheet, text, l.draw), say: spoken(text) }];

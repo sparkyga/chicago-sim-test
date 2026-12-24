@@ -150,13 +150,13 @@ const TOOTH = 256, teeth = new Map<string, HTMLCanvasElement>();
 export function tooth(kind: 'pencil' | 'wax') {
   let e = teeth.get(kind);
   if (e) return e;
-  const r = dice(kind === 'wax' ? 5 : 3), n = TOOTH, speck = noise(n, n, r), fine = cloud(n, 2, r), mid = cloud(n, 4, r), big = cloud(n, 32, r), im = new ImageData(n, n), wax = kind === 'wax';
+  e = document.createElement('canvas'); e.width = e.height = TOOTH;
+  const q = e.getContext('2d')!, im = q.createImageData(TOOTH, TOOTH), r = dice(kind === 'wax' ? 5 : 3), n = TOOTH, speck = noise(n, n, r), fine = cloud(n, 2, r), mid = cloud(n, 4, r), big = cloud(n, 32, r), wax = kind === 'wax';
   for (let i = 0; i < n * n; i++) {
     const v = wax ? mid[i] * 0.34 + fine[i] * 0.44 + speck[i] * 0.22 : speck[i] * 0.6 + fine[i] * 0.4, low = wax ? 0.47 : 0.36, a = max(0, min(1, (v - low) / (wax ? 0.16 : 0.5)));
     im.data[i * 4 + 3] = 255 * (wax ? a * 0.9 : a * 0.58 + max(0, big[i] - 0.4) * 0.3);
   }
-  e = document.createElement('canvas'); e.width = e.height = n;
-  e.getContext('2d')!.putImageData(im, 0, 0);
+  q.putImageData(im, 0, 0);
   teeth.set(kind, e);
   return e;
 }
@@ -164,8 +164,8 @@ export function tooth(kind: 'pencil' | 'wax') {
 export function lay(c: C, kind: 'pencil' | 'wax', draw: (c: C) => void, o: { alpha?: number; grain?: number; shift?: number } = {}) {
   const e = document.createElement('canvas');
   e.width = c.canvas.width; e.height = c.canvas.height;
-  const q = e.getContext('2d')!, m = c.getTransform();
-  q.setTransform(m);
+  const q = e.getContext('2d')!, m = (c.getTransform() as DOMMatrix | undefined) ?? { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 }; // without a browser there is none
+  q.setTransform(m.a, m.b, m.c, m.d, m.e, m.f);
   draw(q);
   q.setTransform(1, 0, 0, 1, 0, 0);
   q.globalCompositeOperation = 'destination-out';

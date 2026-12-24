@@ -82,7 +82,7 @@ const Yaxis = new THREE.Vector3(0, 1, 0), A = new THREE.Vector3(), B = new THREE
 export function pickUp(o: Letterbox) {
   const { g, mail, flask: F, reader } = o, P = g.player, W = g.world, n = mail.here, at = o.spot(), base = atan2(-at.out[0], -at.out[1]);
   if (!n) return;
-  let phase: 'lift' | 'cork' | 'draw' | 'read' | 'note' | 'stow' | 'ready' | 'swing' | 'fly' = 'lift', t = 0, over = false, answer = -1, hold = -1, power = 0, clock = -START, sunk = 0, asked = false;
+  let phase: 'lift' | 'cork' | 'draw' | 'read' | 'note' | 'stow' | 'ready' | 'swing' | 'fly' = 'lift', t = 0, over = false, answer = -1, hold = -1, power = 0, clock = -START, sunk = 0, asked = false, open = false;
   const from = { x: P.x, z: P.z, yaw: P.yaw, pitch: P.pitch }, stand = { x: at.x - at.out[0] * 0.62, z: at.z - at.out[1] * 0.62 }, lies = { p: F.root.position.clone(), q: F.root.quaternion.clone(), b: F.body.quaternion.clone() }, vel = new THREE.Vector3(), spinAxis = new THREE.Vector3(), neck: V3 = [0, 0, 0];
   const sides = o.sides(n), list = o.answers(n), go = (p: typeof phase) => { phase = p; t = 0; };
   let sheet: THREE.Mesh | null = null, pose: Pose = holding(0, HELP, 0), swinging = false, back = 0.13;
@@ -93,10 +93,10 @@ export function pickUp(o: Letterbox) {
     const e = reader.picture;
     if (!e || sheet) return;
     const map = new THREE.CanvasTexture(e); map.colorSpace = THREE.SRGBColorSpace;
-    sheet = new THREE.Mesh(new THREE.PlaneGeometry(0.21, 0.273), decalMaterial(map, 0, true)); sheet.castShadow = true; g.stage.scene.add(sheet);
+    sheet = new THREE.Mesh(new THREE.PlaneGeometry(0.21, 0.273), decalMaterial(map, 0, true)); sheet.castShadow = true; sheet.name = 'bottle-sheet'; g.stage.scene.add(sheet);
   };
   const clear = () => { if (sheet) { sheet.removeFromParent(); sheet.geometry.dispose(); (sheet.material as THREE.MeshLambertMaterial).map?.dispose(); (sheet.material as THREE.Material).dispose(); sheet = null; } };
-  const stop = (put: boolean) => { if (over) return; over = true; reader.close(!put); clear(); document.body.classList.remove('posting'); g.stage.zoom = 0; g.stage.lens(); F.uncork(0); F.page.visible = true; F.page.position.set(0.004, -0.012, 0.003); F.page.rotation.z = -0.055; if (put) o.put(); };
+  const stop = (put: boolean) => { if (over) return; over = true; if (open) { open = false; g.question.onPick(null); } reader.close(!put); clear(); document.body.classList.remove('posting'); g.stage.zoom = 0; g.stage.lens(); F.uncork(0); F.page.visible = true; F.page.position.set(0.004, -0.012, 0.003); F.page.rotation.z = -0.055; if (put) o.put(); };
   const leave = (put: boolean) => { stop(put); if (g.act === act) g.act = null; };
   /** Fold it up and put it back where it was. */
   const shut = () => { audio.play('mount', 0.4); rustle(0.6); leave(true); };
@@ -111,8 +111,9 @@ export function pickUp(o: Letterbox) {
     if (!list.length) shut();
   };
   const ask = () => {
-    asked = true; reader.room(true);
+    asked = open = true; reader.room(true);
     void g.ask('Write back', '', list.map((a) => a.say), 'Later').then((i) => {
+      open = false;
       if (over || phase !== 'read') return;
       if (i === null) { shut(); return; }
       answer = list[i].i;

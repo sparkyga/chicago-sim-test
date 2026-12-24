@@ -10,14 +10,16 @@ import { button, el } from '../ui/dom';
 import { clink, pickUp } from './bottle/act';
 import { Flask, Glint, REST, spark } from './bottle/glass';
 import { rim } from './bottle/rim';
-import { ANSWER, HELLO, HELLO_LONG, Lamp, lamp, type Signal } from './bottle/light';
+import { across, ANSWER, HELLO, HELLO_LONG, Lamp, lamp, type Signal } from './bottle/light';
 import { answers, sides } from './bottle/letters';
 import { CARD, LAST, Mail, weigh } from './bottle/mail';
 import { PAGE } from './bottle/paper';
 import { findShore, type Post } from './bottle/shore';
 import { Swash } from './bottle/swash';
+import { stand } from './bottle/torch';
 import { Reader } from './bottle/view';
 import { frozen } from './ice';
+import { ease } from './shows/kit';
 
 const { sin, cos, min, max, abs, hypot, atan2, exp, floor, round, PI } = Math, D = 180 / PI;
 const SPOT = { x: 2146, z: 601 };
@@ -83,15 +85,14 @@ export function bottle(g: Game) {
   let state: 'none' | 'lie' | 'hand' | 'out' | 'in' | 'stand' = 'none', flask: Flask | null = null, second: Flask | null = null, glint: Glint | null = null, light: Lamp | null = null;
   let swash: Swash | null = null, along = 0.35, speed = 0, roll = 0, tick = 3.9, sight = true, drift = { x: 0, z: 0, t: 0, a: 0, from: [0, 0] as [number, number] };
   const build = () => {
-    flask = new Flask(); glint = new Glint(); light = new Lamp();
+    flask = new Flask(); glint = new Glint(); light = new Lamp(); glint.mesh.name = 'bottle-glint';
     home.name = 'bottle'; home.add(flask.root, light.root); g.stage.scene.add(home, glint.mesh);
-    state = 'none';
-    settle();
+    state = 'none'; checked = 0;
     return { root: new THREE.Group(), update: (dt: number) => update(dt), dispose: () => { stopShow(); for (const o of [flask, second, glint, light, swash]) o?.dispose(); home.removeFromParent(); flask = second = null; swash = null; glint = null; light = null; state = 'none'; } };
   };
   /** Bring the bottle to where the mail says it is. */
   const settle = () => {
-    if (!flask) return;
+    if (!flask || !post) return;
     const n = mail.here, done = g.quests.has('bottle');
     if (!swash === !icy()) { swash?.dispose(); swash = null; if (!icy() && post) { swash = new Swash(W, post); home.add(swash.mesh); } }
     if (state === 'hand' || state === 'out' || state === 'in') return;
@@ -150,30 +151,23 @@ export function bottle(g: Game) {
   };
 
   // --------------------------------------------------------- the last night --
-  let show: { s: Signal; t: number; first: boolean; mine: number } | null = null, flashes: number[] = [], lit = false;
-  const stopShow = () => { show = null; light?.show(0, 0, g.stage.camera.position, 1); g.ambience.hush = 0; document.body.classList.remove('hushed'); };
-  /** Three times with the flashlight, then wait. The first time it is what the whole week was for. */
-  const blink = () => {
-    const first = !g.quests.has('bottle');
-    show = { s: first ? ANSWER : Math.random() < 0.35 ? HELLO_LONG : HELLO, t: -2.0, first, mine: 0 };
-    flashes = [];
-    if (first) {
-      if (g.act) g.leaveAct();
-      const face = atan2(P.x - 8146, P.z - SPOT.z);
-      g.act = { music: 'none', keys: [], update: (dt) => {
-        P.vx = P.vz = P.vy = 0; P.y = W.floor(P.x, P.z, P.y + 0.6).y; P.eyeY += (P.y + 1.66 - P.eyeY) * min(1, dt * 6);
-        if (g.input.hit('KeyE') || g.input.hit('Backspace')) { g.input.eat('KeyE'); const s = show; g.act = null; if (s && s.t > ANSWER.end) win(); return; }
-        // Looking straight across does itself, unless one looks elsewhere.
-        if (show && show.t < 3) { P.yaw += atan2(sin(face - P.yaw), cos(face - P.yaw)) * min(1, dt * 1.5); P.pitch += (0.01 - P.pitch) * min(1, dt * 1.5); }
-        if (!show) g.act = null;
-      }, cancel: () => { if (show && show.t > ANSWER.end) win(); else stopShow(); } };
-      document.body.classList.add('hushed');
-    }
+  let show: { s: Signal; t: number; first: boolean; mine: number; way: number } | null = null, flashes: number[] = [], lit = false;
+  /** The way to look for somebody who wants to see her, as a yaw. */
+  const facing = () => -across(P.x, P.z) - PI / 2;
+  const stopShow = () => { show = null; light?.show(0, 0, 0, g.stage.camera.position, 1); g.ambience.hush = 0; document.body.classList.remove('hushed'); };
+  /** Three times with the flashlight, then wait. The first time it is what the whole week was for. With `by` the player has done it by hand. */
+  const blink = (by = false) => {
+    const first = !g.quests.has('bottle'), me = { s: first ? ANSWER : Math.random() < 0.35 ? HELLO_LONG : HELLO, t: by ? 0 : -2.55, first, mine: by ? 3 : 0, way: across(P.x, P.z) };
+    if (g.act) g.leaveAct();
+    show = me; flashes = [];
+    if (first) document.body.classList.add('hushed');
+    // The arm comes up, and sinks once she has answered.
+    const up = () => (by ? 0 : ease(me.t, -2.55, -2.05) * (1 - ease(me.t, 3.4, 4.6)));
+    g.act = stand(g, { yaw: facing(), up, still: first, over: () => show !== me, leave: () => { if (me.first && me.t > me.s.end) win(); else stopShow(); }, cancel: () => { if (show !== me) return; if (me.first && me.t > me.s.end) win(); else stopShow(); } });
   };
   const win = () => {
     if (g.quests.has('bottle')) return;
     const d = g.store.data; d.quests.bottle = Date.now(); mail.end(); stamp(g.store, 'bottle:blinked'); g.store.touch();
-    if (g.act?.music === 'none') g.act = null;
     stopShow();
     g.hud.announce('Bottle post', '54 miles');
     after = 6;
@@ -182,21 +176,21 @@ export function bottle(g: Game) {
   const night = (dt: number) => {
     // The lamp the player holds: three times on and off, by the button or by hand.
     const on = g.garage.lit;
-    if (on !== lit) { lit = on; if (!on && !show && mail.planned && P.z > REACH.z0 - 250 && P.z < REACH.z1 + 250) { const t = U.uTime.value; flashes = [...flashes, t].filter((q) => t - q < 7); if (flashes.length >= 3 && watching(1.2)) { show = { s: g.quests.has('bottle') ? (Math.random() < 0.35 ? HELLO_LONG : HELLO) : ANSWER, t: 0, first: false, mine: 3 }; if (!g.quests.has('bottle')) { show.first = true; document.body.classList.add('hushed'); } flashes = []; } } }
+    if (on !== lit) { lit = on; if (!on && !show && !g.act && mail.planned) { const t = U.uTime.value; flashes = [...flashes, t].filter((q) => t - q < 7); if (flashes.length >= 3 && watching(1.2)) blink(true); } }
     if (!show) return;
     const s = show, was = s.t; s.t += dt;
     if (s.mine < 3) { // on, off, on, off, on, off
-      for (let i = 0; i < 3; i++) { const a = -2 + i * 0.62; if (was <= a && s.t > a) { g.garage.lamp(true); audio.play('click', 0.7); } if (was <= a + 0.33 && s.t > a + 0.33) { g.garage.lamp(false); audio.play('click', 0.5); s.mine = i + 1; } }
+      for (let i = 0; i < 3; i++) { const a = -1.95 + i * 0.62; if (was <= a && s.t > a) { g.garage.lamp(true); audio.play('click', 0.7); } if (was <= a + 0.33 && s.t > a + 0.33) { g.garage.lamp(false); audio.play('click', 0.5); s.mine = i + 1; } }
       if (s.mine >= 3) s.t = max(0, s.t);
       return;
     }
     g.ambience.hush = s.first ? min(1, max(g.ambience.hush, s.t / 1.5)) : 0;
     const [k, side] = lamp(s.s, s.t);
-    light!.show(k, side, g.stage.camera.position, g.stage.renderer.domElement.height || 720);
+    light!.show(k, s.way, side, g.stage.camera.position, g.stage.renderer.domElement.height || 720);
     if (s.t > s.s.end + (s.first ? 6 : 0.5)) { if (s.first) win(); else { stopShow(); stamp(g.store, 'bottle:blinked'); } }
   };
   /** At the water, by night, where one can see far, looking across. */
-  const watching = (wide = 1) => { const s = sky(), a = atan2(P.x - 8146, P.z - SPOT.z); return s.night && s.far && P.z > REACH.z0 * wide && P.z < REACH.z1 * wide && abs(atan2(sin(P.yaw - a), cos(P.yaw - a))) < AHEAD * wide && toWater() <= REACH.near; };
+  const watching = (wide = 1) => { const s = sky(), a = facing(); return s.night && s.far && abs(P.z - (REACH.z0 + REACH.z1) / 2) < ((REACH.z1 - REACH.z0) / 2) * wide && abs(atan2(sin(P.yaw - a), cos(P.yaw - a))) < AHEAD * wide && toWater() <= REACH.near; };
 
   // ------------------------------------------------------------ every frame --
   let told = 0, started = 0, hello = false;
@@ -219,7 +213,7 @@ export function bottle(g: Game) {
     if (state === 'lie' && d < 1.9) { g.prompts.offer({ label: 'Pick up the bottle', dist: d * 0.4, act: () => { state = 'hand'; if (pickUp({ g, mail, flask: flask!, reader, sides: (n) => sides(n, mail), answers: (n) => answers(n, g), spot: () => post!, water, thrown, put: () => { state = 'none'; settle(); }, splash, gift: hat })) return; state = 'none'; settle(); } }); return; }
     if (!mail.planned || show || P.z < REACH.z0 || P.z > REACH.z1 || !(toWater() <= REACH.near)) return;
     const s = sky();
-    if (s.night && s.far) { if (watching()) g.prompts.offer({ label: g.quests.has('bottle') ? 'Blink' : 'Blink three times', dist: 1.6, act: blink }); }
+    if (s.night && s.far) { if (watching()) g.prompts.offer({ label: g.quests.has('bottle') ? 'Blink' : 'Blink three times', dist: 1.6, act: () => blink() }); }
     else if (!g.quests.has('bottle') && d < 5) g.prompts.offer({ label: 'Look across the lake', dist: 1.8, act: () => { void wish(); } });
   };
   const wish = async () => {
@@ -259,7 +253,7 @@ export function bottle(g: Game) {
     }
     if (!g.quests.has('bottle')) return;
     // She does not wait to be asked any more: once a night, when somebody stands there.
-    if (!hello && !show && !g.act && flask && since(g.store, 'bottle:blinked') > 10 && hypot(P.x - SPOT.x, P.z - SPOT.z) < 60 && watching(1.4)) { hello = true; show = { s: HELLO_LONG, t: -1.5, first: false, mine: 3 }; }
+    if (!hello && !show && !g.act && flask && since(g.store, 'bottle:blinked') > 10 && hypot(P.x - SPOT.x, P.z - SPOT.z) < 60 && watching(1.4)) { hello = true; show = { s: HELLO_LONG, t: -1.5, first: false, mine: 3, way: across(P.x, P.z) }; }
   });
   mail.onCome = (_n, now) => {
     told = 0;

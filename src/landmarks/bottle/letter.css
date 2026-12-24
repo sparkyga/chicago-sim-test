@@ -1,7 +1,7 @@
 /* A letter out of a bottle, held up in front of the lake: src/landmarks/bottle/view.ts. */
 .mail { position: absolute; inset: 0; display: grid; justify-items: center; align-items: center; overflow: hidden auto; overscroll-behavior: contain; pointer-events: auto; touch-action: pan-y; perspective: 1500px; scrollbar-width: none; background: radial-gradient(ellipse at 50% 46%, #0b151c14 20%, #0b151c70); animation: mailin .3s ease-out; transition: opacity .3s .1s; }
 .mail.up { align-items: start; padding-top: calc(6px + env(safe-area-inset-top)); }
-.mail.small { align-items: start; padding: 10px 0 14px; }
+.mail.small { align-items: start; justify-items: start; padding: 10px 0 14px calc(14px + env(safe-area-inset-left)); }
 @keyframes mailin { from { background-color: transparent; opacity: 0; } }
 .mailhold { position: relative; width: var(--w); aspect-ratio: 1 / var(--k); transform-style: preserve-3d; animation: held 7s ease-in-out infinite alternate; cursor: pointer; }
 @keyframes held { from { transform: rotate(-.9deg) translateY(1px); } to { transform: rotate(.35deg) translateY(-3px); } }
@@ -37,20 +37,26 @@
 .mail.shut { opacity: 0; pointer-events: none; }
 .mail.shut .mailhold { animation: none; transition: transform .4s cubic-bezier(.5,0,.9,.6); transform: translateY(46vh) scale(.12, .03) rotate(9deg); }
 
+/* The last night: nothing but the lake, until she has said everything. */
+.hud > :not(.arrive):not(.mail) { transition: opacity .9s; }
+.hushed .hud > :not(.arrive):not(.mail) { opacity: 0; }
+.hushed .hud .touch, .hushed .hud .touch * { pointer-events: none; }
+
 /* Everything else makes room. */
 .posting .hud > .dot { visibility: hidden; }
 .reading .hud > .dot, .reading .hud > .arrive { visibility: hidden; }
 .reading .hud .corner:not(.br) { opacity: 0; transition: opacity .2s; }
 .reading .touch :is(.stick, .topkeys) { display: none; }
 .reading .hud:has(.ask:not([hidden])) .pads { visibility: hidden; }
-.reading .hud:has(.ask:not([hidden])) .br { visibility: hidden; }
+.reading .hud:has(.ask:not([hidden])) .br, .is-touch.reading .br { visibility: hidden; }
 @media (min-aspect-ratio: 1/1) {
-  .reading .mid { left: calc(50% + min(26vw, 50vh * .77) + 26px); right: 18px; bottom: 50%; transform: translateY(50%); width: auto; max-width: 400px; justify-items: start; }
+  .reading .hud .mid.mid.mid.mid { left: calc(50% + var(--mail) / 2 + 26px); right: 18px; bottom: 50%; transform: translateY(50%); width: auto; max-width: 400px; margin: 0; justify-items: start; }
+  .reading .hud:has(.mail.small) .mid.mid.mid.mid { left: calc(var(--mail) + 34px + env(safe-area-inset-left)); right: calc(12px + env(safe-area-inset-right)); }
   .reading .ask { width: 100%; }
-  .is-touch.reading .mid { left: calc(50% + min(29vw, 235px) + 14px); right: calc(12px + env(safe-area-inset-right)); bottom: 50%; transform: translateY(50%); }
+  .reading .answers { grid-template-columns: 1fr; }
 }
 @media (max-aspect-ratio: 1/1) {
-  .reading .mid, .is-touch.reading .mid { left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom)); width: auto; max-width: none; transform: none; }
+  .reading .hud .mid.mid.mid.mid { left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom)); width: auto; max-width: none; margin: 0; transform: none; }
   .reading .ask { width: min(430px, 100%); }
 }
 @media (prefers-reduced-motion: reduce) { .mail, .mail * { animation-duration: .01s !important; } .mailhold { animation: none; } }
