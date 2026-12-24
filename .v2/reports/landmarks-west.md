@@ -90,7 +90,17 @@ Costs:
 
 ## For whoever merges
 
-MERGE
+The common branch is merged in. It had conflict markers in `docs/building.md` from an earlier merge; they are resolved here.
+
+Against the other branches these files will conflict, all of them because both sides add something:
+
+- `world.ts`, `worker.ts` (green, houses, free, bugs, kit, lakeview, oldtown): keep both. Mine are `lower` with `cap`, `level`, and the clearing bits 64, 128 and 256 with a height `y`. In the worker the ground is capped first, then bridges are straightened, then everything else that asks for heights. Decks are built before the ground now, because the ground leaves out curbs that would cross a bridge.
+- `exteriors.ts`: keep the lines of both, every builder has groups of their own.
+- `trains/station.ts` (north, oldtown, lakeview): mine are single lines with `plan.blue`. Damen's house has the look `brick`. If brick houses get a dress of their own, look at its porch afterwards.
+- `art.ts`, `glsl.ts`, `materials.ts`: my surfaces are 46 and 47. If they are taken, a new number goes into `art.ts` and into two places in `glsl.ts`.
+- `exteriors/kit.ts` (north, park): I added `root` and `ends` to `Kit`, for the church tops that change between near and far. `built()` has to return that `root` and call `ends` in `dispose`.
+- `tests/browser/skyline.cjs` (north): that branch counts only what is large enough to be seen, which is better than my change. Its limits are still 40,000 and 12. The river bend has 24 groups with 38 draw calls, so it needs higher limits there, or groups that share their meshes.
+- `green` changes the trees. Then look at The 606: `bloomingdale/ground.ts` puts trees between the walls onto the embankment and slims crowns that hang over the path.
 
 ## Proposals
 
