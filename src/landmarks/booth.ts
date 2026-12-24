@@ -7,7 +7,7 @@ import type { Act, Game } from '../game/game';
 import { el } from '../ui/dom';
 import { blank, carton, Darkroom, print } from './booth/darkroom';
 import { box, type Parts } from './booth/box';
-import { Frame, GROUP, HIS, SLIP, LABEL } from './booth/frame';
+import { Frame, GROUP, HIS, SLIP, LABEL, WHO } from './booth/frame';
 import { GH, group, GW } from './booth/group';
 import { Pane } from './booth/pane';
 import { BOX, builder, FRAME, SLOT, SPOT, STOOL } from './booth/plan';
@@ -191,15 +191,15 @@ export class Booth {
   // ------------------------------------------------------------ the frame --
   /** `guided`: step out, and there it is. The slip first, and then everybody. */
   look(guided: boolean) {
-    this.enter(); this.pane.close(); this.guided = guided; this.spot = 0; this.eye = [...STOPS[0]]; this.phase = 'frame'; if (this.wall) this.hang(); this.known(); this.seen = 0;
+    this.enter(); this.pane.close(); hush(this.g, true); this.guided = guided; this.spot = 0; this.eye = [...STOPS[0]]; this.phase = 'frame'; if (this.wall) this.hang(); this.known(); this.seen = 0;
     if (!this.act) this.begin('Photo booth', []); this.go('frame'); if (guided) rail(0.5);
   }
   private wander(dt: number, by: number, now: boolean) {
     const { g } = this; if (by) { this.guided = false; this.spot = (this.spot + by + STOPS.length) % STOPS.length; audio.play('ui', 0.3); }
-    if (this.guided) this.spot = this.t < 1.3 ? 0 : this.t < 7 ? 1 : this.t < 10.4 ? 2 : 3;
-    const to = STOPS[this.spot], k = 1 - exp(-dt * (this.guided ? 2.1 : 5)); for (let i = 0; i < 4; i++) this.eye[i] += (to[i] - this.eye[i]) * k;
-    this.seen = this.spot === 3 ? this.seen + dt : 0;
-    if (this.seen > (this.guided ? 4.2 : 2.5) && this.story === END && !g.quests.has('booth')) g.quests.complete('booth');
+    if (this.guided) this.spot = this.t < 1.3 ? 0 : this.t < 7 ? 1 : this.t < 10.2 ? 2 : this.t < 13.2 ? 3 : 4;
+    const to = STOPS[this.spot], k = 1 - exp(-dt * (this.guided ? (this.spot === 4 ? 1.1 : 2.1) : 5)); for (let i = 0; i < 4; i++) this.eye[i] += (to[i] - this.eye[i]) * k;
+    this.seen = this.spot === 3 || this.spot === 4 ? this.seen + dt : 0;
+    if (this.seen > (this.guided ? 6.6 : 2.5) && this.story === END && !g.quests.has('booth')) g.quests.complete('booth');
     if (now && this.strips.length) { g.input.eat('Space'); if (!this.paper || this.strip?.n !== this.strips.at(-1)!.n) this.again(); this.pane.open(); this.take(); }
   }
 
@@ -225,7 +225,7 @@ export class Booth {
   leave() { const { g } = this; if (this.act && g.act === this.act) g.act = null; audio.play('mount', 0.4); rail(0.6); this.done(); }
   private done() {
     if (!this.phase) return; const { g } = this, P = g.player, looked = this.phase === 'frame' || this.phase === 'strip'; this.phase = null; this.act = null;
-    this.put(); this.pane.close(); this.dark.drop(); if (this.parts) this.parts.inside.visible = true; if (!this.waiting || this.dark.blind) { /* nothing left in the machine */ } else if (this.strip && !looked) this.paper = null; // printed anew when somebody comes back for it
+    this.put(); this.pane.close(); hush(g, false); this.dark.drop(); if (this.parts) this.parts.inside.visible = true; if (!this.waiting || this.dark.blind) { /* nothing left in the machine */ } else if (this.strip && !looked) this.paper = null; // printed anew when somebody comes back for it
     const [x, y, z] = this.from; P.x = x; P.y = y; P.z = z; P.eyeY = y + 1.66; P.vx = P.vy = P.vz = 0; const [bx, , bz] = this.B.world(BOX.deep / 2, 0, looked ? FRAME.z : 0); P.yaw = Math.atan2(-(bx - x), -(bz - z)); P.pitch = -0.1;
     g.avatar.root.visible = true; g.stage.lens(); g.rig.cut();
   }
@@ -242,7 +242,9 @@ export class Booth {
   }
 }
 
-/** Where the eye rests in the frame, in turn: all of it, the slip, the label, the regulars, and somebody's old strip. */
+/** The frame fills the screen: signs and maps step aside. */
+const hush = (g: Game, on: boolean) => { g.hud.root.classList.toggle('inbooth', on); };
+/** Where the eye rests in the frame, in turn: all of it, the slip, the label, the regulars, one of them, and somebody's old strip. */
 const pick = (s: readonly [number, number, number, number, number], k = 1.1): [number, number, number, number] => [s[0], s[1], s[2] * k, s[3] * k];
-const STOPS: [number, number, number, number][] = [[0, 0, FRAME.w * 1.12, FRAME.h * 1.12], pick(SLIP), [LABEL[0], LABEL[1] + 0.03, LABEL[2] * 1.12, 0.1], pick(GROUP, 1.03), pick(HIS, 1.12)];
+const STOPS: [number, number, number, number][] = [[0, 0, FRAME.w * 1.12, FRAME.h * 1.12], pick(SLIP), [LABEL[0], LABEL[1] + 0.03, LABEL[2] * 1.12, 0.1], pick(GROUP, 1.03), pick(WHO), pick(HIS, 1.12)];
 
