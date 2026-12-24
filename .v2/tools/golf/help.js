@@ -1,12 +1,16 @@
 // Helpers for pictures of mini golf: give this to shot.cjs with --pre "$(cat .v2/tools/golf/help.js)". Then for instance "js:await tee(2)", "js:await tee(4); aim(0.1); hold(0.7)", "js:await tee(0); putt(0, 0.62); until('card')".
 (async () => {
   const at = (n) => import(new URL(`/src/landmarks/lawn/${n}.ts`, location.href).href);
-  [window.course, window.putts, window.greens] = await Promise.all(['course', 'putt', 'greens'].map(at));
+  [window.course, window.putts, window.greens, window.range, window.drives] = await Promise.all(['course', 'putt', 'greens', 'range', 'drive'].map(at));
   window.G = sim.game; window.P = sim.player; window.S = sim.store.data; S.camera.foot = 'third'; window.peek = () => G.act?.peek?.() ?? null;
   for (let i = 0; i < 3; i++) S.counts['how:golf'] = 3;
   window.quiet = () => { sim.hud.tick(20); sim.hud.tick(20); document.querySelector('.notes').replaceChildren(); document.querySelector('.gains').replaceChildren(); };
   /** Stand at the tee of hole i (0 to 8) and begin. With `look` the flight from the cup is not skipped. */
   window.tee = async (i, look = false, list = course.HOLES) => { if (G.act) { G.act.cancel?.(); G.act = null; } const h = list[i], [x, z] = course.toWorld(h, -0.75, 0); window.hole = h; const far = Math.hypot(P.x - x, P.z - z) > 40; if (far) await sim.teleport(x, z, 0); P.place(x, z, 0); sim.advance(0.4); tap('KeyE'); if (!look) { tap('Space'); sim.advance(1.4); } quiet(); };
+  /** Stand in bay i of the range, upstairs or not, and begin. */
+  window.bay = async (i, up = true) => { if (G.act) { G.act.cancel?.(); G.act = null; } const R = range.RANGE, b = R.bays[i], [x, z] = R.out(b, R.tee - 0.5, -0.5), y = up ? R.deck : R.floor; if (Math.hypot(P.x - x, P.z - z) > 60) await sim.teleport(x, z, 0); P.place(x, z, b.a - Math.PI / 2); P.y = y; P.eyeY = y + 1.66; P.grounded = true; for (let k = 0; k < 3; k++) S.counts['how:swing'] = 3; sim.advance(0.3); tap('KeyE'); sim.advance(0.4); quiet(); };
+  /** A whole swing: hold for the yards that are asked for (or a share), let go, tap `late` seconds off. Stops `more` seconds after the hit. */
+  window.swing = (late = 0, more = 0.05, share = 0) => { const q = peek(), p = share || Math.min(1.1, (q.yards ?? q.full) / q.full); press(drives.holdFor(p)); release(); const F = 1 / 60; sim.advance(F); sim.advance(0.34 + late - 2 * F, F); tap('Space'); sim.advance(more); };
   /** Turn from where the lane goes, in radians to the left. */
   window.aim = (d) => { P.yaw += d; sim.advance(0.3); };
   window.press = (s) => { sim.input.set('Space', true); sim.advance(s); }; window.release = () => sim.input.set('Space', false);

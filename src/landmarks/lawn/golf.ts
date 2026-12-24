@@ -4,7 +4,7 @@ import { solid } from '../../game/art';
 import type { Game } from '../../game/game';
 import { card, judge } from '../../ui/card';
 import { ahead, HOLES, MOST, toLocal, toWorld, type Hole } from './course';
-import { Golfer, LONG, type Doing } from './golfer';
+import { Golfer, golferOf, LONG, type Doing } from './golfer';
 import { golf as sound } from './golfsounds';
 import { buildCourse, clearCourse, course, HUT, MID } from './greens';
 import { audio, clamp, clubShape, cos, D, Hold, hypot, type Kit, type Play, lag, max, min, mix, PI, sin, turnTo, type V3, yawTo } from './kit';
@@ -69,11 +69,11 @@ export class Rounds {
   get stars() { return this.nines.reduce((n, q) => n + q.holes.filter((h) => this.star(h)).length, 0); }
   get all() { return this.nines.reduce((n, q) => n + q.holes.length, 0); }
 
-  private get golfer() { return (this.me ??= new Golfer(this.g.avatar)); }
+  private get golfer() { return (this.me ??= golferOf(this.g)); }
   /** The putter into the hand, or out of it. */
   private hand(on: boolean) {
     const { me } = this, gold = this.stars >= this.all && this.all > 0;
-    if (!on) { if (me?.holding) me.take('putter', null); return; }
+    if (!on) { if (me?.holding && me.holding === this.putter) me.take('putter', null); return; }
     if (!this.putter || gold !== this.brass) { this.putter?.geometry.dispose(); this.putter = solid(clubShape('putter', LONG.putter, gold)); this.putter.name = 'lawn-putter'; this.brass = gold; if (this.golfer.holding) this.golfer.take('putter', this.putter); }
     if (this.golfer.holding !== this.putter) this.golfer.take('putter', this.putter);
   }
@@ -259,7 +259,8 @@ export class Rounds {
         const q = W.collision.resolve(you.x, you.z, base, base + 1.8, 0.16, 0.6);
         you.x = q.x; you.z = q.z;
         { const dx = you.x - X0, dz = you.z - Z0, d = hypot(dx, dz); you.v = d > 0.3 || hold.on || phase === 'swing' ? 0 : d / max(real, 1e-3); if (you.v > 1.2) you.yaw += turnTo(you.yaw, yawTo(0, 0, dx, dz)) * lag(14, real); }
-        kit.feet(you.x, you.z, W.floor(you.x, you.z, base + 1).y);
+        // On the ground, on a bridge that is only felt, and beside one on its edge rather than in the water.
+        { const [u, w] = toLocal(h, you.x, you.z), f = max(W.floor(you.x, you.z, base + 1).y, base + (H(u, w) ?? -9), base + b.y - 0.3); foot = Math.abs(f - foot) > 0.7 ? f : foot + (f - foot) * lag(16, real); kit.feet(you.x, you.z, foot); }
 
         // The line on the felt: as far as the ball would roll if it were level.
         if ((phase === 'aim' && b.state === 'rest') || phase === 'swing') {
@@ -310,7 +311,7 @@ export class Rounds {
         golfer.show(dt, what, you.x, P.y, you.z, you.yaw, you.v);
       },
     };
-    let dist = 2.35, tilt = 0, back = 0, pin = 0;
+    let dist = 2.35, tilt = 0, back = 0, pin = 0, foot = P.y;
     const settle = () => { if (count >= MOST - 1) { close = null; finish(MOST, `Picked up, ${MOST}`); return; } phase = 'aim'; hold.take(); s = 0; if (close) { close = null; kit.cut(); } if (looked < 0.6) { turning = true; yaw1 = P.yaw; } stepUp(); };
     kit.start(a, () => { this.playing = false; this.hand(false); line.hide(); this.white.hide(); course.flag.get(h.id)?.(0); card(g).close(); this.lens(0); });
   }

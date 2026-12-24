@@ -4,6 +4,7 @@ import { DOING, keyed, Sketch } from '../../anim/modes';
 import { B, type Body, type V3 } from '../../anim/rig';
 import { pose, reach, type Reach } from '../../anim/solve';
 import type { Avatar } from '../../game/avatar';
+import type { Game } from '../../game/game';
 
 /** Somebody with a club in both hands. The figure looks at the ball (+x), the target lies to its left (-z).
  *
@@ -125,12 +126,13 @@ export class Golfer {
   /** The club as it hangs in the right hand, and how it should. */
   private at = new THREE.Vector3(); private turn = new THREE.Quaternion(); private fresh = true;
 
-  constructor(readonly A: Avatar) { this.take('putter', null); }
+  constructor(readonly A: Avatar) { [this.ball[0], this.ball[2]] = this.reach(false); this.ball[1] = 0.022; }
 
   /** Take a club into the hand, or put it away. */
   take(kind: Stick, club: THREE.Object3D | null) {
     this.kind = kind; this.long = LONG[kind]; this.big = clamp((this.long - LONG.wedge) / (LONG.driver - LONG.wedge));
-    this.club = club; this.A.hold(club); this.fresh = true;
+    if (club || this.club) this.A.hold(club); // nobody else's things are taken out of the hand
+    this.club = club; this.fresh = true;
     [this.ball[0], this.ball[2]] = this.reach(kind !== 'putter'); this.ball[1] = 0.022;
   }
   private club: THREE.Object3D | null = null;
@@ -268,3 +270,7 @@ export class Golfer {
 const SPOT = 0.032;
 const LINE = [0, 0, 0], V = new THREE.Vector3(), Q = new THREE.Quaternion();
 const set = (o: V3, x: number, y: number, z: number) => { o[0] = x; o[1] = y; o[2] = z; };
+
+const all = new WeakMap<Game, Golfer>();
+/** The player as a golfer: one for all the games with a club. */
+export const golferOf = (g: Game) => { let m = all.get(g); if (!m) all.set(g, (m = new Golfer(g.avatar))); return m; };

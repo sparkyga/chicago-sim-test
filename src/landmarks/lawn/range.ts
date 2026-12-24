@@ -9,8 +9,11 @@ import { geometry } from '../../render/models';
 import type { Room } from '../../render/rooms';
 import { Shape } from '../../world/build/shape';
 import { inRing } from '../../world/collision';
-import { CLUBS, fly, hit, STEP, step, TOP, YARD, type Field, type Shot } from './drive';
-import { audio, Boards, clamp, clubShape, cos, D, Hold, hypot, type Kit, type Play, lag, layClub, letters, Many, max, min, mix, PI, seeded, sin, snowy, SWEPT, swingPose, turnTo, type V3, yawTo } from './kit';
+import { card, judge } from '../../ui/card';
+import { Bag, CLUBS, fly, mild, YARD, type Field, type Shot } from './drive';
+import { golf as sound } from './golfsounds';
+import { audio, Boards, clamp, cos, D, hypot, type Kit, type Play, lag, letters, Many, max, min, mix, PI, seeded, sin, SWEPT, turnTo, type V3, yawTo } from './kit';
+import { Flags, pins, teeOf } from './pins';
 
 type P2 = [number, number];
 /** Middle of the drawing. The site itself is centred on the deck, so that the ground there is loaded. */
@@ -43,7 +46,7 @@ function edge(s: number): Bay {
   return { x, z, a: Math.atan2(dx, dz) };
 }
 const COUNT = Math.floor(LENGTH / WIDE), BAYS: Bay[] = Array.from({ length: COUNT }, (_, i) => edge((LENGTH - COUNT * WIDE) / 2 + (i + 0.5) * WIDE));
-const TEE = -0.95, REACH = 1.0;
+const TEE = -0.95;
 /** From the frame of a bay (+x out over the field, +z right) to the world. */
 const out = (b: Bay, x: number, z: number): P2 => { const c = cos(b.a), s = sin(b.a); return [b.x + x * c + z * s, b.z - x * s + z * c]; };
 const REF = BAYS[Math.floor(COUNT / 3)];
@@ -66,13 +69,16 @@ export function range(g: Game, kit: Kit) {
   const W = g.world, P = g.player, S = g.store.data;
   // Laser returns that are lamps and people on the deck, not trees.
   W.clearing([[1207, -1561], [1240, -1561], [1256, -1563.6], [1270, -1568], [1283, -1573.8], [1305, -1587.6], [1301, -1596.5], [1289, -1588], [1272, -1579.6], [1252, -1573.4], [1232, -1570.6], [1207, -1571.6]], { furniture: false, cars: false });
-  g.games.add({ id: 'drive', name: 'Driving range', say: (n) => `${n} yards`, x: 1239.4, z: -1553, look: [1217, -1567.5] });
+  W.clearing(NET, { furniture: false, cars: false }); // no trees inside the nets
+  // The front of the deck stands on the slim posts between the bays, not on a column every few metres that would be in front of somebody's ball.
+  W.clearing([...FRONT.map(([x, z]): P2 => [x, z - 1.2]), ...[...FRONT].reverse().map(([x, z]): P2 => [x, z + 1.6])], { trees: false, furniture: false, cars: false, posts: true });
+  const at = { x: 1239.4, z: -1553, look: [1217, -1567.5] as [number, number] };
+  g.games.add({ id: 'drive', name: 'Long drive', say: (n) => `${n} yards`, medals: [215, 240, 252], top: 258, ...at }, { id: 'pins', name: 'Ten balls at the flags', say: (n) => `${n} of 100`, medals: [40, 65, 85], top: 95, ...at, spots: [{ name: 'Diversey, upper tier', ...at }] });
   g.sites.add({ id: 'range', x: 1262, z: -1598, r: 260, build });
-  let club: THREE.Mesh | null = null, clubKind = '', chosen = 4;
 
   const ringNet = new Float32Array(NET.flat());
   const field = (): Field => ({
-    ground: (x, z) => W.surface(x, z).y, wind: g.stage.conditions.wind,
+    ground: (x, z) => W.surface(x, z).y, wind: [0, 0], touch: bump,
     net: (x0, z0, x1, z1, y) => inRing(ringNet, x0, z0) && !inRing(ringNet, x1, z1) && z1 < -1572 && y < W.surface(x1, z1).y + HIGH,
   });
 
@@ -82,124 +88,81 @@ export function range(g: Game, kit: Kit) {
     if (Math.abs(P.y - floor) > 0.7) return;
     let best: [number, Bay] | null = null;
     for (const b of BAYS) { const [x, z] = out(b, TEE - 0.4, -0.35), d = hypot(P.x - x, P.z - z); if (d < 1.95 && (!best || d < best[0])) best = [d, b]; }
-    if (best) { const b = best[1]; g.prompts.offer({ label: 'Hit ten balls', dist: best[0], act: () => basket(b, floor) }); }
+    if (best) { const b = best[1]; g.prompts.offer(up ? { label: 'Ten balls at the flags', dist: best[0], act: () => flagged(b) } : { label: 'Long drive, five balls', dist: best[0], act: () => long(b) }); }
   });
 
-  function basket(bay: Bay, floor: number) {
-    const [bx, bz] = out(bay, TEE, 0), tee: V3 = [bx, floor + 0.075, bz], mid = bay.a - PI / 2, hold = new Hold(kit), F = field();
-    const HOW = ['Hold Space to swing back, let go at the blue dot', 'Drag to aim. Hold Swing, let go at the blue dot'] as const;
-    let left = 10, points = 0, longest = 0, phase: 'aim' | 'through' | 'fly' | 'end' = 'aim', swing = 0, early = 0, wait = 0, shot: Shot | null = null, first = false, note = '', acc = 0, blip = false, look = 0, trail: V3[] = [], step0 = 0, tip = kit.how('drive', ...HOW);
-    P.yaw = mid; P.pitch = -0.04;
-    kit.room((x, z, y) => (Math.abs(y - floor) > 2 ? 9 : hypot(x - bx, z - bz) - 1.3));
-    /** How the swing was, for whoever wants to do better. */
-    const feel = () => { const e = Math.abs(early); return e < 0.06 ? 'Clean' : `${e > 0.2 ? 'Much too' : 'A little'} ${early < 0 ? 'early' : 'late'}`; };
-    const take = () => { const k = chosen === 0 || chosen === 1 ? 'iron' : 'wood'; if (k !== clubKind) { club?.removeFromParent(); club?.geometry.dispose(); club = solid(clubShape(k, k === 'iron' ? 0.95 : 0.985)); clubKind = k; club.name = 'lawn-club'; } g.stage.scene.add(club!); };
-    take();
-    const far = () => shot ? Math.round(hypot(shot.x - tee[0], shot.z - tee[2]) / YARD) : 0;
-    const count = () => {
-      const q = shot!, y = far(), on = q.net ? undefined : GREENS.find((v) => inRing(v.ring, q.x, q.z) || (q.land && inRing(v.ring, q.land[0], q.land[1])));
-      if (on) { points += on.points; audio.play('ching', 0.7); }
-      if (y > longest) longest = y;
-      note = `${q.net ? `Net, ${y} yards` : `${y} yards${on ? `, ${on.yards} green` : ''}`}. ${feel()}`;
-      kit.word(on ? `${y} yards, +${on.points}` : q.net ? 'Net' : `${y} yards`, q.x, q.y + 1.2, q.z, 2.2);
-      scatter?.(q.x, q.y, q.z);
+  /** Upstairs nothing is in the way of the view. */
+  function flagged(b: Bay) {
+    const [x, z] = out(b, TEE, 0), level = W.surface(GREENS[1].x, GREENS[1].z).y;
+    pins(g, kit, { name: 'Diversey, upper tier', tee: [x, DECK + 0.075, z], floor: DECK, drop: DECK - level, pins: GREENS.map((q) => ({ x: q.x, y: W.surface(q.x, q.z).y, z: q.z })), flags, field: { ...field(), touch: (s) => { bump(s); } } });
+  }
+
+  /** Five drives as far as they go. No wind, and the net at the end of the field does not count: everybody gets the same. */
+  function long(b: Bay) {
+    const T = teeOf(g, kit), sw = T.swing, [x, z] = out(b, TEE, 0), tee: V3 = [x, FLOOR + 0.075, z], mid = b.a - PI / 2, level = W.surface(GREENS[1].x, GREENS[1].z).y, F = field(), flat: Field = { ground: () => level, wind: [0, 0] }, HOW = ['Hold Space to swing back, let go at the top, tap when the ring is closed', 'Hold Swing, let go at the top, tap when the ring is closed'] as const;
+    let phase: 'aim' | 'fly' | 'told' | 'card' = 'aim', left = 5, longest = 0, yards = 0, clock = 0, wait = 0, cut = false, jump = true, landed = false, tip = kit.how('swing', ...HOW), spot: V3 = [x, level, z];
+    const got: number[] = [];
+    sw.bag = new Bag(FLOOR - level); P.yaw = mid; P.pitch = 0;
+    kit.room((u, w, y) => (Math.abs(y - FLOOR) > 2 ? 9 : hypot(u - x, w - z) - 1.3));
+    const next = () => { phase = 'aim'; clock = 0; cut = landed = false; jump = true; sw.ready(); T.trail.clear(); };
+    const far = (s: { x: number; z: number }) => Math.round(hypot(s.x - tee[0], s.z - tee[2]) / YARD);
+    const end = () => {
+      phase = 'card'; wait = 0; T.words.clear();
+      const r = judge(g, 'drive', longest); if (r.record) sound.best();
+      card(g).show({ title: 'Long drive', big: String(longest), unit: 'yards', ...r, facts: got.map((n, i): [string, string] => [`Ball ${i + 1}`, `${n} yards`]).filter(([, v]) => !v.startsWith('0')).sort((p, q) => parseInt(q[1]) - parseInt(p[1])).slice(0, 3) }, Infinity);
     };
-    const record = () => { if (longest > (g.games.best('drive') ?? 0) || (left <= 0 && longest > 0)) g.games.result('drive', longest); };
+    const count = () => {
+      const s = fly(sw.shot!, F); phase = 'told'; wait = 0; left--; got.push(yards); longest = max(longest, yards); landed = false;
+      T.words.at(0, `${yards} yards`, s.x, s.y + 1, s.z, 1.2, 34); scatter?.(s.x, s.y, s.z);
+      if (yards >= longest) audio.play('ching', 0.6);
+    };
     const a: Play = {
-      keys: [], why: g.hud.how('Finish the basket first, or leave it with E', 'Finish the basket first, or tap Leave'),
-      peek: () => ({ phase, left, points, longest, club: CLUBS[chosen].id, x: shot?.x, y: shot?.y, z: shot?.z, state: shot?.state, landed: !!shot?.land, net: !!shot?.net }),
+      title: 'Long drive', keys: [], game: 'drive', why: g.hud.how('Finish the five balls first, or leave with E', 'Finish the five balls first, or tap Leave'),
+      peek: () => ({ game: 'drive', phase, left, longest, yards, club: CLUBS[sw.club].id, full: sw.full, swing: sw.phase, e: sw.e, clock, cut, x: sw.shot?.x, y: sw.shot?.y, z: sw.shot?.z, state: sw.shot?.state ?? 'tee', net: !!sw.shot?.net, yaw: mid }),
       update: (dt) => {
         const I = g.input;
-        a.title = CLUBS[chosen].name + (CLUBS[chosen].id === 'driver' ? '' : `, about ${CLUBS[chosen].yards} yards`);
-        a.note = tip || phase === 'end' ? tip || note : `${note ? `${note}. ` : ''}${left} ${left === 1 ? 'ball' : 'balls'} left${points ? `, ${points} ${points === 1 ? 'point' : 'points'}` : ''}`;
-        a.keys = [key('Space', 'Space', 'Swing'), key('KeyE', 'E', 'Leave'), ...(g.hud.touch ? [key('KeyC', 'C', 'Club')] : [key('KeyA', 'A D', 'Aim'), key('KeyW', 'W S', 'Club')])];
-        kit.viewKey(); // there is one view here, and the one for walking stays as it is
-        if (I.hit('KeyE')) { I.eat('KeyE'); record(); kit.stop(); return; }
-        // W and S, the stick, or one button on a phone choose the club.
-        const v = kit.lean(), want = v > 0.6 ? 1 : v < -0.6 ? -1 : 0;
-        if (!hold.on && phase !== 'through') {
-          if (want && want !== step0) { chosen = clamp(chosen + want, 0, CLUBS.length - 1); audio.play('click'); take(); }
-          if (I.hit('KeyC')) { I.eat('KeyC'); chosen = (chosen + CLUBS.length - 1) % CLUBS.length; audio.play('click'); take(); }
+        a.note = phase === 'card' ? '' : tip || (phase === 'aim' ? `Ball ${6 - left} of 5${longest ? `, longest ${longest} yards` : ''}` : phase === 'told' ? `${sw.word}. ${yards} yards` : sw.word);
+        a.keys = phase === 'card' ? [key('Space', 'Space', 'Again'), key('KeyE', 'E', 'Leave')] : [key('Space', 'Space', phase === 'aim' ? 'Swing' : 'Next'), key('KeyE', 'E', 'Leave'), ...(g.hud.touch ? [] : [key('KeyA', 'A D', 'Aim')])];
+        kit.viewKey();
+        if (I.hit('KeyE') && (phase !== 'card' || wait > 0.25)) { I.eat('KeyE'); kit.stop(phase === 'card'); return; }
+        if (phase === 'card') { wait += dt; if (I.hit('Space')) { I.eat('Space'); if (wait > 0.6) { kit.stop(true); long(b); } } return; }
+        if (phase === 'aim' && sw.phase !== 'gone') kit.aim(dt, mid, 0.35, 0.4);
+        if (phase === 'aim' || (phase === 'fly' && sw.phase === 'gone')) {
+          const e = sw.update(dt, tee, P.yaw, F);
+          if (e === 'hit') { phase = 'fly'; clock = 0; tip = ''; }
+          if (e === 'off' && !tip) tip = g.hud.how(...HOW);
         }
-        step0 = want;
-        if (phase === 'aim' || phase === 'through') kit.aim(dt, mid, 0.62, 0.62);
-        if (phase === 'aim') {
-          const e = hold.step(dt);
-          if (e === 'down') blip = false;
-          if (e === 'tap') tip = g.hud.how(...HOW);
-          if (hold.on && !blip && hold.t > TOP - 0.05) { blip = true; audio.hiss(700, 0.8, 0.13, 0.12, 0, 0.03, 'bandpass', 1400); }
-          if (hold.on && hold.t > TOP + 0.75) { hold.take(); g.hud.say('Let go near the blue dot', 2.4); }
-          if (e === 'up') { early = hold.take() - TOP; if (early > -0.72) { phase = 'through'; swing = 0; tip = ''; } else tip = g.hud.how(...HOW); }
-        } else if (phase === 'through') {
-          swing += dt;
-          if (swing > 0.13) {
-            const c = CLUBS[chosen];
-            shot = hit(c, tee, P.yaw, early); phase = 'fly'; first = true; acc = 0; wait = 0; left--; note = feel(); trail = [];
-            const pure = 1 - min(1, Math.abs(early) / 0.3); // a mishit sounds dull
-            audio.hiss(1500 + 1300 * pure, 1.3, 0.55 * (c.id === 'wedge' ? 0.5 : 1), 0.045, 0, 0.001); audio.tone((c.id === 'driver' ? 1480 : 980) * (0.7 + 0.3 * pure), 0.10 + 0.08 * pure, 0.05 + 0.04 * pure, 'triangle', 0, 0.001, 620); audio.hiss(500, 0.6, 0.16, 0.5, 0.02, 0.02, 'bandpass', 180);
+        if (phase === 'fly') {
+          clock += dt;
+          const s = sw.shot!;
+          if (!cut && clock > 1.5 && !sw.open) {
+            // What counts is where it would end in still air on an empty field. The eye waits where the real one comes down.
+            const c = fly({ ...s, net: false, land: null }, flat), r = fly({ ...s, land: null }, F, 12);
+            yards = far(c); cut = jump = true; spot = [r.land?.[0] ?? r.x, level, r.land?.[1] ?? r.z]; sw.skip(max(0, (r.down || r.t) - 2 - s.t), F); T.trail.clear();
           }
-        } else if (phase === 'fly') {
-          swing += dt; acc += dt;
-          const q = shot!, was = q.net, landed = !!q.land;
-          while (acc >= STEP) { acc -= STEP; if (q.state === 'fly') bump(q); step(q, F); }
-          if (q.net && !was) { audio.hiss(900, 0.7, 0.35 * audio.near(q.x, q.z, 260), 0.25); }
-          if (q.land && !landed) audio.hiss(300, 0.8, 0.5 * audio.near(q.x, q.z, 240), 0.09);
-          if (q.state === 'fly' && q.t > trail.length * 0.17 && trail.length < 40) trail.push([q.x, q.y, q.z]);
-          if (q.state === 'rest' || wait > 0) { if (first) { first = false; count(); } wait += dt; }
-          // The next ball can be hit as soon as this one is down.
-          if ((wait > 1.9 || (q.land && I.hit('Space')))) {
-            if (first) { first = false; fly(q, F); count(); }
-            shot = null; wait = 0;
-            if (left > 0) { phase = 'aim'; hold.take(); if (I.hit('Space')) hold.step(dt); } else { phase = 'end'; note = `Ten balls, ${points} points, longest ${longest} yards`; }
-          }
-        } else if ((wait += dt) > 0.6) { g.hud.say(`Ten balls: ${points} ${points === 1 ? 'point' : 'points'}, longest ${longest} yards.`, 6); record(); kit.stop(true); return; }
-
-        kit.feet(...stand(), floor);
-        // Orange balls in the snow, as anywhere.
-        const white = snowy() ? 0xff6a1a : 0xffffff, cam = g.stage.camera, size = (x: number, y: number, z: number, px: number) => (hypot(x - cam.position.x, y - cam.position.y, z - cam.position.z) * px * Math.tan((cam.fov * D) / 2) * 2) / innerHeight;
-        if (phase === 'aim' || phase === 'through') {
-          const c = CLUBS[chosen], n = 11, up = c.up + 0.05;
-          kit.line((k) => { const l = 0.25 + k * 2.6; return [tee[0] - sin(P.yaw) * cos(up) * l, tee[1] + sin(up) * l, tee[2] - cos(P.yaw) * cos(up) * l]; }, n, hold.on ? (hold.t / TOP) * 0.8 : 0, 0.8, 0.026);
-          kit.ball(...tee, 0.024, white);
-        } else if (shot) {
-          for (let i = 0; i < 14; i++) { const p = trail[trail.length - 1 - i * (trail.length > 22 ? 2 : 1)]; if (p) kit.dots.put(i, ...p, { s: size(...p, 1.5 - i * 0.07), color: white }); else kit.dots.hide(i); }
-          kit.ball(shot.x, shot.y, shot.z, max(0.024, size(shot.x, shot.y, shot.z, 2.6)), white);
-        } else kit.clear();
+          if ((s.land || s.net) && !landed) { landed = true; if (s.net) sound.net(0.7); else sound.land(cut ? 0.9 : 0.3); }
+          if (s.state === 'rest' || clock > 5.1 || (clock > 0.35 && I.hit('Space') && !sw.open)) { const hurry = I.hit('Space'); I.eat('Space'); if (!cut) { yards = far(fly({ ...s, net: false, land: null }, flat)); const r = fly({ ...s, land: null }, F, 12); spot = [r.x, level, r.z]; cut = jump = true; } count(); if (hurry) wait = 0.35; }
+        } else if (phase === 'told') { if ((wait += dt) > 0.9 || (wait > 0.12 && I.hit('Space'))) { I.eat('Space'); if (left > 0) next(); else end(); } }
+        const [fx, fz] = sw.stance(x, z, P.yaw); kit.feet(fx, fz, FLOOR);
+        sw.signs(dt, x, FLOOR + 0.045, z, P.yaw); T.words.update(dt); T.draw(tee, phase === 'aim' ? null : sw.shot, true);
       },
-      view: (dt, cam) => {
-        // From behind, then the eye goes with the ball and comes back.
-        const watch = phase === 'fly' && shot && swing > 0.35 ? 1 : 0;
-        look += (watch - look) * lag(watch ? 2.6 : 5, dt);
-        let yaw = P.yaw, pitch = P.pitch, zoom = 0;
-        if (shot && look > 0.01) {
-          const c = cam.position, d = hypot(shot.x - c.x, shot.z - c.z);
-          yaw += turnTo(yaw, yawTo(c.x, c.z, shot.x, shot.z)) * look; pitch = mix(pitch, clamp(Math.atan2(shot.y - c.y, d), -0.35, 0.7), look);
-          zoom = -min(0.55, d / 260) * look;
-        }
-        g.stage.zoom = zoom * g.settings.fov; g.stage.lens();
-        kit.behind(dt, cam, [tee[0], floor, tee[2]], P.yaw, 0, mix(3.1, 0.35, look), mix(0.32, 0.1, look), mix(1.45, 1.6, look), 9);
-        cam.rotation.set(pitch, yaw, 0);
-        return true;
-      },
-      pose: (dt) => {
-        const yaw = P.yaw - PI / 2, k = clamp(hold.t / TOP, 0, 1.12), f = phase === 'aim' ? (hold.on ? 2.55 * (1 - (1 - k) ** 2 * 1) : 0) : phase === 'through' ? 2.55 * clamp((early + TOP) / TOP, 0, 1) * (1 - swing / 0.13) : phase === 'fly' ? -2.7 * sin(clamp((swing - 0.13) / 0.3) * (PI / 2)) * (1 - clamp((swing - 2.2) / 0.6)) : 0;
-        const [x, z] = stand(), { pose, hands, shaft } = swingPose(f, { full: true }), q = yaw + PI / 2, c = cos(q), s = sin(q);
-        kit.figure(dt, x, floor, z, yaw, pose);
-        layClub(club!, kit.near(x, floor, z, yaw, hands), [shaft[0] * c + shaft[2] * s, shaft[1], -shaft[0] * s + shaft[2] * c], [-sin(P.yaw), -cos(P.yaw)]);
-      },
+      view: (dt, cam) => { const c = jump; jump = false; if (cut && sw.shot) T.beside(dt, cam, spot, tee, sw.shot, c, [1236, -1690]); else T.behind(dt, cam, tee, P.yaw, phase === 'aim' ? null : sw.shot, c, 5.2); return true; },
+      pose: (dt) => { g.avatar.root.visible = true; const [fx, fz] = sw.stance(x, z, P.yaw), s = sw.shot; sw.body(dt, fx, FLOOR, fz, P.yaw, tee, s ? [PI / 2 + turnTo(P.yaw, yawTo(x, z, s.x, s.z)), -clamp(Math.atan2(s.y - tee[1] - 1.4, hypot(s.x - x, s.z - z)), -0.2, 0.6)] : [PI / 2, 0], phase === 'told' && yards >= 250 ? 'yes' : 'swing'); },
     };
-    const stand = (): P2 => { const side = P.yaw + PI / 2; return [tee[0] - sin(side) * REACH, tee[2] - cos(side) * REACH]; };
-    /** The ball picker is a large, slow target. */
-    const bump = (q: Shot) => {
-      if (hypot(q.x - cart.x, q.z - cart.z) > 1.5 || q.y > W.surface(cart.x, cart.z).y + 2.3) return;
-      const L = 0.35 + 0.65 * audio.near(q.x, q.z, 260);
-      audio.tone(410, 0.2 * L, 0.3, 'triangle', 0, 0.001, 380); audio.tone(1130, 0.1 * L, 0.2, 'sine', 0, 0.001); audio.hiss(1700, 1.2, 0.3 * L, 0.05, 0, 0.001);
-      q.vx *= -0.2; q.vz *= -0.2; q.vy = 2.5; q.spin = 0; q.x += q.vx * 0.1; q.z += q.vz * 0.1; cart.hit = 1.5;
-      kit.word('Clank', q.x, q.y + 1.4, q.z, 1.8);
-      if (!S.counts.clank) { S.counts.clank = 1; g.store.touch(); g.progress.gain(15, 'Hit the ball picker'); }
-    };
-    kit.start(a, () => { club?.removeFromParent(); P.pitch = 0; });
+    sw.take(4); next();
+    kit.start(a, () => { T.end(); card(g).close(); P.pitch = 0; });
   }
+  /** The ball picker is a large, slow target. */
+  function bump(q: Shot) {
+    if (hypot(q.x - cart.x, q.z - cart.z) > 1.5 || q.y > W.surface(cart.x, cart.z).y + 2.3) return;
+    const L = 0.35 + 0.65 * audio.near(q.x, q.z, 260);
+    audio.tone(410, 0.2 * L, 0.3, 'triangle', 0, 0.001, 380); audio.tone(1130, 0.1 * L, 0.2, 'sine', 0, 0.001); audio.hiss(1700, 1.2, 0.3 * L, 0.05, 0, 0.001);
+    q.vx *= -0.2; q.vz *= -0.2; q.vy = 2.5; q.spin = 0; q.x += q.vx * 0.1; q.z += q.vz * 0.1; cart.hit = 1.5;
+    kit.word('Clank', q.x, q.y + 1.4, q.z, 1.8);
+    if (!S.counts.clank) { S.counts.clank = 1; g.store.touch(); g.progress.gain(15, 'Hit the ball picker'); }
+  }
+  /** The five flags, while the field is built. */
+  let flags: Flags | null = null;
 
   /** Leave a ball where one came to rest. Set while the field exists. */
   let scatter: ((x: number, y: number, z: number) => void) | null = null;
@@ -270,11 +233,12 @@ export function range(g: Game, kit: Kit) {
       const s = signs.draw(2.3, 1.25, (c, w, h) => { c.fillStyle = '#f7f5ee'; c.fillRect(0, 0, w, h); c.strokeStyle = '#2d5a45'; c.lineWidth = 9; c.strokeRect(5, 5, w - 10, h - 10); letters(c, String(yards), w / 2, h * 0.5, w * 0.84, h * 0.86, '#2d5a45', 850); });
       for (const d of [l, r]) { const f = d * D, x = rx + sin(f) * yards * YARD, z = rz - cos(f) * yards * YARD, y = ground(x, z), a = Math.atan2(-(rz - z), rx - x), [X, Z] = L(x, z); S.at(X, y, Z, a); S.box(-0.05, 1.72, 0, 0.07, 1.33, 2.38, GREEN); for (const q of [-0.8, 0.8]) S.box(-0.05, 0.7, q, 0.09, 2, 0.09, 0x6b5a40); signs.put(s, X + cos(a) * -0.008, y + 1.72, Z - sin(a) * -0.008, a); }
     }
-    for (const v of GREENS) { const y = ground(v.x, v.z), [X, Z] = L(v.x, v.z); S.at(X, y, Z, 0.35); S.cyl(0, 0, 0, 2.9, 0.03, 0.022, 6, WHITE); S.quad([0, 2.1, 0.03], [0, 2.25, 0.95], [0, 2.7, 0.95], [0, 2.85, 0.03], v.flag, 0, true); S.cyl(0, 0, 0.01, 0.03, 0.75, 0.75, 16, WHITE); S.cyl(0, 0, 0.02, 0.045, 0.55, 0.55, 16, v.flag); }
+    flags = new Flags(GREENS.map((v) => ({ x: v.x, y: ground(v.x, v.z), z: v.z, color: v.flag })), MID.x, MID.z);
+    const blow = flags;
 
     // Names on the south side, over the way in.
     { const s = signs.draw(7.2, 0.44, (c, w, h) => { c.fillStyle = '#2d5a45'; c.fillRect(0, 0, w, h); letters(c, 'DIVERSEY DRIVING RANGE', w / 2, h / 2, w * 0.92, h * 0.78, '#f7f5ee', 800); }), [X, Z] = L(1230.5, -1562.22); signs.put(s, X, 6.52, Z, -PI / 2 - 0.02); }
-    const art = signs.mesh(0.25);
+    const art = signs.mesh(0.8);
 
     // Balls on the grass.
     const B = new Shape(); B.ball(0, 0, 0, 1, 1, 1, 4, 0xffffff, 255);
@@ -292,9 +256,10 @@ export function range(g: Game, kit: Kit) {
     // Over the field, the deck and the forecourt, into the light of the course. It fades out toward the sides, see EVENING.
     const flood = { x: 1240, z: -1668, a: 0, hx: 80, hz: 137, y0: 0, y1: 34, level: 0, keep: 1, soft: 17, color: 0xeef3ff } as Room;
     const built = BB.built({
-      extra: [art, deck, balls.mesh, picker, nets], rooms: [flood],
+      extra: [art, deck, balls.mesh, picker, nets, blow.mesh], rooms: [flood],
       update: (dt, dist) => {
         flood.level = 0.34 * U.uNight.value;
+        blow.update(dt, mild(g.stage.conditions.wind));
         // The picker goes round and round.
         const a = LOOP[cart.i], b = LOOP[(cart.i + 1) % LOOP.length], l = hypot(b[0] - a[0], b[1] - a[1]) || 1;
         cart.hit = max(0, cart.hit - dt);
@@ -308,7 +273,7 @@ export function range(g: Game, kit: Kit) {
         // What it drives over is gone for a while, then somebody has hit it back.
         for (let k = 0; k < 6; k++) { turn = (turn + 1) % balls.n; const s = spots[turn]; if (s.gone > 0) { s.gone -= dt * (balls.n / 6); if (s.gone <= 0) lay(turn, ...anywhere()); } else if (hypot(s.x - cart.x, s.z - cart.z) < 1.5) { s.gone = 70; balls.hide(turn); } }
       },
-      dispose: () => { balls.dispose(); picker.geometry.dispose(); scatter = null; audio.loop('motor', 0, 1); },
+      dispose: () => { balls.dispose(); picker.geometry.dispose(); scatter = null; if (flags === blow) flags = null; audio.loop('motor', 0, 1); },
     });
     built.root!.userData.cart = cart; // for tests
     return built;
