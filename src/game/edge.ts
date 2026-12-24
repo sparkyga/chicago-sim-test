@@ -56,7 +56,7 @@ export class Edge {
     const px = this.x, pz = this.z, dx = P.x - px, dz = P.z - pz;
     this.x = P.x; this.z = P.z;
     if (Math.hypot(dx, dz) > 12) { this.trail.length = 0; this.said = this.lost = 0; this.turned = this.backing = this.told = this.free = false; this.d = W.past(P.x, P.z)[0]; return; } // put somewhere else
-    const [d, nx, nz] = W.past(P.x, P.z), way: Way = v && G.flying ? 'air' : v ? (v.def.kind === 'water' || (v.def.kind === 'hover' && W.surface(P.x, P.z).water) ? 'water' : 'land') : P.swimming ? 'water' : 'land';
+    const [d, nx, nz] = W.past(P.x, P.z), way: Way = v && G.flying ? 'air' : v ? (v.def.kind === 'water' || ((v.def.kind === 'hover' || v.flight) && W.surface(P.x, P.z).water) ? 'water' : 'land') : P.swimming ? 'water' : 'land';
     this.d = d;
     if (d < -170) { this.said = 0; this.turned = this.told = false; }
     if (d < -8 && way !== 'air') { this.said = Math.max(0, this.said - dt); this.turned = false; }
@@ -90,7 +90,7 @@ export class Edge {
   /** Bring the way one moves round toward a direction, by at most `most` radians, about face by way of `side`. View and vehicle turn together. */
   private steer(dx: number, dz: number, tx: number, tz: number, most: number, side = 0) {
     const { g } = this, v = g.garage.riding ? g.garage.current! : null, a = wrap(Math.atan2(-tx, -tz) - Math.atan2(-dx, -dz)), t = side && Math.abs(a) > 1.7 ? side * most : Math.max(-most, Math.min(most, a));
-    g.player.yaw += t;
+    if (!v?.flight) g.player.yaw += t; // the view of the seaplane follows by itself
     if (v) v.yaw += t; else { const c = Math.cos(t), s = Math.sin(t), P = g.player, x = P.vx; P.vx = x * c + P.vz * s; P.vz = P.vz * c - x * s; }
     return Math.abs(a);
   }
@@ -205,11 +205,11 @@ export class Edge {
   // ------------------------------------------------------------- in the air --
   private air(dt: number, d: number, nx: number, nz: number, dx: number, dz: number) {
     const sp = Math.hypot(dx, dz) / dt, out = (dx * nx + dz * nz) / dt, push = ease(-150, 60, d), v = this.g.garage.current;
-    if (d > -110 && out > 4 && !this.said) { this.said = 60; this.say(LINES.air); }
+    if ((d > -110 || v?.edge) && out > 4 && !this.said) { this.said = 60; this.say(LINES.air); }
     this.trail.length = 0;
     this.hold(nx, nz, dx, dz, 1 - push);
     this.carry(nx, nz, (6 * ease(-40, 60, d) ** 2 + 14 * ease(50, 95, d)) * dt);
-    if (out > 1.5 && out > 0.05 * sp && !v?.edge) { // one that already turns by itself only gets the wind
+    if (out > 1.5 && out > 0.05 * sp && !v?.flight && !v?.edge) { // one that already turns by itself only gets the wind
       // Ease round toward the city by whichever side is nearer, until the nose points a little inward.
       const s = Math.sign(dx * -nz + dz * nx) || 1, tx = -nz * s * 0.82 - nx * 0.57, tz = nx * s * 0.82 - nz * 0.57;
       this.steer(dx, dz, tx, tz, (0.25 + 1.15 * push) * push * dt);
