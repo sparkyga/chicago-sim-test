@@ -127,6 +127,7 @@ export function exteriors(g: Game) {
   group(g, 'ambassador', 1780, 1549, 180, T.ambassador);
   group(g, 'esquire', 1993, 2121, 210, T.esquire);
   oakStreet(g); southPond(g);
+  g.world.lamps([[1252, -194], [1322.6, 264.3]], 0.6);
   group(g, 'zoowest', 1250.6, -189.7, 220, westGate); group(g, 'zoosouth', 1364.4, 51.4, 200, southGate); group(g, 'farmgate', 1322.6, 264.3, 170, farmGate); zooGrounds(g); laflin(g); visitorCourt(g);
   group(g, 'moody', 1440, 896, 'chunk', H.moody);
 

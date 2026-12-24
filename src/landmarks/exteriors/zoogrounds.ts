@@ -4,7 +4,7 @@ import { inRing } from '../../world/collision';
 import { C } from '../../world/classes';
 import { flood, repave } from '../ground';
 import { dice } from '../shows/kit';
-import { BOWLS as STEPS } from '../zoo/lionhouse';
+import { BOWLS as STEPS, hall } from '../zoo/lionhouse';
 import { PENS, WATER } from '../zoo/pens';
 import { BASIN } from '../zoo/seapool';
 import { clear, group, type Kit, type Place } from './kit';
@@ -133,7 +133,8 @@ export function zooGrounds(g: Game) {
     }
   });
   plant('E', 1393, -204, MALL.slice(0, 3), BOWLS.filter(([x]) => x > 1375), 0); plant('W', 1355, -205, MALL.slice(3), BOWLS.filter(([x]) => x > 1335 && x <= 1375), 3); plant('P', 1297, -208, BEDS, BOWLS.filter(([x]) => x <= 1335), 5);
-  // Lamps, by neighbourhood.
+  // Lamps, by neighbourhood, and the light they throw on the ground at night. The lanterns in the porches of the Lion House count too.
+  g.world.lamps([...AVENUE, ...LAMPS.map(([x, z]): XZ => [x, z])], 0.85); g.world.lamps([hall(-34, 0.2), hall(34.2, 0.2)], 0.6);
   const all = [...AVENUE.map(([x, z], i): [number, number, number, number] => [x, z, Math.PI / 2 + 0.067, i]), ...LAMPS.filter(([x, z]) => !AVENUE.some(([a, b]) => Math.hypot(a - x, b - z) < 9)).map(([x, z, a], i): [number, number, number, number] => [x, z, a, i % 4 === 0 ? i / 4 : -1])], parts = new Map<string, typeof all>();
   for (const l of all) { const id = `${Math.floor(l[0] / 230)},${Math.floor(l[1] / 230)}`; parts.set(id, [...(parts.get(id) ?? []), l]); }
   for (const [id, L] of parts) { const x = L.reduce((s, l) => s + l[0], 0) / L.length, z = L.reduce((s, l) => s + l[1], 0) / L.length; group(g, `zoolamps${id}`, x, z, 290, (k) => { k.cast = 0; const p = k.at(k.x, k.z, 0, 0); for (const [a, b, t, f] of L) lamp(p, a - k.x, b - k.z, t, f); }); }

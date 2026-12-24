@@ -198,7 +198,7 @@ export function sand(k: Kit) {
 
 export function oakStreet(g: Game) {
   vacate(g, BUILDING, undefined, 10); repave(g, QUAY, { [C.PIER]: C.PAVED });
-  const w = oakAt;
+  const w = oakAt; g.world.lamps([w(20, -4), w(27, -10), w(35, -10), w(43, -12)], 0.55);
   g.world.clearing([w(-15, 2.6), w(-15, -26), w(70, -23), w(70, 2.6)], { cars: false });
   group(g, 'oakcafe', ...w(20, -9), 'chunk', cafe); group(g, 'oakterrace', ...w(26, -10), 210, terrace); group(g, 'oakbeach', 2250, 1885, 270, sand); void clear;
   // Up on a chair, as at North Avenue.

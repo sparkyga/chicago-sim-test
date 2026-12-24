@@ -15,6 +15,8 @@ import { edge, fill, HEDGE } from './zoogrounds';
  *  between, and where they meet an octagon of granite with two big cats of bronze, back to back. Outlines and trees are from the map. */
 const WALKS: XZ[] = [[1158.7, 152.9], [1162.7, 161.8], [1187.1, 150.1], [1189.9, 152.9], [1193.9, 153], [1197.1, 151.5], [1188.9, 133.7], [1184.1, 136.2], [1182.9, 139.4], [1183.2, 141.4]], BED: XZ[] = [[1168.2, 151.7], [1169.8, 155.3], [1186, 147.7], [1184.4, 144.2]];
 const TREES: XZ[] = [[1159.6, 149.5], [1163.7, 147.4], [1167.7, 145.5], [1171.9, 143.7], [1175.9, 141.9], [1165.9, 163.4], [1169.9, 161.3], [1174, 159.4], [1178.1, 157.6], [1182.2, 155.7]];
+/** Lights on the outer side of both walks. */
+const LIGHTS: XZ[] = ([[WALKS[0], WALKS[9], -1], [WALKS[1], WALKS[2], 1]] as [XZ, XZ, number][]).flatMap(([a, b, s]) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), nx = (-(b[1] - a[1]) / l) * s * 0.4, nz = ((b[0] - a[0]) / l) * s * 0.4; return Array.from({ length: 6 }, (_, i): XZ => { const t = 0.24 + i * 0.145; return [a[0] + (b[0] - a[0]) * t + nx, a[1] + (b[1] - a[1]) * t + nz]; }); });
 const MID: XZ = [1164.75, 155.4], AXIS = Math.atan2(13.9, 29.95) + Math.PI, GRANITE = 0x4d5257, BLACK = 0x2b2e33, LIME = 0xd2c6ae;
 
 /** Small trees with their crowns in a mesh of their own, because leaves come and go. */
@@ -65,11 +67,11 @@ function siblings(k: Kit) {
 export function laflin(g: Game) {
   for (const [x, z] of TREES) clear(g, x, z, 1.3, { furniture: false }); for (const [x, z, r] of [[1176, 150, 5], [1186, 143, 6], [1168, 153, 4], [1190, 131, 4], [1192, 158, 4], [1191, 143, 7], [1196, 150, 5]]) clear(g, x, z, r, { furniture: false });
   repave(g, WALKS, { [C.PLAZA]: C.YELLOWBRICK, [C.LAWN]: C.YELLOWBRICK, [C.GRASS]: C.YELLOWBRICK, [C.SIDEWALK]: C.YELLOWBRICK, [C.PATH]: C.YELLOWBRICK }, true); repave(g, BED, { [C.LAWN]: C.TIES, [C.GRASS]: C.TIES, [C.YELLOWBRICK]: C.TIES, [C.PLAZA]: C.TIES }, true);
+  g.world.lamps(LIGHTS, 0.24);
   group(g, 'siblings', 1174, 150, 180, (k) => {
     k.cast = 90; siblings(k); const p = k.at(k.x, k.z, 0, 0), near = g.world.lite ? 34 : 60;
     edge(k, p, BED);
-    // Lights on the outer side of both walks.
-    for (const [a, b, s] of [[WALKS[0], WALKS[9], -1], [WALKS[1], WALKS[2], 1]] as [XZ, XZ, number][]) { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), nx = (-(b[1] - a[1]) / l) * s * 0.4, nz = ((b[0] - a[0]) / l) * s * 0.4; for (let i = 0; i < 6; i++) { const t = 0.24 + i * 0.145; bollard(p, a[0] + (b[0] - a[0]) * t + nx - k.x, a[1] + (b[1] - a[1]) * t + nz - k.z); } }
+    for (const [x, z] of LIGHTS) bollard(p, x - k.x, z - k.z);
     for (const fine of [true, false]) { const P = new Meadow(k.x, k.y, k.z, 77, !fine); fill(k, BED, P, 4, HEDGE); const m = P.mesh(); k.extra.push(m); k.each.push((_, d) => { m.visible = d < near === fine; }); }
     const trees = new Orchard(k); TREES.forEach(([x, z], i) => trees.crab(x, z, i * 7 + 3, 0.92 + (i % 3) * 0.09)); trees.done();
     // What is left of a tower of the old City Hall, on the lawn to the north.

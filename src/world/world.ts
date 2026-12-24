@@ -416,6 +416,17 @@ export class World {
     return ((h[o] * (1 - a) + h[o + 1] * a) * (1 - b) + (h[o + n] * (1 - a) + h[o + n + 1] * a) * b) * 0.01;
   }
 
+  /** The glow on the ground around lamps that landmarks put up, spread like that of the mapped street lamps. `k` is their strength, 1 for one of those. */
+  lamps(at: readonly (readonly [number, number])[], k = 1) {
+    if (!this.aux) return;
+    const n = this.man.nx * 64;
+    for (const [x, z] of at) {
+      const u = (x - this.man.x0) / 4 - 0.5, v = (z - this.man.z0) / 4 - 0.5, p0 = Math.round(u), q0 = Math.round(v);
+      for (let q = Math.max(0, q0 - 6); q <= Math.min(n - 1, q0 + 6); q++) for (let p = Math.max(0, p0 - 6); p <= Math.min(n - 1, p0 + 6); p++) { const o = (q * n + p) * 4; this.aux[o] = Math.min(255, this.aux[o] + 200 * k * Math.exp(-(((p - u) ** 2 + (q - v) ** 2) * 16) / 78)); }
+    }
+    if (U.uAux.value) (U.uAux.value as THREE.Texture).needsUpdate = true;
+  }
+
   /** Metres from the shoreline for points in the lake (0 on land, 60 at most). */
   shore(x: number, z: number) { return this.auxAt(x, z, 1) / 4; }
 

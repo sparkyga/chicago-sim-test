@@ -31,6 +31,8 @@ export function beachhouse(g: Game) {
   let turning: THREE.Object3D | null = null, spots: Spot[] = [];
 
   // In two parts, so that no single frame has to build all of it.
+  // The walk around the house is lit from under the deck, and the bar from above.
+  { const c = Math.cos(SHIP.a), q = Math.sin(SHIP.a), at = (x: number, z: number): [number, number] => [SHIP.x + x * c + z * q, SHIP.z - x * q + z * c]; g.world.lamps([-42, -30, -18, -6, 6, 18, 30, 40].flatMap((x) => [at(x, -9), at(x, 9)]), 0.42); }
   g.sites.add({ id: 'beachhouse', x: SHIP.x, z: SHIP.z, r: 'chunk', build() {
     const B = builder(), lit = new Shape(), art = new Prints(512, 300);
     roomy(B.draw, 60000); roomy(lit, 24000);
