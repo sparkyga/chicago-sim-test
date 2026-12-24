@@ -42,7 +42,7 @@ export function batter(t: number, height: number, turn: number, clock: number, h
   const heel = mix(a.heel, b.heel, k), feet: [V, V] = [v3(a.back, b.back, k), v3(a.front, b.front, k)];
   return {
     knob: on(-0.11), way,
-    pose: { hip, lean, twist, look: 0.02, face: 1.22, hands: [on(0.045), on(-0.045)], feet, toe: [heel, 0], bend: [[-0.5, -1, mix(0.7, 0.1, open)], [mix(0.6, -0.1, open), -1, mix(-0.5, -0.6, open)]] },
+    pose: { hip, lean, twist, look: 0.02, face: 1.22, hands: [on(0.045), on(-0.045)], feet, toe: [heel, 0], bar: [way, way], out: [0.1, 0.25], bend: [[-0.5, -1, mix(0.7, 0.1, open)], [mix(0.6, -0.1, open), -1, mix(-0.5, -0.6, open)]] },
   };
 }
 
@@ -50,5 +50,5 @@ export function batter(t: number, height: number, turn: number, clock: number, h
 export function between(p: Pose, q: Pose, k: number): Pose {
   if (k >= 1) return q;
   const m = (a = 0, b = 0) => mix(a, b, k), B: [V, V] = [[-1, -0.55, 0.4], [-1, -0.55, -0.4]], P = [p.bend?.[0] ?? B[0], p.bend?.[1] ?? B[1]], Q = [q.bend?.[0] ?? B[0], q.bend?.[1] ?? B[1]];
-  return { hip: v3(p.hip, q.hip, k), lean: m(p.lean, q.lean), twist: m(p.twist, q.twist), look: m(p.look, q.look), face: m(p.face, q.face), hands: [v3(p.hands[0], q.hands[0], k), v3(p.hands[1], q.hands[1], k)], feet: [v3(p.feet[0], q.feet[0], k), v3(p.feet[1], q.feet[1], k)], toe: [m(p.toe?.[0], q.toe?.[0]), m(p.toe?.[1], q.toe?.[1])], bend: [v3(P[0], Q[0], k), v3(P[1], Q[1], k)] };
+  return { bar: q.bar, out: q.out, hip: v3(p.hip, q.hip, k), lean: m(p.lean, q.lean), twist: m(p.twist, q.twist), look: m(p.look, q.look), face: m(p.face, q.face), hands: [v3(p.hands[0], q.hands[0], k), v3(p.hands[1], q.hands[1], k)], feet: [v3(p.feet[0], q.feet[0], k), v3(p.feet[1], q.feet[1], k)], toe: [m(p.toe?.[0], q.toe?.[0]), m(p.toe?.[1], q.toe?.[1])], bend: [v3(P[0], Q[0], k), v3(P[1], Q[1], k)] };
 }
