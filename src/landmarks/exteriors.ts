@@ -1,5 +1,6 @@
 import type { Game } from '../game/game';
 import { acts } from './exteriors/acts';
+import { angels, angelsFront, angelsTop } from './exteriors/angels';
 import * as H from './exteriors/churches';
 import { BELMONT, boats, DIVERSEY } from './exteriors/harbors';
 import { TRAIL } from './jobs/trail';
@@ -161,9 +162,10 @@ export function exteriors(g: Game) {
   group(g, 'kostka', -1009, 1559, 'chunk', K.kostka);
   group(g, 'trinity', -1084, 1964, 'chunk', K.trinity);
   group(g, 'orthodox', -2638, 1996, 'chunk', K.orthodox);
-  group(g, 'angels', -1832, 472, 'chunk', K.angels);
+  group(g, 'angels', -1832, 472, 'chunk', angels);
+  group(g, 'angelsfront', -1804, 472, 'chunk', angelsFront);
   // Spires and domes show from much further away than that.
-  const far = H.steeples(); K.polishSteeples(far); W6.crown(far);
+  const far = H.steeples(); K.polishSteeples(far); angelsTop(far); W6.crown(far);
   const s = shell(far);
   s.castShadow = false; s.name = 'steeples';
   g.stage.scene.add(s);

@@ -3,30 +3,22 @@ import type { Shape } from '../../world/build/shape';
 import { around, core, foot, pier, rect, sides, span } from './churches';
 import { clocks, dial } from './clock';
 import { person } from './figures';
-import { box, label, railing, SERIF, write, type Kit, type Place } from './kit';
-import { band, bar, cross, pitched, roofed, square, stage } from './roofs';
+import { box, label, railing, SERIF, write, type Kit } from './kit';
+import { arc, balusters, lantern, merlons, pin, steps, urn } from './masonry';
+import { bar, cross, pitched, roofed, square, stage } from './roofs';
 import { light, rose, sash } from './windows';
 
-/** The four churches of Wicker Park, Bucktown and Pulaski Park, drawn after photographs of them. */
+/** Three churches of Wicker Park and Pulaski Park, drawn after photographs of them. St. Mary of the Angels is in angels.ts. */
 const B = M.BRICK, CUT = M.CONCRETE, G = M.GLOSS, ROOF = M.SHINGLE, SLATE = 0x59636b, BRONZE = 0x4b4139, GOLD = 0xc9a24a, DARK = 0x20262b, Q = Math.PI / 2;
 
 /** Origin (front door), ground height and turn of each church. +x points out of the front. */
 const AT = {
-  kostka: [-1038.1, 5.1, 1559.85, Math.PI + 0.0203], trinity: [-1055, 5, 1962.8, -0.01], orthodox: [-2653.9, 6.2, 1996.6, Math.PI + 0.0325], angels: [-1798, 5.75, 472.3, 0.027],
+  kostka: [-1038.1, 5.1, 1559.85, Math.PI + 0.0203], trinity: [-1055, 5, 1962.8, -0.01], orthodox: [-2653.9, 6.2, 1996.6, Math.PI + 0.0325],
 } as const;
 type Name = keyof typeof AT;
 const site = (k: Kit, n: Name) => { const [x, y, z, a] = AT[n]; return k.at(x, z, a, y); };
 
 // ------------------------------------------------------------ pieces ----
-/** Part of a flat ring on a wall that faces +x, `d` proud of it: from angle a0 to a1, 0 at the right (+z), a quarter turn at the top. */
-export function arc(D: Shape, x: number, y: number, z: number, r0: number, r1: number, d: number, color: number, code = 0, a0 = 0, a1 = Math.PI, n = 14) {
-  const P = (u: number, r: number, a: number) => [x + u, y + Math.sin(a) * r, z + Math.cos(a) * r];
-  for (let i = 0; i < n; i++) {
-    const a = a0 + ((a1 - a0) * i) / n, b = a0 + ((a1 - a0) * (i + 1)) / n;
-    D.quad(P(d, r1, a), P(d, r0, a), P(d, r0, b), P(d, r1, b), color, code);
-    D.quad(P(0, r1, a), P(d, r1, a), P(d, r1, b), P(0, r1, b), color, code); D.quad(P(d, r0, a), P(0, r0, a), P(0, r0, b), P(d, r0, b), color, code);
-  }
-}
 /** Round window with stone tracery: a cross of bars and a small ring in each corner. */
 function wheel(D: Shape, x: number, y: number, z: number, r: number, trim: number, o: { rings?: number; ring?: number } = {}) {
   const { rings = 4, ring = r * 0.2 } = o, tones = [0x2b435d, 0x36536f, 0x28443b, 0x604b24];
@@ -43,27 +35,6 @@ function bells(D: Shape, x: number, y: number, w: number, h: number, trim: numbe
   D.box(x + 0.12, y + (s - y) / 2, z, 0.16, s - y, 0.2, trim, 0, 'k'); D.box(x + 0.12, s, z, 0.18, 0.16, w, trim, 0, 'k'); arc(D, x, s + r * 0.45, z, r * 0.2, r * 0.34, 0.18, trim, 0, 0, Math.PI * 2, 10);
   if (o.louvers) for (let i = 1; i < 7; i++) D.box(x + 0.09, y + ((s - y) * i) / 7, z, 0.1, 0.1, w - 0.1, 0x6b5f50, 0, 'k');
   D.box(x + 0.16, y - 0.14, z, 0.34, 0.28, w + 1.1, trim, CUT, 'k');
-}
-/** Blocks along the top of a square tower: a corner piece and `n` between two corners. */
-function merlons(S: Shape, x: number, z: number, half: number, y: number, h: number, n: number, w: number, color: number, code: number = CUT) {
-  for (let i = 0; i < 4; i++) { const c = Math.cos(i * Q), s = Math.sin(i * Q); for (let j = 0; j <= n; j++) { const u = -half + (2 * half * j) / (n + 1); S.box(x + c * half - s * u, y + h / 2, z + s * half + c * u, w, j ? h * 0.7 : h, w, color, code, 'b'); } }
-}
-/** Pinnacle: a square shaft with a pointed cap. */
-const pin = (S: Shape, x: number, z: number, y: number, h: number, w: number, color: number) => { S.box(x, y + h * 0.3, z, w, h * 0.6, w, color, CUT, 'b'); S.box(x, y + h * 0.6, z, w * 1.35, w * 0.3, w * 1.35, color, CUT); square(S, x, z, y + h * 0.62, y + h, w * 0.5, 0.04, color, CUT); };
-/** Stone urn on a parapet. */
-const urn = (S: Shape, x: number, z: number, y: number, s: number, color: number) => { S.box(x, y + s * 0.2, z, s * 0.7, s * 0.4, s * 0.7, color, CUT, 'b'); S.tube([[x, y + s * 0.4, z], [x, y + s * 0.7, z], [x, y + s * 1.2, z], [x, y + s * 1.45, z], [x, y + s * 1.8, z]], [s * 0.14, s * 0.36, s * 0.4, s * 0.16, s * 0.05], 8, color, CUT); };
-/** Balustrade facing +x between z0 and z1. */
-function balusters(D: Shape, x: number, z0: number, z1: number, y: number, h: number, color: number) {
-  const n = Math.max(2, Math.round((z1 - z0) / 0.55)); D.box(x, y + 0.08, (z0 + z1) / 2, 0.36, 0.16, z1 - z0, color, CUT); D.box(x, y + h - 0.09, (z0 + z1) / 2, 0.42, 0.18, z1 - z0, color, CUT);
-  for (let i = 0; i < n; i++) D.box(x, y + h / 2, z0 + ((z1 - z0) * (i + 0.5)) / n, 0.16, h - 0.3, 0.2, color, 0, 'tb');
-}
-/** Steps up to a porch, from x0 (top, height y) out to x1 (street, height y1) and `w` wide, walked as one slope, with cheeks and rails. */
-function steps(p: Place, x0: number, x1: number, y: number, y1: number, w: number, color: number, rails: number[] = [], cheeks = true) {
-  const D = p.draw, n = Math.round((y - y1) / 0.17), t = (x1 - x0) / n, h = (y - y1) / n;
-  for (let i = 0; i < n; i++) { const top = y - h * (i + 0.5) + h / 2; D.box(x0 + t * (i + 0.5), (top + y1 - 0.5) / 2, 0, t + 0.01, top - y1 + 0.5, w, color, CUT, 'kb'); }
-  p.floors.quad(p.world(x0, y, -w / 2), p.world(x1, y1 + 0.02, -w / 2), p.world(x1, y1 + 0.02, w / 2), p.world(x0, y, w / 2), 0.6);
-  if (cheeks) for (const s of [1, -1]) p.box((x0 + x1) / 2 - 0.1, (y + y1 - 0.4) / 2, s * (w / 2 + 0.35), x1 - x0 - 0.2, y - y1 + 0.8, 0.7, color, CUT, 'b');
-  for (const z of rails) { for (const f of [0.03, 0.5, 0.97]) { const X = x0 + (x1 - x0) * f, Y = y + (y1 - y) * f; D.beam([X, Y - 0.1, z], [X, Y + 0.95, z], 0.06, 0x2a2624, G); } for (const u of [0.5, 0.95]) D.beam([x0 + 0.1, y + u, z], [x1 - 0.1, y1 + u, z], 0.05, 0x2a2624, G); p.fence(x0, z, x1, z, y1, y + 1); }
 }
 /** Eaves that rise to a point over the middle of each side, as the carpenters' roofs of the Russian north do, and the tent roof on them. */
 function peaked(S: Shape, x: number, z: number, r: number, y: number, lift: number, top: number, rt: number, over: number, roof: number, trim: number, wall: number) {
@@ -134,20 +105,6 @@ export function polishSteeples(S: Shape) {
     S.ball(T, 15.5, 0, 0.5, 0.6, 0.5, 10, 0x8a6a3a, G); S.cyl(T, 0, 14.7, 15.1, 0.72, 0.55, 12, 0x8a6a3a, G); S.beam([T, 15.9, -2.6], [T, 15.9, 2.6], 0.16, wood); stage(S, T, 0, 16.75, 16.95, 2.7, 2.7, 8, wood, 0, { turn: t });
     stage(S, T, 0, 17.6, 19.9, 2.2, 2.2, 8, 0x6a5444, M.LOUVER, { turn: t }); peaked(S, T, 0, 2.2, 19.8, 0.95, 23.4, 0.48, 0.8, roof, wood, wood); neck(T, 23.3, 24.7, 0.46); onion(T, 24.8, 1.02);
   }
-  at('angels');
-  { // Dome after St. Peter's in white terra cotta, a tall tower to the south and a shorter one to the north.
-    const b = 0x916256, st = 0xebe4d4, tile = 0xdcd9cd, X = -48, N = 12;
-    S.cyl(X, 0, 23, 26, 8.7, 8.7, 24, b, B, false); band(S, X, 0, 25.8, 26.5, 9.1, 9.1, 24, st, CUT); S.cyl(X, 0, 26.5, 31.4, 7.9, 7.9, 24, b, B, false); band(S, X, 0, 31.2, 32.1, 8.6, 8.8, 24, st, CUT); S.cyl(X, 0, 32.1, 32.8, 8.2, 8.1, 24, st, CUT);
-    for (let i = 0; i < N; i++) { const a = ((i + 0.5) / N) * Math.PI * 2; S.cyl(X + Math.cos(a) * 8, Math.sin(a) * 8, 26.5, 31.3, 0.55, 0.5, 8, st, CUT, false); }
-    S.ball(X, 32.7, 0, 8, 8.6, 8, 24, tile, M.TILE, 0, 0.975);
-    for (let i = 0; i < N; i++) { const a = ((i + 0.5) / N) * Math.PI * 2, P = Array.from({ length: 6 }, (_, j) => { const e = (j / 5) * 1.33; return [X + Math.cos(a) * Math.cos(e) * 8.05, 32.7 + Math.sin(e) * 8.65, Math.sin(a) * Math.cos(e) * 8.05]; }); S.tube(P, [0.36, 0.34, 0.31, 0.27, 0.22, 0.16], 5, st, 0, false); const q = (i / N) * Math.PI * 2, e = 0.5, f = Math.cos(e) * 8, c = Math.cos(q), s = Math.sin(q), y = 32.7 + Math.sin(e) * 8.6; S.tube([[X + c * (f - 1), y, s * (f - 1)], [X + c * (f + 0.35), y, s * (f + 0.35)]], [0.78, 0.78], 10, st, CUT); S.tube([[X + c * f, y, s * f], [X + c * (f + 0.4), y, s * (f + 0.4)]], [0.46, 0.46], 10, 0x2b343b, M.GLASS); S.ball(X + c * 8.3, 33.6, s * 8.3, 0.4, 0.75, 0.4, 7, st, CUT); }
-    band(S, X, 0, 40.8, 41.4, 2.2, 2.1, 14, st, CUT); S.cyl(X, 0, 41.4, 44, 0.95, 0.95, 12, 0x3a4146, M.GLASS); for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; S.cyl(X + Math.cos(a) * 1.4, Math.sin(a) * 1.4, 41.4, 44, 0.22, 0.2, 6, st, CUT, false); } band(S, X, 0, 43.9, 44.4, 1.9, 1.9, 14, st, CUT); S.ball(X, 44.3, 0, 1.45, 1.3, 1.45, 12, tile, M.TILE, 0, 1); S.ball(X, 45.9, 0, 0.36, 0.36, 0.36, 8, 0x3a3630); cross(S, X, 0, 46.1, 2.4, 0x3a3630, 0, Q);
-    for (const s of [1, -1]) {
-      const z = s * 12.7, x = -4.9, y = s > 0 ? 31.4 : 25; // floor of the belfry
-      S.box(x, (y + 11) / 2, z, 9, y - 11, 9, b, B, 'tb'); S.box(x, y - 1.7, z, 9.4, 0.5, 9.4, st, CUT); S.box(x, y, z, 9.8, 0.7, 9.8, st, CUT); S.box(x, y + 4.3, z, 8.8, 8, 8.8, b, B, 'tb'); for (const i of [1, -1]) for (const j of [1, -1]) S.box(x + i * 3.9, y + 4.3, z + j * 3.9, 1.5, 8, 1.5, b, B, 'tb');
-      S.box(x, y + 8.6, z, 10.1, 0.6, 10.1, st, CUT); S.box(x, y + 9.3, z, 9, 1, 9, b, B, 'b'); merlons(S, x, z, 4.3, y + 9.7, 0.9, 2, 1.5, b, B); merlons(S, x, z, 4.3, y + 10.3, 0.35, 2, 1.65, st);
-      for (let i = 0; i < 4; i++) { const c = Math.cos(i * Q), q = Math.sin(i * Q); S.box(x + c * 4.6, y + 9.1, z + q * 4.6, i % 2 ? 3.2 : 0.8, 1.3, i % 2 ? 0.8 : 3.2, st, CUT); }
-    } }
 }
 
 // ------------------------------------------------------------ up close ----
@@ -276,63 +233,4 @@ export function orthodox(k: Kit) {
   p.board(1.1, 0.7, label('HOLY TRINITY', '#f2dfae', '#33506a', { font: SERIF, weight: 700 }), f + 0.16, 2, 2.0 - 0.35, { px: 120 });
   // White garden walls on both sides of the way in.
   for (const s of [1, -1]) { p.box(0.9, 0.35, s * 5.6, 0.5, 1.5, 4.4, 0xe4dccb, CUT, 'b'); p.box(0.9, 0.6, s * 3.2, 0.7, 2, 0.7, 0xe4dccb, CUT, 'b'); square(D, 0.9, s * 3.2, 1.6, 2, 0.35, 0.05, 0xe4dccb, CUT); }
-}
-
-/** A wall lantern on an iron arm. Lights up at night. */
-const lantern = (p: Place, x: number, z: number, y: number) => { const D = p.draw; D.beam([x - 0.4, y + 0.3, z], [x + 0.25, y + 0.42, z], 0.06, 0x24282a, G); D.box(x + 0.25, y, z, 0.24, 0.42, 0.24, 0xffe2a6, M.LAMP); D.box(x + 0.25, y + 0.26, z, 0.34, 0.08, 0.34, 0x24282a, G); D.box(x + 0.25, y - 0.24, z, 0.28, 0.06, 0.28, 0x24282a, G); };
-
-/** Someone with wings, for the edge of a roof. */
-function winged(D: Shape, x: number, y: number, z: number, h: number, a: number, c: number) {
-  const s = Math.sin(a), e = Math.cos(a), P = (f: number, u: number, r: number) => [x + e * f + s * r, y + u * h, z - s * f + e * r];
-  D.cyl(x, z, y, y + h * 0.62, h * 0.17, h * 0.09, 8, c, CUT, false); D.ball(x, y + h * 0.68, z, h * 0.1, h * 0.14, h * 0.1, 8, c, CUT); D.ball(x, y + h * 0.9, z, h * 0.065, h * 0.08, h * 0.065, 7, c, CUT);
-  for (const r of [1, -1]) { D.quad(P(-h * 0.05, 0.72, r * h * 0.04), P(-h * 0.12, 1.08, r * h * 0.3), P(-h * 0.12, 0.6, r * h * 0.34), P(-h * 0.06, 0.34, r * h * 0.1), c, CUT, true); D.beam(P(0, 0.74, r * h * 0.09), P(h * 0.16, 0.6, r * h * 0.05), h * 0.05, c, CUT); }
-}
-export function angels(k: Kit) {
-  const p = site(k, 'angels'), D = p.draw, b = 0x916256, st = 0xebe4d4, tile = 0xdcd9cd, lead = 0x86978f, H = 8.2, A = 16.2, Y = 1.75;
-  // Aisles, nave, transept, choir.
-  p.box(-39, 5.9, 0, 59.4, 13.2, A * 2, b, B, 'tb'); D.box(-39.1, 12.4, 0, 60.2, 0.6, A * 2 + 0.7, st, CUT, 't'); D.box(-39, 9, 0, 59.8, 0.3, A * 2 + 0.3, st, CUT, 'tb');
-  for (const s of [1, -1]) {
-    const e = [[-9.6, 12.7, s * (A + 0.3)], [-68.7, 12.7, s * (A + 0.3)], [-68.7, 15, s * H], [-9.6, 15, s * H]];
-    if (s > 0) D.quad(e[1], e[0], e[3], e[2], lead, G, true); else D.quad(e[0], e[1], e[2], e[3], lead, G, true); D.quad([-68.7, 12.7, s * A], [-68.7, 12.7, s * H], [-68.7, 15, s * H], [-68.7, 15, s * H], b, B, true);
-    // Two chapels stand up out of the aisle, each a brick block with round windows under a white dome.
-    for (const x of [-16.6, -30.4]) {
-      const z = s * 13.1; p.box(x, 14.1, z, 6.6, 4.4, 6.6, b, B, 'tb'); D.box(x, 16.3, z, 7.3, 0.5, 7.3, st, CUT); D.box(x, 13, z, 7, 0.3, 7, st, CUT); D.box(x, 16.8, z, 6.4, 0.7, 6.4, b, B, 'b'); D.box(x, 17.2, z, 6.9, 0.3, 6.9, st, CUT);
-      band(D, x, z, 17.3, 17.8, 3.2, 3.2, 20, st, CUT); D.ball(x, 17.7, z, 3.05, 2.7, 3.05, 18, tile, M.TILE, 0, 1); D.cyl(x, z, 20.2, 20.7, 0.62, 0.5, 10, st, CUT); D.ball(x, 21, z, 0.45, 0.6, 0.45, 9, 0xb08a4a, G); p.post(x, z, 2.6, 16, 20.6); around(p, x, z, 3.3, (E) => wheel(E, 0, 14.7, 0, 0.62, st, { ring: 0.24 }));
-    }
-  }
-  p.box(-36.5, 12, 0, 65, 24.8, H * 2, b, B, 'tb'); D.box(-36.5, 24.2, 0, 65.6, 0.8, H * 2 + 0.8, st, CUT, 't'); D.box(-36.5, 22.4, 0, 65.3, 0.3, H * 2 + 0.3, st, CUT, 'tb'); roofed(p, [-4, 0], [-69, 0], H + 0.1, 24.5, 26.6, lead, G, { wall: b, wallCode: B });
-  core(D, -68, -10, A - 0.6, 12.2); core(D, -68.4, -4.6, H - 0.6, 24); core(D, -55.2, -39.2, 19.6, 24);
-  p.box(-47.2, 12, 0, 17.2, 24.8, 40.4, b, B, 'tb'); D.box(-47.2, 24.2, 0, 17.8, 0.8, 41, st, CUT, 't'); roofed(p, [-47.2, 20.2], [-47.2, -20.2], 8.7, 24.5, 27.6, lead, G, { wall: b, wallCode: B });
-  for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2; p.frame(-48 + Math.cos(a) * 7.8, 0, Math.sin(a) * 7.8, -a); light(D, 0, 27.2, 0, 1.7, 3.4, { trim: st, plain: 0x2b343b }); } p.frame();
-  p.block(Array.from({ length: 12 }, (_, i): [number, number] => [-48 + Math.cos((i / 12) * Math.PI * 2) * 8.6, Math.sin((i / 12) * Math.PI * 2) * 8.6]), 24, 36); p.block(rect(-53, -43, -5, 5), 36, 40.5); p.post(-48, 0, 1.9, 40, 48);
-  // Ends of the transept: a wheel window in a white ring, three narrow lights below, white bands.
-  for (const s of [1, -1]) {
-    p.frame(-47.2, 0, s * 20.2, -s * Q); for (const z of [-7.8, 7.8]) { D.box(0.16, 12.6, z, 0.4, 22.6, 1.5, b, B, 'kb'); D.box(0.22, 23.4, z, 0.6, 0.7, 1.8, st, CUT, 'k'); }
-    wheel(D, 0, 16.6, 0, 2.9, st, { ring: 0.7 }); arc(D, 0, 16.6, 0, 4, 4.3, 0.18, st, CUT, 0, Math.PI, 18); for (const e of [1, -1]) D.box(0.1, 13.6, e * 4.6, 0.2, 0.3, 5, st, CUT, 'k'); for (const z of [-5, 5]) wheel(D, 0, 13, z * 0.9, 0.5, st, { ring: 0.24 });
-    D.box(0.14, 10.6, 0, 0.36, 0.6, 17.3, st, CUT, 'k'); for (const z of [-3.6, -1.2, 1.2, 3.6]) light(D, 0, 4.4, z, 1.4, 5, { trim: st, tone: 2 }); D.box(0.14, 0.6, 0, 0.36, 1.8, 17.28, st, CUT, 'kb');
-    for (const e of [1, -1]) bar(D, [0.1, 24.6, e * 9], [0.1, 28, 0], 0.6, st, CUT); p.frame();
-  }
-  const xs = [-11.8, -21.2, -25.8, -35.2]; sides(p, A, xs, (E, i) => { light(E, 0, 4.2, 0, 1.5, 3.8, { trim: st, tone: i }); E.box(0.1, 10.7, 0, 0.2, 1.7, 2.4, 0x7d5247, B, 'k'); }); sides(p, A, [-15, -18.2, -28.8, -32], (E, i) => light(E, 0, 4.2, 0, 1.1, 3.6, { trim: st, tone: i })); sides(p, A, [-13.4, -19.8, -27.2, -33.6, -37.6], (E) => E.box(0.12, 6.2, 0, 0.3, 12.4, 0.7, b, B, 'kb')); sides(p, H, span(-10, -38, 5), (E, i) => light(E, 0, 16, 0, 2.4, 5.6, { trim: st, tone: i + 1 })); sides(p, A, [-60, -65], (E, i) => light(E, 0, 3.2, 0, 2, 6.6, { trim: st, tone: i })); D.box(-39, 0.5, 0, 60.5, 1.6, A * 2 + 0.4, st, CUT, 'tb');
-  p.frame(-69, 0, 0, Math.PI); rose(D, 0, 18.4, 0, 2.6, st); for (const z of [-5.4, 0, 5.4]) light(D, 0, 4, z, 2.2, 8.4, { trim: st, tone: 4 }); for (const z of [-12.4, 12.4]) light(D, 0, 3.2, z, 2, 6.6, { trim: st, plain: 0x2b343b }); p.frame();
-  // The porch: a flight of steps, four pairs of columns, a balustrade with the arms of the church, white walls inside.
-  p.box(-3.8, 6.02, 0, 1.6, 13, 16.4, st, CUT, 'kb'); D.box(-3.8, 18, 0, 1.6, 13, 16.4, b, B, 'kb'); p.box(-1.4, Y / 2 - 0.3, 0, 4, Y + 0.6, 16.4, st, CUT, 'kb'); steps(p, 0.6, 4.6, Y, 0.05, 14, 0xd6cebd, [-4.7, 0, 4.7]);
-  for (const c of [-7.2, -2.5, 2.5, 7.2]) { D.box(0, Y + 0.25, c, 1.1, 0.5, 2.1, st, CUT); for (const e of [-0.52, 0.52]) { p.column(0, c + e, Y + 0.5, 11, 0.4, st, CUT, 14); D.cyl(0, c + e, 10.15, 10.95, 0.36, 0.58, 10, st, CUT); D.box(0, 11, c + e, 1, 0.2, 1, st, CUT); } }
-  p.box(-1.5, 11.75, 0, 4.2, 1.3, 16.6, st, CUT); D.box(-1.4, 12.5, 0, 4.6, 0.35, 17.2, st, CUT); balusters(D, 0.35, -7.4, -2, 12.7, 1.25, st); balusters(D, 0.35, 2, 7.4, 12.7, 1.25, st); for (const z of [-7.8, -4.9, 4.9, 7.8]) D.box(0.35, 13.35, z, 0.7, 1.35, 0.8, st, CUT); D.box(0.35, 13.6, 0, 0.6, 1.9, 4, st, CUT); arc(D, 0.1, 14.5, 0, 0, 1.5, 0.6, st, CUT); D.ball(0.68, 14.3, 0, 0.12, 0.95, 0.75, 12, 0xd9cfb8, CUT); for (const s of [1, -1]) { D.ball(0.6, 13.9, s * 1.25, 0.2, 0.7, 0.4, 8, st, CUT); D.ball(0.6, 15.4, s * 0.55, 0.2, 0.3, 0.4, 8, st, CUT); }
-  p.board(9.4, 0.62, (c, W, h) => { box(c, 0, 0, W, h, '#ebe4d4'); write(c, 'ST. MARY OF THE ANGELS', W / 2, h / 2, W * 0.94, h * 0.72, '#7a6a55', { font: SERIF, weight: 700 }); }, 0.615, 11.75, 0, { px: 80 });
-  for (const z of [-5, 0, 5]) { p.frame(-3, Y, z); D.box(0.12, 2.2, 0, 0.24, 4.4, 3, st, CUT, 'kb'); for (const s of [1, -1]) D.box(0.26, 1.5, s * 0.52, 0.06, 3, 1, 0x7a2f26, M.BOARDS, 'kb'); D.box(0.27, 3.1, 0, 0.14, 0.2, 2.4, st, CUT, 'k'); light(D, 0.24, 4.7, 0, 1.9, 1.5, { trim: st, tone: 1 }); arc(D, 0.1, 5.25, 0, 1.15, 1.5, 0.34, st, CUT); p.frame(); lantern(p, -2.5, z + 2.5, Y + 3); }
-  wheel(D, -3, 17.4, 0, 2.6, st, { ring: 0.65 }); arc(D, -3, 17.4, 0, 3.75, 4.35, 0.3, st, CUT, 0, Math.PI, 20); for (const s of [1, -1]) D.box(-2.85, 17.2, s * 5.6, 0.3, 0.5, 3.6, st, CUT, 'k'); D.box(-3.4, 24.6, 0, 1.4, 0.5, 16.4, st, CUT); D.box(-3.4, 22.6, 0, 1, 0.3, 16.4, st, CUT, 'k');
-  for (const s of [1, -1]) {
-    const z = s * 12.7; p.box(-4.9, 5.4, z, 9.4, 11.8, 9.4, b, B, 'tb'); D.box(-4.9, 0.6, z, 9.9, 1.8, 9.9, st, CUT, 'b'); D.box(-4.9, 11.7, z, 9.7, 1, 9.7, st, CUT, 't'); D.box(-4.9, 12.4, z, 10, 0.35, 10, st, CUT); D.box(-4.9, 13.4, z, 9.3, 0.3, 9.3, st, CUT); p.block(rect(-9.6, -0.2, z - 4.7, z + 4.7), 8, s > 0 ? 42 : 35.6);
-    const y = s > 0 ? 31.4 : 25;
-    around(p, -4.9, z, 4.5, (E, i) => {
-      const out = i === 0 || i === (s > 0 ? 3 : 1);
-      if (out) { for (const u of [-1.5, 1.5]) light(E, 0.2, 5.6, u, 1.1, 2.9, { trim: st, plain: 0x2b343b }); }
-      if (out) { E.box(0.1, 16.3, 0, 0.3, 3.6, 2.5, st, CUT, 'k'); E.box(0.27, 16.2, 0, 0.05, 2.7, 1.4, 0x4b5a63, M.WINDOW, 'k'); arc(E, 0, 18, 0, 0, 1.45, 0.34, st, CUT, 0.5, Math.PI - 0.5, 8); E.box(0.24, 19.2, 0, 0.36, 0.8, 0.5, st, CUT, 'k'); E.box(0.2, 14.4, 0, 0.44, 0.3, 3, st, CUT, 'k'); }
-      for (const u of [-2, 2]) { E.box(0.04, y - 5, u, 0.1, 1.6, 0.35, DARK, 0, 'k'); E.box(0.07, y - 6, u, 0.2, 0.24, 0.8, st, CUT, 'k'); }
-      bells(E, -0.1, y + 1.5, 3, 6, st); E.box(0.08, y + 0.75, 0, 0.3, 0.6, 1, st, CUT, 'k'); for (const e of [1, -1]) E.box(0.2, y + 0.9, e * 3.4, 0.5, 0.5, 1.4, st, CUT, 'k');
-    });
-  }
-  foot(p, -68.7, -9.3, -A, A); foot(p, -55.8, -38.6, -20.2, 20.2, 0.36); for (const s of [1, -1]) foot(p, -9.6, -0.2, s * 12.7 - 4.7, s * 12.7 + 4.7, 0.25);
-  // The angels along the roof.
-  for (const s of [1, -1]) { for (const x of [-12, -17.8, -23.6, -29.4, -35.2]) winged(D, x, 24.6, s * 8.3, 2.7, -s * Q, st); for (const x of [-39.4, -55]) winged(D, x, 24.6, s * 20.1, 2.7, -s * Q, st); winged(D, -47.2, 28, s * 20.1, 2.7, -s * Q, st); winged(D, -3.4, 24.8, s * 7, 2.7, 0, st); }
 }
