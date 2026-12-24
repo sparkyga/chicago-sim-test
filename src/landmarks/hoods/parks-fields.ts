@@ -18,7 +18,7 @@ export const DIAMONDS: { at: XZ; turn: number; back: number; sand?: XZ[] }[] = [
 
 /** Tall panels of wire in three sides behind the plate, the outer ones lower, with a hood that leans in; benches along the lines, chalk and bags. */
 const diamond = (i: number) => (k: Kit) => {
-  k.cast = 60; const { at: [x, z], turn, back } = DIAMONDS[i], up = DIAMONDS[i].sand ? 0 : 0.07, p = k.at(x, z, PI / 2 - turn * D2), D = p.draw, T = p.thin, B = 18.29, h = B * SQRT1_2, w = (f: number, r: number): XZ => { const [X, , Z] = p.world(f, 0, r); return [X, Z]; }, g = (f: number, r: number) => p.under(f, r);
+  k.cast = 60; const { at: [x, z], turn, back } = DIAMONDS[i], up = DIAMONDS[i].sand ? 0 : 0.11, p = k.at(x, z, PI / 2 - turn * D2), D = p.draw, T = p.thin, B = 18.29, h = B * SQRT1_2, w = (f: number, r: number): XZ => { const [X, , Z] = p.world(f, 0, r); return [X, Z]; }, g = (f: number, r: number) => p.under(f, r);
   // Chalk to where the grass begins, and the boxes of the batters.
   const line = (f0: number, r0: number, f1: number, r1: number) => { const l = hypot(f1 - f0, r1 - r0), n = Math.ceil(l / 6), u = (-(r1 - r0) / l) * 0.05, v = ((f1 - f0) / l) * 0.05; for (let j = 0; j < n; j++) { const a = j / n, b = (j + 1) / n, q = (t: number, s: number) => w(f0 + (f1 - f0) * t + u * s, r0 + (r1 - r0) * t + v * s); daub(k, [q(a, 1), q(b, 1), q(b, -1), q(a, -1)], CHALK, 0, 0.07 + up); } };
   for (const s of [1, -1]) { line(1.1, 1.1 * s, 25, 25 * s); line(-0.7, 0.4 * s, 1.4, 0.4 * s); line(-0.7, 1.5 * s, 1.4, 1.5 * s); line(-0.7, 0.4 * s, -0.7, 1.5 * s); line(1.4, 0.4 * s, 1.4, 1.5 * s); }

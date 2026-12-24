@@ -1,7 +1,8 @@
 import { M } from '../../game/art';
 import type { Game } from '../../game/game';
 import { body, Clay, curls, face, mix, type Joints, type V } from '../exteriors/clay';
-import { flowers } from '../exteriors/garden';
+import { bed } from '../exteriors/garden';
+import { Meadow } from '../exteriors/meadow';
 import { box, clear, group, SERIF, warm, write, type Kit, type Place } from '../exteriors/kit';
 
 // The monuments of the park nobody had made yet, after photographs. Sizes come from the pictures, with people, steps and the outlines on the map as a measure.
@@ -99,8 +100,10 @@ function franklin(k: Kit) {
   const p = k.at(1568.3, 688.2, -2.2), D = p.draw, st = 0xd8d3c7, b = foot(p, 1.7), K = 1.55;
   p.box(0, (b - 0.1) / 2 + 0.1, 0, 3.7, 0.5 - b, 3.7, st, CUT, 'b'); taper(p, 0.35, 0.62, 1.62, 1.42, st); let y = 0.62, r = 1.4; for (const [h, e] of [[0.45, 1.24], [0.55, 1.13], [0.75, 1.05], [0.95, 1.0]]) { taper(p, y, y + h, r, e, st); y += h; r = e; } D.box(0, y + 0.06, 0, 2.12, 0.12, 2.12, 0xe2ddd1, CUT); taper(p, y + 0.12, y + 0.72, 1.0, 1.0, st);
   p.board(1.3, 0.3, words('FRANKLIN', '#6c665b'), 1.05, y + 0.42, 0, { px: 150, cut: true }); y += 0.72; for (let i = 0; i < 4; i++) { const a = (i * PI) / 2; for (let u = -0.9; u < 1; u += 0.2) { p.frame(0, y, 0, a); D.box(1.06, 0.05, u, 0.1, 0.1, 0.1, 0xc6c0b3); } } p.frame(); D.box(0, y + 0.06, 0, 2.06, 0.12, 2.06, st, CUT); D.box(0, y + 0.22, 0, 2.5, 0.2, 2.5, 0xe2ddd1, CUT); D.box(0, y + 0.36, 0, 2.2, 0.1, 2.2, st, CUT); y += 0.41; D.box(0, y + 0.07, 0, 1.3, 0.14, 1.2, blend(...GREEN, 0.8), G); p.post(0, 0, 0.6, y, y + 2.9);
-  // Beds of purple, pink and white in quarters round the stone, with ways between them.
-  if (warm()) for (let i = 0; i < 4; i++) { const o = [0.2, 0.55, 0.9, 1.2, 1.37].map((t) => t + (i * PI) / 2), at = (r: number, t: number): [number, number] => { const [x, , z] = p.world(Math.cos(t) * r, 0, Math.sin(t) * r); return [x, z]; }, arc = (r0: number, r1: number) => [...o.map((t) => at(r0, t)), ...[...o].reverse().map((t) => at(r1, t))]; flowers(k, arc(4.6, 3.3), 0x8fae6a, [0xf3efe5, 0xe58fb0], { step: 0.8, h: 0.34, seed: 41 + i }); flowers(k, arc(6.4, 4.7), 0x9a74b0, [0xc48fd0, 0xe07fb0, 0x8d5fb5], { step: 0.8, h: 0.4, seed: 51 + i }); }
+  // Beds of purple and pink, lower ones with white in front of the stone, in quarters with ways between them.
+  const quarter = (i: number, r0: number, r1: number) => { const o = [0.2, 0.55, 0.9, 1.2, 1.37].map((t) => t + (i * PI) / 2), at = (r: number, t: number): [number, number] => { const [x, , z] = p.world(Math.cos(t) * r, 0, Math.sin(t) * r); return [x, z]; }; return [...o.map((t) => at(r0, t)), ...[...o].reverse().map((t) => at(r1, t))]; };
+  for (let i = 0; i < 4; i++) bed(k, quarter(i, 6.5, 3.2), 0x5d4839, 0, 0.05);
+  if (warm()) for (const fine of [true, false]) { const P = new Meadow(k.x, k.y, k.z, 77, !fine); for (let r = 3.55, n = 0; r < 6.4; r += 0.5, n++) for (let q = 0; q < 4; q++) for (let t = 0.24; t < 1.34; t += 0.5 / r) { const [x, , z] = p.world(Math.cos(t + (q * PI) / 2) * r, 0, Math.sin(t + (q * PI) / 2) * r), low = n < 2; P.mound(x, k.ground(x, z) + 0.04, z, 0.27, low ? 0.24 : 0.4 + (n % 2) * 0.1, [0x5f8a48, 0x6f9a4c, 0x4f7a40], { flowers: low ? [0xf6f2ea, 0xf0c6d6] : n % 2 ? [0x8d5fb5, 0xa97fcf, 0x7a4fa8] : [0xd86a9a, 0xe58fb0, 0xb06fc0] }); } k.patch(P.mesh(), fine ? 0 : 35, fine ? 35 : 120); }
   k.slow('franklin', p, function* (p) {
     const D = p.draw; p.frame(-0.05, y + 0.14, 0); const c = clay(0.042, 0.042), j = body(c, K, { bulk: 1.12, hips: [-0.02, 0.95, 0.03], chest: [-0.03, 1.43, 0], look: [-0.3, 0.1], rf: [-0.05, 0, 0.1], lf: [0.16, 0, -0.12], rh: [0.06, 0.84, 0.28], lh: [0.02, 1.02, -0.2], le: [-0.3, 0.1, -1], out: 0.4 });
     coat(c, K, j, { hem: 0.55, open: 0.62, cuff: true, wide: 1.1 }); legs(c, K, j, true); c.egg([0.18, 1.02 * K, 0], [0.16, 0.36, 0.24]); c.egg(big([0.09, 0.8, 0.3], K), [0.13, 0.1, 0.05]); // a waistcoat over a good dinner, and spectacles in his hand
