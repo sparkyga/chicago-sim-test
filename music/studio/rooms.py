@@ -9,7 +9,7 @@ from functools import lru_cache
 import numpy as np
 from scipy.signal import oaconvolve, resample_poly, sosfilt
 
-from .dsp import F, SR, TAU, _rbj, band, clock, curve, db, dice, drift, eq, noise, soft, warp
+from .dsp import F, SR, TAU, _rbj, band, clock, curve, db, dice, drift, eq, noise, pan, soft, warp
 
 # ------------------------------------------------------------------ rooms --
 # Seconds until it is gone, seconds before it starts, how slowly it swells, how much shorter the high notes are, near walls, how far left and right differ.
@@ -204,3 +204,13 @@ def squash(x, over=-18.0, ratio=2.0, attack=0.02, release=0.25, knee=6.0):
         v += (w - v) * (a if w < v else r)
         g[i] = v
     return x * db(np.interp(np.arange(x.shape[1]), np.arange(k) * B + B / 2, g)).astype(F), g
+
+
+def walks(a, b, start=-0.8, end=0.8):
+    """Somebody who passes: from one side to the other between two bars, nearest in the middle. Before and after it stands still. Set the sends into rooms high, for the street."""
+    def run(x, p):
+        t0, t1 = (p.track.time(q * p.track.meter) for q in (a, b))
+        u = np.clip((np.arange(x.shape[1]) / SR - t0) / (t1 - t0), 0, 1)
+        near = db(-7 * (2 * u - 1) ** 2).astype(F)
+        return pan(x, start + (end - start) * (0.5 - 0.5 * np.cos(np.pi * u))) * near
+    return run

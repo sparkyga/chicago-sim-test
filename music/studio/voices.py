@@ -285,7 +285,7 @@ def guitar(m, v, s, r, mute=0.0, ring=1.0, where=0.13, tone=2200):
     return (x * gone(s, 0.3, 0.045) * soft(n, 0.0022, 0.01)).astype(F) * (0.35 + 0.65 * v)
 
 
-@voice("note", 43, 96, 64)
+@voice("note", 34, 96, 64)
 def harp(m, v, s, r, ring=1.0):
     """Harp: gut strings that nobody dampens."""
     f, n = float(hz(m + dice("gut", m).normal(0, 1.3) / 100)), int((s + 0.8) * SR)

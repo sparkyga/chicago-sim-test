@@ -90,8 +90,8 @@ def bar_of(t, s):
     return i + (s - g[i]) / (g[i + 1] - g[i])
 
 
-def free(t, bar):
-    return any(a <= bar * t.meter + 1e-6 < b for a, b, _ in t.free)
+def free(t, bar, what=""):
+    return any(a <= bar * t.meter + 1e-6 < b and w in ("", what) for a, b, _, w in t.free)
 
 
 def rubs(t, ns):
@@ -115,7 +115,7 @@ def rubs(t, ns):
             ch = t.chord_at(bar * t.meter)
             if gap in (1, 13) and both > 0.3 * beat and both > 0.2 and not (gap == 1 and x[0] >= 59 and ch.has(m) and ch.has(n) and both < 1.2):
                 bad.append((bar, *who, x, both)), seen.add(key)
-            elif theory.muddy(*x) and both > 0.3:
+            elif theory.muddy(*x) and both > 0.3 and not free(t, bar, "low"):
                 low.append((bar, *who, x, both)), seen.add(key)
     return bad, low
 

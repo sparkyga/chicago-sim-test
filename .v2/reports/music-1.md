@@ -13,10 +13,11 @@ One track is three files of its own, so composers never meet in one file: `music
 - Do not change instruments, effects or the desk in `music/studio/`: every track depends on them and would sound different when it is rendered again. New instruments go to the end of `voices.py` or `drums.py`; say so in your report. Bugs: tell the lead, who tells me.
 - `music/render.py <id>` must end without `ERROR`. At least three rounds a track with the picture in view and the ear's marks for every ten seconds. An excuse needs a reason in the score.
 - At most 3 MB a track on average (2:00 to 3:30 at the quality that is set). 24 tracks must stay under 70 MB.
-- Take ids that nobody has. Mine are first-light, late-train, full-ahead, long-shadows, side-street, no-wake, a rain and a snow track.
+- Take ids that nobody has. Mine are first-light, late-train, full-ahead, long-shadows, side-street, no-wake, rain-delay, lake-effect, porch-light, high-rise.
 
 ## Three sets of moods that are free
 Titles and keys are yours; no two of a set should share a lead instrument, a key and a metre.
+**Night first.** The game runs on Chicago's clock and people play in the evening: from four to midnight it is night for 61 % of the time over the year, 86 % in December. At least two tracks of every set should fit a clear night (`hour="night"`, or no hour at all).
 
 | Set | Tracks |
 | --- | --- |
@@ -28,7 +29,10 @@ Titles and keys are yours; no two of a set should share a lead instrument, a key
 - The first two tracks were not good enough and are written again. What was wrong is now advice in the README: no figure that comes back, two parts in the same octave, noise where music should be.
 - Piano, cello, strings, horn and choir were built again after measurements of real single notes; violin and the trailer's electric piano (`tines`) are new. Single notes used to stick out by up to 11 dB; now every note is evened out.
 - The limits of the checks come from 77 pieces by people instead of from a guess.
+- Breath noise of flute, clarinet and trumpet is as on real ones, the violin has a mute, the bass can come and go softly (`a`, `d`), `walks()` lets somebody pass from left to right, `t.into(key, from, to)` says where the key changes, `t.allow(…, "low")` allows an open low ninth.
+- New checks: `doubled` (the lead's own note in another part) and `check.py <id> --at <second>` (who makes which tone at that moment).
+- All ten tracks were read by a second, strict pair of eyes; what it found is in the scores and in the README.
 
 ## How sure this is
-Nobody has listened to anything. Two independent things agree: every check passes, and networks that learned from people's marks give the three tracks 6.8, 7.6 and 7.7 for liking (the trailer 7.7, the middle of ambient and soundtracks by people 6.8 to 7.0) and 7.9 to 8.4 for making (trailer 8.4, people 7.3 to 7.5).
+Nobody has listened to anything. Two independent things agree: every check passes, and networks that learned from people's marks give the ten tracks 7.1 to 7.7 for liking (the trailer 7.7, the middle of ambient and soundtracks by people 6.8 to 7.0) and 7.8 to 8.4 for making (trailer 8.4, people 7.3 to 7.5).
 Late Train rendered from an empty folder gave the same MP3 byte for byte. One listen by a person before twenty more are made would still be worth more than all of this.

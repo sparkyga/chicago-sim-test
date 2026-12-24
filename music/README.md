@@ -12,7 +12,7 @@ About 40 to 60 seconds; parts that did not change are not played again. `music/e
 
 ## A new track in an hour
 
-1. **Idea, ten minutes, no code.** One sentence that says where one stands, at what hour, and what happens in the music. One motif of three to five notes that can be sung. A key, a tempo, three to five instruments. Look at the table below for what is missing, and choose what no other track has: another key, another metre, another lead.
+1. **Idea, ten minutes, no code.** One sentence that says where one stands, at what hour, and what happens in the music. One motif of three to five notes that can be sung. A key, a tempo, three to five instruments. Look at the tables at the end for what is missing, and choose what no other track has: another key, another metre, another lead.
 2. **Copy** `tracks/first-light.py` (free, melodic), `tracks/late-train.py` (steady, layered) or `tracks/full-ahead.py` (a beat) to `tracks/<id>.py`. The file name, with dashes, is the id for ever: saves refer to it.
 3. **Chords and form first**, then the lead, then the bass, then what lies between. `python music/check.py` reads all scores in two seconds without playing them: mend rubs, low intervals and strangers there.
 4. **Render**, read the checks, look at the picture, write down three things that a strict teacher would say, change them. At least three rounds. `--only felt pad` plays parts by themselves.
@@ -114,7 +114,7 @@ They are no part of the game. They tell noise from Beethoven and a good clip fro
 | soundtracks, ambient, classical by people (the middle of each) | 6.8 to 7.2 | 7.3 to 7.5 |
 | the best tenth of them | 7.6 | 8.2 |
 | the first versions of First Light and Late Train | 6.1, 6.9 | 7.1, 7.0 |
-| the eight that are here now | 7.1 to 7.7 | 7.9 to 8.4 |
+| the ten that are here now | 7.1 to 7.7 | 7.8 to 8.4 |
 
 Use: a sparse track should reach about 7.0 and a full one 7.4, and no ten seconds before the end should fall more than one below the rest. Compare versions, not tracks: sparse music gets less than full music, and it should still be sparse. When it falls, find the reason in the score.
 
@@ -146,4 +146,12 @@ Known weak spots: a horn alone still sounds a little like an organ, the choir on
 | Rain Delay | rain | A flat major, 4, 54 | vibraphone, one drop of felt piano |
 | Lake Effect | snow | D flat major, 3, 72 | felt piano with celesta, violin and choir |
 | No Wake | on the water | B flat major, 6, 52 in twos | flute over kalimba |
+| Porch Light | houses at night | E flat major, 4, 66 light swing | electric piano and guitar by turns, a whistle |
+| High Rise | lake and park at night | C lydian and three more, 4, 54 | harp, reed piano, strings |
 | Full Ahead | a race, on water first of all | A dorian, 4, 126 | plucked line, the trailer's band |
+
+## What is missing most
+
+The game runs on Chicago's own clock, and people play in the evening. Between four in the afternoon and midnight it is night for 61 % of the time over the year, 86 % in December. So **every third song should fit a clear night**, on foot, among houses, in busy streets, in the park.
+Then: fishing, high in the air, river and industry, storm, fog, heat, small games, a second race on land, something for after an hour. Of a place or an hour that has only two songs one gets tired in one evening.
+Songs that name no place or no hour help everywhere. Free keys: C major, B major, G flat, and every minor one.

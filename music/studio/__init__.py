@@ -6,6 +6,6 @@ os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")  # the machine is shared, and
 from . import drums, voices  # noqa: E402,F401  they register the instruments
 from .desk import Part, Track  # noqa: E402,F401
 from .dsp import SR, db, dice, hz  # noqa: E402,F401
-from .rooms import chorus, drive, ducks, leslie, sweep, tape, tone, tremolo, wander, width  # noqa: E402,F401
+from .rooms import chorus, drive, ducks, leslie, sweep, tape, tone, tremolo, walks, wander, width  # noqa: E402,F401
 from .theory import Line, chord, line, move, name, pitch, scale, step, voicing  # noqa: E402,F401
 from .voices import VOICES  # noqa: E402,F401

@@ -441,9 +441,9 @@ class Track:
         self.parts[name] = p
         return p
 
-    def allow(self, bar, to, why):
-        """Says that notes which rub between these bars are meant."""
-        self.free.append((bar * self.meter, to * self.meter, why))
+    def allow(self, bar, to, why, what=""):
+        """Says that notes which rub between these bars are meant. With what="low" only close intervals in the bass are."""
+        self.free.append((bar * self.meter, to * self.meter, why, what))
 
     def excuse(self, check, why):
         """Says that a limit of check.py does not hold for this track, and why: excuse("silence", "the wait before the last verse is the point")."""
