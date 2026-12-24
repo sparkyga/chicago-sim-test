@@ -1,26 +1,43 @@
 import { M } from '../../game/art';
 import { C } from '../../world/classes';
 import type { Game } from '../../game/game';
-import { cornice, win } from '../exteriors/facade';
-import { box, group, write, type Draw, type Kit } from '../exteriors/kit';
+import { cornice, each, mine, win } from '../exteriors/facade';
+import { box, group, write, type Draw, type Kit, type Place } from '../exteriors/kit';
+import { flat, stage, type XZ } from '../exteriors/roofs';
+import type { Shape } from '../../world/build/shape';
 import { repave } from '../ground';
 import { climber, pickets, rectangle, swings, to, yard } from './southport-play';
 
 /** Audubon and Blaine: what their pages in the book cannot say. */
-const B = M.BRICK, CUT = M.CONCRETE, STONE = 0xc9bda4, PALE = 0xe4ddcc, IRON = 0x1d2022;
+const B = M.BRICK, CUT = M.CONCRETE, STONE = 0xc9bda4, IRON = 0x1d2022;
 
+const sheet = (S: Shape, x: number, w: number, y0: number, y1: number, c: number, m = 0) => S.quad([x, y0, w / 2], [x, y0, -w / 2], [x, y1, -w / 2], [x, y1, w / 2], c, m);
+/** A tall sash of a classroom in ten triangles, for walls with many of them: stone over and under it, a white frame, two panes. */
+function pane(S: Shape, y: number, z: number, w: number, h: number, seed: number, x = 0.05) {
+  const q = (d: number, a: number, b: number, lo: number, hi: number, c: number, m = 0) => S.quad([x + d, lo, z + b], [x + d, lo, z + a], [x + d, hi, z + a], [x + d, hi, z + b], c, m), r = w / 2, n = Math.sin(seed * 12.9898 + z * 7.3) * 43758.5453, on = n - Math.floor(n);
+  q(0.01, -r - 0.14, r + 0.14, y - 0.2, y + h + 0.3, 0xc4b8a0, CUT); q(0.025, -r, r, y, y + h, 0xe9e6dc); q(0.04, -r + 0.08, r - 0.08, y + 0.07, y + h * 0.48, 0x2c353b, on > 0.55 ? M.WINDOW : M.GLASS); q(0.04, -r + 0.08, r - 0.08, y + h * 0.52, y + h - 0.07, on > 0.8 ? 0xd9cfb6 : 0x2c353b, on > 0.8 ? 0 : on > 0.55 ? M.WINDOW : M.GLASS);
+}
+/** A small porch of white stone: four posts, a gable, doors in shadow. */
+function portico(p: Place, z: number) {
+  p.frame(0, 0, z); const S = p.draw; S.box(0.8, 1.6, 0, 1.6, 3.9, 4.4, 0xd9d3c4, CUT, 'kb'); for (const e of [2, 0.95, -0.95, -2]) { S.box(1.68, 1.75, e, 0.3, 3.4, 0.36, 0xeae5d8, CUT, 'b'); S.box(1.7, 3.4, e, 0.4, 0.16, 0.5, 0xeae5d8, CUT); }
+  S.box(0.95, 3.72, 0, 2, 0.5, 4.8, 0xeae5d8, CUT); S.box(0.98, 4.03, 0, 2.2, 0.14, 5.2, 0xeae5d8, CUT); S.tri([1.95, 4.1, 2.5], [1.95, 4.1, -2.5], [1.95, 5.2, 0], 0xe2dccd, CUT); for (const e of [1, -1]) S.quad([2.08, 4.1, e * 2.6], [-0.1, 4.1, e * 2.6], [-0.1, 5.32, 0], [2.08, 5.32, 0], 0xeae5d8, CUT, true);
+  win(S, 1.61, 0.1, 0, 1.6, 2.7, { cols: 2, rows: 3, frame: 0x263a5c, sill: false, lit: true }); S.box(2.1, 0.02, 0, 0.8, 0.24, 4.2, STONE, CUT, 'b'); p.bump(0, 1.85, -2.2, 2.2, -0.5, 4.1); p.frame();
+}
 // ------------------------------------------------------------- Audubon ----
 /** After photos of 2013 and 2026: red brick on a rough stone base, a row of brick corbels under the parapet, two taller piers beside the middle of the front on
- *  Cornelia, a chimney over the back. A low annexe carries a painted trip through America; the fence along Hoyne spells the name. */
+ *  Cornelia, white porches at the south and west, a chimney over the back, the name in stone over the door on Hoyne. A low annexe carries a painted trip through America; the fence along Hoyne spells the name. */
 const RED = 0x9e5844;
 export function audubon(k: Kit) {
   // The middle of the front: piers that rise over the roof, a stone doorway with a white gable.
   { const p = k.wall(-2608.73, -2805.12, -2589.68, -2805.43), S = p.draw, l = 19.05, H = 17.4;
     for (const s of [1, -1]) { const z = s * (l / 2 - 0.75); S.box(0.15, H / 2 + 1.1, z, 0.42, H + 1.4, 1.5, RED, B, 'kb'); S.box(-0.35, H + 1, z, 1.3, 1.6, 1.5, RED, B, 'b'); S.box(-0.3, H + 1.86, z, 1.7, 0.2, 1.8, 0x8d4634, CUT); S.box(-0.3, H + 1.3, z, 1.5, 0.16, 1.62, 0x8d4634, B); S.box(0.2, 1.2, z, 0.5, 2.6, 1.62, STONE, M.STONE, 'kb'); for (const y of [6.1, 15.3]) S.box(0.2, y, z, 0.46, 0.3, 1.6, STONE, CUT, 'k'); }
-    S.box(0.2, 1.95, 0, 0.5, 4.3, 4.6, STONE, CUT, 'kb'); for (const s of [1, -1]) { S.box(0.52, 1.75, s * 1.55, 0.3, 3.5, 0.5, PALE, CUT, 'k'); S.box(0.55, 3.45, s * 1.55, 0.4, 0.16, 0.66, PALE, CUT); }
-    S.box(0.6, 3.75, 0, 0.6, 0.5, 4.2, PALE, CUT); S.box(0.64, 4.06, 0, 0.8, 0.14, 4.6, PALE, CUT); for (const x of [0.98]) S.tri([x, 4.13, 2.3], [x, 4.13, -2.3], [x, 5.15, 0], PALE, CUT); for (const s of [1, -1]) S.quad([1.04, 4.13, s * 2.36], [0.1, 4.13, s * 2.36], [0.1, 5.24, 0], [1.04, 5.24, 0], PALE, CUT, true);
-    win(S, 0.47, 0.1, 0, 2.5, 3.2, { cols: 2, rows: 3, frame: 0x263a5c, sill: false, lit: true }); S.box(1, 0.04, 0, 1.5, 0.24, 4, STONE, CUT, 'b');
-    p.board(3.4, 0.36, (c, w, h) => { box(c, 0, 0, w, h, '#e4ddcc'); write(c, 'AUDUBON SCHOOL', w / 2, h / 2, w * 0.92, h * 0.7, '#5b5346', { font: 'Georgia, serif', weight: 700 }); }, 0.915, 3.76, 0, { px: 64 }); }
+  }
+  portico(k.wall(-2625.34, -2805.86, -2608.73, -2806.19), 5.6); portico(k.wall(-2645.73, -2829.65, -2645.37, -2816.08), 3.6);
+  // The main door on Hoyne: a block of stone with the name under a narrow pavilion, three windows wide.
+  { const p = k.wall(-2577.55, -2817.06, -2577.66, -2823.01), S = p.draw, w = 5.95, H = 17.4; sheet(S, 0.05, w, -0.5, H, RED, B); for (const s of [1, -1]) { S.box(0.12, H / 2 + 1, s * (w / 2 - 0.4), 0.3, H + 1.6, 0.8, RED, B, 'kb'); S.box(-0.2, H + 1.86, s * (w / 2 - 0.4), 1.2, 0.18, 1, 0x8d4634, CUT); }
+    S.box(0.1, H + 0.5, 0, 0.3, 1.5, w - 1.4, RED, B, 'kb'); S.box(0.12, H + 1.3, 0, 0.5, 0.18, w - 1, 0x8d4634, CUT); S.box(0.28, 1.9, 0, 0.6, 4.4, 5.2, STONE, M.STONE, 'kb'); S.box(0.34, 4.2, 0, 0.8, 0.22, 5.5, STONE, CUT); sheet(S, 0.6, 3, 0, 2.95, 0x2b2622, 0);
+    win(S, 0.61, 0.08, 0, 2.7, 2.75, { cols: 4, rows: 2, frame: 0x263a5c, sill: false, lit: true }); p.board(4.4, 0.55, (c, W, h) => { box(c, 0, 0, W, h, '#c9bda4'); write(c, 'AUDUBON SCHOOL', W / 2, h / 2, W * 0.9, h * 0.66, '#574e40', { font: 'Georgia, serif', weight: 700 }); }, 0.6, 3.55, 0, { px: 56 }); S.box(0.95, 0.05, 0, 0.9, 0.26, 4.2, STONE, CUT, 'b');
+    for (const y of [5.4, 9.7, 13.5]) { for (const z of [-1.35, 0, 1.35]) pane(S, y, z, 1.05, y > 5.5 ? 2.5 : 2.8, y + z); S.box(0.12, y - 0.3, 0, 0.16, 0.2, 4.4, STONE, CUT, 'k'); } }
   // The chimney at the back.
   { const p = k.at(-2608.2, -2841.6), S = p.draw; S.box(0, 10.8, 0.4, 2.3, 23.6, 2, 0x9a4936, B, 'b'); S.box(0, 22.7, 0.4, 2.6, 0.3, 2.3, 0x8d4634, B); p.block([[-1.15, -0.6], [1.15, -0.6], [1.15, 1.4], [-1.15, 1.4]], 0, 22.6); }
   annexe(k); hoyne(k);
@@ -55,7 +72,7 @@ function annexe(k: Kit) {
 /** Along Hoyne: the fence with a letter on every other panel, the yard with its climbing frame in blue and yellow, the sign at the corner of Cornelia. */
 function hoyne(k: Kit) {
   const p = k.at(-2588, -2850), S = p.draw, x = -2575.9;
-  pickets(p, [[x, -2873.2], [x, -2859]]); pickets(p, [[x, -2856.2], [x, -2842.6]]); pickets(p, [[x, -2839], [x, -2812]]); pickets(p, [[x, -2809], [x, -2788.2], [-2597.4, -2787.9]]); pickets(p, [[-2601, -2787.9], [-2630, -2787.5]]); pickets(p, [[-2633.4, -2787.5], [-2655.6, -2787.2]]);
+  pickets(p, [[x, -2873.2], [x, -2859]]); pickets(p, [[x, -2856.2], [x, -2842.6]]); pickets(p, [[x, -2839], [x, -2822.2]]); pickets(p, [[x, -2817.8], [x, -2788.2], [-2620.8, -2787.6]]); pickets(p, [[-2624.4, -2787.6], [-2655.6, -2787.2]]);
   [...'AUDUBON'].forEach((t, i) => { const z = -2841.2 - 2.35 * (i + 1) - (i > 5 ? 3 : 0), [u, v] = to(p, [x + 0.09, z]); p.board(1.05, 1.12, (c, w, h) => { box(c, 0, 0, w, h, '#1f2f55'); write(c, t, w / 2, h / 2, w * 0.7, h * 0.76, '#d9b84a', { outline: '#f3ecd2' }); }, u, p.under(u, v) + 0.72, v, { px: 56, key: t }); S.box(u - 0.05, p.under(u, v) + 0.72, v, 0.03, 1.12, 1.05, 0x1f2f55); });
   climber(p, [-2588.5, -2864], 0.06, { post: 0xe9b820, panel: 0x2348a8, roof: 0x2348a8, slide: 0x2348a8, bar: 0xe9b820 });
   { const [u, v] = to(p, [-2579.4, -2791.4]), y = p.under(u, v), a = -Math.PI / 4; p.frame(u, y, v, a); S.cyl(0, 0, 0, 1.75, 0.1, 0.1, 8, IRON); S.box(0, 2.5, 0, 0.32, 1.6, 2.7, 0x1f2f6a); p.post(u, v, 0.14, 0, 1.8);
@@ -66,9 +83,35 @@ function hoyne(k: Kit) {
 // -------------------------------------------------------------- Blaine ----
 /** After photos of 2013 and later: red brick, pale stone sills, a ground floor of rough stone, a green copper cornice. The door on Southport is a stone portal; over it stand
  *  a tall window, a panel of brick and a window with a round head. In front of it a garden behind iron bars and a hedge. */
-const ROSE = 0xa05446, COPPER = 0x2e5a48, WHITE = 0xe9e6dc;
+const ROSE = 0xa05446, COPPER = 0x5f9380, WHITE = 0xe9e6dc;
+/** The houses of 1893 and 1905, three floors on a high base; the low wing of 1964 along Janssen. The outline is the map's, which knows only one height for all of them. */
+const OLD: XZ[] = [[-1272.2, -3421.9], [-1261.2, -3421.9], [-1261.2, -3421.1], [-1242.4, -3421.1], [-1242.4, -3422.2], [-1229.2, -3422], [-1229.2, -3425.2], [-1226.07, -3425.2], [-1226.07, -3424.2], [-1200.4, -3424.4], [-1200.55, -3433.06], [-1199.33, -3433.06], [-1199.29, -3438.39], [-1200.66, -3438.4], [-1200.88, -3448.9], [-1211.55, -3448.86], [-1211.63, -3458.15], [-1226.42, -3457.97], [-1226.11, -3437.85], [-1232.36, -3437.9], [-1232.3, -3458], [-1271.4, -3457.3]];
+const NEW: XZ[] = [[-1293.51, -3452.6], [-1285.9, -3452.6], [-1285.44, -3432.7], [-1272.3, -3433], [-1272.16, -3436.7], [-1282.06, -3436.6], [-1282.24, -3451.56], [-1280.6, -3456.7], [-1274.73, -3456.8], [-1275.84, -3509.7], [-1281.6, -3509.8], [-1281.74, -3514.95], [-1288.6, -3514.85], [-1288.6, -3513.6], [-1294.86, -3513.4]];
+const FLOOR = [3.55, 7.95, 12.3], EAVES = 15.75, TOP = 17.3;
+function walls(k: Kit) {
+  const y = k.ground(-1197, -3435), p = k.at(-1236, -3440, 0, y), r = mine(p, OLD);
+  each(p, r, (S, l, i) => {
+    sheet(S, 0, l, 2.7, TOP, ROSE, B); sheet(S, 0.04, l, -1, 2.7, 0xb9ae98, M.STONE); S.quad([-0.3, TOP - 0.9, -l / 2], [-0.3, TOP - 0.9, l / 2], [-0.3, TOP, l / 2], [-0.3, TOP, -l / 2], 0x8c4a3d, B); S.box(-0.14, TOP + 0.05, 0, 0.42, 0.12, l + 0.05, COPPER);
+    if (i === 11) return; // the doorway, see below
+    S.box(0.05, 2.72, 0, 0.2, 0.2, l + 0.06, STONE, CUT, 'k'); S.box(0.22, EAVES, 0, 0.5, 0.3, l + 0.3, COPPER, 0, 'k'); S.box(0.1, EAVES - 0.3, 0, 0.26, 0.3, l + 0.1, STONE, CUT, 'k'); for (const f of [1, 2]) S.box(0.03, FLOOR[f] - 0.32, 0, 0.12, 0.18, l + 0.04, STONE, CUT, 'k');
+    if (l < 1.8) return; const mid = i === 2, n = Math.max(1, Math.round((l - 0.8) / (mid ? 2.7 : 2.25))), u = (l - 0.8) / n;
+    for (let j = 0; j < n; j++) { const z = -l / 2 + 0.4 + u * (j + 0.5); if (mid && j === 3) { for (const f of [0, 1]) pane(S, FLOOR[f], z, 1.5, 2.8, i + f); } else for (const f of [0, 1]) pane(S, FLOOR[f], z, 1.2, 2.75, i * 3 + f); if (mid) win(S, 0.02, FLOOR[2], z, 1.35, 2.95, { arch: true, cols: 1, rows: 2, frame: WHITE, trim: STONE, lit: j % 3 === 1 }); else pane(S, FLOOR[2], z, 1.2, 2.5, i * 5); if (n > 1 && (j + i) % 4 !== 3) pane(S, 0.85, z, 1.1, 1.2, i * 7 + j, 0.07); }
+    if (mid) { S.box(0.1, TOP + 0.75, 0, 0.34, 1.5, 6.4, ROSE, B, 'b'); S.box(0.1, TOP + 1.55, 0, 0.5, 0.14, 6.7, COPPER); for (const s of [1, -1]) S.box(0.1, TOP + 1, s * 3.1, 0.6, 2, 0.6, ROSE, B, 'b'); }
+  });
+  flat(p.draw, r, TOP - 0.9, 0x8d887d, CUT); p.block(r, -1, TOP - 0.9); r.forEach((a, i) => p.fence(...a, ...r[(i + 1) % r.length], TOP - 1, TOP));
+  // Round corners of the oldest part under pointed roofs of slate.
+  const S = p.draw, Q = Math.PI / 8, R = 2.15; for (const [x, z] of [[-1271, -3423.2], [-1230.3, -3423.3], [-1271.2, -3446.8]]) { const [u, v] = to(p, [x, z]), a = R * Math.cos(Q), w = 2 * R * Math.sin(Q), t = { turn: Q };
+    stage(S, u, v, -1, 2.7, R + 0.06, R + 0.06, 8, 0xb9ae98, M.STONE, t); stage(S, u, v, 2.7, TOP - 0.2, R, R, 8, ROSE, B, t); for (const [h, e, c] of [[2.65, 0.16, STONE], [7.6, 0.1, STONE], [11.95, 0.1, STONE], [15.4, 0.14, STONE], [15.65, 0.34, COPPER], [16.9, 0.4, COPPER]] as const) stage(S, u, v, h, h + 0.24, R + e, R + e, 8, c, 0, { turn: Q, cap: true }); stage(S, u, v, 17.1, 21.6, R + 0.36, 0.04, 8, 0x454c50, M.SHINGLE, t); S.cyl(u, v, 21.4, 22.1, 0.07, 0.02, 6, COPPER);
+    for (let i = 0; i < 8; i++) { const b = Q + (i + 0.5) * 2 * Q; p.frame(u + Math.cos(b) * a, 0, v + Math.sin(b) * a, -b); for (const f of FLOOR) pane(p.draw, f, 0, w - 0.5, 2.6, f + i); } p.frame(); p.block(Array.from({ length: 8 }, (_, i): XZ => [u + Math.cos(Q + i * 2 * Q) * R, v + Math.sin(Q + i * 2 * Q) * R]), -1, TOP); }
+  // Two chimneys over the back.
+  for (const x of [-1262, -1258.4]) { const [u, v] = to(p, [x, -3455]); S.box(u, 19, v, 1.7, 5, 1.7, 0x8c4a3d, B, 'b'); S.box(u, 21.5, v, 1.9, 0.24, 1.9, STONE, CUT); }
+  // The low wing: a base of brick, panels in white, long windows.
+  { const q = mine(p, NEW), h = 4.3; each(p, q, (D, l, i) => { sheet(D, 0, l, -1, h, 0x9a5a48, B); D.box(0.12, h + 0.02, 0, 0.36, 0.34, l + 0.2, 0xe2ded2, 0); if (l < 5 || i === 2) return; const n = Math.max(1, Math.floor(l / 5.4)), u = l / n; for (let j = 0; j < n; j++) { const z = -l / 2 + u * (j + 0.5); D.box(0.03, 2.25, z, 0.1, 2.5, u - 1.1, 0xd9d5c8, 0, 'k'); win(D, 0.09, 1.75, z, u - 1.5, 1.7, { cols: 4, rows: 1, frame: 0xe9e6dc, sill: false, lit: (j + i) % 3 === 0 }); D.box(0.1, 1.38, z, 0.04, 0.5, u - 1.5, 0x4f7f93, 0, 'k'); } }); flat(p.draw, q, h, 0xa39d90, CUT); p.block(q, -1, h);
+    const w = k.wall(-1285.44, -3432.7, -1272.3, -3433, y); w.board(4.6, 1.05, (c, W, H) => { c.clearRect(0, 0, W, H); write(c, 'JAMES G. BLAINE', W / 2, H * 0.3, W * 0.96, H * 0.44, '#ece8dc', { font: 'Overpass, Arial, sans-serif', weight: 800 }); write(c, 'PUBLIC SCHOOL', W / 2, H * 0.76, W * 0.62, H * 0.28, '#ece8dc', { font: 'Overpass, Arial, sans-serif', weight: 700 }); }, 0.05, 3, 3.6, { cut: true, px: 64 }); }
+}
 export function blaine(k: Kit) {
-  { const p = k.wall(-1199.33, -3433.06, -1199.29, -3438.39), S = p.draw, l = 5.33, H = 16.9, f = (y0: number, y1: number, c: number, m: number, x = 0.05, w = l) => S.quad([x, y0, w / 2], [x, y0, -w / 2], [x, y1, -w / 2], [x, y1, w / 2], c, m);
+  walls(k);
+  { const p = k.wall(-1199.33, -3433.06, -1199.29, -3438.39, k.ground(-1197, -3435)), S = p.draw, l = 5.33, H = TOP, f = (y0: number, y1: number, c: number, m: number, x = 0.05, w = l) => S.quad([x, y0, w / 2], [x, y0, -w / 2], [x, y1, -w / 2], [x, y1, w / 2], c, m);
     f(-0.5, H, ROSE, B); for (const s of [1, -1]) S.quad([0.05, -0.5, (s * l) / 2], [-0.02, -0.5, (s * l) / 2], [-0.02, H, (s * l) / 2], [0.05, H, (s * l) / 2], ROSE, B, true);
     // Portal: blocks of smooth stone, a frieze with the name, a cornice with small teeth.
     for (const s of [1, -1]) { S.box(0.35, 1.7, s * 2.05, 0.6, 4, 1.1, STONE, CUT, 'kb'); for (let i = 0; i < 6; i++) S.box(0.66, 0.35 + i * 0.6, s * 2.05, 0.03, 0.04, 1.1, 0xa89d86); } S.box(0.35, 3.75, 0, 0.6, 0.9, 5.2, STONE, CUT, 'k'); cornice(S, 0.1, 4.2, 0, 5.2, 0.8, 0.42, STONE, { step: 0.26, code: CUT });
@@ -78,21 +121,22 @@ export function blaine(k: Kit) {
     // Over it.
     win(S, 0.06, 5.6, 0, 2.1, 2.9, { cols: 2, rows: 2, frame: WHITE, trim: STONE, head: 0.24, lit: true }); S.box(0.1, 9.35, 0, 0.14, 0.85, 2.5, 0x96402f, B, 'k'); for (const y of [8.9, 9.82]) S.box(0.12, y, 0, 0.16, 0.12, 2.9, STONE, CUT, 'k');
     win(S, 0.06, 10.3, 0, 2.1, 4.5, { arch: true, cols: 2, rows: 4, frame: WHITE, trim: STONE, surround: 0.2, lit: true }); S.box(0.13, 14.95, 0, 0.2, 0.5, 0.34, STONE, CUT); S.box(0.1, 13.72, 0, 0.08, 0.16, 2.1, WHITE);
-    cornice(S, 0, H - 0.2, 0, l, 0.75, 0.9, COPPER, { step: 0.6 }); }
+    S.box(0.3, EAVES, 0, 0.6, 0.32, l + 0.3, COPPER, 0, 'k'); S.box(0.16, EAVES - 0.3, 0, 0.3, 0.3, l + 0.1, STONE, CUT, 'k'); }
   const p = k.at(-1210, -3440), S = p.draw, x = -1187.4;
   // Garden: bars with a hedge behind them, a gate in front of the door.
   pickets(p, [[-1200.4, -3422.4], [x, -3422.4], [x, -3433.8]]); pickets(p, [[x, -3437.6], [x, -3450.4], [-1200.4, -3450.4]]);
   for (const [a, b] of [[-3423, -3433.5], [-3437.9, -3449.8]]) { const n = Math.round(Math.abs(b - a) / 1.15); for (let i = 0; i < n; i++) { const [u, v] = to(p, [x - 0.55, a + ((b - a) * (i + 0.5)) / n]); S.ball(u, p.under(u, v) + 0.5, v, 0.42, 0.72 + (i % 3) * 0.05, 0.72, 6, i % 2 ? 0x3f6b34 : 0x487539, M.FOLIAGE); } }
   // The small ones' yard at the corner of Grace and Janssen.
-  climber(p, [-1287.8, -3436], Math.PI / 2, { post: 0x2f6fb0, panel: 0xd8402f, roof: 0xd8402f, slide: 0xf0b52a, bar: 0xf0b52a });
+  climber(p, [-1290.4, -3437.2], Math.PI / 2, { post: 0x2f6fb0, panel: 0xd8402f, roof: 0xd8402f, slide: 0xf0b52a, bar: 0xf0b52a });
   pickets(p, [[-1296, -3449.6], [-1296, -3437.4]]); pickets(p, [[-1296, -3434.4], [-1296, -3421.8], [-1285.5, -3421.8]]); pickets(p, [[-1282.4, -3421.8], [-1274.2, -3421.8]]);
   swings(p, [-1260.6, -3498.6], 0, 4, 0x2f6fb0);
 }
 
 export function schools(g: Game) {
   yard(g, rectangle(-2599, -2872.6, -2577.5, -2842)); yard(g, rectangle(-2582, -2794, -2577, -2788.8)); yard(g, rectangle(-2620, -2846, -2579.8, -2841.6)); yard(g, rectangle(-2602.5, -2804.6, -2595.8, -2798));
+  g.world.clearing(rectangle(-1296, -3516, -1198.9, -3420.2), { trees: false, furniture: false, cars: false, buildings: true, doors: true }); yard(g, rectangle(-2628, -2805.5, -2618, -2799)); yard(g, rectangle(-2576.9, -2824, -2572, -2816));
   yard(g, rectangle(-1198.8, -3439, -1186, -3432.4)); yard(g, rectangle(-1294.5, -3449, -1280, -3422.6)); yard(g, rectangle(-1264, -3503, -1257, -3494));
-  for (const r of [rectangle(-1198.9, -3433.6, -1187.4, -3422.4), rectangle(-1200.2, -3450.4, -1187.4, -3438), rectangle(-2636, -2803, -2602.6, -2788.4), rectangle(-2595.8, -2803, -2576.6, -2788.6)]) repave(g, r, { [C.PLAZA]: C.LAWN, [C.PAVED]: C.LAWN, [C.PLAYGROUND]: C.LAWN });
+  for (const r of [rectangle(-1198.9, -3433.6, -1187.4, -3422.4), rectangle(-1200.2, -3450.4, -1187.4, -3438), rectangle(-2636, -2803, -2624.6, -2788.4), rectangle(-2620.6, -2803, -2576.6, -2788.6)]) repave(g, r, { [C.PLAZA]: C.LAWN, [C.PAVED]: C.LAWN, [C.PLAYGROUND]: C.LAWN });
   group(g, 'audubon', -2600, -2830, 'chunk', audubon);
   group(g, 'blaine', -1235, -3450, 'chunk', blaine);
 }
