@@ -38,7 +38,7 @@ function parapet(p: Place, a: XZ, b: XZ, y: number, h: number, step = 1.75) {
 function voussoirs(D: Shape, m: number, y: number, r: number, long: number, n: number, d = 0.08) {
   for (let i = 0; i < n; i++) {
     const g = 0.012, a = (Math.PI * i) / n + g, b = (Math.PI * (i + 1)) / n - g, x = i % 2 ? d : d * 1.7, e = r + long * (i % 2 ? 0.92 : 1), q = (t: number, k: number, u: number) => [u, y + Math.sin(t) * k, m + Math.cos(t) * k], c = [WALL, LITE, DIM][(i * 2) % 3];
-    D.quad(q(b, r, x), q(b, e, x), q(a, e, x), q(a, r, x), c, R); D.quad(q(b, e, x), q(b, e, -0.05), q(a, e, -0.05), q(a, e, x), c, R, true); D.quad(q(a, r, x), q(a, e, x), q(a, e, -0.05), q(a, r, -0.05), c, R, true); D.quad(q(b, r, -0.05), q(b, e, -0.05), q(b, e, x), q(b, r, x), c, R, true); D.quad(q(b, r, x), q(b, r, -0.3), q(a, r, -0.3), q(a, r, x), DIM, R, true);
+    D.quad(q(b, r, x), q(b, e, x), q(a, e, x), q(a, r, x), c, R); D.quad(q(b, e, x), q(b, e, -0.05), q(a, e, -0.05), q(a, e, x), c, R); D.quad(q(a, r, x), q(a, e, x), q(a, e, -0.05), q(a, r, -0.05), c, R); D.quad(q(b, r, -0.05), q(b, e, -0.05), q(b, e, x), q(b, r, x), c, R); D.quad(q(b, r, x), q(b, r, -0.3), q(a, r, -0.3), q(a, r, x), DIM, R);
   }
 }
 
@@ -54,8 +54,8 @@ function arcade(p: Place, x: number, z: number, a: number, l: number, y0: number
   };
   H.forEach((o, i) => {
     const r = o.w / 2, sp = y0 + o.sp, N = 8, top = (q: number) => sp + Math.sqrt(Math.max(0, r * r - q * q)); pier(at, o.m - r, sp, o.sill); at = o.m + r; if (i === H.length - 1) pier(at, l / 2, sp, o.sill);
-    for (const s of [1, -1]) D.quad([0, y0, o.m + s * r], [-th, y0, o.m + s * r], [-th, sp, o.m + s * r], [0, sp, o.m + s * r], DARK, S, true);
-    for (let k = 0; k < N; k++) { const q = -r + (o.w * k) / N, v = q + o.w / N, A = (Math.PI * k) / N, E = (Math.PI * (k + 1)) / N, P = (t: number, d: number) => [d, sp + Math.sin(t) * r, o.m + Math.cos(t) * r]; D.quad([0, top(v), o.m + v], [0, top(q), o.m + q], [0, y1, o.m + q], [0, y1, o.m + v], WALL, S); D.quad([-th, top(q), o.m + q], [-th, top(v), o.m + v], [-th, y1, o.m + v], [-th, y1, o.m + q], back, S); D.quad(P(E, 0), P(E, -th), P(A, -th), P(A, 0), DARK, S, true); }
+    for (const s of [1, -1]) D.quad([0, y0, o.m + s * r], [-th, y0, o.m + s * r], [-th, sp, o.m + s * r], [0, sp, o.m + s * r], DARK, S);
+    for (let k = 0; k < N; k++) { const q = -r + (o.w * k) / N, v = q + o.w / N, A = (Math.PI * k) / N, E = (Math.PI * (k + 1)) / N, P = (t: number, d: number) => [d, sp + Math.sin(t) * r, o.m + Math.cos(t) * r]; D.quad([0, top(v), o.m + v], [0, top(q), o.m + q], [0, y1, o.m + q], [0, y1, o.m + v], WALL, S); D.quad([-th, top(q), o.m + q], [-th, top(v), o.m + v], [-th, y1, o.m + v], [-th, y1, o.m + q], back, S); D.quad(P(E, 0), P(E, -th), P(A, -th), P(A, 0), DARK, S); }
     voussoirs(D, o.m, sp + 0.02, r, 0.62, o.w > 2 ? 11 : 9);
     if (o.sill) { D.box(-th / 2, y0 + o.sill / 2, o.m, th - 0.08, o.sill, o.w, WALL, S, 'blr'); p.bump(-th, 0, o.m - r, o.m + r, y0, y0 + o.sill); }
   });
@@ -76,7 +76,7 @@ function charger(D: Shape, k: number, c: number) {
     t([[0.66, 1.05, s * 0.17], [0.68, 0.74, s * 0.17], [0.63, 0.4, s * 0.16], [0.61, 0.15, s * 0.16], [0.66, 0.04, s * 0.16]], [0.17, 0.095, 0.068, 0.048, 0.07], 8);
     if (s > 0) t([[-0.62, 1.06, 0.18], [-0.56, 0.8, 0.18], [-0.75, 0.54, 0.17], [-0.6, 0.15, 0.17], [-0.52, 0.04, 0.17]], [0.24, 0.15, 0.08, 0.05, 0.07], 8); else t([[-0.66, 1.06, -0.18], [-0.7, 0.8, -0.18], [-0.95, 0.46, -0.17], [-1.0, 0.13, -0.17], [-0.95, 0.03, -0.17]], [0.24, 0.15, 0.08, 0.05, 0.07], 8);
     // Saddle cloth, reins.
-    const a = [[-0.5, 1.43], [0.36, 1.47], [0.42, 1.12], [-0.52, 1.06]] as const, w = (u: readonly [number, number], z: number) => q([u[0], u[1], s * z]); D.quad(w(a[0], 0.17), w(a[1], 0.16), w(a[2], 0.335), w(a[3], 0.34), 0x4c382e, G, true); D.beam(q([1.4, 1.43, s * 0.06]), q([0.24, 1.62, s * 0.08]), 0.018 * k, 0x4c382e);
+    const a = [[-0.5, 1.43], [0.36, 1.47], [0.42, 1.12], [-0.52, 1.06]] as const, w = (u: readonly [number, number], z: number) => q([u[0], u[1], s * z]); D.quad(w(a[0], 0.17), w(a[1], 0.16), w(a[2], 0.335), w(a[3], 0.34), 0x4c382e, G); D.beam(q([1.4, 1.43, s * 0.06]), q([0.24, 1.62, s * 0.08]), 0.018 * k, 0x4c382e);
   }
 }
 function rider(D: Shape, k: number, c: number) {
@@ -103,7 +103,7 @@ export function grant(k: Kit) {
 
   // The passage: a vault of rough stone from end to end, with a few lamps.
   const N = 12, prof = [[HALF, -0.6], ...Array.from({ length: N + 1 }, (_, i) => [Math.cos((Math.PI * i) / N) * HALF, SPRING + Math.sin((Math.PI * i) / N) * HALF]), [-HALF, -0.6]] as XZ[];
-  for (let i = 0; i + 1 < prof.length; i++) { const [a, b] = [prof[i], prof[i + 1]]; for (let j = 0; j < 4; j++) { const x0 = WEST + ((0.95 - WEST) * j) / 4, x1 = WEST + ((0.95 - WEST) * (j + 1)) / 4; D.quad([x0, a[1], a[0]], [x1, a[1], a[0]], [x1, b[1], b[0]], [x0, b[1], b[0]], 0x958c7f, S, true); } }
+  for (let i = 0; i + 1 < prof.length; i++) { const [a, b] = [prof[i], prof[i + 1]]; for (let j = 0; j < 4; j++) { const x0 = WEST + ((0.95 - WEST) * j) / 4, x1 = WEST + ((0.95 - WEST) * (j + 1)) / 4; D.quad([x0, a[1], a[0]], [x1, a[1], a[0]], [x1, b[1], b[0]], [x0, b[1], b[0]], 0x958c7f, S); } }
   D.quad([WEST - 0.15, PATH + 0.03, HALF], [1.05, PATH + 0.03, HALF], [1.05, PATH + 0.03, -HALF], [WEST - 0.15, PATH + 0.03, -HALF], 0xb9ad97, M.CONCRETE); // the map draws no ground under a building
   for (const x of [-3.4, -8.8, -14.2]) { D.box(x, SPRING + HALF - 0.1, 0, 0.5, 0.14, 0.3, DARK); D.ball(x, SPRING + HALF - 0.2, 0, 0.17, 0.12, 0.12, 8, 0xffe9c0, M.LAMP); }
   /** Wall round the mouth of the passage, in a frame with +x out of it. */
@@ -114,7 +114,7 @@ export function grant(k: Kit) {
   const X = 0.95, W = 5; p.frame(X, 0, 0); mouth(W * 2, TOP + 0.1, 1.1); p.frame();
   for (const s of [1, -1]) {
     const f = [[TOP, 0, 0], [3.4, 0.06, 0.05], [1.9, 0.26, 0.2], [0.7, 0.62, 0.52], [-1.4, 1.35, 1.2]];
-    for (let i = 0; i + 1 < f.length; i++) { const [y1, a1, b1] = f[i], [y0, a0, b0] = f[i + 1], zi = s * 4.0, q = (x: number, y: number, z: number): P3 => [x, y, z], F = [q(X + 0.16 + a0, y0, s * (W + b0)), q(X + 0.16 + a0, y0, zi), q(X + 0.16 + a1, y1, zi), q(X + 0.16 + a1, y1, s * (W + b1))]; if (s < 0) F.reverse(); D.quad(F[0], F[1], F[2], F[3], i % 2 ? DIM : WALL, S); D.quad(q(-0.4, y0, s * (W + b0)), q(X + 0.16 + a0, y0, s * (W + b0)), q(X + 0.16 + a1, y1, s * (W + b1)), q(-0.4, y1, s * (W + b1)), WALL, S, true); D.quad(q(X, y0, zi), q(X + 0.16 + a0, y0, zi), q(X + 0.16 + a1, y1, zi), q(X, y1, zi), DIM, S, true); }
+    for (let i = 0; i + 1 < f.length; i++) { const [y1, a1, b1] = f[i], [y0, a0, b0] = f[i + 1], zi = s * 4.0, q = (x: number, y: number, z: number): P3 => [x, y, z], F = [q(X + 0.16 + a0, y0, s * (W + b0)), q(X + 0.16 + a0, y0, zi), q(X + 0.16 + a1, y1, zi), q(X + 0.16 + a1, y1, s * (W + b1))]; if (s < 0) F.reverse(); D.quad(F[0], F[1], F[2], F[3], i % 2 ? DIM : WALL, S); D.quad(q(-0.4, y0, s * (W + b0)), q(X + 0.16 + a0, y0, s * (W + b0)), q(X + 0.16 + a1, y1, s * (W + b1)), q(-0.4, y1, s * (W + b1)), WALL, S); D.quad(q(X, y0, zi), q(X + 0.16 + a0, y0, zi), q(X + 0.16 + a1, y1, zi), q(X, y1, zi), DIM, S); }
     p.block([[-0.4, s * HALF], [X, s * HALF], [X, s * 4], [X + 0.6, s * 4], [X + 0.6, s * (W + 0.5)], [-0.4, s * (W + 0.5)]], -1.6, TOP);
   }
   // The band at the height of the terrace: two bars with small openings between them. The upper one is the sill of the windows.
@@ -124,7 +124,7 @@ export function grant(k: Kit) {
   // The hall. Toward the drive its middle stands forward with three windows, and there is one more on either side.
   const x0 = -6, x1 = -0.12, Z = 7.6, th = 0.78, F1 = X - 0.12, fr = (m: number): Hole => ({ m, w: 1.35, sp: 1.95, sill: 1 });
   D.box((x0 + F1) / 2, TOP + 0.02, 0, F1 - x0 - 0.2, 0.05, Z * 2 - 0.2, 0xa8a094, M.TILE, 'b');
-  arcade(p, F1, 0, 0, W * 2, TOP, HEAD, th, [fr(-2.95), fr(0), fr(2.95)]); for (const s of [1, -1]) { arcade(p, x1, s * 6.3, 0, 2.6, TOP, HEAD, th, [fr(0)]); D.quad([x1 - th, TOP, s * W], [F1, TOP, s * W], [F1, HEAD, s * W], [x1 - th, HEAD, s * W], WALL, S, true); p.block([[x1 - th, s * (W - 0.12)], [F1, s * (W - 0.12)], [F1, s * (W + 0.12)], [x1 - th, s * (W + 0.12)]], TOP, HEAD); roll(D, [x1 + 0.1, TOP + 0.84, s * W], [x1 + 0.1, TOP + 0.84, s * Z], 0.17); }
+  arcade(p, F1, 0, 0, W * 2, TOP, HEAD, th, [fr(-2.95), fr(0), fr(2.95)]); for (const s of [1, -1]) { arcade(p, x1, s * 6.3, 0, 2.6, TOP, HEAD, th, [fr(0)]); D.quad([x1 - th, TOP, s * W], [F1, TOP, s * W], [F1, HEAD, s * W], [x1 - th, HEAD, s * W], WALL, S); p.block([[x1 - th, s * (W - 0.12)], [F1, s * (W - 0.12)], [F1, s * (W + 0.12)], [x1 - th, s * (W + 0.12)]], TOP, HEAD); roll(D, [x1 + 0.1, TOP + 0.84, s * W], [x1 + 0.1, TOP + 0.84, s * Z], 0.17); }
   arcade(p, x0, 0, Math.PI, Z * 2, TOP, HEAD, th, [-6.1, -3.05, 0, 3.05, 6.1].map((m) => ({ m, w: 1.5, sp: 2.05, sill: 0 }))); for (const s of [1, -1]) arcade(p, (x0 + x1) / 2, s * Z, -s * Math.PI / 2, x1 - x0, TOP, HEAD, th, [{ m: 0, w: 2.3, sp: 1.75, sill: 0 }]);
   D.quad([x0 + th, HEAD - 0.36, -Z + th], [F1 - th, HEAD - 0.36, -Z + th], [F1 - th, HEAD - 0.36, Z - th], [x0 + th, HEAD - 0.36, Z - th], 0x8f887d, M.CONCRETE); p.block([[x0, -Z], [x1, -Z], [x1, Z], [x0, Z]], HEAD - 0.35, HEAD + 0.36); p.block([[x1, -W], [F1, -W], [F1, W], [x1, W]], HEAD - 0.35, HEAD + 0.36);
   for (const z of [-4.2, 4.2]) { D.beam([-3, HEAD - 0.36, z], [-3, HEAD - 0.9, z], 0.04, DARK); D.ball(-3, HEAD - 1.05, z, 0.17, 0.19, 0.17, 9, 0xffe9c0, M.LAMP); }

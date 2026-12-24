@@ -14,6 +14,7 @@ import * as I from './exteriors/lincolnmonuments';
 import { grant, PASSAGE } from './exteriors/grant';
 import * as O from './exteriors/northside';
 import { oakStreet } from './exteriors/oakbeach';
+import { moody } from './exteriors/moody';
 import { southPond } from './exteriors/southpond';
 import * as T from './exteriors/oldtown';
 import { COUNCIL, lilyPool, PAVILION } from './exteriors/lilypool';
@@ -138,7 +139,7 @@ export function exteriors(g: Game) {
   group(g, 'ambassador', 1780, 1549, 180, T.ambassador);
   group(g, 'esquire', 1993, 2121, 210, T.esquire);
   oakStreet(g); southPond(g);
-  group(g, 'moody', 1440, 896, 'chunk', H.moody);
+  group(g, 'moody', 1440, 896, 'chunk', moody);
 
   // Wicker Park, Bucktown and the river.
   for (const w of [[-2220.6, 1131.2, -2232.4, 1121.5], [-2351.3, 1047.1, -2323, 1046.2], [-2270.7, 1912, -2270.9, 1903], [-1388.5, 1863.3, -1402.8, 1863.6], [-800.3, 1442.1, -800.2, 1458.1]]) clearWall(g, w[0], w[1], w[2], w[3], 6);

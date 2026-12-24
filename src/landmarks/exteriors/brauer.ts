@@ -181,7 +181,7 @@ function arm(p: Place, all: XZ[], o: Arm, south: boolean) {
 /** Paving under a link, laid on the lie of the ground between its two edges: the map draws none under a building. */
 function pave(p: Place, w: XZ[], e: XZ[]) {
   const D = p.draw, n = 4, mix = (a: XZ, b: XZ, t: number): XZ => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], at = (q: XZ): P3 => [q[0], p.under(q[0], q[1]) + 0.025, q[1]];
-  for (let i = 0; i + 1 < w.length; i++) for (let j = 0; j < n; j++) for (let m = 0; m < n; m++) { const v = (a: number, b: number) => at(mix(mix(w[i], w[i + 1], a / n), mix(e[i], e[i + 1], a / n), b / n)); D.quad(v(j, m), v(j + 1, m), v(j + 1, m + 1), v(j, m + 1), 0xd3c7b0, M.CONCRETE, true); }
+  for (let i = 0; i + 1 < w.length; i++) for (let j = 0; j < n; j++) for (let m = 0; m < n; m++) { const v = (a: number, b: number) => at(mix(mix(w[i], w[i + 1], a / n), mix(e[i], e[i + 1], a / n), b / n)); D.quad(v(j, m), v(j + 1, m), v(j + 1, m + 1), v(j, m + 1), 0xd3c7b0, M.CONCRETE); }
 }
 
 /** Low roof along a link, from the wall of the hall in under the eaves of the pavilion: its two edges, and the ridge between them. */

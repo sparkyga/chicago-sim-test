@@ -45,7 +45,7 @@ export function couch(k: Kit) {
   p.block([[-X - 0.3, -W / 2 - 0.3], [X + 0.3, -W / 2 - 0.3], [X + 0.3, W / 2 + 0.3], [-X - 0.3, W / 2 + 0.3]], 0.27 + H, y + 0.12);
   for (const [x, z, r] of [[-1.7, 1.2, 0.34], [-0.4, -1.3, 0.28], [0.9, 1.3, 0.3], [-2, -0.9, 0.22]]) { D.ball(x, y + 0.16, z, r, r * 0.8, r, 6, 0x5c7a3e, M.FOLIAGE, -0.3, 1); }
   // Raised front with a curved top, and a lower one at the back.
-  const crest = (x: number, w: number, lo: number, hi: number, t: number) => { const N = 10, at = (i: number) => { const u = (i / N) * 2 - 1; return [u * w / 2, y + lo + (hi - lo) * (1 - Math.abs(u) ** 1.25)]; }; for (let i = 0; i < N; i++) { const [a, ya] = at(i), [b, yb] = at(i + 1); D.quad([x + t / 2, y, b], [x + t / 2, y, a], [x + t / 2, ya, a], [x + t / 2, yb, b], lite); D.quad([x - t / 2, y, a], [x - t / 2, y, b], [x - t / 2, yb, b], [x - t / 2, ya, a], lite); D.quad([x + t / 2, ya, a], [x - t / 2, ya, a], [x - t / 2, yb, b], [x + t / 2, yb, b], 0xc2bdb1, M.CONCRETE, true); } for (const s of [1, -1]) D.quad([x + t / 2, y, s * w / 2], [x - t / 2, y, s * w / 2], [x - t / 2, y + lo, s * w / 2], [x + t / 2, y + lo, s * w / 2], lite, 0, true); };
+  const crest = (x: number, w: number, lo: number, hi: number, t: number) => { const N = 10, at = (i: number) => { const u = (i / N) * 2 - 1; return [u * w / 2, y + lo + (hi - lo) * (1 - Math.abs(u) ** 1.25)]; }; for (let i = 0; i < N; i++) { const [a, ya] = at(i), [b, yb] = at(i + 1); D.quad([x + t / 2, y, b], [x + t / 2, y, a], [x + t / 2, ya, a], [x + t / 2, yb, b], lite); D.quad([x - t / 2, y, a], [x - t / 2, y, b], [x - t / 2, yb, b], [x - t / 2, ya, a], lite); D.quad([x + t / 2, ya, a], [x - t / 2, ya, a], [x - t / 2, yb, b], [x + t / 2, yb, b], 0xc2bdb1, M.CONCRETE); } for (const s of [1, -1]) D.quad([x + t / 2, y, s * w / 2], [x - t / 2, y, s * w / 2], [x - t / 2, y + lo, s * w / 2], [x + t / 2, y + lo, s * w / 2], lite, 0); };
   crest(X - 0.12, 3.5, 0.62, 0.9, 0.5); crest(-X + 0.15, W - 0.9, 0.3, 0.5, 0.4);
   p.block([[X - 0.4, -W / 2 + 0.25], [X + 0.15, -W / 2 + 0.25], [X + 0.15, W / 2 - 0.25], [X - 0.4, W / 2 - 0.25]], y, y + 0.9);
   p.board(1.5, 0.42, (c, w, h) => {
@@ -80,7 +80,7 @@ const feathers = (flip: boolean): ((c: CanvasRenderingContext2D, w: number, h: n
 function wing(D: Shape, st: number) {
   const t = 0.2, flat = earcut(WING.flat());
   for (const f of [1, -1]) for (let i = 0; i < flat.length; i += 3) { const [a, b, c] = [flat[i], flat[i + 1], flat[i + 2]].map((e) => [WING[e][0], WING[e][1], f * t]), up = (b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1]) > 0; if (up === f > 0) D.quad(a, b, c, c, st); else D.quad(a, c, b, b, st); }
-  WING.forEach((a, i) => { const b = WING[(i + 1) % WING.length]; D.quad([a[0], a[1], t], [b[0], b[1], t], [b[0], b[1], -t], [a[0], a[1], -t], st, 0, true); });
+  WING.forEach((a, i) => { const b = WING[(i + 1) % WING.length]; D.quad([a[0], a[1], t], [b[0], b[1], t], [b[0], b[1], -t], [a[0], a[1], -t], st, 0); });
 }
 
 /** Lincoln has stood up to speak: head bowed, one hand at the lapel, the other behind his back, his long coat open. Feet at the origin, +x forward. */
@@ -92,10 +92,10 @@ function speaker(D: Shape, k: number, c: number, deep: number, light: number) {
   for (const [x, y, z, r] of [[0.075, -0.115, 0, 0.042], [0.045, -0.095, 0.05, 0.035], [0.045, -0.095, -0.05, 0.035], [0.02, -0.05, 0.075, 0.03], [0.02, -0.05, -0.075, 0.03]]) D.ball((H[0] + x) * k, (H[1] + y) * k, z * k, r * k, r * 1.05 * k, r * k, 6, hair);
   // The frock coat: a shell from the shoulders to the knee, its front edges falling apart.
   const L = [[1.5, 0.085, 0.175, 0.02, 0.62], [1.43, 0.125, 0.232, 0.01, 0.42], [1.28, 0.148, 0.218, 0.01, 0.44], [1.1, 0.145, 0.19, 0, 0.44], [0.95, 0.172, 0.21, -0.012, 0.42], [0.76, 0.178, 0.235, -0.025, 0.5], [0.58, 0.19, 0.258, -0.04, 0.58]], N = 16, at = (i: number, j: number) => { const [y, dx, dz, ox, gap] = L[j], a = gap + ((Math.PI * 2 - gap * 2) * i) / N, f = j > 3 ? 1 + 0.035 * Math.sin(i * 2.7) : 1; return q([ox + Math.cos(a) * dx * f, y, Math.sin(a) * dz * f]); };
-  for (let j = 0; j + 1 < L.length; j++) for (let i = 0; i < N; i++) D.quad(at(i + 1, j + 1), at(i, j + 1), at(i, j), at(i + 1, j), i === 0 || i === N - 1 ? light : (i + j) % 5 ? c : light, 0, true);
+  for (let j = 0; j + 1 < L.length; j++) for (let i = 0; i < N; i++) D.quad(at(i + 1, j + 1), at(i, j + 1), at(i, j), at(i + 1, j), i === 0 || i === N - 1 ? light : (i + j) % 5 ? c : light, 0);
   // Lapels, a waistcoat with its buttons, the bow tie.
-  for (const s of [1, -1]) { D.quad(q([0.085, 1.5, s * 0.05]), q([0.15, 1.36, s * 0.15]), q([0.155, 1.18, s * 0.075]), q([0.12, 1.42, s * 0.045]), light, 0, true); D.quad(q([0.1, 1.51, s * 0.012]), q([0.105, 1.535, s * 0.075]), q([0.105, 1.485, s * 0.075]), q([0.1, 1.505, s * 0.012]), deep, 0, true); }
-  D.quad(q([0.13, 1.42, 0.045]), q([0.155, 1.06, 0.09]), q([0.155, 1.06, -0.09]), q([0.13, 1.42, -0.045]), light, 0, true); for (const s of [1, -1]) D.quad(q([0.155, 1.06, s * 0.09]), q([0.155, 1.06, 0]), q([0.158, 1.0, s * 0.03]), q([0.156, 1.02, s * 0.085]), light, 0, true); D.quad(q([0.152, 1.06, 0.1]), q([0.14, 0.78, 0.1]), q([0.14, 0.78, -0.1]), q([0.152, 1.06, -0.1]), c, 0, true); D.quad(q([0.156, 1.0, 0.004]), q([0.144, 0.79, 0.004]), q([0.144, 0.79, -0.004]), q([0.156, 1.0, -0.004]), deep, 0, true); for (const y of [1.36, 1.29, 1.22, 1.15]) D.ball(0.146 * k, y * k, 0, 0.011 * k, 0.011 * k, 0.008 * k, 5, deep);
+  for (const s of [1, -1]) { D.quad(q([0.085, 1.5, s * 0.05]), q([0.15, 1.36, s * 0.15]), q([0.155, 1.18, s * 0.075]), q([0.12, 1.42, s * 0.045]), light, 0); D.quad(q([0.1, 1.51, s * 0.012]), q([0.105, 1.535, s * 0.075]), q([0.105, 1.485, s * 0.075]), q([0.1, 1.505, s * 0.012]), deep, 0); }
+  D.quad(q([0.13, 1.42, 0.045]), q([0.155, 1.06, 0.09]), q([0.155, 1.06, -0.09]), q([0.13, 1.42, -0.045]), light, 0); for (const s of [1, -1]) D.quad(q([0.155, 1.06, s * 0.09]), q([0.155, 1.06, 0]), q([0.158, 1.0, s * 0.03]), q([0.156, 1.02, s * 0.085]), light, 0); D.quad(q([0.152, 1.06, 0.1]), q([0.14, 0.78, 0.1]), q([0.14, 0.78, -0.1]), q([0.152, 1.06, -0.1]), c, 0); D.quad(q([0.156, 1.0, 0.004]), q([0.144, 0.79, 0.004]), q([0.144, 0.79, -0.004]), q([0.156, 1.0, -0.004]), deep, 0); for (const y of [1.36, 1.29, 1.22, 1.15]) D.ball(0.146 * k, y * k, 0, 0.011 * k, 0.011 * k, 0.008 * k, 5, deep);
   for (const y of [1.31, 1.2, 1.09]) D.ball(0.142 * k, y * k, 0.1 * k, 0.012 * k, 0.012 * k, 0.01 * k, 5, deep);
 }
 
@@ -108,9 +108,9 @@ export function lincoln(k: Kit) {
   p.box(0, 0.31, 0, 3.05, 0.3, 3.05, st, 0, 'b'); p.box(0, 0.72, 0, 2.5, 0.54, 2.5, rose, 0, 'b');
   const sq = (y0: number, y1: number, a: number, b: number, c: number) => { const q = (y: number, h: number, i: number) => [[h, y, h], [h, y, -h], [-h, y, -h], [-h, y, h]][i & 3]; for (let i = 0; i < 4; i++) D.quad(q(y0, a, i), q(y0, a, i + 1), q(y1, b, i + 1), q(y1, b, i), c); };
   sq(0.99, 1.05, 1.25, 1.21, pale); sq(1.05, 1.32, 1.21, 0.99, st); for (const e of [1, -1]) { D.tube([[e * 0.95, 1.36, -0.98], [e * 0.95, 1.36, 0.98]], [0.045, 0.045], 7, pale); D.tube([[-0.98, 1.36, e * 0.95], [0.98, 1.36, e * 0.95]], [0.045, 0.045], 7, pale); }
-  for (let f = 0; f < 4; f++) { const a = (f * PI) / 2, c = Math.cos(a), e = Math.sin(a); for (let j = 0; j < 3; j++) for (let i = 0; i < 13; i++) { const h = 1.075 + j * 0.085, r = 1.19 - j * 0.07, w = -r + 0.08 + ((r * 2 - 0.16) * (i + (j % 2 ? 0.5 : 0))) / 12; if (w > r - 0.05) continue; const v = (u: number, y: number, z: number) => [u * c + z * e, y, -u * e + z * c]; D.quad(v(r + 0.02, h, w - 0.062), v(r + 0.02, h, w + 0.062), v(r - 0.035, h + 0.075, w + 0.012), v(r - 0.035, h + 0.075, w - 0.012), (i + j) % 2 ? pale : 0xa39184, 0, true); } }
+  for (let f = 0; f < 4; f++) { const a = (f * PI) / 2, c = Math.cos(a), e = Math.sin(a); for (let j = 0; j < 3; j++) for (let i = 0; i < 13; i++) { const h = 1.075 + j * 0.085, r = 1.19 - j * 0.07, w = -r + 0.08 + ((r * 2 - 0.16) * (i + (j % 2 ? 0.5 : 0))) / 12; if (w > r - 0.05) continue; const v = (u: number, y: number, z: number) => [u * c + z * e, y, -u * e + z * c]; D.quad(v(r + 0.02, h, w - 0.062), v(r + 0.02, h, w + 0.062), v(r - 0.035, h + 0.075, w + 0.012), v(r - 0.035, h + 0.075, w - 0.012), (i + j) % 2 ? pale : 0xa39184); } }
   { const lo = 0.9, hi = 0.87, q = (y: number, h: number, i: number) => [[h, y, h], [h, y, -h], [-h, y, -h], [-h, y, h]][i & 3]; for (let i = 0; i < 4; i++) D.quad(q(1.4, lo, i), q(1.4, lo, i + 1), q(3.17, hi, i + 1), q(3.17, hi, i), rose); D.quad([-hi, 3.17, hi], [hi, 3.17, hi], [hi, 3.17, -hi], [-hi, 3.17, -hi], pale); }
-  for (let i = 0; i < 6; i++) { const z = -0.7 + i * 0.28; for (let e = 0; e < 5; e++) { const a = PI / 2 + (e / 5) * PI * 2, v = (t: number, r: number) => [0.885 + (r < 0.03 ? 0.012 : 0), 3.04 + Math.sin(t) * r, z + Math.cos(t) * r]; D.quad(v(a, 0.055), v(a + 0.63, 0.022), v(a, 0.001), v(a - 0.63, 0.022), 0x6d5f55, 0, true); } }
+  for (let i = 0; i < 6; i++) { const z = -0.7 + i * 0.28; for (let e = 0; e < 5; e++) { const a = PI / 2 + (e / 5) * PI * 2, v = (t: number, r: number) => [0.885 + (r < 0.03 ? 0.012 : 0), 3.04 + Math.sin(t) * r, z + Math.cos(t) * r]; D.quad(v(a, 0.055), v(a + 0.63, 0.022), v(a, 0.001), v(a - 0.63, 0.022), 0x6d5f55); } }
   D.box(0, 3.21, 0, 1.68, 0.09, 1.68, BD); D.box(0, 3.29, 0, 1.6, 0.09, 1.6, B);
   p.block([[-0.9, -0.9], [0.9, -0.9], [0.9, 0.9], [-0.9, 0.9]], 0.9, 3.33);
   p.board(2.2, 0.24, (c, w, h) => { box(c, 0, 0, w, h, '#b9a598'); write(c, 'THE GIFT OF ELI BATES', w / 2 + 1.5, h / 2 + 1.5, w * 0.94, h * 0.72, '#e8dccf', { font: SERIF, weight: 400 }); write(c, 'THE GIFT OF ELI BATES', w / 2, h / 2, w * 0.94, h * 0.72, '#5d5048', { font: SERIF, weight: 400 }); }, 1.257, 0.74, 0, { px: 130 });
@@ -120,7 +120,7 @@ export function lincoln(k: Kit) {
   D.box(0.02, 0.95, 0, 0.78, 0.13, 1.42, B); D.box(0.4, 0.8, 0, 0.05, 0.2, 1.2, BD); for (const y of [0.88, 1.01]) D.tube([[0.41, y, -0.72], [0.41, y, 0.72]], [0.03, 0.03], 6, BL);
   for (const z of [-0.6, 0.6]) for (const x of [-0.32, 0.33]) { const e = Math.sign(z); D.tube([[x, 0.9, z], [x * 1.08, 0.66, z + e * 0.045], [x * 0.98, 0.36, z - e * 0.01], [x, 0.09, z]], [0.095, 0.1, 0.055, 0.055], 8, B); D.ball(x + 0.03, 0.055, z, 0.1, 0.06, 0.08, 7, BD); }
   for (const s of [1, -1]) D.tube([[-0.33, 1.0, s * 0.45], [-0.36, 1.2, s * 0.46]], [0.05, 0.05], 6, BD);
-  { const n = 12, q = (u: number, t: number) => [-0.4 + u * u * 0.34 - t * 0.1 - (t > 0.9 ? 0.05 : 0), 1.16 + t * (0.66 + u * u * 0.14), u * (0.72 + t * 0.09)]; for (let i = 0; i < n; i++) { const a = (i / n) * 2 - 1, b = ((i + 1) / n) * 2 - 1; for (const [t0, t1, c] of [[0, 0.5, BD], [0.5, 0.92, B], [0.92, 1, BL]] as const) D.quad(q(b, t0), q(a, t0), q(a, t1), q(b, t1), c, 0, true); } }
+  { const n = 12, q = (u: number, t: number) => [-0.4 + u * u * 0.34 - t * 0.1 - (t > 0.9 ? 0.05 : 0), 1.16 + t * (0.66 + u * u * 0.14), u * (0.72 + t * 0.09)]; for (let i = 0; i < n; i++) { const a = (i / n) * 2 - 1, b = ((i + 1) / n) * 2 - 1; for (const [t0, t1, c] of [[0, 0.5, BD], [0.5, 0.92, B], [0.92, 1, BL]] as const) D.quad(q(b, t0), q(a, t0), q(a, t1), q(b, t1), c, 0); } }
   for (const s of [1, -1]) D.tube([[-0.04, 1.62, s * 0.78], [0.04, 1.36, s * 0.72], [0.22, 1.16, s * 0.68], [0.36, 1.02, s * 0.64]], [0.05, 0.05, 0.055, 0.06], 7, B);
   p.frame();
   // The bench, open to the south: smooth granite with a round edge on top, and a wing at either end.
@@ -172,7 +172,7 @@ function tables(k: Kit, p: Place) {
     for (let i = 0; i < 9; i++) { const u = ((i * 5) % 8) - 3.5, v = ((i * 3 + (x > 0 ? 1 : 0)) % 8) - 3.5, s = 0.084, c = i % 2 ? 0x2b2622 : 0xf3eee0; D.cyl(x + u * s, z + v * s, 0.805, 0.86 + (i % 3) * 0.02, 0.022, 0.012, 7, c, G); D.ball(x + u * s, 0.87 + (i % 3) * 0.02, z + v * s, 0.015, 0.018, 0.015, 6, c, G); }
   }
   // Tier by tier towards the lake: top edge above its floor, back and front.
-  for (const [x0, x1, y1, y0, l, step] of [[2.7, 3.4, 0.48, -1, 5.9, 2.3], [3.4, 4.3, 0.02, -1, 5.9, 0], [5.0, 5.8, -0.08, -1.2, 6.6, 1.9]]) {
+  for (const [x0, x1, y1, y0, l, step] of [[2.7, 3.4, 0.48, -1, 5.9, 2.3], [3.4, 4.3, 0.02, -1, 5.9, 0], [5.0, 5.8, -0.08, -1.2, 5.9, 1.9]]) {
     p.box((x0 + x1) / 2, (y0 + y1) / 2, 0, x1 - x0, y1 - y0, l * 2, step ? st : dark, M.CONCRETE, 'b'); D.box((x0 + x1) / 2, y1 + 0.02, 0, x1 - x0 + 0.05, 0.05, l * 2 + 0.05, top, M.CONCRETE, 'b');
     for (let z = -l + 1.3; step && z < l - 0.6; z += step) p.board(0.6, 0.6, squares, (x0 + x1) / 2, y1 + 0.05, z, { lean: PI / 2, key: 'chessboard' });
   }
@@ -181,7 +181,7 @@ function tables(k: Kit, p: Place) {
     p.box(3.7, -0.1, s * 8.7, 2.2, 1.9, 0.9, st, M.CONCRETE, 'b'); D.box(3.7, 0.88, s * 8.7, 2.3, 0.08, 1.0, top, M.CONCRETE);
     p.board(0.86, 1.3, relief(s < 0), 4.815, 0.12, s * 8.7, { px: 110, key: `relief${s}` }); p.board(1.3, 1.3, relief(s > 0), 3.7, 0.12, s * 9.165, { a: -s * PI / 2, px: 110, key: `reliefs${s}` });
     p.stairs(4.7, p.under(4.7, s * 7.1), s * 7.1, 2.8, 0, s * 7.1, 2.2, 0x7b8077, M.STONE); // slate
-    p.box(6.4, p.under(6.4, s * 10.2) + 0.15, s * 10.2, 0.8, 0.9, 4.4, st, M.CONCRETE, 'b'); for (const z of [-1.2, 1.2]) p.board(0.6, 0.6, squares, 6.4, p.under(6.4, s * 10.2) + 0.605, s * 10.2 + z, { lean: PI / 2, key: 'chessboard' });
+    p.box(6.4, p.under(6.4, s * 11) + 0.15, s * 11, 0.8, 0.9, 4.4, st, M.CONCRETE, 'b'); for (const z of [-1.2, 1.2]) p.board(0.6, 0.6, squares, 6.4, p.under(6.4, s * 11) + 0.605, s * 11 + z, { lean: PI / 2, key: 'chessboard' });
   }
 }
 
@@ -194,13 +194,13 @@ export function chess(k: Kit) {
   // Upper floor, the size of the mapped building.
   const ring: P2[] = [[2070.1, 965.2], [2070.5, 967.3], [2072.6, 971], [2074.3, 972.5], [2077.5, 973.8], [2076.1, 954.9], [2073, 957.1], [2071.6, 958.8], [2070.6, 960.8]], grow = ring.map(([x, z]): P2 => { const dx = x - 2075.6, dz = z - 964.4, l = Math.hypot(dx, dz); return [x + (dx / l) * 0.6, z + (dz / l) * 0.6]; });
   slab(p, grow, 0, 0xaaa396, M.CONCRETE, 0.5);
-  grow.forEach(([x, z], i) => { const [u, w] = grow[(i + 1) % grow.length], A = p.local(x, 0, z), B = p.local(u, 0, w); D.quad([B[0], -0.9, B[2]], [A[0], -0.9, A[2]], [A[0], 0, A[2]], [B[0], 0, B[2]], dark, M.CONCRETE, true); });
+  grow.forEach(([x, z], i) => { const [u, w] = grow[(i + 1) % grow.length], A = p.local(x, 0, z), B = p.local(u, 0, w); D.quad([B[0], -0.9, B[2]], [A[0], -0.9, A[2]], [A[0], 0, A[2]], [B[0], 0, B[2]], dark, M.CONCRETE); });
   // The roof: thick over the piers, thin at the rim, and 1.5 m higher on the lake side.
   const under = (x: number, z: number) => 3.5 + (x + 5.8) * 0.15 + Math.max(0, -z - 6) * 0.05, thick = (x: number, z: number) => 0.16 + 0.34 * Math.max(0, 1 - Math.hypot((x + 0.4) / 5.2, z / 12.5)), n = LEAF.length, mid = (t: number): number[][] => LEAF.map(([x, z]) => [-0.3 + (x + 0.3) * t, z * t]), rows = [0, 0.5, 0.8, 1].map(mid);
   for (let r = 1; r < rows.length; r++) for (let i = 0; i < n; i++) {
     const j = (i + 1) % n, q = [rows[r - 1][i], rows[r - 1][j], rows[r][j], rows[r][i]], lo = q.map(([x, z]) => [x, under(x, z), z]), hi = q.map(([x, z]) => [x, under(x, z) + thick(x, z), z]);
-    D.quad(lo[0], lo[1], lo[2], lo[3], 0xa39c8f, M.CONCRETE, true); D.quad(hi[3], hi[2], hi[1], hi[0], conc, M.CONCRETE, true);
-    if (r === rows.length - 1) D.quad(lo[2], lo[3], hi[3], hi[2], 0xcfc8b9, M.CONCRETE, true);
+    D.quad(lo[0], lo[1], lo[2], lo[3], 0xa39c8f, M.CONCRETE); D.quad(hi[3], hi[2], hi[1], hi[0], conc, M.CONCRETE);
+    if (r === rows.length - 1) D.quad(lo[2], lo[3], hi[3], hi[2], 0xcfc8b9, M.CONCRETE);
     const w = q.map(([x, z]) => p.world(x, under(x, z) + thick(x, z), z)); p.floors.tri3(w[0], w[2], w[1], 0.25, CLASS.PAVED); p.floors.tri3(w[0], w[3], w[2], 0.25, CLASS.PAVED);
   }
   // Marks of the boards it was cast on, and tubes of light in short holders.

@@ -55,4 +55,26 @@ const walk = (pts, keys = ['KeyW'], limit = 14) => {
   await s.put(...at(-9, 3.05), 0, 9.3); s.run(0.5); const h = walk([at(-3.4, 3.05), at(-3.2, 0), at(-3.2, -5.6), at(-9.4, -6.1)]); t.ok(!h.bad && Math.abs(P.y - 8.95) < 0.12, `and one strolls through the hall of arches${h.bad}`);
 }
 
+{ // Moody Church: broad steps go up from the corner to the terrace in front of the doors.
+  const c = Math.cos(0.022), q = Math.sin(0.022), on = (r, d) => { const a = (d * Math.PI) / 180, x = Math.cos(a) * r, z = -Math.sin(a) * r; return [1457 + x * c + z * q, 919.2 - x * q + z * c]; };
+  await s.go(...on(31, -61)); await s.put(...on(30.5, -65.2), 0); const low = P.y, r = walk([on(24, -65.6), on(23.4, -46), on(23, -30)]);
+  t.ok(!r.bad && low < 6.9 && Math.abs(P.y - 7.48) < 0.12, `the steps at Moody Church lead up to its doors (${low.toFixed(1)} to ${P.y.toFixed(1)})${r.bad}`);
+}
+
+{ // The Chess Pavilion: from the edge of the water over the paving and up the slate steps, and nothing in between to trip over.
+  await s.go(2096, 966); await s.put(2096, 968, 0); const r = walk([[2084.4, 971.4], [2080.4, 971.6], [2076.4, 971.3], [2074.2, 966]]), jump = r.way.reduce((m, v, i) => (i ? Math.max(m, Math.abs(v[1] - r.way[i - 1][1])) : 0), 0), odd = r.way.filter((v) => v[0] > 2082 && ![7, 18, 25].includes(W.classAt(v[0], v[2]))).length;
+  t.ok(!r.bad && jump < 0.4 && !odd, `one walks from the lake into the Chess Pavilion on paving and steps${r.bad}${odd ? `, ${odd} times over something else` : ''}`);
+}
+
+{ // Lincoln stands on a floor one can walk round on, with the bench at its back. The Couch Tomb stays shut behind its fence.
+  await s.go(1638, 832); await s.put(1638, 832, 0); const r = walk([[1638, 826], [1633.6, 821.5], [1633.4, 815.4], [1638, 813.6], [1642.6, 815.6], [1642.4, 822]]); t.ok(!r.bad, `one walks all round the Standing Lincoln${r.bad}`);
+  await s.go(1541, 800); let inside = 0; for (const [x, z] of [[1541.2, 794], [1549.6, 785.4], [1541.2, 776.8], [1532.8, 785.4], [1547.6, 792.4]]) { await s.put(x, z, 0); for (let i = 0; i < 40; i++) { s.face(1541.2, 785.4); s.hold(['KeyW', 'ShiftLeft'], 0.1); } if (Math.abs(P.x - 1541.2) < 3.6 && Math.abs(P.z - 785.4) < 4.3) inside++; } t.ok(!inside, `the fence round the Couch Tomb holds${inside ? `, but not in ${inside} places` : ''}`);
+}
+
+{ // What each place may weigh: triangles and draw calls.
+  const LIMIT = { brauer: [28000, 5], history: [18000, 2], grant: [21000, 2], lincoln: [12500, 3], couch: [10000, 2], chess: [9000, 3], moody: [30000, 2], lilypool: [46000, 5] }, at = { brauer: [1345, 100], history: [1510, 900], grant: [1600, 270], lincoln: [1638, 830], couch: [1541, 800], chess: [2086, 968], moody: [1484, 926], lilypool: [1328, -540] }, over = [];
+  for (const [id, [tris, calls]] of Object.entries(LIMIT)) { await s.go(...at[id]); let n = 0, d = 0; const o = s.game.sites.live.get(`ext:${id}`); (o?.root ?? o?.built?.root)?.traverse((m) => { if (!m.isMesh) return; const g = m.geometry; n += ((g.index ? g.index.count : g.attributes.position.count) / 3) * (m.isInstancedMesh ? m.count : 1); d++; }); if (!n || n > tris || d > calls) over.push(`${id} ${Math.round(n)} in ${d}`); }
+  t.ok(!over.length, `every place keeps to its weight${over.length ? ': ' + over.join(', ') : ''}`);
+}
+
 t.done();
