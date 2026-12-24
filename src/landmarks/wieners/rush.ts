@@ -136,7 +136,13 @@ export class Rush {
   }
 
   /** A menu, a locked phone or a call came between. */
-  private wait() { const s = this.shift!; if (s.over) return; this.band.fresh(); s.resume(this.T + 1.5); this.scene!.crowd.drop(); this.heard = null; this.say('Wait.', 1.3, false); }
+  private wait() {
+    const s = this.shift!, c = this.scene!.crowd, b = s.now, due = b.job && b.ok === null; if (s.over) return;
+    this.band.fresh(); s.resume(this.T + 1.5);
+    // A dog that was wrong already does not come again: whoever waited for it is gone.
+    if (due && s.then && s.then.n > b.n) c.skip(s.look(b.n + 6).red === 'kid');
+    c.drop(); this.heard = null; this.say('Wait.', 1.3, false);
+  }
   /** The menu stops everything: `update` is not called then. */
   paused() { if (this.on) this.away = true; }
 
@@ -150,7 +156,7 @@ export class Rush {
       case 'twice': S.nothing(T); audio.play('click', 0.5); break;
       case 'beside': { S.nothing(T); if (e.bar) { S.beside(e.at, T); B.beside(); this.stray = { t: T, off: e.at - Math.round(e.at) }; } break; }
       case 'missed': { B.missed(); S.wrong(T); const near = T - this.stray.t < e.bar.beat * 0.9; this.note(near ? (this.stray.off > 0 ? 'Too late' : 'Too early') : `${TUBS[e.i][0].toUpperCase()}${TUBS[e.i].slice(1)}?`, e.i, e.bar); break; }
-      case 'red': S.touched(e.bar, T); if (e.right) B.top(3, 0, true); else { this.silent = 1.9; B.fresh(); B.hush = true; B.scratch(); S.wrong(T); this.feel(1); this.say('Not in this city.', 2, true); this.backs(e.bar, 2, T + 0.75, true); } break;
+      case 'red': S.touched(e.bar, T); if (e.right) B.top(3, 0, true); else { this.silent = 1.9; B.fresh(); B.hush = true; B.scratch(); S.wrong(T); this.feel(1); this.say('Not in this city.', 2, true); this.backs(e.bar, 2, T + 0.75, true); if (!s.over) S.crowd.quit(T + 1.35, 0.6, s.look(e.bar.n + 6).red === 'kid'); } break;
       case 'wrap': this.wrapped(e.bar, e.right); break;
       case 'join': B.layers = e.n >= 30 ? 3 : e.n >= 20 ? 2 : 1; break;
       case 'over': this.ended = T; this.keys(); break;
