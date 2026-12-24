@@ -123,7 +123,7 @@ export function drummer(g: Game, book: Book, glint: Glint) {
         if (!said && t > T.say) { said = 1; talk(g, 'Dez', 'Give it here.', VOICE, [D.x, D.z]); }
         if (!given && t > T.swap) { swap(); audio.hiss(1800, 1, 0.07, 0.06); ring(0.18, 0.2); }
         if (!tried && t > T.try) { tried = true; ring(1.5, 1.9); sway = 1.4; }
-        if (said === 1 && t > T.word) { said = 2; talk(g, 'Dez', 'That’s an F sharp. Have you got any more potholes?', VOICE, [D.x, D.z]); }
+        if (said === 1 && t > T.word) { said = 2; talk(g, 'Dez', 'That’s an F sharp. Got any more potholes?', VOICE, [D.x, D.z]); }
         if (g.input.hit('KeyE')) { g.input.eat('KeyE'); end(false); if (g.act === act) g.act = null; return; }
         if (t > T.over) { end(true); const v = here(0.98, 0.98, 0.02); g.act = null; takeRecord(g, book, { n: 7, lies: new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(0.5, D.yaw - PI / 2 + PI, 0, 'YXZ')).setPosition(v), from: { x: here(1.5, 0, 0.02).x, z: here(1.5, 0, 0.02).z }, dust: 0.3, color: 0xcfc4b0 }); }
       },
