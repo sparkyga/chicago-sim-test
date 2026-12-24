@@ -61,7 +61,7 @@ export function rainbo(k: Kit) {
 /** Middle of the deck: +x to the east bank, +z downstream. */
 export const BRIDGE = { x: -1184.85, z: 337.2, a: 0.2973 };
 /** Where the bell hangs: on the north sidewalk, beside the tender's house. */
-export const BELL: XZ = [-1171.4, 322.3];
+export const BELL: XZ = [-1171.58, 321.89];
 
 export const walshSign = (k: Kit) => parkSign(k.at(-1564.5, 719, -Q - 0.5), 'WALSH PARK');
 export const holsteinSign = (k: Kit) => parkSign(k.at(-2937.2, -84.8, -Q - 0.6), 'HOLSTEIN PARK');

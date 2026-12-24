@@ -20,6 +20,8 @@ export function bloomingdale(g: Game) {
   for (const c of CROSSINGS) { const a = Math.min(...c.a), b = Math.max(...c.b), m = (a + b) / 2; g.world.clearing([[a, northZ(m) - 1], [b, northZ(m) - 1], [b, southZ(m) + 1], [a, southZ(m) + 1]], { furniture: false, cars: false }); } // trees under a bridge
   g.world.clearing([[-3160, 674], [-3106, 672], [-3106, 679], [-3160, 680]], { furniture: false, cars: false }); // trees on the two halves of the path west of Western Avenue
   for (const [a, b, c, d] of [[-3086, 667.2, -3018, 670.6], [-2838, 659.4, -2756, 667], [-1876, 636.4, -1813, 640.8]]) g.world.clearing([[a, b], [c, b], [c, d], [a, d]]); // the ramps beside the wall
+  // A house at Hoyne has its height from the old embankment: its front steps came down 4 m across the sidewalk.
+  g.world.clearing([[-2479.5, 640], [-2476, 640], [-2476, 656], [-2479.5, 656]], { trees: false, furniture: false, cars: false, doors: true });
   // One group for each square of the map, so that what is built and the ground cut out for it come and go together.
   for (let i = 0; i < 8; i++) { const a = -3328 + i * 256, b = a + 256; group(g, `606:${i}`, (Math.max(WEST, a) + Math.min(EAST + 16, b)) / 2, 652, 'chunk', strip(a, b), bridges(a, b), walls(a, b)); }
   // Ways up: 'chunk' as well, because one walks on them. Then what only shows from close by.

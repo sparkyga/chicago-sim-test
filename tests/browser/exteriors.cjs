@@ -13,7 +13,7 @@ const { open, suite } = require('./lib.cjs');
   // Small things to do: the prompt shows up, the first time pays 5 XP, the second time nothing.
   const small = await p.evaluate(async () => {
     const r = {};
-    for (const [n, x, z, tx, tz] of [['toto', 308.2, -188.2, 306.95, -189.1], ['coin', -2229, -2591.6, -2229, -2590.4], ['drink', 1708.6, 871.9, 1707.55, 870.94], ['bell', -1172.6, 321.5, -1172.1, 320.2]]) {
+    for (const [n, x, z, tx, tz] of [['toto', 308.2, -188.2, 306.95, -189.1], ['coin', -2229, -2591.6, -2229, -2590.4], ['drink', 1708.6, 871.9, 1707.55, 870.94], ['bell', -1171.34, 322.67, -1171.58, 321.89]]) {
       await go(x, z, tx, tz);
       const x0 = sim.store.data.xp, l = label(); tap('KeyE'); const m = said(), x1 = sim.store.data.xp; sim.advance(0.3); const again = label(); if (again === l) tap('KeyE');
       r[n] = { l, m, first: x1 - x0, second: sim.store.data.xp - x1 };
