@@ -33,6 +33,7 @@ Pictures: `july-ring.jpg` (from the chair: the edge comes, the neighbors, the ev
 
 - `src/render/atmosphere.ts`: `g.patch` decided for each corner of a snowflake whether it lies in the patch. A flake on the edge was torn into a white line down to the bottom of the world, in about one picture of eighty. Now it is one decision for the whole flake. And in a patch of January snow falls, if it snows.
 - `tests/browser/jobs.cjs`: the last check stood 3.5 m beside the space since that has moved. It looks for both prompts now.
+- `src/game/game.ts`: `g.unask()` takes a question off the screen when whoever asked does not wait any longer.
 - `docs/building.md`: `Things` and `Habit`, two lines.
 
 ## Tested

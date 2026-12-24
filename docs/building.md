@@ -121,7 +121,7 @@ A closed interior needs a `Room`: `{ x, z, a, hx, hz, y0, y1, color, level, keep
 ## Doing things
 
 - `g.prompts.offer({ label, dist, act, hold? })` every frame while something can be used. The nearest offer wins and shows as "E  Label". `hold` is seconds. Offer only within about 2.5 m, and only when `!g.act`.
-- `g.ask(who, line, ['One', 'Two'])` shows a small choice and gives the index, or null if the player walks away. Keep it to four answers.
+- `g.ask(who, line, ['One', 'Two'])` shows a small choice and gives the index, or null if the player walks away. Keep it to four answers. `g.unask()` takes it back.
 - `g.hud.line(who, text)` for speech, `g.hud.say(text)` for a short notice, `g.hud.announce(big, small, xp)` for a title card (rare). Title cards wait while a small game is played; `g.hud.entitle(big, small)` is one that belongs to the game itself, such as the name of a hole.
 - `g.act = { title, keys, note, why, update, view, pose, cancel }` takes over the player: a seat, a batter's box, a train. `update` replaces walking. `keys` lists the controls; **on phones each key in it becomes a button**, so everything an act needs must be in that list and nothing may depend on a mouse click alone. Always give a way out with E, and clean up in `cancel`, which also runs on teleport.
 - On a phone the button for getting off a vehicle has its own code, `Leave`, so that it never triggers what a prompt offers. A key that was taken away (a locked phone, a call, a menu) is not a key that was let go: ask `g.input.slipped(code)` before acting on a release.
