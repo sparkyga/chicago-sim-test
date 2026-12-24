@@ -1,6 +1,6 @@
 """Rain Delay. One drop, E flat, falls from a gutter from the first bar to the last, every beat and a half, and never cares what happens under it. A vibraphone
-slides down the window in fours. In the middle (bar 20) the chords turn to E major, far away, where the same drop is suddenly the sweetest note, and find their way
-back. Then the drops get fewer: it stops."""
+slides down the window in fours. In the middle (bar 20) the chords turn to E major, far away, where the same drop is suddenly the sweetest note and the vibraphone
+climbs up to it once (bar 24), and find their way back. Then the drops get fewer: it stops."""
 from studio import *
 
 t = Track("Rain Delay", bpm=54, key="Ab major", seed=54, where="", hour="", sky="rain storm:.5", doing="walk ride:.5 fish", line="The tarp is on the field")

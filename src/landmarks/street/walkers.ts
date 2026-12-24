@@ -67,8 +67,8 @@ export class Walkers {
   private served = new Map<number, number>();
   /** Nobody strolls through here for now. */
   shut: Shut | null = null;
-  /** Does a walk lead through the closed piece? */
-  barred(walk: number) { const b = this.shut; if (!b) return false; const L = this.net.line(walk); for (let s = 0; s < L.len + 2; s += 2) if (shutIn(b, ...at(L, Math.min(s, L.len), q))) return true; return false; }
+  /** Does a walk lead through the closed piece, or right along its edge? */
+  barred(walk: number) { if (!this.shut) return false; const [x0, x1, z0, z1] = this.shut, b: Shut = [x0 - 1, x1 + 1, z0 - 1, z1 + 1]; const L = this.net.line(walk); for (let s = 0; s < L.len + 2; s += 2) if (shutIn(b, ...at(L, Math.min(s, L.len), q))) return true; return false; }
 
   constructor(private net: Net, private world: World, private rnd: () => number) {}
 

@@ -30,6 +30,7 @@ function play(yard, plan, ms, fps = 60, r = rnd) {
 for (const y of YARDS) {
   const F = new Frame(y); await s.put(F.x(LINE + 2, 0), F.z(LINE + 2, 0));
   const L = {}, all = []; for (const [k, n, ms] of [['middle', 9, 20], ['corners', 15, 30], ['thinking', 15, 30]]) { L[k] = Array.from({ length: n }, () => { const q = play(y, k, ms); all.push(q); return q.d.ks.length; }); }
+  const own = all[0].d.block.cars.filter((c) => y.cars.some(([u, v]) => hypot(c.x - F.x(u, v), c.z - F.z(u, v)) < 0.1 && c.cabin)).length; t.ok(own === y.cars.length, `${y.name}: ${own} of ${y.cars.length} cars that a ball can hit`);
   const N = all.reduce((a, q) => a + q.d.thrown, 0), T = all.reduce((a, q) => a + q.time, 0), C = all.reduce((a, q) => a + q.chances, 0), H = all.reduce((a, q) => a + q.hits, 0);
   t.ok(mid(L.middle) <= 1 && mid(L.corners) >= 2 && mid(L.corners) <= 5 && mid(L.thinking) >= 5 && mid(L.thinking) <= 9 && mid(L.corners) < mid(L.thinking), `${y.name}: strikeouts in the middle of all games: ${mid(L.middle)} for heaters down the middle, ${mid(L.corners)} for anything to the corners, ${mid(L.thinking)} for who thinks (medals ${MEDALS.join(', ')}; the best game had ${max(...L.thinking)})`);
   t.ok(T / N > 3 && T / N < 5.6 && C / H > 0.08 && C / H < 0.5, `${f1(T / N)} s a pitch, ${((100 * C) / H).toFixed(0)}% of the balls in play can be caught`);
