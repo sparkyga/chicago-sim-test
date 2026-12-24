@@ -1,5 +1,5 @@
 import { audio } from '../core/audio';
-import { chicagoHour, sunDay } from '../core/clock';
+import { chicago, chicagoHour, sunDay } from '../core/clock';
 import { Deck, Jukebox, SONGS, type Doing, type Player, type Scene, type Song, type Tags } from '../core/music';
 import { el } from '../ui/dom';
 import { empty, part, rows, type Row } from '../ui/kit';
@@ -7,11 +7,11 @@ import type { Game } from './game';
 
 /** Streets with something going on, by the names on their signs. */
 const LIVELY = /\b(Clark|Belmont|Milwaukee|Halsted|North|Division|Damen|Lincoln|Armitage|Fullerton|Broadway|Addison|Southport|Wells|Chicago|Ashland|Diversey)\b/, WRIGLEY: [number, number] = [-520, -3120];
-const PLAYING = /hoops|tennis|batting|bags|stones|golf|milking|swing|locks|target/i;
+const PLAYING = /hoops|tennis|batting|bags|stones|golf|milking|swing|locks|target/i, ANGLING = /fish|smelt|hole of your own/i;
 /** Seconds the music steps back for these sounds. */
 const LOUD: Record<string, number> = { fanfare: 2.4, level: 1.6, found: 1.2, organ: 1.8, cheer: 2.6, thunder: 2.5 };
 /** Vehicles one can hardly hear a song beside: a boat at full speed is at -29 LUFS. */
-const LOUDLY = new Set(['engine', 'jet', 'rotor', 'hover', 'hum']);
+const LOUDLY = new Set(['engine', 'jet', 'rotor', 'hover', 'hum', 'prop']);
 const HOUR = 3600000, one = (v: number) => Math.max(0, Math.min(1, v));
 
 /** Hours as the light has them. Neighbours overlap. */
@@ -35,15 +35,23 @@ export function dayTags(t: Date, snowing: boolean): Tags {
   return o;
 }
 
+/** Five church clocks that agree once, 77 seconds into their song. Begun at this moment they do it at midnight, on the two nights on which people wait for it. */
+const EVE = 'nearly-midnight', MEET = 77;
+/** When that is next, in milliseconds. */
+export function eve(now: number): number {
+  const y = new Date(now - 6 * HOUR).getUTCFullYear(), l = [25, 32].map((d) => +chicago(y, 12, d) - MEET * 1000);
+  return l.find((t) => t > now - 1000) ?? +chicago(y + 1, 12, 25) - MEET * 1000;
+}
+
 const WHERE: Record<string, string> = { lake: 'by the lake', park: 'in the park', home: 'among the houses', busy: 'in a busy street', river: 'by the river', rail: 'on the L', air: 'high up in the air', water: 'on the water' };
-const WHEN: Record<string, string> = { dawn: 'at dawn', day: 'by day', gold: 'before sunset', night: 'at night', late: 'long after midnight', rain: 'in the rain', snow: 'when it snows', storm: 'in a thunderstorm', fog: 'in fog', heat: 'on a very hot day', holidays: 'around the holidays', firstsnow: 'in the first snow', opening: 'around opening day' };
+const WHEN: Record<string, string> = { dawn: 'at dawn', day: 'by day', gold: 'before sunset', night: 'at night', late: 'long after midnight', rain: 'in the rain', snow: 'when it snows', storm: 'in a thunderstorm', fog: 'in fog', heat: 'on a very hot day', holidays: 'around the holidays', firstsnow: 'in the first snow', opening: 'around opening day', spring: 'in spring', summer: 'in summer', autumn: 'in the fall', winter: 'in winter' };
 const DOING: Record<string, string> = { race: 'in a race', fish: 'while fishing', game: 'in the middle of a game' };
 /** Where one may hear a song: a hint for those that were not heard yet. */
 export function hint(s: Song): string {
   if (s.disc) return 'On a record, somewhere in the city';
   const top = (t?: Tags) => (t ? Object.keys(t).reduce((a, b) => (t[b] > t[a] ? b : a)) : ''), only = Object.keys(s.doing ?? {});
-  const sky = s.sky && !s.sky.clear && !s.sky.cloud ? top(s.sky) : '', days = top(s.days), when = [sky, days, top(s.hour)].find((n) => WHEN[n]) ?? '';
-  const l = [only.length === 1 ? DOING[only[0]] : '', WHERE[top(s.where)], WHEN[when], (s.after ?? 0) >= 40 ? 'after a long time outside' : ''].filter(Boolean).slice(0, 3).join(', ');
+  const special = s.sky && !s.sky.clear && !s.sky.cloud ? top(s.sky) : top(s.days), hour = top(s.hour);
+  const l = [only.length === 1 ? DOING[only[0]] : '', WHERE[top(s.where)], WHEN[special], special && hour === 'day' ? '' : WHEN[hour], (s.after ?? 0) >= 40 ? 'after a long time outside' : ''].filter(Boolean).slice(0, 3).join(', ');
   return l ? l[0].toUpperCase() + l.slice(1) : 'Anywhere, some day';
 }
 
@@ -58,6 +66,9 @@ export class Soundtrack {
   readonly ask: (() => Doing | null | undefined)[] = [];
   /** The walls one was between when the song began. */
   private from = false;
+  /** The real time, whatever the game shows. */
+  clock = () => Date.now();
+  private date = 0;
 
   constructor(private g: Game, deck?: Player, rnd?: () => number) {
     const real = deck ? null : new Deck(import.meta.env.BASE_URL, () => this.box.on && !this.box.mute);
@@ -133,16 +144,29 @@ export class Soundtrack {
     if (r && r.state !== 'over') return 'race';
     for (const f of this.ask) { const d = f(); if (d) return d; }
     if (act?.music && act.music !== 'none') return act.music;
-    if (act) return act.title === 'Fishing' ? 'fish' : this.train ? 'ride' : act.game || PLAYING.test(`${act.title} ${act.why}`) ? 'game' : 'walk';
+    if (act) return ANGLING.test(`${act.title} ${act.game}`) ? 'fish' : this.train ? 'ride' : act.game || PLAYING.test(`${act.title} ${act.why}`) ? 'game' : 'walk';
     return g.garage.riding && !g.garage.walking && Math.hypot(g.player.vx, g.player.vz) > 3 ? 'ride' : 'walk';
   }
 
   private update(dt: number) {
     if (this.signT > 0 && (this.signT -= dt) <= 0.4) { this.sign.firstElementChild?.classList.add('out'); if (this.signT <= 0) this.sign.replaceChildren(); }
     if (!(dt > 0) || !(this.deck instanceof Deck ? audio.ready : true) || document.hidden) return;
-    this.box.update(dt, () => this.scene(), audio.owned || this.g.act?.music === 'none');
+    const own = audio.owned || this.g.act?.music === 'none';
+    this.midnight(own);
+    this.box.update(dt, () => this.scene(), own);
     const G = this.g.garage;
     this.deck.update?.(this.indoors && !this.from && !this.box.chosen, G.riding && LOUDLY.has(G.def?.sound ?? ''));
+  }
+
+  /** Nobody else begins a song in the five minutes before, and what still plays fades. Only where the game shows the real night, and never in a race. */
+  private midnight(own: boolean) {
+    const { settings: s } = this.g, B = this.box, now = this.clock();
+    if (now > this.date + 1500) this.date = eve(now);
+    const left = (this.date - now) / 1000;
+    B.hold = left < 300 && s.time === 'live' && s.season === 'live' && !own && this.doing() !== 'race';
+    if (!B.hold) return;
+    if (left < 2.5) B.clear(2.2);
+    if (left <= 0) { B.cue(EVE); B.hold = false; this.date = eve(now + 5000); }
   }
 
   private title(s: Song) { this.sign.replaceChildren(el('span', '', `♪ ${s.title}`)); this.signT = 6; }

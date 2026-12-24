@@ -183,7 +183,7 @@ export class Strikeout {
   private walk(dt: number) {
     const d = this.D!, F = d.frame, a = this.at, s = d.phase === 'play' ? d.play!.spot : null, me = this.mover.go; let tx = F.x(LINE, 0), tz = F.z(LINE, 0), top = 1.9, yaw = F.yaw(-1, 0);
     if (this.thrown < 0.62 || d.phase === 'wind') { me.vx = me.vz = 0; if (d.phase === 'wind') { const k = 1 - exp(-14 * dt); a.x += (tx - a.x) * k; a.z += (tz - a.z) * k; } return; }
-    top += 2.9 * soft(0.8, 2.2, hypot(tx - a.x, tz - a.z)); // from far away at a jog, or the next batter would have to wait
+    const far = hypot(tx - a.x, tz - a.z); d.away = far > 0.3 && d.phase !== 'play'; top += 3.5 * soft(0.8, 2.5, far); // from far away at a run, or the next batter would have to wait
     if (s) { tx = s.sx; tz = s.sz; top = 5.4; const q = this.ball; if (q) yaw = atan2(a.x - q.x, a.z - q.z); } else if (d.phase === 'play') { tx = a.x; tz = a.z; if (this.ball) yaw = atan2(a.x - this.ball.x, a.z - this.ball.z); }
     const dx = tx - a.x, dz = tz - a.z, l = hypot(dx, dz), v = l < 0.02 ? 0 : min(top, l * (s ? 6 : 3)), k = 1 - exp(-10 * dt); me.vx += ((l ? (dx / l) * v : 0) - me.vx) * k; me.vz += ((l ? (dz / l) * v : 0) - me.vz) * k;
     a.x += me.vx * dt; a.z += me.vz * dt; a.yaw = wrap(a.yaw + wrap(yaw - a.yaw) * (1 - exp(-8 * dt)));

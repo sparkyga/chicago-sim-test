@@ -19,7 +19,7 @@ const round = (x: number, z: number, side: 'left' | 'right', yaw: number, y: Y):
 /** Where the boards stand, and the way they face: 0 east, a quarter turn north. Whoever comes stands before the board and sees the course behind it. */
 export const BOARDS: Record<string, { x: number; z: number; a: number }> = {
   pylons: { x: 1731, z: -621.5, a: 2.6 }, postcards: { x: 1724.5, z: -632.5, a: 2.9 }, edges: { x: 2262, z: 756, a: 2.4 }, shore: { x: 1321, z: -2376, a: S },
-  towers: { x: 2099, z: 1004, a: S }, river: { x: -1700, z: -330, a: W }, lamps: { x: 2226, z: 1812, a: 2.2 },
+  towers: { x: 2099.4, z: 1004, a: S }, river: { x: -1700, z: -330, a: W }, lamps: { x: 2226, z: 1812, a: 2.2 },
 };
 const at = (id: string) => { const b = BOARDS[id], c = Math.cos(b.a), s = Math.sin(b.a), k = 0.75; return { x: b.x + c * 2.1 + s * k, z: b.z - s * 2.1 + c * k, look: [b.x - c * 9 + s * k * 1.6, b.z + s * 9 + c * k * 1.6] as [number, number] }; };
 const LOW: Y = [0, 27];
