@@ -10,7 +10,7 @@ import { eagle, virtue, type Virtue } from './statues';
 
 const { sin, cos, sqrt, PI, max, min, round, abs } = Math;
 /** Marbles and paints. */
-const PALE = 0xe2ded4, CREAM = 0xe9e2cf, RED = 0x4e2523, ROSE = 0x96695c, GREY = 0xc9ccc4, GOLD = 0xdcb35c, OLD = 0x9c7430, IRON = 0x2b2620, HONEY = 0xd9a748, PEACH = 0xf0cda0, WOOD = 0x40210f, LEATHER = 0x47181b;
+const PALE = 0xe2ded4, CREAM = 0xe9e2cf, RED = 0x4e2523, ROSE = 0x8c6a5e, GREY = 0xc9ccc4, GOLD = 0xdcb35c, OLD = 0x9c7430, IRON = 0x2b2620, HONEY = 0xd9a748, PEACH = 0xf0cda0, WOOD = 0x40210f, LEATHER = 0x47181b;
 /** White marble in small changes of tone, so that the stones of an arch can be told apart. */
 const TONES = [0xe4e0d6, 0xd9d4c6, 0xe8e5dc, 0xd2ccbb, 0xdfdbd2];
 const VAULT = [0xe2ddd0, 0xdbd5c6, 0xe5e0d4, 0xdfd9cb];
@@ -47,9 +47,9 @@ export const ROTUNDA = new Ahead(function* () {
   yield* ringed(D); yield* dome(D);
   return { core: kept(C), sectors, dome: kept(D) };
 });
-/** Which parts of the hall an eye at (x, y, z) in the building's frame can see: all of it from inside; from the steps what lies in line with the open door; nothing from anywhere else. */
+/** Which parts of the hall an eye at (x, y, z) in the building's frame can see: all of it from inside and from the way in; from the steps what lies in line with the open door; nothing from anywhere else. */
 export function seen(x: number, y: number, z: number, within: boolean) {
-  if (within) return { core: true, dome: true, sector: () => true };
+  if (within || (x > 0 && x < GATE.x + 0.1 && Math.abs(z) < 1.8 && y > 8 && y < 14.7)) return { core: true, dome: true, sector: () => true };
   if (x < GATE.x + 0.1) return { core: false, dome: false, sector: () => false };
   /** Where the line past a door post meets the far wall, 0 to 360 degrees. */
   const far = (v: number) => { const dx = GATE.x - x, dz = v - z, a = dx * dx + dz * dz, b = x * dx + z * dz, t = (-b + sqrt(max(0, b * b - a * (x * x + z * z - 121)))) / a; return ((Math.atan2(z + dz * t, x + dx * t) / DEG) + 360) % 360; }, a = far(1.2) - 9, b = far(-1.2) + 9;

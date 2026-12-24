@@ -26,6 +26,11 @@ const { open, suite } = require('./lib.cjs');
   });
   t.ok(r.ok && Math.abs(r.terrace - 8.6) < 0.05, `walks up both flights of steps from the sidewalk (${r.y0.toFixed(1)} to ${r.terrace.toFixed(1)} m)`);
   t.ok(r.inn && Math.abs(r.m.y - 8.7) < 0.03 && r.live && r.prompt === 'Look up', `walks through the door to the star, which offers "${r.prompt}"`);
+  r = await p.evaluate(() => { // only what can be seen of the hall is drawn: from the steps, in the doorway and inside there is always something of it, and all of it inside
+    const H = G.sites.live.get('elks-hall').root, C = sim.stage.camera, see = (x, z, y) => { const [X, Z] = at(x, z); C.position.set(X, y, Z); C.updateMatrixWorld(); sim.stage.render(0, 2); return H.children.filter((o) => o.visible).length; }, way = [];
+    for (let x = 28; x > -9; x -= 0.75) way.push(see(x, 0.3, x > 19 ? 9.4 : 10.3)); return { least: Math.min(...way), inside: see(0, 0, 10.4), high: see(0, 8, 24), roof: see(6, 0, 40), behind: see(-34, 0, 8) };
+  });
+  t.ok(r.least >= 5 && r.inside === 10 && r.high === 10 && r.roof === 0 && r.behind === 0, `the hall is drawn all the way in (${r.least} parts at least, ${r.inside} inside) and not from the roof or from behind (${r.roof}, ${r.behind})`);
 
   r = await p.evaluate(() => {
     sim.advance(1); // standing still, the lens at rest

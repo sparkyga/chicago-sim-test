@@ -20,9 +20,13 @@ const { PI, sin, cos, asin, sqrt, max, min, ceil } = Math;
 
 /** Casts a shadow but is not drawn itself. */
 const SHADE = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
-/** From the world to the building's frame. */
-const local = (p: THREE.Vector3): [number, number, number] => { const c = cos(HALL.a), s = sin(HALL.a), x = p.x - HALL.x, z = p.z - HALL.z; return [x * c - z * s, p.y, x * s + z * c]; };
-const framed = (o: THREE.Group) => { o.position.set(HALL.x, 0, HALL.z); o.rotation.y = HALL.a; return o; };
+/** The building's frame as an object that is told where the eye is just before it is drawn (three.js asks objects with levels of detail then, but not groups).
+ *  So what it hides is right for this very picture, after a jump too. x, y and z are in the building's frame. */
+export class Watched extends THREE.Object3D {
+  readonly isLOD = true; readonly autoUpdate = true;
+  constructor(private look: (x: number, y: number, z: number) => void) { super(); this.position.set(HALL.x, 0, HALL.z); this.rotation.y = HALL.a; }
+  update(c: THREE.Camera) { const a = cos(HALL.a), b = sin(HALL.a), x = c.position.x - HALL.x, z = c.position.z - HALL.z; this.look(x * a - z * b, c.position.y, x * b + z * a); }
+}
 
 /** What has to be there at once: every wall and floor, inside ones too, the steps, the door. */
 export const BODY = new Ahead(function* () {
@@ -50,22 +54,22 @@ export const MASS = new Ahead(function* () {
 
 /** The memorial as seen from the street. `hidden` says when the eye is in the hall: then only the way in and the steps in front of it are drawn. */
 export function outside(g: Game, hidden: () => boolean): Built {
-  const K = BODY.get(), root = framed(new THREE.Group()), rest: THREE.Object3D[] = [lawn(g)], eye = new THREE.Mesh(new THREE.ConeGeometry(R.eye + 0.1, 0.35, 24, 1, true), PANE);
+  const K = BODY.get(), drum: THREE.Mesh[] = [], root = new Watched((x, y, z) => {
+    const v = !hidden(); for (const o of rest) o.visible = v;
+    // Half of the drum is out of sight when all the eye can see of a cylinder lies on the other half.
+    const d = Math.hypot(x, z), t = Math.abs(Math.atan2(z, x)), a = d > 17.1 ? Math.acos(17 / d) : PI; if (drum.length) { drum[0].visible = v && (y > 24 || t - a < PI / 2); drum[1].visible = v && (y > 24 || t + a > PI / 2); }
+  }), rest: THREE.Object3D[] = [lawn(g)], eye = new THREE.Mesh(new THREE.ConeGeometry(R.eye + 0.1, 0.35, 24, 1, true), PANE);
   eye.position.y = 40.2; eye.renderOrder = 3; rest.push(eye);
   // A dark cloth just inside the door while the hall itself is not there.
   const dark = new THREE.Mesh(new THREE.PlaneGeometry(WAY.half * 2.2, WAY.top - Y.terrace).rotateY(PI / 2), new THREE.MeshBasicMaterial({ color: 0x0e0c0a }));
   dark.material.userData.own = true;
   dark.position.set(WAY.door - 0.35, (WAY.top + Y.terrace) / 2, 0);
   root.add(put(K.front, OUTSIDE), ...rest, dark);
-  let whole = false, seen = true, round2: THREE.Mesh[] = [];
+  let whole = false;
   return { root, solids: K.solids, floors: K.floors, update: () => {
-    if (!whole && MASS.work(8)) { const q = MASS.get(), o = [put(q.mass, OUTSIDE), put(q.eye, OUTSIDE)]; round2 = [put(q.front, OUTSIDE), put(q.back, OUTSIDE)]; whole = true; seen = true; rest.push(...o); root.add(...o, ...round2, put(q.cast, SHADE, true)); }
+    if (!whole && MASS.work(8)) { const q = MASS.get(), o = [put(q.mass, OUTSIDE), put(q.eye, OUTSIDE)]; drum.push(put(q.front, OUTSIDE), put(q.back, OUTSIDE)); whole = true; rest.push(...o); root.add(...o, ...drum, put(q.cast, SHADE, true)); }
     if (whole && !CARVED.done.value && RELIEF.work(5)) { CARVED.art.value = RELIEF.get(); CARVED.done.value = 1; }
     dark.visible = !g.sites.live.has('elks-hall') || !HALL_LIGHT.built;
-    const v = !hidden(); if (seen !== v) { seen = v; for (const o of rest) o.visible = v; }
-    if (whole) { // a half of the drum is out of sight when everything the eye can see of a cylinder lies on the other one
-      const [x, y, z] = local(g.stage.camera.position), d = Math.hypot(x, z), t = Math.abs(Math.atan2(z, x)), a = d > 17.1 ? Math.acos(17 / d) : PI; round2[0].visible = v && (y > 24 || t - a < PI / 2); round2[1].visible = v && (y > 24 || t + a > PI / 2);
-    }
   } };
 }
 
@@ -84,14 +88,13 @@ export const BRONZES = new Ahead(function* () {
 /** What only matters close by: the bronzes, fence, shrubs and flags. All but the flags come a few milliseconds at a time. */
 export function details(g: Game, hidden: () => boolean): Built {
   const green = new Ahead(function* () { const S = new Shape(), T = new Shape(); yield* fences(S, T, g); yield* shrubs(S, g); const a = kept(S); yield; return [a, kept(T)]; });
-  const all: THREE.Object3D[] = flags(), root = framed(new THREE.Group()); let cast = false, bars: THREE.Mesh | null = null;
+  const all: THREE.Object3D[] = flags(); let cast = false, bars: THREE.Mesh | null = null;
+  // From the middle of the hall nothing of this can be seen through the door. The bars of the fence are thinner than a pixel from further away.
+  const root = new Watched((x, _y, z) => { const d = Math.hypot(x, z), v = !hidden() || d > 10.4; for (const o of all) o.visible = v; if (bars) bars.visible = v && d < 85; });
   root.add(...all);
-  return { root, update: (_dt, dist) => {
+  return { root, update: () => {
     if (!cast && BRONZES.work(6)) { cast = true; const o = BRONZES.get().map((q) => put(q, OUTSIDE)); all.push(...o); root.add(...o); }
     if (cast && !bars && green.work(6)) { const o = green.get().map((q) => { q.userData.shared = false; return put(q, OUTSIDE); }); bars = o[1]; all.push(...o); root.add(...o); }
-    // From the middle of the hall nothing of this can be seen through the door.
-    const c = g.stage.camera.position, v = !hidden() || Math.hypot(c.x - HALL.x, c.z - HALL.z) > 10.4; for (const o of all) o.visible = v;
-    if (bars) bars.visible = v && dist < 80; // thinner than a pixel from further away
   } };
 }
 
@@ -170,7 +173,7 @@ function doorway(D: Shape) {
   }
   D.quad([11.2, y0 + 0.05, h + 0.1], [R.base + 0.25, y0 + 0.05, h + 0.1], [R.base + 0.25, y0 + 0.05, -h - 0.1], [11.2, y0 + 0.05, -h - 0.1], STEP); D.quad([R.base + 0.25, y0, h + 0.1], [R.base + 0.25, y0, -h - 0.1], [R.base + 0.25, y0 + 0.05, -h - 0.1], [R.base + 0.25, y0 + 0.05, h + 0.1], RISE);
   // Open to the public, says a small stand.
-  pic(D, [w(1.72, 9.1, 1.36), w(2.12, 9.1, 1.36), w(2.12, 9.65, 1.28), w(1.72, 9.65, 1.28)], cut('card'), O.SIGN); D.quad(w(2.12, 9.1, 1.35), w(1.72, 9.1, 1.35), w(1.72, 9.65, 1.27), w(2.12, 9.65, 1.27), IRON); for (const s of [1.76, 2.08]) { D.beam(w(s, 8.6, 1.45), w(s, 9.6, 1.27), 0.03, IRON); D.beam(w(s, 8.6, 1.0), w(s, 9.55, 1.26), 0.03, IRON); }
+  pic(D, [w(1.72, 9.1, 1.36), w(2.12, 9.1, 1.36), w(2.12, 9.65, 1.28), w(1.72, 9.65, 1.28)], cut('card'), O.SIGN); D.quad(w(2.12, 9.1, 1.35), w(1.72, 9.1, 1.35), w(1.72, 9.65, 1.27), w(2.12, 9.65, 1.27), IRON); for (const s of [1.76, 2.08]) { D.beam(w(s, 8.6, 1.36), w(s, 9.62, 1.23), 0.03, IRON); D.beam(w(s, 8.6, 0.95), w(s, 9.55, 1.21), 0.03, IRON); }
 }
 
 /** Windows of the base, in degrees from the door on either side. */
@@ -180,10 +183,11 @@ function pane(D: Shape, f: Face, a: number, lo: number, hi: number, deep: number
   const d = -deep; D.quad(f(-a, lo, 0), f(-a, lo, d), f(-a, hi, d), f(-a, hi, 0), PALE); D.quad(f(a, lo, d), f(a, lo, 0), f(a, hi, 0), f(a, hi, d), PALE); D.quad(f(-a, lo, 0), f(a, lo, 0), f(a, lo, d), f(-a, lo, d), TRIM); D.quad(f(-a, hi, d), f(a, hi, d), f(a, hi, 0), f(-a, hi, 0), TRIM);
   plate(D, f, -a, a, lo, hi, d, 0x161c20, O.GLASS); for (const s of [-a + 0.045, 0, a - 0.045]) bar(D, f, s - 0.045, s + 0.045, lo, hi, d, d + 0.06, IRON); for (const y of [lo + 0.045, ...bars, hi - 0.045]) bar(D, f, -a, a, y - 0.045, y + 0.045, d, d + 0.06, IRON);
 }
-/** The round base: a bench-like foot, six courses of raised blocks with narrow windows, the carved band, a cornice black with weather. */
+/** The round base: a roll at its foot, six courses of raised blocks with narrow windows, the carved band, a cornice black with weather. */
 function* base(H: Halves) {
   const all = { n: 72 }, d1 = 2.16 / R.base, hw = 0.53 / R.base, y0 = 9.87, c = 0.515, back = R.base - 0.05, END = 104 * DEG, b0 = 9.7 * DEG;
-  round(H, [[16.86, 7.8], [16.86, 8.74], [16.8, 8.95], [16.64, 9.1], [16.42, 9.17], [R.base, 9.17]], TRIM, 0, { n: 68, t0: b0, t1: TAU - b0 }); for (const s of [1, -1]) H[0].ball(cos(b0) * 16.5, 8.72, s * sin(b0) * 16.5, 0.36, 0.45, 0.3, 9, TRIM);
+  // A fat half-round roll lies along the foot of the wall and ends in a half ball on both sides of the door.
+  round(H, Array.from({ length: 9 }, (_, k): [number, number] => { const e = -PI / 2 + (k / 8) * PI; return [R.base + 0.1 + cos(e) * 0.28, 8.87 + sin(e) * 0.28]; }), TRIM, 0, { n: 68, t0: b0, t1: TAU - b0, smooth: true }); round(H, [[R.base + 0.1, 9.15], [R.base, 9.15]], TRIM, 0, { n: 68, t0: b0, t1: TAU - b0 }); for (const s of [1, -1]) H[0].ball(cos(b0) * (R.base + 0.1), 8.87, s * sin(b0) * (R.base + 0.1), 0.28, 0.28, 0.28, 12, TRIM);
   round(H, [[R.base, 7.8], [R.base, y0]], LIME, O.ROUND, { n: 72, t0: d1, t1: TAU - d1 }); round(H, [[R.base, y0], [R.base, 12.95]], LIME, O.ROUND, { n: 30, t0: END, t1: TAU - END });
   /** What is left of a stretch of wall once the windows are taken out, on one side of the door. */
   const left = (a: number, b: number, s: number) => { let L: [number, number][] = [[a, b]]; for (const w of PANES) { const p = w * DEG - hw, q = w * DEG + hw; L = L.flatMap(([u, v]): [number, number][] => (q <= u || p >= v ? [[u, v]] : [[u, min(v, p)], [max(u, q), v]])).filter(([u, v]) => v - u > 0.004); } return L.map(([u, v]): [number, number] => (s > 0 ? [u, v] : [-v, -u])); };
@@ -201,6 +205,7 @@ function* base(H: Halves) {
     }
     yield; for (const w of PANES) pane(half(H, w * DEG), outerFace(R.base, s * w * DEG), 0.53, y0 + c, 12.95, 0.32, []);
   }
+  round(H, [[15.8, 7.9], [15.8, 16.1]], JOINT, 0, { n: 72, t0: d1, t1: TAU - d1 }); // nothing but stone behind any hairline between two pieces
   const d2 = 3.13 / R.base; round(H, [[R.base, 12.95], [R.base, 13.85]], LIME, O.ROUND, { n: 70, t0: d2, t1: TAU - d2 }); round(H, [[back - 0.01, 12.95], [R.base, 12.95]], JOINT, 0, { n: 72, t0: d1, t1: TAU - d1 }); round(H, [[R.base, y0], [back - 0.01, y0]], JOINT, 0, { n: 72, t0: d1, t1: TAU - d1 });
   // The carved band starts where the arch over the door leaves off: war to the right, peace to the left.
   const f = outerFace(R.base, 0), L = 6.2, S0 = 2.05, END2 = PI * R.base, near = (y: number) => sqrt(3.2 ** 2 - (y - GATE.spring) ** 2), ya = 13.85, yb = 15.42;
@@ -228,7 +233,7 @@ function* drum(H: Halves) {
     const t = k * 30 * DEG, f = outerFace(r, t), hi = 21.6, D = half(H, t); lathe(half(H, t + 15 * DEG), [[r, 16.8], [r, hi]], LIME, O.ROUND, { n: 5, t0: t + hw, t1: t + 30 * DEG - hw }); plate(D, f, -w, w, 16.8, 17.0, 0, LIME); pane(D, f, w, 17.0, hi, 0.38, [18.55, 20.08]);
     for (const d of [-1, 1]) bar(D, f, d > 0 ? w : -w - 0.36, d > 0 ? w + 0.36 : -w, 16.9, 21.95, -0.02, 0.07, TRIM); bar(D, f, -w, w, hi, 21.95, -0.02, 0.07, TRIM); bar(D, f, -w - 0.4, w + 0.4, 21.95, 22.03, -0.02, 0.11, PALE);
   }
-  yield; round(H, [[r, 21.6], [r, 22.32], [13.51, 22.32]], LIME, O.ROUND, all);
+  yield; round(H, [[12.95, 16.8], [12.95, 29.3]], JOINT, 0, all); round(H, [[r, 21.6], [r, 22.32], [13.51, 22.32]], LIME, O.ROUND, all);
   for (let k = 0; k < 24; k++) {
     const t = k * 15 * DEG, f = outerFace(13.5, t), h = 7.5 * DEG * 13.5, D = half(H, t); pics(D, f, -h, h, 22.32, 23.08, 0, cut('discs'), O.RELIEF, 3);
     pics(D, f, -0.86, 0.86, 23.95, 25.65, 0.03, cut(`p${(k * 3) % 4}` as Cut), O.RELIEF, 2); for (const [a, b, y, z] of [[-0.99, 0.99, 23.82, 23.95], [-0.99, 0.99, 25.65, 25.78], [-0.99, -0.86, 23.95, 25.65], [0.86, 0.99, 23.95, 25.65]]) bar(D, f, a, b, y, z, 0, 0.09, TRIM); pics(D, outerFace(13.5, t + 7.5 * DEG), -0.34, 0.34, 23.95, 25.65, 0.03, cut('palm'), O.RELIEF, 1);

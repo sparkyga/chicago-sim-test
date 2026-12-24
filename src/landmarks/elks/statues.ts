@@ -73,7 +73,8 @@ function head(b: Block, q: number[], yaw: number, nod: number, hair: 'short' | '
   // Hair as a lumpy cap, higher in front, down to the nape behind.
   b.cloth(26, 7, (a, v) => { const f = 0.5 + 0.5 * cos(a), y = mix(mix(-0.085, 0.062, smooth(0.32, 0.8, f)), 0.137, sin(v * PI / 2)), r = (v > 0.99 ? 0.001 : Math.sqrt(max(0, 1 - ((y - 0.022) / 0.118) ** 2))) * (1.1 + 0.055 * pleat(a * 7 + v * 5) * (1 - v)); return g(-0.012 + cos(a) * 0.1 * r, y, sin(a) * 0.09 * r); });
   if (hair === 'bun') { e(-0.125, -0.012, 0, 0.05, 0.045, 0.048, 9); }
-  if (leaves) for (let i = 0; i < 9; i++) for (const d of [-1, 1]) { const a = d * (0.18 + i * 0.29), r = 0.112, p0 = g(cos(a) * r - 0.01, 0.078 - 0.012 * i * 0.4, sin(a) * r * 0.92), p1 = g(cos(a - d * 0.30) * (r + 0.012) - 0.01, 0.100 - 0.012 * i * 0.4, sin(a - d * 0.30) * (r + 0.012) * 0.92); b.tube([{ p: p0, a: 0.004 }, { p: p0.map((v, j) => mix(v, p1[j], 0.5)), a: 0.017, b: 0.006 }, { p: p1, a: 0.002 }], 5); }
+  if (leaves) for (let i = 0; i < 10; i++) for (const d of [-1, 1]) for (const k of [0, 1]) { // laurel: small pointed leaves in two rows, lying against the hair and pointing up to the brow
+    const a0 = d * (0.10 + i * 0.29 + k * 0.14), y0 = 0.052 + k * 0.012 - i * 0.004, at = (t: number, y: number, r: number) => b.p(g(cos(a0 - d * t) * r - 0.01, y0 + y, sin(a0 - d * t) * r * 0.92)); b.S.quad(at(0, 0, 0.106), at(0.07, 0.034, 0.121), at(0.24, 0.046, 0.112), at(0.17, 0.008, 0.119), b.h, b.m, true); }
 }
 /** Bare chest and belly. */
 function chest(b: Block) { b.cloth(26, 13, (e, v) => { const y = mix(0.84, 1.545, v), m = 0.016 * (bump(e, y, 0.5, 1.345, 0.42, 0.06) + bump(e, y, -0.5, 1.345, 0.42, 0.06)) - 0.012 * bump(e, y, 0, 1.2, 0.14, 0.2) + 0.007 * (bump(e, y, 0.22, 1.13, 0.2, 0.035) + bump(e, y, -0.22, 1.13, 0.2, 0.035) + bump(e, y, 0.22, 1.21, 0.2, 0.03) + bump(e, y, -0.22, 1.21, 0.2, 0.03)) - 0.014 * bump(e, y, PI, 1.25, 0.2, 0.25); return skin(BODY.torso, e, y, m); }); b.tube([{ p: [0, 1.5, 0], a: 0.056 }, { p: [0.012, 1.63, 0], a: 0.05 }], 11); }
@@ -83,11 +84,12 @@ const kilt = (b: Block, hem = 0.55) => b.cloth(38, 9, (e, v) => { const y = mix(
 const cloak = (b: Block, e0 = 1.15, hem = 0.1, wide = 0.12) => b.cloth(30, 14, (e, v) => { const y = mix(hem + 0.03 * sin(e * 2), 1.47, v), f = 1 - v; return skin(BODY.gown, e, y, 0.022 + wide * f + (0.004 + 0.034 * f) * pleat(e * 4.6 + 0.7 * sin(v * 2.4))); }, { e0, e1: TAU - e0 });
 /** Long gown with the left knee pushing forward. */
 const gown = (b: Block, o: { bust?: boolean; hem?: number; n?: number } = {}) => b.cloth(o.n ?? 40, 24, (e, v) => {
-  const y = mix(o.hem ?? 0.02, 1.54, v), low = smooth(0.95, 0.1, y), up = y > 1.0 ? 1 : 0;
+  // The neckline hangs in a curve, deep in front, higher on the shoulders.
+  const top = 1.505 - 0.115 * exp(-((near(e) / 0.62) ** 2)) - 0.05 * exp(-((near(e - PI) / 0.7) ** 2)), y = mix(o.hem ?? 0.02, top, v), low = smooth(0.95, 0.1, y), up = y > 1.0 ? 1 : 0;
   let r = (0.005 + 0.030 * low) * pleat(e * 5 + 0.8 * sin(y * 3.2) + 0.3) * (1 - 0.75 * bump(e, y, -0.42, 0.6, 0.42, 0.3)) + 0.045 * bump(e, y, -0.42, 0.56, 0.4, 0.24);
-  if (o.bust !== false && up) r += 0.036 * (bump(e, y, 0.62, 1.325, 0.36, 0.062) + bump(e, y, -0.62, 1.325, 0.36, 0.062)) + 0.011 * pleat(e * 6 + (y - 1.1) * 14) * smooth(1.05, 1.15, y) * (1 - smooth(1.36, 1.5, y));
-  return skin(BODY.gown, e, y, r);
-});
+  if (o.bust !== false && up) r += 0.036 * (bump(e, y, 0.62, 1.325, 0.36, 0.062) + bump(e, y, -0.62, 1.325, 0.36, 0.062)) + 0.012 * pleat(e * 6 + (y - 1.1) * 14) * smooth(1.05, 1.15, y);
+  return skin(BODY.gown, e, y, r + 0.012 * smooth(0.93, 1, v));
+}).cloth(18, 5, (e, v) => skin(BODY.gown, e, mix(1.34, 1.545, v)));
 /** Mantle wound round the hips, hanging in curved folds from one side to the other. */
 const mantle = (b: Block, side = 1, lo = 0.36) => b.cloth(38, 13, (e, v) => { const s = sin(e) * side, y0 = lo + 0.17 * s + 0.03 * sin(e * 4), y1 = 0.99 + 0.10 * s, y = mix(y0, y1, v); return skin(BODY.gown, e, y, 0.014 + 0.018 * (1 - v) + 0.013 * pleat(y * 15 + 3.0 * cos(e - 0.9 * side) + 0.6 * sin(e * 3)) + 0.018 * bump(e, y, -0.42, 0.58, 0.5, 0.3)); });
 /** Square plinth in two steps. */
@@ -100,7 +102,7 @@ export function virtue(S: Shape, kind: Virtue, x: number, y: number, z: number, 
   foot(b);
   if (kind === 'charity') {
     // A bowl of fruit on one arm, the other hand open.
-    gown(b); mantle(b); b.tube([{ p: [0, 1.5, 0], a: 0.05 }, { p: [0.012, 1.63, 0], a: 0.046 }], 10); head(b, [0.02, 1.69, 0], 0.18, 0.05, 'bun', true);
+    gown(b); mantle(b); b.tube([{ p: [0, 1.5, 0], a: 0.05 }, { p: [0.012, 1.63, 0], a: 0.046 }], 10); head(b, [0.02, 1.70, 0], 0.32, 0.04, 'bun', true);
     arm(b, [0, 1.42, 0.17], [0.03, 1.14, 0.275], [0.23, 1.06, 0.275], 0.86); hand(b, [0.25, 1.06, 0.272], [0.85, 0.12, 0.3], [-0.2, 0.7, -0.6], 0.4); arm(b, [0, 1.42, -0.17], [-0.01, 1.14, -0.285], [0.2, 1.07, -0.2], 0.86); hand(b, [0.21, 1.07, -0.19], [0.5, 0.05, 0.8], [0.6, 0.5, -0.4], 1);
     b.tube([{ p: [0.2, 1.06, -0.15], a: 0.05 }, { p: [0.2, 1.1, -0.15], a: 0.12, b: 0.10 }, { p: [0.2, 1.135, -0.15], a: 0.15, b: 0.12 }], 14); for (let i = 0; i < 9; i++) { const a = i * 0.785, r = i < 8 ? 0.082 : 0; b.ball([0.2 + cos(a) * r * 0.8, 1.165 + (i < 8 ? (i % 2) * 0.02 : 0.04), -0.15 + sin(a) * r], 0.042, 0.04, 0.042, 7); }
     for (const [d, o] of [[0.07, 0.13], [-0.09, 0.2]]) b.tube([{ p: [o - 0.1, 0.03, d], a: 0.03, b: 0.03 }, { p: [o + 0.02, 0.028, d], a: 0.042, b: 0.026 }, { p: [o + 0.08, 0.016, d], a: 0.036, b: 0.014 }], 8);
@@ -162,20 +164,26 @@ export function elk(S: Shape, x: number, top: number, z: number, s: number, h: n
   // Body: rump, belly, ribs, chest. Shaggy along the back and the flanks.
   const R = [[-1.0, 0.32, 0.05, 0.05], [-0.95, 0.36, 0.2, 0.22], [-0.78, 0.42, 0.3, 0.34], [-0.5, 0.43, 0.34, 0.38], [-0.15, 0.41, 0.33, 0.36], [0.2, 0.43, 0.31, 0.37], [0.45, 0.47, 0.27, 0.36], [0.62, 0.5, 0.2, 0.3], [0.74, 0.5, 0.05, 0.08]];
   b.cloth(30, 26, (e, v) => { const q = v * (R.length - 1), i = min(R.length - 2, floor(q)), k = smooth(0, 1, q - i), c = [0, 1, 2, 3].map((j) => mix(R[i][j], R[i + 1][j], k)), u = cos(e), w = sin(e), y = c[1] + u * c[3]; return [c[0], max(0.0, y), -w * c[2] * (1 + (y < 0.12 ? 0.06 : 0) + 0.035 * pleat(e * 5 + c[0] * 9) * smooth(-0.2, 0.3, abs(c[0] + 0.1)) * 0.6)]; });
-  // Neck with a shaggy mane, carried high.
-  b.tube([{ p: f([0.42, 0.58, 0], 0.2), a: 0.23, b: 0.3 }, { p: f([0.6, 0.78, 0], 0.45), a: 0.19, b: 0.25 }, { p: f([0.74, 1.02, 0], 0.75), a: 0.15, b: 0.19 }, { p: f([0.84, 1.24, 0], 0.95), a: 0.12, b: 0.15 }, { p: f([0.9, 1.42, 0]), a: 0.1, b: 0.115 }], 16);
-  for (let j = 0; j < 5; j++) for (let i = 0; i < 7; i++) { const k = j / 4, a = (i - 3) * 0.42 + (j % 2) * 0.2, c = f([mix(0.62, 0.92, k), mix(0.62, 1.26, k), 0], mix(0.4, 1, k)), w = mix(0.2, 0.1, k), t = T * mix(0.4, 1, k), X = cos(a) * w * 1.05, Z = sin(a) * w, g = (X0: number, y: number, Z0: number) => [c[0] + X0 * cos(t) - Z0 * sin(t), c[1] + y, c[2] + X0 * sin(t) + Z0 * cos(t)]; b.tube([{ p: g(X * 0.8, 0.09, Z * 0.8), a: 0.03 }, { p: g(X * 1.12, 0, Z * 1.1), a: 0.05, b: 0.035 }, { p: g(X * 1.1, -0.13, Z * 1.05), a: 0.006 }], 6); }
+  // Neck, carried high: short fur in fine ridges, a shaggy ruff down its front from the throat to the chest.
+  b.tube([{ p: f([0.40, 0.56, 0], 0.2), a: 0.23, b: 0.30, fold: 0.03, k: 9 }, { p: f([0.52, 0.70, 0], 0.35), a: 0.205, b: 0.27, fold: 0.05, k: 9, ph: 0.6 }, { p: f([0.64, 0.86, 0], 0.55), a: 0.175, b: 0.225, fold: 0.06, k: 9, ph: 1.0 }, { p: f([0.74, 1.04, 0], 0.75), a: 0.148, b: 0.188, fold: 0.06, k: 9, ph: 1.6 }, { p: f([0.83, 1.23, 0], 0.95), a: 0.122, b: 0.152, fold: 0.05, k: 9, ph: 2.1 }, { p: f([0.9, 1.42, 0]), a: 0.1, b: 0.115 }], 30);
+  for (let i = 0; i < 30; i++) {
+    const r = (n: number) => (((i * 7919 + n * 104729) % 997) / 997), k = ((i * 11) % 30) / 29, a = (r(1) * 2 - 1) * 1.15, w = mix(0.235, 0.125, k), t = T * mix(0.25, 1, k), c = f([mix(0.47, 0.9, k), mix(0.62, 1.3, k), 0], mix(0.25, 1, k)), l = 0.15 + 0.13 * r(2), y = -0.03 * r(3);
+    const g = (d: number, h: number, e = 0) => { const X = cos(a + e) * d * 1.12 + 0.02, Z = sin(a + e) * d; return [c[0] + X * cos(t) - Z * sin(t), c[1] + h, c[2] + X * sin(t) + Z * cos(t)]; };
+    b.tube([{ p: g(w * 0.86, y + 0.06), a: 0.012 }, { p: g(w * 1.06, y - l * 0.2, 0.06), a: 0.034, b: 0.024 }, { p: g(w * 1.14, y - l * 0.62, -0.05), a: 0.026, b: 0.020 }, { p: g(w * 1.10, y - l, 0.10 * (r(4) - 0.5)), a: 0.004 }], 6);
+  }
   // Head.
   b.tube([{ p: f([0.8, 1.44, 0]), a: 0.075, b: 0.085 }, { p: f([0.92, 1.47, 0]), a: 0.105, b: 0.115 }, { p: f([1.05, 1.44, 0]), a: 0.092, b: 0.108 }, { p: f([1.2, 1.38, 0]), a: 0.064, b: 0.08 }, { p: f([1.33, 1.32, 0]), a: 0.054, b: 0.062 }, { p: f([1.41, 1.285, 0]), a: 0.056, b: 0.056 }, { p: f([1.445, 1.27, 0]), a: 0.03, b: 0.034 }], 14);
   b.tube([{ p: f([1.02, 1.34, 0]), a: 0.05, b: 0.05 }, { p: f([1.2, 1.29, 0]), a: 0.038, b: 0.03 }, { p: f([1.36, 1.25, 0]), a: 0.034, b: 0.024 }], 9);
   { const q = b.p(f([1.42, 1.305, 0])); S.ball(q[0], q[1], q[2], 0.05, 0.036, 0.05, 9, nose, m); }
   for (const e of [1, -1]) {
     b.tube([{ p: f([1.0, 1.52, e * 0.06]), a: 0.02 }, { p: f([1.05, 1.5, e * 0.088]), a: 0.024, b: 0.014 }, { p: f([1.11, 1.46, e * 0.08]), a: 0.012 }], 6); b.ball(f([1.07, 1.478, e * 0.088]), 0.02, 0.017, 0.014, 6);
-    b.tube([{ p: f([0.86, 1.5, e * 0.09]), a: 0.03, b: 0.02 }, { p: f([0.76, 1.55, e * 0.2]), a: 0.062, b: 0.018 }, { p: f([0.68, 1.6, e * 0.3]), a: 0.045, b: 0.012 }, { p: f([0.64, 1.62, e * 0.36]), a: 0.005 }], 8);
-    // Antlers: a long beam sweeping back and up, two tines over the brow, one in the middle, a fork at the end.
-    const beam: [number[], number][] = [[[0.92, 1.55, 0.06], 0.05], [[0.86, 1.66, 0.13], 0.043], [[0.72, 1.84, 0.27], 0.04], [[0.55, 2.0, 0.4], 0.038], [[0.38, 2.14, 0.47], 0.036], [[0.22, 2.3, 0.47], 0.03], [[0.12, 2.46, 0.44], 0.008]];
-    b.tube(beam.map(([p, a]) => ({ p: f([p[0], p[1], p[2] * e]), a })), 9);
-    for (const [p, q, r, w] of [[[0.9, 1.6, 0.09], [1.08, 1.64, 0.15], [1.24, 1.76, 0.17], 0.03], [[0.86, 1.66, 0.13], [1.02, 1.76, 0.23], [1.14, 1.93, 0.27], 0.029], [[0.68, 1.88, 0.3], [0.79, 2.02, 0.42], [0.84, 2.22, 0.46], 0.028], [[0.4, 2.12, 0.46], [0.46, 2.28, 0.54], [0.45, 2.45, 0.56], 0.027], [[0.26, 2.27, 0.47], [0.1, 2.32, 0.54], [-0.04, 2.42, 0.56], 0.024]] as [number[], number[], number[], number][]) { const g = (v: number[]) => f([v[0], v[1], v[2] * e]); b.tube([{ p: g(p), a: w }, { p: g(q), a: w * 0.8 }, { p: g(r), a: 0.005 }], 7); }
+    b.tube([{ p: f([0.88, 1.49, e * 0.09]), a: 0.028, b: 0.022 }, { p: f([0.81, 1.54, e * 0.17]), a: 0.062, b: 0.022 }, { p: f([0.74, 1.60, e * 0.25]), a: 0.066, b: 0.016 }, { p: f([0.67, 1.66, e * 0.33]), a: 0.04, b: 0.010 }, { p: f([0.62, 1.70, e * 0.38]), a: 0.004 }], 8);
+    // Antlers: a heavy beam sweeping back, out and up, hardly thinner until its end; two tines low over the brow, two long ones along it, a fork at the end. All of them curl upwards.
+    const g = (v: number[]) => f([v[0], v[1], v[2] * e]), line = (P: [number, number, number, number][], n: number) => b.tube(P.map(([x0, y0, z0, a]) => ({ p: g([x0, y0, z0]), a })), n);
+    line([[0.93, 1.52, 0.055, 0.052], [0.89, 1.62, 0.10, 0.044], [0.79, 1.80, 0.22, 0.045], [0.64, 1.97, 0.36, 0.043], [0.46, 2.11, 0.46, 0.042], [0.27, 2.21, 0.50, 0.041], [0.10, 2.29, 0.50, 0.034], [-0.04, 2.40, 0.47, 0.022], [-0.08, 2.52, 0.44, 0.005]], 9);
+    line([[0.92, 1.56, 0.07, 0.034], [1.06, 1.60, 0.13, 0.029], [1.19, 1.68, 0.17, 0.022], [1.25, 1.80, 0.18, 0.004]], 7); line([[0.89, 1.63, 0.11, 0.033], [1.02, 1.71, 0.20, 0.028], [1.13, 1.84, 0.25, 0.021], [1.15, 1.98, 0.26, 0.004]], 7);
+    line([[0.72, 1.88, 0.28, 0.035], [0.80, 2.00, 0.38, 0.030], [0.86, 2.18, 0.43, 0.022], [0.84, 2.36, 0.43, 0.004]], 7); line([[0.44, 2.12, 0.47, 0.035], [0.48, 2.26, 0.54, 0.029], [0.49, 2.42, 0.56, 0.020], [0.45, 2.56, 0.55, 0.004]], 7);
+    line([[0.20, 2.23, 0.50, 0.032], [0.05, 2.22, 0.56, 0.026], [-0.08, 2.26, 0.60, 0.018], [-0.16, 2.35, 0.61, 0.004]], 7);
     // Haunch and hind leg folded beside the body.
     b.ball([-0.58, 0.31, e * 0.21], 0.38, 0.32, 0.17, 14);
     b.tube([{ p: [-0.36, 0.2, e * 0.34], a: 0.1 }, { p: [-0.12, 0.09, e * 0.4], a: 0.07 }, { p: [-0.45, 0.07, e * 0.45], a: 0.05 }, { p: [-0.68, 0.06, e * 0.45], a: 0.044 }, { p: [-0.8, 0.04, e * 0.44], a: 0.038, b: 0.03 }], 9);

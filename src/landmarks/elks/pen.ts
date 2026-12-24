@@ -150,9 +150,9 @@ export class Pen {
   rays(x: number, y: number, r0: number, r1: number, n: number, col: string, a0 = 0, a1 = PI * 2) { for (let i = 0; i < n; i++) { const a = mix(a0, a1, i / n), w = r0 * 0.13, e = i % 2 ? r1 * 0.74 : r1; this.tube([[x + cos(a) * r0, y + sin(a) * r0], [x + cos(a) * e, y + sin(a) * e]], [w, w * 0.5], col, { high: 0.5 }); } }
 }
 
-/** Light a grey height map as if it were carved, a few rows at a time. `lo` and `hi` are the colours in the depths and on the lit edges; k is how steep it looks. */
-export function* emboss(c: C, x: number, y: number, w: number, h: number, o: { lo: number[]; hi: number[]; k?: number; wrap?: boolean }): Generator<void> {
-  const { lo, hi, k = 2.4, wrap = false } = o, I = c.getImageData(x, y, w, h), d = I.data, H = new Float32Array(w * h), B = new Float32Array(w * h);
+/** Light a grey height map as if it were carved, a few rows at a time. `lo` and `hi` are the colours in the depths and on the lit edges, `mid` that of a flat place; k is how steep it looks. */
+export function* emboss(c: C, x: number, y: number, w: number, h: number, o: { lo: number[]; hi: number[]; mid?: number[]; k?: number; wrap?: boolean }): Generator<void> {
+  const { lo, hi, mid = lo.map((v, i) => (v + hi[i]) / 2), k = 2.4, wrap = false } = o, I = c.getImageData(x, y, w, h), d = I.data, H = new Float32Array(w * h), B = new Float32Array(w * h);
   if (d.length < w * h * 4) return;
   for (let i = 0; i < H.length; i++) H[i] = d[i * 4] / 255;
   // A soft copy of the map: what lies below its surroundings is in the shade.
@@ -162,8 +162,8 @@ export function* emboss(c: C, x: number, y: number, w: number, h: number, o: { l
   yield;
   for (let i = 0; i < w; i++) { let s = 0; for (let j = -n; j <= n; j++) s += T[Y(j) * w + i]; for (let j = 0; j < h; j++) { B[j * w + i] = s / (2 * n + 1); s += T[Y(j + n + 1) * w + i] - T[Y(j - n) * w + i]; } }
   for (let j = 0; j < h; j++) { if (rest(j)) yield; for (let i = 0; i < w; i++) {
-    const q = j * w + i, dx = H[j * w + X(i + 1)] - H[j * w + X(i - 1)], dy = H[Y(j + 1) * w + i] - H[Y(j - 1) * w + i], s = max(0, min(1, 0.56 + k * (dx * 0.34 + dy * 0.5) + (H[q] - B[q]) * 0.9 + (H[q] - 0.4) * 0.22));
-    for (let e = 0; e < 3; e++) d[q * 4 + e] = lo[e] + (hi[e] - lo[e]) * s;
+    const q = j * w + i, dx = H[j * w + X(i + 1)] - H[j * w + X(i - 1)], dy = H[Y(j + 1) * w + i] - H[Y(j - 1) * w + i], s = max(0, min(1, 0.56 + k * (dx * 0.34 + dy * 0.5) + (H[q] - B[q]) * 0.9 + (H[q] - 0.4) * 0.28));
+    for (let e = 0; e < 3; e++) d[q * 4 + e] = s < 0.5 ? lo[e] + (mid[e] - lo[e]) * s * 2 : mid[e] + (hi[e] - mid[e]) * (s * 2 - 1);
     d[q * 4 + 3] = 255;
   } }
   c.putImageData(I, x, y);

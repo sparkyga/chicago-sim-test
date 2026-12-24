@@ -11,7 +11,7 @@ import { ring } from './halls/post';
 import { hallRooms, ROTUNDA, seen } from './elks/inside';
 import { SHEET } from './elks/paint';
 import { RELIEF } from './elks/frieze';
-import { AIRY, BODY, BRONZES, details, MASS, outside } from './elks/outside';
+import { AIRY, BODY, BRONZES, details, MASS, outside, Watched } from './elks/outside';
 import { ELK, HALL, IN, R, Y } from './elks/plan';
 import { HALL_LIGHT, INSIDE } from './elks/stone';
 
@@ -28,7 +28,7 @@ export function elks(g: Game) {
   for (const [x, z] of AIRY) g.world.clearing(ring(...at(x, z), 2.2));
   /** The eye is in the round hall, whose windows show no view. Above the columns the room is the dome: whoever stands on top of it from outside has to see the outside. */
   const hidden = () => { const c = g.stage.camera.position, r = Math.hypot(c.x - HALL.x, c.z - HALL.z); return HALL_LIGHT.built && c.y > Y.floor && (c.y < 25.9 ? r < R.hall : Math.hypot(r, c.y - IN.dy) < IN.dome + 0.1 || r < 4.5 && c.y < 37.3); };
-  g.sites.add({ id: 'elks', x: HALL.x, z: HALL.z, r: 'chunk', build: () => outside(g, hidden) }, { id: 'elks-details', x: HALL.x, z: HALL.z, r: 170, build: () => details(g, hidden) }, { id: 'elks-hall', x: HALL.x, z: HALL.z, r: 78, build: () => hall(g, hidden) });
+  g.sites.add({ id: 'elks', x: HALL.x, z: HALL.z, r: 'chunk', build: () => outside(g, hidden) }, { id: 'elks-details', x: HALL.x, z: HALL.z, r: 170, build: () => details(g, hidden) }, { id: 'elks-hall', x: HALL.x, z: HALL.z, r: 78, build: () => hall(hidden) });
 
   const [nx, nz] = at(ELK.x + 0.36, ELK.z - 1.26), [sx, sz] = at(0, 0);
   /** Standing on the floor of the hall. */
@@ -114,22 +114,19 @@ function steps(g: Game, within: () => boolean) {
   });
 }
 
-function hall(g: Game, hidden: () => boolean) {
-  const G = new THREE.Group(), rooms = hallRooms(), S = new Shape();
+function hall(hidden: () => boolean) {
+  let core: THREE.Mesh | null = null, dome: THREE.Mesh, sectors: THREE.Mesh[];
+  // Only what can be seen from where the eye is.
+  const G = new Watched((x, y, z) => { if (!core) return; const v = seen(x, y, z, hidden()); core.visible = v.core; dome.visible = v.dome; sectors.forEach((o, i) => { o.visible = v.sector(i); }); }), rooms = hallRooms(), S = new Shape();
   // One tiny triangle in the hall's material: the graphics chip gets ready for it in the background, long before the hall itself is there.
   S.quad([0, 9, 0], [0.001, 9, 0], [0.001, 9.001, 0], [0, 9.001, 0], 0); const seed = new THREE.Mesh(geometry(S.done()), INSIDE);
   G.add(seed);
-  G.position.set(HALL.x, 0, HALL.z); G.rotation.y = HALL.a;
-  let core: THREE.Mesh, dome: THREE.Mesh, sectors: THREE.Mesh[];
   const update = () => {
     // The room appears once its pictures are painted and its stone is cut.
     if (!HALL_LIGHT.built) {
       if (!SHEET.work(8) || !ROTUNDA.work(6)) return;
       const K = ROTUNDA.get(); HALL_LIGHT.art.value = SHEET.get(); core = put(K.core, INSIDE); dome = put(K.dome, INSIDE); sectors = K.sectors.map((q) => put(q, INSIDE)); G.add(core, dome, ...sectors); seed.visible = false; HALL_LIGHT.built = true;
     }
-    // Only what can be seen from where the eye is.
-    const c = g.stage.camera.position, X = c.x - HALL.x, Z = c.z - HALL.z, v = seen(X * C - Z * S0, c.y, X * S0 + Z * C, hidden());
-    core.visible = v.core; dome.visible = v.dome; sectors.forEach((o, i) => { o.visible = v.sector(i); });
     // Lamps come up as the daylight goes.
     const n = U.uNight.value, l = 0.92 + 0.14 * n;
     HALL_LIGHT.lamp.value.set(l, l * 0.83, l * 0.62, 1);
