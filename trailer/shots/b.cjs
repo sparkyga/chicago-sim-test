@@ -149,13 +149,13 @@ module.exports = [
     camera(t) { const v = this.v, [f, s, h, k] = this.way([[0, 6, 13, 6.5, 1.2], [1.83, 11, 12, 2.6, 1.9]], t); this.beside(v, [f, s, h], [2, -2, k], 58); } },
 
   // Belmont, northbound Brown Line: it comes to a stop right before the lens. The timetable runs a little faster here, or the doors would still be shut at the cut.
-  { ...hands, id: '408-platform', date: day('17:30'), save: { xp, camera: third },
+  { ...hands, id: '408-platform', date: day('17:30'), save: { xp, camera: third }, settings: { life: 2 },
     async setup() {
       const T = sim.game.trains, st = (this.st = T.stations.find((s) => s.plan.id === 'belmont')), l = T.lines[0], h = l.halts.find((k) => k.id === 'belmont'), P = sim.player;
-      await R.go(...st.world(41, 8.6), 0); await this.luck(48); this.c0 = l.phase + 200 * T.HEADWAY + h.from; T.fleet.clock = this.c0 - 14; sim.advance(6, 1 / 30);
-      const [x, z] = st.world(41, 8.6); Object.assign(P, { x, z, y: (this.y = st.height(st.plan.plats[0], 41, 8.6)), vx: 0, vy: 0, vz: 0, grounded: true, yaw: -Math.PI / 2 }); sim.advance(0.4, 1 / 30);
+      await R.go(...st.world(41, 8.6), 0); await this.luck(48); this.c0 = l.phase + 200 * T.HEADWAY + h.from; T.fleet.clock = this.c0 - 60; for (let i = 0; i < 50; i++) { sim.advance(1, 1 / 15); await R.ready(260); } T.fleet.clock = this.c0 - 7;
+      const [x, z] = st.world(40.9, 8.9); Object.assign(P, { x, z, y: (this.y = st.height(st.plan.plats[0], 40.9, 8.9)), vx: 0, vy: 0, vz: 0, grounded: true, yaw: -Math.PI / 2 }); sim.advance(0.4, 1 / 30);
     },
-    frame(t, dt) { if (!t) this.camera(0); const [c] = R.at([[0, -6.4], [1.1, -1.6], [1.75, 1.9], [2.4, 2.6]], t, false); sim.game.trains.fleet.clock = this.c0 + c - dt; if (t > 1.6 && !this.on) { this.on = true; R.tap('KeyE'); } const tr = sim.game.trains.fleet.list.find((k) => k.near < 40 && k.line.index === 0); this.note = [tr?.open, !!sim.game.trains.ride.trip, sim.game.prompts.current?.label]; },
+    frame(t, dt) { if (!t) this.camera(0); const [c] = R.at([[0, -6.2], [0.95, -1.4], [1.35, 1.9], [2.4, 2.8]], t, false); sim.game.trains.fleet.clock = this.c0 + c - dt; if (t > 1.2 && !this.on) { this.on = true; R.tap('KeyE'); } if (t > 1.25) R.keys('KeyW'); const tr = sim.game.trains.fleet.list.find((k) => k.near < 40 && k.line.index === 0); this.note = [tr?.open, !!sim.game.trains.ride.trip, sim.game.prompts.current?.label]; },
     camera(t) { const [u, v, h, a, b, c] = this.way([[0, 50.5, 10.1, 1.6, 20, 11.4, 1.5], [2.33, 49.6, 9.7, 1.6, 20, 12.4, 1.3]], t), p = this.st.world(u, v), q = this.st.world(a, b); R.look([p[0], this.y + h, p[1]], [q[0], this.y + c, q[1]], 54); } },
 
   // The Brown Line past Sedgwick, around the curve: the other train goes by, and downtown stands in the window.
