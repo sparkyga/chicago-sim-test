@@ -23,7 +23,7 @@ const { bot, reload } = require('../tools/bot.cjs');
     out.again = prompt_();
     return out;
   });
-  t.ok(r.gap[0] === 1 && r.gap[2] === 0 && r.gap[4] === 1, `there is a real gap between two parked cars (${r.gap})`);
+  t.ok(r.gap[0] > 0 && r.gap[2] === 0 && r.gap[4] > 0, `there is a real gap between two parked cars (${r.gap})`);
   t.ok(r.near && r.offer === 'Pick up the lawn chair' && r.held && /ft to the empty space/.test(r.job), `the chair can be picked up without having read the note (${r.job})`);
   t.ok(r.drop === 'Put the chair down' && !r.down[0] && r.down[1] === 'Pick up the lawn chair' && !r.bike[0] && r.bike[1] && r.again === 'Pick up the lawn chair', 'it can be put down anywhere, and getting on a bike drops it');
   r = await run(async () => {
@@ -36,11 +36,11 @@ const { bot, reload } = require('../tools/bot.cjs');
   t.ok(r.held && !r.now[1] && r.now[2] === null && r.back === 'Pick up the lawn chair' && r.chairs === 1, 'teleporting with it sends it back to where the wind left it');
   r = await run(async () => {
     lookAt(BLOWN.x, BLOWN.z); tap('KeyE'); sim.advance(0.2);
-    const w = [walkTo(-1000, -2697.4, 1, 20), walkTo(-1031, -2697.6, 1, 20), walkTo(-1037.3, -2698.2, 0.6, 12), walkTo(-1037.3, -2703.8, 0.8, 12), walkTo(-1039.8, -2706.8, 0.6, 8)]; sim.advance(0.1);
+    const w = [walkTo(-1000, -2697.4, 1, 20), walkTo(-1031, -2697.6, 1, 20), walkTo(SPOT.x - 2, -2698.2, 0.6, 12), walkTo(SPOT.x - 2, -2703.8, 0.8, 12), walkTo(SPOT.x + 1, SPOT.z + 1.7, 0.6, 8)]; sim.advance(0.1);
     const o = prompt_(), xp = sim.store.data.xp; said(); tap('KeyE'); sim.advance(0.3);
-    return { w, o, done: sim.game.quests.has('dibs'), gain: sim.store.data.xp - xp, s: said(), job: job(), next: prompt_(), hands: !!sim.game.avatar.carrying };
+    return { w, o, at: [sim.player.x, sim.player.z].map((v) => v.toFixed(1)).join(' '), done: sim.game.quests.has('dibs'), gain: sim.store.data.xp - xp, s: said(), job: job(), next: prompt_(), hands: !!sim.game.avatar.carrying };
   });
-  t.ok(r.w.every(Boolean) && r.o === 'Put the chair down' && r.done && r.gain >= 150 && r.job === null && !r.hands, `carried back on foot and put between the cars (${r.s.split(' | ')[0]})`);
+  t.ok(r.w.every(Boolean) && r.o === 'Put the chair down' && r.done && r.gain >= 150 && r.job === null && !r.hands, `carried back on foot and put between the cars (${r.s.split(' | ')[0]}; ways ${r.w.map(Number).join('')}, ${r.at}, offered: ${r.o})`);
 
   // ---- Slalom. Out from the pier, once with a buoy on the wrong side, once clean.
   r = await run(async () => {

@@ -77,7 +77,7 @@ export class Strikeout {
     const P = g.player, x = live.F.x(LINE, 0.4), z = live.F.z(LINE, 0.4), d = hypot(P.x - x, P.z - z);
     if (!this.on && !g.act && g.garage.walking && d < 2.4 && abs(P.y - live.root.position.y) < 1.5) g.prompts.offer({ label: 'Pitch to the box', dist: d * 0.7, act: () => this.start(live.yard) });
     // A bell on the hour, as in every school, also when nobody is in it.
-    const h = Math.floor(chicagoHour(g.stage.conditions.time)); if (this.bell >= 0 && h !== this.bell && h > 7 && h < 16) for (let i = 0; i < 26; i++) audio.tone(1180 + (i % 2) * 60, 0.07 * audio.near(live.F.x(0, 0), live.F.z(0, 0), 110), 0.09, 'square', i * 0.07, 0.004); this.bell = h;
+    const h = Math.floor(chicagoHour(g.truth.time)); if (this.bell >= 0 && h !== this.bell && h > 7 && h < 16) for (let i = 0; i < 26; i++) audio.tone(1180 + (i % 2) * 60, 0.07 * audio.near(live.F.x(0, 0), live.F.z(0, 0), 110), 0.09, 'square', i * 0.07, 0.004); this.bell = h;
     if (dt > 0 && !this.on) live.people.update(g.stage.camera.position);
   }
 

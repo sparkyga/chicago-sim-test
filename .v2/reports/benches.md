@@ -56,5 +56,5 @@ NUMBERS
 
 ## What others must know
 
-- Small additions to shared files: `benchAt` and `manner` in `landmarks/benches.ts`, `HALTS` and `KEPT` in `street/closed.ts`, `guests` in `street/life.ts` (a vehicle that somebody else drives), `wear` in `game/locals.ts`, `quiet` in `game/game.ts`, `U.uFlock` in `render/materials.ts` and `glsl.ts`.
+- Small additions to shared files: `benchAt` and `manner` in `landmarks/benches.ts`, `HALTS` and `KEPT` in `street/closed.ts`, `visitors` in `street/life.ts` (a vehicle that somebody else drives), `wear` in `game/locals.ts`, `quiet` in `game/game.ts`, `U.uFlock` in `render/materials.ts` and `glsl.ts`.
 - `.v2/tools/benches-film.cjs` makes a contact sheet of any of them from the seat: `node .v2/tools/benches-film.cjs out.png hat --time night --every 3`, with `--phone`, `--third`, `--hud`, `--life 1`.

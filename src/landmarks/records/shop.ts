@@ -100,7 +100,10 @@ export class Shop {
     S.ball(CLOCK.x - 0.005, CLOCK.v, at(CLOCK.u), 0.012, 0.004, 0.004, 5, 0x8a8f92, M.METAL);
     const V = new Shape(); V.tube([[0.02, 0, 0], [0.028, -0.03, 0.017], [0.026, -0.10, 0.02], [0.02, -0.17, 0.0], [0.026, -0.10, -0.02], [0.028, -0.03, -0.017], [0.02, 0, 0]], [0.004, 0.005, 0.006, 0.006, 0.006, 0.005, 0.004], 5, 0x5a3322); V.cylZ(0.03, -0.17, 0, 0.02, 0.006, 12, 0xc9a24a, M.METAL); const watch = solid(V); watch.position.set(CLOCK.x, CLOCK.v, at(CLOCK.u)); watch.visible = this.clock === 2;
     // ---- all of it
-    B.block([[-0.02, -W / 2], [D + 0.02, -W / 2], [D + 0.02, W / 2], [-0.02, W / 2]], down, H); B.block([[-0.02, -W / 2 - 0.12], [D + 0.22, -W / 2 - 0.12], [D + 0.22, W / 2 + 0.12], [-0.02, W / 2 + 0.12]], 3.42, H);
+    const wall = (x0: number, z0: number, x1: number, z1: number, y0: number, y1: number) => B.block([[x0, z0], [x1, z0], [x1, z1], [x0, z1]], y0, y1);
+    wall(D - 0.2, -W / 2, D + 0.02, W / 2, down, H); wall(0, W / 2 - 0.14, D, W / 2, down, H); wall(0, -W / 2, D, -W / 2 + 0.14, down, H); wall(-0.02, -W / 2, D, W / 2, 2.84, H); wall(-0.02, -W / 2, D, W / 2, down, 0.01);
+    wall(D - 0.8, at(3.16), D - 0.2, at(0.3), 0, 1.4); wall(COUNTER.x0, at(COUNTER.u1), COUNTER.x1, at(COUNTER.u0), 0, COUNTER.v); B.block([[-0.02, -W / 2 - 0.12], [D + 0.22, -W / 2 - 0.12], [D + 0.22, W / 2 + 0.12], [-0.02, W / 2 + 0.12]], 3.42, H);
+    B.post(MAX.x, at(MAX.u), 0.27, 0, 1.8); // nobody gets in there, but if somebody does they do not walk through her
     const window = pressing(list.length ? list : [{ n: 1, what: 'sleeve', at: new THREE.Matrix4().makeScale(0, 0, 0) }]), see = new THREE.Mesh(geometry(pane.done()), PANE); see.renderOrder = 3;
     const spare = pressing([{ n: 8, what: 'record', at: new THREE.Matrix4().makeTranslation(PLATE.x, PLATE.v, at(PLATE.u)), spin: true }]); spare.mesh.visible = this.clock === 2;
     const [rx, , rz] = B.world(D / 2, 0, 0), extra: THREE.Object3D[] = [art.mesh(0.25), see, window.mesh, clock, watch, spare.mesh];
@@ -110,7 +113,7 @@ export class Shop {
       extra, rooms: [{ x: rx, z: rz, a: -PI / 2, hx: D / 2 - 0.08, hz: W / 2 - 0.08, y0: B.y - 0.05, y1: B.y + 2.82, color: 0xffdca4, level: 0.72, keep: 0.42 }],
       update: (dt, dist) => {
         if (dist > 70) return;
-        if ((far -= dt) < 0 && clock.visible) { far = 0.25; const h = chicagoHour(g.stage.conditions.time), s = (g.stage.conditions.time.getTime() / 1000) % 60; [(h / 12) % 1, h % 1, Math.floor(s) / 60].forEach((k, i) => { hands.children[i].rotation.x = k * PI * 2; }); }
+        if ((far -= dt) < 0 && clock.visible) { far = 0.25; const h = chicagoHour(g.truth.time), s = (g.truth.time.getTime() / 1000) % 60; [(h / 12) % 1, h % 1, Math.floor(s) / 60].forEach((k, i) => { hands.children[i].rotation.x = k * PI * 2; }); }
         if (this.spins()) { seen.platter.uTurn.value -= dt * 3.4907; if (g.quests.has('records')) seen.looks.uTurn.value -= dt * 3.4907; }
       },
       dispose: () => { if (this.scene === seen) this.scene = null; },

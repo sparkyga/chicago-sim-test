@@ -2,6 +2,7 @@ import { M } from '../../game/art';
 import type { Game } from '../../game/game';
 import type { Shape } from '../../world/build/shape';
 import { aim, barrier, barRail, bent, claim, davit, drum, edges, fascia, gate, girder, joists, laced, long, nameplate, over, parapet, pave, piles, pipeRail, plate, pony, portal, rackLeaf, skin, spot, strut, sweep, top, trace, turn, wallPier, weeds, type Leaf, type Way } from './crossings';
+import { basculeFar, bascules } from './bascule';
 import { box, clear, group, SERIF, write, type Kit, type Place } from './kit';
 import { bar, stage, type XZ } from './roofs';
 import { hollow, leaves } from '../gap/leaves';
@@ -52,7 +53,7 @@ const ARCH = { mid: 58.5, half: 32, rise: 16.6, o: [-9.35, 9.2], r: 0.68 };
 const hoop = (s: number) => ARCH.rise * (1 - ((s - ARCH.mid) / ARCH.half) ** 2);
 function damenArches(S: Shape) {
   const w = WAY.damen; aim(S, w);
-  for (const o of ARCH.o) S.tube(Array.from({ length: 27 }, (_, i) => { const s = ARCH.mid - ARCH.half - 1.5 + ((ARCH.half * 2 + 3) * i) / 26; return [s, top(w, ARCH.mid) + hoop(s), o]; }), Array(27).fill(ARCH.r), 12, RED, SHINE, false);
+  for (const o of ARCH.o) S.tube(Array.from({ length: 23 }, (_, i) => { const s = ARCH.mid - ARCH.half - 1.5 + ((ARCH.half * 2 + 3) * i) / 22; return [s, top(w, ARCH.mid) + hoop(s), o]; }), Array(23).fill(ARCH.r), 10, RED, SHINE, false);
   // The brick stack of the power house on the north bank.
   S.at(-2352.6, 4.2, -961.5, 0); stage(S, 0, 0, 0, 20, 3.3, 3.1, 8, 0x8a5a46, M.BRICK, { turn: Math.PI / 8 }); stage(S, 0, 0, 20, 20.7, 3.5, 3.3, 8, 0xb0a48e, CUT, { turn: Math.PI / 8, cap: true }); S.cyl(0, 0, 20.6, 50, 2.35, 1.55, 18, 0x97604a, M.BRICK, false); S.cyl(0, 0, 49.2, 50.3, 1.75, 1.8, 18, 0x7d4d3c, M.BRICK); S.cyl(0, 0, 50.31, 50.33, 1.3, 1.3, 14, 0x1c1a19);
 }
@@ -356,13 +357,14 @@ function bloomingdale(k: Kit) {
   piles(k, -1137, 486.8, 1.6, 2.4, 5); piles(k, -1127.4, 494.1, 1.1, 2.1, 9);
 }
 
-/** Everything that shows from far away: arches, pylons, the swing bridge, the stack by Damen Avenue. */
-export function riverMarks(S: Shape) { damenArches(S); northCables(S); halstedArches(S); swingTruss(S); }
+/** Everything that shows from far away: arches, pylons, the bridges of the railroads. */
+export function riverMarks(S: Shape) { damenArches(S); northCables(S); halstedArches(S); swingTruss(S); basculeFar(S); }
 
 /** Where the lamps on the crossings throw their light: metres along, then across. */
 const LIGHT: [string, number[], number[]][] = [['damen', [6, 52, 98], [-6.4]], ['damen', [29, 75], [6.8]], ['north', [14, 59.2, 104.4], [-8]], ['north', [36.6, 81.8, 127], [7]], ['ashland', [24.4, 99.4], [-9.4, -14, 9.4, 14]], ['fullerton', [16, 60], [-6.6]], ['fullerton', [38, 82], [7.8]], ['diversey', [14, 54], [-4.9]], ['diversey', [34, 72], [4.3]], ['swing', [56.6], [3]], ['east', [22, 66], [-6, 4.8]]];
 /** Register the crossings. */
 export function crossings(g: Game) {
+  bascules(g);
   hollow(g, WAY.cortland); span(g).way = WAY.cortland;
   for (const n of Object.keys(WAY)) claim(g, WAY[n], n === 'diversey' ? { to: 78 } : {}); // a footbridge joins Diversey at its east end
   // The road over each is a site of its own, so that no frame has to build it all.

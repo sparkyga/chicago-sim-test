@@ -32,7 +32,7 @@ export class StreetLife {
   readonly onNet: ((n: Net) => void)[] = [];
   traffic: Traffic | null = null;
   /** Vehicles that somebody else drives, such as a bus in a show: drawn with all others, and nothing more. Their `track` is -1. */
-  readonly guests: Car[] = [];
+  readonly visitors: Car[] = [];
   walkers: Walkers | null = null;
   private fleet: Fleet | null = null;
   private names: NameSigns | null = null;
@@ -66,6 +66,8 @@ export class StreetLife {
   /** People there should be on foot right now. */
   private get few() { return Math.floor(this.crowd * this.mood + this.luck); }
   private you: You = { x: 0, y: 0, z: 0, r: 0.34 };
+  /** People of other modules who walk about: whoever drives stops for them, whoever is on foot goes around them. Add a list of your own once and keep it up to date. */
+  readonly guests: { x: number; y: number; z: number; vx: number; vz: number; r: number }[][] = [];
   /** Milliseconds spent in the last update. */
   ms = 0;
 
@@ -97,7 +99,7 @@ export class StreetLife {
     const t0 = performance.now(), P = g.player, life = g.settings.life;
     this.names?.update();
     fleet.root.visible = F.people.root.visible = life > 0;
-    if (!life) { if (this.level) { T.clear(); F.clear(); this.boxes.clear(); this.solids(); } this.level = 0; if (this.guests.length) { fleet.root.visible = true; fleet.draw(this.guests, g.stage.camera, () => 1); } return; }
+    if (!life) { if (this.level) { T.clear(); F.clear(); this.boxes.clear(); this.solids(); } this.level = 0; if (this.visitors.length) { fleet.root.visible = true; fleet.draw(this.visitors, g.stage.camera, () => 1); } return; }
     if (!g.settled) { this.last = [1e9, 1e9]; return; }
     const jump = Math.hypot(P.x - this.last[0], P.z - this.last[1]) > 70, changed = life !== this.level || jump;
     this.last = [P.x, P.z];
@@ -111,6 +113,7 @@ export class StreetLife {
     if (changed) { this.trim(true); while (F.strolling > this.few) F.remove(F.all[F.all.length - 1]); this.fill(); }
     const v = g.garage.riding ? g.garage.def! : null, you = this.you;
     you.x = P.x; you.y = P.y; you.z = P.z; you.r = v && v.kind !== 'pack' ? v.r + 0.3 : 0.34;
+    F.guests = this.guests;
     if (dt > 0) {
       this.soften(this.bodies); // nobody bumps into himself
       this.gather();
@@ -122,7 +125,7 @@ export class StreetLife {
     this.solids();
     F.draw(g.stage.camera.position, you);
     const R = this.reach + EDGE, F1 = this.wide + EDGE, x = P.x, z = P.z;
-    fleet.draw(this.guests.length ? [...T.cars, ...this.guests] : T.cars, g.stage.camera, (c) => c.track < 0 ? 1 : Math.max(0.01, Math.min(T.whole(c), ((c.far ? F1 : R) - Math.hypot(c.x - x, c.z - z)) / 34)));
+    fleet.draw(this.visitors.length ? [...T.cars, ...this.visitors] : T.cars, g.stage.camera, (c) => c.track < 0 ? 1 : Math.max(0.01, Math.min(T.whole(c), ((c.far ? F1 : R) - Math.hypot(c.x - x, c.z - z)) / 34)));
     this.ms = performance.now() - t0;
   }
 
@@ -219,7 +222,7 @@ export class StreetLife {
     }
     W.walk.length = W.sum.length = n;
     const awake = h < 5 ? 0.12 : h < 7 ? 0.5 : h < 21 ? 1 : h < 23 ? 0.6 : 0.35, frost = w && w.temp < 25 ? 0.6 : 1;
-    this.crowd = (1.6 * Math.min(1, local / 90) + 19 * (1 - Math.exp(-Math.max(0, local - 55) / 800))) * (1 + (FAR - near) / near * 0.8) * awake * frost * (1 - 0.55 * C.rain) * (1 - 0.5 * C.snow) * (1 + 1.6 * this.game) * this.share;
+    this.crowd = (1.6 * Math.min(1, local / 90) + 11 * (1 - Math.exp(-Math.max(0, local - 55) / 800))) * (1 + (FAR - near) / near * 0.8) * awake * frost * (1 - 0.55 * C.rain) * (1 - 0.5 * C.snow) * (1 + 1.6 * this.game) * this.share;
     const F2 = this.walkers!, calls: { b: BusStop; hx: number; hz: number }[] = [];
     F2.cold = this.cold; F2.around = W.walk;
     F2.mild = !this.cold && C.rain < 0.1 && h > 7 && h < 22; F2.open = h > 8 && h < 22;
@@ -371,6 +374,7 @@ export class StreetLife {
     }
     if (G.walking || v?.def.kind === 'pack') put(P.x, P.y, P.z, 0.36, P.vx, P.vz, true);
     for (const l of [BARS, HALTS]) for (const [x, y, z, r] of l) put(x, y, z, r, 0, 0, false);
+    for (const l of this.guests) for (const q of l) put(q.x, q.y, q.z, q.r, q.vx, q.vz, false);
     for (const o of IN_THE_WAY) if (o.v && o.v > 0.2 && Math.abs(o.x - P.x) < 120 && Math.abs(o.z - P.z) < 120) put(o.x, o.y ?? P.y, o.z, 0.5, Math.cos(o.a ?? 0) * o.v, -Math.sin(o.a ?? 0) * o.v, false);
     for (const w of this.walkers!.all) if (this.walkers!.crossing(w)) put(w.p.x, w.p.y, w.p.z, 0.3, w.vx, w.vz, false);
   }
@@ -388,7 +392,7 @@ export class StreetLife {
   private solids() {
     const M = this.g.world.collision.moving, P = this.g.player;
     this.soften(this.solid);
-    for (const c of this.guests.length ? [...this.traffic!.cars, ...this.guests] : this.traffic!.cars) {
+    for (const c of this.visitors.length ? [...this.traffic!.cars, ...this.visitors] : this.traffic!.cars) {
       if (Math.abs(c.x - P.x) > 26 || Math.abs(c.z - P.z) > 26) continue;
       let b = this.boxes.get(c);
       if (!b) { if (this.boxes.size > 80) this.boxes.clear(); this.boxes.set(c, (b = box())); }

@@ -18,7 +18,7 @@ export function bus(s: Stage): Play {
   /** Another car where it wants to go. */
   const blocked = (dir: number) => (S?.traffic?.cars ?? []).some((q) => { const dx = q.x - s.x, dz = q.z - s.z, f = -Math.sin(s.yaw) * dx - Math.cos(s.yaw) * dz, w = Math.cos(s.yaw) * dx - Math.sin(s.yaw) * dz, d = (w - last) * dir; return Math.abs(f - out(last + dir * 8, false)) < 1.9 && d > 0 && d < 6.2 + q.len / 2 + 2.5 + Math.abs(v) * 0.7; });
   const P = { length: 60, gift: 42.5, step(t: number, dt: number) {
-    if (S && !S.guests.includes(c)) S.guests.push(c);
+    if (S && !S.visitors.includes(c)) S.visitors.push(c);
     const want = track(WAY, k + dt) - last, stop = Math.abs(want) > 1e-3 && blocked(Math.sign(want)); wait += ((stop ? 0 : 1) - wait) * min(1, dt * 3); if (dt > 0) { const d = dt * wait; k += d; P.length += dt - d; P.gift += dt - d; }
     const w = track(WAY, k), was = v; v = (w - last) / dt; last = w; c.v = v; c.spin += v * dt; const [x, z] = place(w); c.hx = -Math.sin(c.yaw); c.hz = -Math.cos(c.yaw);
     c.brake = v < was - 0.4 * dt || Math.abs(v) < 0.05 ? 1 : 0; c.blink = k > 3.6 && k < 8.8 ? 1 : (k > 16.6 && k < 19) || (k > 43.4 && k < 47) ? -1 : 0;
@@ -35,6 +35,6 @@ export function bus(s: Stage): Play {
     // Hurt.
     at(44.5, (l) => { air(l, 2.2, 1500); audio.tone(262, 0.035 * l, 1.5, 'triangle', 0.1, 0.15, 165); });
     void max; void t;
-  }, dispose() { const l = S?.guests, i = l?.indexOf(c) ?? -1; if (i >= 0) l!.splice(i, 1); for (const b of bars) { const j = HALTS.indexOf(b); if (j >= 0) HALTS.splice(j, 1); } } };
+  }, dispose() { const l = S?.visitors, i = l?.indexOf(c) ?? -1; if (i >= 0) l!.splice(i, 1); for (const b of bars) { const j = HALTS.indexOf(b); if (j >= 0) HALTS.splice(j, 1); } } };
   return P;
 }

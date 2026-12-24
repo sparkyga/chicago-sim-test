@@ -184,7 +184,7 @@ class Hands {
     this.mesh = new THREE.Mesh(G, PROP); this.mesh.frustumCulled = false;
   }
   update(g: Game) {
-    const h = chicagoHour(g.stage.conditions.time), m = Math.floor(h * 60);
+    const h = chicagoHour(g.truth.time), m = Math.floor(h * 60);
     if (m === this.at) return;
     this.at = m;
     [CLOCK, SMALL].forEach((k, i) => [[(h % 12) / 12, 0.5, 0.055], [h % 1, 0.78, 0.036]].forEach(([t, l, w], j) => {

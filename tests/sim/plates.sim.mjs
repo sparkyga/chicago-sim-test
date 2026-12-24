@@ -12,7 +12,7 @@ import { U } from '../../src/render/materials';
 
 const t = suite('plates'), only = process.env.SIM_ONLY?.split(','), full = !!process.env.SIM_FULL, some = (l) => (l.length ? `: ${l.slice(0, 6).join('; ')}${l.length > 6 ? ` and ${l.length - 6} more` : ''}` : '');
 const s = await boot({ radius: 170, settings: { life: 1 } }), { game: G, world: W, player: P, stage, conditions: K, store, said } = s, list = NOOKS.filter((n) => !only || only.includes(n.id)), { sin, cos, hypot, abs } = Math, DT = 1 / 30, wrap = (a) => Math.atan2(sin(a), cos(a));
-const cast = () => G.locals.people.all.filter((p) => p.keen), people = () => cast().length, guests = () => G.animals?.guests.length ?? 0, extra = () => stage.scene.children.filter((o) => /^bench-/.test(o.name)).length, buses = () => G.street?.guests.length ?? 0;
+const cast = () => G.locals.people.all.filter((p) => p.keen), people = () => cast().length, guests = () => G.animals?.guests.length ?? 0, extra = () => stage.scene.children.filter((o) => /^bench-/.test(o.name)).length, buses = () => G.street?.visitors.length ?? 0;
 const clean = () => [people() !== base[0] && `${people() - base[0]} people`, guests() !== base[1] && 'animals', extra() && 'things in the scene', buses() && 'a bus', HALTS.length && 'a barrier for cars', manner.upright && 'a straight back', U.uFlock.value.x > 0 && 'the shadow of a flock', document.querySelector?.('.brassplate') && 'a plate on the screen'].filter(Boolean);
 let base = [0, 0];
 const near = async (n) => { if (G.act) { G.leaveAct(); s.run(0.2, null, DT); } await s.put(n.x - sin(n.yaw) * 0.95, n.z - cos(n.yaw) * 0.95, n.yaw); P.pitch = -0.05; s.run(0.9, null, DT); base = [people(), guests()]; };
@@ -65,8 +65,8 @@ if (!only) {
       for (const way of ['up', 'away']) {
         if (!full && way === 'up' && (T + 30) % 2 < 1) continue; // getting up takes the time of the whole show
         delete store.data.counts[`bench:${n.id}`]; await near(n); if (!sit(n)) { again.push(`${n.id} after ${T}`); continue; }
-        until(T); const gift = playing.now?.play.gift ?? 0;
-        if (way === 'up') { s.tap('KeyE'); s.run(2, () => !G.act, DT); if (G.act) bad.push(`${n.id} at ${T}: cannot get up`); s.run(130, () => !playing.now, DT); if (T < gift - 3 && store.data.counts[`bench:${n.id}`]) gave.push(`${n.id} at ${T}`); } else { G.goTo(-1880, -640); s.frame(DT); s.frame(DT); }
+        until(T); const play = playing.now?.play; // when it counts is settled on the way: a basket is taken, or it is not
+        if (way === 'up') { s.tap('KeyE'); s.run(2, () => !G.act, DT); if (G.act) bad.push(`${n.id} at ${T}: cannot get up`); s.run(130, () => !playing.now, DT); if (play && T < play.gift - 3 && store.data.counts[`bench:${n.id}`]) gave.push(`${n.id} at ${T}`); } else { G.goTo(-1880, -640); s.frame(DT); s.frame(DT); }
         const c = clean(); if (way === 'away' ? c.length && (P.x = -1880) : c.length) { s.frame(DT); const d = clean(); if (d.length) bad.push(`${n.id}, ${way} at ${T}: ${d.join(', ')}`); }
       }
     }
