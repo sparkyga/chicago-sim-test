@@ -71,19 +71,19 @@ export function lot(g: Game, hire: () => void) {
   g.locals.add({
     id: 'cleo', name: 'Cleo', job: 'director', x: c.x, z: c.z, yaw: yaw(1, -0.15), does: directing, when: here, folk: { skin: 0xd9a27c, hair: 0x2a1c18, top: 0xf0e7d2, low: 0x5a4632, accent: 0x7a2a34, wear: WEAR.vest | WEAR.longHair },
     lines: [
-      (q) => (dark(q) ? 'Night for day. Nobody will know.' : snowy(q) ? 'It snows in Africa too, if I say so.' : 'We are making pictures. Mostly of people falling down.'),
+      (q) => (dark(q) ? 'Night for day. Nobody will know.' : snowy(q) ? 'It snows in Africa too, if I say so.' : 'We’re making pictures. Mostly of people falling down.'),
       'A lion was hunted on this lot in 1909. The picture was set in Africa. People wrote letters.',
       'I had a star once. They wanted a chair.',
       'The houses are real. From here.',
-      'Falling is easy. It is stopping that looks bad.',
+      'Falling is easy. It’s stopping that looks bad.',
     ],
     then: () => hire(),
   }, {
     id: 'lem', name: 'Lem', job: 'camera operator', x: l.x, z: l.z, yaw: yaw(1, 0.04), does: turning, when: here, folk: { skin: 0x704327, hair: 0x1f1a19, top: 0x8c8f95, low: 0x2b2d31, accent: 0x57534b, wear: WEAR.vest | WEAR.cap },
-    lines: ['Two turns a second. I hum, that is how I know.', 'If I turn slower, you run faster. That is the whole art.', 'The studio was right across Byron Street, from 1907. Then the sun moved to California and they went after it.', 'There is film in it today. I looked.'],
+    lines: ['Two turns a second. I hum, that’s how I know.', 'If I turn slower, you run faster. That’s the whole art.', 'The studio was right across Byron Street, from 1907. Then the sun moved to California and they went after it.', 'There’s film in it today. I looked.'],
   }, {
     id: 'otto', name: 'Otto', job: 'carpenter', x: o.x, z: o.z, y: LOT.y, yaw: yaw(-1, 0), mode: 'sit', seat: 0.44, scale: 1.09, does: eating, when: here, folk: { skin: 0xe3ad88, hair: 0xa9a7a3, top: 0x8c8f95, low: 0x26282b, accent: 0xe9e4d6, wear: WEAR.apron | WEAR.cap },
-    lines: ['Lunch.', 'I built the front. Nobody asked for a back.', 'I have never hit anybody with a plank. I would have noticed.', 'It is only nailed at the bottom. They want it that way.'],
+    lines: ['Lunch.', 'I built the front. Nobody asked for a back.', 'I’ve never hit anybody with a plank. I’d have noticed.', 'It’s only nailed at the bottom. They want it that way.'],
   });
   return { mend, near: () => here() };
 }

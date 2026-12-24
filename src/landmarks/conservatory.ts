@@ -39,10 +39,10 @@ export function conservatory(g: Game) {
     id: 'conservatory-gardener', name: 'Odalys', job: 'gardener', x: gx, y: F, z: gz, yaw: yaw(Math.PI), does: 'leaves', scale: 0.97,
     folk: { skin: 0x9a6038, hair: 0x1f1a19, top: 0x6d7d5e, low: 0x55524a, accent: 0x8f7a55, wear: WEAR.apron | WEAR.longHair },
     lines: [
-      'Come in, it is warm. It is warm in January too, that is the whole idea.',
+      'Come in, it’s warm. It’s warm in January too, that’s the whole idea.',
       'Five of the plants have a label. Read those and you know more than most visitors.',
       'The big fig by the door is from 1891. It has outlasted every gardener here. So far.',
-      (q) => ({ spring: 'Tulips in the show house now. They peak for about nine days. I have counted.', summer: 'Petunias in the show house. The easy months. Everything grows, including the to-do list.', autumn: 'Mums in the show house. They need twelve hours of dark to flower, so do not leave a light on.', winter: 'Poinsettias in the show house. People ask if they are poisonous. Mostly they taste terrible.' })[seasonOf(q.stage.conditions.time)],
+      (q) => ({ spring: 'Tulips in the show house now. They peak for about nine days. I’ve counted.', summer: 'Petunias in the show house. The easy months. Everything grows, including the to-do list.', autumn: 'Mums in the show house. They need twelve hours of dark to flower, so don’t leave a light on.', winter: 'Poinsettias in the show house. People ask if they’re poisonous. Mostly they taste terrible.' })[seasonOf(q.stage.conditions.time)],
       'The fern room is a few steps down. Mind them, they never quite dry.',
       'The glass runs all the way around, and somebody has to wash it. I know who.',
     ],

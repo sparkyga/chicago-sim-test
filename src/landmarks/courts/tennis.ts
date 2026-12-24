@@ -404,7 +404,7 @@ export class Tennis {
   /** Three easy balls from a coach: when to let go, where to aim, how hard. She lets each one land and says what she thinks. */
   private teach(n: number) {
     const { hud } = this.g, S = hud.how('Space', 'the big button');
-    this.coachs(['', `Hold ${S} when it comes. Let go when the white ring meets the gold one.`, `Good. Hold it again, and ${hud.how('A or D as well', 'push the stick to one side')}. That is where it goes.`, 'Now with the whole arm. Half a second of holding is a full swing. So run first, then hold.', 'That is all of it. The rest is running. Your serve.'][n]);
+    this.coachs(['', `Hold ${S} when it comes. Let go when the white ring meets the gold one.`, `Good. Hold it again, and ${hud.how('A or D as well', 'push the stick to one side')}. That’s where it goes.`, 'Now with the whole arm. Half a second of holding is a full swing. So run first, then hold.', 'That’s all of it. The rest is running. Your serve.'][n]);
   }
   private coachs(line: string) { this.g.hud.line((this.yard && this.regular(this.yard)?.name) || 'Dana', line, 6); }
   /** Which ball of the lesson it is; 0 is none. What the coach says stands at the upper edge meanwhile, clear of the player. */
@@ -543,7 +543,7 @@ export class Tennis {
     card(g).show({
       title: h ? `Against ${h.name}` : y.kind === 'tennis' ? 'Tennis' : 'Pickleball', big: `${a}-${b}`, medal: won ? j.medal : 0,
       note: won ? (n === 1 ? 'You win' : `${n} wins in a row${j.record && n > 1 ? ', a new best' : ''}`) : was > 1 ? `That ends a run of ${was}` : 'Not this time', good: won, next: j.next,
-      facts: [['Longest point', r.longest === 1 ? '1 stroke' : `${r.longest} strokes`], ['Best run', String(g.games.best(id) ?? 0)]], ...(h ? { who: h.name, says: up ? `You are too good for me. Try ${up.name}, ${up.place}.` : pick(won ? h.won : h.lost, a * 3 + b) } : {}),
+      facts: [['Longest point', r.longest === 1 ? '1 stroke' : `${r.longest} strokes`], ['Best run', String(g.games.best(id) ?? 0)]], ...(h ? { who: h.name, says: up ? `You’re too good for me. Try ${up.name}, ${up.place}.` : pick(won ? h.won : h.lost, a * 3 + b) } : {}),
     }, 12);
     this.note = won ? `${a}-${b}, you win` : `${a}-${b}`;
     (won ? this.me : y.mate.body).feel('fist');

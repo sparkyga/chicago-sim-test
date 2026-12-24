@@ -16,7 +16,7 @@ import { ITEMS, Things, type Item } from './things';
 export const EDDIE: Voice = { hz: 118, rough: 0.35, quick: 0.86 };
 const SAVED = new Set<Item>(['kitchen', 'piano', 'bar', 'plank', 'recliner', 'ironing', 'stroller']), SHOW = ITEMS.filter((k) => !SAVED.has(k));
 /** What Eddie says when somebody comes again. */
-export const AGAIN = ['You again. Good. Hold this.', 'The ironing board is from her mother.', 'Somebody parked in it once. In 2011. We do not say the name.', 'It is always this evening. I checked.', 'My wife knows. She sits over there.', 'Same time tomorrow? It is a figure of speech.'];
+export const AGAIN = ['You again. Good. Hold this.', 'The ironing board is from her mother.', 'Somebody parked in it once. In 2011. We don’t say the name.', 'It’s always this evening. I checked.', 'My wife knows. She sits over there.', 'Same time tomorrow? It’s a figure of speech.'];
 const MONTH = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', month: 'numeric' }), USUAL = [26, 29, 39, 50, 61, 71, 76, 75, 67, 55, 42, 31];
 export const month = (g: Game) => Number(MONTH.format(g.truth.time));
 /** Does the other season mean winter? In the warm months, when no snow lies. */
@@ -63,9 +63,9 @@ export class Evening {
     ];
     if (!this.first) return [...all, [T.hello + 1, () => { const i = (this.visits - 1) % AGAIN.length; this.eddie(AGAIN[i]); if (i === 4) { const wife = this.cast.of('cardsL'); wife.h.wave(); this.cast.stare(true, [wife]); } if (i === 0) this.serve(Math.random() < 0.5 ? 'burger' : 'hotdog'); }], [T.hello + 5.2, () => { this.cast.stare(false); if (!this.given) this.serve(Math.random() < 0.5 ? 'burger' : 'hotdog'); }]];
     return [...all,
-      s(T.hello, 'You are the one who put the chair back.'),
-      ...(w ? [s(T.shovel, 'I shoveled this spot on the second of January.'), s(T.shovel + 3.8, 'In July I miss it. Do not tell my wife.'), s(T.ice, 'Under the grass was the street. Under the street was ice, and under the ice was January.')] : [s(T.shovel, 'I shoveled this spot on the second of January.'), s(T.shovel + 3.8, 'My wife said, Eddie, that is enough. I did not think so.'), s(T.ice, 'Under the snow was ice. Under the ice was the street.'), s(T.ice + 4.3, 'Under the street was grass, and under the grass was July.')]),
-      s(T.city, 'We do not tell the city. They would put a meter on it.'),
+      s(T.hello, 'You’re the one who put the chair back.'),
+      ...(w ? [s(T.shovel, 'I shoveled this spot on the second of January.'), s(T.shovel + 3.8, 'In July I miss it. Don’t tell my wife.'), s(T.ice, 'Under the grass was the street. Under the street was ice, and under the ice was January.')] : [s(T.shovel, 'I shoveled this spot on the second of January.'), s(T.shovel + 3.8, 'My wife said, Eddie, that’s enough. I didn’t think so.'), s(T.ice, 'Under the snow was ice. Under the ice was the street.'), s(T.ice + 4.3, 'Under the street was grass, and under the grass was July.')]),
+      s(T.city, 'We don’t tell the city. They would put a meter on it.'),
       [T.food, () => { void this.menu(); }],
     ];
   }

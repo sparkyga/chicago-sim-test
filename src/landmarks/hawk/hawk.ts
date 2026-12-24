@@ -52,7 +52,7 @@ const BENCH: Record<Tip, readonly string[]> = {
   deep: ['Back up. This one eats well.', 'Way back. No, farther. There.'], short: ['Come in a little. More. There.', 'Small swing, this one. Come in.'],
 };
 const ANY = ['Somebody new at the plate.', 'Next one up. Look alive.', 'That one has never missed. That one has never hit it far, either.'], THIRD = ['Runner on third.', 'Runner on third. If you have it, throw it home.'];
-const PLAIN = ['Next one up.', 'Here comes another one.', 'Somebody is on deck. Now somebody is up.'], THEIRS = ['Visitors.', 'For the visitors.', 'That is the visitors.'];
+const PLAIN = ['Next one up.', 'Here comes another one.', 'Somebody is on deck. Now somebody is up.'], THEIRS = ['Visitors.', 'For the visitors.', 'That’s the visitors.'];
 /** Words for how one got it. */
 const SAY = { fly: 'On the fly', hop: 'After one hop', pick: 'Picked up' } as const, HOW: Partial<Record<Doing, string>> = { dive: 'Flat out', leap: 'Off the ground', stretch: 'At full stretch', fish: 'From under a car' };
 
@@ -128,7 +128,7 @@ export class Hawk {
     this.deal();
     if (how < 3) {
       g.store.data.counts['how:hawk'] = how + 1; g.store.touch();
-      g.hud.say(how === 0 ? g.hud.how('Get under the ring before it closes. Space reaches farther.', 'Get under the ring before it closes. Reach stretches farther.') : how === 1 ? (p.park ? 'You can see the bat. Go when it swings, not when the ring comes.' : 'The people up at the rail see it first. Go where they run.') : p.park ? 'Listen to the bench. It has seen all of them before.' : 'Listen to the radio. It knows who is up, and it is never wrong.', 6);
+      g.hud.say(how === 0 ? g.hud.how('Get under the ring before it closes. Space reaches farther.', 'Get under the ring before it closes. Reach stretches farther.') : how === 1 ? (p.park ? 'You can see the bat. Go when it swings, not when the ring comes.' : 'The people up at the rail see it first. Go where they run.') : p.park ? 'Listen to the bench. It has seen all of them before.' : 'Listen to the radio. It knows who is up, and it’s never wrong.', 6);
     }
     if (p.park && !g.store.data.counts['how:bare']) { g.store.data.counts['how:bare'] = 1; g.store.touch(); g.hud.say('No gloves here. Nobody has ever had one.', 5); }
     g.act = this.act;
@@ -235,7 +235,7 @@ export class Hawk {
       }
       case 'mate': this.words.at(0, 'Somebody else has it', b!.x, b!.y + 0.9, b!.z, 1.1, 24); audio.hiss(560, 0.9, 0.5 * near, 0.045, 0, 0.001); this.trail.clear(); break;
       case 'lost': this.words.at(0, 'Gone', b!.x, b!.y + 1.2, b!.z, 1.1, 24); this.trail.clear(); break;
-      case 'chant': this.words.clear(0); if ((g.store.data.counts['how:back'] ?? 0) < 2) { g.store.data.counts['how:back'] = (g.store.data.counts['how:back'] ?? 0) + 1; g.store.touch(); const who = this.place.park ? 'Runner on third.' : 'It is the visitors\'.'; g.hud.say(g.hud.how(`${who} Hold Space, let go when the ring closes.`, `${who} Hold the button, let go when the ring closes.`), 5); } break;
+      case 'chant': this.words.clear(0); if ((g.store.data.counts['how:back'] ?? 0) < 2) { g.store.data.counts['how:back'] = (g.store.data.counts['how:back'] ?? 0) + 1; g.store.touch(); const who = this.place.park ? 'Runner on third.' : 'It’s the visitors\'.'; g.hud.say(g.hud.how(`${who} Hold Space, let go when the ring closes.`, `${who} Hold the button, let go when the ring closes.`), 5); } break;
       case 'thrown': case 'short': audio.hiss(620, 0.6, 0.16, 0.16, 0, 0.04, 'bandpass', 1400); break;
       case 'back': if (this.place.park) { audio.hiss(560, 0.9, 0.3, 0.05); audio.play('cheer', 0.25); audio.play('clap', 0.3); this.words.on(0, 'Out at home, 2', 0.5, 0.32, 1.2, 36); break; }
         audio.play('cheer', 1); audio.play('cheer', 0.7); this.words.on(0, 'Thrown back, 2', 0.5, 0.32, 1.2, 36); if (!g.quests.has('sender')) g.quests.complete('sender'); break;
@@ -463,7 +463,7 @@ export function ballhawk(g: Game) {
   const p = PLACES[0], look = (q: Place): [number, number] => [q.chair[0], q.chair[1]];
   g.games.add({ id: 'hawk', name: 'Ballhawk', say: (n) => `${n} of ${MOST} points`, medals: MEDALS, x: p.chair[0] + 1.4, z: p.chair[1] + 1.2, look: look(p), spots: PLACES.map((q) => ({ name: q.name, x: q.chair[0] + 1.4, z: q.chair[1] + 1.2, look: look(q) })) });
   g.quests.add({ id: 'glovework', name: 'Glove work', what: 'Wait for home runs outside Wrigley Field and catch five on the fly in one round.', xp: 250, x: p.chair[0] + 1.4, z: p.chair[1] + 1.2, look: look(p) },
-    { id: 'sender', name: 'Return to sender', what: 'You threw a visitors’ home run back over the wall. That is how it is done here.', xp: 200, secret: true });
+    { id: 'sender', name: 'Return to sender', what: 'You threw a visitors’ home run back over the wall. That’s how it’s done here.', xp: 200, secret: true });
   const hawk = new Hawk(g);
   for (const q of PLACES) for (const [x, z] of q.felled ?? []) g.world.clearing([[x - 1.2, z - 1.2], [x + 1.2, z - 1.2], [x + 1.2, z + 1.2], [x - 1.2, z + 1.2]], { furniture: false, cars: false });
   for (const q of PLACES) for (const [x, z] of q.signs ?? []) g.world.clearing([[x - 1.5, z - 1.5], [x + 1.5, z - 1.5], [x + 1.5, z + 1.5], [x - 1.5, z + 1.5]], { trees: false, cars: false });

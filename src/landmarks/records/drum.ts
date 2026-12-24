@@ -74,7 +74,7 @@ export function drummer(g: Game, book: Book, glint: Glint) {
     id: 'dez', name: 'Dez', job: 'drummer', x: D.x, z: D.z, yaw: D.yaw, mode: 'sit', seat: 0.42, pose, scale: 1.02,
     folk: { skin: 0x6b4128, hair: 0x221a17, top: 0x4f6b54, low: 0x3a3f4a, accent: 0xc98a3a, wear: WEAR.cap | WEAR.vest },
     lines: [
-      () => (traded() ? 'F sharp. The whole corner is in tune now.' : 'That one is a record. It says tsk. I would trade it for something with more ring.'),
+      () => (traded() ? 'F sharp. The whole corner is in tune now.' : 'That one is a record. It says tsk. I’d trade it for something with more ring.'),
       () => (traded() ? 'People slow down for it. Cars especially.' : 'It has to be round, it has to be metal, and it should have been somewhere.'),
       'The buckets had plaster in them, then pickles. The pickle one has the better tone.',
       () => (traded() ? 'If you find the other three, I can do chords.' : 'I tried a pan lid. Too polite.'),
@@ -123,7 +123,7 @@ export function drummer(g: Game, book: Book, glint: Glint) {
         if (!said && t > T.say) { said = 1; talk(g, 'Dez', 'Give it here.', VOICE, [D.x, D.z]); }
         if (!given && t > T.swap) { swap(); audio.hiss(1800, 1, 0.07, 0.06); ring(0.18, 0.2); }
         if (!tried && t > T.try) { tried = true; ring(1.5, 1.9); sway = 1.4; }
-        if (said === 1 && t > T.word) { said = 2; talk(g, 'Dez', 'That is an F sharp. Have you got any more potholes?', VOICE, [D.x, D.z]); }
+        if (said === 1 && t > T.word) { said = 2; talk(g, 'Dez', 'That’s an F sharp. Have you got any more potholes?', VOICE, [D.x, D.z]); }
         if (g.input.hit('KeyE')) { g.input.eat('KeyE'); end(false); if (g.act === act) g.act = null; return; }
         if (t > T.over) { end(true); const v = here(0.98, 0.98, 0.02); g.act = null; takeRecord(g, book, { n: 7, lies: new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(0.5, D.yaw - PI / 2 + PI, 0, 'YXZ')).setPosition(v), from: { x: here(1.5, 0, 0.02).x, z: here(1.5, 0, 0.02).z }, dust: 0.3, color: 0xcfc4b0 }); }
       },

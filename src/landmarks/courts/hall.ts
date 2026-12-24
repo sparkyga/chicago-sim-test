@@ -114,10 +114,10 @@ export function hall(g: Game, open: (q: Group, p: Place) => { meshes: THREE.Mesh
     id: 'dev', name: 'Dev', job: 'night nurse', x: dx, z: dz, y, yaw: mid.yaw(1) + 0.9, hours: [6, 24], when: () => g.sites.live.has('courts:hall'), // not before there is a floor
     folk: { skin: 0x8a5a3a, hair: 0x1f1a19, top: 0x4f8f93, low: 0x3f7478, accent: 0xd9dcd6, wear: WEAR.longHair }, scale: 1.02,
     lines: [
-      'Twelve hours on my feet, and then I come here to run. Do not look for the logic.',
-      'Fast floor. Take the racket back early, or you will meet the curtain.',
-      () => (U.uSnow.value > 0.15 ? 'Snow outside. In here it has been the same dry evening since 1946.' : 'Nice out there? I would not know. I work nights and play indoors.'),
-      'The lamps hum in B flat. After a ward full of beeping, that is silence.',
+      'Twelve hours on my feet, and then I come here to run. Don’t look for the logic.',
+      'Fast floor. Take the racket back early, or you’ll meet the curtain.',
+      () => (U.uSnow.value > 0.15 ? 'Snow outside. In here it has been the same dry evening since 1946.' : 'Nice out there? I wouldn’t know. I work nights and play indoors.'),
+      'The lamps hum in B flat. After a ward full of beeping, that’s silence.',
     ],
   });
 
@@ -135,9 +135,9 @@ export function hall(g: Game, open: (q: Group, p: Place) => { meshes: THREE.Mesh
     if (d0 < 1.2) g.prompts.offer({ label: 'Drink', dist: d0, act: () => { audio.hiss(1900, 0.7, 0.07, 1.3, 0, 0.1); audio.tone(420, 0.03, 0.12, 'sine', 0.5, 0.01, 640); g.hud.say('Cold, and it tastes a little of pipe. Free since 1946.'); } });
     if (z > LOBBY.z1) return;
     const d1 = near(BELL, x, z), d2 = near(SHEET, x, z), d3 = near(MACHINE, x, z);
-    if (d1 < 1.3) g.prompts.offer({ label: 'Ring the bell', dist: d1, act: () => { audio.tone(2093, 0.16, 1.4); audio.tone(4186, 0.05, 0.7); g.hud.say(['Nobody comes. The courts are open anyway.', 'Still nobody. It is a good bell, though.', 'The sign says once.'][Math.min(2, rung++)]); } });
+    if (d1 < 1.3) g.prompts.offer({ label: 'Ring the bell', dist: d1, act: () => { audio.tone(2093, 0.16, 1.4); audio.tone(4186, 0.05, 0.7); g.hud.say(['Nobody comes. The courts are open anyway.', 'Still nobody. It’s a good bell, though.', 'The sign says once.'][Math.min(2, rung++)]); } });
     if (d2 < 1.5) g.prompts.offer({ label: 'Read the sheet', dist: d2, act: () => { audio.play('click', 0.5); g.hud.line('Sign-up sheet', 'Court 2, every hour until midnight, always the same handwriting: Dev.', 5.5); } });
-    if (d3 < 1.3) g.prompts.offer({ label: 'Get a drink', dist: d3, act: () => { audio.play('ching', 0.5); audio.hiss(240, 0.8, 0.3, 0.16, 0.55, 0.004, 'lowpass'); audio.tone(170, 0.12, 0.1, 'triangle', 0.56, 0.002, 90); g.hud.say(['Cold, sweet, and a color that is not found in nature.', 'The machine keeps the change. It has kept it since 1988.', 'You are now very well hydrated.'][drunk++ % 3]); } });
+    if (d3 < 1.3) g.prompts.offer({ label: 'Get a drink', dist: d3, act: () => { audio.play('ching', 0.5); audio.hiss(240, 0.8, 0.3, 0.16, 0.55, 0.004, 'lowpass'); audio.tone(170, 0.12, 0.1, 'triangle', 0.56, 0.002, 90); g.hud.say(['Cold, sweet, and a color that’s not found in nature.', 'The machine keeps the change. It has kept it since 1988.', 'You’re now very well hydrated.'][drunk++ % 3]); } });
   });
 }
 
