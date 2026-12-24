@@ -19,7 +19,7 @@ import type { Hud } from '../ui/hud';
 import type { Layer, Pin } from '../ui/map';
 import type { Tab } from '../ui/menu';
 import { journalSections, settingSections } from '../ui/pages';
-import { Wheel } from '../ui/wheel';
+import { Wheel, type Choice } from '../ui/wheel';
 import { C } from '../world/classes';
 import type { World } from '../world/world';
 import { Ambience } from './ambience';
@@ -28,6 +28,7 @@ import { WATER } from '../anim/afloat';
 import { Avatar } from './avatar';
 import { Beacon } from './beacon';
 import { Claims } from './claims';
+import { Edge } from './edge';
 import { EMOTES, type Emote } from './emotes';
 import { Explore } from './explore';
 import { far, Finder, minutes } from './finder';
@@ -35,6 +36,7 @@ import { Games } from './games';
 import { Garage } from './garage';
 import { Locals } from './locals';
 import { Paper } from './news';
+import { earned } from './looks';
 import { KEYS, Progress } from './progress';
 import { Quests } from './quests';
 import { Sites } from './sites';
@@ -64,13 +66,15 @@ export interface Act {
   /** Runs instead of walking. */
   update: (dt: number) => void;
   /** Place the camera. Return false to use the normal walking camera. */
-  view?: (dt: number, cam: THREE.PerspectiveCamera) => boolean;
+  view?: (dt: number, cam: THREE.PerspectiveCamera) => boolean | 'own';
   /** Avatar pose while it runs. Null hides the avatar. */
   pose?: (dt: number) => void;
   /** Called when a teleport or a restart ends it. */
   cancel?: () => void;
   /** Calling a vehicle simply ends it. */
   easy?: boolean;
+  /** The figure stands or sits where the camera is, its neck 13 cm behind and 17 cm below: in first person the player sees their own body, and no aiming dot. */
+  own?: boolean;
   /** What the soundtrack should know: a small game, fishing, a race, or `none` for silence. */
   music?: 'none' | 'walk' | 'ride' | 'fish' | 'game' | 'race';
   /** Id of the small game it belongs to: the journal then opens at the games, news about unlocked things waits until it is over, and on a phone the small map and
@@ -92,6 +96,8 @@ export class Game {
   /** Small games with a best result. */
   readonly games: Games;
   readonly sites: Sites;
+  /** What happens to whoever goes past the line around the map. */
+  readonly edge: Edge;
   readonly tutorial: Tutorial;
   readonly ambience: Ambience;
   /** People who will talk. */
@@ -107,7 +113,7 @@ export class Game {
   readonly rooms = new Rooms();
   /** The closed room the camera is in, or null outdoors. */
   inside: Room | null = null;
-  readonly wheel = new Wheel(EMOTES);
+  readonly wheel = new Wheel();
   readonly question = new Ask();
   /** Sections of the journal. A module adds its own: `g.pages.add({ id, title, build })`. */
   readonly pages = journalSections();
@@ -154,7 +160,7 @@ export class Game {
   studio: number | null = null;
   /** Neighborhoods and places visited when the quests about them were last looked at. */
   private seen = -1;
-  private landing: { x: number; z: number; yaw: number | null; face: [number, number] | null; along: [number, number] | null; boat: boolean } | null = null;
+  private landing: { x: number; z: number; yaw: number | null; face: [number, number] | null; along: [number, number] | null; boat: boolean; ride?: string } | null = null;
   private clock = 0;
   private trip = 0;
   private lastAt: [number, number] = [0, 0];
@@ -191,6 +197,7 @@ export class Game {
       busy: () => { if (this.act?.easy) this.leaveAct(); return this.act ? this.act.why ?? 'Not right now' : null; },
       indoors: () => !!this.inside && this.inside.keep < 0.5,
     });
+    this.edge = new Edge(this);
     this.tutorial = new Tutorial(this);
     this.ambience = new Ambience(this);
     this.progress.quiet = () => this.tutorial.running || !!this.act?.game; // news waits until a small game is over
@@ -227,14 +234,14 @@ export class Game {
   get stuck(): string | null { return this.act?.why ?? null; }
 
   /** Teleport. The world freezes behind a veil until the ground there has loaded. */
-  goTo(x: number, z: number, o: { yaw?: number; face?: [number, number]; /** Land on the sidewalk of a street that runs this way. */ along?: [number, number] } = {}) {
+  goTo(x: number, z: number, o: { yaw?: number; face?: [number, number]; /** Land on the sidewalk of a street that runs this way. */ along?: [number, number]; /** Bring this vehicle along. */ ride?: string } = {}) {
     this.leaveAct();
     if (!this.garage.parkedBy(x, z)) this.garage.forget();
     const P = this.player, W = this.world;
     [P.x, P.z] = W.clampToPlay(x, z);
     P.vx = P.vy = P.vz = 0;
     P.autoRun = false;
-    this.landing = { x: P.x, z: P.z, yaw: o.yaw ?? null, face: o.face ?? null, along: o.along ?? null, boat: false };
+    this.landing = { x: P.x, z: P.z, yaw: o.yaw ?? null, face: o.face ?? null, along: o.along ?? null, boat: false, ride: o.ride };
     this.settled = false;
     this.onVeil(true);
   }
@@ -265,7 +272,7 @@ export class Game {
     this.store.data.at = { x: Math.round(at[0]), z: Math.round(at[1]), yaw: Math.round(yaw * 100) / 100 };
     this.store.touch();
     audio.play('pop');
-    if (wet && W.surface(l.x, l.z).water && W.depth(l.x, l.z, W.surface(l.x, l.z).cls) > 1) this.garage.summon('boat');
+    if (wet && W.surface(l.x, l.z).water && W.depth(l.x, l.z, W.surface(l.x, l.z).cls) > 1) this.garage.summon('boat'); else if (l.ride) this.garage.summon(l.ride);
     this.onVeil(false);
   }
 
@@ -293,28 +300,37 @@ export class Game {
   private answer(i: number | null) { const a = this.asking; this.asking = null; this.question.close(); if (a) { if (i !== null) audio.play('click'); a.done(i); } }
 
   /** What keeps a gesture from being used, or null. */
-  private locked = (i: number) => { const n = EMOTES[i].need, S = this.store.data; return !n || (n.hunt ? S.door : S.xp >= (n.xp ?? 0)) ? null : n.text; };
+  private locked(i: number) { const n = EMOTES[i].need; return !n || earned(n, this.store.data) ? null : n.text ?? '???'; }
+  /** Everything for the wheel: first what one can do, then what is locked. Some keep quiet until they are earned. */
+  private choices(): Choice[] { const l = EMOTES.map((e, i) => ({ i, e, locked: this.locked(i) })).filter((c) => c.locked === null || !c.e.need!.hush); return [...l.filter((c) => c.locked === null), ...l.filter((c) => c.locked !== null)]; }
+  private unfold() { this.wheel.open(this.choices(), this.hud.touch ? '' : this.input.padded ? 'RB' : 'Tab'); }
 
   /** Make a gesture by its place in the list. */
   gesture(i: number) {
-    const e = EMOTES[i], no = this.locked(i) ? `${e.name}: ${this.locked(i)}` : this.garage.riding && !this.garage.walking ? 'Get off first' : this.player.swimming ? 'Not while swimming' : this.act ? this.act.why ?? 'Not right now' : null;
+    const e = EMOTES[i], l = this.locked(i), no = l !== null ? (l === '???' ? 'Not yet' : `${e.name}: ${l}`) : this.garage.riding && !this.garage.walking ? 'Get off first' : this.player.swimming ? 'Not while swimming' : this.act ? this.act.why ?? 'Not right now' : null;
     if (no) { this.hud.say(no, 2.4); audio.play('nope'); return; }
     this.emote = { e, t: 0, m: e.motion?.(this.gestured++) };
     this.player.autoRun = false;
     for (const f of this.onEmote) f(e.id);
   }
   /** Open the wheel until something is picked, for phones. */
-  gestures() { if (this.wheel.on) this.wheel.close(); else { this.wheel.open(this.locked); this.wheelStays = true; } }
+  gestures() { if (this.wheel.on) this.wheel.close(); else { this.unfold(); this.wheelStays = true; } }
 
   private emoting(dt: number, mx: number, my: number) {
     const { input, wheel: W, player: P } = this;
-    if (input.hit('KeyT')) { if (W.on) W.close(); else { W.open(this.locked); this.wheelT = 0; this.wheelStays = false; } }
+    if (input.hit('KeyT')) { if (W.on) W.close(); else { this.unfold(); this.wheelT = 0; this.wheelStays = false; } }
     if (W.on) {
       this.wheelT += dt;
       W.steer(mx, my);
-      const take = () => { const i = W.picked; W.close(); if (i >= 0) this.gesture(i); };
-      EMOTES.forEach((_, i) => { const k = `Digit${(i + 1) % 10}`; if (W.on && input.hit(k)) { input.eat(k); W.close(); this.gesture(i); } });
-      if (input.hit('Mouse0') || input.hit('Enter')) { input.eat('Mouse0'); take(); } else if (input.hit('Backspace')) { input.eat('Backspace'); W.close(); } else if (!input.held('KeyT') && !this.wheelStays) { if (W.picked >= 0) take(); else if (this.wheelT < 0.3) this.wheelStays = true; else W.close(); }
+      // Another page: Tab, back with Shift, the mouse wheel, or the shoulder buttons.
+      const page = input.hit('Tab') ? (input.held('ShiftLeft', 'ShiftRight') ? -1 : 1) : (input.pressed.has(5) ? 1 : 0) - (input.pressed.has(4) ? 1 : 0);
+      if (page) { W.turn(page); for (const k of ['Tab', 'KeyH', 'KeyF']) input.eat(k); }
+      if (input.wheel) W.roll(input.wheel);
+      const take = (i: number) => { W.close(); if (i >= 0) this.gesture(i); };
+      for (let k = 0; k < 10; k++) { const d = `Digit${(k + 1) % 10}`; if (!input.hit(d)) continue; input.eat(d); if (W.on && W.at(k) >= 0) take(W.at(k)); }
+      if (!W.on) return;
+      const a = input.pressed.has(0); // A on a controller: used up here, or it would jump as well
+      if (a || input.hit('Mouse0') || input.hit('Enter')) { if (a) input.clear(); input.eat('Mouse0'); take(W.picked); } else if (input.hit('Backspace')) { input.eat('Backspace'); W.close(); } else if (!input.held('KeyT') && !this.wheelStays) { if (W.picked >= 0) take(W.picked); else if (this.wheelT < 0.3) this.wheelStays = true; else W.close(); }
     }
     const m = this.emote;
     if (!m) return;
@@ -382,7 +398,7 @@ export class Game {
     const P = this.player;
     if (this.act) return;
     if (this.garage.flying) { this.hud.say('Land first'); audio.play('nope'); return; }
-    const s = this.openSpot(P.x, P.z), pen = this.world.enclosed(P.x, P.z);
+    const home = this.world.clampToPlay(P.x, P.z), s = this.openSpot(P.x, P.z) ?? this.openSpot(home[0], home[1]), pen = this.world.enclosed(P.x, P.z);
     if (!s) { this.hud.say('No open ground close by. Try the map.'); return; }
     if (this.garage.riding) this.garage.retire();
     P.place(s[0], s[1], pen?.[2]); this.rig.cut(); this.hud.say('Moved to open ground'); audio.play('pop');
@@ -415,7 +431,7 @@ export class Game {
       if (this.asking === a && (input.hit('Backspace') || Math.hypot(P.x - a.x, P.z - a.z) > 3)) { input.eat('Backspace'); this.answer(null); }
     }
     this.emoting(dt, mx0, my0);
-    KEYS.forEach(([k], i) => { if (input.hit(k)) { G.summon(VEHICLES[i].id); this.rig.cut(); } });
+    KEYS.forEach(([k], i) => { if (input.hit(k) && !this.act?.keys?.some((q) => q.code === k)) { G.summon(VEHICLES[i].id); this.rig.cut(); } }); // a number that the act wants is not a vehicle
     if (this.tabs()) return;
     if (input.hit('KeyN')) this.daylight();
     if (input.hit('KeyK')) this.photo();
@@ -434,6 +450,7 @@ export class Game {
     if (this.act) { this.act.update(dt); audio.loop('wind', 0, 1); } else {
       G.update(dt, input, this.prompts, Math.hypot(...this.stage.conditions.wind));
       if (G.walking) P.update(dt, input);
+      this.edge.update(dt);
       if (P.stuck) { P.stuck = false; hud.say(hud.how('Stuck? R takes you to open ground.', 'Stuck? Menu, then Get unstuck.'), 5); }
       G.steps(dt);
     }
@@ -514,7 +531,7 @@ export class Game {
     S.far[k] = (S.far[k] ?? 0) + d;
     this.trip += (d / 1000) * PER_KM[k];
     if (this.trip >= 5) { const n = Math.floor(this.trip); this.trip -= n; this.progress.gain(n); }
-    if (!this.act) S.at = { x: Math.round(P.x), z: Math.round(P.z), yaw: Math.round(P.yaw * 100) / 100 };
+    if (!this.act && this.world.inPlay(P.x, P.z)) S.at = { x: Math.round(P.x), z: Math.round(P.z), yaw: Math.round(P.yaw * 100) / 100 };
     this.store.touch();
   }
 
@@ -539,7 +556,14 @@ export class Game {
     A.root.visible = true; R.scale.setScalar(1);
     if (this.studio !== null) A.whole();
     if (this.act && this.studio !== null) { R.position.set(P.x, P.y, P.z); R.rotation.set(0, P.yaw + Math.PI / 2, 0); A.update(dt, 'stand', 0); return; } // to change clothes one stands up
-    if (this.act) { if (this.act.pose) this.act.pose(dt); else A.root.visible = false; return; }
+    if (this.act) {
+      if (!this.act.pose) { A.root.visible = false; return; }
+      this.act.pose(dt);
+      if (this.act.own) this.own = this.first;
+      const q = R.quaternion; // when it ends, the figure goes on facing this way, and does not whirl round to where it looked before
+      this.faceYaw = Math.atan2(2 * (q.w * q.y - q.x * q.z), 1 - 2 * (q.y * q.y + q.z * q.z)) - Math.PI / 2;
+      return;
+    }
     if (v && !pack) {
       const seat = v.riderPose();
       A.root.visible = !!seat && v.age > 0.1;
@@ -595,7 +619,8 @@ export class Game {
     if (this.studio !== null) { this.portrait(); return; }
     const near = this.closer;
     near.k = 0;
-    if (this.act?.view?.(dt, this.stage.camera)) { if (near.k || this.leant) this.lean(dt); this.hud.dot(false); this.avatar.ghost('none'); return; }
+    const seen = this.act?.view?.(dt, this.stage.camera);
+    if (seen) { if (near.k || this.leant) this.lean(dt); this.hud.dot(false); this.avatar.ghost(seen === 'own' ? 'own' : 'none'); return; }
     const { player: P, garage: G, rig, stage } = this, v = G.riding ? G.current! : null, pack = v?.def.kind === 'pack', first = this.first;
     if (v && !pack && v.def.kind !== 'air' && this.still > 1.3 && Math.abs(v.speed) > 2) {
       // Ease the view back behind the vehicle once the mouse has rested.
@@ -607,7 +632,7 @@ export class Game {
     const fast = Math.min(1, Math.hypot(P.vx, P.vz) / 45) * (v ? 14 : 4), want = zoom ? 24 - this.settings.fov : fast;
     if (first && near.k && !zoom) this.lean(dt); else if (this.leant = false, Math.abs(stage.zoom - want) > 0.05) { stage.zoom += (want - stage.zoom) * (1 - Math.exp(-9 * dt)); stage.lens(); }
     this.avatar.ghost(first ? (v && !pack || this.own ? 'own' : 'all') : rig.dist && rig.dist < 0.9 ? 'all' : 'none');
-    this.hud.dot(first || (pack && !v!.grounded) || zoom);
+    this.hud.dot((first && !this.act?.own) || (pack && !v!.grounded) || zoom);
     if (first) {
       if (v && !pack) {
         // Somebody who sits there has their eyes in front of the neck and goes along when it leans or stands up; from side to side only as much as the view sways.
@@ -667,7 +692,7 @@ export class Game {
   private playing = false;
   private status() {
     const { garage: G, player: P, hud, act } = this, v = G.riding && !act ? G.current! : null;
-    if (!!act?.game !== this.playing) { this.playing = !!act?.game; document.body.classList.toggle('playing', this.playing); if (!this.playing) this.progress.check(); }
+    if (!!act?.game !== this.playing) { this.playing = !!act?.game; document.body.classList.toggle('playing', this.playing); hud.hold(this.playing); if (!this.playing) this.progress.check(); }
     if (act) { hud.setRide(act.title || act.keys ? { name: act.title ?? '', note: act.note, keys: act.keys ?? [] } : null); this.onKeys(act.keys ?? [], ''); return; }
     if (!v) { hud.setRide(null); this.onKeys(P.swimming ? [VIEW] : [key('Space', 'Space', 'Jump'), VIEW], P.swimming ? '' : 'Run'); return; }
     const d = v.def, air = d.kind === 'air' || d.kind === 'pack', keys: Key[] = [];
