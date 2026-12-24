@@ -36,7 +36,8 @@ export function doorway(k: Kit, p: Place, x: number, z: number, a: number, wood:
     S.quad([x0, 0.03, z1], [x0, 0.03, z0], [x0, H, z0], [x0, H, z1], wood, M.BOARDS); for (const y of [0.5, 1.3]) S.box(x0 + 0.03, y, (z0 + z1) / 2, 0.04, 0.08, (z1 - z0) * 0.9, 0x24282a, 0, 'k');
   };
   half(D, -R, 0, OUT); D.box(0.45, H / 2, -0.015, 0.05, H, 0.03, 0x5a3420, 0, 'k');
-  p.board(R, H - 0.03, inside, 0.03, (H + 0.03) / 2, R / 2, { key: 'winder', px: 230, on: true });
+  p.board(R, H - 0.03, inside, 0.325, // the wall of the house is right behind it: all the depth is painted
+    (H + 0.03) / 2, R / 2, { key: 'winder', px: 230, on: true });
   // The square of the winding shaft, on a plate in the stone south of the door.
   D.box(0.41, 1.12, -1.33, 0.02, 0.26, 0.2, 0xb58a3a, M.METAL, 'k'); D.box(0.445, 1.12, -1.33, 0.06, 0.022, 0.022, 0x5b5a58, M.METAL, 'k');
   const S = new Shape(); half(S, -R, 0, 0); S.quad([-0.05, 0.03, -R], [-0.05, 0.03, 0], [-0.05, H, 0], [-0.05, H, -R], 0x7a5a3c, M.BOARDS); S.box(-0.025, H / 2 + 0.015, -R + 0.002, 0.05, H - 0.03, 0.004, 0x5a3420); S.box(-0.025, H - 0.004, -R / 2, 0.05, 0.008, R, 0x5a3420); S.ball(0.045, 0.92, -R + 0.1, 0.028, 0.028, 0.028, 8, 0xb58a3a, M.METAL);
