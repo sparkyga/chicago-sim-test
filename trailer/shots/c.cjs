@@ -173,16 +173,19 @@ module.exports = [
     },
     camera(t) { const [x, y, z] = this.p, f = this.f, r = [-f[1], f[0]], d = this.d.c.p, a = this.v * 1.5 + 0.75, p = (u, v, h) => [x + f[0] * u + r[0] * v, sim.world.surface(x + f[0] * u, z + f[1] * u).y + h, z + f[1] * u + r[1] * v], q = this.soft([d[0], d[1], d[2]], 0.3); this.see(p(a, 0.62 - 0.12 * t, 0.34), [q[0], q[1] + 0.42, q[2]], 50); } },
 
+  // The plaza beside the ballpark. The lens lies on the ground behind the flock, and somebody runs into it.
   { ...play, id: '506-pigeons', date: '2026-06-20T18:00:00-05:00',
     async setup() {
-      await R.go(-2217, 1350, 0); await this.luck(56); await this.run(3); const A = sim.game.animals, w = A.find('pigeon', -2217, 1350), q = (this.q = { x: w.p[0], z: w.p[2] }); this.note(q, A.bands.filter((b) => b.kind === 'pigeon').map((b) => b.seen().length), sim.player.x, sim.player.z);
-      /* From where nothing stands between the runner and the lens, and as little as possible behind the runner. */
-      const W = sim.world, free = (x, z) => { const y = W.surface(x, z).y, k = W.collision.resolve(x, z, y, y + 1.8, 0.35, 0.55); return Math.hypot(k.x - x, k.z - z) < 0.02 && Math.abs(y - W.surface(q.x, q.z).y) < 0.6; }; let best = [-1, 0];
-      for (let i = 0; i < 24; i++) { const a = (i * Math.PI) / 12, f = [-Math.sin(a), -Math.cos(a)]; let n = 0; for (let u = 4.4; u > -30; u -= 0.5) { if (!free(q.x + f[0] * u - f[1] * Math.max(0, u) * 0.25, q.z + f[1] * u + f[0] * Math.max(0, u) * 0.25)) break; n++; } if (n > best[0]) best = [n, a]; } this.note(best);
-      const a = (this.a = best[1]), x = q.x + 9 * Math.sin(a), z = q.z + 9 * Math.cos(a); this.stand(x, z, a); await this.run(1.2, () => this.stand(x, z, a)); this.y = sim.world.surface(q.x, q.z).y;
+      const X = -573, Z = -3134, W = sim.world, A = sim.game.animals; await R.go(X + 14, Z, 0); await this.luck(56); await this.run(3);
+      const flocks = A.bands.filter((b) => b.kind === 'pigeon').map((b) => b.seen().map((q) => [q.p[0], q.p[1], q.p[2]])).filter((l) => l.length > 3).map((l) => ({ n: l.length, x: l.reduce((a, q) => a + q[0], 0) / l.length, y: l[0][1], z: l.reduce((a, q) => a + q[2], 0) / l.length, l }));
+      const q = (this.q = flocks.sort((a, b) => Math.hypot(a.x - X, a.z - Z) - Math.hypot(b.x - X, b.z - Z))[0]); this.note(flocks.map((f) => [f.n, f.x, f.y, f.z]));
+      // From where nothing stands between the runner and the lens, and as little as possible behind the runner.
+      const free = (x, z) => { const y = W.surface(x, z).y, k = W.collision.resolve(x, z, y, y + 1.8, 0.35, 0.55); return Math.hypot(k.x - x, k.z - z) < 0.02 && Math.abs(y - W.surface(q.x, q.z).y) < 0.6; }; let best = [-1, 0];
+      for (let i = 0; i < 24; i++) { const a = (i * Math.PI) / 12, f = [-Math.sin(a), -Math.cos(a)]; let n = 0; for (let u = 4; u > -40; u -= 0.5) { if (!free(q.x + f[0] * u, q.z + f[1] * u)) break; n++; } if (n > best[0]) best = [n, a]; } this.note(best);
+      const a = (this.a = best[1]), x = q.x + 8 * Math.sin(a), z = q.z + 8 * Math.cos(a); this.stand(x, z, a); this.y = W.surface(q.x, q.z).y; R.keys('KeyW', 'ShiftLeft'); await this.run(0.15);
     },
     frame(t) { R.keys('KeyW', 'ShiftLeft'); this.aim(this.a, 0); },
-    camera(t) { const q = this.q, a = this.a, f = [-Math.sin(a), -Math.cos(a)], r = [-f[1], f[0]], p = (u, v, h) => [q.x + f[0] * u + r[0] * v, this.y + h, q.z + f[1] * u + r[1] * v]; this.see(p(3.2 + 0.4 * t, 0.9, 0.35), p(-3, -0.1, 1.2 + 0.25 * t), 60); } },
+    camera(t) { const q = this.q, a = this.a, f = [-Math.sin(a), -Math.cos(a)], r = [-f[1], f[0]], p = (u, v, h) => [q.x + f[0] * u + r[0] * v, this.y + h, q.z + f[1] * u + r[1] * v]; this.see(p(2.3 + 0.3 * t, 0.8, 0.28), p(-3, -0.1, 0.95 + 0.45 * t), 62); } },
 
   // The giraffes, not the lions: those were in the first film.
   { ...play, id: '507-lions', date: '2026-06-20T18:10:00-05:00', empty: true,
