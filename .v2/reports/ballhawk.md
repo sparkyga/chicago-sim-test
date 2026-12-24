@@ -1,6 +1,6 @@
 # ballhawk: home runs on the street, and Strikeout at a painted box
 
-Branch `claude/v2-ballhawk`. Two new games, three places for the first, four for the second, one small secret. **Not built: the left field bleachers.** An earlier state (1d8ab64) is in the common branch already; what came after it is under "Since then".
+Branch `claude/v2-ballhawk`. Two new games, three places for the first, four for the second, one small secret. **Not built: the left field bleachers.** Everything up to a88230e is in the common branch already. New after that: no street sign in front of whoever has caught a ball, two better browser checks, this report.
 
 ![Waveland Avenue](ballhawk-waveland.jpg)
 ![Sheffield Avenue and Lincoln Park](ballhawk-places.jpg)
@@ -26,9 +26,9 @@ Branch `claude/v2-ballhawk`. Two new games, three places for the first, four for
 
 **It takes a smaller ball** (`hawk/tee.ts`). After dark, in front of home plate, whoever has played the driving range is offered "Tee it up". A clean drive (within about 60 ms) hits the scoreboard 143 m away. The brief wanted this only once everything else is done. It is there without the bleachers because club, swing and ball were ready in `lawn/`.
 
-## Since then
+## Repairs
 
-Changed after the state that is in the common branch:
+Made after the first merge into the common branch (1d8ab64), most of them because the city had changed:
 
 - The new hedges on Sheffield and Kenmore: a ball stops at them, no fly comes down behind one, nobody runs or reaches into a yard.
 - Parked cars are solid as body and cabin now. The game had stopped seeing them as cars, so nobody jumped over them. Repaired, and the suite insists on it.
@@ -52,7 +52,7 @@ Changed after the state that is in the common branch:
 
 HEADLESS_LINE
 
-BROWSER_LINE
+Browser, 12 suites on the state before the last merge: `hawk` 27/27, `hawk-phone` 21/21, `batting` 15/15, `batting-phone` 19/19, `softball` 18/18, `wrigley` 23/23, `street` 20/20, `places` 5/5, `phone` 47/47, `pad` 14/14; on an earlier one (4b2cde1) also `sidewalk` 14/14 and `ui` 25/25.
 
 What made-up players get, in the middle of 72 rounds each (of 31 points):
 
