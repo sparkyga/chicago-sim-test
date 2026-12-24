@@ -82,6 +82,8 @@ export class Kit extends Builder {
   steel = BEAM; bars = IRON; panels = false;
   /** Places where a stair meets a floor: no railing there. */
   readonly mouths: Box[] = [];
+  /** Places to sit on benches: x, y, z in the world and the way one faces. */
+  readonly seats: [number, number, number, number][] = [];
   private edges: [number[], number[]][] = [];
   /** Another make of railing for level pieces. Gives false for those that stay as usual. */
   plates: ((a: number[], b: number[], h: number) => boolean) | null = null;
