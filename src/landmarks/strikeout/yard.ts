@@ -1,8 +1,8 @@
 import * as THREE from 'three';
 import { DISPLAY, M, paint, solid } from '../../game/art';
 import { Builder } from '../../game/builder';
-import { carMaterial, decalMaterial, U } from '../../render/materials';
-import { carGeometry } from '../../render/models';
+import { decalMaterial, U } from '../../render/materials';
+import { bodies, parkedDepth, parkedMaterial } from '../../render/bodies';
 import type { Room } from '../../render/rooms';
 import { Shape } from '../../world/build/shape';
 import type { World } from '../../world/world';
@@ -68,12 +68,12 @@ export function draw(w: World, y: Yard, F: Frame): Drawn {
   };
   const chalked = lines(y.chalk), trodden = lines(TROD); trodden.visible = false;
   // Somebody's cars. They are in the way, and off one of them is an out.
-  const cars = new THREE.InstancedMesh(carGeometry(0, true), carMaterial(), Math.max(1, y.cars.length)), m4 = new THREE.Matrix4(), col = new THREE.Color();
+  const cars = new THREE.InstancedMesh(bodies(new THREE.BufferGeometry(), 0), parkedMaterial(), Math.max(1, y.cars.length)), m4 = new THREE.Matrix4(), col = new THREE.Color();
   y.cars.forEach(([u, v, turn], i) => {
     const e = Math.PI / 2 + turn, h = g(u, v); m4.makeRotationY(e).setPosition(u, h, -v); cars.setMatrixAt(i, m4); cars.setColorAt(i, col.set([0x7d1f22, 0xc4c8cb, 0x2f5f86][i % 3]));
     const c = Math.cos(e), s = Math.sin(e); B.block(([[2.3, 0.91], [2.3, -0.91], [-2.3, -0.91], [-2.3, 0.91]] as const).map(([p, q]): [number, number] => [u + p * c + q * s, -v - p * s + q * c]), h - 0.3, h + 1.43);
   });
-  cars.count = y.cars.length; cars.castShadow = cars.receiveShadow = true;
+  cars.count = y.cars.length; cars.castShadow = cars.receiveShadow = true; cars.customDepthMaterial = parkedDepth(); cars.frustumCulled = false; // its corners are numbers, not places
   // A milk crate beside the line.
   D.at(LINE + 0.55, g(LINE + 0.5, 1.3), -1.3, 0.3); for (const [x, z, sx, sz] of [[0.16, 0, 0.02, 0.34], [-0.16, 0, 0.02, 0.34], [0, 0.16, 0.34, 0.02], [0, -0.16, 0.34, 0.02]]) { for (const h of [0.03, 0.14, 0.25]) D.box(x, h, z, sx, 0.05, sz, 0x2c6a9c); } D.box(0, 0.015, 0, 0.32, 0.02, 0.32, 0x2c6a9c); D.at(0, 0, 0);
   B.post(LINE + 0.55, -1.3, 0.24, 0, 0.3);
