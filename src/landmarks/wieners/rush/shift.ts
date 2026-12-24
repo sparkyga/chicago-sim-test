@@ -81,7 +81,9 @@ export class Shift {
     this.then = this.dog(0, this.now);
   }
 
-  private job(n: number) { return (this.jobs[n] ??= this.chart.job(n)); }
+  private job(n: number) { for (let i = this.jobs.length; i <= n; i++) this.jobs[i] = this.chart.job(i); return this.jobs[n]; }
+  /** What somebody farther back in the line is going to say. */
+  look(n: number) { return this.job(n); }
   private bar(n: number, job: Job | null, next: Job, at: number, tempo: number, beats: number): Bar { return { n, job, next, at, beat: 60 / bpm(tempo), beats, blind: n >= BLIND, put: Array(N).fill(null), red: false, bad: -1, ok: null }; }
   /** A bar in which nothing is dressed: Ro calls dog `n`. */
   private call(n: number, at: number, beats: number) { return this.bar(-1, null, this.job(n), at, n, beats); }

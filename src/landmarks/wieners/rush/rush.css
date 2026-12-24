@@ -1,0 +1,26 @@
+/* A night shift at the order window: the picture belongs to the counter. What Ro calls stands at the top, a hint for the first dogs at the bottom. */
+body.rush .hud :is(.tl, .tr, .mini, .xp, .hintline, .dot) { display: none !important; }
+.rocalls { position: absolute; left: 50%; top: 3.2vh; transform: translateX(-50%); display: flex; align-items: baseline; gap: 0 12px; white-space: nowrap; background: #17252fe6; border-radius: 6px; padding: 9px 18px 6px; font: 750 33px/1.05 var(--display); pointer-events: none; }
+.rocalls b { font: 700 18px/1 var(--display); color: #ffc44d; }
+.rocalls em { font-style: normal; color: #ff6b57; }
+.rocalls.in { animation: rocalls .16s cubic-bezier(.2,.8,.2,1); }
+.rocalls.plain { font-size: 23px; }
+@keyframes rocalls { from { opacity: .2; transform: translateX(-50%) translateY(-7px) scale(.96); } }
+.rushtip { position: absolute; left: 50%; bottom: 3vh; transform: translateX(-50%); background: #17252fe6; border-radius: 6px; padding: 10px 17px 8px; font-weight: 700; font-size: 17px; text-align: center; text-wrap: balance; pointer-events: none; }
+.rushtip kbd { margin: 0 3px; }
+.rushkey { position: absolute; left: 0; top: 0; pointer-events: none; will-change: transform; background: #f7f5ee; color: var(--ink); font: 800 19px/1 var(--display); border-radius: 7px; padding: 8px 12px 6px; box-shadow: 0 3px 0 #17252f80; }
+.rushveil { position: fixed; inset: 0; background: #0b0908; opacity: 0; pointer-events: none; transition: opacity .16s; }
+.rushveil.on { opacity: 1; }
+.bare :is(.rocalls, .rushtip, .rushkey), .under :is(.rocalls, .rushtip, .rushkey) { visibility: hidden; }
+.is-touch .rocalls { font-size: 25px; padding: 7px 13px 5px; gap: 0 9px; }
+.is-touch .rocalls b { font-size: 15px; }
+.is-touch .rocalls.plain { font-size: 19px; }
+.is-touch .rushtip { font-size: 15px; padding: 8px 13px 7px; }
+@media (orientation: portrait) {
+  .rocalls { white-space: normal; text-wrap: balance; }
+  .is-touch .rocalls { top: calc(78px + env(safe-area-inset-top)); left: 12px; right: 12px; transform: none; justify-content: center; flex-wrap: wrap; text-align: center; }
+  .is-touch .rocalls.in { animation-name: rocallsup; }
+  .is-touch .rushtip { bottom: calc(20px + env(safe-area-inset-bottom)); left: 14px; right: 122px; transform: none; }
+}
+@keyframes rocallsup { from { opacity: .2; transform: translateY(-7px); } }
+@media (orientation: landscape) and (max-height: 480px) { .is-touch .rocalls { top: calc(9px + env(safe-area-inset-top)); font-size: 22px; } .is-touch .rocalls.plain { font-size: 17px; } .is-touch .rushtip { bottom: 9px; font-size: 14px; } .rushkey { font-size: 16px; padding: 6px 10px 5px; } }

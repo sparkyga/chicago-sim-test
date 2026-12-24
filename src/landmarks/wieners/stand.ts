@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { M, PANE } from '../../game/art';
+import { M, PANE, solid } from '../../game/art';
 import { Builder } from '../../game/builder';
 import type { Game } from '../../game/game';
 import type { Built } from '../../game/sites';
@@ -44,8 +44,10 @@ export function stand(g: Game): Built {
     for (let i = 1; i < mull; i++) { const u = o.u0 + ((o.u1 - o.u0) * i) / mull; both(f, u - 0.025, o.v0, u + 0.025, o.v1, -0.12, -0.05); }
     if (mull) { const G = new Face(pane, f.x, f.y, f.z, f.rx, f.rz); G.rect(o.u0, o.v0, o.u1, o.v1, -0.09, 0xffffff); }
   }
-  // One sliding pane stands half open in the order window.
-  new Face(pane, F.x, F.y, F.z, F.rx, F.rz).rect(6.35, order.v0, order.u1, order.v1, -0.12, 0xffffff); both(F, 6.31, order.v0, 6.36, order.v1, -0.15, -0.09);
+  // One sliding pane stands half open in the order window. It is a thing of its own: whoever works there pushes it up, see rush.ts.
+  const hatch = new THREE.Group(), slide = new Shape(), edge = new Shape(), E = new Face(edge, F.x, F.y, F.z, F.rx, F.rz);
+  new Face(slide, F.x, F.y, F.z, F.rx, F.rz).rect(6.35, order.v0, order.u1, order.v1, -0.12, 0xffffff); E.bar(6.31, order.v0, 6.36, order.v1, -0.15, -0.09, TRIM); E.back(6.31, order.v0, 6.36, order.v1, -0.15, TRIM);
+  { const q = new THREE.Mesh(geometry(slide.done()), PANE); q.renderOrder = 3; hatch.name = 'hatch'; hatch.add(q, solid(edge)); }
   // Door frame, and the leaf folded back against the inside of the south wall.
   both(F, door.u0 - 0.07, 0, door.u0 + 0.02, 2.19, -0.12, 0.045); both(F, door.u1 - 0.02, 0, door.u1 + 0.07, 2.19, -0.12, 0.045); both(F, door.u0, 2.1, door.u1, 2.19, -0.12, 0.045);
   D.box(-0.8, 1.05, S0 - 0.33, 1.02, 2.06, 0.045, TRIM); D.box(-0.8, 1.45, S0 - 0.357, 0.66, 0.85, 0.012, 0x32414a, M.GLASS); D.box(-1.2, 1.02, S0 - 0.39, 0.03, 0.26, 0.05, STEEL);
@@ -103,7 +105,7 @@ export function stand(g: Game): Built {
   // The light outside fades out over the last steps instead of ending in a line on the pavement.
   const patio = { x: px, z: pz, a: AT.a, hx: 4.4, hz: 8.2, y0: AT.y - 0.6, y1: AT.y + 4.8, color: 0xffdf9e, level: 0, keep: 1, soft: 2.6 }, garden = { x: yx, z: yz, a: AT.a, hx: 5.6, hz: 8.6, y0: AT.y - 0.6, y1: AT.y + 5.8, color: 0xffcf8a, level: 0, keep: 1, soft: 2.8 };
   return B.built({
-    extra: [lit.mesh(1), dull.mesh(), glass],
+    extra: [lit.mesh(1), dull.mesh(), glass, hatch],
     rooms: [{ x: rx, z: rz, a: AT.a, hx: 4.17, hz: 3.92, y0: AT.y - 0.05, y1: AT.y + CEIL + 0.02, color: 0xfff1d6, level: 0.92, keep: 0.2 }, patio, garden],
     update: () => { const n = U.uNight.value; patio.level = n * 0.42; garden.level = n * 0.24; if (g.stage.conditions.rain > 0.9) garden.level *= 0.6; },
   });

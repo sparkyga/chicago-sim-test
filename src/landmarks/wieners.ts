@@ -1,10 +1,16 @@
+import * as THREE from 'three';
 import { audio } from '../core/audio';
 import type { Game } from '../game/game';
 import { People, WEAR } from '../render/people';
 import { door, sit } from './shows/kit';
 import { Counter } from './wieners/counter';
 import { Carry, NAMES } from './wieners/food';
+import { Rush } from './wieners/rush';
+import { Scene } from './wieners/rush/scene';
 import { AT, builder, seats, stand } from './wieners/stand';
+
+/** The night shift behind the counter, for tests: the last one that was made. */
+export const night: { on: Rush | null } = { on: null };
 
 /** The Wieners Circle, 2622 North Clark Street. */
 export function wieners(g: Game) {
@@ -19,6 +25,12 @@ export function wieners(g: Game) {
   const staff = new People(1, 90, 34);
   const ro = staff.add({ x: hx, y: AT.y, z: hz, yaw: B.yaw(1, 0), mode: 'work', scale: 0.98, phase: 0.2, folk: { skin: 0xc78a5f, hair: 0x2c1f18, top: 0x9c3a30, low: 0x3a3f48, accent: 0xe7dfcc, wear: WEAR.apron | WEAR.longHair } });
   g.stage.scene.add(staff.root);
+  // From ten at night until four nobody is behind the window, and there is a line. The counter is always there.
+  const rush = (night.on = new Rush(g, ro));
+  g.sites.add({ id: 'wieners:night', x: AT.x, z: AT.z - 8, r: 45, build: () => {
+    const S = new Scene(g), root = new THREE.Group(); rush.scene = S; root.position.set(AT.x, AT.y, AT.z); root.rotation.y = AT.a; root.add(S.root);
+    return { root, dispose: () => { if (rush.on) g.leaveAct(); rush.scene = null; S.dispose(); } };
+  } });
   const [cx, , cz] = at(-6.45, 0, -4.9);
   g.locals.add({
     id: 'vern', name: 'Vern', job: 'grill cook', x: cx, z: cz, y: AT.y, yaw: B.yaw(-1, 0), mode: 'work', scale: 1.02, when: () => g.sites.live.has('wieners'),
@@ -61,6 +73,7 @@ export function wieners(g: Game) {
     staff.root.visible = d < 90 && g.world.isReady(hx, hz, 10);
     if (!staff.root.visible) return;
     staff.update(g.stage.camera.position);
+    if (rush.on) { if (!g.input.active) rush.paused(); return; }
     const [lx, ly, lz] = B.local(P.x, P.y, P.z), near = d < 5 && Math.abs(ly) < 2;
     // Ro looks at whoever is at the counter, otherwise wipes it down.
     const to = near ? Math.atan2(hx - P.x, hz - P.z) : B.yaw(1, 0);
