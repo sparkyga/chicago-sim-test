@@ -86,7 +86,7 @@ module.exports = [
     async setup() { await R.go(...this.start, -2.78); await this.luck(41); await this.run(1); this.tidy(); R.tap('KeyM'); await this.run(0.4); this.chart(...this.north(0)); this.covered(); },
     frame(t) {
       const M = sim.menu.map, [x, z, s] = this.north(t);
-      if (!M.sel) this.chart(x, z, s); else { this.free ??= [M.cx, M.cz]; }
+      if (!M.sel) this.chart(x, z, s); else { M.s *= 1.0013; M.paint(); }
       const p = this.spotOn(this.goal.x, this.goal.z), [bx, by] = M.wayBtn.getBoundingClientRect().width ? this.middle(M.wayBtn) : p;
       this.at(t, 0.5, () => { const b = M.el.getBoundingClientRect(); M.drop(p[0] - b.left, p[1] - b.top); if (M.sel?.place !== 'wrigley') M.pick({ ...this.goal }); });
       this.at(t, 1.5, () => M.wayBtn.click());
@@ -258,7 +258,7 @@ module.exports = [
       R.tap('Space'); await this.run(0.5); for (let i = 0; i < 270; i++) sim.advance(1 / 15, 1 / 15); await this.run(0.3); this.y = sim.world.surface(...this.on(-7, 1)).y;
     },
     frame(t) { this.first(t); },
-    camera(t) { const [u, v, h, a, b, k] = this.way([[0, -24, 1.7, 1.3, 8, 0.5, 3.6], [1.9, -20.5, 0.1, 1.45, 8, 0.6, 4.3]], t), p = this.on(u, v), q = this.on(a, b); R.look([p[0], this.y + h, p[1]], [q[0], this.y + k, q[1]], 23); } },
+    camera(t) { const [u, v, h, a, b, k] = this.way([[0, -24, -0.7, 1.5, 8, -0.2, 2.7], [1.9, -20.8, -2.0, 1.6, 8, -0.1, 3.2]], t), p = this.on(u, v), q = this.on(a, b); R.look([p[0], this.y + h, p[1]], [q[0], this.y + k, q[1]], 23); } },
 
   // The paper knows.
   { ...mine, id: '807-echo', date: '2026-06-20T07:00:00-05:00', save: { xp: 5200, camera: third, quests: { homerun: 1781900000000, lride: 1781800000000 }, best: { homer: 7 }, counts: { 'rounds:homer': 4 } }, weather: { temp: 66, feels: 66, wind: 6 },
