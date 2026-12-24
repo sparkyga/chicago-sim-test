@@ -52,7 +52,7 @@ export function hint(s: Song): string {
   const top = (t?: Tags) => (t ? Object.keys(t).reduce((a, b) => (t[b] > t[a] ? b : a)) : ''), only = Object.keys(s.doing ?? {});
   const special = s.sky && !s.sky.clear && !s.sky.cloud ? top(s.sky) : top(s.days), hour = top(s.hour);
   const l = [only.length === 1 ? DOING[only[0]] : '', WHERE[top(s.where)], WHEN[special], special && hour === 'day' ? '' : WHEN[hour], (s.after ?? 0) >= 40 ? 'after a long time outside' : ''].filter(Boolean).slice(0, 3).join(', ');
-  return l ? l[0].toUpperCase() + l.slice(1) : 'Anywhere, some day';
+  return l ? l[0].toUpperCase() + l.slice(1) : 'Anywhere, someday';
 }
 
 /** The soundtrack in the game: looks at where one is, and has the settings and the page in the journal. */

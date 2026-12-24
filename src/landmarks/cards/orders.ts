@@ -11,7 +11,7 @@ export const called = (c: number) => `the ${word(c)} of ${FULL[Math.floor(c / 13
 /** Nine orders of 28 cards, in rows of seven.
  *
  *  This is why it works. You take any card of the first row, spell its value and go on by as many cards as it has letters, spell the one you land on, and so on until a
- *  word does not fit any more. The words have three to five letters, so sooner or later two ways meet on a card, and from there on they are one. In these nine orders all
+ *  word does not fit anymore. The words have three to five letters, so sooner or later two ways meet on a card, and from there on they are one. In these nine orders all
  *  seven ways have met before the end. The program never asks which card you took, never looks where you look or point, and does not know it. It has no need to:
  *  it knows where you will be. Somebody who counts wrong ends on another card, and then Leopold is right all the same. */
 export const ORDERS: readonly (readonly number[])[] = [

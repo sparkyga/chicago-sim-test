@@ -230,8 +230,8 @@ export class Trick {
       this.env.say(`${[...w.toUpperCase()].join(', ')}.`); L.talks = 1.6;
       for (let i = 1; i <= w.length; i++) { const far = (s + i) % 7 === 0; yield* L.to(0, tap(s + i, 0.014), far ? 0.42 : 0.2, { lift: far ? 0.07 : 0.02 }); yield* L.to(0, tap(s + i), 0.08); this.env.sound('tap'); yield* wait(0.12); }
       yield* wait(0.35); const n = ['', '', '', 'Three', 'Four', 'Five'][w.length]; yield* this.say(`${n} cards on. Like reading a book.`); this.script.run(this.settle(0.7)); L.lean = 0.12; L.look = this.at;
-      yield* this.say('Now you. Any card in the top row. With your eyes. Do not tell me.', 0.5); yield* this.say('Spell it, land on a new one, spell that. Go on until a word does not fit any more. Remember where you stand.', 0.5);
-    } else { L.look = this.at; L.lean = 0.12; yield* this.say('Any card in the top row. Spell it, move on, spell the next. Until a word does not fit any more.', 0.4); }
+      yield* this.say('Now you. Any card in the top row. With your eyes. Do not tell me.', 0.5); yield* this.say('Spell it, land on a new one, spell that. Go on until a word does not fit anymore. Remember where you stand.', 0.5);
+    } else { L.look = this.at; L.lean = 0.12; yield* this.say('Any card in the top row. Spell it, move on, spell the next. Until a word does not fit anymore.', 0.4); }
   }
   private *speak(l: string): Task { yield* this.say(l); }
 
