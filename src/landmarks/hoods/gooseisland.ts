@@ -2,7 +2,7 @@ import type { Game } from '../../game/game';
 import { clear, clearWall, group, quarter } from '../exteriors/kit';
 import { josaphat, josaphatSchool } from './gooseisland-josaphat';
 import { loft1315, ogdenYard, wrigleyLantern, yard32 } from './gooseisland-river';
-import { cloverPark, facets, halstedStore, liars, ludlow, webster1515, websterCinema, websterPlace } from './gooseisland-shops';
+import { cloverPark, facets, halstedStore, horween, liars, ludlow, southportLofts, webster1515, websterCinema, websterPlace } from './gooseisland-shops';
 import { theatre } from './gooseisland-theatre';
 
 /** Goose Island, the river and the Clybourn corridor: what is added by hand to schools, churches, parks and houses, see world/book/gooseisland.ts for the walls themselves. */
@@ -34,4 +34,7 @@ export function gooseisland(g: Game) {
   group(g, 'cloverpark', -1125, -237, 180, cloverPark);
   paint([[-918, 141], [-913.5, 164.5], [-845.3, 231], [-814.5, 199.8], [-896.9, 119.5]]); clearWall(g, -816.3, 199.8, -896.9, 121.3, 2.5, { furniture: false, trees: false });
   group(g, 'ludlow', -864, 176, 320, ludlow);
+  paint([[-1082, -3], [-1080.4, 67.8], [-1064.6, 83], [-1053.2, 72], [-1053.4, 55.3], [-1039, 55.4], [-1039.3, 27], [-1059.5, -3.5]]);
+  clear(g, -1476, 183, 8, { furniture: false }); clear(g, -1070, 82, 9, { furniture: false });
+  group(g, 'southportlofts', -1066, 40, 300, southportLofts); group(g, 'horween', -1470, 178, 160, horween);
 }
