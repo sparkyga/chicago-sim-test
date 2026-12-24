@@ -1,0 +1,12 @@
+/* While somebody drives the picture belongs to the bridge. */
+body.gapping .hud :is(.tl, .tr, .mini, .xp, .hintline, .dot) { display: none !important; }
+/* How far one would fly if one let go now. Large, because one looks at the bridge and not at the corner. */
+.gapfeet { position: absolute; left: 50%; top: 3.4vh; transform: translateX(-50%); display: flex; align-items: baseline; gap: 0 10px; background: #17252fe6; border-radius: 7px; padding: 9px 18px 6px; pointer-events: none; font: 800 52px/1 var(--display); font-variant-numeric: tabular-nums; }
+.gapfeet span { font: 700 21px/1 var(--display); opacity: .85; }
+.gapfeet[data-medal="1"] b { color: #e0935a; } .gapfeet[data-medal="2"] b { color: #dfe6ea; } .gapfeet[data-medal="3"] b { color: #ffc44d; }
+.gaptip { max-width: min(470px, 42vw); width: max-content; position: absolute; left: 50%; bottom: 4vh; transform: translateX(-50%); background: #17252fe6; border-radius: 6px; padding: 10px 17px 8px; font-weight: 700; font-size: 17px; text-align: center; text-wrap: balance; pointer-events: none; }
+.gapveil { position: fixed; inset: 0; background: #0b0908; opacity: 0; pointer-events: none; transition: opacity .15s; } .gapveil.on { opacity: 1; transition: none; }
+.bare :is(.gapfeet, .gaptip), .under :is(.gapfeet, .gaptip) { visibility: hidden; }
+.is-touch .gapfeet { font-size: 38px; padding: 7px 14px 4px; } .is-touch .gapfeet span { font-size: 17px; }
+.is-touch .gaptip { font-size: 15px; bottom: auto; top: calc(18% + env(safe-area-inset-top)); width: max-content; max-width: calc(100vw - 48px); }
+@media (orientation: portrait) { .is-touch .gapfeet { top: calc(78px + env(safe-area-inset-top)); } }
