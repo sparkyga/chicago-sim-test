@@ -607,6 +607,8 @@ node trailer/cut.cjs
 
 - A frame may have dt = 0. Return early.
 - The ground class under a custom building is PLAZA, and its height follows the ground outside. Read `g.world.surface(x, z).y`.
+- A program that is needed at once stops the page until it is made. `stage.ask()` asks for those of everything in the picture without drawing, `world.warm(object)` and `g.sites.warm(object)` say when they are done. Three.js makes another program for a mesh without normals, so whatever is asked for early, such as an empty `BatchedMesh`, needs a triangle with the right attributes.
+- Before the start only the far tiles within 1500 m are there. Whoever changes far houses while registering uses `world.lowerFar`, or also puts the change into `world.onFar`, which hears of every tile that comes later.
 - `quad` with a wrong winding is invisible from outside. Check both sides.
 - Shadows begin about 30 cm above the ground, so something low that lies there seems to hover. `shade()` from `landmarks/bottle/glass.ts` is a soft dark spot to put under it.
 - Snow settles on everything made with `solid`, also on what somebody holds in their hands. `SWEPT` from `landmarks/lawn/kit.ts` is the same material without it. The figure itself has none.
