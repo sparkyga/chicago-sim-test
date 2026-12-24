@@ -1,6 +1,6 @@
 # hud, part 1: pages, options and map marks that modules can add
 
-Branch `wt/hud` (commit `33d301e`, then tools and a clean merge of the common branch up to `5a36bfc`). Others can build against it now; see the end for what is not checked yet. Same text, shorter, in `docs/building.md` under "Journal, settings and maps".
+Branch `claude/v2-hud` (commit `33d301e`, then tools and a clean merge of the common branch up to `5a36bfc`). Others can build against it now; see the end for what is not checked yet. Same text, shorter, in `docs/building.md` under "Journal, settings and maps".
 
 ## Journal: `g.pages.add(...sections)`
 
