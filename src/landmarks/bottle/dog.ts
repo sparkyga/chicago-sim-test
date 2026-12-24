@@ -70,7 +70,6 @@ export class Finder {
     const w = 0.22 + 0.55 * max(near * this.up, g); this.tail.rotation.set(0, w * sin(this.wag), 0.06 + 0.05 * this.up); this.tip.rotation.set(0, w * 0.9 * sin(this.wag - 0.7), 0);
     this.trunk.scale.set(1, 1 + 0.014 * sin(t * 2.4), 1 + 0.010 * sin(t * 2.4));
   }
-  dispose() { this.root.removeFromParent(); this.root.traverse((o) => { if (o instanceof THREE.Mesh) { o.geometry.dispose(); if (o.name === 'shade') (o.material as THREE.Material).dispose(); } }); }
 }
 
 /** Where it lies: on the way from the path to the water. */

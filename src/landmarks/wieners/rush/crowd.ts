@@ -76,8 +76,8 @@ export class Crowd {
   /** The line that waits at night, or nobody. */
   show(on: boolean) { if (on === this.on) return; this.on = on; this.people.root.visible = on; if (on) { this.all.forEach((o) => { o.kid = false; o.p.scale = 0.95 + 0.1 * this.rnd(); o.p.folk = this.dress(false); this.wrap(o); }); this.lay(this.working ? this.line : WAIT); } else this.lay(WAIT); }
   /** Somebody has put on the hat. `kid` tells for the next six whether it is a child. */
-  begin(kid: (n: number) => boolean) { this.working = true; if (!this.on) this.show(true); this.all.forEach((o, i) => { this.become(o, kid(i)); }); this.lay(this.line); this.mood.bob = this.mood.clap = this.mood.gasp = 0; }
-  end() { this.working = false; this.mood.bob = this.mood.clap = this.mood.gasp = 0; if (this.on) this.lay(WAIT); }
+  begin(kid: (n: number) => boolean) { this.forget(); this.working = true; if (!this.on) this.show(true); this.all.forEach((o, i) => { this.become(o, kid(i)); }); this.lay(this.line); this.mood.bob = this.mood.clap = this.mood.gasp = 0; }
+  end() { this.forget(); this.working = false; this.mood.bob = this.mood.clap = this.mood.gasp = 0; if (this.on) this.lay(WAIT); }
   private become(o: One, kid: boolean) { o.kid = kid; o.p.scale = kid ? 0.745 : 0.95 + 0.1 * this.rnd(); o.p.folk = this.dress(kid); this.wrap(o); }
 
   get front() { return this.all[0]; }
@@ -95,6 +95,7 @@ export class Crowd {
     this.all.slice(0, 5).forEach((q, i) => { const s = i ? t + (0.9 + 0.35 * i) * beat : o.leaves + 0.12 * beat; this.go(q, [this.line[i]], s, s + (i ? 1.7 : 1.25) * beat); });
   }
   private later: { t: number; f: () => void }[] = [];
+  private forget() { this.later.length = 0; this.taker = null; }
   /** Times that were planned mean nothing any more: a break. */
   drop() { for (const l of this.later.splice(0)) l.f(); this.taker = null; this.lay(this.line); }
 
@@ -171,7 +172,7 @@ const DYED = 255;
 function worn(s: Shape) { const m = new THREE.InstancedMesh(solid(s, true).geometry, TINT, 6); m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(18).fill(1), 3); m.frustumCulled = false; return m; }
 /** In the frame of the chest, whose bone starts at the ribs: a band that stands around the neck, open in front, and a strip with buttons down the coat. */
 function collar(): Shape {
-  const s = new Shape(), n = 11, at = (i: number, up: number): number[] => { const a = 0.34 + (i / n) * (TAU - 0.68), r = 0.012 * up; return [0.004 + (0.068 + r) * cos(a), 0.243 + 0.056 * up - 0.014 * cos(a) * (1 - 0.4 * up), (0.075 + r) * sin(a)]; };
+  const s = new Shape(), n = 12, at = (i: number, up: number): number[] => { const a = 0.42 + (i / n) * (TAU - 0.84), k = up ? 0.070 + 0.010 * up : 0.074; return [0.003 + k * cos(a), 0.240 + 0.026 * abs(sin(a)) + (up ? 0.052 - 0.010 * cos(a) : 0), (k + 0.008 + (up ? 0 : 0.012)) * sin(a)]; };
   for (let i = 0; i < n; i++) { s.quad(at(i + 1, 0), at(i, 0), at(i, 1), at(i + 1, 1), 0xffffff, DYED, true); }
   const front: [number, number][] = [[0.25, 0.073], [0.19, 0.099], [0.09, 0.139], [-0.12, 0.131], [-0.25, 0.136]];
   for (let i = 1; i < front.length; i++) { const [[y0, x0], [y1, x1]] = [front[i], front[i - 1]]; s.quad([x0, y0, 0.021], [x0, y0, -0.021], [x1, y1, -0.021], [x1, y1, 0.021], 0xf0f0f0, DYED); }
@@ -183,9 +184,11 @@ function scarf(): Shape {
   const s = new Shape(), way: number[][] = [], r: [number, number][] = [], n = 27, turns = 1.56, W = 0xc4c4c4, P = 0xffffff;
   for (let i = 0; i <= n; i++) { const k = i / n, a = PI + TAU * turns * k, w = 0.076 + 0.030 * k; way.push([0.004 + w * cos(a), 0.283 - 0.062 * k - (0.020 + 0.012 * k) * cos(a), (w + 0.006) * sin(a)]); r.push([0.027, 0.034 - 0.006 * max(0, k - 0.85) / 0.15]); }
   s.tube(way, r, 7, W, DYED);
-  const e = way[n], end: number[][] = [[e[0] - 0.004, e[1] + 0.012, e[2] - 0.006], [e[0] + 0.022, e[1] - 0.05, e[2]], [0.151, 0.06, e[2] + 0.004], [0.149, 0.03, e[2] + 0.005], [0.148, 0.008, e[2] + 0.006], [0.147, -0.022, e[2] + 0.006], [0.146, -0.044, e[2] + 0.007], [0.146, -0.10, e[2] + 0.008]], w: [number, number][] = [[0.030, 0.020], [0.038, 0.014], [0.040, 0.011], [0.040, 0.011], [0.040, 0.011], [0.040, 0.011], [0.040, 0.011], [0.041, 0.011]];
-  for (const [a, b, c] of [[0, 2, W], [2, 3, W], [3, 4, P], [4, 5, W], [5, 6, P], [6, 7, W]]) s.tube(end.slice(a, b + 1), w.slice(a, b + 1), 6, c, DYED, b === 7);
-  for (let i = 0; i < 6; i++) s.box(0.146, -0.116, e[2] + 0.008 + (i - 2.5) * 0.013, 0.006, 0.034, 0.006, i & 1 ? W : P, DYED, 't');
+  // Straight down over the chest: a path that is not quite upright would twist the stripes.
+  const e = way[n], z = e[2] + 0.004, X = 0.149, w: [number, number] = [0.040, 0.011];
+  s.tube([[e[0] - 0.004, e[1] + 0.012, e[2] - 0.006], [e[0] + 0.024, e[1] - 0.05, e[2]], [X, 0.06, z]], [[0.030, 0.020], [0.038, 0.014], w], 8, W, DYED);
+  [0.06, 0.026, 0.006, -0.024, -0.044, -0.10].forEach((y, i, l) => { if (i) s.tube([[X, l[i - 1], z], [X, y, z]], [w, w], 8, i % 2 ? W : P, DYED, i === 5); });
+  for (let i = 0; i < 6; i++) s.box(X, -0.116, z + (i - 2.5) * 0.013, 0.006, 0.034, 0.006, i & 1 ? W : P, DYED, 't');
   return s;
 }
 

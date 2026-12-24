@@ -236,7 +236,7 @@ export class Vehicle {
 
   /** Move a boat past the shore, docks and walls. It slides along them, turns with them, and is never left where it cannot float. */
   private glide(h: number, q: Drive) {
-    const W = this.world, ox = this.x, oz = this.z;
+    const W = this.world;
     if (this.drift) this.ease(h, q); else {
       this.x += this.vx * h; this.z += this.vz * h;
       // The way the rudder turns the hull. What it lies against shoves it off then, and does not turn it back.
@@ -255,7 +255,7 @@ export class Vehicle {
           [this.x, this.z, this.yaw] = S; if (this.floats(S[0], S[1], S[2] + (yaw - S[2]) * 0.3)) this.yaw = S[2] + (yaw - S[2]) * 0.3; const k = Math.exp(-9 * h); this.vx *= k; this.vz *= k;
         }
       } else { S[0] = this.x; S[1] = this.z; S[2] = this.yaw; }
-      this.wedged(h, q, Math.hypot(this.x - ox, this.z - oz) / h);
+      this.wedged(h, q);
     }
     this.cls = W.surface(this.x, this.z).cls;
     this.speed = -this.vx * Math.sin(this.yaw) - this.vz * Math.cos(this.yaw);
@@ -301,10 +301,10 @@ export class Vehicle {
   }
   private open(W: World, x: number, z: number) { const s = W.surface(x, z); return s.water && W.depth(x, z, s.cls) >= 0.45 && !W.slab(x, z, s.y - 1.5, s.y + this.def.h); }
 
-  /** Two seconds of throttle or rudder without getting anywhere or turning: look for the nearest place with room ahead. */
-  private wedged(h: number, q: Drive, pace: number) {
+  /** Two seconds of throttle or rudder without getting anywhere or turning, however much it shakes between two walls: look for the nearest place with room ahead. */
+  private wedged(h: number, q: Drive) {
     const boat = this.def.kind === 'water';
-    if ((Math.abs(q.fwd) > 0.3 || (boat && Math.abs(q.side) > 0.3)) && pace < 3 && Math.abs(this.yaw - this.mark[2]) < 0.35 && Math.hypot(this.x - this.mark[0], this.z - this.mark[1]) < 0.7) this.idle += h; else { this.idle = 0; this.mark = [this.x, this.z, this.yaw]; }
+    if ((Math.abs(q.fwd) > 0.3 || (boat && Math.abs(q.side) > 0.3)) && Math.abs(this.yaw - this.mark[2]) < 0.35 && Math.hypot(this.x - this.mark[0], this.z - this.mark[1]) < 0.7) this.idle += h; else { this.idle = 0; this.mark = [this.x, this.z, this.yaw]; }
     if (this.idle < 2) return;
     this.idle = 0;
     const to = this.wayOff(boat ? 14 : 8, Math.sign(q.fwd) || 1, Math.abs(q.fwd) > 0.3 ? 0 : this.helm);
@@ -350,7 +350,7 @@ export class Vehicle {
   private step(h: number, q: Drive) {
     const k = this.def.kind;
     if (this.drift) { this.ease(h, q); const f = this.world.floor(this.x, this.z, this.y + 1.2); if (f.kind !== 'water') this.y += (f.y - this.y) * (1 - Math.exp(-10 * h)); this.vy = 0; return; }
-    if (k === 'ground' || k === 'hover') { const { x, z } = this; if (k === 'ground') this.stepGround(h, q); else this.stepSlide(h, q); if (this.live) this.wedged(h, q, Math.hypot(this.x - x, this.z - z) / h); return; }
+    if (k === 'ground' || k === 'hover') { if (k === 'ground') this.stepGround(h, q); else this.stepSlide(h, q); if (this.live) this.wedged(h, q); return; }
     this.stepAir(h, q);
   }
 

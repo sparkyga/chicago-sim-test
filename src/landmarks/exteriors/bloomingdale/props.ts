@@ -22,7 +22,7 @@ export function acorn(p: Place, h = 3.5) {
 export function bench(p: Place, w = 2.4, back = true) {
   const D = p.draw; D.box(0, 0.17, 0, 0.42, 0.42, w, WALL, CUT, 'b'); for (let i = 0; i < 4; i++) D.box(-0.19 + i * 0.135, 0.43, 0, 0.12, 0.05, w - 0.06, WOOD, M.BOARDS);
   if (back) { for (const s of [0.36, -0.36]) D.beam([-0.22, 0.36, s * w], [-0.36, 0.92, s * w], 0.06, ZINC, G); for (let i = 0; i < 3; i++) D.box(-0.27 - i * 0.035, 0.58 + i * 0.14, 0, 0.04, 0.115, w - 0.06, WOOD, M.BOARDS); }
-  p.bump(-0.36, 0.26, -w / 2, w / 2, 0, 0.48);
+  p.bump(-0.36, 0.26, -w / 2, w / 2, 0, 0.455).seat(w, 0.455);
 }
 /** Steel hoops to lock a bike to, `n` in a row along z. */
 export function hoops(p: Place, n = 5) { const D = p.draw; for (let i = 0; i < n; i++) { const z = (i - (n - 1) / 2) * 0.85; D.tube([[-0.38, 0, z], [-0.38, 0.6, z], [-0.27, 0.82, z], [0.27, 0.82, z], [0.38, 0.6, z], [0.38, 0, z]], [0.03, 0.03, 0.03, 0.03, 0.03, 0.03], 6, ZINC, G); p.fence(-0.38, z, 0.38, z, -0.2, 0.82); } }
@@ -64,7 +64,7 @@ export function bleachers(p: Place, w: number, rows = 3) {
   const D = p.draw, n = Math.round(w / 1.5);
   for (let r = 0; r < rows; r++) {
     const x = -r * 0.82, h = 0.44 * (r + 1); D.box(x - 0.41, h / 2 - 0.05, 0, 0.84, h + 0.1, w, PALE, CUT, 'b'); p.bump(x - 0.83, x, -w / 2, w / 2, 0, h);
-    for (let i = 0; i < n; i++) if ((i * 5 + r * 3) % 4 !== 1) { const z = -w / 2 + (w * (i + 0.5)) / n, l = w / n - 0.16; for (let j = 0; j < 5; j++) D.box(x - 0.12 - j * 0.14, h + 0.02, z, 0.12, 0.05, l, WOOD, M.BOARDS, 'b'); if (r + 1 < rows) for (let j = 0; j < 3; j++) D.box(x - 0.795, h + 0.13 + j * 0.13, z, 0.05, 0.11, l, WOOD, M.BOARDS, 'k'); }
+    for (let i = 0; i < n; i++) if ((i * 5 + r * 3) % 4 !== 1) { const z = -w / 2 + (w * (i + 0.5)) / n, l = w / n - 0.16; for (let j = 0; j < 5; j++) D.box(x - 0.12 - j * 0.14, h + 0.02, z, 0.12, 0.05, l, WOOD, M.BOARDS, 'b'); if (r + 1 < rows) for (let j = 0; j < 3; j++) D.box(x - 0.795, h + 0.13 + j * 0.13, z, 0.05, 0.11, l, WOOD, M.BOARDS, 'k'); if (!r) p.frame(-0.28, 0, z).seat(l, h + 0.045, [0.36, -0.36]).frame(); }
   }
 }
 export const spot = (k: Kit, x: number, z: number, y: number, tx: number, tz: number) => k.at(x, z, toward(x, z, tx, tz), y);
