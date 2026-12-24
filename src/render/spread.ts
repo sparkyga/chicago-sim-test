@@ -2,7 +2,7 @@ import * as THREE from 'three';
 
 interface Lot { m: Float32Array; c?: Float32Array; n: number; x: number; z: number }
 /** One drawn version, with a geometry for each distance band, and whether it is wanted in the current season. */
-export interface Kind { lod: THREE.BufferGeometry[]; mat: THREE.Material; /** For shadows, where the shader moves the shape. */ depth?: THREE.Material; show?: () => boolean }
+export interface Kind { lod: THREE.BufferGeometry[]; mat: THREE.Material; /** For shadows, where the shader moves the shape. */ depth?: THREE.Material; show?: () => boolean; /** Lies flat on the ground and is drawn in this many bands only. */ flat?: number }
 interface Band { im: THREE.InstancedBufferAttribute; ic: THREE.InstancedBufferAttribute | null; meshes: THREE.InstancedMesh[]; n: number }
 
 /** Trees or cars from every loaded chunk, sorted by distance into bands with less and less detail.
@@ -26,7 +26,7 @@ export class Spread {
       if (ic) m.instanceColor = ic;
       if (k.depth) m.customDepthMaterial = k.depth;
       m.frustumCulled = false; // spread around the camera in every direction
-      m.receiveShadow = true;
+      m.receiveShadow = !k.flat; if (k.flat) m.renderOrder = 1;
       m.count = 0;
       this.root.add(m);
       return m;
@@ -47,7 +47,7 @@ export class Spread {
   /** Sort again once the camera has moved a few metres. */
   update(x: number, z: number) {
     if (this.dirty || Math.hypot(x - this.at[0], z - this.at[1]) >= 7) this.sort(x, z);
-    this.bands.forEach((s, b) => this.kinds.forEach((k, i) => { const m = s.meshes[i]; m.count = s.n; m.visible = s.n > 0 && (!k.show || k.show()); m.castShadow = b < this.cast; }));
+    this.bands.forEach((s, b) => this.kinds.forEach((k, i) => { const m = s.meshes[i]; m.count = s.n; m.visible = s.n > 0 && (!k.show || k.show()) && (!k.flat || b < k.flat); m.castShadow = b < this.cast && !k.flat; }));
   }
 
   private sort(x: number, z: number) {

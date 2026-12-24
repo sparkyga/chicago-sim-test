@@ -112,13 +112,15 @@ export function buildFacades(p: Pack): FacadeGeo {
     const front = buildingColor(st, a.btone?.[b] ?? sd, K.row, sd), side = sideColor(st, sd, front), back = side.map((v) => v * 0.8);
     const large = shop || st === STYLE.STORE || st >= STYLE.INDUSTRIAL && st !== STYLE.CANOPY, trim = rgb(TRIMS[K.trim]), metal = rgb(METALS[K.metal]);
     sb = st + 16 * Math.round(K.b0 / 0.15); l0 = K.win + K.head * 8 + K.orn * 64; l1 = K.trim + K.frame * 8 + K.metal * 64; l2 = K.mark;
-    let storey = 3.3; // of the part on the ground; the parts on top of it go on like that
+    let storey = 3.3, high = 0; // of the part on the ground; the parts on top of it go on like that
+    for (let q = bp0[b]; q < bp0[b + 1]; q++) high = Math.max(high, pz1[q] * 0.01 - g);
     for (let q = bp0[b]; q < bp0[b + 1]; q++) {
       const ground = pz0[q] <= bgmed[b] + (q === bp0[b] ? 200 : 40), roof = roofParams(a, q), top = roofColor(st, sd, !!roof);
       const lo = ground ? base : pz0[q] * 0.01, hi = pz1[q] * 0.01, canopy = st === STYLE.CANOPY, y0 = canopy ? hi - 0.5 : lo, o = ground ? g : lo;
       // Under a pitched roof the windows end at the lowest eave, or the roof would cut through them.
       const eave = roof ? eaveOf(a, q, roof) : hi;
-      const para = roof ? 0 : PARAPET[st] ?? 0, tall = eave - o + para, Q = floors(ground ? K : { ...K, b0: 0.3 }, shop && ground, ground ? bfl[b] : Math.max(1, Math.round(tall / storey)), tall, !roof), levels = Q.n + 64 * Q.x, fh = Q.h;
+      const para = roof ? 0 : PARAPET[st] ?? 0, tall = eave - o + para, main = !ground && bfl[b] > 5 && tall > high * 0.55, // a tower over a low part has the floors that are written down
+        Q = floors(ground ? K : { ...K, b0: 0.3 }, shop && ground, ground || main ? bfl[b] : Math.max(1, Math.round(tall / storey)), tall, !roof), levels = Q.n + 64 * Q.x, fh = Q.h;
       if (ground) storey = fh;
       sb = st + 16 * Math.round((ground ? K.b0 : 0.3) / 0.15);
       const flat: number[] = [], holes: number[] = [];

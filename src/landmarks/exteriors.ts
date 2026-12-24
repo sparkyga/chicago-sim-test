@@ -71,6 +71,7 @@ import { banks } from './exteriors/banks';
 import { hideout, saltShed } from './exteriors/elston';
 import { crossings, riverMarks } from './exteriors/river';
 import { mends } from './exteriors/mends';
+import { underpasses } from './exteriors/underpasses';
 import { works } from './exteriors/works';
 import * as U from './exteriors/subway';
 import * as V from './exteriors/wells';
@@ -361,7 +362,7 @@ export function exteriors(g: Game) {
   group(g, 'orthodox', -2638, 1996, 'chunk', orthodox);
   group(g, 'angels', -1832, 472, 'chunk', angels);
   // The river: its bridges and banks, and the works beside it.
-  crossings(g); mends(g); banks(g); works(g);
+  crossings(g); mends(g); underpasses(g); banks(g); works(g);
   // Spires and domes show from much further away than that.
   const S0 = H.steeples(); GC.hotelTop(S0); K.parkFar(S0); riverMarks(S0);
   const far = new Standins(g, S0);

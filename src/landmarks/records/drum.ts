@@ -59,8 +59,8 @@ export function drummer(g: Game, book: Book, glint: Glint) {
     const p = PLACE[hitAt(s, a, hand)] ?? rest, q = PLACE[hitAt(s, b, hand)] ?? rest, u = (x - a) / (b - a), go = u * u * (3 - 2 * u), h = min(0.30, 0.055 + 0.05 * (b - a)), w = u ** 0.8; from[0] = p[0]; from[1] = p[1]; from[2] = p[2];
     up = sin(w * PI) * h * 2.2; for (let j = 0; j < 3; j++) o[j] = from[j] + (q[j] - from[j]) * go; o[1] += h * sin(w * PI); return up;
   };
-  const pose = (t: number) => {
-    K.rest(); const p = K.p, [, at] = song(), beat = at / S16 / 4, on = still() ? 0 : 1; void t;
+  const pose = () => {
+    K.rest(); const p = K.p, [, at] = song(), beat = at / S16 / 4, on = still() ? 0 : 1;
     p.seat = true; p.hip[0] = -0.06; p.hip[1] = 0.53; p.hip[2] = 0; p.lean = 0.2 + 0.02 * on * sin(beat * PI * 2); p.look = 0.30 + 0.10 * on * Math.abs(sin(beat * PI)); p.face = -0.2 * on * sin(beat * PI * 0.5) + (show > T.try && show < T.solo ? 0.7 * ease(show, T.try, T.try + 0.5) : 0); p.tilt = 0.08 * on * sin(beat * PI * 0.5);
     p.chest[0] = 0.10 * on * sin(beat * PI); K.foot(0, 0.30, 0.085, 0.235, 0.0 + 0.16 * on * max(0, sin(beat * PI * 2)), 0.35).foot(1, 0.28, 0.085, -0.23, 0, 0.35); p.knee[0] = p.knee[1] = 0.25;
     for (const i of [0, 1] as const) {
@@ -101,7 +101,6 @@ export function drummer(g: Game, book: Book, glint: Glint) {
 
   const step = (dt: number, d: number) => {
     if (!(dt > 0) || !bits) return;
-    const talks = d < 2.6 && g.act === null && !!g.locals.figure(dez)?.look; void talks;
     quiet = max(0, quiet - dt); wave += ((d < 4 ? 1 : 0) - wave) * min(1, dt * 3); time += dt;
     const v = audio.near(D.x, D.z, 46) * (g.inside ? 0.25 : 1) * (show >= 0 ? 1.15 : 0.8);
     // A little ahead of time, so that a slow frame does not make him stumble. Each step is played once.

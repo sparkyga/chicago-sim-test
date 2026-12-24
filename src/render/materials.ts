@@ -5,6 +5,7 @@ import { G, YEAR } from './leaves';
 import { DRIFT_LIFT, DRIFT_V, FAR_SNOW, TURF, TURF_GLSL } from './turf';
 import { BEAM, GROUND, LIB, SPRAWL, SURFACE, UNDER } from './glsl';
 import { FACADE } from './walls';
+import { LIGHTS, PATCH, seasoned, within } from './patch';
 
 const color = (h: number) => new THREE.Color().setHex(h, THREE.SRGBColorSpace);
 const v3 = (c: THREE.Color) => new THREE.Vector3(c.r, c.g, c.b);
@@ -40,6 +41,11 @@ export const U = {
   uSkyTop: { value: color(0x5fa9dc) },
   uSkyMid: { value: color(0xa9d3ea) },
   uSkyLow: { value: color(0xe9efe9) },
+  /** The horizon on the side of the sun, and which side that is, also when it is below the horizon. */
+  uSkyWarm: { value: color(0xf2f0de) },
+  uDawn: { value: new THREE.Vector2(1, 0) },
+  /** Last touch on the colours of everything outdoors: added to the middle tones, black and white stay as they are. */
+  uTone: { value: new THREE.Vector3() },
   /** Fog start (m) and density (1/m). */
   uFog: { value: new THREE.Vector2(250, 0.00016) },
   /** 4 m raster: r street-lamp light, g distance from shore. */
@@ -76,12 +82,20 @@ export const U = {
   uPast: { value: new THREE.Vector4(0, 0, 0, 1) },
   /** How much of an old photograph the whole picture is, 0 to 1. */
   uAged: { value: 0 },
+  /** A patch of another season, see patch.ts. */
+  ...PATCH,
+  /** What a show does to lamps and windows, see patch.ts. */
+  ...LIGHTS,
 };
+
+/** How much snow covers the ground here, and how wet it is: for steps, tires and whatever else is no picture. Not `U.uSnow`, which knows nothing of a patch of another season. */
+export const snowAt = (x: number, z: number) => { const k = within(x, z); return U.uSnow.value * (1 - k) + PATCH.uIn.value[0].y * k; };
+export const wetAt = (x: number, z: number) => { const k = within(x, z); return U.uWet.value * (1 - k) + PATCH.uIn.value[0].x * k; };
 
 interface Patch {
   name: string;
   vHead?: string;
-  /** Runs after begin_vertex; may move `transformed`. */
+  /** Runs after begin_vertex; may move `transformed`. Whoever reads the season here calls `seasonNow(p)` with the place it is for, or the corner itself decides. */
   vBegin?: string;
   vNormal?: string;
   fHead?: string;
@@ -111,7 +125,7 @@ export function lambert(p: Patch, params: THREE.MeshLambertMaterialParameters = 
     Object.assign(s.uniforms, U, p.uniforms);
     let v = s.vertexShader
       .replace('#include <common>', `#include <common>\nvarying vec3 vWP;\nvarying vec3 vWN;\nuniform float uTime;\nuniform vec2 uWind;\nuniform vec4 uGrid;\nuniform sampler2D uMask;\n${p.vHead ?? ''}`)
-      .replace('#include <begin_vertex>', `#include <begin_vertex>\n${p.vBegin ?? ''}`)
+      .replace('#include <begin_vertex>', `#include <begin_vertex>\n${p.vBegin?.includes('seasonNow') ? '' : '//season//'}\n${p.vBegin ?? ''}`)
       .replace('#include <project_vertex>', `#include <project_vertex>
         { vec4 q = vec4(transformed, 1.0); vec3 m = objectNormal;
         #ifdef USE_INSTANCING
@@ -122,8 +136,10 @@ export function lambert(p: Patch, params: THREE.MeshLambertMaterialParameters = 
         #endif
         vWP = (modelMatrix * q).xyz; vWN = normalize(mat3(modelMatrix) * m); }`);
     if (p.vNormal) v = v.replace('#include <beginnormal_vertex>', p.vNormal);
-    s.vertexShader = v;
-    s.fragmentShader = s.fragmentShader
+    const own = (k: string) => !!p.uniforms?.[k] && p.uniforms[k] !== (U as Record<string, unknown>)[k] && p.uniforms[k] !== (G as Record<string, unknown>)[k];
+    const V = seasoned(v, own);
+    s.vertexShader = V.code.replace('//season//', V.names.length ? 'seasonNow((modelMatrix * vec4(transformed, 1.0)).xyz);' : '');
+    const f = s.fragmentShader
       .replace('#include <shadowmap_pars_fragment>', SHADOWS)
       .replace('#include <common>', `#include <common>\nvarying vec3 vWP;\nvarying vec3 vWN;\n${LIB}${BEAM}${UNDER}\n${p.fHead ?? ''}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
@@ -132,6 +148,7 @@ export function lambert(p: Patch, params: THREE.MeshLambertMaterialParameters = 
           if (!gl_FrontFacing) n = -n;
         #endif
         vec2 w = vWP.xz;
+        seasonNow(vWP);
         vec4 rm = roomAt(vWP);
         gDry = 1.0 - rm.a;
         ${p.color ?? ''}`)
@@ -139,9 +156,13 @@ export function lambert(p: Patch, params: THREE.MeshLambertMaterialParameters = 
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
         reflectedLight.directDiffuse *= rm.a;
         if (uOver.w > 0.0) { float o = overhead(vWP); reflectedLight.directDiffuse *= 1.0 - o; reflectedLight.indirectDiffuse *= 1.0 - 0.22 * o; }
-        reflectedLight.indirectDiffuse = reflectedLight.indirectDiffuse * rm.a + diffuseColor.rgb * rm.rgb * (0.76 + 0.20 * n.y + 0.07 * n.x);`)
+        reflectedLight.indirectDiffuse = reflectedLight.indirectDiffuse * rm.a + diffuseColor.rgb * rm.rgb * (0.76 + 0.20 * n.y + 0.07 * n.x);
+        reflectedLight.indirectDiffuse *= gSky; reflectedLight.directDiffuse *= 0.5 + 0.5 * gSky;`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\ntotalEmissiveRadiance += glow + beam(diffuseColor.rgb, n);\n${p.glow ?? 'totalEmissiveRadiance += lampLight(diffuseColor.rgb, w, max(vWP.y - 9.0, 0.0));'}`)
       .replace('#include <fog_fragment>', 'gl_FragColor.rgb = fogged(gl_FragColor.rgb, vWP);');
+    const F = seasoned(f, own);
+    s.fragmentShader = F.code;
+    for (const n of new Set([...V.names, ...F.names])) s.uniforms[`w_${n}`] = s.uniforms[n];
   };
   return m;
 }
@@ -178,6 +199,7 @@ export function groundMaterial() {
         c = mix(c, vec3(0.27, 0.255, 0.23) * (0.75 + 0.5 * r.a), smoothstep(0.58, 0.66, q.g * 0.55 + 0.45 * q.b));
         c = mix(c, uPal[14] * (0.45 + 0.4 * r.b), smoothstep(0.42, 0.62, r.g) * (0.25 + 0.45 * uGreen));
       } else c *= 0.92 + 0.1 * vnoise(vec2(w.x + w.y, vWP.y) * 1.7);
+      gSky = skyOver(k, lies, wide);
       diffuseColor.rgb = groundSnow(c, k, n, w, px, lies, wide, nA, nB, nF, hold, bump);`,
   });
 }
@@ -188,14 +210,15 @@ export function driftMaterial() {
     name: 'drift', uniforms: TURF, normal: TILT,
     vHead: DRIFT_V, vBegin: DRIFT_LIFT,
     fHead: `varying vec2 vSide;\nvarying float vBank;\nuniform vec3 uPal[49];\n${TURF_GLSL}`,
-    color: `${LOOK}
+    color: `if (uDeep < 0.012) discard;
+      ${LOOK}
       vec3 c;
       if (vBank > 0.5) { // clean on top, grey where the plow and the cars have been
         float grey = (1.0 - vSide.y) * (0.35 + 0.9 * nB.g) * (1.0 - 0.6 * uFall);
         c = mix(SNOW, vec3(0.36, 0.35, 0.35), clamp(grey * 0.75 + 0.25 * smoothstep(0.5, 0.7, nF.r), 0.0, 0.85)) * (0.90 + 0.16 * nF.g);
         bump = vec3(nF.g - 0.5, 0.0, nF.b - 0.5) * 0.5 * (1.0 - smoothstep(0.02, 0.1, px));
       } else if (vSide.x > 0.5) c = SNOW * (0.84 + 0.12 * vSide.y + 0.10 * (nF.b - 0.5)); // where a shovel cut it
-      else c = groundSnow(uPal[11], 11, n, w, px, lies, wide, nA, nB, nF, 1.0, bump);
+      else gSky = skyOver(11, lies, wide), c = groundSnow(uPal[11], 11, n, w, px, lies, wide, nA, nB, nF, 1.0, bump);
       diffuseColor.rgb = c;`,
   });
 }
@@ -304,6 +327,7 @@ void water(inout vec3 c, inout vec3 glow, int k, vec2 w, vec3 V, float dist) {
   glow += uSunCol * (pow(s, 220.0) * 1.6 + pow(s, 24.0) * 0.10) * open_;
   // Street lamps along the shore leave streaks in the water.
   if (uNight > 0.0) glow += LAMP * uNight * fr * 1.6 * auxAt(w - V.xz * (5.0 + 14.0 * mix(0.6, abs(sin(a2)), see.y))).x;
+  if (blue_ > 0.0) glow += vec3(0.012, 0.045, 0.085) * uNight * blue_ * (0.7 + 0.6 * vnoise(w * 0.05 + uTime * 0.05)); // it glows a little by itself
 }
 `;
 
@@ -328,6 +352,7 @@ export function facadeMaterial(big = false) {
     fHead: `varying vec2 vF;\nflat varying vec2 vLH;\nflat varying vec4 vInf;\nflat varying vec4 vLk;\n${FACADE}`,
     color: `vec3 c = pow(diffuseColor.rgb, vec3(2.2));
       facade(c, glow, n, V, vInf, vLk, vec4(vF, vLH), vWP, max(fwidth(vF.x), 1e-4), max(fwidth(vF.y), 1e-4));
+      if (abs(n.y) < 0.5 && (int(vInf.y + 0.5) & 64) == 0) gSky = 1.0 - 0.34 * exp(-max(vF.y, 0.0) * 0.8);
       diffuseColor.rgb = weathered(c, n, w, 1.0);`,
     glow: 'totalEmissiveRadiance += lampLight(diffuseColor.rgb, w + n.xz * 1.5, abs(n.y) > 0.5 ? max(vWP.y - 5.0, 0.0) : max(vF.y, 0.0));',
   }, { vertexColors: true });
@@ -337,15 +362,15 @@ export function facadeMaterial(big = false) {
 
 /** A wall of windows that somebody switches one by one, laid over the real one: the same wall to the last brick, but what is lit comes from `cells`, a column for every half
  *  window and a row for every floor; alpha 0 leaves the wall behind it as it is. For towers with double windows, such as landmarks/arcade/wall.ts. `part`: 0 has windows of its own, 1 goes by the
- *  floor, 2 is the top. `out` is how many metres it stands in front, so that the two do not flicker. */
-export function switchboardMaterial(cells: { value: THREE.DataTexture }, out: { value: number }, columns: number, floors: number, high: number) {
+ *  floor, 2 is the top. `out` is how many metres it stands in front, so that the two do not flicker; `high` and `base`: the height of a floor, and of the wall below the first. */
+export function switchboardMaterial(cells: { value: THREE.DataTexture }, out: { value: number }, columns: number, floors: number, high: number, base: number) {
   const m = lambert({
-    name: 'switchboard', uniforms: { uCells: cells, uOut: out },
+    name: 'switchboard', uniforms: { uCells: cells, uOut: out, uSigns: { value: signs() }, uNoise: { value: noise() } },
     vHead: 'attribute vec4 wuv;\nattribute vec4 inf;\nattribute vec4 lk;\nattribute float part;\nuniform float uOut;\nvarying vec2 vF;\nflat varying vec2 vLH;\nflat varying vec4 vInf;\nflat varying vec4 vLk;\nflat varying float vPart;',
     vBegin: 'vF = wuv.xy;\nvLH = wuv.zw;\nvInf = inf;\nvLk = lk;\nvPart = part;\ntransformed += normalize(normal) * uOut;',
     fHead: `uniform sampler2D uCells;\nvarying vec2 vF;\nflat varying vec2 vLH;\nflat varying vec4 vInf;\nflat varying vec4 vLk;\nflat varying float vPart;\n${FACADE}`,
     color: `vec3 c = pow(diffuseColor.rgb, vec3(2.2));
-      float pu = max(fwidth(vF.x), 1e-4), pv = max(fwidth(vF.y), 1e-4), cw = vLH.x / ${columns.toFixed(1)}, fh = ${high.toFixed(5)}, up = vF.y - 0.3, iv = clamp(floor(up / fh), 0.0, ${(floors - 1).toFixed(1)}), fv = up - iv * fh;
+      float pu = max(fwidth(vF.x), 1e-4), pv = max(fwidth(vF.y), 1e-4), cw = vLH.x / ${columns.toFixed(1)}, fh = ${high.toFixed(5)}, iv = clamp(floor((vF.y - ${base.toFixed(2)}) / fh), 0.0, ${(floors - 1).toFixed(1)}), fv = vF.y - ${base.toFixed(2)} - iv * fh;
       float iu = clamp(floor(vF.x / cw), 0.0, ${(columns - 1).toFixed(1)}), fu = vF.x - (iu + 0.5) * cw;
       ivec2 at = vPart < 0.5 ? ivec2(int(iu) * 2 + (fu > 0.0 ? 1 : 0), int(iv)) : ivec2(${columns * 2}, vPart < 1.5 ? int(iv) : ${floors});
       vec4 cell = texelFetch(uCells, at, 0);
@@ -360,7 +385,7 @@ export function switchboardMaterial(cells: { value: THREE.DataTexture }, out: { 
       diffuseColor.rgb = weathered(c, n, w, 1.0);`,
     glow: 'totalEmissiveRadiance += lampLight(diffuseColor.rgb, w + n.xz * 1.5, max(vF.y, 0.0));',
   }, { vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
-  m.defines = { ...m.defines, BIG: 1 };
+  m.defines = { ...m.defines, BIG: 1, LITE: 1 }; // the program for big buildings; one sees it from far away
   return m;
 }
 
@@ -489,7 +514,7 @@ export function farTreeMaterial() {
          float fir = step(9.5, sort), hi = step(0.5, position.y);
          wide *= mix(sort < 0.5 ? mix(0.72, 1.18, hi) : sort > 3.5 && sort < 5.5 ? mix(1.0, 0.7, hi) : 1.0, mix(1.0, sort > 10.5 ? 0.6 : 0.12, hi), fir);
          transformed = vec3(tpos.x + position.x * wide, tpos.y + (position.y - (sort > 9.5 && sort < 10.5 ? 0.24 * (1.0 - hi) : 0.0)) * tdat.x, tpos.z + position.z * wide);
-         vWear = wear(sort, sd, 0); { vec4 b = wear(sort, sd, 1); vWear.rgb = mix(mix(vec3(0.105, 0.088, 0.075), b.rgb, b.a * 0.5), vWear.rgb, vWear.a); }
+         seasonNow(tpos.xyz + modelMatrix[3].xyz); vWear = wear(sort, sd, 0); { vec4 b = wear(sort, sd, 1); vWear.rgb = mix(mix(vec3(0.105, 0.088, 0.075), b.rgb, b.a * 0.5), vWear.rgb, vWear.a); }
          vT = vec4(fir, sd, position.y, many);
          { int c = int(tpos.w + 0.5), n = int(uGrid.w); if (texelFetch(uMask, ivec2(c % n, c / n), 0).r > 0.5) transformed = vec3(0.0, -99999.0, 0.0); }`,
     fHead: 'varying vec4 vT;\nflat varying vec4 vWear;',

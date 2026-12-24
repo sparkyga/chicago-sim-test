@@ -58,7 +58,8 @@ for (let n = 0; n < 60; n++) {
 }
 t.ok(!off.length, `${tried} runs against the railings stay up there${off.length ? `, except ${off.join('; ')}` : ''}`);
 t.ok(!low.length, `the path carries everywhere${low.length ? `, except ${low.slice(0, 5).join('; ')}` : ''}`);
-// The streets below.
+// The streets below, without the cars that are parked there: they are solid. Far away for a moment, so that the map there loads anew.
+W.clearing([[-3300, 540], [-1480, 540], [-1480, 730], [-3300, 730]], { trees: false, furniture: false }); await s.put(1500, -2000, 0); s.run(0.5);
 for (const c of CROSSINGS) {
   if (!c.name || c.name === 'Artesian') continue;
   const m = (c.curb[0] + c.curb[1]) / 2; await s.put(m, midZ(m) + 30, 0); let head = 99, bump = 0, wall = [];
