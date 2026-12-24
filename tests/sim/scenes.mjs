@@ -13,7 +13,8 @@ import { at, DECK_Y, fromHome, TIERS } from '../../src/landmarks/wrigley/plan';
 import { boardAt } from '../../src/landmarks/wrigley/outfield';
 import { ahead } from '../../src/landmarks/baseball/plate';
 import { diamond, FIELDS } from '../../src/landmarks/fields/plan';
-import { BOOTH, HOUSE, MID } from '../../src/landmarks/musicbox/plan';
+import { BOOTH, builder, CONSOLE, floorAt, FRONT_Y, HOUSE, MID, seatAt } from '../../src/landmarks/musicbox/plan';
+import { TAKEN } from '../../src/landmarks/musicbox/show';
 import { rowS, rowY } from '../../src/landmarks/wrigley/seats';
 import { kind } from '../../src/landmarks/fishing/kinds';
 import { LINCOLN, WAVELAND } from '../../src/landmarks/hawk/places';
@@ -203,6 +204,12 @@ async function guest(s, want, length = 8, sky = {}) {
   if (!me) throw new Error('nobody does that'); s.player.x = me.q.x + 5; s.player.z = me.q.z + 5;
   return { length, at: () => ({ x: me.q.x, y: me.q.y, z: me.q.z, yaw: me.q.yaw }), with: () => [G.people.root], each: () => Object.assign(s.game.stage.conditions, sky) };
 }
+async function house(s, who, at, length) {
+  if (at) await SCENES.cinema(s); else { await take(s, 'Buy a ticket', HOUSE.x + BOOTH.x, HOUSE.z + BOOTH.z, { y: HOUSE.y, r: 3 }).catch(() => {}); s.player.x = HOUSE.x + MID; s.player.z = HOUSE.z + 18; s.player.y = HOUSE.y + 0.4; await pause(20); s.run(1); await pause(20); s.run(2); }
+  const B = builder(), [row, k] = TAKEN[Math.max(0, who)], q = seatAt(row, k), [x, y, z] = who < 0 ? B.world(CONSOLE.x, FRONT_Y, CONSOLE.z + 0.14) : B.world(q.x, floorAt(q.z), q.z - 0.04);
+  if (at) s.run(at - 1.2);
+  return { length, at: () => ({ x, y, z, yaw: B.yaw(0, 1) }), with: () => [s.stage.scene.getObjectByName('musicbox-crowd')] };
+}
 export const SCENES = {
   // Somebody in a train or on a platform of the L: who holds on to a pole, sits, gets up for the stop, comes in and sits down; two who talk, somebody who waits, a bench.
   async riderhold(s) { return rider(s, (w, p) => p.led && !w); }, async ridersit(s) { return rider(s, (w, p) => p.mode === 'sit' && !w); }, async riderup(s) { return rider(s, (w) => w?.state === 'ride' && w.act === 'up' && w.at < 0.1, 5); }, async riderdown(s) { return rider(s, (w) => w?.state === 'ride' && w.seat >= 0 && !w.act && w.via.length > 1, 7); },
@@ -340,6 +347,8 @@ export const SCENES = {
   async lounger(s) { await take(s, 'Lie back', SHIP.x, SHIP.z, { y: SHIP.y + 5.5, r: 30 }); s.run(0.6); return { length: 1.5 }; },
   async stool(s) { await take(s, 'Sit down', SHIP.x, SHIP.z, { y: SHIP.y + 5.5, r: 30 }); s.run(0.6); return { length: 1.5 }; },
   async helm(s) { await take(s, 'Take the wheel', SHIP.x + 29.5 * Math.cos(SHIP.a), SHIP.z - 29.5 * Math.sin(SHIP.a), { y: SHIP.y + 6, r: 4 }); keys(s, ['KeyA']); s.run(0.5); return { length: 2 }; },
+  // The audience of the Music Box: two who came together, before the film, at a joke and at the end; and the organist.
+  async audience(s) { return house(s, 0, 0, 8); }, async audiencejoke(s) { return house(s, 0, 40.0, 4); }, async audienceclap(s) { return house(s, 0, 19.6, 6); }, async corn(s) { return house(s, 2, 30, 6); }, async organist(s) { return house(s, -1, 9, 5); },
   async cinema(s) { await take(s, 'Buy a ticket', HOUSE.x + BOOTH.x, HOUSE.z + BOOTH.z, { y: HOUSE.y, r: 3 }).catch(() => { /* has one */ }); s.run(25); await pause(20); await take(s, 'Take a seat', HOUSE.x + MID, HOUSE.z + 18, { y: HOUSE.y, r: 2.5 }); s.run(1); return { length: 2 }; },
   async milk(s) { await fresh(s, 1358, 262); s.run(1); await take(s, 'Milk the cow', 1358.7, 252.6, { y: 6.1, r: 2.5 }); s.run(0.8); return { length: 1.6, each(t) { s.input.set('KeyA', t % 0.8 < 0.1); s.input.set('KeyD', t % 0.8 > 0.4 && t % 0.8 < 0.5); } }; },
   async carousel(s) { await take(s, 'Ride the', CAROUSEL.x, CAROUSEL.z, { y: CAROUSEL.y + 0.5, r: 8.5 }); s.run(2); return { length: 1.5 }; },
