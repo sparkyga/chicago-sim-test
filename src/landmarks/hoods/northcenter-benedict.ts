@@ -5,19 +5,20 @@ import { corbels, fill, lancet, planks, ring } from '../exteriors/arches';
 import { clocks, dial } from '../exteriors/clock';
 import { group, type Kit, type Place } from '../exteriors/kit';
 import { cross, flat, pitched, square, stage, walls, type XZ } from '../exteriors/roofs';
+import { arched, ledge } from './northcenter-parts';
 
 /** St. Benedict Church at Irving Park Road and Leavitt Street, 1918, after photos: red-brown brick with bands of white stone, round arches, a gable with little arches climbing under a
  *  green copper edge, a stone porch over the middle door, a round side chapel on the right, and on the left the clock tower with a gilded cross. In the frame of the front +x is north
  *  and +z east. The mapped house is left out, all of it is drawn here. */
-const B = M.BRICK, CUT = M.CONCRETE, ROOF = M.SHINGLE, Q = Math.PI / 2, brick = 0x8d6256, deep = 0x755046, st = 0xd9d1c1, dim = 0xb8ae9e, slate = 0x686d73, copper = 0x4d8d74, pane = 0x4d6672, gold = 0xd9a93a;
+const B = M.BRICK, CUT = M.CONCRETE, ROOF = M.SHINGLE, Q = Math.PI / 2, brick = 0x92604f, deep = 0x784d40, st = 0xd9d1c1, dim = 0xb8ae9e, slate = 0x686d73, copper = 0x4d8d74, pane = 0x4d6672, gold = 0xd9a93a;
 const place = (k: Kit) => k.wall(-2797.26, -3768.08, -2824.6, -3768.33);
 /** Middle of the front, half its width, eaves and ridge; middle and half width of the tower. */
 const C = -3.6, W = 7.6, E = 16, R = 23.4, TX = -4.05, TZ = 9.7, T = 4;
 
 /** Two round-headed windows side by side with white stones at their springing. */
-function pair(D: Shape, x: number, y: number, z: number, w: number, h: number, gap = 0.75) { for (const s of [1, -1]) { lancet(D, x, y, z + s * gap, w, h, { trim: deep, band: 0.12, glass: pane, sill: false, bars: 2 }); D.box(x + 0.07, y + h - w / 2, z + s * (gap + w / 2 + 0.26), 0.16, 0.3, 0.3, st, CUT, 'k'); } D.box(x + 0.07, y + h - w / 2, z, 0.16, 0.3, gap * 2 - w - 0.2, st, CUT, 'k'); D.box(x + 0.1, y - 0.12, z, 0.24, 0.24, gap * 2 + w + 0.5, st, CUT, 'k'); }
+function pair(D: Shape, x: number, y: number, z: number, w: number, h: number, gap = 0.75) { for (const s of [1, -1]) { arched(D, x, y, z + s * gap, w, h, 0.14, deep, pane, false); ledge(D, y + h - w / 2, z + s * (gap + w / 2 + 0.28), 0.3, 0.3, 0.14, st, x); } ledge(D, y + h - w / 2, z, gap * 2 - w - 0.26, 0.3, 0.14, st, x); ledge(D, y - 0.12, z, gap * 2 + w + 0.5, 0.24, 0.24, st, x); }
 /** Gallery of small arches on short white columns, from z0 to z1. */
-function gallery(D: Shape, x: number, y: number, z0: number, z1: number, h: number, step = 0.95) { const n = Math.max(1, Math.round((z1 - z0) / step)), c = (z1 - z0) / n; for (let i = 0; i < n; i++) fill(D, x + 0.02, y, z0 + c * (i + 0.5), c * 0.34, h - c * 0.4, i % 2 ? pane : 0x5a3930, i % 2 ? M.GLASS : 0, 6); for (let i = 0; i <= n; i++) { D.cyl(x + 0.12, z0 + c * i, y, y + h - c * 0.45, 0.1, 0.1, 6, st, CUT); D.box(x + 0.12, y + h - c * 0.36, z0 + c * i, 0.24, 0.2, 0.3, st, CUT, 'k'); } }
+function gallery(D: Shape, x: number, y: number, z0: number, z1: number, h: number, step = 0.95) { const n = Math.max(1, Math.round((z1 - z0) / step)), c = (z1 - z0) / n; for (let i = 0; i < n; i++) fill(D, x + 0.02, y, z0 + c * (i + 0.5), c * 0.34, h - c * 0.4, i % 2 ? pane : 0x5a3930, i % 2 ? M.GLASS : 0, 5); for (let i = 0; i <= n; i++) { D.box(x + 0.1, y + (h - c * 0.45) / 2, z0 + c * i, 0.2, h - c * 0.45, 0.17, st, CUT, 'ktb'); D.box(x + 0.12, y + h - c * 0.36, z0 + c * i, 0.24, 0.2, 0.3, st, CUT, 'kt'); } }
 const belt = (D: Shape, x: number, y: number, z: number, l: number, h = 0.3, d = 0.22) => D.box(x + d / 2, y, z, d, h, l + d * 2, st, CUT, 'k');
 
 function tower(k: Kit) {
@@ -92,24 +93,25 @@ function body(k: Kit) {
   for (const [v0, v1] of [[C + W, 8.25], [-16.4, C - W]]) { const east = v0 > 0, o = east ? v1 : v0, i = east ? v0 : v1; box(-8.1, -29.4, v0, v1, 9); D.quad([-29.4, 9, o], [-8.1, 9, o], [-8.1, 11.4, i], [-29.4, 11.4, i], slate, ROOF, true); D.quad([-8.1, 9, v0], [-8.1, 9, v1], [-8.1, 11.4, i], [-8.1, 11.4, i], brick, B, true); }
   box(-29.4, -42, -19.6, 11.5, 13.4); roof([-35.7, 11.5], [-35.7, -19.6], 6.3, 13.4, 19.4);
   box(-42, -58.8, -18.8, 10.4, 9.5, 0x8d8880);
-  for (const [v, a] of [[8.25, -Q], [-16.4, Q]]) { const S = p.frame(-18.7, 0, v, a).draw; for (const e of [-8, -4.4, 4.4, 8]) { lancet(S, 0, 3.4, e, 1.2, 3.6, { trim: st, band: 0.14, glass: pane }); } belt(S, 0, 2, 0, 20.8, 0.3); belt(S, 0, 8.7, 0, 20.8, 0.3); for (const e of [-6.2, 6.2]) S.box(0.2, 4.4, e, 0.4, 8.6, 0.7, brick, B, 'kb'); }
+  for (const [v, a] of [[8.25, -Q], [-16.4, Q]]) { const S = p.frame(-18.7, 0, v, a).draw; for (const e of [-8, -4.4, 4.4, 8]) { arched(S, 0, 3.4, e, 1.2, 3.6, 0.18, st, pane); } belt(S, 0, 2, 0, 20.8, 0.3); belt(S, 0, 8.7, 0, 20.8, 0.3); for (const e of [-6.2, 6.2]) S.box(0.2, 4.4, e, 0.4, 8.6, 0.7, brick, B, 'kb'); }
   for (const s of [1, -1]) { const S = p.frame(-18.7, 0, C + s * W, -s * Q).draw; for (let e = -8; e <= 8; e += 4) pair(S, 0, 12, e, 0.8, 2.3, 0.6); corbels(S, 0, E - 0.75, -10, 10, brick, B, { step: 0.7, h: 0.45 }); }
-  for (const [v, a] of [[11.5, -Q], [-19.6, Q]]) { const S = p.frame(-35.7, 0, v, a).draw; for (const y of [2, 13.2]) belt(S, 0, y, 0, 12.2, 0.32); fill(S, 0.03, 9, 0, 2, 3.2, st, CUT, 14); ring(S, 0, 9, 0, 2, 0.4, 3.2, 0.24, st, CUT, { n: 14 }); for (const e of [-1.25, 0, 1.25]) lancet(S, 0.02, 9.2, e, 0.95, e ? 2.9 : 4.2, { trim: st, band: 0.08, glass: pane, sill: false }); for (const e of [-3.8, -1.3, 1.3, 3.8]) lancet(S, 0, 3.4, e, 1, 3.2, { trim: st, band: 0.13, glass: pane }); for (const s of [1, -1]) { S.box(0.14, 6.7, s * 5.6, 0.28, 13.4, 1.4, brick, B, 'kb'); S.beam([0.12, 13.1, s * 6.6], [0.12, 19.55, 0], 0.4, st, CUT); S.beam([0.2, 13.35, s * 6.7], [0.2, 19.85, 0], 0.2, copper); } cross(S, 0, 0, 19.7, 1.3, copper, 0, Q); }
-  for (const [v, a] of [[10.4, -Q], [-18.8, Q]]) { const S = p.frame(-50.4, 0, v, a).draw; for (const e of [-6, -3, 0, 3, 6]) for (const y of [2.4, 6]) lancet(S, 0, y, e, 1, 2.2, { trim: st, band: 0.12, glass: pane }); belt(S, 0, 9.4, 0, 16.4, 0.3); belt(S, 0, 1.5, 0, 16.4, 0.26); }
-  { const S = p.frame(-58.8, 0, -4.2, Math.PI).draw; for (const e of [-12, -8.5, 8.5, 12]) for (const y of [2.4, 6]) lancet(S, 0, y, e, 1, 2.2, { trim: st, band: 0.12, glass: pane }); belt(S, 0, 9.4, 0, 29, 0.3); }
+  for (const [v, a] of [[11.5, -Q], [-19.6, Q]]) { const S = p.frame(-35.7, 0, v, a).draw; for (const y of [2, 13.2]) belt(S, 0, y, 0, 12.2, 0.32); fill(S, 0.03, 9, 0, 2, 3.2, st, CUT, 14); ring(S, 0, 9, 0, 2, 0.4, 3.2, 0.24, st, CUT, { n: 14 }); for (const e of [-1.25, 0, 1.25]) lancet(S, 0.02, 9.2, e, 0.95, e ? 2.9 : 4.2, { trim: st, band: 0.08, glass: pane, sill: false }); for (const e of [-3.8, -1.3, 1.3, 3.8]) arched(S, 0, 3.4, e, 1, 3.2, 0.18, st, pane); for (const s of [1, -1]) { S.box(0.14, 6.7, s * 5.6, 0.28, 13.4, 1.4, brick, B, 'kb'); S.beam([0.12, 13.1, s * 6.6], [0.12, 19.55, 0], 0.4, st, CUT); S.beam([0.2, 13.35, s * 6.7], [0.2, 19.85, 0], 0.2, copper); } cross(S, 0, 0, 19.7, 1.3, copper, 0, Q); }
+  for (const [v, a] of [[10.4, -Q], [-18.8, Q]]) { const S = p.frame(-50.4, 0, v, a).draw; for (const e of [-6, -3, 0, 3, 6]) for (const y of [2.4, 6]) arched(S, 0, y, e, 1, 2.2, 0.18, st, pane); belt(S, 0, 9.4, 0, 16.4, 0.3); belt(S, 0, 1.5, 0, 16.4, 0.26); }
+  { const S = p.frame(-58.8, 0, -4.2, Math.PI).draw; for (const e of [-12, -8.5, 8.5, 12]) for (const y of [2.4, 6]) arched(S, 0, y, e, 1, 2.2, 0.18, st, pane); belt(S, 0, 9.4, 0, 29, 0.3); }
   // Small round bays halfway along both sides, and the chapel beside the front.
   const apse = (u: number, v: number, r: number, h: number, top: number, s: number) => { const q = p.frame().draw, n = 6; for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI, b = ((i + 1) / n) * Math.PI, P = (t: number, y: number, e = r): number[] => [u + Math.cos(t) * e, y, v + s * Math.sin(t) * e], w = (A: number[], F: number[], G: number[], H: number[], c: number, m: number) => (s < 0 ? q.quad(A, F, G, H, c, m) : q.quad(F, A, H, G, c, m)); w(P(b, -0.6), P(a, -0.6), P(a, h), P(b, h), brick, B); w(P(b, h - 0.05, r + 0.35), P(a, h - 0.05, r + 0.35), [u, top, v], [u, top, v], slate, ROOF); w(P(b, h - 0.3, r + 0.36), P(a, h - 0.3, r + 0.36), P(a, h - 0.05, r + 0.36), P(b, h - 0.05, r + 0.36), copper, 0); }
     p.block(Array.from({ length: n + 1 }, (_, i): XZ => [u + Math.cos((i / n) * Math.PI) * r, v + s * Math.sin((i / n) * Math.PI) * r]), -0.6, h);
-    for (let i = 0; i < n; i++) { const t = ((i + 0.5) / n) * Math.PI, S = p.frame(u, 0, v, -s * t).draw, x = r * Math.cos(Math.PI / n / 2), l = 2 * r * Math.sin(Math.PI / n / 2); for (const y of h > 9 ? [2, 6.9, 9.6] : [2, h - 0.5]) S.box(x + 0.08, y, 0, 0.18, 0.28, l + 0.06, st, CUT, 'k'); if (i % 2) lancet(S, x, 3, 0, 0.75, 2.7, { trim: deep, band: 0.1, glass: pane, bars: 2 }); if (h > 9) gallery(S, x, 7.1, -l / 2, l / 2, 2.2, l / 2); } };
+    for (let i = 0; i < n; i++) { const t = ((i + 0.5) / n) * Math.PI, S = p.frame(u, 0, v, -s * t).draw, x = r * Math.cos(Math.PI / n / 2), l = 2 * r * Math.sin(Math.PI / n / 2); for (const y of h > 9 ? [2, 6.9, 9.6] : [2, h - 0.5]) S.box(x + 0.08, y, 0, 0.18, 0.28, l + 0.06, st, CUT, 'k'); if (i % 2) arched(S, x, 3, 0, 0.75, 2.7, 0.12, deep, pane); if (h > 9) gallery(S, x, 7.1, -l / 2, l / 2, 2.2, l / 2); } };
   apse(-17.4, 8.25, 2.7, 7.4, 9.4, 1); apse(-17.4, -16.4, 2.7, 7.4, 9.4, -1); apse(-4.4, -16, 2.8, 9.8, 12.9, -1);
   box(-1.4, -7.4, -16, C - W, 9.8); p.frame(); pitched(D, [-4.4, C - W], [-4.4, -16], 3, 9.8, 12.9, slate, ROOF, { over: 0.35, wall: brick, wallCode: B }); cross(D, -4.4, -15.8, 12.9, 1.2, copper, 0, Q);
   { const S = p.frame(-1.4, 0, -13.6).draw; for (const y of [2, 6.9, 9.6]) belt(S, 0, y, 0, 4.4, 0.28); pair(S, 0, 3, 0, 0.95, 2.9, 0.85); gallery(S, 0, 7.1, -2.2, 2.2, 2.2, 0.85); S.box(0.1, 9.75, 0, 0.7, 0.24, 5, copper); for (const e of [-1.2, 1.2]) S.box(0.04, 0.95, e, 0.08, 0.8, 1.2, 0x30373b, M.GLASS, 'k'); }
-  box(-0.9, -8.1, C + W, TZ - T, 9.8, slate); { const S = p.frame(-0.9, 0, 4.85).draw; lancet(S, 0, 3.4, 0, 0.75, 2.8, { trim: deep, band: 0.1, glass: pane }); gallery(S, 0, 7.4, -0.8, 0.8, 2, 0.8); S.box(0.1, 9.75, 0, 0.4, 0.24, 1.7, copper); }
+  box(-0.9, -8.1, C + W, TZ - T, 9.8, slate); { const S = p.frame(-0.9, 0, 4.85).draw; arched(S, 0, 3.4, 0, 0.75, 2.8, 0.12, deep, pane); gallery(S, 0, 7.4, -0.8, 0.8, 2, 0.8); S.box(0.1, 9.75, 0, 0.4, 0.24, 1.7, copper); }
   p.frame(); cross(D, -0.1, C, R + 0.25, 2, copper, 0, Q); front(p); p.frame();
 }
 
 export function benedict(g: Game) {
   g.world.clearing([[-2830, -3769], [-2796.5, -3769], [-2796.5, -3708], [-2830, -3708]], { trees: true, furniture: false, cars: false, buildings: true, doors: true });
   g.world.clearing([[-2834, -3779], [-2788, -3779], [-2788, -3752], [-2796, -3752], [-2796, -3768], [-2834, -3768]], { furniture: true, cars: false, doors: true });
+  g.world.clearing([[-2838, -3769.5], [-2829, -3769.5], [-2829, -3745], [-2838, -3745]], { furniture: false, cars: false }); // its crown went through the wall of the chapel
   group(g, 'nc-benedicttower', -2801, -3764, 900, tower); group(g, 'nc-benedict', -2813, -3742, 'chunk', body);
 }
