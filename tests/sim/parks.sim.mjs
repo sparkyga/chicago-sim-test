@@ -61,8 +61,9 @@ const jolt = (way) => way.reduce((m, q, i) => (i ? Math.max(m, Math.abs(q[1] - w
 }
 { // The pier: from the slab at the water's edge up on the walk, past the light and round to the tip, down the steps to the bay and up again.
   await s.put(...edgeAt(800, 0.2), 0);
-  const S = Array.from({ length: Math.floor((PIER_LENGTH - 8) / 9) }, (_, i) => 6 + i * 9), on = walk([edgeAt(829, 0.2), pierAt(6, 0.4)]), a = walk([...S.slice(1).map((q) => pierAt(q, 0.4)), pierAt(PIER_LENGTH - 3, 0.4)], ['KeyW', 'ShiftLeft'], 25);
-  t.ok(!on.bad && !a.bad && P.y > 2.7 && jolt(a.way) < 0.1, `the pier can be walked from the promenade to its tip, past the light, no bump over ${jolt(a.way).toFixed(2)} m${on.bad}${a.bad}`);
+  const on = walk([edgeAt(829, 0.2), pierAt(6, 0.4)]), bumps = [], stuck = [on.bad];
+  for (let q = 6; q < PIER_LENGTH - 3; q += 40) { await s.go(...pierAt(q, 0.4)); await s.put(...pierAt(q, 0.4), 0, 4); const leg = walk(Array.from({ length: 8 }, (_, i) => pierAt(Math.min(PIER_LENGTH - 3, q + (i + 1) * 5), 0.4)), ['KeyW', 'ShiftLeft']); stuck.push(leg.bad); bumps.push(jolt(leg.way)); }
+  t.ok(!stuck.join('') && P.y > 2.7 && Math.max(...bumps) < 0.1, `the pier can be walked from the promenade to its tip, past the light, no bump over ${Math.max(...bumps).toFixed(2)} m${stuck.join('')}`);
   await s.put(...pierAt(520, 1), 0, 6); const top = P.y, down = walk([pierAt(520, 6.4)]); s.run(0.4); const low = P.y, up = walk([pierAt(520, 1)]);
   t.ok(!down.bad && !up.bad && top - low > 1.8 && Math.abs(P.y - top) < 0.05, `steps lead ${(top - low).toFixed(1)} m down to the bay and up again${down.bad}${up.bad}`);
   const [lx, lz] = LIGHT; t.ok(!W.chunkAt(lx, lz).buildings?.some?.((b) => Math.hypot(b.cx - lx, b.cz - lz) < 3) && W.floor(lx, lz, 4).y > 3, 'the light stands on its block, and no house does');

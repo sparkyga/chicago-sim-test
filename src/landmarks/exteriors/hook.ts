@@ -81,8 +81,8 @@ function point(p: Place, x: number, y: number, z: number, a: number) {
 
 /** The light at the bend: a square tower of angle iron on a block of concrete, white, with a red band at its top. */
 function light(k: Kit) {
-  const p = k.at(...LIGHT, 1.35, 0), D = p.draw, base = WALK + 0.42, top = 11.1, half = (y: number) => 1.42 + ((0.62 - 1.42) * (y - base)) / (top - base), WHITE = 0xf4f3ee, RED = 0xc4302b;
-  p.box(0, (base + BED) / 2, 0, 3.9, base - BED, 3.9, 0xc6bdac, M.CONCRETE, 'b'); D.box(0, base + 0.01, 0, 3.4, 0.03, 3.4, 0xb6ad9b, 0, 'b');
+  const p = k.at(...LIGHT, 1.35, 0), D = p.draw, base = WALK + 0.42, top = 11.1, half = (y: number) => 1.25 + ((0.62 - 1.25) * (y - base)) / (top - base), WHITE = 0xf4f3ee, RED = 0xc4302b;
+  p.box(0, (base + BED) / 2, 0, 3.1, base - BED, 3.1, 0xc6bdac, M.CONCRETE, 'b'); D.box(0, base + 0.01, 0, 2.8, 0.03, 2.8, 0xb6ad9b, 0, 'b');
   const Y = [base, base + 1.75, base + 3.4, base + 4.9, base + 6.3, top], K: [number, number][] = [[1, 1], [1, -1], [-1, -1], [-1, 1]], v = (y: number, e: number): P3 => [K[e % 4][0] * half(y), y, K[e % 4][1] * half(y)];
   for (let i = 0; i + 1 < Y.length; i++) {
     const a = Y[i], b = Y[i + 1], c = i === Y.length - 2 ? RED : WHITE;
@@ -93,8 +93,8 @@ function light(k: Kit) {
   D.box(0, top + 0.05, 0, 1.9, 0.1, 1.9, 0xb7bdc0, M.LOUVER); for (const h of [0.5, 1]) for (let e = 0; e < 4; e++) { const c = (q: number): P3 => [K[q % 4][0] * 0.9, top + 0.1 + h, K[q % 4][1] * 0.9]; D.beam(c(e), c(e + 1), 0.045, WHITE); if (h === 1) D.beam([c(e)[0], top + 0.1, c(e)[2]], c(e), 0.045, WHITE); }
   for (const s of [0.2, -0.2]) D.beam([half(base) + 0.12, base, s], [half(top) + 0.1, top + 1, s], 0.045, WHITE); for (let y = base + 0.3; y < top; y += 0.32) D.beam([half(y) + 0.11, y, -0.2], [half(y) + 0.11, y, 0.2], 0.03, WHITE);
   D.cyl(0, 0, top + 0.1, top + 0.72, 0.14, 0.14, 10, 0x4b5358); D.box(0.5, top + 0.35, -0.45, 0.5, 0.5, 0.4, 0xd9dcda);
-  for (const [x, z] of K) p.post(x * 1.36, z * 1.36, 0.13, base, base + 3.4); p.block([[-0.75, -0.75], [0.75, -0.75], [0.75, 0.75], [-0.75, 0.75]], top - 0.2, top + 0.12);
-  p.board(1.3, 0.62, (c, w, h) => { box(c, 0, 0, w, h, '#f6f4ec'); write(c, 'THIS LIGHT IS FOR BOATS', w / 2, h * 0.34, w * 0.88, h * 0.2, '#b3322b', { weight: 800 }); write(c, 'Everybody else may look at it, too', w / 2, h * 0.7, w * 0.86, h * 0.14, '#26292b', { weight: 600 }); }, 1.97, base - 0.34 + 0.02, 0, { px: 170 });
+  for (const [x, z] of K) p.post(x * 1.2, z * 1.2, 0.13, base, base + 3.4); p.block([[-0.75, -0.75], [0.75, -0.75], [0.75, 0.75], [-0.75, 0.75]], top - 0.2, top + 0.12);
+  p.board(1.3, 0.62, (c, w, h) => { box(c, 0, 0, w, h, '#f6f4ec'); write(c, 'THIS LIGHT IS FOR BOATS', w / 2, h * 0.34, w * 0.88, h * 0.2, '#b3322b', { weight: 800 }); write(c, 'Everybody else may look at it, too', w / 2, h * 0.7, w * 0.86, h * 0.14, '#26292b', { weight: 600 }); }, 1.57, base - 0.32, 0, { px: 170 });
   // One flash a second.
   const lamp = new THREE.MeshBasicMaterial({ color: 0x5a1512, toneMapped: false }), ball = new THREE.Mesh(new THREE.SphereGeometry(0.2, 12, 10), lamp), [x, y, z] = p.world(0, top + 0.92, 0), on = new THREE.Color(3.2, 0.32, 0.2), off = new THREE.Color(0x5a1512);
   lamp.userData.own = true; ball.position.set(x - k.x, y - k.y, z - k.z); k.extra.push(ball);
@@ -150,7 +150,7 @@ export function hook(g: Game) {
   repave(g, beside(186, 480, 1, 13), { [C.GRASS]: C.SAND, [C.PLAZA]: C.SAND, [C.ROCK]: C.SAND, [C.PATH]: C.SAND }); repave(g, beside(8, 186, 1, 9), { [C.ROCK]: C.GRASS, [C.PLAZA]: C.PATH });
   repave(g, [[2068, 1070], [2092, 1040], [2097, 1029], [2103, 1005], [2104, 981], [2103, 956], [2090, 957], [2080, 985], [2077, 1010], [2070, 1035], [2056, 1058]], { [C.PIER]: C.PAVED, [C.ROCK]: C.PAVED, [C.PLAZA]: C.PAVED, [C.STEPS]: C.PAVED });
   const along = (id: string, w: Way, a: number, b: number, len: number, r: number, make: (k: Kit, s0: number, s1: number) => void) => { const n = Math.max(1, Math.round((b - a) / len)); for (let i = 0; i < n; i++) { const s0 = a + ((b - a) * i) / n, s1 = a + ((b - a) * (i + 1)) / n, [x, z] = w.off((s0 + s1) / 2, 0); group(g, `${id}${i}`, x, z, r, (k) => make(k, s0, s1)); } };
-  along('pier', PIER, 0, PIER.length, 215, 420, pier); along('quay', EDGE, 4, EDGE.length + 0.4, 210, 330, quay); along('piles', W, 6, W.length, 260, 430, piles);
+  along('pier', PIER, 0, PIER.length, 125, 420, pier); along('quay', EDGE, 4, EDGE.length + 0.4, 210, 330, quay); along('piles', W, 6, W.length, 260, 430, piles);
   group(g, 'jettylight', ...LIGHT, 700, light);
   JETTIES.forEach((r, i) => { const x = r.reduce((s, q) => s + q[0], 0) / r.length, z = r.reduce((s, q) => s + q[1], 0) / r.length; group(g, `jetty${i}`, x, z, 420, jetty(r)); });
   clear(g, ...LIGHT, 7, { trees: true, furniture: true });
