@@ -161,7 +161,7 @@ async function boot() {
       input.poll(dt);
       if (booth.on) { pads.shoot(dt); booth.frame(dt); if (render) stage.render(0, stage.camera.position.y - world.surface(player.x, player.z).y); input.endFrame(); return; }
       pad(dt);
-      game.frame(dt);
+      game.frame(dt); touch.tick(dt);
       if (booth.asked) booth.open();
       if (link && !game.settled && !started && !linkT && world.isReady(player.x, player.z) && game.sites.ready(player.x, player.z)) {
         // Arrive as after a teleport. Whoever only looks at the link and goes away again has not moved.

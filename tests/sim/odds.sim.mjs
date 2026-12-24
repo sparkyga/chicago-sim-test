@@ -120,4 +120,7 @@ function thinker(hold, spot, change) {
   t.ok(!bad, `left ${seen.length} times, in ${[...new Set(seen)].join(', ')}: nothing stays behind`);
   const x = P.x, z = P.z; s.hold('KeyW', 1); t.ok(hypot(P.x - x, P.z - z) > 0.8, 'and one walks on');
 }
+// A yard without a parked car still has the row for them. Without colours its shader cannot be built, and the browser complains.
+{ const bare = []; for (const y of YARDS) { { const q = new Frame(y); await s.go(q.x(8, 0), q.z(8, 0)); } s.run(0.5); g.stage.scene.traverse((o) => { if (o.isInstancedMesh && o.material.name === 'car' && !o.instanceColor) bare.push(y.name); }); }
+  t.ok(!bare.length, `the cars in all ${YARDS.length} yards have a colour, even where there are none${bare.length ? `, but not at ${[...new Set(bare)].join(', ')}` : ''}`); }
 void GLOVE; t.done();
