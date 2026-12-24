@@ -14,7 +14,7 @@ export const tales: Tale[] = [];
 
 /** The walking man of the light at Addison and Southport has left his lamp, and one walks beside him to the movies. A secret, and one without words. */
 export function walk(g: Game) {
-  g.quests.add({ id: ID, name: 'Walk', secret: true, xp: 400, hint: 'At one corner the light has nobody in it.', what: 'Walked somebody to the movies on Southport Avenue.', steps: ['He is on the wall. He needs something bright to walk on.', 'They have him almost. Keep going north.', 'He is in the lobby of the Music Box.'] });
+  g.quests.add({ id: ID, name: 'Walk', secret: true, xp: 400, hint: 'At one corner the light has nobody in it.', what: 'Walked somebody to the movies on Southport Avenue.', steps: ['After dark he is on the wall. He needs something bright to walk on.', 'They have him almost. Keep going north.', 'He is in the lobby of the Music Box.'] });
   g.news.add({ id: ID, ad: 'MISSING from his post: one pedestrian. White. Last seen walking.', head: 'HAND SEEN AT BAR. "LONG SHIFT."' });
   tee({ id: 'walkers', name: 'Walk tee', color: 0x23272b, need: { quest: ID, text: '???' } }, shirt);
   const T = new Tale(g), S = curb(g, T); tales.push(T);

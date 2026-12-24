@@ -40,7 +40,7 @@ export function journal(g: Game) {
   const quest = (q: Quest, desk: Desk): Row => {
     const done = g.quests.has(q.id), at = d().quests[q.id], stage = !done && q.steps ? g.quests.at(q.id) : 0, n = done ? '' : g.quests.count(q.id);
     return {
-      name: q.name, text: g.quests.text(q), done, note: n || (stage ? `Step ${stage} of ${q.steps!.length}` : ''),
+      name: q.name, text: g.quests.text(q), done, note: n || (!stage || q.steps!.length < 2 ? '' : stage < q.steps!.length ? `Step ${stage} of ${q.steps!.length}` : 'Last step'), // a full bar would look like done
       side: done ? (at > 1e12 ? `Done ${DAY.format(at)}` : 'Done') : [q.x !== undefined ? far(away(q.x, q.z!)) : '', XP(q.xp)].filter(Boolean).join(', '),
       acts: q.x !== undefined && !done ? [['Show', () => desk.show(q.x!, q.z!, q.name)]] : [],
     };
