@@ -58,10 +58,9 @@ Not touched for lack of a photo: 525 W Hawthorne, 533 W Barry, CVS, Walgreens at
 
 ## Checks
 
-- Last state, with the common branch merged: `tsc`, `book` and `fronts` pass. `parts` and `skyline` passed at 20:27, before the last three pages of the second round.
-- `houses`, run at 20:40 to 20:45 on the code of the second round, names no spot in this part. It still fails on spots of other parts: walk-street, edge:124, edge:79, jamesschool, tn3150, tn2960, grounds:clark, gc-astor1240, gc-goethe.
+- Third round, with the common branch of 21:12 merged: `tsc`, `book`, `fronts`, `parts`, `houses` (4 of 4) and `skyline` (8 of 8) pass.
 - A sweep over the whole map with `gaps`, on the state of 20:26, holds everything made by hand in this part: no place without a way out here. Five small ones remain in other parts.
-- The third round (after 20:53) is pages only; `houses`, `skyline` and the sweep were not run again for it.
+- The third round (after 20:53) is pages only; the sweep was not run again for it.
 - Triangles: Temple Sholom 6,600, Pine Grove Apartments 6,100, Century 4,800, four houses on Wellington Avenue 9,600 together, all others under 5,000; everything made after 20:00 is about 1,000 or less.
 - `head: 'none'` on the kinds brick, courtyard, greystone and store gives a building coolers under its windows and a stair behind glass blocks. For houses before 1950 take `'brick'`.
 - `top: 'step'` on the kind towerOld together with `bay: 'slant'` leaves strips of coping hanging in the air (seen at 637 W Aldine); `'stone'` does not.
