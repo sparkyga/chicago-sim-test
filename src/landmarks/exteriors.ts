@@ -99,7 +99,7 @@ export function exteriors(g: Game) {
   group(g, 'wunders1', -716, -3700, 190, O.wunders(0, 10));
   group(g, 'wunders2', -664, -3700, 190, O.wunders(10, 26));
   group(g, 'wundersgate', -966, -3757, 160, O.wundersGate);
-  group(g, 'birds', 845, -3222, 160, birds);
+  g.world.clearing([[861, -3218], [858, -3211], [846, -3216], [849, -3226]]); group(g, 'birds', 845, -3222, 160, birds); // free sight from the path to the platform
   clear(g, 796, -2811.5, 5, { furniture: false }); clear(g, 789.6, -2807.6, 3.5, { furniture: false }); group(g, 'dogbeach', 793, -2805, 170, dogBeach);
   g.world.cut(1226, -2292); g.world.cut(1227, -2258); group(g, 'yachtclub', 1226.9, -2275, 'chunk', station);
   group(g, 'hamlin', -2358, -1783, 130, O.hamlinSign);
