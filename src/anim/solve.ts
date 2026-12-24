@@ -109,15 +109,24 @@ function hang(o: A3, d: A3) {
   for (const [a, p] of HANG) { const w = max(0, a[0] * d[0] + a[1] * d[1] + a[2] * d[2]), k = w * w; o[0] += p[0] * k; o[1] += p[1] * k; o[2] += p[2] * k; }
 }
 
+/** Where the elbow of a relaxed arm points when the hand is at a place, in the frame of the figure. The trunk has to be solved. */
+export function loose(o: A3, b: Body, side: 0 | 1, at: A3) {
+  const s = side ? -1 : 1, ch = B.chest * 4;
+  spin(T1, b.w, ch, 0, 0.17, s * ARM.half);
+  unspin(T2, b.w, ch, at[0] - b.p[B.chest * 3] - T1[0], at[1] - b.p[B.chest * 3 + 1] - T1[1], at[2] - b.p[B.chest * 3 + 2] - T1[2]);
+  unit(T2); T2[2] *= s; hang(T1, T2);
+  return spin(o, b.w, ch, T1[0], T1[1], T1[2] * s);
+}
+
 /** Wishes for one hand. */
-export interface Reach { at: A3; bend?: A3 | null; swivel?: number; bar?: A3 | null; palm?: A3 | null; tips?: A3 | null; grip?: number; up?: number; fore?: number; /** 0..1 how much of the wish counts. */ k?: number }
+export interface Reach { at: A3; bend?: A3 | null; swivel?: number; bar?: A3 | null; palm?: A3 | null; tips?: A3 | null; grip?: number; up?: number; fore?: number; /** 0..1 how much of the wish counts. */ k?: number; /** `at` is the wrist itself, however the hand is turned. */ wrist?: boolean }
 /** From the wrist to the middle of the palm: down the hand, and out of the palm. */
 const PALM = 0.064, DEEP = 0.017, HOLD = 0.032, OLD = 0.035;
 const G = { q: new Float64Array(16) };
 
 /** Bring a hand to a place. Trunk and head have to be solved; the bones of this arm are left solved. Side 0 is the right one. */
 export function reach(b: Body, side: 0 | 1, r: Reach) {
-  const s = side ? -1 : 1, C = side ? B.collarL : B.collarR, U = C + 1, F = C + 2, H = C + 3, ch = B.chest * 4, k = r.k ?? 1, grips = (r.grip ?? (r.bar ? 0.9 : 0)) > 0.45 || !!r.palm;
+  const s = side ? -1 : 1, C = side ? B.collarL : B.collarR, U = C + 1, F = C + 2, H = C + 3, ch = B.chest * 4, k = r.k ?? 1, grips = !r.wrist && ((r.grip ?? (r.bar ? 0.9 : 0)) > 0.45 || !!r.palm);
   if (k < 1) G.q.set(b.q.subarray(C * 4, H * 4 + 4));
   // The collar bone goes along when the hand is high or far, and with a shrug.
   spin(T1, b.w, ch, 0, 0.17, s * ARM.half);
