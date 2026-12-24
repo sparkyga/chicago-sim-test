@@ -3,8 +3,8 @@ import type { Page } from './index';
 /** Wrigleyville and Northalsted. */
 export const wrigleyville: Page[] = [
   // Schools.
-  { at: [194, -2262], what: 'Mount Carmel Academy, 720 W Belmont, 1926: grey limestone, two tall storeys over a basement (photo in a school directory)', kind: 'civic', is: 'school', floors: 2, base: 1.2, high: 10.6, wall: 0xcbc3b2, side: 0xc4bcab, round: true, trim: 'limestone', win: 'class', frame: 'black', head: 'none', top: 'stone', edge: 'band', marks: ['belt', 'garden'], made: true },
+  { at: [194, -2262], what: 'Mount Carmel Academy, 720 W Belmont, 1926: grey limestone, two tall storeys over a basement (photo in a school directory)', kind: 'civic', is: 'school', floors: 2, base: 1.2, high: 10.6, wall: 0xc4c0b6, side: 0xbdb9ae, round: true, trim: 'grey', win: 'class', frame: 'black', head: 'none', top: 'stone', edge: 'band', marks: ['belt', 'garden'], made: true },
   // Houses of worship and what belongs to them. The churches themselves are built in landmarks/hoods/wrigleyville-churches.ts.
-  { at: [272, -2268], what: 'Rectory of Mount Carmel, 690 W Belmont, 1923: limestone like the church (behind the trees in photos of the library)', kind: 'brick', floors: 3, base: 1, high: 11.4, wall: 0xcac2b1, side: 0xc4bcab, round: true, trim: 'limestone', win: 'pair', frame: 'white', head: 'none', top: 'stone', edge: 'band', marks: ['belt', 'garden'], bay: 'none' },
+  { at: [272, -2268], what: 'Rectory of Mount Carmel, 690 W Belmont, 1923: limestone like the church (behind the trees in photos of the library)', kind: 'brick', floors: 3, base: 1, high: 11.4, wall: 0xc4c0b6, side: 0xbdb9ae, round: true, trim: 'limestone', win: 'pair', frame: 'white', head: 'none', top: 'stone', edge: 'band', marks: ['belt', 'garden'], bay: 'none' },
   { at: [166, -3058], what: 'Church house of Lake View Presbyterian, W Addison: in the red of the church', kind: 'frame', floors: 2, high: 8.4, flat: true, wall: 0xa04b3e, side: 0xa04b3e, trim: 'cream', win: 'pair', frame: 'green', head: 'wood', top: 'coping', edge: 'none', bay: 'none', marks: [] },
 ];

@@ -103,7 +103,7 @@ function tower(p: Place, z: number, r: number, H: number, st: number, trim: numb
 // ---------------------------------------------------- Lake View Presbyterian ----
 /** Addison and Broadway, 1888, by Burnham and Root: red shingles down to the ground, a round tower under a cone, a dark gable with one great arched window. */
 export function lakeView(k: Kit) {
-  const p = k.at(199.88, -3056.48, 0.413, 4.8), D = p.draw, red = 0xa9483b, deep = 0x9b3f35, gable = 0x4b5552, roof = 0x9c8468, trim = 0xb39a68, stone = 0xbfae8c, green = 0x39443f, E = 5.1;
+  const p = k.at(199.88, -3056.48, 0.413, 4.8), D = p.draw, red = 0x9f5548, deep = 0x99584a, gable = 0x525b59, roof = 0x9c8468, trim = 0xb39a68, stone = 0xbfae8c, green = 0x39443f, E = 5.1;
   // Nave toward Broadway, hall behind it.
   p.block(rect(-23.6, 0, -15, 0), -0.6, E); p.block(rect(-23.6, -6.5, -29, -7.4), -0.6, E);
   for (const [a, b, c, d] of [[-23.6, 0, -15, 0], [-23.6, -6.5, -29, -7.4]]) { D.box((a + b) / 2, E / 2 + 0.3, (c + d) / 2, b - a, E - 0.6, d - c, red, TILE, 'tb'); D.box((a + b) / 2, 0.2, (c + d) / 2, b - a + 0.16, 1.3, d - c + 0.16, stone, ST, 'b'); }
@@ -113,7 +113,7 @@ export function lakeView(k: Kit) {
   // The great window: an arch of red shingles around it, leaded panes over a row of low ones.
   { const z = -8.1, w = 5, y = 1.7, h = 6.3, r = w / 2, sp = y + h - r; for (let i = 0; i < 14; i++) { const a = (Math.PI * i) / 14, b = (Math.PI * (i + 1)) / 14, P = (t: number, e: number) => [0.1, sp + Math.sin(t) * e, z + Math.cos(t) * e]; D.quad(P(a, r), P(a, r + 0.75), P(b, r + 0.75), P(b, r), red, TILE); D.quad(P(a, r + 0.75), P(a, r + 0.92), P(b, r + 0.92), P(b, r + 0.75), trim); }
     for (const s of [1, -1]) D.box(0.06, (sp + E) / 2, z + s * (r + 0.4), 0.12, Math.max(0.1, sp - E + 0.2), 0.75, red, TILE, 'k');
-    win(D, 0.02, y, z, w, h, { arch: true, cols: 4, rows: 4, frame: 0x55606a, sill: true, trim, lit: true, glass: 0x33424a }); D.box(0.09, sp - 0.1, z, 0.1, 0.5, w, 0x4e443a, 0, 'k'); for (let i = 0; i < 8; i++) D.box(0.11, y + 1.0, z - r + (w * (i + 0.5)) / 8, 0.05, 1.9, 0.05, 0x55606a, 0, 'ktb'); }
+    win(D, 0.02, y, z, w, h, { arch: true, cols: 4, rows: 4, frame: 0x7c868c, bar: 0.1, sill: true, trim, lit: true, glass: 0x33424a }); D.box(0.09, sp - 0.1, z, 0.1, 0.5, w, 0x4e443a, 0, 'k'); for (let i = 0; i < 8; i++) D.box(0.11, y + 1.0, z - r + (w * (i + 0.5)) / 8, 0.05, 1.9, 0.07, 0x7c868c, 0, 'ktb'); }
   win(D, 0.02, 1.7, -13.1, 2, 1.9, { cols: 3, rows: 2, frame: green, trim, surround: 0.12, lit: true }); for (let i = 0; i < 4; i++) D.box(0.06, 11.6, -7.95 + i * 0.3, 0.06, 1.1, 0.16, 0xd9d2c0, 0, 'k');
   // Hall windows to the north-east, its pointed dormer and its porch.
   p.frame(-6.5, 0, 0); for (const z of [-17.4, -20.8]) win(D, 0.02, 1.9, z, 2.2, 2.6, { cols: 2, rows: 3, frame: green, trim, surround: 0.14, lit: z < -18 }); D.box(0.04, 1.35, -22, 0.1, 0.16, 13.6, trim, 0, 'k'); p.frame();
@@ -140,14 +140,14 @@ export function lakeView(k: Kit) {
 }
 /** Gabled porch of shingles that stands `d` out from (x, z), `r` half its width, walls up to `e`, ridge at `t`. An open one has arches on three sides and the doors behind. */
 function porch(p: Place, [x, z]: XZ, d: number, r: number, e: number, t: number, open = false) {
-  const D = p.draw, red = 0xa9483b, brown = 0x9b5a45, trim = 0xb39a68; roofed(p, [x + d, z], [x, z], r, e, t, open ? brown : 0x9c8468, TILE, { wall: red, wallCode: TILE, over: 0.32 });
+  const D = p.draw, red = 0x9f5548, brown = 0x96604e, trim = 0xb39a68; roofed(p, [x + d, z], [x, z], r, e, t, open ? brown : 0x9c8468, TILE, { wall: red, wallCode: TILE, over: 0.32 });
   for (const s of [1, -1]) bar(D, [x + d + 0.22, e - 0.32, z + s * (r + 0.3)], [x + d + 0.22, t, z], 0.2, trim);
   if (!open) { D.box(x + d / 2, e / 2 - 0.3, z, d, e + 0.6, r * 2, red, TILE, 'b'); p.block(rect(x, x + d, z - r, z + r), -0.5, e); D.box(x + d + 0.02, 1.25, z, 0.06, 2.4, 1.3, WOOD, M.BOARDS, 'k'); return; }
   // Piers and arches: the front one 3.6 m wide.
   const wall = (l: number, R: number, y1: number) => { const sp = e - R - 0.15, N = 8; for (const s of [1, -1]) { D.box(-0.2, sp / 2 - 0.3, s * (l / 2 + R) / 2, 0.4, sp + 0.6, l / 2 - R, red, TILE, 'b'); for (let i = 0; i < N; i++) { const a = (Q * i) / N, b = (Q * (i + 1)) / N, P = (q: number, X: number) => [X, sp + Math.sin(q) * R, s * Math.cos(q) * R], T = (q: number, X: number) => [X, y1, s * (i === 0 && q === a ? l / 2 : (l / 2) * Math.cos(q))]; const F = (X: number, f: boolean) => { const u = [P(a, X), T(a, X), T(b, X), P(b, X)]; if (f !== s > 0) u.reverse(); D.quad(u[0], u[1], u[2], u[3], red, TILE, true); }; F(0, true); F(-0.4, false); D.quad(P(a, 0), P(b, 0), P(b, -0.4), P(a, -0.4), 0x7d332b, 0, true); } D.quad([0, sp, s * R], [0, sp, (s * l) / 2], [0, y1, (s * l) / 2], [0, y1, (s * l) / 2], red, TILE, true); } };
   p.frame(x + d, 0, z); wall(r * 2, 1.85, e + 0.02); for (const s of [1, -1]) p.bump(-0.4, 0, Math.min(s * r, s * 1.95), Math.max(s * r, s * 1.95), -0.5, e);
   for (const s of [1, -1]) { p.frame(x + d / 2, 0, z + s * r, -s * Q); wall(d, 1.1, e + 0.02); for (const q of [1, -1]) p.bump(-0.4, 0, Math.min(q * d / 2, q * 1.2), Math.max(q * d / 2, q * 1.2), -0.5, e); }
-  p.frame(x, 0, z); D.box(0.1, e / 2, 0, 0.12, e, r * 2 - 0.5, 0x6d2e27, TILE, 'k'); D.box(0.2, 1.55, 0, 0.1, 2.6, 2, 0xa8692f, M.BOARDS, 'k'); D.box(0.27, 1.55, 0, 0.04, 2.6, 0.06, WOOD, 0, 'k'); for (const s of [1, -1]) D.box(0.27, 2, s * 0.5, 0.04, 1, 0.5, 0x2b343b, M.GLASS, 'k'); p.frame();
+  p.frame(x, 0, z); D.box(0.1, e / 2, 0, 0.12, e, r * 2 - 0.5, 0x35211d, 0, 'k'); D.box(0.2, 1.55, 0, 0.1, 2.6, 2.3, 0xb9793a, M.BOARDS, 'k'); D.quad([0.1, e - 0.05, -r + 0.3], [d - 0.4, e - 0.05, -r + 0.3], [d - 0.4, e - 0.05, r - 0.3], [0.1, e - 0.05, r - 0.3], 0x35211d, 0, true); D.box(0.27, 1.55, 0, 0.04, 2.6, 0.06, WOOD, 0, 'k'); for (const s of [1, -1]) D.box(0.27, 2, s * 0.5, 0.04, 1, 0.5, 0x2b343b, M.GLASS, 'k'); p.frame();
   D.box(x + d / 2, 0.06, z, d + 0.3, 0.3, r * 2, 0xcfc7b6, CUT, 'b'); p.block(rect(x, x + d + 0.15, z - r, z + r), -0.5, 0.21); D.box(x + d + 0.6, 0.0, z, 1, 0.12, 4, 0xcfc7b6, CUT, 'b');
 }
 
@@ -220,7 +220,7 @@ export function methodist(k: Kit) {
     for (const y of [1.2, 2.3, 3.4, 4.5, 5.6, 6.7]) D.box(0.02, y, 0, 0.05, 0.06, l, 0xaea48b, 0, 'k'); D.box(-0.1, H + 0.06, 0, 0.5, 0.16, l + 0.1, lime, CUT);
     if (i === 3) { // toward Broadway: left of it the tower
       rosette(D, 4.0, 4.7, 1.55); D.box(0.04, 2.0, -1.5, 0.14, 1.5, 7, lime, CUT, 'k'); for (let j = 0; j < 9; j++) win(D, 0.1, 1.35, -4.6 + j * 0.76, 0.56, 1.25, { cols: 1, rows: 1, sill: false, lit: j % 3 === 0 });
-      p.board(5, 0.42, (c, w, h) => { c.clearRect(0, 0, w, h); write(c, 'BROADWAY UNITED METHODIST CHURCH', w / 2, h / 2, w, h * 0.92, '#4a4238'); }, 0.05, 6.15, -3, { on: true, cut: true, px: 60 });
+      p.board(7.4, 0.55, (c, w, h) => { c.clearRect(0, 0, w, h); write(c, 'BROADWAY UNITED METHODIST CHURCH', w / 2, h / 2, w, h * 0.95, '#3f372d'); }, 0.05, 3.75, -2.2, { on: true, cut: true, px: 60 });
     } else if (i === 1) { for (let j = 0; j < 7; j++) { win(D, 0, 1, -12 + j * 3.6, 1.1, 4.6, { cols: 1, rows: 3, trim: lime, surround: 0.14, lit: j % 2 === 0, frame: 0x4a4038 }); } D.box(0.06, 1.5, 15.2, 0.1, 2.9, 2.2, 0x4a3527, M.BOARDS, 'kb'); D.box(0.6, 3.15, 15.2, 1.3, 0.18, 3, lime, CUT); }
     else if (i === 0) for (const z of [-3, 0, 3]) win(D, 0, 1.2, z, 1.3, 1.8, { cols: 2, trim: lime });
   }); p.frame();
