@@ -20,8 +20,8 @@ export class Scout {
   readonly bits: Uint8Array;
   /** The same high bits from the survey, and bit 0 where one can stand at all, 1 on a bridge, 2 below one. Null until it is loaded. */
   base: Uint8Array | null = null;
-  /** The survey keeps one level for each square. On the other one, below a bridge or on top of it, one can walk straight from a square to each of these. */
-  links: Map<number, number[]> | null = null;
+  /** The survey keeps one level for each square. On the other one, below a bridge or on top of it, one can walk straight from a square to each of these: the square, and what ten metres of it cost. */
+  links: Map<number, [number, number][]> | null = null;
   /** Goes up whenever something turns out to be closed that was thought open. */
   news = 0;
   /** Where one stands in a square: x, y, z. This also says on which level, on a bridge or below it. */

@@ -40,11 +40,19 @@ function along(wide) {
   return seats;
 }
 let n = 0, told = 0;
+const { w, h, res } = S, deck = new Set(), under = new Set(); // squares where one stands on a bridge, or below one: the map of the ground shows only what is on top
+// No route goes over squares that are mostly house. What is known about the passages between houses would only make the file bigger.
+const { w: ow, res: ores } = W.man.overview, n3 = Math.round(res / ores), house = (k) => { const i = (k % w) * n3, j = ((k / w) | 0) * n3; let n = 0; for (let v = 0; v < n3; v++) for (let u = 0; u < n3; u++) if (W.overview[(j + v) * ow + i + u] === C.BUILDING) n++; return n > (n3 * n3) / 2 + 1 && !deck.has(k) && !under.has(k); };
+// Nor over what the router takes for impassable without the survey, water and tracks for example.
+const plain = (() => { const it = G.finder.router.map('foot'); let r = it.next(); while (!r.done) r = it.next(); return r.value; })(), way = (k) => (plain[k] > 0 || deck.has(k) || under.has(k)) && !house(k), on = (k) => S.spots.has(k) && way(k); // on: as the router goes, which does not squeeze past a corner either
 /** Where a step fails only because somebody stands on another level there: follow the level that lost, under the bridge or over it, and link the squares it would have
  *  joined if one can walk straight from one to the other. Those that hang together close by need none. */
-const links = new Set(), done = new Set(); let bent = 0;
+const links = new Map(), done = new Set(); let bent = 0;
 function lost(cx, cz) {
-  const { w } = S, go = (s, t) => { const there = S.spots.get(t); return there ? [S.walk(s, there[0], there[2], 0.35), there] : [null, null]; }, ij = (k) => [k % w, (k / w) | 0];
+  const far = (a, b) => Math.hypot(S.x(a) - S.x(b), S.z(a) - S.z(b));
+  // What ten metres of it cost the router, or 0 if nobody should be sent there: never over rails, over an expressway only for a few steps beside a trail.
+  const price = (a, b) => { const p = S.spots.get(a), q = S.spots.get(b), n = Math.ceil(far(a, b) / 2); let y = p[1], fast = 0; for (let i = 0; i <= n; i++) { const f = W.floor(p[0] + ((q[0] - p[0]) * i) / n, p[2] + ((q[2] - p[2]) * i) / n, y + 0.6); y = f.y; if (f.cls === C.BALLAST || f.cls === C.TIES) return 0; if (f.cls === C.HIGHWAY) fast++; } return fast < n / 3 ? 14 : far(a, b) < 26 ? 250 : 0; };
+  const go = (s, t) => { const there = S.spots.get(t); return there ? [S.walk(s, there[0], there[2], 0.35), there] : [null, null]; }, ij = (k) => [k % w, (k / w) | 0];
   for (const [k, s] of S.spots) {
     if (Math.abs(S.x(k) - cx) > chunk / 2 || Math.abs(S.z(k) - cz) > chunk / 2) continue;
     for (let d = 0; d < 8; d++) {
@@ -54,10 +62,10 @@ function lost(cx, cz) {
       const ends = new Set([k]), all = [t], open = [[t, e]]; done.add(t);
       while (open.length && all.length < 400) { const [q, p] = open.pop(); for (let c = 0; c < 8; c++) { const r = q + DX[c] + DZ[c] * w, [f, on] = go(p, r); if (!f) continue; if (Math.abs(f[1] - on[1]) < 1.5) ends.add(r); else if (!done.has(r)) { done.add(r); all.push(r); open.push([r, f]); } } }
       const I = [...all, ...ends].map(ij), box = [Math.min(...I.map((q) => q[0])) - 3, Math.max(...I.map((q) => q[0])) + 3, Math.min(...I.map((q) => q[1])) - 3, Math.max(...I.map((q) => q[1])) + 3], group = new Map(); let groups = 0;
-      for (const a of ends) { if (group.has(a)) continue; const l = [a]; group.set(a, ++groups); while (l.length) { const q = l.pop(); for (let c = 0; c < 8; c++) { const r = q + DX[c] + DZ[c] * w, [u, v] = ij(r); if (u < box[0] || u > box[1] || v < box[2] || v > box[3] || group.has(r) || !S.spots.has(r) || !S.open(q, c)) continue; group.set(r, groups); l.push(r); } } }
+      for (const a of ends) { if (group.has(a) || !way(a)) { if (!way(a)) ends.delete(a); continue; } const l = [a]; group.set(a, ++groups); while (l.length) { const q = l.pop(); for (let c = 0; c < 8; c++) { const r = q + DX[c] + DZ[c] * w, [u, v] = ij(r); if (u < box[0] || u > box[1] || v < box[2] || v > box[3] || group.has(r) || !on(r) || !S.open(q, c) || (c & 1 && !(on(q + DX[c]) && on(q + DZ[c] * w)))) continue; group.set(r, groups); l.push(r); } } }
       if (groups < 2) continue;
-      const far = (a, b) => Math.hypot(S.x(a) - S.x(b), S.z(a) - S.z(b)); let some = 0;
-      for (const a of ends) { const sat = new Set(); for (const b of [...ends].sort((p, q) => far(a, p) - far(a, q))) { if (group.get(b) === group.get(a) || sat.has(group.get(b)) || far(a, b) > 90) continue; const q = S.spots.get(b), f = S.walk(S.spots.get(a), q[0], q[2], 0.5, 480); if (f && Math.abs(f[1] - q[1]) < 1.5) { links.add(a < b ? `${a} ${b}` : `${b} ${a}`); sat.add(group.get(b)); some++; } } }
+      let some = 0;
+      for (const a of ends) { const sat = new Set(); for (const b of [...ends].sort((p, q) => far(a, p) - far(a, q))) { if (group.get(b) === group.get(a) || sat.has(group.get(b)) || far(a, b) > 90) continue; const q = S.spots.get(b), f = S.walk(S.spots.get(a), q[0], q[2], 0.5, 480); if (f && Math.abs(f[1] - q[1]) < 1.5) { const c = price(a, b); if (c) links.set(a < b ? `${a} ${b}` : `${b} ${a}`, c); sat.add(group.get(b)); some++; } } }
       if (!some) { bent++; if (process.env.BENT) console.log(`no straight way over ${all.length} squares at (${S.x(t)}, ${S.z(t)}), y ${e[1].toFixed(1)}, ${groups} sides`); }
     }
   }
@@ -76,17 +84,16 @@ for (const [i, j] of tiles) {
   for (const [, p] of along(wide).values()) S.begin(p);
   S.lookT = 0; while (S.work(400, P, false, 1, (k) => trail.has(k) && wide(k))) await pause();
   S.lookT = 0; while (S.work(400, P, false, 1, near)) await pause();
-  lost(cx, cz);
   { let q = 0; for (const [k, [x, y, z]] of S.spots) if (q++ >= told) { if (y > W.surface(x, z).y + 1) deck.add(k); else if (W.ceiling(x, z, y + 1.7) < y + 14) under.add(k); } told = q; }
+  lost(cx, cz);
   if (++n % 40 === 0) console.log(`part ${part}: ${n} of ${tiles.length} tiles, ${S.spots.size} squares`);
 }
-const { w, h, res } = S, out = new Uint8Array(w * h);
-// No route goes over squares that are mostly house. What is known about the passages between houses would only make the file bigger.
-const { w: ow, res: ores } = W.man.overview, n3 = Math.round(res / ores), house = (k) => { const i = (k % w) * n3, j = ((k / w) | 0) * n3; let n = 0; for (let v = 0; v < n3; v++) for (let u = 0; u < n3; u++) if (W.overview[(j + v) * ow + i + u] === C.BUILDING) n++; return n > (n3 * n3) / 2 + 1 && !deck.has(k) && !under.has(k); }, H = Uint8Array.from(out, (_, k) => (house(k) ? 1 : 0));
+const out = new Uint8Array(w * h);
+const H = Uint8Array.from(out, (_, k) => (house(k) ? 1 : 0));
 for (let k = 0; k < out.length; k++) if (!H[k]) [1, 1 + w, w, w - 1].forEach((d, e) => { if (S.bits[k] & (16 << e) && !H[k + d]) out[k] |= 16 << e; });
 for (const k of S.spots.keys()) if (!H[k]) out[k] |= 1 | (deck.has(k) ? 2 : 0) | (under.has(k) ? 4 : 0);
 writeFileSync(file, out);
 const at = (i) => Math.round((i * chunk) / res);
-const own = [...links].map((l) => l.split(' ').map(Number)).filter(([q]) => q % w >= at(a) && q % w < (b === nx ? w : at(b)));
+const own = [...links].map(([l, c]) => [...l.split(' ').map(Number), c]).filter(([q]) => q % w >= at(a) && q % w < (b === nx ? w : at(b)));
 writeFileSync(`${file}.json`, JSON.stringify({ w, h, res, bent, links: own, i0: at(a), i1: b === nx ? w : at(b) }));
 process.exit(0);

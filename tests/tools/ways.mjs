@@ -25,4 +25,4 @@ const file = gzipSync(Buffer.concat([n, head, pad, all, gap, Buffer.from(links.b
 writeFileSync(`${root}/public/data/ways.bin`, file);
 if (opt('--look')) writeFileSync(opt('--look'), Buffer.concat([Buffer.from(`P5 ${w} ${h} 255\n`), Buffer.from(all.map((v) => (v & 1 ? (v & 2 ? 150 : 255) : 0) - (v & 0xf0 ? 70 : 0)))]));
 let stands = 0, shut = 0; for (const v of all) { if (v & 1) { stands++; for (const e of [16, 32, 64, 128]) if (v & e) shut++; } }
-console.log(`ways.bin: ${stands} squares one can stand on, ${shut} closed ways, ${links.length / 2} links on a second level (${heads.reduce((s, q) => s + q.bent, 0)} places without a straight one), ${Math.round(file.length / 1024)} KB, ${Math.round((Date.now() - t0) / 1000)} s`);
+console.log(`ways.bin: ${stands} squares one can stand on, ${shut} closed ways, ${links.length / 3} links on a second level (${heads.reduce((s, q) => s + q.bent, 0)} places without a straight one), ${Math.round(file.length / 1024)} KB, ${Math.round((Date.now() - t0) / 1000)} s`);

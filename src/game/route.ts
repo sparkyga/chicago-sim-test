@@ -52,7 +52,7 @@ export class Router {
   }
 
   /** Fetch the survey of the whole map, 105 KB. Until it is there, or without it, everything counts as open that the map of the ground says so. */
-  load() { if (this.asked) return; this.asked = true; loadPack(`${this.world.base}/ways.bin`).then((p) => { if (p.m.w !== this.w || p.m.h !== this.h) return; const L = p.a.links ?? [], links = new Map<number, number[]>(), lay = (a: number, b: number) => { const l = links.get(a); if (l) l.push(b); else links.set(a, [b]); }; for (let i = 0; i < L.length; i += 2) { lay(L[i], L[i + 1]); lay(L[i + 1], L[i]); } this.scout.links = links; this.scout.base = p.a.ways as Uint8Array; }).catch(() => {}); }
+  load() { if (this.asked) return; this.asked = true; loadPack(`${this.world.base}/ways.bin`).then((p) => { if (p.m.w !== this.w || p.m.h !== this.h) return; const L = p.a.links ?? [], links = new Map<number, [number, number][]>(), lay = (a: number, b: number, c: number) => { const l = links.get(a); if (l) l.push([b, c]); else links.set(a, [[b, c]]); }; for (let i = 0; i + 2 < L.length; i += 3) { lay(L[i], L[i + 1], L[i + 2]); lay(L[i + 1], L[i], L[i + 2]); } this.scout.links = links; this.scout.base = p.a.ways as Uint8Array; }).catch(() => {}); }
   private asked = false;
   /** Is the survey there? Then the ways found before can be looked for once more. */
   get surveyed() { return !!this.scout.base; }
@@ -158,7 +158,7 @@ export class Router {
     }
     // Only where somebody has stood. The map of the ground knows neither footbridges nor what lies below a bridge. Nothing keeps one from walking
     // across the Drive itself, but that is only for where there is no other way within half a mile.
-    if (B) for (let k = 0; k < w * h; k++) { if (!(B[k] & 1)) M[k] = 0; else if (!M[k]) { if (B[k] & 6) M[k] = 14; else if (o[(((k / w) | 0) * SUB + 1) * ow + (k % w) * SUB + 1] === C.HIGHWAY) M[k] = 250; } if (k % 16000 === 15999) yield; }
+    if (B) for (let k = 0; k < w * h; k++) { if (!(B[k] & 1)) M[k] = 0; else if (!M[k]) { if (B[k] & 4) M[k] = 14; else if (o[(((k / w) | 0) * SUB + 1) * ow + (k % w) * SUB + 1] === C.HIGHWAY) M[k] = 250; else if (B[k] & 2) M[k] = 14; } if (k % 16000 === 15999) yield; }
     // Docks, courtyards and other small islands that nothing leads to: no route shall begin or end there.
     const seen = new Uint8Array(w * h), stack: number[] = [], isle: number[] = [];
     let busy = 0;
@@ -263,9 +263,9 @@ export class Router {
         mark[o] = seen; g[o] = c; back[o] = d + ((p & 1) << 3); head[o] = h; push(o, c + guess(q));
       }
       // Below a bridge, or over one, where the squares in between belong to the other level.
-      if (links?.has(k)) for (const q of links.get(k)!) {
+      if (links?.has(k)) for (const [q, dear] of links.get(k)!) {
         const du = (q % w) - i, dv = ((q / w) | 0) - j, go = (Math.round(Math.atan2(dv, du) / (Math.PI / 4)) & 7) * 32, off = first ? 0 : Math.abs(((go - was + 3 * 128) & (RING - 1)) - 128), o = q * 2 + ((go + 32) & 64 ? 0 : 1);
-        const c = g[p] + ((M[k] + M[q]) / 2) * Math.hypot(du, dv) + (off > STRAY ? (corner * (off - STRAY)) / (64 - STRAY) : 0);
+        const c = g[p] + dear * Math.hypot(du, dv) + (off > STRAY ? (corner * (off - STRAY)) / (64 - STRAY) : 0);
         if (!M[q] || (mark[o] === seen && (back[o] & SHUT || c >= g[o]))) continue;
         mark[o] = seen; g[o] = c; back[o] = LINK; via.set(o, p); head[o] = go; push(o, c + guess(q));
       }

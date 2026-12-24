@@ -40,7 +40,7 @@ export const preset = (s: Settings) => PRESETS.find((p) => SHOWN.every((q) => p.
 export const COLORS: [string, string][] = [['#b3ddf2', 'Sky'], ['#ffd98a', 'Sun'], ['#a9e0b0', 'Prairie'], ['#ffb9c2', 'Rose'], ['#f7f5ee', 'Paper']];
 
 /** Who gives way when a window is too small for everything, the most important first: what one has to press or answer, what is being said, then the rest. */
-const ORDER = ['.ring, .ask, .task, .job, .fishing, .result, .race, .racelights', '.prompt', '.pads button, .topkeys button', '.note', '.live, .ride', '.arrive', '.mini', '.sign', '.way', '.area', '.xp', '.placeline', '.song, .gains > *', '.coord', '.hintline', '.strip'];
+const ORDER = ['.ring, .ask, .task, .job, .fishing, .result, .race, .racelights', '.sight', '.prompt', '.pads button, .topkeys button', '.note', '.live, .ride', '.arrive', '.mini', '.sign', '.way', '.area', '.xp', '.placeline', '.song, .gains > *', '.coord', '.hintline', '.strip'];
 /** The groups whose height others have to know, and what it is called in the style sheet. */
 const GROUPS = { tl: '.tl', tr: '.tr', bl: '.bl', br: '.br', mid: '.mid', title: '.arrive' };
 
@@ -60,7 +60,7 @@ export class Screen {
   }
 
   /** From here on, follow everything that can grow. Call it again when something new has been put on the screen. */
-  watch() { this.sizes.disconnect(); this.hud.root.querySelectorAll('.corner, .corner > *, .mid, .arrive, .strip, .pads, .topkeys, .ring, .result, .race').forEach((e) => this.sizes.observe(e)); }
+  watch() { this.sizes.disconnect(); this.hud.root.querySelectorAll('.corner, .corner > *, .mid, .arrive, .strip, .pads, .topkeys, .ring, .result, .race, .sight').forEach((e) => this.sizes.observe(e)); }
 
   /** How big it can be in this window before things run into each other. */
   scale() {

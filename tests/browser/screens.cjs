@@ -14,7 +14,7 @@ async function part(t, phone) {
     window.two = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
     window.clash = () => {
       const seen = (e) => { for (let q = e; q && q !== document.body; q = q.parentElement) { const s = getComputedStyle(q); if (s.visibility === 'hidden' || s.display === 'none') return false; } const r = e.getBoundingClientRect(); return r.width > 2 && r.height > 2; };
-      const L = [...document.querySelectorAll('.hud :is(.result, .sign, .coord, .area, .placeline, .way, .strip, .live, .mini, .xp, .hintline, .ride, .note, .prompt, .task, .job, .ask, .gains > div, .pads button, .topkeys button)')].filter(seen).map((e) => [e.className.split(' ')[0] || e.textContent.slice(0, 16), e.getBoundingClientRect()]);
+      const L = [...document.querySelectorAll('.hud :is(.result, .sign, .coord, .area, .placeline, .way, .strip, .live, .mini, .xp, .hintline, .ride, .note, .prompt, .task, .job, .ask, .race, .racelights, .sight, .gains > div, .pads button, .topkeys button)')].filter(seen).map((e) => [e.className.split(' ')[0] || e.textContent.slice(0, 16), e.getBoundingClientRect()]);
       // Words have their own width, not that of their line.
       for (const e of document.querySelectorAll('.arrive > *')) if (seen(e)) { const r = document.createRange(); r.selectNodeContents(e); for (const q of r.getClientRects()) L.push([`title ${e.tagName.toLowerCase()}`, q]); }
       const out = L.filter(([, r]) => r.right > innerWidth + 1 || r.left < -1 || r.bottom > innerHeight + 1 || r.top < -1).map(([n]) => `${n} sticks out`);
@@ -56,7 +56,16 @@ async function part(t, phone) {
   // Title cards wait until a game is over. One about something else can still be up when it begins.
   await run(() => { sim.hud.hold(false); sim.hud.announce('Peggy Notebaert Nature Museum', 'Known for its butterfly house.', '+100 XP'); sim.hud.tick(0.1); });
   await all('the same with a title');
-  await run(() => { sim.game.act = null; calm(); sim.advance(0.1); });
+  await run(() => { calm(); sim.game.act.title = 'Bags'; sim.game.act.note = 'You 14, Joss 17. Two bags left'; sim.hud.say('Airmail! Three points.', 99); document.querySelector('.sight').hidden = false; });
+  await all('at bags, with the far board from above');
+  await run(() => { document.querySelector('.sight').hidden = true; sim.game.act = null; calm(); sim.advance(0.1); });
+  // Racing: the card before the start, the clock with everything below it, and a flight with a list of what there is to do.
+  await run(async () => { sim.game.races.open('hairpins'); sim.hud.say('New in Look: City flag tee.', 99); });
+  await all('with the card before a race');
+  await run(async () => { sim.game.races.close(); calm(); const { Board } = await import('/src/landmarks/seaplanes/board.ts'); window.board = new Board(sim.hud.root, ['Loop', 'Roll', 'Low pass', 'Tight turn', 'Knife edge', 'Touch and go']); board.set('Tricks', '0:41', '3 in a row', 0.4); board.say('Pull up now, the pier is ahead', true); board.pop('Low pass', '+300'); board.pop('Loop', '+500'); sim.hud.say('A message in the middle of it', 99); });
+  await all('with a clock, a list and what has just counted');
+  await run(() => { document.body.classList.add('sortie'); }); await all('the same in a flight');
+  await run(() => { document.body.classList.remove('sortie'); board.dispose(); calm(); sim.advance(0.1); });
   t.all = [...(t.all ?? []), ...errs];
 
   // Every switch takes its part away, and only that.
