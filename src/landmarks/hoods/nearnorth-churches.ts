@@ -2,7 +2,7 @@ import { M } from '../../game/art';
 import type { Shape } from '../../world/build/shape';
 import { around, core, portal, sides } from '../exteriors/churches';
 import { shellTop } from '../exteriors/facade';
-import { railing, type Kit, type Place } from '../exteriors/kit';
+import { write, railing, type Kit, type Place } from '../exteriors/kit';
 import { bar, cross, pitched, roofed, square, stage, type XZ } from '../exteriors/roofs';
 import { light, sash } from '../exteriors/windows';
 import { B, block, CUT, parts, sheet } from './nearnorth-kit';
@@ -152,3 +152,15 @@ export function ascension(k: Kit) {
 }
 /** A part of a church in world corners: walls by `f`, a flat roof, solid. */
 const blockOf = (p: Place, r: XZ[], h: number, f: (S: Shape, l: number, i: number) => void) => block(p, r, -0.8, h, 0x8a877e, f);
+
+/** Holy Family Lutheran Church, 542 West Hobbie, after photos from Larrabee Street: a hall of pebbled concrete panels in white frames with narrow windows of coloured glass, a thin roof on white beams
+ *  that reaches out all round, a lower entry of glass with the name, and a tall white cross on the sidewalk. */
+export function holyfamily(k: Kit) {
+  const PEB = 0xb9ab90, WH = 0xebe8df, y = 4.85, hall: XZ[] = [[582, 2015.3], [582.9, 2037.6], [600.4, 2037.2], [599.6, 2014]], entry: XZ[] = [[584, 2037.6], [584.2, 2045.9], [599.9, 2045.7], [600.6, 2037.2]], p = k.at(591, 2030, 0, y), D = p.draw;
+  blockOf(p, hall, 6.6, (S, l, i) => { const L = l / 2; sheet(S, -L, L, -0.8, 6.6, PEB, M.ROCK); sheet(S, -L, L, -0.8, 0.25, WH, CUT, 0.03); sheet(S, -L, L, 1.25, 1.5, WH, CUT, 0.03); const n = Math.round(l / 3.6); for (let j = 0; j <= n; j++) S.box(0.05, 4, Math.max(-L + 0.12, Math.min(L - 0.12, -L + (l * j) / n)), 0.16, 5.2, j % n ? 0.1 : 0.26, WH, CUT, 'kb'); parts(-L, L, n).forEach((z, j) => { sheet(S, z - 1.3, z + 1.3, 0.35, 1.15, 0x3a4044, M.GLASS, 0.03); for (const [u, v, c] of [[-0.9, j % 2 ? 2.1 : 4.2, 0x9a2f3a], [0.8, j % 2 ? 4.1 : 2.2, 0x2c4f8c]] as const) { sheet(S, z + u - 0.17, z + u + 0.17, v - 0.06, v + 1.5, 0x2a2d30, 0, 0.03); sheet(S, z + u - 0.11, z + u + 0.11, v, v + 1.44, (i + j) % 3 ? c : 0xc9962f, M.TAIL, 0.045); } sheet(S, z - 0.1, z + 0.1, 3.4, 3.6, 0x2a2d30, 0, 0.03); }); });
+  blockOf(p, entry, 3.9, (S, l, i) => { const L = l / 2; sheet(S, -L, L, -0.8, 3.9, PEB, M.ROCK); sheet(S, -L, L, -0.8, 0.35, WH, CUT, 0.03); if (i === 0) { sheet(S, -L, -L + 4.6, 0, 3.7, 0x25292b, M.GLASS, 0.04); for (const z of [-L + 0.05, -L + 1.5, -L + 3, -L + 4.6]) S.box(0.06, 1.8, z, 0.12, 3.8, 0.12, WH, 0, 'kb'); p.board(4, 0.34, (c, w, h) => { c.fillStyle = '#25292b'; c.fillRect(0, 0, w, h); write(c, 'HOLY FAMILY LUTHERAN CHURCH', w / 2, h / 2, w * 0.96, h * 0.72, '#d9b65a', { weight: 700 }); }, 0.1, 3.3, -L + 2.35, { on: true }); } if (i === 1) strip2(S, L); });
+  function strip2(S: Shape, L: number) { sheet(S, L - 5, L - 0.3, 0, 3.6, 0x25292b, M.WINDOW, 0.04); for (const z of [L - 0.3, L - 1.9, L - 3.4, L - 5]) S.box(0.06, 1.8, z, 0.12, 3.8, 0.12, WH, 0, 'kb'); }
+  // Thin roofs on the ends of beams.
+  for (const [x0, x1, z0, z1, h] of [[580.4, 602, 2012.6, 2038.6, 6.6], [582.4, 602, 2038.6, 2047.4, 3.9]]) { D.box((x0 + x1) / 2 - 591, h + 0.62, (z0 + z1) / 2 - 2030, x1 - x0, 0.26, z1 - z0, WH, CUT); D.box((x0 + x1) / 2 - 591, h + 0.24, (z0 + z1) / 2 - 2030, x1 - x0 - 3.2, 0.5, z1 - z0 - 2.6, 0x3a3f42, M.GLASS, 'tb'); const n = Math.round((z1 - z0) / 1.8); for (const z of parts(z0 + 0.4, z1 - 0.4, n)) D.box((x0 + x1) / 2 - 591, h + 0.36, z - 2030, x1 - x0 - 0.5, 0.3, 0.2, WH, CUT); p.block(rect(x0 - 591, x1 - 591, z0 - 2030, z1 - 2030), h, h + 0.75); }
+  const cy = p.under(-9, 14.5); D.box(-9, cy + 5.2, 14.5, 0.3, 10.6, 0.3, WH, CUT); D.box(-9, cy + 8.3, 14.5, 0.28, 0.28, 3.3, WH, CUT); D.box(-9, cy + 0.1, 14.5, 0.8, 0.35, 0.8, 0xc9c4b6, CUT, 'b'); p.post(-9, 14.5, 0.25, cy, cy + 10);
+}
