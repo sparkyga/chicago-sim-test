@@ -5,7 +5,7 @@ import { clearWall, group, write, type Draw, type Kit, type Place } from '../ext
 import { CUT, pole, sashes } from './northcenter-parts';
 
 const RED = 0xb8281f, GLASS = M.GLASS;
-const letters: Draw = (c, w, h) => { c.clearRect(0, 0, w, h); write(c, 'FIRE DEPARTMENT', w / 2, h / 2, w * 0.96, h * 0.7, '#c4281e'); };
+const letters: Draw = (c, w, h) => { c.clearRect(0, 0, w, h); write(c, 'FIRE DEPARTMENT', w / 2, h / 2, w * 0.96, h * 0.7, '#c4281e', { outline: '#c4281e' }); };
 /** Rolling door in red panels with a row of small windows. */
 function gate(S: Shape, z: number, w: number, h: number, x = 0.05) { S.box(x, h / 2, z, 0.1, h, w, RED, 0, 'kb'); for (let i = 1; i < 5; i++) S.box(x + 0.055, (h * i) / 5, z, 0.02, 0.05, w, 0x8d1d17, 0, 'k'); const n = 4; for (let i = 0; i < n; i++) S.box(x + 0.07, h * 0.5, z - w / 2 + (w * (i + 0.5)) / n, 0.04, h * 0.13, (w / n) * 0.6, 0x2f3a40, GLASS, 'k'); }
 function bench(p: Place, x: number, z: number, w: number) { const y = p.under(x, z), D = p.draw; D.box(x, y + 0.45, z, 0.42, 0.07, w, RED); D.box(x - 0.2, y + 0.78, z, 0.06, 0.4, w, RED); for (const e of [-1, 1]) D.box(x, y + 0.22, z + e * (w / 2 - 0.2), 0.38, 0.45, 0.07, 0x2a2a2a, 0, 'b'); p.block([[x - 0.22, z - w / 2], [x + 0.22, z - w / 2], [x + 0.22, z + w / 2], [x - 0.22, z + w / 2]], y, y + 0.95); }
