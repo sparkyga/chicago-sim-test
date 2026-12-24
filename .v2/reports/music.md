@@ -43,9 +43,11 @@ Pictures: `music-late-train.jpg`, `music-high-rise.jpg` and `music-right-on-red.
 
 ## How it was tested
 
-- All 48 headless suites pass on the merged state (common branch at 8027a30), `music` with 46 checks of its own: a simulated day in many places (music 44 % of the time at "Often", 26 % "Now and then", 96 % "Always"), six hours in one place without running dry, half an hour of races, a real race from the flight over the start through a restart to the result card, halls, records, offline, Stop, Next, volume through zero.
-- Browser suites, all passed: `music` 15 and 3 (a song really sounds, ducks, fades, pauses with the page hidden, nothing is loaded when music is off), `races` 26, `jobs` 15, `sound` 8, `start` 15, `ui` 25, `golf` 12, `range` 10, `lawn` 13, `murmur` 7, `wrigley` 23.
-- `tsc` and the seven data tests pass. Every song passes every check of the studio. All 26 songs, also those of the composers, rendered with the present studio from an empty folder gave the same files byte for byte (12 minutes for all).
+- `music`, headless, 48 of 48 checks: a simulated day in many places (music 44 % of the time at "Often", 26 % "Now and then", 96 % "Always"), six hours in one place without running dry, half an hour of races, a real race from the flight over the start through a restart to the result card, midnight on December 24, halls, records, offline, Stop, Next, volume through zero.
+- `music`, in the browser, 15 and 3: a song really sounds, ducks, fades, pauses with the page hidden, and nothing is loaded when music is off.
+- The other browser suites near it, on the common branch as of 444f462, all passed: `races` 26, `jobs` 15, `fishing` 34, `wrigley` 23, `sound` 8, `start` 15, `ui` 25, `golf` 12, `range` 10, `lawn` 13, `murmur` 7.
+- All 82 headless suites on the same state: 77 pass in one go. `benches`, `hall`, `hawk` and `tinker` fail in the same words on the common branch without my work. `green` failed once beside other work and passes alone, three times of three.
+- `tsc` and the data tests pass. Every song passes every check of the studio. All 26 songs, also those of the composers, rendered with the present studio from an empty folder gave the same files byte for byte (12 minutes for all).
 - Two critics read along. One read the scores like a teacher of composition, in three rounds; what it found is corrected in the scores. In one point I did not follow: the fast version of the tune in Right on Red stays in even steps, because the exact halving stumbles. One read the player and found twelve faults; each is mended and has a check.
 
 ## Wrong or approximate (for LOG.md)
@@ -64,7 +66,7 @@ Pictures: `music-late-train.jpg`, `music-high-rise.jpg` and `music-right-on-red.
 - Records: `g.music.discs`, `g.music.unlock(id)`. A song becomes a record with `disc=True` in its score, and then never plays by chance before it is found.
 - `tests/browser/lib.cjs` no longer reports the ended download of a song as a failed request. A stopped song ends its download on purpose. Everything else is reported as before.
 - Files of others that I changed: `wrigley/game/crowd.ts` (the organ), `jobs/{run,buoys,rings,sprint}.ts`, `lawn/{golf,range}.ts` and `seaplanes/{sortie,stunts}.ts` (one word each for the kind of moment: the minute of tricks gets the songs with a beat), `ui/style.css` (the title), `ui/options.ts` (credits), `docs/building.md`, `README.md`.
-- Two checks of others hang on chance under load. `street` ("feet are on the ground") failed once in the last three full runs and passed four times alone, `animals` (the flocks) failed once and passed since.
+- After a merge restart the game server (`game-down`, `game-up`). Mine went on serving a file that the merge had deleted, and a suite failed because of it.
 
 ## What the lead should decide
 
