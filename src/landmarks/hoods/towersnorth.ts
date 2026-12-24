@@ -115,7 +115,7 @@ function n3150(H: High) {
   }
   const R: P2[] = [[901.3, -2114.4], [901.3, -2094.9], [960.4, -2095.8], [960.2, -2112.6], [951.6, -2115.5]], E = H.edges(R), W = 0xdfe1e1, y0 = 12.8, y1 = 107.8;
   H.hat(R, y0, y1, 0, 0x1d262f, M.GLOSS, 0x9c9d99); H.solid(R, y0, y1);
-  for (const e of E) for (let f = 1; f < 33; f++) H.panel(e, 0, e.l, y0 + f * 2.88 - 0.12, y0 + f * 2.88 + 0.12, 0.06, 0x46586a);
+  for (const [i, e] of E.entries()) { const long = i === 1 || i === 4; for (let f = 1; f < 33; f++) H.panel(e, 0, e.l, y0 + f * 2.88 - (long ? 0.12 : 0.55), y0 + f * 2.88 + (long ? 0.12 : 0.4), 0.06, long ? 0x3a4652 : 0x77828a); }
   for (const i of [1, 4]) { const e = E[i], m = Math.round(e.l / 3.6); for (let j = 0; j <= m; j++) { const s = Math.min(e.l - 0.4, Math.max(0.4, (j * e.l) / m)); H.bar(e, s - 0.4, s + 0.4, y0, y1, 0.35, W, M.CONCRETE, 0, 'tb'); } }
   // The roof hangs over a white house in four waves.
   H.hat(H.inset(R, 2.4), y1, 115.4, 0, 0xd3d6d6, M.CORRUGATED); const { S } = H, N = 24, wave = (i: number) => 114.6 + 1.1 * Math.cos((i / N) * Math.PI * 8), p = (i: number, z: number, d: number) => H.p(899.6 + (62.4 * i) / N, wave(i) + d, z), C = 0xf1efe8, z0 = -2116.6, z1 = -2093.6;
@@ -211,10 +211,26 @@ function s3150(H: High) {
   for (const i of [3, 9]) { const e = E[i]; H.panel(e, e.l / 2 - 1.6, e.l / 2 + 1.6, 9, 83, 0.1, 0xb9c6c8, M.GLOSS); for (let f = 2; f < 28; f++) for (const [a, b] of [[-1.4, e.l / 2 - 1.8], [e.l / 2 + 1.8, e.l + 1.4]]) H.balcony(e, a, b, 4.3 + f * h, 1.5, 0xd5cab4, 0x55504a, 0.95); }
 }
 
+/** 4100 N Marine: white brick on the narrow ends of the blue slab, balconies one over the other on the end to the lake. */
+function marine(H: High) {
+  const W = 0xe9e7e0, h = (59.9 - 4.3 - 0.8) / 19;
+  for (const [a, b] of [[[338.8, -3993.4], [319.1, -3993]], [[302.2, -3994.3], [302, -4007.4]], [[284.6, -4007.1], [285.6, -3975.4]]] as [P2, P2][]) { const e = H.edge(a, b); H.bar(e, 0, 1.1, 11.3, 60, 0.2, W, M.BRICK, 0, 'b'); H.bar(e, e.l - 1.1, e.l, 11.3, 60, 0.2, W, M.BRICK, 0, 'b'); }
+  const e = H.edge([340.8, -3976.4], [340.5, -3990]); H.bar(e, 0, 3.4, 11.3, 60, 0.2, W, M.BRICK, 0, 'b'); H.bar(e, e.l - 3.4, e.l, 11.3, 60, 0.2, W, M.BRICK, 0, 'b'); for (let f = 3; f < 19; f++) H.balcony(e, 3.5, e.l - 3.5, 4.3 + f * h, 1.7, 0xd8d8d2, 0x59605f);
+}
+
+/** 441 W Oakdale: open balconies at both corners of the front, olive panels under the windows between them. */
+function oakdale441(H: High) {
+  const e = H.edge([727.6, -1689.4], [742.7, -1689.4]), h = (45.8 - 5.2 - 0.8) / 14;
+  for (let f = 1; f < 14; f++) {
+    const y = 5.2 + f * h; H.panel(e, 4.1, e.l - 4.1, y - 0.25, y + 0.6, 0.08, 0x8c8a58, M.GLOSS); if (f < 2) continue;
+    for (const [a, b] of [[0.5, 3.9], [e.l - 3.9, e.l - 0.5]]) { H.panel(e, a, b, y + 0.1, y + h - 0.3, 0.05, 0x2e2f30); H.balcony(e, a, b, y, 0.9, 0xcfc6b4, 0x3a3d3e); }
+  }
+}
+
 /** 3130 N Lake Shore Drive: brown panels under the windows of its long sides. */
 function n3130(H: High) {
   const R: P2[] = [[924.3, -2073.6], [924.4, -2056.3], [975.2, -2056.8], [974.6, -2073.7]];
-  for (const e of H.edges(R)) if (e.l > 30) { const h = (64 - 4.4 - 0.8) / 21; for (let f = 1; f < 21; f++) H.panel(e, 2.4, e.l - 2.4, 4.4 + f * h - 0.34, 4.4 + f * h + 0.55, 0.09, 0x7a5a48, M.BRICK); }
+  for (const e of H.edges(R)) if (e.l > 30) { const h = (64 - 4.4 - 0.8) / 21; for (let f = 1; f < 21; f++) H.panel(e, 2.4, e.l - 2.4, 4.4 + f * h - 0.34, 4.4 + f * h + 0.55, 0.09, 0x9a6650, M.BRICK); }
 }
 
 /** 451 W Wrightwood: slender piers and the pyramid over the front. */
@@ -302,6 +318,8 @@ export function towersnorth(g: Game) {
   put('tn3660', 325, -3303, newyork);
   put('tn3950', 340, -3796, n3950);
   put('tn3150s', 840, -2135, s3150);
+  put('tn4100', 310, -3990, marine);
+  put('tn441', 735, -1701, oakdale441);
   put('tn3130', 950, -2065, n3130);
   put('tn451', 739, -1164, wrightwood);
   put('tn2960', 1046, -1768, n2960);

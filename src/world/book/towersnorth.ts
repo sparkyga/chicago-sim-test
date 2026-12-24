@@ -4,6 +4,7 @@ import type { Page } from './index';
 export const towersnorth: Page[] = [
   // Lake Shore Drive, from north to south. Seen from the golf course, from Belmont Harbor and from the Drive.
   { at: [229, -3819], what: 'Park Place Tower, 655 W Irving Park, 1971: a grey concrete frame, three windows to a bay, and a blank shaft for the elevators on one side', kind: 'towerConcrete', floors: 56, wall: 0xb5b0a6, roof: 0x9a968e, round: true, marks: [] },
+  { at: [312, -3984], what: '4100 N Marine, 1967: a slab with blue panels under the windows, white brick at the ends and balconies on the narrow side', kind: 'towerConcrete', floors: 19, wall: 0x7089ab, roof: 0x9a9b98, round: true, marks: [], made: true },
   { at: [330, -3795], what: '3950 N Lake Shore Drive, 1955: wings of cream brick with a thin dark edge of the roof', kind: 'towerConcrete', floors: 23, wall: 0xe2d6bd, roof: 0xb9b3a4, round: true, marks: [], made: true },
   { at: [367, -3739], what: '3920 N Lake Shore Drive, 1931: red-brown brick, pairs of white stone piers up the front, a gabled house on the roof', kind: 'towerOld', floors: 19, wall: 0xa66a57, trim: 'limestone', win: 'tall', roof: 0x7d5548, round: true, marks: [], made: true },
   { at: [369, -3691], what: '3900 N Lake Shore Drive, 1960: white slab with rows of windows from corner to corner and a white house on the roof', kind: 'towerConcrete', floors: 25, wall: 0xeff0ee, roof: 0xd9d8d2, round: true, marks: [], made: true },
@@ -46,6 +47,7 @@ export const towersnorth: Page[] = [
   { at: [1054, -1757], what: 'The Hallmark, 2960 N Lake Shore Drive, 1990: rose brick with bay windows, a few bands of white and blue, the top floors grey', kind: 'towerConcrete', wall: 0xb98573, roof: 0x9c8478, round: true, marks: [], made: true },
   { at: [994, -1760], what: '320 W Oakdale, 1958: glass from floor to ceiling, and a white slab all around at every floor', kind: 'towerGlass', wall: 0xdcdcd4, roof: 0xc6c5bd, round: true, marks: [], made: true },
   { at: [913, -1754], what: '350 W Oakdale, 1951: tan brick', kind: 'towerConcrete', floors: 14, wall: 0xc99d6c, roof: 0xa69378, round: true, marks: [] },
+  { at: [735, -1701], what: '441 W Oakdale, 1965: cream brick, two rows of windows over olive panels between open balconies at both corners', kind: 'towerConcrete', floors: 14, wall: 0xe4dac8, roof: 0xb5ad9e, round: true, marks: [], made: true },
   { at: [854, -1689], what: '2930 N Sheridan, 1961: a bent slab of dark bronze metal with a white band of windows at every floor', kind: 'towerConcrete', floors: 22, wall: 0x57504a, roof: 0x6b655f, round: true, marks: [] },
   { at: [941, -1630], what: '2909 N Sheridan, 1956: orange brick in tall narrow blocks', kind: 'towerConcrete', wall: 0xd98a58, roof: 0xa68a72, round: true, marks: [] },
   { at: [1070, -1458], what: '2800 N Lake Shore Drive, 1968, by Solomon Cordwell Buenz: a long white concrete slab in four steps, fins from bottom to top', kind: 'towerConcrete', wall: 0xeff0ec, roof: 0xcfcfc9, round: true, marks: [], made: true },
@@ -59,7 +61,7 @@ export const towersnorth: Page[] = [
   { at: [1069.3, -1527.9], what: 'Saint Joseph Hospital, 2900 N Lake Shore Drive, 1962: pale pink concrete panels with small square windows and a folded edge on the roof', kind: 'towerOld', win: 'small', head: 'none', edge: 'none', top: 'coping', trim: 'cream', wall: 0xe6d2c2, roof: 0xc6b9ab, floors: 13, round: true, marks: [], made: true },
   { at: [910, -1493], what: 'Commonwealth Plaza, 340 W Diversey, by Mies van der Rohe: aluminium mullions and glass. The survey has only a corner of it, the rest is made by hand', kind: 'towerGlass', wall: 0x8d9296, roof: 0x7d8082, high: 74, round: true, marks: [], made: true },
   { at: [957, -1458], what: 'Commonwealth Plaza, 330 W Diversey, by Mies van der Rohe: aluminium mullions and glass', kind: 'towerGlass', floors: 28, wall: 0x8d9296, roof: 0x7d8082, round: true, marks: [], made: true },
-  { at: [850, -1577], what: 'Parc Lane, 2850 N Sheridan, 1930: buff brick, twelve storeys around a court', kind: 'towerOld', floors: 12, wall: 0xcdb999, trim: 'limestone', win: 'tall', roof: 0xa99f8e, round: true },
+  { at: [850, -1577], what: 'Parc Lane, 2850 N Sheridan, 1930: buff brick, twelve storeys around a court', kind: 'towerOld', floors: 12, wall: 0xdccfb8, trim: 'limestone', win: 'tall', roof: 0xa99f8e, round: true },
   // Lakeview Avenue on the North Pond.
   { at: [839, -1216.6], what: '2650 N Lakeview, 1973: dark glass between thin tan piers under a tan crown', kind: 'towerGlass', floors: 1, base: 1.5, wall: 0x2b2824, roof: 0xa89c84, round: true, marks: [], made: true },
   { at: [832, -1139], what: '2626 N Lakeview, 1968: a white concrete grid, three wings', kind: 'towerConcrete', wall: 0xe6e7e3, roof: 0xc6c7c2, round: true, marks: [] },
