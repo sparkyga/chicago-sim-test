@@ -34,7 +34,7 @@ function yard(k: Kit) {
 }
 const signs = (k: Kit) => { parkSign(k.at(-2533.6, -1884.5, Math.PI), { name: 'HAMLIN PARK', lines: ['FIELD HOUSE  POOL', 'CHICAGO PARK DISTRICT'] }); };
 /** Benches where the path crosses the park. */
-const PATH: [number, number, number][] = [[-2470, -1888.5, -0.6], [-2440, -1906.5, -Math.PI / 2], [-2409, -1902.5, -Math.PI / 2], [-2379, -1886.6, -1.1], [-2487.6, -1846, Math.PI], [-2486.4, -1868, Math.PI]];
+const PATH: [number, number, number][] = [[-2366, -1927.6, -2.04], [-2394, -1916.2, -1.84], [-2408, -1912.2, -1.84], [-2432, -1909.4, -Math.PI / 2]];
 const rests = (k: Kit) => { for (const [x, z, a] of PATH) bench(k.at(x, z, a)); };
 
 /** Wood Park: a playlot behind a fence, with gates to Leavitt Street and to George Street. */

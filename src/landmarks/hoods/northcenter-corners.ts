@@ -19,7 +19,7 @@ function tied(k: Kit) {
 /** The white bank with five floors where three streets meet: piers with little caps along the edge of the roof, higher at the pointed corner. */
 function bank(k: Kit) {
   const st = 0xd2cdc0, edge: [number, number, number, number][] = [[-2322.37, -3754.58, -2323.0, -3780.02], [-2323.0, -3780.02, -2361.73, -3779.52], [-2363.25, -3777.47, -2345.85, -3742.54], [-2345.85, -3742.54, -2322.37, -3754.58]];
-  for (const [ax, az, bx, bz] of edge) { const p = k.wall(ax, az, bx, bz, 6.56), l = Math.hypot(bx - ax, bz - az), n = Math.round(l / 4), D = p.draw; for (let i = 0; i <= n; i++) { const z = -l / 2 + (l * i) / n, e = i === 0 || i === n, h = e ? 2.6 : 1.4; D.box(-0.1, 21.2 + h / 2, z, 0.8, h, e ? 1.3 : 0.7, st, CUT, 'b'); D.box(-0.1, 21.2 + h + 0.1, z, 1, 0.2, e ? 1.5 : 0.9, st, CUT); } D.box(0.1, 4.9, 0, 0.3, 0.4, l, st, CUT, 'k'); D.box(0.1, 9.3, 0, 0.26, 0.3, l, st, CUT, 'k'); }
+  for (const [ax, az, bx, bz] of edge) { const p = k.wall(ax, az, bx, bz, 6.56), l = Math.hypot(bx - ax, bz - az), n = Math.round(l / 4), D = p.draw; for (let i = 0; i <= n; i++) { const z = -l / 2 + (l * i) / n, e = i === 0 || i === n, h = e ? 2.0 : 0.95; D.box(-0.1, 21.2 + h / 2, z, 0.8, h, e ? 1.3 : 0.7, st, CUT, 'b'); D.box(-0.1, 21.2 + h + 0.1, z, 1, 0.2, e ? 1.5 : 0.9, st, CUT); } D.box(0.1, 4.9, 0, 0.3, 0.4, l, st, CUT, 'k'); D.box(0.1, 9.3, 0, 0.26, 0.3, l, st, CUT, 'k'); }
   const c = k.at(-2361.6, -3778.4, 0, 6.56); c.draw.cyl(0, 0, 23, 29, 0.05, 0.03, 5, 0xc9ced0);
 }
 function post(k: Kit) { const p = k.wall(-2038.85, -3213.44, -2038.13, -3150.21); nameStone(p, 'UNITED STATES POST OFFICE', { y: 4.3, z: -14, h: 0.55, ink: '#2a2522', plate: 0x9c5140 }); flagpole(k.at(-2042.5, -3188), { h: 9, flag: 'us' }); }
