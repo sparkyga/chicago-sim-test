@@ -9,14 +9,14 @@ const out = (x0, z0, far) => { const q = [[0, 0]], been = new Set(['0,0']); whil
 const PLAY = { mages: [522, -3686], roscoe: [914, -2555], telscer: [1073, -2025], diversey: [1322, -1552], sunshine: [1012, -1203], cummings: [1156, -110] };
 for (const [n, [x, z]] of Object.entries(PLAY)) { await s.go(x, z); s.run(1); t.ok(g.sites.live.has(`ext:play${n}`) && out(x, z, 70), `${n}: one gets in and out through its gates`); }
 // Statues, fields and the rest are built where one comes near.
-const bad = [], miss = [], heavy = [], size = (id) => { let n = 0; g.sites.live.get(id)?.root?.traverse((o) => { if (o.isMesh && o.geometry.index) n += o.geometry.index.count / 3; }); return Math.round(n); }; const own = g.sites.list.filter((q) => /^ext:(diamond|archery|soccer|masts|southstands|play(mages|roscoe|telscer|diversey|sunshine|cummings)|altgeld|schiller|shakespeare|franklin|lasalle|garibaldi|gvblack|dreamlady|andersen|swedenborg|sheridan|curve|chevron|lostbird|lemontree|starlight|parklions|firerelic|finial|kennison|grove|kiosk|mile|bubbler|hide|parkname|gym|crane|shoreline)/.test(q.id));
-for (const q of own) { await s.go(q.x + 6, q.z + 6); s.run(0.4); if (!g.sites.live.has(q.id)) miss.push(q.id); heavy.push([size(q.id), q.id]); if (!out(P.x, P.z, 40)) bad.push(q.id); }
+const bad = [], miss = [], wet = [], ground = [], NAME = Object.fromEntries(Object.entries(C).map(([k, v]) => [v, k])), heavy = [], size = (id) => { let n = 0; g.sites.live.get(id)?.root?.traverse((o) => { if (o.isMesh && o.geometry.index) n += o.geometry.index.count / 3; }); return Math.round(n); }; const own = g.sites.list.filter((q) => /^ext:(diamond|archery|soccer|masts|southstands|play(mages|roscoe|telscer|diversey|sunshine|cummings)|altgeld|schiller|shakespeare|franklin|lasalle|garibaldi|gvblack|dreamlady|andersen|swedenborg|sheridan|curve|chevron|lostbird|lemontree|starlight|parklions|firerelic|finial|kennison|grove|kiosk|mile|bubbler|hide|parkname|gym|crane|shoreline|lane\d|foot\d|sharen|pin\d|tee\d|clockcafe|parktacos|parkbikes|southhouse|\w+wc$|archeryclub)/.test(q.id));
+for (const q of own) { await s.go(q.x + 6, q.z + 6); s.run(0.4); if (!g.sites.live.has(q.id)) miss.push(q.id); const c = W.classAt(q.x, q.z); if (W.surface(q.x, q.z).water || [C.STREET, C.HIGHWAY, C.POND, C.RIVER, C.LAKE].includes(c)) wet.push(`${q.id} ${NAME[c]}`); if (/parkname|kiosk|lane\d|foot|mile|bubbler|sharen/.test(q.id)) ground.push(`${q.id.slice(4)} ${NAME[c]}`); heavy.push([size(q.id), q.id]); if (!out(P.x, P.z, 40)) bad.push(q.id); }
 t.ok(own.length > 70 && !miss.length, `${own.length} places of the park are built when one comes near${miss.length ? `: not ${miss.join(', ')}` : ''}`);
 t.ok(!bad.length, `one gets away from each of them${bad.length ? `: not from ${bad.join(', ')}` : ''}`);
 t.ok(new Set(g.sites.list.map((q) => q.id)).size === g.sites.list.length, 'no two places have the same name');
 if (process.env.OLD) for (const [id, x, z] of [['goethe', 944, -1400], ['hamilton', 959, -1301], ['signal', 1542, -1465], ['alarm', 1449, -1806], ['oglesby', 1071, -1127]]) { await s.go(x + 6, z + 6); s.run(0.4); console.log('     ', id, size(`ext:${id}`)); }
 heavy.sort((a, b) => b[0] - a[0]); t.ok(heavy[0][0] < 16000, `the largest have ${heavy.slice(0, 14).map(([n, id]) => `${(n / 1000).toFixed(1)}k ${id.slice(4)}`).join(', ')} triangles; all together ${Math.round(heavy.reduce((a, q) => a + q[0], 0) / 1000)}k`);
-// Nothing on streets.
-const road = own.filter((q) => { const c = W.chunkAt(q.x, q.z) ? W.classAt(q.x, q.z) : 0; return c === C.STREET || c === C.HIGHWAY || c === C.LAKE; }).map((q) => q.id);
-t.ok(!road.length, `none of them stands on a street or in the lake${road.length ? `: ${road.join(', ')}` : ''}`);
+// Nothing on streets or in water, asked while the ground was there.
+t.ok(!wet.length, `none of them stands on a street or in water${wet.length ? `: ${wet.join(', ')}` : ''}`);
+if (process.env.OLD) console.log('     ', ground.join('  '));
 t.done();
