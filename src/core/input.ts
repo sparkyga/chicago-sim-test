@@ -34,6 +34,8 @@ export class Input {
   private sprint = { on: false, held: 0, rest: 0 };
   /** The last input came from a controller. */
   padded = false;
+  /** When the controller last did anything. */
+  padAt = -Infinity;
   /** A controller is connected. */
   sees = false;
   private levels: number[] = [];
@@ -187,7 +189,7 @@ export class Input {
     const dead = (v: number) => (Math.abs(v) < 0.16 ? 0 : (v - Math.sign(v) * 0.16) / 0.84);
     this.padAxis = [dead(g.axes[0]), -dead(g.axes[1])];
     this.levels = g.buttons.map((b) => b.value || (b.pressed ? 1 : 0));
-    if (this.levels.some((v) => v > 0.4) || this.padAxis.some((v) => v) || dead(g.axes[2]) || dead(g.axes[3])) this.padded = true;
+    if (this.levels.some((v) => v > 0.4) || this.padAxis.some((v) => v) || dead(g.axes[2]) || dead(g.axes[3])) { this.padded = true; this.padAt = performance.now(); }
     const lx = dead(g.axes[2]), ly = dead(g.axes[3]);
     this.dx += lx * Math.abs(lx) * 1500 * dt; this.dy += ly * Math.abs(ly) * 1000 * dt;
     const now = new Set<string>();

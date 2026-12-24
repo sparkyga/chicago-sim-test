@@ -198,12 +198,12 @@ async function boot() {
       addEventListener('popstate', () => { if (!started) return; guard(); if (menu.isOpen) menu.close(); else menu.open('help'); });
       hud.onStart = ((start) => (fresh: boolean) => { if (!started) guard(); start(fresh); })(hud.onStart);
     }
-    // A phone switches its screen off after half a minute without a touch, in the middle of a train ride or a film. Not while somebody plays,
-    // or has until a few minutes ago.
+    // A phone switches its screen off after half a minute without a touch, in the middle of a train ride or a film, and a laptop while somebody
+    // plays with a controller. Not while somebody plays, or has until a few minutes ago.
     let awake: { release(): Promise<void>; released: boolean } | null = null, asked = false, touched = 0;
     for (const t of ['pointerdown', 'keydown'] as const) addEventListener(t, () => { touched = performance.now(); }, { capture: true, passive: true });
     const lamp = () => {
-      const want = started && !document.hidden && (input.padded || performance.now() - touched < 6 * 60000), lock = (navigator as unknown as { wakeLock?: { request(t: 'screen'): Promise<NonNullable<typeof awake>> } }).wakeLock;
+      const want = started && !document.hidden && performance.now() - Math.max(touched, input.padAt) < 6 * 60000, lock = (navigator as unknown as { wakeLock?: { request(t: 'screen'): Promise<NonNullable<typeof awake>> } }).wakeLock;
       if (!want) { if (awake) { void awake.release().catch(() => {}); awake = null; } return; }
       if (!lock || asked || (awake && !awake.released)) return;
       asked = true;
