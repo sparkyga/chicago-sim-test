@@ -1,12 +1,10 @@
 import { M } from '../../game/art';
 import { Shape } from '../../world/build/shape';
-import { C } from '../../world/classes';
 import { arch, dentils, pane } from './facades';
 import { person } from './figures';
 import { box, front, lamplight, plinth, SERIF, write, type Kit, type Place } from './kit';
 import { flat, inset, pitched, roofed, skirt, type XZ } from './roofs';
 import { cut } from './statues';
-import { sash } from './windows';
 
 // Houses and halls drawn from their measured outlines. Outlines are in world coordinates and run so that `Kit.wall` faces out of every edge.
 const G = M.GLOSS, CUT = M.CONCRETE, B = M.BRICK, DARK = 0x1c1f22, GLASS = 0x2b343b;
@@ -28,9 +26,9 @@ export function walk(k: Kit, pts: XZ[], w = 1.7, color = 0xd3ccbf) {
 // -------------------------------------------------------------- Brewster ----
 /** The Brewster: eight floors of rough brown granite, round turrets on the corners towards Pine Grove, and a black top floor set back from the edge. */
 export function brewster(k: Kit) {
-  const y = k.ground(697, -1436.5), st = 0x93857e, light = 0xa6978f, trim = 0xb09c8f, F = 4.7, S = 3.72, TOP = F + 7 * S, H = 32.6, U = M.ROCK;
+  const y = k.ground(697, -1436.5), st = 0x80706a, light = 0x8d7c75, trim = 0x98867d, F = 4.7, S = 3.72, TOP = F + 7 * S, H = 32.6, U = M.ROCK;
   const R: XZ[] = [[688.88, -1485.46], [689.27, -1476.32], [690.63, -1476.31], [690.89, -1470.06], [689.22, -1470.07], [689.45, -1461.54], [690.66, -1460.46], [689.58, -1459.4], [689.71, -1455.9], [691.08, -1455.89], [691.2, -1452.08], [689.53, -1451.93], [689.65, -1447.97], [690.85, -1446.74], [689.48, -1445.53], [689.88, -1438.51], [706.9, -1439.0], [706.7, -1485.9]];
-  const win = (D: Shape, x: number, yy: number, z: number, w: number, h: number, on2: boolean) => { D.box(x + 0.02, yy + h / 2, z, 0.05, h, w, GLASS, on2 ? M.WINDOW : M.GLASS, 'ktb'); D.box(x + 0.05, yy + h * 0.5, z, 0.04, 0.09, w, 0x241f1d, 0, 'k'); D.box(x + 0.06, yy - 0.12, z, 0.16, 0.24, w + 0.3, light, CUT, 'k'); D.box(x + 0.05, yy + h + 0.17, z, 0.12, 0.34, w + 0.4, light, U, 'k'); };
+  const win = (D: Shape, x: number, yy: number, z: number, w: number, h: number, on2: boolean) => { D.box(x + 0.005, yy + h / 2, z, 0.05, h + 0.1, w + 0.12, 0xcfc6ba, 0, 'ktb'); D.box(x + 0.02, yy + h / 2, z, 0.05, h, w, GLASS, on2 ? M.WINDOW : M.GLASS, 'ktb'); D.box(x + 0.05, yy + h * 0.5, z, 0.04, 0.09, w, 0x241f1d, 0, 'k'); D.box(x + 0.06, yy - 0.12, z, 0.16, 0.24, w + 0.3, light, CUT, 'k'); D.box(x + 0.05, yy + h + 0.17, z, 0.12, 0.34, w + 0.4, light, U, 'k'); };
   const some = (a: number, b: number) => (a * 7 + b * 13) % 9 < 3;
   edges(k, R, y, (p, l, i) => {
     const D = p.draw; D.box(0, F / 2 - 0.3, 0, 0.1, F + 0.6, l + 0.04, light, U, 'kbt'); D.box(-0.02, (F + H) / 2, 0, 0.1, H - F, l + 0.04, st, U, 'kbt');
@@ -190,48 +188,4 @@ export function onTheLake(k: Kit) {
   // Tables on the terrace towards the lake, out from spring to autumn.
   const s = k.wall(1639.55, -766.57, 1595.12, -827.87, y), S = s.draw;
   for (let i = 0; i < 5; i++) { const z = 24 - i * 3.6 - (i > 2 ? 26 : 0), x = 4.6, g = s.under(x, z); S.cyl(x, z, g, g + 0.72, 0.05, 0.05, 6, DARK, 0, false); S.cyl(x, z, g + 0.7, g + 0.75, 0.5, 0.5, 12, 0xdad4c6); S.cyl(x, z, g + 0.75, g + 2.3, 0.03, 0.03, 5, 0xd5dadb, 0, false); s.thin.cyl(x, z, g + 2.15, g + 2.65, 1.35, 0.05, 8, i % 2 ? 0x3f7f8c : 0xf0e8d6, M.FABRIC, false); s.post(x, z, 0.5, g, g + 0.8); for (const a of [0.6, 2.7, 4.8]) { const X = x + Math.cos(a) * 0.85, Z = z + Math.sin(a) * 0.85; S.box(X, g + 0.44, Z, 0.4, 0.05, 0.4, 0x55606a); for (const [m, n] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) S.box(X + m * 0.17, g + 0.22, Z + n * 0.17, 0.03, 0.44, 0.03, 0x55606a); } }
-}
-
-// ---------------------------------------------------------- Lathrop Homes ----
-const COURTS: { h: number; r: XZ[] }[] = [
-  { h: 0, r: [[-2452.18, -1183.97], [-2452.1, -1175.13], [-2446.77, -1175.25], [-2446.2, -1151.16], [-2451.53, -1151.05], [-2451.29, -1142.52], [-2446.12, -1142.63], [-2446.0, -1137.9], [-2437.31, -1138.14], [-2437.75, -1159.17], [-2420.07, -1159.64], [-2419.97, -1153.24], [-2411.28, -1153.47], [-2411.38, -1159.72], [-2404.37, -1159.97], [-2404.45, -1168.66], [-2411.46, -1168.41], [-2411.72, -1174.82], [-2420.41, -1174.57], [-2420.16, -1168.18], [-2437.99, -1167.86], [-2438.59, -1188.74], [-2447.12, -1188.51], [-2447.0, -1184.09]] },
-  { h: 5.7, r: [[-2437.79, -1135.09], [-2437.55, -1126.55], [-2412.25, -1127.11], [-2411.66, -1105.32], [-2436.96, -1104.76], [-2436.73, -1096.22], [-2407.61, -1096.9], [-2407.6, -1098.73], [-2404.1, -1098.71], [-2404.33, -1106.63], [-2403.12, -1106.77], [-2403.57, -1126.29], [-2404.94, -1126.3], [-2405.03, -1134.37], [-2408.54, -1134.25], [-2408.68, -1135.77]] },
-  { h: 5.7, r: [[-2440.07, -1230.82], [-2439.84, -1222.29], [-2414.38, -1222.84], [-2413.95, -1201.04], [-2439.4, -1200.48], [-2439.17, -1191.95], [-2409.9, -1192.63], [-2410.04, -1194.31], [-2406.54, -1194.43], [-2406.62, -1202.36], [-2405.25, -1202.5], [-2405.71, -1221.85], [-2407.23, -1221.86], [-2407.32, -1229.95], [-2410.82, -1229.82], [-2410.96, -1231.5]] },
-];
-/** Lathrop Homes: brown-red brick with bands of stone, round arches from house to house, and lawns inside. The map still has the building site of the years when it was repaired. */
-export function lathrop(k: Kit) {
-  const brick = 0xa8735f, lime = 0xe0d8c4, W = k.g.world;
-  for (const { h, r } of COURTS) {
-    const y = k.ground(-2402.5, r[0][1]);
-    edges(k, r, y, (p, l, i) => {
-      const D = p.draw, T = h || 9.6; if (l < 0.4) return;
-      D.box(0.03, T / 2 - 0.4, 0, 0.14, T + 0.8, l + 0.1, brick, B, 'kb'); D.box(0.08, 0.35, 0, 0.18, 0.9, l + 0.2, 0xb7ab93, M.STONE, 'kb'); D.box(0.1, T - 0.25, 0, 0.26, 0.4, l + 0.24, lime, CUT, 'k'); D.box(0.06, T + 0.05, 0, 0.44, 0.16, l + 0.3, lime, 0); if (l < 3) return;
-      const F = h ? 2 : 3, S = (T - 0.6) / F, zs = spread(l, 3.1, 0.4);
-      for (let f = 0; f < F; f++) for (const [j, z] of zs.entries()) if (f || j !== Math.floor(zs.length / 2) || l < 7) sash(D, 0.1, 1.05 + f * S, z, 1.15, S - 1.45, lime, (i + j * 2 + f) % 5 === 0);
-      if (l >= 7) { const z = zs[Math.floor(zs.length / 2)]; D.box(0.16, 1.45, z, 0.16, 2.9, 1.9, lime, CUT, 'kb'); D.box(0.26, 1.15, z, 0.06, 2.3, 1.05, 0x2f5a4a, 0, 'kb'); D.box(0.3, 1.6, z, 0.03, 0.8, 0.6, GLASS, M.WINDOW, 'k'); D.box(0.6, 2.95, z, 1.0, 0.16, 2.2, lime, 0, 'k'); D.box(0.55, 2.8, z, 0.24, 0.08, 0.24, 0xfff1cf, M.LAMP); D.box(0.12, h ? 4.6 : 7.9, z, 0.08, 0.5, 0.9, lime, 0, 'k'); }
-    });
-  }
-  // Arches of brick across the mouth of each court on Hoyne Avenue, with the name over the middle one.
-  for (const [a, b] of [[-1192.2, -1168.6], [-1159.6, -1135]]) {
-    const L = b - a, p = k.at(-2405.6, (a + b) / 2), D = p.draw, n = 7, u = (L - 1) / n, r = u / 2 - 0.42, y0 = Math.min(p.under(0, L / 2), p.under(0, -L / 2)) - 0.2, sp = 2.15, T = 4.35, X = 0.3;
-    for (let i = 0; i <= n; i++) { const z = -L / 2 + 0.5 + u * i, w = i % n ? 0.84 : 1.0; p.box(0, (sp + y0) / 2, z, X * 2, sp - y0, w, brick, B, 'b'); D.box(0, sp + 0.02, z, X * 2 + 0.16, 0.18, w + 0.12, lime, CUT); D.box(0, 0.12, z, X * 2 + 0.14, 0.7, w + 0.12, 0xb7ab93, CUT, 'b'); if (i % n) { for (const s of [1, -1]) D.box(s * (X + 0.05), 3.35, z, 0.06, 0.6, 0.6, lime, CUT); } }
-    for (let i = 0; i < n; i++) {
-      const z = -L / 2 + 0.5 + u * (i + 0.5), N = 12;
-      for (let j = 0; j < N; j++) { const q = (e: number, x: number, t: number) => { const c = Math.cos((Math.PI * e) / N) * r; return [x, t ? T : sp + 0.1 + Math.sin((Math.PI * e) / N) * r, z - c]; }; D.quad(q(j + 1, X, 0), q(j, X, 0), q(j, X, 1), q(j + 1, X, 1), brick, B, false); D.quad(q(j, -X, 0), q(j + 1, -X, 0), q(j + 1, -X, 1), q(j, -X, 1), brick, B); D.quad(q(j, X, 0), q(j + 1, X, 0), q(j + 1, -X, 0), q(j, -X, 0), 0x966553, B, true); }
-      for (const s of [1, -1]) { arch(D, s > 0 ? X : -X - 0.06, s > 0 ? X + 0.06 : -X, sp + 0.1, z, r, 0.24, 0xbc8a74, 0, B); D.box(s * (X + 0.06), sp + r + 0.24, z, 0.12, 0.46, 0.3, lime, 0); }
-      for (const e of [z - u / 2, z + u / 2]) { const m = e < z ? 1 : -1, g = 0.42; for (const s of [1, -1]) { const c = [[s * X, sp + 0.1, e], [s * X, sp + 0.1, e + m * g], [s * X, T, e + m * g], [s * X, T, e]]; D.quad(c[0], c[1], c[2], c[3], brick, B, true); } }
-    }
-    p.block([[-X, -L / 2], [X, -L / 2], [X, L / 2], [-X, L / 2]], sp + r + 0.1, T); D.box(0, T + 0.1, 0, X * 2 + 0.36, 0.24, L + 0.1, lime, CUT);
-    for (const z of [-L / 2 + 0.5, L / 2 - 0.5, 0]) { D.box(0, T + 0.36, z, 0.5, 0.3, 0.5, lime, CUT); D.ball(0, T + 0.78, z, 0.27, 0.32, 0.27, 10, lime); }
-    for (const f of [0, Math.PI]) { D.box(f ? -X - 0.03 : X + 0.03, T - 0.35, 0, 0.06, 0.5, 6.4, lime); p.board(6.2, 0.42, (c, w, h) => { box(c, 0, 0, w, h, '#e0d8c4'); write(c, 'JULIA C. LATHROP HOMES', w / 2, h / 2, w * 0.92, h * 0.76, '#5a5040', { font: SERIF, weight: 700 }); }, f ? -X - 0.07 : X + 0.07, T - 0.35, 0, { a: f, px: 100, key: 'lathrop' }); }
-  }
-  // Grass where the map has bare earth, and walks through the courts.
-  const q = k.at(-2430, -1164, 0), D = q.draw, x0 = -2462, z0 = -1290, s = 2.5, nx = 27, nz = 99, h: (number | null)[] = [];
-  for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) { const x = x0 + i * s, z = z0 + j * s, f = W.surface(x, z); k.look(x, z); h.push(f.cls === C.DIRT || f.cls === C.LAWN || f.cls === C.BUILDING ? f.y - q.y + 0.07 : null); }
-  for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
-    const at = (a: number, b: number) => h[(j + b) * (nx + 1) + i + a], a = at(0, 1), b = at(1, 1), c = at(1, 0), d = at(0, 0); if (a === null || b === null || c === null || d === null) continue;
-    const X = x0 + i * s + 2430, Z = z0 + j * s + 1164; if (W.classAt(x0 + (i + 0.5) * s, z0 + (j + 0.5) * s) !== C.DIRT) continue;
-    D.quad([X, a, Z + s], [X + s, b, Z + s], [X + s, c, Z], [X, d, Z], 0x90b56b, M.MOWN); for (let e = D.nrm.n - 16; e < D.nrm.n; e += 4) { D.nrm.a[e] = D.nrm.a[e + 2] = 0; D.nrm.a[e + 1] = 127; } // lit as one lawn
-  }
-  walk(k, [[-2400.8, -1180.6], [-2436, -1180.6]]); walk(k, [[-2400.8, -1147.4], [-2434.5, -1147.4]]); walk(k, [[-2403, -1189.8], [-2440, -1189.8]], 1.4); walk(k, [[-2403, -1137], [-2434.5, -1137]], 1.4); walk(k, [[-2415, -1112], [-2450, -1112]]); walk(k, [[-2417, -1212], [-2450, -1212]]);
 }

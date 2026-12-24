@@ -6,6 +6,7 @@ import { honeycomb } from './exteriors/honeycomb';
 import * as D from './exteriors/houses';
 import { clear, clearWall, group, shell } from './exteriors/kit';
 import * as L from './exteriors/lakeview';
+import { arcades, lathrop } from './exteriors/lathrop';
 import * as A from './exteriors/lincolnpark';
 import * as N from './exteriors/monuments';
 import * as O from './exteriors/northside';
@@ -57,6 +58,7 @@ export function exteriors(g: Game) {
   for (const [x, z] of [[92, -2099], [80, -2106], [106, -2093]]) g.world.cut(x, z);
   group(g, 'briar', 92, -2099, 'chunk', F.briar);
   for (const [x, z] of [[-1125, -2183], [-1118, -2181], [-1105, -2182], [-1107, -2175], [-1124, -2179.4], [-1117.6, -2184], [-1120, -2168], [-1106, -2169]]) g.world.cut(x, z);
+  clear(g, -1151, -2183, 5, { furniture: false });
   group(g, 'schubas', -1118, -2182, 'chunk', schubas); clearWall(g, -1133, -2178.4, -1132.8, -2164.6, 5);
   group(g, 'tiedhouse', -1118, -2170, 'chunk', tiedHouse);
   for (const [x, z] of [[-1165, -1719], [-1165, -1705], [-1165, -1734], [-1200, -1719], [-1188, -1719], [-1210, -1728], [-1210, -1718], [-1154.6, -1719], [-1189, -1733.4], [-1214, -1706]]) g.world.cut(x, z);
@@ -78,7 +80,10 @@ export function exteriors(g: Game) {
   group(g, 'hamlin', -2358, -1783, 130, O.hamlinSign);
   clear(g, 949.5, -963.5, 3);
   group(g, 'northpond', 949, -980, 170, Q.northPond, Q.shelter);
-  group(g, 'lathrop', -2405, -1164, 230, D.lathrop);
+  g.world.clearing([[-2540, -1356], [-2350, -1356], [-2350, -970], [-2540, -970]], { trees: false, furniture: false, cars: false, earth: true }); // the map has the years when it was repaired
+  group(g, 'lathrop', -2412, -1164, 'chunk', lathrop(-1235, -1095), arcades);
+  group(g, 'lathropnorth', -2430, -1290, 'chunk', lathrop(-1360, -1235));
+  group(g, 'lathropsouth', -2410, -1050, 'chunk', lathrop(-1095, -960));
   g.world.cut(950.8, -1006.3); g.world.cut(1042, -1095); clear(g, 950.8, -1006.3, 6);
   group(g, 'warminghouse', 1042, -1095, 'chunk', Q.warmingHouse);
   group(g, 'harborhouses', 1080, -2782, 260, Q.belmontClub);
@@ -105,6 +110,8 @@ export function exteriors(g: Game) {
   group(g, 'steppenwolf', 128, 820, 200, A.steppenwolf);
   group(g, 'armitage', -118, 217, 170, A.oldTownSchool);
   group(g, 'pequods', -1200, -205, 170, A.pequods);
+  clearWall(g, 488.6, -1128.3, 517.2, -1137.9, 3, { furniture: false }); clearWall(g, 517.2, -1137.9, 515.2, -1143.7, 3, { furniture: false });
+  group(g, 'pawnshop', 505, -1135, 190, F.pawnshop);
   group(g, 'dewes', 702, -1153, 'chunk', D.dewes);
   group(g, 'brewster', 698, -1462, 'chunk', D.brewster);
   group(g, 'depaul', -83, -500, 150, A.depaul);
@@ -169,6 +176,7 @@ export function exteriors(g: Game) {
   for (const [x, z] of [[-781.5, 1441.5], [-800.5, 1458.5], [-1165.5, 336.5], [-1200.5, 346.5]]) clear(g, x, z, 1.5, { furniture: false }); // the last two grew through the bridge
   for (const [x, z] of [[-1049.5, 1962.8], [-1789.5, 472.3]]) clear(g, x, z, 5, { furniture: false, cars: true }); // no trees or parked cars on the way to the church doors
   group(g, 'stmichael', 765, 842, 'chunk', H.stMichael);
+  g.world.clearing([[-1147, -1781], [-1140, -1781], [-1140, -1746], [-1147, -1746]], { furniture: false, cars: false }); // two street trees stood right before the doors
   group(g, 'alphonsus', -1192, -1763, 'chunk', H.alphonsus);
   group(g, 'kostka', -1009, 1559, 'chunk', H.kostka);
   group(g, 'trinity', -1084, 1964, 'chunk', H.trinity);

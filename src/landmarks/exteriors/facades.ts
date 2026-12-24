@@ -189,3 +189,20 @@ export function athenaeum(k: Kit) {
   // Clipped yews along both wings.
   for (const [a, b] of [[-1699.6, -1713], [-1725.6, -1739]]) for (let i = 0; i < 9; i++) { const z = a + ((b - a) * (i + 0.5)) / 9, q = k.at(-1153.9, z, i * 0.7), h = 0.62 + ((i * 7) % 4) * 0.08; q.draw.ball(0, h * 0.7, 0, 0.8, h, 0.7, 8, i % 2 ? 0x4f7040 : 0x5c7d49, M.FOLIAGE); q.post(0, 0, 0.6, 0, h * 1.5); }
 }
+
+/** The pawn shop beside the Wieners Circle: its long wall of common brick, with a black sign painted on the end towards the street, belongs to every picture of the place. */
+export function pawnshop(k: Kit) {
+  const w = k.wall(488.61, -1128.25, 517.2, -1137.89), D = w.draw, L = 30.17, H = 5.3, tan = 0xc0a07c, y = w.y;
+  w.box(0.05, H / 2 - 0.2, 0, 0.1, H + 0.4, L, tan, B, 'kb'); D.box(0.08, 0.55, 0, 0.1, 1.5, L + 0.05, 0x9b958a, CUT, 'kb'); D.box(0.02, H + 0.04, 0, 0.36, 0.14, L + 0.1, 0x8d877c, CUT); for (const z of [-3, 4.5, 11]) D.box(0.11, 2.7, z, 0.04, 2.8, 0.05, 0x7a6a5c, 0, 'k');
+  w.board(3.7, 3.7, (c, W, h) => {
+    box(c, 0, 0, W, h, '#c9a227'); box(c, W * 0.022, h * 0.022, W * 0.956, h * 0.956, '#17171a'); let e = 3; const rnd = () => (e = (e * 16807) % 2147483647) / 2147483647;
+    for (const [t, v, s, col] of [['WE', 0.17, 0.2, '#f1efe6'], ['BUY', 0.4, 0.2, '#f1efe6'], ['GOLD', 0.64, 0.22, '#d9ad2a']] as [string, number, number, string][]) write(c, t, W / 2, h * v, W * (t === 'GOLD' ? 0.82 : 0.6), h * s, col, { font: SERIF, weight: 700 });
+    c.fillStyle = '#b3362c'; c.beginPath(); for (const [x, v] of [[0.12, 0.83], [0.68, 0.83], [0.68, 0.79], [0.88, 0.865], [0.68, 0.94], [0.68, 0.9], [0.12, 0.9]]) c.lineTo(W * x, h * v); c.fill();
+    for (let i = 0; i < 90; i++) { c.fillStyle = i % 3 ? '#2a2928' : '#a58a6a'; c.fillRect(rnd() * W, rnd() * h, W * 0.012, h * 0.006); } // paint comes off a brick wall sooner or later
+  }, 0.125, 3.25, -L / 2 + 2.15, { px: 90 });
+  const f = k.wall(517.2, -1137.89, 515.23, -1143.69, y), F = f.draw, l = 6.13;
+  f.box(0.05, H / 2 - 0.2, 0, 0.1, H + 0.4, l + 0.1, 0x3a3a3c, B, 'kb'); F.box(0.02, H + 0.04, 0, 0.36, 0.14, l + 0.2, 0x55524c, CUT); F.box(0.18, 4.25, 0, 0.2, 1.5, 5.4, 0xd9d5c8, 0, 'k');
+  f.board(5.3, 1.4, (c, W, h) => { glow(c, 0, 0, W, h, '#efece0'); write(c, 'CLARK PAWNERS', W / 2, h * 0.32, W * 0.92, h * 0.38, '#a8231c', { font: SERIF, weight: 700 }); write(c, 'LOANS   BUY   SELL', W / 2, h * 0.74, W * 0.84, h * 0.24, '#1f3f86', { font: SANS, weight: 700 }); }, 0.295, 4.25, 0, { px: 100 });
+  f.board(4.4, 0.42, (c, W, h) => { box(c, 0, 0, W, h, '#1d3a63'); write(c, 'JEWELRY REPAIRED', W / 2, h / 2, W * 0.86, h * 0.6, '#d9b23a', { weight: 700 }); }, 0.12, 3.15, 0.3, { px: 90 });
+  f.board(5.6, 2.55, (c, W, h) => { box(c, 0, 0, W, h, '#1c1c1e'); lamplight(c, W * 0.03, h * 0.08, W * 0.52, h * 0.6, '#30343a'); lamplight(c, W * 0.61, h * 0.08, W * 0.16, h * 0.9, '#2a2d32'); lamplight(c, W * 0.81, h * 0.08, W * 0.16, h * 0.6, '#30343a'); for (let i = 1; i < 14; i++) box(c, W * (0.03 + i * 0.037), h * 0.08, W * 0.004, h * 0.6, '#55585c'); for (let i = 0; i < 9; i++) { c.fillStyle = ['#d9b23a', '#c9ced2', '#7a2f2a'][i % 3]; c.beginPath(); c.arc(W * (0.07 + i * 0.054), h * 0.58, h * 0.028, 0, 7); c.fill(); } write(c, 'OPEN', W * 0.18, h * 0.25, W * 0.16, h * 0.1, '#ff5a48', { lit: true, weight: 700 }); write(c, 'WATCHES', W * 0.41, h * 0.25, W * 0.2, h * 0.09, '#6fd3ff', { lit: true, weight: 700 }); }, 0.115, 1.5, 0, { px: 90 });
+}

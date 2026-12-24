@@ -1,0 +1,63 @@
+import { M } from '../../game/art';
+import type { Shape } from '../../world/build/shape';
+import { inRing } from '../../world/collision';
+import { spread, walk } from './houses';
+import { box, SERIF, write, type Kit } from './kit';
+import type { XZ } from './roofs';
+
+// Lathrop Homes after photos: orange-brown brick from the ground to a thin stone edge, corners laid in ribs, dark steel windows without any surround, a white
+// frame round each door, stone balls on the ends of the wings, and low arcades from block to block. The volumes are the measured ones of the map.
+const B = M.BRICK, CUT = M.CONCRETE, G = M.GLOSS, GLASS = 0x2b343b, BRICK = 0xc08a69, RIB = 0xab7356, STONE = 0xddd3bc, STEEL = 0x343a3b;
+
+/** Blocks of the estate stand inside this outline; the tower by the river, twice as high, is not one of them. */
+const SITE: [number, number, number, number] = [-2532, -2352, -1352, -978];
+interface Part { R: XZ[]; ring: Float32Array; y0: number; y1: number; g: number }
+
+/** All of the estate whose middle lies between z0 and z1. */
+export const lathrop = (z0: number, z1: number) => (k: Kit) => {
+  const W = k.g.world, parts: Part[] = [], seen = new Set<unknown>();
+  for (let x = SITE[0]; x <= SITE[1]; x += 30) for (let z = z0 - 40; z <= z1 + 40; z += 30) {
+    k.look(x, z); const c = W.chunkAt(x, z); if (!c || seen.has(c)) continue; seen.add(c);
+    for (const p of c.solids.prisms) {
+      const cx = (p.minX + p.maxX) / 2, cz = (p.minZ + p.maxZ) / 2; if (cx < SITE[0] || cx > SITE[1] || cz < z0 || cz >= z1 || cz < SITE[2] || cz > SITE[3] || p.style > 13 || p.style < 0 || p.maxX - p.minX < 5) continue;
+      const g = k.ground(p.minX - 1.5, cz), r = p.rings[0]; if (p.z1 - g > 20 || p.z1 - g < 4) continue;
+      let R: XZ[] = Array.from({ length: r.length / 2 }, (_, i): XZ => [r[i * 2], r[i * 2 + 1]]); if (R.reduce((s, a, i) => { const b = R[(i + 1) % R.length]; return s + a[0] * b[1] - b[0] * a[1]; }, 0) > 0) R = R.reverse(); // the way `Kit.wall` wants it
+      parts.push({ R, ring: r, y0: Math.max(p.z0, g - 0.8), y1: p.z1, g });
+    }
+  }
+  for (const [n, q] of parts.entries()) {
+    const { R, y0, y1, g } = q, up = y0 > g + 2, H = y1 - g, F = Math.max(1, Math.round((H - 0.9) / 2.8)), S = 2.78, first = H - 0.45 - F * S, N = R.length, turn = (i: number) => { const a = R[(i + N - 1) % N], b = R[i], c = R[(i + 1) % N]; return (b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0]) < -0.2; }; // convex, seen from outside
+    for (let i = 0; i < N; i++) {
+      const a = R[i], b = R[(i + 1) % N], l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l < 0.5) continue;
+      const mx = (a[0] + b[0]) / 2 - ((b[1] - a[1]) / l) * 0.5, mz = (a[1] + b[1]) / 2 + ((b[0] - a[0]) / l) * 0.5; if (parts.some((o) => o !== q && o.y1 > y1 - 0.2 && o.y0 < y0 + 0.2 && inRing(o.ring, mx, mz))) continue; // two parts side by side
+      const p = k.wall(a[0], a[1], b[0], b[1], g), D: Shape = p.draw, base = y0 - g, ends = [turn(i), turn((i + 1) % N)];
+      p.box(0.03, (base + H) / 2, 0, 0.14, H - base, l + 0.12, BRICK, B, 'kbt'); D.box(0.02, H + 0.04, 0, 0.3, 0.16, l + 0.26, STONE, CUT); if (!up) D.box(0.11, Math.max(0.5, first - 0.12), 0, 0.08, 0.14, l + 0.14, RIB, 0, 'k');
+      // Ribs of brick at the corners, z = l / 2 at the reader's left where the wall begins.
+      for (const e of [0, 1]) if (ends[e] && l > 2) for (let y = base + (up ? 0.3 : 0.9); y < H - 0.4; y += 0.62) D.box(0.12, y, (e ? -1 : 1) * (l / 2 - 0.36), 0.08, 0.34, 0.84, RIB, 0, 'k');
+      const wing = ends[0] && ends[1] && l > 5.5 && l < 11 && H > 9; if (wing) for (const s of [1, -1]) { const z = s * (l / 2 - 0.34); D.box(-0.3, H + 0.22, z, 0.5, 0.24, 0.5, STONE, CUT, 'b'); D.ball(-0.3, H + 0.66, z, 0.3, 0.33, 0.3, 10, STONE, CUT); }
+      if (l < 2.4) continue;
+      const Z = l < 4 ? [0] : spread(l, 2.75, 0.9), door = !up && l > 9 ? Math.floor(Z.length / 2) : -1;
+      for (let f = 0; f < F; f++) { const y = first + f * S + 0.85; if (y < base + 0.1) continue; for (const [j, z] of Z.entries()) { if (j === door && f === 0) continue; const w = (j + i) % 3 === 1 && l > 5 ? 1.75 : 1.1, on = (n + i * 3 + j * 5 + f * 7) % 6 === 0; D.box(0.11, y + 0.75, z, 0.05, 1.56, w + 0.08, STEEL, 0, 'k'); D.quad([0.145, y + 0.04, z + w / 2], [0.145, y + 0.04, z - w / 2], [0.145, y + 1.46, z - w / 2], [0.145, y + 1.46, z + w / 2], GLASS, on ? M.WINDOW : M.GLASS); for (let m = 1; m < (w > 1.5 ? 4 : 3); m++) { const e = z - w / 2 + (w * m) / (w > 1.5 ? 4 : 3); D.quad([0.155, y, e + 0.025], [0.155, y, e - 0.025], [0.155, y + 1.5, e - 0.025], [0.155, y + 1.5, e + 0.025], STEEL); } D.box(0.14, y - 0.06, z, 0.1, 0.08, w + 0.16, RIB, 0, 'kb'); } }
+      if (!up && first > 0.9) for (const [j, z] of Z.entries()) if (j !== door) { D.box(0.11, 0.5, z, 0.04, 0.62, 0.95, 0x24282a, 0, 'k'); D.quad([0.135, 0.26, z + 0.42], [0.135, 0.26, z - 0.42], [0.135, 0.74, z - 0.42], [0.135, 0.74, z + 0.42], GLASS, M.GLASS); }
+      if (door >= 0) { const z = Z[door], t = Math.min(0.5, Math.max(0.14, first - 0.4)); D.box(0.13, t + 1.35, z, 0.14, 2.8, 1.75, 0xece7da, 0, 'kb'); D.box(0.2, t + 2.86, z, 0.34, 0.2, 2.1, 0xece7da, 0, 'k'); D.box(0.21, t + 1.12, z, 0.04, 2.25, 1.1, 0x2f5f58, 0, 'kb'); D.quad([0.235, t + 1.2, z + 0.32], [0.235, t + 1.2, z - 0.32], [0.235, t + 2.0, z - 0.32], [0.235, t + 2.0, z + 0.32], GLASS, M.WINDOW); D.box(0.26, t + 2.62, z, 0.2, 0.12, 0.26, 0xfff1cf, M.LAMP); p.box(0.6, t / 2 - 0.2, z, 1.2, t + 0.4, 1.9, 0xb9b1a2, CUT, 'kb'); if (t > 0.3) p.box(1.4, t / 4 - 0.2, z, 0.5, t / 2 + 0.4, 1.9, 0xb9b1a2, CUT, 'kb'); }
+    }
+  }
+};
+
+/** Low arcades of brick close both courts towards Hoyne Avenue. */
+export function arcades(k: Kit) {
+  for (const [a, b] of [[-1192.2, -1168.6], [-1159.6, -1135]]) {
+    const L = b - a, p = k.at(-2405.6, (a + b) / 2), D = p.draw, n = 7, u = (L - 1) / n, r = u / 2 - 0.42, y0 = Math.min(p.under(0, L / 2), p.under(0, -L / 2)) - 0.2, sp = 2.15, T = 4.2, X = 0.3;
+    for (let i = 0; i <= n; i++) { const z = -L / 2 + 0.5 + u * i, w = i % n ? 0.84 : 1.0; p.box(0, (sp + y0) / 2, z, X * 2, sp - y0, w, BRICK, B, 'b'); for (let y = 0.3; y < sp; y += 0.62) D.box(0, y, z, X * 2 + 0.08, 0.32, w + 0.08, RIB, 0, 'tb'); }
+    for (let i = 0; i < n; i++) {
+      const z = -L / 2 + 0.5 + u * (i + 0.5), N = 12, q = (e: number, x: number, t: number) => { const c = Math.cos((Math.PI * e) / N) * r; return [x, t ? T : sp + Math.sin((Math.PI * e) / N) * r, z - c]; };
+      for (let j = 0; j < N; j++) { D.quad(q(j + 1, X, 0), q(j, X, 0), q(j, X, 1), q(j + 1, X, 1), BRICK, B); D.quad(q(j, -X, 0), q(j + 1, -X, 0), q(j + 1, -X, 1), q(j, -X, 1), BRICK, B); D.quad(q(j, X, 0), q(j + 1, X, 0), q(j + 1, -X, 0), q(j, -X, 0), RIB, B, true); }
+      for (const s of [1, -1]) for (let j = 0; j < N; j++) { const e = (Math.PI * (j + 0.06)) / N, v = (Math.PI * (j + 0.94)) / N, x = s * (X + 0.03), P = (t: number, m: number) => [x, sp + Math.sin(t) * m, z - Math.cos(t) * m]; D.quad(P(v, r), P(e, r), P(e, r + 0.3), P(v, r + 0.3), j % 2 ? RIB : 0xb57d5e, 0, true); } // a ring of bricks on edge
+      for (const e of [z - u / 2, z + u / 2]) { const m = e < z ? 1 : -1; for (const s of [1, -1]) { const c = [[s * X, sp, e], [s * X, sp, e + m * 0.42], [s * X, T, e + m * 0.42], [s * X, T, e]]; D.quad(c[0], c[1], c[2], c[3], BRICK, B, true); } }
+    }
+    p.block([[-X, -L / 2], [X, -L / 2], [X, L / 2], [-X, L / 2]], sp + r + 0.1, T); D.box(0, T + 0.06, 0, X * 2 + 0.26, 0.16, L + 0.1, STONE, CUT);
+    D.beam([0, T + 0.1, 0], [0, T + 0.7, 0], 0.05, 0x24282a); D.box(0, T + 0.95, 0, 0.3, 0.44, 0.3, 0xffe2a6, M.LAMP); D.cyl(0, 0, T + 1.17, T + 1.36, 0.26, 0.03, 6, 0x24282a, G);
+    for (const f of [0, Math.PI]) { const e = u * 0.5; D.box((f ? -1 : 1) * (X + 0.04), 3.62, f ? e : -e, 0.07, 0.56, 0.01, STONE); p.board(3.3, 0.46, (c, w, h) => { box(c, 0, 0, w, h, '#ddd3bc'); write(c, 'JULIA C. LATHROP HOMES', w / 2, h / 2, w * 0.9, h * 0.52, '#4e4638', { font: SERIF, weight: 700 }); }, (f ? -1 : 1) * (X + 0.07), T - 0.34, 0, { a: f, px: 120, key: 'lathrop' }); }
+  }
+  for (const [pts, w] of [[[[-2400.8, -1180.6], [-2436, -1180.6]], 1.7], [[[-2400.8, -1147.4], [-2434.5, -1147.4]], 1.7], [[[-2403, -1189.8], [-2440, -1189.8]], 1.4], [[[-2403, -1137], [-2434.5, -1137]], 1.4], [[[-2415, -1112], [-2450, -1112]], 1.7], [[[-2417, -1212], [-2450, -1212]], 1.7]] as [XZ[], number][]) walk(k, pts, w);
+}

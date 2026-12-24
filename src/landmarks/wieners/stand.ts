@@ -54,7 +54,7 @@ export function stand(g: Game): Built {
   for (const z of [-6.8, -9.15]) D.beam([0.05, 0.72, z], [0.36, 0.97, z], 0.035, DARK);
   B.floor(-0.02, -3.6, 0.7, -2.25, -0.09, 0xb5ada0, M.CONCRETE, 0.3);
 
-  // Brown metal roof edge all round, leaning out over the windows, with a rib every step, and the lit yellow sign over the door.
+  // Brown metal roof edge all round, leaning out over the windows, with a rib every step, and the lit yellow sign in the middle of the front.
   F.bar(-0.06, 2.34, 7.96, 3.4, -0.26, 0, SEAM); F.back(-0.06, 2.34, 7.96, 3.4, -0.26, SEAM);
   const lid = (f: Face, u0: number, u1: number, o0: number, o1: number) => {
     const lo = 0.72, hi = 0.16, a = f.p(u0 - lo * o0, 2.36, lo), b = f.p(u1 + lo * o1, 2.36, lo), c = f.p(u1 + hi * o1, 3.42, hi), d = f.p(u0 - hi * o0, 3.42, hi);
@@ -63,7 +63,7 @@ export function stand(g: Game): Built {
   };
   lid(F, 0, 7.9, 1, 1); lid(north, 0, 8.4, 1, 0); lid(south, 0, 8.4, 0, 1);
   B.block([[-0.26, N - 0.06], [0.6, N - 0.06], [0.6, S0 + 0.06], [-0.26, S0 + 0.06]], 2.36, 3.4);
-  F.bar(0.1, 2.3, 3.5, 3.36, 0.1, 0.78, 0x2a2422); lit.on(F, lit.paint(960, 280, T.band), 0.17, 2.36, 3.43, 3.3, 0.8);
+  F.bar(2.2, 2.3, 5.7, 3.36, 0.1, 0.78, 0x2a2422); lit.on(F, lit.paint(960, 280, T.band), 2.27, 2.36, 5.63, 3.3, 0.8);
   // Tubes under the edge, and an amber lamp on the bricks beside every window.
   for (const [u0, u1] of [[2.0, 4.05], [4.75, 7.4]]) F.bar(u0, 2.24, u1, 2.31, 0.24, 0.34, 0xf4f6ee, M.LIT, 'fb');
   for (const u of [0.24, 1.78, 4.4, 7.68]) { F.bar(u - 0.09, 1.62, u + 0.09, 1.92, 0.02, 0.16, 0xffc25a, M.LAMP); F.bar(u - 0.11, 1.92, u + 0.11, 1.96, 0, 0.18, 0x3a2c1c); F.bar(u - 0.11, 1.58, u + 0.11, 1.62, 0, 0.18, 0x3a2c1c); }
