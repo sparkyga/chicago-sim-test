@@ -308,4 +308,4 @@ function mixIn(a: Sketch, b: Sketch, k: number, lift: number, legs: number) {
   }
 }
 /** Gestures between the points. */
-export const GESTURES: Record<string, (long?: number) => Act> = { clap: (long = 1.6) => ({ f: DOING.clap, t: 0, long }), cheer: (long = 1.5) => ({ f: DOING.cheer, t: 0, long, whole: true }), point: (long = 1.2) => ({ f: DOING.point, t: 0, long }) };
+export const GESTURES: Record<string, (long?: number) => Act> = { clap: (long = 1.6) => ({ f: DOING.clap, t: 0, long }), cheer: (long = 1.5) => ({ f: DOING.cheer, t: 0, long, whole: true }) };

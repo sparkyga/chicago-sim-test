@@ -79,7 +79,7 @@ export class Volley {
     const north = PLACES[0], at = (p: Place, x: number, z: number): [number, number] => { const c = cos(p.a), s = sin(p.a); return [p.x + x * c + z * s, p.z - x * s + z * c]; };
     const spots = PLACES.map((p) => { const [x, z] = at(p, -3.2, 7.2); return { p, name: p.name, x, z, look: [p.x, p.z] as [number, number] }; });
     g.games.add({
-      id: 'volley', name: 'King of the beach', say: (n) => (n === 1 ? 'one pair' : `${n} pairs in a row`), x: spots[0].x, z: spots[0].z, look: spots[0].look, medals: [2, 5, 8],
+      id: 'volley', name: 'King of the beach', say: (n) => (n === 1 ? 'one pair' : `${n} pairs in a row`), x: spots[0].x, z: spots[0].z, look: spots[0].look, medals: [2, 5, 8], top: 12,
       // In winter only one net is left.
       get spots() { return warm(g) ? spots : spots.slice(0, 1); },
     });
@@ -294,7 +294,7 @@ export class Volley {
       case 'block': sound.block(near(0, n.ball.z)); if (ours) l.yard.nets[0].hit(n.ball.z, NET, 0.12); break;
       case 'mine': if (ours) sound.mine(near(n.man.x, n.man.z, 30) * 0.8); break;
       case 'throw': if (ours) this.spinUp(m, 'throw'); sound.tip(near(n.man.x, n.man.z, 30) * 0.5); break;
-      case 'catch': sound.pass(0, near(n.man.x, n.man.z, 34) * 0.32); if (mine && this.mode === 'game' && n.man.human && !this.g.store.data.counts[SERVED]) this.g.hud.line('Joss', 'Your serve. Once to throw it up, once more when the rings meet.', 6); break;
+      case 'catch': sound.pass(0, near(n.man.x, n.man.z, 34) * 0.32); if (mine && this.mode === 'game' && n.man.human && !this.g.store.data.counts[SERVED]) this.g.hud.line('Joss', 'Your serve. Once to throw it up, once more when the rings meet.', 6); if (mine && this.mode === 'game' && n.man.human && l.joss.man && Math.random() < 0.6) l.joss.act(GESTURES.clap(0.8)); break;
       case 'pick': sound.step(0.7, near(n.man.x, n.man.z, 30), U.uSnow.value > 0.35); break;
       case 'jump': this.dust(l, n.man.x + at[0], n.man.z + at[1], 4, 0.9); break;
       case 'dive': sound.dive(near(n.man.x, n.man.z)); this.dust(l, n.man.x + at[0], n.man.z + at[1], 14, 1.7); break;

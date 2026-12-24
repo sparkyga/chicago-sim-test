@@ -1,4 +1,4 @@
-import { DOING, type Sketch } from '../../anim/modes';
+import type { Sketch } from '../../anim/modes';
 import { WEAR, type Folk, type Mode, type People, type Person } from '../../render/people';
 import type { Frame } from './court';
 import { Athlete, type Act } from './figure';
@@ -51,8 +51,6 @@ export const brush = (s: Sketch, t: number) => { const p = s.p, w = sin(t * 9), 
 export const how = (s: Sketch, t: number) => { const p = s.p, b = 0.03 * sin(t * 8) * max(0, 1 - t); p.lean = 0.12; p.look = -0.05; for (const i of [0, 1] as const) { const z = i ? -1 : 1; s.hand(i, 0.3, 1.12 + b, z * 0.42).palm(i, 0.1, 1, z * 0.2).tips(i, 0.8, 0.1, z * 0.6).bend(i, -0.5, -1, z * 0.4); p.grip[i] = 0.05; } };
 /** A fist, low and quick. */
 export const fist = (s: Sketch, t: number) => { const p = s.p, k = Math.max(0, Math.sin(Math.min(PI, t * 7))); p.lean = 0.12 - 0.06 * k; p.hip[1] = 0.87; s.hand(0, 0.3, 1.02 + 0.2 * k, 0.16).bend(0, -0.6, -0.8, 0.5); p.grip[0] = 1; s.hand(1, 0.1, 0.98, -0.24); p.grip[1] = 0.7; };
-/** An arm up toward whoever serves. */
-export const serveYou = (s: Sketch, t: number) => { DOING.point(s, t, 0.3, 0); };
 
 /** Somebody at a court, whatever he does: plays, walks, stands or sits. */
 export class Body {
