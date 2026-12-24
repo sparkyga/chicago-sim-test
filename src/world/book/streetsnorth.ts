@@ -100,4 +100,8 @@ export const streetsnorth: Page[] = [
   { at: [134.3, -729.4], what: '2435 N Halsted, a former garage: white brick with brown zigzag bands, yard in front', kind: 'store', wall: 0xdad3c3, side: 0x8a5a44, trim: 'brown', frame: 'white', top: 'coping', edge: 'none', marks: [], set: 0, bay: 'none', shop: true },
   { at: [-946, -1630], what: '2901 to 2911 N Lincoln, a plain block of tan concrete stone with flat fields', kind: 'store', wall: 0xc2aa7d, trim: 'cream', frame: 'black', top: 'coping', edge: 'none', marks: [], set: 0, bay: 'none', shop: true },
   { at: [-976, -3032], what: 'The corner tavern at 1300 W Addison: painted cream brick, a red door, ivy', kind: 'brick', wall: 0xd8d0ba, trim: 'white', frame: 'black', win: 'pair', head: 'none', top: 'coping', edge: 'none', marks: [], bay: 'none' },
+  // Belmont beside the tracks
+  { at: [-224, -2244], what: '928 W Belmont, three storeys of whitish brick over a dark shop front', kind: 'store', floors: 3, wall: 0xc9c2ae, side: 0x9b7b63, trim: 'limestone', frame: 'black', win: 'pair', head: 'none', top: 'coping', edge: 'corbel', marks: ['belt'], set: 0, bay: 'none', shop: true },
+  { at: [-1538, -3042], what: '3611 N Ashland, two storeys of tan brick with a white shop front', kind: 'store', floors: 2, wall: 0xa9875a, trim: 'white', frame: 'white', win: 'pair', head: 'none', top: 'coping', edge: 'none', marks: [], bay: 'none', shop: true },
+  { at: [-1529, -2443], what: '3301 N Ashland, one storey of white plaster', kind: 'store', wall: 0xe2e0da, trim: 'white', frame: 'grey', top: 'coping', edge: 'none', marks: [], bay: 'none', shop: true },
 ];

@@ -4,7 +4,7 @@ import type { Shape } from '../../world/build/shape';
 import { cornerTurret } from './parts';
 import { bay } from '../exteriors/townhouses';
 import { pitched, stage } from '../exteriors/roofs';
-import { canopy, cornice, win } from '../exteriors/facade';
+import { canopy, cornice, mine, volume, win } from '../exteriors/facade';
 import { blade, box, clear, group, quarter, write, SERIF, type Draw, type Kit, type Place } from '../exteriors/kit';
 
 /** Main streets north of Fullerton Avenue: the rows of shops: what is added by hand, see world/book/streetsnorth.ts for the walls themselves. */
@@ -41,6 +41,8 @@ export function streetsnorth(g: Game) {
   group(g, 'halsted3441', 58, -2764, 220, olive);
   group(g, 'clark2754', 405, -1394, 240, blocks);
   group(g, 'broadway3108', 458, -2000, 200, gable3108);
+  // The survey still has the old bank and its parking lot here.
+  g.world.cut(23.5, -2191); g.world.clearing(CONNECTION, { doors: true }); group(g, 'belmont829', 8, -2198, 420, connection);
   group(g, 'broadway3418', 389, -2655, 240, balls);
 }
 
@@ -437,4 +439,28 @@ function gable3108(k: Kit) {
   for (const s of [1, -1]) { S.quad([x + 0.16, 5.62, s * (w + 0.12)], [-1.4, 5.62, s * (w + 0.12)], [-1.4, 7.34, 0], [x + 0.16, 7.34, 0], GREY, 0, true); S.quad([x + 0.16, 5.62, s * (w + 0.12)], [x + 0.16, 5.36, s * (w + 0.12)], [x + 0.16, 7.08, 0], [x + 0.16, 7.34, 0], GREY, 0, true); S.box(x + 0.06, 5.1, s * (w - 0.3), 0.16, 0.9, 0.56, GREY, 0, 'k'); S.quad([0.1, 3.45, s * w], [x, 3.45, s * w], [x, 5.7, s * w], [0.1, 5.7, s * w], WHITE, M.BRICK, true); }
   S.box(x + 0.05, 3.75, 0, 0.16, 0.66, w * 2, 0x7f9f8d, M.METAL, 'k');
   p.board(1.25, 1.25, (c, W, H) => { c.clearRect(0, 0, W, H); c.fillStyle = '#7f888e'; c.fillRect(W * 0.32, 0, W * 0.36, H); c.fillRect(0, H * 0.32, W, H * 0.36); c.fillRect(W * 0.16, H * 0.16, W * 0.68, H * 0.68); c.strokeStyle = '#c9cfd2'; c.lineWidth = 3; for (const r of [0.3, 0.2]) { c.beginPath(); c.arc(W / 2, H / 2, W * r, 0, 7); c.stroke(); } for (let i = 0; i < 4; i++) { c.save(); c.translate(W / 2, H / 2); c.rotate((i * Math.PI) / 2); for (const e of [-0.08, 0, 0.08]) c.fillRect(W * e - 1, -H * 0.48, 2, H * 0.14); c.restore(); } }, x + 0.03, 5.75, 0, { px: 64, cut: true });
+}
+
+const CONNECTION: [number, number][] = [[-38.3, -2205], [-37.6, -2203], [-14.2, -2164.5], [51.3, -2166.4], [50.9, -2210.5], [-34.6, -2209.1], [-37, -2208], [-38.1, -2206.2]];
+/** 829 West Belmont, 2023, where the Lake View State Bank stood, whole: tall black windows between brick piers, a round corner of glass at Clark and a square one at Halsted, and a rainbow of bricks beside it. */
+function connection(k: Kit) {
+  const Y = 7.63, DARK_ = 0x4f4643, RED_ = 0x7d4f40, BLACK = 0x1f2224, H = 10.3;
+  { const p = k.at(6, -2188, 0, Y); volume(p, mine(p, CONNECTION), -1.2, H, DARK_, M.BRICK, { roof: 0x9a968e, parapet: 0.6 }); for (const [x, z] of [[-6, 4], [14, -6], [26, 5], [0, -9]]) p.box(x, H + 0.5, z, 3.4, 1.9, 2.2, 0xa9aaa6, M.LOUVER); }
+  const glass = (S: Shape, z: number, w: number, y: number, h: number, seed: number) => win(S, 0.12, y, z, w, h, { cols: Math.max(2, Math.round(w / 1.05)), rows: Math.max(2, Math.round(h / 1.1)), sill: false, frame: BLACK, lit: lit(seed) });
+  const run = (q: AB, wall: number, skip0: number, skip1: number) => {
+    const [p, l] = face(k, q, Y), S = p.draw, a = l / 2 - skip0, b = -l / 2 + skip1, n = Math.max(1, Math.round((a - b) / 5.6)), w = (a - b) / n;
+    sheet(S, b, a, -1.2, H, wall, M.BRICK, 0.08); S.box(0.12, 4.95, (a + b) / 2, 0.24, 0.36, a - b, BLACK, 0, 'k'); S.box(0.1, H - 0.1, (a + b) / 2, 0.5, 0.3, a - b, BLACK, 0);
+    for (let i = 0; i < n; i++) { const z = a - w * (i + 0.5); glass(S, z, w - 1.25, 5.5, 3.7, i + l); glass(S, z, w - 1.25, 0.45, 3.5, i * 3 + l); S.box(0.3, 4.2, z, 0.6, 0.5, w - 1.1, BLACK, 0, 'k'); S.box(0.16, 5, a - w * i, 0.24, 10.4, 0.7, wall, M.BRICK, 'k'); } S.box(0.16, 5, b, 0.24, 10.4, 0.7, wall, M.BRICK, 'k');
+  };
+  run([-37.6, -2203, -14, -2164.2], DARK_, 0, 4); run([50.9, -2210.5, 6, -2209.77], RED_, 20.5, 0); run([6, -2209.77, -34.6, -2209.1], DARK_, 0, 4); run([51.4, -2166.2, 50.9, -2210.5], RED_, 0, 13.5);
+  // The square corner at Halsted: one high wall of glass on both streets under a thin roof, a green blade and the rainbow.
+  for (const [q, s] of [[[50.9, -2210.5, 6, -2209.77], 1], [[51.4, -2166.2, 50.9, -2210.5], -1]] as [AB, number][]) {
+    const [p, l] = face(k, q, Y), S = p.draw, z0 = s * (l / 2 - 4.6); S.quad([0.1, 0, z0 + 4.7], [0.1, 0, z0 - 4.7], [0.1, 9.5, z0 - 4.7], [0.1, 9.5, z0 + 4.7], BLACK); glass(S, z0, 9.1, 0.15, 9.2, 3); S.box(0.1, 9.95, s * (l / 2 - (s > 0 ? 10.2 : 6.7)), 0.24, 0.9, s > 0 ? 20.5 : 13.5, RED_, M.BRICK, 'k'); S.box(1, 4.6, z0, 2, 0.24, 9.8, BLACK);
+    const z1 = s * (l / 2 - 9.9); S.box(0.16, 5, z1, 0.26, 10, 1.3, RED_, M.BRICK, 'k'); S.box(0.8, 7.4, z1, 0.9, 3.3, 0.24, 0x6fae3a); for (const e of [1, -1]) p.board(0.9, 3.3, (c, W, A) => { box(c, 0, 0, W, A, '#6fae3a'); 'MARKET'.split('').forEach((t, i) => write(c, t, W / 2, (A * (i + 0.6)) / 6.2, W * 0.6, (A / 6) * 0.7, '#f4f6ee', { lit: true })); }, 0.8, 7.4, z1 + e * 0.13, { a: (-e * Math.PI) / 2, key: 'mk', px: 56 });
+    if (s > 0) { const z2 = l / 2 - 15.6, w = 9.6; sheet(S, z2 - w / 2, z2 + w / 2, 0, H, RED_, M.BRICK, 0.08); p.board(6.6, 5.6, (c, W, A) => { box(c, 0, 0, W, A, '#7d4f40'); const F = ['#b8433c', '#d98a3c', '#e2c04e', '#5e9b58', '#3f7f9f', '#5a4d86']; F.forEach((f, i) => { c.strokeStyle = f; c.lineWidth = W * 0.062; c.beginPath(); c.arc(W * 0.5, A * 0.98, W * (0.46 - i * 0.066), Math.PI, 0); c.stroke(); }); c.strokeStyle = 'rgba(60,35,28,.35)'; c.lineWidth = 1; for (let y = 0; y < A; y += 7) { c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); } }, 0.12, 3.2, z2 + 0.4, { px: 48 }); for (const e of [-3, 0, 3]) glass(S, z2 + e, 2.3, 7.4, 1.6, e + 5); }
+    else { p.board(3.1, 4.4, (c, W, A) => { box(c, 0, 0, W, A, '#c9563f'); const F = ['#e2b84e', '#3f8f9f', '#e9e2d0', '#5e9b58', '#d0657a']; for (let i = 0; i < 26; i++) { const x = seeded(i) * W, y = seeded(i + 40) * A, r = W * (0.08 + seeded(i + 80) * 0.12); c.strokeStyle = F[i % 5]; c.lineWidth = 6; c.beginPath(); c.arc(x, y, r, 0, 7); c.stroke(); } }, 0.12, 7.3, z1 + 2.4, { px: 48 }); }
+  }
+  // The round corner at Clark: a drum of glass with a wooden band and the roof standing out over it.
+  const t = k.at(-34.2, -2204.6, 0, Y), D = t.draw, r = 4.35; stage(D, 0, 0, 0, 9.6, r, r, 20, BLACK, 0, { cap: true }); for (const [y, h, e, c] of [[4.4, 0.95, 0.12, 0xa5703f], [5.35, 0.14, 0.16, BLACK], [9.35, 0.3, 0.55, BLACK], [9.65, 0.65, 0.4, DARK_]] as const) stage(D, 0, 0, y, y + h, r + e, r + e, 20, c, 0, { cap: true });
+  for (let i = 0; i < 9; i++) { const a = 0.75 + i * 0.3142 + 0.4; t.frame(Math.cos(a) * (r * 0.9877), 0, -Math.sin(a) * (r * 0.9877), a); for (const [y, h] of [[0.1, 4.2], [5.55, 3.7]]) win(t.draw, 0.01, y, 0, 1.26, h, { cols: 1, rows: y > 1 ? 4 : 3, sill: false, frame: BLACK, lit: i % 3 > 0 }); } t.frame();
 }
