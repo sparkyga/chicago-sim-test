@@ -96,7 +96,7 @@ One day, from the first light to the last train. Whoever has seen it knows how t
   - What: comes up out of the water
   - Caption: "There is always a ladder"
 - **209-bench** · 0:30.5 · 1.5 s · camera A · 06-20 07:45
-  - Where: A bench at the lake, skyline behind
+  - Where: A bench by the Chess Pavilion near (2093, 930), skyline behind: 301 starts there
   - Camera: slow pull back from the shoulder
   - What: sits down, leans back, a bike passes in front
   - Caption: "Every bench is a seat"
@@ -105,7 +105,7 @@ One day, from the first light to the last train. Whoever has seen it knows how t
 ## The way, 0:32.0
 
 - **301-corner** · 0:32.0 · 2.5 s · camera D · 06-20 08:30 · interface on
-  - Where: From the bench of 209, over the shoulder
+  - Where: From the bench of 209 by the Chess Pavilion (2093, 930), the skyline ahead
   - Camera: the game's own view. The small map in the corner grows until it is the picture
   - What: first time that the whole interface is there: sign, clock, small map, points. The big map opens
   - Caption: "Where to?"
@@ -121,13 +121,13 @@ One day, from the first light to the last train. Whoever has seen it knows how t
   - What: the blue line runs through the streets from here to there, blocks and minutes appear
   - Caption: "It knows the way"
 - **304-walk** · 0:38.0 · 2.5 s · camera D · 06-20 08:50 · interface on
-  - Where: Southport Avenue or Clark Street toward Addison, shops, awnings, trees
+  - Where: Clark Street south of Addison
   - Camera: third person from low behind on a curve, dashes of the route on the ground lead on
   - What: passers-by, a dog, a bus; the sign with street and address counts up
   - Caption: "Real streets, real addresses"
   - Keys: `W`
 - **305-hood** · 0:40.5 · 1.5 s · camera D · 06-20 08:55 · interface on
-  - Where: Where the name of a neighborhood comes up (Lake View or Wrigleyville)
+  - Where: Addison Street under the Red Line
   - Camera: on, under the tracks of the L at Addison or Roscoe
   - What: the name of the neighborhood is announced, a train above
 - **306-skip** · 0:42.0 · 2 s · camera D · 06-20 09:00 · interface on
@@ -162,7 +162,7 @@ One day, from the first light to the last train. Whoever has seen it knows how t
   - Camera: from a corner, pans with it left to right
   - What: moped through the turn, leaning; a checker cab enters at the end
 - **405-cab** · 0:54.5 · 1.5 s · camera B · 06-20 09:40
-  - Where: Under the L (Franklin and Orleans, or Lincoln, Fullerton and Sheffield)
+  - Where: Webster Avenue under the Brown Line
   - Camera: low behind the cab, tilts up to the train
   - What: checker cab passes under the tracks, the train crosses over it
   - Keys: `Shift`
@@ -172,18 +172,19 @@ One day, from the first light to the last train. Whoever has seen it knows how t
   - What: the hot dog car. Points come in, the bar of points fills
   - Caption: "Points for whatever you find"
 - **407-bus** · 0:57.5 · 1.5 s · camera B · 06-20 10:00 · interface on
-  - Where: Lake Shore Drive at Fullerton or Belmont, the lake beside it
+  - Where: Lake Shore Drive, under the Passerelle
   - Camera: high beside the bus, coming down
   - What: the bar is full, the lock opens: City bus. The bus is already there
+  - Keys: `0`
   - Mind: the message about the unlocked bus has to be the game's own
 - **408-platform** · 0:59.0 · 2 s · camera B · 06-20 17:30
-  - Where: An L platform (not Armitage, that was the first trailer): Fullerton, Belmont or Southport
+  - Where: Belmont station
   - Camera: close along the edge of the platform, the train comes toward the lens
   - What: people wait and step back, doors open
   - Caption: "The L runs on a timetable"
   - Keys: `E`
 - **409-inside** · 1:01.0 · 2 s · camera B · 06-20 17:35
-  - Where: In the train on a curve with a view, Brown Line south of Sedgwick or at Chicago
+  - Where: In the train, the curve south of Sedgwick
   - Camera: from the seat past other passengers to the window
   - What: lean into the curve, roofs and downtown go by, another train passes
 - **410-hover** · 1:03.0 · 1 s · camera B · 06-20 18:20
@@ -195,7 +196,6 @@ One day, from the first light to the last train. Whoever has seen it knows how t
   - Where: Out of Belmont or Diversey Harbor
   - Camera: close over the bow
   - What: motorboat between moored boats
-  - Keys: `3`
 - **412-jetski** · 1:05.0 · 1 s · camera B · 06-20 18:30
   - Where: Off Oak Street, skyline behind
   - Camera: at water level, it jumps over the lens
@@ -236,7 +236,7 @@ One day, from the first light to the last train. Whoever has seen it knows how t
   - What: a question with answers, one is picked, and the answer to it
   - Caption: "Do not ask for ketchup"
 - **503-wheel** · 1:17.0 · 2 s · camera D · 06-20 17:40 · interface on
-  - Where: A sidewalk with a view, Lincoln Park or Wells Street
+  - Where: The promenade beside the Chess Pavilion
   - Camera: third person of the game
   - What: the wheel of gestures opens, Wave is picked, the arm goes up
   - Caption: "Say hello"
@@ -539,7 +539,7 @@ One day, from the first light to the last train. Whoever has seen it knows how t
   - What: the title comes on the first beat and stays
   - Caption: "Chicago walk sim", below it "Runs in your browser"
 - **1103-edge** · 3:02.0 · 2 s · camera A · 06-20 22:50
-  - Where: The edge of the map as road works at night, Roz with the paddle (2127.3, 2153.3)
-  - Camera: quite still
-  - What: the player comes up to the barrier, amber lamps blink, Roz turns the paddle to STOP (1.2 s). Black
-  - Mind: the joke: here the city ends, and so does the film
+  - Where: On the lake at the edge of the map by night: the yellow board on a buoy, END OF MAP / fish may proceed (landmarks/border/lake.ts)
+  - Camera: quite still, close to the water, the board large and lit a little right of the middle
+  - What: the player pedals up in the swan boat and stops in front of the board. A beat of nothing. At 1.2 s a fish jumps and passes it. Black
+  - Mind: the joke: here the city ends, and so does the film. The board has to be read at one glance

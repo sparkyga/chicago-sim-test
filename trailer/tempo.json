@@ -1261,10 +1261,10 @@
    "what": "held breath: the leap"
   },
   {
-   "at": 26.5,
-   "frame": 795,
+   "at": 26.6,
+   "frame": 798,
    "bar": 13,
-   "beat": 2.0,
+   "beat": 2.200000000000003,
    "strength": 2,
    "what": "under water: the music goes dull"
   },
@@ -2037,12 +2037,12 @@
    "what": "silence"
   },
   {
-   "at": 183.25,
-   "frame": 5498,
+   "at": 183.62,
+   "frame": 5509,
    "bar": 91,
-   "beat": 3.5,
+   "beat": 4.240000000000009,
    "strength": 1,
-   "what": "one dry note, when the paddle says STOP"
+   "what": "one dry note, right after the fish is in the water again (183.55)"
   }
  ]
 }

@@ -26,6 +26,9 @@ const pin = (t, l = 1, pan = 0) => [...tone(t, pan, 1568, 0.09 * l, 0.25, 'squar
 /** Somebody talks far off: no words, only the melody of a voice. */
 const babble = (t, n = 6, f = 150, l = 1, pan = 0) => every(t, t + n * 0.16, 0.16, (s) => tone(s, pan, f * rnd(0.9, 1.25), 0.05 * l, 0.11, 'sawtooth', 0, 0.02, f * rnd(0.85, 1.1), [rnd(500, 1100), 2]));
 
+/** The last joke: out of the water at 1.2, in again at 1.55. */
+const FISH = [...hiss(1.2, 0.25, 1300, 0.7, 0.22, 0.12, 0, 0.008, 'bandpass', 2200), ...tone(1.55, 0.35, 300, 0.28, 0.09, 'sine', 0, 0.004, 720), ...hiss(1.555, 0.35, 1100, 0.7, 0.25, 0.14, 0, 0.006, 'bandpass', 500)];
+
 const SHOTS = {
   '101-lake': [...gull(1.7, 0.8, -0.6), ...gull(3.5, 1, 0.4), ...wave(0.4, 0.8), ...wave(3, 0.9, 0.2), ...tone(2.4, 0.5, 660, 0.03, 1.2, 'sine', 0, 0.01)],
   '102-street': [...bird(0.3, 1, -0.5), ...bird(1.4, 0.8, 0.5, 3900), ...p(0.7, 'click', 0.5, 0.3), ...steps('step', 0.2, 3, 0.56, 0.3, 0.3)],
@@ -36,7 +39,7 @@ const SHOTS = {
   '203-run': [...steps('step', 0.05, 2, 0.25, 1), ...wings(1, 1.8, 0.5, 0.4), ...gull(1.2, 0.7, 0.5)],
   '204-jump': [...steps('step', 0, 0.35, 0.25, 0.9), ...whoosh(0.35, 0.4, 0.6), ...p(0.85, 'land', 1), ...steps('step', 1, 1.5, 0.25, 0.9)],
   '205-chair': [...steps('step-wood', 0, 1.8, 0.5, 1)],
-  '206-dive': [...steps('step-wood', 0, 0.4, 0.2, 1), ...whoosh(0.4, 0.6, 0.8, 900, 400), ...p(1, 'splash', 1.6), ...hiss(1.02, 0, 180, 0.7, 0.5, 0.5, 0, 0.01, 'lowpass')],
+  '206-dive': [...steps('step-wood', 0, 0.4, 0.2, 1), ...whoosh(0.4, 0.7, 0.8, 900, 400), ...p(1.1, 'splash', 1.6), ...hiss(1.11, 0, 180, 0.7, 0.5, 0.5, 0, 0.01, 'lowpass')],
   '207-swim': [...every(0, 1.9, 0.5, (t, i) => hiss(t + 0.1, i % 2 ? 0.3 : -0.3, 800, 0.6, 0.22, 0.32, 0, 0.08, 'bandpass', 420)), ...every(0.1, 1.9, 0.21, (t) => tone(t, rnd(-0.4, 0.4), rnd(260, 420), 0.05, 0.08, 'sine', 0, 0.01, rnd(500, 800)))],
   '208-ladder': [...p(0, 'splash', 0.6), ...steps('step-metal', 0.25, 1.5, 0.4, 1), ...hiss(0.3, 0, 2600, 0.6, 0.12, 0.9, 0, 0.05)],
   '209-bench': [...p(0.25, 'step-wood', 0.7), ...hiss(0.3, 0, 600, 0.8, 0.08, 0.25), ...every(0.5, 1.4, 0.07, (t) => clack(t, 0.5, -0.5 + (t - 0.5))), ...p(1, 'bell', 0.4, 0.2)],
@@ -119,14 +122,14 @@ const SHOTS = {
   '1005-phone': [...tone(0.02, 0, 180, 0.1, 0.05, 'sine'), ...every(0.2, 2.5, 0.06, (t) => clack(t, 0.5))],
   '1101-train': [...run('train', [0, 0.7, 1], [0.9, 1, 1.05], [2.5, 0.5, 0.95]), ...p(0.1, 'train-horn', 0.6)],
   '1102-title': [...run('train', [0, 0.35, 0.9], [2.4, 0, 0.8])],
-  '1103-edge': [...steps('step-gravel', 0.1, 0.8, 0.4, 0.8), ...every(0, 1.9, 0.5, (t) => [...p(t, 'click', 0.5, 0.4), ...p(t + 0.25, 'click', 0.35, -0.4)]), ...whoosh(1.05, 0.18, 0.5, 600, 1500), ...thud(1.2, 1)],
+  '1103-edge': [...run('water', [0, 0.22], [2, 0.18]), ...p(0.1, 'creak', 0.3, -0.1), ...every(0.15, 0.95, 0.36, (t, i) => hiss(t, i % 2 ? 0.15 : -0.15, 700, 0.8, 0.12, 0.16, 0, 0.04, 'bandpass', 420)), ...thud(1.0, 0.25, 0.1), ...FISH],
 };
 
 /** What the game does not know about and the film needs, whatever was filmed. */
 const MORE = {
-  '101-lake': SHOTS['101-lake'], '206-dive': [...hiss(1.02, 0, 180, 0.7, 0.5, 0.5, 0, 0.01, 'lowpass')], '207-swim': SHOTS['207-swim'],
+  '101-lake': SHOTS['101-lake'], '206-dive': [...hiss(1.11, 0, 180, 0.7, 0.5, 0.5, 0, 0.01, 'lowpass')], '207-swim': SHOTS['207-swim'],
   '302-pin': SHOTS['302-pin'], '303-route': SHOTS['303-route'], '306-skip': whoosh(0.5, 1.4, 0.9, 260, 2600), '506-pigeons': wings(0, 1.4, 1), '808-journal': SHOTS['808-journal'], '1001-look': SHOTS['1001-look'],
-  '1004-screen': SHOTS['1004-screen'], '1103-edge': [...whoosh(1.05, 0.18, 0.5, 600, 1500), ...thud(1.2, 1)],
+  '1004-screen': SHOTS['1004-screen'], '1103-edge': FISH,
 };
 
 /** Backgrounds in seconds of the film. `loud` is what they reach in LUFS where they are loudest, `in` and `out` how long they take to come and go. */
@@ -139,6 +142,6 @@ const OVER = [
   { id: 'afternoon', start: 72, seconds: 14, loud: -34, in: 1, out: 1, list: [...run('city', [0, 0.6], [14, 0.6]), ...run('breeze', [0, 0.6], [14, 0.6]), ...every(0.7, 13, 1.7, (t, i) => bird(t, 0.7, rnd(-0.8, 0.8), 3200 + (i % 3) * 400))] },
   { id: 'projector', start: 140.5, seconds: 12, loud: -31, in: 0.02, out: 1, list: [...every(0, 12, 0.0625, (t, i) => clack(t, i % 4 === 0 ? 1.5 : i % 2 ? 0.7 : 1, 0.25)), ...run('hum', [0, 0.16, 0.7], [12, 0.16, 0.7])] },
   { id: 'corner', start: 154, seconds: 12, loud: -36, in: 0.6, out: 0.5, list: run('city', [0, 0.8], [12, 0.8]) },
-  { id: 'night', start: 176, seconds: 8, loud: -37, in: 0.5, out: 0.25, list: [...run('crickets', [0, 0.4], [8, 0.4]), ...run('city', [0, 0.6], [8, 0.6])] },
+  { id: 'night', start: 176, seconds: 6.1, loud: -37, in: 0.5, out: 0.4, list: [...run('crickets', [0, 0.4], [8, 0.4]), ...run('city', [0, 0.6], [8, 0.6])] },
 ];
 module.exports = { SHOTS, MORE, OVER };
