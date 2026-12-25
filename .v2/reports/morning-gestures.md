@@ -28,14 +28,16 @@ Picture: `morning-gestures.jpg` (on top the wheel, one row a gesture, before and
 
 ## Tests
 
-Headless: `figure` 16, `moves` 8, `made` 32, `company` 9, `street-player` 6, `walk` 9, `riders` 14, `guests` 8, `steps` 119, `saves` 12, `wardrobe` 11, `dogs` 11 (seeds 5 to 8), `street` 10 with all 25 spots (seeds 11 and 12), `takes` 13 (new), `passersby` 17. Browser: `gestures` 26, `sidewalk` 14, `street` 20.
-`passersby` is not steady with every seed, before the morning or now: of eight seeds two were red before, by chance of what turns up. It now measures palms and not wrists.
+Headless: `figure` 16, `moves` 8, `made` 32, `company` 9, `street-player` 6, `walk` 9, `riders` 14, `guests` 8, `steps` 119, `saves` 12, `wardrobe` 11, `dogs` 11 (seeds 5 to 8), `street` 10 with all 25 spots (seeds 11 and 12), `takes` 13 (new), `passersby` 17. Browser: `gestures` 26, `sidewalk` 14, `street` 20, `phone` 59, `shaders` 3.
+`benches`: two of three parts 14 of 14, the middle one 13: the bench of the map at 911.3, -326.4 is gone since Dad's Park was laid out this morning (`parks-greens.ts`), and the suite wants a reason for it. Not from here.
+`passersby` is not steady with every seed, before the morning or now: of nine seeds three were red before, and of the last four one now (seed 9: somebody brushes a pair for two pictures). It now measures palms and not wrists.
 New suites for `split.md`: `takes` (60 s: every way of every gesture from standing, walking, sitting, lying and a bench; no joint may jump), `pastime` (50 s; `PLACE=shop` for one place).
 `strip.mjs emote:clap#2`, `here:horizon`.
 
 ## What is weak
 
 - Only the first two or three ways of each; the wheel does not say which one comes.
+- Doors of apartment houses count as shops until `houseTrim.ts` writes them down with 0.95 (asked "stoops"): one may peer into their glass.
 - Trains and other seats than benches do not take gestures yet (`gestures: true` in an `Act` is all it needs).
 - A dog reads about once a minute while its person walks; at hydrants it does the same as at trees.
 
