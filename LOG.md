@@ -208,9 +208,7 @@ People and animals:
 - Beyond about 15 m people on trains fall back to simple movements, so a book or a phone vanishes. When one looks away and back, they begin anew.
 - People in cars are drawn within 30 to 46 m. They do not get in or out.
 - A hand on a pole of a train is up to 20 cm off for a moment. Two who come in at once can brush through each other.
-- Feet slide by 40 to 58 cm after a shot on the run in basketball and at the crates, and after a dive of the ballhawk. In strikeout one slides to a ground ball in a crouch.
 - Getting off the hovercraft, the helicopter or the plane, a forearm goes through the body for about 0.15 s.
-- No animal sleeps on its side. A small dog's leading paw hangs in the air for three pictures when it steps off a curb.
 
 Houses, yards and trees:
 
