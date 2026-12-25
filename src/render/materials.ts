@@ -19,6 +19,8 @@ export const U = {
   uNight: { value: 0 },
   /** Share of windows with a light on. */
   uLitP: { value: 0.4 },
+  /** The hour of the day in Chicago with its part, 0 to 24: when a shop is open. */
+  uHour: { value: 12 },
   uWet: { value: 0 },
   uSnow: { value: 0 },
   /** Whether people have hung up wreaths and lights on their houses. -1 as long as nobody knows what day it is. The lights in the gardens have `uFest`, see leaves.ts. */
@@ -216,7 +218,7 @@ export function groundMaterial() {
         c *= 1.0 - 0.45 * pool * uWet;
       }
       diffuseColor.rgb = groundSnow(c, k, n, w, px, lies, wide, nA, nB, nF, hold, bump);`,
-    glow: 'totalEmissiveRadiance += lampLight(diffuseColor.rgb, w, max(vWP.y - 9.0, 0.0)) + shine + diffuseColor.rgb * SHOP * (shop * uNight * clamp(uLitP * 2.0, 0.2, 1.0) * (1.0 - gDry) * 1.30);',
+    glow: 'totalEmissiveRadiance += lampLight(diffuseColor.rgb, w, max(vWP.y - 9.0, 0.0)) + shine + diffuseColor.rgb * SHOP * (shop * uNight * clamp(uLitP * 2.0, 0.2, 1.0) * (1.0 - gDry) * 0.98);',
   });
 }
 

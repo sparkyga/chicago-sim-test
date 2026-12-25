@@ -2,8 +2,8 @@
  *  on. The bones were worked out by the processor (src/anim) and lie in a second table, a row for every animal, seen from the animal's own place. */
 export const SKINNED = /* glsl */ `
 uniform highp sampler2D uSkin, uBones; uniform float uTail;
-attribute vec4 g0, g1, g2; // place and size; look, row of its bones, who, spread; tail fanned out
-vec3 pv, nv, ov, cv; vec2 mv; float kv;
+attribute vec4 g0, g1, g2; // place and size; look, row of its bones, who, spread; tail fanned out, coat, height of its hips
+vec3 pv, nv, ov, cv; vec2 mv; float kv, on;
 void pose() {
   int v = int(position.x + 0.5), row = int(g1.x + 0.5) * 4, r = int(g1.y + 0.5);
   vec4 a = texelFetch(uSkin, ivec2(v, row), 0), b = texelFetch(uSkin, ivec2(v, row + 1), 0), m = texelFetch(uSkin, ivec2(v, row + 2), 0), n = texelFetch(uSkin, ivec2(v, row + 3), 0);
@@ -20,13 +20,31 @@ void pose() {
   vec4 h = vec4(p, 1.0);
   pv = vec3(dot(r0, h), dot(r1, h), dot(r2, h)) * g0.w + g0.xyz;
   nv = normalize(vec3(dot(r0.xyz, q), dot(r1.xyz, q), dot(r2.xyz, q)));
+  on = 0.0;
+  if (g2.y > 0.5) { // a coat lies on the back and over the shoulders, a finger thick, and leaves the hind legs free
+    vec2 o = ov.xy / g2.z; on = max(ja, jb) < 2.5 || o.x > 0.12 ? 1.0 : 0.0;
+    pv += nv * on * 0.022 * g2.z * g0.w * smoothstep(-0.56, -0.46, o.x) * smoothstep(0.46, 0.38, o.x) * smoothstep(0.62, 0.74, o.y);
+  }
 }
 `;
 
 /** Plumage and fur, by the number each part carries. `vOP` is the place on the resting body in metres, `vMk` runs along and across a part. */
 export const COATS = /* glsl */ `
-varying vec3 vCol, vOP; varying vec2 vMk; flat varying float vCoat, vWho;
+varying vec3 vCol, vOP; varying vec2 vMk; varying float vOn; flat varying float vCoat, vWho; flat varying vec2 vDress;
 float stripe(float v, float a, float b, float w) { return smoothstep(a - w, a + w, v) * (1.0 - smoothstep(b - w, b + w, v)); }
+/** What a dog wears in the cold: red plaid, quilted navy, olive, a knitted one with rings, a yellow one for the rain. */
+void dress(inout vec3 c, vec3 n) {
+  vec2 o = vOP.xy / vDress.y; float w = max(fwidth(o.x), fwidth(o.y)) + 0.004, hem = 0.70 + 0.10 * smoothstep(0.10, -0.45, o.x), belt = stripe(o.x, -0.12, -0.05, w) * step(o.y, hem);
+  float in_ = smoothstep(0.5, 0.6, vOn) * stripe(o.x, -0.50, 0.40, w) * max(smoothstep(hem - w, hem + w, o.y), belt); if (in_ <= 0.0) return;
+  int k = int(vDress.x + 0.5); vec3 q; float soft = 1.0 - smoothstep(0.02, 0.08, w);
+  if (k == 1) { vec2 g = step(0.5, fract(vec2(o.x, o.y + abs(vOP.z) / vDress.y) * 7.0)); q = mix(vec3(0.30, 0.022, 0.018), vec3(0.03, 0.012, 0.014), 0.5 * (g.x + g.y) * mix(0.8, 1.0, soft)); }
+  else if (k == 2) q = vec3(0.022, 0.042, 0.11) * (1.0 - 0.45 * soft * (1.0 - smoothstep(0.0, 0.14, abs(fract(o.x * 6.0) - 0.5))));
+  else if (k == 3) q = vec3(0.085, 0.10, 0.045);
+  else if (k == 4) q = mix(vec3(0.42, 0.38, 0.32), vec3(0.10, 0.16, 0.20), step(0.62, fract(o.x * 5.0 + 0.2)));
+  else q = vec3(0.62, 0.43, 0.03);
+  float edge = max(1.0 - smoothstep(0.012, 0.03, abs(o.y - hem) + step(0.5, belt)), max(1.0 - smoothstep(0.012, 0.03, abs(o.x + 0.50)), 1.0 - smoothstep(0.02, 0.05, abs(o.x - 0.40))));
+  q *= mix(1.0, 0.55, edge) * (0.80 + 0.20 * smoothstep(-0.6, 0.4, n.y)); c = mix(c, q, in_);
+}
 void coat(inout vec3 c, inout vec3 glow, int k, vec3 n, vec3 V) {
   float px = max(length(fwidth(vOP)) * 0.6, 1e-5), near = 1.0 - smoothstep(0.0008, 0.004, px), mid = 1.0 - smoothstep(0.003, 0.014, px);
   vec3 q = vOP + vWho * vec3(3.1, 1.3, 2.2);
@@ -86,9 +104,13 @@ void coat(inout vec3 c, inout vec3 glow, int k, vec3 n, vec3 V) {
     c = mix(c, vec3(0.014), max(rim, vein * 0.95 * mid));
     c = mix(c, vec3(0.8), rim * mid * step(m.y, 0.88) * (1.0 - smoothstep(0.16, 0.26, length(vec2(fract(m.y * 17.0) - 0.5, (m.x - 0.935) * 7.0)))));
     glow += c * 0.12;
-  } else if (k == 14 || k == 15) { // fur, and fur with frosted ends
+  } else if (k == 14 || k == 15 || k == 17) { // fur, and fur with frosted ends
     float h = vnoise3(q * vec3(90.0, 260.0, 260.0));
     c *= 0.90 + 0.13 * vnoise3(q * 34.0) + near * 0.24 * (h - 0.45);
+    if (k == 17) { // a tabby: rings round the legs and the tail, bent stripes down the flanks, a dark line along the back
+      float up = step(0.12, q.y), f = vOP.x * 132.0 + vOP.y * 34.0 + 2.2 * vnoise3(q * 26.0), s = mix(sin(vOP.y * 210.0), sin(f), up), e = fwidth(f) + 0.12; if (vOP.x < -0.20) s = sin(vOP.x * 190.0);
+      c = mix(c, c * vec3(0.46, 0.43, 0.41), smoothstep(0.25 - e, 0.25 + e, s) * smoothstep(-0.55, -0.1, n.y) * mid + 0.4 * (1.0 - mid) * step(-0.2, n.y));
+    }
     if (k == 15) c = mix(c, vec3(0.62, 0.60, 0.56), smoothstep(0.42, 0.95, graze + 0.25 * (h - 0.5)) * 0.75);
   }
   if (k != 13) c *= 0.76 + 0.24 * smoothstep(-0.8, 0.3, n.y); // the belly sits in its own shade

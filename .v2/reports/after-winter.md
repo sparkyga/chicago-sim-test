@@ -1,4 +1,4 @@
-# Winter, the first hour
+# Winter, the first two rounds
 
 Pictures: `after-winter-1.jpg` (six places before and after). Clock set to December 25, 8 am to 10 pm, in clear, cloudy, rain, fog, falling snow and "the day after snow" (12 cm, sun), in third person, and on a phone at 5 pm. Streets: the ten of `streets10.txt`, fifteen sidewalks drawn by lot, parks, the harbor, a platform.
 
@@ -16,7 +16,16 @@ Pictures: `after-winter-1.jpg` (six places before and after). Clock set to Decem
 | 8 | Snow lumps along walks stood up like paper tents | Flat |
 | 9 | Clover and weeds green in the pavement in December | Brown, less than half of the weeds |
 | 10 | Few people at five in the afternoon | A third more from 4 to 7 pm, and fewer stay in below 25 F |
-| 11 | Shop windows hardly lit the sidewalk before them | Half as bright again |
+| 11 | Shop windows hardly lit the sidewalk before them | A little brighter, a seventh; more looked like daylight on Milwaukee Avenue |
+| 12 | Crab apples and hawthorns full of berries, at night a tree in red leaves; with snow on it, pink blossom | A third of the berries by Christmas |
+| 13 | Tire tracks blurred at one's feet | Slush breaks off in clumps |
+| 14 | Willows far away as yellow-green bushes | Duller. They stay yellower than the others, as their twigs are |
+
+Looked at and left as it is: lines swept free of snow on the tennis courts (made so on purpose, somebody plays there all winter with an orange ball); wreaths hang on their doors; windows differ in color and what stands behind them; steps are shoveled, landings are not; ponds have ice with snow on it, the harbor floes.
+
+## Cost
+
+The tree lights are one draw call and at most 15,000 points on a desktop, 5,000 on a phone, only after dark and only in those weeks. Measured with and without them at the ten streets at 5:12 pm. Nothing else here adds triangles or draw calls; the shader for the ground does a little more work per pixel on streets in winter, which was not measured.
 
 ## Sources
 
@@ -26,8 +35,11 @@ Reports of the Old Town service area (what the search showed): lamps and trees o
 
 - Lamp posts have no wreaths (`props.ts` belongs to "cars" and "alleys" at the moment).
 - Shop fronts made by hand (Southport) throw no light on the sidewalk: only those made by rule are in the light map.
-- The tracks are still soft at one's feet.
-- Not looked at yet: playgrounds and stairs close up in the snow, the zoo, ice on the ponds, inside.
+- Cars in traffic have snow on their glass. Told "cars".
+- In half shade on snow a fine weave can be seen: the pattern the soft edge of shadows is made of. It is everywhere, snow only shows it.
+- `street` fails now and then, also on the untouched base: cars or feet off the ground, near 1165,-2055 and 1371,-788.
+- January 8 in the rain was looked at: the lights are down, nothing else changes. Not looked at: indoors.
+- Willows by the ponds still look a little as if in leaf at night.
 
 ## For LOG.md
 

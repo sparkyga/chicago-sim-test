@@ -1,3 +1,4 @@
+import { crosswalks } from './lakevieweast-crosswalks';
 import type { Game } from '../../game/game';
 import { C } from '../../world/classes';
 import { vacate } from '../exteriors/house';
@@ -18,6 +19,7 @@ import { tattoo, wit } from './lakevieweast-wit';
 
 /** Lake View between Southport Avenue and Broadway: what is added by hand to schools, churches, parks and houses, see world/book/lakevieweast.ts for the walls themselves. */
 export function lakevieweast(g: Game) {
+  crosswalks(g);
   // The survey took trees near walls for poplars that grow out of them.
   for (const [a, b, c, d, deep] of [[-88.72, -3204.03, -141.89, -3202.91, 9], [-140.4, -3202, -139.43, -3142, 4], [-89.7, -3142, -89.7, -3193, 3], [-637.55, -2419.04, -622.11, -2419.36, 5], [-638.1, -2533, -637.55, -2419.04, 1.2], [-612, -2431.7, -616.9, -2533, 3.4], [-513.24, -1556.08, -513.02, -1545.56, 5], [-513.2, -1586, -513, -1517, 1], [-90.84, -3652.07, -39.47, -3653.03, 3], [-535.01, -2437.9, -534.53, -2422.21, 5], [283.57, -2002.3, 297.3, -2003.05, 6], [186.42, -3472.88, 176.51, -3495.58, 5], [-609.96, -1993.66, -627.55, -1993.01, 2], [-627.8, -1994, -627.8, -1978, 2], [-525.4, -2037.3, -525.1, -2015, 2], [-527, -2014.6, -500.5, -2018.3, 2], [59.19, -1849.76, 57.76, -1895.35, 2], [-355.09, -2396.9, -355.16, -2404.5, 2], [120.94, -3435.93, 96.69, -3424.57, 2], [98.51, -3401.83, 106.41, -3383.02, 2], [-51.27, -2402.65, -59.04, -2402.56, 6]] as const) clearWall(g, a, b, c, d, deep);
   for (const r of [TUBMAN, OUTPATIENT, PANCAKES, N.LANDING, ...Object.values(RINGS)]) vacate(g, r, [r.reduce((a, q) => a + q[0], 0) / r.length, r.reduce((a, q) => a + q[1], 0) / r.length], 3);
