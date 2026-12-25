@@ -11,7 +11,7 @@ const { cos, max, min, PI, sin } = Math, STEEL = 0x9aa2a4, G = M.GLOSS;
 /** What lies on the ground of a playground, as classes of the map: rubber in five colors, wood chips, concrete. */
 /** Not a surface: takes a pool of the map away that is only wet concrete. */
 export const DRY = -1;
-export const BLUE = C.COURT, GREEN = C.PLAYGROUND, RED = C.TRACK, TAN = C.INFIELD, GREY = C.TRAIL, CHIPS = C.DIRT, SLAB = C.SIDEWALK, CREAM = C.PATH, TURF = C.PITCH;
+export const BLUE = C.COURT, GREEN = C.PLAYGROUND, RED = C.TRACK, TAN = C.INFIELD, GREY = C.TRAIL, CHIPS = C.DIRT, SLAB = C.SIDEWALK, CREAM = C.PATH, TURF = C.TURF;
 
 /** A line of few points becomes a round one through all of them. `n` points between two. */
 export function round(R: XZ[], n = 3): XZ[] {
