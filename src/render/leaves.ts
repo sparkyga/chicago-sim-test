@@ -3,7 +3,7 @@ import { CAL, FAN, ROWS, SPREAD, calendar, twigs } from './species';
 
 const picture = (d: Uint8Array, w: number, h: number) => { const t = new THREE.DataTexture(d as Uint8Array<ArrayBuffer>, w, h, THREE.RGBAFormat); t.needsUpdate = true; return t; };
 /** What every tree near and far looks up: the year of each species, the day, the eye, and how wide a pixel is one metre away. */
-export const G = { uYear: { value: null as THREE.DataTexture | null }, uDay: { value: 180 }, uEye: { value: new THREE.Vector3() }, uPx: { value: 0.0015 }, uFan: { value: null as THREE.DataTexture | null }, /** Strings of lights on some evergreens. */ uFest: { value: 0 } };
+export const G = { uYear: { value: null as THREE.DataTexture | null }, uDay: { value: 180 }, uEye: { value: new THREE.Vector3() }, uPx: { value: 0.0015 }, uFan: { value: null as THREE.DataTexture | null }, /** Strings of lights on some evergreens. */ uFest: { value: 0 }, /** The chest of the player in third person, and 1, or 0 when nothing has to give way to the view of them. */ uMe: { value: new THREE.Vector4() } };
 /** Draw the pictures the first time they are wanted. */
 export function pictures() {
   if (G.uYear.value) return;

@@ -33,6 +33,8 @@ In winter, with bare twigs: with shops 94 and 79 % before, 95 and 87 % after; wi
 - **Winter:** a ginkgo has half of the twigs of an elm, locust and cottonwood three quarters. Dry leaves on oaks only.
 - Squirrels, birds and home runs know where the crown begins now, squirrels and the lights wound round the trunks also how thick it is. Squirrels used an older measure and ran a few centimetres inside the bark.
 
+- **A trunk between the lens and the player** (asked for by critic-north): in third person wood and leaves within half a metre of the line from the lens to the player thin out to a quarter of their pixels. One uniform (`uMe` in `render/leaves.ts`, set in `main.ts`), no pass, off in first person and when the lens is more than 14 m away. The shadow stays whole. Looked at behind four trees, on foot.
+
 ## Cost
 
 Triangles on the ten streets: 1,276 thousand on average before and after (`cost.mjs`, both with the poles of the alleys); at the detail of a phone 785 thousand before and after (measured before the poles came in). No draw call more for the trees. The table of shapes grows by two shapes (young tree, stump) on 24, a few milliseconds at the start. In the picture each crown reads its noise once as before; the gaps are one comparison more.
