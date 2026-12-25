@@ -18,6 +18,7 @@ import { ball as ballShape, bat as batShape, dye, glove, GOLD, PALE, Signs, Trai
 import { STUFF, tamed } from '../baseball/flight';
 import { play } from '../baseball/moves';
 import { Radio } from '../baseball/radio';
+import { Poise } from '../courts/rooted';
 import { CLOSED } from '../street/closed';
 import type { Solids } from '../../world/collision';
 import type { Car } from './block';
@@ -284,17 +285,19 @@ export class Hawk {
       const has = R.phase === 'mine' || R.phase === 'throw' ? R.phase : ''; // the hands go from one thing to the next instead of being there at once, and down when the ball is gone
       if (has !== this.had) { A.change(has === 'mine' ? 0.12 : 0.34); if (!has) this.up = 0; this.had = has; }
       this.go(dt); this.arms(dt); // real steps below, and the arms on top of them
-      A.update(dt, 'ride', 0, { motion: { motion: this.gait, t: 0, grip: 0.3 } });
+      A.update(dt, 'ride', 0, { motion: { motion: this.gait, t: 0, grip: 0.3 } }); this.poise.settle(A, dt);
     } else {
       const t = what === 'heave' ? (flung ? flung.t : R.wind - HEAVE.wind) : me.t;
       if (what === 'heave') { const o = (R.ahead = stride(S, max(-0.95, t))); A.root.position.x -= sin(me.yaw) * o; A.root.position.z -= cos(me.yaw) * o; } // the long step ahead
-      A.update(dt, 'ride', 0, { motion: { motion: (this.does[what] ??= shown(S, what as Exclude<Doing, 'run'> | 'heave')), t, grip: 0.45 } }); // the figure finds its way into it by itself
+      A.update(dt, 'ride', 0, { motion: { motion: (this.does[what] ??= shown(S, what as Exclude<Doing, 'run'> | 'heave')), t, grip: 0.45 } }); this.poise.settle(A, dt); // the figure finds its way into it by itself
       this.up = 0;
     }
     A.part('head').visible = !this.first;
     this.people(dt); this.draw();
   }
 
+  /** Hands and feet of whoever is not run by the engine. */
+  private readonly poise = new Poise(1.4);
   /** The walking engine: it hears where the figure is and how fast it goes, and makes the steps. */
   private mover = new Mover(11);
   private gait: Motion = { length: 1, loop: true, sample: (_, b) => { b.hips.set(this.mover.body.hips); b.q.set(this.mover.body.q); } };

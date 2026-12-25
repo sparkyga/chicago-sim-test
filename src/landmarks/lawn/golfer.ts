@@ -5,6 +5,7 @@ import { B, type Body, type V3 } from '../../anim/rig';
 import { pose, reach, type Reach } from '../../anim/solve';
 import type { Avatar } from '../../game/avatar';
 import type { Game } from '../../game/game';
+import { Poise } from '../courts/rooted';
 
 /** Somebody with a club in both hands. The figure looks at the ball (+x), the target lies to its left (-z).
  *
@@ -275,8 +276,10 @@ export class Golfer {
     A.root.position.set(x, y, z); A.root.rotation.set(0, yaw + PI / 2, 0);
     if (what === 'walk') A.update(dt, 'stand', speed); else A.update(dt, 'ride', 0, { motion: { motion: what === 'putt' ? this.putting : what === 'swing' ? this.swinging : this.standing, t: 0, grip: what === 'putt' || what === 'swing' ? 1 : 0.95 } });
     if (begins && down) A.change(0.5); // no hurry
+    this.poise.settle(A, dt, what === 'walk');
     this.hang(dt, what);
   }
+  private readonly poise = new Poise(2);
   /** Only the club: somebody else walks the figure. */
   carry(dt: number) { if (this.was !== 'walk') { this.was = 'walk'; this.since = 0; } this.hang(dt, 'walk'); }
   private hang(dt: number, what: Doing) {

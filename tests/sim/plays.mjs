@@ -85,3 +85,5 @@ export const shotway = (court, legs, stays, end = 0, way = 0) => async (s) => {
 };
 /** Standing about without a ball: how, after a run or not. */
 export const waiting = (court, puff = 0, hows = 0) => async (s) => { const { H } = await court(s, 21, 9, 0), P = s.player; H.state = 'loose'; H.t = 1; H.move = null; const b = H.ball; b.place(P.x + 6, P.y + 0.12, P.z + 3); b.still = true; H.puff = puff; H.hows = hows; return { length: 4, each() { H.puff = puff; } }; };
+/** A swing at nothing, `late` seconds off, and which of the ways to miss it is. */
+export const missing = (take, late, n) => async (s) => { await take(s, 'Step up to the plate', ...fromHome(-1.4, 1.3), { r: 2 }); const B = s.stage.scene.children.find((o) => o.name === 'ballgame').userData.batting, P = B.plate; s.run(20, () => P.pitch && !P.gone); P.misses = n; const p = P.pitch, T = p.time - SWING + SLOW.keys + late; let done = false; P.free = true; P.want.y = P.mark.y = p.y + 0.5; s.run(4, () => P.t + 1 / 30 >= T - 0.1); return { length: 3.2, each(t, dt) { const on = !done && P.t + dt >= T; if (on) { done = true; B.button.fake = P.t + dt - T; } s.input.set('Space', on); } }; };

@@ -16,6 +16,7 @@ import { card, judge } from '../../ui/card';
 import { ball as ballShape, bat as batShape, GOLD, PALE, Signs, Trail, Words } from '../baseball/cues';
 import { STEP, step, tamed, type Ball } from '../baseball/flight';
 import { blend, play } from '../baseball/moves';
+import { Poise } from '../courts/rooted';
 import { stride } from '../hawk/bodies';
 import { chartOf } from '../hawk/chart';
 import './strikeout.css';
@@ -189,23 +190,26 @@ export class Strikeout {
     a.x += me.vx * dt; a.z += me.vz * dt; a.yaw = wrap(a.yaw + wrap(yaw - a.yaw) * (1 - exp(-8 * dt)));
   }
   private shown(name: string, make: (t: number) => void): Motion { return (this.does[name] ??= { length: 1, loop: false, sample: (t, b) => { make(t); pose(b as Body, this.P.p, 0); } }); }
+  private readonly poise = new Poise(1.4); private both = 1;
   private pose(dt: number) {
-    const { g } = this, d = this.D!, A = g.avatar, a = this.at, W = g.world, F = d.frame, y = W.surface(a.x, a.z).y, throws = d.phase === 'wind' || (this.thrown < 0.62 && d.phase !== 'set'), scoops = d.phase === 'play' && d.play!.spot && d.play!.spot.up < 0.75 && d.coming < 0.4 && d.coming > -0.3, now = throws ? 'throw' : scoops ? 'scoop' : 'stand';
+    const { g } = this, me = this.mover.go, d = this.D!, A = g.avatar, a = this.at, W = g.world, F = d.frame, y = W.surface(a.x, a.z).y, throws = d.phase === 'wind' || (this.thrown < 0.62 && d.phase !== 'set'), scoops = d.phase === 'play' && d.play!.spot && d.play!.spot.up < 0.75 && d.coming < 0.4 && d.coming > -0.3, now = throws ? 'throw' : scoops ? 'scoop' : 'stand';
     if (now !== this.was) { if (this.was === 'throw') { a.x -= F.ox * this.lead; a.z -= F.oz * this.lead; } if (now === 'stand') this.mover.adopt(A.body); this.was = now; }
     A.root.visible = !this.first; A.root.position.set(a.x, y, a.z); // through this lens an arm would be a wall
      A.root.rotation.set(0, a.yaw + PI / 2, 0);
     if (now === 'throw') {
       const t = d.phase === 'wind' ? min(-0.015, d.t - WIND) : this.thrown; this.lead = stride(this.P, t); // the long step ahead
-      A.root.position.x -= F.ox * this.lead; A.root.position.z -= F.oz * this.lead; a.yaw = F.yaw(-1, 0); A.root.rotation.y = a.yaw + PI / 2; A.update(dt, 'ride', 0, { motion: { motion: this.shown('throw', (q) => { stride(this.P, q); }), t, grip: 0.55 } });
+      A.root.position.x -= F.ox * this.lead; A.root.position.z -= F.oz * this.lead; a.yaw = F.yaw(-1, 0); A.root.rotation.y = a.yaw + PI / 2; A.update(dt, 'ride', 0, { motion: { motion: this.shown('throw', (q) => { stride(this.P, q); }), t, grip: 0.55 } }); this.poise.settle(A, dt);
     }
-    else if (now === 'scoop') A.update(dt, 'ride', 0, { motion: { motion: this.shown('scoop', (t) => { play(this.P, 'scoop', t); }), t: -d.coming, grip: 0.4 } });
+    else if (now === 'scoop') A.update(dt, 'ride', 0, { motion: { motion: this.shown('scoop', (t) => { play(this.P, 'scoop', t); }), t: -d.coming, grip: 0.4 } }), this.poise.settle(A, dt);
     else {
       const q = this.mover.go, b = this.mover.body; q.x = a.x; q.y = y; q.z = a.z; q.yaw = a.yaw; q.ground = true; q.floor ??= (x, z) => W.surface(x, z).y; q.hands[0] = q.hands[1] = 1;
       const e = this.ball; if (e) { const l = (q.look ??= { yaw: 0, pitch: 0 }); l.yaw = wrap(atan2(a.x - e.x, a.z - e.z) - a.yaw); l.pitch = atan2(e.y - y - 1.6, max(0.5, hypot(e.x - a.x, e.z - a.z))); } else q.look = null;
       this.mover.update(dt);
       const s = d.phase === 'play' ? d.play!.spot : null, k = s ? soft(0.7, 0.12, d.coming) : 0, up = s ? clamp(s.up, 0.8, 2.1) : 1.1; // the ball in both hands, or both hands for it
-      reach(b, 0, { at: [0.26 + 0.1 * k, mix(1.10, up, k), 0.055], palm: [0.15 * k, 0.2 * k, -1], grip: 0.5 }); reach(b, 1, { at: [0.27 + 0.1 * k, mix(1.08, up - 0.02, k), -0.065], palm: [0.15 * k, 0.2 * k, 1], grip: 0.4 });
-      A.update(dt, 'ride', 0, { motion: { motion: this.gait, t: 0, grip: 0.5 } });
+      // On the way somewhere the arms run along; only who stands, or has the ball coming, has both hands in front.
+      this.both += (max(k, 1 - soft(1.0, 2.4, hypot(me.vx, me.vz))) - this.both) * (1 - exp(-9 * dt));
+      reach(b, 0, { k: this.both, at: [0.26 + 0.1 * k, mix(1.10, up, k), 0.055], palm: [0.15 * k, 0.2 * k, -1], grip: 0.5 }); reach(b, 1, { k: this.both, at: [0.27 + 0.1 * k, mix(1.08, up - 0.02, k), -0.065], palm: [0.15 * k, 0.2 * k, 1], grip: 0.4 });
+      A.update(dt, 'ride', 0, { motion: { motion: this.gait, t: 0, grip: 0.5 } }); this.poise.settle(A, dt);
     }
     this.bats(dt); this.live?.people.update(g.stage.camera.position); this.draw();
   }
