@@ -239,6 +239,8 @@ export class Mover {
   private lurch = 0; private reel = 0;
   /** Seconds since a hand left the place behind the back: it goes round the hip, not through it. */
   private readonly round: [number, number] = [9, 9];
+  /** How much it is busy with not falling, 0 to 1. */
+  get unsteady() { return min(1, abs(this.reel)); }
   /** Is a move being played? */
   get playing(): Motion | null { return this.act && !this.act.own ? this.act.m : null; }
   /** And how many seconds of it have gone by. */

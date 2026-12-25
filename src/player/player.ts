@@ -20,6 +20,8 @@ export class Player {
   pace = WALK;
   /** Somebody walks behind and has to keep up: metres a second at a walk and in a hurry. Whoever sets it takes it away again. */
   keeps: [number, number] | null = null;
+  /** They have tripped or slipped and catch themselves, 0 to 1: that costs some of the speed for a moment. */
+  unsteady = 0;
   /** What is underfoot. */
   on: Floor = { y: 0, cls: 0, kind: 'ground', prism: null };
   /** Smoothed eye height, so kerbs do not jolt the view. In the air it goes along with the body, or the neck would pass the camera at every take-off. */
@@ -74,6 +76,7 @@ export class Player {
     const l = Math.max(1, Math.hypot(f, r));
     const sin = Math.sin(this.yaw), cos = Math.cos(this.yaw);
     let wx = ((-sin * f + cos * r) / l) * speed, wz = ((-cos * f - sin * r) / l) * speed;
+    if (this.unsteady > 0.02) { const k = 1 - 0.55 * this.unsteady; wx *= k; wz *= k; }
     // Whoever walks takes stairs one step after the other, and slower. Running goes on as fast as ever, and so does the ordinary pace, which is a jog.
     const go = Math.hypot(wx, wz); if (go > 0.7 && go < 2.3 && this.grounded && !this.swimming && this.world.onSteps(this.x, this.z, this.y + 0.3)) { const k = Math.min(1.1, Math.max(0.7, go * 0.6)) / go; wx *= k; wz *= k; }
     const n = Math.max(1, Math.ceil(dt / (1 / 90)));
