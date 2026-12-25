@@ -243,7 +243,7 @@ export function houseTrim(a: Pack['a'], size: number, S: Shape, H: HeightGrid, p
             for (const o of [1, -1]) { S.quad([0, yt - 0.5, o * 1.35], [len, yt - 0.5, o * 1.35], [len, yt - 0.25, o * 1.35], [0, yt - 0.25, o * 1.35], cl, CLOTH, true); S.cyl(len - 0.12, o * 1.28, -0.1, yt - 0.3, 0.045, 0.045, 5, 0xb4903e, 0, false); }
           }
         }
-        if (vf[i] & COURT) { noteDoor(courtOf(a, b)!, X - c, Z - c, nx, nz); S.at(X, y, Z, ang); if (!how && b0 > 0.4) surround(S, K.row, b0 + 2.86, tc, 21); continue; } // walks and garden: court.ts
+        if (vf[i] & COURT) { noteDoor(courtOf(a, b, X - c + nx * 0.6, Z - c + nz * 0.6), X - c, Z - c, nx, nz); S.at(X, y, Z, ang); if (!how && b0 > 0.4) surround(S, K.row, b0 + 2.86, tc, 21); continue; } // walks and garden: court.ts
         if (st === STYLE.COURTYARD && !plain && !how && !K.beside && K.era > 1902 && K.era < 1946 && L > 6) { S.at(X, y, Z, ang); surround(S, K.row, h0 + 2.86, tc, 21); }
         // The walk from the steps to the sidewalk, or to the curb where there is none.
         if (K.beside) { const at = (d: number, u: number) => { const q = end - (twin ? 1.1 : BESIDE.landing / 2) + 0.05 + u, x = X + nx * d + ux * K.beside * q, z = Z + nz * d + uz * K.beside * q; return [x, H.at(x, z) + 0.17, z]; }, Q = [at(0.1, 0), at(0.1, 1), at(far + 0.1, 1), at(far + 0.1, 0)]; if (K.beside > 0) Q.reverse(); S.at(0, 0, 0); if (far && far < 4) S.quad(Q[0], Q[1], Q[2], Q[3], 0xc4bdb0, WALK); continue; }

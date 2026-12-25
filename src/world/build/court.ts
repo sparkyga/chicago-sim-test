@@ -15,8 +15,8 @@ const TIGHT = 32;
 export const tight = (f: number) => (f & TIGHT) > 0;
 
 /** `x`, `z`: middle of its opening, in metres from the middle of the chunk. `ux`, `uz`: along the opening, `nx`, `nz`: out to the street. From here on places are given by how deep
- *  they lie in the court (s) and how far beside the middle, along u (t). `axis`: where the walk goes, `wide`: between the walls there. `loop`: two walks. */
-export interface Court { b: number; x: number; z: number; ux: number; uz: number; nx: number; nz: number; half: number; deep: number; axis: number; wide: number; loop: boolean; ring: Float32Array; seed: number; doors: { s: number; t: number; side: number }[] }
+ *  they lie in the court (s) and how far beside the middle, along u (t). `axis`: where the walk goes, `wide`: between the walls there. `loop`: two walks. `shut`: something stands in it, there is no way through. */
+export interface Court { b: number; x: number; z: number; ux: number; uz: number; nx: number; nz: number; half: number; deep: number; axis: number; wide: number; loop: boolean; shut: boolean; ring: Float32Array; seed: number; doors: { s: number; t: number; side: number }[] }
 
 /** Half the width of a walk. */
 const PATH = 0.7, dice = (seed: number, k: number) => { let n = Math.imul(seed * 977 + k * 131 + 7, 0x2c1b3c6d); n = Math.imul(n ^ (n >>> 15), 0x297a2d39); return ((n ^ (n >>> 14)) >>> 0) / 4294967296; };
@@ -30,7 +30,7 @@ function onStilts(a: Pack['a'], b: number) {
 }
 export const stands = (a: Pack['a'], b: number) => !!((a as Record<string, unknown>).stilts as Set<number> | undefined)?.has(b);
 export const courtsOf = (a: Pack['a']) => ((a as Record<string, unknown>).courts as Court[] | undefined) ?? [];
-export const courtOf = (a: Pack['a'], b: number) => courtsOf(a).find((c) => c.b === b);
+export const courtOf = (a: Pack['a'], b: number, x?: number, z?: number) => courtsOf(a).find((c) => c.b === b && (x === undefined || inRing(c.ring, x, z!)));
 /** A place in a court, in metres from the middle of the chunk. */
 const spot = (c: Court, s: number, t: number): [number, number] => [c.x - c.nx * s + c.ux * t, c.z - c.nz * s + c.uz * t];
 /** How far the court is free to both sides of its walk, at a depth. */
@@ -46,7 +46,7 @@ export function openCourts(a: Pack['a'], size: number, paged: (b: number) => num
     if (!paged(b) && onStilts(a, b)) { stilts.add(b); for (let i = rv0[pr0[bp0[b]]], e = rv0[pr0[bp0[b]] + 1]; i < e; i++) if ((vf[i] & 7) === 6) vf[i] = 2 | LOBBY; continue; }
     if (bstyle[b] !== STYLE.COURTYARD || bflag[b] & 21 || proof[bp0[b]] >= 0) continue; // shops, what a module draws or has hung something on, and pitched roofs stay as they are
     const s = rv0[pr0[bp0[b]]], n = rv0[pr0[bp0[b]] + 1] - s, P = (i: number): [number, number] => [vxy[(s + (i % n)) * 2] * 0.01, vxy[(s + (i % n)) * 2 + 1] * 0.01];
-    let best: Court | null = null, most = 0, chain = [0, 0], reach = 0;
+    const found: { c: Court; area: number; from: number; len: number }[] = [];
     for (let i = 0; i < n; i++) { // from the end of one wing along the walls to the next one that looks the same way
       if ((vf[s + i] & 11) !== 2) continue;
       const [ax, az] = P(i), [bx, bz] = P(i + 1), l = Math.hypot(bx - ax, bz - az); if (l < 2.5) continue;
@@ -58,42 +58,61 @@ export function openCourts(a: Pack['a'], size: number, paged: (b: number) => num
         const ring = new Float32Array(k * 2); let area = 0;
         for (let q = 0; q < k; q++) { const [x, z] = P(i + 1 + q); ring[q * 2] = x; ring[q * 2 + 1] = z; }
         for (let q = 0, o = k - 1; q < k; o = q++) area += ring[o * 2] * ring[q * 2 + 1] - ring[q * 2] * ring[o * 2 + 1];
-        if (w < 30 && Math.abs(area) / 2 > most) { most = Math.abs(area) / 2; chain = [i + 1, k - 1]; reach = l; best = { b, x: (bx + px) / 2, z: (bz + pz) / 2, ux, uz, nx, nz, half: w / 2, deep, axis: 0, wide: w, loop: false, ring, seed: bseed[b], doors: [] }; }
+        if (w < 30 && Math.abs(area) > 68) found.push({ c: { b, x: (bx + px) / 2, z: (bz + pz) / 2, ux, uz, nx, nz, half: w / 2, deep, axis: 0, wide: w, loop: false, shut: false, ring, seed: bseed[b] + i, doors: [] }, area: Math.abs(area) / 2, from: i + 1, len: k - 1 });
         break;
       }
     }
-    if (!best || most < 34 || !reach) continue;
-    const c = best, mids: number[] = [], widths: number[] = [];
-    for (let s = 1; s < c.deep * 0.8; s += 1) { const [t0, t1] = across(c, s, 0); mids.push((t0 + t1) / 2); widths.push(t1 - t0); }
-    if (!mids.length) continue;
-    c.axis = mids.sort((p, q) => p - q)[mids.length >> 1]; c.wide = Math.min(...widths); if (c.wide < 2.4) continue;
-    c.loop = c.wide > 10.5 && c.deep > 14;
-    // The walls. One entrance at least on each side of the court and at its end, more on long walls (see frontOf in look.ts).
-    const sides: { i: number; l: number }[][] = [[], [], []];
-    for (let k = 0; k < chain[1]; k++) {
-      const i = s + ((chain[0] + k) % n); if (vf[i] & 8 || !(vf[i] & 3)) continue;
-      const [ax, az] = P(chain[0] + k), [bx, bz] = P(chain[0] + k + 1), l = Math.hypot(bx - ax, bz - az), f = (-(bz - az) * c.nx + (bx - ax) * c.nz) / (l || 1); // does it look at the street?
-      vf[i] = 2 | COURT | (c.wide < 9.5 ? TIGHT : 0); if (l > 3.2) (f > 0.7 ? sides[1] : f < -0.3 ? [] : (bx - ax) * c.nx + (bz - az) * c.nz < 0 ? sides[0] : sides[2]).push({ i, l });
+    // A long house may have several, side by side or on two streets. What two of them claim belongs to the larger one.
+    const mine = new Set<number>(); let some = false;
+    for (const { c, from, len } of found.sort((p, q) => q.area - p.area)) {
+      const walls = Array.from({ length: len }, (_, k) => (from + k) % n); if (walls.some((i) => mine.has(i))) continue;
+      const mids: number[] = [], widths: number[] = [];
+      for (let s = 1; s < c.deep * 0.8; s += 1) { const [t0, t1] = across(c, s, 0); mids.push((t0 + t1) / 2); widths.push(t1 - t0); }
+      if (!mids.length) continue;
+      c.axis = mids.sort((p, q) => p - q)[mids.length >> 1]; c.wide = Math.min(...widths); if (c.wide < 2.4) continue;
+      for (const i of walls) mine.add(i);
+      c.loop = c.wide > 10.5 && c.deep > 14; c.shut = !aside(a, c);
+      // The walls. One entrance at least on each side of the court and at its end, more on long walls (see frontOf in look.ts).
+      const sides: { i: number; l: number }[][] = [[], [], []];
+      for (const k of walls) {
+        const i = s + k; if (vf[i] & 8 || !(vf[i] & 3)) continue;
+        const [ax, az] = P(k), [bx, bz] = P(k + 1), l = Math.hypot(bx - ax, bz - az), f = (-(bz - az) * c.nx + (bx - ax) * c.nz) / (l || 1); // does it look at the street?
+        vf[i] = 2 | COURT | (c.wide < 9.5 ? TIGHT : 0); if (l > 3.2) (f > 0.7 ? sides[1] : f < -0.3 ? [] : (bx - ax) * c.nx + (bz - az) * c.nz < 0 ? sides[0] : sides[2]).push({ i, l });
+      }
+      for (const W of sides) { W.sort((p, q) => q.l - p.l); W.forEach(({ i, l }, k) => { if (!k || l > 11) { vf[i] |= 4; some = true; } }); }
+      out.push(c); plantAside(a, c, size);
     }
-    let some = false;
-    for (const W of sides) { W.sort((p, q) => q.l - p.l); W.forEach(({ i, l }, k) => { if (!k || l > 11) { vf[i] |= 4; some = true; } }); }
+    if (some && paged(b) < 2) for (let i = 0; i < n; i++) { const [ax, az] = P(i), [bx, bz] = P(i + 1); if (vf[s + i] & 4 && !(vf[s + i] & COURT) && Math.hypot(bx - ax, bz - az) < 16) vf[s + i] &= ~4; } // the end of a wing has none, a long front keeps its own
     // Floors that stand back on the roof look the same.
     for (let r = pr0[bp0[b]] + 1; r < pr0[bp0[b + 1]]; r++) for (let q = rv0[r], e = rv0[r + 1], i = q; i < e; i++) {
       const j = i + 1 < e ? i + 1 : q, ax = vxy[i * 2] * 0.01, az = vxy[i * 2 + 1] * 0.01, dx = vxy[j * 2] * 0.01 - ax, dz = vxy[j * 2 + 1] * 0.01 - az, l = Math.hypot(dx, dz) || 1;
-      if (vf[i] & 3 && !(vf[i] & 8) && inRing(c.ring, ax + dx / 2 - (dz / l) * 0.6, az + dz / 2 + (dx / l) * 0.6)) vf[i] = 2 | COURT | TIGHT;
-    }
-    if (some && paged(b) < 2) for (let i = s; i < s + n; i++) if (vf[i] & 4 && !(vf[i] & COURT)) vf[i] &= ~4;
-    out.push(c);
-    // The map has the middle of a crown, not the trunk. One that would stand on the walk moves beside it.
-    if (a.tx) for (let i = 0, q = size / 65535; i < a.tx.length; i++) {
-      const x = a.tx[i] * q - size / 2, z = a.ty[i] * q - size / 2; if (Math.abs(x - c.x) + Math.abs(z - c.z) > 90) continue;
-      const S = -(x - c.x) * c.nx - (z - c.z) * c.nz, T = (x - c.x) * c.ux + (z - c.z) * c.uz; if (S < -9 || S > c.deep) continue;
-      for (const t of c.loop && S > 2 ? lanes(c) : [c.axis]) if (Math.abs(T - t) < PATH + 0.55) { const to = c.loop && S > 2 ? c.axis + Math.sign(c.axis - t) * -(Math.abs(t - c.axis) - PATH - 0.9) : t + (T < t ? -1 : 1) * (PATH + 0.7), [X, Z] = spot(c, S, to); a.tx[i] = Math.round((X + size / 2) / q); a.ty[i] = Math.round((Z + size / 2) / q); break; }
+      if (vf[i] & 3 && !(vf[i] & 8) && out.some((c) => c.b === b && inRing(c.ring, ax + dx / 2 - (dz / l) * 0.6, az + dz / 2 + (dx / l) * 0.6))) vf[i] = 2 | COURT | TIGHT;
     }
   }
 }
+/** Something else that stands in the court, such as a shed: the walk goes round it. False if there is no way. */
+function aside(a: Pack['a'], c: Court): boolean {
+  const { bp0, pr0, rv0, vxy, bstyle } = a, rings: Float32Array[] = [];
+  for (let b = 0; b < bstyle.length; b++) {
+    if (b === c.b) continue; const s = rv0[pr0[bp0[b]]], e = rv0[pr0[bp0[b]] + 1]; if (Math.abs(vxy[s * 2] * 0.01 - c.x) + Math.abs(vxy[s * 2 + 1] * 0.01 - c.z) > 90) continue;
+    const r = Float32Array.from(vxy.subarray(s * 2, e * 2), (v) => v * 0.01); for (let i = 0; i < r.length; i += 2) if (inRing(c.ring, r[i], r[i + 1])) { rings.push(r); break; }
+  }
+  if (!rings.length) return true;
+  c.loop = false; const most = c.wide / 2 - 1.2, was = c.axis;
+  for (let o = 0; o <= most; o += 0.5) for (const t of o ? [was - o, was + o] : [was]) { let ok = true; for (let s = -2; ok && s < c.deep; s += 0.5) for (const e of [-1, 0, 1]) { const [x, z] = spot(c, s, t + e); if (rings.some((r) => inRing(r, x, z))) ok = false; } if (ok) { c.axis = t; return true; } }
+  return false;
+}
+/** The map has the middle of a crown, not the trunk. One that would stand on the walk moves beside it. */
+function plantAside(a: Pack['a'], c: Court, size: number) {
+  if (!a.tx || c.shut) return;
+  for (let i = 0, q = size / 65535; i < a.tx.length; i++) {
+    const x = a.tx[i] * q - size / 2, z = a.ty[i] * q - size / 2; if (Math.abs(x - c.x) + Math.abs(z - c.z) > 90) continue;
+    const S = -(x - c.x) * c.nx - (z - c.z) * c.nz, T = (x - c.x) * c.ux + (z - c.z) * c.uz; if (S < -9 || S > c.deep) continue;
+    for (const t of c.loop && S > 2 ? lanes(c) : [c.axis]) if (Math.abs(T - t) < PATH + 0.55) { const to = c.loop && S > 2 ? t + Math.sign(c.axis - t) * (PATH + 0.9) : t + (T < t ? -1 : 1) * (PATH + 0.7), [X, Z] = spot(c, S, to); a.tx[i] = Math.max(0, Math.min(65535, Math.round((X + size / 2) / q))); a.ty[i] = Math.max(0, Math.min(65535, Math.round((Z + size / 2) / q))); break; }
+  }
+}
 /** An entrance: where it is, from the middle of the chunk, and which way it looks. */
-export function noteDoor(c: Court, x: number, z: number, nx: number, nz: number) { const u = nx * c.ux + nz * c.uz; c.doors.push({ s: -(x - c.x) * c.nx - (z - c.z) * c.nz, t: (x - c.x) * c.ux + (z - c.z) * c.uz, side: u > 0.5 ? -1 : u < -0.5 ? 1 : 0 }); }
+export function noteDoor(c: Court | undefined, x: number, z: number, nx: number, nz: number) { if (!c) return; const u = nx * c.ux + nz * c.uz; c.doors.push({ s: -(x - c.x) * c.nx - (z - c.z) * c.nz, t: (x - c.x) * c.ux + (z - c.z) * c.uz, side: u > 0.5 ? -1 : u < -0.5 ? 1 : 0 }); }
 /** Where the two walks of a wide court run. */
 const lanes = (c: Court) => [c.axis - c.wide / 2 + 2.3, c.axis + c.wide / 2 - 2.3];
 
@@ -111,8 +130,9 @@ export function surround(S: Shape, seed: number, top: number, stone: number, STO
 /** Tiles along the edge of a flat roof, green or red, as on many houses of the twenties: a small slope before the parapet from u0 to u1, or round a bay that ends under it. S stands at the
  *  beginning of the wall, u runs to the left of its heading. `y`: top of the parapet. */
 export function tiles(S: Shape, L: number, bays: { u: number; w: number; d: number; kind: number }[], y: number, seed: number, stone: number, TILE: number) {
-  const col = dice(seed, 62) < 0.62 ? [0x47705a, 0x3f6650, 0x58785e][seed % 3] : [0x9a4e38, 0x8a4431, 0xa65f45][seed % 3], y0 = y - 0.52, y1 = y - 0.03, D = 0.5, cuts = bays.filter((q) => q.kind < 3).sort((p, q) => p.u - q.u); let from = 0.12;
-  const run = (u: number, v: number) => { if (v - u < 0.5) return; S.quad([D, y0, -u], [D, y0, -v], [0.02, y1, -v], [0.02, y1, -u], col, TILE); S.quad([0, y0 - 0.06, -u], [0, y0 - 0.06, -v], [D, y0, -v], [D, y0, -u], stone); for (const [w, o] of [[u, 1], [v, -1]]) { const Q = [[0, y0 - 0.06, -w], [D, y0, -w], [0.02, y1, -w]]; if (o < 0) Q.reverse(); S.quad(Q[0], Q[1], Q[2], Q[2], stone); } };
+  const col = dice(seed, 62) < 0.62 ? [0x47705a, 0x3f6650, 0x58785e][seed % 3] : [0x9a4e38, 0x8a4431, 0xa65f45][seed % 3], y0 = y - 0.52, yl = y - 0.98, y1 = y - 0.03, D = 0.72, cuts = bays.filter((q) => q.kind < 3).sort((p, q) => p.u - q.u); let from = 0.12;
+  const run = (u: number, v: number) => { if (v - u < 0.5) return; S.quad([D, yl, -u], [D, yl, -v], [0.02, y1, -v], [0.02, y1, -u], col, TILE); S.quad([0, yl - 0.06, -u], [0, yl - 0.06, -v], [D, yl, -v], [D, yl, -u], stone);
+    for (const w of [u, v]) if (w < 0.2 || w > L - 0.2) S.box(D / 2 + 0.03, (yl + y) / 2 + 0.1, -w, D + 0.06, y - yl + 0.5, 0.34, stone, 0, 'k'); }; // at the ends of the wall stone that rises a little over the edge
   for (const { u, w, d, kind } of cuts) {
     const a = u - w / 2 - 0.12, b = u + w / 2 + 0.12, e = kind === 2 ? 0.05 : Math.min(0.85, w * 0.28), o = d + 0.24, F = [[0, y0, -a], [o, y0, -(a + e)], [o, y0, -(b - e)], [0, y0, -b]], P = [0.02, y1, -(a + e + 0.3)], Q = [0.02, y1, -(b - e - 0.3)];
     run(from, a); from = b; S.quad(F[1], F[2], Q, P, col, TILE); S.quad(F[0], F[1], P, P, col, TILE); S.quad(F[2], F[3], Q, Q, col, TILE); S.quad(F[3], F[2], F[1], F[0], stone);
@@ -138,12 +158,14 @@ export interface Ground { size: number; at: (x: number, z: number) => number; so
 /** The walks, hedges, shrubs and lawn of a court. Gives the way from the opening to the sidewalk, or null if somebody else has been here. */
 export function courtGarden(c: Court, S: Plot, G: Ground): number | null {
   const m = G.size / 2, a = Math.atan2(c.nz, -c.nx), P = (s: number, t: number): [number, number] => { const [x, z] = spot(c, s, t); return [x + m, z + m]; }, r = (k: number) => dice(c.seed, k), stone = [0xc4bdb0, 0xbdb6a8, 0xc9c1b2][c.seed % 3], tone = r(1);
-  if (G.blocked(...P(2, c.axis), -1)) return null;
-  let out = 0; while (out < 11 && !G.walk(G.at(...P(-out - 0.2, c.axis)))) { if (!G.soft(G.at(...P(-out - 0.2, c.axis)))) { if (out > 0.6) return null; break; } out += 0.25; }
+  if (c.shut || G.blocked(...P(2, c.axis), -1)) return null;
+  const known = (s: number, t: number) => G.at(...P(s, t)) !== -1; let hard = 0; for (let s = 1; s < c.deep - 1; s++) if (known(s, c.axis) && !G.soft(G.at(...P(s, c.axis)))) hard++;
+  if (hard > c.deep * 0.5) return null; // paved from wall to wall, a drive or a path of the map
+  let out = 0; for (let k = 0; out < 11 && !G.walk((k = G.at(...P(-out - 0.2, c.axis)))); out += 0.25) if (!G.soft(k)) { if (out > 0.6 && k !== -1) return null; break; } // beyond the edge of the block nothing is known
   if (out >= 11) return null;
   /** A walk from depth s0 to s1 at t, or across from t0 to t1 at s. */
-  const along = (s0: number, s1: number, t: number, w = PATH) => { S.fine = false; S.at(...P(0, t), a); S.slab(s0, s1, -w, w, 0.04, stone, K.SLAB, tone); G.walks.push([P(s0, t - w), P(s1, t - w), P(s1, t + w), P(s0, t + w)]); };
-  const over = (t0: number, t1: number, s: number, w = 0.6) => { if (t1 - t0 < 0.3) return; S.fine = false; S.at(...P(s, 0), a - Math.PI / 2); S.slab(t0, t1, -w, w, 0.045, stone, K.SLAB, tone); G.walks.push([P(s - w, t0), P(s - w, t1), P(s + w, t1), P(s + w, t0)]); };
+  const along = (s0: number, s1: number, t: number, w = PATH) => { while (s0 < s1 && !(known(s0, t - w) && known(s0, t + w))) s0 += 0.5; while (s1 > s0 && !(known(s1, t - w) && known(s1, t + w))) s1 -= 0.5; if (s1 - s0 < 0.5) return; S.fine = false; S.at(...P(0, t), a); S.slab(s0, s1, -w, w, 0.04, stone, K.SLAB, tone); G.walks.push([P(s0, t - w), P(s1, t - w), P(s1, t + w), P(s0, t + w)]); };
+  const over = (t0: number, t1: number, s: number, w = 0.6) => { if (t1 - t0 < 0.3 || ![s - w, s + w].every((q) => known(q, t0) && known(q, t1))) return; S.fine = false; S.at(...P(s, 0), a - Math.PI / 2); S.slab(t0, t1, -w, w, 0.045, stone, K.SLAB, tone); G.walks.push([P(s - w, t0), P(s - w, t1), P(s + w, t1), P(s + w, t0)]); };
   const [l0, l1] = lanes(c), back = c.doors.filter((d) => !d.side), last = Math.max(0, ...c.doors.map((d) => d.s)), wall = (t: number) => { let s = 1; while (s < c.deep + 1) { const [x, z] = spot(c, s, t); if (!inRing(c.ring, x, z)) break; s += 0.25; } return s - 0.25; };
   const end = back.length ? wall(c.axis) : Math.min(last + 0.6, wall(c.axis)), free = (s: number, t: number, q: number) => { const [x, z] = spot(c, s, t); return inRing(c.ring, x, z) && G.soft(G.at(...P(s, t))) && !G.blocked(...P(s, t), q) && c.doors.every((d) => (d.side ? Math.abs(d.s - s) : Math.abs(d.t - t)) > 1.15 + q || (d.side ? (t - c.axis) * d.side < 0 : d.s - s > 3.5)); };
   const herb = [HERB.BOX, HERB.BOX, HERB.SHRUB][Math.floor(r(2) * 3)], hedge = (A: [number, number], B: [number, number], h: number) => { S.fine = false; S.hedge([P(...A), P(...B)], 0.42, h, herb, tone); };
@@ -164,7 +186,7 @@ export function courtGarden(c: Court, S: Plot, G: Ground): number | null {
     // The lawn between them: a hedge around it, and in the middle a round bed with an urn, or nothing where trees stand.
     const t0 = l0 + PATH + 0.45, t1 = l1 - PATH - 0.45, p0 = s0 + 1.2, p1 = s1 - 1.2;
     if (r(4) < 0.8 && p1 - p0 > 3) { for (const t of [t0, t1]) lined(t, p0, p1, 9, low); if (t1 - t0 > 2) for (const s of [p0, p1]) if (free(s, c.axis, 0.2)) hedge([s, t0 + 0.3], [s, t1 - 0.3], low); }
-    const q = (p0 + p1) / 2; if ((r(5) < 0.6 || r(4) >= 0.8) && !G.blocked(...P(q, c.axis), 1.2)) {
+    const q = (p0 + p1) / 2; if ((r(5) < 0.6 || r(4) >= 0.8) && known(q, c.axis) && !G.blocked(...P(q, c.axis), 1.2)) {
       G.bed(...P(q, c.axis), a, 1.1, 1.1); S.fine = false; S.at(...P(q, c.axis), a); S.box(0, 0, 0, 0.6, 0.5, 0.6, 0xc0b8a6, K.PAINT); urn(S, 0, 0.5, 0, 0.34, r(6));
       for (let k = 0; k < 7; k++) { S.at(...P(q + Math.cos(k * 0.898) * 0.85, c.axis + Math.sin(k * 0.898) * 0.85), a); S.fine = true; S.bush(0, 0, 0.3, 0.42, k % 2 ? HERB.ROSE : HERB.BOX, r(20 + k)); }
     }
