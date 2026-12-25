@@ -44,6 +44,9 @@ t.ok(n > 30000 && wet.length === 0, `${n} points in ${list.length} squares, all 
 t.ok(step.length <= 2, `the road has no steps${some(step)}`); // a hairline where two pieces of the map meet can swallow a point
 t.ok(air.length <= 2, `nobody drives on air${some(air)}`);
 t.ok(!wall.length, `nothing solid stands in a lane${some(wall)}`);
+// The pit of the tunnel to Belmont Harbor lies across the border of two blocks: seen from the north, when only one of them has come, the Drive runs over it all the same. And no gap where the bridge over LaSalle Drive ends.
+{ await s.put(1100, -2302, 0); await settle(1100, -2302); const y = W.floor(1160, -2055, 7).y; t.ok(W.chunkAt(1160, -2055) && !W.chunkAt(1161, -2041) && Math.abs(y - 6.1) < 0.2, `the Drive runs over the tunnel from afar too, at ${y.toFixed(1)} m`);
+  await s.put(1990, 830, 0); await settle(1990, 830); const gaps = []; for (let z = 788; z < 810; z += 0.2) for (let x = 1957; x < 1978; x += 0.2) if (W.classAt(x, z) === 2 && W.floor(x, z, 9.9).y < 8.5 && W.floor(x + 0.9, z, 9.9).y > 8.7 && W.floor(x - 0.9, z, 9.9).y > 8.7) gaps.push(`${x.toFixed(1)}, ${z.toFixed(1)}`); t.ok(!gaps.length, `nor a gap where its bridge over LaSalle Drive ends${some(gaps)}`); }
 t.ok(!low.length, `a bus fits under everything on the streets, a car in the alleys${some(low)}`);
 
 // The sidewalks below the railroad and the expressways lie level, with room for the tallest (1.8 m at the edge of a slab, else more than 2.1), and the bank stays behind its wall.

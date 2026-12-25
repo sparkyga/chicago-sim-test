@@ -27,6 +27,8 @@ export interface Site {
   /** Built within this many metres. 'chunk' means as long as the detailed map chunk under it is loaded,
    *  which is what the outside of a building needs: the far view shows a plain box until then. */
   r: number | 'chunk';
+  /** For 'chunk': further spots it covers. It is there as long as the block under any of them is loaded, such as a road over a pit that lies across the border of two blocks. Only for what does not ask for heights of the ground. */
+  also?: [number, number][];
   build: () => Built;
   /** Files of the program it is made from. They come before the ground under it, so `build` finds them there. If one is gone for good, see core/part.ts, the place is not built. */
   files?: Part<unknown>[];
@@ -58,9 +60,11 @@ export class Sites {
     return (near > 0 || !this.warming.size) && this.list.every((s) => {
       const b = this.live.get(s.id), u = s.x - x, v = s.z - z, d = Math.sqrt(u * u + v * v);
       if (near && (s.soft || d > near)) return true;
-      return b ? d > NEAR || !b.waits?.() : this.broken.has(s.id) || !!s.files?.some((f) => f.gone) || (s.r === 'chunk' ? !this.world.chunkAt(s.x, s.z) : d >= s.r || !this.world.isReady(s.x, s.z, 30));
+      return b ? d > NEAR || !b.waits?.() : this.broken.has(s.id) || !!s.files?.some((f) => f.gone) || (s.r === 'chunk' ? !this.under(s) : d >= s.r || !this.world.isReady(s.x, s.z, 30));
     });
   }
+
+  private under(s: Site) { return !!this.world.chunkAt(s.x, s.z) || !!s.also?.some(([x, z]) => this.world.chunkAt(x, z)); }
 
   add(...s: Site[]) {
     this.list.push(...s);
@@ -74,8 +78,8 @@ export class Sites {
     for (const s of this.list) {
       const u = s.x - x, v = s.z - z, d = Math.sqrt(u * u + v * v), b = this.live.get(s.id);
       if (b) {
-        if (s.r === 'chunk' ? !this.world.chunkAt(s.x, s.z) : d > s.r + 90) this.drop(s.id); else try { b.update?.(b.always ? own : dt, d); } catch (e) { this.fail(s.id, e); }
-      } else if (this.broken.has(s.id) || !(s.r === 'chunk' ? this.world.chunkAt(s.x, s.z) : d < s.r && this.world.isReady(s.x, s.z, 30)) || s.files?.some((f) => !f.it)) continue; else if (!t0 || performance.now() - t0 < 12) {
+        if (s.r === 'chunk' ? !this.under(s) : d > s.r + 90) this.drop(s.id); else try { b.update?.(b.always ? own : dt, d); } catch (e) { this.fail(s.id, e); }
+      } else if (this.broken.has(s.id) || !(s.r === 'chunk' ? this.under(s) : d < s.r && this.world.isReady(s.x, s.z, 30)) || s.files?.some((f) => !f.it)) continue; else if (!t0 || performance.now() - t0 < 12) {
         t0 ||= performance.now();
         let n: Built;
         try { n = s.build(); } catch (e) { this.fail(s.id, e); continue; }
