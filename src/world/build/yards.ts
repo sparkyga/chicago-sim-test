@@ -92,7 +92,7 @@ export function buildYards(p: Pack, plan: Uint8Array | null, size: number, L: La
   const W = Float64Array.from(ways.filter((w) => w.length < 7).flatMap((w) => w.slice(0, 4))); // without what only keeps the end of a flight along the wall clear
 
   /** All fences, put up last, see raise(). `set`: one of the map, which has its gates already. */
-  const up: { A: [number, number]; B: [number, number]; h: number; kind: number; tone: number; set?: boolean }[] = [];
+  const up: { A: [number, number]; B: [number, number]; h: number; kind: number; tone: number; set?: boolean; brick?: number }[] = [];
   /** Where one of the map runs, in metres, or somebody has built one by hand, so that no house puts another beside it. */
   const there = new Set<number>(), beside = (x: number, z: number) => there.has(Math.floor(z) * 512 + Math.floor(x)) || made(x, z);
 
@@ -164,12 +164,13 @@ export function buildYards(p: Pack, plan: Uint8Array | null, size: number, L: La
   /** The garden in a court, see court.ts, and a fence with a gate between the wings where the ground before them has none. */
   function court_(c: Court, gated: boolean, own: number) {
     const out = courtGarden(c, S, { size, at, soft: (k) => SOFT.has(k), walk: (k) => WALK.has(k), blocked: (x, z, r) => shut(x, z) || planted(x, z) || r >= 0 && (trunk(x, z, r + 0.35) || doorway(x, z, r)), walks, bed: (x, z, a, hd, ht) => beds.push(x, z, a, hd, ht) });
-    const s = 0.4, M = placeIn(c, size, s, c.axis); if (out === null || gated || own > 0.62 || c.wide < 3.4 || beside(...M) || trunk(...M, 1.3)) return;
-    const [t0, t1] = across(c, s), kind = own < 0.4 ? FENCE.IRON : FENCE.PLAIN;
-    for (const [u, v] of [[t0, c.axis - GATE], [c.axis + GATE, t1]]) if (v - u > 0.4) { const A = placeIn(c, size, s, u), B = placeIn(c, size, s, v); if (SOFT.has(at((A[0] + B[0]) / 2, (A[1] + B[1]) / 2))) up.push({ A, B, h: 1.5, kind, tone: own }); }
-    gate(c, s, true);
+    const s = 0.4, M = placeIn(c, size, s, c.axis); if (out === null || gated || own > 0.78 || c.wide < 3.4 || beside(...M) || trunk(...M, 1.3)) return;
+    const [t0, t1] = across(c, s), low = own > 0.46, kind = low ? FENCE.BRICK : own < 0.3 ? FENCE.IRON : FENCE.PLAIN, brick = brickOf(c); // the simplest ones have a low wall with short pillars
+    for (const [u, v] of [[t0, c.axis - GATE], [c.axis + GATE, t1]]) if (v - u > 0.4) { const A = placeIn(c, size, s, u), B = placeIn(c, size, s, v); if (SOFT.has(at((A[0] + B[0]) / 2, (A[1] + B[1]) / 2))) up.push({ A, B, h: low ? 0.62 : 1.5, kind, tone: own, brick }); }
+    gate(c, s, !low);
   }
-  function gate(c: Court, s: number, tall: boolean) { const [r, g, e] = paintOf(a, c.b).front; pillars(c, S, size, s, (Math.round(r) << 16) | (Math.round(g) << 8) | Math.round(e), tall, (x, z, r, h) => { const y = L.y(x, z); posts.push(x, z, r, y - 0.2, y + h); }); }
+  function brickOf(c: Court) { const [r, g, e] = paintOf(a, c.b).front; return (Math.round(r) << 16) | (Math.round(g) << 8) | Math.round(e); }
+  function gate(c: Court, s: number, tall: boolean) { pillars(c, S, size, s, brickOf(c), tall, (x, z, r, h) => { const y = L.y(x, z); posts.push(x, z, r, y - 0.2, y + h); }); }
 
   /** `cts`: courts of the house. The walks into those that open to this yard count as doors. `gated` gets the ones with a gate at the sidewalk. */
   function frontYard(l: Lot, cts: Court[] = [], gated = new Set<Court>()) {
@@ -200,7 +201,7 @@ export function buildYards(p: Pack, plan: Uint8Array | null, size: number, L: La
     const r = rnd() < 0.72 ? block : rnd(), row = rnd() < 0.72 ? hash(Math.floor(block * 1e6), 5) : rnd(), fenced = street && straight && wide > 3 && deep > 1.0, pf = fencedAt(x0 + l.x, z0 + l.z), gap = open.length ? GATE : 0.75;
     let line = 'open';
     if (fenced && !court) line = r < pf ? 'fence' : r < pf + 0.13 ? 'hedge' : 'open'; else if (fenced && court) line = rnd() < 0.45 ? 'hedge' : 'fence';
-    const frame = l.style === STYLE.FRAME, kind = court ? (row < 0.6 ? FENCE.IRON : FENCE.PLAIN) : frame && rnd() < 0.20 ? FENCE.PICKET : row < 0.10 * (1.4 - care) + (frame ? 0.05 : 0) ? FENCE.LINK : row < 0.20 ? FENCE.BRICKIRON : row < 0.24 ? FENCE.BRICK : row < 0.28 ? FENCE.PIPE : row < 0.68 ? FENCE.IRON : FENCE.PLAIN, black = kind === FENCE.IRON || kind === FENCE.PLAIN;
+    const frame = l.style === STYLE.FRAME, kind = open.length && row > 0.66 ? FENCE.BRICK : court ? (row < 0.4 ? FENCE.IRON : FENCE.PLAIN) : frame && rnd() < 0.20 ? FENCE.PICKET : row < 0.10 * (1.4 - care) + (frame ? 0.05 : 0) ? FENCE.LINK : row < 0.20 ? FENCE.BRICKIRON : row < 0.24 ? FENCE.BRICK : row < 0.28 ? FENCE.PIPE : row < 0.68 ? FENCE.IRON : FENCE.PLAIN, black = kind === FENCE.IRON || kind === FENCE.PLAIN;
     /** What is left of the front beside the ways to the doors. */
     const ends: number[] = [], parts = (g: number) => { const out: [number, number][] = []; let from = T0; for (const q of doors) { out.push([from, q.a - g]); from = q.b + g; } out.push([from, T1]); return out; };
     const runs = parts(gap).flatMap(([u, v]) => between(l, u, v, (t) => edge(t) - 0.35, 0)), h = line === 'hedge' ? 0.55 + 0.45 * rnd() : black ? 1.02 + 0.06 * Math.floor(row * 40 % 5) : kind === FENCE.BRICKIRON ? 1.15 : kind === FENCE.BRICK ? 0.6 : kind === FENCE.PIPE ? 0.9 : kind === FENCE.LINK ? 1.1 : 0.95, F = 0.32, tone = own(l);
@@ -211,9 +212,9 @@ export function buildYards(p: Pack, plan: Uint8Array | null, size: number, L: La
       if (shut(...M) || !SOFT.has(at(...M))) continue;
       if (line === 'hedge') { const A2 = spot(l, edge(u) - 0.42, u + 0.1), B2 = spot(l, edge(v) - 0.42, v - 0.1), herb = rnd() < 0.62 ? P.BOX : P.SHRUB; if (paced(A2, B2)) continue; S.hedge([A2, B2], 0.62, h, herb, tone); if (h > 0.62) solid(A2, B2, h - 0.05); bed(l, edge((u + v) / 2) - 0.42, (u + v) / 2, 0.30, (v - u) / 2); continue; }
       if (beside(...M) || beside(...A) || beside(...B)) continue;
-      up.push({ A, B, h, kind, tone }); ends.push(u, v);
+      up.push({ A, B, h, kind, tone, brick: open.length ? brickOf(open[0][0]) : undefined }); ends.push(u, v);
     }
-    if (line !== 'open') for (const [c, t] of open) { const M = spot(l, edge(t) - F - (line === 'hedge' ? 0.1 : 0), t); if (shut(...M) || at(...M) < 0) continue; gated.add(c); gate(c, depthOf(c, size, ...M), line === 'fence'); }
+    if (line !== 'open') for (const [c, t] of open) { const M = spot(l, edge(t) - F - (line === 'hedge' ? 0.1 : 0), t); if (shut(...M) || at(...M) < 0) continue; gated.add(c); gate(c, depthOf(c, size, ...M), line === 'fence' && kind !== FENCE.BRICK); }
     if (line === 'fence' && (black || kind === FENCE.BRICKIRON)) for (const q of doors) { // posts, and the gate standing open
       if (D((q.a + q.b) / 2)[1] - q.foot < 0.8) continue;
       for (const w of open.length ? [] : [-1, 1]) { const t = (w < 0 ? q.a : q.b) + w * gap; if (t < T0 || t > T1 || !SOFT.has(at(...spot(l, edge(t) - F, t))) || !ends.some((e) => Math.abs(e - t) < 0.15)) continue; S.at(...spot(l, edge(t) - F, t), l.a); if (care > 0.6 && l.seed % 5 === 0) { S.box(0, -0.05, w * 0.16, 0.4, h + 0.28, 0.4, 0x9c5a48, K.WALL); S.box(0, h + 0.23, w * 0.16, 0.5, 0.08, 0.5, 0xc4beb0); pot(l, edge(t) - F, t + w * 0.16, h + 0.31, 0.24, rnd()); } else { S.box(0, 0, 0, 0.07, h + 0.10, 0.07, IRON); S.fine = true; S.box(0, h + 0.10, 0, 0.10, 0.09, 0.10, IRON, K.PAINT, 'b'); S.fine = false; } }
@@ -422,12 +423,12 @@ export function buildYards(p: Pack, plan: Uint8Array | null, size: number, L: La
     }
     // Yards that nobody has reached even so may have their way out beyond the border. Nothing that one cannot jump stands at them either.
     lines.forEach((l, f) => { if (!down.has(f) && up[f].h > 1.25 && !up[f].set && l.some((o) => side.some((d) => room(o + d) && yard(o + d)))) down.add(f); });
-    up.forEach(({ A, B, h, kind, tone }, f) => {
+    up.forEach(({ A, B, h, kind, tone, brick }, f) => {
       if (down.has(f)) return;
       const long = Math.hypot(B[0] - A[0], B[1] - A[1]), p = (t: number): [number, number] => [A[0] + ((B[0] - A[0]) * t) / long, A[1] + ((B[1] - A[1]) * t) / long], G = gates.get(f) ?? [], cuts: number[] = [];
       for (let i = 0; i < G.length; i += 2) cuts.push(((((G[i] % N) + (G[i + 1] % N) + 1) / 4 - A[0]) * (B[0] - A[0]) + ((((G[i] / N) | 0) + ((G[i + 1] / N) | 0) + 1) / 4 - A[1]) * (B[1] - A[1])) / long);
       let from = 0; for (const t of [...cuts.sort((a, b) => a - b), long + 0.8]) {
-        const to = Math.min(long, t - 0.8); if (to - from > 0.25) { const a = p(from), b = p(to); draw(S, kind, [a, b], h, tone); for (let i = 0, m = Math.max(1, Math.ceil((to - from) / 6)); i < m; i++) solid(p(from + ((to - from) * i) / m), p(from + ((to - from) * (i + 1)) / m), h); }
+        const to = Math.min(long, t - 0.8); if (to - from > 0.25) { const a = p(from), b = p(to); draw(S, kind, [a, b], h, tone, brick); for (let i = 0, m = Math.max(1, Math.ceil((to - from) / 6)); i < m; i++) solid(p(from + ((to - from) * i) / m), p(from + ((to - from) * (i + 1)) / m), h); }
         if (t < long) { const a = p(Math.max(0, t - 0.8)), u = (B[0] - A[0]) / long, v = (B[1] - A[1]) / long, s = SOFT.has(at(a[0] - v * 1.2, a[1] + u * 1.2)) ? 1 : -1, b: [number, number] = [a[0] - v * 1.1 * s, a[1] + u * 1.1 * s]; if (h < 2.2 && at(...b) !== C.BUILDING && !doorway(...b, 0.1)) draw(S, kind === FENCE.BRICK || kind === FENCE.STONE || kind === FENCE.BRICKIRON ? FENCE.PLAIN : kind, [a, b], h, tone); }
         from = t + 0.8;
       }

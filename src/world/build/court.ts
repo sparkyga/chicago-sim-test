@@ -187,8 +187,9 @@ export function courtGarden(c: Court, S: Plot, G: Ground): number | null {
     const t0 = l0 + PATH + 0.45, t1 = l1 - PATH - 0.45, p0 = s0 + 1.2, p1 = s1 - 1.2;
     if (r(4) < 0.8 && p1 - p0 > 3) { for (const t of [t0, t1]) lined(t, p0, p1, 9, low); if (t1 - t0 > 2) for (const s of [p0, p1]) if (free(s, c.axis, 0.2)) hedge([s, t0 + 0.3], [s, t1 - 0.3], low); }
     const q = (p0 + p1) / 2; if ((r(5) < 0.6 || r(4) >= 0.8) && known(q, c.axis) && !G.blocked(...P(q, c.axis), 1.2)) {
-      G.bed(...P(q, c.axis), a, 1.1, 1.1); S.fine = false; S.at(...P(q, c.axis), a); S.box(0, 0, 0, 0.6, 0.5, 0.6, 0xc0b8a6, K.PAINT); urn(S, 0, 0.5, 0, 0.34, r(6));
-      for (let k = 0; k < 7; k++) { S.at(...P(q + Math.cos(k * 0.898) * 0.85, c.axis + Math.sin(k * 0.898) * 0.85), a); S.fine = true; S.bush(0, 0, 0.3, 0.42, k % 2 ? HERB.ROSE : HERB.BOX, r(20 + k)); }
+      G.bed(...P(q, c.axis), a, 1.1, 1.1); S.fine = false; S.at(...P(q, c.axis), a); if (r(12) < 0.35) { S.cyl(0, 0, -0.1, 0.46, 1.3, 1.3, 10, 0xbcb4a4, K.PAINT, false); S.cyl(0, 0, 0.3, 0.46, 1.12, 1.3, 10, 0xc6beae, K.PAINT, false); S.cyl(0, 0, 0.2, 0.34, 1.2, 1.18, 10, 0x4a3a2c); } // the basin of a fountain that is a flower bed now
+      S.box(0, 0, 0, 0.6, 0.5, 0.6, 0xc0b8a6, K.PAINT); urn(S, 0, 0.5, 0, 0.34, r(6));
+      for (let k = 0; k < 7; k++) { S.at(...P(q + Math.cos(k * 0.898) * 0.85, c.axis + Math.sin(k * 0.898) * 0.85), a); S.fine = true; S.bush(0, 0, 0.3, 0.42, k % 2 ? HERB.ROSE : HERB.BOX, r(20 + k), r(12) < 0.35 ? 0.3 : 0); }
     }
   }
   // Along the walls, clear of the doors.
