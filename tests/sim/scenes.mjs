@@ -49,6 +49,7 @@ import { seat as fourteen } from '../../src/landmarks/arcade/fourteen';
 import { ropes } from '../../src/landmarks/arcade/rope';
 import { SLAPS } from '../../src/landmarks/arcade/rope/rules';
 import { Hand, PLAYERS, random } from './volleybot.mjs';
+import * as PLAYS from './plays.mjs';
 
 /** On the paper round in Old Town, so many metres along. */
 const papers = async (s, m) => { const c = s.store.data.counts; s.conditions.time = new Date('2026-10-06T07:20:00-05:00'); await s.go(1060, 690); c['echo:note'] = 1; c['echo:mail'] = 2; await take(s, 'Take the round', BUNDLE.x - 0.5, BUNDLE.z + 1.1, { r: 0.6 }); if (m) { deliver(s, { speed: 9, rnd: () => 0.5, each: (_t, R) => R.s >= m }); } s.run(0.1); };
@@ -395,6 +396,11 @@ async ladder(s) { let l; for (const [x, z] of [[-1500, -200], [-629, 920]]) { aw
   async tread(s) { await fresh(s, ...LAKE, 0.4); s.run(1); return { length: 2 }; },
   async carrywalk(s) { await take(s, 'Pick up the lawn chair', BLOWN.x, BLOWN.z); keys(s, ['KeyW']); return { length: 2, each: (t) => keys(s, t < 1.4 ? ['KeyW'] : []) }; },
   async carry(s) { await take(s, 'Pick up the lawn chair', BLOWN.x, BLOWN.z); keys(s, ['KeyW']); s.run(0.5); return { length: 1 }; },
+  // whole games, for minutes: plays.mjs
+  ...PLAYS.same({ playhoops: PLAYS.playhoops(court), playtennis: PLAYS.playtennis(take), playvolley: PLAYS.playvolley(take), playhawk: PLAYS.playhawk(take), playpark: PLAYS.playhawk(take, LINCOLN), playstrike: PLAYS.playstrike(take), playbat: PLAYS.playbat(take), playnine: PLAYS.playbat(take, 3), playsixteen: PLAYS.playsoft(take),
+  playbags: PLAYS.playbags(take), playflags: PLAYS.playrange(take), playdrive: PLAYS.playrange(take, false), playskip: PLAYS.playskip(take), playfish: PLAYS.playfish(fresh) }),
+  shotplain: PLAYS.shotway(court, 0, 0), shotkick: PLAYS.shotway(court, 1, 1), shotwide: PLAYS.shotway(court, 2, 2), waitakimbo: PLAYS.waiting(court), waitrub: PLAYS.waiting(court, 0, 1), waitknees: PLAYS.waiting(court, 1),
+  missstumble: PLAYS.missing(take, 0, 2), misslook: PLAYS.missing(take, 0, 0), missknee: PLAYS.missing(take, 0, 1), misssit: PLAYS.missing(take, 0.16, 1),
   // at the net
   volleyserve: volley('serve'), volleypass: volley('bump'), volleyset: volley('set'), volleyhit: volley('hit', 1.1, 1.8), volleydig: volley('dig'),
   // riding

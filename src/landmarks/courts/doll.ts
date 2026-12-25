@@ -2,6 +2,7 @@ import type { V3 } from '../../anim/rig';
 import { Sketch } from '../../anim/modes';
 import type { Avatar, Extra, Gait, Pose } from '../../game/avatar';
 import { fill, palm, type Row } from './moves';
+import { Supple } from './supple';
 
 /** A place in the world with a direction to face, as the player's yaw has it. */
 export interface Spot { x: number; y: number; z: number; yaw: number }
@@ -20,10 +21,13 @@ export class Doll {
   /** Height of the camera in the world while the player looks out of this figure, or null. Its neck then stays behind and below. */
   eye: number | null = null;
   private back = 0.13; private low = 0;
+  private readonly arms = new Supple();
   constructor(private A: Avatar) {}
+  /** The last thing in every picture. */
+  private settle(dt: number) { const { A } = this; if (this.arms.settle(A.body, dt)) A.figure.set(A.body); }
 
   /** Go on from whatever the figure did before. */
-  begin() { const R = this.A.root; this.was = ''; this.at = { x: R.position.x, y: R.position.y, z: R.position.z, yaw: R.rotation.y - PI / 2 }; }
+  begin() { const R = this.A.root; this.was = ''; this.arms.reset(); this.at = { x: R.position.x, y: R.position.y, z: R.position.z, yaw: R.rotation.y - PI / 2 }; }
 
   /** Move the frame of the figure without moving the figure. */
   private go(to: Spot, kind: string, seconds: number) {
@@ -51,7 +55,7 @@ export class Doll {
   play(dt: number, to: Spot, kind: string, r: Row, ball: V3 | null, seconds = 0.17) {
     this.go(to, kind, seconds);
     this.A.update(dt, 'ride', 0, { pose: fill(this.S, r, ball), exact: true });
-    this.follow(dt, 14);
+    this.settle(dt); this.follow(dt, 14);
   }
   /** Walking, running, jumping, with `hands` to change the pose, such as an arm that dribbles. `at` are the places that palms have to reach exactly. */
   walk(dt: number, to: Spot, gait: Gait, speed: number, extra: Extra, hands?: (p: Pose) => void, at?: [V3 | null, V3 | null]) {
@@ -60,6 +64,7 @@ export class Doll {
     if (hands) this.A.adjust(hands);
     this.follow(dt, 3);
     if (hands && at) this.A.adjust((p) => { for (const i of [0, 1] as const) { const w = at[i]; if (!w) continue; const q = palm(this.A.body, i); for (let e = 0; e < 3; e++) p.hands[i][e] += w[e] - q[e]; } });
+    this.settle(dt);
   }
 }
 const NECK: V3 = [0, 0, 0];

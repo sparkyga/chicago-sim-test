@@ -44,8 +44,8 @@ await step(s, 'practice', 3); t.ok(B.plate.side === -1, 'the next time as well')
 
 // A swing at nothing takes the body with it, early or late, also while the round goes on to the next pitch; and the next pitch waits until one stands again.
 { await step(s, 'practice', 5); const seen = [], up = [];
-  for (const o of [{ late: -0.2 }, { late: 0.17 }, { late: 0.2 }, { late: 0.01, dx: 0.3 }]) { swing(s, B, o); const P = B.plate, been = new Set(); until(s, () => (been.add(P.doing), P.pitch && !P.gone && P.t < 0.1), 12); seen.push(been.has('sit') ? 'sits' : been.has('stumble') ? 'stumbles' : 'neither'); up.push(P.doing); }
-  t.ok(seen.join() === 'sits,sits,sits,stumbles' && up.every((q) => q !== 'sit' && q !== 'stumble'), `early, late, very late, beside it: ${seen.join(', ')}; at the next pitch: ${up.join(', ')}`); s.tap('KeyE'); }
+  for (const o of [{ late: -0.2 }, { late: 0.17 }, { late: 0.2 }, { late: 0.01, dx: 0.3 }]) { swing(s, B, o); const P = B.plate, been = new Set(); until(s, () => (been.add(P.doing), P.pitch && !P.gone && P.t < 0.1), 12); seen.push(been.has('sit') ? 'sits' : been.has('knee') ? 'kneels' : been.has('stumble') ? 'stumbles' : been.has('reset') ? 'looks' : 'neither'); up.push(P.doing); }
+  t.ok(seen.slice(0, 3).every((q, i) => (q === 'sits' || q === 'kneels') && q !== seen[i + 1]) && /stumbles|kneels|looks/.test(seen[3]) && up.every((q) => !['sit', 'stumble', 'knee'].includes(q)), `early, late, very late, beside it, and never the same twice in a row: ${seen.join(', ')}; at the next pitch: ${up.join(', ')}`); s.tap('KeyE'); }
 
 // The same swings give the same round at any frame rate and with any button.
 store.data.counts['rounds:homer'] = 9; // the same mix of pitches every time

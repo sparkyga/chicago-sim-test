@@ -7,6 +7,7 @@ import { SHOW, TOSS, type Angler } from './angler';
 import { AT, blend, Flow, hands, row, Soles, stance, type Keys, type Row } from './keys';
 import * as M from './moves';
 import type { RodModel } from './tackle';
+import { Supple } from '../courts/supple';
 
 /** The angler as one sees them. Every frame it picks a move for what happens in the rules, mixes and bends it, carries the body over from the one before, keeps the feet
  *  on the ground, and puts the rod into the hands. Everything is in the frame of the figure: +x ahead, +y up, +z to its right. */
@@ -186,7 +187,7 @@ export class Actor {
     this.soles.time = a.phase === 'fight' ? 0.22 : 0.26;
     if (s.boat === null) this.soles.hold(now, x, z, yaw, dt, s.rise); else this.soles.hold(now, 0, 0, yaw - s.boat, dt);
     const b = this.body;
-    hands(stance(b, now), now);
+    hands(stance(b, now), now); this.supple.settle(b, dt); // a rod that goes over the top must not flip the wrist that holds it
     this.wind(dt, a, id);
     const g = this.motion.grips, on = this.laid < 0.5 && hypot(now[AT.tool], now[AT.tool + 1], now[AT.tool + 2]) > 0.3;
     if (on) arms(b, now, rod, this.crank);
@@ -195,6 +196,7 @@ export class Actor {
     this.carry(dt, A, now, rod, id, x, y, z, yaw);
   }
 
+  private readonly supple = new Supple(1.2);
   /** The handle turns while line comes in; with something heavy only while the rod goes down. */
   private wind(dt: number, a: Angler, id: string) {
     const down = id !== 'fight' || a.fish!.power < 0.8 || this.pumped > 1.3, to = a.phase === 'back' ? 1 : a.reeling && down ? clamp(1.15 - a.tension * (id === 'fight' ? 0.7 : 1), 0.3, 1) : 0;

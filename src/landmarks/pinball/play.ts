@@ -49,10 +49,16 @@ export class Play {
       title: 'North Side', keys: [], game: 'pinball', music: 'none', halves: HALVES, why: 'Not in the middle of a haircut',
       update: (dt) => { P.x = x; P.y = y; P.z = z; P.vx = P.vy = P.vz = 0; P.grounded = true; P.eyeY = y + 1.66; P.yaw = this.B.yaw(1, 0); this.update(dt); },
       view: (dt, cam) => this.view(dt, cam),
-      pose: (dt) => { const R = g.avatar.root; R.visible = true; R.position.set(x, y, z); R.rotation.set(0, this.B.yaw(1, 0) + Math.PI / 2, 0); g.avatar.update(dt, 'stand', 0); },
+      pose: (dt) => { const R = g.avatar.root; R.visible = true; R.position.set(x, y, z); R.rotation.set(0, this.B.yaw(1, 0) + Math.PI / 2, 0); g.avatar.update(dt, 'stand', 0); this.hands(dt); },
       cancel: () => this.end(),
     };
     this.act = act; g.act = act; document.body.classList.add('pinball'); this.begin();
+  }
+  /** Leaning over the glass, a hand on each side of the box, and the fingers go with the buttons. One sees it on the way in, and in the mirror. */
+  private pressed = [0, 0];
+  private hands(dt: number) {
+    for (const i of [0, 1] as const) this.pressed[i] += ((this.was[1 - i] ? 1 : 0) - this.pressed[i]) * (1 - Math.exp(-40 * dt));
+    this.g.avatar.adjust((p) => { p.lean += 0.24; p.look = (p.look ?? 0) + 0.45; p.grip = [0.3, 0.3]; for (const i of [0, 1] as const) { const s = i ? -1 : 1, d = this.pressed[i]; p.hands[i] = [0.52, 0.9, (0.31 - 0.012 * d) * s]; p.palm![i] = [0, 0, -s]; p.tips![i] = [0.98, -0.15, 0]; p.bend![i] = [-0.8, -0.3, 0.7 * s]; } });
   }
   private begin() {
     const r = (this.round = new Round(this.seed++)), M = this.den!.machine; card(this.g).close(); this.carded = false; this.rest = 0; this.was.fill(false); this.by.fill(null); this.raidT = -1; this.best = { ball: 0, from: 0 };
