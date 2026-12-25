@@ -8,7 +8,7 @@ export class Second extends Avatar {
   constructor(look: Look) { super(look, 11); this.worn = Second.key(look); this.root.traverse((o) => { const m = (o as THREE.Mesh).material as THREE.Material | undefined; if (m) m.transparent = true; }); }
   private static key(l: Look) { return `${l.skin},${l.hair},${l.hairColor},${l.top},${l.bottom},${l.hat},${l.glasses}`; }
   /** Clothes change on both in the same picture. */
-  same(look: Look) { const k = Second.key(look); if (k !== this.worn) { this.worn = k; this.dress(look); this.alpha = -1; } }
+  same(look: Look, coat = false) { if (coat !== this.coat) { this.wrap(coat); this.alpha = -1; } const k = Second.key(look); if (k !== this.worn) { this.worn = k; this.dress(look); this.alpha = -1; } }
   /** Things in the hands and on the back. They share shapes and materials with the real ones, which may change them while this goes on. */
   carry(o: Avatar | null) {
     let sign = ''; if (o) for (const n in o.figure.sockets) for (const c of o.figure.sockets[n].children) sign += `${n}${c.id},`;

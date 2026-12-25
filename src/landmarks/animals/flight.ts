@@ -3,13 +3,15 @@ import { clamp, gain, heading, lerp, smooth, turnBy, type Bird } from './moves';
 
 export type V3 = [number, number, number];
 
+/** How hard a bird speeds up as it leaves the ground, in m/s². */
+const PUSH = 13;
 /** A way through the air: points about a metre apart, and the second at which each of them is passed. */
 export class Route {
   readonly n: number; readonly time: number;
   readonly p: Float32Array; readonly t: Float32Array;
 
-  /** A smooth curve through the points. Slow at both ends unless it leads out of sight. */
-  constructor(pts: V3[], speed: number, readonly lands: boolean, start = 0.42) {
+  /** A smooth curve through the points. Slow at both ends unless it leads out of sight: a jump of `start` metres a second, and faster with every beat. */
+  constructor(pts: V3[], speed: number, readonly lands: boolean, start = 2) {
     const p: number[] = [], K = pts.length;
     for (let i = 0; i + 1 < K; i++) {
       const [a, b, c, d] = [pts[Math.max(0, i - 1)], pts[i], pts[i + 1], pts[Math.min(K - 1, i + 2)]], n = Math.max(2, Math.ceil(Math.hypot(c[0] - b[0], c[1] - b[1], c[2] - b[2]) / 1.1));
@@ -21,7 +23,7 @@ export class Route {
     const s = new Float32Array(this.n), P = this.p;
     for (let i = 1; i < this.n; i++) s[i] = s[i - 1] + Math.hypot(P[i * 3] - P[i * 3 - 3], P[i * 3 + 1] - P[i * 3 - 2], P[i * 3 + 2] - P[i * 3 - 1]);
     const L = s[this.n - 1];
-    for (let i = 1; i < this.n; i++) { const m = (s[i] + s[i - 1]) / 2, v = Math.min(speed * Math.min(1, start + m / 10), lands ? 1.1 + (L - m) * 0.85 : 1e9); this.t[i] = this.t[i - 1] + (s[i] - s[i - 1]) / v; }
+    for (let i = 1; i < this.n; i++) { const m = (s[i] + s[i - 1]) / 2, v = Math.min(speed, Math.hypot(start, Math.sqrt(2 * PUSH * m)), lands ? 1.1 + (L - m) * 0.85 : 1e9); this.t[i] = this.t[i - 1] + (s[i] - s[i - 1]) / v; }
     this.time = this.t[this.n - 1];
   }
 
@@ -105,7 +107,7 @@ export function circuit(land: Land, a: Spot, to: Spot, o: { speed: number; away:
 /** A short hop in a low arc. */
 export function flutter(land: Land, a: Spot, b: Spot, speed: number, wide: number): Route | null {
   const d = Math.hypot(b.x - a.x, b.z - a.z), h = clamp(0.7 + d * 0.11, 0.8, 3.4), at = (f: number, up: number): V3 => [lerp(a.x, b.x, f), lerp(a.y, b.y, f) + up, lerp(a.z, b.z, f)];
-  const R = new Route([at(0, 0), at(0.12, h * 0.55), at(0.4, h), at(0.75, h * 0.7), at(0.93, Math.max(0.27, h * 0.2)), at(1, 0)], speed, true, 0.45); // the last bit straight down, or a short way would count as blocked by the ground
+  const R = new Route([at(0, 0), at(0.12, h * 0.55), at(0.4, h), at(0.75, h * 0.7), at(0.93, Math.max(0.27, h * 0.2)), at(1, 0)], speed, true); // the last bit straight down, or a short way would count as blocked by the ground
   return R.open(land, 0.3, wide, 0) || R.open(land, 0.3, wide * 0.4, -0.8) ? R : null;
 }
 
@@ -175,6 +177,7 @@ export class Trip {
     const brake = this.route.lands ? smooth(0.75, 0.2, this.left) : 0, start = smooth(1.2, 0.3, this.t), glide = Math.sin(this.t * 0.55 + this.puls) + 0.5 * Math.sin(this.t * 1.7 + this.puls * 3) < soar * 2.6 - 1.4;
     const effort = Math.max(start, brake, this.climb > 0.9 ? 0.95 : this.climb < -1.4 ? 0.02 : glide ? 0 : 0.6);
     bird.fly(dt, this.climb, this.bank, effort, brake, v);
+    bird.body.high = this.t < 1 ? p[1] - this.from.y : this.to && this.left < 1.2 ? p[1] - this.to.y : 1e9;
     bird.air = Math.min(1, this.t / 0.2);
     bird.put(p[0], p[1], p[2], this.yaw);
     if (this.t >= this.route.time) { this.done = true; bird.air = 0; }

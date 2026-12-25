@@ -15,7 +15,7 @@ export interface Scene {
   folk: { p: { x: number; z: number }; vx: number; vz: number }[];
   /** Elevation of the sun in degrees, rain and falling snow 0 to 1, where the wind blows to. */
   sun: number; rain: number; snow: number; wind: [number, number];
-  /** They sleep now. */ night: boolean;
+  /** They sleep now. */ night: boolean; /** Coat weather. */ cold: boolean;
   /** Rings and drops where something lands on the water. */
   splash(x: number, y: number, z: number, size: number): void;
 }
@@ -90,7 +90,7 @@ export function potter(m: Member, s: Scene, o: Habits) {
   if (m.goal) {
     const dx = m.goal.x - b.x, dz = m.goal.z - b.z, d = Math.hypot(dx, dz);
     if (d < 0.05 * (1 + k.long * 3) + 0.02) { m.at = m.goal; m.goal = null; m.left = 0.4 + Math.random(); b.act = 'stand'; } else {
-      const left = b.turn(heading(dx, dz), b.afloat ? 1.8 + 2 * m.haste : (m.haste ? 11 : 6) * Math.min(1, Math.sqrt(0.25 / k.tall)), dt), v = Math.min(k.walk * (m.haste ? (b.afloat ? 4.5 : 2.6) : 1) * b.size, d * 4 + 0.05) * (left > 0.9 ? 0.15 : 1);
+      const left = b.turn(heading(dx, dz), b.afloat ? 1.8 + 2 * m.haste : (m.haste ? 11 : 6) * Math.min(1, Math.sqrt(0.25 / k.tall)), dt), v = (b.body.q.sit > 0.3 && !b.afloat ? 0 : 1) * /* up on its feet first */ Math.min(k.walk * (m.haste ? (b.afloat ? 4.5 : 2.6) : 1) * b.size, d * 4 + 0.05) * (left > 0.9 ? 0.15 : 1);
       // Wait for whoever is right in front.
       let stop = false;
       if (!m.haste) for (const o2 of o.all) { if (o2 === m) continue; const ex = o2.bird.x - b.x, ez = o2.bird.z - b.z, q = Math.hypot(ex, ez); if (q < o.gap && ex * dx + ez * dz > 0.6 * q * d) { stop = true; break; } }

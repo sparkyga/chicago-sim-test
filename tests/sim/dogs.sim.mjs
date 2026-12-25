@@ -25,7 +25,7 @@ const stretch = (B, l) => { const d = (i, j) => Math.hypot(...[0, 1, 2].map((e) 
 const read = new Map(); let reads = 0, lone = 0, pull = 0;
 const bad = {}, note = (k, w) => { (bad[k] ??= []).push(w); }, told = () => Object.entries(bad).map(([k, l]) => `\n     ${k} ${l.length}x, ${l[0]}`).join(''), minds = new Set(); let looks = 0, most = 0, folk = 0, held = 0, shoe = 0, pairs = 0, where = '', over = -9, close = 9, slide = 0, short = 0, turn = 0, long = 0, hangs = 0, paws = 0;
 for (const [x, z] of [[-307, -2215], [1480, 480], [-1430, 1816], [-307, -2215], [860, -3210], [1480, 480]]) {
-  if (paws > 4000 && ['heel', 'ahead', 'sniff'].every((m) => minds.has(m))) break;
+  if (paws > 4000 && read.size > 2 && ['heel', 'ahead', 'sniff'].every((m) => minds.has(m))) break;
   await go(x, z); const last = new Map(); let f = 0, it = null;
   s.run(28, () => {
     if (f++ % 60 === 30) { if (walked().filter((d) => away(d.c) < 90).length < 4) lend(); if (!walked().some((d) => d.who.mate)) lend((f) => f.mate); }

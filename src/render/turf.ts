@@ -145,7 +145,14 @@ void turf(inout vec3 c, int k, vec2 w, float px, vec4 m, vec4 o, vec3 A, vec4 B,
   } else if (k == 3 || k == 6) { // weeds and moss in the cracks and along the edges
     float gap = k == 6 ? 1.0 - smoothstep(0.02, 0.16, m.x + (B.b - 0.5) * 0.12) : (1.0 - smoothstep(0.05, 0.45, min(m.x, m.w) + (B.b - 0.5) * 0.5));
     c = mix(c, uPal[14] * 0.8, gap * smoothstep(0.50, 0.64, B.g) * (k == 6 ? 0.5 : 0.8) * mid * (0.35 + 0.65 * uGreen));
-  } else if (roadway(k)) c *= 1.0 - 0.16 * (1.0 - smoothstep(0.1, 0.7, m.x));
+  } else if (roadway(k)) {
+    c *= 1.0 - 0.16 * (1.0 - smoothstep(0.1, 0.7, m.x));
+    if (uGreen < 0.5 && k < 3) { // from December to March the salt dries on it: gray, not blue, whitish along the curb and between the wheels
+      float d = max(0.0, o.x - m.x) + (B.r - 0.5) * 0.4, wheels = smoothstep(0.50, 0.15, min(abs(d - 0.85), abs(d - 2.55))), salt = (1.0 - 2.0 * uGreen) * (1.0 - uWet);
+      c = mix(c, vec3(dot(c, vec3(0.4, 0.4, 0.2))) * vec3(1.06, 1.04, 1.0), 0.85 * (1.0 - 2.0 * uGreen));
+      c = mix(c, vec3(0.40, 0.395, 0.385), salt * (0.16 + 0.24 * smoothstep(0.40, 0.68, B.g * 0.6 + 0.4 * A.b) + 0.20 * (1.0 - smoothstep(0.2, 1.6, m.x))) * (1.0 - 0.55 * wheels));
+    }
+  }
   // Fallen leaves: under crowns, and blown along the curb.
   if (uFallen > 0.0 && k != 10 && m.y > 0.0) {
     float hard = uFallen > 0.35 ? 1.0 : 0.25, lie = m.y * (soft(k) ? 1.0 : hard * (roadway(k) ? 0.75 * (1.0 - smoothstep(0.4, 1.6, m.x)) + 0.04 : 0.34 + 0.35 * (1.0 - smoothstep(0.0, 0.4, m.x))));
@@ -169,9 +176,9 @@ vec2 snowOn(int k, vec2 w, vec4 m, vec4 o, vec3 A, vec4 B, float hold) {
   }
   if (roadway(k)) {
     float main = k == 2 ? 1.0 : smoothstep(5.6, 7.0, o.x);
-    float ruts = smoothstep(0.46, 0.16, min(abs(d + wob * 0.4 - 0.80), abs(d + wob * 0.4 - 2.55) + 0.12 + 0.5 * main)), a = mix(mix(0.50, 0.06, ruts), 0.02 + 0.30 * smoothstep(0.62, 0.80, B.r), main);
+    float in_ = d + wob * 0.22, ruts = smoothstep(0.34, 0.12, min(abs(in_ - 0.80), abs(in_ - 2.50) + 0.06 + 0.5 * main)) * (0.80 + 0.40 * (B.g - 0.3)), a = mix(mix(0.50, 0.06, ruts), 0.02 + 0.30 * smoothstep(0.62, 0.80, B.r), main);
     a = mix(mix(0.94, mix(0.80, 0.34, main), smoothstep(0.5, 1.2, m.x)), a, smoothstep(1.5, 2.5 - 0.4 * main, m.x + wob));
-    return vec2(max(a * hard, fresh * (1.0 - 0.55 * ruts)), 0.62 - 0.30 * uFall);
+    return vec2(max(a * hard, fresh * (1.0 - 0.26 * ruts)), 0.62 - 0.30 * uFall + 0.45 * ruts);
   }
   if (drive(k)) {
     float ruts = k == 3 ? smoothstep(0.42, 0.14, abs(d + wob * 0.35 - 0.78)) : 0.85 * smoothstep(0.40, 0.56, A.g * 0.5 + 0.5 * A.b) * smoothstep(0.8, 1.8, m.x);
@@ -213,8 +220,9 @@ vec3 groundSnow(vec3 c, int k, vec3 n, vec2 w, float px, vec4 m, vec4 o, vec3 A,
   }
   if (roadway(k)) c = mix(c, vec3(0.40, 0.41, 0.43), 0.30 * much * (1.0 - uFall) * smoothstep(0.40, 0.66, B.g * 0.6 + A.b * 0.4)); // salt
   if (k == 8) c = mix(c, vec3(dot(c, vec3(0.4))) * vec3(1.0, 0.93, 0.82), 0.6 * much);
-  float grain = deep ? (B.b - 0.5) * 0.50 + (B.a - 0.5) * 0.30 + ((F.b - 0.5) * 0.55 + (F.a - 0.5) * 0.55) * fine + (A.b - 0.5) * 0.45 : (B.b - 0.5) * 0.34 + (B.a - 0.5) * 0.16 * mid;
-  float on = up * smoothstep(0.34, 0.66, q.x + grain * smoothstep(1.35, 0.85, q.x));
+  float grain = deep ? (B.b - 0.5) * 0.50 + (B.a - 0.5) * 0.30 + ((F.b - 0.5) * 0.55 + (F.a - 0.5) * 0.55) * fine + (A.b - 0.5) * 0.45 : (B.b - 0.5) * 0.34 + (B.a - 0.5) * 0.16 * mid + (roadway(k) ? ((F.g - 0.5) * 0.14 + (F.a - 0.5) * 0.14) * mid : 0.0);
+  float edge_ = roadway(k) ? 0.16 - 0.05 * mid : 0.16; // slush breaks in clumps, one sees it at one's feet
+  float on = up * smoothstep(0.50 - edge_, 0.50 + edge_, q.x + grain * smoothstep(1.35, 0.85, q.x));
   if (on <= 0.0) return c;
   vec3 snow = mix(SNOW, vec3(0.40, 0.39, 0.39), q.y * (0.55 + 0.9 * B.g) * (1.0 - 0.5 * uFall));
   if (deep) {

@@ -6,8 +6,8 @@ import type { Puppet } from '../../anim/puppet';
 import { COATS, SHADE, SKINNED } from './shader';
 
 /** What an animal says of itself besides its bones. The names are places in the list. */
-export const NUMS = 11;
-export const X = 0, Y = 1, Z = 2, /** 0 faces north, positive turns left. */ YAW = 3, /** For whoever clings to a trunk: the whole body turned. */ PITCH = 4, ROLL = 5, SIZE = 6, LOOK = 7, WHO = 8, /** Wings folded 0, spread 1, and the tail. */ OPEN = 9, FAN = 10;
+export const NUMS = 13;
+export const X = 0, Y = 1, Z = 2, /** 0 faces north, positive turns left. */ YAW = 3, /** For whoever clings to a trunk: the whole body turned. */ PITCH = 4, ROLL = 5, SIZE = 6, LOOK = 7, WHO = 8, /** Wings folded 0, spread 1, and the tail. */ OPEN = 9, FAN = 10, /** A coat on a dog: 0 none, else which one, and how high its hips are where it was drawn. */ DRESS = 11, HIPS = 12;
 
 /** One look: the body at rest and with its wings spread, close up and from afar. All looks of a plan have the same structure. */
 export interface Look { near: [Model, Model]; far: [Model, Model] }
@@ -50,9 +50,9 @@ class Skins {
 
 function material(name: string, tex: THREE.DataTexture, bones: THREE.DataTexture, tail: number) {
   return lambert({
-    name, uniforms: { uSkin: { value: tex }, uBones: { value: bones }, uTail: { value: tail } }, vHead: `varying vec3 vCol, vOP; varying vec2 vMk; flat varying float vCoat, vWho;\n${SKINNED}`,
-    vNormal: 'pose();\nvec3 objectNormal = nv;', vBegin: 'transformed = pv; vCol = cv; vOP = ov; vMk = mv; vCoat = kv; vWho = g1.z;',
-    fHead: COATS, color: 'vec3 c = vCol;\ncoat(c, glow, int(vCoat + 0.5), n, V);\ndiffuseColor.rgb = weathered(c, n, w, 0.1);',
+    name, uniforms: { uSkin: { value: tex }, uBones: { value: bones }, uTail: { value: tail } }, vHead: `varying vec3 vCol, vOP; varying vec2 vMk; varying float vOn; flat varying float vCoat, vWho; flat varying vec2 vDress;\n${SKINNED}`,
+    vNormal: 'pose();\nvec3 objectNormal = nv;', vBegin: 'transformed = pv; vCol = cv; vOP = ov; vMk = mv; vCoat = kv; vWho = g1.z; vOn = on; vDress = g2.yz;',
+    fHead: COATS, color: 'vec3 c = vCol;\ncoat(c, glow, int(vCoat + 0.5), n, V);\nif (vDress.x > 0.5) dress(c, n);\ndiffuseColor.rgb = weathered(c, n, w, 0.1);',
   });
 }
 
@@ -80,7 +80,7 @@ class Sheet {
     this.mesh.visible = false;
   }
 
-  put(p: Float32Array, row: number, size: number) { if (this.n >= this.max) return; const o = this.n++ * EACH, D = this.data; D[o] = p[X]; D[o + 1] = p[Y]; D[o + 2] = p[Z]; D[o + 3] = size; D[o + 4] = p[LOOK]; D[o + 5] = row; D[o + 6] = p[WHO]; D[o + 7] = p[OPEN]; D[o + 8] = p[FAN]; }
+  put(p: Float32Array, row: number, size: number) { if (this.n >= this.max) return; const o = this.n++ * EACH, D = this.data; D[o] = p[X]; D[o + 1] = p[Y]; D[o + 2] = p[Z]; D[o + 3] = size; D[o + 4] = p[LOOK]; D[o + 5] = row; D[o + 6] = p[WHO]; D[o + 7] = p[OPEN]; D[o + 8] = p[FAN]; D[o + 9] = p[DRESS]; D[o + 10] = p[HIPS]; }
 
   end() {
     (this.mesh.geometry as THREE.InstancedBufferGeometry).instanceCount = this.n;

@@ -27,7 +27,7 @@ export const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
 
 /** What the motions have to know about a bird: measures of the resting body in metres, angles in radians. */
 export interface Build {
-  /** Water line, back or head for the shadow, half length, half width. */ water: number; tall: number; long: number; wide: number;
+  /** Water line, back or head for the shadow, half length, half width, half a wingspan. */ water: number; tall: number; long: number; wide: number; span: number;
   /** Speed in the air and on foot. */ fly: number; walk: number;
   /** Everything else about how it moves: see fowl.ts. */ how: Partial<FowlManner>;
   /** Grazes instead of pecking. */ grazes?: boolean;
@@ -57,7 +57,7 @@ export class Bird {
   /** Which way it tucks its head. */ readonly side = Math.random() < 0.5 ? 1 : -1;
   size: number;
 
-  constructor(readonly k: Build, look: number, size = 1) { const m = fowlManner(k.how); this.body = new Fowl(lookOf(look).bones as FowlBones, m, size); this.p[SIZE] = this.size = size; this.p[7] = look; this.p[8] = Math.random(); }
+  constructor(readonly k: Build, look: number, size = 1) { const m = fowlManner(k.how); this.body = new Fowl(lookOf(look).bones as FowlBones, m, size); this.body.span = k.span * size; this.p[SIZE] = this.size = size; this.p[7] = look; this.p[8] = Math.random(); }
 
   get x() { return this.p[X]; } get y() { return this.p[Y]; } get z() { return this.p[Z]; } get yaw() { return this.p[YAW]; }
   put(x: number, y: number, z: number, yaw = this.yaw) { const p = this.p; p[X] = x; p[Y] = y; p[Z] = z; p[YAW] = yaw; }
@@ -96,10 +96,10 @@ export class Bird {
 export interface Frame {
   tall: number; long: number; wide: number; walk: number; run: number;
   /** The point it is held by when it clings to something steep. */ pin: [number, number];
-  /** A dog or something like it: how it sits, lies and scratches. */ hound?: boolean;
+  /** A dog or something like it: how it sits, lies and scratches. */ hound?: boolean; /** Sits straight up, its tail round its feet. */ neat?: boolean;
   how: Partial<Manner>;
 }
-export type Mood = 'stand' | 'sit' | 'eat' | 'dig' | 'low' | 'look' | 'freeze' | 'scratch' | 'lie' | 'sleep';
+export type Mood = 'stand' | 'sit' | 'eat' | 'dig' | 'low' | 'look' | 'freeze' | 'scratch' | 'lie' | 'sleep' | /** asleep flat on one side */ 'side' | /** asleep in a ring, nose to tail */ 'curl';
 
 /** One four-legged animal. */
 export class Critter {
@@ -136,17 +136,19 @@ export class Critter {
     this.due = 0;
     const jerk = this.flick > 0 ? Math.sin(this.flick * 26) * this.flick : 0, w: Partial<Stance> = { tail: 1.0 * this.tail + 0.25 * jerk * this.tail, curl: this.tail * (-0.12 + 0.25 * jerk), ess: 0.38 * this.tail }, m = this.pace > 0.05 ? 'stand' : this.mood, run = clamp(this.pace / k.run, 0, 1);
     if (this.pace > 0.05) { w.tail = this.tail * lerp(0.75, 0.12, run); w.curl = this.tail * -0.05; } else if (m === 'sit' || m === 'eat') { // on its haunches, tail along the back
-      if (k.hound || T > 0.3) Object.assign(w, { hip: 0.75, seat: 1, th: 1, sho: 0.04, bx: -0.12, neck: 0.45, tail: 0.35 }); // a coyote sits like a dog
+      if (k.neat) Object.assign(w, { hip: 0.80, seat: 1, th: 1, sho: -0.02, bx: -0.05, ff: -0.10, neck: 0.42, tail: -0.05, tyaw: -0.75 * this.paw }); // a cat: forefeet close to the hind ones, tail laid round them
+      else if (k.hound || T > 0.3) Object.assign(w, { hip: 0.75, seat: 1, th: 1, sho: 0.04, bx: -0.12, neck: 0.45, tail: 0.35 }); // a coyote sits like a dog
       else {
         Object.assign(w, { hip: 0.75, seat: 1, th: 1, pitch: squirrel ? 0.70 : 0.42, bx: -0.12, neck: -0.20, head: m === 'eat' ? -0.22 : 0.04, tail: squirrel ? 1.25 + 0.15 * jerk : 0.1, curl: squirrel ? 0.02 - 0.25 * jerk : 0, ess: squirrel ? 0.62 : 0, hr: 1, hl: 1, hx: 0.60, hy: -0.28, hz: 0.10 });
         if (m === 'eat') { const n = Math.sin(t * 27) * (Math.sin(t * 2.1) > -0.4 ? 1 : 0); w.mr = w.ml = 1; w.head! += 0.05 * n; w.jaw = 0.1 + 0.08 * n; }
       }
-    } else if (m === 'dig') { const n = Math.sin(t * 17) * (Math.sin(t * 1.7) > -0.5 ? 1 : 0); Object.assign(w, { dip: 1, mouth: 0.04, head: -0.75, sho: 0.3, hr: 0.7, hl: 0.7, hx: 0.42 + 0.16 * n, hy: -0.62, hz: 0.1 }); w.hx = 0.42 + 0.16 * n; } else if (m === 'low') Object.assign(w, { dip: 1, mouth: 0.05 + 0.03 * Math.sin(t * 9), head: -0.5 + 0.06 * Math.sin(t * 9), hyaw: 0.3 * Math.sin(t * 0.8), sho: 0.08, hip: T < 0.2 ? 0.12 : 0, ears: 0.1, jaw: 0.05 + 0.05 * Math.sin(t * 16) }); else if (m === 'look') Object.assign(w, { neck: 0.22, head: 0.03, sho: -0.05 }); else if (m === 'freeze') Object.assign(w, { neck: 0.08, sho: squirrel ? -0.12 : 0, hip: squirrel ? 0 : 0.22, tail: squirrel ? 1.0 + 0.5 * jerk : 0 }); else if (m === 'lie') Object.assign(w, { hip: 1, sho: 0.85, tf: 1, th: 1 }); else if (m === 'sleep') Object.assign(w, k.hound ? { hip: 1, sho: 1, tf: 1, th: 1, roll: 0.14, dip: 1, mouth: 0.05, head: -0.1, nyaw: 0.4, tail: 0.15 } : T < 0.2 ? { hip: 1, sho: 0.9, tf: 1, th: 1, neck: -0.35, head: -0.15, ears: -0.9 } : { hip: 1, sho: 1, tf: 1, th: 1, roll: 0.15, neck: -0.6, nyaw: 1.4, hyaw: 0.5 });
+    } else if (m === 'dig') { const n = Math.sin(t * 17) * (Math.sin(t * 1.7) > -0.5 ? 1 : 0); Object.assign(w, { dip: 1, mouth: 0.04, head: -0.75, sho: 0.3, hr: 0.7, hl: 0.7, hx: 0.42 + 0.16 * n, hy: -0.62, hz: 0.1 }); w.hx = 0.42 + 0.16 * n; } else if (m === 'low') Object.assign(w, { dip: 1, mouth: 0.05 + 0.03 * Math.sin(t * 9), head: -0.5 + 0.06 * Math.sin(t * 9), hyaw: 0.3 * Math.sin(t * 0.8), sho: 0.08, hip: T < 0.2 ? 0.12 : 0, ears: 0.1, jaw: 0.05 + 0.05 * Math.sin(t * 16) }); else if (m === 'look') Object.assign(w, { neck: 0.22, head: 0.03, sho: -0.05 }); else if (m === 'freeze') Object.assign(w, { neck: 0.08, sho: squirrel ? -0.12 : 0, hip: squirrel ? 0 : 0.22, tail: squirrel ? 1.0 + 0.5 * jerk : 0 }); else if (m === 'lie') Object.assign(w, { hip: 1, sho: 0.85, tf: 1, th: 1 }); else if (m === 'sleep') Object.assign(w, k.hound ? { hip: 1, sho: 1, tf: 1, th: 1, roll: 0.14, dip: 1, mouth: 0.05, head: -0.1, nyaw: 0.4, tail: 0.1 - (k.how.tail ?? 0) } : T < 0.2 ? { hip: 1, sho: 0.9, tf: 1, th: 1, neck: -0.35, head: -0.15, ears: -0.9 } : { hip: 1, sho: 1, tf: 1, th: 1, roll: 0.15, neck: -0.6, nyaw: 1.4, hyaw: 0.5 });
+    else if (m === 'side') Object.assign(w, { hip: 1, sho: 1, tf: 1, th: 1, flat: this.paw, tail: -(k.how.tail ?? 0) }); else if (m === 'curl') Object.assign(w, { hip: 1, sho: 1, tf: 1, th: 1, roll: 0.22 * -this.paw, ring: this.paw, dip: 1, mouth: 0.06, head: -0.12, nyaw: 1.25 * this.paw, hyaw: 0.55 * this.paw, tail: -0.1 - (k.how.tail ?? 0), tyaw: -0.9 * this.paw });
     else if (m === 'scratch') Object.assign(w, { hip: 0.75, seat: 1, th: 1, sho: 0.06, bx: -0.12, tail: 0.35, roll: -0.10 * this.paw, kick: this.paw, neck: -0.10, head: -0.15, hyaw: -0.45 * this.paw, beat: 0.055 * Math.sin(t * 52) });
     else if (m === 'stand' && T < 0.2 && !squirrel) Object.assign(w, { hip: 0.16, sho: 0.05 }); // a loaf rather than a table
     if (this.steep) Object.assign(w, { hip: 0.62, sho: 0.62, wide: 0.9, neck: Math.abs(turnBy(0, p[ROLL])) > 2 ? -0.1 : -0.55, head: 0.15, tail: 0.1 + 0.25 * this.tail * (1 - run), curl: 0, ess: 0.25 }); // flat on the bark, arms wide, the tail along the trunk; head down it looks out
     if (this.also) Object.assign(w, this.also);
-    b.want = w; b.rate = 7; b.rests = m === 'sleep'; b.eyeUp = this.up; b.eye = this.mind === null || m === 'eat' || m === 'dig' || m === 'low' ? null : turnBy(this.yaw, this.mind);
+    b.want = w; b.rate = 7; b.rests = m === 'sleep' || m === 'side' || m === 'curl'; b.eyeUp = this.up; b.eye = this.mind === null || m === 'eat' || m === 'dig' || m === 'low' ? null : turnBy(this.yaw, this.mind);
     const lean = Math.abs(p[PITCH]) + Math.abs(turnBy(0, p[ROLL]));
     // On a trunk it runs along the bark, which is a ground of its own.
     const a = this.yaw + Math.PI / 2, ground = under(this, this.y, foot); if (this.steep !== this.held) { this.held = this.steep; if (this.steep) b.jump(this.way, 0, 0, 0); else b.jump(this.x, this.y, this.z, a, ground); }
