@@ -237,6 +237,8 @@ export class Mover {
   /** Arms out after a landing; which foot comes first in this jump, how far before the other it comes down, and which of the ways to jump it is. */
   private arms0 = 0; /** One hand goes toward the ground after a deep fall. */ private prop0 = 0; private lead2: 0 | 1 = 0; private apart = 0; private leapKind = 0;
   private lurch = 0; private reel = 0;
+  /** Seconds since a hand left the place behind the back: it goes round the hip, not through it. */
+  private readonly round: [number, number] = [9, 9];
   /** Is a move being played? */
   get playing(): Motion | null { return this.act && !this.act.own ? this.act.m : null; }
   /** And how many seconds of it have gone by. */
@@ -536,6 +538,7 @@ export class Mover {
         const at = (F: Foot) => (F.T ? F.t / F.T : F.way), k = at(R) > at(L) ? 0 : 1, F = this.feet[k], left = F.T ? F.T - F.t : 0.05;
         this.phase = (o[k * 2] - min(0.2, (left * max(v, 1)) / (this.mix.stride * this.gain)) + 1) % 1;
       } else this.phase = (u0 + L0 * (S.down && abs(x) > 0.06 && this.haltT < 0.4 ? clamp((a - x) / max(0.05, a - b), 0.03, 0.8) : this.running ? 0.42 : 0.5)) % 1;
+      for (let i = 0; i < 2; i++) { const p = this.body.p, o = (i ? B.handL : B.handR) * 3, h = B.hips * 3; if (p[o] - p[h] < -0.07 && abs(p[o + 2] - p[h + 2]) < 0.19 && p[o + 1] > p[h + 1] - 0.1) this.round[i] = 0; }
       this.feet[free].first = R.down && L.down && !this.running; this.feet[stand].first = false;
       this.squatV -= 0.05 * min(12, abs(this.af) + abs(this.as)); // whoever sets off gives in the knees first, and the leg that pushes is not a stick
       this.keep(0.4, 15);
@@ -684,11 +687,11 @@ export class Mover {
     }
     // The arms swing less when the steps are short, and as much as this person likes.
     { const k = this.running ? 1 + 0.35 * w[WAY.swing] : (1 + w[WAY.swing]) * (0.45 + 0.55 * x); if (abs(k - 1) > (this.running ? 0.08 : 0.03)) this.arms(k); }
-    { // The recordings keep the trunk as still as a board, and one sees them from behind all day: shoulders that turn against the hips and dip toward the leg that carries, hips that go over to it. A sprint has enough of its own.
-      const jog = this.running ? 1 - ease(v, 5, 8.6) : 0, walk = this.running ? 0 : x * (this.back ? 0.5 : 1) * (style.walk.length > 1 ? 1 : 0.4), /* a walk with a recording of its own has more of it */ s = s1, much = this.much;
-      const yaw = -(0.12 * jog + 0.075 * walk) * c * much, dip = (0.075 * jog + 0.04 * walk) * s * much;
+    { // The recordings keep the trunk as still as a board, and one sees them from behind all day: shoulders that turn against the hips and dip toward the leg that carries, hips that go over to it. A sprint keeps its head still and has less of it.
+      const jog = this.running ? 1 - ease(v, 5, 8.6) : 0, dash = this.running ? 1 - jog : 0, walk = this.running ? 0 : x * (this.back ? 0.5 : 1) * (style.walk.length > 1 ? 1 : 0.4), /* a walk with a recording of its own has more of it */ s = s1, much = this.much;
+      const yaw = -(0.12 * jog + 0.15 * dash + 0.075 * walk) * c * much, dip = (0.075 * jog + 0.045 * dash + 0.04 * walk) * s * much;
       H[2] += (0.017 * jog + 0.006 * walk) * s * much;
-      if (jog + walk > 0) { sway3(q, B.spine * 4, dip * 0.45, yaw * 0.4, 0); sway3(q, B.chest * 4, dip * 0.55, yaw * 0.6, 0); sway3(q, B.neck * 4, -dip * 0.7, -yaw * 0.75, 0); }
+      if (jog + walk + dash > 0) { sway3(q, B.spine * 4, dip * 0.45, yaw * 0.4, 0); sway3(q, B.chest * 4, dip * 0.55, yaw * 0.6, 0); sway3(q, B.neck * 4, -dip * 0.7, -yaw * 0.75, 0); }
       if (jog) for (let i = 0, m = -1; i < 2; i++, m = 1) { const u = (i ? B.upperL : B.upperR) * 4; sway3(q, u, m * 0.1 * jog, m * 0.2 * jog, (0.03 + 0.17 * m * c) * jog); after(q, u + 4, 2, (-0.32 + 0.14 * m * c) * jog); } // elbows off the ribs, and hands that swing instead of being carried before the chest
       else if (walk) for (let i = 0, m = -1; i < 2; i++, m = 1) { const f = 0.5 + 0.5 * m * c; if (f > 0.05) sway3(q, (i ? B.upperL : B.upperR) * 4, m * 0.05 * f * walk, m * 0.36 * f * walk, 0); } // the hand that comes forward passes beside the thigh, not in front of the belly
     }
@@ -1135,6 +1138,7 @@ export class Mover {
         if (k > 0.004) limb(q, u / 4, -0.36, i ? -0.16 : 0.16, 1.02, i ? -1 : 1, k);
       }
     }
+    for (let i = 0; i < 2; i++) if (this.round[i] < ROUND) { this.round[i] += dt; before(q, (i ? B.upperL : B.upperR) * 4, 0, (i ? 0.72 : -0.72) * sin(PI * sqrt(min(1, this.round[i] / ROUND)))); }
     if (abs(this.hang) + lax > 0.002) for (let k = 0; k < 2; k++) { before(q, (k ? B.upperL : B.upperR) * 4, 2, this.hang - 0.1 * lax); if (this.hang > 0.002) after(q, (k ? B.foreL : B.foreR) * 4, 2, this.hang * 0.4); }
     // Breathing, deeper after running.
     this.breath += dt * (1.5 + this.work * 2.6);
@@ -1305,6 +1309,8 @@ const turnAt = (r: Float64Array, at: number) => { spin(V3, 0, r, at + 4, 0, 0, 1
 const LEAD = 1;
 /** How fast the game brings speeds to what the keys say, a second (`src/player/player.ts`). */
 const EASE = 14;
+/** Seconds that an arm takes to come round the hip. */
+const ROUND = 0.3;
 /** Seconds of a step that has to be taken again. */
 const AGAIN = 0.19;
 /** Samples of the ground along a foot: from `AT0` behind the ankle every `GAP`; the heel is number `HEEL0`, the sole seven of them long. */
