@@ -30,7 +30,7 @@ New houses have a grid of dark metal down to the ground, piers of brick, letters
 
 ## Numbers
 
-- Ten streets of `streets10.txt`: at most 1,000 triangles more (0.1 %) and one draw call more on one street.
+- Ten streets of `streets10.txt`: at most 1,000 triangles more (0.1 %) and one draw call more on one street. The ten shop streets of the picture, against the common branch at b9a2f82a: at most 1,000 triangles more, no draw call.
 - The program for shops takes 4.6 instead of 3.9 seconds to compile in the software renderer here, the one for phones no longer than before (three runs each, while suites ran).
 - The picture of names has 32 rows instead of 25: 4 MB instead of 3.2 on the graphics chip, phones too.
 
