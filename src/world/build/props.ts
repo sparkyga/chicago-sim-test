@@ -1,15 +1,17 @@
 import type { Pack } from '../format';
 import { CURB_H } from '../classes';
 import { inRing } from '../collision';
+import { packIndex, u32 } from './mesh';
 import type { HeightGrid } from './ground';
+import { POLE, drawPole, dressBacks, hangWires, tall, type Layers, type Poles } from './alleys';
 import { houseTrim } from './houseTrim';
 import { Shape, type ShapeGeo } from './shape';
 
-export const P = { LAMP: 0, SIGNAL: 1, STOP: 2, BENCH: 3, BUS: 4, HYDRANT: 5, DIVVY: 6, BIKERACK: 7, BIN: 8, COLUMN: 9, SHELTER: 10, FLAG: 11, BUOY: 12, PIER: 13, MAILBOX: 14 } as const;
+export const P = { LAMP: 0, SIGNAL: 1, STOP: 2, BENCH: 3, BUS: 4, HYDRANT: 5, DIVVY: 6, BIKERACK: 7, BIN: 8, COLUMN: 9, SHELTER: 10, FLAG: 11, BUOY: 12, PIER: 13, MAILBOX: 14, POLE } as const;
 const STEEL = 0x77716a, DARK = 0x3f4645, WOOD = 0x9a7754, TIE = 0x6a5a4c, RAIL = 0x9c9791, GIRDER = 0x857a69;
 
 /** With where the corners of every piece of street furniture and of what belongs to every house begin, and where the last one ends. */
-export interface PropGeo extends ShapeGeo { items: Uint32Array; houses: Uint32Array }
+export interface PropGeo extends ShapeGeo { items: Uint32Array; houses: Uint32Array; /** The index begins with so many numbers that are only for a block far away, and ends with so many only for one close by. */ far: number; near: number }
 
 /** Things near the ground that stop a walker: x, z, radius, bottom, top. */
 export type Posts = number[];
@@ -18,13 +20,15 @@ export type Posts = number[];
  *  the metres one walks straight out of every door, of houses and of shops; `pads` the floors of porches: x, z, angle, from and to along it, from
  *  and to beside it, bottom and top. */
 export function buildProps(p: Pack, size: number, H: HeightGrid, posts: Posts, steps: number[], doors: number[] = [], pads: number[] = []): PropGeo {
-  const a = p.a, S = new Shape(), items = new Uint32Array((a.px?.length ?? 0) + 1), houses = new Uint32Array((a.bstyle?.length ?? 0) + 1);
+  const a = p.a, S = new Shape(), L = { far: u32(1000), main: S.idx, near: u32(4000) }, items = new Uint32Array((a.px?.length ?? 0) + 1), houses = new Uint32Array((a.bstyle?.length ?? 0) + 1);
   S.twoSided = true;
-  if (a.px) furniture(a, size, H, S, posts, items);
+  if (a.px) furniture(a, size, H, S, posts, items, L);
   if (a.txy) tracks(a, size, S, H);
   if (a.dek) railings(a, size, S);
   if (a.bstyle) houseTrim(a, size, S, H, posts, steps, doors, pads, houses);
-  return { ...S.done(), items, houses };
+  hangWires(a, size, S, H, L); dressBacks(a, size, S, H, posts, L);
+  const idx = new Uint32Array(L.far.n + L.main.n + L.near.n); idx.set(L.far.done()); idx.set(L.main.done(), L.far.n); idx.set(L.near.done(), L.far.n + L.main.n);
+  return { ...S.done(), idx: packIndex(idx, S.v), items, houses, far: L.far.n, near: L.near.n };
 }
 
 /** The four letters on a stop sign as bars: middle to the right and up, half width and half height. */
@@ -33,7 +37,7 @@ const STOP_BARS: number[][] = [[0, [[0, 0.1, 0.055, 0.018], [0, 0, 0.055, 0.018]
 /** Variants of lamps: a short and a tall one, an arm on top of a signal mast, and the tall one with two arms in the middle of an expressway. */
 export const LAMPS: [number, number, number][] = [[0, 7.4, 1.6], [0, 9.2, 2.4], [6.2, 8.9, 2.2], [0.8, 12.5, 3]];
 
-function furniture(a: Pack['a'], size: number, H: HeightGrid, S: Shape, posts: Posts, items: Uint32Array) {
+function furniture(a: Pack['a'], size: number, H: HeightGrid, S: Shape, posts: Posts, items: Uint32Array, L: Layers) {
   const q = size / 65535, cls = a.cls as Uint8Array | undefined, low = (x: number, z: number) => { const c = cls?.[Math.min(511, Math.floor(z * 2)) * 512 + Math.min(511, Math.floor(x * 2))] ?? 0; return c === 1 || c === 2; };
   for (let i = 0; i < a.px.length; i++) {
     items[i] = S.v;
@@ -78,7 +82,7 @@ function furniture(a: Pack['a'], size: number, H: HeightGrid, S: Shape, posts: P
         S.cyl(0, 0, 0, 3.16, 0.035, 0.035, 4, 0x9aa09f, 0, false); // up to the names of the streets
         S.disc(0.05, 2.25, 0, 0.42, 8, 0xf3f1ea, 0, 1, Math.PI / 8);
         S.disc(0.06, 2.25, 0, 0.385, 8, 0xc01722, 0, 1, Math.PI / 8);
-        STOP_BARS.forEach(([u, v, hu, hv]) => S.quad([0.064, 2.25 + v - hv, -u + hu], [0.064, 2.25 + v - hv, -u - hu], [0.064, 2.25 + v + hv, -u - hu], [0.064, 2.25 + v + hv, -u + hu], 0xf6f4ee));
+        S.idx = L.near; STOP_BARS.forEach(([u, v, hu, hv]) => S.quad([0.064, 2.25 + v - hv, -u + hu], [0.064, 2.25 + v - hv, -u - hu], [0.064, 2.25 + v + hv, -u - hu], [0.064, 2.25 + v + hv, -u + hu], 0xf6f4ee)); S.idx = L.main;
         S.disc(0.03, 2.25, 0, 0.42, 8, 0x9ba09f, 0, -1, Math.PI / 8);
         break;
       case P.BENCH: drawBench(S); for (const k of [-0.55, 0, 0.55]) solid(0, k, 0.24, 0.48); break;
@@ -105,10 +109,11 @@ function furniture(a: Pack['a'], size: number, H: HeightGrid, S: Shape, posts: P
         }
         break;
       case P.HYDRANT:
+        S.idx = L.near;
         S.cyl(0, 0, 0, 0.55, 0.13, 0.12, 7, 0xb3372b);
         S.cyl(0, 0, 0.55, 0.72, 0.13, 0.03, 7, 0xb3372b);
         S.cyl(0, 0, 0, 0.07, 0.19, 0.19, 7, 0x8f2c23);
-        S.box(0, 0.42, 0, 0.16, 0.14, 0.42, 0xd9d4c8);
+        S.box(0, 0.42, 0, 0.16, 0.14, 0.42, 0xd9d4c8); S.idx = L.main;
         solid(0, 0, 0.16, 0.72);
         break;
       case P.DIVVY: {
@@ -118,7 +123,7 @@ function furniture(a: Pack['a'], size: number, H: HeightGrid, S: Shape, posts: P
         for (let k = 0; k < n; k++) {
           const w = (k - (n - 1) / 2) * 0.9;
           S.box(-0.3, 0.45, w, 0.16, 0.8, 0.14, 0x4b5154, 0, 'b');
-          if ((k * 7 + i) % 4) { bike(S, 0.55, w); solid(0.55, w, 0.3, 1); }
+          if ((k * 7 + i) % 4) { S.idx = L.near; bike(S, 0.55, w); S.idx = L.main; solid(0.55, w, 0.3, 1); }
         }
         S.box(-0.2, 1.2, (n / 2) * 0.9 + 0.5, 0.4, 2.4, 0.6, 0x41b6e6, 0, 'b');
         solid(-0.2, (n / 2) * 0.9 + 0.5, 0.32, 2.4);
@@ -127,7 +132,7 @@ function furniture(a: Pack['a'], size: number, H: HeightGrid, S: Shape, posts: P
       }
       case P.BIKERACK:
         S.beam([0, 0, -0.35], [0, 0.85, -0.3], 0.05, 0x55595a); S.beam([0, 0.85, -0.3], [0, 0.85, 0.3], 0.05, 0x55595a); S.beam([0, 0.85, 0.3], [0, 0, 0.35], 0.05, 0x55595a);
-        if (i % 5 < 2) { S.at(x + sn * 0.05 + 0.12 * cs, y - 0.02, z + cs * 0.05 - 0.12 * sn, ang + Math.PI / 2); bike(S, 0, 0, [0x7d3b34, 0x3f5d4a, 0x2d3a55, 0x9a8a55, 0x55595a][(i * 7) % 5]); }
+        if (i % 5 < 2) { S.idx = L.near; S.at(x + sn * 0.05 + 0.12 * cs, y - 0.02, z + cs * 0.05 - 0.12 * sn, ang + Math.PI / 2); bike(S, 0, 0, [0x7d3b34, 0x3f5d4a, 0x2d3a55, 0x9a8a55, 0x55595a][(i * 7) % 5]); S.idx = L.main; }
         solid(0, 0, 0.3, 0.9);
         break;
       case P.BIN: S.cyl(0, 0, 0, 0.95, 0.28, 0.32, 8, 0x37423d); S.cyl(0, 0, 0.9, 1.0, 0.33, 0.33, 8, 0x2a332f); solid(0, 0, 0.32, 1); break;
@@ -141,6 +146,7 @@ function furniture(a: Pack['a'], size: number, H: HeightGrid, S: Shape, posts: P
         S.box(0, 0.15, 0, 0.7, 0.3, 0.7, 0xb0aaa0, 0, 'b');
         posts.push(x, z, 0.3, y, y + v / 10);
         break;
+      case P.POLE: { const id = (a as unknown as { poles: Poles }).poles.who.get(a.px[i] * 65536 + a.py[i]) ?? i; drawPole(S, v, id, L); posts.push(x, z, 0.17, y, y + tall(id)); break; }
       case P.PIER:
         S.cyl(0, 0, -0.3, v / 10 + 0.4, 0.5, 0.5, 9, 0xb9b4a9, 0, false);
         posts.push(x, z, 0.52, y, y + v / 10);
