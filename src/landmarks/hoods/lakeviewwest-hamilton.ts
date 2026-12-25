@@ -56,7 +56,7 @@ function school(k: Kit) {
 function yard(k: Kit) {
   const Q = Math.PI / 2, p = k.wall(-1715.9, -2813.4, -1708.5, -2813.5); P.portal(p, { doors: 1, w: 2, h: 2.7, name: 'HAMILTON SCHOOL', trim: P.SAND, arch: 'round', columns: true, steps: 0.6 });
   for (const [a, b, c, d] of [[-1686.2, -2822.7, -1686.3, -2828.1], [-1738.5, -2827, -1738.4, -2821.6]]) P.portal(k.wall(a, b, c, d), { doors: 1, w: 1.7, arch: 'round', trim: P.SAND, steps: 0.5 });
-  P.flagpole(k.at(-1690.5, -2806.2), { flag: 'us' }); P.schoolSign(k.at(-1683.5, -2805.6, -Q), { name: 'HAMILTON', lines: ['ELEMENTARY SCHOOL', '1650 W CORNELIA'] });
+  P.flagpole(k.at(-1690.5, -2806.2), { flag: 'us' }); P.lampSign(k.at(-1683.5, -2805.6, -Q), { name: 'HAMILTON SCHOOL', lines: ['CHESS CLUB TUESDAY', 'LIBRARY OPEN TILL 5'], css: '#1f3f73' }); // the lit sign of May 2026
   P.playground(k.at(-1677.2, -2834.2, Q), { size: 1, w: 10.6, d: 10.6, seed: 2 }); P.playground(k.at(-1677.4, -2815.8, Q), { size: 1, w: 13.4, d: 12.4, seed: 4 }); P.bench(k.at(-1685.2, -2816, 0)); P.bikeRack(k.at(-1722.5, -2806.8, -Q));
   P.ironFence(k, [[-1672.2, -2805.2], [-1673.3, -2868.4]], { gates: [[-1672.5, -2826], [-1673, -2848]] }); P.ironFence(k, [[-1751.6, -2806], [-1752.4, -2868]], { gates: [[-1752, -2826]] });
 }
