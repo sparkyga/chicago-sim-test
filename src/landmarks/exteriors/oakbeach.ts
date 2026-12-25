@@ -95,7 +95,7 @@ export function cafe(k: Kit) {
   for (const [x, z] of [[0, 0], [0, -W], [L, 0], [L, -W], [0, -5.4], [0, -1.7]]) D.box(x, E / 2 - 0.3, z, 0.16, E + 0.6, 0.16, TEAL, 0, 'tb');
   // The gable, its round sign, the roof with ribs.
   for (const x of [0, L]) { const s = x ? 1 : -1; D.quad([x, E, 0], [x, E, -W], [x, R - 0.1, -W / 2], [x, R - 0.1, -W / 2], WHITE, 0, true); for (const e of [1, -1]) D.beam([x + s * 0.32, E - 0.18, -W / 2 + e * (W / 2 + 0.42)], [x + s * 0.32, R + 0.02, -W / 2], 0.19, TEAL); D.box(x + s * 0.03, E, -W / 2, 0.08, 0.14, W, TEAL); }
-  p.board(1.15, 1.15, (c, w) => { c.fillStyle = '#e9c23f'; c.beginPath(); c.arc(w / 2, w / 2, w * 0.49, 0, 7); c.fill(); c.fillStyle = '#2f7f78'; c.beginPath(); c.arc(w / 2, w / 2, w * 0.45, 0, 7); c.fill(); write(c, 'OAK STREET', w / 2, w * 0.36, w * 0.66, w * 0.15, '#f7f4e8', { lit: true }); write(c, 'BEACH CAFE', w / 2, w * 0.55, w * 0.7, w * 0.16, '#f7f4e8', { lit: true }); c.strokeStyle = '#8fd0e0'; c.lineWidth = w * 0.03; for (const q of [0.7, 0.77]) { c.beginPath(); for (let v = 0; v <= 20; v++) c.lineTo(w * (0.28 + v * 0.022), w * q + Math.sin(v) * w * 0.016); c.stroke(); } }, -0.07, 3.36, -W / 2, { a: Math.PI, px: 200, cut: true });
+  p.board(1.15, 1.15, (c, w) => { c.fillStyle = '#e9c23f'; c.beginPath(); c.arc(w / 2, w / 2, w * 0.49, 0, 7); c.fill(); c.fillStyle = '#2f7f78'; c.beginPath(); c.arc(w / 2, w / 2, w * 0.45, 0, 7); c.fill(); write(c, 'WHISPERS', w / 2, w * 0.38, w * 0.7, w * 0.17, '#f7f4e8', { lit: true }); write(c, 'OAK STREET BEACH', w / 2, w * 0.56, w * 0.74, w * 0.1, '#f7f4e8', { lit: true }); c.strokeStyle = '#8fd0e0'; c.lineWidth = w * 0.03; for (const q of [0.7, 0.77]) { c.beginPath(); for (let v = 0; v <= 20; v++) c.lineTo(w * (0.28 + v * 0.022), w * q + Math.sin(v) * w * 0.016); c.stroke(); } }, -0.07, 3.36, -W / 2, { a: Math.PI, px: 200, cut: true });
   pitched(D, [-0.1, -W / 2], [L + 0.1, -W / 2], W / 2 + 0.05, E, R, CLOTH, 0, { wall: WHITE, over: 0.42 });
   for (let i = 0; i <= 8; i++) { const x = (L * i) / 8; for (const s of [1, -1]) D.beam([x, E - 0.12, -W / 2 + s * (W / 2 + 0.46)], [x, R + 0.05, -W / 2], 0.1, TEAL); } D.box(L / 2, R + 0.05, -W / 2, L + 0.9, 0.1, 0.24, TEAL); for (const s of [1, -1]) D.box(L / 2, E - 0.17, -W / 2 + s * (W / 2 + 0.47), L + 0.8, 0.16, 0.07, TEAL);
   p.block([[0, -W], [L, -W], [L, 0], [0, 0]], -0.8, E); p.slopes([0, -W / 2], [L, -W / 2], W / 2, E, R);
@@ -114,7 +114,7 @@ export function cafe(k: Kit) {
   if (open) {
     D.quad([x0, 1.0, -4.6], [x1, 1.0, -4.6], [x1, E, -4.6], [x0, E, -4.6], 0x7a6a52, M.BOARDS, true); for (const x of [x0, x1]) D.quad([x, 1, -W], [x, 1, -4.6], [x, E, -4.6], [x, E, -W], WHITE, 0, true); D.quad([x0, 1.0, -W], [x1, 1.0, -W], [x1, 1.0, -4.6], [x0, 1.0, -4.6], DARK, 0, true);
     for (const y of [1.5, 1.95]) { D.box((x0 + x1) / 2, y, -4.75, x1 - x0 - 0.6, 0.05, 0.26, WOOD, M.BOARDS); for (let i = 0; i < 44; i++) { if ((i * 7 + y * 20) % 9 < 1) continue; const x = x0 + 0.6 + i * 0.335; D.box(x, y + 0.15, -4.75, 0.075, 0.24, 0.075, [0x3f8f5b, 0xd8a13a, 0x8fcbe8, 0xf4f1e8, 0xa23c1f, 0x6d4a86][(i * 5) % 6], M.GLOSS); } }
-    p.board(3, 0.5, (c, w, h) => { box(c, 0, 0, w, h, '#2f7f78'); write(c, 'OAK STREET BEACH CAFE', w / 2, h / 2, w * 0.92, h * 0.6, '#f7f4e8', { lit: true }); }, (x0 + x1) / 2, 2.44, -4.66, { a: Math.PI / 2, px: 90 });
+    p.board(3, 0.5, (c, w, h) => { box(c, 0, 0, w, h, '#2f7f78'); write(c, 'WHISPERS AT OAK STREET BEACH', w / 2, h / 2, w * 0.92, h * 0.6, '#f7f4e8', { lit: true }); }, (x0 + x1) / 2, 2.44, -4.66, { a: Math.PI / 2, px: 90 });
     for (let i = 0; i < 5; i++) D.ball(x0 + 1.6 + i * 3.2, 2.3, -6.2, 0.11, 0.1, 0.11, 7, 0xffe6b4, M.LAMP);
   } else for (let i = 0; i < n; i++) D.box(x0 + u * (i + 0.5), 1.85, -W + 0.02, u - 0.1, 1.55, 0.06, 0xd8d2c0, M.LOUVER);
   for (let i = 0; i <= n; i++) {
@@ -145,7 +145,7 @@ export function cafe(k: Kit) {
   // The fence, and a wooden gate toward the sand.
   rails(p, FENCE, [GATE, BACK]);
   const [gx, gz] = GATE, gg = p.under(gx, gz); for (const s of [1, -1]) { p.box(gx + s * 1.35, gg + 1.5, gz, 0.22, 3.2, 0.22, 0x8a6f4c, M.BOARDS, 'b'); D.beam([gx + s * 1.3, gg + 2.35, gz], [gx + s * 0.7, gg + 2.9, gz], 0.12, 0x8a6f4c, M.BOARDS); } D.box(gx, gg + 3.05, gz, 3.6, 0.24, 0.28, 0x8a6f4c, M.BOARDS); D.box(gx, gg + 2.62, gz, 2.5, 0.52, 0.06, 0x2f7f78);
-  p.board(2.4, 0.44, (c, w, h) => { box(c, 0, 0, w, h, '#2f7f78'); write(c, open ? 'OAK STREET BEACH CAFE' : 'BACK WHEN IT IS WARM', w / 2, h / 2, w * 0.92, h * 0.6, '#f7f4e8', { font: SERIF, weight: 700, lit: true }); }, gx, gg + 2.62, gz - 0.04, { a: Math.PI / 2, px: 110 });
+  p.board(2.4, 0.44, (c, w, h) => { box(c, 0, 0, w, h, '#2f7f78'); write(c, open ? 'WHISPERS AT OAK STREET BEACH' : 'BACK WHEN IT IS WARM', w / 2, h / 2, w * 0.92, h * 0.6, '#f7f4e8', { font: SERIF, weight: 700, lit: true }); }, gx, gg + 2.62, gz - 0.04, { a: Math.PI / 2, px: 110 });
 }
 
 /** What stands on and around the terrace from spring to autumn. */

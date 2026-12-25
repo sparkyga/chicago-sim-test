@@ -218,7 +218,7 @@ export function groundMaterial() {
         c *= 1.0 - 0.45 * pool * uWet;
       }
       diffuseColor.rgb = groundSnow(c, k, n, w, px, lies, wide, nA, nB, nF, hold, bump);`,
-    glow: 'totalEmissiveRadiance += lampLight(diffuseColor.rgb, w, max(vWP.y - 9.0, 0.0)) + shine + diffuseColor.rgb * SHOP * (shop * uNight * clamp(uLitP * 2.0, 0.2, 1.0) * (1.0 - gDry) * 1.30);',
+    glow: 'totalEmissiveRadiance += lampLight(diffuseColor.rgb, w, max(vWP.y - 9.0, 0.0)) + shine + diffuseColor.rgb * SHOP * (shop * uNight * clamp(uLitP * 2.0, 0.2, 1.0) * (1.0 - gDry) * 0.98);',
   });
 }
 
