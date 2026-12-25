@@ -21,7 +21,7 @@ export interface Grown {
   /** Balls around ground, water, walls, street furniture and snow: middle and radius, see mesh.ts. */
   balls?: (number[] | null)[];
   cover: Uint8Array | null; drift: DriftGeo | null; sprigs: SprigGeo | null;
-  /** `segs`: fences one cannot walk through, two ends, bottom, top. */
+  /** `segs`: fences one cannot walk through, two ends, bottom, top, and 1 if nobody sees through it. */
   yards: { geo: PlotGeo | null; segs: Float32Array };
 }
 

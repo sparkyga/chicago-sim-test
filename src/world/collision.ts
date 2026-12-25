@@ -66,7 +66,7 @@ export function stoop(x: number, z: number, a: number, g: number, h: number, n: 
 }
 
 /** Thin wall such as a railing. `shut` keeps people from climbing over it: for barriers one cannot see, and for what is closed on purpose. */
-export interface Seg { ax: number; az: number; bx: number; bz: number; y0: number; y1: number; minX: number; maxX: number; minZ: number; maxZ: number; shut?: boolean }
+export interface Seg { ax: number; az: number; bx: number; bz: number; y0: number; y1: number; minX: number; maxX: number; minZ: number; maxZ: number; shut?: boolean; /** Higher than a head and nothing to look through, such as boards: the third-person view does not go behind it. */ blind?: boolean }
 /** Pole, trunk or column. `soft`: one squeezes past it, see `closes`; found out when somebody touches it for the first time. */
 export interface Post { x: number; z: number; r: number; y0: number; y1: number; soft?: boolean }
 

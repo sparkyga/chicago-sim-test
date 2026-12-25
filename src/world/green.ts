@@ -2,7 +2,8 @@ import * as THREE from 'three';
 import { STOOP } from './collision';
 import { Grove } from '../render/grove';
 import { U, driftMaterial } from '../render/materials';
-import { LIMBED, T, own, speciesAt, variantOf } from '../render/species';
+import { LIMBED, T, kept, own, speciesAt, treeAt, trimmed, variantOf } from '../render/species';
+import { shopping } from './shopping';
 import { Sprigs } from '../render/sprigs';
 import { PATCH, within } from '../render/patch';
 import { Covers } from '../render/turf';
@@ -47,7 +48,7 @@ export class Green {
 
   /** Says of distant trees what they are: the species goes into the third number of each, and behind the point its own shade. */
   name(pos: Float32Array, dat: Float32Array, cx: number, cz: number) {
-    for (let i = 0; i * 4 < pos.length; i++) { const x = pos[i * 4] + cx, z = pos[i * 4 + 2] + cz, h = dat[i * 3], r = dat[i * 3 + 1]; dat[i * 3 + 2] = speciesAt(x, z, h, r, this.cls) + 0.9 * own(x, z, h, r)[2]; }
+    for (let i = 0; i * 4 < pos.length; i++) { const x = pos[i * 4] + cx, z = pos[i * 4 + 2] + cz, h = dat[i * 3], r = dat[i * 3 + 1]; dat[i * 3 + 2] = speciesAt(x, z, h, r, this.cls) + 0.9 * own(x, z, h, r)[2]; if (shopping(x, z)) dat.set(kept(h, r), i * 3); }
   }
 
   /** What of a chunk is only seen from close by: yards and small plants with the soil of their beds, or the blanket of snow. It may come with the chunk or later. */
@@ -73,12 +74,12 @@ export class Green {
   /** A chunk has come: `group` holds what is drawn of it and goes with it. */
   add(k: number, r: Grown & { trees: Instances; steps: Float32Array }, x0: number, z0: number, group: THREE.Group) {
     this.near(k, r, x0, z0, group);
-    const { m: M, n, home } = r.trees, kinds = new Uint8Array(n), tones = new Float32Array(n);
-    for (let q = 0; q < n; q++) { const x = x0 + home![q * 2], z = z0 + home![q * 2 + 1], h = M[q * 16 + 5], R = Math.hypot(M[q * 16], M[q * 16 + 2]); kinds[q] = speciesAt(x, z, h, R, this.cls); tones[q] = own(x, z, h, R)[2];
+    const { m: M, n, home } = r.trees, kinds = new Uint8Array(n), tones = new Float32Array(n), lifts = new Float32Array(n), state = r.trees.state ?? null;
+    for (let q = 0; q < n; q++) { const x = x0 + home![q * 4], z = z0 + home![q * 4 + 1], h = home![q * 4 + 2], R = home![q * 4 + 3], t = treeAt(x, z, h, R, this.cls); kinds[q] = t & 15; tones[q] = own(x, z, h, R)[2]; lifts[q] = trimmed(t & 15, M[q * 16 + 5], t >> 4, state?.[q]);
       // Beside a door a spruce has no boughs near the ground. A thousandth more or less picks the other shape and shows nowhere else.
       if (kinds[q] === T.SPRUCE && variantOf(tones[q]) !== LIMBED) for (let e = 0; e < r.steps.length; e += STOOP.n) if (Math.abs(r.steps[e] - M[q * 16 + 12]) + Math.abs(r.steps[e + 1] - M[q * 16 + 14]) < R + 6) { tones[q] = (Math.floor(tones[q] * 977) + (tones[q] < 0.9 ? 1 : -1) + 0.5) / 977; break; }
     }
-    this.grove.add(k, M, kinds, tones, x0, z0);
+    this.grove.add(k, M, kinds, tones, x0, z0, lifts, state);
   }
   remove(k: number) { this.grove.remove(k); this.covers.remove(k); this.yards.remove(k); this.sprigs.remove(k); this.drifts.delete(k); }
 

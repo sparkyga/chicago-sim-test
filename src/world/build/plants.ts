@@ -3,10 +3,14 @@ import { carOf, FADED, OLD, PAINT } from '../palette';
 import { STOOP } from '../collision';
 import type { HeightGrid } from './ground';
 import type { Posts } from './props';
+import { STATE, kept, own, roadside } from '../../render/species';
+import { shopping } from '../shopping';
+import { C } from '../classes';
 
-export interface Instances { m: Float32Array; c?: Float32Array; n: number; /** Trees: where the map has them, x and z. Some step aside for a flight of steps. */ home?: Float32Array }
+export interface Instances { m: Float32Array; c?: Float32Array; n: number; /** Trees: where the map has them, x and z, with the height and crown of the survey. Some step aside for a flight of steps, or are smaller. */ home?: Float32Array; /** What has become of each: STATE in render/species.ts. */ state?: Uint8Array }
 
-/** Column-major matrices that place, turn and scale one tree each. `steps` as in buildProps: no trunk stands on the way to a door, nor where `taken` says a hand-built place wants no trees. */
+/** Column-major matrices that place, turn and scale one tree each. `steps` as in buildProps: no trunk stands on the way to a door, nor where `taken` says a hand-built place wants no trees. Along streets a few are young and
+ *  stand between stakes, are cut down to a stump, or are missing from their pit; on shopping streets they are smaller (render/species.ts). */
 export function buildTrees(p: Pack, size: number, H: HeightGrid, posts: Posts, steps: number[], taken = (_x: number, _z: number) => false): Instances {
   /** The first flight of steps that a trunk of radius r stands on or before: which one, and how far to its left or right. */
   const on = (x: number, z: number, r: number): [number, number] | null => {
@@ -20,11 +24,16 @@ export function buildTrees(p: Pack, size: number, H: HeightGrid, posts: Posts, s
     }
     return null;
   };
-  const { tx, ty, th, tr } = p.a, n = tx ? tx.length : 0, m = new Float32Array(n * 16), home = new Float32Array(n * 2), q = size / 65535;
+  const { tx, ty, th, tr, cls } = p.a, n = tx ? tx.length : 0, m = new Float32Array(n * 16), home = new Float32Array(n * 4), state = new Uint8Array(n), q = size / 65535;
+  const [X0, Z0] = ((p.a as unknown as { at?: [number, number] }).at ?? [size / 2, size / 2]).map((v) => v - size / 2), wide = cls ? Math.round(Math.sqrt(cls.length)) : 0, at = (x: number, z: number) => { const i = Math.floor((x / size) * wide), j = Math.floor((z / size) * wide); return i < 0 || j < 0 || i >= wide || j >= wide ? C.NONE : cls[j * wide + i]; };
   let k = 0;
   for (let i = 0; i < n; i++) {
     let x = tx[i] * q, z = ty[i] * q;
-    const h = th[i] * 0.2, r = tr[i] * 0.05, a = ((tx[i] * 13 + ty[i] * 7) % 628) / 100, c = Math.cos(a) * r, s = Math.sin(a) * r, trunk = Math.min(0.42, 0.1 + h * 0.018), way = on(x, z, trunk);
+    const h0 = th[i] * 0.2, r0 = tr[i] * 0.05, shops = shopping(X0 + x, Z0 + z), luck = (own(X0 + x, Z0 + z, h0, r0)[0] * 7919.3) % 1;
+    let [h, r] = shops ? kept(h0, r0) : [h0, r0], is: number = STATE.GROWN;
+    if (h0 < 14 && (shops || roadside(x, z, at))) is = h0 <= 6.6 && h0 >= 2.6 && r0 < 3 ? (luck < 0.6 ? STATE.YOUNG : 0) : luck < 0.006 ? STATE.STUMP : luck < 0.012 ? STATE.GONE : 0;
+    if (is === STATE.YOUNG) r = Math.min(r, 0.24 * h); else if (is === STATE.STUMP) { h = 0.3 + 14 * luck; r = 0.3; } else if (is === STATE.GONE) h = r = 0;
+    const a = ((tx[i] * 13 + ty[i] * 7) % 628) / 100, c = Math.cos(a) * r, s = Math.sin(a) * r, trunk = Math.min(0.42, 0.1 + h * 0.018), way = on(x, z, trunk);
     if (way) { // to one side of the steps, the nearer one first; between two flights side by side there is no room for a tree
       if (steps[way[0] + 9]) continue; // no room beside it
       const free = (way[1] < 0 ? [-1, 1] : [1, -1]).map((m) => { const g = m * (STOOP.width / 2 + trunk + 0.3) - way[1]; return [x + g * Math.sin(steps[way[0] + 2]), z + g * Math.cos(steps[way[0] + 2])]; }).find(([u, v]) => u > 0 && v > 0 && u < size && v < size && !on(u, v, trunk) && !taken(u, v));
@@ -32,10 +41,10 @@ export function buildTrees(p: Pack, size: number, H: HeightGrid, posts: Posts, s
       [x, z] = free;
     }
     const y = H.at(x, z);
-    home.set([tx[i] * q, ty[i] * q], k * 2); m.set([c, 0, -s, 0, 0, h, 0, 0, s, 0, c, 0, x, y, z, 1], k++ * 16);
-    posts.push(x, z, trunk, y, y + h * 0.5);
+    home.set([tx[i] * q, ty[i] * q, h0, r0], k * 4); state[k] = is; m.set([c, 0, -s, 0, 0, h, 0, 0, s, 0, c, 0, x, y, z, 1], k++ * 16);
+    if (is === STATE.YOUNG) posts.push(x, z, 0.09, y, y + h * 0.5); else if (h) posts.push(x, z, is ? 0.28 : trunk, y, y + (is ? h : h * 0.5));
   }
-  return { m: k < n ? m.slice(0, k * 16) : m, n: k, home };
+  return { m: k < n ? m.slice(0, k * 16) : m, n: k, home, state };
 }
 
 export const srgb = (v: number) => { const c = v / 255; return c < 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };

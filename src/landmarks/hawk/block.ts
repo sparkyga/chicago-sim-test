@@ -1,5 +1,6 @@
 import { CABINS } from '../../render/bodies';
 import { U } from '../../render/materials';
+import { raise } from '../../render/species';
 import { C } from '../../world/classes';
 import type { Post, Prism, Seg } from '../../world/collision';
 import { topAt, inPrism } from '../../world/collision';
@@ -85,9 +86,9 @@ export class Block implements Surroundings {
       this.hedges.push(f); this.fill(f.minX - 0.1, f.maxX + 0.1, f.minZ - 0.1, f.maxZ + 0.1, (q) => q.hedges.push(f));
       for (const [ex, ez] of [[f.ax, f.az], [f.bx, f.bz]]) this.ends.push({ x: ex, z: ez, r: 0.02, y0: f.y0, y1: f.y1 });
     }
-    for (const c of world.chunks.values()) for (let i = 0; i < c.trees.length; i += 16) {
-      const m = c.trees, X = m[i + 12] + c.x0, Z = m[i + 14] + c.z0, R = hypot(m[i], m[i + 2]), h = m[i + 5];
-      if (hypot(X - x, Z - z) < r) { const t: Crown = { x: X, z: Z, y: m[i + 13] + 0.64 * h, r: R * 0.92, h: 0.34 * h }; this.tall = max(this.tall, t.y + t.h); this.fill(X - t.r, X + t.r, Z - t.r, Z + t.r, (q) => q.crowns.push(t)); }
+    for (const c of world.chunks.values()) for (let i = 0, lifts = world.grove?.lifts(world.key(c.i, c.j)); i < c.trees.length; i += 16) {
+      const m = c.trees, low = raise(0.30, lifts?.[i / 16] ?? 0),  X = m[i + 12] + c.x0, Z = m[i + 14] + c.z0, R = hypot(m[i], m[i + 2]), h = m[i + 5];
+      if (hypot(X - x, Z - z) < r) { const t: Crown = { x: X, z: Z, y: m[i + 13] + ((0.98 + low) / 2) * h, r: R * 0.92, h: ((0.98 - low) / 2) * h }; this.tall = max(this.tall, t.y + t.h); this.fill(X - t.r, X + t.r, Z - t.r, Z + t.r, (q) => q.crowns.push(t)); }
     }
     this.park = new Park(world); this.park.wind = wind;
     // Whether it has left the building is asked here, by the edge of the block: the outline of the ballpark has too many corners for that.

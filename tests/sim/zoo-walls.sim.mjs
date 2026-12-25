@@ -3,7 +3,7 @@
 import { boot, pause, suite, THREE } from './boot.mjs';
 import { hall, LOOP } from '../../src/landmarks/zoo/lionhouse';
 import { FELLED, LET_OUT, PENS } from '../../src/landmarks/zoo/pens';
-import { VARIANTS, broadleaf } from '../../src/render/species';
+import { VARIANTS, broadleaf, raise } from '../../src/render/species';
 import { inRing } from '../../src/world/collision';
 import { loadPack } from '../../src/world/format';
 
@@ -103,8 +103,8 @@ await visit(1404, -151, -1.57, 7.2);
       const m = c.trees, X = c.x0 + m[o + 12], Z = c.z0 + m[o + 14];
       if (Math.hypot(X - x, Z - z) > 70 || !m[o + 5]) continue;
       n++;
-      const tree = shape(W.grove.kinds(key)[o / 16], W.grove.tones(key)[o / 16]);
-      for (const [name, ring, y0, y1] of rooms) for (let i = 0; i < tree.length; i += 16) { const y = m[o + 13] + m[o + 5] * tree[i + 1]; if (y > y0 && y < y1 && inRing(ring, X + m[o] * tree[i] + m[o + 8] * tree[i + 2], Z + m[o + 2] * tree[i] + m[o + 10] * tree[i + 2])) { bad.push(`${name} has the tree at ${X.toFixed(1)}, ${Z.toFixed(1)}`); break; } }
+      const tree = shape(W.grove.kinds(key)[o / 16], W.grove.tones(key)[o / 16]), lift = W.grove.lifts(key)[o / 16];
+      for (const [name, ring, y0, y1] of rooms) for (let i = 0; i < tree.length; i += 16) { const y = m[o + 13] + m[o + 5] * raise(tree[i + 1], lift); if (y > y0 && y < y1 && inRing(ring, X + m[o] * tree[i] + m[o + 8] * tree[i + 2], Z + m[o + 2] * tree[i] + m[o + 10] * tree[i + 2])) { bad.push(`${name} has the tree at ${X.toFixed(1)}, ${Z.toFixed(1)}`); break; } }
     }
   }
   t.ok(n > 40 && !bad.length, `no leaves in a room, of ${n} trees around them${list(bad)}`);
