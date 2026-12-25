@@ -1,0 +1,48 @@
+diff --git a/src/anim/mover.ts b/src/anim/mover.ts
+index 1397bfb8..fe259afb 100644
+--- a/src/anim/mover.ts
++++ b/src/anim/mover.ts
+@@ -556,7 +556,7 @@ export class Mover {
+         this.phase = (o[k * 2] - min(0.2, (left * max(v, 1)) / (this.mix.stride * this.gain)) + 1) % 1;
+       } else this.phase = (u0 + L0 * (S.down && abs(x) > 0.06 && this.haltT < 0.4 ? clamp((a - x) / max(0.05, a - b), 0.03, 0.8) : this.running ? 0.42 : 0.5)) % 1;
+       for (let i = 0; i < 2; i++) { const p = this.body.p, o = (i ? B.handL : B.handR) * 3, h = B.hips * 3; if (p[o] - p[h] < -0.07 && abs(p[o + 2] - p[h + 2]) < 0.19 && p[o + 1] > p[h + 1] - 0.1) this.round[i] = 0; }
+-      this.feet[free].first = R.down && L.down && !this.running; this.feet[stand].first = false;
++      this.feet[free].first = R.down && L.down; this.feet[stand].first = false;
+       this.squatV -= 0.05 * min(12, abs(this.af) + abs(this.as)); // whoever sets off gives in the knees first, and the leg that pushes is not a stick
+       this.keep(0.4, 15);
+       return;
+@@ -744,7 +744,7 @@ export class Mover {
+         this.onto(F, r, ease(p, 0.55, 0.95));
+         this.follow(F, r, w, F.T ? w : min(w, 1 - ease(F.since, 0, 0.17)));
+         if (F.first) { // it begins in the middle of its swing, where the stride has it lowest: heel first and off the ground, or it is dragged along
+-          const q = clamp((p - F.from) / (1 - F.from || 1), 0, 1), a = -0.3 * ease(q, 0, 0.4) * (1 - ease(q, 0.4, 0.95)); n[1] += 0.035 * sin(PI * q); if (a) { n[3] += a; after(n, 4, 2, a); }
++          const q = clamp((p - F.from) / (1 - F.from || 1), 0, 1), a = this.running ? 0 : -0.3 * ease(q, 0, 0.4) * (1 - ease(q, 0.4, 0.95)); n[1] += this.running ? max(0, 0.034 - n[1]) * ease(q, 0, 0.14) * (1 - ease(q, 0.4, 0.7)) : 0.035 * sin(PI * q); if (a) { n[3] += a; after(n, 4, 2, a); }
+           if (q >= 1 || F.T) F.first = false;
+         }
+         left = max(0, left);
+diff --git a/tests/sim/steps.sim.mjs b/tests/sim/steps.sim.mjs
+index 70b271c1..ef41e453 100644
+--- a/tests/sim/steps.sim.mjs
++++ b/tests/sim/steps.sim.mjs
+@@ -135,6 +135,21 @@ if (!only) {
+     }
+     ok(!bad.length, `${n} ways to begin${bad.length ? `, ${bad.length} fail: ${bad.slice(0, 3).join('; ')}` : ' all work'}`); }
+   // Stopping, at 24 moments of the stride: a foot in the air comes down at once and does not hang there until the figure has run out of way. Then the other one closes up.
++  { // Off at a run to wherever the keys point: the first foot is lifted, also when that is not where one looks.
++    const list = [];
++    for (const off of [0, 60, -60, 120, -120, 180]) for (const seed of [3, 7, 12]) {
++      const M = new Mover(seed), g = M.go; let x = 0, v = 0, yaw = off / D, was = null, most = 0; const far = [0, 0]; g.floor = () => 0;
++      for (let i = -90; i < 26; i++) {
++        if (i >= 0) { v += (3.7 - v) * (1 - Math.exp(-13 / 60)); x += v / 60; yaw -= Math.max(-0.15, Math.min(0.15, yaw * (1 - Math.exp(-14 / 60)))); }
++        g.x = 0; g.z = -x; g.y = 0; g.yaw = yaw; g.vx = 0; g.vz = -v; g.vy = 0; g.ground = true; M.update(1 / 60);
++        const b = M.body, s = Math.sin(yaw), c = Math.cos(yaw), now = ['R', 'L'].map((k) => { const p = B[`toe${k}`] * 3, a = b.p[p], q = b.p[p + 2]; return [-s * a + c * q, -x - c * a - s * q, b.p[p + 1], b.p[B[`foot${k}`] * 3 + 1]]; });
++        if (was) for (const k of [0, 1]) if (now[k][2] < 0.045 && now[k][3] < 0.11) { far[k] += Math.hypot(now[k][0] - was[k][0], now[k][1] - was[k][1]); most = Math.max(most, far[k]); } else far[k] = 0;
++        was = now;
++      }
++      list.push([most, off]);
++    }
++    const [most, off] = list.sort((a, b) => b[0] - a[0])[0]; ok(most < 0.2, `off at a run in any direction out of standing: no foot is dragged over the ground (${(most * 100).toFixed(0)} cm at worst, ${off}° round)`);
++  }
+   for (const [name, v, dead, first, both, hang, pop] of [['somebody who is led and stands still', 1.3, true, 0.36, 1.05, 0.2, 340], ['a stop from walking', 1.35, false, 0.36, 0.7, 0.12, 420], ['a stop from a jog', 3.6, false, 0.17, 0.5, 0.09, 480], ['a stop from a run', 6, false, 0.17, 0.5, 0.09, 620], ['a stop from a sprint', 9, false, 0.17, 0.55, 0.09, 800]]) {
+     const all = { first: [], both: [], hang: [], pop: [] }; let near = 1;
+     for (let k = 0; k < 36; k++) { // twelve people, each at three moments
