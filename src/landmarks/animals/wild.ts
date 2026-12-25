@@ -82,6 +82,8 @@ export class Squirrel extends Loner {
   private phi = 0; private h = 0; private roll = 0; private top = 0; /** Air between it and the bark while it jumps on. */ private gap = 0;
   private calm = 0; private pause = 0; private peek = 0;
   private home: Spot;
+  /** Two that live on the same trees chase each other round a trunk, most of all in winter: seconds left of that, which way round, and where the first one has been. The second one runs in its tracks. */
+  pal: Squirrel | null = null; private chase = 0; private leads = false; private round = 1; private turnAt = 0; private way: number[] = [];
   constructor(at: Spot, rnd: () => number) { super('squirrel', at, rnd() < 0.3 ? 1 : 0, 0.95 + 0.15 * rnd()); this.home = at; }
 
   update(s: Scene) {
@@ -89,6 +91,7 @@ export class Squirrel extends Loner {
     this.shine(s); this.fade(dt);
     if (this.leaving && land.unseen(c.x, c.y, c.z, 0.3)) { this.gone = true; return; }
     const { d, hot } = this.danger(s, 2.1), night = s.night || this.leaving;
+    if (this.pal?.gone) this.pal = null; if (this.chase && (hot || night || !this.pal || d < 4)) this.calls();
     this.hide = Math.max(0, this.hide - dt);
     if (this.state !== 'ground') { this.trunk(s, d, night); return; }
     c.steep = false;
@@ -100,13 +103,31 @@ export class Squirrel extends Loner {
       this.stop(s);
       if ((this.left -= dt) < 0) {
         const r = Math.random();
-        if (r < 0.46) { this.goal = Math.hypot(c.x - this.home.x, c.z - this.home.z) > 11 ? this.home : this.spot(land, 1.6, 6.5, GROUND, 0.12); if (this.goal === this.home && !land.clear(c.x, c.z, this.home.x, this.home.z, 0.1)) this.goal = null; this.left = 0.5; } else if (r < 0.52) { this.tree = this.nearest(land, 9); if (this.tree) { this.goal = this.foot(s, this.tree); this.bolting = true; } } else { const m: Mood = r < 0.70 ? 'eat' : r < 0.86 ? 'dig' : r < 0.95 ? 'sit' : 'freeze'; c.mood = m; this.left = m === 'eat' ? 3 + Math.random() * 6 : 1 + Math.random() * 2.5; }
+        if (r < (s.cold ? 0.10 : 0.05) && d > 6 && this.dare(s)) { /* off they go */ } else if (r < 0.46) { this.goal = Math.hypot(c.x - this.home.x, c.z - this.home.z) > 11 ? this.home : this.spot(land, 1.6, 6.5, GROUND, 0.12); if (this.goal === this.home && !land.clear(c.x, c.z, this.home.x, this.home.z, 0.1)) this.goal = null; this.left = 0.5; } else if (r < 0.52) { this.tree = this.nearest(land, 9); if (this.tree) { this.goal = this.foot(s, this.tree); this.bolting = true; } } else { const m: Mood = r < 0.70 ? 'eat' : r < 0.86 ? 'dig' : r < 0.95 ? 'sit' : 'freeze'; c.mood = m; this.left = m === 'eat' ? 3 + Math.random() * 6 : 1 + Math.random() * 2.5; }
       }
     }
     c.live(dt, 1);
     this.stand(land, dt);
   }
   private bolting = false;
+  /** Up the next trunk, and the other one after it. */
+  private dare(s: Scene) {
+    const p = this.pal; if (!p || p.state !== 'ground' || p.bolting || Math.hypot(p.c.x - this.c.x, p.c.z - this.c.z) > 11) return false;
+    const t = this.nearest(s.land, 9); if (!t) return false; const K = s.land, e = (girth(t, t.y) + 0.25) / (Math.hypot(p.c.x - t.x, p.c.z - t.z) || 1); if (!K.clear(p.c.x, p.c.z, t.x + (p.c.x - t.x) * e, t.z + (p.c.z - t.z) * e, 0.06, p.only(K))) return false;
+    for (const q of [this, p] as Squirrel[]) { q.tree = t; q.goal = q.foot(s, t); q.bolting = true; q.pause = 0; q.chase = 11 + 7 * Math.random(); q.leads = q === this; q.way.length = 0; }
+    this.round = Math.random() < 0.5 ? 1 : -1; this.turnAt = 2; return true;
+  }
+  private calls() { for (const q of [this, this.pal]) if (q) { q.chase = 0; q.way.length = 0; } }
+  /** Round and up and down the trunk. Gives how fast it runs, and which way its nose points. */
+  private spiral(dt: number, t: Tree): [number, number] {
+    const p = this.pal!, r = girth(t, t.y + this.h), phi = this.phi, h = this.h; this.chase = Math.max(0.01, this.chase - dt);
+    if (this.leads) {
+      if ((this.turnAt -= dt) < 0) { this.turnAt = 0.7 + 2.6 * Math.random(); if (Math.random() < 0.6) this.round = -this.round; }
+      const go = Math.sin(this.chase * 1.7) > -0.8 ? 1 : 0, up = 1.0 + (this.top - 1.0) * (0.5 + 0.5 * Math.sin(this.chase * 0.9)); // a stop now and then, to look back
+      this.phi += this.round * go * Math.min(5.5, 1.5 / Math.max(0.12, r)) * dt; this.h += clamp((up - this.h) * 3, -1.3, 1.3) * go * dt; this.way.push(this.phi, this.h); if (this.way.length > 120) this.way.splice(0, 2);
+    } else { const W = p.way, i = Math.max(0, W.length - 2 * Math.round(0.42 / Math.max(dt, 0.008))); if (W.length > 40) { const k = gain(9, dt), a = turnBy(this.phi, W[i]) * k, b = (W[i + 1] - this.h) * k, l = Math.hypot(a * r, b), m = Math.min(1, (3.4 * dt) / (l || 1)); this.phi += a * m; this.h += b * m; } }
+    const side = turnBy(phi, this.phi) * r, up = this.h - h, v = Math.hypot(side, up) / dt; if (v > 0.25) this.roll = Math.atan2(-side, up); return [v, this.roll];
+  }
   protected override giveUp() { super.giveUp(); this.bolting = false; }
 
   /** The best tree to run to: big enough, not towards (x, z), nothing in the way, no road to cross, and with room and level ground all round the trunk. */
@@ -140,12 +161,13 @@ export class Squirrel extends Loner {
   private trunk(s: Scene, d: number, night: boolean) {
     const { c } = this, { dt } = s, t = this.tree!, away = Math.atan2(t.z - s.z, t.x - s.x), near = d < 15;
     c.mind = null;
-    if (near && (this.state !== 'climb' || this.h > 0.9)) { // round the back, as fast as they come round the front, and now and then an eye round the corner
+    if (near && !this.chase && (this.state !== 'climb' || this.h > 0.9)) { // round the back, as fast as they come round the front, and now and then an eye round the corner
       const k = turnBy(this.phi, away + (s.v > 1.5 || this.state !== 'cling' ? 0 : this.peek));
       this.phi += clamp(k, -1, 1) * (this.state === 'climb' ? 1.5 : Math.abs(k) > 0.25 ? 2.6 : 0.6) * dt * Math.min(1, 0.25 / girth(t, t.y + this.h) + 0.4);
     }
-    let v = 0, nose = this.roll;
-    if (this.state === 'climb') { v = 2.3; nose = 0.25 * Math.sin(this.h * 4); if (this.h >= this.top) this.state = 'cling'; } else if (this.state === 'cling') {
+    let v = 0, nose = this.roll; const wild = this.chase > 0 && !!this.pal && this.pal.tree === t && this.state !== 'climb' && this.pal.state !== 'ground';
+    if (this.chase > 0 && !wild && this.state !== 'climb') { this.chase -= dt; if (this.chase <= 0.02) this.chase = 0; }
+    if (wild) { [v, nose] = this.spiral(dt, t); if (this.chase <= 0.01) { this.calls(); this.state = 'cling'; this.calm = 1 + 3 * Math.random(); this.left = 1; } } else if (this.state === 'climb') { v = 2.3; nose = 0.25 * Math.sin(this.h * 4); if (this.h >= this.top) this.state = 'cling'; } else if (this.state === 'cling') {
       const calm = !night && (d > 9 || s.still > 7);
       this.calm -= calm ? dt : 0;
       if ((this.left -= dt) < 0) { this.left = 1.5 + Math.random() * 4; this.peek = Math.random() < 0.55 ? (Math.random() < 0.5 ? 1.25 : -1.25) : 0; this.roll = Math.random() < 0.4 ? Math.PI * (0.8 + 0.4 * Math.random()) : (Math.random() - 0.5) * 1.6; }
@@ -153,9 +175,9 @@ export class Squirrel extends Loner {
       if ((d < 2.2 && s.still < 6) || night) { this.top = t.h * 0.4; v = this.h < this.top ? 1.9 : 0; nose = 0; if (this.h > t.h * 0.33) { this.hide = 9; if (night && this.shown < 0.05) this.gone = true; } } else if (this.h > t.h * 0.3 && !this.hide) { v = -1.2; nose = Math.PI; }
       if (this.calm < 0 && !this.hide) this.state = 'down';
     } else { v = -1.5; nose = Math.PI; if (d < 5 && s.v > 1) { this.state = 'climb'; this.calm = 5; } if (t.y + this.h - s.land.ground(c.x, c.z) < 0.24 * c.size) { this.dismount(s); return; } } // the nose touches the ground
-    this.h += v * dt;
+    if (!wild) this.h += v * dt;
     c.pace = Math.abs(v); c.mood = 'freeze';
-    c.live(dt, this.state === 'cling' ? 0.6 : 0.2);
+    c.live(dt, this.state === 'cling' && !wild ? 0.6 : 0.2);
     // Belly to the bark: the body stands on its hind legs and turns about the line that points out of the trunk.
     this.gap = Math.max(0, this.gap - Math.min(4.5, this.gap * 14 + 0.3) * dt);
     const y = t.y + this.h, r = girth(t, y) - 0.004 * c.size + this.gap, k = gain(9, dt);
@@ -254,6 +276,40 @@ export class Rat extends Loner {
   /** The nearest cart, but rather one on the far side from (x, z). */
   private refuge(x: number, z: number) { const { c } = this, far = (q: { x: number; z: number }) => Math.hypot(q.x - c.x, q.z - c.z) - 0.6 * Math.hypot(q.x - x, q.z - z); return this.dens.reduce((a, b) => (far(b) < far(a) ? b : a)); }
   startle(_s: Scene, x: number, z: number) { if (Math.hypot(x - this.x, z - this.z) < 18 && !this.away && !this.fled) { this.fled = true; this.den = this.refuge(x, z); this.goal = this.den.out; } }
+}
+
+/** A cat of the alleys and front yards. It sleeps in the sun with a wall at its back, sits and watches, walks a few steps, and is off when somebody runs. Whoever stands still for long enough may get a visit. */
+export class Cat extends Loner {
+  private bolt = 0; private tame: boolean; private near = 0;
+  constructor(at: Spot, rnd: () => number) { super('cat', at, 1 + Math.floor(rnd() * 4), 0.92 + 0.16 * rnd()); this.tame = rnd() < 0.6; this.c.paw = rnd() < 0.5 ? 1 : -1; this.left = rnd() * 4; this.nap = rnd() < 0.5; }
+  private nap: boolean;
+  update(s: Scene) {
+    const { c } = this, { dt, land } = s, { d, hot } = this.danger(s, this.tame && s.v < 2 ? 0.45 : 1.1), low = c.body.down > 0.25;
+    this.shine(s);
+    if (this.leaving && land.unseen(c.x, c.y, c.z, 0.4)) { this.gone = true; return; }
+    this.bolt -= dt; c.mind = null; c.up = 0; c.also = null;
+    if (hot && this.bolt <= 0) { this.goal = this.spot(land, 6, 13, GROUND, 0.2, ...trouble(s, c.x, c.z)) ?? this.spot(land, 3, 7, GROUND, 0.15, ...trouble(s, c.x, c.z)); this.bolt = this.goal ? 5 : 1; this.near = 0; this.nap = false; }
+    if (this.goal) {
+      if (low) { c.pace = 0; c.mood = 'stand'; } else { // up on its feet first
+        if (this.near && (s.v > 1.5 || d < 0.95)) this.goal = null; else if (this.run(s, this.bolt > 0 ? 4.6 : 0.55, this.bolt > 0 ? 8 : 3)) { this.left = 3 + 6 * Math.random(); c.mood = 'sit'; this.bolt = Math.min(this.bolt, 0); }
+        if (this.near) c.also = { tail: 1.15, curl: -0.1 }; // straight up: glad to see somebody
+      }
+    } else {
+      this.stop(s);
+      if (this.near && (this.near -= dt) > 0 && d < 3) { c.mood = 'sit'; c.mind = heading(s.x - c.x, s.z - c.z); c.up = 0.45; } else if (this.tame && s.still > 5 && d > 1.2 && d < 6 && !this.near && !s.night) {
+        const a = Math.atan2(c.z - s.z, c.x - s.x), x = s.x + Math.cos(a) * 0.9, z = s.z + Math.sin(a) * 0.9; this.near = -40; if (land.clear(c.x, c.z, x, z, 0.12, this.only(land))) { this.goal = { x, y: 0, z }; this.near = 14; this.nap = false; }
+      } else {
+        if (this.near < 0) this.near = Math.min(0, this.near + dt); const awake = c.mood !== 'side' && c.mood !== 'curl' && c.mood !== 'sleep'; if (awake && d < 9) c.mind = heading(s.x - c.x, s.z - c.z);
+        if ((this.left -= dt) < 0) {
+          const r = Math.random(), warm = !s.cold && (this.sun > 0 || s.night);
+          if (this.nap && s.sun > 0) { c.mood = warm ? (r < 0.5 ? 'side' : r < 0.75 ? 'curl' : 'lie') : r < 0.6 ? 'curl' : 'sleep'; this.left = 25 + 50 * Math.random(); this.nap = Math.random() < 0.6; } else if (r < 0.35) { this.goal = this.spot(land, 1.2, 5, GROUND, 0.18); this.left = 1; } else { c.mood = r < 0.7 ? 'sit' : r < 0.8 ? 'scratch' : r < 0.92 ? 'lie' : 'look'; this.left = c.mood === 'scratch' ? 2.5 : 6 + 14 * Math.random(); this.nap = Math.random() < 0.3; }
+        }
+      }
+    }
+    c.live(dt, 0);
+    this.stand(land, dt);
+  }
+  startle(s: Scene, x: number, z: number) { if (Math.hypot(x - this.x, z - this.z) < 14 && this.bolt <= 0) { this.goal = this.spot(s.land, 6, 13, GROUND, 0.2, x, z); this.bolt = this.goal ? 5 : 1; this.near = 0; this.nap = false; } }
 }
 
 /** A coyote on its rounds. It crosses somewhere ahead, stops for a long look, and trots off. */

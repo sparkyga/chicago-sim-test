@@ -9,9 +9,9 @@ import { flagpole } from './parts/schools';
 
 const B = M.BRICK, RED = 0xc4221c, STEEL = 0x2f3a40;
 /** Rolling door in red panels, two rows of small windows, the word on it. */
-function gate(S: Shape, z: number, w: number, h: number, x = 0.04) {
+function gate(S: Shape, z: number, w: number, h: number, x = 0.04) { // somebody is always there: the panes are lit at night
   sheet(S, x, 0, h, z - w / 2, z + w / 2, RED); for (let i = 1; i < 5; i++) sheet(S, x + 0.02, (h * i) / 5 - 0.02, (h * i) / 5 + 0.02, z - w / 2, z + w / 2, 0x951813);
-  for (const y of [0.42, 0.62]) for (const s of [-1.2, -0.4, 0.4, 1.2]) sheet(S, x + 0.03, h * y, h * (y + 0.12), z + (s - 0.24) * (w / 3.7), z + (s + 0.24) * (w / 3.7), STEEL, M.GLASS);
+  for (const y of [0.42, 0.62]) for (const s of [-1.2, -0.4, 0.4, 1.2]) sheet(S, x + 0.03, h * y, h * (y + 0.12), z + (s - 0.24) * (w / 3.7), z + (s + 0.24) * (w / 3.7), STEEL, M.WINDOW);
 }
 const word = (t: string): Draw => (c, w, h) => { c.clearRect(0, 0, w, h); write(c, t, w / 2, h / 2, w * 0.98, h * 0.9, '#f3d9a0', { weight: 800 }); };
 
@@ -22,7 +22,7 @@ export function engine57(k: Kit) {
     S.box(0.18, H - 0.72, 0, 0.36, 1.44, l + 0.72, 0x9b9282, M.BOARDS, 'k'); S.box(0.16, H + 0.03, 0, 0.5, 0.12, l + 0.8, 0x77705f, CUT, 'k');
     if (i === 1 || i === 3) { // to the yard, and the way in from Potomac Avenue
       const s = i === 1 ? 1 : -1; for (const [n, z] of [[0, 8.35], [1, 3.35]] as const) { gate(S, s * z, 4.1, 3.7); if (s > 0) p.board(3.5, 0.42, word(n ? 'ENGINE 57' : 'AMBULANCE 57'), 0.09, 1.25, z, { on: true, cut: true, px: 90, key: `e57${n}` }); }
-      for (const z of [10.85, 5.85, 0.85]) S.box(0.2, 2.2, s * z, 0.4, 4.4, 0.62, brick, B, 'kb');
+      for (const z of [10.85, 5.85, 0.85]) { S.box(0.2, 2.2, s * z, 0.4, 4.4, 0.62, brick, B, 'kb'); S.box(0.5, 3.75, s * z, 0.22, 0.34, 0.3, 0xf4e6c0, M.LAMP); }
       if (s > 0) { sheet(S, 0.04, 0.05, 2.25, -1.15, -0.2, RED); sheet(S, 0.04, 2.4, 3.6, -1.15, -0.2, STEEL, M.GLASS); win(S, 0.02, 2.75, -2.3, 1.1, 1.0, { cols: 1, rows: 1, sill: false }); S.box(0.12, 2.6, -8.2, 0.24, 0.5, 0.34, 0xf4e6c0, M.LAMP); }
     } else if (i === 2) { // on Western Avenue: five bays between piers, windows of two floors one over the other
       const n = 6, c = l / n; for (let j = 0; j <= n; j++) S.box(0.16, 2.2, l / 2 - Math.min(l - 0.4, Math.max(0.4, j * c)), 0.32, 4.4, 0.8, brick, B, 'kb');
