@@ -56,6 +56,7 @@ All games together, 30 seconds each, as the suite `games` measures it (82 s): sl
 
 - Ballhawk's first ball: balls that meet a roof or a tree are no longer followed to the gutter, which was most of the work. In 900 rounds on Sheffield Avenue 2.8 s at worst, 3 to 4.9 before. The same balls come out.
 - `hawk`, "five minutes of running about": red in about 3 of 100 runs, because time was up in the middle of a jump over a hood. The test lets the jump end now. `tennis`, "Stopping": runs of wins are cleared before.
+- `hoops`, "never shoots across the court", was red now and then, with the old code as well: a regular's walk ended after 14 seconds, too short to stroll to the other basket of Clybourn Park, and they threw from where they were. The time goes by the way now: 0 of 180 rounds instead of 5.
 - `atbat`: the check that a miss takes the body along knows the new ways and also wants no way twice in a row.
 
 ## Weak
@@ -67,7 +68,7 @@ All games together, 30 seconds each, as the suite `games` measures it (82 s): sl
 
 ## Suites
 
-Green on the state merged with the common branch: `hawk` 53, `courts` 5, `goat` 5, `crates` 3, `volley` 27, `swing` 20, `nine` 11, `derby` 17, `batting` 25, `strokes` 11, `tennis` 9, `golf` 20, `pins` 5, `bags` 9, `stones` 19, `fishing-winter` 30. Before the last merge, on the same code of the games: `hoops` 12, `softball` 23, `atbat` 19. Browser: `hoops` 17, `softball` 18.
+Green on the state merged with the common branch: `hawk` 53, `hoops` 12, `courts` 5, `goat` 5, `crates` 3, `volley` 27, `swing` 20, `atbat` 19, `batting` 25, `nine` 11, `derby` 17, `softball` 23, `strokes` 11, `tennis` 9, `golf` 20, `pins` 5, `bags` 9, `stones` 19, `fishing` 18, `fishing-winter` 30, `pinball` 17, `barber` 45, `games` 18. Browser: `hoops` 17, `softball` 18.
 Changed checks: `atbat` (above), `hawk` and `tennis` (their beginning and end, not what they ask for).
 
 ## For LOG.md
