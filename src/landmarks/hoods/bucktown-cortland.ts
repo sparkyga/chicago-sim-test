@@ -23,6 +23,18 @@ export function cottage(k: Kit) {
   for (const s of [1, -1]) { D.cyl(0.55, s * (W - 0.1), 0, 0.85, 0.24, 0.34, 8, 0xe9e6dc); D.ball(0.55, 1.15, s * (W - 0.1), 0.42, 0.42, 0.42, 7, 0x4c7a45, M.FOLIAGE); p.post(0.55, s * (W - 0.1), 0.3, 0, 1); D.cyl(1.35, s * 1.55, 0.7, 0.74, 0.34, 0.34, 10, IRON); D.cyl(1.35, s * 1.55, 0, 0.7, 0.03, 0.03, 5, IRON); for (const e of [0.62, -0.62]) { D.box(1.35, 0.44, s * 1.55 + e, 0.36, 0.04, 0.36, IRON); D.box(1.35, 0.66, s * 1.55 + e * 1.3, 0.36, 0.42, 0.03, IRON); } }
 }
 
+/** The addition of the tavern at Cortland and Winchester, in the yard beside it: one storey over a cellar, permitted in November 2025, its roof changed by a permit of December 2026, so it is being built now.
+ *  Block walls up to the roof, joists without boards on them, wrap over the front, a fence of plywood toward the street with the permits on it. How far they are and how it will look is a guess. */
+export function lottiesYard(k: Kit) {
+  const p = k.at(-2166.4, 470.5, 0, k.ground(-2166.4, 457)), D = p.draw, BLOCK = 0xa3a19a, W = 2.45, z0 = -8, z1 = 8, H = 3.5, PLY = 0xb9955f;
+  for (const s of [1, -1]) p.box(s * W, H / 2 - 0.3, (z0 + z1) / 2, 0.24, H + 0.6, z1 - z0, BLOCK, M.CONCRETE, 'b'); p.box(0, H / 2 - 0.3, z1, W * 2, H + 0.6, 0.24, BLOCK, M.CONCRETE, 'b');
+  for (const s of [1, -1]) p.box(s * 1.65, H / 2 - 0.3, z0, 1.6, H + 0.6, 0.2, 0xdfe3e2, M.FABRIC, 'b'); D.box(0, H - 0.4, z0, W * 2, 0.8, 0.2, 0xdfe3e2, M.FABRIC); D.box(0, 1.2, z0 + 0.04, 1.8, 3.6, 0.06, 0x3a3630, 0, 'b'); p.block([[-0.9, z0 - 0.1], [0.9, z0 - 0.1], [0.9, z0 + 0.1], [-0.9, z0 + 0.1]], -0.5, H);
+  for (let i = 0; i < 17; i++) D.box(0, H + 0.14, z0 + 0.4 + i * 0.95, W * 2 + 0.2, 0.28, 0.06, 0xcaa66e, M.BOARDS); D.box(-0.9, H + 0.31, 4.6, 2.9, 0.05, 6.4, PLY, M.BOARDS); p.block([[-W, z0], [W, z0], [W, z1], [-W, z1]], H - 0.1, H + 0.3);
+  // The yard before it, behind the fence: a stack of blocks, joists, a barrel.
+  for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) D.box(1.6, 0.12 + i * 0.22, -9.6 + j * 0.45, 1.2, 0.2, 0.42, i % 2 ? 0xaaa89f : BLOCK, M.CONCRETE); for (let i = 0; i < 4; i++) D.box(-1.1 + i * 0.14, 0.1 + (i % 2) * 0.14, -10, 0.12, 0.12, 2.6, 0xcaa66e, M.BOARDS);
+  const a = -2.75, b = 2.75, f = -11.9; for (let i = 0; i < 5; i++) { const x = a + ((b - a) * (i + 0.5)) / 5; D.box(x, 1.2, f, (b - a) / 5 - 0.03, 2.5, 0.05, i % 2 ? PLY : 0xb08c57, M.BOARDS, 'b'); D.box(x - 0.52, 1.2, f + 0.08, 0.09, 2.5, 0.1, 0x9b7a4a, 0, 'b'); } p.fence(a, f, b, f, -0.4, 2.45);
+  p.board(0.8, 1.0, (c, w, h) => { box(c, 0, 0, w, h, '#f0eee6'); box(c, 0, 0, w, h * 0.2, '#c8432f'); write(c, 'PERMIT', w / 2, h * 0.11, w * 0.7, h * 0.13, '#f0eee6', { weight: 800 }); for (let i = 0; i < 6; i++) box(c, w * 0.1, h * (0.3 + i * 0.1), w * (i % 2 ? 0.6 : 0.78), h * 0.03, '#6a675f'); }, 1.1, 1.55, f - 0.04, { a: Math.PI / 2, px: 90 });
+}
 /** The tavern of 1934 at Cortland and Winchester: brown brick, a black awning round the cut corner with the name in script, a sign on an iron bar, and booths of yellow planks along the curb. */
 export function lotties(k: Kit) {
   const name = (c: CanvasRenderingContext2D, W: number, H: number) => { box(c, 0, 0, W, H, '#1c1d1f'); write(c, 'Lottie’s', W / 2, H * 0.42, W * 0.8, H * 0.62, '#ecd9a0', { font: SCRIPT, weight: 700, italic: true, lit: true }); write(c, 'SINCE 1934', W / 2, H * 0.86, W * 0.4, H * 0.14, '#ecd9a0', { weight: 600 }); };
