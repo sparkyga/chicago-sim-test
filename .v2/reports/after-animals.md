@@ -6,13 +6,13 @@ Picture: `after-animals.jpg` (before, now, in the game, a chase round a trunk).
 
 1. No animal slept on its side. Now lions, wolves, painted dogs, bears, pigs, ponies, zebras, cows and goats do, each kind in its own share, and others curl up nose to tail. They go over from lying and come back onto the belly before they get up. Kangaroos, camels and giraffes stay as they were.
 2. The cat sat up like a squirrel, hands in the air. It sits like a cat, tail round its feet.
-3. A small dog's paw hung in the air at a curb, up to 9 cm when it stopped there. Measured with a terrier, a beagle, a cat and a labrador at eleven places each: 3 to 4 cm for a few pictures while it steps down, 5 to 6 cm at one place each for the cat and the beagle. In the suite `dogs`: none of 5,198 looks.
+3. A small dog's paw hung in the air at a curb, up to 10 cm when it stopped there. Measured with a terrier, a beagle, a cat and a labrador at eleven places each: 3 to 4 cm for a few pictures while it steps down, 5 to 6 cm at two places for the cat and one for the beagle. In the suite `dogs`: none of 5,198 looks.
 4. Terriers and beagles slept with their tail straight up.
 5. Birds jumped off at 4 to 5 m/s from one picture to the next. Now 2 m/s, and faster with every beat.
 6. Tails and wingtips went through the ground on landing. Now 2 cm at most.
 7. The tail of a cardinal was in the ground while it sang, preened or slept.
 8. A dog lifted its hind foot to scratch before it sat.
-9. A goose or a dog that lay down slid along when it set off. Now it gets up first, and the person with the leash waits.
+9. Whoever lay or sat could slide along when it set off. Now it gets up first (0.00 m/s while it is down, geese and cats measured), and the person with the leash waits.
 10. A pigeon could settle inside a tree trunk.
 
 ## Habits
