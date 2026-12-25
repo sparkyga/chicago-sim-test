@@ -31,7 +31,7 @@ gzip, commit 1ae769fc: main script 2.76 MB, 3.66 MB in 86 files until "Start" at
 - The price: with hosts that let the browser ask every time whether a file is still good, about 80 short questions more before the start. Nothing is loaded twice (measured with a real browser cache: 3.58 MB in 84 files, under both usual settings of hosts).
 - `late` now plays a browser that remembers every first failure, shared files included, an error that stays, and a file without any answer. It is red on the state before (5b6695e9).
 
-@FIVE@
+Checked on 552fc96f (the common branch up to 5b6695e9): `late` five times out of five 15/15, twice alone, twice beside another `late`, once beside `phone`. Headless, parts coming late: saves 12/12, oldsaves 45/45, fronts 9/9, book 5/5, visit 12/12, free 12/12, near 8/8. Browser: load 7/7, places 5/5, phone 59/59, exteriors 23/23.
 
 ## What is weak
 
