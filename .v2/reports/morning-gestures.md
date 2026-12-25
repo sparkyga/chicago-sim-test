@@ -14,6 +14,7 @@ Picture: `morning-gestures.jpg` (on top the wheel, one row a gesture, before and
 - Dogs go up to a tree, a hydrant or a lamp and read; their person stops, looks, waits, and goes on when the dog has come away. A dog caught behind a post walks round it.
 - Palms that hold each other are 0.6 cm apart in the middle (4.7 before). Nobody carries a bag in the hand that is held, and nobody reaches for a hand that has a leash in it: both were so in the game, too.
 - At red lights nobody is closer than 45 cm to anybody: 0 of 25,325 pictures, against 48 of 38,366 with the version from before, same places and seeds (0.13 %). All of it was within a group of its own: when a pair turned round, one walked through the other. They now walk round each other.
+- Walkers beyond 18 m turn their shoulders like those close by (`loosen` of `moves`, worked out once, no cost per picture).
 - What people do is seen from 35 m if they stand, from 24 m if they walk, and only in the direction one looks. Phones keep 21 m.
 
 ## Older faults found on the way
@@ -31,6 +32,7 @@ Picture: `morning-gestures.jpg` (on top the wheel, one row a gesture, before and
 Headless: `figure` 16, `moves` 8, `made` 32, `company` 9, `street-player` 6, `walk` 9, `riders` 14, `guests` 8, `steps` 119, `saves` 12, `wardrobe` 11, `dogs` 11 (seeds 5 to 8), `street` 10 with all 25 spots (seeds 11 and 12), `takes` 13 (new), `passersby` 17. Browser: `gestures` 26, `sidewalk` 14, `street` 20, `phone` 59, `shaders` 3.
 `benches`: two of three parts 14 of 14, the middle one 13: the bench of the map at 911.3, -326.4 is gone since Dad's Park was laid out this morning (`parks-greens.ts`), and the suite wants a reason for it. Not from here.
 `passersby` is not steady with every seed, before the morning or now: of nine seeds three were red before, and of the last four one now (seed 9: somebody brushes a pair for two pictures). It now measures palms and not wrists.
+Browser `sidewalk` can be red on "someone close waves back": tried 168 times without a browser, nobody answered 7 times, each time because the only one near was tying a lace or talking, whom `greet` leaves alone since the night. Red on two lines at once ("undefined m apart"), it found nobody to step around, as in the night.
 New suites for `split.md`: `takes` (60 s: every way of every gesture from standing, walking, sitting, lying and a bench; no joint may jump), `pastime` (50 s; `PLACE=shop` for one place).
 `strip.mjs emote:clap#2`, `here:horizon`.
 
