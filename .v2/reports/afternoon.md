@@ -73,5 +73,8 @@ Everything merged is c55e3cc4. 62c37d46 is the same with a new `ways.bin` (609,4
 | browser B | 20 of 20 green |
 | browser C | 21 of 21 green, 367 checks, `late` 15/15, `trains-clear` 3/3 |
 | browser D | 20 of 20 green |
+| browser E | 20 of 20 green, 239 checks |
 
-On 62c37d46: data 17/17, tsc, `free route visit` green.
+On 62c37d46: data 17/17, tsc, `free route visit finder over-gates papers` green.
+
+Open after the release: `sites.ready` takes 261 microseconds a look, 132 at the start of the afternoon, cause not proven. The animals ask it every frame (0.96 ms in place of 0.87). A patch of five lines brings them to 0.64 and waits for the next round.
