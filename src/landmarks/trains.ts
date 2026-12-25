@@ -25,6 +25,7 @@ export function trains(g: Game) {
   [0, 10, 104, 137, 0, 0].forEach((p, i) => { lines[i].phase = p; });
   const fleet = new Fleet(g, lines), ride = new Ride(g, fleet, (id) => byId.get(id)!), guard = new Guard(g, fleet, stations), crowd = new Crowd(g, fleet, stations), presence = new Presence(g, fleet), seat = new WindowSeat(g, fleet, ride, crowd, (id) => byId.get(id)!), flat = new Flatcar(g, fleet, stations, ride, crowd);
   ride.taken = (tr, car, seat) => crowd.seated(tr, car, seat);
+  g.pastime.platform = (x, y, z) => stations.some((s) => Math.abs(x - s.plan.x) < 130 && Math.abs(z - s.plan.z) < 130 && s.plan.plats.some((p) => { const [X, Z] = s.local(x, z); if (X < p.from || X > p.to || Math.abs(s.height(p, X, Z) - y) > 0.4) return false; const [a, b] = s.span(p, X); return Z > a - 0.1 && Z < b + 0.1; }));
   fleet.sideAt = (l, h) => byId.get(l.halts[h].id)!.sideOf(l.index);
   for (const st of stations) {
     const { id, x, z } = st.plan;

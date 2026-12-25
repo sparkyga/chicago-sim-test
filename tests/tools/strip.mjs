@@ -10,6 +10,7 @@
 //   meet:coffee             the same person, and the player who comes along, hears a line and goes on (src/game/manners.ts); meet:coffee!Another line. or meet:coffee!!wave
 //   idle:doze               somebody who is only there: ways to sit, to wait and to talk in pairs (src/anim/company.ts); idle:chat2, idle:sitchat, idle:popcorn
 //   way:cup                 somebody on the way with something in the hands (src/anim/onway.ts), way:text@1.1 at that speed; aside:sneeze, a small thing without stopping; stop:lace, one for which they stop, or an idle of src/anim/fidgets.ts
+//   here:horizon            what the player does while they stand, by the place (HERE and FIDGETS in src/anim/fidgets.ts)
 //   pass:brow@3.6           something small that the player does on the way (PASSING in src/anim/fidgets.ts): brow, watch, sneeze, neck, shake, back
 //   seat:bike               the rider of a vehicle (src/game/vehicles.ts)
 //   scene:bat               a moment from the game with the player in it, or scene:lorna, somebody who lives there: names in tests/sim/scenes.mjs

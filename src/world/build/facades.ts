@@ -212,7 +212,7 @@ export function buildFacades(p: Pack): FacadeGeo {
           // The cut corner of a corner shop: its door is there, and over it a turret or just the next floors. The walls beside it end at the turret.
           const nook = (q: number) => { const n = e - s, w = s + ((q - s + n) % n), x = s + ((w - s + 1) % n), l = Math.hypot(vxy[x * 2] - vxy[w * 2], vxy[x * 2 + 1] - vxy[w * 2 + 1]) * 0.01; return shop && ground && !roof && kind === 2 && !plain && vf[w] === 2 && Math.abs(l - CUT * 1.4142) < 0.22 && (vf[s + ((w - s - 1 + n) % n)] & 3) === 2 && (vf[x] & 3) === 2; };
           const here = nook(i), towered = Q.n > 1 && !on && (K.seen === undefined || K.seen && K.bay !== 3 ? K.era < 1932 && dice(K.row, 82) < 0.62 : K.seen), /* a page knows whether there is one */ lim0 = towered && nook(i - 1) ? TURRET : 0, lim1 = L - (towered && nook(i + 1) ? TURRET : 0);
-          const F = frontOf(frontLook(a, b, q, K, plain, !!roof, on), L, Q.n, shop, home && !!(vf[i] & 4) && !shop), at0 = F.doors[0] ?? 0, door = st === STYLE.GARAGE ? a.bnum?.[b] >> 8 : Math.round((at0 / L) * 255), sign = further.get(i) ?? first;
+          const F = frontOf(frontLook(a, b, q, K, plain, !!roof, on), L, Q.n, shop, home && !!(vf[i] & 4) && !shop), at0 = F.doors[0] ?? 0, at1 = (v: number) => (kind === 2 && !shop && st >= STYLE.FRAME && st < STYLE.MODERN ? 2 * Math.min(127, Math.round(v * 127.5)) + (K.inside ? 1 : 0) : Math.round(v * 255)), /* odd: the steps are inside */ door = st === STYLE.GARAGE ? a.bnum?.[b] >> 8 : at1(at0 / L), sign = further.get(i) ?? first;
           const bays = home && ground && !plain && !here && !(roof && hid.length) ? F.bays.filter((q) => (!roof && !on || q.kind !== 4) && q.u - q.w / 2 > lim0 + (lim0 && 0.3) - 0.01 && q.u + q.w / 2 < lim1 - (lim1 < L ? 0.3 : 0) + 0.01) : [], square = bays[0]?.kind === 2, inset = (w: number) => (square ? 0.02 : Math.min(0.85, w * 0.28));
           // No edge where the wall goes on above or ends under a pitched roof. On other sides than the front, 1 says so.
           l2 = on || roof ? (K.mark & ~3) | (kind === 2 ? 0 : 1) : kind === 2 ? K.mark : K.mark & ~3;
@@ -296,7 +296,7 @@ export function buildFacades(p: Pack): FacadeGeo {
           /** The front from m to n: one piece for every door in it, so that windows and doors keep out of each other's way. */
           const run = (m: number, n: number, yb: number, yt: number, dr: boolean) => {
             const D = dr ? F.doors.filter((d) => d > m && d < n) : [], cut = [m, ...D.slice(1).map((d, k) => (D[k] + d) / 2), n];
-            for (let k = 0; k + 1 < cut.length; k++) { const s0 = cut[k], s1 = cut[k + 1]; if (s1 - s0 > 0.02) wall(ax + ux * s0, az + uz * s0, ax + ux * s1, az + uz * s1, 0, s1 - s0, s1 - s0, yb, yt, yt, H, D.length ? f : f & ~4, c, D.length ? Math.round(((D[k] - s0) / (s1 - s0)) * 255) : tint); }
+            for (let k = 0; k + 1 < cut.length; k++) { const s0 = cut[k], s1 = cut[k + 1]; if (s1 - s0 > 0.02) wall(ax + ux * s0, az + uz * s0, ax + ux * s1, az + uz * s1, 0, s1 - s0, s1 - s0, yb, yt, yt, H, D.length ? f : f & ~4, c, D.length ? at1((D[k] - s0) / (s1 - s0)) : tint); }
           };
           // Bays with a flat top reach up to the cornice, those behind a brick parapet end under it.
           const high = !on && (K.top === TOP.METAL || K.top === TOP.STONE || K.top === TOP.PIERS);

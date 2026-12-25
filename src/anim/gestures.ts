@@ -33,11 +33,11 @@ export function onHead(b: Body, i: 0 | 1, at: V3, palm: V3, tips: V3, k: number,
   hand(b, i, { at: U, palm: P, tips: T, bend, k });
 }
 /** The open palm to the front, the fingers where they are. */
-function open(b: Body, i: 0 | 1, k: number, palm: V3 = [1, 0, 0]) { if (k > 0) hand(b, i, { palm, tips: axis(b, i ? B.handL : B.handR, 0, -1, 0, T), k }); }
+export function open(b: Body, i: 0 | 1, k: number, palm: V3 = [1, 0, 0]) { if (k > 0) hand(b, i, { palm, tips: axis(b, i ? B.handL : B.handR, 0, -1, 0, T), k }); }
 
 /** How somebody stands before and after: with these the first and the last picture fit to whatever comes before and after. */
-const REST: Key = { t: 0, hip: [0, 0.92, 0], hl: 1, cl: 2, look: [0, 0], R: [0.05, 0.885, 0.265], L: [0.05, 0.885, -0.265], rf: [0.11, 0.115, -9], lf: [0.09, -0.115, 9] };
-const at = (t: number, k: Partial<Key> = {}): Key => ({ ...REST, ...k, t });
+export const REST: Key = { t: 0, hip: [0, 0.92, 0], hl: 1, cl: 2, look: [0, 0], R: [0.05, 0.885, 0.265], L: [0.05, 0.885, -0.265], rf: [0.11, 0.115, -9], lf: [0.09, -0.115, 9] };
+export const at = (t: number, k: Partial<Key> = {}): Key => ({ ...REST, ...k, t });
 
 // ---------------------------------------------------------------- greetings --
 /** The recorded one steps out, puts the free hand on the hip and swings the arm from the shoulder. Once more at the end, then the arm comes down. */
@@ -66,6 +66,8 @@ export class Pointing implements Motion {
   readonly length = 1; readonly loop = true;
   readonly grips: [number, number] = [0.95, 0.3]; readonly points: [number, number] = [1, 0];
   left = 0; up = 0;
+  /** 0 with a finger, the other hand on the hip; 1 with the open hand: that way, please; 2 with a finger, and the other hand keeps the sun out of the eyes. */
+  constructor(private kind: 0 | 1 | 2 = 0) { }
   private b = new Body(); private S = new Sketch();
   sample(t: number, out: Pick<Body, 'hips' | 'q'>) {
     const S = this.S.rest(), p = S.p, b = this.b, a = clamp(this.left, -1.9, 1.25), e = clamp(this.up, -0.8, 1.2);
@@ -78,12 +80,14 @@ export class Pointing implements Motion {
     // The arm runs from the shoulder along the aim, a hand's breadth outside the line of sight, so that it shows beside the head.
     const s = B.upperR * 3, c = cos(e + over), l = a - 0.13, r = 0.505 - 0.045 * (1 - k) - 0.05 * jab, dx = cos(l) * c, dy = sin(e + 0.03 + over), dz = -sin(l) * c, h = 1 - k, q = B.handR * 3, w = 0.32 * sin(PI * k);
     U[0] = b.p[q] * h + (b.p[s] + dx * r) * k + 0.1 * w; U[1] = b.p[q + 1] * h + (b.p[s + 1] + dy * r) * k; U[2] = b.p[q + 2] * h + (b.p[s + 2] + dz * r) * k + 0.5 * w;
-    T[0] = dx; T[1] = dy; T[2] = dz; P[0] = -0.2 * dx; P[1] = -0.75; P[2] = -0.7; E[0] = -0.35; E[1] = -1; E[2] = 0.55;
+    const wide = this.kind === 1; T[0] = dx; T[1] = dy; T[2] = dz; P[0] = -0.2 * dx; P[1] = wide ? 0.8 : -0.75; P[2] = wide ? -0.5 : -0.7; E[0] = -0.35; E[1] = -1; E[2] = 0.55;
     hand(b, 0, { at: U, tips: T, palm: P, bend: E, k: ramp(t, 0.06, 0.2) });
     // The other one goes to the hip.
-    hand(b, 1, { at: [p.hip[0] + 0.015, 1.0, -0.225 + p.hip[2]], bend: [-0.35, 0, -1], tips: [0.75, -0.45, 0.5], palm: [0, 0, 1], k: ramp(t, 0.3, 0.75) });
+    if (this.kind === 1) hand(b, 1, { at: [p.hip[0] - 0.185, 0.97, -0.03 + p.hip[2]], bend: [-0.35, 0, -1], tips: [0, -0.4, 0.9], palm: [-1, 0, 0], k: ramp(t, 0.25, 0.8) });
+    else if (!this.kind) hand(b, 1, { at: [p.hip[0] + 0.015, 1.0, -0.225 + p.hip[2]], bend: [-0.35, 0, -1], tips: [0.75, -0.45, 0.5], palm: [0, 0, 1], k: ramp(t, 0.3, 0.75) });
     look(b, a * (1 - back) - 2.0 * back + 0.05 * drift(t, 0.4), -e * 0.85 * (1 - back) - 0.04 * back - 0.05 * jab, 0.09 * back, eyes);
-    this.grips[0] = 0.3 + 0.65 * k; this.points[0] = ramp(t, 0.2, 0.4); this.grips[1] = 0.3 - 0.15 * k;
+    if (this.kind === 2) onHead(b, 1, [0.16, 0.13, -0.09], [-0.2, -0.95, 0.1], [0.1, 0.1, 1], ramp(t, 0.3, 0.8) * (1 - span(beat, 3.05, 3.5, 5.45, 5.95) * (t < 1 ? 0 : 1)), [0.1, -0.35, -1]);
+    const flat = this.kind === 1; this.grips[0] = flat ? 0.3 - 0.2 * k : 0.3 + 0.65 * k; this.points[0] = flat ? 0 : ramp(t, 0.2, 0.4); this.grips[1] = 0.3 - 0.15 * k;
     out.hips.set(b.hips); out.q.set(b.q);
   }
 }
@@ -111,8 +115,8 @@ export const CLAP = drawn((s, t) => {
 export const CHEER = cut([{ m: 'cheer', from: 0.12, to: 4.1 }, { m: 'idle', from: 1, to: 1.7, fade: 0.6 }], { top: (t, b) => tip(b, 0, 0.16 * span(t, 0.5, 1.1, 1.5, 2.2)), grip: (t, g) => { g[0] = g[1] = 0.25 + 0.7 * span(t, 0.2, 0.6, 3.4, 4); } });
 
 // ---------------------------------------------------------- without a word --
-const UPSIDE = { fR: [0.55, 0.08, 0.8], fL: [0.55, 0.08, -0.8], pR: [0, 1, 0.05], pL: [0, 1, -0.05], eR: [-0.9, -0.7, -0.1], eL: [-0.9, -0.7, 0.1], gR: 0.08, gL: 0.08 } satisfies Partial<Key>;
-const collars = (up: number, ahead = 0): Key['turn'] => ({ collarR: [ahead, 0, -up], collarL: [-ahead, 0, up] });
+export const UPSIDE = { fR: [0.55, 0.08, 0.8], fL: [0.55, 0.08, -0.8], pR: [0, 1, 0.05], pL: [0, 1, -0.05], eR: [-0.9, -0.7, -0.1], eL: [-0.9, -0.7, 0.1], gR: 0.08, gL: 0.08 } satisfies Partial<Key>;
+export const collars = (up: number, ahead = 0): Key['turn'] => ({ collarR: [ahead, 0, -up], collarL: [-ahead, 0, up] });
 /** Shoulders first, then palms, then the head goes to one side and says no. Everything drops at once. */
 export const SHRUG = cut([{ m: move([
   at(0), at(0.17, { hip: [-0.008, 0.9, 0.006], hl: 4, cl: 8, look: [12, -8], R: [0.09, 0.86, 0.29], L: [0.09, 0.86, -0.29] }),
@@ -182,23 +186,23 @@ export const FLEX = (() => {
 })();
 
 // ------------------------------------------------------------ on the ground --
-const A = 0.075;
+export const A = 0.075;
 /** Down: the hips go back, a hand reaches behind, and only then the seat follows. */
-const DOWN: Stage[] = [
+export const DOWN: Stage[] = [
   { t: 0, p: () => {} },
   { t: 0.28, p: (s) => { s.hip(-0.1, 0.72, 0.01).hand(0, 0.12, 0.62, 0.3).hand(1, 0.3, 0.68, -0.24).foot(0, 0.02, A, 0.115).foot(1, 0.03, A, -0.115); s.p.lean = 0.5; s.p.look = 0.3; } },
   { t: 0.6, p: (s) => { s.hip(-0.25, 0.36, 0.03).hand(0, -0.38, 0.16, 0.3).hand(1, 0.32, 0.5, -0.2).foot(0, 0.05, 0.095, 0.13, -0.28).foot(1, 0.09, 0.09, -0.13, -0.2).palm(0, 0, -1, 0).tips(0, -0.8, 0, 0.6).bend(0, -1, 0.1, 0.55); s.p.lean = 0.36; s.p.look = 0.2; } },
   { t: 0.84, p: (s) => { s.hip(-0.27, 0.135, 0.01).hand(0, -0.52, A - 0.01, 0.25).hand(1, 0.16, 0.44, -0.2).foot(0, 0.2, A, 0.13).foot(1, 0.24, A, -0.14).palm(0, 0, -1, 0).tips(0, -0.8, 0, 0.6).bend(0, -1, 0.1, 0.55); s.p.seat = true; s.p.lean = 0.02; s.p.look = 0.15; } },
 ];
 /** On one hand, the other arm over a knee. */
-const easy = (s: Sketch) => { s.hip(-0.27, 0.125, 0).hand(0, -0.55, A - 0.01, 0.22).hand(1, 0.16, 0.5, -0.1).foot(0, 0.4, A, 0.17, 0.05, 0.15).foot(1, 0.19, A, -0.13, 0, 0.05).palm(0, 0, -1, 0).tips(0, -0.8, 0, 0.6).bend(0, -1, 0.1, 0.55).palm(1, 0, -1, 0).tips(1, 0.9, -0.6, 0.1); s.p.seat = true; s.p.lean = -0.2; s.p.twist = -0.12; s.p.chest[1] = 0.12; s.p.look = 0.12; s.p.grip[0] = 0.08; };
+export const easy = (s: Sketch) => { s.hip(-0.27, 0.125, 0).hand(0, -0.55, A - 0.01, 0.22).hand(1, 0.16, 0.5, -0.1).foot(0, 0.4, A, 0.17, 0.05, 0.15).foot(1, 0.19, A, -0.13, 0, 0.05).palm(0, 0, -1, 0).tips(0, -0.8, 0, 0.6).bend(0, -1, 0.1, 0.55).palm(1, 0, -1, 0).tips(1, 0.9, -0.6, 0.1); s.p.seat = true; s.p.lean = -0.2; s.p.twist = -0.12; s.p.chest[1] = 0.12; s.p.look = 0.12; s.p.grip[0] = 0.08; };
 /** Both hands behind, legs out and crossed at the ankles. */
-const back = (s: Sketch) => { s.hip(-0.25, 0.115, 0).hand(0, -0.62, A - 0.01, 0.25).hand(1, -0.61, A - 0.01, -0.25).foot(0, 0.58, 0.07, 0.035, 1.1, 0.25).foot(1, 0.56, 0.155, -0.005, 1.0, 0.1).palm(0, 0, -1, 0).palm(1, 0, -1, 0).tips(0, -0.95, 0, 0.3).tips(1, -0.95, 0, -0.3).bend(0, -1, 0.1, 0.4).bend(1, -1, 0.1, -0.4); s.p.seat = true; s.p.lean = -0.46; s.p.chest[1] = 0.14; s.p.look = 0.28; s.p.grip[0] = s.p.grip[1] = 0.08; };
+export const back = (s: Sketch) => { s.hip(-0.25, 0.115, 0).hand(0, -0.62, A - 0.01, 0.25).hand(1, -0.61, A - 0.01, -0.25).foot(0, 0.58, 0.07, 0.035, 1.1, 0.25).foot(1, 0.56, 0.155, -0.005, 1.0, 0.1).palm(0, 0, -1, 0).palm(1, 0, -1, 0).tips(0, -0.95, 0, 0.3).tips(1, -0.95, 0, -0.3).bend(0, -1, 0.1, 0.4).bend(1, -1, 0.1, -0.4); s.p.seat = true; s.p.lean = -0.46; s.p.chest[1] = 0.14; s.p.look = 0.28; s.p.grip[0] = s.p.grip[1] = 0.08; };
 /** Cross-legged, one hand in the grass. */
-const crossed = (s: Sketch) => { s.hip(-0.17, 0.125, 0).hand(0, 0.24, 0.1, 0.2).hand(1, 0.17, 0.2, -0.13).foot(0, 0.02, 0.118, -0.12, -0.35, 0.5).foot(1, 0.18, 0.118, 0.1, -0.35, 0.5).palm(0, -0.2, -1, -0.3).tips(0, 0.7, -0.6, -0.3).palm(1, 0, -1, 0.3).tips(1, 0.8, -0.2, 0.6); s.p.edge[0] = s.p.edge[1] = 0.55; s.p.seat = true; s.p.lean = 0.2; s.p.look = 0.62; s.p.face = -0.2; s.p.grip[0] = 0.55; };
+export const crossed = (s: Sketch) => { s.hip(-0.17, 0.125, 0).hand(0, 0.24, 0.1, 0.2).hand(1, 0.17, 0.2, -0.13).foot(0, 0.02, 0.118, -0.12, -0.35, 0.5).foot(1, 0.18, 0.118, 0.1, -0.35, 0.5).palm(0, -0.2, -1, -0.3).tips(0, 0.7, -0.6, -0.3).palm(1, 0, -1, 0.3).tips(1, 0.8, -0.2, 0.6); s.p.edge[0] = s.p.edge[1] = 0.55; s.p.seat = true; s.p.lean = 0.2; s.p.look = 0.62; s.p.face = -0.2; s.p.grip[0] = 0.55; };
 /** Arms around the knees. */
-const hug = (s: Sketch) => { s.hip(-0.22, 0.12, 0).hand(0, 0.19, 0.3, 0.05).hand(1, 0.2, 0.335, -0.045).foot(0, 0.17, A, 0.09).foot(1, 0.19, A, -0.09).palm(0, -1, 0, -0.1).palm(1, -1, 0, 0.1).tips(0, 0.1, -0.15, -1).tips(1, 0.1, 0.1, 1).bend(0, -0.2, -0.6, 1).bend(1, -0.2, -0.6, -1); s.p.seat = true; s.p.lean = 0.2; s.p.look = -0.02; s.p.spine[1] = 0.14; s.p.grip[0] = s.p.grip[1] = 0.6; };
-const past = (f: (s: Sketch) => void, more: (s: Sketch) => void) => (s: Sketch) => { f(s); more(s); };
+export const hug = (s: Sketch) => { s.hip(-0.22, 0.12, 0).hand(0, 0.19, 0.3, 0.05).hand(1, 0.2, 0.335, -0.045).foot(0, 0.17, A, 0.09).foot(1, 0.19, A, -0.09).palm(0, -1, 0, -0.1).palm(1, -1, 0, 0.1).tips(0, 0.1, -0.15, -1).tips(1, 0.1, 0.1, 1).bend(0, -0.2, -0.6, 1).bend(1, -0.2, -0.6, -1); s.p.seat = true; s.p.lean = 0.2; s.p.look = -0.02; s.p.spine[1] = 0.14; s.p.grip[0] = s.p.grip[1] = 0.6; };
+export const past = (f: (s: Sketch) => void, more: (s: Sketch) => void) => (s: Sketch) => { f(s); more(s); };
 /** Sits down and does not stay like that: leans back with the legs out, looks for something in the grass, hugs the knees, and so on. */
 export const SIT = (() => {
   const F = flow([...DOWN, { t: 1.25, p: easy, hold: 6 },
@@ -237,16 +241,17 @@ export const LIE = (() => {
 })();
 
 /** Shoulders over the hands, toes far behind; `d` from 0 with straight arms to 1 with the chest just above the ground, `sag` for hips that give up first. */
-function plank(s: Sketch, d: number, sag = 0) {
+export function plank(s: Sketch, d: number, sag = 0) {
   const h = 0.58 - 0.41 * d, a = Math.asin((h - 0.13) / 1.27), c = cos(a), x = -0.768;
   s.hip(x + 0.85 * c + 0.01, max(0.115, 0.13 + 0.85 * sin(a) - 0.12 * sag * (1 - 0.6 * d)), 0); s.p.seat = true; s.p.lean = PI / 2 - a - 0.06 * sag; s.p.hips[1] = 0.66 * s.p.lean + 0.3 * sag; s.p.spine[1] = -0.04; s.p.chest[1] = 0.04 - 0.1 * sag; s.p.look = 0.45 - 0.3 * d;
   for (const i of [0, 1] as const) { const z = i ? -1 : 1; s.hand(i, 0.42, 0.055, z * 0.25).palm(i, 0, -1, 0).tips(i, 1, 0, -z * 0.12).bend(i, -0.75, 0.25, z * (0.35 + 0.5 * d)).foot(i, x, 0.13, z * 0.09, -1.25); s.p.grip[i] = 0.06; }
 }
+/** Back with the feet and down on the hands. */
+export const PLANKED: Stage[] = [{ t: 0, p: () => {} }, { t: 0.3, p: (s) => { s.hip(-0.12, 0.56, 0).hands(0.36, 0.3, 0.24).foot(0, 0.0, 0.115, 0.11, -0.35).foot(1, 0, 0.115, -0.11, -0.35); s.p.lean = 0.95; s.p.look = 0.2; } },
+  { t: 0.52, p: (s) => { s.hip(-0.08, 0.4, 0).hands(0.42, 0.055, 0.25).foot(0, -0.03, 0.12, 0.11, -0.7).foot(1, -0.03, 0.12, -0.11, -0.7).palm(0, 0, -1, 0).palm(1, 0, -1, 0).tips(0, 1, 0, -0.12).tips(1, 1, 0, 0.12); s.p.lean = 1.2; s.p.look = 0.1; } },
+  { t: 0.72, p: (s) => { s.hip(0.0, 0.52, 0).hands(0.42, 0.055, 0.25).foot(0, -0.42, 0.24, 0.1, -1.1).foot(1, -0.42, 0.24, -0.1, -1.1).palm(0, 0, -1, 0).palm(1, 0, -1, 0).tips(0, 1, 0, -0.12).tips(1, 1, 0, 0.12); s.p.seat = true; s.p.lean = 1.3; s.p.hips[1] = 0.5; s.p.look = 0.3; } }, { t: 0.92, p: (s) => plank(s, 0.06) }, { t: 1.1, p: (s) => plank(s, 0) }];
 /** Ten of them, each a little harder than the one before. The last one is a matter of opinion. */
 export const PUSHUPS = (() => {
-  const BACK: Stage[] = [{ t: 0, p: () => {} }, { t: 0.3, p: (s) => { s.hip(-0.12, 0.56, 0).hands(0.36, 0.3, 0.24).foot(0, 0.0, 0.115, 0.11, -0.35).foot(1, 0, 0.115, -0.11, -0.35); s.p.lean = 0.95; s.p.look = 0.2; } },
-    { t: 0.52, p: (s) => { s.hip(-0.08, 0.4, 0).hands(0.42, 0.055, 0.25).foot(0, -0.03, 0.12, 0.11, -0.7).foot(1, -0.03, 0.12, -0.11, -0.7).palm(0, 0, -1, 0).palm(1, 0, -1, 0).tips(0, 1, 0, -0.12).tips(1, 1, 0, 0.12); s.p.lean = 1.2; s.p.look = 0.1; } },
-    { t: 0.72, p: (s) => { s.hip(0.0, 0.52, 0).hands(0.42, 0.055, 0.25).foot(0, -0.42, 0.24, 0.1, -1.1).foot(1, -0.42, 0.24, -0.1, -1.1).palm(0, 0, -1, 0).palm(1, 0, -1, 0).tips(0, 1, 0, -0.12).tips(1, 1, 0, 0.12); s.p.seat = true; s.p.lean = 1.3; s.p.hips[1] = 0.5; s.p.look = 0.3; } }, { t: 0.92, p: (s) => plank(s, 0.06) }, { t: 1.1, p: (s) => plank(s, 0) }];
   // Ends of the way up, with how much they shake there.
   const N: [number, number][] = [[0.95, 0], [1.88, 0], [2.8, 0], [3.74, 0], [4.72, 0], [5.76, 0.1], [6.9, 0.25], [8.2, 0.5], [9.8, 0.9]], END = 15.4;
   const work = drawn((s, T) => {
@@ -257,17 +262,17 @@ export const PUSHUPS = (() => {
     plank(s, d + 0.07 * flat, sag); const j = 0.012 * q * sin(T * 71) + 0.008 * q * sin(T * 47); s.p.hip[1] += j; s.p.lean += j; s.p.hip[2] += 0.01 * q * sin(T * 11); s.p.tilt = 0.3 * j;
     if (flat) { s.p.hip[1] += (0.13 - s.p.hip[1]) * flat; s.p.lean += (1.57 - s.p.lean) * flat; s.p.hips[1] += (1.03 - s.p.hips[1]) * flat; s.p.look += 0.2 * flat; s.p.face = 0.9 * flat; s.p.chest[1] -= 0.03 * flat * sin(t * 7); }
   });
-  return cut([{ m: flow(BACK) }, { m: work, from: 0, to: 60 * END, fade: 0.05 }], { back: 1, grip: [0.06, 0.06] });
+  return cut([{ m: flow(PLANKED) }, { m: work, from: 0, to: 60 * END, fade: 0.05 }], { back: 1, grip: [0.06, 0.06] });
 })();
 
 /** On hands and knees. It says what goats say, scratches the ground, eats a little of Chicago, and then has one of its moments: first one leg, then the other. */
 export const GOAT_BLEATS: readonly number[] = [0.75, 3.1], GOAT_ROUND = 11.5;
-export const GOAT = (() => {
+export const goat = (from = 0) => {
   const stand = (s: Sketch) => { s.hip(-0.24, 0.485, 0).hand(0, 0.2, 0.095, 0.15).hand(1, 0.17, 0.095, -0.15).bend(0, -0.8, 0.1, 0.45).bend(1, -0.8, 0.1, -0.45).palm(0, -1, -0.2, 0).palm(1, -1, -0.2, 0).tips(0, 0.1, -1, 0).tips(1, 0.1, -1, 0).foot(0, -0.655, 0.07, 0.11, -1.45).foot(1, -0.655, 0.07, -0.11, -1.45); s.p.seat = true; s.p.lean = 1.5; s.p.hips[1] = 0.94; s.p.spine[1] = -0.04; s.p.look = -0.75; s.p.grip[0] = s.p.grip[1] = 1; };
   const down = flow([{ t: 0, p: () => {} }, { t: 0.24, p: (s) => { s.hip(-0.08, 0.66, 0).hands(0.3, 0.5, 0.2).foot(0, -0.04, 0.1, 0.12, -0.25).foot(1, -0.2, 0.15, -0.12, -0.8); s.p.lean = 0.95; s.p.look = 0.1; s.p.grip[0] = s.p.grip[1] = 0.8; } },
     { t: 0.42, p: (s) => { s.hip(-0.16, 0.52, 0).hand(0, 0.24, 0.13, 0.17).hand(1, 0.22, 0.13, -0.17).foot(0, -0.42, 0.14, 0.12, -1.2).foot(1, -0.6, 0.08, -0.12, -1.4); s.p.seat = true; s.p.lean = 1.3; s.p.hips[1] = 0.7; s.p.look = -0.2; s.p.grip[0] = s.p.grip[1] = 1; } }, { t: 0.58, p: stand }]);
   const round = drawn((s, T) => {
-    const t = T % GOAT_ROUND, p = s.p; stand(s);
+    const t = (T + from) % GOAT_ROUND, p = s.p; stand(s);
     const say = (a: number) => span(t, a - 0.12, a, a + 0.5, a + 0.68), b = say(0.75) + say(3.1) + say(10), eat = span(t, 4.1, 4.7, 7, 7.5), chew = eat * sin(t * 17) + (1 - eat) * span(t, 7.5, 7.6, 8.4, 8.6) * sin(t * 13);
     const paw = span(t, 1.75, 1.85, 2.75, 2.85), w = (((t - 1.75) / 0.5) % 1 + 1) % 1, k0 = t > 8.7 && t < 9.25 ? (t - 8.7) / 0.55 : -1, k1 = t > 9.2 && t < 9.75 ? (t - 9.2) / 0.55 : -1, side = drift(t * 1.4, 0.3);
     // The head: thrown up and trembling, down in the grass, or somewhere to the side.
@@ -281,7 +286,8 @@ export const GOAT = (() => {
     }
   });
   return cut([{ m: down }, { m: round, from: 0.58, to: 0.58 + GOAT_ROUND * 60, fade: 0.12 }], { back: 1, grip: [1, 1] });
-})();
+};
+export const GOAT = goat();
 
 /** Up again, for whoever is told to go on: the weight comes over the feet, a hand helps, the legs push. From sitting, from lying, and from hands and knees or a plank. */
 const legsUp: Stage[] = [
@@ -290,7 +296,7 @@ const legsUp: Stage[] = [
 ];
 const later = (l: Stage[], by: number) => l.map((k) => ({ ...k, t: k.t + by }));
 export const RISE = flow([{ t: 0, p: (s) => { s.hip(-0.25, 0.14, 0.01).hand(0, -0.42, 0.085, 0.26).hand(1, 0.18, 0.44, -0.16).foot(0, 0.12, A, 0.13).foot(1, 0.12, A, -0.13).palm(0, 0, -1, 0).tips(0, -0.8, 0, 0.6); s.p.seat = true; s.p.lean = 0.18; s.p.look = 0.1; } }, ...legsUp]);
-export const RISE_LYING = flow([{ t: 0, p: (s) => { s.hip(-0.3, 0.12, 0).hand(0, -0.46, 0.1, 0.36).hand(1, -0.4, 0.2, -0.36).foot(0, 0.12, A, 0.13).foot(1, 0.12, A, -0.13); s.p.seat = true; s.p.lean = -0.95; s.p.hips[1] = -0.35; s.p.look = 0.4; } }, { t: 0.2, p: (s) => { s.hip(-0.26, 0.14, 0).hand(0, -0.42, 0.085, 0.27).hand(1, 0.16, 0.42, -0.18).foot(0, 0.12, A, 0.13).foot(1, 0.12, A, -0.13).palm(0, 0, -1, 0).tips(0, -0.8, 0, 0.6); s.p.seat = true; s.p.lean = 0.05; s.p.look = 0.2; } }, ...later(legsUp, 0.18)]);
+export const RISE_LYING = flow([{ t: 0, p: (s) => { s.hip(-0.32, 0.118, 0).hand(0, -0.86, 0.12, 0.4).hand(1, -0.86, 0.12, -0.4).foot(0, 0.12, A, 0.12).foot(1, 0.14, A, -0.12).bend(0, 0.1, -0.2, 1).bend(1, 0.1, -0.2, -1); s.p.seat = true; s.p.lean = -1.3; s.p.hips[1] = -0.85; s.p.look = -0.7; } }, { t: 0.2, p: (s) => { s.hip(-0.3, 0.12, 0).hand(0, -0.46, 0.1, 0.36).hand(1, -0.4, 0.2, -0.36).foot(0, 0.12, A, 0.13).foot(1, 0.12, A, -0.13); s.p.seat = true; s.p.lean = -0.95; s.p.hips[1] = -0.35; s.p.look = 0.4; } }, { t: 0.4, p: (s) => { s.hip(-0.26, 0.14, 0).hand(0, -0.42, 0.085, 0.27).hand(1, 0.16, 0.42, -0.18).foot(0, 0.12, A, 0.13).foot(1, 0.12, A, -0.13).palm(0, 0, -1, 0).tips(0, -0.8, 0, 0.6); s.p.seat = true; s.p.lean = 0.05; s.p.look = 0.2; } }, ...later(legsUp, 0.38)]);
 export const RISE_PRONE = flow([{ t: 0, p: (s) => { s.hip(-0.12, 0.6, 0).hands(0.32, 0.075, 0.2).foot(0, -0.5, 0.2, 0.11, -1.0).foot(1, -0.5, 0.2, -0.11, -1.0).palm(0, 0, -1, 0).palm(1, 0, -1, 0).tips(0, 1, 0, 0).tips(1, 1, 0, 0); s.p.seat = true; s.p.lean = 1.3; s.p.hips[1] = 0.5; s.p.look = -0.1; } },
   { t: 0.2, p: (s) => { s.hip(-0.12, 0.47, 0).hand(0, 0.3, 0.12, 0.2).hand(1, 0.24, 0.42, -0.16).foot(0, -0.2, 0.15, 0.12, -0.8).foot(1, 0.1, A, -0.12).palm(0, 0, -1, 0).tips(0, 0.6, -0.8, 0); s.p.seat = true; s.p.lean = 1.05; s.p.look = -0.2; } }, { t: 0.42, p: (s) => { s.hip(-0.03, 0.68, 0).hand(0, 0.12, 0.56, 0.28).hand(1, 0.2, 0.68, -0.22).foot(0, -0.05, 0.11, 0.12, -0.4).foot(1, 0.1, A, -0.12); s.p.lean = 0.6; s.p.look = -0.12; } }, { t: 0.62, p: (s) => { s.hip(0.02, 0.89, 0); s.p.lean = 0.1; } }]);
 
@@ -318,32 +324,36 @@ export const JACKS = (() => {
 
 /** Beats of the guitar: 0.47 s each. The tune is in game/emotes.ts. */
 export const BEAT = 0.47, BARS = 28;
-/** Air guitar: a riff with the head, two windmills, a solo with the back bent, and one jump at the end. */
-export const GUITAR = drawn((s, T) => {
-  const p = s.p, on = ramp(T, 0, 0.35), t = max(0, T - 0.3), b = (t / BEAT) % BARS, half = b * 2, tick = b - Math.floor(b), hit = exp(-tick * 5.5), sway = sin((b * PI) / 2);
-  const riff = b < 8 ? 1 : b >= 12 && b < 16 ? 1 : 0, mill = b >= 8 && b < 12 ? 1 : 0, solo = span(b, 15.6, 16.4, 25, 25.7), leap = b >= 25.6 && b < 27.2 ? (b - 25.6) / 1.6 : -1, land = b >= 27.2 ? 1 - ramp(b, 27.2, 27.95) : 0, air = leap >= 0 ? sin(PI * leap) : 0, squat = (leap >= 0 ? bell(leap, 0, 0.36) : 0) + bell(b, 25.45, 0.6) + 0.9 * land * exp(-(b - 27.2) * 2.4);
+/** How far up the neck the left hand is, beat by beat. */
+const NECK = [0, 1, 0, 2, 0, 1, 3, 2];
+/** Air guitar: a riff with the head, two windmills, a solo with the back bent, and one jump at the end. `from` is the beat it begins with. */
+export const guitar = (from = 0) => drawn((s, T) => {
+  const p = s.p, t = max(0, T - 0.3) + from * BEAT, b = (t / BEAT) % BARS, half = b * 2, tick = b - Math.floor(b), hit = exp(-tick * 5.5), sway = sin((b * PI) / 2);
+  const riff = b < 8 ? 1 : b >= 12 && b < 16 ? 1 : 0, mill = b >= 8 && b < 12 ? 1 : 0, round = span(b, 7.7, 8.15, 11.8, 12.2), solo = span(b, 15.6, 16.4, 25, 25.7), leap = b >= 25.6 && b < 27.2 ? (b - 25.6) / 1.6 : -1, land = b >= 27.2 ? 1 - ramp(b, 27.2, 27.95) : 0, air = leap >= 0 ? sin(PI * leap) : 0, squat = (leap >= 0 ? bell(leap, 0, 0.36) : 0) + bell(b, 25.45, 0.6) + 0.9 * land * exp(-(b - 27.2) * 2.4);
   // The body: wide, knees loose, the head goes with every beat.
   s.hip(-0.02 - 0.05 * solo, 0.86 - 0.025 * hit * (1 - solo) - 0.05 * solo - 0.13 * squat + 0.3 * air, 0.045 * sway); p.hips[2] = -0.09 * sway; p.chest[2] = 0.07 * sway; p.hips[0] = -0.25; p.twist = -0.22 + 0.06 * sin(b * PI);
   p.lean = 0.12 + (0.16 * hit * riff + 0.12 * mill) - 0.42 * solo + 0.1 * squat; p.chest[1] = -0.16 * solo; p.look = (0.1 + 0.62 * hit) * riff + 0.2 * mill - 0.5 * solo - 0.2 * air; p.tilt = 0.1 * sway + 0.14 * solo * sin(b * 0.9); p.face = 0.35 * (riff + mill) + 0.1 * solo;
   s.foot(0, 0.05, A + 0.3 * air, 0.23, -0.5 * air, 0.35).foot(1, 0.02 + 0.1 * air, A + 0.3 * air + 0.02 * max(0, sin(b * 2 * PI)) * riff, -0.24, -0.4 * air + 0.22 * max(0, sin(b * 2 * PI)) * riff, 0.3);
   if (air) { p.feet[0][0] -= 0.26 * air; p.feet[0][1] += 0.12 * air; p.feet[1][0] += 0.2 * air; }
   // The neck of the guitar runs from the belly out to the left and up; on the solo it comes up higher.
-  const cx = p.hip[0] + 0.2 + 0.36 * sin(p.lean) * 0.4, cy = p.hip[1] + 0.13, up = 0.32 + 0.38 * solo + 0.2 * air, nx = 0.36, nz = -0.86, l = Math.hypot(nx, up, nz), fret = solo ? 0.3 + 0.16 * (0.5 + 0.5 * sin(b * 2.3)) + 0.025 * sin(b * 12) : 0.45 + 0.07 * [0, 1, 0, 2, 0, 1, 3, 2][Math.floor(half / 2) % 8] * 0.5, h = fret + 0.1;
+  const cx = p.hip[0] + 0.2 + 0.36 * sin(p.lean) * 0.4, cy = p.hip[1] + 0.13, up = 0.32 + 0.38 * solo + 0.2 * air, nx = 0.36, nz = -0.86, l = Math.hypot(nx, up, nz), fret = (0.3 + 0.16 * (0.5 + 0.5 * sin(b * 2.3)) + 0.025 * sin(b * 12)) * solo + (0.45 + 0.035 * (NECK[Math.floor(b) % 8] + (NECK[Math.floor(b + 1) % 8] - NECK[Math.floor(b) % 8]) * ramp(tick, 0.72, 1))) * (1 - solo), h = fret + 0.1;
   s.hand(1, cx + (nx / l) * h, cy + (up / l) * h - 0.03, (nz / l) * h).palm(1, -0.25, 0.7, 0.65).tips(1, 0.35, 0.55, 0.75).bend(1, 0.15, -1, -0.55); p.grip[1] = 0.62 + 0.12 * sin(b * 12) * solo;
   // The other one: down on the beat and up in between, faster in the solo, or right round.
   const beat = solo > 0.5 ? cos(half * 4 * PI) : cos(half * PI), wide = 0.085 - 0.045 * solo, sx = p.hip[0] + 0.25, sy = cy - 0.02 + wide * beat;
-  if (mill) { const a = (b - 8) * PI + 0.35, S = p.hip[1] + 0.43; s.hand(0, p.hip[0] + 0.06 + 0.46 * sin(a), S - 0.46 * cos(a), 0.3).bend(0, -0.2, -0.4, 1); p.shrug[0][0] = 0.15 * max(0, -cos(a)); } else s.hand(0, sx, sy, 0.13).palm(0, -0.9, 0, -0.45).tips(0, 0.1, -0.5, -0.85).bend(0, -0.35, -0.7, 1);
+  s.hand(0, sx, sy, 0.13).palm(0, -0.9, 0, -0.45).tips(0, 0.1, -0.5, -0.85).bend(0, -0.35, -0.7, 1);
+  if (round) { const a = (b - 8) * PI + 0.35, S = p.hip[1] + 0.43, H = p.hands[0], k = round, to = (from: number, v: number) => from + (v - from) * k; s.hand(0, to(H[0], p.hip[0] + 0.06 + 0.46 * sin(a)), to(H[1], S - 0.46 * cos(a)), to(H[2], 0.3)).palm(0, -0.9 * (1 - k) - 0.1 * k, 0, to(-0.45, -1)).tips(0, to(0.1, sin(a)), to(-0.5, -cos(a)), to(-0.85, 0.15)).bend(0, to(-0.35, -0.2), to(-0.7, -0.4), 1); p.shrug[0][0] = 0.15 * k * max(0, -cos(a)); }
   p.grip[0] = 0.75;
-  if (on < 1) for (const i of [0, 1] as const) { const z = i ? -1 : 1, H = p.hands[i]; H[0] = 0.05 + (H[0] - 0.05) * on; H[1] = 0.865 + (H[1] - 0.865) * on; H[2] = z * 0.265 + (H[2] - z * 0.265) * on; }
 });
+export const GUITAR = guitar();
 
 /** A robot: one joint after the other, at once, and then nothing. Every row is a beat of half a second: head turn, head down, chest turn, bow, hips, then for the right and the left arm forward, out and elbow. An elbow below zero is bent as well, but the forearm hangs from it. */
-const STEPS: readonly (readonly number[])[] = [
+export const STEPS: readonly (readonly number[])[] = [
   [0, 0, 0, 0, 0, 0, 8, 90, 0, 8, 90], [40, 0, 0, 0, 0, 0, 8, 90, 0, 8, 90], [40, 0, 0, 0, 0, 0, 8, 90, 90, 8, 90], [-40, 0, 0, 0, 0, 90, 8, 90, 0, 8, 90], [-40, 0, 35, 0, 0, 90, 8, 90, 0, 8, 90], [0, 0, 35, 0, 0, 90, 8, 0, 0, 8, 90], [0, 0, -35, 0, 0, 90, 8, 0, 0, 8, 90], [0, 20, -35, 25, 0, 0, 90, 90, 0, 8, 90],
   [0, 20, -35, 25, 0, 0, 90, 90, 0, 90, 90], [0, 0, 0, 0, 0, 0, 90, 90, 0, 90, 90], [0, 0, 0, 0, 0, 0, 90, -90, 0, 90, 90], [25, 0, 0, 0, 0, 0, 90, -90, 0, 90, -90], [25, 0, 0, 0, 30, 0, 90, 90, 0, 90, -90], [-25, 0, 0, 0, -30, 0, 90, -90, 0, 90, 90], [0, 35, 0, 40, 0, 0, 90, -90, 0, 90, -90], [0, 35, 0, 40, 0, 0, 8, 10, 0, 8, 10],
 ];
-export const ROBOT = drawn(() => {}, { top: (T, b) => {
-  const beat = 0.5, k = T / beat, i = Math.floor(k), u = (k - i) * beat, n = STEPS.length, a = STEPS[(i + n - 1) % n], c = STEPS[i % n], D = PI / 180, first = i ? 1 : 0;
+/** `from` is the row it begins with. */
+export const robot = (from = 0) => drawn(() => {}, { top: (T, b) => {
+  const beat = 0.5, k = T / beat, i = Math.floor(k), u = (k - i) * beat, n = STEPS.length, a = STEPS[(i + from + n - 1) % n], c = STEPS[(i + from) % n], D = PI / 180, first = i ? 1 : 0;
   // Out in a tenth of a second at an even pace, and a small shudder when it stops.
   const g = min(1, u / 0.13), r = u > 0.13 ? 0.05 * exp(-(u - 0.13) * 22) * sin((u - 0.13) * 95) : 0, v = (e: number) => { const p = a[e] * first; return (p + (c[e] - p) * (g + r)) * D; };
   const drop = 0.018 * (1 + sin(k * PI));
@@ -355,46 +365,54 @@ export const ROBOT = drawn(() => {}, { top: (T, b) => {
   }
   b.solve();
 } });
+export const ROBOT = robot();
 
 // ------------------------------------------------- with something in hand --
 /** The flag that goes up after a win, out of the back pocket: high over the head, from one side to the other, then around the shoulders. `FLAG(t)` is how far it is out. */
 export const FLAG = (t: number) => ramp(t, 0.42, 0.95);
-export const FLY = (() => {
+/** `up` and `on`: seconds high over the head and around the shoulders. */
+export const fly = (up = 5, on = 4.4, quick = 3.3) => {
   const high = (s: Sketch) => { s.hip(-0.01, 0.915, 0).hand(0, -0.05, 1.77, 0.45).hand(1, -0.05, 1.77, -0.45).bend(0, 0.1, -0.5, 1).bend(1, 0.1, -0.5, -1).palm(0, 1, 0.1, -0.3).palm(1, 1, 0.1, 0.3).tips(0, 0, 1, 0.25).tips(1, 0, 1, -0.25).foot(0, 0.02, A, 0.15, 0, 0.12).foot(1, -0.02, A, -0.15, 0, 0.12); s.p.lean = -0.06; s.p.look = -0.3; s.p.shrug[0][0] = s.p.shrug[1][0] = 0.12; s.p.grip[0] = s.p.grip[1] = 1; };
   const cape = (s: Sketch) => { s.hip(0.01, 0.92, 0).hand(0, -0.11, 1.4, 0.58).hand(1, -0.11, 1.4, -0.58).bend(0, -0.3, -1, 0.3).bend(1, -0.3, -1, -0.3).palm(0, 0.3, -1, 0).palm(1, 0.3, -1, 0).tips(0, 0.1, 0.1, 1).tips(1, 0.1, 0.1, -1).foot(0, 0.04, A, 0.16, 0, 0.15).foot(1, -0.04, A, -0.16, 0, 0.15); s.p.lean = -0.07; s.p.look = -0.16; s.p.grip[0] = s.p.grip[1] = 1; };
   const F = flow([{ t: 0, p: () => {} },
     { t: 0.32, p: (s) => { s.hip(0, 0.9, -0.02).hand(0, -0.15, 0.93, 0.17).bend(0, -0.8, 0, 1).tips(0, 0.1, -1, -0.2).palm(0, 1, 0, 0).hand(1, 0.12, 0.92, -0.26); s.p.lean = 0.05; s.p.twist = -0.25; s.p.face = -0.35; s.p.look = 0.3; s.p.grip[0] = 0.6; } },
     { t: 0.58, p: (s) => { s.hip(0.01, 0.89, 0).hand(0, 0.22, 1.02, 0.36).hand(1, 0.28, 1.05, -0.12).palm(1, 0, 0, 1); s.p.lean = 0.08; s.p.twist = -0.05; s.p.look = 0.3; s.p.grip[0] = s.p.grip[1] = 1; } },
     { t: 0.86, p: (s) => { s.hip(0.01, 0.86, 0).hand(0, 0.4, 1.12, 0.38).hand(1, 0.4, 1.12, -0.38); s.p.lean = 0.12; s.p.look = 0.1; s.p.grip[0] = s.p.grip[1] = 1; } },
-    { t: 1.18, p: (s) => { high(s); s.p.hip[1] += 0.02; s.p.hands[0][1] += 0.05; s.p.hands[1][1] += 0.05; s.foot(0, 0.02, A + 0.04, 0.15, -0.35, 0.12).foot(1, -0.02, A + 0.04, -0.15, -0.35, 0.12); } }, { t: 1.4, p: high, hold: 5 },
-    { t: 1.85, p: (s) => { s.hip(-0.02, 0.9, 0).hand(0, -0.06, 1.62, 0.5).hand(1, -0.06, 1.62, -0.5).bend(0, 0, -0.8, 1).bend(1, 0, -0.8, -1).foot(0, 0.03, A, 0.155, 0, 0.13).foot(1, -0.03, A, -0.155, 0, 0.13); s.p.lean = -0.02; s.p.look = -0.05; s.p.grip[0] = s.p.grip[1] = 1; } }, { t: 2.2, p: cape, hold: 4.4 },
+    { t: 1.18, p: (s) => { high(s); s.p.hip[1] += 0.02; s.p.hands[0][1] += 0.05; s.p.hands[1][1] += 0.05; s.foot(0, 0.02, A + 0.04, 0.15, -0.35, 0.12).foot(1, -0.02, A + 0.04, -0.15, -0.35, 0.12); } }, { t: 1.4, p: high, hold: up },
+    { t: 1.85, p: (s) => { s.hip(-0.02, 0.9, 0).hand(0, -0.06, 1.62, 0.5).hand(1, -0.06, 1.62, -0.5).bend(0, 0, -0.8, 1).bend(1, 0, -0.8, -1).foot(0, 0.03, A, 0.155, 0, 0.13).foot(1, -0.03, A, -0.155, 0, 0.13); s.p.lean = -0.02; s.p.look = -0.05; s.p.grip[0] = s.p.grip[1] = 1; } }, { t: 2.2, p: cape, hold: on },
     { t: 2.6, p: (s) => { cape(s); s.hip(-0.01, 0.87, 0).hand(0, 0.02, 1.36, 0.55).hand(1, 0.02, 1.36, -0.55); s.p.lean = 0.04; } }, { t: 3.0, p: high }], { back: 5,
     top: (t, b) => {
-      const u = t < 1.4 ? -1 : (t - 1.4) % (F.length - F.at(5)), hi = u < 0 ? 0 : 1 - ramp(u, 4.7, 5.1) + ramp(u, 10.2, 10.6), lo = u < 0 ? 0 : span(u, 5.8, 6.4, 9.6, 10.1), q = sin(t * 3.3), r = sin(t * 3.3 - 0.5);
-      if (hi > 0.01) { sway(b, 0, -0.022 * hi * (0.5 + 0.5 * cos(t * 6.6)), 0.055 * q * hi); nudge(b, B.spine, 0, 0, 0.1 * r * hi); nudge(b, B.chest, 0, 0, 0.12 * r * hi); nudge(b, B.collarR, 0, 0, 0.1 * r * hi); nudge(b, B.collarL, 0, 0, 0.1 * r * hi); nudge(b, B.head, 0, 0, -0.08 * r * hi); b.solve(); }
+      const u = t < 1.4 ? -1 : (t - 1.4) % (F.length - F.at(5)), hi = u < 0 ? 0 : ramp(t, 1.4, 2) * (1 - ramp(u, up - 0.3, up + 0.1) + ramp(u, up + on + 0.8, up + on + 1.2)), lo = u < 0 ? 0 : span(u, up + 0.8, up + 1.4, up + on + 0.2, up + on + 0.7), q = sin(t * quick), r = sin(t * quick - 0.5);
+      if (hi > 0.01) { sway(b, 0, -0.022 * hi * (0.5 + 0.5 * cos(t * 2 * quick)), 0.055 * q * hi); nudge(b, B.spine, 0, 0, 0.1 * r * hi); nudge(b, B.chest, 0, 0, 0.12 * r * hi); nudge(b, B.collarR, 0, 0, 0.1 * r * hi); nudge(b, B.collarL, 0, 0, 0.1 * r * hi); nudge(b, B.head, 0, 0, -0.08 * r * hi); b.solve(); }
       if (lo > 0.01) { const w = sin(t * 1.7); sway(b, 0, 0, 0.02 * w * lo); nudge(b, B.spine, 0, 0.16 * w * lo); nudge(b, B.chest, 0, 0.2 * w * lo); nudge(b, B.head, 0, 0.12 * w * lo); nudge(b, B.collarR, 0, 0.1 * lo * sin(t * 3.1), -0.07 * lo * sin(t * 3.1)); nudge(b, B.collarL, 0, -0.1 * lo * sin(t * 3.1 + 1), 0.07 * lo * sin(t * 3.1 + 1)); b.solve(); }
       alive(b, t, 0.5);
     } });
   return F;
-})();
+};
+export const FLY = fly();
 
 /** A picture of oneself: three tries, each with another idea for the free hand, a look at the result, a nod, and again. */
 export const CLICKS: readonly number[] = [2.0, 4.0, 6.0];
-export const SELFIE = (() => {
+/** `pick` are the three ideas: a hand on the hip, a wave, two fingers, a hand behind the head, a kiss. */
+export const selfie = (pick: readonly [number, number, number]) => {
   const out = (s: Sketch, x = 0) => { s.hand(0, 0.385, 1.6 + x, 0.29).bend(0, 0.2, -1, 0.6).palm(0, -0.93, -0.12, -0.32).tips(0, -0.1, 0.96, -0.24).foot(0, 0.03, A, 0.12, 0, 0.12).foot(1, -0.03, A, -0.12, 0, 0.1); s.p.grip[0] = 0.42; s.p.look = -0.12; s.p.face = -0.22; s.p.lean = -0.05; };
   const one = (s: Sketch) => { out(s); s.hip(0, 0.9, -0.045).hand(1, 0.02, 1.0, -0.27).bend(1, -0.35, 0, -1).tips(1, 0.75, -0.45, 0.5).palm(1, 0, 0, 1); s.p.hips[2] = 0.1; s.p.chest[2] = -0.08; s.p.tilt = 0.2; s.p.twist = 0.14; s.p.grip[1] = 0.15; s.p.knee[1] = 0.1; };
   const two = (s: Sketch) => { out(s, 0.04); s.hip(-0.01, 0.905, 0.04).hand(1, 0.02, 1.76, -0.4).bend(1, 0, -0.4, -1).palm(1, 1, 0.1, 0.2).tips(1, 0, 1, -0.3); s.p.hips[2] = -0.09; s.p.chest[2] = 0.08; s.p.tilt = -0.16; s.p.twist = 0.1; s.p.grip[1] = 0.04; };
   const three = (s: Sketch) => { out(s, -0.09); s.hip(-0.06, 0.84, 0).hand(1, -0.12, 1.36, -0.42).bend(1, 0.2, -1, -0.5).palm(1, 0.1, -0.2, 1).tips(1, -1, 0.35, -0.2); s.p.lean = 0.2; s.p.look = -0.34; s.p.tilt = 0.12; s.p.grip[1] = 0.95; s.p.point[1] = 1; };
+  const four = (s: Sketch) => { out(s, 0.02); s.hip(-0.02, 0.9, 0.05).hand(1, -0.08, 1.57, -0.16).bend(1, 0.1, 0.2, -1).palm(1, 0.8, 0, 0.5).tips(1, -0.3, 0.2, 0.9); s.p.hips[2] = -0.08; s.p.chest[2] = -0.06; s.p.tilt = 0.17; s.p.lean = -0.09; s.p.grip[1] = 0.3; };
+  const five = (s: Sketch) => { out(s, -0.04); s.hip(-0.03, 0.885, -0.02).hand(1, 0.19, 1.4, -0.05).bend(1, 0.1, -1, -0.5).palm(1, -0.9, 0.3, 0.2).tips(1, 0, 0.8, 0.5); s.p.lean = 0.1; s.p.look = -0.26; s.p.tilt = -0.14; s.p.twist = 0.18; s.p.grip[1] = 0.12; };
+  const [A1, A2, A3] = pick.map((k) => [one, two, three, four, five][k]);
   const check = (s: Sketch) => { s.hip(0.005, 0.905, 0.02).hand(0, 0.29, 1.2, 0.1).bend(0, -0.35, -1, 0.4).palm(0, -0.8, 0.55, -0.12).tips(0, 0.45, 0.82, -0.3).hand(1, 0.27, 1.17, -0.05).bend(1, -0.35, -1, -0.5).palm(1, -0.2, -0.4, 1).tips(1, 0.55, 0.7, 0.45); s.p.lean = 0.06; s.p.look = 0.78; s.p.face = -0.05; s.p.grip[0] = 0.5; s.p.grip[1] = 0.7; s.p.point[1] = 1; };
   const F = flow([{ t: 0, p: () => {} },
     { t: 0.3, p: (s) => { s.hip(0, 0.905, -0.015).hand(0, 0.075, 0.9, 0.215).bend(0, -0.9, 0, 0.7).tips(0, 0.3, -1, -0.25); s.p.look = 0.3; s.p.face = -0.2; s.p.grip[0] = 0.5; } }, { t: 0.62, p: (s) => { s.hand(0, 0.3, 1.16, 0.14).bend(0, -0.35, -1, 0.4).palm(0, -0.85, 0.5, -0.12).tips(0, 0.4, 0.85, -0.3); s.p.look = 0.62; s.p.grip[0] = 0.5; } },
-    { t: 1.1, p: one, hold: 1.3 }, { t: 1.75, p: two, hold: 1.35 }, { t: 2.4, p: three, hold: 1.35 }, { t: 2.95, p: check, hold: 2.3 }, { t: 3.5, p: one }], { back: 3,
+    { t: 1.1, p: A1, hold: 1.3 }, { t: 1.75, p: A2, hold: 1.35 }, { t: 2.4, p: A3, hold: 1.35 }, { t: 2.95, p: check, hold: 2.3 }, { t: 3.5, p: A1 }], { back: 3,
     top: (t, b) => {
       const L = F.length - F.at(3), u = t < 1.1 ? 0 : (t - 1.1) % L, c = F.at(6) - 1.1; let snap = 0;
       for (const k of CLICKS) snap += bell(u + 1.1, k, 0.3); // still for the moment that counts
       alive(b, t, 0.9 * (1 - snap)); if (u > c) tip(b, 0, 0.12 * bell(u, c + 1.5, 0.3) + 0.12 * bell(u, c + 1.85, 0.3), 0);
     } });
   return F;
-})();
+};
+export const SELFIE = selfie([0, 1, 2]);
 /** Seconds after which the pictures begin again. */
 export const SELFIE_ROUND = SELFIE.length - SELFIE.at(3);

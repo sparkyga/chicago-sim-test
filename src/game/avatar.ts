@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { Afloat } from '../anim/afloat';
 import type { Motion } from '../anim/clips';
 import { Figure } from '../anim/figure';
+import { layer, share, turns } from '../anim/layer';
 import { Mover, type Beat } from '../anim/mover';
 import { WAY } from '../anim/ways';
 import { B, Body, type Bone, type V3 } from '../anim/rig';
@@ -114,6 +115,10 @@ export class Avatar {
   /** Apply the current mode again after parts were added. */
   private reghost() { const m = this.hidden; this.hidden = m === 'none' ? 'all' : 'none'; this.ghost(m); }
 
+  /** A gesture that somebody makes who sits, on top of the pose. */
+  top: { motion: Motion; t: number; long: number } | null = null;
+  private topped() { const o = this.top; if (o) layer(this.body, o.motion, o.t, share(o.t, o.long), this.ways); }
+  private ways = turns();
   /** What the hands do while the player walks around carrying something, or null. */
   carrying: Load | null = null;
 
@@ -125,7 +130,7 @@ export class Avatar {
     if (gait === 'ride' && m) {
       this.turnTo(m.motion);
       m.motion.sample(m.t, b); b.solve();
-      const c = m.motion.grips; this.free(); p.grip = this.both; this.both[0] = m.grip ?? c?.[0] ?? 0.35; this.both[1] = m.grip ?? c?.[1] ?? 0.35; p.point = m.motion.points && this.aimed(m.motion.points);
+      const c = m.motion.grips; this.free(); p.grip = this.both; this.both[0] = m.grip ?? c?.[0] ?? 0.35; this.both[1] = m.grip ?? c?.[1] ?? 0.35; p.point = m.motion.points && this.aimed(m.motion.points); this.topped();
     } else if (gait === 'ride') {
       const q = extra.pose!;
       if (extra.steady) { if (this.doing !== 'steady') { if (this.doing) this.change(extra.steady === true ? 0.2 : extra.steady); this.doing = 'steady'; } ease(p, q, 1); this.posed(!!extra.astir); return; }
@@ -273,7 +278,7 @@ export class Avatar {
     // Breathing: the chest opens and the shoulders come up a little. Hands and feet stay where they are.
     const c = p.chest!, s = p.shrug!;
     c[1] -= 0.012 * breath; s[0][0] += 0.018 * breath; s[1][0] += 0.018 * breath;
-    solve(b, p, this.floor);
+    solve(b, p, this.floor); this.topped();
     c[1] += 0.012 * breath; s[0][0] -= 0.018 * breath; s[1][0] -= 0.018 * breath;
     this.blended(dt); if (own) this.wrists(dt);
     this.display(dt);

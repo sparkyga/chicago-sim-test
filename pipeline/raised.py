@@ -1,5 +1,5 @@
 """Houses that renew_find.py left alone, because something of the game speaks of their place, though another house stands there now. pipeline/raised.json has those that were looked at one by one:
-the height of the laser survey of 2022, floors and year of the permit or the county. The outline stays unless `ring` has another. Puts them into pipeline/today.json, needs none of the big
+the height of the laser survey of 2022, floors and year of the permit or the county. The outline stays unless `ring` has another, a shop unless `shop` says so. Puts them into pipeline/today.json, needs none of the big
 downloads, and can run again and again. After renew_find.py, before renew.py.
 
     raised.py --from COMMIT      the chunks as they were before renew.py: the same commit as there
@@ -45,7 +45,7 @@ for r in json.loads((HERE / "raised.json").read_text()):
     ground = b["g"]
     T["gone"].append(dict(b=key, at=[round(b["poly"].centroid.x, 1), round(-b["poly"].centroid.y, 1)], seed=b["seed"], area=round(b["poly"].area, 1), style=b["style"], why="raised", id=None))
     T["houses"].append(dict(at=[round(c.x, 1), round(-c.y, 1)], b=None, id=k, seed=b["seed"], why="raised", year=r["year"] or b["year"], levels=r["floors"], style=MODERN if r["year"] > 1990 else b["style"],
-                            shop=b["flag"] & 1, h=r["h"], g=round(ground, 2), base=round(b["base"], 2), th=round(main_angle(p), 5), front=6.0, roof=None,
+                            shop=r.get("shop", b["flag"] & 1), h=r["h"], g=round(ground, 2), base=round(b["base"], 2), th=round(main_angle(p), 5), front=6.0, roof=None,
                             parts=[[None, round(ground + r["h"], 2), [[ring(p.exterior)]]]], flags=[[int(f) for f in flags][: len(ring(p.exterior))]], tags={}, permit=None, measured=0))
     n += 1
 line = lambda r: json.dumps(r, ensure_ascii=False, separators=(",", ":"))
