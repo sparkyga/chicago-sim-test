@@ -108,6 +108,9 @@ const BODY: Record<string, string> = {
       part(k & 15);
       if (wh != 0.0 && position.y < 0.5) { turnXY(vec2(hub, hubY), -mo.z / hubY); if (abs(wh) < 5.0) steer(vec2(hub, wh), kd.w); }
       if (abs(pcol.a - ${SIGN}.0) < 0.5 && k < 16) cp = vec3(0.0, 1.0, 0.0);
+      #ifdef CASTS
+        cp.xz *= vec2(0.965, 0.94); // what throws the shadow is a hand smaller, or its own back would have stripes
+      #endif
       stand();
     }`,
   bus: `attribute vec2 suv; varying vec2 vS;
@@ -168,7 +171,7 @@ function material(name: 'car' | 'bus' | 'cycle', signs?: THREE.Texture) {
 function shade(name: 'car' | 'bus' | 'cycle') {
   const m = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
   m.customProgramCacheKey = () => `street-${name}-depth`;
-  m.onBeforeCompile = (s) => { s.uniforms.uTime = U.uTime; s.uniforms.uBody = bodyUniform; s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nuniform float uTime;\n${HEADER[name]}${GLSL}${BODY[name]}`).replace('#include <begin_vertex>', 'body();\nvec3 transformed = cp;'); };
+  m.onBeforeCompile = (s) => { s.uniforms.uTime = U.uTime; s.uniforms.uBody = bodyUniform; s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n#define CASTS\nuniform float uTime;\n${HEADER[name]}${GLSL}${BODY[name]}`).replace('#include <begin_vertex>', 'body();\nvec3 transformed = cp;'); };
   return m;
 }
 

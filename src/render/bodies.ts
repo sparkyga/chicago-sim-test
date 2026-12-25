@@ -104,7 +104,7 @@ function body(b: number, near: boolean) {
   if (blind) strip(a, glass, bb, glass); // no windows behind the seats
   if (near || b !== 5) { strip(d - 0.08, d, c - 0.06, c); if (back && (near || !bed)) strip(a, a + back, bb, bb + back * (now ? 0.6 : 0.75)); for (const x of posts) if (near || !now) strip(x - 0.045, x + 0.045, x - 0.045, x + 0.045, now ? 0x0c0e10 : W, now ? 0 : PAINT); }
   if (brow) { // a high roof: painted above the windshield and the doors
-    if (near) S.quad([a - 0.03, 0.62, -0.008], [a - 0.03, 0.62, 0.008], [bb - 0.012, t - 0.06, 0.008], [bb - 0.012, t - 0.06, -0.008], TRIM); // two doors behind
+    if (near) S.quad([a - 0.06, 0.62, -0.008], [a - 0.06, 0.62, 0.008], [bb - 0.012, t - 0.06, 0.008], [bb - 0.012, t - 0.06, -0.008], TRIM); // two doors behind
     const k = (brow - yd) / (t - yd), x = d + (c - d) * k + 0.008, z = wb + (wr - wb) * k; S.quad([x, brow, z], [x, brow, -z], [c + 0.008, t, -wr], [c + 0.008, t, wr], W, PAINT);
     both((s, q) => q([glass, brow, s * (zed(brow) + 0.009)], [x, brow, s * (zed(brow) + 0.009)], [c, t, s * (wr + 0.009)], [glass, t, s * (wr + 0.009)], W, PAINT));
   } else if (near && !now) both((s, q) => { const O = 0.008, y = t - 0.055; q([a + ((bb - a) * (y - belt)) / (t - belt), y, s * (zed(y) + O)], [d + ((c - d) * (y - belt)) / (t - belt), y, s * (zed(y) + O)], [c, t, s * (wr + O)], [bb, t, s * (wr + O)], W, PAINT); });

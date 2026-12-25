@@ -9,11 +9,12 @@ Sheet `after-cars.jpg`: ten streets of `.v2/streets10.txt` on a winter noon, lef
 - 78 % of the new paints are white, black, gray or silver; old cars have colors of their own. Over all cars 73 %.
 - Winter: snow lies as a cap on the roofs of cars that have not been driven, and in patches on their windows; others are swept but for the roof. Salt on the sides, a different amount on each car. On moving cars the snow no longer slides over the paint.
 - Halos of the lamps at night sit at the height of the lamps of each body. Wheels roll by their own radius.
+- The backs of moving cars no longer have stripes of shadow: what throws the shadow is a hand smaller than the car.
 
 ## Decided
 - The map keeps a place of one of six sizes for every parked car. These places stay, no car was moved; a body only stands where it fits. So no pole, door or route is touched, and no map data had to be built again.
 - There are no police cars or garbage trucks in the game, so none were changed. Buses keep their look; they only get salt. Taxis are today's sedan.
-- Proportions are drawn from general knowledge of such cars, not from a page. One look at the KartaView camera at Clark and Addison (2022) to compare. No brand, no logo.
+- Proportions are drawn from general knowledge of such cars, not from a page. Two pictures of the KartaView camera near Clark and Addison and near Diversey (2022) to compare. No brand, no logo.
 
 ## Numbers
 - Triangles for a car: 610 close by, 110 in the street, 34 far away (before 616, 110, 34). Ten streets: 1262 k triangles on average as before, the same draw calls.
