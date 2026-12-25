@@ -477,7 +477,7 @@ export class Mover {
     n[0] = x0 - sx * S - sz * C; n[2] = z0 + sx * C - sz * S; n[1] = n1 + h - g.y;
     if (F.step > 0) { // never higher than a leg folds: under the body less than in front of it
       const a = n[0] * cos(this.dir) - n[2] * sin(this.dir), cap = 0.24 + (a > 0 ? 0.65 : 0.35) * a, over = n[1] - cap;
-      if (over > 0) n[1] = cap + 0.07 * (1 - exp(-over / 0.07));
+      if (over > 0) n[1] -= (over - 0.07 * (1 - exp(-over / 0.07))) * ease(F.since, 0, 0.16); // one that comes from higher up, as after a leap, gets there in its time
     }
     F.dx = sx; F.dy = h; F.dz = sz;
     if (F.step) { // toes stay back until they are above the step, heels ahead until they are past the edge
@@ -507,6 +507,7 @@ export class Mover {
       this.work = min(1, this.work + 0.08);
       this.keep(0.6, 17);
       if (mode === 'move') {
+        for (const F of this.feet) { F.dy = g.y; F.dx = F.dz = 0; F.known = 0; } // the ground it left may have been higher or lower than this
         this.quick = v; this.gaits(v, style);
         // The foot that is lower or farther ahead takes the weight, and the stride goes on from its landing.
         const lead = R.now[1] - R.now[0] * 0.3 < L.now[1] - L.now[0] * 0.3 ? 0 : 1, o = this.mix.on;
@@ -518,7 +519,12 @@ export class Mover {
         if (u < frac(o[j * 2 + 1] - o[j * 2]) && G.now[1] < 0.12 && !this.running) this.nail(G, clamp(G.now[0], -0.35, 0.1), clamp(G.now[2], j ? -0.2 : 0.03, j ? -0.03 : 0.2), this.turnOf(G)); else this.release(G, j);
         this.onstep?.(lead as 0 | 1, min(1.6, 0.5 + hit / 9), F.X, F.Z);
       } else {
-        for (let i = 0; i < 2; i++) { const F = this.feet[i], z = F.now[2]; this.nail(F, clamp(F.now[0], -0.25, 0.3), i ? min(z, -0.08) : max(z, 0.08), clamp(this.turnOf(F), -0.5, 0.5)); this.onstep?.(i as 0 | 1, min(1.6, 0.4 + hit / 9), F.X, F.Z); }
+        const up = R.now[1] - L.now[1];
+        for (let i = 0; i < 2; i++) {
+          const F = this.feet[i], z = F.now[2], high = i ? -up : up;
+          if (high > 0.13) { F.dy = g.y; F.dx = F.dz = 0; F.known = 0; this.stepTo(F, clamp(0.1 + 0.3 * high, 0.15, 0.28)); continue; } // the leg that is still behind in the air after a leap comes down beside the other one, and not in one picture
+          this.nail(F, clamp(F.now[0], -0.25, 0.3), i ? min(z, -0.08) : max(z, 0.08), clamp(this.turnOf(F), -0.5, 0.5)); this.onstep?.(i as 0 | 1, min(1.6, 0.4 + hit / 9), F.X, F.Z);
+        }
       }
       return;
     }

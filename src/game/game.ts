@@ -833,7 +833,8 @@ export class Game {
     const sp = Math.hypot(P.vx, P.vz), aim = this.first || (pack && !v!.grounded) ? P.yaw : sp > 0.4 ? Math.atan2(-P.vx, -P.vz) : this.aiming() ?? this.faceYaw;
     let d = (aim - this.faceYaw) % (Math.PI * 2);
     if (d > Math.PI) d -= Math.PI * 2; else if (d < -Math.PI) d += Math.PI * 2;
-    this.faceYaw += d * (1 - Math.exp(-(this.toward === null ? 12 : 5) * dt));
+    const turn = d * (1 - Math.exp(-(this.toward === null && !P.swimming ? 12 : 5) * dt)), most = P.swimming ? 5.5 * dt : 9; // nobody who lies in the water spins round like a propeller
+    this.faceYaw += Math.max(-most, Math.min(most, turn));
     const gait = pack && !v!.grounded ? 'fly' : P.swimming ? 'swim' : P.grounded ? 'stand' : 'air';
     // Through one's own eyes: the neck stays behind the camera, however the body leans, and the eyes at their height.
     this.own = this.first && this.studio === null && gait !== 'swim';
