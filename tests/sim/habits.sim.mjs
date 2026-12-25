@@ -2,6 +2,7 @@
 import { boot, dice, pause, suite } from './boot.mjs'; // first: it brings the pretend browser
 import { Flock } from '../../src/landmarks/animals/flock';
 import { Cat } from '../../src/landmarks/animals/wild';
+import { C } from '../../src/world/classes';
 
 Math.random = dice(+(process.env.SEED ?? 5));
 const t = suite('habits'), s = await boot({ radius: 420, save: { tutorial: true } }), { game, player: P, world: W, conditions: sky } = s, F = game.animals, L = F.land;
@@ -28,8 +29,14 @@ let slid = 0, whose = ''; const seen = new Map(), glide = (q, low, who) => { con
 
 // -------------------------------------------------------------------- coats --
 {
-  const coats = {}, count = async (name, time, o) => { await go(-307, -2215, time, o); s.run(4); const D = F.dogs, f = game.street.walkers.all.filter((w) => w.p.mode === 'walk' && !w.way); for (const w of f.slice(0, 16)) if (!D.all.some((d) => d.who === w)) D.all.push(D.join(w)); s.run(0.1); coats[name] = D.all.map((d) => d.c.p[11]); }; await count('winter', WINTER, SNOW); await count('summer', SUMMER); await count('rain', SUMMER, { rain: 0.6 });
+  const coats = {}, count = async (name, time, o) => { coats[name] = []; for (const [x, z] of [[-307, -2215], [1480, 480]]) { await go(x, z, time, o); s.run(4); const D = F.dogs, f = game.street.walkers.all.filter((w) => w.p.mode === 'walk' && !w.way); for (const w of f.slice(0, 16)) if (!D.all.some((d) => d.who === w)) D.all.push(D.join(w)); s.run(0.1); coats[name].push(...D.all.map((d) => d.c.p[11])); } }; await count('winter', WINTER, SNOW); await count('summer', SUMMER); await count('rain', SUMMER, { rain: 0.6 });
   const on = (l) => l.filter((v) => v > 0).length; t.ok(coats.winter.length > 5 && on(coats.winter) > 0 && on(coats.winter) < coats.winter.length && !on(coats.summer) && coats.rain.every((v) => !v || v === 5), `some dogs wear a coat in winter (${on(coats.winter)} of ${coats.winter.length}), none in summer (${on(coats.summer)}), a yellow one in the rain (${on(coats.rain)})`);
+}
+
+// ------------------------------------------------------- snow banks in the gutter --
+{
+  const at = [], road = new Set([C.STREET, C.PAINT_WHITE, C.PAINT_YELLOW, C.PAINT_GREEN]), share = async (o) => { await go(-307, -2215, WINTER, o); let n = 0, m = 0; const since = new Map(); for (let r = 0; r < 3; r++) { const f = game.street.walkers.all.filter((w) => w.p.mode === 'walk' && !w.way && !F.dogs.all.some((d) => d.who === w)); for (const w of f.slice(0, 7)) F.dogs.all.push(F.dogs.join(w)); s.run(9, () => { for (const d of F.dogs.all) { const on = !d.post && !d.who.way && !road.has(L.cls(d.who.p.x, d.who.p.z)), in_ = on && road.has(L.cls(d.c.x, d.c.z)); since.set(d, in_ ? (since.get(d) ?? 0) + 1 : 0); if (on) n++; if (since.get(d) > 90) { m++; if (since.get(d) === 91) at.push(`${d.mind} ${d.c.x.toFixed(1)}, ${d.c.z.toFixed(1)} on ${L.cls(d.c.x, d.c.z)}`); } } }); } /* whoever has just come off a crossing is on the way */ return [m / Math.max(1, n), n]; }; const [bare] = await share({}), dry = at.length, [deep, n] = await share(SNOW);
+  t.ok(n > 2000 && deep < 0.02, `with snow lying dogs stay out of the gutter, where the banks are, while their people are on the sidewalk (${(100 * deep).toFixed(1)} % of ${n} looks; ${(100 * bare).toFixed(1)} % on bare ground)${deep >= 0.02 ? `: ${at.slice(dry, dry + 5).join('; ')}` : ''}`);
 }
 
 // --------------------------------------------------------------------- cats --
