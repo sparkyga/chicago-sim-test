@@ -21,3 +21,7 @@ About 130 views in third person on December 25: noon, a quarter past five, night
 - From far away, where the ground comes from the baked tiles, the strips before shops are still lawn.
 - Where the grass lies between curb and sidewalk before a shop, it stays grass. That is so in about one of thirty shops.
 - Brick three-flats on corners keep a long side without a door. On most of them that is right.
+
+## Checks
+
+`yards` 7/7, `stoops` 5/5, `book` 8/8, `aprons` 4/4 (new), `free` 12/12, `visit` 12/12, `walk` 9/9, `tsc` clean. `fronts` 9/9 before the entrances on the long sides were merged with the alleys. Ten streets: at most 3,000 triangles more in a view (0.2 %), no draw call more. The paving of a block takes about 6 ms, at most 52.
