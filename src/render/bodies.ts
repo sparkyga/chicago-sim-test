@@ -21,8 +21,8 @@ interface Spec {
   axles: [number, number]; /** Radius of the wheels, 0.34 if nothing is said. */ r?: number;
   /** Load bed of a pickup, from and to. */
   bed?: [number, number];
-  /** Of today: lamps that are slits in a dark band, a big grille or (`shut`) none, black pillars, dark wheels with light spokes. `bar` is a red band from lamp to lamp behind, `brow` the upper end of the glass below a high roof. */
-  now?: { shut?: true; bar?: true; brow?: number };
+  /** Of today: lamps that are slits, black pillars, dark wheels with light spokes. `bar` is a red band from lamp to lamp behind, `brow` the upper end of the glass below a high roof. `nose` is what lies between the headlights: a slit with an opening low down, a small grille, two slots, or a smooth face without any. */
+  now?: { nose: 'slit' | 'grille' | 'slots' | 'smooth'; bar?: true; brow?: number };
   /** The roof comes down by so much toward the rear, from this place on. */
   fall?: [number, number];
   /** Black plastic around the wheels and along the sill, up to this height. */
@@ -31,18 +31,18 @@ interface Spec {
 }
 /** The first six are as long and wide as the places that the map keeps for cars (pipeline/build_curbs.py). Each of the others fits into one of these: see carOf in world/palette.ts. */
 const SPECS: Spec[] = [
-  { top: [[-2.375, 0.62], [-2.34, 1.05], [-1.86, 1.11], [1.14, 0.98], [1.96, 0.9], [2.31, 0.8], [2.375, 0.48]], cab: [-1.84, -0.86, 0.22, 1.14], belt: 1.04, roof: 1.45, slim: 0.25, glass: -1.84, posts: [-0.34], back: 0.34, axles: [-1.36, 1.46], r: 0.345, fall: [0.05, -0.2], now: { bar: true } }, // sedan
-  { top: [[-2.325, 0.74], [-2.3, 1.06], [-2.22, 1.17], [1.06, 1.07], [1.98, 1.03], [2.27, 0.95], [2.325, 0.58]], cab: [-2.2, -1.74, 0.14, 1.06], belt: 1.1, roof: 1.68, slim: 0.2, glass: -2.2, posts: [-1.24, -0.32], back: 0.26, axles: [-1.33, 1.38], r: 0.365, fall: [0.06, -0.3], clad: 0.42, rails: true, now: {} }, // crossover
-  { top: [[-2.075, 0.7], [-2.05, 0.99], [-1.98, 1.1], [1.0, 1.01], [1.74, 0.97], [2.02, 0.88], [2.075, 0.54]], cab: [-1.96, -1.5, 0.12, 1.0], belt: 1.05, roof: 1.57, slim: 0.2, glass: -1.96, posts: [-0.36], back: 0.42, axles: [-1.24, 1.32], r: 0.35, fall: [0.06, -0.2], clad: 0.4, now: {} }, // small crossover
-  { top: [[-2.85, 0.74], [-2.84, 1.27], [-1.16, 1.27], [1.24, 1.25], [2.6, 1.21], [2.81, 1.12], [2.85, 0.66]], cab: [-1.16, -1.02, 0.46, 1.24], belt: 1.27, roof: 1.91, slim: 0.21, glass: -1.16, posts: [-0.06], back: 0.14, axles: [-1.72, 1.86], r: 0.4, clad: 0.46, now: {}, bed: [-2.74, -1.3] }, // pickup with four doors
-  { top: [[-2.55, 0.74], [-2.53, 1.0], [-2.44, 1.13], [1.64, 1.0], [2.16, 0.93], [2.49, 0.83], [2.55, 0.5]], cab: [-2.42, -2.06, 0.5, 1.64], belt: 1.06, roof: 1.74, slim: 0.2, glass: -2.42, posts: [-1.2, 0.12], back: 0.2, axles: [-1.48, 1.58], r: 0.35, fall: [0.05, -0.6], now: { bar: true } }, // minivan
-  { top: [[-2.95, 0.66], [-2.94, 1.2], [-2.92, 1.28], [2.04, 1.26], [2.66, 1.12], [2.91, 0.98], [2.95, 0.54]], cab: [-2.92, -2.88, 1.2, 2.04], belt: 1.27, roof: 2.52, slim: 0.13, glass: 0.86, posts: [], back: 0, axles: [-1.78, 2.06], r: 0.35, now: { brow: 2.06 } }, // delivery van
+  { top: [[-2.375, 0.62], [-2.34, 1.05], [-1.86, 1.11], [1.14, 0.98], [1.96, 0.9], [2.31, 0.8], [2.375, 0.48]], cab: [-1.84, -0.86, 0.22, 1.14], belt: 1.04, roof: 1.45, slim: 0.25, glass: -1.84, posts: [-0.34], back: 0.34, axles: [-1.36, 1.46], r: 0.345, fall: [0.05, -0.2], now: { nose: 'slit', bar: true } }, // sedan
+  { top: [[-2.325, 0.74], [-2.3, 1.06], [-2.22, 1.17], [1.06, 1.07], [1.98, 1.03], [2.27, 0.95], [2.325, 0.58]], cab: [-2.2, -1.74, 0.14, 1.06], belt: 1.1, roof: 1.68, slim: 0.2, glass: -2.2, posts: [-1.24, -0.32], back: 0.26, axles: [-1.33, 1.38], r: 0.365, fall: [0.06, -0.3], clad: 0.42, rails: true, now: { nose: 'grille' } }, // crossover
+  { top: [[-2.075, 0.7], [-2.05, 0.99], [-1.98, 1.1], [1.0, 1.01], [1.74, 0.97], [2.02, 0.88], [2.075, 0.54]], cab: [-1.96, -1.5, 0.12, 1.0], belt: 1.05, roof: 1.57, slim: 0.2, glass: -1.96, posts: [-0.36], back: 0.42, axles: [-1.24, 1.32], r: 0.35, fall: [0.06, -0.2], clad: 0.4, now: { nose: 'slit' } }, // small crossover
+  { top: [[-2.85, 0.74], [-2.84, 1.27], [-1.16, 1.27], [1.24, 1.25], [2.6, 1.21], [2.81, 1.12], [2.85, 0.66]], cab: [-1.16, -1.02, 0.46, 1.24], belt: 1.27, roof: 1.91, slim: 0.21, glass: -1.16, posts: [-0.06], back: 0.14, axles: [-1.72, 1.86], r: 0.4, clad: 0.46, now: { nose: 'slots' }, bed: [-2.74, -1.3] }, // pickup with four doors
+  { top: [[-2.55, 0.74], [-2.53, 1.0], [-2.44, 1.13], [1.64, 1.0], [2.16, 0.93], [2.49, 0.83], [2.55, 0.5]], cab: [-2.42, -2.06, 0.5, 1.64], belt: 1.06, roof: 1.74, slim: 0.2, glass: -2.42, posts: [-1.2, 0.12], back: 0.2, axles: [-1.48, 1.58], r: 0.35, fall: [0.05, -0.6], now: { nose: 'slit', bar: true } }, // minivan
+  { top: [[-2.95, 0.66], [-2.94, 1.2], [-2.92, 1.28], [2.04, 1.26], [2.66, 1.12], [2.91, 0.98], [2.95, 0.54]], cab: [-2.92, -2.88, 1.2, 2.04], belt: 1.27, roof: 2.52, slim: 0.13, glass: 0.86, posts: [], back: 0, axles: [-1.78, 2.06], r: 0.35, now: { nose: 'slots', brow: 2.06 } }, // delivery van
   { top: [[-2.34, 0.64], [-2.3, 0.98], [-1.72, 1.04], [1.0, 0.99], [1.99, 0.82], [2.27, 0.71], [2.34, 0.5]], cab: [-1.72, -0.8, 0.24, 1.0], belt: 1.0, roof: 1.44, slim: 0.26, glass: -1.72, posts: [-0.36], back: 0.3, axles: [-1.36, 1.4] }, // sedan of the nineties
   { top: [[-2.28, 0.7], [-2.26, 1.08], [-2.16, 1.12], [0.9, 1.08], [1.86, 0.98], [2.21, 0.84], [2.28, 0.56]], cab: [-2.16, -1.84, 0.02, 0.9], belt: 1.09, roof: 1.69, slim: 0.23, glass: -2.16, posts: [-1.25, -0.36], back: 0.2, axles: [-1.31, 1.39] }, // sport utility of the same time
-  { top: [[-2.325, 0.72], [-2.29, 1.08], [-2.16, 1.14], [1.26, 0.98], [1.98, 0.88], [2.26, 0.79], [2.325, 0.46]], cab: [-2.14, -1.36, 0.2, 1.26], belt: 1.05, roof: 1.61, slim: 0.25, glass: -2.14, posts: [-0.42], back: 0.42, axles: [-1.38, 1.46], r: 0.37, fall: [0.13, -0.05], lid: true, now: { shut: true, bar: true } }, // electric crossover with the back of a coupe
-  { top: [[-2.5, 0.76], [-2.48, 1.1], [-2.4, 1.22], [1.02, 1.15], [2.12, 1.11], [2.45, 1.02], [2.5, 0.62]], cab: [-2.38, -2.08, 0.1, 1.02], belt: 1.17, roof: 1.8, slim: 0.2, glass: -2.38, posts: [-1.42, -0.42], back: 0.22, axles: [-1.45, 1.5], r: 0.39, clad: 0.42, rails: true, now: { bar: true } }, // sport utility with three rows
-  { top: [[-2.04, 0.7], [-2.02, 1.0], [-1.92, 1.09], [1.24, 0.99], [1.74, 0.91], [1.98, 0.81], [2.04, 0.48]], cab: [-1.9, -1.5, 0.28, 1.24], belt: 1.03, roof: 1.6, slim: 0.21, glass: -1.9, posts: [-0.3], back: 0.3, axles: [-1.3, 1.36], r: 0.34, fall: [0.07, -0.1], lid: true, now: { shut: true } }, // small electric car
-  { top: [[-2.12, 0.72], [-2.11, 1.08], [-2.08, 1.17], [0.8, 1.15], [2.08, 1.11], [2.29, 1.02], [2.325, 0.6]], cab: [-2.08, -2.0, 0.42, 0.8], belt: 1.16, roof: 1.84, slim: 0.14, glass: -2.08, posts: [-1.12, -0.24], back: 0.16, axles: [-1.24, 1.5], r: 0.4, clad: 0.46, spare: true, now: {} }, // square one for bad roads
+  { top: [[-2.325, 0.72], [-2.29, 1.08], [-2.16, 1.14], [1.26, 0.98], [1.98, 0.88], [2.26, 0.79], [2.325, 0.46]], cab: [-2.14, -1.36, 0.2, 1.26], belt: 1.05, roof: 1.61, slim: 0.25, glass: -2.14, posts: [-0.42], back: 0.42, axles: [-1.38, 1.46], r: 0.37, fall: [0.06, -0.3], lid: true, now: { nose: 'smooth', bar: true } }, // electric crossover with the back of a coupe
+  { top: [[-2.5, 0.76], [-2.48, 1.1], [-2.4, 1.22], [1.02, 1.15], [2.12, 1.11], [2.45, 1.02], [2.5, 0.62]], cab: [-2.38, -2.08, 0.1, 1.02], belt: 1.17, roof: 1.8, slim: 0.2, glass: -2.38, posts: [-1.42, -0.42], back: 0.22, axles: [-1.45, 1.5], r: 0.39, clad: 0.42, rails: true, now: { nose: 'grille', bar: true } }, // sport utility with three rows
+  { top: [[-2.04, 0.7], [-2.02, 1.0], [-1.92, 1.09], [1.24, 0.99], [1.74, 0.91], [1.98, 0.81], [2.04, 0.48]], cab: [-1.9, -1.5, 0.28, 1.24], belt: 1.03, roof: 1.6, slim: 0.21, glass: -1.9, posts: [-0.3], back: 0.3, axles: [-1.3, 1.36], r: 0.34, fall: [0.07, -0.1], lid: true, now: { nose: 'smooth' } }, // small electric car
+  { top: [[-2.12, 0.72], [-2.11, 1.08], [-2.08, 1.17], [0.8, 1.15], [2.08, 1.11], [2.29, 1.02], [2.325, 0.6]], cab: [-2.08, -2.0, 0.42, 0.8], belt: 1.16, roof: 1.84, slim: 0.14, glass: -2.08, posts: [-1.12, -0.24], back: 0.16, axles: [-1.24, 1.5], r: 0.4, clad: 0.46, spare: true, now: { nose: 'slots' } }, // square one for bad roads
 ];
 
 /** Rear and front axle of each body, metres ahead of the middle. */
@@ -76,7 +76,7 @@ function body(b: number, near: boolean) {
   // Bonnet, boot, front and back.
   for (let i = 0; i + 1 < n; i++) { const [a, c] = [top[i], top[i + 1]]; if (a[0] >= cab[0] - 1e-3 && c[0] <= cab[3] + 1e-3) continue; if (bed && a[0] < bed[1] && c[0] > bed[0]) continue; S.quad([a[0], a[1], hw - IN], [c[0], c[1], hw - IN], [c[0], c[1], IN - hw], [a[0], a[1], IN - hw], W, PAINT); }
   const f = top[n - 1], r = top[0], e = hw - IN;
-  for (const [q, s, B] of [[f, 1, clad ? 0.4 : 0.34], [r, -1, clad ? 0.56 : now ? 0.46 : 0.4]] as const) { // bumpers: painted, with a dark lip below
+  for (const [q, s, B] of [[f, 1, now ? SILL + 0.07 : 0.34], [r, -1, clad ? 0.48 : 0.4]] as const) { // bumpers: painted, with a dark lip below
     const x = (y: number) => q[0] - s * 0.05 * (1 - (y - SILL) / (q[1] - SILL)), g = (y0: number, y1: number, z0: number, z1: number, h: number, m: number) => (s > 0 ? S.quad([x(y0), y0, z0], [x(y0), y0, -z0], [x(y1), y1, -z1], [x(y1), y1, z1], h, m) : S.quad([x(y0), y0, -z0], [x(y0), y0, z0], [x(y1), y1, z1], [x(y1), y1, -z1], h, m));
     g(SILL, B, e, e, TRIM, 0); g(B, q[1], e, hw - IN, W, PAINT);
   }
@@ -113,16 +113,23 @@ function body(b: number, near: boolean) {
   // Lamps, grille and plate lie on the first and the last piece of the outline. u runs across the car, v up the piece.
   const face = (front: boolean) => {
     const p = front ? top[n - 1] : top[0], q = front ? top[n - 2] : top[1], l = Math.hypot(q[0] - p[0], q[1] - p[1]), nx = ((q[1] - p[1]) / l) * (front ? 1 : -1), ny = (Math.abs(q[0] - p[0]) / l);
-    return (z0: number, z1: number, v0: number, v1: number, h: number, k = 0, O = 0.012) => {
+    return (z0: number, z1: number, v0: number, v1: number, h: number, k = 0, O = 0.012, cut = 0) => {
       const w = (v: number, z: number) => [p[0] + (q[0] - p[0]) * v + nx * O, p[1] + (q[1] - p[1]) * v + ny * O, z];
-      if (front) S.quad(w(v0, z1), w(v0, z0), w(v1, z0), w(v1, z1), h, k); else S.quad(w(v0, z0), w(v0, z1), w(v1, z1), w(v1, z0), h, k);
+      if (front) S.quad(w(v0, z1 - cut), w(v0, z0 + cut), w(v1, z0), w(v1, z1), h, k); else S.quad(w(v0, z0), w(v0, z1), w(v1, z1), w(v1, z0), h, k);
     };
-  }, F = face(true), B = face(false), o = hw - IN, BLACK = 0x15181a, shut = now?.shut, bar = now?.bar, tall = !bar && !shut; // lamps behind: high ones at the corners, or low ones with a band between them
-  if (now) { F(0.01 - o, o - 0.01, 0.66, 0.97, BLACK); if (!shut) F(0.5 - o, o - 0.5, b === 5 ? 0.2 : 0.08, 0.66, BLACK); if (bar) B(0.01 - o, o - 0.01, 0.7, 0.94, 0x4c1013); } else F(0.45 - o, o - 0.45, 0.2, 0.84, 0x16181a);
+  }, F = face(true), B = face(false), o = hw - IN, DIM = 0x24282b, nose = now?.nose, bar = now?.bar, tall = !bar && nose !== 'smooth'; // lamps behind: high ones at the corners, or low ones with a band between them
+  if (now) {
+    const low = (w: number, cut: number, y0: number, y1: number) => { const x = (y: number) => f[0] - 0.05 * (1 - (y - SILL) / (f[1] - SILL)) + 0.012; S.quad([x(y0), y0, w - cut], [x(y0), y0, cut - w], [x(y1), y1, -w], [x(y1), y1, w], DIM); }; // an opening in the bumper
+    if (nose === 'slit') { F(0.01 - o, o - 0.01, 0.7, 0.94, DIM); low(0.5, 0.07, SILL + 0.1, f[1] - 0.03); }
+    if (nose === 'grille') { F(0.53 - o, o - 0.53, 0.44, 0.94, DIM, 0, 0.012, 0.08); low(0.44, 0.05, SILL + 0.11, SILL + 0.19); }
+    if (nose === 'slots') for (const v of [0.42, 0.72]) F(0.5 - o, o - 0.5, v, v + 0.2, DIM);
+    if (nose === 'smooth') { F(0.01 - o, o - 0.01, 0.79, 0.85, DIM); low(0.4, -0.06, SILL + 0.09, SILL + 0.15); }
+    if (bar) B(0.01 - o, o - 0.01, 0.7, 0.94, 0x4c1013);
+  } else F(0.45 - o, o - 0.45, 0.2, 0.84, 0x16181a);
   for (const s of [1, -1]) {
     const z = (p: number, q: number): [number, number] => (s > 0 ? [o - p, o - q] : [q - o, p - o]), y = s > 0 ? RIGHT : LEFT;
     if (now) {
-      F(...z(b === 5 ? 0.3 : 0.46, 0.02), 0.72, 0.92, 0xf4f3ea, HEAD, 0.02); if (tall) B(...z(0.2, 0.005), 0.3, 0.98, 0xa81a1a, TAIL, 0.02); else B(...z(0.46, 0.005), 0.68, 0.97, 0xa81a1a, TAIL, 0.02);
+      F(...z(b === 5 ? 0.3 : 0.46, 0.02), 0.72, 0.92, 0x8a97a1, HEAD, 0.02); if (tall) B(...z(0.2, 0.005), 0.3, 0.98, 0xa81a1a, TAIL, 0.02); else B(...z(0.46, 0.005), 0.68, 0.97, 0xa81a1a, TAIL, 0.02);
       if (near) { F(...z(0.3, 0.03), 0.5, 0.6, 0xd98a1e, y, 0.02); if (tall) B(...z(0.2, 0.005), 0.14, 0.28, 0xc9731a, y, 0.02); else B(...z(0.32, 0.005), 0.54, 0.65, 0xc9731a, y, 0.02); }
     } else {
       F(...z(0.42, 0.09), 0.36, 0.9, 0xf4f3ea, HEAD); B(...z(0.34, 0.01), 0.42, 0.92, 0xb01c1c, TAIL);
