@@ -385,7 +385,7 @@ void person() {
   // Children have larger heads for their size.
   if (j == ${J.head} && doing.y > 0.5 && doing.y < 0.86) { vec3 h = texelFetch(uBend, slot + ivec2(j * 2, 0), 0).xyz; pv = h + (pv - h) * (1.0 + 0.24 * smoothstep(0.86, 0.62, doing.y)); }
   if (o != 0 && ((on >> (o - 1)) & 1) == 0) pv = vec3(0.0);
-  if (o == ${ON.beanie} && (on & ${WEAR.snug}) != 0 && abs(distance(position, vec3(${(BIND[J.head][0] - 0.008).toFixed(4)}, ${(BIND[J.head][1] + 0.292).toFixed(4)}, 0.0)) - 0.034) < 0.008) pv -= nv * 0.034 + turned(texelFetch(uBend, slot + ivec2(j * 2 + 1, 0), 0), vec3(0.0, 0.04, 0.0));
+  if (o == ${ON.beanie} && (on & ${WEAR.snug}) != 0 && abs(distance(position, vec3(${(BIND[J.head][0] - 0.008).toFixed(4)}, ${(BIND[J.head][1] + 0.292).toFixed(4)}, 0.0)) - 0.034) < 0.003) pv -= nv * 0.034 + turned(texelFetch(uBend, slot + ivec2(j * 2 + 1, 0), 0), vec3(0.0, 0.04, 0.0));
   // A hand in a pocket is not to be seen.
   if (at.w > 50.0) { int deep = int(at.w * 0.01 + 0.5); if (((deep & 1) != 0 && (j == ${B.handR} || j == ${J.fingersR})) || ((deep & 2) != 0 && (j == ${B.handL} || j == ${J.fingersL}))) pv = texelFetch(uBend, slot + ivec2((j == ${B.handR} || j == ${J.fingersR} ? ${B.handR} : ${B.handL}) * 2, 0), 0).xyz; }
   if ((on & ${WEAR.own}) != 0) { if (${OWNED.map((j) => `j == ${j}`).join(' || ')}) pv = texelFetch(uBend, slot + ivec2(j * 2, 0), 0).xyz; }

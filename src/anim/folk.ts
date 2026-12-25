@@ -104,7 +104,7 @@ function options(S: Skin, F: Field, T: Weigh, near: boolean) {
   if (near) on(ON.scarf, 'torso', (D) => {
     const c = 6, R: [number, number, number, number][] = [[0.588, 0.069, 0.066, 0.012], [0.535, 0.101, 0.101, 0.008], [0.47, 0.084, 0.102, 0.002]], p = (r: number, i: number): V3 => { const [y, a, b, x] = R[r], t = (i / c) * TAU; return [x + a * cos(t), HIPS + y + 0.012 * sin(t + r), b * sin(t)]; };
     for (let r = 1; r < R.length; r++) for (let i = 0; i < c; i++) D.quad(p(r, i + 1), p(r, i), p(r - 1, i), p(r - 1, i + 1), W, ACC);
-    D.at(0, HIPS, 0); D.box(0.128, 0.24, 0.045, 0.022, 0.25, 0.075, W, ACC, 'tbk');
+    const e = (x: number, y: number, z: number): V3 => [x, HIPS + y, z]; D.quad(e(0.141, 0.19, 0.088), e(0.141, 0.19, 0.008), e(0.104, 0.5, 0.02), e(0.104, 0.5, 0.082), W, ACC); for (const z of [0.088, 0.008]) { const u = z > 0.05 ? 0.082 : 0.02, q = [e(0.112, 0.19, z), e(0.141, 0.19, z), e(0.104, 0.5, u), e(0.07, 0.5, u)]; if (z < 0.05) q.reverse(); D.quad(q[0], q[1], q[2], q[3], W, ACC); }
   }, ([, y]) => [J.neck, 0.55 * soft(HIPS + 0.44, HIPS + 0.55, y)]);
   on(ON.backpack, 'torso', (D) => { D.at(0, HIPS, 0); D.box(-0.185, 0.29, 0, 0.14, 0.4, 0.27, W, ACC, 'fb'); if (near) for (const s of [1, -1]) for (const [a, b] of [[0.16, 0.3], [0.3, 0.42]]) { const p = (y: number, d: number) => surface(F, y, s * (0.72 - 0.1 * y) + d, 0.008); D.quad(p(a, s * 0.14), p(a, -s * 0.14), p(b, -s * 0.14), p(b, s * 0.14), W, ACC, true); } }, stiff(J.chest));
   // A coat to the knees, a skirt: cloth that hangs from the waist.

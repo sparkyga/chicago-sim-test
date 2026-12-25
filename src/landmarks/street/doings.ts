@@ -226,7 +226,7 @@ const dx = D.x - P.x, dz = D.z - P.z, on = -sin(P.yaw) * dx - cos(P.yaw) * dz; i
     if (w.third) this.three(w, w.third);
     P.over = over; P.prop = o.sinceNear < 0.45 && !brolly ? null : prop;
   }
-  private waits(w: Walker): Motion { const k = (w.p.phase * 11.3) % 1; return this.cold && k < 0.45 ? STANDS.cold() : k < 0.55 ? BOB : k < 0.75 ? STANDS.wrist() : k < 0.88 ? STANDS.peerLeft() : STANDS.peerRight(); }
+  private waits(w: Walker): Motion { const k = (w.p.phase * 11.3) % 1; if (w.own.jogs) return STANDS.wrist(); /* the time is running */ return this.cold && k < 0.45 ? STANDS.cold() : k < 0.55 ? BOB : k < 0.75 ? STANDS.wrist() : k < 0.88 ? STANDS.peerLeft() : STANDS.peerRight(); }
 
   /** Side by side: they take turns, look at each other now and then, and hold hands. The other one is on the left. */
   private two(w: Walker, M: Person, dt: number, over: Motion | null): Motion | null {

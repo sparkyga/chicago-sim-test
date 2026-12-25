@@ -30,6 +30,7 @@ export interface Walker {
   /** Seconds spent waiting at a kerb, seconds left of a wave, and seconds without getting anywhere. */
   wait: number; wave: number; stuck: number; /** Seconds before a car that stands on the crossing. */ barred: number;
   vx: number; vz: number;
+  /** Seconds that they still look farther ahead to get past somebody. */ slip: number;
   /** Seconds that these two still go one behind the other, for somebody who comes toward them. */
   file: number;
   /** Someone who walks beside them, on their left. */
@@ -143,7 +144,7 @@ export class Walkers {
   private make(x: number, y: number, z: number, walk: number, forth: boolean, line: Path, s: number): Walker {
     const scale = 0.885 + 0.11 * (this.rnd() + this.rnd()), who = this.somebody(x, z);
     const P = this.people.add({ x, y, z, mode: 'walk', speed: 1.3, scale, folk: who }), pace = (P.speed = this.doings.gait(P, GRAY.has(who.hair) && this.rnd() < 0.7));
-    const w: Walker = { p: P, own: this.doings.own(P), scale, walk, forth, line, s, pace, run: 0, still: 0, file: 0, next: -1, nextForth: true, keep: 0.12 + 0.3 * this.rnd(), dodge: 0, wait: 0, wave: 0, barred: 0, stuck: 0, hemmed: 0, tug: 0, tugged: 0, heed: 0, brisk: 1, slot: null, early: 0, react: 0, vx: 0, vz: 0,
+    const w: Walker = { p: P, own: this.doings.own(P), scale, walk, forth, line, s, pace, run: 0, still: 0, file: 0, slip: 0, next: -1, nextForth: true, keep: 0.12 + 0.3 * this.rnd(), dodge: 0, wait: 0, wave: 0, barred: 0, stuck: 0, hemmed: 0, tug: 0, tugged: 0, heed: 0, brisk: 1, slot: null, early: 0, react: 0, vx: 0, vz: 0,
       mate: null, mateScale: 1, apart: 0, third: null, thirdScale: 1, way: null, doing: 'join', rest: 0, ghost: false, spot: null, spot2: null, stop: null, idle: 'stand', since: 20 * this.rnd() };
     this.all.push(w);
     return w;
@@ -156,7 +157,10 @@ export class Walkers {
     w.apart = child ? 0.52 : 0.64;
     w.mate = this.people.add({ x: P.x, y: P.y, z: P.z, mode: 'walk', speed: w.pace, scale: w.mateScale, folk: this.somebody(P.x, P.z) });
     if (child && this.rnd() < 0.4) w.mate.style = 'jaunty';
-    if (child) w.mate.folk.wear &= ~(WEAR.bag | WEAR.skirt);
+    if (child) { // no beard, no gray hair, no long coat; something bright, and well wrapped up
+      const f = w.mate.folk, r = (P.phase * 7.13) % 1; f.wear &= ~(WEAR.bag | WEAR.skirt | WEAR.beard | WEAR.long); if (GRAY.has(f.hair)) f.hair = r < 0.5 ? 0x4e3020 : 0x2c1f18; f.build = Math.min(f.build ?? 0.15, 0.35);
+      if (f.wear & WEAR.coat) { f.wear |= WEAR.puffy | WEAR.gloves; if (r < 0.8) f.wear = (f.wear | WEAR.beanie) & ~WEAR.snug; if (r < 0.7) f.top = [0xb8433f, 0x3f7fa8, 0x9a5aa0, 0xd0a23c, 0x4f9a6a, 0xcf7a9a, 0x3a5f9e][Math.floor(r * 10)]; }
+    }
     if (this.rnd() < (child ? 0.3 : 0.24)) { // a family, or three friends
       w.thirdScale = 0.9 + 0.09 * (this.rnd() + this.rnd()); w.third = this.people.add({ x: P.x, y: P.y, z: P.z, mode: 'walk', speed: w.pace, scale: w.thirdScale, folk: this.somebody(P.x, P.z) });
     }
@@ -425,7 +429,7 @@ export class Walkers {
         if (left > 1.5 && o < left / go + 1) go = Math.min(2.7, go * 1.7);
       }
       // Around the player and the others, by stepping sideways early enough.
-      this.ahead(w, 1, q);
+      this.ahead(w, (w.slip -= dt) > 0 ? 4 : 1, q); // hemmed in beside the line, they aim along it and not straight at it, past whoever stands there
       let hx = q[0] - P.x, hz = q[1] - P.z;
       const hl = Math.hypot(hx, hz) || 1;
       hx /= hl; hz /= hl;
@@ -450,7 +454,7 @@ export class Walkers {
         if (Math.abs(fx * c.hx + fz * c.hz) < c.len / 2 + 0.25 && Math.abs(fz * c.hx - fx * c.hz) < c.hw + 0.25) { go = 0; w.barred += dt; }
       }
       // Hemmed in, between somebody at a bus stop and a wall: another way, then.
-      w.hemmed = go || w.wait > 0 ? 0 : w.hemmed + dt; if (w.hemmed > 3.5) { w.hemmed = 0; w.forth = !w.forth; w.next = -1; w.dodge = 0; go = w.pace; }
+      w.hemmed = go || w.wait > 0 ? 0 : w.hemmed + dt; if (w.hemmed > 0.8) w.slip = 3; if (w.hemmed > 3.5) { w.hemmed = 0; w.forth = !w.forth; w.next = -1; w.dodge = 0; go = w.pace; }
       // The car may be waiting for them just as well. Somebody has to give in, and it is easier on foot.
       if (go) w.barred = Math.max(0, w.barred - dt); else if (w.barred > 5) { w.barred = 0; w.forth = !w.forth; w.next = -1; }
       if (w.stuck > 0.15 && !w.ghost) side += this.past(P, hx, hz); // against the end of a wall: a step to the side
@@ -458,7 +462,7 @@ export class Walkers {
       // Follow the line with the eyes a step ahead, so corners come out round.
       const off = Math.min(1.5, w.keep + w.dodge + wide * 0.4), tx = q[0] - hz * off - P.x, tz = q[1] + hx * off - P.z, tl = Math.hypot(tx, tz) || 1;
       let nx = P.x, nz = P.z;
-      const want = go, wry = Math.abs(turnBy(P.yaw, Math.atan2(-tx, -tz))); if (go && wry > 0.9) go *= Math.max(0.2, 1.75 - wry); // round first, then on
+      const want = go, wry = Math.abs(turnBy(P.yaw, Math.atan2(-tx, -tz))); if (go && wry > 0.5) go *= Math.max(0.2, 1.35 - 0.7 * wry); // round first, then on
       go = w.run = ramp(w.run, go, P.led ? 3 * dt : dt); /* a leash does not wait */ if (go < 0.05) go = w.run = 0;
       if (go) { nx += (tx / tl) * go * dt; nz += (tz / tl) * go * dt; } else if (Math.abs(w.dodge) > 0.08 && side) { const k = Math.sign(w.dodge) * Math.min(1, 2.4 * (Math.abs(w.dodge) - 0.08)); this.ahead(w, 0, p); const ax = P.x - hz * k * 0.9 * dt, az = P.z + hx * k * 0.9 * dt, far = Math.hypot(ax - p[0], az - p[1]); if (far < 1.25 || far < Math.hypot(P.x - p[0], P.z - p[1])) { nx = ax; nz = az; } } // aside, but not off the walk
       const real = this.step(w, nx, nz, dt, you), moving = go > 0 || real > 0.3 * dt || want > 0; w.still = moving ? 0 : w.still + dt;
@@ -618,7 +622,7 @@ export class Walkers {
 
   /** The other one of a pair keeps to their left, or behind where it is narrow. */
   private beside(w: Walker, dt: number, now = 0) {
-    const P = w.p, M = w.mate!, fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw); let k = now || 1 - Math.exp(-5 * dt);
+    const P = w.p, M = w.mate!, fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw); let k = now || 1 - Math.exp(-3.6 * dt);
     // Not as if they were screwed together: one is a little ahead, then the other. A child that nobody holds by the hand runs on a bit, waits, and is caught up with.
     let fore = 0, wide = w.apart; if (!now && !w.own.hands && P.mode === 'walk') {
       const t = w.own.clock, a = P.phase * 40, u = (t + a) % 27; fore = 0.15 * Math.sin(t * 0.37 + a); wide += 0.05 * (1 + Math.sin(t * 0.23 + 1.7 * a));
@@ -631,6 +635,7 @@ export class Walkers {
     if (w.file > 0 && !now) { x = P.x - fx * 0.8 + fz * 0.12; z = P.z - fz * 0.8 - fx * 0.12; }
     const W = this.world, r = W.collision.resolve(x, z, P.y, P.y + 1.7, BODY, 0.35), f = W.floor(x, z, P.y + 0.55);
     if (Math.hypot(r.x - x, r.z - z) > 0.12 || (f.cls >= 1 && f.cls <= 2 && !this.crossing(w))) { x = P.x - fx * 0.85; z = P.z - fz * 0.85; } // no room: one behind the other
+    if (!now && P.mode === 'walk') { const lead = Math.max(0, w.run / 3.6 - 0.2); x += fx * lead; z += fz * lead; } // abreast, though they come after
     if (!now) { // to the other side when these two turn: round them, not through them
       const a = Math.atan2(M.z - P.z, M.x - P.x), b = turnBy(a, Math.atan2(z - P.z, x - P.x));
       if (Math.abs(b) > 1.9) {
