@@ -36,6 +36,8 @@ The player in 50 seconds, old code (42f4c12b) and new, the same bot and dice:
 | range, long drive | 0 → 0 | 3 → 0 |
 | bags, stones, fishing | 0 → 0 | 0 → 0 |
 
+All games together, 30 seconds each, as the suite `games` measures it (82 s): slides 50 → 11, the worst 76 → 47 cm, jumps 71 → 35, two people standing in one place 1 → 0. The old code fails it.
+
 ## Variation
 
 - Basketball: three kinds of legs in a jump shot and three ends of the arm (up until one knows, down soon, leaning along with the ball), never the same pair twice in a row; whoever comes to a ball reaches for it; four ways to wait, hands on the knees only after a run. The regulars take the same shots and are glad now and then.
@@ -62,6 +64,11 @@ The player in 50 seconds, old code (42f4c12b) and new, the same bot and dice:
 - 16-inch: when the batter drops the bat and runs, the back leg still comes round in one or two pictures.
 - After a hit the batter watches the ball for four to six seconds without moving at all; the camera is with the ball then.
 - The strips and the bot know no snow, no night and no phone. I looked at figures, not at the whole picture.
+
+## Suites
+
+Green on the state merged with the common branch: `hawk` 53, `courts` 5, `goat` 5, `crates` 3, `volley` 27, `swing` 20, `nine` 11, `derby` 17, `batting` 25, `strokes` 11, `tennis` 9, `golf` 20, `pins` 5, `bags` 9, `stones` 19, `fishing-winter` 30. Before the last merge, on the same code of the games: `hoops` 12, `softball` 23, `atbat` 19. Browser: `hoops` 17, `softball` 18.
+Changed checks: `atbat` (above), `hawk` and `tennis` (their beginning and end, not what they ask for).
 
 ## For LOG.md
 
