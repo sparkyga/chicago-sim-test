@@ -7,7 +7,7 @@ import type { XZ } from './roofs';
 
 /** Places where the survey or the map is wrong about a street: houses that hang over it or stand in it, a tunnel that eats into it. The check for all of them
  *  is the suite `lanes`, which drives every lane of the traffic. Holes in the ground alone are mended in the data (pipeline/grade_streets.py). */
-const CUT = M.CONCRETE, { abs, max } = Math;
+const CUT = M.CONCRETE, { abs, max, min } = Math;
 
 /** Walkways between two houses: outline, underside, roof. */
 const HANGING: { at: XZ; ring: XZ[]; under: number; top: number }[] = [
@@ -43,6 +43,15 @@ function tunnel(k: Kit) {
   P.done(); L.done(true);
 }
 
+/** Where the bridge of the Drive over LaSalle Drive ends, the slab of the map has a jagged edge, and between its teeth the ground falls toward the walk below. A strip of road closes that from beneath:
+ *  x, z and height, a hand's breadth lower than what lies there. */
+const SEAM = [[1975.6, 788.4, 8.77], [1971.2, 793, 8.88], [1968.6, 796, 8.91], [1966.4, 802, 8.9], [1963.6, 805, 8.83], [1959.6, 808.4, 8.72], [1957, 811, 8.68]], REACH = 1.7;
+function seam(k: Kit) {
+  const P = paving(k), S = SEAM.map(([x, z, y], i) => { const a = SEAM[max(0, i - 1)], b = SEAM[min(SEAM.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]), u = ((b[1] - a[1]) / l) * REACH, v = (-(b[0] - a[0]) / l) * REACH; return [[x + u, y, z + v], [x - u, y, z - v]]; });
+  for (let i = 0; i + 1 < S.length; i++) { const Q = [S[i][0], S[i][1], S[i + 1][1], S[i + 1][0]] as const; P.quad(Q[0], Q[1], Q[2], Q[3], C.HIGHWAY); k.floors.quad(Q[0], Q[1], Q[2], Q[3], 0.3, C.HIGHWAY); }
+  P.done();
+}
+
 /** Legs under the walkway over Division Street, on both sidewalks. */
 function legs(k: Kit) { const p = k.at(-3012.6, 1888, 0, 0), y = 11.4; for (const [o, d] of [[-16.6, 1.4], [16.6, 1.4]]) for (const s of [-3.6, 3.6]) { const g = p.under(s, o); p.box(s, (g - 0.4 + y) / 2, o, 0.9, y - g + 0.4, d, 0xb0a594, CUT); } }
 
@@ -62,6 +71,7 @@ export function mends(g: Game) {
   const back = (s: number, a: number): XZ => { const { u, v } = TUNNEL; return [x + u[0] * s + v[0] * a, z + u[1] * s + v[1] * a]; };
   W.level([back(r0 - 1.5, -28), back(r1 + 1.5, -28), back(r1 + 1.5, 28), back(r0 - 1.5, 28)], [...back(0, -28), ...back(0, 28)], [[0, 6], [14, 6.1], [42, 6.1], [56, 6]]);
   W.lamp(x, z, 9, 90);
-  group(g, 'harbortunnel', x, z, 'chunk', tunnel);
+  group(g, 'harbortunnel', x, z, 'chunk', tunnel).also = [[x, z - 20]]; // the border of two blocks runs across it: without the road over it one would look into a pit from afar
+  group(g, 'lasalleseam', 1968, 796, 'chunk', seam);
   { const { a: [x0, z0], b: [x1, z1], half: h, y } = MOUND, l = Math.hypot(x1 - x0, z1 - z0); W.lower([x0 - 8, z0, x1 + 8, z1], (a, b) => (abs((a - x0) * (z1 - z0) - (b - z0) * (x1 - x0)) / l < h ? y : 1e3)); }
 }
