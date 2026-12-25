@@ -232,7 +232,7 @@ void part(int b) {
 `;
 export const bodyUniform = { get value() { return texture(); } };
 
-/** What the winter does to a car. `at` is the place on the car and a number of its own between 0 and 1, `cap` 1 on the roof and -1 on a window. Snow lies on whoever has not been driven since, and on the roofs of the lazy; salt is on the sides of all but those that come from the wash. */
+/** What the winter does to a car. `at` is the place on the car and a number of its own between 0 and 1, `cap` 1 on the roof and -1 on a window. Snow lies on whoever has not been driven since, and on the roofs of the lazy, but never on the windows of a car on the road; salt is on the sides of all but those that come from the wash. */
 export const WINTER = /* glsl */ `
 vec3 wintry(vec3 c, vec3 n, vec4 at, float cap, bool driven, inout vec3 shine) {
   if (gDry > 0.2) return c;
@@ -241,7 +241,7 @@ vec3 wintry(vec3 c, vec3 n, vec4 at, float cap, bool driven, inout vec3 shine) {
   if (salt > 0.0) { float k = salt * (1.0 - up) * smoothstep(1.18, 0.3, at.y + 0.22 * vnoise(at.xz * vec2(2.6, 1.0) + at.w * 90.0)); c = mix(c, vec3(0.36, 0.365, 0.365), 0.46 * k); shine *= 1.0 - 0.8 * k; }
   c *= 1.0 - uWet * (0.12 + 0.26 * up);
   if (uSnow > 0.0) {
-    float hold = mix(cap < 0.0 ? 0.66 : 0.95, cap > 0.5 ? mix(0.25, 0.9, lazy) : 0.12, away), k = vnoise(at.xz * 0.9 + at.w * 60.0) * 0.55 + vnoise(at.xz * 3.1 + at.w * 60.0) * 0.45, s = up * smoothstep(1.02 - uSnow * hold, 1.22 - uSnow * hold, k + 0.18);
+    float hold = mix(cap < 0.0 ? 0.66 : 0.95, cap > 0.5 ? mix(0.25, 0.9, lazy) : cap < 0.0 && driven ? -1.0 : 0.12, away), k = vnoise(at.xz * 0.9 + at.w * 60.0) * 0.55 + vnoise(at.xz * 3.1 + at.w * 60.0) * 0.45, s = up * smoothstep(1.02 - uSnow * hold, 1.22 - uSnow * hold, k + 0.18);
     c = mix(c, vec3(0.94, 0.97, 1.015), s); shine *= 1.0 - s;
   }
   return c;
