@@ -282,10 +282,8 @@ for i in range(len(T["lv"])):
     d = np.vstack([[T["lx"][i], T["lz"][i]], vd[k:k + n - 1]]).astype(float).cumsum(0) * 0.01
     k += n - 1
     links.append(d * [1, -1])
-tp, lanes = off(T["tp"]), []
+tp, lanes, rides = off(T["tp"]), [], []
 for i in range(len(T["tl"])):
-    if T["tk"][i] & 3 == 3:
-        continue  # bicycles
     c = links[T["tl"][i] >> 1]
     c = c[::-1] if T["tl"][i] & 1 else c
     s = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(c, axis=0).T))])
@@ -296,8 +294,8 @@ for i in range(len(T["tl"])):
     p = np.column_stack([np.interp(t, s, c[:, 0]), np.interp(t, s, c[:, 1])])
     e = np.gradient(p, axis=0)
     e /= np.maximum(1e-6, np.hypot(*e.T))[:, None]
-    lanes.append(shapely.LineString(p + np.column_stack([e[:, 1], -e[:, 0]]) * np.interp(t, r, d)[:, None]))
-lane_tree = shapely.STRtree(lanes)
+    (rides if T["tk"][i] & 3 == 3 else lanes).append(shapely.LineString(p + np.column_stack([e[:, 1], -e[:, 0]]) * np.interp(t, r, d)[:, None]))
+lane_tree, ride_tree = shapely.STRtree(lanes), shapely.STRtree(rides)  # cars and bicycles
 bikeways = [(q[1], q[3]) for q in W if q[3].get("highway") == "cycleway" and ground(q[3]) and "Trail" not in q[3].get("name", "") and play.intersects(q[1])]
 for g, t in bikeways:
     if t.get("cycleway") == "crossing":  # green bars across the way of the cars
@@ -325,7 +323,7 @@ for g, t in bikeways:
             if not ROAD[cls[cell(np.array(E))]].all() or not ROAD[cls[cell(np.array([m + n * 1.2 + e * f for f in (-2.3, 0, 2.3)]))]].all():
                 continue
             seg = shapely.LineString([E[0], E[-1]])
-            if len(lane_tree.query(seg, predicate="dwithin", distance=1.62)) or len(cross_tree.query(seg, predicate="dwithin", distance=1.6)) or len(bad.query(seg, predicate="intersects")):
+            if len(lane_tree.query(seg, predicate="dwithin", distance=1.62)) or len(ride_tree.query(seg, predicate="dwithin", distance=0.8)) or len(cross_tree.query(seg, predicate="dwithin", distance=1.6)) or len(bad.query(seg, predicate="intersects")):
                 continue
             hit = False
             for q in car_tree.query(seg, predicate="dwithin", distance=3.2):
