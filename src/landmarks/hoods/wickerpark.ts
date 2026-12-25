@@ -8,7 +8,7 @@ import { burr, josephinum, pritzker, sabin } from './wickerpark-modern';
 import { catonTowers, corner, corners, hoyne1555, pierce2129 } from './wickerpark-porches';
 import { dean, dogs, park529, walshTower } from './wickerpark-parks';
 import { deDiego } from './wickerpark-schools';
-import { aloysius, baths, bigStar, blueBay, damen1889, greenTurret, homeBank, kling, library, noel, phyllis, tiperith } from './wickerpark-streets';
+import { aloysius, baths, bigStar, blueBay, damen1889, greenTurret, homeBank, kling, library, noel, phyllis, solarPatio, tiperith } from './wickerpark-streets';
 import { arneson, brownstone, castle, cohn, cottage, gabled, gehrke, greenhouse, greystone, grusendorf, kirkeby, lookout, mustard, nelson, quales, rapp, runge, sandstone, thorp, towerHouse, weinhardt } from './wickerpark-villas';
 
 /** Wicker Park: what is added by hand to schools, churches, parks and houses, see world/book/wickerpark.ts for the walls themselves. */
@@ -47,6 +47,6 @@ export function wickerpark(g: Game) {
   clearWall(g, -2961.7, 1238, -2961.5, 1260.5, 11); group(g, 'wp:aloysius', -2932, 1246, 'chunk', aloysius);
   clearWall(g, -2890, 809.9, -2870, 809.4, 4); group(g, 'wp:kling', -2880, 806, 'chunk', kling); group(g, 'wp:damen1889', -2289, 1086, 200, damen1889); group(g, 'wp:bluebay', -2000, 1321, 160, blueBay);
   clear(g, -2537, 823, 5); group(g, 'wp:wplibrary', -2530, 826, 'chunk', library);
-  clearWall(g, -2288, 1203, -2288, 1191, 4, { furniture: false }); group(g, 'wp:montessori', -2289, 1197, 200, school1530); clearWall(g, -2267.3, 1160.1, -2266.5, 1181.6, 7, { furniture: false, doors: false }); group(g, 'wp:damen1537', -2267, 1171, 230, n1537); clearWall(g, -2319.4, 1066.6, -2335.3, 1066.4, 7, { furniture: false, doors: false }); group(g, 'wp:northnames', -2323, 1066, 150, names); clearWall(g, -2062.5, 1041.8, -2052, 1041.7, 7, { furniture: false, doors: false }); group(g, 'wp:quimby', -2056, 1042, 120, quimby); group(g, 'wp:bigstar', -2258, 1203, 160, bigStar);
+  clearWall(g, -2288, 1203, -2288, 1191, 4, { furniture: false }); group(g, 'wp:montessori', -2289, 1197, 200, school1530); clearWall(g, -2267.3, 1160.1, -2266.5, 1181.6, 7, { furniture: false, doors: false }); group(g, 'wp:damen1537', -2267, 1171, 230, n1537); clearWall(g, -2319.4, 1066.6, -2335.3, 1066.4, 7, { furniture: false, doors: false }); group(g, 'wp:northnames', -2323, 1066, 150, names); clearWall(g, -2062.5, 1041.8, -2052, 1041.7, 7, { furniture: false, doors: false }); group(g, 'wp:quimby', -2056, 1042, 120, quimby); group(g, 'wp:bigstar', -2258, 1203, 160, bigStar); g.world.clearing([[-2266.4, 1181.9], [-2252.4, 1181.9], [-2252.4, 1193.4], [-2266.4, 1193.4]], { cars: false }); group(g, 'wp:solarpatio', -2259, 1188, 220, solarPatio);
   clearWall(g, -2050.4, 1703.8, -2050.6, 1718.1, 3, { furniture: false }); group(g, 'wp:tiperith', -2044, 1711, 'chunk', tiperith); clear(g, -1860.3, 1206.1, 2.5, { furniture: false }); group(g, 'wp:greenturret', -1860, 1206, 220, greenTurret);
 }
