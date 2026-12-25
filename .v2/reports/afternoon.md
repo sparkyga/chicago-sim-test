@@ -68,6 +68,7 @@ Everything merged is c55e3cc4. 62c37d46 is the same with a new `ways.bin` (609,4
 
 | Part | Result |
 | --- | --- |
+| headless 5 | 19 of 20 green; `hawk` 52 of 53: the test's player stands 1.5 s at the eastern edge of the field on Sheffield (-346,-3126), 1.4 allowed, online 0.8. From today, cause open |
 | headless 6 | 20 of 20 suites green |
 | browser B | 20 of 20 green |
 | browser C | 21 of 21 green, 367 checks, `late` 15/15, `trains-clear` 3/3 |
