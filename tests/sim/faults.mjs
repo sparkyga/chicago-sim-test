@@ -21,6 +21,7 @@ export class Faults {
     // One picture in which a bone turns much more than in those before and after.
     // Arms and legs by where they point: one that is straight may turn about itself without anybody seeing it.
     if (this.q[0]) { const v = new Float32Array(N), DOWN = [0, -1, 0]; for (let i = 0; i < N; i++) { const o = this.q[0]; if (LIMB.has(BONES[i])) { v[i] = Math.acos(cap(dot(turned(q, i * 4, DOWN), turned(o, i * 4, DOWN)), -1, 1)) * D; continue; } const d = Math.abs(q[i * 4] * o[i * 4] + q[i * 4 + 1] * o[i * 4 + 1] + q[i * 4 + 2] * o[i * 4 + 2] + q[i * 4 + 3] * o[i * 4 + 3]); v[i] = 2 * Math.acos(Math.min(1, d)) * D; }
+      if (process.env.SNAP && this.v[0]) { const w = this.v[0]; for (let i = 0; i < N; i++) if (LIMB.has(BONES[i]) || /spine|chest|head|hips|foot|toe/.test(BONES[i])) { const j = Math.abs(v[i] - w[i]); if (j > Number(process.env.SNAP)) this.note(`snap ${BONES[i]}@${this.t.toFixed(2)}`, j, `${w[i].toFixed(0)}>${v[i].toFixed(0)}`); } }
       const [a, o] = this.v; if (a && o) for (let i = 0; i < N; i++) { const p = a[i] - Math.max(o[i], v[i]); if (p > 14) this.note('pop', p, BONES[i]); }
       this.v = [v, a]; }
     this.q = [q, this.q[0]];

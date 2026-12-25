@@ -124,6 +124,8 @@ class Foot {
   mark = 0;
   /** And over an edge the figure has stepped off. */
   over = 0;
+  /** The first step out of standing. */
+  first = false;
   /** Toes up, as they were when the step began: it lands on its heel if it was going to. */
   heel = 0;
 }
@@ -534,6 +536,7 @@ export class Mover {
         const at = (F: Foot) => (F.T ? F.t / F.T : F.way), k = at(R) > at(L) ? 0 : 1, F = this.feet[k], left = F.T ? F.T - F.t : 0.05;
         this.phase = (o[k * 2] - min(0.2, (left * max(v, 1)) / (this.mix.stride * this.gain)) + 1) % 1;
       } else this.phase = (u0 + L0 * (S.down && abs(x) > 0.06 && this.haltT < 0.4 ? clamp((a - x) / max(0.05, a - b), 0.03, 0.8) : this.running ? 0.42 : 0.5)) % 1;
+      this.feet[free].first = R.down && L.down && !this.running; this.feet[stand].first = false;
       this.squatV -= 0.05 * min(12, abs(this.af) + abs(this.as)); // whoever sets off gives in the knees first, and the leg that pushes is not a stick
       this.keep(0.4, 15);
       return;
@@ -724,6 +727,10 @@ export class Mover {
         if (this.running && this.tread && this.grade < -0.2 && !F.T) { const a = 0.17 * sin(PI * min(1, p * 1.15)); r[0] += a * cos(this.dir); r[2] -= a * sin(this.dir); } // down stairs at a run the leg is brought forward at once: behind the body the treads are high, and the knee would fold up to the seat
         this.onto(F, r, ease(p, 0.55, 0.95));
         this.follow(F, r, w, F.T ? w : min(w, 1 - ease(F.since, 0, 0.17)));
+        if (F.first) { // it begins in the middle of its swing, where the stride has it lowest: heel first and off the ground, or it is dragged along
+          const q = clamp((p - F.from) / (1 - F.from || 1), 0, 1), a = -0.3 * ease(q, 0, 0.4) * (1 - ease(q, 0.4, 0.95)); n[1] += 0.035 * sin(PI * q); if (a) { n[3] += a; after(n, 4, 2, a); }
+          if (q >= 1 || F.T) F.first = false;
+        }
         left = max(0, left);
         if (g.floor) { // where will it stand?
           const l = this.row2;
