@@ -18,47 +18,49 @@ Filmed in the browser: walkers, pairs, children, somebody with a dog, somebody a
 | 9 | A child was a grown-up made smaller, some with a beard or gray hair | larger head, no beard, no gray hair, bright and quilted in winter |
 | 10 | Snow flashed white on every leg that swung back | only on heads and shoulders |
 
-Also: shorts faded into the leg in a blur and end in a line now (an old fault); a few jog in winter; a horn makes people look over, one after the other; heights differ a little more; hats of one color are avoided within 60 m.
+Also: shorts faded into the leg in a blur and end in a line now (an old fault); a few jog in winter; a horn or a siren makes people look over, one after the other; heights differ a little more; hats of one color are avoided within 60 m.
 
 ## Counted
 
-`bystanders`, everybody within 60 m, three places, 80 s each, seeds 4, 6 (winter) and 8 (summer), about 150 minutes of people on each side. A minute of one person:
+`bystanders`, everybody within 60 m, three places, 80 s each, seeds 4, 6 (winter) and 8 (summer), 134 minutes of people now, 148 before. A minute of one person:
 
 | | Before | Now |
 |---|---|---|
 | Whirls round (over 240° a second) | 0.93 | 0.00 |
-| Stops dead | 1.94 | 0.41 |
-| Sets off like a shot | 2.19 | 0.21 |
-| Flickers between walking and standing | 3.27 | 0.15 |
-| Turns back for no reason | 0.21 | 0.09 |
-| Walks one way and faces another, share of the time | 2.1 % | 1.6 % |
+| Stops dead | 1.94 | 0.59 |
+| Sets off like a shot | 2.19 | 0.30 |
+| Flickers between walking and standing | 3.27 | 0.08 |
+| Turns back for no reason | 0.21 | 0.04 |
+| Walks one way and faces another, share of the time | 2.1 % | 1.4 % |
 
-The last row is hardly better, and it differs more from seed to seed (1.0 to 2.0 % now) than between old and new.
+The last row has not improved much: 1.0 to 1.9 % by seed now, 1.6 to 2.5 % before. Most stops that are left are at doors.
 
 ## Numbers
 
 - A figure near by has 2,298 triangles with everything it could wear (2,294 before, limit 2,300), far away 408 as before. No draw call more. The shader does a little more for each corner; not measured on a phone.
-- 0.70 to 0.78 ms a frame for the street in `passersby` without drawing. The old code was not measured beside it.
+- The street without drawing, `passersby` seeds 4, 5 and 9: 0.71 ms a frame, 0.72 with the old code, beside other work.
 
 ## For others
 
-- `service`: call `g.street.walkers?.doings.notice(x, y, z, far)` in every frame while a siren sounds. People within `far` metres look over. Horns do it already.
+- Something loud: `g.street.walkers?.doings.notice(x, y, z, far)`, in every frame while it lasts, and people within `far` metres look over. Horns and the sirens of `service` do it (`life.ts`).
 - `src/render/people.ts` is not on the list of files of this job. The clothes are drawn there, so it was changed; so was `tests/sim/draw.mjs` (one line, the turn of a figure now also says which hands are in pockets).
 - `WEAR` has six new entries: `short`, `long`, `puffy`, `gloves`, `scarf`, `snug` for coats and hats of other crowds. Whoever is made up with `cold: true` gets them by themselves, so crowds elsewhere in winter look different, too.
 
 ## Suites
 
-Headless, on the state handed in: `bystanders` 6 (new, seeds 4, 6, 8), `passersby` 16 (seed 4), `company` 9, `made` 32, `crossing` 5, `street-player` 6, `walk` 9. Earlier in this branch: `figure` 16, `people` 5, `passersby` seed 9. Browser, before the last changes to how people walk: `sidewalk` 14, `street` 20, `figures` 6, `shaders` 3.
-- `dogs`: green with seeds 5, 6 and 8, red with seed 7 and once without a seed: "dogs stop where dogs stop", 2 times where 3 are wanted. The old code had 4 to 8 on five seeds. Not explained yet.
-- `street`, headless: 9 of 10, "wheels are on the ground" around 1163, -2056. Cars, no code of this branch, but the old code was not run beside it.
-- `sidewalk` was red once on "someone steps around the player, undefined m apart" and the wave after it, green when repeated: it found nobody to step around.
-- `benches` was still running.
+Headless, on the last state, green: `bystanders` 6 (new, 40 s; seeds 4, 6, 8), `passersby` 17 (seed 9), `dogs` 11 (seed 7), `figure` 16, `people` 5, `company` 9, `made` 32, `benches` 14, `seats` 5, `riders` 14, `guests` 8, `crossing` 5, `street-player` 6, `walk` 9, `service` 17. (`figure`, `people` and `benches` ran before the line that ties the siren to the heads.) Browser: `street` 20 on the last state; `sidewalk` 14, `figures` 6, `shaders` 3 before that line.
+
+Red once or more on the way, by seed:
+- `passersby`: seed 4 "they stop for 3 different things" (4 wanted), seed 5 "7 different things on the way" (8 wanted). The old code is red with seed 4, too, on another line, and green with 5 and 9. What is wanted there is a number of different things seen by chance.
+- `dogs`: "dogs stop where dogs stop", 2 times where 3 are wanted, in 3 of 10 runs; the old code had 4 to 8 on five seeds. Counted by itself over 27 minutes of dogs on each side, they read as often as before: 15 times now, 10 before. Once a leash was 28 cm too long, before the person was made to stop at once for it; not seen since.
+- `street`, headless: "wheels are on the ground" once, green when repeated and with the old code.
+- Browser `sidewalk`: red once, it found nobody to step around; green twice since.
 
 ## Weak
 
 - Who dodges somebody still walks a little sideways.
 - A jogger at a red light only stands there and looks at the watch.
-- Whoever gets on a train, plays or works was not looked at. Neither was a ball or a jetpack: what people do about these is as it was.
+- People at a station and in a train were looked at only for their clothes. Whoever plays or works was not looked at, nor what people do about a ball or a jetpack: that is as it was.
 - A child's gray hair and beard are gone from the sidewalks only; children in other crowds are made up elsewhere.
 
 ## For LOG.md
