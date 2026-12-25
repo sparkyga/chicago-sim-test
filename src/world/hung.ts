@@ -1000,9 +1000,12 @@ export const HUNG: number[][] = [
   [-1645.6, 1643.7], // ext:ss:milwaukee1310
   [-1642.1, -3832.2, 1], // edge:68
   [-1636.2, -2501.1], // ext:lakeviewy
+  [-1630, -3837.8, 1], // edge:69
   [-1626, -2495.6], // ext:lakeviewy
   [-1621.3, -2265.4], // ext:sn:lba:citizens
   [-1620.4, 1664.9], // ext:ss:milwaukee1280
+  [-1620.2, -3831.3, 1], // edge:69
+  [-1609.4, -3831.1, 1], // edge:69
   [-1607.1, 1662.3], // ext:ss:milwaukee1280
   [-1604.3, 1621.2], // ext:ss:milwaukee1285
   [-1601.1, -2161.1], // ext:sn:lba:klee
@@ -1015,6 +1018,7 @@ export const HUNG: number[][] = [
   [-1576.1, -2162.2], // ext:sn:lba:klee, ext:sn:lincolnbelmontsigns
   [-1571.6, 1640.6], // ext:ss:milwaukee1285
   [-1563.8, 1643.2], // ext:ss:milwaukee1285
+  [-1558, -3830.4, 1], // edge:69
   [-1556.5, 1648.1], // ext:ss:milwaukee1285
   [-1547.7, 869.5], // ext:wp:burr
   [-1544.7, 869.7], // ext:wp:burr

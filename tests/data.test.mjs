@@ -275,3 +275,12 @@ test('ladders and doors of closed courts are on the map and of a size one can cl
   // A door leads to the street close by, not across the city.
   for (let i = 0; i < a.door.length; i += 4) { const [x, z, u, v] = [0, 1, 2, 3].map((k) => a.door[i + k] / 100); assert.ok(inside(x, z) && inside(u, v) && Math.hypot(u - x, v - z) < 160, `door at ${x}, ${z} leads ${Math.hypot(u - x, v - z).toFixed(0)} m away`); }
 });
+
+test('houses.bin knows every house of the chunks, and its colours are the ones of the palette', () => {
+  const h = read('houses.bin').a, man = JSON.parse(readFileSync(new URL('manifest.json', D), 'utf8')), n = h.seed.length;
+  assert.equal(h.at.length, man.nx * man.nz + 1);
+  for (const k of ['style', 'tone', 'row', 'trade', 'num', 'year', 'home']) assert.equal(h[k].length, n, k);
+  const seen = JSON.parse(readFileSync(new URL('../pipeline/colors.json', import.meta.url), 'utf8')).colors, src = readFileSync(new URL('../src/world/palette.ts', import.meta.url), 'utf8').split('const SEEN = [')[1].split('].map(hex)')[0];
+  assert.deepEqual([...src.matchAll(/0x([0-9a-f]{6})/g)].map((m) => m[1]), seen, 'colors.json and palette.ts list the same colours');
+  const flats = h.home.filter((v, i) => (h.style[i] & 15) > 0 && (v & 15) > 0).length; assert.ok(flats > 25000, `flats of ${flats} homes`);
+});
