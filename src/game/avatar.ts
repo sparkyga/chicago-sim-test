@@ -8,7 +8,7 @@ import { B, Body, type Bone, type V3 } from '../anim/rig';
 import { type Part, PARTS } from '../anim/skin';
 import { ANKLE, between, cloth, fingers, grab, HIP, nudge, plant, pose as solve, reach, read, stand, toward, type Pose, type Reach } from '../anim/solve';
 import type { Look } from '../core/save';
-import { hypot } from '../anim/quat';
+import { hypot, toward as turnTo } from '../anim/quat';
 
 export { ANKLE, HIP, stand, type Pose };
 /** `stand` is everything with ground under the feet: it stands, walks or runs, as fast as `root` moves. `air` is a jump or a fall. */
@@ -126,11 +126,11 @@ export class Avatar {
       const c = m.motion.grips; this.free(); p.grip = this.both; this.both[0] = m.grip ?? c?.[0] ?? 0.35; this.both[1] = m.grip ?? c?.[1] ?? 0.35; p.point = m.motion.points && this.aimed(m.motion.points);
     } else if (gait === 'ride') {
       const q = extra.pose!;
-      if (extra.steady) { if (this.doing !== 'steady') { if (this.doing) this.change(extra.steady === true ? 0.2 : extra.steady); this.doing = 'steady'; } ease(p, q, 1); this.posed(); return; }
+      if (extra.steady) { if (this.doing !== 'steady') { if (this.doing) this.change(extra.steady === true ? 0.2 : extra.steady); this.doing = 'steady'; } ease(p, q, 1); this.posed(true); return; }
       const other = this.turnTo(`ride${signature(q)}`), leap = extra.exact && !other && max(gap(p.hands[0], q.hands[0]), gap(p.hands[1], q.hands[1]), gap(p.hip, q.hip)) > 0.45;
       if (leap) this.change(0.2); // from one thing to another after all
       ease(p, q, other || extra.exact ? 1 : 1 - exp(-22 * dt));
-      this.posed(); return;
+      this.posed(true); return;
     } else { // on the way
       this.track(dt, extra);
       const kind = gait === 'air' ? 'stand' : gait, landed = kind === 'stand' && this.doing === 'fly';
@@ -254,14 +254,26 @@ export class Avatar {
   /** Whether each foot takes a step on the way, and which goes first, settled in the first picture of a change: -1 not yet. */
   private readonly treads: [number, number] = [-1, -1];
 
-  private posed() {
+  /** How hands and feet were turned in the last picture, against forearm and shin, and when that was. */
+  private readonly ends4 = new Float32Array(16); private endsAt = -1;
+  /** A hand that takes hold of a bar and a foot that finds a step may have to turn half round for it. That takes a moment: no wrist and no ankle flips over from one picture to the next. */
+  private wrists(dt: number) {
+    const b = this.body, E = this.ends4, known = dt > 0 && this.clock - this.endsAt < 1.5 * dt, most = 34 * dt; let late = false;
+    for (let k = 0; k < 4; k++) {
+      const o = ENDS[k] * 4, e = k * 4, d = min(1, abs(E[e] * b.q[o] + E[e + 1] * b.q[o + 1] + E[e + 2] * b.q[o + 2] + E[e + 3] * b.q[o + 3])), a = 2 * Math.acos(d);
+      if (known && a > most) { turnTo(E, e, b.q, o, most / a); for (let i = 0; i < 4; i++) b.q[o + i] = E[e + i]; late = true; } else for (let i = 0; i < 4; i++) E[e + i] = b.q[o + i];
+    }
+    this.endsAt = this.clock; if (late) b.solve();
+  }
+
+  private posed(own = false) {
     const b = this.body, p = this.now, breath = sin(this.clock * 1.75), dt = this.step;
     // Breathing: the chest opens and the shoulders come up a little. Hands and feet stay where they are.
     const c = p.chest!, s = p.shrug!;
     c[1] -= 0.012 * breath; s[0][0] += 0.018 * breath; s[1][0] += 0.018 * breath;
     solve(b, p, this.floor);
     c[1] += 0.012 * breath; s[0][0] -= 0.018 * breath; s[1][0] -= 0.018 * breath;
-    this.blended(dt);
+    this.blended(dt); if (own) this.wrists(dt);
     this.display(dt);
   }
   /** Height of the ground under the feet in the frame of the figure, or null for none. */
@@ -334,6 +346,8 @@ export class Avatar {
   /** Nothing hidden. */
   whole() { for (const s of Object.values(this.figure.sockets)) s.visible = true; this.hidden = 'all'; this.ghost('none'); }
 }
+/** Hands and feet. */
+const ENDS = [B.handR, B.handL, B.footR, B.footL];
 /** Kinds of `doing` in which the figure moves by itself. */
 const ROAMS = new Set<unknown>(['stand', 'swim', 'fly']);
 const REACH: Reach = { at: [0, 0, 0] }, FEET = [new Float32Array(4), new Float32Array(4)], IN: V3[] = [[0, 0, -1], [0, 0, 1]], AHEAD: V3 = [1, 0.15, 0];

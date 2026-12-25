@@ -814,7 +814,7 @@ export class Game {
     }
     this.shift.on = false; { const e = this.peer; e.a = e.b = e.y = e.x = e.z = 0; }
     if (v && !pack && v.model.craft && !(v.def.closed && this.studio !== null)) { this.eyes(v.yaw); this.aboard.ride(dt, v, this.first); this.faceYaw = v.yaw; return; }
-    if (this.studio === null && !this.emote && this.aboard.foot(dt, P.x, P.y, P.z, Math.hypot(P.vx, P.vz) > 0.5, this.first)) { this.faceYaw = R.rotation.y - Math.PI / 2; return; }
+    if (this.studio === null && !this.emote) { const down = this.aboard.foot(dt, P.x, P.y, P.z, Math.hypot(P.vx, P.vz) > 0.5, this.first); if (this.aboard.faces !== null) this.faceYaw = this.aboard.faces; if (down) return; }
     if (v && !pack) { // nobody to see at the wheel of a bus: beside it one can change clothes
       const [x, z] = v.forward(v.def.eye[0], -v.def.r - 1.1);
       R.rotation.set(0, v.yaw + Math.PI / 2, 0); R.position.set(x, this.world.floor(x, z, v.y + 1).y, z); A.update(dt, 'stand', 0);
