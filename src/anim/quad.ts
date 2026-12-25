@@ -48,7 +48,7 @@ export interface Stance {
 }
 export const KEYS = ['hip', 'sho', 'pitch', 'roll', 'arch', 'neck', 'head', 'nyaw', 'hyaw', 'jaw', 'mouth', 'dip', 'tail', 'curl', 'ess', 'tyaw', 'tf', 'th', 'up', 'seat', 'hr', 'hl', 'hx', 'hy', 'hz', 'beat', 'lx', 'ly', 'lz', 'mr', 'ml', 'ff', 'fh', 'wide', 'cock', 'kick', 'bx', 'ears', 'rise', 'flat', 'ring'] as const;
 /** Neck and head take a little longer than the rest, which goes at one pace. Hips, shoulders and folded legs have an order of their own: see ease(). */
-const SOFT = ['neck', 'head', 'dip', 'mouth'] as const, EVEN = KEYS.filter((k) => !['hip', 'sho', 'tf', 'th', 'up', 'seat', 'bx', 'pitch', 'beat', 'jaw', 'cock', 'flat', ...SOFT].includes(k));
+const SOFT = ['neck', 'head', 'dip', 'mouth'] as const, EVEN = KEYS.filter((k) => !['hip', 'sho', 'tf', 'th', 'up', 'seat', 'bx', 'pitch', 'beat', 'jaw', 'cock', 'flat', 'kick', ...SOFT].includes(k));
 export const upright = (): Stance => Object.fromEntries(KEYS.map((k) => [k, 0])) as unknown as Stance;
 
 /** However far a leg has to reach, belly and breast keep this much more height than lying down. */
@@ -128,6 +128,7 @@ export class Quad {
     const A = gain(r, dt), B = gain(r * 0.8, dt);
     for (const k of EVEN) { const to = w[k] ?? 0, v = q[k]; if (to !== v) q[k] = Math.abs(to - v) < 1e-6 ? to : v + (to - v) * A; }
     for (const k of SOFT) { const to = w[k] ?? 0, v = q[k]; if (to !== v) q[k] = Math.abs(to - v) < 1e-6 ? to : v + (to - v) * B; }
+    { const to = q.seat > 0.72 || !w.seat ? w.kick ?? 0 : 0; q.kick += (to - q.kick) * A; if (Math.abs(q.kick) < 1e-4 && !to) q.kick = 0; } // it sits down before it lifts a hind foot
     q.beat += ((w.beat ?? 0) - q.beat) * gain(60, dt); q.jaw += ((w.jaw ?? 0) - q.jaw) * gain(14, dt); q.cock += ((w.cock ?? this.lazy(dt)) - q.cock) * gain(1.6, dt);
     // Down on the knees of the forelegs first and then the hindquarters, or on its haunches first; and up again, each kind with the end it prefers.
     const cow = this.m.lies === 'folded', T = 1.1 * Math.sqrt(this.tall / 0.6) + 0.35, v = dt / T, go = (k: 'hip' | 'sho' | 'tf' | 'th' | 'up' | 'seat' | 'bx' | 'pitch', on: boolean, s = 1) => { if (!on) return; const to = w[k] ?? 0, d = to - q[k]; const far = Math.abs(d); q[k] += Math.sign(d) * Math.min(far, v * s * Math.min(1, 0.25 + far * 3)); };
