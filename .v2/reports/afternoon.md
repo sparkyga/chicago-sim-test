@@ -16,6 +16,7 @@
 | shops, done | 29105e1f | seven kinds of shop fronts by year and street, 1,287 doors to the flats, awnings with the name, twelve letterings, empty shops, hours by trade, grilles | the mix is by lot, counted by eye on 40 pictures of 2022; hours are made up; after a change of today.ts run `pipeline/boards.py` |
 | today-north, done | 5e2a669d | every place made by hand north of Fullerton held against permits, licences, the air photo of 2025 and news: Our Saviour with its new hall, two artworks of April 2026, building site at Lathrop, crosswalks on Halsted, Music Box, school yards | both artworks after descriptions, no open photo; a dozen small churches with no word of a change |
 | cars 3, done | 9b31fbff | four kinds of fronts, roof of the electric crossover | headlights of silver cars stand out little by day |
+| civic 2, done | 3025cfb9 | St. John Cantius and St. Boniface whole past the southern edge, a synagogue and others there without cross and pointed windows, churches and schools without a picture look like their decade | fronts of six buildings are guesses; the years of eleven places past the edge are from memory |
 
 ## Usage
 
