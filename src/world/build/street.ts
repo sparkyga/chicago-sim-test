@@ -4,7 +4,7 @@ import type { Shape } from './shape';
 
 /** What stands along the streets by rule: where, says street.bin (pipeline/build_street.py), what it looks like, this file. Every piece is street furniture like a lamp, so clearings leave it
  *  out, and it is drawn with the rest of the block: nothing here costs a draw call, and nearly all of it is only there for a block close by. */
-export const THINGS = { PAY: 16, SIGN: 17, HUMP: 18, WAND: 19, GREEN: 20, PLANTER: 21, GRATE: 22, NEWS: 23, BOARD: 24 } as const;
+export const THINGS = { PAY: 16, SIGN: 17, HUMP: 18, WAND: 19, GREEN: 20, PLANTER: 21, NEWS: 22, BOARD: 23 } as const;
 /** Codes of propMaterial: a thing on the roadway, where tires keep the snow off, and one that is carried inside when it snows. */
 const ROAD = 7, INSIDE = 19;
 const POST = 0x9aa09f, BACK = 0xa9adab, WHITE = 0xf1efe8, RED = 0xb3202b, GREEN = 0x1f6b45, BLUE = 0x27518f, INK = 0x26282a, CONCRETE = 0xb4afa4, BIKES = 0x3f9a62;
@@ -44,7 +44,7 @@ function plate(S: Shape, y: number, hw: number, hh: number, c: number, back = tr
 }
 const band = (S: Shape, y: number, hw: number, hh: number, c: number) => S.quad([0.038, y - hh, hw], [0.038, y - hh, -hw], [0.038, y + hh, -hw], [0.038, y + hh, hw], c);
 
-/** With the letters of signs and boards and the bars of grates, which a phone leaves out: the last part of the index. */
+/** With the letters of signs and boards, which a phone leaves out: the last part of the index. */
 export interface Worded extends Layers { words: Layers['near'] }
 
 /** What the signs say: permits, street cleaning, snow route, tow zone, and the one beside a pay box. */
@@ -111,11 +111,6 @@ export function drawThing(S: Shape, t: number, v: number, id: number, L: Worded,
       S.cyl(0, 0, top - 0.05, top + 0.68, 0.24, 0, 6, 0x35492f, 0, false);
       for (let k = 0; k < 4; k++) { const q = k * 1.571 + 0.6 + id; S.cyl(Math.cos(q) * 0.24, Math.sin(q) * 0.24, top - 0.05, top + 0.24 + 0.06 * (k & 1), 0.16, 0, 5, k & 1 ? 0x4a5a38 : 0x3e5233, 0, false); }
       solid(0, 0, 0.42, 0.6); break;
-    }
-    case THINGS.GRATE: { // round a tree: a frame and bars, the earth between them
-      const e = 0.62, y = 0.022, bar = 0x4b4540, q = (x0: number, x1: number, z0: number, z1: number, h: number, c: number) => { const p = (u: number, w: number) => [u, rel(u, w) + h, w]; S.quad(p(x0, z1), p(x1, z1), p(x1, z0), p(x0, z0), c, 0); };
-      q(-e, e, -e, e, y, 0x2f2924); S.idx = L.words; for (let k = -3; k < 4; k++) q(k * 0.18 - 0.045, k * 0.18 + 0.045, -e, e, y + 0.012, bar);
-      q(-e, e, -0.05, 0.05, y + 0.02, bar); break;
     }
     case THINGS.NEWS: {
       const c = [0xb02a2c, 0x2a5597, 0xd2a62c, 0x2f7a4f, 0xd9d7cf][v % 5];

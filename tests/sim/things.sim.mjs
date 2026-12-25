@@ -15,7 +15,7 @@ for (const [k, l] of Object.entries(kinds)) for (let e = 0; e < 3; e++) {
   const c = W.chunkAt(x, z), q = 256 / 65535, i = c ? [...c.raw.pt].findIndex((p, n) => (p === T[k] || k === 'BIN' && p === 8) && Math.hypot(c.x0 + c.raw.px[n] * q - x, c.z0 + c.raw.py[n] * q - z) < 0.05) : -1; if (i < 0) { gone.push(at); continue; }
   seen++; const y = W.surface(x, z).y, r = W.collision.resolve(x + 0.03, z, y + 0.3, y + 1.6, 0.25, 0.05), out = Math.hypot(r.x - x, r.z - z);
   if (['PAY', 'PLANTER', 'NEWS', 'BIN'].includes(k) ? out < 0.35 : ['SIGN', 'HUMP', 'WAND', 'GREEN', 'BOARD'].includes(k) && out > 0.1) soft.push(at);
-  if (!['HUMP', 'WAND', 'GREEN', 'GRATE'].includes(k)) for (let d = 0; d < c.doors.length; d += 4) { const ux = Math.cos(c.doors[d + 2]), uz = -Math.sin(c.doors[d + 2]), ex = x - c.x0 - c.doors[d], ez = z - c.z0 - c.doors[d + 1], n = ex * ux + ez * uz; if (n > 0 && n < 2.5 && Math.abs(ex * uz - ez * ux) < 0.45) doors.push(at); }
+  if (!['HUMP', 'WAND', 'GREEN'].includes(k)) for (let d = 0; d < c.doors.length; d += 4) { const ux = Math.cos(c.doors[d + 2]), uz = -Math.sin(c.doors[d + 2]), ex = x - c.x0 - c.doors[d], ez = z - c.z0 - c.doors[d + 1], n = ex * ux + ez * uz; if (n > 0 && n < 2.5 && Math.abs(ex * uz - ez * ux) < 0.45) doors.push(at); }
   if (k === 'HUMP') { const f = W.collision.floor(x, z, y + 0.4).y - y; if (Math.abs(f - HUMP_H) > 0.03) rough.push(`${at} ${f.toFixed(2)}`); if (v < 25) rough.push(`${at} is ${v / 10} m wide`); }
   const { far, all } = c.layers, G = c.props.geometry, D = G.drawRange; if (G.index.count === all && W.chunkAt(s.player.x, s.player.z) === c && !(D.start === far && D.count === all - far)) drawn.push(`${at} ${far}/${all}: ${D.start}, ${D.count}`);
 }

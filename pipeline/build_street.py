@@ -6,7 +6,7 @@
   v        which one of its kind, or how wide it is in tenths of a metre
 
 From the map: humps (89 on streets), the bikeways that are kept apart from the cars with their crossings, cafes. By rule: a pay box and its sign on each side of
-every block of a shopping street, litter baskets at the corners there, planters, grates round trees, a few newspaper boxes by the L, signs on poles along all
+every block of a shopping street, litter baskets at the corners there, planters, a few newspaper boxes by the L, signs on poles along all
 streets (permits and street cleaning beside houses, snow route and tow zone on main streets), humps in some alleys. Nothing stands in a door, a crossing, a ramp, a drive,
 in the way of a walker or where a hand-built place has something (hands.json, street.json). Works on the finished tiles in public/data/c, so run it after them.
 `--look out.png X Z R` draws a piece of the result."""
@@ -31,8 +31,8 @@ from PIL import Image, ImageDraw
 from scipy.ndimage import median_filter
 
 BIN = 8  # as in props.ts
-PAY, SIGN, HUMP, WAND, GREEN, PLANTER, GRATE, NEWS, BOARD = range(16, 25)
-NAMES = {BIN: "baskets", PAY: "pay boxes", SIGN: "signs", HUMP: "humps", WAND: "curbs and posts", GREEN: "green bars", PLANTER: "planters", GRATE: "grates", NEWS: "newspaper boxes", BOARD: "boards"}
+PAY, SIGN, HUMP, WAND, GREEN, PLANTER, NEWS, BOARD = range(16, 24)
+NAMES = {BIN: "baskets", PAY: "pay boxes", SIGN: "signs", HUMP: "humps", WAND: "curbs and posts", GREEN: "green bars", PLANTER: "planters", NEWS: "newspaper boxes", BOARD: "boards"}
 PERMIT, CLEAN, SNOW, TOW = range(4)
 TURN = math.radians(55)  # signs look toward the cars that come along their curb, and a little into the street
 DATA = ROOT / "public" / "data"
@@ -93,7 +93,7 @@ for i, j, *_ in man["chunks"]:
 styles, tops, years = np.array(styles), np.array(tops), np.array(years)
 trees, cars = np.array(trees), np.array(cars)
 ring_tree, door_tree = shapely.STRtree(rings), shapely.STRtree(doors)
-car_tree, tree_tree = shapely.STRtree(shapely.points(cars[:, :2])), shapely.STRtree(shapely.points(trees))
+car_tree = shapely.STRtree(shapely.points(cars[:, :2]))
 hands = np.zeros((NZ * S, NX * S), bool)
 by_hand = json.loads((Path(__file__).parent / "hands.json").read_text())
 spots = shapely.STRtree([shapely.Point(float(p.split(",")[0]), -float(p.split(",")[1])) for p in by_hand.pop("spots", "").split()])
@@ -459,17 +459,6 @@ for bi, b in enumerate(blocks):
             if got:
                 put(*got[1], SIGN, sd.face(got[0]) + TURN, kinds[(i + side) % len(kinds)] + (4 if rng.random() < 0.35 and b["main"] else 0), 0.15)
 
-# Grates round the trees of shopping streets, on pavement only.
-shop_lines = [shapely.LineString(sd.q[::6]) for b in blocks if b["shop"] for sd in b["sides"][:1] if len(sd.q) > 12]
-for i in np.unique(tree_tree.query(shop_lines, predicate="dwithin", distance=13)[1]):
-    p = trees[i]
-    c = cls[cell(p + AROUND * 0.75)]
-    if (c == K.SIDEWALK).sum() + (c == K.PAVED).sum() + (c == K.PLAZA).sum() >= 8 and inner.contains(shapely.Point(p)) and not hands[tuple(v[0] // 2 for v in cell(p))]:
-        k = road_tree.query_nearest(shapely.Point(p), all_matches=False)
-        R = ROADS[int(k[0])][0]
-        _c, e = along(R, R.project(shapely.Point(p)))
-        put(*p, GRATE, math.atan2(e[1], e[0]), 0, 0)
-
 # Newspaper boxes: two or three in a row at a corner beside the L and at a few other corners of shopping streets.
 stations = [(n[1], n[2]) for n in osm["nodes"] if n[3].get("public_transport") == "station" or n[3].get("railway") in ("station", "subway_entrance")]
 near = shapely.STRtree(shapely.points(stations))
@@ -543,7 +532,7 @@ if "--look" in sys.argv:
     for g in lanes:
         if g.distance(shapely.Point(x, -z)) < r * 1.5:
             d.line(f(g.coords), "#ee8")
-    col = {BIN: "#000", PAY: "#f0f", SIGN: "#c22", HUMP: "#fff", WAND: "#fff", GREEN: "#0f6", PLANTER: "#060", GRATE: "#333", NEWS: "#06f", BOARD: "#f80"}
+    col = {BIN: "#000", PAY: "#f0f", SIGN: "#c22", HUMP: "#fff", WAND: "#fff", GREEN: "#0f6", PLANTER: "#060", NEWS: "#06f", BOARD: "#f80"}
     for q in out:
         if abs(q[0] - x) < r and abs(-q[1] - z) < r:
             (cx, cy), = f([q[:2]])
