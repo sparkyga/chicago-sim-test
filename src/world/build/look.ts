@@ -3,7 +3,7 @@ import { C } from '../classes';
 import { STOOP, inRing, roofY } from '../collision';
 import { BAY, CREST, EDGE, ENTRY, FRAME, IS, KIND, MARKS, METAL, OVER, NO_CROSS, PAGES, TRIM, WINDOW, type Page, TRADES } from '../book';
 import { STYLE, buildingColor, roofColor, sideColor } from '../palette';
-import { courtOf, openCourts } from './court';
+import { courtOf, openCourts, stands } from './court';
 
 /** How a building is dressed. Decided here once, from its style, year, storeys and row; walls, steps, roof and shader all follow it. */
 export interface Look {
@@ -134,7 +134,7 @@ SHARES[STYLE.COURTYARD] = [
   ...SHARES[STYLE.BRICK].filter(([y]) => y <= 1903),
   [1912, { win: [25,50,15,0,0,10], head: [72,10,4,6,0,8], crown: [1,22,3,8,5,16,6,20,7,9,9,7,13,10,21,8], bay: [50,38,12], porch: [78,6,2,2,0,0,10,0,2], trim: [70,0,25,3,2], frame: [36,56,2,4,2], marks: [67,12,67,10] }],// 8
   [1920, { win: [8,52,40], head: [50,0,0,32,0,15,0,3], crown: [1,48,3,6,5,18,6,6,9,8,13,9,21,5], bay: [60,18,22], porch: [80,4,0,0,0,0,12,0,4], trim: [85,0,15], frame: [48,42,0,3,7], marks: [90,12,84,8] }],// 14
-  [1946, { win: [2,78,18,0,0,2], head: [43,3,2,32,0,18,0,2], crown: [1,40,3,7,0,3,13,26,15,8,17,7,9,5,29,4], bay: [62,16,22], porch: [79,3,0,0,0,0,15,0,3], trim: [49,19,30,0,2], frame: [51,40,2,3,2,0,2], marks: [57,23,60,8] }],// 47
+  [1946, { win: [2,78,18,0,0,2], head: [43,3,2,32,0,18,0,2], crown: [1,40,3,7,0,3,13,26,15,8,17,7,9,5,29,4], bay: [62,16,22], porch: [79,3,0,0,0,0,15,0,3], trim: [45,16,28,7,2,0,0,2], frame: [51,40,2,3,2,0,2], marks: [57,23,60,8] }],// 47
   [1980, { win: [0,3,0,8,0,50,39], head: [0,0,0,0,0,100], crown: [0,86,4,14], bay: [100], porch: [20,0,0,0,0,0,25,0,55], trim: [10,50,10,0,20,10], frame: [20,30,0,0,0,30,0,20], marks: [2,0,0,6] }],// guessed
   ...SHARES[STYLE.BRICK].filter(([y]) => y > 1985),
 ];
@@ -371,7 +371,7 @@ export function settle(a: Pack['a'], size: number) {
       if (k >= C.STREET && k <= C.SIDEWALK || k === C.TRAIL) { yard[b] = Math.min(yard[b], d * 10); break; }
     }
   }
-  openCourts(a, size, (b) => { const p = pageOf(a, b); return p?.door !== undefined || !!p?.porch && p.porch !== 'none'; });
+  openCourts(a, size, (b) => { const p = pageOf(a, b); return !p ? 0 : p.door !== undefined || p.porch && p.porch !== 'none' ? 2 : 1; });
 }
 
 export function lookOf(a: Pack['a'], b: number): Look {
@@ -449,6 +449,7 @@ export function lookOf(a: Pack['a'], b: number): Look {
   L.court = !!courtOf(a, b); if (L.court) L.door = 0.5;
   const page = pageOf(a, b);
   if (!page && !made && SHARES[st === STYLE.STORE ? STYLE.BRICK : st]) decade(L, r, pitched, shop);
+  if (stands(a, b)) { L.b0 = 2.25; L.bay = L.porch = L.orn = 0; L.mark = (L.mark & 3) | MARK.ROUGH; if (L.trim === 3 || L.trim > 4) L.trim = 1; storey(L, 4, a, b); } // over the cars, see court.ts
   // Two flats, two doors side by side, or one door for all of them. A page has seen its door.
   L.twin = !page && !shop && !made && (L.flats === 2 ? r(42) < 0.5 : L.flats === 3 && r(42) < 0.2) && st >= STYLE.FRAME && st <= STYLE.GREYSTONE;
   // Schools and other public buildings mostly stand free: then every wall is a front. Classrooms are high and have a row of tall windows.
