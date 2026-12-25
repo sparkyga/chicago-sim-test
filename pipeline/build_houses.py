@@ -69,6 +69,7 @@ def lot(row, k):
 def paged(tree):
     """The buildings that have a page in src/world/book. Their pages were written before the eyes of somebody who saw the lots drawn for them, so these stay."""
     pts = {(float(x), -float(z)) for f in sorted((Path(__file__).resolve().parents[1] / "src/world/book").glob("*.ts")) for x, z in re.findall(r"\[(-?[\d.]+), (-?[\d.]+)[\],]", f.read_text())}
+    pts |= {(231.0, -z) for z in (-349, -342, -336, -329, -322, -316, -310, -303, -296, -290)}  # one row in lincolneast.ts is written as a sum
     return set(tree.query(shapely.points(sorted(pts)), predicate="intersects")[1].tolist())
 
 
@@ -366,6 +367,7 @@ def main():
         if i in made and s in LOT:
             tone[i] = LOT[s][b["seed"] * 7919 % len(LOT[s])]
     # ---- the others by their record, by decade and by what stands beside them ----
+    know = np.zeros(len(B), int)  # what else the look needs to know. 1024: the tone is a colour of colors.json, 512: the year is a guess
     seen = json.loads((Path(__file__).resolve().parent / "colors.json").read_text())
     lab = np.array([to_lab(int(v, 16)) for v in seen["colors"]])
     dress = np.isin(st, (FRAME, BRICK, GREYSTONE, COURTYARD, STORE, MODERN)) & ~told_by
@@ -408,10 +410,9 @@ def main():
         done[g] = (c, best[2], s)
         worn[k] += len(members[g])
         for i in members[g]:
-            style[i], tone[i], look[i] = s, 128 + c, best[1]
+            style[i], tone[i], look[i], know[i] = s, c, best[1], 1024 | (512 if guess[i] else 0)
     log("dressed by record and decade", dict(worn))
     # ---- what else the look needs to know: flats, cellar, a closed porch; of garages, what they are made of and for how many cars ----
-    know = np.where(guess, 512, 0)
     for i, v in county.items():
         deep = v["cellar"]
         if deep == 1 and not told_by[i] and sum(county[j]["cellar"] > 1 for j in members[int(group[i])] if j in county) * 2 > size[int(group[i])]:

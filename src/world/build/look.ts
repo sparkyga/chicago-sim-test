@@ -86,7 +86,7 @@ export const dice = (seed: number, k: number) => mix(seed * 977 + k * 131 + 7) /
 interface Share { /** Weights in the order of WIN, HEAD, BAY of the book, PORCH, TRIMS and FRAMES. */ win: number[]; head: number[]; bay: number[]; porch: number[]; trim: number[]; frame: number[];
   /** Edge of a flat roof and what is under it, four times TOP and the lower bits of MARK, each with its weight behind it. */ crown: number[];
   /** Of a hundred houses so many have bands between the floors, corners of cut stone, windows of a garden floor, a rough base. */ marks: number[] }
-/** What homes look like that were built before a year: counted on the 6,570 pages of the book that give a year and a kind of wall, most of them written after a photograph.
+/** What homes look like that were built before a year: counted on the 7,894 pages of the book that give a year and a kind of wall, most of them written after a photograph.
  *  Behind each line stands how many. */
 const SHARES: Record<number, [number, Share][]> = {
   [STYLE.FRAME]: [
@@ -139,7 +139,7 @@ function decade(L: Look, r: (k: number) => number, pitched: boolean, shop: boole
   L.b0 = shop ? 0 : cellar === CELLAR.NONE ? of(0.3, 0.45, 0.6) : cellar === CELLAR.FLAT ? of(1.2, 1.35, 1.35, 1.5) : low ? of(0.3, 0.3, 0.6, 0.6) : st === STYLE.MODERN ? of(0.45, 0.6, 0.9, 1.05) : era >= 1985 ? of(0.75, 0.9, 1.05, 1.2) : era >= 1912 ? of(0.6, 0.9, 1.05, 1.2) : of(0.75, 1.05, 1.2, 1.35);
   if (L.b0 >= 0.9 && cellar !== CELLAR.NONE && (cellar === CELLAR.FLAT || r(13) * 100 < S.marks[2] * (cellar === CELLAR.ROOMS ? 1.3 : 1))) L.mark |= MARK.GARDEN;
   let p = shop ? W.NONE : draw(S.porch, r(40));
-  if (!shop && flats > 2 && era >= 1992 && L.yard > 4.6 && r(41) < 0.14) p = W.STACK; // a balcony for every flat, one over the other, in front of three-flats of the nineties and later
+  if (!shop && flats > 2 && era >= 1992 && st !== STYLE.MODERN && L.yard > 4.6 && r(41) < 0.3) p = W.STACK; // a balcony for every flat, one over the other, in front of three-flats of the nineties and later
   if ((p === W.WIDE || p === W.STACK) && L.bay || (p === W.WIDE || p === W.STACK || p === W.PIERS) && L.yard <= 4.6) p = st === STYLE.FRAME ? W.POSTS : r(43) < 0.5 ? W.HOOD : W.NONE;
   L.porch = p;
 }
@@ -147,13 +147,13 @@ function decade(L: Look, r: (k: number) => number, pitched: boolean, shop: boole
 /** Lay the clothes of houses.bin over the buildings of a chunk. `far` tiles hold the same buildings without the garages, in the same order.
  *  `at`: where the middle of the chunk or tile is in the world, for the book of single buildings. */
 export function dress(a: Pack['a'], h: Pack['a'] | null, chunk: number, at?: [number, number]) {
-  const n = a.bstyle?.length ?? 0, row = new Uint16Array(n), tone = new Uint8Array(n), trade = new Uint8Array(n), num = new Uint16Array(n), home = new Uint16Array(n), next = new Map<number, number>();
+  const n = a.bstyle?.length ?? 0, row = new Uint16Array(n), tone = new Uint16Array(n), trade = new Uint8Array(n), num = new Uint16Array(n), home = new Uint16Array(n), next = new Map<number, number>();
   for (let b = 0; b < n; b++) {
     const c = chunk >= 0 ? chunk : a.bch[b], end = h?.at[c + 1] ?? 0;
     let k = next.get(c) ?? h?.at[c] ?? 0;
     const from = k;
     while (k < end && h!.seed[k] !== a.bseed[b]) k++;
-    if (k < end) { next.set(c, k + 1); a.bstyle[b] = h!.style[k] & 15; a.bflag[b] |= (h!.style[k] & 48) * 2; row[b] = h!.row[k]; tone[b] = h!.tone[k]; trade[b] = h!.trade[k]; if (trade[b] & 128) a.bflag[b] |= 16; num[b] = h!.num?.[k] ?? 0; home[b] = h!.home?.[k] ?? 0; if (h!.year?.[k] && a.byear?.length) a.byear[b] = h!.year[k]; }
+    if (k < end) { next.set(c, k + 1); a.bstyle[b] = h!.style[k] & 15; a.bflag[b] |= (h!.style[k] & 48) * 2; row[b] = h!.row[k]; tone[b] = h!.tone[k]; trade[b] = h!.trade[k]; if (trade[b] & 128) a.bflag[b] |= 16; num[b] = h!.num?.[k] ?? 0; home[b] = h!.home?.[k] ?? 0; if (home[b] & 1024) tone[b] += 256; if (h!.year?.[k] && a.byear?.length) a.byear[b] = h!.year[k]; }
     else { next.set(c, from); row[b] = mix(a.bseed[b]) & 0xffff; tone[b] = a.bseed[b] % 251; }
   }
   a.brow = row; a.btone = tone; a.btrade = trade; a.bnum = num; a.bhome = home;
@@ -198,7 +198,7 @@ const BLOCK = [0xa08a72, 0x9b8064, 0x9a8a7a, 0xd8ccb0, 0xa89c90, 0xa08a72, 0xb3a
 /** The colours of a building: front, other walls, roof. */
 export function paintOf(a: Pack['a'], b: number, pitched = false): { front: number[]; side: number[]; roof: number[] } {
   const st = a.bstyle[b], sd = a.bseed[b], p = pageOf(a, b), front = p?.wall !== undefined ? rgb(p.wall) : buildingColor(st, a.btone?.[b] ?? sd, a.brow?.[b] ?? 0, sd);
-  return { front, side: p?.side !== undefined ? rgb(p.side) : p?.round ? front : !p && a.byear?.[b] >= 185 && st >= STYLE.BRICK && st <= STYLE.MODERN && st !== STYLE.COURTYARD ? (dice(a.brow?.[b] ?? sd, 15) < 0.45 ? front : BLOCK[sd % 7]) : sideColor(st, sd, front), roof: p?.roof !== undefined ? rgb(p.roof) : roofColor(st, sd, pitched) };
+  return { front, side: p?.side !== undefined ? rgb(p.side) : p?.round ? front : !p && !(a.bflag[b] & 16) && a.byear?.[b] >= 185 && st >= STYLE.BRICK && st <= STYLE.MODERN && st !== STYLE.COURTYARD ? (dice(a.brow?.[b] ?? sd, 15) < 0.45 ? front : BLOCK[sd % 7]) : sideColor(st, sd, front), roof: p?.roof !== undefined ? rgb(p.roof) : roofColor(st, sd, pitched) };
 }
 /** Put into a look what the book says. */
 function bookish(L: Look, p: Page, a: Pack['a'], b: number) {
@@ -381,8 +381,8 @@ export function lookOf(a: Pack['a'], b: number): Look {
   }
   const page = pageOf(a, b);
   if (!page && !made && SHARES[st === STYLE.STORE ? STYLE.BRICK : st]) decade(L, r, pitched, shop);
-  // Two flats, two doors side by side, or one door for all of them.
-  L.twin = !shop && !made && (L.flats === 2 ? r(42) < 0.5 : L.flats === 3 && r(42) < 0.2) && st >= STYLE.FRAME && st <= STYLE.GREYSTONE;
+  // Two flats, two doors side by side, or one door for all of them. A page has seen its door.
+  L.twin = !page && !shop && !made && (L.flats === 2 ? r(42) < 0.5 : L.flats === 3 && r(42) < 0.2) && st >= STYLE.FRAME && st <= STYLE.GREYSTONE;
   // Schools and other public buildings mostly stand free: then every wall is a front. Classrooms are high and have a row of tall windows.
   if (st === STYLE.CIVIC && !made && L.trade !== PUBLIC.FIRE && joined(a, b) < 6) {
     L.round = true;

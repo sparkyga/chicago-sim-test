@@ -27,7 +27,7 @@ const W: number[][][] = [
   /* canopy */ [0xcfcac0, 0xb8b3a9],
 ].map((p) => p.map(hex));
 
-/** What fronts were seen on photographs for the book: 7,509 of them, brought down to these, the loudest a little calmer. From tone 128 on, for every kind of wall. How many there are of each, by
+/** What fronts were seen on photographs for the book: 7,509 of them, brought down to these, the loudest a little calmer. From tone 256 on, for every kind of wall. How many there are of each, by
  *  decade and part of the city, stands in pipeline/colors.json, in the same order. */
 const SEEN = [
   /* face brick */ 0x5f483f, 0x4d5054, 0x74463c, 0x6f4c40, 0x80493b, 0x8a4a3c, 0x8e473d, 0x605c59, 0x8c5246, 0x964f40, 0x87594a, 0x9f5040, 0x826051, 0x985645, 0x975f4e, 0xa05b47, 0xa75d47, 0x98674e, 0x94685a, 0x82705f, 0xa3644c, 0xac6849, 0x9a7558, 0xa8705a, 0x9c7668, 0xaf7552, 0xa67f4e, 0xa98662, 0x9a8a7a, 0x8b8d8d, 0xa88670, 0xb4875b, 0xb09468, 0xbb9a63, 0xb59f80, 0xc2a873, 0xb3aca0, 0xcdb98c, 0xd3cab4, 0xdcdbd4,
@@ -38,7 +38,7 @@ const SEEN = [
 
 /** `tone` picks the colour, `row` a small shift that the houses of a row share, `seed` one of its own for every house. */
 export function buildingColor(style: number, tone: number, row: number, seed: number): number[] {
-  const p = W[style] ?? W[2], c = tone > 127 && style > 0 && style < 7 ? SEEN[(tone - 128) % SEEN.length] : p[tone % p.length], j = (0.92 + ((row & 63) / 63) * 0.13) * (0.985 + ((seed & 15) / 15) * 0.03), w = (((row >> 6) & 15) / 15 - 0.5) * 0.05;
+  const p = W[style] ?? W[2], c = tone > 255 ? SEEN[(tone - 256) % SEEN.length] : p[tone % p.length], j = (0.92 + ((row & 63) / 63) * 0.13) * (0.985 + ((seed & 15) / 15) * 0.03), w = (((row >> 6) & 15) / 15 - 0.5) * 0.05;
   return [Math.min(255, c[0] * j * (1 + w)), Math.min(255, c[1] * j), Math.min(255, c[2] * j * (1 - w))];
 }
 

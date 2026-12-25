@@ -29,7 +29,7 @@ WALLS = {"Frame": 1, "Masonry": 2, "Frame + Masonry": 3, "Stucco": 4}
 CELLAR = {"Slab": 1, "Crawl": 1, "Partial": 2, "Full": 2}  # 3 is a flat of its own down there, 4 rooms of the flat above
 APTS = {"Two": 2, "Three": 3, "Four": 4, "Five": 5, "Six": 6}
 SHORT = dict(NORTH="N", SOUTH="S", WEST="W", EAST="E", AVENUE="AVE", STREET="ST", PLACE="PL", BOULEVARD="BLVD", ROAD="RD", DRIVE="DR", COURT="CT", PARKWAY="PKWY", TERRACE="TER")
-NEW = ("207", "208", "278", "295")  # classes of houses that are not old. Where the map has an older one, 9 of 10 pages agree with the county on these, but only half on the others
+NEW = ("207", "208", "278", "295")  # classes of houses that are not old. Where the map has an older one, 17 of 20 pages agree with the county on these, but only half or fewer on the others
 PLANE = f"+proj=tmerc +lat_0={LAT0} +lon_0={LON0} +k=1 +x_0=0 +y_0=0 +ellps=WGS84"
 
 
