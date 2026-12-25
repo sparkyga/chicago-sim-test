@@ -8,7 +8,7 @@ How it was checked: every permit of the city since October 2021 south of Fullert
 
 | Place | What was in the game | Found, source and year | Now |
 |---|---|---|---|
-| The Esquire, 58 to 68 E Oak | the cinema of 1938 with its marquee and box office | gutted in 2011, marquee gone, upright sign kept (search results, Cinema Treasures not opened: its terms forbid robots); curved upper floors behind a terrace (air photo 2025); Buccellati, Tom Ford (licences, sign permits); a restaurant named Esquire announced for 2026 (search result), number 58 over the door (sign permit September 2026); the shop at 68 without licence since January 2026 | drawn anew and whole; line on the map too |
+| The Esquire, 58 to 68 E Oak | the cinema of 1938 with its marquee and box office | gutted in 2011, marquee gone, upright sign kept (search results; of Cinema Treasures only robots.txt and terms were read, the terms forbid robots); curved upper floors behind a terrace (air photo 2025); Buccellati, Tom Ford (licences, sign permits); a restaurant named Esquire announced for 2026 (search result), number 58 over the door (sign permit September 2026); the shop at 68 without licence since January 2026 | drawn anew and whole; line on the map too |
 | Centennial Hall, 959 W Fullerton | food store with full shelves | store closed in May 2022 (student paper, search result); welcome center being built on two floors (permits July and November 2026, active) | papered panes, boards at the corner, lower awnings gone |
 | The Ludlow, 2032 N Clybourn | three storeys | a floor of flats and a floor for a restaurant added on the roof (permit 2023, opened November 2024; air photo 2025) | both stand on the middle |
 | 1531 N Damen, taco patio | bare yard | canopy with solar panels (permit November 2023, complete; air photos 2024 and 2025) | steel roof, eight rows of panels, tables, counter |
@@ -38,30 +38,35 @@ No quest starts at or names one of these places.
 | Lincoln Park Conservatory, open; zoo: no building closed for good was found, the Bird House shut in January 2025 "until further notice" and whether it is open again was not found | search results |
 | DePaul: old houses at Sheffield and Belden down, sports building going up | already in the game, confirmed |
 | Dont Fret Park | name before the Park District board, comment period over in October 2026; stays |
+| Saint Josaphat (parish feast in September 2026, repairs to the chimney), Archbishop's House (brick repairs, June 2026), Engine 30 (inside being rebuilt since June 2026), Engine 35 (new roof 2026), 1515 W Webster and Southport Lofts (offices rebuilt inside, 2023 to 2025), Theatre School and the halls of the campus (yearly permits of the university, 2026) | permits; none changes the outside |
 | 1057 N Wolcott, 2129 N Damen, 750 W North, 505 W Elm (church made into flats) | permits; the new houses already stand in the game |
 
 ## Not found out, stays
 
-- No record or page newer than the builders' photo: Three Crosses, Engine Companies 22, 4, 30 and 35, Carling and Marshall hotels (still homes for low incomes in 2021), Southport Lofts, Theatre School, 1515 W Webster, Saint Vincent, Saint Hedwig, Saint Josaphat, the halls of the campus apart from Centennial, Archbishop's House. None of them has a permit since 2021 that changes its outside.
+- No record and no page newer than the builders' photo: Three Crosses, Engine Companies 4 and 22, Saint Hedwig (no permit since 2021 at any of them), Carling and Marshall hotels (homes for low incomes in 2021, no permit since).
 - Saint Paul's, 2215 W North: no service there for years, for sale in 2020; who owns it now was not found. No sign of the game says otherwise.
 - Covenant Church, 2012 W Dickens (one storey for an elevator, permit December 2025) and Wicker Park Lutheran (new entry and windows, October 2025): both active, how far they are is unknown.
 - Pritzker School: a new playground was permitted in June 2025, the permit is suspended; the yard is that of the spring of 2025.
 - 2314 N Lincoln Park West: new stone at the foot (permit 2023), 2000 W Armitage: a room on the roof (2022), 1965 N Elston: new front (2022), 1539 N Wells: five storeys behind the house (active), 909 W Bliss: court and bridge (2024 to 2026). No picture, left alone.
-- Ropes and hanging scaffolds: 14 towers have a permit of 2026 for them. They move every week, so there are none.
+- Ropes and hanging scaffolds: 16 towers have a permit of 2026 for them. They move every week, so there are none.
 
 ## Weak
 
 - The Esquire: outline, terrace, hedge and roof are from the air photo. No open photo of the street front exists for us, so where glass ends and brick begins is a guess, as are the colours of the shops. Heights: 15.4 m to the eaves, 17.2 m on the roof, from the three storeys; the survey says 20.8 m with the coolers.
 - The Ludlow: metal and glass of the new floors, their exact edge. The clinic: which wall carries which sign follows the permits, colours and letters are ours. The canopy: height and tables.
 - The yard on Cortland: how far the walls are on Christmas is a guess.
-- Search results were read as the search shows them, the pages behind them were not opened, but for one of DePaul and the zoo's.
+- Search results were read as the search shows them. Opened were only three pages of the zoo, which say nothing of closed houses, and one of DePaul, which came back empty.
 
 ## Checks
 
-TESTS
+Before the merge: data 17/17, `book` 5/5, `fronts` 9/9, `houses` 4/4, `visit` 12/12. On the merge with the common branch of 16:10 UTC (56f6d5bc): `tsc` clean, `book` 5/5, `fronts` 9/9, `near` 8/8, `free` 12/12 (seed 17742). SWEEP
+No browser suite and not the full set. Looked at in winter at noon and in snow at dusk, not at night and not in summer.
 
 ## Lines for LOG.md
 
 - The Esquire is drawn as it has stood since 2012, without its marquee. How its curved wall divides into glass and brick is a guess.
 - Centennial Hall is a building site at street level, as it has been since the summer of 2026.
-- `hung.ts` and `houses.bin`: the Esquire no longer needs its bare wall; new groups `wp:solarpatio` and `lottiesyard`.
+
+## For the end
+
+- `near.json` has to be written again (`NEAR=1 node tests/sim/run.mjs near`); it is not committed here, because every part writes the same file. Until then the changed parts load before the start.
