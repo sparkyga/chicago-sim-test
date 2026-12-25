@@ -191,7 +191,7 @@ const dx = D.x - P.x, dz = D.z - P.z, on = -sin(P.yaw) * dx - cos(P.yaw) * dz; i
       const u = (o.kerb + 5 * P.phase) % (9 + 5 * P.phase), busy = o.name === 'text' || o.name === 'call';
       if (w.early > 0 || (!w.mate && !busy && u < 2.6)) { const s = (w.early > 0 ? w.early % 1.6 < 0.9 : u < 1.3) ? 5 : -5; o.eye.x = P.x - sin(P.yaw) * 5 + cos(P.yaw) * -s; o.eye.y = P.y + 1.3; o.eye.z = P.z - cos(P.yaw) * 5 - sin(P.yaw) * -s; look = true; }
       else if (!busy && u > 4 && u < 6.5) { o.eye.x = kerb.x; o.eye.y = P.y + 2.9; o.eye.z = kerb.z; look = true; }
-    } else if (stands && w.way && w.doing === 'wait') { if (o.name === 'text') over = SCREEN; else if (!o.habit?.prop) over = this.waits(w); } else o.kerb = 0;
+    } else if (stands && w.way && w.doing === 'wait') { if (o.name === 'text') over = SCREEN; else if (!o.habit?.prop) over = this.waits(w); } else if (w.heed > 0) { if (o.name === 'text') over = SCREEN; else if (!o.habit?.prop && (o.kerb += dt) > 2.4) over = this.waits(w); } else o.kerb = 0;
     if (!stands) o.kerb = 0;
     if (o.aside && !o.stop && !P.motion) { const a = ASIDES[o.aside]; o.at += dt; if (o.at < a.motion.length) { over = a.motion; a.head(o.at, nod); } else o.aside = ''; }
     else if (!S && P.mode === 'walk' && o.habit?.head) o.habit.head(o.clock, nod);
@@ -249,9 +249,9 @@ const dx = D.x - P.x, dz = D.z - P.z, on = -sin(P.yaw) * dx - cos(P.yaw) * dz; i
     const o = w.own, P = w.p, M = w.mate; if (on === o.held || !M && !o.held) return;
     o.held = on; if (!on) { if (P.led && ours.has(P.led)) P.led = null; if (M?.led && ours.has(M.led)) M.led = null; return; }
     if (P.led) { o.held = false; return; }
-    const link = (me: Person, you: Person, hand: 0 | 1) => { const q: [number, number, number] = [0, 0, 0], l = { hand, at: () => {
+    const link = (me: Person, you: Person, hand: 0 | 1) => { const q: [number, number, number] = [0, 0, 0], palm: [number, number, number] = [0, 0, 1], l = { hand, palm, at: () => {
       const dx = (you.x - me.x) / 2, dz = (you.z - me.z) / 2, c = cos(me.yaw), s = sin(me.yaw), k = 1 / me.scale, z = (dx * c - dz * s) * k; if (abs(z) > 0.62 || z * (hand ? -1 : 1) < 0.08) return null;
-      const small = min(P.scale, M!.scale), tall = max(P.scale, M!.scale); q[0] = (-dx * s - dz * c) * k + 0.05 * sin(P.stride * 2 * PI) + 0.02; q[1] = ((small < 0.85 ? 0.8 * tall : 0.86 * small) + (P.y + M!.y) / 2 - me.y) * k; q[2] = z; return q;
+      const small = min(P.scale, M!.scale), tall = max(P.scale, M!.scale); q[0] = (-dx * s - dz * c) * k + 0.05 * sin(P.stride * 2 * PI) + 0.02; q[1] = ((small < 0.85 ? 0.8 * tall : 0.86 * small) + (P.y + M!.y) / 2 - me.y) * k; q[2] = z; { const a = (-dx * s - dz * c) * k, d = hypot(a, z) || 1; palm[0] = a / d; palm[2] = z / d; } return q;
     } }; ours.add(l); return l; };
     P.led = link(P, M!, 1); M!.led = link(M!, P, 0);
   }

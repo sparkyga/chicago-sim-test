@@ -44,7 +44,7 @@ export interface Walker {
   /** Seconds that others have been in the way. */
   hemmed: number;
   /** The dog is caught behind something: by how much the leash is too short, and for how long they have waited for it. */
-  tug: number; tugged: number;
+  tug: number; tugged: number; /** The dog has found something to read: seconds they still wait for it, see animals/dogs.ts. */ heed: number;
   /** What they do besides, see doings.ts. */
   own: Own;
   /** What the player bumps into. */
@@ -135,7 +135,7 @@ export class Walkers {
   private make(x: number, y: number, z: number, walk: number, forth: boolean, line: Path, s: number): Walker {
     const scale = 0.9 + 0.09 * (this.rnd() + this.rnd()), who = this.somebody(x, z);
     const P = this.people.add({ x, y, z, mode: 'walk', speed: 1.3, scale, folk: who }), pace = (P.speed = this.doings.gait(P, GRAY.has(who.hair) && this.rnd() < 0.7));
-    const w: Walker = { p: P, own: this.doings.own(P), scale, walk, forth, line, s, pace, next: -1, nextForth: true, keep: 0.12 + 0.3 * this.rnd(), dodge: 0, wait: 0, wave: 0, barred: 0, stuck: 0, hemmed: 0, tug: 0, tugged: 0, slot: null, early: 0, react: 0, vx: 0, vz: 0,
+    const w: Walker = { p: P, own: this.doings.own(P), scale, walk, forth, line, s, pace, next: -1, nextForth: true, keep: 0.12 + 0.3 * this.rnd(), dodge: 0, wait: 0, wave: 0, barred: 0, stuck: 0, hemmed: 0, tug: 0, tugged: 0, heed: 0, slot: null, early: 0, react: 0, vx: 0, vz: 0,
       mate: null, mateScale: 1, apart: 0, third: null, thirdScale: 1, way: null, doing: 'join', rest: 0, ghost: false, spot: null, spot2: null, stop: null, idle: 'stand', since: 20 * this.rnd() };
     this.all.push(w);
     return w;
@@ -370,6 +370,9 @@ export class Walkers {
         if (w.mate) this.beside(w, dt);
         continue;
       }
+      if (w.heed > 0) { // the dog wants to know who has been here
+        w.heed -= dt; w.vx = w.vz = 0; P.mode = 'stand'; if (w.mate) this.beside(w, dt); continue;
+      }
       // Something on the way: a window, a lace, somebody they know.
       const room = N.wk[w.walk] === WALK && w.next < 0 && w.s > 3 && w.line.len - w.s > 3 && w.stuck < 0.1;
       this.doings.meets(w, room);
@@ -594,6 +597,9 @@ export class Walkers {
     let x = P.x + fz * w.apart, z = P.z - fx * w.apart;
     const W = this.world, r = W.collision.resolve(x, z, P.y, P.y + 1.7, BODY, 0.35), f = W.floor(x, z, P.y + 0.55);
     if (Math.hypot(r.x - x, r.z - z) > 0.12 || (f.cls >= 1 && f.cls <= 2 && !this.crossing(w))) { x = P.x - fx * 0.85; z = P.z - fz * 0.85; } // no room: one behind the other
+    if (!now) { // to the other side when these two turn: round them, not through them
+      const a = Math.atan2(M.z - P.z, M.x - P.x), b = turnBy(a, Math.atan2(z - P.z, x - P.x)); if (Math.abs(b) > 0.9) { const c = a + Math.sign(b) * 0.9, r = Math.max(0.62, Math.hypot(x - P.x, z - P.z)); x = P.x + Math.cos(c) * r; z = P.z + Math.sin(c) * r; }
+    }
     const ox = M.x, oz = M.z;
     M.x += (x - M.x) * k; M.z += (z - M.z) * k; if (!now) this.off2(w, M, dt);
     if (now) M.y = P.y; else M.y += (W.floor(M.x, M.z, M.y + 0.55).y - M.y) * (1 - Math.exp(-16 * dt));
@@ -628,6 +634,11 @@ export class Walkers {
   /** Whoever goes along with somebody keeps out of the others as well, and of the player. */
   private off2(w: Walker, M: Person, dt: number) {
     { const Y = this.you, dx = M.x - Y.x, dz = M.z - Y.z, d = Math.hypot(dx, dz) || 0.01, deep = Y.r + BODY + 0.12 - d; if (deep > 0 && Math.abs(Y.y - M.y) < 2) { const x = M.x + (dx / d) * deep, z = M.z + (dz / d) * deep, r = this.world.collision.resolve(x, z, M.y, M.y + 1.7, BODY, 0.35); if (Math.hypot(r.x - x, r.z - z) < 0.02) { M.x = x; M.z = z; } } }
+    // Nor into their own people: where it gets narrow one falls in behind the other, and then goes round the third and not through them.
+    for (const q of [w.p, w.mate, w.third]) if (q && q !== M) {
+      const dx = M.x - q.x, dz = M.z - q.z, d = Math.hypot(dx, dz) || 0.01, deep = Math.min(0.5, w.apart - 0.04) - d; if (deep <= 0) continue;
+      const go = Math.min(deep, 2.6 * dt), side = d < 0.05 ? 1 : 0, x = M.x + (dx / d) * go + side * Math.cos(w.p.yaw) * go, z = M.z + (dz / d) * go - side * Math.sin(w.p.yaw) * go, r = this.world.collision.resolve(x, z, M.y, M.y + 1.7, BODY, 0.35); if (Math.hypot(r.x - x, r.z - z) < 0.02) { M.x = x; M.z = z; }
+    }
     for (const o of this.all) {
       if (o === w || o.ghost || o.spot || Math.abs(o.p.x - M.x) > 2.6 || Math.abs(o.p.z - M.z) > 2.6 || Math.abs(o.p.y - M.y) > 1.5) continue;
       for (let q: Person | null = o.p, k = 0; k < 3; k++, q = k === 1 ? o.mate : o.third) {

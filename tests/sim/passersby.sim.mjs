@@ -28,7 +28,7 @@ const watch = (secs, wet) => {
       if (k === 'chat' && !(o.stop.o ?? w.mate)) bad.alone.push(p.phase.toFixed(2));
       if (k === 'chat' && o.stop.o && Math.hypot(o.stop.o.p.x - p.x, o.stop.o.p.z - p.z) > 1.7) bad.alone.push(`${p.phase.toFixed(2)} far`);
       const q = was.get(w); if (q && k && q[2] && Math.hypot(p.x - q[0], p.z - q[1]) > 0.01) bad.slide.push(k); was.set(w, [p.x, p.z, !!k]);
-      const a = F.people.acts.get(p); if (a && !wet && p.led?.at([0, 0, 0]) && w.mate?.led?.at([0, 0, 0])) { const m = F.people.acts.get(w.mate); if (m && a.pull > 0.95 && m.pull > 0.95) { /* not while they still reach for each other */ const R = (e, z) => { const b = e.body.p, i = (z ? B.handL : B.handR) * 3, c = Math.cos(e.who.yaw + Math.PI / 2), n = Math.sin(e.who.yaw + Math.PI / 2), k2 = e.who.scale; return [e.who.x + (b[i] * c + b[i + 2] * n) * k2, e.who.y + b[i + 1] * k2, e.who.z + (-b[i] * n + b[i + 2] * c) * k2]; }, x = R(a, 1), y = R(m, 0); bad.hold.push(Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2])); } }
+      const a = F.people.acts.get(p); if (a && !wet && p.led?.at([0, 0, 0]) && w.mate?.led?.at([0, 0, 0])) { const m = F.people.acts.get(w.mate); if (m && a.pull > 0.95 && m.pull > 0.95) { /* not while they still reach for each other */ const x = F.people.hand(p, 1).toArray(), y = F.people.hand(w.mate, 0).toArray(); /* the palms, not the wrists: a hand's breadth between them is a gap one sees */ bad.hold.push(Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2])); } }
     }
   }, DT);
 };
@@ -47,7 +47,7 @@ t.ok(!near.size, `nobody runs into anybody, leaves the sidewalk, stands for a mi
 t.ok(waits > 100 && tight > 0.5, `at red lights everybody has a place: ${(waits * DT).toFixed(0)} s of waiting, ${(pairs * DT / 2).toFixed(0)} s of them in company, never closer than ${tight === 9 ? '-' : (tight * 100).toFixed(0)} cm; stepped off early for ${(early * DT).toFixed(1)} s`);
 t.ok(!bad.alone.length, `nobody talks to the air ${[...new Set(bad.alone)].slice(0, 5).join()}`);
 t.ok(!bad.slide.length, `whoever stands does not slide ${[...new Set(bad.slide)].join()}`);
-bad.hold.sort((a, b) => a - b); if (bad.hold.length > 60) t.ok(bad.hold[Math.floor(bad.hold.length * 0.8)] < 0.12, `hands that hold each other are together: ${(100 * bad.hold[bad.hold.length >> 1]).toFixed(0)} cm in the middle, ${(100 * bad.hold[Math.floor(bad.hold.length * 0.8)]).toFixed(0)} cm in eight of ten pictures`);
+bad.hold.sort((a, b) => a - b); if (bad.hold.length > 60) t.ok(bad.hold[Math.floor(bad.hold.length * 0.8)] < 0.03 && bad.hold[bad.hold.length >> 1] < 0.015, `hands that hold each other are together: ${(100 * bad.hold[bad.hold.length >> 1]).toFixed(0)} cm in the middle, ${(100 * bad.hold[Math.floor(bad.hold.length * 0.8)]).toFixed(0)} cm in eight of ten pictures`);
 aside.sort((a, b) => a - b); console.log(`     aside: ${aside.map((v) => v.toFixed(1)).join(' ')} m`); t.ok(aside.filter((v) => v > 0.6).length >= 0.6 * aside.length, `who stops steps aside: ${aside.filter((v) => v > 0.6).length} of ${aside.length} stand more than 60 cm from the middle of the sidewalk`);
 t.ok(mid < 1.5, `${mid.toFixed(2)} ms a frame`);
 // Three who belong together: the last one keeps up, stays on the ground and out of the others.

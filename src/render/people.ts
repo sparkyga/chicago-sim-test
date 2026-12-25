@@ -70,7 +70,7 @@ export interface Person {
   look?: { x: number; y: number; z: number } | null;
   /** A hand that something outside has hold of, such as a leash, while the rest of them goes on as ever. `at` says where its palm is, in their own frame as if they were of average height; it is
    *  told where that hand would be by itself. Null lets go. Seen only close up. */
-  led?: { hand: 0 | 1; at: (own: V3) => V3 | null; /** What it holds on to runs this way, from the little finger to the thumb: a pole. */ bar?: V3 } | null;
+  led?: { hand: 0 | 1; at: (own: V3) => V3 | null; /** What it holds on to runs this way, from the little finger to the thumb: a pole. */ bar?: V3; /** Or the way the palm faces: the hand of somebody else, which it closes around. */ palm?: V3 } | null;
   /** Something in the right and the left hand. It gets the frame of the hand, which hangs along -y with the thumb toward +x, and is only seen close up. */
   holds?: [THREE.Object3D | null, THREE.Object3D | null];
   /** Or a small thing of which many people have one, such as a phone; seen only close up. Whoever is in the mode `phone` has one by themselves. */
@@ -281,14 +281,17 @@ class Actor {
   /** A railing beside stairs that some of them take hold of: where the hand is on it, a little ahead, sliding along. */
   private rail: { hand: 0 | 1; out: number } | null = null; private readonly bar: V3 = [1, 0, 0]; private readonly hold0: V3 = [0, 0, 0];
   private along(p: Person): V3 { const k = this.mover?.slope ?? 0, h = this.hold0; this.bar[1] = k; h[0] = 0.2; h[1] = 1.04 / p.scale + 0.2 * k; h[2] = (0.95 * this.rail!.out) / p.scale; return h; }
-  private pull = 0; private side: 0 | 1 = 0; private goal: Reach = { at: [0, 0, 0], grip: 0.95, k: 0 }; private own: V3 = [0, 0, 0];
+  private pull = 0; private side: 0 | 1 = 0; private goal: Reach = { at: [0, 0, 0], grip: 0.95, k: 0 }; private own: V3 = [0, 0, 0]; private readonly fore: V3 = [0, -1, 0];
   private lead(p: Person, dt: number, free: boolean) {
-    const b = this.body, g = this.goal, w = this.own, l = this.rail && !p.led ? this.along(p) : null; if (p.led) { this.side = p.led.hand; g.bar = p.led.bar ?? null; } else if (l) { if (this.pull < 0.02) this.side = this.rail!.hand; g.bar = this.bar; }
+    const b = this.body, g = this.goal, w = this.own, l = this.rail && !p.led ? this.along(p) : null; if (p.led) { this.side = p.led.hand; g.bar = p.led.bar ?? null; g.palm = p.led.palm ?? null; } else if (l) { if (this.pull < 0.02) this.side = this.rail!.hand; g.bar = this.bar; g.palm = null; }
     const i = this.side, j = (i ? B.handL : B.handR) * 3; w[0] = b.p[j]; w[1] = b.p[j + 1]; w[2] = b.p[j + 2];
     const at = p.led && free ? p.led.at(w) : l && this.side === this.rail!.hand ? l : null; if (at) { g.at[0] = at[0]; g.at[1] = at[1]; g.at[2] = at[2]; }
-    this.pull += ((at ? 1 : 0) - this.pull) * (1 - Math.exp(-9 * dt)); g.k = this.pull; if (g.k > 0.01) reach(b, i, g);
+    this.pull += ((at ? 1 : 0) - this.pull) * (1 - Math.exp(-9 * dt)); g.k = this.pull; if (g.k <= 0.01) return;
+    // Two palms meet: `reach` lets a fist close a little beyond the place, along the forearm, and that would be the other's hand. Where the forearm ran in the last picture is near enough.
+    const v = this.fore, e = (i ? B.foreL : B.foreR) * 3, P = g.palm && at; if (P) for (let c = 0; c < 3; c++) g.at[c] -= 0.035 * v[c];
+    reach(b, i, g); if (P) { let l = 0; for (let c = 0; c < 3; c++) { v[c] = b.p[j + c] - b.p[e + c]; l += v[c] * v[c]; } l = Math.sqrt(l) || 1; for (let c = 0; c < 3; c++) v[c] /= l; }
   }
-  private grasp(i: 0 | 1, g: number, point: number, dt: number) { if (this.pull > 0.5 && i === this.side) { g = 0.95; point = 0; } this.grips[i] += (g - this.grips[i]) * (1 - Math.exp(-14 * dt)); fingers(this.bend, i, this.grips[i], point); }
+  private grasp(i: 0 | 1, g: number, point: number, dt: number) { if (this.pull > 0.5 && i === this.side) { g = this.goal.palm ? 0.62 : 0.95; point = 0; } this.grips[i] += (g - this.grips[i]) * (1 - Math.exp(-14 * dt)); fingers(this.bend, i, this.grips[i], point); }
 
   /** How far they would have to turn their eyes to the left and down. */
   private toL = 0; private toD = 0;
