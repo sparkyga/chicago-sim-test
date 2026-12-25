@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { audio } from '../core/audio';
+import { part } from '../core/part';
 import { PROP } from '../game/art';
 import type { Game } from '../game/game';
 import { U } from '../render/materials';
@@ -7,14 +8,12 @@ import { geometry } from '../render/models';
 import { folk, People, WEAR } from '../render/people';
 import { Shape } from '../world/build/shape';
 import { block, Board, CANOPY, theatre } from './musicbox/front';
-import { auditorium, drape, seatShape } from './musicbox/hall';
-import { Film } from './musicbox/film';
-import { lobby } from './musicbox/lobby';
 import { BOOTH, builder, CONSOLE, floorAt, FRONT_Y, HOUSE, IN, MID, PER_ROW, ROWS, seatAt, STAGE } from './musicbox/plan';
 import { type Bill, Show, TAKEN } from './musicbox/show';
-import { Audience, organist } from './musicbox/audience';
-import { beam, nightSky, skyGeometry } from './musicbox/sky';
 import { dice, door, GLAZE, Prints, roomy, Slow } from './shows/kit';
+
+/** What comes when somebody is near: the hall, what is in it, and the lobby. */
+const FILM = part(() => import('./musicbox/film'), (m) => m), LOBBY = part(() => import('./musicbox/lobby'), (m) => m), CROWD = part(() => import('./musicbox/audience'), (m) => m), SKY = part(() => import('./musicbox/sky'), (m) => m), HALL = part(() => import('./musicbox/hall'), (m) => m);
 
 /** Another film that can be seen here, brought by another module. */
 export interface Guest {
@@ -66,18 +65,18 @@ export function musicbox(g: Game) {
     return out;
   } });
 
-  g.sites.add({ id: 'musicbox-lobby', x: front.x, z: front.z, r: 85, build() {
+  g.sites.add({ id: 'musicbox-lobby', x: front.x, z: front.z, r: 85, files: [LOBBY], build() {
     const B = builder(), art = new Prints(660, 256), lit = new Prints(1010, 900);
     roomy(B.draw, 26000);
-    const extra = lobby(B, art, lit), mid = at(9.37, 0, 4.06);
+    const extra = LOBBY.it!.lobby(B, art, lit), mid = at(9.37, 0, 4.06);
     return B.built({ extra: [...extra, art.mesh(), lit.mesh(0.55)], rooms: [{ x: mid.x, z: mid.z, a: HOUSE.a, hx: 7.36, hz: 3.85, y0: HOUSE.y - 0.3, y1: HOUSE.y + 4.0, color: 0xffdfae, level: 0.62, keep: 0.1 }] });
   } });
 
-  const plaster = new Slow(function* () { const B = builder(); roomy(B.draw, 74000); roomy(B.thin, 15000); return { B, ...(yield* auditorium(B, show.house, show.pipes)) }; });
-  g.sites.add({ id: 'musicbox-hall', x: middle.x, z: middle.z, r: 62, build() {
-    const { B, walls, green, mat, lamps } = plaster.take(), film = new Film();
-    const seats = new THREE.InstancedMesh(geometry(seatShape(false).done()), PROP, ROWS * PER_ROW), open = new THREE.InstancedMesh(geometry(seatShape(true).done()), PROP, TAKEN.length + 2);
-    const left = drape(mat, lamps, 1), right = drape(mat, lamps, -1), dust = beam([MID, 5.6, IN.z0 + 0.5], show.lamp), sky = new THREE.Mesh(skyGeometry(), nightSky(show.dark));
+  const plaster = new Slow(function* () { const B = builder(); roomy(B.draw, 74000); roomy(B.thin, 15000); return { B, ...(yield* HALL.it!.auditorium(B, show.house, show.pipes)) }; });
+  g.sites.add({ id: 'musicbox-hall', x: middle.x, z: middle.z, r: 62, files: [HALL, FILM, CROWD, SKY], build() {
+    const { B, walls, green, mat, lamps } = plaster.take(), film = new FILM.it!.Film();
+    const seats = new THREE.InstancedMesh(geometry(HALL.it!.seatShape(false).done()), PROP, ROWS * PER_ROW), open = new THREE.InstancedMesh(geometry(HALL.it!.seatShape(true).done()), PROP, TAKEN.length + 2);
+    const left = HALL.it!.drape(mat, lamps, 1), right = HALL.it!.drape(mat, lamps, -1), dust = SKY.it!.beam([MID, 5.6, IN.z0 + 0.5], show.lamp), sky = new THREE.Mesh(SKY.it!.skyGeometry(), SKY.it!.nightSky(show.dark));
     const pic = new THREE.MeshBasicMaterial({ map: film.map }), screen = new THREE.Mesh(new THREE.PlaneGeometry((STAGE.high * 4) / 3, STAGE.high), pic);
     pic.userData.own = true;
     screen.position.set(MID, STAGE.low + STAGE.high / 2, STAGE.screen); screen.rotation.y = Math.PI;
@@ -89,10 +88,10 @@ export function musicbox(g: Game) {
     show.furnish(show.hands);
     // The organist, and a few people who came for the goat.
     const crowd = new People(TAKEN.length + 1, 60, 45), r = dice(19), yaw = B.yaw(0, 1);
-    const player = crowd.add({ ...at(CONSOLE.x, FRONT_Y, CONSOLE.z + 0.14), yaw, mode: 'sit', seat: 0.45, motion: organist(0.45, () => show.organ), folk: { skin: 0xe3ad88, hair: 0xa9a7a3, top: 0x26262c, low: 0x26262c, accent: 0x7a1a20, wear: 0 }, phase: 0.3 });
+    const player = crowd.add({ ...at(CONSOLE.x, FRONT_Y, CONSOLE.z + 0.14), yaw, mode: 'sit', seat: 0.45, motion: CROWD.it!.organist(0.45, () => show.organ), folk: { skin: 0xe3ad88, hair: 0xa9a7a3, top: 0x26262c, low: 0x26262c, accent: 0x7a1a20, wear: 0 }, phase: 0.3 });
     const came = [];
     for (const [row, k] of TAKEN) { const s = seatAt(row, k), f = folk(r); f.wear &= WEAR.longHair | WEAR.skirt; came.push(crowd.add({ ...at(s.x, floorAt(s.z), s.z - 0.04), yaw: yaw + (r() - 0.5) * 0.12, mode: 'sit', scale: 0.95 + r() * 0.08, folk: f, phase: r() })); }
-    const audience = new Audience(g, came);
+    const audience = new CROWD.it!.Audience(g, came);
     crowd.root.name = 'musicbox-crowd'; g.stage.scene.add(crowd.root);
     const home = { x: player.x, z: player.z };
     let sway = 0;
@@ -131,7 +130,7 @@ export function musicbox(g: Game) {
 
   g.each.push(() => {
     const P = g.player, far = Math.hypot(P.x - middle.x, P.z - middle.z);
-    if (far < 150) { if (!show.hands) plaster.step(3); } else if (far > 260) plaster.drop();
+    if (far < 150) { if (!HALL.it) HALL.come().catch(() => {}); else if (!show.hands) plaster.step(3); } else if (far > 260) plaster.drop();
     if (far > 60 || g.act || !g.garage.walking) return;
     const [x, y, z] = B0.local(P.x, P.y, P.z);
     const guest = house.guest?.on() ? house.guest : null;

@@ -13,7 +13,7 @@ import type { Room } from '../render/rooms';
 import { U } from '../render/materials';
 import { C } from '../world/classes';
 import { Shape } from '../world/build/shape';
-import { crown, FOOT } from './exteriors/robey';
+import { crown, FOOT } from './exteriors/robeyfar';
 import { ease, Prints, words } from './shows/kit';
 import { Blocks, board, Falling, ground, pin, rails, Threads, trees } from './table/city';
 import { draw, line } from './table/cards';

@@ -1,4 +1,5 @@
 import { U } from '../render/materials';
+import { part } from '../core/part';
 import * as THREE from 'three';
 import { tee } from '../anim/wardrobe';
 import { chicagoHour, sunDay } from '../core/clock';
@@ -6,13 +7,13 @@ import { DISPLAY, M, solid } from '../game/art';
 import type { Game } from '../game/game';
 import type { Built } from '../game/sites';
 import { Shape } from '../world/build/shape';
-import { Booth } from './ruth/booth';
-import { Cow } from './ruth/cow';
-import { Hen, ruth as shape } from './ruth/hen';
 import { BOOTH, CASE, COW, cowAt, frame, STAND } from './ruth/plan';
 import { ID, MEDALS, NOTE, OTTO, Play } from './ruth/play';
 import { body, far } from './zoo/kinds';
 import { DARK, FINE, GONE, Herd, PLAIN } from './zoo/rig';
+
+/** What comes when somebody is near. */
+const STAGE = part(() => import('./ruth/booth'), (m) => m), COWS = part(() => import('./ruth/cow'), (m) => m), HENS = part(() => import('./ruth/hen'), (m) => m);
 
 /** For the suites. */
 export const games: Play[] = [];
@@ -35,10 +36,10 @@ export function ruth(g: Game) {
   let day = true, out = false, clock = 0;
   const look = () => { const t = g.stage.conditions.time, s = sunDay(t), h = chicagoHour(t); day = t.getTime() >= s.rise && t.getTime() < s.set; out = !day && (h >= 22 || h < 5); play.awake = day; };
 
-  g.sites.add({ id: 'ruth', x: BOOTH.x, z: BOOTH.z, r: 95, build(): Built {
+  g.sites.add({ id: 'ruth', x: BOOTH.x, z: BOOTH.z, r: 95, files: [STAGE, COWS, HENS], build(): Built {
     if (!g.world.isReady(BOOTH.x, BOOTH.z, 9)) return { update: () => { if (g.world.isReady(BOOTH.x, BOOTH.z, 9)) g.sites.drop('ruth'); }, waits: () => g.world.awaits(BOOTH.x, BOOTH.z, 9) };
-    const y = Math.min(...[[0.4, 0.9], [0.4, -0.9], [-0.4, 0.9], [-0.4, -0.9]].map(([x, u]) => { const q = at(x, u); return g.world.surface(q[0], q[1]).y; })) + 0.05, booth = new Booth(y, ''), S = shape(), herd = new Herd([S.body.model, body('cow', 0).model], [BOOTH.x, y + 1, BOOTH.z], 10, [S.far, far('cow', 0)]);
-    const ground = (x: number, z: number) => g.world.surface(x, z).y, hen = new Hen(herd.beasts[0]), cow = new Cow(g, herd.beasts[1], cx, cz, COW.turn, ground), glow = { x: BOOTH.x, z: BOOTH.z, a: BOOTH.a, hx: (CASE.front - CASE.back) / 2 - 0.01, hz: CASE.w, y0: y + CASE.floor - 0.02, y1: y + CASE.top + 0.01, color: 0xffdca6, level: 0.8, keep: 0.45 };
+    const y = Math.min(...[[0.4, 0.9], [0.4, -0.9], [-0.4, 0.9], [-0.4, -0.9]].map(([x, u]) => { const q = at(x, u); return g.world.surface(q[0], q[1]).y; })) + 0.05, booth = new STAGE.it!.Booth(y, ''), S = HENS.it!.ruth(), herd = new Herd([S.body.model, body('cow', 0).model], [BOOTH.x, y + 1, BOOTH.z], 10, [S.far, far('cow', 0)]);
+    const ground = (x: number, z: number) => g.world.surface(x, z).y, hen = new HENS.it!.Hen(herd.beasts[0]), cow = new COWS.it!.Cow(g, herd.beasts[1], cx, cz, COW.turn, ground), glow = { x: BOOTH.x, z: BOOTH.z, a: BOOTH.a, hx: (CASE.front - CASE.back) / 2 - 0.01, hz: CASE.w, y0: y + CASE.floor - 0.02, y1: y + CASE.top + 0.01, color: 0xffdca6, level: 0.8, keep: 0.45 };
     play.booth = booth; play.hen = hen; play.cow = cow; hen.y = y + CASE.floor + 0.005; look(); let was = '', note = '', first = true;
     // Otto's cap, for the one time he takes it off, in the frame of his hand.
     const C = new Shape(); C.ball(0, -0.10, -0.03, 0.105, 0.075, 0.10, 10, OTTO.accent, 0, -0.1, 1); C.box(0.10, -0.105, -0.03, 0.12, 0.012, 0.15, OTTO.accent); const hat = solid(C); hat.visible = false; play.bring(hat);
