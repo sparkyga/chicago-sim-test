@@ -65,7 +65,7 @@ const kinds = {
     const f = code('b, t, dt, B, rig, X, F', s), b = new Body(), F = new Figure(), D = opt.doll ? doll(look) : null;
     F.dress(look);
     let t = 0, go = 0;
-    return { name: X.title?.(s) ?? 'body', length: X.length?.(s) ?? 2, get go() { return go; }, step(dt) { const r = f(b, t, dt, B, rig, X, F); b.solve(); if (typeof r === 'number') go = r; t += dt; }, shot() { if (D) D.place(b); else F.set(b); const T = triangles((D ?? F).root); for (const o of X.things?.(b, s, t) ?? []) triangles(o, undefined, T); /* what the hands hold */ return { T, J: bones(b) }; } };
+    return { name: X.title?.(s) ?? 'body', length: X.length?.(s) ?? 2, body: () => b, get go() { return go; }, step(dt) { const r = f(b, t, dt, B, rig, X, F); b.solve(); if (typeof r === 'number') go = r; t += dt; }, shot() { if (D) D.place(b); else F.set(b); const T = triangles((D ?? F).root); for (const o of X.things?.(b, s, t) ?? []) triangles(o, undefined, T); /* what the hands hold */ return { T, J: bones(b) }; } };
   },
   /** A move made of key poses that the module given with --with exports, such as THROW. Times are those of the keys. A dark ball shows `ball`, a stick `tool`. */
   async move(id) {
