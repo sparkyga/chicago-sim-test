@@ -1049,7 +1049,7 @@ export class Mover {
       }
     } else for (let k = 0, s = 1; k < 2; k++, s = -1) {
       // Three ways to jump on the spot: arms flung up; one arm and one knee; arms out to the sides and heels back.
-      const first = (k === 1) === (n0 < 0), a = kind === 0 ? (first ? 1.5 : 1.25) : kind === 1 ? (first ? 1.75 : 0.35) : first ? 0.95 : 0.7, o = kind === 2 ? 0.4 : kind === 1 && !first ? 0.35 : 0.14;
+      const first = (k === 1) === (n0 < 0), a = kind === 0 ? (first ? 1.5 : 1.25) : kind === 1 ? (first ? 1.75 : 0.35) : first ? 0.95 : 0.7, o = kind === 2 ? 0.4 : kind === 1 && !first ? 0.35 : 0.3 /* past the face and not before it */;
       limb(this.q, k ? B.upperL : B.upperR, 0.15 + a * rise + (kind === 1 && !first ? -0.25 : 0.35) * top + 0.05 * s * n0, s * (0.16 + o * rise + (first ? 0.26 : 0.36) * fall), 0.35 + (kind === 2 ? 0.7 : 0.75) * rise + 0.4 * top + 0.15 * fall, s, ease(this.airT, 0, 0.16));
     }
     if (!one) { const bow = kind === 2 ? -0.35 : kind === 1 ? 0.7 : 1; before(this.q, B.spine * 4, 2, -0.16 * top * bow - 0.05 * fall); if (kind === 1) { before(this.q, B.spine * 4, 1, 0.16 * n0 * top); before(this.q, B.chest * 4, 1, 0.14 * n0 * top); } before(this.q, B.head * 4, 2, 0.1 * top - 0.18 * fall); before(this.q, 0, 2, 0.08 * rise - 0.1 * top); }
