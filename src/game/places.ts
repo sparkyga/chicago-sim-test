@@ -19,7 +19,7 @@ export const PLACES: Place[] = [
   p('murphys', "Murphy's Bleachers", -334, 3211, 24, 'Across the street from the bleacher gate.'),
   p('sluggers', 'Sluggers', -524, 2956, 22, 'A sports bar with batting cages upstairs.'),
   p('metro', 'Metro', -742, 3311, 24, 'Concert hall on Clark since 1982.', { alt: 'Smart Bar' }),
-  p('musicbox', 'Music Box Theatre', -1135, 3309, 26, 'Opened in 1929. The ceiling is a night sky with moving clouds.', { big: true, alt: 'cinema movie' }),
+  p('musicbox', 'Music Box Theatre', -1135, 3309, 26, 'Opened in 1929. The ceiling is a night sky with moving clouds. A third screen opened next door in 2026.', { big: true, alt: 'cinema movie' }),
   p('mercury', 'Mercury Theater', -1139, 3358, 26, 'A small stage two doors up from the Music Box.'),
   p('alta', 'Alta Vista Terrace', -541, 3541, 45, 'Row houses from 1900 to 1904. Each has a near twin diagonally across the street.'),
   p('wunders', "Wunder's Cemetery", -680, 3677, 60, 'Founded in 1859 by a German Lutheran church.'),
