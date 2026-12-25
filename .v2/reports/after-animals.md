@@ -17,7 +17,7 @@ Picture: `after-animals.jpg` (before, now, in the game, a chase round a trunk; p
 
 ## Habits
 
-- **Dogs** wear coats in the cold, most of the small ones, few of the big ones: red plaid, quilted navy, olive, knitted with rings; a yellow one in the rain. They shake themselves more often when it is wet, and do not lie down in the cold.
+- **Dogs** wear coats in the cold, most of the small ones, few of the big ones: red plaid, quilted navy, olive, knitted with rings; a yellow one in the rain. They shake themselves more often when it is wet, and do not lie down in the cold. With snow lying they keep out of the gutter, where the plow's banks are: those are only drawn (`drift.ts`), and a dog stood in one up to its head.
 - **Squirrels** in pairs chase each other round a trunk, the second in the tracks of the first, more often in winter.
 - **Geese** in the cold sit in the grass with their breast to the wind, or stand on one leg.
 - **Pigeons and sparrows** sit down more in the cold. Whoever walks under birds on a ledge no longer scares them.
@@ -36,14 +36,16 @@ Picture: `after-animals.jpg` (before, now, in the game, a chase round a trunk; p
 
 ## Tests
 
-Headless: `animals` 28, `habits` 9 (new, about 100 s), `gaits` 14 (three new checks), `dogs` 11, `zoo` 3, `farm` 17, `zoogrounds` 15, `wedding` 40, `guests` 8, `recordsback` 11, `thirteen` 53. `animals`, `habits`, `dogs`, `guests`, `zoogrounds`, `recordsback` and `thirteen` ran on the state handed in last, merged with the common branch; `gaits`, `zoo`, `farm` and `wedding` on the hand-in before it (since then only `land.ts` changed, and what came with the common branch). Browser: `zoo-budget` 5, `shaders` 3.
+Headless: `animals` 28, `habits` 10 (new, about 110 s; the check of the gutter came last), `gaits` 14 (three new checks), `dogs` 11, `zoo` 3, `farm` 17, `zoogrounds` 15, `wedding` 40, `guests` 8, `recordsback` 11, `thirteen` 53. `animals`, `habits`, `dogs`, `guests`, `zoogrounds`, `recordsback` and `thirteen` ran on the state handed in last, merged with the common branch; `gaits`, `zoo`, `farm` and `wedding` on the hand-in before it (since then only `land.ts` changed, and what came with the common branch). Browser: `zoo-budget` 5, `shaders` 3.
 - Browser `animals` is 11 of 12 here: the gulls may take 1 ms and took 1.0 to 1.2 in three runs, 0.7 in a fourth; the version before took 0.8 twice. The processor time above says there is no difference, but on this machine that is not proven in a browser. Please run it alone on a quiet one.
 - In its first run `animals` was also red on "spotting a goose". Not explained: 28 tries on their own and the next full run were good.
 - Changed in old checks: `dogs` looks on until three trees have been read (it stopped as soon as the other numbers were in); the lowest point of an animal leaves out long hair everywhere, and the ear that is lain on for whoever lies on its side.
 
+- `dogs` is not steady with every run. On the last merge: 2 of 7 runs red on the length of a leash (15 and 26 cm over), 1 on too few trees read. With the person stopping as soon as the dog is caught behind something: 12 runs (seeds 5 to 16), none red on the leash (6 cm at most), one red because a dog and a person came within 14 cm of each other (20 are asked for). The common branch alone, six runs: green, 4 cm and 20 cm at the edge.
+
 ## What is weak
 
-- Not looked at in the game: how it runs on a phone. Geese and rabbits were seen in falling snow at sunset; coats, cats and the chase only at noon without snow.
+- The phone was only looked at emulated (touch, 844 x 390, snow at sunset): no errors, 10 to 12 animals, 0.6 to 0.7 ms on this machine. People, and dogs that cross a street, still walk through the banks of snow. Geese and rabbits were seen in falling snow at sunset; coats, cats and the chase only at noon without snow.
 - A lion that lies on its side has some of its mane in the ground.
 - Dogs that wait for more than 45 s in summer lie on their side; seen in the strips, not in a street.
 

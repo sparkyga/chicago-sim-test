@@ -26,8 +26,8 @@ const ABC: Record<string, string> = {
   R: '0004242202 1220', S: '240402222000', T: '0424 1410', U: '04002024', W: '0400122024', Y: '0412 2412 1210', Z: '04240020',
 };
 /** A line of plain capitals on a plate that faces local +x. `y` is its middle, `h` how high the letters are, `most` how wide it may be; `way` -1 for a plate that faces the other way. */
-function line(S: Shape, L: Close, x: number, y: number, word: string, h: number, most: number, c: number, m = 0, lean = 0, way = 1) {
-  const was = S.idx; S.idx = L.fine;
+function line(S: Shape, L: Layers, x: number, y: number, word: string, h: number, most: number, c: number, m = 0, lean = 0, way = 1) {
+  const was = S.idx; S.idx = L.tiny;
   const w = Math.min(h * 0.58, most / (word.length * 1.42 - 0.42)), step = w * 1.42, t = Math.min(h * 0.075, w * 0.16), z0 = ((word.length - 1) * step) / 2 + w / 2;
   [...word].forEach((l, i) => { for (const s of ABC[l]?.split(' ') ?? []) for (let k = 0; k + 3 < s.length; k += 2) {
     const [a, b, d, e] = [+s[k] / 2, +s[k + 1] / 4, +s[k + 2] / 2, +s[k + 3] / 4], az = z0 - i * step - a * w, bz = z0 - i * step - d * w, ay = y + (b - 0.5) * h, by = y + (e - 0.5) * h, q = Math.hypot(bz - az, by - ay), ez = ((bz - az) / q) * t, ey = ((by - ay) / q) * t;
@@ -44,11 +44,8 @@ function plate(S: Shape, y: number, hw: number, hh: number, c: number, back = tr
 }
 const band = (S: Shape, y: number, hw: number, hh: number, c: number) => S.quad([0.038, y - hh, hw], [0.038, y - hh, -hw], [0.038, y + hh, -hw], [0.038, y + hh, hw], c);
 
-/** What is only drawn for a block one stands in or beside, `fine` in PropGeo. */
-export interface Close extends Layers { fine: Layers['near'] }
-
 /** What the signs say: permits, street cleaning, snow route, tow zone, and the one beside a pay box. */
-function sign(S: Shape, v: number, L: Close) {
+function sign(S: Shape, v: number, L: Layers) {
   const k = v & 3, pay = v & 8; S.cyl(0, 0, 0, pay ? 2.62 : 2.7, 0.026, 0.026, 3, POST, 0, false);
   const X = 0.042, y = 2.36;
   if (pay) { plate(S, y, 0.17, 0.25, WHITE); band(S, y + 0.13, 0.15, 0.09, GREEN); line(S, L, X, y + 0.13, 'P', 0.13, 0.1, WHITE); line(S, L, X, y - 0.02, 'PAY TO', 0.06, 0.27, GREEN); line(S, L, X, y - 0.13, 'PARK', 0.08, 0.27, GREEN); return; }
@@ -65,14 +62,14 @@ const RISE: [number, number][] = [[-1.75, 0.004], [-0.95, 0.05], [0, HUMP_H], [0
 
 /** One of them in the frame of the furniture, its front along local x. `rel` says how much higher the ground is at a spot of that frame than at its middle, `solid` puts up a post there,
  *  `floor` something flat one stands on: from and to along x, from and to along z, and its top. */
-export function drawThing(S: Shape, t: number, v: number, id: number, L: Close, rel: (u: number, w: number) => number, solid: (u: number, w: number, r: number, h: number) => void, floor: (u0: number, u1: number, w0: number, w1: number, top: number) => void) {
+export function drawThing(S: Shape, t: number, v: number, id: number, L: Layers, rel: (u: number, w: number) => number, solid: (u: number, w: number, r: number, h: number) => void, floor: (u0: number, u1: number, w0: number, w1: number, top: number) => void) {
   S.idx = L.near;
   switch (t) {
     case THINGS.PAY: { // its front toward the walk, so away from the street
       S.idx = L.main; S.box(0, 0.85, 0, 0.36, 1.7, 0.42, INK, 0, 'b'); S.idx = L.near;
       S.box(0, 0.68, 0, 0.375, 0.02, 0.435, 0x0f1011, 0, 'tb');
       const f = (y0: number, y1: number, z0: number, z1: number, c: number, m = 0, x = -0.184) => S.quad([x, y0, z0], [x, y0, z1], [x, y1, z1], [x, y1, z0], c, m);
-      f(0.8, 1.55, -0.16, 0.16, 0x9a9b98); S.idx = L.fine; f(1.4, 1.48, -0.1, 0.08, 0x2b3a33, 8, -0.187); f(0.86, 1.12, -0.13, -0.01, 0xdfe6dc, 0, -0.187); f(1.26, 1.36, -0.14, -0.04, 0x1f6b45, 0, -0.187); f(1.22, 1.34, 0.05, 0.13, 0x222425, 0, -0.187);
+      f(0.8, 1.55, -0.16, 0.16, 0x9a9b98); S.idx = L.tiny; f(1.4, 1.48, -0.1, 0.08, 0x2b3a33, 8, -0.187); f(0.86, 1.12, -0.13, -0.01, 0xdfe6dc, 0, -0.187); f(1.26, 1.36, -0.14, -0.04, 0x1f6b45, 0, -0.187); f(1.22, 1.34, 0.05, 0.13, 0x222425, 0, -0.187);
       for (const y of [0.92, 1.0, 1.08]) f(y - 0.018, y + 0.018, 0.05, 0.09, y > 1.05 ? 0x3a78b0 : y > 0.95 ? 0xd8d8d2 : RED, 0, -0.187);
       f(1.59, 1.67, -0.05, 0.05, 0x2f8a5b, 0, -0.184);
       S.quad([-0.14, 1.72, 0.17], [0.14, 1.78, 0.17], [0.14, 1.78, -0.17], [-0.14, 1.72, -0.17], 0x1c2b40, 9); S.cyl(0, 0, 1.68, 1.75, 0.03, 0.03, 4, INK, 0, false);
@@ -96,7 +93,7 @@ export function drawThing(S: Shape, t: number, v: number, id: number, L: Close, 
     }
     case THINGS.WAND: { // a low curb between bicycles and cars, a white post after it
       const h = 0.16, a = -2.3, b = 1.9, w = 0.17, at = (u: number, o: number, y: number) => [u, rel(u, 0) + y, o];
-      S.quad(at(a, w, h), at(b, w, h), at(b, -w, h), at(a, -w, h), CONCRETE, ROAD); S.quad(at(a, w + 0.04, 0), at(b, w + 0.04, 0), at(b, w, h), at(a, w, h), CONCRETE, ROAD); S.quad(at(b, -w - 0.04, 0), at(a, -w - 0.04, 0), at(a, -w, h), at(b, -w, h), CONCRETE, ROAD);
+      S.quad(at(a, w, h), at(b, w, h), at(b, -w, h), at(a, -w, h), CONCRETE); S.quad(at(a, w + 0.04, 0), at(b, w + 0.04, 0), at(b, w, h), at(a, w, h), CONCRETE, ROAD); S.quad(at(b, -w - 0.04, 0), at(a, -w - 0.04, 0), at(a, -w, h), at(b, -w, h), CONCRETE, ROAD);
       S.quad(at(b, w, 0), at(b, -w, 0), at(b, -w, h), at(b, w, h), CONCRETE, ROAD); S.quad(at(a, -w, 0), at(a, w, 0), at(a, w, h), at(a, -w, h), CONCRETE, ROAD);
       const y = rel(2.3, 0); S.cyl(2.3, 0, y, y + 0.04, 0.12, 0.1, 6, INK, ROAD); S.cyl(2.3, 0, y + 0.04, y + 0.98, 0.043, 0.043, 5, 0xeeece4, ROAD); S.cyl(2.3, 0, y + 0.72, y + 0.84, 0.047, 0.047, 5, 0xb9bcbd, ROAD, false);
       floor(a, b, -w, w, h); break;
@@ -114,7 +111,7 @@ export function drawThing(S: Shape, t: number, v: number, id: number, L: Close, 
     }
     case THINGS.GRATE: { // round a tree: a frame and bars, the earth between them
       const e = 0.62, y = 0.022, bar = 0x4b4540, q = (x0: number, x1: number, z0: number, z1: number, h: number, c: number) => { const p = (u: number, w: number) => [u, rel(u, w) + h, w]; S.quad(p(x0, z1), p(x1, z1), p(x1, z0), p(x0, z0), c, 0); };
-      q(-e, e, -e, e, y, 0x2f2924); S.idx = L.fine; for (let k = -3; k < 4; k++) q(k * 0.18 - 0.045, k * 0.18 + 0.045, -e, e, y + 0.012, bar);
+      q(-e, e, -e, e, y, 0x2f2924); S.idx = L.tiny; for (let k = -3; k < 4; k++) q(k * 0.18 - 0.045, k * 0.18 + 0.045, -e, e, y + 0.012, bar);
       q(-e, e, -0.05, 0.05, y + 0.02, bar); break;
     }
     case THINGS.NEWS: {

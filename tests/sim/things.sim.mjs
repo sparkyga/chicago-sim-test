@@ -17,7 +17,7 @@ for (const [k, l] of Object.entries(kinds)) for (let e = 0; e < 3; e++) {
   if (['PAY', 'PLANTER', 'NEWS', 'BIN'].includes(k) ? out < 0.35 : ['SIGN', 'HUMP', 'WAND', 'GREEN', 'BOARD'].includes(k) && out > 0.1) soft.push(at);
   if (!['HUMP', 'WAND', 'GREEN', 'GRATE'].includes(k)) for (let d = 0; d < c.doors.length; d += 4) { const ux = Math.cos(c.doors[d + 2]), uz = -Math.sin(c.doors[d + 2]), ex = x - c.x0 - c.doors[d], ez = z - c.z0 - c.doors[d + 1], n = ex * ux + ez * uz; if (n > 0 && n < 2.5 && Math.abs(ex * uz - ez * ux) < 0.45) doors.push(at); }
   if (k === 'HUMP') { const f = W.collision.floor(x, z, y + 0.4).y - y; if (Math.abs(f - HUMP_H) > 0.03) rough.push(`${at} ${f.toFixed(2)}`); if (v < 25) rough.push(`${at} is ${v / 10} m wide`); }
-  const { far, near, fine, all } = c.layers, G = c.props.geometry, D = G.drawRange; if (G.index.count === all && W.chunkAt(s.player.x, s.player.z) === c && !(near > fine && D.start === far && D.count === all - far)) drawn.push(`${at} ${far}/${near}/${fine}/${all}: ${D.start}, ${D.count}`);
+  const { far, all } = c.layers, G = c.props.geometry, D = G.drawRange; if (G.index.count === all && W.chunkAt(s.player.x, s.player.z) === c && !(D.start === far && D.count === all - far)) drawn.push(`${at} ${far}/${all}: ${D.start}, ${D.count}`);
 }
 const some = (l) => (l.length ? `: ${l.slice(0, 6).join('; ')}` : '');
 t.ok(seen > 20 && gone.length < 6, `${seen} of ${seen + gone.length} looked at stand where the map says, the others gave way to something made by hand${some(gone)}`);
