@@ -32,6 +32,12 @@ Cost of a figure against d314fe30, middle of three runs taken in turns: standing
 
 New check in `riding`: on and off three vehicles on four headings and five climbs, nobody turns more than 20 to 25° in a picture. The old code fails it (173°). No check was changed or weakened.
 
+## Suites
+
+Green: `steps` 119, `figure` 16, `moves` 8, `made` 32, `bodies` 17, `landings` 6, `company` 9, `people` 5, `walk` 9, `seats` 5, `benches` 14, `rides` 11, `riders` 14, `passersby` 17, `strokes` 11, `street-player` 6, `swing` 20, `guests` 8, `echo` 30, `volley` 27, `crossing` 5, `over-land` 3, `over-wet` 3. Browser: `figures` 6, `gestures` 26, `ride` 21, `walk` 7, `phone` 59.
+- `riding`: 18 of 18 with all vehicles, alone on the machine and after the last merge. Beside other work its time per frame goes over the limit.
+- `passersby` failed once, "they stop for 3 different things", and the old code failed the same way in one run of one. `riders` failed once in three runs, "nobody jumps", one person on a train; the old code passed its one run. I did not find out why.
+
 ## Weak
 
 - Down the stairs at a jog (3.6 m/s, twelve treads a second) knees still bend to 125°: the feet are under the body now, but it is faster than people run down stairs.
