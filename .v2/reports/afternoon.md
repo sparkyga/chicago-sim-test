@@ -69,6 +69,7 @@ Everything merged is c55e3cc4. 62c37d46 is the same with a new `ways.bin` (609,4
 | Part | Result |
 | --- | --- |
 | headless 2 | 32 of 34 green, both reds green when repeated alone. `stations`: slowest station 31.3 ms, 25 allowed, 19.2 alone; online red under load too. `riders`: one waiting person moved 3.3 m onto a bench at once; same code online |
+| headless 3 | 30 of 32 green, both reds green when repeated alone, both causes online too. `flatcar-months`: at under 60 frames a second the band on the October car can miss its 32.6 ms wait for the triangle (`flat/october.ts`). `window`: the friend is not called to the platform at Belmont, 3 of 48 arrivals today, 2 of 48 online, cause not found |
 | headless 4 | 34 of 35 green, `houses` 4/4. `hall` 20 of 21: a rally on court 1 with only 5 strokes, being repeated |
 | headless 5 | 19 of 20 green; `hawk` 52 of 53: the test's player stands 1.5 s at the eastern edge of the field on Sheffield (-346,-3126), 1.4 allowed, online 0.8. From today, cause open |
 | headless 6 | 20 of 20 suites green |
