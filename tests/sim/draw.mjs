@@ -28,7 +28,7 @@ const HEAD = 200, NAMES = ['cSkin', 'cTop', 'cLow', 'cHair', 'cAcc', 'cSkin', 'c
 export function crowd(o, put) {
   const g = o.geometry, A = g.attributes, I = g.index, K = A.pcol, R = A.rig;
   for (let q = 0; q < g.instanceCount; q++) {
-    const { P, N } = o.userData.instance(q), a = A.at.getW(q) + Math.PI / 2, c = Math.cos(a), s = Math.sin(a), k = A.doing.getY(q), on = Math.round(A.doing.getZ(q)), X = A.at.getX(q), Y = A.at.getY(q), Z = A.at.getZ(q);
+    const { P, N } = o.userData.instance(q), a = A.at.getW(q) % 100 + Math.PI / 2, c = Math.cos(a), s = Math.sin(a), k = A.doing.getY(q), on = Math.round(A.doing.getZ(q)), X = A.at.getX(q), Y = A.at.getY(q), Z = A.at.getZ(q);
     for (let t = 0; t < I.count; t += 3) {
       const v = [I.getX(t), I.getX(t + 1), I.getX(t + 2)], z = R.getW(v[0]);
       if (z && !((on >> (z - 1)) & 1)) continue;
