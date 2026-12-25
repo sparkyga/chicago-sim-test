@@ -132,7 +132,7 @@ export class Fowl {
     // Down from the air: the legs give, and the wings are folded a moment later.
     if (this.air > 0) { S.settle(X, Z, a, ground); this.rel = 0; this.fresh = true; this.crouch = this.afloat ? 0 : 1.1; this.late = 0.12; }
     this.air = 0; this.gear = 0; this.effort = 0; this.late = Math.max(0, this.late - dt);
-    this.open += ((this.late > 0 ? 0.85 : q.open) - this.open) * gain(this.late > 0 ? 6 : 11, dt); this.fan += (0.1 * sat(q.open) - this.fan) * gain(6, dt); this.up += (0.35 - this.up) * gain(9, dt);
+    this.open += ((this.late > 0 ? 0.85 : q.open) - this.open) * gain(this.late > 0 ? 6 : 11, dt); this.fan += (0.1 * sat(q.open) - this.fan) * gain(6, dt); this.up += (0.35 - this.up) * gain(this.up < 0.05 ? 30 : 9, dt);
     this.wet += ((this.afloat ? 1 : 0) - this.wet) * (this.fresh ? 1 : gain(6, dt));
     S.update(dt, X, Z, a, ground, q.sit * 0.6);
     this.gy += ((this.afloat ? Y : (S.y[0] + S.y[1]) / 2 * 0.5 + ground(X, Z) * 0.5) - this.gy) * (this.fresh ? 1 : gain(14, dt));
@@ -241,7 +241,7 @@ export class Fowl {
     // Down with stretched wings and forward, up again half folded and back: the way down takes a little longer.
     const w = this.wingAt, p = w + 0.35 * Math.sin(w), c = Math.cos(p), v = -Math.sin(p), upw = Math.max(0, v), dnw = Math.max(0, -v), beats = sat(A * 3);
     let flapUp = mix(m.beat > 5 ? 0.22 : 0.10, 0.16 * m.power + A * c * (c > 0 ? 1.1 : 0.85), beats) + (climb < -2 ? 0.2 : 0) * (1 - beats);
-    const sweep = beats * (-0.10 - 0.30 * A * c + 0.18 * hard) - (climb < -2 ? 0.15 : 0), twist = beats * (0.45 * upw - 0.32 * dnw) * (0.6 + 0.6 * hard) + 0.12 * brake, bend = beats * (0.15 + (small ? 1.0 : 1.25) * upw * (0.6 + 0.5 * A)) + (1 - beats) * (climb < -2 ? 0.75 : 0.18), hand = beats * (0.55 * upw * -1 + 0.28 * dnw) - (1 - beats) * 0.12;
+    const sweep = beats * (-0.10 - 0.30 * A * c + 0.18 * hard) - (climb < -2 ? 0.15 : 0), twist = beats * (0.45 * upw - 0.32 * dnw) * (0.6 + 0.6 * hard) + 0.12 * brake, bend = beats * (0.15 + (small ? 1.0 : 1.25) * upw * (0.6 + 0.5 * A)) + (1 - beats) * (climb < -2 ? 0.75 : 0.18), hand = beats * (0.55 * upw * -(this.high < 3 ? sat(this.high / (this.span || 1)) : 1) + 0.28 * dnw) - (1 - beats) * 0.12;
     if (this.high < 3 && this.span) { const most = -Math.asin(clamp((this.high + 0.62 * T) / this.span, 0, 1)); if (flapUp < most) flapUp = most; }
     this.up = flapUp;
     const heave = -0.055 * A * Math.sin(p - 0.5) * T / Math.sqrt(m.beat / 3);
