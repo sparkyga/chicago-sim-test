@@ -35,7 +35,7 @@ Not what the map says, now by a page: 2040 N Elston (shop building of 1874), 218
 
 ## Suites and cost
 
-Second hand-in: `book` 5/5, `near` 8/8, `fronts` 9/9, `beyond` 8/8, `border` 15/15; `free` and `houses` see the end of this section.
+Last hand-in, after the merge of the last round: tsc, `book` 8/8, `near` 8/8, `parts` 43/43, `fronts` 9/9. Just before that merge: `free` 12/12, `houses` 4/4, `beyond` 8/8, `border` 15/15. The first hand-in:
 
 `book` 5/5, `parts` 43/43, `fronts` 9/9, `near` 8/8 on the merge of 16:10. Before the merge `free` 12/12, `houses` 4/4.
 `papers`: 32/33 once, while three other heavy things ran on the machine (something in the road at 1041, 694, far from all of this); alone 33/33 on my branch and 33/33 on the common branch.
