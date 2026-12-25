@@ -375,10 +375,12 @@ void person() {
     pv += nv * (arm ? 0.007 : 0.012);
     quilt = 1.0 + (arm ? distance(position, BIND[j == ${B.foreR} ? ${B.upperR} : j == ${B.foreL} ? ${B.upperL} : j]) : 0.5 - y) * 13.0;
   }
+  // What lies in front of the chest lies on the coat that is worn, however stout: the end of a scarf, the straps of a backpack.
+  if (coat && position.x > 0.04 && y < 0.45 && (o == ${ON.scarf} || o == ${ON.backpack})) pv += turned(texelFetch(uBend, slot + ivec2(${B.chest * 2 + 1}, 0), 0), vec3(1.0, 0.0, 0.0)) * ((puffy ? 0.03 : 0.018) + 0.05 * fract(doing.w));
   // Cuts of coats: what hangs from the waist is drawn up or let down.
   if (coat && y < 0.0 && o == ${ON.coat} && (on & ${WEAR.short | WEAR.long}) != 0) {
     bool cut = (on & ${WEAR.short}) != 0; vec3 down = turned(texelFetch(uBend, slot + ivec2(j * 2 + 1, 0), 0), vec3(0.0, 1.0, 0.0));
-    pv += down * y * (cut ? -0.6 : 0.42); if (cut) pv -= nv * 0.13 * -y;
+    pv += down * y * (cut ? -0.6 : 0.42); if (cut) pv += nv * 0.155 * y;
   }
   // Children have larger heads for their size.
   if (j == ${J.head} && doing.y > 0.5 && doing.y < 0.86) { vec3 h = texelFetch(uBend, slot + ivec2(j * 2, 0), 0).xyz; pv = h + (pv - h) * (1.0 + 0.24 * smoothstep(0.86, 0.62, doing.y)); }
@@ -398,14 +400,14 @@ function parts() {
   const b: Bending = { name: 'people', head: HEAD, call: 'person();', uniforms: { uBend: { value: POOL.tex } } };
   const mat = lambert({
     name: 'people', uniforms: b.uniforms,
-    vHead: `const vec3 SHOES[${SHOES.length}] = vec3[](${SHOES.map((h) => `vec3(${[16, 8, 0].map((b) => (((h >> b) & 255) / 255).toFixed(3)).join(', ')})`).join(', ')});\nvarying vec3 vCol;\nvarying float vQuilt;\n${HEAD}`,
+    vHead: `const vec3 SHOES[${SHOES.length}] = vec3[](${SHOES.map((h) => `vec3(${[16, 8, 0].map((b) => (((h >> b) & 255) / 255).toFixed(3)).join(', ')})`).join(', ')});\nvarying vec3 vCol;\nvarying float vQuilt, vHold;\n${HEAD}`,
     vNormal: 'person();\nvec3 objectNormal = nv;',
     vBegin: `transformed = pv;
       int k = int(pcol.a * 255.0 + 0.5), on = int(doing.z + 0.5);
-      vQuilt = quilt;
+      vQuilt = quilt; { int j = int(rig.x + 0.5); vHold = j <= ${B.chest} || j == ${B.neck} || j == ${B.head} || j == ${B.upperR} || j == ${B.upperL} ? 0.25 : -0.3; } // snow stays on heads and shoulders, not on legs that swing
       vCol = k == ${CODE.SKIN} ? ((on & ${WEAR.gloves}) != 0 && ${[B.handR, B.handL, J.fingersR, J.fingersL].map((j) => `int(rig.x + 0.5) == ${j}`).join(' || ').replace(/^(.*)$/, '($1)')} ? vec3(0.012) + 0.22 * cAcc : cSkin) : k == ${CODE.TOP} ? cTop : k == ${CODE.LOW} ? ((on & ${WEAR.dress}) != 0 ? cTop : cLow) : k == ${CODE.HAIR} ? cHair : k == ${CODE.ACC} ? cAcc : k == ${CODE.FORE} ? ((on & ${WEAR.coat | WEAR.sleeves}) != 0 ? cTop : cSkin) : k == ${CODE.SHIN} ? ((on & ${WEAR.skirt | WEAR.shorts}) != 0 ? cSkin : cLow) : k == ${CODE.SHOE} && (on & ${WEAR.barefoot}) != 0 ? cSkin : k == ${CODE.SHOE} && doing.w >= 1.0 ? pow(SHOES[int(doing.w) - 1], vec3(2.2)) : pow(pcol.rgb, vec3(2.2));`,
-    fHead: 'varying vec3 vCol;\nvarying float vQuilt;',
-    color: `diffuseColor.rgb = weathered(vCol, n, w, 0.25);
+    fHead: 'varying vec3 vCol;\nvarying float vQuilt, vHold;',
+    color: `diffuseColor.rgb = weathered(vCol, n, w, vHold);
       if (vQuilt > 0.5) { float q = abs(fract(vQuilt) - 0.5) * 2.0, e = fwidth(vQuilt); diffuseColor.rgb *= 1.0 - 0.21 * smoothstep(0.45, 1.0, q) * (1.0 - smoothstep(0.25, 0.6, e)); }`,
   });
   return (shared = { near: closeUp(), far: distant(), mat, depth: bentDepth(b) });

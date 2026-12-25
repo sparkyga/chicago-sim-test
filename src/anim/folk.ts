@@ -41,20 +41,20 @@ function shoed(S: Skin, f: () => void) { const a = S.n; f(); for (let i = a; i <
 function shins(S: Skin) {
   const { pos, idx, col } = S;
   // Corners below the thigh change their code. Those on the border are doubled, so the colour ends in a line.
-  const low = (i: number) => col[i * 4 + 3] === LOW && pos[i * 3 + 1] < HIPS - 0.24, twin = new Map<number, number>();
+  const low = (i: number) => col[i * 4 + 3] === LOW && pos[i * 3 + 1] < HIPS - 0.35, twin = new Map<number, number>();
   for (let t = 0; t < idx.length; t += 3) {
     const v = [idx[t], idx[t + 1], idx[t + 2]];
     if (!v.every(low)) continue;
-    const rim = v.some((i) => pos[i * 3 + 1] > HIPS - 0.26);
+    const rim = v.some((i) => pos[i * 3 + 1] > HIPS - 0.37);
     v.forEach((i, k) => {
-      if (!rim && pos[i * 3 + 1] < HIPS - 0.26) return;
+      if (!rim && pos[i * 3 + 1] < HIPS - 0.37) return;
       let j = twin.get(i);
       if (j === undefined) { j = S.n; twin.set(i, j); for (const [A, n] of [[S.pos, 3], [S.nrm, 3], [S.col, 4], [S.rig, 4]] as const) for (let e = 0; e < n; e++) A.push(A[i * n + e]); }
       idx[t + k] = j;
     });
   }
   const top = new Set(twin.values());
-  for (let i = 0; i < S.n; i++) if (col[i * 4 + 3] === LOW && (top.has(i) || pos[i * 3 + 1] < HIPS - 0.26)) col[i * 4 + 3] = SHIN;
+  for (let i = 0; i < S.n; i++) if (col[i * 4 + 3] === LOW && (top.has(i) || pos[i * 3 + 1] < HIPS - 0.37)) col[i * 4 + 3] = SHIN;
 }
 
 function hands(S: Skin) {

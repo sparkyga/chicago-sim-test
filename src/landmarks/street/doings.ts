@@ -106,7 +106,7 @@ export class Doings {
     w.own.stop = { what, t: 0, long, yaw, over, whole: what === 'lace' ? LACE : what === 'pats' ? PATS : null, eye: false, o, to: null, tries: 0 };
     if (o) { o.own.aside = ''; o.own.last = what; o.own.stop = { what, t: 0, long, yaw: null, over: chatting(n % CHATS, 1), whole: null, eye: false, o: w, to: null, tries: 0 }; }
     // Not in the middle of the sidewalk: to the window, or to the curb with a phone, a shoelace or somebody they talk to.
-    const S = w.own.stop; if (what === 'sky') return;
+    const S = w.own.stop; if (what === 'sky') { const P = w.p; S.to = { x: P.x - sin(P.yaw) * 0.55, z: P.z - cos(P.yaw) * 0.55, yaw: P.yaw }; return; } // a step to come to a halt
     if (o) {
       const a = this.edge(w, 'curb', 0.1), b = a && this.edge(w, 'curb', 1.05); if (a && b) { S.to = a; o.own.stop!.to = b; } else { w.own.stop = o.own.stop = null; o.own.next = 9; }
     } else if (what !== 'window' && !w.mate) { S.to = this.edge(w, 'curb', 1.3) ?? this.edge(w, 'wall', 1.3); if (!S.to) { w.own.stop = null; return; } /* no room: another time */ if (yaw !== null) S.yaw = what === 'picture' ? S.to.yaw + PI + 0.8 * (this.rnd() - 0.5) : yaw; }
