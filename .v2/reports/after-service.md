@@ -20,8 +20,8 @@ Sheet `after-service.jpg`: the nine vehicles from the front and from behind (pol
 
 ## Numbers
 - One vehicle in the picture at night: 856 triangles and 2 draw calls more (76 to 78). Measured with one view and shadows on, not on the ten streets: whether one is there is a matter of luck.
-- After the merge with alleys: service 17/17 (new), traffic 15/15, riding 18/18, crossing 5/5, data 17/17. Before the merge: street 10/10, street-player 6/6, traffic at 20 places 15/15, in the browser street 20/20 and shaders 3/3.
-- In tests a vehicle on a call makes 13 to 18 mph on average and stands 9 to 28 % of the time.
+- After the merge with alleys: service 17/17 (new), traffic 15/15, riding 18/18, crossing 5/5, data 17/17. Before the merge: street 10/10, street-player 6/6, traffic at 20 places 15/15, in the browser street 20/20 and shaders 3/3. After it phone 59/59.
+- In tests a vehicle on a call makes 11 to 15 mph on average and stands 16 to 34 % of the time (five runs of the last rule).
 
 ## Weak
 - `street` depends on its dice. One earlier run of mine failed "nobody walks through walls" at -1177,-3105 (Southport). The map before my work has a wall reaching over the walk there (walk 18526, from z -3018 to -3199), so this is not from the vehicles, but it is a real fault. The old state fails with the same dice at another place: "wheels are on the ground" at 1160,-2055.
