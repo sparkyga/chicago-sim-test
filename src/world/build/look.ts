@@ -223,11 +223,11 @@ const GROUND = new WeakMap<Pack['a'], (x: number, z: number) => boolean>();
 const FLIGHTS = [[STOOP.landing, STOOP.tread, 0.19], [STOOP.landing, 0.26, 0.2], [0.85, 0.25, 0.2], [0.7, 0.24, 0.205], [0.55, 0.23, 0.215]];
 /** The easiest flight up to h that fits into so much room, or the steepest one: landing, tread, number of steps, and whether it fits. */
 export function flight(h: number, room: number): { D: number; T: number; n: number; fits: boolean } {
-  for (const [D, T, rise] of FLIGHTS) { const n = Math.max(2, Math.ceil(h / rise - 0.15)); if (D + (n - 1) * T <= room + 0.02) return { D, T, n, fits: true }; }
-  const [D, T] = FLIGHTS[FLIGHTS.length - 1]; return { D, T, n: Math.floor((room - D) / T + 0.08) + 1, fits: false };
+  for (const [D, T, rise] of FLIGHTS) { const n = Math.max(2, Math.ceil(h / rise - 0.15)); if (D + (n - 1) * T <= room) return { D, T, n, fits: true }; }
+  const [D, T] = FLIGHTS[FLIGHTS.length - 1]; return { D, T, n: Math.floor((room - D) / T) + 1, fits: false };
 }
 /** Up to which height steps fit into so much room. */
-const climb = (room: number) => { const [D, T, rise] = FLIGHTS[FLIGHTS.length - 1], n = Math.floor((room - D) / T + 0.08) + 1; return n < 2 ? 0 : n * rise; };
+const climb = (room: number) => { const [D, T, rise] = FLIGHTS[FLIGHTS.length - 1], n = Math.floor((room - D) / T) + 1; return n < 2 ? 0 : n * rise; };
 /** Metres from the front doors of a house straight out to the sidewalk, over the width of the steps. */
 function room(a: Pack['a'], b: number, K: Look): number {
   const paved = GROUND.get(a); if (!paved) return 7;
@@ -236,7 +236,7 @@ function room(a: Pack['a'], b: number, K: Look): number {
     if ((vf[i] & 7) !== 6) continue;
     const j = i + 1 < e ? i + 1 : s, x = vxy[i * 2] * 0.01, z = vxy[i * 2 + 1] * 0.01, dx = vxy[j * 2] * 0.01 - x, dz = vxy[j * 2 + 1] * 0.01 - z, l = Math.hypot(dx, dz), ux = dx / l, uz = dz / l; if (l < 2.2) continue;
     const flat = (vf[i] & 8) > 0 || proof[bp0[b]] >= 0; // as in frontLook of facades.ts
-    for (const u of frontOf(flat && !(K.seen && !(vf[i] & 8)) ? { ...K, bay: 0 } : K, l, bfl?.[b] ?? 2, false, true).doors) for (const o of [-w, 0, w]) {
+    for (const u of frontOf(flat && !(K.seen && !(vf[i] & 8)) ? { ...K, bay: 0 } : K, l, bfl?.[b] ?? 2, false, true).doors) for (const o of [-w, -w / 2, 0, w / 2, w]) {
       let d = 0; while (d < least && !paved(x + ux * (u + o) - uz * (d + 0.1), z + uz * (u + o) + ux * (d + 0.1))) d += 0.1;
       least = Math.min(least, d);
     }
@@ -354,6 +354,7 @@ export function lookOf(a: Pack['a'], b: number): Look {
   const rises = !made && !shop ? risesOf(st, era) : null, page = pageOf(a, b);
   if (rises) { const n = a.bfl?.[b] ?? 0, H = heightOf(a, b) - 0.8; L.b0 = parseInt(rises[yard < 1.4 ? 1 : 0][Math.floor(r(3) * 16)], 16) * 0.15; while (n > 0 && L.b0 > 0.6 && (H - L.b0) / n < 2.75) L.b0 -= 0.15; }
   if (page) bookish(L, page, a, b);
+  if (page?.floors && !L.open && L.unit < 2.52) while (L.b0 > 0.6 && L.unit < 2.52) { L.b0 -= 0.15; storey(L, page.floors, a, b); } // the survey leaves no room for such a high ground floor
   // Steps end before the sidewalk. Where there is no room for so many, an old house and one whose height a photo shows have theirs inside, others stand lower. See houseTrim.ts.
   if (!made && !L.open && st >= STYLE.FRAME && st <= STYLE.MODERN && L.b0 > 0.4) {
     const most = climb(room(a, b, L)) + 0.03;
