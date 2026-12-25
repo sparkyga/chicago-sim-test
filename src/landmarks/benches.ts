@@ -133,6 +133,7 @@ export function benches(g: Game) {
     };
     const life = new Life(), view = [0, 0]; let still = 0, height = 0;
     const act: Act = {
+      gestures: true,
       title: 'Bench', keys: [E('Stand up'), VIEW], easy: true, own: 'own',
       update: (dt) => {
         const I = g.input, step = hypot(...I.move()) > 0.3 || I.hit('Space');
