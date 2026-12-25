@@ -54,6 +54,8 @@ Green: `green` 13/13 (one check is new: the crowns of 2,959 street trees leave r
 - Grates over the pits are left to "street". Pits have soil and some a low fence, as before.
 - Trees that somebody planted by hand on a shopping street (`world.plant`) become a little smaller there like the others.
 
+- A trunk between the lens and the player: the camera steps aside for it now (critic-north). A second way, thinning the trunk out in the shader, was tried and taken out again, so that there is only one; it is commit 5c624dfb.
+
 ## For LOG.md
 
 - Trees by streets are trimmed, smaller and airier before shops; `facades.cjs` measures how much of the houses one sees.
