@@ -1,6 +1,7 @@
 // The houses and monuments round the South Pond, and the lily pool: what one can walk through, climb out of and stand on there.
 import { boot, suite } from './boot.mjs';
-import { COUNCIL, PAVILION, POND, TURN } from '../../src/landmarks/exteriors/lilypool';
+import { COUNCIL, PAVILION, TURN } from '../../src/landmarks/exteriors/ahead';
+import { POND } from '../../src/landmarks/exteriors/lilypool';
 
 const s = await boot({ radius: 260, settings: { life: 0 } }), { player: P, world: W } = s, t = suite('memorials');
 /** Walks to points one after another. Gives the way it went, and says where it got stuck. */

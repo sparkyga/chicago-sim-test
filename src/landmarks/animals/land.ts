@@ -17,6 +17,10 @@ export interface Tree extends Spot { /** Radius of the crown and height. */ r: n
 /** Something small that stands on the ground and that the player walks through, but no bird should. */
 interface Thing { x: number; z: number; r: number }
 
+/** What the poles of the alleys tell (world/build/alleys.ts): the wires that begin in the square round a point, with their ends, how far they hang through, and how thick they are. */
+interface Wire { a: [number, number, number]; b: [number, number, number]; sag: number; r: number }
+interface Lines { near(x: number, z: number): Iterable<Wire> }
+
 const CELL = 16, N = 16;
 /** Everything in a chunk that has to be found by place: trees and street furniture by squares of 16 m, points along the raised
  *  tracks of the L, and the height of the rails by squares of 4 m. */
@@ -232,13 +236,27 @@ export class Land {
     return out;
   }
 
-  /** Wires overhead near a point, if there are any: each a list of places from one end to the other, a hand's breadth apart. */
-  wires: ((x: number, z: number, r: number) => Spot[][]) | null = null;
+  /** A few of the thick wires between the poles of the alleys that pass near a point: each a list of places from one end to the other, half a metre apart. None until the poles are known. */
+  wires(x: number, z: number, r: number, rnd: () => number = Math.random): Spot[][] {
+    const L = (this.g.world as { lines?: Lines | null }).lines, found = new Set<Wire>(); if (!L) return [];
+    for (const [u, v] of [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]]) for (const w of L.near(x + u, z + v)) {
+      if (w.r < 0.015 || found.has(w)) continue; const ex = w.b[0] - w.a[0], ez = w.b[2] - w.a[2], t = Math.max(0, Math.min(1, ((x - w.a[0]) * ex + (z - w.a[2]) * ez) / (ex * ex + ez * ez || 1))); if (Math.hypot(w.a[0] + ex * t - x, w.a[2] + ez * t - z) < r) found.add(w);
+    }
+    const l = [...found], out: Spot[][] = [], { x0, z0, chunk: S } = this.g.world.man;
+    while (l.length && out.length < 3) { const [w] = l.splice(Math.floor(rnd() * l.length), 1), { a, b } = w, n = Math.ceil(Math.hypot(b[0] - a[0], b[2] - a[2]) / 0.5), yaw = Math.atan2(-(b[2] - a[2]), b[0] - a[0]); if (n < 8) continue;
+      // It is drawn in a few straight pieces, each chunk for itself, and feet belong on those.
+      const cut = [0, 1], long = n * 0.5, knots: number[] = []; for (const [p, q, o] of [[a[0], b[0], x0], [a[2], b[2], z0]]) for (let e = Math.ceil((Math.min(p, q) - o) / S) * S + o; e < Math.max(p, q); e += S) cut.push((e - p) / (q - p)); cut.sort((p, q) => p - q);
+      for (let i = 1; i < cut.length; i++) { const m = (cut[i] - cut[i - 1]) * long > 24 ? 4 : 2; for (let k = 0; k < m; k++) knots.push(cut[i - 1] + ((cut[i] - cut[i - 1]) * k) / m); } knots.push(1);
+      const low = (t: number) => 4 * w.sag * t * (1 - t), hang = (t: number) => { let i = 1; while (i < knots.length - 1 && knots[i] < t) i++; const p = knots[i - 1], q = knots[i], k = (t - p) / (q - p || 1); return low(p) + (low(q) - low(p)) * k; };
+      out.push(Array.from({ length: n + 1 }, (_, i) => { const t = i / n; return { x: a[0] + (b[0] - a[0]) * t, y: a[1] + (b[1] - a[1]) * t - hang(t) + w.r, z: a[2] + (b[2] - a[2]) * t, yaw }; }));
+    }
+    return out;
+  }
   /** Up to n places in a row on one wire, not all of them side by side, facing one way or the other. */
   row(x: number, z: number, r: number, n: number, gap: number, rnd: () => number): Spot[] {
-    const W = this.wires?.(x, z, r).filter((w) => w.length > 6) ?? []; if (!W.length) return [];
+    const W = this.wires(x, z, r, rnd).filter((w) => w.length > 6); if (!W.length) return [];
     const w = W[Math.floor(rnd() * W.length)], step = Math.hypot(w[1].x - w[0].x, w[1].z - w[0].z) || 0.1, out: Spot[] = [], long = w.length * step, need = n * gap * 1.7, from = 0.6 + rnd() * Math.max(0, long - 1.2 - need), most = rnd();
-    for (let d = from; d < long - 0.6 && out.length < n; d += gap * (rnd() < 0.75 ? 1 + 0.4 * rnd() : 2.5 + 3 * rnd())) { const i = Math.min(w.length - 2, Math.floor(d / step)), k = Math.min(1, d / step - i), p = w[i], e = w[i + 1], q = { x: p.x + (e.x - p.x) * k, y: p.y + (e.y - p.y) * k, z: p.z + (e.z - p.z) * k }; if (this.wild(q.x, q.z)) out.push({ ...q, yaw: p.yaw! + (rnd() < most ? 0 : Math.PI), slim: true }); }
+    for (let d = from; d < long - 0.6 && out.length < n; d += gap * (rnd() < 0.75 ? 1 + 0.4 * rnd() : 2.5 + 3 * rnd())) { const i = Math.min(w.length - 2, Math.floor(d / step)), k = Math.min(1, d / step - i), p = w[i], e = w[i + 1], q = { x: p.x + (e.x - p.x) * k, y: p.y + (e.y - p.y) * k, z: p.z + (e.z - p.z) * k }; if (this.wild(q.x, q.z) && this.sky(q.x, q.y + 0.35, q.z, 0.2, 0.2)) out.push({ ...q, yaw: p.yaw! + (rnd() < most ? 0 : Math.PI), slim: true }); }
     return out;
   }
   /** Tops of the walls of flat roofs that look down on a point: places in a row, `gap` apart, facing out. */
