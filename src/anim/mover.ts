@@ -16,6 +16,7 @@
 import { clip, type Motion } from './clips';
 import { HEEL, leg, roll, TIP, toes } from './foot';
 import { FOOT, footAt, feetFor, feetOfBody, levelOf, Mix, moveOf, PASSING, STYLES, TOP, type Passing, type Style } from './gait';
+import { trunk } from './sway';
 import { after, before, clamp, ease, frac, fromVec, hypot, mul, mulBy, mulInv, soft, spin, sway3, toVec, toward, wrap } from './quat';
 import { B, Body, LEG } from './rig';
 import { pose, stand } from './solve';
@@ -689,13 +690,9 @@ export class Mover {
     }
     // The arms swing less when the steps are short, and as much as this person likes.
     { const k = this.running ? 1 + 0.35 * w[WAY.swing] : (1 + w[WAY.swing]) * (0.45 + 0.55 * x); if (abs(k - 1) > (this.running ? 0.08 : 0.03)) this.arms(k); }
-    { // The recordings keep the trunk as still as a board, and one sees them from behind all day: shoulders that turn against the hips and dip toward the leg that carries, hips that go over to it. A sprint keeps its head still and has less of it.
-      const jog = this.running ? 1 - ease(v, 5, 8.6) : 0, dash = this.running ? 1 - jog : 0, walk = this.running ? 0 : x * (this.back ? 0.5 : 1) * (style.walk.length > 1 ? 1 : 0.4), /* a walk with a recording of its own has more of it */ s = s1, much = this.much;
-      const yaw = -(0.12 * jog + 0.15 * dash + 0.075 * walk) * c * much, dip = (0.075 * jog + 0.045 * dash + 0.04 * walk) * s * much;
-      H[2] += (0.017 * jog + 0.006 * walk) * s * much;
-      if (jog + walk + dash > 0) { sway3(q, B.spine * 4, dip * 0.45, yaw * 0.4, 0); sway3(q, B.chest * 4, dip * 0.55, yaw * 0.6, 0); sway3(q, B.neck * 4, -dip * 0.7, -yaw * 0.75, 0); }
-      if (jog) for (let i = 0, m = -1; i < 2; i++, m = 1) { const u = (i ? B.upperL : B.upperR) * 4; sway3(q, u, m * 0.1 * jog, m * 0.2 * jog, (0.03 + 0.17 * m * c) * jog); after(q, u + 4, 2, (-0.32 + 0.14 * m * c) * jog); } // elbows off the ribs, and hands that swing instead of being carried before the chest
-      else if (walk) for (let i = 0, m = -1; i < 2; i++, m = 1) { const f = 0.5 + 0.5 * m * c; if (f > 0.05) sway3(q, (i ? B.upperL : B.upperR) * 4, m * 0.05 * f * walk, m * 0.36 * f * walk, 0); } // the hand that comes forward passes beside the thigh, not in front of the belly
+    { // more of it at a jog, less at a sprint, whose head keeps still; a walk with a recording of its own has most of it already
+      const jog = this.running ? 1 - ease(v, 5, 8.6) : 0;
+      trunk(q, H, c, s1, jog, this.running ? 1 - jog : 0, this.running ? 0 : x * (this.back ? 0.5 : 1) * (style.walk.length > 1 ? 1 : 0.4), this.much);
     }
     if (this.dir) { // hips to where it goes, chest most of the way back to where it faces
       const d = this.dir, c = cos(d), n = sin(d), a = H[0], b = H[2];
