@@ -131,6 +131,7 @@ export class StreetLife {
       const n = Math.max(1, Math.ceil(dt / 0.05));
       this.service!.before();
       for (let i = 0; i < n; i++) { T.step(dt / n); F.update(dt / n, you, T); }
+      for (const c of T.cars) if (c.siren) F.doings.notice(c.x, c.y + 1.8, c.z, 55); // heads turn after it
       this.renew(dt);
       this.service!.after(dt);
       this.sounds(dt);
