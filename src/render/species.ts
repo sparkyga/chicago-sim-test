@@ -62,10 +62,11 @@ export function trunkAt(k: number, h: number, y: number, t = 0): number {
 /** Where a tree stands: in a yard or a park, by a street, or on a shopping street. */
 export const PLACE = { YARD: 0, STREET: 1, SHOPS: 2 } as const;
 /** How far the crown of a tree is lifted, 0 to 0.48. Crews keep about 4.2 m free over a road and 2.5 m over a walk, and take more off old trees and before shops.
- *  At least half of the tree stays crown. */
+ *  At least half of the tree stays crown. A pear is narrow and hides little: it keeps what is over 4.1 m, or it would be a ball on a stick. */
 export function trimmed(k: number, h: number, place: number, state = 0): number {
   if (k >= BROAD || state > STATE.YOUNG || h < 2.5) return 0;
-  const want = Math.min(0.5, (state ? 2.1 : place === PLACE.SHOPS ? Math.min(6.8, Math.max(2.5, 2.8 + 0.42 * (h - 6))) : place ? Math.min(6.4, Math.max(2.4, 2.6 + 0.34 * (h - 6))) : k === T.CRAB || k === T.HAWTHORN || k === T.WILLOW ? 0 : 2.3) / h), low = state ? 0.405 : LOWEST[k];
+  const m = state ? 2.1 : place === PLACE.SHOPS ? Math.min(6.8, Math.max(2.5, 2.8 + 0.42 * (h - 6))) : place ? Math.min(6.4, Math.max(2.4, 2.6 + 0.34 * (h - 6))) : k === T.CRAB || k === T.HAWTHORN || k === T.WILLOW ? 0 : 2.3;
+  const want = Math.min(0.5, (k === T.PEAR && !state ? Math.max(Math.min(m, 4.1), 0.84 * m) : m) / h), low = state ? 0.405 : LOWEST[k];
   return want <= low ? 0 : Math.min(0.48, (want - low) / ((1 - low) * Math.min(1, low / KNEE)));
 }
 /** Lowest and highest leaf of a tree above its foot, as shares of its height. */
