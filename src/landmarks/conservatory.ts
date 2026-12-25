@@ -1,15 +1,16 @@
 import { audio } from '../core/audio';
+import { part } from '../core/part';
 import type { Game } from '../game/game';
 import { WEAR } from '../render/people';
-import { house, planting, prepare, roomAt } from './conservatory/house';
-import { garden } from './conservatory/garden';
 import { about, type PlantId } from './conservatory/labels';
 import { BENCH, BENCH2, F, FERN, LABELS, POOL, SITE } from './conservatory/plan';
 import { FOUNTAIN, PARTERRE } from './conservatory/parterre';
 import { seasonOf } from './conservatory/season';
 import { sit } from './halls/sit';
-import { group } from './exteriors/kit';
-import { BENCHES, forecourt, paving } from './conservatory/forecourt';
+import { group, later } from './exteriors/kit';
+
+// The houses, their plants and the garden come when somebody is near.
+const HOUSE = part(() => import('./conservatory/house'), (m) => m), GARDEN = part(() => import('./conservatory/garden'), (m) => m), FRONT = part(() => import('./conservatory/forecourt'), (m) => m), { forecourt } = later(FRONT);
 
 const C = Math.cos(SITE.a), S = Math.sin(SITE.a);
 /** From the building's frame to the world and back: x east, z south. */
@@ -26,8 +27,8 @@ export function conservatory(g: Game) {
   for (const [bed] of PARTERRE) g.world.clearing(bed, { trees: false, furniture: false, cars: false, plants: true }); // planted by hand in garden.ts
   const [px, pz] = at(-2, -14);
   g.sites.add(
-    { id: 'conservatory', x: SITE.x, z: SITE.z, r: 'chunk', build: () => house(g) }, { id: 'conservatory-plants', x: px, z: pz, r: 105, build: () => planting(g, season) },
-    { id: 'conservatory-garden', x: FOUNTAIN.x, z: FOUNTAIN.z, r: 170, build: () => garden(g, () => g.stage.conditions.time, (X, Z) => { const [x, z] = local(X, Z); return z < -2 && !!roomAt(x, z); }) },
+    { id: 'conservatory', x: SITE.x, z: SITE.z, r: 'chunk', files: [HOUSE], build: () => HOUSE.it!.house(g) }, { id: 'conservatory-plants', x: px, z: pz, r: 105, files: [HOUSE], build: () => HOUSE.it!.planting(g, season) },
+    { id: 'conservatory-garden', x: FOUNTAIN.x, z: FOUNTAIN.z, r: 170, files: [HOUSE, GARDEN], build: () => GARDEN.it!.garden(g, () => g.stage.conditions.time, (X, Z) => { const [x, z] = local(X, Z); return z < -2 && !!HOUSE.it!.roomAt(x, z); }) },
   );
 
   { const [x, z] = at(0, 27); group(g, 'glassfront', x, z, 'chunk', forecourt); }
@@ -52,14 +53,14 @@ export function conservatory(g: Game) {
   let here: string | null = null, wet = 0, drip = 0;
   g.each.push((dt) => {
     const X = P.x - SITE.x, Z = P.z - SITE.z;
-    if (Math.hypot(X, Z) < 1100) prepare(season());
+    if (Math.hypot(X, Z) < 1100) { if (HOUSE.it) HOUSE.it.prepare(season()); else HOUSE.come().catch(() => {}); }
     if (Math.abs(X) > 80 || Math.abs(Z) > 80 || !g.input.active) { here = null; return; }
     const [x, z] = local(P.x, P.z);
-    here = P.y > 4.8 && P.y < 22 ? roomAt(x, z) : null;
+    here = P.y > 4.8 && P.y < 22 ? HOUSE.it?.roomAt(x, z) ?? null : null;
     sounds(dt, x, z);
     if (g.act || !g.garage.walking) return;
     // The benches outside: whoever comes from the lawn looks at the house, whoever comes out of the door looks at the garden.
-    if (!here && z > 29 && z < 34.5) for (const [bx, bz] of BENCHES) { const d = Math.hypot(x - bx, z - bz); if (d < 1.4) { const [wx, wz] = at(bx, bz), out = z < bz ? -1 : 1; g.prompts.offer({ label: 'Sit down', dist: d + 0.2, act: () => sit(g, { x: wx, y: paving((u, v) => g.world.surface(...at(u, v)).y)(bx, bz), z: wz, yaw: yaw((out * Math.PI) / 2) }) }); } }
+    if (!here && z > 29 && z < 34.5 && FRONT.it) for (const [bx, bz] of FRONT.it.BENCHES) { const d = Math.hypot(x - bx, z - bz); if (d < 1.4) { const [wx, wz] = at(bx, bz), out = z < bz ? -1 : 1; g.prompts.offer({ label: 'Sit down', dist: d + 0.2, act: () => sit(g, { x: wx, y: FRONT.it!.paving((u, v) => g.world.surface(...at(u, v)).y)(bx, bz), z: wz, yaw: yaw((out * Math.PI) / 2) }) }); } }
     if (!here) return;
     for (const id of PLANTS) { const l = LABELS[id], fx = Math.cos(l.t), fz = Math.sin(l.t), d = Math.hypot(x - l.x - fx * 0.5, z - l.z - fz * 0.5); if (d < 1.7 && Math.abs(P.y - l.y) < 0.9) g.prompts.offer({ label: 'Read the label', dist: d, act: () => read(g, id) }); }
     for (const b of [BENCH, BENCH2]) { const d = Math.hypot(x - b.x, z - b.z); if (d < 1.5) { const [bx, bz] = at(b.x, b.z); g.prompts.offer({ label: 'Sit down', dist: d + 0.2, act: () => sit(g, { x: bx, y: F, z: bz, yaw: yaw(b.t) }) }); } }

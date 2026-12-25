@@ -250,9 +250,9 @@ let asked = false;
 export const warm = () => { asked = true; return U.uLeaf.value > 0.35; };
 
 const FILES = new WeakMap<Part, File<unknown>>();
-/** The drawings in a file that the browser fetches when somebody comes near a group they belong to. `load` is the `import()` of that file, and nothing else. */
-export function later<M extends object>(load: () => Promise<M>) {
-  const file = part(load, (m) => m), made = new Map<string, Part>();
+/** The drawings in a file that the browser fetches when somebody comes near a group they belong to: the `import()` of that file, and nothing else, or what `part` has made of it. */
+export function later<M extends object>(from: (() => Promise<M>) | File<M>) {
+  const file = typeof from === 'function' ? part(from, (m) => m) : from, made = new Map<string, Part>();
   /** For drawings that have to be told something first, such as where they begin. */
   const by = (pick: (m: M) => Part) => { let own: Part | null = null; const f: Part = (k) => { (own ??= pick(file.it!))(k); }; FILES.set(f, file); return f; };
   return new Proxy({ by }, { get(_, n: string) {
