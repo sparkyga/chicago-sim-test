@@ -10,7 +10,7 @@ Branch `claude/v2-morning-stoops`. Files: `houseTrim.ts`, `STOOP` and `stoop` in
 - **Steps inside the house** where there is no room at all: the opening of the door goes down to the ground, the steps lie within. 4,042 houses. The shader draws them, nobody can walk in.
 - **Beside the steps:** walls of stone or brick with a block at the foot (greystones 50 %, brick before 1903 20 %, to 1934 30 %), else iron, or wood with wooden stairs.
 - **Two doors side by side** (`records`) have steps, landing and roof as wide as both.
-- **Garden floor:** windows from 1.05 m on, where the record has a flat there or by the share of the pages. A door of the flat below under some landings from 1.55 m on.
+- **Garden floor:** windows from 1.05 m on, where the record has a flat there or by the share of the pages. 530 houses have the door of the flat below under the landing: 427 where the record has a flat there and the steps are high enough (1.3 m), the others by lot where it says nothing. Of the other cellar flats on record nothing but the windows is seen.
 
 | | Before | After |
 |---|---|---|
@@ -35,6 +35,7 @@ Branch `claude/v2-morning-stoops`. Files: `houseTrim.ts`, `STOOP` and `stoop` in
 ## Checks
 
 On commit a5d2f6f3, merged with everything up to `faults` and the second hand-in of `racine`: `tsc` clean, `book` 5/5, `stoops` 5/5, `steps` 119/119, `walk` 9/9, `fronts` 9/9, `yards` 7/7, `visit` 12/12, `papers` 33/33, `free` 12/12. `shaders` 3/3 one merge earlier.
+- After that only the doors below and the 0.95 came in: `book`, `stoops`, `fronts`, `visit`, `papers` green again on them.
 - `houses` 3/4: 24,322 stoops keep off sidewalks but for 2 spots at the north edge. Red is the list of walls with something made by hand on them (`hung.ts`): twelve are missing, eight of them from the new pages of `racine`, one of `western`, three beside the fence at the edge of the map, which moves with the stoops. `HUNG=1` writes them.
 - `passersby` is red now and then on the common branch as well (1 of 4 runs there, 2 of 3 here, each time another person).
 - Mended on the way: a door of the paper round that moved 1.8 m with `records` (`papers`), and the four visitors at Addison Street, who came back if one jumped away in the very moment they were counted (`walk`).
@@ -42,7 +43,7 @@ Ten streets: 1,263 k triangles on average against 1,258 k, at most +1.5 % in a v
 
 ## For others
 
-- `steps` of a chunk now has ten numbers a flight (`STOOP.n`): then come the length of the landing, the depth of a step, the width, and whether the flight runs along the wall. `doors` has 0 as its fourth number for such a house: people do not use that door.
+- `steps` of a chunk now has ten numbers a flight (`STOOP.n`): then come the length of the landing, the depth of a step, the width, and whether the flight runs along the wall. `doors` has 0 as its fourth number for such a house: people do not use that door. Front doors of homes and big buildings at the level of the ground have 0.95 there, shops keep 0.9 (asked for by `gestures`).
 - `ways.bin` should be made anew: closed back porches are solid.
 - On fronts the lowest bit of the door's position (`lk.w`) says that the steps are inside; the bit 64 of the marks stays with the two doors.
 
