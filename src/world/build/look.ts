@@ -1,7 +1,7 @@
 import type { Pack } from '../format';
 import { C } from '../classes';
 import { STOOP, inRing, roofY } from '../collision';
-import { BAY, CREST, EDGE, ENTRY, FRAME, IS, KIND, MARKS, METAL, OVER, NO_CROSS, PAGES, TRIM, WINDOW, type Page, TRADES } from '../book';
+import { BAY, CREST, EDGE, ENTRY, FRAME, IS, KIND, MARKS, METAL, OVER, NO_CROSS, TRIM, WINDOW, type Page, TRADES } from '../book';
 import { STYLE, buildingColor, roofColor, sideColor } from '../palette';
 
 /** How a building is dressed. Decided here once, from its style, year, storeys and row; walls, steps, roof and shader all follow it. */
@@ -74,7 +74,7 @@ export const dice = (seed: number, k: number) => mix(seed * 977 + k * 131 + 7) /
 
 /** Lay the clothes of houses.bin over the buildings of a chunk. `far` tiles hold the same buildings without the garages, in the same order.
  *  `at`: where the middle of the chunk or tile is in the world, for the book of single buildings. */
-export function dress(a: Pack['a'], h: Pack['a'] | null, chunk: number, at?: [number, number]) {
+export function dress(a: Pack['a'], h: Pack['a'] | null, chunk: number, at?: [number, number], pages: Page[] = []) {
   const n = a.bstyle?.length ?? 0, row = new Uint16Array(n), tone = new Uint8Array(n), trade = new Uint8Array(n), num = new Uint16Array(n), next = new Map<number, number>();
   for (let b = 0; b < n; b++) {
     const c = chunk >= 0 ? chunk : a.bch[b], end = h?.at[c + 1] ?? 0;
@@ -85,7 +85,7 @@ export function dress(a: Pack['a'], h: Pack['a'] | null, chunk: number, at?: [nu
     else { next.set(c, from); row[b] = mix(a.bseed[b]) & 0xffff; tone[b] = a.bseed[b] % 251; }
   }
   a.brow = row; a.btone = tone; a.btrade = trade; a.bnum = num;
-  if (at) { read(a, at[0], at[1]); bare(a, at[0], at[1]); }
+  if (at) { read(a, at[0], at[1], pages); bare(a, at[0], at[1]); }
   flatten(a);
 }
 
@@ -97,10 +97,12 @@ function bare(a: Pack['a'], cx: number, cz: number) {
 }
 export const crossOn = (a: Pack['a'], b: number) => !((a as Record<string, unknown>).nocross as Set<number> | undefined)?.has(b);
 
+/** Metres from the middle of a block or a far tile, to each side, within which a page may be about one of its buildings. */
+export const reach = (a: Pack['a']) => (a.bch ? 32767 * 0.02 : 128) + 60;
 /** Find the buildings of the book in a chunk, and change what the walls are built from: style, height, roof, shops. The rest is done in lookOf. */
-function read(a: Pack['a'], cx: number, cz: number) {
-  const { bp0, pr0, rv0, vxy, bstyle, bflag, bgmed, btrade, bseed, pz0, pz1, proof } = a, k = a.bch ? 0.02 : 0.01, half = (a.bch ? 32767 * 0.02 : 128) + 60; // far tiles count in steps of 2 cm
-  const near = PAGES.filter((p) => Math.abs(p.at[0] - cx) < half && Math.abs(p.at[1] - cz) < half); if (!near.length) return;
+function read(a: Pack['a'], cx: number, cz: number, book: Page[]) {
+  const { bp0, pr0, rv0, vxy, bstyle, bflag, bgmed, btrade, bseed, pz0, pz1, proof } = a, k = a.bch ? 0.02 : 0.01, half = reach(a); // far tiles count in steps of 2 cm
+  const near = book.filter((p) => Math.abs(p.at[0] - cx) < half && Math.abs(p.at[1] - cz) < half); if (!near.length) return;
   const pages: (Page | undefined)[] = (a as Record<string, unknown>).page = new Array(bstyle.length) as (Page | undefined)[];
   for (const p of near) {
     const x = (p.at[0] - cx) / k, z = (p.at[1] - cz) / k;

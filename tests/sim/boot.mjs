@@ -10,6 +10,7 @@ import { DEFAULTS } from '../../src/core/settings';
 import { Atlas } from '../../src/game/atlas';
 import { Game } from '../../src/game/game';
 import { landmarks } from '../../src/landmarks';
+import { ahead } from '../../src/landmarks/hoods';
 import { CLEAR } from '../../src/render/atmosphere';
 import { loadManifest } from '../../src/world/manifest';
 import { World } from '../../src/world/world';
@@ -36,6 +37,7 @@ export async function boot({ radius = 200, time = '2026-06-21T15:40:00-05:00', s
   await world.init();
   if (beyond) await world.beyond.load();
   game.outside = (dt) => { game.real = conditions; stage.conditions = game.charm(dt); }; // the test sets time and weather
+  await ahead(); // all of the program at once
   landmarks(game);
   input.active = true;
 

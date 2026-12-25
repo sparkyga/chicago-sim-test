@@ -7,10 +7,10 @@ import { CollisionWorld, inRing, slab, stoop, type Post, type Prism, type Seg, t
 import { loadPack, type Arr } from './format';
 import type { Manifest } from './manifest';
 import { Pool } from './pool';
+import type { NearJob } from './worker';
 import { Beyond, HIGH, pieces } from './beyond';
 import { DeckGrid, type DeckPack } from './decks';
 import { HUNG } from './hung';
-import { PAGES } from './book';
 import { LANDINGS } from './landings';
 import { treadAt, Walks } from './walk';
 import { Green } from './green';
@@ -68,6 +68,8 @@ export const FENCE = 100;
 /** Metres around the player within which the far tiles are there before one can start. */
 const SOON = 1500;
 const KEEP = 110; // chunks linger this far past the load radius
+/** How far past the load radius the parts of the program are fetched that blocks there will need. */
+const AHEAD = 320;
 const OVER = 0.42; // the overview's part of the bytes of the distant layer
 /** Outer edges of the detail bands in metres. */
 const FULL = { cars: [46, 140, 400] }, LITE = { cars: [24, 80, 260] };
@@ -75,9 +77,6 @@ const FULL = { cars: [46, 140, 400] }, LITE = { cars: [24, 80, 260] };
 /** Fences of yards and posts as the collision knows them. */
 const yardSegs = (g: Float32Array, x0: number, z0: number) => { const out: Seg[] = []; for (let q = 0; q < g.length; q += 6) { const ax = x0 + g[q], az = z0 + g[q + 1], bx = x0 + g[q + 2], bz = z0 + g[q + 3]; out.push({ ax, az, bx, bz, y0: g[q + 4], y1: g[q + 5], minX: Math.min(ax, bx), maxX: Math.max(ax, bx), minZ: Math.min(az, bz), maxZ: Math.max(az, bz) } as Seg); } return out; };
 const posts = (g: Float32Array, x0: number, z0: number) => { const out: Post[] = []; for (let q = 0; q < g.length; q += 5) out.push({ x: x0 + g[q], z: z0 + g[q + 1], r: g[q + 2], y0: g[q + 3], y1: g[q + 4] } as Post); return out; };
-
-/** Buildings of the book that carry something made by hand. */
-const MADE = PAGES.filter((p) => p.made).map((p) => p.at);
 
 export class World {
   readonly root = new THREE.Group();
@@ -318,6 +317,7 @@ export class World {
     }
     U.uThin.value = this.lite ? 1.25 : 1;
     this.cars.set(this.lite ? LITE.cars : FULL.cars, 1); this.cars.update(x, z);
+    this.scout();
     if (this.pool.free > 0 && this.ready.length < 3) {
       const want: [number, number, number, number][] = [];
       const n = Math.ceil(this.radius / this.man.chunk) + 1;
@@ -335,6 +335,26 @@ export class World {
       want.sort((a, b) => a[0] - b[0]);
       for (const [, i, j, w] of want.slice(0, this.pool.free)) this.request(i, j, w);
     }
+  }
+
+  /** What has to arrive before a block is built, by its number: parts of the program that shape it, see landmarks/hoods.ts. */
+  private asks = new Map<number, (() => Promise<unknown> | null)[]>();
+  /** The block with this number waits for `come`, which gives null once everything is there. So whatever it brings is there from the first moment, and nothing appears later. */
+  need(k: number, come: () => Promise<unknown> | null) { const l = this.asks.get(k); if (l) l.push(come); else this.asks.set(k, [come]); }
+  /** The same for the blocks within 30 m of a point: those that a site there waits for. */
+  needAt(x: number, z: number, come: () => Promise<unknown> | null) { const [i0, j0] = this.cell(x - 30, z - 30), [i1, j1] = this.cell(x + 30, z + 30); for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) if (i >= 0 && j >= 0 && i < this.man.nx && j < this.man.nz) this.need(this.key(i, j), come); }
+  /** What a block still waits for. */
+  private before(k: number) {
+    const l = this.asks.get(k); if (!l) return null;
+    const w = l.map((f) => f()).filter((q) => q !== null); if (w.length) return Promise.all(w);
+    this.asks.delete(k); return null;
+  }
+  private scouted = 0;
+  /** Send for what the blocks a little farther on will need, once there is nothing else to do. */
+  private scout() {
+    if (!this.asks.size || this.pending || performance.now() - this.scouted < 500) return;
+    this.scouted = performance.now();
+    for (const k of [...this.asks.keys()]) if (this.dist(k % this.man.nx, Math.floor(k / this.man.nx)) < this.radius + AHEAD) this.before(k)?.catch(() => {}); // whoever needs it will ask again
   }
 
   /** What a block needs at this distance besides what stands on it. Yards are drawn up to 190 m, plants up to 96, snow with a thickness up to 95, half of that on phones; the rest is time to get them. */
@@ -405,7 +425,7 @@ export class World {
   enclosed(x: number, z: number) { return this.pens.find(({ ring, box: b }) => x > b[0] && x < b[1] && z > b[2] && z < b[3] && inRing(ring, x, z))?.out ?? null; }
   /** Lower the plain boxes of the far view inside a ring of world [x, z] corners to `top` metres above the lake: for a building whose
    *  spire or dome a module draws for the distance, too. Call it while the module registers. */
-  lowerFar(ring: [number, number][], top: number, from = top) { this.lows.push([ring, top, from]); for (const t of this.fars) this.press(t, ring, top, from); }
+  lowerFar(ring: [number, number][], top: number, from = top) { if (this.late) return; this.lows.push([ring, top, from]); for (const t of this.fars) this.press(t, ring, top, from); }
   /** Kept for tiles that come later. */
   private lows: [[number, number][], number, number][] = [];
   /** Hears of every far tile that comes after the start. */
@@ -456,15 +476,42 @@ export class World {
   /** Those of the block with this corner, in its own metres. */
   private afloat(x0: number, z0: number) { const s = this.man.chunk; return this.rafts.filter(({ line: l, r }) => Math.max(l[0], l[2]) + r + 3 > x0 && Math.min(l[0], l[2]) - r - 3 < x0 + s && Math.max(l[1], l[3]) + r + 3 > z0 && Math.min(l[1], l[3]) - r - 3 < z0 + s).map(({ line: l, r, y, path }) => [l[0] - x0, l[1] - z0, l[2] - x0, l[3] - z0, r, y, path]); }
 
+  /** Everything that modules have asked of the map, in the order they did. */
+  get asked(): unknown[][] { return [this.clearings, this.cuts, this.pens, this.lows, this.faces, this.grades, this.caps, this.lifts, this.levels, this.saplings, this.rafts, this.onChunk]; }
+  /** Places in the order of registration for `n` modules, some of which come later: what they ask of the map, and add to the lists in `more`, is put where it would stand if all had
+   *  come at once. Where two want something different of the same spot, the order decides. */
+  slots(n: number, ...more: unknown[][]) {
+    const all = [...this.asked, ...more], at = Array.from({ length: n }, () => all.map((l) => l.length));
+    return (i: number, enter: () => void) => {
+      const had = all.map((l) => l.length); enter();
+      all.forEach((l, q) => { const own = l.splice(had[q]); l.splice(at[i][q], 0, ...own); for (let j = i + 1; j < n; j++) at[j][q] += own.length; });
+    };
+  }
+  /** A module that comes late is registering: what it says about the distance has been known since the start. */
+  late = false;
+
   private request(i: number, j: number, want: number) {
     const k = this.key(i, j), base = (want & WANT.BASE) > 0, busy = base ? this.loading : this.growing;
     busy.add(k);
     this.again.delete(k);
-    const s = this.man.chunk, x0 = this.man.x0 + i * s, z0 = this.man.z0 + j * s;
+    const lost = (e: unknown) => {
+      busy.delete(k);
+      this.failed.set(k, (this.failed.get(k) ?? 0) + 1);
+      setTimeout(() => this.again.add(k), 4000); // the network may be back by then
+      this.stats.errors++;
+      console.error(`chunk ${i},${j}:`, e);
+    }, wait = base ? this.before(k) : null;
+    if (wait) { wait.then(() => { busy.delete(k); }, lost); return; } // its turn comes again in the next frame
+    this.pool.run<NearResult>(this.job(i, j, want)).then((r) => this.ready.push({ k, r, want })).catch(lost);
+  }
+
+  /** Everything the worker has to know about a block. */
+  private job(i: number, j: number, want: number): Omit<NearJob, 'id'> {
+    const k = this.key(i, j), base = (want & WANT.BASE) > 0, s = this.man.chunk, x0 = this.man.x0 + i * s, z0 = this.man.z0 + j * s;
     const clear = this.clearings.filter((c) => c.box[0] < x0 + s && c.box[1] > x0 && c.box[2] < z0 + s && c.box[3] > z0).map((c) => ({ what: c.what, y: c.y, ring: new Float32Array(c.ring.flatMap(([x, z]) => [x - x0, z - z0])) }));
     for (const p of this.pens) if (p.box[0] < x0 + s && p.box[1] > x0 && p.box[2] < z0 + s && p.box[3] > z0) clear.push({ what: PEN, y: undefined, ring: p.ring.map((v, i) => v - (i % 2 ? z0 : x0)) }); // pens have a ground of their own
     const cut = this.cuts.filter((c) => c[0] > x0 - 90 && c[0] < x0 + s + 90 && c[1] > z0 - 90 && c[1] < z0 + s + 90).map((c) => [c[0] - x0, c[1] - z0, c[2], c[3] ?? -1]);
-    const hung = [...HUNG, ...MADE].filter((c) => c[0] > x0 - 90 && c[0] < x0 + s + 90 && c[1] > z0 - 90 && c[1] < z0 + s + 90).map((c) => [c[0] - x0, c[1] - z0, c[2] ?? 0]);
+    const hung = HUNG.filter((c) => c[0] > x0 - 90 && c[0] < x0 + s + 90 && c[1] > z0 - 90 && c[1] < z0 + s + 90).map((c) => [c[0] - x0, c[1] - z0, c[2] ?? 0]);
     const grade = this.grades.map((g) => ({ under: g.under, path: g.path.filter((q) => q[0] > x0 - 5 && q[0] < x0 + s + 5 && q[1] > z0 - 5 && q[1] < z0 + s + 5).map((q) => [q[0] - x0, q[1] - z0, ...q.slice(2)]) })).filter((g) => g.path.length);
     const float = this.afloat(x0, z0), plant = this.saplings.filter(([x, z]) => x >= x0 && x < x0 + s && z >= z0 && z < z0 + s).map(([x, z, h, r]) => [x - x0, z - z0, h, r]);
     const face = this.faces.filter((c) => c[0] > x0 - 2 && c[0] < x0 + s + 2 && c[1] > z0 - 2 && c[1] < z0 + s + 2).map((c) => [c[0] - x0, c[1] - z0, c[2]]);
@@ -480,15 +527,7 @@ export class World {
       for (let v = Math.max(0, Math.ceil((b[1] - z0) / 2)); v <= Math.min(128, (b[3] - z0) / 2); v++) for (let u = Math.max(0, Math.ceil((b[0] - x0) / 2)); u <= Math.min(128, (b[2] - x0) / 2); u++) lift[v * 129 + u] = Math.max(lift[v * 129 + u], low(x0 + u * 2, z0 + v * 2) * 100);
     }
     const level = this.levels.filter((c) => c.ring.some(([x, z]) => x > x0 - 90 && x < x0 + s + 90 && z > z0 - 90 && z < z0 + s + 90)).map((c) => ({ y: c.y, was: c.was, to: c.to, line: c.line.map((v, n) => v - (n % 2 ? z0 : x0)), ring: new Float32Array(c.ring.flatMap(([x, z]) => [x - x0, z - z0])) }));
-    this.pool.run<NearResult>({ type: 'near', url: this.abs(`c/${i}_${j}.bin`), chunk: k, looks: this.abs('houses.bin'), size: s, at: [x0 + s / 2, z0 + s / 2], want, cover: base ? undefined : this.green.cover(k), clear, cut, hung, grade, level, cap, lift, face, land, float, plant })
-      .then((r) => this.ready.push({ k, r, want }))
-      .catch((e) => {
-        busy.delete(k);
-        this.failed.set(k, (this.failed.get(k) ?? 0) + 1);
-        setTimeout(() => this.again.add(k), 4000); // the network may be back by then
-        this.stats.errors++;
-        console.error(`chunk ${i},${j}:`, e);
-      });
+    return { type: 'near', url: this.abs(`c/${i}_${j}.bin`), chunk: k, looks: this.abs('houses.bin'), size: s, at: [x0 + s / 2, z0 + s / 2], want, cover: base ? undefined : this.green.cover(k), clear, cut, hung, grade, level, cap, lift, face, land, float, plant };
   }
 
   private attach(k: number, r: NearResult, want: number) {
@@ -663,7 +702,7 @@ export class World {
 
   /** The glow on the ground around lamps that landmarks put up, spread like that of the mapped street lamps. `k` is their strength, 1 for one of those. */
   lamps(at: readonly (readonly [number, number])[], k = 1) {
-    if (!this.aux) return;
+    if (!this.aux || this.late) return;
     const n = this.man.nx * 64;
     for (const [x, z] of at) {
       const u = (x - this.man.x0) / 4 - 0.5, v = (z - this.man.z0) / 4 - 0.5, p0 = Math.round(u), q0 = Math.round(v);

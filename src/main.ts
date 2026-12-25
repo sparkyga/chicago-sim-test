@@ -15,6 +15,8 @@ import { PLACES } from './game/places';
 import { QUESTS } from './game/quests';
 import { front, FRONTS } from './landmarks/exteriors/fronts';
 import { landmarks } from './landmarks';
+import { ahead } from './landmarks/hoods';
+import { outdated } from './core/part';
 import { U } from './render/materials';
 import { Stage } from './render/stage';
 import { sunAt, moonAt } from './core/sun';
@@ -46,6 +48,10 @@ async function boot() {
     const input = new Input(stage.renderer.domElement);
     void readLayout();
     document.body.classList.toggle('is-touch', input.touch);
+    // Where one was last: the city around there comes first, of the map and of the program.
+    let from: [number, number] | null = null; try { from = pair(decodeURIComponent(location.hash)); } catch { /* a damaged link is no link */ }
+    from ??= store.data.at ? [store.data.at.x, store.data.at.z] : [SPAWN.x, SPAWN.z];
+    const parts = ahead(from[0], from[1], settings.viewRadius); parts.catch(() => {}); // whoever waits for it hears what is wrong
     const [man, atlas] = await Promise.all([loadManifest(BASE), Atlas.load(BASE)]);
     const world = new World(man, BASE, settings.viewRadius), live = new Live();
     world.split = stage.split;
@@ -60,10 +66,7 @@ async function boot() {
     stage.renderer.compile(stage.scene, stage.camera); stage.renderer.compile(world.samples(), stage.camera, stage.scene);
     world.onLoad = (share) => hud.loading(share);
     addEventListener('offline', () => hud.loading(null));
-    { // Where one was last: the city around there comes first.
-      let to: [number, number] | null = null; try { to = pair(decodeURIComponent(location.hash)); } catch { /* a damaged link is no link */ }
-      const p = store.data.at; await world.init(to ?? (p ? [p.x, p.z] : [SPAWN.x, SPAWN.z]));
-    }
+    await world.init(from); await parts;
     stage.before.push((cam) => world.see(cam.position));
 
     // Interface around the game.
@@ -145,7 +148,7 @@ async function boot() {
 
     const booth = new Booth(game);
     document.body.append(booth.root);
-    let unseen = 0, started = false, told = false, seen = performance.now(), fps = 0, frames = 0, fpsAt = seen, slow = 0, linkT = 0;
+    let unseen = 0, started = false, told = false, seen = performance.now(), fps = 0, frames = 0, fpsAt = seen, slow = 0, linkT = 0, old = false, askedAt = -1e9;
     const play = () => {
       started = true; input.active = true; hud.showStart(false); input.lock(); audio.start(); audio.hush(false);
       // A press on a controller does not count for browsers when it comes to sound.
@@ -197,7 +200,8 @@ async function boot() {
         paint(open);
       }
       hud.setPad(input.padded && !input.touch);
-      hud.message(stage.gone && performance.now() - stage.gone > 2500 ? 'The picture is gone: the browser needed the graphics memory. If it does not come back, reload the page. Your progress is kept.' : started && (!game.settled || !world.isReady(player.x, player.z, 20)) ? !world.missing(player.x, player.z) ? 'Loading this block' : navigator.onLine === false ? 'No connection. This block will load as soon as there is one.' : `This block is not loading. Still trying. ${hud.how('M opens the map.', 'You can go elsewhere with Map.')}` : null);
+      hud.message(stage.gone && performance.now() - stage.gone > 2500 ? 'The picture is gone: the browser needed the graphics memory. If it does not come back, reload the page. Your progress is kept.' : started && (!game.settled || !world.isReady(player.x, player.z, 20)) ? !world.missing(player.x, player.z) ? 'Loading this block' : navigator.onLine === false ? 'No connection. This block will load as soon as there is one.' : old ? 'There is a newer version of the game. Load the page again to go on here. Your progress is kept.' : `This block is not loading. Still trying. ${hud.how('M opens the map.', 'You can go elsewhere with Map.')}` : null);
+      if (started && performance.now() - askedAt > 30000 && world.missing(player.x, player.z)) { askedAt = performance.now(); void outdated().then((v) => { old ||= v; }); } // the files of an older version are taken away
       if (game.question.root.hidden && !game.races.on) hud.tick(dt); // place names wait until a question is answered or a race is over
       store.tick(dt);
       menu.tick(dt);

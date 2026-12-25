@@ -35,7 +35,7 @@ export interface Site {
 const NEAR = 160;
 
 export class Sites {
-  private list: Site[] = [];
+  readonly list: Site[] = [];
   readonly live = new Map<string, Built>();
   /** Sites that broke. They stay away, and the rest of the city goes on. */
   private broken = new Set<string>();
