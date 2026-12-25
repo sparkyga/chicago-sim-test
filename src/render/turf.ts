@@ -145,10 +145,7 @@ void turf(inout vec3 c, int k, vec2 w, float px, vec4 m, vec4 o, vec3 A, vec4 B,
   } else if (k == 3 || k == 6) { // weeds and moss in the cracks and along the edges
     float gap = k == 6 ? 1.0 - smoothstep(0.02, 0.16, m.x + (B.b - 0.5) * 0.12) : (1.0 - smoothstep(0.05, 0.45, min(m.x, m.w) + (B.b - 0.5) * 0.5));
     c = mix(c, uPal[14] * 0.8, gap * smoothstep(0.50, 0.64, B.g) * (k == 6 ? 0.5 : 0.8) * mid * (0.35 + 0.65 * uGreen));
-<<<<<<< HEAD
     if (k == 3) c *= 1.0 - 0.17 * (1.0 - smoothstep(0.05, 0.75, max(0.0, o.x - m.x) + (B.r - 0.5) * 0.5)) * (0.6 + 0.8 * B.g); // it falls toward the middle, where the water runs to the drain
-  } else if (roadway(k)) c *= 1.0 - 0.16 * (1.0 - smoothstep(0.1, 0.7, m.x));
-=======
   } else if (roadway(k)) {
     c *= 1.0 - 0.16 * (1.0 - smoothstep(0.1, 0.7, m.x));
     if (uGreen < 0.5 && k < 3) { // from December to March the salt dries on it: gray, not blue, whitish along the curb and between the wheels
@@ -157,7 +154,6 @@ void turf(inout vec3 c, int k, vec2 w, float px, vec4 m, vec4 o, vec3 A, vec4 B,
       c = mix(c, vec3(0.40, 0.395, 0.385), salt * (0.16 + 0.24 * smoothstep(0.40, 0.68, B.g * 0.6 + 0.4 * A.b) + 0.20 * (1.0 - smoothstep(0.2, 1.6, m.x))) * (1.0 - 0.55 * wheels));
     }
   }
->>>>>>> 760bbfebf3a9995c6a8669cb5daaef2c09bba38d
   // Fallen leaves: under crowns, and blown along the curb.
   if (uFallen > 0.0 && k != 10 && m.y > 0.0) {
     float hard = uFallen > 0.35 ? 1.0 : 0.25, lie = m.y * (soft(k) ? 1.0 : hard * (roadway(k) ? 0.75 * (1.0 - smoothstep(0.4, 1.6, m.x)) + 0.04 : 0.34 + 0.35 * (1.0 - smoothstep(0.0, 0.4, m.x))));

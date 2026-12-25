@@ -320,7 +320,7 @@ export class World {
       if (d > out) { this.detach(k); continue; }
       if (c.walls) c.walls.g.setDrawRange(0, !this.high && d < (this.lite ? 90 : 240) ? c.walls.all : c.walls.shell);
       if (c.props) {
-        const { far, near, all } = c.layers, G = c.props.geometry, close = d < (this.lite ? 90 : 190);
+        const { far, near, all } = c.layers, G = c.props.geometry, close = d < (this.lite ? 45 : 190);
         if (G.index!.count === all) { if (close) G.setDrawRange(far, all - far); else G.setDrawRange(0, all - near); } // somebody who took faces out of it gets all that is left
         else G.setDrawRange(0, Infinity);
         c.props.visible = !this.high && d < (this.lite ? 260 : 520); c.props.castShadow = d < (this.lite ? 30 : 90);
