@@ -5,8 +5,8 @@ Sheet: `after-street.jpg`, ten streets before and after.
 ## What is there now
 
 - 533 pay boxes, one on each side of a block on shopping streets, near its middle: dark, with a gray face toward the walk, screen, buttons and a small solar panel, and a sign on its own post beside it.
-- 10,396 signs on posts, with words one can read: permit parking and street cleaning in turns beside houses, about 46 m apart; snow route, tow zone and taxi zone on main streets, about 62 m apart. They look toward the cars that come along their curb.
-- 494 litter baskets at the corners of shopping streets, 299 planters, 2,855 grates round trees that stand in the pavement there, 180 newspaper boxes in twos and threes (mostly beside the L), 241 boards before cafes, bakeries and florists. The boards are gone when snow lies.
+- 8,336 signs on posts, with words one can read: permit parking and street cleaning in turns beside houses, about 58 m apart; snow route, tow zone and taxi zone on main streets, about 76 m apart. They look toward the cars that come along their curb.
+- 494 litter baskets at the corners of shopping streets, 299 planters, 2,855 grates round trees that stand in the pavement there, 184 newspaper boxes in twos and threes (mostly beside the L), 241 boards before cafes, bakeries and florists. The boards are gone when snow lies.
 - 454 speed humps, 7.5 cm high: 65 where the map has them, about 290 in alleys and 100 in pairs on quiet side streets by rule. They reach from curb to curb, or to the parked car. One stands on them, not in them.
 - 5.6 km of low concrete curbs with white posts between bicycles and cars, along the lines of the bikeways that the map calls separate: Milwaukee, Elston, Clybourn, Augusta, Logan, Roscoe, Division. 749 green bars where these cross a street or a drive.
 
