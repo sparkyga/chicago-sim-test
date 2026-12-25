@@ -41,12 +41,12 @@ export function madeIn(p: Pack | null, size: number, x0: number, z0: number): (x
   return (x, z) => near.has((Math.floor(z / 2) + 2) * 1024 + Math.floor(x / 2) + 2);
 }
 
-/** Draws one along points of the chunk: a sheet, or a wall with a cap and perhaps iron on top. */
-export function draw(S: Plot, kind: number, line: P2[], h: number, tone: number) {
+/** Draws one along points of the chunk: a sheet, or a wall with a cap and perhaps iron on top. `brick`: the colour of the house it belongs to. */
+export function draw(S: Plot, kind: number, line: P2[], h: number, tone: number, brick?: number) {
   S.fine = false;
   const s = SHEET[kind]?.(tone); if (s) { S.fence(line, h, s[0], s[1], tone); return; }
   const low = kind === FENCE.BRICKIRON ? 0.5 : h, stone = kind === FENCE.STONE;
-  masonry(S, line, low, stone ? K.STONE : K.WALL, stone ? 0xb3aea4 : pick(BRICK, tone), tone);
+  masonry(S, line, low, stone ? K.STONE : K.WALL, stone ? 0xb3aea4 : brick ?? pick(BRICK, tone), tone);
   if (kind === FENCE.BRICKIRON) S.fence(line, h - low, K.RAILS, BLACK, tone, 3, low);
 }
 
