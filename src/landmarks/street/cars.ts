@@ -161,7 +161,7 @@ function material(name: 'car' | 'bus' | 'cycle', signs?: THREE.Texture) {
       ${signs ? `else if (k == ${ROUTE}) { vec3 t = texture2D(uSigns, vec2(vS.x, 1.0 - (vKd.w + 1.0 - vS.y) / ${ROUTES.length}.0)).rgb; c = t * 0.15 + 0.004; glow = t * 1.15; }` : ''}
       ${name === 'bus' ? `else if (k == ${INSIDE}) glow = c * (0.25 + 0.9 * uNight);` : ''}
       ${name === 'cycle' ? `else if (k == ${TOP}) c = tintOf(vKd.x); else if (k == ${LOW}) c = vec3(0.045, 0.055, 0.075); else if (k == ${SKIN}) c = tintOf(vKd.w);` : ''}
-      diffuseColor.rgb = ${inside ? `wintry(c, n, vec4(vIn, abs(vWho.x)), ${name === 'bus' ? 'step(2.9, vIn.y)' : `k == ${CAP} || k == ${SLAB} ? 1.0 : 0.0`}, true, glow)` : 'weathered(c, n, w, 0.95)'};`,
+      diffuseColor.rgb = ${inside ? `wintry(c, n, vec4(vIn, abs(vWho.x)), ${name === 'bus' ? `k == ${GLASS} ? -1.0 : step(2.9, vIn.y)` : `k == ${CAP} || k == ${SLAB} ? 1.0 : k == ${GLASS} ? -1.0 : 0.0`}, true, glow)` : 'weathered(c, n, w, 0.95)'};`,
   });
   m.shadowSide = THREE.DoubleSide; // the roof throws the shadow: the underside is too close to the road
   return m;

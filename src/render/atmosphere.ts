@@ -307,6 +307,7 @@ export class Atmosphere {
 
     U.uNight.value = Math.max(night, smooth(0.6, 1, cloud) * smooth(16, 2, el) * 0.7);
     const hour = Number(HOUR.format(q.time));
+    U.uHour.value = hour + new Date(q.time).getUTCMinutes() / 60;
     U.uLitP.value = hour >= 17 && hour < 22 ? 0.52 : hour === 22 ? 0.38 : hour === 23 ? 0.24 : hour < 5 ? 0.10 : hour < 8 ? 0.30 : 0.35;
     U.uWet.value += (q.wet - U.uWet.value) * Math.min(1, dt * 0.5 + (dt === 0 && !still ? 1 : 0));
     U.uSnow.value = q.snowCover; U.uFall.value = Math.min(1, q.snow * 1.3);
