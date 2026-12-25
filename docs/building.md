@@ -123,7 +123,7 @@ NEAR=1 node tests/sim/run.mjs near
 - **Drawings of a group**: `const { biograph } = later(() => import('./exteriors/biograph'))` in place of the import, then `group(g, id, x, z, r, biograph)` as always. `X.by((m) => m.pylons(1, 2))` is for drawings that have to be told something first.
 - **Drawings of a site**: `files: [HOUSE]` in `g.sites.add({ … })`, and `HOUSE.it!.house(g)` in its `build`. Anywhere else `HOUSE.it` may be null: ask first, and call `HOUSE.come()` if it is wanted early.
 
-`SIM_LATE=1 node tests/sim/run.mjs …` runs any suite with parts that come late. To see the real thing: `npm run build && npx vite preview`, then the browser suites with its `URL`. A part that does not arrive is asked for four times, then every few seconds, and the block waits like one whose map does not arrive.
+`SIM_LATE=1 node tests/sim/run.mjs …` runs any suite with parts that come late. To see the real thing: `npm run build && npx vite preview`, then the browser suites with its `URL`. A part that does not arrive is asked for four times, then every few seconds, and the block waits like one whose map does not arrive. If a newer version has gone online meanwhile, the files of the old one are gone (`gone` in `src/core/part.ts`): the block is then built without them, houses by the rules instead of what was made by hand, and the game asks once whether to load the page again. `node tests/browser/late.cjs` builds the game and plays all of that on a server of its own; it also fails when more than 4.2 MB of program come before the start.
 
 ### A new part of the city
 
