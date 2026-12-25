@@ -45,12 +45,12 @@ Two slips of mine. Nine pictures of the Belray Apartments were fetched from that
 - The long walls of corner houses: where windows and side doors sit is a guess, except at 2524 and 2534 N Southport.
 - No photo of the state of today, so without a page of mine: 3034, 3036, 3335 to 3339 and the new house at 3033 N Sheffield; 2634 to 2645 N Lakewood.
 - Pictures are of 2022. What was painted since is not known.
-- 2707 N Lakewood is plainer than the real house. 3115 and 3225 N Sheffield keep their older pages.
+- 3104, 3110, 3114 to 3120, 3222 to 3232 and 3225 N Sheffield keep their older pages and are not drawn whole.
 - 2150 N Southport was an animal hospital in 2022. No license was found under this address, which proves nothing. The words stay general.
 
 ## Tests
 
-`book` 5/5, `fronts` 9/9, `stoops` 5/5, `yards` 7/7. A test player walks from the sidewalk up to every door with steps. A search for closed places around all rows found one, behind 2546 N Southport; it is closed off now. `houses` 3/4: mapped neighbors need lines in `hung.ts` (`HUNG=1`), which the conductor makes at the end.
+On the last state: `book` 5/5, `fronts` 9/9, `stoops` 5/5, `yards` 7/7, `free` 12/12 (seed 5), `visit` 12/12. A test player walks from the sidewalk up to every door with steps. A search for closed places around all rows found one, behind 2546 N Southport; it is closed off now. `houses` 3/4: mapped neighbors need lines in `hung.ts` (`HUNG=1`), which the conductor makes at the end.
 
 Cost in the browser, five views on these streets against d314fe30: 1.6 % more triangles, 2.9 % more draw calls.
 
