@@ -8,11 +8,20 @@
 | diversey (morning) | e0dffa6a, as one commit | 41 buildings by hand, 17 pages, open sources only | 35 by hand and 239 pages stay out |
 | sports, for the engine | f8483690 (patch) | who sets off at a run out of standing lifts the first foot in every direction: dragged by 65 cm before, 13 now; new check in `steps` | |
 | stoops (morning), done | 379be756 | steep stairs go inside where there is no room (224 houses), the railings of stairs along the wall are solid (288 houses, one walked through them), nothing grows before the steps; `city` and `green` green again | ways.bin has to be made again |
+| civic 1 | 267f1586 | Engine 57, Ogden School on Walton, the old fire house at 1732 W Byron, five churches with a look of their own; six buildings that were no churches or schools have their real kind; the right list of 275 places | only Engine 57 and Ogden after photos, the churches' brick, windows and doors are guesses |
+| tennis (moves) | 8fbf7d33, on its own for a release at 16:25 | a ball that bounced once and went over the edge of a roof court froze the game for good; a new check in `rackets` that the old code fails | |
+| cars 1 | a328a518 | twelve bodies, half of the parked cars crossovers and sport utilities, colours as they are sold, snow and salt; 610 triangles close up, 616 before | `hawk`: the first ball is ready after 4.1 s in one round of 230, older, with sports; 1.6 MB more on the graphics card |
+| winter 1 | 357c2fbc | a jacket in the cold, tire tracks, fog, gray salted asphalt, lights in the trees of shopping streets until January 5, more people from 4 to 7 pm | lights cost a phone one or two draw calls after dark; only Wells Street has a source for them |
+| cars 2 | a008abea | no snow on the windows of what drives | |
+| shops, done | 29105e1f | seven kinds of shop fronts by year and street, 1,287 doors to the flats, awnings with the name, twelve letterings, empty shops, hours by trade, grilles | the mix is by lot, counted by eye on 40 pictures of 2022; hours are made up; after a change of today.ts run `pipeline/boards.py` |
+| today-north, done | 5e2a669d | every place made by hand north of Fullerton held against permits, licences, the air photo of 2025 and news: Our Saviour with its new hall, two artworks of April 2026, building site at Lathrop, crosswalks on Halsted, Music Box, school yards | both artworks after descriptions, no open photo; a dozen small churches with no word of a change |
 
 ## Usage
 
 | UTC | seven days |
 | --- | --- |
+| 14:50 | 0.21 |
+| 16:22 | 0.24 |
 
 ## Tests on the way
 

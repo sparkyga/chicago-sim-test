@@ -1,7 +1,10 @@
 // Ten minutes of traffic at twenty places (or SIM_SECS seconds at SIM_SPOTS places): do vehicles overlap, slide sideways, turn on the
 // spot, jump, brake harder than anyone can, vanish before the player's eyes, or stand still for ever?
 //   SIM_SECS=600 SIM_SPOTS=20 node tests/sim/run.mjs traffic
+import { BufferGeometry } from 'three';
 import { boot, dice, suite } from './boot.mjs';
+import { bodies, bodyMesh, CABINS } from '../../src/render/bodies';
+import { CARS, carOf, OLD } from '../../src/world/palette';
 
 const rnd = dice(Number(process.env.SIM_SEED ?? 5));
 Math.random = rnd;
@@ -77,4 +80,18 @@ t.ok(bad.brake.length <= SECS * SPOTS.length / 1200, `nor stop dead ${few(bad.br
 t.ok(!bad.gone.length, `nor vanish in view ${few(bad.gone)}`);
 t.ok(!bad.stuck.length, `nobody stands still for ever ${few(bad.stuck)}`);
 t.ok(bad.red === 0, `nobody runs a red light (${bad.red})`);
+// The bodies: each fits into the place the map keeps for it, none costs more than those before, and whoever plays among parked cars can tell them apart by their measures (landmarks/hawk/block.ts).
+{
+  const room = CARS.slice(0, 6), wide = [], twins = [], many = CARS.map(() => 0); let n = 0;
+  for (let v = 0; v < 256; v++) for (let i = 0; i < 100; i++) { const b = carOf(v, i), q = (v * 7) % 100, k = q < 36 ? 0 : q < 72 ? 1 : q < 83 ? 2 : q < 91 ? 3 : q < 97 ? 4 : 5; many[b]++; n++; if (CARS[b][0] > room[k][0] + 0.001 || CARS[b][1] > room[k][1] + 0.021) wide.push(`${b} in a place for ${k}`); }
+  t.ok(!wide.length && many.every((x) => x), `every car at the curb fits into its place, and all ${CARS.length} bodies are there ${few(wide)}`);
+  const part = (...l) => l.reduce((a, b) => a + many[b], 0) / n, old = many.reduce((a, x, b) => a + (OLD(b) ? x : 0), 0) / n;
+  t.ok(part(1, 2, 8, 9, 11) > 0.45 && part(1, 2, 8, 9, 11) < 0.56 && old > 0.14 && old < 0.2, `${(part(1, 2, 8, 9, 11) * 100).toFixed(0)}% are crossovers and sport utilities, ${(old * 100).toFixed(0)}% are old`);
+  const same = (a, b) => Math.abs(a - b) < 0.03; CARS.forEach((p, a) => CARS.forEach((q, b) => { const c = CABINS[a], d = CABINS[b]; if (a < b && same(p[0] / 2, q[0] / 2) && same(p[1], q[1]) && [c.belt, c.roof].some((h) => same(h, d.belt) || same(h, d.roof))) twins.push(`${a} and ${b}`); }));
+  t.ok(!twins.length, `no two bodies have the same measures ${few(twins)}`);
+  const tris = [0, 1, 2].map((l) => { const g = bodies(new BufferGeometry(), l).userData.body; return Math.max(...CARS.map((_, b) => g(b).index.count / 3)); });
+  t.ok(tris[0] <= 616 && tris[1] <= 110 && tris[2] <= 34, `at most ${tris.join(', ')} triangles for a car close by, in the street and far away`);
+  const out = CARS.flatMap(([l, w, h], b) => { const q = bodyMesh(b).pos, m = [0, 0, 0]; for (let i = 0; i < q.length; i++) m[i % 3] = Math.max(m[i % 3], Math.abs(q[i])); return m[0] > l / 2 + 0.06 || m[2] > w + 0.17 || (b && m[1] > h + 0.02) ? [`${b}: ${m.map((x) => x.toFixed(2)).join(' ')}`] : []; });
+  t.ok(!out.length, `and none is bigger than its measures say, but for the mirrors ${few(out)}`);
+}
 t.done();

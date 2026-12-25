@@ -103,8 +103,8 @@ export function peter(k: Kit) {
     q.stairs(d + 1.75, 0, z, d + 0.75, 0.62, z, 2.4, 0xa9a08e, CUT); q.floor(d, z - 1.2, d + 0.8, z + 1.2, 0.62, 0xa9a08e, CUT, 0.7); for (const s of [1, -1]) { S.box(d + 0.9, 0.55, z + s * 1.42, 1.8, 1.5, 0.42, st, ST, 'b'); S.box(d + 0.9, 1.35, z + s * 1.42, 1.95, 0.14, 0.54, lt, CUT); q.block([[d, z + s * 1.42 - 0.21], [d + 1.8, z + s * 1.42 - 0.21], [d + 1.8, z + s * 1.42 + 0.21], [d, z + s * 1.42 + 0.21]], -0.3, 1.4); }
   }
   S.box(d + 0.2, 2.6, 5.1, 0.35, 0.55, 0.3, 0x24282a); S.box(d + 0.2, 2.6, 5.1, 0.37, 0.36, 0.2, 0xffe3a6, M.LAMP);
-  // Sign and the gate of the parish house.
-  const h = k.wall(392.1, -2215.33, 379.15, -2215.12, 5), E = h.draw; E.box(0.12, 2.2, -1.2, 0.36, 5, 3.6, lt, CUT, 'kb'); ogive(E, 0.31, 0.3, -1.2, 2.2, 3.5, 0xc9bfa8, 0x1f3a30); E.box(0.38, 1.3, -1.2, 0.08, 2.1, 1.9, 0x54301f, M.BOARDS, 'kb'); E.box(0.43, 1.3, -1.2, 0.05, 2.1, 0.05, 0x24140c); h.board(2.6, 0.42, label("ST. PETER'S PARISH HOUSE", '#4a4234', '#b8ad96', { pad: 0.1 }), 0.32, 4.4, -1.2, { px: 60 });
+  // Notice board of the church, and the gate of the old parish house: 19 flats since 2021, with only the number over the door.
+  const h = k.wall(392.1, -2215.33, 379.15, -2215.12, 5), E = h.draw; E.box(0.12, 2.2, -1.2, 0.36, 5, 3.6, lt, CUT, 'kb'); ogive(E, 0.31, 0.3, -1.2, 2.2, 3.5, 0xc9bfa8, 0x1f3a30); E.box(0.38, 1.3, -1.2, 0.08, 2.1, 1.9, 0x54301f, M.BOARDS, 'kb'); E.box(0.43, 1.3, -1.2, 0.05, 2.1, 0.05, 0x24140c); h.board(0.7, 0.36, label('621', '#4a4234', '#b8ad96', { pad: 0.1 }), 0.32, 4.4, -1.2, { px: 90 });
   h.board(1.2, 1.5, (c, W, Hh) => { box(c, 0, 0, W, Hh, '#26356b'); box(c, W * 0.06, Hh * 0.05, W * 0.88, Hh * 0.9, '#f4f1e8'); write(c, "ST. PETER'S", W / 2, Hh * 0.24, W * 0.76, Hh * 0.14, '#26356b', { weight: 700 }); write(c, 'EPISCOPAL', W / 2, Hh * 0.42, W * 0.76, Hh * 0.12, '#26356b'); write(c, 'CHURCH', W / 2, Hh * 0.57, W * 0.76, Hh * 0.12, '#26356b'); write(c, 'ALL ARE WELCOME', W / 2, Hh * 0.8, W * 0.76, Hh * 0.09, '#a8201c'); }, 0.12, 2.2, 3.6, { px: 64 }); E.box(0.05, 2.2, 3.6, 0.1, 1.6, 1.3, 0x26356b);
 }
 

@@ -15,6 +15,7 @@ import { Prompts } from '../core/prompts';
 import type { Store } from '../core/save';
 import { saveSettings, type Settings } from '../core/settings';
 import { doorstep, front } from '../landmarks/exteriors/fronts';
+import { cold } from '../landmarks/street/cold';
 import { Rig } from '../player/camera';
 import { EYE, HEIGHT, OWN, Player, RADIUS } from '../player/player';
 import { Fx } from '../render/fx';
@@ -705,7 +706,9 @@ export class Game {
     if (this.chosen !== this.asSet) this.clock = 0;
     this.look(dt);
     this.stage.conditions = this.charm(dt);
+    this.avatar.wrap(this.chill && this.studio === null && !this.inside);
   }
+  private chill = false;
   private real: Conditions | null = null;
   /** Time, weather and season without any spell: what has to do with the real day goes by it, such as shop hours, bells and whatever is written into the save. */
   get truth(): Conditions { return this.real ?? this.stage.conditions; }
@@ -729,7 +732,7 @@ export class Game {
   /** Ask the clock and the forecast, once a second. */
   private look(dt: number) {
     if ((this.clock -= dt) > 0) return;
-    this.clock = 1;
+    this.clock = 1; this.chill = cold(this);
     const d = this.live.data;
     const h = this.races.on?.course.hour, now = present();
     this.real = conditions(h === undefined ? worldTime(now, this.settings) : atHour(worldTime(now, this.settings), h), this.live.age < 180 ? d.weather : null, d.waves, this.settings);
