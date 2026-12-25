@@ -11,7 +11,7 @@ for (let i = 0; i < A.n; i++) { if (A.f[i] & HAS.CAN) cans.push(i); if (A.f[i] &
 const hung = new Set(A.more.flat()); for (let i = 0; i < A.n; i++) if (!hung.has(i)) lone++;
 gaps.sort((a, b) => a - b); t.ok(gaps[0] > 15 && gaps.at(-1) < 48.5 && gaps[gaps.length >> 1] > 30, `${gaps.length} spans from ${gaps[0].toFixed(0)} to ${gaps.at(-1).toFixed(0)} m, half of them over ${gaps[gaps.length >> 1].toFixed(0)}`);
 t.ok(lone < A.n * 0.03, `${lone} poles without a wire`); t.ok(cans.length > A.n / 6 && cans.length < A.n / 2.5, `${cans.length} transformers`);
-const seen = [], soft = [], doors = [], stuck = [], bare = []; let wires = 0, drops = 0;
+const seen = [], undrawn = [], soft = [], doors = [], stuck = [], bare = []; let wires = 0, drops = 0, spans = 0;
 for (let k = 0; k < 12; k++) {
   const o = Math.floor(((k + 0.5) / 12) * A.n), x = A.x[o], z = A.z[o], a = A.a[o], ox = Math.cos(a), oz = -Math.sin(a), name = `${x.toFixed(0)},${z.toFixed(0)}`;
   if (!W.inPlay?.(x, z) && W.past(x, z)[0] > 0) continue;
@@ -24,12 +24,17 @@ for (let k = 0; k < 12; k++) {
   if (W.classAt(...go(-6)) === C.ALLEY && W.classAt(...go(6)) === C.ALLEY) { await s.put(...go(-6), 0); s.run(0.2); for (let n = 0; n < 12 && Math.hypot(P.x - go(6)[0], P.z - go(6)[1]) > 0.8; n += 0.1) { s.face(...go(6)); s.hold(['KeyW'], 0.1); } if (Math.hypot(P.x - go(6)[0], P.z - go(6)[1]) > 0.9) stuck.push(name); }
   // As drawn: every corner of a wire, over whatever lies below it.
   const G = c.props.geometry, p = G.attributes.position.array, m = G.attributes.pcol.array;
-  for (let i = 0; i < p.length / 3; i++) if (m[i * 4 + 3] === WIRE[0]) { wires++; const X = c.x0 + p[i * 3], Z = c.z0 + p[i * 3 + 2]; if (X < c.x0 + 1 || Z < c.z0 + 1 || X > c.x0 + 255 || Z > c.z0 + 255) { drops++; continue; } const k = W.classAt(X, Z), up = p[i * 3 + 1] - c.H.at(X, Z); if (up < (k === C.STREET ? 5.3 : k === C.ALLEY ? 4.1 : 2.8)) low.push(`${X.toFixed(0)},${Z.toFixed(0)} ${up.toFixed(1)}`); }
+  for (let i = 0; i < p.length / 3; i++) if (m[i * 4 + 3] === WIRE[0]) { wires++; const X = c.x0 + p[i * 3], Z = c.z0 + p[i * 3 + 2]; if (X < c.x0 + 1 || Z < c.z0 + 1 || X > c.x0 + 255 || Z > c.z0 + 255) { drops++; continue; } const k = W.classAt(X, Z), up = p[i * 3 + 1] - c.H.at(X, Z); if (up < (k === C.STREET ? 4.7 : k === C.ALLEY ? 4.1 : 2.8) /* the highest trucks have 4.1 m */) low.push(`${X.toFixed(0)},${Z.toFixed(0)} ${up.toFixed(1)}`); }
+  // Every wire that the map of the wires has in this block is there: its middle lies between two corners as drawn.
+  const T = new Set(); for (let i = 0; i < p.length / 3; i++) if (m[i * 4 + 3] === WIRE[0]) T.add(`${Math.round(p[i * 3] * 2)},${Math.round(p[i * 3 + 1] * 2)},${Math.round(p[i * 3 + 2] * 2)}`);
+  const drawn = (v) => { const X = (v[0] - c.x0) * 2, Y = v[1] * 2, Z = (v[2] - c.z0) * 2; for (const a of [-1, 0, 1]) for (const b of [-1, 0, 1]) for (const d of [-1, 0, 1]) if (T.has(`${Math.round(X) + a},${Math.round(Y) + b},${Math.round(Z) + d}`)) return true; return false; };
+  for (const i of [0, 1]) for (const j of [0, 1]) for (const w of L.near(c.x0 + 64 + i * 128, c.z0 + 64 + j * 128)) if ([w.a, w.b].every((v) => v[0] > c.x0 && v[2] > c.z0 && v[0] < c.x0 + 256 && v[2] < c.z0 + 256)) { spans++; if (![w.a, along(w, 0.5), w.b].every(drawn)) undrawn.push(`${w.a[0].toFixed(0)},${w.a[2].toFixed(0)}`); }
   // Near and far: the index has a part for each.
-  const { far, near, all } = c.layers; if (!(far > 0 && near > far && all > far + near && G.drawRange.start === far && G.drawRange.count === all - far)) bare.push(`${name} ${far}/${near}/${all}`);
+  const { far, near, tiny, all } = c.layers; if (!(far > 0 && near > far && tiny > 0 && all > far + near + tiny && G.drawRange.start === far && G.drawRange.count === all - far)) bare.push(`${name} ${far}/${near}/${all}`);
 }
 t.ok(seen.length > 8 && !bare.length, `${seen.length} poles stand where the map says${bare.length ? `, not ${bare.join('; ')}` : ''}`); t.ok(!soft.length, `solid${soft.length ? `, except ${soft.join('; ')}` : ''}`);
 t.ok(!doors.length, `before no door${doors.length ? `: ${doors.join('; ')}` : ''}`); t.ok(!stuck.length, `and one walks past${stuck.length ? `, not at ${stuck.join('; ')}` : ''}`);
+t.ok(spans > 300 && !undrawn.length, `${spans} wires from pole to pole, all drawn${undrawn.length ? `, except ${undrawn.length}, such as from ${undrawn.slice(0, 5).join('; ')}` : ''}`);
 t.ok(wires > 500 && !low.length, `${wires} corners of wires, none too low${low.length ? `: ${low.length}, such as ${low.slice(0, 6).join('; ')}` : ''}`);
 { const i = A.more[100][0], w = L.near(A.x[i], A.z[i]).find((v) => Math.hypot(v.a[0] - A.x[i], v.a[2] - A.z[i]) < 2.2), m = w && along(w, 0.5); t.ok(w && w.a[1] < A.y[i] + tall(A.id[i]) + 0.3 && m[1] < (w.a[1] + w.b[1]) / 2, 'birds find the wires where they are drawn'); }
 t.done();
