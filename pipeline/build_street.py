@@ -449,9 +449,9 @@ for bi, b in enumerate(blocks):
         side = 1 if sd.s > 0 else 0
         if b["main"]:
             kinds = [SNOW, TOW if b["shop"] else CLEAN]
-            gap = 62.0
+            gap = 76.0
         else:
-            kinds, gap = ([PERMIT, CLEAN] if sd.homes >= 3 else [CLEAN]), 46.0
+            kinds, gap = ([PERMIT, CLEAN] if sd.homes >= 3 else [CLEAN]), 58.0
         have = len(sd.near) > 2
         phase = float(rng.uniform(0.15, 0.6))
         for i, at in enumerate(np.arange(gap * phase, n * STEP - 3, gap) if have else ()):

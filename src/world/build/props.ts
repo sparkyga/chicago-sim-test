@@ -98,13 +98,14 @@ function furniture(a: Pack['a'], size: number, H: HeightGrid, S: Shape, posts: P
           for (const k of [-1.9, 1.9]) for (const u of [-0.65, 0.65]) S.box(u, 1.2, k, 0.1, 2.4, 0.1, 0x2e3436, 0, 'tb');
           S.quad([-0.7, 0.3, 1.85], [-0.7, 0.3, -1.85], [-0.7, 2.2, -1.85], [-0.7, 2.2, 1.85], 0x9fb9c0, 9, true);
           S.quad([-0.6, 0.3, -1.93 * g], [0.6, 0.3, -1.93 * g], [0.6, 2.2, -1.93 * g], [-0.6, 2.2, -1.93 * g], 0x9fb9c0, 9, true);
+          S.idx = L.near; // the seat and the poster
           S.box(-0.35, 0.5, -0.3 * g, 0.4, 0.06, 2.4, 0x5b5f5f);
           for (const k of [-1.2, 0.6]) S.box(-0.35, 0.24, k * g, 0.08, 0.48, 0.08, 0x2e3436, 0, 'tb');
           // A plain poster in the light box, both sides.
           S.box(0.0, 1.3, 1.95 * g, 1.2, 1.7, 0.08, 0x2e3436);
           S.box(0.0, 1.55, 1.95 * g, 1.08, 1.06, 0.1, 0x4f7d5a, 8);
           S.box(0.0, 0.76, 1.95 * g, 1.08, 0.44, 0.1, 0xa89868, 8);
-          S.box(0.0, 1.72, 1.95 * g, 0.5, 0.34, 0.12, 0xa89868, 8);
+          S.box(0.0, 1.72, 1.95 * g, 0.5, 0.34, 0.12, 0xa89868, 8); S.idx = L.main;
           for (let k = -1.9; k < 2; k += 0.38) solid(-0.68, (2.6 + k) * g, 0.1, 2.4);
           for (const u of [-0.45, -0.15, 0.15, 0.45]) solid(u, (2.6 + 1.95) * g, 0.12, 2.2);
         }
@@ -136,7 +137,7 @@ function furniture(a: Pack['a'], size: number, H: HeightGrid, S: Shape, posts: P
         if (i % 5 < 2) { S.idx = L.near; S.at(x + sn * 0.05 + 0.12 * cs, y - 0.02, z + cs * 0.05 - 0.12 * sn, ang + Math.PI / 2); bike(S, 0, 0, [0x7d3b34, 0x3f5d4a, 0x2d3a55, 0x9a8a55, 0x55595a][(i * 7) % 5]); S.idx = L.main; }
         solid(0, 0, 0.3, 0.9);
         break;
-      case P.BIN: S.cyl(0, 0, 0, 0.95, 0.28, 0.32, 8, 0x37423d); S.cyl(0, 0, 0.9, 1.0, 0.33, 0.33, 8, 0x2a332f); solid(0, 0, 0.32, 1); break;
+      case P.BIN: S.idx = L.near; S.cyl(0, 0, 0, 0.95, 0.28, 0.32, 8, 0x37423d, 0, false); S.cyl(0, 0, 0.9, 1.0, 0.33, 0.33, 8, 0x2a332f); S.idx = L.main; solid(0, 0, 0.32, 1); break;
       case P.MAILBOX: {
         drawMailbox(S);
         solid(0, 0, 0.3, 1.25);

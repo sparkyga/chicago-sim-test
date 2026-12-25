@@ -49,10 +49,10 @@ function sign(S: Shape, v: number, L: Layers) {
   const k = v & 3, pay = v & 8; S.cyl(0, 0, 0, pay ? 2.62 : 2.7, 0.026, 0.026, 3, POST, 0, false);
   const X = 0.042, y = 2.36;
   if (pay) { plate(S, y, 0.17, 0.25, WHITE); band(S, y + 0.13, 0.15, 0.09, GREEN); line(S, L, X, y + 0.13, 'P', 0.13, 0.1, WHITE); line(S, L, X, y - 0.02, 'PAY TO', 0.06, 0.27, GREEN); line(S, L, X, y - 0.13, 'PARK', 0.08, 0.27, GREEN); return; }
-  if (k === 0) { plate(S, y, 0.16, 0.24, WHITE); line(S, L, X, y + 0.16, 'PERMIT', 0.075, 0.27, GREEN); line(S, L, X, y + 0.05, 'PARKING', 0.075, 0.27, GREEN); line(S, L, X, y - 0.05, 'ONLY', 0.06, 0.2, GREEN); band(S, y - 0.16, 0.14, 0.055, RED); line(S, L, X, y - 0.16, 'TOW ZONE', 0.055, 0.25, WHITE); }
+  if (k === 0) { plate(S, y, 0.16, 0.24, WHITE); line(S, L, X, y + 0.14, 'PERMIT', 0.085, 0.27, GREEN); line(S, L, X, y, 'PARKING', 0.085, 0.27, GREEN); band(S, y - 0.16, 0.14, 0.055, RED); line(S, L, X, y - 0.16, 'TOW', 0.07, 0.2, WHITE); }
   else if (k === 1) { plate(S, y, 0.16, 0.24, WHITE); line(S, L, X, y + 0.16, 'NO', 0.085, 0.27, RED); line(S, L, X, y + 0.05, 'PARKING', 0.075, 0.27, RED); line(S, L, X, y - 0.08, 'STREET', 0.05, 0.22, RED); line(S, L, X, y - 0.16, 'CLEANING', 0.05, 0.26, RED); }
   else if (k === 2) { plate(S, y, 0.17, 0.25, WHITE); band(S, y + 0.17, 0.15, 0.06, BLUE); line(S, L, X, y + 0.17, 'SNOW', 0.075, 0.25, WHITE); line(S, L, X, y + 0.05, 'ROUTE', 0.075, 0.27, BLUE); line(S, L, X, y - 0.06, 'NO', 0.065, 0.2, RED); line(S, L, X, y - 0.16, 'PARKING', 0.07, 0.28, RED); }
-  else { plate(S, y, 0.16, 0.24, WHITE); line(S, L, X, y + 0.15, 'TOW', 0.1, 0.24, RED); line(S, L, X, y + 0.02, 'ZONE', 0.09, 0.26, RED); band(S, y - 0.14, 0.14, 0.07, RED); line(S, L, X, y - 0.14, 'NO PARKING', 0.05, 0.25, WHITE); }
+  else { plate(S, y, 0.16, 0.24, WHITE); line(S, L, X, y + 0.15, 'TOW', 0.1, 0.24, RED); line(S, L, X, y + 0.02, 'ZONE', 0.09, 0.26, RED); band(S, y - 0.14, 0.14, 0.07, RED); line(S, L, X, y - 0.14, 'NO', 0.09, 0.2, WHITE); }
   if (v & 4) plate(S, 1.92, 0.15, 0.13, WHITE), line(S, L, X, 1.96, 'TAXI', 0.05, 0.2, RED), line(S, L, X, 1.88, 'ZONE', 0.05, 0.2, RED);
 }
 
@@ -95,7 +95,7 @@ export function drawThing(S: Shape, t: number, v: number, id: number, L: Layers,
       const h = 0.16, a = -2.3, b = 1.9, w = 0.17, at = (u: number, o: number, y: number) => [u, rel(u, 0) + y, o];
       S.quad(at(a, w, h), at(b, w, h), at(b, -w, h), at(a, -w, h), CONCRETE); S.quad(at(a, w + 0.04, 0), at(b, w + 0.04, 0), at(b, w, h), at(a, w, h), CONCRETE, ROAD); S.quad(at(b, -w - 0.04, 0), at(a, -w - 0.04, 0), at(a, -w, h), at(b, -w, h), CONCRETE, ROAD);
       S.quad(at(b, w, 0), at(b, -w, 0), at(b, -w, h), at(b, w, h), CONCRETE, ROAD); S.quad(at(a, -w, 0), at(a, w, 0), at(a, w, h), at(a, -w, h), CONCRETE, ROAD);
-      const y = rel(2.3, 0); S.cyl(2.3, 0, y, y + 0.04, 0.12, 0.1, 6, INK, ROAD); S.cyl(2.3, 0, y + 0.04, y + 0.98, 0.043, 0.043, 5, 0xeeece4, ROAD); S.cyl(2.3, 0, y + 0.72, y + 0.84, 0.047, 0.047, 5, 0xb9bcbd, ROAD, false);
+      const y = rel(2.3, 0); S.cyl(2.3, 0, y, y + 0.07, 0.13, 0, 6, INK, ROAD, false); S.cyl(2.3, 0, y, y + 0.98, 0.045, 0.045, 4, 0xeeece4, ROAD); S.idx = L.tiny; S.cyl(2.3, 0, y + 0.72, y + 0.84, 0.05, 0.05, 4, 0xb9bcbd, ROAD, false); S.idx = L.near;
       floor(a, b, -w, w, h); break;
     }
     case THINGS.GREEN: { const e = 0.3, w = 0.75, at = (u: number, o: number) => [u, rel(u, o) + 0.02, o]; S.quad(at(-e, w), at(e, w), at(e, -w), at(-e, -w), BIKES, ROAD); break; }
@@ -105,8 +105,8 @@ export function drawThing(S: Shape, t: number, v: number, id: number, L: Layers,
       if (round) S.cyl(0, 0, top - 0.09, top, 0.46, 0.47, 8, c, 0, false); else S.box(0, top - 0.04, 0, 0.8, 0.08, 0.8, c, 0, 'tb');
       const e = 0.36; S.quad([-e, top - 0.05, e], [e, top - 0.05, e], [e, top - 0.05, -e], [-e, top - 0.05, -e], 0x3d332a);
       // A small evergreen in the middle and lower ones round it: it looks the same all year.
-      S.cyl(0, 0, top - 0.05, top + 0.66, 0.24, 0.02, 6, 0x35492f, 0, false);
-      for (let k = 0; k < 4; k++) { const q = k * 1.571 + 0.6 + id; S.cyl(Math.cos(q) * 0.24, Math.sin(q) * 0.24, top - 0.05, top + 0.2 + 0.06 * (k & 1), 0.15, 0.04, 5, k & 1 ? 0x4a5a38 : 0x3e5233, 0, false); }
+      S.cyl(0, 0, top - 0.05, top + 0.68, 0.24, 0, 6, 0x35492f, 0, false);
+      for (let k = 0; k < 4; k++) { const q = k * 1.571 + 0.6 + id; S.cyl(Math.cos(q) * 0.24, Math.sin(q) * 0.24, top - 0.05, top + 0.24 + 0.06 * (k & 1), 0.16, 0, 5, k & 1 ? 0x4a5a38 : 0x3e5233, 0, false); }
       solid(0, 0, 0.42, 0.6); break;
     }
     case THINGS.GRATE: { // round a tree: a frame and bars, the earth between them
