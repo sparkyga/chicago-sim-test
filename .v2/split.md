@@ -27,7 +27,7 @@ node tests/sim/run.mjs habits near bigpark meet over-wet seats houses hall golfb
 ## Part 5
 
 ```
-node tests/sim/run.mjs over-land plates moo freed lanes benches hawk airraces swing grounds booth oldsaves playgrounds yards meetfishing alleys pastime thirteen seams glassgarden postcards stones bags rush atbat cards fourteen switches guests music rackets deck route comeback wardrobe grid curbs
+node tests/sim/run.mjs over-land plates moo freed lanes benches hawk airraces swing grounds booth oldsaves playgrounds yards meetfishing alleys aprons pastime thirteen seams glassgarden postcards stones bags rush atbat cards fourteen switches guests music rackets deck route comeback wardrobe grid curbs
 ```
 
 # The browser suites in five sets, two at a time
