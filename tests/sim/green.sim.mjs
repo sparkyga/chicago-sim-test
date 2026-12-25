@@ -5,7 +5,7 @@ import { K, PART } from '../../src/world/build/plot';
 import { S } from '../../src/world/build/sprigs';
 import { C } from '../../src/world/classes';
 import { inRing } from '../../src/world/collision';
-import { KINDS, NAMES, wears, BROAD, HERB, ROWS, T } from '../../src/render/species';
+import { KINDS, NAMES, wears, BROAD, HERB, ROWS, T, STATE, crownOf, treeAt } from '../../src/render/species';
 
 const t = suite('green'), s = await boot({ radius: 150, settings: { life: 0 } }), { world: W, player: P } = s, rnd = dice(5);
 const HOMES = [[-1296, -2287], [-1400, -2420], [700, 100], [1180, 430], [-1970, 1526], [-2496, 2067], [1868, 1301], [348, -2434], [-2430, -1880], [500, -418]], GARDENS = [[1652, 898], [-1862, 2046], [437, -152], [640, 1765], [1362, 308]], WILD = [[1318, -585], [1240, -1875], [1800, 210], [-616, -3872]];
@@ -19,7 +19,7 @@ async function visit(x, z) { await s.put(x, z, 0); s.run(0.2); const fresh = [];
 const onRoad = [], onWalk = [], before = [], weights = [], plants = [], wrongPlace = [], underFloor = [], far = new Map();
 let doors = 0, fences = 0, things = 0, sprigs = 0, trees = 0, mixed = 0, alone = 0;
 for (const f of W.fars) { if (!f.trees) continue; const pos = f.trees.getAttribute('tpos').array, dat = f.trees.getAttribute('tdat').array; for (let i = 0; i * 4 < pos.length; i++) { const x = pos[i * 4] + f.x, z = pos[i * 4 + 2] + f.z, k = `${Math.floor(x / 2)},${Math.floor(z / 2)}`; if (!far.has(k)) far.set(k, []); far.get(k).push([x, z, Math.floor(dat[i * 3 + 2])]); } }
-const other = [], out = [], yards = [];
+const other = [], out = [], yards = [], tight = []; let curbside = 0, young = 0, stumps = 0;
 for (const [X, Z] of [...HOMES, ...GARDENS, ...WILD]) {
   for (const [k, c] of await visit(X, Z)) {
     const lot = W.yards.lots.get(k), geo = lot?.geo, M = c.trees, trunks = []; for (let o = 0; o < M.length; o += 16) if (M[o + 5] > 0) trunks.push([c.x0 + M[o + 12], c.z0 + M[o + 14], o / 16]);
@@ -44,6 +44,13 @@ for (const [X, Z] of [...HOMES, ...GARDENS, ...WILD]) {
       const n = g.dat.length / 4; sprigs += n; plants.push([n, k]);
       for (let q = 0; q < n; q += 7) { const x = g.pos[q * 3], z = g.pos[q * 3 + 2], cls = W.classAt(x, z), kind = g.dat[q * 4]; if (cls === C.STREET || cls === C.LAKE && kind !== S.REED || cls === C.BUILDING && kind !== S.POTTED && kind !== S.MOPS && kind !== S.ROSES) wrongPlace.push(`${kind} at ${at(x, z)}`); if (Math.abs(g.pos[q * 3 + 1] - W.surface(x, z).y) > 3 && kind !== S.POTTED) underFloor.push(at(x, z)); }
     }
+    // ------------------------------------------------------ room under the crowns --
+    const lifts = W.grove.lifts(k), lot = W.grove.lots.get(k);
+    trunks.forEach(([x, z, i]) => {
+      const h = M[i * 16 + 5], is = lot.state?.[i] ?? 0, kind = lot.kind[i]; if (kind >= BROAD || is > STATE.YOUNG) { if (is === STATE.STUMP) stumps++; return; }
+      if (is) young++; if (!(treeAt(x, z, h, Math.hypot(M[i * 16], M[i * 16 + 2]), W.green.cls) >> 4)) return;
+      curbside++; const free = crownOf(kind, lifts[i])[0] * h; if (free < Math.min(0.42 * h, h > 11 ? 4 : 2.3) - 0.05) tight.push(`${NAMES[kind]} of ${h.toFixed(1)} m begins at ${free.toFixed(1)} at ${at(x, z)}`);
+    });
     // ----------------------------------------------- near and far of one kind --
     const kinds = W.grove.kinds(k);
     trunks.forEach(([x, z, i]) => { const near = []; for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) near.push(...(far.get(`${Math.floor(x / 2) + a},${Math.floor(z / 2) + b}`) ?? [])); near.sort((p, q) => Math.hypot(p[0] - x, p[1] - z) - Math.hypot(q[0] - x, q[1] - z)); trees++; const f = near[0]; if (!f || Math.hypot(f[0] - x, f[1] - z) > 1.6) { alone++; return; } if (f[2] !== kinds[i]) { mixed++; other.push(`${NAMES[kinds[i]]} is a ${NAMES[f[2]]} from afar at ${at(x, z)}`); } });
@@ -53,6 +60,7 @@ t.ok(onRoad.length < 12, `${things} pieces of yards and gardens stay off streets
 t.ok(onWalk.length < 30, `and off the sidewalks, but for the fences round trees and ${onWalk.length} corners${list([...new Set(onWalk)])}`);
 t.ok(before.length < 6, `nothing stands before ${doors} front doors${list([...new Set(before)])}`);
 t.ok(wrongPlace.length < 4 && !underFloor.length, `${sprigs} small plants grow where plants grow${list([...wrongPlace, ...underFloor.map((q) => `far from the ground at ${q}`)])}`);
+t.ok(curbside > 2000 && tight.length < curbside * 0.01, `the crowns of ${curbside} trees by streets leave room for trucks and people, but for ${tight.length}; ${young} are young, ${stumps} are stumps${list(tight, 3)}`);
 t.ok(mixed / trees < 0.002 && alone / trees < 0.05, `${trees} trees are of the same kind from near and from afar, but for ${mixed}; ${alone} have no far one${list(other, 3)}`);
 
 // ------------------------------------------------------- ways in and out --
