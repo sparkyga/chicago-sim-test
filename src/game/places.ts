@@ -40,10 +40,10 @@ export const PLACES: Place[] = [
   p('athenaeum', 'Athenaeum Center', -1161, 1717, 22, 'The theater St. Alphonsus parish built in 1911.'),
   p('hamlin', 'Hamlin Park', -2446, 1856, 95, 'Ball fields, a pool and tennis courts.'),
   p('rathole', 'The Rat Hole', -2229, 2591, 12, 'A rat-shaped print in the sidewalk. The city took the slab away in 2024.', { alt: 'Chicago Rat Hole Splatatouille' }),
-  p('lathrop', 'Lathrop Homes', -2425, 1162, 70, 'Public housing from 1938, along the river.'),
+  p('lathrop', 'Lathrop Homes', -2425, 1162, 70, 'Public housing from 1938, along the river. The north half is new inside, the south half is next.'),
   // Lincoln Park
   p('alarm', 'The Alarm', 1449, 1806, 20, 'Bronze by John Boyle, 1884.', { alt: 'statue Ottawa' }),
-  p('signal', 'A Signal of Peace', 1542, 1465, 20, 'Cyrus Dallin showed this rider at the 1893 world’s fair.', { alt: 'statue Dallin' }),
+  p('signal', 'A Signal of Peace', 1542, 1465, 20, 'Cyrus Dallin showed this rider at the 1893 world’s fair. Since 2026 a younger one stands across from him.', { alt: 'statue Dallin' }),
   p('diverseyharbor', 'Diversey Harbor', 1354, 1056, 110, 'The harbor inside the park.'),
   p('elks', 'Elks National Memorial', 858, 1369, 45, 'A domed hall for Elks who died in World War I. Dedicated in 1926.', { big: true, alt: 'rotunda dome' }),
   p('goethe', 'Goethe Monument', 944, 1400, 22, 'A bronze giant from 1914 with an eagle on his knee.', { alt: 'statue' }),

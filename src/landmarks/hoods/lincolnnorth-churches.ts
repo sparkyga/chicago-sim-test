@@ -97,13 +97,13 @@ export function second(k: Kit) {
 }
 
 /** Church of Our Saviour, 1889, after photos from Fullerton Parkway: pale rough limestone, a steep gable with a window in three parts, a tower with a slate spire over a round-arched
- *  porch, a red door under a wooden hood, a round corner turret; brick, slate and a band of high windows down the side. */
+ *  porch, a red door under a wooden hood, a round corner turret; brick, slate and a band of high windows down the side. Behind it the Parish Commons. */
 export function saviour(k: Kit) {
   const p = k.at(607.97, -635.7, -Q), D = p.draw, st = 0xcac2b4, cut = 0xd8d1c3, slate = 0x70757a, brick = 0x8e7058, R = M.HEWN, dark = 0x2e3438, red = 0xb01f24, wood = 0x3a2c24;
-  const W = 9.1, L = -42, E = 5, MID = 4.7, HI = 9.8, UP = 11.1, TOP = 16;
+  const W = 9.1, L = -23.4, E = 5, MID = 4.7, HI = 9.8, UP = 11.1, TOP = 16;
   p.box(L / 2 - 0.3, E / 2 - 0.3, 0, -L - 0.6, E + 0.6, W * 2, brick, B, 'tb'); D.box(L / 2, (HI + UP) / 2 - 2, 0, -L - 1.6, UP - HI + 4, MID * 2, 0x55493e, 0, 'tb'); p.block(rect(L, -0.8, -MID, MID), E, UP);
   for (const s of [1, -1]) { const q = [[-0.5, E - 0.2, s * (W + 0.35)], [L, E - 0.2, s * (W + 0.35)], [L, HI, s * MID], [-0.5, HI, s * MID]]; if (s < 0) q.reverse(); D.quad(q[0], q[1], q[2], q[3], slate, M.SHINGLE, true); p.block(rect(L, -0.8, Math.min(s * W, s * MID), Math.max(s * W, s * MID)), E, 7);
-    p.frame(0, 0, s * MID, -s * Q); for (const u of span(s > 0 ? 2 : L + 1, s > 0 ? -L - 1 : -2, 12)) for (const e of [-1, 0, 1]) D.box(0.06, HI + 0.68, u + e * 0.98, 0.12, 1, 0.78, 0x4b5a55, M.WINDOW, 'k'); p.frame(0, 0, s * W, -s * Q); for (const u of span(s > 0 ? 3 : L + 2, s > 0 ? -L - 2 : -3, 7)) { for (const e of [-1.25, 0, 1.25]) { D.box(0.05, 2.75, u + e, 0.1, 2.5, 0.85, dark, M.WINDOW, 'k'); D.box(0.09, 1.42, u + e, 0.2, 0.16, 1.05, cut, 0, 'k'); } } for (const u of span(s > 0 ? 1 : L, s > 0 ? -L : -1, 8)) D.box(0.12, 2.3, u, 0.24, 5, 0.5, brick, B, 'kb'); p.frame(); }
+    p.frame(0, 0, s * MID, -s * Q); for (const u of span(s > 0 ? 2 : L + 1, s > 0 ? -L - 1 : -2, 7)) for (const e of [-1, 0, 1]) D.box(0.06, HI + 0.68, u + e * 0.98, 0.12, 1, 0.78, 0x4b5a55, M.WINDOW, 'k'); p.frame(0, 0, s * W, -s * Q); for (const u of span(s > 0 ? 3 : L + 2, s > 0 ? -L - 2 : -3, 4)) { for (const e of [-1.25, 0, 1.25]) { D.box(0.05, 2.75, u + e, 0.1, 2.5, 0.85, dark, M.WINDOW, 'k'); D.box(0.09, 1.42, u + e, 0.2, 0.16, 1.05, cut, 0, 'k'); } } for (const u of span(s > 0 ? 1 : L, s > 0 ? -L : -1, 5)) D.box(0.12, 2.3, u, 0.24, 5, 0.5, brick, B, 'kb'); p.frame(); }
   roofed(p, [-0.6, 0], [L, 0], MID + 0.4, UP, TOP - 0.5, slate, M.SHINGLE, { wall: brick, wallCode: B, over: 0.2 }); for (const x of [L]) { D.quad([x, E, -W], [x, E, W], [x, HI, MID], [x, HI, -MID], brick, B); }
   // Front gable, one steep line from the shoulders to the cross.
   const F0 = 5.6; D.box(-0.4, F0 / 2 - 0.3, 0, 0.9, F0 + 0.6, W * 2, st, R, 'tb'); p.block(rect(-0.9, 0.05, -W, W), -0.6, F0); pitched(D, [0.05, 0], [-0.85, 0], W, F0, TOP, st, R); for (const s of [1, -1]) { bar(D, [-0.4, F0 - 0.05, s * (W + 0.05)], [-0.4, TOP + 0.15, 0], 0.55, cut, CUT); } D.box(-0.4, TOP + 0.35, 0, 0.5, 0.6, 0.6, cut, CUT); D.box(-0.4, TOP + 1.3, 0, 0.2, 1.5, 0.22, cut); D.box(-0.4, TOP + 1.45, 0, 0.2, 0.22, 1, cut); ring(D, -0.5, TOP + 1.55, 0, 0.26, 0.14, 0, 0.2, cut, 0, { jambs: false });
@@ -120,6 +120,27 @@ export function saviour(k: Kit) {
   for (let i = 0; i < 4; i++) { const a = i * Q; p.frame(tx + Math.cos(a) * h, 0, tz - Math.sin(a) * h, a); for (const z of [-1.2, 0, 1.2]) { lancet(D, 0, 11.4, z, 0.85, 2.6, { trim: cut, ring: 0.2, glass: 0x211f1d, dark: true, lead: 0 }); D.box(0.04, 10, z * 0.6, 0.08, 0.8, 0.4, dark, M.WINDOW, 'k'); } D.box(0.1, 11.1, 0, 0.24, 0.24, h * 2 + 0.2, cut, CUT, 'k'); D.box(0.12, H - 0.15, 0, 0.3, 0.34, h * 2 + 0.3, cut, CUT, 'k'); p.frame(); }
   stage(D, tx, tz, H, H + 1.3, 3.3, 2.5, 8, slate, M.SHINGLE, { turn: Math.PI / 8 }); stage(D, tx, tz, H + 1.3, H + 6.3, 2.5, 0.1, 8, slate, M.SHINGLE, { turn: Math.PI / 8 }); D.cyl(tx, tz, H + 5.9, H + 6.6, 0.32, 0.1, 8, 0x6fa890); cross(D, tx, tz, H + 6.5, 1.3, 0x6fa890, 0, Q);
   for (const a of [1, -1]) for (const b of [1, -1]) { D.cyl(tx + a * (h - 0.1), tz + b * (h - 0.1), 10.8, H + 0.9, 0.42, 0.42, 8, st, CUT, false); D.cyl(tx + a * (h - 0.1), tz + b * (h - 0.1), H + 0.9, H + 1.9, 0.5, 0.03, 8, cut); }
+}
+
+/** The Parish Commons of Our Saviour, blessed in October 2025 where the old parish hall stood: two storeys over a basement, a flat pale roof, the door at the parking lot. Outline from the photo from the air
+ *  of 2025, floors and use from the permit and the parish. No photo of its walls was open to us: brick, windows and canopy are guessed. */
+export function commons(k: Kit) {
+  const RING: XZ[] = [[593.8, -679.6], [593.8, -667], [595.4, -667], [595.4, -659.2], [618.4, -659.2], [618.4, -679.6]], p = k.at(606, -669.4, 0), D = p.draw, r = mine(p, RING), br = 0xa08d79, cut = 0xd3cbbd, dark = 0x33383c, H = 8.7, T = 9.3, F = 4.15;
+  walls(D, r, -0.6, T, br, B); walls(D, [...r].reverse(), H, T, br, B); flat(D, r, H, 0xdcdcd6, CUT); p.block(r, -0.6, T);
+  const pane = (S: Shape, y: number, z: number, w: number, h: number, lit = false) => { sash(S, 0, y, z, w, h, dark, { sill: cut, lit }); S.box(0.06, y + h + 0.1, z, 0.14, 0.2, w + 0.3, cut, CUT, 'k'); };
+  each(p, r, (S, l, i) => {
+    S.box(0.05, T + 0.03, 0, 0.42, 0.14, l + 0.2, cut, CUT); if (i === 1) return; const low = i === 3 ? 6.2 : 0;
+    if (!low) { S.box(0.05, 0.25, 0, 0.12, 1.5, l + 0.08, cut, CUT, 'kb'); S.box(0.05, F + 0.1, 0, 0.12, 0.22, l + 0.06, cut, 0, 'k'); }
+    if (i === 3) return; // the back of the church stands before it
+    const door = i === 4, n = Math.max(1, Math.round((l - (door ? 5.4 : 0)) / 3.4)), a = -l / 2, b = l / 2 - (door ? 5.4 : 0);
+    for (let j = 0; j < n; j++) { const z = a + ((b - a) * (j + 0.5)) / n; pane(S, 1.25, z, 1.7, 2.2, (j + i) % 3 === 0); pane(S, F + 1.05, z, 1.7, 2.45, (j + i) % 2 === 0); }
+    if (!door) return;
+    // Two storeys of glass beside the church, with the stairs behind them, and the door under a thin roof.
+    const z = l / 2 - 2.8; S.box(0.04, 4, z, 0.1, 7.6, 3.9, 0x4b5a63, M.WINDOW, 'kb'); for (const u of [-1.95, -0.65, 0.65, 1.95]) S.box(0.1, 4, z + u, 0.12, 7.7, 0.1, dark, G, 'kb'); for (const y of [2.55, F, 6.2, 7.85]) S.box(0.1, y, z, 0.12, 0.1, 4, dark, G, 'k'); S.box(0.13, 1.25, z - 0.02, 0.05, 2.4, 0.06, 0xc3c8c6, G); S.box(0.75, 2.75, z, 1.5, 0.16, 4.3, dark, G); S.box(0.7, 2.64, z, 0.3, 0.06, 1.2, 0xffe6b0, M.LAMP);
+    p.board(3.6, 0.34, (c, w, h) => { c.clearRect(0, 0, w, h); write(c, 'PARISH COMMONS', w / 2, h / 2, w * 0.96, h * 0.86, '#f0ece2', { weight: 700 }); }, 1.52, 2.76, z, { px: 90, cut: true });
+  });
+  p.frame(); D.box(-3.2, H + 0.95, -0.4, 5.4, 1.9, 3.4, 0xc9c4b9, 0, 'b'); for (const [x, z, w] of [[4.4, 4.6, 2], [6.8, -5, 1.5]]) { D.box(x, H + 0.6, z, w, 1, 1.4, 0x9aa09f, M.CORRUGATED, 'b'); D.cyl(x, z, H + 1.08, H + 1.2, 0.45, 0.45, 10, 0x4a4f52, G); }
+  const q = k.at(618.4, -662, 0, p.y); path(q, 0.05, 2.4, -1.9, 1.9, 0xcbc4b4);
 }
 
 /** St. Bonaventure, after photos from Marshfield Avenue: church below and classrooms above in one house of red brick with cream trim, a square belfry under red tiles at each end of the
