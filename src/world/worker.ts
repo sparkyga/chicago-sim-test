@@ -227,6 +227,7 @@ self.onmessage = async (e: MessageEvent<Job>) => {
       if (j.type === 'near') for (const p of book) if (p.made) (j.hung ??= []).push([p.at[0] - j.at[0] + j.size / 2, p.at[1] - j.at[1] + j.size / 2, 0]); // something made by hand is on them, as on those in hung.ts
     }
     if (j.type === 'near') {
+      Object.assign(a, { at: j.at }); // where its middle is in the world, for the shops
       if (j.clear?.length) { clear(a, j.clear, j.size); clearDecks(a, j.clear, j.size); sow(a, j.clear, j.size); }
       if (j.plant?.length) plant(a, j.plant, j.size);
       if (j.cut?.length) cutDown(a, j.cut, j.size);
