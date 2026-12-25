@@ -10,7 +10,7 @@ import { archWall, bar, column, dice, flatFace, innerFace, lathe, niche, outerFa
 import { CUT, DOOR, drum as pieces, Watched, where } from './eye';
 import { cut, RELIEF, type Cut } from './frieze';
 import { pic, pics, spot } from './inside';
-import { apron, ARC, ARCHES, DEG, ELK, GATE, HALL, IN, NICHES, R, ring, WAY, Y } from './plan';
+import { AIRY, apron, ARC, ARCHES, DEG, ELK, GATE, HALL, IN, NICHES, R, ring, WAY, Y } from './plan';
 import { elk, elkShade, group } from './statues';
 import { CARVED, GRASS, HALL_LIGHT, O, OUTSIDE } from './stone';
 
@@ -428,8 +428,6 @@ function* fences(S: Shape, T: Shape, g: Game) {
     yield;
   }
 }
-/** Small trees of many stems, two in front of the niches and two beside the steps: place, height, half width. One sees through them. */
-export const AIRY = [[14.3, -28.4, 4.6, 3.2], [15.0, 28.0, 4.8, 3.3], [28.0, -16.6, 4.3, 3.0], [28.0, 16.6, 4.2, 3.0]];
 function airy(S: Shape, x: number, y: number, z: number, h: number, r: number, seed: number) {
   const d = dice(seed), at = (a: number, q: number, k: number) => [x + cos(a) * q * r, y + k * h, z + sin(a) * q * r];
   for (let i = 0; i < 8; i++) { const a = (i / 8) * TAU + d() * 0.5, q = 0.55 + 0.3 * d(), t = 0.72 + 0.2 * d(), m = at(a, q * 0.42, 0.4 + 0.08 * d()); S.tube([at(a, 0.03, -0.04), at(a, q * 0.14, 0.18), m, at(a, q, t)], [0.075, 0.055, 0.04, 0.012], 4, 0x5d4c3c, 0, false); for (const e of [-0.55, 0.6]) S.tube([m, at(a + e * 0.6, q * 0.8, t * 0.82), at(a + e, q * 1.1, t * 0.9)], [0.03, 0.02, 0.008], 3, 0x5d4c3c, 0, false); for (const e of [-0.9, -0.2, 0.3, 0.95]) S.beam(at(a, q * 0.8, t * 0.86), at(a + e * 0.5, q * (1.25 - Math.abs(e) * 0.2), t * (0.95 + e * 0.1)), 0.016, 0x5d4c3c); }
