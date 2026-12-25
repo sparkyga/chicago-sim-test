@@ -1,3 +1,4 @@
+import { trouble } from '../core/part';
 import type { Job } from './worker';
 
 type Payload = Job extends infer J ? (J extends { id: number } ? Omit<J, 'id'> : never) : never;
@@ -20,7 +21,8 @@ export class Pool {
 
   private hire() {
     const w = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
-    w.onmessage = (e: MessageEvent<{ id: number; res?: unknown; error?: string }>) => {
+    w.onmessage = (e: MessageEvent<{ id: number; res?: unknown; error?: string; gone?: boolean }>) => {
+      if (e.data.gone) trouble.tell('gone');
       const j = this.waiting.get(e.data.id);
       this.lost = 0;
       if (!j) return;

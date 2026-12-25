@@ -37,5 +37,5 @@ const AT = typeof __PAGES__ === 'undefined' ? null : __PAGES__;
 /** The pages for buildings within `r` metres of a point, to both sides and up and down, or all of them. */
 export async function pages(x = 0, z = 0, r = Infinity): Promise<Page[]> {
   const near = Object.entries(PARTS).filter(([n]) => { const a = AT?.[n]; if (!a) return true; for (let i = 0; i < a.length; i += 2) if (a[i] < x + r && a[i] + 256 > x - r && a[i + 1] < z + r && a[i + 1] + 256 > z - r) return true; return false; });
-  return (await Promise.all(near.map(([, p]) => p.it ?? p.come()))).flat().filter((p) => Math.abs(p.at[0] - x) < r && Math.abs(p.at[1] - z) < r);
+  return (await Promise.all(near.map(([, p]) => p.it ?? p.come().catch((e): Page[] => { if (p.gone) return []; throw e; })))).flat().filter((p) => Math.abs(p.at[0] - x) < r && Math.abs(p.at[1] - z) < r);
 }

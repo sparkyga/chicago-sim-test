@@ -8,6 +8,7 @@ import { ballOf } from './build/mesh';
 import { buildModel } from './build/model';
 import { PLAIN, buildFacades } from './build/facades';
 import { cutCorners, dress, reach, settle } from './build/look';
+import { trouble } from '../core/part';
 import { pages } from './book/shelf';
 import { buildProps, P } from './build/props';
 import { buildCars, buildTrees } from './build/plants';
@@ -213,7 +214,7 @@ self.onmessage = async (e: MessageEvent<Job>) => {
   try {
     if (j.type === 'blocks' || j.type === 'plan') {
       const res = j.type === 'blocks' ? await buildBlocks(j) : buildPlan(await loadPack(j.url), j.lite);
-      (self as unknown as Worker).postMessage({ id: j.id, res }, [...buffers(res, new Set())]);
+      (self as unknown as Worker).postMessage({ id: j.id, res, gone: trouble.is === 'gone' }, [...buffers(res, new Set())]);
       return;
     }
     const p = await loadPack(j.url, j.type === 'near' ? 1 : 4), a = p.a;
@@ -272,7 +273,7 @@ self.onmessage = async (e: MessageEvent<Job>) => {
       }
       res = { boxes: buildFar(p), trees: t, m: p.m };
     }
-    (self as unknown as Worker).postMessage({ id: j.id, res }, [...buffers(res, new Set())]);
+    (self as unknown as Worker).postMessage({ id: j.id, res, gone: trouble.is === 'gone' }, [...buffers(res, new Set())]);
   } catch (err) {
     (self as unknown as Worker).postMessage({ id: j.id, error: String(err instanceof Error ? err.stack : err) });
   }

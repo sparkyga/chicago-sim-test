@@ -29,8 +29,9 @@ export function enter(g: Game, list: Parts) {
     const p = list[n], a = now.near?.parts[n], go = () => slot(i, () => { try { p.it!(g); } catch (e) { console.error(`part ${n}`, e); } });
     if (!a) { go(); return; }
     slot(i, () => { for (const [k, ...q] of a.far) (W[k] as (...q: unknown[]) => void)(...q); });
+    // A file that is gone for good, see core/part.ts, leaves its houses as the rules have them.
     let there = false, way: Promise<void> | null = null;
-    const come = () => (there ? null : (way ??= p.come().then(() => { W.late = there = true; go(); W.late = false; }).catch((e) => { way = null; throw e; })));
+    const come = () => (there ? null : (way ??= p.come().then(() => { W.late = there = true; go(); W.late = false; }).catch((e) => { if (p.gone) { there = true; return; } way = null; throw e; })));
     for (const k of a.at) W.need(k, come);
   });
 }

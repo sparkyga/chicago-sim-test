@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import type { Part } from '../core/part';
+import { wait, type Part } from '../core/part';
 import type { Room, Rooms } from '../render/rooms';
 import type { Solids } from '../world/collision';
 import type { Floors } from '../world/walk';
@@ -28,7 +28,7 @@ export interface Site {
    *  which is what the outside of a building needs: the far view shows a plain box until then. */
   r: number | 'chunk';
   build: () => Built;
-  /** Files of the program it is made from. They come before the ground under it, so `build` finds them there. */
+  /** Files of the program it is made from. They come before the ground under it, so `build` finds them there. If one is gone for good, see core/part.ts, the place is not built. */
   files?: Part<unknown>[];
   /** Only to look at, such as grass: nothing in it stands in anybody's way. */
   soft?: boolean;
@@ -58,13 +58,13 @@ export class Sites {
     return (near > 0 || !this.warming.size) && this.list.every((s) => {
       const b = this.live.get(s.id), u = s.x - x, v = s.z - z, d = Math.sqrt(u * u + v * v);
       if (near && (s.soft || d > near)) return true;
-      return b ? d > NEAR || !b.waits?.() : this.broken.has(s.id) || (s.r === 'chunk' ? !this.world.chunkAt(s.x, s.z) : d >= s.r || !this.world.isReady(s.x, s.z, 30));
+      return b ? d > NEAR || !b.waits?.() : this.broken.has(s.id) || !!s.files?.some((f) => f.gone) || (s.r === 'chunk' ? !this.world.chunkAt(s.x, s.z) : d >= s.r || !this.world.isReady(s.x, s.z, 30));
     });
   }
 
   add(...s: Site[]) {
     this.list.push(...s);
-    for (const { x, z, files } of s) if (files?.length) this.world.needAt(x, z, () => (files.every((f) => f.it) ? null : Promise.all(files.map((f) => f.come()))));
+    for (const { x, z, files } of s) if (files?.length) this.world.needAt(x, z, () => wait(files));
   }
 
   /** `own` is the time for those that never stand still. */
@@ -75,7 +75,7 @@ export class Sites {
       const u = s.x - x, v = s.z - z, d = Math.sqrt(u * u + v * v), b = this.live.get(s.id);
       if (b) {
         if (s.r === 'chunk' ? !this.world.chunkAt(s.x, s.z) : d > s.r + 90) this.drop(s.id); else try { b.update?.(b.always ? own : dt, d); } catch (e) { this.fail(s.id, e); }
-      } else if (this.broken.has(s.id) || !(s.r === 'chunk' ? this.world.chunkAt(s.x, s.z) : d < s.r && this.world.isReady(s.x, s.z, 30))) continue; else if (!t0 || performance.now() - t0 < 12) {
+      } else if (this.broken.has(s.id) || !(s.r === 'chunk' ? this.world.chunkAt(s.x, s.z) : d < s.r && this.world.isReady(s.x, s.z, 30)) || s.files?.some((f) => !f.it)) continue; else if (!t0 || performance.now() - t0 < 12) {
         t0 ||= performance.now();
         let n: Built;
         try { n = s.build(); } catch (e) { this.fail(s.id, e); continue; }

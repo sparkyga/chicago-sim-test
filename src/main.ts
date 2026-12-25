@@ -18,7 +18,7 @@ import { landmarks } from './landmarks';
 import { ahead } from './landmarks/near';
 import { OUTSIDE } from './landmarks/exteriors';
 import { HOODS } from './landmarks/hoods';
-import { outdated } from './core/part';
+import { trouble } from './core/part';
 import { U } from './render/materials';
 import { Stage } from './render/stage';
 import { sunAt, moonAt } from './core/sun';
@@ -150,7 +150,7 @@ async function boot() {
 
     const booth = new Booth(game);
     document.body.append(booth.root);
-    let unseen = 0, started = false, told = false, seen = performance.now(), fps = 0, frames = 0, fpsAt = seen, slow = 0, linkT = 0, old = false, askedAt = -1e9;
+    let unseen = 0, started = false, told = false, seen = performance.now(), fps = 0, frames = 0, fpsAt = seen, slow = 0, linkT = 0;
     const play = () => {
       started = true; input.active = true; hud.showStart(false); input.lock(); audio.start(); audio.hush(false);
       // A press on a controller does not count for browsers when it comes to sound.
@@ -178,6 +178,14 @@ async function boot() {
       if (painted || !tells) { go(); return; }
       stage.renderer.compileAsync(stage.scene, stage.camera).then(go, go);
     };
+    /** While this page was open a newer version has gone online, and what this one has not fetched yet is gone: the city goes on without it, houses instead of what was built by hand. Or a file just does not come. Asked once
+     *  it suits, and again after a while. Leaving the page keeps the place. */
+    let rest = 0;
+    const offer = () => {
+      if (performance.now() < rest || !game.settled || game.act || game.races.on || !game.question.root.hidden || !input.active) return;
+      const [x, z] = [player.x, player.z]; rest = Infinity;
+      void game.ask(trouble.is === 'gone' ? 'There is a new version' : 'A part of the game does not arrive', 'Load the page again? You come back to this spot.', ['Load it now'], 'Later').then((i) => { if (i === 0) location.reload(); else rest = performance.now() + (Math.hypot(player.x - x, player.z - z) > 2 ? 60000 : 900000); });
+    };
     const frame = (dt: number, render: boolean) => {
       input.poll(dt);
       if (booth.on) { pads.shoot(dt); booth.frame(dt); if (render) stage.render(0, stage.camera.position.y - world.surface(player.x, player.z).y); input.endFrame(); return; }
@@ -202,8 +210,8 @@ async function boot() {
         paint(open);
       }
       hud.setPad(input.padded && !input.touch);
-      hud.message(stage.gone && performance.now() - stage.gone > 2500 ? 'The picture is gone: the browser needed the graphics memory. If it does not come back, reload the page. Your progress is kept.' : started && (!game.settled || !world.isReady(player.x, player.z, 20)) ? !world.missing(player.x, player.z) ? 'Loading this block' : navigator.onLine === false ? 'No connection. This block will load as soon as there is one.' : old ? 'There is a newer version of the game. Load the page again to go on here. Your progress is kept.' : `This block is not loading. Still trying. ${hud.how('M opens the map.', 'You can go elsewhere with Map.')}` : null);
-      if (started && performance.now() - askedAt > 30000 && world.missing(player.x, player.z)) { askedAt = performance.now(); void outdated().then((v) => { old ||= v; }); } // the files of an older version are taken away
+      hud.message(stage.gone && performance.now() - stage.gone > 2500 ? 'The picture is gone: the browser needed the graphics memory. If it does not come back, reload the page. Your progress is kept.' : started && (!game.settled || !world.isReady(player.x, player.z, 20)) ? !world.missing(player.x, player.z) ? 'Loading this block' : navigator.onLine === false ? 'No connection. This block will load as soon as there is one.' : `This block is not loading. Still trying. ${hud.how('M opens the map.', 'You can go elsewhere with Map.')}` : null);
+      if (trouble.is && started) offer();
       if (game.question.root.hidden && !game.races.on) hud.tick(dt); // place names wait until a question is answered or a race is over
       store.tick(dt);
       menu.tick(dt);
