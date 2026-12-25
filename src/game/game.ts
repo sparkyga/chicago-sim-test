@@ -52,6 +52,7 @@ import { gridAt } from './grid';
 import { Garage } from './garage';
 import { Locals } from './locals';
 import { Passing } from './passing';
+import { Pastime } from './pastime';
 import { controls } from './pilot';
 import { Paper } from './news';
 import { earned, pick, WALKS } from './looks';
@@ -161,6 +162,8 @@ export class Game {
   /** People who will talk. */
   readonly locals: Locals;
   readonly passing: Passing;
+  /** What the player does who stands. */
+  readonly pastime: Pastime;
   /** Courses, records and ghosts. */
   readonly races: Races;
   /** Who is using a place right now, and what may call for attention. */
@@ -292,7 +295,7 @@ export class Game {
     hud.busy = () => !!this.act?.game || this.races?.on != null;
     this.progress.quiet = () => this.tutorial.running || !!this.act?.game; // news waits until a small game is over
     this.locals = new Locals(this);
-    this.passing = new Passing(this);
+    this.passing = new Passing(this); this.pastime = new Pastime(this);
     this.finder = new Finder(this);
     this.races = new Races(this);
     this.claims = new Claims(this);

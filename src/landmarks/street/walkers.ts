@@ -173,6 +173,9 @@ export class Walkers {
   /** Those who are out for a walk, without the ones who sit and wait. */
   get strolling() { let n = 0; for (const w of this.all) if (!w.stop && !(w.way && w.doing === 'sit')) n++; return n; }
 
+  /** Is there a shop at this place, at most `far` metres away? Shops have their doors at the sidewalk. */
+  shop(x: number, z: number, far = 5) { return this.doors.some((d) => d.out <= 1 && Math.hypot(d.x - x, d.z - z) < far); }
+
   // -------------------------------------------------------- doors, benches --
   /** Look up what there is around the player: front doors and benches. Those who sit stay where they are. */
   survey(x: number, z: number) {
