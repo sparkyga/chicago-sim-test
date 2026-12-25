@@ -81,8 +81,8 @@ export function buildYards(p: Pack, plan: Uint8Array | null, size: number, L: La
 
   /** Every flight of steps: where the door is, which way it looks, how far the steps reach, how high its landing is. Then the doors that lie level with the ground. */
   const ways: number[][] = [];
-  for (let k = 0; k < steps.length; k += STOOP.n) { const [x, z, w, y, h, n, D, T] = steps.slice(k, k + STOOP.n); ways.push([x, z, Math.cos(w), Math.sin(w), D + (n - 1) * T, y + h]); }
-  for (let k = 0; k < exits.length; k += 4) if (exits[k + 3] < 1) ways.push([exits[k], exits[k + 1], Math.cos(exits[k + 2]), Math.sin(exits[k + 2]), 0.3, 0]);
+  for (let k = 0; k < steps.length; k += STOOP.n) { const [x, z, w, y, h, n, D, T, W, turn] = steps.slice(k, k + STOOP.n), c = Math.cos(w), e = Math.sin(w), foot = D + (n - 1) * T; if (!turn) ways.push([x, z, c, e, foot, y + h]); else ways.push([x + c * (foot + 0.55) - e * turn * W * 0.5, z - e * (foot + 0.55) - c * turn * W * 0.5, turn * e, -turn * c, 0.3, 0]); } // along the wall one steps off at its foot, and turns to the street
+  for (let k = 0; k < exits.length; k += 4) if (exits[k + 3] > 0 && exits[k + 3] < 1) ways.push([exits[k], exits[k + 1], Math.cos(exits[k + 2]), Math.sin(exits[k + 2]), 0.3, 0]);
   const nearWays = new Map<number, number[][]>();
   for (const w of ways) for (let j = Math.floor((w[1] - 8) / 8); j <= Math.floor((w[1] + 8) / 8); j++) for (let i = Math.floor((w[0] - 8) / 8); i <= Math.floor((w[0] + 8) / 8); i++) { const k = j * 64 + i, c = nearWays.get(k); if (c) c.push(w); else nearWays.set(k, [w]); }
 

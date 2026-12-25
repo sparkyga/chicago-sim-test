@@ -15,6 +15,7 @@ export function buildTrees(p: Pack, size: number, H: HeightGrid, posts: Posts, s
       if (Math.abs(dx) + Math.abs(dz) > 8) continue;
       const c = Math.cos(steps[k + 2]), s = Math.sin(steps[k + 2]), d = dx * c - dz * s, w = dx * s + dz * c;
       const foot = steps[k + 6] + (steps[k + 5] - 1) * steps[k + 7] + 0.7 + r;
+      if (steps[k + 9]) { if (d > -r && d < foot + 0.6 && Math.abs(w) < steps[k + 8] / 2 + r + 0.7) return [k, w]; continue; } // along the wall
       if (d > 0 && (d < foot && Math.abs(w) < STOOP.width / 2 + r + 0.1 || d < 5.5 && Math.abs(w) < 0.65 + r)) return [k, w]; // the steps, and the walk that leads to them
     }
     return null;
@@ -25,6 +26,7 @@ export function buildTrees(p: Pack, size: number, H: HeightGrid, posts: Posts, s
     let x = tx[i] * q, z = ty[i] * q;
     const h = th[i] * 0.2, r = tr[i] * 0.05, a = ((tx[i] * 13 + ty[i] * 7) % 628) / 100, c = Math.cos(a) * r, s = Math.sin(a) * r, trunk = Math.min(0.42, 0.1 + h * 0.018), way = on(x, z, trunk);
     if (way) { // to one side of the steps, the nearer one first; between two flights side by side there is no room for a tree
+      if (steps[way[0] + 9]) continue; // no room beside it
       const free = (way[1] < 0 ? [-1, 1] : [1, -1]).map((m) => { const g = m * (STOOP.width / 2 + trunk + 0.3) - way[1]; return [x + g * Math.sin(steps[way[0] + 2]), z + g * Math.cos(steps[way[0] + 2])]; }).find(([u, v]) => u > 0 && v > 0 && u < size && v < size && !on(u, v, trunk) && !taken(u, v));
       if (!free) continue;
       [x, z] = free;
