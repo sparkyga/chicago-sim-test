@@ -6,24 +6,15 @@ import { box, SERIF, write, type Kit, type Place } from './kit';
 import { slab } from './monuments';
 import { lectern } from './outdoors';
 import { band, type XZ } from './roofs';
+import { GRANT as AT, HEAD, PATH, STAIR, TILT as TURN, TOP, Y } from './ahead';
 
 /** The Grant Monument, 1891. The lawn behind it lies one storey above the drive, so it is a terrace with a hall of arches on it, and the
  *  footpath from the pond runs through underneath. Everything is rock-faced stone with round bars where edges would be. */
 
 type P3 = [number, number, number];
 const G = M.GLOSS, S = M.STONE, R = M.ROCK, WALL = 0xc4bcaf, LITE = 0xd6cfc2, DIM = 0xb1a99c, DARK = 0x6f675c, IRON = 0x7b5b47;
-/** Place of the monument: +x to the drive in the east. Heights are over 4 m: the path below, the terrace, the top of the walls of the hall. */
-const AT: XZ = [1593.3, 271.4], TURN = 0.308, Y = 4, PATH = 0.05, TOP = 4.95, HEAD = 9.05;
 /** The passage: half its width, where its vault springs, and the plane of its west end. */
 const HALF = 2.45, SPRING = 1.35, WEST = -18.2;
-const out = (x: number, z: number): XZ => [AT[0] + x * Math.cos(TURN) + z * Math.sin(TURN), AT[1] - x * Math.sin(TURN) + z * Math.cos(TURN)];
-/** The stairs on both sides: from here to there along the wall, in metres from the middle of the arch, and their heights. */
-const STAIR = { z0: 6.3, z1: 16.32, y0: 0.35, x: 1.15, w: 2.5 };
-/** For the ground: the way through under the terrace lies level, where the survey only saw the lawn on top, and under the stairs it stays below them. */
-/** Low hawthorns at the ends of the terrace and at its foot: x, z, height and radius of the crown for `world.plant`. */
-export const THORNS = [[1575.9, 284.5, 3, 1.5], [1577.5, 286.5, 3, 1.6], [1571.5, 271.4, 3, 1.5], [1571.6, 268.6, 3, 1.55], [1604, 278.1, 3, 1.5], [1603.7, 280.9, 3, 1.8], [1598, 259.8, 3, 1.5], [1595.8, 257.6, 3, 1.75]] as const;
-export const PASSAGE = { path: [0, 2.2, -2.2].flatMap((z) => { const [a, b] = z ? [-15.5, -1.6] : [-19, 0]; return Array.from({ length: Math.floor(b - a) + 1 }, (_, i) => { const [x, w] = out(a + i, z); return [x, w, Y + PATH + 0.3, 0]; }); }), ring: [[-18.6, -2.7], [1.4, -2.7], [1.4, 2.7], [-18.6, 2.7]].map(([x, z]) => out(x, z)),
-  stairs: [1, -1].map((s) => [0.4, 2].flatMap((x) => Array.from({ length: 11 }, (_, i) => { const t = i / 10, [X, Z] = out(x, s * (STAIR.z0 + (STAIR.z1 - STAIR.z0) * t)); return [X, Z, Y + STAIR.y0 + (TOP - STAIR.y0) * t - 0.12, 0]; }))), flanks: [1, -1].map((s) => [[-0.8, 4.6], [3.4, 4.6], [3.4, 17.6], [-0.8, 17.6]].map(([x, z]) => out(x, s * z))) };
 
 // ---------------------------------------------------------------- stone ----
 /** Round bar of stone. */

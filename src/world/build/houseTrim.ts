@@ -222,6 +222,7 @@ export function houseTrim(a: Pack['a'], size: number, S: Shape, H: HeightGrid, p
           face_(0, h0, l, h0); face_(l, h0, end, h0 / n);
           const ic = wood ? col : iron, r = v - o * 0.05; rail([0.05, h0, r], [l, h0, r], 0.9, ic); rail([l, h0, r], [end, h0 / n, r], 0.9, ic); rail([0.05, h0, -W / 2], [0.05, h0, W / 2], 0.9, ic);
           steps.push(ox, oz, way, y, h0, n, l, T, W, o); pads.push(X, Z, ang, 0, W, Math.min(o * l / 2, o * (l / 2 - end)), Math.max(o * l / 2, o * (l / 2 - end)), y - 0.5, y - 0.2); // the ground under it, for the gardens
+          for (const [d0, d1, e0, e1] of [[0, W, o * (l / 2 - 0.06), o * l / 2], [W - 0.06, W, -o * l / 2, o * l / 2]]) pads.push(X, Z, ang, d0, d1, Math.min(e0, e1), Math.max(e0, e1), y + h0 - 0.1, y + h0 + 0.92); // the railing of the landing holds whoever comes up
         }
         if (!high && !K.beside) { S.at(X, y, Z, ang); if (far > 0.9 || !far) S.box(0.3, 0.06, 0, 0.6, 0.18, 2.1, 0xa39c8d, CONCRETE, 'kb'); }
         doors.push(X, Z, ang, high ? end + 0.75 : K.beside ? 0 : 0.95); // 0: nobody walks straight out. 0.95 at the level of the ground, where shops have 0.9: nobody looks into a home as into a shop window

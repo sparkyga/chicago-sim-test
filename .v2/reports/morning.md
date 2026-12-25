@@ -47,3 +47,17 @@ Listing sites are closed since this morning (terms of use forbid robots). Nothin
 - 279ec218 (racine 1, moves 1, western 1, records): tsc, data, `visit book fronts free yards stoops river` and twelve suites of movement green; `houses` 3/4, six walls beside new houses not yet in `hung.ts`. Ten streets 1,258 k triangles, phone 784 k, draw calls as before. Browser `exteriors neighbors places phone figures ride` green.
 - c16a925d (racine 2): `visit free fronts book stoops` green.
 - 831db32c (faults 1): tsc, data, `visit traffic free gap comeback fronts tennis book grounds stoops stations river riders` green; `houses` 3/4 as before; `hawk` 51/53 once (a stroller or a car in the street of the game; the ring in the picture 83 % of the time, 85 asked), then twice 53/53 on the same commit.
+
+## The end, commit 9bbdf647
+
+The full set ran on f734bf04, beda857d and 9bbdf647. They differ in ladders.bin, ways.bin and one low wall in fences.bin; what depends on them was repeated.
+
+- All 101 browser suites green (`rides` after a low wall of the map across the Lakefront Trail was taken out; it was there before the morning).
+- Headless, red:
+  - `city` 5/6, ours: 5 of 309 front stairs cannot be climbed (3706 N Kenmore, 164 and 166 W Eugenie, 1620 and 1624 N LaSalle), one of them before the morning too. A player sees it; nobody is stuck.
+  - `green` 11/12: something stands before two front doors, 690,179 and 1378,894. The second is one of the stairs above. A player sees it; not looked at whether it is older.
+  - `street` 9/10, another line each time: two people half a metre to a metre over the ground at 1400,-760 beside a seam of the map, not there in the repeat; cars off the ground at 1166,-2054 (older, in the report of the night) and 1969,795.
+  - `passersby`: now and then "they stop for 3 different things" where 4 are asked. Older.
+- `houses` 4/4 with the new list. Whole map searched on foot: nobody is locked in.
+- Ten streets: 1,263 k triangles (1,257 k before the morning), phone 785 k (784 k), draw calls as before.
+- Pages: 11,048 (10,795). Homes on record: 33,475 (17,507). Fences 187 km.

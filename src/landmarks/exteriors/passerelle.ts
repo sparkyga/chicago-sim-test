@@ -1,7 +1,7 @@
 import { M } from '../../game/art';
-import type { Game } from '../../game/game';
 import { C } from '../../world/classes';
 import { box, SERIF, write, type Kit, type Place } from './kit';
+import { PASSERELLE } from './ahead';
 
 /** Lincoln Park Passerelle, the footbridge over DuSable Lake Shore Drive at North Avenue Beach, from 1940. Two welded ribs 187 feet
  *  from pin to pin, a deck that hangs from them over the road, and hairpin ramps and stairs of thin concrete at both ends.
@@ -14,8 +14,6 @@ const STEEL = 0xbccddc, PALE = 0xd9e3ea, IRON = 0x23282c, STONE = 0xd4cab6, SHAD
 const HALF = 28.5, PIN = 5, RISE = 7.62, TOP = 9.3, ARC = 1.83;
 /** Metres between two hangers, middle line of a rib, half the width of the deck, and where the steps and ramps begin. */
 const STEP = 2.54, RIB = 2.08, WIDE = 1.86, END = 33;
-/** Middle of the span, and its heading: +x points at the lake. It stands a step further out than on the map, so that the trail fits under the arch. */
-export const PASSERELLE = { x: 1861.12, z: 516.43, a: 0.3784 };
 
 const rib = (x: number) => PIN + RISE * (1 - (x / HALF) ** 2), thick = (x: number) => 0.41 + 0.29 * Math.min(1, Math.abs(x) / HALF);
 export const deck = (x: number) => TOP - ARC * (x / HALF) ** 2;
@@ -126,10 +124,4 @@ export function passerelle(k: Kit) {
   const x = -36.4, z = 5.75, g = p.under(x, z);
   p.box(x, g + 0.5, z - 0.06, 0.07, 1.2, 0.07, IRON); D.box(x, g + 1.32, z - 0.04, 1.13, 0.7, 0.04, IRON);
   p.board(1.05, 0.62, (c, w, h) => { box(c, 0, 0, w, h, '#2f4a45'); write(c, 'LINCOLN PARK PASSERELLE', w / 2, h * 0.2, w * 0.88, h * 0.15, '#f1e6c4', { font: SERIF, weight: 700 }); ['1940. A museum in New York put it among', 'the best structures in the country.', 'It is still too low for trucks.'].forEach((t, i) => write(c, t, w / 2, h * (0.44 + i * 0.19), w * 0.88, h * 0.115, '#f1e6c4', { font: SERIF, weight: 400 })); }, x, g + 1.32, z, { a: -Math.PI / 2, px: 300 });
-}
-
-/** Trees and furniture that the map has under the bridge and its ramps. */
-export function clearPasserelle(g: Game) {
-  const { x, z, a } = PASSERELLE, c = Math.cos(a), s = Math.sin(a), at = (u: number, v: number): P2 => [x + u * c + v * s, z - u * s + v * c];
-  g.world.clearing([at(-54, -4.5), at(62, -4.5), at(62, 7), at(-54, 7)], { cars: false });
 }

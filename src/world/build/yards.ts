@@ -83,13 +83,13 @@ export function buildYards(p: Pack, plan: Uint8Array | null, size: number, L: La
 
   /** Every flight of steps: where the door is, which way it looks, how far the steps reach, how high its landing is. Then the doors that lie level with the ground. */
   const ways: number[][] = [];
-  for (let k = 0; k < steps.length; k += STOOP.n) { const [x, z, w, y, h, n, D, T, W, turn] = steps.slice(k, k + STOOP.n), c = Math.cos(w), e = Math.sin(w), foot = D + (n - 1) * T; if (!turn) ways.push([x, z, c, e, foot, y + h]); else ways.push([x + c * (foot + 0.55) - e * turn * W * 0.5, z - e * (foot + 0.55) - c * turn * W * 0.5, turn * e, -turn * c, 0.3, 0]); } // along the wall one steps off at its foot, and turns to the street
+  for (let k = 0; k < steps.length; k += STOOP.n) { const [x, z, w, y, h, n, D, T, W, turn] = steps.slice(k, k + STOOP.n), c = Math.cos(w), e = Math.sin(w), foot = D + (n - 1) * T; if (!turn) ways.push([x, z, c, e, foot, y + h]); else ways.push([x + c * (foot + 0.55) - e * turn * W * 0.5, z - e * (foot + 0.55) - c * turn * W * 0.5, turn * e, -turn * c, 0.3, 0], [x + c * foot, z - e * foot, c, e, 0.3, 0, 2.7]); } // along the wall one steps off at its foot, and turns to the street
   for (let k = 0; k < exits.length; k += 4) if (exits[k + 3] > 0 && exits[k + 3] < 1) ways.push([exits[k], exits[k + 1], Math.cos(exits[k + 2]), Math.sin(exits[k + 2]), 0.3, 0]);
   const nearWays = new Map<number, number[][]>();
   for (const w of ways) for (let j = Math.floor((w[1] - 8) / 8); j <= Math.floor((w[1] + 8) / 8); j++) for (let i = Math.floor((w[0] - 8) / 8); i <= Math.floor((w[0] + 8) / 8); i++) { const k = j * 64 + i, c = nearWays.get(k); if (c) c.push(w); else nearWays.set(k, [w]); }
 
   /** The first four numbers of each, for those who ask about all of them. */
-  const W = Float64Array.from({ length: ways.length * 4 }, (_, i) => ways[i >> 2][i & 3]);
+  const W = Float64Array.from(ways.filter((w) => w.length < 7).flatMap((w) => w.slice(0, 4))); // without what only keeps the end of a flight along the wall clear
 
   /** All fences, put up last, see raise(). `set`: one of the map, which has its gates already. */
   const up: { A: [number, number]; B: [number, number]; h: number; kind: number; tone: number; set?: boolean }[] = [];
@@ -140,7 +140,7 @@ export function buildYards(p: Pack, plan: Uint8Array | null, size: number, L: La
   /** Is a thing of radius r in the way of somebody who comes out of any front door? */
   function doorway(x: number, z: number, r: number) {
     const near = nearWays.get(Math.floor(z / 8) * 64 + Math.floor(x / 8)); if (!near) return false;
-    for (let k = 0; k < near.length; k++) { const n = near[k], X = n[0], Z = n[1], c = n[2], s = n[3], foot = n[4], dx = x - X, dz = z - Z; if (dx > 8 || dx < -8 || dz > 8 || dz < -8) continue; const d = dx * c - dz * s, w = Math.abs(dx * s + dz * c); if (d > -0.4 - r && (d < 7 && w < 0.72 + r || d < foot + 0.25 + r * 0.6 && w < STOOP.width / 2 + 0.05 + r * 0.8)) return true; }
+    for (let k = 0; k < near.length; k++) { const n = near[k], X = n[0], Z = n[1], c = n[2], s = n[3], foot = n[4], dx = x - X, dz = z - Z; if (dx > 8 || dx < -8 || dz > 8 || dz < -8) continue; const d = dx * c - dz * s, w = Math.abs(dx * s + dz * c); if (d > -0.4 - r && (d < (n[6] ?? 7) && w < 0.72 + r || d < foot + 0.25 + r * 0.6 && w < STOOP.width / 2 + 0.05 + r * 0.8)) return true; }
     return false;
   }
   /** The parts of a line across the front, u to v, that lead past no door and over no path of the map. `d`: how far out the line runs. */
@@ -177,7 +177,7 @@ export function buildYards(p: Pack, plan: Uint8Array | null, size: number, L: La
     // Where the doors are, and where their steps end. Two that are side by side share a walk.
     interface Door { a: number; b: number; at: number; foot: number; top: number }
     const doors: Door[] = [];
-    for (const n of ways) { const X = n[0], Z = n[1], c = n[2], e = n[3], reach_ = n[4], top = n[5], dx = X - l.x, dz = Z - l.z, d = dx * l.nx + dz * l.nz, t = -dx * l.nz + dz * l.nx; if (c * l.nx - e * l.nz > 0.85 && d > -5 && d < 2.5 && t > l.t0 + 0.2 && t < l.t1 - 0.2) doors.push({ a: t, b: t, at: d, foot: d + reach_, top }); }
+    for (const n of ways) { const X = n[0], Z = n[1], c = n[2], e = n[3], reach_ = n[4], top = n[5], dx = X - l.x, dz = Z - l.z, d = dx * l.nx + dz * l.nz, t = -dx * l.nz + dz * l.nx; if (n.length < 7 && c * l.nx - e * l.nz > 0.85 && d > -5 && d < 2.5 && t > l.t0 + 0.2 && t < l.t1 - 0.2) doors.push({ a: t, b: t, at: d, foot: d + reach_, top }); }
     const open: [Court, number][] = []; for (const c of cts) { const [X, Z] = placeIn(c, size, 0, c.axis), t = -(X - l.x) * l.nz + (Z - l.z) * l.nx; if (!c.shut && c.nx * l.nx + c.nz * l.nz > 0.9 && t > l.t0 + 1 && t < l.t1 - 1) { open.push([c, t]); doors.push({ a: t, b: t, at: 0, foot: 0.1, top: 0 }); } }
     if (!doors.length && court) doors.push({ a: 0, b: 0, at: 0, foot: 0.1, top: 0 });
     doors.sort((p, q) => p.a - q.a);
