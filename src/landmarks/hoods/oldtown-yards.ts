@@ -1,3 +1,4 @@
+import { board } from './nearnorth-kit';
 import type { Game } from '../../game/game';
 import { M } from '../../game/art';
 import { C } from '../../world/classes';
@@ -41,7 +42,8 @@ function bed(k: Kit, c: XZ[], seed: number) {
   for (let i = 0; i < 9; i++) { const u = 0.16 + 0.68 * ((i * 0.37 + seed * 0.21) % 1), v = 0.12 + (0.76 * i) / 8, e = (a: number) => (q[0][a] * (1 - u) + q[1][a] * u) * (1 - v) + (q[3][a] * (1 - u) + q[2][a] * u) * v, r = 0.45 + ((i * 7 + seed) % 4) * 0.12; D.ball(e(0), y + 0.4 + r * 0.6, e(2), r, r * 0.8, r, 6, [0x54723e, 0x6d8c4b, 0x3f5f38][(i + seed) % 3]); }
 }
 function square(k: Kit) {
-  k.cast = 60; bed(k, [[1262.2, 455.3], [1265.1, 452.6], [1269.2, 460.2], [1266.8, 461.8]], 1); bed(k, [[1262.4, 473.5], [1266.7, 471.1], [1269.9, 477.3], [1265.3, 480.1]], 2); bed(k, [[1265.6, 480.7], [1270.2, 477.9], [1273.4, 484.2], [1268.4, 487.4]], 3);
+  k.cast = 60; board(k.at(1259.6, 446.6, 0), 0, 0, 0.35, ['DR. FISHER', 'EARLY LEARNING CENTER'], { w: 2.4, h: 0.95, bg: '#2f5d8a' }); // the city's preschool on the ground floor since 2023
+  bed(k, [[1262.2, 455.3], [1265.1, 452.6], [1269.2, 460.2], [1266.8, 461.8]], 1); bed(k, [[1262.4, 473.5], [1266.7, 471.1], [1269.9, 477.3], [1265.3, 480.1]], 2); bed(k, [[1265.6, 480.7], [1270.2, 477.9], [1273.4, 484.2], [1268.4, 487.4]], 3);
   P.playground(k.at(1260.3, 464.6, Math.atan2(-12.9, 4.6)), { size: 1, seed: 1, w: 13.4, d: 7, ground: 0x7c4a38, tint: [0x4a4f52, 0xe3b53a, 0xe3b53a, 0x7a9a4a] });
   P.ironFence(k, [[1258.4, 456.8], [1261, 455.6], [1267.6, 468.6], [1257.6, 473.6]], { h: 1.1, gates: [[1264.4, 462.2]], gap: 1.8 });
   // The skylight: a drum of concrete with a lid of dark glass, and the wall of the stair beside it.

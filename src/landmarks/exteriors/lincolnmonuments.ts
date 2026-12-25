@@ -1,3 +1,4 @@
+import { floods } from './floods';
 import earcut from 'earcut';
 import { M } from '../../game/art';
 import type { Shape } from '../../world/build/shape';
@@ -100,9 +101,10 @@ function speaker(D: Shape, k: number, c: number, deep: number, light: number) {
   for (const y of [1.31, 1.2, 1.09]) D.ball(0.142 * k, y * k, 0.1 * k, 0.012 * k, 0.012 * k, 0.01 * k, 5, deep);
 }
 
-/** Standing Lincoln, 1887: green bronze on one block of granite, the chair behind him, and a round bench by Stanford White. */
+/** Standing Lincoln, 1887: green bronze on one block of granite, the chair behind him, and a round bench by Stanford White. Restored from April to July 2026 (page of the Park District): the stone is clean and its joints
+ *  are new, the bronze has fresh wax, which makes the green deeper, and new lamps stand at the steps. How deep the green is now is a guess. */
 export function lincoln(k: Kit) {
-  const p = k.at(1638, 818.5, -PI / 2), D = p.draw, rose = 0xb9a598, st = 0xc3b4a6, pale = 0xd2c5b8, B = 0x86a797, BD = 0x5d7d70, BL = 0x9dbbab;
+  const p = k.at(1638, 818.5, -PI / 2), D = p.draw, rose = 0xc0ac9f, st = 0xcabcae, pale = 0xd9cdc0, B = 0x64806f, BD = 0x43594e, BL = 0x819c8b;
   // Two wide steps up to the floor inside the bench.
   p.box(0.6, 0.02, 0, 15.6, 0.3, 17.4, 0xc9c0b1, M.CONCRETE, 'b');
   // Pedestal: a step, the plinth with the name, a band of palmettes that spreads towards the foot, a cord, and the block with its stars.
@@ -114,7 +116,7 @@ export function lincoln(k: Kit) {
   for (let i = 0; i < 6; i++) { const z = -0.7 + i * 0.28; for (let e = 0; e < 5; e++) { const a = PI / 2 + (e / 5) * PI * 2, v = (t: number, r: number) => [0.885 + (r < 0.03 ? 0.012 : 0), 3.04 + Math.sin(t) * r, z + Math.cos(t) * r]; D.quad(v(a, 0.055), v(a + 0.63, 0.022), v(a, 0.001), v(a - 0.63, 0.022), 0x6d5f55); } }
   D.box(0, 3.21, 0, 1.68, 0.09, 1.68, BD); D.box(0, 3.29, 0, 1.6, 0.09, 1.6, B);
   p.block([[-0.9, -0.9], [0.9, -0.9], [0.9, 0.9], [-0.9, 0.9]], 0.9, 3.33);
-  p.board(2.2, 0.24, (c, w, h) => { box(c, 0, 0, w, h, '#b9a598'); write(c, 'THE GIFT OF ELI BATES', w / 2 + 1.5, h / 2 + 1.5, w * 0.94, h * 0.72, '#e8dccf', { font: SERIF, weight: 400 }); write(c, 'THE GIFT OF ELI BATES', w / 2, h / 2, w * 0.94, h * 0.72, '#5d5048', { font: SERIF, weight: 400 }); }, 1.257, 0.74, 0, { px: 130 });
+  p.board(2.2, 0.24, (c, w, h) => { box(c, 0, 0, w, h, '#c0ac9f'); write(c, 'THE GIFT OF ELI BATES', w / 2 + 1.5, h / 2 + 1.5, w * 0.94, h * 0.72, '#e8dccf', { font: SERIF, weight: 400 }); write(c, 'THE GIFT OF ELI BATES', w / 2, h / 2, w * 0.94, h * 0.72, '#5d5048', { font: SERIF, weight: 400 }); }, 1.257, 0.74, 0, { px: 130 });
   p.frame(0.3, 3.33, 0); speaker(D, 1.98, B, BD, BL);
   // The chair he has just left: legs of a lion, a broad back that curls outwards.
   p.frame(-0.42, 3.33, 0);
@@ -146,7 +148,9 @@ export function lincoln(k: Kit) {
   }
   // Clipped yews behind the bench, and a board at the steps.
   for (let i = 1; i < 12; i++) { const a = PI * (0.62 + (0.76 * i) / 12), x = x0 + Math.cos(a) * (R + 1.75), z = Math.sin(a) * (R + 1.75), y = p.under(x, z); D.ball(x, y + 0.42, z, 0.78, 0.62, 0.78, 8, i % 2 ? 0x3f6b35 : 0x4a7a3b, M.FOLIAGE, -0.7, 1); p.post(x, z, 0.6, y - 0.2, y + 0.9); }
-  lectern(p, 8.9, p.under(8.9, -3.4), -3.4, 0, 'ABRAHAM LINCOLN', ['He has just stood up to speak.', 'That was in 1887.']);
+  lectern(p, 8.9, p.under(8.9, -3.4), -3.4, 0, 'ABRAHAM LINCOLN', ['He has just stood up to speak.', 'That was in 1887. Restored in 2026.']);
+  for (const s of [1, -1]) { const x = 5.6, z = s * 3.4, y = p.under(x, z); p.frame(x, Math.max(y, 0.17), z, s > 0 ? Math.PI * 0.82 : -Math.PI * 0.82); D.box(0, 0.1, 0, 0.16, 0.2, 0.3, 0x2b2d2e, 0, 'b'); D.box(0.02, 0.27, 0, 0.18, 0.18, 0.34, 0x2b2d2e, 0); D.box(0.12, 0.28, 0, 0.02, 0.12, 0.28, 0xffe9c4, M.LAMP); p.frame(); }
+  floods(k, p, [{ x: 0.93, y: 2.3, z: 0, w: 1.9, h: 1.9, up: true, c: 0x8a7350 }, { x: 0, y: 2.3, z: 0.93, w: 1.9, h: 1.9, a: -PI / 2, up: true, c: 0x5c4c34 }, { x: 0, y: 2.3, z: -0.93, w: 1.9, h: 1.9, a: PI / 2, up: true, c: 0x5c4c34 }]);
 }
 
 const squares = (c: CanvasRenderingContext2D, W: number, H: number) => { box(c, 0, 0, W, H, '#c9c2b3'); const s = W / 10; for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) box(c, s * (i + 1), s * (j + 1), s, s, (i + j) % 2 ? '#3f3c38' : '#e9e4d8'); };

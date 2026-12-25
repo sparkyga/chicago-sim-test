@@ -70,7 +70,8 @@ export function halstedStore(k: Kit) {
 }
 
 /** Webster Place on Clybourn: a low floor of mauve panels with a glass corner, over it a tall storey of cream panels that is cut off at the tip, windows in dark frames, and
- *  iron pyramids on the corners of the roof; the way into the cinema is on Webster Avenue. */
+ *  iron pyramids on the corners of the roof; the way into the cinema is on Webster Avenue. Since 2025 most of the house is a clinic (permits of 2023 to 2025): its name stands on
+ *  Clybourn Avenue and over the parking lot, with the main entrance and the immediate care below it. The cinema plays on. */
 const PLACE: XZ[] = [[-1298.9, -158.8], [-1266.3, -111.6], [-1276.2, -104.6], [-1270.3, -95.9], [-1263.9, -95.9], [-1263.9, -91], [-1163.5, -91.7], [-1119.5, -92.9], [-1162.6, -134.9], [-1265.2, -134], [-1265.1, -135.5], [-1263.4, -137.3], [-1263.6, -157.8], [-1252, -158], [-1252, -164.3], [-1248.2, -164.2], [-1248.1, -169.2], [-1297.8, -169.1], [-1297.5, -159.8]];
 export function websterPlace(k: Kit) {
   const p = k.at(-1131, -96, 0, 4.5), D0 = p.draw, CREAM = 0xcdbf9c, PILE = 0xb9a988, MAUVE = 0x6b5047, low = mine(p, PLACE), up = mine(p, [...PLACE.slice(0, 7), [-1136.5, -92.4], [-1131.7, -104.8], ...PLACE.slice(8)] as XZ[]), y0 = 5.4, y1 = 13.2;
@@ -81,7 +82,11 @@ export function websterPlace(k: Kit) {
       for (const s of [1, -1]) { win(D, 0.06, 6.6, s * 4.6, 2.2, 3.8, { cols: 3, rows: 4, frame: IRON, trim: PILE, lit: true }); D.box(0.1, 12, s * 4.6, 0.12, 1.5, 1.5, 0x6f6b5e, 0, 'k'); for (const e of [1, -1]) D.beam([0.18, 11.4, s * 4.6 - e * 0.6], [0.18, 12.6, s * 4.6 + e * 0.6], 0.07, IRON); } win(D, 0.06, 6.6, 0, 4.6, 2.6, { cols: 5, rows: 2, frame: IRON, trim: PILE, lit: true }); D.quad([0.75, 9.1, 2.5], [0.75, 9.1, -2.5], [0.06, 9.9, -2.5], [0.06, 9.9, 2.5], 0x2f7a55, M.FABRIC, true);
       p.board(6.2, 0.95, (c, w, h) => { c.clearRect(0, 0, w, h); write(c, 'WEBSTER PLACE', w / 2, h / 2, w * 0.96, h * 0.8, '#2f5a48', { font: 'Georgia, serif', weight: 700 }); }, 0.14, 12.05, 0, { on: true, cut: true });
     } else if (i === 8 || (i === 6 && l > 20)) for (let j = 0; j < (i === 8 ? n : 1); j++) { const z = i === 8 ? l / 2 - (j + 0.5) * w : -l / 2 + w / 2; win(D, 0.06, 6.5, z, w - 1.9, 3.7, { cols: 4, rows: 3, frame: IRON, trim: PILE, lit: j % 2 === 0 }); }
+    if (i === 8 || i === 9) p.board(15, 1.7, (c, w, h) => { box(c, 0, 0, w, h, '#efece2'); write(c, 'ADVOCATE HEALTH CARE', w / 2, h / 2, w * 0.94, h * 0.66, '#4b2a6b', { lit: true, weight: 800 }); }, 0.17, i === 8 ? 11.95 : 9.4, i === 8 ? l / 2 - 26 : l / 2 - 30, { on: true, px: 40, key: 'advocate' });
   });
+  // The clinic's doors toward the parking lot: glass under a flat canopy, and what is behind which.
+  each(p, low, (D, l, i) => { if (i !== 8) return; for (const [z, w, t] of [[l / 2 - 30, 9, 'MAIN ENTRANCE'], [l / 2 - 55, 7, 'IMMEDIATE CARE']] as [number, number, string][]) { D.box(0.05, 1.7, z, 0.12, 4, w, IRON, 0, 'kb'); glaze(D, 0.13, 0.15, 3.3, z - w / 2 + 0.2, z + w / 2 - 0.2, Math.round(w / 1.4), 1, { glass: 0x5d6d72, bar: 0x8b8f90, lit: 1, seed: w }); D.box(1.0, 3.75, z, 2.0, 0.3, w + 0.6, 0xe6e4de, G, 'k');
+    p.board(w - 1, 0.62, (c, W, H) => { box(c, 0, 0, W, H, '#4b2a6b'); write(c, t, W / 2, H / 2, W * 0.9, H * 0.6, '#f4f1f8', { lit: true, font: 'Overpass, Arial, sans-serif', weight: 700 }); }, 0.2, 4.42, z, { on: true, px: 60, key: t }); } });
   // The corner: posts, glass, a band of panels round it.
   each(p, low, (D, l, i) => { if (i === 6 || i === 7) { const s = i === 6 ? 1 : -1, z = (d: number) => s * (-l / 2 + d); D.box(0.1, 4.55, 0, 0.2, 2.3, l, MAUVE, CUT, 'k'); D.box(0.16, 3.4, 0, 0.32, 0.14, l, 0x6e5e5a, 0, 'k'); D.box(0.16, 5.62, 0, 0.4, 0.16, l + 0.2, 0x5a433b, CUT, 'k'); for (let y = 4.1; y < 5.5; y += 0.7) D.quad([0.215, y, l / 2], [0.215, y, -l / 2], [0.215, y + 0.03, -l / 2], [0.215, y + 0.03, l / 2], 0x7d6963);
     for (let j = 0; j < (i === 7 ? 9 : 3); j++) { const a = z(0.6 + j * 6), b = z(5.6 + j * 6); if (i === 7 || j < 2) glaze(D, 0.08, 0.35, 3.3, Math.min(a, b), Math.max(a, b), 4, 2, { glass: 0x5d6d72, bar: IRON, lit: 0.7, seed: j + i }); D.box(0.12, 1.6, z(0.2 + j * 6), 0.24, 3.5, 0.45, IRON, 0, 'k'); } } });
@@ -117,11 +122,14 @@ function loft(k: Kit, ring: XZ[], o: Loft) {
 function upright(p: Place, z: number, y: number, text: string, css: string, ink: string) { const h = text.length * 0.86; p.draw.box(0.95, y, z, 1.1, h, 0.12, parseInt(css.slice(1), 16)); for (const s of [1, -1]) p.board(1.05, h - 0.1, (c, W, H) => { box(c, 0, 0, W, H, css); text.split('').forEach((t, q) => write(c, t, W / 2, (H * (q + 0.55)) / (text.length + 0.1), W * 0.6, (H / text.length) * 0.76, ink, { font: 'Georgia, serif', weight: 700 })); }, 0.95, y, z + s * 0.07, { a: (-s * Math.PI) / 2, key: text }); }
 
 /** The Ludlow, 2032 N Clybourn: works of 1913 where machines for setting type were made, flats and shops since 2024. Red brick, wide windows in fours between piers with
- *  caps of stone, woven brick under the upper row. All walls are drawn after the photographs of the one towards the southeast. */
+ *  caps of stone, woven brick under the upper row. All walls are drawn after the photographs of the one towards the southeast. On the roof of the middle, between the two courts, stand the floor of flats
+ *  and the smaller one of the restaurant that the permit of October 2023 names; where they stand is from the aerial photo of 2025, their dark metal and glass are a guess. */
 const LUDLOW: XZ[] = [[-916.2, 140.9], [-912.5, 163.6], [-845.3, 229.2], [-816.3, 199.8], [-896.9, 121.3]];
 export function ludlow(k: Kit) {
   loft(k, LUDLOW, { brick: 0x8e4a3e, stone: 0xcdc2a8, h: 13.4, rows: [[1, 2.6], [5.3, 2.45], [9.45, 2.45]], bay: 5.1, pier: 1.25, cols: 4, up: 2, caps: true, weave: 0x74392f, base: 0x7b4036, back: [1], doors: { 3: [5, 14], 2: [6] } });
   const p = k.wall(-816.3, 199.8, -896.9, 121.3); upright(p, 55.8, 8.6, 'LUDLOW', '#23312b', '#e6d9b0');
+  const METAL = 0x3f4346, at = (r: XZ[]) => mine(p, r), roof: [XZ[], number, number][] = [[[[-885.6, 176.8], [-863.0, 154.8], [-875.8, 142.3], [-898.6, 165.2]], 13.3, 16.9], [[[-873.4, 162.4], [-866.4, 155.8], [-876.4, 146], [-883.4, 152.6]], 16.9, 20.9]];
+  roof.forEach(([r, y0, y1], f) => { const q = at(r); volume(p, q, y0, y1, METAL, M.CORRUGATED, { parapet: 0.2, roof: 0xd2d0c8 }); each(p, q, (D, l, i) => { const n = Math.max(2, Math.round(l / 3.1)), w = l / n; for (let j = 0; j < n; j++) glaze(D, 0.05, y0 + 0.5, y1 - 0.7, -l / 2 + j * w + 0.35, -l / 2 + (j + 1) * w - 0.35, f ? 3 : 2, 1, { glass: 0x5a6b72, bar: 0x26282a, lit: f ? 0.9 : 0.45, seed: f * 9 + i + j }); D.box(0.15, y1 - 0.15, 0, 0.5, 0.3, l + 0.3, 0x26282a, G, 'k'); }); });
 }
 /** Southport Lofts, 2061 to 2071 N Southport: four storeys of purple brown brick from 1914, timber inside, large steel windows, the door in the blunt corner to the south. */
 const SOUTHPORT: XZ[] = [[-1080.5, -1.7], [-1078.9, 67.1], [-1064.6, 81.2], [-1054.6, 71.4], [-1054.8, 53.7], [-1040.4, 54], [-1040.8, 36.7], [-1064.5, 37], [-1064.8, 28.6], [-1046.3, 28.3], [-1060.3, -2.1]];
