@@ -1,15 +1,17 @@
-// The parts of the program that come when somebody is near (src/landmarks/hoods.ts): every block hears the same from them as if all had been there from the start, whatever order they come in.
-//   NEAR=1 node tests/sim/run.mjs near     writes src/landmarks/hoods/near.json: the blocks each part touches, and what it changes in the distance. Run it when a neighborhood has changed. Until then the build loads that part before the start.
+// The parts of the program that come when somebody is near (src/landmarks/near.ts): every block hears the same from them as if all had been there from the start, whatever order they come in.
+//   NEAR=1 node tests/sim/run.mjs near     writes src/landmarks/near.json: the blocks each part touches, and what it changes in the distance. Run it when a neighborhood has changed. Until then the build loads that part before the start.
 import { boot, dice, suite } from './boot.mjs';
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
-import { now, PARTS } from '../../src/landmarks/hoods';
+import { now } from '../../src/landmarks/near';
+import { OUTSIDE } from '../../src/landmarks/exteriors';
+import { HOODS } from '../../src/landmarks/hoods';
 import { PARTS as SHELF } from '../../src/world/book/shelf';
 import { World } from '../../src/world/world';
 
-const { marks, pages } = await import(`file://${process.env.SIM_ROOT}/tools/near.mjs`), file = `${process.env.SIM_ROOT}/src/landmarks/hoods/near.json`;
+const { marks, pages } = await import(`file://${process.env.SIM_ROOT}/tools/near.mjs`), file = `${process.env.SIM_ROOT}/src/landmarks/near.json`, PARTS = { ...HOODS, ...OUTSIDE };
 /** What the game says about lamps, whose glow lies on the ground of the whole map. */
-let glow = []; { const { lamps } = World.prototype; World.prototype.lamps = function (...q) { if (!this.late) glow.push(JSON.stringify(q)); return lamps.apply(this, q); }; }
+let glow = []; for (const n of ['lamps', 'lamp']) { const f = World.prototype[n]; World.prototype[n] = function (...q) { if (!this.late) glow.push(JSON.stringify(q)); return f.apply(this, q); }; }
 const t = suite('near'), a = await boot({ settings: { life: 0 } }), glowed = glow.join('|'), { man } = a.world, blocks = man.chunks.map(([i, j]) => a.world.key(i, j)), at = (k) => [k % man.nx, Math.floor(k / man.nx)], L = (l) => (l.length ? `: ${l.slice(0, 12).join('; ')}${l.length > 12 ? ` and ${l.length - 12} more` : ''}` : '');
 /** One number for all that a worker hears about a block. */
 const sum = (o, h = createHash('sha1')) => { if (ArrayBuffer.isView(o)) h.update(new Uint8Array(o.buffer, o.byteOffset, o.byteLength)); else if (o && typeof o === 'object') for (const k of Object.keys(o)) { h.update(k); sum(o[k], h); } else h.update(String(o)); return h; };
@@ -19,18 +21,20 @@ const round = (W, k, sites) => { const [i, j] = at(k), x = man.x0 + (i + 0.5) * 
 const say = (s, k) => `${sum(s.world.job(...at(k), 3)).digest('hex')} ${heard(s.world, k)} ${round(s.world, k, s.game.sites.list)}`;
 
 // Every part on its own, on a map nobody has asked anything of.
-const W = a.world, lists = [...W.asked, a.game.sites.list], MINE = ['clearing', 'cut', 'hang', 'noPorch', 'face', 'regrade', 'lower', 'raise', 'level', 'plant', 'float', 'abut', 'onChunk', 'lowerFar', 'lamps', 'surface', 'classAt', 'roughHeight'];
+const W = a.world, lists = [...W.asked, a.game.sites.list], MINE = ['clearing', 'cut', 'hang', 'noPorch', 'face', 'regrade', 'lower', 'raise', 'level', 'plant', 'float', 'abut', 'onChunk', 'lowerFar', 'lamps', 'lamp', 'surface', 'classAt', 'roughHeight'];
+/** What some may do besides: `each` for frames in which somebody is right there, and what these look at. */
+const ALSO = { oakStreet: ['each', 'player'] };
 const alone = {}, first = [], why = [];
 {
   const kept = lists.map((l) => l.splice(0)), none = blocks.map((k) => ['clear', 'cut', 'grade', 'level', 'float', 'face', 'plant'].some((q) => W.job(...at(k), 3)[q].length)); if (none.some(Boolean)) throw new Error('something is asked for that is in no list');
   for (const [n, p] of Object.entries(PARTS)) {
-    const low = [], lamps = [], odd = new Set(), see = (o, ok, own = {}) => new Proxy(o, { get: (q, k) => { if (k in own) return own[k]; if (!ok.includes(k)) odd.add(String(k)); const v = q[k]; return typeof v === 'function' ? v.bind(q) : v; } });
-    p.it(see(a.game, ['world', 'sites'], { world: see(W, MINE, { lowerFar: (...q) => { low.push(q); }, lamps: (...q) => { lamps.push(q); } }) }));
+    const far = [], odd = new Set(), see = (o, ok, own = {}) => new Proxy(o, { get: (q, k) => { if (k in own) return own[k]; if (!ok.includes(k)) odd.add(String(k)); const v = q[k]; return typeof v === 'function' ? v.bind(q) : v; } });
+    p.it(see(a.game, ['world', 'sites', ...(ALSO[n] ?? [])], { world: see(W, MINE, Object.fromEntries(['lowerFar', 'lamps', 'lamp'].map((k) => [k, (...q) => { far.push([k, ...q]); }]))) }));
     const of = blocks.filter((k) => { const j = W.job(...at(k), 3); return ['clear', 'cut', 'grade', 'level', 'float', 'face', 'plant'].some((q) => j[q].length) || j.cap || j.lift || heard(W, k) || round(W, k, a.game.sites.list); });
     const off = a.game.sites.list.filter((s) => !blocks.some((k) => { const [i, j] = at(k); return s.x >= man.x0 + i * man.chunk && s.x < man.x0 + (i + 1) * man.chunk && s.z >= man.z0 + j * man.chunk && s.z < man.z0 + (j + 1) * man.chunk; }));
     if (off.length) odd.add(`${off[0].id} stands on no block`);
     for (const l of lists) l.length = 0;
-    if (odd.size) { first.push(n); why.push(`${n} (${[...odd].join(', ')})`); } else alone[n] = { at: of, low, lamps };
+    if (odd.size) { first.push(n); why.push(`${n} (${[...odd].join(', ')})`); } else alone[n] = { at: of, far };
   }
   lists.forEach((l, q) => l.push(...kept[q]));
 }
@@ -47,7 +51,9 @@ const was = new Map(blocks.map((k) => [k, say(a, k)])), lows = JSON.stringify(W.
 now.near = { x0: man.x0, z0: man.z0, size: man.chunk, nx: man.nx, parts: alone };
 glow = [];
 const b = await boot({ settings: { life: 0 } }), V = b.world, d = dice(Number(process.env.SIM_SEED ?? 1)), some = [...blocks], wrong = [], here = b.game.sites.list.length;
-t.ok(glow.join('|') === glowed && JSON.stringify(V.lows) === lows, 'the distance looks the same before any of them has come');
+// What the guards of the border light is known only from the second game on, so there may be more lamps, but none less.
+const dark = glowed.split('|').filter((q) => !glow.includes(q));
+t.ok(!dark.length && JSON.stringify(V.lows) === lows, `the distance looks the same before any of them has come${L(dark)}`);
 for (let i = some.length - 1; i > 0; i--) { const j = Math.floor(d() * (i + 1)); [some[i], some[j]] = [some[j], some[i]]; }
 let waited = 0;
 for (const k of some) { const w = V.before(k); if (w) { waited++; await w; } if (V.before(k)) wrong.push(`${at(k)} still waits`); else if (say(b, k) !== was.get(k)) wrong.push(`${at(k)}`); }

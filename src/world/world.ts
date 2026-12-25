@@ -478,13 +478,15 @@ export class World {
 
   /** Everything that modules have asked of the map, in the order they did. */
   get asked(): unknown[][] { return [this.clearings, this.cuts, this.pens, this.lows, this.faces, this.grades, this.caps, this.lifts, this.levels, this.saplings, this.rafts, this.onChunk]; }
-  /** Places in the order of registration for `n` modules, some of which come later: what they ask of the map, and add to the lists in `more`, is put where it would stand if all had
-   *  come at once. Where two want something different of the same spot, the order decides. */
-  slots(n: number, ...more: unknown[][]) {
-    const all = [...this.asked, ...more], at = Array.from({ length: n }, () => all.map((l) => l.length));
+  private order: number[][] = [];
+  /** Places in the order of registration for `n` modules, some of which come later: what they ask of the map, and the sites they add to `sites`, is put where it would stand if all had come at once. Where two want
+   *  something different of the same spot, the order decides. */
+  slots(n: number, sites: unknown[]) {
+    const all = [...this.asked, sites], O = this.order, first = O.length;
+    for (let i = 0; i < n; i++) O.push(all.map((l) => l.length));
     return (i: number, enter: () => void) => {
-      const had = all.map((l) => l.length); enter();
-      all.forEach((l, q) => { const own = l.splice(had[q]); l.splice(at[i][q], 0, ...own); for (let j = i + 1; j < n; j++) at[j][q] += own.length; });
+      const had = all.map((l) => l.length), at = O[first + i]; enter();
+      all.forEach((l, q) => { const own = l.splice(had[q]); l.splice(at[q], 0, ...own); for (let j = first + i + 1; j < O.length; j++) O[j][q] += own.length; });
     };
   }
   /** A module that comes late is registering: what it says about the distance has been known since the start. */
@@ -727,6 +729,7 @@ export class World {
 
   /** One more lamp in the light that lies on the ground at night: `level` up to 255 in its middle, gone after `r` metres. Call it while the game starts, before the first picture. */
   lamp(x: number, z: number, r: number, level: number) {
+    if (this.late) return;
     const n = this.man.nx * 64, u = (x - this.man.x0) / 4 - 0.5, v = (z - this.man.z0) / 4 - 0.5, k = r / 4;
     for (let j = Math.max(0, Math.ceil(v - k)); j <= Math.min(n - 1, v + k); j++) for (let i = Math.max(0, Math.ceil(u - k)); i <= Math.min(n - 1, u + k); i++) { const o = (j * n + i) * 4, d = Math.hypot(i - u, j - v) / k; if (d < 1) this.aux[o] = Math.max(this.aux[o], level * (1 - d * d) ** 1.5); }
     if (U.uAux.value) U.uAux.value.needsUpdate = true;

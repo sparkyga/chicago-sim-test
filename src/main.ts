@@ -15,7 +15,9 @@ import { PLACES } from './game/places';
 import { QUESTS } from './game/quests';
 import { front, FRONTS } from './landmarks/exteriors/fronts';
 import { landmarks } from './landmarks';
-import { ahead } from './landmarks/hoods';
+import { ahead } from './landmarks/near';
+import { OUTSIDE } from './landmarks/exteriors';
+import { HOODS } from './landmarks/hoods';
 import { outdated } from './core/part';
 import { U } from './render/materials';
 import { Stage } from './render/stage';
@@ -51,7 +53,7 @@ async function boot() {
     // Where one was last: the city around there comes first, of the map and of the program.
     let from: [number, number] | null = null; try { from = pair(decodeURIComponent(location.hash)); } catch { /* a damaged link is no link */ }
     from ??= store.data.at ? [store.data.at.x, store.data.at.z] : [SPAWN.x, SPAWN.z];
-    const parts = ahead(from[0], from[1], settings.viewRadius); parts.catch(() => {}); // whoever waits for it hears what is wrong
+    const parts = ahead([HOODS, OUTSIDE], from[0], from[1], settings.viewRadius); parts.catch(() => {}); // whoever waits for it hears what is wrong
     const [man, atlas] = await Promise.all([loadManifest(BASE), Atlas.load(BASE)]);
     const world = new World(man, BASE, settings.viewRadius), live = new Live();
     world.split = stage.split;

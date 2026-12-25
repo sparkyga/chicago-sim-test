@@ -6,7 +6,7 @@ const shut: Plugin = { name: 'book', apply: 'build', enforce: 'pre', transform: 
 /** Which files of the program belong to which squares of the map. Only the finished game fetches them one by one, everywhere else all of them are there from the start. */
 const squares = () => {
   const { table, old } = near();
-  if (old.length) console.warn(`These neighborhoods have changed since hoods/near.json was written, so they are loaded before the start: ${old.join(', ')}. NEAR=1 node tests/sim/run.mjs near writes it again.`);
+  if (old.length) console.warn(`These parts have changed since src/landmarks/near.json was written, so they are loaded before the start: ${old.join(', ')}. NEAR=1 node tests/sim/run.mjs near writes it again.`);
   return { __NEAR__: JSON.stringify(table), __PAGES__: JSON.stringify(pages()) };
 };
 export default defineConfig(({ command }) => ({
