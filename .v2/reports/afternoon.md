@@ -29,6 +29,13 @@
 | alleys | a165ba67 | 6,567 poles along 235 km of alleys with wires, transformers, lights, drains, hoops, no parking; new suite `alleys` | triangles +1.3 %, phone +0.7 %; part of the wires is not drawn, a matter of rounding; poles by rule, not by survey |
 | animals 3, done | 2a2f7c71 | dogs keep out of the banks of snow, their people stop when a dog is caught | `dogs` is red about once in ten runs, by a hair (20 cm asked between dog and person) |
 | alleys 2, done | d546f689 | every wire is drawn; ten streets 1,277 k triangles (+1.0 %), phone 789 k (+0.5 %) | one wire hangs 5.0 m over the street at -3,-2725, 4.7 asked for |
+| service 1 | bc62418a | nine vehicles of the city: plow with salt in snow, garbage truck in alleys on weekday mornings, police, fire engine and ambulance on a call every 4 to 8 minutes while others pull over, school bus, mail, tow truck, sweeper; new suite `service` | the road behind a plow gets no clearer, side streets are not plowed, the garbage truck has no crew; the map has a wall over the west walk of Southport at -1177,-3105 (older) |
+| critic-north 1 | 774ea5e0 | sidewalk up to the window before 1,872 shop walls that had lawn or a fence there, guests at tables, entrances on the long side of corner blocks, gates that hung on nothing are gone, the camera no longer goes behind a fence of boards; new suite `aprons` | a trunk between lens and player in 6 of 100 views; after a change of houses or shops run `APRONS=1 … aprons` |
+| alleys 3, done with the road | 8a4012bb | the road over the harbor tunnel stands as long as its pit, a gap in the Drive at LaSalle closed: no more cars in the air | poles and wires in the way of the L, being mended |
+| critic-south 1 | ddeb175a | small bulbs over whole hedges, no two fences in one line, a heap across the walk of Willow Street gone, smaller rose hips | courts across the edge of a block have no walk |
+| service 2, done | a027c4a3 | passers-by look at a siren | |
+| sports 3, animals 4, faults | e47aab84, df27bff8, 66157bf9 | no miss twice in a row; who naps by day wakes and answers; the slot at -1391,-2367 closed, the one at -1033,-3631 needed nothing | |
+| trees 1 | d25b4e00 | crowns begin higher, airy kinds on shopping streets, young trees, stumps, twigs by kind: the floor above the shops is free to 80 % from the other sidewalk, 60 before (Southport 27 to 64) | shadows of airy crowns are full ones; expected numbers of `hawk` for the wind changed after 72 rounds, tolerance as before |
 
 ## Usage
 

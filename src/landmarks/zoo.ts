@@ -202,7 +202,7 @@ class Zoo {
 
   /** It answers. The pig has said moo ever since somebody sat in the barn with their eyes shut. */
   private hail(a: Meeting['animals'][number], kind: KindId) {
-    const moo = kind === 'pig' && this.g.quests.has('moo') && !a.asleep && a.hello < 0; a.greet(this.env, moo); if (moo) talk(this.g, 'The pig', 'Moo.', CAST.pig.voice, [a.x, a.z]);
+    const moo = kind === 'pig' && this.g.quests.has('moo') && !a.sound(this.env) && a.hello < 0; a.greet(this.env, moo); if (moo) talk(this.g, 'The pig', 'Moo.', CAST.pig.voice, [a.x, a.z]);
     this.met(kind);
   }
 

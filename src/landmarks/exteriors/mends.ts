@@ -7,7 +7,7 @@ import type { XZ } from './roofs';
 
 /** Places where the survey or the map is wrong about a street: houses that hang over it or stand in it, a tunnel that eats into it. The check for all of them
  *  is the suite `lanes`, which drives every lane of the traffic. Holes in the ground alone are mended in the data (pipeline/grade_streets.py). */
-const CUT = M.CONCRETE, { abs, max } = Math;
+const CUT = M.CONCRETE, { abs, max, min } = Math;
 
 /** Walkways between two houses: outline, underside, roof. */
 const HANGING: { at: XZ; ring: XZ[]; under: number; top: number }[] = [
@@ -43,6 +43,15 @@ function tunnel(k: Kit) {
   P.done(); L.done(true);
 }
 
+/** Where the bridge of the Drive over LaSalle Drive ends, the slab of the map has a jagged edge, and between its teeth the ground falls toward the walk below. A strip of road closes that from beneath:
+ *  x, z and height, a hand's breadth lower than what lies there. */
+const SEAM = [[1975.6, 788.4, 8.77], [1971.2, 793, 8.88], [1968.6, 796, 8.91], [1966.4, 802, 8.9], [1963.6, 805, 8.83], [1959.6, 808.4, 8.72], [1957, 811, 8.68]], REACH = 1.7;
+function seam(k: Kit) {
+  const P = paving(k), S = SEAM.map(([x, z, y], i) => { const a = SEAM[max(0, i - 1)], b = SEAM[min(SEAM.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]), u = ((b[1] - a[1]) / l) * REACH, v = (-(b[0] - a[0]) / l) * REACH; return [[x + u, y, z + v], [x - u, y, z - v]]; });
+  for (let i = 0; i + 1 < S.length; i++) { const Q = [S[i][0], S[i][1], S[i + 1][1], S[i + 1][0]] as const; P.quad(Q[0], Q[1], Q[2], Q[3], C.HIGHWAY); k.floors.quad(Q[0], Q[1], Q[2], Q[3], 0.3, C.HIGHWAY); }
+  P.done();
+}
+
 /** Legs under the walkway over Division Street, on both sidewalks. */
 function legs(k: Kit) { const p = k.at(-3012.6, 1888, 0, 0), y = 11.4; for (const [o, d] of [[-16.6, 1.4], [16.6, 1.4]]) for (const s of [-3.6, 3.6]) { const g = p.under(s, o); p.box(s, (g - 0.4 + y) / 2, o, 0.9, y - g + 0.4, d, 0xb0a594, CUT); } }
 
@@ -52,8 +61,19 @@ const MOUND = { a: [-867.5, 2256], b: [-855.5, 2292], half: 5, y: -0.12 };
 /** A heap in the survey, as high as a table and right across the north sidewalk of Willow Street: from z to z how high the lawn beside it is. */
 const HEAP = { x: -2400, half: 6, z: [676, 678, 680, 682, 684, 686], y: [7.4, 7.2, 6.85, 6.15, 5.74, 5.6] };
 
+/** Slots between two houses that are narrower than a person and in which somebody who stepped off a roof was caught halfway: a lid a little under the lower roof. Corners in the walls of the houses, from, to. */
+const SLOTS: { ring: XZ[]; y0: number; top: number }[] = [
+  { ring: [[-1391.25, -2378.6], [-1390.5, -2378.6], [-1390.1, -2358.9], [-1391, -2358.9]], y0: 6, top: 15.1 }, // beside the new house south of School Street, west of Greenview Avenue
+];
+const lid = ({ ring, y0, top }: (typeof SLOTS)[number]) => (k: Kit) => {
+  const x = ring.reduce((n, q) => n + q[0], 0) / 4, z = ring.reduce((n, q) => n + q[1], 0) / 4, p = k.at(x, z, 0, 0), r = ring.map(([a, b]): XZ => [a - x, b - z]), v = r.map(([a, b]) => [a, top, b]), w = r.map(([a, b]) => p.world(a, top, b));
+  p.draw.quad(v[2], v[1], v[0], v[3], 0x6f6c66, CUT, true); p.block(r, y0, top); p.floors.quad(w[0], w[1], w[2], w[3], 0.2, 6);
+};
+
 export function mends(g: Game) {
   const W = g.world;
+  for (const { ring } of SLOTS) W.clearing(ring, { furniture: false, cars: false }); // a tree of the map stands in it
+  SLOTS.forEach((q, i) => group(g, `slot${i}`, (q.ring[0][0] + q.ring[2][0]) / 2, (q.ring[0][1] + q.ring[2][1]) / 2, 'chunk', lid(q)));
   for (const { at, ring, under, top } of HANGING) { W.hang(at[0], at[1], under, top); W.clearing(ring, { trees: false, furniture: false, cars: false, doors: true }); }
   group(g, 'walkway', -3012.6, 1888, 'chunk', legs);
   W.cut(-1475.3, 352.3); W.cut(-2125, 1259.7); // the lift to the platform at Clybourn stands on the map in the middle of Ashland Avenue, the signal box over the tracks at Damen on Honore Street
@@ -64,7 +84,8 @@ export function mends(g: Game) {
   const back = (s: number, a: number): XZ => { const { u, v } = TUNNEL; return [x + u[0] * s + v[0] * a, z + u[1] * s + v[1] * a]; };
   W.level([back(r0 - 1.5, -28), back(r1 + 1.5, -28), back(r1 + 1.5, 28), back(r0 - 1.5, 28)], [...back(0, -28), ...back(0, 28)], [[0, 6], [14, 6.1], [42, 6.1], [56, 6]]);
   W.lamp(x, z, 9, 90);
-  group(g, 'harbortunnel', x, z, 'chunk', tunnel);
+  group(g, 'harbortunnel', x, z, 'chunk', tunnel).also = [[x, z - 20]]; // the border of two blocks runs across it: without the road over it one would look into a pit from afar
+  group(g, 'lasalleseam', 1968, 796, 'chunk', seam);
   { const { a: [x0, z0], b: [x1, z1], half: h, y } = MOUND, l = Math.hypot(x1 - x0, z1 - z0); W.lower([x0 - 8, z0, x1 + 8, z1], (a, b) => (abs((a - x0) * (z1 - z0) - (b - z0) * (x1 - x0)) / l < h ? y : 1e3)); }
   { const { x, half: h, z, y } = HEAP; W.clearing([[x - h, z[0]], [x + h, z[0]], [x + h, z[5]], [x - h, z[5]]], { trees: false, furniture: false, cars: false, plants: false, banks: true }); W.lower([x - h, z[0], x + h, z[5]], (_, b) => { const i = Math.min(4, Math.max(0, Math.floor((b - z[0]) / 2))); return y[i] + ((y[i + 1] - y[i]) * (b - z[i])) / 2; }); }
 }
