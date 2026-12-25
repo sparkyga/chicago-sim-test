@@ -90,9 +90,9 @@ export const PLACES: Place[] = [
   p('archbishop', 'Archbishop’s House', 1795, -1009, 24, 'From 1885. Count the chimneys: there are 19.', { alt: 'cardinal residence chimneys' }),
   p('surgical', 'Museum of Surgical Science', 1913, -1093, 22, 'Bone saws in a lakefront mansion from 1917.', { alt: 'international' }),
   p('charnley', 'Charnley-Persky House', 1863, -1368, 18, 'Louis Sullivan and a young Frank Lloyd Wright, 1892.', { alt: 'Wright Sullivan' }),
-  p('ambassador', 'The Ambassador', 1799, -1556, 20, 'The Pump Room opened here in 1938. Booth One was the booth to get.', { alt: 'Pump Room hotel' }),
+  p('ambassador', 'The Ambassador', 1799, -1556, 20, 'The Pump Room served stars here from 1938 to 2017. Booth One was the booth to get.', { alt: 'Pump Room hotel' }),
   p('oakbeach', 'Oak Street Beach', 2250, -1891, 75, 'Sand at the foot of the high-rises.', { alt: 'beach' }),
-  p('esquire', 'The Esquire', 1993, -2106, 25, 'A streamlined movie house from 1938, now shops.', { alt: 'theater' }),
+  p('esquire', 'The Esquire', 1993, -2106, 25, 'A movie house from 1938, now shops and a restaurant. The upright sign stayed when the marquee came down in 2011.', { alt: 'theater' }),
   // Wicker Park, Bucktown and west
   p('trail606', 'The 606', -2287, -656, 60, 'A freight line that became a park in the air. 2.7 miles long.', { alt: 'Bloomingdale Trail' }),
   p('walsh', 'Walsh Park', -1531, -700, 55, 'The east end of The 606. Playground and dog park.'),

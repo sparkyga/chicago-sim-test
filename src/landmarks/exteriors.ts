@@ -295,8 +295,8 @@ export function exteriors(g: Game) {
   group(g, 'charnley', 1864, 1370, 'chunk', charnley);
   g.world.cut(1799, 1549, 48.8); // to the shoulders; the block above them is drawn, near and far
   group(g, 'ambassador', 1780, 1549, 180, GC.ambassador);
-  g.world.cut(1992, 2105, 21.1); // the height of the front in 1938, as measured from a photo: what stands there now is higher
-  group(g, 'esquire', 1993, 2121, 210, esquire);
+  g.world.cut(1992, 2105); // drawn whole: the upper floors stand back since the cinema was gutted in 2011
+  group(g, 'esquire', 1993, 2121, 'chunk', esquire);
   // The Latin School between Clark Street and Dearborn. The survey took the edges of its roofs and the lamp posts at the crossing for tall trees.
   for (const [x, z] of [[1556.7, 1026.9], [1608.2, 1010.9]]) clear(g, x, z, 4, { trees: false, furniture: false, buildings: true });
   for (const [x, z] of [[1574.8, 1000.1], [1563.8, 991.7], [1534.1, 1038.8], [1534.1, 1032.8], [1607.8, 984.2], [1533.6, 1002.7], [1533.6, 996.7], [1531.5, 985.5], [1529.5, 988.5], [1537.8, 973.7], [1526.5, 965.5]]) clear(g, x, z, 1, { furniture: false });
