@@ -20,9 +20,9 @@
 
 ## Not done
 
-- New houses without a page (2050 N Clark, 1944 N Sedgwick, 2347 N Cleveland, 1720 and 1909 to 1955 N Dayton, 1843 to 1851 N Fremont): no open photo looked for.
+- New houses without a page (2050 N Clark, 1944 N Sedgwick, 2347 N Cleveland, 1720 and 1909 to 1955 N Dayton, 1843 to 1851 N Fremont): the open street pictures (`street`) cover none of them, so no pages.
 - 1524 N Dearborn, 1925 N Fremont, 1118 W Patterson, 1210 N State: the survey of 2022 is 3 to 8 m higher. Not clear enough on the photo of 2025, or a court of the game stands on the roof.
-- The 13 houses have the rules' fronts, but for 2030 N Clark and Webster Avenue. The page of 2228 W Belmont is deleted: it spoke of the shop that was torn down in 2021.
+- The 13 houses have the rules' fronts, but for 2030 N Clark and Webster Avenue. 2246 and 1636 N Western have a shop on the ground floor, as their permits say; what it sells is a guess. The rules give 2246 round arches, which a house of 2020 should not have: told to `records`. The page of 2228 W Belmont is deleted: it spoke of the shop that was torn down in 2021.
 
 ## Sources
 
@@ -32,7 +32,7 @@
 
 ## For the end
 
-- `houses.bin` is made again here; make it once more after merging (`build_houses.py`). `hung.ts` has one new line, 1165 N Clark.
+- `houses.bin` is made again here; make it once more after merging (`build_houses.py`). `hung.ts` has one new line, 1165 N Clark. After the merge of 14:20 `houses` misses six more spots, all of `racine` and `western` (`ra-…`, `wt-…`): run it once with `HUNG=1`.
 - `renew.py` needs `pip install opencv-python-headless` on these machines.
 
 ## Lines for LOG.md
