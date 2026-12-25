@@ -34,6 +34,11 @@ New houses have a grid of dark metal down to the ground, piers of brick, letters
 - The program for shops takes 4.6 instead of 3.9 seconds to compile in the software renderer here, the one for phones no longer than before (three runs each, while suites ran).
 - The picture of names has 32 rows instead of 25: 4 MB instead of 3.2 on the graphics chip, phones too.
 
+## Suites
+
+- On the merge with the common branch at b9a2f82a: `fronts` 9/9, `free` 12/12, `near` 8/8, `houses` 4/4, `visit` 12/12, `book` 8/8 (three new checks), data 17/17, `gpu` 3/3 (browser).
+- On the merge after it, with civic, cars and winter in it: tsc, `book` 8/8, `fronts` 9/9, all shaders compile. `houses`, `free` and `visit` were not repeated there. No other browser suite was run.
+
 ## Weak
 
 - Which front stands where is a lot, not a photo. Pages do not say anything about the shop front, so houses with a page got one by lot as well.
