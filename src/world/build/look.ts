@@ -356,10 +356,25 @@ const RISES = { old: ['34556667778999bc', '112333445667789b'], twenties: ['12467
 /** Which of them a house follows. New ones of glass and panels stay low, and so do those of the fifties. */
 const risesOf = (st: number, era: number) => (st === STYLE.GREYSTONE ? RISES.grey : st === STYLE.FRAME ? (era < 1935 ? RISES.wood : null) : st === STYLE.COURTYARD ? (era <= 1945 ? RISES.court : null) : st === STYLE.BRICK ? (era < 1903 ? RISES.old : era < 1935 ? RISES.twenties : era >= 1980 ? RISES.late : null) : null);
 
+/** The map gives a house one front door wall. A block of flats on a corner has a stair for every few flats, and so entrances on its long side as well, a dozen metres and more apart. */
+function roundCorner(a: Pack['a']) {
+  const { bp0, pr0, rv0, vxy, vf, bstyle, bflag, proof } = a;
+  for (let b = 0; b < (bstyle?.length ?? 0); b++) {
+    if (bstyle[b] !== STYLE.COURTYARD || bflag[b] & 21 || proof[bp0[b]] >= 0) continue; // shops, what a module draws or has hung something on, and pitched roofs stay as they are
+    const s = rv0[pr0[bp0[b]]], e = rv0[pr0[bp0[b]] + 1]; let p: Page | null | undefined;
+    for (let i = s; i < e; i++) {
+      if ((vf[i] & 15) !== 2) continue; const j = i + 1 < e ? i + 1 : s; if (Math.hypot(vxy[j * 2] - vxy[i * 2], vxy[j * 2 + 1] - vxy[i * 2 + 1]) < 2000) continue;
+      if (p === undefined) p = pageOf(a, b); if (p?.door !== undefined || p?.porch && p.porch !== 'none' || lookOf(a, b).era > 1945) break;
+      vf[i] |= 4;
+    }
+  }
+}
+
 /** Measure the ground before every front door, in decimetres. Houses at the edge of the sidewalk have their door at its level, and steps end before it. */
 export function settle(a: Pack['a'], size: number) {
   const n = a.bstyle?.length ?? 0, yard = new Uint8Array(n).fill(255), { bp0, pr0, rv0, vxy, vf } = a, cls = a.cls as Uint8Array | undefined, c = size / 2;
   a.byard = yard;
+  roundCorner(a);
   if (cls) {
     // Which houses reach into a square of 8 m: another one before the door takes the room as a sidewalk does, see `taken` in houseTrim.ts.
     const N = Math.ceil(size / 8), near: Float32Array[][] = [];

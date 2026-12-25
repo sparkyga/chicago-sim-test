@@ -1,6 +1,7 @@
 import { inRing } from './collision';
 import { loadPack, type Pack } from './format';
 import { HeightGrid, buildGround, docked, type Level } from './build/ground';
+import { pave } from './build/apron';
 import { buildBlocks, buildPlan, type BlockJob, type PlanJob } from './build/beyond';
 import { C, isWater, RAISE } from './classes';
 import { buildFar } from './build/buildings';
@@ -254,7 +255,7 @@ self.onmessage = async (e: MessageEvent<Job>) => {
       for (const [x, z, yaw] of j.face ?? []) for (let i = 0; i < (a.pt?.length ?? 0); i++) if (a.pt[i] === P.BENCH && Math.hypot((a.px[i] * j.size) / 65535 - x, (a.py[i] * j.size) / 65535 - z) < 1.2) a.pa[i] = Math.round(((yaw + Math.PI / 2) / Math.PI) * 128) & 255;
       if (j.land?.length) land(a, j.land, j.size);
       flush(a, j.size);
-      if (a.bstyle) { cutCorners(a); settle(a, j.size); Object.assign(a, { made: (j.clear ?? []).filter((c) => c.what & ~(20 | ROOFS)).map((c) => c.ring) }); } // the places made by hand, for back porches
+      if (a.bstyle) { cutCorners(a); settle(a, j.size); pave(a, j.size); Object.assign(a, { made: (j.clear ?? []).filter((c) => c.what & ~(20 | ROOFS)).map((c) => c.ring) }); } // the places made by hand, for back porches
       if (j.float?.length) lower(a, j.float);
       const docks = j.float?.length && a.cls ? docked(j.float) : undefined;
       const base = ((j.want ?? WANT.ALL) & WANT.BASE) > 0, t0 = performance.now(), H = docks ? new Stand(a.hgt as Int16Array, a.cls as Uint8Array, docks) : new HeightGrid(a.hgt as Int16Array), posts: number[] = [], steps: number[] = [], doors: number[] = [], pads: number[] = [];
