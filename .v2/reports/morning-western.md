@@ -6,6 +6,7 @@ New files: `src/world/book/western.ts` (pages), `src/landmarks/hoods/western.ts`
 |---|---|---|---|---|
 | Irving Park Road, lake to a block past Western, both sides | 251 | 30 | 158 | printing house with its slate pyramid (1745), burgundy wall of the lofts (1733), storage house (1650), factory tower at the railroad, stone corner with a cone at Lincoln, bays and arches of 1410, 1420 and 1432, half-timbered gables of 2343, Rizal Center, skylights at Oakley |
 | Western Avenue, the trail to the Blue Line, both sides | 13 | 10 | 12, two of them by hand only | the stepped house beside the trail, 1836, 1842, the gable of 1848, the corner of 1845 |
+| Western Avenue, west side of the 1700 block | 5 | 1 | 4 | the bays and balconies of 1744 |
 | Western Avenue, rest | | | 1 (shops at Addison) | |
 | Elston Avenue | 149 | 18 | 20 | |
 | Addison and Belmont west of Ashland | | | 0 | |
@@ -28,6 +29,11 @@ New files: `src/world/book/western.ts` (pages), `src/landmarks/hoods/western.ts`
 - The drive of 2017 looks ahead, not sideways: windows and doors of narrow houses are read at a slant. Doors may be on the wrong side.
 - 2053 and 2139 W Irving Park have permits to be torn down (October and December 2026). They stand here.
 - The painted wall at 1848 N Western has a pattern of ours. The door of the lofts at 1733 is where the rules put it.
+
+## Suites
+
+`book` 5/5, `fronts` 9/9, `free` 12/12, `visit` 12/12, tsc. `houses` 3/4: nine spots are not in `hung.ts`, eight of them from the scenery at the edge of the map (edge:69 and edge:72, 1600 to 1612, 1558 and 1428 W Irving Park, whose walls have another height now) and one beside the arch of 1410 (`wt-bays`). `HUNG=1 node tests/sim/run.mjs houses` adds them. Without these pages the suite is 4/4.
+Cost with the near radius of a phone, four views on Irving Park Road and Western Avenue: 658,000 triangles before and after, 1 to 7 draw calls more.
 
 ## For LOG.md
 

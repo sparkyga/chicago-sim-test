@@ -146,6 +146,9 @@ const irving: Page[] = [
 /** Western Avenue. After photographs along the 1800 block of April 2023 and December 2026 (Wikimedia Commons), drawn by hand in hoods/western-avenue.ts where a page is not enough. */
 const avenue: Page[] = [
   { at: [-3126, 514.3], what: '1848 N Western, 2005: a narrow house of three floors, plain grey side walls, a gable of red brick with pale bands on the street', ...FLATS, floors: 3, high: 10.6, wall: 0x8a4a3e, side: 0x9a9993, frame: 'white', win: 'pair', head: 'none', made: true },
+  { at: [-3126.9, 759.6], what: '1730 N Western: four floors of cream and rust red panels, dark windows, seen from afar', ...NEW, floors: 4, wall: 0xcfc6b4, side: 0xb9ab97, shop: true, win: 'triple' },
+  { at: [-3126.6, 785.2], what: '1722 N Western, 2006: four floors, rust red with cream, dark windows, seen from afar', ...NEW, floors: 4, wall: 0x9a5442, side: 0xb9ab97, shop: true, win: 'triple' },
+  { at: [-3124.5, 838.9], what: '1700 N Western, corner of Wabansia, 2020: five floors of dark grey brown brick with bands of pale concrete, wide windows', ...NEW, floors: 5, wall: 0x5c5650, side: 0x5c5650, round: true, trim: 'grey', shop: true, win: 'triple', marks: ['belt'] },
   { at: [-3076, 464], what: '1893 N Winnebago, the corner at Milwaukee Avenue: three floors of yellow brown brick, a restaurant', ...SHOP, floors: 3, wall: 0xb08f62, side: 0xb08f62, win: 'pair', head: 'arch', edge: 'corbel', sells: 'restaurant' },
   { at: [-3135.3, -3003.7], what: 'Shops at the corner of Addison, 3601 N Western, on a photograph of 2013 (Wikimedia Commons): one floor of cream plaster, a small gable over the middle, parking before them', ...SHOP, wall: 0xd8ccb0, side: 0xc9bfa6, trim: 'cream', win: 'wide', head: 'none', top: 'gable' },
 ];

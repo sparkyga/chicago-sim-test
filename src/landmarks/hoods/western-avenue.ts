@@ -59,6 +59,7 @@ const TRAIL: XZ[] = [[-3136.3, 623.4], [-3135.6, 660.5], [-3112.6, 660.2], [-311
 function steps(k: Kit) {
   const brick = 0xd2c8ae, pale = 0x99a4ae, dark = 0x3a4048, y0 = k.ground(-3108, 642), high = 15.6, low = 12.2, X = 1.65;
   mass(k, TRAIL, y0, high, brick, (S, l, i, p) => {
+    if (i === 3) { sheet(S, 0.03, -0.3, high - 0.1, -l / 2 + 0.1, l / 2 - 3.2, 0x44474d, BR); return; } // the wall toward Moffat is dark and blank behind the first bay
     if (i !== 2) { for (const y of [4.9, 8.1, 11.3]) for (let z = -l / 2 + 3; z < l / 2 - 2; z += 4.4) glass(S, z, i === 1 ? 2.4 : 1.5, y, 1.8, i === 1 ? 3 : 2); return; }
     const n = 8, u = l / n, T = p.thin; for (let j = 0; j <= n; j++) { const up = j === 0 || j === n ? low : high; S.box(X / 2 + 0.15, up / 2 - 0.3, l / 2 - j * u, X + 0.3, up + 0.6, 0.46, brick, BR, 'b'); S.box(X / 2 + 0.15, up + 0.05, l / 2 - j * u, X + 0.36, 0.1, 0.52, 0x3f4144, 0); } p.block([[0, l / 2], [0, -l / 2], [X, -l / 2], [X, l / 2]], -0.4, low);
     for (let j = 0; j < n; j++) {
@@ -70,6 +71,18 @@ function steps(k: Kit) {
     }
     p.board(6.4, 0.95, (c, W, h) => { c.fillStyle = '#e9e4da'; c.fillRect(0, 0, W, h); write(c, 'CHILD CARE', W / 2, h / 2, W * 0.86, h * 0.62, '#4a4640', { weight: 700 }); }, X + 0.2, 3.3, l / 2 - u * 1.0, { px: 48 });
   }, { low: 0.7, roof: 0xd9d7d0 }); const q = k.at(-3125, 642, 0, y0); for (const z of [-11, 0, 11]) q.box(-3, high + 0.6, z, 4, 2.4, 4, 0x8a8d90, 0, 'b');
+}
+
+/** 1744, south of the trail: six floors and sixty-five metres of pale metal bays, windows in threes, orange panels beside the lower ones, and between the bays dark recesses with white balconies; the north end in tan and blue. */
+function trailhead(k: Kit) {
+  const q = k.wall(-3110.82, 746.44, -3111.9, 681.2, 6.57), S = q.draw, T = q.thin, l = 65.2, n = 7, u = l / n, F = [4.9, 7.95, 11.0, 14.05, 17.1], pale = 0xc3cad0;
+  for (let j = 0; j < n; j++) {
+    const z = l / 2 - (j + 0.5) * u, b = z + 1.9, r = z - 2.75, top = j % 2 ? 20.9 : 20.2; S.box(0.4, (4.3 + top) / 2, b, 0.8, top - 4.3, 5.4, pale, 0, 'b'); S.box(0.4, top + 0.05, b, 0.86, 0.1, 5.46, 0x7d858b, 0); sheet(S, 0.05, 4.3, 19.9, r - 1.95, r + 1.95, 0x363b41);
+    for (const [e, y] of F.entries()) { glass(S, b - 0.4, 2.9, y + 0.55, 1.75, 3, { x: 0.8, seed: j + e }); if (e < 2) S.box(0.83, y + 1.42, b + 1.75, 0.06, 1.85, 1.1, 0xb9743f, 0, 'k'); sheet(S, 0.08, y, y + 2.2, r - 1.5, r + 1.5, 0x46555c, M.GLASS); S.box(0.62, y - 0.14, r, 1.24, 0.26, 3.9, 0xe6e8e8, 0); T.quad([1.2, y, r + 1.9], [1.2, y, r - 1.9], [1.2, y + 1.02, r - 1.9], [1.2, y + 1.02, r + 1.9], BLACK, BARS); S.box(1.2, y + 1.04, r, 0.06, 0.06, 3.9, BLACK, 0, 'k'); }
+    glass(S, z, u - 0.9, 0.3, 3.3, 5, { x: 0.02, seed: j }); inside(q, (['cafe', 'shelves', 'blinds', 'clothes'] as const)[j % 4], 0.12, 0.45, 3.2, z - u / 2 + 0.7, z + u / 2 - 0.7, j); S.box(0.3, 4.0, z, 0.6, 0.45, u, 0x3c4147, 0, 'k');
+  }
+  const W = k.wall(-3115.57, 679.2, -3161.2, 679.98, 6.57), D = W.draw; for (const [a, b, c] of [[22.8, 13.5, 0xa38e7b], [13.5, 7.5, 0x3a5284], [7.5, -3.5, 0xa38e7b], [-3.5, -9.5, 0x3a5284], [-9.5, -22.8, 0xa38e7b]] as const) D.box(0.05, 12.2, (a + b) / 2, 0.1, 16, a - b, c, 0, 'k');
+  for (const y of [5.4, 8.45, 11.5, 14.55, 17.6]) for (let z = -20; z < 21; z += 5.1) glass(D, z, 2.0, y, 1.6, 2, { x: 0.1, seed: z });
 }
 
 /** 1845, the corner of Winnebago: balconies in the cut corner between two stone piers, a stone with the name and the year over them, more piers along both streets. */
@@ -86,5 +99,5 @@ export function avenue(g: Game) {
   for (const [x, z] of [[-3126.1, 550.6], [-3126.2, 533.3], [-3123.6, 641.8]]) g.world.cut(x, z);
   ring([[-3139, 521.8], [-3113, 521.8], [-3113, 560], [-3139, 560]], { doors: true, cars: false }); ring([[-3137, 622.6], [-3110, 622.6], [-3110, 661], [-3137, 661]], { doors: true, cars: false }); ring([[-3089, 493], [-3081.5, 493], [-3081.5, 502], [-3089, 502]], { cars: false, doors: true });
   const walk = { [C.LAWN]: C.SIDEWALK, [C.GRASS]: C.SIDEWALK, [C.MEADOW]: C.SIDEWALK }; repave(g, [[-3114, 521.5], [-3110.5, 521.5], [-3110.5, 561], [-3114, 561]], walk); repave(g, [[-3111.6, 622.5], [-3108.5, 622.5], [-3108.5, 661], [-3111.6, 661]], walk);
-  quarter(g, 'wt-1800', -3110, 565, [['wt-1836', -3126, 552, 'chunk', cream], ['wt-1842', -3126, 533, 'chunk', lofts], ['wt-1848', -3117, 514, 'chunk', gable], ['wt-steps', -3115, 642, 'chunk', steps], ['wt-1845', -3083, 505, 'chunk', station]]);
+  quarter(g, 'wt-1800', -3110, 565, [['wt-1836', -3126, 552, 'chunk', cream], ['wt-1842', -3126, 533, 'chunk', lofts], ['wt-1848', -3117, 514, 'chunk', gable], ['wt-steps', -3115, 642, 'chunk', steps], ['wt-1845', -3083, 505, 'chunk', station]]); quarter(g, 'wt-1700', -3115, 713, [['wt-1744', -3115, 713, 'chunk', trailhead]]);
 }
