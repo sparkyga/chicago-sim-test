@@ -18,6 +18,7 @@ import { ball as ballShape, bat as batShape, dye, glove, GOLD, PALE, Signs, Trai
 import { STUFF, tamed } from '../baseball/flight';
 import { play } from '../baseball/moves';
 import { Radio } from '../baseball/radio';
+import { Mood } from '../courts/moods';
 import { Poise } from '../courts/rooted';
 import { CLOSED } from '../street/closed';
 import type { Solids } from '../../world/collision';
@@ -234,8 +235,8 @@ export class Hawk {
         if (q.how === 'fly') audio.play('cheer', this.place.park ? 0.12 : 0.3); if (g.hud.touch) navigator.vibrate?.(q.how === 'fly' ? 30 : 12);
         if (!h!.visitors) this.pile(R.marks.filter((m) => m.points && !m.visitors).length); this.trail.clear(); break;
       }
-      case 'mate': this.words.at(0, 'Somebody else has it', b!.x, b!.y + 0.9, b!.z, 1.1, 24); audio.hiss(560, 0.9, 0.5 * near, 0.045, 0, 0.001); this.trail.clear(); break;
-      case 'lost': this.words.at(0, 'Gone', b!.x, b!.y + 1.2, b!.z, 1.1, 24); this.trail.clear(); break;
+      case 'mate': this.words.at(0, 'Somebody else has it', b!.x, b!.y + 0.9, b!.z, 1.1, 24); audio.hiss(560, 0.9, 0.5 * near, 0.045, 0, 0.001); this.trail.clear(); this.sorry(); break;
+      case 'lost': this.words.at(0, 'Gone', b!.x, b!.y + 1.2, b!.z, 1.1, 24); this.trail.clear(); this.sorry(); break;
       case 'chant': this.words.clear(0); if ((g.store.data.counts['how:back'] ?? 0) < 2) { g.store.data.counts['how:back'] = (g.store.data.counts['how:back'] ?? 0) + 1; g.store.touch(); const who = this.place.park ? 'Runner on third.' : 'It’s the visitors\'.'; g.hud.say(g.hud.how(`${who} Hold Space, let go when the ring closes.`, `${who} Hold the button, let go when the ring closes.`), 5); } break;
       case 'thrown': case 'short': audio.hiss(620, 0.6, 0.16, 0.16, 0, 0.04, 'bandpass', 1400); break;
       case 'back': if (this.place.park) { audio.hiss(560, 0.9, 0.3, 0.05); audio.play('cheer', 0.25); audio.play('clap', 0.3); this.words.on(0, 'Out at home, 2', 0.5, 0.32, 1.2, 36); break; }
@@ -296,6 +297,9 @@ export class Hawk {
     this.people(dt); this.draw();
   }
 
+  /** The ball is somebody else's. Another way to take it each time, and not at all while one still runs or lies in the grass. */
+  private readonly mood = new Mood();
+  private sorry() { const m = this.R!.me; if (m.doing === 'run' && hypot(m.vx, m.vz) < 3.5) this.mover.play(this.mood.next(false), { upper: true, fade: 0.25, out: 0.35 }); }
   /** Hands and feet of whoever is not run by the engine. */
   private readonly poise = new Poise(1.4);
   /** The walking engine: it hears where the figure is and how fast it goes, and makes the steps. */
