@@ -12,7 +12,7 @@ import { DOOR } from '../car';
 import { FLOOR } from '../line';
 import { SIT } from '../ride';
 import { Bulbs, EDGE_X, rides, type Bulb } from './deck';
-import { place, type Month, type Scene } from './month';
+import { place, ringing as ear, type Month, type Scene } from './month';
 import { Worn } from './worn';
 
 const { sin, cos, PI, max, min, hypot, atan2, abs } = Math;
@@ -264,7 +264,7 @@ export function december(g: Game): Month {
       if (rung >= 0) { rung += dt; if (rung > 11) rung = -1; }
       if (s.halt && !wasHalt && ringing) { ringing = 2; if (s.trip) say(s, `seen${s.halt}`, ['See? Works every time.', 'They do that for no other train.', 'That one is late for something. Waved anyway.'][(rings - 1) % 3]); } wasHalt = s.halt;
       const heard = (rung >= 0 && rung < 7) || (ringing > 0 && (s.halt ? s.stood < 7 : s.until < 16)); if (!heard && ringing) ringing = 0;
-      hail?.(heard, dt);
+      ear.heard?.(heard, dt);
       const greet = !flying && s.out === 0 && (s.halt ? s.stood < 6.5 : s.until < 4.5) || (flying && flight.near > 0.62); side = s.tr.side; waving += ((greet && s.gone < LIFT + 9 ? 1 : 0) - waving) * (1 - Math.exp(-4 * dt));
       // Whom he looks at: the platform, or whoever is with him.
       const dx = s.me.x - SEAT.x, dz = s.me.z + 0.34, to = s.trip && !greet && hypot(dx, dz) < 9 && sin(s.since * 0.45) > -0.35 ? -atan2(dz, max(0.02, dx)) : greet ? -side * 0.9 : 0.12 * sin(s.since * 0.3); look += (max(-1.15, min(1.15, to)) - look) * (1 - Math.exp(-3.5 * dt));
@@ -280,13 +280,10 @@ export function december(g: Game): Month {
     },
     peek: () => ({ bell: told.bell, canes: told.canes, flying: sled.visible && !man.hidden, y: man.y }),
     left: () => { if (told.bell) { g.avatar.hold(null); } },
-    dispose: () => { hail?.(false, 0); people.dispose(); worn.dispose(); lamps.dispose(); if (told.bell && mine.parent) g.avatar.hold(null); mine.geometry.dispose(); deer.geometry.dispose(); (deer.material as THREE.MeshLambertMaterial).map?.dispose(); (deer.material as THREE.Material).dispose(); deer.dispose(); cart.geometry.dispose(); void at; void EDGE_X; },
+    dispose: () => { ear.heard?.(false, 0); people.dispose(); worn.dispose(); lamps.dispose(); if (told.bell && mine.parent) g.avatar.hold(null); mine.geometry.dispose(); deer.geometry.dispose(); (deer.material as THREE.MeshLambertMaterial).map?.dispose(); (deer.material as THREE.Material).dispose(); deer.dispose(); cart.geometry.dispose(); void at; void EDGE_X; },
   };
 }
 const DAY = new Intl.DateTimeFormat('en-US', { month: 'numeric', day: 'numeric', timeZone: 'America/Chicago' });
 /** Seconds after the train has left the last stop at which the sleigh does, and for how long one sees it. */
 const LIFT = 2.6, FLIGHT = 30;
 const TONES = [0xffc060, 0xff3a26, 0x35d060, 0x3f8cff, 0xffa52e];
-/** Set by flatcar.ts: the platform hears the bell. */
-let hail: ((on: boolean, dt: number) => void) | null = null;
-export const listen = (f: typeof hail) => { hail = f; };

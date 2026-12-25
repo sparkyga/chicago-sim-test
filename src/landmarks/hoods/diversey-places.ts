@@ -1,0 +1,48 @@
+import { M } from '../../game/art';
+import type { Game } from '../../game/game';
+import { label, quarter, write, type Draw, type Kit } from '../exteriors/kit';
+import { pitched, type XZ } from '../exteriors/roofs';
+import { BARS, BR, CUT, House, IRON, SH, TILT, door, sheet, win, type Win } from './northcenter-homes';
+import { DARK, dull } from './northcenter-oakley';
+import { inside } from './northcenter-shops';
+import { north } from './northcenter-village';
+
+/** Two places everybody on these streets knows: Turner Hall on Diversey and the bowling alley at the river, after single photographs on Flickr of 2011 and 2022 and the aerial picture of 2025. */
+const SANS = 'Overpass, sans-serif';
+
+/** 1019 W Diversey, Turner Hall of 1922, a sports club for many years: two long floors of brown brick, a curled gable of stone over the door, slate along the edge of the roof, an iron balcony before the upper windows. */
+function turner(k: Kit) {
+  const h = north(k, -404.5, -372.5, -1391.4, 11.8, -1392.5), S = h.S, p = h.p, r = h.w / 2, brick = dull(0x7e5344), stone = 0xd3c9b6, slate = 0x3f4a48, green = 0x5f7f73, F: Win = { c: 0, f: 0x3a302b, sill: false, one: true }; h.body(8.2, brick, BR).flat(8.2, { cope: stone, low: 0.4 });
+  for (const [a, b] of [[r - 2.6, 2.9], [-2.9, -r + 2.6]]) { // The wings: a row of shop windows, a row of upper windows, a slope of slate.
+    const w = a - b, c = (a + b) / 2; for (let i = 0; i < 4; i++) { const z = a - (w * (i + 0.5)) / 4; inside(p, i % 2 ? 'blinds' : 'plants', 0.05, 0.95, 3.25, z - w / 8 + 0.12, z + w / 8 - 0.12, i); S.box(0.08, 2.1, a - (w * i) / 4, 0.14, 2.5, 0.16, 0x3a302b, 0, 'k'); } S.box(0.07, 0.86, c, 0.16, 0.14, w, stone, CUT, 'k'); S.box(0.07, 3.38, c, 0.16, 0.2, w, 0x3a302b, 0, 'k'); for (let i = 0; i < 6; i++) win(S, 4.65, a - (w * (i + 0.5)) / 6, w / 6 - 0.55, 2.1, { ...F, n: 1 });
+    S.quad([0.65, 7.25, a], [0.65, 7.25, b], [-0.9, 8.55, b], [-0.9, 8.55, a], slate, SH, true); S.box(0.62, 7.18, c, 0.16, 0.2, w + 0.1, green); S.box(-0.9, 8.58, c, 0.2, 0.14, w, green); S.box(0.3, 4.05, c, 0.6, 0.16, w - 0.2, 0x4a3a32); p.thin.quad([0.58, 4.15, a - 0.1], [0.58, 4.15, b + 0.1], [0.58, 5.0, b + 0.1], [0.58, 5.0, a - 0.1], IRON, BARS); S.beam([0.58, 5.02, a - 0.1], [0.58, 5.02, b + 0.1], 0.07, IRON); for (let i = 0; i <= 6; i++) { const z = a - 0.1 - ((w - 0.2) * i) / 6; S.disc(0.6, 4.58, z, 0.2, 8, IRON); }
+  }
+  // The middle: a tower as wide as the door, its gable curled at both shoulders.
+  S.box(0.25, 5.6, 0, 0.5, 11.2, 5.6, brick, BR, 'b'); p.block([[0, 2.8], [0, -2.8], [0.5, -2.8], [0.5, 2.8]], -0.3, 11); for (const z of [2.45, -2.45]) S.box(0.52, 5.3, z, 0.16, 10.2, 0.55, dull(0x6d4639), BR, 'k'); const top = (z: number) => { const a = Math.abs(z); return a < 0.75 ? 13.3 - (a / 0.75) ** 2 * 0.25 : a < 1.7 ? 12.95 - ((a - 0.75) / 0.95) ** 0.6 * 1.25 : 11.6 - ((a - 1.7) / 1.1) * 0.25; };
+  for (let i = 0; i < 16; i++) { const u = -2.8 + i * 0.35, v = u + 0.35, t = top((u + v) / 2); S.box(0.2, (10.6 + t) / 2, (u + v) / 2, 0.4, t - 10.6, 0.351, Math.abs(u + 0.175) < 1.5 ? stone : brick, Math.abs(u + 0.175) < 1.5 ? CUT : BR, 'b'); S.box(0.2, t + 0.06, (u + v) / 2, 0.6, 0.16, 0.37, stone, CUT); } for (const z of [0.95, 0, -0.95]) S.box(0.54, 9.95, z, 0.1, 0.9, 0.72, stone, CUT, 'k'); S.box(0.54, 8.5, 0, 0.14, 0.95, 3.2, stone, CUT, 'k');
+  p.board(2.9, 0.6, label('TURNER HALL', '#8a7f6c', '#d3c9b6', { font: SANS, weight: 600, pad: 0.1 }), 0.63, 8.5, 0, { px: 64 }); for (const z of [1.0, 0, -1.0]) win(S, 4.8, z, 0.72, 2.3, { ...F, f: 0x5a4a40 }, 0.5); S.box(0.56, 4.65, 0, 0.18, 0.16, 3.4, stone, CUT, 'k'); S.box(0.56, 7.3, 0, 0.18, 0.2, 3.4, stone, CUT, 'k');
+  sheet(S, 0.53, 0, 3.3, -1.9, 1.9, 0x241f1d); for (const z of [0.62, -0.62]) door(S, 0.15, z, 1.1, 0x4a342a, { c: 0, g: 'half', h: 2.4, over: 0.4 }, 0.54); S.box(1.5, 3.5, 0, 2.2, 0.36, 5.0, 0x6d2f33, 0); for (const z of [2.2, -2.2]) S.beam([0.5, 5.0, z], [2.5, 3.7, z], 0.05, IRON); p.board(4.6, 0.3, label('ATHLETIC CLUB', '#f0e9dc', '#6d2f33', { font: SANS, weight: 700, pad: 0.05 }), 2.62, 3.5, 0, { px: 64 });
+  // A small tower at each end, with a door of its own under a stone hood.
+  for (const s of [1, -1]) { const z = s * (r - 1.35); S.box(-1.15, 4.7, z, 2.9, 9.4, 2.7, brick, BR, 'b'); pitched(S, [0.45, z], [-2.75, z], 1.5, 9.4, 10.5, slate, SH, { hipA: 1.5, hipB: 1.5, over: 0.2 }); S.box(-1.15, 9.42, z, 3.2, 0.16, 3.0, green); win(S, 4.8, z, 0.95, 2.0, { ...F, c: stone, t: 0.16, code: CUT }, 0.3); S.box(0.36, 8.2, z, 0.1, 0.8, 0.8, stone, CUT, 'k'); door(S, 0.15, z, 0.95, 0x3a2c26, { c: stone, g: 'half', over: 0.4, t: 0.2 }, 0.3); pitched(S, [0.75, z], [0.3, z], 0.95, 3.0, 3.6, stone, CUT, { over: 0.05 }); }
+  h.on('l', (D, z) => { for (const s of [5, 8.4]) { win(D, 1.2, z(s), 1.6, 1.8, { ...F, n: 2 }); win(D, 4.8, z(s), 1.6, 1.8, { ...F, n: 2 }); } }); for (const z of [9.5, 11.2, 12.9, -5.2, -6.9]) { S.beam([0.75, 0, z - 0.35], [0.75, 0.85, z - 0.35], 0.06, 0x4a4d50); S.beam([0.75, 0, z + 0.35], [0.75, 0.85, z + 0.35], 0.06, 0x4a4d50); S.beam([0.75, 0.85, z - 0.35], [0.75, 0.85, z + 0.35], 0.06, 0x4a4d50); }
+}
+/** Letters that stand in the air on a rail, red or blue green with a white edge. */
+const neon = (t: string, c: string): Draw => (g, w, h) => { g.clearRect(0, 0, w, h); write(g, t, w / 2, h / 2, w * 0.97, h * 0.9, '#f4f1e6', { font: SANS, weight: 800 }); write(g, t, w / 2 - h * 0.025, h / 2 - h * 0.025, w * 0.95, h * 0.86, c, { font: SANS, weight: 800, lit: true }); };
+/** 2211 W Diversey, the bowling alley between Logan Boulevard and the river: a white barrel roof over a hall 64 m long, low rooms of black brick round it, letters on a yellow rail along the edge of their roof. */
+function bowl(k: Kit) {
+  const A: XZ = [-2779.9, -1317.1], B: XZ = [-2804.2, -1290.6], h = new House(k, (A[0] + B[0]) / 2, (A[1] + B[1]) / 2, Math.hypot(A[0] - B[0], A[1] - B[1]), 63.8, 6, Math.atan2(A[0] - B[0], A[1] - B[1]) - TILT), S = h.S, p = h.p, r = h.w / 2, d = h.d, tan = dull(0xbb7a50), black = 0x3b3634, white = 0xe8e9e8, eave = 3.9, rise = 4.1, n = 16;
+  h.body(eave, 0xa9a49b, CUT, { d }); const up = (z: number) => eave + rise * Math.sqrt(Math.max(0, 1 - (z / r) ** 2 * 0.94)) - rise * Math.sqrt(0.06); for (let i = 0; i < n; i++) { const u = -r + (h.w * i) / n, v = u + h.w / n; S.quad([0.15, up(v), v], [0.15, up(u), u], [-d - 0.15, up(u), u], [-d - 0.15, up(v), v], white, M.CORRUGATED, true); S.quad([0.02, eave - 0.1, v], [0.02, eave - 0.1, u], [0.02, up(u), u], [0.02, up(v), v], tan, BR); S.quad([-d - 0.02, eave - 0.1, u], [-d - 0.02, eave - 0.1, v], [-d - 0.02, up(v), v], [-d - 0.02, up(u), u], tan, BR); S.beam([0.12, up(v) - 0.12, v], [0.12, up(u) - 0.12, u], 0.3, 0xd9c79a, 0, 0); } p.slopes([0, 0], [-d, 0], r, eave, eave + rise * 0.72);
+  // The low rooms: black brick along the street and toward the river, a white edge that reaches out.
+  h.body(3.4, black, BR, { x: 1.4, d: 1.4, w: h.w, z: 0 }); h.body(3.4, black, BR, { x: 4.1, d: 56.6, w: 12.2, z: r + 6.1 }); S.quad([4.1, 3.42, r + 12.2], [4.1, 3.42, r], [-52.5, 3.42, r], [-52.5, 3.42, r + 12.2], 0xdcdcd8, CUT); S.box(4.4, 3.5, r + 6.1, 1.5, 0.34, 13.6, 0xeceae4); S.box(1.7, 3.5, -2, 1.3, 0.3, h.w - 4, 0xeceae4); S.box(-10, 3.5, r + 12.6, 30, 0.34, 1.4, 0xeceae4); for (let i = 0; i < 9; i++) sheet(S, 1.42, 1.5, 2.6, r - 4.4 - i * 3.3, r - 2.2 - i * 3.3, 0xb9cbc6, M.TILE);
+  for (const z of [r + 9.6, r + 6.8]) { win(S, 0.95, z, 1.6, 1.8, { ...DARK, f: 0x8a5a3c }, 4.12); S.quad([4.95, 2.35, z + 1.0], [4.95, 2.35, z - 1.0], [4.13, 3.15, z - 1.0], [4.13, 3.15, z + 1.0], 0x26282b, M.FABRIC, true); } door(S, 0.1, r + 2.7, 1.7, 0x26282b, { c: 0, g: 'full', h: 2.4, over: 0.3, side: 0.4 }, 4.12);
+  h.p.frame(4.1, 0, r + 12.2, -Math.PI / 2); for (const s of [5, 14, 17.4, 26]) win(S, 0.95, s, 2.0, 1.6, { ...DARK, n: 2 }, 0.02); door(S, 0.1, 9.4, 1.0, 0x5a2f33, { c: 0, g: 'half' }, 0.02); S.quad([1.4, 2.4, 10.6], [1.4, 2.4, 8.2], [0.02, 3.2, 8.2], [0.02, 3.2, 10.6], 0x7a2f35, M.FABRIC, true); p.frame();
+  // The rail and its letters: along the front, and round the corner toward the river.
+  const y = 3.95, put = (w: number, t: Draw, x: number, z: number, a: number, H = 1.35) => p.board(w, H, t, x, y + H / 2 + 0.05, z, { a, px: 48, cut: true, both: true }); S.box(4.75, y - 0.1, r + 5.4, 0.3, 0.3, 14.4, 0xe0b32c); S.box(-7, y - 0.1, r + 12.8, 20, 0.3, 0.3, 0xe0b32c); put(8.4, neon('Diversey-River', '#2f8f8a'), 4.75, r + 8.2, 0); put(4.6, neon('BOWL', '#c8352f'), 4.75, r + 0.9, 0); put(6.6, neon('BOWLING', '#c8352f'), -5.6, r + 12.8, -Math.PI / 2); put(6.4, neon('Cocktails', '#2f8f8a'), -13, r + 12.8, -Math.PI / 2); put(4.4, neon('Restaurant', '#2f8f8a'), 0.6, r + 12.8, -Math.PI / 2, 0.8);
+  for (const [x, z] of [[-18, 6], [-30, -5], [-44, 4]]) S.box(x, up(z) + 0.4, z, 1.6, 1.0, 1.6, 0x9aa0a4, M.LOUVER, 'b'); S.cyl(-9, r - 3, up(r - 3) - 0.3, up(r - 3) + 1.6, 0.2, 0.2, 8, 0x4a4d50); h.on('b', (D, z) => { D.box(0.04, 1.6, z(6), 0.1, 3.2, 3.6, 0x6b6560, M.CORRUGATED, 'k'); door(D, 0.1, z(20), 1.0, 0x5b5148, { c: 0 }); });
+}
+
+export function places(g: Game) {
+  const ring = (x0: number, x1: number, z0: number, z1: number): XZ[] => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
+  g.world.clearing(ring(-405.5, -372, -1392.4, -1378.6), { buildings: true, doors: true, cars: false, trees: false }); g.world.clearing([[-2774.7, -1329.6], [-2805, -1290.6], [-2757, -1246.6], [-2731.6, -1274.7]], { buildings: true, doors: true, cars: false, trees: false, roofs: true });
+  quarter(g, 'dv-turn', -389, -1386, [['dv-turner', -389, -1386, 'chunk', turner]]); quarter(g, 'dv-bowls', -2770, -1288, [['dv-bowl', -2770, -1288, 'chunk', bowl]]);
+}

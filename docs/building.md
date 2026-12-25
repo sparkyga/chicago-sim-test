@@ -87,7 +87,7 @@ The outlines are from 2015 and the heights from April 2017. `pipeline/today.json
 
 ## The book of single buildings
 
-`src/world/book/` says what photographs show of a building that the rules cannot know: how many storeys, which brick, which windows, how the roof ends. One page is one line, one file is one part of the city:
+`src/world/book/` says what photographs show of a building that the rules cannot know: how many storeys, which brick, which windows, how the roof ends. One page is one line, one file is one part of the city, and `shelf.ts` lists the files:
 
 ```ts
 { at: [-2613, -2826], what: 'Audubon Elementary School, 3500 N Hoyne, 1893', kind: 'civic', is: 'school', floors: 3, base: 1.5, high: 17.4, wall: 0x8c4a3a, round: true, win: 'class', top: 'metal', metal: 'green', edge: 'frieze', marks: ['belt', 'rough'] },
@@ -105,8 +105,36 @@ The outlines are from 2015 and the heights from April 2017. `pipeline/today.json
 - What a page says in `what` is for readers of the code. The build leaves it out (`vite.config.ts`).
 - What the county knows of a home (walls, year, flats, cellar, closed back porch, garage) comes from its open records: `pipeline/homes.py` fetches them into `pipeline/homes.json`, `build_houses.py` puts them into `houses.bin` (`year`, `home`), `lookOf` reads them.
 - Homes without a page follow their decade: `SHARES` in `look.ts` says how many of a hundred have which windows, bays, porches and roof edges, `pipeline/colors.json` which colours, both counted on the pages of the book. `build_houses.py` picks colour and lots so that houses side by side differ, except rows of one build. A new page keeps what its house had before anybody knew the records: run `build_houses.py` after adding pages.
+- The workers fetch a file when they build a block or a far tile that it has pages for (`shelf.ts`). The build reads out of the text where that is.
 - The suite `book` checks that every page finds its house and that its storeys have a height people can live with.
 - A page gets what it asks for as far as there is room: `base` as high as steps fit before the sidewalk, `bay` also under a pitched roof, where it ends at the eave (not on a house with one floor). `flat: true` needs no `high`. `head: 'none'` is a plain row of bricks over the windows, `head: 'fifties'` the front of that time with glass blocks over the door. `sells: 'hair'` says what the shop sells, or the first of several: its sign and what stands in the window (the names are in `TRADES`, `src/world/book/index.ts`).
+
+## What comes when somebody is near
+
+The page does not load the whole program at the start. A file that only matters at one place is fetched before the first block of the map is built that it touches, so clearings, floors, doors and drawings are there from the first moment. In `npm start` and in the tests everything is there from the start; only the build (`npm run build`) fetches piece by piece. Three ways, all with `part(() => import('./file'), (m) => …)` from `src/core/part.ts`:
+
+- **Modules that register late**: the neighborhoods (`HOODS` in `src/landmarks/hoods.ts`) and the outsides (`OUTSIDE` in `src/landmarks/exteriors.ts`). A new one is one line in the list. They may ask things of the map and add groups, nothing else: no quests, people, pins or meshes in the scene. What shows from beyond the blocks, such as a `Standins`, goes into a part of its own, which is then loaded before the start. After a change:
+
+```bash
+NEAR=1 node tests/sim/run.mjs near
+```
+
+  It writes `src/landmarks/near.json`: the blocks each part touches, and its `lowerFar` and `lamps`, which count from the start. A part that has changed since then is loaded before the start; the build names it. That is never wrong, only heavier.
+- **Drawings of a group**: `const { biograph } = later(() => import('./exteriors/biograph'))` in place of the import, then `group(g, id, x, z, r, biograph)` as always. `X.by((m) => m.pylons(1, 2))` is for drawings that have to be told something first.
+- **Drawings of a site**: `files: [HOUSE]` in `g.sites.add({ … })`, and `HOUSE.it!.house(g)` in its `build`. Anywhere else `HOUSE.it` may be null: ask first, and call `HOUSE.come()` if it is wanted early.
+
+`SIM_LATE=1 node tests/sim/run.mjs …` runs any suite with parts that come late. To see the real thing: `npm run build && npx vite preview`, then the browser suites with its `URL`. A part that does not arrive is asked for four times, then every few seconds, and the block waits like one whose map does not arrive. If a newer version has gone online meanwhile, the files of the old one are gone (`gone` in `src/core/part.ts`): the block is then built without them, houses by the rules instead of what was made by hand, and the game asks once whether to load the page again. `node tests/browser/late.cjs` builds the game and plays all of that on a server of its own; it also fails when more than 4.2 MB of program come before the start.
+
+### A new part of the city
+
+Its pages go into `src/world/book/<part>.ts`, what is built by hand into `src/landmarks/hoods/<part>.ts` (and `<part>-*.ts` beside it). Two lines make them known, one in `PARTS` in `src/world/book/shelf.ts`, one in `HOODS` in `src/landmarks/hoods.ts`:
+
+```ts
+  diversey: part(() => import('./diversey'), (m) => m.diversey),
+  diversey: part(() => import('./hoods/diversey'), (m) => m.diversey),
+```
+
+If two pages are about one building, the part that stands first in `shelf.ts` counts. Then `NEAR=1 node tests/sim/run.mjs near` (10 seconds), also after every merge that touches `src/landmarks/hoods` or `src/landmarks/exteriors`. Pages alone need nothing.
 
 ## A module
 

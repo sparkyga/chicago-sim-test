@@ -1,34 +1,42 @@
+import { part } from '../core/part';
 import type { Game } from '../game/game';
-import { broadway } from './hoods/broadway';
-import { bucktown } from './hoods/bucktown';
-import { civic } from './hoods/civic';
-import { depaul } from './hoods/depaul';
-import { goldcoast } from './hoods/goldcoast';
-import { gooseisland } from './hoods/gooseisland';
-import { lakevieweast } from './hoods/lakevieweast';
-import { lakeviewwest } from './hoods/lakeviewwest';
-import { lincolneast } from './hoods/lincolneast';
-import { lincolnnorth } from './hoods/lincolnnorth';
-import { lincolnwest } from './hoods/lincolnwest';
-import { nearnorth } from './hoods/nearnorth';
-import { northcenter } from './hoods/northcenter';
-import { western } from './hoods/western';
-import { oldtown } from './hoods/oldtown';
-import { parks } from './hoods/parks';
-import { cityPlaygrounds } from './hoods/playgrounds';
-import { racine } from './hoods/racine';
-import { southport } from './hoods/southport';
-import { ukrainian } from './hoods/ukrainian';
-import { westtown } from './hoods/westtown';
-import { today } from './hoods/today';
-import { wickerpark } from './hoods/wickerpark';
-import { wrigleyville } from './hoods/wrigleyville';
-import { towersnorth } from './hoods/towersnorth';
-import { towerssouth } from './hoods/towerssouth';
-import { streetsnorth } from './hoods/streetsnorth';
-import { streetssouth } from './hoods/streetssouth';
+import { enter, type Parts } from './near';
 
-/** The neighborhoods, one file each: whatever schools, churches, parks and houses have that the map and the rules do not know. */
-export function hoods(g: Game) {
-  for (const f of [lakeviewwest, lakevieweast, broadway, wrigleyville, southport, northcenter, bucktown, wickerpark, today, ukrainian, westtown, gooseisland, depaul, lincolnnorth, lincolnwest, lincolneast, parks, oldtown, goldcoast, nearnorth, towersnorth, towerssouth, streetsnorth, streetssouth, western, racine, civic, cityPlaygrounds]) f(g);
-}
+/** The neighborhoods, one file each: whatever schools, churches, parks and houses have that the map and the rules do not know. The browser fetches a file when somebody comes near, see near.ts. What shows from far beyond
+ *  the blocks, such as spires and towers with a stand-in (`Standins`), is in files of its own and there from the start. A new part is one line; then `NEAR=1 node tests/sim/run.mjs near`. */
+export const HOODS: Parts = {
+  lakeviewwest: part(() => import('./hoods/lakeviewwest'), (m) => m.lakeviewwest),
+  lakevieweast: part(() => import('./hoods/lakevieweast'), (m) => m.lakevieweast),
+  broadway: part(() => import('./hoods/broadway'), (m) => m.broadway),
+  wrigleyville: part(() => import('./hoods/wrigleyville'), (m) => m.wrigleyville),
+  southport: part(() => import('./hoods/southport'), (m) => m.southport),
+  northcenter: part(() => import('./hoods/northcenter'), (m) => m.northcenter),
+  bucktown: part(() => import('./hoods/bucktown'), (m) => m.bucktown),
+  wickerpark: part(() => import('./hoods/wickerpark'), (m) => m.wickerpark),
+  today: part(() => import('./hoods/today'), (m) => m.today),
+  spires: part(() => import('./hoods/ukrainian-spires'), (m) => m.spires),
+  ukrainian: part(() => import('./hoods/ukrainian'), (m) => m.ukrainian),
+  westtown: part(() => import('./hoods/westtown'), (m) => m.westtown),
+  gooseisland: part(() => import('./hoods/gooseisland'), (m) => m.gooseisland),
+  depaul: part(() => import('./hoods/depaul'), (m) => m.depaul),
+  lincolnnorth: part(() => import('./hoods/lincolnnorth'), (m) => m.lincolnnorth),
+  lincolnwest: part(() => import('./hoods/lincolnwest'), (m) => m.lincolnwest),
+  lincolneast: part(() => import('./hoods/lincolneast'), (m) => m.lincolneast),
+  parks: part(() => import('./hoods/parks'), (m) => m.parks),
+  oldtown: part(() => import('./hoods/oldtown'), (m) => m.oldtown),
+  drive: part(() => import('./hoods/goldcoast-drive'), (m) => m.drive),
+  towers: part(() => import('./hoods/goldcoast-towers'), (m) => m.towers),
+  goldcoast: part(() => import('./hoods/goldcoast'), (m) => m.goldcoast),
+  nearnorth: part(() => import('./hoods/nearnorth'), (m) => m.nearnorth),
+  towersnorth: part(() => import('./hoods/towersnorth'), (m) => m.towersnorth),
+  towerssouth: part(() => import('./hoods/towerssouth'), (m) => m.towerssouth),
+  streetsnorth: part(() => import('./hoods/streetsnorth'), (m) => m.streetsnorth),
+  streetssouth: part(() => import('./hoods/streetssouth'), (m) => m.streetssouth),
+  western: part(() => import('./hoods/western'), (m) => m.western),
+  racine: part(() => import('./hoods/racine'), (m) => m.racine),
+  civic: part(() => import('./hoods/civic'), (m) => m.civic),
+  diversey: part(() => import('./hoods/diversey'), (m) => m.diversey),
+  cityPlaygrounds: part(() => import('./hoods/playgrounds'), (m) => m.cityPlaygrounds),
+};
+
+export const hoods = (g: Game) => enter(g, HOODS);
