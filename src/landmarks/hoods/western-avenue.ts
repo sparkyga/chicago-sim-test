@@ -86,5 +86,5 @@ export function avenue(g: Game) {
   for (const [x, z] of [[-3126.1, 550.6], [-3126.2, 533.3], [-3123.6, 641.8]]) g.world.cut(x, z);
   ring([[-3139, 521.8], [-3113, 521.8], [-3113, 560], [-3139, 560]], { doors: true, cars: false }); ring([[-3137, 622.6], [-3110, 622.6], [-3110, 661], [-3137, 661]], { doors: true, cars: false }); ring([[-3089, 493], [-3081.5, 493], [-3081.5, 502], [-3089, 502]], { cars: false, doors: true });
   const walk = { [C.LAWN]: C.SIDEWALK, [C.GRASS]: C.SIDEWALK, [C.MEADOW]: C.SIDEWALK }; repave(g, [[-3114, 521.5], [-3110.5, 521.5], [-3110.5, 561], [-3114, 561]], walk); repave(g, [[-3111.6, 622.5], [-3108.5, 622.5], [-3108.5, 661], [-3111.6, 661]], walk);
-  quarter(g, 'wt-1800a', -3126, 540, [['wt-1836', -3126, 552, 'chunk', cream], ['wt-1842', -3126, 533, 'chunk', lofts], ['wt-1848', -3117, 514, 'chunk', gable]]); quarter(g, 'wt-1800b', -3115, 642, [['wt-steps', -3115, 642, 'chunk', steps]]); quarter(g, 'wt-1800c', -3083, 505, [['wt-1845', -3083, 505, 'chunk', station]]);
+  quarter(g, 'wt-1800', -3110, 565, [['wt-1836', -3126, 552, 'chunk', cream], ['wt-1842', -3126, 533, 'chunk', lofts], ['wt-1848', -3117, 514, 'chunk', gable], ['wt-steps', -3115, 642, 'chunk', steps], ['wt-1845', -3083, 505, 'chunk', station]]);
 }

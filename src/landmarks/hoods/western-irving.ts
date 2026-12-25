@@ -1,9 +1,10 @@
 import { M } from '../../game/art';
 import type { Game } from '../../game/game';
 import { box, quarter, SANS, write, type Kit, type Place } from '../exteriors/kit';
-import { pitched, square, stage } from '../exteriors/roofs';
-import { BR, CUT, sheet, win } from './northcenter-homes';
-import { cornerTurret, parapet, portal } from './parts';
+import { pitched, square, stage, type XZ } from '../exteriors/roofs';
+import { BR, CUT, door, sheet, win } from './northcenter-homes';
+import { arched, ledge, mass, sashes } from './northcenter-parts';
+import { cornerTurret, flagpole, parapet, portal } from './parts';
 
 /** Irving Park Road between Sheridan and Western, the pieces that make a front that front. After pictures taken from a car in September 2017; walls, windows and shops are in world/book/western.ts. */
 const T8 = Math.PI / 8, SLATE = 0x3f4549, STONE = 0xcbbfa6, TIMBER = 0x4a3226;
@@ -40,16 +41,51 @@ function gables(k: Kit) {
   const q = k.wall(-3125.2, -3736.4, -3125.1, -3766.8); q.board(9, 5.2, (c, w, h) => { box(c, 0, 0, w, h, '#ddd9cf'); c.globalAlpha = 0.35; for (let i = 0; i < 260; i++) box(c, Math.abs(Math.sin(i * 12.99) * 43758) % 1 * w, Math.abs(Math.sin(i * 78.2) * 9631) % 1 * h, w * 0.03, h * 0.012, i % 3 ? '#8d6a58' : '#b9b2a5'); c.globalAlpha = 1; }, 0.04, 7.4, -8.5, { px: 24, key: 'wt-oldpaint' });
 }
 
-/** 1745: the corner tower of an old hall, a steep pyramid of slate over its last bay. */
-function pyramid(k: Kit) { const p = k.at(-1957.4, -3782.2, 0, 6.6), S = p.draw, w = 0xb29a7a; square(S, 0, 0, 9.2, 11.6, 4.7, 4.7, w, BR); square(S, 0, 0, 11.4, 11.75, 4.75, 4.95, STONE, CUT, 0, true); square(S, 0, 0, 11.75, 19.2, 4.8, 0.06, 0x4b4f52, M.SHINGLE); p.slopes([0, 4.8], [0, -4.8], 4.8, 11.7, 19.2, 4.8); S.cyl(0, 0, 19, 20.3, 0.06, 0.03, 5, 0x55595b); }
+/** 1745: the printing house of a maker of postcards, after a photograph from under the railroad bridge (Wikimedia Commons): two wings of tan brick with arched windows in threes and a green edge, and at the corner a red pavilion
+ *  under a tall pyramid of slate, with raised bays, small pinnacles and dormers. Drawn whole on the outline of the map. */
+const PRINT: XZ[] = [[-1962.8, -3786.6], [-1962.0, -3748.4], [-1927.8, -3749.1], [-1928.9, -3787.4]];
+function printing(k: Kit) {
+  const tan = 0xa98a66, red = 0x9a4b38, green = 0x86a898, dark = 0x3a464c, lime = 0xcfc5b0, y0 = 6.7, top = 10.8, W = 10.8;
+  mass(k, PRINT, y0, top, tan, (S, l, i, p) => {
+    // The pavilion takes the first eleven metres of the west side and the last eleven of the north side.
+    const wing = i === 0 ? [-l / 2, l / 2 - W] : i === 3 ? [-l / 2 + W, l / 2] : [-l / 2, l / 2], [a, b] = wing, n = Math.round((b - a) / 5.4), u = (b - a) / n; S.box(0.1, top - 0.1, (a + b) / 2, 0.24, 0.3, b - a, green, 0); S.box(0.04, 7.35, (a + b) / 2, 0.1, 0.16, b - a, lime, CUT, 'k'); S.box(0.06, 6.95, (a + b) / 2, 0.14, 0.3, b - a, 0x9a7b59, BR, 'k');
+    for (let j = 0; j < n; j++) { const z = a + (j + 0.5) * u; S.box(0.07, 5, a + j * u + 0.05, 0.14, 11, 0.5, tan, BR, 'k'); for (const e of [-1.5, 0, 1.5]) { sashes(S, 0.7, z + e, 0.95, 1.35, 1, dark, j + e); sashes(S, 3.6, z + e, 1.1, 2.7, 1, dark, j * 2 + e); ledge(S, 3.5, z + e, 1.3, 0.16, 0.12, lime); arched(S, 0, 7.75, z + e, 1.05, 2.1, 0.14, 0x957654, 0x3a4a52, true); } }
+    if (i === 3) { const z = a + 1.6; S.box(0.12, 1.6, z, 0.24, 4.0, 2.4, red, BR, 'k'); S.box(0.16, 3.55, z, 0.4, 0.22, 2.8, lime, CUT); door(S, 0.1, z, 1.3, 0x2c3236, { c: 0, g: 'half', over: 0.7 }, 0.24); }
+    void p;
+  }, { low: 0.5, roof: 0xb7b3a9 });
+  const p = k.at(-1962.95 + W / 2, -3786.75 + W / 2, 0.02, y0), S = p.draw, h = W / 2; square(S, 0, 0, -0.9, 11.6, h, h, red, BR); p.block([[-h, -h], [h, -h], [h, h], [-h, h]], -0.9, 11.6);
+  square(S, 0, 0, 11.7, 22.4, h - 0.1, 0.12, 0x47505a, M.SHINGLE); p.slopes([0, h], [0, -h], h, 11.7, 22.4, h); square(S, 0, 0, 21.3, 22.75, 0.75, 0.04, 0x7a8288, M.METAL);
+  // Two faces look at the crossing: west and north. `s` runs from the corner.
+  for (const [ang, dir] of [[Math.PI, -1], [Math.PI / 2, 1]] as const) {
+    p.frame(0, 0, 0, ang); const X = h, at = (s: number) => dir * (h - s); S.box(X + 0.12, 6.3, at(3.2), 0.24, 14.2, 6.0, red, BR, 'b'); for (const y of [2.55]) S.box(X + 0.16, y, 0, 0.36, 0.3, W + 0.2, lime, CUT, 'k'); S.box(X + 0.05, 13.45, at(3.2), 0.5, 0.2, 6.2, lime, CUT);
+    for (const [s, w, x] of [[3.2, 2.7, X + 0.24], [8.4, 2.3, X]] as const) { arched(S, x, 3.65, at(s), w, 3.55, 0.34, 0x7d3a2c, 0x3a4a52); for (const e of [-0.62, 0.62]) S.box(x + 0.09, 4.6, at(s) + e, 0.05, 1.9, 0.1, 0xb9b3a2, 0, 'k'); S.box(x + 0.09, 5.75, at(s), 0.05, 0.12, w, 0xb9b3a2, 0, 'k'); ledge(S, 3.45, at(s), w + 0.6, 0.24, 0.2, lime, x); for (const e of [-0.75, 0.75]) sashes(S, 0.6, at(s) + e, 0.95, 1.55, 1, dark, s + e, x + 0.03); for (const e of [-1.05, 0, 1.05]) arched(S, x, 8.35, at(s) + e, 0.8, 1.9, 0.14, 0x7d3a2c, 0x3a4a52, false); ledge(S, 8.25, at(s), 3.5, 0.18, 0.16, lime, x); }
+    for (let j = 0; j < 9; j++) S.box(X + 0.3, 11.75, at(0.7 + j * 0.625), 0.14, 1.2, 0.22, 0x7d3a2c, BR, 'k'); for (let j = 0; j < 8; j++) S.box(X + 0.1, 10.85, at(6.5 + j * 0.55), 0.22, 0.5, 0.24, 0x7d3a2c, BR, 'k'); S.box(X + 0.12, 11.5, at(8.45), 0.4, 0.36, 4.6, green, 0);
+    for (const s of [0.35, 6.1]) { S.box(X - 0.05, 13.9, at(s), 0.75, 0.8, 0.75, red, BR); S.box(X - 0.05, 14.4, at(s), 0.9, 0.22, 0.9, green, 0); S.cyl(X - 0.05, at(s), 14.5, 16.1, 0.62, 0.02, 4, 0x8a8790, 0); } S.cyl(X, at(W - 0.1), 11.4, 13.4, 0.34, 0.02, 6, 0x8a8790, 0);
+    for (const e of [-1.35, 1.35]) { const r = 2.55; S.quad([r + 0.55, 17.0, e + 0.75], [r + 0.55, 17.0, e - 0.75], [r + 0.25, 18.7, e], [r + 0.25, 18.7, e], 0x6d7078, M.LOUVER); for (const f of [1, -1]) S.quad([r + 0.6, 16.95, e + f * 0.85], [r + 0.3, 18.85, e], [r - 0.75, 18.85, e], [r + 0.2, 16.95, e + f * 0.85], 0x47505a, M.SHINGLE, true); }
+  } p.frame();
+}
+/** 1733: the later lofts beside it. The wall that looks over the roof of the printing house is painted burgundy. */
+function lofts(k: Kit) { const p = k.wall(-1928.9, -3787.4, -1927.8, -3749.1, 6.7), S = p.draw, l = 38.3; S.box(0.05, 15.75, 0, 0.1, 10.1, l, 0x8c3b3a, BR, 'kt'); for (const [i, s] of [9, 11.6, 15.4, 17.8, 22.4].entries()) sashes(S, 14.6, l / 2 - s, 1.25, 2.4, 1, 0xd9dcdc, i, 0.12); }
 
-/** 1650: red brick factory, now a storage house: the tower at the corner of Paulina with a round parapet between stone balls, a stone door, and the white band painted along the street. */
+/** 1650: a factory that made lava lamps for forty years, now a storage house, after a photograph (Wikimedia Commons): at the corner of Paulina a bay with a round parapet between stone balls on either street, a stone door at the head of
+ *  some steps, narrow windows in threes; a white band painted along the street. */
 function storage(k: Kit) {
-  const red = 0x9d4f3b, t = k.wall(-1733.6, -3823.52, -1723.22, -3823.73), S = t.draw, w = 10.4; S.box(0.15, 7.4, 0, 0.3, 15.6, w, red, BR, 'b'); S.box(0.1, 15.3, 0, 0.5, 0.35, w + 0.2, STONE, CUT); parapet(t, { x: 0.3, y: 15.4, w: 6.4, h: 1.7, shape: 'curved', d: 0.5, wall: red, trim: STONE, medallion: false });
-  for (const s of [1, -1]) { S.box(0, 15.95, s * 4.6, 0.8, 1.1, 0.8, red, BR, 'b'); S.box(0, 16.55, s * 4.6, 1, 0.16, 1, STONE, CUT); S.ball(0, 17.0, s * 4.6, 0.42, 0.42, 0.42, 8, STONE, CUT); }
-  for (const y of [5.6, 10.1]) for (const z of [-2.6, 0, 2.6]) win(S, y, z, 1.5, 2.6, { c: STONE, t: 0.14, code: CUT, f: 0xe8e6df, n: 2 }, 0.3); portal(t, { x: 0.3, doors: 1, w: 1.7, h: 2.7, arch: 'round', trim: STONE, lamps: true, steps: 0 });
-  const f = k.wall(-1772.6, -3822.8, -1734, -3823.5), F = f.draw; F.box(0.08, 8.9, 0, 0.16, 1.5, 38.2, 0xe9e8e3, CUT, 'k'); f.board(9.5, 1.0, (c, W, h) => { box(c, 0, 0, W, h, '#e9e8e3'); write(c, 'SELF STORAGE', W / 2, h / 2, W * 0.95, h * 0.86, '#2a4a8a', { font: SANS, weight: 900 }); }, 0.17, 8.9, -9, { px: 40 });
-  const b = k.at(-1735.4, -3822.6, -Math.PI / 2); b.draw.box(1.3, 7.3, 0, 2.7, 2.6, 0.24, 0x2a4a8a); for (const s of [1, -1]) b.board(2.6, 2.5, (c, W, h) => { box(c, 0, 0, W, h, '#2a4a8a'); write(c, 'SELF', W / 2, h * 0.24, W * 0.7, h * 0.22, '#f4f2ea', { font: SANS, weight: 900 }); write(c, 'STORAGE', W / 2, h * 0.52, W * 0.9, h * 0.24, '#f4f2ea', { font: SANS, weight: 900 }); box(c, 0, h * 0.74, W, h * 0.26, '#b83a34'); write(c, '1650 W', W / 2, h * 0.87, W * 0.6, h * 0.16, '#f4f2ea', { font: SANS, weight: 800 }); }, 1.3, 7.3, s * 0.13, { a: s > 0 ? -Math.PI / 2 : Math.PI / 2, px: 40, key: 'wt-storage' });
+  const red = 0x99503d, dark = 0x3f4a4e, w = 7.4;
+  for (const [a, b, c, d, door1] of [[-1730.6, -3823.58, -1723.22, -3823.73, true], [-1723.22, -3823.73, -1723.36, -3831.1, false]] as const) {
+    const t = k.wall(a, b, c, d, 6.75), S = t.draw; S.box(0.15, 7.2, 0, 0.3, 15.4, w, red, BR, 'b'); parapet(t, { x: 0.3, y: 14.8, w: 5.0, h: 1.5, shape: 'curved', d: 0.5, wall: red, trim: STONE, medallion: false }); S.box(0.1, 14.85, 0, 0.5, 0.25, w + 0.1, STONE, CUT);
+    for (const s of [1, -1]) { S.box(0, 15.5, s * 3.1, 0.8, 1.2, 0.8, red, BR, 'b'); S.box(0, 16.15, s * 3.1, 1, 0.16, 1, STONE, CUT); S.ball(0, 16.55, s * 3.1, 0.4, 0.4, 0.4, 8, STONE, CUT); arched(S, 0.3, 12.6, s * 2.9, 0.6, 1.6, 0.16, STONE, 0x8d6a58); }
+    for (const y of [5.6, 9.9]) { S.box(0.34, y + 1.4, 0, 0.1, 3.3, 3.2, STONE, CUT, 'k'); for (const e of [-1, 0, 1]) sashes(S, y, e * 0.98, 0.74, 2.7, 1, dark, y + e, 0.41); } if (door1) { portal(t, { x: 0.3, doors: 1, w: 1.5, h: 2.6, arch: 'round', trim: STONE, lamps: true, steps: 0.6 }); }
+  }
+  const f = k.wall(-1772.6, -3822.8, -1730.6, -3823.58), F = f.draw; F.box(0.08, 8.9, 0, 0.16, 1.3, 41.9, 0xdde0e4, CUT, 'k'); f.board(9.5, 0.95, (c, W, h) => { box(c, 0, 0, W, h, '#dde0e4'); write(c, 'SELF STORAGE', W / 2, h / 2, W * 0.95, h * 0.86, '#2a4a8a', { font: SANS, weight: 900 }); }, 0.17, 8.9, -9, { px: 40 });
+  const b = k.at(-1732.4, -3822.6, -Math.PI / 2); b.draw.box(1.3, 7.3, 0, 2.7, 2.6, 0.24, 0x2a4a8a); for (const s of [1, -1]) b.board(2.6, 2.5, (c, W, h) => { box(c, 0, 0, W, h, '#2a4a8a'); write(c, 'SELF', W / 2, h * 0.24, W * 0.7, h * 0.22, '#f4f2ea', { font: SANS, weight: 900 }); write(c, 'STORAGE', W / 2, h * 0.52, W * 0.9, h * 0.24, '#f4f2ea', { font: SANS, weight: 900 }); box(c, 0, h * 0.74, W, h * 0.26, '#b83a34'); write(c, '1650 W', W / 2, h * 0.87, W * 0.6, h * 0.16, '#f4f2ea', { font: SANS, weight: 800 }); }, 1.3, 7.3, s * 0.13, { a: s > 0 ? -Math.PI / 2 : Math.PI / 2, px: 40, key: 'wt-storage' });
+}
+/** Rizal Center, 1332, after a photograph (Wikimedia Commons): a blank hall of yellow brick on a base of dark marble, the name in black letters, five small blue panes in a row upright; beside it the entrance under a green roof. */
+function rizal(k: Kit) {
+  const p = k.wall(-1133.04, -3827.73, -1117.5, -3828.01), S = p.draw, l = 15.5, brick = 0xc9a765; S.box(0.06, 4.7, 0, 0.12, 9.7, l, brick, BR, 'k'); S.box(0.1, 0.55, 0, 0.2, 1.5, l + 0.1, 0x3d3b3b, M.GLOSS, 'k'); S.box(0.05, 9.55, 0, 0.3, 0.14, l + 0.1, 0x6d6250, 0);
+  for (let i = 0; i < 5; i++) { S.box(0.13, 2.2 + i * 1.45, l / 2 - 0.9, 0.06, 0.66, 0.6, 0x2a3040, 0, 'k'); sheet(S, 0.17, 1.95 + i * 1.45, 2.45 + i * 1.45, l / 2 - 1.12, l / 2 - 0.68, 0x3f5c9a, M.GLASS); }
+  p.board(5.6, 0.8, (c, w, h) => { c.clearRect(0, 0, w, h); write(c, 'RIZAL CENTER', w / 2, h / 2, w * 0.98, h * 0.9, '#23211f', { font: SANS, weight: 700 }); }, 0.14, 4.4, 1.2, { px: 56, cut: true });
+  const q = k.wall(-1117.66, -3837.03, -1110.48, -3837.15), Q2 = q.draw; Q2.box(0.05, 3.9, 0, 0.1, 7.9, 7.1, brick, BR, 'k'); Q2.box(0.9, 3.05, 0, 1.8, 0.3, 6.9, 0x2f7a6a, 0); Q2.box(0.13, 1.5, 0.6, 0.06, 2.6, 3.6, 0x22262a, 0, 'k'); for (const e of [-0.8, 0.8]) sheet(Q2, 0.17, 0.2, 2.6, 0.6 + e - 0.7, 0.6 + e + 0.7, 0x46555c, M.WINDOW);
+  q.board(5.6, 1.15, (c, w, h) => { box(c, 0, 0, w, h, '#f4f3ee'); write(c, 'RIZAL COMMUNITY CENTER', w / 2, h * 0.36, w * 0.94, h * 0.36, '#23211f', { font: SANS, weight: 700 }); write(c, 'FILIPINO AMERICAN COUNCIL', w / 2, h * 0.74, w * 0.72, h * 0.24, '#3a7f9a', { font: SANS, weight: 700 }); }, 0.12, 5.0, 0, { px: 64 }); flagpole(k.at(-1113, -3831.5), { h: 9.5, flag: 'us' });
 }
 
 /** The checkered crown of the factory tower at the railroad, and a pale stone line over its base. */
@@ -62,11 +98,12 @@ function tower(k: Kit) {
 function skylights(k: Kit) { for (const [x, z, s] of [[-3027.5, -3762.5, 3.4], [-3021.6, -3763.6, 2.5]] as const) { const p = k.at(x, z, 0, 4.9), S = p.draw; square(S, 0, 0, 4.4, 5.9, s, s, 0xb29878, BR); square(S, 0, 0, 5.9, 6.15, s + 0.12, s + 0.12, 0x2f5a4c, 0, 0, true); square(S, 0, 0, 6.15, 6.15 + s * 0.75, s, 0.05, 0x4f8a78, M.GLASS); for (const a of [1, -1]) for (const b of [1, -1]) S.beam([a * s, 6.15, b * s], [0, 6.2 + s * 0.75, 0], 0.1, 0x2f5a4c); } }
 export function irving(g: Game) {
   for (const r of [[[-2380, -3808], [-2368, -3808], [-2368, -3800], [-2380, -3800]], [[-3141, -3777], [-3124, -3777], [-3124, -3766], [-3141, -3766]], [[-1734, -3823.6], [-1722, -3823.8], [-1722, -3815], [-1734, -3815]]] as [number, number][][]) g.world.clearing(r, { cars: false, furniture: false });
-  g.world.clearing([[-1963, -3787.5], [-1951, -3787.5], [-1951, -3776], [-1963, -3776]], { cars: false, trees: false, furniture: false, roofs: true });
+  g.world.cut(-1945.4, -3767.9); g.world.clearing([[-1964, -3788], [-1927.9, -3788.6], [-1926.8, -3748], [-1963, -3747]], { cars: false, doors: true, roofs: true }); g.world.clearing([[-1972, -3796], [-1952, -3796], [-1952, -3787], [-1972, -3787]], { cars: false, furniture: false }); // one sees the tower from under the bridge
   quarter(g, 'wt-irving1', -2380, -3800, [['wt-lincoln', -2374, -3811, 'chunk', lincoln]]);
   quarter(g, 'wt-irving2', -1262, -3826, [['wt-bays', -1262, -3826, 'chunk', bays]]);
   quarter(g, 'wt-irving4', -3132, -3766, [['wt-gables', -3132, -3766, 'chunk', gables]]);
-  quarter(g, 'wt-irving5', -1935, -3805, [['wt-pyramid', -1957, -3782, 500, pyramid], ['wt-tower', -1935, -3830, 700, tower]]);
+  quarter(g, 'wt-irving5', -1935, -3805, [['wt-printing', -1945, -3768, 'chunk', printing, lofts], ['wt-tower', -1935, -3830, 700, tower]]);
   quarter(g, 'wt-irving6', -1748, -3823, [['wt-storage', -1748, -3823, 'chunk', storage]]);
+  quarter(g, 'wt-irving9', -1123, -3830, [['wt-rizal', -1123, -3830, 'chunk', rizal]]);
   quarter(g, 'wt-irving7', -3024, -3763, [['wt-skylights', -3024, -3763, 260, skylights]]);
 }
