@@ -87,7 +87,7 @@ export class Walkers {
 
   /** What their hands and eyes do. */
   readonly doings: Doings;
-  constructor(private net: Net, private world: World, private rnd: () => number) { this.doings = new Doings(this.all, rnd, () => this.doors, (w, side, on) => this.edge(w, side, on)); }
+  constructor(private net: Net, private world: World, private rnd: () => number) { this.people.shows = 37; this.doings = new Doings(this.all, rnd, () => this.doors, (w, side, on) => this.edge(w, side, on)); }
 
   /** Does someone at the end of a walk have a crossing in front of them that they may not use yet? */
   private mayCross(w: Walker, T: Traffic) {
@@ -277,7 +277,7 @@ export class Walkers {
         const side = b.shelter === 2 ? 1 : -1, u = b.shelter ? side * (1.6 + 2 * this.rnd()) : -0.7 - 1.1 * i - 0.5 * this.rnd(), v = b.shelter ? 0.1 + 0.3 * this.rnd() : 0.1 + 0.7 * this.rnd(), px = b.x + hx * u + rx * v, pz = b.z + hz * u + rz * v;
         if (this.all.some((o) => Math.hypot(o.p.x - px, o.p.z - pz) < 0.9 || (o.mate && Math.hypot(o.mate.x - px, o.mate.z - pz) < 0.8)) || (!far(px, pz) && Math.hypot(px - x, pz - z) < 60)) continue;
         const y = this.world.floor(px, pz, this.world.surface(px, pz).y + 1).y, r = this.world.collision.resolve(px, pz, y, y + 1.7, BODY, 0.35);
-        if (Math.hypot(r.x - px, r.z - pz) > 0.4) continue;
+        if (Math.hypot(r.x - px, r.z - pz) > 0.4 || this.all.some((o) => Math.hypot(o.p.x - r.x, o.p.z - r.z) < 0.7)) continue; // a wall may have moved them onto somebody
         const near = this.nearest(px, pz, this.around);
         if (!near) continue;
         const w = this.make(r.x, this.world.floor(r.x, r.z, y + 0.55).y, r.z, near.walk, this.rnd() < 0.5, this.net.line(near.walk), near.s), m = this.rnd();
@@ -593,12 +593,14 @@ export class Walkers {
 
   /** The other one of a pair keeps to their left, or behind where it is narrow. */
   private beside(w: Walker, dt: number, now = 0) {
-    const P = w.p, M = w.mate!, fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw), k = now || 1 - Math.exp(-5 * dt);
+    const P = w.p, M = w.mate!, fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw); let k = now || 1 - Math.exp(-5 * dt);
     let x = P.x + fz * w.apart, z = P.z - fx * w.apart;
     const W = this.world, r = W.collision.resolve(x, z, P.y, P.y + 1.7, BODY, 0.35), f = W.floor(x, z, P.y + 0.55);
     if (Math.hypot(r.x - x, r.z - z) > 0.12 || (f.cls >= 1 && f.cls <= 2 && !this.crossing(w))) { x = P.x - fx * 0.85; z = P.z - fz * 0.85; } // no room: one behind the other
     if (!now) { // to the other side when these two turn: round them, not through them
       const a = Math.atan2(M.z - P.z, M.x - P.x), b = turnBy(a, Math.atan2(z - P.z, x - P.x)); if (Math.abs(b) > 0.9) { const c = a + Math.sign(b) * 0.9, r = Math.max(0.62, Math.hypot(x - P.x, z - P.z)); x = P.x + Math.cos(c) * r; z = P.z + Math.sin(c) * r; }
+      // Nobody is swept aside for that: they wait until the way round is free.
+      const nx = M.x + (x - M.x) * k, nz = M.z + (z - M.z) * k; for (const o of this.all) if (o !== w && !o.ghost && k && Math.abs(o.p.x - nx) < 1.2 && Math.abs(o.p.z - nz) < 1.2) for (const q of [o.p, o.mate, o.third]) if (q) { const e = Math.hypot(q.x - nx, q.z - nz); if (e < 0.47 && e < Math.hypot(q.x - M.x, q.z - M.z)) k = 0; }
     }
     const ox = M.x, oz = M.z;
     M.x += (x - M.x) * k; M.z += (z - M.z) * k; if (!now) this.off2(w, M, dt);

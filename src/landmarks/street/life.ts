@@ -227,7 +227,7 @@ export class StreetLife {
     this.crowd = full * (1.6 * Math.min(1, local / 90) + 11 * (1 - Math.exp(-Math.max(0, local - 55) / 800))) * (1 + (FAR - near) / near * 0.8) * awake * frost * (1 - 0.55 * C.rain) * (1 - 0.5 * C.snow) * (1 + 1.6 * this.game) * this.share;
     const F2 = this.walkers!, calls: { b: BusStop; hx: number; hz: number }[] = [];
     F2.cold = this.cold; F2.around = W.walk;
-    const D2 = F2.doings; D2.rain = C.rain; D2.slick = Math.max(C.snow, C.snowCover); D2.cold = this.cold; D2.hour = h; D2.warm = (w?.temp ?? 60) > 82;
+    const D2 = F2.doings; D2.wide = !(g.input.touch || g.world.lite); D2.rain = C.rain; D2.slick = Math.max(C.snow, C.snowCover); D2.cold = this.cold; D2.hour = h; D2.warm = (w?.temp ?? 60) > 82;
     F2.mild = !this.cold && C.rain < 0.1 && h > 7 && h < 22; F2.open = h > 8 && h < 22;
     F2.riders = (h < 5 ? 0.15 : h < 6.5 ? 0.6 : h < 9.5 ? 1.5 : h < 15 ? 0.9 : h < 19 ? 1.5 : h < 22 ? 0.8 : 0.4) * this.share;
     F2.survey(P.x, P.z);

@@ -4,7 +4,7 @@ import { sitDown, standUp } from '../../anim/made';
 import { ASIDES, BOB, habit, LACE, PATS, SCREEN, type Aside, type Habit, type HabitName, type Head } from '../../anim/onway';
 import { held, type Speech } from '../../anim/speech';
 import { BACK, mirrored } from '../../game/manners';
-import { WEAR, type Person } from '../../render/people';
+import { People, WEAR, type Person } from '../../render/people';
 import type { Prop } from '../../render/held';
 import type { Notice } from '../../game/passing';
 import type { Walker, You } from './walkers';
@@ -30,11 +30,13 @@ export interface Own {
   /** Near enough to be seen doing it. */
   near: boolean; kerb: number; sat: number; /** The same for the other one of two on a bench, and which conversation they have there, or -1. */ sat2: number; talk: number; nod3: Head; /** Seconds that something has been loud. */ heard: number; /** Seconds they have been close by: things come into hands that are there already. */ sinceNear: number;
 }
-const { hypot, sin, cos, atan2, abs, max, min, PI } = Math, NEAR = 21, wrap = (a: number) => atan2(sin(a), cos(a));
+const { hypot, sin, cos, atan2, abs, max, min, PI } = Math, NEAR = 21, SEEN = 35, wrap = (a: number) => atan2(sin(a), cos(a));
 const SITS: Sit[] = ['ease', 'phone', 'book', 'folded', 'phone', 'ease', 'doze', 'phone'], FRONT = 0.34, DOWN = 1.8, UP = 1.4;
 const HANDY: Prop[] = ['brolly', 'brolly', 'redbrolly'];
 
 export class Doings {
+  /** People are seen doing things from farther away, too; not on a phone, where a figure with bones costs more and nobody can tell. */
+  wide = true;
   /** Rain, and snow on the ground, from 0 to 1; whether it is cold, and the hour. */
   rain = 0; slick = 0; cold = false; hour = 12; warm = false;
   /** What the player is to them: `g.passing.mind`. */
@@ -80,7 +82,7 @@ export class Doings {
   jog(w: Walker) { const o = w.own; o.jogs = true; o.name = ''; o.habit = null; w.p.style = 'plain'; w.pace = 2.6 + 0.5 * this.rnd(); w.p.folk.wear &= ~(WEAR.bag | WEAR.skirt | WEAR.backpack | WEAR.coat); if (!this.cold) w.p.folk.wear |= WEAR.shorts; }
   /** Two of them. */
   couple(w: Walker, child: boolean) {
-    const o = w.own, r = this.rnd(); o.hands = child ? r < 0.75 : r < 0.22;
+    const o = w.own, r = this.rnd(); o.hands = child ? r < 0.75 : r < 0.22; if (o.hands) w.p.folk.wear &= ~WEAR.bag; // it would hang from the hand that has the other's
     if (o.name === 'text' || o.name === 'call' || o.name === 'reads' || o.name === 'pizza' || o.name === 'pockets' || o.name === 'hug' || (o.hands && o.name === 'tune')) { o.name = ''; o.habit = null; }
     if (!child && !o.hands && this.rnd() < 0.3 && !this.rain) this.halt(w, 'chat', 20 + 25 * this.rnd(), null);
   }
@@ -172,7 +174,7 @@ const dx = D.x - P.x, dz = D.z - P.z, on = -sin(P.yaw) * dx - cos(P.yaw) * dz; i
     if (!o.jogs && !o.stop && w.doing !== 'sit' && !(w.mate && o.hands && o.name === 'brolly')) {
       if (this.rain > 0.25 && o.name !== 'brolly' && (P.phase * 7.7) % 1 < 0.62 && this.rnd() < 0.25 * dt) { o.name = 'brolly'; o.habit = habit('brolly'); } else if (this.rain < 0.06 && o.name === 'brolly' && this.rnd() < 0.2 * dt) { o.name = ''; o.habit = null; }
     }
-    o.near = d < (o.near ? NEAR + 2 : NEAR); o.sinceNear = o.near ? o.sinceNear + dt : 0;
+    { const E = People.ahead, a = E.on ? (P.x - you.x) * E.x + (P.z - you.z) * E.z : 0, more = o.near ? 2 : 0; o.near = d < NEAR + more || (this.wide && d < SEEN + more && a > (o.near ? 0.45 : 0.55) * d); } // farther off only those in the picture o.sinceNear = o.near ? o.sinceNear + dt : 0;
     const nod = o.nod; nod[0] = nod[1] = nod[2] = 0; P.nod = nod;
     const brolly = o.name === 'brolly' ? HANDY[Math.floor(P.phase * 997) % HANDY.length] : null;
     if (w.way && w.doing === 'sit' && P.mode === 'sit') return; // see `bench`
@@ -251,7 +253,7 @@ const dx = D.x - P.x, dz = D.z - P.z, on = -sin(P.yaw) * dx - cos(P.yaw) * dz; i
     if (P.led) { o.held = false; return; }
     const link = (me: Person, you: Person, hand: 0 | 1) => { const q: [number, number, number] = [0, 0, 0], palm: [number, number, number] = [0, 0, 1], l = { hand, palm, at: () => {
       const dx = (you.x - me.x) / 2, dz = (you.z - me.z) / 2, c = cos(me.yaw), s = sin(me.yaw), k = 1 / me.scale, z = (dx * c - dz * s) * k; if (abs(z) > 0.62 || z * (hand ? -1 : 1) < 0.08) return null;
-      const small = min(P.scale, M!.scale), tall = max(P.scale, M!.scale); q[0] = (-dx * s - dz * c) * k + 0.05 * sin(P.stride * 2 * PI) + 0.02; q[1] = ((small < 0.85 ? 0.8 * tall : 0.86 * small) + (P.y + M!.y) / 2 - me.y) * k; q[2] = z; { const a = (-dx * s - dz * c) * k, d = hypot(a, z) || 1; palm[0] = a / d; palm[2] = z / d; } return q;
+      const small = min(P.scale, M!.scale), tall = max(P.scale, M!.scale); q[0] = (-dx * s - dz * c) * k + 0.05 * sin(P.stride * 2 * PI) + 0.02; q[1] = ((small < 0.85 ? 0.86 * tall : 0.86 * small) + (P.y + M!.y) / 2 - me.y) * k; q[2] = z; { const a = (-dx * s - dz * c) * k, d = hypot(a, z) || 1; palm[0] = a / d; palm[2] = z / d; } return q;
     } }; ours.add(l); return l; };
     P.led = link(P, M!, 1); M!.led = link(M!, P, 0);
   }

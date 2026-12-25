@@ -417,7 +417,7 @@ export class Game {
   }
   private begin(e: Emote, down: Making | null = null) {
     const n = this.gestured.get(e.id) ?? 0, w = nth(e, n), m = w.motion?.(n); this.gestured.set(e.id, n + 1); // the second time it is another one
-    if (down && m && w.length) { this.emote = { e: w, t: 0, m: { motion: seated(down.m!.motion, down.t + (down.m!.from ?? 0), m.motion, w.length) }, back: down }; }
+    if (down && m && w.length) { this.emote = { e: w, t: 0, m: { motion: seated(down.m!.motion, down.t + (down.m!.from ?? 0), m.motion, w.length, down.e.id === 'lie' ? 0 : undefined) }, back: down }; }
     else this.emote = { e: w, t: 0, m, gear: w.gear?.(this.avatar) };
     for (const f of this.onEmote) f(e.id);
   }

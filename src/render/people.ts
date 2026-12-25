@@ -458,8 +458,11 @@ export class People {
     this.near = new Batch(Math.min(max, 60), p.near, p.mat, p.depth, false); // the simple bodies throw the shadow for them
     this.plain = new Batch(max, p.far, p.mat, p.depth, true);
     this.root.add(this.near.mesh, this.plain.mesh);
-    People.crowds.add(this);
+    People.crowds.add(this); this.shows = split;
   }
+
+  /** How far away one sees what somebody does with hands and body; the bones of those beyond `split` move in every fourth picture. As a rule no farther than that. */
+  shows = 0;
 
   add(p: Partial<Person> & { x: number; y: number; z: number }): Person {
     const q: Person = { yaw: 0, mode: 'stand', speed: 0, scale: 1, folk: p.folk ?? folk(Math.random), phase: Math.random(), stride: 0, ...p };
@@ -493,14 +496,14 @@ export class People {
       const p = all[k];
       const d = (p.x - cam.x) ** 2 + (p.y - cam.y) ** 2 + (p.z - cam.z) ** 2;
       if (p.hidden || d > this.far * this.far || People.away?.(this, p)) { this.leave(p); continue; }
-      let a = acts.get(p), close = p.keen || d < (a ? OUT * OUT : IN * IN) || ((!!p.pose || !!p.move || !!p.motion || !!p.bones || !!p.holds || !!p.over || !!p.lives) && d < this.split * this.split);
+      let a = acts.get(p), close = p.keen || d < (a ? OUT * OUT : IN * IN) || ((!!p.pose || !!p.move || !!p.motion || !!p.bones || !!p.holds || !!p.over || !!p.lives) && d < (p.over || p.motion ? this.shows : this.split) ** 2);
       if (close && !a && POOL.free.length) { a = this.idle.pop() ?? new Actor(); a.take(p, POOL.free.pop()!); acts.set(p, a); a.wait = 1; }
       if (!close && a) { this.leave(p); a = undefined; }
       close = !!a;
       if (a) {
         // Twenty steps away nobody can tell whether somebody claps sixty times a second or twenty, and closer up not with somebody who just sits there.
         const E = People.ahead, behind = E.on && !p.keen && !p.bones && !p.move && !p.beat /* one hears whether a band keeps step */ && d > 6 && (p.x - cam.x) * E.x + (p.z - cam.z) * E.z < -1.5;
-        const every = behind ? 3 : p.keen || p.bones || p.move || a.walks ? 1 : a.quiet && CALM.has(p.mode) && !p.motion && !p.pose && !p.over && !p.lives ? (d < 9 ? 1 : d < 49 ? 2 : 4) : d < 64 ? 1 : d < 169 ? 2 : 3;
+        const every = behind ? 3 : d > this.split * this.split && !p.keen ? 4 : p.over && a.walks && d > 441 && !p.keen ? 2 : p.keen || p.bones || p.move || a.walks ? 1 : a.quiet && CALM.has(p.mode) && !p.motion && !p.pose && !p.over && !p.lives ? (d < 9 ? 1 : d < 49 ? 2 : 4) : d < 64 ? 1 : d < 169 ? 2 : 3;
         a.wait += dt;
         if (every === 1 || (this.frame + k) % every === 0 || a.wait >= 1) { a.update(p, Math.min(a.wait, 0.2), T, d < 81); a.wait = 0; }
         const small = p.prop ?? (p.mode === 'phone' && !p.holds && !p.pose && !p.motion ? 'phone' : null); if (small) this.held.put(small, a.grip(p, handOf(small), M));

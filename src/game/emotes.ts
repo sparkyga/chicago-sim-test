@@ -36,7 +36,7 @@ export interface Emote {
   rise?: Motion;
 }
 
-export type Way = { m: Motion } & Partial<Pick<Emote, 'length' | 'sound' | 'every' | 'hear' | 'rise' | 'gear'>>;
+export type Way = { m: Motion } & Partial<Pick<Emote, 'length' | 'sound' | 'every' | 'hear' | 'rise' | 'rests' | 'gear'>>;
 /** The gesture as it is made the n-th time. */
 export function nth(e: Emote, n: number): Emote { const w = e.ways?.[n % e.ways.length]; return w ? { ...e, ...w } : e; }
 
@@ -77,7 +77,7 @@ export const EMOTES: Emote[] = [
   { id: 'goat', name: 'Goat', need: { hunt: true, text: 'Behind a small door' }, every: G.GOAT_ROUND, icon: 'M7 9 3.4 4.6M17 9l3.6-4.4M7 9c-1.8-.6-3.2 0-4 1.4 1.4 1 3 1.2 4.4.6M17 9c1.8-.6 3.2 0 4 1.4-1.4 1-3 1.2-4.4.6M7 9c1-2 9-2 10 0l-1.8 8c-.6 2.4-5.8 2.4-6.4 0zM12 19.4V22M9.8 12v.01M14.2 12v.01', ways: [{ m: G.GOAT, sound: bleats(0) }, { m: G.goat(6.9), sound: bleats(6.9) }], rise: G.RISE_PRONE },
   { id: 'bow', name: 'Bow', icon: 'M17.6 12.2a2.3 2.3 0 1 0 0-4.6 2.3 2.3 0 0 0 0 4.6zM7.2 22v-8.4l7.6-3.4M11 12.2l1.4 5.6M10.2 12.4 4.4 8.8M7.2 13.6 5 22', ways: [{ m: G.BOW, length: 3 }, { m: T.BOW_HEART, length: 3.4 }, { m: T.BOW_CURTSY, length: 2.7 }] },
   { id: 'facepalm', name: 'Facepalm', walks: true, icon: 'M16.4 14.6a6.4 6.4 0 1 0-9.2 0M4 22c.4-3.2 3-5 6-5.2M9.4 11.4V7.6M12 11V6.6M14.6 11V7.6M9.4 11.4c-.2 3 1.2 4.6 3.6 4.8L18 22M14.6 11l1.6-.8', ways: [{ m: G.FACEPALM, length: 2.65, sound: [['clap', 0.55, 0.4]] }, { m: T.FACEPALM_BOTH, length: 2.95 }, { m: T.FACEPALM_NOSE, length: 2.95 }] },
-  { id: 'lie', name: 'Lie back', rests: true, icon: 'M2.6 20h18.8M5.4 16.8a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4zM8.6 17.2h5.6l3-6.4 3 9M13 8.8l5.6 2.4M4 9.6 5.6 7M8 8.4l.4-2.6', ways: [{ m: G.LIE }, { m: T.LIE_BELLY, rise: T.RISE_BELLY }, { m: T.LIE_ANGEL }], rise: G.RISE_LYING },
+  { id: 'lie', name: 'Lie back', rests: true, icon: 'M2.6 20h18.8M5.4 16.8a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4zM8.6 17.2h5.6l3-6.4 3 9M13 8.8l5.6 2.4M4 9.6 5.6 7M8 8.4l.4-2.6', ways: [{ m: G.LIE }, { m: T.LIE_BELLY, rise: T.RISE_BELLY, rests: false /* the arms carry the head */ }, { m: T.LIE_ANGEL }], rise: G.RISE_LYING },
   { id: 'selfie', name: 'Selfie', sound: G.CLICKS.map((t) => ['shutter', t, 0.8] as const), every: G.SELFIE_ROUND, icon: 'M7.6 3.6h8.8a1.6 1.6 0 0 1 1.6 1.6v13.6a1.6 1.6 0 0 1-1.6 1.6H7.6A1.6 1.6 0 0 1 6 18.8V5.2a1.6 1.6 0 0 1 1.6-1.6zM12 11.6a2.3 2.3 0 1 0 0-4.6 2.3 2.3 0 0 0 0 4.6zM8.4 16.8c.6-3.4 6.6-3.4 7.2 0M20.6 6.2l1.6-1.4M21 10h1.6', ways: [{ m: G.SELFIE }, { m: G.selfie([3, 4, 1]) }, { m: G.selfie([2, 0, 3]) }], gear: (A) => inHand(A, phone(), (t) => t > 0.32) },
   { id: 'stretch', name: 'Stretch', icon: 'M12 11.2a2.4 2.4 0 1 0 0-4.8 2.4 2.4 0 0 0 0 4.8zM8.8 14 5.6 8.2 12 2.4l6.4 5.8L15.2 14zM9.6 14.6 8.4 22M14.4 14.6l1.2 7.4', ways: [{ m: G.STRETCH, length: 7.8 }, { m: T.STRETCH_SIDES, length: 7.5 }] },
   { id: 'jacks', name: 'Jumping jacks', hear: jacks, icon: 'M12 6.8a2.3 2.3 0 1 0 0-4.6 2.3 2.3 0 0 0 0 4.6zM3.4 4.6 9 9.8h6l5.6-5.2M9 9.8v5L4.6 22M15 9.8v5l4.4 7.2M9 14.8h6', ways: [{ m: G.JACKS }, { m: T.JACKS_WARM, hear: warm }] },
