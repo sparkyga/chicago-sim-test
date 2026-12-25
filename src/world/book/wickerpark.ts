@@ -599,7 +599,7 @@ export const wickerpark: Page[] = [
   { at: [-3061.2, 919.0], what: '1653 N Western', sells: 'hair' },
   { at: [-3117.2, 890.0], what: '1654 N Western', sells: 'hardware' },
   { at: [-3068.8, 787.1], what: '1731 N Western', sells: 'nails' },
-  { at: [-3125.1, 693.2], what: '1752 N Western', sells: 'restaurant' },
+  { at: [-3125.1, 693.2], what: 'The Trailhead, 1744 N Western, 2021: six floors, pale metal bays and dark balconies on the avenue, tan and blue panels at the north end, by hand in hoods/western-avenue.ts', kind: 'modern', shop: true, sells: 'restaurant', floors: 6, high: 19.9, flat: true, wall: 0xb9c0c6, side: 0xa9927c, trim: 'grey', frame: 'black', win: 'wide', head: 'none', top: 'coping', edge: 'none', marks: [], bay: 'none', made: true },
   { at: [-1559.3, 1811.6], what: '1630 W Division', sells: 'dentist' },
   { at: [-1564.6, 1833.6], what: '1632 W Division', sells: 'bakery' },
   { at: [-1578.8, 1833.0], what: '1636 W Division', sells: 'hair' },
