@@ -784,7 +784,8 @@ void facade(inout vec3 col, inout vec3 glow, vec3 N, vec3 V, vec4 inf, vec4 lk, 
       float pn = full ? band(q.x, -0.33, 0.33, e) * band(q.y, 0.22, 1.98, g) : band(q.x, -0.27, 0.27, e) * band(q.y, 1.02, 1.9, g), over = band(q.x, -0.43, 0.43, e) * band(q.y, 2.18, 2.6, g);
       vec3 b = mix(paintC * 0.4, leaf * (1.0 - (full ? 0.0 : 0.3) * band(abs(q.x), 0.27, 0.30, e) * band(q.y, 0.2, 0.86, g)), band(q.x, -0.44, 0.44, e) * band(q.y, 0.0, 2.1, g)); b = mix(b, mix(vec3(0.10, 0.075, 0.05), refl, fres * 0.8 + 0.05), max(pn, over)); b = mix(b, vec3(0.42, 0.33, 0.16), band(q.x, 0.34, 0.39, e) * band(q.y, 0.95, 1.12, g)); if (q.y < 0.0) b = vec3(0.13, 0.125, 0.12);
       c = mix(c, b, upto(abs(x), 0.48, e) * upto(v, 2.66, g));
-      glow += uNight * upto(abs(x), 0.48, e) * upto(v, 2.66, g) * max(pn, over) * vec3(0.95, 0.62, 0.3) * 0.5 * step(0.25, fract(h * 9.0)) + uNight * PORCH * 0.26 * exp(-(x * x * 2.2 + (v - 2.6) * (v - 2.6) * 1.1)) * step(fract(h * 13.0), 0.6) * step(v, 3.2);
+      vec2 up = vec2(x, v) - eye * 1.1; float flightUp = up.y > 1.72 + 0.1 * h || abs(up.x) > 0.52 ? 0.5 - 0.10 * step(abs(up.x), 0.52) : mix(0.27, (0.17 + 0.11 * up.y) * mix(1.0, 0.55, step(0.72, fract(up.y / 0.185))), fine); // the steps behind it, lit from the landing
+      glow += uNight * upto(abs(x), 0.48, e) * upto(v, 2.66, g) * max(pn, over) * vec3(0.95, 0.62, 0.3) * flightUp * step(0.25, fract(h * 9.0)) + uNight * PORCH * 0.26 * exp(-(x * x * 2.2 + (v - 2.6) * (v - 2.6) * 1.1)) * step(fract(h * 13.0), 0.6) * step(v, 3.2);
     }
   }
   #endif

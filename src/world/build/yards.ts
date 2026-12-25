@@ -427,7 +427,8 @@ export function buildYards(p: Pack, plan: Uint8Array | null, size: number, L: La
       if (down.has(f)) return;
       const long = Math.hypot(B[0] - A[0], B[1] - A[1]), p = (t: number): [number, number] => [A[0] + ((B[0] - A[0]) * t) / long, A[1] + ((B[1] - A[1]) * t) / long], G = gates.get(f) ?? [], cuts: number[] = [];
       for (let i = 0; i < G.length; i += 2) cuts.push(((((G[i] % N) + (G[i + 1] % N) + 1) / 4 - A[0]) * (B[0] - A[0]) + ((((G[i] / N) | 0) + ((G[i + 1] / N) | 0) + 1) / 4 - A[1]) * (B[1] - A[1])) / long);
-      let from = 0; for (const t of [...cuts.sort((a, b) => a - b), long + 0.8]) {
+      if (cuts.length && cuts.sort((a, b) => a - b).every((t, i) => t - (i ? cuts[i - 1] + 1.6 : 0.8) <= 0.25) && long - cuts[cuts.length - 1] <= 1.05) return; // the gate takes all of it: no leaf without a fence
+      let from = 0; for (const t of [...cuts, long + 0.8]) {
         const to = Math.min(long, t - 0.8); if (to - from > 0.25) { const a = p(from), b = p(to); draw(S, kind, [a, b], h, tone, brick); for (let i = 0, m = Math.max(1, Math.ceil((to - from) / 6)); i < m; i++) solid(p(from + ((to - from) * i) / m), p(from + ((to - from) * (i + 1)) / m), h); }
         if (t < long) { const a = p(Math.max(0, t - 0.8)), u = (B[0] - A[0]) / long, v = (B[1] - A[1]) / long, s = SOFT.has(at(a[0] - v * 1.2, a[1] + u * 1.2)) ? 1 : -1, b: [number, number] = [a[0] - v * 1.1 * s, a[1] + u * 1.1 * s]; if (h < 2.2 && at(...b) !== C.BUILDING && !doorway(...b, 0.1)) draw(S, kind === FENCE.BRICK || kind === FENCE.STONE || kind === FENCE.BRICKIRON ? FENCE.PLAIN : kind, [a, b], h, tone); }
         from = t + 0.8;
