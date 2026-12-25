@@ -12,7 +12,7 @@ Pictures: `morning-racine-1.jpg` (first hand-in), `morning-racine-2.jpg` (left d
 | Southport Avenue, 2418 to 2559 | 53 | none |
 | Lakewood Avenue, 2621 to 2654 | 7 | none |
 | Lakewood Avenue, 2707 to 2745 | 20 | none |
-| Lakewood Avenue, 2815, 2817, 2920 to 2938 | 8, and a page for 2918 | 4 |
+| Lakewood Avenue, 2815, 2817, 2920 to 2938 | 8, and a page for 2918 | 5 |
 | Sheffield Avenue, 3010 to 3124 | 16 | 14 |
 | Sheffield Avenue, 3207 to 3356 | 35 | 33 |
 | Racine, Ashland, Magnolia, Wayne | none | |
@@ -27,7 +27,7 @@ Pictures: `morning-racine-1.jpg` (first hand-in), `morning-racine-2.jpg` (left d
 
 | Place | Now |
 |---|---|
-| 2300 block of Southport, both sides | 30 older pages, five of them in the 2200 block, stood one house off. They are deleted and written again on the right house |
+| 2300 block of Southport | the older pages stood one house off, and four on the west side of the 2200 block too. 30 pages are deleted and written again on the right house; one of them, the rectory of Saint Josaphat, stood right but had the color of the church |
 | 2414 N Southport | the cottage of the pictures is torn down, the house of 2024 has no photo: left to the rules |
 | 2500, 2524, 2548 N Southport | Bird's Nest, The Monkey's Paw and Broken Barrel by their licenses |
 | 3054 N Sheffield, 2529 N Southport | a cleaner in 2022, no license for one now: awning without a word |
@@ -35,7 +35,7 @@ Pictures: `morning-racine-1.jpg` (first hand-in), `morning-racine-2.jpg` (left d
 
 ## Racine, Ashland, Magnolia, Wayne: why there is nothing
 
-No open street pictures exist there. The camera only crossed them, apart from two blocks of Ashland south of Cortland. Two searches of Flickr and Wikimedia found no house on these streets in this part. No photo, no page. Closed on the way, please do not use them: chicagoyimby.com (terms of use forbid robots), sgwarch.squarespace.com (robots.txt), static.wixstatic.com (answers 403 to robots.txt).
+No open street pictures exist there. The camera only crossed them, apart from two blocks of Ashland south of Cortland. Six searches, mostly in Flickr and Wikimedia, found no usable picture of a house on these streets in this part. No photo, no page. Closed on the way, please do not use them: chicagoyimby.com (terms of use forbid robots), sgwarch.squarespace.com (robots.txt), static.wixstatic.com (answers 403 to robots.txt).
 
 Two slips of mine. Nine pictures of the Belray Apartments were fetched from that last server before I had read its answer; they were deleted unseen and nothing rests on them. And until about 13:58 UTC I fetched up to five pictures at a time from KartaView, where one at a time is the rule.
 
