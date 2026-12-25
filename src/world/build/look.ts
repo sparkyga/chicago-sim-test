@@ -293,7 +293,7 @@ export function cutCorners(a: Pack['a']) {
   a.vxy = V; a.vf = F; a.rv0 = R;
 }
 
-/** Is there a sidewalk or a roadway at a point of a chunk, counted from its middle? Beyond its edge nothing is known, and that counts as one. From `settle`. */
+/** Is there a sidewalk, a roadway or a house at a point of a chunk, counted from its middle? Beyond its edge nothing is known, and that counts as one. From `settle`. */
 const GROUND = new WeakMap<Pack['a'], (x: number, z: number) => boolean>();
 /** Ways to build a flight of steps, from the easy one to the steepest: how deep the landing is, how deep a step and how high. Old houses with a small yard have steps of 21 by 23 cm. */
 const FLIGHTS = [[STOOP.landing, STOOP.tread, 0.19], [STOOP.landing, 0.26, 0.2], [0.85, 0.25, 0.2], [0.7, 0.24, 0.205], [0.55, 0.23, 0.215]];
@@ -346,7 +346,15 @@ const risesOf = (st: number, era: number) => (st === STYLE.GREYSTONE ? RISES.gre
 export function settle(a: Pack['a'], size: number) {
   const n = a.bstyle?.length ?? 0, yard = new Uint8Array(n).fill(255), { bp0, pr0, rv0, vxy, vf } = a, cls = a.cls as Uint8Array | undefined, c = size / 2;
   a.byard = yard;
-  if (cls) GROUND.set(a, (x, z) => { x += c; z += c; if (x < 0 || z < 0 || x >= size || z >= size) return true; const k = cls[Math.floor(z * 2) * 512 + Math.floor(x * 2)]; return k >= C.STREET && k <= C.SIDEWALK; });
+  if (cls) {
+    // Which houses reach into a square of 8 m: another one before the door takes the room as a sidewalk does, see `taken` in houseTrim.ts.
+    const N = Math.ceil(size / 8), near: Float32Array[][] = [];
+    for (let b = 0; b < n; b++) {
+      const r = Float32Array.from(vxy.subarray(rv0[pr0[bp0[b]]] * 2, rv0[pr0[bp0[b]] + 1] * 2), (v) => v * 0.01); let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (let i = 0; i < r.length; i += 2) { x0 = Math.min(x0, r[i]); x1 = Math.max(x1, r[i]); z0 = Math.min(z0, r[i + 1]); z1 = Math.max(z1, r[i + 1]); }
+      for (let j = Math.max(0, Math.floor((z0 + c) / 8)); j <= Math.min(N - 1, Math.floor((z1 + c) / 8)); j++) for (let i = Math.max(0, Math.floor((x0 + c) / 8)); i <= Math.min(N - 1, Math.floor((x1 + c) / 8)); i++) (near[j * N + i] ??= []).push(r);
+    }
+    GROUND.set(a, (x, z) => { const X = x + c, Z = z + c; if (X < 0 || Z < 0 || X >= size || Z >= size) return true; const k = cls[Math.floor(Z * 2) * 512 + Math.floor(X * 2)]; return k >= C.STREET && k <= C.SIDEWALK || !!near[Math.floor(Z / 8) * N + Math.floor(X / 8)]?.some((r) => inRing(r, x, z)); });
+  }
   if (cls) for (let b = 0; b < n; b++) for (let s = rv0[pr0[bp0[b]]], e = rv0[pr0[bp0[b]] + 1], i = s; i < e; i++) {
     if ((vf[i] & 7) !== 6) continue;
     const j = i + 1 < e ? i + 1 : s, ax = c + vxy[i * 2] * 0.01, az = c + vxy[i * 2 + 1] * 0.01, dx = c + vxy[j * 2] * 0.01 - ax, dz = c + vxy[j * 2 + 1] * 0.01 - az, l = Math.hypot(dx, dz) || 1;
@@ -458,7 +466,8 @@ export function lookOf(a: Pack['a'], b: number): Look {
     const most = climb(room(a, b, L)) + 0.03;
     const seen = page?.base !== undefined;
     if (most < L.b0 && !(seen && yard === 0 && st === STYLE.MODERN)) { if (most > L.b0 - (seen && st !== STYLE.MODERN ? 0.1 : 0.32) && most > 0.4) L.b0 = Math.round((most - (seen ? 0 : 0.07)) / 0.15) * 0.15; else if (st !== STYLE.MODERN && (rises || seen)) { L.b0 = Math.min(L.b0, seen ? 2.1 : 1.5); L.beside = most > 0.2 && L.b0 > 0.8 ? along(a, b, L) : 0; L.inside = !L.beside; } else L.b0 = most > 0.4 ? Math.floor(most / 0.15) * 0.15 : 0.15; }
-  } else if (!made && st > STYLE.MODERN && L.b0 > 0.15 && yard < 3.4 && !(yard === 0 && page?.base !== undefined)) { // big buildings, some of which have a block around the entrance
+  } else if (made && !L.open && st >= STYLE.FRAME && st <= STYLE.STORE && L.b0 > 0.4) L.inside = climb(room(a, b, L)) < L.b0 - 0.2; // what hangs on it knows how high the door is, so only the steps can give way
+  else if (!made && st > STYLE.MODERN && L.b0 > 0.15 && yard < 3.4 && !(yard === 0 && page?.base !== undefined)) { // big buildings, some of which have a block around the entrance
     const most = yard < STOOP.landing + 0.45 ? 0.15 : yard < STOOP.landing + 3.6 * STOOP.tread ? 0.6 : 0.9;
     L.b0 = Math.min(L.b0, Math.max(most, page?.base !== undefined ? Math.floor(climb(yard - 0.2) / 0.15) * 0.15 : 0));
   }

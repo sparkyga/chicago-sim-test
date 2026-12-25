@@ -41,6 +41,13 @@ On commit a5d2f6f3, merged with everything up to `faults` and the second hand-in
 - Mended on the way: a door of the paper round that moved 1.8 m with `records` (`papers`), and the four visitors at Addison Street, who came back if one jumped away in the very moment they were counted (`walk`).
 Ten streets: 1,263 k triangles on average against 1,258 k, at most +1.5 % in a view; as a phone 785 k against 784 k. Draw calls at most two more.
 
+## After the release
+
+- 3706 N Kenmore, 164 and 166 W Eugenie: houses with something made by hand on them keep the height of their door whatever the yard, so two or three steps of 37 to 59 cm led up to it. Where there is no room for a flight such houses have their steps inside now, 224 in all.
+- 1620 and 1624 N LaSalle: one climbed the flight along the wall, walked on through the railing at the end of its landing and fell. The railing holds now, at the end and toward the street, on all 297 of these flights. Gardens and fences leave the stretch beyond the foot free.
+- Another house right before a front door counts as no room, as a sidewalk does. Before, the height was chosen without seeing it.
+- Flights with risers over 25 cm: 66 (125 at the release), over 30 cm: 23. What is left stands on slopes and before three churches.
+
 ## For others
 
 - `steps` of a chunk now has ten numbers a flight (`STOOP.n`): then come the length of the landing, the depth of a step, the width, and whether the flight runs along the wall. `doors` has 0 as its fourth number for such a house: people do not use that door. Front doors of homes and big buildings at the level of the ground have 0.95 there, shops keep 0.9 (asked for by `gestures`).
@@ -52,7 +59,7 @@ Ten streets: 1,263 k triangles on average against 1,258 k, at most +1.5 % in a v
 - The shares of the back porches, see above. Behind the open ones there is no back door, only the windows of the wall.
 - Steps inside are more often a gap in the map than a fact: 2,281 of these 4,042 houses have the sidewalk of the map within a meter of the wall, 1,014 stand at the edge of a tile, where nothing is known of the ground beyond. On a street picture of one of the first (Halsted Street, 2022) there is a fenced strip of about a meter. 2,107 stand alone in their row, 1,517 in twos and threes, 418 in rows of four and more.
 - The solid base under a flight along the wall looks heavy; many real ones are open iron.
-- 126 flights on slopes have risers over 25 cm.
+- 66 flights have risers over 25 cm, nearly all of them on slopes.
 
 ## Lines for LOG.md
 
