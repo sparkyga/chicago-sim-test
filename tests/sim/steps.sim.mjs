@@ -135,6 +135,21 @@ if (!only) {
     }
     ok(!bad.length, `${n} ways to begin${bad.length ? `, ${bad.length} fail: ${bad.slice(0, 3).join('; ')}` : ' all work'}`); }
   // Stopping, at 24 moments of the stride: a foot in the air comes down at once and does not hang there until the figure has run out of way. Then the other one closes up.
+  { // Off at a run to wherever the keys point: the first foot is lifted, also when that is not where one looks.
+    const list = [];
+    for (const off of [0, 60, -60, 120, -120, 180]) for (const seed of [3, 7, 12]) {
+      const M = new Mover(seed), g = M.go; let x = 0, v = 0, yaw = off / D, was = null, most = 0; const far = [0, 0]; g.floor = () => 0;
+      for (let i = -90; i < 26; i++) {
+        if (i >= 0) { v += (3.7 - v) * (1 - Math.exp(-13 / 60)); x += v / 60; yaw -= Math.max(-0.15, Math.min(0.15, yaw * (1 - Math.exp(-14 / 60)))); }
+        g.x = 0; g.z = -x; g.y = 0; g.yaw = yaw; g.vx = 0; g.vz = -v; g.vy = 0; g.ground = true; M.update(1 / 60);
+        const b = M.body, s = Math.sin(yaw), c = Math.cos(yaw), now = ['R', 'L'].map((k) => { const p = B[`toe${k}`] * 3, a = b.p[p], q = b.p[p + 2]; return [-s * a + c * q, -x - c * a - s * q, b.p[p + 1], b.p[B[`foot${k}`] * 3 + 1]]; });
+        if (was) for (const k of [0, 1]) if (now[k][2] < 0.045 && now[k][3] < 0.11) { far[k] += Math.hypot(now[k][0] - was[k][0], now[k][1] - was[k][1]); most = Math.max(most, far[k]); } else far[k] = 0;
+        was = now;
+      }
+      list.push([most, off]);
+    }
+    const [most, off] = list.sort((a, b) => b[0] - a[0])[0]; ok(most < 0.2, `off at a run in any direction out of standing: no foot is dragged over the ground (${(most * 100).toFixed(0)} cm at worst, ${off}° round)`);
+  }
   for (const [name, v, dead, first, both, hang, pop] of [['somebody who is led and stands still', 1.3, true, 0.36, 1.05, 0.2, 340], ['a stop from walking', 1.35, false, 0.36, 0.7, 0.12, 420], ['a stop from a jog', 3.6, false, 0.17, 0.5, 0.09, 480], ['a stop from a run', 6, false, 0.17, 0.5, 0.09, 620], ['a stop from a sprint', 9, false, 0.17, 0.55, 0.09, 800]]) {
     const all = { first: [], both: [], hang: [], pop: [] }; let near = 1;
     for (let k = 0; k < 36; k++) { // twelve people, each at three moments
