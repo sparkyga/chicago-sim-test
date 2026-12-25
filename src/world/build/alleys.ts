@@ -197,9 +197,9 @@ export function dressBacks(a: Pack['a'], size: number, S: Shape, H: HeightGrid, 
 export function hangWires(a: Pack['a'], size: number, S: Shape, H: HeightGrid, L: Layers) {
   const P = (a as unknown as { poles?: Poles }).poles; if (!P) return;
   // Some have been cleared away since. Of those of the neighbours nobody knows it here; the pipeline keeps them off such places.
-  const key = (x: number, z: number) => Math.round(x * 4) * 4096 + Math.round(z * 4), left = new Set<number>(), up = new Uint8Array(P.n), own = new Uint8Array(P.n);
-  for (let i = 0; i < a.px.length; i++) if (a.pt[i] === POLE) left.add(key((a.px[i] / 65535) * size, (a.py[i] / 65535) * size));
-  for (let i = 0; i < P.n; i++) { own[i] = P.x[i] >= 0 && P.z[i] >= 0 && P.x[i] < size && P.z[i] < size ? 1 : 0; up[i] = !own[i] || left.has(key(P.x[i], P.z[i])) ? 1 : 0; }
+  const left = new Set<number | undefined>(), up = new Uint8Array(P.n), own = new Uint8Array(P.n);
+  for (let i = 0; i < a.px.length; i++) if (a.pt[i] === POLE) left.add(P.who.get(a.px[i] * 65536 + a.py[i]));
+  for (let i = 0; i < P.n; i++) { own[i] = P.x[i] >= 0 && P.z[i] >= 0 && P.x[i] < size && P.z[i] < size ? 1 : 0; up[i] = !own[i] || left.has(P.id[i]) ? 1 : 0; }
   S.at(0, 0, 0); S.idx = L.near;
   for (const [i, j] of P.more) if (up[i] && up[j]) {
     const l = Math.hypot(P.x[j] - P.x[i], P.z[j] - P.z[i]);
