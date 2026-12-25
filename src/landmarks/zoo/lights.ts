@@ -10,6 +10,7 @@ const DAY = new Intl.DateTimeFormat('en-US', { month: 'numeric', day: 'numeric',
 export function festive(t: Date) { const p = Object.fromEntries(DAY.formatToParts(t).map((q) => [q.type, Number(q.value)])), m = p.month, d = p.day; return (m === 11 && d >= 21) || m === 12 || (m === 1 && d <= 5); }
 
 const COLORS = [0xffcf8a, 0xffcf8a, 0x4f9bff, 0x4fdc74, 0xff5a48, 0xa877ff, 0xe6f0ff], REACH = 11;
+interface Set_ { pos: number[]; col: number[] }
 /** Which trees are lit: those in the box (from x, to x, from z, to z) that `at` picks, in one of these colors, with at most so many lights in the crown. */
 export interface Strings { box: number[]; at: (x: number, z: number) => boolean; colors: number[]; crown: number; name: string; /** How far from the player, in metres; without it as far as the map is loaded. */ reach?: number }
 const ZOO: Strings = { box: [1195, 1520, -470, 140], at: close, colors: COLORS, crown: 190, name: 'zoo-lights' };
@@ -18,16 +19,17 @@ const COIL = 56;
 const WHITE = new THREE.Color(1, 1, 1);
 const hash = (n: number) => { const s = Math.sin(n * 91.7 + 13.1) * 43758.5453; return s - Math.floor(s); };
 
-/** Strings of lights on the branches of the city's own trees, one set per map chunk. */
+/** Strings of lights on the branches of the city's own trees: made for one map chunk after the other, drawn all together in one call. */
 export class Lights {
-  private live = new Map<object, THREE.Points | null>();
+  private live = new Map<object, Set_ | null>();
+  private mesh: THREE.Points | null = null;
   private mat: THREE.PointsMaterial | null = null;
   /** Trees lit right now. */
   trees = 0;
   constructor(private g: Game, private how: Strings = ZOO) {}
 
   /** A string wound up the trunk, then lights along the limbs of the tree that really stands there. */
-  private build(c: Chunk) {
+  private build(c: Chunk): Set_ | null {
     const { box: BOX, at: picked, colors, crown } = this.how, T = c.trees, W = this.g.world, at = W.key(c.i, c.j), kinds = W.grove.kinds(at), tones = W.grove.tones(at)!, pos: number[] = [], col: number[] = [], k = new THREE.Color();
     if (!kinds) return null;
     for (let i = 0; i < T.length; i += 16) {
@@ -41,11 +43,19 @@ export class Lights {
       boughs(kind, tones[i / 16], Math.min(crown, Math.max(30, Math.round(h * r * 1.7)))).forEach(([a, b, d], j) => put(T[i] * a + T[i + 8] * d + T[i + 12], h * b + T[i + 13], T[i + 2] * a + T[i + 10] * d + T[i + 14], j + 7));
     }
     if (!pos.length) return null;
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
-    const p = new THREE.Points(g, (this.mat ??= this.material()));
-    p.position.set(c.x0, 0, c.z0); p.renderOrder = 7; p.name = this.how.name;
-    return p;
+    for (let i = 0; i < pos.length; i += 3) { pos[i] += c.x0; pos[i + 2] += c.z0; }
+    return { pos, col };
+  }
+  /** All that is live as one mesh, or none. */
+  private join() {
+    const { stage } = this.g, all = [...this.live.values()].filter((s) => !!s);
+    if (this.mesh) { stage.scene.remove(this.mesh); this.mesh.geometry.dispose(); this.mesh = null; }
+    if (!all.length) return;
+    const g = new THREE.BufferGeometry(), n = all.reduce((v, s) => v + s.pos.length, 0), pos = new Float32Array(n), col = new Float32Array(n);
+    let o = 0; for (const s of all) { pos.set(s.pos, o); col.set(s.col, o); o += s.pos.length; }
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    const p = (this.mesh = new THREE.Points(g, (this.mat ??= this.material())));
+    p.renderOrder = 7; p.name = this.how.name; stage.scene.add(p);
   }
 
   private material() {
@@ -66,15 +76,17 @@ export class Lights {
     if (!on && !live.size) return;
     const s = 256, P = g.player, far = (c: Chunk) => Math.hypot(Math.max(c.x0 - P.x, 0, P.x - c.x0 - s), Math.max(c.z0 - P.z, 0, P.z - c.z0 - s)), reach = this.how.reach ?? 1e9;
     const have = new Set<object>(on ? [...g.world.chunks.values()].filter((c) => far(c) < reach + 60) : []);
-    for (const [c, p] of live) if (!have.has(c)) { if (p) { g.stage.scene.remove(p); p.geometry.dispose(); } live.delete(c); }
+    let changed = false;
+    for (const [c, p] of live) if (!have.has(c)) { if (p) changed = true; live.delete(c); }
     if (!live.size) this.trees = 0;
-    if (!on) return;
+    if (!on) { if (changed) this.join(); return; }
     const next = [...g.world.chunks.values()].filter((c) => !live.has(c) && far(c) < reach && !!g.world.grove.kinds(g.world.key(c.i, c.j)) && c.x0 <= BOX[1] && c.x0 + s >= BOX[0] && c.z0 <= BOX[3] && c.z0 + s >= BOX[2]).sort((a, b) => far(a) - far(b));
     for (const c of next.slice(0, 4)) {
       const p = this.build(c);
       live.set(c, p);
-      if (p) { g.stage.scene.add(p); break; } // one a time
+      if (p) { changed = true; break; } // one a time
     }
+    if (changed) this.join();
     if (this.mat) this.mat.opacity = Math.min(1, (U.uNight.value - 0.3) * 2.5);
   }
 }
