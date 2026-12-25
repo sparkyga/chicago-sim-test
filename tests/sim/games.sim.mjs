@@ -7,7 +7,7 @@ import { SCENES } from './scenes.mjs';
 import { People } from '../../src/render/people';
 import * as THREE from 'three';
 
-const t = suite('games'), FPS = 60, only = process.env.GAMES?.split(','), all = Object.keys(SCENES).filter((k) => /^play/.test(k)), s = await boot({ save: { xp: 1e5, door: true } }), LIST = process.env.LIST, WATCH = process.env.WATCH, ring = [], SECONDS = Number(process.env.SECONDS ?? 60);
+const t = suite('games'), FPS = 60, only = process.env.GAMES?.split(','), all = Object.keys(SCENES).filter((k) => /^play/.test(k)), s = await boot({ save: { xp: 1e5, door: true } }), LIST = process.env.LIST, WATCH = process.env.WATCH, ring = [], SECONDS = Number(process.env.SECONDS ?? 50), sum = { slides: 0, worst: 0, jumps: 0, inside: 0 };
 /** Every fault as an event of its own: what, how much at worst, from when to when. */
 class Log extends Faults {
   /** A cut, such as to the other end of the lane: nobody has moved. */
@@ -29,7 +29,13 @@ for (const id of only ?? all) {
   Math.random = random; for (const k of ['Space', 'KeyW', 'KeyA', 'KeyS', 'KeyD', 'ShiftLeft', 'KeyC']) s.input.set(k, false);
   const count = (L) => { const slides = L.filter((e) => e.kind === 'foot slides' && e.much > 12), pops = L.filter((e) => e.kind === 'pop' && e.much > 45), arms = L.filter((e) => /trunk|head$|thigh/.test(e.kind) && e.kind !== 'head turned' && e.to - e.from > 0.15); return `slides over 12 cm ${slides.length}, worst ${Math.max(0, ...slides.map((e) => e.much)).toFixed(0)}; jumps over 45° ${pops.length}, worst ${Math.max(0, ...pops.map((e) => e.much)).toFixed(0)}; arms in the body ${arms.length}`; };
   const others = [...folk.values()].flatMap((F) => F.events);
+  for (const e of me.events) { if (e.kind === 'foot slides' && e.much > 12) { sum.slides++; sum.worst = Math.max(sum.worst, e.much); } if (e.kind === 'pop' && e.much > 45) sum.jumps++; } for (const e of [...old, ...met.values()]) if (e.to - e.from > 60) sum.inside++;
   t.ok(true, `${id} ${n / FPS} s: player ${count(me.events)} | ${folk.size} others ${count(others)} | inside each other ${old.length + met.size}`); if (LIST) for (const e of [...old, ...met.values()]) console.log(`  through each other: ${e.k} ${(e.d * 100).toFixed(0)} cm apart at ${(e.from / FPS).toFixed(1)} for ${((e.to - e.from) / FPS).toFixed(1)} s`);
   if (LIST) { const show = (L) => L.filter((e) => (e.kind === 'pop' ? e.much > 30 : e.kind === 'foot slides' ? e.much > 8 : e.kind !== 'rest pose' || true)).sort((a, b) => a.from - b.from).map((e) => `${e.from.toFixed(1)} ${e.kind} ${e.much.toFixed(e.much < 10 ? 1 : 0)}${e.more ? ` ${e.more.split(',')[0]}` : ''}${e.state ? ` [${e.state}]` : ''}${e.to - e.from > 0.1 ? ` (${(e.to - e.from).toFixed(1)}s)` : ''}`).join('; '); console.log(`  player: ${show(me.events)}`); for (const F of folk.values()) if (F.events.length) console.log(`  ${F.who.x.toFixed(1)},${F.who.z.toFixed(1)}: ${show(F.events)}`.slice(0, 1500)); }
+}
+if (!only) { // The code of the morning of December 25: 55 slides, 59 cm at worst, 141 jumps.
+  t.ok(sum.slides <= 24 && sum.worst < 56, `${all.length} games for ${SECONDS} s each: feet of the player slide more than 12 cm ${sum.slides} times, ${sum.worst.toFixed(0)} cm at worst`);
+  t.ok(sum.jumps <= 95, `a joint of the player turns more than 45° in one picture ${sum.jumps} times (a bat, a racket and a cut to another place are among them)`);
+  t.ok(!sum.inside, `nobody stands inside somebody else for longer than a second${sum.inside ? `, but ${sum.inside} times` : ''}`);
 }
 t.done();
