@@ -4,10 +4,11 @@ import { FRAMES, LOOKS, type KindId } from './kinds';
 import { HARD, SOFT, type Land, type Spot, type Tree } from './land';
 import { clamp, Critter, gain, heading, lerp, TAU, turnBy, type Mood } from './moves';
 import { PITCH, ROLL } from './skin';
+import { trunkAt } from '../../render/species';
 
 const GROUND = new Set([...HARD, ...SOFT, 14, 24]);
 /** Thickness of a trunk at a height, as the trees are drawn. */
-const girth = (t: Tree, y: number) => t.r * (0.062 - 0.0453 * ((y - t.y) / t.h + 0.03)) * 0.94;
+const girth = (t: Tree, y: number) => trunkAt(t.kind, t.h, y - t.y, t.lift) * 0.97;
 
 /** One four-legged animal on its own feet: runs from place to place and keeps its feet on the ground. */
 abstract class Loner extends Band {
