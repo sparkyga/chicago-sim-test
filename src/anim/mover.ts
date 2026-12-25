@@ -236,7 +236,7 @@ export class Mover {
   /** Catch a toe (above 0) or slip (below 0), by up to 1: a lurch, arms out, two or three short steps, and on. Where the figure goes stays the business of whoever leads it. */
   trip(force = 1) { this.lurch = clamp(this.lurch + force, -1, 1); this.leanV += (force > 0 ? 3.4 : 2.6) * force; this.squatV -= 1.1 * abs(force); }
   /** Arms out after a landing; which foot comes first in this jump, how far before the other it comes down, and which of the ways to jump it is. */
-  private arms0 = 0; /** One hand goes toward the ground after a deep fall. */ private prop0 = 0; private lead2: 0 | 1 = 0; private apart = 0; private leapKind = 0;
+  private landed = -9; private arms0 = 0; /** One hand goes toward the ground after a deep fall. */ private prop0 = 0; private lead2: 0 | 1 = 0; private apart = 0; private leapKind = 0;
   private lurch = 0; private reel = 0;
   /** Seconds since a hand left the place behind the back: it goes round the hip, not through it. */
   private readonly round: [number, number] = [9, 9];
@@ -330,7 +330,7 @@ export class Mover {
     if (full && !full.own && !full.o.hold && mode === 'move' && v > 0.6 && !full.m.root) this.stop(0.2);
     if (mode !== was) this.change(was, mode, v, style);
     else if (mode === 'air' && g.vy > 1.2 && g.vy > this.vyWas + 3) { // off again in the picture in which it came down, as with the key held: it has landed all the same, only nobody told
-      const hit = max(0, -this.vyWas); this.airT = 0; this.change('move', 'air', v, style); this.keep(0.3, 13); this.squatV = -min(4.5, 0.6 + hit * 0.5); this.arms0 = 0.04 * hit;
+      const hit = max(0, -this.vyWas); this.airT = 0; this.landed = this.clock; this.change('move', 'air', v, style); this.keep(0.3, 13); this.squatV = -min(2.2, 0.4 + hit * 0.27); this.arms0 = 0.04 * hit;
       this.onstep?.(this.lead2, min(1.3, 0.4 + hit / 9), g.x, g.z);
     }
     if (mode === 'move') this.moving(dt, v, f, s, style); else if (mode === 'air') this.flying(dt, v); else this.standing(dt, style);
@@ -501,7 +501,7 @@ export class Mover {
     this.mode = mode;
     if (mode !== 'move') this.tune = 0; // the next march begins with strides of its own
     if (was === 'air') { // landing
-      const hit = max(0, -this.vyWas);
+      const hit = max(0, -this.vyWas); this.landed = this.clock;
       this.squatV = -min(8, 0.6 + hit * (mode === 'stand' ? 0.7 : 0.5)); this.hurt = ease(hit, 9, 20); this.leanV -= min(3, hit * 0.16) * (mode === 'stand' ? -ease(hit, 8, 12) * 1.6 + 1 : 1); // from higher up the trunk goes down over the knees
       this.lost += hit * (mode === 'stand' ? 0.42 : 0.03); this.arms0 = 0.05 * hit; if (mode === 'stand') this.prop0 = ease(hit, 9, 15); if (hit > 10 && mode === 'move') this.lurch = min(0.8, 0.3 + 0.05 * (hit - 10)); // whoever comes from higher up needs a few steps
       this.work = min(1, this.work + 0.08);
@@ -529,15 +529,15 @@ export class Mover {
       return;
     }
     if (mode === 'air') {
-      const rising = g.vy > 1.2;
-      this.vy0 = max(3, g.vy); this.one = this.running && v > 2.4; this.left = rising ? this.Y : NaN; this.hope = 0;
+      const rising = g.vy > 1.2, again = rising && this.clock - this.landed < 0.09; // hardly down and off again, with the key held: there was no time to push off with a flat foot
+      this.vy0 = max(3, g.vy); this.one = this.running && v > 2.4; this.left = rising ? (again ? g.y : this.Y) : NaN; this.hope = 0;
       // The foot on the ground pushes and stays behind, the free knee leads. With both in the air whichever is in front stays there. In the recording the left one leads.
       const front = R.down === L.down ? (R.now[0] >= L.now[0] ? 0 : 1) : R.down ? 1 : 0;
       this.flip = front !== LEAD;
       const other = 1 + down(this.rnd() * 2); this.leapKind = (this.leapKind + other) % 3; this.apart = rising ? 0.01 + 0.1 * this.rnd() : 0; this.lead2 = this.rnd() < 0.65 ? this.lead : (1 - this.lead) as 0 | 1; // never the same jump twice in a row
       this.keep(0.5, rising ? 26 : 14);
       if (this.act?.own) this.act = null;
-      for (let i = 0; i < 2; i++) { const F = this.feet[i]; F.T = 0; F.since = 0; F.from = 0; F.known = 0; if (!rising) F.down = false; }
+      for (let i = 0; i < 2; i++) { const F = this.feet[i]; F.T = 0; F.since = 0; F.from = 0; F.known = 0; if (!rising || again) F.down = false; } if (again) this.squatV = max(this.squatV, -2.2);
       return;
     }
     if (mode === 'move') { // from standing: the free foot swings at once, the other one pushes
@@ -1219,6 +1219,7 @@ export class Mover {
     }
     for (let i = B.foreR * 4; ; i = B.foreL * 4) { // two bends on top of each other can fold an arm flat: no farther than the muscles let it
       if (abs(q[i + 3]) < 0.2) { const k = 0.98 / (hypot(q[i], q[i + 1], q[i + 2]) || 1), m = q[i + 3] < 0 ? -1 : 1; q[i] *= k; q[i + 1] *= k; q[i + 2] *= k; q[i + 3] = 0.199 * m; }
+      if (q[i + 2] * q[i + 3] < 0) { const g = q[i + 3] < 0 ? -1 : 1; after(q, i, 2, -2 * atan2(q[i + 2] * g, hypot(q[i + 3], q[i + 1]))); } // nor past straight
       if (i === B.foreL * 4) break;
     }
     this.before2.set(last); last.set(q);
