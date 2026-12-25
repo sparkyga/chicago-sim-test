@@ -220,8 +220,9 @@ vec3 groundSnow(vec3 c, int k, vec3 n, vec2 w, float px, vec4 m, vec4 o, vec3 A,
   }
   if (roadway(k)) c = mix(c, vec3(0.40, 0.41, 0.43), 0.30 * much * (1.0 - uFall) * smoothstep(0.40, 0.66, B.g * 0.6 + A.b * 0.4)); // salt
   if (k == 8) c = mix(c, vec3(dot(c, vec3(0.4))) * vec3(1.0, 0.93, 0.82), 0.6 * much);
-  float grain = deep ? (B.b - 0.5) * 0.50 + (B.a - 0.5) * 0.30 + ((F.b - 0.5) * 0.55 + (F.a - 0.5) * 0.55) * fine + (A.b - 0.5) * 0.45 : (B.b - 0.5) * 0.34 + (B.a - 0.5) * 0.16 * mid;
-  float on = up * smoothstep(0.34, 0.66, q.x + grain * smoothstep(1.35, 0.85, q.x));
+  float grain = deep ? (B.b - 0.5) * 0.50 + (B.a - 0.5) * 0.30 + ((F.b - 0.5) * 0.55 + (F.a - 0.5) * 0.55) * fine + (A.b - 0.5) * 0.45 : (B.b - 0.5) * 0.34 + (B.a - 0.5) * 0.16 * mid + (roadway(k) ? ((F.g - 0.5) * 0.14 + (F.a - 0.5) * 0.14) * mid : 0.0);
+  float edge_ = roadway(k) ? 0.16 - 0.05 * mid : 0.16; // slush breaks in clumps, one sees it at one's feet
+  float on = up * smoothstep(0.50 - edge_, 0.50 + edge_, q.x + grain * smoothstep(1.35, 0.85, q.x));
   if (on <= 0.0) return c;
   vec3 snow = mix(SNOW, vec3(0.40, 0.39, 0.39), q.y * (0.55 + 0.9 * B.g) * (1.0 - 0.5 * uFall));
   if (deep) {

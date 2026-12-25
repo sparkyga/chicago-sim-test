@@ -12,7 +12,7 @@ export function festive(t: Date) { const p = Object.fromEntries(DAY.formatToPart
 const COLORS = [0xffcf8a, 0xffcf8a, 0x4f9bff, 0x4fdc74, 0xff5a48, 0xa877ff, 0xe6f0ff], REACH = 11;
 interface Set_ { pos: number[]; col: number[] }
 /** Which trees are lit: those in the box (from x, to x, from z, to z) that `at` picks, in one of these colors, with at most so many lights in the crown. */
-export interface Strings { box: number[]; at: (x: number, z: number) => boolean; colors: number[]; crown: number; name: string; /** How far from the player, in metres; without it as far as the map is loaded. */ reach?: number }
+export interface Strings { box: number[]; at: (x: number, z: number) => boolean; colors: number[]; crown: number; name: string; /** How far from the player, in metres; without it as far as the map is loaded. */ reach?: number; /** Of a bulb with its glow, in metres. */ size?: number }
 const ZOO: Strings = { box: [1195, 1520, -470, 140], at: close, colors: COLORS, crown: 190, name: 'zoo-lights' };
 /** Lights round the trunk. */
 const COIL = 56;
@@ -64,7 +64,7 @@ export class Lights {
     const c = e.getContext('2d')!, r = c.createRadialGradient(16, 16, 1, 16, 16, 16);
     r.addColorStop(0, '#fff'); r.addColorStop(0.28, 'rgba(255,255,255,0.75)'); r.addColorStop(0.5, 'rgba(255,255,255,0.18)'); r.addColorStop(1, 'rgba(255,255,255,0)');
     c.fillStyle = r; c.fillRect(0, 0, 32, 32);
-    const m = new THREE.PointsMaterial({ size: 0.38, map: new THREE.CanvasTexture(e), vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, fog: false });
+    const m = new THREE.PointsMaterial({ size: this.how.size ?? 0.38, map: new THREE.CanvasTexture(e), vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, fog: false });
     // Far trees keep their sparkle.
     m.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace('#include <logdepthbuf_vertex>', 'gl_PointSize = max(gl_PointSize, 1.8);\n#include <logdepthbuf_vertex>'); };
     return m;
