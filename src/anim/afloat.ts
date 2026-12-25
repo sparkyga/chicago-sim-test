@@ -1,7 +1,7 @@
 import { Sketch } from './modes';
 import { B, type Body, type V3 } from './rig';
 import { gaze, reach, step, trunk, type Reach, type Step } from './solve';
-import { hypot } from './quat';
+import { hypot, toward } from './quat';
 
 /** Nothing under the feet: swimming, and hanging under a jetpack. Both follow the speed, and whatever hangs loose follows a little later. */
 
@@ -35,13 +35,15 @@ export class Afloat {
   private lean = 0; private leanV = 0; private bank = 0; private bankV = 0; private legs = 0; private legsV = 0; private side = 0; private sideV = 0; private up = 0; private drop = 0; /** How far a flight has gone from its start, where everything is held tight, to hanging at ease. */ private loose = 0;
   private readonly at: V3 = [0, 0, 0]; private readonly pole: V3 = [0, 0, 0]; private readonly bar: V3 = [0, 0, 0]; private readonly row = [0, 0, 0, 0]; private readonly pull = [0, 0, 0, 0]; private readonly push = [0, 0, 0, 0, 0, 0];
   private readonly arm: Reach = { at: this.at }; private readonly foot: Step = { at: [0, 0, 0] };
+  /** Treading water the palms lie flat on it, swimming they go with the arm. The arms turn from one into the other: how they were, picture by picture and when it began, and how much of that is over. */
+  private flat = true; private turned = 1; private known = false; private readonly arms = new Float32Array(24); private readonly from0 = new Float32Array(24);
   /** How far the hands are closed. */
   grip = 0.1;
   /** Called when a hand comes down into the water: 0 is the right one, then where that is in the frame of the figure. */
   onstroke: ((hand: 0 | 1, x: number, z: number) => void) | null = null;
 
   /** Begin again, from standing in the air or in the water. */
-  reset() { this.born = this.lift = this.surge = this.tuck = 0; this.frog = this.fast = this.loose = 0; this.along = this.aside = this.crawl = this.lean = this.leanV = this.bank = this.bankV = this.legs = this.legsV = this.side = this.sideV = this.up = this.drop = 0; }
+  reset() { this.flat = true; this.turned = 1; this.known = false; this.born = this.lift = this.surge = this.tuck = 0; this.frog = this.fast = this.loose = 0; this.along = this.aside = this.crawl = this.lean = this.leanV = this.bank = this.bankV = this.legs = this.legsV = this.side = this.sideV = this.up = this.drop = 0; }
 
   /** A place in the frame of a bone, in the frame of the figure. */
   private from(b: Body, bone: number, x: number, y: number, z: number, o: V3, dir = false) {
@@ -61,6 +63,7 @@ export class Afloat {
     if (floor(this.stroke) !== floor(before)) this.breaths++;
     this.fast += (soft(2.9, 3.6, this.along) - this.fast) * (1 - exp(-4 * dt)); this.frog += dt * (0.5 + 0.12 * max(0, this.along));
     // The chest comes up for air as the hands meet, and falls forward with them.
+    if (k < 0.5 !== this.flat) { this.flat = k < 0.5; this.from0.set(this.arms); this.turned = 0; } this.turned = min(1, this.turned + dt / 0.34);
     const c = this.fast, d = this.frog - floor(this.frog), rise = soft(0.42, 0.62, d) * (1 - soft(0.68, 0.9, d)) * k * (1 - c);
     const u = this.stroke - floor(this.stroke), roll = 0.62 * cos(TAU * (u - 0.17)) * k * c, bob = 0.014 * sin(t * 1.9) * (1 - k * 0.5);
     this.s.hip(mix(-0.07, -0.3, k), mix(0.795, 1.17, k) + bob - 0.03 * rise, 0);
@@ -91,6 +94,13 @@ export class Afloat {
       A.bend = this.pole; A.palm = null; A.tips = null; A.grip = 0; A.bar = null; A.up = 0.05 * k; A.fore = 0;
       if (k < 0.5) { this.bar[0] = 0.1; this.bar[1] = -1; this.bar[2] = z * 0.35 * cos(w); A.palm = this.bar; }
       reach(b, i, A);
+      { const w = 1 - soft(0, 1, this.turned), e = i * 12; let late = w > 0;
+        for (let j = 0; j < 12; j += 4) {
+          const o = S * 4 + j, L = this.arms, h0 = e + j; if (w > 0) toward(b.q, o, this.from0, h0, w);
+          // Between the breaststroke and the crawl the hand may pass straight over the elbow's own direction, and the elbow would be on the other side in one picture. It takes the time an arm needs.
+          const turn = 2 * Math.acos(min(1, abs(L[h0] * b.q[o] + L[h0 + 1] * b.q[o + 1] + L[h0 + 2] * b.q[o + 2] + L[h0 + 3] * b.q[o + 3]))); if (this.known && turn > 15 * dt) { toward(b.q, o, L, h0, 1 - (15 * dt) / turn); late = true; }
+        }
+        if (late) b.solve(S); for (let j = 0; j < 12; j++) this.arms[e + j] = b.q[S * 4 + j]; if (i) this.known = true; }
       if (k > 0.5 && c > 0.5 && this.onstroke) { const p = (u + (i ? 0.5 : 0)) % 1, p0 = (before - floor(before) + (i ? 0.5 : 0)) % 1; if (p < p0) this.onstroke(i, h[0] + 0.1, h[2]); }
     }
     this.grip = 0.12;

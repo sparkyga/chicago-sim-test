@@ -11,7 +11,7 @@ import { sitting } from '../../src/landmarks/benches';
 
 await ready;
 const t = suite('takes'), s = await boot({ radius: 90, save: { xp: 50000, quests: { sprint: 1, talk: 1 }, door: true } }), { game: G, player: P, input } = s, A = G.avatar, names = Object.keys(B), at = (id) => EMOTES.findIndex((e) => e.id === id), wheel = EMOTES.filter((e) => e.ways);
-s.store.data.camera.foot = 'third'; await s.go(-150, -3300); s.run(1);
+s.store.data.camera.foot = 'third'; /* flat and open: there are front steps where this used to be */ await s.go(1500, -1390); s.run(1);
 t.ok(wheel.length >= 17 && wheel.every((e) => e.ways.length > 1), `${wheel.length} gestures have ${wheel.reduce((n, e) => n + e.ways.length, 0)} ways: ${wheel.map((e) => `${e.id} ${e.ways.length}`).join(', ')}`);
 
 /** How far a joint goes in a frame, and by how much more or less than in the one before: a jump is both. Seen from the figure. */
