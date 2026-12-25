@@ -4,9 +4,10 @@ import { STYLE } from '../palette';
 import { STOOP, inRing } from '../collision';
 import type { HeightGrid } from './ground';
 import { eaveOf, roofParams, roofY } from './roofs';
-import { BESIDE, CELLAR, PORCH, SHOP_H, TRIMS, dice, flight, floors, frontOf, lookOf, paintOf, shopDoors, twoDoors, type Look } from './look';
+import { BESIDE, CELLAR, PORCH, SHOP_H, TOP, TRIMS, dice, flight, floors, frontOf, lookOf, paintOf, shopDoors, twoDoors, type Look } from './look';
 import { PARAPET, PLAIN, frontLook, goesOn } from './facades';
 import type { Posts } from './props';
+import { COURT, LOBBY, courtOf, noteDoor, stands, surround, tight, tiles, undercroft } from './court';
 import type { Shape } from './shape';
 
 /** Surface codes of railings made of thin bars, brick, boards, concrete, cloth, louvers, shingles, front walks and open stairs. */
@@ -139,17 +140,17 @@ export function houseTrim(a: Pack['a'], size: number, S: Shape, H: HeightGrid, p
     // The same heights as in facades.ts, or porches and steps would miss the floors.
     const H0 = (roof ? eaveOf(a, q, roof) : top + (PARAPET[st] ?? 0)) - g, { n: lv, h: fh } = floors(K, shop, bfl[b], H0, !roof), z0 = (k: number) => (shop ? (k ? SHOP_H + (k - 1) * fh : 0.1) : b0 + k * fh);
     const iron = [0x1d1f20, 0x1d1f20, 0x24332b, 0x2b2422][K.row % 4], tc = TRIMS[K.trim], face = hex(paintOf(a, b).front), masonry = st >= STYLE.BRICK && st <= STYLE.STORE || st === STYLE.MODERN;
-    let porch = backs(b, K, z0, lv, H0, pitched) ? 1 : 0, escape = 0;
+    let porch = backs(b, K, z0, lv, H0, pitched) ? 1 : 0, escape = 0; const stilts = stands(a, b);
     for (let i = s; i < e; i++) {
       const j = i + 1 < e ? i + 1 : s, ax = vxy[i * 2] * 0.01, az = vxy[i * 2 + 1] * 0.01, dx = vxy[j * 2] * 0.01 - ax, dz = vxy[j * 2 + 1] * 0.01 - az, L = Math.hypot(dx, dz);
       const k3 = vf[i] & 3, plain = !!(vf[i] & PLAIN);
       if (L < 2.2 || !k3) continue;
       const ux = dx / L, uz = dz / L, nx = -uz, nz = ux; // outward
-      const ang = Math.atan2(-nz, nx), on = k3 === 2 && goesOn(a, b, q, ax, az, ax + dx, az + dz), KF = k3 === 2 ? frontLook(a, b, q, K, plain, pitched, on) : K;
+      const ang = Math.atan2(-nz, nx), on = k3 === 2 && goesOn(a, b, q, ax, az, ax + dx, az + dz), KF = k3 === 2 ? frontLook(a, b, q, K, plain || tight(vf[i]), pitched, on) : K;
       if (k3 === 2 && vf[i] & 4 && !shop && st !== STYLE.GARAGE && st !== STYLE.DECK) for (const u of frontOf(KF, L, lv, shop, true).doors) {
         const X = c + ax + ux * u, Z = c + az + uz * u;
         if (X < 0 || Z < 0 || X > size || Z > size) continue;
-        const high = b0 > 0.4 && !K.inside && !K.beside, wood = st === STYLE.FRAME && K.row % 5 < 3, col = st === STYLE.FRAME ? [0x8b7a66, 0x9a9284, 0x6d6f6c][K.row % 3] : K.row % 3 ? 0xa39c8d : 0x8f8a80, cheek = !wood && masonry && K.row % 4 < 2 ? face : col, skin = wood ? BOARDS : cheek === face && st !== STYLE.GREYSTONE ? BRICK : CONCRETE, twin = twoDoors(KF, L, lv, u), w = twin ? 1.15 : STOOP.width / 2, wp = twin ? 1.66 : 1.4;
+        const high = b0 > 0.4 && !K.inside && !K.beside && !(vf[i] & COURT), wood = st === STYLE.FRAME && K.row % 5 < 3, col = st === STYLE.FRAME ? [0x8b7a66, 0x9a9284, 0x6d6f6c][K.row % 3] : K.row % 3 ? 0xa39c8d : 0x8f8a80, cheek = !wood && masonry && K.row % 4 < 2 ? face : col, skin = wood ? BOARDS : cheek === face && st !== STYLE.GREYSTONE ? BRICK : CONCRETE, twin = twoDoors(KF, L, lv, u), w = twin ? 1.15 : STOOP.width / 2, wp = twin ? 1.66 : 1.4;
         // How far out it is to the sidewalk, or to the roadway if there is none.
         let far = 0; for (let d = 0.5; d < 30 && !far; d += 0.25) { const k = kind(X + nx * d, Z + nz * d); if (k >= 1 && k <= 6 || k === 9 || k === 25 || k === 7) far = d; }
         /** Is a point d out of the wall and z beside the door on the sidewalk, in the roadway or in another house? */
@@ -243,6 +244,8 @@ export function houseTrim(a: Pack['a'], size: number, S: Shape, H: HeightGrid, p
             for (const o of [1, -1]) { S.quad([0, yt - 0.5, o * 1.35], [len, yt - 0.5, o * 1.35], [len, yt - 0.25, o * 1.35], [0, yt - 0.25, o * 1.35], cl, CLOTH, true); S.cyl(len - 0.12, o * 1.28, -0.1, yt - 0.3, 0.045, 0.045, 5, 0xb4903e, 0, false); }
           }
         }
+        if (vf[i] & COURT) { noteDoor(courtOf(a, b, X - c + nx * 0.6, Z - c + nz * 0.6), X - c, Z - c, nx, nz); S.at(X, y, Z, ang); if (!how && b0 > 0.4) surround(S, K.row, b0 + 2.86, tc, 21); continue; } // walks and garden: court.ts
+        if (st === STYLE.COURTYARD && !plain && !how && !K.beside && K.era > 1902 && K.era < 1946 && L > 6) { S.at(X, y, Z, ang); surround(S, K.row, h0 + 2.86, tc, 21); }
         // The walk from the steps to the sidewalk, or to the curb where there is none.
         if (K.beside) { const at = (d: number, u: number) => { const q = end - (twin ? 1.1 : BESIDE.landing / 2) + 0.05 + u, x = X + nx * d + ux * K.beside * q, z = Z + nz * d + uz * K.beside * q; return [x, H.at(x, z) + 0.17, z]; }, Q = [at(0.1, 0), at(0.1, 1), at(far + 0.1, 1), at(far + 0.1, 0)]; if (K.beside > 0) Q.reverse(); S.at(0, 0, 0); if (far && far < 4) S.quad(Q[0], Q[1], Q[2], Q[3], 0xc4bdb0, WALK); continue; }
         const stop = far + (roadway(kind(X + nx * far, Z + nz * far)) ? -0.3 : 0.1);
@@ -254,6 +257,11 @@ export function houseTrim(a: Pack['a'], size: number, S: Shape, H: HeightGrid, p
           }
         }
       }
+      if (stilts && L > 4 && !plain) {
+        const u = vf[i] & LOBBY ? L * (L > 9 ? [0.3, 0.5, 0.7][K.row % 3] : 0.5) : -1, X = c + ax + ux * u, Z = c + az + uz * u; S.at(c + ax, g, c + az, ang); undercroft(S, L, b0, K.row, L > 6 ? u : -1, [BARS, 21, 13]);
+        if (u >= 0 && X > 0 && Z > 0 && X < size && Z < size) { doors.push(X, Z, ang, 0.95); let far = 0; for (let d = 0.5; d < 14 && !far; d += 0.25) { const k = kind(X + nx * d, Z + nz * d); if (k >= 1 && k <= 6 || k === 9 || k === 25 || k === 7) far = d; } const at = (d: number, o: number) => { const x = X + nx * d + ux * o, z = Z + nz * d + uz * o; return [x, H.at(x, z) + 0.17, z]; }; if (far > 0.6) { S.at(0, 0, 0); S.quad(at(0, -1.2), at(0, 1.2), at(far + 0.1, 1.2), at(far + 0.1, -1.2), 0xc4bdb0, WALK); } }
+      }
+      if (st === STYLE.COURTYARD && k3 === 2 && !(vf[i] & COURT) && !plain && !pitched && !on && !shop && L > 4.5 && K.top === TOP.COPING && K.era > 1912 && K.era < 1936 && dice(K.row, 61) < 0.32) { S.at(c + ax, g, c + az, ang); tiles(S, L, lv <= 7 ? frontOf(KF, L, lv, shop, !!(vf[i] & 4)).bays : [], H0, K.row, tc, SHINGLE); }
       // The doors of shops and of big buildings, for people who come out of them.
       if (k3 === 2 && !plain) {
         const F = shop ? null : frontOf(KF, L, lv, shop, !!(vf[i] & 4)), at = shop && L > 2.2 ? shopDoors(L, sd) : F?.bays[0]?.kind === 4 ? [F.bays[0].u] : [], o = F ? 0.5 : 0;

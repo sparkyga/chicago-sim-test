@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { Supple } from './courts/supple';
 import { audio } from '../core/audio';
 import { key } from '../core/input';
 import type { Act, Game } from '../game/game';
@@ -89,7 +90,7 @@ export class Volley {
       'I never get tired of this. My knees do.', 'Watch the ball, not me. I look the same every day.', () => { const n = g.games.best('volley') ?? 0; return n ? `Your best is ${n === 1 ? 'one pair' : `${n} in a row`}. I remember all of them.` : 'Winners stay on. It’s a simple rule and it makes for long evenings.'; }, 'In winter there’s one net left, a fire, and the same people. We just fall softer.', 'If they wait in the corner, that’s because you keep going there.',
     ] };
     g.locals.add(this.local);
-    this.act = { title: 'Beach volleyball', keys: PLAY, easy: true, asks: () => this.asks(), game: 'volley', update: (dt) => this.update(dt), view: (dt, cam) => this.look(dt, cam), pose: () => this.pose(), cancel: () => this.end(true) };
+    this.act = { title: 'Beach volleyball', keys: PLAY, easy: true, asks: () => this.asks(), game: 'volley', update: (dt) => this.update(dt), view: (dt, cam) => this.look(dt, cam), pose: (dt) => this.pose(dt), cancel: () => this.end(true) };
     for (const p of PLACES) {
       const L = p.half + 5, ring = (x0: number, x1: number, z0: number, z1: number) => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]].map(([x, z]) => at(p, x, z));
       g.world.clearing(ring(-L, L, -9.5, 9.5)); g.world.clearing(ring(-L, L, 9, 17.5), { cars: false }); // the picture is taken from there
@@ -394,11 +395,12 @@ export class Volley {
     return true;
   }
 
-  private pose() {
+  private readonly arms = new Supple(1.3);
+  private pose(dt: number) {
     const l = this.on; if (!l) return;
     const A = this.g.avatar as Avatar, b = this.me, [X, Z] = l.f.world(b.x, b.z);
     A.root.position.set(X, l.f.y(b.x, b.z) - 0.02, Z); A.root.rotation.set(0, l.f.turn(b.face), 0);
-    A.snap(b.A.S.p);
+    A.snap(b.A.S.p); if (this.arms.settle(A.body, dt)) A.figure.set(A.body);
   }
 
   /** A little sand, or snow, where a foot comes down hard. */

@@ -54,13 +54,19 @@ Still there, same name, nothing found that changes the outside:
 
 - Both artworks are made after descriptions, without a photo. Size, side and order of the things at Sheridan are guessed; so are the young man's clothes and where the benches stand.
 - Parish Commons: outline, floors and the pale roof are known, its brick, windows and door are guessed.
-- Turf is brown in winter like a lawn, on every pitch of the map. Real turf stays green. It needs a ground class of its own in the shaders, which "winter" is changing at the moment.
+- Artificial turf is green all year since the second hand-in (`after-today-north-turf.jpg`, December above, July below) and white only under snow. From afar, where the ground comes from the baked tiles, those fields are still brown in winter.
 - The court at Jahn has no baskets: they belong to the data of the courts.
 - In the plan of the crosswalks thirteen of fourteen are known. Which of them have the arrow of the Progress flag is known for one corner only.
 
 ## For LOG.md
 
 - The state of the places north of Fullerton Avenue is that of December 2026, by permits, licences, the photo from the air of spring 2025 and news. Guessed there: the walls of the Parish Commons, how the two artworks of 2026 look in detail, the street side of the third screen of the Music Box, the builders' yard at Lathrop, the place of Greeley's sign.
+
+## Second hand-in: artificial turf
+
+Class 49 (`C.TURF`), only for looks: `lay` gives it, the ground shader (`groundMaterial`, two places) treats it as a pitch for snow, rain and light and has its color. No palette, no other shader changed. Nine fields that the map calls artificial (`FIELDS` in `playgrounds.ts`) and all those laid by hand have it. The suites `parks` and `memorials` could not be built any more, because three constants had moved to `exteriors/ahead.ts`; their import lines are mended, no check was touched.
+
+On the merged state: `tsc` clean, `near` 8/8, `book` 8/8, `fronts` 9/9, `parks` 30/30, `memorials` 21/21, in the browser `shaders` 3/3 and `gpu` 3/3. `courts` 5/5, `light` 17/17, `green` 12/12 and `grounds` 13/13 ran just before the last merge.
 
 ## Tests
 

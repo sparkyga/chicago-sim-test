@@ -9,6 +9,7 @@ import { ball as ballShape, bat as batShape, dye, GOLD, INK, PALE, Signs, snowy,
 import { STUFF, type Ball } from './flight';
 import { BAT_DROP, blend, copy, mirror, play, span, type Bat, type Move } from './moves';
 import { along, breaks, contact, MARK, MEET, off, say, styleOf, SPEED, SWING, TIMING, verdict, type Hit, type Pitch, type Side } from './swing';
+import { Poise } from '../courts/rooted';
 
 /** Somebody at the plate, for every game with a bat: the mark one moves, the ring that closes, the swing and the body that makes it.
  *  The game around it throws the pitches, asks once a picture what became of them, and does the rest. */
@@ -30,7 +31,7 @@ const PAST = -2.5, WALL = -16;
 
 /** What became of a pitch. `dx`, `dy` are ball minus bat after the assist, `late` seconds. */
 export interface Outcome { kind: 'hit' | 'miss' | 'take'; late: number; dx: number; dy: number; hit: Hit | null; ball: Ball | null; word: string; pitch: Pitch }
-type Doing = 'in' | 'wait' | 'load' | 'swing' | 'stumble' | 'sit' | 'back' | 'reset' | 'watch' | 'trot' | 'cross' | 'run';
+type Doing = 'in' | 'wait' | 'load' | 'swing' | 'stumble' | 'sit' | 'knee' | 'back' | 'reset' | 'watch' | 'trot' | 'cross' | 'run';
 
 export interface Options {
   make?: 'hard' | 'big';
@@ -84,7 +85,7 @@ export class Plate {
   enter() {
     const { g } = this;
     this.side = g.store.data.counts['bat:left'] ? -1 : 1;
-    this.airs = this.told = 0; this.pitch = this.stray = null; this.falls = null; this.made = null; this.since = 0; this.moved = 0; this.free = false; this.want.x = this.mark.x = MARK.x; this.want.y = this.mark.y = MARK.y;
+    this.airs = this.told = 0; this.poise.reset(); this.pitch = this.stray = null; this.falls = null; this.made = null; this.since = 0; this.moved = 0; this.free = false; this.want.x = this.mark.x = MARK.x; this.want.y = this.mark.y = MARK.y;
     g.avatar.root.add(this.bat); this.bat.visible = false; this.group.visible = true;
     copy(this.S, standing());
     { const [x, z] = ahead(this.d, BOX.f, -BOX.r * this.side); this.head.set(x, this.d.y(x, z) + 1.45, z); }
@@ -132,7 +133,8 @@ export class Plate {
     const { mark, side, make } = this, at = max(0, this.t - ago), late = at + SWING - p.time, A = this.assist, dx = (p.r - mark.x) * (1 - A), dy = (p.y - mark.y) * (1 - A);
     const hit = contact(late, dx, dy, p.r, this.speed * (this.even ? 1 : styleOf(p).speed), this.rnd, make, side), v = verdict(late, dx, dy, hit, make, side);
     this.made = { kind: hit ? 'hit' : 'miss', late, dx, dy, hit, word: say(v) };
-    this.reels = hit ? null : abs(late) > TIMING[make][3][0] && !this.brisk ? 'sit' : 'stumble';
+    // Never the same twice in a row: far off it is the seat of the trousers or a knee, close to it a stumble, a knee, or nothing but a look at the bat.
+    { const L = abs(late) > TIMING[make][3][0] && !this.brisk ? FAR : NEAR; this.reels = hit ? null : L[(this.misses += hit ? 0 : 1) % L.length]; }
     // The bat waits for the ball after an early swing, and hurries after a late one. Early ones are met a little farther in front, late ones deeper.
     this.base = this.t; this.began = at; this.due = hit ? max(p.time + 0.09 * min(0, late), at + 0.05) : at + SWING;
     const q = this.seen(p, hit ? this.due : p.time), n = 0.7 * (STUFF[make].r + 0.033);
@@ -203,12 +205,12 @@ export class Plate {
       const s = this.swing;
       if (this.reels && s > 0.20) { this.go(this.reels, 0); this.reels = null; this.age = s - 0.20; } else if (s > 0.95 && !this.holds) this.go('reset', 0.12);
     }
-    if ((doing === 'stumble' || doing === 'sit') && age > span(doing)[1] - span(doing)[0]) this.go('back', 0);
+    if ((doing === 'stumble' || doing === 'sit' || doing === 'knee') && age > span(doing)[1] - span(doing)[0]) this.go('back', 0);
     if ((doing === 'reset' || doing === 'back') && age > span(doing)[1]) { this.go('wait', 0); if (this.pitch && !this.gone && !this.asked) this.go('load', 0.15); }
     if (doing === 'cross' && age > 0.85) { this.side = -this.side as Side; this.go('wait', 0.35, 0.05); }
   }
   /** Where a swing at nothing takes the body. It goes on although the round has gone on to the next pitch. `brisk`: no time to sit down. */
-  private reels: 'sit' | 'stumble' | null = null; brisk = false;
+  private reels: 'sit' | 'stumble' | 'knee' | null = null; private misses = Math.floor(Math.random() * 6); brisk = false;
   /** Stay in the finish and look after the ball, until `again`. */
   holds = false;
   /** Gone: the bat falls, and one watches it. */
@@ -218,15 +220,15 @@ export class Plate {
   /** The batter runs, and the bat stays behind. The game says every frame where: metres ahead of the plate and to the right, the heading in radians clockwise from north. Call it from the act's `pose`. */
   run(dt: number, f: number, r: number, heading: number, speed: number) {
     const { g, d } = this, A = g.avatar, R = A.root, [x, z] = ahead(d, f, r);
-    if (this.doing !== 'run') { this.go('run', 0); this.holds = true; }
+    if (this.doing !== 'run') { this.go('run', 0); this.holds = true; A.rebase(V.set(x, d.y(x, z), z), Q.setFromAxisAngle(UP, PI / 2 - heading)); } // out of the box in the pose of the swing, not turned round at once
     R.visible = true; R.position.set(x, d.y(x, z), z); R.rotation.set(0, PI / 2 - heading, 0);
-    A.update(dt, 'stand', speed); A.part('head').getWorldPosition(this.head);
+    A.update(dt, 'stand', speed); this.poise.settle(A, dt); A.part('head').getWorldPosition(this.head);
     this.hang(null, 1, dt);
   }
   /** Ready for the next one. With `cut` nobody saw what happened in between. */
   again(cut = false) {
     this.holds = false; this.falls = null; this.pitch = null; this.asked = false; this.made = null; if (cut) this.stray = null; if (!this.stray) this.trail.clear();
-    if (cut) { this.reels = null; this.go('wait', 0); this.bat.visible = true; if (this.bat.parent !== this.g.avatar.root) this.g.avatar.root.add(this.bat); } else if (this.doing === 'watch' || this.doing === 'trot' || this.doing === 'run') this.go('wait', 0.5, 0.05);
+    if (cut) { this.poise.reset(); this.reels = null; this.go('wait', 0); this.bat.visible = true; if (this.bat.parent !== this.g.avatar.root) this.g.avatar.root.add(this.bat); } else if (this.doing === 'watch' || this.doing === 'trot' || this.doing === 'run') this.go('wait', 0.5, 0.05);
   }
   /** To the other side of the plate. It is remembered. */
   flip() {
@@ -236,6 +238,8 @@ export class Plate {
     return true;
   }
 
+  /** A swing is quicker than anything else that arms do. */
+  private readonly poise = new Poise(2);
   /** Put the figure into its pose, and the bat into its hands. Call it from the act's `pose`. */
   pose(dt: number) {
     const { g, S, d, doing, age } = this, A = g.avatar, R = A.root;
@@ -256,7 +260,7 @@ export class Plate {
     if (s < 0) { copy(T, S); mirror(T.p); }
     const [x, z] = ahead(d, f, r);
     R.visible = true; R.position.set(x, d.y(x, z), z); R.rotation.set(0, yaw, 0);
-    A.snap(s < 0 ? T.p : S.p); A.part('head').getWorldPosition(this.head);
+    A.snap(s < 0 ? T.p : S.p); this.poise.settle(A, dt); A.part('head').getWorldPosition(this.head);
     this.hang(b, s, dt);
   }
   /** The bat in the hands, or on its way to the ground. */
@@ -289,7 +293,7 @@ export class Plate {
     else { const v = 3.1 * soft(0, 0.5, age), l = 3.1 * (age < 0.5 ? 2 * age ** 3 - 2 * age ** 4 : age - 0.25); f += 0.3 * 0 + l * 0.707; r += 0.30 * s + l * 0.707; vf = v * 0.707; vr = v * 0.707; }
     const [x, z] = ahead(d, f, r), h = d.aim + atan2(vr, vf), old = R.rotation.y, to = PI / 2 - h, turn = atan2(sin(to - old), cos(to - old));
     R.position.set(x, d.y(x, z), z); R.rotation.set(0, old + turn * (1 - exp(-14 * dt)), 0);
-    A.update(dt, 'stand', hypot(vf, vr)); A.part('head').getWorldPosition(this.head);
+    A.update(dt, 'stand', hypot(vf, vr)); this.poise.settle(A, dt); A.part('head').getWorldPosition(this.head);
     if (doing === 'cross') { this.bat.visible = true; const h = A.hand(0); if (this.bat.parent !== h) h.add(this.bat); this.bat.position.set(-0.09, -0.066, -0.02); this.bat.quaternion.setFromUnitVectors(UP, V.set(0.75, -0.6, 0.1).normalize()); } else this.hang(null, 1, dt);
   }
 
@@ -349,7 +353,9 @@ export class Plate {
   /** For tests. */
   peek() { return { doing: this.doing, age: this.age, t: this.t, pitch: this.pitch, asked: this.asked, due: this.due, made: this.made, mark: { ...this.mark }, side: this.side }; }
 }
+/** The ways to miss. */
+const FAR = ['sit', 'knee'] as const, NEAR = ['stumble', null, 'knee'] as const;
 /** What the bat shows now, before it is mirrored; and a sketch for passing. */
 const bats: Bat = { knob: [0.1, 1, 0.2], way: [0, 1, 0], on: false }, T = new Sketch();
-const UP = new THREE.Vector3(0, 1, 0), V = new THREE.Vector3(), V2 = new THREE.Vector3();
+const UP = new THREE.Vector3(0, 1, 0), Q = new THREE.Quaternion(), V = new THREE.Vector3(), V2 = new THREE.Vector3();
 function standing() { const S = new Sketch(), p = stand(); S.rest(); S.p.hip = [...p.hip]; return S; }

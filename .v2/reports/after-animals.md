@@ -1,6 +1,6 @@
 # animals: how they move, and what they do when
 
-Picture: `after-animals.jpg` (before, now, in the game, a chase round a trunk).
+Picture: `after-animals.jpg` (before, now, in the game, a chase round a trunk; pigeons on a wire, geese in the snow).
 
 ## Ten worst things, mended
 
@@ -23,7 +23,7 @@ Picture: `after-animals.jpg` (before, now, in the game, a chase round a trunk).
 - **Pigeons and sparrows** sit down more in the cold. Whoever walks under birds on a ledge no longer scares them.
 - **Rabbits** come out on winter evenings as well.
 - **Cats** are new: four looks, in alleys and front yards, rare in winter, not in rain. They nap by a wall, sit, walk a few steps and run from whoever runs. Most of them come to somebody who stands still for five seconds. They are not in the journal, so nobody's count changes.
-- **Wires**: birds can sit in rows on wires (`Land.wires`, `Land.row`), tested with a made-up wire. In the game there are none yet: it waits for the poles of "alleys" in the common branch.
+- **Wires**: pigeons and sparrows sit in rows on the thick wires of the alleys, feet on the pieces as they are drawn, and not among branches. It switches itself on when the poles of "alleys" (`world.lines`) are in; until then nothing happens. Tried in a throwaway copy on top of their commit 2259f4f1: 12 flocks on wires in 24 looks at six places, all within 7 cm of the ideal curve. The picture of it was taken there, with one line of theirs mended: `hangWires` rounded to quarters of a metre and left out up to 41 % of the spans. They know; as long as that stands, some birds sit on a wire that is not drawn.
 
 ## Files outside `src/landmarks/animals`
 
@@ -36,14 +36,14 @@ Picture: `after-animals.jpg` (before, now, in the game, a chase round a trunk).
 
 ## Tests
 
-Headless: `animals` 28, `habits` 9 (new, about 100 s), `gaits` 14 (three new checks), `dogs` 11, `zoo` 3, `farm` 17, `zoogrounds` 15, `wedding` 40, `guests` 8, `recordsback` 11, `thirteen` 53. `animals`, `habits`, `gaits`, `dogs`, `zoo`, `farm` and `wedding` ran on the state handed in, merged with the common branch; `guests`, `zoogrounds`, `recordsback` and `thirteen` before the merge and before the last two small changes (scratching, no bird in a trunk). Browser: `zoo-budget` 5, `shaders` 3.
+Headless: `animals` 28, `habits` 9 (new, about 100 s), `gaits` 14 (three new checks), `dogs` 11, `zoo` 3, `farm` 17, `zoogrounds` 15, `wedding` 40, `guests` 8, `recordsback` 11, `thirteen` 53. `animals`, `habits`, `dogs`, `guests`, `zoogrounds`, `recordsback` and `thirteen` ran on the state handed in last, merged with the common branch; `gaits`, `zoo`, `farm` and `wedding` on the hand-in before it (since then only `land.ts` changed, and what came with the common branch). Browser: `zoo-budget` 5, `shaders` 3.
 - Browser `animals` is 11 of 12 here: the gulls may take 1 ms and took 1.0 to 1.2 in three runs, 0.7 in a fourth; the version before took 0.8 twice. The processor time above says there is no difference, but on this machine that is not proven in a browser. Please run it alone on a quiet one.
 - In its first run `animals` was also red on "spotting a goose". Not explained: 28 tries on their own and the next full run were good.
 - Changed in old checks: `dogs` looks on until three trees have been read (it stopped as soon as the other numbers were in); the lowest point of an animal leaves out long hair everywhere, and the ear that is lain on for whoever lies on its side.
 
 ## What is weak
 
-- Not looked at in the game: geese and rabbits in snow, dusk, and how it runs on a phone. Coats, cats and the chase were seen at noon in winter without snow, coats and cats also in summer.
+- Not looked at in the game: how it runs on a phone. Geese and rabbits were seen in falling snow at sunset; coats, cats and the chase only at noon without snow.
 - A lion that lies on its side has some of its mane in the ground.
 - Dogs that wait for more than 45 s in summer lie on their side; seen in the strips, not in a street.
 

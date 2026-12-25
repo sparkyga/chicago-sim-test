@@ -18,6 +18,8 @@ import { ball as ballShape, bat as batShape, dye, glove, GOLD, PALE, Signs, Trai
 import { STUFF, tamed } from '../baseball/flight';
 import { play } from '../baseball/moves';
 import { Radio } from '../baseball/radio';
+import { Mood } from '../courts/moods';
+import { Poise } from '../courts/rooted';
 import { CLOSED } from '../street/closed';
 import type { Solids } from '../../world/collision';
 import type { Car } from './block';
@@ -233,8 +235,8 @@ export class Hawk {
         if (q.how === 'fly') audio.play('cheer', this.place.park ? 0.12 : 0.3); if (g.hud.touch) navigator.vibrate?.(q.how === 'fly' ? 30 : 12);
         if (!h!.visitors) this.pile(R.marks.filter((m) => m.points && !m.visitors).length); this.trail.clear(); break;
       }
-      case 'mate': this.words.at(0, 'Somebody else has it', b!.x, b!.y + 0.9, b!.z, 1.1, 24); audio.hiss(560, 0.9, 0.5 * near, 0.045, 0, 0.001); this.trail.clear(); break;
-      case 'lost': this.words.at(0, 'Gone', b!.x, b!.y + 1.2, b!.z, 1.1, 24); this.trail.clear(); break;
+      case 'mate': this.words.at(0, 'Somebody else has it', b!.x, b!.y + 0.9, b!.z, 1.1, 24); audio.hiss(560, 0.9, 0.5 * near, 0.045, 0, 0.001); this.trail.clear(); this.sorry(); break;
+      case 'lost': this.words.at(0, 'Gone', b!.x, b!.y + 1.2, b!.z, 1.1, 24); this.trail.clear(); this.sorry(); break;
       case 'chant': this.words.clear(0); if ((g.store.data.counts['how:back'] ?? 0) < 2) { g.store.data.counts['how:back'] = (g.store.data.counts['how:back'] ?? 0) + 1; g.store.touch(); const who = this.place.park ? 'Runner on third.' : 'It’s the visitors\'.'; g.hud.say(g.hud.how(`${who} Hold Space, let go when the ring closes.`, `${who} Hold the button, let go when the ring closes.`), 5); } break;
       case 'thrown': case 'short': audio.hiss(620, 0.6, 0.16, 0.16, 0, 0.04, 'bandpass', 1400); break;
       case 'back': if (this.place.park) { audio.hiss(560, 0.9, 0.3, 0.05); audio.play('cheer', 0.25); audio.play('clap', 0.3); this.words.on(0, 'Out at home, 2', 0.5, 0.32, 1.2, 36); break; }
@@ -284,17 +286,22 @@ export class Hawk {
       const has = R.phase === 'mine' || R.phase === 'throw' ? R.phase : ''; // the hands go from one thing to the next instead of being there at once, and down when the ball is gone
       if (has !== this.had) { A.change(has === 'mine' ? 0.12 : 0.34); if (!has) this.up = 0; this.had = has; }
       this.go(dt); this.arms(dt); // real steps below, and the arms on top of them
-      A.update(dt, 'ride', 0, { motion: { motion: this.gait, t: 0, grip: 0.3 } });
+      A.update(dt, 'ride', 0, { motion: { motion: this.gait, t: 0, grip: 0.3 } }); this.poise.settle(A, dt);
     } else {
       const t = what === 'heave' ? (flung ? flung.t : R.wind - HEAVE.wind) : me.t;
       if (what === 'heave') { const o = (R.ahead = stride(S, max(-0.95, t))); A.root.position.x -= sin(me.yaw) * o; A.root.position.z -= cos(me.yaw) * o; } // the long step ahead
-      A.update(dt, 'ride', 0, { motion: { motion: (this.does[what] ??= shown(S, what as Exclude<Doing, 'run'> | 'heave')), t, grip: 0.45 } }); // the figure finds its way into it by itself
+      A.update(dt, 'ride', 0, { motion: { motion: (this.does[what] ??= shown(S, what as Exclude<Doing, 'run'> | 'heave')), t, grip: 0.45 } }); this.poise.settle(A, dt); // the figure finds its way into it by itself
       this.up = 0;
     }
     A.part('head').visible = !this.first;
     this.people(dt); this.draw();
   }
 
+  /** The ball is somebody else's. Another way to take it each time, and not at all while one still runs or lies in the grass. */
+  private readonly mood = new Mood();
+  private sorry() { const m = this.R!.me; if (m.doing === 'run' && hypot(m.vx, m.vz) < 3.5) this.mover.play(this.mood.next(false), { upper: true, fade: 0.25, out: 0.35 }); }
+  /** Hands and feet of whoever is not run by the engine. */
+  private readonly poise = new Poise(1.4);
   /** The walking engine: it hears where the figure is and how fast it goes, and makes the steps. */
   private mover = new Mover(11);
   private gait: Motion = { length: 1, loop: true, sample: (_, b) => { b.hips.set(this.mover.body.hips); b.q.set(this.mover.body.q); } };
@@ -335,14 +342,18 @@ export class Hawk {
     const L = this.live, R = this.R!; if (!L) return;
     R.mates.forEach((m, i) => {
       const q = L.mates[i], v = m.speed; q.x = m.x; q.y = m.y; q.z = m.z; q.yaw = m.yaw; q.speed = v; q.mode = v > 0.35 ? 'walk' : 'stand';
-      q.pose = m.does === 'catch' ? (m.since < 0.8 ? () => { play(this.M[i], 'catchHigh', m.since); return this.M[i].p; } : null) : m.does === 'tip' && m.since < 1.3 ? () => { play(this.M[i], KEYS.tip, m.since); return this.M[i].p; } : null;
+      // Arms and trunk only: whoever catches it on the run runs on.
+      q.over = m.does === 'catch' ? (m.since < 0.8 ? this.grabs[i] : null) : m.does === 'tip' && m.since < 1.3 ? this.tips[i] : null;
       q.look = R.ball && R.phase !== 'mine' ? R.ball : { x: R.me.x, y: R.me.y + 1.5, z: R.me.z };
     });
+    // Who stands left of whom at the rail stays so: nobody has to get past anybody.
+    const rank = this.place.rail.map((a) => this.place.rail.reduce((n, b) => n + ((b[0] - this.way[0]) * this.way[2] + (b[2] - this.way[1]) * this.way[3] < (a[0] - this.way[0]) * this.way[2] + (a[2] - this.way[1]) * this.way[3] ? 1 : 0), 0));
     const out = R.outward, caught = R.phase === 'mine' && R.got!.how === 'fly', chant = R.phase === 'throw' && !this.hush, [ox, oz, ux, uz, long] = this.way, F = R.face, home = this.place.start[2];
     L.rail.forEach((q, i) => {
       const x0 = this.place.rail[i], turned = R.phase !== 'lull' && !(R.phase === 'air' && (R.T < 1.2 + 0.12 * i || R.hit!.dud)) && R.phase !== 'over', s = R.hit && turned ? R.hit.spot : null, e = this.errs[i], tx = s ? s.x + e[0] : q.x, tz = s ? s.z + e[1] : 0, on = (x: number, z: number) => (x - ox) * ux + (z - oz) * uz;
       // They stream along the rail to where it will come down: that is seen from far away. Whoever is there leans over and points.
-      const goal = out ? clamp(on(out.x, out.z) + e[0] * 0.7 + (i - 2.5) * 0.8, -2, long + 2) : on(x0[0], x0[2]), at = on(q.x, q.z), go = goal - at, v = (out ? R.T > 1.2 + 0.09 * i : R.phase === 'lull' || R.phase === 'over') && abs(go) > 0.25 ? clamp(go * 2.4, -1, 1) * (out ? 4.2 : 2) : 0;
+      // Side by side, also where the rail ends: all of them move up together, and none stands where another one does.
+      const half = (L.rail.length - 1) / 2, goal = out ? clamp(on(out.x, out.z), min(long / 2, half * 0.8 - 2), max(long / 2, long + 2 - half * 0.8)) + clamp(e[0] * 0.7, -0.17, 0.17) + (rank[i] - half) * 0.8 : on(x0[0], x0[2]), at = on(q.x, q.z), go = goal - at, v = (out ? R.T > 1.2 + 0.09 * i : R.phase === 'lull' || R.phase === 'over') && abs(go) > 0.25 ? clamp(go * 2.4, -1, 1) * (out ? 4.2 : 2) : 0;
       this.runs[i] += (v - this.runs[i]) * (1 - exp(-7 * dt)); const u = this.runs[i], runs = abs(u) > 0.6, k = clamp((at + u * dt) / long);
       // The rail need not be quite straight: they keep to the line between the places where they stand.
       const j = min(this.place.rail.length - 2, floor(k * (this.place.rail.length - 1))), P = this.place.rail[j], Q = this.place.rail[j + 1], w = clamp((at + u * dt - on(P[0], P[2])) / (on(Q[0], Q[2]) - on(P[0], P[2]) || 1), -0.3, 1.3);
@@ -355,7 +366,8 @@ export class Hawk {
   }
   /** How fast each of them runs along the rail. */
   private runs = new Float32Array(8);
-  private M = [new Sketch(), new Sketch()]; private Q = Array.from({ length: 8 }, () => new Sketch());
+  private grabs = [0, 1].map((): Motion => top(0.8, (S, t) => { play(S, 'catchHigh', t); })); private tips = [0, 1].map((): Motion => top(1.3, (S, t) => { play(S, KEYS.tip, t); }));
+  private Q = Array.from({ length: 8 }, () => new Sketch());
 
   // ------------------------------------------------------- the park: at the plate --
   private two: Person[] = []; private W = [new Sketch(), new Sketch()];
@@ -457,6 +469,8 @@ function aimArm(S: Sketch, down: number, i: number) {
   S.foot(0, -0.12, 0.075, 0.13, 0, 0.1).foot(1, 0.10, 0.075, -0.13, 0, 0.1);
   return p;
 }
+/** A move for somebody else, on top of what their legs do. */
+const top = (length: number, f: (S: Sketch, t: number) => void): Motion => { const S = new Sketch(); return { length, loop: false, sample: (t, b) => { f(S, t); pose(b as Body, S.p, 0); } }; };
 /** A move of ours as something the figure can play. */
 const shown = (S: Sketch, what: Exclude<Doing, 'run'> | 'heave'): Motion => ({ length: 1, loop: false, sample: (t, b) => { if (what === 'heave') stride(S, max(-0.95, t)); else body(S, what, t); pose(b as Body, S.p, 0); } });
 

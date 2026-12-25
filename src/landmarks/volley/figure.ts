@@ -82,7 +82,7 @@ export class Athlete {
     if (this.since <= dt) this.legs = 0;
     this.legs = runs || d.move === 'float' || d.move === 'throw' ? this.legs + clamp(want - this.legs, -dt / 0.15, dt / 0.25) : 1;
     const on = runs || this.legs < 1 ? ease(0, 1, this.legs) : 1;
-    this.copy(S, this.L); mixIn(S, this.M, w, 0.05, on);
+    this.copy(S, this.L); mixIn(S, this.M, w, 0.075, on);
     if (w * on > 0.98 || this.calm > 0.98) this.adopt(q);
     this.hold(dt, q, w);
     this.watch(dt, q, S, w);
@@ -255,7 +255,7 @@ export class Athlete {
     const p = this.S.p;
     for (const i of [0, 1] as const) {
       const f = p.feet[i], K = this.keep[i], e = -p.toe[i], ball = f[1] - 0.115 * sin(e) - 0.045 * cos(e), l = 0.115 * cos(e) - 0.045 * sin(e), turn = (i ? 1 : -1) * (p.out[i] + 0.1), [wx, wz] = fwd(q.face, f[0] + l * cos(turn), f[2] - l * sin(turn)), X = q.x + wx, Z = q.z + wz, lies = p.hip[1] < 0.5;
-      if (K.step > 0) { K.step = max(0, K.step - dt); const u = 1 - K.step / 0.17, k = 1 - ease(0, 1, u); K.x = (K.X - X) * k; K.z = (K.Z - Z) * k; f[1] += 0.055 * sin(u * PI); K.down = false; }
+      if (K.step > 0) { K.step = max(0, K.step - dt); const u = 1 - K.step / 0.17, k = 1 - ease(0, 1, u); K.x = (K.X - X) * k; K.z = (K.Z - Z) * k; f[1] += 0.08 * sin(u * PI); K.down = false; }
       else if (ball < 0.036 && !lies) {
         if (!K.down) { K.down = true; K.X = X + K.x; K.Z = Z + K.z; if (busy > 0.5 && K.high > 0.1) this.onstep?.(K.X, K.Z, clamp(0.4 + 1.6 * K.high, 0, 1.3), i); K.high = 0; } // down from a jump
         K.x = K.X - X; K.z = K.Z - Z;

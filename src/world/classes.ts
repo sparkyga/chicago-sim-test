@@ -10,6 +10,7 @@ export const C = {
   /** Only for looks, given to paved ground by landmarks (`repave` with `looks`). They never come from the map. */
   REDBRICK: 46, YELLOWBRICK: 47,
   /** Brick pavers. Not in the map data: landmarks turn paving around them into it. */ BRICKS: 48,
+  /** Artificial turf, green all winter. Only for looks, given by `lay`; for everything else it is a PITCH. The ground shader has its color (render/materials.ts), the palette ends before it. */ TURF: 49,
 } as const;
 
 /** Surface colours (sRGB hex), indexed by class id. */

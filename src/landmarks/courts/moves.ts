@@ -21,6 +21,8 @@ const DOWN_R = free([0.05, 0.862, 0.258], [-0.3, 0, -1], [0.12, -1, 0], [-1, 0, 
 // ------------------------------------------------------------------- the keys --
 /** The end of every shot at the rim: the wrist hangs over, the arm stays up. */
 const FLICK = (at: V3): Hand => free(at, [-0.42, -0.9, 0.02], [0.86, -0.44, -0.08], [0.6, -0.5, 0.35], 0.12);
+/** And how it is held while the ball flies: long and high, then a little lower. */
+const STAY = FLICK([0.43, 1.84, 0.13]), SINK = FLICK([0.45, 1.74, 0.14]);
 /** Behind the ball at the waist; laid back under it; pushing it up and out. And the hand that only guides. */
 const POCKET = on([0.86, 0.14, -0.48], [-0.05, 0.96, 0.24], [-0.85, -0.35, 0.55]), SET = on([0.44, 0.9, -0.06], [-0.9, 0.44, 0.02], [0.85, -0.45, 0.16]), PUSH = on([0.92, 0.38, -0.06], [-0.32, 0.95, 0], [0.75, -0.5, 0.3]);
 const GUIDE = on([0.12, 0.12, 0.98], [0.42, 0.9, -0.12], [-0.25, -0.75, -0.75], 0.16), GUIDE_UP = on([0.02, 0.05, 1], [0.2, 0.97, -0.04], [0.35, -0.6, -0.8], 0.14);
@@ -33,9 +35,10 @@ const JUMP: Key[] = [
   { t: 0, hip: [0.01, 1.2, 0], h: [-3, 0, 0], c: [-7, -4, 0], look: [0, 18], rf: [0.09, 0.12, -2, 60, 0.235], lf: [-0.02, -0.12, 6, 60, 0.235], ball: [0.31, 2.2, 0.1], R: PUSH, L: free([0.2, 1.96, -0.06], [0.05, 0, 1], [0.15, 0.98, 0.05], [0.4, -0.55, -0.8], 0.12), up: 0.1 },
   { t: 0.07, hip: [0.02, 1.19, 0], h: [-2, 0, 0], c: [-6, -2, 0], look: [0, 18], rf: [0.09, 0.12, -2, 56, 0.215], lf: [-0.02, -0.12, 6, 57, 0.215], R: FLICK([0.33, 2.08, 0.1]), L: free([0.19, 1.86, -0.11], [0.05, 0, 1], [0.2, 0.98, 0], [0.3, -0.6, -0.8], 0.15), up: 0.1 },
   { t: 0.23, hip: [0.02, 0.95, 0], h: [0, 4, 0], c: [-4, 3, 0], look: [0, 17], rf: [0.12, 0.15, -3, 14], lf: [0, -0.15, 7, 14], R: FLICK([0.34, 1.83, 0.11]), L: free([0.24, 1.5, -0.2], [0, -0.35, 0.94], [0.72, 0.65, 0.05], [0, -0.75, -0.7]), up: 0.04 },
-  { t: 0.35, hip: [-0.03, 0.83, 0], h: [0, 11, 0], c: [-3, 10, 0], look: [0, 14], rf: [0.13, 0.15, -4, 0], lf: [0, -0.15, 8, 0], R: FLICK([0.36, 1.68, 0.12]), L: free([0.26, 1.2, -0.23], [0, -0.6, 0.8], [0.85, 0.35, 0.1], [-0.3, -0.8, -0.6]) },
-  { t: 0.62, hip: [0, 0.905, 0], h: [0, 3, 0], c: [-3, 4, 0], look: [0, 14], rf: [0.13, 0.15, -4, 0], lf: [0, -0.15, 8, 0], R: FLICK([0.34, 1.7, 0.13]), L: free([0.16, 1.0, -0.26], [-0.1, -0.4, 0.9], [0.75, -0.6, 0], [-0.6, -0.7, -0.5]) },
-  { t: 1.05, hip: [0, 0.915, 0], h: [0, 2, 0], c: [0, 3, 0], look: [0, 8], rf: [0.13, 0.15, -4, 0], lf: [0, -0.15, 8, 0], R: DOWN_R, L: DOWN_L },
+  { t: 0.35, hip: [-0.03, 0.83, 0], h: [0, 11, 0], c: [-3, 10, 0], look: [0, 14], rf: [0.13, 0.15, -4, 0], lf: [0, -0.15, 8, 0], R: FLICK([0.42, 1.78, 0.12]), L: free([0.26, 1.2, -0.23], [0, -0.6, 0.8], [0.85, 0.35, 0.1], [-0.3, -0.8, -0.6]) },
+  { t: 0.62, hip: [0, 0.905, 0], h: [0, 3, 0], c: [-3, 4, 0], look: [0, 14], rf: [0.13, 0.15, -4, 0], lf: [0, -0.15, 8, 0], R: STAY, L: free([0.16, 1.0, -0.26], [-0.1, -0.4, 0.9], [0.75, -0.6, 0], [-0.6, -0.7, -0.5]) },
+  { t: 0.8, hip: [0, 0.91, 0], h: [0, 3, 0], c: [-2, 4, 0], look: [0, 13], rf: [0.13, 0.15, -4, 0], lf: [0, -0.15, 8, 0], R: SINK, L: free([0.13, 0.95, -0.26], [-0.1, -0.4, 0.9], [0.7, -0.65, 0], [-0.6, -0.7, -0.5]) },
+  { t: 1.2, hip: [0, 0.915, 0], h: [0, 2, 0], c: [0, 3, 0], look: [0, 8], rf: [0.13, 0.15, -4, 0], lf: [0, -0.15, 8, 0], R: DOWN_R, L: DOWN_L },
 ];
 /** Two steps and one hand off the glass. The feet are put on the ground of the world by whoever plays it: here they only say how high they are and how they are turned. */
 const LAYUP: Key[] = [
@@ -99,7 +102,7 @@ const BACK: Key[] = [
 ];
 /** Down to a crate on the right and back into the pocket, which is where a jump shot begins. Starts at 0. */
 const CRATE: Key[] = [
-  { t: 0, hip: [0, 0.89, 0], h: [0, 4, 0], c: [-3, 5, 0], look: [0, 14], rf: [0.13, 0.15, -4, 0], lf: [0, -0.15, 8, 0], R: FLICK([0.34, 1.72, 0.13]), L: free([0.2, 1.1, -0.25], [-0.1, -0.4, 0.9], [0.75, -0.6, 0], [-0.6, -0.7, -0.5]) },
+  { t: 0, hip: [0, 0.89, 0], h: [0, 4, 0], c: [-3, 5, 0], look: [0, 14], rf: [0.13, 0.15, -4, 0], lf: [0, -0.15, 8, 0], R: STAY, L: free([0.2, 1.1, -0.25], [-0.1, -0.4, 0.9], [0.75, -0.6, 0], [-0.6, -0.7, -0.5]) },
   { t: 0.16, hip: [-0.03, 0.73, -0.02], h: [-26, 20, 0], c: [-48, 36, 6], look: [-55, -34], rf: [0.13, 0.15, -8, 0], lf: [0, -0.15, 2, 24], ball: [0.24, 0.6, 0.52], R: on([-0.1, -0.5, -0.86], [0.4, -0.85, -0.3], [-0.7, 0.1, 0.8]), L: on([0, -0.3, 0.95], [0.5, -0.8, 0.2], [0.1, -0.8, -0.5]) },
   { t: 0.22, hip: [-0.03, 0.725, -0.02], h: [-26, 20, 0], c: [-46, 36, 6], look: [-44, -26], rf: [0.13, 0.15, -8, 0], lf: [0, -0.15, 2, 26], ball: [0.26, 0.64, 0.48], R: on([0.05, -0.3, -0.95], [0.5, -0.75, -0.3], [-0.7, 0.1, 0.8]), L: on([0, -0.1, 0.99], [0.6, -0.7, 0.1], [0.1, -0.8, -0.5]) },
   { t: 0.42, hip: [0, 0.87, 0], h: [-5, 6, 0], c: [-10, 12, 0], look: [0, 6], rf: [0.13, 0.15, -4, 0], lf: [0, -0.15, 8, 0], ball: [0.3, 1.01, 0.1], R: POCKET, L: GUIDE },
@@ -111,9 +114,22 @@ const REACH: Key[] = [
   { t: 0, hip: [0, 0.91, 0], h: [0, 3, 0], c: [0, 5, 0], look: [0, 6], rf: [0.08, 0.16, -8, 0], lf: [-0.02, -0.16, 10, 0], R: DOWN_R, L: DOWN_L },
   { t: 1, hip: [-0.02, 0.82, 0], h: [0, 9, 0], c: [0, 14, 0], look: [0, 4], rf: [0.08, 0.18, -8, 0], lf: [-0.02, -0.18, 10, 0], R: free([0.42, 1.18, 0.12], [0.75, 0, -0.6], [0.35, 0.93, 0.05], [-0.7, -0.6, 0.6], 0.15), L: free([0.42, 1.18, -0.12], [0.75, 0, 0.6], [0.35, 0.93, -0.05], [-0.7, -0.6, -0.6], 0.15) },
 ];
+/** Waiting without a ball: hands on the hips, hands on the knees to get some air, palms rubbed together, arms folded. Two moments each, to go to and fro between. */
+const AKIMBO: Key[] = [
+  { t: 0, hip: [0, 0.905, 0.03], h: [0, 1, 4], c: [4, 1, -3], look: [0, 6], rf: [0.06, 0.17, -12, 0], lf: [0.05, -0.15, 14, 0], R: free([-0.02, 1.0, 0.235], [-0.1, -0.25, -1], [0.75, -0.55, -0.35], [-0.5, 0, 1], 0.2), L: free([-0.02, 1.0, -0.215], [-0.1, -0.25, 1], [0.75, -0.55, 0.35], [-0.5, 0, -1], 0.2), up: 0.04 },
+  { t: 1, hip: [0, 0.905, -0.03], h: [0, 1, -4], c: [-6, 0, 3], look: [0, 9], rf: [0.06, 0.17, -12, 0], lf: [0.05, -0.15, 14, 0], R: free([-0.02, 1.0, 0.215], [-0.1, -0.25, -1], [0.75, -0.55, -0.35], [-0.5, 0, 1], 0.2), L: free([-0.02, 1.0, -0.235], [-0.1, -0.25, 1], [0.75, -0.55, 0.35], [-0.5, 0, -1], 0.2), up: 0.07 },
+];
+const KNEES: Key[] = [
+  { t: 0, hip: [-0.17, 0.79, 0], h: [0, 34, 0], c: [0, 50, 0], look: [0, 4], rf: [0.08, 0.2, -12, 0], lf: [0.08, -0.2, 12, 0], R: free([0.128, 0.6, 0.19], [-0.35, -0.9, -0.1], [0.75, -0.5, 0.35], [-0.6, 0.2, 0.75], 0.3), L: free([0.128, 0.6, -0.19], [-0.35, -0.9, 0.1], [0.75, -0.5, -0.35], [-0.6, 0.2, -0.75], 0.3), up: 0.1 },
+  { t: 1, hip: [-0.17, 0.795, 0], h: [0, 33, 0], c: [0, 46, 0], look: [0, 10], rf: [0.08, 0.2, -12, 0], lf: [0.08, -0.2, 12, 0], R: free([0.128, 0.603, 0.19], [-0.35, -0.9, -0.1], [0.75, -0.5, 0.35], [-0.6, 0.2, 0.75], 0.3), L: free([0.128, 0.603, -0.19], [-0.35, -0.9, 0.1], [0.75, -0.5, -0.35], [-0.6, 0.2, -0.75], 0.3), up: 0.16 },
+];
+const RUB: Key[] = [
+  { t: 0, hip: [-0.01, 0.875, 0], h: [0, 6, 0], c: [0, 10, 0], look: [0, 6], rf: [0.08, 0.19, -10, 0], lf: [0.0, -0.18, 12, 0], R: free([0.31, 1.07, 0.045], [0, -0.05, -1], [0.92, 0.36, -0.14], [-0.5, -0.75, 0.6], 0.1), L: free([0.26, 1.05, -0.045], [0, 0.05, 1], [0.92, 0.36, 0.14], [-0.5, -0.75, -0.6], 0.1) },
+  { t: 1, hip: [-0.01, 0.875, 0], h: [0, 6, 0], c: [0, 10, 0], look: [0, 6], rf: [0.08, 0.19, -10, 0], lf: [0.0, -0.18, 12, 0], R: free([0.26, 1.05, 0.045], [0, 0.05, -1], [0.92, 0.36, -0.14], [-0.5, -0.75, 0.6], 0.1), L: free([0.31, 1.07, -0.045], [0, -0.05, 1], [0.92, 0.36, 0.14], [-0.5, -0.75, -0.6], 0.1) },
+];
 /** On a miss the arms come down and the shoulders with them. */
 const SAG: Key[] = [
-  { t: 0, hip: [0, 0.905, 0], h: [0, 3, 0], c: [-3, 4, 0], look: [0, 14], rf: [0.13, 0.15, -4, 0], lf: [0, -0.15, 8, 0], R: FLICK([0.34, 1.7, 0.13]), L: free([0.16, 1.0, -0.26], [-0.1, -0.4, 0.9], [0.75, -0.6, 0], [-0.6, -0.7, -0.5]) },
+  { t: 0, hip: [0, 0.905, 0], h: [0, 3, 0], c: [-3, 4, 0], look: [0, 14], rf: [0.13, 0.15, -4, 0], lf: [0, -0.15, 8, 0], R: STAY, L: free([0.16, 1.0, -0.26], [-0.1, -0.4, 0.9], [0.75, -0.6, 0], [-0.6, -0.7, -0.5]) },
   { t: 0.45, hip: [-0.02, 0.88, 0], h: [0, 5, 0], c: [0, 15, 0], look: [-6, -24], rf: [0.13, 0.15, -4, 0], lf: [0, -0.15, 8, 0], R: free([0.12, 0.83, 0.25], [-0.3, 0, -1], [0.1, -1, 0], [-0.9, -0.2, 0.5]), L: free([0.12, 0.83, -0.25], [-0.3, 0, 1], [0.1, -1, 0], [-0.9, -0.2, -0.5]), up: -0.12 },
   { t: 0.95, hip: [-0.02, 0.89, 0], h: [0, 5, 0], c: [0, 12, 0], look: [6, -16], rf: [0.13, 0.15, -4, 0], lf: [0, -0.15, 8, 0], R: free([0.12, 0.84, 0.25], [-0.3, 0, -1], [0.1, -1, 0], [-0.9, -0.2, 0.5]), L: free([0.12, 0.84, -0.25], [-0.3, 0, 1], [0.1, -1, 0], [-0.9, -0.2, -0.5]), up: -0.1 },
   { t: 1.4, hip: [0, 0.915, 0], h: [0, 2, 0], c: [0, 3, 0], look: [0, 6], rf: [0.13, 0.15, -4, 0], lf: [0, -0.15, 8, 0], R: DOWN_R, L: DOWN_L },
@@ -203,7 +219,7 @@ function rows(K: Key[]): Row[] {
   });
 }
 
-const ALL = { jump: rows(JUMP), layup: rows(LAYUP), dunk: rows(DUNK), under: rows(UNDER), hook: rows(HOOK), back: rows(BACK), crate: rows(CRATE), hold: rows([...HOLD, { ...HOLD[0], t: 1 }]), hip: rows([...HIP, { ...HIP[0], t: 1 }]), reach: rows(REACH), sag: rows(SAG), argh: rows(ARGH), fist: rows(FIST), arms: rows(BOTH_UP), low: rows([...LOW, { ...LOW[0], t: 1 }]), scoop: rows(SCOOP), chalk: rows(CHALK) };
+const ALL = { jump: rows(JUMP), layup: rows(LAYUP), dunk: rows(DUNK), under: rows(UNDER), hook: rows(HOOK), back: rows(BACK), crate: rows(CRATE), hold: rows([...HOLD, { ...HOLD[0], t: 1 }]), hip: rows([...HIP, { ...HIP[0], t: 1 }]), reach: rows(REACH), akimbo: rows(AKIMBO), knees: rows(KNEES), rub: rows(RUB), sag: rows(SAG), argh: rows(ARGH), fist: rows(FIST), arms: rows(BOTH_UP), low: rows([...LOW, { ...LOW[0], t: 1 }]), scoop: rows(SCOOP), chalk: rows(CHALK) };
 export type Move = keyof typeof ALL;
 /** Seconds of a scoop at which the hands are at the ball, and when it is over. */
 export const AT_BALL = 0.34, SCOOPED = 0.76;
@@ -223,6 +239,12 @@ export function take(m: Move, t: number, out: Row, legs = t): Row {
   }
   for (const o of [HANDS, HANDS + WIDE]) out[o + ON] = max(0, min(1, out[o + ON]));
   return out;
+}
+/** The ways to wait, and how each goes on: `t` in seconds. Nobody is short of breath who has hardly run. */
+export const WAITS = ['reach', 'akimbo', 'rub', 'knees'] as const;
+export function waits(m: (typeof WAITS)[number], t: number, out: Row): Row {
+  const k = m === 'akimbo' ? 0.5 - 0.5 * cos(min(1, max(0, (t % 7) - 2.6) / 0.9) * Math.PI) * (t % 14 < 7 ? 1 : -1) : m === 'knees' ? 0.5 + 0.5 * sin(t * 3.9) : m === 'rub' ? (t % 3.4 < 1.9 ? 0.5 + 0.5 * sin(t * 19) : 0.5) : 0;
+  return take(m, k, out);
 }
 /** Part of the way from one row to another. */
 export function mix(a: Row, b: Row, k: number, out: Row): Row { for (let i = 0; i < SIZE; i++) out[i] = a[i] + (b[i] - a[i]) * k; return out; }
@@ -250,6 +272,9 @@ export const at = {
   /** Place of a foot, which side it is, and how high. */
   foot(r: Row, i: 0 | 1, x: number, z: number, y = r[FT + i * 3 + 1], toe = r[TOE + i]) { r[FT + i * 3] = x; r[FT + i * 3 + 1] = y; r[FT + i * 3 + 2] = z; r[TOE + i] = toe; },
   feet: (r: Row, i: 0 | 1): V3 => [r[FT + i * 3], r[FT + i * 3 + 1], r[FT + i * 3 + 2]],
+  toe: (r: Row, i: 0 | 1) => r[TOE + i],
+  /** Hips and chest tipped to the right, the head with them. */
+  tilt(r: Row, a: number) { r[HP + 2] += 0.09 * a; r[HH + 2] += 0.35 * a; r[CH + 2] += a; for (const o of [HANDS, HANDS + WIDE]) { r[o + PALM + 2] += 0.42 * a; } },
   /** Toes that tap: somebody waits. `t` in seconds. */
   tap(r: Row, t: number) { const u = t % 7.3; if (u < 1.35) r[TOE] += 0.3 * Math.abs(sin((u / 0.45) * Math.PI)); },
   look(r: Row, left: number, down: number) { r[FACE] = left; r[LOOK] = down; },

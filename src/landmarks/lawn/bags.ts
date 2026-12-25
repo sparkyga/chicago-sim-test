@@ -14,6 +14,7 @@ import { CATCH, FLIP, thrower, UP } from './moves';
 import { Sight } from './sight';
 import { Thrower } from './thrower';
 import { against, APART, bag, BOARD, deck, HAND, hangs, inGold, K, LADDER, moving, plan, points, ringAt, RING, type Rows, seek, settle, shake, slippery, STEP, step, throwTo, type Bag, type Heard, type Shot } from './toss';
+import { Poise } from '../courts/rooted';
 
 const TURNS = 8, GOAL = 21, MOST = 12, SPREAD = 0.42;
 /** Seconds a whole run of the ring takes; after that it starts again. */
@@ -331,12 +332,12 @@ export function bags(g: Game, kit: Kit) {
         for (let i = gone + left; i < 4; i++) many.hide((mine ? 0 : 4) + i);
       }
     };
-    let ways = 0;
+    let ways = 0; const poise = new Poise(1.5);
     const body = (dt: number) => {
       const A = g.avatar, [x, z] = spot(ME.u, ME.w), yaw = lane() + ME.turn;
       A.root.visible = true; A.root.position.set(x, W.surface(x, z).y, z); A.root.rotation.set(0, (stage === 'over' ? yaw + ways : yaw) + PI / 2, 0);
       if (me.jump) { A.change(me.jump); me.jump = 0; }
-      A.update(dt, 'ride', 0, { motion: me.play });
+      A.update(dt, 'ride', 0, { motion: me.play }); poise.settle(A, dt);
       showBags();
     };
     /** After the last turn both stand at the boards; whoever won is pleased. */

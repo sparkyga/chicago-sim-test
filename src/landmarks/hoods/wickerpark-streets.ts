@@ -103,6 +103,19 @@ export function library(k: Kit) {
   D.cyl(0, 0, 9.1, 9.5, R + 0.9, R + 1, 20, V, G); D.cyl(0, 0, 9.5, 10.1, R + 0.7, 1, 20, 0x64242f, G); p.frame(R + 0.1, 0, 0); D.box(0.1, 1.5, 0, 0.5, 3.3, 2.7, V, 0, 'b'); for (const s of [1, -1]) for (let i = 0; i < 2; i++) for (let j = 0; j < 4; j++) sheet(D, 0.37, s * 0.6 - 0.45 + i * 0.47, s * 0.6 - 0.02 + i * 0.47, 0.3 + j * 0.6, 0.8 + j * 0.6, 0x9fb0b0, M.WINDOW); D.box(0.9, 3.3, 0, 2.2, 0.3, 3.8, V, G); p.frame();
   { const w = k.wall(-2536.47, 824.89, -2525.05, 834.7, y0); w.board(7, 0.62, (c, W, h) => { box(c, 0, 0, W, h, '#cfc4ae'); write(c, 'CHICAGO PUBLIC LIBRARY', W / 2, h / 2, W * 0.94, h * 0.66, '#3a2420', { weight: 800 }); }, 0.24, 5, -2.6, { px: 60 }); w.draw.box(0.1, 5, -2.6, 0.24, 0.74, 7.2, 0xcfc4ae, CUT); }
 }
+/** The roof over the patio at 1531 N Damen, built in 2024 (permit of November 2023): red brown steel on eight posts, eight rows of solar panels with strips of clear sheet between them, and benches with tables
+ *  below. Outline and rows from the county's photos of 2024, when the frame stood bare, and 2025; the height is a guess. */
+export function solarPatio(k: Kit) {
+  const x0 = -2265.2, x1 = -2252.9, z0 = 1182.4, z1 = 1193.2, W = x1 - x0, H = z1 - z0, p = k.at((x0 + x1) / 2, (z0 + z1) / 2, 0), D = p.draw, RED = 0x74402f, Y = 3.7, n = 8, tilt = 0.45;
+  for (const x of [-W / 2 + 0.2, -W / 6, W / 6, W / 2 - 0.2]) { for (const z of [-H / 2 + 0.2, H / 2 - 0.2]) { D.box(x, Y / 2, z, 0.2, Y, 0.2, RED, G, 'b'); p.post(x, z, 0.12, -0.2, Y); } D.box(x, Y + 0.13, 0, 0.18, 0.3, H, RED, G); } for (const z of [-H / 2 + 0.1, H / 2 - 0.1]) D.box(0, Y + 0.13, z, W + 0.3, 0.3, 0.16, RED, G);
+  for (let i = 0; i < n; i++) { const a = -H / 2 + (H * i) / n, b = a + (H / n) * 0.68, c = a + H / n; for (const s of [1, -1]) { const q = [[-W / 2, Y + 0.32, b], [W / 2, Y + 0.32, b], [W / 2, Y + 0.32 + tilt, a], [-W / 2, Y + 0.32 + tilt, a]]; if (s > 0) D.quad(q[0], q[1], q[2], q[3], 0x1d2a3c, M.GLASS); else D.quad(q[1], q[0], q[3], q[2], 0x4a4c4c, 0); } D.quad([-W / 2, Y + 0.34, c], [W / 2, Y + 0.34, c], [W / 2, Y + 0.34, b], [-W / 2, Y + 0.34, b], 0xdfe6e6, M.MILKY, true); }
+  p.block([[-W / 2, -H / 2], [W / 2, -H / 2], [W / 2, H / 2], [-W / 2, H / 2]], Y, Y + 0.5);
+  for (const z of [-3.4, 0.2, 3.8]) for (const x of [-4.1, -0.2, 3.7]) { D.box(x, 0.74, z, 2.4, 0.07, 0.8, 0xa9713f, M.BOARDS); for (const e of [-1, 1]) { D.box(x + e, 0.36, z, 0.08, 0.72, 0.6, RED); D.box(x, 0.45, z + e * 0.72, 2.4, 0.06, 0.32, 0xa9713f, M.BOARDS); for (const u of [-1, 1]) D.box(x + u, 0.22, z + e * 0.72, 0.07, 0.42, 0.26, RED); } p.block([[x - 1.2, z - 0.88], [x + 1.2, z - 0.88], [x + 1.2, z + 0.88], [x - 1.2, z + 0.88]], 0, 0.5); }
+  // The counter at the back, where food goes over the street.
+  p.box(W / 2 + 0.25, 1.75, 0, 0.4, 3.7, H - 0.3, 0x3b2f29, M.BOARDS, 'b'); D.box(W / 2 - 0.12, 1.75, 1.2, 0.36, 1.5, 5, 0x1d1f20, 0, 'k'); D.box(W / 2 - 0.4, 1.02, 1.2, 0.7, 0.07, 5.2, 0xa9713f, M.BOARDS); for (const z of [-0.2, 1.2, 2.6]) D.ball(W / 2 - 0.35, 2.3, z, 0.08, 0.08, 0.08, 6, 0xffe2a0, M.LAMP);
+  p.board(4.6, 0.62, (c, w, h) => { box(c, 0, 0, w, h, '#d9b54a'); write(c, 'TACOS TO GO', w / 2, h / 2, w * 0.86, h * 0.66, '#2b2420', { weight: 800 }); }, W / 2 + 0.03, 2.95, 1.2, { a: Math.PI, px: 60 });
+  for (const x of [-W / 3, 0, W / 3]) for (const z of [-H / 4, H / 4]) { D.box(x, Y - 0.35, z, 0.02, 0.7, 0.02, 0x26282a); D.cyl(x, z, Y - 0.9, Y - 0.7, 0.22, 0.08, 10, 0xd9b54a); D.ball(x, Y - 0.92, z, 0.08, 0.08, 0.08, 6, 0xffe2a0, M.LAMP); }
+}
 /** The band of yellow corrugated steel round the old service station at 1531 N Damen. */
 export function bigStar(k: Kit) { for (const [a, b, c, d] of [[-2259.5, 1194.7, -2259.2, 1209.4], [-2259.2, 1209.4, -2254.3, 1209.3]]) { const p = k.wall(a, b, c, d), l = Math.hypot(c - a, d - b); p.draw.box(0.16, 3.7, 0, 0.36, 1.2, l + 0.5, 0xd9b54a, M.CORRUGATED); p.draw.box(0.16, 4.34, 0, 0.42, 0.12, l + 0.6, 0xb8923a); } }
 

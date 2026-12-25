@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { PALETTE } from '../world/classes';
+import { C, PALETTE } from '../world/classes';
 import { signs } from './signs';
 import { G, YEAR } from './leaves';
 import { DRIFT_LIFT, DRIFT_V, FAR_SNOW, TURF, TURF_GLSL } from './turf';
@@ -196,12 +196,13 @@ export function groundMaterial() {
     vHead: 'attribute float cls;\nflat varying float vCls;',
     vBegin: 'vCls = cls;',
     fHead: `flat varying float vCls;\nuniform vec3 uPal[49];\n${GROUND}\n${TURF_GLSL}`,
-    color: `int k = int(vCls + 0.5);
+    color: `int k = int(vCls + 0.5); bool rug = k == ${C.TURF}; if (rug) k = ${C.PITCH}; // artificial turf: a pitch for snow, rain and light, with a green of its own that no season changes
       if (uPast.z > 0.0) k = before(k, w);
       vec3 c = uPal[k];
       float hold = 1.0;
       ${LOOK}
-      if (n.y > 0.5) { if (!soft(k)) groundDetail(c, k, w, px, hold); turf(c, k, w, px, lies, wide, nA, nB, nF); }
+      if (rug && k == ${C.PITCH}) c = vec3(0.072, 0.180, 0.074) * (0.93 + 0.14 * nB.b + 0.26 * (1.0 - smoothstep(0.012, 0.06, px)) * (nF.a - 0.5));
+      else if (n.y > 0.5) { if (!soft(k)) groundDetail(c, k, w, px, hold); turf(c, k, w, px, lies, wide, nA, nB, nF); }
       else if (k == 24) { // the bank of a pond: earth and roots, stones, and green that creeps down
         vec4 q = noise4(vec2(w.x + w.y, vWP.y * 1.7), 3.1), r = noise4(vec2((w.x - w.y) * 0.8, vWP.y), 1.3);
         c = SOIL * (0.75 + 0.9 * q.b) * (0.8 + 0.5 * r.b);

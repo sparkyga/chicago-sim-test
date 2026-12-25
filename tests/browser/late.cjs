@@ -3,15 +3,19 @@
 const { createServer } = require('http'), { readFileSync, existsSync, mkdtempSync, rmSync } = require('fs'), { join, extname } = require('path'), { tmpdir } = require('os'), { gzipSync } = require('zlib'), { spawnSync } = require('child_process');
 const root = join(__dirname, '../..'), dist = process.env.DIST ?? mkdtempSync(join(tmpdir(), 'late-')), KIND = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2' };
 if (!process.env.DIST) { const r = spawnSync(process.execPath, [join(root, 'node_modules/vite/bin/vite.js'), 'build', '--outDir', dist, '--emptyOutDir', '--logLevel', 'error'], { cwd: root, encoding: 'utf8' }); if (r.status) { console.log('FAIL the build', r.stderr); process.exit(1); } if (/have changed since/.test(r.stderr)) console.log(`     ${r.stderr.trim().slice(0, 300)}`); }
-/** How the server behaves: `bad(path, times asked, with an address of its own)` gives a status for a file that does not come, or 'page' for the start page instead of it, as some hosts do. */
-const now = { bad: () => 0, asked: new Map(), sent: new Map() };
+/** How the server behaves: `bad(path, times asked, whether to run it)` gives a status for a file that does not come, 'page' for the start page instead of it, as some hosts do, or 'never' for no answer at all. A file that is to be run and not only fetched
+ *  comes with another header. The browser keeps what it has and asks whether it is still good, as with most hosts. */
+const now = { bad: () => 0, asked: new Map(), sent: new Map(), bytes: 0 };
 const server = createServer((q, r) => {
   const u = new URL(q.url, 'http://x'), f = join(dist, decodeURIComponent(u.pathname === '/' ? '/index.html' : u.pathname)), n = (now.asked.get(u.pathname) ?? 0) + 1; now.asked.set(u.pathname, n);
-  let bad = now.bad(u.pathname, n, !!u.search), there = f.startsWith(dist) && existsSync(f); if (!there && !bad) bad = 404;
+  let bad = now.bad(u.pathname, n, (q.headers['sec-fetch-dest'] ?? 'empty') !== 'empty'), there = f.startsWith(dist) && existsSync(f); if (!there && !bad) bad = 404;
+  if (bad === 'never') return;
   if (bad && bad !== 'page') { r.writeHead(bad, { 'content-type': 'text/plain' }); r.end('no'); return; }
   const b = readFileSync(bad ? join(dist, 'index.html') : f), kind = bad ? 'text/html' : KIND[extname(f)] ?? 'application/octet-stream';
-  if (!bad && f.endsWith('.js') && q.method === 'GET') now.sent.set(u.pathname.split('/').pop(), gzipSync(b).length);
-  r.writeHead(200, { 'content-type': kind, 'cache-control': 'no-store', 'content-length': b.length }); r.end(q.method === 'HEAD' ? undefined : b);
+  const tag = `"${bad ? 'page' : u.pathname.split('/').pop()}-${b.length}"`, head = { 'content-type': kind, 'cache-control': 'public, max-age=0, must-revalidate', etag: tag };
+  if (!bad && q.headers['if-none-match'] === tag) { r.writeHead(304, head); r.end(); return; }
+  if (!bad && f.endsWith('.js') && q.method === 'GET') { const z = gzipSync(b).length; now.sent.set(u.pathname.split('/').pop(), z); now.bytes += z; }
+  r.writeHead(200, { ...head, 'content-length': b.length }); r.end(q.method === 'HEAD' ? undefined : b);
 });
 const PART = /^\/assets\/(?!index-|worker-).*\.js$/;
 (async () => {
@@ -24,20 +28,30 @@ const PART = /^\/assets\/(?!index-|worker-).*\.js$/;
   }, [x, z, s]);
 
   // What comes before the start, and what comes later.
-  let { b, p, errs } = await open({ settings: S }), sent = [...now.sent], main = sent.find(([n]) => /^index-/.test(n))[1], total = sent.reduce((q, [, n]) => q + n, 0), n0 = await p.evaluate(() => sim.game.sites.list.length);
-  t.ok(main < 3.1e6 && total < 4.2e6, `before the start ${(total / 1e6).toFixed(2)} MB of program come in ${sent.length} files, the main one has ${(main / 1e6).toFixed(2)} (gzip)`);
+  { // In a browser of its own: one whose requests a test looks through keeps nothing, and would load everything twice.
+    const c = await require('playwright').chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1'] }), q = await c.newPage({ viewport: { width: 640, height: 360 } });
+    await q.addInitScript((s) => localStorage.setItem('chicago-sim.settings', JSON.stringify({ time: 'noon', weather: 'clear', season: 'summer', auto: false, ...s })), S); await q.goto(process.env.URL); await q.waitForFunction(() => window.sim && !document.querySelector('.go').disabled, null, { timeout: 90000 }); await c.close();
+  }
+  const sent = [...now.sent], main = sent.find(([n]) => /^index-/.test(n))[1], total = now.bytes, once = sent.reduce((q, [, n]) => q + n, 0);
+  t.ok(main < 3.1e6 && total < 4.2e6 && total < once * 1.02, `before the start ${(total / 1e6).toFixed(2)} MB of program come in ${sent.length} files, the main one has ${(main / 1e6).toFixed(2)} (gzip), and none comes twice`);
+  let { b, p, errs } = await open({ settings: S }); const n0 = await p.evaluate(() => sim.game.sites.list.length);
   let r = await jump(p, -530, -3085); t.ok(r.ok && r.live > 10 && r.all > n0 + 100 && !r.broken, `at the ballpark ${r.live} hand-made places stand on landing, after ${r.s.toFixed(1)} s; ${n0} were known at the start, ${r.all} now`);
   // Every file fails once.
   now.asked.clear(); now.bad = (f, n) => (PART.test(f) && n === 1 ? 503 : 0);
   r = await jump(p, -2230, 1065); t.ok(r.ok && r.live > 10 && !r.broken, `files that fail once are asked for again (Milwaukee Avenue, ${r.live} places after ${r.s.toFixed(1)} s)`);
-  // As in browsers that remember a failure: under its own address a file never comes, only under another one.
-  now.bad = (f, n, other) => (/\/(northcenter|works|zoohouses)-[^/]*\.js$/.test(f) && !other ? 503 : 0);
-  r = await jump(p, -2480, -1900); const north = await p.evaluate(() => sim.game.sites.list.filter((s) => /^ext:nc-/.test(s.id)).length); t.ok(r.ok && north > 10 && !r.broken, `a browser that does not ask twice for the same address gets it under another (North Center, ${north} places after ${r.s.toFixed(1)} s)`);
+  // As in browsers that remember a failure: what has failed once when it was to be run never runs, also when others need it.
+  const lost = new Set(); now.asked.clear(); now.bad = (f, n, run) => { if (!PART.test(f) || (n > 1 && !(run && lost.has(f)))) return 0; if (run) lost.add(f); return 503; };
+  r = await jump(p, -2480, -1900); const north = await p.evaluate(() => sim.game.sites.list.filter((s) => /^ext:nc-/.test(s.id)).length); t.ok(r.ok && north > 10 && !r.broken && !lost.size, `a browser that remembers what has failed gets everything all the same (North Center, ${north} places after ${r.s.toFixed(1)} s${lost.size ? `; lost: ${[...lost].slice(0, 4)}` : ''})`);
   errors.push(...mine(errs));
 
+  // Files that never come although the rest does: with an error, and without any answer. Both end in houses by the rules.
+  for (const [how, x, z, id, file, most] of [[503, -590, -520, 'ext:unihall', 'depaul', 40], ['never', -2990, 2300, 'ext:uv-helenschool', 'ukrainian', 80]]) {
+    now.bad = (f) => (new RegExp(`/${file}-[^/]*\\.js$`).test(f) ? how : 0); r = await jump(p, x, z, most + 20); const q = await p.evaluate(async ([id, x, z]) => { sim.advance(1); const a = sim.game.question, on = !a.root.hidden, text = a.root.textContent; a.onPick(null); return { on, text, there: sim.game.sites.list.some((s) => s.id === id), houses: sim.world.chunkAt(x, z)?.buildings ?? 0 }; }, [id, x, z]);
+    t.ok(r.ok && r.s < most && !q.there && q.houses > 20 && !r.broken, `a file that ${how === 'never' ? 'gets no answer' : 'fails every time'} is given up: ${q.houses} houses by the rules after ${r.s.toFixed(0)} s${q.on ? ` (${q.text})` : ''}`);
+  }
   // A newer version goes online. The files of this one are gone: first with 404, then with the start page in their place.
   for (const [how, x, z, id] of [[404, -2800, 2160, 'ext:uv-win'], ['page', -480, 214, 'ext:lw:']]) { // Ukrainian Village and Lincoln Park west of Halsted, where nobody has been yet
-    if (how === 'page') { now.bad = () => 0; await b.close(); ({ b, p, errs } = await open({ settings: S })); }
+    now.bad = () => 0; await b.close(); ({ b, p, errs } = await open({ settings: S }));
     now.bad = (f) => (/^\/assets\/.*\.js$/.test(f) ? how : 0);
     r = await jump(p, x, z, 40); const ask = await p.evaluate(async () => { sim.advance(1); const q = sim.game.question.root; return { on: !q.hidden, text: q.textContent }; });
     const said = `${how === 404 ? 'a newer version takes the files away' : 'the start page comes in their place'}: the city goes on after ${r.s.toFixed(1)} s, with houses by the rules`;
