@@ -222,7 +222,7 @@ export class Plate {
     const { g, d } = this, A = g.avatar, R = A.root, [x, z] = ahead(d, f, r);
     if (this.doing !== 'run') { this.go('run', 0); this.holds = true; A.rebase(V.set(x, d.y(x, z), z), Q.setFromAxisAngle(UP, PI / 2 - heading)); } // out of the box in the pose of the swing, not turned round at once
     R.visible = true; R.position.set(x, d.y(x, z), z); R.rotation.set(0, PI / 2 - heading, 0);
-    A.update(dt, 'stand', speed); this.poise.settle(A, dt, true); A.part('head').getWorldPosition(this.head);
+    A.update(dt, 'stand', speed); this.poise.settle(A, dt); A.part('head').getWorldPosition(this.head);
     this.hang(null, 1, dt);
   }
   /** Ready for the next one. With `cut` nobody saw what happened in between. */
@@ -293,7 +293,7 @@ export class Plate {
     else { const v = 3.1 * soft(0, 0.5, age), l = 3.1 * (age < 0.5 ? 2 * age ** 3 - 2 * age ** 4 : age - 0.25); f += 0.3 * 0 + l * 0.707; r += 0.30 * s + l * 0.707; vf = v * 0.707; vr = v * 0.707; }
     const [x, z] = ahead(d, f, r), h = d.aim + atan2(vr, vf), old = R.rotation.y, to = PI / 2 - h, turn = atan2(sin(to - old), cos(to - old));
     R.position.set(x, d.y(x, z), z); R.rotation.set(0, old + turn * (1 - exp(-14 * dt)), 0);
-    A.update(dt, 'stand', hypot(vf, vr)); this.poise.settle(A, dt, true); A.part('head').getWorldPosition(this.head);
+    A.update(dt, 'stand', hypot(vf, vr)); this.poise.settle(A, dt); A.part('head').getWorldPosition(this.head);
     if (doing === 'cross') { this.bat.visible = true; const h = A.hand(0); if (this.bat.parent !== h) h.add(this.bat); this.bat.position.set(-0.09, -0.066, -0.02); this.bat.quaternion.setFromUnitVectors(UP, V.set(0.75, -0.6, 0.1).normalize()); } else this.hang(null, 1, dt);
   }
 

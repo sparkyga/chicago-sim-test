@@ -338,7 +338,8 @@ export class Hawk {
     const L = this.live, R = this.R!; if (!L) return;
     R.mates.forEach((m, i) => {
       const q = L.mates[i], v = m.speed; q.x = m.x; q.y = m.y; q.z = m.z; q.yaw = m.yaw; q.speed = v; q.mode = v > 0.35 ? 'walk' : 'stand';
-      q.pose = m.does === 'catch' ? (m.since < 0.8 ? () => { play(this.M[i], 'catchHigh', m.since); return this.M[i].p; } : null) : m.does === 'tip' && m.since < 1.3 ? () => { play(this.M[i], KEYS.tip, m.since); return this.M[i].p; } : null;
+      // Arms and trunk only: whoever catches it on the run runs on.
+      q.over = m.does === 'catch' ? (m.since < 0.8 ? this.grabs[i] : null) : m.does === 'tip' && m.since < 1.3 ? this.tips[i] : null;
       q.look = R.ball && R.phase !== 'mine' ? R.ball : { x: R.me.x, y: R.me.y + 1.5, z: R.me.z };
     });
     const out = R.outward, caught = R.phase === 'mine' && R.got!.how === 'fly', chant = R.phase === 'throw' && !this.hush, [ox, oz, ux, uz, long] = this.way, F = R.face, home = this.place.start[2];
@@ -358,7 +359,8 @@ export class Hawk {
   }
   /** How fast each of them runs along the rail. */
   private runs = new Float32Array(8);
-  private M = [new Sketch(), new Sketch()]; private Q = Array.from({ length: 8 }, () => new Sketch());
+  private grabs = [0, 1].map((): Motion => top(0.8, (S, t) => { play(S, 'catchHigh', t); })); private tips = [0, 1].map((): Motion => top(1.3, (S, t) => { play(S, KEYS.tip, t); }));
+  private Q = Array.from({ length: 8 }, () => new Sketch());
 
   // ------------------------------------------------------- the park: at the plate --
   private two: Person[] = []; private W = [new Sketch(), new Sketch()];
@@ -460,6 +462,8 @@ function aimArm(S: Sketch, down: number, i: number) {
   S.foot(0, -0.12, 0.075, 0.13, 0, 0.1).foot(1, 0.10, 0.075, -0.13, 0, 0.1);
   return p;
 }
+/** A move for somebody else, on top of what their legs do. */
+const top = (length: number, f: (S: Sketch, t: number) => void): Motion => { const S = new Sketch(); return { length, loop: false, sample: (t, b) => { f(S, t); pose(b as Body, S.p, 0); } }; };
 /** A move of ours as something the figure can play. */
 const shown = (S: Sketch, what: Exclude<Doing, 'run'> | 'heave'): Motion => ({ length: 1, loop: false, sample: (t, b) => { if (what === 'heave') stride(S, max(-0.95, t)); else body(S, what, t); pose(b as Body, S.p, 0); } });
 
