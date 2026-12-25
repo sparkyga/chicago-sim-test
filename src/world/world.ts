@@ -3,7 +3,7 @@ import { Halos } from '../render/halos';
 import { LAMPS, P as THING } from './build/props';
 import * as THREE from 'three';
 import { C, RAISE, isWater } from './classes';
-import { CollisionWorld, inRing, slab, stoop, type Post, type Prism, type Seg, type Solids } from './collision';
+import { CollisionWorld, STOOP, inRing, slab, stoop, type Post, type Prism, type Seg, type Solids } from './collision';
 import { loadPack, type Arr } from './format';
 import type { Manifest } from './manifest';
 import { Pool } from './pool';
@@ -591,7 +591,7 @@ export class World {
     const solids: Solids = { prisms: makePrisms(r.keep, x0 + s / 2, z0 + s / 2), segs: [], posts: [] };
     const B = r.cars.box;
     for (let q = 0; q < B.length; q += 5) solids.prisms.push(...carPrisms(x0 + B[q], z0 + B[q + 1], B[q + 2], B[q + 3], B[q + 4]));
-    for (let q = 0; q < r.steps.length; q += 6) solids.prisms.push(...stoop(x0 + r.steps[q], z0 + r.steps[q + 1], r.steps[q + 2], r.steps[q + 3], r.steps[q + 4], r.steps[q + 5]));
+    for (let q = 0, g = r.steps; q < g.length; q += STOOP.n) solids.prisms.push(...stoop(x0 + g[q], z0 + g[q + 1], g[q + 2], g[q + 3], g[q + 4], g[q + 5], g[q + 6], g[q + 7], g[q + 8]));
     for (let q = 0, g = r.pads; q < g.length; q += 9) solids.prisms.push(slab(x0 + g[q], z0 + g[q + 1], g[q + 2], g[q + 3], g[q + 4], g[q + 5], g[q + 6], g[q + 7], g[q + 8]));
     solids.posts = posts(r.posts, x0, z0);
     if (r.decks) for (let q = 0, g = r.decks.segs; q < g.length; q += 6) {

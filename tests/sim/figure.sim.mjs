@@ -8,7 +8,7 @@ import { B, Body, N } from '../../src/anim/rig';
 import { pose, stand } from '../../src/anim/solve';
 import { FRESH } from '../../src/core/save';
 import { Avatar } from '../../src/game/avatar';
-import { EMOTES } from '../../src/game/emotes';
+import { EMOTES, nth } from '../../src/game/emotes';
 import { SLOTS } from '../../src/game/looks';
 import { seated } from '../../src/game/ride/seated';
 import { VEHICLES } from '../../src/game/vehicles';
@@ -43,7 +43,7 @@ const wrong = (list) => { const m = new Map(); for (const [n, f] of list) if (f.
 {
   const bad = [], b = new Body();
   // Every movement a gesture can have (dances: one after the other), at sixty places each; those without an end for half a minute. In push-ups and on all fours the toes are the soles.
-  for (const e of EMOTES) for (let n = 0; n < (e.id === 'dance' ? 6 : 1); n++) { const m = e.motion?.(n), long = e.length ?? 30; e.aim?.(0.4, 0.2); for (let k = 0; k < 60; k++) { const s = (k / 59) * long; if (m) { m.motion.sample((m.from ?? 0) + s, b); b.solve(); } else pose(b, e.pose(s)); bad.push([`${e.id} ${n || ''}`, faults(b)]); } }
+  for (const E of EMOTES) for (let n = 0; n < (E.id === 'dance' ? 6 : E.ways?.length ?? 1); n++) { const e = nth(E, n), m = e.motion?.(n), long = e.length ?? 30; e.aim?.(0.4, 0.2); for (let k = 0; k < 60; k++) { const s = (k / 59) * long; if (m) { m.motion.sample((m.from ?? 0) + s, b); b.solve(); } else pose(b, e.pose(s)); bad.push([`${e.id} ${n || ''}`, faults(b)]); } }
   const w = wrong(bad); t.ok(!w.size, `${EMOTES.length} gestures${say(w)}`);
 }
 {

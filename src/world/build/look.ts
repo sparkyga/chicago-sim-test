@@ -33,6 +33,10 @@ export interface Look {
   era: number;
   /** Metres of free ground between the front door and the sidewalk or the roadway. */
   yard: number;
+  /** No room for steps before the house: they lie inside, behind an opening that goes down to the ground. */
+  inside: boolean;
+  /** A little room: the flight runs along the wall from a landing before the door, toward the end of the front (1) or its beginning (-1). */
+  beside: number;
   /** What a page has seen: a bay, which is built under a pitched roof as well (see frontLook), or that there is none and no turret at the corner. */
   seen?: boolean;
   /** A page says what the wall is like. */
@@ -134,9 +138,9 @@ function decade(L: Look, r: (k: number) => number, pitched: boolean, shop: boole
   L.orn = brick && era > 1911 && era < 1940 && r(14) < 0.45 ? 1 + Math.floor((r(14) / 0.45) * 3) : 0;
   L.bay = draw(S.bay, r(9)); L.seen = pitched && L.bay > 0 ? true : undefined;
   if (st === STYLE.BRICK && L.closed && era >= 1912 && era < 1935 && !pitched && r(9) < 0.5) { L.bay = 2; L.win = WIN.TRIPLE; } // the sun parlor of those years
-  // How high the ground floor lies: over a flat 1.3 m on most photographs of old houses, over a cellar a little less, over a slab hardly.
-  const v = r(3), of = (...h: number[]) => h[Math.floor(v * h.length)], low = era >= 1945 && era < 1985;
-  L.b0 = shop ? 0 : cellar === CELLAR.NONE ? of(0.3, 0.45, 0.6) : cellar === CELLAR.FLAT ? of(1.2, 1.35, 1.35, 1.5) : low ? of(0.3, 0.3, 0.6, 0.6) : st === STYLE.MODERN ? of(0.45, 0.6, 0.9, 1.05) : era >= 1985 ? of(0.75, 0.9, 1.05, 1.2) : era >= 1912 ? of(0.6, 0.9, 1.05, 1.2) : of(0.75, 1.05, 1.2, 1.35);
+  // How high the ground floor lies: as on the pages, more over a flat, less over a slab.
+  const v = r(3), of = (...h: number[]) => h[Math.floor(v * h.length)], low = era >= 1945 && era < 1985, rises = risesOf(st, era), share = cellar === CELLAR.NONE ? v * 0.4 : cellar === CELLAR.FLAT ? 0.5 + v * 0.5 : cellar === CELLAR.ROOMS ? 0.25 + v * 0.75 : cellar === CELLAR.PLAIN ? v * 0.94 : v;
+  L.b0 = shop ? 0 : rises ? parseInt(rises[L.yard < 1.4 ? 1 : 0][Math.floor(share * 16)], 16) * 0.15 : low ? of(0.3, 0.3, 0.6, 0.6) : st === STYLE.MODERN ? of(0.45, 0.6, 0.9, 1.05) : of(0.75, 0.9, 1.05, 1.2);
   if (L.b0 >= 0.9 && cellar !== CELLAR.NONE && (cellar === CELLAR.FLAT || r(13) * 100 < S.marks[2] * (cellar === CELLAR.ROOMS ? 1.3 : 1))) L.mark |= MARK.GARDEN;
   let p = shop ? W.NONE : draw(S.porch, r(40));
   if (!shop && flats > 2 && era >= 1992 && st !== STYLE.MODERN && L.yard > 4.6 && r(41) < 0.3) p = W.STACK; // a balcony for every flat, one over the other, in front of three-flats of the nineties and later
@@ -291,10 +295,60 @@ export function cutCorners(a: Pack['a']) {
   a.vxy = V; a.vf = F; a.rv0 = R;
 }
 
+/** Is there a sidewalk or a roadway at a point of a chunk, counted from its middle? Beyond its edge nothing is known, and that counts as one. From `settle`. */
+const GROUND = new WeakMap<Pack['a'], (x: number, z: number) => boolean>();
+/** Ways to build a flight of steps, from the easy one to the steepest: how deep the landing is, how deep a step and how high. Old houses with a small yard have steps of 21 by 23 cm. */
+const FLIGHTS = [[STOOP.landing, STOOP.tread, 0.19], [STOOP.landing, 0.26, 0.2], [0.85, 0.25, 0.2], [0.7, 0.24, 0.205], [0.55, 0.23, 0.215]];
+/** The easiest flight up to h that fits into so much room, or the steepest one: landing, tread, number of steps, and whether it fits. */
+export function flight(h: number, room: number): { D: number; T: number; n: number; fits: boolean } {
+  for (const [D, T, rise] of FLIGHTS) { const n = Math.max(2, Math.ceil(h / rise - 0.15)); if (D + (n - 1) * T <= room) return { D, T, n, fits: true }; }
+  const [D, T] = FLIGHTS[FLIGHTS.length - 1]; return { D, T, n: Math.floor((room - D) / T) + 1, fits: false };
+}
+/** Up to which height steps fit into so much room. */
+const climb = (room: number) => { const [D, T, rise] = FLIGHTS[FLIGHTS.length - 1], n = Math.floor((room - D) / T) + 1; return n < 2 ? 0 : n * rise; };
+/** Metres from the front doors of a house straight out to the sidewalk, over the width of the steps. */
+function room(a: Pack['a'], b: number, K: Look): number {
+  const paved = GROUND.get(a); if (!paved) return 7;
+  const { bp0, pr0, rv0, vxy, vf, proof, bfl } = a, s = rv0[pr0[bp0[b]]], e = rv0[pr0[bp0[b]] + 1], w = K.twin ? 1.15 : STOOP.width / 2; let least = 7;
+  for (let i = s; i < e; i++) {
+    if ((vf[i] & 7) !== 6) continue;
+    const j = i + 1 < e ? i + 1 : s, x = vxy[i * 2] * 0.01, z = vxy[i * 2 + 1] * 0.01, dx = vxy[j * 2] * 0.01 - x, dz = vxy[j * 2 + 1] * 0.01 - z, l = Math.hypot(dx, dz), ux = dx / l, uz = dz / l; if (l < 2.2) continue;
+    const flat = (vf[i] & 8) > 0 || proof[bp0[b]] >= 0; // as in frontLook of facades.ts
+    for (const u of frontOf(flat && !(K.seen && !(vf[i] & 8)) ? { ...K, bay: 0 } : K, l, bfl?.[b] ?? 2, false, true).doors) for (const o of [-w, -w / 2, 0, w / 2, w]) {
+      let d = 0; while (d < least && !paved(x + ux * (u + o) - uz * (d + 0.1), z + uz * (u + o) + ux * (d + 0.1))) d += 0.1;
+      least = Math.min(least, d);
+    }
+  }
+  return least;
+}
+/** A flight along the wall: how wide it is, how long its landing, how deep a step, and how many steps lead up to h. */
+export const BESIDE = { width: 1.05, landing: 1.3, tread: 0.25, n: (h: number) => Math.max(2, Math.ceil(h / 0.2 - 0.15)) };
+/** Is there room for a flight of that height along the wall: 1 toward the end of the front, -1 toward its beginning, 0 no? Only before a front with one door, and not under a bay. */
+function along(a: Pack['a'], b: number, K: Look): number {
+  const paved = GROUND.get(a), { bp0, pr0, rv0, vxy, vf, proof, bfl } = a, s = rv0[pr0[bp0[b]]], e = rv0[pr0[bp0[b]] + 1]; let i = -1;
+  for (let k = s; k < e; k++) if ((vf[k] & 7) === 6) { if (i >= 0) return 0; i = k; }
+  if (!paved || i < 0 || vf[i] & 8) return 0;
+  const j = i + 1 < e ? i + 1 : s, x = vxy[i * 2] * 0.01, z = vxy[i * 2 + 1] * 0.01, dx = vxy[j * 2] * 0.01 - x, dz = vxy[j * 2 + 1] * 0.01 - z, l = Math.hypot(dx, dz), ux = dx / l, uz = dz / l, F = frontOf(proof[bp0[b]] >= 0 && !K.seen ? { ...K, bay: 0 } : K, l, bfl?.[b] ?? 2, false, true);
+  if (F.doors.length !== 1) return 0;
+  const u = F.doors[0], half = (K.twin ? 2.2 : BESIDE.landing) / 2, run = half + (BESIDE.n(K.b0) - 1) * BESIDE.tread + 0.6;
+  for (const o of u < l / 2 ? [1, -1] : [-1, 1]) {
+    const end = u + o * run, from = Math.min(u - o * half, end), to = Math.max(u - o * half, end); if (from < 0.05 || to > l - 0.05 || F.bays.some((q) => q.u + q.w / 2 > from - 0.1 && q.u - q.w / 2 < to + 0.1)) continue;
+    let ok = true; for (let t = from; ok && t < to + 0.2; t += 0.2) for (const d of [0.4, 0.8, BESIDE.width + 0.05]) { const m = Math.min(t, to); if (paved(x + ux * m - uz * d, z + uz * m + ux * d)) ok = false; }
+    if (ok) return o;
+  }
+  return 0;
+}
+/** How high the ground floor stands, in steps of 0.15 m: sixteen equal shares of all houses, from the lowest to the highest, counted from 1,500 pages whose photos show it. First
+ *  those with a front yard, then those at the sidewalk. */
+const RISES = { old: ['34556667778999bc', '112333445667789b'], twenties: ['124677778889999b', '112234567778889b'], grey: ['356677888999aaab', '111335557777789a'], wood: ['2355677778999abb', '111112344567899b'], court: ['124555666777788a', '146666667777789a'], late: ['3445567778889999', '12334566677788ac'] };
+/** Which of them a house follows. New ones of glass and panels stay low, and so do those of the fifties. */
+const risesOf = (st: number, era: number) => (st === STYLE.GREYSTONE ? RISES.grey : st === STYLE.FRAME ? (era < 1935 ? RISES.wood : null) : st === STYLE.COURTYARD ? (era <= 1945 ? RISES.court : null) : st === STYLE.BRICK ? (era < 1903 ? RISES.old : era < 1935 ? RISES.twenties : era >= 1980 ? RISES.late : null) : null);
+
 /** Measure the ground before every front door, in decimetres. Houses at the edge of the sidewalk have their door at its level, and steps end before it. */
 export function settle(a: Pack['a'], size: number) {
   const n = a.bstyle?.length ?? 0, yard = new Uint8Array(n).fill(255), { bp0, pr0, rv0, vxy, vf } = a, cls = a.cls as Uint8Array | undefined, c = size / 2;
   a.byard = yard;
+  if (cls) GROUND.set(a, (x, z) => { x += c; z += c; if (x < 0 || z < 0 || x >= size || z >= size) return true; const k = cls[Math.floor(z * 2) * 512 + Math.floor(x * 2)]; return k >= C.STREET && k <= C.SIDEWALK; });
   if (cls) for (let b = 0; b < n; b++) for (let s = rv0[pr0[bp0[b]]], e = rv0[pr0[bp0[b]] + 1], i = s; i < e; i++) {
     if ((vf[i] & 7) !== 6) continue;
     const j = i + 1 < e ? i + 1 : s, ax = c + vxy[i * 2] * 0.01, az = c + vxy[i * 2 + 1] * 0.01, dx = c + vxy[j * 2] * 0.01 - ax, dz = c + vxy[j * 2 + 1] * 0.01 - az, l = Math.hypot(dx, dz) || 1;
@@ -313,7 +367,7 @@ export function lookOf(a: Pack['a'], b: number): Look {
   const st = a.bstyle[b], seed = a.bseed[b], row = a.brow?.[b] ?? mix(seed) & 0xffff, tone = a.btone?.[b] ?? 0, y = a.byear?.[b] ? a.byear[b] + 1800 : 0, r = (k: number) => dice(row, k), shop = !!(a.bflag[b] & 1), pitched = a.proof[a.bp0[b]] >= 0;
   // Without a year: what the style mostly is.
   const era = y || (st === STYLE.STORE || st === STYLE.COURTYARD ? 1915 : st === STYLE.MODERN ? 2002 : 1888 + Math.floor(r(1) * 34)), yard = (a.byard?.[b] ?? 255) / 10;
-  const L: Look = { style: st, seed, row, year: (a.bhome?.[b] ?? 0) & 512 ? 0 : y, b0: BASE[st] ?? 0, win: WIN.TALL, head: HEAD.STONE, trim: 0, frame: 0, metal: 0, top: TOP.COPING, mark: 0, orn: 0, bay: 0, porch: 0, door: [0.16, 0.84, 0.5, 0.84, 0.16][row % 5], trade: (a.btrade?.[b] ?? 0) & 31, open: shop, era, yard, flats: 0, cellar: 0, unit: 0, round: false }, tenants = ((a.btrade?.[b] ?? 0) >> 5) & 3, made = !!(a.bflag[b] & 16);
+  const L: Look = { style: st, seed, row, year: (a.bhome?.[b] ?? 0) & 512 ? 0 : y, b0: BASE[st] ?? 0, win: WIN.TALL, head: HEAD.STONE, trim: 0, frame: 0, metal: 0, top: TOP.COPING, mark: 0, orn: 0, bay: 0, porch: 0, door: [0.16, 0.84, 0.5, 0.84, 0.16][row % 5], trade: (a.btrade?.[b] ?? 0) & 31, open: shop, era, yard, flats: 0, cellar: 0, inside: false, beside: 0, unit: 0, round: false }, tenants = ((a.btrade?.[b] ?? 0) >> 5) & 3, made = !!(a.bflag[b] & 16);
   const of = (k: number, ...v: number[]) => v[Math.floor(r(k) * v.length)], rec = a.bhome?.[b] ?? 0;
   if (rec && st !== STYLE.GARAGE) { L.flats = rec & 15; L.cellar = (rec >> 4) & 7; if (rec & 256) L.closed = !!(rec & 128); }
   L.metal = of(2, 0, 0, 1, 2, 2, 3, 0);
@@ -396,13 +450,21 @@ export function lookOf(a: Pack['a'], b: number): Look {
       if (high > 3) storey(L, n > 0 && high / n > 3.2 && high / n < 5.8 ? n : Math.max(1, Math.round(high / 4.3)), a, b);
     }
   }
+  const rises = !made && !shop && !!risesOf(st, era);
+  if (rises) { const n = a.bfl?.[b] ?? 0, H = heightOf(a, b) - 0.8; while (n > 0 && L.b0 > 0.6 && (H - L.b0) / n < 2.75) L.b0 -= 0.15; } // every storey keeps its height
   if (page) bookish(L, page, a, b);
-  // Steps end before the sidewalk. Where there is no room for any, the door is at its level. A page has its height from a photo: there as many as fit from a short landing, see houseTrim.ts.
-  const asked = page?.base !== undefined;
-  if (L.b0 > 0.15 && yard < 3.4 && !made && !(yard === 0 && asked)) {
-    const most = yard < STOOP.landing + 0.45 ? 0.15 : yard < STOOP.landing + 3.6 * STOOP.tread ? 0.6 : 0.9, fits = asked ? Math.floor(((Math.floor((yard - 0.55) / STOOP.tread + 1e-6) + 1) * 0.2) / 0.15 + 1e-6) * 0.15 : 0;
-    L.b0 = Math.min(L.b0, Math.max(most, fits)); if (L.b0 < 1) L.mark &= ~MARK.GARDEN;
+  if (page?.floors && !L.open && L.unit < 2.6) while (L.b0 > 0.3 && L.unit < 2.6) { L.b0 -= 0.15; storey(L, page.floors, a, b); } // the survey leaves no room for such a high ground floor
+  L.b0 = Math.min(L.b0, 2.25); // more does not fit into the numbers a wall carries
+  // Steps end before the sidewalk. Where there is no room for so many, an old house and one whose height a photo shows have theirs inside, others stand lower. See houseTrim.ts.
+  if (!made && !L.open && st >= STYLE.FRAME && st <= STYLE.MODERN && L.b0 > 0.4) {
+    const most = climb(room(a, b, L)) + 0.03;
+    const seen = page?.base !== undefined;
+    if (most < L.b0 && !(seen && yard === 0 && st === STYLE.MODERN)) { if (most > L.b0 - (seen && st !== STYLE.MODERN ? 0.1 : 0.32) && most > 0.4) L.b0 = Math.round((most - (seen ? 0 : 0.07)) / 0.15) * 0.15; else if (st !== STYLE.MODERN && (rises || seen)) { L.b0 = Math.min(L.b0, seen ? 2.1 : 1.5); L.beside = most > 0.2 && L.b0 > 0.8 ? along(a, b, L) : 0; L.inside = !L.beside; } else L.b0 = most > 0.4 ? Math.floor(most / 0.15) * 0.15 : 0.15; }
+  } else if (!made && st > STYLE.MODERN && L.b0 > 0.15 && yard < 3.4 && !(yard === 0 && page?.base !== undefined)) { // big buildings, some of which have a block around the entrance
+    const most = yard < STOOP.landing + 0.45 ? 0.15 : yard < STOOP.landing + 3.6 * STOOP.tread ? 0.6 : 0.9;
+    L.b0 = Math.min(L.b0, Math.max(most, page?.base !== undefined ? Math.floor(climb(yard - 0.2) / 0.15) * 0.15 : 0));
   }
+  if (page && !page.marks && rises && L.b0 >= 1.05 && era <= 1945) L.mark |= MARK.GARDEN; else if (L.b0 < 1.05 && st <= STYLE.MODERN && !page?.marks) L.mark &= ~MARK.GARDEN; // windows of a flat half under the ground
   return L;
 }
 
@@ -454,6 +516,9 @@ export function frontOf(k: Look, L: number, lv: number, shop: boolean, door: boo
   if (door && !shop) for (let s = 0; s < n; s++) doors.push((s + 0.5) * S);
   return { bays, doors, n };
 }
+
+/** Are there two doors side by side at u, one for each flat? Only where the front has room for them. */
+export const twoDoors = (k: Look, L: number, lv: number, u: number) => { if (!k.twin || u <= 1.3 || L - u <= 1.3) return false; const F = frontOf(k, L, lv, false, true); return F.n === 1 && !F.bays.some((q) => Math.abs(q.u - u) < q.w / 2 + 1.25); };
 
 /** Where the doors of the shops along a front stand, in metres from its left end. The shader for walls draws them there, by the same lot (h21). */
 export function shopDoors(L: number, seed: number): number[] {
