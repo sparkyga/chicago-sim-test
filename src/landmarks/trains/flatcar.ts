@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { hat } from '../../anim/wardrobe';
 import { audio } from '../../core/audio';
 import { chicagoHour } from '../../core/clock';
+import { part, type Part } from '../../core/part';
 import type { Game } from '../../game/game';
 import { U } from '../../render/materials';
 import { geometry } from '../../render/models';
@@ -9,15 +10,8 @@ import type { Room } from '../../render/rooms';
 import { Shape } from '../../world/build/shape';
 import type { Crowd } from './crowd';
 import { Bulbs, deck, EDGE_X, EDGE_Z, Gates, RAIL, rides, RIDES, strings, type Bulb } from './flat/deck';
-import { december, listen } from './flat/december';
 import { cap } from './flat/cap';
-import { january } from './flat/january';
-import { july } from './flat/july';
-import { june } from './flat/june';
-import { may } from './flat/may';
-import { november } from './flat/november';
-import { october } from './flat/october';
-import type { Month, Scene } from './flat/month';
+import { ringing, type Month, type Scene } from './flat/month';
 import { Panes } from './flat/panes';
 import { Fleet, matrix, sway, type Train } from './fleet';
 import { FLOOR, HEADWAY, type Pose } from './line';
@@ -28,7 +22,11 @@ import type { Station } from './station';
 const ROUTE = 1, EVERY = 4, CAR = 2, FROM = 17, TILL = 23, DIVERSEY = { x: -259.4, z: -1388 };
 /** Metres from the camera within which the car is built, up to which it is drawn whole, and seconds the lamps need to go out at the last stop. */
 const BUILT = 420, NEAR = 330, DARK = 10;
-export const MONTHS: Record<number, (g: Game) => Month> = { 12: december, 1: january, 7: july, 10: october, 5: may, 11: november, 6: june };
+/** The scene of a month is fetched as soon as such a train is anywhere on the line. */
+export const MONTHS: Record<number, Part<(g: Game) => Month>> = {
+  12: part(() => import('./flat/december'), (m) => m.december), 1: part(() => import('./flat/january'), (m) => m.january), 7: part(() => import('./flat/july'), (m) => m.july), 10: part(() => import('./flat/october'), (m) => m.october),
+  5: part(() => import('./flat/may'), (m) => m.may), 11: part(() => import('./flat/november'), (m) => m.november), 6: part(() => import('./flat/june'), (m) => m.june),
+};
 const MONTH = new Intl.DateTimeFormat('en-US', { month: 'numeric', timeZone: 'America/Chicago' });
 /** The month whose scene is shown: this one, or the nearest before it that has one. */
 export function monthOf(time: Date) { let m = Number(MONTH.format(time)); while (!MONTHS[m]) m = ((m + 10) % 12) + 1; return m; }
@@ -64,7 +62,7 @@ export class Flatcar {
       seated: (n) => { if (this.rig) M().seated?.(n, on()); },
       left: (id, last) => { if (last) this.done(); if (this.rig) M().left?.(on(), id, last); },
     };
-    ride.deck = D; listen((on, dt) => { this.rung = on; this.hail(on, dt); });
+    ride.deck = D; ringing.heard = (on, dt) => { this.rung = on; this.hail(on, dt); };
     g.rooms.add(this.room);
     const home = stations.find((q) => q.plan.id === 'diversey')!;
     g.quests.add({
@@ -112,9 +110,11 @@ export class Flatcar {
     this.kept = trip ? trip.tr.run : -1;
     this.offer();
     this.distant(tr);
+    const scene = MONTHS[this.month]; if (tr && !scene.it) scene.come().catch(() => {});
     if (!tr || (tr.near > BUILT && !trip)) { if (this.rig && (!tr || tr.near > BUILT + 80)) this.drop(); this.room.level = 0; this.crowd.hail = null; if (!this.rig) { this.panes.update(dt, null, 0, false); return; } }
     if (!tr) return;
-    if (this.rig && this.rig.month.id !== this.month) { const at = trip; this.drop(); if (at) { at.seat = -1; } }
+    if (!scene.it && !this.rig) { this.room.level = 0; this.panes.update(dt, null, 0, false); return; } // it is on its way, and until then the car looks as it does from far off
+    if (this.rig && this.rig.month.id !== this.month && scene.it) { const at = trip; this.drop(); if (at) { at.seat = -1; } }
     const rig = (this.rig ??= this.make()), L = tr.line, q = s.q, was = q.a, fresh = tr.key !== this.key;
     L.car(Fleet.carAt(tr, tr.flat), q);
     const roll = sway(tr, tr.flat, fleet.clock);
@@ -189,7 +189,7 @@ export class Flatcar {
   }
 
   private make(): Rig {
-    const { g } = this, month = MONTHS[this.month](g), group = new THREE.Group(), gates = new Gates(), bulbs = new Bulbs([...strings(), ...(month.bulbs ?? [])]);
+    const { g } = this, month = MONTHS[this.month].it!(g), group = new THREE.Group(), gates = new Gates(), bulbs = new Bulbs([...strings(), ...(month.bulbs ?? [])]);
     bulbs.tones(month.tones); bulbs.u.uWave.value = month.wave ?? 0.35;
     group.name = 'flatcar'; group.matrixAutoUpdate = false; group.add(rides(deck(month.hole)), gates.mesh, bulbs.points, month.root);
     this.fleet.root.add(group, month.world);

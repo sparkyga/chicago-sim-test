@@ -726,6 +726,7 @@ The map brought from 2017 to the end of 2026, fences, better movement, and thous
 
 - Homes without a page: which windows, bays, porches and colours they have is drawn by lot, with the shares that houses of the same decade have on the pages. No row of street photos stands behind these shares.
 - Front stairs: heights of houses without a photo follow the share of heights on 1,500 pages with one. Where the map leaves no yard the steps are drawn inside the house, at 4,042 houses; about a thousand of them only because they stand at the edge of a map tile. In reality some of these houses have a narrow yard.
+- Known: where the yard is very short some front stairs are so steep that one cannot walk up. 44 of 24,322 flights in the city have steps of more than 36 cm. Of 309 that were tried 5 cannot be climbed: 3706 N Kenmore, 164 and 166 W Eugenie, 1620 and 1624 N LaSalle.
 - Back porches: how many houses have one, and their colours are guessed; which are closed is on record for most.
 
 ### Streets

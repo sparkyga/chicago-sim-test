@@ -2,7 +2,6 @@ import * as THREE from 'three';
 import { M, PROP2 } from '../../game/art';
 import { geometry } from '../../render/models';
 import { Shape } from '../../world/build/shape';
-import type { World } from '../../world/world';
 import { curtain, each, glaze, mine, volume } from './facade';
 import { box, glow, lamplight, warm, write, type Kit, type Place } from './kit';
 import { rim, shrub } from './townhouses';
@@ -161,14 +160,3 @@ function fountain(k: Kit) {
   set(); m.userData.reach = 80; m.userData.mid = new THREE.Vector3(p.x - k.x, p.y - k.y, p.z - k.z); k.extra.push(m); m.frustumCulled = false; k.each.push((dt, d) => { if (!dt || d > 120) return; t += dt; set(); });
 }
 
-/** Press the boxes of the distant layer inside a ring down to `top`, where the survey has the height wrong. */
-export function lowerFar(w: World, ring: XZ[], top: number) {
-  const within = (x: number, z: number) => { let c = false; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const [a, b] = ring[i], [e, f] = ring[j]; if (b > z !== f > z && x < ((e - a) * (z - b)) / (f - b) + a) c = !c; } return c; };
-  const one = (o: THREE.Object3D) => {
-    if (!(o instanceof THREE.Mesh) || !o.geometry.getAttribute('fst') || Math.hypot(o.position.x - ring[0][0], o.position.z - ring[0][1]) > 1500) return;
-    const P = o.geometry.getAttribute('position') as THREE.BufferAttribute; let n = 0;
-    for (let i = 0; i < P.count; i++) if (P.getY(i) + o.position.y > top && within(P.getX(i) + o.position.x, P.getZ(i) + o.position.z)) { P.setY(i, top - o.position.y); n++; }
-    if (n) P.needsUpdate = true;
-  };
-  w.root.children.forEach(one); w.onFar.push(one); // some tiles come after the start
-}

@@ -8,6 +8,7 @@ import { plain } from './latin';
 import { bead, face, glazed, hole, pierced, type Face, type Hole } from './openings';
 import { flat, walls, type XZ } from './roofs';
 import { trees } from './trees';
+import { PARK } from './ahead';
 
 const B = M.BRICK, CUT = M.CONCRETE, HEWN = M.HEWN, G = M.GLOSS, LAMP = 0xffe3ad;
 
@@ -82,7 +83,6 @@ export function germania(k: Kit) {
 function mask(S: Shape, z: number, i: number) {
   const c = 0xe4d3ac, d = 0xb9b58c, leaf = 0x9da67c; S.ball(0.34, 7.02, z, 0.16, 0.26, 0.2, 8, c, CUT); S.ball(0.42, 7.28, z, 0.13, 0.12, 0.22, 6, d, CUT); for (const s of [1, -1]) { bead(S, 0.47, 7.08, z + s * 0.075, 0.035, 0.035, 0.045, 0x4a3a28); S.ball(0.36, 7.1, z + s * 0.19, 0.08, 0.2, 0.06, 5, d, CUT); S.tube([[0.3, 6.72, z + s * 0.1], [0.32, 6.3, z + s * 0.14], [0.28, 5.9, z + s * 0.04], [0.3, 5.6, z]], [0.05, 0.07, 0.05, 0.02], 5, leaf, CUT); bead(S, 0.3, 6.5, z + s * 0.12, 0.055, 0.13, 0.055, 0xc99a62, CUT); } S.ball(0.45, 6.88 - (i % 2) * 0.02, z, 0.05, i % 2 ? 0.07 : 0.045, i % 2 ? 0.05 : 0.09, 6, 0x4a2a20); bead(S, 0.5, 7.0, z, 0.045, 0.065, 0.04, c, CUT); S.ball(0.32, 6.2, z, 0.08, 0.16, 0.1, 5, 0xb4705a, CUT);
 }
-const PARK = { lime: 0xddd2be, edge: 0xc9bda7, frame: 0x34343a, glass: 0x4b8296, metal: 0x4b4e53, base: 0x4d5257 };
 
 /** The front of the Village Theatre, a picture house of 1916: red brick and white terracotta, masks on the piers, a shield with garlands in the gable. Its house is gone; the front was taken apart, repaired and put up again as the way into the new building. */
 function oldFront(k: Kit, p: Place, a: XZ, b: XZ) {
@@ -146,5 +146,3 @@ export function fifteenFifty(k: Kit) {
   floods(k, p, [...[3.7, 0.1, -3.5].map((m) => fe.pool(0.2, 1.9, m - 1.8, 1.5, 3.2, { c: 0x5a4a30 })), ...[15.8, 10.6, 5.4, 0.2, -5, -10.2, -15.4].map((m) => fn.pool(0.2, 1.9, m, 1.5, 3.2, { c: 0x5a4a30 }))]);
 }
 
-/** The same building from far away, where the map still has three low houses. It stands inside the walls of the near one. */
-export function parkFar(S: Shape) { for (const [x0, x1, z0, z1] of [[1464.8, 1507.6, 994, 1006.4], [1464.8, 1484, 1006.4, 1024]]) { S.box((x0 + x1) / 2, 23.2, (z0 + z1) / 2, x1 - x0, 33.6, z1 - z0, PARK.lime, 0, 'b'); S.box((x0 + x1) / 2, 41.9, (z0 + z1) / 2, x1 - x0 - 0.6, 3.8, z1 - z0 - 0.6, PARK.metal, 0, 'b'); } }

@@ -6,6 +6,7 @@ import { DOING, Sketch } from '../anim/modes';
 import { Mover, STYLES, type Beat } from '../anim/mover';
 import type { Feel } from '../anim/ways';
 import { B, Body, type Bone, type V3 } from '../anim/rig';
+import { loosen } from '../anim/sway';
 import { Bend, bends, bent, HIPS, J, PLAIN, SKIN } from '../anim/skin';
 import { between, cloth, fingers, head, nudge, pose, reach, type Pose, type Reach } from '../anim/solve';
 import { FAR_PROPS, Held, handOf, type Prop } from './held';
@@ -136,7 +137,7 @@ function walking(name: string): Reel {
   if (!clipsReady() || !c.speed || POOL.next + STEPS > REELS) return reel('stand', 0);
   r = { base: POOL.next, n: STEPS, long: c.speed * c.length }; POOL.next += STEPS; reels.set(name, r);
   const b = new Bend(PLAIN, DATA);
-  for (let i = 0; i < STEPS; i++) { c.at(i / STEPS, W1); W1.solve(); for (const s of [0, 1] as const) fingers(b, s, c.runs ? 0.5 : 0.27, 0); develop(r.base + i, b, W1); }
+  for (let i = 0; i < STEPS; i++) { c.at(i / STEPS, W1); loosen(W1, i / STEPS, !!c.runs, name.startsWith('walk')); W1.solve(); for (const s of [0, 1] as const) fingers(b, s, c.runs ? 0.5 : 0.27, 0); develop(r.base + i, b, W1); }
   return r;
 }
 /** The recording that comes closest to how somebody walks. */
