@@ -9,7 +9,7 @@ node tests/sim/run.mjs meet-shows papers tinker softball july-away walkaway reco
 ## Part 2
 
 ```
-node tests/sim/run.mjs shores fishing-winter parade flatcar visit halls plane nine tennis stations pinballgames volley courses farm lakeview golf siren riders kit ramps dogs memorials batting rope double figure pinball crates forgets strokes steps passersby
+node tests/sim/run.mjs shores fishing-winter parade flatcar visit halls plane nine tennis stations pinballgames volley courses farm lakeview golf siren takes riders kit ramps dogs memorials batting rope double figure pinball crates forgets strokes steps passersby
 ```
 
 ## Part 3
@@ -27,6 +27,15 @@ node tests/sim/run.mjs bigpark meet over-wet seats houses hall golfbreaks river 
 ## Part 5
 
 ```
-node tests/sim/run.mjs over-land plates moo freed lanes benches hawk airraces swing grounds booth oldsaves playgrounds yards meetfishing thirteen seams glassgarden postcards stones bags rush atbat cards fourteen switches guests music rackets deck route comeback wardrobe grid curbs
+node tests/sim/run.mjs over-land plates moo freed lanes benches hawk airraces swing grounds booth oldsaves playgrounds yards meetfishing pastime thirteen seams glassgarden postcards stones bags rush atbat cards fourteen switches guests music rackets deck route comeback wardrobe grid curbs
 ```
 
+# The browser suites in five sets, two at a time
+
+`webset A` runs one and repeats what is red.
+
+web A: after beachhouse courts extra fishing-ice gestures halls hunt lawnphone murmur phone playground ride shaders softball street trains trains-ride walls zero-phone zoo-rides
+web B: animals booth courts-phone farm fishing-odds glasshouse hands jobs links music photo postcards rides shows sound table trains-brown trains-way wardrobe zero-sound
+web C: arcade bottle dryer figures fit golf hawk keys live neighbors pinball races rush shows-walls start tennis trains-clear ui wieners zoo
+web D: batting cards echo fishing flag gpu hawk-phone lawn load orders places range screens sidewalk stones terrain trains-cost walk wrigley zoo-budget
+web E: batting-phone continue exteriors fishing-gear gap green hoops lawnbots map pad plates records sealions skyline stream thirteen trains-phone walklight zero zoo-phone

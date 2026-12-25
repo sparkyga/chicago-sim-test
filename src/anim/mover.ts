@@ -236,7 +236,7 @@ export class Mover {
   /** Catch a toe (above 0) or slip (below 0), by up to 1: a lurch, arms out, two or three short steps, and on. Where the figure goes stays the business of whoever leads it. */
   trip(force = 1) { this.lurch = clamp(this.lurch + force, -1, 1); this.leanV += (force > 0 ? 3.4 : 2.6) * force; this.squatV -= 1.1 * abs(force); }
   /** Arms out after a landing; which foot comes first in this jump, how far before the other it comes down, and which of the ways to jump it is. */
-  private arms0 = 0; /** One hand goes toward the ground after a deep fall. */ private prop0 = 0; private lead2: 0 | 1 = 0; private apart = 0; private leapKind = 0;
+  private landed = -9; private arms0 = 0; /** One hand goes toward the ground after a deep fall. */ private prop0 = 0; private lead2: 0 | 1 = 0; private apart = 0; private leapKind = 0;
   private lurch = 0; private reel = 0;
   /** Seconds since a hand left the place behind the back: it goes round the hip, not through it. */
   private readonly round: [number, number] = [9, 9];
@@ -328,7 +328,13 @@ export class Mover {
     if (this.act?.own && (this.act.o.upper ? mode === 'air' || v > 6 || g.beat : mode !== 'stand') || this.act?.own && g.hands[0] + g.hands[1] > 0) this.stop(0.18);
     if (this.idles && mode === 'move') this.passing(dt, v);
     if (full && !full.own && !full.o.hold && mode === 'move' && v > 0.6 && !full.m.root) this.stop(0.2);
+    const later = this.later; this.later = 0;
     if (mode !== was) this.change(was, mode, v, style);
+    else if (later) this.keep(0, later);
+    else if (mode === 'air' && g.vy > 1.2 && g.vy > this.vyWas + 3) { // off again in the picture in which it came down, as with the key held: it has landed all the same, only nobody told
+      const hit = max(0, -this.vyWas); this.airT = 0; this.landed = this.clock; this.change('move', 'air', v, style); this.keep(0.3, 13); this.squatV = -min(2.2, 0.4 + hit * 0.27); this.arms0 = 0.04 * hit;
+      this.onstep?.(this.lead2, min(1.3, 0.4 + hit / 9), g.x, g.z);
+    }
     if (mode === 'move') this.moving(dt, v, f, s, style); else if (mode === 'air') this.flying(dt, v); else this.standing(dt, style);
     this.vyWas = g.vy;
     this.firm += ((mode === 'stand' ? 1 : 0) - this.firm) * (1 - (mode === 'stand' ? DIE.r3 : DIE.r12));
@@ -360,7 +366,7 @@ export class Mover {
   /** Appear: both feet down, nothing left of before. */
   private begin() {
     const g = this.go;
-    this.fresh = false; this.new = true; this.wayT = 0; this.tread = this.ahead0 = this.upon = 0; this.gx = g.vx; this.gz = g.vz; this.prop0 = this.lurch = this.reel = this.arms0 = this.gained = this.lost = this.aside = this.drive = this.brake = this.brakeV = this.dig = this.hip0 = this.hipV = this.hipTo = 0; this.face = this.yaw = g.yaw; this.fs = sin(g.yaw); this.fc = cos(g.yaw); this.spin = this.om = 0;
+    this.fresh = false; this.new = true; this.later = 0; this.wayT = 0; this.tread = this.ahead0 = this.upon = 0; this.gx = g.vx; this.gz = g.vz; this.prop0 = this.lurch = this.reel = this.arms0 = this.gained = this.lost = this.aside = this.drive = this.brake = this.brakeV = this.dig = this.hip0 = this.hipV = this.hipTo = 0; this.face = this.yaw = g.yaw; this.fs = sin(g.yaw); this.fc = cos(g.yaw); this.spin = this.om = 0;
     const S = sin(g.yaw), C = cos(g.yaw);
     this.f = -g.vx * S - g.vz * C; this.s = g.vx * C - g.vz * S; this.quick = hypot(g.vx, g.vz); this.drop = 0;
     this.af = this.as = this.lean = this.leanV = this.bank = this.bankV = this.squat = this.squatV = this.hurt = this.push = this.pushV = this.blow = this.hang = this.hangV = this.sit = this.grade = this.jolt = this.dir = this.dirV = this.ox = this.oz = 0;
@@ -473,7 +479,7 @@ export class Mover {
     n[0] = x0 - sx * S - sz * C; n[2] = z0 + sx * C - sz * S; n[1] = n1 + h - g.y;
     if (F.step > 0) { // never higher than a leg folds: under the body less than in front of it
       const a = n[0] * cos(this.dir) - n[2] * sin(this.dir), cap = 0.24 + (a > 0 ? 0.65 : 0.35) * a, over = n[1] - cap;
-      if (over > 0) n[1] = cap + 0.07 * (1 - exp(-over / 0.07));
+      if (over > 0) n[1] -= (over - 0.07 * (1 - exp(-over / 0.07))) * ease(F.since, 0, 0.16); // one that comes from higher up, as after a leap, gets there in its time
     }
     F.dx = sx; F.dy = h; F.dz = sz;
     if (F.step) { // toes stay back until they are above the step, heels ahead until they are past the edge
@@ -491,18 +497,21 @@ export class Mover {
   /** How deep it sat when it was given a body; getting up takes longer than anything else. */
   private deep = 0;
   private pending = -1;
+  /** Another way to stand has been chosen, and is seen from the next picture on: what differs then dies this fast. Kept at once it would be used up on a picture that still shows the old one, and the hands would jump. 0: none. */
+  private later = 0;
 
   private change(was: 'stand' | 'move' | 'air', mode: 'stand' | 'move' | 'air', v: number, style: Style) {
     const g = this.go, [R, L] = this.feet;
     this.mode = mode;
     if (mode !== 'move') this.tune = 0; // the next march begins with strides of its own
     if (was === 'air') { // landing
-      const hit = max(0, -this.vyWas);
+      const hit = max(0, -this.vyWas); this.landed = this.clock;
       this.squatV = -min(8, 0.6 + hit * (mode === 'stand' ? 0.7 : 0.5)); this.hurt = ease(hit, 9, 20); this.leanV -= min(3, hit * 0.16) * (mode === 'stand' ? -ease(hit, 8, 12) * 1.6 + 1 : 1); // from higher up the trunk goes down over the knees
       this.lost += hit * (mode === 'stand' ? 0.42 : 0.03); this.arms0 = 0.05 * hit; if (mode === 'stand') this.prop0 = ease(hit, 9, 15); if (hit > 10 && mode === 'move') this.lurch = min(0.8, 0.3 + 0.05 * (hit - 10)); // whoever comes from higher up needs a few steps
       this.work = min(1, this.work + 0.08);
       this.keep(0.6, 17);
       if (mode === 'move') {
+        for (const F of this.feet) { F.dy = g.y; F.dx = F.dz = 0; F.known = 0; } // the ground it left may have been higher or lower than this
         this.quick = v; this.gaits(v, style);
         // The foot that is lower or farther ahead takes the weight, and the stride goes on from its landing.
         const lead = R.now[1] - R.now[0] * 0.3 < L.now[1] - L.now[0] * 0.3 ? 0 : 1, o = this.mix.on;
@@ -514,20 +523,25 @@ export class Mover {
         if (u < frac(o[j * 2 + 1] - o[j * 2]) && G.now[1] < 0.12 && !this.running) this.nail(G, clamp(G.now[0], -0.35, 0.1), clamp(G.now[2], j ? -0.2 : 0.03, j ? -0.03 : 0.2), this.turnOf(G)); else this.release(G, j);
         this.onstep?.(lead as 0 | 1, min(1.6, 0.5 + hit / 9), F.X, F.Z);
       } else {
-        for (let i = 0; i < 2; i++) { const F = this.feet[i], z = F.now[2]; this.nail(F, clamp(F.now[0], -0.25, 0.3), i ? min(z, -0.08) : max(z, 0.08), clamp(this.turnOf(F), -0.5, 0.5)); this.onstep?.(i as 0 | 1, min(1.6, 0.4 + hit / 9), F.X, F.Z); }
+        const up = R.now[1] - L.now[1];
+        for (let i = 0; i < 2; i++) {
+          const F = this.feet[i], z = F.now[2], high = i ? -up : up;
+          if (high > 0.13) { F.dy = g.y; F.dx = F.dz = 0; F.known = 0; this.stepTo(F, clamp(0.1 + 0.3 * high, 0.15, 0.28)); continue; } // the leg that is still behind in the air after a leap comes down beside the other one, and not in one picture
+          this.nail(F, clamp(F.now[0], -0.25, 0.3), i ? min(z, -0.08) : max(z, 0.08), clamp(this.turnOf(F), -0.5, 0.5)); this.onstep?.(i as 0 | 1, min(1.6, 0.4 + hit / 9), F.X, F.Z);
+        }
       }
       return;
     }
     if (mode === 'air') {
-      const rising = g.vy > 1.2;
-      this.vy0 = max(3, g.vy); this.one = this.running && v > 2.4; this.left = rising ? this.Y : NaN; this.hope = 0;
+      const rising = g.vy > 1.2, again = rising && this.clock - this.landed < 0.09; // hardly down and off again, with the key held: there was no time to push off with a flat foot
+      this.vy0 = max(3, g.vy); this.one = this.running && v > 2.4; this.left = rising ? (again ? g.y : this.Y) : NaN; this.hope = 0;
       // The foot on the ground pushes and stays behind, the free knee leads. With both in the air whichever is in front stays there. In the recording the left one leads.
       const front = R.down === L.down ? (R.now[0] >= L.now[0] ? 0 : 1) : R.down ? 1 : 0;
       this.flip = front !== LEAD;
       const other = 1 + down(this.rnd() * 2); this.leapKind = (this.leapKind + other) % 3; this.apart = rising ? 0.01 + 0.1 * this.rnd() : 0; this.lead2 = this.rnd() < 0.65 ? this.lead : (1 - this.lead) as 0 | 1; // never the same jump twice in a row
       this.keep(0.5, rising ? 26 : 14);
       if (this.act?.own) this.act = null;
-      for (let i = 0; i < 2; i++) { const F = this.feet[i]; F.T = 0; F.since = 0; F.from = 0; F.known = 0; if (!rising) F.down = false; }
+      for (let i = 0; i < 2; i++) { const F = this.feet[i]; F.T = 0; F.since = 0; F.from = 0; F.known = 0; if (!rising || again) F.down = false; } if (again) this.squatV = max(this.squatV, -2.2);
       return;
     }
     if (mode === 'move') { // from standing: the free foot swings at once, the other one pushes
@@ -971,13 +985,13 @@ export class Mover {
     // Now and then something small, and now and then another way to stand.
     const hands = g.hands[0] + g.hands[1] > 0;
     if (this.idle0[0] + this.idle0[1] > 0 && (hands || this.act || g.look)) this.idle0[0] = this.idle0[1] = 0;
-    if (this.stance && (hands || this.act)) { this.stance = ''; this.stanceT = 12 + 20 * this.rnd(); this.keep(0, 6); }
+    if (this.stance && (hands || this.act)) { this.stance = ''; this.stanceT = 12 + 20 * this.rnd(); this.later = 6; }
     if (this.act || hands || g.look || g.beat) return;
     if (style.fidget.length && (this.next -= dt) < 0) { this.next = 8 + this.rnd() * 17; const m = this.another(style.fidget); if (m) this.start(moveOf(m), { fade: 0.5, out: 0.6, mirror: this.rnd() < 0.5 && MIRROR.has(m) }, true); }
     else if (style.stands?.length && (this.stanceT -= dt) < 0) {
       const u = this.rnd(), P = this.idle0, plain = !this.stance && P[0] + P[1] === 0; // crossed arms or hands on hips; hands in the pockets; and back to nothing special
       const next = plain && u < 0.6 ? style.stands[down(this.rnd() * style.stands.length)] : '', deep = plain && u >= 0.6 && !this.lately.includes('pockets'); this.stance = next && !this.lately.includes(SAME[next] ?? next) ? next : ''; if (this.stance) this.done(SAME[next] ?? next); if (deep) this.done('pockets'); P[0] = deep && u < 0.9 ? 1 : 0; P[1] = deep && u > 0.7 ? 1 : 0;
-      this.stanceT = 11 + 22 * this.rnd(); this.idleT = this.rnd() * 9; this.keep(0, 3.4);
+      this.stanceT = 11 + 22 * this.rnd(); this.idleT = this.rnd() * 9; this.later = 3.4;
     }
   }
   private done(kind: string) { this.lately.shift(); this.lately.push(kind); }
@@ -1018,7 +1032,7 @@ export class Mover {
     if (!one && on[0].length > 1) { t0 = max(on[0][0][1], on[1][0][1]); t1 = min(on[0][1][0], on[1][1][0]); }
     let u = g.vy > 0 ? 0.5 * (1 - g.vy / this.vy0) : 0.5 + 0.5 * min(1, -g.vy / 6.6);
     // Ground that comes sooner or later than where it left: legs reach for it in time.
-    if (g.floor && g.vy < 2) { const h = g.floor(g.x + g.vx * 0.2, g.z + g.vz * 0.2); if (h !== null) { const fall = max(0, g.y - h), due = (g.vy + sqrt(g.vy * g.vy + 40 * fall)) / 20; this.hope = max(this.hope, 1 - ease(due, 0.03, 0.26)); u = max(min(u, 0.86), 0.5 + 0.5 * this.hope); } }
+    if (g.floor && g.vy < 2) { const h = g.floor(g.x + g.vx * 0.2, g.z + g.vz * 0.2); if (h !== null) { const fall = max(0, g.y - h), due = (g.vy + sqrt(g.vy * g.vy + 40 * fall)) / 20; this.hope = max(this.hope, 1 - ease(due, 0.03, 0.26)); u = min(u, 0.86); const k = ease(this.hope, 0, 0.3); u += max(0, 0.5 + 0.5 * this.hope - u) * k; /* and only then: this began at half way as soon as it was slow enough, a jerk and a halt at the top of every jump */ } }
     const t = t0 + (t1 - t0) * clamp(u, 0, 1), F = feetFor(c), mirror = one && this.flip;
     c.sample(t, b);
     if (mirror) b.mirror();
@@ -1039,7 +1053,7 @@ export class Mover {
       }
     } else for (let k = 0, s = 1; k < 2; k++, s = -1) {
       // Three ways to jump on the spot: arms flung up; one arm and one knee; arms out to the sides and heels back.
-      const first = (k === 1) === (n0 < 0), a = kind === 0 ? (first ? 1.5 : 1.25) : kind === 1 ? (first ? 1.75 : 0.35) : first ? 0.95 : 0.7, o = kind === 2 ? 0.4 : kind === 1 && !first ? 0.35 : 0.14;
+      const first = (k === 1) === (n0 < 0), a = kind === 0 ? (first ? 1.5 : 1.25) : kind === 1 ? (first ? 1.75 : 0.35) : first ? 0.95 : 0.7, o = kind === 2 ? 0.4 : kind === 1 && !first ? 0.35 : 0.3 /* past the face and not before it */;
       limb(this.q, k ? B.upperL : B.upperR, 0.15 + a * rise + (kind === 1 && !first ? -0.25 : 0.35) * top + 0.05 * s * n0, s * (0.16 + o * rise + (first ? 0.26 : 0.36) * fall), 0.35 + (kind === 2 ? 0.7 : 0.75) * rise + 0.4 * top + 0.15 * fall, s, ease(this.airT, 0, 0.16));
     }
     if (!one) { const bow = kind === 2 ? -0.35 : kind === 1 ? 0.7 : 1; before(this.q, B.spine * 4, 2, -0.16 * top * bow - 0.05 * fall); if (kind === 1) { before(this.q, B.spine * 4, 1, 0.16 * n0 * top); before(this.q, B.chest * 4, 1, 0.14 * n0 * top); } before(this.q, B.head * 4, 2, 0.1 * top - 0.18 * fall); before(this.q, 0, 2, 0.08 * rise - 0.1 * top); }
@@ -1056,8 +1070,8 @@ export class Mover {
       footAt(F, s, t / c.length, r);
       if (mirror) { r[2] = -r[2]; r[4] = -r[4]; r[5] = -r[5]; r[9] = -r[9]; }
       r[0] = (r[0] - b.hips[0]) * (one ? 0.74 : 1) + H[0]; r[2] = (r[2] - b.hips[2]) + H[2]; r[1] -= y - base;
-      if (one) { const last = s !== (mirror ? 1 - LEAD : LEAD) ? 1 : 0; r[1] = max(0.02, r[1]) + 0.05 * top + (last ? 0.1 : 0.03) * through * top; r[0] += (last ? 0.22 : -0.07) * through * (1 - ease(v, 4, 8)) * (1 - ease(u, 0.7, 1)); } else { const first = i === this.lead2, t = top * (first ? (kind === 2 ? 0.75 : 1) : kind === 1 ? 0.3 : kind === 2 ? 0.62 : 0.78); r[0] += (kind === 2 ? -0.24 : kind === 1 && first ? 0.1 : -0.02) * t + 0.05 * fall; r[0] += (first ? 1 : -0.6) * this.apart * fall; r[2] += (i ? -0.6 : 0.6) * this.apart * fall; r[1] += 0.27 * t; r[3] = -0.42 * (1 - fall) - (kind === 2 ? 0.55 : 0.12) * t; r[8] = 0; const y = r[2] > 0 ? -0.12 : 0.12; r[4] = 0; r[5] = sin(y / 2); r[6] = 0; r[7] = cos(y / 2); after(r, 4, 2, r[3]); r[9] = y; }
-      if (!one || s === (mirror ? 1 - LEAD : LEAD)) r[1] *= 1 - ease(near, 0.68, 0.98); // the foot that lands is down in time
+      if (one) { const last = s !== LEAD ? 1 : 0; /* `s` is the actor's foot already */ r[1] = max(0.02, r[1]) + 0.05 * top + (last ? 0.1 : 0.03) * through * top; r[0] += (last ? 0.22 : -0.07) * through * (1 - ease(v, 4, 8)) * (1 - ease(u, 0.7, 1)); } else { const first = i === this.lead2, t = top * (first ? (kind === 2 ? 0.75 : 1) : kind === 1 ? 0.3 : kind === 2 ? 0.62 : 0.78); r[0] += (kind === 2 ? -0.24 : kind === 1 && first ? 0.1 : -0.02) * t + 0.05 * fall; r[0] += (first ? 1 : -0.6) * this.apart * fall; r[2] += (i ? -0.6 : 0.6) * this.apart * fall; r[1] += 0.27 * t; r[3] = -0.42 * (1 - fall) - (kind === 2 ? 0.55 : 0.12) * t; r[8] = 0; const y = r[2] > 0 ? -0.12 : 0.12; r[4] = 0; r[5] = sin(y / 2); r[6] = 0; r[7] = cos(y / 2); after(r, 4, 2, r[3]); r[9] = y; }
+      if (!one || s === LEAD) r[1] *= 1 - ease(near, 0.68, 0.98); // the foot that lands is down in time
       if (legs) { const a = this.flap + i * PI, p = (-0.45 - r[3]) * legs; r[0] += legs * ((i === this.lead2 ? 0.17 : -0.13) + (0.05 + 0.17 * long) * sin(a)); r[1] += legs * ((i === this.lead2 ? 0.3 : 0.2) + (0.04 + 0.12 * long) * cos(a)); r[2] += legs * (i ? -0.05 : 0.05); r[3] += p; after(r, 4, 2, p); }
       if (f.down) { // still pushing off: the foot stays until the leg is stretched, `legs` lets it go
         this.hold(f, null, 0);
@@ -1209,6 +1223,7 @@ export class Mover {
     }
     for (let i = B.foreR * 4; ; i = B.foreL * 4) { // two bends on top of each other can fold an arm flat: no farther than the muscles let it
       if (abs(q[i + 3]) < 0.2) { const k = 0.98 / (hypot(q[i], q[i + 1], q[i + 2]) || 1), m = q[i + 3] < 0 ? -1 : 1; q[i] *= k; q[i + 1] *= k; q[i + 2] *= k; q[i + 3] = 0.199 * m; }
+      if (q[i + 2] * q[i + 3] < 0) { const g = q[i + 3] < 0 ? -1 : 1; after(q, i, 2, -2 * atan2(q[i + 2] * g, hypot(q[i + 3], q[i + 1]))); } // nor past straight
       if (i === B.foreL * 4) break;
     }
     this.before2.set(last); last.set(q);
