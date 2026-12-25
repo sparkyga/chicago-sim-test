@@ -43,7 +43,7 @@ const spot = (P: Poles, i: number, out: number, y: number): V3 => [P.x[i] + Math
 
 /** Everything that hangs between two poles: thin high wires, a thicker one below for the houses, and the black cables of telephone and television. */
 export function span(P: Poles, i: number, j: number): Wire[] {
-  const out: Wire[] = [], hi = tall(P.id[i]), hj = tall(P.id[j]), A = pins(P.f[i]), B = pins(P.f[j]), l = Math.hypot(P.x[j] - P.x[i], P.z[j] - P.z[i]), sag = Math.min(1.25, (l / 34) ** 2); // a long one is pulled tighter
+  const out: Wire[] = [], hi = tall(P.id[i]), hj = tall(P.id[j]), A = pins(P.f[i]), B = pins(P.f[j]), l = Math.hypot(P.x[j] - P.x[i], P.z[j] - P.z[i]), sag = Math.min(1.05, (l / 34) ** 2); // a long one is pulled tighter
   const turn = Math.cos(P.a[i] - P.a[j]) < 0; // the row changes sides: nothing crosses over
   for (let k = 0; k < Math.max(A.length, B.length); k++) {
     const p = A[Math.min(k, A.length - 1)], n = turn ? B.length - 1 - k : k, q = B[Math.max(0, Math.min(n, B.length - 1))];
