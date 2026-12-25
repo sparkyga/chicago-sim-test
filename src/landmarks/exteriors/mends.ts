@@ -66,5 +66,5 @@ export function mends(g: Game) {
   W.lamp(x, z, 9, 90);
   group(g, 'harbortunnel', x, z, 'chunk', tunnel);
   { const { a: [x0, z0], b: [x1, z1], half: h, y } = MOUND, l = Math.hypot(x1 - x0, z1 - z0); W.lower([x0 - 8, z0, x1 + 8, z1], (a, b) => (abs((a - x0) * (z1 - z0) - (b - z0) * (x1 - x0)) / l < h ? y : 1e3)); }
-  { const { x, half: h, z, y } = HEAP; W.lower([x - h, z[0], x + h, z[5]], (_, b) => { const i = Math.min(4, Math.max(0, Math.floor((b - z[0]) / 2))); return y[i] + ((y[i + 1] - y[i]) * (b - z[i])) / 2; }); }
+  { const { x, half: h, z, y } = HEAP; W.clearing([[x - h, z[0]], [x + h, z[0]], [x + h, z[5]], [x - h, z[5]]], { trees: false, furniture: false, cars: false, plants: false, banks: true }); W.lower([x - h, z[0], x + h, z[5]], (_, b) => { const i = Math.min(4, Math.max(0, Math.floor((b - z[0]) / 2))); return y[i] + ((y[i + 1] - y[i]) * (b - z[i])) / 2; }); }
 }
