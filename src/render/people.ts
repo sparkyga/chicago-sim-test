@@ -369,7 +369,8 @@ void person() {
     pv += nv * fat * part;
   }
   // The sleeve of a coat is as wide below the elbow as above it, and gathers at the wrist.
-  if (k == ${CODE.FORE} && (on & ${WEAR.coat | WEAR.sleeves}) != 0) pv += nv * (coat ? (j == ${B.foreR} || j == ${B.foreL} ? mix(0.0185, 0.0125, smoothstep(0.03, 0.14, distance(position, BIND[j]))) : 0.004) : j == ${B.foreR} || j == ${B.foreL} ? 0.008 : 0.002);
+  if (k == ${CODE.FORE} && (on & ${WEAR.coat | WEAR.sleeves}) != 0) pv += nv * (coat ? (j == ${B.foreR} || j == ${B.foreL} ? mix(0.0185, 0.0125, smoothstep(0.03, 0.14, distance(position, BIND[j]))) : j == ${B.upperR} || j == ${B.upperL} ? 0.017 : 0.004) : j == ${B.foreR} || j == ${B.foreL} ? 0.008 : 0.002);
+  if (coat && k == ${CODE.TOP} && (j == ${B.upperR} || j == ${B.upperL}) && distance(position, BIND[j]) > 0.13) pv -= nv * 0.005; // and has no hem there
   if (puffy && (k == ${CODE.TOP} || k == ${CODE.FORE}) && y < 0.45) {
     pv += nv * (arm ? 0.007 : 0.012);
     quilt = 1.0 + (arm ? distance(position, BIND[j == ${B.foreR} ? ${B.upperR} : j == ${B.foreL} ? ${B.upperL} : j]) : 0.5 - y) * 13.0;
@@ -382,7 +383,7 @@ void person() {
   // Children have larger heads for their size.
   if (j == ${J.head} && doing.y > 0.5 && doing.y < 0.86) { vec3 h = texelFetch(uBend, slot + ivec2(j * 2, 0), 0).xyz; pv = h + (pv - h) * (1.0 + 0.24 * smoothstep(0.86, 0.62, doing.y)); }
   if (o != 0 && ((on >> (o - 1)) & 1) == 0) pv = vec3(0.0);
-  if (o == ${ON.beanie} && (on & ${WEAR.snug}) != 0 && position.y > ${(BIND[J.head][1] + 0.255).toFixed(4)}) pv -= nv * 0.034;
+  if (o == ${ON.beanie} && (on & ${WEAR.snug}) != 0 && abs(distance(position, vec3(${(BIND[J.head][0] - 0.008).toFixed(4)}, ${(BIND[J.head][1] + 0.292).toFixed(4)}, 0.0)) - 0.034) < 0.008) pv -= nv * 0.034 + turned(texelFetch(uBend, slot + ivec2(j * 2 + 1, 0), 0), vec3(0.0, 0.04, 0.0));
   // A hand in a pocket is not to be seen.
   if (at.w > 50.0) { int deep = int(at.w * 0.01 + 0.5); if (((deep & 1) != 0 && (j == ${B.handR} || j == ${J.fingersR})) || ((deep & 2) != 0 && (j == ${B.handL} || j == ${J.fingersL}))) pv = texelFetch(uBend, slot + ivec2((j == ${B.handR} || j == ${J.fingersR} ? ${B.handR} : ${B.handL}) * 2, 0), 0).xyz; }
   if ((on & ${WEAR.own}) != 0) { if (${OWNED.map((j) => `j == ${j}`).join(' || ')}) pv = texelFetch(uBend, slot + ivec2(j * 2, 0), 0).xyz; }
@@ -405,7 +406,7 @@ function parts() {
       vCol = k == ${CODE.SKIN} ? ((on & ${WEAR.gloves}) != 0 && ${[B.handR, B.handL, J.fingersR, J.fingersL].map((j) => `int(rig.x + 0.5) == ${j}`).join(' || ').replace(/^(.*)$/, '($1)')} ? vec3(0.012) + 0.22 * cAcc : cSkin) : k == ${CODE.TOP} ? cTop : k == ${CODE.LOW} ? ((on & ${WEAR.dress}) != 0 ? cTop : cLow) : k == ${CODE.HAIR} ? cHair : k == ${CODE.ACC} ? cAcc : k == ${CODE.FORE} ? ((on & ${WEAR.coat | WEAR.sleeves}) != 0 ? cTop : cSkin) : k == ${CODE.SHIN} ? ((on & ${WEAR.skirt | WEAR.shorts}) != 0 ? cSkin : cLow) : k == ${CODE.SHOE} && (on & ${WEAR.barefoot}) != 0 ? cSkin : k == ${CODE.SHOE} && doing.w >= 1.0 ? pow(SHOES[int(doing.w) - 1], vec3(2.2)) : pow(pcol.rgb, vec3(2.2));`,
     fHead: 'varying vec3 vCol;\nvarying float vQuilt;',
     color: `diffuseColor.rgb = weathered(vCol, n, w, 0.25);
-      if (vQuilt > 0.5) { float q = abs(fract(vQuilt) - 0.5) * 2.0, e = fwidth(vQuilt); diffuseColor.rgb *= 1.0 - 0.34 * smoothstep(0.62, 1.0, q) * (1.0 - smoothstep(0.25, 0.6, e)); }`,
+      if (vQuilt > 0.5) { float q = abs(fract(vQuilt) - 0.5) * 2.0, e = fwidth(vQuilt); diffuseColor.rgb *= 1.0 - 0.21 * smoothstep(0.45, 1.0, q) * (1.0 - smoothstep(0.25, 0.6, e)); }`,
   });
   return (shared = { near: closeUp(), far: distant(), mat, depth: bentDepth(b) });
 }
@@ -594,7 +595,7 @@ export function folk(rnd: () => number, o: { cold?: boolean; fan?: boolean; warm
   if (o.cold) {
     wear |= WEAR.coat; if (rnd() < 0.55) wear |= WEAR.beanie;
     // The cut of the coat, gloves and a scarf come from numbers that are there already: whoever is made up from a row of numbers stays who they are.
-    const cut = (h * 97.31) % 1, g = (h * 313.7) % 1, c = (r * 211.3) % 1; wear |= cut < 0.4 ? WEAR.puffy | WEAR.short : cut < 0.56 ? WEAR.puffy : cut < 0.66 ? WEAR.short : cut < 0.84 ? 0 : WEAR.long;
+    const cut = (h * 97.31) % 1, g = (h * 313.7) % 1, c = (r * 211.3) % 1; wear |= cut < 0.33 ? WEAR.puffy | WEAR.short : cut < 0.46 ? WEAR.puffy : cut < 0.6 ? WEAR.short : cut < 0.81 ? 0 : WEAR.long;
     if (g < 0.55) wear |= WEAR.gloves; if (c < 0.4) wear |= WEAR.scarf; if (wear & WEAR.beanie && (r * 57.9) % 1 < 0.55) wear |= WEAR.snug;
   } else {
     if (rnd() < 0.18) wear |= WEAR.cap;
