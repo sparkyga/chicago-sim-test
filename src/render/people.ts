@@ -70,7 +70,7 @@ export interface Person {
   look?: { x: number; y: number; z: number } | null;
   /** A hand that something outside has hold of, such as a leash, while the rest of them goes on as ever. `at` says where its palm is, in their own frame as if they were of average height; it is
    *  told where that hand would be by itself. Null lets go. Seen only close up. */
-  led?: { hand: 0 | 1; at: (own: V3) => V3 | null; /** What it holds on to runs this way, from the little finger to the thumb: a pole. */ bar?: V3 } | null;
+  led?: { hand: 0 | 1; at: (own: V3) => V3 | null; /** What it holds on to runs this way, from the little finger to the thumb: a pole. */ bar?: V3; /** Or the way the palm faces: the hand of somebody else, which it closes around. */ palm?: V3 } | null;
   /** Something in the right and the left hand. It gets the frame of the hand, which hangs along -y with the thumb toward +x, and is only seen close up. */
   holds?: [THREE.Object3D | null, THREE.Object3D | null];
   /** Or a small thing of which many people have one, such as a phone; seen only close up. Whoever is in the mode `phone` has one by themselves. */
@@ -281,14 +281,17 @@ class Actor {
   /** A railing beside stairs that some of them take hold of: where the hand is on it, a little ahead, sliding along. */
   private rail: { hand: 0 | 1; out: number } | null = null; private readonly bar: V3 = [1, 0, 0]; private readonly hold0: V3 = [0, 0, 0];
   private along(p: Person): V3 { const k = this.mover?.slope ?? 0, h = this.hold0; this.bar[1] = k; h[0] = 0.2; h[1] = 1.04 / p.scale + 0.2 * k; h[2] = (0.95 * this.rail!.out) / p.scale; return h; }
-  private pull = 0; private side: 0 | 1 = 0; private goal: Reach = { at: [0, 0, 0], grip: 0.95, k: 0 }; private own: V3 = [0, 0, 0];
+  private pull = 0; private side: 0 | 1 = 0; private goal: Reach = { at: [0, 0, 0], grip: 0.95, k: 0 }; private own: V3 = [0, 0, 0]; private readonly fore: V3 = [0, -1, 0];
   private lead(p: Person, dt: number, free: boolean) {
-    const b = this.body, g = this.goal, w = this.own, l = this.rail && !p.led ? this.along(p) : null; if (p.led) { this.side = p.led.hand; g.bar = p.led.bar ?? null; } else if (l) { if (this.pull < 0.02) this.side = this.rail!.hand; g.bar = this.bar; }
+    const b = this.body, g = this.goal, w = this.own, l = this.rail && !p.led ? this.along(p) : null; if (p.led) { this.side = p.led.hand; g.bar = p.led.bar ?? null; g.palm = p.led.palm ?? null; } else if (l) { if (this.pull < 0.02) this.side = this.rail!.hand; g.bar = this.bar; g.palm = null; }
     const i = this.side, j = (i ? B.handL : B.handR) * 3; w[0] = b.p[j]; w[1] = b.p[j + 1]; w[2] = b.p[j + 2];
     const at = p.led && free ? p.led.at(w) : l && this.side === this.rail!.hand ? l : null; if (at) { g.at[0] = at[0]; g.at[1] = at[1]; g.at[2] = at[2]; }
-    this.pull += ((at ? 1 : 0) - this.pull) * (1 - Math.exp(-9 * dt)); g.k = this.pull; if (g.k > 0.01) reach(b, i, g);
+    this.pull += ((at ? 1 : 0) - this.pull) * (1 - Math.exp(-9 * dt)); g.k = this.pull; if (g.k <= 0.01) return;
+    // Two palms meet: `reach` lets a fist close a little beyond the place, along the forearm, and that would be the other's hand. Where the forearm ran in the last picture is near enough.
+    const v = this.fore, e = (i ? B.foreL : B.foreR) * 3, P = g.palm && at; if (P) for (let c = 0; c < 3; c++) g.at[c] -= 0.035 * v[c];
+    reach(b, i, g); if (P) { let l = 0; for (let c = 0; c < 3; c++) { v[c] = b.p[j + c] - b.p[e + c]; l += v[c] * v[c]; } l = Math.sqrt(l) || 1; for (let c = 0; c < 3; c++) v[c] /= l; }
   }
-  private grasp(i: 0 | 1, g: number, point: number, dt: number) { if (this.pull > 0.5 && i === this.side) { g = 0.95; point = 0; } this.grips[i] += (g - this.grips[i]) * (1 - Math.exp(-14 * dt)); fingers(this.bend, i, this.grips[i], point); }
+  private grasp(i: 0 | 1, g: number, point: number, dt: number) { if (this.pull > 0.5 && i === this.side) { g = this.goal.palm ? 0.62 : 0.95; point = 0; } this.grips[i] += (g - this.grips[i]) * (1 - Math.exp(-14 * dt)); fingers(this.bend, i, this.grips[i], point); }
 
   /** How far they would have to turn their eyes to the left and down. */
   private toL = 0; private toD = 0;
@@ -455,8 +458,11 @@ export class People {
     this.near = new Batch(Math.min(max, 60), p.near, p.mat, p.depth, false); // the simple bodies throw the shadow for them
     this.plain = new Batch(max, p.far, p.mat, p.depth, true);
     this.root.add(this.near.mesh, this.plain.mesh);
-    People.crowds.add(this);
+    People.crowds.add(this); this.shows = split;
   }
+
+  /** How far away one sees what somebody does who stands; beyond `split` their bones move in every fourth picture, which would let the feet of walkers slide. */
+  shows = 0;
 
   add(p: Partial<Person> & { x: number; y: number; z: number }): Person {
     const q: Person = { yaw: 0, mode: 'stand', speed: 0, scale: 1, folk: p.folk ?? folk(Math.random), phase: Math.random(), stride: 0, ...p };
@@ -490,14 +496,14 @@ export class People {
       const p = all[k];
       const d = (p.x - cam.x) ** 2 + (p.y - cam.y) ** 2 + (p.z - cam.z) ** 2;
       if (p.hidden || d > this.far * this.far || People.away?.(this, p)) { this.leave(p); continue; }
-      let a = acts.get(p), close = p.keen || d < (a ? OUT * OUT : IN * IN) || ((!!p.pose || !!p.move || !!p.motion || !!p.bones || !!p.holds || !!p.over || !!p.lives) && d < this.split * this.split);
+      let a = acts.get(p), close = p.keen || d < (a ? OUT * OUT : IN * IN) || ((!!p.pose || !!p.move || !!p.motion || !!p.bones || !!p.holds || !!p.over || !!p.lives) && d < ((p.over || p.motion) && p.mode !== 'walk' ? this.shows : this.split) ** 2);
       if (close && !a && POOL.free.length) { a = this.idle.pop() ?? new Actor(); a.take(p, POOL.free.pop()!); acts.set(p, a); a.wait = 1; }
       if (!close && a) { this.leave(p); a = undefined; }
       close = !!a;
       if (a) {
         // Twenty steps away nobody can tell whether somebody claps sixty times a second or twenty, and closer up not with somebody who just sits there.
         const E = People.ahead, behind = E.on && !p.keen && !p.bones && !p.move && !p.beat /* one hears whether a band keeps step */ && d > 6 && (p.x - cam.x) * E.x + (p.z - cam.z) * E.z < -1.5;
-        const every = behind ? 3 : p.keen || p.bones || p.move || a.walks ? 1 : a.quiet && CALM.has(p.mode) && !p.motion && !p.pose && !p.over && !p.lives ? (d < 9 ? 1 : d < 49 ? 2 : 4) : d < 64 ? 1 : d < 169 ? 2 : 3;
+        const every = behind ? 3 : d > this.split * this.split && !p.keen ? 4 : p.keen || p.bones || p.move || a.walks ? 1 : a.quiet && CALM.has(p.mode) && !p.motion && !p.pose && !p.over && !p.lives ? (d < 9 ? 1 : d < 49 ? 2 : 4) : d < 64 ? 1 : d < 169 ? 2 : 3;
         a.wait += dt;
         if (every === 1 || (this.frame + k) % every === 0 || a.wait >= 1) { a.update(p, Math.min(a.wait, 0.2), T, d < 81); a.wait = 0; }
         const small = p.prop ?? (p.mode === 'phone' && !p.holds && !p.pose && !p.motion ? 'phone' : null); if (small) this.held.put(small, a.grip(p, handOf(small), M));

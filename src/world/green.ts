@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { STOOP } from './collision';
 import { Grove } from '../render/grove';
 import { U, driftMaterial } from '../render/materials';
 import { LIMBED, T, own, speciesAt, variantOf } from '../render/species';
@@ -75,7 +76,7 @@ export class Green {
     const { m: M, n, home } = r.trees, kinds = new Uint8Array(n), tones = new Float32Array(n);
     for (let q = 0; q < n; q++) { const x = x0 + home![q * 2], z = z0 + home![q * 2 + 1], h = M[q * 16 + 5], R = Math.hypot(M[q * 16], M[q * 16 + 2]); kinds[q] = speciesAt(x, z, h, R, this.cls); tones[q] = own(x, z, h, R)[2];
       // Beside a door a spruce has no boughs near the ground. A thousandth more or less picks the other shape and shows nowhere else.
-      if (kinds[q] === T.SPRUCE && variantOf(tones[q]) !== LIMBED) for (let e = 0; e < r.steps.length; e += 6) if (Math.abs(r.steps[e] - M[q * 16 + 12]) + Math.abs(r.steps[e + 1] - M[q * 16 + 14]) < R + 6) { tones[q] = (Math.floor(tones[q] * 977) + (tones[q] < 0.9 ? 1 : -1) + 0.5) / 977; break; }
+      if (kinds[q] === T.SPRUCE && variantOf(tones[q]) !== LIMBED) for (let e = 0; e < r.steps.length; e += STOOP.n) if (Math.abs(r.steps[e] - M[q * 16 + 12]) + Math.abs(r.steps[e + 1] - M[q * 16 + 14]) < R + 6) { tones[q] = (Math.floor(tones[q] * 977) + (tones[q] < 0.9 ? 1 : -1) + 0.5) / 977; break; }
     }
     this.grove.add(k, M, kinds, tones, x0, z0);
   }

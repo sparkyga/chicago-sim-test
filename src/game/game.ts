@@ -42,7 +42,8 @@ import { Avatar, type Ghost } from './avatar';
 import { Beacon } from './beacon';
 import { Claims } from './claims';
 import { Edge } from './edge';
-import { EMOTES, type Emote } from './emotes';
+import { EMOTES, nth, type Emote } from './emotes';
+import { seated } from '../anim/layer';
 import type { Gear } from './gear';
 import { Explore } from './explore';
 import { far, Finder, minutes } from './finder';
@@ -51,6 +52,7 @@ import { gridAt } from './grid';
 import { Garage } from './garage';
 import { Locals } from './locals';
 import { Passing } from './passing';
+import { Pastime } from './pastime';
 import { controls } from './pilot';
 import { Paper } from './news';
 import { earned, pick, WALKS } from './looks';
@@ -67,6 +69,8 @@ import { Tutorial } from './tutorial';
 import { VEHICLES, type Def, type Vehicle } from './vehicles';
 
 const MPH = 2.23694, FT = 3.28084;
+/** For the turn of the figure when it gets hold of a wall. */
+const ASIDE = new THREE.Vector3(), UPWARD = new THREE.Vector3(0, 1, 0), ROUND = new THREE.Quaternion();
 /** XP for every kilometre covered. */
 const PER_KM = { foot: 25, wheels: 10, water: 10, air: 4, rail: 8 };
 
@@ -96,6 +100,8 @@ export interface Act {
   view?: (dt: number, cam: THREE.PerspectiveCamera) => boolean | 'own' | 'all';
   /** In first person the player sees their own body if it is about where the camera is. Not in an act that draws arms of its own: there the figure only throws its shadow. */
   arms?: boolean;
+  /** The hands are free, as on a bench: whoever sits there can wave, clap or shrug. */
+  gestures?: boolean;
   /** Avatar pose while it runs. Null hides the avatar. */
   pose?: (dt: number) => void;
   /** What is drawn of the figure while the player looks through its eyes and the act leaves the camera to the game. Its neck has to be behind the camera then. Left out, it is as it was before the act. */
@@ -126,7 +132,7 @@ export interface Act {
 }
 
 /** A gesture on its way: seconds since it began, its movement, and what it has in its hands. With `walk` the player has walked off meanwhile, and trunk and arms finish it: `over` is what they play then. */
-interface Making { e: Emote; t: number; m?: ReturnType<NonNullable<Emote['motion']>>; gear?: Gear; walk?: boolean; over?: { motion: Motion; t: number; fade?: number } }
+interface Making { e: Emote; t: number; /** What they sit in meanwhile and go on with after it. */ back?: Making; m?: ReturnType<NonNullable<Emote['motion']>>; gear?: Gear; walk?: boolean; over?: { motion: Motion; t: number; fade?: number } }
 
 /** Everything that happens in the world each frame. */
 export class Game {
@@ -158,6 +164,8 @@ export class Game {
   /** People who will talk. */
   readonly locals: Locals;
   readonly passing: Passing;
+  /** What the player does who stands. */
+  readonly pastime: Pastime;
   /** Courses, records and ghosts. */
   readonly races: Races;
   /** Who is using a place right now, and what may call for attention. */
@@ -187,9 +195,10 @@ export class Game {
   get emote() { return this.making; }
   set emote(m: Making | null) { const was = this.making; if (was && was !== m) was.gear?.done(); this.making = m; }
   private making: Making | null = null;
-  private gestured = 0;
+  /** How often each gesture has been made. */
+  private gestured = new Map<string, number>();
   /** On the way up after sitting or lying on the ground: the movement, and seconds since it began. */
-  private rising: { m: Motion; t: number } | null = null;
+  private rising: { m: Motion; t: number; /** What the player does once up. */ then?: Emote } | null = null;
   /** Where the figure turns to while it points at something, or null. */
   private toward: number | null = null;
   /** Called when the player makes a gesture, so people and animals nearby can react. */
@@ -288,7 +297,7 @@ export class Game {
     hud.busy = () => !!this.act?.game || this.races?.on != null;
     this.progress.quiet = () => this.tutorial.running || !!this.act?.game; // news waits until a small game is over
     this.locals = new Locals(this);
-    this.passing = new Passing(this);
+    this.passing = new Passing(this); this.pastime = new Pastime(this);
     this.finder = new Finder(this);
     this.races = new Races(this);
     this.claims = new Claims(this);
@@ -400,11 +409,18 @@ export class Game {
 
   /** Make a gesture by its place in the list. */
   gesture(i: number) {
-    const e = EMOTES[i], l = this.locked(i), no = l !== null ? (l === '???' ? 'Not yet' : `${e.name}: ${l}`) : this.garage.riding && !this.garage.walking ? 'Get off first' : this.player.swimming ? 'Not while swimming' : this.act ? this.act.why ?? 'Not right now' : null;
+    const e = EMOTES[i], l = this.locked(i), no = l !== null ? (l === '???' ? 'Not yet' : `${e.name}: ${l}`) : this.garage.riding && !this.garage.walking ? 'Get off first' : this.player.swimming ? 'Not while swimming' : this.act && !(this.act.gestures && e.walks) ? this.act.why ?? 'Not right now' : null;
     if (no) { this.hud.say(no, 2.4); audio.play('nope'); return; }
-    this.rising = null;
-    this.emote = { e, t: 0, m: e.motion?.(this.gestured++), gear: e.gear?.(this.avatar) };
+    const on = this.emote, down = on?.e.rests && on.t > 0.4 ? on : on?.back ?? null;
+    // Whoever is on the ground waves from there, and gets up first for what needs legs.
     this.player.autoRun = false;
+    if ((down || (on?.e.rise && on.t > 0.4)) && !(down && e.walks)) { this.rising = { m: (down ?? on)!.e.rise!, t: 0, then: e }; this.emote = null; return; }
+    this.rising = null; this.begin(e, down);
+  }
+  private begin(e: Emote, down: Making | null = null) {
+    const n = this.gestured.get(e.id) ?? 0, w = nth(e, n), m = w.motion?.(n); this.gestured.set(e.id, n + 1); // the second time it is another one
+    if (down && m && w.length) { this.emote = { e: w, t: 0, m: { motion: seated(down.m!.motion, down.t + (down.m!.from ?? 0), m.motion, w.length, down.e.id === 'lie' ? 0 : undefined) }, back: down }; }
+    else this.emote = { e: w, t: 0, m, gear: w.gear?.(this.avatar) };
     for (const f of this.onEmote) f(e.id);
   }
   /** Take what the wheel points at, for controllers. */
@@ -430,14 +446,16 @@ export class Game {
     }
     const m = this.emote;
     if (!m) return;
-    const t0 = m.t, off = Math.hypot(...input.move()) > 0.15 || P.autoRun;
-    m.t += dt;
+    const t0 = m.t, off = Math.hypot(...input.move()) > 0.15 || P.autoRun, sat = !!this.act?.gestures, goes = !this.act && Math.hypot(P.vx, P.vz) > 0.5;
+    if (t0 || m.e.walks || !goes) m.t += dt; // the last step first
     for (const [n, at, level] of m.e.sound ?? []) { const again = m.e.every && t0 > at ? Math.ceil((t0 - at) / m.e.every) * m.e.every : 0; if (t0 <= at + again && m.t > at + again) audio.play(n, level); }
     m.e.hear?.(t0, m.t);
     // Whoever waves can walk on meanwhile. Other gestures end with the first step.
-    if (off && m.e.walks) { m.walk = true; m.over ??= { motion: m.m!.motion, t: t0 + (m.m!.from ?? 0) }; }
-    if ((off && !m.e.walks) || (input.hit('Space') && !m.walk) || !this.garage.walking || this.act || P.swimming || !!P.climb || (m.e.length && m.t > m.e.length)) {
-      if (m.e.rise && m.t > 0.4 && this.garage.walking && !this.act && !P.swimming) this.rising = { m: m.e.rise, t: 0 };
+    if ((off || (goes && !t0)) && m.e.walks && !m.back && !this.act) { m.walk = true; m.over ??= { motion: m.m!.motion, t: t0 + (m.m!.from ?? 0) }; }
+    if (m.back && m.t > m.e.length!) { this.emote = m.back; return; }
+    if ((off && (!m.e.walks || m.back)) || (input.hit('Space') && !m.walk) || !this.garage.walking || (this.act && !(sat && m.e.walks)) || P.swimming || !!P.climb || (m.e.length && m.t > m.e.length)) {
+      const up = m.back?.e.rise ?? m.e.rise;
+      if (up && (m.back || m.t > 0.4) && this.garage.walking && !this.act && !P.swimming) this.rising = { m: up, t: 0 };
       this.emote = null;
     }
   }
@@ -565,8 +583,8 @@ export class Game {
     if (this.act && !this.act.drives) { this.act.update(dt); audio.loop('wind', 0, 1); } else {
       G.update(dt, input, this.prompts, this.races.on?.course.sea ?? (this.races.on ? 3 : Math.hypot(...this.stage.conditions.wind)));
       const up = this.rising;
-      if (up && ((up.t += dt) > up.m.length - 0.1 || !G.walking)) this.rising = null;
-      if (this.rising) P.vx = P.vz = 0; else if (G.walking) { P.pace = this.gaitNow.pace!; P.update(dt, input); }
+      if (up && ((up.t += dt) > up.m.length - 0.1 || !G.walking)) { this.rising = null; if (up.then && G.walking && !this.act && !P.swimming && Math.hypot(...input.move()) < 0.15) this.begin(up.then); }
+      if (this.rising) P.vx = P.vz = 0; else if (G.walking) { P.pace = this.gaitNow.pace!; P.unsteady = this.avatar?.mover.unsteady ?? 0; P.update(dt, input); }
       this.edge.update(dt);
       if (P.stuck) { P.stuck = false; hud.say(hud.how('Stuck? R takes you to open ground.', 'Stuck? Menu, then Get unstuck.'), 5); }
       G.steps(dt);
@@ -806,7 +824,8 @@ export class Game {
     if (this.act && !this.act.drives) {
       this.aboard.cut();
       if (!this.act.pose) { R.visible = false; return; }
-      this.act.pose(dt);
+      const m = this.emote; A.top = this.act.gestures && m?.m && m.e.length ? { motion: m.m.motion, t: m.t, long: m.e.length } : null;
+      this.act.pose(dt); A.top = null;
       if (this.act.own) this.own = this.first;
       const q = R.quaternion; // when it ends, the figure goes on facing this way, and does not whirl round to where it looked before
       this.faceYaw = Math.atan2(2 * (q.w * q.y - q.x * q.z), 1 - 2 * (q.y * q.y + q.z * q.z)) - Math.PI / 2;
@@ -814,14 +833,16 @@ export class Game {
     }
     this.shift.on = false; { const e = this.peer; e.a = e.b = e.y = e.x = e.z = 0; }
     if (v && !pack && v.model.craft && !(v.def.closed && this.studio !== null)) { this.eyes(v.yaw); this.aboard.ride(dt, v, this.first); this.faceYaw = v.yaw; return; }
-    if (this.studio === null && !this.emote && this.aboard.foot(dt, P.x, P.y, P.z, Math.hypot(P.vx, P.vz) > 0.5, this.first)) { this.faceYaw = R.rotation.y - Math.PI / 2; return; }
+    if (this.studio === null && !this.emote) { const down = this.aboard.foot(dt, P.x, P.y, P.z, Math.hypot(P.vx, P.vz) > 0.5, this.first); if (this.aboard.faces !== null) this.faceYaw = this.aboard.faces; if (down) return; }
     if (v && !pack) { // nobody to see at the wheel of a bus: beside it one can change clothes
       const [x, z] = v.forward(v.def.eye[0], -v.def.r - 1.1);
       R.rotation.set(0, v.yaw + Math.PI / 2, 0); R.position.set(x, this.world.floor(x, z, v.y + 1).y, z); A.update(dt, 'stand', 0);
       this.faceYaw = v.yaw; return;
     }
     if (P.climb && !pack) {
-      this.faceYaw = Math.atan2(-P.climb.dir[0], -P.climb.dir[1]);
+      const to = Math.atan2(-P.climb.dir[0], -P.climb.dir[1]), off = Math.atan2(Math.sin(to - this.faceYaw), Math.cos(to - this.faceYaw));
+      if (Math.abs(off) > 0.02 && R.scale.x === 1) A.rebase(ASIDE.set(P.x, P.y, P.z), ROUND.setFromAxisAngle(UPWARD, to + Math.PI / 2)); // from the side the body turns to the wall while it takes hold, and not in one picture
+      this.faceYaw = to;
       R.position.set(P.x, P.y, P.z); R.rotation.set(0, this.faceYaw + Math.PI / 2, 0);
       A.update(dt, 'ride', 0, { pose: climbPose(P.climb, P.x, P.y, P.z), exact: true });
       return;
@@ -829,7 +850,8 @@ export class Game {
     const sp = Math.hypot(P.vx, P.vz), aim = this.first || (pack && !v!.grounded) ? P.yaw : sp > 0.4 ? Math.atan2(-P.vx, -P.vz) : this.aiming() ?? this.faceYaw;
     let d = (aim - this.faceYaw) % (Math.PI * 2);
     if (d > Math.PI) d -= Math.PI * 2; else if (d < -Math.PI) d += Math.PI * 2;
-    this.faceYaw += d * (1 - Math.exp(-(this.toward === null ? 12 : 5) * dt));
+    const turn = d * (1 - Math.exp(-(this.toward === null && !P.swimming ? 12 : 5) * dt)), most = P.swimming ? 5.5 * dt : 9; // nobody who lies in the water spins round like a propeller
+    this.faceYaw += Math.max(-most, Math.min(most, turn));
     const gait = pack && !v!.grounded ? 'fly' : P.swimming ? 'swim' : P.grounded ? 'stand' : 'air';
     // Through one's own eyes: the neck stays behind the camera, however the body leans, and the eyes at their height.
     this.own = this.first && this.studio === null && gait !== 'swim';
@@ -843,7 +865,7 @@ export class Game {
     R.rotation.set(0, this.faceYaw + Math.PI / 2, 0);
     if (this.rising) { A.update(dt, 'ride', 0, { motion: { motion: this.rising.m, t: this.rising.t } }); return; }
     const m = this.emote;
-    if (m?.e.aim) m.over ??= { motion: m.m!.motion, t: m.t, fade: 0.05 };
+    if (m?.e.aim) m.over ??= { motion: m.m!.motion, t: m.t, fade: 0.24 };
     if (m && !m.over) { A.update(dt, 'ride', 0, m.m ? { motion: { motion: m.m.motion, t: m.t + (m.m.from ?? 0) } } : { pose: m.e.pose!(m.t) }); m.gear?.update(m.t, dt); return; }
     // The head turns to where the player looks, as far as a neck goes. After a while without the mouse the figure looks around by itself.
     const side = Math.atan2(Math.sin(P.yaw - this.faceYaw), Math.cos(P.yaw - this.faceYaw)), eyes = this.first ? { look: Math.max(-0.7, Math.min(0.9, -P.pitch)), face: side } : this.still < 4 && Math.abs(side) < 1.3 ? { look: Math.max(-0.5, Math.min(0.5, -(P.pitch + 0.17) * 0.7)), face: side } : {};

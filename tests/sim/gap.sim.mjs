@@ -23,6 +23,10 @@ const fly = (w, how, e = CAB, slick = 0) => { const l = new Leap(w, e, slick); f
 const s = await boot({ settings: { life: 0 } }), { player: P, world: W, game: G, garage } = s, w = WAY.cortland, at = (q, o) => spot(w, q, o);
 const stand = async (q, o, yaw = 0) => { const [x, z] = at(q, o); await s.put(x, z, yaw, 9); s.run(0.3); }, X = () => G.gap, label = () => G.prompts.current?.label ?? '', whole = () => [10, 18, 26.3, 34, 42].every((q) => [-5, 5].every((o) => { const [x, z] = at(q, o); return Math.abs(W.floor(x, z, 9).y - top(w, q)) < 0.1; }));
 const until = (f, max = 90) => { for (let i = 0; i < max * 30; i++) { if (f()) return true; s.frame(1 / 30); } return false; };
+// Since September 2025 no car crosses it: barricades from curb to curb on both sides, nobody on wheels turns in there, and whoever walks gets past them.
+{ for (let i = 0; i < 400 && !G.street.net; i++) { s.frame(); await pause(5); } const N = G.street.net, ways = N.near(...at(26, 0), 40, []).flatMap((l) => [l * 2, l * 2 + 1]).filter((v) => { const k = N.first(v); return k >= 0 && [0, N.path(k).n - 1].some((i) => { const q = X().S.at(N.path(k).x[i], N.path(k).z[i]); return q[0] > 8 && q[0] < 45 && Math.abs(q[1]) < 12; }); }), gaps = [], shut = [];
+  for (const [q, a, b, walk] of [[-46, -5, 7.2, 9], [79, -3.5, 10.2, 12]]) { await stand(q - Math.sign(q) * 9, walk); const y = W.surface(...at(q, walk)).y, free = (o) => { const r = W.collision.resolve(...at(q, o), y, y + 1.8, 0.34, 0.55); return !r.hx && !r.hz; }; for (let o = a; o <= b; o += 0.1) if (free(o)) gaps.push(`${q} ${o.toFixed(1)}`); if (!free(walk)) shut.push(q); }
+  t.ok(ways.length > 1 && ways.every((v) => N.shut[v]) && !gaps.length && !shut.length, `closed to cars: ${ways.length} ways end there, the street is barred, the walk is open${list([...gaps, ...shut])}`); }
 // Closed it is a bridge.
 await stand(41.8, -11.4); t.ok(whole() && X().S.ready, 'shut, the street lies there from bank to bank');
 t.ok(label() === 'Ring the bridge bell' && !G.gap.drive, 'at the bell there is a bell, and no cab yet');

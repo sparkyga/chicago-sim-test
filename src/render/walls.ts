@@ -288,14 +288,14 @@ void facade(inout vec3 col, inout vec3 glow, vec3 N, vec3 V, vec4 inf, vec4 lk, 
   float n = max(1.0, floor((L - 0.35) / sp)), cw = L / n;
   ww = min(ww, cw - (tower ? 0.12 : 0.36));
   float iu = floor(u / cw), fu = u - (iu + 0.5) * cw, away = 0.0;
-  bool big = st > 3.5 && st < 4.5 && L > 3.0 || st > 8.5 && st < 12.5, gate = ent && kind == 2 && !shop && ground && L > 1.9 && st > 0.5 && st < 13.5 && !hall && !engines;
+  bool big = st > 3.5 && st < 4.5 && L > 3.0 || st > 8.5 && st < 12.5, gate = ent && kind == 2 && !shop && ground && L > 1.9 && st > 0.5 && st < 13.5 && !hall && !engines, twin = gate && st < 3.5 && (mark & 64) != 0; // twin: two doors side by side, one for each flat
   if (gate && !big && !bay && !tower && n < 2.5 && floor((v - base) / fh) * fh < 2.4) { // beside the door of a narrow front, where every window would be too close to it: one moves aside and is as wide as fits
-    float dx = lk.w / 255.0 * L, r = ww * 0.5 + 0.95;
+    float dx = lk.w / 255.0 * L, m = twin ? 1.42 : 0.96, r = ww * 0.5 + m - 0.01;
     if (abs(0.5 * cw - dx) < r && (n < 1.5 || abs(1.5 * cw - dx) < r)) {
-      float s = dx > L * 0.5 ? -1.0 : 1.0, room = (s > 0.0 ? L - dx : dx) - 1.25;
+      float s = dx > L * 0.5 ? -1.0 : 1.0, room = (s > 0.0 ? L - dx : dx) - m - 0.29;
       if (room > 0.7) {
         ww = min(ww, room); if (ww < 1.2) { m2 = 1.0; if (win == 1 || win == 2 || win == 5) win = 0; } else if (win == 2 && ww < 2.1) { win = 1; m2 = 2.0; }
-        float to = dx + s * (0.96 + room * 0.5); iu = 0.0; fu = u - to; away = to - 0.5 * cw;
+        float to = dx + s * (m + room * 0.5); iu = 0.0; fu = u - to; away = to - 0.5 * cw;
       }
     }
   }
@@ -318,7 +318,7 @@ void facade(inout vec3 col, inout vec3 glow, vec3 N, vec3 V, vec4 inf, vec4 lk, 
   bool dock = !(door && abs((iu + 0.5) * cw - (u - du)) < 3.2) && st > 6.5 && st < 7.5 && !shopH && !hall && kind != 0 && ground && iv < 0.5 && H > 4.6 && cw > 3.4 && h21(id + 40.0) < (side ? 0.5 : 0.24);
   if (dock || engines && v < 4.6) on = 0.0;
   #endif
-  if (door && (iv + 1.0) * fh < (big ? 3.6 : 2.4) + fh) { float w = abs((iu + 0.5) * cw + away - (u - du)); if (w < a + (big ? 1.5 : 0.95)) on = 0.0; }
+  if (door && (iv + 1.0) * fh < (big ? 3.6 : 2.4) + fh) { float w = abs((iu + 0.5) * cw + away - (u - du)); if (w < a + (big ? 1.5 : twin ? 1.41 : 0.95)) on = 0.0; }
   // ---- what the wall is made of ----
   // Brick and cut stone take long to draw. So each of them is drawn once, and before that it is settled where: colour and roughness, how much, and the measure of the stone.
   vec4 B = vec4(col, raw ? 0.0 : side && st < 5.5 ? 1.0 : 0.15), S = vec4(col, (mark & 32) != 0 && !raw ? 0.6 : 0.0);
@@ -720,20 +720,27 @@ void facade(inout vec3 col, inout vec3 glow, vec3 N, vec3 V, vec4 inf, vec4 lk, 
   }
   #endif
   if (door) { // stone or wood around it, set back, with a pane over it. Big houses have two leaves and more stone.
-    float w = big ? 1.0 : 0.56, th = big ? 2.9 : 2.62, dy = v - b0; vec2 q = vec2(du, dy) - eye * vec2(0.28);
-    float r = h11(sd * 3.7 + 9.0), k = band(du, -w, w, e) * band(dy, 0.0, th, g);
+    // Where there is no room for steps before the house (look.ts, inside), the opening goes down to the ground and the steps lead up to the door within.
+    bool deep = (int(lk.w + 0.5) & 1) != 0 && st > 0.5 && st < 5.5 && b0 > 0.4 && !shopH;
+    float w = big ? 1.0 : twin ? 1.02 : deep ? 0.62 : 0.56, th = big ? 2.9 : 2.62, dy = v - b0, back = deep ? 0.3 + b0 * 1.2 : 0.28, up = deep ? b0 - 0.1 : 0.0; vec2 q = vec2(du, dy) - eye * back;
+    float r = h11(sd * 3.7 + 9.0), k = band(du, -w, w, e) * band(dy, -up, th, g);
     vec3 dc = r < 0.24 ? vec3(0.10, 0.045, 0.02) : r < 0.44 ? vec3(0.018, 0.02, 0.022) : r < 0.60 ? vec3(0.17, 0.02, 0.016) : r < 0.74 ? vec3(0.015, 0.05, 0.035) : r < 0.88 ? vec3(0.02, 0.04, 0.085) : vec3(0.20, 0.11, 0.05);
     vec3 sur = st < 1.5 ? trim : head == 5 ? metal : trim;
-    float s = band(du, -w - 0.2, w + 0.2, e) * band(dy, -0.1, th + 0.2, g); if (head == 4 || head == 7 || st > 2.5 && st < 3.5) s = max(s, band(du, -w - 0.32, w + 0.32, e) * band(dy, th + 0.1, th + 0.38, g));
+    float s = band(du, -w - 0.2, w + 0.2, e) * band(dy, -0.1 - up, th + 0.2, g); if (head == 4 || head == 7 || st > 2.5 && st < 3.5) s = max(s, band(du, -w - 0.32, w + 0.32, e) * band(dy, th + 0.1, th + 0.38, g));
     if (big) { s = max(s, band(du, -w - 0.55, w + 0.55, e) * band(dy, -0.1, th + 0.8, g)); if (st > 11.5) { sur = metal * 0.7; dc = vec3(0.02); } }
     c = mix(c, sur * (1.0 - 0.25 * band(dy, th + 0.02, th + 0.1, g)) * (big ? 1.0 - 0.28 * max(band(abs(du), w + 0.24, w + 0.29, e), band(dy, th + 0.42, th + 0.48, g)) : 1.0), s);
     float side_ = clamp((abs(q.x) - w) / max(abs(eye.x) * 0.28, 0.01), 0.0, 1.0);
     vec3 b = abs(q.x) > w ? sur * mix(0.34, 0.72, side_) : q.y > th ? sur * 0.3 : q.y < 0.0 ? vec3(0.30, 0.28, 0.25) : frameC;
-    float x = big ? abs(q.x) - 0.5 : q.x;
+    float x = big ? abs(q.x) - 0.5 : twin ? abs(q.x) - 0.53 : q.x;
     b = mix(b, dc * (1.0 - 0.35 * band(abs(abs(x) - 0.24), 0.13, 0.15, 0.01) * band(q.y, 0.2, 0.95, g)), band(x, -0.47, 0.47, e) * band(q.y, 0.0, big ? 2.25 : 2.08, g));
     float pn = big ? max(band(x, -0.33, 0.33, e) * band(q.y, 0.42, 2.08, g), band(q.x, -0.95, 0.95, e) * band(q.y, 2.36, 2.8, g)) : max(band(x, -0.3, 0.3, e) * band(q.y, 1.08, 1.88, g), band(x, -0.47, 0.47, e) * band(q.y, 2.18, 2.54, g));
     b = mix(b, mix(dark, refl, fres), pn);
     b = mix(b, vec3(0.45, 0.32, 0.12), band(big ? -x : x, 0.36, 0.42, e) * band(q.y, 0.95, 1.12, g));
+    if (deep) { // along the line of sight: first the steps, or a wall beside them, or else the door at the back
+      float m = up / (back - 0.3), ds = m + eye.y > 0.02 ? max(0.0, (dy + up) / (m + eye.y)) : 9.0, dw = (w + sign(eye.x) * du) / max(abs(eye.x), 0.01), d = min(ds, dw), y = dy + up - eye.y * d;
+      if (d < back) { pn = 0.0; b = ds < dw && y < up ? mix(vec3(0.30, 0.285, 0.26), vec3(0.15, 0.14, 0.13), step(fract(y / 0.2), 0.62)) * (1.15 - 0.45 * d / back) : ds < dw ? vec3(0.22) : mix(sur, wall, 0.5) * (0.62 - 0.34 * d / back); }
+      else b *= 0.8;
+    }
     c = mix(c, b, k * (1.0 - far));
     vec2 z = vec2(abs(du) - w - 0.36, dy - 2.05); float lantern = big ? band(z.x, -0.07, 0.07, e) * band(z.y, -0.16, 0.16, g) : 0.0;
     c = mix(c, vec3(0.03), lantern);

@@ -5,7 +5,7 @@ import * as X from 'virtual:with';
 import * as rig from '../../src/anim/rig';
 import { FRESH } from '../../src/core/save';
 import * as avatar from '../../src/game/avatar';
-import { EMOTES } from '../../src/game/emotes';
+import { EMOTES, nth } from '../../src/game/emotes';
 import { VEHICLES } from '../../src/game/vehicles';
 import { Figure } from '../../src/anim/figure';
 import { clip, clipNames, ready } from '../../src/anim/clips';
@@ -54,17 +54,18 @@ Object.assign(globalThis, { THREE, X, stand: avatar.stand, HIP: avatar.HIP, ANKL
 
 let sim = null, SCENES = null;
 const kinds = {
-  async emote(s) { await ready; const [id, n = '0'] = s.split('#'), e = of(EMOTES, id, 'gesture'), m = e.motion?.(Number(n)); let q = 0, gear; return solo(`emote:${s}`, (e.length ?? 3) + 0.3, (A, dt, t) => { if (!q++) { for (let i = 0; i < 40; i++) A.update(1 / FPS, 'stand', 0); gear = e.gear?.(A); } e.aim?.(Number(opt.left ?? 0), Number(opt.up ?? 0)); if (e.length && t > e.length) A.update(dt, 'stand', 0); else A.update(dt, 'ride', 0, m ? { motion: { motion: m.motion, t: t + (m.from ?? 0) } } : { pose: e.pose(t) }); gear?.update(t, dt); }); },
+  async emote(s) { await ready; const [id, n = '0'] = s.split('#'), e = nth(of(EMOTES, id, 'gesture'), Number(n)), m = e.motion?.(Number(n)); let q = 0, gear; return solo(`emote:${s}`, (e.length ?? 3) + 0.3, (A, dt, t) => { if (!q++) { for (let i = 0; i < 40; i++) A.update(1 / FPS, 'stand', 0); gear = e.gear?.(A); } e.aim?.(Number(opt.left ?? 0), Number(opt.up ?? 0)); if (e.length && t > e.length) A.update(dt, 'stand', 0); else A.update(dt, 'ride', 0, m ? { motion: { motion: m.motion, t: t + (m.from ?? 0) } } : { pose: e.pose(t) }); gear?.update(t, dt); }); },
   async gait(s) { await ready; const [g, v = '0', how = ''] = s.split('@'), V = Number(v), [style, ...feels] = how.split('+'); const q = solo(`gait:${s}`, g === 'stand' && Math.abs(V) > 0.3 ? 1.2 : 2, (A, dt) => { for (const f of feels) { const [k, x = '1'] = f.split('='); A.mover.go.feel[k] = k === 'pockets' ? x.split(',').map(Number) : Number(x); } A.update(dt, g, g === 'air' ? 0 : V, { vy: g === 'air' ? V : 0, style: style || undefined }); }, g === 'air' ? 0 : V); for (let i = 0; i < 90; i++) q.step(1 / FPS); q.go = 0; return q; },
   seat(id) { const d = of(VEHICLES.filter((v) => v.seat), id, 'seat'); const q = solo(`seat:${id}`, 1, (A, dt) => A.update(dt, 'ride', 0, { pose: d.seat })); for (let i = 0; i < 60; i++) q.step(1 / FPS); return q; },
   pose(s) { const v = (0, eval)(`(${s})`), f = typeof v === 'function' ? v : () => v; return solo(X.title?.(s) ?? 'pose', X.length?.(s) ?? 2, (A, dt, t) => A.snap(f(t))); },
+  async here(s) { await ready; const F = await import('../../src/anim/fidgets.ts'), m = F.HERE[s] ?? F.FIDGETS[s]; if (!m) throw new Error(`nobody who stands does ${s}: ${Object.keys({ ...F.HERE, ...F.FIDGETS }).join(', ')}`); let on = false; return solo(`here:${s}`, m.length + 0.8, (A, dt, t) => { const M = A.mover; M.next = M.stanceT = 9; if (!on) { on = true; for (let i = 0; i < 40; i++) A.update(1 / FPS, 'stand', 0); M.start(m, { fade: 0.5, out: 0.6 }, true); } A.update(dt, 'stand', 0); }); },
   async pass(s) { await ready; const [n, v = '3.6'] = s.split('@'), p = PASSING.find((q) => q.name === n); if (!p) throw new Error(`nothing small on the way called ${n}: ${PASSING.map((q) => q.name).join(', ')}`); const q = solo(`pass:${s}`, p.motion.length + 0.3, (A, dt, t) => { const M = A.mover; M.nextPass = 9; if (t < dt * 1.5 && !M.nods) { M.nods = p; M.start(p.motion, { upper: true, fade: 0.3, out: 0.4 }, true); } A.update(dt, 'stand', Number(v)); }, Number(v)); return q; },
   js(s) { const f = code('A, t, dt, X', s); return solo('js', 2, (A, dt, t) => f(A, t, dt, X)); },
   body(s) {
     const f = code('b, t, dt, B, rig, X, F', s), b = new Body(), F = new Figure(), D = opt.doll ? doll(look) : null;
     F.dress(look);
     let t = 0, go = 0;
-    return { name: X.title?.(s) ?? 'body', length: X.length?.(s) ?? 2, get go() { return go; }, step(dt) { const r = f(b, t, dt, B, rig, X, F); b.solve(); if (typeof r === 'number') go = r; t += dt; }, shot() { if (D) D.place(b); else F.set(b); const T = triangles((D ?? F).root); for (const o of X.things?.(b, s, t) ?? []) triangles(o, undefined, T); /* what the hands hold */ return { T, J: bones(b) }; } };
+    return { name: X.title?.(s) ?? 'body', length: X.length?.(s) ?? 2, body: () => b, get go() { return go; }, step(dt) { const r = f(b, t, dt, B, rig, X, F); b.solve(); if (typeof r === 'number') go = r; t += dt; }, shot() { if (D) D.place(b); else F.set(b); const T = triangles((D ?? F).root); for (const o of X.things?.(b, s, t) ?? []) triangles(o, undefined, T); /* what the hands hold */ return { T, J: bones(b) }; } };
   },
   /** A move made of key poses that the module given with --with exports, such as THROW. Times are those of the keys. A dark ball shows `ball`, a stick `tool`. */
   async move(id) {

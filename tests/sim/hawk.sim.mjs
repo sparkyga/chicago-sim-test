@@ -79,7 +79,7 @@ for (const p of PLACES) {
   for (const p of PLACES.slice(0, 2)) {
     await s.put(p.start[0], p.start[1], 0); const R = new Round(W, p, [0, 0], rnd), m = R.me, near = (x, z) => p.field.some(([a, b, c, d]) => within([a - 1, b + 1, c - 1, d + 1], x, z));
     for (const f of R.block.hedges) for (const [ax, az, bx, bz] of [[f.ax, f.az, f.bx, f.bz], [f.bx, f.bz, f.ax, f.az]]) for (const o of [-0.45, 0, 0.45]) {
-      const l = hypot(bx - ax, bz - az), ux = (bx - ax) / l, uz = (bz - az) / l, x = ax - ux * 1.6 - uz * o, z = az - uz * 1.6 + ux * o; if (!near(ax, az) || !p.field.some((q) => within(q, x, z)) || W.collision.blocked(x, z, W.surface(x, z).y + 0.3, W.surface(x, z).y + 1.6)) continue;
+      const l = hypot(bx - ax, bz - az), ux = (bx - ax) / l, uz = (bz - az) / l, q = W.collision, sx = ax - ux * 1.6 - uz * o, sz = az - uz * 1.6 + ux * o, sy = W.surface(sx, sz).y, { x, z } = q.resolve(sx, sz, sy, sy + 1.75, 0.34, 0.55); /* a tree may stand there: beside its trunk, then */ if (!near(ax, az) || !p.field.some((q) => within(q, x, z)) || W.collision.blocked(x, z, W.surface(x, z).y + 0.3, W.surface(x, z).y + 1.6)) continue;
       m.stand(); m.x = x; m.z = z; m.y = W.surface(x, z).y; for (let i = 0; i < 150; i++) m.step(1 / 60, ux, uz); const on = hypot(m.x - x, m.z - z), u = m.x, v = m.z; for (let i = 0; i < 150; i++) m.step(1 / 60, -ux, -uz); out.push(max(on, hypot(m.x - u, m.z - v)));
     }
   }
@@ -149,10 +149,12 @@ for (const p of PLACES) {
   const H = g.hawk, K = ['KeyW', 'KeyS', 'KeyA', 'KeyD'], old = Math.random, cam = g.stage.camera, lens = g.stage.lens, was = cam.aspect, v = cam.position.clone(), see = (x, y, z) => { cam.updateMatrixWorld(); v.set(x, y, z).project(cam); return v.z < 1 && abs(v.x) < 1 && abs(v.y) < 1; };
   g.stage.lens = () => { cam.fov = s.settings.fov + g.stage.zoom; cam.updateProjectionMatrix(); };
   // A single round says little: on an upright screen the share of the ring goes from 83 to 97 in a hundred, and is about 90 over ten rounds; on a wide one a single ball that comes down far beside the figure costs 7. So several of them.
+  const earned = [false, false];
   for (const [screen, aspect, p, ringed, seeds] of [['wide', 1.78, PLACES[0], 0.97, [77, 81, 82]], ['upright', 0.46, PLACES[1], 0.85, [78, 79, 80, 81, 82]]]) {
     let turn = 0, jump = 0, held = 0, pole = 0; const n = { ring: [0, 0], me: [0, 0], ball: [0, 0] }, add = (k, on) => { n[k][0]++; if (on) n[k][1]++; }, part = (k) => n[k][1] / n[k][0];
     for (const seed of seeds) {
-    cam.aspect = aspect; Math.random = dice(seed); await s.put(p.chair[0] - 1.3, p.chair[1] - 0.6, 0); s.run(0.2); s.tap('KeyE'); let time = 0, yaw = null, from = null;
+    // The round keeps the dice it is made with. They are its own: how many numbers the street around it takes meanwhile depends on how fast the map came, and no round would be the same twice.
+    cam.aspect = aspect; Math.random = dice(seed + 500); await s.put(p.chair[0] - 1.3, p.chair[1] - 0.6, 0); s.run(0.2); Math.random = dice(seed); s.tap('KeyE'); Math.random = dice(seed + 900); let time = 0, yaw = null, from = null;
     while (H.peek().round.phase !== 'over' && time < 170) {
       const R = H.peek().round, E = H.peek().eye, S = R.grab?.spot, to = R.phase === 'loose' && !S ? [R.ball.x, R.ball.z] : (R.phase === 'air' || R.phase === 'loose') && S && R.T > 1.8 ? [S.x, S.z] : R.phase === 'lull' ? p.start : null, on = [];
       if (to) { const dx = to[0] - R.me.x, dz = to[1] - R.me.z, d = hypot(dx, dz), a = E.yaw + E.off, f = -dx * Math.sin(a) - dz * cos(a), r = dx * cos(a) - dz * Math.sin(a); if (d > 0.45) { if (f > d * 0.38) on.push('KeyW'); if (f < -d * 0.38) on.push('KeyS'); if (r > d * 0.38) on.push('KeyD'); if (r < -d * 0.38) on.push('KeyA'); } }
@@ -168,7 +170,7 @@ for (const p of PLACES) {
     t.ok(R.phase === 'over' && R.points > 10 && R.marks.length === BALLS && d.best.hawk >= R.points, `${p.name} with keys on ${screen === 'wide' ? 'a wide' : 'an upright'} screen: ${R.points} points in ${time.toFixed(0)} s, ${R.marks.map((m) => m.how).join(' ')}`);
     if (seed === seeds.at(-1)) t.ok(turn < 62 && jump < 0.5 && held > 100 && pole <= held * 0.01 && part('ring') > ringed && part('me') > 0.95 && part('ball') > 0.88, `the camera turns ${turn.toFixed(0)}° a second at most and never jumps (${(100 * jump).toFixed(0)} cm from one picture to the next); ${seeds.length > 1 ? `in ${seeds.length} rounds ` : ''}the ring is in the picture ${(100 * part('ring')).toFixed(0)}% of the time, oneself ${(100 * part('me')).toFixed(0)}%, the ball ${(100 * part('ball')).toFixed(0)}%; a pole in front of whoever has caught it ${((100 * pole) / held).toFixed(0)}%`);
     if (screen === 'wide') {
-      const fly = R.marks.filter((m) => m.how === 'fly').length, back = R.marks.some((m) => m.back); t.ok(g.quests.has('glovework') === fly >= 5 && g.quests.has('sender') === back, `${fly} on the fly, ${back ? 'one thrown back' : 'none thrown back'}: the quests know`);
+      const fly = R.marks.filter((m) => m.how === 'fly').length, back = R.marks.some((m) => m.back); earned[0] ||= fly >= 5; earned[1] ||= back; /* what was earned in a round before stays */ t.ok(g.quests.has('glovework') === earned[0] && g.quests.has('sender') === earned[1], `${fly} on the fly, ${back ? 'one thrown back' : 'none thrown back'}: the quests know`);
       s.run(1.2); s.tap('Space'); s.run(0.3); t.ok(H.peek().round.phase !== 'over' && H.peek().round.points === 0, 'Space plays again');
     }
     s.tap('KeyE'); s.run(0.2);

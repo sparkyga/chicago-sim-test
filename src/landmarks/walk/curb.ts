@@ -28,6 +28,7 @@ export function curb(g: Game, T: Tale) {
   return {
     frame(dt: number) {
       const P = g.player, d = Math.hypot(P.x + 1153, P.z + 2999);
+      if (going && walk > 40 && d > 45) { n[KEY] = 1; g.store.touch(); } // before anything else, or whoever is far away at once finds them here again
       if ((clock -= dt) <= 0) { clock = 0.4; on = d < 90 && !gone() && g.world.isReady(-1153, -2999, 4) && (going || dark(g)); if (!on) { going = false; walk = 0; } for (const i of [2, 3]) { const e = i - 2; if (on && !extra[e]) extra[e] = g.locals.extra({ x: WHO[i].x, y: g.world.surface(WHO[i].x, WHO[i].z).y, z: WHO[i].z, yaw: 0, mode: 'stand', folk: WHO[i].folk, scale: WHO[i].scale, phase: 0.3 * i }); else if (!on && extra[e]) { g.locals.dismiss(extra[e]!); extra[e] = null; } } }
       if (!on || dt <= 0) return;
       for (const e of [0, 1]) if (extra[e]) put(extra[e]!, e + 2, dt);
@@ -35,7 +36,7 @@ export function curb(g: Game, T: Tale) {
       if (d < 24 && g.garage.walking && !g.act) for (let i = 0; i < 4; i++) { const w = WHO[i], q = i < 2 ? g.locals.list.find((l) => l.id === (i ? 'walk-arvid' : 'walk-linnea')) : extra[i - 2]; if (!q) continue; const dx = P.x - q.x, dz = P.z - q.z, l = Math.hypot(dx, dz), r = 0.42 * w.scale; if (l < r && l > 1e-4 && Math.abs(P.y - g.world.surface(q.x, q.z).y) < 1) { P.x = q.x + (dx / l) * r; P.z = q.z + (dz / l) * r; } }
       // Back at Addison Street the light says walk.
       if (T.done && !going && d < 32 && says()) { going = true; walk = 0; }
-      if (going) { walk += dt; if (walk > 40 && d > 45) { n[KEY] = 1; g.store.touch(); } }
+      if (going) walk += dt;
     },
   };
 }

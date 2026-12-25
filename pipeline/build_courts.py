@@ -31,8 +31,8 @@ ROOM = {FULL: (1.8, 1.3), HALF: (1.8, 1.3), TENNIS: (6.4, 3.4), PICKLE: (2.4, 1.
 SOFT = (K.LAWN, K.GRASS, K.MEADOW, K.WOODS, K.COURT, K.PITCH, K.PAVED, K.DIRT)
 GAP = 24.0  # courts closer than this belong together
 CLEAR = 0.025  # paving above the drawn ground
-# The app puts boxes on flat roofs by rule. On the supermarket roof at Clark and Burton they stand on two of the four courts.
-BLOCKED = {"w1144169452", "w1144169453"}
+# Courts to leave out. (The two in the middle of the supermarket roof at Clark and Burton were here; that roof is drawn by hand in grounds/roofs.ts with room for all four, and they stand at the end of the list.)
+BLOCKED = set()
 
 osm = pickle.loads((WORK / "osm.pkl").read_bytes())
 B = pickle.loads((WORK / "buildings2.pkl").read_bytes())

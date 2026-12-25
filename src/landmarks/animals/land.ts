@@ -83,6 +83,8 @@ export class Land {
     }
   }
   /** Trees within r metres. */
+  /** What a dog reads on its way: a tree at the street, a hydrant, the foot of a lamp. */
+  posts(x: number, z: number, r: number): { x: number; z: number }[] { const out: { x: number; z: number }[] = [], near = (t: { x: number; z: number }) => { if ((t.x - x) ** 2 + (t.z - z) ** 2 < r * r) out.push(t); }; this.around('trees', x, z, r, near); this.around('things', x, z, r, (t) => { if ((t as Thing).r < 0.6) near(t); }); return out; }
   trees(x: number, z: number, r: number): Tree[] { const out: Tree[] = []; this.around('trees', x, z, r, (t) => { if ((t.x - x) ** 2 + (t.z - z) ** 2 < r * r) out.push(t as Tree); }); return out; }
 
   cls(x: number, z: number) { return this.g.world.classAt(x, z); }

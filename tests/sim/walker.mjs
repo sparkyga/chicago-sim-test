@@ -64,6 +64,9 @@ export const PATHS = {
   // Three of a kind, no two alike.
   jumps: [(t) => ({ jump: (t > 0.6 && t < 0.7) || (t > 2 && t < 2.1) || (t > 3.4 && t < 3.5) }), { length: 4.8 }],
   leaps: [(t) => ({ f: 3.6, jump: (t > 1 && t < 1.1) || (t > 2.2 && t < 2.3) || (t > 3.4 && t < 3.5) }), { length: 4.6 }],
+  // With the key held: off again in the picture in which one lands, on the spot and on the way.
+  hops: [(t) => ({ jump: t > 0.6 }), { length: 3 }],
+  skips: [(t) => ({ f: 3.6, jump: t > 0.6 }), { length: 3 }],
   trip: [(t) => ({ f: 1.4, trip: t > 1.5 ? 0.9 : 0 }), {}], slip: [(t) => ({ f: 1.1, trip: t > 1.5 ? -0.7 : 0 }), {}],
   sprintleap: [(t) => ({ f: 9, jump: t > 1.2 && t < 1.3 }), {}],
   turn: [(t) => ({ face: t < 0.5 ? 0 : Math.min(3.14, (t - 0.5) * 2.4) }), {}],

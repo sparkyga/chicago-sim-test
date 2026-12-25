@@ -8,7 +8,7 @@ What was built at each stage, how it was tested, and what is wrong or approximat
 | --- | --- | --- |
 | OpenStreetMap (BBBike Chicago extract) | Streets, paths, parks, water, most buildings | 19 Dec 2026 |
 | City of Chicago building footprints | Storeys, year built, missing buildings | Last updated Aug 2015 |
-| Cook County Assessor | Wood or brick of 17,507 homes | Tax year 2025 |
+| Cook County Assessor | Year, wood or brick, flats, cellar, closed back porch and garage of 33,475 homes | Tax year 2025 |
 | USGS LiDAR, Cook County | Ground, roof and tree heights | Flown in 2017 |
 
 The LiDAR is used at about 14 points per square metre. The deepest detail level was skipped to save time and disk.
@@ -325,14 +325,14 @@ Wrong or approximate:
 
 After version 2, 23 parts of the city were gone through with photographs, landmark reports and public records, building by building: schools first, then parks, houses of worship, landmarks and the rows on the main streets.
 
-- About 6,180 buildings have a page of their own in `src/world/book`. Several hundred carry something built by hand (`src/landmarks/hoods`): portals, towers, signs, fences, playgrounds, or stand there drawn whole. All other buildings follow the rules.
+- 11,048 buildings have a page of their own in `src/world/book`. Several hundred carry something built by hand (`src/landmarks/hoods`): portals, towers, signs, fences, playgrounds, or stand there drawn whole. All other buildings follow the rules.
 - A page can rest on a photo, on a written description, or only on a year and a number of storeys. What it is says `what`; pages without a photo mostly have guessed colours.
-- Wood or brick: for 17,507 homes the records of the Cook County Assessor (2025) say it, `pipeline/homes.py`. Before, lots were drawn, and about one in three was wrong. Homes without a number on the map and condominiums are still by lot. Siding over wood is not known.
+- Homes: year, wood or brick, flats, cellar, closed back porch and garage of 33,475 homes are from the records of the Cook County Assessor (2025), `pipeline/homes.py`. 3,995 homes have a guessed year, the middle one of the old houses around them. Homes without a record are still by lot. Siding over wood is not known.
 - `flat` in a page only works together with `high`. 873 pages say `flat` without it and still show the roof of the survey, often a gable.
 - Of the pages of the last round, made from catalogs and photos in bulk, one in two to one in five was looked at in the game, and about 100 were corrected. The others can still hold such mistakes: a loud colour, a shop front too many, a new house on the outline of an old one.
 - Doors in the air: the map is built in blocks of 256 m, and where a house looks across the seam of a block, no steps can be built. At 1,189 houses the door is at the ground now. 97 more at the seams keep the height that their page gives, and 422 raised doors have other causes and are as they were.
 - Small faults seen and left: 1932 W School shows half a gable. In the row at 1755 N Hermitage all houses follow the rules again, because only one of them had a page.
-- The check in `hawk` that nobody is wedged at the end of a hedge finds no hedge end in the two playing fields any more, since the yards there have changed. It tests nothing until one grows there again. The check in `street` that vehicles do not touch allows one pair and finds one or two, by chance.
+- The check in `street` that vehicles do not touch allows one pair and finds one or two, by chance.
 - The draw of colours, porches and bays stays with the rules wherever no page says otherwise.
 - Backs, and sides that no photo shows, are guessed nearly everywhere. Photos are from 1910 to 2026, so a shop or a coat of paint can be older or newer than its neighbor's.
 - Where two people had drawn the same house, the one who had the neighborhood was kept.
@@ -585,7 +585,7 @@ The map brought from 2017 to the end of 2026, fences, better movement, and thous
 
 ### Fences, walls and gates
 
-- Fences, walls and gates: 195 km from the map and by rule, and more at the houses. The rule decides what stands where the map is silent, so a single fence may be of another kind than the real one. Kinds were counted on photographs of 18 front gardens, the share of gardens with a fence is an estimate.
+- Fences, walls and gates: 187 km from the map and by rule, and more at the houses. The rule decides what stands where the map is silent, so a single fence may be of another kind than the real one. Kinds were counted on photographs of 18 front gardens, the share of gardens with a fence is an estimate.
 
 ### Parks and playgrounds
 
@@ -717,9 +717,37 @@ The map brought from 2017 to the end of 2026, fences, better movement, and thous
 
 ### Known, and left as it is
 
-- The bridge on Cortland Street has been closed to cars since September 2025. In the game they still cross it.
 - About 200 houses have a permit to be torn down and no proof that they are gone. They stand.
 - Many old houses follow photographs of 2007 to 2010, checked against the permits since. Paint, doors and awnings may have changed.
+
+## The morning after
+
+### Homes and stairs
+
+- Homes without a page: which windows, bays, porches and colours they have is drawn by lot, with the shares that houses of the same decade have on the pages. No row of street photos stands behind these shares.
+- Front stairs: heights of houses without a photo follow the share of heights on 1,500 pages with one. Where the map leaves no yard the steps are drawn inside the house, at 4,042 houses; about a thousand of them only because they stand at the edge of a map tile. In reality some of these houses have a narrow yard.
+- Known: where the yard is very short some front stairs are so steep that one cannot walk up. 44 of 24,322 flights in the city have steps of more than 36 cm. Of 309 that were tried 5 cannot be climbed: 3706 N Kenmore, 164 and 166 W Eugenie, 1620 and 1624 N LaSalle.
+- Back porches: how many houses have one, and their colours are guessed; which are closed is on record for most.
+
+### Streets
+
+- Irving Park Road shows its houses as they were in September 2017, with the shops of today where a license names them. 1002, 2053 and 2139 W Irving Park have permits of 2026 to be torn down. They stand.
+- Two buildings of 2021 and later on the 1800 block of Western stand on the old outlines of the lots. The balconies of the newer blocks on Irving Park Road are drawn flat on the wall, not cut into it. The upper floors of the house beside the trail step up and down as on the photo of 2023; the number of bays is ours.
+- Southport from Webster to Wrightwood, Lakewood from Wrightwood to Wellington and Sheffield from Wellington to Roscoe, 190 houses: front, colors, bays, doors, stairs and fences after street pictures of October 2022; outline and height from the survey. Depth of porches, number of steps, plants and most of the long side walls are guessed, and so are parts of a few fronts behind trees.
+- Racine, Ashland, Magnolia and Wayne between Irving Park and North, Belmont, Addison and Western for the most part have no open street pictures and stay as the rules draw them.
+
+### Places
+
+- The bridge at Cortland Street is closed to cars, as it has been since September 2025, for years to come. On foot one gets across.
+- 13 houses built since 2017 stood in the city with the height of the shop before them. They have the height of the survey of 2022 now.
+- Clark and Division has its two office and apartment blocks, Dad's Park is there, four tennis courts and a pool lie on their roofs.
+- Trains push nobody off the elevated tracks.
+
+### Movement
+
+- Whoever stands carries the weight on one leg and no longer leans past it, stops and landings give in the knees, the first step is lifted, a sprint turns in the shoulders. Nobody whirls round any more when they get off a vehicle or climb a wall from the side, and with Space held one hops instead of standing in the air.
+- Every gesture of the wheel can be made in two to four ways, one after the other, and also while sitting in the grass, lying down or on a bench. Whoever stands does what fits the place: looks out over the lake, peers into a shop window, looks down the track, catches their breath, and nothing twice within two minutes. Dogs stop at trees and hydrants, and their people wait.
+- Left as it is: jogging up steep front steps a knee moves unevenly, by up to 25 cm from one picture to the next. Getting on and off boats is abrupt.
 
 ## The trailer
 

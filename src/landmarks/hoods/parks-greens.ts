@@ -1,7 +1,7 @@
 import type { Game } from '../../game/game';
 import { M } from '../../game/art';
 import { clear, group, warm, type Kit, type Place } from '../exteriors/kit';
-import { lay } from '../ground';
+import { lay, repave } from '../ground';
 import { C } from '../../world/classes';
 import { band, boulder, CHIPS, combo, CREAM, oval, rect, rim, round, sail, seatwall, SLAB, springs, stones, swing, type XZ } from './parks-kit';
 import { bench, parkSign } from './parts';
@@ -22,6 +22,14 @@ export function greens(g: Game) {
   // Mid-North Park: a fountain on a plaza of fine gravel, three ways out of it.
   lay(g, oval(906.6, -400.4, 7.6, 7, -0.2, 18), CREAM, C.PATH); lay(g, band([[896, -406.8], [901, -403.4], [906, -400.7]], 2.6), CREAM, C.PATH); lay(g, band([[911, -399.3], [915.6, -404.2], [917.4, -410.9]], 2.4), CREAM, C.PATH); lay(g, band([[909, -395.3], [911, -388.6], [912, -380]], 2), CREAM, C.PATH); clear(g, 906.6, -400.9, 4, { plants: true });
   group(g, 'pk-midnorth', 907, -399.3, 180, (k) => { k.cast = 60; fountain(k.at(906.6, -400.9), 1.9, [[1.05, 0.95], [1.7, 0.5]]); benches(k, [[903.6, -406.3, -Q - 0.4], [910.6, -405.5, -Q + 0.6], [901.6, -396.4, 0.9], [908, -393.7, Q]]); shrubs(k, [[899, -408.7], [900.6, -409.8], [902.4, -410.3], [913.4, -395.3], [914, -393.2], [904.6, -390.5], [905.8, -388.9]]); parkSign(k.at(897.6, -410.1, 2.7), { name: 'MID-NORTH PARK' }); });
+  // Dad's Park: Grant Place runs into Sedgwick Street here and not into Clark. Between them and Clark lies a walk with two beds, a few trees and benches, where the map has open roadway.
+  const DAD: XZ[] = [[907.6, -337.5], [907.8, -325], [911.6, -322.6], [914.7, -319.2], [916.8, -313.8], [917.4, -307], [917.4, -302], [923.4, -302], [919.8, -312], [914.4, -324.4], [909.6, -334.4]], BEDS: XZ[][] = [[[908.6, -330.4], [910.2, -330.4], [913, -324.8], [909, -324.8]], [[918.2, -311.6], [919.2, -311.6], [921.9, -304.6], [918.4, -304.6]]];
+  repave(g, DAD, { [C.STREET]: C.SIDEWALK, [C.PAINT_WHITE]: C.SIDEWALK, [C.PAINT_YELLOW]: C.SIDEWALK }); g.world.clearing(DAD, { trees: false, furniture: true, cars: true }); for (const R of BEDS) lay(g, R, C.FLOWERS, C.LAWN, [C.SIDEWALK, C.LAWN, C.GRASS]);
+  group(g, 'pk-dads', 915, -315, 180, (k) => {
+    k.cast = 60; rim(k, DAD, { w: 0.26, up: 0.08 }); for (const R of BEDS) rim(k, R, { w: 0.3, up: 0.2, color: 0xb9b2a4 }); benches(k, [[915.6, -317.6, -Q - 0.35], [914.2, -321.4, -Q - 0.8]]); parkSign(k.at(911.8, -323.6, 0.5), { name: "Dad's Park" });
+    shrubs(k, [[909.6, -329], [910.4, -327.6], [909.8, -326.2], [911.4, -325.8], [919, -310.4], [919.4, -308.6], [920.4, -306], [919.2, -305.6]], 0.55);
+    for (const [x, z, h] of [[910.6, -326.6, 5.2], [919.6, -307.4, 6.4]] as const) { const p = k.at(x, z), y = p.under(0, 0), S = p.draw; S.cyl(0, 0, y - 0.1, y + h * 0.5, 0.13, 0.09, 7, 0x6b5b4b); for (const [u, v, q, r] of [[0, 0, 0.66, 0.3], [0.7, 0.4, 0.55, 0.22], [-0.6, -0.5, 0.6, 0.23]]) S.ball(u, y + h * q, v, h * r, h * r * 0.86, h * r, 8, 0x5f7f45, M.FOLIAGE); p.post(0, 0, 0.16, y - 0.2, y + 2.4); }
+  });
   // Lincoln Central Park: a green basin in the middle of a ring of seats.
   lay(g, oval(670.3, -28.6, 8.3, 8.3, 0, 22), CREAM, C.PATH); lay(g, band([[673, -36.7], [675, -43.4], [674.4, -50.9]], 2.4), CREAM, C.PATH); clear(g, 670.3, -28.6, 4.4, { plants: true });
   group(g, 'pk-lincolncentral', 671, -28.6, 180, (k) => { k.cast = 60; fountain(k.at(670.3, -28.6), 2.9, [[0.95, 0.8]], 0xb9b1a2, 0x3f7a66); for (const [a, b] of [[0.25, 1.35], [1.8, 2.9], [3.5, 4.4], [5.2, 6.1]]) seatwall(k, Array.from({ length: 6 }, (_, i): XZ => { const t = a + ((b - a) * i) / 5; return [670.3 + Math.cos(t) * 7.2, -28.6 + Math.sin(t) * 7.2]; }), { h: 0.45, color: 0xb9ad96 }); });
