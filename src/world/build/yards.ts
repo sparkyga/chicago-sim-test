@@ -150,7 +150,10 @@ export function buildYards(p: Pack, plan: Uint8Array | null, size: number, L: La
   }
   /** The fences of the map, without what stands in a place made by hand, in front of a door or in a trunk. */
   function survey() {
-    for (const { kind, h, tone, line } of mapped) for (let e = 0; e + 1 < line.length; e++) {
+    /** A gate that stands open and hangs on nothing: no fence and no wall within reach of either end. */
+    const touch = (l: [number, number][], x: number, z: number) => l.some(([ax, az], e) => { const q = l[e + 1]; if (!q) return false; const dx = q[0] - ax, dz = q[1] - az, t = clamp(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)); return Math.hypot(ax + dx * t - x, az + dz * t - z) < 0.9; });
+    const lost = (l: [number, number][]) => l.length === 2 && Math.hypot(l[1][0] - l[0][0], l[1][1] - l[0][1]) < 1.3 && l.every(([x, z]) => x > 1 && z > 1 && x < size - 1 && z < size - 1 && [0, 1, 2, 3, 4, 5, 6, 7].every((k) => at(x + Math.cos(k * 0.785) * 0.7, z + Math.sin(k * 0.785) * 0.7) !== C.BUILDING && at(x + Math.cos(k * 0.785) * 1.2, z + Math.sin(k * 0.785) * 1.2) !== C.BUILDING)) && !mapped.some((o) => o.line !== l && l.some(([x, z]) => touch(o.line, x, z)));
+    for (const { kind, h, tone, line } of mapped) if (!lost(line)) for (let e = 0; e + 1 < line.length; e++) {
       const [ax, az] = line[e], [bx, bz] = line[e + 1], l = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.ceil(l / 1.5)), at_ = (i: number): [number, number] => [ax + ((bx - ax) * i) / n, az + ((bz - az) * i) / n]; let from = -1;
       for (let i = 0; i <= n; i++) {
         const [x, z] = at_(Math.min(i + 0.5, n)), ok = i < n && !shut(x, z) && at(x, z) !== C.BUILDING && !trunk(x, z, 0.4) && !doorway(x, z, 0.5);
