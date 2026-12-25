@@ -9,6 +9,13 @@
 | racine 2 | 67cbcb49 | 190 houses whole, 128 pages: Sheffield 3010 to 3356, Southport 2200 and 2300, Lakewood 2920 to 2938; 30 older pages that stood one house off written again | the ride 6174217 of the street camera is 7 m ahead of its pictures, other pages after it are being checked |
 | faults 1 | 24320fca | trains push nobody off the elevated tracks; Cortland Street bridge closed to cars; 13 houses that were too low; 1165 and 1201 N Clark, pool and four tennis courts, Dad's Park, goods behind the panes of the Mark Twain; no car appears before one that swings out; the check of the hedges put right | six new houses without a page; 2246 N Western (2020) gets arches and ivy from the rules |
 | western 2, done | 9e62b884 | Irving Park Road held against the permits (1844 is an empty lot, 1843 of 2017), balconies, stone rows and corners by hand; 21 pages at Elston, Damen and Fullerton | 1002, 2053 and 2139 W Irving Park have permits to be torn down and still stand; Belmont, Addison and most of Western have no open photos |
+| racine 3, done | 4285a9b4 | doors behind stone doorways, basement windows, 2707 and 2725 N Lakewood | Racine, Ashland, Magnolia, Wayne have no open street pictures |
+| stoops, done | dae8dd0e | front stairs with the height of the photos on 4,413 of 4,458 pages, along the wall or inside where there is no yard; 15,846 back porches, closed ones solid; 530 doors of the flat below | 4,042 houses have their steps inside, about a thousand only at the edge of a tile; how many houses have porches is a guess |
+| gestures, done | 9603532c | 18 gestures in 48 ways, also sitting and lying; 22 new things to do for whoever stands, by place; dogs that stop, couples hand in hand, nobody inside another at a red light | people beyond 18 m still walk plain recordings |
+| moves 2, done | 57d45f4f | no jerk in jumps, hops with Space held, arms that change without a pop, swimming | a knee moves unevenly at a jog up steep steps; on and off boats |
+| faults 2, done | f516abcb | dice of their own for the rounds of Ballhawk, shops at 2246 and 1636 N Western | roof gap at -1033,-3631 (older) is open; 2246 N Western still has arches and ivy |
+| diversey, not merged | e0dffa6a | 41 buildings by hand and 17 pages from open sources, ready for another day | 35 by hand and 239 pages after listing photos were taken out; about 500 pictures of four listing sites had been looked at between 13:51 and 14:43 |
+| weight, not merged | 0ad05587 | main script 2.78 MB compressed instead of 4.86 | not seen in Safari; a page left open cannot load new neighborhoods after an update; one round of tests on the last state missing |
 
 ## Baseline, commit d314fe30
 
@@ -21,6 +28,7 @@
 | start | 0.17 |
 | 13:36 | 0.19 |
 | 14:06 | 0.20 |
+| 14:50 | 0.21 |
 
 ## What rests on photos of sales listings
 
