@@ -25,6 +25,10 @@
 | cars 4, done | a1d79e2e | the light a car throws no longer ends in a hard edge | |
 | sports, done | 81602103 | new suite `games`, a bot plays 14 games: feet that slide 50 to 11, joints that jump 71 to 35; three ways to shoot, miss and be glad; first ball of Ballhawk in 2.8 s at most | volleyball has seven low steps in the sand in 50 s; not looked at in snow, at night, on a phone |
 | courtyards 1 | 6e0af7f2 | 158 courts of 146 houses open to the street with walks, gardens and gates, blocks of flats by the shares of 69 pages, 31 four-plus-ones | 13 courts across the edge of a block have hardly any garden; shares of walls, urns and tiles guessed; `walk`: three fronts on Southport at z -3035, older |
+| animals 2, winter 3 and 4, sports 2 | 5b335ad7, 7a31e805, 25ec9d97 | birds on wires; bulbs on the bark, none on phones; lower steps at the YMCA on Marshfield where people walked in the air; a regular no longer throws from half way | |
+| alleys | a165ba67 | 6,567 poles along 235 km of alleys with wires, transformers, lights, drains, hoops, no parking; new suite `alleys` | triangles +1.3 %, phone +0.7 %; part of the wires is not drawn, a matter of rounding; poles by rule, not by survey |
+| animals 3, done | 2a2f7c71 | dogs keep out of the banks of snow, their people stop when a dog is caught | `dogs` is red about once in ten runs, by a hair (20 cm asked between dog and person) |
+| alleys 2, done | d546f689 | every wire is drawn; ten streets 1,277 k triangles (+1.0 %), phone 789 k (+0.5 %) | one wire hangs 5.0 m over the street at -3,-2725, 4.7 asked for |
 
 ## Usage
 
@@ -32,7 +36,10 @@
 | --- | --- |
 | 14:50 | 0.21 |
 | 16:22 | 0.24 |
+| 17:06 | 0.25 |
 
 ## Tests on the way
 
 - abd07abe (weight, gestures, racine, diversey): `free visit near fronts saves book oldsaves stoops takes pastime figure riding` green; `houses` 3/4, five walls that are in `hung.ts` now.
+- 7df39ed7, 760bbfeb: all green but `hawk` (first ball, mended by sports) and `parks` (imports, mended).
+- 922805e9, full round on ten machines, so far: browser sets A, B, E and headless parts 3 and 4: green but `animals` in the browser on one machine (gulls 1.2 ms, 1 allowed; online 1.1 there), `light` (counted no lights of the alleys, mended), `free` with seed 986010 (a gap between two roofs at -1391,-2367, online too). `farm` and `continue` once, green alone; `continue` stood on the tracks instead of the platform, mended.
