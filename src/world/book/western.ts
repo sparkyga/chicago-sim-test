@@ -143,4 +143,10 @@ const irving: Page[] = [
   { at: [-3334.3, -3812.3], what: '2440 W Irving Park, 1931: four floors of dark brown brick, windows in threes with many panes, pale stone lines, green awnings over the shops', ...SHOP, floors: 4, high: 12.8, wall: 0x5f4a40, side: 0x5f4a40, round: true, win: 'steel', head: 'none', edge: 'band', marks: ['belt'] },
 ];
 
-export const western: Page[] = [...irving];
+/** Western Avenue. After photographs along the 1800 block of April 2023 and December 2026 (Wikimedia Commons), drawn by hand in hoods/western-avenue.ts where a page is not enough. */
+const avenue: Page[] = [
+  { at: [-3126, 514.3], what: '1848 N Western, 2005: a narrow house of three floors, plain grey side walls, a gable of red brick with pale bands on the street', ...FLATS, floors: 3, high: 10.6, wall: 0x8a4a3e, side: 0x9a9993, frame: 'white', win: 'pair', head: 'none', made: true },
+  { at: [-3076, 464], what: '1893 N Winnebago, the corner at Milwaukee Avenue: three floors of yellow brown brick, a restaurant', ...SHOP, floors: 3, wall: 0xb08f62, side: 0xb08f62, win: 'pair', head: 'arch', edge: 'corbel', sells: 'restaurant' },
+];
+
+export const western: Page[] = [...irving, ...avenue];
