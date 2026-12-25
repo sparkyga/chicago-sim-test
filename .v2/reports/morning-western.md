@@ -4,8 +4,8 @@ New files: `src/world/book/western.ts` (pages), `src/landmarks/hoods/western.ts`
 
 | Street | Houses at the street | With a page before | Now | By hand |
 |---|---|---|---|---|
-| Irving Park Road, lake to a block past Western, both sides | 251 | about 28 | 158 | printing house with its slate pyramid (1745), burgundy wall of the lofts (1733), storage house (1650), factory tower at the railroad, stone corner with a cone at Lincoln, bays and arches of 1410, 1420 and 1432, half-timbered gables of 2343, Rizal Center, skylights at Oakley |
-| Western Avenue, the trail to the Blue Line, both sides | 11 | 7 | 11 | the stepped house beside the trail, 1836, 1842, the gable of 1848, the corner of 1845 |
+| Irving Park Road, lake to a block past Western, both sides | 251 | 30 | 158 | printing house with its slate pyramid (1745), burgundy wall of the lofts (1733), storage house (1650), factory tower at the railroad, stone corner with a cone at Lincoln, bays and arches of 1410, 1420 and 1432, half-timbered gables of 2343, Rizal Center, skylights at Oakley |
+| Western Avenue, the trail to the Blue Line, both sides | 13 | 10 | 12, two of them by hand only | the stepped house beside the trail, 1836, 1842, the gable of 1848, the corner of 1845 |
 | Western Avenue, rest | | | 1 (shops at Addison) | |
 | Elston Avenue | 149 | 18 | 20 | |
 | Addison and Belmont west of Ashland | | | 0 | |
