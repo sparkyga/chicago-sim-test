@@ -78,7 +78,7 @@ export function wholefoods(k: Kit) {
   const q = k.wall(-1496.6, -2200.06, -1454, -2200.72); for (const z of [14.6, -14]) q.board(11.2, 7.6, (g, w, h) => { const r = lots(Math.round(z) + 40), C = ['#4f6f3c', '#6d8a4a', '#83a05c', '#6b4a63', '#7d5a72', '#7a5c40', '#5a7a52']; box(g, 0, 0, w, h, '#4a5a38'); for (let i = 0; i < 420; i++) { const x = r() * w, y = r() * h; g.fillStyle = C[Math.floor(Math.abs(Math.sin(x / w * 5 + z) + Math.cos(y / h * 4 + x / w * 3)) * 3 + r()) % 7]; g.beginPath(); g.ellipse(x, y, h * (0.03 + r() * 0.035), h * 0.028, r() * 3, 0, 7); g.fill(); } }, 0.1, 6.6, z, { px: 26 });
 }
 /** The YMCA on Marshfield Avenue, after a postcard of 1928: a ground floor of pale stone with round-headed windows, four flat columns in the middle, stone round the windows of both ends,
- *  a deep band under the top floor, and today's upright sign. */
+ *  a deep band under the top floor, and today's upright sign. The sidewalk of the map runs over the front steps: higher ones and people walk off their side into the air. */
 export function ymca(k: Kit) {
   const p = k.wall(-1645.46, -2528.14, -1644, -2462.9), S = p.draw, L = 32.6, STONE = 0xcbc1ab, g = 4.7; face(S, 0.12, -L, L, -1, g, STONE, CUT); for (let j = 0; j < 5; j++) face(S, 0.135, -L, L, 0.7 + j * 0.8, 0.74 + j * 0.8, 0x9f957f);
   for (let i = 0; i < 17; i++) { const z = -L + 2.2 + i * 3.85; if (Math.abs(z) < 2.4 || Math.abs(z - 27) < 2) continue; const end = Math.abs(z) > 24; win(S, 0.14, 1.15, z, end ? 1.8 : 1.3, end ? 2.7 : 2.3, { arch: !end, cols: 2, rows: 2, frame: 0x3b3a36, trim: 0xd8cfba, surround: 0.16, lit: i % 3 > 0 }); }
@@ -86,7 +86,7 @@ export function ymca(k: Kit) {
   // The middle: a panel of brick between four columns, a balcony of stone at their feet.
   face(S, 0.1, -5.6, 5.6, g, 15.9, 0x8d4d3d, B); for (const z of [-5.1, -1.7, 1.7, 5.1]) { S.box(0.32, 10.4, z, 0.6, 11, 0.95, STONE, CUT, 'k'); S.box(0.4, 15.7, z, 0.8, 0.5, 1.25, STONE, CUT, 'k'); S.box(0.4, 5.2, z, 0.8, 0.5, 1.2, STONE, CUT, 'k'); } for (const z of [-3.4, 0, 3.4]) for (let f = 0; f < 3; f++) win(S, 0.12, 6 + f * 3.4, z, 1.5, 2.3, { cols: 2, rows: 2, frame: 0xe4dfd2, trim: STONE, head: 0.3, lit: (f + z) % 2 > 0 });
   for (const s of [1, -1]) for (const z of [s * 28.3]) for (let f = 0; f < 3; f++) for (const u of [-2, 2]) { win(S, 0.05, 6 + f * 3.4, z + u, 1.35, 2.2, { cols: 1, rows: 2, frame: 0xe4dfd2, trim: STONE, surround: 0.24, lit: f % 2 > 0 }); S.box(0.16, 8.6 + f * 3.4, z + u, 0.32, 0.26, 2.3, STONE, CUT, 'k'); }
-  P.portal(p, { doors: 2, x: 0.14, z: 0, name: 'YOUNG MENS CHRISTIAN ASSOCIATION', trim: P.SAND, arch: 'round', steps: 0.4 }); P.portal(p, { doors: 1, x: 0.14, z: 27, trim: P.SAND, arch: 'flat', steps: 0.3 }); blade(p, 'YMCA', { z: 23.4, y: 6.6, h: 6.4, d: 1.7, body: 0x9e2a26, css: '#a82c27', color: '#fff4e4', edge: 0xd9d2c2 });
+  P.portal(p, { doors: 2, x: 0.14, z: 0, name: 'YOUNG MENS CHRISTIAN ASSOCIATION', trim: P.SAND, arch: 'round', steps: 0.3 }); P.portal(p, { doors: 1, x: 0.14, z: 27, trim: P.SAND, arch: 'flat', steps: 0.3 }); blade(p, 'YMCA', { z: 23.4, y: 6.6, h: 6.4, d: 1.7, body: 0x9e2a26, css: '#a82c27', color: '#fff4e4', edge: 0xd9d2c2 });
 }
 /** Target: the wall toward its parking lot. */
 export function target(k: Kit) {
