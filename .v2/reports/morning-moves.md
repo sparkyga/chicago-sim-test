@@ -39,6 +39,8 @@ Strips of chosen moments do not find what nobody thinks of. So random keys, 70 s
 - **Keys let go in the middle of a leap**: the leg behind was on the ground at once. It steps down now.
 - **Swimming**: between breaststroke and crawl an arm flipped over (up to 142°), and who turned round did so like a propeller, 36° in a picture. Now 5° (0.6 s for half a turn).
 
+- **Another way to stand** (arms folded, hands on hips, and back): the hands jumped by up to 56 cm in one picture, 60 times in half an hour of twelve people standing about. The new way was blended in one picture too early. Found by `gestures`; at most 8 cm now, and their suite `pastime` is green.
+
 New in `steps`: `hops` and `skips`, Space held on the spot and on the way. The old code fails both.
 
 ## Decided
