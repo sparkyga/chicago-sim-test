@@ -329,6 +329,10 @@ export class Mover {
     if (this.idles && mode === 'move') this.passing(dt, v);
     if (full && !full.own && !full.o.hold && mode === 'move' && v > 0.6 && !full.m.root) this.stop(0.2);
     if (mode !== was) this.change(was, mode, v, style);
+    else if (mode === 'air' && g.vy > 1.2 && g.vy > this.vyWas + 3) { // off again in the picture in which it came down, as with the key held: it has landed all the same, only nobody told
+      const hit = max(0, -this.vyWas); this.airT = 0; this.change('move', 'air', v, style); this.keep(0.3, 13); this.squatV = -min(4.5, 0.6 + hit * 0.5); this.arms0 = 0.04 * hit;
+      this.onstep?.(this.lead2, min(1.3, 0.4 + hit / 9), g.x, g.z);
+    }
     if (mode === 'move') this.moving(dt, v, f, s, style); else if (mode === 'air') this.flying(dt, v); else this.standing(dt, style);
     this.vyWas = g.vy;
     this.firm += ((mode === 'stand' ? 1 : 0) - this.firm) * (1 - (mode === 'stand' ? DIE.r3 : DIE.r12));
@@ -1018,7 +1022,7 @@ export class Mover {
     if (!one && on[0].length > 1) { t0 = max(on[0][0][1], on[1][0][1]); t1 = min(on[0][1][0], on[1][1][0]); }
     let u = g.vy > 0 ? 0.5 * (1 - g.vy / this.vy0) : 0.5 + 0.5 * min(1, -g.vy / 6.6);
     // Ground that comes sooner or later than where it left: legs reach for it in time.
-    if (g.floor && g.vy < 2) { const h = g.floor(g.x + g.vx * 0.2, g.z + g.vz * 0.2); if (h !== null) { const fall = max(0, g.y - h), due = (g.vy + sqrt(g.vy * g.vy + 40 * fall)) / 20; this.hope = max(this.hope, 1 - ease(due, 0.03, 0.26)); u = max(min(u, 0.86), 0.5 + 0.5 * this.hope); } }
+    if (g.floor && g.vy < 2) { const h = g.floor(g.x + g.vx * 0.2, g.z + g.vz * 0.2); if (h !== null) { const fall = max(0, g.y - h), due = (g.vy + sqrt(g.vy * g.vy + 40 * fall)) / 20; this.hope = max(this.hope, 1 - ease(due, 0.03, 0.26)); u = min(u, 0.86); const k = ease(this.hope, 0, 0.3); u += max(0, 0.5 + 0.5 * this.hope - u) * k; /* and only then: this began at half way as soon as it was slow enough, a jerk and a halt at the top of every jump */ } }
     const t = t0 + (t1 - t0) * clamp(u, 0, 1), F = feetFor(c), mirror = one && this.flip;
     c.sample(t, b);
     if (mirror) b.mirror();
@@ -1056,8 +1060,8 @@ export class Mover {
       footAt(F, s, t / c.length, r);
       if (mirror) { r[2] = -r[2]; r[4] = -r[4]; r[5] = -r[5]; r[9] = -r[9]; }
       r[0] = (r[0] - b.hips[0]) * (one ? 0.74 : 1) + H[0]; r[2] = (r[2] - b.hips[2]) + H[2]; r[1] -= y - base;
-      if (one) { const last = s !== (mirror ? 1 - LEAD : LEAD) ? 1 : 0; r[1] = max(0.02, r[1]) + 0.05 * top + (last ? 0.1 : 0.03) * through * top; r[0] += (last ? 0.22 : -0.07) * through * (1 - ease(v, 4, 8)) * (1 - ease(u, 0.7, 1)); } else { const first = i === this.lead2, t = top * (first ? (kind === 2 ? 0.75 : 1) : kind === 1 ? 0.3 : kind === 2 ? 0.62 : 0.78); r[0] += (kind === 2 ? -0.24 : kind === 1 && first ? 0.1 : -0.02) * t + 0.05 * fall; r[0] += (first ? 1 : -0.6) * this.apart * fall; r[2] += (i ? -0.6 : 0.6) * this.apart * fall; r[1] += 0.27 * t; r[3] = -0.42 * (1 - fall) - (kind === 2 ? 0.55 : 0.12) * t; r[8] = 0; const y = r[2] > 0 ? -0.12 : 0.12; r[4] = 0; r[5] = sin(y / 2); r[6] = 0; r[7] = cos(y / 2); after(r, 4, 2, r[3]); r[9] = y; }
-      if (!one || s === (mirror ? 1 - LEAD : LEAD)) r[1] *= 1 - ease(near, 0.68, 0.98); // the foot that lands is down in time
+      if (one) { const last = s !== LEAD ? 1 : 0; /* `s` is the actor's foot already */ r[1] = max(0.02, r[1]) + 0.05 * top + (last ? 0.1 : 0.03) * through * top; r[0] += (last ? 0.22 : -0.07) * through * (1 - ease(v, 4, 8)) * (1 - ease(u, 0.7, 1)); } else { const first = i === this.lead2, t = top * (first ? (kind === 2 ? 0.75 : 1) : kind === 1 ? 0.3 : kind === 2 ? 0.62 : 0.78); r[0] += (kind === 2 ? -0.24 : kind === 1 && first ? 0.1 : -0.02) * t + 0.05 * fall; r[0] += (first ? 1 : -0.6) * this.apart * fall; r[2] += (i ? -0.6 : 0.6) * this.apart * fall; r[1] += 0.27 * t; r[3] = -0.42 * (1 - fall) - (kind === 2 ? 0.55 : 0.12) * t; r[8] = 0; const y = r[2] > 0 ? -0.12 : 0.12; r[4] = 0; r[5] = sin(y / 2); r[6] = 0; r[7] = cos(y / 2); after(r, 4, 2, r[3]); r[9] = y; }
+      if (!one || s === LEAD) r[1] *= 1 - ease(near, 0.68, 0.98); // the foot that lands is down in time
       if (legs) { const a = this.flap + i * PI, p = (-0.45 - r[3]) * legs; r[0] += legs * ((i === this.lead2 ? 0.17 : -0.13) + (0.05 + 0.17 * long) * sin(a)); r[1] += legs * ((i === this.lead2 ? 0.3 : 0.2) + (0.04 + 0.12 * long) * cos(a)); r[2] += legs * (i ? -0.05 : 0.05); r[3] += p; after(r, 4, 2, p); }
       if (f.down) { // still pushing off: the foot stays until the leg is stretched, `legs` lets it go
         this.hold(f, null, 0);
