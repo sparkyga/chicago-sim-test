@@ -353,11 +353,11 @@ export function buildYards(p: Pack, plan: Uint8Array | null, size: number, L: La
       // Beside the house one can always get through. The other side is the neighbor's fence, or a street: then it is ours as well.
       for (const t of [T0, T1]) { const o = t === T0 ? 0.25 : -0.25, [w0, e0] = D(t + o); if (e0 - w0 < 4 || t === T1 && !corner(l, (w0 + e0) / 2, T1)) continue; let from = Math.max(w0, 0) + 1.5; const to = e0 - 0.15; while (from < to && !SOFT.has(on(l, from, t))) from += 0.5; run(spot(l, from, t), spot(l, to, t)); }
       // Toward the alley, beside the garage or all along: with a gate that stands open. Its depth may jump where a garage begins.
-      let a0 = NaN, ea = 0;
+      let a0 = NaN, ea = 0, lone = false;
       for (let t = T0; t <= T1 + 0.51; t += 0.5) {
         const u = Math.min(t, T1 - 0.1), [w, e] = D(u), k = on(l, e + 0.4, u), open = t < T1 + 0.01 && k !== C.BUILDING && k > 0 && !SOFT.has(k) && ![0.4, 1.2, 2.2].some((o) => on(l, e + o, u) === C.SERVICE) /* nobody closes a yard against the drive of the same houses */ && e - w > 3 && (a0 !== a0 || Math.abs(e - ea) < 1.2);
         if (open) { if (a0 !== a0) { a0 = t; ea = e; } ea = Math.min(ea, e); continue; } if (a0 !== a0) continue;
-        const a = a0, b = Math.min(t - 0.35, T1), e1 = ea - 0.3, g = a + 1.5; a0 = NaN; if (b - a > 0.75 && b - a <= 1.4 && !beforeDoor(...spot(l, e1, a + 0.5)) && !beside(...spot(l, e1, a + 0.5)) && !shut(...spot(l, e1, a + 0.5)) && !trunk(...spot(l, e1, a + 0.5), 0.7)) { const w = b - a - 0.1; draw(S, kind, [spot(l, e1, a + 0.05), spot(l, e1 - w * 0.86, a + 0.05 + w * 0.5)], Math.max(h, 1.5), tone); continue; } // only the gate, beside the garage
+        const a = a0, b = Math.min(t - 0.35, T1), e1 = ea - 0.3, g = a + 1.5; a0 = NaN; if (b - a > 0.75 && b - a <= 1.4 && !lone && [a - 0.4, b + 0.6].some((m) => on(l, e1, m) === C.BUILDING) && !beforeDoor(...spot(l, e1, a + 0.5)) && !beside(...spot(l, e1, a + 0.5)) && !shut(...spot(l, e1, a + 0.5)) && !trunk(...spot(l, e1, a + 0.5), 0.7)) { const w = b - a - 0.1; lone = true; draw(S, kind, [spot(l, e1, a + 0.05), spot(l, e1 - w * 0.86, a + 0.05 + w * 0.5)], Math.max(h, 1.5), tone); continue; } // only the gate, beside the garage: where the end of the yard runs aslant, there is none, or a row of them would stand on the lawn
         if (b - a <= 1.4 || beforeDoor(...spot(l, e1, g)) || shut(...spot(l, e1, g)) || beside(...spot(l, e1, (a + b) / 2))) continue;
         if (b - g > 0.7 && !run(spot(l, e1, g), spot(l, e1, b), 0.7)) continue; // no gate without its fence
         const A = spot(l, e1 - 0.05, g), B = spot(l, e1 - 1.0, g + 0.4); if (SOFT.has(at(...B)) && !doorway(...B, 0.1) && !trunk(...B, 0.4)) draw(S, kind, [A, B], h, tone);
