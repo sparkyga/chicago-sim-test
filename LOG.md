@@ -771,6 +771,7 @@ The map brought from 2017 to the end of 2026, fences, better movement, and thous
 - Games: hands reach for a ball instead of jumping to it, feet stay where they stand until they step, a shot, a miss, a wait and a good or bad end have several ways each. In volleyball a foot slides now and then after a dive.
 - Lions, pigs, wolves and ponies sleep on their side or curled up. Dogs wear coats in winter, squirrels chase each other round trunks, geese sit out the cold, and there are cats in the alleys.
 - The jacket a player wears in the cold cannot be chosen. It has the color of the shirt.
+- Whoever steps off a roof into a slot between two houses is carried across, also where a tree stands in it. One such place is left, at 2326 m west and 2395 m south of the middle of the map.
 - A ball that bounced once and went over the edge of a tennis court on a roof froze the game for good. It had done so since December 24.
 
 ### Loading
