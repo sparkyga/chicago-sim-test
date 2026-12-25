@@ -145,7 +145,9 @@ export class Round {
       const more = n > 60 ? 0.06 : 0, up = place.up[0] + (place.up[1] - place.up[0]) * rnd(), b = yield* aimed(place, this.block.wind, x, z, this.surface(x, z) + 0.1, up);
       const mph = hypot(b.vx, b.vy, b.vz) / MPH;
       if (mph < place.mph[0] * (1 - more) || mph > place.mph[1] * (1 + more)) continue;
-      const way = yield* this.trace(b, 15, (q) => q.hits > 0 && (!this.block.outside || !within(S, q.x, q.z, 6))), s = way.hands[0];
+      // One that meets a roof or a tree before it comes down is none anybody wants: it need not be followed to the gutter, or the first ball of a round is late.
+      const high = this.surface(x, z) + 2.6; let first = 0;
+      const way = yield* this.trace(b, 15, (q) => { if (q.hits && !first) first = q.y > high ? 2 : 1; return first === 2 || (q.hits > 0 && (!this.block.outside || !within(S, q.x, q.z, 6))); }), s = way.hands[0];
       if (!s || !way.down || s.hops || !this.block.gone || !within(place.zone, s.x, s.z) || !this.stands(s.x, s.z) || way.down.up > 2.1 || s.t < place.air[0] - more * 10 || s.t > place.air[1] + more * 10) continue;
       if (place.park && hypot(s.x - place.start[0], s.z - place.start[1]) > 26) continue;
       if (this.behind(s.x, s.z)) continue;
