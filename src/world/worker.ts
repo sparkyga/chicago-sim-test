@@ -8,6 +8,7 @@ import { ballOf } from './build/mesh';
 import { buildModel } from './build/model';
 import { PLAIN, buildFacades } from './build/facades';
 import { cutCorners, dress, reach, settle } from './build/look';
+import { closeSlivers } from './build/slivers';
 import { trouble } from '../core/part';
 import { pages } from './book/shelf';
 import { buildProps, P } from './build/props';
@@ -246,6 +247,7 @@ self.onmessage = async (e: MessageEvent<Job>) => {
       // Benches that somebody has turned: x, z, and where one looks who sits there.
       for (const [x, z, yaw] of j.face ?? []) for (let i = 0; i < (a.pt?.length ?? 0); i++) if (a.pt[i] === P.BENCH && Math.hypot((a.px[i] * j.size) / 65535 - x, (a.py[i] * j.size) / 65535 - z) < 1.2) a.pa[i] = Math.round(((yaw + Math.PI / 2) / Math.PI) * 128) & 255;
       if (j.land?.length) land(a, j.land, j.size);
+      closeSlivers(a, j.size);
       flush(a, j.size);
       if (a.bstyle) { cutCorners(a); settle(a, j.size); Object.assign(a, { made: (j.clear ?? []).filter((c) => c.what & ~(20 | ROOFS)).map((c) => c.ring) }); } // the places made by hand, for back porches
       if (j.float?.length) lower(a, j.float);
