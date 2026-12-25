@@ -1,0 +1,41 @@
+import { part, type Part } from '../../core/part';
+import type { Page } from './index';
+
+/** Every part of the book. If two pages are about one building, the first counts. A new part is one line. */
+export const PARTS: Record<string, Part<Page[]>> = {
+  lakeviewwest: part(() => import('./lakeviewwest'), (m) => m.lakeviewwest),
+  lakevieweast: part(() => import('./lakevieweast'), (m) => m.lakevieweast),
+  broadway: part(() => import('./broadway'), (m) => m.broadway),
+  wrigleyville: part(() => import('./wrigleyville'), (m) => m.wrigleyville),
+  southport: part(() => import('./southport'), (m) => m.southport),
+  northcenter: part(() => import('./northcenter'), (m) => m.northcenter),
+  bucktown: part(() => import('./bucktown'), (m) => m.bucktown),
+  wickerpark: part(() => import('./wickerpark'), (m) => m.wickerpark),
+  ukrainian: part(() => import('./ukrainian'), (m) => m.ukrainian),
+  westtown: part(() => import('./westtown'), (m) => m.westtown),
+  gooseisland: part(() => import('./gooseisland'), (m) => m.gooseisland),
+  depaul: part(() => import('./depaul'), (m) => m.depaul),
+  lincolnnorth: part(() => import('./lincolnnorth'), (m) => m.lincolnnorth),
+  lincolnwest: part(() => import('./lincolnwest'), (m) => m.lincolnwest),
+  lincolneast: part(() => import('./lincolneast'), (m) => m.lincolneast),
+  parks: part(() => import('./parks'), (m) => m.parks),
+  oldtown: part(() => import('./oldtown'), (m) => m.oldtown),
+  goldcoast: part(() => import('./goldcoast'), (m) => m.goldcoast),
+  nearnorth: part(() => import('./nearnorth'), (m) => m.nearnorth),
+  towersnorth: part(() => import('./towersnorth'), (m) => m.towersnorth),
+  towerssouth: part(() => import('./towerssouth'), (m) => m.towerssouth),
+  streetsnorth: part(() => import('./streetsnorth'), (m) => m.streetsnorth),
+  streetssouth: part(() => import('./streetssouth'), (m) => m.streetssouth),
+  western: part(() => import('./western'), (m) => m.western),
+  racine: part(() => import('./racine'), (m) => m.racine),
+};
+
+/** The squares of 256 m in which each part has pages, as [x, z] of their corners one after the other. The build writes them down (vite.config.ts); without them every part is loaded at once. */
+declare const __PAGES__: Record<string, number[]> | undefined;
+const AT = typeof __PAGES__ === 'undefined' ? null : __PAGES__;
+
+/** The pages for buildings within `r` metres of a point, to both sides and up and down, or all of them. */
+export async function pages(x = 0, z = 0, r = Infinity): Promise<Page[]> {
+  const near = Object.entries(PARTS).filter(([n]) => { const a = AT?.[n]; if (!a) return true; for (let i = 0; i < a.length; i += 2) if (a[i] < x + r && a[i] + 256 > x - r && a[i + 1] < z + r && a[i + 1] + 256 > z - r) return true; return false; });
+  return (await Promise.all(near.map(([, p]) => p.it ?? p.come().catch((e): Page[] => { if (p.gone) return []; throw e; })))).flat().filter((p) => Math.abs(p.at[0] - x) < r && Math.abs(p.at[1] - z) < r);
+}
