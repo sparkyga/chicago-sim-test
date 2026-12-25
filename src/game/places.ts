@@ -40,7 +40,7 @@ export const PLACES: Place[] = [
   p('athenaeum', 'Athenaeum Center', -1161, 1717, 22, 'The theater St. Alphonsus parish built in 1911.'),
   p('hamlin', 'Hamlin Park', -2446, 1856, 95, 'Ball fields, a pool and tennis courts.'),
   p('rathole', 'The Rat Hole', -2229, 2591, 12, 'A rat-shaped print in the sidewalk. The city took the slab away in 2024.', { alt: 'Chicago Rat Hole Splatatouille' }),
-  p('lathrop', 'Lathrop Homes', -2425, 1162, 70, 'Public housing from 1938, along the river. The north half is new inside, the south half is next.'),
+  p('lathrop', 'Lathrop Homes', -2425, 1162, 70, 'Public housing from 1938, along the river. Most of these blocks stood empty for years. Work on them began in December 2026.'),
   // Lincoln Park
   p('alarm', 'The Alarm', 1449, 1806, 20, 'Bronze by John Boyle, 1884.', { alt: 'statue Ottawa' }),
   p('signal', 'A Signal of Peace', 1542, 1465, 20, 'Cyrus Dallin showed this rider at the 1893 world’s fair. Since 2026 a younger one stands across from him.', { alt: 'statue Dallin' }),

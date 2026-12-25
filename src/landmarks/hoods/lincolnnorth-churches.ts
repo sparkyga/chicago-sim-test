@@ -143,7 +143,7 @@ export function commons(k: Kit) {
   const q = k.at(618.4, -662, 0, p.y); path(q, 0.05, 2.4, -1.9, 1.9, 0xcbc4b4);
 }
 
-/** St. Bonaventure, after photos from Marshfield Avenue: church below and classrooms above in one house of red brick with cream trim, a square belfry under red tiles at each end of the
+/** The old church of St. Bonaventure, closed in 2024, where the Anglicans of Immanuel meet since (their sign on Diversey Parkway is of August 2026). After photos from Marshfield Avenue: church below and classrooms above in one house of red brick with cream trim, a square belfry under red tiles at each end of the
  *  front on Diversey Parkway, and at the other end of the long side a pavilion with a pediment and its own door. The front itself is guessed from the side. */
 export function bonaventure(k: Kit) {
   const RING: XZ[] = [[-1615.87, -1366.13], [-1615.1, -1328.18], [-1577.61, -1328.95], [-1577.81, -1341.3], [-1595.95, -1340.98], [-1596.51, -1366.6]];
@@ -164,6 +164,7 @@ export function bonaventure(k: Kit) {
   // Steps up to both doors: walked as slopes.
   { const q = k.at(-1606.2, -1366.45, Q, p.y); q.floor(0, -4.6, 1.3, 4.6, 1, 0xcdc4b1, CUT, 1.4); steps(q, 1.3, 3.1, 1, q.under(3.1, 0), 9.2, 0xcdc4b1, [-4.4, 4.4, 0], false); path(q, 3.1, 3.4, -4.4, 4.4); }
   for (const [x, z] of [[-1615.35, -1330.9], [-1615.55, -1340.1]]) { const q = k.at(x, z, Math.PI, p.y); q.floor(0.2, -1.1, 1.3, 1.1, 1.05, 0xcdc4b1, CUT, 1.4); steps(q, 1.3, 2.9, 1.05, q.under(2.9, 0), 2.2, 0xcdc4b1, [-1, 1], false); }
+  { const s = k.wall(-1596.51, -1366.6, -1615.87, -1366.13, p.y); s.draw.box(0.2, 3.5, 5.55, 0.08, 1.56, 1, 0x22324a, 0, ''); s.board(0.94, 1.5, (c, w, h) => { box(c, 0, 0, w, h, '#22324a'); write(c, 'IMMANUEL', w / 2, h * 0.42, w * 0.84, h * 0.13, '#f4efe2', { font: SERIF, weight: 700 }); write(c, 'ANGLICAN', w / 2, h * 0.56, w * 0.6, h * 0.075, '#d9c48e', { font: SERIF }); write(c, 'CHURCH', w / 2, h * 0.65, w * 0.5, h * 0.075, '#d9c48e', { font: SERIF }); write(c, 'SUNDAYS AT 10', w / 2, h * 0.85, w * 0.6, h * 0.055, '#f4efe2'); box(c, w * 0.48, h * 0.1, w * 0.04, h * 0.2, '#d9c48e'); box(c, w * 0.41, h * 0.155, w * 0.18, h * 0.03, '#d9c48e'); }, 0.25, 3.5, 5.55, { px: 120 }); }
   // Belfries.
   p.frame();
   for (const [X, Zz] of [[-1613.45, -1363.75], [-1598.9, -1364.1]]) { const [x, , z] = p.local(X, 0, Zz), h = 2.6; p.box(x, 6.2, z, h * 2, 13.6, h * 2, red, B, 'b'); D.box(x, 0.4, z, h * 2 + 0.2, 2, h * 2 + 0.2, trim, CUT, 'b'); D.box(x, H, z, h * 2 + 1, 0.4, h * 2 + 1, trim, CUT); D.box(x, H - 0.4, z, h * 2 + 0.5, 0.4, h * 2 + 0.5, trim); D.box(x, 15, z, h * 2 - 1.8, 4, h * 2 - 1.8, 0x231d1b, 0, 'tb');
