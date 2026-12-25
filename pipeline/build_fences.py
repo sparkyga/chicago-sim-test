@@ -385,7 +385,7 @@ def guess(L, t):
 count = 0
 # Two of the map that routes cannot cope with, because they know squares of six metres: one hugs the path below the Damen Avenue Bridge, the other closes a parking lot on Cleveland
 # through which they get round an alley that runs across the squares.
-LEAVE = {1320444241, 1303524504}
+LEAVE = {1320444241, 1303524504, 1395631226}  # the last one lies across the Lakefront Trail north of North Avenue
 mapped = [(q[1], q[3]) for q in osm["lines"] if q[0] not in LEAVE and q[3].get("barrier") in ("fence", "wall", "retaining_wall", "guard_rail", "yes", "jersey_barrier")]
 mapped += [(edge(g), t) for _w, g, t in areas if t.get("barrier") in ("fence", "wall", "retaining_wall")]
 for L, t in mapped:

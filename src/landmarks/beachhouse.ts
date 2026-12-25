@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { part } from '../core/part';
 import { ANKLE, type Pose } from '../game/avatar';
 import type { Game } from '../game/game';
 import { geometry } from '../render/models';
@@ -8,12 +9,13 @@ import { C } from '../world/classes';
 import { Helm, pedestal, wheel } from './beachhouse/helm';
 import { decks, front, funnels, litWall } from './beachhouse/hull';
 import { builder, CEIL, half, loop, SHIP } from './beachhouse/plan';
-import { rooms } from './beachhouse/rooms';
 import { CHAIRS, LADDER, sand, TOWELS } from './beachhouse/sand';
-import { flags, type Spot, summer, winter } from './beachhouse/season';
-import { topside } from './beachhouse/topside';
+import type { Spot } from './beachhouse/season';
 import { repave } from './ground';
 import { Prints, roomy, seated, sit, warm } from './shows/kit';
+
+/** What comes when somebody is near. */
+const ROOMS = part(() => import('./beachhouse/rooms'), (m) => m), SEASON = part(() => import('./beachhouse/season'), (m) => m), TOP = part(() => import('./beachhouse/topside'), (m) => m);
 
 const WALLS = litWall();
 /** Sitting on the ground with the legs out. */
@@ -33,17 +35,17 @@ export function beachhouse(g: Game) {
   // In two parts, so that no single frame has to build all of it.
   // The walk around the house is lit from under the deck, and the bar from above.
   { const c = Math.cos(SHIP.a), q = Math.sin(SHIP.a), at = (x: number, z: number): [number, number] => [SHIP.x + x * c + z * q, SHIP.z - x * q + z * c]; g.world.lamps([-42, -30, -18, -6, 6, 18, 30, 40].flatMap((x) => [at(x, -9), at(x, 9)]), 0.42); }
-  g.sites.add({ id: 'beachhouse', x: SHIP.x, z: SHIP.z, r: 'chunk', build() {
+  g.sites.add({ id: 'beachhouse', x: SHIP.x, z: SHIP.z, r: 'chunk', files: [SEASON], build() {
     const B = builder(), lit = new Shape(), art = new Prints(512, 300);
     roomy(B.draw, 60000); roomy(lit, 24000);
     front(B, lit, art, (x, z) => { const [X, , Z] = B.world(x, 0, z); return g.world.surface(X, Z).y - SHIP.y; }); decks(B); funnels(B);
     const walls = new THREE.Mesh(geometry(lit.done()), WALLS);
     walls.castShadow = walls.receiveShadow = true;
     return B.built({ extra: [walls, art.mesh()] });
-  } }, { id: 'beachhouse-top', x: SHIP.x, z: SHIP.z, r: 'chunk', build() {
+  } }, { id: 'beachhouse-top', x: SHIP.x, z: SHIP.z, r: 'chunk', files: [TOP], build() {
     const B = builder(), art = new Prints(1100, 340);
     roomy(B.draw, 30000);
-    topside(B, art); pedestal(B);
+    TOP.it!.topside(B, art); pedestal(B);
     const w = (turning = wheel()), [x, , z] = B.world(-7.6, 0, 0);
     const bar = { x, z, a: SHIP.a, hx: 12.3, hz: 4.62, y0: SHIP.y + 3.5, y1: SHIP.y + 7.9, color: 0xffe2ae, level: 0.3, keep: 0.62 };
     return B.built({ extra: [art.mesh(), w], rooms: [bar], update: (dt) => { helm.update(dt, w); bar.level = 0.12 + 0.4 * U.uNight.value; }, dispose: () => { turning = null; } });
@@ -51,21 +53,21 @@ export function beachhouse(g: Game) {
 
   // Ground floor, with or without its stock.
   let open = false;
-  g.sites.add({ id: 'beachhouse-rooms', x: SHIP.x, z: SHIP.z, r: 150, build() {
+  g.sites.add({ id: 'beachhouse-rooms', x: SHIP.x, z: SHIP.z, r: 150, files: [ROOMS], build() {
     const B = builder(), art = new Prints(1200, 960);
     roomy(B.draw, 22000);
     open = warm(g);
-    rooms(B, art, open);
+    ROOMS.it!.rooms(B, art, open);
     const at = (x: number, z: number) => { const [X, , Z] = B.world(x, 0, z); return { x: X, z: Z, a: SHIP.a }; }, y = { y0: SHIP.y - 0.02, y1: SHIP.y + CEIL + 0.1 };
     return B.built({ extra: [art.mesh()], rooms: [{ ...at(3.1, 0), hx: 9.05, hz: 10.55, ...y, color: 0xfff6ea, level: 0.58, keep: 0.44 }, { ...at(16.95, 0), hx: 4.72, hz: 9.75, ...y, color: 0xfff6ea, level: 0.8, keep: 0.14 }, { ...at(-14.4, 3.8), hx: 5.98, hz: 7.2, ...y, color: 0xfff6ea, level: 0.58, keep: 0.44 }], update: () => { if (warm(g) !== open) g.sites.drop('beachhouse-rooms'); } });
   } });
   let dressed = false;
-  g.sites.add({ id: 'beachhouse-deck', x: SHIP.x, z: SHIP.z, r: 420, build() {
+  g.sites.add({ id: 'beachhouse-deck', x: SHIP.x, z: SHIP.z, r: 420, files: [SEASON], build() {
     const B = builder(), art = new Prints(256, 128);
     roomy(B.draw, 24000);
     dressed = warm(g);
-    if (dressed) spots = summer(B); else { spots = []; winter(B, art); }
-    const f = flags(SHIP.a);
+    if (dressed) spots = SEASON.it!.summer(B); else { spots = []; SEASON.it!.winter(B, art); }
+    const f = SEASON.it!.flags(SHIP.a);
     return B.built({ extra: dressed ? [f] : [f, art.mesh()], update: () => { if (warm(g) !== dressed) g.sites.drop('beachhouse-deck'); }, dispose: () => { spots = []; } });
   } });
 
