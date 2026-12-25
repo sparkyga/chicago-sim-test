@@ -67,7 +67,7 @@ const HIP = LEG.half, LONG = LEG.thigh + LEG.shin, UP = LEG.ankle;
  *  someone who stands still (`firm` 1) stretches the leg that carries more than someone who walks (0). */
 /** Hip to ankle when a leg is folded as far as it goes. */
 const TIGHT = 0.33;
-const reach = (d: number, firm: number) => { const a = 0.985 + 0.0085 * firm, b = 0.0138 - 0.0077 * firm; return d <= a ? d : a + b * (1 - exp(-(d - a) / b)); };
+const reach = (d: number, firm: number) => { const a = 0.985 + 0.0065 * firm, b = 0.0138 - 0.0062 * firm; return d <= a ? d : a + b * (1 - exp(-(d - a) / b)); };
 
 /** One foot and what it is doing. Places are where the ankle of a level foot would be, heights those of the sole. */
 class Foot {
@@ -122,6 +122,8 @@ class Foot {
   flew = false; kick = 0.62;
   /** How high it is lifted on the spot, to music. */
   mark = 0;
+  /** And over an edge the figure has stepped off. */
+  over = 0;
   /** Toes up, as they were when the step began: it lands on its heel if it was going to. */
   heel = 0;
 }
@@ -532,6 +534,7 @@ export class Mover {
         const at = (F: Foot) => (F.T ? F.t / F.T : F.way), k = at(R) > at(L) ? 0 : 1, F = this.feet[k], left = F.T ? F.T - F.t : 0.05;
         this.phase = (o[k * 2] - min(0.2, (left * max(v, 1)) / (this.mix.stride * this.gain)) + 1) % 1;
       } else this.phase = (u0 + L0 * (S.down && abs(x) > 0.06 && this.haltT < 0.4 ? clamp((a - x) / max(0.05, a - b), 0.03, 0.8) : this.running ? 0.42 : 0.5)) % 1;
+      this.squatV -= 0.05 * min(12, abs(this.af) + abs(this.as)); // whoever sets off gives in the knees first, and the leg that pushes is not a stick
       this.keep(0.4, 15);
       return;
     }
@@ -662,7 +665,7 @@ export class Mover {
     if (q0 - this.quick > 5 * dt) for (let i = 0 as 0 | 1; i < 2; i++) { const F = this.feet[i]; if (!F.down && !F.T && F.early < 0 && F.way < 0.6) this.release(F, i, false); }
     if (g.beat && !this.back) this.inStep(g.beat, v); else if (this.tread && !this.running) this.climbs(v);
     else if (this.tune) { this.tune += (this.gain - this.tune) * (1 - DIE.r7); if (abs(this.gain - this.tune) < 0.01) this.tune = 0; else this.gain = this.tune; } // after stairs or music back to strides of its own, not in one go
-    { const want = this.tread && !this.running && v < (this.grade < -0.2 ? 5.5 : 4.1) * this.tread ? 1 : 0; if (want !== this.upon) { this.upon += (want - this.upon) * min(1, dt * 6); if (abs(want - this.upon) < 0.01) this.upon = want; } }
+    { const want = this.tread && !this.running && v < 4.1 * this.tread ? 1 : 0; if (want !== this.upon) { this.upon += (want - this.upon) * min(1, dt * 6); if (abs(want - this.upon) < 0.01) this.upon = want; } }
     const m = this.mix, stride = m.stride * this.gain, part = max(0.05, v / stride);
     const w = this.way, limp = w[WAY.limp], gone = ((this.back ? -1 : 1) * v * dt * (limp ? 1 + 0.24 * limp * sin(2 * PI * this.phase) : 1)) / stride; this.phase += gone; // quickly over the leg that hurts
     this.phase -= down(this.phase);
@@ -776,10 +779,10 @@ export class Mover {
     }
     const T = n > 1 && even ? (last - first) / (n - 1) : 0; this.tread = T > 0.18 && T < 0.62 ? (abs(T - this.tread) < 0.06 ? this.tread + (T - this.tread) * 0.35 : T) : 0;
   }
-  /** Stairs: whoever walks puts a foot on every tread, or on every second one if that would be more than four steps a second; going down it is five and a half, for people patter down and do not lunge. The strides get just as long as that, and a little longer or shorter until the feet come down
+  /** Stairs: whoever walks puts a foot on every tread, or on every second one if that would be more than four steps a second. The strides get just as long as that, and a little longer or shorter until the feet come down
    *  in the middle of the treads by themselves. Whoever runs keeps the strides of a run, and each foot finds the nearest tread: two to four at a time. */
   private climbs(v: number) {
-    const T = this.tread, want = clamp(((v > (this.grade < -0.2 ? 5.4 : 3.9) * T ? 4 : 2) * T + 0.5 * this.ahead0) / this.mix.stride, 0.2, 1.6);
+    const T = this.tread, want = clamp(((v > 3.9 * T ? 4 : 2) * T + 0.5 * this.ahead0) / this.mix.stride, 0.2, 1.6);
     this.tune = this.tune ? this.tune + (want - this.tune) * (1 - DIE.r9) : this.gain; this.gain = this.tune;
   }
   /** On the spot to music: each foot goes up in time to come down on its beat. */
@@ -872,7 +875,7 @@ export class Mover {
     H.set(b.hips); q.set(this.tmpTop);
     const lv = levelOf(idle); after(q, B.neck * 4, 2, lv * 0.4); after(q, B.head * 4, 2, lv * 0.6);
     // They are a little more upright, too, and their hands do not hang before them: see `layers`.
-    H[1] += 0.034; // the recordings stand with softer knees than one would believe; `legs` keeps them from snapping straight
+    H[1] += 0.027; // the recordings stand with softer knees than one would believe; `legs` keeps them from snapping straight
     this.slack = !this.stance && style.idle === 'idle' ? 1 : 0;
     const F0 = feetFor(idle), u = this.idleT / idle.length, spots = this.spots;
     footAt(F0, 0, u, spots[0]); footAt(F0, 1, u, spots[1]);
@@ -915,7 +918,7 @@ export class Mover {
       }
     }
     if (g.beat && g.beat.mark > 0 && !this.halt) this.marking(g.beat);
-    else if (!busy && who >= 0 && worst > 1 && (this.feet[who].torn || !(R.since < 0.05 || L.since < 0.05))) { const way = hypot(this.feet[who].now[0] - spots[who][0], this.feet[who].now[2] - spots[who][2]); this.stepTo(this.feet[who], abs(this.spin) > 2 ? 0.21 : a ? 0.26 : this.haltT < 0.5 ? clamp(0.15 + 0.6 * way, 0.17, 0.27) : clamp(0.32 + 0.15 * way, 0.32, 0.42)); }
+    else if (!busy && who >= 0 && worst > 1 && (this.feet[who].torn || !(R.since < 0.05 || L.since < 0.05))) { const way = hypot(this.feet[who].now[0] - spots[who][0], this.feet[who].now[2] - spots[who][2]); this.stepTo(this.feet[who], abs(this.spin) > 2 || g.floor && abs(this.feet[who].Y - g.y) > 0.25 /* off a ledge it is not lingered over */ ? 0.21 : a ? 0.26 : this.haltT < 0.5 ? clamp(0.15 + 0.6 * way, 0.17, 0.27) : clamp(0.32 + 0.15 * way, 0.32, 0.42)); }
     let cx = 0, cz = 0, n = 0, low = 0, side = 0, give = 0;
     for (let i = 0; i < 2; i++) {
       const F = this.feet[i], m = F.now, s = spots[i], r = this.row;
@@ -989,7 +992,7 @@ export class Mover {
     else if (this.hipT < 0 && !R.T && !L.T) {
       const u = this.rnd(), k = 0.45 + 0.55 * this.rnd(), to = this.hipTo;
       this.hipTo = abs(to) > 0.2 ? (u < 0.22 ? 0 : to > 0 ? -k : k) : u < 0.5 ? k : -k; this.hipT = 3.5 + 9 * this.rnd();
-      if (this.rnd() < 0.4) { const i = this.hipTo > 0 ? 1 : 0, F = this.feet[i], a = -0.06 + 0.17 * this.rnd(), b = (i ? -1 : 1) * 0.07 * this.rnd(), x = this.wx(a + F.now[0], b + F.now[2]), z = this.wz(a + F.now[0], b + F.now[2]); if (abs(this.ground(x, z) - F.Y) > 0.03 || abs(this.ground(x + b, z) - F.Y) > 0.03) return; F.ax = this.wx(a, b) - this.go.x; F.az = this.wz(a, b) - this.go.z; this.stepTo(F, 0.38); F.kick = 0.4; }
+      if (this.rnd() < 0.4 && this.haltT > 1.6) { const i = this.hipTo > 0 ? 1 : 0, F = this.feet[i], a = -0.06 + 0.17 * this.rnd(), b = (i ? -1 : 1) * 0.07 * this.rnd(), x = this.wx(a + F.now[0], b + F.now[2]), z = this.wz(a + F.now[0], b + F.now[2]); if (abs(this.ground(x, z) - F.Y) > 0.03 || abs(this.ground(x + b, z) - F.Y) > 0.03) return; F.ax = this.wx(a, b) - this.go.x; F.az = this.wz(a, b) - this.go.z; this.stepTo(F, 0.38); F.kick = 0.4; }
     }
     { const k = this.haltT < 0.7 ? 5 : 1; this.hipV += ((this.hipTo - this.hip0) * 8.5 * k - this.hipV * 5.4 * (k > 1 ? 2.2 : 1)) * dt; } this.hip0 += this.hipV * dt;
     const p = this.hip0 * (1 - taken);
@@ -1011,9 +1014,9 @@ export class Mover {
     c.sample(t, b);
     if (mirror) b.mirror();
     const base = one ? 0.9 : 0.93, y = b.hips[1];
-    H[0] = b.hips[0] * 0.5; H[1] = base - 0.036 * ease(u, 0.6, 0.97) /* nobody lands on straight legs */; H[2] = b.hips[2] * 0.5; this.q.set(this.tmpTop);
+    H[0] = b.hips[0] * 0.5; const leapt = this.left === this.left, near = leapt ? u : 0.5 + 0.5 * this.hope; H[1] = base - 0.036 * ease(near, 0.6, 0.97) * (one ? 1 - ease(v, 4, 8) : 1) /* nobody lands on straight legs */; H[2] = b.hips[2] * 0.5; this.q.set(this.tmpTop);
     // The game lifts off in one frame. A body needs a moment to stretch its legs: it is a little behind at first and has caught up after 80 ms.
-    if (this.left === this.left && this.airT < 0.16) H[1] -= (g.y - this.left) * exp(-this.airT / 0.026);
+    if (leapt && this.airT < 0.16) H[1] -= (g.y - this.left) * exp(-this.airT / 0.02);
     // The recording gives the trunk and the timing. A jump in the game is higher than people jump, so it shows more of it: arms fling up with the push,
     // knees come up at the top, legs reach for the ground. The leap is a dancer's; everybody else keeps the arms closer and the split smaller.
     const rise = ease(u, 0.02, 0.36) * (1 - ease(u, 0.42, 0.76)), top = sin(PI * clamp((u - 0.06) / 0.86, 0, 1)), fall = ease(u, 0.55, 0.85), n0 = this.lead2 ? 1 : -1, kind = this.leapKind, through = one ? ease(u, 0.22, 0.92) : 0; // nobody hangs in the air like a statue: the leg behind is on its way to the next step, and the arms change with it
@@ -1045,7 +1048,7 @@ export class Mover {
       if (mirror) { r[2] = -r[2]; r[4] = -r[4]; r[5] = -r[5]; r[9] = -r[9]; }
       r[0] = (r[0] - b.hips[0]) * (one ? 0.74 : 1) + H[0]; r[2] = (r[2] - b.hips[2]) + H[2]; r[1] -= y - base;
       if (one) { const last = s !== (mirror ? 1 - LEAD : LEAD) ? 1 : 0; r[1] = max(0.02, r[1]) + 0.05 * top + (last ? 0.1 : 0.03) * through * top; r[0] += (last ? 0.22 : -0.07) * through * (1 - ease(v, 4, 8)) * (1 - ease(u, 0.7, 1)); } else { const first = i === this.lead2, t = top * (first ? (kind === 2 ? 0.75 : 1) : kind === 1 ? 0.3 : kind === 2 ? 0.62 : 0.78); r[0] += (kind === 2 ? -0.24 : kind === 1 && first ? 0.1 : -0.02) * t + 0.05 * fall; r[0] += (first ? 1 : -0.6) * this.apart * fall; r[2] += (i ? -0.6 : 0.6) * this.apart * fall; r[1] += 0.27 * t; r[3] = -0.42 * (1 - fall) - (kind === 2 ? 0.55 : 0.12) * t; r[8] = 0; const y = r[2] > 0 ? -0.12 : 0.12; r[4] = 0; r[5] = sin(y / 2); r[6] = 0; r[7] = cos(y / 2); after(r, 4, 2, r[3]); r[9] = y; }
-      if (!one || s === (mirror ? 1 - LEAD : LEAD)) r[1] *= 1 - ease(u, 0.68, 0.98); // the foot that lands is down in time
+      if (!one || s === (mirror ? 1 - LEAD : LEAD)) r[1] *= 1 - ease(near, 0.68, 0.98); // the foot that lands is down in time
       if (legs) { const a = this.flap + i * PI, p = (-0.45 - r[3]) * legs; r[0] += legs * ((i === this.lead2 ? 0.17 : -0.13) + (0.05 + 0.17 * long) * sin(a)); r[1] += legs * ((i === this.lead2 ? 0.3 : 0.2) + (0.04 + 0.12 * long) * cos(a)); r[2] += legs * (i ? -0.05 : 0.05); r[3] += p; after(r, 4, 2, p); }
       if (f.down) { // still pushing off: the foot stays until the leg is stretched, `legs` lets it go
         this.hold(f, null, 0);
@@ -1053,6 +1056,9 @@ export class Mover {
         this.capture(f, r); f.from = 1;
       } else if (f.torn || f.from === 0) { this.capture(f, r); f.from = 1; }
       this.follow(f, r, 1 - ease(f.since, 0.03, 0.23)); f.tilt *= DIE.r12;
+      if (!leapt && g.floor && this.airT < 0.6) { // stepped off an edge: the foot that is behind comes over it and not through it
+        const n = f.now, h = g.floor(this.wx(n[0], n[2]), this.wz(n[0], n[2])), up = h === null ? 0 : h - g.y - n[1]; f.over = up > 0 && up < 0.6 ? max(f.over, min(up, 0.34)) : f.over * DIE.r16; n[1] += f.over;
+      } else f.over = 0;
     }
     this.weight[0] = this.feet[0].down ? 0.5 : 0; this.weight[1] = this.feet[1].down ? 0.5 : 0;
     this.sit *= DIE.r10;
