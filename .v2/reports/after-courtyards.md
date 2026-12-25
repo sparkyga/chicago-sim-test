@@ -32,7 +32,7 @@ Only 146 of the 914 have a court. The others are corner houses, six-flats side b
 
 ## Checks
 
-On commit 66dc49c7, merged with the common branch at 760bbfeb (cars, winter, shops): `tsc` clean, `stoops` 5/5, `yards` 7/7, `fronts` 9/9, `visit` 12/12, `papers` 33/33, `steps` 122/122, `book` 8/8. One merge earlier (6967f7d2): `free` 12/12, `passersby` 17/17. Two merges earlier (48e585a9): `houses` 4/4; it runs again on the last state.
+On commit 66dc49c7, merged with the common branch at 760bbfeb (cars, winter, shops): `tsc` clean, `stoops` 5/5, `yards` 7/7, `fronts` 9/9, `visit` 12/12, `papers` 33/33, `steps` 122/122, `book` 8/8. One merge earlier (6967f7d2): `free` 12/12, `passersby` 17/17. `houses` 4/4 on 66dc49c7 as well.
 - `walk` is 8/9: at 3035 north on Southport Avenue a third front stands out farther than the route says. The common branch at 7df39ed7 has the same red line without this work.
 
 The numbers below are from 6967f7d2 against the common branch at 7df39ed7.
