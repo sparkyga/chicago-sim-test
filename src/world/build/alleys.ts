@@ -1,5 +1,7 @@
 import type { Pack } from '../format';
+import { C } from '../classes';
 import type { HeightGrid } from './ground';
+import type { Buf } from './mesh';
 import type { Shape } from './shape';
 
 /** The poles of the alleys with their wires: where they stand says alleys.bin (pipeline/build_alleys.py), what hangs on them this file. A pole is a piece of street furniture
@@ -12,6 +14,9 @@ export const WIRE = [17, 18] as const;
 const WOOD = [0x75685b, 0x6a5b4d, 0x80756a, 0x5f5145], TIN = [0x9ba0a1, 0x8b9294, 0xa9aba6], IRON = 0x565a5c, REACH = 48;
 /** Where the lamp on a pole hangs: height, and how far out. */
 export const ALLEY_LAMP = [7.3, 1.5] as const;
+
+/** Three lists of faces: only for a block far away, for always, and only for one close by. A shape draws into the one that is its `idx`. */
+export interface Layers { far: Buf<Uint32Array>; main: Buf<Uint32Array>; near: Buf<Uint32Array> }
 
 /** Poles in the metres of whoever asks. `id` counts through the whole map. */
 export interface Poles { n: number; id: Int32Array; x: Float64Array; y: Float64Array; z: Float64Array; a: Float64Array; f: Uint8Array; at: Map<number, number>; more: [number, number][]; /** In the numbers of the street furniture: which one this is. */ who: Map<number, number> }
@@ -53,12 +58,14 @@ export function span(P: Poles, i: number, j: number): Wire[] {
 /** A point of a wire, `t` from 0 to 1. */
 export const along = (w: Wire, t: number): V3 => [w.a[0] + (w.b[0] - w.a[0]) * t, w.a[1] + (w.b[1] - w.a[1]) * t - 4 * w.sag * t * (1 - t), w.a[2] + (w.b[2] - w.a[2]) * t];
 
-function draw(S: Shape, w: Wire, n: number) {
+/** `far` gets it with half as many bends. */
+function draw(S: Shape, w: Wire, n: number, far?: Buf<Uint32Array>, t0 = 0, t1 = 1) {
   let k = 0;
   for (let i = 0; i <= n; i++) {
-    const p = along(w, i / n), q = along(w, Math.max(0, i - 1) / n), s = along(w, Math.min(n, i + 1) / n), dx = s[0] - q[0], dy = s[1] - q[1], dz = s[2] - q[2], l = Math.hypot(dx, dy, dz) / (w.r * 25);
+    const at = (k: number) => along(w, t0 + ((t1 - t0) * k) / n), p = at(i), q = at(Math.max(0, i - 1)), s = at(Math.min(n, i + 1)), dx = s[0] - q[0], dy = s[1] - q[1], dz = s[2] - q[2], l = Math.hypot(dx, dy, dz) / (w.r * 25);
     k = S.put(p[0], p[1], p[2], dx / l, dy / l, dz / l, w.c, WIRE[0]); S.put(p[0], p[1], p[2], dx / l, dy / l, dz / l, w.c, WIRE[1]);
     if (i) S.idx.push(k - 2, k - 1, k + 1, k - 2, k + 1, k);
+    if (far && i && !(i % 2)) far.push(k - 4, k - 3, k + 1, k - 4, k + 1, k);
   }
 }
 
@@ -75,22 +82,23 @@ export function plantPoles(a: Record<string, any>, p: Pack, x0: number, z0: numb
 }
 
 /** One pole in the frame of the furniture: its arm along local x, out over the alley. */
-export function drawPole(S: Shape, f: number, id: number) {
+export function drawPole(S: Shape, f: number, id: number, L: Layers) {
   const h = tall(id), wood = WOOD[Math.floor(rnd(id * 7) * 4)], tin = TIN[Math.floor(rnd(id * 5) * 3)];
   S.cyl(0, 0, 0, h, 0.165, 0.105, 6, wood, 0, false);
-  S.quad([-0.09, h, 0.06], [0.09, h, 0.06], [0.09, h, -0.06], [-0.09, h, -0.06], wood);
   if (!(f & HAS.BARE)) {
     const wide = f & HAS.WIDE, u0 = wide ? -1.25 : -0.22, u1 = wide ? 1.25 : 1.98, y = h - 0.32;
-    S.box((u0 + u1) / 2, y, 0.13, u1 - u0, 0.12, 0.09, wood, 0, wide ? '' : 'k');
+    S.box((u0 + u1) / 2, y, 0.13, u1 - u0, 0.12, 0.09, wood, 0, 'fk'); S.idx = L.near; S.quad([u1, y - 0.06, 0.175], [u1, y - 0.06, 0.085], [u1, y + 0.06, 0.085], [u1, y + 0.06, 0.175], wood); if (wide) S.quad([u0, y - 0.06, 0.085], [u0, y - 0.06, 0.175], [u0, y + 0.06, 0.175], [u0, y + 0.06, 0.085], wood);
     for (const s of wide ? [-1, 1] : [1]) S.beam([0, y - 0.72, 0.13], [s * (wide ? 0.7 : 1.05), y - 0.05, 0.13], 0.045, wide ? IRON : wood);
   }
-  for (const [x, y] of pins(f)) S.cyl(x, x > 0.1 || x < -0.1 ? 0.13 : 0, h + y - (y > 0 ? 0.24 : 0.17), h + y + 0.02, 0.05, 0.03, 4, 0x8f8a80, 0, false);
+  S.idx = L.near;
+  S.quad([-0.09, h, 0.06], [0.09, h, 0.06], [0.09, h, -0.06], [-0.09, h, -0.06], wood);
+  for (const [x, y] of pins(f)) S.cyl(x, x > 0.1 || x < -0.1 ? 0.13 : 0, h + y - (y > 0 ? 0.24 : 0.17), h + y + 0.02, 0.05, 0.03, 3, 0x8f8a80, 0, false);
   // What holds the cables, and the pipe in which some of them come up out of the ground.
-  S.box(0.15, h - 3.2, 0, 0.1, 0.22, 0.12, 0x8b9090, 0, 'kb'); S.box(0, h - 4.5, 0, 0.36, 0.1, 0.1, IRON, 0, 'b');
+  S.box(0.15, h - 3.2, 0, 0.1, 0.22, 0.12, 0x8b9090, 0, 'kbt'); S.box(0, h - 4.5, 0, 0.36, 0.1, 0.1, IRON, 0, 'fk');
   if (rnd(id * 11) < 0.3) S.box(-0.02, 2.3, 0.19, 0.09, 4.6, 0.07, 0x9aa09f, 0, 'bl');
   if (f & HAS.CAN) {
-    S.cyl(0.47, 0, h - 2.55, h - 1.65, 0.25, 0.25, 8, tin); S.cyl(0.47, 0, h - 1.65, h - 1.6, 0.27, 0.2, 8, tin, 0, true);
-    for (const z of [-0.1, 0.1]) S.cyl(0.47, z, h - 1.6, h - 1.36, 0.035, 0.03, 4, 0x6d5a4c, 0, false);
+    S.idx = L.main; S.cyl(0.47, 0, h - 2.55, h - 1.65, 0.25, 0.25, 7, tin, 0, false); S.idx = L.near; S.cyl(0.47, 0, h - 1.65, h - 1.6, 0.27, 0.2, 7, tin);
+    for (const z of [-0.1, 0.1]) S.cyl(0.47, z, h - 1.6, h - 1.36, 0.035, 0.03, 3, 0x6d5a4c, 0, false);
     for (const y of [h - 1.85, h - 2.35]) S.box(0.17, y, 0, 0.16, 0.07, 0.16, IRON, 0, 'fk');
     draw(S, { a: [0.47, h - 1.38, 0.1], b: [f & HAS.BARE ? 0 : 1.05, h - 0.1, f & HAS.BARE ? 0 : 0.13], sag: 0.12, r: 0.008, c: 0x3b3e40 }, 2);
     draw(S, { a: [0.6, h - 2.2, 0.2], b: [0.17, h - 3.15, 0.05], sag: 0.25, r: 0.014, c: 0x232527 }, 3);
@@ -98,12 +106,14 @@ export function drawPole(S: Shape, f: number, id: number) {
   if (f & HAS.LIGHT) {
     const [y, r] = ALLEY_LAMP;
     S.beam([0.1, y - 0.35, 0], [r - 0.2, y + 0.04, 0], 0.055, 0x8b8f8d);
-    S.box(r, y, 0, 0.62, 0.1, 0.26, 0x8b8f8d, 0, 'b'); S.quad([r - 0.28, y - 0.051, -0.11], [r + 0.28, y - 0.051, -0.11], [r + 0.28, y - 0.051, 0.11], [r - 0.28, y - 0.051, 0.11], 0xfff2d8, 1);
+    S.idx = L.main; S.box(r, y, 0, 0.62, 0.1, 0.26, 0x8b8f8d, 0, 'b'); S.quad([r - 0.28, y - 0.051, -0.11], [r + 0.28, y - 0.051, -0.11], [r + 0.28, y - 0.051, 0.11], [r - 0.28, y - 0.051, 0.11], 0xfff2d8, 1);
   }
+  S.idx = L.near;
   if (f & HAS.DRAIN) {
     const y = 0.015, s = 0.3, x = 2.05; S.quad([x - s, y, s], [x + s, y, s], [x + s, y, -s], [x - s, y, -s], 0x5f6263);
     for (let k = -2; k < 3; k++) S.quad([x - s * 0.8, y + 0.006, k * 0.1 + 0.03], [x + s * 0.8, y + 0.006, k * 0.1 + 0.03], [x + s * 0.8, y + 0.006, k * 0.1 - 0.03], [x - s * 0.8, y + 0.006, k * 0.1 - 0.03], 0x17191a);
   }
+  S.idx = L.main;
 }
 
 /** The poles and wires of the whole map, for whoever sits on them, flies round them or needs the light they give. In world metres. */
@@ -124,16 +134,81 @@ export class Lines {
 /** Styles of houses that get a wire of their own: see STYLE in classes. */
 const FED = new Set([1, 2, 3, 4, 5, 6]);
 
+/** Strokes of the letters on the signs: from and to, 0 to 1 to the right and up. */
+const ABC: Record<string, number[][]> = {
+  N: [[0, 0, 0, 1], [0, 1, 1, 0], [1, 0, 1, 1]], O: [[0, 0, 0, 1], [0, 1, 1, 1], [1, 1, 1, 0], [1, 0, 0, 0]], P: [[0, 0, 0, 1], [0, 1, 1, 1], [1, 1, 1, 0.5], [1, 0.5, 0, 0.5]], A: [[0, 0, 0.5, 1], [0.5, 1, 1, 0], [0.22, 0.38, 0.78, 0.38]],
+  R: [[0, 0, 0, 1], [0, 1, 1, 1], [1, 1, 1, 0.5], [1, 0.5, 0, 0.5], [0.4, 0.5, 1, 0]], K: [[0, 0, 0, 1], [0, 0.42, 1, 1], [0.32, 0.6, 1, 0]], I: [[0.5, 0, 0.5, 1]], G: [[1, 1, 0, 1], [0, 1, 0, 0], [0, 0, 1, 0], [1, 0, 1, 0.48], [1, 0.48, 0.55, 0.48]],
+};
+/** A word on a wall that faces local +x, its middle at y and to the right of the middle by `u`. */
+function letter(S: Shape, x: number, y: number, u: number, word: string, h: number, w: number, t: number, c: number) {
+  [...word].forEach((l, i) => { for (const [a, b, d, e] of ABC[l]) {
+    const at = u + (i - (word.length - 1) / 2) * w * 1.45 - w / 2, p = [at + a * w, y + (b - 0.5) * h], q = [at + d * w, y + (e - 0.5) * h], m = Math.hypot(q[0] - p[0], q[1] - p[1]), n = [(-(q[1] - p[1]) / m) * t, ((q[0] - p[0]) / m) * t], k = [((q[0] - p[0]) / m) * t * 0.9, ((q[1] - p[1]) / m) * t * 0.9];
+    S.quad([x, p[1] - k[1] - n[1], -(p[0] - k[0] - n[0])], [x, q[1] + k[1] - n[1], -(q[0] + k[0] - n[0])], [x, q[1] + k[1] + n[1], -(q[0] + k[0] + n[0])], [x, p[1] - k[1] + n[1], -(p[0] - k[0] + n[0])], c);
+  } });
+}
+
+/** What hangs and stands at the garages, on some of them: a sign on the door, a hoop over it, a chair beside it, a ladder on the side. And the pipes that bring the rain down behind the houses. Seen only from close by. */
+export function dressBacks(a: Pack['a'], size: number, S: Shape, H: HeightGrid, posts: number[], L: Layers) {
+  const { bstyle, bflag, bp0, pr0, rv0, vxy, vf, pz1, bgmed, bseed, proof } = a, cls = a.cls as Uint8Array | undefined, c = size / 2; if (!bstyle || !cls) return;
+  const kind = (x: number, z: number) => (x < 0 || z < 0 || x >= size || z >= size ? 0 : cls[Math.floor(z * 2) * 512 + Math.floor(x * 2)]);
+  S.idx = L.near;
+  for (let b = 0; b < bstyle.length; b++) {
+    if (bflag[b] & 20 || bstyle[b] && !FED.has(bstyle[b])) continue; // hand-made, or it carries something hand-made
+    const s = rv0[pr0[bp0[b]]], e = rv0[pr0[bp0[b]] + 1], top = pz1[bp0[b]] * 0.01, g = bgmed[b] * 0.01, turn = (() => { let q = 0; for (let i = s, j = e - 1; i < e; j = i++) q += vxy[j * 2] * vxy[i * 2 + 1] - vxy[i * 2] * vxy[j * 2 + 1]; return Math.sign(q); })();
+    let spent = false;
+    for (let i = s; i < e; i++) {
+      const j = i + 1 < e ? i + 1 : s, f = vf[i], ax = c + vxy[i * 2] * 0.01, az = c + vxy[i * 2 + 1] * 0.01, dx = c + vxy[j * 2] * 0.01 - ax, dz = c + vxy[j * 2 + 1] * 0.01 - az, l = Math.hypot(dx, dz), ux = dx / l, uz = dz / l, nx = uz * turn, nz = -ux * turn, w = Math.atan2(-nz, nx), dice = rnd(bseed[b] * 13 + (i - s));
+      if (l < 2.6 || f & 8) continue; // 8: another module has hung something here
+      const at = (t: number, out = 0): [number, number] => [ax + ux * t + nx * out, az + uz * t + nz * out];
+      if (bstyle[b]) {
+        if ((f & 3) !== 3 || spent || proof[bp0[b]] >= 0 || top - g < 4.5) continue;
+        const [x, z] = at(dice < 0.5 ? 0.24 : l - 0.24, 0.05), y = H.at(x, z), h = top - 0.35 - y; if (kind(...at(l / 2, 0.6)) === C.BUILDING) continue;
+        spent = true; S.at(x, y, z, w).box(0, h / 2 + 0.1, 0, 0.08, h, 0.09, [0xd9d5cb, 0x6b5a4a, 0x8b9090, 0x4a4c4e][bseed[b] % 4], 0, 'tbk'); S.box(0, h + 0.12, 0, 0.18, 0.2, 0.26, 0x8b9090, 0, 'bk');
+        continue;
+      }
+      const [mx, mz] = at(l / 2), y = H.at(mx, mz) + 0.12, high = top - y;
+      if ((f & 3) > 1 && l > 3.2 && [1.2, 2.2, 3.2].some((o) => kind(...at(l / 2, o)) === C.ALLEY)) {
+        const m = l > 9 ? Math.floor(l / 5.4) : 1, half = Math.min(l / m / 2 - 0.35, l > 5.2 ? 2.45 : 1.4), first = at(l / m / 2, 0.025);
+        if (dice < 0.17) {
+          S.at(first[0], y, first[1], w); S.quad([0, 1.22, 0.2], [0, 1.22, -0.2], [0, 1.72, -0.2], [0, 1.72, 0.2], 0xf1efe8); S.quad([0.002, 1.25, 0.17], [0.002, 1.25, -0.17], [0.002, 1.27, -0.17], [0.002, 1.27, 0.17], 0xb3261e);
+          letter(S, 0.004, 1.59, 0, 'NO', 0.13, 0.085, 0.012, 0xb3261e); letter(S, 0.004, 1.39, 0, 'PARKING', 0.075, 0.034, 0.005, 0xb3261e);
+        } else if (dice < 0.21 && high > 2.7) { // the rim hangs at ten feet, whatever the garage is like
+          S.at(first[0], y, first[1], w); S.box(0.1, 3.42, 0, 0.04, 0.82, 1.2, 0xe9e6de, 0, ''); S.box(0.03, Math.min(3.3, high - 0.25), 0, 0.12, 0.5, 0.12, 0x55595a, 0, 'k');
+          for (const [q, v, r, h] of [[0.24, 3.37, 0.018, 0.2], [-0.24, 3.37, 0.018, 0.2], [0, 3.56, 0.258, 0.018], [0, 3.18, 0.258, 0.018]]) S.quad([0.123, v - h, q + r], [0.123, v - h, q - r], [0.123, v + h, q - r], [0.123, v + h, q + r], 0xb3372b); // the square to aim at
+          const R = 0.225, P = (k: number, r: number, v: number) => [0.36 + Math.cos((k / 8) * 6.28319) * r, v, Math.sin((k / 8) * 6.28319) * r];
+          for (let k = 0; k < 8; k++) { S.quad(P(k, R, 3.03), P(k + 1, R, 3.03), P(k + 1, R, 3.06), P(k, R, 3.06), 0xd9542b, 0, true); if (dice < 0.2) S.quad(P(k, 0.13, 2.68), P(k + 0.12, 0.13, 2.68), P(k + 1, R, 3.03), P(k + 0.88, R, 3.03), 0xe4e1d8, 0, true); }
+          S.box(0.13, 3.045, 0, 0.06, 0.05, 0.16, 0xd9542b, 0, 'k');
+        }
+        const side = l / m / 2 - half;
+        if (rnd(bseed[b] * 17 + 5) < 0.09 && side > 0.62) { // somebody sits here in summer, and in January the chair keeps a parking spot
+          const [x, z] = at(l / m / 2 + half + side / 2, 0.42), p = [0x3f7a4c, 0xe9e6de, 0x2f5f86, 0x8b9090][bseed[b] % 4]; S.at(x, y, z, w + (dice - 0.5) * 0.8);
+          S.box(0, 0.43, 0, 0.44, 0.04, 0.44, p); S.box(-0.21, 0.7, 0, 0.03, 0.42, 0.44, p, 0, 'b'); for (const q of [-0.2, 0.2]) for (const o of [-0.2, 0.2]) S.box(q, 0.21, o, 0.035, 0.42, 0.035, 0x9aa09f, 0, 'tb');
+          posts.push(x, z, 0.24, y, y + 0.9);
+        }
+      } else if ((f & 3) === 1 && l > 4.6 && dice < 0.06 && high > 2.2 && kind(...at(l / 2, 0.9)) !== C.BUILDING) { // a ladder on two hooks
+        const [x, z] = at(l / 2, 0.07); S.at(x, y, z, w); for (const v of [1.3, 1.68]) S.box(0, v, 0, 0.05, 0.07, 3.4, 0xb9bdc0, 0, 'k'); for (let k = -5; k < 6; k++) S.quad([0.01, 1.33, k * 0.3 + 0.018], [0.01, 1.33, k * 0.3 - 0.018], [0.01, 1.66, k * 0.3 - 0.018], [0.01, 1.66, k * 0.3 + 0.018], 0x9aa0a2);
+      }
+    }
+  }
+  S.idx = L.main;
+}
+
 /** The wires of a chunk: from pole to pole, and from every house to the nearest one. */
-export function hangWires(a: Pack['a'], size: number, S: Shape, H: HeightGrid) {
+export function hangWires(a: Pack['a'], size: number, S: Shape, H: HeightGrid, L: Layers) {
   const P = (a as unknown as { poles?: Poles }).poles; if (!P) return;
   // Some have been cleared away since. Of those of the neighbours nobody knows it here; the pipeline keeps them off such places.
   const key = (x: number, z: number) => Math.round(x * 4) * 4096 + Math.round(z * 4), left = new Set<number>(), up = new Uint8Array(P.n), own = new Uint8Array(P.n);
   for (let i = 0; i < a.px.length; i++) if (a.pt[i] === POLE) left.add(key((a.px[i] / 65535) * size, (a.py[i] / 65535) * size));
   for (let i = 0; i < P.n; i++) { own[i] = P.x[i] >= 0 && P.z[i] >= 0 && P.x[i] < size && P.z[i] < size ? 1 : 0; up[i] = !own[i] || left.has(key(P.x[i], P.z[i])) ? 1 : 0; }
-  S.at(0, 0, 0);
-  for (const [i, j] of P.more) if (own[i] && up[i] && up[j]) { const l = Math.hypot(P.x[j] - P.x[i], P.z[j] - P.z[i]); for (const w of span(P, i, j)) draw(S, w, l > 24 ? 4 : 2); }
-  if (!a.bstyle) return;
+  S.at(0, 0, 0); S.idx = L.near;
+  for (const [i, j] of P.more) if (up[i] && up[j]) {
+    const l = Math.hypot(P.x[j] - P.x[i], P.z[j] - P.z[i]);
+    span(P, i, j).forEach((w, k) => { // as far as the edge of the chunk: the rest is drawn by the next one, and a block out of sight stays out of the picture
+      let lo = 0, hi = 1; for (const e of [0, 2]) { const d = w.b[e] - w.a[e]; if (Math.abs(d) < 1e-6) { if (w.a[e] < 0 || w.a[e] >= size) hi = -1; continue; } const s = -w.a[e] / d, t = (size - w.a[e]) / d; lo = Math.max(lo, Math.min(s, t)); hi = Math.min(hi, Math.max(s, t)); }
+      if (hi - lo > 1e-3) draw(S, w, l * (hi - lo) > 24 ? 4 : 2, w.r > 0.015 || !k ? L.far : undefined, lo, hi);
+    });
+  }
+  S.idx = L.main; if (!a.bstyle) return; S.idx = L.near;
   const { bstyle, bflag, bp0, pr0, rv0, vxy, pz1, bgmed, bseed } = a, c = size / 2, busy = new Uint8Array(P.n), rings: { r: Float64Array; box: number[]; top: number }[] = [];
   const ring = (b: number) => (rings[b] ??= (() => { const s = rv0[pr0[bp0[b]]], e = rv0[pr0[bp0[b]] + 1], r = Float64Array.from({ length: (e - s) * 2 }, (_, i) => c + vxy[s * 2 + i] * 0.01); let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9; for (let i = 0; i < r.length; i += 2) { x0 = Math.min(x0, r[i]); x1 = Math.max(x1, r[i]); z0 = Math.min(z0, r[i + 1]); z1 = Math.max(z1, r[i + 1]); } return { r, box: [x0, z0, x1, z1], top: pz1[bp0[b]] * 0.01 }; })());
   const within = (r: Float64Array, x: number, z: number) => { let o = false; for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) if (r[i + 1] > z !== r[j + 1] > z && x < ((r[j] - r[i]) * (z - r[i + 1])) / (r[j + 1] - r[i + 1]) + r[i]) o = !o; return o; };
@@ -158,4 +233,5 @@ export function hangWires(a: Pack['a'], size: number, S: Shape, H: HeightGrid) {
     if (!free) continue;
     busy[who]++; draw(S, w, best > 14 ? 3 : 2);
   }
+  S.idx = L.main;
 }

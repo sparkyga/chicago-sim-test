@@ -46,6 +46,8 @@ export interface Chunk {
   has: number;
   /** Street furniture, rails and railings: hidden far away, and without shadows at a middle distance. */
   props: THREE.Mesh | null;
+  /** How many numbers of its index are only for afar, how many only for close by, and all of them. */
+  layers: { far: number; near: number; all: number };
   /** Walls and roofs, and how much of their index is left once cornices, crests and awnings are too far away to see. */
   walls: { g: THREE.BufferGeometry; mesh: THREE.Mesh; shell: number; all: number } | null;
   /** One matrix per tree, column-major, in chunk metres. `onChunk` callbacks may still change them. Species: `world.grove.kinds(world.key(i, j))`. */
@@ -318,7 +320,12 @@ export class World {
       const d = this.dist(c.i, c.j);
       if (d > out) { this.detach(k); continue; }
       if (c.walls) c.walls.g.setDrawRange(0, !this.high && d < (this.lite ? 90 : 240) ? c.walls.all : c.walls.shell);
-      if (c.props) { c.props.visible = !this.high && d < (this.lite ? 260 : 520); c.props.castShadow = d < (this.lite ? 30 : 90); }
+      if (c.props) {
+        const { far, near, all } = c.layers, G = c.props.geometry, close = d < (this.lite ? 90 : 190);
+        if (G.index!.count === all) { if (close) G.setDrawRange(far, all - far); else G.setDrawRange(0, all - near); } // somebody who took faces out of it gets all that is left
+        else G.setDrawRange(0, Infinity);
+        c.props.visible = !this.high && d < (this.lite ? 260 : 520); c.props.castShadow = d < (this.lite ? 30 : 90);
+      }
     }
     U.uThin.value = this.lite ? 1.25 : 1;
     this.cars.set(this.lite ? LITE.cars : FULL.cars, 1); this.cars.update(x, z);
@@ -565,7 +572,7 @@ export class World {
     this.collision.add(solids);
     const float = this.afloat(x0, z0);
     const c: Chunk = {
-      own: { walls: r.facades?.own ?? null, houses: r.props.houses, items: r.props.items }, i, j, x0, z0, group, solids, has: want, props, walls, trees: r.trees.m, raw: r.keep, buildings: r.keep.bstyle?.length ?? 0,
+      own: { walls: r.facades?.own ?? null, houses: r.props.houses, items: r.props.items }, i, j, x0, z0, group, solids, has: want, props, layers: { far: r.props.far, near: r.props.near, all: r.props.idx.length }, walls, trees: r.trees.m, raw: r.keep, buildings: r.keep.bstyle?.length ?? 0,
       cls: (r.keep.cls as Uint8Array) ?? null, pl: (r.keep.pl as Int16Array) ?? null,
       doors: r.doors, H: new HeightGrid(r.keep.hgt as Int16Array), level: float.length ? docked(float) : null, decks: r.decks && new DeckGrid(r.decks, x0, z0),
     };

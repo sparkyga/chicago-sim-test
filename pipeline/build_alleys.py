@@ -213,11 +213,15 @@ for number, L in enumerate(lines):
         out = G != K.ALLEY
         edge = median_filter(np.where(out.any(0), D[out.argmax(0)], 9.0), 9, mode="nearest")
         p = q + n * np.maximum(edge - 0.3, 1.3)[:, None]
+        near_i, near_d = ring_tree.query_nearest(shapely.points(p), max_distance=0.36, return_distance=True, all_matches=False)
+        push = np.zeros(len(p))
+        push[near_i[0]] = 0.36 - near_d  # a hand's breadth off every wall
+        p = p - n * push[:, None]
         pts = shapely.points(p)
         beyond, behind = cls[cell(q + n * (edge + 0.5)[:, None])], cls[cell(q + n * (edge + 1.4)[:, None])]
         ok = base & (edge > 1.55) & (edge < 4.3) & (cls[cell(q)] == K.ALLEY) & OPEN[beyond] & OPEN[behind] & ~house[cell(p)] & ~house[cell(p + n * -0.25)] & ~hands[tuple(v // 2 for v in cell(p))]
         w = np.flatnonzero(ok)
-        for tree, d in ((door_tree, 0.45), (walk_tree, 1.6), (thing_tree, 0.9), (spots, 4.0), (kept, 0.3), (bad, 1.4), (road_tree, 7.5), (main_tree, 14.0)):
+        for tree, d in ((ring_tree, 0.31), (door_tree, 0.45), (walk_tree, 1.6), (thing_tree, 0.9), (spots, 4.0), (kept, 0.3), (bad, 1.4), (road_tree, 7.5), (main_tree, 14.0)):
             if len(w):
                 ok[w] &= far(tree, pts[w], d)
                 w = np.flatnonzero(ok)
