@@ -12,12 +12,13 @@ export function part<M, T>(load: () => Promise<M>, pick: (m: M) => T): Part<T> {
   let busy: Promise<T> | null = null, fails = 0;
   const one = async () => {
     for (let i = 1; ; i++) try {
-      // Some browsers remember for as long as the page is open that a file did not arrive. Under another address they ask again.
-      const at = fails ? /import\(\s*[`'"]([^`'"]+)/.exec(String(load))?.[1] : null, it = pick(at ? await import(/* @vite-ignore */ `${new URL(at, import.meta.url).href}?${fails}`) : await load());
+      // Some browsers remember for as long as the page is open that a file did not arrive. Under another address they ask again. What the build has made of `load` says where the file is, and under which name it has put what is in it.
+      const at = i > 2 ? /import\(\s*[`'"]([^`'"]+)[`'"]\s*\)(?:\.then\(\(?(\w+)\)?\s*=>\s*\2\.(\w+)\))?/.exec(String(load)) : null, m = at ? await import(/* @vite-ignore */ `${new URL(at[1], import.meta.url).href}?${++fails}`) : await load(), it = pick(at?.[3] ? m[at[3]] : m);
       if (it === undefined) throw new Error('A part of the program is not what it should be');
       return it;
     } catch (e) {
-      fails++; if (i >= 3) throw new Error('A part of the program did not arrive', { cause: e });
+      if (globalThis.navigator?.onLine === false) { i--; await Promise.race([pause(4000), new Promise((go) => { addEventListener('online', go, { once: true }); })]); continue; } // no connection at all: as in get.ts
+      if (i >= 4) throw new Error('A part of the program did not arrive', { cause: e });
       await pause(500 * 2 ** i);
     }
   };
