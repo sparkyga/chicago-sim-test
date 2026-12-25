@@ -114,7 +114,7 @@ export function studentCenter(k: Kit) {
 /** A car parked on ground of its own, world x and z. It goes into the shell of the group, so it costs no draw call. */
 function parked(k: Kit, type: number, x: number, z: number, a: number, paint: number) {
   const g = bodyMesh(type), P = g.pos, N = g.nrm, C = g.col, p = k.at(x, z, a), S = p.draw, v = S.v, half = CARS[type][0] / 2;
-  for (let i = 0; i < P.length / 3; i++) { const c = (C[i * 4] << 16) | (C[i * 4 + 1] << 8) | C[i * 4 + 2], code = C[i * 4 + 3], roof = code === CODE.SIGN; S.put(P[i * 3], roof ? 1 : P[i * 3 + 1], P[i * 3 + 2], N[i * 4] / 127, N[i * 4 + 1] / 127, N[i * 4 + 2] / 127, code === CODE.PAINT ? paint : c, code === CODE.PAINT ? M.GLOSS : code === CODE.GLASS ? M.GLASS : 0); }
+  for (let i = 0; i < P.length / 3; i++) { const c = (C[i * 4] << 16) | (C[i * 4 + 1] << 8) | C[i * 4 + 2], code = C[i * 4 + 3], roof = code === CODE.SIGN; S.put(P[i * 3], roof ? 1 : P[i * 3 + 1], P[i * 3 + 2], N[i * 4] / 127, N[i * 4 + 1] / 127, N[i * 4 + 2] / 127, code >= CODE.CAP ? paint : c, code >= CODE.CAP ? M.GLOSS : code === CODE.GLASS || code === CODE.SLAB ? M.GLASS : 0); }
   for (const i of g.idx) S.idx.push(v + i);
   p.bump(-half, half, -0.94, 0.94, 0, 1.5);
 }

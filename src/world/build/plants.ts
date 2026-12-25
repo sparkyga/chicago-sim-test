@@ -1,5 +1,5 @@
 import type { Pack } from '../format';
-import { carOf, PAINT } from '../palette';
+import { carOf, FADED, OLD, PAINT } from '../palette';
 import { STOOP } from '../collision';
 import type { HeightGrid } from './ground';
 import type { Posts } from './props';
@@ -47,13 +47,13 @@ export function buildCars(p: Pack, size: number, H: HeightGrid): { set: Instance
   const { cx, cy, ca, cv } = p.a, all = cx ? cx.length : 0, q = size / 65535, m = new Float32Array(all * 16), k = new Float32Array(all * 3), box = new Float32Array(all * 5);
   let n = 0;
   for (let i = 0; i < all; i++) {
-    const x = cx[i] * q, z = cy[i] * q, a = (ca[i] / 256) * Math.PI * 2, c = Math.cos(a), s = Math.sin(a), y = H.at(x, z), t = carOf(cv[i]);
+    const x = cx[i] * q, z = cy[i] * q, a = (ca[i] / 256) * Math.PI * 2, c = Math.cos(a), s = Math.sin(a), y = H.at(x, z), t = carOf(cv[i], i);
     // Tilted along the street and across it, so that the wheels stand on a slope.
     const g = (H.at(x + c * 1.4, z - s * 1.4) - H.at(x - c * 1.4, z + s * 1.4)) / 2.8, e = (H.at(x + s * 0.8, z + c * 0.8) - H.at(x - s * 0.8, z - c * 0.8)) / 1.6, r = Math.max(-0.12, Math.min(0.12, e));
     // Nobody parks on the bank of a railroad or a bridge, or half over the edge of one.
     if (Math.hypot(g, e) > STEEP || [-1, 1].some((u) => [-0.7, 0.7].some((v) => Math.abs(H.at(x + c * 1.6 * u + s * v, z - s * 1.6 * u + c * v) - y - g * 1.6 * u - r * v) > 0.35))) continue;
     m.set([c, g, -s, 0, -g * c - r * s, 1, g * s - r * c, 0, s, r, c, 0, x, y, z, 1], n * 16);
-    const h = PAINT[(cv[i] * 37 + i * 11) % PAINT.length], w = t === 5 && cv[i] & 1 ? 0xe9e8e4 : h; // delivery vans are mostly white
+    const l = OLD(t) ? FADED : PAINT, h = l[(cv[i] * 37 + i * 11) % l.length], w = t === 5 && i % 4 ? 0xe9e8e4 : h; // delivery vans are mostly white
     k.set([srgb((w >> 16) & 255) + t * 2, srgb((w >> 8) & 255), srgb(w & 255)], n * 3);
     box.set([x, z, a, y, t], n * 5);
     n++;

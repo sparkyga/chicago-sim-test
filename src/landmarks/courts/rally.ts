@@ -91,6 +91,8 @@ export class Path {
   /** It has fallen over the edge. */
   gone = false;
   private floor: number[] = [];
+  /** When there is nothing more to wait for: it is down at the level of the floor beyond the edge, or has rolled for a while after the last arc on record. */
+  private last = 0;
   private ax: number; private az: number;
 
   /** `spin` changes what the first bounce leaves of the speeds. */
@@ -108,11 +110,12 @@ export class Path {
       if (what === 'net') { this.net = end; l = { t: end, x: -sign(ux) * 0.05, y: q.y, z: q.z, vx: -ux * 0.045, vy: min(0, uy) * 0.2, vz: uz * 0.15, why: what }; continue; } // caught by the net: it drops at its foot
       if (what === 'fence') { const b = wall < 2; l = { t: end, x: b ? F![wall] - sign(ux) * 0.03 : q.x, y: q.y, z: b ? q.z : F![wall] - sign(uz) * 0.03, vx: ux * (b ? -0.2 : 0.5), vy: uy * 0.5, vz: uz * (b ? 0.5 : -0.2), why: what }; continue; }
       const E = A.edge;
-      if (E && (q.x < E[0] || q.x > E[1] || q.z < E[2] || q.z > E[3])) { this.gone = true; break; }
+      if (E && (q.x < E[0] || q.x > E[1] || q.z < E[2] || q.z > E[3])) { this.gone = true; this.last = end; break; }
       const first = !this.floor.length;
       this.floor.push(end);
       l = { t: end, x: q.x, y: K.r, z: q.z, vx: ux * (first ? spin.on ?? K.on : K.on), vy: -uy * (first ? spin.up ?? K.up : K.up), vz: uz * (first ? spin.on ?? K.on : K.on), why: what };
     }
+    if (!this.gone) this.last = l.t + 2;
   }
 
   /** When an arc is at this x, or at this z, or -1. */
@@ -140,6 +143,8 @@ export class Path {
   speed(t: number) { let i = this.legs.length - 1; while (i > 0 && this.legs[i].t > t) i--; const l = this.legs[i], d = t - l.t; return hypot(l.vx, l.vy - G * d, l.vz); }
   /** The bounces: the first is 1. Infinity when there is none on record. */
   bounce(n: number) { return this.floor[n - 1] ?? Infinity; }
+  /** The same for whoever waits for it or counts up to it: a ball that has bounced once and gone over the edge of a roof never bounces again, and a loop up to that time never ends. */
+  lands(n: number) { return min(this.bounce(n), this.last); }
   /** First moment after `from` that the ball is at this x, or null. */
   when(x: number, from = -Infinity): number | null {
     for (let i = 0; i < this.legs.length; i++) {
@@ -493,7 +498,7 @@ export class Rally {
     if (this.phase !== 'live') this.go('live');
     this.path = new Path(this.t, a.x, a.y, a.z, v.vx, v.vy, v.vz, K, this.around, spin);
     this.seen = 0; this.turn = -by as 1 | -1; this.n++; this.tried = null;
-    const P = this.path, q = P.at(P.bounce(1)), points = this.mode === 'points', serve = points && this.n === 1;
+    const P = this.path, q = P.at(P.lands(1)), points = this.mode === 'points', serve = points && this.n === 1;
     this.fate = P.net !== null ? 'net' : !points ? '' : (serve ? sign(q.z) !== this.box || abs(q.z) > K.W + K.r || (K.id === 'pickle' ? abs(q.x) > K.L + K.r || abs(q.x) < K.S : abs(q.x) > K.S + K.r) : abs(q.z) > K.W + K.r || abs(q.x) > K.L + K.r) || sign(q.x) !== by ? 'out' : '';
     this.tell('hit', by, a.x, a.y, a.z, p.stroke?.q ?? 1, p.stroke ?? undefined);
     this.longest = max(this.longest, this.n); this.strokes++;
@@ -509,7 +514,7 @@ export class Rally {
 
   /** Where to run so that the ball comes to a good height beside the body, with the least hurry. */
   private think(p: Player, k: Skill): Plan {
-    const P = this.path!, K = this.K, f = p.face, t1 = P.bounce(1), t2 = P.bounce(2), q = LOOK, wary = min(1, this.drops / 3) * (this.mode === 'points' ? 1 : 0), know = p === this.far && P.net === null ? this.leans * sign(P.at(t1).z) : 0, from = this.t + max(0.06, k.react * (0.85 + 0.3 * this.rnd()) * (1 - 0.3 * wary) - this.K.odds.know * clamp(know / 3, -0.5, 1));
+    const P = this.path!, K = this.K, f = p.face, t1 = P.lands(1), t2 = P.lands(2), q = LOOK, wary = min(1, this.drops / 3) * (this.mode === 'points' ? 1 : 0), know = p === this.far && P.net === null ? this.leans * sign(P.at(t1).z) : 0, from = this.t + max(0.06, k.react * (0.85 + 0.3 * this.rnd()) * (1 - 0.3 * wary) - this.K.odds.know * clamp(know / 3, -0.5, 1));
     let best: Plan = { t: t2, x: p.x, y: 1, z: p.z, px: p.x, pz: p.z, back: false, volley: false, over: false, sx: 0, need: 9, can: false, from, soft: '' }, score = Infinity;
     if (P.net !== null) return best;
     const look = (t: number, volley: boolean) => {
@@ -724,14 +729,14 @@ export class Rally {
   private judge() {
     const P = this.path, K = this.K;
     if (!P) return;
-    const mine = this.turn === 1, t1 = P.bounce(1);
+    const mine = this.turn === 1, t1 = P.lands(1);
     if (P.net !== null && this.t >= P.net) { this.end(mine ? (this.mode === 'points' ? 'net' : 'mate') : 'net', this.turn); return; }
     if (this.fate === 'out' && this.t >= t1) {
       const q = P.at(t1), serve = this.n === 1, wide = abs(q.z) - K.W, long = abs(q.x) - (serve && K.id === 'tennis' ? K.S : K.L);
       this.tell('call', this.turn, q.x, 0, q.z, max(wide, long) * 100);
       this.end('out', this.turn); return;
     }
-    if (this.t < P.bounce(2) || (mine && this.near.stroke?.hit)) return;
+    if (this.t < P.lands(2) || (mine && this.near.stroke?.hit)) return;
     if (!mine) { this.end('wide', 1); return; }
     this.end(this.tried ?? 'missed', -1);
   }
