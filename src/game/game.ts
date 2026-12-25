@@ -67,6 +67,8 @@ import { Tutorial } from './tutorial';
 import { VEHICLES, type Def, type Vehicle } from './vehicles';
 
 const MPH = 2.23694, FT = 3.28084;
+/** For the turn of the figure when it gets hold of a wall. */
+const ASIDE = new THREE.Vector3(), UPWARD = new THREE.Vector3(0, 1, 0), ROUND = new THREE.Quaternion();
 /** XP for every kilometre covered. */
 const PER_KM = { foot: 25, wheels: 10, water: 10, air: 4, rail: 8 };
 
@@ -821,7 +823,9 @@ export class Game {
       this.faceYaw = v.yaw; return;
     }
     if (P.climb && !pack) {
-      this.faceYaw = Math.atan2(-P.climb.dir[0], -P.climb.dir[1]);
+      const to = Math.atan2(-P.climb.dir[0], -P.climb.dir[1]), off = Math.atan2(Math.sin(to - this.faceYaw), Math.cos(to - this.faceYaw));
+      if (Math.abs(off) > 0.02 && R.scale.x === 1) A.rebase(ASIDE.set(P.x, P.y, P.z), ROUND.setFromAxisAngle(UPWARD, to + Math.PI / 2)); // from the side the body turns to the wall while it takes hold, and not in one picture
+      this.faceYaw = to;
       R.position.set(P.x, P.y, P.z); R.rotation.set(0, this.faceYaw + Math.PI / 2, 0);
       A.update(dt, 'ride', 0, { pose: climbPose(P.climb, P.x, P.y, P.z), exact: true });
       return;
