@@ -126,7 +126,7 @@ const float AIRY[${KINDS}] = float[](${AIRY.map((v) => v.toFixed(2)).join()});\n
         if (dot(facet, V) < 0.0) facet = -facet;
         vec4 q = foliage2(at, vWN, lean);
         float g = smoothstep(0.30, 0.70, dot(q, vec4(0.20, 0.35, 0.35, 0.10))), l = dot(q, vec4(0.0, 0.25, 0.45, 0.30));
-        if (vKind < 1.5) { float air = AIRY[int(vSort + 0.5)] * smoothstep(200.0, 90.0, vAway); if (l < 0.28 + 0.62 * air) discard; } // gaps between the twigs
+        if (vKind < 1.5) { float air = AIRY[int(vSort + 0.5)] * smoothstep(200.0, 90.0, vAway) * mix(0.35, 1.0, smoothstep(5.0, 24.0, vAway)); if (l < 0.28 + 0.62 * air) discard; } // gaps between the twigs; close by, single leaves make them
         #ifdef RAG
         // Leaves break up the outline.
         if (vKind < 1.5) {
