@@ -47,6 +47,7 @@ Ten streets: 1,263 k triangles on average against 1,258 k, at most +1.5 % in a v
 - 1620 and 1624 N LaSalle: one climbed the flight along the wall, walked on through the railing at the end of its landing and fell. The railing holds now, at the end and toward the street, on all 297 of these flights. Gardens and fences leave the stretch beyond the foot free.
 - Another house right before a front door counts as no room, as a sidewalk does. Before, the height was chosen without seeing it.
 - Flights with risers over 25 cm: 66 (125 at the release), over 30 cm: 23. What is left stands on slopes and before three churches.
+- On commit 45a85c00, merged with the common branch of 16:01 UTC: `city` 6/6 (302 of 303 front steps climbed, none failed), `green` 12/12, `book` 5/5, `stoops` 5/5, `fronts` 9/9, `free` 12/12. One merge earlier with the same changes: `houses` 4/4, `visit` 12/12, `yards` 7/7, `papers` 33/33, `walk` 9/9. Ten streets 1,261 k triangles.
 
 ## For others
 
