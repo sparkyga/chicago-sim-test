@@ -28,6 +28,7 @@ export interface Dog {
   /** Belongs to somebody who always stands in the same place: their name, when they were last seen, and their hand. */ post?: { id: string; at: number; palm: (out: THREE.Vector3) => void };
 }
 
+const ROAD = new Set<number>([C.STREET, C.PAINT_WHITE, C.PAINT_YELLOW, C.PAINT_GREEN]);
 /** Who has a coat: the short-haired and the small ones first. */
 const WARM: Record<Breed, number> = { labrador: 0.15, shepherd: 0.04, beagle: 0.55, terrier: 0.7 };
 const level0 = (a: number, b: number) => Math.abs(a - b) < 1;
@@ -100,6 +101,8 @@ export class Dogs {
       const there = Math.hypot(tx - c.x, tz - c.z) < 0.3; if (there && !d.reads) { d.reads = 1e-6; d.left = 2.8 + 4.5 * Math.random(); } if (d.reads) d.reads += dt; if (d.reads || D > d.long * 0.6) who.heed = 0.3;
     }
     else if (d.mind === 'wait') { [tx, tz] = this.beside(d, 0.35, 0.48); follow = 0; face = d.stood > 3 && (now * 0.05) % 1 < 0.5 ? heading(p.x - c.x, p.z - c.z) + 0.5 * d.side : p.yaw; } else if (d.mind === 'greet') { const ax = s.x - p.x, az = s.z - p.z, a = Math.hypot(ax, az) || 1, l = clamp(a - 0.62, 0, d.long * 1.02); tx = p.x + (ax / a) * l; tz = p.z + (az / a) * l; follow = 0; face = heading(ux, uz); } else { const ax = p.x - s.x, az = p.z - s.z, a = Math.hypot(ax, az) || 1; tx = p.x + (ax / a) * 0.55; tz = p.z + (az / a) * 0.55; face = heading(ux, uz); }
+    // Where the plow has been there is a bank of snow in the gutter: not in there while its person is on the sidewalk.
+    const deep = this.land.g.stage.conditions.snowCover > 0.3 && !who.way && !ROAD.has(this.land.cls(p.x, p.z)); if (deep && ROAD.has(this.land.cls(tx, tz))) { const ax = tx - p.x, az = tz - p.z, n = Math.sin(p.yaw), q = Math.cos(p.yaw), r = ax * q - az * n; tx -= 2 * r * q; tz += 2 * r * n; if (ROAD.has(this.land.cls(tx, tz))) { tx = p.x + (tx - p.x) * 0.3; tz = p.z + (tz - p.z) * 0.3; } }
     // ---- its own legs take it there
     const ex = tx - c.x, ez = tz - c.z, e = Math.hypot(ex, ez), top = 1.6 + 3.2 * T, near = e < (d.v > 0.1 ? 0.10 : 0.28) && (!follow || d.pace < 0.2);
     let wx = near ? 0 : who.vx * follow + ex * 1.5, wz = near ? 0 : who.vz * follow + ez * 1.5, w = Math.hypot(wx, wz); if (w > top) { wx *= top / w; wz *= top / w; w = top; }
