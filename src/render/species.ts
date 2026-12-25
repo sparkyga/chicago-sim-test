@@ -24,7 +24,7 @@ interface Build {
   /** Length of the twigs, and how much they hang. */
   twig: number; hang: number;
 }
-const BUILD: Build[] = [
+export const BUILD: Build[] = [
   { rings: [[0.80, 5, 0.64, 0.38, 0.12], [0.89, 3, 0.26, 0.38, 0.10], [0.66, 4, 0.76, 0.27, 0.10], [0.74, 2, 0.22, 0.38, 0.13]], fork: 0.20, lead: 0.36, out: 0.24, up: 0.62, twig: 0.40, hang: 0.25 }, // elm: a vase
   { rings: [[0.57, 5, 0.54, 0.44, 0.16], [0.80, 3, 0.32, 0.44, 0.15], [0.41, 4, 0.56, 0.36, 0.11], [0.68, 2, 0.10, 0.50, 0.18]], fork: 0.25, lead: 0.78, out: 0.45, up: 0.40, twig: 0.36, hang: -0.1 }, // maple: round and dense
   { rings: [[0.53, 5, 0.64, 0.38, 0.12], [0.80, 3, 0.36, 0.42, 0.13], [0.38, 3, 0.62, 0.32, 0.09], [0.67, 3, 0.26, 0.42, 0.14]], fork: 0.22, lead: 0.60, out: 0.62, up: 0.22, twig: 0.33, hang: 0 }, // oak: spreading, crooked
