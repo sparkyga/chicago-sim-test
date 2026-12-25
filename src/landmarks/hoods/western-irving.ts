@@ -126,6 +126,19 @@ function stones(k: Kit) {
   const q = k.wall(-1341.28, -3826.48, -1337.63, -3826.45, 6.7), Q3 = q.draw, u = 3.7; Q3.quad([0.3, 7.15, u / 2], [0.3, 7.15, -u / 2], [-0.35, 8.55, -u / 2 + 0.25], [-0.35, 8.55, u / 2 - 0.25], 0x35393d, M.SHINGLE); for (const s of [1, -1]) Q3.quad([0.3, 7.15, (s * u) / 2], [-0.5, 7.15, (s * u) / 2], [-0.5, 8.55, s * (u / 2 - 0.25)], [-0.35, 8.55, s * (u / 2 - 0.25)], 0x35393d, M.SHINGLE, true); Q3.box(0, 8.62, 0, 0.8, 0.14, u - 0.3, 0xe8e8e4); Q3.box(0.2, 7.1, 0, 0.36, 0.14, u + 0.1, 0xe8e8e4);
   const b = k.wall(-1377.86, -3826.31, -1376.49, -3826.15, 6.68), B = b.draw, c = 0xb8ad97; B.quad([0.1, 8.5, 0.95], [0.1, 8.5, -0.95], [0.1, 10.1, 0], [0.1, 10.1, 0], c, CUT); B.quad([-0.2, 8.5, -0.95], [-0.2, 8.5, 0.95], [-0.2, 10.1, 0], [-0.2, 10.1, 0], c, CUT); for (const s of [1, -1]) { B.beam([-0.05, 8.5, s * 1.02], [-0.05, 10.15, 0], 0.3, c, CUT); B.box(-0.05, 8.9, s * 1.25, 0.34, 1.0, 0.34, c, CUT); B.cyl(-0.05, s * 1.25, 9.4, 9.85, 0.2, 0.02, 6, c, CUT); } arched(B, 0.11, 8.75, 0, 0.7, 0.62, 0.1, 0xa1957f, 0x8d826e, false);
 }
+/** The old tavern at Hoyne: a small curved gable with a rosette over the round corner. */
+function hoyne(k: Kit) { parapet(k.at(-2596.4, -3806.3, -Math.PI * 0.25, 6.2), { x: 0.3, y: 7.9, w: 3.6, h: 1.9, shape: 'curved', wall: 0xa98353, trim: 0x6a4a36, medallion: true }); }
+/** The corner of Leavitt: a parapet notched like a castle, a stone cap on every tooth. */
+function leavitt(k: Kit) {
+  for (const [a, b, c, d] of [[-2808.97, -3801.91, -2798.3, -3802.13], [-2798.3, -3802.13, -2796.76, -3803.34], [-2796.76, -3803.34, -2797.34, -3826.96]] as const) {
+    const p = k.wall(a, b, c, d, 5.83), S = p.draw, l = Math.hypot(c - a, d - b), n = Math.max(1, Math.round(l / 2.1)); for (let i = 0; i <= n; i++) { const z = -l / 2 + (l * i) / n; S.box(-0.1, 8.35, z, 0.42, 0.95, 0.85, 0x6f3f37, BR, 'b'); S.box(-0.1, 8.88, z, 0.54, 0.14, 0.97, 0xd8cdb6, CUT); }
+  }
+}
+/** Western Avenue: a billboard on a mast over the doughnut shop, with a line of our own. */
+function billboard(k: Kit) {
+  const p = k.at(-3237.4, -3806.4, 0.1), S = p.draw; S.cyl(0, 0, -0.3, 11.2, 0.42, 0.38, 10, 0x4a7f94); p.post(0, 0, 0.45, 0, 11); S.box(0, 11.3, 0, 0.5, 0.4, 13.4, 0x4a5054); S.box(0, 13.6, 0, 0.7, 4.3, 14.2, 0x5a5e61); S.box(0.75, 11.35, 0, 0.8, 0.08, 14.2, 0x4a5054);
+  for (const s of [0, Math.PI]) p.board(13.8, 3.9, (c, w, h) => { box(c, 0, 0, w, h, '#8f3a4a'); write(c, 'YOU ARE ON THE LONGEST', w / 2, h * 0.32, w * 0.86, h * 0.26, '#f4efe4', { font: SANS, weight: 800, lit: true }); write(c, 'STREET IN TOWN', w / 2, h * 0.66, w * 0.6, h * 0.26, '#f6d98a', { font: SANS, weight: 800, lit: true }); }, s ? -0.37 : 0.37, 13.6, 0, { a: s, px: 28, key: 'wt-longest' });
+}
 /** The copper dome that somebody put on the roof of 1464, and the white room beside it. */
 function dome(k: Kit) { const p = k.at(-1402.6, -3831.2, 0, 6.7), S = p.draw; p.box(1.6, 12.4, 2.6, 5.0, 2.6, 6.5, 0xe6e4de, 0, 'b'); stage(S, 0, 0, 11.0, 12.9, 2.05, 2.05, 14, 0x8d6a50, BR); const R = 2.1, c = 0xb06a42; for (const [a, b] of [[0, 0.42], [0.42, 0.84], [0.84, 1.2], [1.2, 1.5]]) stage(S, 0, 0, 12.9 + Math.sin(a) * R, 12.9 + Math.sin(b) * R, Math.cos(a) * R, Math.cos(b) * R, 14, c, M.METAL); S.cyl(0, 0, 14.95, 15.5, 0.1, 0.04, 6, c, M.METAL); p.post(0, 0, 2, 11, 15); }
 /** 1844: the house was torn down in 2022 and nothing has come yet: a lot of gravel behind a wire fence. */
@@ -144,5 +157,6 @@ export function irving(g: Game) {
   quarter(g, 'wt-irving9', -1123, -3830, [['wt-rizal', -1123, -3830, 'chunk', rizal]]);
   g.world.clearing([[-1345, -3829], [-1337, -3829], [-1337, -3823.9], [-1345, -3823.9]], { cars: false, plants: true, furniture: false }); g.world.cut(-2151.8, -3823.6); const bare = { [C.PLAZA]: C.DIRT, [C.LAWN]: C.DIRT, [C.GRASS]: C.DIRT, [C.MEADOW]: C.DIRT, [C.BUILDING]: C.DIRT, [C.CITY]: C.DIRT, [C.PAVED]: C.DIRT }; repave(g, [[-2156.6, -3850], [-2148.3, -3850], [-2148.1, -3814.4], [-2156.4, -3814.1]], bare); g.world.clearing([[-2156.6, -3850], [-2148.3, -3850], [-2148.1, -3814], [-2156.4, -3813.7]], { doors: true, cars: false, plants: true });
   quarter(g, 'wt-irving3', -2150, -3815, [['wt-decks1822', -2114, -3815, 'chunk', decks1822], ['wt-decks1906', -2222, -3813, 'chunk', decks1906], ['wt-lot', -2152, -3820, 'chunk', lot]]);
+  quarter(g, 'wt-irving11', -2596, -3806, [['wt-hoyne', -2596, -3806, 'chunk', hoyne]]); quarter(g, 'wt-irving12', -2800, -3808, [['wt-leavitt', -2800, -3808, 'chunk', leavitt]]); quarter(g, 'wt-irving13', -3237, -3806, [['wt-billboard', -3237, -3806, 420, billboard]]);
   quarter(g, 'wt-irving7', -3024, -3763, [['wt-skylights', -3024, -3763, 260, skylights]]);
 }
