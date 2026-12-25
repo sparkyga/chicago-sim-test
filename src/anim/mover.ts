@@ -1106,7 +1106,8 @@ export class Mover {
   private layers(dt: number, v: number, mode: 'stand' | 'move' | 'air') {
     const g = this.go, q = this.q, H = this.hips, a = this.act;
     // Lean into speeding up, back against slowing down; into the bend; up the slope.
-    const hard = min(1, 0.5 + v / 14), lean = clamp(this.af * (this.af > 0 ? 0.0125 : 0.0085), -0.2, 0.36 * hard) + (this.grade > 0 ? min(0.2, this.grade * 0.42) : this.grade * 0.22) + (this.back ? -0.05 : 0), bank = clamp((this.as * 0.006 - this.om * min(v, 7) * 0.03) * hard, -0.24, 0.24);
+    // While it is still turning round to where it goes there is nothing to push against: half of the lean, or it is thrown over instead of setting off.
+    const round = mode === 'move' ? 1 - 0.55 * ease(abs(this.dir) + 0.6 * abs(wrap(g.yaw - this.face)), 0.35, 1.2) : 1, hard = min(1, 0.5 + v / 14) * round, lean = clamp(this.af * (this.af > 0 ? 0.0125 : 0.0085), -0.2, 0.36 * hard) + (this.grade > 0 ? min(0.2, this.grade * 0.42) : this.grade * 0.22) + (this.back ? -0.05 : 0), bank = clamp((this.as * 0.006 - this.om * min(v, 7) * 0.03) * hard, -0.24, 0.24);
     this.leanV += ((lean - this.lean) * 420 - this.leanV * 34) * dt; this.lean += this.leanV * dt;
     this.bankV += ((bank - this.bank) * 240 - this.bankV * 26) * dt; this.bank += this.bankV * dt;
     // The hips swing on when the feet stop, and give in after a landing. The arms are pendulums.
