@@ -125,6 +125,17 @@ NEAR=1 node tests/sim/run.mjs near
 
 `SIM_LATE=1 node tests/sim/run.mjs …` runs any suite with parts that come late. To see the real thing: `npm run build && npx vite preview`, then the browser suites with its `URL`. A part that does not arrive is asked for four times, then every few seconds, and the block waits like one whose map does not arrive.
 
+### A new part of the city
+
+Its pages go into `src/world/book/<part>.ts`, what is built by hand into `src/landmarks/hoods/<part>.ts` (and `<part>-*.ts` beside it). Two lines make them known, one in `PARTS` in `src/world/book/shelf.ts`, one in `HOODS` in `src/landmarks/hoods.ts`:
+
+```ts
+  diversey: part(() => import('./diversey'), (m) => m.diversey),
+  diversey: part(() => import('./hoods/diversey'), (m) => m.diversey),
+```
+
+If two pages are about one building, the part that stands first in `shelf.ts` counts. Then `NEAR=1 node tests/sim/run.mjs near` (10 seconds), also after every merge that touches `src/landmarks/hoods` or `src/landmarks/exteriors`. Pages alone need nothing.
+
 ## A module
 
 ```ts

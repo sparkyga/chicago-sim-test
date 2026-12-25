@@ -26,6 +26,7 @@ What lay in the script: hoods 1.66 MB, exteriors 0.67, the book 0.26 (and again 
 
 - 30 parts of the hoods (5 of them, the ones with towers, before the start), 25 of the book, 15 outsides, 63 files with drawings of single places, and conservatory, Elks memorial, ballpark, Music Box, beach house, ball fields, the hen, the monthly scenes of the flatcar.
 - `src/landmarks/near.json` says which blocks each part touches. `NEAR=1 node tests/sim/run.mjs near` writes it (10 s), after every change in `hoods` or `exteriors`. A part that has changed since then is loaded before the start, and the build names it: heavier, never wrong.
+- A new part is two lines, one in `PARTS` in `src/world/book/shelf.ts` and one in `HOODS` in `src/landmarks/hoods.ts`: `diversey: part(() => import('./diversey'), (m) => m.diversey),` and `diversey: part(() => import('./hoods/diversey'), (m) => m.diversey),`. Then `NEAR=1`.
 - While working (`npm start`, `game-up`) and in the tests everything is there at once, as before.
 - A file that does not come is asked for four times, then every few seconds; the block waits. If a newer version has gone online meanwhile, the player reads that the page has to be loaded again. Before, the map went on loading in such a case; that is the price.
 
