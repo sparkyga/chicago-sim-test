@@ -124,6 +124,14 @@ ground = lambda t: t.get("tunnel") in (None, "no") and t.get("bridge") in (None,
 ROADS = [(q[1], q[3]) for q in W if q[3].get("highway") in ("residential", "unclassified", "living_street", "tertiary", "secondary", "primary") and play.intersects(q[1])]
 road_tree = shapely.STRtree([g for g, _t in ROADS])
 walk_tree = shapely.STRtree([q[1] for q in W if q[3].get("highway") in ("footway", "path", "steps", "pedestrian") and q[3].get("footway") != "crossing" and play.intersects(q[1])])
+M, T = read(DATA / "streets.bin")
+off = lambda n: np.concatenate([[0], np.cumsum(n.astype(int))])  # noqa: E731
+walks, wv = [], off(T["wv"])  # the lines on which people walk in the game
+for i in np.flatnonzero(T["wk"] == 0):
+    c = [np.array([T["fx"][T[k][i]], T["fz"][T[k][i]]], float) for k in ("wa", "wb")]
+    d = np.column_stack([T["wx"][wv[i]:wv[i + 1]], T["wz"][wv[i]:wv[i + 1]]]).astype(float).cumsum(0) + c[0]
+    walks.append(shapely.LineString((np.vstack([c[0], d, c[1]]) * 0.1 + [M["ox"], -M["oz"]]) * [1, -1]))
+tread = shapely.STRtree(walks)
 cross_tree = shapely.STRtree([q[1] for q in W if (q[3].get("footway") == "crossing" or q[3].get("cycleway") == "crossing") and play.intersects(q[1])])
 rail_tree = shapely.STRtree([q[1] for q in W if q[3].get("railway") in ("rail", "light_rail", "subway") and q[3].get("tunnel") != "yes" and play.intersects(q[1])])
 SHOP = [(n[1], n[2]) for n in osm["nodes"] if n[3].get("shop") or n[3].get("amenity") in ("restaurant", "bar", "pub", "cafe", "fast_food", "bank", "ice_cream")]
@@ -176,6 +184,8 @@ def stand(p, r=0.2, clear=0.35, wall=0.5, way=0.45, cross=1.2):
     if hands[tuple(v[0] // 2 for v in cell(p))] or len(spots.query(q, predicate="dwithin", distance=3.0)) or len(bad.query(q, predicate="intersects")):
         return False
     if len(ring_tree.query(q, predicate="dwithin", distance=r + wall)) or len(door_tree.query(q, predicate="dwithin", distance=r)) or len(rail_tree.query(q, predicate="dwithin", distance=4.5)):
+        return False
+    if way and len(tread.query(q, predicate="dwithin", distance=r + 0.35)):
         return False
     return not len(cross_tree.query(q, predicate="dwithin", distance=r + cross)) and not (way and len(walk_tree.query(q, predicate="dwithin", distance=r + way)))
 
@@ -263,8 +273,6 @@ def seek(sd, at, reach, back=(0.5,), **kw):
 # ------------------------------------------------------------------------------------------- bikeways kept apart from the cars --
 # Their lines are on the map to the half metre. Between them and the cars lies a low curb of concrete, a piece with a gap after it, and a white post at every end. Where cars park
 # between the two in the game as well, the posts stand on the side of the bicycles.
-M, T = read(DATA / "streets.bin")
-off = lambda n: np.concatenate([[0], np.cumsum(n.astype(int))])  # noqa: E731
 lv = off(T["lv"])
 vd = T["vd"].reshape(-1, 2)
 links = []
@@ -360,7 +368,7 @@ def room_for(p, u, half=11.0, gap=0.35, quiet=0.0):
         if abs(v @ u) < 4.4:
             c = float(v @ n)
             w[0 if c > 0 else 1] = min(w[0 if c > 0 else 1], abs(c) - 1.1)
-    if min(w) < 0.9 or sum(w) < 2.8 or len(cross_tree.query(shapely.Point(p), predicate="dwithin", distance=5)) or len(bad.query(shapely.Point(p), predicate="intersects")):
+    if min(w) < 0.9 or sum(w) < 2.8 or len(cross_tree.query(shapely.Point(p), predicate="dwithin", distance=5)) or len(bad.query(shapely.Point(p + n * (w[0] - w[1]) / 2), predicate="dwithin", distance=1.0)):
         return None
     if any(math.hypot(x - p[0], y - p[1]) < 2.2 for x, y in poles[(np.abs(poles - p) < 3).all(1)] if abs((np.array([x, y]) - p) @ n) < sum(w) / 2 - 0.4):
         return None
@@ -413,8 +421,9 @@ for b in blocks:  # two on a quiet block here and there, where the map says noth
 log("humps on the map that found their place", mapped, "in alleys", in_alleys, "by rule on streets", len(humps) - mapped - in_alleys)
 
 # ------------------------------------------------------------------------------------------- along the curbs --
-for b in blocks:
-    for sd in b["sides"]:
+for bi, b in enumerate(blocks):
+    for si, sd in enumerate(b["sides"]):
+        rng = np.random.default_rng((1, bi, si))  # dice of its own, so that a thing that has to move changes nothing elsewhere
         n = len(sd.q)
         if sd.ok.sum() < 30:
             continue
@@ -464,9 +473,10 @@ for i in np.unique(tree_tree.query(shop_lines, predicate="dwithin", distance=13)
 # Newspaper boxes: two or three in a row at a corner beside the L and at a few other corners of shopping streets.
 stations = [(n[1], n[2]) for n in osm["nodes"] if n[3].get("public_transport") == "station" or n[3].get("railway") in ("station", "subway_entrance")]
 near = shapely.STRtree(shapely.points(stations))
-for b in blocks:
+for bi, b in enumerate(blocks):
     if b["shop"]:
-        for sd in b["sides"]:
+        for si, sd in enumerate(b["sides"]):
+            rng = np.random.default_rng((2, bi, si))
             for at in (8, len(sd.q) - 9):
                 if at < 8 or rng.random() > (0.5 if len(near.query(shapely.Point(sd.q[at]), predicate="dwithin", distance=70)) else 0.05):
                     continue
@@ -506,7 +516,7 @@ for x, y, t in [(n[1], n[2], n[3]) for n in osm["nodes"]] + [(*shapely.get_coord
         if best:
             break
     if best:
-        put(*best[0], BOARD, best[1], int(rng.integers(0, 6)), 0.4)
+        put(*best[0], BOARD, best[1], int(abs(x) * 7 + abs(y)) % 6, 0.4)
 
 out.sort(key=lambda o: (int((o[0] - X0) // S), int((-o[1] - Z0) // S), o[2]))
 A = np.array(out, float)

@@ -65,5 +65,6 @@ run build_houses
 run build_green
 run build_fences # knows where hand-built places have fences from hands.json, which tests/tools/hands.mjs writes
 run build_alleys # knows from alleys.json where the finished game has something in the way of a pole, which tests/tools/poles.mjs writes
+run build_street # the same for what stands along the streets: street.json, which tests/tools/things.mjs writes
 # Movement of people, from recordings that are not downloaded by this script (pipeline/moves.py says where they come from).
 if [ -f data/raw/moves/cmu_2020_dfe3e9e0.h5 ]; then run moves; fi

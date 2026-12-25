@@ -3,16 +3,16 @@ import { CURB_H } from '../classes';
 import { inRing } from '../collision';
 import { packIndex, u32 } from './mesh';
 import type { HeightGrid } from './ground';
-import { POLE, drawPole, dressBacks, hangWires, tall, type Layers, type Poles } from './alleys';
+import { POLE, drawPole, dressBacks, hangWires, tall, type Poles } from './alleys';
 import { houseTrim } from './houseTrim';
 import { Shape, type ShapeGeo } from './shape';
-import { THINGS, drawThing } from './street';
+import { THINGS, drawThing, type Close } from './street';
 
 export const P = { LAMP: 0, SIGNAL: 1, STOP: 2, BENCH: 3, BUS: 4, HYDRANT: 5, DIVVY: 6, BIKERACK: 7, BIN: 8, COLUMN: 9, SHELTER: 10, FLAG: 11, BUOY: 12, PIER: 13, MAILBOX: 14, POLE, ...THINGS } as const;
 const STEEL = 0x77716a, DARK = 0x3f4645, WOOD = 0x9a7754, TIE = 0x6a5a4c, RAIL = 0x9c9791, GIRDER = 0x857a69;
 
 /** With where the corners of every piece of street furniture and of what belongs to every house begin, and where the last one ends. */
-export interface PropGeo extends ShapeGeo { items: Uint32Array; houses: Uint32Array; /** The index begins with so many numbers that are only for a block far away, and ends with so many only for one close by. */ far: number; near: number }
+export interface PropGeo extends ShapeGeo { items: Uint32Array; houses: Uint32Array; /** The index begins with so many numbers that are only for a block far away, and ends with so many only for one close by. */ far: number; near: number; /** The last of those, for the block one stands in and those beside it. */ fine: number }
 
 /** Things near the ground that stop a walker: x, z, radius, bottom, top. */
 export type Posts = number[];
@@ -21,15 +21,15 @@ export type Posts = number[];
  *  the metres one walks straight out of every door, of houses and of shops; `pads` the floors of porches: x, z, angle, from and to along it, from
  *  and to beside it, bottom and top. */
 export function buildProps(p: Pack, size: number, H: HeightGrid, posts: Posts, steps: number[], doors: number[] = [], pads: number[] = []): PropGeo {
-  const a = p.a, S = new Shape(), L = { far: u32(1000), main: S.idx, near: u32(4000) }, items = new Uint32Array((a.px?.length ?? 0) + 1), houses = new Uint32Array((a.bstyle?.length ?? 0) + 1);
+  const a = p.a, S = new Shape(), L = { far: u32(1000), main: S.idx, near: u32(4000), fine: u32(4000) }, items = new Uint32Array((a.px?.length ?? 0) + 1), houses = new Uint32Array((a.bstyle?.length ?? 0) + 1);
   S.twoSided = true;
   if (a.px) furniture(a, size, H, S, posts, items, L, pads);
   if (a.txy) tracks(a, size, S, H);
   if (a.dek) railings(a, size, S);
   if (a.bstyle) houseTrim(a, size, S, H, posts, steps, doors, pads, houses);
   hangWires(a, size, S, H, L); dressBacks(a, size, S, H, posts, L);
-  const idx = new Uint32Array(L.far.n + L.main.n + L.near.n); idx.set(L.far.done()); idx.set(L.main.done(), L.far.n); idx.set(L.near.done(), L.far.n + L.main.n);
-  return { ...S.done(), idx: packIndex(idx, S.v), items, houses, far: L.far.n, near: L.near.n };
+  const idx = new Uint32Array(L.far.n + L.main.n + L.near.n + L.fine.n); idx.set(L.far.done()); idx.set(L.main.done(), L.far.n); idx.set(L.near.done(), L.far.n + L.main.n); idx.set(L.fine.done(), L.far.n + L.main.n + L.near.n);
+  return { ...S.done(), idx: packIndex(idx, S.v), items, houses, far: L.far.n, near: L.near.n + L.fine.n, fine: L.fine.n };
 }
 
 /** The four letters on a stop sign as bars: middle to the right and up, half width and half height. */
@@ -38,7 +38,7 @@ const STOP_BARS: number[][] = [[0, [[0, 0.1, 0.055, 0.018], [0, 0, 0.055, 0.018]
 /** Variants of lamps: a short and a tall one, an arm on top of a signal mast, and the tall one with two arms in the middle of an expressway. */
 export const LAMPS: [number, number, number][] = [[0, 7.4, 1.6], [0, 9.2, 2.4], [6.2, 8.9, 2.2], [0.8, 12.5, 3]];
 
-function furniture(a: Pack['a'], size: number, H: HeightGrid, S: Shape, posts: Posts, items: Uint32Array, L: Layers, pads: number[]) {
+function furniture(a: Pack['a'], size: number, H: HeightGrid, S: Shape, posts: Posts, items: Uint32Array, L: Close, pads: number[]) {
   const q = size / 65535, cls = a.cls as Uint8Array | undefined, low = (x: number, z: number) => { const c = cls?.[Math.min(511, Math.floor(z * 2)) * 512 + Math.min(511, Math.floor(x * 2))] ?? 0; return c === 1 || c === 2; };
   for (let i = 0; i < a.px.length; i++) {
     items[i] = S.v;
