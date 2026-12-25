@@ -1,3 +1,4 @@
+import { floods } from './floods';
 import earcut from 'earcut';
 import { M } from '../../game/art';
 import type { Shape } from '../../world/build/shape';
@@ -149,6 +150,7 @@ export function lincoln(k: Kit) {
   for (let i = 1; i < 12; i++) { const a = PI * (0.62 + (0.76 * i) / 12), x = x0 + Math.cos(a) * (R + 1.75), z = Math.sin(a) * (R + 1.75), y = p.under(x, z); D.ball(x, y + 0.42, z, 0.78, 0.62, 0.78, 8, i % 2 ? 0x3f6b35 : 0x4a7a3b, M.FOLIAGE, -0.7, 1); p.post(x, z, 0.6, y - 0.2, y + 0.9); }
   lectern(p, 8.9, p.under(8.9, -3.4), -3.4, 0, 'ABRAHAM LINCOLN', ['He has just stood up to speak.', 'That was in 1887. Restored in 2026.']);
   for (const s of [1, -1]) { const x = 5.6, z = s * 3.4, y = p.under(x, z); p.frame(x, Math.max(y, 0.17), z, s > 0 ? Math.PI * 0.82 : -Math.PI * 0.82); D.box(0, 0.1, 0, 0.16, 0.2, 0.3, 0x2b2d2e, 0, 'b'); D.box(0.02, 0.27, 0, 0.18, 0.18, 0.34, 0x2b2d2e, 0); D.box(0.12, 0.28, 0, 0.02, 0.12, 0.28, 0xffe9c4, M.LAMP); p.frame(); }
+  floods(k, p, [{ x: 0.93, y: 2.3, z: 0, w: 1.9, h: 1.9, up: true, c: 0x8a7350 }, { x: 0, y: 2.3, z: 0.93, w: 1.9, h: 1.9, a: -PI / 2, up: true, c: 0x5c4c34 }, { x: 0, y: 2.3, z: -0.93, w: 1.9, h: 1.9, a: PI / 2, up: true, c: 0x5c4c34 }]);
 }
 
 const squares = (c: CanvasRenderingContext2D, W: number, H: number) => { box(c, 0, 0, W, H, '#c9c2b3'); const s = W / 10; for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) box(c, s * (i + 1), s * (j + 1), s, s, (i + j) % 2 ? '#3f3c38' : '#e9e4d8'); };

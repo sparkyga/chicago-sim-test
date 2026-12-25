@@ -21,7 +21,7 @@ How it was checked: every permit of the city since October 2021 south of Fullert
 | Café at Oak Street Beach | invented name | Whispers, licensed to August 2027 | name on the signs |
 | Saint Helen | "Catholic Church" on the sign | part of Our Lady of Unity Parish since 2021 (archdiocese, search result) | name on the sign |
 | Hemingway House, 1840 N Clark | nothing | Dr. Fisher Early Learning Center, a school of the city since 2023 (list of schools, CPS) | sign at the playground |
-| Standing Lincoln | pale green bronze, dull stone | restored from April to July 2026: statue, globes and bench cleaned, new wax, joints and lamps (page of the Park District) | deeper green, clean stone, two lamps, a line on the board; how deep the green is now is a guess |
+| Standing Lincoln | pale green bronze, dull stone | restored from April to July 2026: statue, globes and bench cleaned, new wax, joints and lamps (page of the Park District) | deeper green, clean stone, two lamps that light the pedestal, a line on the board; how deep the green is now is a guess |
 | 1443 N Ogden | called Truth school in the page | The Noble Academy (list of schools, sign permit 2023) | name in the page |
 
 No quest starts at or names one of these places.
@@ -62,7 +62,7 @@ No quest starts at or names one of these places.
 
 Before the first merge, without the Fisher sign and the Lincoln: data 17/17, `houses` 4/4, `visit` 12/12. On the first merge (56f6d5bc): `free` 12/12 (seed 17742). On the merge of 16:32 UTC: `tsc` clean, `book` 8/8, `fronts` 9/9, `near` 8/8; `near.json` and `boards.ts` are written again and committed. On the last merge of 16:45 UTC: `tsc` clean, `book` 8/8, `near` 8/8.
 Full sweep (`scan`, `flood`, `try`) on the first merge: 18 places without a way out, all of them pens of the zoo, none from here. The phase `gaps`, for slots between houses, was cut off by its time limit after 100 lots; nothing is known from it.
-No browser suite and not the full set. Looked at in winter at noon and in snow at dusk, not at night and not in summer.
+No browser suite and not the full set. Looked at in winter at noon, in snow at dusk and, six places, in a summer night; not on a phone.
 
 ## Lines for LOG.md
 
