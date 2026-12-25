@@ -328,7 +328,9 @@ export class Mover {
     if (this.act?.own && (this.act.o.upper ? mode === 'air' || v > 6 || g.beat : mode !== 'stand') || this.act?.own && g.hands[0] + g.hands[1] > 0) this.stop(0.18);
     if (this.idles && mode === 'move') this.passing(dt, v);
     if (full && !full.own && !full.o.hold && mode === 'move' && v > 0.6 && !full.m.root) this.stop(0.2);
+    const later = this.later; this.later = 0;
     if (mode !== was) this.change(was, mode, v, style);
+    else if (later) this.keep(0, later);
     else if (mode === 'air' && g.vy > 1.2 && g.vy > this.vyWas + 3) { // off again in the picture in which it came down, as with the key held: it has landed all the same, only nobody told
       const hit = max(0, -this.vyWas); this.airT = 0; this.landed = this.clock; this.change('move', 'air', v, style); this.keep(0.3, 13); this.squatV = -min(2.2, 0.4 + hit * 0.27); this.arms0 = 0.04 * hit;
       this.onstep?.(this.lead2, min(1.3, 0.4 + hit / 9), g.x, g.z);
@@ -364,7 +366,7 @@ export class Mover {
   /** Appear: both feet down, nothing left of before. */
   private begin() {
     const g = this.go;
-    this.fresh = false; this.new = true; this.wayT = 0; this.tread = this.ahead0 = this.upon = 0; this.gx = g.vx; this.gz = g.vz; this.prop0 = this.lurch = this.reel = this.arms0 = this.gained = this.lost = this.aside = this.drive = this.brake = this.brakeV = this.dig = this.hip0 = this.hipV = this.hipTo = 0; this.face = this.yaw = g.yaw; this.fs = sin(g.yaw); this.fc = cos(g.yaw); this.spin = this.om = 0;
+    this.fresh = false; this.new = true; this.later = 0; this.wayT = 0; this.tread = this.ahead0 = this.upon = 0; this.gx = g.vx; this.gz = g.vz; this.prop0 = this.lurch = this.reel = this.arms0 = this.gained = this.lost = this.aside = this.drive = this.brake = this.brakeV = this.dig = this.hip0 = this.hipV = this.hipTo = 0; this.face = this.yaw = g.yaw; this.fs = sin(g.yaw); this.fc = cos(g.yaw); this.spin = this.om = 0;
     const S = sin(g.yaw), C = cos(g.yaw);
     this.f = -g.vx * S - g.vz * C; this.s = g.vx * C - g.vz * S; this.quick = hypot(g.vx, g.vz); this.drop = 0;
     this.af = this.as = this.lean = this.leanV = this.bank = this.bankV = this.squat = this.squatV = this.hurt = this.push = this.pushV = this.blow = this.hang = this.hangV = this.sit = this.grade = this.jolt = this.dir = this.dirV = this.ox = this.oz = 0;
@@ -495,6 +497,8 @@ export class Mover {
   /** How deep it sat when it was given a body; getting up takes longer than anything else. */
   private deep = 0;
   private pending = -1;
+  /** Another way to stand has been chosen, and is seen from the next picture on: what differs then dies this fast. Kept at once it would be used up on a picture that still shows the old one, and the hands would jump. 0: none. */
+  private later = 0;
 
   private change(was: 'stand' | 'move' | 'air', mode: 'stand' | 'move' | 'air', v: number, style: Style) {
     const g = this.go, [R, L] = this.feet;
@@ -981,13 +985,13 @@ export class Mover {
     // Now and then something small, and now and then another way to stand.
     const hands = g.hands[0] + g.hands[1] > 0;
     if (this.idle0[0] + this.idle0[1] > 0 && (hands || this.act || g.look)) this.idle0[0] = this.idle0[1] = 0;
-    if (this.stance && (hands || this.act)) { this.stance = ''; this.stanceT = 12 + 20 * this.rnd(); this.keep(0, 6); }
+    if (this.stance && (hands || this.act)) { this.stance = ''; this.stanceT = 12 + 20 * this.rnd(); this.later = 6; }
     if (this.act || hands || g.look || g.beat) return;
     if (style.fidget.length && (this.next -= dt) < 0) { this.next = 8 + this.rnd() * 17; const m = this.another(style.fidget); if (m) this.start(moveOf(m), { fade: 0.5, out: 0.6, mirror: this.rnd() < 0.5 && MIRROR.has(m) }, true); }
     else if (style.stands?.length && (this.stanceT -= dt) < 0) {
       const u = this.rnd(), P = this.idle0, plain = !this.stance && P[0] + P[1] === 0; // crossed arms or hands on hips; hands in the pockets; and back to nothing special
       const next = plain && u < 0.6 ? style.stands[down(this.rnd() * style.stands.length)] : '', deep = plain && u >= 0.6 && !this.lately.includes('pockets'); this.stance = next && !this.lately.includes(SAME[next] ?? next) ? next : ''; if (this.stance) this.done(SAME[next] ?? next); if (deep) this.done('pockets'); P[0] = deep && u < 0.9 ? 1 : 0; P[1] = deep && u > 0.7 ? 1 : 0;
-      this.stanceT = 11 + 22 * this.rnd(); this.idleT = this.rnd() * 9; this.keep(0, 3.4);
+      this.stanceT = 11 + 22 * this.rnd(); this.idleT = this.rnd() * 9; this.later = 3.4;
     }
   }
   private done(kind: string) { this.lately.shift(); this.lately.push(kind); }
