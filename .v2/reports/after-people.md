@@ -52,7 +52,7 @@ Headless, on the last state, green: `bystanders` 6 (new, 40 s; seeds 4, 6, 8), `
 
 Red once or more on the way, by seed:
 - `passersby`: seed 4 "they stop for 3 different things" (4 wanted), seed 5 "7 different things on the way" (8 wanted). The old code is red with seed 4, too, on another line, and green with 5 and 9. What is wanted there is a number of different things seen by chance.
-- `dogs`: "dogs stop where dogs stop", 2 times where 3 are wanted, in 3 of 10 runs; the old code had 4 to 8 on five seeds. Counted by itself over 27 minutes of dogs on each side, they read as often as before: 15 times now, 10 before. Once a leash was 28 cm too long, before the person was made to stop at once for it; not seen since.
+- `dogs`: "dogs stop where dogs stop", 2 times where 3 are wanted, in 3 of 11 runs; the old code had 4 to 8 on five seeds. Counted by itself over 27 minutes of dogs on each side, they read as often as before: 15 times now, 10 before. In two early runs a leash was 23 and 28 cm too long (15 allowed); since the person stops at once for it, not in nine runs.
 - `street`, headless: "wheels are on the ground" once, green when repeated and with the old code.
 - Browser `sidewalk`: red once, it found nobody to step around; green twice since.
 
