@@ -60,7 +60,7 @@ export class Fauna implements Draw {
     this.root.name = 'animals';
     this.root.add(this.fowl.root, this.beasts.root, this.shades.mesh, this.dogs.leads.mesh);
     g.stage.scene.add(this.root, this.land.carts.mesh);
-    this.scene = { land: this.land, voices: this.voices, dt: 0, now: 0, x: 0, y: 0, z: 0, vx: 0, vz: 0, v: 0, still: 0, rides: false, r: 0, cars: [], folk: [], sun: 45, rain: 0, snow: 0, wind: [0, 0], night: false, splash: (x, y, z, k) => { g.fx.foam.add(x, y + 0.03, z, k * 0.6, 1.6, k * 0.9, 0.5); g.fx.burst(x, y + 0.05, z, Math.round(5 + k * 8), 1.2, { life: 0.5, size: 0.07, color: 0xe8f4f6, up: 1.8, alpha: 0.7 }); } };
+    this.scene = { land: this.land, voices: this.voices, dt: 0, now: 0, x: 0, y: 0, z: 0, vx: 0, vz: 0, v: 0, still: 0, rides: false, r: 0, cars: [], folk: [], sun: 45, rain: 0, snow: 0, wind: [0, 0], night: false, cold: false, splash: (x, y, z, k) => { g.fx.foam.add(x, y + 0.03, z, k * 0.6, 1.6, k * 0.9, 0.5); g.fx.burst(x, y + 0.05, z, Math.round(5 + k * 8), 1.2, { life: 0.5, size: 0.07, color: 0xe8f4f6, up: 1.8, alpha: 0.7 }); } };
     g.each.push((dt) => this.update(dt));
     g.onEmote.push((id) => { if (id === 'clap') this.startle(); });
     // When the city wants a gull to call, one that can be seen does it.
@@ -126,7 +126,7 @@ export class Fauna implements Draw {
     s.still = s.v < 0.5 ? s.still + dt : Math.max(0, s.still - dt * 4);
     s.rides = !!v && (v.kind !== 'pack' || s.v > 6); s.r = v && v.kind !== 'pack' ? v.r : 0; if (v && car && v.kind !== 'pack') s.y = car.y;
     s.cars = S?.traffic?.cars ?? none; s.folk = this.crew(S?.walkers?.all ?? none);
-    s.sun = w.sun; s.rain = w.rain; s.snow = w.snow; s.wind = g.stage.conditions.wind; s.night = w.night;
+    s.sun = w.sun; s.rain = w.rain; s.snow = w.snow; s.wind = g.stage.conditions.wind; s.night = w.night; s.cold = w.winter;
   }
 
   /** The hour and the weather, once a second. A jump of the clock means a new cast. */
@@ -284,6 +284,6 @@ export class Fauna implements Draw {
     if (ground > -90 && d < 70) this.shades.put(c.x, ground, c.z, c.yaw, c.lie, k.long * was, k.wide * was, k.tall * was, sun, grow);
   }
 }
-const REACH = Object.fromEntries([...RULES.map((r) => [r.kind, r.reach]), ...['coyote', 'labrador', 'shepherd', 'beagle', 'terrier', 'cat'].map((k) => [k, 150])]) as Partial<Record<KindId, number>>;
+const REACH = Object.fromEntries([...RULES.map((r) => [r.kind, r.reach]), ...['coyote', 'labrador', 'shepherd', 'beagle', 'terrier'].map((k) => [k, 150])]) as Partial<Record<KindId, number>>;
 const none: never[] = [];
 const far = ([n, i, j]: [number, number, number], P: { x: number; z: number }) => { const c = RULES[n].cell; return Math.hypot((i + 0.5) * c - P.x, (j + 0.5) * c - P.z); };

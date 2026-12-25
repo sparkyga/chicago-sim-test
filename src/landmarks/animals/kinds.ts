@@ -55,7 +55,7 @@ export const FRAMES = {
 } satisfies Record<string, Frame>;
 
 /** Number of the first look of every kind, in the order the tables are built (see looks.ts). */
-const COUNT: Record<KindId, number> = { pigeon: 4, gull: 2, goose: 1, mallard: 3, sparrow: 1, cardinal: 1, monarch: 1, squirrel: 2, rabbit: 1, rat: 1, coyote: 1, labrador: 3, shepherd: 1, beagle: 1, terrier: 2, cat: 1 };
+const COUNT: Record<KindId, number> = { pigeon: 4, gull: 2, goose: 1, mallard: 3, sparrow: 1, cardinal: 1, monarch: 1, squirrel: 2, rabbit: 1, rat: 1, coyote: 1, labrador: 3, shepherd: 1, beagle: 1, terrier: 2, cat: 5 };
 const number = (kinds: KindId[]) => { let n = 0; return kinds.map((k) => { const at = n; n += COUNT[k]; return [k, at] as const; }); };
 /** Four-legged ones are counted from a hundred here, and from nought in their own table. */
 export const BEAST = 100;
