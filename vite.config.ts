@@ -9,13 +9,13 @@ const squares = () => {
   if (old.length) console.warn(`These parts have changed since src/landmarks/near.json was written, so they are loaded before the start: ${old.join(', ')}. NEAR=1 node tests/sim/run.mjs near writes it again.`);
   return { __NEAR__: JSON.stringify(table), __PAGES__: JSON.stringify(pages()) };
 };
-export default defineConfig(({ command }) => ({
-  define: command === 'build' ? squares() : {},
-  plugins: [shut],
+const parts: Plugin = { name: 'parts', config: (_, { command }) => (command === 'build' ? { define: squares() } : undefined) };
+export default defineConfig({
+  plugins: [shut, parts],
   // Reachable from this computer only. `npm run phone` opens it to your own Wi-Fi.
   server: { port, strictPort: true, host: 'localhost', watch: { ignored: ['**/data/raw/**', '**/data/work/**', '**/.worktrees/**', '**/.venv/**'] } },
   preview: { port, host: 'localhost' },
   cacheDir: process.env.VITE_CACHE || 'node_modules/.vite',
   worker: { format: 'es', plugins: () => [shut] },
   build: { target: 'es2022', chunkSizeWarningLimit: 3000 },
-}));
+});
