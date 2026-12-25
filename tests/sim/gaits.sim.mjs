@@ -11,11 +11,12 @@ import { MANNERS } from '../../src/landmarks/zoo/manners';
 import { REST } from '../../src/landmarks/zoo/life';
 import { freeze, Herd } from '../../src/landmarks/zoo/rig';
 import { going } from '../../src/landmarks/zoo/stances';
-import { animal, local, posture, quad } from './creatures.mjs';
+import { animal, local, posture, quad, rows } from './creatures.mjs';
 import { steps } from './strips.mjs';
 
 Math.random = dice(+(process.env.SEED ?? 1)); // the same steps every time; other seeds must do as well
 const t = suite('gaits'), G = 9.81, frac = (v) => ((v % 1) + 1) % 1, near = (a, b, e) => Math.abs(frac(a - b + 0.5) - 0.5) <= e;
+const LOW = { pigeon: 0.33, sparrow: 0.11, cardinal: 0.15, gull: 0.56, goose: 0.78, mallard: 0.46 }; // half a span
 const zoo = Object.keys(KINDS).filter((k) => k !== 'seal' && k !== 'swan'), four = zoo.filter((k) => !isBird(k)), wrong = {}, note = (k, w) => { (wrong[k] ??= []).push(w); }, clear = () => { for (const k in wrong) delete wrong[k]; }, told = () => Object.entries(wrong).map(([k, l]) => `\n     ${k}: ${l.slice(0, 3).join('; ')}${l.length > 3 ? ` and ${l.length - 3} more` : ''}`).join('');
 const none = () => !Object.keys(wrong).length;
 
@@ -117,6 +118,16 @@ clear();
   }
   t.ok(none(), `${n} times over on one side and up again${told()}`);
   clear();
+}
+
+// ------------------------------------------------------------ up in the air and down --
+{
+  let deep = 0, who = '', jump = 0; const down = (k, what, y, t) => { if (-y > deep) { deep = -y; who = `${k}, ${what} at ${t.toFixed(2)} s`; } };
+  for (const k of ['pigeon', 'sparrow', 'cardinal', 'gull', 'goose', 'mallard']) {
+    for (const what of ['start', 'land']) { const F = rows(`${k}:${what}`, 8).frames; F.forEach((f, i) => { if (i % 4 === 0) { const y = lowest(f); if (y < -0.012 - 0.03 * LOW[k]) note(k, `${what}s ${(-y * 100).toFixed(1)} cm in the ground at ${f.t.toFixed(2)} s`); down(k, what, y, f.t); } }); const g = F.findIndex((f) => f.y > 0.002); if (what === 'start') jump = Math.max(jump, Math.hypot(F[g + 4].x - F[g].x, F[g + 4].y - F[g].y) * 30); }
+    for (const a of ['stand', 'alert', 'call', 'preen', 'sleep', 'peck']) { const y = lowest(rows(`${k}:=${a}`, 1).frames[0]); if (y < -0.012 - 0.03 * LOW[k]) note(k, `${a}: ${(-y * 100).toFixed(1)} cm in the ground`); down(k, a, y, 0); }
+  }
+  t.ok(none() && jump < 4.5, `six kinds of birds stand, take off and land with tail and wings above the ground (${(deep * 100).toFixed(1)} cm in it at most: ${who}), and jump off at ${jump.toFixed(1)} m/s at most${told()}`); clear();
 }
 
 // ------------------------------------------------------- from a stand to a run and back --

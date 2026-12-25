@@ -26,8 +26,6 @@ export function animals(g: Game) { new Fauna(g); }
 interface Plot { luck: number; fit: number; bands: Band[]; empty: boolean; x: number; z: number; rule: number; /** A well-known spot in it, and how far they may be off it. */ at: [number, number, number] | null; /** When to try again after nobody could come in unseen. */ next: number }
 /** Metres within which everything solid has to stand before animals are placed. Gulls come from farther away, but over the water. */
 const AWAIT = 200;
-/** Half a wingspan, for shadows of birds in the air. */
-const SPAN: Partial<Record<KindId, number>> = { pigeon: 0.33, gull: 0.56, goose: 0.78, mallard: 0.46, sparrow: 0.11, cardinal: 0.15, monarch: 0.07 };
 
 export class Fauna implements Draw {
   readonly bands: Band[] = [];
@@ -268,7 +266,7 @@ export class Fauna implements Draw {
     // Whoever swims leaves a wedge of ripples behind.
     if (b.afloat && b.pace > 0.12 && d < 34 * this.zoom && (b.trail += b.pace * this.scene.dt) > 0.10 + k.long * 0.5) { b.trail = 0; const s = Math.sin(b.yaw), c = Math.cos(b.yaw), o = k.long * b.size, y = b.y + b.low + 0.012; for (const q of [-1, 1]) this.g.fx.foam.add(b.x + s * o * 0.5 + c * q * k.wide * 1.1, y, b.z + c * o * 0.5 - s * q * k.wide * 1.1, 0.05 + o * 0.16, 1.5 + o * 2, 0.10 + 0.22 * b.pace, 0.16 + 0.16 * Math.min(1, b.pace)); }
     if (ground < -90 || d > 70) return;
-    const high = b.y + b.low - ground, open = p[OPEN], w = SPAN[kind]! * b.size;
+    const high = b.y + b.low - ground, open = p[OPEN], w = k.span * b.size;
     if (high < 0.4) { this.land.foot(b, ground); this.shades.put(b.x, ground, b.z, b.yaw, b.lie, k.long * b.size, k.wide * b.size * (1 - open) + w * 0.7 * open, k.tall * b.size + high, sun, grow); return; }
     if (!sun || high > 16) return;
     // From higher up it falls a little way off, and paler.

@@ -27,7 +27,7 @@ export const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
 
 /** What the motions have to know about a bird: measures of the resting body in metres, angles in radians. */
 export interface Build {
-  /** Water line, back or head for the shadow, half length, half width. */ water: number; tall: number; long: number; wide: number;
+  /** Water line, back or head for the shadow, half length, half width, half a wingspan. */ water: number; tall: number; long: number; wide: number; span: number;
   /** Speed in the air and on foot. */ fly: number; walk: number;
   /** Everything else about how it moves: see fowl.ts. */ how: Partial<FowlManner>;
   /** Grazes instead of pecking. */ grazes?: boolean;
@@ -57,7 +57,7 @@ export class Bird {
   /** Which way it tucks its head. */ readonly side = Math.random() < 0.5 ? 1 : -1;
   size: number;
 
-  constructor(readonly k: Build, look: number, size = 1) { const m = fowlManner(k.how); this.body = new Fowl(lookOf(look).bones as FowlBones, m, size); this.p[SIZE] = this.size = size; this.p[7] = look; this.p[8] = Math.random(); }
+  constructor(readonly k: Build, look: number, size = 1) { const m = fowlManner(k.how); this.body = new Fowl(lookOf(look).bones as FowlBones, m, size); this.body.span = k.span * size; this.p[SIZE] = this.size = size; this.p[7] = look; this.p[8] = Math.random(); }
 
   get x() { return this.p[X]; } get y() { return this.p[Y]; } get z() { return this.p[Z]; } get yaw() { return this.p[YAW]; }
   put(x: number, y: number, z: number, yaw = this.yaw) { const p = this.p; p[X] = x; p[Y] = y; p[Z] = z; p[YAW] = yaw; }
