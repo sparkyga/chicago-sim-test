@@ -50,8 +50,19 @@ function legs(k: Kit) { const p = k.at(-3012.6, 1888, 0, 0), y = 11.4; for (cons
 /** Beyond the line the slope of a bank lies on the lanes of the Kennedy: two points on the middle of them, how far to both sides, and the height of the road. */
 const MOUND = { a: [-867.5, 2256], b: [-855.5, 2292], half: 5, y: -0.12 };
 
+/** Slots between two houses that are narrower than a person and in which somebody who stepped off a roof was caught halfway: a lid a little under the lower roof. Corners in the walls of the houses, from, to. */
+const SLOTS: { ring: XZ[]; y0: number; top: number }[] = [
+  { ring: [[-1391.25, -2378.6], [-1390.5, -2378.6], [-1390.1, -2358.9], [-1391, -2358.9]], y0: 6, top: 15.1 }, // beside the new house south of School Street, west of Greenview Avenue
+];
+const lid = ({ ring, y0, top }: (typeof SLOTS)[number]) => (k: Kit) => {
+  const x = ring.reduce((n, q) => n + q[0], 0) / 4, z = ring.reduce((n, q) => n + q[1], 0) / 4, p = k.at(x, z, 0, 0), r = ring.map(([a, b]): XZ => [a - x, b - z]), v = r.map(([a, b]) => [a, top, b]), w = r.map(([a, b]) => p.world(a, top, b));
+  p.draw.quad(v[2], v[1], v[0], v[3], 0x6f6c66, CUT, true); p.block(r, y0, top); p.floors.quad(w[0], w[1], w[2], w[3], 0.2, 6);
+};
+
 export function mends(g: Game) {
   const W = g.world;
+  for (const { ring } of SLOTS) W.clearing(ring, { furniture: false, cars: false }); // a tree of the map stands in it
+  SLOTS.forEach((q, i) => group(g, `slot${i}`, (q.ring[0][0] + q.ring[2][0]) / 2, (q.ring[0][1] + q.ring[2][1]) / 2, 'chunk', lid(q)));
   for (const { at, ring, under, top } of HANGING) { W.hang(at[0], at[1], under, top); W.clearing(ring, { trees: false, furniture: false, cars: false, doors: true }); }
   group(g, 'walkway', -3012.6, 1888, 'chunk', legs);
   W.cut(-1475.3, 352.3); W.cut(-2125, 1259.7); // the lift to the platform at Clybourn stands on the map in the middle of Ashland Avenue, the signal box over the tracks at Damen on Honore Street
