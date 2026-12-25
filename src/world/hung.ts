@@ -521,9 +521,12 @@ export const HUNG: number[][] = [
   [-2494.2, -845.1], // ext:dealer
   [-2494, 2294.6, 1], // edge:137
   [-2493.9, -845.1], // ext:dealer
+  [-2492.3, -3814.8, 1], // edge:61
   [-2487.8, -2739.6, 1], // ext:sph-seeley34-2
   [-2487.2, -2556.5], // ext:nc-seeley1, ext:ropanels, ext:roscoedamensigns
   [-2487.2, -2731.5, 1], // ext:sph-seeley34-2
+  [-2487.1, -3812.1, 1], // edge:61
+  [-2485.8, -3812.7, 1], // edge:61
   [-2480.7, -98.1], // ext:bk-hoyne-towers
   [-2478.7, 2294.2, 1], // edge:137
   [-2477.9, 99.7], // ext:bk-hoyne-towers
