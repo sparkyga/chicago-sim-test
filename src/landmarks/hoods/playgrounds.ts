@@ -1,3 +1,4 @@
+import { M } from '../../game/art';
 import type { Game } from '../../game/game';
 import { group } from '../exteriors/kit';
 import { lay } from '../ground';
@@ -35,6 +36,11 @@ export function cityPlaygrounds(g: Game) {
   const I = rect(-80.2, -3214.2, -62.4, -3141.8), U = rect(-461.4, -1537.2, -450.2, -1517), R = rect(-1565, -1035.8, -1550.9, -1007.8);
   lay(g, rect(-80.8, -3220, -62.2, -3140.6), C.PAVED, C.PAVED); lay(g, I, TURF, C.PITCH); lay(g, U, TURF, C.PITCH); lay(g, rect(-1566.7, -1037.4, -1549.4, -1006), C.SIDEWALK, C.PAVED); lay(g, R, TURF, C.PAVED); lay(g, rect(-1549, -1032.6, -1534, -1016.8), RED, C.PAVED); for (const r of [I, U]) g.world.clearing(r, { trees: false, furniture: false, cars: false, plants: true }); g.world.clearing(rect(-1567, -1038, -1533.6, -1006), { trees: false, furniture: false });
   group(g, 'pk-schoolturf', -1558, -1021.6, 150, (k) => { k.cast = 0; chalk(k, rect(-1563.8, -1034.4, -1552.2, -1009.2)); chalk(k, [[-1563.8, -1021.6], [-1552.2, -1021.6]], false); chalk(k, oval(-1558, -1021.6, 2.7, 2.7, 0, 20)); });
+  // Two practice greens beside the clock tower of the golf course: bare earth in the photo of 2022, cut grass in that of 2025. The old path of the map still runs between them. Where the holes are is guessed.
+  const GREENS: XZ[][] = [[[758.8, -3573.9], [765.6, -3571.9], [768.2, -3567.2], [767.6, -3562.7], [769.5, -3557.6], [765.5, -3555.4], [760.5, -3552.6], [757.4, -3553.6], [757.4, -3557.8], [758.8, -3562.7], [755.8, -3568.6], [755.8, -3571.9]],
+    [[788.2, -3548.9], [800, -3549.9], [803, -3540], [800, -3526.3], [792.2, -3522.4], [776.4, -3523.4], [762.7, -3525.4], [759.7, -3529.3], [761.7, -3533.4], [768.6, -3537.3], [776.4, -3533.2], [784.3, -3537.1], [786.3, -3543]]];
+  for (const q of GREENS) { lay(g, q, C.PITCH, C.PITCH, [C.LAWN, C.GRASS, C.MEADOW, C.WOODS]); g.world.clearing(q, { furniture: false, cars: false }); }
+  group(g, 'pk-putting', 776, -3546, 190, (k) => { k.cast = 0; [[761, -3570], [764.6, -3565], [761.4, -3558.4], [796, -3543], [791, -3533], [797.4, -3531], [783, -3528.4], [772, -3529.4], [765, -3530.6]].forEach(([x, z], i) => { const p = k.at(x, z, i * 0.7), D = p.draw, y = p.under(0, 0); D.cyl(0, 0, y + 0.01, y + 0.025, 0.06, 0.06, 8, 0x1d1f1c); D.cyl(0, 0, y, y + 0.62, 0.012, 0.012, 5, 0xf2efe6); for (const e of [0.006, -0.006]) p.thin.quad([0, y + 0.44, e], [0.2, y + 0.52, e], [0.2, y + 0.53, e], [0, y + 0.61, e], i % 3 ? 0xd8322f : 0xf0cc3c, M.FABRIC); }); });
   group(g, 'pk-drummondturf', -2065, 485, 160, (k) => { k.cast = 0; chalk(k, rect(-2071.6, 474.8, -2058, 496.2)); chalk(k, [[-2071.6, 485.5], [-2058, 485.5]], false); chalk(k, oval(-2064.8, 485.5, 2.2, 2.2, 0, 18)); for (const [z, a] of [[474.8, -Math.PI / 2], [496.2, Math.PI / 2]] as const) goal(k.at(-2064.8, z, a), 3, 1.7); });
   LOTS.forEach(([x, z, a, size, w, d], i) => group(g, `pg:${Math.round(x)}:${Math.round(z)}`, x, z, 200, (k) => { k.cast = 60; P.playground(k.at(x, z, a), { size, w, d, seed: i * 2 + (i % 3), ground: false }); }));
 }
