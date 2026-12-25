@@ -52,6 +52,7 @@
 | 16:22 | 0.24 |
 | 17:06 | 0.25 |
 | 17:43 | 0.26 |
+| 18:25 | 0.27 |
 
 ## Tests on the way
 
@@ -60,3 +61,16 @@
 - 922805e9, full round on ten machines, so far: browser sets A, B, E and headless parts 3 and 4: green but `animals` in the browser on one machine (gulls 1.2 ms, 1 allowed; online 1.1 there), `light` (counted no lights of the alleys, mended), `free` with seed 986010 (a gap between two roofs at -1391,-2367, online too). `farm` and `continue` once, green alone; `continue` stood on the tracks instead of the platform, mended.
 - bd2d1adc: `free visit yards fronts stoops walk street street-player over-gates service houses` green. trains-clear was still red there (poles).
 - `passersby`: people stop as often as online (16 to 18 a run, measured in 13 runs), the suite scatters by the seed.
+
+## Release set
+
+Everything merged is c55e3cc4. 62c37d46 is the same with a new `ways.bin` (609,475 squares, 132,578 closed ways). The full set ran on c55e3cc4 in eleven parts on eleven machines (`.v2/split.md`).
+
+| Part | Result |
+| --- | --- |
+| headless 6 | 20 of 20 suites green |
+| browser B | 20 of 20 green |
+| browser C | 21 of 21 green, 367 checks, `late` 15/15, `trains-clear` 3/3 |
+| browser D | 20 of 20 green |
+
+On 62c37d46: data 17/17, tsc, `free route visit` green.
