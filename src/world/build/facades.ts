@@ -2,6 +2,7 @@ import earcut from 'earcut';
 import type { Pack } from '../format';
 import { STYLE } from '../palette';
 import { capIndices } from './buildings';
+import { COURT, tight } from './court';
 import { crossOn, CUT, TURRET, METALS, SHOP_H, TOP, MARK, TRIMS, dice, floors, frontOf, grand, lookOf, nameOf, paintOf, signOf, type Look } from './look';
 import { f32, i16, i8, packIndex, u32, u8 } from './mesh';
 import { eaveOf, roofParams, roofPlanes, roofY, wallCuts } from './roofs';
@@ -212,7 +213,7 @@ export function buildFacades(p: Pack): FacadeGeo {
           // The cut corner of a corner shop: its door is there, and over it a turret or just the next floors. The walls beside it end at the turret.
           const nook = (q: number) => { const n = e - s, w = s + ((q - s + n) % n), x = s + ((w - s + 1) % n), l = Math.hypot(vxy[x * 2] - vxy[w * 2], vxy[x * 2 + 1] - vxy[w * 2 + 1]) * 0.01; return shop && ground && !roof && kind === 2 && !plain && vf[w] === 2 && Math.abs(l - CUT * 1.4142) < 0.22 && (vf[s + ((w - s - 1 + n) % n)] & 3) === 2 && (vf[x] & 3) === 2; };
           const here = nook(i), towered = Q.n > 1 && !on && (K.seen === undefined || K.seen && K.bay !== 3 ? K.era < 1932 && dice(K.row, 82) < 0.62 : K.seen), /* a page knows whether there is one */ lim0 = towered && nook(i - 1) ? TURRET : 0, lim1 = L - (towered && nook(i + 1) ? TURRET : 0);
-          const F = frontOf(frontLook(a, b, q, K, plain, !!roof, on), L, Q.n, shop, home && !!(vf[i] & 4) && !shop), at0 = F.doors[0] ?? 0, at1 = (v: number) => (kind === 2 && !shop && st >= STYLE.FRAME && st < STYLE.MODERN ? 2 * Math.min(127, Math.round(v * 127.5)) + (K.inside ? 1 : 0) : Math.round(v * 255)), /* odd: the steps are inside */ door = st === STYLE.GARAGE ? a.bnum?.[b] >> 8 : at1(at0 / L), sign = further.get(i) ?? first;
+          const F = frontOf(frontLook(a, b, q, K, plain || tight(vf[i]), !!roof, on), L, Q.n, shop, home && !!(vf[i] & 4) && !shop), at0 = F.doors[0] ?? 0, at1 = (v: number) => (kind === 2 && !shop && st >= STYLE.FRAME && st < STYLE.MODERN ? 2 * Math.min(127, Math.round(v * 127.5)) + (K.inside || vf[i] & COURT ? 1 : 0) : Math.round(v * 255)), /* odd: the steps are inside */ door = st === STYLE.GARAGE ? a.bnum?.[b] >> 8 : at1(at0 / L), sign = further.get(i) ?? first;
           const bays = home && ground && !plain && !here && !(roof && hid.length) ? F.bays.filter((q) => (!roof && !on || q.kind !== 4) && q.u - q.w / 2 > lim0 + (lim0 && 0.3) - 0.01 && q.u + q.w / 2 < lim1 - (lim1 < L ? 0.3 : 0) + 0.01) : [], square = bays[0]?.kind === 2, inset = (w: number) => (square ? 0.02 : Math.min(0.85, w * 0.28));
           // No edge where the wall goes on above or ends under a pitched roof. On other sides than the front, 1 says so.
           l2 = on || roof ? (K.mark & ~3) | (kind === 2 ? 0 : 1) : kind === 2 ? K.mark : K.mark & ~3;

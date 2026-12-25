@@ -7,6 +7,7 @@ import { eaveOf, roofParams, roofY } from './roofs';
 import { BESIDE, CELLAR, PORCH, SHOP_H, TRIMS, dice, flight, floors, frontOf, lookOf, paintOf, shopDoors, twoDoors, type Look } from './look';
 import { PARAPET, PLAIN, frontLook, goesOn } from './facades';
 import type { Posts } from './props';
+import { COURT, courtOf, noteDoor, surround, tight } from './court';
 import type { Shape } from './shape';
 
 /** Surface codes of railings made of thin bars, brick, boards, concrete, cloth, louvers, shingles, front walks and open stairs. */
@@ -145,11 +146,11 @@ export function houseTrim(a: Pack['a'], size: number, S: Shape, H: HeightGrid, p
       const k3 = vf[i] & 3, plain = !!(vf[i] & PLAIN);
       if (L < 2.2 || !k3) continue;
       const ux = dx / L, uz = dz / L, nx = -uz, nz = ux; // outward
-      const ang = Math.atan2(-nz, nx), on = k3 === 2 && goesOn(a, b, q, ax, az, ax + dx, az + dz), KF = k3 === 2 ? frontLook(a, b, q, K, plain, pitched, on) : K;
+      const ang = Math.atan2(-nz, nx), on = k3 === 2 && goesOn(a, b, q, ax, az, ax + dx, az + dz), KF = k3 === 2 ? frontLook(a, b, q, K, plain || tight(vf[i]), pitched, on) : K;
       if (k3 === 2 && vf[i] & 4 && !shop && st !== STYLE.GARAGE && st !== STYLE.DECK) for (const u of frontOf(KF, L, lv, shop, true).doors) {
         const X = c + ax + ux * u, Z = c + az + uz * u;
         if (X < 0 || Z < 0 || X > size || Z > size) continue;
-        const high = b0 > 0.4 && !K.inside && !K.beside, wood = st === STYLE.FRAME && K.row % 5 < 3, col = st === STYLE.FRAME ? [0x8b7a66, 0x9a9284, 0x6d6f6c][K.row % 3] : K.row % 3 ? 0xa39c8d : 0x8f8a80, cheek = !wood && masonry && K.row % 4 < 2 ? face : col, skin = wood ? BOARDS : cheek === face && st !== STYLE.GREYSTONE ? BRICK : CONCRETE, twin = twoDoors(KF, L, lv, u), w = twin ? 1.15 : STOOP.width / 2, wp = twin ? 1.66 : 1.4;
+        const high = b0 > 0.4 && !K.inside && !K.beside && !(vf[i] & COURT), wood = st === STYLE.FRAME && K.row % 5 < 3, col = st === STYLE.FRAME ? [0x8b7a66, 0x9a9284, 0x6d6f6c][K.row % 3] : K.row % 3 ? 0xa39c8d : 0x8f8a80, cheek = !wood && masonry && K.row % 4 < 2 ? face : col, skin = wood ? BOARDS : cheek === face && st !== STYLE.GREYSTONE ? BRICK : CONCRETE, twin = twoDoors(KF, L, lv, u), w = twin ? 1.15 : STOOP.width / 2, wp = twin ? 1.66 : 1.4;
         // How far out it is to the sidewalk, or to the roadway if there is none.
         let far = 0; for (let d = 0.5; d < 30 && !far; d += 0.25) { const k = kind(X + nx * d, Z + nz * d); if (k >= 1 && k <= 6 || k === 9 || k === 25 || k === 7) far = d; }
         /** Is a point d out of the wall and z beside the door on the sidewalk, in the roadway or in another house? */
@@ -242,6 +243,7 @@ export function houseTrim(a: Pack['a'], size: number, S: Shape, H: HeightGrid, p
             for (const o of [1, -1]) { S.quad([0, yt - 0.5, o * 1.35], [len, yt - 0.5, o * 1.35], [len, yt - 0.25, o * 1.35], [0, yt - 0.25, o * 1.35], cl, CLOTH, true); S.cyl(len - 0.12, o * 1.28, -0.1, yt - 0.3, 0.045, 0.045, 5, 0xb4903e, 0, false); }
           }
         }
+        if (vf[i] & COURT) { noteDoor(courtOf(a, b)!, X - c, Z - c, nx, nz); S.at(X, y, Z, ang); if (!how && b0 > 0.4) surround(S, K.row, b0 + 2.86, tc, 21); continue; } // walks and garden: court.ts
         // The walk from the steps to the sidewalk, or to the curb where there is none.
         if (K.beside) { const at = (d: number, u: number) => { const q = end - (twin ? 1.1 : BESIDE.landing / 2) + 0.05 + u, x = X + nx * d + ux * K.beside * q, z = Z + nz * d + uz * K.beside * q; return [x, H.at(x, z) + 0.17, z]; }, Q = [at(0.1, 0), at(0.1, 1), at(far + 0.1, 1), at(far + 0.1, 0)]; if (K.beside > 0) Q.reverse(); S.at(0, 0, 0); if (far && far < 4) S.quad(Q[0], Q[1], Q[2], Q[3], 0xc4bdb0, WALK); continue; }
         const stop = far + (roadway(kind(X + nx * far, Z + nz * far)) ? -0.3 : 0.1);

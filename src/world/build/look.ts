@@ -3,6 +3,7 @@ import { C } from '../classes';
 import { STOOP, inRing, roofY } from '../collision';
 import { BAY, CREST, EDGE, ENTRY, FRAME, IS, KIND, MARKS, METAL, OVER, NO_CROSS, PAGES, TRIM, WINDOW, type Page, TRADES } from '../book';
 import { STYLE, buildingColor, roofColor, sideColor } from '../palette';
+import { courtOf, openCourts } from './court';
 
 /** How a building is dressed. Decided here once, from its style, year, storeys and row; walls, steps, roof and shader all follow it. */
 export interface Look {
@@ -45,6 +46,8 @@ export interface Look {
   flats: number;
   /** Two front doors side by side, one for each flat. */
   twin?: boolean;
+  /** A court opens to the street, see court.ts: the entrances lie in it, and the ends of the wings have their sun rooms in the middle. */
+  court?: boolean;
   /** What is under it, see CELLAR. */
   cellar: number;
   /** Is the wooden porch at its back closed in with boards and windows? Undefined if nobody knows. */
@@ -126,6 +129,15 @@ const SHARES: Record<number, [number, Share][]> = {
     [9999, { win: [13,19,2,2,0,62,0,2], head: [11,0,0,0,0,87], crown: [0,79,1,11,8,4,9,5], bay: [100], porch: [85,0,0,0,0,3,0,0,11], trim: [34,26,17,3,4,15], frame: [90,0,0,0,0,8], marks: [38,0,23,1] }],// 268
   ],
 };
+/** Large blocks of flats, with a court or without, counted on 69 pages of 1903 to 1935. Older ones and those after 1980 look like other houses of brick. */
+SHARES[STYLE.COURTYARD] = [
+  ...SHARES[STYLE.BRICK].filter(([y]) => y <= 1903),
+  [1912, { win: [25,50,15,0,0,10], head: [72,10,4,6,0,8], crown: [1,22,3,8,5,16,6,20,7,9,9,7,13,10,21,8], bay: [50,38,12], porch: [78,6,2,2,0,0,10,0,2], trim: [70,0,25,3,2], frame: [36,56,2,4,2], marks: [67,12,67,10] }],// 8
+  [1920, { win: [8,52,40], head: [50,0,0,32,0,15,0,3], crown: [1,48,3,6,5,18,6,6,9,8,13,9,21,5], bay: [60,18,22], porch: [80,4,0,0,0,0,12,0,4], trim: [85,0,15], frame: [48,42,0,3,7], marks: [90,12,84,8] }],// 14
+  [1946, { win: [2,78,18,0,0,2], head: [43,3,2,32,0,18,0,2], crown: [1,40,3,7,0,3,13,26,15,8,17,7,9,5,29,4], bay: [62,16,22], porch: [79,3,0,0,0,0,15,0,3], trim: [49,19,30,0,2], frame: [51,40,2,3,2,0,2], marks: [57,23,60,8] }],// 47
+  [1980, { win: [0,3,0,8,0,50,39], head: [0,0,0,0,0,100], crown: [0,86,4,14], bay: [100], porch: [20,0,0,0,0,0,25,0,55], trim: [10,50,10,0,20,10], frame: [20,30,0,0,0,30,0,20], marks: [2,0,0,6] }],// guessed
+  ...SHARES[STYLE.BRICK].filter(([y]) => y > 1985),
+];
 const draw = (w: number[], v: number) => { let t = v * w.reduce((m, n) => m + n, 0); for (let i = 0; i < w.length; i++) { t -= w[i]; if (t < 0) return i; } return 0; };
 
 /** Dress a home without a page like those of its decade. The lots 4, 5, 7, 9 and 40 are the ones that build_houses.py keeps apart from house to house. */
@@ -359,6 +371,7 @@ export function settle(a: Pack['a'], size: number) {
       if (k >= C.STREET && k <= C.SIDEWALK || k === C.TRAIL) { yard[b] = Math.min(yard[b], d * 10); break; }
     }
   }
+  openCourts(a, size, (b) => { const p = pageOf(a, b); return p?.door !== undefined || !!p?.porch && p.porch !== 'none'; });
 }
 
 export function lookOf(a: Pack['a'], b: number): Look {
@@ -433,6 +446,7 @@ export function lookOf(a: Pack['a'], b: number): Look {
     else if (st === STYLE.TOWER_CONCRETE) L.porch = p < 0.3 ? W.CANOPY : W.SLAB;
     else if (st === STYLE.TOWER_GLASS) L.porch = W.SLAB;
   }
+  L.court = !!courtOf(a, b); if (L.court) L.door = 0.5;
   const page = pageOf(a, b);
   if (!page && !made && SHARES[st === STYLE.STORE ? STYLE.BRICK : st]) decade(L, r, pitched, shop);
   // Two flats, two doors side by side, or one door for all of them. A page has seen its door.
@@ -495,6 +509,7 @@ export function frontOf(k: Look, L: number, lv: number, shop: boolean, door: boo
     return { bays: [{ u, w, d: 0.5, kind: 4 }], doors: [], n: 1 };
   }
   if (L < 13.5) {
+    if (k.court && some && !door && !shop && L > 5.4 && lv <= 5) { const w = Math.min(k.bay === 2 ? 5 : 5.8, L - 1.5); return { bays: [{ u: L / 2, w, d: k.bay === 2 ? 0.5 : 0.85, kind: k.bay === 2 ? 2 : 1 }], doors: [], n: 1 }; } // the sun rooms at the end of a wing
     let bay: Bay | null = null;
     if (some && L > 5.2 && lv <= 5) {
       const w = Math.min(k.bay === 2 ? 3.4 : 3.2, L * 0.5), left = k.door > 0.5 || (k.door === 0.5 && (k.row & 1024) > 0), room = L - w - 0.35;
