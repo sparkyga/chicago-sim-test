@@ -389,10 +389,28 @@ export function buildYards(p: Pack, plan: Uint8Array | null, size: number, L: La
       else if (what === 'snowman') { const p = lie(0.6); if (!p) continue; S.at(...spot(l, ...p), l.a + Math.PI + rnd()); snowman(rnd()); }
     }
   }
+  /** Lots of houses that stand at an angle to each other overlap. Where two fences would run in one line, the first one stays and the other ends there. */
+  function single() {
+    const cell = 8, near = new Map<number, number[]>(), key = (x: number, z: number) => Math.floor(z / cell) * 4096 + Math.floor(x / cell), kept: typeof up = [];
+    for (const f of up) {
+      let parts: [number, number][] = [[0, Math.hypot(f.B[0] - f.A[0], f.B[1] - f.A[1])]]; const L = parts[0][1], ux = (f.B[0] - f.A[0]) / L, uz = (f.B[1] - f.A[1]) / L, seen = new Set<number>(), cells = new Set<number>();
+      for (let s = 0; s <= L + 3.9; s += 4) { const q = Math.min(s, L); cells.add(key(f.A[0] + ux * q, f.A[1] + uz * q)); }
+      if (!f.set && L > 0) for (const c of cells) for (const d of [0, 1, -1, 4096, -4096]) for (const g of near.get(c + d) ?? []) {
+        if (seen.has(g)) continue; seen.add(g); const { A, B } = kept[g], on = (p: [number, number]) => [(p[0] - f.A[0]) * ux + (p[1] - f.A[1]) * uz, Math.abs((p[1] - f.A[1]) * ux - (p[0] - f.A[0]) * uz)], [a, da] = on(A), [b, db] = on(B), l = Math.abs(b - a);
+        const lo = Math.max(0, Math.min(a, b)), hi = Math.min(L, Math.max(a, b)); if (hi - lo < 0.3 || l < 0.9 * Math.hypot(B[0] - A[0], B[1] - A[1])) continue;
+        const off = (t: number) => da + ((db - da) * (t - a)) / (b - a || 1); if (Math.max(off(lo), off(hi)) > 0.6) continue; // beside it, and not across
+        parts = parts.flatMap(([u, v]): [number, number][] => (hi <= u || lo >= v ? [[u, v]] : [[u, lo], [hi, v]])).filter(([u, v]) => v - u > 0.4);
+      }
+      for (const [u, v] of parts) { const at_ = (t: number): [number, number] => [f.A[0] + ux * t, f.A[1] + uz * t], g = kept.push(u === 0 && v === L ? f : { ...f, A: at_(u), B: at_(v) }) - 1; for (let s = u; s <= v + 3.9; s += 4) { const [x, z] = at_(Math.min(s, v)), k = key(x, z), l = near.get(k); l ? l[l.length - 1] !== g && l.push(g) : near.set(k, [g]); } }
+    }
+    up.length = 0; up.push(...kept);
+  }
+
   /** Puts up the fences, but nobody gets locked in: people a metre wide spread from every street, walk and alley over the block, and where they come to a
    *  fence with a yard behind it that nobody has reached, a gate stands open in it. If there is no room for a gate, that fence is left out, unless one can jump it. */
   function raise() {
     if (!up.length) return;
+    single();
     const N = 512, { fence, todo, state, wall } = SCRATCH; fence.fill(-1); state.fill(0); wall.set(cls);
     const lines = up.map(({ A, B, h }, f) => { const n = h < 0.56 ? -1 : Math.ceil(Math.hypot(A[0] - B[0], A[1] - B[1]) * 5), out: number[] = []; for (let k = 0; k <= n; k++) { const i = Math.floor((A[0] + ((B[0] - A[0]) * k) / n) * 2), j = Math.floor((A[1] + ((B[1] - A[1]) * k) / n) * 2), o = j * N + i; if (i > 2 && j > 2 && i < N - 3 && j < N - 3 && out[out.length - 1] !== o) { out.push(o); fence[o] = f; } } return out; });
     /** Room for a person on the four cells from o on, half a metre each: 0 none, 1 room, 2 room that somebody has reached. */
@@ -503,8 +521,8 @@ export function buildYards(p: Pack, plan: Uint8Array | null, size: number, L: La
   /** Around street trees: soil and a low fence where the walk is paved, sometimes flowers or stones on the strip along the curb. */
   function pits() {
     for (let i = 0; i < trees.n; i++) {
-      const x = trees.m[i * 16 + 12], z = trees.m[i * 16 + 14], h = trees.m[i * 16 + 5], k = at(x, z), r = Math.min(0.42, 0.1 + h * 0.018), own = hash(Math.round(x0 + x) + 5, Math.round(z0 + z) + 9), care = careAt(x0 + x, z0 + z);
-      if (k < 0 || shut(x, z) || h < 3) continue;
+      const x = trees.m[i * 16 + 12], z = trees.m[i * 16 + 14], h = trees.m[i * 16 + 5], k = at(x, z), r = Math.min(0.42, 0.1 + h * 0.018), own = hash(Math.round(x0 + x) + 5, Math.round(z0 + z) + 9), care = careAt(x0 + x, z0 + z), empty = (trees.state?.[i] ?? 0) > 1; // a stump, or nothing but the pit
+      if (k < 0 || shut(x, z) || h < 3 && !empty) continue;
       // Which way the street is, and how far.
       let road = 3, turn = 0;
       for (let q = 0; q < 16; q++) { const c = ROSE[q * 2], e = ROSE[q * 2 + 1]; for (let d = 0.3; d < road; d += 0.15) if (KERB.has(at(x + c * d, z + e * d))) { road = d; turn = q * 0.3927; break; } }
@@ -514,10 +532,11 @@ export function buildYards(p: Pack, plan: Uint8Array | null, size: number, L: La
       if (paved) {
         if (!fits) continue;
         S.fine = false; S.at(x, z, turn); S.slab(-w, front, -w, w, 0.025, 0x4a3626, K.GRAVEL);
+        if (empty) continue;
         if (own < 0.35 + 0.3 * care) low(0.40);
         S.at(x, z, turn); S.fine = true;
         if (own < 0.45 * care + 0.1) for (let q = 0; q < 6; q++) { const a = q * 1.047 + own * 9, d = r + 0.32, u = Math.cos(a) * d, v = Math.sin(a) * d; if (grows(u, v)) S.sow(u, v, q % 2 ? Q.HOSTA : Q.BED, q % 2 ? 0.22 : 0.30, 36, (own + q * 0.17) % 1); }
-      } else if (k === C.LAWN && road < 3) {
+      } else if (k === C.LAWN && road < 3 && !empty) {
         S.at(x, z, 0);
         if (own < 0.05 + 0.12 * care) { S.fine = true; for (let q = 0; q < 14; q++) { const a = q * 0.449 + own * 9, d = r + 0.48, u = Math.cos(a) * d, v = Math.sin(a) * d; if (grows(u, v)) S.sow(u, v, q % 2 ? Q.BED : Q.HOSTA, q % 2 ? 0.28 : 0.24, 36, (own + q * 0.07) % 1); } }
         else if (own < 0.10 + 0.22 * care) { if (fits) low(0.38); }

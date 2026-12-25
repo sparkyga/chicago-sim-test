@@ -15,11 +15,13 @@ Sheet `after-service.jpg`: the nine vehicles from the front and from behind (pol
 - Long ones keep to streets with bus lines, because only there two of them can pass each other. So plows clear the main streets and not the side streets.
 - Words: POLICE, FIRE, AMBULANCE, STREETS, SCHOOL BUS, MAIL, TOWING. No emblem, no number, no name.
 - Looks rest on: Wikimedia categories "Automobiles of Chicago Police Department", "Ambulances of the Chicago Fire Department" and "Fire engines of Chicago" (contact sheets); for the light blue of the plows, what the web search showed. The other bodies are drawn from general knowledge.
-- `StreetLife.service.siren` is the vehicle on a call, or null: for people who turn their heads.
+- `StreetLife.service.siren` is the vehicle on a call, or null. While there is one, walkers within 45 m hear of it (`doings.notice` of people), as soon as that is there.
 - Lines outside my files: `life.ts` (seven places), `cars.ts` (one more batch), `traffic.ts` (`big` instead of "is a bus" where length counts, `siren`, `pushed`, `wary`, `yields`). `bodies.ts` is unchanged.
 
 ## Numbers
-- One vehicle in the picture at night: 856 triangles and 2 draw calls more (76 to 78). Measured with one view and shadows on, not on the ten streets: whether one is there is a matter of luck.
+- One vehicle in the picture at night: 856 triangles and 2 draw calls more (76 to 78), with shadows on.
+- Fire engine on a phone (iPhone 13 in the test browser, Clark and Addison, no shadows): noon 83 to 84 calls and 759 k to 760 k triangles, night 85 to 86 calls and 729 k to 730 k. One call and about 850 triangles more in a moment between two flashes; the halo while the lamps are lit is one call more. Triangles and calls only, no frame rate: the browser here draws in software.
+- Ten streets with `cost.mjs`, before and after: 1276 k triangles on average both times, the same draw calls everywhere. That tool runs without cars and people, so it says that the city itself is unchanged, not what a vehicle costs.
 - After the merge with alleys: service 17/17 (new), traffic 15/15, riding 18/18, crossing 5/5, data 17/17. Before the merge: street 10/10, street-player 6/6, traffic at 20 places 15/15, in the browser street 20/20 and shaders 3/3. After it phone 59/59.
 - In tests a vehicle on a call makes 11 to 15 mph on average and stands 16 to 34 % of the time (five runs of the last rule).
 
