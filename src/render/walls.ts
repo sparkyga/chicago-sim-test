@@ -131,12 +131,13 @@ vec3 mural(vec2 p, vec2 z, float n, float px) {
   return mix(c, (K[0] + K[1] + K[2] + K[3] + K[4]) * 0.2, 0.8 * smoothstep(0.5, 2.0, px));
 }
 #ifdef LITE
-vec4 shopRoom(vec2 p, vec2 eye, int tr, float r, float px) { // for phones: tables under lamps, or shelves with goods
+vec4 shopRoom(vec2 p, vec2 eye, int tr, float r, float px) { // for phones: tables under lamps, mirrors and pictures on the wall, or shelves with goods
   vec2 b = p - eye * 4.4; bool cosy = tr >= 1 && tr <= 5 || tr == 27; float lamp = 0.0;
   vec3 c = pick(fract(r * 7.3), vec3(0.25, 0.21, 0.15), vec3(0.19, 0.20, 0.18), vec3(0.30, 0.27, 0.22), vec3(0.20, 0.105, 0.07));
   if (cosy) {
     vec2 q = p - eye * 1.7; float x = (fract(q.x / 1.15) - 0.5) * 1.15, bulb = step(length(vec2(x, (q.y - 2.12) * 1.3)), 0.115);
     c = b.y < 1.1 ? vec3(0.12, 0.07, 0.04) : c * 0.85; c = mix(c, vec3(0.22, 0.13, 0.07), step(abs(q.y - 0.75), 0.03) * step(abs(x), 0.36)); c = mix(c, vec3(0.42, 0.32, 0.18), bulb); lamp = bulb * 2.6;
+  } else if (tr == 7 || tr == 11 || tr == 12 || tr == 17 || tr == 21 || tr == 26 || tr == 29) { vec2 s = abs(vec2(fract(b.x / 1.35 + r) - 0.5, b.y - 1.65) * vec2(1.35, 1.0)); c = s.x < 0.36 && s.y < 0.44 ? (tr == 29 || tr == 11 || tr == 21 ? pick(h11(floor(b.x / 1.35 + r) + r * 97.0), vec3(0.28, 0.13, 0.05), vec3(0.09, 0.17, 0.21), vec3(0.35, 0.31, 0.22), vec3(0.16, 0.07, 0.10)) : vec3(0.33, 0.36, 0.36)) : b.y < 0.95 && fract(b.x / 2.7 + r) < 0.55 ? c * 0.55 : c;
   } else if (b.y > 0.18 && b.y < 2.3) { vec2 s = vec2(b.x / 0.6, (b.y - 0.18) / 0.36); vec3 a = pick(fract(r * 11.0), vec3(0.24, 0.12, 0.06), vec3(0.10, 0.14, 0.13), vec3(0.28, 0.22, 0.13), vec3(0.20, 0.19, 0.17)), e = pick(fract(r * 23.0), vec3(0.30, 0.27, 0.21), vec3(0.24, 0.08, 0.05), vec3(0.08, 0.12, 0.18), vec3(0.32, 0.24, 0.09)); c = mix(vec3(0.075, 0.055, 0.04), mix(a, e, step(0.62, h21(floor(s) + r * 97.0))) * (0.75 + 0.5 * h21(floor(s) + 3.0)), step(fract(s.y), 0.5 + 0.3 * h21(floor(s) + 5.0))); }
   if (b.y < 0.0) c = vec3(0.11, 0.09, 0.07); else if (b.y > 2.95) { c = vec3(0.26, 0.25, 0.23); lamp = cosy ? 0.0 : 0.3; }
   return vec4(c, lamp);
@@ -717,7 +718,7 @@ void facade(inout vec3 col, inout vec3 glow, vec3 N, vec3 V, vec4 inf, vec4 lk, 
     float hides = 0.0; // paper, sheets and frost on the panes keep the light in
     if (empty_ > 0.5) { // nobody has it: brown paper, white paint wiped on the inside, or a bare room, and a sheet with FOR LEASE
       float how = fract(r4 * 7.0); look = mix(vec3(0.05, 0.047, 0.042) * (0.6 + 0.4 * z.y), refl, fres * 0.8 + 0.05);
-      if (how < 0.62) { hides = how < 0.4 ? 0.96 * step(z.y, 2.2 + 0.25 * h11(ip + sd)) : smoothstep(0.32, 0.62, nz(vec2(us * 2.2 + v, v * 3.1 - us) + sd)) * 0.7; look = mix(look, how < 0.4 ? vec3(0.27, 0.19, 0.11) * (0.8 + 0.3 * nz(vec2(us * 3.0, v * 1.4) + sd)) : vec3(0.42), hides); }
+      if (how < 0.62) { hides = how < 0.4 ? 0.96 * step(z.y, 2.2 + 0.25 * h11(ip + sd)) : 0.52 + 0.34 * smoothstep(0.25, 0.75, nz(vec2(us * 1.3 + v * 0.8, v * 7.0 - us * 4.0) + sd)); look = mix(look, how < 0.4 ? vec3(0.27, 0.19, 0.11) * (0.8 + 0.3 * nz(vec2(us * 3.0, v * 1.4) + sd)) : vec3(0.34, 0.345, 0.335), hides); }
       float s = upto(abs(lp.x), 1.05, e) * upto(abs(lp.y), 0.24, g); look = mix(look, mix(vec3(0.62), vec3(0.42, 0.03, 0.03), ink), s); hides = max(hides, s); ink = 0.0;
     }
     #ifndef LITE
@@ -743,13 +744,13 @@ void facade(inout vec3 col, inout vec3 glow, vec3 N, vec3 V, vec4 inf, vec4 lk, 
     vec3 inkC = pale ? vec3(0.03, 0.03, 0.035) : r2 < 0.5 ? vec3(0.72, 0.66, 0.52) : vec3(0.62, 0.42, 0.13);
     float sg = band(us, 0.22, sw - 0.22, e) * band(v, 3.16, 3.88, g);
     if (how == 1) { sign = k == 6 || k == 4 || k == 7 ? wall : k == 5 ? paintC : k == 3 ? body : trim * 0.9; float dim = dot(sign, vec3(0.3, 0.6, 0.1)); inkC = dim > 0.22 ? pick(r1, vec3(0.025), vec3(0.10, 0.025, 0.02), vec3(0.02, 0.05, 0.10), vec3(0.03)) : pick(r1, vec3(0.75, 0.74, 0.70), vec3(0.72, 0.66, 0.52), vec3(0.60, 0.42, 0.15), vec3(0.78)); }
-    else if (how == 2) { sg = band(us, xa + 0.1, xb - 0.1, e) * band(v, 3.14, 3.90, g); sign = pick(r1, vec3(0.66, 0.65, 0.60), vec3(0.62, 0.61, 0.57), vec3(0.03, 0.10, 0.30), vec3(0.62, 0.42, 0.05)); inkC = pick(r1, vec3(0.42, 0.03, 0.03), vec3(0.02, 0.07, 0.26), vec3(0.75), vec3(0.05, 0.03, 0.02)); float q = 1.0 - band(us, xa + 0.15, xb - 0.15, e) * band(v, 3.19, 3.85, g); sign = mix(sign, vec3(0.10), q); }
+    else if (how == 2) { sg = band(us, xa + 0.1, xb - 0.1, e) * band(v, 3.14, 3.90, g); sign = pick(r1, vec3(0.66, 0.65, 0.60), vec3(0.62, 0.61, 0.57), vec3(0.03, 0.10, 0.30), r2 < 0.35 ? vec3(0.60, 0.42, 0.08) : vec3(0.34, 0.03, 0.03)); inkC = pick(r1, vec3(0.42, 0.03, 0.03), vec3(0.02, 0.07, 0.26), vec3(0.75), r2 < 0.35 ? vec3(0.05, 0.03, 0.02) : vec3(0.75, 0.72, 0.66)); float q = 1.0 - band(us, xa + 0.15, xb - 0.15, e) * band(v, 3.19, 3.85, g); sign = mix(sign, vec3(0.10), q); }
     if (empty_ > 0.5) sign = mix(sign * 0.6 + 0.03, trim * 0.6, how == 2 ? 0.0 : 0.3); // what was there has been painted over
     c = mix(c, mix(sign, inkC, ink) * (how == 1 ? 1.0 : 1.0 - 0.35 * band(v, 3.80, 3.9, g)), sg);
     if (k != 3 && k != 6 && k != 4 || k == 4 && r4 < 0.4) { c = mix(c, k == 5 ? paintC * 1.25 + 0.004 : trim, band(v, 3.94, 4.14, g)); c *= 1.0 - 0.35 * band(v, 3.86, 3.94, g); } else c *= 1.0 - 0.3 * band(v, 4.08, 4.14, g);
     bool cosy = sells < 6 || sells == 27; vec3 lamp = cosy ? vec3(1.0, 0.68, 0.36) : mix(vec3(1.0, 0.82, 0.56), vec3(1.0, 0.95, 0.86), step(0.5, h21(sid + 5.0)));
     float seen = (gl * (1.0 - dk) * (1.0 - hides) + tr * (k == 2 ? 0.6 : 1.0) + 0.7 * dk * step(abs(r.x), 0.36) * band(r.y, 0.28, 2.5, g)) * (1.0 - 0.85 * shut);
-    glow += uNight * ins * seen * (lamp * room * (sells == 1 ? 1.1 : cosy ? 1.5 : 2.5) * max(0.05 * (1.0 - empty_), max(open, stay * 0.42)) + goods.w * lamp * 0.8 * open) + (1.0 - uNight) * ins * seen * goods.w * room * 0.25 * (1.0 - empty_);
+    glow += uNight * ins * seen * (lamp * room * (sells == 1 ? 1.1 : cosy ? 1.5 : 2.0) * max(0.05 * (1.0 - empty_), max(open, stay * 0.42)) + goods.w * lamp * 0.8 * open) + (1.0 - uNight) * ins * seen * goods.w * room * 0.25 * (1.0 - empty_);
     float shine = open + (1.0 - open) * (1.0 - empty_) * step(now, 23.6) * step(12.0, now) * step(h21(sid + 12.0), 0.55); // signs stay on for longer than the shop
     glow += uNight * sg * shine * (how == 2 ? mix(sign, inkC, ink) * 1.15 : pale ? sign * 0.8 * (1.0 - 0.96 * ink) : inkC * ink * 1.5 + (how == 1 ? vec3(0.0) : sign * 0.5));
     float neon = h21(sid + 11.0);
