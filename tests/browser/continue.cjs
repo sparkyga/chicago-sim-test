@@ -14,8 +14,8 @@ const { open, suite } = require('./lib.cjs');
   /** Stand on the highest floor below a height, and take a few steps so that the game writes it down. */
   const stand = (x, z, y) => p.evaluate(async ([x, z, y]) => { sim.garage.forget(); await sim.teleport(x, z, 0); const P = sim.player; P.y = sim.world.floor(x, z, y).y; P.eyeY = P.y + 1.66; P.grounded = true; sim.advance(2.5); return { y: P.y, up: P.y - sim.world.surface(P.x, P.z).y, z: P.z }; }, [x, z, y]);
 
-  // The middle of a platform of the L, found by its class.
-  const plat = await p.evaluate(async () => { await sim.teleport(-300, -2200, 0); const W = sim.world; for (let r = 0; r < 90; r += 1) for (let a = 0; a < 24; a++) { const x = -300 + Math.cos(a * 0.2618) * r, z = -2200 + Math.sin(a * 0.2618) * r, f = W.floor(x, z, 60), g = W.surface(x, z).y, ok = (u, v) => { const q = W.floor(x + u, z + v, 60); return q.kind === 'deck' && Math.abs(q.y - f.y) < 0.1; }; if (f.kind === 'deck' && f.y - g > 5 && ok(0.8, 0) && ok(-0.8, 0) && ok(0, 1) && ok(0, -1) && !W.collision.blocked(x, z, f.y + 0.3, f.y + 1.8)) return [x, z, f.y + 0.5]; } return null; });
+  // The middle of a platform of the L, found by its class and height: the bed of the tracks is a deck, too, 1.2 m lower, and there a train moves one aside.
+  const plat = await p.evaluate(async () => { await sim.teleport(-300, -2200, 0); const W = sim.world; for (let r = 0; r < 90; r += 1) for (let a = 0; a < 24; a++) { const x = -300 + Math.cos(a * 0.2618) * r, z = -2200 + Math.sin(a * 0.2618) * r, f = W.floor(x, z, 60), g = W.surface(x, z).y, ok = (u, v) => { const q = W.floor(x + u, z + v, 60); return q.kind === 'deck' && Math.abs(q.y - f.y) < 0.1; }; if (f.kind === 'deck' && f.y - g > 5.9 && ok(0.8, 0) && ok(-0.8, 0) && ok(0, 1) && ok(0, -1) && !W.collision.blocked(x, z, f.y + 0.3, f.y + 1.8)) return [x, z, f.y + 0.5]; } return null; });
   const s = await stand(...plat); let r = await again();
   t.ok(s.up > 4 && r.off < 1 && Math.abs(r.y - s.y) < 0.3 && r.free, `on an L platform one is still up there (${say(r)}, "${r.go}")`);
   // A roof in the neighborhood.
