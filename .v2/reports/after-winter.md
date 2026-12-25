@@ -12,7 +12,7 @@ Pictures: `after-winter-1.jpg` (six places before and after). Clock set to Decem
 | 4 | Trees on the day after snow looked like cherry blossom | The twigs are white while it falls, afterwards nearly bare |
 | 5 | Bare trees carried brown dots and an orange tint like dry leaves | Locust and pear have hardly any, oak half; twigs are grayer |
 | 6 | Asphalt navy blue under clouds, with no sign of winter | Gray, with salt that dries whitish at the curb and between the wheels, from December to March |
-| 7 | Shopping streets without a light in the trees at five in the evening | Warm lights round trunks and in crowns on fourteen stretches, end of November to January 5 |
+| 7 | Shopping streets without a light in the trees at five in the evening | Small warm bulbs wound closely round the trunks and single ones in the crowns, on fourteen stretches, end of November to January 5. Not on phones |
 | 8 | Snow lumps along walks stood up like paper tents | Flat |
 | 9 | Clover and weeds green in the pavement in December | Brown, less than half of the weeds |
 | 10 | Few people at five in the afternoon | A third more from 4 to 7 pm, and fewer stay in below 25 F |
@@ -25,7 +25,7 @@ Looked at and left as it is: lines swept free of snow on the tennis courts (made
 
 ## Cost
 
-The tree lights are one draw call and at most 15,000 points on a desktop, 5,000 on a phone, only after dark and only in those weeks. Measured with and without them at the ten streets at 5:12 pm. Nothing else here adds triangles or draw calls; the shader for the ground does a little more work per pixel on streets in winter, which was not measured.
+Measured in the browser at 5:12 pm on December 25 at the ten streets, without people and cars, the tree lights off and on: one draw call more in eight of them, none in the other two (Ukrainian Village, Astor). Wells 148 to 149 calls, 1161 thousand triangles both times. The largest set has 28,756 points (Pierce at Milwaukee). Phones have no tree lights. Triangles by `cost.mjs`: 1263 thousand on average over the ten, the same as the common branch before the last change. Nothing else here adds triangles or draw calls. What the ground costs per pixel on streets in winter was not measured.
 
 ## Sources
 
@@ -35,7 +35,7 @@ Reports of the Old Town service area (what the search showed): lamps and trees o
 
 - Lamp posts have no wreaths (`props.ts` belongs to "cars" and "alleys" at the moment).
 - Shop fronts made by hand (Southport) throw no light on the sidewalk: only those made by rule are in the light map.
-- Cars in traffic have snow on their glass. Told "cars".
+- The new cars were looked at in snow at dusk on four streets: clear glass in traffic, patches on parked ones, they fit. The light they throw on the road ends in a hard edge now and then; told "cars".
 - In half shade on snow a fine weave can be seen: the pattern the soft edge of shadows is made of. It is everywhere, snow only shows it.
 - `street` fails now and then, also on the untouched base: cars or feet off the ground, near 1165,-2055 and 1371,-788.
 - January 8 in the rain was looked at: the lights are down, nothing else changes. Not looked at: indoors.

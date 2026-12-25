@@ -13,6 +13,7 @@ import { at, buildPile, HAND, heap, PILES, stand, survey, type Bank, type Pile }
 import { fling, pick, spinOf, STEP, step, strength, tiltOf, touch, WHIP, type Event, type Stone } from './skip';
 import { Skipper } from './skipper';
 import { Rings, Swell, swell, Trail, type Ducks } from './water';
+import { Poise } from '../courts/rooted';
 
 /** Stones in a round, and how many of them may be exchanged. */
 const TEN = 10, SWAPS = 3;
@@ -231,10 +232,11 @@ export function stones(g: Game, kit: Kit) {
       return V.addScaledVector(X, 0.092).addScaledVector(N, 0.031);
     };
     const size = (r: number) => ({ s: 0.042 * Math.sqrt(flat) * r, sy: 1 / flat ** 1.2, color });
+    const poise = new Poise(1.5);
     const body = (dt: number) => {
       const A = g.avatar; A.root.visible = true; A.root.position.set(p.x, Y, p.z); A.root.rotation.set(0, dir + PI / 2, 0);
       if (me.jump) { A.change(me.jump); me.jump = 0; }
-      A.update(dt, 'ride', 0, { motion: me.play });
+      A.update(dt, 'ride', 0, { motion: me.play }); poise.settle(A, dt);
       const s = st === 'fly' ? stone : null;
       if (me.loaded) { const h = held(); many.put(0, h.x, h.y, h.z, { ...size(eyes ? 1.3 : 1.05), quat: Q }); } else if (s && !s.done) {
         // It lies flat in the air with its front edge up, and spins.

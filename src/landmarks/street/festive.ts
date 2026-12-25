@@ -30,10 +30,10 @@ function lit(x: number, z: number) {
   return false;
 }
 
-/** Strings of small warm lights in the trees of those streets, after dark. */
+/** Strings of small warm lights in the trees of those streets, after dark. Not on phones. */
 export function festive(g: Game) {
   const X = STREETS.flat().map((p) => p[0]), Z = STREETS.flat().map((p) => p[1]);
-  const L = new Lights(g, { box: [Math.min(...X) - 20, Math.max(...X) + 20, Math.min(...Z) - 20, Math.max(...Z) + 20], at: lit, colors: [0xffc67a], crown: g.world.lite || g.input.touch ? 40 : 90, name: 'street-lights', size: 0.20, reach: g.world.lite || g.input.touch ? 0 : 260 /* not on phones: a draw call more */ });
+  const L = new Lights(g, { box: [Math.min(...X) - 20, Math.max(...X) + 20, Math.min(...Z) - 20, Math.max(...Z) + 20], at: lit, colors: [0xffc67a], crown: 90, name: 'street-lights', size: 0.13, wound: 0.62, reach: 260 });
   let clock = 0;
-  g.each.push((dt) => { if ((clock -= dt) <= 0) { clock = 0.4; L.update(true); } });
+  g.each.push((dt) => { if ((clock -= dt) <= 0) { clock = 0.4; L.update(!g.world.lite && !g.input.touch); } });
 }

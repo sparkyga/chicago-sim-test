@@ -9,7 +9,7 @@ node tests/sim/run.mjs meet-shows papers tinker softball july-away walkaway reco
 ## Part 2
 
 ```
-node tests/sim/run.mjs shores fishing-winter parade flatcar visit halls plane nine tennis stations pinballgames volley courses farm lakeview golf siren takes riders kit ramps dogs memorials batting rope double figure pinball crates forgets strokes steps passersby
+node tests/sim/run.mjs shores fishing-winter parade flatcar visit halls plane nine tennis stations pinballgames volley courses farm lakeview golf siren games takes riders kit ramps dogs memorials batting rope double figure pinball crates forgets strokes steps passersby
 ```
 
 ## Part 3
