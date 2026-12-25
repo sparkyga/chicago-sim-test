@@ -2,6 +2,7 @@
 
 | Job | Commit | What | Open |
 | --- | --- | --- | --- |
+| racine 1 | 7f799a02 | 104 houses whole on Southport (2133 to 2208, 2400 to 2500 blocks), Lakewood 2600 to 2817 and Sheffield, 91 pages, after street pictures of October 2022 | up to 16 draw calls more in a view, sent back; Racine, Ashland, Magnolia, Wayne have no street pictures |
 
 ## Baseline, commit d314fe30
 
