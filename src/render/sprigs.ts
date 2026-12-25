@@ -82,7 +82,7 @@ function material(uniforms: Record<string, { value: unknown }>) {
       if (kind == ${S.CLUMP}) size *= 0.5 + 7.0 * uDeep;
       if (kind == ${S.DAISY} && part != ${BLADE}) f = max(f, uGreen > 0.4 ? 0.0 : 0.94); // dry heads stay up
       p = vec3(p.x * cs + p.z * sn, p.y * f, p.z * cs - p.x * sn) * size * grow;
-      if (kind == ${S.CLUMP}) p.y += uDeep * 0.6;
+      if (kind == ${S.CLUMP}) p.y = p.y * 0.42 + uDeep * 0.6; // lumps from a shovel, not tents
       if (kind == ${S.BRUSH}) p.y /= max(f, 0.01);
       float sp = length(uWind), ph = uTime * (1.2 + tone) + A.x * 0.7 + A.z * 0.5;
       p.xz += (uWind * 0.014 + vec2(sin(ph), cos(ph * 0.83)) * (0.012 + sp * 0.007)) * b.x * min(size, 1.5) * f * (kind == ${S.TUFT} ? 0.3 : 1.0);
