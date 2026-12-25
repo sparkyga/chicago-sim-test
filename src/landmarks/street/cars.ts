@@ -262,7 +262,8 @@ export class Fleet {
   /** Drawn in the last frame, for tests. */
   drawn = { near: 0, far: 0, bus: 0, bike: 0 };
 
-  constructor(private net: Net) {
+  /** `road` is the height of the pavement at a place, not higher than the third number. */
+  constructor(private net: Net, private road: (x: number, z: number, high: number) => number) {
     const map = paint(512, ROW * ROUTES.length, (c, w, h) => {
       c.fillStyle = '#08090a'; c.fillRect(0, 0, w, h);
       c.fillStyle = '#ffb22e'; c.textBaseline = 'middle';
@@ -300,7 +301,7 @@ export class Fleet {
       if (c.kind === BUS) { buses.put(c, size, c.doors > 0 ? 10 + c.doors : c.steer, side, Math.max(0, ROUTES.findIndex((r) => r[0] === c.route))); bus = Math.min(bus, d2); }
       else if (c.kind === CYCLE) { bikes.put(c, size, c.bodyTint, 0, c.skin); bike = Math.min(bike, d2); }
       else if (d2 < 46 * 46 && near.n < near.max) { near.put(c, size, body, side, c.steer); this.close.push(c); } else far.put(c, size, body, side, 0);
-      if (night && d2 < 260 * 260) glow.put(c, size);
+      if (night && d2 < 260 * 260) glow.put(c, size, this.road);
     }
     const seen = far.n;
     for (const c of this.close) far.put(c, fade(c), c.kind === TAXI ? 16 : c.body, 0, 0);
@@ -317,27 +318,28 @@ export class Fleet {
 }
 
 const GLOWS = 260;
-/** Light on the road in front of each car, and a halo around its lamps. */
+/** Light on the road in front of each car, and a halo around its lamps. The light goes along with the road, not with the nose of the car, which dips when it brakes: else its far end would be cut off by the pavement. */
 class Glow {
   readonly mesh: THREE.Mesh;
   private at = new THREE.InstancedBufferAttribute(new Float32Array(GLOWS * 4), 4); /** Pitch, length, half the width, and 1 for a bicycle, 2 for a bus, or less than 0: the height of the headlights in centimetres, and after the point a tenth of that of the tail lights in metres. */ private mo = new THREE.InstancedBufferAttribute(new Float32Array(GLOWS * 4), 4);
+  /** How much higher the road is at the end of the light than under the car. */ private up = new THREE.InstancedBufferAttribute(new Float32Array(GLOWS), 1);
   n = 0;
   constructor() {
     const g = new THREE.InstancedBufferGeometry(), pos: number[] = [], kind: number[] = [], idx: number[] = [];
     // One quad on the road, two halos in front, two behind. The third number of a halo is its side.
     for (let q = 0; q < 5; q++) { for (const [x, y] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { pos.push(x, y, q % 2 ? 1 : -1); kind.push(q === 0 ? 0 : q < 3 ? 1 : 2); } const b = q * 4; idx.push(b, b + 1, b + 2, b, b + 2, b + 3); }
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('kind', new THREE.Float32BufferAttribute(kind, 1)); g.setIndex(idx);
-    for (const b of [this.at, this.mo]) b.setUsage(THREE.DynamicDrawUsage);
-    g.setAttribute('at', this.at); g.setAttribute('mo', this.mo);
+    for (const b of [this.at, this.mo, this.up]) b.setUsage(THREE.DynamicDrawUsage);
+    g.setAttribute('at', this.at); g.setAttribute('mo', this.mo); g.setAttribute('up', this.up);
     this.mesh = new THREE.Mesh(g, new THREE.ShaderMaterial({
       transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6, uniforms: { uNight: U.uNight },
-      vertexShader: `attribute float kind; attribute vec4 at, mo; varying vec2 q; varying float vK, vA;
+      vertexShader: `attribute float kind, up; attribute vec4 at, mo; varying vec2 q; varying float vK, vA;
         void main() {
           q = position.xy; vK = kind; vA = 1.0;
           float a = at.w + 1.5707963, c = cos(a), s = sin(a); vec3 f = vec3(c, sin(mo.x), -s), r = vec3(s, 0.0, c), p;
           float len = mo.y, hw = mo.z;
           bool bike = mo.w > 0.5 && mo.w < 1.5, bus = mo.w > 1.5;
-          if (kind < 0.5) { p = at.xyz + f * (len * 0.5 + 6.4 + position.x * 6.4) + r * position.y * (bike ? 0.8 : 2.6) + vec3(0.0, 0.05, 0.0); vA = bike ? 0.35 : 1.0; }
+          if (kind < 0.5) { float d = len * 0.5 + 6.4 + position.x * 6.4; p = at.xyz + vec3(f.x, 0.0, f.z) * d + r * position.y * (bike ? 0.8 : 2.6) + vec3(0.0, 0.065 + 0.015 * position.x + up * d / (len * 0.5 + 12.8), 0.0); vA = bike ? 0.35 : 1.0; }
           else {
             float front = kind < 1.5 ? 1.0 : -1.0;
             vec3 o = at.xyz + f * front * (len * 0.5 + 0.06) * (bike ? 0.5 : 1.0) + r * position.z * (bike ? 0.0 : bus ? (kind < 1.5 ? 0.9 : 1.05) : hw - 0.28) + vec3(0.0, bike ? (kind < 1.5 ? 0.92 : 0.82) : bus ? (kind > 1.5 ? 0.98 : 0.66) : kind < 1.5 ? floor(-mo.w) * 0.01 : fract(-mo.w) * 10.0, 0.0), v = cameraPosition - o;
@@ -362,14 +364,15 @@ class Glow {
     this.mesh.renderOrder = 6;
     this.mesh.visible = false;
   }
-  put(c: Car, size: number) {
+  put(c: Car, size: number, road: (x: number, z: number, high: number) => number) {
     if (this.n >= GLOWS || size < 0.6) return;
-    const i = this.n++;
+    const i = this.n++, d = c.len / 2 + 12.8, up = road(c.x + c.hx * d, c.z + c.hz * d, c.y + 0.8) - c.y; // hoods are higher than that
+    this.up.setX(i, Math.abs(up) < 1.3 ? up : Math.sin(c.pitch) * d); // or it is the river under a bridge
     this.at.setXYZW(i, c.x, c.y, c.z, c.yaw); this.mo.setXYZW(i, c.pitch, c.len, c.hw, c.kind === CYCLE ? 1 : c.kind === BUS ? 2 : -(Math.round(LAMPS[c.body][0] * 100) + LAMPS[c.body][1] / 10));
   }
   end() {
     (this.mesh.geometry as THREE.InstancedBufferGeometry).instanceCount = this.n;
     this.mesh.visible = this.n > 0;
-    if (this.n) for (const b of [this.at, this.mo]) { b.clearUpdateRanges(); b.addUpdateRange(0, this.n * 4); b.needsUpdate = true; }
+    if (this.n) for (const b of [this.at, this.mo, this.up]) { b.clearUpdateRanges(); b.addUpdateRange(0, this.n * b.itemSize); b.needsUpdate = true; }
   }
 }
