@@ -11,13 +11,40 @@
 | Diversey | 3: Turner Hall at 1019, the bowling alley at 2211, the market at Halsted | | single Flickr photos of 2011 and 2022, the street camera, the aerial picture of 2025 |
 | Fullerton at Southport | | 1400 W Fullerton: tan brick, not grey concrete | street camera |
 
-## Taken out again
+## What may come in, what has to be redrawn
 
-Listing sites are closed to us since 13:27 UTC. I read that at 14:43 and had used them from 13:51 on. All that rested on them is out, nothing of it was redrawn: 35 buildings by hand and 239 houses by page. Pictures looked at: domu.com 205, homes.com 151, zumper.com 127, apartments.com 18. The pictures are deleted, none was ever in the repository. Commits of this branch from 14:26 to 14:38 still hold the code of those houses; its last commit does not.
+May come in on another day: all of the last commit, and only that.
 
-The old Fullerton State Bank, 1425 W Fullerton, is out too: its photos came from the landmark list of the city (webapps1.chicago.gov, which answered) and from preservationchicago.org. Neither is on our list of sources.
+| Rests on | By hand | By page |
+|---|---|---|
+| Street camera of October 2022 | 36: 22 on Wrightwood, 8 on Wellington, 5 at Diversey and Lakewood, the market at Halsted | 17 new, 1 mended (1400 W Fullerton) |
+| Wikimedia, two photos of March 2018 | 3: 3026 to 3030, 3032, 3036 N Lincoln | |
+| Flickr, one photo each, 2011 and 2022 | 2: 1019 and 2211 W Diversey | |
 
-Other sites read, nothing drawn from them: three articles on chicagoyimby.com, one page of an architect's office (seek.design), one page of lakeviewhistoricalchronicles.org, fetched in the same step as the `robots.txt` that closes it. redfin.com was asked once and refused.
+These were committed at 13:49, before the first picture of a listing site was loaded (13:51). Since then only a few measures and side windows changed, to keep clear of the neighbors.
+
+Has to be redrawn first, from another source: 35 buildings by hand and 239 houses by page. They are out of the last commit. Commits of this branch from 14:26 to 14:38 still hold them, so the branch must come in as its last state, not commit by commit.
+
+| Listing site | Pictures looked at | Loaded |
+|---|---|---|
+| domu.com | 205 | 13:51 to about 14:00 |
+| apartments.com | 18 | about 14:14 |
+| zumper.com | 127 | 14:15 to about 14:20 |
+| homes.com | 151 | 14:27 to 14:43 |
+
+Of the 239 pages, 121 rest on rental pictures (domu.com, zumper.com, apartments.com) and 118 on sales pictures (homes.com). Which of the three rental sites a single house came from I did not write down.
+
+By hand, to be redrawn: 829, 831, 833, 1155, 1313, 1317 W Wrightwood; 839, 916, 1154, 1218, 1220, 1222, 1324, 1326, 1330, 1735, 1954, 2222 W Diversey; 1340, 1440, 1446, 1450, 1455, 1610 W Fullerton; 2535, 2638, 2730, 2744, 2748, 2800, 3138, 3140 N Lincoln; 1301 W Fletcher; 3054 N Greenview; 2609 N Dayton. For 1301 W Fletcher there is a Wikimedia photo of 2009 to start from.
+
+A case of its own: the old Fullerton State Bank, 1425 W Fullerton. It is out as well. Its photos came from the landmark list of the city (webapps1.chicago.gov, which answered) and from preservationchicago.org. Neither is on our list of sources.
+
+Listing sites are closed to us since 13:27. I read that at 14:43. I also recommended domu.com (13:59) and homes.com (14:32) to the conductor for western and racine; both tips were wrong. The pictures are deleted, none was ever in the repository.
+
+Other sites read, nothing drawn from them: three articles on chicagoyimby.com, one page of an architect's office (seek.design), one page of lakeviewhistoricalchronicles.org, fetched in the same step as the `robots.txt` that closes it, one trial page or sitemap each at compass.com, dreamtown.com, urbanabodes.com and icmproperties.com. redfin.com was asked once and refused. Times are UTC.
+
+## Position of the street camera
+
+The ride of October 2022 gives its position some metres off. I did not place houses by it. I matched the order of the fronts with the order of the outlines, and checked that against marks that can be read: the number plate of 1337 W Wrightwood, the restaurant at the corner at 1335, the number 1222 on the fence on Wellington. The shift came to 3 to 8 m on Wrightwood and about 3 to 11 m on Wellington.
 
 ## Not done
 
