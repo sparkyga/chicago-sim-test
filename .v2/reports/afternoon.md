@@ -28,6 +28,7 @@
 | animals 2, winter 3 and 4, sports 2 | 5b335ad7, 7a31e805, 25ec9d97 | birds on wires; bulbs on the bark, none on phones; lower steps at the YMCA on Marshfield where people walked in the air; a regular no longer throws from half way | |
 | alleys | a165ba67 | 6,567 poles along 235 km of alleys with wires, transformers, lights, drains, hoops, no parking; new suite `alleys` | triangles +1.3 %, phone +0.7 %; part of the wires is not drawn, a matter of rounding; poles by rule, not by survey |
 | animals 3, done | 2a2f7c71 | dogs keep out of the banks of snow, their people stop when a dog is caught | `dogs` is red about once in ten runs, by a hair (20 cm asked between dog and person) |
+| alleys 2, done | d546f689 | every wire is drawn; ten streets 1,277 k triangles (+1.0 %), phone 789 k (+0.5 %) | one wire hangs 5.0 m over the street at -3,-2725, 4.7 asked for |
 
 ## Usage
 
@@ -40,3 +41,5 @@
 ## Tests on the way
 
 - abd07abe (weight, gestures, racine, diversey): `free visit near fronts saves book oldsaves stoops takes pastime figure riding` green; `houses` 3/4, five walls that are in `hung.ts` now.
+- 7df39ed7, 760bbfeb: all green but `hawk` (first ball, mended by sports) and `parks` (imports, mended).
+- 922805e9, full round on ten machines, so far: browser sets A, B, E and headless parts 3 and 4: green but `animals` in the browser on one machine (gulls 1.2 ms, 1 allowed; online 1.1 there), `light` (counted no lights of the alleys, mended), `free` with seed 986010 (a gap between two roofs at -1391,-2367, online too). `farm` and `continue` once, green alone; `continue` stood on the tracks instead of the platform, mended.
