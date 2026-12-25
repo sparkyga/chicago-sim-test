@@ -1,39 +1,15 @@
 import { M } from '../../game/art';
 import type { Game } from '../../game/game';
-import type { Shape } from '../../world/build/shape';
 import { label, quarter, write, type Draw, type Kit } from '../exteriors/kit';
 import { pitched, type XZ } from '../exteriors/roofs';
 import { BARS, BR, CUT, House, IRON, SH, TILT, door, sheet, win, type Win } from './northcenter-homes';
 import { DARK, dull } from './northcenter-oakley';
-import { arc } from './northcenter-parts';
 import { inside } from './northcenter-shops';
 import { north } from './northcenter-village';
 
-/** Three places everybody on these streets knows: the bank at Fullerton and Janssen, Turner Hall on Diversey, the bowling alley at the river. */
+/** Two places everybody on these streets knows: Turner Hall on Diversey and the bowling alley at the river, after single photographs on Flickr of 2011 and 2022 and the aerial picture of 2025. */
 const SANS = 'Overpass, sans-serif';
 
-/** Tall window with a round head in a black grid, w wide and h high to its crown, with a frame of stone round it. */
-function hall(S: Shape, y: number, z: number, w: number, h: number, stone: number, x = 0) {
-  const r = w / 2, foot = h - r, G = 0x39444a, F = 0x22262a, n = 8, at = (t: number, e: number, d: number) => [x + d, y + foot + Math.sin(t) * e, z + Math.cos(t) * e]; sheet(S, x + 0.03, y, y + foot, z - r, z + r, G, M.GLASS); for (let i = 0; i < n; i++) S.quad([x + 0.03, y + foot, z], at((Math.PI * i) / n, r, 0.03), at((Math.PI * (i + 1)) / n, r, 0.03), at((Math.PI * (i + 1)) / n, r, 0.03), G, M.GLASS);
-  arc(S, x + 0.07, y + foot, z, r - 0.02, 0.42, stone, CUT, 8); for (const s of [1, -1]) S.box(x + 0.05, y + foot / 2, z + s * (r + 0.2), 0.1, foot, 0.4, stone, CUT, 'k'); S.box(x + 0.16, y + h + 0.28, z, 0.3, 0.7, 0.42, stone, CUT, 'k');
-  for (const q of [-r / 2.6, r / 2.6]) sheet(S, x + 0.05, y, y + foot + r * 0.88, z + q - 0.05, z + q + 0.05, F); for (let i = 1; i < 5; i++) sheet(S, x + 0.05, y + (foot * i) / 4 - (i === 4 ? 0.09 : 0.04), y + (foot * i) / 4 + (i === 4 ? 0.09 : 0.04), z - r, z + r, F); for (const s of [1, -1]) S.beam([x + 0.06, y + foot + 0.05, z], [x + 0.06, y + foot + r * 0.68, z + s * r * 0.7], 0.07, F, 0, 0);
-}
-/** 1425 W Fullerton, Karl M. Vitzthum, 1923, a landmark of the city: a bank in terra cotta that looks like grey granite, two fluted columns with leaves at their heads, tall arched windows down the whole side, a cornice on brackets and a parapet in steps. */
-function bank(k: Kit) {
-  const h = north(k, -1198.8, -1182.8, -568.5, 37.8, -568.8), S = h.S, p = h.p, r = h.w / 2, d = h.d, grey = 0xc4c0b6, deep = 0xa9a59b, pale = 0xd2cec4, base = 1.75, eave = 11.0; h.body(13.9, grey, CUT, { foot: [base, 0x8f8a82, CUT] }).flat(13.9, { cope: pale, low: 0.7 });
-  const teeth = (D: Shape, l: number, c: number) => { D.box(0.12, eave + 0.1, c, 0.24, 0.42, l, pale, CUT, 'k'); D.box(0.07, eave + 0.62, c, 0.14, 0.62, l, grey, CUT, 'k'); D.box(0.28, eave + 1.12, c, 0.56, 0.2, l + 0.4, pale, CUT, 'k'); const n = Math.round(l / 0.62); for (let i = 0; i < n; i++) D.box(0.4, eave + 1.38, c - l / 2 + (l * (i + 0.5)) / n, 0.62, 0.3, 0.26, deep, CUT, 'k'); D.box(0.42, eave + 1.64, c, 0.92, 0.24, l + 0.9, pale, CUT, 'k'); D.box(0.02, 14.0, c, 0.3, 0.2, l + 0.3, pale, CUT, 'k'); };
-  // The front: two columns, a flat pier at each end, three arches between them.
-  teeth(S, h.w, 0); for (const z of [r - 0.8, -r + 0.8]) { S.box(0.14, (base + eave) / 2, z, 0.28, eave - base, 1.5, grey, CUT, 'k'); S.box(0.2, eave - 0.45, z, 0.4, 0.9, 1.65, pale, CUT, 'k'); S.box(0.2, base + 0.2, z, 0.42, 0.4, 1.7, pale, CUT, 'k'); }
-  for (const z of [2.45, -2.45]) { S.box(0.55, base / 2 - 0.1, z, 1.1, base + 0.2, 1.5, 0x8f8a82, CUT, 'b'); S.cyl(0.55, z, base, base + 0.18, 0.66, 0.66, 14, pale, CUT); S.cyl(0.55, z, base + 0.18, base + 0.36, 0.6, 0.55, 14, pale, CUT); S.cyl(0.55, z, base + 0.36, eave - 1.05, 0.52, 0.44, 14, grey, CUT); for (let i = 0; i < 9; i++) { const a = -Math.PI / 2 + (i * Math.PI) / 8; S.beam([0.55 + Math.cos(a) * 0.515, base + 0.5, z + Math.sin(a) * 0.515], [0.55 + Math.cos(a) * 0.44, eave - 1.15, z + Math.sin(a) * 0.44], 0.05, deep, 0, 0); } S.cyl(0.55, z, eave - 1.05, eave - 0.3, 0.45, 0.66, 10, pale, CUT); S.box(0.55, eave - 0.2, z, 1.35, 0.22, 1.35, pale, CUT); for (const [a, b] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) S.ball(0.55 + a * 0.5, eave - 0.48, z + b * 0.5, 0.17, 0.2, 0.17, 5, pale); p.post(0.55, z, 0.7, 0, eave); }
-  S.box(0.55, eave + 0.05, 0, 1.2, 0.34, 6.6, pale, CUT); for (const z of [5.0, -5.0]) hall(S, 3.0, z, 1.9, 6.4, pale); hall(S, 5.0, 0, 2.9, 4.7, pale); S.ball(0.25, 10.0, 0, 0.16, 0.72, 0.44, 8, pale); for (const s of [1, -1]) S.box(0.06, 10.25, s * 1.6, 0.12, 0.42, 1.0, deep, CUT, 'k');
-  // Door: a frame of carved stone, the name of the second owner over it, a round clock on the ledge.
-  S.box(0.2, 2.35, 0, 0.4, 4.7, 3.0, pale, CUT, 'k'); S.box(0.35, 4.45, 0, 0.75, 0.26, 3.5, pale, CUT); door(S, 0.35, 0, 1.5, 0x26292c, { c: 0, g: 'full', h: 2.5, over: 0.7 }, 0.4); p.board(2.5, 0.3, label('PERFECTION', '#7d786e', '#d2cec4', { font: SANS, weight: 600, pad: 0.05 }), 0.415, 4.0, 0, { px: 80 }); S.disc(0.62, 5.05, 0, 0.36, 14, 0xe9e6dc); S.disc(0.6, 5.05, 0, 0.46, 14, deep); for (const a of [0.6, 2.4]) S.beam([0.64, 5.05, 0], [0.64, 5.05 + Math.sin(a) * 0.24, Math.cos(a) * 0.24], 0.04, 0x26292c, 0, 0); h.number(1425, 0.42, 3.3, 1.12, 0.5); p.floor(0, -1.2, 0.75, 1.2, 0.3, 0x9a958c, CUT, 0.4); for (const z of [5.0, -5.0]) for (const q of [0.55, -0.55]) win(S, 0.65, z + q, 0.7, 0.6, { ...DARK }, 0.06);
-  // Steps of the parapet, and the storey that was put on the roof.
-  for (const [w, y] of [[9.4, 14.7], [6.2, 15.3]]) { S.box(-0.15, (13.9 + y) / 2, 0, 0.5, y - 13.9, w, grey, CUT, 'b'); S.box(-0.15, y + 0.06, 0, 0.62, 0.14, w + 0.12, pale, CUT); } S.box(-21, 15.3, -0.5, 27, 3.2, 11, 0x73777a, M.CORRUGATED, 'b'); for (let i = 0; i < 6; i++) { const x = -9.6 - i * 4.4; p.frame(x, 0, -6.02, Math.PI / 2); win(S, 14.4, 0, 2.8, 2.0, { ...DARK, n: 2 }); p.frame(); }
-  // Seven arches along Janssen Avenue with flat piers between them.
-  h.on('r', (D, z) => { teeth(D, d, z(d / 2)); for (const s of [0.85, d - 0.85]) { D.box(0.14, (base + eave) / 2, z(s), 0.28, eave - base, 1.6, grey, CUT, 'k'); D.box(0.2, eave - 0.45, z(s), 0.4, 0.9, 1.75, pale, CUT, 'k'); } for (let i = 0; i < 7; i++) { const s = 4.0 + i * 4.95; hall(D, 3.0, z(s), 2.7, 6.6, pale); for (const q of [0.6, -0.6]) win(D, 0.65, z(s + q), 0.75, 0.6, { ...DARK }, 0.06); if (i < 6) { D.box(0.1, (base + eave) / 2, z(s + 2.47), 0.2, eave - base, 0.9, grey, CUT, 'k'); D.box(0.14, eave - 0.4, z(s + 2.47), 0.28, 0.8, 1.05, pale, CUT, 'k'); } } for (const w of [19, 12]) { const y = w > 15 ? 14.7 : 15.2; D.box(-0.15, (13.9 + y) / 2, z(d / 2), 0.5, y - 13.9, w, grey, CUT, 'b'); D.box(-0.15, y + 0.06, z(d / 2), 0.62, 0.14, w + 0.12, pale, CUT); } });
-  h.body(9.4, dull(0xb89a78), BR, { x: -1.6, d: 13, w: 6.8, z: r + 3.4 }).flat(9.4, { x: -1.6, d: 13, w: 6.8, z: r + 3.4 }); for (const y of [1.3, 4.6, 7.0]) win(S, y, r + 3.4, 2.4, 1.6, { ...DARK, n: 3 }, -1.6); h.body(6, dull(0xb89a78), BR, { x: -28.6, d: 6.6, w: 6.8, z: r + 3.4 }).flat(6, { x: -28.6, d: 6.6, w: 6.8, z: r + 3.4 }); h.on('b', (D, z) => { for (const y of [1.6, 4.8, 8.2]) for (const s of [2.5, 6.2, 9.9, 13.5]) win(D, y, z(s), 1.4, 1.7, { ...DARK, n: 2 }); });
-}
 /** 1019 W Diversey, Turner Hall of 1922, a sports club for many years: two long floors of brown brick, a curled gable of stone over the door, slate along the edge of the roof, an iron balcony before the upper windows. */
 function turner(k: Kit) {
   const h = north(k, -404.5, -372.5, -1391.4, 11.8, -1392.5), S = h.S, p = h.p, r = h.w / 2, brick = dull(0x7e5344), stone = 0xd3c9b6, slate = 0x3f4a48, green = 0x5f7f73, F: Win = { c: 0, f: 0x3a302b, sill: false, one: true }; h.body(8.2, brick, BR).flat(8.2, { cope: stone, low: 0.4 });
@@ -67,6 +43,6 @@ function bowl(k: Kit) {
 
 export function places(g: Game) {
   const ring = (x0: number, x1: number, z0: number, z1: number): XZ[] => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
-  g.world.clearing(ring(-1199.4, -1174.2, -569.2, -530), { buildings: true, doors: true, cars: false, trees: false, plants: true }); g.world.clearing(ring(-405.5, -372, -1392.4, -1378.6), { buildings: true, doors: true, cars: false, trees: false }); g.world.clearing([[-2774.7, -1329.6], [-2805, -1290.6], [-2757, -1246.6], [-2731.6, -1274.7]], { buildings: true, doors: true, cars: false, trees: false, roofs: true });
-  quarter(g, 'dv-bank', -1190, -550, [['dv-bank1', -1190, -550, 'chunk', bank]]); quarter(g, 'dv-turn', -389, -1386, [['dv-turner', -389, -1386, 'chunk', turner]]); quarter(g, 'dv-bowls', -2770, -1288, [['dv-bowl', -2770, -1288, 'chunk', bowl]]);
+  g.world.clearing(ring(-405.5, -372, -1392.4, -1378.6), { buildings: true, doors: true, cars: false, trees: false }); g.world.clearing([[-2774.7, -1329.6], [-2805, -1290.6], [-2757, -1246.6], [-2731.6, -1274.7]], { buildings: true, doors: true, cars: false, trees: false, roofs: true });
+  quarter(g, 'dv-turn', -389, -1386, [['dv-turner', -389, -1386, 'chunk', turner]]); quarter(g, 'dv-bowls', -2770, -1288, [['dv-bowl', -2770, -1288, 'chunk', bowl]]);
 }
