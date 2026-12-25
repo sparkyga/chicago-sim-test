@@ -53,7 +53,7 @@ export class Rider {
     }
     R.visible = true; R.scale.setScalar(c.hop === null && v.age < 0.5 ? v.model.root.scale.x : 1); R.position.copy(F.p); R.quaternion.copy(F.q);
     A.floor = this.phase === 'up' && this.u < 0.6 ? null : c.floor;
-    A.update(dt, 'ride', 0, { pose: this.s.p, exact: true, steady: this.blend });
+    A.update(dt, 'ride', 0, { pose: this.s.p, exact: true, steady: this.blend, astir: this.phase === 'up' });
   }
 
   private floors(c: Craft) { return (x: number, z: number) => { const o = c.frame.from(x, 0, z, this.b), y = c.ground(o[0], o[2], c.frame.p.y + 0.5); return abs(y - c.frame.p.y) > 0.5 ? (c.wet ? -9 : 0) : c.frame.into(o[0], y, o[2], this.b)[1]; }; }
@@ -138,7 +138,7 @@ export class Rider {
     const F = c!.frame, s = this.s;
     copy(s, KEEP); between(s, this.from, F, this.plan, this.side, this.u, this.floors(c!), true);
     R.visible = true; R.scale.setScalar(1); R.position.copy(F.p); R.quaternion.copy(F.q); A.floor = null;
-    A.update(dt, 'ride', 0, { pose: s.p, exact: true, steady: true });
+    A.update(dt, 'ride', 0, { pose: s.p, exact: true, steady: true, astir: true });
     this.faces = yawOf(F) - PI / 2;
     if (this.u > (moving ? 0.12 : 0)) return true;
     // On its own feet: from here it walks to where the player is.

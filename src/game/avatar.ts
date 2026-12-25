@@ -21,6 +21,8 @@ export interface Extra {
   exact?: boolean;
   /** Whoever gives the pose fades by themselves, with `hold` and `change`: nothing is faded here when hands take hold or let go. */
   steady?: boolean | number;
+  /** They get on or off something: hands and feet turn no faster than wrists and ankles do. Whoever sits and steers has both exactly where they belong. */
+  astir?: boolean;
   /** Speed upward, for jumps and landings. */
   vy?: number;
   /** Where to look: down, and to the left of where the figure faces. Without it the figure looks around by itself. */
@@ -126,7 +128,7 @@ export class Avatar {
       const c = m.motion.grips; this.free(); p.grip = this.both; this.both[0] = m.grip ?? c?.[0] ?? 0.35; this.both[1] = m.grip ?? c?.[1] ?? 0.35; p.point = m.motion.points && this.aimed(m.motion.points);
     } else if (gait === 'ride') {
       const q = extra.pose!;
-      if (extra.steady) { if (this.doing !== 'steady') { if (this.doing) this.change(extra.steady === true ? 0.2 : extra.steady); this.doing = 'steady'; } ease(p, q, 1); this.posed(true); return; }
+      if (extra.steady) { if (this.doing !== 'steady') { if (this.doing) this.change(extra.steady === true ? 0.2 : extra.steady); this.doing = 'steady'; } ease(p, q, 1); this.posed(!!extra.astir); return; }
       const other = this.turnTo(`ride${signature(q)}`), leap = extra.exact && !other && max(gap(p.hands[0], q.hands[0]), gap(p.hands[1], q.hands[1]), gap(p.hip, q.hip)) > 0.45;
       if (leap) this.change(0.2); // from one thing to another after all
       ease(p, q, other || extra.exact ? 1 : 1 - exp(-22 * dt));
