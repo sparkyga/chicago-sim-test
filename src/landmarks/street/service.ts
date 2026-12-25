@@ -73,6 +73,7 @@ export class Service {
       if ((this.call -= 1) < 0 && this.send(Math.random() < 0.45 ? ENGINE : Math.random() < 0.6 ? AMBULANCE : POLICE, true)) this.call = CALL[0] + (CALL[1] - CALL[0]) * Math.random();
     }
     this.alley(dt); this.sounds(dt);
+    { const c = this.siren; if (c) (g as Game & { street?: { walkers?: { doings: { notice?: (x: number, y: number, z: number, far: number) => void } } | null } }).street?.walkers?.doings.notice?.(c.x, c.y + 1.5, c.z, 45); } // people look over
     this.spray -= dt; const step = this.spray < 0; if (step) this.spray = 0.04;
     if (step) for (const c of T.cars) if (c.job === PLOW && c.v > 1.5 && Math.hypot(c.x - g.player.x, c.z - g.player.z) < 85) this.plows(c);
   }

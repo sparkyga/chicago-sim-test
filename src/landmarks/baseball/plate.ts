@@ -134,7 +134,7 @@ export class Plate {
     const hit = contact(late, dx, dy, p.r, this.speed * (this.even ? 1 : styleOf(p).speed), this.rnd, make, side), v = verdict(late, dx, dy, hit, make, side);
     this.made = { kind: hit ? 'hit' : 'miss', late, dx, dy, hit, word: say(v) };
     // Never the same twice in a row: far off it is the seat of the trousers or a knee, close to it a stumble, a knee, or nothing but a look at the bat.
-    { const L = abs(late) > TIMING[make][3][0] && !this.brisk ? FAR : NEAR; this.reels = hit ? null : L[(this.misses += hit ? 0 : 1) % L.length]; }
+    this.reels = hit ? null : this.another(abs(late) > TIMING[make][3][0] && !this.brisk ? FAR : NEAR);
     // The bat waits for the ball after an early swing, and hurries after a late one. Early ones are met a little farther in front, late ones deeper.
     this.base = this.t; this.began = at; this.due = hit ? max(p.time + 0.09 * min(0, late), at + 0.05) : at + SWING;
     const q = this.seen(p, hit ? this.due : p.time), n = 0.7 * (STUFF[make].r + 0.033);
@@ -210,7 +210,9 @@ export class Plate {
     if (doing === 'cross' && age > 0.85) { this.side = -this.side as Side; this.go('wait', 0.35, 0.05); }
   }
   /** Where a swing at nothing takes the body. It goes on although the round has gone on to the next pitch. `brisk`: no time to sit down. */
-  private reels: 'sit' | 'stumble' | 'knee' | null = null; private misses = Math.floor(Math.random() * 6); brisk = false;
+  private reels: 'sit' | 'stumble' | 'knee' | null = null; private misses = Math.floor(Math.random() * 6); private last: 'sit' | 'stumble' | 'knee' | null | undefined; brisk = false;
+  /** The next way to miss out of a list. Both lists have the knee, so the one after it if that was the last one. */
+  private another(L: typeof FAR | typeof NEAR) { let w = L[++this.misses % L.length]; if (w === this.last) w = L[++this.misses % L.length]; return (this.last = w); }
   /** Stay in the finish and look after the ball, until `again`. */
   holds = false;
   /** Gone: the bat falls, and one watches it. */

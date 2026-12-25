@@ -153,11 +153,14 @@ export function yardMaterial() {
       } else if (code == ${K.PUMPKIN}) { c *= 0.70 + 0.36 * abs(sin(atan(vWN.z, vWN.x) * 5.0)); glow += vec3(1.0, 0.45, 0.08) * uNight * 0.10; }
       else if (code == ${K.LAMP}) glow = c * (0.2 + 1.6 * uNight);
       else if (code == ${K.GLOSS}) glow = skyAt(reflect(-V, n)) * 0.35;
-      if (lights > 0.0 && uFest > 0.0 && h21(floor(w / 8.5) + 11.0) < 0.42) { // lights for the dark weeks
-        vec3 q = vWP * 5.0, i = floor(q), f = fract(q) - 0.5; float r = h31(i), k = h21(floor(w / 8.5) + 31.0);
-        vec3 hue = k < 0.65 ? vec3(1.0, 0.72, 0.38) : fract(r * 37.0) < 0.25 ? vec3(1.0, 0.14, 0.08) : fract(r * 37.0) < 0.5 ? vec3(0.12, 0.85, 0.22) : fract(r * 37.0) < 0.75 ? vec3(0.18, 0.38, 1.0) : vec3(1.0, 0.65, 0.16);
-        float dot_ = smoothstep(0.30, 0.12, length(f)) * step(0.22, r);
-        glow += hue * uFest * (0.15 + 0.85 * uNight) * mix(0.10, dot_ * 3.0, 1.0 - smoothstep(0.03, 0.09, px)); if (code == ${K.IRON}) a = max(a, dot_ * step(0.4, r));
+      if (lights > 0.0 && uFest > 0.0) { // lights for the dark weeks: a net of small bulbs, over the whole of a hedge or a fence, over all bushes that stand close together
+        bool whole = code == ${K.IRON} || code == ${K.RAILS} || code == ${K.PLANT}; vec2 plot = whole ? vec2(floor(vSeed * 255.0 + 0.5), 5.0) : floor(w / 8.5);
+        if (h21(plot + 11.0) < 0.42) {
+          vec3 q = vWP / 0.13, i = floor(q), m = normalize(vWN); float r = h31(i), k = h21(plot + 31.0), size = max(0.021, px * 0.8);
+          vec3 f = q - i - 0.5 - (vec3(r, h31(i + 7.0), h31(i + 13.0)) - 0.5) * 0.5, hue = k < 0.65 ? vec3(1.0, 0.72, 0.38) : fract(r * 37.0) < 0.25 ? vec3(1.0, 0.14, 0.08) : fract(r * 37.0) < 0.5 ? vec3(0.12, 0.85, 0.22) : fract(r * 37.0) < 0.75 ? vec3(0.18, 0.38, 1.0) : vec3(1.0, 0.65, 0.16);
+          float dot_ = smoothstep(1.0, 0.4, length(f - m * dot(f, m)) * 0.13 / size) * step(0.3, r); // seen along the wall, so none is cut in half
+          glow += hue * uFest * (0.15 + 0.85 * uNight) * mix(0.10, dot_ * 3.0 * 0.021 / size, 1.0 - smoothstep(0.03, 0.07, px)); if (code == ${K.IRON}) a = max(a, dot_ * step(0.4, r));
+        }
       }
       diffuseColor = vec4(code == ${K.SNOWMAN} && c.b > 0.9 ? vec3(0.94, 0.97, 1.015) * (0.94 + 0.08 * vnoise3(vWP * 9.0)) : weathered(c, n, w, hold), a);`,
     glow: 'totalEmissiveRadiance += lampLight(diffuseColor.rgb, w, max(vHigh - 1.0, 0.0)) * 0.8;',
