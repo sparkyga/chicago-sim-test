@@ -67,6 +67,8 @@ import { Tutorial } from './tutorial';
 import { VEHICLES, type Def, type Vehicle } from './vehicles';
 
 const MPH = 2.23694, FT = 3.28084;
+/** For the turn of the figure when it gets hold of a wall. */
+const ASIDE = new THREE.Vector3(), UPWARD = new THREE.Vector3(0, 1, 0), ROUND = new THREE.Quaternion();
 /** XP for every kilometre covered. */
 const PER_KM = { foot: 25, wheels: 10, water: 10, air: 4, rail: 8 };
 
@@ -566,7 +568,7 @@ export class Game {
       G.update(dt, input, this.prompts, this.races.on?.course.sea ?? (this.races.on ? 3 : Math.hypot(...this.stage.conditions.wind)));
       const up = this.rising;
       if (up && ((up.t += dt) > up.m.length - 0.1 || !G.walking)) this.rising = null;
-      if (this.rising) P.vx = P.vz = 0; else if (G.walking) { P.pace = this.gaitNow.pace!; P.update(dt, input); }
+      if (this.rising) P.vx = P.vz = 0; else if (G.walking) { P.pace = this.gaitNow.pace!; P.unsteady = this.avatar?.mover.unsteady ?? 0; P.update(dt, input); }
       this.edge.update(dt);
       if (P.stuck) { P.stuck = false; hud.say(hud.how('Stuck? R takes you to open ground.', 'Stuck? Menu, then Get unstuck.'), 5); }
       G.steps(dt);
@@ -814,14 +816,16 @@ export class Game {
     }
     this.shift.on = false; { const e = this.peer; e.a = e.b = e.y = e.x = e.z = 0; }
     if (v && !pack && v.model.craft && !(v.def.closed && this.studio !== null)) { this.eyes(v.yaw); this.aboard.ride(dt, v, this.first); this.faceYaw = v.yaw; return; }
-    if (this.studio === null && !this.emote && this.aboard.foot(dt, P.x, P.y, P.z, Math.hypot(P.vx, P.vz) > 0.5, this.first)) { this.faceYaw = R.rotation.y - Math.PI / 2; return; }
+    if (this.studio === null && !this.emote) { const down = this.aboard.foot(dt, P.x, P.y, P.z, Math.hypot(P.vx, P.vz) > 0.5, this.first); if (this.aboard.faces !== null) this.faceYaw = this.aboard.faces; if (down) return; }
     if (v && !pack) { // nobody to see at the wheel of a bus: beside it one can change clothes
       const [x, z] = v.forward(v.def.eye[0], -v.def.r - 1.1);
       R.rotation.set(0, v.yaw + Math.PI / 2, 0); R.position.set(x, this.world.floor(x, z, v.y + 1).y, z); A.update(dt, 'stand', 0);
       this.faceYaw = v.yaw; return;
     }
     if (P.climb && !pack) {
-      this.faceYaw = Math.atan2(-P.climb.dir[0], -P.climb.dir[1]);
+      const to = Math.atan2(-P.climb.dir[0], -P.climb.dir[1]), off = Math.atan2(Math.sin(to - this.faceYaw), Math.cos(to - this.faceYaw));
+      if (Math.abs(off) > 0.02 && R.scale.x === 1) A.rebase(ASIDE.set(P.x, P.y, P.z), ROUND.setFromAxisAngle(UPWARD, to + Math.PI / 2)); // from the side the body turns to the wall while it takes hold, and not in one picture
+      this.faceYaw = to;
       R.position.set(P.x, P.y, P.z); R.rotation.set(0, this.faceYaw + Math.PI / 2, 0);
       A.update(dt, 'ride', 0, { pose: climbPose(P.climb, P.x, P.y, P.z), exact: true });
       return;

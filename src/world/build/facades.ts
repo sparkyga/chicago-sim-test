@@ -217,6 +217,8 @@ export function buildFacades(p: Pack): FacadeGeo {
           // No edge where the wall goes on above or ends under a pitched roof. On other sides than the front, 1 says so.
           l2 = on || roof ? (K.mark & ~3) | (kind === 2 ? 0 : 1) : kind === 2 ? K.mark : K.mark & ~3;
           if (st === STYLE.MODERN && kind === 2) l2 = K.told ? l2 | MARK.AD : l2 & ~MARK.AD; // on a front this says that a page has seen it: one colour from end to end
+          const twin = kind === 2 && !!K.twin && F.n === 1 && at0 > 1.3 && L - at0 > 1.3 && !F.bays.some((q) => Math.abs(q.u - at0) < q.w / 2 + 1.25);
+          if (st >= STYLE.FRAME && st <= STYLE.GREYSTONE && kind === 2) l2 = twin ? l2 | MARK.AD : l2 & ~MARK.AD; // and on these that there are two doors
           if (st === STYLE.GARAGE) l2 = a.bnum?.[b] & 255; // no marks, but the number of its house, here and in place of the door
           if (st === STYLE.CHURCH && kind && !plain && !canopy && ground && L > 7 && !on) {
             // Buttresses between the windows, in the rhythm of the shader.
@@ -397,6 +399,10 @@ export function buildFacades(p: Pack): FacadeGeo {
           // The house number over the door, the next ones of a long building two further each. Now and then the year it was built, cut in stone.
           const num = a.bnum?.[b] ?? 0, flat4 = (u: number, y: number, w: number, h: number, o: number, c: number[], stuff: number, n: number) => piece(P(u - w / 2, o, y), P(u + w / 2, o, y), P(u + w / 2, o, y + h), P(u - w / 2, o, y + h), c, stuff, n >> 8, w, h, n & 255);
           if (num && ground && !plain) F.doors.forEach((u, k) => { const n = num + 4 * k, tall = grand(st, L); flat4(u, o + K.b0 + (tall ? 2.97 : 2.645), tall ? 0.5 : 0.4, tall ? 0.2 : 0.155, 0.03, [[28, 29, 31], [28, 29, 31], [36, 52, 84], [70, 58, 40]][sd % 4], STUFF.NUMBER, n); });
+          if (K.flats > 1 && F.n === 1 && at0 && ground && !plain && !shop && st <= STYLE.MODERN) { // as many bells as flats, on a plate beside the door
+            const n = Math.min(K.flats, 12), m = n > 6 ? 2 : 1, rows = Math.ceil(n / m), h = 0.07 + rows * 0.055, u = at0 + (at0 > L / 2 ? -1 : 1) * (twin ? 1.3 : grand(st, L) ? 1.68 : 0.86), y = o + K.b0 + 1.42 - h / 2;
+            if (u > 0.15 && u < L - 0.15) { to = fine; flat4(u, y, m * 0.1 + 0.05, h, 0.03, [[122, 98, 58], [52, 53, 55], [150, 150, 146]][sd % 3], STUFF.PLAIN, 0); for (let k = 0; k < n; k++) flat4(u + (m > 1 ? (k % 2 - 0.5) * 0.1 : 0), y + 0.05 + Math.floor(k / m) * 0.055, 0.045, 0.026, 0.036, [214, 208, 192], STUFF.PLAIN, 0); to = idx; }
+          }
           if (K.year > 1870 && K.year < 1936 && ground && !plain && L > 4.4 && st >= STYLE.BRICK && st <= STYLE.STORE && dice(K.row, 70) < 0.2 && F.n < 3) {
             const low = K.top === TOP.STONE || K.top === TOP.COPING, B = low && F.n === 1 ? bays[0] : undefined;
             if (low || K.top === TOP.GABLE || K.top === TOP.CURVE || K.top === TOP.STEP) flat4(B ? B.u : L / 2, low ? hi + para - 0.6 : hi + para - (K.top === TOP.STEP ? 0.02 : 0.1), 1.05, 0.36, (B ? B.d : 0) + 0.03, trim, STUFF.YEAR, K.year);

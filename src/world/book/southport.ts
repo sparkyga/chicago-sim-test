@@ -1199,8 +1199,8 @@ const more: Page[] = [
   { at: [-2638.7, -2146.1], what: '2127 W Belmont: nails on the ground floor, licences of December 2026', sells: 'nails' },
   { at: [-2665.9, -2190.9], what: '2132 W Belmont: nails on the ground floor, licences of December 2026', sells: 'nails' },
   { at: [-2665.1, -2147], what: '2135 W Belmont: hair and skin on the ground floor, licences of December 2026', sells: 'hair' },
-  { at: [-1272.5, -3836.9], what: '1426 W Irving Park: a bar on the ground floor, licences of December 2026', sells: 'tavern' },
-  { at: [-1389.8, -3792.9], what: '1465 W Irving Park: a cafe on the ground floor, licences of December 2026', sells: 'cafe' },
+  { at: [-1272.5, -3836.9], what: '1426 W Irving Park, 2006: grey brown brick, four floors, balconies of the whole width with black rails between slim piers, a bar by the licences of December 2026', kind: 'modern', sells: 'tavern', floors: 4, high: 14.2, flat: true, wall: 0x7d6659, side: 0x8a7262, trim: 'limestone', frame: 'black', win: 'french', head: 'none', top: 'coping', edge: 'none', marks: ['belt'], bay: 'none' },
+  { at: [-1389.8, -3792.9], what: '1465 W Irving Park, 1923: low shops of brown brick with a stepped parapet, a cafe by the licences of December 2026', kind: 'store', sells: 'cafe', flat: true, wall: 0x7d5c4c, side: 0x8f755f, trim: 'limestone', frame: 'black', win: 'wide', head: 'none', top: 'step', edge: 'none', marks: [], bay: 'none' },
   { at: [-1176, -2516.1], what: '3334 N Southport: baked goods on the ground floor, licences of December 2026', sells: 'bakery' },
   { at: [-1180.9, -3037.3], what: '3608 N Southport: an animal clinic or pet shop on the ground floor, licences of December 2026', sells: 'pet' },
 ];
