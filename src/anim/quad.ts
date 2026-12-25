@@ -154,7 +154,7 @@ export class Quad {
     this.fly += ((this.aloft ? 1 : 0) - this.fly) * gain(this.aloft ? 16 : 22, dt); this.tip += (this.aloft ? clamp(this.climb * 0.035, -0.28, 0.3) - this.tip : -this.tip) * gain(10, dt); if (this.aloft) { ground = () => Y; S.load.fill(1); S.ahead.fill(0); this.flew = true; } else { if (this.flew) S.land(X, Z, a, ux / dt, uz / dt, ground); this.flew = false; S.update(dt, X, Z, a, ground, Math.min(0.9, Math.max(q.hip, q.sho))); }
     { const u = Math.abs(q.flat); this.lain = u * u * (3 - 2 * u); if (u) this.onto = Math.sign(q.flat); this.over = OVER * this.lain * this.onto; }
     const e = this.fresh ? 1 : gain(9, dt), up = (f: number) => ground(X + ca * f, Z - sa * f);
-    this.gh += (up(-D0 / 2) - this.gh) * e; this.gc += (up(D0 / 2) - this.gc) * e; this.fresh = false;
+    const ug = up(-D0 / 2), uc = up(D0 / 2); this.gh += (ug - this.gh) * e; this.gc += (uc - this.gc) * e; this.fresh = false;
 
     // ---- hips and shoulders
     const per = S.rate > 0 ? 1 / S.rate : 1, on = S.moving ? 1 : 0; this.go += (on - this.go) * gain(7, dt);
@@ -180,14 +180,14 @@ export class Quad {
     const wob = this.shake > 0 ? Math.sin(this.t * 44) * Math.min(1, this.shake * 3) * 0.16 : 0; this.shake = Math.max(0, this.shake - dt);
     const swim = wet * Math.sin(this.paddle * TAU), aH = a - this.bend * 0.7 + yh - 0.07 * swim, aC = a + this.bend * 0.7 + yc + 0.05 * swim, breath = (this.rests ? 1.7 : 1) * Math.sin(this.t * (1.5 + 2.4 * Math.min(1, 0.12 / T) + 3 * run)) * (0.010 + 0.012 * run);
     const f0 = hipF + (D0 - D) / 2, f1 = hipF + (D0 + D) / 2;
-    // Nobody can lift the hips farther than the legs that stand will go.
-    let low = 1e9, lowC = 1e9;
+    // Nobody can lift the hips farther than the legs that stand will go. With a forefoot down in the street the breast comes close to the curb.
+    let low = 1e9, lowC = 1e9, deep = 0;
     for (let i = 0; i < 4; i++) {
-      const fore = i < 2, air = !S.down[i]; if (wet > 0.3 || this.aloft || (air && (!S.moving || S.q[i] < 0.5)) || (fore ? Math.max(q.tf, i ? q.hl : q.hr) : Math.max(q.th, q.up)) > 0.3) continue;
-      const l = k.legs[i], f = (fore ? f1 : f0) + (fore ? Math.sin(this.swing(i)) * (l.p[0][1] - l.p[1][1]) * s : 0), z = k.soles[i][2] * s, o = l.p[4], u = air ? 0 : S.q[i], roll = u > 0.55 ? smooth(0.55, 1, u) * k.tips[fore ? 0 : 1] * s : 0, dx = S.x[i] - X - (ca * f + sa * z) + (o[0] - k.soles[i][0]) * s * ca + roll * ca, dz = S.z[i] - Z - (-sa * f + ca * z) - (o[0] - k.soles[i][0]) * s * sa - roll * sa, h = hyp(dx, dz), r = this.far[fore ? 0 : 1] * 1.004, y = (air ? S.to[i * 3 + 1] : S.y[i]) + (o[1] - k.soles[i][1]) * s * (1 + 0.35 * (u > 0.55 ? smooth(0.55, 1, u) : 0)) + Math.sqrt(Math.max(0.05 * r * r, r * r - h * h)) + (air ? (1 - smooth(0.5, 0.95, S.q[i])) * 0.3 : u > 0.5 ? (1 - smooth(0.05, 0.5, S.load[i])) * 0.12 : 0) * T; // before a foot lands the hips come down for it
-      if (fore) lowC = Math.min(lowC, y); else low = Math.min(low, y);
+      const fore = i < 2, air = !S.down[i]; if (wet > 0.3 || this.aloft || (air && S.q[i] < 0.4) || (fore ? Math.max(q.tf, i ? q.hl : q.hr) : Math.max(q.th, q.up)) > 0.3) continue;
+      const l = k.legs[i], f = (fore ? f1 : f0) + (fore ? Math.sin(this.swing(i)) * (l.p[0][1] - l.p[1][1]) * s : 0), z = k.soles[i][2] * s, o = l.p[4], u = air ? 0 : S.q[i], roll = u > 0.55 ? smooth(0.55, 1, u) * k.tips[fore ? 0 : 1] * s : 0, dx = S.x[i] - X - (ca * f + sa * z) + (o[0] - k.soles[i][0]) * s * ca + roll * ca, dz = S.z[i] - Z - (-sa * f + ca * z) - (o[0] - k.soles[i][0]) * s * sa - roll * sa, h = hyp(dx, dz), r = this.far[fore ? 0 : 1] * 1.004, y = (air ? S.to[i * 3 + 1] : S.y[i]) + (o[1] - k.soles[i][1]) * s * (1 + 0.35 * (u > 0.55 ? smooth(0.55, 1, u) : 0)) + Math.sqrt(Math.max(0.05 * r * r, r * r - h * h)) + (air ? (1 - smooth(0.4, 0.82, S.q[i])) * 0.3 : u > 0.5 ? (1 - smooth(0.05, 0.5, S.load[i])) * 0.12 : 0) * T; // before a foot lands the hips come down for it
+      if (fore) { lowC = Math.min(lowC, y); deep = Math.max(deep, this.gc - (air ? S.to[i * 3 + 1] : S.y[i])); } else low = Math.min(low, y);
     }
-    const gv = gain(this.fly > 0.05 ? 80 : 26, dt); this.dh += (Math.min(0, Math.max(low, Math.min(Y, this.gh) + k.lie[0] * s * CLEAR) - hy) - this.dh) * gv; this.dc += (Math.min(0, Math.max(lowC, Math.min(Y, this.gc) + k.lie[1] * s * CLEAR) - cy) - this.dc) * gv;
+    const gv = gain(this.fly > 0.05 ? 80 : 26, dt); this.dh += (Math.min(0, Math.max(low, Math.min(Y, this.gh, ug) + k.lie[0] * s * CLEAR) - hy) - this.dh) * gv; this.dc += (Math.min(0, Math.max(lowC, Math.min(Y, this.gc, uc) + k.lie[1] * s * (CLEAR - 0.5 * sat((2 * deep) / T))) - cy) - this.dc) * gv;
     if (q.pitch < 0.15) { hy += this.dh; cy += this.dc; }
     if (this.lain) { hy += this.lies(0) - mix(this.lies(0, 0), k.lie[0] * s, this.lain); cy += this.lies(1) - mix(this.lies(1, 0), k.lie[1] * s, this.lain); }
     // The trunk stands on four legs, or on two and holds itself up.
