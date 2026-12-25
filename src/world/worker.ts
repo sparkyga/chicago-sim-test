@@ -12,6 +12,7 @@ import { buildProps, P } from './build/props';
 import { buildCars, buildTrees } from './build/plants';
 import { buildDecks, DeckGrid } from './decks';
 import { BANKS, ROOFS, WANT, grow } from './build/grow';
+import { plantPoles } from './build/alleys';
 import { flush, land } from './landings';
 
 /** A ring in chunk metres and what to leave out inside it: 1 trees, 2 street furniture, 4 parked cars, 8 buildings, 16 decks, 32 front doors, 64 everything on a wall, 128 the look of railings on bridges, 256 painted lines and slivers of raised ground in a roadway, 512 what is drawn of slivers beside it. The last two only above `y` metres. 1024 makes lawn of bare earth, 2048 posts under canopies, 4096 yards and small plants (`PEN`), 8192 the blanket of snow, in a convex ring. */
@@ -32,6 +33,10 @@ const buffers = (o: unknown, out: Set<ArrayBuffer>) => {
 /** How the houses are dressed. Without the file they still get clothes, by lottery. */
 let looks: Promise<Pack['a'] | null> | null = null;
 const looksOf = (url: string) => (looks ??= loadPack(url).then((p) => p.a, (e) => { console.warn(e); looks = null; return null; }));
+
+/** The poles of the alleys of the whole map, read once. */
+let poles: Promise<Pack | null> | null = null;
+const polesFrom = (url: string) => (poles ??= loadPack(url).catch((e) => { console.warn(e); poles = null; return null; }));
 
 /** Drop trees, furniture and cars where a hand-built place stands. */
 function clear(a: Record<string, any>, rings: Clearing[], size: number) {
@@ -219,6 +224,7 @@ self.onmessage = async (e: MessageEvent<Job>) => {
     let res: Record<string, unknown>;
     if (a.bstyle && j.looks) dress(a, await looksOf(j.looks), j.type === 'near' ? j.chunk : -1, j.type === 'near' ? j.at : j.type === 'far' ? [p.m.cx, p.m.cz] : undefined);
     if (j.type === 'near') {
+      const W = await polesFrom(j.url.replace(/c\/[^/]*$/, 'alleys.bin')); if (W) plantPoles(a, W, j.at[0] - j.size / 2, j.at[1] - j.size / 2, j.size);
       if (j.clear?.length) { clear(a, j.clear, j.size); clearDecks(a, j.clear, j.size); sow(a, j.clear, j.size); }
       if (j.plant?.length) plant(a, j.plant, j.size);
       if (j.cut?.length) cutDown(a, j.cut, j.size);

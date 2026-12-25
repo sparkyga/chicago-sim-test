@@ -2,10 +2,11 @@ import type { Pack } from '../format';
 import { CURB_H } from '../classes';
 import { inRing } from '../collision';
 import type { HeightGrid } from './ground';
+import { POLE, drawPole, hangWires, tall, type Poles } from './alleys';
 import { houseTrim } from './houseTrim';
 import { Shape, type ShapeGeo } from './shape';
 
-export const P = { LAMP: 0, SIGNAL: 1, STOP: 2, BENCH: 3, BUS: 4, HYDRANT: 5, DIVVY: 6, BIKERACK: 7, BIN: 8, COLUMN: 9, SHELTER: 10, FLAG: 11, BUOY: 12, PIER: 13, MAILBOX: 14 } as const;
+export const P = { LAMP: 0, SIGNAL: 1, STOP: 2, BENCH: 3, BUS: 4, HYDRANT: 5, DIVVY: 6, BIKERACK: 7, BIN: 8, COLUMN: 9, SHELTER: 10, FLAG: 11, BUOY: 12, PIER: 13, MAILBOX: 14, POLE } as const;
 const STEEL = 0x77716a, DARK = 0x3f4645, WOOD = 0x9a7754, TIE = 0x6a5a4c, RAIL = 0x9c9791, GIRDER = 0x857a69;
 
 /** With where the corners of every piece of street furniture and of what belongs to every house begin, and where the last one ends. */
@@ -24,6 +25,7 @@ export function buildProps(p: Pack, size: number, H: HeightGrid, posts: Posts, s
   if (a.txy) tracks(a, size, S, H);
   if (a.dek) railings(a, size, S);
   if (a.bstyle) houseTrim(a, size, S, H, posts, steps, doors, pads, houses);
+  hangWires(a, size, S, H);
   return { ...S.done(), items, houses };
 }
 
@@ -141,6 +143,7 @@ function furniture(a: Pack['a'], size: number, H: HeightGrid, S: Shape, posts: P
         S.box(0, 0.15, 0, 0.7, 0.3, 0.7, 0xb0aaa0, 0, 'b');
         posts.push(x, z, 0.3, y, y + v / 10);
         break;
+      case P.POLE: { const id = (a as unknown as { poles: Poles }).poles.who.get(a.px[i] * 65536 + a.py[i]) ?? i; drawPole(S, v, id); posts.push(x, z, 0.17, y, y + tall(id)); break; }
       case P.PIER:
         S.cyl(0, 0, -0.3, v / 10 + 0.4, 0.5, 0.5, 9, 0xb9b4a9, 0, false);
         posts.push(x, z, 0.52, y, y + v / 10);
