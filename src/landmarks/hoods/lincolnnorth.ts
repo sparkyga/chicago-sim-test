@@ -2,7 +2,7 @@ import type { Game } from '../../game/game';
 import { C } from '../../world/classes';
 import { clear, clearWall, group, quarter, type Kit } from '../exteriors/kit';
 import { repave } from '../ground';
-import { bonaventure, cabrini, presbyterian, saviour, second } from './lincolnnorth-churches';
+import { bonaventure, cabrini, commons, presbyterian, saviour, second } from './lincolnnorth-churches';
 import { clement } from './lincolnnorth-clement';
 import { burwood, deming, galway, hotel, rectory } from './lincolnnorth-houses';
 import { alcottPark, hartland, oval, parkWest, schaefer, supera, wrightwood, wrightwoodPark } from './lincolnnorth-parks';
@@ -32,7 +32,7 @@ export function lincolnnorth(g: Game) {
   clear(g, 843, -988, 7, whole); g.world.lowerFar([[823, -1006], [863, -1006], [863, -974], [823, -974]], 13, 16); group(g, 'cabrini', 842, -990, 'chunk', cabrini);
   clear(g, 478, -656, 9, whole); g.world.clearing([[463, -676], [496, -676], [496, -627], [463, -627]], { cars: false, doors: true }); group(g, 'lppresbyterian', 480, -650, 'chunk', presbyterian);
   clear(g, 765, -1242, 9, whole); g.world.clearing([[757, -1221], [779, -1230], [784, -1219], [762, -1210]], { cars: false, doors: true }); g.world.lowerFar([[733, -1277], [784, -1277], [784, -1216], [733, -1216]], 11, 13); group(g, 'secondchurch', 762, -1245, 'chunk', second);
-  clear(g, 607, -662, 9, whole); g.world.clearing([[594, -681], [620, -681], [620, -627], [597, -627]], { cars: false, doors: true }); g.world.lowerFar([[594, -681], [620, -681], [620, -635], [594, -635]], 11, 13); group(g, 'oursaviour', 607, -655, 'chunk', saviour);
+  clear(g, 607, -662, 9, whole); g.world.clearing([[594, -681], [620, -681], [620, -627], [597, -627]], { cars: false, doors: true }); g.world.lowerFar([[594, -681], [620, -681], [620, -635], [594, -635]], 11, 13); g.world.clearing([[618, -659], [623.5, -659], [623.5, -665], [618, -665]], { cars: false, plants: true }); group(g, 'oursaviour', 607, -655, 'chunk', saviour, commons);
   clear(g, -1600, -1345, 9, whole); g.world.clearing([[-1621, -1371], [-1594, -1371], [-1594, -1326], [-1621, -1326]], { cars: false, doors: true }); g.world.lowerFar([[-1617, -1368], [-1577, -1368], [-1577, -1327], [-1617, -1327]], 11.4, 12); group(g, 'bonaventure', -1600, -1347, 'chunk', bonaventure);
   clear(g, -1389.4, -912, 6, whole); clear(g, -1389.4, -912, 13, { cars: false }); group(g, 'wrightwood', -1389, -912, 'chunk', wrightwood);
   // Schools, and the house of the Wrigleys.
