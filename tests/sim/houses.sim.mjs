@@ -10,12 +10,12 @@ import { buildProps } from '../../src/world/build/props';
 import { STOOP, inRing } from '../../src/world/collision';
 import { loadPack } from '../../src/world/format';
 import { HUNG as LIST } from '../../src/world/hung';
-import { PAGES } from '../../src/world/book';
+import { pages } from '../../src/world/book/shelf';
 
 // Gardens take half of the time and do not matter here, so every block is ordered without them (`PEN`, as in the enclosures of the zoo).
 const post = Worker.prototype.postMessage;
 Worker.prototype.postMessage = function (m) { post.call(this, m.type === 'near' ? { ...m, clear: [...(m.clear ?? []), { what: PEN, ring: new Float32Array([-9, -9, 999, -9, 999, 999, -9, 999]) }] } : m); };
-const HUNG = [...LIST, ...PAGES.filter((p) => p.made).map((p) => p.at)];
+const PAGES = await pages(), HUNG = [...LIST, ...PAGES.filter((p) => p.made).map((p) => p.at)];
 const t = suite('houses'), s = await boot({ radius: 170, settings: { life: 0 } }), { game, world: W } = s, sites = game.sites.list, parts = new Map(), seen = new Set(), found = new Map(), v = new THREE.Vector3();
 // Hand-made things first: every corner of every site, sorted by the chunk it lies in. What moves, such as people at work, does not count: `was` is where everything stood a second ago.
 const stand = (id) => { const b = game.sites.live.get(id), at = new Map(); if (b?.root) { b.root.updateMatrixWorld(true); b.root.traverse((o) => { if (o.isMesh) at.set(o, o.matrixWorld.clone()); }); } return at; };
@@ -81,7 +81,7 @@ Worker.prototype.postMessage = post;
   const { man } = W, S = man.chunk, looks = (await loadPack('data/houses.bin')).a, bad = []; let stoops = 0, porches = 0, steep = 0;
   for (const [i, j] of man.chunks) {
     const p = await loadPack(`data/c/${i}_${j}.bin`), a = p.a; if (!a.bstyle) continue;
-    dress(a, looks, j * man.nx + i, [man.x0 + (i + 0.5) * S, man.z0 + (j + 0.5) * S]); cutCorners(a); settle(a, S);
+    dress(a, looks, j * man.nx + i, [man.x0 + (i + 0.5) * S, man.z0 + (j + 0.5) * S], PAGES); cutCorners(a); settle(a, S);
     const steps = [], pads = [], x0 = man.x0 + i * S, z0 = man.z0 + j * S; buildProps(p, S, new HeightGrid(a.hgt), [], steps, [], pads);
     const rings = Array.from(a.bstyle, (st, b) => { const r = [], n = a.pr0[a.bp0[b]]; for (let k = a.rv0[n]; k < a.rv0[n + 1]; k++) r.push(S / 2 + a.vxy[k * 2] / 100, S / 2 + a.vxy[k * 2 + 1] / 100); const X = r.filter((_, k) => k % 2 === 0), Z = r.filter((_, k) => k % 2); return { r, st, box: [Math.min(...X), Math.max(...X), Math.min(...Z), Math.max(...Z)] }; }).filter((q) => q.st !== 15); // canopies are open
     const at = (x, z) => { if (x < 0 || z < 0 || x >= S || z >= S) return ''; const k = a.cls[Math.floor(z * 2) * 512 + Math.floor(x * 2)]; return k >= 1 && k <= 6 ? 'pavement' : rings.some(({ r, box: b }) => x > b[0] && x < b[1] && z > b[2] && z < b[3] && inRing(r, x, z)) ? 'a house' : ''; };

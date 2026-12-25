@@ -3,12 +3,10 @@ import { opening, Q } from './arches';
 import { floods, type Pool } from './floods';
 import { box, SANS, write, type Kit } from './kit';
 import { bar, flat, walls, type XZ } from './roofs';
+import { STAIRS } from './ahead';
 
 const CUT = M.CONCRETE, B = M.BRICK, RED = 0xb8323a, WHITE = '#ffffff';
 
-/** Ways down to the Red Line at Clark and Division: place, and the way one walks down (1 is south). The trains below are not part of the map, so a chain hangs across. */
-const STAIRS: [number, number, 1 | -1][] = [[1531.1, 1805.1, 1], [1548.6, 1805, 1], [1547.6, 1769.3, -1], [1530.4, 1770.1, -1]];
-export const HOLES = STAIRS.map(([x, z]) => [x, z] as const);
 export function clarkDivision(k: Kit) {
   for (const [x, z, s] of STAIRS) {
     // +x is the way down.

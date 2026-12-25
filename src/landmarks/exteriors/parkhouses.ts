@@ -4,10 +4,10 @@ import { along, own, pane, skin } from './house';
 import { box, lamplight, SERIF, write, type Kit, type Place } from './kit';
 import { hoops } from './outdoors';
 import { pitched, type XZ } from './roofs';
+import { MUSEUM } from './ahead';
 
 const B = M.BRICK, CUT = M.CONCRETE;
 
-export const MUSEUM: XZ[] = [[1487.7, 864.2], [1521.3, 936.9], [1523, 939.1], [1525.6, 940.7], [1527.5, 941.3], [1530.3, 941.2], [1532.7, 940.1], [1534.7, 938.3], [1536.1, 935.9], [1536.6, 932.6], [1535.9, 930], [1545, 926], [1540.2, 916.2], [1547.8, 913], [1551.5, 920.9], [1561.3, 916.3], [1564.9, 917.4], [1567.8, 916.2], [1569.3, 912.6], [1578.6, 908.4], [1575.4, 901.5], [1573.9, 902.1], [1563.5, 879.5], [1568, 877.4], [1563.1, 866.9], [1559.2, 868.7], [1549, 846.8], [1550.8, 846], [1546.9, 837.6], [1518.2, 850.8], [1522.2, 859.5], [1516.2, 862.3], [1511.9, 853]];
 /** Edges of the house from 1932. The others belong to the part that was put in front of it on Clark Street in 1988. */
 const OLD = [12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29], NEW = MUSEUM.map((_, i) => i).filter((i) => !OLD.includes(i));
 

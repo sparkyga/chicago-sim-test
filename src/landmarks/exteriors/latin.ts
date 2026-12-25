@@ -179,3 +179,4 @@ export function middleSchool(k: Kit) {
 
 /** Sign for a street that carries a second, honorary name. */
 export function streetSign(k: Kit, x: number, z: number, t: string, a: number) { const p = k.at(x, z), D = p.draw; p.frame(0, 0, 0, a); D.cyl(0, 0, 0, 3.25, 0.035, 0.03, 6, 0x8b9094, G); D.box(0, 3.12, 0, 0.03, 0.24, 1.35, 0x5d2f22); p.board(1.33, 0.22, (c, w, h) => { box(c, 0, 0, w, h, '#5d2f22'); write(c, t, w / 2, h / 2, w * 0.92, h * 0.62, '#f3ece0', { font: SANS, weight: 700 }); }, 0, 3.12, 0, { a, both: true }); p.frame(); p.post(0, 0, 0.05, 0, 3.2); }
+export const boulevard = (k: Kit) => streetSign(k, 1529.6, 990.9, 'LATIN SCHOOL BLVD', 0);
