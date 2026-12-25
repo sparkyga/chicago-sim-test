@@ -8,6 +8,7 @@ import { box, clear, group, SERIF, write, type Kit, type Place } from './kit';
 import { bar, stage, type XZ } from './roofs';
 import { hollow, leaves } from '../gap/leaves';
 import { EAST, MID, WEST } from '../gap/model';
+import { closed } from '../gap/closed';
 import { span } from '../gap/span';
 import { BELL, BRIDGE } from './west';
 
@@ -371,7 +372,7 @@ const LIGHT: [string, number[], number[]][] = [['damen', [6, 52, 98], [-6.4]], [
 /** Register the crossings. */
 export function crossings(g: Game) {
   bascules(g);
-  hollow(g, WAY.cortland); span(g).way = WAY.cortland;
+  hollow(g, WAY.cortland); span(g).way = WAY.cortland; closed(g, WAY.cortland);
   for (const n of Object.keys(WAY)) claim(g, WAY[n], n === 'diversey' ? { to: 78 } : { join: n === 'halsted' || n === 'swing' }); // a footbridge joins Diversey at its east end; two slabs lie off the street at their ends
   // A scrap of curb in the crosswalk on Division, and the median a hand wide between its two directions, where the middle truss does not stand.
   g.world.clearing([[-668, 1838], [-662, 1838], [-662, 1841.5], [-668, 1841.5]], { trees: false, furniture: false, cars: false, raised: -1, beside: true });
