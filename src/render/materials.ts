@@ -513,13 +513,14 @@ export function propMaterial(double = false, bend?: Bending, /** For what stands
   return lambert({
     name: `${double ? 'prop2' : 'prop'}${bend ? `-${bend.name}` : ''}`,
     ...bent(bend), uniforms: { ...bend?.uniforms, uMapped: { value: mapped ? 1 : 0 }, uPx: G.uPx },
-    vHead: `${bend?.head ?? ''}\nattribute vec4 pcol;\nuniform vec4 uPast;\nuniform float uMapped, uPx;\nvarying vec4 vCol;\nvarying vec3 vOP;\nvarying vec3 vON;`,
-    vBegin: `${bend ? 'transformed = pv;\n' : ''}vCol = pcol;\nvOP = position;\nvON = normal;\nif (uMapped > 0.5) { ${LOWER} ${WIRED} }`,
+    vHead: `${bend?.head ?? ''}\nattribute vec4 pcol;\nuniform vec4 uPast;\nuniform float uMapped, uPx, uSnow;\nvarying vec4 vCol;\nvarying vec3 vOP;\nvarying vec3 vON;`,
+    vBegin: `${bend ? 'transformed = pv;\n' : ''}vCol = pcol;\nvOP = position;\nvON = normal;\nif (uMapped > 0.5) { ${LOWER} ${WIRED} if (abs(pcol.a * 255.0 - 19.0) < 0.5 && uSnow > 0.12) transformed *= 0.0; }`,
     fHead: `varying vec4 vCol;\nvarying vec3 vOP;\nvarying vec3 vON;\nuniform float uLeaf, uStill;\nuniform vec3 uLeafTint;\nuniform vec4 uWalk;\n${SURFACE}${WALKER}`,
     color: `int k = int(vCol.a * 255.0 + 0.5);
       float hold = ${bend ? '0.0' : '0.9'};
       vec3 c = pow(vCol.rgb, vec3(2.2));
       if (k == 1) glow = LAMP * 3.0 * uNight;
+      else if (k == 7) hold = 0.3; // on the roadway, where tires keep the snow off
       else if (k == 14) { // lamps of a traffic light: red is the program of the light, green which lamp. The same rule as light() in landmarks/street/net.ts
         int b = int(vCol.r * 255.0 + 0.5), i = b & 7, l = int(vCol.g * 255.0 + 0.5);
         float g = i < 2 ? 25.0 : i < 5 ? 15.0 : i == 5 ? 33.0 : 17.0, t = mod(uTime - float(b >> 3) * 1.875 - (i == 1 ? 30.0 : i == 3 ? 20.0 : i == 4 ? 40.0 : i == 6 ? 38.0 : 0.0), 60.0);

@@ -6,8 +6,9 @@ import type { HeightGrid } from './ground';
 import { POLE, drawPole, dressBacks, hangWires, tall, type Layers, type Poles } from './alleys';
 import { houseTrim } from './houseTrim';
 import { Shape, type ShapeGeo } from './shape';
+import { THINGS, drawThing } from './street';
 
-export const P = { LAMP: 0, SIGNAL: 1, STOP: 2, BENCH: 3, BUS: 4, HYDRANT: 5, DIVVY: 6, BIKERACK: 7, BIN: 8, COLUMN: 9, SHELTER: 10, FLAG: 11, BUOY: 12, PIER: 13, MAILBOX: 14, POLE } as const;
+export const P = { LAMP: 0, SIGNAL: 1, STOP: 2, BENCH: 3, BUS: 4, HYDRANT: 5, DIVVY: 6, BIKERACK: 7, BIN: 8, COLUMN: 9, SHELTER: 10, FLAG: 11, BUOY: 12, PIER: 13, MAILBOX: 14, POLE, ...THINGS } as const;
 const STEEL = 0x77716a, DARK = 0x3f4645, WOOD = 0x9a7754, TIE = 0x6a5a4c, RAIL = 0x9c9791, GIRDER = 0x857a69;
 
 /** With where the corners of every piece of street furniture and of what belongs to every house begin, and where the last one ends. */
@@ -22,7 +23,7 @@ export type Posts = number[];
 export function buildProps(p: Pack, size: number, H: HeightGrid, posts: Posts, steps: number[], doors: number[] = [], pads: number[] = []): PropGeo {
   const a = p.a, S = new Shape(), L = { far: u32(1000), main: S.idx, near: u32(4000) }, items = new Uint32Array((a.px?.length ?? 0) + 1), houses = new Uint32Array((a.bstyle?.length ?? 0) + 1);
   S.twoSided = true;
-  if (a.px) furniture(a, size, H, S, posts, items, L);
+  if (a.px) furniture(a, size, H, S, posts, items, L, pads);
   if (a.txy) tracks(a, size, S, H);
   if (a.dek) railings(a, size, S);
   if (a.bstyle) houseTrim(a, size, S, H, posts, steps, doors, pads, houses);
@@ -37,7 +38,7 @@ const STOP_BARS: number[][] = [[0, [[0, 0.1, 0.055, 0.018], [0, 0, 0.055, 0.018]
 /** Variants of lamps: a short and a tall one, an arm on top of a signal mast, and the tall one with two arms in the middle of an expressway. */
 export const LAMPS: [number, number, number][] = [[0, 7.4, 1.6], [0, 9.2, 2.4], [6.2, 8.9, 2.2], [0.8, 12.5, 3]];
 
-function furniture(a: Pack['a'], size: number, H: HeightGrid, S: Shape, posts: Posts, items: Uint32Array, L: Layers) {
+function furniture(a: Pack['a'], size: number, H: HeightGrid, S: Shape, posts: Posts, items: Uint32Array, L: Layers, pads: number[]) {
   const q = size / 65535, cls = a.cls as Uint8Array | undefined, low = (x: number, z: number) => { const c = cls?.[Math.min(511, Math.floor(z * 2)) * 512 + Math.min(511, Math.floor(x * 2))] ?? 0; return c === 1 || c === 2; };
   for (let i = 0; i < a.px.length; i++) {
     items[i] = S.v;
@@ -151,6 +152,8 @@ function furniture(a: Pack['a'], size: number, H: HeightGrid, S: Shape, posts: P
         S.cyl(0, 0, -0.3, v / 10 + 0.4, 0.5, 0.5, 9, 0xb9b4a9, 0, false);
         posts.push(x, z, 0.52, y, y + v / 10);
         break;
+      default:
+        if (t >= THINGS.PAY) drawThing(S, t, v, i, L, (u, w) => H.at(x + u * cs + w * sn, z - u * sn + w * cs) - H.at(x, z), solid, (u0, u1, w0, w1, top) => pads.push(x, z, ang, u0, u1, w0, w1, y - 0.3, y + top));
     }
   }
   items[a.px.length] = S.v;
