@@ -48,11 +48,12 @@ The last row has not improved much: 1.0 to 1.9 % by seed now, 1.6 to 2.5 % befor
 
 ## Suites
 
-Headless, on the last state, green: `bystanders` 6 (new, 40 s; seeds 4, 6, 8), `passersby` 17 (seed 9), `dogs` 11 (seed 7), `figure` 16, `people` 5, `company` 9, `made` 32, `benches` 14, `seats` 5, `riders` 14, `guests` 8, `crossing` 5, `street-player` 6, `walk` 9, `service` 17. (`figure`, `people` and `benches` ran before the line that ties the siren to the heads.) Browser: `street` 20 on the last state; `sidewalk` 14, `figures` 6, `shaders` 3 before that line.
+Headless, on the last state, green: `bystanders` 6 (new, 40 s; seeds 4, 6, 8), `passersby` 17 (seed 9), `dogs` 11 (seeds 1, 5, 6, 7, 8), `figure` 16, `people` 5, `company` 9, `made` 32, `benches` 14, `seats` 5, `riders` 14, `guests` 8, `crossing` 5, `street-player` 6, `walk` 9, `service` 17. (`figure`, `people` and `benches` ran before the line that ties the siren to the heads.) Browser: `street` 20 on the last state; `sidewalk` 14, `figures` 6, `shaders` 3 before that line, `phone` 59 on the last state.
 
 Red once or more on the way, by seed:
 - `passersby`: seed 4 "they stop for 3 different things" (4 wanted), seed 5 "7 different things on the way" (8 wanted). The old code is red with seed 4, too, on another line, and green with 5 and 9. What is wanted there is a number of different things seen by chance.
-- `dogs`: "dogs stop where dogs stop", 2 times where 3 are wanted, in 3 of 11 runs; the old code had 4 to 8 on five seeds. Counted by itself over 27 minutes of dogs on each side, they read as often as before: 15 times now, 10 before. In two early runs a leash was 23 and 28 cm too long (15 allowed); since the person stops at once for it, not in seven runs.
+- `dogs`: "dogs stop where dogs stop", 2 times where 3 are wanted, in 3 of the first 11 runs, and a leash 23 and 28 cm too long in two early ones; the person stops at once for it now. After that, side by side with the common branch (64a8f17e), seeds 1, 5, 6, 7, 8: green five times here, three times there.
+- Stops of passers-by (window, phone, lace): `passersby` counted 5, 7 and 13 with seeds 4, 5 and 9 here, 17, 23 and 13 with the state this branch began from. Counted by themselves beside the common branch, with people who want to stop all the time, four seeds: 53 in 27 minutes of people here, 47 in 23 there, so no fewer. The state this branch began from was not counted that way.
 - `street`, headless: "wheels are on the ground" once, green when repeated and with the old code.
 - Browser `sidewalk`: red once, it found nobody to step around; green twice since.
 
