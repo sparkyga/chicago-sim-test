@@ -47,6 +47,7 @@ function play(p, k, fps = 60, r = rnd) {
 for (const p of PLACES) {
   await s.put(p.start[0], p.start[1], 0);
   const own = neighbours(W, p); if (own) W.collision.add(own.solids); // as when a round begins
+  W.collision.moving.length = 0; // and the street is closed then: a car that happens to drive by would stand in the way of all these rounds
   // Real launches, one after the other, until there are 200.
   const balls = []; let asks = 0, wait = 0;
   for (let n = 0; balls.length < 200 && n < 30; n++) { const R = new Round(W, p, [9 * (rnd() - 0.5), 9 * (rnd() - 0.5)], rnd); for (let i = 1, a = R.block.asked; !R.prepare(); i++) { asks = max(asks, R.block.asked - a); a = R.block.asked; if (!R.next.length) wait = max(wait, i); } for (const h of R.next) if (!h.dud) balls.push([h, R]); }
