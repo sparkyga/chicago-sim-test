@@ -102,6 +102,14 @@ export function schoolSign(p: Place, o: Sign = {}) {
   for (const a of [0, Math.PI]) { const e = a ? -1 : 1; p.board(in_ - 0.3, 0.36, carved(name), e * 0.23, h - 0.37, 0, { on: true, a, cut: true, px: fine(in_), key: `sn:${name}` }); p.board(in_ - 0.1, H, (c, W, K) => { box(c, 0, 0, W, K, '#8f9391'); box(c, W * 0.02, K * 0.05, W * 0.96, K * 0.9, css); lines.forEach((t, i) => write(c, t, W / 2, K * 0.05 + (K * 0.9 * (i + 0.5)) / lines.length, W * 0.86, ((K * 0.9) / lines.length) * 0.56, ink, { font: 'Overpass, Arial, sans-serif', weight: 700 })); }, e * 0.2, y, 0, { on: true, a, px: fine(in_), key: `sl:${name}:${lines.join()}` }); }
 }
 
+/** A panel of small lamps with letters in one color, as schools put up in these years. */
+export const lamps = (c: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, lines: string[], ink: string) => { box(c, x, y, w, h, '#14110f'); lines.forEach((t, i) => write(c, t, x + w / 2, y + (h * (i + 0.5)) / lines.length, w * 0.9, (h / lines.length) * 0.66, ink, { weight: 700, lit: true })); };
+/** Sign on two posts, 2.4 by 1.2 m, lit from inside: the name on top, a panel of lamps below it, read from both sides. */
+export function lampSign(p: Place, o: { name: string; lines: string[]; css: string; ink?: string; lamp?: string }) {
+  const D = p.draw, y = Math.max(p.under(0, 1), p.under(0, -1)) + 1; for (const s of [1, -1]) { const g = p.under(0, s * 0.95) - 0.2; D.box(0, (y + 1.3 + g) / 2, s * 0.95, 0.12, y + 1.3 - g, 0.12, 0x2b3033, M.GLOSS, 'b'); p.post(0, s * 0.95, 0.09, g, y); } D.box(0, y + 0.61, 0, 0.26, 1.26, 2.5, 0x2b3033); p.bump(-0.13, 0.13, -1.25, 1.25, y, y + 1.25);
+  for (const a of [0, Math.PI]) p.board(2.42, 1.18, (c, W, H) => { box(c, 0, 0, W, H, o.css); write(c, o.name, W / 2, H * 0.24, W * 0.92, H * 0.24, o.ink ?? '#f6f3ea', { font: 'Georgia, serif', weight: 700, lit: true }); lamps(c, W * 0.04, H * 0.46, W * 0.92, H * 0.48, o.lines, o.lamp ?? '#ffb23e'); }, a ? -0.14 : 0.14, y + 0.61, 0, { a, on: true, px: 110, key: `ls:${o.name}` });
+}
+
 const STRIPES = (c: CanvasRenderingContext2D, w: number, h: number) => { for (let i = 0; i < 13; i++) box(c, -4, (h * i) / 13, w + 8, h / 13 + 1, i % 2 ? '#f7f5ee' : '#b22234'); box(c, -4, -4, w + 8, 5, '#b22234'); box(c, -4, -4, w * 0.4 + 4, (h * 7) / 13 + 4, '#2b3a6b'); c.fillStyle = '#f7f5ee'; for (let r = 0; r < 9; r++) for (let k = 0; k < (r % 2 ? 5 : 6); k++) { c.beginPath(); c.arc(w * 0.4 * ((k + (r % 2 ? 1 : 0.5)) / 6), ((h * 7) / 13) * ((r + 0.5) / 9), 2, 0, 7); c.fill(); } };
 /** One sheet with both flags for every pole of the city. */
 let cloth: { map: THREE.CanvasTexture; us: ReturnType<Prints['paint']>; city: ReturnType<Prints['paint']> } | null = null;

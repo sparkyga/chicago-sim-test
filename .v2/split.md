@@ -21,7 +21,7 @@ node tests/sim/run.mjs fishing nets animals bottle both free pins bloomingdale f
 ## Part 4
 
 ```
-node tests/sim/run.mjs bigpark meet over-wet seats houses hall golfbreaks river snowman recordsback rides border riding odds parks lawn dryer zoo-walls people walk flights zero july bagsladder barber ballpark echo zoo slips book beyond crossing saves
+node tests/sim/run.mjs habits near bigpark meet over-wet seats houses hall golfbreaks river snowman recordsback rides border riding odds parks lawn dryer zoo-walls people walk flights zero july bagsladder barber ballpark echo zoo slips book beyond crossing saves
 ```
 
 ## Part 5
@@ -36,6 +36,6 @@ node tests/sim/run.mjs over-land plates moo freed lanes benches hawk airraces sw
 
 web A: after beachhouse courts extra fishing-ice gestures halls hunt lawnphone murmur phone playground ride shaders softball street trains trains-ride walls zero-phone zoo-rides
 web B: animals booth courts-phone farm fishing-odds glasshouse hands jobs links music photo postcards rides shows sound table trains-brown trains-way wardrobe zero-sound
-web C: arcade bottle dryer figures fit golf hawk keys live neighbors pinball races rush shows-walls start tennis trains-clear ui wieners zoo
+web C: arcade late bottle dryer figures fit golf hawk keys live neighbors pinball races rush shows-walls start tennis trains-clear ui wieners zoo
 web D: batting cards echo fishing flag gpu hawk-phone lawn load orders places range screens sidewalk stones terrain trains-cost walk wrigley zoo-budget
 web E: batting-phone continue exteriors fishing-gear gap green hoops lawnbots map pad plates records sealions skyline stream thirteen trains-phone walklight zero zoo-phone

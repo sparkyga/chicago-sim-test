@@ -15,11 +15,14 @@ export class Geese extends Band {
   private rounds = 0;
   private stride = 0; private move = 40 + Math.random() * 60; private shove = 0;
 
+  /** On a lawn: by day, and when it is cold. Then most of them sit down with their breast to the wind, and some stand on one leg. */
+  private static readonly DAY: Habits['acts'] = [['peck', 9, 4, 13], ['stand', 2, 2, 5], ['preen', 1, 4, 9], ['alert', 0.8, 2, 4], ['sit', 0.8, 9, 20]];
+  private static readonly COLD: Habits['acts'] = [['peck', 4, 4, 11], ['sit', 5, 14, 40], ['one', 1.6, 8, 20], ['preen', 0.7, 4, 9], ['alert', 0.5, 2, 4]];
   constructor(land: Land, spots: Spot[], n: number, rnd: () => number, readonly wet: boolean) {
     super('goose');
     this.habits = wet
       ? { spots, all: this.all, acts: [['stand', 6, 3, 9], ['preen', 1, 4, 9], ['dabble', 1.2, 2, 4]], roam: 0.5, gap: 0.9, far: 9, path: (a, b, c, d) => land.swim(a, b, c, d, 0.8) }
-      : { spots, all: this.all, acts: [['peck', 9, 4, 13], ['stand', 2, 2, 5], ['preen', 1, 4, 9], ['alert', 0.8, 2, 4]], roam: 0.34, gap: 0.95, far: 4.5, path: (a, b, c, d) => land.clear(a, b, c, d, 0.3) };
+      : { spots, all: this.all, acts: Geese.DAY, roam: 0.34, gap: 0.95, far: 4.5, path: (a, b, c, d) => land.clear(a, b, c, d, 0.3) };
     for (let i = 0; i < Math.min(n, spots.length); i++) { const m = member(new Bird(BUILDS.goose, LOOKS.goose, 0.92 + 0.14 * rnd()), spots[i]); m.bird.afloat = wet; this.all.push(m); }
     this.middle();
   }
@@ -29,7 +32,7 @@ export class Geese extends Band {
 
   update(s: Scene) {
     const { all, habits: h } = this, { dt, land } = s;
-    this.shine(s); this.middle();
+    this.shine(s); this.middle(); if (!this.wet) { h.acts = s.cold ? Geese.COLD : Geese.DAY; const v = Math.hypot(...s.wind); h.face = s.cold && v > 2.5 ? heading(-s.wind[0], -s.wind[1]) + 0.25 * Math.sin(this.x) : null; h.roam = s.cold ? 0.2 : 0.34; }
     if (this.leaving && all.every((m) => land.unseen(m.bird.x, m.bird.y, m.bird.z, 0.8))) { this.gone = true; return; }
     const close = Math.hypot(s.x - this.x, s.z - this.z) < 30 + s.v * 1.5 && Math.abs(s.y - this.y) < 4;
     if ((this.shift -= dt) < 0) { this.shift = 9 + Math.random() * 14; this.guard = Math.floor(Math.random() * all.length); }

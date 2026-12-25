@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { DISPLAY, paint } from '../../game/art';
 import { Builder } from '../../game/builder';
+import { part, type Part as File } from '../../core/part';
 import type { Game } from '../../game/game';
 import type { Built, Site } from '../../game/sites';
 import { lambert, propMaterial, U } from '../../render/materials';
@@ -248,12 +249,25 @@ let asked = false;
 /** Fountains run and boats are out from spring to autumn. A group that has asked is built again when that changes. */
 export const warm = () => { asked = true; return U.uLeaf.value > 0.35; };
 
+const FILES = new WeakMap<Part, File<unknown>>();
+/** The drawings in a file that the browser fetches when somebody comes near a group they belong to: the `import()` of that file, and nothing else, or what `part` has made of it. */
+export function later<M extends object>(from: (() => Promise<M>) | File<M>) {
+  const file = typeof from === 'function' ? part(from, (m) => m) : from, made = new Map<string, Part>();
+  /** For drawings that have to be told something first, such as where they begin. */
+  const by = (pick: (m: M) => Part) => { let own: Part | null = null; const f: Part = (k) => { (own ??= pick(file.it!))(k); }; FILES.set(f, file); return f; };
+  return new Proxy({ by }, { get(_, n: string) {
+    if (n === 'by') return by;
+    let f = made.get(n); if (!f) { made.set(n, (f = (k) => { (file.it as Record<string, Part>)[n](k); })); FILES.set(f, file); }
+    return f;
+  } }) as { [K in keyof M as M[K] extends Part ? K : never]: Part } & { by: typeof by };
+}
+
 /** Register a group. `r` is how near the player has to be, 'chunk' for buildings drawn here instead of the mapped ones. */
 export function group(g: Game, id: string, x: number, z: number, r: number | 'chunk', ...parts: Part[]): Site { return site(g, id, x, z, r, parts); }
 type Part = (k: Kit) => void;
 function site(g: Game, id: string, x: number, z: number, r: number | 'chunk', parts: Part[], only?: 'models' | 'signs'): Site {
   const name = `ext:${id}`;
-  const s: Site = { id: name, x, z, r, build() {
+  const s: Site = { id: name, x, z, r, files: [...new Set(parts.flatMap((f) => FILES.get(f) ?? []))], build() {
     const k = new Kit(g, x, z, only);
     asked = false;
     for (const f of parts) { f(k); if (only) k.boards.part++; }

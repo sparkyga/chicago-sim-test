@@ -9,6 +9,7 @@ import { B, Body, type Bone, type V3 } from '../anim/rig';
 import { type Part, PARTS } from '../anim/skin';
 import { ANKLE, between, cloth, fingers, grab, HIP, nudge, plant, pose as solve, reach, read, stand, toward, type Pose, type Reach } from '../anim/solve';
 import type { Look } from '../core/save';
+import { pick, TOPS } from './looks';
 import { hypot, toward as turnTo } from '../anim/quat';
 
 export { ANKLE, HIP, stand, type Pose };
@@ -85,7 +86,12 @@ export class Avatar {
   }
 
   /** Rebuild the figure for a new look. */
-  dress(look: Look) { this.figure.dress(look); }
+  dress(look: Look) { this.clothes = look; this.figure.dress(look, this.coat); }
+  private clothes: Look | null = null;
+  /** Is there a jacket over it at the moment? */
+  coat = false;
+  /** Is it cold where the figure stands? Then there is a jacket over short sleeves, whatever the player has chosen to wear under it. */
+  wrap(cold: boolean) { if (cold !== this.coat) { this.coat = cold; if (this.clothes && pick(TOPS, this.clothes.top).sleeves !== 'long') this.dress(this.clothes); } }
 
   private held: THREE.Object3D | null = null;
   /** Put something in the right hand, or take it away. The hand hangs along -y, +x is forward. */
@@ -117,8 +123,8 @@ export class Avatar {
 
   /** A gesture that somebody makes who sits, on top of the pose. */
   top: { motion: Motion; t: number; long: number } | null = null;
-  private topped() { const o = this.top; if (o) layer(this.body, o.motion, o.t, share(o.t, o.long), this.ways); }
-  private ways = turns();
+  private topped() { const o = this.top; if (o) layer(this.body, o.motion, o.t, share(o.t, o.long), this.tops); }
+  private tops = turns();
   /** What the hands do while the player walks around carrying something, or null. */
   carrying: Load | null = null;
 
@@ -288,9 +294,23 @@ export class Avatar {
 
   private blended(dt: number) {
     if (this.fade >= 1) return;
+    const first = this.fade === 0;
     this.fade = min(1, this.fade + dt / this.over);
     const k = this.fade * this.fade * (3 - 2 * this.fade), b = this.body, w = this.was;
-    if (k < 1) between(w, b, b, k, this.treads);
+    if (k >= 1) return;
+    // Each joint goes the shorter way. When what it goes to moves on so far meanwhile that the other way has become the shorter one, an arm would fly to its far side in one picture: then the fade begins again from what one sees.
+    if (this.torn(first) && k < 0.97) { w.copy(this.seen); this.over = max(0.24, this.over * (1 - this.fade)); this.fade = min(1, dt / this.over); this.torn(true); const j = this.fade * this.fade * (3 - 2 * this.fade); between(w, b, b, j, this.treads); } else between(w, b, b, k, this.treads);
+    this.seen.copy(b);
+  }
+  private readonly seen = new Body(); private readonly aims = new Float32Array(B.thighR * 4); private readonly ways = new Int8Array(B.thighR);
+  /** Has a joint of the upper body changed the way round since the last picture? The same turn can be written with either sign, so what it goes to is compared with itself as well. */
+  private torn(first: boolean): boolean {
+    const q = this.body.q, w = this.was.q, l = this.aims, W = this.ways; let torn = false;
+    for (let i = B.spine; i < B.thighR; i++) {
+      let same = 0, d = 0; for (let e = i * 4; e < i * 4 + 4; e++) { same += l[e] * q[e]; d += w[e] * q[e]; l[e] = q[e]; }
+      const way = first ? (d < 0 ? -1 : 1) : W[i] * (same < 0 ? -1 : 1), now = d < 0 ? -1 : 1; if (way !== now) torn = true; W[i] = now;
+    }
+    return torn;
   }
 
   /** Fingers, cloth, eyes, and off to the graphics card. */

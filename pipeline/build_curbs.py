@@ -501,11 +501,11 @@ for L in net.links:
 log("things", dict(cnt), f"{time.time()-T0:.0f}s")
 
 # ------------------------------------------------------------- parked cars --
-HALF = [(2.375, 0.92), (2.325, 0.94), (2.075, 0.89), (2.85, 0.99), (2.55, 0.98), (2.95, 1.02)]  # the bodies of CARS in src/world/palette.ts
+HALF = [(2.375, 0.92), (2.325, 0.94), (2.075, 0.89), (2.85, 0.99), (2.55, 0.98), (2.95, 1.02)]  # the first six of CARS in src/world/palette.ts: a place of that size, in which one of several bodies stands
 
 
 def kind_of(v):
-    """Which body a car has. The same rule as carOf in src/world/palette.ts."""
+    """How big the place of a car is. The same rule as in carOf in src/world/palette.ts, which picks the body that stands there."""
     return int(np.searchsorted((36, 72, 83, 91, 97), v * 7 % 100, side="right"))
 
 

@@ -3,7 +3,7 @@ import { chicagoDay, chicagoHour } from '../../core/clock';
 import type { Game } from '../../game/game';
 import { U } from '../../render/materials';
 import type { Prism } from '../../world/collision';
-import { CARS, PAINT } from '../../world/palette';
+import { CARS, FADED, OLD, PAINT } from '../../world/palette';
 import { Fleet, RIDER } from './cars';
 import { BARS, CLOSED, HALTS, shutIn, type Shut } from './closed';
 import { cold, report } from './cold';
@@ -24,6 +24,9 @@ const DAY: [until: number, streets: number, fast: number, flow: number][][] = [
   [[5, 0.3, 3, 1], [6.3, 0.6, 10, 0.98], [9.5, 1.2, 21, 0.6], [14.5, 1, 14, 0.88], [18.8, 1.25, 23, 0.55], [21, 0.9, 13, 0.92], [23, 0.65, 8, 0.97], [24, 0.45, 5, 1]],
   [[2, 0.5, 6, 1], [6.5, 0.25, 3, 1], [9.5, 0.6, 8, 0.97], [12, 1, 13, 0.9], [19, 1.1, 16, 0.84], [23, 0.95, 11, 0.93], [24, 0.7, 8, 0.97]],
 ];
+
+/** What is on the road apart from delivery vans and taxis: share, kind, body (render/bodies.ts). Half of it are crossovers and sport utilities, one in six is old. */
+const MIX: [number, number, number][] = [[0.18, SEDAN, 0], [0.1, SEDAN, 6], [0.21, SUV, 1], [0.08, SUV, 2], [0.1, SUV, 8], [0.08, SUV, 9], [0.025, SUV, 11], [0.045, SEDAN, 10], [0.08, SUV, 3], [0.035, VAN, 4], [0.065, SUV, 7]];
 
 /** Traffic and people on foot around the player: how many, where they come from, and what the player notices of them. */
 export class StreetLife {
@@ -222,9 +225,9 @@ export class StreetLife {
       W.total += q; W.walk[n] = w; W.sum[n++] = W.total;
     }
     W.walk.length = W.sum.length = n;
-    const awake = h < 5 ? 0.12 : h < 7 ? 0.5 : h < 21 ? 1 : h < 23 ? 0.6 : 0.35, frost = w && w.temp < 25 ? 0.6 : 1;
+    const awake = h < 5 ? 0.12 : h < 7 ? 0.5 : h < 21 ? 1 : h < 23 ? 0.6 : 0.35, frost = w && w.temp < 25 ? 0.75 : 1, home = h > 15.8 && h < 18.8 ? 1.35 : 1; // on the way home, whatever the season
     const full = 1 + 0.3 * Math.max(0, Math.min(1, (local - 1000) / 200)); // the fullest corners of the city are fuller still
-    this.crowd = full * (1.6 * Math.min(1, local / 90) + 11 * (1 - Math.exp(-Math.max(0, local - 55) / 800))) * (1 + (FAR - near) / near * 0.8) * awake * frost * (1 - 0.55 * C.rain) * (1 - 0.5 * C.snow) * (1 + 1.6 * this.game) * this.share;
+    this.crowd = full * (1.6 * Math.min(1, local / 90) + 11 * (1 - Math.exp(-Math.max(0, local - 55) / 800))) * (1 + (FAR - near) / near * 0.8) * awake * home * frost * (1 - 0.55 * C.rain) * (1 - 0.5 * C.snow) * (1 + 1.6 * this.game) * this.share;
     const F2 = this.walkers!, calls: { b: BusStop; hx: number; hz: number }[] = [];
     F2.cold = this.cold; F2.around = W.walk;
     const D2 = F2.doings; D2.wide = !(g.input.touch || g.world.lite); D2.rain = C.rain; D2.slick = Math.max(C.snow, C.snowCover); D2.cold = this.cold; D2.hour = h; D2.warm = (w?.temp ?? 60) > 82;
@@ -305,7 +308,8 @@ export class StreetLife {
   /** A car of some kind on a lane. */
   private someone(track: number, s: number) {
     const r = Math.random(), taxi = this.net!.kind[this.net!.way[track] >> 1] === FAST ? 0.97 : 0.945;
-    const [kind, body] = r < 0.33 ? [SEDAN, 0] : r < 0.68 ? [SUV, 1] : r < 0.76 ? [SEDAN, 2] : r < 0.84 ? [SUV, 3] : r < 0.9 ? [VAN, 4] : r < taxi ? [VAN, 5] : [TAXI, 0];
+    let q = r / 0.9, i = 0; while (i < MIX.length - 1 && q >= MIX[i][0]) q -= MIX[i++][0];
+    const [kind, body] = r < 0.9 ? [MIX[i][1], MIX[i][2]] : r < taxi ? [VAN, 5] : [TAXI, 0];
     return this.traffic!.put(track, s, kind, body);
   }
 
@@ -330,7 +334,7 @@ export class StreetLife {
   private dress(c: Car | null, route = 0) {
     if (!c) return false;
     const body = c.kind;
-    if (body === BUS) { c.tint = 0xffffff; c.route = route; } else if (body === TAXI) c.tint = 0xf0b21a; else if (c.body === 5 && Math.random() < 0.7) c.tint = 0xe9e8e4; else c.tint = PAINT[Math.floor(Math.random() * PAINT.length)];
+    if (body === BUS) { c.tint = 0xffffff; c.route = route; } else if (body === TAXI) c.tint = 0xf0b21a; else if (c.body === 5 && Math.random() < 0.7) c.tint = 0xe9e8e4; else { const l = OLD(c.body) ? FADED : PAINT; c.tint = l[Math.floor(Math.random() * l.length)]; }
     if (body === CYCLE) { c.tint = [0x2f5f86, 0x7d1f22, 0x23262b, 0xe9e8e4, 0x3a7a55][Math.floor(Math.random() * 5)]; c.bodyTint = Math.floor(Math.random() * RIDER.shirts); c.skin = RIDER.shirts + Math.floor(Math.random() * RIDER.skins); }
     return true;
   }

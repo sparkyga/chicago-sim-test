@@ -14,12 +14,14 @@ Picture: `morning-gestures.jpg` (on top the wheel, one row a gesture, before and
 - Dogs go up to a tree, a hydrant or a lamp and read; their person stops, looks, waits, and goes on when the dog has come away. A dog caught behind a post walks round it.
 - Palms that hold each other are 0.6 cm apart in the middle (4.7 before). Nobody carries a bag in the hand that is held, and nobody reaches for a hand that has a leash in it: both were so in the game, too.
 - At red lights nobody is closer than 45 cm to anybody: 0 of 25,325 pictures, against 48 of 38,366 with the version from before, same places and seeds (0.13 %). All of it was within a group of its own: when a pair turned round, one walked through the other. They now walk round each other.
+- Walkers beyond 18 m turn their shoulders like those close by (`loosen` of `moves`, worked out once, no cost per picture).
 - What people do is seen from 35 m if they stand, from 24 m if they walk, and only in the direction one looks. Phones keep 21 m.
 
 ## Older faults found on the way
 
 - **Mended:** pointing while walking tore the arms across in one picture (35 cm); getting up from lying (71 cm); the end of the windmill on the guitar (23 cm); the flag (12 cm); two people put on the same spot at a bus stop by a wall.
-- **For `moves`, told at 13:33:** when the way to stand changes (arms folded, hands on the hips), the hands jump 30 to 60 cm in one picture. Tried with a two-line change that is not in this branch: 61 cm become 22, and those 22 are a recording. Until it is in, `pastime` is red in its line "no joint changes its speed".
+- **Mended at the end:** a gesture that begins while a hand is at the neck or over the head threw the arm round its far side, up to 76 cm in one picture (12 of 598 beginnings; none over 17 cm now). `Avatar` had chosen the shorter way anew in every picture of the fade.
+- **With `moves`:** when the way to stand changed (arms folded, hands on the hips), the hands jumped 30 to 60 cm in one picture. Mended on their branch (14:55). Together with it `pastime` is green, three runs of three; without it, it stays red in "no joint changes its speed". One pair is left in the engine: `scratch` straight from hands on the hips (100 cm). The player no longer does that; others still may.
 
 ## Numbers
 
@@ -28,16 +30,16 @@ Picture: `morning-gestures.jpg` (on top the wheel, one row a gesture, before and
 
 ## Tests
 
-Headless: `figure` 16, `moves` 8, `made` 32, `company` 9, `street-player` 6, `walk` 9, `riders` 14, `guests` 8, `steps` 119, `saves` 12, `wardrobe` 11, `dogs` 11 (seeds 5 to 8), `street` 10 with all 25 spots (seeds 11 and 12), `takes` 13 (new), `passersby` 17. Browser: `gestures` 26, `sidewalk` 14, `street` 20, `phone` 59, `shaders` 3.
+Headless: `figure` 16, `moves` 8, `made` 32, `company` 9, `street-player` 6, `walk` 9, `riders` 14, `guests` 8, `steps` 119, `riding` 18, `seats` 5, `window` 40, `people` 5, `saves` 12, `wardrobe` 11, `dogs` 11 (seeds 5 to 8), `street` 10 with all 25 spots (seeds 11 and 12), `takes` 14 (new), `passersby` 17. Browser: `gestures` 26, `sidewalk` 14, `street` 20, `phone` 59, `shaders` 3.
 `benches`: two of three parts 14 of 14, the middle one 13: the bench of the map at 911.3, -326.4 is gone since Dad's Park was laid out this morning (`parks-greens.ts`), and the suite wants a reason for it. Not from here.
 `passersby` is not steady with every seed, before the morning or now: of nine seeds three were red before, and of the last four one now (seed 9: somebody brushes a pair for two pictures). It now measures palms and not wrists.
+Browser `sidewalk` can be red on "someone close waves back": tried 168 times without a browser, nobody answered 7 times, each time because the only one near was tying a lace or talking, whom `greet` leaves alone since the night. Red on two lines at once ("undefined m apart"), it found nobody to step around, as in the night.
 New suites for `split.md`: `takes` (60 s: every way of every gesture from standing, walking, sitting, lying and a bench; no joint may jump), `pastime` (50 s; `PLACE=shop` for one place).
 `strip.mjs emote:clap#2`, `here:horizon`.
 
 ## What is weak
 
 - Only the first two or three ways of each; the wheel does not say which one comes.
-- Doors of apartment houses count as shops until `houseTrim.ts` writes them down with 0.95 (asked "stoops"): one may peer into their glass.
 - Trains and other seats than benches do not take gestures yet (`gestures: true` in an `Act` is all it needs).
 - A dog reads about once a minute while its person walks; at hydrants it does the same as at trees.
 

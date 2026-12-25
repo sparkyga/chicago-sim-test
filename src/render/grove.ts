@@ -65,7 +65,7 @@ const TURNED = `vFull = aFull; vMuch = aMuch; vLeaf = aLeaf; vBit = aBit;
 
 function material(uniforms: Record<string, { value: unknown }>) {
   const m = lambert({
-    name: 'grove', uniforms: { ...G, ...NOISE, ...uniforms, uBark: { value: bark } },
+    name: 'grove', uniforms: { ...G, ...NOISE, ...uniforms, uBark: { value: bark }, uFall: U.uFall },
     vHead: `${READ}\n${YEAR}\nvarying vec2 vP;\nflat varying float vKind, vTone, aFull, aMuch, vSort;\nflat varying vec3 aLeaf, aBit;\nvarying float vShade, vAway, vThin;\nvarying vec3 vOut;`,
     vNormal: 'vec3 gp, gn, gf; vec4 gm, gw; float gs, gd, gt; vec3 go; grow(gp, gn, gm, gw, gs, gf, gd, go, gt); vec3 objectNormal = gn;',
     vBegin: `transformed = gp; vP = gm.xy; vKind = gm.z; vTone = gw.y; vSort = gw.x; vShade = gs; vAway = gd; vOut = gm.z > 2.5 ? gp - gf : go; vThin = gt;
@@ -77,7 +77,7 @@ function material(uniforms: Record<string, { value: unknown }>) {
       gone = gone && gd < 55.0;
       #endif
       if (gone || gm.z > 1.5 && gm.z < 2.5 && least > 0.93) transformed = vec3(0.0, -99999.0, 0.0);`,
-    fHead: `uniform sampler2D uFan;\nuniform vec3 uBark[${KINDS}];\nuniform float uFest;\n${YEAR}\nvarying vec2 vP;\nflat varying float vKind, vTone, aFull, aMuch, vSort;\nflat varying vec3 aLeaf, aBit;\nfloat vFull, vMuch;\nvec3 vLeaf, vBit;\nvarying float vShade, vAway, vThin;\nvarying vec3 vOut;\n${NOISE_GLSL}\n${LEAF_GLSL}`,
+    fHead: `uniform sampler2D uFan;\nuniform vec3 uBark[${KINDS}];\nuniform float uFest, uFall;\n${YEAR}\nvarying vec2 vP;\nflat varying float vKind, vTone, aFull, aMuch, vSort;\nflat varying vec3 aLeaf, aBit;\nfloat vFull, vMuch;\nvec3 vLeaf, vBit;\nvarying float vShade, vAway, vThin;\nvarying vec3 vOut;\n${NOISE_GLSL}\n${LEAF_GLSL}`,
     color: `${TURNED}
       if (uPatch.z > 0.0) { // what the corners would have left out
         if (vKind > 1.5 && vKind < 2.5 && vFull > 0.93) discard;
@@ -98,9 +98,10 @@ function material(uniforms: Record<string, { value: unknown }>) {
         float px = fwidth(vP.y) * ${FAN}.0, cover = max(fan.r, leafy);
         a = mix(smoothstep(0.30, 0.62, cover), min(1.0, cover * mix(1.5, 2.3, smoothstep(2.4, 5.0, px))), smoothstep(0.7, 2.0, px)); // samples of one sheet do not add up to those of another, so far away each has to count for more
         if (a < 0.06) discard;
-        if (vSort > 6.5 && vSort < 7.5) c = vec3(0.34, 0.26, 0.07); // yellow twigs
+        c = mix(c, vec3(dot(c, vec3(0.35, 0.45, 0.20))), 0.55); // twigs are gray, or a low sun makes dry leaves of them
+        if (vSort > 6.5 && vSort < 7.5) c = vec3(0.26, 0.185, 0.10); // yellow twigs
         c = mix(c * (0.75 + 0.5 * vShade), vBit * (0.7 + 0.5 * vShade), clamp(leafy * 1.6 - 0.2, 0.0, 1.0)) * mix(1.0, 0.56, smoothstep(30.0, 130.0, vAway)); // many twigs, much shade between them
-        c = mix(c, vec3(0.94, 0.97, 1.015), clamp(uSnow * 1.1 - 0.15, 0.0, 1.0) * mix(fan.a * 0.8, 0.26, smoothstep(0.7, 2.0, px)) * smoothstep(0.25, 0.6, vnoise(w * 0.7) + 0.25) * (1.0 - gDry));
+        c = mix(c, vec3(0.94, 0.97, 1.015), clamp(uSnow * 1.1 - 0.15, 0.0, 1.0) * (0.24 + 0.60 * uFall) * mix(fan.a, 0.32, smoothstep(0.7, 2.0, px)) * smoothstep(0.25, 0.6, vnoise(w * 0.7) + 0.25) * (1.0 - gDry));
         hold = 0.0;
       #ifdef HAZE
       } else if (vKind < 1.5 && vFull < 0.02) {
@@ -108,9 +109,9 @@ function material(uniforms: Record<string, { value: unknown }>) {
         float q = foliage(vWP * 0.8);
         a = smoothstep(0.02, 0.62, abs(dot(normalize(vOut), V))) * smoothstep(0.32, 0.56, q) * mix(0.42, 0.80, smoothstep(90.0, 210.0, vAway)) * smoothstep(55.0, 110.0, vAway);
         if (a < 0.05) discard;
-        c = vSort > 6.5 && vSort < 7.5 ? vec3(0.24, 0.19, 0.06) : c * 0.80;
+        c = vSort > 6.5 && vSort < 7.5 ? vec3(0.155, 0.135, 0.082) : mix(c, vec3(dot(c, vec3(0.35, 0.45, 0.20))), 0.55) * 0.80;
         c = mix(c, vBit, vMuch * 0.75) * (0.62 + 0.50 * vShade);
-        c = mix(c, vec3(0.94, 0.97, 1.015), clamp(uSnow - 0.15, 0.0, 1.0) * 0.30 * (1.0 - gDry));
+        c = mix(c, vec3(0.94, 0.97, 1.015), clamp(uSnow - 0.15, 0.0, 1.0) * (0.08 + 0.24 * uFall) * (1.0 - gDry));
         hold = 0.0;
       #endif
       } else {

@@ -26,8 +26,6 @@ export function animals(g: Game) { new Fauna(g); }
 interface Plot { luck: number; fit: number; bands: Band[]; empty: boolean; x: number; z: number; rule: number; /** A well-known spot in it, and how far they may be off it. */ at: [number, number, number] | null; /** When to try again after nobody could come in unseen. */ next: number }
 /** Metres within which everything solid has to stand before animals are placed. Gulls come from farther away, but over the water. */
 const AWAIT = 200;
-/** Half a wingspan, for shadows of birds in the air. */
-const SPAN: Partial<Record<KindId, number>> = { pigeon: 0.33, gull: 0.56, goose: 0.78, mallard: 0.46, sparrow: 0.11, cardinal: 0.15, monarch: 0.07 };
 
 export class Fauna implements Draw {
   readonly bands: Band[] = [];
@@ -62,7 +60,7 @@ export class Fauna implements Draw {
     this.root.name = 'animals';
     this.root.add(this.fowl.root, this.beasts.root, this.shades.mesh, this.dogs.leads.mesh);
     g.stage.scene.add(this.root, this.land.carts.mesh);
-    this.scene = { land: this.land, voices: this.voices, dt: 0, now: 0, x: 0, y: 0, z: 0, vx: 0, vz: 0, v: 0, still: 0, rides: false, r: 0, cars: [], folk: [], sun: 45, rain: 0, snow: 0, wind: [0, 0], night: false, splash: (x, y, z, k) => { g.fx.foam.add(x, y + 0.03, z, k * 0.6, 1.6, k * 0.9, 0.5); g.fx.burst(x, y + 0.05, z, Math.round(5 + k * 8), 1.2, { life: 0.5, size: 0.07, color: 0xe8f4f6, up: 1.8, alpha: 0.7 }); } };
+    this.scene = { land: this.land, voices: this.voices, dt: 0, now: 0, x: 0, y: 0, z: 0, vx: 0, vz: 0, v: 0, still: 0, rides: false, r: 0, cars: [], folk: [], sun: 45, rain: 0, snow: 0, wind: [0, 0], night: false, cold: false, splash: (x, y, z, k) => { g.fx.foam.add(x, y + 0.03, z, k * 0.6, 1.6, k * 0.9, 0.5); g.fx.burst(x, y + 0.05, z, Math.round(5 + k * 8), 1.2, { life: 0.5, size: 0.07, color: 0xe8f4f6, up: 1.8, alpha: 0.7 }); } };
     g.each.push((dt) => this.update(dt));
     g.onEmote.push((id) => { if (id === 'clap') this.startle(); });
     // When the city wants a gull to call, one that can be seen does it.
@@ -128,7 +126,7 @@ export class Fauna implements Draw {
     s.still = s.v < 0.5 ? s.still + dt : Math.max(0, s.still - dt * 4);
     s.rides = !!v && (v.kind !== 'pack' || s.v > 6); s.r = v && v.kind !== 'pack' ? v.r : 0; if (v && car && v.kind !== 'pack') s.y = car.y;
     s.cars = S?.traffic?.cars ?? none; s.folk = this.crew(S?.walkers?.all ?? none);
-    s.sun = w.sun; s.rain = w.rain; s.snow = w.snow; s.wind = g.stage.conditions.wind; s.night = w.night;
+    s.sun = w.sun; s.rain = w.rain; s.snow = w.snow; s.wind = g.stage.conditions.wind; s.night = w.night; s.cold = w.winter;
   }
 
   /** The hour and the weather, once a second. A jump of the clock means a new cast. */
@@ -268,7 +266,7 @@ export class Fauna implements Draw {
     // Whoever swims leaves a wedge of ripples behind.
     if (b.afloat && b.pace > 0.12 && d < 34 * this.zoom && (b.trail += b.pace * this.scene.dt) > 0.10 + k.long * 0.5) { b.trail = 0; const s = Math.sin(b.yaw), c = Math.cos(b.yaw), o = k.long * b.size, y = b.y + b.low + 0.012; for (const q of [-1, 1]) this.g.fx.foam.add(b.x + s * o * 0.5 + c * q * k.wide * 1.1, y, b.z + c * o * 0.5 - s * q * k.wide * 1.1, 0.05 + o * 0.16, 1.5 + o * 2, 0.10 + 0.22 * b.pace, 0.16 + 0.16 * Math.min(1, b.pace)); }
     if (ground < -90 || d > 70) return;
-    const high = b.y + b.low - ground, open = p[OPEN], w = SPAN[kind]! * b.size;
+    const high = b.y + b.low - ground, open = p[OPEN], w = k.span * b.size;
     if (high < 0.4) { this.land.foot(b, ground); this.shades.put(b.x, ground, b.z, b.yaw, b.lie, k.long * b.size, k.wide * b.size * (1 - open) + w * 0.7 * open, k.tall * b.size + high, sun, grow); return; }
     if (!sun || high > 16) return;
     // From higher up it falls a little way off, and paler.
@@ -286,6 +284,6 @@ export class Fauna implements Draw {
     if (ground > -90 && d < 70) this.shades.put(c.x, ground, c.z, c.yaw, c.lie, k.long * was, k.wide * was, k.tall * was, sun, grow);
   }
 }
-const REACH = Object.fromEntries([...RULES.map((r) => [r.kind, r.reach]), ...['coyote', 'labrador', 'shepherd', 'beagle', 'terrier', 'cat'].map((k) => [k, 150])]) as Partial<Record<KindId, number>>;
+const REACH = Object.fromEntries([...RULES.map((r) => [r.kind, r.reach]), ...['coyote', 'labrador', 'shepherd', 'beagle', 'terrier'].map((k) => [k, 150])]) as Partial<Record<KindId, number>>;
 const none: never[] = [];
 const far = ([n, i, j]: [number, number, number], P: { x: number; z: number }) => { const c = RULES[n].cell; return Math.hypot((i + 0.5) * c - P.x, (j + 0.5) * c - P.z); };
