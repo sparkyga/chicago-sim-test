@@ -82,11 +82,33 @@ Everything merged is c55e3cc4. 62c37d46 is the same with a new `ways.bin` (609,4
 
 On 62c37d46: data 17/17, tsc, `free route visit finder over-gates papers freed` green.
 
-Open after the release: `sites.ready` takes 261 microseconds a look, 132 at the start of the afternoon, cause not proven. The animals ask it every frame (0.96 ms in place of 0.87). A patch of five lines brings them to 0.64 and waits for the next round.
-
 Numbers of this state, those of the morning release in brackets:
 
 - Ten streets: 1,294 k triangles (1,263 k), phone 790 k (785 k). That is 2.5 % and 0.6 % more.
 - To start: 14.8 MB until nothing loads any more, main script 2.83 MB packed (4.86 MB). The folder `dist` has 156 MB.
 - Pages of houses: 11,105 (11,048).
 - Search on foot over the whole map: no place without a way out. The slot at -2326,2395 is too narrow for a ladder and stays.
+
+Online since 19:09 UTC as 08c618d8 on main. Outside `.v2` it is the same, file by file, as 8bdd2ca4 here. Releases go to main as single commits, so main is not an ancestor of this branch.
+
+## Waiting for the next round
+
+Patches, made on c55e3cc4, not in the game:
+
+- `.v2/patches/animals-ready.patch`: the animals ask `sites.ready` every frame. It takes 261 microseconds a look, 132 at the start of the afternoon, cause not proven. The patch keeps a yes for half a second: 0.64 ms a frame in place of 0.96 at the beach. With it: tsc, `habits` 10/10, browser `animals` 12/12. Headless `animals` was red once with it (27/28, "nobody in a wall, a trunk, the road or the air") and green twice, without it green once. Whether the patch causes that is open. Run `animals` several times on both sides before it goes in.
+- `.v2/patches/hawk-street.patch` (2dc34942 on claude/v2-after-street): `hawk` empties the street before its made-up rounds. `hawk` 53/53 with it, once.
+
+Known and left:
+
+- `riders`: somebody who waits is put on a bench at once when the benches of a station appear, over 14 m from the camera.
+- `flatcar-months`: the wait for the triangle in `flat/october.ts` needs a wider window than 0.05 beat.
+- `window`: the friend is sometimes not called to the platform at Belmont, cause not found.
+- `stations`: the slowest station takes 19 to 32 ms, 25 allowed.
+- `hall`, `passersby` and `dogs` scatter by luck.
+- The slot between houses at -2326,2395 is too narrow for a ladder.
+- 13 courts across the edge of a block and three more have no walk.
+- Buses are dark inside at dusk. The road behind a plow is not clearer. Artificial turf looks brown from afar.
+- A wall of the map crosses the west sidewalk of Southport at -1177,-3105 (older).
+- Never tried in real Safari or Firefox, nor on a real phone.
+- About 35 buildings on Diversey were taken out with their pages because of their sources and have to be drawn again.
+- To be decided: older pages after the assessor's photos and listings.
