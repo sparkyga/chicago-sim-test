@@ -1,6 +1,13 @@
 # weight: what the page loads before it starts
 
-Branch `claude/v2-morning-weight`.
+Branch `claude/v2-morning-weight`. **Not online.** The conductor left it out at 14:53: the last hand-ins of the others came in while its tests were running, and there was no time to run them again on the state that goes live.
+
+## Where it stands, for whoever goes on
+
+- 36df5fe9, with the common branch up to 985ffe11: everything that was asked for is green, see "Checked".
+- 0ad05587, with the common branch up to 69e73495 (faults and moves as well): merged without conflicts, types and the suite `near` are fine. **The other suites were stopped before they were through, so this state is not proven.**
+- To go on: merge the common branch, a line each in `shelf.ts` and `hoods.ts` for parts that are new since, `NEAR=1 node tests/sim/run.mjs near`, then `saves oldsaves fronts book visit free` with `SIM_LATE=1` and `load places phone exteriors` in the browser. About 8 minutes when nothing else runs.
+- The houses on Lincoln Park West (below) do not depend on the rest: in `src/landmarks/hoods/oldtown.ts` the line `lincolnParkWest(g);` goes before `settled(g)`, and `src/world/hung.ts` gets `[1156.8, 570.3], // ext:ot-10.5`.
 
 **The goal was missed.** Under 2.5 MB compressed at the start was asked for. The main script alone is now 2.78 MB, and with what the first place needs it is 3.5 to 3.8 MB.
 
@@ -53,7 +60,7 @@ What lay in the script: hoods 1.66 MB, exteriors 0.67, the book 0.26 (and again 
 
 About 0.25 MB in ten places of 15 to 35 KB: the ends of the streets (`border/zones`), station houses, street life, zoo pens, Flat Iron golf, bags, stones, the film lot, the table, the paper round. In each of them drawing and rules are in one file and would have to be taken apart first. For much more, quests and pins would need a list of their own, so that courts, lawn, fishing and trains (0.7 MB) can stay away until somebody is near. I looked at loading those right after the first picture and left it: on a slow line journal and map would lack quests for a while.
 
-## Lines for LOG.md
+## Lines for LOG.md, once it is merged
 
 - The page loads 3.5 to 3.8 MB of program before it starts, it was 5.2. Neighborhoods, the pages of single buildings and most drawings come when somebody is near, before the ground under them. The goal was 2.5.
 - Hand-made houses on Lincoln Park West that had never been built stand now.
