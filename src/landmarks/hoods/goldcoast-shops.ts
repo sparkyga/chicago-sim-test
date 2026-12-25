@@ -1,10 +1,11 @@
 import { M } from '../../game/art';
 import type { Game } from '../../game/game';
 import { curtain, mine, volume, win } from '../exteriors/facade';
-import { SANS, SERIF, awning, blade, clear, clearWall, quarter, write, type Kit, type Place } from '../exteriors/kit';
+import { SANS, SERIF, awning, blade, clear, clearWall, group, quarter, write, type Kit, type Place } from '../exteriors/kit';
 import type { XZ } from '../exteriors/roofs';
 import { words } from '../exteriors/townhouses';
 import { inside, type Inside } from './northcenter-shops';
+import { clark1165, clark1201, sandburgPool } from './goldcoast-clark';
 import { bay } from './oldtown-fronts';
 import { ironFence } from './parts';
 
@@ -215,7 +216,8 @@ export function shops(g: Game) {
     quarter(g, 'gc-shops1', 1835, 2020, [['gc-rush1031', 1836, 2015, 260, carmines, bellevue, proof], ['gc-gibsons', 1822, 2064, 260, gibsons], ['gc-bay1007', 1864, 2104, 230, bay1007], part('gc-rushn', RUSH.filter((r) => r.at[1] < 2125))]);
   quarter(g, 'gc-shops2', 1900, 2160, [part('gc-rushs', RUSH.filter((r) => r.at[1] >= 2125)), part('gc-oakw', OAK.filter((r) => r.at[0] < 1960)), part('gc-oake', OAK.filter((r) => r.at[0] >= 1960))]);
   quarter(g, 'gc-shops3', 1690, 1790, [part('gc-divbars', DIVISION.filter((r) => r.at[0] > 1660)), part('gc-divw', DIVISION.filter((r) => r.at[0] < 1660 && r.at[0] > 1540)), ['gc-market', 1490, 1777, 260, market], ['gc-bays1164', 1626, 1797, 230, bays1164], part('gc-state11', STATE)]);
-  quarter(g, 'gc-shops5', 1545, 1900, [part('gc-clarkn', CLARK.filter((r) => r.at[1] < 1850 && r.at[1] > 1500)), part('gc-clarks', CLARK.filter((r) => r.at[1] >= 1850))]);
+  quarter(g, 'gc-shops5', 1545, 1900, [['gc-clark1165', 1575, 1814, 260, clark1165], ['gc-clark1201', 1575, 1760, 260, clark1201], part('gc-clarkn', CLARK.filter((r) => r.at[1] < 1850 && r.at[1] > 1500)), part('gc-clarks', CLARK.filter((r) => r.at[1] >= 1850))]);
+  g.world.clearing([[1430, 1616], [1463, 1616], [1463, 1662], [1430, 1662]], { trees: false, furniture: false, cars: false, roofs: true }); group(g, 'gc-pool', 1447, 1643, 260, sandburgPool);
   quarter(g, 'gc-shops6', 1460, 1050, [part('gc-lasalle1565', CLARK.filter((r) => r.at[1] < 1100))]);
   quarter(g, 'gc-shops4', 1848, 1292, [['gc-garden1416', 1848, 1292, 150, (k) => { k.cast = 0; ironFence(k, [[1848.2, 1297.8], [1848, 1285.6]], { h: 1.5, gates: [[1848.1, 1295.4]] }); }]]);
 }

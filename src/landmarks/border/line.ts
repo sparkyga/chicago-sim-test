@@ -1,3 +1,4 @@
+import { NO_CARS } from '../gap/closed';
 import type { Atlas } from '../../game/atlas';
 import { C } from '../../world/classes';
 import type { World } from '../../world/world';
@@ -151,7 +152,7 @@ const PASSAGES = [[-1343, -1268.4]];
 /** Find out which streets stay open to cars, and take the others out of the traffic: cars turn at the last corner. */
 export function close(N: Net, openings: Opening[], past: (x: number, z: number) => number) {
   const near: number[] = [], shut = N.shut;
-  for (const [x, z] of PASSAGES) for (const l of N.near(x, z, 10, near)) for (const w of [l * 2, l * 2 + 1]) { const t = N.first(w); if (t < 0) continue; const P = N.path(t); for (let i = 0; i < P.n; i++) if (Math.hypot(P.x[i] - x, P.z[i] - z) < 6) { shut[w] = 1; break; } }
+  for (const [x, z] of [...PASSAGES, ...NO_CARS]) for (const l of N.near(x, z, 10, near)) for (const w of [l * 2, l * 2 + 1]) { const t = N.first(w); if (t < 0) continue; const P = N.path(t); for (let i = 0; i < P.n; i++) if (Math.hypot(P.x[i] - x, P.z[i] - z) < 6) { shut[w] = 1; break; } }
   for (const o of openings) {
     if (o.way !== 'street' && o.way !== 'alley') continue;
     const S = o.side, half = (o.s1 - o.s0) / 2 + 1, ways: number[] = [];
