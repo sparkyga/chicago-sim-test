@@ -7,6 +7,7 @@
 | western 1 | 42468edc | Irving Park Road from the lake to Western: 158 of 251 houses with a page, 30 before; the printing house, the storage house, Rizal Center and more by hand; the 1700 and 1800 blocks of Western as they are now | paint and shops of 2017; no open pictures of Belmont, Addison, Elston and most of Western; 2053 and 2139 W Irving Park may be torn down soon |
 | records, done | 4a4f4367 | 23,231 of 29,747 homes without a page dressed by the record of the county: year, walls, flats, cellar, closed porch, garage; shares by decade counted on 7,894 pages; rows of brothers | 6,516 homes have no record; about 7,000 of the counted pages lie in parts whose reports name the photos of the assessor or of listings |
 | racine 2 | 67cbcb49 | 190 houses whole, 128 pages: Sheffield 3010 to 3356, Southport 2200 and 2300, Lakewood 2920 to 2938; 30 older pages that stood one house off written again | the ride 6174217 of the street camera is 7 m ahead of its pictures, other pages after it are being checked |
+| faults 1 | 24320fca | trains push nobody off the elevated tracks; Cortland Street bridge closed to cars; 13 houses that were too low; 1165 and 1201 N Clark, pool and four tennis courts, Dad's Park, goods behind the panes of the Mark Twain; no car appears before one that swings out; the check of the hedges put right | six new houses without a page; 2246 N Western (2020) gets arches and ivy from the rules |
 
 ## Baseline, commit d314fe30
 
@@ -35,3 +36,4 @@ Listing sites are closed since this morning (terms of use forbid robots). Nothin
 ## Tests on the way
 
 - 279ec218 (racine 1, moves 1, western 1, records): tsc, data, `visit book fronts free yards stoops river` and twelve suites of movement green; `houses` 3/4, six walls beside new houses not yet in `hung.ts`. Ten streets 1,258 k triangles, phone 784 k, draw calls as before. Browser `exteriors neighbors places phone figures ride` green.
+- c16a925d (racine 2): `visit free fronts book stoops` green.

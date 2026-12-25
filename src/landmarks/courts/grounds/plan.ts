@@ -64,9 +64,9 @@ const roof = (x: number, z: number, a: number, ring: P2[], rail: P2[], up: [side
 };
 
 /** The roof at Clark and Germania, clockwise from its corner in the south-west, in the frame of Etta's court: +u is west, +v north. The railing goes along its edge, but leaves out a strip
- *  over Clark Street in the north-west: behind a baseline the ball needs a straight line. */
+ *  over Clark Street in the north-west, and one in the east that ends between the second and the third court: behind a baseline the ball needs a straight line. */
 export const CLARK = roof(1558.64, 1113.97, -3.1219, [[1537.61, 1125.63], [1536.8, 1074.26], [1534.82, 1074.41], [1534.61, 1062.36], [1536.14, 1062.22], [1536.01, 1059.32], [1576.7, 1058.74], [1576.7, 1059.35], [1580.2, 1059.37], [1580.32, 1063.64], [1576.97, 1063.61], [1577.13, 1081.14], [1580.64, 1081.17], [1581.35, 1125.07]],
-  [[21.26, -11.24], [21.05, 40.13], [21.05, 55.09], [-19.14, 54.86], [-19.13, 54.25], [-22.63, 54.16], [-22.67, 49.89], [-19.32, 49.99], [-19.13, 32.46], [-22.64, 32.36], [-22.49, -11.55]], [10, 19.2, 21.6]);
+  [[21.26, -11.24], [21.05, 40.13], [21.05, 55.09], [-19.14, 54.86], [-19.13, 54.25], [-22.63, 54.16], [-22.67, 49.89], [-19.32, 49.99], [-19.02, 21.5], [-22.6, 21.4], [-22.49, -11.55]], [10, 19.2, 21.6]);
 /** The roof by the ballpark, from its corner in the south-west, in the frame of its court: +u is east, +v south. Its other end runs to a point, so the railing keeps to a piece around the court. */
 export const BALLPARK = roof(-695.46, -3136.68, 0.0295, [[-703.49, -3129.56], [-704.7, -3163.58], [-694.34, -3163.89], [-693.61, -3153.83], [-682, -3153.87], [-669.26, -3132.78], [-669.04, -3130.08]],
   [[-8.24, 6.88], [-8.33, -8.6], [13.4, -8.6], [13.4, 7.19]], [3, 1.5, 3.5]);

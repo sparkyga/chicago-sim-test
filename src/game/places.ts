@@ -104,7 +104,7 @@ export const PLACES: Place[] = [
   p('myopic', 'Myopic Books', -2227, -1131, 14, 'Three floors of used books.', { alt: 'bookstore' }),
   p('rainbo', 'Rainbo Club', -2274, -1908, 16, 'Nelson Algren drank here. There is a photo booth by the door.', { alt: 'bar' }),
   p('angels', 'St. Mary of the Angels', -1832, -474, 34, 'The dome is modeled on St. Peter’s in Rome.', { alt: 'church' }),
-  p('cortland', 'Cortland Street Drawbridge', -1185, -337, 28, 'The first Chicago-type bascule bridge, 1902.', { alt: 'bridge' }),
+  p('cortland', 'Cortland Street Drawbridge', -1185, -337, 28, 'The first Chicago-type bascule bridge, 1902. Closed to cars since 2025, open on foot.', { alt: 'bridge' }),
   p('damenbridge', 'Damen Avenue Bridge', -2333, 895, 34, 'Two red steel arches carry the road. It opened in 1999.', { alt: 'bridge arch river' }),
   p('northbridge', 'North Avenue Bridge', -566, -1023, 45, 'Half suspension bridge, half cable-stayed. It opened in 2008.', { alt: 'bridge cable river' }),
   p('cherrybridge', 'Cherry Avenue Bridge', -458, -1077, 30, 'Trains have crossed here since 1902. The block of concrete weighs 140 tons.', { alt: 'swing bridge railroad Goose Island' }),
