@@ -2752,6 +2752,7 @@ export const HUNG: number[][] = [
   [1580.5, 2059.7], // ext:gc-clarks, ext:gc-shops5signs
   [1581.4, 2106.1], // ext:gc-clarks, ext:gc-shops5signs
   [1585.4, 2177, 1], // edge:100
+  [1588.3, 1814.1], // ext:gc-clark1165
   [1588.8, 2078.9], // ext:gc-clarks, ext:gc-shops5signs
   [1598.2, 1256], // ext:gc-dearborn1442
   [1602, 1097.6], // ext:gc-dearborn1524
