@@ -8,6 +8,7 @@ import { stride, isBird } from '../../src/landmarks/zoo/body';
 import * as Z from '../../src/landmarks/zoo/beasts';
 import { KINDS } from '../../src/landmarks/zoo/kinds';
 import { MANNERS } from '../../src/landmarks/zoo/manners';
+import { REST } from '../../src/landmarks/zoo/life';
 import { freeze, Herd } from '../../src/landmarks/zoo/rig';
 import { going } from '../../src/landmarks/zoo/stances';
 import { animal, local, posture, quad } from './creatures.mjs';
@@ -43,8 +44,8 @@ function bends(P, k, T, who) {
 }
 /** How long a leg is now, as a share of its bones. */
 const stretch = (P, l) => { const d = (i, j) => Math.hypot(...[0, 1, 2].map((e) => l.p[i][e] - l.p[j][e])), A = P.at(l.j[1], ...l.p[1]), a = [A.x, A.y, A.z], B = P.at(l.j[4], ...l.p[4]); return Math.hypot(B.x - a[0], B.y - a[1], B.z - a[2]) / (P.size * (d(1, 2) + d(2, 3) + d(3, 4))); };
-/** Lowest point of the skin, or of the head alone. The beard of a goat gives way to the ground. */
-const lowest = (f, A, head) => { const { pos } = f.skin(); let y = 1e9; const m = A?.model, b = A?.bones; for (let i = 0; i * 3 < pos.length; i++) { const j = m?.rig[i * 3]; if (m && j === b.jaw && m.col[i * 4 + 3] === 7) continue; if (head && j !== b.head && j !== b.jaw) continue; y = Math.min(y, pos[i * 3 + 1]); } return y; };
+/** Lowest point of the skin, or of the head alone. The beard of a goat and the mane of a lion give way to the ground. */
+const lowest = (f, A, head, ears) => { const { pos } = f.skin(); let y = 1e9; const m = A?.model, b = A?.bones; for (let i = 0; i * 3 < pos.length; i++) { const j = m?.rig[i * 3]; if (m && (m.col[i * 4 + 3] === 7 || (ears && (b.ears.includes(j) || b.ears.includes(m.rig[i * 3 + 1]))))) continue; if (head && j !== b.head && j !== b.jaw) continue; y = Math.min(y, pos[i * 3 + 1]); } return y; };
 
 // ---------------------------------------------------------------- all gaits --
 const T0 = performance.now(); let runs = 0, worst = 0, whose = '', strain = 0, tight = '';
@@ -89,9 +90,9 @@ clear();
 {
   let n = 0;
   for (const k of [...zoo, 'swan']) {
-    const A = animal(k), b = A.bones, T = Math.max(0.12, b.hip[1]), acts = new Set([...KINDS[k].acts.map(([a]) => a), 'stand', 'sleep']);
+    const A = animal(k), b = A.bones, T = Math.max(0.12, b.hip[1]), acts = new Set([...KINDS[k].acts.map(([a]) => a), 'stand', 'sleep', ...(REST[k]?.[0] ? ['side', 'side-'] : []), ...(REST[k]?.[1] ? ['curl', 'curl-'] : [])]);
     for (const a of acts) for (const at of [0, 2.7]) {
-      const f = quad(A, posture(A, `${a}+${at}`), 0.02, { warm: 5 })[0], y = lowest(f, A); n++;
+      const f = quad(A, posture(A, `${a}+${at}`), 0.02, { warm: 6 })[0], y = lowest(f, A, false, a.startsWith('side')); n++; // an ear that is lain on folds
       if (!f.marks.flat().every(Number.isFinite)) note(k, `${a}: nowhere`);
       if (k !== 'swan' && y < -0.035 * T - 0.004) note(k, `${a}: ${(-y * 100).toFixed(1)} cm in the ground`);
       if (a === 'graze' && KINDS[k].way === 'grazer') { const h = lowest(f, A, true); if (h > 0.05 * T + 0.01) note(k, `grazes ${(h * 100).toFixed(0)} cm above the grass`); }
@@ -106,6 +107,15 @@ clear();
     const e = F.at(-1).marks, h = e[1][1]; if (Math.abs(h - A.bones.hip[1]) > 0.06 * T) note(k, `is not up again after ${a}: hips at ${h.toFixed(2)} m of ${A.bones.hip[1].toFixed(2)}`);
   }
   t.ok(none(), `${n} times down and up again, never through the ground${told()}`);
+  clear(); n = 0;
+  // Over on one side and up again: the legs come out of the flank, nothing jumps, and it lies as flat as it is wide.
+  for (const k of ['labrador', 'terrier', 'cat', ...four.filter((k) => ['lion', 'wolf', 'pig', 'pony', 'bear'].includes(k))]) for (const paw of [1, -1]) {
+    const A = LOOKS[k] === undefined ? animal(k) : null, b = A?.bones ?? lookOf(LOOKS[k]).bones, T = b.hip[1], F = A ? quad(A, (s, q) => (s > 0 && s < 7 ? posture(A, paw > 0 ? 'side' : 'side-')(s, q) : { want: {} }), 13, { warm: 1, dt: 1 / 60 }) : local(k, (s, c) => { c.mood = s > 0 && s < 7 ? 'side' : 'stand'; c.paw = paw; }, 13, { warm: 1, dt: 1 / 60 }); n++;
+    let was = null; for (let i = 0; i < F.length; i += 1) { const m = F[i].marks[1]; if (was && Math.hypot(m[0] - was[0], m[1] - was[1], m[2] - was[2]) * 60 > 3.2 * T + 0.3) { note(k, `its hips jump ${F[i].t.toFixed(1)} s after it began`); break; } was = m; }
+    const y = F.filter((_, i) => i % 15 === 0).map((f) => [lowest(f, A, false, true), f.t]).sort((a, b) => a[0] - b[0])[0]; if (y[0] < -0.09 * T - 0.006) note(k, `${(-y[0] * 100).toFixed(1)} cm in the ground after ${y[1].toFixed(1)} s`);
+    const h = F[Math.floor(F.length * 0.52)].marks[1][1], e = F.at(-1).marks[1][1]; if (h > 0.55 * T) note(k, `lies on its side with its hips ${h.toFixed(2)} m up`); if (Math.abs(e - T) > 0.06 * T) note(k, `is not up again: hips at ${e.toFixed(2)} of ${T.toFixed(2)} m`);
+  }
+  t.ok(none(), `${n} times over on one side and up again${told()}`);
   clear();
 }
 
