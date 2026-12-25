@@ -58,6 +58,7 @@ t.ok(slid < 0.35, `everybody is up on its feet before it goes anywhere (${slid.t
   const row = L.row(P.x, P.z, 30, 9, 0.17, Math.random), b = new Flock('pigeon', L, row, 9, Math.random, true); F.bands.push(b); let off = 0, up = 0; const near = row.every((p, i) => !i || Math.hypot(p.x - row[i - 1].x, p.z - row[i - 1].z) > 0.15);
   step(x0 + 9, z0); s.run(14, () => { for (const m of b.all) if (!m.trip) { const q = m.bird, u = (q.x - x0) / 18; off = Math.max(off, Math.abs(q.y + q.low - (y0 - 1.2 * u * (1 - u)))); } else up++; });
   const calm = up === 0, hang = b.all.every((m) => m.bird.body.perched); s.run(6); P.y = y0 - 1.2; b.startle(F.scene, P.x, P.z); s.run(1); const gone = b.gone || b.flying || b.all.some((m) => m.bird.air > 0);
-  t.ok(row.length > 5 && near && off < 0.03 && calm && hang && gone, `${row.length} pigeons sit on a wire, a hand's breadth apart (${(off * 100).toFixed(1)} cm off it), somebody below does not bother them (${up}), a clap does (${gone})${hang && near ? "" : ", but they do not sit as they should"}`); L.wires = had;
+  const lines = W.lines; W.lines = null; const none = had.call(L, P.x, P.z, 30).length === 0; W.lines = lines;
+  t.ok(none && row.length > 5 && near && off < 0.03 && calm && hang && gone, `${row.length} pigeons sit on a wire, a hand's breadth apart (${(off * 100).toFixed(1)} cm off it), somebody below does not bother them (${up}), a clap does (${gone})${hang && near ? "" : ", but they do not sit as they should"}`); L.wires = had;
 }
 t.done();
