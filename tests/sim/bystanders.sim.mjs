@@ -14,7 +14,7 @@ const look = () => { for (const w of F.all) for (const p of [w.p, w.mate, w.thir
   if (Math.abs(wrap(p.yaw - o.yaw)) / DT > 4.2 && !(o.fast > 0)) note('whirl', w, p); n.fast = Math.abs(wrap(p.yaw - o.yaw)) / DT > 4.2 ? 0.6 : (o.fast ?? 0) - DT;
   if (o.v > 0.9 && n.v < 0.15) note('dead', w, p); if (o.v < 0.1 && n.v > 0.9) note('shot', w, p);
   if (p.mode !== o.mode && o.since < 0.5 && /walk|stand/.test(p.mode + o.mode)) note('stutter', w, p);
-  if (p === w.p && o.walk === w.walk && o.forth !== w.forth && !w.own.stop) { note('back', w, p); if (process.env.DEBUG) console.log('back', p.x.toFixed(1), p.z.toFixed(1), 'left', Math.min(w.s, w.line.len - w.s).toFixed(1), 'walk', w.walk, w.walk === o.walk, 'len', w.line.len.toFixed(1), 'kind', L.net.wk[w.walk], 'next', w.next, 'hem', w.hemmed.toFixed(1), 'stuck', w.stuck.toFixed(1), 'wait', w.wait.toFixed(1), 'bar', w.barred.toFixed(1), 'third', !!w.third, 'mate', !!w.mate, w.p.led ? 'dog' : '', 'near', F.all.filter((q) => q !== w && Math.hypot(q.p.x - p.x, q.p.z - p.z) < 1.4).map((q) => q.own.stop?.what ?? q.doing + !!q.way).join()); }
+  if (p === w.p && o.walk === w.walk && o.forth !== w.forth && !w.own.stop) { note('back', w, p); }
 } };
 const spots = [[-51.5, -2226.8], [85, -590], [-2190, 1160]], each = Number(process.env.SIM_SECS ?? 80);
 for (const [x, z] of spots) { await s.put(x, z, 1); was.clear(); s.run(each, look, DT); }
