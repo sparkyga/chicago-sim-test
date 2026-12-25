@@ -175,8 +175,9 @@ export class Shooter {
   // ------------------------------------------------------- things that take a while --
   /** Go somewhere, around the player if need be. `until` ends it earlier. */
   *walk(x: number, z: number, pace = 1.5, until?: () => boolean, near = 0.1): Step {
-    const P = this.H.g.player;
-    for (let T = 0; T < 14 && !until?.(); T += this.dt) {
+    // Time enough to stroll to the other basket of a long court. It only ends the walk of somebody who does not get through.
+    const P = this.H.g.player, most = max(14, 6 + (1.3 * hypot(x - this.x, z - this.z)) / pace);
+    for (let T = 0; T < most && !until?.(); T += this.dt) {
       const { dt } = this, d = hypot(x - this.x, z - this.z);
       if (d < near) break;
       let dx = (x - this.x) / d, dz = (z - this.z) / d;
