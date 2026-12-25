@@ -6,7 +6,7 @@ import type { Shape } from '../../world/build/shape';
 import { C } from '../../world/classes';
 import { repave } from '../ground';
 import { loggia } from './bucktown-kit';
-import { BARS, BR, CUT, door, H, sheet, win } from './northcenter-homes';
+import { BARS, BR, CUT, door, H, rail, sheet, win } from './northcenter-homes';
 import { arched, ledge, mass, sashes } from './northcenter-parts';
 import { chainFence, cornerTurret, flagpole, parapet, portal } from './parts';
 
@@ -117,6 +117,15 @@ function decks1822(k: Kit) {
 function decks1906(k: Kit) {
   const p = k.wall(-2237.68, -3812.45, -2207.96, -3812.97, 6.72), S = p.draw, T = p.thin, l = 29.7, red = 0x7c4538, cap = 0xb9a48c; for (const y of [4.3, 7.4]) loggia(S, T, -l / 2 + 2.2, 3.2, y, 2.8, { edge: 0xa8745c, rail: 0x3a3230, n: 2 }); for (let j = 0; j <= 8; j++) { const z = l / 2 - 0.35 - j * 3.62; pier(S, z, 0.7, -0.3, 11.2, red, cap, 0.5); S.box(0.3, 3.4, z, 0.62, 0.7, 0.9, cap, CUT); } S.box(0.05, 13.95, 0, 0.14, 0.4, l, cap, CUT, 'k');
 }
+/** 1446 and 1460: a porch on round wooden posts and stone piers right across a small house of rough stone, with a slate hood edged in white metal over its upper window; the little stone gable between two pinnacles of its neighbor. */
+function stones(k: Kit) {
+  const p = k.wall(-1344.2, -3828.0, -1337.65, -3828.0, 6.7), S = p.draw, w = 6.5, D = 2.75, y = 0.9, wood = 0x8a6b46, stone = 0xb3a78f, roof = 0x55585b; p.floor(0, -w / 2, D, w / 2, y, 0x8f8a80, M.PLANKS, 0.14); S.box(D - 0.2, y / 2 - 0.15, 0, 0.4, y + 0.1, w, stone, M.HEWN, 'b');
+  for (const z of [3.05, 1.5, -0.7, -3.05]) { S.box(D - 0.25, y + 0.35, z, 0.42, 0.9, 0.42, stone, M.HEWN, 'b'); S.box(D - 0.25, y + 0.83, z, 0.5, 0.1, 0.5, 0xcfc6b4, CUT); S.cyl(D - 0.25, z, y + 0.88, 3.45, 0.13, 0.11, 8, wood); p.post(D - 0.25, z, 0.22, y, 3.4); }
+  S.box(D - 0.2, 3.55, 0, 0.3, 0.22, w + 0.1, wood); S.quad([D + 0.3, 3.62, w / 2 + 0.25], [D + 0.3, 3.62, -w / 2 - 0.25], [0, 4.15, -w / 2 - 0.25], [0, 4.15, w / 2 + 0.25], roof, M.SHINGLE); S.quad([0, 3.6, w / 2 + 0.2], [0, 3.6, -w / 2 - 0.2], [D + 0.28, 3.6, -w / 2 - 0.2], [D + 0.28, 3.6, w / 2 + 0.2], 0xb59a6c, 0); S.box(D + 0.32, 3.56, 0, 0.06, 0.16, w + 0.5, 0x5a4a38, 0, 'k');
+  for (const [a, b] of [[1.5, -0.7], [-0.7, -3.05]]) rail(p, [D - 0.25, y, a - 0.2], [D - 0.25, y, b + 0.2], 0.85, 0x6b543a, { posts: false }); const g = p.under(D + 1.35, 2.28); p.stairs(D, y, 2.28, D + 1.35, g, 2.28, 1.2, 0xa9a397, CUT);
+  const q = k.wall(-1341.28, -3826.48, -1337.63, -3826.45, 6.7), Q3 = q.draw, u = 3.7; Q3.quad([0.3, 7.15, u / 2], [0.3, 7.15, -u / 2], [-0.35, 8.55, -u / 2 + 0.25], [-0.35, 8.55, u / 2 - 0.25], 0x35393d, M.SHINGLE); for (const s of [1, -1]) Q3.quad([0.3, 7.15, (s * u) / 2], [-0.5, 7.15, (s * u) / 2], [-0.5, 8.55, s * (u / 2 - 0.25)], [-0.35, 8.55, s * (u / 2 - 0.25)], 0x35393d, M.SHINGLE, true); Q3.box(0, 8.62, 0, 0.8, 0.14, u - 0.3, 0xe8e8e4); Q3.box(0.2, 7.1, 0, 0.36, 0.14, u + 0.1, 0xe8e8e4);
+  const b = k.wall(-1377.86, -3826.31, -1376.49, -3826.15, 6.68), B = b.draw, c = 0xb8ad97; B.quad([0.1, 8.5, 0.95], [0.1, 8.5, -0.95], [0.1, 10.1, 0], [0.1, 10.1, 0], c, CUT); B.quad([-0.2, 8.5, -0.95], [-0.2, 8.5, 0.95], [-0.2, 10.1, 0], [-0.2, 10.1, 0], c, CUT); for (const s of [1, -1]) { B.beam([-0.05, 8.5, s * 1.02], [-0.05, 10.15, 0], 0.3, c, CUT); B.box(-0.05, 8.9, s * 1.25, 0.34, 1.0, 0.34, c, CUT); B.cyl(-0.05, s * 1.25, 9.4, 9.85, 0.2, 0.02, 6, c, CUT); } arched(B, 0.11, 8.75, 0, 0.7, 0.62, 0.1, 0xa1957f, 0x8d826e, false);
+}
 /** The copper dome that somebody put on the roof of 1464, and the white room beside it. */
 function dome(k: Kit) { const p = k.at(-1402.6, -3831.2, 0, 6.7), S = p.draw; p.box(1.6, 12.4, 2.6, 5.0, 2.6, 6.5, 0xe6e4de, 0, 'b'); stage(S, 0, 0, 11.0, 12.9, 2.05, 2.05, 14, 0x8d6a50, BR); const R = 2.1, c = 0xb06a42; for (const [a, b] of [[0, 0.42], [0.42, 0.84], [0.84, 1.2], [1.2, 1.5]]) stage(S, 0, 0, 12.9 + Math.sin(a) * R, 12.9 + Math.sin(b) * R, Math.cos(a) * R, Math.cos(b) * R, 14, c, M.METAL); S.cyl(0, 0, 14.95, 15.5, 0.1, 0.04, 6, c, M.METAL); p.post(0, 0, 2, 11, 15); }
 /** 1844: the house was torn down in 2022 and nothing has come yet: a lot of gravel behind a wire fence. */
@@ -128,12 +137,12 @@ export function irving(g: Game) {
   for (const r of [[[-2380, -3808], [-2368, -3808], [-2368, -3800], [-2380, -3800]], [[-3141, -3777], [-3124, -3777], [-3124, -3766], [-3141, -3766]], [[-1734, -3823.6], [-1722, -3823.8], [-1722, -3815], [-1734, -3815]]] as [number, number][][]) g.world.clearing(r, { cars: false, furniture: false });
   g.world.cut(-1945.4, -3767.9); g.world.clearing([[-1964, -3788], [-1927.9, -3788.6], [-1926.8, -3748], [-1963, -3747]], { cars: false, doors: true, roofs: true }); g.world.clearing([[-1972, -3796], [-1952, -3796], [-1952, -3787], [-1972, -3787]], { cars: false, furniture: false }); // one sees the tower from under the bridge
   quarter(g, 'wt-irving1', -2380, -3800, [['wt-lincoln', -2374, -3811, 'chunk', lincoln]]);
-  quarter(g, 'wt-irving2', -1262, -3826, [['wt-bays', -1262, -3826, 'chunk', bays], ['wt-decks1426', -1279, -3825, 'chunk', decks1426]]); quarter(g, 'wt-irving10', -1402, -3831, [['wt-dome', -1402, -3831, 500, dome]]);
+  quarter(g, 'wt-irving2', -1262, -3826, [['wt-bays', -1262, -3826, 'chunk', bays], ['wt-decks1426', -1279, -3825, 'chunk', decks1426]]); quarter(g, 'wt-irving10', -1402, -3831, [['wt-dome', -1402, -3831, 500, dome], ['wt-stones', -1358, -3827, 'chunk', stones]]);
   quarter(g, 'wt-irving4', -3132, -3766, [['wt-gables', -3132, -3766, 'chunk', gables]]);
   quarter(g, 'wt-irving5', -1935, -3805, [['wt-printing', -1945, -3768, 'chunk', printing, lofts], ['wt-tower', -1935, -3830, 700, tower]]);
   quarter(g, 'wt-irving6', -1748, -3823, [['wt-storage', -1748, -3823, 'chunk', storage]]);
   quarter(g, 'wt-irving9', -1123, -3830, [['wt-rizal', -1123, -3830, 'chunk', rizal]]);
-  g.world.cut(-2151.8, -3823.6); const bare = { [C.PLAZA]: C.DIRT, [C.LAWN]: C.DIRT, [C.GRASS]: C.DIRT, [C.MEADOW]: C.DIRT, [C.BUILDING]: C.DIRT, [C.CITY]: C.DIRT, [C.PAVED]: C.DIRT }; repave(g, [[-2156.6, -3850], [-2148.3, -3850], [-2148.1, -3814.4], [-2156.4, -3814.1]], bare); g.world.clearing([[-2156.6, -3850], [-2148.3, -3850], [-2148.1, -3814], [-2156.4, -3813.7]], { doors: true, cars: false, plants: true });
+  g.world.clearing([[-1345, -3829], [-1337, -3829], [-1337, -3823.9], [-1345, -3823.9]], { cars: false, plants: true, furniture: false }); g.world.cut(-2151.8, -3823.6); const bare = { [C.PLAZA]: C.DIRT, [C.LAWN]: C.DIRT, [C.GRASS]: C.DIRT, [C.MEADOW]: C.DIRT, [C.BUILDING]: C.DIRT, [C.CITY]: C.DIRT, [C.PAVED]: C.DIRT }; repave(g, [[-2156.6, -3850], [-2148.3, -3850], [-2148.1, -3814.4], [-2156.4, -3814.1]], bare); g.world.clearing([[-2156.6, -3850], [-2148.3, -3850], [-2148.1, -3814], [-2156.4, -3813.7]], { doors: true, cars: false, plants: true });
   quarter(g, 'wt-irving3', -2150, -3815, [['wt-decks1822', -2114, -3815, 'chunk', decks1822], ['wt-decks1906', -2222, -3813, 'chunk', decks1906], ['wt-lot', -2152, -3820, 'chunk', lot]]);
   quarter(g, 'wt-irving7', -3024, -3763, [['wt-skylights', -3024, -3763, 260, skylights]]);
 }
