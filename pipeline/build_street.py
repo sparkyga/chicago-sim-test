@@ -337,15 +337,15 @@ for g, t in bikeways:
 humps = []
 
 
-def hump(p, u, half=11.0, gap=0.35, quiet=0.0):
-    """A hump right across, as wide as the roadway there or as the parked cars leave it."""
+def room_for(p, u, half=11.0, gap=0.35, quiet=0.0):
+    """How far a hump reaches to the left and right here, up to the curbs or to a car that is parked there, and how wide the roadway is."""
     p, n = np.asarray(p, float), np.array([-u[1], u[0]])
     D = np.arange(0, half, 0.25)
     road = ROAD | lut(K.ALLEY)
     if not road[cls[cell(p)]].all() or not inner.contains(shapely.Point(p)) or any(math.hypot(p[0] - x, p[1] - y) < 25 for x, y in humps):
-        return False
+        return None
     if quiet and len(road_tree.query(shapely.Point(p), predicate="dwithin", distance=quiet)):
-        return False
+        return None
     w = []
     for s in (1, -1):
         free = np.ones(len(D), bool)
@@ -353,18 +353,31 @@ def hump(p, u, half=11.0, gap=0.35, quiet=0.0):
             free &= road[cls[cell(p + n * s * D[:, None] + u * f)]]
         w.append(D[(~free).argmax()] - gap if (~free).any() else 0)
     if min(w) < 0.9:
-        return False
+        return None
+    full = sum(w)
     for q in car_tree.query(shapely.Point(p), predicate="dwithin", distance=14):
         v = cars[q][:2] - p
         if abs(v @ u) < 4.4:
             c = float(v @ n)
             w[0 if c > 0 else 1] = min(w[0 if c > 0 else 1], abs(c) - 1.1)
     if min(w) < 0.9 or sum(w) < 2.8 or len(cross_tree.query(shapely.Point(p), predicate="dwithin", distance=5)) or len(bad.query(shapely.Point(p), predicate="intersects")):
-        return False
+        return None
     if any(math.hypot(x - p[0], y - p[1]) < 2.2 for x, y in poles[(np.abs(poles - p) < 3).all(1)] if abs((np.array([x, y]) - p) @ n) < sum(w) / 2 - 0.4):
+        return None
+    return p, u, n, w, full
+
+
+def hump(places, share=0.8, **kw):
+    """The best of some places near each other: where most of the roadway is free, and the first of those."""
+    best, most = None, share
+    for k, (p, u) in enumerate(places):
+        r = room_for(p, u, **kw)
+        if r and sum(r[3]) / r[4] - 0.004 * k > most:
+            best, most = r, sum(r[3]) / r[4] - 0.004 * k
+    if best is None:
         return False
-    c = p + n * (w[0] - w[1]) / 2
-    put(*c, HUMP, math.atan2(u[1], u[0]), min(255, round(sum(w) * 10)), 0)
+    p, u, n, w, _full = best
+    put(*(p + n * (w[0] - w[1]) / 2), HUMP, math.atan2(u[1], u[0]), min(255, round(sum(w) * 10)), 0)
     humps.append((float(p[0]), float(p[1])))
     return True
 
@@ -384,23 +397,19 @@ for n in osm["nodes"]:
         if len(k):
             g = small[int(k[0])]
             d = g.project(shapely.Point(n[1], n[2]))
-            mapped += any(hump(*along(g, float(np.clip(d + f, 0, g.length)))) for f in (0, 2, -2, 4, -4, 7, -7))
+            mapped += hump([along(g, float(np.clip(d + f, 0, g.length))) for f in (0, 2, -2, 4, -4, 6, -6, 8, -8, 11, -11, 14, -14)], 0.55)
 merged = shapely.line_merge(shapely.union_all(alleys))
 for i, g in enumerate(sorted(merged.geoms, key=lambda g: (-g.length, g.coords[0]))):
     if g.length > 90 and rng.random() < 0.3:
         for f in ((0.3, 0.7) if g.length > 150 else (0.5,)):
-            for d in (0, 3, -3, 6, -6):
-                if hump(*along(g, g.length * f + d), quiet=16):
-                    break
+            hump([along(g, g.length * f + d) for d in (0, 3, -3, 6, -6)], quiet=16)
 in_alleys = len(humps) - mapped
 for b in blocks:  # two on a quiet block here and there, where the map says nothing
     if not b["main"] and not b["shop"] and b["L"] > 110 and rng.random() < 0.07:
         sd = b["sides"][0]
         for f in (0.33, 0.67):
             k = int(len(sd.q) * f)
-            for d in (0, 5, -5, 10, -10, 16, -16):
-                if 0 <= k + d < len(sd.q) and hump(sd.q[k + d], sd.u[k + d]):
-                    break
+            hump([(sd.q[k + d], sd.u[k + d]) for d in sorted(range(-44, 45, 4), key=abs) if 0 <= k + d < len(sd.q)])
 log("humps on the map that found their place", mapped, "in alleys", in_alleys, "by rule on streets", len(humps) - mapped - in_alleys)
 
 # ------------------------------------------------------------------------------------------- along the curbs --
@@ -464,7 +473,7 @@ for b in blocks:
                 got = seek(sd, at, 8, (0.6,), r=0.3, clear=0.9)
                 if got:
                     k, p = got
-                    row = [p + sd.u[k] * f for f in (-0.52, 0, 0.52)][: int(rng.integers(2, 4))]
+                    row = [p + sd.u[k] * f for f in (-0.56, 0, 0.56)][: int(rng.integers(2, 4))]
                     first = int(rng.integers(0, 4))
                     for i, q in enumerate(row):
                         if stand(q, 0.22, 0.0 if i else 0.3):

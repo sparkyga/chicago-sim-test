@@ -25,12 +25,12 @@ const ABC: Record<string, string> = {
   A: '00041424 2420 0222', C: '24040020', E: '24040020 0222', F: '240400 0222', G: '2404002022 2212', I: '1410', K: '0400 0224 0220', L: '040020', M: '0004122420', N: '00042024', O: '0004242000', P: '0004242202',
   R: '0004242202 1220', S: '240402222000', T: '0424 1410', U: '04002024', W: '0400122024', Y: '0412 2412 1210', Z: '04240020',
 };
-/** A line of plain capitals on a plate that faces local +x. `y` is its middle, `h` how high the letters are, `most` how wide it may be. */
-function line(S: Shape, x: number, y: number, word: string, h: number, most: number, c: number, m = 0, lean = 0) {
+/** A line of plain capitals on a plate that faces local +x. `y` is its middle, `h` how high the letters are, `most` how wide it may be; `way` -1 for a plate that faces the other way. */
+function line(S: Shape, x: number, y: number, word: string, h: number, most: number, c: number, m = 0, lean = 0, way = 1) {
   const w = Math.min(h * 0.58, most / (word.length * 1.42 - 0.42)), step = w * 1.42, t = Math.min(h * 0.075, w * 0.16), z0 = ((word.length - 1) * step) / 2 + w / 2;
   [...word].forEach((l, i) => { for (const s of ABC[l]?.split(' ') ?? []) for (let k = 0; k + 3 < s.length; k += 2) {
     const [a, b, d, e] = [+s[k] / 2, +s[k + 1] / 4, +s[k + 2] / 2, +s[k + 3] / 4], az = z0 - i * step - a * w, bz = z0 - i * step - d * w, ay = y + (b - 0.5) * h, by = y + (e - 0.5) * h, q = Math.hypot(bz - az, by - ay), ez = ((bz - az) / q) * t, ey = ((by - ay) / q) * t;
-    const at = (yy: number, zz: number) => [x - (yy - y) * lean, yy, zz];
+    const at = (yy: number, zz: number) => [(x - (yy - y) * lean) * way, yy, zz * way];
     S.quad(at(ay - ey - ez, az - ez + ey), at(ay - ey + ez, az - ez - ey), at(by + ey + ez, bz + ez - ey), at(by + ey - ez, bz + ez + ey), c, m);
   } });
 }
@@ -75,7 +75,7 @@ export function drawThing(S: Shape, t: number, v: number, id: number, L: Layers,
     }
     case THINGS.SIGN: sign(S, v); break;
     case THINGS.HUMP: {
-      const W = v / 20, at = (u: number, w: number, y: number) => [u, rel(u, w) + y, w], N = W > 4 ? 4 : 2, tar = 0x57575a;
+      const W = v / 20, at = (u: number, w: number, y: number) => [u, rel(u, w) + y, w], N = W > 4 ? 4 : 2, tar = 0x6e6c6a;
       for (let i = 0; i < 4; i++) for (let k = 0; k < N; k++) {
         const [a, ya] = RISE[i], [b, yb] = RISE[i + 1], w0 = -W + (k * 2 * W) / N, w1 = w0 + (2 * W) / N;
         S.quad(at(a, w1, ya), at(b, w1, yb), at(b, w0, yb), at(a, w0, ya), tar, ROAD);
@@ -123,7 +123,7 @@ export function drawThing(S: Shape, t: number, v: number, id: number, L: Layers,
         const x = (y: number) => s * (0.02 + (1 - y) * lean), p = (y: number, w: number, o = 0) => [x(y) + s * o, y, w * s];
         S.quad(p(0.02, 0.31), p(0.02, -0.31), p(1, -0.31), p(1, 0.31), wood, INSIDE); S.quad(p(0.14, 0.26, 0.012), p(0.14, -0.26, 0.012), p(0.95, -0.26, 0.012), p(0.95, 0.26, 0.012), 0x23282a, INSIDE);
         // Something in chalk: a word, and two lines nobody can read from here.
-        if (s > 0) line(S, x(0.76) + 0.022, 0.76, word, 0.13, 0.42, 0xf0ede2, INSIDE, lean);
+        line(S, 0.02 + 0.24 * lean + 0.022, 0.76, word, 0.13, 0.42, 0xf0ede2, INSIDE, lean, s);
         for (const [y, w, c] of [[0.55, 0.2, 0xe2b95a], [0.44, 0.15, 0xd8d5ca], [0.3, 0.18, 0xd8d5ca]] as const) S.quad(p(y - 0.012, w, 0.022), p(y - 0.012, -w, 0.022), p(y + 0.012, -w, 0.022), p(y + 0.012, w, 0.022), c, INSIDE);
       }
       break;
