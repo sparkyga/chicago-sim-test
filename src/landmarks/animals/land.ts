@@ -1,5 +1,6 @@
 import type { Game } from '../../game/game';
 import { U } from '../../render/materials';
+import { raise } from '../../render/species';
 import { P } from '../../world/build/props';
 import { C, isWater } from '../../world/classes';
 import { inRing, topAt, type Prism } from '../../world/collision';
@@ -13,7 +14,7 @@ import { at, FRAMES, S_WALL } from '../wrigley/plan';
 import { PENS } from '../zoo/pens';
 
 export interface Spot { x: number; y: number; z: number; /** Way to face, where it matters. */ yaw?: number; /** Nothing under its tail: a lamp, a wire, a twig. */ slim?: boolean }
-export interface Tree extends Spot { /** Radius of the crown and height. */ r: number; h: number }
+export interface Tree extends Spot { /** Radius of the crown and height. */ r: number; h: number; /** Where the crown begins, as a share of the height. */ low: number }
 /** Something small that stands on the ground and that the player walks through, but no bird should. */
 interface Thing { x: number; z: number; r: number }
 
@@ -59,8 +60,8 @@ export class Land {
     let s = this.sorted.get(c);
     if (s) return s;
     this.sorted.set(c, (s = { trees: Array.from({ length: N * N }, () => []), things: Array.from({ length: N * N }, () => []), rail: [], over: null }));
-    const T = c.trees, size = N * CELL, q = size / 65535, at = (x: number, z: number) => Math.min(N - 1, Math.max(0, Math.floor((z - c.z0) / CELL))) * N + Math.min(N - 1, Math.max(0, Math.floor((x - c.x0) / CELL)));
-    for (let o = 0; o < T.length; o += 16) { const x = T[o + 12] + c.x0, z = T[o + 14] + c.z0; s.trees[at(x, z)].push({ x, y: T[o + 13], z, r: Math.hypot(T[o], T[o + 2]), h: T[o + 5] }); }
+    const T = c.trees, W = this.g.world, lifts = W.grove?.lifts(W.key(c.i, c.j)), size = N * CELL, q = size / 65535, at = (x: number, z: number) => Math.min(N - 1, Math.max(0, Math.floor((z - c.z0) / CELL))) * N + Math.min(N - 1, Math.max(0, Math.floor((x - c.x0) / CELL)));
+    for (let o = 0; o < T.length; o += 16) { const x = T[o + 12] + c.x0, z = T[o + 14] + c.z0; s.trees[at(x, z)].push({ x, y: T[o + 13], z, r: Math.hypot(T[o], T[o + 2]), h: T[o + 5], low: raise(0.25, lifts?.[o / 16] ?? 0) }); }
     const { px, py, pt, pv } = c.raw;
     if (px) for (let i = 0; i < px.length; i++) {
       const r = pt[i] === P.BENCH ? 0.95 : pt[i] === P.DIVVY ? 0.45 * Math.max(6, Math.min(16, pv[i])) + 0.6 : pt[i] === P.BUS ? (pv[i] ? 4.2 : 0.15) : pt[i] === P.BIKERACK ? 0.5 : pt[i] === P.COLUMN || pt[i] === P.PIER ? 0.6 : 0.4, x = c.x0 + px[i] * q, z = c.z0 + py[i] * q;
@@ -195,8 +196,8 @@ export class Land {
     const c = W.chunkAt(x, z), over = c && this.sort(c).over;
     if (over) { const h = over[Math.floor((z - c.z0) / 4) * 64 + Math.floor((x - c.x0) / 4)]; if (y > h - 1.4 - r && y < h + 4.4 + r) return false; }
     let ok = true;
-    // A crown is an egg between a quarter of the height and the top.
-    if (y < s.y + 32) this.around('trees', x, z, 8, (t) => { const q = t as Tree, a = q.r * 0.95 + leaf, b = q.h * 0.38 + leaf; if (a > 0 && b > 0 && ((q.x - x) ** 2 + (q.z - z) ** 2) / (a * a) + ((y - q.y - q.h * 0.63) / b) ** 2 < 1) ok = false; });
+    // A crown is an egg from a quarter of the height, or where the city has cut it, to the top.
+    if (y < s.y + 32) this.around('trees', x, z, 8, (t) => { const q = t as Tree, a = q.r * 0.95 + leaf, b = q.h * (1.01 - q.low) / 2 + leaf; if (a > 0 && b > 0 && ((q.x - x) ** 2 + (q.z - z) ** 2) / (a * a) + ((y - q.y - q.h * (1.01 + q.low) / 2) / b) ** 2 < 1) ok = false; });
     return ok;
   }
   /** Is a small bird at this point in the middle of something solid? */

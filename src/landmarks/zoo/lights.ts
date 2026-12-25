@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import type { Game } from '../../game/game';
 import { U } from '../../render/materials';
-import { BROAD, BUILD, boughs } from '../../render/species';
+import { BROAD, BUILD, boughs, raise } from '../../render/species';
 import type { Chunk } from '../../world/world';
 import { WALKS } from './walks';
 
@@ -33,22 +33,22 @@ export class Lights {
 
   /** A string wound up the trunk, then lights along the limbs of the tree that really stands there. */
   private build(c: Chunk): Set_ | null {
-    const { box: BOX, at: picked, colors, crown, wound } = this.how, T = c.trees, W = this.g.world, at = W.key(c.i, c.j), kinds = W.grove.kinds(at), tones = W.grove.tones(at)!, pos: number[] = [], col: number[] = [], k = new THREE.Color();
+    const { box: BOX, at: picked, colors, crown, wound } = this.how, T = c.trees, W = this.g.world, at = W.key(c.i, c.j), kinds = W.grove.kinds(at), tones = W.grove.tones(at)!, lifts = W.grove.lifts(at)!, pos: number[] = [], col: number[] = [], k = new THREE.Color();
     if (!kinds) return null;
     for (let i = 0; i < T.length; i += 16) {
       const x = T[i + 12] + c.x0, z = T[i + 14] + c.z0, r = Math.hypot(T[i], T[i + 2]), h = T[i + 5], kind = kinds[i / 16];
-      if (x < BOX[0] || x > BOX[1] || z < BOX[2] || z > BOX[3] || !h || kind >= BROAD || !picked(x, z)) continue;
+      if (x < BOX[0] || x > BOX[1] || z < BOX[2] || z > BOX[3] || h < 2.5 || kind >= BROAD || !picked(x, z)) continue;
       this.trees++;
       let dim = wound ?? 1;
       k.setHex(colors[Math.floor(hash(x * 3.3 + z) * colors.length)]).lerp(WHITE, 0.1);
       const put = (px: number, y: number, pz: number, j: number) => { const v = (1.4 + 0.9 * hash(i + j * 3)) * dim; pos.push(px, y, pz); col.push(k.r * v, k.g * v, k.b * v); }, trunk = Math.min(0.42, 0.1 + h * 0.018);
       if (wound) { // 15 cm from bulb to bulb and from turn to turn, up to where the limbs begin
-        const top = Math.min(2.7, h * BUILD[kind].fork); let a = 0;
+        const top = Math.min(2.7, h * raise(BUILD[kind].fork, lifts[i / 16])); let a = 0;
         for (let j = 0, y = 0.2; y < top && j < 260; j++) { const d = trunk * bark(kind, y / h) + 0.012, da = 0.15 / d; put(T[i + 12] + Math.cos(a) * d, T[i + 13] + y, T[i + 14] + Math.sin(a) * d, j); a += da; y += (0.15 * da) / 6.2832; }
       } else for (let j = 0; j < COIL; j++) { const f = j / COIL, a = j * 0.72, d = trunk * (1.14 - 0.24 * f) + 0.03; put(T[i + 12] + Math.cos(a) * d, T[i + 13] + 0.25 + f * Math.max(1.6, h * 0.20), T[i + 14] + Math.sin(a) * d, j); }
       if (wound) dim = 3.4; // single ones among the twigs: more than 3 tells the shader to draw them larger, or nobody would see them from the street
       // As many as the size of the tree asks for.
-      boughs(kind, tones[i / 16], Math.min(crown, Math.max(30, Math.round(h * r * 1.7)))).forEach(([a, b, d], j) => { const o = wound ? trunk * 0.45 : 0; put(T[i] * a + T[i + 8] * d + T[i + 12] + Math.cos(j * 2.4) * o, h * b + T[i + 13] + o * 0.4, T[i + 2] * a + T[i + 10] * d + T[i + 14] + Math.sin(j * 2.4) * o, j + 7); }); // beside the limb: in the middle of it the wood would hide them
+      boughs(kind, tones[i / 16], Math.min(crown, Math.max(30, Math.round(h * r * 1.7))), lifts[i / 16]).forEach(([a, b, d], j) => { const o = wound ? trunk * 0.45 : 0; put(T[i] * a + T[i + 8] * d + T[i + 12] + Math.cos(j * 2.4) * o, h * b + T[i + 13] + o * 0.4, T[i + 2] * a + T[i + 10] * d + T[i + 14] + Math.sin(j * 2.4) * o, j + 7); }); // beside the limb: in the middle of it the wood would hide them
     }
     if (!pos.length) return null;
     for (let i = 0; i < pos.length; i += 3) { pos[i] += c.x0; pos[i + 2] += c.z0; }
