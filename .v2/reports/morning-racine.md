@@ -75,7 +75,9 @@ Two slips of mine. Nine pictures of the Belray Apartments were fetched from that
 
 ## Tests
 
-On the last state: `book` 5/5, `fronts` 9/9, `stoops` 5/5, `yards` 7/7, `free` 12/12 (seed 5), `visit` 12/12. A test player walks from the sidewalk up to every door with steps. A search for closed places around all rows found one, behind 2546 N Southport; it is closed off now. `houses` 3/4: mapped neighbors need lines in `hung.ts` (`HUNG=1`), which the conductor makes at the end.
+Two states. 4285a9b4 is what the conductor took for the morning. What came after it (seven page lines on Clark, the tavern at Eddy, 910 to 914 W Webster, 2727 N Lakewood, 3328 N Clark) came too late for that and waits on this branch.
+
+On the last state of the branch: `book` 5/5, `fronts` 9/9, `free` 12/12 (seed 5), `visit` 12/12, `houses` 3/4. Just before 3328 N Clark was added: `stoops` 5/5. A test player walks from the sidewalk up to every door with steps. A search for closed places around all rows found one, behind 2546 N Southport; it is closed off now. What is red in `houses`: the house west of 914 W Webster (-153.3, -217, `ext:ra-we-9n-0`) needs its line in `hung.ts`, which the conductor writes.
 
 Cost in the browser: 1.6 % more triangles over five views on these streets against d314fe30. Draw calls: one more in the view that had looked worst (-1110, -700 to the north), 170 against 169 with the groups of this part taken out, and that one is the sheet with the signs. An older figure of mine, 2.9 % more calls and 18 in this view, was wrong: it was counted while the distant view was still loading. The other four views were not counted again.
 
