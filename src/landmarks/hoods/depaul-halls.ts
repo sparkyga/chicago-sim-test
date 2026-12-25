@@ -2,7 +2,7 @@ import { M } from '../../game/art';
 import type { Shape } from '../../world/build/shape';
 import { ring } from '../exteriors/arches';
 import { canopy } from '../exteriors/facade';
-import { SERIF, write, type Kit, type Place } from '../exteriors/kit';
+import { box, SERIF, write, type Kit, type Place } from '../exteriors/kit';
 import { bar, flat, inset, type XZ } from '../exteriors/roofs';
 import { B, body, course, CUT, face, light, spots, ST, type Pane } from './depaul-parts';
 import { goods, type Room } from './lincolneast-indoors';
@@ -59,14 +59,21 @@ export function mcgowanNorth(k: Kit) {
 }
 const p0 = (q: Place) => letters(q, 'McGOWAN CENTER', 0.52, 7.9, 0, 3.6, 0.32, '#4a453c');
 
-/** Centennial Hall: plum brick with yellow fields under the windows, green awnings over the shops, and an eave like a hat over the corner of Fullerton and Sheffield. */
+/** A pane pasted over with brown paper while somebody builds behind it, in strips that never quite meet, and on some a sheet that says what is coming. */
+const papered = (q: Place, z: number, y: number, w: number, h: number, sheet: boolean) => q.board(w, h, (c, W, H) => {
+  box(c, 0, 0, W, H, '#b39a72'); for (let i = 0; i < 5; i++) { box(c, (W * i) / 5, 0, W / 5 - 2, H, ['#b99f76', '#ad946c', '#bca47c'][i % 3]); box(c, (W * (i + 1)) / 5 - 2, 0, 2, H, '#5d5240'); } for (const v of [0.02, 0.96]) box(c, 0, H * v, W, H * 0.015, '#8fb0c4');
+  if (sheet) { box(c, W * 0.24, H * 0.24, W * 0.52, H * 0.42, '#f1efe8'); box(c, W * 0.24, H * 0.24, W * 0.52, H * 0.07, '#33468a'); write(c, 'WELCOME', W / 2, H * 0.4, W * 0.42, H * 0.08, '#33468a', { weight: 800 }); write(c, 'CENTER', W / 2, H * 0.49, W * 0.36, H * 0.08, '#33468a', { weight: 800 }); write(c, 'UNDER CONSTRUCTION', W / 2, H * 0.59, W * 0.44, H * 0.04, '#6a665c', { weight: 700 }); }
+}, 0.052, y + h / 2, z, { on: true, px: 40, key: `papered-${sheet}-${w.toFixed(1)}` });
+
+/** Centennial Hall: plum brick with yellow fields under the windows, green awnings, and an eave like a hat over the corner of Fullerton and Sheffield. The food store on the ground floor closed in May 2022; since
+ *  the summer of 2026 it is being made into the welcome center of the university (permits of July and November), so its panes are papered over and boards stand before the corner. */
 export function centennial(k: Kit) {
   const R: XZ[] = [[-289.16, -583.09], [-288.1, -551.14], [-250.46, -551.99], [-251.06, -587.75], [-285.95, -586.89]], H = 21.2, br = 0x5f4447, tan = 0xc8b27e, cloth = 0x2f7f69;
   const { p } = body(k, { ring: R, y: k.ground(-291, -586), h: H, wall: br, parapet: 0.6, coping: LIMB }, (S, l, i, q) => {
     brick(S, l, H, br); const street = i === 0 || i === 3, corner = i === 4; for (const [y, h] of [[4.1, 0.4], [7.5, 0.3], [H - 0.2, 0.5]]) course(S, y, l, h, LIMB, 0.18);
-    if (corner) { S.box(0.1, H / 2, 0, 0.2, H + 1, l, LIMB, CUT, 'kb'); light(S, 0.1, 0, 3.4, 3.1, { cols: 4, rows: 1, frame: 0x33468a, glass: 0x33404a, lit: 1, x: 0.2, sill: false }); for (const y of [4.9, 8.3, 11.6, 14.9, 18]) light(S, y, 0, 3.7, 2.1, { cols: 3, rows: 1, frame: FR, glass: 0x33485e, x: 0.2 }); S.box(0.7, 3.95, 0, 2.2, 0.35, l + 1, LIMB, CUT); return; }
-    const n = Math.round(l / 5.2), u = l / n; bays(S, l, n, [{ y: street ? 0.3 : 1, w: u - 1.3, h: street ? 3.2 : 2, cols: 4, rows: 2, lit: 0.8 }, { y: 4.9, w: u - 1.6, h: 2.1, cols: 4, rows: 1 }, ...[8.2, 11.5, 14.8, 18.1].map((y) => ({ y, w: 1.5, h: 1.9, at: [-1.05, 1.05], cols: 2, rows: 1 }))].map((e) => ({ frame: e.y < 8 ? FR : 0xd9d5c8, glass: 0x2f4358, trim: LIMB, ...e })), { seed: i, pier: { w: 0.7, d: 0.22, h: H - 0.4, c: br } }); if (street) stock(q, l, n, 0.3, u - 1.3, 3.2, i ? ['cafe', 'shelves'] : ['cafe', 'office', 'shelves']);
-    for (const z of spots(l, n)) for (const y of [7.7, 11, 14.3, 17.6]) for (const e of [-1.05, 1.05]) S.box(0.05, y - 0.1 + 0.05, z + e, 0.1, 0.75, 1.7, tan, CUT, 'k'); if (street) for (const z of spots(l, n)) { canopy(q, 0.05, z, u - 1.1, 5.9, 1.3, 1.5, cloth); if (i === 0) canopy(q, 0.05, z, u - 1.1, 2.7, 1.1, 1.3, cloth); }
+    if (corner) { S.box(0.1, H / 2, 0, 0.2, H + 1, l, LIMB, CUT, 'kb'); S.box(0.3, 1.6, 0, 0.12, 3.3, 3.9, 0xb9955f, M.BOARDS, 'kb'); S.box(0.37, 1.1, -0.6, 0.05, 2.1, 1.0, 0xa27f4c, M.BOARDS, 'k'); for (const y of [4.9, 8.3, 11.6, 14.9, 18]) light(S, y, 0, 3.7, 2.1, { cols: 3, rows: 1, frame: FR, glass: 0x33485e, x: 0.2 }); S.box(0.7, 3.95, 0, 2.2, 0.35, l + 1, LIMB, CUT); return; }
+    const n = Math.round(l / 5.2), u = l / n; bays(S, l, n, [{ y: street ? 0.3 : 1, w: u - 1.3, h: street ? 3.2 : 2, cols: 4, rows: 2, lit: 0.8 }, { y: 4.9, w: u - 1.6, h: 2.1, cols: 4, rows: 1 }, ...[8.2, 11.5, 14.8, 18.1].map((y) => ({ y, w: 1.5, h: 1.9, at: [-1.05, 1.05], cols: 2, rows: 1 }))].map((e) => ({ frame: e.y < 8 ? FR : 0xd9d5c8, glass: 0x2f4358, trim: LIMB, ...e })), { seed: i, pier: { w: 0.7, d: 0.22, h: H - 0.4, c: br } }); if (street) spots(l, n).forEach((z, j) => papered(q, z, 0.36, u - 1.42, 3.06, j % 3 === 1));
+    for (const z of spots(l, n)) for (const y of [7.7, 11, 14.3, 17.6]) for (const e of [-1.05, 1.05]) S.box(0.05, y - 0.1 + 0.05, z + e, 0.1, 0.75, 1.7, tan, CUT, 'k'); if (street) for (const z of spots(l, n)) canopy(q, 0.05, z, u - 1.1, 5.9, 1.3, 1.5, cloth);
   });
   { const [a, , b] = p.local(-267, 0, -569); p.frame(); p.box(a, H + 1.9, b, 24, 5, 20, 0xb5a68c, CUT, 'b'); } // the plant room, tan and as big as a house, as one sees it from the platform
   const D = p.frame().draw, [u, , v] = p.local(-284.9, 0, -582.9); for (const [a, y0, y1, r0, r1] of [[0, H - 0.2, H + 1.1, 3.6, 6.2], [0, H + 1.1, H + 1.45, 6.3, 6.3], [0, H + 1.45, H + 2.6, 6.2, 1]]) D.cyl(u, v, y0, y1, r0 + a, r1, 8, y0 > H + 1.2 ? 0x8b8375 : 0xb9ad94, CUT);

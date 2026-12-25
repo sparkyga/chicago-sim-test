@@ -48,6 +48,12 @@ const shopArt = (i: number, n: number): Draw => (c, W, H) => {
   box(c, u * door + H * 0.012, H * 0.955, u - H * 0.024, H * 0.03, '#5a666a'); box(c, u * door + u * 0.16, H * 0.3, H * 0.014, H * 0.66, frame); box(c, u * door + u * 0.84, H * 0.3, H * 0.014, H * 0.66, frame); box(c, u * door + u * 0.76, H * 0.6, H * 0.016, H * 0.12, '#c9c4b6');
   const t = door > n / 2 ? 0 : n - 2; const L = name.split(' & '); L.forEach((q, j) => write(c, j ? `& ${q}` : q, u * (t + 0.5), H * (0.335 + j * 0.075), u * 0.8, H * 0.06, '#f4efe2', { lit: true, weight: 700 }));
 };
+/** The bank at the point, at 1585 N Milwaukee since 2025: a dark band with the name behind the glass, blinds over the desks. */
+const bankArt = (n: number): Draw => (c, W, H) => {
+  const u = W / n, frame = '#17191b'; box(c, 0, 0, W, H, frame); lamplight(c, 0, H * 0.02, W, H * 0.22, '#5a666a'); lamplight(c, 0, H * 0.26, W, H * 0.7, '#4a5458'); c.save(); c.globalCompositeOperation = 'source-atop';
+  box(c, 0, H * 0.3, W, H * 0.13, '#a8323a'); for (let i = 0; i < 9; i++) box(c, 0, H * (0.46 + i * 0.022), W, H * 0.012, 'rgba(226,222,210,.8)'); box(c, 0, H * 0.78, W, H * 0.17, 'rgba(62,48,38,.7)'); c.restore(); write(c, 'WELLS FARGO', W / 2, H * 0.367, W * 0.6, H * 0.07, '#f4d9a0', { lit: true, weight: 800 });
+  for (let j = 0; j <= n; j++) box(c, u * j - H * 0.012, 0, H * 0.024, H, frame); box(c, 0, H * 0.235, W, H * 0.028, frame); box(c, 0, H * 0.955, W, H * 0.045, frame);
+};
 /** The old way in on North Avenue: a sage-green arch over a fan of three panes. */
 const archArt: Draw = (c, W, H) => {
   box(c, 0, 0, W, H, css); const sage = '#8d947a'; c.fillStyle = sage; c.beginPath(); c.moveTo(0, H); c.lineTo(0, H * 0.36); c.quadraticCurveTo(W / 2, -H * 0.2, W, H * 0.36); c.lineTo(W, H); c.fill();
@@ -70,7 +76,7 @@ function street(p: Place, l: number, q: number, piers: number[], first: number, 
   for (let i = 0; i + 1 < n; i++) {
     const s0 = piers[i] + 0.5, s1 = piers[i + 1] - 0.5, g = s1 - s0, z = Z((s0 + s1) / 2), big = g > 6, w = big ? 7 : 5, k = big ? (i + first) % 3 : 3 + ((i * 3 + first) % 5); // eight fronts in all, or painting them takes too long
     lights(p, z, g, 5.12, 7.66, i * 2 + first); lights(p, z, g, 9.14, 12.08, i * 2 + first + 3);
-    const art = i !== special ? shopArt(k, big ? 5 : 4) : first ? studioArt : archArt; strip(D, 0.03, z - g / 2, z + g / 2, -0.1, 3.64, BLACK); p.board(g, 3.62, art, 0.05, 1.82, z, { px: 54, key: i === special ? `iron:way${first}` : `iron:shop${k}:${w}` });
+    const bank = i === 0, art = bank ? bankArt(big ? 5 : 4) : i !== special ? shopArt(k, big ? 5 : 4) : first ? studioArt : archArt; strip(D, 0.03, z - g / 2, z + g / 2, -0.1, 3.64, BLACK); p.board(g, 3.62, art, 0.05, 1.82, z, { px: 54, key: bank ? `iron:bank${w}` : i === special ? `iron:way${first}` : `iron:shop${k}:${w}` });
     if (i !== special) for (let j = 1; j < (big ? 5 : 4); j++) D.box(0.09, 1.8, z - g / 2 + (g * j) / (big ? 5 : 4), 0.12, 3.6, 0.09, BLACK, 0, 'ktb'); if (i !== special) D.box(0.08, 2.76, z, 0.1, 0.1, g, BLACK, 0, 'klr');
     // Two panels, each between a head and a sill.
     for (const [a, b, c, e] of [[3.64, 3.93, 5.02, 5.14], [7.66, 7.98, 9.02, 9.16]]) { D.box(0.15, (a + b) / 2, z, 0.3, b - a, g, CLAY, 0, 'klr'); D.box(0.19, b - 0.04, z, 0.38, 0.08, g, LIP, 0, 'klr'); D.box(0.11, (b + c) / 2, z, 0.22, c - b, g, CLAY, 0, 'ktblr'); p.board(g, c - b, panelArt, 0.235, (b + c) / 2, z, { px: 58, key: `iron:panel${w}` }); D.box(0.19, (c + e) / 2, z, 0.38, e - c, g, LIP, 0, 'klr'); }

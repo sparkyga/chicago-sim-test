@@ -19,6 +19,7 @@
 | civic 2, done | 3025cfb9 | St. John Cantius and St. Boniface whole past the southern edge, a synagogue and others there without cross and pointed windows, churches and schools without a picture look like their decade | fronts of six buildings are guesses; the years of eleven places past the edge are from memory |
 | animals 1 | 6d77a2a7 | animals sleep on their side or curled up, birds start and land without tail or wings in the ground, nobody slides before it has got up; dogs in coats, squirrels round trunks, rabbits at dusk, cats in alleys; new suite `habits` | browser `animals`: gulls take 1.0 to 1.2 ms in three of four runs, 1 allowed; birds on wires wait for the poles |
 | winter 2, done | f6df6aab | one draw call for all lights (none on phones), berries by the season, slush in clumps, shop light as before | only Wells Street has a source for the lights; `street`: a pair of walkers 0.35 m over the ground at -1645,-2492 in three runs |
+| today-south, done | c788067c | places south of Fullerton held against permits, licences, the school list of 2025-26 and the air photo of 2025: the Esquire without its marquee, Centennial Hall as a building site, two floors on the Ludlow, clinic at Webster Place, the Standing Lincoln restored, names of today | front of the Esquire and the floors of the Ludlow partly guessed; Three Crosses, Engines 4 and 22, Saint Hedwig, Carling, Marshall not found out; slots between houses not searched |
 
 ## Usage
 
