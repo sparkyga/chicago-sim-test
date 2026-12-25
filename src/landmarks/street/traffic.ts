@@ -43,7 +43,7 @@ export class Car {
   /** 1 while braking, and -1 or 1 while signalling left or right. */
   brake = 0; blink = 0;
   /** Seconds the player has been in the way, whether it has honked about it, and seconds without moving. */
-  held = 0; honked = false; /** Somebody with a siren comes: slow down. */ wary = false; still = 0;
+  held = 0; honked = false; /** Somebody with a siren comes: slow down. */ wary = false; /** One waits right behind: out of the way, over a red light too once nobody comes. */ pushed = false; still = 0;
   /** Free distance to the player or to something left in the lane, and seconds it has waited behind the latter. */
   bar = 1e9; stuck = 0;
   /** While it goes around such a thing: how far to the left, where along the lane it swings out, is out, comes back and is back, and the
@@ -268,7 +268,7 @@ export class Traffic {
 
   /** Does somebody with a siren come to this junction from another street, or drive over it? */
   private alarm(c: Car, J: number) {
-    for (let e = this.atJoint[J]; e >= 0; e = this.nextJoint[e]) { const o = this.cars[e >> 1]; if (o.siren && o !== c && o.v > 2 && this.net.way[e & 1 ? this.net.start[o.past] : o.track] !== this.net.way[c.track] && (e & 1 || this.ahead(o) < 60)) return true; }
+    for (let e = this.atJoint[J]; e >= 0; e = this.nextJoint[e]) { const o = this.cars[e >> 1]; if (o.siren && o !== c && (o.v > 2 || o.still < 12) && this.net.way[e & 1 ? this.net.start[o.past] : o.track] !== this.net.way[c.track] && (e & 1 || this.ahead(o) < 60)) return true; }
     return false;
   }
 
@@ -279,7 +279,7 @@ export class Traffic {
     if (!c.siren && this.alarm(c, J)) return false;
     if (ctl === SIGNAL) {
       const col = light(this.time, N.sign[t]);
-      if (col === 2 && c.siren) { if (stop > 14) return false; c.slip = true; }
+      if (col === 2 && (c.siren || (c.pushed && c.v < 3))) { if (stop > 14) return false; c.slip = true; }
       else if (col === 2 && turn === RIGHT && c.waited > 1.1 && stop < 1.6 && c.kind < BUS && !c.big) c.slip = true; // right on red, once everybody else has gone
       else if (col === 2 || (col === 1 && !(stop < (c.v * c.v) / 6.8 + 0.4 || (turn === LEFT && c.waited > 1.5 && stop < 2.4)))) return false;
     } else if (ctl === STOP && c.waited < 0.7 && !(c.siren && stop < 14 && c.v < 7)) return false;
@@ -869,7 +869,7 @@ export class Traffic {
   put(track: number, s: number, kind: number, body = 0, job = 0): Car | null {
     if (this.cars.some((o) => o.aside && o.live && this.net.way[o.track] >> 1 === this.net.way[track] >> 1)) return null; // somebody is on the other side of that street, maybe since this very step: `around` does not know them yet
     const N = this.net, [len, hw, rear, front] = size(kind, body, job), c = this.pool.pop() ?? new Car(), no = () => { this.pool.push(c); return null; };
-    c.kind = kind; c.body = body; c.job = job; c.big = len > 6.5; c.siren = c.flash = c.wary = false; c.most = 99; c.packs = 0; c.len = len; c.hw = hw; c.rear = rear; c.front = front;
+    c.kind = kind; c.body = body; c.job = job; c.big = len > 6.5; c.siren = c.flash = c.wary = c.pushed = false; c.most = 99; c.packs = 0; c.len = len; c.hw = hw; c.rear = rear; c.front = front;
     const at = N.path(track), i0 = piece(at, s), r = at.r[i0] + ((at.r[i0 + 1] - at.r[i0]) * (s - at.s[i0])) / (at.s[i0 + 1] - at.s[i0] || 1), w = N.way[track];
     this.plan(c, track); // which may be a turn lane that branches off this one
     const P = c.path;

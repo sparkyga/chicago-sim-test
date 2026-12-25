@@ -88,6 +88,7 @@ export class StreetLife {
       this.service = new Service(g, net, this.traffic, this.visitors, (x, y, z) => this.hidden(x, y, z), () => this.reach);
       this.walkers = new Walkers(net, g.world, Math.random); this.walkers.doings.mind = (p, dt, sits, busy) => g.passing.mind(p, dt, sits, busy); g.pastime.shop = (x, z) => this.walkers!.shop(x, z);
       g.stage.scene.add(this.fleet.root, this.walkers.people.root);
+      for (const m of this.fleet.rare) g.sites.warm?.(m); // the first siren must not stop the picture
       g.sites.warm?.(this.walkers.people.things('phone', 'cup', 'book', 'brolly', 'redbrolly', 'flowers', 'pizza', 'cone', 'case')); // ready before the first one is in the picture
       g.onEmote.push((id) => { if (id === 'wave') this.walkers!.greet(g.player.x, g.player.z); });
       pave(g, net);

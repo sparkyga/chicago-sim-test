@@ -45,7 +45,7 @@ class Rig {
   /** Wheels in the code of render/bodies.ts, the rear ones as twins, and the dark above them. */
   wheels(rear: number[], front: number, r: number, twin = true, arch = true) {
     for (const [x, i] of [...rear.map((x): [number, number] => [x, 1]), [front, 0] as [number, number]]) {
-      for (const s of [1, -1]) { const v0 = this.S.v, w = i && twin ? 0.5 : 0.28, z = s * (this.hw - 0.05 - w / 2); this.S.wheel(x, r, z, r, w, 12, TYRE, HUB); for (let v = v0; v < this.S.v; v++) { this.wheel[v] = i ? z + s * 10 : z; this.hub[v] = Math.round(r * 1000) * 10 + x; } }
+      for (const s of [1, -1]) { const v0 = this.S.v, w = i && twin ? 0.5 : 0.28, z = s * (this.hw + 0.02 - w / 2); this.S.wheel(x, r, z, r, w, 12, TYRE, HUB); for (let v = v0; v < this.S.v; v++) { this.wheel[v] = i ? z + s * 10 : z; this.hub[v] = Math.round(r * 1000) * 10 + x; } }
       if (arch) this.both((s, q) => { const R = r + 0.09, e = (k: number): P3 => [x - Math.cos((k / 5) * Math.PI) * R, r + Math.sin((k / 5) * Math.PI) * R, s * (this.hw + 0.006)], o: P3 = [x, r, s * (this.hw + 0.006)]; for (let k = 0; k < 5; k++) q(o, e(k + 1), e(k), o, 0x0d0e0f); });
     }
   }

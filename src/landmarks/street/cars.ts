@@ -300,6 +300,9 @@ export class Fleet {
     this.root.add(this.shades.mesh); this.bikes.small = this.buses.small = this.jobs.small = true;
   }
 
+  /** What is seldom there, to be made ready before it is wanted. */
+  get rare() { return [this.jobs.mesh, this.beacons.mesh]; }
+
   /** Send everyone to the graphics card. `fade` gives the size of a car from its distance to the middle of the scene. */
   draw(list: Car[], cam: THREE.PerspectiveCamera, fade: (c: Car) => number) {
     const { near, far, buses, bikes, jobs, glow, beacons, net: N } = this, night = U.uNight.value > 0.12, p = cam.position, e = cam.matrixWorld.elements, fx = -e[8], fy = -e[9], fz = -e[10];

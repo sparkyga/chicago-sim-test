@@ -47,16 +47,16 @@ export class Service {
   /** Before the cars move: who makes room for a siren. */
   before() {
     const { T, N } = this; let any = false;
-    for (const c of T.cars) c.wary = false;
+    for (const c of T.cars) c.wary = c.pushed = false;
     for (const s of T.cars) {
       if (!s.siren) continue; any = true;
       const way = N.way[s.track];
       for (const c of T.cars) {
         if (c === s || c.kind === CYCLE || c.siren) continue;
         const w = N.way[c.track], dx = c.x - s.x, dz = c.z - s.z, f = dx * s.hx + dz * s.hz;
-        if (f < -4 || f > 80 || Math.abs(dz * s.hx - dx * s.hz) > 14) { continue; }
+        if (f < -4 || f > 80 || Math.abs(dz * s.hx - dx * s.hz) > 14) continue;
         if (w === (way ^ 1)) c.wary = f > 4;
-        else if (w === way && !s.crossing && f < 58 && f > 9 && s.v > 3) { if (this.pulled.size < 4 && T.yields(c)) this.pulled.add(c); }
+        else if (w === way && !c.errand && f > 0 && f < 58) { if (!s.crossing && s.v > 3 && f > 12 && this.pulled.size < 4 && T.yields(c)) this.pulled.add(c); else c.pushed = f < 50; }
       }
     }
     if (!any && !this.pulled.size) return;
@@ -110,7 +110,7 @@ export class Service {
     if (best < 26) return;
     if (Math.random() < 0.5) dir += Math.PI;
     const L = this.trace(x, z, Math.cos(dir), Math.sin(dir)); if (!L) return;
-    const c = this.truck, s = c.len / 2 + 0.5;
+    const c = this.truck, s = c.len / 2 + 1.4;
     if (!this.hidden(L.x[5], W.surface(L.x[5], L.z[5]).y, L.z[5]) || Math.hypot(L.x[5] - P.x, L.z[5] - P.z) < 22) return;
     this.lane = L; this.s = s; this.stop = s + 6 + 8 * Math.random(); this.wait = 0; this.done = false; c.v = 0; c.spin = 0; c.packs = 0; c.live = true; c.flash = true; this.pose(0); this.visitors.push(c);
   }
@@ -136,13 +136,14 @@ export class Service {
     const f = walk(1), b = walk(-1).slice(1).reverse(), all = [...b, ...f], n = all.length; if (n < 34) return null;
     // Smooth, then drive it once in thought: does the body fit everywhere, and can somebody get by?
     const X = all.map((_, i) => { let q = 0, m = 0; for (let k = Math.max(0, i - 3); k <= Math.min(n - 1, i + 3); k++) { q += all[k][0]; m++; } return q / m; }), Z = all.map((_, i) => { let q = 0, m = 0; for (let k = Math.max(0, i - 3); k <= Math.min(n - 1, i + 3); k++) { q += all[k][1]; m++; } return q / m; });
-    const W = this.g.world; let from = 3, to = 3, start = 3;
-    for (let i = 3; i < n - 3; i++) {
-      const l = Math.hypot(X[i + 1] - X[i - 1], Z[i + 1] - Z[i - 1]) || 1, ux = (X[i + 1] - X[i - 1]) / l, uz = (Z[i + 1] - Z[i - 1]) / l, y = W.surface(X[i], Z[i]).y, free = (o: number) => !W.collision.blocked(X[i] - uz * o, Z[i] + ux * o, y + 0.35, y + 3.45), w = this.truck.hw;
-      let ok = [-1, -0.5, 0, 0.5, 1].every((k) => free(k * (w + 0.1))); if (ok) ok = [1, -1].some((s) => [0.3, 0.6, 0.85].every((e) => free(s * (w + e))));
-      if (!ok) { start = i + 1; continue; } if (i - start > to - from) { from = start; to = i; }
+    const W = this.g.world, c = this.truck, l = c.len / 2, on = (v: number): [number, number] => { const i = Math.max(0, Math.min(n - 2, Math.floor(v))), f = v - i; return [X[i] + (X[i + 1] - X[i]) * f, Z[i] + (Z[i + 1] - Z[i]) * f]; }, m0 = Math.ceil(l) + 1; let from = 0, to = 0, start = m0;
+    for (let v = m0; v < n - m0; v++) {
+      const [bx, bz] = on(v + c.rear), [fx, fz] = on(v + c.front), q = Math.hypot(fx - bx, fz - bz) || 1, ux = (fx - bx) / q, uz = (fz - bz) / q, mx = bx - ux * c.rear, mz = bz - uz * c.rear;
+      const free = (f: number, o: number) => { const px = mx + ux * f - uz * o, pz = mz + uz * f + ux * o, y = W.surface(px, pz).y; return !W.collision.blocked(px, pz, y + 0.35, y + 3.45); }, along = [-l - 0.1, -l * 0.66, -l * 0.33, 0, l * 0.33, l * 0.66, l + 0.1];
+      const ok = along.every((f) => [-1, -0.5, 0, 0.5, 1].every((k) => free(f, k * (c.hw + 0.12))) && [1, -1].some((e) => [0.3, 0.6, 0.85].every((o) => free(f, e * (c.hw + o)))));
+      if (!ok) { start = v + 1; continue; } if (v - start > to - from) { from = start; to = v; }
     }
-    return to - from < 30 ? null : { x: X.slice(from, to + 1), z: Z.slice(from, to + 1) };
+    if (to - from < 20) return null; const i0 = from - m0 + 1, i1 = to + m0; return { x: X.slice(i0, i1), z: Z.slice(i0, i1) }; // half a truck more at both ends
   }
   private on(s: number): [number, number] { const L = this.lane!, i = Math.max(0, Math.min(L.x.length - 2, Math.floor(s))), f = s - i; return [L.x[i] + (L.x[i + 1] - L.x[i]) * f, L.z[i] + (L.z[i + 1] - L.z[i]) * f]; }
   private pose(dt: number) {
@@ -153,7 +154,7 @@ export class Service {
   /** The truck drives a few metres, stands, packs, and drives on. At the end it waits until nobody looks. */
   private alley(dt: number) {
     const c = this.truck, L = this.lane; if (!L) return;
-    const P = this.g.player, end = L.x.length - 1 - c.len / 2, far = Math.hypot(c.x - P.x, c.z - P.z);
+    const P = this.g.player, end = L.x.length - 1 - c.len / 2 - 0.4, far = Math.hypot(c.x - P.x, c.z - P.z);
     if (far > this.reach() || (this.done && far > 25 && this.hidden(c.x, c.y, c.z))) { this.leave(); return; }
     let go = 2.6;
     if (this.wait > 0) { this.wait -= dt; go = 0; const t = 7.5 - this.wait; c.packs = t < 1.5 ? 0 : t < 3.2 ? (t - 1.5) / 1.7 : t < 4.4 ? 1 : Math.max(0, 1 - (t - 4.4) / 1.8); } else c.packs = 0;
