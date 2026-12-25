@@ -219,6 +219,7 @@ self.onmessage = async (e: MessageEvent<Job>) => {
     let res: Record<string, unknown>;
     if (a.bstyle && j.looks) dress(a, await looksOf(j.looks), j.type === 'near' ? j.chunk : -1, j.type === 'near' ? j.at : j.type === 'far' ? [p.m.cx, p.m.cz] : undefined);
     if (j.type === 'near') {
+      Object.assign(a, { at: j.at }); // where its middle is in the world, for the shops
       if (j.clear?.length) { clear(a, j.clear, j.size); clearDecks(a, j.clear, j.size); sow(a, j.clear, j.size); }
       if (j.plant?.length) plant(a, j.plant, j.size);
       if (j.cut?.length) cutDown(a, j.cut, j.size);
