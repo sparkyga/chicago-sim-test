@@ -2,6 +2,8 @@
 
 | Job | Commit | What | Open |
 | --- | --- | --- | --- |
+| racine 1 | 7f799a02 | 104 houses whole on Southport (2133 to 2208, 2400 to 2500 blocks), Lakewood 2600 to 2817 and Sheffield, 91 pages, after street pictures of October 2022 | up to 16 draw calls more in a view, sent back; Racine, Ashland, Magnolia, Wayne have no street pictures |
+| moves 1 | 4349a41d | weight on one leg when standing, no whirl when getting off a vehicle or climbing a wall from the side, softer stops and landings, a sprint that turns in the shoulders; a new check in `riding` | people beyond 18 m walk plain recordings (the line is with gestures); knees at a jog down stairs; on and off boats is abrupt |
 
 ## Baseline, commit d314fe30
 

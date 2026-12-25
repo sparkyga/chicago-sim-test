@@ -142,5 +142,20 @@ if (!only || only.includes('bike')) {
 
 // ---- who sits in the traffic ----
 { let guests = 0, wrong = 0; for (let i = 0; i < 400; i++) { const [q, m] = crew(i, i % 2 === 0); if (!(q > 0 && q < 1) || m < 0 || m > 7 || (i % 2 === 0 && m & 1)) wrong++; if (m) guests++; } t.ok(!wrong && guests > 80 && guests < 320, `${guests} of 400 cars have company, taxis only in the back`); }
+// ---- nobody whirls round ----
+// Which way the hips look in the world, picture by picture: on and off on four headings, and against a wall from the side. (Until the winter of 2026 whoever got off turned by 20 to 65 degrees from one picture to the next, and heading west by up to 173.)
+{
+  const turn = (a) => Math.atan2(Math.sin(a), Math.cos(a)), look = () => { const q = A.root.quaternion.clone().multiply(new THREE.Quaternion().fromArray(A.body.q, 0)); return Math.atan2(-2 * (q.x * q.z - q.w * q.y), 1 - 2 * (q.y * q.y + q.z * q.z)); }, bad = [], chance = Math.random; let most = 0, n = 0;
+  const watch = (name, frames, each) => { let was = look(), w = 0; for (let i = 0; i < frames; i++) { each(i); s.frame(1 / FPS); const now = look(); w = Math.max(w, Math.abs(turn(now - was)) * deg); was = now; } n++; most = Math.max(most, w); if (w > 20) bad.push(`${name}: ${w.toFixed(0)} degrees`); }, let_go = () => { for (const k of ['KeyE', 'KeyW', 'Space']) s.input.set(k, false); };
+  s.store.data.camera.foot = s.store.data.camera.ride = 'third'; s.settings.life = 0; await s.go(1500, -1390);
+  for (const id of ['bike', 'moped', 'scooter']) if (IDS.includes(id)) for (const yaw of [0, 1.6, 3.1, -1.6]) for (const [pick, go] of [[0.01, false], [0.99, true]]) {
+    G.retire(true); await s.put(1500, -1390, yaw); G.summon(id); s.run(2); G.current.yaw = yaw; s.run(0.8); Math.random = () => pick;
+    watch(`off the ${id} heading ${yaw}${go ? ', and away' : ''}`, 80, (i) => { s.input.set('KeyE', i < 3); s.input.set('KeyW', go); }); let_go(); s.run(0.5);
+    watch(`onto the ${id} heading ${yaw}`, 70, (i) => s.input.set('KeyE', i < 3)); let_go(); Math.random = chance;
+  }
+  G.retire(true); let climbs = 0;
+  for (const [x, z, ...ways] of [[1500, -1390, 0.898, 1.796], [300, -900, 0.449, 1.347]]) { await s.go(x, z); for (const yaw of ways) { await s.put(x + Math.sin(yaw) * 6, z + Math.cos(yaw) * 6, yaw); s.run(0.3); let was = look(); for (let i = 0; i < 330; i++) { s.input.set('KeyW', true); s.input.set('Space', i > 10 && i % 50 < 4); const before = P.climb; s.frame(1 / FPS); const now = look(), w = Math.abs(turn(now - was)) * deg; if (P.climb) { if (!before) climbs++; most = Math.max(most, w); if (w > 25) bad.push(`climbing at ${P.x.toFixed(0)}, ${P.z.toFixed(0)}: ${w.toFixed(0)} degrees`); } was = now; } let_go(); } }
+  t.ok(!bad.length && climbs > 1, `nobody whirls round getting on, off or up: ${n} times on and off, ${climbs} climbs, at most ${most.toFixed(0)} degrees from one picture to the next${bad.length ? `; ${bad.slice(0, 6).join('; ')} (${bad.length})` : ''}`);
+}
 void fresh; void spot;
 t.done();
