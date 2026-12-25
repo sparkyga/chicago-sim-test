@@ -262,9 +262,9 @@ function along(a: Pack['a'], b: number, K: Look): number {
   }
   return 0;
 }
-/** How high the ground floor stands, in steps of 0.15 m: sixteen equal shares of all houses, from the lowest to the highest, counted from the pages whose photos show it. First
+/** How high the ground floor stands, in steps of 0.15 m: sixteen equal shares of all houses, from the lowest to the highest, counted from 1,500 pages whose photos show it. First
  *  those with a front yard, then those at the sidewalk. */
-const RISES = { old: ['2345667778899abd', '112333445677889b'], twenties: ['12235667778899ab', '111234456677889a'], grey: ['4677788899999aad', '1113455677778999'], wood: ['2355677788999abb', '111233444567779d'], court: ['124555666777788a', '1455566666777789'], late: ['134445567778899b', '12334566678888ac'] };
+const RISES = { old: ['34556667778999bc', '112333445667789b'], twenties: ['124677778889999b', '112234567778889b'], grey: ['356677888999aaab', '111335557777789a'], wood: ['2355677778999abb', '111112344567899b'], court: ['124555666777788a', '146666667777789a'], late: ['3445567778889999', '12334566677788ac'] };
 /** Which of them a house follows. New ones of glass and panels stay low, and so do those of the fifties. */
 const risesOf = (st: number, era: number) => (st === STYLE.GREYSTONE ? RISES.grey : st === STYLE.FRAME ? (era < 1935 ? RISES.wood : null) : st === STYLE.COURTYARD ? (era <= 1945 ? RISES.court : null) : st === STYLE.BRICK ? (era < 1903 ? RISES.old : era < 1935 ? RISES.twenties : era >= 1980 ? RISES.late : null) : null);
 
