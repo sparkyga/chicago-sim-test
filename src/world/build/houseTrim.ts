@@ -288,7 +288,7 @@ export function houseTrim(a: Pack['a'], size: number, S: Shape, H: HeightGrid, p
   function backs(b: number, K: Look, z0: (k: number) => number, lv: number, H0: number, pitched: boolean): boolean {
     const st = K.style, sd = K.seed, r = pr0[bp0[b]], s = rv0[r], e = rv0[r + 1], y0 = bgmed[b] * 0.01, d = (k: number) => dice(sd, k);
     if (st < STYLE.FRAME || st > STYLE.STORE || bflag[b] & 24 || d(21) > (pitched ? 0.7 : 0.88) || K.era > 1965) return false;
-    const walls: number[][] = [];
+    const walls: number[][] = [], made = (a as unknown as { made?: Float32Array[] }).made;
     for (let i = s; i < e; i++) { const j = i + 1 < e ? i + 1 : s, ax = vxy[i * 2] * 0.01, az = vxy[i * 2 + 1] * 0.01, dx = vxy[j * 2] * 0.01 - ax, dz = vxy[j * 2 + 1] * 0.01 - az, L = Math.hypot(dx, dz); if ((vf[i] & 3) === 3 && L > 3.7) walls.push([L, ax, az, dx / L, dz / L]); }
     walls.sort((p, q) => q[0] - p[0]);
     for (const [L, ax, az, ux, uz] of walls) {
@@ -299,16 +299,18 @@ export function houseTrim(a: Pack['a'], size: number, S: Shape, H: HeightGrid, p
         const mid = ((t + 0.5) * L) / m, slack = Math.max(0, L / m / 2 - w / 2 - 0.25), side = sd & 1 ? 1 : -1;
         for (const o of low ? [side * slack * 0.6, -side * slack * 0.6] : [0, side * slack, -side * slack]) {
           const X = ax + ux * (mid + o), Z = az + uz * (mid + o), at = (u: number, v: number): [number, number] => [X + nx * u - ux * v, Z + nz * u - uz * v]; let free = c + X > 0 && c + Z > 0 && c + X < size && c + Z < size;
-          for (const u of [0.4, D / 2, D + 0.15]) for (const v of [-w / 2 - 0.1, 0, w / 2 + 0.1]) if (free) { const [x, z] = at(u, v), k = kind(c + x, c + z); if (k >= 1 && k <= 6 || taken(x, z)) free = false; }
+          for (const u of [0.4, D / 2, D + 0.15]) for (const v of [-w / 2 - 0.1, 0, w / 2 + 0.1]) if (free) { const [x, z] = at(u, v), k = kind(c + x, c + z); if (k >= 1 && k <= 6 || taken(x, z) || made?.some((q) => inRing(q, c + x, c + z))) free = false; }
           if (!free || busy(b, c + X, c + Z, ux, uz, nx, nz, w / 2 + 0.2, D + 0.3)) continue;
-          S.at(c + X, y0, c + Z, ang); backPorch(b, K, z0, low ? 1 : Math.min(lv, 5), w, D, H0, side * (t % 2 ? -1 : 1), X, Z, ang); some = true; break;
+          // Boarded up it is solid, so there has to be room to walk around it.
+          const roomy = [0.3, D / 2, D + 1.2].every((u) => [-w / 2 - 1.1, -w / 2 - 0.5, 0, w / 2 + 0.5, w / 2 + 1.1].every((v) => u < D && !v || !taken(...at(u, v))));
+          S.at(c + X, y0, c + Z, ang); backPorch(b, K, z0, low ? 1 : Math.min(lv, 5), w, D, H0, side * (t % 2 ? -1 : 1), X, Z, ang, roomy); some = true; break;
         }
       }
       if (some) return true;
     }
     return false;
   }
-  function backPorch(b: number, K: Look, z0: (k: number) => number, n: number, w: number, D: number, H0: number, dir: number, X: number, Z: number, ang: number) {
+  function backPorch(b: number, K: Look, z0: (k: number) => number, n: number, w: number, D: number, H0: number, dir: number, X: number, Z: number, ang: number, roomy: boolean) {
     const sd = K.seed, d = (k: number) => dice(sd, k), h = Math.min(z0(n - 1) + 2.45, Math.max(H0 + 0.3, z0(n - 1) + 2.2)), y0 = bgmed[b] * 0.01;
     // Gray paint or wood gone gray, brown stain, new lumber, dark red.
     const col = [0x74726c, 0x65645f, 0x7f7c74, 0x6d6a63, 0x5b5a57, 0x7f7c74, 0x756f64, 0x6f5c49, 0x6e513d, 0x7a5f45, 0x86705a, 0x8c7759, 0x5b3e33, 0xa09b8e][Math.floor(d(22) * 14)];
@@ -319,7 +321,7 @@ export function houseTrim(a: Pack['a'], size: number, S: Shape, H: HeightGrid, p
       flight(0.15, D - 0.1, -0.1, dir * (w / 2 + y * 1.25), y, dir * (w / 2)); for (const o of [-1, 1]) S.box(D - 0.06, y / 2 + 0.3, o * (w / 2 - 0.06), 0.11, y + 0.9, 0.11, col, 0, 'b');
       return;
     }
-    const k = d(23), shut = k < 0.15, half = !shut && k < 0.35 && w > 4.8, zig = d(27) < 0.55, room = half ? w - 3.05 : w; // half: a room on one side, the stairs on the other
+    const k = roomy ? d(23) : 1, shut = k < 0.17, half = !shut && k < 0.38 && w > 4.8, zig = d(27) < 0.55, room = half ? w - 3.05 : w; // half: a room on one side, the stairs on the other
     const a0 = half ? (dir > 0 ? w / 2 - room : -w / 2) : -w / 2, a1 = a0 + room, s0 = half ? (dir > 0 ? -w / 2 : a1) : -w / 2, s1 = half ? (dir > 0 ? a0 : w / 2) : w / 2;
     if (shut || half) { // boards all around down to the ground, with a pair of windows on every floor
       const bc = [0x8b8579, 0xa39a89, 0x77716a, 0x7f8a80, 0xb7b4ab, 0x9aa0a0][sd % 6], m = (a0 + a1) / 2;
