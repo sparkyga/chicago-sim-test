@@ -1,6 +1,7 @@
 import { M } from '../../game/art';
 import type { Game } from '../../game/game';
 import { body, Clay, curls, face, mix, type Joints, type V } from '../exteriors/clay';
+import { pony } from '../exteriors/bronzes';
 import { bed } from '../exteriors/garden';
 import { Meadow } from '../exteriors/meadow';
 import { box, clear, group, SERIF, warm, write, type Kit, type Place } from '../exteriors/kit';
@@ -208,7 +209,47 @@ function charitas(k: Kit) {
   });
 }
 
+/** Small notice on a post, at a point of `p`, turned by `a`. */
+function notice(k: Kit, p: Place, x: number, z: number, a: number, name: string, line: string, ink: string) {
+  const [X, , Z] = p.world(x, 0, z), q = k.at(X, Z, p.a + a), D = q.draw; D.box(0, 0.45, 0, 0.06, 1.1, 0.06, 0x2c3236); D.box(0.02, 1.08, 0, 0.04, 0.36, 0.54, 0x2c3236); q.post(0, 0, 0.08, 0, 1.2);
+  q.board(0.5, 0.32, (c, W, H) => { box(c, 0, 0, W, H, '#f1ead9'); write(c, name, W / 2, H * 0.36, W * 0.88, H * 0.24, ink, { weight: 700 }); write(c, line, W / 2, H * 0.7, W * 0.7, H * 0.16, '#3a3a36'); }, 0.045, 1.08, 0, { px: 220 });
+}
+/** Tierra Nuestra, a guest of the Park District beside A Signal of Peace since April 2026, for two years: a young man stands on the back of his horse, a boom box on his arm, and looks at the older
+ *  rider. Cast metal with a patina like that of the old bronze; benches of city trees with the stripes of a serape. After descriptions, no photo was open to us: his clothes, the
+ *  low base and where the benches stand are guessed. */
+function tierra(k: Kit) {
+  const p = k.at(1531.6, -1469.4, -0.36), D = p.draw, base = foot(p, 1.5), wood = 0x8d6a48, lt = 0xa9825a; D.box(0, (base + 0.34) / 2, 0, 2.5, 0.34 - base, 1.15, 0x6c6a63, CUT, 'b'); D.box(0, 0.36, 0, 2.36, 0.05, 1.02, 0x4a524f, 0, 'b'); p.block([[-1.25, -0.58], [1.25, -0.58], [1.25, 0.58], [-1.25, 0.58]], base, 0.38); p.post(0, 0, 0.5, 0.3, 3.6);
+  k.slow('tierra', p, function* (p) {
+    const D = p.draw, T = tint([0x2a5a55, 0x7fbfae], 3.6); p.frame(0, 0.38, 0); const c = clay(0.03, 0.045); pony(c); yield* c.skin(D, 0, 0, T);
+    // His feet are apart on the back of the horse, his knees soft. The box sits on his left shoulder, his left hand on its top.
+    const K = 0.95, y = 1.375 / K, Q = scale(K), r = clay(0.02, 0.03), j = body(r, K, { hips: [-0.1, y + 0.9, 0], chest: [-0.07, y + 1.38, 0], look: [-0.12, 0.02], rf: [0.1, y, 0.12], lf: [-0.24, y, -0.12], rk: [1, 0, 0.5], lk: [1, 0, -0.5], rh: [0.12, y + 0.86, 0.33], re: [-1, -0.2, 0.6], lh: [-0.02, y + 1.68, -0.32], le: [0.9, -0.5, -0.7] });
+    legs(r, K, j); coat(r, K, j, { hem: y + 0.7, skirt: false }); r.egg(Q(-0.09, y + 0.96, 0), [0.17 * K, 0.1 * K, 0.19 * K]); r.egg(Q(-0.17, y + 1.42, 0), [0.08 * K, 0.09 * K, 0.12 * K]); for (const [x, z] of [[0.1, 0.12], [-0.24, -0.12]]) r.bar(Q(x - 0.09, y + 0.05, z), Q(x + 0.16, y + 0.04, z), 0.058 * K, 0.05 * K);
+    yield* r.skin(D, 0, 0, T); yield* face(D, K, j, 0x6fae9f, 0, mane(0.2), { cell: CELL });
+    const [bx, by, bz] = Q(-0.23, y + 1.53, -0.3); D.box(bx, by, bz, 0.56, 0.27, 0.17, 0x3d7268, G); D.box(bx, by + 0.17, bz, 0.42, 0.03, 0.04, 0x5b9a8b, G); for (const s of [1, -1]) { D.box(bx + s * 0.19, by + 0.15, bz, 0.03, 0.05, 0.04, 0x5b9a8b); for (const z of [1, -1]) { p.frame(bx + s * 0.17, 0.38 + by, bz + z * 0.09, z > 0 ? -PI / 2 : PI / 2); D.disc(0, -0.02, 0, 0.1, 14, 0x7fbfae); D.disc(0.004, -0.02, 0, 0.065, 12, 0x274f4a); D.disc(0.008, -0.02, 0, 0.028, 10, 0x8fcfbe); } p.frame(0, 0.38, 0); } for (const z of [1, -1]) D.box(bx, by + 0.02, bz + z * 0.088, 0.13, 0.1, 0.01, 0x274f4a);
+  });
+  // Benches: a squared trunk on two feet, stripes across its top.
+  for (const [x, z, a] of [[1.6, 3.1, PI * 0.36], [-1.9, 3.1, PI * 0.64], [-3.5, 0.2, 0]] as const) {
+    const y = p.under(x, z); p.frame(x, y, z, a); D.box(0, 0.25, 0, 0.5, 0.36, 2, wood, M.PLANKS); for (const e of [-0.7, 0.7]) D.box(0, 0.02, e, 0.4, 0.2, 0.2, 0x4a4e4f); D.box(0, 0.445, 0, 0.46, 0.03, 1.96, lt); ['#b3312c', '#e0a033', '#2f7d86', '#e9dfc8', '#7a2a5a', '#e9dfc8', '#2f7d86', '#e0a033', '#b3312c'].forEach((h, i) => D.box(0, 0.463, -0.8 + i * 0.2, 0.44, 0.008, i % 2 ? 0.1 : 0.15, parseInt(h.slice(1), 16)));
+    p.bump(-0.25, 0.25, -1, 1, -0.2, 0.46); p.seat(1.9, 0.47); p.frame();
+  }
+  notice(k, p, 2.5, 1.2, -PI * 0.3, 'TIERRA NUESTRA', 'OUR LAND, 2026', '#7a2a2a');
+}
+
+/** We Still Here, at the foot of Sheridan since April 2026, for two years: two tall horns of a bison, a curtain of ceramic bones and beads hung between them, plants of the prairie, small skulls of clay.
+ *  After descriptions, no photo was open to us: size, side and order of things are guessed. */
+function still(k: Kit) {
+  const p = k.at(889.3, -2266.9, 2.7 + PI / 2), D = p.draw, bone = 0xece4d2, y0 = Math.min(p.under(0, -1.5), p.under(0, 1.5)), arc = (s: number, t: number): V => [0, y0 + 0.1 + 2.75 * Math.sin(t * 1.5), s * (0.62 + 1.15 * Math.sin(t * PI * 0.86) - 0.12 * t)];
+  for (const s of [1, -1]) { const P = Array.from({ length: 9 }, (_, i) => arc(s, i / 8)); D.tube(P, [0.24, 0.225, 0.2, 0.175, 0.15, 0.12, 0.09, 0.06, 0.02], 10, 0x6a5a49, CUT); D.tube(P.slice(5), [0.123, 0.093, 0.063, 0.021], 10, 0x2f2922, CUT); D.cyl(0, P[0][2], y0 - 0.2, y0 + 0.24, 0.36, 0.27, 10, 0x8a7a63, M.ROCK); p.post(0, P[2][2], 0.24, y0, y0 + 2.4); }
+  // The curtain hangs from a bar between the horns: strings of bones and beads, longest at the sides.
+  const h = y0 + 2.2, w = 1.66; D.beam([0, h, -w], [0, h, w], 0.045, 0x4a4138);
+  for (let i = 0; i < 15; i++) { const z = -w * 0.8 + (i / 14) * w * 1.6, n = 5 + Math.round(Math.abs(i - 7) * 0.4), l = 0.2; D.beam([0, h, z], [0, h - n * (l + 0.045), z], 0.008, 0x6d6252); for (let q = 0; q < n; q++) { const y = h - 0.05 - q * (l + 0.045); D.cyl(0, z, y - l, y, 0.024, 0.017, 6, (i + q) % 5 ? bone : 0xd9c7a4); if ((i + q) % 3 === 0) D.ball(0, y + 0.02, z, 0.026, 0.02, 0.026, 6, (i + q) % 2 ? 0x2f7d86 : 0xa63a2c); } }
+  // Skulls of clay, no longer than a hand, on flat stones before it.
+  for (const [x, z, a] of [[0.75, -1.1, 0.3], [0.95, -0.35, -0.2], [0.9, 0.45, 0.15], [0.7, 1.15, -0.4]]) { const y = p.under(x, z); p.frame(x, y, z, a); D.cyl(0, 0, -0.1, 0.09, 0.27, 0.24, 9, 0xa39a8a, M.ROCK); D.tube([[-0.09, 0.2, 0], [0.02, 0.19, 0], [0.16, 0.13, 0]], [[0.085, 0.07], [0.075, 0.06], [0.04, 0.03]], 7, bone); for (const s of [1, -1]) { D.tube([[-0.07, 0.21, s * 0.07], [-0.08, 0.23, s * 0.16], [-0.06, 0.3, s * 0.18]], [0.022, 0.016, 0.005], 5, 0xcdbf9f); D.ball(0, 0.2, s * 0.058, 0.02, 0.018, 0.012, 5, 0x3a332c); } p.frame(); }
+  for (const fine of [true, false]) { const P = new Meadow(k.x, k.y, k.z, 41, !fine); for (let i = 0; i < 26; i++) { const s = i % 2 ? 1 : -1, x = -0.75 + ((i * 7) % 13) * 0.09, z = s * (0.35 + ((i * 5) % 26) * 0.09), [X, , Z] = p.world(x - (Math.abs(z) < 1.5 ? 0.35 : 0), 0, z), Y = k.ground(X, Z); if (i % 5 === 0) P.bloom(X, Y, Z, i % 3, 1); else P.grass(X, Y, Z, 0.75 + (i % 4) * 0.1); } k.patch(P.mesh(), fine ? 0 : 35, fine ? 35 : 120); }
+  notice(k, p, 1.3, -2.3, 0.25, 'WE STILL HERE', 'UNTIL MARCH 2028', '#3d3024');
+}
+
 export function statues(g: Game) {
-  const all: [string, number, number, number, (k: Kit) => void][] = [['altgeld', 1034, -1355, 6.5, altgeld], ['schiller', 1228.6, -223.4, 5, schiller], ['shakespeare', 1143.6, -424.8, 4, shakespeare], ['franklin', 1568.3, 688.2, 7, franklin], ['lasalle', 1431.2, 735.9, 4, laSalle], ['garibaldi', 1555.4, 422.8, 5, garibaldi], ['gvblack', 1851.4, 955.2, 4.5, black], ['dreamlady', 1482.2, -127.3, 4, field], ['andersen', 1272.2, 44.1, 4, andersen], ['swedenborg', 1519.1, -1274.2, 3, swedenborg], ['sheridan', 892.2, -2273.1, 8, sheridan], ['charitas', 1645, -732, 3, charitas]];
+  const all: [string, number, number, number, (k: Kit) => void][] = [['altgeld', 1034, -1355, 6.5, altgeld], ['schiller', 1228.6, -223.4, 5, schiller], ['shakespeare', 1143.6, -424.8, 4, shakespeare], ['franklin', 1568.3, 688.2, 7, franklin], ['lasalle', 1431.2, 735.9, 4, laSalle], ['garibaldi', 1555.4, 422.8, 5, garibaldi], ['gvblack', 1851.4, 955.2, 4.5, black], ['dreamlady', 1482.2, -127.3, 4, field], ['andersen', 1272.2, 44.1, 4, andersen], ['swedenborg', 1519.1, -1274.2, 3, swedenborg], ['sheridan', 892.2, -2273.1, 8, sheridan], ['charitas', 1645, -732, 3, charitas], ['tierra', 1531.6, -1469.4, 4.5, tierra], ['still', 889.3, -2266.9, 2.6, still]];
   for (const [id, x, z, r, f] of all) { clear(g, x, z, r); group(g, `lp-${id}`, x, z, 170, f); }
 }

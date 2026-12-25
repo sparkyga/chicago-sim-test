@@ -6,15 +6,17 @@ import { sat, smooth } from '../../anim/steps';
 
 /** How an animal is built to move. */
 export type Way = 'grazer' | 'prowler' | 'ape' | 'hopper' | 'strider' | 'waddler' | 'swan' | 'seal';
-export type Act = 'stand' | 'graze' | 'browse' | 'lie' | 'sleep' | 'sit' | 'one' | 'preen' | 'swim' | 'float' | 'haul' | 'chew';
+export type Act = 'stand' | 'graze' | 'browse' | 'lie' | 'sleep' | 'sit' | 'one' | 'preen' | 'swim' | 'float' | 'haul' | 'chew' | /** asleep flat on one side */ 'side' | /** asleep in a ring */ 'curl';
 
 /** A neck so short and thick that the whole front goes down with the head: rhinos and pigs. */
 const stout = (k: Skeleton) => k.thick!.reduce((s, t) => s + t, 0) / k.thick!.length > 0.42 * k.long;
 /** Jaws at work for a while, then a swallow. */
 const munch = (t: number, rate: number, pause: number) => (0.5 + 0.5 * Math.sin(t * rate)) * sat(Math.sin(t * pause) * 4 + 3);
 /** The posture that goes with an activity, for everything on four legs, `t` seconds into it. */
-export function stance(way: Way, act: Act, k: Skeleton, t = 0, sits: Manner['sits'] = 'dog'): Partial<Stance> {
+export function stance(way: Way, act: Act, k: Skeleton, t = 0, sits: Manner['sits'] = 'dog', hand: 1 | -1 = 1): Partial<Stance> {
   const tall = k.hip[1] > 1.6;
+  if (act === 'side') return { hip: 1, sho: 1, tf: 1, th: 1, flat: hand };
+  if (act === 'curl') return { hip: 1, sho: 1, tf: 1, th: 1, roll: -0.22 * hand, ring: hand, dip: 1, mouth: 0.06, head: -0.12, nyaw: 1.25 * hand, hyaw: 0.55 * hand, tail: -0.1, tyaw: -0.9 * hand };
   switch (way) {
     case 'grazer':
       // The muzzle wanders over the grass and tears off a bite now and then.

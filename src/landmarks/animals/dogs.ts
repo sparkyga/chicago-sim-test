@@ -6,6 +6,7 @@ import type { Draw, Scene } from './band';
 import { BREEDS, type Breed } from './breeds';
 import { FRAMES, LOOKS } from './kinds';
 import type { Land } from './land';
+import { DRESS, HIPS } from './skin';
 import { clamp, Critter, dice, gain, heading, smooth, turnBy } from './moves';
 
 /** Somebody on foot, as the street keeps them. */
@@ -23,10 +24,12 @@ export interface Dog {
   /** Something worth going to. */ at: { x: number; z: number } | null;
   /** Seconds it looks back at its person, and until it does so again. */ back: number; next: number;
   /** Seconds until it wants to read again, how long it has been at it, and the last few places. */ nose: number; reads: number; had: { x: number; z: number }[]; /** Caught behind something: seconds since then, and round which side of it, 1 or -1, for how long. */ caught: number; round: number; rounds: number;
-  way: number; sun: number; shine: number; barked: number; prey: number;
+  way: number; sun: number; shine: number; barked: number; prey: number; /** The coat it has at home: see `dress` in shader.ts. None for most big dogs. */ coat: number;
   /** Belongs to somebody who always stands in the same place: their name, when they were last seen, and their hand. */ post?: { id: string; at: number; palm: (out: THREE.Vector3) => void };
 }
 
+/** Who has a coat: the short-haired and the small ones first. */
+const WARM: Record<Breed, number> = { labrador: 0.15, shepherd: 0.04, beagle: 0.55, terrier: 0.7 };
 const level0 = (a: number, b: number) => Math.abs(a - b) < 1;
 /** Dogs on a leash. Each belongs to one of the people on the sidewalk and is there as long as they are. */
 export class Dogs {
@@ -56,8 +59,8 @@ export class Dogs {
 
   private join(who: Owner, is?: Breed, as?: number, at?: 1 | -1): Dog {
     const rnd = dice(Math.floor(who.p.phase * 1e9)), kinds = Object.keys(BREEDS) as Breed[], kind = is ?? kinds[Math.floor(rnd() * kinds.length)], look = LOOKS[kind] + (as ?? Math.floor(rnd() * BREEDS[kind].length)), c = new Critter(FRAMES[kind], look, 0.93 + 0.14 * rnd()), side = at ?? (!who.mate && rnd() < 0.7 ? -1 : 1), p = who.p; // on the free side of two who walk together
-    const d: Dog = { who, c, kind, hand: side < 0 ? 1 : 0, side, long: 1.55 + 0.5 * rnd(), out: 1, taut: 0, px: 0, pz: 0, mind: 'heel', left: 2 + 6 * rnd(), v: 0, vx: 0, vz: 0, pace: Math.hypot(who.vx, who.vz), stood: 0, at: null, back: 0, next: 3 + 6 * rnd(), nose: 2 + 8 * rnd(), reads: 0, had: [], caught: 0, round: 1, rounds: 0, way: rnd() * 9, sun: 1, shine: 0, barked: 6, prey: rnd() };
-    const [x, z] = this.beside(d, 0.3, 0.5); c.put(x, this.land.ground(x, z, p.y), z, p.yaw);
+    const d: Dog = { who, c, kind, hand: side < 0 ? 1 : 0, side, long: 1.55 + 0.5 * rnd(), out: 1, taut: 0, px: 0, pz: 0, mind: 'heel', left: 2 + 6 * rnd(), v: 0, vx: 0, vz: 0, pace: Math.hypot(who.vx, who.vz), stood: 0, at: null, back: 0, next: 3 + 6 * rnd(), nose: 2 + 8 * rnd(), reads: 0, had: [], caught: 0, round: 1, rounds: 0, way: rnd() * 9, coat: rnd() < WARM[kind] ? 1 + Math.floor(rnd() * 4) : 0, sun: 1, shine: 0, barked: 6, prey: rnd() };
+    c.p[HIPS] = c.body.k.hip[1]; const [x, z] = this.beside(d, 0.3, 0.5); c.put(x, this.land.ground(x, z, p.y), z, p.yaw);
     if (!is) p.led = this.holding(d);
     return d;
   }
@@ -72,7 +75,8 @@ export class Dogs {
 
   private step(d: Dog, s: Scene, prey: (x: number, z: number, r: number) => { x: number; z: number } | null) {
     const { c, who } = d, p = who.p, dt = s.dt, T = c.k.tall, now = s.now + d.way * 10; if (!(dt > 0)) return;
-    d.pace += (Math.hypot(who.vx, who.vz) - d.pace) * gain(6, dt); d.stood = d.pace < 0.2 ? d.stood + dt : 0; d.barked -= dt; d.left -= dt;
+    d.pace += (Math.hypot(who.vx, who.vz) - d.pace) * gain(6, dt); d.stood = d.pace < 0.2 ? d.stood + dt : 0; d.barked -= dt; d.left -= dt; c.p[DRESS] = !d.coat ? 0 : s.rain > 0.15 ? 5 : s.cold ? d.coat : 0;
+    if (c.body.down > 0.3 && c.mood === 'stand') who.heed = 0.3; // nobody drags a dog that is getting up
     const dx = c.x - p.x, dz = c.z - p.z, D = Math.hypot(dx, dz) || 1e-3, ux = s.x - c.x, uz = s.z - c.z, U = Math.hypot(ux, uz) || 1e-3, level = Math.abs(s.y - c.y) < 1.6;
     // ---- what it has in mind
     const threat = level && (s.v > 5.5 || s.rides) && U < 6 && s.v > 2.5, friend = level && !threat && U < 4.5 && s.v < 2.2;
@@ -99,6 +103,7 @@ export class Dogs {
     // ---- its own legs take it there
     const ex = tx - c.x, ez = tz - c.z, e = Math.hypot(ex, ez), top = 1.6 + 3.2 * T, near = e < (d.v > 0.1 ? 0.10 : 0.28) && (!follow || d.pace < 0.2);
     let wx = near ? 0 : who.vx * follow + ex * 1.5, wz = near ? 0 : who.vz * follow + ez * 1.5, w = Math.hypot(wx, wz); if (w > top) { wx *= top / w; wz *= top / w; w = top; }
+    if (c.body.down > 0.3 && D < d.long) wx = wz = w = 0; // on its feet first
     // A post between it and its person: round it, not against it.
     if ((d.rounds -= dt) > 0 && w > 0.1) { const a = d.round * 1.35, c0 = Math.cos(a), s0 = Math.sin(a), v = Math.max(w, 1.6), X = (wx * c0 - wz * s0) / w, Z = (wx * s0 + wz * c0) / w; wx = X * v; wz = Z * v; w = v; }
     // Around its person and around the player, not through them.
@@ -134,8 +139,8 @@ export class Dogs {
     const home = heading(p.x - c.x, p.z - c.z), happy = (friend && U < 3.5) || d.mind === 'greet' || p.mode === 'wave';
     c.mind = d.mind === 'greet' || (friend && d.back > -2 && d.mind !== 'sniff') || threat ? heading(ux, uz) : d.at ? heading(d.at.x - c.x, d.at.z - c.z) : d.back > 0 || (d.mind === 'wait' && d.stood > 2 && (now * 0.09) % 1 < 0.55) ? home : null; c.up = c.mind === home && d.mind !== 'heel' ? 0.42 : d.mind === 'greet' ? 0.38 : 0.1;
     if (happy) c.body.wag = 0.3; else if (d.mind === 'wait' && c.mind === home) c.body.wag = Math.max(c.body.wag, 0.05);
-    if (c.pace) c.mood = 'stand'; else if (d.mind === 'sniff') c.mood = 'low'; else if (d.mind === 'read') c.mood = d.reads > 2.2 && (now * 0.31) % 1 < 0.22 ? 'stand' : 'low'; else if (d.mind === 'greet') c.mood = U < 1.1 && (now * 0.13) % 1 < 0.5 ? 'low' : 'look'; else if (d.mind === 'wait') { const u = (now * 0.021) % 1; c.mood = d.stood < 1.6 ? 'stand' : d.stood > 14 && u > 0.6 ? 'lie' : u > 0.12 && u < 0.17 ? 'scratch' : 'sit'; c.paw = d.side; } else c.mood = 'stand';
-    if (d.mind !== 'wait' && !c.pace && Math.random() < dt * 0.02) c.body.shake = 0.8;
+    if (c.pace) c.mood = 'stand'; else if (d.mind === 'sniff') c.mood = 'low'; else if (d.mind === 'read') c.mood = d.reads > 2.2 && (now * 0.31) % 1 < 0.22 ? 'stand' : 'low'; else if (d.mind === 'greet') c.mood = U < 1.1 && (now * 0.13) % 1 < 0.5 ? 'low' : 'look'; else if (d.mind === 'wait') { const u = (now * 0.021) % 1; c.mood = d.stood < 1.6 || (s.cold && u > 0.3 && u < 0.6) ? 'stand' : s.cold || s.rain > 0.1 ? 'sit' : d.stood > 45 && (d.sun || s.sun < 0) && U > 3 ? 'side' : d.stood > 14 && u > 0.6 ? 'lie' : u > 0.12 && u < 0.17 ? 'scratch' : 'sit'; if (!c.body.down) c.paw = d.side; } else c.mood = 'stand';
+    if (d.mind !== 'wait' && !c.pace && Math.random() < dt * (0.02 + 0.12 * s.rain + 0.05 * s.snow)) c.body.shake = 0.8;
     c.live(dt);
     // The person looks down at it now and then.
     p.look = (now * 0.037) % 1 < 0.12 && d.mind !== 'ahead' && p.mode !== 'wave' || (d.reads > 0.4 && d.reads < 1.9) ? this.gaze(d) : null;

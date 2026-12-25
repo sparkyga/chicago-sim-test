@@ -8,7 +8,7 @@ import type { KindId } from './kinds';
 import { HARD, SOFT, type Land, type Spot } from './land';
 import { smooth, TAU } from './moves';
 import { Ducks, Geese } from './pond';
-import { Coyote, Rabbit, Rat, Squirrel } from './wild';
+import { Cat, Coyote, Rabbit, Rat, Squirrel } from './wild';
 
 /** What decides who is about. */
 export interface Weather { /** Elevation of the sun in degrees. */ sun: number; /** 1 to 12, with the day as a fraction. */ month: number; rain: number; snow: number; wind: number; night: boolean; /** Coats and no leaves. */ winter: boolean }
@@ -24,7 +24,7 @@ interface Rule {
 const within = (x: number, z: number, size: number, d: Dice): [number, number] => [x + d() * size, z + d() * size];
 /** Share of some random places in the square that lie on certain ground. */
 const share = (l: Land, x: number, z: number, size: number, d: Dice, on: Set<number>, n = 14) => { let k = 0; for (let i = 0; i < n; i++) if (on.has(l.cls(...within(x, z, size, d)))) k++; return k / n; };
-const WALKS = new Set<number>([C.SIDEWALK, C.PLAZA, C.PATH, C.PAVED, C.BRICKS]), PLAZA = new Set<number>([C.PLAZA, C.BRICKS]), SHORE = new Set<number>([C.SAND, C.PIER, C.ROCK, C.PLAZA, C.PAVED, C.PATH, C.TRAIL, C.GRASS]), WATER = new Set<number>([C.POND, C.LAKE, C.RIVER]), FLOWERY = new Set<number>([C.FLOWERS, C.MEADOW]);
+const YARDS = new Set<number>([C.ALLEY, C.LAWN, C.PAVED, C.BRICKS]), WALKS = new Set<number>([C.SIDEWALK, C.PLAZA, C.PATH, C.PAVED, C.BRICKS]), PLAZA = new Set<number>([C.PLAZA, C.BRICKS]), SHORE = new Set<number>([C.SAND, C.PIER, C.ROCK, C.PLAZA, C.PAVED, C.PATH, C.TRAIL, C.GRASS]), WATER = new Set<number>([C.POND, C.LAKE, C.RIVER]), FLOWERY = new Set<number>([C.FLOWERS, C.MEADOW]);
 
 /** Distance to water around a point in steps, and the way to it. */
 function water(l: Land, x: number, z: number, far: number, on: Set<number>): { d: number; a: number } | null {
@@ -51,6 +51,7 @@ export const RULES: Rule[] = [
         if (!WALKS.has(l.cls(px, pz)) && l.cls(px, pz) !== C.ALLEY) continue;
         // Up on a roof at night and in the rain, and once in a while for the view.
         if (w.sun < -3 || d() < 0.10 + 0.3 * w.rain) { const e = l.ledge(px, pz, 26, flock, 0.28, d); if (e.length > 4) return [new Flock('pigeon', l, e, flock, d, true)]; continue; }
+        if (i < 8 && d() < 0.3) { const e = l.row(px, pz, 30, flock, 0.17, d); if (e.length > 4) return [new Flock('pigeon', l, e, flock, d, true)]; }
         if (!l.free(px, pz, 0.35)) continue;
         const s = l.patch(px, pz, 3.4, flock + 6, 0.34, new Set([...HARD, C.GRASS, C.LAWN]), d);
         if (s.length >= flock) return [new Flock('pigeon', l, s, flock, d)];
@@ -60,7 +61,7 @@ export const RULES: Rule[] = [
   }, {
     kind: 'sparrow', cell: 52, reach: 58, when: (w) => (w.sun > 0 ? 1 : 0) * (1 - 0.8 * w.rain) * (w.winter ? 0.35 : 1),
     fit: (l, x, z, n, d) => (share(l, x, z, n, d, WALKS) > 0.07 ? 0.4 : 0),
-    home: (l, x, z, n, d, _w, more) => { const k = Math.round((3 + 4 * d()) * more); for (let i = 0; i < 12; i++) { const [px, pz] = within(x, z, n, d); if (!l.free(px, pz, 0.25, WALKS)) continue; const s = l.patch(px, pz, 1.7, k + 5, 0.2, new Set([...HARD, ...SOFT]), d); if (s.length >= k) return [new Flock('sparrow', l, s, k, d)]; } return []; },
+    home: (l, x, z, n, d, _w, more) => { const k = Math.round((3 + 4 * d()) * more); if (d() < 0.35) { const e = l.row(x + n / 2, z + n / 2, n * 0.6, k, 0.1, d); if (e.length > 2) return [new Flock('sparrow', l, e, k, d, true)]; } for (let i = 0; i < 12; i++) { const [px, pz] = within(x, z, n, d); if (!l.free(px, pz, 0.25, WALKS)) continue; const s = l.patch(px, pz, 1.7, k + 5, 0.2, new Set([...HARD, ...SOFT]), d); if (s.length >= k) return [new Flock('sparrow', l, s, k, d)]; } return []; },
   }, {
     kind: 'gull', cell: 92, reach: 240, when: (w) => (w.night ? 0.5 : 1) * (1 - 0.45 * w.rain),
     fit: (l, x, z, n, d) => { const W = l.g.world; let sand = 0, shore = 0; for (let i = 0; i < 16; i++) { const [px, pz] = within(x, z, n, d), k = l.cls(px, pz); if (!SHORE.has(k)) continue; const q = water(l, px, pz, k === C.SAND ? 190 : 24, LAKE); if (q && W.open(px + Math.cos(q.a) * (q.d + 14), pz + Math.sin(q.a) * (q.d + 14)) > 0.08) { shore++; if (k === C.SAND) sand++; } } return sand > 1 ? 0.55 : shore > 1 ? 0.25 : 0; },
@@ -107,15 +108,20 @@ export const RULES: Rule[] = [
   }, {
     kind: 'squirrel', cell: 42, reach: 85, when: (w) => (w.sun > 1 ? 1 : 0) * (1 - 0.6 * w.rain) * (1 - 0.5 * w.snow) * (w.winter ? 0.75 : 1),
     fit: (l, x, z, n, d) => { const t = l.trees(x + n / 2, z + n / 2, n / 2).filter((q) => q.h > 7).length, g = share(l, x, z, n, d, SOFT); return t < 2 || g < 0.12 ? 0 : Math.min(0.62, 0.05 + 0.05 * t + 0.25 * g); },
-    home: (l, x, z, n, d) => { for (const t of l.trees(x + n / 2, z + n / 2, n / 2).filter((q) => q.h > 7).sort(() => d() - 0.5).slice(0, 7)) for (let i = 0; i < 6; i++) { const a = d() * TAU, r = 1.2 + d() * 4, px = t.x + Math.cos(a) * r, pz = t.z + Math.sin(a) * r; if (l.free(px, pz, 0.15, SOFT)) return [new Squirrel({ x: px, y: l.ground(px, pz), z: pz }, d)]; } return []; },
+    home: (l, x, z, n, d, w) => { for (const t of l.trees(x + n / 2, z + n / 2, n / 2).filter((q) => q.h > 7).sort(() => d() - 0.5).slice(0, 7)) for (let i = 0; i < 6; i++) { const a = d() * TAU, r = 1.2 + d() * 4, px = t.x + Math.cos(a) * r, pz = t.z + Math.sin(a) * r; if (l.free(px, pz, 0.15, SOFT)) { const a = new Squirrel({ x: px, y: l.ground(px, pz), z: pz }, d); if (d() > (w.winter ? 0.6 : 0.4)) return [a]; const s = l.patch(px, pz, 4, 1, 0.5, SOFT, d)[0]; if (!s || Math.hypot(s.x - px, s.z - pz) < 0.5) return [a]; const b = new Squirrel(s, d); a.pal = b; b.pal = a; return [a, b]; } } return []; },
   }, {
-    kind: 'rabbit', cell: 58, reach: 92, when: (w) => (w.winter ? 0 : smooth(-9, -4, w.sun) * (1 - smooth(5, 11, w.sun)) + (w.sun <= -9 ? 0.3 : w.sun > 11 ? 0.03 : 0)) * (1 - 0.7 * w.rain),
+    kind: 'rabbit', cell: 58, reach: 92, when: (w) => (w.winter ? 0.7 * smooth(-9, -4, w.sun) * (1 - smooth(2, 7, w.sun)) + (w.sun <= -9 ? 0.2 : 0) : smooth(-9, -4, w.sun) * (1 - smooth(5, 11, w.sun)) + (w.sun <= -9 ? 0.3 : w.sun > 11 ? 0.03 : 0)) * (1 - 0.7 * w.rain),
     fit: (l, x, z, n, d) => (share(l, x, z, n, d, SOFT, 18) > 0.5 ? 0.3 : 0),
     home: (l, x, z, n, d) => { const out: Band[] = []; for (let i = 0; i < 24 && out.length < 3; i++) { const [px, pz] = out.length ? [out[0].x + (d() - 0.5) * 9, out[0].z + (d() - 0.5) * 9] : within(x, z, n, d); if (l.free(px, pz, 0.5, SOFT)) out.push(new Rabbit({ x: px, y: l.ground(px, pz), z: pz }, d)); if (out.length && d() < 0.4) break; } return out; },
   }, {
     kind: 'rat', cell: YARD, reach: 60, when: (w) => (w.sun < -5 ? 1 : 0) * (1 - 0.4 * w.rain) * (w.winter ? 0.55 : 1),
     fit: (l, x, z, n) => (l.carts.at(Math.round(x / n), Math.round(z / n)).length ? 0.8 : 0),
     home: (l, x, z, n, d) => { const c = l.carts.at(Math.round(x / n), Math.round(z / n)); return c.length ? Array.from({ length: 1 + Math.floor(d() * 2.6) }, () => new Rat(c, l, d)) : []; },
+  }, {
+    kind: 'cat', cell: 74, reach: 68, when: (w) => (w.rain > 0.1 || w.snow > 0.3 ? 0 : w.winter ? 0.45 : 1) * (w.sun > -8 ? 1 : 0.6),
+    fit: (l, x, z, n, d) => (share(l, x, z, n, d, YARDS, 16) > 0.12 && !l.open(x + n / 2, z + n / 2, 18) ? 0.3 : 0),
+    // With a wall at its back.
+    home: (l, x, z, n, d) => { const K = l.g.world.collision; for (let i = 0; i < 40; i++) { const [px, pz] = within(x, z, n, d), y = l.ground(px, pz); if (!YARDS.has(l.cls(px, pz)) || !l.free(px, pz, 0.28)) continue; for (let e = 0; e < 8; e++) if (K.blocked(px + Math.cos(e * 0.785) * 0.7, pz + Math.sin(e * 0.785) * 0.7, y + 0.2, y + 0.6)) return [new Cat({ x: px, y, z: pz }, d)]; } return []; },
   }, {
     kind: 'cardinal', cell: 88, reach: 72, when: (w) => (w.sun > -2 ? 1 : 0) * (1 - 0.7 * w.rain) * (w.winter ? 0.6 : 1),
     fit: (l, x, z, n, d) => (share(l, x, z, n, d, SOFT, 18) > 0.45 && l.trees(x + n / 2, z + n / 2, n / 2).length > 4 ? 0.5 : 0),
@@ -139,7 +145,7 @@ const beds = (x: number, z: number, n: number) => MIDDLES.filter(([a, b]) => a >
 /** Lamps, and the tops of small trees while they have leaves. */
 function perches(l: Land, x: number, z: number, r: number, w: Weather, d: Dice): Spot[] {
   const out = l.lamps(x, z, r).filter(() => d() < 0.6);
-  if (!w.winter) for (const t of l.trees(x, z, r)) if (t.h > 3.5 && t.h < 9.5 && d() < 0.5 && l.wild(t.x, t.z)) out.push({ x: t.x, y: t.y + t.h * 0.985, z: t.z, yaw: d() * TAU });
+  if (!w.winter) for (const t of l.trees(x, z, r)) if (t.h > 3.5 && t.h < 9.5 && d() < 0.5 && l.wild(t.x, t.z)) out.push({ x: t.x, y: t.y + t.h * 0.985, z: t.z, yaw: d() * TAU, slim: true });
   for (let i = 0; i < 8; i++) { const a = d() * TAU, q = r * Math.sqrt(d()), px = x + Math.cos(a) * q, pz = z + Math.sin(a) * q; if (l.free(px, pz, 0.4, SOFT)) out.push({ x: px, y: l.ground(px, pz), z: pz, yaw: a }); }
   return out;
 }

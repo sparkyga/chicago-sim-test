@@ -60,7 +60,7 @@ No quest starts at or names one of these places.
 
 ## Checks
 
-On the first merge (56f6d5bc): data 17/17, `houses` 4/4, `visit` 12/12, `free` 12/12 (seed 17742). On the merge of 16:32 UTC: `tsc` clean, `book` 8/8, `fronts` 9/9, `near` 8/8; `near.json` and `boards.ts` are written again and committed.
+Before the first merge, without the Fisher sign and the Lincoln: data 17/17, `houses` 4/4, `visit` 12/12. On the first merge (56f6d5bc): `free` 12/12 (seed 17742). On the merge of 16:32 UTC: `tsc` clean, `book` 8/8, `fronts` 9/9, `near` 8/8; `near.json` and `boards.ts` are written again and committed. On the last merge of 16:45 UTC: `tsc` clean, `book` 8/8, `near` 8/8.
 Full sweep (`scan`, `flood`, `try`) on the first merge: 18 places without a way out, all of them pens of the zoo, none from here. The phase `gaps`, for slots between houses, was cut off by its time limit after 100 lots; nothing is known from it.
 No browser suite and not the full set. Looked at in winter at noon and in snow at dusk, not at night and not in summer.
 
