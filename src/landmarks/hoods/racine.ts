@@ -1,0 +1,6 @@
+import type { Game } from '../../game/game';
+import { rows } from './racine-kit';
+import { LOTS as southport } from './racine-southport';
+
+/** Southport, Lakewood, Sheffield, Racine and Ashland, where no other part has them: houses drawn whole after photographs of the street, see world/book/racine.ts for their pages. */
+export function racine(g: Game) { rows(g, southport); }
