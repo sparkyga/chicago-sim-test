@@ -21,6 +21,7 @@ let slid = 0, whose = ''; const seen = new Map(), glide = (q, low, who) => { con
   t.ok(runs > 0 && who.size > 1 && n > 300 && along / n > 0.7 && gap < 3 && fast < 6 && rested.size > 1, `squirrels chase each other round a trunk, nose first (${(along / n).toFixed(2)}), at up to ${fast.toFixed(1)} m/s, ${who.size} of them, and leave off again (${rested.size})`);
   // ---- geese in the cold
   const lawn = () => of('goose').filter((b) => !b.wet && !b.leaving); for (const [x, z] of [[1575, 340], [1560, -60], [1690, -800], [1575, 340]]) if (!lawn().length) await go(x, z, WINTER, SNOW);
+  if (lawn()[0]) { const b = lawn()[0], a = Math.atan2(P.z - b.z, P.x - b.x); step(b.x + Math.cos(a) * 34, b.z + Math.sin(a) * 34); } // they do not care to be stood among
   const G = lawn(), acts = {}; s.run(40, () => { for (const b of G) for (const m of b.all) { acts[m.bird.act] = (acts[m.bird.act] ?? 0) + 1; glide(m.bird, m.bird.body.q.sit > 0.6, 'goose'); } }); const all = Object.values(acts).reduce((a, b) => a + b, 0);
   t.ok(G.length > 0 && acts.sit + (acts.one ?? 0) > 0.15 * all && acts.peck > 0, `on a cold day geese sit in the grass or stand on one leg (${Object.entries(acts).map(([k, v]) => `${k} ${Math.round((100 * v) / all)} %`).join(', ')})`);
 }
