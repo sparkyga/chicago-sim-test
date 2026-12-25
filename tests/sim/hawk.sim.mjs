@@ -153,7 +153,8 @@ for (const p of PLACES) {
   for (const [screen, aspect, p, ringed, seeds] of [['wide', 1.78, PLACES[0], 0.97, [77, 81, 82]], ['upright', 0.46, PLACES[1], 0.85, [78, 79, 80, 81, 82]]]) {
     let turn = 0, jump = 0, held = 0, pole = 0; const n = { ring: [0, 0], me: [0, 0], ball: [0, 0] }, add = (k, on) => { n[k][0]++; if (on) n[k][1]++; }, part = (k) => n[k][1] / n[k][0];
     for (const seed of seeds) {
-    cam.aspect = aspect; Math.random = dice(seed); await s.put(p.chair[0] - 1.3, p.chair[1] - 0.6, 0); s.run(0.2); s.tap('KeyE'); let time = 0, yaw = null, from = null;
+    // The round keeps the dice it is made with. They are its own: how many numbers the street around it takes meanwhile depends on how fast the map came, and no round would be the same twice.
+    cam.aspect = aspect; Math.random = dice(seed + 500); await s.put(p.chair[0] - 1.3, p.chair[1] - 0.6, 0); s.run(0.2); Math.random = dice(seed); s.tap('KeyE'); Math.random = dice(seed + 900); let time = 0, yaw = null, from = null;
     while (H.peek().round.phase !== 'over' && time < 170) {
       const R = H.peek().round, E = H.peek().eye, S = R.grab?.spot, to = R.phase === 'loose' && !S ? [R.ball.x, R.ball.z] : (R.phase === 'air' || R.phase === 'loose') && S && R.T > 1.8 ? [S.x, S.z] : R.phase === 'lull' ? p.start : null, on = [];
       if (to) { const dx = to[0] - R.me.x, dz = to[1] - R.me.z, d = hypot(dx, dz), a = E.yaw + E.off, f = -dx * Math.sin(a) - dz * cos(a), r = dx * cos(a) - dz * Math.sin(a); if (d > 0.45) { if (f > d * 0.38) on.push('KeyW'); if (f < -d * 0.38) on.push('KeyS'); if (r > d * 0.38) on.push('KeyD'); if (r < -d * 0.38) on.push('KeyA'); } }
