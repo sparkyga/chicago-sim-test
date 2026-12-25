@@ -398,7 +398,7 @@ async ladder(s) { let l; for (const [x, z] of [[-1500, -200], [-629, 920]]) { aw
   async carry(s) { await take(s, 'Pick up the lawn chair', BLOWN.x, BLOWN.z); keys(s, ['KeyW']); s.run(0.5); return { length: 1 }; },
   // whole games, for minutes: plays.mjs
   ...PLAYS.same({ playhoops: PLAYS.playhoops(court), playtennis: PLAYS.playtennis(take), playvolley: PLAYS.playvolley(take), playhawk: PLAYS.playhawk(take), playpark: PLAYS.playhawk(take, LINCOLN), playstrike: PLAYS.playstrike(take), playbat: PLAYS.playbat(take), playnine: PLAYS.playbat(take, 3), playsixteen: PLAYS.playsoft(take), playhamlin: PLAYS.playsoft(take, 'hamlin'),
-  playbags: PLAYS.playbags(take), playflags: PLAYS.playrange(take), playdrive: PLAYS.playrange(take, false), playskip: PLAYS.playskip(take) }),
+  playbags: PLAYS.playbags(take), playflags: PLAYS.playrange(take), playdrive: PLAYS.playrange(take, false), playskip: PLAYS.playskip(take), playfish: PLAYS.playfish(fresh) }),
   shotplain: PLAYS.shotway(court, 0, 0), shotkick: PLAYS.shotway(court, 1, 1), shotwide: PLAYS.shotway(court, 2, 2), waitakimbo: PLAYS.waiting(court), waitrub: PLAYS.waiting(court, 0, 1), waitknees: PLAYS.waiting(court, 1),
   missstumble: PLAYS.missing(take, 0, 2), misslook: PLAYS.missing(take, 0, 0), missknee: PLAYS.missing(take, 0, 1), misssit: PLAYS.missing(take, 0.16, 1),
   // at the net
