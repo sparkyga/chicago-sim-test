@@ -19,8 +19,8 @@ export class Beacons {
       vertexShader: `attribute vec4 at, hue; uniform float uNight; varying vec2 q; varying vec3 vC;
         void main() {
           q = position.xy; vec3 p; bool pool = position.z > 0.5;
-          if (pool) { p = at.xyz + vec3(position.x * 9.0, 0.09 - hue.w, position.y * 9.0); vC = hue.rgb * 0.22 * uNight; }
-          else { vec3 v = cameraPosition - at.xyz; float d = length(v); vec3 R = normalize(cross(vec3(0.0, 1.0, 0.0), v)), T = cross(v / d, R); p = at.xyz + (R * position.x + T * position.y) * (0.55 + 0.5 * uNight) * (1.0 + d * 0.012) + v / d * 0.35; vC = hue.rgb * (0.3 + 0.6 * uNight); }
+          if (pool) { p = at.xyz + vec3(position.x * 6.0, 0.2 - hue.w, position.y * 6.0); vC = hue.rgb * 0.15 * uNight; }
+          else { vec3 v = cameraPosition - at.xyz; float d = length(v); vec3 R = normalize(cross(vec3(0.0, 1.0, 0.0), v)), T = cross(v / d, R); p = at.xyz + (R * position.x + T * position.y) * (0.5 + 0.25 * uNight) * (1.0 + d * 0.012) + v / d * 0.35; vC = hue.rgb * (0.3 + 0.6 * uNight); }
           gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0) * (pool && uNight < 0.05 ? 0.0 : 1.0);
         }`,
       fragmentShader: `varying vec2 q; varying vec3 vC; void main() { float a = pow(max(0.0, 1.0 - length(q)), 2.2); gl_FragColor = vec4(vC * a, 1.0);
