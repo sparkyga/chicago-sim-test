@@ -596,9 +596,9 @@ export class Mover {
   private gaits(v: number, style: Style, now = v, dt = 0) {
     const run = this.running, hard = abs(this.af) + abs(this.as);
     // The change is easiest while the free foot passes the one that stands. In a hurry it does not wait.
-    if (run ? v < style.down && (now > 0.7 || hard < 1.5) && hard < 8 && this.haltT > 0.3 : v > style.up) {
+    if (run ? v < style.down && (now > 0.7 || hard < 5) && hard < 8 && this.haltT > 0.3 : v > style.up) {
       const o = this.mix.on, s = frac(this.phase - o[0]) < frac(this.phase - o[2]) ? 0 : 2, u = (frac(this.phase - o[s])) / (frac(o[s + 1] - o[s]));
-      if ((u > 0.3 && u < 0.62) || (this.due += dt) > 0.4 || hard > 9 || !dt) this.swap(!run, v, style);
+      if ((u > 0.3 && u < 0.62) || (this.due += dt) > (run && this.af < -1 ? 0.2 : 0.4) /* a thumb that lets the stick come back slowly: nobody jogs on the spot */ || hard > 9 || !dt) this.swap(!run, v, style);
     } else this.due = 0;
     this.mix.set(this.running ? style.run : style.walk, v);
   }
