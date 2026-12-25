@@ -34,7 +34,7 @@ Ten streets of `streets10.txt` against the common branch of 18:03 (36037043): +1
 ## Weak
 
 - The curbs beside the bikeways are only solid as something one steps on. A car drives over them.
-- Bicycles in the game keep to their own lines, which are not everywhere those of the map behind these curbs. None rides over a curb (measured), but some ride on the side of the cars.
+- Bicycles in the game keep to their own lines, which are not everywhere those of the map behind these curbs. None of their lines crosses or touches a curb (measured); on which side of it they run was not looked at.
 - The planters are the same all year: small evergreens.
 - Looked at in a browser that draws in software, not on a phone.
 
