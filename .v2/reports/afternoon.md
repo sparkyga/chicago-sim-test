@@ -36,6 +36,10 @@
 | service 2, done | a027c4a3 | passers-by look at a siren | |
 | sports 3, animals 4, faults | e47aab84, df27bff8, 66157bf9 | no miss twice in a row; who naps by day wakes and answers; the slot at -1391,-2367 closed, the one at -1033,-3631 needed nothing | |
 | trees 1 | d25b4e00 | crowns begin higher, airy kinds on shopping streets, young trees, stumps, twigs by kind: the floor above the shops is free to 80 % from the other sidewalk, 60 before (Southport 27 to 64) | shadows of airy crowns are full ones; expected numbers of `hawk` for the wind changed after 72 rounds, tolerance as before |
+| alleys 4, done | 85fba220 | no pole within 15 m of a track, no wire within 12 m, 6,529 poles; `trains-clear` 3/3, `alleys` checks it without a browser | |
+| critic-north 2, done | dd0778ef | no trunk between the lens and the player, 28 of 1,200 views before, 0 now; new suite `lens` | who stands with the back close to a wall is not seen in third person, as before |
+| people, done | 31c26ec6 | coats, scarves, gloves, children; whirls 0.93 to 0 a minute, dead stops 1.94 to 0.59; heads turn after a siren; new suite `bystanders` | `dogs` red 3 of 11 with it (dogs that stop), `passersby` by the seed |
+| faults 2, done | 2ae9ddec | whoever steps off a roof into a slot between houses is carried across, also where a tree stands in it, for all slots at once | one place left at -2326,2395 |
 
 ## Usage
 
@@ -50,3 +54,5 @@
 - abd07abe (weight, gestures, racine, diversey): `free visit near fronts saves book oldsaves stoops takes pastime figure riding` green; `houses` 3/4, five walls that are in `hung.ts` now.
 - 7df39ed7, 760bbfeb: all green but `hawk` (first ball, mended by sports) and `parks` (imports, mended).
 - 922805e9, full round on ten machines, so far: browser sets A, B, E and headless parts 3 and 4: green but `animals` in the browser on one machine (gulls 1.2 ms, 1 allowed; online 1.1 there), `light` (counted no lights of the alleys, mended), `free` with seed 986010 (a gap between two roofs at -1391,-2367, online too). `farm` and `continue` once, green alone; `continue` stood on the tracks instead of the platform, mended.
+- bd2d1adc: `free visit yards fronts stoops walk street street-player over-gates service houses` green. trains-clear was still red there (poles).
+- `passersby`: people stop as often as online (16 to 18 a run, measured in 13 runs), the suite scatters by the seed.

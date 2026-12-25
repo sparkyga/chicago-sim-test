@@ -208,9 +208,7 @@ People and animals:
 - Beyond about 15 m people on trains fall back to simple movements, so a book or a phone vanishes. When one looks away and back, they begin anew.
 - People in cars are drawn within 30 to 46 m. They do not get in or out.
 - A hand on a pole of a train is up to 20 cm off for a moment. Two who come in at once can brush through each other.
-- Feet slide by 40 to 58 cm after a shot on the run in basketball and at the crates, and after a dive of the ballhawk. In strikeout one slides to a ground ball in a crouch.
 - Getting off the hovercraft, the helicopter or the plane, a forearm goes through the body for about 0.15 s.
-- No animal sleeps on its side. A small dog's leading paw hangs in the air for three pictures when it steps off a curb.
 
 Houses, yards and trees:
 
@@ -748,6 +746,38 @@ The map brought from 2017 to the end of 2026, fences, better movement, and thous
 - Whoever stands carries the weight on one leg and no longer leans past it, stops and landings give in the knees, the first step is lifted, a sprint turns in the shoulders. Nobody whirls round any more when they get off a vehicle or climb a wall from the side, and with Space held one hops instead of standing in the air.
 - Every gesture of the wheel can be made in two to four ways, one after the other, and also while sitting in the grass, lying down or on a bench. Whoever stands does what fits the place: looks out over the lake, peers into a shop window, looks down the track, catches their breath, and nothing twice within two minutes. Dogs stop at trees and hydrants, and their people wait.
 - Left as it is: jogging up steep front steps a knee moves unevenly, by up to 25 cm from one picture to the next. Getting on and off boats is abrupt.
+
+## The afternoon
+
+### Places as they are at the end of 2026
+
+- The state of the places north of Fullerton Avenue is that of December 2026, by permits, licences, the photo from the air of spring 2025 and news. Guessed there: the walls of the Parish Commons, how the two artworks of 2026 look in detail, the street side of the third screen of the Music Box, the builders' yard at Lathrop, the place of Greeley's sign. For about a dozen small churches no word of a change was found.
+- South of it the same. The Esquire is drawn as it has stood since 2012, without its marquee; how its curved wall divides into glass and brick is a guess, and so is the look of the two new floors of the Ludlow. Centennial Hall is a building site at street level, as it has been since the summer of 2026. Nothing was found out about Three Crosses, Engine Companies 4 and 22, Saint Hedwig, the Carling and the Marshall.
+- Engine 57 and Ogden School follow photos. Of the churches Cornelia Avenue Baptist, Galilee, Seminary Avenue, North Side Baptist and 1754 N Clark, and of the old fire house at 1732 W Byron, only roofs and outlines are proven. The years of eleven churches and schools past the southern edge are from memory.
+- Wrightwood between Lakewood and Southport follows pictures of October 2022. Guessed: backs, most sides, what stands in the shop windows. Turner Hall on Diversey and the bowling alley at the river follow single photographs of 2011 and 2022. 3026 to 3036 N Lincoln look as in March 2018. The market at Halsted and Diversey has its name since October 2024, its building is that of 2022.
+
+### By rule, in every street
+
+- Courts of apartment houses: outline, walls and doors follow the map, the garden, the gate and the lamps are by rule. Four-plus-ones are recognized by year, height and number of flats.
+- Fronts, awnings, trades and hours of the shops by rule are made up, in shares counted on street pictures of October 2022. What the windows under the names of today show follows from the name.
+- Poles in the alleys stand by rule; nobody publishes where they are. Houses drawn by hand get no wire, and none runs where most houses were built after 1985.
+- Cars are of twelve bodies, in shares as a street of 2026 has them, by estimate. No brand is meant.
+- Trees by streets are trimmed, smaller and airier before shops, with kinds by street that no record names. Beyond 560 m crowns still begin low.
+- The holiday lights in the trees hang where the shops stand closest, until January 5 and not on phones. Only for Wells Street is there a source.
+- Police, fire engine, ambulance, plow, garbage truck, school bus, mail, tow truck and sweeper come by rule and by the clock. The road behind a plow does not get clearer, and side streets are not plowed.
+
+### Movement
+
+- Games: hands reach for a ball instead of jumping to it, feet stay where they stand until they step, a shot, a miss, a wait and a good or bad end have several ways each. In volleyball a foot slides now and then after a dive.
+- People on the street: in winter they wear quilted jackets, long coats, scarves and gloves, and hands go into pockets. They speed up, brake and turn like bodies with weight, fall in behind each other where it gets narrow, and look over when a horn or a siren sounds. Children run ahead and wait.
+- Lions, pigs, wolves and ponies sleep on their side or curled up. Dogs wear coats in winter, squirrels chase each other round trunks, geese sit out the cold, and there are cats in the alleys.
+- The jacket a player wears in the cold cannot be chosen. It has the color of the shirt.
+- Whoever steps off a roof into a slot between two houses is carried across, also where a tree stands in it. One such place is left, at 2326 m west and 2395 m south of the middle of the map.
+- A ball that bounced once and went over the edge of a tennis court on a roof froze the game for good. It had done so since December 24.
+
+### Loading
+
+- Every part of the city is a file of its own, fetched before the first block that needs it. A file that never comes ends in houses by the rules after 12 to 45 seconds. This was tried in Chromium, also without what Safari lacks, but never in Safari or Firefox themselves.
 
 ## The trailer
 

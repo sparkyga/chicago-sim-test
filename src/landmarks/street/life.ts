@@ -123,7 +123,7 @@ export class StreetLife {
     if (changed) { this.trim(true); while (F.strolling > this.few) F.remove(F.all[F.all.length - 1]); this.fill(); }
     if (jump) this.service!.jump();
     const v = g.garage.riding ? g.garage.def! : null, you = this.you;
-    you.x = P.x; you.y = P.y; you.z = P.z; you.r = v && v.kind !== 'pack' ? v.r + 0.3 : 0.34;
+    you.x = P.x; you.y = P.y; you.z = P.z; you.vx = P.vx; you.vz = P.vz; you.r = v && v.kind !== 'pack' ? v.r + 0.3 : 0.34;
     F.guests = this.guests;
     if (dt > 0) {
       this.soften(this.bodies); // nobody bumps into himself
@@ -131,6 +131,7 @@ export class StreetLife {
       const n = Math.max(1, Math.ceil(dt / 0.05));
       this.service!.before();
       for (let i = 0; i < n; i++) { T.step(dt / n); F.update(dt / n, you, T); }
+      for (const c of T.cars) if (c.siren) F.doings.notice(c.x, c.y + 1.8, c.z, 55); // heads turn after it
       this.renew(dt);
       this.service!.after(dt);
       this.sounds(dt);
@@ -240,7 +241,7 @@ export class StreetLife {
     const F2 = this.walkers!, calls: { b: BusStop; hx: number; hz: number }[] = [];
     F2.cold = this.cold; F2.around = W.walk;
     const D2 = F2.doings; D2.wide = !(g.input.touch || g.world.lite); D2.rain = C.rain; D2.slick = Math.max(C.snow, C.snowCover); D2.cold = this.cold; D2.hour = h; D2.warm = (w?.temp ?? 60) > 82;
-    F2.mild = !this.cold && C.rain < 0.1 && h > 7 && h < 22; F2.open = h > 8 && h < 22;
+    F2.mild = !this.cold && C.rain < 0.1 && h > 7 && h < 22; F2.open = h > 8 && h < 22; F2.runs = C.rain > 0.1 || C.snow > 0.5 || h < 6 || h > 21.5 ? 0 : this.cold ? 0.03 : 0.045;
     F2.riders = (h < 5 ? 0.15 : h < 6.5 ? 0.6 : h < 9.5 ? 1.5 : h < 15 ? 0.9 : h < 19 ? 1.5 : h < 22 ? 0.8 : 0.4) * this.share;
     F2.survey(P.x, P.z);
     for (const l of this.near) for (const w of [l * 2, l * 2 + 1]) for (const b of N.stops.get(w) ?? []) {
@@ -427,7 +428,7 @@ export class StreetLife {
 
   private honk(c: Car) {
     if (this.quiet > 0) return;
-    this.quiet = 2.4;
+    this.quiet = 2.4; this.walkers?.doings.notice(c.x, c.y + 1.2, c.z, 38);
     audio.play(c.kind === BUS ? 'bus-horn' : c.kind === CYCLE ? 'bell' : 'horn', audio.near(c.x, c.z, 90));
   }
 

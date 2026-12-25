@@ -3,7 +3,8 @@
   x, z     the foot, in eighths of a metre from the corner of the first tile, x east and z south
   y        height of the ground there, in centimetres
   a        where its arm points, out over the alley: 256 steps to the circle, 0 east, a quarter turn north
-  f        1 the next pole hangs on the same wires, 2 a transformer, 4 a street light, 8 a drain in the middle of the alley here
+  f        1 the next pole hangs on the same wires, 2 a transformer, 4 a street light, 8 a drain in the middle of the alley here,
+           64 none to the houses, because the L is near
   la, lb   further pairs of poles with a wire between them, where two alleys meet
 
 The map knows the alleys but not their poles. By rule: one row along one side, 30 to 40 m apart, close to the edge, never before a garage, a door, a drive or a
@@ -125,7 +126,12 @@ OPEN[[K.LAWN, K.GRASS, K.DIRT, K.PAVED, K.PARKING, K.LOT_PAINT, K.BUILDING, K.CI
 WALK = [q[1] for q in osm["lines"] if q[3].get("highway") in ("footway", "path", "cycleway", "steps", "pedestrian") and q[3].get("tunnel") != "yes" and play.intersects(q[1])]
 MAIN = [q[1] for q in osm["lines"] if q[3].get("highway") in ("primary", "secondary", "trunk", "motorway", "motorway_link", "tertiary") and play.intersects(q[1])]
 ROADS = [q[1] for q in osm["lines"] if q[3].get("highway") in ("residential", "unclassified", "living_street", "tertiary", "secondary", "primary") and play.intersects(q[1])]
-RAIL = [q[1] for q in osm["lines"] if q[3].get("railway") in ("rail", "light_rail", "subway") and q[3].get("tunnel") != "yes" and play.intersects(q[1])]
+# Every track that is not in a tunnel, also past the edge where one still sees it, and the ways of the trains as the game drives them (names.json, x y z in twentieths of a metre).
+RAIL = [q[1] for q in osm["lines"] if q[3].get("railway") in ("rail", "light_rail", "subway") and q[3].get("tunnel") != "yes" and q[1].intersects(play.buffer(400))]
+for r in json.loads((DATA / "names.json").read_text())["trains"]:
+    c = np.array(r["p"], float).reshape(-1, 3)[:, [0, 2]] / 20 * [1, -1]
+    RAIL += [shapely.LineString(c[k:k + 11]) for k in range(0, len(c) - 1, 10)]  # in short pieces, which are found faster
+CLEAR, AWAY, HOUSES = 15.0, 12.0, 42.0  # how far from a track a pole stands, a wire hangs, and wires to the houses begin: those are up to 30 m long
 PARK = [g for _w, g, t in osm["areas"] if t.get("leisure") in ("park", "garden", "nature_reserve", "golf_course") and g.area > 1500 and play.intersects(g)]
 walk_tree, main_tree, road_tree, rail_tree, park_tree = (shapely.STRtree(v) for v in (WALK, MAIN, ROADS, RAIL, PARK))
 
@@ -181,7 +187,7 @@ def row(L):
 for number, L in enumerate(lines):
     t, q, u = row(L)
     P = shapely.points(q)
-    base = shapely.contains(inner, P) & far(rail_tree, P, 11.0) & far(park_tree, P, 0.5)
+    base = shapely.contains(inner, P) & far(rail_tree, P, CLEAR) & far(park_tree, P, 0.5)
     if poles:  # not two at one corner
         A = np.array([(o["x"], o["y"]) for o in poles])
         A = A[(np.abs(A - q.mean(0)) < np.ptp(q, axis=0) / 2 + 200).all(1)]
@@ -224,7 +230,7 @@ for number, L in enumerate(lines):
         beyond, behind = cls[cell(q + n * (edge + 0.5)[:, None])], cls[cell(q + n * (edge + 1.4)[:, None])]
         ok = base & (edge > 1.55) & (edge < 4.3) & (cls[cell(q)] == K.ALLEY) & OPEN[beyond] & OPEN[behind] & ~house[cell(p)] & ~house[cell(p + n * -0.25)] & ~hands[tuple(v // 2 for v in cell(p))]
         w = np.flatnonzero(ok)
-        for tree, d in ((ring_tree, 0.31), (door_tree, 0.45), (walk_tree, 1.6), (thing_tree, 0.9), (spots, 4.0), (bad, 0.01), (road_tree, 7.5), (main_tree, 14.0)):
+        for tree, d in ((ring_tree, 0.31), (rail_tree, CLEAR), (door_tree, 0.45), (walk_tree, 1.6), (thing_tree, 0.9), (spots, 4.0), (bad, 0.01), (road_tree, 7.5), (main_tree, 14.0)):
             if len(w):
                 ok[w] &= far(tree, pts[w], d)
                 w = np.flatnonzero(ok)
@@ -269,7 +275,7 @@ for number, L in enumerate(lines):
     hits = shapely.get_coordinates(shapely.intersection(shapely.union_all([ROADS[k] for k in road_tree.query(L.buffer(8))]), L.buffer(1.0))) if len(road_tree.query(L.buffer(8))) else np.zeros((0, 2))
     for e, (i, joined) in enumerate(chain):
         x, y = p[i]
-        if joined and rail_tree.query(shapely.LineString([p[chain[e - 1][0]], p[i]]), predicate="dwithin", distance=5).size:
+        if joined and rail_tree.query(shapely.LineString([p[chain[e - 1][0]], p[i]]), predicate="dwithin", distance=AWAY).size:
             joined = False
         if e and joined:
             poles[-1]["f"] |= 1
@@ -282,6 +288,8 @@ for number, L in enumerate(lines):
             since = 0
         if e % 2 == 1:
             f |= 8
+        if len(rail_tree.query(shapely.Point(x, y), predicate="dwithin", distance=HOUSES)):
+            f |= 64
         poles.append({"x": x, "y": y, "a": float(np.arctan2(-n[i][1], -n[i][0])), "f": f, "line": number})
     # An alley whose rows are too short for a transformer gets one all the same.
     if len(chain) > 2 and not any(o["f"] & 2 for o in poles[at0:]):
@@ -306,7 +314,7 @@ for i, L in enumerate(lines):
             b = other[d.argmin()]
             g = shapely.LineString([xy[a], xy[b]])
             over = ring_tree.query(g, predicate="intersects")
-            if g.length > 48 or np.hypot(*(xy[a] - E)) > 40 or len(over) and tops[over].max() > 6.5 or len(rail_tree.query(g, predicate="dwithin", distance=5)):
+            if g.length > 48 or np.hypot(*(xy[a] - E)) > 40 or len(over) and tops[over].max() > 6.5 or len(rail_tree.query(g, predicate="dwithin", distance=AWAY)):
                 continue
             links.append((int(a), int(b)))
             break

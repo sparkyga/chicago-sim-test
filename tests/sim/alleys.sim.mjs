@@ -11,6 +11,11 @@ for (let i = 0; i < A.n; i++) { if (A.f[i] & HAS.CAN) cans.push(i); if (A.f[i] &
 const hung = new Set(A.more.flat()); for (let i = 0; i < A.n; i++) if (!hung.has(i)) lone++;
 gaps.sort((a, b) => a - b); t.ok(gaps[0] > 15 && gaps.at(-1) < 48.5 && gaps[gaps.length >> 1] > 30, `${gaps.length} spans from ${gaps[0].toFixed(0)} to ${gaps.at(-1).toFixed(0)} m, half of them over ${gaps[gaps.length >> 1].toFixed(0)}`);
 t.ok(lone < A.n * 0.03, `${lone} poles without a wire`); t.ok(cans.length > A.n / 6 && cans.length < A.n / 2.5, `${cans.length} transformers`);
+// The L: no pole within 15 m of the way of a train, no wire between poles within 12, and none to a house from a pole within 42. The browser suite trains-clear looks at the same as drawn.
+{ const R = s.game.trains.lines, by = [], near = (x, z) => { let d = 1e9; for (const l of R) { const k = l.nearest(x, z), a = l.from > 20 ? l.from + 17 : l.from, e = l.till < l.length - 20 ? l.till - 17 : l.till; if (k.s >= a && k.s <= e) d = Math.min(d, k.d); } return d; }, D = Array.from({ length: A.n }, (_, i) => near(A.x[i], A.z[i]));
+  D.forEach((d, i) => { if (d < 14.8 || d < 41.5 && !(A.f[i] & HAS.ALONE)) by.push(`pole ${A.x[i].toFixed(0)},${A.z[i].toFixed(0)} ${d.toFixed(0)} m`); });
+  for (const [i, j] of A.more) if (Math.min(D[i], D[j]) < 60) for (let f = 0.1; f < 1; f += 0.1) { const x = A.x[i] + (A.x[j] - A.x[i]) * f, z = A.z[i] + (A.z[j] - A.z[i]) * f; if (near(x, z) < 11.8) { by.push(`wire ${x.toFixed(0)},${z.toFixed(0)}`); break; } }
+  t.ok(R.length === 6 && !by.length, `all of them keep clear of the six ways of the L, the nearest pole by ${Math.min(...D).toFixed(1)} m${by.length ? `: not ${by.length}, such as ${by.slice(0, 5).join('; ')}` : ''}`); }
 const seen = [], undrawn = [], soft = [], doors = [], stuck = [], bare = []; let wires = 0, drops = 0, spans = 0;
 for (let k = 0; k < 12; k++) {
   const o = Math.floor(((k + 0.5) / 12) * A.n), x = A.x[o], z = A.z[o], a = A.a[o], ox = Math.cos(a), oz = -Math.sin(a), name = `${x.toFixed(0)},${z.toFixed(0)}`;
