@@ -2,9 +2,13 @@ import { M } from '../../game/art';
 import type { Game } from '../../game/game';
 import { box, quarter, SANS, write, type Kit, type Place } from '../exteriors/kit';
 import { pitched, square, stage, type XZ } from '../exteriors/roofs';
-import { BR, CUT, door, sheet, win } from './northcenter-homes';
+import type { Shape } from '../../world/build/shape';
+import { C } from '../../world/classes';
+import { repave } from '../ground';
+import { loggia } from './bucktown-kit';
+import { BARS, BR, CUT, door, H, sheet, win } from './northcenter-homes';
 import { arched, ledge, mass, sashes } from './northcenter-parts';
-import { cornerTurret, flagpole, parapet, portal } from './parts';
+import { chainFence, cornerTurret, flagpole, parapet, portal } from './parts';
 
 /** Irving Park Road between Sheridan and Western, the pieces that make a front that front. After pictures taken from a car in September 2017; walls, windows and shops are in world/book/western.ts. */
 const T8 = Math.PI / 8, SLATE = 0x3f4549, STONE = 0xcbbfa6, TIMBER = 0x4a3226;
@@ -94,16 +98,42 @@ function tower(k: Kit) {
   for (const [y, h] of [[32.6, 0.4], [35.7, 0.4], [41.4, 0.7]]) square(S, 0, 0, y, y + h, 4.25, 4.25, STONE, CUT, 0, true); square(S, 0, 0, 42.1, 43.4, 3.7, 3.7, brick, BR, 0, true); for (const x of [-3.6, 3.6]) for (const z of [-3.6, 3.6]) S.box(x, 42.8, z, 1.1, 1.6, 1.1, brick, BR);
   for (let i = 0; i < 4; i++) { p.frame(0, 0, 0, (i * Math.PI) / 2); for (let a = 0; a < 10; a++) for (let b = 0; b < 3; b++) if ((a + b) % 2) sheet(S, 4.14, 33.1 + b * 0.82, 33.92 + b * 0.82, -4.05 + a * 0.81, -3.24 + a * 0.81, 0xe6e0d0, CUT); for (const z of [-2.4, 0, 2.4]) { win(S, 36.8, z, 1.3, 2.9, { c: STONE, t: 0.14, code: CUT, f: 0x2a2c2e, n: 2 }, 4.1); win(S, 27.6, z, 1.3, 3.2, { c: STONE, t: 0.14, code: CUT, f: 0x2a2c2e, n: 2 }, 4.1); } } p.frame();
 }
+/** Deep balconies of the newer blocks of flats, as the pictures of 2017 show them: 1426 to 1430 between slim piers with stone caps, their top floor a little back; 1822 to 1842 in black brick, four tiers in two stacks, strips of windows
+ *  with white boards between them; 1906 to 1914 red piers before orange brick. */
+const pier = (S: Shape, z: number, w: number, y0: number, y1: number, c: number, cap2 = 0, d = 0.4) => { S.box(d / 2, (y0 + y1) / 2, z, d, y1 - y0, w, c, BR, 'b'); if (cap2) S.box(d / 2, y1 + 0.1, z, d + 0.12, 0.2, w + 0.12, cap2, CUT); };
+function decks1426(k: Kit) {
+  for (const [a, b, c, d] of [[-1275.94, -3824.66, -1268.6, -3824.77], [-1283.17, -3824.55, -1275.94, -3824.66], [-1290.46, -3824.18, -1283.75, -3824.49]] as const) {
+    const p = k.wall(a, b, c, d, 6.83), S = p.draw, T = p.thin, l = Math.hypot(c - a, d - b), brick = 0x74625a, stone = 0xc9c0ae; for (const y of [4.45, 7.75]) loggia(S, T, 0.5, l - 2.3, y, 2.95, { edge: stone, rail: 0x1f2226, n: 4 }); for (const y of [4.45, 7.75]) loggia(S, T, -l / 2 + 0.75, 0.9, y, 2.95, { edge: stone, rail: 0x1f2226, n: 1 });
+    for (const [z, h] of [[l / 2 - 0.2, 12.2], [-l / 2 + 1.45, 11.7], [-l / 2 + 0.2, 12.2]] as const) pier(S, z, 0.42, 3.9, h, brick, stone); S.box(0.2, 10.95, 0, 0.4, 0.5, l, stone, CUT, 'k'); T.quad([0.36, 11.2, l / 2 - 0.4], [0.36, 11.2, -l / 2 + 1.7], [0.36, 12.2, -l / 2 + 1.7], [0.36, 12.2, l / 2 - 0.4], 0x1f2226, BARS); S.box(0.06, 14.05, 0, 0.16, 0.3, l, stone, CUT, 'k');
+  }
+}
+function decks1822(k: Kit) {
+  for (const [a, b, c, d] of [[-2101.92, -3815.58, -2081.16, -3815.95], [-2124.5, -3815.14, -2103.73, -3815.51], [-2147.29, -3814.93, -2126.53, -3815.3]] as const) {
+    const p = k.wall(a, b, c, d, 6.75), S = p.draw, T = p.thin, black = 0x3b3536, pale = 0x9a9190; S.box(0.05, 5.25, 0, 0.1, 1.6, 20.7, 0xa89a94, BR, 'k');
+    for (const s of [1, -1]) { for (const y of [6.1, 9.45, 12.8, 16.15]) loggia(S, T, s * 6.3, 6.9, y, 3.0, { edge: 0x55504e, rail: 0x1f2226, n: 4 }); for (const e of [2.65, 9.95]) pier(S, s * e, 0.5, -0.3, 19.7, black); } S.box(0.12, 19.55, 0, 0.24, 0.5, 20.7, pale, BR, 'k');
+    S.box(0.06, 12.3, 0, 0.12, 14.2, 4.6, pale, BR, 'k'); for (const z of [1.1, -1.1]) for (const y of [6.6, 9.95, 13.3, 16.65]) { sashes(S, y, z, 1.25, 2.0, 1, 0x24272b, y + z, 0.13); S.box(0.14, y - 0.6, z, 0.06, 0.95, 1.25, 0xe2e2de, H, 'k'); }
+  }
+}
+function decks1906(k: Kit) {
+  const p = k.wall(-2237.68, -3812.45, -2207.96, -3812.97, 6.72), S = p.draw, T = p.thin, l = 29.7, red = 0x7c4538, cap = 0xb9a48c; for (const y of [4.3, 7.4]) loggia(S, T, -l / 2 + 2.2, 3.2, y, 2.8, { edge: 0xa8745c, rail: 0x3a3230, n: 2 }); for (let j = 0; j <= 8; j++) { const z = l / 2 - 0.35 - j * 3.62; pier(S, z, 0.7, -0.3, 11.2, red, cap, 0.5); S.box(0.3, 3.4, z, 0.62, 0.7, 0.9, cap, CUT); } S.box(0.05, 13.95, 0, 0.14, 0.4, l, cap, CUT, 'k');
+}
+/** The copper dome that somebody put on the roof of 1464, and the white room beside it. */
+function dome(k: Kit) { const p = k.at(-1402.6, -3831.2, 0, 6.7), S = p.draw; p.box(1.6, 12.4, 2.6, 5.0, 2.6, 6.5, 0xe6e4de, 0, 'b'); stage(S, 0, 0, 11.0, 12.9, 2.05, 2.05, 14, 0x8d6a50, BR); const R = 2.1, c = 0xb06a42; for (const [a, b] of [[0, 0.42], [0.42, 0.84], [0.84, 1.2], [1.2, 1.5]]) stage(S, 0, 0, 12.9 + Math.sin(a) * R, 12.9 + Math.sin(b) * R, Math.cos(a) * R, Math.cos(b) * R, 14, c, M.METAL); S.cyl(0, 0, 14.95, 15.5, 0.1, 0.04, 6, c, M.METAL); p.post(0, 0, 2, 11, 15); }
+/** 1844: the house was torn down in 2022 and nothing has come yet: a lot of gravel behind a wire fence. */
+function lot(k: Kit) { chainFence(k, [[-2156.4, -3814.2], [-2148, -3814.5]], { h: 1.8, gates: [[-2150.2, -3814.4]], gap: 1.6 }); }
+
 /** Pointed skylights of green glass on the drugstore at Oakley. */
 function skylights(k: Kit) { for (const [x, z, s] of [[-3027.5, -3762.5, 3.4], [-3021.6, -3763.6, 2.5]] as const) { const p = k.at(x, z, 0, 4.9), S = p.draw; square(S, 0, 0, 4.4, 5.9, s, s, 0xb29878, BR); square(S, 0, 0, 5.9, 6.15, s + 0.12, s + 0.12, 0x2f5a4c, 0, 0, true); square(S, 0, 0, 6.15, 6.15 + s * 0.75, s, 0.05, 0x4f8a78, M.GLASS); for (const a of [1, -1]) for (const b of [1, -1]) S.beam([a * s, 6.15, b * s], [0, 6.2 + s * 0.75, 0], 0.1, 0x2f5a4c); } }
 export function irving(g: Game) {
   for (const r of [[[-2380, -3808], [-2368, -3808], [-2368, -3800], [-2380, -3800]], [[-3141, -3777], [-3124, -3777], [-3124, -3766], [-3141, -3766]], [[-1734, -3823.6], [-1722, -3823.8], [-1722, -3815], [-1734, -3815]]] as [number, number][][]) g.world.clearing(r, { cars: false, furniture: false });
   g.world.cut(-1945.4, -3767.9); g.world.clearing([[-1964, -3788], [-1927.9, -3788.6], [-1926.8, -3748], [-1963, -3747]], { cars: false, doors: true, roofs: true }); g.world.clearing([[-1972, -3796], [-1952, -3796], [-1952, -3787], [-1972, -3787]], { cars: false, furniture: false }); // one sees the tower from under the bridge
   quarter(g, 'wt-irving1', -2380, -3800, [['wt-lincoln', -2374, -3811, 'chunk', lincoln]]);
-  quarter(g, 'wt-irving2', -1262, -3826, [['wt-bays', -1262, -3826, 'chunk', bays]]);
+  quarter(g, 'wt-irving2', -1262, -3826, [['wt-bays', -1262, -3826, 'chunk', bays], ['wt-decks1426', -1279, -3825, 'chunk', decks1426]]); quarter(g, 'wt-irving10', -1402, -3831, [['wt-dome', -1402, -3831, 500, dome]]);
   quarter(g, 'wt-irving4', -3132, -3766, [['wt-gables', -3132, -3766, 'chunk', gables]]);
   quarter(g, 'wt-irving5', -1935, -3805, [['wt-printing', -1945, -3768, 'chunk', printing, lofts], ['wt-tower', -1935, -3830, 700, tower]]);
   quarter(g, 'wt-irving6', -1748, -3823, [['wt-storage', -1748, -3823, 'chunk', storage]]);
   quarter(g, 'wt-irving9', -1123, -3830, [['wt-rizal', -1123, -3830, 'chunk', rizal]]);
+  g.world.cut(-2151.8, -3823.6); const bare = { [C.PLAZA]: C.DIRT, [C.LAWN]: C.DIRT, [C.GRASS]: C.DIRT, [C.MEADOW]: C.DIRT, [C.BUILDING]: C.DIRT, [C.CITY]: C.DIRT, [C.PAVED]: C.DIRT }; repave(g, [[-2156.6, -3850], [-2148.3, -3850], [-2148.1, -3814.4], [-2156.4, -3814.1]], bare); g.world.clearing([[-2156.6, -3850], [-2148.3, -3850], [-2148.1, -3814], [-2156.4, -3813.7]], { doors: true, cars: false, plants: true });
+  quarter(g, 'wt-irving3', -2150, -3815, [['wt-decks1822', -2114, -3815, 'chunk', decks1822], ['wt-decks1906', -2222, -3813, 'chunk', decks1906], ['wt-lot', -2152, -3820, 'chunk', lot]]);
   quarter(g, 'wt-irving7', -3024, -3763, [['wt-skylights', -3024, -3763, 260, skylights]]);
 }
