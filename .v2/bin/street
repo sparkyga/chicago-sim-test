@@ -1,0 +1,54 @@
+#!/usr/bin/env python3
+"""street: what a 360-degree street camera (KartaView, mostly October 2022) saw of a building. To look at while building, never to copy into the game.
+
+  street near X Z [r]                              which drives pass within r metres (default 300) and loads their list (once, then kept)
+  street out.jpg X,Z[,H[,FOV[,FROMX,FROMZ]]] …     one picture for each point (world metres); H metres over the street to look at (6), FOV in degrees (75),
+                                                   FROM: a standpoint to choose the nearest camera to, e.g. from across the corner
+Only streets that somebody rode: Halsted, Clark, Sheffield, Wellington, Southport, Lake Shore Drive and others. The cameras tilt: TILT=10 street … levels a slanted picture (default 18)."""
+import json, math, os, sys, time, urllib.request
+R = os.environ.get('OUT', '/tmp/v2out') + '/street'; os.makedirs(R, exist_ok=True); UA = {'User-Agent': 'Claude-User/1.0 (reads reference photos, one at a time)'}
+if len(sys.argv) < 3: print(__doc__); sys.exit()
+try: import numpy as np, pyproj; from PIL import Image, ImageDraw
+except ImportError: V = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../.venv/bin/python'); os.execv(V, [V, *sys.argv])
+# The map's own projection. Rough metres per degree would be 9 m off in the north.
+P_ = pyproj.Transformer.from_crs('EPSG:4326', '+proj=tmerc +lat_0=41.92 +lon_0=-87.65 +k=1 +x_0=0 +y_0=0 +ellps=GRS80 +units=m +no_defs', always_xy=True)
+def xz(la, lo): x, y = P_.transform(lo, la); return x, -y
+def ll(x, z): lo, la = P_.transform(x, -z, direction='INVERSE'); return la, lo
+def get(u, f):
+    f = f'{R}/{f}'
+    if not os.path.exists(f): time.sleep(0.8); d = urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=40).read(); open(f + '.part', 'wb').write(d); os.replace(f + '.part', f)
+    return f
+F = R + '/all2.json'; A = json.load(open(F)) if os.path.exists(F) else {}
+def load(s):
+    if s in A: return
+    A[s] = []
+    for pg in range(1, 25):
+        r = json.load(open(get(f'https://api.kartaview.org/2.0/sequence/{s}/photos?itemsPerPage=1000&page={pg}', f'q_{s}_{pg}.json'))).get('result') or {}
+        for p in r.get('data') or []:
+            if p.get('fieldOfView') == '360' and p.get('imageProcUrl'): x, z = xz(float(p['lat']), float(p['lng'])); A[s].append([round(x, 1), round(z, 1), float(p.get('heading') or 0), p['imageProcUrl'], p['id']])
+        if not r.get('hasMoreData'): break
+    json.dump(A, open(F, 'w')); print(s, len(A[s]), 'pictures')
+if sys.argv[1] == 'near':
+    x, z = map(float, sys.argv[2:4]); r = int(sys.argv[4]) if len(sys.argv) > 4 else 300
+    d = json.load(open(get(f'https://api.kartaview.org/2.0/photo/?lat={ll(x, z)[0]:.6f}&lng={ll(x, z)[1]:.6f}&radius={min(r, 480)}&itemsPerPage=150&join=sequence', f'n_{x:.0f}_{z:.0f}_{r}.json')))
+    for s in dict.fromkeys(str(p.get('sequenceId') or (p.get('sequence') or {}).get('id')) for p in (d.get('result') or {}).get('data') or [] if p.get('fieldOfView') == '360'): load(s)
+    for s, P in A.items(): n = [p for p in P if math.hypot(p[0] - x, p[1] - z) < r]; print(s, len(n), 'here', [(p[0], p[1]) for p in n[::max(1, len(n) // 6)]])
+    sys.exit()
+for s in ('6174217', '6193289'): load(s)
+BACK = {'6193289'}  # drives whose camera is mounted the other way round: found out by house numbers on both sides of Halsted Street
+W, H, TH = 640, 480, math.radians(float(os.environ.get('TILT', '18'))); P = [[p[0], p[1], p[2] + (180 if s in BACK else 0), *p[3:]] for s, l in A.items() for p in l]; T = []
+def crop(im, yaw, pitch, fov):
+    a = np.asarray(im); h, w = a.shape[:2]; f = (W / 2) / math.tan(math.radians(fov) / 2); X, Y = np.meshgrid(np.arange(W) - W / 2 + .5, np.arange(H) - H / 2 + .5); Z = np.full_like(X, f)
+    c, s = math.cos(pitch), math.sin(pitch); y, z = Y * c - Z * s, Y * s + Z * c
+    c, s = math.cos(yaw), math.sin(yaw); X, z = X * c + z * s, z * c - X * s
+    c, s = math.cos(TH), math.sin(TH); y, z = y * c + z * s, z * c - y * s
+    u = (np.arctan2(X, z) / (2 * math.pi) + .5) % 1 * w; v = np.clip((.5 + np.arctan2(y, np.hypot(X, z)) / math.pi) * h, 0, h - 1)
+    return Image.fromarray(a[v.astype(int), u.astype(int) % w])
+for s in sys.argv[2:]:
+    n = [float(t) for t in s.split(',')]; x, z = n[:2]; hh = n[2] if len(n) > 2 else 6; fov = n[3] if len(n) > 3 else 75; fx, fz = n[4:6] if len(n) > 5 else (x, z)
+    p = min(P, key=lambda p: math.hypot(p[0] - fx, p[1] - fz)); dx, dz = x - p[0], z - p[1]; d = math.hypot(dx, dz)
+    t = crop(Image.open(get(p[3], f'i_{p[4]}.jpg')).convert('RGB'), math.atan2(dx, -dz) - math.radians(p[2]) + math.pi, math.atan2(hh - 2.5, d), fov)
+    ImageDraw.Draw(t).text((5, 5), f'{s} from {p[0]:.0f},{p[1]:.0f}, {d:.0f} m', fill=(255, 255, 0), stroke_width=2, stroke_fill=(0, 0, 0)); T.append(t)
+c = min(3, len(T)); S = Image.new('RGB', (W * c, H * ((len(T) + c - 1) // c)))
+for i, t in enumerate(T): S.paste(t, (i % c * W, i // c * H))
+S.save(sys.argv[1], quality=85)

@@ -1,0 +1,410 @@
+# Building permits since the laser survey: southport
+
+x east, z south, metres (the point of the address, up to 30 m off). `down` torn down, `new` built or being built; a permit is not yet a building. Garages at the end.
+
+## Buildings
+
+- down 2025-01-27 3650 N Ashland Ave [-1579, -3165] wreck and remove a 1 story masonry building and the asphalt parking lot
+- down 2021-05-21 3310 N Bell Ave [-2871, -2410] wreck and remove a 1 story masonry residence and a detached frame garage
+- new 2021-07-27 3310 N Bell Ave [-2871, -2410] spr 2019 cbc - new single family residence with basement and two car garage with roof deck and access stairs, as per plans.**certified corrections subject to field inspec
+- down 2022-01-28 3312 N Bell Ave [-2871, -2416] wreck and remove a 1 story frame residence
+- new 2022-03-11 3312 N Bell Ave [-2871, -2416] sc 2019 cbc: new 2 story single family residence with basement and two car garage with roof deck and access stairs, as per plans. va - r5
+- down 2026-11-19 3421 N Bell Ave [-2851, -2644] demolition of a 2-story residential occupancy building. 2 residential units. 0 non-residential units. includes demolition of residential private garage. location on lot: 
+- new 2017-04-18 3422 N Bell Ave [-2876, -2650] erect exterior stair, roof deck with pergola of the exist. detached garage for existing single family residence per plan
+- new 2024-08-28 3452 N Bell Ave [-2878, -2744] spr 2019 cbc - erect type 5a two-story sfh with basement, rooftop deck, detached frame 2 -car garage with roof deck accessed by metal stair, and 6'h perimeter fencing per
+- down 2024-10-04 3452 N Bell Ave [-2878, -2744] wreck and remove a 2 story frame multi unit residence
+- down 2018-05-01 3455 N Bell Ave [-2854, -2751] wreck and remove a 1 1/2 story frame residence and a detached frame garage
+- new 2018-06-26 3455 N Bell Ave [-2854, -2751] erect a 2 story iva frame single family residence with basement and 2 car detached garage with roof deck, open stairs and exterior fireplace per plans
+- down 2018-06-21 3504 N Bell Ave [-2879, -2796] wreck and remove a 2 story masonry multi unit residence only
+- new 2018-07-02 3504 N Bell Ave [-2879, -2796] self-cert: eract a new two story frame sfr w/ garage & roof deck per attached plans.
+- new 2019-11-01 3510 N Bell Ave [-2879, -2815] erect a 2 story, iva frame with brick veneer single family residence with basement and detached 3 car garage with roof deck , access stairs per plans
+- down 2019-11-07 3510 N Bell Ave [-2879, -2815] wreck and remove a 2 story masonry multi unit residence and a detached frame garage
+- down 2020-04-13 3624 N Bosworth Ave [-1477, -3086] wreck and remove a 2 story frame multi unit residence and a detached frame garage
+- new 2020-04-22 3624 N Bosworth Ave [-1477, -3086] erect a 3 story ,iva frame single family residence with basement, 2 car garage with roof deck and pergola , provide automatic sprinkler system to entire building , per pl
+- down 2019-02-14 3625 N Bosworth Ave [-1453, -3086] wreck and remove a 2 story brickmulti unit residence anda detached masonry garage
+- new 2019-04-25 3625 N Bosworth Ave [-1453, -3086] erect a 2 story, iva frame single family residence with basement and detached 2 car garage with roof deck per plans
+- down 2019-07-30 3627 N Bosworth Ave [-1453, -3092] wreck and remove a 2 story frame multi unit residence and a detached frame garage
+- new 2019-08-26 3627 N Bosworth Ave [-1453, -3092] erect a 3 story , iva frame single family residence with basement,and detached 2 car garage with roof deck pergola . provide automatic sprinkler system to entire building
+- down 2018-09-19 3644 N Bosworth Ave [-1478, -3148] wreck and remove a 2 story frame multi unit residence
+- new 2018-09-24 3644 N Bosworth Ave [-1478, -3148] erect a 3-story 3b masonry single family residence with basement & roof deck and a detached 3b masonry 2-car garage with roof deck per plans. proposed 5' x 55.5' l.f. iro
+- down 2025-01-06 3719 N Bosworth Ave [-1456, -3270] wreck and remove a 2 story frame residence and a detached frame garage
+- new 2025-01-24 3719 N Bosworth Ave [-1456, -3270] self-cert 2019 crbc: new construction of a (1,089) sq. ft., 3-story, type va frame, 35' ht., single-family residence with partial (657) sq. ft. 3rd story roof deck, (131)
+- down 2026-08-14 3724 N Bosworth Ave [-1481, -3288] complex demolition: wreck and remove a 2 story frame multi unit residence and a detached frame garage
+- new 2026-12-11 3724 N Bosworth Ave [-1481, -3288] ***self cert - 2019 cbc - proposed 3-story framesingle family residence w/ basement new rear raised pationew front steps new brick 2 car garage w/ rooftop deck. fully spr
+- down 2017-07-25 3737 N Bosworth Ave [-1457, -3326] wreck and remove a 2 story frame residence
+- new 2017-09-12 3737 N Bosworth Ave [-1457, -3326] erect 2-story sfr w/ broof-mounted solar panels, and a detached 2-car private garage w/ roof deck and exterior stairs as a self certification permit program project per p
+- new 2023-08-01 3335 N Claremont Ave [-3049, -2482] proposed 2 story sfr w/basement, 6' wood fence, and rear 2 car garage w/roof deck and pergola, per plans.
+- down 2023-07-17 3337 N Claremont Ave [-3050, -2489] wreck and remove a 2 story frame multi unit residence and a detached frame garage
+- new 2023-08-11 3337 N Claremont Ave [-3050, -2489] proposed 2 story sfr w/basmeent, 6' wood fence, and rear 2 car garage w/roof deck and pergola, per plans.
+- down 2026-06-16 3435 N Claremont Ave [-3054, -2685] wreck and remove a 2 story frame multi unit residence and a detached frame garage
+- new 2026-06-23 3435 N Claremont Ave [-3054, -2685] proposed 2 story sfr w/basement, wood fence, and 2 car garage w/roof deck and pergola, per plans. administrative adjustment #26-011 to reduce the required front setback a
+- down 2019-08-07 3436 N Claremont Ave [-3078, -2691] wreck and remove a 2 story frame residence and a detached frame garage
+- new 2019-08-16 3436 N Claremont Ave [-3078, -2691] self-cert: new const of a two story single family residence w/ basement and detached two car garage with roof deck w/ stairs, pergola, exterior fireplace as per plans
+- new 2026-11-16 3450 N Claremont Ave [-3079, -2735] self-cert 2019 cbc: new construction of a (2,700) sq. ft., 2-story, type va frame, 30' ht., single-family residence with new (118) sq. ft., covered rear deck and new (400
+- down 2026-11-17 3450 N Claremont Ave [-3079, -2735] demolition of a 2-story residential occupancy building. 2 residential units. 0 non-residential units. location on lot: rear. (ordinary demolition.)
+- down 2026-11-17 3450 N Claremont Ave [-3079, -2735] demolition of a 2-story residential occupancy building. 2 residential units. 0 non-residential units. location on lot: front. (complex demolition.)
+- down 2024-11-20 3456 N Claremont Ave [-3079, -2753] wreck and remove a 2 story frame multi unit residence and a detached frame garage
+- new 2024-12-18 3456 N Claremont Ave [-3079, -2753] self-cert 2019 cbrc: new construction (5,320) sq. ft. 2-story, type va frame, 30' ht., single-family residence with (1,148) sq. ft. roof deck and new (297) sq. ft. 2-car 
+- new 2026-04-30 3456 N Claremont Ave [-3079, -2753] self-cert 2019 cbc: new construction (520) sq. ft., 2-story, type va frame, 22' ht., 2-car detached garage with 2nd floor coach house adu in rear of existing 2-story, typ
+- down 2022-01-13 3529 N Claremont Ave [-3057, -2868] wreck and remove a 2 story masonry multi unit residence and a detached frame garage
+- new 2022-01-14 3529 N Claremont Ave [-3057, -2868] self-cert 2019 cbrc: new 2 story frame sfr w/ trash enclosure & new frame garage w/ roof deck & pergola (construction type va, occupancy r-5)
+- new 2018-08-05 3534 N Claremont Ave [-3082, -2886] self-cert: new 2 car garage only for an existing single family residence per plans.
+- down 2022-02-25 3535 N Claremont Ave [-3058, -2887] wreck and remove a 2 story masonry multi unit residence
+- new 2022-07-26 3535 N Claremont Ave [-3058, -2887] spr 2019 cbc:erect 2 story with basement frame single family residence with roof top deck, pergola on roof top deck, stair enclosure, new rear deck, front stairs & new 2 
+- new 2021-09-10 3616 N Claremont Ave [-3085, -3032] spr 2019 cbrc - new 2 car masonry garage with rooftop deck at (2) story frame single family residence (conditional permit subject to field inspections)
+- new 2018-07-23 3940 N Clark St [-979, -3731] currently rooftop 3 with sled mounts for sprint will mount one new antennas per existing sled. building is used for housing
+- new 2018-05-24 4000 N Clark St [-1032, -3825] remove exist. 137 s.f. 1-story gas station kiosk & pump canopy to erect new 1,244 s.f. convenience store including replacement/relocation of (3) exist. gas pumps & new pu
+- down 2018-06-18 4000 N Clark St [-1032, -3825] wreck & remove canopy & koisk for gas station (free standing car wash to remain)
+- down 2026-07-28 3214 N Damen Ave [-2365, -2228] complex demolition: wreck and remove a 2 story frame residence and a detached frame garage
+- new 2026-08-14 3214 N Damen Ave [-2365, -2228] self-cert 2019 cbc: full building permit for 3 story 4 d.u. building with basement, rooftop deck, rooftop stair enclosures, rear deck at 1st story, terrace at 1st/2nd sto
+- down 2021-10-21 3330 N Damen Ave [-2370, -2482] wreck and remove a 2 story frame multi unit residence and a detached garage
+- new 2021-12-16 3330 N Damen Ave [-2370, -2482] ***no roof deck allowed** sc 2019 cbc - erect a 3 story, 3 dwelling unit masonry bldg, basement, rear open deck and porch, and a detached 3 car garage with a roof deck an
+- down 2019-07-15 3444 N Damen Ave [-2375, -2733] wreck and remove a 2 story frame residence and a detached frame garage
+- new 2019-08-29 3444 N Damen Ave [-2375, -2733] self-cert: erect a 2 story ,iva frame single family residence with basement and detached 2 car garage with roof deck per plans.
+- down 2018-05-29 3509 N Damen Ave [-2352, -2814] wreck and remove a 2 story frame multi unit residence and detached frame garage
+- down 2019-08-23 3434 N Greenview Ave [-1370, -2714] wreck and remove a 2 story masonry multi unit residence and a detached frame garage
+- new 2024-05-29 3505 N Greenview Ave [-1347, -2823] self -cert 2019 erect a 3 story va frame, fully sprinklered, single family home with basement, first fl covered deck, third fl covered deck , fully 13d splinker, private 
+- down 2021-05-11 3509 N Greenview Ave [-1348, -2835] wreck and remove a 2 story masonry multi unit residence
+- new 2022-06-03 3521 N Greenview Ave [-1348, -2873] construction of rear terrace and accessory building (attached garage + bike storage) to an existing 2 story residential building. work also includes the restoration of an
+- new 2022-12-02 3533 N Greenview Ave [-1349, -2911] sc 2019 cbc proposed 2 story sfr w/basement, roof deck/enclosure w/trellis, and rear 3 car garage w/roof deck,entire building sprinklered per plans.r-5 occ. / type v-a co
+- down 2022-12-20 3533 N Greenview Ave [-1349, -2911] wreck and remove a 1 story masonry residence and a detached frame garage
+- down 2026-02-18 3621 N Greenview Ave [-1352, -3076] wreck and remove a 3 story frame residence
+- down 2025-10-06 3636 N Greenview Ave [-1378, -3125] wreck and remove a 2 story masonry residence
+- down 2020-11-16 3644 N Greenview Ave [-1378, -3150] wreck and remove a 2 story masonry multi unit residence and a detached frame garage
+- new 2023-10-24 3700 N Greenview Ave [-1379, -3215] self-cert. 2019 cbc: erect a three story single family residence with basement, front porch, and roof deck with a three car detached garage with roof deck, a 6' high priv
+- down 2023-10-26 3700 N Greenview Ave [-1379, -3215] wreck and remove a 2 story frame multi unit residence and a detached frame garage
+- down 2021-01-04 3744 N Greenview Ave [-1382, -3353] wreck and remove a 2 story frame multi unit residence and a detached frame garage
+- new 2021-01-05 3744 N Greenview Ave [-1382, -3353] self-cert 2019 cbc - proposed 2 story sfr w/basement, 5' high iron fence and retaining wall, and 2 car garage w/rooftop deck, per plans.sprklr system insatllation to be s
+- new 2017-10-13 3853 N Greenview Ave [-1434, -3580] new basement buildout including new interior walls, plumbing, mechanical & electrical work. **certified plan corrections project - conditional permit: subject to field in
+- new 2021-07-09 3301 N Hamilton Ave [-2645, -2382] sc 2019 cbc - new 2 story frame & brick sfr building w/ basement per plans - new frame garage with roof deck and pergola. va const., r5 use.
+- down 2021-11-16 3301 N Hamilton Ave [-2645, -2382] wreck and remove a 1 story frame residence
+- down 2019-09-26 3305 N Hamilton Ave [-2645, -2395] wreck and remove a 2 story masonry multi unit residence
+- new 2019-07-19 3307 N Hamilton Ave [-2645, -2401] erect a 2 story , iva frame single family residence with basement and detached 2 car garage with roof deck , pergolas , per plans
+- new 2019-09-10 3309 N Hamilton Ave [-2645, -2407] erfect na 2 story , iva frame single family residence with basement & detached 2 car garage with roof deck , pergola ,per plans
+- down 2022-09-20 3331 N Hamilton Ave [-2647, -2476] wreck and remove a 2 story frame multi unut residence and a detached frame garage
+- new 2021-12-14 3341 N Hamilton Ave [-2647, -2508] self-cert 2019 cbc: new 2 story frame sfr w/ new frame garage w/ roof deck (occupancy r-5, construction type va)
+- down 2022-01-27 3341 N Hamilton Ave [-2647, -2508] wreck and remove a 2 story masonry multi unit residence and a detached masonry garage
+- down 2018-08-01 3425 N Hamilton Ave [-2651, -2660] wreck and remove a 2 story frame multi unit residence
+- new 2018-08-16 3425 N Hamilton Ave [-2651, -2660] self-cert: new 2 story frame sfr w/ new frame garage per plans.
+- new 2024-12-09 3441 N Hamilton Ave [-2652, -2710] sc cbc 2019 erect a 2 story type va frame single family residence with a basement, roof deck and an access stair. work includes a 6-foot-high privacy wood fence and a det
+- down 2024-11-19 3443 N Hamilton Ave [-2652, -2716] wreck and remove a 2 story frame residence and a detached frame garage
+- down 2020-06-23 3452 N Hamilton Ave [-2677, -2747] wreck and remove a 2 story masonry residence and a detached masonry garage
+- new 2020-07-10 3452 N Hamilton Ave [-2677, -2747] erect a 2 story , iva frame single family residence with basement and detached 2 car garage with roof deck , pergolas , perplans
+- down 2026-07-27 3512 N Hamilton Ave [-2678, -2824] complex demolition: wreck and remove a 2 story frame residence and a detached frame garage
+- new 2026-07-28 3512 N Hamilton Ave [-2678, -2824] self cert 2019 cbc: erect a 2 story va frame single family residence and attached 2 car garage with roof deck with pergolas, front ornamental iron fences, existing occupa
+- new 2026-08-11 3539 N Hamilton Ave [-2656, -2906] self-cert 2019 cbc with a structural peer review.full building permit for 2 story + basement single-family house with garage connected by enclosed walkway. scope includes
+- down 2026-12-11 3539 N Hamilton Ave [-2656, -2906] demolition of a 1-story residential occupancy building. 1 residential units. 0 non-residential units. includes demolition of residential private garage. location on lot: 
+- new 2018-01-31 3250 N Hoyne Ave [-2568, -2342] erect rooftop deck, vertical metal trellis and open stair at existing 2-car detached frame garage for the exist. 2-story sfr.
+- new 2024-02-23 3300 N Hoyne Ave [-2569, -2383] self-cert 2019 cbc: new 2 story frame sfr w/ new 2 car frame garage w/ roof deck & new 5'-0" h wood fence & trash enclosure (occupancy r-5, const. type va)
+- down 2024-03-06 3300 N Hoyne Ave [-2569, -2383] wreck and remove a one story masonry residence
+- down 2025-07-21 3302 N Hoyne Ave [-2569, -2390] wreck and remove a 1 story masonry residence
+- new 2025-07-30 3302 N Hoyne Ave [-2569, -2390] sc 2019 cbc. erect a 2 story type va frame single family residence with a basement, a 2 car detached garage, 6-foot-high privacy wood and iron fence with a roof deck, per
+- down 2024-12-11 3306 N Hoyne Ave [-2569, -2402] wreck and remove a 2 story frame multi unit residence
+- new 2025-01-08 3306 N Hoyne Ave [-2569, -2402] sc 2019 cbc erect a 2 story type va frame single family residence with a basement, 6' high privacy wood fence, 5' high iron fence and a 2 car detached frame garage with a
+- down 2023-05-10 3329 N Hoyne Ave [-2546, -2472] wreck and remove a 2 story masonry multi unit residence
+- new 2023-06-14 3329 N Hoyne Ave [-2546, -2472] sc 2019 cbc: erect a two story frame single family residence with a basement and a two car detached garage and a roof deck with an access stair, as per plans.r-5 / v-a
+- down 2019-02-07 3427 N Hoyne Ave [-2550, -2668] wreck and remove a 2 story frame multi unit residence
+- new 2019-05-20 3427 N Hoyne Ave [-2550, -2668] 2 story single family residence with basement, raised rear terrace, and detached 2 car garage with roof deck as per plans
+- new 2017-08-09 3431 N Hoyne Ave [-2550, -2681] new two story with basement type 4a construction single family house. a1 occupancy with new 2 car detached garage with roof deck per plans.
+- down 2017-08-28 3431 N Hoyne Ave [-2550, -2681] wreck and remove a 2 story frame multi unit residence (coach house in rear)
+- down 2017-08-28 3431 N Hoyne Ave [-2550, -2681] wreck and remove a 2 story brick multi unit residence (front)
+- new 2021-08-06 3448 N Hoyne Ave [-2576, -2737] self-cert 2019 cbc: new 2 story frame sfr w/ bsmt & new trash encl., new wd fence & new 2 car frame garage w/ roof deck per plans.
+- down 2021-10-28 3450 N Hoyne Ave [-2576, -2743] wereck and remove a 3 story frame multi unit residence
+- down 2019-09-04 3457 N Hoyne Ave [-2552, -2762] wreck and remove a 2 story frame residence and a detached frame garage
+- new 2019-09-05 3457 N Hoyne Ave [-2552, -2762] self-cert: new custom two story frame single family residence with basement & detached two car frame garage with roof deck and metal stairs as per plans
+- down 2018-04-23 3523 N Hoyne Ave [-2554, -2858] wreck and remove a 1 1/2 story frame residence and a detached frame garage
+- new 2018-06-11 3523 N Hoyne Ave [-2554, -2858] erect a 2 story ,iva frame single family residence with basement and 3 car detached garage with roof deck per plans
+- down 2018-03-20 3529 N Hoyne Ave [-2555, -2877] wreck and remove a 2 story frame residence and a detached frame garage
+- new 2018-03-21 3529 N Hoyne Ave [-2555, -2877] self-cert: erect 2 story iva frame simgle family residence with basement, front open porch and 2 car detached garage with private roof deck and open stairs per plans
+- down 2020-10-13 3534 N Hoyne Ave [-2579, -2895] wreck and remove a 2 story frame multi unit residence
+- new 2020-10-28 3536 N Hoyne Ave [-2580, -2901] self-cert - ccc 2019- new 2 story frame sfr w/ new frame garage w/ roof deck per plans.
+- down 2023-09-11 3542 N Hoyne Ave [-2580, -2920] wreck and remove a 2 story frame residence
+- new 2024-02-23 3542 N Hoyne Ave [-2580, -2920] self-cert 2019 cbc new construction of new 3-story, fully sprinklered single-family house (2,796 sf) w/ attached 1-story 2-car garage (685 sf) w/ amenity roof deck.demoli
+- down 2026-10-28 3423 N Janssen Ave [-1244, -2679] demolition of a 2-story residential occupancy building. 2 residential units. 0 non-residential units. includes demolition of residential private garage. location on lot: 
+- new 2026-11-05 3423 N Janssen Ave [-1244, -2679] sc 2019 cbc. erect a 3 story, three residential unit building with basement, private occupiaple roof deck w/ pergola, 2nd & 3rd floor front deck with pergola, rear 1st fl
+- down 2020-06-15 3444 N Janssen Ave [-1270, -2747] wreck and remove a 1 story masonry coach house (rear) only
+- new 2023-07-26 3504 N Janssen Ave [-1271, -2824] oia '3506 n janssen ave' proposed 3 story sfr w/basement and roof deck, rear deck, and attached 3 car garage, per plans.
+- down 2023-06-07 3506 N Janssen Ave [-1272, -2831] wreck and remove a 2 story masonry multi unit residence and a detached masonry garage
+- new 2024-11-27 3536 N Janssen Ave [-1273, -2925] self-cert 2019 cbc: erect new single 3 story family residence with full nfpa r-13 sprinkler system. type 5a construction with attached masonry 3a garage with roof deck.
+- down 2023-10-13 3538 N Janssen Ave [-1274, -2931] wreck and remove a 2 story frame multi unit residence
+- new 2023-05-02 3621 N Janssen Ave [-1252, -3078] sc 2019 cbc: erect a 3 story fully sprinklered single family residence with a basement and a detached 2 car garage with a roof deck, access stair and pergola, as per plan
+- new 2023-09-08 3621 N Janssen Ave [-1252, -3078] sc 2019 cbc: erect a 3 story, frame single family residence with basement and third floor roof top deck, 2 car garage with roof deck and pergola. provide automatic sprink
+- new 2025-04-03 3630 N Janssen Ave [-1277, -3109] sc cbc 2019. erect a 3 story fully sprinklered type va single family residence with a basement, 3rd floor roof deck and a 3 car garage with a breezeway, roof deck and an 
+- down 2025-01-16 3632 N Janssen Ave [-1277, -3115] wreck and remove a 2 story frame multi unit residence
+- down 2020-10-02 3644 N Janssen Ave [-1278, -3153] wreck and remove a 3 story frame residence and a detached frame garage
+- new 2020-08-06 3706 N Janssen Ave [-1280, -3236] erect a 3 story ,iva frame single family residence with basement and detached 3 car garage with roof deck per plan . provide automatic sprinkler system ,
+- down 2020-07-07 3708 N Janssen Ave [-1280, -3242] wreck and remove a 2 story frame residence and a detached frame garage
+- new 2017-05-17 3852 N Janssen Ave [-1322, -3582] erect a 3 story iiib masonry 2 unit apartment building with a 2 car attached garage per plans
+- down 2017-06-01 3852 N Janssen Ave [-1322, -3582] wreck and remove a 2 story frame multi unit residence
+- down 2017-05-09 3911 N Janssen Ave [-1299, -3653] wreck and remove a 2 story frame residence and detached frame garage
+- new 2017-08-28 3911 N Janssen Ave [-1299, -3653] new two story brick & frame single family residence with full basement and attached garage.
+- down 2018-01-22 3913 N Janssen Ave [-1299, -3659] wreck and remove a 2 story frame residence and a detached 1 story frame garage
+- new 2018-02-26 3913 N Janssen Ave [-1299, -3659] erect a 3 story , iib masonry 2 unit apartment building with basement and detached garage per pln
+- new 2025-04-25 3923 N Janssen Ave [-1299, -3691] self cert 2019 cbc :3-story, type va frame, 5-dwelling unit building with a basement. the building will be fully equipped with an nfpa 13r sprinkler system. the project i
+- down 2025-04-03 3925 N Janssen Ave [-1299, -3697] wreck and remove a 2 story masonry coach house (rear)
+- down 2025-04-03 3925 N Janssen Ave [-1299, -3697] wreck and remove a 3 story masonry multi unit residence (front)
+- down 2023-11-08 3930 N Janssen Ave [-1324, -3715] wreck and remove a 2 story frame multi unit residence and a detached frame garage
+- new 2023-12-05 3930 N Janssen Ave [-1324, -3715] self-cert 2019 cbc: erect 6 unit masonry, fully sprinklered, apartment building with roof top deck with 13r sprinkler system , with rear porches , first , second and thir
+- new 2017-09-13 3637 N Lakewood Ave [-952, -3134] erect a new 3 story single family residence with basement and detached 3 car garage, with private stairs and roof deck per plans , with sprinkler system
+- down 2017-10-30 3637 N Lakewood Ave [-952, -3134] wreck and remove a 2 story masonry multi unit residence and a detached frame garage
+- new 2022-04-21 3824 N Lakewood Ave [-984, -3531] sc 2019 cbc: proposed 3 story sfr w/basement and roof deck, rear 2 car garage w/roof deck and pergola, per plans.v-a const. r5 occ. spklr. system to be reviewed by fire d
+- down 2022-04-14 3826 N Lakewood Ave [-984, -3537] wreck and remove a 1 story frame residence and a detached garage
+- down 2026-09-29 3832 N Lakewood Ave [-985, -3557] demolition of a 2-story residential occupancy building. 2 residential units. 0 non-residential units. includes demolition of residential private garage. location on lot: 
+- new 2026-10-02 3832 N Lakewood Ave [-985, -3557] sc 2019 cbc. erect a 3 story wd frame single family residence with a sprinkler system, roof deck and a basement with an at grade breezeway connection to a 2 car garage wi
+- new 2026-09-03 3841 N Lakewood Ave [-961, -3583] self-cert / 2019 cbc: new construction of a 2-story single family residence to include a 2-car accessory garage with roof deck and associated site work, as per plans. (oc
+- down 2019-08-28 3313 N Leavitt St [-2746, -2418] wreck and remove a 2 story frame residence
+- new 2019-09-09 3313 N Leavitt St [-2746, -2418] self-cert: new 2 story frame sfr w/ frame roof deck garage per plans.
+- down 2023-01-09 3314 N Leavitt St [-2771, -2424] wreck and remove a 2 story frame/masonry multi unit residence and a detached frame garage
+- new 2023-06-01 3314 N Leavitt St [-2771, -2424] sc 2019 cbc: proposed 2 story sfr w/basement, 5' front iron/6' side wood fences, and 2 car garage, per plans. r-5 occ. / v-a const.
+- new 2023-08-24 3338 N Leavitt St [-2772, -2499] self-cert 2019 cbc: full building permit for 2 story single family residence with basement, detached 2 car v-a garage with rooftop deck as per plan (occupancy group r-5, 
+- down 2023-09-12 3338 N Leavitt St [-2772, -2499] wreck and remove a 2 story masonry multi unit residence
+- down 2020-12-07 3426 N Leavitt St [-2776, -2664] wreck and remove a 2 story masonry multi unit residence. work may not commence before 12/17/20.
+- new 2020-12-23 3428 N Leavitt St [-2776, -2670] self-cert project - 2019 cbc - new 2 story frame s.f.r. w/ new frame garage w/ roof deck per plans. (type va construction - r5).
+- new 2023-05-17 3445 N Leavitt St [-2752, -2721] sc 2019 cbrc: erect a 2 story wd frame single family residence with basement, 2 car garage with roof deck and pergola, as per plans. type v-a / r-5 occ. conditional appro
+- down 2023-06-14 3445 N Leavitt St [-2752, -2721] wreck and remove a 2 story frame single family residence and a detached frame garage
+- down 2022-10-04 3447 N Leavitt St [-2752, -2727] wreck and remove a 1 story masonry residence and a detached frame garage
+- new 2022-09-19 3449 N Leavitt St [-2752, -2734] spr 2019 cbc. new 2 story (va construction, r-5 occupancy) single family residence with basement. new frame 2 car garage with roof top deck. 250 lf of 6 feet high wood fe
+- down 2020-12-10 3504 N Leavitt St [-2778, -2797] wreck and remove a 2 story masonry multi unit residence and a detached frame garage
+- new 2020-12-21 3504 N Leavitt St [-2778, -2797] sc - 2019 cbc - proposed 2 story sfr w/basement and detatched 2 car garage w/rooftop deck, per plans.
+- new 2026-12-18 3505 N Leavitt St [-2754, -2798] self -cert 2019 cbc: erect a 2 story va frame single family residence with basement and attached 2 car garage with roof and pergolas, rear raised deck , existing occupanc
+- down 2019-01-23 3519 N Leavitt St [-2755, -2842] wreck and remove a 2 story masonry multi unit residence and a detached frame garage
+- down 2019-06-11 3524 N Leavitt St [-2780, -2860] wreck and remove a 2 story masonry multi unit residence and a detached frame garage
+- new 2019-06-13 3524 N Leavitt St [-2780, -2860] erect a 2 story , iva frame single family residence with basement and detached 2 car garage with roof deck per plans
+- new 2026-09-29 3310 N Oakley Ave [-2971, -2408] sc 2019 cbrc erect a two-story type va single-family residence with a basement, detached two car frame garage with a roof deck with pergola and metal access stair, as per
+- down 2026-10-08 3310 N Oakley Ave [-2971, -2408] wreck and remove a 2 story frame multi unit residence and a detached frame garage
+- down 2018-01-26 3321 N Oakley Ave [-2948, -2440] wreck and remove a 2 story frame residence and a detached frame garage
+- new 2018-02-01 3321 N Oakley Ave [-2948, -2440] erect a 2 story iva frame single family residence with basement and 2 car detached garage per plans
+- down 2019-08-21 3323 N Oakley Ave [-2948, -2446] emergency wreck and remove a 2 story frame residence and a detached frame garage
+- new 2019-09-20 3323 N Oakley Ave [-2948, -2446] erect a 2 story, iva frame single family residence with basement and detached 2 car garage with roof deck per plans
+- new 2020-06-19 3323 N Oakley Ave [-2948, -2446] new 2 story family residence w/ basement (4a construction type) new front steel stair and rear stone, patio, new 2 car frame garage w/ roof deck per plans
+- down 2020-10-29 3334 N Oakley Ave [-2973, -2483] wreck and remove a 2 story masonry multi unit residence and a detached frame garage
+- new 2021-02-04 3336 N Oakley Ave [-2973, -2490] sc - 2019 cbc - new 2 story, single family frame residence w/ basement, rear deck w/ 3 car detached frame garage w/ roof deck per plan. **se of record notes no shoring re
+- new 2020-05-13 3337 N Oakley Ave [-2949, -2490] proposed two story single family frame residence with basement, front open wood porch with roof, rear concrete patio, new two car frame garage, per 2019 building code.(co
+- down 2020-06-02 3337 N Oakley Ave [-2949, -2490] wreck and remove a 2 story frame multi unit residence and a detached frame garage
+- new 2020-08-06 3337 N Oakley Ave [-2949, -2490] revision to permit# 100863049 to flip single family house layout, no change in size and volume.
+- new 2026-03-27 3443 N Oakley Ave [-2953, -2712] self-cert 2019 cbc: new construction of a (2,700) sq. ft., 2-story, type va frame, 30' ht., single-family residence with new (188) sq. ft., rear 1-story covered deck, new
+- down 2026-06-05 3443 N Oakley Ave [-2953, -2712] wreck and remove a 2 story masonry residence
+- down 2026-08-19 3445 N Oakley Ave [-2954, -2718] complex demolition: wreck and remove a 3 story frame multi unit residence and a detached frame garage
+- new 2026-10-06 3445 N Oakley Ave [-2954, -2718] **self-cert** 2019 cbc proposed two story single family frame residence with basement, front open masonry steps with roof, rear concrete patio, new two car frame garage w
+- down 2024-07-18 3446 N Oakley Ave [-2978, -2724] wreck and remove a 2 story masonry/frame residence and a detached frame garage
+- new 2024-08-16 3446 N Oakley Ave [-2978, -2724] self-cert 2019 cbc: new construction (5,320) sq. ft. 2-story, va frame , 30' ht., single-family residence with (56) sq. ft. rear frame porch, (1,424) sq. ft. roof deck, (
+- new 2025-02-14 3446 N Oakley Ave [-2978, -2724] self-cert 2019 cbrc: new construction (520) sq. ft. 2-story, type va frame, 22' ht., 2-car detached garage with 2nd floor adu coach house (no work to principal building) 
+- new 2025-08-28 3446 N Oakley Ave [-2978, -2724] self-cert 2019 cbrc: new construction (473) sq. ft. type va frame, detached 2-car garage for existing 2-story, frame type va frame, 30' ht., single-family residence with 
+- down 2023-02-09 3523 N Oakley Ave [-2956, -2851] wreck and remove a 2 story masonry residence
+- new 2023-03-07 3523 N Oakley Ave [-2956, -2851] sc 2019 cbc: erect a 2 story masonry single family residence with basement and a detached two car garage with a roof deck and access stairs, as per plans.
+- new 2026-09-14 3531 N Oakley Ave [-2957, -2876] sc 2019 cbrc. erect a 2 story type va frame single family residence with a basement, 6 foot high privacy fence and a 3 car detached garage with a roof deck and metal acce
+- down 2026-10-06 3531 N Oakley Ave [-2957, -2876] demolition of a 2-story residential occupancy building. 2 residential units. 0 non-residential units. includes demolition of residential private garage. location on lot: 
+- down 2021-04-13 3302 N Seeley Ave [-2468, -2391] wreck and remove a 2 story frame multi unit residence and a detached frame garage
+- new 2021-04-15 3302 N Seeley Ave [-2468, -2391] erect a 2 story frame single family residence with basement and 2 car garage with roof deck, as per plans.
+- down 2019-12-19 3307 N Seeley Ave [-2444, -2404] wreck and remove a 2 story frame residence (coach house) in rear
+- new 2019-05-03 3309 N Seeley Ave [-2444, -2411] erect a 2 story frame single family residence with basement and detached 2 car garage with roof deck per plans
+- down 2019-05-15 3309 N Seeley Ave [-2444, -2411] wreck and remove a 2 story frame residence and a detached frame garage
+- down 2024-10-28 3311 N Seeley Ave [-2444, -2417] wreck and remove a 2 story frame residence
+- new 2019-04-18 3318 N Seeley Ave [-2469, -2442] erect a 2 story iva frame single family residence with basement and detached 2 car garage with roof deck per plans
+- down 2019-05-29 3318 N Seeley Ave [-2469, -2442] wreck and remove a 2 story frame residence
+- down 2025-07-21 3319 N Seeley Ave [-2445, -2442] wreck and remove 2 story frame coach house (rear only)
+- down 2026-08-11 3340 N Seeley Ave [-2470, -2511] complex demolition: wreck and remove a 2 story frame multi unit residence and a detached frame garage
+- new 2026-08-17 3340 N Seeley Ave [-2470, -2511] new two story frame (va construction, r-5 occupancy) single family residence with basement, new front open concrete landing with stairs. new detached frame two car garage
+- new 2018-05-18 3428 N Seeley Ave [-2474, -2675] self-cert: erect a 2 story, iva frame single family residence with basement and 2 car detached garage per plans
+- down 2018-06-05 3428 N Seeley Ave [-2474, -2675] wreck and remove a 2 story frame multi unit residence and a detached frame garage
+- down 2023-10-02 3448 N Seeley Ave [-2475, -2738] wreck and remove a 3 story frame multi unit residence and a detached frame garage
+- new 2023-10-02 3448 N Seeley Ave [-2475, -2738] sc 2019 cbc: erect a 2 story wd frame single family residence (v-a const.) with basement, 2 car garage with roof deck and pergola, as per plans.conditional approval per 1
+- down 2022-05-27 3455 N Seeley Ave [-2451, -2758] wreck and remove a 3 story frame multi unit residence and a detached frame garage
+- new 2023-11-27 3457 N Seeley Ave [-2451, -2764] sc 2019 cbc erect a 2 story frame single family residence with a basement, detached 2 car garage with a roof deck, access stair and perogla, as per plans.conditional appr
+- down 2023-12-13 3457 N Seeley Ave [-2451, -2764] wreck and remove a 3 story frame multi unit residence and a detached frame garage
+- new 2022-08-01 3516 N Seeley Ave [-2477, -2840] 2019 cbc: erect new 2-story, frame single family residence. work is to include; - 2-stories + basement & penthouse to roof deck with trellis. - new electrical, plumbing &
+- down 2022-07-19 3518 N Seeley Ave [-2478, -2846] wreck and remove a 2 story frame multi unit residence and a detached frame garage
+- down 2025-01-17 3521 N Seeley Ave [-2453, -2853] wreck and remove a 2 story frame residence and a detached frame garage
+- new 2026-08-31 3523 N Seeley Ave [-2453, -2860] 2019 chicago building rehabilitation code 2-story accessory dwelling unit addition of type iiia construction, + garage rooftop feature, for an existing single-family resi
+- new 2022-03-29 3539 N Seeley Ave [-2454, -2910] sc 2019 cbc: erect a 2 story wd frame single family residence with basement. 2 car detached garage with roof deck and pergola, as per plans.r-5 use - type va const.
+- down 2022-04-15 3539 N Seeley Ave [-2454, -2910] wreck and remove a two story frame residence with basement
+- down 2017-05-19 3334 N Southport Ave [-1164, -2512] wreck and remove a 2 story masonry multi unit residence
+- new 2017-06-06 3334 N Southport Ave [-1164, -2512] new construction 16,263 sf, 4-story w/penthouse mixed-use development with 9 residential units, retail tenant space, and indoor garage. **certified plan corrections proje
+- down 2020-09-04 3347 N Southport Ave [-1141, -2554] wreck and remove a 3 story masonry mixed use building and a detached frame garage
+- new 2023-04-13 3347 N Southport Ave [-1141, -2554] new concrete foundation only permit for a 5-story with basement type iiia masonry structure containing (27) dwelling units (r-2), first floor commercial tenant space and 
+- new 2024-03-29 3347 N Southport Ave [-1141, -2554] erect a 5 story, 27 dwelling unit type iiia fully sprinklered masonry building containing commercial on the ground floor, cantilevered balconies, elevator and two private
+- down 2023-04-28 3355 N Southport Ave [-1142, -2582] wreck and remove a 2 story masonry/frame multi unit residence
+- new 2023-06-01 3355 N Southport Ave [-1142, -2582] spr 2019 cbc. full building permit for 4 story w/ basement 6 dwelling unit unit mixed used building with one ground floor/basement retail tenant space and one exterior (c
+- new 2024-08-22 3355 N Southport Ave [-1142, -2582] spr 2019 cbc: revision to permit 10988518 to reconfigure ground floor retail areas to change toilet room location and add sprinkler pump room. (occupancy m; construction 
+- new 2019-06-27 3401 N Southport Ave [-1142, -2607] **direct developer services project** new construction of 4 story with basement (type 3b construction) 30 residential unit building with 1st floor commercial use as per p
+- down 2019-07-24 3401 N Southport Ave [-1142, -2607] wreck and remove a 1 and 2 story masonry building
+- new 2021-09-15 3405 N Southport Ave [-1142, -2621] permit expires on 11/15/2021 erection starts: 9/18/2021, erection ends: 9/19/2021. self cert. 2021 lakeview taco fest. 2-24x20 sl-100 mobile stages with wings. chicago sp
+- down 2019-05-29 3542 N Southport Ave [-1173, -2944] wreck and remove a 3 story frame mixed use building and a detached frame garage
+- new 2020-06-29 3542 N Southport Ave [-1173, -2944] self-certification review: erect 4 story 3 d.u. building (3b construction), 1st floor retail, 2 car garage at 1st floor, rooftop deck with trellis, rooftop stair enclosur
+- new 2019-01-25 3544 N Southport Ave [-1173, -2951] proposed antennas and equipment platform installation on existing building.
+- new 2026-03-30 3600 N Southport Ave [-1175, -3016] spr 2019 cbc: full building permit for 4-story, 10 dwelling unit multi-family residential building with 1 outdoor parking space, 4-car detached garage (754 sf, occupancy 
+- new 2017-09-13 3601 N Southport Ave [-1150, -3017] permit expires on 11/13/2017 erection starts: 9/16/2017, erection ends: 9/18/2017. self-cert. taco fest 2017 - reinstatement of 2015 permit # 100613849. erect one 32x24 a
+- new 2018-09-10 3601 N Southport Ave [-1150, -3017] permit expires on 11/10/2018 erection starts: 9/15/2018, erection ends: 9/16/2018. self cert. taco fest 2018. reinstatement of permit 100613849 from 2015. same 1- 32x24 m
+- new 2019-09-16 3601 N Southport Ave [-1150, -3017] permit expires on 11/16/2019 erection starts: 9/21/2019, erection ends: 9/22/2019. self-cert. taco fest 2019 stages - reinstatement of 2015 permit # 100613849. same sl100
+- new 2022-09-08 3601 N Southport Ave [-1150, -3017] permit expires on 11/08/2022 erection starts: 9/17/2022, erection ends: 9/19/2022. self cert. 2022 lakeview taco fest. 2-24x20 sl-100 mobile stages with wings. csem **** 
+- new 2023-08-10 3601 N Southport Ave [-1150, -3017] permit expires on 10/10/2023 erection starts: 8/25/2023, erection ends: 8/28/2023. self cert. reinstatement of 2022 permit 100987663 for the 2023 lakeview taco fest. same
+- new 2024-08-27 3601 N Southport Ave [-1150, -3017] permit expires on 10/27/2024 erection starts: 9/6/2024, erection ends: 9/9/2024. self cert. cbc2019 - reinstatement of 2022 permit 100987663 for the 2024 lakeview taco fe
+- new 2025-08-04 3601 N Southport Ave [-1150, -3017] permit expires on 10/04/2025 erection starts: 8/22/2025, erection ends: 8/24/2025. self cert. cbc2019 - reinstatement of 2022 permit 100987663 for the 2024 lakeview taco 
+- new 2026-08-05 3601 N Southport Ave [-1150, -3017] permit expires on 10/05/2026 erection starts: 8/21/2026, erection ends: 8/23/2026. self cert. cbc2019 - reinstatement of 2022 permit 100987663 for the 2026 lakeview taco 
+- down 2026-04-23 3604 N Southport Ave [-1175, -3029] wreck and remove a 2 story masonry building
+- down 2018-07-10 3647 N Southport Ave [-1153, -3161] wreck and remove a 1 story masonry building
+- new 2018-10-03 3647 N Southport Ave [-1153, -3161] erect new 4-story, type 3b 18 d.u./retail mixed-use building w/attached garage. all work as per plans.*green permit: geothermal wells* a separate permit must be obtained 
+- down 2018-07-10 3649 N Southport Ave [-1153, -3168] wreck and remove a 3 story masonry mixed use building
+- new 2019-07-15 3700 N Southport Ave [-1179, -3219] permit expires on 09/15/2019 erection starts: 7/13/2019, erection ends: 7/15/2019. self-cert. 2019 southport stage. 1- 16x10 mobile stage. star events. **** self certific
+- new 2021-07-01 3700 N Southport Ave [-1179, -3219] permit expires on 09/01/2021 erection starts: 7/9/2021, erection ends: 7/12/2021. self cert. reinstatement of 2019 permit #100827825 - mobile stage for southport art fest
+- new 2022-06-22 3700 N Southport Ave [-1179, -3219] permit expires on 08/22/2022 erection starts: 7/8/2022, erection ends: 7/10/2022. self cert. reinstatement of 2019 permit #100827825 - mobile stage for southport art fest
+- new 2023-06-26 3700 N Southport Ave [-1179, -3219] permit expires on 08/26/2023 erection starts: 7/7/2023, erection ends: 7/10/2023. self cert. 2023 southport art fest with multiple street fest tents from w waveland ave t
+- down 2020-05-22 3714 N Southport Ave [-1180, -3263] wreck and remove a 2 story masonry mixed use building
+- new 2021-02-16 3714 N Southport Ave [-1180, -3263] 4-story mixed-use (3-du + 1-retail unit; a-2 & e) iii-b building w/ 3 outdoor parking spaces per plans **certified plans corrections: conditional permit subject to field 
+- new 2017-05-18 3647 N Wayne Ave [-1053, -3163] erect a 3 story , iiib masonry single family residence with basement and 2 car detached garage , with roof deck per plans
+- down 2021-07-22 3714 N Wayne Ave [-1079, -3265] wreck and remove a 2 story masonry multi unit residence and a detached frame garage
+- new 2021-09-21 3714 N Wayne Ave [-1079, -3265] custom 3a masonry 3 story single family residencew/ basement and roof deck and detached 3 car 3amasonry garage w/ roof deck
+- down 2017-08-03 3734 N Wayne Ave [-1080, -3327] wreck and remove a 2 story masonry multi unit residence and detache frame garage
+- new 2017-09-07 3734 N Wayne Ave [-1080, -3327] erect 3 story single family residence with basement and detached 2 car garage with private stairs and roof deck, provide automaict fire suppression system per plans
+- down 2026-11-02 3749 N Wayne Ave [-1057, -3370] demolition of a 2-story residential occupancy building. 1 residential units. 0 non-residential units. includes demolition of residential private garage. location on lot: 
+- new 2026-11-20 3749 N Wayne Ave [-1057, -3370] sc 2019 crbc erect a 2 story type va frame single family residence with a basement, 6 foor high privacy fence and a detached 3 car garage with a roof deck and metal acces
+- down 2017-05-12 3806 N Wayne Ave [-1083, -3470] wreck and remove a 2 story masonry multi unit residence and detached masonry garage
+- new 2017-05-16 3806 N Wayne Ave [-1083, -3470] self-cert: erect a two story 3b masonry single family residence with basement and detached garage as per plans. **sprinkler system to be installed throughout building, th
+- down 2025-07-02 3820 N Wayne Ave [-1084, -3516] wreck and remove a 3 story frame residence
+- new 2025-07-15 3820 N Wayne Ave [-1084, -3516] sc cbc 2019. erect a 3 story type va frame single family residence with a basement, an attached breezeway, 2 car garage with a roof deck, pergola and an access stair. to 
+- new 2024-03-25 3951 N Wayne Ave [-1111, -3785] direct developer services - erect new (4) story residential building with rooftop access, roof deck, (31) car private garage as per plans. (31) units, type iiib construct
+- new 2020-09-22 3215 N Western Ave [-3133, -2216] new construction of a one (1) story daycare building as per plans. (parking lot & sitework approved under permit# 100872764)
+- new 2025-02-24 3215 N Western Ave [-3133, -2216] dds / 2019 cbrc: initial build out of an existing one (1) story retail building for new daycare facility and associated site work to include exterior playground as per pl
+- down 2018-03-21 3223 N Western Ave [-3134, -2244] wreck and remove a 1 story masonry building
+- new 2026-11-16 1300 W Addison St [-967, -3023] permit expires on 01/16/2027 erection starts: 11/17/2026, erection ends: 4/15/2027. self cert - one 20ft x 26ft assembly tent for guthries tavern on nov 18, 2026 to april
+- down 2026-09-21 2318 W Addison St [-3039, -2985] complex demolition: wreck and remove a two story masonry residence and detached frame garage
+- new 2026-10-28 2318 W Addison St [-3039, -2985] self cert 2019 cbc: erect 3 story va 2 dwelling unit building with basement and roof deck roof access and pergolas; fully nfpa 13 d sprinklered; non-combustible rear stai
+- new 2022-10-17 2031 W Belmont Ave [-2455, -2161] sc 2019 cbc: proposed 4 story/3 unit mixed use building w/roof deck and enclosures, 1st floor retail, rear 3rd floor balcony, 2nd-4th floor decks, trash enclosures, and r
+- down 2017-10-11 2110 W Belmont Ave [-2594, -2183] wreck and remove a 2 1/2 story frame mixed use building and a detached frame garage
+- new 2018-02-18 2110 W Belmont Ave [-2594, -2183] erect 3 d.u. building (3b construction) with roof top deck, roof top stair enclosure, rear 3 story steel deck w/steel stair to roof, front 3 story steel/mason balcony, de
+- new 2017-05-09 2114 W Belmont Ave [-2606, -2183] erect a 3 story , iiib masonry 3 unit apartment building with basement and 3 car detached garage per plans
+- down 2017-06-13 2114 W Belmont Ave [-2606, -2183] wreck and remove a 3 story frame multi unit residence and a detached frame garage
+- new 2020-08-24 2130 W Belmont Ave [-2656, -2182] replace 6 antennas, 9 radios and ancillary equipment
+- new 2021-09-27 2130 W Belmont Ave [-2656, -2182] remove and replace antennas and equipment on existing telecommunication facility ; relocate pos2 antennas and rru's to pos4, install c-band air6449 aas with (2) fiber and
+- down 2017-05-08 2136 W Belmont Ave [-2675, -2181] wreck and remove a 2 story frame multi unit residence and a detached frame garage.
+- new 2017-05-12 2136 W Belmont Ave [-2675, -2181] erect 4 story, iiib mansonry 3 unit apartment building with ground floor commercial, per plans
+- new 2021-06-07 2141 W Belmont Ave [-2687, -2157] self-cert 2019 cbc: full building permit for 4 story 3 d.u. with basement, rooftop deck, rooftop stair enclosure, rear 4 story porch with stair, detached 3 car garage wit
+- down 2022-01-14 2141 W Belmont Ave [-2687, -2157] wreck and remove a 2 story frame multi unit residence
+- down 2017-10-23 2336 W Belmont Ave [-3070, -2175] wreck and remove a 2 story frame mixed use building and a detached frame garage
+- down 2017-05-09 2338 W Belmont Ave [-3076, -2175] wreck and remove a 2 story masonry building
+- new 2020-09-09 2340 W Belmont Ave [-3082, -2175] new construction of a one (1) story medica building (health, dental clinics) to include at grade parking lot (53 parking, 11 bike spaces), two (2) monument sign structure
+- new 2022-08-01 1462 W Byron St [-1375, -3622] sc 2019 cbrc: erect a 3 story, 2 dwelling unit masonry building with a detached 2 car garage, 6' high wrought iron and wood privacy fence, as per plans. r-5 / iiia . *** 
+- down 2020-01-17 1469 W Byron St [-1394, -3597] wreck and remove a 2 story frame residence and a detached frame garage
+- new 2020-01-23 1469 W Byron St [-1394, -3597] self-certification review: erect 3 story 2 d.u. building (3b construction) with basement, rooftop deck, rooftop stair enclosures, detached 3 car garage (3b construction) 
+- new 2026-07-21 1325 W Cornelia Ave [-1042, -2794] sc 2019 cbrc. erect 3 story, 2 dwelling unit, type va brick and frame building with a basement and a private occupiable roof deck with a pergola and rear covered decks. d
+- down 2026-07-24 1325 W Cornelia Ave [-1042, -2794] complex demolition: wreck and remove a 2 story masonry multi unit residence and a detached frame garage
+- new 2018-11-02 1921 W Cornelia Ave [-2235, -2771] ***self cert*** new construction of a 2 story + basement sfr with a new masonry garage. all work as per plans. **permit void if no wreckling permit obtained before any co
+- down 2019-02-21 1921 W Cornelia Ave [-2235, -2771] wreck and remove a 2 story masonry residence and a detached frame garage
+- new 2024-03-07 1924 W Cornelia Ave [-2248, -2795] sc 2019 cbc: erect a 2 story single family residence with a basement and a rear detached 2 car garage with a roof deck and access stair, as per plans. r-5/va. conditional
+- down 2024-03-08 1926 W Cornelia Ave [-2254, -2795] wreck and remove a 1 story frame residence and a detached frame garage
+- new 2024-09-24 1937 W Cornelia Ave [-2285, -2770] self-cert 2019 cbc: new 2 story frame sfr w/ new 2 car frame garage w/ roof deck & new 5'-0" h wood fence & trash enclosure (occupancy r-5, const. type va) conditional ap
+- down 2024-10-08 1937 W Cornelia Ave [-2285, -2770] wreck and remove a 2 story frame residence
+- down 2021-12-01 1939 W Cornelia Ave [-2291, -2770] wreck and remove a two-story frame residence and detached frame garage
+- new 2025-01-10 1406 W Cuyler Ave [-1212, -3930] spr 2019 cbc: full building permit for new 3.5 story+basement, 3 du's apartment building with rear open metal 4 story stairs w/ decks, front masonry open porch and rear 3
+- new 2024-01-09 1929 W Eddy St [-2262, -2871] self-cert 2019 cbc: full building permit for 2 story single family residence with basement, rooftop deck with pergola, rooftop stair enclosure, rear porch at 1st story, d
+- down 2024-02-14 1929 W Eddy St [-2262, -2871] wreck and remove a 2 story masonry multi unit residence
+- new 2021-05-11 2036 W Fletcher St [-2468, -2084] spr 2019 cbc: full building permit for new 2-story sprinklered single family frame residence with basement (occupancy group r-5, type va construction) with detached mason
+- down 2019-10-11 2111 W Fletcher St [-2592, -2057] wreck and remove a 2 story frame multi unit residence (coach house) in the rear
+- down 2019-10-11 2111 W Fletcher St [-2592, -2057] wreck and remove a 2 story frame multi unit residence in the front
+- new 2019-12-30 2111 W Fletcher St [-2592, -2057] erect 2 story with basement frame single family residence with roof top deck, pergola & stair enclosure & new 2 car detached frame garage
+- down 2022-08-09 2112 W Fletcher St [-2598, -2082] wreck and remove a 2 story frame multi residence and detached garage
+- new 2022-12-16 2112 W Fletcher St [-2598, -2082] proposed 2 story sfr w/basement and roof enclosure, front steps, front 5' iron/6' side wood fences, rear concrete patio, and rear 2 car garage w/roof deck, per plans.
+- down 2021-02-01 2115 W Fletcher St [-2604, -2057] wreck and remove a 3 story frame residence
+- new 2026-12-14 2118 W Fletcher St [-2617, -2081] self cert 2019 cbc: new two story single family home with basement, front stair, roof top deck, rear patio, and detached two car garage with stairs, rooftop deck ( occupa
+- down 2020-05-19 2120 W Fletcher St [-2623, -2081] wreck and remove a 2 story frame multi unit residence and a detached frame garage
+- new 2019-07-16 1450 W Grace St [-1331, -3420] erect a 3 story , iiib masonry 2 du residential building with basement, rooftop stairway encl., rear open porch and detached 2 car garage with roofdeck, and open stairs p
+- down 2019-08-05 1450 W Grace St [-1331, -3420] wreck and remove a 1 story frame residence and a detached frame garage
+- down 2017-09-28 1320 W Henderson St [-1024, -2514] wreck and remove a 2 story masonry multi unit residence and a detached frame garage. demolition may not occur before 10/5/17
+- new 2022-08-15 1328 W Henderson St [-1049, -2514] sc 2019 cbc: new 3 story frame sfr w/ bsmt w/ trash encl., 5' h wd fence, & new frame garage w/ roof deck & trellis per plans. type va const. r-5 occ.
+- down 2022-04-05 1330 W Henderson St [-1055, -2513] wreck and remove a 2 story masonry multi unit residence and a detached frame garage
+- new 2018-05-11 1337 W Henderson St [-1073, -2489] ***self cert*** construct a rear 2-car masonry carport for an existing sfr. all work as per plans.
+- down 2017-11-21 1343 W Henderson St [-1092, -2488] wreck and remove a 2 story frame multi unit residence and a detached frame garage
+- down 2017-05-19 1410 W Henderson St [-1194, -2511] wreck and remove a 3 story masonry multi unit residence
+- down 2018-02-22 1433 W Henderson St [-1262, -2486] wreck and remove a 2 story frame residence and a detached frame garage
+- new 2018-03-20 1433 W Henderson St [-1262, -2486] erect 3 story , iiib masonry 2 unit aparment building with basement ,private roof deck , and a 2 car detached garage
+- new 2026-09-04 1438 W Henderson St [-1281, -2510] self cert 2019 cbc: erect a 3 story va 2 dwelling unit building with basement, roof access and 300sqft roof deck, rear stairs, first floor rear porch, second fl rear porc
+- down 2026-09-28 1438 W Henderson St [-1281, -2510] complex demolition: wreck and remove a 2 story frame residence and a detached frame garage
+- new 2017-07-14 1942 W Henderson St [-2298, -2491] erect a 2 story , iva frame single family residence with baement and 3 car detached garage per plan
+- down 2017-07-25 1942 W Henderson St [-2298, -2491] wreck and remove a 2 story frame residence and a detached frame garage
+- down 2024-01-29 1323 W Irving Park Rd [-1096, -3805] wreck and remove a one story masonry building
+- down 2024-09-24 2034 W Melrose St [-2470, -2286] wreck and remove a 2 story frame residence
+- new 2025-03-12 2034 W Melrose St [-2470, -2286] sc cbc 2019 erect a two story frame single family residence with a basement, 5' high iron fence, 6' high privacy fence and a detached 2 car garage with roof deck, pergola
+- new 2026-10-16 2036 W Melrose St [-2476, -2286] spr 2019 cbc: full building permit for the construction of a new 2-story detached adu consisting of one (1) new coach house dwelling unit on the second floor and a 2-car 
+- down 2023-08-16 2044 W Melrose St [-2501, -2285] wreck and remove a 1 story frame residence
+- new 2026-09-09 2117 W Melrose St [-2614, -2259] self-cert 2019 cbc: new construction of a (2,700) sq. ft., 2-story, type va frame, 30' ht., single-family residence with new (118) sq. ft. rear covered 1-story deck, new 
+- down 2026-09-21 2117 W Melrose St [-2614, -2259] wreck and remove a 3 story frame multi unit residence and a detached frame garage
+- down 2020-01-06 2136 W Melrose St [-2677, -2283] wreck and remove a 2 story frame multi unit residence and a detached frame garage
+- new 2022-07-09 2136 W Melrose St [-2677, -2283] spr 2019 cbc erect 2-story, single family residence with basement. erect 2-car garage with rooftop deck and stairs. erect combination of 5' high wrought iron and 6' high 
+- down 2026-06-26 2137 W Melrose St [-2677, -2258] complex demolition: wreck and remove a 2 story masonry residence and a detached frame garage
+- new 2026-06-30 2137 W Melrose St [-2677, -2258] self-cert 2019 cbc: new construction of a (2,700) sq. ft., 2-story, type va frame, 30' ht., single-family residence with new (118) sq. ft. rear covered 1-story deck, new 
+- new 2017-05-04 2214 W Melrose St [-2809, -2280] new construction, two story + basement, wood frame, single family residence. project includes; stairway encl. and roof deck w/trellis and a new detached solid masonry 2 c
+- down 2017-06-12 2214 W Melrose St [-2809, -2280] wreck and remove a 2 story frame multi unit residence and a detached frame garage
+- new 2019-07-17 2321 W Melrose St [-3024, -2252] erect a 2 story, iva frame single family residence with basement and detached 2 car garage roof deck per plans
+- down 2019-07-25 2321 W Melrose St [-3024, -2252] wreck and remove a 2 story frame multi unit residence and a detached frame garage
+- new 2024-05-16 1241 W Newport Ave [-889, -2696] spr 2019 cbc: full building permit to add one dwelling unit in the existing basement making the building a three-dwelling unit building. including excavation for a new ba
+- new 2025-12-02 1241 W Newport Ave [-889, -2696] spr 2019 cbc: full building permit for new 1 story private garage with rooftop amenity deck for existing 2 story brick residence per plans. (occupancy group r-5, type va 
+- new 2025-10-08 1300 W Newport Ave [-966, -2719] sc 2019 cbc. erect a 3 story 2 dwelling unit brick and frame type va building with a basement and third floor private occupiable roof deck with pergola and rear covered d
+- down 2024-06-24 1756 W Newport Ave [-1943, -2699] wreck and remove a 1 story masonry residence and a detached frame garage
+- new 2024-06-28 1756 W Newport Ave [-1943, -2699] self-cert 2019 cbc: new custom two story va frame, fully sprinklered, single family residence with basement and detached three car frame garage with roof deck and metal s
+- down 2025-10-08 1841 W Newport Ave [-2115, -2672] wreck and remove a 2 story frame residence and a detached frame garage
+- new 2025-10-20 1841 W Newport Ave [-2115, -2672] proposed 2 story sfr w/basement, 5' front iron/6' side wood fences, and 2 car garage w/roof deck and pergola, per plans.
+- down 2020-03-16 1847 W Newport Ave [-2134, -2671] wreck and remove a 2 story frame residence and a detached frame garage
+- new 2020-04-03 1847 W Newport Ave [-2134, -2671] erect a 2 story 4a frame single family residence with basement, new detached two car frame garage with roof deck and new 6'-0" high wood fence as per plans.**certified co
+- new 2020-08-11 1931 W Newport Ave [-2264, -2669] rebuild existing rear porch, same layout and location per plans.
+- new 2025-10-10 1443 W Roscoe St [-1302, -2586] sc 2019 cbc erect a 3 story, 2 dwelling unit type iiia masonry building with a basement. private occupiable roof deck, pergola and access stair. work includes a rear 2 ca
+- down 2025-11-12 1443 W Roscoe St [-1302, -2586] wreck and remove a two story frame residential building and detached frame garage
+- new 2024-08-29 1445 W Roscoe St [-1308, -2586] self -cert 2019 cbc: 3 story 2 dwelling unit va frame building with basement, first floor rear deck and private roof deck and detached garage with roof deck, existing occ
+- down 2024-09-27 1445 W Roscoe St [-1308, -2586] wreck and remove a 2 story frame multi unit residence and a detached frame garage
+- down 2025-04-01 1447 W Roscoe St [-1314, -2586] wreck and remove a 2 story masonry multi unit residence
+- new 2025-05-30 1447 W Roscoe St [-1314, -2586] sc 2019 cbc erect a 3 story, 2 dwelling unit type iiia masonry building with a basement. private occupiable roof deck, and access stair. work includes a rear 2 car detach
+- new 2020-09-01 1453 W Roscoe St [-1332, -2585] erect a 3 story 2 dwelling va frame building with basement, roof deck and detached 2 car garage with roof deck
+- new 2020-09-02 1455 W Roscoe St [-1338, -2585] issued via prototype 100886065. erect a 3 story 2 dwelling ,va frame building with basement ,private roof deck and detached 2 car garage with roof deck per plans
+- down 2020-09-04 1455 W Roscoe St [-1338, -2585] wreck and remove a 3 story frame multi init residence and a detached frame garage
+- down 2022-07-26 1457 W Roscoe St [-1344, -2585] wreck and remove a 2 story frame multi unit residence and a detached frame garage
+- new 2023-03-24 1457 W Roscoe St [-1344, -2585] sc 2019 cbc: erect a 3 story, 3 dwelling unit masonry building with a roof deck, access staircase and a three (3) unenclosed off-street parking spaces, accessed by the pu
+- new 2024-03-01 1457 W Roscoe St [-1344, -2585] self-cert 2019 cbc: construct a detached one story 3 car masonry garage with a roof deck and access stair, to serve as an accessory to the existing 3 story, 3 dwelling un
+- new 2017-08-10 2000 W Roscoe St [-2365, -2591] permit expires on 10/10/2017 erection starts: 8/11/2017, erection ends: 8/13/2017. self-certification. retro on roscoe 2017 mobile stages. 2-24x16 mobile stages and 1-16x
+- new 2017-09-08 2000 W Roscoe St [-2365, -2591] permit expires on 11/08/2017 erection starts: 9/9/2017, erection ends: 9/10/2017. self-cert. chicago bourbon and bbq festival. 1-30x60 pole tent and 2-20x24 mobile stages
+- new 2018-08-09 2000 W Roscoe St [-2365, -2591] permit expires on 10/09/2018 erection starts: 8/10/2018, erection ends: 8/13/2018. self-certification. retro on roscoe 2018 mobile stages. reinst of 2017 permit 100719339
+- new 2019-08-06 2000 W Roscoe St [-2365, -2591] permit expires on 10/06/2019 erection starts: 8/9/2019, erection ends: 8/12/2019. self-certification. retro on roscoe 2019 mobile stages. 2-24x16 mobile stages. star even
+- new 2019-08-09 2000 W Roscoe St [-2365, -2591] permit expires on 10/09/2019 erection starts: 8/9/2019, erection ends: 8/11/2019. erection starts: 8/9/2019, erection ends: 8/11/2019. truss- 3 day event (8/9-11/19) - st
+- new 2021-08-10 2000 W Roscoe St [-2365, -2591] permit expires on 10/10/2021 erection starts: 8/13/2021, erection ends: 8/15/2021. self certification. retro on roscoe 2021 street fest stages. 1-24x20 sl100 and 1-24x16 
+- new 2022-08-11 2000 W Roscoe St [-2365, -2591] permit expires on 10/11/2022 erection starts: 8/12/2022, erection ends: 8/15/2022. self cert. banner truss for retro on roscoe 2022 street fest. 1-24 wide banner truss. s
+- new 2022-08-11 2000 W Roscoe St [-2365, -2591] permit expires on 10/11/2022 erection starts: 8/12/2022, erection ends: 8/15/2022. self cert. reinstatement of 2019 permit 100832849 for retro on roscoe 2022 street fest 
+- new 2023-08-03 2000 W Roscoe St [-2365, -2591] permit expires on 10/03/2023 erection starts: 8/11/2023, erection ends: 8/13/2023. self cert. retro on roscoe 2023 street fest stage and truss. 1-24x20 sl100 w wings and 
+- new 2024-08-01 2000 W Roscoe St [-2365, -2591] permit expires on 10/01/2024 erection starts: 8/9/2024, erection ends: 8/12/2024. self cert. cbc2019 - retro on roscoe 2024 street fest stages and truss on aug 9-12. 2-24
+- new 2025-08-21 2000 W Roscoe St [-2365, -2591] permit expires on 10/21/2025 erection starts: 9/5/2025, erection ends: 9/7/2025. cbc2019 - retro on roscoe 2025 street fest stages on sept 5-7. setup is sept 5 and takedo
+- new 2026-09-04 2000 W Roscoe St [-2365, -2591] permit expires on 11/04/2026 erection starts: 9/18/2026, erection ends: 9/20/2026. cbc2019 - reinstatement of 2025 permit 101073301 for the 2026 retro on roscoe street fe
+- new 2019-09-11 2155 W Roscoe St [-2742, -2561] permit expires on 11/11/2019 erection starts: 9/14/2019, erection ends: 9/15/2019. self cert. 2019 bourbon and barbeque festival stage. 1-24x20 mobile stage with wings. c
+- down 2025-07-10 2233 W Roscoe St [-2867, -2559] wreck and remove a 3 story masonry/frame multi unit residence and a detached frame garage
+- down 2021-02-03 2235 W Roscoe St [-2874, -2559] wreck and remove a 1 story masonry mixed coach house (rear)
+- new 2025-08-19 2237 W Roscoe St [-2881, -2559] self cert 2019 cbc: new construction of a 4 story 6 dwelling unit building with attached garage and occupiable roof deck as per plans. (construction classification r-2 oc
+- down 2019-09-26 2254 W Roscoe St [-2944, -2582] wreck and remove a 2 story masonry multi unit residence only
+- new 2019-11-07 2254 W Roscoe St [-2944, -2582] erect a 3 story , iiib masonry 2 unit aparment building with basement and detached 2 car garage with roof deck , acess stairs per plans
+- down 2017-05-02 2339 W Roscoe St [-3089, -2555] wreck and remove a 1 story masonry building
+- new 2022-01-06 2345 W Roscoe St [-3110, -2555] erect a 4 story , iiib masonry 6 unit aparment building with basement and detached 6 car garage with roof deck per plans
+- down 2025-07-22 1912 W School St [-2202, -2392] wreck and remove a 1 story masonry residence
+- new 2025-08-05 1912 W School St [-2202, -2392] self cert 2019 cbc: erect new custom two story va frame single family residence with basement and detached two car frame garage with roof deck and metal stairs as per pla
+- down 2025-08-05 1925 W School St [-2239, -2367] wreck and remove a 3 story masonry multi unit residence and a detached frame garage
+- new 2025-08-08 1925 W School St [-2239, -2367] sc 2019 cbc. erect a 2 story type va frame single family residence with a basement, 6-foot-high privacy wood frence and a five-foot-high iron fence, a 2 car detached gara
+- new 2025-12-02 1940 W School St [-2290, -2390] replace existing garage with proposed coach house (per adu ordinance) with ground floor 2 car garage serving an existing 2 story sfr, per plans.
+- new 2024-07-01 1948 W School St [-2314, -2390] self-cert 2019cbc:new fully sprinklered nfpa 13r, 2-story sfr with basement, front porch, rear deck and 3-car detached garage with roof top deck (occupancy r-5, construct
+- down 2024-06-18 1950 W School St [-2321, -2390] wreck and remove a 2 story frame residence and a detached frame garage
+- new 2025-03-26 2015 W School St [-2405, -2364] self-cert 2019 cbc: new 2 car frame coach house & new trash enclosure to existing 2 1/2 story frame residence (r-5, va)
+- new 2019-06-11 2029 W School St [-2450, -2363] self-cert: erect a 2 story , iva frame single family residence with basement, and detached 2 car garage with roof deck per plans.
+- down 2019-06-19 2031 W School St [-2460, -2363] wreck and remove a 1 story masonry residence and a detached frame garage
+- new 2024-12-30 2115 W School St [-2606, -2361] self/cert 2019 cbc: erect a 2 story va frame single family residense with basement and detached 2 car garage with roof deck, pergolas, and rear wood fences, front ornamen
+- down 2024-12-31 2115 W School St [-2606, -2361] wreck and remove a 2 story frame residence and a detached frame garage
+- down 2021-11-10 2116 W School St [-2617, -2385] wreck and remove a 1 story masonry residence
+- new 2024-08-13 2137 W School St [-2681, -2359] self-cert 2019 cbc: proposed new 2 story single family residence w/basement, 6' front iron/5' side wood fences, and 2 car garage w/roof deck and pergola, per plans. r-5 o
+- down 2024-08-07 2139 W School St [-2687, -2359] wreck and remove a 3 story frame multi unit residence
+- new 2024-08-19 2141 W School St [-2694, -2359] sc cbc 2019. erect a 2 story type va frame single family residence with a basement, detached 2 car garage, roof deck, pergola and a metal access stair. work includes a 6'
+- down 2026-03-23 2335 W School St [-3080, -2353] complex demolition: wreck and remove a 2 story masonry multi unit residence and a detached frame garage
+- new 2026-06-26 2335 W School St [-3080, -2353] proposed 2 story sfr w/basement and 2 car garage w/roof deck, per plans.
+
+## Garages
+
+- new 2017-06-23 3423 N Bell Ave [-2851, -2650] revision to permit #100660168; erect roof deck and interior stairs of the exist. detached 2-car masonry garage, 3b construction, per plan for exist. sfr with rear open de
+- new 2021-06-16 3634 N Bosworth Ave [-1478, -3117] new construction of rear masonry detached 2-car garage w/ roof deck and open stairs for the exist. sfr. r-5 and proposed use is r-5. no work to the existing single family
+- new 2018-03-27 3636 N Bosworth Ave [-1478, -3123] demolish existing 2-car frame detached garage & erect new 2-car masonry detached private garage w/ metal stair (open to above) to rooftop deck w/ pergola & trellis wall f
+- new 2024-02-15 3654 N Bosworth Ave [-1479, -3180] construction of a new multi-car garage to replace a building of the same size and use, which has collapsed on site due to snow load. adjacent 6 unit condo building on the
+- down 2024-03-11 3621 N Greenview Ave [-1352, -3076] wreck and remove a detached illegally dormered frame garage
+- new 2017-11-15 3433 N Janssen Ave [-1245, -2710] new four car garage per plans
+- new 2024-03-05 3615 N Janssen Ave [-1252, -3059] zoning rt-3.5, occupancy class u, construction type va, new frame garage with roof deck per plans.(conditional permit subject to field inspections)
+- new 2023-12-21 3635 N Janssen Ave [-1253, -3122] self-cert 2019 cbc:remove existing frame garage and foundations, complete. build new frame (va) construction 2-car garage with bicycle storage room, new exterior patio an
+- new 2022-04-18 3313 N Seeley Ave [-2444, -2423] [self-cert-2019 cbc] new 2-car garage to replace existing 2-car garage for existing r-5 single-family home on same lot. garage to be type iii construction - no roof deck.

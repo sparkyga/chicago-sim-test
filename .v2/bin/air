@@ -1,0 +1,63 @@
+#!/usr/bin/env python3
+"""air: aerial photos of the county (3 to 6 inches a pixel, spring of each year, 2009 to 2025) in the map's own coordinates. To look at while building, never to copy into the game.
+
+  air out.jpg "name:X,Z,W[,H]" …        W and H in metres round the middle; YEAR=2025 (default), YEAR=2017,2025 puts the years side by side; PX=640 pixels per cell in width, COLS=3, GRID=5 draws lines every 5 m, MAP=1 the outlines of our map: houses red, parks cyan, playgrounds and pitches orange, fences pink, paths white
+  A grid with world metres is drawn along the edges. One request at a time, everything is kept in $OUT/air."""
+import os, sys, math, time, urllib.request, urllib.error
+R = os.environ.get('OUT', '/tmp/v2out') + '/air'; os.makedirs(R, exist_ok=True)
+if len(sys.argv) < 3: print(__doc__); sys.exit()
+try:
+    from PIL import Image, ImageDraw
+    import pyproj, shapely
+except ImportError: V = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../.venv/bin/python'); os.execv(V, [V, *sys.argv])
+# The map's own projection. Rough metres per degree would be 9 m off in the north.
+P_ = pyproj.Transformer.from_crs('+proj=tmerc +lat_0=41.92 +lon_0=-87.65 +k=1 +x_0=0 +y_0=0 +ellps=GRS80 +units=m +no_defs', 'EPSG:4326', always_xy=True)
+def outlines(D, x, z, w, h, s):
+    import pickle, shapely; W = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../data/work'); global O_, B_
+    if 'O_' not in globals(): O_ = pickle.load(open(W + '/osm.pkl', 'rb')); B_ = pickle.load(open(W + '/buildings2.pkl', 'rb'))
+    b = shapely.box(x - w / 2, -z - h / 2, x + w / 2, -z + h / 2); f = lambda c: [((p[0] - x + w / 2) * s, (-p[1] - z + h / 2) * s) for p in c]
+    for q in B_:
+        if q['poly'].intersects(b): D.line(f(q['poly'].exterior.coords), '#f33', 2)
+    for i, g, t in O_['areas']:
+        c = '#fa0' if t.get('leisure') in ('playground', 'pitch', 'track') else '#0ff' if t.get('leisure') else None
+        if c and g.intersects(b):
+            for p in getattr(g, 'geoms', [g]): D.line(f(p.exterior.coords), c, 2)
+    for l in O_['lines']:
+        t = l[3]; c = '#f0f' if t.get('barrier') else '#fff' if t.get('highway') in ('footway', 'path', 'cycleway') else None
+        if c and l[1].intersects(b):
+            for p in getattr(l[1], 'geoms', [l[1]]): D.line(f(p.coords), c, 1)
+def get(y, x, z, w, h, px):
+    py = round(px * h / w); f = f'{R}/q{y}_{x:.0f}_{z:.0f}_{w:.0f}_{h:.0f}_{px}.jpg'
+    if not os.path.exists(f):
+        c = [P_.transform(x + u * w / 2, -(z + v * h / 2)) for u, v in ((-1, 1), (1, 1), (1, -1), (-1, -1))]; b = f'{(c[0][0] + c[3][0]) / 2:.7f},{(c[0][1] + c[1][1]) / 2:.7f},{(c[1][0] + c[2][0]) / 2:.7f},{(c[2][1] + c[3][1]) / 2:.7f}'
+        # The server keeps its pixels square in degrees and widens what does not fit, so ask for as many rows as that takes and squeeze them afterwards.
+        g = [float(t) for t in b.split(',')]; ask = round(px * (g[3] - g[1]) / (g[2] - g[0]))
+        u = f'https://gis.cookcountyil.gov/imagery/rest/services/CookOrtho{y}/ImageServer/exportImage?bbox={b}&bboxSR=4326&imageSR=4326&size={px},{ask}&format=jpg&f=image'
+        d = b''
+        for n in range(2): # a slow answer now and then: once more, then say so
+            time.sleep(1 + n * 3)
+            try: d = urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'Claude-User/1.0 (reads reference photos, one at a time)'}), timeout=20).read(); break
+            except (TimeoutError, urllib.error.URLError) as e:
+                if n: sys.exit(f'{x},{z} {y}: {e}')
+        if d[:2] != b'\xff\xd8': sys.exit(d[:300])
+        open(f + '.part', 'wb').write(d); Image.open(f + '.part').convert('RGB').resize((px, py), Image.LANCZOS).save(f, quality=90); os.remove(f + '.part')
+    return Image.open(f).convert('RGB')
+px = int(os.environ.get('PX', 640)); years = os.environ.get('YEAR', '2025').split(','); C = []
+for a in sys.argv[2:]:
+    n, q = a.split(':'); v = [float(t) for t in q.split(',')]; x, z, w = v[:3]; h = v[3] if len(v) > 3 else w * 0.7
+    for y in years:
+        I = get(y, x, z, w, h, px); D = ImageDraw.Draw(I); s = px / w; st = next(t for t in (5, 10, 20, 50, 100) if w / t < 14)
+        if os.environ.get('GRID'):
+            O = Image.new('RGBA', I.size); E = ImageDraw.Draw(O); g = float(os.environ['GRID'])
+            for i in range(math.ceil((x - w / 2) / g), math.floor((x + w / 2) / g) + 1): E.line([(i * g - x + w / 2) * s, 0, (i * g - x + w / 2) * s, I.height], (255, 255, 0, 130 if i % 2 == 0 else 60))
+            for i in range(math.ceil((z - h / 2) / g), math.floor((z + h / 2) / g) + 1): E.line([0, (i * g - z + h / 2) * s, I.width, (i * g - z + h / 2) * s], (255, 255, 0, 130 if i % 2 == 0 else 60))
+            I = Image.alpha_composite(I.convert('RGBA'), O).convert('RGB'); D = ImageDraw.Draw(I)
+        if os.environ.get('MAP'): outlines(D, x, z, w, h, s)
+        for i in range(math.ceil((x - w / 2) / st), math.floor((x + w / 2) / st) + 1): X = (i * st - x + w / 2) * s; D.line([X, I.height - 7, X, I.height], '#ff0'); D.text((X + 2, I.height - 12), str(i * st), '#ff0')
+        for i in range(math.ceil((z - h / 2) / st), math.floor((z + h / 2) / st) + 1): Y = (i * st - z + h / 2) * s; D.line([0, Y, 7, Y], '#ff0'); D.text((9, Y - 6), str(i * st), '#ff0')
+        D.rectangle([px - 8 - 6.2 * len(n + y), 0, px, 13], '#000'); D.text((px - 4 - 6.2 * len(n + y), 1), f'{n} {y}', '#fff'); C.append(I)
+cols = min(int(os.environ.get('COLS', 3)), len(C)); rows = [C[i:i + cols] for i in range(0, len(C), cols)]; S = Image.new('RGB', (px * cols, sum(max(i.height for i in r) for r in rows))); y = 0
+for r in rows:
+    for i, I in enumerate(r): S.paste(I, (i * px, y))
+    y += max(i.height for i in r)
+S.save(sys.argv[1], quality=84)

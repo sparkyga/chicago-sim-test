@@ -1,0 +1,171 @@
+# Building permits since the laser survey: lincolnwest
+
+x east, z south, metres (the point of the address, up to 30 m off). `down` torn down, `new` built or being built; a permit is not yet a building. Garages at the end.
+
+## Buildings
+
+- new 2025-03-05 2014 N Bissell St [-192, 155] self-cert 2019 cbc: full building permit for 3 story 3 d.u. building with basement, 3 car garage at basement, balcony at 1st/2nd/3rd story, rooftop deck, rooftop stair en
+- new 2020-09-04 2049 N Bissell St [-170, 48] erect a 3 story iiia masonry 3 dweling unit building, with basement , roof deck w/ stairway encl, rear open porch and detached 3 car garage with roof deck and open stairs
+- down 2020-09-22 2049 N Bissell St [-170, 48] wreck and remove a 2 story frame residence and a detached frame garage
+- new 2026-04-13 2109 N Bissell St [-172, -29] spr 2019 cbc. repair existing carport with existing roof deck and access stair, per building code violations, to serve as an accessory to the 2 story 3 dwelling unit maso
+- new 2023-02-22 2150 N Bissell St [-200, -160] direct developer services :alteration to first floor tenant spaces (for limited restaruarant use build-out to be done under separate permit application. erect 2nd and 3rd
+- down 2023-01-17 2016 N Clifton Ave [-595, 156] wreck and remove a 3 story masonry residence
+- new 2023-02-07 2016 N Clifton Ave [-595, 156] erec a 3 story va frame single family residence with base and roof deck and detache 2 car garage with roof deck , fully sprinkled , perplans
+- new 2023-08-10 2016 N Clifton Ave [-595, 156] sc 2019 cbc: erect 3 story va frame single family residence with basement and roof deck, with nfpa sprinkler, and attached 2 car garage with roof deck and pergolas, per p
+- down 2018-12-21 2026 N Clifton Ave [-596, 125] wreck and remove a 3 story masonry multi unit residence and a detached frame garage
+- new 2019-04-08 2026 N Clifton Ave [-596, 125] new 3 story masonry single family residence with basement, penthouse, and detached masonry garage
+- new 2018-01-12 2040 N Clifton Ave [-597, 81] self-cert: rt-4. erect new single family residence type 4a construction with new detached garage, as per plans.sprinkler system installation to be submitted to the fire d
+- down 2023-08-02 2047 N Clifton Ave [-573, 62] wreck and remove a 3 story masonry multi unit residence and a detached frame garage
+- new 2023-08-17 2047 N Clifton Ave [-573, 62] sc 2019 cbc: erect a 3 story, fully sprinklered frame va single family residence with basement and roof deck, and attached garage with roof deck and pergolas per plans.
+- down 2022-09-16 2049 N Clifton Ave [-573, 56] wreck and remove a 3 story masonry multi unit residence and a detached frame garage
+- new 2022-10-07 2049 N Clifton Ave [-573, 56] sc 2019 cbc: new 3 story, 2 unit, iiia masonry apartment building w/ roof deck and detached 2 car type iiib garage - r-5 occ.
+- down 2021-07-22 2051 N Clifton Ave [-573, 50] wreck and remove a 2 story masonry multi unit residence and a detached frame garage
+- new 2021-07-23 2051 N Clifton Ave [-573, 50] erect 3 story iiia masonry 3 dweling unit building with basement and first floor open rear deck , second ,third floor front decks, rear open porch, roof deck w/ rooftop s
+- down 2024-07-18 2118 N Clifton Ave [-600, -51] wreck and remove a 2 story masonry multi unit residence and detached frame garage
+- new 2024-08-06 2118 N Clifton Ave [-600, -51] sc 2019 cbrc: new custom three story va frame single family residence fully sprinklered with basement, third floor roof deck with 2 car masonry garage with roof deck, met
+- down 2021-12-01 2131 N Clifton Ave [-576, -89] wreck and remove a two-story masonry residence and frame garage
+- down 2020-03-17 2137 N Clifton Ave [-577, -108] wreck and remove a 2 story masonry/frame residence and a detached frame garage
+- new 2020-03-20 2137 N Clifton Ave [-577, -108] self-certification review: erect 3 story single family residence (3b construction) with basement, rear deck at 3rd floor, detached 2 car garage (3b construction) per plan
+- down 2021-06-08 2143 N Clifton Ave [-577, -127] wreck and remove a 2 story masonry residence and a detached masonry garage
+- new 2021-06-09 2145 N Clifton Ave [-577, -133] rt-4 self-cert 2019 cbc: erect new 5-a construction 3 story fully sprinklered single family residence with attached masonry garage. permit includes the address range of 2
+- down 2026-11-05 1720 N Clybourn Ave [-140, 853] demolition of a 2-story residential occupancy building. 2 residential units. 0 non-residential units. includes demolition of residential private garage. location on lot: 
+- down 2026-11-05 1726 N Clybourn Ave [-153, 840] demolition of a 3-story residential occupancy building. 3 residential units. 0 non-residential units. includes demolition of residential private garage. location on lot: 
+- new 2022-10-07 1775 N Clybourn Ave [-231, 731] sc 2019 cbc: proposed 4 story/4 unit mixed use building w/1st floor retail, parking garage and 4th floor office space, rear exterior 5 story stairs, front 2nd-4th floor t
+- new 2025-10-21 1800 N Clybourn Ave [-298, 702] permit expires on 12/21/2025 erection starts: 10/20/2025, erection ends: 12/5/2025. the nova foundation co the giving back fund popup exhibit build-out- self-cert- 28 day
+- down 2026-06-26 1800 N Clybourn Ave [-298, 702] complex demolition: wreck and remove a 2 story masonry building
+- down 2026-06-26 1800 N Clybourn Ave [-298, 702] complex demolition: wreck and remove a 2 and 3 story masonry building
+- down 2017-05-12 1813 N Clybourn Ave [-307, 659] wreck and remove a 1 story concrete structure
+- down 2026-06-26 1824 N Clybourn Ave [-350, 652] complex demolition: wreck and remove a 2 story masonry building and foundation
+- new 2026-11-02 1885 N Clybourn Ave [-471, 502] permit expires on 01/02/2027 erection starts: 11/2/2026 12:00:00 am, erection ends: 11/16/2026 12:00:00 am. erection starts: 11/2/2026, erection ends: 11/16/2026. jayson 
+- down 2020-06-03 2038 N Dayton St [7, 76] wreck and remove a 2 story frame residence and a detached frame garage
+- down 2023-12-04 2042 N Dayton St [7, 63] wreck and remove a 3 story frame residence and a detached masonry garage
+- down 2017-05-16 2056 N Dayton St [6, 19] wreck and remove a 2 story masonry residence and detached frame garage
+- new 2017-05-24 2056 N Dayton St [6, 19] erect 3 story , iiib masonry 3 unit appartment building with roof deck and 3 car detached garage per plans
+- down 2021-08-03 2058 N Dayton St [5, 13] wreck and remove a 2 story masonry multi unit residence and a detached masonry garage
+- new 2021-08-20 2058 N Dayton St [5, 13] self-cert 2019 cbc: rt-4 new 3-story sfr with basement, raised terrace and 2-car detached garage with roof top deck per plans. (occupancy r-5, construction type - v5) **s
+- down 2017-11-09 2136 N Dayton St [2, -120] wreck and remove a 2 story masonry residence and a detached frame garage
+- down 2017-11-09 2138 N Dayton St [2, -127] wreck and remove a 2 story masonry residence and a detached masonry garage
+- new 2023-09-28 1570 N Fremont St [-103, 1046] proposed 1 story retail bulding w/13 parking space parking lot w/driveways, per plans.
+- new 2024-06-07 1570 N Fremont St [-103, 1046] interior renovations in an existing 1 story furniture store, per plans.
+- down 2024-08-23 1822 N Fremont St [-79, 614] wreck and remove a 2 story masonry residence and a detached frame garage
+- new 2024-10-18 1822 N Fremont St [-79, 614] sc cbc 2019. erect a 3 story fully sprinklered type v-a const. single family residence with a basement, raised rear patio, detached 2 car garage with a roof deck and acce
+- down 2018-04-19 1828 N Fremont St [-80, 597] wreck and remove a 2 story masonry residence (coach house) in the rear
+- down 2018-04-19 1828 N Fremont St [-80, 597] wreck and remove a 2 story masonry residence in the front
+- new 2018-05-02 1828 N Fremont St [-80, 597] self-cert: rt-4. erect new single family residence type 4a construction with new detached garage, as per plans. sprinkler system installation to be a separate submnission
+- down 2019-11-25 1830 N Fremont St [-80, 591] wreck & remove a 1 story masonry residence and a detached masonry garage
+- new 2019-12-03 1830 N Fremont St [-80, 591] rt-4. erect new 3-story sfr w/ basement, roofdeck, and a single family 1-car detached garage with accessory storage, roof deck and interior stairs, as per plans.**spklr. 
+- down 2023-02-01 1902 N Fremont St [-84, 427] wreck and remove 2 story frame residence and frame garage
+- new 2023-04-13 1904 N Fremont St [-84, 421] self-cert 2019 cbc:new 3-story sfr with basement, raised terrace and 2-car detached garage with roof top deck (occupancy r-5, construction type - v5) sprinkler system is 
+- down 2018-05-14 1908 N Fremont St [-85, 409] wreck & remove 3 story brick multi unit residence and a detached frame garage
+- new 2018-08-01 1908 N Fremont St [-85, 409] erect 3 story single family residence with basement and attached 1 car garage with roof deck per plans
+- down 2020-01-23 1932 N Fremont St [-87, 338] wreck and remove a 2 story frame multi unit residence and a detached frame garage
+- new 2020-03-13 1932 N Fremont St [-87, 338] erect a 3 story , iii b masonry single family residence with basement and detached 2 car garage with roof deck , provide automatic fire supression system , per plans
+- down 2022-09-12 1939 N Fremont St [-63, 319] wreck and remove a 2 story masonry residence
+- down 2019-06-06 1941 N Fremont St [-63, 313] wreck and remove a 2 story frame (stucco) residence and a detached frame garage
+- down 2019-05-28 1943 N Fremont St [-63, 307] wreck and remove a 2 story frame (stucco) residence and a detached frame garage
+- new 2019-09-12 1943 N Fremont St [-63, 307] new 3 story w/ basement iiib construction (brick & block) single family residence w/ roof top penthouse stair and elevator enclosure (roof access only no roof deck), atta
+- down 2019-05-28 1945 N Fremont St [-63, 301] wreck and remove a 2 story masopnry multi unit residence and a detached frame garage
+- down 2021-09-24 1947 N Fremont St [-63, 295] wreck and remove a 3 story masonry residence and a detached frame garage
+- new 2022-03-21 1950 N Fremont St [-88, 284] sc 2019 cbc: new construction of 3 story r5 use with basement type v-a single family home with detached 3 car garage (iii-b) and perimeter fencing, per plans. sprinkler s
+- down 2022-01-12 1952 N Fremont St [-88, 278] wreck and remove a 3 story masonry multi unit residence
+- down 2022-08-31 1954 N Fremont St [-88, 272] wreck and remove a 2 story masonry coach house in rear
+- down 2022-08-31 1954 N Fremont St [-88, 272] wreck and remove a 3 story masonry multi unit residence in front (only)
+- new 2024-08-30 1958 N Fremont St [-89, 260] direct developer services 2019 cbc. installation of earth retention system only for a new three-story, masonry and wood frame single family residence with basement and tw
+- new 2024-10-16 1958 N Fremont St [-89, 260] direct developer services 2019 cbc. full building permit. new construction of a new three-story, masonry and wood frame single family residence with basement and two deta
+- down 2024-04-24 1960 N Fremont St [-89, 254] wreck and remove a 1 1/2 story frame residence and a detached frame garage
+- down 2024-04-24 1962 N Fremont St [-89, 248] wreck and remove a 3 story masonry residence and a detached frame garage
+- down 2026-12-18 2034 N Fremont St [-93, 90] demolition of a 2-story residential occupancy building. 2 residential units. 0 non-residential units. includes demolition of residential private garage. location on lot: 
+- down 2026-11-12 2035 N Fremont St [-69, 89] complex demolition: wreck and remove a 2 story masonry multi unit residence and a detached frame garage
+- new 2026-08-18 2037 N Fremont St [-69, 83] self -cert 2019 cbc: erect a 3 story va frame single family residence with basement & roof deck, rear raised deck, and attached 2 car garage with roof deck and pergolas, 
+- down 2021-04-14 2044 N Fremont St [-94, 59] wreck and remove a 3 story masonry multi unit residence and a detached frame garage
+- new 2021-08-04 2044 N Fremont St [-94, 59] erect a 3 story single family residence with a basement, raised rear patio and a detached 2 car garage with a roof deck and access stairs, as per plans.
+- down 2022-04-06 2117 N Fremont St [-72, -56] wreck and remove a 3 story masonry multi unit residence and a detached frame garage
+- new 2022-10-18 2117 N Fremont St [-72, -56] sc 2019 cbc: erect a 3 story masonry single family residence with a basement and covered roof deck at the third floor with open railings. also, a rear 2 car garage with a
+- down 2020-10-16 2121 N Fremont St [-73, -69] wreck and remove a 3 story masonry multi unit residence
+- new 2020-12-03 2121 N Fremont St [-73, -69] self-cert- 2019 cbc- demolish exist 3 story multi-family building. construct new r5 type va const. single family residence w/ basement, patio, detached garage, roof top d
+- down 2019-07-18 2129 N Fremont St [-73, -94] wreck and remove a 2 story frame multi unit residence and a detached frame garage
+- new 2019-08-09 2129 N Fremont St [-73, -94] new 3 story with basement and penthouse masonry single family residence and detached garage with roof deck
+- down 2026-02-24 2133 N Fremont St [-74, -106] wreck and remove a 3 story masonry multi unit residence and a detached frame garage
+- down 2017-11-21 2145 N Fremont St [-75, -144] wreck and remove a 2 story masonry multi unit residence (front)
+- down 2017-12-20 2145 N Fremont St [-75, -144] wreck and remove a 2 story brick rear coach house only
+- down 2018-07-13 1933 N Kenmore Ave [-350, 341] wreck and remove a 2 story frame multi unit residence
+- new 2018-08-21 1933 N Kenmore Ave [-350, 341] self-certification review: erect 3 story 2 d.u. building (3b construction) with basement, rooftop deck, rooftop stair enclosure, front deck at 3rd floor, rear 3 story dec
+- new 2022-10-21 1935 N Kenmore Ave [-350, 335] self-cert 2019 cbc: full building permit for 3 story single family residence with basement, detached 2 car garage with rooftop deck as per plan (occupancy group r-5, type
+- down 2022-11-17 1935 N Kenmore Ave [-350, 335] wreck and remove a 1 1/2 story masonry residence
+- new 2019-06-20 1936 N Kenmore Ave [-374, 333] self-cert: erect 3 story iiib masonry 6 dwelling unit building with basement and detached 6 car garage with roof deck ,per plans
+- new 2020-05-12 1955 N Kenmore Ave [-351, 276] self-cert:erect a 3 story , iii masonry single family residence with basement and detached 2 car garage with roof deck per plans. sprinkler system installation to be sepa
+- down 2020-06-11 1955 N Kenmore Ave [-351, 276] wreck and remove a 2 story frame residence and a detached frame garage
+- down 2023-08-17 2025 N Kenmore Ave [-370, 127] wreck and remove a 2 story masonry residence and a detached frame garage
+- new 2023-09-28 2025 N Kenmore Ave [-370, 127] 2019 cbc - selfcert - new construction of a 3 story single family residence with basement and a detached garage. sprinklered building (occupancy r-5, construction type 3b
+- new 2024-09-17 2025 N Kenmore Ave [-370, 127] self-cert 2019 cbc. revision to permit 101027361 for new construction of a 3 story single family residence with basement and a detached garage. revision scope is to exten
+- new 2023-08-30 2051 N Kenmore Ave [-372, 45] sc 2019 cbc: proposed 3 story/2 unit residence w/basement and roof deck/enclosure, rear 1st/2nd floor porches, front 5' iron/rear 6' wood fences, and 2 car garage w/roof 
+- down 2023-09-08 2051 N Kenmore Ave [-372, 45] wreck and remove a 2 story masonry residence and a detached frame garage
+- new 2017-04-26 2107 N Kenmore Ave [-374, -19] self-cert: new 3 story with basement masonry sfr with attached masonry garage including rear stairway access to a garage rooftop deck per plans. penthouse access to roof 
+- new 2018-04-23 2120 N Kenmore Ave [-399, -62] erect a 3 story iiib masonry single family residence with basement, rear roof deck and 2 car detached garage with roof deck and open stairs per plans
+- down 2018-05-10 2120 N Kenmore Ave [-399, -62] wreck and remove a 1 story frame residence and a detached frame garage
+- new 2020-09-22 2128 N Kenmore Ave [-400, -87] erect a 3 story fully sprinklered , frame va single family residence with basement,private roof deck and detached 2 car garage with roof deck per plans.
+- new 2020-09-22 2130 N Kenmore Ave [-400, -93] erect a 3 story fully sprinklered ,va frame ,simgle family residence with basement ,private roof deck , and detached 2 car garage with roof deck per plans
+- down 2020-09-24 2130 N Kenmore Ave [-400, -93] wreck and remove a 2 story masonry building
+- new 2021-02-22 2130 N Kenmore Ave [-400, -93] self cert - 2019 erect 3 story fully sprinklered frame single family residence with basement and roof deck and detached garage with roof deck per plans
+- down 2022-11-21 1806 N Kingsbury St [-593, 635] wreck and remove a one story metal industrial building
+- down 2022-11-21 1836 N Kingsbury St [-641, 559] wreck and remove a four story concrete commercial building with basement
+- new 2019-02-11 1720 N Marcey St [-417, 725] convert the existing humidor to an online pickup room. convert existing wine cellar to a whiskey library demolish the existing food prep area and construct a new wine cel
+- new 2021-12-22 1840 N Maud Ave [-323, 554] sc 2019 cbc: proposed 3 story sfr w/basement and roof deck, rear deck, 5' metal fence, and attached 2 car garge w/roof deck, per plans.
+- new 2022-01-10 1844 N Maud Ave [-332, 546] sc - 2019 cbc: proposed 3 story sfr w/basement and roof deck, rear deck, 5' metal fence, and attached rear 2 car garage w/roof deck, per plans. va const. type, r5 use. sp
+- down 2022-02-10 1844 N Maud Ave [-332, 546] wreck and remove a 3 story masonry residence
+- down 2019-05-06 1853 N Maud Ave [-332, 513] wreck and remove a 2 story frame residence and a detached masonry garage. work may not commence before 5/10/19
+- new 2024-04-05 1853 N Maud Ave [-332, 513] self certification- new construction of 2 dwelling units in 3-story building with basement, roof deck, rear steel porch and 2-car frame garage with roof deck (r-5 occupan
+- new 2017-05-08 1858 N Maud Ave [-362, 517] erect a three story iii b masonry single family residence with basement and detached 2 car garage with roof deck per plans
+- new 2017-06-14 1860 N Maud Ave [-370, 509] erect a 3 story iiib masonry single family residence with basement and detached 2 car garage with roof deck per plans
+- new 2023-09-15 2119 N Racine Ave [-676, -50] sc 2019 cbc:erect a 3 story, 2 dwelling unit (basement & first floor duplex) masonry building with a basement and a roof deck. to include an iron fence, a detached 2 car 
+- down 2023-09-20 2119 N Racine Ave [-676, -50] wreck and remove a 2 story masonry residence and a detached frame garage
+- down 2024-11-21 2125 N Racine Ave [-677, -68] wreck and remove a 2 story masonry residence and a detached frame garage
+- new 2024-12-20 2127 N Racine Ave [-677, -75] self-cert 2019 cbc: full building permit for 3 story 2 d.u. two-flat building with basement, rear terrace with stair at 1st/2nd story, rear stair to 3rd story, rooftop de
+- down 2026-06-09 2018 N Seminary Ave [-495, 148] wreck and remove a 2 story masonry multi unit residence
+- down 2026-06-09 2018 N Seminary Ave [-495, 148] wreck and remove a 1 story masonry oversized garage
+- new 2026-06-23 2018 N Seminary Ave [-495, 148] sc 2019 cbrc. erect a three story single family residence with a basement and 3rd floor roof deck with an attached breezeway leading to a three car garage with a roof dec
+- down 2022-03-04 2028 N Seminary Ave [-495, 117] wreck and remove a 3 story masonry multi unit residence and a detached frame garage
+- down 2026-02-13 2119 N Seminary Ave [-475, -54] complex demolition: wreck and remove a 2 story masonry multi unit residence and a detached frame garage
+- new 2026-04-22 2119 N Seminary Ave [-475, -54] self-cert 2019 cbc :erect a 3 story va frame single family residence with basement, nfpa fully sprinkled, rear raised deck , third fl covered roof deck , and attached 2 c
+- down 2017-05-02 2120 N Seminary Ave [-500, -60] wreck and remove a 2 story masonry residence and detached frame garage
+- down 2025-10-08 2142 N Seminary Ave [-501, -128] wreck and remove a 4 story masonry multi unit residence
+- new 2025-09-29 2144 N Seminary Ave [-502, -135] self -cert 2019 cbc :erect a 3 story va framing single family residence with a basement and cover roof deck , equipped with an nfpa 13d sprinkler system, reised rear deck
+- down 2026-04-22 1740 N Sheffield Ave [-276, 793] wreck and remove a 1 story masonry building including foundation
+- down 2018-09-26 1841 N Sheffield Ave [-258, 556] wreck and remove a 2 story masonry multi unit residence and a detached frame garage
+- new 2018-10-24 1841 N Sheffield Ave [-258, 556] self-cert: erect a 3 story, 3b construction, masonry building containing three dwelling units with a basement and three parking stalls in the rear, as per plans.*** no ro
+- down 2017-06-05 1858 N Sheffield Ave [-284, 496] wreck and remove a 2 story frame multi unit residence
+- new 2017-09-06 1858 N Sheffield Ave [-284, 496] self-cert: new three story frame single family residence with detached masonry garage all per plans.sprinkler system installation to be a separate approval from the fire 
+- down 2020-02-19 1878 N Sheffield Ave [-286, 428] wreck and remove a 2 story frame/masonry residence
+- new 2020-01-16 1900 N Sheffield Ave [-287, 380] erect a 3 story iiib masonry 6 dwelling unit building with basement , roof deck and detached 6 car garage with roof deck per plans
+- down 2025-11-14 1915 N Sheffield Ave [-263, 394] wreck and remove a 2 story masonry residence and a detached frame garage
+- down 2018-08-08 1942 N Sheffield Ave [-290, 288] wreck and remove a 2 story masonry multi unit residence and a detached frame garage
+- new 2018-10-24 1942 N Sheffield Ave [-290, 288] self-certification review: erect 3 story 2 d.u. building (3b construction) with basement, front 2 story balcony, rear porch at 1st floor, rear deck at 2nd floor, rooftop 
+- new 2021-10-22 2028 N Sheffield Ave [-294, 113] self-cert 2019 cbc: full building permit for 3 story 3 d.u. with basement, rear terrace/porch with stair at 1st story, side deck/rear porch with stair at 2nd/3rd stories,
+- down 2021-10-26 2028 N Sheffield Ave [-294, 113] wreck and remove a 3 story masonry multi unit residence with an attached masonry garage
+- down 2026-03-19 2033 N Sheffield Ave [-270, 100] wreck and remove a 2 story masonry residence
+- new 2024-09-06 2118 N Sheffield Ave [-298, -58] self-cert 2019 cbc: erect a 3 story 2 dwelling unit building with basement and private roof deck, roof access, first floor rear porch, second floor rear porch roof and de
+- down 2024-09-26 2118 N Sheffield Ave [-298, -58] wreck and remove a 2 story masonry multi unit residence and a detached garage
+- new 2019-07-17 2201 N Sheffield Ave [-277, -204] permit expires on 09/17/2019 erection starts: 7/19/2019, erection ends: 7/21/2019. self cert. 2019 sheffield street fest stage. 1-24x20 sl100 mobile stage with wings. chi
+- new 2026-08-19 847 W North Ave [-12, 1024] spr 2019 cbc full building permit for a 1-story retail building with 27 standard and 2 accessible off-street parking spaces. (occupancy: m; construction type: iib).buildo
+- down 2023-10-26 907 W North Ave [-118, 1026] wreck and remove a 1 story masonry building including slabs and foundations
+- new 2026-09-10 907 W Webster Ave [-114, -185] sc 2019 cbc: new construction: erect a 3-story (construction type iii-a) masonry, 4 dwelling unit building (r-2) with basement & roof top deck as per plans.
+- down 2026-08-24 909 W Webster Ave [-121, -185] complex demolition: wreck and remove a 3 story masonry multi unit residence and a detached frame garage
+- down 2019-01-04 910 W Webster Ave [-128, -209] wreck and remove a 2 story masonry multi unit residence and a detached masonry garage
+- down 2019-01-04 912 W Webster Ave [-135, -209] wreck and remove a 2 story masonry multi unit residence and a detached masonry garage
+- new 2019-05-17 912 W Webster Ave [-135, -209] oia '910 w webster ave' new three story four unit masonry building with basement with rear decks four story metal open porch roof decks two penthouse enclosures and five 
+- new 2020-08-19 916 W Webster Ave [-149, -208] oia '914 w webster ave' new three story two unit 3b masonry building with basement with two rear balconies four story metal open porch roof deck on main building with per
+- new 2021-10-29 938 W Webster Ave [-215, -207] permit expires on 12/29/2021 erection starts: 10/27/2021, erection ends: 1/11/2022. self certification. home slice pizza outdoor dining tent. 1-20x100 tent. jk rentals, i
+- new 2020-09-25 940 W Webster Ave [-222, -207] permit expires on 11/25/2020 erection starts: 10/9/2020, erection ends: 12/9/2020. tent- 60 day event (10/09/2020-12/09/2020) homeslice pizza erect one (1) 20x110 (6mx34m
+- new 2020-11-19 940 W Webster Ave [-222, -207] permit expires on 01/19/2021 erection starts: 12/9/2020, erection ends: 2/9/2021. tent- reinstate permit 10089231160 day event (12/09/2020-2/09/2021) homeslice pizza erec
+- new 2020-12-18 940 W Webster Ave [-222, -207] permit expires on 02/18/2021 erection starts: 12/18/2020, erection ends: 6/16/2021. tent- self-cert- 180 day event (12/18/2020-06/16/2021) homeslice pizza erect one (1) 1
+- new 2021-01-22 940 W Webster Ave [-222, -207] permit expires on 03/22/2021 erection starts: 2/9/2021, erection ends: 8/9/2021. tent- reinstate permit 100892311 180 day event (2/09/2021-8/09/2021) homeslice pizza erec
+- down 2026-06-15 950 W Willow St [-236, 681] wreck and remove a 3 story masonry multi unit residence
+- new 2026-09-01 950 W Willow St [-236, 681] spr 2019 cbc:new 3-story residential masonry building w/ basement, 4 d.u., 3a construction, private roof deck, access stair enclosure @ roof with roof canopy, 4-story rea
+
+## Garages
+
+- new 2022-02-15 1917 N Bissell St [-162, 387] spr 2019 cbrc - removal of an existing wood framed garage and construction of a new masonry garage with rooftop deck and renavotion of rear deck in an existing single fam
+- new 2017-05-23 2126 N Dayton St [3, -89] self-cert: revision to permit # 100579773 for interior & exterior building changes, stone surround, utility sink removal & addition of windows, exterior fire place, incre
+- new 2017-10-25 2138 N Dayton St [2, -127] self-cert: new single family home with attached garage per plans, existing single family and proposed single family. sprnkler system installation to be a separte submissi
+- new 2026-02-26 2133 N Fremont St [-74, -106] sc 2019 cbc; full building permit for new construction of fully sprinklered sfr (3) stories with basement 3,767 sf, detached garage, roof decks and fencing all per plans 
+- new 2019-03-07 2113 N Seminary Ave [-475, -35] replace existing frame garage and rear frame deck with new masonry garage and steel deck, including garage rooftop deck and canopy as per plans**certified corrections- - 

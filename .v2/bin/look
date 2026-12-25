@@ -1,0 +1,2 @@
+#!/bin/bash
+exec node "$V2/bin/look.cjs" "$@"

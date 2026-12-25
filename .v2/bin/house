@@ -1,0 +1,71 @@
+#!/usr/bin/env python3
+"""house: the county assessor's own photo of every property (cookcountyassessoril.gov, mostly 2007 to 2010, some newer; the date is under each), to look at
+while building, never to copy into the game. Whole blocks on one sheet, with address, place, measured height and year.
+
+  house list X0 X1 Z0 Z1                 addresses of the mapped buildings in this box (world metres): address, middle, height, floors and year if known, id
+  house sheet out.jpg X0 X1 Z0 Z1 [RE]   the photos of these, by street and number; RE keeps addresses that match, such as 'WELLS|N PARK'
+  house get out.jpg "1819 N ORLEANS ST" …    single addresses, up to three photos each
+
+One request at a time with a pause, everything is kept. The photos are old: hold them against .v2/permits and newer pictures. The pages of the assessor also
+carry links to Google Street View with a key and secret of the assessor's office: those are theirs, leave them alone."""
+import json, os, re, sys, time, urllib.error, urllib.parse, urllib.request
+if len(sys.argv) < 4: print(__doc__); sys.exit()
+try: import shapely; from PIL import Image, ImageDraw
+except ImportError: V = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../.venv/bin/python'); os.execv(V, [V, *sys.argv])
+R = os.environ.get('OUT', '/tmp/v2out') + '/as'; os.makedirs(R, exist_ok=True); UA = {'User-Agent': 'Claude-User/1.0 (reads reference photos, one at a time)'}
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../pipeline'))
+SHORT = dict(NORTH='N', SOUTH='S', WEST='W', EAST='E', AVENUE='AVE', STREET='ST', PLACE='PL', BOULEVARD='BLVD', ROAD='RD', DRIVE='DR', COURT='CT', PARKWAY='PKWY', TERRACE='TER')
+short = lambda t: (lambda v: ' '.join([SHORT.get(v[0], v[0]), *v[1:-1], v[-1] if v[-1] in ('WEST', 'EAST') else SHORT.get(v[-1], v[-1])]))(t.upper().split())
+def raw(u):
+    if 'cookcountyassessor' in u: sys.exit('the house photos of the county assessor are switched off: the site refuses Claude by name (403). Its records (year, material, floors) stay open: homes.py, county')
+    time.sleep(1); return urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=60).read()
+def pins(street):
+    f = f"{R}/s2_{re.sub(r'[^A-Z0-9]+', '_', street)}.json"
+    if not os.path.exists(f):
+        q = urllib.parse.urlencode({'$select': 'pin,prop_address_full', '$where': f"year=2025 and prop_address_full like '% {street}%' and prop_address_city_name='CHICAGO'", '$limit': 50000})
+        d = raw('https://datacatalog.cookcountyil.gov/resource/3723-97qp.json?' + q); open(f, 'wb').write(d)
+    D = {}
+    for p in json.load(open(f)):
+        m = re.match(rf'(\d+) {street}\b', p['prop_address_full'])  # condominiums have a unit behind it
+        if m: D.setdefault(m[0], []).append(p['pin'])
+    return {k: sorted(v) for k, v in D.items()}
+def photo(pin, s='AA'):
+    f = f'{R}/{pin}_{s}.jpg'
+    if not os.path.exists(f):
+        try: d = raw(f'https://prodassets.cookcountyassessoril.gov/s3fs-public/pin_detail/{pin[:3]}-{pin[3:5]}/{pin[5:8]}/{pin}_{s}.JPG')
+        except urllib.error.HTTPError as e:
+            if e.code not in (403, 404): raise
+            d = b''
+        open(f, 'wb').write(d)
+    return f if os.path.getsize(f) else None
+def found(a, more=False):
+    n, street = a.split(' ', 1); D = pins(street); P = D.get(a) or next((D[k] for d in (2, -2, 4, -4) if (k := f'{int(n) + d} {street}') in D and more), []); out = []
+    for p in dict.fromkeys(P[:3] + P[-1:]):
+        for s in (('AA', 'AB', 'AC') if more else ('AA',)):
+            f = photo(p, s)
+            if f: out.append(f)
+        if out: break
+    return out
+def houses(x0, x1, z0, z1):
+    L = []
+    from look import load  # with what was torn down and built since
+    for b in load()[1]:
+        t = b['tags']; c = b['poly'].representative_point()
+        if not (x0 <= c.x <= x1 and z0 <= -c.y <= z1): continue
+        n, s = t.get('addr:housenumber', ''), t.get('addr:street', ''); a = f"{re.split('[-;,]', n)[0]} {short(s)}" if n and s and re.match(r'\d+', n) else ''
+        L.append((a, c.x, -c.y, b['h'], b.get('levels') or t.get('building:levels') or '', b.get('year') or '', b['id'], b['poly'].area))
+    return sorted(L, key=lambda h: (h[0].split(' ', 1)[-1], int(re.match(r'\d*', h[0])[0] or 0)))
+def sheet(out, T):
+    n = min(5, max(1, len(T))); S = Image.new('RGB', (400 * n, 320 * ((len(T) + n - 1) // n)))
+    for k, (f, t) in enumerate(T):
+        im = Image.open(f).convert('RGB'); im.thumbnail((400, 320)); d = ImageDraw.Draw(im); d.text((3, 3), t, fill=(255, 255, 0), stroke_width=2, stroke_fill=(0, 0, 0)); S.paste(im, (k % n * 400, k // n * 320))
+    S.save(out, quality=82)
+if sys.argv[1] == 'get': sheet(sys.argv[2], [(f, a) for a in sys.argv[3:] for f in found(a.upper(), True)])
+else:
+    a = sys.argv[2:]; out = a.pop(0) if sys.argv[1] == 'sheet' else None; H = houses(*map(float, a[:4])); T = []
+    for h in H:
+        if len(a) > 4 and not re.search(a[4], h[0]): continue
+        if out and not h[0]: continue
+        f = found(h[0]) if out else []; print(f"{h[0] or '-':26} [{h[1]:.0f}, {h[2]:.0f}] h {h[3]:.1f} fl {h[4]} y {h[5]} {h[6]} {h[7]:.0f} m2", '' if f or not out else 'no photo')
+        if f: T.append((f[0], f'{h[0]} [{h[1]:.0f},{h[2]:.0f}] h{h[3]:.1f}'))
+    if out and T: sheet(out, T)

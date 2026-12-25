@@ -1,0 +1,117 @@
+# Building permits since the laser survey: gooseisland
+
+x east, z south, metres (the point of the address, up to 30 m off). `down` torn down, `new` built or being built; a permit is not yet a building. Garages at the end.
+
+## Buildings
+
+- down 2021-07-27 1176 N Cherry Ave [-318, 1887] wreck and remove a 1 story masonry building
+- new 2018-11-09 1381 N Cherry Ave [-440, 1427] permit expires on 01/09/2019 occupancy capacity is 800 persons.erection starts: 11/6/2018, erection ends: 11/12/2018. temporary interior music event, self-cert, 2- 1 day 
+- new 2022-07-28 1435 N Cherry Ave [-441, 1324] spr 2019 cbc - new construction of 1-story parking lot guard booth on shallow foundations with mechanical system, new electrical, and tie-in to existing site utility. (co
+- new 2022-09-07 1435 N Cherry Ave [-441, 1324] surface parking lot only: site work and landscaping for proposed parking lot to serve 1132 w blackhawk, mars wrigley
+- down 2019-04-26 1909 N Clifton Ave [-710, 516] wreck and remove a metal shelving structure and the 3 water tanks . remove metal shed below structure. work in the rear of building.
+- down 2022-11-21 1909 N Clifton Ave [-710, 516] wreck and remove a two story masonry office building with basement
+- down 2022-11-21 1910 N Clifton Ave [-724, 495] wreck and remove a 2 story metal industrial building
+- down 2022-11-21 1910 N Clifton Ave [-724, 495] wreck and remove a one story metal industrial building
+- new 2020-06-30 1983 N Clybourn Ave [-684, 297] demolition of existing building except the basement walls & footings; filling of existing basement with stone; erect new foundation in rear portion of building; erect a n
+- new 2025-07-01 2044 N Clybourn Ave [-851, 169] new at grade deck buildout. carpentry trades. no mep trades. no signage.no mep trades. no exterior architectural buildout outside the scope of the deck.for the use of the
+- new 2021-11-02 2219 N Clybourn Ave [-1230, -230] new construction of 5 story, 12 dwelling units and 2 retails on 1st floor with 1st floor rear garage, balconies on 2nd to 5th floor and metal porch
+- down 2022-05-12 2219 N Clybourn Ave [-1230, -230] wreck and remove a 1 story masonry building
+- down 2025-05-19 2238 N Clybourn Ave [-1319, -282] wreck and remove a 1 and 2 story masonry building
+- new 2025-12-22 2240 N Clybourn Ave [-1322, -286] dds 2019 cbc: full building permit for 4 story 9 d.u. building, 1st floor retail, 9 car garage at 1st floor, rooftop deck, pergola, rooftop stair enclosures, elevator ove
+- down 2021-08-05 2274 N Clybourn Ave [-1389, -349] wreck and remove a 1 story masonry building
+- down 2021-08-05 2276 N Clybourn Ave [-1393, -353] wreck and remove a 2 story frame/masonry building
+- down 2024-03-21 2293 N Clybourn Ave [-1404, -398] wreck and remove a 1 story masonry building
+- down 2017-05-04 2300 N Clybourn Ave [-1446, -404] wreck and remove a 2 story masonry building
+- new 2018-04-04 2300 N Clybourn Ave [-1446, -404] ***structural peer review*** new construction of 2-story mixed use - retail / office strip center on shallow foundations
+- new 2026-09-10 2428 N Clybourn Ave [-1696, -644] self-cert 2029 cbc: full building permit for a new 3 story v-a building. 1st floor duplex down to basement, 2nd floor unit and 3rd floor units. 1st floor unit bedroom, ba
+- new 2024-10-28 2435 N Clybourn Ave [-1685, -668] proposed 4 story/8 unit residence w/basement and roof deck/enclosures, rear 1st floor porch, 2nd-3rd floor front porches, front 4th floor decks, 5' front iron/6' side woo
+- new 2019-12-20 2439 N Clybourn Ave [-1694, -676] self-certification review: erect 3 story 3 d.u. building (3b construction) with basement, rooftop deck, rooftop stair enclosure, detached 3 car garage (3b construction) w
+- new 2020-02-28 2441 N Clybourn Ave [-1698, -680] self-certification review: erect 3 story 3 d.u. building (3b construction) with basement, rooftop deck, rooftop stair enclosure, detached 3 car garage (3b construction) w
+- down 2019-07-11 2443 N Clybourn Ave [-1702, -685] wreck and remove a 2 story masonry building
+- new 2018-06-15 2447 N Clybourn Ave [-1711, -693] self-cert: new 3 d.u. masonry building with basement & new 3 car masonry garage with roof deck.
+- new 2021-09-29 2419 N Greenview Ave [-1295, -640] spr 2019 cbc. new 2 story frame single family residence with basement. new frame 2 car garage with rooftop deck. new 250 lf of 6 ft high wood fence. all work as per plans
+- down 2021-11-08 2421 N Greenview Ave [-1295, -646] wreck and remove a 2 story frame multi unit residence and a detached frame garage
+- down 2023-05-18 901 N Halsted St [188, 2326] wreck and remove a 1 and 2 story masonry/steel locomotive maintenance building including foundations
+- new 2026-01-16 931 N Halsted St [186, 2240] new temporary electrical switchgear box and comed temporary transformer for construction site power. service voltage 480y/277 3 phase 4 wire and service capacity of 2000 
+- new 2026-07-14 931 N Halsted St [186, 2240] dds 2019 cbc: full building permit for floors lower level 2 through roof, including 6th floor exterior amentity deck and pool. 46-story building containing 464 dwelling u
+- new 2018-07-20 1005 N Halsted St [184, 2179] currently rooftop 3 with sled mounts for sprint will mount 1 new antennas per existing sled. building is used for storage
+- new 2021-10-13 1015 N Halsted St [183, 2149] remove and replace antennas and equipment on existing telecommunication facility ; replace qs6658-3 antennas with new nnh4-65b-r4 antennas ; replace sbjah4-1d65b-dl anten
+- new 2021-05-19 1028 N Hooker St [93, 2127] permit expires on 07/19/2021 erection starts: 5/27/2021, erection ends: 6/2/2021. self cert. 1- 30'x40' wedding tent for olive fine weddings. blue peak tents. **** self c
+- down 2018-03-12 2245 N Janssen Ave [-1190, -311] wreck and remove a 2 story frame multi unit residence
+- down 2020-07-20 2246 N Janssen Ave [-1214, -316] wreck and remove a 2 story masonry residence
+- new 2018-04-13 2247 N Janssen Ave [-1190, -317] erect a new 22'-8" x 22'-8" one story masonry storage building attached to existing detached garage accessory to an existing single family residence. work to also include
+- new 2022-09-30 2331 N Janssen Ave [-1194, -481] sc 2019 cbc: erect a 2 story wd frame single family residence with basement, 2 car garage with roof deck and pergola, as per plans. principal building- r-5 / va. type va 
+- down 2022-11-04 2331 N Janssen Ave [-1194, -481] wreck and remove a 2 story frame residence and a detached frame garage
+- down 2026-11-17 2342 N Janssen Ave [-1219, -518] demolition of a 3-story residential occupancy building. 3 residential units. 0 non-residential units. includes demolition of residential private garage. location on lot: 
+- new 2026-12-01 2342 N Janssen Ave [-1219, -518] sc 2019 cbrc. erect a 2 story type va frame single family residence with a basement and an at grade breezeway connection to a 2 car garage with roof deck, access stair an
+- down 2017-07-25 2414 N Janssen Ave [-1223, -631] wreck and remove a 2 story frame multi unit residence and a detached frame garage
+- new 2026-12-22 2050 N Kingsbury St [-1021, 154] tower crane - free standing liebherr 630 ec-h - bldg d2
+- down 2021-06-08 2133 N Lakewood Ave [-879, -91] wreck and remove a 2 story masonry residence with attached garage
+- new 2021-06-04 2135 N Lakewood Ave [-879, -97] proposed 3 story/3 unit building w/basement, front balconies, rooftop deck, 3 story rear stairs, and detatched 3 car garage w/rooftop deck and pergola, per plans.
+- down 2024-08-19 2049 N Magnolia Ave [-775, 56] wreck and remove a 2 story frame multi unit residence
+- new 2024-08-09 2051 N Magnolia Ave [-775, 50] self-cert 2019 cbc: proposed 3 story, fully sprinklered single family residence w/basement and roof deck, rear elevated deck, front iron fence, and attached 2 car garage 
+- down 2018-07-23 2118 N Magnolia Ave [-802, -48] wreck and remove a 2 story masonry residence and a detached frame garage
+- new 2018-07-24 2118 N Magnolia Ave [-802, -48] erect 3 storyi iib masonry fully sprinkled single family residence with basement and detached two car masonry garage with roof deck per plans
+- down 2021-09-23 2121 N Magnolia Ave [-777, -55] wreck and remove a 3 story masonry multi unit residence
+- new 2021-10-14 2121 N Magnolia Ave [-777, -55] spr 2019 cbc - erect a 3 story, 3 dwelling unit masonry building with a 3 car garage, roof deck and access stair, as per plans.**certified corrections subject to field in
+- new 2021-08-04 2136 N Magnolia Ave [-803, -104] self-cert 2019 cbrc: current/proposed use: residential detached garage. removal of green roof material, installation of concrete floor, and addition of exit stair and gua
+- down 2018-04-02 1150 N North Branch St [-407, 1928] wreck and remove a 1 story masonry building
+- new 2018-04-26 1150 N North Branch St [-407, 1928] site work only: erection of construction fencing, site clearing w/ surface grade work & trench excavating for utilities.foundation/bldg permit to be issued separately (no
+- new 2020-08-01 2000 N Racine Ave [-694, 209] replace (3) sbnhh-1d65b antennas with new(3) nnh4-65b-r6h4 antennas.remove (3) rrus-11 b4+a2 b4remove (3) rrus-11 b12remove (6) kry 112 76/1install (3) rrus 4449 b5/b12in
+- new 2021-09-17 2000 N Racine Ave [-694, 209] remove existing quad placeholderantenna at p2adding new antenna c-band air 6449 aas onp02 all sectors with 2 fiber and 1 powerremove (3) dc2-48-60-0-9e (1 per sector)remo
+- down 2023-11-24 2034 N Racine Ave [-697, 106] wreck and remove a 2 story masonry multi unit residence and a detached frame garage
+- new 2024-09-26 2034 N Racine Ave [-697, 106] self-cert 2019 cbc: proposed 3 story/2 unit residence w/basement, rear raised patio, 2nd/3rd floor rear porches, 3 story rear stairs, 5' front metal/6' side wood fences, 
+- new 2022-05-13 2051 N Racine Ave [-674, 52] proposed 3 story/3 unit residence w/basement and roof deck w/enclosure and pergola, 2nd/3rd story front balcony, 2nd/3rd floor porches, rear wood fence, and rear 3 car ga
+- down 2022-06-01 2051 N Racine Ave [-674, 52] wreck and remove a one story masonry residence and frame garage
+- new 2025-06-02 2052 N Racine Ave [-698, 51] proposed 2 car garage w/roof deck serving an existing 3 story sfr, per plans.
+- new 2026-12-10 1957 N Southport Ave [-1070, 298] tower crane - free standing potain md 569-m25 - bldg d3
+- new 2026-12-22 2033 N Southport Ave [-1074, 142] tower crane - free standing potain md 485b - bldg d1
+- down 2018-04-27 2068 N Southport Ave [-1103, 19] wreck and remove a 1 story masonry commercial garage
+- new 2024-03-26 2071 N Southport Ave [-1078, 30] self-cert 2019 crbc: interior buildout of office space in second floor tenant space in existing 4 story building. alteration/replacement of flooring, ceiling, walls, mill
+- new 2025-04-07 2222 N Southport Ave [-1109, -258] self-cert 2019 cbc: full building permit for 2 story single family residence with basement, rooftop deck with pergola, rooftop stair enclosure, rear terrace at 1st story,
+- down 2025-04-09 2226 N Southport Ave [-1109, -270] wreck and remove a 2 story frame multi unit residence
+- new 2025-06-02 2226 N Southport Ave [-1109, -270] sc 2019 cbc. erect a two-story type va frame single-family residence with a basement, rear covered deck, 6-foot-high fence and 5' iron fence, detached 2 car frame garage 
+- down 2025-04-29 2228 N Southport Ave [-1109, -277] wreck and remove a 3 story masonry multi unit residence
+- new 2025-06-02 2228 N Southport Ave [-1109, -277] sc 2019 cbc. erect a two-story type va frame single-family residence with a basement, rear covered deck, 6-foot-high fence and 5' iron fence, detached 2 car frame garage 
+- new 2021-09-07 2311 N Southport Ave [-1089, -421] permit expires on 11/07/2021 erection starts: 9/10/2021, erection ends: 9/13/2021. self cert. st josafest tent - 1- 40x60 tent. st josaphat parish & big tent events, inc.
+- new 2022-09-08 2311 N Southport Ave [-1089, -421] permit expires on 11/08/2022 erection starts: 9/22/2022, erection ends: 9/26/2022. self cert. reinstatement of permit 100937619 for the 2022 st josafest tent. same 1- 40x
+- new 2023-08-30 2311 N Southport Ave [-1089, -421] permit expires on 10/30/2023 erection starts: 9/15/2023, erection ends: 9/18/2023. self cert. reinstatement of 2021 permit 100937619 for the 2023 st josafest tent. same 1
+- new 2024-08-29 2311 N Southport Ave [-1089, -421] permit expires on 10/29/2024 erection starts: 9/12/2024, erection ends: 9/16/2024. self cert.cbc2019 reinstatement of 2021 permit 100937619 for the 2024 st josafest tent.
+- new 2025-08-28 2311 N Southport Ave [-1089, -421] permit expires on 10/28/2025 erection starts: 9/11/2025, erection ends: 9/15/2025. self-cert. cbc2019. 1- 40x60 tent for the 2025 st josaphat parish tent event on sept 13
+- new 2026-09-03 2311 N Southport Ave [-1089, -421] permit expires on 11/03/2026 erection starts: 9/17/2026, erection ends: 9/21/2026. self-cert. cbc2019. reinstatement of 2025 permit 101073593 for the same 1- 40x60 tent f
+- down 2018-03-08 2319 N Southport Ave [-1089, -446] wreck and remove a 2 story frame multi unit residence and a detache frame garage
+- new 2018-03-09 2319 N Southport Ave [-1089, -446] ***self cert*** new 3 story + basement 6-unit residential building type 3-b as per plans. (prototype to 874 w lill ave permit #100580882)
+- down 2018-03-08 2321 N Southport Ave [-1090, -452] wreck and remove a 1 story frame coach house (rear)
+- down 2018-03-08 2321 N Southport Ave [-1090, -452] wreck and remove a 2 story masonry multi unit residence (front)
+- new 2023-06-13 2345 N Southport Ave [-1091, -527] spr 2019 cbc: remove existing frame garage and construct a new 500.54 sf brick garage with a roof deck and stair, and rework the existing fence to accommodate the new gar
+- down 2023-10-19 2414 N Southport Ave [-1119, -633] wreck and remove a 2 story frame residence and a detached frame garage
+- new 2023-11-06 2414 N Southport Ave [-1119, -633] self-cert 2019 cbc: full building permit for 3 story 3 d.u. with basement, rear deck with stair at 1st to 3rd story, rooftop deck, trellis, rooftop stair enclosure, detac
+- down 2026-03-31 2238 N Wayne Ave [-1009, -309] wreck and remove a 2 story masonry residence (front only)
+- down 2026-03-31 2238 N Wayne Ave [-1009, -309] wreck and remove a 2 story masonry coach house (rear only)
+- new 2026-04-06 2238 N Wayne Ave [-1009, -309] self cert 2019cbc : erect 2 story va frame single family residence with basement, first fl rear covered deck and detached 2 car garage with roof deck and pergolas, existi
+- new 2025-04-22 1166 W Armitage Ave [-663, 206] permit expires on 06/21/2025 erection starts: 5/16/2025, erection ends: 5/18/2025. cbc 2019. mayfest 2025 street fest mobile stage. 1-24x20 sl-100 mobile stage with 2-8x8
+- new 2026-04-23 1166 W Armitage Ave [-663, 206] permit expires on 06/23/2026 erection starts: 5/15/2026, erection ends: 5/17/2026. cbc 2019. mayfest 2026 street fest mobile stages on may 15-17 2026. set-up may 15 and t
+- new 2022-05-19 1170 W Armitage Ave [-677, 206] permit expires on 07/19/2022 erection starts: 5/20/2022, erection ends: 5/22/2022. self certification. mayfest street fest tents and stages. 4 - 20x50 tents, 1-24x20 sl10
+- new 2023-04-25 1170 W Armitage Ave [-677, 206] permit expires on 06/24/2023 erection starts: 5/12/2023, erection ends: 5/14/2023. self certification. 2023 mayfest street fest mobile stage. 1-24x20 sl100 mobile stage w
+- new 2024-05-03 1170 W Armitage Ave [-677, 206] permit expires on 07/03/2024 erection starts: 5/17/2024, erection ends: 5/20/2024. self cert.cbc2019 - reinstatement of 2023 permit 101013855 for the 2024 mayfest street 
+- new 2017-11-17 1203 W Augusta Blvd [-563, 2247] erect 4 story 6 d.u. building (3b construction), 1st floor office, interior 9 car garage at 1st floor (3b construction), roof top deck, roof top stair enclosures, front b
+- new 2022-06-03 1132 W Blackhawk St [-565, 1415] permit expires on 08/03/2022 erection starts: 6/15/2022, erection ends: 6/17/2022. tent-self-cert- 1day event (6/16/2022) mars wrigley erect two (1) 20x30 frame tent. ere
+- new 2022-08-02 1132 W Blackhawk St [-565, 1415] dds 2019 cbc: new construction of 1-story with mezzanine pilot plant facility on shallow spread footings. building will house production space receiving, and break and lo
+- down 2024-06-12 909 W Bliss St [-104, 2061] wreck and remove (partial demo) the southeast portion of a 3 story masonry commercial buiiding
+- new 2017-09-14 952 W Chestnut St [-156, 2383] construct new one story 8885 sq. ft. equipment maintenance building with mezzanine, related offices, locker and washroom facilities per plans **certified plans correction
+- down 2024-05-22 1323 W Cortland St [-913, 337] wreck and remove a 1 story masonry industrial building (elevated dock to be removed and backfilled to existing adjacent grade)
+- down 2018-03-16 1427 W Dickens Ave [-1182, 29] emergency wreck and remove a 2 story masonry residence and a detached frame garage
+- down 2019-11-22 1017 W Division St [-272, 1838] wreck and remove a steel and wood carport structure. building to remain
+- down 2017-10-24 1655 W Fullerton Ave [-1681, -557] wreck and remove a 1 story masonry building
+- new 2019-04-10 1730 W Fullerton Ave [-1819, -579] new exterior steel trellis structure with exterior aiplane cable strung tivoli lights connected to existing building. new terrace structure at existing patio.
+- down 2019-07-11 1531 W Montana St [-1411, -663] wreck and remove a 2 story frame multi unit residence and a detached frame garage
+- new 2019-08-22 1531 W Montana St [-1411, -663] erect a 3 story, iiib masonry 3 unit aparment building with basement and detached 3 car garage per plans
+
+## Garages
+
+- new 2022-06-29 2303 N Greenview Ave [-1294, -393] sc 2019 cbc: existing single family residential to remain. existing garage to be demolished and replaced with new garage with roof deck and pergola/trellis per plans.
+- new 2025-11-04 931 N Halsted St [186, 2240] dds 2019 cbc: foundation, below grade construction and super-structure permit for floors: lower level 2 thru level 6th. (occupancy groups mercantile (m), residential (r-2
+- new 2026-04-02 931 N Halsted St [186, 2240] dds 2019 cbc: revision to permit 101035962 for structural revisions to the foundation, revised nw corner of ll2, and added sanitary pipes with manhole. foundation, below 
+- new 2017-07-24 2414 N Janssen Ave [-1223, -631] new construction, two residential units (multi family, 3 stories plus basement and roof deck with rear exterior stair, solid masonry 3-b building. also new detached garag
+- new 2026-12-21 2050 N Kingsbury St [-1021, 154] direct developer services. 2019 cbc. new construction. foundation and construction work below grade to depth of 110' below grade for ers and caissons for underground park
+- down 2019-01-10 2063 N Kingsbury St [-1030, 111] wreck and remove two masonry commercial garages

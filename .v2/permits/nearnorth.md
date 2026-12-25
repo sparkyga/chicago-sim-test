@@ -1,0 +1,98 @@
+# Building permits since the laser survey: nearnorth
+
+x east, z south, metres (the point of the address, up to 30 m off). `down` torn down, `new` built or being built; a permit is not yet a building. Garages at the end.
+
+## Buildings
+
+- new 2019-12-13 1106 N Cambridge Ave [640, 2026] oia '1100 n cambridge ave' new 3 story (type 3b precast construction) 24-unit residential building as per plans
+- new 2024-05-23 1117 N Cambridge Ave [664, 1992] dds 2019 cbc: new construction mixed income multifamily residential building containing 9 units in a 3-story walk-up portion of the building and 3 attached two-story town
+- new 2019-09-17 1201 N Clark St [1552, 1777] ***direct developer services*** revision to permit number 100765467; various architectural, structural and mep revisions throughout the building; all as per plans
+- new 2024-05-23 1118 N Cleveland Ave [721, 1994] dds 2019 cbc: new construction mixed income multifamily residential building containing 9 units in a 3-story walk-up portion of the building and 3 attached two-story town
+- new 2017-09-08 1216 N Clybourn Ave [809, 1765] mercantile occupancy (retail sales); no change. ground floor interior build-out for retail tenant in an existing (7) story precast concrete, mixed use building. work will
+- new 2017-11-13 1290 N Clybourn Ave [651, 1614] new 3-story office building on shallow footings as per plans.
+- down 2022-01-21 1329 N Clybourn Ave [585, 1516] wreck and remove a 4 story masonry mixed use building
+- down 2025-07-21 1400 N Clybourn Ave [544, 1511] wreck and remove a 1 story masonry building
+- new 2025-11-05 1180 N Crosby St [289, 1854] spr 2019 cbc: full building permit to erect a new 3-story switchgear electrical building with a basement on drilled pier foundations and earth retention system at an exis
+- down 2026-05-21 1413 N Dayton St [62, 1468] complex demolition: wreck and remove a 4 story masonry building
+- down 2026-05-22 1413 N Dayton St [62, 1468] complex demolition: wreck and remove a 3 story masonry building
+- down 2026-05-21 1415 N Dayton St [62, 1461] complex demolition: wreck and remove a 4 story masonry building incluoding the rooftop water tank
+- down 2017-08-17 1450 N Dayton St [35, 1349] wreck and remove a 1-3 story masonry building
+- new 2019-11-05 1460 N Dayton St [35, 1316] new construction of a three story rock climbing facility with ground floor parking.
+- new 2021-05-18 1460 N Dayton St [35, 1316] addition of steel frame structure and panels inside of building for new climbing walls, new reception desk and finishes. all mech, elect, plumbing, and life safety requir
+- down 2025-08-28 917 N Franklin St [1191, 2275] wreck and remove a 2 story masonry building (south)
+- down 2025-08-28 917 N Franklin St [1191, 2275] wreck and remove a 2 story masonry building (north)
+- new 2024-08-05 1529 N Fremont St [-76, 1177] dds 2019 cbc: foundation only permit for a 5-story 132 dwelling unit mixed occupancy building with ground floor commercial spaces, amenity spaces serving the dwelling uni
+- new 2024-08-16 1529 N Fremont St [-76, 1177] dds cbc 2019: full building permit for a 5-story 132 dwelling unit mixed occupancy building with ground floor commercial spaces, amenity spaces serving the dwelling units
+- new 2025-10-24 1529 N Fremont St [-76, 1177] dds cbc 2019: revision to permit 101052115 to revise the unit distribution. (occupancy groups m/b, r-2; type iiia construction). all as per plans. consultant reviewer: gl
+- new 2021-03-26 1457 N Halsted St [162, 1333] permit expires on 05/26/2021 erection starts: 3/15/2021, erection ends: 5/31/2021. 100' diameter dome tent for outdoor dining in open courtyard. chicago permit services.
+- new 2019-10-07 1530 N Halsted St [134, 1159] remove existing 1 story building with existing north and south exterior walls to remain, new construction of 20,325 sf, 4-story, 3b, mixed-use development w/ 9 residentia
+- new 2021-03-16 1004 N Kingsbury St [410, 2246] spr 2019 cbrc - demolish portion of party walls to join two townhouses units into one townhouse unit as per plans - no change in use. no electrical or vent work under thi
+- new 2018-10-01 1301 N Kingsbury St [77, 1661] new construction of a surface parking lot with total of 44 parking spaces including 26 off-site accessory parking spaces, 4' x 462 l.f. fence w/electric gate for existing
+- new 2022-04-06 1475 N Kingsbury St [-127, 1334] dds 2019 cbc: caissons (vertical penetration only) permit for the new construction of a 27 story residential building with 327 dwellingunits. (occ groups r2, s2, m; const
+- new 2022-04-28 1475 N Kingsbury St [-127, 1334] dds 2019 cbc: shallow foundations and partial superstructure [underside of 5th floor] for a proposed 27 story residential apartment building with 327 dwelling units and 1
+- new 2022-06-09 1475 N Kingsbury St [-127, 1334] dds 2019 cbc: revision to permit 100952674. revisions include wall locations at west entry and east entry sliding door, wall assembly and location at loading dock and ram
+- new 2022-07-15 1475 N Kingsbury St [-127, 1334] dds 2019 cbc: full building permit new 27 story residential apartment building with 327 dwelling units and 142 off street vehicle parking spaces. caissons only permitted 
+- new 2023-03-09 1475 N Kingsbury St [-127, 1334] dds 2019 cbc: revision to full building permit 100964747. revisions include: ground floor plan, level 26 stair cfmf overun, residential unit layouts, amenity pool & spa, 
+- new 2024-05-23 1017 N La Salle Dr [1436, 2101] permit expires on 07/23/2024 erection starts: 6/11/2024, erection ends: 6/17/2024. annunciation greek orthodox canopy- 1 day event (6/14/2024) erect one (1) 10x60 frame, 
+- new 2026-03-18 955 N Larrabee St [586, 2187] dds 2019 cbc: new construction 7 story, 79ft, 78 unit multi-family residential building. 39 parking spaces (5 accessible spaces) provided in first floor parking garage. n
+- down 2020-08-14 1450 N Larrabee St [540, 1332] wreck and remove a 2 story masonry building and a 1 story masonry garage
+- new 2025-08-25 935 N Orleans St [1066, 2219] spr 2019 cbc erect 4-story masonry, 9-unit apartment building with basement, trash enclosure and 5 parking spaces.
+- new 2024-03-05 1065 N Orleans St [1059, 1996] permit expires on 05/05/2024 erection starts: 3/15/2024, erection ends: 3/17/2024. self cert. designer event chicago mitzvah with 2 tents. 1-16x41 and 1-16x49 tents. blue
+- new 2018-08-30 867 N Sedgwick St [945, 2385] proposed new 3 story 2 d.u. (2 duplexes) masonry residential building with basement, attached garage, roof top deck, rear metal open porch, and fence (6' high metal fence
+- new 2021-03-30 1000 N Sedgwick St [914, 2164] permit expires on 05/30/2021 erection starts: 3/17/2021, erection ends: 3/24/2021. by the hand club - memorial wall unveiling tent. 40'x160' tent in parking lot. braun ev
+- new 2022-09-06 868 N Wells St [1293, 2378] ***direct developer services*** foundation and two (2) basement levels of parking for a proposed 27 story residential building (w/ 411 dwelling units and 129 parking spac
+- new 2023-01-04 868 N Wells St [1293, 2378] ***direct developer services*** full building for a proposed 27 story residential building (w/ 411 dwelling units and 129 parking spaces) and a proposed 5 story building 
+- new 2022-05-04 920 N Wells St [1289, 2259] ***direct developer services*** caissons only permit for a future 21 story residential building; as per plans. consultant reviewer: globetrotters engineering
+- new 2022-05-10 920 N Wells St [1289, 2259] ***direct developer services*** foundation only permit for a future 21 story residential building; as per plans. consultant reviewer: globetrotters engineering
+- new 2022-06-21 920 N Wells St [1289, 2259] ***direct developer services*** full building permit for a 21 story 238-unit residential building as per plans. consultant reviewer: globetrotters engineering (occupancy 
+- new 2022-11-23 920 N Wells St [1289, 2259] ***direct developer services*** revision to permit 100971569; updated wind load exposures that have been approved by the committee of standards and tests and updates to r
+- new 2023-03-03 920 N Wells St [1289, 2259] repair permit for abandoned caisson and six new micro-piles with new grade beam/expanded caisson cap for a 21-story residential development currently under construction. 
+- new 2023-07-21 920 N Wells St [1289, 2259] repair permit of displaced superstructure at column d/3 for a 21-story residential development currently under construction. caisson repair permit previosuly permitted #1
+- new 2022-06-15 1116 N Wells St [1280, 1927] first time interior tenant build-out for fedex office on level 1 of an existing high-rise building, the building is fully sprinklered and has a fire alarm system.
+- new 2021-12-02 853 W Blackhawk St [-20, 1285] permit expires on 02/02/2022 erection starts: 12/2/2021, erection ends: 12/2/2021. tent- self-cert 1 day event 12/2/2021 structure developmenterect one (1) 30x30 structur
+- new 2021-12-16 853 W Blackhawk St [-20, 1285] dds 2019 cbc: piles only permit [vertical penetration only] for the new construction of a 10 story residential building with 126 dwelling units and 40 car parking spaces.
+- new 2022-01-19 853 W Blackhawk St [-20, 1285] dds 2019 cbc: new construction of a 10 story residential building with 126 dwelling units and 40 car parking spaces. piles only permit under 100925839. (const type 1a, oc
+- down 2019-04-23 855 W Blackhawk St [-26, 1285] wreck and remove a 2 and 3 story masonry commercial building
+- new 2022-01-06 869 W Blackhawk St [-67, 1286] dds 2019 cbc: shallow foundations and partial superstructure permit through level 2 slab including slab on grade and underslab mep for the new construction of a 5-story r
+- new 2022-03-25 869 W Blackhawk St [-67, 1286] dds 2019 cbc: full building permit for the new construction of a 5-story residential building with 34 condo units and 34 parking spaces. shallow foundations and partial s
+- new 2022-09-09 869 W Blackhawk St [-67, 1286] dds 2019 cbc: mechanical electrical and plumbing revisions to permit 100952569. (occupancy r-2, s-2; const class iia) consultant reviewer: v3companies of il
+- new 2023-04-13 869 W Blackhawk St [-67, 1286] dds 2019 cbc: construction of a new park including fence along w blackhawk st and stormwater detention (const type: n/a; occ group: n/a) consultant reviewer: v3 engineeri
+- down 2026-08-14 645 W Division St [420, 1824] emergency wreck and remove a 1 story masonry building
+- new 2020-08-19 735 W Division St [214, 1828] erect new gas station with a 1-story retail convenience store with drive through facility.
+- new 2021-05-11 735 W Division St [214, 1828] erect new canopy over gas pumps for gas station as per plans - spr 2019 cbc (conditional permit subject to field inspections)
+- new 2022-11-07 75 W Elm St [1548, 1885] interior demolition of ground floor retail space non load bearing partitions as per plans.
+- down 2024-01-26 509 W Elm St [698, 1937] wreck and remove the two story masonry addition to the west of church (23 x 52) only
+- new 2025-04-23 515 W Elm St [676, 1937] dds 2019 cbc: full building permit for 5 story 12 d.u. building, 5 car & 4 car garages at 1st floor, deck at 2nd/3rd/4th/5th story, rooftop deck, rooftop stair enclosures
+- new 2019-12-13 531 W Elm St [629, 1937] new 3 story (type 3b precast construction) 9-unit residential building as per plans.
+- new 2024-05-28 542 W Elm St [599, 1914] dds 2019 cbc: new construction of a 3-story pre-cast concrete construction walk-up building hosting (6) 3-bedroom & 2-bath units, with vehicular and bike parking, a dog p
+- new 2019-12-24 551 W Elm St [571, 1939] **direct developer services project** new 7 story 69 residential unit building (type 1b precast construction) with accessory office and community spaces as per plans.
+- new 2018-09-07 576 W Elm St [570, 1915] new sales center trailer with electrical and plumbing as per plans. 1316 sq. ft of work
+- new 2026-04-29 811 W Evergreen Ave [116, 1526] colocate at&t's telecommuncation facility - antennas ; radios; ancillary equipment; cabinet on new platform - on rooftop ; see construction drawings for complete scope of
+- new 2026-08-03 811 W Evergreen Ave [116, 1526] proposed t-mobile antennas and associated equipment per plans on existing building rooftop ch90041a
+- down 2026-05-22 816 W Evergreen Ave [93, 1502] complex demolition: wreck and remove a 2 story masonry building
+- down 2017-06-30 200 W Hill St [1287, 1976] wreck and remove nine 3 story masonry multi unit residences
+- new 2017-12-08 202 W Hill St [1280, 1976] ***direct developer services*** new construction of 39-story residential tower with ground floor retail and parking, 6-story podium and 428 residential units.
+- new 2023-05-03 224 W Hill St [1205, 1977] initial tenant interior build-out for verano a business use in an existing business use occupancy, located in suite 400, level 4, of an existing high rise building. the b
+- new 2019-08-12 228 W Hill St [1191, 1977] **direct developer services** foundation & partial superstructure only for floors one through underside of six. new construction for a 41 story building. 456 dwelling uni
+- new 2019-12-31 228 W Hill St [1191, 1977] *direct developer services* new construction for a 41 story building. 456 dwelling units as per plans. 209 parking spaces, a 6-story podium with 3,694 sf of ground floor 
+- new 2024-05-24 520 W Hobbie St [657, 2040] dds 2019 cbc: caissons only for proposed 8 story residential building. main permit under #100994289. building 22 (occupancy group: r-2; construction type ib) consultant r
+- new 2024-05-24 520 W Hobbie St [657, 2040] dds 2019 cbc: new construction of an 8-story pre-cast concrete midrise building hosting (69) units, including (9) efficiency; (22)1-bedroom; (21) 2-bedroom; (15) 3-bedroo
+- down 2022-07-14 215 W Locust St [1249, 2348] wreck and remove a one story masonry warehouse including slab and foudnation
+- new 2026-12-18 939 W North Ave [-218, 1029] self-cert 2019 cbrc: revision to permit number 101083091. revisions were completed due to failed electrical inspections related to em lighting connected to generator. add
+- new 2017-04-24 1000 W North Ave [-262, 1005] construction of a new outlot 3,000 sq. ft. single story retail building in an existing shopping center parking area. work includes new building shell structure, new concr
+- new 2026-05-18 104 W Oak St [1526, 2148] self-cert 2019 cbc: level 2 alteration:interior renovation of an existing ground level tenant space in a 6 story mixed use building consisting of 1,129 sf rentable area. 
+- new 2023-06-06 314 W Oak St [1122, 2152] permit expires on 08/06/2023 erection starts: 6/22/2023, erection ends: 6/23/2023. erection starts: 6/22/2023, erection ends: 6/23/2023. canopy- 1day event (6/23/2023) ch
+- new 2025-05-23 314 W Oak St [1122, 2152] permit expires on 07/23/2025 erection starts: 6/6/2025, erection ends: 6/6/2025. cbc 2019 - 2025 kirkland & ellis associate field day tent. 1-40ft x 60ft open tent canopy
+- new 2025-07-30 314 W Oak St [1122, 2152] permit expires on 09/30/2025 erection starts: 8/8/2025, erection ends: 8/8/2025. self cert. cbc2019. builders vision ridiculympics tent event on aug 8 2025. set-up is aug
+- new 2026-05-27 314 W Oak St [1122, 2152] permit expires on 07/27/2026 erection starts: 6/11/2026, erection ends: 6/12/2026. self cert. cbc 2019 - reinstatement of 2025 permit 101069511 for the kirkland & ellis a
+- new 2020-12-15 711 W Schiller St [283, 1403] dds 2019 cbc: full building permit for 4 story 16 dwelling unit apartment building and leasing office with 9 outdoor parking spaces, occupancy group r-2, type v-a constru
+- new 2021-04-29 711 W Schiller St [283, 1403] dds 2019 cbc, pd 1075: revision to permit 100891583. revision to water service plans/layout of meter and connection, electrical service and meter layout, and structural f
+- new 2022-04-26 711 W Schiller St [283, 1403] dds 2019 cbc, pd 1075: revision to permits 100891583 and 100910288. incorporation of alternative code approvals and engineering judgments for revised wall types and wall 
+- new 2020-12-15 731 W Schiller St [230, 1403] direct developer services* 2019 cbc: full building permit for 4 story 16 dwelling unit apartment building with 9 outdoor parking spaces. occupancy group r-2, type v-a con
+- new 2021-04-29 731 W Schiller St [230, 1403] dds 2019 cbc, pd 1075: revision to permit 100891579. revise water service plans/layout of meter and connection, electrical service and meter layout, and structural founda
+- new 2022-04-26 731 W Schiller St [230, 1403] dds 2019 cbc, pd 1075: revision to permits 100891579 and 100910287. incorporation of alternative code approvals and engineering judgments for revised wall types and wall 
+- new 2020-06-10 160 W Wendell St [1349, 2061] existing cps school: existing asphalt area will be removed to provide new playlot.no change in use.
+
+## Garages
+
+- new 2023-07-05 1550 N Kingsbury St [-253, 1177] permit expires on 09/05/2023 erection starts: 7/17/2023, erection ends: 7/18/2023. self cert. 1-30ft x 45ft tent for the whole foods market event on the top level of the 

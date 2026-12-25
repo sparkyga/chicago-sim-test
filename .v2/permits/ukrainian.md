@@ -1,0 +1,142 @@
+# Building permits since the laser survey: ukrainian
+
+x east, z south, metres (the point of the address, up to 30 m off). `down` torn down, `new` built or being built; a permit is not yet a building. Garages at the end.
+
+## Buildings
+
+- down 2018-01-18 927 N Damen Ave [-2239, 2383] wreck and remove a 3 story masonry multi unit residence
+- new 2018-03-16 927 N Damen Ave [-2239, 2383] self-cert: erect 4 story 3 d.u. building with roof top deck (3b construction), roof top stair enclosures, rear 4 story deck w/stair, front 3 story deck, front terrace at 
+- down 2023-10-20 935 N Damen Ave [-2240, 2353] wreck and remove a 2 story masonry building
+- down 2023-10-20 941 N Damen Ave [-2240, 2334] wreck and remove a 2 story masonry building
+- new 2023-12-08 943 N Damen Ave [-2240, 2327] dds 2019 cbc: full building permit for 4 story/9 unit mixed use residence w/1st floor retail space, front 2nd-4th floor balconies, rear 3rd-4th floor balconies, roof deck
+- new 2023-10-26 1000 N Damen Ave [-2266, 2266] stucco walls restoration on south and east elevations
+- down 2024-07-29 1016 N Hermitage Ave [-1761, 2202] wreck and remove a 2 story frame residence
+- new 2024-09-04 1016 N Hermitage Ave [-1761, 2202] self-cert 2019 cbrc: proposed 3 story/3 unit residence w/basement and roof deck/enclosure, 5' front metal/6' side wood fences, front 2nd floor porch/3rd floor deck, rear 
+- new 2026-06-01 1083 N Hermitage Ave [-1741, 2000] proposed 3 story/4 unit residence w/basement and roof decks/enclosures, rear 3 story stairs, rear 1st/2nd floor porches, front 5' iron/side 6' wood fences, roof deck/encl
+- down 2026-03-05 1085 N Hermitage Ave [-1741, 1994] complex demolition: wreck and remove a 2 story masonry multi unit residence (front) and detached frame garage
+- down 2026-03-05 1085 N Hermitage Ave [-1741, 1994] complex demolition: wreck and remove a 1 story frame rear coach house (only)
+- down 2018-07-19 1022 N Honore St [-1963, 2185] wreck and remove a 1 story masonry residence and a detached frame garage
+- new 2018-10-25 1022 N Honore St [-1963, 2185] self-certification review: erect 3 story 3 d.u. building (3b construction) with basement, rooftop deck, rooftop stair enclosure, detached 3 car garage (3b construction) w
+- down 2018-12-06 1048 N Honore St [-1965, 2104] wreck and remove a 2 story frame multi unit residence and a detached frame garage
+- new 2021-12-20 1048 N Honore St [-1965, 2104] erect new 3-story w/h basement residential masonry building, rear 3 car masonry garage and steel porch per plans.
+- new 2025-12-31 1048 N Honore St [-1965, 2104] 2019 cbc self cert for new 3-story w/h basement residential masonry building, rear 3 car masonry garage and steel porch
+- down 2020-11-10 1041 N Hoyne Ave [-2447, 2141] wreck and remove a detached 2 story brick garage
+- down 2017-07-31 1035 N Marshfield Ave [-1535, 2140] wreck and remove a 2 story masonry multi unit residence and a detached frame garage
+- new 2017-08-26 1035 N Marshfield Ave [-1535, 2140] self-certification review: erect 3 story 3 du building with basement (3b construction), roof top deck, front & rear three story deck with stair, three exterior parking sp
+- down 2024-04-11 1087 N Marshfield Ave [-1539, 1983] wreck and remove a 2 story frame multi unit residence
+- new 2024-05-03 1087 N Marshfield Ave [-1539, 1983] proposed 3 story/3 unit residence w/basement and roof deck/enclosure, front balconies, rear 1st floor terrace, 3 story deck/stairs, and 3 cara garage w/roof deck, per pla
+- new 2018-10-09 1104 N Marshfield Ave [-1564, 1950] self certification - new 3 story - 3 unit masonry building with basement and detached 3 car garage as per architectural plans.
+- new 2019-07-16 1104 N Marshfield Ave [-1564, 1950] revision to existing permit # 100590252 to revise layout on 1st, 2nd and 3rd floors to new construction of 3 story with basement 3du masonry building with rear porch and 
+- down 2017-10-11 1106 N Marshfield Ave [-1564, 1942] wreck and remove a 3 story masonry multi unit residence and a detached frame garage
+- new 2017-10-18 1106 N Marshfield Ave [-1564, 1942] self-certification review: erect 3 story 3 d.u. building (3b construction) with basement, roof top deck, roof top stair enclosure, front 3 story balcony, rear 3 story dec
+- down 2017-10-12 1012 N Paulina St [-1660, 2213] wreck and remove a 2 story masonry multi unit residence and a detached frame garage
+- new 2017-10-27 1012 N Paulina St [-1660, 2213] self-certification review: erect 3 story 3 d.u. building (3b construction) with basement, roof top deck , roof top stair enclosure, rear 3 story deck, rear 4 story stair 
+- down 2017-06-15 1036 N Paulina St [-1661, 2137] wreck and remove a 2 story frame multi unit residence and a detached frame garage
+- new 2017-07-24 1036 N Paulina St [-1661, 2137] erect 3 story 3 d.u. building with roof top deck (3b construction), roof top stair enclosure, rear 3 story deck with stair to roof, front 3 story deck, a carport for 3 pa
+- down 2018-08-20 1038 N Paulina St [-1661, 2130] wreck and remove a 2 story masonry multi unit residence and a detached frame garage
+- new 2018-09-05 1038 N Paulina St [-1661, 2130] self-certification review: erect 3 story 3 d.u. building (3b construction) with basement, rooftop deck, rooftop stair enclosure, a carport (1c construction) with 3 exteri
+- down 2018-10-03 1057 N Paulina St [-1638, 2078] wreck and remove a 2 story frame multi unit residence
+- new 2018-10-11 1057 N Paulina St [-1638, 2078] self-certification review: erect 3 story 3 d.u. building (3b construction) with basement, rooftop deck, rooftop stair enclosure, detached 3 car garage (3b construction) w
+- new 2017-04-21 1064 N Paulina St [-1663, 2054] erect 3 story 3 d.u. building with roof top deck (3b construction), roof top stair enclosure, rear 3 story steel deck w/steel stair to roof, front 3 story masonry/steel b
+- down 2023-03-20 1065 N Paulina St [-1638, 2053] wreck and remove a 2 story masonry multi unit residence and a detached frame garage
+- new 2023-04-26 1065 N Paulina St [-1638, 2053] self-cert 2019 cbc: full building permit for 3 story 3 d.u. with basement, rear terrace/porch with stair at 1st story, front & rear deck with stair at 2nd/3rd stories, ro
+- new 2021-12-10 1066 N Paulina St [-1663, 2048] self-cert 2019 cbc: full building permit for 3 story 3 d.u. with basement, rear balcony with stair at 1st/2nd/3rd stories, rooftop deck, rooftop stair enclosure, detached
+- down 2021-12-14 1066 N Paulina St [-1663, 2048] wreck and remove a 2 story frame residence
+- down 2021-12-14 1066 N Paulina St [-1663, 2048] wreck and remove a 2 story masonry rear coach house with garage (rear only)
+- down 2019-05-13 1075 N Paulina St [-1639, 2023] wreck and remove a 2 story frame multi unit residence
+- new 2019-05-22 1075 N Paulina St [-1639, 2023] self-certification review: erect 3 story 3 d.u. building (3b construction) with basement, roof top deck , roof top stair enclosure, detached 3 car garage (3b construction
+- down 2018-11-14 1078 N Paulina St [-1664, 2011] wreck and remove a 2 story masonry residence and a detached frame garage
+- new 2018-12-11 1078 N Paulina St [-1664, 2011] self-certification review: erect 3 story 3 d.u. building (3b construction), rooftop deck, rooftop stair enclosure, detached 3 car garage (3b construction) with rooftop de
+- new 2020-08-12 1107 N Paulina St [-1641, 1945] self-certification review: erect 3 story 3 d.u. building (3b construction) with basement, rooftop deck, trellis, rooftop stair enclosure, detached 3 car garage (3b constr
+- down 2020-12-31 1107 N Paulina St [-1641, 1945] wreck and remove a 3 story masonry multi unit residence
+- new 2020-08-17 1109 N Paulina St [-1641, 1938] self-certification review: erect 3 story 3 d.u. building (3b construction) with basement, rooftop deck, trellis, rooftop stair enclosure, detached 3 car garage (3b constr
+- down 2021-03-08 1109 N Paulina St [-1641, 1938] wreck and remove a 2 story frame residence (coach house)
+- new 2020-08-12 1115 N Paulina St [-1641, 1917] self-certification review: erect 3 story 3 d.u. building (3b construction) with basement, rooftop deck, trellis, rooftop stair enclosure, a carport for 3 exterior parking
+- down 2020-09-10 1115 N Paulina St [-1641, 1917] wreck and remove a 2 story masonry multi unit residence and a detached frame garage
+- down 2026-02-05 954 N Western Ave [-3077, 2309] complex demolition: wreck and remove a 1 story metal canopy and kiosk (gas station)
+- new 2017-06-27 1147 N Western Ave [-3059, 1929] demolition of existing baseball field and construction of new baseball and softball artificial turf field. including but not limited to, bleachers, press box, storage she
+- new 2021-09-13 1147 N Western Ave [-3059, 1929] replace 3 sbnhh-1d65b antennas with 3 nnh4-65b-r6h4 antennas on pos. 1 ; remove 3 sbnhh-1d65b antennas on pos. 2 ; replace 3 sbnhh-1d65b antennas with 3 air6449 n77d ante
+- down 2023-08-23 934 N Winchester Ave [-2162, 2354] wreck and remove a 2 story masonry and frame multi unit residence
+- new 2023-09-11 934 N Winchester Ave [-2162, 2354] sc 2019 cbc: proposed 3 story/3 unit residence w/basement and roof deck/enclosure, front 2nd floor balcony, rear 1st floor terrace, rear 3 story porch/stairs, and 3 car g
+- new 2020-04-28 938 N Winchester Ave [-2163, 2342] self-certification review: erect 3 story 3 d.u. building (3b construction) with basement, rooftop deck, rooftop stair enclosure, detached 3 car garage (3b construction) w
+- down 2020-07-07 938 N Winchester Ave [-2163, 2342] wreck and remove a 2 story masonry residence and a detached frame garage
+- down 2025-08-18 941 N Winchester Ave [-2138, 2335] wreck and remove a 2 story masonry multi unit residence
+- new 2025-08-25 941 N Winchester Ave [-2138, 2335] self-cert 2019 cbrc. new construction: 3-story 3-du wood frame w/ face brick & fiber cement siding veneer building w/ finished basement, rooftop access stairs, private oc
+- down 2018-04-30 944 N Winchester Ave [-2163, 2323] wreck and remove a 2 story masonry multi unit residence
+- new 2018-07-05 944 N Winchester Ave [-2163, 2323] self-certification review: erect 3 story 3 d.u. building (3b construction) with basement, rooftop deck, rooftop stair enclosure, rear 3 story open porch, decks, rear 4 st
+- new 2025-01-06 957 N Winchester Ave [-2139, 2285] sc 2019 cbc erect a 3 story, 3 dwelling unit type iiia masonry building with a basement, roof deck, access stair enclosureand pergola roof to include a detached 3 car mas
+- down 2018-08-20 1011 N Winchester Ave [-2140, 2227] wreck and remove a 2 story frame multi unit residence and a detached frame garage
+- new 2018-09-04 1011 N Winchester Ave [-2140, 2227] self-certification review: erect 3 story 3 d.u. building (3b construction) with basement, rooftop deck, rooftop stair enclosure, detached 3 car garage (3b construction) w
+- new 2025-03-12 1029 N Winchester Ave [-2142, 2170] self-cert 2019 cbc: full building permit for 3 story 3 d.u. with basement, rear terrace with stair at 1st story, rear porch with stair at 2nd/3rd story, rooftop deck, roo
+- down 2025-04-14 1029 N Winchester Ave [-2142, 2170] wreck and remove a 2 story masonry multi unit residence and a detached frame garag
+- new 2017-07-19 1057 N Winchester Ave [-2144, 2083] self-certification review: erect 3 story 3 du (3b construction) with basement, roof top deck, roof top stair enclosure, rear 3 story deck with stair to roof, front 3 stor
+- new 2021-11-03 1118 N Winchester Ave [-2170, 1998] sc 2019 cbrc: proposed rear 3 story addition, interior alterations to deconvert existing 3 story/3 dwelling unit building to sfr. sprinkler system to be provided, as per 
+- down 2018-06-01 940 N Wolcott Ave [-2061, 2333] wreck and remove a 2 story masonry multi unit residence and a detached frame garage
+- new 2018-06-14 940 N Wolcott Ave [-2061, 2333] self certification review: erect 3 story 3 d.u. building (3b construction) with basement, rooftop deck, rooftop stair enclosure, detached 3 car garage (3b construction) w
+- new 2022-10-04 1014 N Wolcott Ave [-2064, 2213] self-cert 2019 cbc: full building permit for 3 story 3 d.u. with basement, rear balcony with stair at 1st story, rear porch with stair ar 2nd/3rd stories, rooftop deck, r
+- down 2022-10-05 1016 N Wolcott Ave [-2064, 2207] wreck and remove a 2 story masonry residence with a detached frame garage
+- down 2023-08-31 1057 N Wolcott Ave [-2043, 2081] wreck and remove a 1 story masonry/frame building
+- down 2020-09-15 924 N Wood St [-1859, 2376] wreck and remove a 2 story frame multi unit residence and a detached frame garage
+- new 2021-02-24 924 N Wood St [-1859, 2376] spr 2019 cbc - erect 3 story, 3 du's masonry bldg w/bsmt per plans, type 3b const, occup class r-5, bldg features to incl: 4 sty open metal rear porch, 1st fl rear open t
+- new 2026-08-10 1002 N Wood St [-1861, 2249] self-cert cbc title 14, brc title 14r: interior demolition/strip-out of an existing seven (7) unit, three-story plus basement masonry building. remove and dispose of exis
+- new 2026-11-20 1002 N Wood St [-1861, 2249] sc 2019 cbrc; interior renovation of a three story plus basement seven unit brick apartment building (multi-family, household living). added adu and a new open rear porch
+- new 2018-12-07 1018 N Wood St [-1863, 2201] self-certification review: erect 3 story 3 d.u. building (3b construction) with basement, rooftop deck, rooftop stair enclosure, detached 3 car garage (3b construction) a
+- down 2025-11-19 1020 N Wood St [-1863, 2195] wreck and remove a 3 story masonry multi unit residence and a detached frame garage
+- new 2026-03-04 1020 N Wood St [-1863, 2195] proposed 3 story/2 unit residence w/basement and roof deck/enclosure, side entrance stairs, rear 3 story stairs leading to the roof deck, and 3 car garage w/roof deck, pe
+- down 2023-04-06 1710 W Augusta Blvd [-1687, 2247] wreck and remove a 2 story masonry building
+- new 2023-07-21 1712 W Augusta Blvd [-1694, 2247] sc 2019 cbc: proposed 3 story/4 unit residence w/roof deck and enclosure, 3 story rear stairs, front/rear porches, and two 4 car garages w/roof decks, per plans.fully spr
+- down 2017-05-02 1760 W Augusta Blvd [-1844, 2250] wreck and remove a 2 story frame multi unit residence and detached frame garage
+- down 2022-12-02 1807 W Augusta Blvd [-1875, 2275] emergency wreck and remove a 3 story frame multi unit residence
+- down 2017-05-05 1814 W Augusta Blvd [-1903, 2251] wreck and remove a 2 story frame multi unit residence
+- new 2017-08-01 1814 W Augusta Blvd [-1903, 2251] erect 3 story 3 du building (3b construction), roof top deck, roof top stair enclosure, detached 3 car garage (3b construction) as per plan. **certified plans corrections
+- down 2018-02-13 1936 W Augusta Blvd [-2171, 2257] partial wreck and remove a 2 story masonry building. remaining portion of building to be braced and supported per submitted exhibits.
+- new 2018-01-18 1938 W Augusta Blvd [-2178, 2257] new 5 story type i-c residential building with 16 dwelling units and indoor parking garage.(conditional permit subject to field inspections
+- new 2019-01-30 1938 W Augusta Blvd [-2178, 2257] revision to permit #100664205 to add 4 private roof decks with private stair access from top floor units to previously permitted 5 story type i-c residential building wit
+- new 2025-03-18 2025 W Augusta Blvd [-2339, 2285] self-cert 2019 cbc: full building permit for 3 story 5 d.u. building with basement, rooftop deck, rooftop stair enclosures, terrace & balcony, detached 5 car garage with 
+- down 2025-04-03 2025 W Augusta Blvd [-2339, 2285] wreck and remove a 3 story masonry multi unit residence and a detached frame garage
+- new 2024-01-04 2041 W Augusta Blvd [-2389, 2286] self-cert 2019 cbc: full building permit for 3 story 5 d.u. building with basement, rooftop deck, rooftop stair enclosures, rear porch/terrace at 1st story, front deck at
+- down 2024-01-24 2043 W Augusta Blvd [-2396, 2286] wreck and remove a 2 story masonry residence and a detached frame garage
+- new 2017-08-14 2347 W Augusta Blvd [-3017, 2301] permit expires on 10/14/2017 erection starts: 8/18/2017, erection ends: 8/21/2017. erection starts: 8/18/2017, erection ends: 8/21/2017. erection starts: 8/18/2017, erect
+- new 2025-07-11 2407 W Augusta Blvd [-3094, 2303] self-cert 2019 cbc: full building permit for 1 story mini mart with 2 on-site parking spaces (occupancy group m, type iiib construction)conditional approval per 14a-4-404
+- down 2022-08-02 2426 W Augusta Blvd [-3158, 2279] wreck & remove 1 story frame residence & detached frame garage
+- new 2022-10-07 2426 W Augusta Blvd [-3158, 2279] new construction 3-story, 3-unit masonry residential building w/ basement & roof deck. rear open steel porch.
+- down 2017-12-07 2429 W Augusta Blvd [-3164, 2303] wreck and remove a 2 story masonry residence
+- new 2020-01-10 2429 W Augusta Blvd [-3164, 2303] self-certification review: erect 4 story 3 d.u. building (3b construction) with basement, 3 exterior parking spaces on concrete pad as per plan.
+- down 2021-03-03 2444 W Augusta Blvd [-3215, 2280] wreck and remove a 3 story masonry multi unit residence and a detached frame garage
+- new 2021-01-13 2446 W Augusta Blvd [-3221, 2280] self-cert 2019 cbc: full building permit for 3 story 3 d.u. with basement, rooftop deck, rooftop stair enclosure, detached 3 car garage with rooftop deck, rear stair from
+- new 2025-05-02 2019 W Cortez St [-2322, 2183] spr 2019 cbrc: spr 2019 cbrc: interior renovation and addition of existing two-story plus basement, type v-a, 3,053 sq ft residential building. existing 4 d.u. residentia
+- new 2021-05-11 2020 W Cortez St [-2329, 2159] revision to permit #100892116: changes to exterior building material and foundation, removal of staircase and roof deck. class a-1 occupancy, type iii-a construction to r
+- new 2022-02-18 2345 W Cortez St [-3012, 2200] permit expires on 04/18/2022 erection starts: 2/26/2022, erection ends: 2/26/2022. self certification. 1-16 x16 mobile stage for music frozen dancing 2022. empty bottle p
+- new 2020-03-27 2415 W Cortez St [-3121, 2201] self cert. project: new three unit, three story apartment building with finishedbasement, penthouse stair enclosre, roof deck . rear 3 story porch,detached garage
+- down 2024-01-30 2425 W Cortez St [-3153, 2202] wreck and remove a 1 story masonry residence and a detached frame garage
+- new 2024-03-22 2425 W Cortez St [-3153, 2202] self certification 2019 cbc:- new 2 story frame building with basement, 2-dwelling units and detached 2-car masonry garage (r5 occupancy, v-a construction)
+- down 2024-09-19 2456 W Cortez St [-3255, 2179] wreck and remove a 1 story masonry building
+- new 2024-10-04 2456 W Cortez St [-3255, 2179] self-cert 2019 cbc: full building permit for 3 story 6 d.u. building with basement, rooftop deck, pergola, rooftop stair enclosures, rear terrace at 1st story, rear balco
+- new 2026-04-09 1628 W Division St [-1549, 1839] dds cbc 2019 full building permit for 13-story building with 121 dwelling units and first floor garage.. sprinkler system under seperate permit. (occupancy group r-2; typ
+- new 2019-06-26 1653 W Division St [-1621, 1866] erect mixed use bldg: 1 office and 2 d.u.(3b construction) with roof deck, roof top stair enclosure, rear deck at 2nd floor, 1st floor office, an attached trash enclosure
+- new 2021-02-18 2032 W Division St [-2373, 1857] proposed new rooftop cellular installation consisting of (9) antennas on antenna frames, (2) cabinets on rooftop platform, and addition of radio and ancillary equipment. 
+- new 2021-10-15 2442 W Division St [-3208, 1875] self-cert 2019 cbc: full building permit for 4 story 3 d.u., 1st floor office, front balcony at 2nd/3rd/4th stories, rooftop deck, rooftop stair enclosure, 2 car garage a
+- down 2017-09-19 1810 W Haddon Ave [-1898, 1948] wreck & remove 1 story frame/brick coach house (rear)
+- new 2022-07-27 2037 W Haddon Ave [-2383, 1985] spr 2019 cbc: demolition of existing single story wood frame garage, construction of new 1,050 2 story masonry garage and coach house (563sf coachhouse/487sf garage).
+- new 2018-03-08 2112 W Haddon Ave [-2510, 1964] new two unit, three story apartment building with finished basement, penthouse stair enclosre, roof deck . rear 3 story porch, detached garage w/roof deck & access stair 
+- new 2021-09-17 2131 W Haddon Ave [-2567, 1990] sc 2019 cbc: adu - new coach house - 2 car garage with habitable unit above - accessory to a single family residence r5 use - type 5a const.
+- down 2017-10-03 2423 W Haddon Ave [-3150, 2002] wreck and remove a 2 story masonry residence
+- new 2017-12-13 2423 W Haddon Ave [-3150, 2002] self-certification review: erect 3 story 3 d.u. building (3b construction) with basement, roof top deck, trellis, roof top stair enclosure, rear 3 story deck, rear 4 stor
+- new 2020-07-22 2423 W Haddon Ave [-3150, 2002] steel and wood pergola on rooftop. wood decking to existing roof. adding electrical outlets, and natural gas lines. class a-2 existing, class a-2 to remain
+- down 2019-02-11 2449 W Haddon Ave [-3233, 2003] wreck and remove a 2 story frame residence
+- new 2019-03-15 2449 W Haddon Ave [-3233, 2003] self-certification review: erect 3 story 3 d.u. building (3b construction) with basement, rooftop deck, rooftop stair enclosure, 3 exterior parking spaces on concrete pad
+- down 2022-05-25 2413 W Thomas St [-3117, 2100] wreck and remove one story sprint cell phone shelter and slab only. main building to remain.
+- new 2026-02-25 2432 W Thomas St [-3180, 2077] spr 2019 cbc. erect a new three-story, two-dwelling units building with a basement and a roof deck. construct an open rear porch. build a new detached, two-car frame gara
+- down 2026-02-24 2434 W Thomas St [-3187, 2077] complex demolition: wreck and remove a 2 story frame/masonry residence
+- down 2018-06-11 2448 W Thomas St [-3231, 2077] wreck and remove a 2 story frame residence and a detached frame garage
+- new 2018-06-27 2448 W Thomas St [-3231, 2077] self certification review: erect 3 story 5 d.u. building (3b construction) with basement, rooftop deck, rooftop stair enclosures, trash encl., detached 5 car garage with 
+- down 2018-06-11 2450 W Thomas St [-3238, 2077] wreck and remove a 2 story frame multi unit residence and a detached frame garage
+- down 2026-01-28 2458 W Thomas St [-3263, 2078] complex demolition: wreck and remove a 1 story frame residence
+
+## Garages
+
+- new 2021-04-23 1015 N Marshfield Ave [-1533, 2204] spr 2019 cbrc: erect a new masonry garage with rooftop deck and metal stairs. as per plans**certified corrections subject to field inspections & audit **
+- new 2021-06-09 1046 N Oakley Blvd [-2877, 2130] new concrete block 2 car garage
+- new 2020-05-29 2231 W Augusta Blvd [-2763, 2295] new 27-foot wide by 20-foot deep, 12-foot high 3-car detached hip roof garage with 16'x7' and 8'x7' overhead doors facing the alley, 3068 service door and window facing s
+- new 2021-01-08 2020 W Cortez St [-2329, 2159] spr 2019 cbc - demolition of existing frame garage and construction of new masonry garage with roof deck and stairs at a sfr property class r-2, iiia contruction as per p
+- new 2019-03-11 2123 W Thomas St [-2539, 2088] self-cert: erect new private 2-car residential frame garage with roof deck.

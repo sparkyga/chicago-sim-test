@@ -1,0 +1,69 @@
+#!/usr/bin/env python3
+"""county: the Cook County Assessor's own photo of a building, with address, class and year from the open data of the county. To look at, never to copy into the game.
+
+  county near X Z [r]                 parcels within r metres (default 30), nearest first: pin, address, class, year built, metres off
+  county sheet out.jpg X,Z X,Z …      one contact sheet (four in a row) with the photo of the parcel nearest to each point
+  county walk out.jpg X0 Z0 X1 Z1 [w] all parcels within w metres (default 45) of a line, in the order of the walk
+
+Most photos have no date; where the file has one, it stands on the picture. One request at a time with a pause, everything is kept in $OUT/county. Only the county's own
+pictures are read, not the street views on the same pages, which belong to somebody else's key."""
+import json, math, os, sys, time, urllib.parse, urllib.request, urllib.error
+try: import pyproj; from PIL import Image, ImageDraw
+except ImportError: V = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../.venv/bin/python'); os.execv(V, [V, *sys.argv])
+if len(sys.argv) < 4: print(__doc__); sys.exit()
+R = os.environ.get('OUT', '/tmp/v2out') + '/county'; os.makedirs(R, exist_ok=True); UA = {'User-Agent': 'Claude-User/1.0 (reads reference photos, one at a time)'}
+P4 = '+proj=tmerc +lat_0=41.92 +lon_0=-87.65 +k=1 +x_0=0 +y_0=0 +ellps=WGS84'; fw = pyproj.Transformer.from_crs('EPSG:4326', P4, always_xy=True); bk = pyproj.Transformer.from_crs(P4, 'EPSG:4326', always_xy=True)
+def ask(name, **k):
+    time.sleep(0.4); u = f'https://datacatalog.cookcountyil.gov/resource/{name}.json?' + urllib.parse.urlencode({'$' + a: b for a, b in k.items()})
+    return json.loads(urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=60).read())
+def tile(i, j):  # parcels of a square of 400 m, once
+    f = f'{R}/t_{i}_{j}.json'
+    if os.path.exists(f): return json.load(open(f))
+    (w, s), (e, n) = bk.transform(i * 400, -(j + 1) * 400), bk.transform((i + 1) * 400, -j * 400)
+    q = ask('nj4t-kc8j', select='pin10,min(pin) as a,min(class) as c,min(lat) as la,min(lon) as lo,count(pin) as n', group='pin10', where=f"year='2025' and lat>={s:.6f} and lat<{n:.6f} and lon>={w:.6f} and lon<{e:.6f}", limit=5000); q = [dict(pin=p['a'], n=p['n'], lat=p['la'], lon=p['lo'], **{'class': p.get('c', '')}) for p in q if p.get('la')]
+    A, Y = {}, {}
+    for k in range(0, len(q), 200):
+        w_ = 'year=2025 and pin in(' + ','.join(f"'{p['pin']}'" for p in q[k:k + 200]) + ')'
+        A.update({a['pin']: a.get('prop_address_full', '?') for a in ask('3723-97qp', select='pin,prop_address_full', where=w_, limit=1000)})
+        Y.update({a['pin']: a.get('char_yrblt', '') for a in ask('x54s-btds', select='pin,char_yrblt', where=w_, limit=2000)})
+    out = [[p['pin'], round(x, 1), round(-y, 1), A.get(p['pin'], '?'), p.get('class', ''), Y.get(p['pin'], ''), int(p['n'])] for p in q for x, y in [fw.transform(float(p['lon']), float(p['lat']))]]
+    json.dump(out, open(f, 'w')); return out
+def around(x, z, r): return [p for i in range(math.floor((x - r) / 400), math.floor((x + r) / 400) + 1) for j in range(math.floor((z - r) / 400), math.floor((z + r) / 400) + 1) for p in tile(i, j)]
+def photo(pin):
+    f = f'{R}/{pin}.jpg'
+    if os.path.exists(f): return f if os.path.getsize(f) else None
+    sys.exit('the house photos of the county assessor are switched off: the site refuses Claude by name (403). The records stay open')
+    time.sleep(1.0)
+    try: d = urllib.request.urlopen(urllib.request.Request(f'https://prodassets.cookcountyassessoril.gov/s3fs-public/pin_detail/{pin[:3]}-{pin[3:5]}/{pin[5:8]}/{pin}_AA.JPG', headers=UA), timeout=40).read()
+    except urllib.error.HTTPError as e:
+        if e.code not in (403, 404): raise
+        d = b''
+    open(f, 'wb').write(d); return f if d else None
+def sheet(out, L):
+    T = []
+    for p in L:
+        f = photo(p[0]); t = Image.new('RGB', (480, 390), (40, 40, 40)); d = ''
+        if f:
+            im = Image.open(f); d = str(im.getexif().get(306, ''))[:10]; im = im.convert('RGB'); im.thumbnail((480, 360)); t.paste(im, (0, 0))
+        ImageDraw.Draw(t).text((4, 364), f'{p[3][:44]} [{p[1]:.0f},{p[2]:.0f}] {p[4]} {p[5]} x{p[6]} {d}' + ('' if f else '  NO PHOTO'), fill=(255, 255, 0)); T.append(t)
+    n = min(4, len(T)); S = Image.new('RGB', (480 * n, 390 * ((len(T) + n - 1) // n)))
+    for k, t in enumerate(T): S.paste(t, (k % n * 480, k // n * 390))
+    S.save(out, quality=82); print(out, len(T), 'parcels,', sum(1 for p in L if photo(p[0])), 'with a photo')
+c = sys.argv[1]
+if c == 'near':
+    x, z = float(sys.argv[2]), float(sys.argv[3]); r = float(sys.argv[4]) if len(sys.argv) > 4 else 30
+    for d, p in sorted((math.hypot(p[1] - x, p[2] - z), p) for p in around(x, z, r)):
+        if d < r: print(f'{d:4.0f} m', *p)
+elif c == 'sheet':
+    L = []
+    for s in sys.argv[3:]:
+        x, z = map(float, s.split(',')[:2]); L.append(min(around(x, z, 40), key=lambda p: math.hypot(p[1] - x, p[2] - z)))
+    sheet(sys.argv[2], L)
+elif c == 'walk':
+    x0, z0, x1, z1 = map(float, sys.argv[3:7]); w = float(sys.argv[7]) if len(sys.argv) > 7 else 45; l = math.hypot(x1 - x0, z1 - z0); u, v = (x1 - x0) / l, (z1 - z0) / l; L = {}
+    for i in range(math.floor((min(x0, x1) - w) / 400), math.floor((max(x0, x1) + w) / 400) + 1):
+        for j in range(math.floor((min(z0, z1) - w) / 400), math.floor((max(z0, z1) + w) / 400) + 1):
+            for p in tile(i, j):
+                t, s = (p[1] - x0) * u + (p[2] - z0) * v, (p[1] - x0) * -v + (p[2] - z0) * u
+                if 0 <= t <= l and abs(s) <= w: L[p[0]] = (s > 0, t, p)
+    sheet(sys.argv[2], [p for _, _, p in sorted(L.values())])

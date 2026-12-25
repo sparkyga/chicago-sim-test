@@ -1,0 +1,37 @@
+#!/usr/bin/env python3
+"""flickr: photos of single buildings on Flickr, to look at while building, never to copy into the game. One request at a time with a pause; everything is kept.
+
+  (find is switched off, robots.txt closes the search. WebSearch finds photo pages; the number in their address is the id)
+  flickr sheet out.jpg 2485577702 51059272948 …         one contact sheet of these (four in a row)
+  flickr text 52848190723 …                             title and description; some photographers give year, style and materials"""
+import sys,re,json,os,time,urllib.request,urllib.parse,html
+if len(sys.argv)<3: print(__doc__); sys.exit()
+try: from PIL import Image,ImageDraw
+except ImportError: V=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../.venv/bin/python'); os.execv(V,[V,*sys.argv])
+R=os.environ.get('OUT','/tmp/v2out')+'/fl'; os.makedirs(R,exist_ok=True); UA={'User-Agent':'Claude-User/1.0 (reads reference photos, one at a time)'}
+def get(u,f):
+    f=f'{R}/{f}'
+    if not os.path.exists(f): time.sleep(1.5); d=urllib.request.urlopen(urllib.request.Request(u,headers=UA),timeout=40).read(); open(f,'wb').write(d)
+    return f
+D=R+'/db.json'; db=json.load(open(D)) if os.path.exists(D) else {}
+def find(t,user=''):
+    u='https://www.flickr.com/search/?text='+urllib.parse.quote(t)+(f'&user_id={urllib.parse.quote(user)}' if user else '')+'&view_all=1'
+    s=open(get(u,re.sub(r'\W+','_',t+user)[:90]+'.html'),errors='replace').read(); s=s.replace('\\/','/'); out=[]
+    for m in re.finditer(r'live\.staticflickr\.com/(\d+)/(\d+)_([0-9a-f]+)_([a-z])\.jpg',s):
+        if m[2] not in out: out.append(m[2]); db.setdefault(m[2],{})['u']=f'https://live.staticflickr.com/{m[1]}/{m[2]}_{m[3]}_z.jpg'
+    tt={m[2]:m[1] for m in re.finditer(r'"title":"([^"]*)"[^{}]*"sizes":\{"data":\{"\w+":\{"data":\{"displayUrl":"[^"]*?/(\d+)_',s)}
+    for i in out: db[i]['t']=tt.get(i,db[i].get('t','?'))
+    json.dump(db,open(D,'w')); return out
+def text(i):
+    s=open(get(f'https://www.flickr.com/photo.gne?id={i}',f'p{i}.html'),errors='replace').read(); m=re.search(r'og:title" content="([^"]*)"',s); g=re.search(r'og:image" content="(https://live\.staticflickr\.com/[^"]+)"',s); g and (db.setdefault(i,{}).update(u=g[1],t=m[1] if m else '?'),json.dump(db,open(D,'w'))); d=re.search(r'name="description" content="([^"]*)"',s); return html.unescape((m[1] if m else '?')+' :: '+(d[1] if d else ''))
+import signal; signal.signal(signal.SIGPIPE,signal.SIG_DFL)
+if sys.argv[1]=='find': sys.exit('flickr find is switched off: robots.txt of Flickr closes /search to programs. Find photo pages with WebSearch, then: flickr text ID')
+elif sys.argv[1]=='text':
+    for i in sys.argv[2:]: print(i,text(i),'\n')
+else:
+    T=[]
+    for i in sys.argv[3:]:
+        im=Image.open(get(db[i]['u'],f'{i}_z.jpg')).convert('RGB'); im.thumbnail((480,480)); c=Image.new('RGB',(480,480)); c.paste(im); ImageDraw.Draw(c).text((4,4),i+' '+db[i]['t'][:60],fill=(255,255,0),stroke_width=2,stroke_fill=(0,0,0)); T.append(c)
+    n=min(4,len(T)); S=Image.new('RGB',(480*n,480*((len(T)+n-1)//n)))
+    for k,c in enumerate(T): S.paste(c,(k%n*480,k//n*480))
+    S.save(sys.argv[2],quality=85)

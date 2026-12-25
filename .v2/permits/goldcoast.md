@@ -1,0 +1,142 @@
+# Building permits since the laser survey: goldcoast
+
+x east, z south, metres (the point of the address, up to 30 m off). `down` torn down, `new` built or being built; a permit is not yet a building. Garages at the end.
+
+## Buildings
+
+- new 2017-12-12 61 E Banks St [1950, 1478] direct developer service: erect new 8-story w/basement (58) residential units bldg w/ below grade parking as per plans.
+- new 2023-10-03 200 E Chestnut St [2342, 2384] interior rennovation to lobby area and clubroom. self-cert. no change in zoning.
+- new 2021-09-15 30 E Division St [1867, 1769] pos1 & pos2 swap antennas with nnh4, connect wcs and aws moved frompos2, replace 850 rru with 4449, remove 700 rru from pos2, adding newantenna c-band air 6449 aas on pos
+- new 2026-05-20 15 E Oak St [1863, 2149] self cert 2019 cbrc: revision to permit 101076516. alterations that include removing the exterior southeast terrace dining scope from work as per plans. no change of use.
+- down 2026-03-06 67 E Oak St [2003, 2146] complex demolition: wreck and remove a 5 story masonry building
+- new 2026-07-22 67 E Oak St [2003, 2146] spr 2019 cbc - erect core and shell 2 story single tenant retail building including masonry trash enclosure (construction type iib, fs, occupancy m) per plans tenant buil
+- down 2026-02-18 107 E Oak St [2044, 2145] wreck and remove a three story masonry buidling
+- down 2021-06-25 113 E Oak St [2065, 2145] wreck and remove a 3 story masonry building
+- new 2021-06-29 113 E Oak St [2065, 2145] *direct developer services* 2019 cbc. new construction. construct 2 story retail building with partial basement as per plans. dx-5. consultant reviewer: v3 companies of i
+- new 2021-09-28 227 E Walton Pl [2420, 2226] install (1) new antenna c-band air 6449 aas on p04 all sectors with 2fiber and 1 power, rename twin quintels at p3/p4 to p2/p3 existing:(9) dc2-48-60-0-9e, (3) 208 dc cab
+- new 2017-08-29 11 E Walton St [1842, 2240] permit expires on 10/29/2017 erection starts: 9/15/2017, erection ends: 9/16/2017. zhang-wei wedding tent- 1 day event 9/16/17 erect one (1) 59'x66' (18mx20m) tent
+- new 2021-02-23 44 E Walton St [1941, 2213] dds 2019 cbrc: proposed two (2) story addition to existing 2 story building at 44 e walton st. proposed use: m-mercantile. piles only under permit #100893877. main entran
+- new 2022-03-29 44 E Walton St [1941, 2213] dds 2019 cbc : proposed two (2) story addition(superstructure only) to existing two (2) story retail building at 44 e. walton st. (proposed retail entrance address 939 n.
+- new 2022-07-21 1435 N Astor St [1872, 1245] permit expires on 09/21/2022 erection starts: 7/24/2022, erection ends: 7/26/2022. self cert - frost chicago dnc event tent. 1-30 x 40 tent. partytime-hdo operations llc.
+- new 2022-03-14 1450 N Astor St [1847, 1199] replace 6 antennas on existing cell site
+- new 2018-07-12 1518 N Astor St [1844, 1099] self-cert: 6' steel fence in front yard with limestone posts in front of single family residence.
+- new 2018-10-01 1518 N Astor St [1844, 1099] revision to permit no. 100752906/ 6' steel fence with limestone posts in front yard of single family residence
+- new 2018-09-05 1354 N Dearborn St [1640, 1408] self-cert: construction of a detached masonry two car garage for a single family residence.no change to a-1 occupancy.
+- new 2026-08-27 880 N Lake Shore Dr [2603, 2344] permit expires on 10/27/2026 erection starts: 9/18/2026, erection ends: 9/20/2026. 9/20/2026. 860-880 lake shore dr plaza, 75th gala anniversarytent- 1 day event- 9/19/20
+- new 2024-11-22 1000 N Lake Shore Dr [2138, 2137] spr 2019 cbrc: installation of prefabricated gazebo on the 3rd floor existing roof deck for 47 story residential building as per plans. (occupancy group r-2; type i-a con
+- new 2017-05-31 1001 N Lake Shore Dr [2155, 2120] permit expires on 07/31/2017 erection starts: 5/11/2017, erection ends: 9/5/2017. installation of a 13'x18' and 30' x80' structure for oak street beachstro event from may
+- new 2018-05-08 1001 N Lake Shore Dr [2155, 2120] permit expires on 07/08/2018 erection starts: 5/15/2018, erection erection starts: 5/15/2018, erection ends: 7/17/2018. tent- self cert- 60 day event (5/17/18-7/17/18) er
+- new 2018-07-25 1001 N Lake Shore Dr [2155, 2120] permit expires on 09/25/2018 erection starts: 7/15/2018, erection ends: 9/15/2018. tent- self cert- reinstate permit 100760506 60 day event (7/17/18-9/17/18) erect one (1
+- new 2018-08-17 1001 N Lake Shore Dr [2155, 2120] permit expires on 10/17/2018 erection starts: 8/27/2018, erection ends: 9/3/2018. erection starts: 8/27/2018, erection ends: 9/3/2018. tent- self cert- 4 day event (8/30/
+- new 2018-08-30 1001 N Lake Shore Dr [2155, 2120] permit expires on 10/30/2018 erection starts: 8/24/2018, erection ends: 9/7/2018. structure- self cert- avp chicago championships 4 day event (8/30/18-9/2/18) erect six (
+- new 2019-08-30 1001 N Lake Shore Dr [2155, 2120] permit expires on 10/30/2019 erection starts: 8/26/2019, erection ends: 9/3/2019. structures- w/peer review self cert- avp chicago championships 3 day event (8/30/19-9/1/
+- new 2022-08-18 1001 N Lake Shore Dr [2155, 2120] permit expires on 10/18/2022 erection starts 8/25/2022 erection ends: 9/7/2022. tent- self-cert- 3 day event 9/2-4/20222022 avp chicago - small tents erect eleven (11) te
+- new 2022-08-23 1001 N Lake Shore Dr [2155, 2120] permit expires on 10/23/2022 erection starts: 8/25/2022, erection ends: 9/7/2022. structures- peer review- self-cert- 3 day event 9/2-4/20222022 avp chicago - structurese
+- new 2023-08-04 1001 N Lake Shore Dr [2155, 2120] permit expires on 10/04/2023 erection starts: 8/28/2023, erection ends: 9/5/2023. 2023 avp chicago - small tents tent- self-cert- 3 day event 9/1-3/2023 erect six (6) ten
+- new 2023-08-07 1001 N Lake Shore Dr [2155, 2120] permit expires on 10/07/2023 erection starts: 8/25/2023, erection ends: 9/7/2023. 2023 avp chicago - structures structures- reinstate permit 100983959- peer review- self-
+- new 2024-08-13 1001 N Lake Shore Dr [2155, 2120] permit expires on 10/13/2024 erection starts: 8/26/2024, erection ends: 9/5/2024. 2024 avp chicago - small tentstent- self-cert- 3 day event 8/30/2024 - 9/1/2023erect eig
+- new 2024-08-27 1001 N Lake Shore Dr [2155, 2120] permit expires on 10/27/2024 erection starts: 8/23/2024, erection ends: 9/5/2024. 2024 avp chicago - structuresstructures- peer review- self-cert- 3 day event 8/30/2024- 
+- new 2025-08-01 1001 N Lake Shore Dr [2155, 2120] permit expires on 10/01/2025 erection starts: 8/27/2025, erection ends: 9/3/2025. avp chicago - small tentstent- self-cert- 2 day event 8/30/2025 - 8/31/2025 erect eight 
+- new 2025-08-21 1001 N Lake Shore Dr [2155, 2120] permit expires on 10/21/2025 erection starts: 8/28/2025, erection ends: 9/3/2025. avp volleyball- ganged cargo containerstents- self-cert 2 day event- august 30-31, 2025e
+- new 2025-08-22 1001 N Lake Shore Dr [2155, 2120] permit expires on 10/22/2025 erection starts: 8/25/2025, erection ends: 9/3/2025. avp chicago - structures structures- peer review- self-cert- 2 day event 8/30/2025- 8/31
+- new 2026-07-28 1001 N Lake Shore Dr [2155, 2120] permit expires on 09/28/2026 erection starts: 8/31/2026, erection ends: 9/9/2026. avp chicago - structuresstructures- reinstate 101072517, peer review- self-cert- 2 day e
+- new 2026-07-28 1001 N Lake Shore Dr [2155, 2120] permit expires on 09/28/2026 erection starts: 8/31/2026, erection ends: 9/8/2026. avp chicago - small tentstent- reinstate 101072516, self-cert- 2 day event sept 5-6, 202
+- new 2017-07-11 1600 N Lake Shore Dr [1951, 974] permit expires on 09/11/2017 erection starts: 07/14/2017, erection ends: 07/15/2017. volleywood chicago sports club stage. reinstatement of 2016 permit 100659856. 1-24x32
+- new 2017-07-12 1600 N Lake Shore Dr [1951, 974] permit expires on 09/12/2017 erection starts: 6/19/2017, erection ends: 8/18/2017. shore club chicago - north avenue beach seasonal tent. 1-59x82 tent. big tent events.
+- new 2017-08-18 1600 N Lake Shore Dr [1951, 974] permit expires on 10/16/2017 erection starts: 8/14/2017, erection ends: 8/21/2017. self certification. 2017 chicago air and water show tents. 1-20x30, 1-30x30, 3-30x40, 4
+- new 2017-09-06 1600 N Lake Shore Dr [1951, 974] permit expires on 11/06/2017 erection starts: 9/1/2017, erection ends: 10/31/2017. self-cert. shore club seasonal tent - reinstatement of permit 100707559. same 59x82 ten
+- new 2018-02-23 1600 N Lake Shore Dr [1951, 974] permit expires on 04/23/2018 erection starts: 2/26/2018, erection ends: 3/5/2018. self-cert. polar plunge 2018 tents. 2-80x100, 50x80, 50x50, 2-40x60, 40x50, 40x40, 2-30x
+- new 2018-07-13 1600 N Lake Shore Dr [1951, 974] permit expires on 09/13/2018 erection starts: 7/13/2018, erection ends: 7/14/2018. 2018 volleywood chicago sports club stage. reinstatement of 2016 permit 100659856. same
+- new 2018-08-14 1600 N Lake Shore Dr [1951, 974] permit expires on 10/14/2018 erection starts: 8/13/2018, erection ends: 8/20/2018. self-cert. air & water show 2018 tents. 1-40x60, 1-40x50, 3-40x40, 3-30x40, 1-30x30 and
+- new 2019-02-22 1600 N Lake Shore Dr [1951, 974] permit expires on 04/22/2019 erection starts: 2/25/2019, erection ends: 3/5/2019. self cert. polar plunge 2019 - new tents. 1-40x80, 1-30x30 and 1-40x40 tents.big top pro
+- new 2019-02-22 1600 N Lake Shore Dr [1951, 974] permit expires on 04/22/2019 erection starts: 2/25/2019, erection ends: 3/4/2019. self-cert. reinstatement - polar plunge 2019 tents. same tents: 2-80x100, 50x80, 50x50, 
+- new 2019-07-16 1600 N Lake Shore Dr [1951, 974] permit expires on 09/16/2019 erection starts: 7/19/2019, erection ends: 7/20/2019. 2019 volleywood chicago sports club stage. reinstatement of 2016 permit 100659856. same
+- new 2019-08-12 1600 N Lake Shore Dr [1951, 974] permit expires on 10/09/2019 erection starts: 8/12/2019, erection ends: 8/19/2019. self-cert. air & water show 2019 tents. 4-40x40, 1-40x50, 3-30x40, 1-40x60, 1-30x30 and
+- new 2020-02-24 1600 N Lake Shore Dr [1951, 974] permit expires on 04/24/2020 erection starts: 2/24/2020, erection ends: 3/2/2020. polar plunge 2020 - large tents. 2-80x100 tents. big top productions.
+- new 2020-02-24 1600 N Lake Shore Dr [1951, 974] permit expires on 04/24/2020 erection starts: 2/25/2020, erection ends: 3/2/2020. polar plunge 2020 - small tents. 2-40x60, 2-20x40, 2-40x40, 2-30x60, 2-40x80, 6-30x30, 1
+- new 2021-07-15 1600 N Lake Shore Dr [1951, 974] permit expires on 09/15/2021 erection starts: 7/16/2021, erection ends: 7/18/2021. self cert. reinstatement of 2016 permit #100659856 - same 32x24 mobile stage for the 20
+- new 2021-07-15 1600 N Lake Shore Dr [1951, 974] permit expires on 09/15/2021 erection starts: 7/16/2021, erection ends: 7/17/2021. self cert. 1- 43' diameter starshade canopy and 1- 40'x40' corona sailshade for volleyw
+- new 2021-08-13 1600 N Lake Shore Dr [1951, 974] permit expires on 10/13/2021 erection starts: 7/9/2021, erection ends: 7/11/2021. self cert. 1-20x40 bi-level mobile bar for the angry orchard beach soccer festival at no
+- new 2022-02-24 1600 N Lake Shore Dr [1951, 974] permit expires on 04/24/2022 erection starts: 2/24/2022, erection ends: 3/7/2022. polar plunge 2022 large registration tent with structural peer review. 1-50x80 (15m x 25
+- new 2022-02-28 1600 N Lake Shore Dr [1951, 974] permit expires on 04/23/2022 permit expires on 04/23/2022 erection starts: 2/24/2022, erection ends: 3/7/2022. self certification. polar plunge 2022 - 16 small tents at n
+- new 2022-07-05 1600 N Lake Shore Dr [1951, 974] permit expires on 09/05/2022 erection starts: 7/15/2022, erection ends: 7/17/2022. self cert. 2022 volleywood event at north avenue beach. 1-32x24 mobile stage and 2 - 10
+- new 2022-07-05 1600 N Lake Shore Dr [1951, 974] permit expires on 09/05/2022 erection starts: 7/15/2022, erection ends: 7/17/2022. self cert. reinst of permit 100931042 for volleywood 2022 shade tents. same 1- 43' diam
+- new 2023-02-22 1600 N Lake Shore Dr [1951, 974] permit expires on 04/22/2023 erection starts: 2/27/2023, erection ends: 3/6/2023. self certification. polar plunge 2023 - 17 small tents at north avenue beach. 1-40x65 te
+- new 2023-02-23 1600 N Lake Shore Dr [1951, 974] permit expires on 04/23/2023 erection starts: 2/23/2023, erection ends: 3/6/2023. self certification and peer review. polar plunge 2023 - 2 large tents at north avenue be
+- new 2023-06-30 1600 N Lake Shore Dr [1951, 974] permit expires on 08/30/2023 erection starts: 7/14/2023, erection ends: 7/16/2023. self cert. reinstatement of 2022 permit 100978526 for the 2023 volleywood stage and ten
+- new 2023-07-05 1600 N Lake Shore Dr [1951, 974] permit expires on 09/05/2023 erection starts: 7/14/2023, erection ends: 7/16/2023. self cert. reinst of permit 100931042 for volleywood 2023 shade tents. same 1- 43' diam
+- new 2023-08-04 1600 N Lake Shore Dr [1951, 974] permit expires on 10/04/2023 8/20/2023. erection starts: 8/15/2023, erection ends: 8/20/2023. air & water showtents- reinstate permit 100982641- 2 day event (8/19-20, 202
+- new 2024-02-09 1600 N Lake Shore Dr [1951, 974] permit expires on 04/09/2024 erection starts: 2/23/2024, erection ends: 3/4/2024. self certification 2019 cbc. reinstatement of 2023 permit 101006202 for the polar plunge
+- new 2024-02-09 1600 N Lake Shore Dr [1951, 974] permit expires on 04/09/2024 erection starts: 2/23/2024, erection ends: 2/23/2024. self certification 2019 cbc with peer review. reinstatement of 2023 permit 101005865 fo
+- new 2024-07-16 1600 N Lake Shore Dr [1951, 974] permit expires on 09/16/2024 erection starts: 7/19/2024, erection ends: 7/20/2024. self cert. cbc2019. 2024 volleywood stage at north avenue beach. 1-32x24 sl260 mobile s
+- new 2024-07-26 1600 N Lake Shore Dr [1951, 974] permit expires on 09/26/2024 erection starts: 8/6/2024, erection ends: 8/11/2024. air & water showtents- reinstate 100982641- 2 day event (8/9-10/2024) erect one (1) 40x4
+- new 2025-02-03 1600 N Lake Shore Dr [1951, 974] permit expires on 04/03/2025 erection starts: 2/20/2025, erection ends: 3/7/2025. self certification 2019 cbc. reinstatement of 2023 permit 101006202 for the polar plunge
+- new 2025-02-07 1600 N Lake Shore Dr [1951, 974] permit expires on 04/07/2025 erection starts: 2/20/2025, erection ends: 3/7/2025. 2019 cbc with peer review. reinstatement of 2023 permit 101005865 for the polar plunge 2
+- new 2025-07-07 1600 N Lake Shore Dr [1951, 974] permit expires on 09/07/2025 erection starts: 7/18/2025, erection ends: 7/20/2025. self cert. cbc2019. reinstatement of 2024 permit 101055400 for the 2025 volleywood stag
+- new 2025-08-05 1600 N Lake Shore Dr [1951, 974] permit expires on 10/05/2025 erection starts: 8/13/2025, erection ends: 8/18/2025. self cert. cbc 2019. two tents for assembly for the 2025 air and water show at north av
+- new 2026-02-18 1600 N Lake Shore Dr [1951, 974] permit expires on 04/18/2026 erection starts: 2/26/2026, erection ends: 3/2/2026. self certification 2019 cbc. 2026 chicago polar plunge 14 small assembly tents at north 
+- new 2026-02-25 1600 N Lake Shore Dr [1951, 974] permit expires on 04/25/2026 erection starts: 2/26/2026, erection ends: 3/2/2026. self cert - 2019 cbc with peer review. 2026 chicago polar plunge large 80ft x 100ft asse
+- new 2026-07-14 1600 N Lake Shore Dr [1951, 974] permit expires on 09/14/2026 erection starts: 7/17/2026, erection ends: 7/19/2026. self cert. cbc2019. reinstatement of 2024 permit 101055400 for the 2026 volleywood stag
+- new 2026-08-07 1600 N Lake Shore Dr [1951, 974] permit expires on 10/07/2026 erection starts: 8/11/2026, erection ends: 8/18/2026. self cert. cbc 2019. reinstatement of 2025 permit 101072645 for the same two assembly t
+- new 2017-06-20 1603 N Lake Shore Dr [1971, 958] pos-1. installation of a temporary seasonal bar and event space, as per plans.
+- new 2018-04-20 1603 N Lake Shore Dr [1971, 958] permit expires on 06/20/2018 erection starts: 4/1/2018, erection ends: 5/31/2018. shore club seasonal tent. 1-59x82 tent. arena americas.
+- new 2018-08-02 1603 N Lake Shore Dr [1971, 958] permit expires on 10/02/2018 erection starts: 8/14/2018, erection ends: 8/20/2018. platform structure- 2 day event (8/18-19/18), erect one(1) 0over all 49.5'x30' platform
+- new 2018-08-14 1603 N Lake Shore Dr [1971, 958] permit expires on 10/14/2018 erection starts: 8/20/2018, erection ends: 10/19/2018. shore club seasonal tent - reinstatement of permit 100751375. same 1-59x82 tent. arena
+- new 2018-08-17 1603 N Lake Shore Dr [1971, 958] permit expires on 10/17/2018 erection starts: 8/22/2018, erection ends: 8/24/2018. self cert. aspen dental corporate tent at shore club. 1-50x50 tent. shore club chicago.
+- new 2019-03-01 1603 N Lake Shore Dr [1971, 958] permit expires on 05/01/2019 erection starts: 4/1/2019, erection ends: 5/30/2019. self cert. shore club seasonal tent. reinstatement of permit 100751375. same 1-59x82 ten
+- new 2019-05-29 1603 N Lake Shore Dr [1971, 958] permit expires on 07/29/2019 erection starts: 8/14/2019, erection ends: 8/19/2019. platform structure- dcase fee wave reinstate permit 100769736 air&water show. 2 day eve
+- new 2019-05-31 1603 N Lake Shore Dr [1971, 958] permit expires on 07/31/2019 erection starts: 6/1/2019, erection ends: 7/30/2019. self cert. shore club seasonal tent. reinstatement of permit 100751375. same 1-59x82 ten
+- new 2019-06-14 1603 N Lake Shore Dr [1971, 958] permit expires on 08/14/2019 erection starts: 6/25/2019, erection ends: 7/25/2019. 50x50 tent at shore club. reinstatement of 100777600. same 1-50x50 tent and layout. sho
+- new 2020-04-02 1603 N Lake Shore Dr [1971, 958] permit expires on 06/02/2020 erection starts: 4/1/2020, erection ends: 5/31/2020. shore club 2020 seasonal tent. 1-59x82 tent. marquee event rentals.
+- new 2021-04-05 1603 N Lake Shore Dr [1971, 958] permit expires on 06/05/2021 erection starts: 4/26/2021, erection ends: 6/25/2021. self-certification. reinstatement of permit #100867483 - shore club 2021 seasonal tent.
+- new 2021-08-10 1603 N Lake Shore Dr [1971, 958] permit expires on 10/10/2021 erection starts: 8/12/2021, erection ends: 8/17/2021. temporary structure- self-cert 4 day event (8/13/2021-08/16/2021) turnkey dot- hydrafac
+- new 2022-04-05 1603 N Lake Shore Dr [1971, 958] permit expires on 06/05/2022 erection starts: 4/20/2022, erection ends: 10/17/2022. self-certification. reinstatement of permit #100867483 - shore club 2022 seasonal tent
+- new 2022-08-02 1603 N Lake Shore Dr [1971, 958] permit expires on 10/02/2022 erection starts: 8/16/2022, erection ends: 8/22/2022. tents- 2 day event (8/20-21/2022) air & water showe rect one (1) 40x40 pole tent, 40x50
+- new 2023-03-31 1603 N Lake Shore Dr [1971, 958] permit expires on 05/31/2023 erection starts: 4/10/2023, erection ends: 10/02/2023. self-certification. reinstatement of 2020 permit #100867483 - shore club 2023 seasonal
+- new 2024-03-28 1603 N Lake Shore Dr [1971, 958] permit expires on 05/28/2024 erection starts: 04/10/2024, erection ends: 10/07/2024. cbc 2019. reinstatement of 2020 permit #100867483 - shore club 2024 seasonal tent. sa
+- new 2025-03-27 1603 N Lake Shore Dr [1971, 958] permit expires on 05/27/2025 erection starts: 4/9/2025, erection ends: 10/5/2025. cbc 2019. peer review. shore club 2025 seasonal tent. 1-59x82 tent (same tent and locati
+- new 2026-04-06 1603 N Lake Shore Dr [1971, 958] permit expires on 06/06/2026 erection starts: 4/8/2026, erection ends: 10/5/2026. self cert. cbc 2019. peer review. reinstatement of 2025 permit 101066384 for the 2026 sh
+- new 2020-10-02 909 N Michigan Ave [2158, 2272] replace 6 radios
+- new 2021-10-13 909 N Michigan Ave [2158, 2272] remove and replace antennas and equipment on existing telecommunication facility ; replace 3 antennas with 3 air 6449 n77d antennas on pos. 2 with 2 fiber and 1 power ; r
+- down 2020-09-11 937 N Rush St [1899, 2194] wreck and remove a 3 story masonry building
+- down 2022-02-18 939 N Rush St [1896, 2186] wreck and remove a 3 story masonry building
+- new 2024-10-09 1037 N Rush St [1836, 2014] direct developer services - 2019 cbc - first time tenant buildout of first and second floor restaurant space - base building 1043 n rush - construction type iia, occupanc
+- down 2023-04-06 1043 N Rush St [1826, 1989] wreck and remove a 2 story masonry building
+- new 2023-04-07 1043 N Rush St [1826, 1989] dds 2019 cbc: erect new 2 story retail/restaurant building to include shallow foundations, landscape, structural mechanical, plumbing, electrical as per plans. build out 
+- down 2020-01-02 1204 N State Pkwy [1757, 1767] wreck and remove a 12 and 3 story masonry commercial building
+- down 2020-01-02 1206 N State Pkwy [1757, 1761] wreck and remove a 1 story masonry commercial building
+- down 2020-01-02 1210 N State Pkwy [1756, 1748] wreck and remove a 1 story masonry commercial building
+- new 2020-10-16 1210 N State Pkwy [1756, 1748] ***direct developer services*** pre-2019 code ** foundation and ss up to level 3 slab only for the new construction of a 12 story, 89 dwelling unit building on a parking 
+- new 2021-02-11 1210 N State Pkwy [1756, 1748] *direct developer services* full building permit phase for new construction of a 12 story residential building on parking and retail podium with roof deck and green roof 
+- new 2017-06-06 1241 N State Pkwy [1778, 1654] erect new 3-story 3-b single family residence with basement, elevator, and penthouse, including fire suppression system; erect new 2-car masonry detached garage with roof
+- new 2017-10-04 1427 N State Pkwy [1771, 1267] alteration to existing masonry garage to include new roof deck w/pergola, connecting bridge to exitsing 4 story house as per plans **certified plans corrections: conditio
+- new 2019-06-05 1555 N State Pkwy [1764, 984] permit expires on 08/05/2019 erection starts: 6/5/2019, erection ends: 6/7/2019. self cert - acar req'd. archdiocese donor tent event at the cardinals mansion. 1-30x70 te
+- new 2022-09-02 1555 N State Pkwy [1764, 984] permit expires on 11/02/2022 erection starts: 9/6/2022, erection ends: 9/9/2022. self cert. dinner at cardinal residence tent. 1-30x100 tent with 20x20 marquee. partytime
+- new 2023-08-24 1555 N State Pkwy [1764, 984] permit expires on 10/24/2023 erection starts: 9/6/2023, erection ends: 9/8/2023. self cert. reinstatement of permit 100986988 for the 2023 reception dinner at the cardina
+- new 2024-08-23 1555 N State Pkwy [1764, 984] permit expires on 10/23/2024 erection starts: 9/4/2024, erection ends: 9/5/2024. self cert. cbc2019 reinstatement of 2022 permit 100986988 for the 2024 reception dinner a
+- down 2026-08-04 1120 N State St [1787, 1955] complex demolition: wreck and remove a 1 story masonry building including foundations
+- down 2026-08-04 1130 N State St [1775, 1916] complex demolition: wreck and remove a 2 story masonry building including foundations
+- down 2018-07-06 1139 N State St [1786, 1869] wreck and remove a 3 story masonry mixed use building
+- new 2018-10-17 1139 N State St [1786, 1869] ***direct developer services***new construction of 3 story commercial and restaurant use building with lower level. work includes architectural, structural, mechanical, e
+- down 2020-01-02 10 W Division St [1736, 1772] wreck and remove a 1 story masonry commercial building
+- new 2018-11-06 20 W Division St [1701, 1773] permit expires on 01/06/2019 erection starts: 11/20/2018, erection ends: 11/20/2018. erection starts: 11/20/2018, erection ends: 11/20/2018. tent- 1 day event 11/20/18 se
+- new 2019-10-30 20 W Division St [1701, 1773] permit expires on 12/30/2019 erection starts: 11/26/2019, erection ends: 11/26/2019. tent- reinstate 100791354, 1 day event 11/26/19 serafin & associates, erect one (1) 1
+- new 2022-11-01 20 W Division St [1701, 1773] permit expires on 01/01/2023 erection starts: 11/22/2022, erection ends: 11/22/2022. tent- one day event 11/22/2022serafin & associates at butch mcguire's erect one(1) 10
+- new 2023-10-31 20 W Division St [1701, 1773] permit expires on 12/31/2023 rection starts: 11/21/2023, erection ends: 11/22/2023. serafin & associates at butch mcguire'stent- reinstate 100994658, one day event 11/21/
+- new 2024-10-17 20 W Division St [1701, 1773] permit expires on 12/17/2024 erection starts: 11/26/2024, erection ends: 11/26/2024. serafin & associates at butch mcguire's tent- reinstate 100994658, one day event 11/2
+- new 2025-10-14 20 W Division St [1701, 1773] permit expires on 12/14/2025 erection starts: 11/25/2025, erection ends: 11/25/2025. erection starts: 11/25/2025, erection ends: 11/25/2025. mercury-serafin at butch mcgu
+- new 2026-09-02 7 W Elm St [1748, 1881] dds 2019 cbc: caissons and foundation permit through the second floor for a 28 story, 315' tall multifamily residential tower composed of 304 rental properties. (occupanc
+- down 2019-09-23 16 W Maple St [1742, 2001] wreck and remove a 4 story masonry mixed use building
+- new 2020-08-26 16 W Maple St [1742, 2001] permit expires on 10/26/2020 erection starts: 9/5/2020, erection ends: 11/4/2020. maple and ash restaurant temporary tent. 1-20'x80' tent. partytime-hdo productions, inc.
+- new 2022-01-28 16 W Maple St [1742, 2001] permit expires on 03/28/2022 erection starts: 1/21/2022, erection ends: 4/21/2022. erection starts: 1/21/2022, erection ends: 4/21/2022. maple and ash restaurant temporar
+- new 2021-05-03 23 W Maple St [1714, 2026] pd 825. self-cert 2019 cbc: initial buildout of unoccupied tenant space including mep work. tenant build-out of 1 story retail store and coffee shop with basement. exteri
+- new 2021-06-08 23 W Maple St [1714, 2026] pd 825. self-cert 2019 cbc: revision to permit 100918932 to redesign bathroom layout and accompanying mep, removing 4th bathroom from plans. revisions have no structural 
+- new 2021-04-30 59 W North Blvd [1555, 990] permit expires on 06/30/2021 erection starts: 5/1/2021, erection ends: 6/4/2021. tent- peer review_30 day event (5/03/2021-06/04/2021) latin school erect two (2) 40x120 (
+- new 2017-08-09 9 W Walton St [1768, 2241] direct developer service: revisions include a revised residential penthouse with private rooftop pool, revised mechanical penthouse and revised envelope design above leve
+- new 2017-10-05 9 W Walton St [1768, 2241] ***direct developer services***revision to permit number 100640618 of residential units per direction by the unit owners on residential floors 14-23. changes are to the u
+- new 2018-06-27 9 W Walton St [1768, 2241] ***direct developer services*** revision to permit number 100640618; revision of residential units per direction by the unit owners on residential floors 16, 18, 21, 24-2
+- new 2025-05-07 9 W Walton St [1768, 2241] self-cert 2019 cbc: plumbing enabling work: new subslab waste piping and vent stub ups for future seperately permitted buildout. work limited to plumbing and firestopping
+- new 2026-06-17 9 W Walton St [1768, 2241] sc 2019 cbrc: first time interior build out of single family residence, in existing condominium hi-rise. workincludes carpentry, mechanical, electrical, plumbing, sprinkl
+
+## Garages
+

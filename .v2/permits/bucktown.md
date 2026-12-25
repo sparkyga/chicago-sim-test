@@ -1,0 +1,455 @@
+# Building permits since the laser survey: bucktown
+
+x east, z south, metres (the point of the address, up to 30 m off). `down` torn down, `new` built or being built; a permit is not yet a building. Garages at the end.
+
+## Buildings
+
+- new 2018-02-08 2417 N Artesian Ave [-3213, -604] erect a 3 story , iva frame 2 unit aparment building with basement and 3 car detached garage with roof deck per plans
+- down 2017-04-25 2419 N Artesian Ave [-3213, -611] wreck and remove a 2 story multi unit frame residence and detached frame garage
+- new 2017-04-28 2419 N Artesian Ave [-3213, -611] new two story frame single family residence with basement and front covered frame porch. new 2 car garage. 250 lf of 6 ft high wood fence. all work as per plans. **certif
+- down 2017-04-25 2429 N Artesian Ave [-3214, -642] wreck and remove a 2 story multi unit frame residence and detached frame garage
+- down 2021-12-15 2439 N Artesian Ave [-3215, -673] wreck and remove a 2 story frame multi unit residence and a detached frame garage
+- new 2021-12-20 2439 N Artesian Ave [-3215, -673] self-cert 2019 cbc: full building permit for 2 story single family residence with basement, rooftop deck, trellis, rooftop stair enclosure, rear patio at 1st story, detac
+- down 2018-10-10 2457 N Artesian Ave [-3216, -730] wreck and remove a 2 story frame multi unit residence
+- new 2019-11-20 2457 N Artesian Ave [-3216, -730] erect a new (2) story sfr w/ basement, rooftop stairway enclosure, roof deck, rear open deck, and (2) unenclosed parking stalls. rear garage to be fully demolished.**cert
+- down 2017-10-23 2507 N Artesian Ave [-3218, -776] wreck and remove a 2 story frame multi unit residence and a detached frame garage
+- new 2017-10-30 2507 N Artesian Ave [-3218, -776] self-certification review: erect single family residence (4a construction) with basement, roof top deck, roof top stair enclosure, detached 2 car garage (4a construction)
+- down 2019-09-03 2528 N Artesian Ave [-3244, -850] wreck and remove a 2 story frame multi unit residence and a detached frame garage
+- new 2019-09-16 2528 N Artesian Ave [-3244, -850] erect a 2 story iva frame single family residence single family residence with basement and detached 2 car garage with roof deck
+- new 2020-08-14 2731 N Artesian Ave [-3230, -1254] erect a 2 story iva frame single family residence with basement, rear deck, and garage per plans**certified corrections- - subject to field inspections & audit **
+- new 2019-08-05 2034 N Avondale Ave [-1918, 132] self-cert: new 3 story 8 d.u. mas. bldg w/ attached 8-car parking garage w/ roof decks per plans.
+- new 2019-03-07 2232 N Avondale Ave [-2467, -285] self-certification review: erect 3 story 4 d.u. building (3b construction) with basement, rooftop deck, rooftop stair enclosures, two 2 car garages w/rooftop deck at 1st 
+- down 2019-05-21 2141 N Bell Ave [-2780, -122] wreck and remove a 3 story masonry multi unit residence
+- new 2019-07-26 2141 N Bell Ave [-2780, -122] self-cert: erect new 2-story masonry single family residence with basement and with detached garage with roof deck and stair access per plans.
+- new 2019-03-15 2153 N Bell Ave [-2781, -161] replace drywall ceiling and walls,repair flooring,tile,doors,skim coat trim,paint,replace roof shingles,repairs to existing water piping only.
+- down 2019-05-07 2153 N Bell Ave [-2781, -161] wreck and remove a 2 story frame multi unit residence
+- new 2019-07-30 2061 N Campbell Ave [-3241, 68] new telecommunications installation consisting of (4) antennas on existing rooftop and (2) cabinets mounted on wall in existing penthouse. no changes to use or height. st
+- new 2017-08-17 2202 N Campbell Ave [-3272, -194] self certification, erect new 2 story frame single family building with basement with stair enclosure type 4a construction, new 2 car detached frame garage 21'-6" x 20' a
+- down 2017-08-07 2206 N Campbell Ave [-3272, -209] wreck and remove a 2 story frame multi unit residence and a detached frame garage
+- new 2017-08-17 2206 N Campbell Ave [-3272, -209] self certification, erect new 2 story frame single family building with basement with stair enclosure type 4a construction with mechanical penthouse, new 2 car detached f
+- new 2018-09-19 2337 N Campbell Ave [-3255, -489] erect a 2 story , iva frame single family residence with basement and detached 2car garage per plans
+- new 2018-09-20 2337 N Campbell Ave [-3255, -489] ' erect a 2 story , iva frame single family residence with basement and detached 2 car garage per plans
+- down 2020-06-26 2128 N Claremont Ave [-3038, -77] wreck and remove a 1 story masonry residence and a detached masonry garage
+- down 2020-03-18 2140 N Claremont Ave [-3038, -116] wreck and remove a 1 1/2 story masonry residence and a detached masonry garage
+- new 2020-06-16 2140 N Claremont Ave [-3038, -116] erect new 3-story, 2-dwelling units residence with basement and rear 3-story porch, rooftop deck, stairs and penthouse. erect new 2-car garage.(conditional permit subject
+- new 2025-02-18 2156 N Claremont Ave [-3040, -169] sc 2019 cbc. construct a rear 2nd & 3rd story type va frame addition for the existing single-family residence with a basement. work includes a rear deck, detached 2 car m
+- down 2017-06-28 2165 N Claremont Ave [-3016, -195] wreck and remove a 2 story frame residence and a detached frame garage
+- new 2017-08-18 2165 N Claremont Ave [-3016, -195] erect new 3 story masonry 4 dwelling unit building w/basement, 4 front balconies, rear 4 story open metal porch, 2 roof decks, 2 penthouse enclosures & detached five car 
+- down 2021-06-18 1844 N Damen Ave [-2299, 541] wreck and remove a 1 story masonry building
+- down 2021-06-22 1846 N Damen Ave [-2299, 534] wreck and remove a 3 story frame multi unit residence and a detached frame garage
+- new 2026-10-02 1846 N Damen Ave [-2299, 534] sc 2019 cbrc. erect a 4 story, 3 dwelling unit fully sprinklered masonry building with ground floor office space, detached two car garage w/ private roof deck & access st
+- down 2017-05-24 1923 N Damen Ave [-2277, 373] wreck and remove a 1 story frame residence and detached frame garage
+- new 2017-07-07 1923 N Damen Ave [-2277, 373] erect 4 story , iiib masonry 3 unit apartment building with basement per plans
+- down 2026-04-23 1948 N Damen Ave [-2302, 299] wreck and remove a 2 story masonry/frame residence and a detached frame garage
+- new 2026-08-14 1948 N Damen Ave [-2302, 299] self-cert 2019 cbc: new 4 story/ 1 dwelling unit/ 1 office / 2 car parking pad in rear/ iii-a construction
+- new 2023-11-28 2044 N Damen Ave [-2307, 105] self-cert 2019 cbc: full building permit for 4 story 2 d.u., 1st floor retail, 2 car garge at 1st floor level, deck over garage, rear porch with stair at 3rd/4th story, r
+- down 2023-11-06 2046 N Damen Ave [-2307, 98] wreck and remove a 2 story masonry mixed use building
+- new 2022-03-23 2115 N Damen Ave [-2286, -20] self-cert 2019 cbc: full building permit for 4 story 3 d.u. building (occupancy group r-3, b, type iiia construction), 1st floor office, front balcony at 2nd/3rd/4th stor
+- down 2023-06-23 2115 N Damen Ave [-2286, -20] wreck and remove a 2 story masonry mixed use building
+- down 2024-09-06 2127 N Damen Ave [-2287, -53] wreck and remove a 2 story masonry multi unit residence
+- new 2024-08-19 2129 N Damen Ave [-2288, -58] self-cert 2019 cbc: full building permit for 4 story 6 d.u. building, 1st floor retail, rooftop deck, rooftop stair enclosures, elevator over-run, 2 car garage at 1st flo
+- down 2024-09-06 2129 N Damen Ave [-2288, -58] wreck and remove a 2 story masonry/frame mixed use building
+- new 2019-12-13 2366 N Damen Ave [-2325, -527] self-cert: erect core and shell only. new construction of 1-story convenience store only per plans. interior build-out under separate permit.
+- down 2023-11-14 2501 N Damen Ave [-2319, -805] wreck and remove a 2 story masonry building attached to an industrial building on the south east corner of the site. no other work on this permit
+- down 2019-06-20 1901 N Elston Ave [-1353, 383] wreck and remove a 1 story masonry car wash and steel canopy
+- new 2025-09-09 2111 N Elston Ave [-1653, 2] self-cert 2019 cbc initial buildout of 3,506 sq.ft. within 2111 n. elston ave. building, tenant space at 2137-2141 n elston ave. to be known as 2141 n elston for personal
+- down 2019-08-29 2123 N Elston Ave [-1680, -23] wreck and remove a 1 story masonry building
+- new 2019-12-20 2155 N Elston Ave [-1751, -89] **direct dev services** foundations only permit for the new construction of a 7-story apartment building with retail and parking at grade, and a limited parking basement.
+- new 2020-02-13 2155 N Elston Ave [-1751, -89] **direct dev services** full building permit for the new construction of a 7-story apartment building with retail and parking at grade. basement removed from scope. found
+- new 2020-07-10 2155 N Elston Ave [-1751, -89] *direct dev services** revision to full building permit 100820170. revisions include updates to structural concrete, civil grading, wall along existing railroad tracks, a
+- new 2021-02-26 2184 N Elston Ave [-1823, -123] permit expires on 04/26/2021 rection starts: 4/2/2021, erection ends: 10/1/2021. tent- 180 day event (04/02/2021-10/01/2021) bubble academy erect one (1) 20x40 frame cano
+- new 2022-03-04 2184 N Elston Ave [-1823, -123] permit expires on 05/04/2022 erection starts: 4/28/2022, erection ends: 7/1/2022. tent- reinstate 100910410 60 day event (05/01/202-7/01/2022) bubble academy erect one (1
+- new 2022-06-13 2184 N Elston Ave [-1823, -123] permit expires on 08/13/2022 erection starts: 7/1/2022, erection ends: 12/27/2022. tent- reinstate 100910410 180 day event (07/01/2022-12/27/2022) bubble academy erect on
+- down 2023-10-03 2265 N Elston Ave [-1994, -315] wreck and remove a 1 story metal building (slab and foundations to remain)
+- new 2025-10-27 2332 N Elston Ave [-2158, -434] proposed 4 story/3 unit residence w/roof deck/enclosure, rear 3 story stairs, 1st and 3rd floor rear porches, 5' iron fence, and 3 car garage w/roof deck, per plans.
+- new 2021-01-27 2343 N Elston Ave [-2164, -472] new construction of 4 story 9 dwelling units masonry building with basement and roof top deck, and masonry 9 car garage with roof deck
+- new 2020-08-25 2428 N Elston Ave [-2363, -623] replace (3) sbnhh-1d65b antennaswith (3) nnh4-65b-r6h4 antennas.remove (3) rrus 4478 b5remove (3) rrus-11 b12remove (8) kry 112 76/1 tmasinstall (3) rrus 4449 b5/b12insta
+- new 2021-07-09 2428 N Elston Ave [-2363, -623] install dual mount bracket on p4move wcs rrus32 to p2move umts850 to pos3replace pos1 antenna to air6449 n77move over p2 antenna to allow for 3ft separation between p! an
+- new 2017-08-02 2444 N Elston Ave [-2397, -654] the interior build out for the hotel shall include all interior areas within floors 4 and 5 and the roof. the scope also includes slightly expanded enclosure at the roof 
+- new 2018-06-04 2750 N Elston Ave [-3070, -1276] new 2 story steel and concrete 5 commercial unit shopping center with eleven (11) offices, and one (1) office penthouse above and grade parking both front and rear as per
+- down 2024-04-25 2820 N Elston Ave [-3205, -1399] wreck and remove a one story masonry commercial building (2820-2822) exterior chimney demo on separate permit
+- down 2024-04-25 2820 N Elston Ave [-3205, -1399] wreck and remove an exterior brick chimney by hand (2820-2822)
+- new 2025-09-09 2824 N Elston Ave [-3214, -1408] dds 2019 cbc: new construction of 3 story day care facility w/rooftop playground, new parking lot with 24 automobile parking spaces. new driveway, fences and trash enclos
+- down 2020-02-27 2830 N Elston Ave [-3228, -1421] wreck and remove 1 1/2 story frame single family residence
+- down 2026-11-13 2832 N Elston Ave [-3232, -1425] demolition of a 1-story residential occupancy building. 1 residential units. 0 non-residential units. includes demolition of residential private garage. location on lot: 
+- new 2023-09-06 2409 N Elston Pkwy [-2143, -657] ***direct developer services*** core and shell conversion of a vacant industrial space to a one story retail and two story warehouse with site renovation and new trash en
+- down 2022-10-25 2212 N Hamilton Ave [-2621, -195] wreck and remove a 2 story frame multi unit residence and a detached frame garage
+- new 2022-08-12 2214 N Hamilton Ave [-2621, -201] self-cert 2019 cbc: full building permit for 3 story 3 d.u. building with basement, rear deck with stair at 1st/2nd/3rd stories, rooftop deck, rooftop stair enclosure, de
+- down 2017-07-27 2226 N Hamilton Ave [-2622, -240] wreck and remove a 3 story frame multi unit residence and a detached frame garage
+- new 2017-08-19 2226 N Hamilton Ave [-2622, -240] self-certification review: erect 3 story 3 d.u. building (3b construction) with basement, roof top deck , roof top stair enclosure, rear 3 story deck, rear 4 story stair 
+- down 2018-10-03 2313 N Hamilton Ave [-2600, -338] wreck and remove a 2 story masonry multi unit residence and a detached frame garage
+- new 2018-10-12 2313 N Hamilton Ave [-2600, -338] self-certification review: erect 3 story 3 d.u. building (3b construction) with basement, rooftop deck, rooftop stair enclosure, detached 3 car garage (3b construction) w
+- new 2020-11-02 1726 N Hermitage Ave [-1789, 757] proposed 2 car garage w/rooftop deck serving an existing 2 story sfr w/basement, per plans.
+- down 2020-06-22 1831 N Hermitage Ave [-1769, 534] wreck and remove a 1 story masonry residence
+- new 2020-06-10 1833 N Hermitage Ave [-1769, 528] self-certification review: erect 2 story single family residence (4a construction) with basement, rear deck at 1st floor, rooftop deck with trellis, rooftop stair enclosu
+- down 2022-01-14 1916 N Hermitage Ave [-1797, 378] wreck and remove a 2 story frame multi unit residence and a detached frame garage
+- new 2024-11-14 1916 N Hermitage Ave [-1797, 378] sc 2019 cbc erect a 2 story type va frame single family residence with a basement, 6' high privacy wood fence, 5' high iron fence and a 2 car detached frame garage with a
+- down 2019-10-01 1735 N Honore St [-1968, 737] wreck and remove a 1 story masonry 4 car garage with roof deck
+- new 2022-09-28 1746 N Honore St [-1993, 702] erect a 2 story va frame single family residence, with basement , second fl balcony , and roof acess , and roof deck in principal building and deatached 2 car garage with
+- down 2022-10-06 1746 N Honore St [-1993, 702] wreck and remove a 2 story masonry residence and a detached frame garage
+- down 2018-11-19 1826 N Honore St [-1996, 551] wreck and remove a 2 story masonry multi unit residence and a detached masonry garage
+- new 2018-04-04 1829 N Honore St [-1971, 545] self-cert: new rear deck and detached garage with roof top deck to serve an existing single family residence.
+- down 2018-05-22 1830 N Honore St [-1996, 539] wreck and remove a 1.5 story brick residence & 1 story detached frame garage
+- new 2020-07-15 1830 N Honore St [-1996, 539] self-cert; proposed 2 story sfr w/basement (front facing honore st), reflecting pool, 6' wood fence, and 2 car garage, per plans.
+- down 2017-11-07 1835 N Honore St [-1972, 526] wreck and remove a 2 story masonry residence and a detached masonry garage
+- new 2019-10-07 1835 N Honore St [-1972, 526] self-cert: rs3 vacant lot will be single family home. construct a new 2 story single family home with basement and roof deck. all new hvac, electrical & plumbing. constru
+- new 2021-03-31 1943 N Honore St [-1976, 301] sc - cbc 2019 - new 2 story frame sfr w/ basement & new roof deck & new 2 car frame garage w/ roof deck per plans. (r5 use - type va const.)
+- down 2021-04-14 1943 N Honore St [-1976, 301] wreck and remove a 2 story masonry residence
+- down 2017-08-23 2028 N Honore St [-2003, 147] wreck and remove a 1 story frame residence and a detached frame garage
+- new 2017-08-02 2030 N Honore St [-2003, 141] erect single family residence (4a construction) with attached 3 car garage with roof top deck (3b construction) as per plan.
+- down 2017-08-23 2032 N Honore St [-2003, 135] wreck and remove a 1 story frame residence and a detached frame garage
+- new 2022-06-10 2040 N Honore St [-2004, 110] spr 2019 cbc:erect 2 story with basement frame single family residence with roof top deck, pergola on roof top deck, stair enclosure, new rear deck, front stairs & new 2 
+- new 2022-04-20 2042 N Honore St [-2004, 104] spr 2019 cbc:erect 2 story with basement frame single family residence with roof top deck, pergola on roof top deck, stair enclosure, new rear deck, front stairs & new 2 
+- down 2022-02-07 2044 N Honore St [-2004, 98] wreck and remove a 2 story masonry residence and a detached frame garage
+- down 2024-09-30 1879 N Hoyne Ave [-2480, 441] wreck and remove a 1 story masonry residence and a detached frame garage
+- new 2024-10-21 1879 N Hoyne Ave [-2480, 441] self certification- new construction 2-story, v-a construction type, single family residence with basement, roof deck and 2-car frame garage with roof deck
+- new 2019-06-17 1906 N Hoyne Ave [-2506, 398] self-cert: erect new private 2 car frame garage with roof deck serving an existing 2 story sfr w/basement per plans.
+- new 2020-06-08 2014 N Hoyne Ave [-2510, 201] new 2-car single story frame private garage. existing frame garage to be demolished.
+- new 2017-10-23 2111 N Hoyne Ave [-2492, -39] erect 2-story single family residence with basement, rooftop stairway enclosure, rear open deck and detached 2-car private garage as per plans **certified corrections- - 
+- down 2017-11-08 2111 N Hoyne Ave [-2492, -39] wreck and remove a 2 story frame multi unit residence and a detached frame garage
+- new 2019-01-08 2237 N Hoyne Ave [-2498, -275] self-certification review: erect 3 story 6 d.u. building (3b construction) with basement, rooftop deck, rooftop stair enclosures, detached 6 car garage (3b construction) 
+- down 2018-11-16 2239 N Hoyne Ave [-2499, -282] wreck & remove 4 story brick multi unit residence and a 1 story brick garage
+- down 2017-11-14 2302 N Hoyne Ave [-2524, -311] wreck and remove a 1 story frame residence
+- new 2017-11-30 2302 N Hoyne Ave [-2524, -311] erect 3 story , iiib masonry 3-dwelling unit apartment building with basemant , private roof deck and 3 car detached garage per plan
+- down 2021-04-21 1835 N Leavitt St [-2680, 585] wreck and remove a 2 story frame residence and a detached frame garage
+- down 2017-09-26 1845 N Leavitt St [-2681, 547] wreck and remove a 1 story masonry residence and a detached frame garage
+- new 2017-10-12 1845 N Leavitt St [-2681, 547] self certification process, erect new 2 story single family residence per plans ( fully sprinklered ) with basement type 3b construction, non combustible stair and guardr
+- new 2024-11-06 1849 N Leavitt St [-2681, 532] self certification 2019 cbc: new construction 2-story, v-a construction type, single family residence with basement, roof deck and 3-car frame garage with roof deck. v-a 
+- down 2023-12-08 1851 N Leavitt St [-2681, 525] wreck and remove a 1 story masonry multi unit residence
+- new 2019-09-20 1929 N Leavitt St [-2684, 334] amended permit#100767658 for new rear one story open deck and remove & replace existing garage with new detached 2 car frame garage with roof deck, roof top pergola, and 
+- new 2022-10-26 2010 N Leavitt St [-2710, 221] self-cert 2019 cbc: full bldg. permit for 4 story 2 d.u. with basement, rear porch with stair at 1st/2nd/3rd/4th stories, rooftop deck, rooftop stair enclosure, detached 
+- down 2022-11-10 2010 N Leavitt St [-2710, 221] wreck and rem0ve a 1 story masonry residence and a detached frame garage
+- down 2026-09-29 2142 N Leavitt St [-2719, -125] wreck and remove a 2 story masonry/frame residence and a detached frame garage
+- new 2025-04-15 2202 N Leavitt St [-2720, -157] sc 2019 cbc erect a 3 story, 2 dwelling unit type va frame building, *no roof deck* with a basement, front metal stair, rear decks, roof stair enclosure and a detached 2 
+- down 2017-08-08 2228 N Leavitt St [-2722, -243] wreck and remove a 2 story masonry multi unit residence and a detached frame garage
+- new 2017-08-18 2228 N Leavitt St [-2722, -243] self certification erect new 3 story frame single family building with basement type 4a construction, erect new 2 car detached frame garage 19'-0" x 20'-0"x14'-11" high a
+- down 2021-12-14 2232 N Leavitt St [-2723, -256] wreck and remove a 1 story masonry residence and a detached frame garage
+- down 2017-09-19 2314 N Leavitt St [-2725, -350] wreck and remove a 2 story masonry multi unit residence and a detached frame garage
+- new 2017-09-25 2314 N Leavitt St [-2725, -350] self-certification review: erect 3 story 3 d.u. building (3b construction), roof top deck, roof top stair enclosure, front 3 story deck, rear terrace at first floor, rear
+- new 2024-03-08 2325 N Leavitt St [-2702, -393] self-cert 2019 cbc: full building permit for 3 story 3 d.u. with basement, rooftop deck, rooftop stair enclosure, rear terrace with stair at 1st story, front balcony at 2
+- down 2024-02-08 2327 N Leavitt St [-2702, -399] wreck and remove a 2 story brick /frame bulding
+- down 2018-07-11 2331 N Leavitt St [-2702, -410] wreck and remove a 2 story masonry multi unit residence and a detached frame garage
+- new 2018-08-15 2331 N Leavitt St [-2702, -410] self-certification review: erect 3 story 2 d.u. building (3b construction) with basement, rooftop deck, rooftop stair enclosure, detached 2 car garage (3b construction) w
+- new 2020-11-05 2345 N Leavitt St [-2703, -451] permit expires on 01/05/2021 erection starts: 11/9/2020, erection ends: 4/28/2021. erection starts: 11/9/2020, erection ends: 4/28/2021. self cert. leavitt street tavern 
+- down 2018-12-11 2346 N Leavitt St [-2727, -456] wreck and remove a 2 story masonry multi unit residence and a detached masonry garage
+- down 2024-08-05 2308 N Lister Ave [-2175, -304] wreck and remove a 1 story frame residence
+- down 2024-07-01 2323 N Lister Ave [-2193, -351] wreck and remove a 2 story frame/masonry multi unit residence and a detached frame garage
+- down 2017-10-16 1815 N Marshfield Ave [-1566, 583] wreck and remove a 2 story frame multi unit residence and a detached frame garage
+- new 2018-01-04 1815 N Marshfield Ave [-1566, 583] new 2 story sfr with basement, rooftop stairway encl., a rear terrace at 6.58' above the grade, and 2-car parking spaces on slab
+- down 2020-02-25 1838 N Marshfield Ave [-1592, 508] wreck and remove a 2 story frame multi unit residence
+- new 2019-04-09 1827 N Milwaukee Ave [-2803, 598] new four story building with three residential units and ground floor retail tenant space
+- new 2020-02-26 1827 N Milwaukee Ave [-2803, 598] self-cert: revision to permit 100730034 extension of elevator up to roof deck and railings to glass and steel for a permitted 4 story 3 unit building with retail space.
+- down 2017-09-01 1879 N Milwaukee Ave [-2935, 483] wreck and remove a 1 story masonry building. permit includes the address range of 1879-83 n. milwaukee.
+- new 2017-12-26 1879 N Milwaukee Ave [-2935, 483] new 4 story 3b mixed occupancy building. 30 residential units with ancillary retail (f mercantile) and parking on the ground floor as per plans. 7 units of the 30 res. un
+- new 2022-08-25 1879 N Milwaukee Ave [-2935, 483] first time interior buildout for new 1714 sf hair salon in existing type iii-a building.
+- new 2024-09-24 1880 N Milwaukee Ave [-2958, 496] dds 2019 cbc: caissons only permit for a 5 story 44 dwelling unit residential building, 1st floor garage and retail space (occupancy groups r-2, s-2, m; type iiia constru
+- new 2024-11-05 1880 N Milwaukee Ave [-2958, 496] dds 2019 cbc: full building permit for a 5 story 44 dwelling unit residential building, 1st floor garage and retail space (occupancy groups r-2, s-2, m; type iiia constru
+- new 2025-02-03 1880 N Milwaukee Ave [-2958, 496] dds 2019 cbc: revision to permit #101038589 to change caisson foundations to shallow foundations along alley at west property line and change at se property line grade be
+- new 2025-07-18 1880 N Milwaukee Ave [-2958, 496] dds 2019 cbc: revision to permit 101051521 to accommodate larger transformer pad requirement per comed & changes to service equipment. relocated overhead door, revised bi
+- new 2026-03-27 1880 N Milwaukee Ave [-2958, 496] dds 2019 cbc: revision to permit 101051521 to revise duct routing to the roof in three units at all floors. (occupancy: r-2, s-2, m; construction class 3a). all as per pl
+- down 2017-09-01 1885 N Milwaukee Ave [-2949, 471] wreck and remove a 1 story masonry building
+- down 2024-02-08 1887 N Milwaukee Ave [-2954, 467] wreck and remove a one story masonry building
+- new 2023-10-10 1889 N Milwaukee Ave [-2958, 463] self-cert 2019 cbc: proposed 3 story/6 unit, fully sprinklered, mixed use building w/1st floor commercial space, roof deck/elevator and stair enclosure, trash enclosure, 
+- new 2017-06-02 1920 N Milwaukee Ave [-3055, 410] self cert, first time tenant buildout, commercial interior improvements to existing building. occupancy: f- mercantile
+- down 2019-05-28 1962 N Milwaukee Ave [-3148, 331] wreck and remove a 2 story masonry building
+- new 2019-06-26 1962 N Milwaukee Ave [-3148, 331] new caissons and grade beams only...for a new 5 story mixed use building 24 dwelling units, 4-efficiency units for a total of 28-residential units and 2 retail units ( no
+- new 2019-07-17 1962 N Milwaukee Ave [-3148, 331] super structure, erect new 5 story masonry building mixed use building, 24 dwelling units, 4 efficiency units for a total of 28 residential units and 2 commercial retail 
+- down 2017-07-18 1968 N Milwaukee Ave [-3162, 319] wreck and remove a 3 story masonry mixed use building.
+- new 2017-08-16 1980 N Milwaukee Ave [-3190, 295] direct developer service - foundation permit for a 7 story residential building.
+- new 2017-08-25 1980 N Milwaukee Ave [-3190, 295] direct dev services - full building permit for 7 story apartment building. foundations permit under 100690656.
+- new 2018-07-20 1980 N Milwaukee Ave [-3190, 295] ***direct developer services*** revision to permit number 100704435; revisions include roof deck enhancements, package/mail room redesign, water room relocation and addit
+- new 2017-11-02 2025 N Milwaukee Ave [-3259, 208] ***direct developer services*** erect a 7-story, 88-unit residential mid-rise with at grade parking and 1st floor retail
+- down 2024-03-14 1925 N Oakley Ave [-2886, 345] wreck and remove a 2 story masonry multi unit residence
+- down 2020-01-10 1940 N Oakley Ave [-2912, 294] wreck & remove 1 story brick residence & frame garage
+- new 2020-01-28 1940 N Oakley Ave [-2912, 294] erect 2 story with basement frame single family residence with rooftop deck & stair enclosure & new 2 car detached frame garage per plans
+- down 2021-03-17 1942 N Oakley Ave [-2912, 288] wreck and remove a 2 story frame multi uni residence and a detached frame garage
+- down 2026-10-30 2007 N Oakley Ave [-2888, 239] demolition of a 2-story residential occupancy building. 1 residential units. 0 non-residential units. includes demolition of residential private garage. location on lot: 
+- new 2018-05-01 2057 N Oakley Ave [-2892, 84] self-cert: work is for new construction of two-story single-family with rear steel deck and one-story garage w/ roof deck & pergola per plans. current use: residential/a-
+- down 2017-11-09 2068 N Oakley Ave [-2918, 43] wreck and remove a 1 story frame residence and a detached frame garage
+- new 2017-12-06 2068 N Oakley Ave [-2918, 43] construct new 2 story residential building, iii-b with basement and roof deck construct new 2 car garage, iii-b as per plans
+- new 2017-07-06 2105 N Oakley Ave [-2894, -7] new construction, two story plus basement with roof top stair enclosure and roof deck, brick veneer, frame 4-a single family residence. new detached 2-car garage with roo
+- down 2017-07-10 2105 N Oakley Ave [-2894, -7] wreck and remove a 2 story masonry multi unit residence and a detached masonry garage
+- new 2023-07-06 2119 N Oakley Ave [-2896, -56] self-cert 2019 cbc: full building permit for 2 story single family residence with basement, rooftop deck, rooftop stair enclosure, rear porch at 1st story, detached 2 car
+- down 2026-10-08 2129 N Oakley Ave [-2896, -85] wreck and remove a 2 story masonry multi unit residence
+- new 2022-08-29 2140 N Oakley Ave [-2921, -108] proposed rear 2 story addition, 1 story south side addition w/roof deck, rear wood trellis, side concrete retaining walls, and rear 4 car garage, internal renovations to 
+- down 2022-12-12 2159 N Oakley Ave [-2898, -146] wreck and remove a 2 story frame multi unit residence
+- new 2023-01-11 2159 N Oakley Ave [-2898, -146] spr 2019 cbc - erect 2-story single family residence with basement. erect 2-car garage. erect combination of 5' high wrought iron and 6' high privacy fence.as per plans**
+- new 2018-07-25 2200 N Oakley Ave [-2925, -230] permit expires on 09/25/2018 erection starts: 9/14/2018, erection ends: 9/16/2018. erect a 70'ø circus tent for midnight circus in the parks *self certification tent * st
+- new 2019-08-19 2200 N Oakley Ave [-2925, -230] permit expires on 10/19/2019 erection starts: 9/12/2019, erection ends: 9/15/2019. permit reinstatement of 100771713 to erect 70'ø circus tent for midnight circus in the 
+- new 2017-09-29 2204 N Oakley Ave [-2925, -239] erect 3 story 4 du building (3b construction), roof top deck, roof top stair enclosures, balcony at first, second & third floors, detached 3 car garage (3b construction) 
+- down 2017-04-04 2330 N Oakley Ave [-2931, -480] wreck and remove a 1 story frame residence and detached frame garage
+- new 2017-05-08 2330 N Oakley Ave [-2931, -480] erect 2 story with basement single family residence (4a construction), rear deck at 1st floor, maintenance access stair, detached 2 car garage (4a construction) as per pl
+- down 2025-12-17 2939 N Oakley Ave [-2934, -1677] wreck and remove a 2 bay loading dock and ballards. no other work on this permit
+- new 2025-07-30 1823 N Paulina St [-1668, 556] self cert 2019 cbc: erect a 2 story va frame single family residence with basement, rear raised deck, private roof deck with wood pergola in principal building and detach
+- down 2025-08-11 1823 N Paulina St [-1668, 556] wreck and remove a 2 story masonry residence and a detached frame garage
+- down 2025-11-13 1842 N Paulina St [-1693, 495] wreck and remove a 2 story masonry residence and a detached frame garage
+- new 2025-11-21 1842 N Paulina St [-1693, 495] new two story single family home with basement, front stair, rear patio, and detached two car garage with stairs, rooftop deck, and pergola ( occupancy r-5, contruction t
+- new 2019-03-06 1919 N Paulina St [-1672, 371] ***direct developer services*** foundation systems including first floor slab only for proposed 2-story with basement car dealership showroom, with 21-non-required access
+- new 2019-05-07 1919 N Paulina St [-1672, 371] ***direct developer services***proposed 2-story with basement indoor car dealership showroom with 21 non-required accessory parking spaces on the roof and 47 required off
+- down 2017-10-12 2224 N Seeley Ave [-2419, -238] wreck and remove a 2 story masonry multi unit building and a detached frame garage
+- new 2017-10-20 2224 N Seeley Ave [-2419, -238] self-certification review: erect 3 story 3 d.u. (3b construction) with basement, roof top deck, roof top stair enclosure, rear 3 story deck, rear 4 story stair, detached 
+- down 2024-10-08 2338 N Seeley Ave [-2425, -439] wreck and remove a 1 story masonry building
+- new 2025-11-26 2340 N Seeley Ave [-2425, -446] dds 2019 cbc: full building permit for 5 story 56 d.u. building, office at 1st floor, 46 car garage at 1st floor, elevator over-run, one loading berth, rooftop stair encl
+- down 2025-02-06 2348 N Seeley Ave [-2426, -470] wreck and remove a one story masonry non-residential building [2348-2358]
+- down 2017-09-12 1836 N Western Ave [-3110, 552] wreck and remove a 2 story masonry mixed use building
+- down 2020-08-25 1838 N Western Ave [-3111, 545] wreck and remove a 1 story masonry building
+- new 2021-03-29 1838 N Western Ave [-3111, 545] spr 2019 cbc erect 4 story 9 d.u. building (3a construction), 1st floor retail, 9 car and 1-car garage at 1st floor, balcony at 2nd/3rd/4th floors, rooftop deck, rooftop 
+- down 2020-12-03 2000 N Western Ave [-3116, 265] wreck and remove a 1 story masonry drive through structure only
+- down 2025-06-30 2072 N Western Ave [-3121, 33] wreck and remove a 1 story masonry building
+- new 2025-07-03 2072 N Western Ave [-3121, 33] dds 2019 cbc: full building permit for 4 story 9 d.u. building, 1st floor retail, 8 car & 1 car garages at 1st floor, deck at 2nd/3rd/4th story, rooftop deck, rooftop sta
+- new 2019-09-16 2163 N Western Ave [-3102, -184] replacement of existing wood porch with new metalporch same size and location
+- new 2019-07-02 2246 N Western Ave [-3130, -336] new construction of 4 story 3 dwelling units and 1 commercial unit brick and cmu building with roof deck and rear garage.
+- down 2019-02-14 2438 N Western Ave [-3138, -680] wreck and remove a 2 story frame multi unit residence and a detached frame garage
+- new 2019-03-13 2438 N Western Ave [-3138, -680] erect 3-story with basement masonry 3 d.u. building, with roof top stair enclosure and deck (iii-b construction). includes new 3-car iii-b construction garage.
+- down 2017-05-18 2439 N Western Ave [-3114, -681] wreck and remove a 2 story masonry building
+- down 2017-07-14 2722 N Western Ave [-3153, -1230] wreck and remove a 2 story frame multi unit residence and a detached frame garage
+- down 2018-12-04 2900 N Western Ave [-3159, -1556] wreck and remove a 1 story masonry building
+- new 2026-07-01 2900 N Western Ave [-3159, -1556] new foundatin only for new 2 story warehouse and distribution as per plans
+- down 2022-11-16 2924 N Western Ave [-3160, -1627] wreck and remove a 1 story masonry building
+- down 2024-06-27 1810 N Wilmot Ave [-2731, 580] wreck and remove a 1 story masonry residence and a detached frame garage
+- new 2024-07-10 1810 N Wilmot Ave [-2731, 580] self certified 2019 cbc. erect 3 story with basement frame single family residence nfpa 13d sprinklered, with roof top deck , rear metal deck, front concrete stairs, 2 ca
+- new 2021-10-26 1812 N Wilmot Ave [-2735, 576] sc 2019 cbc: erect a 3 story type va frame construction single family residence with basement (with storage room) and a detached 2 car garage with roof deck and access st
+- down 2021-09-20 1814 N Wilmot Ave [-2739, 573] wreck and remove a 2 story masonry multi unit residence (front)
+- down 2021-10-19 1814 N Wilmot Ave [-2739, 573] wreck and remove a 2 story masonry coach house (rear)
+- new 2021-10-26 1816 N Wilmot Ave [-2744, 569] sc 2019 cbc: erect a 3 story type va frame construction single family residence with basement (with storage room) and a detached 2 car garage with roof deck and access st
+- down 2019-04-23 1851 N Wilmot Ave [-2816, 473] wreck and remove a 2 story frame multi unit residence
+- new 2019-04-29 1851 N Wilmot Ave [-2816, 473] self-cert: work is for new construction of two-story single-family w/ basement and two-car one-story garage w/ roof deck and pergola, and stair access from rear open terr
+- new 2018-11-26 1853 N Wilmot Ave [-2821, 469] new 2 story single family residence with basement and rooftop deck. new 2 car frame garage. new rear open wood deck. install 6 feet high wood fence and 4 feet high iron f
+- new 2023-01-23 1924 N Wilmot Ave [-2948, 391] erect a 2 story single family frame residence with a basement, rear metal stair and a roof deck. to include a detached two car frame garage, as per architectural plans
+- down 2020-11-23 1844 N Winchester Ave [-2199, 501] wreck and remove a 1 1/2 story masonry residence
+- new 2021-03-08 1844 N Winchester Ave [-2199, 501] new construction of a 2-story single family home with basement, and a 2-car detached garage with a roof deck
+- down 2021-04-06 2014 N Winchester Ave [-2204, 193] wreck and remove a 1 story masonry residence
+- new 2021-05-18 2014 N Winchester Ave [-2204, 193] self-cert - 2019 cbc -new 2 story sfr with full basement & detached garage per plans - r5 use - type va construction - r5 use.
+- new 2017-08-04 2324 N Winchester Ave [-2201, -462] new three story, nine dwelling unit masonry building with masonry garage and roof deck, trash enclosure. all work as per plans. **certified plans corrections: conditional
+- new 2025-09-08 1734 N Wolcott Ave [-2094, 740] self -cert 2019 cbc: erec 2 story frame va, fully sprinkler 13r system single family with basement and roof deck, roof access,and atached garage with roof deck and pergol
+- down 2025-09-24 1734 N Wolcott Ave [-2094, 740] wreck and remove a 2 story masonry multi unit residence and a detached frame garage
+- down 2025-06-05 1736 N Wolcott Ave [-2094, 734] wreck and remove a 3 story masonry mulit unit residence and a detached frame garage
+- down 2025-07-02 1738 N Wolcott Ave [-2094, 728] wreck and remove a 1 story masonry residence and a detached frame garage
+- new 2025-09-08 1738 N Wolcott Ave [-2094, 728] self -cert 2019 cbc: erec 2 story frame va, fully sprinkler 13r system single family with basement and roof deck, roof access,and atached garage with roof deck and pergol
+- new 2026-10-01 1738 N Wolcott Ave [-2094, 728] self cert 2019 cbc :erect 2 story va single family residence with basement, roof access 198 sqft , 300 sqft roof deck , fully sprinkler 13- d system and attached 2 car ga
+- down 2019-05-29 1755 N Wolcott Ave [-2071, 680] wreck and remove a 2 story masonry multi unit residence and a detached frame garage
+- new 2019-07-19 1755 N Wolcott Ave [-2071, 680] self certification review: erect 2 story single family residence (4a construction) with basement, rooftop deck with trellis, rooftop stair enclosure, detached 5 car garag
+- down 2019-05-29 1757 N Wolcott Ave [-2071, 674] wreck and remove a 1 story masonry residence (rear coach house)
+- down 2019-05-29 1757 N Wolcott Ave [-2071, 674] wreck and remove a 3 story masonry multi unit residence (front)
+- down 2020-09-17 1759 N Wolcott Ave [-2071, 668] wreck and remove a 2 story masonry residence with an attached garage
+- down 2026-09-21 1822 N Wolcott Ave [-2097, 566] complex demolition: wreck and remove a two story masonry residentail building (front)
+- down 2026-09-21 1822 N Wolcott Ave [-2097, 566] complex demolition: wreck and remove a single story masonry residential building (rear coach house)
+- new 2026-12-02 1822 N Wolcott Ave [-2097, 566] self-cert 2019 cbc: full building permit for 2 story single family residence with basement, rear deck at 1st story, rooftop deck, rooftop stair enclosure, detached 2 car 
+- new 2020-12-04 1825 N Wolcott Ave [-2073, 560] a-1 single family dwelling / a-1 single family dwellingself-cert, no change of use, no change of occupancy numbers two car detached garage with roof deck, 1st floor deck,
+- down 2018-10-22 1923 N Wolcott Ave [-2076, 366] wreck and remove a 3 story masonry multi unit residence
+- new 2021-08-30 2032 N Wolcott Ave [-2103, 134] self-cert 2019 cbc: full building permit for 2 story single family residence with basement, detached 2 car garage with rooftop deck, 6' high 59' long wood fence as per pl
+- new 2021-08-30 2034 N Wolcott Ave [-2104, 127] self-cert 2019 cbc: full building permit for 2 story single family residence with basement, rooftop deck, trellis, rooftop stair enclosure, detached 2 car garage with roo
+- down 2021-10-21 2034 N Wolcott Ave [-2104, 127] wreck and remove a 3 story frame multi unit residence and a detached frame garage
+- new 2017-09-18 2035 N Wolcott Ave [-2079, 127] self certification process, erect new 2 story frame single family building with basement with stairway roof top enclosure, type 4a construction, new 2 car detached frame 
+- down 2017-09-28 2035 N Wolcott Ave [-2079, 127] wreck and remove a 2 story masonry multi unit residence and a detached masonry garage
+- new 2021-08-30 2036 N Wolcott Ave [-2104, 121] self-cert 2019 cbc: full building permit for 2 story single family residence with basement, detached 2 car garage with rooftop deck, 6' high 54' long wood fence as per pl
+- down 2021-10-21 2038 N Wolcott Ave [-2104, 115] wreck and remove a 2 story masonry residence and a detached frame garage
+- new 2021-09-22 2040 N Wolcott Ave [-2104, 109] self-cert 2019 cbc: full building permit for 2 story single family residence with basement, rooftop deck, trellis, rooftop stair enclosure, detached 2 car garage with roo
+- down 2025-08-29 1722 N Wood St [-1890, 771] wreck and remove a two story masonry residential building and frame detached garage
+- new 2023-08-17 1724 N Wood St [-1890, 765] sc 2019 cbc: proposed 2 story sfr w/basement, roof deck/enclosure/pergola -rear raised deck, and 2 car garge w/roof deck, per plans. conditional approval per 14a-4-404.13
+- down 2023-08-30 1724 N Wood St [-1890, 765] wreck and remove a 1 story masonry residence and a detached frame garage
+- new 2018-10-29 1725 N Wood St [-1866, 765] new 2 story masonry sfr with basement, rooftop stairway encl., and detached 2 car garage w/ roof deck, pergola, vertical trellis and open stairs
+- down 2019-05-14 1747 N Wood St [-1867, 700] wreck and remove a 2 story masonry multi unit residence
+- new 2026-07-01 1824 N Wood St [-1894, 555] proposed 2 story sfr, rear deck/stairs, and 2 car garage, per plans.
+- down 2026-07-07 1824 N Wood St [-1894, 555] complex demolition: wreck and remove a 2 story frame residence
+- new 2024-11-13 1915 N Wood St [-1873, 386] self certification 2019 cbc: full building permit for new construction of 2-story single family residence with basement, detached 2-car garage and roof deck on main build
+- down 2024-12-31 1915 N Wood St [-1873, 386] wreck and remove a 2 story frame residence and a detached frame garage
+- new 2025-03-12 1915 N Wood St [-1873, 386] self certification 2019 cbc: revision to existing permit 101060669 to add one new bathroom on the 2nd floor with minor layout change and one new bathroom in the basement 
+- down 2023-08-04 1930 N Wood St [-1899, 337] wreck and remove a 1 story masonry residence
+- new 2020-12-22 2335 W Altgeld St [-3049, -703] self-cert - 2019 cbc - revision to permit #100805974: add new 1 1/2 car mas. garage w/ roof deck only to serve the existing single family residence per plans.
+- down 2020-09-10 1800 W Armitage Ave [-1894, 227] wreck and remove a 2 story masonry building
+- down 2025-12-12 1801 W Armitage Ave [-1893, 251] wreck and remove a 1 story frame residence
+- new 2026-01-12 1803 W Armitage Ave [-1900, 251] self cert (2009 cbc): erect a three story, type iiia masonry, two, dwelling, unit building with basement; rear stairs; rear raised deck; private roof deck with roof acces
+- new 2026-04-06 1803 W Armitage Ave [-1900, 251] self -cert 2009 cbc: erect a three story, type va masonry, two, dwelling, unit building with basement, rear stairs, rear raised deck, private roof deck with roof access ,
+- down 2017-12-04 1840 W Armitage Ave [-2022, 230] wreck and remove a 2 story frame multi unit residence
+- new 2017-12-13 1840 W Armitage Ave [-2022, 230] self certification- new construction 3 story masonry 3 dwelling units building with basement, roof top deck and rear steel porch with decks
+- new 2021-02-21 1857 W Armitage Ave [-2077, 256] spr 2019 cbrc - new steel rear 2nd floor balcony in existing three story with basement 4 du building - type 3a construction
+- down 2019-07-24 2020 W Armitage Ave [-2364, 238] wreck and remove a 2 story masonry multi unit residence
+- new 2019-09-19 2020 W Armitage Ave [-2364, 238] self-certification review: erect 4 story 5 d.u. building (3b construction) with basement, rooftop deck, rooftop stair enclosures, detached 5 car garage with roof top deck
+- new 2019-10-15 2041 W Armitage Ave [-2425, 264] self-certification review: erect 3 story 2 d.u. building (3b construction) with basement, rooftop deck, trellis, rooftop stair enclosure, detached 2 car garage (3b constr
+- down 2019-10-16 2041 W Armitage Ave [-2425, 264] wreck and remove a 2 story masonry multi unit residence and a detached frame garage
+- new 2017-06-13 2048 W Armitage Ave [-2450, 241] two story type iii-b construction addition to existing restaurant building as per plans.
+- down 2018-10-09 2227 W Armitage Ave [-2789, 274] wreck and remove a 2 story masonry residence and a detached frame garage
+- new 2019-01-14 2227 W Armitage Ave [-2789, 274] erect 3-story, 2 dwelling units building with basement, rear open porch, rooftop deck and erect 2-car detached (conditional permit subject to field inspections)
+- new 2026-05-13 2229 W Armitage Ave [-2795, 274] proposed 3 story/2 unit residence w/basement and roof deck/enclosure, rear 2 story deck/stairs. 6' wood fence, and 2 car garage w/roof deck, per plans.
+- down 2026-06-02 2229 W Armitage Ave [-2795, 274] wreck and remove a 2 story masonry residence and a detached frame garage
+- new 2021-11-03 2406 W Armitage Ave [-3131, 257] spr 2019 cbc: full building permit for 5 story 20 d.u. building, 1st floor retail, 13 car garage at 1st floor, rooftop deck, rooftop stair enclosures, elevator penthouse,
+- down 2022-01-14 2238 W Belden Ave [-2843, -393] wreck and remove a 2 story masonry residence and a detached frame garage
+- new 2022-02-03 2240 W Belden Ave [-2850, -392] proposed 3 story sfr w/basement, roof deck/pergola, front steps, rear concrete raised patio, 5' front iron/6' side wood fences, and rear 2 car garage w/roof deck, per pla
+- down 2023-02-22 2319 W Belden Ave [-2983, -366] wreck and remove a 2 story masonry residence and a detached frame garage
+- new 2023-05-18 2321 W Belden Ave [-2989, -366] self certification 2019 cbc- new 3 story, v-a, 2 dwelling unit building with basement, roof deck, and new frame 2 car garage with roof deck. r-5 occ. / type v-a. const.
+- new 2025-01-15 2341 W Belden Ave [-3052, -365] sc cbc 2019. erect a 3 story type va frame two dwelling unit residential building with a basement, **no roof deck above third floor**, rear decks and a detached 2 car gar
+- down 2025-02-25 2341 W Belden Ave [-3052, -365] wreck and remove a two story masonry residentila buildin g
+- down 2023-02-15 2343 W Belden Ave [-3058, -365] wreck and remove a 1 story frame residence
+- new 2023-03-23 2343 W Belden Ave [-3058, -365] self certification 2019 cbc - new 3 story, v-a, 2 dwelling units building with basement, roof deck, rear steel deck, and new frame 2 car garage with roof deck
+- down 2017-09-12 2344 W Belden Ave [-3065, -389] wreck and remove a 1 story masonry residence and a detached frame garage (structures previously demolished without permits)
+- down 2021-02-11 2417 W Belden Ave [-3178, -354] wreck and remove a 2 story frame residence and a detached frame garage
+- new 2021-02-17 2419 W Belden Ave [-3184, -353] new 2 story single family residence with a basement. new fencing, new rear patio and a detached 2 car frame garage with rooftop deck. all work as per plans.(conditional p
+- down 2021-05-13 2421 W Belden Ave [-3191, -353] wreck and remove a 2 story frame residence and a detached frame garage
+- new 2021-05-17 2421 W Belden Ave [-3191, -353] spr 2019 cbc. new 2 story single family residence with basement and new detached 2 car frame garage with rooftop deck. new masonry front porch and new rear brick patio, n
+- down 2018-05-17 2425 W Belden Ave [-3204, -353] wreck and remove a 2 story frame multi unit residence and a detached frame garage
+- new 2018-05-25 2425 W Belden Ave [-3204, -353] self certification process, erect new 2 story single family residence with basement type 4a construction, new 2 car detached masonry garage 26' x 20'-8" x 14'-11" with ga
+- new 2025-05-20 2133 W Charleston St [-2612, 16] 2019 cbc sc new construction for a new 2 story w/ basement single family residence with full nfpa 13r sprinkler system as per plans. va construction, r-5 occupancy. wreck
+- down 2021-09-29 2135 W Charleston St [-2618, 16] wreck and remove a 2 story masonry residence and a detached frame garage
+- down 2017-11-27 2138 W Charleston St [-2632, -8] wreck and remove a 1 story frame residence
+- new 2017-12-21 2138 W Charleston St [-2632, -8] self-cert: new 2 story masonry single family residence with basement and detached garage with roof deck. no roof deck on house all as per plans
+- down 2021-08-20 2224 W Charleston St [-2789, -4] wreck and remove a 1 story masonry residence and a detached frame garage
+- new 2022-01-07 2224 W Charleston St [-2789, -4] self-cert - 2019 cbc - new 2 story masonry single family residence with basement and detached garage per plans. r-5 use - type va const.
+- down 2017-05-25 2228 W Charleston St [-2802, -4] wreck and remove a 2 story masonry/frame residence
+- new 2026-11-18 2319 W Charleston St [-2973, 25] ***self cert - 2019 cbc - proposed 2-story frame single familyresidence w/basement and rooftop stair enclosure androoftop deck w/ pergola, new rear raised patio, new fron
+- down 2019-07-03 1500 W Cortland St [-1280, 355] wreck and remove a 1 1/2 and 3 story masonry building
+- new 2017-05-10 1848 W Cortland St [-2047, 433] new construction, two story + basement, wood frame, brick veneer, single family residence. project includes rooftop stairway enclosure, pergola and deck, detached 2 car g
+- down 2017-05-25 1848 W Cortland St [-2047, 433] wreck and remove a 2 story frame residence and a detached frame garage
+- new 2025-04-10 1900 W Cortland St [-2092, 434] self -cert 2019 cbc: erect a two-story frame va single family residence with basement, roof deck , roof access, rear raised deck and detached 2 car garage, existing occup
+- down 2025-05-29 1900 W Cortland St [-2092, 434] wreck and remove a 3 story masonry multi unit residence and a detached frame garage
+- down 2022-10-19 1918 W Cortland St [-2155, 435] wreck and remove a 1 story frame residence and a detachded frame garage
+- new 2023-01-30 1918 W Cortland St [-2155, 435] proposed 2 story sfr w/basement, roof deck/enclosure and pergola, and rear 2 car garage 2/roof deck, per plans. administrative adjustment #22-289 approved 11.25.2022.
+- down 2022-06-24 1939 W Cortland St [-2213, 461] wreck and remove a two story multi-unit masonry building
+- new 2022-05-19 1941 W Cortland St [-2220, 461] self cert 2019 cbc: new 2 story frame sfr w/ bsmt, trash encl., 5' h wd fence & new frame garage w/ roofdeck per plans. (r-5, type va)
+- down 2026-12-16 2026 W Cortland St [-2382, 408] demolition of a 2-story residential occupancy building. 1 residential units. 0 non-residential units. includes demolition of residential private garage. location on lot: 
+- new 2017-05-02 2119 W Cortland St [-2559, 437] self-cert: work is for new construction of two-story sfr with basement, rear open deck and a detached 2-car private garage as per plans. current use: residential/a-1. pro
+- down 2026-08-05 2121 W Cortland St [-2565, 437] wreck and remove a 2 story masonry residence
+- new 2026-06-11 2123 W Cortland St [-2572, 437] self cert 2019 cbc: erect 2 story va frame single family residence with basement , nfpa 13-d fully sprikler , rear raised deck , attached 2 car garage with roof deck ,rea
+- new 2024-06-07 2126 W Cortland St [-2585, 413] proposed rear deck, 6' side wood fence, and rear 2 car garage w/roof deck serving an existing 2 story sfr, per plans. variation #118/119-24-z to reduce the rear setback a
+- down 2017-10-03 2413 W Cortland St [-3147, 483] wreck and remove a 2 story frame multi unit residence and a detached frame garage
+- new 2017-10-20 2413 W Cortland St [-3147, 483] self-certification review: erect 3 story 3 d.u. (3b construction) with basement, roof top deck, trellis, roof top stair enclosure, rear 2 story deck, rear 4 story stair, 
+- down 2026-05-20 2415 W Cortland St [-3154, 483] wreck and remove a 2 story frame multi unit residence and a detached frame garage
+- new 2026-06-24 2415 W Cortland St [-3154, 483] spr 2019 cbc. new 2 story, 2 dwelling units brick & frame residential building with basement, roof access penthouse. new rooftop deck. new front metal stairs, 2nd floor f
+- new 2026-07-07 2415 W Cortland St [-3154, 483] spr 2019 cbc. new 2 story brick & frame 2 car garage w/ 2nd floor coach house as per plans.**certified plans corrections: conditional permit subject to field inspections 
+- new 2018-11-14 2448 W Cortland St [-3256, 460] self-cert: new 2 story frame sfr w/ frame roof deck garage per plans.
+- down 2018-10-17 2450 W Cortland St [-3262, 460] wreck and remove a 2 story frame multi unit residence and a detached frame garage
+- new 2018-11-14 2450 W Cortland St [-3262, 460] self-cert: new 2 story frame sfr w/ frame roof deck garage per plans.
+- down 2018-09-24 1841 W Dickens Ave [-2030, 53] wreck and remove a 2 story frame multi unit residence
+- new 2018-10-09 1841 W Dickens Ave [-2030, 53] (self-cert) erect 2 story single family residence with basement, roof deck and detached two car garage
+- down 2026-04-27 1947 W Dickens Ave [-2249, 58] wreck and remove a 3 story masonry multi unit residence and a detached frame garage
+- down 2023-05-03 1948 W Dickens Ave [-2257, 34] wreck and remove a 2 story frame multi unit residence
+- new 2023-09-11 1948 W Dickens Ave [-2257, 34] new 4 story, 5 unit, 3a masonry building w/ roofdeck w/ pergolas, detached 5 car masonrygarage & 1 tandem parking spot
+- down 2023-05-05 1950 W Dickens Ave [-2264, 34] wreck and remove a 2 story masonry multi unit residence
+- down 2026-01-08 1951 W Dickens Ave [-2263, 58] wreck and remove a 2 story masonry mixed use building and detached masonry garage
+- new 2026-02-09 1951 W Dickens Ave [-2263, 58] self-cert 2019 cbc: full building permit for 4 story 3 d.u. building with basement, rooftop deck, rooftop stair enclosure, 2 car garage at basement, one detached garage, 
+- down 2024-02-28 2036 W Dickens Ave [-2417, 70] wreck and remove a 1 story masonry residence and a detached oversized masonry garage
+- new 2023-12-22 2042 W Dickens Ave [-2436, 71] self cert 2019 cbc : erect a 2 story frame va single family residence with basement, rear raised deck , with rear balcony second fl and attached 2 car garage with roof de
+- down 2023-11-07 2044 W Dickens Ave [-2442, 71] wreck and remove a 2 story masonry residence and a detached frame garage
+- new 2024-10-07 2127 W Dickens Ave [-2591, 99] self certification- new 2-story, v-a construction type, single family residence with basement, roof deck and 2-car frame garage with roof deck.conditional approval per 14
+- down 2024-10-24 2127 W Dickens Ave [-2591, 99] wreck and remove a 2 story masonry multi unit residence (front only)
+- down 2024-10-24 2127 W Dickens Ave [-2591, 99] wreck and remove a 2 story frame/masonry coach house (rear only)
+- down 2022-09-28 2140 W Dickens Ave [-2636, 76] wreck and remove a 1 1/2 story masonry residence
+- new 2023-04-26 2140 W Dickens Ave [-2636, 76] sc 2019 cbc: proposed 2 story sfr w/basement, rear deck, 5' front iron/6' side wood fences, and rear 3 car garage w/roof deck and trellis/pergola, per plans. r-5/ v-a - s
+- down 2022-10-21 2214 W Dickens Ave [-2756, 79] wreck and remove a 2 story frame multi unit residence and a detached frame garage
+- new 2022-11-08 2214 W Dickens Ave [-2756, 79] self certification cbc 2019 - new 2 story, v-a, single family residence r-5 with basement, roof deck, and new masonry 2 car garage with roof deck.
+- down 2017-04-12 2314 W Dickens Ave [-2959, 84] wreck and remove a 1 story masonry residence and detached frame garage
+- new 2017-04-24 2314 W Dickens Ave [-2959, 84] self certification- new construction 2 story with basement frame building, single family residence with roof deck, rear metal deck and frame garage per plans.
+- down 2019-10-10 2338 W Dickens Ave [-3034, 86] wreck and remove a 2 story masonry multi unit residence only
+- new 2019-10-18 2338 W Dickens Ave [-3034, 86] erect a 3 story , iiib masonry 3 du residential building with basement, rooftop stairway encl., rear open porch and 3 parking stalls on slab per plans
+- new 2018-10-02 2345 W Dickens Ave [-3053, 111] construction of new 2-story, masonry single family residence (a1 occupancy) on a vacant.lot as per plans**certified corrections- - subject to field inspections & audit **
+- new 2017-11-18 2328 W Diversey Ave [-3039, -1366] self-certification review: erect 2 story single family residence (4a construction) with basement, roof top deck, roof top stair enclosure, rear deck at 1st floor, detache
+- down 2017-11-15 2330 W Diversey Ave [-3045, -1366] wreck and remove a 1 story frame residence and a detached frame garage
+- new 2017-11-18 2330 W Diversey Ave [-3045, -1366] self-certification review: erect 2 story single family residence (4a construction) with basement, roof top deck, roof top stair enclosure, rear deck at 1st floor, detache
+- down 2021-05-21 1875 W Fullerton Ave [-2096, -550] wreck and remove a 2 story masonry building
+- down 2021-05-21 1885 W Fullerton Ave [-2133, -549] wreck and remove a 2 story masonry building
+- new 2025-05-21 1885 W Fullerton Ave [-2131, -549] spr cbc 2019 foundation only permit (no mep work under this permit.). all other work covered under a separate new construction permit for a proposed 4 story medical offic
+- new 2025-07-01 1885 W Fullerton Ave [-2131, -549] spr 2019 cbc: erect new four story medical service use office building with enclosed garage to include 6' masonry trash enclosure. work to include structural, mechanical,
+- new 2019-12-26 1900 W Fullerton Ave [-2150, -574] b3-2 foundation only in conjunction with permit #100818190 for proposed chick-fil-a restaurant
+- down 2022-08-26 1905 W Fullerton Ave [-2161, -549] wreck and remove a 1 story masonry residence
+- new 2020-07-27 1910 W Fullerton Ave [-2182, -573] self-cert: construction of a new 1 story restaurant building. foundation permit #100856217. structural peer review included. proposed use: restaurant
+- new 2019-08-21 1942 W Fullerton Ave [-2275, -571] construction of new core and shell multi-tenant building. address range: 1946, 1942, 1938 w fullerton. chicago, il 60647. civil engineering work to be separate review. re
+- down 2020-03-04 2011 W Fullerton Ave [-2354, -546] wreck and remove a 1 story masonry building
+- new 2018-08-07 2100 W Fullerton Ave [-2533, -567] currently rooftop 3 sled mounts for sprint will mount 2 new antennas per sled. building is used for storage.
+- down 2017-11-09 2108 W Fullerton Ave [-2559, -567] wreck and remove a 2 story commercial building & removal of parking lot: former alphappelli ltd & newberger brothers.
+- down 2019-11-26 2320 W Fullerton Ave [-2991, -559] wreck and remove a 1 story masonry building(slab to remain)
+- down 2019-12-31 2327 W Fullerton Ave [-3009, -535] wreck and remove a 1 story masonry building
+- new 2023-03-30 2329 W Fullerton Ave [-3018, -534] self-cert 2019 cbc: full building permit for 3 story 4 d.u. building with basement, rooftop deck, rooftop stair enclosures, detached 5 car garage with roof top deck, rear
+- down 2020-06-16 2334 W Fullerton Ave [-3035, -558] wreck & remove 1 story brick factory building
+- new 2020-01-31 2423 W Fullerton Ave [-3199, -532] erect 4 story 21 d.u. building (3b construction), 1st floor retail, 21 car garage at 1st floor, rooftop deck, rooftop stair enclosures as per plan.**certified corrections
+- down 2019-10-02 2020 W Homer St [-2364, 324] wreck and remove a 2 story masonry multi unit residence and a detached frame garage
+- new 2019-10-29 2020 W Homer St [-2364, 324] new 2-story single family residence with basement, new rear 2-car garage with roof top deck and rear raised patio.
+- new 2024-05-22 2367 W Logan Blvd [-3071, -1000] permit expires on 07/22/2024 erection starts: 5/23/2024, erection ends: 10/15/2024. - spr 2019 cbc 1a type building. installing a temporary museum display and an inflatab
+- new 2025-07-02 2367 W Logan Blvd [-3071, -1000] permit expires on 09/02/2025 erection starts: 6/23/2025, erection ends: 10/15/2025. erection starts: 7/01/2025, erection ends: 10/15/2025. erection starts: 6/23/2025, ere
+- new 2025-11-12 2367 W Logan Blvd [-3071, -1000] permit expires on 01/12/2026 erection starts: 11/1/2025, erection ends: 5/1/2026. erection starts: 11/1/2025, erection ends: 5/1/2026. spr 2019 cbc 1a type building. inst
+- new 2017-07-20 2136 W Lyndale St [-2630, -312] erect 3 story 4 du building with basement (3b construction), front deck & rear deck with stair at 1st/2nd/3rd floors, maintenance access stair, detached 5 car garage with
+- down 2017-08-11 2136 W Lyndale St [-2630, -312] wreck and remove a 1 story frame residence and a detached frame garage
+- down 2017-08-11 2138 W Lyndale St [-2637, -312] wreck and remove a 1 story masonry residence and a detached frame garage
+- down 2025-02-21 2246 W Lyndale St [-2860, -308] wreck and remove a 2 story frame residence and a detached frame garage
+- new 2025-03-04 2246 W Lyndale St [-2860, -308] sc cbc 2019. erect a 3 story 2 dwelling unit type va frame building with a basement, rear decks and a detached 2 car garage with a 6'-0" privacy fence, as per plans. r5 o
+- down 2021-05-25 2334 W Lyndale St [-3035, -305] wreck and remove a 3 story masonry multi unit residence
+- new 2021-06-10 2334 W Lyndale St [-3035, -305] erect a 3 story 3b masonry 3 unit apartment building with basement,as per plans.
+- down 2018-05-29 2337 W Lyndale St [-3038, -281] wreck and remove a 2 story frame residence and a detached frame garage
+- new 2018-06-14 2337 W Lyndale St [-3038, -281] self-certification review: erect 3 story 2 d.u. building (3b constriction) with basement, rooftop deck, rooftop stair enclosure, detached 2 car garage (3b construction) w
+- new 2020-08-31 2416 W Lyndale St [-3176, -287] self-certification review: erect 3 story 4 d.u. building (3b construction) with basement, rooftop deck, rooftop stair enclosure, detached 4 car garage (3b construction) w
+- down 2020-06-30 2418 W Lyndale St [-3183, -287] wreck and remove a 3 story masonry mixed use building and a detached frame garage
+- new 2018-05-18 2422 W Lyndale St [-3196, -287] self-certification review: erect 3 story 4 d.u. building (3b construction) with basement, rooftop deck, rooftop stair enclosure, rear/front terrace at 1st floor, rear/fro
+- down 2018-04-16 2424 W Lyndale St [-3202, -286] wreck and remove a 3 story masonry mixed use building
+- new 2020-08-06 2110 W Mclean Ave [-2540, 158] proposed of 2 story sfr w/basement, back yard open deck, 6' eood and 4' iron fences, and 2-car garage w/ roof deck and pergola. (conditional permit subject to field inspe
+- down 2020-02-25 2114 W Mclean Ave [-2553, 158] wreck and remove a 1 1/2 story masonry residence
+- new 2020-04-09 2114 W Mclean Ave [-2553, 158] self-cert: work is for new construction of two-story single-family w/ basement, back yard open deck, and 2-car garage w/ roof deck and pergola per plans. current use: res
+- down 2018-04-16 2122 W Mclean Ave [-2577, 159] wreck and remove a 2 story masonry multi unit residence and a detached frame garage
+- new 2018-05-01 2122 W Mclean Ave [-2577, 159] self-cert: work is for new construction of two-story single-family w/ 2-car garage with roof deck and pergola. current use: residential/a-1. proposed use: residential/a-1
+- new 2018-04-09 2129 W Mclean Ave [-2595, 184] the construction of a new 2-story single family residence over the existing foundation. footprint and area to be consistent with the original residence depicted on the or
+- new 2021-09-14 2230 W Mclean Ave [-2804, 165] replace (3) nnh4-65b-r6 antennas w/ (3) air6449 n77d antennas on pos. 2.remove (3) qs66512-3 antennas on pos.1install (3) cbc78t-ds-43 diplexer on pos. 4.(1) existing alp
+- new 2021-06-16 2345 W Mclean Ave [-3051, 196] self cert 2019 cbc: erect new 2 story, v-a, sfr w/ basement r5 use and detached 1 story, iii-a, 2 car garage w/ roof deck as per plans
+- new 2021-06-16 2347 W Mclean Ave [-3057, 196] self cert 2019 cbc: erect new 2 story, v-a, sfr w/ basement and detached 1 story, iii-a, 2 car garage w/ roof deck as per plans
+- down 2019-11-04 2417 W Mclean Ave [-3166, 169] wreck and remove a 2 story masonry multi unit residence
+- new 2019-11-15 2417 W Mclean Ave [-3166, 169] self-certification review: erect 3 story 3 d.u. building (3b construction) with basement, rooftop deck, rooftop stair enclosure, detached 3 car garage (3b construction)
+- new 2018-12-19 2205 W Medill Ave [-2738, -454] self-certification: erect 3 story 7 d.u. building (3b construction) with basement, rooftop deck, rooftop stair enclosure, detached 5 car & 2 car garages (3b construction)
+- down 2019-07-24 2240 W Medill Ave [-2852, -477] wreck and remove a 1 story masonry residence and a detached frame garage
+- new 2019-08-14 2240 W Medill Ave [-2852, -477] self-certification review: erect 3 story 3 d.u. building (3b construction) with basement, rooftop deck with trellis, rooftop stair enclosure, detached 3 car garage (3b co
+- down 2021-05-11 2342 W Medill Ave [-3060, -473] wreck and remove a 1 story frame residence and a detached frame garage
+- new 2021-05-04 2344 W Medill Ave [-3067, -473] erect a 2 story frame, w/hardie bd. & fiber cement panel facade, type v-a constr, occupancy class r-5, sfr w/bsmt per plans, w/1 story open metal rear deck w/composite de
+- down 2017-04-27 2141 W Moffat St [-2627, 523] wreck and remove a 1 story masonry residence and a detached frame garage
+- new 2017-06-21 2141 W Moffat St [-2627, 523] new single family home 2 story w/ basement
+- down 2017-10-17 2147 W Moffat St [-2645, 524] wreck and remove a 2 story masonry multi unit residence and a detached frame garage
+- new 2018-01-02 2147 W Moffat St [-2645, 524] self-cert: new 2 story frame sfr with basement and detached garage with roof deck per plans.
+- new 2019-07-03 2344 W Moffat St [-3038, 573] erect new 2 story frame single family residence with basement with new detached 2-car garage with roof deck.
+- new 2019-05-02 2404 W Moffat St [-3121, 559] erect 4 story 7 d.u. building (3b construction) with basement, 1st floor commercial, decks at 2nd/3rd/4th floors, roof top deck, roof top stair enclosures, 5 car garage a
+- down 2018-02-23 2430 W Moffat St [-3202, 560] wreck and remove a 2 story frame multi unit residence and a detached frame garage
+- new 2018-05-11 2430 W Moffat St [-3202, 560] erect new 3 unit residential building. erect 3 story steel porch. erect 5 feet high wrought iron fence. **certified plan corrections project - conditional permit: subject
+- new 2017-10-20 2446 W Moffat St [-3253, 560] self-cert: erect a new custom frame two story single family residence with basement and detached frame three car garage with roof deck as per plans
+- new 2019-03-28 2447 W Moffat St [-3252, 585] erect a 2 story ,iva frame single family residence with basement and detached 2 car garage with roof deck per plans
+- down 2019-04-16 2447 W Moffat St [-3252, 585] wreck and remove a 1 story frame residence and a detached frame garage
+- new 2017-10-20 2448 W Moffat St [-3259, 560] self-cert: erect a new custom frame two story single family residence with basement, rear yard deck at first floor and detached frame three car garage with roof deck as p
+- new 2017-10-20 2450 W Moffat St [-3265, 560] selfcert: erect a new custom two story single family residence with basement and detached frame three car garage with roof deck as per plans
+- new 2019-05-22 2313 W Montana St [-2976, -620] self-certification review: rear 2 story addition (3b construction) with basement & renovation to a single family residence, attached 2 car garage (3b construction) with r
+- new 2019-05-01 2315 W Montana St [-2982, -620] self-certification review: erect 2 story single family residence (3b construction) with basement, rooftop deck, roof top stair enclosure, attached 2 car garage (3b constr
+- new 2020-06-03 2331 W Montana St [-3030, -619] **self-cert**new two story single family frame building with roof top stairway enclosure, deck and basement, front open metal porch, new two-car detached frame garage w/ 
+- down 2020-06-29 2125 W Shakespeare Ave [-2590, -71] wreck and remove a 2 story masonry multi unit residence
+- new 2020-07-24 2125 W Shakespeare Ave [-2590, -71] self-cert - erect a 2 story iva frame single family residence with basement and detached 2 car garage with roof deck, as per plans.
+- down 2025-03-10 2212 W Shakespeare Ave [-2757, -90] wreck and remove a two story frame residential building
+- new 2025-12-19 2212 W Shakespeare Ave [-2757, -90] self certification- 2019 cbc. new 2 story single family residence with full basement and private 2 car garage w/ roof deck & walkway connection between principal building
+- new 2017-04-28 2234 W Shakespeare Ave [-2818, -88] erect 2 story with basement single family residence (4a construction), roof top deck, roof top stair enclosure, rear deck at 1st floor, detached 2 car garage (4a construc
+- down 2017-05-03 2234 W Shakespeare Ave [-2818, -88] wreck and remove a 2 story masonry multi unit residence
+- new 2017-04-13 2236 W Shakespeare Ave [-2825, -88] erect 2 story with basement single family residence (4a construction), roof top deck, roof top stair enclosure, rear deck at 1st floor, detached 2 car garage (4a construc
+- new 2020-07-28 2338 W Shakespeare Ave [-3037, -82] self-cert - erect new 2 story, iv-a, single family residence w/basement and 1 story, iii-b detached garage w/roof deck as per plans
+- new 2020-04-02 2339 W Shakespeare Ave [-3042, -57] self certification process, erect new 2 story frame single family building with basement with rooftop stair enclosure, type 4a construction, new 1 story frame 2 car attac
+- down 2020-03-30 2341 W Shakespeare Ave [-3049, -57] wreck and remove 3 story multi unit masonry building
+- new 2020-04-07 2341 W Shakespeare Ave [-3049, -57] self certification process, erect new 2 story frame single family building with basement, rooftop stair enclosure, type 4a construction, new 1 story frame 2 car attached 
+- new 2021-12-02 2342 W Shakespeare Ave [-3051, -82] new single family three story residence with roof deck with new frame detached two car garage.
+- new 2020-03-25 1701 W Webster Ave [-1716, -156] *direct developer services* new construction for a 7 story residential building. 1st floor garage with 68 parking spaces as per plans. pd #1420. [see revision permits #10
+- down 2019-08-29 1717 W Webster Ave [-1770, -155] wreck and remove a 1 story masonry building
+- new 2017-08-24 2008 W Webster Ave [-2334, -167] new construction 5,606 sq.ft. 3 story w/basement mixed use development with 2 residential units, office space, and trash enclosure. **certified plan corrections project -
+- down 2018-10-01 2016 W Webster Ave [-2360, -166] wreck and remove a 2 story frame residence and a detached frame garage
+- new 2020-03-12 2016 W Webster Ave [-2360, -166] self certification review: erect 4 story 3 d.u. building (3b construction) with basement, rooftop deck, rooftop stair enclosure and erect rear detached 3-car private gara
+- down 2022-03-03 2018 W Webster Ave [-2367, -166] wreck and remove a 2 story masonry multi unit residence and a detached frame garage
+- down 2022-03-03 2020 W Webster Ave [-2373, -165] wreck and remove a 2 story masonry residence in front
+- down 2022-03-03 2020 W Webster Ave [-2373, -165] wreck and remove a 2 story frame residence in rear
+- new 2023-09-19 2020 W Webster Ave [-2373, -165] self-cert 2019 cbc: full building permit for 4 story 6 d.u. building with basement, front balcony at 1st/2nd/3rd story, rooftop deck, rooftop stair enclosures, detached 5
+
+## Garages
+
+- new 2021-11-02 2232 N Leavitt St [-2723, -256] new single family residential building w/ new wood fence w/ 3 car garage and roof deck access
+- new 2023-09-20 2323 N Lister Ave [-2193, -351] new 3-unit residential building of type r-5 occupancy and type 5a construction with rooftop decks and with new detached masonry 3-car garage. 2019 chicago building code.
+- new 2018-06-12 2068 N Oakley Ave [-2918, 43] construct roof deck over masonry garage iii-b construct metal stair to access roof deck above garage
+- down 2018-01-03 2109 N Western Ave [-3098, -16] wreck and remove a detached garage in rear. demolition may not occur before 1/12/18
+- new 2018-02-08 2443 N Western Ave [-3114, -693] erect 34 d.u. building (3b construction) with 1st floor commercial, toof top deck, interior 34 car garage as per plan.**certified corrections- - subject to field inspecti
+- new 2021-09-17 1957 N Wilmot Ave [-3006, 309] remove existing garage, erect new garage with rooftop deck above.
+- new 2017-10-18 2344 W Belden Ave [-3065, -389] self certification review: erect 2 d.u. building (3b construction) with roof top deck, detached 2 car garage (3b construction) as per plan. conditional permit subject to 
+- new 2021-06-21 2135 W Cortland St [-2609, 438] removal of existing wood frame garage. construction of new iii-b masonry garage with rooftop deck, non-combustible stair, and shared party wall on interior lot line per p
+- new 2021-06-03 2137 W Cortland St [-2616, 439] self-cert- removal of wood frame garage, construction of new iii-b masonry garage with rooftop deck, non-combustible stair, and shared party walls on interior lot lines a
+- new 2021-06-09 2139 W Cortland St [-2622, 439] removal of existing wood frame garage. construction of new iii-b masonry garage with rooftop deck, non-combustible stair, and shared party walls on interior lot lines per
+- new 2021-06-09 2141 W Cortland St [-2628, 439] removal of existing wood frame garage. construction of new iii-b masonry garage with rooftop deck, non-combustible stair, and shared party walls on interior lot lines per
+- new 2021-06-24 2117 W Dickens Ave [-2560, 99] new construction (type 3a) garage with roof deck, new rear deck, and new front entry stair with canopy per plans
+- new 2021-07-23 2338 W Dickens Ave [-3034, 86] erect a detached 3 car garage with roof deck and an open access stair, for the exist. 3 du residential bldg. as per plans. **certified plans corrections: conditional perm
+- new 2020-09-04 2228 W Homer St [-2794, 335] self-cert - construct new detached 2-car concrete block garage per plans.
+- new 2018-03-20 2119 W Mclean Ave [-2564, 183] revision to permit #100640552 to add roof deck over garage (garage w/out roof deck was included in previous permit). no revision to electrical. current use: residential/a
+- new 2018-11-07 2140 W Moffat St [-2627, 499] new 2 car garage 21 x 24 x 13'-8" hgt top of ( parapet wall) above grade, with a roof top deck. remove 2nd floor deck and staircase from sfr as per plans. garage size 21'
+- down 2019-03-05 2313 W Montana St [-2973, -620] wreck and remove a detached 3 car masonry garage. no other work on this permit
+- new 2022-07-11 2339 W Shakespeare Ave [-3042, -57] replace existing decking and add pergola, trellis, and planters to existing attached 2-car masonry garage roof deck. replace existing decking, add new pergola, trellis, a

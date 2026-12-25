@@ -1,0 +1,280 @@
+# Building permits since the laser survey: wrigleyville
+
+x east, z south, metres (the point of the address, up to 30 m off). `down` torn down, `new` built or being built; a permit is not yet a building. Garages at the end.
+
+## Buildings
+
+- down 2020-06-19 3440 N Broadway [366, -2701] wreck and remove a 2 story masonry parking garage
+- down 2019-12-04 3460 N Broadway [341, -2758] wreck & remove 1 story steel/cmu building. work may not commence before 12/12/19
+- new 2020-09-11 3478 N Broadway [313, -2817] direct developer services: foundation and caissons only: new construction of a 7-story+ roof amenity bldg. with 198 d.u.'s and commercial on grade level as per plans.
+- new 2020-10-01 3478 N Broadway [313, -2817] direct developer services: superstructure only: new construction of a 7-story+ roof amenity post tensioned concrete mixed use residential bldg with interior atrium. found
+- new 2020-12-16 3478 N Broadway [313, -2817] direct developer services: phase iii-full building: new 7-story + roof top amenity post tensioned concrete mixed use residential bldg with interior atrium. ground flr inc
+- new 2021-10-28 3660 N Broadway [131, -3219] permit expires on 12/28/2021 erection starts: 10/31/2021, erection ends: 10/31/2021. self cert. 2021 n halsted halloween parade stage. 1-24x20 sl-100 mobile stage with wi
+- new 2021-10-29 3475 N Clark St [-409, -2826] permit expires on 12/29/2021 erection starts: 10/25/2021, erection ends: 4/20/2022. self cert. 1- 30'x50' seasonal dining tent for diver at the park restaurant in the cou
+- new 2017-10-17 3505 N Clark St [-450, -2894] permit expires on 12/17/2017 erection starts: 10/16/2017, erection ends: 12/16/2017. self-cert. dueces and diamond club reinstatement. same tent as 2016 permit 100672840.
+- new 2020-02-06 3505 N Clark St [-450, -2894] permit expires on 04/06/2020 erection starts: 2/7/2020, erection ends: 4/7/2020. self-cert. acar req'd. dueces and the diamond club reinstatement. same tent as 2016 permi
+- new 2020-11-02 3505 N Clark St [-450, -2894] permit expires on 01/02/2021 erection starts: 10/30/2020, erection ends: 1/30/2021. self cert. deuces and the diamond - dining tent. 1-30x80 tent. partytime-hdo operation
+- new 2022-02-03 3505 N Clark St [-450, -2894] permit expires on 04/03/2022 erection starts: 2/4/2022, erection ends: 6/2/2022. self cert. 1-30' x 80' dining tent for the deuces and the diamond club in their courtyard
+- new 2022-09-30 3505 N Clark St [-450, -2894] permit expires on 11/30/2022 erection starts: 10/2/2022, erection ends: 03/31/2023. self cert. reinstatement of permit 100897813- same 1-30 x 80 dining tent for the deuce
+- new 2023-09-14 3505 N Clark St [-450, -2894] permit expires on 11/14/2023 erection starts: 9/12/2023, erection ends: 3/10/2024. deuce's bar 2023tent- self-cert- 180 day event 9/12/2023-3/10/2024 erect one (1) 30x76 
+- new 2024-09-10 3505 N Clark St [-450, -2894] permit expires on 11/10/2024 erection starts: 9/24/2024, erection ends: 3/24/2025. deuce's bar 2024tent- reinstate 101031162- 180 day event 9/24/2024 -3/24/2025erect one 
+- new 2026-03-13 3505 N Clark St [-450, -2894] permit expires on 05/13/2026 erection starts: 3/30/2026, erection ends: 9/28/2026. self cert. cbc 2019 - 1-30ft x 80ft dining tent for the stolen saddle bar & restaurant 
+- new 2026-01-21 3519 N Clark St [-465, -2919] dds 2019 cbrc: first time tenant buildout to existing 1st floor retail space for new restaurant. new partitions, electric, ventilation and plumbing work as per plans. (oc
+- new 2017-12-04 3626 N Clark St [-598, -3095] self-cert: interior tenant build-out on first floor. build-out includes: new interior finishes, kitchen equipment, new mechanical, electrical, and plumbing work, new toil
+- new 2017-08-03 3630 N Clark St [-605, -3106] ***direct developer services**full building permit for a seven story 179 guest room hotel with 74 parking spaces with ground floor commercial; foundation permit issued un
+- new 2017-10-11 3630 N Clark St [-605, -3106] ***direct developer services*** hotel lobby and entry build-out as per plans
+- new 2017-11-09 3632 N Clark St [-609, -3112] interior tenant build-out on first/ second floor space at multi-tenant hotel. build-out includes: new interior finishes,stair platform, kitchen equipment, new mechanical,
+- new 2018-09-17 3635 N Clark St [-586, -3121] permit expires on 11/17/2018 erection starts: 9/16/2018, erection ends: 9/18/2018. tent- urban land 1 day event 9/17/18erect two (2) ganged tents, one (1) 66'x50' (20mx15
+- new 2024-12-09 3635 N Clark St [-586, -3121] permit expires on 02/09/2025 erection starts: 12/30/2024, erection ends: 01/02/2025. wrigley field - gallagher way - winter classictent- one day event 12/31/2024erect one
+- new 2026-04-10 3635 N Clark St [-586, -3121] permit expires on 06/10/2026 erection starts: 4/13/2026, erection ends: 4/15/2026. self cert. cbc 2019. 30ft x 30ft tent for the fifa world cup trophy tour on april 14 an
+- new 2019-08-12 3637 N Clark St [-589, -3127] permit expires on 10/12/2019 erection starts: 8/16/2019, erection ends: 8/18/2019. 1060 block party stage at gallagher way-cubs. 1-24x20 mobile stage with wings. hickory 
+- new 2019-11-19 3637 N Clark St [-589, -3127] permit expires on 01/19/2020 erection starts: 11/11/2019, erection ends: 1/3/2020. self cert. christkindlmarket 2019 tent at wrigleyville . 1-20x50. german american event
+- new 2021-10-07 3637 N Clark St [-589, -3127] permit expires on 12/07/2021 erection starts: 10/7/2021, erection ends: 10/8/2021. self cert. mobile stage for gallagher way concert near wrigley field. 1-40'x40' sl320 m
+- new 2022-07-14 3637 N Clark St [-589, -3127] permit expires on 09/14/2022 erection starts: 7/29/2022, erection ends: 7/30/2022. self cert. reinstatement of permit 100942941 - same mobile stage for gallagher way conc
+- new 2022-10-11 3637 N Clark St [-589, -3127] permit expires on 12/11/2022 erection starts: 10/24/2022, erection ends: 01/03/2023. self cert. christkindlmarket 2022 tents at wrigley gallagher way. 2 - 20x50 tents. ge
+- new 2023-04-28 3637 N Clark St [-589, -3127] permit expires on 06/28/2023 erection starts: 5/12/2023, erection ends: 5/13/2023. self cert. mobile stage for gallagher way concert next to wrigley field. 32x24 sl260 mo
+- new 2023-08-03 3637 N Clark St [-589, -3127] permit expires on 10/03/2023 erection starts: 8/7/2023, erection ends: 8/8/2023. self cert. mobile stage for growing hope gallagher way concert next to wrigley field. 1- 
+- new 2023-10-12 3637 N Clark St [-589, -3127] permit expires on 12/12/2023 permit expires on 12/11/2023 erection starts: 10/23/2023, erection ends: 1/3/2024. self cert. christkindlmarket 2023 tents at wrigleyville ga
+- new 2024-07-25 3637 N Clark St [-589, -3127] permit expires on 09/25/2024 erection starts: 8/8/2024, erection ends: 8/11/2024. cdc2019 - mobile stage for the 2024 budweiser series at gallagher way next to wrigley fi
+- new 2024-09-10 3637 N Clark St [-589, -3127] permit expires on 11/10/2024 erection starts: 9/24/2024, erection ends: 9/25/2024. cbc2019 - mobile stage for the september 2024 growing hope event at gallagher way next 
+- new 2025-05-05 3637 N Clark St [-589, -3127] permit expires on 07/05/2025 erection starts: 5/23/2025, erection ends: 5/24/2025. cdc2019 - mobile stage for the 2025 budweiser series at gallagher way next to wrigley f
+- new 2025-08-22 3637 N Clark St [-589, -3127] permit expires on 10/22/2025 erection starts: 9/6/2025, erection ends: 9/7/2025. cdc2019 - sl100 mobile stage for the 2025 growing hope event at gallagher way next to wri
+- new 2025-10-17 3637 N Clark St [-589, -3127] permit expires on 12/17/2025 erection starts: 10/31/2025, erection ends: 1/15/2026. self certification 2019 cbc. 1-20x50 tent for the 2025 christkindlmarket wrigleyville 
+- new 2026-04-23 3637 N Clark St [-589, -3127] permit expires on 06/23/2026 erection starts: 5/16/2026, erection ends: 5/17/2026. self cert - cdc2019 - mobile stage for the 2026 budweiser series at gallagher way next 
+- new 2026-05-13 3637 N Clark St [-589, -3127] permit expires on 07/13/2026 erection starts: 5/16/2026, erection ends: 5/17/2026. self cert - cdc2019 - mobile stage for the 2026 budweiser series at gallagher way next 
+- new 2026-05-27 3637 N Clark St [-589, -3127] permit expires on 07/27/2026 erection starts: 6/12/2026, erection ends: 6/14/2026. self cert - cdc2019 - mobile stage for the 2026 budweiser series at gallagher way next 
+- new 2026-06-02 3637 N Clark St [-589, -3127] permit expires on 07/27/2026 erection starts: 5/28/2026, erection ends: 6/1/2026. self cert. cbc 2019 - bricks and ivy charity event tent on june 1, 2026 at gallagher way
+- new 2026-06-25 3637 N Clark St [-589, -3127] permit expires on 08/24/2026 erection starts: 6/25/2026, erection ends: 6/27/2026. self cert - cdc2019 - mobile stage for the 2026 guster budweiser series at gallagher wa
+- new 2026-07-30 3637 N Clark St [-589, -3127] permit expires on 09/30/2026 erection starts: 8/7/2026, erection ends: 8/8/2026. self cert - cdc2019 - reinstatement of 2026 permit 101083728 for the 2026 budweiser serie
+- new 2026-08-19 3637 N Clark St [-589, -3127] permit expires on 10/19/2026 erection starts: 9/3/2026, erection ends: 9/6/2026. self cert - cdc2019 - mobile stage for the 2026 budweiser series - hippo campus at gallag
+- new 2026-09-02 3637 N Clark St [-589, -3127] permit expires on 11/02/2026 erection starts: 9/16/2026, erection ends: 9/17/2026. self cert - cdc2019 - sl100 mobile stage for the 2026 growing hope event at gallagher w
+- new 2026-10-14 3637 N Clark St [-589, -3127] permit expires on 12/14/2026 erection starts: 10/30/2026, erection ends: 01/15/2027. self certification - reinst of 2025 permit 101075446 for the same 1-20x50 tent for th
+- new 2019-05-03 3650 N Clark St [-639, -3162] permit expires on 07/03/2019 erection starts: 5/3/2019, erection ends: 5/4/2019. e erect temporary structure for marketing purposes and climbing wall.
+- new 2024-02-26 3658 N Clark St [-653, -3186] permit expires on 04/26/2024 erection starts: 3/15/2024, erection ends: 3/18/2024. bash creates tent 1 day event 3/16/2024 erect one (1) 20x100 pole tent . erect 3/15/202
+- new 2025-03-12 3658 N Clark St [-653, -3186] permit expires on 05/12/2025 erection starts: 3/13/2025, erection ends: 3/18/2025. erection starts: 3/13/2025, erection ends: 3/18/2025. rizzo's bar and inn- st. patrick¿
+- new 2026-08-28 3768 N Clark St [-789, -3411] sc 2019 cbc erect a 4 story, five dwelling unit type iiia masonry building with a basement, enclosed rear and front stairs and front decks at 1st, 2nd, 3rd floors and a r
+- down 2026-11-05 3768 N Clark St [-789, -3411] complex demolition: wreck and remove a 1 story masonry building
+- down 2026-11-04 3772 N Clark St [-796, -3423] complex demolition: wreck and remove a 2 story masonry multi unit residence
+- down 2025-01-24 3837 N Clark St [-844, -3552] wreck and remove a 2 story masonry multi unit residence
+- down 2019-08-09 3839 N Clark St [-847, -3557] wreck and remove a 2 story masonry multi unit residence and a detached frame garage
+- new 2020-01-27 3839 N Clark St [-847, -3557] erect a five story masonry building containing nine residential units with balconies, a parking garage on the ground floor and a gymnasium to be used by the tenants on th
+- down 2026-12-12 3719 N Clifton Ave [-612, -3287] demolition of a 2-story residential occupancy building. 2 residential units. 0 non-residential units. location on lot: front. (complex demolition.)
+- down 2025-02-13 3739 N Clifton Ave [-613, -3348] wreck and remove a 2 story frame multi unit residence
+- new 2025-05-27 3739 N Clifton Ave [-613, -3348] self cert 2019 cbc: full building permit for new 3-story with basement, 3 dwelling unit apartment frame building with front steel stairs and rear steel porch with stairs,
+- new 2020-02-20 3740 N Clifton Ave [-638, -3354] erect 3 story, 3 unit ,iiib masonry aparment building with basement ,private roof deck and detached 3 car garage per plans
+- down 2020-03-12 3742 N Clifton Ave [-638, -3360] wreck and remove a 3 story masonry multi unit residence
+- new 2019-04-22 3747 N Clifton Ave [-614, -3373] erect a 3 story , iiib masonry 3 unit aparment building ,with roof deck and detached 3 car garage per plan
+- down 2019-05-14 3747 N Clifton Ave [-614, -3373] wreck and remove a 1 1/2 story frame residence and a detached frame garage
+- down 2019-10-08 3343 N Halsted St [65, -2562] wreck and remove a 1 story brick commercial masonry building
+- new 2019-12-09 3343 N Halsted St [65, -2562] erect 4 story mixed use: 2 du iiib masonry building with rooftop stairway enclosures, roof deck and ground floor: retail and 2-car garage w/ accessory storage, per plans
+- new 2020-05-05 3354 N Halsted St [40, -2604] addition of (6) cellular antennas and (1) new cabinet. addition of radio and ancillary equipment on existing rooftop. no changes to use. verizon wireless site wrigley eas
+- new 2019-08-06 3407 N Halsted St [63, -2649] permit expires on 10/06/2019 erection starts: 8/9/2019, erection ends: 8/11/2019. self cert. northalsted market days - 3 stages. 2- 24x20 mobile stages with wings & 1-32x
+- new 2022-10-18 3407 N Halsted St [63, -2649] permit expires on 12/18/2022 erection starts: 10/31/2022, erection ends: 10/31/2022. self cert. 2022 haunted halsted halloween parade stage. 1-24x20 sl-100 mobile stage w
+- new 2018-08-10 3409 N Halsted St [63, -2657] permit expires on 10/10/2018 erection starts: 8/10/2018, erection ends: 8/12/2018. self cert. northalsted market days - stages. 2- 24x20 mobile stages with wings. chicago
+- down 2021-08-18 3501 N Halsted St [59, -2833] wreck and remove a 1 story masonry commercial building
+- new 2022-02-15 3501 N Halsted St [59, -2833] dds 2019 cbc: proposed basement on caissons including proposed earth retention system and underpinning of adjacent foundations - for proposed 5 story mixed-use, retail ph
+- new 2022-05-09 3501 N Halsted St [59, -2833] dds 2019 cbc: core and shell permit for proposed 5 story mixed-used medical office building with (26) basement vehicle parking spaces. deep foundations, basement, and ers
+- new 2022-06-17 3501 N Halsted St [59, -2833] dds 2019 cbc: interior buildout permit for 5 story mixed-used medical office building with (26) basement vehicle parking spaces. core and shell permitted under 100955620.
+- new 2023-03-09 3501 N Halsted St [59, -2833] dds 2019 cbc: revision to permits 100965978 and 100955620. revisions include: delete level 5 interior buildout; delete the main lobby stair from level 2 to level 4 & asso
+- new 2023-06-15 3501 N Halsted St [59, -2833] * self-certification 2019 cbc* partial interior office build-out ('b' occupancy) of one floor of an existing 5-story 'b' occupancy office building. overall scope includes
+- down 2021-08-18 3513 N Halsted St [58, -2875] wreck and remove a 1 story masonry commercial building
+- new 2017-08-10 3557 N Halsted St [55, -3022] permit expires on 10/10/2017 erection starts: 8/11/2017, erection ends: 8/13/2017. self-certification. northalsted market days 2017 - reinstatement of 2016 permit 1006636
+- new 2019-06-21 3601 N Halsted St [55, -3044] permit expires on 08/21/2019 erection starts: 6/21/2019, erection ends: 6/23/2019. self cert. double-decker viewing platform. 1-20'x20'x9' platform with upper deck. chica
+- new 2021-09-30 3601 N Halsted St [55, -3044] permit expires on 11/30/2021 erection starts: 9/30/2021, erection ends: 10/4/2021. self cert. 2021 pride fest stages and trusses. 2-24x20 sl-100 mobile stages with wings,
+- new 2022-06-13 3601 N Halsted St [55, -3044] permit expires on 08/13/2022 erection starts: 6/17/2022, erection ends: 6/20/2022. self cert. 2022 pride fest halsted stages and trusses. 3-sl-100 mobile stages with wing
+- new 2023-06-02 3601 N Halsted St [55, -3044] permit expires on 08/02/2023 erection starts: 6/16/2023, erection ends: 6/19/2023. self cert. 2023 pride fest stages and trusses. 3-24x20 sl-100 mobile stages with wings,
+- new 2024-06-07 3601 N Halsted St [55, -3044] permit expires on 08/07/2024 erection starts: 6/21/2024, erection ends: 6/24/2024. self cert. cbc2019. reinstatement of 2023 pride fest permit 101018988 for the 2024 prid
+- new 2025-06-02 3601 N Halsted St [55, -3044] permit expires on 08/02/2025 erection starts: 6/20/2025, erection ends: 6/23/2025. self cert. cbc2019. reinstatement of 2023 pride fest permit 101018988 for the 2025 prid
+- new 2026-06-05 3601 N Halsted St [55, -3044] permit expires on 08/05/2026 erection starts: 6/19/2026, erection ends: 6/22/2026. self cert. cbc2019. reinstatement of 2023 pride fest permit 101018988 for the 2026 prid
+- down 2024-04-18 3625 N Halsted St [53, -3119] wreck and remove a one story commercial building and associated water tank structure (3619-3625)
+- new 2019-06-21 3701 N Halsted St [50, -3238] permit expires on 08/21/2019 erection starts: 6/21/2019, erection ends: 6/23/2019. self cert. arch truss for chicago pridefest. 1-18'x28' arch truss with fabric top. chic
+- down 2023-05-03 3710 N Kenmore Ave [-477, -3266] wreck and remove a 2 story frame residence
+- new 2023-06-08 3710 N Kenmore Ave [-477, -3266] self-cert 2019 cbc: full building permit for 4 story 4 d.u. building with basement, 3 car garage at 1st floor level, front balcony at 1st/2nd/3rd/4th stories as per plan 
+- down 2025-08-19 3721 N Kenmore Ave [-453, -3297] wreck and remove a 3 story frame multi unit residence
+- new 2025-09-30 3721 N Kenmore Ave [-453, -3297] self-cert 2019 cbc: full building permit for 3 story 3 d.u. building with basement, rooftop deck, rooftop stair enclosure, rear terrace at 1st story, rear porch with stai
+- down 2021-06-03 3731 N Kenmore Ave [-454, -3327] wreck and remove a 3 story frame multi unit residence and a detached frame garage
+- new 2021-06-10 3731 N Kenmore Ave [-454, -3327] self-cert 2019 cbc: full building permit for 3 story 3 d.u. with basement, rooftop deck, rooftop stair enclosure, front balcony/rear porch with stair at 1st/2nd/3rd floor
+- down 2018-02-05 3811 N Kenmore Ave [-457, -3496] wreck and remove a 2 story frame multi unit coach house(rear)
+- down 2018-02-05 3811 N Kenmore Ave [-457, -3496] wreck and remove a 2 story frame multi unit residence (front)
+- new 2018-02-22 3813 N Kenmore Ave [-458, -3503] erect a 3 story, iiib masonry 6 unit apartment building with basement and 5 car garage,one carport per plans
+- down 2018-02-05 3815 N Kenmore Ave [-458, -3509] wreck and remove a 2 story masonry multi unit residence and a detached frame garage
+- down 2021-03-12 3837 N Kenmore Ave [-459, -3580] wreck and remove a 2 story masonry multi unit residence and a detached frame garage
+- new 2021-03-18 3837 N Kenmore Ave [-459, -3580] ***no roof deck allowed on 3 story bldg*** sc 2019 ccc - erect a 3 story, 4 dwelling unit masonry building with basement, a 6' high privacy fence, a detached 4 car garage
+- new 2026-03-20 3751 N Lakewood Ave [-956, -3378] spr 2019 cbc construct a 2 story type iiia masonry accessory building containing a dwelling unit on the second floor with a two car garage. no change to existing 2-story 
+- down 2021-06-11 3815 N Lakewood Ave [-959, -3499] wreck and remove a 2 story masonry multi unit residence and a detached masonry garage
+- new 2021-08-06 3815 N Lakewood Ave [-959, -3499] self-cert 2019 cbc - erect a 3 story masonry 4 dwelling unit residential building with basement, rooftop stariway encl, rear open porch and decks, 6 parking stalls on sla
+- new 2022-04-01 3815 N Lakewood Ave [-959, -3499] sc 2019 cbc: proposed rear 4 car carage w/roof deck, 5' side masonry fence serving an existing 3 story/4 unit building, per plans.
+- new 2026-02-25 3617 N Magnolia Ave [-850, -3074] self-cert 2019 cbc: erect a 3 , story, type va, 2 ,dwelling building with basement; private roof deck with roof access and pergolas; first floor rear covered porch; third
+- down 2026-03-03 3617 N Magnolia Ave [-850, -3074] wreck and remove a 2 story masonry multi unit residence and a detached frame garage
+- new 2026-07-10 3619 N Magnolia Ave [-850, -3080] self -cert: erect a 3 story 2 dwelling units va frame building with basement, rear stairs, roof access, roof decks, first fl rear porch, second fl rear porch and dettache
+- down 2026-08-26 3619 N Magnolia Ave [-850, -3080] wreck and remove a 2 story masonry multi unit residence and a detached frame garage
+- new 2023-09-25 3646 N Magnolia Ave [-876, -3167] self cert 2019 cbc: new 3 open parking stalls, new trash encl. & new 3-stop private elevator to existing 3-story masonry building w/basement (r-5, type iii-a) elevator in
+- new 2026-01-13 3726 N Racine Ave [-778, -3305] spr 2019 cbc: full building permit for new 3-car masonry garage with additional dwelling unit above (occupancy group r-2; type iiia construction)**certified corrections s
+- down 2025-04-09 3740 N Racine Ave [-779, -3347] wreck and remove a 2 story masonry multi unit residence
+- new 2025-06-05 3740 N Racine Ave [-779, -3347] self-cert 2019 cbc:erect new 3 story, iii-a, 2du apartment building w/basement and roof deck/enclosure, rear elevated patio w/stairs, rear 3 story stairs, rear porches an
+- new 2023-01-18 3748 N Racine Ave [-779, -3371] proposed rear coach house (per adu ordinance) w/2 car garage serving an existing 2 story/2 unit residence, per plans.
+- new 2017-10-06 3828 N Racine Ave [-783, -3545] erect a 3 story iiib masonry 3 unit apartment building with basement and attached garage with roof deck per plans
+- down 2018-01-30 3719 N Seminary Ave [-551, -3288] wreck and remove a 1 story masonry residence
+- new 2018-02-14 3719 N Seminary Ave [-551, -3288] new construction of a five-unit, three-story residential building as per plans.
+- down 2018-01-30 3721 N Seminary Ave [-551, -3295] wreck and remove a 2 story frame residence
+- new 2017-10-27 3532 N Sheffield Ave [-369, -2933] verizon wireless proposed antenna installation existing building and equipment in existing penthouse.
+- down 2025-08-01 3627 N Sheffield Ave [-349, -3117] complex demolition: wreck and remove a 3 story masonry building and rooftop
+- down 2025-02-25 3631 N Sheffield Ave [-349, -3129] complex demolition: wreck and remove a 3 story masonry building, billboard and detached masonry garage
+- new 2026-11-18 3631 N Sheffield Ave [-349, -3129] dds 2019 cbc: foundation permit for a 5-story ground up multi-family building w/ 29 units. occupancy r-2; construction type iiia). all as per plans. consultant reviewer: 
+- down 2025-04-23 3633 N Sheffield Ave [-349, -3136] complex demolition: wreck and remove a 3 story masonry building and rooftop
+- down 2026-08-25 4000 N Sheridan Rd [-389, -3836] complex demolition: wreck and remove a 1 story masonry building (front)
+- new 2026-04-03 4006 N Sheridan Rd [-389, -3854] dds 2019 cbc: caissons (vertical penetration) only for new 7 story 91 du mixed use building. consultant reviewer: v3 companies of il
+- new 2026-07-20 4006 N Sheridan Rd [-389, -3854] dds 2019 cbc: ers only for crane mat slab needed for new construction permitted separately. permit for caissons only 101076906. full building permit 101078214. consultant
+- new 2026-08-04 4006 N Sheridan Rd [-389, -3854] dds 2019 cbc: full building permit for new construction of a 7 story 91 du mixed use building to include 6 floors of residential and 38 parking spaces at grade indoor (oc
+- down 2026-08-27 4010 N Sheridan Rd [-390, -3867] complex demolition: wreck and remove a 2 story masonry multi unit residence (rear)
+- new 2017-05-18 3530 N Wilton Ave [-268, -2929] erect a six unit, four story masonry apartment building with basement, as per plans. **certified plan corrections project - conditional permit: subject to field inspectio
+- down 2026-06-16 736 W Addison St [113, -3045] complex demolition: wreck and remove a 2 story masonry mixed used building
+- new 2022-07-05 1012 W Addison St [-401, -3037] ***direct developer services*** full building permit, new three story structure, adjacent and connected to wrigley field and tenant improvements within an existing warm, 
+- new 2023-04-20 1012 W Addison St [-401, -3037] ***direct developer services*** revision to permit #100962140 to include general mep coordination and other miscellaneous revisions. as per plans.. consultant reviewer: g
+- down 2019-04-01 1035 W Addison St [-479, -3011] wreck and remove a 2 story masonry building (no basement)
+- new 2020-02-28 1041 W Addison St [-498, -3011] new construction of a two story, type 1c retail use core and shell building as per plans. **certified plans corrections: conditional permit subject to field inspections *
+- new 2017-06-21 1060 W Addison St [-532, -3034] permit expires on 08/21/2017 erection starts: 6/26/2017, erection ends: 6/28/2017. erection starts: 6/26/2017, erection ends: 6/28/2017. self cert tent- 1 day event 6/27/
+- new 2017-06-23 1060 W Addison St [-532, -3034] permit expires on 08/23/2017 erection starts: 6/26/2017, erection ends: 7/1/2017. this is a self cert concert stage permit. stage will be erected for a tom petty show on 
+- new 2017-06-23 1060 W Addison St [-532, -3034] permit expires on 08/23/2017 erection starts: 6/26/2017, erection ends: 7/3/2017. self cert stage permit. this application is for the erection of a temporary stage for a 
+- new 2017-06-30 1060 W Addison St [-532, -3034] permit expires on 08/30/2017 erection starts: 6/30/2017, erection ends: 7/2/2017. erection starts: 6/30/2017, erection ends: 7/2/2017. tent- 2 day event (6/30/17-7/1/17),
+- new 2017-07-14 1060 W Addison St [-532, -3034] permit expires on 09/14/2017 erection starts: 7/11/2017, erection ends: 7/17/2017. self cert permit erection of a temporary stage for a james taylor concert on july 17.
+- new 2017-07-14 1060 W Addison St [-532, -3034] permit expires on 09/14/2017 erection starts: 7/11/2017, erection ends: 7/17/2017. self cert permit erection of a temporary stage for a jimmy buffet concert on july 15. s
+- new 2017-07-31 1060 W Addison St [-532, -3034] permit expires on 09/30/2017 erection starts: 8/2/2017, erection ends: 8/2/2017. self-certification - stage. chicago cubs party. 1-32x24 mobile stage with wings. doubled 
+- new 2017-08-10 1060 W Addison St [-532, -3034] permit expires on 10/10/2017 erection starts: 8/8/2017, erection ends: 8/15/2017. this is a self cert permit. erection of a temporary stage for a billy joel concert on au
+- new 2017-08-10 1060 W Addison St [-532, -3034] permit expires on 10/10/2017 erection starts: 8/8/2017, erection ends: 8/15/2017. this is a self cert stage permit. erection of a temporary stage for a concert in wrigley
+- new 2017-08-15 1060 W Addison St [-532, -3034] permit expires on 10/15/2017 erection starts: 8/21/2017, erection ends: 8/29/2017. this is a self cert stage permit. erection of a temporary stage for a greenday concert 
+- new 2017-08-23 1060 W Addison St [-532, -3034] permit expires on 10/23/2017 erection starts: 8/25/2017, erection ends: 8/26/2017. this is a self cert stage permit. erection of a temporary stage for a lady gaga concert
+- new 2017-08-23 1060 W Addison St [-532, -3034] permit expires on 10/23/2017 erection starts: 8/22/2017, erection ends: 8/29/2017. this is a self cert stage permit. erection of a temporary stage for a zac brown concert
+- new 2017-10-04 1060 W Addison St [-532, -3034] permit expires on 12/04/2017 erection starts: 10/4/2017, erection ends: 12/9/2017.tent- self- cert - 60 day event (10/9/17-12/9/17), erect one (1) 20'x30' structure tent.
+- new 2017-10-18 1060 W Addison St [-532, -3034] permit expires on 12/18/2017 erection starts: 10/17/2017, erection ends: 11/3/2017. self-cert. cubs play-off tents - reinstatement of 2016 permit 100674909. same 30x30 an
+- new 2017-10-20 1060 W Addison St [-532, -3034] permit expires on 12/20/2017 erection starts: 10/23/2017, erection ends: 12/24/2017. tent- self-cert - 60 day event(10/24/17-12/24/17) erect one (1) 20'x60' structure ten
+- new 2017-12-20 1060 W Addison St [-532, -3034] permit expires on 02/20/2018 erection starts: 12/24/2017, erection ends: 2/28/2018. tent- self-cert - reinstate permit 100731552 60 day event 12/24/17-2/28/17 erect one (
+- new 2018-04-05 1060 W Addison St [-532, -3034] permit expires on 06/05/2018 erection starts: 4/4/2018, erection ends: 5/15/2018. self cert.cubs tents - reinst. of 2016 permit 100674909. same 1-30x30 and 1-12x50 tents 
+- new 2018-05-15 1060 W Addison St [-532, -3034] permit expires on 07/15/2018 erection starts: 5/18/2018, erection ends: 5/18/2018. self-cert. chicago cubs party. reinstatement of 2017 permit #100717166 same 1-32x24 mob
+- new 2018-06-15 1060 W Addison St [-532, -3034] permit expires on 08/15/2018 erection starts: 6/22/2018, erection ends: 6/22/2018. self-cert. chicago cubs stage. reinstatement of 2017 permit #100717166- same 1-32x24 mo
+- new 2018-07-12 1060 W Addison St [-532, -3034] permit expires on 09/12/2018 erection starts: 7/9/2018, erection ends: 7/17/2018. this is self cert permit...erection of a temporary stage for a jimmy buffet concert in w
+- new 2018-07-12 1060 W Addison St [-532, -3034] permit expires on 09/12/2018 erection starts: 7/9/2018, erection ends: 7/17/2018. this is a self cert permit. erection of a temporary stage for a def leppard concert in w
+- new 2018-07-24 1060 W Addison St [-532, -3034] permit expires on 09/24/2018 erection starts: 7/25/2018 12:00:00 am, erection ends: 8/1/2018 12:00:00 am. erection starts: 7/25/2018, erection ends: 8/1/2018. erection of
+- new 2018-08-06 1060 W Addison St [-532, -3034] permit expires on 10/06/2018 erection starts: 8/9/2018, erection ends: 8/9/2018. self cert - cubs stage - blackberry smoke aug 9 -reinstatement of 2017 permit 100717166.s
+- new 2018-08-16 1060 W Addison St [-532, -3034] permit expires on 10/16/2018 erection starts: 8/14/2018, erection ends: 8/22/2018. erection of 1- 74 x 74 concert stage with 2 - 18 x 40 wings and 1 - 768 sf foh structur
+- new 2018-08-30 1060 W Addison St [-532, -3034] permit expires on 10/30/2018 erection starts: 8/28/2018, erection ends: 9/4/2018. erection of a stage for a luke bryant concert in wrigley field. 1 -9,852 sf concert stag
+- new 2018-09-06 1060 W Addison St [-532, -3034] permit expires on 11/06/2018 erection starts: 9/5/2018, erection ends: 9/10/2018. erection of a 1 - 156 x 56 x 70 concert stage and 1 - 768 sf foh structure for a fall ou
+- new 2018-09-06 1060 W Addison St [-532, -3034] permit expires on09/05/2018, erection ends: 09/10/2018. erection of a 1 - 156 x 56 x 70 concert stage and 1 - 768 sf foh structure for a billy joel concert in wrigley fie
+- new 2018-10-12 1060 W Addison St [-532, -3034] permit expires on 12/12/2018 erection starts: 11/1/2018, erection ends: 11/12/2018. tent- peer review -3 day event (11/6/18-11/8/18) erect ganged- one (1) 99'x148' (30mx4
+- new 2019-03-19 1060 W Addison St [-532, -3034] permit expires on 05/19/2019 erection starts: 4/16/2019, erection ends: 5/14/2019. tent- 29 day event (4/17/19-5/14/19) chicago cubs draft kings erect one (1) 30x70 (9mx2
+- new 2019-05-09 1060 W Addison St [-532, -3034] permit expires on 07/09/2019 erection starts: 5/14/2019, erection ends: 7/14/2019. tent- reinstate 100808296- 60 day event (5/1419-7/14/19) chicago cubs draft kings erect
+- new 2019-05-23 1060 W Addison St [-532, -3034] permit expires on 07/23/2019 erection starts: 6/1/2019, erection ends: 6/1/2019. self-cert. chicago cubs stage. reinstatement of 2017 permit #100717166. same 1-32x24 mobi
+- new 2019-06-14 1060 W Addison St [-532, -3034] permit expires on 08/14/2019 erection starts: 6/10/2019, erection ends: 6/16/2019. erection of a temporary stage for a dead & company concert on june 14 & 15. 1 - main st
+- new 2019-06-27 1060 W Addison St [-532, -3034] permit expires on 08/27/2019 erection starts: 6/28/2019, erection ends: 6/30/2019. e tent- self-cert, 1 day event 6/29/19 chicago cubserect one (1) 30x70 (9mx210m)structu
+- new 2019-08-05 1060 W Addison St [-532, -3034] permit expires on 10/01/2019 erection starts: 8/9/2019, erection ends: 8/10/2019. self-cert. chicago cubs stage. reinstatement of 2017 permit #100717166. same 1-32x24 mob
+- new 2019-08-13 1060 W Addison St [-532, -3034] permit expires on 10/12/2019 erection starts: 8/8/2019, erection ends: 8/11/2019. erection starts: 8/8/2019, erection ends: 8/11/2019. tent- self-cert, 1 day event 8/10/1
+- new 2019-08-29 1060 W Addison St [-532, -3034] permit expires on 10/29/2019 erection starts: 9/7/2019, erection ends: 9/7/2019. self-cert. chicago cubs walk off the earth stage. reinstatement of 2017 permit #100717166
+- new 2019-10-15 1060 W Addison St [-532, -3034] permit expires on 12/15/2019 erection starts: 10/17/2019, erection ends: 10/20/2019. tent- peer review, chicago cubs, 1 day event 10/19/19, erect one (1) 82'x131' (25mx40
+- new 2021-08-09 1060 W Addison St [-532, -3034] permit expires on 10/09/2021 erection starts: 8/12/2021, erection ends: 8/16/2021. erection of temporary stage for a green day concert. overall area:10,496 sq.ft., includ
+- new 2021-08-27 1060 W Addison St [-532, -3034] permit expires on 10/27/2021 erection starts: 8/26/2021, erection ends: 8/31/2021. erection of a temporary stage for a aventura conert at wrigley field.overall area: 11,0
+- new 2021-08-27 1060 W Addison St [-532, -3034] permit expires on 10/27/2021 erection starts: , erection ends: . erection of temporary stage for a maroon 5 concert at wrigley fieldoverall area:10,496 sq.ft., including:
+- new 2021-09-10 1060 W Addison St [-532, -3034] permit expires on 11/10/2021 erection ends: 9/19/2021. erection starts: , erection ends: . erection of temporary stage for a guns n' roses concert.overall area:10,496 sq.
+- new 2021-09-10 1060 W Addison St [-532, -3034] permit expires on 11/10/2021 erection starts: 9/13/2021, erection ends: 9/19/2021.erection of temporary stage for a dead & company concert.overall area:10,496 sq.ft., inc
+- new 2022-03-31 1060 W Addison St [-532, -3034] ***direct developer services*** concourse improvements on existing 100 level of wrigley field. work to included select demo & construction of new partitions, finishes, & 
+- new 2022-06-21 1060 W Addison St [-532, -3034] permit expires on 08/21/2022 erection starts:6/21/22 , erection ends:6/26/22 . 2021 permit#100931140 reinstatement of 2021 dead & co. concert at wrigley fieldinstall star
+- new 2022-06-24 1060 W Addison St [-532, -3034] permit expires on 08/24/2022 erection starts: , erection ends: . erection of temporary stage at wrigley field for a zac brown band concert. erection starts: 07/05/22 ends
+- new 2022-06-24 1060 W Addison St [-532, -3034] permit expires on 08/24/2022 erection starts: , erection ends: . erection of temporary stage at wrigley field for a def leppard & motley crue concert. erection starts: 07
+- new 2022-07-13 1060 W Addison St [-532, -3034] permit expires on 09/13/2022 erection starts: 7/20/2022, erection ends: 7/24/2022.erection of temporary stage at wrigley field for a chris stapleton concert. erection sta
+- new 2022-08-04 1060 W Addison St [-532, -3034] permit expires on 10/04/2022 erection starts: 8/12/2022, erection ends: 8/16/2022.erection of temporary stage at wrigley field for a 08/15/22 lady gaga concert. erection 
+- new 2022-08-22 1060 W Addison St [-532, -3034] permit expires on 10/22/2022 erection starts: 8/31/2022, erection ends: 9/4/2022. erection starts: 8/31/2022, erection ends: 9/4/2022. erection starts: , erection ends: .
+- new 2022-10-20 1060 W Addison St [-532, -3034] permit expires on 12/20/2022 erection starts: 11/1/2022, erection ends: 1/18/2023. tent- peer review- 61 day event (11/18/2022-01/18/2022) hsc plaza & bldg ops- winterlan
+- new 2022-11-08 1060 W Addison St [-532, -3034] permit expires on 01/08/2023 erection starts: 11/7/2022, erection ends: 1/9/2023. self cert. winterland sled hill scaffold at wrigley field. 1- 30ft x 76ft scaffold sled 
+- new 2023-06-08 1060 W Addison St [-532, -3034] permit expires on 08/07/2023 erection starts:06/06/23, erection ends:06/11/23 erection of temporary stage for a dead & co. concert 2023 at wrigley field, event dates june
+- new 2023-06-12 1060 W Addison St [-532, -3034] permit expires on 08/12/2023 erection starts: 6/18/2023, erection ends: 6/24/2023. erection starts: , erection ends: . erection starts:06/18/23, erection ends:06/24/23ere
+- new 2023-06-15 1060 W Addison St [-532, -3034] permit expires on 08/15/2023 erection starts: 6/18/2023, erection ends: 6/24/2023. erection starts: , erection ends: . ***self-cert*** erection starts:06/18/23, erection 
+- new 2023-08-04 1060 W Addison St [-532, -3034] permit expires on 10/04/2023 self-cert erection starts:08/06/23, erection ends:08/13/23erection of temporary stage for a pink concert 2023, event dates august 12th, 2023o
+- new 2023-08-09 1060 W Addison St [-532, -3034] permit expires on 10/09/2023 ***self-cert***erection starts:08/06/23, erection ends:08/13/23erection of temporary stage for a bruce springsteen concert 2023, event dates 
+- new 2023-08-23 1060 W Addison St [-532, -3034] permit expires on 10/21/2023 ***self-cert*** erection starts:08/21/23, erection ends:08/26/23 erection of temporary stage for a guns n' roses concert at wrigley field, ev
+- new 2023-08-25 1060 W Addison St [-532, -3034] permit expires on 10/25/2023 erection starts: 8/21/2023, erection ends: 8/26/2023. erection starts: , erection ends: . ***self-cert***erection starts:08/21/23, erection e
+- new 2023-10-20 1060 W Addison St [-532, -3034] permit expires on 12/20/2023 erection starts: 11/13/2023, erection ends: 1/17/2024. chicago cubs- winterland 2023tent- peer review- 49 day event (11/20/2023-01/8/2024) er
+- new 2024-07-10 1060 W Addison St [-532, -3034] permit expires on 09/10/2024 erection starts: 7/12/2024, erection ends: 7/16/2024. ***self-cert***erection starts:07/12/24, erection ends:07/16/24 erection of temporary s
+- new 2024-08-12 1060 W Addison St [-532, -3034] permit expires on 10/12/2024 erection starts: 8/9/2024, erection ends: 8/14/2024.***self-cert***erection starts:08/9/24, erection ends:08/14/24 erection of temporary stag
+- new 2024-08-23 1060 W Addison St [-532, -3034] permit expires on 10/23/2024 erection starts: 8/22/2024, erection ends: 9/1/2024. ***self-cert***erection starts:08/22/24, erection ends:09/01/24 erection of temporary st
+- new 2024-08-27 1060 W Addison St [-532, -3034] permit expires on 10/27/2024 erection starts: 8/22/2024, erection ends: 9/1/2024. ***self-cert***erection starts:08/22/24, erection ends:09/01/24 erection of temporary st
+- new 2024-11-15 1060 W Addison St [-532, -3034] permit expires on 01/15/2025 ***temporary structure*** permit for one 1-78' x 19' set of bleachers at wrigley field for northwestern football game. bleachers to be erecti
+- new 2025-05-20 1060 W Addison St [-532, -3034] permit expires on 07/20/2025 ***self-cert***erection starts:05/19/25, erection ends:05/23/25 erection of temporary stage for a post malone concert at wrigley field, event
+- new 2025-06-26 1060 W Addison St [-532, -3034] permit expires on 08/26/2025 ***self-cert***erection starts:06/23/25, erection ends:06/27/25 erection of temporary stage for a stray kids concert at wrigley field, event 
+- new 2025-07-25 1060 W Addison St [-532, -3034] permit expires on 09/24/2025 ***temporary structures*** self-cert: permit for one stage (156' x 55' 6" x 71' 1 1/4") and for platforms (36' x 16' x 6' and 28' x 8' x 6') 
+- new 2025-07-27 1060 W Addison St [-532, -3034] permit expires on 09/18/2025 erection starts: 7/25/2025, erection ends: 7/26/2025. self cert 2019 cdc. 1-30x40 open tent over the foh tech booth at the ateez concert at w
+- new 2025-08-27 1060 W Addison St [-532, -3034] permit expires on 10/27/2025 ***self-cert***erection starts:08/25/25, erection ends:08/29/25 erection of temporary stage for a chris brown concert at wrigley field, event
+- new 2025-09-02 1060 W Addison St [-532, -3034] permit expires on 11/02/2025 erection starts: 9/2/2025, erection ends: 9/5/2025. self cert. cbc 2019. two assembly tents for the cubs charity event on sept 4, 2025 at gal
+- new 2026-06-12 1060 W Addison St [-532, -3034] permit expires on 08/10/2026 erection starts: 06/08/2026, erection ends: 06/13/2026. erection starts: , erection ends: . self-cert - cbc 2019 - peer review. erection of t
+- new 2026-06-12 1060 W Addison St [-532, -3034] permit expires on 08/09/2026 erection starts: 06/08/2026, erection ends: 06/13/2026. self-cert - cbc 2019 - peer review. erection of temporary stage for a mumford & sons 
+- new 2026-07-10 1060 W Addison St [-532, -3034] permit expires on 09/10/2026 erection starts: 07/08/2026, erection ends: 07/16/2026. self-cert - cbc 2019 - peer review. erection of temporary stage for a jon mulaney con
+- new 2026-07-10 1060 W Addison St [-532, -3034] permit expires on 09/10/2026 erection starts: 7/8/2026, erection ends: 7/16/2026. self-cert - cbc 2019 - peer review. erection of temporary stage for a tyler childers con
+- new 2026-07-14 1060 W Addison St [-532, -3034] permit expires on 09/14/2026 erection starts: 07/08/2026, erection ends: 07/16/2026. self-cert - cbc 2019 - peer review. erection of temporary stage for a noah kahan conc
+- down 2024-11-14 1124 W Addison St [-640, -3030] wreck and remove a 1 story masonry/frame residence and a detached frame garage
+- new 2025-02-05 1124 W Addison St [-640, -3030] self-cert 2019 cbrc: new construction (1196) sq. ft. 3-story, type va frame, 35' ht., 2 du residence residence with (486) sq. ft. raised patio, (271) sq. ft. covered pati
+- new 2026-07-22 1150 W Addison St [-735, -3028] permit expires on 09/22/2026 erection starts: 7/23/2026, erection ends: 7/26/2026. self cert. cbc 2019. 2026 banana ball stage at gallagher way, wrigley field on july 24-
+- down 2026-08-27 634 W Aldine Ave [347, -2439] complex demolition: wreck and remove a 2 story masonry residence and a detached frame garage
+- new 2026-11-12 636 W Aldine Ave [341, -2439] self-cert 2019 cbc: full building permit for 4 story 3 d.u. building with basement, rear porch with stair at 1st thru 4th story, rooftop deck, pergola, rooftop stair encl
+- new 2022-08-10 714 W Aldine Ave [195, -2436] sc 2019 cbc: erect four story fully sprinklered six dwelling unit masonry building with a basement, roof deck, 6 high wrought iron fence, masonry trash enclosure and a de
+- down 2023-05-26 714 W Aldine Ave [195, -2436] wreck and remove a 2 story frame residence
+- new 2025-12-29 715 W Aldine Ave [196, -2412] proposed 2 car garage serving an existing 3 story/4 unit residence, per plans.
+- new 2023-06-01 716 W Aldine Ave [189, -2436] self-cert 2019 cbc: full building permit for 4 story 3 d.u. with basement, front deck at 3rd story, rear porch with stair at 1st/2nd/3rd/4th stories, rooftop deck, roofto
+- down 2020-07-24 724 W Aldine Ave [166, -2435] wreck and remove a 2 story frame multi unit residence (front)
+- down 2020-07-24 724 W Aldine Ave [166, -2435] wreck and remove a 2 story frame multi unit residence in rear (coach house)
+- new 2020-08-15 724 W Aldine Ave [166, -2435] erect a four story, iiia masonry 3 dwelling unit with basement, private roof deck in prncipal building and detached 3 car garage with roof deck per plans
+- down 2017-12-14 732 W Aldine Ave [142, -2435] wreck and remove a 3 story masonry multi unit residence and a detached masonry garage
+- new 2018-03-19 732 W Aldine Ave [142, -2435] new 4 story, iiib 3 unit residential building a-2 with basement and new detached garage as per plans.(conditional permit subject to field inspections)
+- new 2022-09-23 644 W Belmont Ave [329, -2236] permit expires on 11/23/2022 erection starts: 9/28/2022, erection ends: 10/4/2022. self cert. 2022 lakeview east oktoberfest tent in parking lot. 1-80x100 tent. csem.
+- new 2023-09-12 644 W Belmont Ave [329, -2236] permit expires on 11/12/2023 erection starts: 9/27/2023, erection ends: 10/3/2023. reinstatment of 2022 permit 100989105 for the lakeview east 2023 oktoberfest tent. same
+- down 2026-02-25 651 W Belmont Ave [303, -2212] wreck and remove a 2 story masonry multi unit residence and a detached frame garage
+- new 2026-03-26 651 W Belmont Ave [303, -2212] sc cbc 2019: new construction, 3units/4story masonry multi-family condo residence with basement. new mechanical, electrical, plumbing per plans. front and rear deck and s
+- new 2021-05-14 736 W Belmont Ave [139, -2233] permit expires on 07/14/2021 erection starts: 5/21/2021, erection ends: 6/3/2021. self cert. our lady of mt carmel school theater - mobile stage in parking lot. 1-32x24 s
+- down 2022-10-18 723 W Buckingham Pl [171, -2512] emergency wreck and remove a 3 story frame multi unit residence
+- new 2022-12-15 723 W Buckingham Pl [171, -2512] erect a 4 story masonry 3 unit apartment building, 3 car detached garage with a roof deck and access staircase, as per plans.
+- new 2017-04-20 734 W Buckingham Pl [134, -2536] erect 4 story with basement 3 d.u. building (3b construction) with roof top deck, detached 3-car garage (3b construction) as per plan.
+- new 2018-09-24 742 W Buckingham Pl [110, -2536] erect 4 story , iib masonry 4 dwelling unit building with basement front balcony and roof deck , and 4 car detached garage and 1 carport parking space per plans
+- down 2019-06-03 742 W Buckingham Pl [110, -2536] wreck and remove a 2 story masonry multi unit residence
+- new 2026-07-22 1048 W Dakin St [-527, -3731] spr 2019 cbc: new 4-story masonry building with basement, 3 dwelling units, rooftop deck and rear steel stairs with detached 3-car masonry garage (type iiia construction;
+- down 2026-11-02 1048 W Dakin St [-527, -3731] demolition of a 2-story residential occupancy building. 2 residential units. 0 non-residential units. includes demolition of residential private garage. location on lot: 
+- down 2026-04-20 1114 W Grace St [-635, -3464] wreck and remove a 2 story masonry building (south building #2)
+- down 2026-04-20 1114 W Grace St [-635, -3464] wreck and remove a 2 story masonry building (north building #1)
+- down 2026-04-20 1114 W Grace St [-635, -3464] wreck and remove a 2 story masonry building (west building #3)
+- new 2024-12-11 1126 W Grace St [-670, -3463] permit expires on 02/11/2025 erection starts: 12/27/2024, erection ends: 1/2/2025. nhl winter classictent- 1 day event 12/31/2024erect five structures- four (4) 20x40 hp 
+- new 2025-09-02 1126 W Grace St [-670, -3463] permit expires on 11/02/2025 permit expires on 11/02/2025 erection starts: 9/15/2025, erection ends: 9/22/2025. chicago cubs octoberfest small tentstents- peer review- 3 
+- new 2025-09-03 1126 W Grace St [-670, -3463] permit expires on 11/03/2025 erection starts: 9/18/2025, erection ends: 9/21/2025. cbc 2019 - sl260 mobile stage for the 2025 oktoberfest on sept 19-21 at the camry lot. 
+- down 2026-06-03 1230 W Grace St [-873, -3459] wreck and remove a 2 story masonry multi unit residence and a detached frame garage
+- new 2026-05-06 1234 W Grace St [-886, -3459] proposed 3 story/4 unit residence w/basement and roof deck/enclosures, rear deck, 3 story stairs, 1st-2nd floor rear porches,5' front iron/6' side wood fences, and 4 car 
+- new 2017-08-03 1242 W Grace St [-913, -3458] self-cert: erect a 3 story , iiib masonry 3 unit apartment building with a 3 car detached garage per plans.
+- down 2017-08-16 1242 W Grace St [-913, -3458] wreck and remove a 2 story masonry multi unit residence and a detached frame garage
+- down 2026-08-25 1002 W Irving Park Rd [-391, -3843] complex demolition: wreck and remove a 3 story masonry multi unit residence
+- down 2019-07-15 1023 W Irving Park Rd [-452, -3817] wreck and remove a 4 story masonry multi unit residence
+- new 2020-08-07 1023 W Irving Park Rd [-452, -3817] new construction of a 5-story 17,780 sf bldg. with a 3,457 sf bsmt. proposed use: medical use with accessory uses as per plans. crane foundation is not part of this permi
+- new 2020-04-23 643 W Melrose St [325, -2332] new rear steel gate, per plans.
+- down 2018-11-29 733 W Melrose St [170, -2329] wreck and remove a 3 story masonry multi unit residence and a detached frame garage
+- new 2019-01-04 733 W Melrose St [170, -2329] self-cert: erect 4 story , iiib masonry 3 unit aparment building with basement and 2 car dettached garage per plans
+- down 2018-05-24 734 W Melrose St [138, -2353] wreck and remove a 2 story frame residence and a detached frame garage
+- new 2018-06-01 736 W Melrose St [132, -2353] self-cert: erect 4 story 8 d.u. building (3b construction) with basement, roof top deck, roof top stair enclosures, trellis, rear open balconies at 2nd, 3rd & 4th floors,
+- down 2018-05-24 738 W Melrose St [126, -2353] wreck and remove a 2 story frame residence
+- new 2025-06-11 741 W Melrose St [153, -2329] proposed 4 story/3 unit residence w/basement and roof deck w/pergola and roof enclosure, 1st/3rd floor rear terrace, 2nd floor rear porch, rear 4 story stairs, and 3 car 
+- down 2025-07-22 741 W Melrose St [153, -2329] wreck and remove a 2 story frame residence and a detached frame garage
+- down 2020-10-22 1118 W Patterson Ave [-675, -3131] wreck and remove a 2 story masonry multi unit residence
+- new 2021-07-26 1118 W Patterson Ave [-675, -3131] ***direct developer services*** cbc 2019; erect four (4) story 18 du residential building with stair and elevator lobby penthouse at roof level; roof deck with vertical t
+- down 2020-10-22 1128 W Patterson Ave [-708, -3130] wreck and remove a 2 story frame multi unit residence
+- new 2020-08-18 655 W Roscoe St [282, -2616] replacement of existing open wood frame porch with new open wood frame porch same size and location as existing
+- new 2019-06-27 1052 W Waveland Ave [-534, -3234] permit expires on 08/27/2019 erection starts: 6/28/2019, erection ends: 7/11/2019. tent- self-cert, 12 day event (6/29/19-7/10/19), pepper construction, erect one (1) 33x
+- new 2017-04-13 1101 W Waveland Ave [-565, -3209] self-cert: interior tenant build-out on first floor space at multi-tenant office building. build-out includes: new interior finishes, equipment platform, kitchen equipmen
+- new 2018-08-17 1101 W Waveland Ave [-565, -3209] permit expires on 10/17/2018 erection starts: 8/15/2018, erection ends: 8/22/2018. tent- 4 day event (8/18/18-8/21/18) erect one (1) 66'x66' (20mx20m) structure tent. set
+- new 2026-03-27 1101 W Waveland Ave [-565, -3209] self-cert 2019 cbrc: ***structural peer review*** construction of a new archway at the west side of gallagher way with brick piers and decorative metal truss. scope inclu
+- new 2026-07-08 1101 W Waveland Ave [-565, -3209] permit expires on 09/08/2026 erection starts: 7/23/2026, erection ends: 7/27/2026. fans first entertainmenttent- peer review- 2 day event 7/25-26/2026erect one (1) 60x82 
+- new 2026-08-20 1101 W Waveland Ave [-565, -3209] self-cert 2019 cbrc: *structural peer review* install new 19.73' h 4-sided clock structure at the south end of gallagher way. scope includes electrical, in-ground lightin
+- new 2026-12-10 1101 W Waveland Ave [-565, -3209] permit expires on 02/10/2027 erection starts: 1/5/2027, erection ends: 3/8/2027. chicago cubs prius/ gold lot wrigley fieldtent- peer review- 61 day event 1/7/27 - 3/8/27
+- new 2017-04-03 1102 W Waveland Ave [-577, -3234] permit expires on 05/31/2017 erection starts: 3/29/2017, erection ends: 5/28/2017. chicago cubs parking walkway tent. reinstatement #1 of 2016 permit #100643232. same 6'x
+- new 2017-06-09 1102 W Waveland Ave [-577, -3234] permit expires on 08/08/2017 erection starts: 6/2/2017, erection ends: 8/1/2017. chicago cubs player parking tent - reinstatement of permit #100693958. same 50x229 tent a
+- new 2017-09-01 1102 W Waveland Ave [-577, -3234] permit expires on 11/01/2017 erection starts: 9/1/2017, erection ends: 10/31/2017. self-cert. chicago cubs player parking tent - reinstatement of permit #100693958. same 
+- new 2018-04-06 1102 W Waveland Ave [-577, -3234] permit expires on 06/06/2018 permit expires on 06/06/2018 erection starts: 4/6/2018, erection ends: 6/1/2018. self-cert. chicago cubs walkway tent. reinstatement of 2016 
+- new 2018-04-06 1102 W Waveland Ave [-577, -3234] permit expires on 06/06/2018 erection starts: 3/21/2018, erection ends: 5/20/2018. chicago cubs player parking tent. reinstatement of permit 100693958. same 50x229 tent a
+
+## Garages
+
+- new 2021-06-04 3761 N Kenmore Ave [-456, -3419] spr 2019 cbc new pergola and vertical trellis system on existing detached garage roof deck for the exist sfr, to address building violation, as per plans.
+- new 2020-05-26 3632 N Magnolia Ave [-875, -3124] revision to permit number 100728220 changed porch location and size enlarge the permitted garage size, add garage roof deck, changed 1st flr rear folding door to sliding 
+- new 2018-08-23 1242 W Grace St [-913, -3458] revision to permit #100708473 to change the size of the garage and add roof access stairs.
+- down 2019-07-11 1118 W Patterson Ave [-675, -3131] wreck and remove a detached masonry 6 car garage

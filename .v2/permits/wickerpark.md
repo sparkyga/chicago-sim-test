@@ -1,0 +1,356 @@
+# Building permits since the laser survey: wickerpark
+
+x east, z south, metres (the point of the address, up to 30 m off). `down` torn down, `new` built or being built; a permit is not yet a building. Garages at the end.
+
+## Buildings
+
+- new 2019-11-18 1244 N Artesian Ave [-3190, 1738] remove existing class a2 multiple dwelling residential exterior wood porch and replace with new residential wood frame exterior porch
+- new 2023-09-21 1325 N Artesian Ave [-3168, 1598] spr 2019 cbc: full building permit for 4 story + basement 3 residential unit building with rooftop amenity deck and open metal porch (occupancy group r-5; type iiia const
+- new 2017-11-30 1338 N Artesian Ave [-3193, 1555] new two story single family residence with basement. new 2 car garage. all work as per plans.**certified corrections- - subject to field inspections & audit **
+- new 2019-07-05 1351 N Artesian Ave [-3169, 1516] self-certification review: erect 2 story single family residence (4a construction) with basement, rooftop deck, rooftop stair enclosure, detached 2 car garage (4a constru
+- down 2017-05-22 1532 N Artesian Ave [-3200, 1168] wreck and remove a 2 story frame multi unit residence
+- new 2017-06-05 1532 N Artesian Ave [-3200, 1168] erect 3 story 3 d.u. building with roof top deck (3b construction), roof top stair enclosure, rear deck at 2nd/3rd floors with stair to the roof, detached 3 car garage (3
+- down 2022-02-02 1543 N Artesian Ave [-3177, 1136] wreck and remove a 2 story frame multi unit residence
+- new 2022-01-10 1545 N Artesian Ave [-3177, 1130] self-cert 2019 cbc: full building permit for 3 story 3 d.u. with basement, rear deck with stair at 1st/2nd/3rd stories , rooftop deck, rooftop stair enclosure, detached 3
+- down 2017-06-15 1637 N Artesian Ave [-3179, 953] wreck and remove a 2 story frame multi unit residence
+- new 2017-07-07 1637 N Artesian Ave [-3179, 953] erect 3 story 2 d.u. building with roof top deck (3b construction), roof top stair enclosure, rear 3 story deck, 4 story stair to roof, front deck at 3rd floor, detached 
+- down 2022-06-30 1716 N Artesian Ave [-3206, 817] wreck and remove a 2 story frame residence and a detached frame garage
+- new 2022-07-22 1718 N Artesian Ave [-3206, 812] proposed 2 story sfr w/basement, 6' wood fence, and rear 2 car garage, per plans.
+- new 2019-09-09 1729 N Artesian Ave [-3182, 782] new 3 story, 3 dwelling units masonry apartment building with basement, roof access and roof top deck. new front balcony and rear metal porch. all work as per plans.
+- down 2026-12-07 1748 N Artesian Ave [-3208, 723] demolition of a 2-story residential occupancy building. 4 residential units. 0 non-residential units. location on lot: front. (complex demolition.)
+- down 2025-01-13 1235 N Ashland Ave [-1442, 1730] wreck and remove a 1 story masonry building
+- new 2025-02-06 1235 N Ashland Ave [-1442, 1730] spr 2019 cbc: full building permit for 5-story, 16 dwelling unit multi-family residential building with 4 indoor parking spaces (occupancy groups r-2, m, s-2, type iiia c
+- down 2025-01-13 1237 N Ashland Ave [-1442, 1726] wreck and remove a 2 story masonry mixed use building
+- down 2025-01-21 1257 N Ashland Ave [-1443, 1677] wreck and remove a 1 story metal building
+- new 2025-02-07 1257 N Ashland Ave [-1443, 1677] spr 2019 cbc: full building permit for 5-story plus penthouse & roof deck, 24 dwelling unit multi-family residential building with 10 indoor parking spaces (occupancy gro
+- down 2025-01-21 1259 N Ashland Ave [-1443, 1672] wreck and remove a 3 story masonry mixed use building
+- down 2025-01-22 1301 N Ashland Ave [-1443, 1651] wreck and remove a 4 story masonry mixed use building and a metal garage/shed
+- new 2024-06-03 1321 N Ashland Ave [-1445, 1587] proposed 4 story mixed use building w/1st floor retail, roof decks/ enclosures w/elevator, 2nd-4th story balconies, 9 d.u., and attached 7 car garage (1 ada space), per p
+- down 2024-08-30 1323 N Ashland Ave [-1445, 1581] wreck and remove a 2 story masonry multi unit residence in rear
+- down 2024-11-20 1445 N Ashland Ave [-1450, 1297] wreck and remove a 2 story masonry building structure
+- down 2017-07-19 1468 N Ashland Ave [-1476, 1221] wreck and remove a 1 story masonry residence with attached masonry garage
+- new 2017-08-15 1468 N Ashland Ave [-1476, 1221] erect new 4 story masonry building mixed use with retail space on first floor and 3 residential units above, type 3b construction, with rear attached garage and garage ro
+- new 2019-05-06 1468 N Ashland Ave [-1476, 1221] revision to existing permit 100640762 to revise interior layout with new window location to new construction 4 story masonry residential building with retail and roof top
+- down 2025-07-10 1501 N Ashland Ave [-1452, 1240] wreck and remove a 2 story masonry building
+- down 2018-11-16 1307 N Bell Ave [-2761, 1647] wreck and remove a 2 story frame multi unit residence
+- new 2018-11-16 1307 N Bell Ave [-2761, 1647] new 2 story frame sfr with basement and roof access. new 2 car frame garage with roof top deck. all work as per plans.
+- down 2023-02-16 1326 N Bell Ave [-2787, 1585] wreck and remove a 2 story masonry multi unit residence
+- new 2026-09-01 1532 N Bell Ave [-2795, 1161] self-cert 2019 cbc: full building permit for 3 story 7 d.u. building with basement, rooftop deck, pergola, rooftop stair enclosures, rear deck at 1st story, front balony 
+- new 2020-11-03 1535 N Bell Ave [-2771, 1154] demo existing enclosed porch and provide new rear 3 story open frame deck with trellis. .
+- new 2026-09-01 1540 N Bell Ave [-2796, 1135] self-cert 2019 cbc: full building permit for 3 story 7 d.u. building with basement, rooftop deck, pergola, rooftop stair enclosures, rear deck at 1st story, front balony 
+- down 2023-03-16 1621 N Bell Ave [-2774, 997] wreck and remove a 1 story masonry residence and frame garage
+- new 2023-03-27 1621 N Bell Ave [-2774, 997] proposed 2 story frame single family residence with basement, front 1 story open wood porch and 2 car detached frame garage with rooftop deck and access stairs as per pla
+- down 2026-05-14 1655 N Bell Ave [-2776, 892] wrfeck and remove a 2 story masonry multi unit residence and a detached frame garage
+- new 2026-06-15 1655 N Bell Ave [-2776, 892] self cert 2019 cbc: erect a 2 story va frame single family residence with basement, first fl rear porch, and attached garage with roof deck and pergolas, existing occupan
+- new 2022-02-02 1239 N Campbell Ave [-3267, 1758] self-cert 2019 cbc: full building permit for 2 story single family residence with basement, detached 2 car garage as per plan (occupancy group r-5, type va construction).
+- new 2026-03-11 1247 N Campbell Ave [-3267, 1733] spr 2019 cbc. erect a new 2 story with basement, 2 dwelling units frame building. new detached 3 car masonry garage. install 6' wood and iron fence. roof access to privat
+- new 2026-07-15 1249 N Campbell Ave [-3267, 1727] self-cert 2019 cbc: full building permit for 2 story 2 d.u. building with basement, detached 2 car garage as per plan (occupancy group r-5, type va construction).
+- down 2017-12-21 1423 N Campbell Ave [-3274, 1403] wreck and remove a 1 story masonry residence and a detached frame garage
+- new 2018-01-17 1423 N Campbell Ave [-3274, 1403] erect a 2 story iva frame single family residence with basement and 2 car detached garage with roof deck per plans
+- down 2019-08-14 1439 N Campbell Ave [-3274, 1353] wreck & remove a 2 story masonry multi unit residence and a 1 story detached frame garage
+- new 2019-09-19 1439 N Campbell Ave [-3274, 1353] self-certification review: erect 3 story 3 d.u. building (3b construction) with basement, rooftop deck, rooftop stair enclosure, detached 3 car garage (3b construction) w
+- new 2017-11-30 1300 N Claremont Ave [-2987, 1668] new four story masonry and steel frame multi unit (8 d.u.) building with basement, attached garage and roof deck as per plans
+- down 2018-03-06 1346 N Claremont Ave [-2991, 1526] wreck and remove a 2 story masonry multi unit residence and a detached frame garage
+- new 2018-05-21 1346 N Claremont Ave [-2991, 1526] erect 3 story 6 d.u. building (3b construction) with basement, rear three story deck with stair, roof top stair enclosures, detached 4 car and 2 car garages (3b construct
+- down 2018-03-06 1350 N Claremont Ave [-2991, 1513] wreck and remove a 2 story masonry multi unit residence and a detached frame garage
+- new 2018-05-14 1350 N Claremont Ave [-2991, 1513] self-certification review: erect 3 story 3 d.u. building (3b construction) with basement, roof top deck, roof top stair enclosure, rear 4 story open porch, / decks, detac
+- new 2017-11-13 1205 N Damen Ave [-2250, 1846] erect three story two dwelling unit building with first floor retail tenant spaces
+- new 2017-08-17 1425 N Damen Ave [-2261, 1338] permit expires on 10/17/2017 erection starts: 9/15/2017, erection ends: 9/17/2017. erect one 70' ø tent for midnight circus in the parks benefit
+- new 2021-11-04 1531 N Damen Ave [-2264, 1200] permit expires on 01/04/2022 erection starts: 11/1/2021, erection ends: 1/1/2022. erection starts: 11/1/2021, erection ends: 1/1/2022. tent- self-cert 60 day event (11/11
+- new 2022-01-05 1531 N Damen Ave [-2264, 1200] permit expires on 03/05/2022 erection starts: 1/1/2022, erection ends: 3/1/2022. tent-reinstate 100945885- self-cert 60 day event (01/11/2022-03/11/2022) one off hospital
+- new 2022-03-08 1531 N Damen Ave [-2264, 1200] permit expires on 05/08/2022 erection starts: 3/1/2022, erection ends: 5/1/2022. tent-reinstate 100945885- self-cert 60 day event (03/1/2022-05/1/2022) one off hospitalit
+- new 2022-05-10 1531 N Damen Ave [-2264, 1200] permit expires on 07/09/2022 erection starts: 5/8/2022, erection ends: 11/3/2022. tent-reinstate 100945885- self-cert 180 day event (05/8/2022-11/3/2022) one off hospital
+- new 2022-10-28 1531 N Damen Ave [-2264, 1200] permit expires on 12/28/2022 erection starts: 11/8/2022, erection ends: 5/6/2023. tent-reinstate 100945885- self-cert 180 day event (11/8/2022-5/6/2023) one off hospitali
+- new 2017-06-07 1542 N Damen Ave [-2289, 1174] permit expires on 08/07/2017 erection starts: 6/10/2017, erection ends: 6/11/2017. green music fest 2017 stages. 2-24x16 mobile stages w/ wings. criterion productions.
+- new 2024-06-27 1628 N Damen Ave [-2292, 962] self cert :2019 cbc: erect 4 story 6 dwelling unit iiia masonry building with ground floor retail , second floor front balcony and rear deck, third and fourth floor front
+- new 2018-08-20 1714 N Damen Ave [-2295, 801] permit expires on 10/20/2018 erection starts: 8/20/2018, erection ends: 8/29/2018.temporary interior structure- 4 day event (8/23/18-8/26/18) erect 490 linear feet tempor
+- down 2023-08-21 1741 N Damen Ave [-2272, 721] wreck and remove a 2 story masonry building
+- new 2023-08-31 1745 N Damen Ave [-2272, 708] (direct developer services / 2019 cbc) new construction of a 3-story early childhood daycare facility and associated site work, as per plans. (occupancy classification: i
+- down 2023-08-21 1747 N Damen Ave [-2272, 702] wreck and remove a 1 story masonry building
+- down 2023-08-21 1749 N Damen Ave [-2272, 696] wreck and remove a 2 story masonry building
+- new 2025-12-01 1355 N Dean St [-1709, 1426] proposed 3 story/6 unit residence w/basement and roof decks/enclosures, front decks, rear 3 story stairs, and attached 6 car garage (1 ada) w/roof deck, per plans. variat
+- down 2026-01-20 1355 N Dean St [-1709, 1426] wreck and remove a 1 story frame residence (front only)
+- down 2020-10-07 1357 N Dean St [-1714, 1422] wreck and remove a 2 story frame multi unit residence
+- down 2025-01-17 1410 N Elk Grove Ave [-1903, 1261] wreck and remove a 2 story masonry multi unit residence
+- new 2024-11-27 1412 N Elk Grove Ave [-1913, 1262] sc 2019 cbc: proposed 3 story/6 unit residence w/basement, roof deck/enclosure, 1st floor terrace, 2nd floor balcony, and attached 2 and 4 car garages w/roof deck, per pl
+- down 2025-01-17 1412 N Elk Grove Ave [-1909, 1261] wreck and remove a 4 story masonry multi unit residence
+- down 2026-06-09 1414 N Elk Grove Ave [-1917, 1261] wreck and remove a 2 story frame multi unit residence
+- new 2026-10-26 1414 N Elk Grove Ave [-1926, 1258] self -cert 2019 cbc: erect a 3, story va, 6 dwelling, unit building with basement, nfpa 13r sprinkler system, roof deck,2 roof access, rear stairs, first, floor rear cove
+- new 2026-09-03 1420 N Elk Grove Ave [-1941, 1245] self - cert 2019 cbc:erect a 3 story, type va, 3- dwelling unit with basement: roof deck: one roof access, first, second and third fl rear covered roof decks; rear stairs
+- down 2026-05-22 1422 N Elk Grove Ave [-1945, 1242] wreck and remove a 2 story masonry residence only (front)
+- down 2026-05-22 1422 N Elk Grove Ave [-1945, 1242] wreck and remove a 1 story frame coach house (rear)
+- down 2019-11-20 1502 N Elk Grove Ave [-2014, 1183] wreck and remove a 2 story masonry residence
+- new 2020-09-04 1504 N Elk Grove Ave [-2019, 1179] self-cert-revision to permit #100829967 to reduce the gross square footage from 5,890 sf to 5,350 sf and to create a below grade connection from the residence to the deta
+- down 2019-11-06 1506 N Elk Grove Ave [-2023, 1175] wreck and remove a 2 story masonry multi unit residence and a detached frame garage
+- new 2019-12-09 1506 N Elk Grove Ave [-2023, 1175] self-cert:construct a new three story plus basement single family residence with a detached garage per the plans. construction class iv-4 residential use a-1. **full bldg
+- new 2019-10-17 1520 N Elk Grove Ave [-2055, 1148] self-certification review: erect 3 story 2 d.u. building (3b construction) with basement, rooftop deck, rooftop stair enclosure, detached 2 car garage (3b construction) w
+- down 2019-11-06 1520 N Elk Grove Ave [-2055, 1148] wreck and remove two story brick building and frame garage
+- new 2022-09-13 1528 N Elk Grove Ave [-2073, 1132] self-cert 2019 cbc: full building permit for 3 story 2 d.u. building with basement, front terrace at 1st story, rear deck with stair at 1st/2nd/3rd stories, front deck at
+- down 2022-10-19 1528 N Elk Grove Ave [-2073, 1132] wreck and remove a 2 story masonry multi unit residence and a detached frame garage
+- new 2026-08-07 1225 N Hermitage Ave [-1737, 1762] self cert 2019 cbc: full building permit for 2 story single family residence with basement, roof access, roof deck, rear deck, front porch, driveway, attached garage with
+- new 2026-04-03 1233 N Hermitage Ave [-1738, 1741] self cert 2019 cbc: full building permit for 2 story single family residence with basement, roof access, roof deck, rear deck with pergola, front porch, front & rear balc
+- new 2026-02-13 1604 N Hermitage Ave [-1784, 1024] dds 2019 cbc: full building permit for 5 story 8 unit mixed use building w/ 1st floor retail, 2nd-5th floor balconies, roof deck/enclosure, and 8 car garage w/roof deck. 
+- new 2019-12-31 1724 N Hermitage Ave [-1789, 763] erect a new two story w/ basement masonry single family home as per plans. building is consistent with permit #100778036, issued on 02-07-2019 for the size, shape, locati
+- new 2018-11-28 1534 N Honore St [-1992, 1160] self-certification review: erect 3 story 3 d.u. building (3b construction) with basement, rooftop deck, rooftop stair enclosure, 2 car garage (3b construction) at basemen
+- new 2026-05-07 1541 N Honore St [-1960, 1156] ¿self¿cert 2009 cbc: erect new 3¿story type va frame residential building with 3 dwelling units, basement, rear stairs, third¿floor private roof deck, first¿floor rear po
+- down 2026-05-21 1541 N Honore St [-1960, 1156] wreck and remove a 2 story masonry/frame residence
+- down 2019-08-15 1342 N Hoyne Ave [-2484, 1525] wreck and remove a 2 story masonry residence
+- new 2019-08-26 1342 N Hoyne Ave [-2484, 1525] new single family 3 story w/basement and detached 3 car garage
+- down 2018-05-21 1743 N Hoyne Ave [-2476, 716] wreck and remove a 2 story masonry multi unit residence in the front
+- down 2018-05-21 1743 N Hoyne Ave [-2476, 716] wreck and remove a 1 1/2 story masonry residence (coach house) in the rear
+- new 2018-04-19 1745 N Hoyne Ave [-2476, 709] self-cert: rt-4. erect new residential 4 dwelling unit, 3 story building, with detached garage, as per plans. *** no roof deck ***
+- new 2026-04-06 1746 N Hoyne Ave [-2500, 711] spr 2019 cbc:-new fully sprinklered (s13d), 3-story, type v-a construction, w/ basement-new 1-story attached garage w/ roof deck-automatic sprinklers provided throughout 
+- down 2026-01-09 1750 N Hoyne Ave [-2501, 694] complex demolition: wreck and remove a 3 story masonry multi unit residence
+- new 2021-08-26 1830 N Hoyne Ave [-2502, 588] sc 2019 cbc: 625 s.f. expansion to an existing 2 car garage accessory structure to an existing single family residence and expand the lot with open yard with sod at grade
+- down 2021-08-17 1838 N Hoyne Ave [-2503, 562] wreck and remove a 2 story masonry residence and a detached masonry garage
+- down 2019-05-09 1452 N Leavitt St [-2691, 1298] wreck and remove a 2 story masonry multi unit residence and a detached frame garage
+- new 2019-06-05 1452 N Leavitt St [-2691, 1298] self-certification review: erect 4 story 3 d.u. building (3b construction) with basement, front balcony at 1st/2nd/3rd floors, front deck at 4th floor, rear deck at 1st f
+- new 2019-05-22 1526 N Leavitt St [-2694, 1172] sel-cert: proposed 3 story 3 du w/basement, rooftop deck, 3 story rear deck w/stairs, and 3 car detatched garage w/eooftop deck, per plans.
+- new 2023-10-13 1223 N Marion Ct [-1966, 1781] self-cert 2019 cbc: full building permit for 2 story single family residence with basement, rooftop deck, trellis, rooftop stair enclosure, front terrace at 1st story, fr
+- down 2023-10-17 1225 N Marion Ct [-1966, 1775] wreck and remove a 2 story frame multi unit residencer
+- down 2020-10-09 1243 N Marion Ct [-1967, 1720] emergency wreck and remove a 2 story masonry residence
+- new 2023-05-26 1243 N Marion Ct [-1967, 1720] new wd frame construction type 5-a-ns, r-5 occupancy single family residence, (2) story plus basement with rooftop stair enclosure and occupiable rootop deck. new 2 car g
+- new 2022-08-05 1246 N Marion Ct [-1992, 1708] spr 2019 cbc:- erect 2 story with basement frame single family residence with roof top deck, pergola on roof top deck, stair enclosure, new rear deck, front stairs & new 
+- down 2022-07-11 1248 N Marion Ct [-1992, 1702] wreck and remove a two story masonry residence
+- down 2026-03-04 1263 N Marion Ct [-1968, 1658] complex demolition: wreck and remove a two story masonry residential building
+- new 2026-07-14 1263 N Marion Ct [-1968, 1658] sc 2019 cbc. erect a two-story type va frame single-family residence with a basement, a roof-top deck with an access stair and a pergola. a new at grade enclosed walkway 
+- new 2021-10-25 1715 N Marshfield Ave [-1562, 786] sc 2019 cbc: new 2 story frame sfr w/ bsmt & roof deck & new 2 car frame garage w/ roof deck per plans.
+- down 2021-12-02 1715 N Marshfield Ave [-1562, 786] wreck and remove a 2 story masonry multi unit residence
+- new 2026-01-21 1280 N Milwaukee Ave [-1597, 1667] self cert 2019 cbc: full building permit for 4 story with no basement, 1 ground fl. retail space + multi-unit residential 3 d.u.'s above. an attached 2 car evse-ready pri
+- new 2025-02-03 1289 N Milwaukee Ave [-1591, 1640] spr 2019 cbrc: interior alteration to an existing pet supplies plus tenant space to provide expanded grooming and dog wash services as per plans occupancy group m type ii
+- new 2021-10-05 1348 N Milwaukee Ave [-1760, 1529] alpha and beta sectors: replace existing sbnhh antenna with (1) nnh4-65bant nna in p1. move 4478 b5 rru from p1 to p3/p4. relocate rru-32 b66 from p2 to p1 and remove 700
+- new 2025-07-23 1365 N Milwaukee Ave [-1787, 1473] permit expires on 09/23/2025 erection starts: 7/25/2025, erection ends: 7/28/2025. self cert. cbc 2019. wicker park fest 2025 mobile stages on july 25-27 2025. set-up jul
+- new 2026-07-08 1365 N Milwaukee Ave [-1787, 1473] permit expires on 09/08/2026 erection starts: 7/24/2026, erection ends: 7/26/2026. cbc 2019. reinstatement of 2025 permit 101072081 for the 2026 wicker park fest mobile s
+- new 2022-07-15 1372 N Milwaukee Ave [-1815, 1482] temporary trailer for office and drug store to be used during drug store renovation under separate permit
+- new 2019-12-30 1455 N Milwaukee Ave [-2009, 1284] installation of steel support framing for rtu (by others)
+- new 2018-07-24 1565 N Milwaukee Ave [-2216, 1106] permit expires on 09/20/2018 erection starts: 7/27/2018, erection ends: 7/29/2018. self cert.wicker park fest 2018 - stages. 2-24x16 and 2-16x16 mobile stages. criterion 
+- new 2019-07-24 1565 N Milwaukee Ave [-2216, 1106] permit expires on 09/24/2019 erection starts: 7/26/2019, erection ends: 7/28/2019. self cert. wicker park fest 2019. reinstatement of permit 100773080. same 2-24x16 and 2
+- new 2021-07-19 1565 N Milwaukee Ave [-2216, 1106] permit expires on 09/19/2021 erection starts: 7/23/2021, erection ends: 7/25/2021. self certification. 2 mobile stages for the 2021 wicker park street fest. 1-24x16 and 1
+- new 2022-07-15 1565 N Milwaukee Ave [-2216, 1106] permit expires on 09/15/2022 erection starts: 7/22/2022, erection ends: 7/24/2022. self certification. 2022 wicker park street fest with 2 mobile stages. 1-24x16 and 1-16
+- new 2023-07-13 1565 N Milwaukee Ave [-2216, 1106] permit expires on 09/13/2023 erection starts: 7/28/2023, erection ends: 7/30/2023. self cert. wicker park fest 2023 mobile stages. 2-24x16 mobile stages. criterion produc
+- new 2024-07-08 1565 N Milwaukee Ave [-2216, 1106] permit expires on 09/08/2024 erection starts: 7/26/2024, erection ends: 7/28/2024. self cert. cbc 2019. reinstatement of 2023 permit 101023791 for the wicker park fest 20
+- new 2017-07-26 1572 N Milwaukee Ave [-2247, 1112] permit expires on 09/25/2017 erection starts: 7/29/2017, erection ends: 7/30/2017. wicker park fest stages - reinstatement of permit 100659278. same stages - 1-16x16 and 
+- new 2017-08-28 1767 N Milwaukee Ave [-2672, 712] ***direct developer services*** revision to permit number 100655685; adding one black iron grease duct in a six story 94 dwelling unit building with ground floor retail a
+- new 2021-03-12 1631 N Oakley Ave [-2876, 969] self-cert 2019 cbc: full building permit for 2 story single family residence with basement, rooftop deck with wood trellis, rooftop stair enclosure, detached 2 car garage
+- new 2026-11-13 1335 N Oakley Blvd [-2864, 1561] self -cert 2019 cbc: erect a 2 story va frame single family residence with basement, rear raised deck, and erect deatached 2 car garage roof deck and pergolas, rear wood 
+- new 2022-10-05 1341 N Oakley Blvd [-2864, 1543] self-cert 2019 cbc: new rear 2 story adu (1 unit and garage). all work per plans. iiib const - r-5 occ.
+- down 2023-11-02 1342 N Oakley Blvd [-2889, 1537] wreck and remove a 2 story masonry residence and a detached frame garage
+- new 2023-11-29 1342 N Oakley Blvd [-2889, 1537] self-cert 2019 cbc: erect a 2 story masonry single family residence with a basement, roof deck and a detached 2 car garage with a roof deck, pergola and access stair from
+- down 2021-08-27 1353 N Oakley Blvd [-2865, 1505] wreck and remove a 2 story masonry multi unit residence and a detached frame garage
+- new 2026-09-01 1535 N Oakley Blvd [-2872, 1156] self-cert 2019 cbc: full building permit for 3 story 7 d.u. building with basement, rooftop deck, pergola, rooftop stair enclosures, rear deck at 1st story, front balony 
+- new 2026-09-01 1541 N Oakley Blvd [-2872, 1137] self-cert 2019 cbc: full building permit for 3 story 7 d.u. building with basement, rooftop deck, pergola, rooftop stair enclosures, rear deck at 1st story, front balony 
+- new 2017-07-21 1212 N Paulina St [-1708, 1810] self-certification review: erect 3 story 3 du building with basement (3b construction), roof top deck, roof top stair enclosure, rear 3 story deck, 4 story stair to roof,
+- down 2019-03-18 1217 N Paulina St [-1684, 1795] wreck and remove a 2 story masonry multi unit residence and a detached frame garage
+- new 2019-04-03 1217 N Paulina St [-1684, 1795] erect a 4 story iiib masonry 3 unit aparment building with basement and rood deck and 3 parking spaces per plans
+- down 2025-12-16 1222 N Paulina St [-1709, 1779] wreck and remove a 1.5 story frame residential building and detached masonry garage
+- new 2025-12-09 1224 N Paulina St [-1709, 1773] self-cert 2019: proposed 2 story sfr w/basement, roof enclosure, 5' front/side fences, rear water feature, and 2 car attached garage, per plans. variations #429/430-25-z 
+- new 2026-01-28 1230 N Paulina St [-1709, 1754] self cert 2019 cbc: full building permit for 2 story single family residence with basement, roof access & attached garage. (occupancy r-5; type iii-a construction).
+- down 2017-12-19 1233 N Paulina St [-1685, 1743] wreck and remove a 1 story masonry residence and a detached frame garage
+- new 2018-07-05 1233 N Paulina St [-1685, 1743] self-cert: erect 4 story 4 d.u. building (3b construction), roof top deck, roof top stair enclosures, rear deck with stair at 1st, 2nd/3rd floors, interior 4 car garage (
+- down 2026-01-20 1414 N Paulina St [-1675, 1398] wreck and remove a 2 story frame coach house (rear only)
+- down 2026-01-30 1414 N Paulina St [-1675, 1398] complex demolition: wreck and remove a 2 story frame multi unit residence and a detached masonry garage
+- down 2018-11-27 1428 N Paulina St [-1676, 1368] wreck and remove a 2 story frame multi unit residence and a detached frame garage
+- new 2019-01-10 1428 N Paulina St [-1676, 1368] self-certification review: erect 4 story 3 d.u. building (3b construction) with basement, deck at 4th floor, 3 exterior parking spaces on concrete pad as per plan.
+- new 2018-07-31 1442 N Paulina St [-1677, 1316] rebuilding fire damaged 2 1/2 story, 2 dwelling units coach house with sae. all work as per plans.
+- down 2018-08-21 1442 N Paulina St [-1677, 1316] wreck and remove a 2 story rear coach house only
+- down 2021-10-29 1621 N Paulina St [-1660, 971] wreck and remove a 2 story frame multi unit residence
+- new 2021-11-04 1621 N Paulina St [-1660, 971] erect a 2 story frame single family residence with a basement, new 2 car garage with roof deck and access stair, as per plans.type va const, r-5 use.
+- down 2019-01-14 1629 N Paulina St [-1660, 946] wreck and remove a 2 story masonry multi unit residence and a detached frame garage
+- new 2017-04-07 1645 N Paulina St [-1661, 895] *****self cert***** erect new 2 story plus basement sfr, type iva frame with brick veneer. new attached masonry 3 car garage. all work as per plans. full building sprinkl
+- new 2024-09-26 1317 N Western Ave [-3065, 1622] spr 2019 cbc: new construction of 5 story mixed use building with 19 residential dwelling units + 1 retail space + indoor garage with 19 parking spaces as per plans. (occ
+- new 2019-06-21 1318 N Western Ave [-3090, 1616] erect 5 story 16 d.u. building (1c construction), 1st floor retail, 16 car garage at 1st floor, rooftop stair enclosures as per plan. 6'-0" high, 3'-8" by 11'-2" masonry 
+- new 2020-03-27 1330 N Western Ave [-3091, 1579] erect 5 story 8 d.u. building (ic construction), 1st floor office, 8 car garage at 1st floor, rooftop stair enclosure, front balconies at 2nd/3rd/4th/5th floors, partial 
+- new 2022-05-13 1335 N Western Ave [-3066, 1566] spr 2019 cbc: new 5 story mixed use building with 19 residential dwelling units + 1 retail space + indoor garage w/ 19 parking spaces as per plans. (occupancy r-2, b; con
+- new 2022-11-17 1335 N Western Ave [-3066, 1566] spr 2019 cbrc: revision to building permit #100935995: reduction of building height by 24" (new ht: 59'-0 3/4" bldgs; 58'-0" zoning); compliance with applicable 2021 inte
+- new 2019-05-08 1343 N Western Ave [-3067, 1541] self certification- new construction of 4 story with 1 commercial unit at grade and 3 dwelling units. masonry building with shallow foundation, roof top stairway encl. an
+- new 2022-11-10 1355 N Western Ave [-3068, 1503] erect a 4 story, 12 dwelling unit fully sprinklered masonry building with retail on the ground floor. to include front & rear balconies, roof decks, elevator, interior tr
+- new 2019-11-15 1454 N Western Ave [-3096, 1301] oia '1456 n western ave' erect a 4 story 3b masonry 4 du residential bldg. w/ basement, rooftop stairway enclosures, 2-car attached garage and 2 parking stalls on slab, a
+- down 2017-06-27 1510 N Western Ave [-3097, 1236] wreck and remove a 2 story masonry multi unit residence
+- down 2017-06-27 1512 N Western Ave [-3097, 1230] wreck and remove a 1 story masonry commercial building
+- new 2017-09-05 1512 N Western Ave [-3097, 1230] erect new 4 story, iii-b, 8du apartment building w/basement as per plans *structural peer review* current use: residential and commercial/proposed use: residential**certi
+- new 2018-02-21 1512 N Western Ave [-3097, 1230] revision to permit # 100686265 to revise bedrooms in units 1n and 1s, add rear balconies and revise windows as per plans.
+- new 2018-07-13 1516 N Western Ave [-3098, 1217] self-cert: erect new 4 story, iii-b, 8du apartment building w/basement as per plans *structural peer review* current use: residential and commercial/proposed use: residen
+- down 2018-06-22 1518 N Western Ave [-3098, 1211] wreck and remove a 3 story mixed use masonry building
+- down 2019-10-25 1523 N Western Ave [-3073, 1198] wreck and remove a 1 story masonry building
+- new 2019-11-15 1523 N Western Ave [-3073, 1198] erect 5 story 12 d.u. building (1c construction), 1st floor retail, 12 car garage at 1st floor, rooftop stair enclosures, rooftop deck over portion of garage as per plan.
+- new 2022-09-07 1605 N Western Ave [-3076, 1052] dds 2019 cbc: erect a new, 1 story "shell building only" structure built specifically to house a retail tenant. tenant plans shall be submitted separately. work to includ
+- new 2022-09-08 1611 N Western Ave [-3077, 1035] spr 2019 cbc: new construction of a 1 story retail building to include base building mechanical, electrical, plumbing, civil site work, new masonry trash enclosure and la
+- new 2017-11-29 1628 N Western Ave [-3102, 977] erect a 4 story ,iiib masonry 3 unit apartment building with ground floor commercial per plans
+- new 2017-04-12 1636 N Western Ave [-3103, 952] erect new 4 story masonry building containing 3 residential units and 1 retail space as per plans
+- new 2019-04-10 1659 N Western Ave [-3079, 895] new 4 story building with retail on 1st floor, 3 total dwelling units on 2nd, 3rd, and 4th floors.new parking lot and site work. with new 6ft. max height iron sliding gat
+- new 2019-11-26 1661 N Western Ave [-3079, 889] self cert: prototypical new building 4 story building with retail on 1st floor, 3 total dwelling units on 2nd, 3rd, and 4th floors. new parking lot and site work.- based 
+- new 2017-09-11 1667 N Western Ave [-3080, 862] erect new 4 story masonry building with rooftop access, first floor commercial space and interior 25 car garage, 30 residential units 2nd floor thru 4th floor, type 3b co
+- down 2017-09-12 1667 N Western Ave [-3080, 862] wreck and remove a 1 story masonry building
+- down 2017-09-12 1675 N Western Ave [-3081, 827] wreck and remove a 1 story masonry building
+- new 2019-07-08 1700 N Western Ave [-3104, 871] direct developer services** erect new 5 story masonry building mixed use building with rooftop access..first floor retail space and interior 29 car garage as per plans.. 
+- down 2019-05-21 1704 N Western Ave [-3104, 856] wreck and remove a 1 story frame commercial garage
+- down 2019-05-21 1710 N Western Ave [-3105, 835] wreck and remove a 2 story masonry commerical building
+- down 2019-05-21 1712 N Western Ave [-3105, 827] wreck and remove a 2 story frame residence and a detached frame garage
+- down 2019-05-28 1714 N Western Ave [-3105, 820] wreck and remove a 1 story frame residence and a detached frame garage
+- down 2018-06-12 1741 N Western Ave [-3082, 741] wreck and remove a 2 story masonry building
+- new 2019-02-18 1741 N Western Ave [-3082, 741] erect new 4 story brick building w/ basement, 25 du's with attached 1 story masonry garages as per plans.
+- new 2019-07-15 1744 N Western Ave [-3107, 729] ***direct developer services*** full building permit (inclusive of foundation) for a proposed six story 109 dwelling unit building with 42 parking spaces and retail/comme
+- down 2019-04-01 1750 N Western Ave [-3107, 710] wreck and remove a 1 story masonry building (gas station), 1 story masonry car wash and a metal canopy
+- new 2019-01-28 1327 N Wicker Park Ave [-1900, 1505] new 3 story multi-family residential masonry building.work to include: architectural, mechanical, electrical, plumbing and structural. proposed occupancy: residential (a2
+- new 2026-03-25 1756 N Wilmot Ave [-2567, 722] spr 2019 cbc construct a new rear detached fire treated wood stud two car garage with a roof deck, wood pergola and a metal acess stair and a non-combustible rear deck re
+- new 2017-12-13 1766 N Wilmot Ave [-2584, 707] erect new 3-story w/ basement type iii-b sfr with attached garage as per plans.
+- new 2017-05-10 1614 N Winchester Ave [-2191, 1000] erect 2 story with basement single family residence (4a construction), roof top deck, roof top stair enclosure, rear deck at 1st floor, detached 2 car garage with roof to
+- down 2017-06-05 1614 N Winchester Ave [-2191, 1000] wreck and remove a 2 story frame multi unit residence and a detached masonry garage
+- new 2017-05-10 1616 N Winchester Ave [-2191, 994] erect 2 story with basement single family residence (4a construction), roof top deck, roof top stair enclosure, rear deck at 1st floor, detached 2 car garage with roof to
+- new 2026-03-23 1628 N Winchester Ave [-2192, 956] proposed 2 story sfr w/basement, roof deck/enclosure and pergola, front stairs, 4' front iron/6' side wood fences, and 2 car garage w/roof deck, per plans.
+- down 2025-12-15 1630 N Winchester Ave [-2192, 950] wreck and remove a 1-2 story masonry residence
+- down 2017-09-26 1648 N Winchester Ave [-2193, 894] wreck and remove a 1 story masonry coach house (rear)
+- down 2017-12-20 1648 N Winchester Ave [-2193, 894] wreck and remove a 1 1/2 story frame residence (front) only
+- new 2018-04-06 1648 N Winchester Ave [-2193, 894] self-cert: erect new 2 story masonry single family residence with basement and detached garage, masonry garden wall as per plans.
+- new 2025-07-08 1736 N Winchester Ave [-2195, 736] self -cert 2019 cbc:a 3-story type va frame single-family residence with basement, nfpa 13r sprinkler system, roof deck (open and covered), second fl rear balcony, rear r
+- down 2025-07-28 1736 N Winchester Ave [-2195, 736] wreck and remove a 2 story frame multi unit residence (abatement company must be on site for demolition)
+- down 2019-06-14 1626 N Wolcott Ave [-2090, 961] wreck and remove a 2 story masonry multi unit residence
+- new 2019-09-12 1628 N Wolcott Ave [-2090, 954] oia '1626 n wolcott ave' new construction of two-story single family residence with basement and masonry garage with roof deck
+- down 2026-11-25 1632 N Wolcott Ave [-2090, 942] demolition of a 2-story residential occupancy building. 1 residential units. 0 non-residential units. includes demolition of residential private garage. location on lot: 
+- down 2024-12-10 1637 N Wolcott Ave [-2066, 929] wreck and remove a 3 story masonry multi unit residence
+- new 2017-12-14 1646 N Wolcott Ave [-2091, 898] self-cert: erect new 3 story single family house w/ rear deck, attached garage, & 6' fence at rear per plans
+- down 2021-06-22 1723 N Wolcott Ave [-2069, 775] wreck and remove a 2 story masonry multi unit residence and a detached frame garage
+- new 2021-06-24 1723 N Wolcott Ave [-2069, 775] existing multifamily residential building to be demolished to erect a new 2 story plus basement single family home with a roof deck and a new 2 car garage with a roof dec
+- down 2017-12-20 1729 N Wolcott Ave [-2069, 757] wreck and remove a 2 story masonry residence and a detached frame garage
+- new 2024-07-24 1729 N Wolcott Ave [-2069, 757] spr 2019 cbc erect 2-story, single family residence with rooftop deck, penthouse and basement. erect 2-car garage with rooftop deck and stairs. erect combination of 5' hi
+- down 2021-08-20 1428 N Wood St [-1880, 1329] wreck and remove a 1 story masonry building
+- down 2024-05-31 1457 N Wood St [-1857, 1237] wreck and remove a 2 story frame multi unit residence and a detached frame garage
+- new 2024-07-29 1457 N Wood St [-1857, 1237] self cert 2019 cbc: erect fully sprinklered 3 story with basement type iii-a construction single family residential detached private garage with roof deck as per plans.
+- down 2024-01-08 1459 N Wood St [-1857, 1227] wreck and remove a 2 story frame multi unit residence
+- down 2024-01-08 1461 N Wood St [-1857, 1217] wreck and remove a 2 story frame multi unit residence
+- new 2017-06-20 1519 N Wood St [-1858, 1181] erect 3 story 2 d.u. building with roof top deck (3b construction), roof top stair enclosure, rear 3 story deck with stair to roof, front deck at 3rd floor, detached 2 ca
+- down 2022-05-18 1528 N Wood St [-1883, 1154] wreck & remove 2 story brick residence
+- new 2022-06-08 1528 N Wood St [-1883, 1154] self-cert 2019 cbc: full building permit for 3 story 3 d.u. building with basement, rear terrace at 1st story, rear stair at 1st/2nd/3rd stories, rooftop deck, rooftop st
+- down 2018-01-16 1636 N Wood St [-1888, 925] wreck and remove a 1 story frame/masonry residence and a detached frame garage
+- new 2018-01-19 1636 N Wood St [-1888, 925] self-cert: erect new 2-story masonry single family residence with full basement and detached masonry garag as per plans. sprinkler sysytem installation to be a separate a
+- new 2023-05-03 1740 W Beach Ave [-1802, 1370] spr 2019 cbc new single family residence with new 2 car garage and new wood fence and roof top
+- down 2023-09-19 1740 W Beach Ave [-1802, 1370] wreck and remove a 2 story masonry multi unit residence and a detached frame garage
+- down 2021-06-08 2105 W Caton St [-2499, 910] wreck and remove a 1 story masonry building
+- new 2021-06-02 2111 W Caton St [-2517, 910] self-certification review: erect 4 story 8 d.u. building (3b construction), 1st floor retail, 8 car garage (3b construction) at 1st floor, rooftop deck, rooftop stair enc
+- new 2022-10-06 2007 W Churchill St [-2315, 599] permit expires on 12/06/2022 erection starts: 10/7/2022, erection ends: 10/8/2022. self cert. dark matter movie tents at churchill park. 2- 40x100 pole tents. blue peak t
+- new 2025-10-10 2014 W Churchill St [-2341, 576] self certified 2019 cbc. erect 2 story frame single family residence with basement, roof top deck, front metal stairs, 2 car detached garage with roof top deck.bldg. - v-
+- new 2021-12-07 1736 W Crystal St [-1788, 1755] proposed 2 car garage w/roof deck and stairs serving an existing 2 story building, per plans.
+- down 2021-04-16 1936 W Crystal St [-2185, 1750] wreck and remove a 3 story masonry multi unit residence
+- new 2022-08-29 2017 W Crystal St [-2324, 1777] sc 2019 cbc: proposed 3 story/2 unit residence w/basement and roof deck/enclosure, rear 3 story stairs/2 story decks, 2 story front porches, and rear 2 car garage w/roof 
+- down 2022-10-06 2017 W Crystal St [-2324, 1777] wreck and remove a 2 story masonry multi unit residence and a detached frame garage
+- down 2017-04-12 2025 W Crystal St [-2349, 1778] wreck and remove a 2 story masonry multi unit residence and detached frame garage
+- new 2017-07-11 2025 W Crystal St [-2349, 1778] new 3 residential unit 3 story frame building with basement per plans. new car masonry garage per plans. sprinkler system installation to be a separate submission to the 
+- down 2018-08-20 2122 W Crystal St [-2546, 1758] wreck and remove existing brick commercial building (aka 2122-24 w. crystal)
+- new 2018-08-30 2122 W Crystal St [-2546, 1758] self certification process, erect new 3 story masonry building with basement 6 residential units, (2) new mechanical penthouse and roof deck, 6 car detached masonry garag
+- new 2023-04-19 2125 W Crystal St [-2552, 1782] sc 2019 cbc: erect 3 story 4 unit (r-2), va frame building with basement, and rear deck first floor, private roof deck third floor, with nfpa 13 sprinkler system and deta
+- new 2023-11-06 2125 W Crystal St [-2552, 1782] alteration to revise masonry 5 car garage issued under permit #101007664 to 4 car garage with trash enclosure to serve existing 4 dwelling unit , per plans
+- down 2023-06-01 2127 W Crystal St [-2558, 1782] wreck and remove a 2 story masonry building (church)
+- new 2023-04-18 2129 W Crystal St [-2565, 1782] erect a 3 story 6 dewelling unit va frame building with basement, first floor rear deck and private roof deck, stair access principal building, and detached 6 car garage 
+- new 2023-01-13 1636 W Division St [-1576, 1840] self-cert 2019 cbc: initial interior build-out of 5,434 sf unfinished tenant space for medical spa/office, single tenant for whole building (occupancy group b, type iii-b
+- down 2020-12-01 1638 W Division St [-1582, 1840] wreck and remove a 3 story masonry multi unit residence
+- new 2022-06-30 1638 W Division St [-1582, 1840] self-cert 2019 cbc: full building permit for 2-story commercial building core & shell with elevator and trash enclosure (occupancy group b, type iii-b construction)
+- new 2017-04-26 1640 W Division St [-1587, 1840] ***direct developer services*** full building permit for a proposed 15 story residential building with 140 dwelling units, 50 parking spaces and retail on the ground floo
+- new 2017-11-03 1640 W Division St [-1587, 1840] ***direct developer services*** revision to foundation and superstructure permit number 100669848; low-rise wall abutting east property line has been revised to precast c
+- new 2017-12-07 1640 W Division St [-1587, 1840] ***direct developer services*** revision to full building permit 100695536; level 1 layout revision to relocate the residential lobby to the west face of the building. si
+- new 2018-08-08 1640 W Division St [-1587, 1840] ***direct developer services*** revision to full building permit100695536; level 2 commercial space revised to accommodate future tenant, amenity spaces reconfigured; all
+- new 2019-02-01 1640 W Division St [-1587, 1840] *** direct developer services *** revision to permit number 100695536; the scope of the revision encompasses work required to subdivide the level one (1) retail space int
+- new 2019-05-13 1648 W Division St [-1610, 1841] ***direct developer services*** new seven story residential building (including foundation) with 43 dwelling units and 40 parking spaces as per plans***
+- new 2020-09-04 1648 W Division St [-1610, 1841] ***direct developer services*** revision to permit number 100766080; removal of restroom at rooftop as per plans *consultant reviewer: globetrotters engineering
+- new 2020-04-22 1650 W Division St [-1616, 1841] ***direct developer services*** new construction of twelve (12) four (4) story townhomes as per plans
+- new 2020-09-25 1824 W Division St [-1941, 1848] permit expires on 11/25/2020 erection starts: 10/7/2020, erection ends: 12/6/2020. self cert. parlor pizza bar 2 - division st. dining tent. 1-30x50 tent. partytime-hdo p
+- new 2021-04-29 1824 W Division St [-1941, 1848] permit expires on 06/29/2021 erection starts: 5/1/2021, erection ends: 10/28/2021. self cert. reinstatement of permit 100892899 for parlor pizza bar 2 - division st. dini
+- new 2021-10-29 1824 W Division St [-1941, 1848] permit expires on 12/29/2021 erection starts: 10/28/2021, erection ends: 1/28/2022. self cert. reinstatement of 2020 permit 100892899 for parlor pizza bar 2 - division st
+- new 2022-04-12 1824 W Division St [-1941, 1848] permit expires on 06/12/2022 erection starts: 4/28/2022, erection ends: 10/25/2022. self cert. reinstatement of 2020 permit 100892899 for parlor pizza bar 2 - division st
+- new 2018-09-06 1825 W Division St [-1941, 1872] permit expires on 11/06/2018 erection starts: 9/7/2018, erection ends: 9/9/2018. tent- self-cert- renegade craft fair,inc.2 day event (9/8/18-9/9/18) erect one (1) 20'x30
+- new 2017-06-30 1904 W Division St [-2078, 1850] new carport (2) parking spaces, non combustible construction
+- down 2017-10-19 1950 W Division St [-2231, 1854] wreck and remove a 1 story masonry building and a detached steel frame canopy
+- new 2017-05-23 2125 W Division St [-2550, 1886] permit expires on 07/23/2017 erection starts: 6/2/2017, erection ends: 6/4/2017. do division street & sidewalk sale 2017 stages. 2-24x16 mobile stages w/ wings. criterion
+- new 2018-05-16 2125 W Division St [-2550, 1886] permit expires on 07/16/2018 erection starts: 6/1/2018, erection ends: 6/3/2018. erection starts: 6/1/2018, erection ends: 6/3/2018. do division street & sidewalk sale 20
+- new 2019-05-23 2125 W Division St [-2550, 1886] permit expires on 07/23/2019 erection starts: 5/31/2019, erection ends: 6/2/2019. do division street & sidewalk sale 2019 stages. reinstatement of 2017 permit #100705097.
+- new 2022-05-20 2125 W Division St [-2550, 1886] permit expires on 07/20/2022 erection starts: 6/3/2022, erection ends: 6/5/2022. do division street fest 2022 stages. reinstatement of 2017 permit # 100705097. same 2-24x
+- new 2023-05-12 2125 W Division St [-2550, 1886] permit expires on 07/12/2023 erection starts: 6/2/2023, erection ends: 6/4/2023. self cert. do division street fest 2023 stages. 2-24x16 mobile stages w/ wings. criterion
+- new 2024-03-12 2125 W Division St [-2550, 1886] permit expires on 05/12/2024 erection starts: 05/31/2024, erection ends: 06/03/2024. self cert. cbc 2019. reinst of 2023 permit 101016442. do division street fest 2024 st
+- new 2025-05-13 2125 W Division St [-2550, 1886] permit expires on 07/13/2025 erection starts: 5/30/2025, erection ends: 6/2/2025. self cert. cbc 2019. reinst of 2023 permit 101016442. do division street fest 2025 stage
+- new 2026-05-06 2125 W Division St [-2550, 1886] permit expires on 07/06/2026 erection starts: 5/29/2026, erection ends: 6/1/2026. erection starts: , erection ends: . self cert. cbc 2019. reinst of 2023 permit 101016442
+- new 2017-08-01 2233 W Division St [-2778, 1891] permit expires on 10/01/2017 erection starts: 8/3/2017, erection ends: 8/5/2017. self-certification canopy. chicago's best health festival canopy. 1-40x40 pole canopy. aa
+- new 2018-08-02 2233 W Division St [-2778, 1891] permit expires on 10/02/2018 erection starts: 8/2/2018, erection ends: 8/4/2018. self cert - acar req'd. chicago's best health fest canopies. 2-40x40 pole canopies. marqu
+- new 2022-07-20 1815 W Evergreen Ave [-1990, 1385] permit expires on 09/20/2022 erection starts: 7/22/2022, erection ends: 7/24/2022. self cert. wicker park fest - extra mobile stage. 1-24x16 mobile stage. criterion produ
+- new 2022-10-20 2122 W Evergreen Ave [-2551, 1547] self-cert 2019 cbc: replace existing garage with new 2-1/2 car wood frame 1-story garage for existing single-family residence (occupancy r-5; type va construction).
+- new 2021-06-14 2140 W Evergreen Ave [-2607, 1548] self-cert 2019 cbc: full building permit for 3 story 4 d.u. with basement, rooftop deck, rooftop stair enclosure, rear 3 story deck, detached 4 car garage with rooftop de
+- down 2017-04-25 1730 W Julian St [-1770, 1286] wreck and remove a 2 story frame residence (front)
+- down 2017-04-25 1730 W Julian St [-1770, 1286] wreck and remove a 1 story frame residence (coach house in rear)
+- new 2017-07-18 1730 W Julian St [-1770, 1286] erect 3 story 2 d.u. building with roof top deck (3b construction), roof top stair enclosure, rear 3 story deck with stair to the roof, front balcony at third floor, deta
+- new 2026-10-28 1733 W Julian St [-1776, 1310] self-certification 2019 cbrc: erect a new 3-story with basement, 2-dwelling-unit building with roof deck and roof access. detached 2-car masonry garage with roof deck, pe
+- down 2026-11-19 1733 W Julian St [-1776, 1310] demolition of a 2-story residential occupancy building. 2 residential units. 0 non-residential units. location on lot: front. (ordinary demolition.)
+- down 2019-07-30 1739 W Julian St [-1795, 1310] wreck and remove a 1 story masonry residence
+- new 2019-09-12 1739 W Julian St [-1795, 1310] self cert:- new construction of 3 story with basement 2 du masonry bldg with rooftop stairway encl., front 2nd floor balcony, 1st floor rear patio, rear steel open porch 
+- new 2020-01-14 1739 W Julian St [-1795, 1310] [revision of previous permit #100831862] new construction of 3-story (2) d.u. masonry building with basement, 3-story metal porch & 2-car garage, per plans.
+- new 2024-11-22 1717 W Le Moyne St [-1727, 1226] spr 2019 cbc. erect a new 2-story single family frame residence w/ basement and roof access. new detached 2-car frame garage. new 6 feet high wood & iron fence. all work 
+- down 2024-11-20 1719 W Le Moyne St [-1733, 1226] wreck and remove a 2 story masonry multi unit residence
+- down 2021-11-16 1743 W Le Moyne St [-1809, 1227] wreck and remove a 1 story masonry residence
+- new 2021-12-06 1743 W Le Moyne St [-1809, 1227] proposed 3 story sfr w/basement, 3rd floor roof deck, and 1 rear parking space, per plans.
+- new 2023-10-23 1757 W Le Moyne St [-1853, 1228] sc 2019 cbc: proposed 3 story/4 unit residence w/basement, roof deck/enclosures, 1st/2nd floor decks, and two rear 2 car garages w/roof decks, per plans.conditional appro
+- new 2017-10-17 2331 W Moffat St [-2990, 596] self-certification review: erect 2 story single family residence (4a construction) with basement, maintenance access stair, detached 2 car garage (4a construction) as per
+- down 2024-09-12 1642 W North Ave [-1609, 1031] wreck and remove a 1 story frame residence
+- new 2024-11-01 1642 W North Ave [-1609, 1031] 2019 cbc erect a 4 story, 3 dwelling unit type iiia sprinklered masonry building with an elevator, ground floor professional office, 6 foot high privacy fence, masonry tr
+- new 2019-12-05 1723 W North Ave [-1747, 1058] rear four story masonry addition and add a two story addition on top of the existing 2 story building. to include three outdoor parking stalls and a new trash enclosure. 
+- down 2026-02-09 1734 W North Ave [-1784, 1034] complex demolition: wreck and remove a 2 story masonry mixed use building
+- down 2026-02-09 1736 W North Ave [-1790, 1034] complex demolition: wreck and remove a 3 story masonry mixed use building
+- new 2024-11-22 1738 W North Ave [-1797, 1034] sc 2019 cbc erect a 4 story type iiia fully sprinklered mixed use masonry building with an elevatior. ground floor and second floor dental office with two dwelling units 
+- down 2026-11-12 1738 W North Ave [-1797, 1034] complex demolition: wreck and remove a 1 story masonry building
+- down 2017-04-12 1840 W North Ave [-2008, 1039] wreck and remove a 1 and 2 story masonry building
+- new 2017-08-10 1840 W North Ave [-2008, 1039] erect core/shell and foundation for a 2-story type 1-c construction restaurant building without basement as per plans. sq.footage:6687
+- new 2017-11-13 1840 W North Ave [-2008, 1039] new 1c construction for a 2 story restaurant 1st floor: 3,860. 2nd floor: 1,015 sq. ft: 7000 building address: 1840-44 w. north ave.
+- new 2018-12-06 1913 W North Ave [-2123, 1065] erection starts: 12/05/2018, erection ends: 4/30/2019. erect one temporary tent, 75' x 51'-2" per plans, for paradise park resturant fall-winter event; marquee events ren
+- new 2019-09-27 1913 W North Ave [-2123, 1065] permit expires on 11/27/2019 erection starts: 11/1/2019 erection ends: 4/30/2020 reinstatement of 2018 tent permit #100791517, same size tent, 75' x 51'-2", for paradise 
+- new 2020-09-23 1913 W North Ave [-2123, 1065] permit expires on 11/23/2020 erection starts: 10/1/2020, erection ends: 12/1/2020. tent- reinstate 100791517, original permit was under old chicago building code (issued 
+- new 2020-11-19 1913 W North Ave [-2123, 1065] permit expires on 01/19/2021 erection starts: 12/1/2020, erection ends: 2/1/2021. tent- reinstate 100791517, original permit was under old chicago building code (issued p
+- new 2021-01-22 1913 W North Ave [-2123, 1065] permit expires on 03/22/2021 erection starts: 2/1/2021, erection ends: 4/30/2021. tent- reinstate 100791517, original permit was under old chicago building code (issued p
+- new 2022-08-24 2021 W North Ave [-2358, 1071] new cta substation - piles only (vertical penetrations) permit
+- new 2022-11-10 2021 W North Ave [-2358, 1071] new cta substation and workrooms
+- new 2024-08-27 2248 W North Ave [-2846, 1057] self-cert 2019 cbc: full building permit for 4 story 3 d.u., 1st floor office, 2 car garge at 1st floor level, detached 1 car garage with rooftop deck, front balcony at 2
+- down 2023-04-27 2252 W North Ave [-2860, 1058] wreck and remove a 2 story frame multi unit residence
+- new 2023-05-01 2254 W North Ave [-2867, 1058] self-cert 2019 cbc: full building permit for 4 story 6 d.u. building,1st floor office, rooftop deck, rooftop stair enclosure, 3 car garage at 1st floor level, front deck 
+- new 2020-01-10 2351 W North Ave [-3055, 1086] self certification review: erect 4 story 6 d.u. building (3b construction), 1st floor retail, rooftop stair enclosures, 6 exterior parking spaces on concrete pad, 6' high
+- down 2019-03-18 2356 W North Ave [-3076, 1062] wreck and remove a 1 story masonry building
+- new 2020-01-15 2356 W North Ave [-3076, 1062] new one-story retail space on shallow footings to include base building mechanical, electrical, plumbing to include civil site work, trash enclosure, monument structure a
+- new 2020-09-09 2356 W North Ave [-3076, 1062] revision to permit 100826141 to enlarge retail building to 4,650 sf, add 3rd entry door, increase electrical service, add rtu and increase capacity, parking lot modificat
+- new 2019-12-06 1635 W Pierce Ave [-1587, 1140] proposed new metal frame detached 2-car garage w/roof deck serving an existing 1 story/2 unit building, per plans.
+- new 2017-04-14 1731 W Pierce Ave [-1773, 1143] removal of existing three story open wood porch and replacement with new open metal porch
+- down 2020-10-05 1732 W Potomac Ave [-1770, 1670] wreck and remove a 1 story frame coach house (rear) only
+- down 2017-06-07 1925 W Potomac Ave [-2147, 1675] wreck and remove a 2 story masonry multi unit residence and a detached frame garage
+- new 2017-06-10 1925 W Potomac Ave [-2147, 1675] self-cert: new three story single family residence with basement & detached garage per plans.sprinkler system installation to be separtate submission to the fire departme
+- down 2026-05-13 1945 W Potomac Ave [-2207, 1676] complex demolition: wreck and remove a 2 story masonry residence and a detached masonry garage
+- new 2026-07-07 1945 W Potomac Ave [-2207, 1676] self-cert 2019 cbc: full building permit for 3 story 2 d.u. building with basement, rear terrace with stair at 1st/2nd story, rear stair to 3rd story, rooftop deck, pergo
+- new 2022-03-04 2023 W Potomac Ave [-2345, 1679] spr 2019 cbc: full building permit for remove existing garage & new 2-story coach house - additional dwelling unit over detached garage per plans (occupancy group r-5, ty
+- new 2018-11-09 1907 W Schiller St [-2073, 1437] new 3 story 3 unit, i-c, multi-family building with basement, side porch and attached 1 car & 2 car garages per plans (collect unpaid swo fee from permit 100676489)
+- new 2018-09-11 1911 W Schiller St [-2085, 1437] new 3 story 4 unit, iv-a residential building with basement and detached iii-b 4-car garage
+- new 2022-01-25 2122 W Schiller St [-2553, 1422] spr 2019 cbc: new additional dwelling unit (adu) over a proposed 2-car garage (occupancy group r-5, type v-a construction)(conditional permit subject to field inspections
+- new 2025-05-21 2341 W St Paul Ave [-3031, 734] self cert 2019 cbc :erect 3 story 2dwelling unit va frame building with basement , rear porch first fl ,third fl roof deck . and detached 2 car garage with roof deck , fr
+- down 2025-06-27 2341 W St Paul Ave [-3031, 734] wreck and remove a 1 story masonry building
+- new 2025-09-09 2341 W St Paul Ave [-3031, 734] self cert 2019 cbc: erect 3 story 4 dwelling unit va frame building with basement with full nfpa 13 r sprinkler system, rear. stairs, first fl rear deck, third fl rear pr
+- new 2025-05-12 2343 W St Paul Ave [-3037, 735] self cert 2019 cbc :erect 3 story 2 dwelling unit va frame building with basemen, first fl rear porch , second floor rear porch, roof access ,roof deck and detached 2 car
+- new 2018-10-19 1803 W Wabansia Ave [-1888, 858] new frame garage with roof deck and open stairs for a single family residence.
+- down 2018-07-06 1909 W Wabansia Ave [-2113, 863] wreck and remove a 2 story masonry residence and a detached frame garage
+- new 2018-07-15 1909 W Wabansia Ave [-2113, 863] self-cert: new (3) story iii-b const., sfr with attached 1 car garage basement and roof decks per plans. current use/occupancy classification a1 residential does not chan
+- down 2022-10-07 1919 W Wabansia Ave [-2148, 864] wreck and remove a 2 story masonry residence and a detached masonry garage
+- new 2018-05-11 2023 W Wabansia Ave [-2361, 868] new 1 story masonry 2 car garage w/roof top deck and 1 story rear steel deck
+- new 2024-10-31 2028 W Wabansia Ave [-2381, 845] self certification- new construction 2 dwelling units, 3-story building with basement, roof deck, rear steel porch and 2-car frame garage with roof deck (r-5 occupancy, t
+- new 2017-11-16 2305 W Wabansia Ave [-2910, 833] install new trellis walls along existing parapet walls and around mechanical equipment per architectural new fire resist. decking per plans. **certified plans corrections
+
+## Garages
+
+- new 2021-01-04 1330 N Bell Ave [-2787, 1572] spr 2019 cbc: correct violation - new rear masonry garage 22 x 20'-0" per plans.(occupancy private garage: construction type vb)
+- new 2017-08-25 1418 N Bell Ave [-2790, 1407] new private 2-car detached garage with roof deck.
+- down 2025-01-27 1408 N Elk Grove Ave [-1897, 1261] wreck and remove a 3 car frame garage
+- new 2017-06-10 1523 N Elk Grove Ave [-2044, 1125] construct a new 4 car masonry detached alley accessed garage with recreational roof deck. zba variation resolution approval provided by owner.
+- new 2026-08-14 1251 N Hoyne Ave [-2456, 1689] spr 2019 cbc - new masonry 2 car garage w/ a.d.u. on second floor (type 3a construction), open metal stair and 2nd floor balcony with m.e.p per plans landmark district **
+- down 2017-09-19 1302 N Hoyne Ave [-2481, 1658] wreck and remove a remaining two side walls of masonry garage. no demolition prior to issuance for removal remaining walls is deemed to be necessary or authorized.
+- new 2020-08-12 1554 N Hoyne Ave [-2492, 1133] demolition of existing frame garage and construction of new flat roof masonry garage with roof deck and frame access stair. self certification project.
+- new 2020-08-17 1733 N Hoyne Ave [-2475, 754] self cert. new construction iiib residential 2 car garage with roof deck only, siding replacement as per plans. new entry canopy and new front fence. **no interior scope 
+- new 2024-10-17 1334 N Oakley Blvd [-2888, 1562] self-cert 2019 cbc: full building permit for custom detached two car frame garage with roof deck and metal stairs as per plans
+- new 2020-09-16 1421 N Wicker Park Ave [-2089, 1369] new 2-car detached masonry garage with roof deck at rear of existing single family home. existing frame garage to be demolished.(conditional permit subject to field inspe
+- new 2020-06-30 1340 N Wolcott Ave [-2016, 1548] permit under the 2019 building code, a new detached two car garage with roof deck and exterior stairs per plans.
+- new 2019-10-16 1636 N Wood St [-1888, 925] amend permit#100738823 to revise the residential garage from frame to type iii-b masonry construction and raise deck not more than 4'-0" above grade.conditional permit su
+- new 2022-09-08 2129 W Concord Pl [-2584, 986] spr 2019 cbc - demo existing frame 2 car garage and build new frame 2 car garage as per plans. no work to main house.**certified corrections subject to field inspections 
+- new 2020-06-22 1648 W Division St [-1610, 1841] ***direct developer services*** revision to permit number 100766080; structural changes to the ground level slab/foundations to accommodate vibration isolation and the ad
+- new 2019-07-01 1965 W Evergreen Ave [-2210, 1565] self-cert: erect new private 2-car residential masonry garage with roof deck per plans.
+- new 2020-06-03 2122 W Le Moyne St [-2556, 1299] permit a constructed two car detached frame garage per plans. construction type is iv-a
+- new 2017-08-04 2138 W Le Moyne St [-2606, 1300] construct new frame garage on existing concrete slab and concrete masonry foundation as per plans**certified corrections- - subject to field inspections & audit **
+- new 2022-09-01 2134 W Pierce Ave [-2596, 1176] spr 2019 cbc - replacement of a wood frame, 3-car garage with a masonry 3-car garage with private roof deck and steel framed bridge from exisitng coach house unit , in zo
+- new 2017-08-11 2123 W Potomac Ave [-2548, 1684] erect a new 24 x 20 non-combustible garage with roof deck and pergola as per plans

@@ -1,0 +1,168 @@
+# Building permits since the laser survey: westtown
+
+x east, z south, metres (the point of the address, up to 30 m off). `down` torn down, `new` built or being built; a permit is not yet a building. Garages at the end.
+
+## Buildings
+
+- new 2019-01-29 1023 N Ashland Ave [-1433, 2172] self-certification: interior build out for fitness center at 1023 n. ashland ave & training area at 1013 n. ashland ave in 1st floor two existing office spaces) at existi
+- down 2022-06-17 1138 N Ashland Ave [-1462, 1918] wreck and remove a two one story commercial building
+- new 2021-10-22 1360 N Ashland Ave [-1471, 1467] permit expires on 12/22/2021 erection starts: 10/28/2021, erection ends: 12/31/2021. self cert. 1- 40'x60' tent for christmas tree displays at lowe's parking lot. blue pe
+- new 2022-10-13 1360 N Ashland Ave [-1471, 1467] permit expires on 12/11/2022 permit expires on 12/11/2022 erection starts: 11/4/2022, erection ends: 1/3/2023. self cert. reinstatement of 100944535 - christmas tree disp
+- new 2023-10-11 1360 N Ashland Ave [-1471, 1467] permit expires on 12/11/2023 erection starts: 10/24/2023, erection ends: 01/02/2024. self cert. reinstatement of 100944535 - christmas tree display tent at lowe's parking
+- new 2024-10-09 1360 N Ashland Ave [-1471, 1467] permit expires on 12/09/2024 erection starts: 10/25/2024, erection ends: 1/2/2025. self cert. cbc2019 reinstatement of 2021 permit 100944535 - christmas tree display tent
+- new 2025-10-03 1360 N Ashland Ave [-1471, 1467] permit expires on 12/03/2025 erection starts: 10/27/2025, erection ends: 1/2/2026. self cert. cbc2019 reinstatement of 2021 permit 100944535 for the 2025 christmas tree d
+- new 2026-10-14 1360 N Ashland Ave [-1471, 1467] permit expires on 12/14/2026 erection starts: 10/18/2026, erection ends: 01/02/2027. self cert. cbc2019 reinstatement of 2021 permit 100944535 for the 2026 christmas tree
+- new 2021-12-30 1520 N Ashland Ave [-1477, 1175] self-cert 2019 cbc: full building permit for 4 story 2 d.u. with basement, rooftop deck, rooftop stair enclosure, rear deck at 1st/3rd floors, rear stair to 4th floor, fr
+- new 2018-05-15 1555 N Ashland Ave [-1455, 1058] ** direct developer services ** installation for deep caissons, basement, and first floor structure for proposed 8-story new construction hotel with (36) covered parking 
+- new 2018-08-02 1555 N Ashland Ave [-1455, 1058] **direct developer services** full building permit phase to erect 8-story new construction hotel building with (36) covered parking spaces.
+- down 2026-04-08 1642 N Besly Ct [-1157, 918] wreck and remove a 1 story masonry building including foundations
+- new 2026-11-23 1642 N Besly Ct [-1157, 918] spr 2019 cbc: spr 2019 cbc: caissons only (vertical penetration only) for the new construction of a car dealership facility with attached 6-story open parking garage (occ
+- new 2017-12-12 1220 N Bosworth Ave [-1355, 1777] new construction of 23 townhouses, 3-story, type 3b construction as per plans.
+- new 2018-12-13 1220 N Bosworth Ave [-1355, 1777] new construction 3 story with basement type iii-b building construction - 10 dwelling unit residential building with interior and exterior parking
+- new 2018-11-26 1228 N Bosworth Ave [-1356, 1753] new construction 4 story with basement type iii-b construction - 8 dwelling unit residential building with interior and exterior parking
+- new 2018-11-26 1232 N Bosworth Ave [-1356, 1741] new construction 4 story with basement type iii-b construction - 8 dwelling unit residential building with interior and exterior parking
+- new 2018-11-26 1238 N Bosworth Ave [-1356, 1723] new construction 4 story with basement type iii-b construction - 8 dwelling unit residential building with interior and exterior parking
+- new 2017-06-08 1420 N Bosworth Ave [-1372, 1371] erect new 3 story, iii-b, 2du apartment building w/basement and detached 1 story, iii-b, 2 car garage w/roof deck as per plans current use: vacant land/proposed use: resi
+- down 2019-08-29 1448 N Bosworth Ave [-1374, 1282] wreck and remove a 2 story masonry multi unit residence
+- down 2019-08-29 1450 N Bosworth Ave [-1374, 1276] wreck and remove a 2 story frame multi unit residence
+- new 2019-08-30 1450 N Bosworth Ave [-1374, 1276] self-certification review: erect 3 story 4 d.u. building (3b construction) with basement, rooftop deck, rooftop stair enclosure, detached 4 car garage (3b construction), 
+- down 2022-08-08 1525 N Bosworth Ave [-1352, 1155] wreck and remove a 3 story frame multi unit residence and a detached frame garage
+- new 2022-08-23 1525 N Bosworth Ave [-1352, 1155] self-cert 2019 cbc: full building permit for 3 story 6 d.u. building with basement, rear terrace at 1st story, rear deck with stair at 2nd/3rd stories, rooftop deck, roof
+- down 2022-08-08 1527 N Bosworth Ave [-1352, 1148] wreck and remove a 1 1/2 story masonry residence and a detached frame garage
+- down 2024-04-02 1300 N Cleaver St [-1164, 1635] wreck and remove a 1 story frame residence (front)
+- down 2024-04-02 1300 N Cleaver St [-1164, 1635] wreck and remove a 2 story frame multi unit coach house (rear)
+- new 2024-06-06 1300 N Cleaver St [-1164, 1635] self-cert 2019 cbc: full building permit for 3 story 3 d.u. building with basement, rooftop deck, rooftop stair enclosure, rear terrace at 1st story, rear deck with stair
+- new 2019-01-25 1316 N Cleaver St [-1165, 1587] self-certification review: erect 3 story 3 d.u. building (3b const.) with basement, rooftop deck, rooftop stair enclosure, 3 exterior parking spaces on concrete pad as pe
+- down 2017-06-27 1443 N Cleaver St [-1147, 1298] wreck and remove a 2 story masonry multi unit residence
+- new 2018-09-27 1443 N Cleaver St [-1147, 1298] new 2 story masonry single family residence with basement, metal decks, 3 car masonry attached garage with roof deck, open stairs as per plans. the scope of work include:
+- new 2017-07-14 1445 N Cleaver St [-1148, 1292] erect a 2 story, via frama single family residence with attached garage and roof deck per plans
+- new 2022-10-06 1104 N Elston Ave [-578, 2053] dds: cbc 2019: phase 1: caisson only for proposed 5-story parking garage (construction type i-a; occupancy s-2). consultant reviewer: globetrotters engineering (drawings 
+- new 2023-01-11 1104 N Elston Ave [-578, 2053] dds phase 2 of 2: new construction of a 5-story parking garage on caisson foundations. caissons permitted separately under 100987941. project reviewed in conjunction with
+- down 2020-05-21 1110 N Elston Ave [-587, 2036] wreck and remove a 1 story masonry building
+- new 2022-09-09 1116 N Elston Ave [-596, 2019] dds: cbc 2019: phase 1: caisson only for proposed 2-story double height warehouse with interior mezzanines, 4 levels of open exterior courts and circulation ramps. (const
+- new 2022-12-19 1116 N Elston Ave [-596, 2019] dds: phase 2 of 2. new construction of a 2-story double height warehouse on caisson foundations. to inlcude interior mezzanines, exterior courts, and ramps. caissons perm
+- new 2018-07-16 1308 N Elston Ave [-813, 1594] currently rooftop with 3 sprint sleds will mount 1 new antenna per sled. building is used for manufactureing
+- new 2021-10-26 1308 N Elston Ave [-813, 1594] self-cert 2019 cbc: initial interior buildout of restaurant in existing 1-story building. reconfigured existing trash enclosure, new walk-in cooler addition, new knee wal
+- down 2020-03-18 1357 N Elston Ave [-810, 1438] wreck and remove the east shed building and associated conveyor belt to top of slab on grade
+- down 2021-08-03 1357 N Elston Ave [-810, 1438] wreck and remove the adjoining lean-to shelter to the west of shed building. remove all roof panels from the main roof, monitor and north wall of shed building. remove se
+- new 2022-07-29 1357 N Elston Ave [-810, 1438] permit expires on 09/29/2022 erection starts: 7/26/2022, erection ends: 9/27/2022. tent- self-cert 56 day event (8/2/22-9/26/22) space presentserect one (1) 20x60 (6mx18m
+- new 2022-07-29 1357 N Elston Ave [-810, 1438] permit expires on 09/29/2022 erection starts: 7/31/2022, erection ends: 8/26/2022. self certification. salt shed summer series mobile stages. 1-32x24 mobile stage with wi
+- new 2022-09-23 1357 N Elston Ave [-810, 1438] permit expires on 11/23/2022 erection starts: 9/21/2022, erection ends: 9/26/2022. self certification. reinstatement of permit 100979775 for the salt shed september mobil
+- new 2023-05-31 1357 N Elston Ave [-810, 1438] permit expires on 07/31/2023 erection starts: 6/8/2023, erection ends: 10/6/2023. structures- peer review- self-cert 128 day event (6/1/2023 - 10/6/2023) salt shed summer
+- new 2023-08-08 1357 N Elston Ave [-810, 1438] permit expires on 10/01/2023 erection starts: 8/15/2023, erection ends: 8/21/2023. self certification. eeeeeatscon chicago - temporary wall display and entry truss struct
+- new 2023-08-08 1357 N Elston Ave [-810, 1438] permit expires on 09/28/2023 erection starts: 8/15/2023, erection ends: 8/21/2023. fmg event @ the salt shedcanopy- 5 day event (8/16-20/2023) erect one (1) 10x60 frame c
+- new 2023-10-24 1357 N Elston Ave [-810, 1438] permit expires on 12/24/2023 erection starts: 11/2/2023, erection ends: 11/6/2023. andrew weisher foundation @ the salt shed tents- peer review, 1 day event (11/4/2023) e
+- new 2024-04-16 1357 N Elston Ave [-810, 1438] permit expires on 06/16/2024 erection starts: 5/1/2024, erection ends: 10/28/2024. salt shed stage 2024structure- peer review- self-cert 180 day event (5/1/2024 - 10/28/2
+- new 2024-06-25 1357 N Elston Ave [-810, 1438] permit expires on 08/25/2024 erection starts: 7/8/2024, erection ends: 7/15/2024. obe event @ the salt shedstructure- 2 day event (7/13-14/2024) erect one (1) 31.4'x11.4'
+- new 2024-06-25 1357 N Elston Ave [-810, 1438] permit expires on 08/25/2024 permit expires on 08/25/2024 erection starts: 7/8/2024, erection ends: 7/15/2024. obe event @ the salt shed canopy- 2 day event (7/13-14/2024
+- new 2024-08-09 1357 N Elston Ave [-810, 1438] permit expires on 10/09/2024 erection starts: 8/20/2024, erection ends: 8/20/2024. cbc 2019 - peer review - governor bag check tent at the salt shed entrance on aug 20. 3
+- new 2025-08-07 1357 N Elston Ave [-810, 1438] permit expires on 10/06/2025 erection starts: 8/20/2025, erection ends: 8/25/2025. obe event @ the salt shedstructure- 2 day event (8/23-24/2025) erect one (1) 28.4'x6.4'
+- new 2025-08-20 1357 N Elston Ave [-810, 1438] permit expires on 10/20/2025 erection starts: 8/21/2025, erection ends: 8/25/2025. cbc 2019 eeeeeatscon 2025 chicago tent on aug 23-24, 2025. set-up on aug 21, takedown o
+- new 2022-11-21 1467 N Elston Ave [-903, 1232] permit expires on 01/21/2023 erection starts: 11/10/2022, erection ends: 3/1/2023. self cert with peer review. 2022 jack frost scaffold sled hill in lot 1261 w lemoyne st
+- down 2021-02-25 1520 N Elston Ave [-965, 1154] wreck and remove a 3 story masonry multi unit residence
+- down 2019-01-17 1521 N Elston Ave [-943, 1144] wreck and remove a 2 1/2 story masonry multi unit residence
+- new 2019-09-10 1521 N Elston Ave [-943, 1144] erect new 6 story mixed use building with 21 parking spaces as per plans. permit covers the address range of 1521-1525 n. elston.
+- down 2019-01-17 1525 N Elston Ave [-948, 1133] wreck and remove a 3 story masonry mixed use building and a detached 1 story private masonry garage
+- new 2019-04-30 1525 N Elston Ave [-948, 1133] foundation only permit for a proposed six story office building as per plans.
+- down 2021-03-05 1558 N Elston Ave [-1015, 1047] wreck and remove a 1 story masonry building
+- down 2019-07-03 1613 N Elston Ave [-1021, 984] wreck and remove a 1 story masonry building
+- new 2023-04-28 1627 N Elston Ave [-1044, 943] permit expires on 06/28/2023 erection starts: 4/29/2023, erection ends: 5/1/2023. erection of a 20' x 40' temporary tent for a one (1) day ourdoor event.
+- down 2021-05-25 1690 N Elston Ave [-1157, 788] wreck and remove three 1 story buildings and loading dock
+- down 2018-06-18 1235 N Greenview Ave [-1239, 1731] wreck and remove a 2 story birck multi unit residence and a detached frame garage
+- new 2018-07-05 1235 N Greenview Ave [-1239, 1731] self-certification review: erect 3 story 4 d.u. building (3b const.) with basement, rooftop deck with trellis, rooftop stair enclosure, rear terrace at 1st floor, rear & 
+- new 2022-09-21 1244 N Greenview Ave [-1264, 1705] sc 2019 cbc: new two unit, three story apartment building with finished basement and penthouse stair enclosure, roof top deck, rear 3 story deck & stair, detached 2-car g
+- new 2019-09-11 1314 N Greenview Ave [-1266, 1595] self-cert: proposed 3 story with basement masonry 2 dwelling units building with rear 3 story porch and new rear 2 car garage per plans. ***no roof deck allowed on bldg.*
+- new 2019-10-09 1314 N Greenview Ave [-1266, 1595] new construction of 3-story (2) d.u. masonry building with basement, (3) story porch, & (2) car garage, per plans.
+- down 2018-07-24 1410 N Greenview Ave [-1271, 1400] wreck and remove a 1 story masonry residence and a detached frame garage
+- new 2018-08-01 1410 N Greenview Ave [-1271, 1400] self-certification review: erect 3 story 3 d.u. building (3b construction) with basement, rooftop deck, rooftop stair enclosure, carport for 3 parking spaces on concrete 
+- new 2024-06-28 1162 N Milwaukee Ave [-1311, 1913] spr 2019 cbc: new construction of a 4 story + basement mixed use building 14 units and 1 commercial unit. all work per plans. (occupancy: m & r-2; iib construction type)
+- new 2022-11-25 921 N Noble St [-1023, 2372] 2019 cbc: direct developer services foundation only submittal of a new construction 4 story building with 10 parking spaces at basement level, 14 total parking spaces. gr
+- new 2023-05-17 921 N Noble St [-1023, 2372] 2019 cbc: direct developer services full building submittal of a new construction 4 story building with 10 parking spaces at basement level, 14 total parking spaces. grou
+- down 2021-03-09 1537 N Noble St [-1050, 1120] wreck and remove a 1 story masonry building
+- new 2020-02-14 1381 N North Branch St [-536, 1471] permit expires on 04/14/2020 erection starts: 2/11/2020, erection ends: 2/18/2020. *occupancy limit 1890* indoor event venue and tents- self-cert, 2 day event 2/15,16/202
+- new 2021-07-09 1684 N Throop St [-940, 722] permit expires on 09/08/2021 erection starts: 7/6/2021, erection ends: 7/12/2021. structures- self cert- 2 day event 7/9/2021- 7/10/2021 fleet fields- movie at the parker
+- new 2021-07-09 1684 N Throop St [-940, 722] permit expires on 09/09/2021 erection starts: 7/12/2021, erection ends: 9/7/2021. structures- self cert- 57 day event (7/12/2021- 9/7/2021)fleet fields- movie at the park
+- down 2018-07-11 1685 N Throop St [-919, 710] wreck and remove a 1 story steel and concrete building
+- down 2021-02-03 1685 N Throop St [-919, 710] wreck and remove a foundation only (depth of 1ft)
+- down 2018-09-28 1701 N Throop St [-980, 670] wreck and remove a 1 story commercial building and a metal canopy
+- new 2018-12-11 1347 W Augusta Blvd [-999, 2256] new parking lot, improvements to include landscape and site work as per plans ( 1341-1355 w augusta blvd )storm water management approval under a separate permit.(non-acc
+- new 2026-01-13 1438 W Augusta Blvd [-1160, 2235] spr 2019 cbc erect 4 story 3 dwelling unit residential building with detached 3 car masonry garage and private occupiable roof deck (con type iiia fs 13r occ r5)(conditio
+- new 2019-07-19 1443 W Augusta Blvd [-1175, 2260] erect 4 story ,iiiib masonry 3 unit aparment building with basement and 3 car parking space per plans
+- new 2026-01-13 1450 W Augusta Blvd [-1195, 2236] spr 2019 cbc erect 4 story 3 dwelling unit residential building with detached 3 car masonry garage and private occupiable roof deck (con type iiia fs 13r occ r5)(conditio
+- new 2018-05-29 1512 W Augusta Blvd [-1289, 2238] self-cert: erect new 3 story, iii-b, 3du apartment building w/basement and roofdeck w/penthouse as per plans. *structural peer review*
+- new 2021-04-20 1532 W Augusta Blvd [-1347, 2239] proposed 3 story/3 unit building w/basement and rooftop deck/enclosure, 4' iron fence. front metal stairs, 3 story rear open metal balcony, and 3 car parking pad, per pla
+- down 2021-04-30 1534 W Augusta Blvd [-1353, 2239] wreck and remove a 2 story frame multi unit residence and a detached frame garage
+- new 2018-08-06 1613 W Beach Ave [-1510, 1390] self-certification review: erect 3 story 4 d.u. building (3b construction) with basement, rooftop deck, rooftop stair enclosures, attached two 2 car garages (3b construct
+- new 2024-11-05 1221 W Blackhawk St [-751, 1446] permit expires on 01/05/2025 erection starts: 11/15/2024, erection ends: 5/14/2025. erection starts: 11/15/2024, erection ends: 5/14/2025. goose island salt shed pubtent-
+- new 2025-09-30 1221 W Blackhawk St [-751, 1446] permit expires on 11/29/2025 erection starts: 10/20/2025, erection ends: 4/17/2026. erection starts: 10/20/2025, erection ends: 4/17/2026. goose island salt shed pubtent-
+- new 2017-04-07 1441 W Blackhawk St [-1189, 1452] erect 3 story 4 d.u. building with roof top deck (3b construction), roof top stair enclosure, rear 3 stories steel porch w/steel stair to roof, front one story terrace, d
+- down 2018-06-07 1447 W Blackhawk St [-1210, 1452] wreck & remove a 2 story frame multi unit residence
+- new 2018-07-05 1447 W Blackhawk St [-1210, 1452] self-certification review: erect 3 story 2 d.u. building (3b construction) with basement, rooftop deck with trellis, rooftop stair enclosure, detached 2 car garage (3b co
+- new 2019-10-01 1624 W Blackhawk St [-1543, 1430] erect new 3 story masonry building 4 residential units type 3b construction, new (2) 1 story masonry garage with roof deck 18'-8" x 20' and new frame trash enclosure 3'-0
+- down 2019-06-17 1626 W Blackhawk St [-1549, 1430] wreck and remove 2 story frame single family residence and car port
+- new 2021-09-23 1229 W Concord Pl [-761, 768] (direct developer services / 2019 cbc) foundation and superstructure permit (excluding exterior building facade) for a nine (9) story office building to include lower lev
+- new 2021-11-30 1229 W Concord Pl [-761, 768] (direct developer services / 2019 cbc) full building permit, to include exterior building facade, for a nine (9) story office building to include lower level parking (55 
+- new 2019-10-04 1216 W Cortez St [-661, 2140] direct developer services - ***foundation permit*** foundation and site plan only for new single story building to include: warehouse, offices, and fleet garage.
+- new 2019-11-26 1216 W Cortez St [-661, 2140] direct developer services: new single story building to include warehouse, offices, and fleet garage. use: utilities and services major. foundation and site work have bee
+- new 2020-05-11 1216 W Cortez St [-661, 2140] revision to permit #100818550 to include trash enclosure and open material bins. use of site/business is utilities and services-major.
+- down 2020-05-21 1220 W Cortez St [-673, 2140] wreck and remove a 1 story masonry building
+- new 2025-02-04 1433 W Cortez St [-1154, 2159] self cert. project:new 4-story 3-du unit masonry building with finished basement, roof stair enclosure & deck and 2-car masonry garage as per plans
+- new 2018-06-08 1462 W Cortez St [-1234, 2136] erect new 2 story with basement brick single family residence. includes architectural, electrical, hvac and plumbing as per plans.
+- new 2018-09-28 1241 W Division St [-757, 1847] permit expires on 11/28/2018 erection starts: 10/1/2018, erection ends: 10/5/2018. self cert. people's gas safety fair tent. 40 x 100 pole tent. big tent events. **** con
+- down 2021-02-05 1241 W Division St [-757, 1847] wreck and remove two 1 story masonry buildings(office and warehouse) and a 1 story frame bulding (guard shack).
+- new 2018-04-05 1362 W Evergreen Ave [-1012, 1523] self-cert: erect a 3 story, iiib masonry 3 dwelling unit aparment building with basement , rooftop stairway encl, rear open porch / decks and 3 car detached garage per pl
+- new 2017-05-02 1531 W Haddon Ave [-1379, 1962] erect carport with steel columns, roof, an overhead door, and alley access; all work as per plans.
+- new 2025-07-15 1554 W Le Moyne St [-1445, 1229] dds 2019 cbc: full building permit for 5 story 44 d.u. building, 1st floor office, 16 car garage at 1st floor, 6 exterior parking spaces on concrete pad, rooftop deck, tr
+- new 2017-04-03 1232 W North Ave [-687, 1013] permit expires on 06/03/2017 erection starts: 4/18/2017, erection ends: 6/18/2017. home depot tent event. reinstatement of 2015 permit 100615653. same tent and layout - 1
+- new 2017-10-16 1232 W North Ave [-687, 1013] permit expires on 12/16/2017 erection starts: 10/18/2017, erection ends: 11/15/2017. self cert. home dynamix reinstatement. same 40x80 tent as permit 100615653. house of 
+- new 2026-08-13 1232 W North Ave [-687, 1013] dds 2019 cbc: interior alteration for 1 story home depot building includes reconfiguration of the self-checkout payment kiosks. closing of egress doors on the left entry 
+- down 2022-04-13 1322 W North Ave [-938, 1019] wreck and remove a 2 story masonry commercial building
+- down 2021-11-18 1323 W North Ave [-950, 1043] wreck and remove a 1 and 2 story masonry building. l shaped building spans 1323-29 w north and 1551 n elston
+- down 2022-04-13 1330 W North Ave [-968, 1019] wreck and remove a 1 story masonry building with basement
+- down 2021-03-05 1355 W North Ave [-1047, 1045] wreck and remove a 1 story masonry building
+- new 2019-04-03 1545 W North Ave [-1415, 1052] first floor interior buildout in existing 4 story (type 1b construction) mixed use (business & residential) building as per plans for a new 2,345 sf dentist office.
+- down 2018-04-19 1551 W North Ave [-1435, 1052] wreck and remove a 1 story masonry commercial building including steel canopy
+- down 2019-09-24 1513 W Thomas St [-1295, 2061] wreck and remove a 2 story frame multi unit residence and a detached frame garage
+- new 2019-12-04 1513 W Thomas St [-1297, 2061] self-certification review: erect 3 story 3 d.u. building (3b construction) with basement, rooftop deck, rooftop stair enclosure, detached 3 car garage (3b construction), 
+- new 2020-08-07 1518 W Thomas St [-1316, 2037] self-certification review: erect 4 story 3 d.u. building (3b construction) with basement, rooftop deck, rooftop stair enclosure, detached carport (1c construction) for 3 
+- down 2020-09-16 1518 W Thomas St [-1314, 2037] wreck and remove a 2 story masonry multi unit coach house (rear)
+- down 2020-09-16 1518 W Thomas St [-1314, 2037] wreck and remove a 2 story masonry multi unit residence (front)
+- down 2020-08-13 1520 W Thomas St [-1320, 2037] wreck and remove a 3 story masonry multi unit residence and a detached frame garage
+- new 2020-10-20 1522 W Thomas St [-1327, 2037] new construction of 4 story, 3 dwelling units masonry building with basement, roof top deck, rear steel porch and stairs and concrete slab for parking (conditional permit
+- down 2018-04-04 1538 W Thomas St [-1376, 2038] wreck and remove a 1 story masonry residence and a detached frame garage
+- new 2018-05-01 1538 W Thomas St [-1377, 2038] erect new 3 story 3 unit masonry building with basement to install new elect. mech & plumbing. construct new 3 car concrete pad per plans.
+- new 2022-03-01 1545 W Thomas St [-1395, 2063] self-cert 2019 cbc: full building permit for 3 story 3 d.u. building with basement (occupancy group r-5, type va construction), front deck & rear porch with stair at 1st/
+- down 2022-03-25 1545 W Thomas St [-1394, 2063] wreck and remove a 2 story masonry residence and a detached frame garage
+- down 2018-03-27 1401 W Wabansia Ave [-1054, 730] wreck and remove a 2 story masonry building
+- new 2018-11-15 1334 W Walton St [-925, 2331] erect new 3 story masonry residential building 6 dwelling units with mechanical penthouse, basement, roof deck and attached garage with 6 parking spaces, type 3b construc
+- new 2021-08-06 1335 W Walton St [-924, 2355] erect new 3 story with basement type 3b 3 dwelling units building withfront balconies, side metal walk way, rear metal porch & stairs, rooftop deck with enclosed stairs, 
+- down 2022-01-27 1335 W Walton St [-924, 2355] wreck and remove a 2 story frame residence and a detached frame garage
+- new 2018-11-15 1340 W Walton St [-941, 2331] erect new 3 story masonry residential building with basement 6 dwelling units with mechanical penthouse, roof deck with 4 indoor parking spaces and a new 2 car detached m
+- new 2019-02-20 1346 W Walton St [-957, 2332] self certification, erect new 3 story masonry residential building with mechanical penthouse, basement, roof deck, new 6 car detached private garage w/ roof deck and 2 on
+- new 2019-02-20 1350 W Walton St [-968, 2332] self certification erect new 3 story masonry residential building with mechanical penthouse, basement, roof deck, new 6 car detached private garage w/ roof deck and 2 one
+- new 2019-02-20 1356 W Walton St [-985, 2332] erect new 3 story masonry residential building with mechanical penthouse, basement, roof deck, new 6 car detached private garage w/ roof deck and 2 one story roof deck ac
+- new 2019-02-20 1360 W Walton St [-995, 2333] self certification erect new 3 story masonry residential building with mechanical penthouse, basement, roof deck, new 6 car detached private garage w/ roof deck and 2 one
+- new 2018-11-11 1366 W Walton St [-1012, 2333] full building permit, erect new 3 story masonry residential building with basement 6 dwelling units with mechanical penthouse, roof deck and a 6 car detached masonry gara
+- new 2018-06-22 1370 W Walton St [-1022, 2333] self-cert: full building permit, erect new 3 story masonry residential building with basement 6 dwelling units with mechanical penthouse, roof deck, new trash enclosure 3
+- down 2018-07-19 1415 W Walton St [-1088, 2359] wreck and remove a 2 story frame multi unit residence
+- new 2018-07-29 1415 W Walton St [-1088, 2359] self-certification review: erect 4 story 3 d.u. residential building (3b construction) with basement, rear open porch, 3 exterior parking spaces on concrete pad as per pl
+- down 2019-05-07 1425 W Walton St [-1118, 2360] wreck and remove a 2 story frame multi unit residence and a detached frame garage
+- new 2019-05-22 1425 W Walton St [-1118, 2360] self-certification review: erect 3 story 3 d.u. building (3b construction) with basement, rooftop deck , rooftop stair enclosure, 6 ft. tall 4'x9'2" masonry trash enclosu
+- down 2023-12-03 1503 W Walton St [-1254, 2363] wreck and remove a 2 story masonry multi unit residence
+- new 2023-12-19 1503 W Walton St [-1254, 2363] self-cert 2019 cbc: full building permit for 3 story 2 d.u. with basement, rooftop deck, trellis, rooftop stair enclosure, front balcony at 1st/2nd/3rd story, rear deck w
+- down 2018-11-29 1504 W Walton St [-1261, 2339] wreck and remove a 2 story frame multi unit residence
+- new 2019-02-21 1504 W Walton St [-1261, 2339] self-certification review: erect 3 story 3 d.u. building (3b construction) with basement, rooftop deck, rooftop stair enclosure, a carport (1c construction) for 3 exterio
+- down 2018-01-22 1513 W Walton St [-1286, 2363] wreck and remove a 2 story frame multi unit residence and a detached frame garage
+- new 2018-02-28 1513 W Walton St [-1286, 2363] self-certification review: erect 3 story 3 d.u. building (3b construction) with basement, roof top deck, roof top stair enclosure, 3 story rear & front decks, detached 3 
+- down 2018-01-22 1515 W Walton St [-1292, 2364] wreck and remove a 2 story frame multi unit residence and a detached frame garage
+- new 2018-03-09 1515 W Walton St [-1292, 2364] self-certification review: erect 3 story 3 d.u. building (3b construction) with basement, roof top deck, roof top stair enclosure, 3 story rear & front decks, detached 3 
+- new 2017-08-28 1522 W Walton St [-1318, 2340] erect 3 story 3 d.u. building with basement (3b construction), roof top deck, roof top stair enclosure, rear 3 story deck w/stair to roof, 3 exterior parking spaces on co
+- new 2018-09-14 1532 W Walton St [-1349, 2341] replace existing 2-story rear wood porch with new, as per plans
+- down 2019-01-10 1414 W Willow St [-1043, 596] wreck and remove a 1 story front masonry commercial building and a rear 1 story masonry commercial building to top of slab
+- down 2021-02-04 1414 W Willow St [-1043, 596] wreck and remove a foundation only (depth of 1ft)
+
+## Garages
+
+- new 2019-05-21 1429 N Ashland Ave [-1449, 1343] revision to existing permit # 100668749 to 1st floor storefront door/window and interior door replacement, identify electric meters and lockers in garage, identify restro
+- new 2025-08-20 1433 W Cortez St [-1154, 2159] self-cert 2019 cbc: new construction: 2-car masonry garage w/ occupiable rooftop deck. construction type iiia (use group r-5) as per plans
+- new 2018-09-04 1370 W Walton St [-1022, 2333] revision to permit number 100754008, erect new 6 car detached masonry garage with garage roof deck 50'-4" x 21'-4" x 14'-11" ....and revise trash enclosure from masonry t

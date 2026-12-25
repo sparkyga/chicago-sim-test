@@ -1,0 +1,261 @@
+# Building permits since the laser survey: depaul
+
+x east, z south, metres (the point of the address, up to 30 m off). `down` torn down, `new` built or being built; a permit is not yet a building. Garages at the end.
+
+## Buildings
+
+- new 2017-06-14 2250 N Clifton Ave [-607, -353] permit expires on 08/14/2017 erection starts: 6/14/2017, erection ends: 6/16/2017. oscar mayer magnet school canopy. 1-40x60 canopy. aaa rental system.
+- down 2017-10-31 2219 N Dayton St [23, -267] wreck and remove a 2 story masonry multi unit residence and a detached frame garage
+- new 2017-11-06 2219 N Dayton St [23, -267] ***self cert*** new 3 story + basement single family home with a 3 car detached garage. all work as per plans. sprinkler system installation to be submitted to the fire d
+- new 2025-07-30 2227 N Dayton St [22, -292] self cert 2019 chicago construction code-construct a new one story masonry detached two car garage. construction class iii-a.
+- down 2022-03-14 2622 N Dayton St [-22, -1086] wreck and remove a 2 story frame residence and a detached frame garage
+- new 2022-04-27 2622 N Dayton St [-22, -1086] sc 2019 cbc: proposed 3 story sfr w/basement, elevated rear patio, 3rd floor roof deck, 6' side wood/5' front iron fences, and rear type iii-b 2 car garge w/roof deck and
+- down 2024-06-24 2711 N Dayton St [-2, -1250] wreck and remove a 2 story frame multi unit residence and a detached frame garage
+- new 2024-07-30 2711 N Dayton St [-2, -1250] self-cert 2019 cbc: full building permit for 3 story 2 d.u. building with basement, rear terrace at 1st/2nd story, rear stair to 3rd story, rooftop deck, pergola, rooftop
+- down 2025-10-20 2717 N Dayton St [-3, -1269] wreck and remove a 3 story frame multi unit residence and a detached frame garage
+- new 2025-11-03 2717 N Dayton St [-3, -1269] self cert 2019 cbc: erect a 3 story 2 dwelling unit building with basement and roof deck, pergolas, roof access, first fl rear covered porch, second fl rear covered porch
+- down 2025-12-19 2719 N Dayton St [-3, -1275] wreck and remove a 2 story frame multi unit residence and a detached frame garage
+- new 2025-12-22 2719 N Dayton St [-3, -1275] proposed 3 story sfr w/basement, 3rd floor roof deck, rear deck, 4.5' front iron fence, and attached 2 car garage w/roof deck and pergola, per plans.
+- down 2024-05-14 2217 N Fremont St [-77, -258] wreck and remove a 2 story masonry residence and a detached masonry garage
+- down 2025-11-24 2219 N Fremont St [-78, -264] wreck and remove a 3 story masonry residence and a detached masonry garage
+- new 2026-05-19 2219 N Fremont St [-78, -264] sc 2019 cbc- full permit for new walls (new yard) for existing residence at 2215 n fremont (existing r-5 occupancy group and existing type iiib construction) all work per
+- down 2022-01-31 2229 N Fremont St [-78, -296] wreck and remove a 3 story masonry multi unit residence
+- new 2022-03-02 2229 N Fremont St [-78, -296] proposed 3 story sfr w/basement and roof deck, elevator, rear elevated terrace, and rear 2 car garage w/roof deck and fireplace, per plans.
+- down 2019-10-25 2212 N Halsted St [100, -249] wreck and remove a 1 story masonry building
+- new 2019-11-14 2212 N Halsted St [100, -249] erect a 4 story 3 unit iiib masonry aparment building with basement, private roof deck and detached 3 car garage per plans
+- down 2021-08-31 2215 N Halsted St [124, -256] wreck and remove a 2 story masonry mixed use building
+- new 2021-08-31 2215 N Halsted St [124, -256] proposed 4 story/8 unit building w/basement, rooftop deck w/pergolas, attached 4 car garage w/8 underground parking spaces and rooftop deck w/pergolas, 6' wood dence, and
+- new 2017-05-24 2218 N Halsted St [100, -268] erect 3 story 3 d.u. building with roof top deck (3b construction), roof top stair enclosure, rear 3 story steel deck w/steel stair to roof, front 3 story steel/masonry b
+- down 2017-07-12 2218 N Halsted St [100, -268] wreck and remove a 3 story masonry multi unit residence and detached frame garage
+- down 2019-05-09 2224 N Halsted St [99, -287] wreck and remove a 2 story masonry multi unit residence and a detached masonry garage
+- new 2018-07-25 2321 N Halsted St [118, -477] erect a detached 1-car masonry garage with roof deck and open steel exit stairs, erect rear open deck for existing masonry 2, 3- story sfr with basement. house is a1 sing
+- new 2026-06-12 2323 N Halsted St [118, -483] spr 2019 (standard) full building the work includes the construction of a new 266 sf 1-car masonry garage with roof deck and a new 66 sf rear porch and stairs of an exist
+- new 2018-12-21 2513 N Halsted St [108, -879] self-cert: erect new 4 story, iii-b, 6du apartment building w/office space on ground floor as per plans *structural peer review* current use: vacant land/proposed use: mi
+- down 2025-12-19 2542 N Halsted St [82, -948] wreck and remove a 3 story masonry mixed use building
+- new 2017-11-17 2611 N Halsted St [103, -1052] revision to permit #100592678 to modify hvac system in the commercial space, per plans**certified corrections- - subject to field inspections & audit **
+- down 2019-03-05 2703 N Halsted St [97, -1293] wreck and remove a 2 story masonry mixed use building
+- new 2019-03-29 2703 N Halsted St [97, -1293] self-certification review: erect 4 story 3 d.u. building (3b construction), 1st floor office, rooftop deck, rooftop stair enclosures, 2 car garage at 1st floor, detached 
+- down 2019-07-24 2136 N Kenmore Ave [-400, -112] wreck and remove a 2 story masonry multi unit residence
+- new 2019-08-20 2136 N Kenmore Ave [-400, -112] erect new 3-story single family residence with full basement, rear open deck and detached private 2 car garage w/ roof deck, stairs and exterior fireplace.
+- new 2021-06-26 2236 N Kenmore Ave [-405, -313] erect a 3 story iiia masonry fully sprinkled 5 dwelling unit with rooftop stairway enclosures, basement ,front balcony, and private roof deck, and detached 5 car garage w
+- down 2021-08-30 2236 N Kenmore Ave [-405, -313] wreck and remove a 3 story masonry multi unit residence and a detached masonry garage
+- new 2021-07-20 2727 N Kenmore Ave [-413, -1199] proposed 3 story/3 unit building, 3 story rear decks, rooftop deck/enclosure, and 3 car garage w/rooftop deck, per plans.
+- down 2021-08-04 2727 N Kenmore Ave [-413, -1199] wreck and remove a 2 story masonry multi unit residence and a detached frame garage
+- down 2020-03-09 2761 N Kenmore Ave [-415, -1299] wreck and remove a two story frame multi unit residence in front
+- down 2020-03-09 2761 N Kenmore Ave [-415, -1299] wreck and remove a two story frame coach house (rear)
+- new 2020-04-10 2761 N Kenmore Ave [-415, -1299] erect a 3 story , iiib masonry 3 dwelling unit building with basement and detached 3 car garage with roof deck per plans
+- new 2022-06-24 2763 N Kenmore Ave [-415, -1305] erect a 3 story iiia mansonry 3 dwelling unit building with front balcony on 2 nd and 3rd fl, private roof deck on principal building, with pergolas and a 3 story rear po
+- down 2022-08-25 2763 N Kenmore Ave [-415, -1305] wreck and remove a 2 story frame multi unit residence and a detached frame garage
+- new 2017-07-25 2400 N Lincoln Ave [87, -604] permit expires on 09/25/2017 erection starts: 7/29/2017, erection ends: 7/30/2017. reinstatement of 2016 permit 100661761.taste of lincoln ave stages. 1-20x24 and 1-32x24
+- new 2017-07-27 2400 N Lincoln Ave [87, -604] permit expires on 09/27/2017 erection starts: 7/28/2017, erection ends: 7/30/2017. self-certification tent - taste of lincoln ave. 1-30x60 frame tent. chicago special eve
+- new 2018-07-24 2400 N Lincoln Ave [87, -604] permit expires on 09/24/2018 erection starts: 7/28/2018, erection ends: 7/29/2018. selfcert. taste of lincoln 2018 stages. 2-24x20 mobile stages with wings. chicago speci
+- new 2018-07-30 2400 N Lincoln Ave [87, -604] permit expires on 09/30/2018 erection starts: 7/28/2018, erection ends: 7/29/2018. self cert. taste of lincoln tent. reinstatement of permit 100717160 - same 30x60 tent. 
+- new 2019-07-25 2400 N Lincoln Ave [87, -604] permit expires on 09/25/2019 erection starts: 7/27/2019, erection ends: 7/28/2019. self-certification. 2019 taste of lincoln ave stages & tent. 2-20x24 mobile stages with
+- new 2021-07-20 2400 N Lincoln Ave [87, -604] permit expires on 09/20/2021 erection starts: 7/23/2021, erection ends: 7/25/2021. self cert. mobile stage for the taste of lincoln street festival. 1-24x20 sl-100 mobile
+- new 2022-07-07 2400 N Lincoln Ave [87, -604] permit expires on 09/07/2022 erection starts: 7/21/2022, erection ends: 7/25/2022. self cert. reinstatement of 2021 permit 100931616 - taste of lincoln street festival st
+- new 2023-06-29 2400 N Lincoln Ave [87, -604] permit expires on 08/29/2023 erection starts: 7/21/2023, erection ends: 7/24/2023. self cert. reinstatement of 2021 permit 100931616 - taste of lincoln street festival st
+- new 2024-07-09 2400 N Lincoln Ave [87, -604] permit expires on 09/09/2024 erection starts: 7/26/2024, erection ends: 7/29/2024. self cert. cbc 2019. reinstatement of 2021 permit 100931616 - taste of lincoln street f
+- new 2025-04-28 2400 N Lincoln Ave [87, -604] permit expires on 06/28/2025 erection starts: 07/24/2025, erection ends: 07/26/2025. self cert. cbc 2019. reinstatement of 2021 permit 100931616 for the 2025 taste of lin
+- new 2026-07-08 2400 N Lincoln Ave [87, -604] permit expires on 09/08/2026 erection starts: 7/23/2026, erection ends: 7/26/2026. cbc 2019. reinstatement of 2021 permit 100931616 for the 2026 taste of lincoln street f
+- new 2022-03-15 2411 N Lincoln Ave [80, -644] dds 2019 cbc: full building permit for 5 story mixed-use, 36 dwelling unit apartment building with 36 indoor parking spaces, occupied roof deck, and ground level retail u
+- down 2017-06-30 2448 N Lincoln Ave [-31, -716] wreck and remove a 2 story masonry mixed use building
+- new 2017-08-18 2454 N Lincoln Ave [-45, -730] construct new 4 story, 18-dwelling units and 4-efficiency units for a total of 22 unit, 26,965 sf residential building with ground floor retail space as per plans.
+- down 2017-06-30 2462 N Lincoln Ave [-61, -744] wreck and remove a 2 story masonry mixed use building
+- new 2017-08-18 2462 N Lincoln Ave [-61, -744] construction of new 4 story, 9 unit, 10,462 sf residential building with ground floor retail space as per plans
+- new 2017-05-24 2474 N Lincoln Ave [-90, -773] new 8 unit masonry building with roof deck ,ground floor commercial and attached parking per plans
+- down 2017-06-07 2476 N Lincoln Ave [-95, -777] wreck and remove a 3 story masonry mixed use building
+- new 2024-07-12 2535 N Lincoln Ave [-188, -900] permit expires on 09/12/2024 erection starts: 7/26/2024, erection ends: 7/29/2024. self cert. cbc 2019. extra sl100 stage for the taste of lincoln street festival. 1-24x2
+- down 2019-09-10 2668 N Lincoln Ave [-498, -1163] wreck and remove a 1 story masonry (auxilary) building and a masonry canopy. no concrete removal.
+- down 2018-09-25 2706 N Lincoln Ave [-538, -1201] wreck and remove a 1 story masonry building
+- new 2018-11-01 2706 N Lincoln Ave [-538, -1201] b3-2. erect new 4 story type 3b building at 2706-2712 n. lincoln. commercial and parking on ground floor, and 10 residential units above, as per plans. [see revision #100
+- new 2020-12-08 2745 N Lincoln Ave [-614, -1308] foundation only for new 3-story day care center as per plans. structural peer review included.
+- new 2021-07-28 2745 N Lincoln Ave [-614, -1308] phase ii: full building phase of proposed new 3-story day care center. foundation under permit 100866265. structural peer review included. (occupancy group b- institution
+- down 2019-05-16 2747 N Lincoln Ave [-619, -1313] wreck and remove a 1 and 2 story masonry building
+- down 2024-02-29 2146 N Magnolia Ave [-804, -136] wreck and remove a three story masonry residence and detached garage
+- new 2018-09-06 2147 N Magnolia Ave [-779, -136] self-cert: erect a 3 story iiib masonry single family residence with basement and 2 car detached garage with roof deck per plans. sprinkler system installation to be subm
+- down 2025-08-14 2221 N Magnolia Ave [-782, -256] wreck and remove a 2 story masonry residence and a detached frame garage
+- new 2025-09-12 2221 N Magnolia Ave [-782, -256] self cert 2019 cbc :erect a 3 story iii a masonry single famly residence with a basement and cover roof deck , equipped with an nfpa 13d sprinkler system , and attached i
+- new 2025-09-15 2223 N Magnolia Ave [-782, -262] self-cert 2019 cbc: erect a three-story, type iiia masonry single-family residence with a basement and covered roof deck, equipped with an nfpa 13d sprinkler system. and 
+- new 2020-08-19 2237 N Magnolia Ave [-783, -306] erect new three story single family residence with detached garage. "2019 building code" (conditional permit subject to field inspections)
+- down 2020-08-20 2237 N Magnolia Ave [-783, -306] wreck and remove a 2 story masonry multi unit residence and a detached frame garage.
+- down 2026-01-15 2712 N Magnolia Ave [-831, -1238] wreck and remove a 2 story frame multi unit residence and a detached frame garage4
+- new 2026-02-09 2712 N Magnolia Ave [-831, -1238] self cert 2019 cbc: new 2 story frame s.f.r. w/ new 2 car frame garage w/ roof deck, new trash enclosure and new 5'h wd fence. (occupancy r-5, const. type va)
+- down 2025-10-30 2714 N Magnolia Ave [-831, -1244] wreck and remove a 2 story frame coach house (rear only)
+- down 2025-10-30 2714 N Magnolia Ave [-831, -1244] wreck and remove a 2 story frame multi unit residence (front only)
+- new 2025-12-05 2714 N Magnolia Ave [-831, -1244] self cert 2019 cbc: new 2 story frame s.f.r. w/ new 2 car frame garage w/ roof deck, new trash enclosure and new 5'h wd fence. (occupancy r-5, const. type va) note: cdot 
+- down 2020-11-03 2722 N Magnolia Ave [-832, -1269] wreck and remove a 2 story frame multi unit residence and a detached frame garage
+- new 2020-11-16 2722 N Magnolia Ave [-832, -1269] sc 2019 ccc - erect a 2 story iva fraame single family residence with basement and 2 car garage with roof deck, as per plans.
+- down 2019-01-23 2736 N Magnolia Ave [-833, -1313] wreck and remove a 2 story frame multi unit residence and a detached frame garage
+- new 2019-02-01 2736 N Magnolia Ave [-833, -1313] erect a 2 story iva frame single family residdence with basement and detached 2 car garage with roof deck per plans
+- new 2017-06-30 2738 N Magnolia Ave [-833, -1320] new 3 car garage with roof deck and stairscase attached to rear of existing 3 story single family residence with new raised open metal patio per plans, revision permit # 
+- new 2020-09-02 2749 N Magnolia Ave [-809, -1351] erect a 2 story iva frame single family residence with basement, rooftop enclosure, and 2 car garage with roof deck and pergola, as per plans.**certified corrections- - s
+- down 2020-09-09 2749 N Magnolia Ave [-809, -1351] wreck and remove a 2 story frame residence and a detached frame garage
+- new 2017-06-13 2631 N Mildred Ave [-99, -1109] erect a 3 story , iiib masonry single family residence with basement and 2 car detached garage with roof deck per plans
+- down 2017-08-23 2631 N Mildred Ave [-99, -1109] wreck and remove a 2 story frame residence and a detached frame garage
+- down 2018-11-13 2633 N Mildred Ave [-99, -1115] wreck and remove a 3 story frame multi unit residence and a detached frame garage
+- new 2018-11-20 2633 N Mildred Ave [-99, -1115] self-cert: new three story masonry two unit masonry apartment building with basement and detached two car frame garage - new rooftop deck, pergola, rear stair and wood fe
+- down 2017-08-09 2641 N Mildred Ave [-100, -1140] wreck and remove a 2 story masonry multi unit residence
+- new 2017-09-07 2641 N Mildred Ave [-100, -1140] self-cert: erect a new three story iii-b masonry two unit building with basement, rooftop stairway enclosusre with exterior fireplace and pergola, rear open decks and por
+- new 2017-07-31 2649 N Mildred Ave [-101, -1166] erect 3 story 6 d.u. building (3b construction), rear 3 story deck with stair, front 3 story balcony, maintenance access stairs, detached 6 car garage with roof top deck 
+- down 2017-08-02 2649 N Mildred Ave [-101, -1166] wreck and remove a 1 story frame residence
+- down 2017-08-02 2651 N Mildred Ave [-101, -1172] wreck and remove a 2 story frame multi unit residence
+- new 2024-10-17 2719 N Mildred Ave [-103, -1273] self-cert 2019 cbc: new construction of a va frame, 16' ht. (419) sq.ft. detached 2-car garage with roof deck for an existing 3-story, iii-a masonry, single-family reside
+- down 2021-07-08 2143 N Racine Ave [-678, -125] wreck and remove a 3 story masonry multi unit residence and a detached frame garage
+- new 2021-07-15 2143 N Racine Ave [-678, -125] new 3 story, 3 unit, 3a masonry building w/ roof deck, stair enclosure, steel stairs, & detached 3car type 3a garage
+- new 2018-12-28 2422 N Racine Ave [-715, -669] self-cert: erect 3 story iiib masonry 3 dwelling unit building with basement , roofdeck and detached 3 car garage with roof deck per plans
+- down 2019-01-17 2422 N Racine Ave [-715, -669] wreck and remove a 2 story frame multi unit residence and a detached 1 story frame garage
+- down 2017-11-07 2647 N Racine Ave [-703, -1146] wreck and remove a 2 story frame residence
+- new 2017-11-06 2649 N Racine Ave [-704, -1153] erect a 3 story iiib masonry 8 dwelling unit building with baement,front balcony,roofdeck and 8 car detached garage with roof deck per plans
+- down 2017-11-07 2649 N Racine Ave [-704, -1153] wreck and remove a 2 story frame mulit unit residence and two detached frame garages
+- new 2021-09-24 2650 N Racine Ave [-728, -1161] self-cert 2019 cbc: full building permit for 3 story 3 d.u. with basement, rear balcony with stair at 1st story, rear stair at 2nd/3rd stories, front balcony at 2nd/3rd s
+- down 2021-10-20 2650 N Racine Ave [-728, -1161] wreck and remove a 3 story frame multi unit residence and a detached frame garage
+- down 2017-04-17 2652 N Racine Ave [-728, -1168] wreck and remove a 2 story frame residence and 1 story detached frame garage.
+- down 2024-03-08 2718 N Racine Ave [-731, -1259] wreck and remove a two story frame residence and frame detached garage
+- new 2024-09-20 2718 N Racine Ave [-731, -1259] self-cert 2019 cbc: full building permit for 3 story 3 d.u. with basement, rooftop deck, rooftop stair enclosure, rear terrace with stair/patio at 1st story, front balcon
+- new 2023-05-01 2324 N Seminary Ave [-509, -471] permit expires on 07/01/2023 erection starts: 5/25/2023, erection ends: 5/27/2023. self-cert 2019 cbrc: erection starts: 5/25/2023, erection ends: 5/25/2023. erect one (1
+- new 2023-07-28 2324 N Seminary Ave [-509, -471] permit expires on 09/28/2023 erection starts: 9/4/2023, erection ends: 9/6/2023. self-cert 2019 cbrc: reinstatement - erect one (1) temporary mobile stage system using "m
+- new 2024-04-29 2324 N Seminary Ave [-509, -471] permit expires on 06/29/2024 erection starts: 5/16/2024, erection ends: 5/17/2024. erection starts: 5/16/2024, erection ends: 5/17/2024. erection starts: 5/16/2024, erect
+- new 2024-08-13 2324 N Seminary Ave [-509, -471] permit expires on 10/13/2024 erection starts: 9/2/2024, erection ends: 9/4/2024.*****this is a reinstatement of permit application # 101025428 that was issued on 07/28/20
+- new 2025-04-09 2324 N Seminary Ave [-509, -471] permit expires on 06/09/2025 erection starts: 5/15/2025, erection ends: 5/16/2025. self-cert 2019 cbrc: stage reinstatement of 2023 dob permit no. 101013724 - erect one (
+- new 2025-07-31 2324 N Seminary Ave [-509, -471] permit expires on 09/30/2025 erection starts: 9/08/2025, erection ends: 9/10/2025. *****this is a reinstatement of permit application # 101057402 that was issued on 08/13
+- new 2025-10-02 2325 N Seminary Ave [-485, -472] permit expires on 12/02/2025 erection starts: 10/21/2025, erection ends: 10/26/2025. self cert. cbc 2019. 1- sl100 24x20 mobile stage with wing for the depaul days event 
+- new 2025-10-07 2325 N Seminary Ave [-485, -472] permit expires on 12/07/2025 erection starts: 10/21/2025, erection ends: 10/26/2025. self cert cbc 2019 - four frame tents for the depaul days event at the depaul quad ca
+- new 2022-05-24 2326 N Seminary Ave [-510, -477] erection starts 05/27/2022 erections ends: 05/28/2022 erect temporary stage deployed from truck by v2 productions on depaul university's lincoln park campus quadrangle, a
+- new 2019-10-10 2426 N Seminary Ave [-515, -687] demolisth existing garage and site walls, erect one story private residential detached garage, steel stud frame and masonry veneer. new masonry and 6' wood fences per pla
+- down 2019-11-14 2453 N Seminary Ave [-493, -769] wreck and remove a 2 story frame multi unit residence and a detached frame garage
+- down 2019-11-19 2610 N Seminary Ave [-524, -1035] wreck and remove a 2 story frame and masonry multi unit residential building
+- down 2018-11-29 2615 N Seminary Ave [-500, -1046] wreck and remove a two story frame multi unit residence and a detched frame garage
+- new 2018-11-14 2617 N Seminary Ave [-500, -1053] erect a 3 story iiib masonry 6 dwelling unit building with basement front balconies ,private roof deck and detached 6 car garage with roof deck per plans
+- down 2018-11-29 2617 N Seminary Ave [-500, -1053] wreck and remove a two story frame residence and a detached frame garage
+- new 2017-10-04 2629 N Seminary Ave [-501, -1092] erect one (1) roof top deck over existing roof on existing 2 story masonry 4 unit building, as per plans **certified plans corrections: conditional permit subject to fiel
+- down 2025-07-10 2638 N Seminary Ave [-526, -1122] wreck and remove a 2 story masonry residence and a detached frame garage
+- new 2025-08-25 2638 N Seminary Ave [-526, -1122] sc 2019 cbc erect a 3 story, 2 dwelling unit masonry building with a basement, roof deck, pergola and an access stair enclosure, 6-foot-high privacy fence, a detached 2 c
+- down 2025-08-06 2743 N Seminary Ave [-470, -1310] wreck and remove a 2 story frame residence and a detached frame garage
+- new 2025-10-17 2743 N Seminary Ave [-470, -1310] sc 2019 cbc erect a 3 story 2 dwelling unit type iiia masonry building with a basement and a two car rear masonry garage, as per plans. r5 occupancy classification.
+- down 2024-09-25 2761 N Seminary Ave [-472, -1369] wreck and remove a 2 story masonry building
+- new 2024-09-04 2763 N Seminary Ave [-472, -1376] dds 2019 cbc: full building permit for 5 story, 24 dwelling unit apartment building with 1 outdoor parking space and occupied roof deck project includes, trash enclosure,
+- new 2018-07-24 2235 N Sheffield Ave [-280, -310] permit expires on 09/24/2018 erection starts: 7/20/2018, erection ends: 7/23/2018. self cert. sheffield garden walk tent. 1-30x90 canopy. chicago special events managemen
+- new 2026-06-05 2300 N Sheffield Ave [-307, -405] dds / 2019 cbc: caissons only for the new construction of a 4-story athletic center as per plans. (occupancy group a-3, b / type ii-a construction)consultant reviewer:v3 
+- down 2026-07-29 2300 N Sheffield Ave [-307, -405] complex demolition: wreck and remove a 3 story masonry multi unit residence
+- new 2026-08-06 2300 N Sheffield Ave [-307, -405] dds 2019 cbc: new construction of a 4-story athletic center as per plans. (occupancy group a-3, b / type ii-a construction). consultant reviewer: v3 companies of il
+- down 2026-07-20 2308 N Sheffield Ave [-307, -430] complex demolition: wreck and remove a 3 story masonry multi unit residence and a detached frame garage
+- down 2026-07-29 2310 N Sheffield Ave [-307, -436] complex demolition: wreck and remove a 3 story masonry multi unit residence
+- down 2026-07-21 2314 N Sheffield Ave [-308, -449] complex demolition: wreck and remove a 3 story masonry multi unit residence
+- down 2026-07-29 2316 N Sheffield Ave [-308, -455] wreck and remove a 3 story masonry multi unit residence
+- new 2017-07-18 2323 N Sheffield Ave [-284, -474] permit expires on 09/18/2017 erection starts: 7/21/2017, erection ends: 7/23/2017. sheffield music fest stages - reinstatement of 2016 permit 100660036. same 24x20 and 24
+- new 2018-07-17 2323 N Sheffield Ave [-284, -474] permit expires on 09/17/2018 erection starts: 7/20/2018, erection ends: 7/23/2018. self-cert. sheffield music fest 2018 stages. 2-24x20 sl-100 mobile stages with wings. c
+- new 2026-09-02 2323 N Sheffield Ave [-284, -474] permit expires on 11/02/2026 erection starts: 9/14/2026, erection ends: 9/15/2026. self cert. cbc 2019 - depaul practice center groundbreaking tent event on sept 15, 2026
+- new 2021-09-23 2345 N Sheffield Ave [-286, -544] replace antenna t p1 with nnh4-65b-12 port ; connect wcs, move pcs from p2 ; replace 700 rru and install a 4449 ; remove isco filter from p1 ; remove 850 4478 and replace
+- new 2024-05-06 2400 N Sheffield Ave [-312, -602] permit expires on 07/06/2024 erection starts: 5/16/2024, erection ends: 5/17/2024. this is not a stage reinstatement.self-cert 2019 cbrc: erection starts: 5/16/2024, erec
+- new 2021-03-15 2700 N Sheffield Ave [-327, -1212] **direct developer services** new construction for a 6 story, 80 unit senior residence building with community center facilities on the ground floor as per plans. pd #52
+- new 2023-05-24 2701 N Sheffield Ave [-303, -1213] permit expires on 07/24/2023 erection starts: 6/1/2023, erection ends: 6/5/2023. self-cert. 2023 lincoln park greek fest stage. 1-24x20 sl-100 mobile stage with wings. ch
+- new 2023-09-28 2701 N Sheffield Ave [-303, -1213] permit expires on 11/28/2023 erection starts: 10/13/2023, erection ends: 10/15/2023. self cert. st george greek orthodox church tent. 1-40x60 tent. csem
+- new 2024-05-14 2701 N Sheffield Ave [-303, -1213] permit expires on 07/14/2024 erection starts: 5/30/2024, erection ends: 6/3/2024. self-cert. cbc 2019 - reinstatement of 2023 permit 101017274 for the 2024 lincoln park g
+- new 2025-05-12 2701 N Sheffield Ave [-303, -1213] permit expires on 07/12/2025 erection starts: 6/6/2025, erection ends: 6/9/2025. self-cert. cbc 2019 - reinstatement of 2023 permit 101017274 for the 2025 lincoln park gr
+- new 2026-05-12 2701 N Sheffield Ave [-303, -1213] permit expires on 07/12/2026 erection starts: 6/5/2026, erection ends: 6/8/2026. erection starts: , erection ends: . self-cert. cbc 2019 - reinstatement of 2023 permit 10
+- new 2017-05-26 2704 N Sheffield Ave [-328, -1223] permit expires on 07/26/2017 erection starts: 6/2/2017, erection ends: 6/5/2017. lincoln park greek fest stage. 1-20x24 mobile stage with wings. chicago special events ma
+- new 2018-05-18 2704 N Sheffield Ave [-328, -1223] permit expires on 07/18/2018 erection starts: 6/1/2018, erection ends: 6/4/2018. lincoln park greek fest stage. self cert. reinstatement of 2017 permit # 100706433. same 
+- new 2019-05-17 2704 N Sheffield Ave [-328, -1223] permit expires on 07/17/2019 erection starts: 5/31/2019, erection ends: 6/2/2019. lincoln park greek fest stage. self cert. reinstatement of 2017 permit #100706433. same 
+- new 2021-09-08 2704 N Sheffield Ave [-328, -1223] permit expires on 11/08/2021 erection starts: 9/10/2021, erection ends: 9/12/2021. self cert. reinstatement of 2017 permit 100706433 for the 2021 lincoln park greek fest 
+- new 2022-05-20 2704 N Sheffield Ave [-328, -1223] permit expires on 07/20/2022 erection starts: 6/3/2022, erection ends: 6/5/2022. 2022 lincoln park greek fest stage - reinstatement of 2017 permit 100706433 for the same 
+- new 2022-09-06 2704 N Sheffield Ave [-328, -1223] permit expires on 10/29/2022 erection starts: 9/9/2022, erection ends: 9/11/2022. self cert. 2022 lincoln park gyro fest stage. 1-24x20 sl-100 mobile stage with wings. cs
+- new 2018-07-23 2720 N Sheffield Ave [-329, -1267] currently rooftop 3 with sled mounts for sprint will mount 2 new antennas per existing sled.
+- down 2018-10-30 2625 N Wilton Ave [-199, -1088] wreck and remove a 2 story frame multi unit residence and a detached 1 story frame garage
+- new 2019-01-11 2625 N Wilton Ave [-199, -1088] self-cert: new 3 story 3 unit masonry multi-family residence with basement rear porch - new masonry garage all per plans. ***no roof deck allowed - removed from scope***
+- down 2021-01-26 2631 N Wilton Ave [-199, -1107] wreck and remove a 2 story frame multi unit residence
+- new 2021-02-16 2631 N Wilton Ave [-199, -1107] sc - cbc 2019 ***no roof deck allowed to be built on the primary structure*** erect a 3 story masonry 3 unit apartment building with a 3 car garage, as per plans.
+- new 2024-01-08 2654 N Wilton Ave [-226, -1181] self-cert 2019 cbc: erect a three story single family residence with basement and roof deck as well as a two car attached garage, as per plans. provide automatic fire sup
+- down 2017-10-10 818 W Altgeld St [18, -818] wreck and remove a 2 story frame multi unit residence and a detached frame garage
+- new 2017-10-17 818 W Altgeld St [18, -818] self-certification review: erect 3 story 3 d.u. building (3b construction) with basement, roof top deck, roof top stair enclosure, front 3 story decks, rear 4 story stair
+- new 2022-08-30 822 W Altgeld St [7, -818] sc 2019 cbc: erect 3 story , iiia masonry 2 dwelling unit, building with basement, private deck on first and 2nd fl, private roof deckon principal building, with pergolas
+- down 2022-11-10 822 W Altgeld St [7, -818] wreck and remove a 2 story frame multi unit residence and a detached frame garag
+- down 2018-03-28 832 W Altgeld St [-20, -817] wreck and remove a 2 story masonry multi unit residence and a detached frame garage
+- new 2018-04-02 832 W Altgeld St [-20, -817] erect 3 story iiib masonry 2 dwelling units building with basement, roof deck with rooftop stairway enclosure, front and rear open porches, decks and 2 car detached garag
+- new 2023-10-19 1018 W Altgeld St [-371, -810] sc 2019 cbc:proposed 3 story/2 unit residence w/basement and roof deck/enclosure, rear 1st/2nd floor porches, rear 3 story stairs, rear elevated patio, and rear 2 car gar
+- down 2023-10-18 1020 W Altgeld St [-377, -809] wreck and remove a 2 story frame multi unit residence
+- new 2021-06-08 1024 W Altgeld St [-390, -809] erect a 3 story iiia masonry 2 dwelling unit building with basement, rear open decks on first floor , second floor; and roofto stariway encl. deck with pergolas ,rear ope
+- down 2021-06-16 1024 W Altgeld St [-390, -809] wreck and remove a 2 story frame multi unit residence and a detached frame garage
+- new 2021-09-08 1024 W Altgeld St [-390, -809] revision permit # 100924477 change scope of work. erect a 3 story fully sprinklered va frame single family residence with basement , roof deck , masonry fence, and detach
+- new 2025-05-14 1032 W Altgeld St [-415, -809] proposed pergola/trellis on an existing garage roof deck serving a 3 story sfr, per plans.
+- down 2017-09-06 1036 W Altgeld St [-427, -808] wreck and remove a 2 story frame residence and a detached frame garage
+- new 2017-09-22 1036 W Altgeld St [-427, -808] self-certification review: erect 3 story 3 d.u. building (3b construction) with basement, roof top deck, roof top stair enclosure, trellis, rear 3 story deck, rear 4 stor
+- down 2020-09-04 1038 W Altgeld St [-433, -808] wreck and remove a 2 story frame multi unit residence and a detached frame garage
+- new 2020-09-24 1038 W Altgeld St [-433, -808] erect a 3 story ,iiib masonry 3 unit aparment building with detached 3 car garage per plans
+- new 2023-12-22 919 W Belden Ave [-161, -386] self-cert 2019 cbc: full building permit for 3 story 2 d.u. with basement, rooftop deck, rooftop stair enclosure, rear deck with stair at 1st/2nd story, rear stair to 3rd
+- down 2024-02-09 919 W Belden Ave [-161, -386] wreck and remove a 2 story masonry multi unit residence
+- down 2022-07-01 949 W Belden Ave [-254, -384] wreck and remove a three story multi residential building with basement
+- new 2021-05-17 1110 W Belden Ave [-536, -402] permit expires on 07/17/2021 erection starts: 5/16/2021, erection ends: 5/29/2021. tent- peer review- 12 day event (05/17/2021-05/28/2021) ravenswood special events- depa
+- down 2026-07-17 911 W Diversey Pkwy [-158, -1395] complex demolition: wreck and remove a 2 story masonry residence and a detached frame garage
+- new 2026-08-17 911 W Diversey Pkwy [-158, -1395] self-cert 2019 cbc: full building permit for 4 story 3 d.u. building with basement, rooftop deck, rooftop stair enclosure, rear deck with stair at 1st story, rear porch w
+- new 2026-05-04 1028 W Diversey Pkwy [-418, -1414] sc cbc 2019 erect a 3 story, 3 dwelling unit type iiia masonry building with a basement, occupiable roof deck with a stair enclosure and pergola.to include a 3 car masonr
+- down 2026-06-01 1028 W Diversey Pkwy [-418, -1414] wreck and remove a 2 story frame mixed use building
+- down 2019-10-28 1142 W Diversey Pkwy [-628, -1409] wreck and remove a 3 story frame multi unit residence and a detached frame garage
+- new 2019-10-31 1142 W Diversey Pkwy [-628, -1409] erect 4 story , iiib masonry 3 du residential building w/ basement , roof deck, rooftop stairway enclosures, rear open porch, rear accessory storages, trash encl., and 3 
+- new 2024-11-25 1150 W Diversey Pkwy [-652, -1409] sc cbc 2019 erect a 4 story, 2 dwelling unit (r5 classification type iiia) masonry building with a basement, a private occupiable roof deck rear second and third floor co
+- new 2025-08-21 1150 W Diversey Pkwy [-652, -1409] sc 2019 cbc construct a one story 2 car type iiia masonry garage with a roof deck and a rear staircase conecting to the existing 4 story 2 dwelling unit building, as per 
+- down 2026-08-28 1113 W Drummond Pl [-560, -1083] complex demolition: wreck and remove a 2 story masonry multi unit residence and a detached frame garage
+- new 2026-09-03 1113 W Drummond Pl [-560, -1083] sc 2019 cbrc erect a 3 story type va frame fully sprinklered single family residence with a basement, a raised deck and a detached 2 car garage with a roof deck, access s
+- down 2021-03-19 1131 W Drummond Pl [-617, -1082] wreck and remove a 2 story frame multi unit residence and a detached masonry garage
+- new 2021-03-23 1131 W Drummond Pl [-617, -1082] rt-4 erect a new 5-a construction 3 story fully sprinklered single family residence with attached masonry garage
+- down 2025-02-25 908 W Fullerton Ave [-133, -613] wreck and remove a 2 story masonry residence and a detached masonry garage
+- new 2025-04-21 908 W Fullerton Ave [-133, -613] sc 2019 cbc erect a 4 story 3 dwelling unit type iiia masonry building with a basement, roof deck, access stair enclosure, pergola, attached raised rear deck and open rea
+- new 2017-05-11 1110 W Fullerton Ave [-536, -604] permit expires on 07/11/2017 erection starts: 5/25/2017, erection ends: 5/26/2017. erection starts: 5/25/2017, erection ends: 5/26/2017. erection starts: 5/25/2017, erect
+- new 2018-05-15 1110 W Fullerton Ave [-536, -604] permit expires on 07/15/2018 erection starts: 5/24/2018, erection ends: 5/26/2018. reinstatement of permit no. 100703942 to erect a temporary stage and canopy structure f
+- new 2019-05-10 1110 W Fullerton Ave [-536, -604] permit expires on 07/10/2019 erection starts: 5/23/2019, erection ends: 5/25/2019. erection starts: 5/23/2019, erection ends: 5/25/2019. reinstatement of permit 100760688
+- down 2025-06-11 1118 W Fullerton Ave [-560, -603] wreck and remove a 2 story masonry mixed use building
+- new 2025-08-22 1118 W Fullerton Ave [-560, -603] self-cert 2019 cbc: full building permit for 4 story with partial basement, 3 dwelling unit mixed-use building with commercial on the first floor. building includes an oc
+- new 2018-07-23 1200 W Fullerton Ave [-710, -600] sprint is installing 3 new antennas one per sector, at their exstiting rooftop site , the building is currently used as storage uhaul
+- new 2024-05-17 840 W Lill Ave [-39, -917] sc cbc 2019. erect a 3 story, 2 dwelling unit type iiia masonry building with a basement, roof deck and a 6-foot-high iron fence, detached 2 car garage with a roof deck a
+- down 2024-07-09 840 W Lill Ave [-39, -917] wreck and remove a 2 story frame residence and a detached frame garage
+- new 2022-05-25 841 W Lill Ave [-46, -893] erect a 3 story iiia masonry 2 dwelling unit building with ,private deck first fl , and basement,private roof deck and deatached 2 car gasrage with pergolas per plan
+- down 2022-07-08 841 W Lill Ave [-46, -893] wreck and remove a 2 story frame multi unit residence
+- new 2024-03-19 855 W Lill Ave [-91, -892] self-cert 2019 cbc, erect a 3 story 3 dwelling unit building with basement and private roof deck, pergolas and roof access, first floor rear deck, second, third floor fro
+- down 2024-04-11 855 W Lill Ave [-91, -892] wreck and remove a three story masonry residence
+- down 2024-04-16 855 W Lill Ave [-91, -892] wreck and remove a 2 story frame multi unit coach house (rear only)
+- down 2026-06-16 861 W Lill Ave [-110, -891] complex demolition: wreck and remove a 2 story frame multi unit residence and a detached frame garage
+- new 2026-06-16 861 W Lill Ave [-110, -891] self-certification 2019 cbc: new 3-story brick and frame 2-unit residential building with full basement, rear porch, roof deck, and front stairs. new 2-car masonry garage
+- new 2017-04-19 866 W Lill Ave [-115, -916] erect a 3 story , iiib masonry 3 unit apartment building with basement, roof deck and 3 car detached garage per plan
+- down 2017-05-09 866 W Lill Ave [-115, -916] wreck and remove a 2 story frame/masonry multi unit residence and detached frame garage
+- down 2021-09-27 1135 W Lill Ave [-623, -880] wreck and remove a 3 story masonry multi unit residence
+- down 2017-05-09 925 W Montana St [-113, -696] wreck and remove a 1 story brick residence
+- down 2017-10-31 928 W Montana St [-125, -721] wreck and remove a 2 story frame residence and a detached frame garage
+- new 2017-12-01 928 W Montana St [-125, -721] erect 4 story 3 d.u. building with roof top deck (3b construction), roof top stair enclosures, rear 4 story deck with stair, front deck at fourth floor, detached 2 car ga
+- down 2019-09-18 934 W Montana St [-143, -720] wreck and remove a 2 story frame multi unit residence and a detached frame garage
+- down 2019-09-18 936 W Montana St [-149, -720] wreck and remove a 2 story frame multi unit residence
+- new 2019-10-01 936 W Montana St [-149, -720] erect new 4 story residential building type 1-c construction, 8 residential units 9 on-site parking spaces, trash enclosure 15' x 8'-4" located inside the building, and s
+- down 2019-09-18 938 W Montana St [-154, -720] wreck and remove a 2 story frame residence and a detached frame garage
+- new 2021-01-25 963 W Montana St [-224, -694] new construction, 4 story. 8 unit residential building of type iii-b construction with 2 exterior parking spaces. project is transit oriented development. all work per pl
+- down 2017-08-22 1126 W Montana St [-594, -710] wreck and remove a 2 story frame residence and a detached frame garage
+- new 2017-08-30 1126 W Montana St [-594, -710] erect new 3 story single family residence with new attached garage as per plans. sprinkler system insattlationto be separate submission to the fire department.
+- new 2017-06-15 1137 W Montana St [-625, -685] erect 3 story 3 d.u. building with roof top deck (3b construction), roof top stair enclosure, rear 3 story deck w/stair to roof, front balcony at second & third floors, d
+- down 2017-07-12 1137 W Montana St [-625, -685] wreck and remove a 2 story masonry multi unit residence
+- new 2026-03-20 1217 W Montana St [-761, -682] proposed 2 story sfr w/basement, rear elevated deck, 5' front iron/masonry fence, and attached 3 car garage w/roof deck and pergola, per plans.
+- down 2026-05-05 1219 W Montana St [-768, -682] wreck and remove a 2 story frame multi unit residence and a detached frame garage
+- down 2020-07-28 1220 W Montana St [-774, -706] wreck and remove a 2 story frame residence and a detached frame garage
+- new 2020-08-13 1220 W Montana St [-774, -706] self-cert- 2019 cbrc. rs-3 erect new single family residence with detached garage as per plans.
+- new 2021-11-29 1227 W Montana St [-792, -681] self-cert 2019 cbc: full building permit for 2 story single family residence with basement, rooftop deck, trellis, rooftop stair enclosure, detached 3 car garage with roo
+- down 2021-12-15 1227 W Montana St [-792, -681] wreck and remove a 2 story masonry multi unit residence and a detached frame garage
+- down 2022-03-21 1138 W Schubert Ave [-644, -1206] wreck and remove 1 story frame residence and adjacent frame garage
+- new 2017-07-24 1010 W Webster Ave [-330, -204] permit expires on 09/24/2017 erection starts: 7/21/2017, erection ends: 7/23/2017. sheffield music fest tent. 1-30x100 tent. chicago special events management.
+- down 2022-10-21 1037 W Webster Ave [-409, -178] wreck and remove a 3 story masonry residence
+- new 2022-11-10 1037 W Webster Ave [-409, -178] erect a 3 story, 3 dwelling unit masonry building with a basement, detached 3 car garage and a roof deck, as per plans.
+- down 2025-06-25 1149 W Webster Ave [-651, -173] wreck and remove a 2 story masonry residence (garage to remain)
+- down 2017-08-28 1242 W Webster Ave [-833, -195] wreck and remove a 2 story frame multi unit residence
+- new 2017-09-14 1242 W Webster Ave [-833, -195] new 3 story 2 unit, iii-b residential building with basement and detached iii-b 2 car garage. **certified plan corrections project - conditional permit: subject to field 
+- down 2024-02-20 906 W Wolfram St [-151, -1520] wreck and remove a 2 story frame residence
+- new 2024-04-09 906 W Wolfram St [-151, -1520] self cert 2019 cbc, erect a fully sprinklered 2 dwelling unit 3 story building with basement and private roof deck, pergolas and roof access ,first and second floor rear 
+- down 2018-02-05 919 W Wrightwood Ave [-171, -991] wreck and remove a 3 story masonry multi unit residence and a detached frame garage
+- new 2018-04-17 919 W Wrightwood Ave [-171, -991] erect a 3 story iiib masonry 3 unit apartment building with basement, rooftop stairway encl, front and rear open decks, rear open porch and 3 car detached garage per plan
+- down 2017-06-07 1106 W Wrightwood Ave [-540, -1007] wreck and remove a 2 story masonry multi unit residence and a detached frame garage
+- new 2020-01-29 1106 W Wrightwood Ave [-540, -1007] construction of new 4 story 3b construction single family residence and attached 3b 1 story 3b masory construction garage including new electrical, mechanical, and plumbi
+- new 2023-12-18 1106 W Wrightwood Ave [-540, -1007] spr 2019 cbc addition of a new residential unit over an existing attached garage, with and attached 2 story stair enclosure and exteior stair to second floor addition to 
+
+## Garages
+
+- new 2024-09-06 2215 N Fremont St [-77, -252] sc 2019 full building permit for new construction of a fully sprinklered sfr (3) stories with basement with attached garage and roof decks/fencing all per plans and per 2
+- new 2024-06-27 2146 N Magnolia Ave [-804, -136] self-cert- 2019 full building permit for new construction of a fully sprinklered sfr (3) stories with basement, 4,461 sf with detached garage and roof decks all per plans
+- new 2018-10-29 2222 N Magnolia Ave [-806, -262] construction of new type iiib garage with access from the alley.
+- new 2022-10-19 2708 N Racine Ave [-730, -1228] self-cert 2019 cbc: new two car private detached garage in rear with roof deck. built with 2hr rated wall assembly with metal studs, concrete foundation and slab on grade
+- new 2019-07-03 839 W Webster Ave [-13, -187] self cert: new masonry detached 2-car garage with roof deck pergola and open stairs, to replace existing frame garage. revision to permit 100800773.
+- new 2019-10-30 1245 W Webster Ave [-839, -171] new 2 car garage with roof deck attached to exisiting 2 du as per plans- garage and porch to be demolished- **certified corrections- - subject to field inspections & audi
+- new 2022-03-01 833 W Wrightwood Ave [-18, -995] spr 2019 cbrc: replace existing (2) car frame garage with rooftop deck same as existing, aluminum pergola & replace rear wood stairs, per plans.

@@ -1,0 +1,13 @@
+#!/bin/bash
+# pair out.jpg "name:X,Z,W" …   The county's photo of 2025 on the left, the game from straight above on the right, both W metres wide. Two places in a row.
+o=$1; shift; t=$OUT/pair-$$; mkdir -p $t; P=${PX:-480}
+YEAR=${YEAR:-2025} PX=$P COLS=1 "$V2/bin/air" $t/a.jpg $(for a in "$@"; do IFS=:, read n x z w <<<"$a"; echo "$n:$x,$z,$w,$(python3 -c "print($w*0.625)")"; done) &
+SEASON=${SEASON:-winter} SIZE=${P}x$((P*5/8)) COLS=1 "$V2/bin/look" $t/b.jpg $(for a in "$@"; do IFS=:, read n x z w <<<"$a"; echo "$n:$x,$z^^$(python3 -c "print(round($w*0.625/1.1547,2))")"; done) & wait
+"$V2/../.venv/bin/python" -I - $t $o $# $P <<'P'
+import sys; from PIL import Image
+t,o,n,p=sys.argv[1],sys.argv[2],int(sys.argv[3]),int(sys.argv[4]); h=p*5//8; A=Image.open(t+'/a.jpg'); B=Image.open(t+'/b.jpg'); S=Image.new('RGB',(p*4 if n>1 else p*2,h*((n+1)//2)))
+for i in range(n):
+    x,y=(i%2)*p*2,(i//2)*h; S.paste(A.crop((0,i*h,p,i*h+h)),(x,y)); S.paste(B.crop((0,i*h,p,i*h+h)),(x+p,y))
+S.save(o,quality=84)
+P
+rm -r $t

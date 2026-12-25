@@ -1,0 +1,160 @@
+# Building permits since the laser survey: lincolneast
+
+x east, z south, metres (the point of the address, up to 30 m off). `down` torn down, `new` built or being built; a permit is not yet a building. Garages at the end.
+
+## Buildings
+
+- down 2024-03-06 2218 N Burling St [199, -270] wreck and remove a 2 story masonry residence and a detached frame garage
+- new 2024-03-15 2218 N Burling St [199, -270] self-cert 2019 cbc: full building permit for 4 story 3 d.u. building with basement, rear terrace w/stair at 1st story, rear porch with stair at 2nd/3rd/4th story, rooftop
+- down 2023-06-23 2236 N Burling St [198, -326] wreck and remove a 3 story masonry and frame residence and a detached frame garage
+- down 2021-11-04 2238 N Burling St [198, -332] wreck and remove a 3 story masonry multi unit residence and a detached masonry garage
+- down 2023-04-21 2240 N Burling St [198, -339] wreck and remove a 2 story frame multi unit residence and a detached frame garage
+- new 2018-01-30 2245 N Burling St [222, -352] work to lower basement slab of class a-1 residential with new buildout. property to remain a-1. includes new bathroom, and extension of existing hvac ductwork and plumbin
+- new 2025-04-02 2329 N Cambridge Ave [655, -496] dds 2019 cbc: full building for proposed 4-story, 8-unit townhouse development on shallow footings. (occupancy:r2 , construction type: va) associated with permit #1010567
+- new 2017-05-16 2050 N Clark St [1068, 24] revision to permit 100655172. extension of window width, relocation of balcony wall and associated changes to electrical, plumbing, and structural on 2nd, 3rd, 4th & 5th 
+- down 2017-09-14 2050 N Clark St [1068, 24] wreck and remove a 1 story masonry building
+- new 2026-09-17 2264 N Clark St [875, -405] mechanical revision to permit 101080793. 2,137 s.f. interior alteration of existing first floor food and beverage retail sales / liquor sales as accessory use (business o
+- new 2018-09-06 2317 N Clark St [869, -477] erect a new 6-story residential building with 35 dwelling units and retail use and parking on the ground floor as per plans.
+- new 2021-02-04 2317 N Clark St [869, -477] foundation only permit relative to a new construction 4 story type3-b building residential building with parking garage and retail spaceat 1st floor. building structural,
+- new 2021-05-24 2317 N Clark St [869, -477] new mixed use construction, type 3b construction with retail on the first floor and 3 floors of multi family residential units
+- new 2024-07-18 2036 N Cleveland Ave [711, 67] 2-1/2 story single family home. the proposed garage is wood frame with a deck. the work consist of demolishing the existing garage and building a new two car wood frame g
+- down 2020-09-17 2107 N Cleveland Ave [733, -41] emergency wreck and remove a 1 story masonry mixed use building per dept. of buildings determination of imminently dangerous and hazardous.
+- new 2022-01-10 2107 N Cleveland Ave [733, -41] new 2 story masonry single family residence with basement, penthouse, and detached masonry garage
+- down 2017-07-13 2125 N Cleveland Ave [731, -98] wreck and remove a 1 1/2 story masonry residence and detached frame garage
+- new 2017-10-06 2125 N Cleveland Ave [731, -98] self-cert: new 3 story masonry single family residence with basement, penthouse, and detached garage per plans. sprinkler system installation to be a separate submission 
+- new 2022-11-07 2136 N Cleveland Ave [706, -132] sc 2019 cbrc: alteration and addition to existing 3 story masonry building with basement to new 3 unit aparment building with basement and private roof deck and detached 
+- new 2021-11-21 2256 N Cleveland Ave [699, -403] replace 3 antennas on existing cell site
+- new 2022-09-02 2256 N Cleveland Ave [699, -403] scope of work; remove and replace equipment at existing telecommunication facility ; pcs bwe-add 4415 at p1 for pcs on top all sectors ; note: pcs1/pcsnr at p1 and pcs3 a
+- new 2026-12-18 2334 N Cleveland Ave [697, -533] sc 2019 cbc: full building permit for new construction of a fully sprinklered sfr (3) story with basement and attached garage. all per plans and 2019 cbc, occupancy group
+- new 2021-04-23 2347 N Cleveland Ave [720, -571] erect 3 story masonry single family residence,roof deck with basement and attached 3 car garage with roof deck per plans
+- down 2023-04-05 1656 N Dayton St [26, 837] wreck and remove a 2 story masonry multi unit residence
+- new 2023-04-14 1656 N Dayton St [26, 837] erect 3 story 3 dweliing units masonry building with basement and private roof deck and detached 3 car garage with roof deck per plans
+- down 2017-06-27 1660 N Dayton St [26, 823] wreck and remove a 2 story brick residence
+- new 2017-07-11 1660 N Dayton St [26, 823] erect 3 story , iiib masonry 2 du residential building with basement, front and rear open porches, decks, roof deck with stairway encl. and a detached 3-car prviate garag
+- down 2022-03-30 1704 N Dayton St [25, 786] wreck and remove two story masonry residence and detached masonry garage
+- new 2022-07-27 1704 N Dayton St [25, 786] erect a 3 story single family residence with a basement, raised rear patio, detached 2 car garage with roof deck and acces stairs, as per plans*provide automatic fire sup
+- new 2025-07-02 1707 N Dayton St [49, 779] proposed rear 1st porch/stairs, rear 2nd floor deck, front 4.83' wood fence, reaplce 6' side wood fence, and rear 2 car garage for an existing 3 story sfr, per plans.
+- down 2021-06-18 1718 N Dayton St [24, 743] wreck and remove a 2 story masonry multi unit residence and a detached frame garage
+- down 2023-01-27 1837 N Dayton St [44, 571] wreck and remove a 2 story masonry residence and a detached frame garage
+- down 2023-10-30 1839 N Dayton St [44, 565] wreck and remove a 2 story masonry residence
+- new 2024-12-31 1839 N Dayton St [44, 565] dds 2019 cbrc: new 4 story (14 dwelling units) + basement (r-2) residential building type iii-a construction w/attached 14-car garage (u). all work per plans.consultant r
+- down 2023-07-14 1843 N Dayton St [44, 553] wreck and remove a 2 story masonry residence
+- down 2023-07-27 1856 N Dayton St [18, 513] wreck and remove a 3 story masonry residence and a detached frame garage
+- down 2022-10-03 1905 N Dayton St [40, 419] wreck and remove a 2 story frame residence and a detached frame garage
+- new 2022-09-28 1907 N Dayton St [40, 413] erect 3 story , va frame single family residence with basement , fully sprinklered, private roof deck on principal building and detached 2 car garage with roof deck and r
+- down 2019-08-23 1909 N Dayton St [40, 407] wreck and remove a 2 story masonry multi unit residence
+- new 2019-08-30 1909 N Dayton St [40, 407] self-cert: proposed 3 story sfr w/basement, front gate, rooftop deck, and attached 2 car garage w/rooftop deck, stairs, trellis, and pergola as per plans.
+- down 2020-10-02 1910 N Dayton St [15, 401] wreck and remove a 3 story masonry residence and a detached masonry garage
+- new 2024-10-16 1910 N Dayton St [15, 401] self-cert 2019 cbc: erect 3 story va frame single family residence , with basement, roof deck , with nfpa sprinkler system , and atached car 2 garage with roof deck , exi
+- down 2023-08-01 1914 N Dayton St [15, 390] wreck and remove a 2 story masonry residence and a detached frame garage
+- new 2023-10-30 1914 N Dayton St [15, 390] sc 2019 cbc: new frame with masonry veneer single family residence, three stories with basement, raised rear patio, detached 2 car garage with roof deck and access stairs
+- down 2021-02-23 1953 N Dayton St [37, 276] wreck & remove 2 story brick residence & 1 story brick garage
+- new 2021-02-17 1955 N Dayton St [37, 270] spr 2019 cbc: new construction of 2 story single family residence with a partial garden level basement and detached two car garage. (occupancy r-5; construction type va) 
+- new 2021-07-12 1955 N Dayton St [37, 270] revision to permit #100990940, revised floor plans, proposed gas powered generator on permitted 2 story sfr, per plans.
+- down 2018-12-11 1963 N Dayton St [36, 246] wreck and remove a 3 story masonry residence and a detached frame garage
+- new 2019-03-12 1963 N Dayton St [36, 246] structural peer review required. self-cert: erect , a 3 story, iiib masonry single family residence with basement and detached 2 car garage with roof deck per plans
+- down 2026-01-27 2029 N Dayton St [32, 106] wreck and remove a 2 story masonry multi unit residence and a detached frame garage
+- new 2026-02-23 2029 N Dayton St [32, 106] self cert 2019 cbc: erect a 3 story va frame single family residence with basement with sprinkler system r-13, third fl cover roof deck, rear raised deck and attached 2 c
+- down 2025-10-27 1839 N Fremont St [-56, 567] wreck and remove a 2 story masonry residence and a detached frame garage
+- new 2025-11-20 1839 N Fremont St [-56, 567] proposed 2 car garage serving an existing 2 story sfr, per plans.
+- down 2018-05-10 1851 N Fremont St [-57, 532] wreck and remove a 2 story masonry/frame multi unit residence and a detached frame garage
+- new 2018-07-18 1851 N Fremont St [-57, 532] self-cert: erect 3 story iiib masonry fully sprikled single family residence with basement , private roof deck and 2 car detached garage with roof deck per plans. sprinkl
+- down 2023-08-21 1863 N Fremont St [-58, 497] wreck and remove a 2 story frame multi unit residence and a detached frame garage
+- new 2023-10-05 1863 N Fremont St [-58, 497] proposed 3 story sfr w/basement, side 6' masonry wall, and rear 2 car garage w/roof deck and pergola, per plans. administrative adjustment #23-044 approved 04.21.2023.
+- new 2026-12-01 1865 N Fremont St [-58, 491] 2019 cbc: new construction of 3-story brick and frame single family residence w/ basement. to include a new 2-car brick garage w/ roof deck and enclosed connector from re
+- down 2026-01-14 1867 N Fremont St [-58, 486] complex demolition: wreck and remove a 2 story masonry multi unit residence and a detached frame garage
+- down 2019-04-04 1624 N Halsted St [129, 922] wreck and remove a concrete storage shed at northeast corner of the building
+- down 2019-04-04 1640 N Halsted St [128, 877] wreck and remove a concrete storage shed at the southwest corner of the building
+- new 2019-04-17 1646 N Halsted St [128, 860] ***direct developer services *** foundation systems only for proposed 460 seat, 4-story theater with basement on caisson foundations.
+- new 2019-08-23 1646 N Halsted St [128, 860] *** direct developer services *** full building permit for proposed 460 seat, 4-story theater with basement on caisson foundations. foundation permit under #100782163
+- down 2025-10-31 1649 N Halsted St [152, 854] wreck and remove a 2 story masonry building (theater) and parking garage
+- new 2019-02-25 1650 N Halsted St [127, 849] permit expires on 04/25/2019 erection starts: 3/4/2019, erection ends: 3/5/2019. self cert. steppenwolf theatre company groundbreaking tent. 1-40x60 tent. partytime-hdo p
+- new 2021-09-27 1650 N Halsted St [127, 849] remove and replace antennas on existing telecommunication facility ; remove (3) sbnhh-1d65a antennas from pos. 3 remove (3) sbnhh-1065a antennas from pos. 4 ; relocate (3
+- new 2017-04-26 1700 N Halsted St [126, 796] permit expires on 06/26/2017 erection starts: 4/28/2017, erection ends: 5/18/2017. steppenwolf theater company 2017 tent event. same 115x107 tent. partytime-hdo productio
+- new 2021-01-27 1825 N Halsted St [147, 604] self-cert 2019 cbc: full building permit for 4 story 3 d.u. building with basement, 3 car garage at basement, rooftop deck, rooftop stair enclosure, elevator over-run, fr
+- down 2021-03-11 1825 N Halsted St [147, 604] wreck and remove a 3 story masonry multi unit residence and a detached frame garage
+- new 2019-06-10 1877 N Halsted St [143, 454] new construction of 1c 4-story w/ basement & stair penthouse multifamily residential development w/ 12 units, indoor parking, & roof decks at 2nd floor and roof per plans
+- down 2018-12-20 1901 N Halsted St [142, 430] wreck and remove a 1 story masonry building
+- new 2023-05-19 1906 N Halsted St [117, 413] erect a type iii-a masonry 3-story with basement two-flat building (2 duplexed du's total) with a rooftop deck & frame pergola 8.67' high, a 168 sq. ft. rooftop stairway 
+- down 2023-05-24 1906 N Halsted St [117, 413] wreck and remove a 1 story masonry building and an attached garage
+- down 2020-05-05 1913 N Halsted St [141, 395] wreck and remove a 2 story frame multi unit residence
+- new 2020-06-19 1913 N Halsted St [141, 395] new construction of 4 story with basement masonry 2 dwelling units masonry building with 2 parking spaces at grade level and roof top deck (conditional permit subject to 
+- down 2020-07-21 2132 N Halsted St [103, -110] wreck and remove a 1 story masonry building
+- new 2020-08-10 2132 N Halsted St [103, -110] self-cert -b3-2 erect a new 4 story with basement mixed use masonry building, with ground floor retail(m) and 3 residential (r3) units above per plans.
+- down 2017-07-31 2014 N Howe St [410, 143] wreck and remove a 3 story masonry multi unit residence and a detached masonry garage
+- new 2017-08-01 2016 N Howe St [410, 137] issued as prototype. permit 100711390 - 2020 w. howe st. erect 4 story iiib masonry 6 dwelling unit building with roof deck and 6 car detached garage with roof deck per p
+- new 2017-07-18 2020 N Howe St [410, 125] erect 4 story iiib masonry 6 dwelling unit building with roof deck and 6 car detached garage with roof deck per plans
+- down 2017-07-31 2020 N Howe St [410, 125] wreck and remove a 3 story masonry multi unit residence
+- down 2025-12-12 1933 N Hudson Ave [841, 279] wreck and remove a 2 story masonry residence and a detached frame garage
+- new 2025-12-15 1933 N Hudson Ave [841, 279] self cert 2019 cbc: erect 3 story iiia masonry single family residence with masonry and. covered roof deck and roof access, with nfp 13 sprinkler system, and attached 2 c
+- new 2024-08-23 2045 N Lincoln Ave [819, 64] permit expires on 10/23/2024 erection starts: 8/28/2024, erection ends: 8/29/2024. self cert - cbc2019. 2024 race judicata stage in lincoln park grove 2. 1-24x20 sl-100 m
+- new 2026-07-30 2045 N Lincoln Ave [819, 64] permit expires on 09/30/2026 erection starts: 8/12/2026, erection ends: 8/13/2026. self cert - cbc2019. reinstatement of 2024 permit 101058131 for the 2026 race judicata 
+- new 2017-12-20 2316 N Lincoln Ave [257, -440] direct developer services. new construction. 1 story mercantile building with zero parking spaces. scope includes plumbing and electrical work in the existing garage buil
+- new 2017-06-15 2335 N Lincoln Ave [224, -505] direct developer services: new construction. foundation and superstructure only 20 story mixed use building. 269 dwelling units. zero parking spaces.
+- new 2017-10-26 2335 N Lincoln Ave [224, -505] direct developer services: new construction. full building for 20 story mixed use building. 269 dwelling units. zero parking spaces (foundation and superstructure under#1
+- new 2019-09-04 2335 N Lincoln Ave [224, -505] permit expires on 11/04/2019 erection starts: 9/4/2019, erection ends: 9/5/2019. self cert - lincoln commons grand opening tents. 2-20x60 tents and 2-20x80 tents. big top
+- new 2017-06-14 2345 N Lincoln Ave [202, -527] direct developer services. new construction. foundation and superstructure only . 20 story mixed use building. 269 dwelling units. zero parking spaces.
+- new 2017-10-26 2345 N Lincoln Ave [202, -527] direct developer services: new construction. full building for 20 story mixed use building. 269 dwelling units. zero parking spaces. foundation and superstructure permit 
+- new 2021-06-08 2345 N Lincoln Ave [202, -527] new restaurant tenant buildout in existing multi-tenant core/shell building. new exterior patio seating and fencing. the tenant space is currently unfinished and unoccupi
+- new 2017-08-11 2350 N Lincoln Ave [172, -522] direct developer services:new construction. foundation and superstructure only. 6 story retail and office building. zero parking spaces.
+- new 2017-11-17 2350 N Lincoln Ave [172, -522] direct developer services. full building permit phase for 6 story retail and office building. zero parking spaces. foundation and superstructure under permit 100711303.
+- new 2018-02-20 2314 N Lincoln Park W [1105, -479] interior renovation of existing residential unit
+- down 2022-08-05 2034 N Mohawk St [611, 76] wreck and remove a 2 story frame coach house (rear)
+- down 2022-08-05 2034 N Mohawk St [611, 76] wreck and remove a 3 story maonsry multi unit residence in front
+- new 2022-08-24 2034 N Mohawk St [611, 76] erect 4 story, iiia masonry 3 dwelling unit, building with basement, first fl rear cover deck, and front balcony on 2nd and 3rd fl, private roof deck on principal buildin
+- down 2021-09-30 1939 N Orchard St [338, 311] wreck and remove a 3 story masonry residence and a detached frame garage
+- down 2024-09-24 1942 N Orchard St [313, 300] wreck and remove a 3 story masonry residence and a detached frame garage
+- new 2025-04-04 1942 N Orchard St [313, 300] self-cert 2019 cbc: full building permit for 4 story 5 d.u. building with basement, rooftop deck, pergola, rooftop stair enclosures, rear porch at 1st/2nd/3rd/4th story, 
+- down 2019-07-03 1952 N Orchard St [312, 270] wreck and remove a 3 story masonry multi unit residence and a detached frame garage
+- down 2020-09-28 2204 N Orchard St [301, -228] wreck and remove a 3 story masonry multi unit residence
+- new 2020-07-16 2207 N Orchard St [325, -236] erect a 4 story, iiib masonry 4 unit aparment building with basement and detached 4 car garage with roof deck per plans
+- down 2017-12-01 2222 N Orchard St [300, -284] wreck and remove a 2 story brick residence
+- down 2018-02-20 2252 N Orchard St [297, -378] wreck & remove 2 story masonry building & 1 story frame garage
+- new 2018-03-27 2252 N Orchard St [297, -378] self-certification review: erect 4 story 5 d.u. building (3b construction) with basement, roof top deck with trellis, roof top stair enclosures, rear porch at 1st floor, 
+- new 2022-03-31 2256 N Orchard St [297, -391] spr 2019 cbc project scope is an interior renovation of a former pick-up and delivery laundry space (b-business)to an ice cream store (b-business renovation includes repa
+- new 2019-04-01 2350 N Orchard St [292, -577] direct developer services: foundation only for a new 7 story, 31 unit condominium with 2 levels of basement parking.
+- new 2019-08-08 2350 N Orchard St [292, -577] direct developer services - new 7 story, 32 unit condominium with 2 levels of basement parking. foundation permit #100790537
+- down 2017-11-15 1930 N Sedgwick St [918, 284] wreck and remove a 2 story frame residence and a detached frame garage
+- new 2017-12-04 1930 N Sedgwick St [918, 284] erect 4 story 3 d.u. building (3b construction) with basement, roof top deck,roof top trellis, roof top stair enclosure, rear 3 story deck with stair, detached carport (1
+- new 2017-05-17 1944 N Sedgwick St [917, 240] erect 4 story 3 d.u. building with roof top deck (3b construction), roof top stair enclosures, rear 3 story deck with stair, a carport for 3 parking spots (1c constructio
+- down 2017-05-18 1944 N Sedgwick St [917, 240] wreck and remove a 2 1/2 story frame multi unit residence and detached frame garage
+- down 2024-08-23 1954 N Sedgwick St [916, 209] wreck and remove a 1 story masonry building
+- down 2024-02-06 327 W Armitage Ave [1050, 196] wreck and remove a 2 story brick and one story frame bulding
+- new 2024-03-22 327 W Armitage Ave [1050, 196] self-cert 2019 cbc: full building permit for 3 story 2 d.u. building with basement, rear deck with stair at 1st/2nd story, rooftop deck, rooftop stair enclosure, rear sta
+- new 2026-08-31 403 W Armitage Ave [917, 199] self-cert 2019 cbrc. intial interior tenant build-out of first floor commercial space for new retail (occupancy gruop m, construction type iiia) in new 4-story masonry bu
+- new 2024-10-04 405 W Armitage Ave [911, 199] self cert 2019 cbc : erect 4 story 3a masonry building 6 residential units (use r-2) ,rear deck second ,third and fourth fl , with 2 roof acces and penthouse , 13 r sprin
+- down 2026-07-24 419 W Armitage Ave [869, 200] wreck and remove a 2 story masonry residence
+- new 2021-08-25 343 W Belden Ave [975, -409] sc 2019 cbrc: convert existing 4 story/2 unit building to a single dwelling unit and provide a new rear single car garage, as per plans.
+- new 2017-08-25 441 W Belden Ave [773, -404] new 20-4 31/2" x 24 1/2" 10 '7 3/8" pergola to existing single family residence as per plans in sideyard sq. ft.: 4800 **certified plans corrections: conditional permit s
+- new 2018-06-20 515 W Belden Ave [656, -402] interior alterations to an existing townhouse residence, to remain a townhouse residence.
+- down 2018-04-26 530 W Dickens Ave [615, -22] wreck and remove an existing masonry residential building.
+- new 2018-05-18 530 W Dickens Ave [615, -22] erect new 4-story w/basement type iii-b construction (4) unit building with detached garage as per plans. **certified plan corrections project - conditional permit: subje
+- new 2022-03-14 305 W Fullerton Pkwy [1095, -616] remove and replace equipment on an existing telecommunication facility ; remove antenna on position 3, diplexers fnet umts 850 using twin diplexer cbc78t-ds-43, remove an
+- new 2021-08-05 514 W Grant Pl [660, -326] current: single family; proposed: single family; new wood framed deck, to replace existing old deck.
+- new 2024-12-19 531 W Grant Pl [610, -300] self-cert 2019 cbc: erect 4 story single masonry iiia single family residence, with basement, roof deck on exiting foundation, with fully sprinkler system, and undergroun
+- new 2024-12-16 533 W Grant Pl [604, -300] self-cert 2019 cbc: erect 4 story single masonry iiia single family residence, with basement, roof deck on existing foundation, with full sprinkler system, and undergroun
+- new 2019-05-07 537 W Grant Pl [592, -300] self-cert: new single family residence at subarea 2, building 4 of pd #84 (a.k.a. webster square) on existing foundation per plans.
+- new 2024-07-18 539 W Grant Pl [585, -300] spr 2019 cbc. new four story masonry single family residence on existing concrete foundation & pre-cast planks over existing below grade garage space (occupancy r-5, cons
+- new 2025-05-19 543 W Grant Pl [573, -300] self-cert 2019 cbc: full building permit for new 4 story and basement/parking level single family residence with full sprinkler system.elevator installtion is separate ap
+- new 2024-12-16 545 W Grant Pl [567, -300] self-cert 2019 cbc: erect 4 story single masonry iiia single family residence, with basement, roof deck on existing foundation, with fully sprinkler system, and undergrou
+- new 2024-12-16 549 W Grant Pl [554, -299] self-cert 2019 cbc: erect 4 story single masonry iiia single family residence, with basement, roof deck on exiting foundation, with fully sprinkler system, and undergroun
+- new 2024-12-13 551 W Grant Pl [548, -299] self-cert 2019 cbc: erect 4 story single masonry iiia single family residence, with basement, roof deck on existing foundation, with full sprinkler system, and undergroun
+- new 2017-07-05 540 W Webster Ave [581, -223] direct developer services: revision to permit #100651925. combining several unit types-reducing the unit count to 89 dwelling units. mechanical revisions for the unit cha
+- down 2023-09-13 640 W Webster Ave [382, -219] wreck and remove a 2 story masonry residence
+- new 2023-09-29 642 W Webster Ave [376, -219] **self-certified project** new construction 3 units/4 story masonry multi-family condo residence with basement. new mechanical, electrical, plumbing per plans. front and 
+- new 2021-07-28 646 W Webster Ave [363, -219] self-cert 2019 cbc: erect 3 story iiia masonry 3 dwelling unit building with basement , first floor private rear deck , third floor front balcony , private roof deck and 
+- down 2021-08-04 646 W Webster Ave [363, -219] wreck and remove a 2 story masonry multi unit residence and a detached frame garage
+- new 2019-07-17 648 W Webster Ave [356, -219] erect a 4 story iiib masonry 3 dwelling unit building with basement ,private roof deck, rooftop stairway enclosures and detached 3 car garage with roof deck perplans
+- down 2019-07-31 648 W Webster Ave [356, -219] wreck and remove a 2 story masonry multi unit residence
+- down 2020-07-07 658 W Webster Ave [324, -218] wreck and remove a 2 story masonry multi unit residence and a detached frame garage
+
+## Garages
+
+- new 2023-10-24 2238 N Burling St [198, -332] self-cert - 2019 cbc: full building permit for new construction of a fully sprinklered sfr (3) stories with basement, 6,061 sf with attached garage with roof deck all per
+- new 2023-12-04 2338 N Cleveland Ave [696, -545] sc 2019 cbc: full building permit for new construction of a fully sprinklered sfr (3) stories with basement, 4,689sf with attached garage and roof decks all per plans and
+- new 2021-07-22 1720 N Dayton St [24, 737] oia '1718 n dayton st' full building permit for new construction of sfr, 3 stories with basement, 3,901 sf with detached garage per plans. all per 2019 cbc. current use i
+- new 2021-07-22 1722 N Dayton St [24, 731] full building permit for new construction of sfr, 3 stories with basement, 3.556 sf with detached garage per plans, all per 2019 cbc. current use is sfr, proposed use is 
+- new 2023-11-21 1954 N Dayton St [12, 270] self cert demo existing detached sfr garage and build a new detached 2 car garage with roof deck for existing sfr as per plans. masonry garage.electrical permit:101034332
+- new 2017-05-26 1925 N Fremont St [-62, 361] ****self cert**** new detached 3b masonry 2 car garage to replace existing masonry garage as per plans.
+- new 2017-07-05 2037 N Howe St [433, 75] erect new single family home 3,820 sq.ft. with detached garage, with roof deck and fence per plans. current use: single family residential, proposed use: single family re
+- down 2025-06-25 2026 N Orleans St [1006, 93] wreck and remove a an oversized masonry garage only. no work to front building.
