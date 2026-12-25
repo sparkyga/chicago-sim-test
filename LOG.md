@@ -769,6 +769,7 @@ The map brought from 2017 to the end of 2026, fences, better movement, and thous
 ### Movement
 
 - Games: hands reach for a ball instead of jumping to it, feet stay where they stand until they step, a shot, a miss, a wait and a good or bad end have several ways each. In volleyball a foot slides now and then after a dive.
+- People on the street: in winter they wear quilted jackets, long coats, scarves and gloves, and hands go into pockets. They speed up, brake and turn like bodies with weight, fall in behind each other where it gets narrow, and look over when a horn or a siren sounds. Children run ahead and wait.
 - Lions, pigs, wolves and ponies sleep on their side or curled up. Dogs wear coats in winter, squirrels chase each other round trunks, geese sit out the cold, and there are cats in the alleys.
 - The jacket a player wears in the cold cannot be chosen. It has the color of the shirt.
 - Whoever steps off a roof into a slot between two houses is carried across, also where a tree stands in it. One such place is left, at 2326 m west and 2395 m south of the middle of the map.
