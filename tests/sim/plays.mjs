@@ -79,3 +79,9 @@ export const playrange = (take, up = true) => async (s) => { const [x, z] = RANG
 export const playskip = (take, id = 'lagoon') => async (s) => { const p = PILES.find((q) => q.id === id); await take(s, 'Skip a stone', p.x, p.z, { r: 3 }); let at = 0, was = ''; const r = dice(2); let hold = 0.85; return { length: 150, each(t, dt) { const q = s.game.act?.peek?.(); if (!q) return; if (q.phase !== was) { was = q.phase; at = 0; hold = 0.75 + 0.2 * r(); } at += dt; s.input.set('Space', q.phase === 'aim' ? at > 0.6 : q.phase === 'hold' ? at < hold : q.phase === 'swing' || q.phase === 'throw' ? at > 0.17 && at < 0.22 : /end|card|over/.test(q.phase) && at > 1.6 && Math.floor(t * 2) % 2 === 0); } }; };
 /** The same dice every time, in every tool. */
 export const same = (list) => Object.fromEntries(Object.entries(list).map(([k, f]) => [k, async (s) => { Math.random = dice(41); return f(s); }]));
+/** A jump shot with these legs and this end of the arm, and what comes of it. */
+export const shotway = (court, legs, stays, end = 0, way = 0) => async (s) => {
+  const { H, with: w } = await court(s, 21, 5.2, 0); H.takes = 0; return { length: 3, with: w, each(t) { s.input.set('Space', t > 0.1 && t < 0.79 + (end < 0 ? 0.14 : 0)); if (H.move) { Object.assign(H.move, { legs, stays }); if (H.move.end) { if (end) H.move.end = end; H.move.way = way; } } } };
+};
+/** Standing about without a ball: how, after a run or not. */
+export const waiting = (court, puff = 0, hows = 0) => async (s) => { const { H } = await court(s, 21, 9, 0), P = s.player; H.state = 'loose'; H.t = 1; H.move = null; const b = H.ball; b.place(P.x + 6, P.y + 0.12, P.z + 3); b.still = true; H.puff = puff; H.hows = hows; return { length: 4, each() { H.puff = puff; } }; };
