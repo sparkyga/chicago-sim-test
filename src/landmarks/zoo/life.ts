@@ -207,11 +207,14 @@ export class Animal {
     return best;
   }
 
-  /** Answer someone who says hello. A sleeper only lifts its head. */
+  /** Asleep for the night, and not only having a nap. */
+  sound(e: Env) { return this.asleep && e.night && !this.h.owl; }
+  /** Answer someone who says hello. Whoever sleeps at night only lifts its head; whoever naps by day wakes up, stays lying for a while, and answers. */
   greet(e: Env, mute = false) {
     if (this.hello >= 0) return;
     this.hello = 0;
     this.goal = null;
+    if (this.asleep && !this.sound(e)) this.pick(this.h.way === 'seal' ? 'haul' : this.rig instanceof Quad ? 'lie' : 'stand', 8 + Math.random() * 8);
     if (!this.asleep) this.left = Math.max(this.left, 5);
     if (!mute) VOICES[this.h.voice](Math.min(1, e.near(this.x, this.z, this.h.range) * 1.25 + 0.12) * (this.asleep ? 0.3 : 1));
   }
