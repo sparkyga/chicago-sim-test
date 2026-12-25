@@ -34,6 +34,8 @@ Held against all pages, not sixty: that cost nothing more.
 
 `houses.bin` has to be made again (`pipeline/build_houses.py`, 20 seconds) after new pages have come in: it leaves the houses with a page as they were and dresses the others beside them.
 
+Six walls at the north edge of the map are new in `hung.ts`. Two beside `edge:61` (-2487, -3812): the fence there goes round steps and porches, and those have moved. Four beside `edge:69` were missing before this branch too: `houses` only sees them when that fence happens to stand while it looks.
+
 ## Lines for LOG.md
 
 - Homes: year, wood or brick, flats, cellar, closed back porch and garage of 33,464 homes are from the records of the Cook County Assessor (2025), `pipeline/homes.py`. Replaces the line on 17,507 homes.
