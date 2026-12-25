@@ -342,11 +342,14 @@ export class Hawk {
       q.over = m.does === 'catch' ? (m.since < 0.8 ? this.grabs[i] : null) : m.does === 'tip' && m.since < 1.3 ? this.tips[i] : null;
       q.look = R.ball && R.phase !== 'mine' ? R.ball : { x: R.me.x, y: R.me.y + 1.5, z: R.me.z };
     });
+    // Who stands left of whom at the rail stays so: nobody has to get past anybody.
+    const rank = this.place.rail.map((a) => this.place.rail.reduce((n, b) => n + ((b[0] - this.way[0]) * this.way[2] + (b[2] - this.way[1]) * this.way[3] < (a[0] - this.way[0]) * this.way[2] + (a[2] - this.way[1]) * this.way[3] ? 1 : 0), 0));
     const out = R.outward, caught = R.phase === 'mine' && R.got!.how === 'fly', chant = R.phase === 'throw' && !this.hush, [ox, oz, ux, uz, long] = this.way, F = R.face, home = this.place.start[2];
     L.rail.forEach((q, i) => {
       const x0 = this.place.rail[i], turned = R.phase !== 'lull' && !(R.phase === 'air' && (R.T < 1.2 + 0.12 * i || R.hit!.dud)) && R.phase !== 'over', s = R.hit && turned ? R.hit.spot : null, e = this.errs[i], tx = s ? s.x + e[0] : q.x, tz = s ? s.z + e[1] : 0, on = (x: number, z: number) => (x - ox) * ux + (z - oz) * uz;
       // They stream along the rail to where it will come down: that is seen from far away. Whoever is there leans over and points.
-      const goal = out ? clamp(on(out.x, out.z) + e[0] * 0.7 + (i - 2.5) * 0.8, -2, long + 2) : on(x0[0], x0[2]), at = on(q.x, q.z), go = goal - at, v = (out ? R.T > 1.2 + 0.09 * i : R.phase === 'lull' || R.phase === 'over') && abs(go) > 0.25 ? clamp(go * 2.4, -1, 1) * (out ? 4.2 : 2) : 0;
+      // Side by side, also where the rail ends: all of them move up together, and none stands where another one does.
+      const half = (L.rail.length - 1) / 2, goal = out ? clamp(on(out.x, out.z), min(long / 2, half * 0.8 - 2), max(long / 2, long + 2 - half * 0.8)) + clamp(e[0] * 0.7, -0.17, 0.17) + (rank[i] - half) * 0.8 : on(x0[0], x0[2]), at = on(q.x, q.z), go = goal - at, v = (out ? R.T > 1.2 + 0.09 * i : R.phase === 'lull' || R.phase === 'over') && abs(go) > 0.25 ? clamp(go * 2.4, -1, 1) * (out ? 4.2 : 2) : 0;
       this.runs[i] += (v - this.runs[i]) * (1 - exp(-7 * dt)); const u = this.runs[i], runs = abs(u) > 0.6, k = clamp((at + u * dt) / long);
       // The rail need not be quite straight: they keep to the line between the places where they stand.
       const j = min(this.place.rail.length - 2, floor(k * (this.place.rail.length - 1))), P = this.place.rail[j], Q = this.place.rail[j + 1], w = clamp((at + u * dt - on(P[0], P[2])) / (on(Q[0], Q[2]) - on(P[0], P[2]) || 1), -0.3, 1.3);
