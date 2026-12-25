@@ -1,5 +1,6 @@
 import { C } from '../classes';
 import type { Pack } from '../format';
+import { APRONS } from './aprons';
 import { lookOf } from './look';
 
 /** What is lawn on the map: many strips between a shop and the sidewalk are, because the map only knows the sidewalk itself. */
@@ -7,12 +8,11 @@ const SOFT = new Set<number>([C.LAWN, C.GRASS, C.MEADOW, C.FLOWERS, C.DIRT]), WA
 /** How far such a strip may reach. What is deeper is a garden or a park. */
 const DEEP = 5.5;
 /** A strip along a wall: from A to B, one way to the street (n), how far, and what the ground beyond is. */
-interface Strip { ax: number; az: number; ux: number; uz: number; nx: number; nz: number; t0: number; t1: number; d: number; to: number }
+export interface Strip { ax: number; az: number; ux: number; uz: number; nx: number; nz: number; t0: number; t1: number; d: number; to: number }
 
-/** The sidewalk goes on up to the windows of a shop: no lawn before them, and so no fence and no garden either. The triangles of the ground and its raster, which everything else goes by. */
-export function pave(a: Pack['a'], size: number) {
-  const { cls, bp0, pr0, rv0, vxy, vf, bflag, pz0, bgmed } = a, n = Math.round(Math.sqrt(cls?.length ?? 0)), k = n / size, half = size / 2; if (!n || !a.gk) return;
-  const at = (x: number, z: number) => (x < 0 || z < 0 || x >= size || z >= size ? -1 : cls[Math.floor(z * k) * n + Math.floor(x * k)]), S: Strip[] = [];
+/** The strips before the shops of a block, in metres from its corner. `at` knows the ground. */
+export function strips(a: Pack['a'], size: number, at: (x: number, z: number) => number): Strip[] {
+  const { bp0, pr0, rv0, vxy, vf, bflag, pz0, bgmed } = a, half = size / 2, S: Strip[] = [];
   for (let b = 0; b < a.bstyle.length; b++) {
     if (bflag[b] & 4 || !lookOf(a, b).open) continue;
     for (let q = bp0[b]; q < bp0[b + 1]; q++) {
@@ -32,6 +32,19 @@ export function pave(a: Pack['a'], size: number) {
       // Round a corner the strips of both walls meet.
       own.forEach((e, i) => { if (!e) return; const p = own[(i + m - 1) % m], f = own[(i + 1) % m]; if (p) e.t0 = -Math.min(DEEP, p.d); if (f) e.t1 += Math.min(DEEP, f.d); S.push(e); });
     }
+  }
+  return S;
+}
+/** Those that reach into another block of the map than the one the shop is in, from tests/sim/aprons.mjs: both ends of the wall and how far, in decimetres of the world. */
+let far: number[][] | null = null;
+
+/** The sidewalk goes on up to the windows of a shop: no lawn before them, and so no fence and no garden either. The triangles of the ground and its raster, which everything else goes by. */
+export function pave(a: Pack['a'], size: number) {
+  const cls = a.cls, n = Math.round(Math.sqrt(cls?.length ?? 0)), k = n / size; if (!n || !a.gk) return;
+  const at = (x: number, z: number) => (x < 0 || z < 0 || x >= size || z >= size ? -1 : cls[Math.floor(z * k) * n + Math.floor(x * k)]), S = strips(a, size, at), [X0, Z0] = (a as unknown as { at?: number[] }).at ?? [1e9, 1e9];
+  for (const [ax, az, bx, bz, d] of (far ??= APRONS.split(' ').filter(Boolean).map((t) => t.split(',').map((v) => +v / 10)))) {
+    const x = ax - X0 + size / 2, z = az - Z0 + size / 2, L = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / L, uz = (bz - az) / L; if (x < -60 || z < -60 || x > size + 60 || z > size + 60) continue;
+    S.push({ ax: x, az: z, ux, uz, nx: -uz, nz: ux, t0: 0, t1: L, d, to: C.SIDEWALK });
   }
   if (!S.length) return;
   for (const e of S) for (let t = e.t0; t < e.t1; t += 0.3) for (let d = 0; d < e.d; d += 0.3) { const x = e.ax + e.ux * t + e.nx * d, z = e.az + e.uz * t + e.nz * d; if (SOFT.has(at(x, z))) cls[Math.floor(z * k) * n + Math.floor(x * k)] = e.to; }
