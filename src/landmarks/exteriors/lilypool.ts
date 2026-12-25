@@ -6,6 +6,7 @@ import { dice } from '../shows/kit';
 import { box, SERIF, warm, write, type Kit, type Place } from './kit';
 import { drift, Meadow } from './meadow';
 import { flat, type XZ } from './roofs';
+import { COUNCIL, PAVILION, TURN } from './ahead';
 
 /** The Alfred Caldwell Lily Pool: a quiet, dark pond between ledges of thin-bedded limestone, with a terrace of flagstones, two shelters
  *  of heavy timber, a round bench under the trees, and lilies from bank to bank in summer. */
@@ -14,8 +15,6 @@ import { flat, type XZ } from './roofs';
 export const POND: XZ[] = [[1305.24, -594.51], [1308.21, -584.87], [1314.7, -574.25], [1314.27, -566.81], [1312.18, -560.47], [1312.53, -553.86], [1315.05, -550.68], [1319.6, -549.21], [1325.23, -543.53], [1328.46, -532.67], [1324.12, -517.15], [1324.68, -505.84], [1327.13, -499.31], [1330.02, -496.54], [1333.25, -496.54], [1337.14, -497.98], [1339.48, -510.95], [1344.26, -521.36], [1343.81, -528.8], [1335.91, -536.1], [1330.06, -546.98], [1329.89, -576.66], [1328.35, -587.25], [1321.88, -597.73], [1318.43, -600.94], [1315.32, -601.93], [1309.68, -601.99], [1305.87, -599.27]];
 /** The way of a raft that ends at the bank (landmarks/records/pool.ts): no lilies on it. */
 const RAFT: [XZ, XZ] = [[SPOTS.pool.rx - 0.3, SPOTS.pool.rz + 0.2], [SPOTS.pool.x, SPOTS.pool.z]];
-/** Middle of the terrace with its two shelters, its turn, and the middle of the round bench east of the water. */
-export const PAVILION: XZ = [1322.2, -538.4], TURN = 0.296, COUNCIL: XZ = [1348.6, -556];
 /** Footpaths around the water, to keep plants and stones off them. */
 const PATHS: XZ[][] = [[[1306.4, -607.38], [1302.86, -601.61], [1301.64, -592.62], [1304.2, -582.65], [1307.76, -576.23], [1309.1, -570.46], [1306.65, -564.48], [1305.76, -556.71], [1308.21, -550.07], [1318.11, -541.53], [1319.45, -531.67], [1317.11, -525.58], [1315.55, -514.72], [1319.46, -498.31], [1322.68, -492.99], [1326.35, -490.01], [1331.8, -488.34], [1342.21, -489.31]], [[1306.4, -607.38], [1313.65, -609.03], [1318.66, -608.14], [1324.29, -603.08], [1327.44, -598.72], [1330.34, -591.85], [1333.12, -580.22], [1335.35, -576.55], [1337.58, -567.47], [1341.58, -560.83], [1342.2, -555.92], [1342.14, -548.08], [1344.37, -542.31], [1350.15, -535.23], [1353.27, -524.37], [1358.39, -515.28]], [[1352.03, -528.67], [1347.28, -525.89], [1343.82, -516.81], [1345, -512.19], [1344.25, -508.32], [1346.5, -503.42]]];
 

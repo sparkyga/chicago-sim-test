@@ -77,6 +77,6 @@ export function oldtown(g: Game) {
   upperSedgwick(g);
   lincolnAvenue(g);
   northAvenue();
-  oldtownShops(g); settled(g);
   lincolnParkWest(g);
+  oldtownShops(g); settled(g); // the last word: what comes after it is not built
 }

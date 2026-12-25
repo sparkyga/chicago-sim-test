@@ -1,6 +1,7 @@
 // Tennis and pickleball, the rules alone: model players of different skill play hundreds of games against opponents of growing strength.
 import { suite } from './boot.mjs';
 import { dice, Hand, match, median, PEOPLE, PICKLE, Rally, rally, row, skill, TENNIS } from './rackets.mjs';
+import { Path } from '../../src/landmarks/courts/rally';
 
 const t = suite('rackets'), many = (n, f) => Array.from({ length: n }, (_, i) => f(i)), pc = (v) => `${Math.round(100 * v)}%`, share = (a, f) => a.filter(f).length / a.length;
 
@@ -98,5 +99,23 @@ const t = suite('rackets'), many = (n, f) => Array.from({ length: n }, (_, i) =>
     }
   }
   t.ok(!odd && !stuck && done > 10, `pressing anything at all: ${done} games end, ${stuck} times nothing went on, ${odd} numbers that are none`);
+}
+{ // On a roof a ball may bounce once and go over the edge, or never come down on the court at all. Whoever has to reach it counted up to a second bounce that never comes: the game stood still for good, also for somebody who only walked
+  // past two people who play. The point has to end, too. The guard is for the test, or it would hang here as well.
+  const at = Path.prototype.at, bad = [], seen = { once: 0, never: 0 }; let calls = 0;
+  Path.prototype.at = function (...a) { if (++calls > 20000) throw new Error('counts without end'); return at.apply(this, a); };
+  for (const K of [TENNIS, PICKLE]) for (const mode of ['hit', 'points', 'both']) for (const by of [1, -1]) for (const [what, far] of [['once', -1], ['never', 4]]) for (const close of [false, true]) {
+    const r = new Rally(dice(3), mode, K), name = `${K.id}, ${mode}, ${by > 0 ? 'near' : 'far'} player, bounces ${what}${close ? ', somebody at the net' : ''}`; r.around = { edge: [-K.L - 1.5, K.L + 1.5, -K.W - 1, K.W + 1] }; r.begin(by); r.step(1 / 60);
+    if (close) (by > 0 ? r.far : r.near).x = by * K.L * 0.4;
+    r.n = 5; calls = 0;
+    try {
+      r.fly(by, { x: -by * K.L, y: 1, z: 0.3 }, { vx: by * (2 * K.L + far), vy: (K.r - 1 + 9.81 / 2), vz: 0, T: 1 });
+      const P = r.path; if (P.gone && P.net === null && P.bounce(2) === Infinity && (P.bounce(1) === Infinity) === (what === 'never')) seen[what]++;
+      let t = 0; for (; t < 8 && r.phase === 'live' && r.path === P; t += 1 / 60) { calls = 0; r.step(1 / 60); r.events.length = 0; }
+      if (t >= 8) bad.push(`${name}: the point never ends`);
+    } catch (e) { bad.push(`${name}: ${e.message}`); }
+  }
+  Path.prototype.at = at;
+  t.ok(!bad.length && seen.once === 24 && seen.never === 24, `over the edge of a roof after one bounce (${seen.once}) or none (${seen.never}) the point ends and nothing stands still${bad.length ? `: ${bad.slice(0, 4).join('; ')} (${bad.length})` : ''}`);
 }
 t.done();

@@ -7,6 +7,8 @@ import type { Trip } from '../ride';
 import type { Fleet, Train } from '../fleet';
 import type { Bulb } from './deck';
 
+/** Set by flatcar.ts: the platform hears the bell, and that it has stopped. */
+export const ringing: { heard: ((on: boolean, dt: number) => void) | null } = { heard: null };
 /** What a month gets told in every frame. All places are in the frame of the car: x ahead, z to the right, y from the rails up (the planks are at FLOOR). */
 export interface Scene {
   g: Game; fleet: Fleet;

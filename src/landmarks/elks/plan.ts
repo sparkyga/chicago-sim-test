@@ -27,6 +27,8 @@ export const ARCHES = [0, 37.5, 90, 142.5, 180, 217.5, 270, 322.5];
 export const NICHES = { charity: 63.75, brothers: 116.25, fidelity: 243.75, justice: 296.25 };
 /** Rows of coffers in the dome: degrees above its middle. */
 export const ROWS = [-4.7, 11.7, 25.2, 37.9, 49, 58.8];
+/** Small trees of many stems, two in front of the niches and two beside the steps: place, height, half width. One sees through them. */
+export const AIRY = [[14.3, -28.4, 4.6, 3.2], [15.0, 28.0, 4.8, 3.3], [28.0, -16.6, 4.3, 3.0], [28.0, 16.6, 4.2, 3.0]];
 
 const { cos, sin, asin, max, round } = Math;
 /** Walls nobody sees through or walks through: a ring about the middle, whole or part. `gap` leaves a straight-sided way through at angle 0. */
