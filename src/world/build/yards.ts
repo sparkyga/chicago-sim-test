@@ -521,8 +521,8 @@ export function buildYards(p: Pack, plan: Uint8Array | null, size: number, L: La
   /** Around street trees: soil and a low fence where the walk is paved, sometimes flowers or stones on the strip along the curb. */
   function pits() {
     for (let i = 0; i < trees.n; i++) {
-      const x = trees.m[i * 16 + 12], z = trees.m[i * 16 + 14], h = trees.m[i * 16 + 5], k = at(x, z), r = Math.min(0.42, 0.1 + h * 0.018), own = hash(Math.round(x0 + x) + 5, Math.round(z0 + z) + 9), care = careAt(x0 + x, z0 + z);
-      if (k < 0 || shut(x, z) || h < 3) continue;
+      const x = trees.m[i * 16 + 12], z = trees.m[i * 16 + 14], h = trees.m[i * 16 + 5], k = at(x, z), r = Math.min(0.42, 0.1 + h * 0.018), own = hash(Math.round(x0 + x) + 5, Math.round(z0 + z) + 9), care = careAt(x0 + x, z0 + z), empty = (trees.state?.[i] ?? 0) > 1; // a stump, or nothing but the pit
+      if (k < 0 || shut(x, z) || h < 3 && !empty) continue;
       // Which way the street is, and how far.
       let road = 3, turn = 0;
       for (let q = 0; q < 16; q++) { const c = ROSE[q * 2], e = ROSE[q * 2 + 1]; for (let d = 0.3; d < road; d += 0.15) if (KERB.has(at(x + c * d, z + e * d))) { road = d; turn = q * 0.3927; break; } }
@@ -532,10 +532,11 @@ export function buildYards(p: Pack, plan: Uint8Array | null, size: number, L: La
       if (paved) {
         if (!fits) continue;
         S.fine = false; S.at(x, z, turn); S.slab(-w, front, -w, w, 0.025, 0x4a3626, K.GRAVEL);
+        if (empty) continue;
         if (own < 0.35 + 0.3 * care) low(0.40);
         S.at(x, z, turn); S.fine = true;
         if (own < 0.45 * care + 0.1) for (let q = 0; q < 6; q++) { const a = q * 1.047 + own * 9, d = r + 0.32, u = Math.cos(a) * d, v = Math.sin(a) * d; if (grows(u, v)) S.sow(u, v, q % 2 ? Q.HOSTA : Q.BED, q % 2 ? 0.22 : 0.30, 36, (own + q * 0.17) % 1); }
-      } else if (k === C.LAWN && road < 3) {
+      } else if (k === C.LAWN && road < 3 && !empty) {
         S.at(x, z, 0);
         if (own < 0.05 + 0.12 * care) { S.fine = true; for (let q = 0; q < 14; q++) { const a = q * 0.449 + own * 9, d = r + 0.48, u = Math.cos(a) * d, v = Math.sin(a) * d; if (grows(u, v)) S.sow(u, v, q % 2 ? Q.BED : Q.HOSTA, q % 2 ? 0.28 : 0.24, 36, (own + q * 0.07) % 1); } }
         else if (own < 0.10 + 0.22 * care) { if (fits) low(0.38); }
