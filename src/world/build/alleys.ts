@@ -15,8 +15,8 @@ const WOOD = [0x75685b, 0x6a5b4d, 0x80756a, 0x5f5145], TIN = [0x9ba0a1, 0x8b9294
 /** Where the lamp on a pole hangs: height, and how far out. */
 export const ALLEY_LAMP = [7.3, 1.5] as const;
 
-/** Three lists of faces: only for a block far away, for always, and only for one close by. A shape draws into the one that is its `idx`. */
-export interface Layers { far: Buf<Uint32Array>; main: Buf<Uint32Array>; near: Buf<Uint32Array> }
+/** Four lists of faces: only for a block far away, for always, only for one close by, and what is so small that a phone leaves it out a few steps from the block. A shape draws into the one that is its `idx`. */
+export interface Layers { far: Buf<Uint32Array>; main: Buf<Uint32Array>; near: Buf<Uint32Array>; tiny: Buf<Uint32Array> }
 
 /** Poles in the metres of whoever asks. `id` counts through the whole map. */
 export interface Poles { n: number; id: Int32Array; x: Float64Array; y: Float64Array; z: Float64Array; a: Float64Array; f: Uint8Array; at: Map<number, number>; more: [number, number][]; /** In the numbers of the street furniture: which one this is. */ who: Map<number, number> }
@@ -87,17 +87,17 @@ export function drawPole(S: Shape, f: number, id: number, L: Layers) {
   S.cyl(0, 0, 0, h, 0.165, 0.105, 6, wood, 0, false);
   if (!(f & HAS.BARE)) {
     const wide = f & HAS.WIDE, u0 = wide ? -1.25 : -0.22, u1 = wide ? 1.25 : 1.98, y = h - 0.32;
-    S.box((u0 + u1) / 2, y, 0.13, u1 - u0, 0.12, 0.09, wood, 0, 'fk'); S.idx = L.near; S.quad([u1, y - 0.06, 0.175], [u1, y - 0.06, 0.085], [u1, y + 0.06, 0.085], [u1, y + 0.06, 0.175], wood); if (wide) S.quad([u0, y - 0.06, 0.085], [u0, y - 0.06, 0.175], [u0, y + 0.06, 0.175], [u0, y + 0.06, 0.085], wood);
+    S.box((u0 + u1) / 2, y, 0.13, u1 - u0, 0.12, 0.09, wood, 0, 'fk'); S.idx = L.tiny; S.quad([u1, y - 0.06, 0.175], [u1, y - 0.06, 0.085], [u1, y + 0.06, 0.085], [u1, y + 0.06, 0.175], wood); if (wide) S.quad([u0, y - 0.06, 0.085], [u0, y - 0.06, 0.175], [u0, y + 0.06, 0.175], [u0, y + 0.06, 0.085], wood);
     for (const s of wide ? [-1, 1] : [1]) S.beam([0, y - 0.72, 0.13], [s * (wide ? 0.7 : 1.05), y - 0.05, 0.13], 0.045, wide ? IRON : wood);
   }
-  S.idx = L.near;
+  S.idx = L.tiny;
   S.quad([-0.09, h, 0.06], [0.09, h, 0.06], [0.09, h, -0.06], [-0.09, h, -0.06], wood);
   for (const [x, y] of pins(f)) S.cyl(x, x > 0.1 || x < -0.1 ? 0.13 : 0, h + y - (y > 0 ? 0.24 : 0.17), h + y + 0.02, 0.05, 0.03, 3, 0x8f8a80, 0, false);
   // What holds the cables, and the pipe in which some of them come up out of the ground.
   S.box(0.15, h - 3.2, 0, 0.1, 0.22, 0.12, 0x8b9090, 0, 'kbt'); S.box(0, h - 4.2, 0, 0.36, 0.1, 0.1, IRON, 0, 'fk');
   if (rnd(id * 11) < 0.3) S.box(-0.02, 2.3, 0.19, 0.09, 4.6, 0.07, 0x9aa09f, 0, 'bl');
   if (f & HAS.CAN) {
-    S.idx = L.main; S.cyl(0.47, 0, h - 2.55, h - 1.65, 0.25, 0.25, 7, tin, 0, false); S.idx = L.near; S.cyl(0.47, 0, h - 1.65, h - 1.6, 0.27, 0.2, 7, tin);
+    S.idx = L.main; S.cyl(0.47, 0, h - 2.55, h - 1.65, 0.25, 0.25, 7, tin, 0, false); S.idx = L.tiny; S.cyl(0.47, 0, h - 1.65, h - 1.6, 0.27, 0.2, 7, tin);
     for (const z of [-0.1, 0.1]) S.cyl(0.47, z, h - 1.6, h - 1.36, 0.035, 0.03, 3, 0x6d5a4c, 0, false);
     for (const y of [h - 1.85, h - 2.35]) S.box(0.17, y, 0, 0.16, 0.07, 0.16, IRON, 0, 'fk');
     draw(S, { a: [0.47, h - 1.38, 0.1], b: [f & HAS.BARE ? 0 : 1.05, h - 0.1, f & HAS.BARE ? 0 : 0.13], sag: 0.12, r: 0.008, c: 0x3b3e40 }, 2);
@@ -108,7 +108,7 @@ export function drawPole(S: Shape, f: number, id: number, L: Layers) {
     S.beam([0.1, y - 0.35, 0], [r - 0.2, y + 0.04, 0], 0.055, 0x8b8f8d);
     S.idx = L.main; S.box(r, y, 0, 0.62, 0.1, 0.26, 0x8b8f8d, 0, 'b'); S.quad([r - 0.28, y - 0.051, -0.11], [r + 0.28, y - 0.051, -0.11], [r + 0.28, y - 0.051, 0.11], [r - 0.28, y - 0.051, 0.11], 0xfff2d8, 1);
   }
-  S.idx = L.near;
+  S.idx = L.tiny;
   if (f & HAS.DRAIN) {
     const y = 0.035, s = 0.3, x = 2.05; S.quad([x - s, y, s], [x + s, y, s], [x + s, y, -s], [x - s, y, -s], 0x5f6263);
     for (let k = -2; k < 3; k++) S.quad([x - s * 0.8, y + 0.006, k * 0.1 + 0.03], [x + s * 0.8, y + 0.006, k * 0.1 + 0.03], [x + s * 0.8, y + 0.006, k * 0.1 - 0.03], [x - s * 0.8, y + 0.006, k * 0.1 - 0.03], 0x17191a);
@@ -151,7 +151,7 @@ function letter(S: Shape, x: number, y: number, u: number, word: string, h: numb
 export function dressBacks(a: Pack['a'], size: number, S: Shape, H: HeightGrid, posts: number[], L: Layers) {
   const { bstyle, bflag, bp0, pr0, rv0, vxy, vf, pz1, bgmed, bseed, proof } = a, cls = a.cls as Uint8Array | undefined, c = size / 2; if (!bstyle || !cls) return;
   const kind = (x: number, z: number) => (x < 0 || z < 0 || x >= size || z >= size ? 0 : cls[Math.floor(z * 2) * 512 + Math.floor(x * 2)]);
-  S.idx = L.near;
+  S.idx = L.tiny;
   for (let b = 0; b < bstyle.length; b++) {
     if (bflag[b] & 20 || bstyle[b] && !FED.has(bstyle[b])) continue; // hand-made, or it carries something hand-made
     const s = rv0[pr0[bp0[b]]], e = rv0[pr0[bp0[b]] + 1], top = pz1[bp0[b]] * 0.01, g = bgmed[b] * 0.01, turn = (() => { let q = 0; for (let i = s, j = e - 1; i < e; j = i++) q += vxy[j * 2] * vxy[i * 2 + 1] - vxy[i * 2] * vxy[j * 2 + 1]; return Math.sign(q); })();
@@ -218,7 +218,7 @@ export function hangWires(a: Pack['a'], size: number, S: Shape, H: HeightGrid, L
     // The pole that is nearest to one of its walls, and where on that wall.
     let best = 30, who = -1, wx = 0, wz = 0;
     for (let i = 0; i < P.n; i++) {
-      if (!up[i] || busy[i] > 5 || P.x[i] < R.box[0] - best || P.x[i] > R.box[2] + best || P.z[i] < R.box[1] - best || P.z[i] > R.box[3] + best) continue;
+      if (!up[i] || busy[i] > 5 || Math.min(P.x[i], P.z[i]) < -8 || Math.max(P.x[i], P.z[i]) > size + 8 /* a wire far into the next block would keep this one in the picture */ || P.x[i] < R.box[0] - best || P.x[i] > R.box[2] + best || P.z[i] < R.box[1] - best || P.z[i] > R.box[3] + best) continue;
       for (let e = 0, r = R.r; e < r.length; e += 2) {
         const f = (e + 2) % r.length, dx = r[f] - r[e], dz = r[f + 1] - r[e + 1], l = Math.hypot(dx, dz); if (l < 1.2) continue;
         const t = Math.max(0.35 / l, Math.min(1 - 0.35 / l, ((P.x[i] - r[e]) * dx + (P.z[i] - r[e + 1]) * dz) / l / l)), x = r[e] + dx * t, z = r[e + 1] + dz * t, d = Math.hypot(x - P.x[i], z - P.z[i]);
