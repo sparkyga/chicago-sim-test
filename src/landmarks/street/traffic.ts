@@ -847,7 +847,7 @@ export class Traffic {
   // ------------------------------------------------------------- population --
   /** Make room for a new car on a track at distance s. Null if something is in the way. */
   put(track: number, s: number, kind: number, body = 0): Car | null {
-    if (this.around.some((o) => o.live && this.net.way[o.track] >> 1 === this.net.way[track] >> 1)) return null; // somebody is on the other side of that street just now
+    if (this.cars.some((o) => o.aside && o.live && this.net.way[o.track] >> 1 === this.net.way[track] >> 1)) return null; // somebody is on the other side of that street, maybe since this very step: `around` does not know them yet
     const N = this.net, [len, hw, rear, front] = size(kind, body), c = this.pool.pop() ?? new Car(), no = () => { this.pool.push(c); return null; };
     c.kind = kind; c.body = body; c.len = len; c.hw = hw; c.rear = rear; c.front = front;
     const at = N.path(track), i0 = piece(at, s), r = at.r[i0] + ((at.r[i0 + 1] - at.r[i0]) * (s - at.s[i0])) / (at.s[i0 + 1] - at.s[i0] || 1), w = N.way[track];

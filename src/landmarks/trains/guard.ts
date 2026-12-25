@@ -133,9 +133,19 @@ export class Guard {
         }
         const alongX = !beside && hx - ax < hz - az && (i === 0 || i === tr.cars - 1);
         const px = alongX ? Math.sign(x) * (hx - ax) : 0, pz = alongX ? 0 : (z < 0 ? -1 : 1) * (early ? Math.min(hz - az, 1.4 * dt) : hz - az);
-        this.shift(v && !walking ? v : null, px * c + pz * s, null, -px * s + pz * c);
+        const dx1 = px * c + pz * s, dz1 = -px * s + pz * c, k = v && !v.grounded ? 1 : this.footing(bx, by, bz, dx1, dz1);
+        if (k < 1 && !alongX && az + (hz - az) * k < SIDE - 0.05) { this.aside(tr, 1); return; } // no room at all beside it
+        this.shift(v && !walking ? v : null, dx1 * k, null, dz1 * k);
       }
     }
+  }
+
+  /** How much of a push somebody can take without losing the floor: the bed of a track ends a hand before the place where a car would leave them, and nobody is pushed down to the street. */
+  private footing(x: number, y: number, z: number, dx: number, dz: number) {
+    const W = this.g.world, on = (k: number) => { const f = W.floor(x + dx * k, z + dz * k, y + 0.5); return f.y > y - 0.6; };
+    if (on(1) || !on(0)) return 1;
+    let a = 0, b = 1; for (let i = 0; i < 7; i++) { const k = (a + b) / 2; if (on(k)) a = k; else b = k; }
+    return Math.max(0, a - 0.01 / Math.max(0.01, Math.hypot(dx, dz)));
   }
 
   private shift(v: Vehicle | null, dx: number, y: number | null, dz: number) {
