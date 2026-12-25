@@ -1,8 +1,8 @@
 """How the ordinary buildings are dressed: which ones were built as a row, of what material and brick, what the shops sell, and
 the number on the front door.
 
-Real: year, height, storeys, outline, which walls touch, the kind of shop, most house numbers, wood or brick for most homes (homes.py). Inferred: the
-material of all others, and the colour of the brick, by year
+Real: year, height, storeys, outline, which walls touch, the kind of shop, most house numbers, and what the county knows of three homes in four (homes.py): wood
+or brick, the year where the map has none, flats, cellar, closed porch, garage. Inferred: all this for the others, and the colour of the brick, by year
 and by part of the city (red pressed brick of the 1880s in Lincoln Park and Old Town, brown and buff of the 1910s further west and
 north). Reads buildings2.pkl and osm.pkl and writes public/data/houses.bin beside the chunks, in the
 order of the buildings in them. Run it after write_chunks.py; the game falls back to a lottery where the two do not match. Houses that
@@ -58,6 +58,20 @@ def dice(*key):
     return zlib.crc32(repr(key).encode()) / 0xFFFFFFFF
 
 
+def lot(row, k):
+    """The number from 0 to 1 that `dice` in src/world/build/look.ts draws for a row."""
+    n = (row * 977 + k * 131 + 7) & 0xFFFFFFFF
+    n = ((n ^ (n >> 15)) * 0x2C1B3C6D) & 0xFFFFFFFF
+    n = ((n ^ (n >> 12)) * 0x297A2D39) & 0xFFFFFFFF
+    return (n ^ (n >> 15)) / 0x100000000
+
+
+def paged(tree):
+    """The buildings that have a page in src/world/book. Their pages were written before the eyes of somebody who saw the lots drawn for them, so these stay."""
+    pts = {(float(x), -float(z)) for f in sorted((Path(__file__).resolve().parents[1] / "src/world/book").glob("*.ts")) for x, z in re.findall(r"\[(-?[\d.]+), (-?[\d.]+)[\],]", f.read_text())}
+    return set(tree.query(shapely.points(sorted(pts)), predicate="intersects")[1].tolist())
+
+
 def part_of_city(e, n):
     """0 the west and north with cottages and two-flats, 1 Lakeview and the middle, 2 Lincoln Park, DePaul and Old Town, 3 along the lake and the Gold Coast."""
     if e > 900 + (-n) * 0.25 or n < -1000 and e > 900:
@@ -68,6 +82,7 @@ def part_of_city(e, n):
 
 
 CIVIC, CANOPY = 9, 15
+HOMES = Path(__file__).resolve().parent / "homes.json"
 # What a public building is, in the order of PUBLIC in src/world/build/look.ts.
 PUBLIC = [("fire_station", 5), ("library", 4), ("university college dormitory", 3), ("hospital clinic", 2), ("school", 1)]
 
@@ -99,6 +114,50 @@ def pick(r, *share):
         if r <= 0:
             return i
     return len(share) - 1
+
+
+def to_lab(v):
+    """A colour as the eye sees it."""
+    c = np.array([v >> 16, v >> 8 & 255, v & 255]) / 255
+    c = np.where(c > 0.04045, ((c + 0.055) / 1.055) ** 2.4, c / 12.92) @ np.array([[0.4124, 0.2126, 0.0193], [0.3576, 0.7152, 0.1192], [0.1805, 0.0722, 0.9505]]) / (0.9505, 1, 1.089)
+    x, y, z = np.where(c > 0.008856, np.cbrt(c), 7.787 * c + 16 / 116)
+    return 116 * y - 16, 500 * (x - y), 200 * (y - z)
+
+
+def facing(b):
+    """Which way the door looks."""
+    f = b["flags"].get((0, 0, 0))
+    k = [i for i in range(len(f)) if f[i] & 4] if f is not None else []
+    if not k:
+        return 0.0, 0.0
+    (x, y), (u, v) = shapely.get_coordinates(b["parts"][0][0][0].exterior)[k[0]:k[0] + 2]
+    d = max(1e-6, np.hypot(v - y, x - u))
+    return (v - y) / d, (x - u) / d
+
+
+def kind_of(s, y, wall, part, pitched, h, area, size, key):
+    """What a home is made of. The shares are those of 5,900 pages whose walls and year are on record. `wall`: 1 wood, 2 brick or stone, 3 both, 4 plaster, 0 not known."""
+    r = dice(key, "material")
+    if s in (COURTYARD, STORE):
+        return s
+    if y >= 1985 or s == MODERN:
+        if area > 420 and h > 9 or h > 14.5:
+            return MODERN
+        if wall == 1 or wall == 0 and pitched and h < 11.5 and r > 0.7:
+            return FRAME
+        brick, stone = (0.72, 0.04) if 0 < y < 1998 else (0.52, 0.08) if y < 2009 else (0.34, 0.14)
+        if wall == 3 and r > 0.8:
+            return FRAME
+        return BRICK if r < brick else GREYSTONE if r < brick + stone else MODERN
+    if wall == 0:
+        if y < 1940 and pitched and h < 11.5:
+            wall = 1 if r < (0.72, 0.6, 0.42, 0.1)[part] else 2
+        elif y < 1940 and h < 7.2 and size < 4:
+            wall = 1 if r < (0.4, 0.3, 0.15, 0.0)[part] else 2
+    if wall == 1 or wall == 3 and r < 0.45:
+        return FRAME
+    stone = 0 if h < 7.2 or y >= 1945 else (0.07, 0.33, 0.17, 0.4)[part] * (1 if 1886 <= y < 1912 else 0.5)
+    return GREYSTONE if dice(key, "stone") < stone else BRICK
 
 
 def unpack(path):
@@ -160,29 +219,74 @@ def main():
     top = np.array([b["gmed"] for b in B]) + h
     pitched = np.array([b["roof"] is not None for b in B])
     fronted = np.array([b["front"] > 0 for b in B])
+    # ---- what the county knows of a home, see homes.py ----
+    yr0, st0 = yr.copy(), st.copy()
+    county, book, told = {}, paged(tree), np.zeros(len(B), int)
+    if HOMES.exists():
+        L = json.loads(HOMES.read_text())
+        for q, i in zip(*tree.query(shapely.points([(v[0], -v[1]) for v in L]), predicate="intersects").tolist()):
+            if st[i] in (FRAME, BRICK, GREYSTONE, COURTYARD, STORE, MODERN):
+                county[i] = dict(zip("walls year new flats cellar porch cars garage".split(), L[q][2:]))
+    hung = re.findall(r"^\s*\[(-?[\d.]+), (-?[\d.]+)\]", (Path(__file__).resolve().parents[1] / "src/world/hung.ts").read_text(), re.M)
+    made = set(tree.query(shapely.points([(float(x), -float(z)) for x, z in hung]), predicate="intersects")[1].tolist()) if hung else set()
+    # The year where the map has none, and where another house has been built since. A page or a hand-made thing keeps what it was made for.
+    for i, v in county.items():
+        if v["year"] and i not in book and i not in made and (not yr[i] or v["new"] and yr[i] < 1945 <= v["year"]):
+            yr[i] = told[i] = v["year"]
+            if st[i] in (FRAME, BRICK, GREYSTONE, STORE) and yr[i] >= 1992:
+                st[i] = MODERN
+            elif st[i] == MODERN and yr[i] < 1980:
+                st[i] = COURTYARD if area[i] > 420 and h[i] > 9 else BRICK
+    # Without any year: what the houses beside it have on this side of 1945, for blocks were built up in a few years. The look then knows that it is a guess.
+    guess = np.zeros(len(B), bool)
+    lost = [i for i in np.flatnonzero(np.isin(st, (FRAME, BRICK, GREYSTONE, STORE, MODERN)) & (yr == 0)) if i not in book and i not in made]
+    old = np.flatnonzero(np.isin(st, (FRAME, BRICK, GREYSTONE)) & (yr > 1860) & (yr < 1945))
+    mid = shapely.centroid(geo)
+    near = shapely.STRtree(mid[old])
+    a, t = near.query(mid[lost], predicate="dwithin", distance=70)
+    some = defaultdict(list)
+    for i, j in zip(a.tolist(), t.tolist()):
+        some[i].append(int(yr[old[j]]))
+    for n, i in enumerate(lost):
+        # The map calls new what the city's list of buildings does not have.
+        yr[i] = told[i] = 2004 if st[i] == MODERN else sorted(some[n])[len(some[n]) // 2] if some[n] else 1900
+        guess[i] = True
+    log("homes on record", len(county), "with a year the map did not have", int(((told > 0) & ~guess).sum()), "year guessed for", int(guess.sum()), "buildings with a page", len(book))
     # ---- rows: neighbours with the same year, height and size, touching or a gangway apart ----
-    up = list(range(len(B)))
+    wall = np.array([county[i]["walls"] if i in county else 0 for i in range(len(B))])
 
-    def root(i):
-        while up[i] != i:
-            up[i] = up[up[i]]
-            i = up[i]
-        return i
+    def rows(yr, st, sure):
+        """The first house of the row every house belongs to. `sure`: the walls on record must not differ."""
+        up = list(range(len(B)))
 
-    home = np.isin(st, (FRAME, BRICK, GREYSTONE, MODERN)) & fronted
-    a, t = tree.query(geo, predicate="dwithin", distance=2.6)
-    m = (a < t) & home[a] & home[t] & ((st[a] == MODERN) == (st[t] == MODERN)) & (pitched[a] == pitched[t])
-    a, t = a[m], t[m]
-    gap = shapely.distance(geo[a], geo[t])
-    ratio = np.maximum(area[a], area[t]) / np.maximum(1, np.minimum(area[a], area[t]))
-    known = (yr[a] == yr[t]) & (yr[a] > 0)
-    like = np.where(known, (np.abs(top[a] - top[t]) < 0.9) & (ratio < 1.22), (np.abs(top[a] - top[t]) < 0.3) & (ratio < 1.1) & (gap < 0.5) & ((yr[a] == 0) | (yr[t] == 0)))
-    for i, j in zip(a[like], t[like]):
-        i, j = root(i), root(j)
-        if i != j:
-            up[max(i, j)] = min(i, j)
-    group = np.array([root(i) for i in range(len(B))])
-    size = Counter(group.tolist())
+        def root(i):
+            while up[i] != i:
+                up[i] = up[up[i]]
+                i = up[i]
+            return i
+
+        home = np.isin(st, (FRAME, BRICK, GREYSTONE, MODERN)) & fronted
+        a, t = tree.query(geo, predicate="dwithin", distance=2.6)
+        m = (a < t) & home[a] & home[t] & ((st[a] == MODERN) == (st[t] == MODERN)) & (pitched[a] == pitched[t])
+        if sure:
+            m &= ~told_by[a] & ~told_by[t] & ((wall[a] == wall[t]) | (wall[a] == 0) | (wall[t] == 0))
+        a, t = a[m], t[m]
+        gap = shapely.distance(geo[a], geo[t])
+        ratio = np.maximum(area[a], area[t]) / np.maximum(1, np.minimum(area[a], area[t]))
+        known = (yr[a] == yr[t]) & (yr[a] > 0)
+        like = np.where(known, (np.abs(top[a] - top[t]) < 0.9) & (ratio < 1.22), (np.abs(top[a] - top[t]) < 0.3) & (ratio < 1.1) & (gap < 0.5) & ((yr[a] == 0) | (yr[t] == 0)))
+        for i, j in zip(a[like], t[like]):
+            i, j = root(i), root(j)
+            if i != j:
+                up[max(i, j)] = min(i, j)
+        g = np.array([root(i) for i in range(len(B))])
+        return g, Counter(g.tolist())
+
+    # A page was written over the lots drawn before anything of this was known, and so were hand-made things: those houses keep them.
+    told_by = np.zeros(len(B), bool)
+    told_by[sorted(book | made)] = True
+    group, size = rows(np.where(guess, 0, yr), st, True)
+    first, count = rows(yr0, st0, False)
     log("rows of two or more", sum(1 for v in size.values() if v > 1), "with", sum(v for v in size.values() if v > 1), "houses, longest", max(size.values()))
     # ---- shops ----
     pts = [(x, y, trade(t)) for _i, x, y, t in osm["nodes"]]
@@ -202,16 +306,7 @@ def main():
         elif t.get("amenity") == "fuel":
             pumps.update(tree.query(g, predicate="dwithin", distance=8).tolist())
     # Buildings that other modules hang things on keep the look they were made for.
-    hung = re.findall(r"^\s*\[(-?[\d.]+), (-?[\d.]+)\]", (Path(__file__).resolve().parents[1] / "src/world/hung.ts").read_text(), re.M)
-    made = set(tree.query(shapely.points([(float(x), -float(z)) for x, z in hung]), predicate="intersects")[1].tolist()) if hung else set()
     log("buildings with hand-made things on them", len(made))
-    # What the county knows: a home of wood or of brick, see homes.py.
-    known_walls, homes = {}, Path(__file__).resolve().parent / "homes.json"
-    if homes.exists():
-        rec = json.loads(homes.read_text())
-        for q, i in zip(*tree.query(shapely.points([(x, -z) for x, z, _ in rec]), predicate="intersects").tolist()):
-            known_walls[i] = rec[q][2]
-    log("homes whose walls the county knows", len(known_walls))
     # What the city's licenses say is sold there today, see trades.py.
     licensed, shops = {}, Path(__file__).resolve().parent / "trades.json"
     if shops.exists():
@@ -222,7 +317,7 @@ def main():
     # ---- material and colour, one decision per row ----
     style, tone, look, sell = st.copy(), np.zeros(len(B), int), np.zeros(len(B), int), np.zeros(len(B), int)
     for i, b in enumerate(B):
-        g = int(group[i])
+        g = int(first[i])
         key = B[g]["id"]
         look[i] = zlib.crc32(str(key).encode()) & 0xFFFF
         o = trade(b["tags"])
@@ -238,23 +333,23 @@ def main():
         if i in made:
             sell[i] |= 128
         c = geo[g].centroid
-        part, y, s = part_of_city(c.x, c.y), int(yr[g]), st[g]
+        part, y, s = part_of_city(c.x, c.y), int(yr0[g]), st0[g]
         if i in made:
-            s = st[i]
+            s = st0[i]
         elif s in (FRAME, BRICK, GREYSTONE):
             hh, r = h[g], dice(key, "material")
             if y >= 1940:
                 s = BRICK
             elif pitched[g] and hh < 11.5:
                 s = FRAME if r < (0.72, 0.6, 0.42, 0.1)[part] else BRICK
-            elif hh < 7.2 and size[g] < 4:
+            elif hh < 7.2 and count[g] < 4:
                 s = FRAME if r < (0.4, 0.3, 0.15, 0.0)[part] else BRICK
             elif hh > 7.2 and (1884 <= y <= 1914 or y == 0 and r < 0.35):
                 s = GREYSTONE if dice(key, "stone") < (0.12, 0.26, 0.2, 0.3)[part] else BRICK
             else:
                 s = BRICK
-            if i in known_walls:
-                s = FRAME if known_walls[i] == 1 else GREYSTONE if s == GREYSTONE else BRICK
+            if wall[i] == 1 or wall[i] == 2:
+                s = FRAME if wall[i] == 1 else GREYSTONE if s == GREYSTONE else BRICK
         style[i] = s
         r = dice(key, "tone")
         if s in (BRICK, STORE, COURTYARD):  # red, deep red, brown red, orange red | brown, plum | buff, cream, tan
@@ -270,13 +365,73 @@ def main():
             tone[i] = int(r * 254)
         if i in made and s in LOT:
             tone[i] = LOT[s][b["seed"] * 7919 % len(LOT[s])]
+    # ---- the others by their record, by decade and by what stands beside them ----
+    seen = json.loads((Path(__file__).resolve().parent / "colors.json").read_text())
+    lab = np.array([to_lab(int(v, 16)) for v in seen["colors"]])
+    dress = np.isin(st, (FRAME, BRICK, GREYSTONE, COURTYARD, STORE, MODERN)) & ~told_by
+    look[dress] = 0
+    mid = shapely.get_coordinates(shapely.centroid(geo))
+    ahead = np.array([facing(b) for b in B])
+    roots = np.array(sorted({int(group[i]) for i in np.flatnonzero(dress)}, key=lambda g: (round(ahead[g][0]), round(ahead[g][1]), *(mid[g] // 60).tolist(), *mid[g].tolist())))
+    members = defaultdict(list)
+    for i in np.flatnonzero(dress):
+        members[int(group[i])].append(int(i))
+    a, t = tree.query(geo[dress], predicate="dwithin", distance=19)
+    a = np.flatnonzero(dress)[a]
+    m = (a != t) & np.isin(st[t], (FRAME, BRICK, GREYSTONE, COURTYARD, STORE, MODERN)) & ((ahead[a] * ahead[t]).sum(1) > 0.7)
+    beside_ = defaultdict(set)
+    for i, j in zip(a[m].tolist(), t[m].tolist()):
+        if group[i] != group[j]:
+            beside_[int(group[i])].add(int(group[j]) if dress[j] else j)
+    done, worn = {}, Counter()
+    for g in roots.tolist():
+        key, y, w, part = B[g]["id"], int(yr[g]), int(max((wall[i] for i in members[g]), key=lambda v: v > 0)), part_of_city(*mid[g])
+        s = kind_of(st[g], y, w, part, bool(pitched[g]), h[g], area[g], size[g], key)
+        k = {FRAME: "frame", GREYSTONE: "greystone", MODERN: "modern"}.get(s, "brick")
+        born = y or (2002 if s == MODERN else 1895)
+        w_ = np.array(next(v for v in seen[k]["era"] if born < v[0])[1:], float) * (np.array(seen[k]["part"][part]) + 1) / (np.sum(seen[k]["part"], 0) + 4)
+        by = [done[j] for j in sorted((j for j in beside_[g] if j in done), key=lambda j: ((mid[j] - mid[g]) ** 2).sum())]
+        # Of ten colours and forty lots the pair that is least like what stands beside it. Two colours are alike under 12, two lots under 0.3.
+        best = None
+        for n in range(10):
+            c = int(np.searchsorted(np.cumsum(w_), dice(key, "colour", n) * w_.sum(), "right").clip(0, len(w_) - 1)) + seen[k]["at"]
+            p = sum(max(0.0, 1 - np.linalg.norm(lab[c] - lab[q[0]]) / 12) for q in by[:5]) + n * 0.03
+            if best is None or p < best[0]:
+                best = (p, c)
+        c, best = best[1], None
+        for n in range(40):
+            r = zlib.crc32(repr((key, n)).encode()) & 0xFFFF if n else zlib.crc32(str(key).encode()) & 0xFFFF
+            d = [lot(r, q) for q in (4, 5, 7, 9, 40)]
+            p = sum(sum(max(0.0, 1 - abs(u - v) / 0.3) for u, v in zip(d, q[1])) for q in by if q[2] == s) + n * 0.004
+            if best is None or p < best[0]:
+                best = (p, r, d)
+        done[g] = (c, best[2], s)
+        worn[k] += len(members[g])
+        for i in members[g]:
+            style[i], tone[i], look[i] = s, 128 + c, best[1]
+    log("dressed by record and decade", dict(worn))
+    # ---- what else the look needs to know: flats, cellar, a closed porch; of garages, what they are made of and for how many cars ----
+    know = np.where(guess, 512, 0)
+    for i, v in county.items():
+        deep = v["cellar"]
+        if deep == 1 and not told_by[i] and sum(county[j]["cellar"] > 1 for j in members[int(group[i])] if j in county) * 2 > size[int(group[i])]:
+            deep = 2  # brothers stand on one level
+        know[i] |= min(15, v["flats"]) | deep << 4 | (v["porch"] << 7 | 256 if v["walls"] or v["cellar"] else 0)
     log("styles before", np.bincount(st, minlength=16).tolist())
     log("styles after ", np.bincount(style, minlength=16).tolist())
     log("shops with a known trade", int(((sell & 31) > 0).sum()), "public buildings by kind", np.bincount(sell[st == CIVIC] & 31).tolist(), "canopies over pumps", int((sell[st == CANOPY] & 1).sum()))
     num = np.array([0 if b["style"] in (GARAGE, 14, 15) else number(b) for b in B])
     # Garages carry the number of the house in front of them.
     own, garages = np.flatnonzero((num > 0) & fronted), np.flatnonzero(st == GARAGE)
-    num[garages] = num[own[shapely.STRtree(geo[own]).nearest(geo[garages])]]
+    behind = own[shapely.STRtree(geo[own]).nearest(geo[garages])]
+    num[garages] = num[behind]
+    for i, j in zip(garages.tolist(), behind.tolist()):
+        v = county.get(j)
+        if v and v["cars"] and v["garage"] and i not in made and shapely.distance(geo[i], geo[j]) < 32:
+            know[i] = 1 if v["garage"] == 1 else 2
+            know[i] |= min(4, v["cars"]) << 2
+            tone[i] = pick(dice(B[i]["id"], "garage"), *((4, 3, 0, 3, 4, 0, 3, 0) if know[i] & 3 == 1 else (0, 1, 4, 0, 0, 4, 0, 3)))
+    log("garages on record", int((know[garages] > 0).sum()))
     log("house numbers", int((num > 0).sum()), "of them on the map or in the records", sum(1 for b in B if b["style"] and (b["tags"].get("addr:housenumber") or (b["city"] or {}).get("label_hous"))))
     # ---- in the order of the chunks ----
     at, order = [0], []
@@ -299,7 +454,8 @@ def main():
     beside[np.unique(tree.query(np.array(plats, object), predicate="dwithin", distance=4.4)[1])] += 32
     log("houses beside rails", int((beside & 16 > 0).sum()), "and platforms", int((beside & 32 > 0).sum()))
     blob = pack({"at": np.array(at, np.uint32), "seed": np.array([B[q]["seed"] for q in order], np.uint16), "style": (style + beside)[o].astype(np.uint8), "tone": tone[o].astype(np.uint8),
-                 "row": look[o].astype(np.uint16), "trade": sell[o].astype(np.uint8), "num": num[o].astype(np.uint16)})
+                 "row": look[o].astype(np.uint16), "trade": sell[o].astype(np.uint8), "num": num[o].astype(np.uint16),
+                 "year": np.where(told[o] > 0, told[o] - 1800, 0).clip(0, 255).astype(np.uint8), "home": know[o].astype(np.uint16)})
     (OUT / "houses.bin").write_bytes(blob)
     log("houses.bin", len(blob), "bytes")
 
