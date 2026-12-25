@@ -248,7 +248,7 @@ const dx = D.x - P.x, dz = D.z - P.z, on = -sin(P.yaw) * dx - cos(P.yaw) * dz; i
   private toward(e: { x: number; y: number; z: number }, P: Person, yaw: number) { e.x = P.x - sin(yaw) * 5; e.y = P.y + 1.3; e.z = P.z - cos(yaw) * 5; return e; }
   /** Hand in hand: both reach for the place between them. */
   private hold(w: Walker, on: boolean) {
-    const o = w.own, P = w.p, M = w.mate; if (on === o.held || !M && !o.held) return;
+    const o = w.own, P = w.p, M = w.mate; if (P.led && !ours.has(P.led)) on = false; /* a dog has come between: nobody reaches for a hand that has the leash */ if (on === o.held || !M && !o.held) return;
     o.held = on; if (!on) { if (P.led && ours.has(P.led)) P.led = null; if (M?.led && ours.has(M.led)) M.led = null; return; }
     if (P.led) { o.held = false; return; }
     const link = (me: Person, you: Person, hand: 0 | 1) => { const q: [number, number, number] = [0, 0, 0], palm: [number, number, number] = [0, 0, 1], l = { hand, palm, at: () => {

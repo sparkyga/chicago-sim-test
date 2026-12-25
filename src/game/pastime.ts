@@ -4,7 +4,7 @@ import { chicagoHour } from '../core/clock';
 import type { Game } from './game';
 
 /** What the player does who stands and has nothing to do: what fits the place, and nothing twice within two minutes. The engine in anim/mover.ts says when, here is only what. */
-const AGAIN = 120, { hypot, sin, cos } = Math;
+const AGAIN = 121, { hypot, sin, cos } = Math;
 /** Different recordings and moves that look alike. */
 const KIND: Record<string, string> = { 'idle:folded': 'folded', 'idle:hips': 'hips', 'idle:pockets': 'pockets', 'idle:deep': 'pockets', 'idle:chafe': 'idle:rub', 'idle:warm': 'idle:swing', 'here:track2': 'here:track' };
 

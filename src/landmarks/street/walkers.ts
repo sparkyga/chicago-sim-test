@@ -601,9 +601,12 @@ export class Walkers {
     const W = this.world, r = W.collision.resolve(x, z, P.y, P.y + 1.7, BODY, 0.35), f = W.floor(x, z, P.y + 0.55);
     if (Math.hypot(r.x - x, r.z - z) > 0.12 || (f.cls >= 1 && f.cls <= 2 && !this.crossing(w))) { x = P.x - fx * 0.85; z = P.z - fz * 0.85; } // no room: one behind the other
     if (!now) { // to the other side when these two turn: round them, not through them
-      const a = Math.atan2(M.z - P.z, M.x - P.x), b = turnBy(a, Math.atan2(z - P.z, x - P.x)); if (Math.abs(b) > 0.9) { const c = a + Math.sign(b) * 0.9, r = Math.max(0.62, Math.hypot(x - P.x, z - P.z)); x = P.x + Math.cos(c) * r; z = P.z + Math.sin(c) * r; }
-      // Nobody is swept aside for that: they wait until the way round is free.
-      const nx = M.x + (x - M.x) * k, nz = M.z + (z - M.z) * k; for (const o of this.all) if (o !== w && !o.ghost && k && Math.abs(o.p.x - nx) < 1.2 && Math.abs(o.p.z - nz) < 1.2) for (const q of [o.p, o.mate, o.third]) if (q) { const e = Math.hypot(q.x - nx, q.z - nz); if (e < 0.47 && e < Math.hypot(q.x - M.x, q.z - M.z)) k = 0; }
+      const a = Math.atan2(M.z - P.z, M.x - P.x), b = turnBy(a, Math.atan2(z - P.z, x - P.x));
+      if (Math.abs(b) > 1.9) {
+        const c = a + Math.sign(b) * 0.9, r = Math.max(0.62, Math.hypot(x - P.x, z - P.z)); x = P.x + Math.cos(c) * r; z = P.z + Math.sin(c) * r;
+        // Nobody is swept aside for that: they wait until the way round is free.
+        const nx = M.x + (x - M.x) * k, nz = M.z + (z - M.z) * k; for (const o of this.all) if (o !== w && !o.ghost && k && Math.abs(o.p.x - nx) < 1.2 && Math.abs(o.p.z - nz) < 1.2) for (const q of [o.p, o.mate, o.third]) if (q) { const e = Math.hypot(q.x - nx, q.z - nz); if (e < 0.47 && e < Math.hypot(q.x - M.x, q.z - M.z)) k = 0; }
+      }
     }
     const ox = M.x, oz = M.z;
     M.x += (x - M.x) * k; M.z += (z - M.z) * k; if (!now) this.off2(w, M, dt);

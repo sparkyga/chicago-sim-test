@@ -12,8 +12,8 @@ Picture: `morning-gestures.jpg` (on top the wheel, one row a gesture, before and
 
 **People.**
 - Dogs go up to a tree, a hydrant or a lamp and read; their person stops, looks, waits, and goes on when the dog has come away. A dog caught behind a post walks round it.
-- Palms that hold each other are 0.6 cm apart in the middle (4.7 before). Nobody carries a bag in the hand that is held: that was so in the game, too.
-- At red lights: 0 of 54,000 pictures with two bodies closer than 45 cm. What was left was always within a group of its own: when a pair turned round, one walked through the other. They now walk round each other.
+- Palms that hold each other are 0.6 cm apart in the middle (4.7 before). Nobody carries a bag in the hand that is held, and nobody reaches for a hand that has a leash in it: both were so in the game, too.
+- At red lights nobody is closer than 45 cm to anybody: 0 of 25,325 pictures, against 48 of 38,366 with the version from before, same places and seeds (0.13 %). All of it was within a group of its own: when a pair turned round, one walked through the other. They now walk round each other.
 - What people do is seen from 35 m if they stand, from 24 m if they walk, and only in the direction one looks. Phones keep 21 m.
 
 ## Older faults found on the way
