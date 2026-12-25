@@ -1,13 +1,14 @@
 import { M } from '../../game/art';
-import { own, T } from '../../render/species';
+import { own, roadside, T, trimmed } from '../../render/species';
+import { shopping } from '../../world/shopping';
 import { warm, type Kit, type Place } from './kit';
 
 let planted = 1e6;
 /** Trees the map does not have: world x and z, radius of the crown, height. They join the trees of the map for as long as the group is there: they turn with the season and cost no draw call. */
 export function trees(k: Kit, spots: [number, number, number, number][], kind: number = T.MAPLE) {
-  const G = k.g.world.grove, key = planted++, m = new Float32Array(spots.length * 16);
+  const W = k.g.world, G = W.grove, cls = (x: number, z: number) => W.classAt(x, z), key = planted++, m = new Float32Array(spots.length * 16);
   spots.forEach(([x, z, r, h], i) => { const a = x * 1.3 + z * 0.7, c = Math.cos(a) * r, s = Math.sin(a) * r; m.set([c, 0, -s, 0, 0, h, 0, 0, s, 0, c, 0, x, k.ground(x, z), z, 1], i * 16); k.at(x, z).post(0, 0, Math.min(0.42, 0.1 + h * 0.018), 0, h * 0.5); });
-  G.add(key, m, new Uint8Array(spots.length).fill(kind), Float32Array.from(spots, ([x, z, r, h]) => own(x, z, h, r)[2]), 0, 0); k.gone.push(() => G.remove(key));
+  G.add(key, m, new Uint8Array(spots.length).fill(kind), Float32Array.from(spots, ([x, z, r, h]) => own(x, z, h, r)[2]), 0, 0, Float32Array.from(spots, ([x, z, , h]) => trimmed(kind, h, shopping(x, z) ? 2 : roadside(x, z, cls) ? 1 : 0))); k.gone.push(() => G.remove(key));
 }
 
 /** A small maple with red leaves, as people plant them before their houses. From fall to spring it is bare. `s` is its size, 1 for three metres. */

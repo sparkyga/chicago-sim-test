@@ -7,8 +7,8 @@ import type { Shape } from './shape';
 /** The poles of the alleys with their wires: where they stand says alleys.bin (pipeline/build_alleys.py), what hangs on them this file. A pole is a piece of street furniture
  *  like a lamp, so clearings leave it out and a walker or the jetpack stops at it. Wires are only seen. */
 export const POLE = 15;
-/** What a pole carries, as numbered by the pipeline: wires on to the next one, a transformer, a light, a drain beside it, an arm to both sides, no arm at all. */
-export const HAS = { NEXT: 1, CAN: 2, LIGHT: 4, DRAIN: 8, WIDE: 16, BARE: 32 } as const;
+/** What a pole carries, as numbered by the pipeline: wires on to the next one, a transformer, a light, a drain beside it, an arm to both sides, no arm at all, no wires to houses because the L is near. */
+export const HAS = { NEXT: 1, CAN: 2, LIGHT: 4, DRAIN: 8, WIDE: 16, BARE: 32, ALONE: 64 } as const;
 /** Codes of the two edges of a wire. The normal is the way it runs, as long as the wire is thick (1 is four centimetres), and the shader pulls the edges apart: see propMaterial. */
 export const WIRE = [17, 18] as const;
 const WOOD = [0x75685b, 0x6a5b4d, 0x80756a, 0x5f5145], TIN = [0x9ba0a1, 0x8b9294, 0xa9aba6], IRON = 0x565a5c, REACH = 48;
@@ -218,7 +218,7 @@ export function hangWires(a: Pack['a'], size: number, S: Shape, H: HeightGrid, L
     // The pole that is nearest to one of its walls, and where on that wall.
     let best = 30, who = -1, wx = 0, wz = 0;
     for (let i = 0; i < P.n; i++) {
-      if (!up[i] || busy[i] > 5 || Math.min(P.x[i], P.z[i]) < -8 || Math.max(P.x[i], P.z[i]) > size + 8 /* a wire far into the next block would keep this one in the picture */ || P.x[i] < R.box[0] - best || P.x[i] > R.box[2] + best || P.z[i] < R.box[1] - best || P.z[i] > R.box[3] + best) continue;
+      if (!up[i] || busy[i] > 5 || P.f[i] & HAS.ALONE || Math.min(P.x[i], P.z[i]) < -8 || Math.max(P.x[i], P.z[i]) > size + 8 /* a wire far into the next block would keep this one in the picture */ || P.x[i] < R.box[0] - best || P.x[i] > R.box[2] + best || P.z[i] < R.box[1] - best || P.z[i] > R.box[3] + best) continue;
       for (let e = 0, r = R.r; e < r.length; e += 2) {
         const f = (e + 2) % r.length, dx = r[f] - r[e], dz = r[f + 1] - r[e + 1], l = Math.hypot(dx, dz); if (l < 1.2) continue;
         const t = Math.max(0.35 / l, Math.min(1 - 0.35 / l, ((P.x[i] - r[e]) * dx + (P.z[i] - r[e + 1]) * dz) / l / l)), x = r[e] + dx * t, z = r[e + 1] + dz * t, d = Math.hypot(x - P.x[i], z - P.z[i]);

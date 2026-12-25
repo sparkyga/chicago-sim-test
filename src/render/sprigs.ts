@@ -89,7 +89,7 @@ function material(uniforms: Record<string, { value: unknown }>) {
       if (part == ${HEAD} || part == ${SPIKE}) { // turned to the eye
         vec3 eye = normalize(cameraPosition - A.xyz + vec3(0.0, 0.01, 0.0)); if (part == ${HEAD}) eye = normalize(eye + vec3(0.0, 0.8, 0.0));
         vec3 rt = normalize(cross(vec3(0.0, 1.0, 0.0), eye)), up = part == ${SPIKE} ? vec3(0.0, 1.0, 0.0) : cross(eye, rt);
-        float r = HEADS[kind] * grow * (0.8 + 0.4 * fract(tone * 13.0 + a.x));
+        float r = HEADS[kind] * grow * (0.8 + 0.4 * fract(tone * 13.0 + a.x)) * (kind == ${S.ROSES} && uGreen < 0.5 ? 0.34 : 1.0); // hips are small
         p += part == ${SPIKE} ? (rt * b.z * 0.0125 + up * b.w * 0.085) * grow : (rt * b.z + up * b.w) * r;
       } else if (part == ${FLAT} && kind != ${S.LEAF}) { float r = kind == ${S.PAD} ? 0.15 : 0.032; p.xz += b.zw * r * grow * (0.8 + 0.4 * a.w); if (kind == ${S.PAD}) p.y = a.y * size + 0.002; }
       transformed = gone ? vec3(0.0, -99999.0, 0.0) : A.xyz + p;
