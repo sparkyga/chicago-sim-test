@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { BROAD, FAN, KINDS, SPREAD, VARIANTS, broadIndex, broadleaf, wears, variantOf } from './species';
+import { BROAD, FAN, FORMS, KINDS, KNEE, SHAPES, SPREAD, STATE, T, VARIANTS, broadIndex, broadleaf, wears, variantOf } from './species';
 import { G, YEAR, pictures } from './leaves';
 import { U, lambert } from './materials';
 import { NOISE, NOISE_GLSL, noise, LEAF_GLSL } from './noise';
@@ -25,13 +25,15 @@ void grow(out vec3 p, out vec3 n, out vec4 more, out vec4 who, out float shade, 
   int t = int(uRing.x + mod(uRing.z + ii, uRing.y) + 0.5) * 2;
   vec4 A = texelFetch(uTrees, cellAt(t), 0), B = texelFetch(uTrees, cellAt(t + 1), 0);
   if (uPast.w < 1.0 && distance(A.xz, uPast.xy) < uPast.z) B.xy *= uPast.w * (0.85 + 0.4 * fract(B.w * 7.3)); // the trees along a street were young once
-  int o = int(B.z + 0.5) * int(uRing.w + 0.5) * 4 + int(vi + 0.5) * 4;
+  int kind = int(B.z) / ${FORMS}, form = int(B.z) - kind * ${FORMS}, o = (form < ${VARIANTS} ? kind * ${VARIANTS} + form : ${KINDS * VARIANTS} + form - ${VARIANTS}) * int(uRing.w + 0.5) * 4 + int(vi + 0.5) * 4;
   vec4 a = texelFetch(uShape, cellAt(o), 0), b = texelFetch(uShape, cellAt(o + 1), 0), c = texelFetch(uShape, cellAt(o + 2), 0);
   more = texelFetch(uShape, cellAt(o + 3), 0);
   foot = A.xyz;
   dist = distance(uEye, A.xyz + vec3(0.0, B.y * 0.5, 0.0));
   float m = smoothstep(uNear.x, uNear.y, dist), cs = cos(A.w), sn = sin(A.w), trunk = clamp(0.1 + B.y * 0.018, 0.1, 0.42) * step(0.01, B.x);
-  p = mix(a.xyz, c.xyz, m) * B.xyx;
+  p = mix(a.xyz, c.xyz, m);
+  p.y += (B.z - floor(B.z)) * (1.0 - p.y) * min(1.0, p.y * ${(1 / KNEE).toFixed(3)}); // the crown is lifted, see raise() in species.ts
+  p *= B.xyx;
   bool leaf = more.z > 0.5 && more.z < 1.5;
   way = vec3(a.w, c.w, more.x); way = vec3(way.x * cs + way.z * sn, way.y, way.z * cs - way.x * sn);
   float thick = leaf ? 0.0 : mix(a.w, c.w, m) * trunk;
@@ -40,7 +42,7 @@ void grow(out vec3 p, out vec3 n, out vec4 more, out vec4 who, out float shade, 
   n = b.xyz; shade = b.w;
   p += n * thick * vec3(1.0, 0.45, 1.0);
   p = vec3(p.x * cs + p.z * sn, p.y, p.z * cs - p.x * sn); n = vec3(n.x * cs + n.z * sn, n.y, n.z * cs - n.x * sn);
-  who = vec4(floor(B.z / ${VARIANTS}.0 + 0.01), B.w, B.xy);
+  who = vec4(float(kind), B.w, B.xy);
   float w = length(uWind), s = more.w * (0.35 + 0.65 * smoothstep(0.0, 14.0, B.y)), ph = uTime * (1.1 + B.w) + A.x * 0.2 + A.z * 0.13;
   vec2 sway = uWind * 0.006 * B.y / 10.0 + vec2(sin(ph), cos(ph * 0.8)) * (0.004 + w * 0.0018) * B.y * 0.12;
   if (more.z > 0.5) sway += vec2(sin(ph * 2.3 + more.y * 9.0 + p.x), cos(ph * 2.7 + p.z)) * (0.006 + w * 0.004) * (1.0 - m);
@@ -49,6 +51,8 @@ void grow(out vec3 p, out vec3 n, out vec4 more, out vec4 who, out float shade, 
 }`;
 
 const bark = [0x5b5248, 0x57514b, 0x54493d, 0x4d443c, 0x59483c, 0x6a6157, 0x6d675c, 0x6a5c40, 0x584a44, 0x5d5146, 0x55463b, 0x7a5a44].map((h) => { const c = new THREE.Color().setHex(h, THREE.SRGBColorSpace); return new THREE.Vector3(c.r, c.g, c.b); });
+/** How much sky one sees through the leaves of each kind, near and at a middle distance. */
+const AIRY = [0.10, 0.02, 0.06, 0.30, 0.02, 0.22, 0.16, 0.05, 0.05, 0.05, 0, 0];
 /** Holes in a crown that is not full, the same in the picture and in its shadow. */
 const HOLES = 'if (vKind > 0.5 && vKind < 1.5) { float k = vFull; if (k < 0.985 && 0.34 * vnoise3(vWP * 1.9) + 0.36 * vnoise3(vWP * 5.3) + 0.30 * vnoise3(vWP * 12.0) > mix(0.24, 0.80, k)) discard; }';
 const FANS = `vec4 fan = vec4(0.0); float leafy = 0.0;
@@ -77,7 +81,8 @@ function material(uniforms: Record<string, { value: unknown }>) {
       gone = gone && gd < 55.0;
       #endif
       if (gone || gm.z > 1.5 && gm.z < 2.5 && least > 0.93) transformed = vec3(0.0, -99999.0, 0.0);`,
-    fHead: `uniform sampler2D uFan;\nuniform vec3 uBark[${KINDS}];\nuniform float uFest, uFall;\n${YEAR}\nvarying vec2 vP;\nflat varying float vKind, vTone, aFull, aMuch, vSort;\nflat varying vec3 aLeaf, aBit;\nfloat vFull, vMuch;\nvec3 vLeaf, vBit;\nvarying float vShade, vAway, vThin;\nvarying vec3 vOut;\n${NOISE_GLSL}\n${LEAF_GLSL}`,
+    fHead: `uniform sampler2D uFan;\nuniform vec3 uBark[${KINDS}];
+const float AIRY[${KINDS}] = float[](${AIRY.map((v) => v.toFixed(2)).join()});\nuniform float uFest, uFall;\n${YEAR}\nvarying vec2 vP;\nflat varying float vKind, vTone, aFull, aMuch, vSort;\nflat varying vec3 aLeaf, aBit;\nfloat vFull, vMuch;\nvec3 vLeaf, vBit;\nvarying float vShade, vAway, vThin;\nvarying vec3 vOut;\n${NOISE_GLSL}\n${LEAF_GLSL}`,
     color: `${TURNED}
       if (uPatch.z > 0.0) { // what the corners would have left out
         if (vKind > 1.5 && vKind < 2.5 && vFull > 0.93) discard;
@@ -92,7 +97,8 @@ function material(uniforms: Record<string, { value: unknown }>) {
       float hold = 0.8, a = 1.0;
       vec3 lean = vec3(0.0);
       ${FANS}
-      if (vKind < 0.5) { c *= (0.78 + 0.45 * vnoise(vec2(vP.x * 9.0, vWP.y * 1.3))) * (0.70 + 0.30 * smoothstep(0.0, 1.1, vP.y)); a = vThin; }
+      if (vKind < 0.5 && vP.y > 4.0) { n = vec3(0.0, 1.0, 0.0); c = vec3(0.36, 0.25, 0.14) * (0.8 + 0.3 * vnoise(vWP.xz * 23.0)); } // the top of a stump
+      else if (vKind < 0.5) { c *= (0.78 + 0.45 * vnoise(vec2(vP.x * 9.0, vWP.y * 1.3))) * (0.70 + 0.30 * smoothstep(0.0, 1.1, vP.y)); a = vThin; }
       else if (vKind > 1.5 && vKind < 2.5) {
         // Twigs: sharp close up, a haze once they are finer than the pixels.
         float px = fwidth(vP.y) * ${FAN}.0, cover = max(fan.r, leafy);
@@ -120,6 +126,7 @@ function material(uniforms: Record<string, { value: unknown }>) {
         if (dot(facet, V) < 0.0) facet = -facet;
         vec4 q = foliage2(at, vWN, lean);
         float g = smoothstep(0.30, 0.70, dot(q, vec4(0.20, 0.35, 0.35, 0.10))), l = dot(q, vec4(0.0, 0.25, 0.45, 0.30));
+        if (vKind < 1.5) { float air = AIRY[int(vSort + 0.5)] * smoothstep(200.0, 90.0, vAway); if (l < 0.28 + 0.62 * air) discard; } // gaps between the twigs
         #ifdef RAG
         // Leaves break up the outline.
         if (vKind < 1.5) {
@@ -199,7 +206,7 @@ function depth(uniforms: Record<string, { value: unknown }>) {
   return m;
 }
 
-interface Lot { m: Float32Array; kind: Uint8Array; tone: Float32Array; n: number; x: number; z: number }
+interface Lot { m: Float32Array; kind: Uint8Array; tone: Float32Array; /** How far the crowns are lifted, and what has become of each tree: see species.ts. */ lift: Float32Array; state: Uint8Array | null; n: number; x: number; z: number }
 type Cut = Omit<ReturnType<typeof broadIndex>, 'idx' | 'n'> & { all: number };
 /** A ring of trees around the eye, sorted by direction. `start` has the first tree of every direction; `firs` counts the evergreens. */
 interface Band { mesh: THREE.Mesh<THREE.InstancedBufferGeometry, THREE.Material>; mat: THREE.Material; ring: THREE.Vector4; near: THREE.Vector2; cut: Cut; level: number; start: Uint32Array; n: number; firs: number }
@@ -227,8 +234,8 @@ class Stand {
   constructor() {
     pictures(); noise();
     const shapes = [0, 1, 2, 3].map((level) => {
-      const { idx, n, ...cut } = broadIndex(level), d = new Uint16Array(Math.ceil((n * 4 * KINDS * VARIANTS) / W) * W * 4);
-      for (let k = 0; k < KINDS; k++) for (let v = 0; v < VARIANTS; v++) { const s = broadleaf(k, v, level); if (s.n !== n) throw new Error(`tree ${k}: ${s.n} vertices, not ${n}`); const o = (k * VARIANTS + v) * n * 16; for (let q = 0; q < s.v.length; q++) d[o + q] = THREE.DataUtils.toHalfFloat(s.v[q]); }
+      const { idx, n, ...cut } = broadIndex(level), d = new Uint16Array(Math.ceil((n * 4 * SHAPES) / W) * W * 4);
+      for (let i = 0; i < SHAPES; i++) { const old = i < KINDS * VARIANTS, k = old ? Math.floor(i / VARIANTS) : T.LOCUST, s = broadleaf(k, old ? i % VARIANTS : i - KINDS * VARIANTS + VARIANTS, level); if (s.n !== n) throw new Error(`tree ${k}: ${s.n} vertices, not ${n}`); const o = i * n * 16; for (let q = 0; q < s.v.length; q++) d[o + q] = THREE.DataUtils.toHalfFloat(s.v[q]); }
       return { value: table(d, THREE.HalfFloatType), n, idx, cut: { ...cut, all: idx.length } };
     }), blank = new THREE.MeshBasicMaterial();
     const make = (level: number, shade: boolean): Band => {
@@ -274,7 +281,7 @@ class Stand {
     const D = this.data;
     for (const l of L) for (let k = 0; k < l.n; k++, i++) {
       if (where[i] < 0) continue;
-      const o = k * 16, m = l.m, x = m[o + 12] + l.x, z = m[o + 14] + l.z, tone = l.tone[k], turn = Math.atan2(-m[o + 2], m[o]), r = Math.hypot(m[o], m[o + 2]), sort = l.kind[k] * VARIANTS + variantOf(tone);
+      const o = k * 16, m = l.m, x = m[o + 12] + l.x, z = m[o + 14] + l.z, tone = l.tone[k], turn = Math.atan2(-m[o + 2], m[o]), r = Math.hypot(m[o], m[o + 2]), is = l.state?.[k] ?? 0, sort = l.kind[k] * FORMS + (is === STATE.YOUNG && l.kind[k] < BROAD ? VARIANTS : is === STATE.STUMP ? VARIANTS + 1 : variantOf(tone)) + 0.001 + l.lift[k]; // whole numbers are read from it, so none may come out a hair too small
       for (const s of [where[i], shade[i], green[i]]) { if (s < 0) continue; const q = next[s]++ * 8; D[q] = x; D[q + 1] = m[o + 13]; D[q + 2] = z; D[q + 3] = turn; D[q + 4] = r; D[q + 5] = m[o + 5]; D[q + 6] = sort; D[q + 7] = tone; }
     }
     { const F = this.shade[1], T_ = this.twigs; T_.ring.set(F.ring.x, F.ring.y, 0, T_.ring.w); T_.start = F.start; T_.n = F.n; T_.firs = F.firs; }
@@ -334,11 +341,12 @@ export class Grove {
 
   /** `m` has one matrix per tree, column-major, and may still change until the next frame. `kind` is the species of each, `tone` its own shade
    *  from 0 to 1, which also says how early it is in the year. */
-  add(key: number, m: Float32Array, kind: Uint8Array, tone: Float32Array, x: number, z: number) { if (kind.length) { this.lots.set(key, { m, kind, tone, n: kind.length, x, z }); this.dirty = true; } }
+  add(key: number, m: Float32Array, kind: Uint8Array, tone: Float32Array, x: number, z: number, lift = new Float32Array(kind.length), state: Uint8Array | null = null) { if (kind.length) { this.lots.set(key, { m, kind, tone, lift, state, n: kind.length, x, z }); this.dirty = true; } }
   remove(key: number) { if (this.lots.delete(key)) this.dirty = true; }
   /** The species of the trees of a chunk, in the order of its matrices. */
   kinds(key: number) { return this.lots.get(key)?.kind; }
   tones(key: number) { return this.lots.get(key)?.tone; }
+  lifts(key: number) { return this.lots.get(key)?.lift; }
 
   /** The other day of the year if a patch of another season (patch.ts) reaches a tree, or 0. Only then the trees are drawn with everything they may need. */
   private patched() {
