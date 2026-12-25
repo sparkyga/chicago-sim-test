@@ -28,6 +28,7 @@ export const PARTS: Record<string, Part<Page[]>> = {
   streetssouth: part(() => import('./streetssouth'), (m) => m.streetssouth),
   western: part(() => import('./western'), (m) => m.western),
   racine: part(() => import('./racine'), (m) => m.racine),
+  civic: part(() => import('./civic'), (m) => m.civic),
   diversey: part(() => import('./diversey'), (m) => m.diversey),
 };
 

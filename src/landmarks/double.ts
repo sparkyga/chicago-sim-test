@@ -76,7 +76,7 @@ export class Double {
     const { g } = this, P = g.player, on = this.open; if (!on && this.there <= 0) { if (this.him?.root.visible) this.gone(); return; }
     this.make();
     { const w = this.was, far = hypot(P.x - w[0], P.z - w[1]) > 2.5 + 40 * dt; w[0] = P.x; w[1] = P.z; if (far) this.there = 0; } // put somewhere else: they are there, too, and not on their way
-    const H = this.him!, A = g.avatar, R = A.root; H.same(g.store.data.look);
+    const H = this.him!, A = g.avatar, R = A.root; H.same(g.store.data.look, A.coat);
     if (this.there <= 0) { this.there = 0.001; this.waved = false; this.mode = 'same'; this.stuck = 0; const [x, z] = this.target(); this.x = x; this.z = z; if (!this.free(x, z)) this.settle(x, z); H.change(0); }
     if (dt > 0) this.there = max(0, min(1, this.there + (on ? dt : -dt) / 0.28));
     this.T += dt; H.appear(this.there);
