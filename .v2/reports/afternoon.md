@@ -82,3 +82,10 @@ Everything merged is c55e3cc4. 62c37d46 is the same with a new `ways.bin` (609,4
 On 62c37d46: data 17/17, tsc, `free route visit finder over-gates papers freed` green.
 
 Open after the release: `sites.ready` takes 261 microseconds a look, 132 at the start of the afternoon, cause not proven. The animals ask it every frame (0.96 ms in place of 0.87). A patch of five lines brings them to 0.64 and waits for the next round.
+
+Numbers of this state, those of the morning release in brackets:
+
+- Ten streets: 1,294 k triangles (1,263 k), phone 790 k (785 k). That is 2.5 % and 0.6 % more.
+- To start: 14.8 MB until nothing loads any more, main script 2.83 MB packed (4.86 MB). The folder `dist` has 156 MB.
+- Pages of houses: 11,105 (11,048).
+- Search on foot over the whole map: no place without a way out. The slot at -2326,2395 is too narrow for a ladder and stays.
