@@ -277,6 +277,9 @@ export class Atmosphere {
     const hot = smooth(150, 180, this.yearday) * (1 - smooth(240, 262, this.yearday)) * smooth(12000, 6500, q.visibility) * (1 - smooth(0.5, 0.9, cloud)) * (amt_(q) > 0.02 ? 0 : 1) * day;
     if (hot > 0) { const H = new THREE.Color(0.80, 0.80, 0.71).multiplyScalar(0.25 + 0.75 * day); low.lerp(H, 0.6 * hot); warm.lerp(H, 0.4 * hot); mid.lerp(H, 0.42 * hot); top.lerp(mid, 0.38 * hot); }
     if (this.flash > 0) for (const x of [top, mid, low, warm]) x.addScalar(this.flash * 0.5);
+    // Dense fog has no blue in it and no horizon: one milky gray up to the roofs, warm from the lamps at night.
+    const milk = smooth(1400, 420, q.visibility);
+    if (milk > 0) { const M = grey.clone().multiplyScalar(1.06); M.r *= 1 + 0.07 * day; M.g *= 1 + 0.025 * day; for (const x of [top, mid, low, warm]) x.lerp(M, 0.92 * milk); }
     warm.lerp(low, night * 0.35 * smooth(-6, -12, el));
     { const [x, , z] = direction(s), l = Math.hypot(x, z) || 1; U.uDawn.value.set(x / l, z / l); U.uSkyWarm.value.copy(warm); }
     U.uSkyTop.value.copy(top); U.uSkyMid.value.copy(mid); U.uSkyLow.value.copy(low);
@@ -310,7 +313,7 @@ export class Atmosphere {
     U.uDeep.value = Math.min(0.24, Math.max(0.03, q.snowDepth ?? q.snowCover * 0.11)) * smooth(0.28, 0.6, q.snowCover);
     U.uWind.value.set(...q.wind);
     U.uWaves.value = q.waves === undefined ? -1 : q.waves;
-    U.uFog.value.set(Math.min(250, q.visibility * 0.05), 1.15 / Math.min(9500, Math.max(180, q.visibility * 0.62)));
+    U.uFog.value.set(Math.min(250, q.visibility * 0.05), 1.15 / Math.min(9500, Math.max(90, q.visibility * (0.62 - 0.27 * milk)))); // what is as far away as one can see has to be gone
 
     this.heavens(q, el, night, direction(s), direction(m), m, grey, k, cam, dt);
 

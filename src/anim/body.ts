@@ -39,7 +39,7 @@ export const arm = (k: 1 | -1, s: number, u = 0, v = 0): V3 => [u, S0[1] + D0[1]
 
 /** What a shirt does to the body under it. */
 export interface Cloth { puff: number; /** Radius of the sleeve at the shoulder, the elbow and the cuff. */ sleeve: [number, number, number]; long: boolean; /** Quilted: how deep. */ quilt?: number; hem?: number; /** Worn inside the trousers. */ tuck?: boolean }
-const CLOTH = (t: Item): Cloth => t.id === 'parka' ? { puff: 1.14, sleeve: [0.071, 0.064, 0.052], long: true, quilt: 0.0095, hem: -0.085 } : t.id === 'hoodie' ? { puff: 1.07, sleeve: [0.064, 0.055, 0.045], long: true } : t.id === 'sweater' ? { puff: 1.06, sleeve: [0.063, 0.054, 0.044], long: true } : t.sleeves === 'long' ? { puff: 1, sleeve: [0.06, 0.051, 0.042], long: true } : { puff: 1, sleeve: [0.0605, 0.0625, 0], long: false };
+const CLOTH = (t: Item): Cloth => t.id === 'parka' ? { puff: 1.14, sleeve: [0.071, 0.064, 0.052], long: true, quilt: 0.0095, hem: -0.085 } : t.id === 'jacket' ? { puff: 1.10, sleeve: [0.069, 0.061, 0.050], long: true, quilt: 0.0075, hem: -0.075 } : t.id === 'hoodie' ? { puff: 1.07, sleeve: [0.064, 0.055, 0.045], long: true } : t.id === 'sweater' ? { puff: 1.06, sleeve: [0.063, 0.054, 0.044], long: true } : t.sleeves === 'long' ? { puff: 1, sleeve: [0.06, 0.051, 0.042], long: true } : { puff: 1, sleeve: [0.0605, 0.0625, 0], long: false };
 
 /** Which bones the trunk goes with, by height: hips, spine, chest, and toward the shoulders the collar bones. Below the belt cloth hangs from flaps. */
 export function trunkWeight(loose = 0.45): Weigh {
@@ -232,8 +232,8 @@ export const NECK: Weigh = ([, Y]) => { const y = Y - HIPS; return y < 0.52 ? [J
 export interface Print { geometry: THREE.BufferGeometry; map: THREE.Texture }
 
 /** Body, clothes, hair and hat for a look, and the picture on the shirt if there is one. */
-export function dress(look: Look): { geometry: THREE.BufferGeometry; print: Print | null } {
-  const S = new Skin(), skin = pick(SKIN, look.skin).color, top = pick(TOPS, look.top), low = pick(BOTTOMS, look.bottom), hair = pick(HAIR_COLOR, look.hairColor).color, waders = look.bottom === 'waders', c = { ...CLOTH(top), tuck: waders }, W = trunkWeight(), shiny = top.id === 'gold' ? GLOSS : 0;
+export function dress(look: Look, cold = false): { geometry: THREE.BufferGeometry; print: Print | null } {
+  const S = new Skin(), skin = pick(SKIN, look.skin).color, tee = pick(TOPS, look.top), coat = cold && tee.sleeves !== 'long' && look.bottom !== 'waders', top: Item = coat ? { id: 'jacket', name: '', color: jacketOf(tee.color), sleeves: 'long' } : tee, low = pick(BOTTOMS, look.bottom), hair = pick(HAIR_COLOR, look.hairColor).color, waders = look.bottom === 'waders', c = { ...CLOTH(top), tuck: waders }, W = trunkWeight(), shiny = top.id === 'gold' ? GLOSS : 0;
   const own = LOWS_OF.get(low.id), cut = own?.cut ?? (low.id === 'shorts' ? 'short' : low.id === 'skirt' ? 'skirt' : 'long'), bare = cut !== 'long', boots = own?.boots;
   const made = shirt(S, top.color, c, shiny);
   if (cut === 'skirt') { trousers(S, low.color, 0.16, -0.006); skirt(S, low.color); } else trousers(S, low.color, bare ? 0.275 : 0.857, bare ? 0.012 : waders ? 0.008 : 0, waders ? 0.028 : 0);
@@ -244,7 +244,7 @@ export function dress(look: Look): { geometry: THREE.BufferGeometry; print: Prin
   S.piece('head', skin, 0, () => { S.bands([[0.585, 0.045, 0.045, 0.012], [0.555, 0.0455, 0.045, 0.009], [0.53, 0.046, 0.0455, 0.007], [0.508, 0.0485, 0.0495, 0.004], [0.488, 0.053, 0.0565, 0.002], [0.47, 0.055, 0.059, 0]].map(([y, a, b, x]) => S.ring(around(12, [x, HIPS + y, 0], [1, 0, 0], [0, 0, 1], a, b), NECK))); });
   // Trunk decorations are drawn in the frame of the hips.
   const T = new Shape().at(0, HIPS, 0);
-  extras(T, look, made.trunk); trim('torso', T, look, (y, a, out) => surface(made.trunk, y, a, out));
+  extras(T, look, made.trunk); if (coat) zipped(T, made.trunk, top.color); trim('torso', T, look, (y, a, out) => surface(made.trunk, y, a, out));
   if (T.v) S.shape(T, 'torso', W);
   for (const X of ['R', 'L']) for (const [name, part] of [['foot', 'foot'], ['upper', 'upper']] as const) { const Q = new Shape(); trim(name + X, Q, look); if (Q.v) S.shape(Q, `${part}${X}` as 'footR', stiff(J[name + X]), J[name + X]); }
   head(S, look, skin, hair);
@@ -258,6 +258,15 @@ export function surface(F: Field, y: number, a: number, out = 0): V3 {
   let lo = 0.02, hi = 0.4;
   for (let i = 0; i < 18; i++) { const r = (lo + hi) / 2; if (F(c * r, HIPS + y, s * r) < 0) lo = r; else hi = r; }
   return [c * (lo + out), y, s * (lo + out)];
+}
+
+/** What one puts on over a T-shirt in the cold: a quilted jacket in the color of the shirt, or a dark one over a light shirt. */
+const jacketOf = (c: number) => { const [r, g, b] = [c >> 16, (c >> 8) & 255, c & 255], light = 0.3 * r + 0.59 * g + 0.11 * b; return light > 150 ? 0x34465f : light < 45 ? 0x3a4048 : (((r * 0.8) | 0) << 16) | (((g * 0.8) | 0) << 8) | ((b * 0.8) | 0); };
+/** Its collar, which stands up to the chin, and the zipper. */
+function zipped(S: Shape, F: Field, color: number) {
+  const dark = ((((color >> 16) * 0.72) | 0) << 16) | ((((color >> 8) & 255) * 0.72 | 0) << 8) | (((color & 255) * 0.72) | 0);
+  S.tube([[0.078, 0.492, 0.03], [0.05, 0.508, 0.062], [0, 0.52, 0.078], [-0.05, 0.526, 0.062], [-0.072, 0.528, 0], [-0.05, 0.526, -0.062], [0, 0.52, -0.078], [0.05, 0.508, -0.062], [0.078, 0.492, -0.03]], [0.020, 0.026, 0.030, 0.032, 0.033, 0.032, 0.030, 0.026, 0.020], 8, dark);
+  for (let i = 0; i < 9; i++) { const y = -0.065 + i * 0.06, p = (v: number, z: number) => surface(F, v, z, 0.0105); S.quad(p(y, 0.05), p(y, -0.05), p(y + 0.06, -0.05), p(y + 0.06, 0.05), dark); }
 }
 
 /** What belongs to a top besides the cloth: hood, pocket, collar, zipper, cables. */
