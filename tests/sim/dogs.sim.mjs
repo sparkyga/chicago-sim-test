@@ -33,6 +33,7 @@ for (const [x, z] of [[-307, -2215], [1480, 480], [-1430, 1816], [-307, -2215], 
     if (it) { const a = Math.atan2(P.z - it.c.z, P.x - it.c.x), r = away(it.c); if (r > 8) step(P.x - Math.cos(a) * Math.min(r - 8, 0.2), P.z - Math.sin(a) * Math.min(r - 8, 0.2)); s.face(it.c.x, it.c.z); }
     most = Math.max(most, all.length);
     for (const d of all) {
+      d.nose = Math.min(d.nose, 4); // more curious than they are, or there would be too little to look at
       if (d.mind === 'read' && d.reads > 0.5) { const k = d.at, e = read.get(k) ?? 0; read.set(k, e + 1 / 60); pull = Math.max(pull, d.reads); reads++; if (Math.hypot(d.who.vx, d.who.vz) > 0.1) lone++; }
       const c = d.c, p = d.who.p, D = away(c, p.x, p.z), S = c.body.S, o = last.get(d), at = `${d.kind} at ${c.x.toFixed(1)}, ${c.z.toFixed(1)}, ${d.mind}`; looks++; minds.add(d.mind);
       if (![c.x, c.y, c.z, c.yaw, ...S.x].every(Number.isFinite)) { note('nowhere', at); continue; }
@@ -57,7 +58,7 @@ for (const [x, z] of [[-307, -2215], [1480, 480], [-1430, 1816], [-307, -2215], 
     }
   });
 }
-t.ok(read.size >= 2 && lone <= 0.12 * reads && pull < 8.5, `dogs stop where dogs stop: ${read.size} times at a tree, a hydrant or a lamp, ${(reads / 60 / Math.max(1, read.size)).toFixed(1)} s each, ${pull.toFixed(1)} s at most, and their person waits (${lone} of ${reads} pictures they walk on)`);
+t.ok(read.size >= 3 && lone <= 0.12 * reads && pull < 8.5, `dogs stop where dogs stop: ${read.size} times at a tree, a hydrant or a lamp, ${(reads / 60 / Math.max(1, read.size)).toFixed(1)} s each, ${pull.toFixed(1)} s at most, and their person waits (${lone} of ${reads} pictures they walk on)`);
 t.ok(looks > 3000 && pairs > 300 && !Object.keys(bad).length && ['heel', 'ahead', 'sniff'].every((m) => minds.has(m)), `${looks} looks at up to ${most} dogs at a time, ${pairs} with a pair of people: they heel, pull and sniff (${[...minds].join(', ')}), and none is in a wall, on the water or in the air${told()}`);
 t.ok(folk > 500 && held > 0.97 * folk && shoe < 0.03, `whoever walks a dog walks like everybody else and holds the leash (${((100 * held) / folk).toFixed(1)} % of ${folk} looks; a shoe slides ${(shoe * 100).toFixed(1)} cm in one step at most)`);
 // It may pull out the arm of its person by a hand's breadth when it has to go round something.

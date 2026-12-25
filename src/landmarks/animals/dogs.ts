@@ -22,7 +22,7 @@ export interface Dog {
   /** Its person's speed, smoothed, and seconds they have been standing. */ pace: number; stood: number;
   /** Something worth going to. */ at: { x: number; z: number } | null;
   /** Seconds it looks back at its person, and until it does so again. */ back: number; next: number;
-  /** Seconds until it wants to read again, how long it has been at it, and the last few places. */ nose: number; reads: number; had: { x: number; z: number }[];
+  /** Seconds until it wants to read again, how long it has been at it, and the last few places. */ nose: number; reads: number; had: { x: number; z: number }[]; /** Caught behind something: seconds since then, and round which side of it, 1 or -1, for how long. */ caught: number; round: number; rounds: number;
   way: number; sun: number; shine: number; barked: number; prey: number;
   /** Belongs to somebody who always stands in the same place: their name, when they were last seen, and their hand. */ post?: { id: string; at: number; palm: (out: THREE.Vector3) => void };
 }
@@ -56,7 +56,7 @@ export class Dogs {
 
   private join(who: Owner, is?: Breed, as?: number, at?: 1 | -1): Dog {
     const rnd = dice(Math.floor(who.p.phase * 1e9)), kinds = Object.keys(BREEDS) as Breed[], kind = is ?? kinds[Math.floor(rnd() * kinds.length)], look = LOOKS[kind] + (as ?? Math.floor(rnd() * BREEDS[kind].length)), c = new Critter(FRAMES[kind], look, 0.93 + 0.14 * rnd()), side = at ?? (!who.mate && rnd() < 0.7 ? -1 : 1), p = who.p; // on the free side of two who walk together
-    const d: Dog = { who, c, kind, hand: side < 0 ? 1 : 0, side, long: 1.55 + 0.5 * rnd(), out: 1, taut: 0, px: 0, pz: 0, mind: 'heel', left: 2 + 6 * rnd(), v: 0, vx: 0, vz: 0, pace: Math.hypot(who.vx, who.vz), stood: 0, at: null, back: 0, next: 3 + 6 * rnd(), nose: 2 + 8 * rnd(), reads: 0, had: [], way: rnd() * 9, sun: 1, shine: 0, barked: 6, prey: rnd() };
+    const d: Dog = { who, c, kind, hand: side < 0 ? 1 : 0, side, long: 1.55 + 0.5 * rnd(), out: 1, taut: 0, px: 0, pz: 0, mind: 'heel', left: 2 + 6 * rnd(), v: 0, vx: 0, vz: 0, pace: Math.hypot(who.vx, who.vz), stood: 0, at: null, back: 0, next: 3 + 6 * rnd(), nose: 2 + 8 * rnd(), reads: 0, had: [], caught: 0, round: 1, rounds: 0, way: rnd() * 9, sun: 1, shine: 0, barked: 6, prey: rnd() };
     const [x, z] = this.beside(d, 0.3, 0.5); c.put(x, this.land.ground(x, z, p.y), z, p.yaw);
     if (!is) p.led = this.holding(d);
     return d;
@@ -99,6 +99,8 @@ export class Dogs {
     // ---- its own legs take it there
     const ex = tx - c.x, ez = tz - c.z, e = Math.hypot(ex, ez), top = 1.6 + 3.2 * T, near = e < (d.v > 0.1 ? 0.10 : 0.28) && (!follow || d.pace < 0.2);
     let wx = near ? 0 : who.vx * follow + ex * 1.5, wz = near ? 0 : who.vz * follow + ez * 1.5, w = Math.hypot(wx, wz); if (w > top) { wx *= top / w; wz *= top / w; w = top; }
+    // A post between it and its person: round it, not against it.
+    if ((d.rounds -= dt) > 0 && w > 0.1) { const a = d.round * 1.35, c0 = Math.cos(a), s0 = Math.sin(a), v = Math.max(w, 1.6), X = (wx * c0 - wz * s0) / w, Z = (wx * s0 + wz * c0) / w; wx = X * v; wz = Z * v; w = v; }
     // Around its person and around the player, not through them.
     for (const [ox, oz, r] of [[p.x, p.z, 0.36], [s.x, s.z, 0.46]]) { const ax = c.x - ox, az = c.z - oz, a = Math.hypot(ax, az) || 1e-3; if (a < r + 0.15 && level) { const k = ((r + 0.15 - a) / 0.15) * 1.2; wx += (ax / a) * k; wz += (az / a) * k; w = Math.hypot(wx, wz); } }
     const turn = w > 0.12 ? turnBy(c.yaw, heading(wx, wz)) : 0; if (w > 0.12) c.turn(heading(wx, wz), 2.2 + 2.6 * Math.min(1, w), dt); else if (face !== null && Math.abs(turnBy(c.yaw, face)) > 0.35) c.turn(face, 1.7, dt);
@@ -115,6 +117,10 @@ export class Dogs {
     for (let i = 0; i < 4; i++) { // a wall pushes it out and the leash pulls it back: together that leads along the wall
       const q = hit.resolve(x, z, y0 + 0.05, y0 + T, 0.15, 0.12); x = q.x; z = q.z; if (!q.hx && !q.hz) break; if (!i && d.mind === 'heel' && l > 0.9 && !who.mate) d.side = d.side < 0 ? 1 : -1;
       const ex = x - p.x, ez = z - p.z, e = Math.hypot(ex, ez) || 1e-3; if (e <= d.long || i === 3) break; x = p.x + (ex / e) * d.long; z = p.z + (ez / e) * d.long;
+    }
+    { const got = Math.hypot(x - c.x, z - c.z); d.caught = w > 0.6 && Math.hypot(ex, ez) > 0.45 && got < 0.35 * w * dt ? d.caught + dt : Math.max(0, d.caught - 2 * dt); }
+    if (d.caught > 0.12 && d.rounds < 0) { // the side on which its person is; and if that was wrong, the other one
+      const side = (p.x - c.x) * who.vz - (p.z - c.z) * who.vx; d.round = d.rounds > -0.6 ? -d.round : side < 0 ? -1 : 1; d.rounds = 0.55; d.caught = 0;
     }
     const far = Math.hypot(x - c.x, z - c.z), most = 5 * dt; if (far > most) { x = c.x + ((x - c.x) * most) / far; z = c.z + ((z - c.z) * most) / far; } // pulled round a corner, it does not fly
     const y = this.land.ground(x, z, c.y), mx = (x - c.x) / dt, mz = (z - c.z) / dt; d.vx += (mx - d.vx) * gain(8, dt); d.vz += (mz - d.vz) * gain(8, dt);
@@ -137,7 +143,7 @@ export class Dogs {
   }
   /** Is there time for it: on a sidewalk, not in two minds about a street, and nobody to meet? */
   private may(w: Owner) { return !w.way && (w.wait ?? 0) <= 0 && (w.next ?? -1) < 0 && w.p.mode !== 'wave'; }
-  private done(d: Dog) { d.mind = 'heel'; d.left = 4 + 5 * Math.random(); d.at = null; d.reads = 0; d.nose = 8 + 15 * Math.random(); d.who.heed = 0; }
+  private done(d: Dog) { d.mind = 'heel'; d.left = 4 + 5 * Math.random(); d.at = null; d.reads = 0; d.nose = 8 + 15 * Math.random(); d.who.heed = 0.8; /* it comes away from there first, not round the far side of the tree */ }
   /** Something worth it that is ahead and within reach of the leash, on the side the dog is on if there is one, and not one of the last ones. */
   private found(d: Dog) {
     const p = d.who.p, fx = -Math.sin(p.yaw), fz = -Math.cos(p.yaw); let best: { x: number; z: number } | null = null, bd = 1e9;

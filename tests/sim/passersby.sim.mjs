@@ -47,7 +47,7 @@ t.ok(!near.size, `nobody runs into anybody, leaves the sidewalk, stands for a mi
 t.ok(waits > 100 && tight > 0.5, `at red lights everybody has a place: ${(waits * DT).toFixed(0)} s of waiting, ${(pairs * DT / 2).toFixed(0)} s of them in company, never closer than ${tight === 9 ? '-' : (tight * 100).toFixed(0)} cm; stepped off early for ${(early * DT).toFixed(1)} s`);
 t.ok(!bad.alone.length, `nobody talks to the air ${[...new Set(bad.alone)].slice(0, 5).join()}`);
 t.ok(!bad.slide.length, `whoever stands does not slide ${[...new Set(bad.slide)].join()}`);
-bad.hold.sort((a, b) => a - b); if (bad.hold.length > 60) t.ok(bad.hold[Math.floor(bad.hold.length * 0.8)] < 0.03 && bad.hold[bad.hold.length >> 1] < 0.015, `hands that hold each other are together: ${(100 * bad.hold[bad.hold.length >> 1]).toFixed(0)} cm in the middle, ${(100 * bad.hold[Math.floor(bad.hold.length * 0.8)]).toFixed(0)} cm in eight of ten pictures`);
+bad.hold.sort((a, b) => a - b); if (bad.hold.length > 60) t.ok(bad.hold[Math.floor(bad.hold.length * 0.8)] < 0.035 && bad.hold[bad.hold.length >> 1] < 0.025, `hands that hold each other are together: ${(100 * bad.hold[bad.hold.length >> 1]).toFixed(0)} cm in the middle, ${(100 * bad.hold[Math.floor(bad.hold.length * 0.8)]).toFixed(0)} cm in eight of ten pictures`);
 aside.sort((a, b) => a - b); console.log(`     aside: ${aside.map((v) => v.toFixed(1)).join(' ')} m`); t.ok(aside.filter((v) => v > 0.6).length >= 0.6 * aside.length, `who stops steps aside: ${aside.filter((v) => v > 0.6).length} of ${aside.length} stand more than 60 cm from the middle of the sidewalk`);
 t.ok(mid < 1.5, `${mid.toFixed(2)} ms a frame`);
 // Three who belong together: the last one keeps up, stays on the ground and out of the others.

@@ -44,7 +44,7 @@ export interface Walker {
   /** Seconds that others have been in the way. */
   hemmed: number;
   /** The dog is caught behind something: by how much the leash is too short, and for how long they have waited for it. */
-  tug: number; tugged: number; /** The dog has found something to read: seconds they still wait for it, see animals/dogs.ts. */ heed: number;
+  tug: number; tugged: number; /** The dog has found something to read: seconds they still wait for it, see animals/dogs.ts. */ heed: number; /** How much of their pace they walk at because of it. */ brisk: number;
   /** What they do besides, see doings.ts. */
   own: Own;
   /** What the player bumps into. */
@@ -135,7 +135,7 @@ export class Walkers {
   private make(x: number, y: number, z: number, walk: number, forth: boolean, line: Path, s: number): Walker {
     const scale = 0.9 + 0.09 * (this.rnd() + this.rnd()), who = this.somebody(x, z);
     const P = this.people.add({ x, y, z, mode: 'walk', speed: 1.3, scale, folk: who }), pace = (P.speed = this.doings.gait(P, GRAY.has(who.hair) && this.rnd() < 0.7));
-    const w: Walker = { p: P, own: this.doings.own(P), scale, walk, forth, line, s, pace, next: -1, nextForth: true, keep: 0.12 + 0.3 * this.rnd(), dodge: 0, wait: 0, wave: 0, barred: 0, stuck: 0, hemmed: 0, tug: 0, tugged: 0, heed: 0, slot: null, early: 0, react: 0, vx: 0, vz: 0,
+    const w: Walker = { p: P, own: this.doings.own(P), scale, walk, forth, line, s, pace, next: -1, nextForth: true, keep: 0.12 + 0.3 * this.rnd(), dodge: 0, wait: 0, wave: 0, barred: 0, stuck: 0, hemmed: 0, tug: 0, tugged: 0, heed: 0, brisk: 1, slot: null, early: 0, react: 0, vx: 0, vz: 0,
       mate: null, mateScale: 1, apart: 0, third: null, thirdScale: 1, way: null, doing: 'join', rest: 0, ghost: false, spot: null, spot2: null, stop: null, idle: 'stand', since: 20 * this.rnd() };
     this.all.push(w);
     return w;
@@ -361,7 +361,10 @@ export class Walkers {
       w.since += dt;
       if (w.way) { this.off(w, dt, you, T); if (w.mate && !(w.doing === 'sit' && w.spot2 && !w.way?.length)) this.beside(w, dt); continue; }
       let go = w.pace * this.doings.pace(w);
-      if (P.led && w.tug > 0.03) { if ((w.tugged += dt) < 3) go *= 0.12; } else w.tugged = Math.max(0, w.tugged - dt);
+      { // the leash is at its end, or the dog has found something: they slow down within a step, and set off again as gently
+        const held = P.led && w.tug > 0.03; w.tugged = held ? w.tugged + dt : Math.max(0, w.tugged - dt);
+        w.brisk = (held && w.tugged < 3) || w.heed > 0 ? Math.max(0, w.brisk - 4 * dt) : Math.min(1, w.brisk + 2.8 * dt); go *= w.brisk;
+      }
       if (w.wave > 0) { // stop, turn, wave, walk on
         w.wave -= dt;
         P.yaw += turnBy(P.yaw, Math.atan2(P.x - you.x, P.z - you.z)) * (1 - Math.exp(-6 * dt));
@@ -371,7 +374,7 @@ export class Walkers {
         continue;
       }
       if (w.heed > 0) { // the dog wants to know who has been here
-        w.heed -= dt; w.vx = w.vz = 0; P.mode = 'stand'; if (w.mate) this.beside(w, dt); continue;
+        w.heed -= dt; if (w.brisk < 0.08) { w.brisk = w.vx = w.vz = 0; P.mode = 'stand'; if (w.mate) this.beside(w, dt); continue; }
       }
       // Something on the way: a window, a lace, somebody they know.
       const room = N.wk[w.walk] === WALK && w.next < 0 && w.s > 3 && w.line.len - w.s > 3 && w.stuck < 0.1;

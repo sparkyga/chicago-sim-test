@@ -30,7 +30,7 @@ export interface Own {
   /** Near enough to be seen doing it. */
   near: boolean; kerb: number; sat: number; /** The same for the other one of two on a bench, and which conversation they have there, or -1. */ sat2: number; talk: number; nod3: Head; /** Seconds that something has been loud. */ heard: number; /** Seconds they have been close by: things come into hands that are there already. */ sinceNear: number;
 }
-const { hypot, sin, cos, atan2, abs, max, min, PI } = Math, NEAR = 21, SEEN = 35, wrap = (a: number) => atan2(sin(a), cos(a));
+const { hypot, sin, cos, atan2, abs, max, min, PI } = Math, NEAR = 21, STROLL = 24, SEEN = 35, wrap = (a: number) => atan2(sin(a), cos(a));
 const SITS: Sit[] = ['ease', 'phone', 'book', 'folded', 'phone', 'ease', 'doze', 'phone'], FRONT = 0.34, DOWN = 1.8, UP = 1.4;
 const HANDY: Prop[] = ['brolly', 'brolly', 'redbrolly'];
 
@@ -174,7 +174,7 @@ const dx = D.x - P.x, dz = D.z - P.z, on = -sin(P.yaw) * dx - cos(P.yaw) * dz; i
     if (!o.jogs && !o.stop && w.doing !== 'sit' && !(w.mate && o.hands && o.name === 'brolly')) {
       if (this.rain > 0.25 && o.name !== 'brolly' && (P.phase * 7.7) % 1 < 0.62 && this.rnd() < 0.25 * dt) { o.name = 'brolly'; o.habit = habit('brolly'); } else if (this.rain < 0.06 && o.name === 'brolly' && this.rnd() < 0.2 * dt) { o.name = ''; o.habit = null; }
     }
-    { const E = People.ahead, a = E.on ? (P.x - you.x) * E.x + (P.z - you.z) * E.z : 0, more = o.near ? 2 : 0; o.near = d < NEAR + more || (this.wide && d < SEEN + more && a > (o.near ? 0.45 : 0.55) * d); } // farther off only those in the picture o.sinceNear = o.near ? o.sinceNear + dt : 0;
+    { const E = People.ahead, a = E.on ? (P.x - you.x) * E.x + (P.z - you.z) * E.z : 0, more = o.near ? 2 : 0; o.near = d < NEAR + more || (this.wide && d < (P.mode === 'walk' ? STROLL : SEEN) + more && a > (o.near ? 0.45 : 0.55) * d); } // farther off only those in the picture o.sinceNear = o.near ? o.sinceNear + dt : 0;
     const nod = o.nod; nod[0] = nod[1] = nod[2] = 0; P.nod = nod;
     const brolly = o.name === 'brolly' ? HANDY[Math.floor(P.phase * 997) % HANDY.length] : null;
     if (w.way && w.doing === 'sit' && P.mode === 'sit') return; // see `bench`
