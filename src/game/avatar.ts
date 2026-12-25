@@ -9,6 +9,7 @@ import { B, Body, type Bone, type V3 } from '../anim/rig';
 import { type Part, PARTS } from '../anim/skin';
 import { ANKLE, between, cloth, fingers, grab, HIP, nudge, plant, pose as solve, reach, read, stand, toward, type Pose, type Reach } from '../anim/solve';
 import type { Look } from '../core/save';
+import { pick, TOPS } from './looks';
 import { hypot, toward as turnTo } from '../anim/quat';
 
 export { ANKLE, HIP, stand, type Pose };
@@ -85,7 +86,12 @@ export class Avatar {
   }
 
   /** Rebuild the figure for a new look. */
-  dress(look: Look) { this.figure.dress(look); }
+  dress(look: Look) { this.clothes = look; this.figure.dress(look, this.coat); }
+  private clothes: Look | null = null;
+  /** Is there a jacket over it at the moment? */
+  coat = false;
+  /** Is it cold where the figure stands? Then there is a jacket over short sleeves, whatever the player has chosen to wear under it. */
+  wrap(cold: boolean) { if (cold !== this.coat) { this.coat = cold; if (this.clothes && pick(TOPS, this.clothes.top).sleeves !== 'long') this.dress(this.clothes); } }
 
   private held: THREE.Object3D | null = null;
   /** Put something in the right hand, or take it away. The hand hangs along -y, +x is forward. */

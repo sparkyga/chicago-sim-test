@@ -78,7 +78,7 @@ function material(uniforms: Record<string, { value: unknown }>) {
       vLeaf = wear(herb, tone, 0); vBit = wear(herb, tone, 1);
       if (kind == ${S.TUFT}) vLeaf.rgb = mix(uPal[11], vLeaf.rgb, 0.45); // of the color of the lawn it stands in
       vec3 p = a.xyz; float f = kind == ${S.CLUMP} || kind == ${S.LEAF} || kind == ${S.PILE} || kind == ${S.MOPS} || kind == ${S.ROSES} ? 1.0 : vLeaf.a, cs = cos(tone * 40.0), sn = sin(tone * 40.0);
-      bool gone = grow < 0.02 || f < 0.04 && part != ${TWIG} && part != ${STALK} || kind == ${S.CLUMP} && uDeep < 0.02 || kind == ${S.LEAF} && uFallen < 0.12 + tone * 0.6 || kind == ${S.PILE} && (uFallen < 0.35 + tone * 0.35 || uDay < 280.0 || uDay > 336.0) || part == ${HEAD} && fract(tone * 7.7 + b.z * 0.0 + a.x * 3.1) > vBit.a || (part == ${SPIKE} || part == ${STALK}) && vBit.a < 0.2;
+      bool gone = grow < 0.02 || f < 0.04 && part != ${TWIG} && part != ${STALK} || kind == ${S.CLUMP} && uDeep < 0.02 || kind == ${S.WEED} && uGreen < 0.12 && tone > 0.4 || kind == ${S.LEAF} && uFallen < 0.12 + tone * 0.6 || kind == ${S.PILE} && (uFallen < 0.35 + tone * 0.35 || uDay < 280.0 || uDay > 336.0) || part == ${HEAD} && fract(tone * 7.7 + b.z * 0.0 + a.x * 3.1) > vBit.a || (part == ${SPIKE} || part == ${STALK}) && vBit.a < 0.2;
       if (kind == ${S.CLUMP}) size *= 0.5 + 7.0 * uDeep;
       if (kind == ${S.DAISY} && part != ${BLADE}) f = max(f, uGreen > 0.4 ? 0.0 : 0.94); // dry heads stay up
       p = vec3(p.x * cs + p.z * sn, p.y * f, p.z * cs - p.x * sn) * size * grow;
@@ -145,7 +145,7 @@ function material(uniforms: Record<string, { value: unknown }>) {
       } else if (kind == ${S.PILE}) { // raked leaves
         n = normalize(vec3(vSpot.x * 0.9, 0.8, vSpot.y * 0.9)); vec3 tilt; vec4 l = leafage(vWP, vec3(0.0, 1.0, 0.0), 1.55, tilt); float low = smoothstep(0.9, 0.62, vShade); if (l.g < 0.5 && low > 0.35 || low > 0.45 + 0.9 * l.r) discard;
         float t = fract(l.b * 3.1 + vTone * 0.4); c = (t < 0.40 ? vec3(0.56, 0.34, 0.06) : t < 0.66 ? vec3(0.50, 0.19, 0.05) : t < 0.84 ? vec3(0.42, 0.09, 0.03) : vec3(0.28, 0.16, 0.07)) * (0.25 + 0.95 * l.r) * (l.g < 0.5 ? 0.4 : 1.0) * (0.55 + 0.45 * vShade); n = normalize(n + tilt * 0.7); hold = 0.9;
-      } else if (part == ${LUMP}) { c = vec3(0.94, 0.97, 1.015) * (0.80 + 0.20 * vShade); n = normalize(vec3(vSpot.x * 0.8, 1.0, vSpot.y * 0.8)); hold = 0.0; }
+      } else if (part == ${LUMP}) { c = vec3(0.94, 0.97, 1.015) * (0.90 + 0.08 * vShade); n = normalize(vec3(vSpot.x * 0.25, 1.0, vSpot.y * 0.25)); hold = 0.0; }
       diffuseColor = vec4(weathered(c, n, w, hold), a);`,
     glow: 'totalEmissiveRadiance += lampLight(diffuseColor.rgb, w, 0.0);',
   }, { side: THREE.DoubleSide, alphaToCoverage: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.ZeroFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor });
