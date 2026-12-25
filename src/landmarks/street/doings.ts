@@ -43,6 +43,11 @@ export class Doings {
   mind: ((p: Person, dt: number, sits: boolean, busy: boolean) => Notice | null) | null = null;
   /** Something loud goes by, such as a train overhead: some look up. */
   loud: { x: number; y: number; z: number } | null = null;
+  /** Something that one hears from `far` metres away: a horn, a siren that comes by (call it again and again while it lasts). Most look over, one after the other, and then go on. */
+  notice(x: number, y: number, z: number, far: number) { const N = this.news; if (N.t > 4 || hypot(N.x - x, N.z - z) > 15 + 30 * N.t) N.since = 0; N.x = x; N.y = y; N.z = z; N.far = far; N.t = 0; }
+  private news = { x: 0, y: 0, z: 0, far: 0, /** Seconds since it was last heard, and since it began. */ t: 99, since: 99 };
+  /** Time goes by, once a frame. */
+  tick(dt: number) { this.news.t += dt; this.news.since += dt; }
 
   constructor(private all: readonly Walker[], private rnd: () => number, private doors: () => readonly { x: number; z: number; out: number }[],
     /** A free place at the wall or at the curb, so many metres on: see `Walkers.edge`. */ private edge: (w: Walker, side: 'wall' | 'curb', on: number) => Spot | null) {}
@@ -79,7 +84,11 @@ export class Doings {
     return set(undefined, 1.15, 1.55);
   }
   /** Running for the sake of it. */
-  jog(w: Walker) { const o = w.own; o.jogs = true; o.name = ''; o.habit = null; w.p.style = 'plain'; w.pace = 2.6 + 0.5 * this.rnd(); w.p.folk.wear &= ~(WEAR.bag | WEAR.skirt | WEAR.backpack | WEAR.coat); if (!this.cold) w.p.folk.wear |= WEAR.shorts; }
+  jog(w: Walker) {
+    const o = w.own, f = w.p.folk; o.jogs = true; o.name = ''; o.habit = null; w.p.style = 'plain'; w.pace = 2.6 + 0.5 * this.rnd(); w.run = w.pace; f.wear &= ~(WEAR.bag | WEAR.skirt | WEAR.dress | WEAR.backpack | WEAR.coat | WEAR.short | WEAR.long | WEAR.puffy | WEAR.scarf);
+    if (!this.cold) { f.wear |= WEAR.shorts; return; }
+    f.wear |= WEAR.sleeves | WEAR.gloves | WEAR.beanie | WEAR.snug; f.low = [0x26282b, 0x1f2a3a, 0x2d2b33][Math.floor(3 * w.p.phase)]; f.top = [0xb8c24a, 0xc9693f, 0x4a90a8, 0xa8455a, 0x3c4046][Math.floor((w.p.phase * 31) % 5)]; f.build = min(f.build ?? 0.15, 0.3); // tights, a bright top, a thin hat
+  }
   /** Two of them. */
   couple(w: Walker, child: boolean) {
     const o = w.own, r = this.rnd(); o.hands = child ? r < 0.75 : r < 0.22; if (o.hands) w.p.folk.wear &= ~WEAR.bag; // it would hang from the hand that has the other's
@@ -97,7 +106,7 @@ export class Doings {
     w.own.stop = { what, t: 0, long, yaw, over, whole: what === 'lace' ? LACE : what === 'pats' ? PATS : null, eye: false, o, to: null, tries: 0 };
     if (o) { o.own.aside = ''; o.own.last = what; o.own.stop = { what, t: 0, long, yaw: null, over: chatting(n % CHATS, 1), whole: null, eye: false, o: w, to: null, tries: 0 }; }
     // Not in the middle of the sidewalk: to the window, or to the curb with a phone, a shoelace or somebody they talk to.
-    const S = w.own.stop; if (what === 'sky') return;
+    const S = w.own.stop; if (what === 'sky') { const P = w.p; S.to = { x: P.x - sin(P.yaw) * 0.55, z: P.z - cos(P.yaw) * 0.55, yaw: P.yaw }; return; } // a step to come to a halt
     if (o) {
       const a = this.edge(w, 'curb', 0.1), b = a && this.edge(w, 'curb', 1.05); if (a && b) { S.to = a; o.own.stop!.to = b; } else { w.own.stop = o.own.stop = null; o.own.next = 9; }
     } else if (what !== 'window' && !w.mate) { S.to = this.edge(w, 'curb', 1.3) ?? this.edge(w, 'wall', 1.3); if (!S.to) { w.own.stop = null; return; } /* no room: another time */ if (yaw !== null) S.yaw = what === 'picture' ? S.to.yaw + PI + 0.8 * (this.rnd() - 0.5) : yaw; }
@@ -207,6 +216,7 @@ const dx = D.x - P.x, dz = D.z - P.z, on = -sin(P.yaw) * dx - cos(P.yaw) * dz; i
       const L = this.loud; o.heard = L ? o.heard + dt : 0;
       if (L && L.y > P.y + 3 && (P.phase * 19.3) % 1 < 0.4 && P.mode !== 'wave' && o.heard > 0.3 + P.phase && o.heard < 2.6 + P.phase && hypot(L.x - P.x, L.z - P.z) < 45) { o.eye.x = L.x; o.eye.y = L.y; o.eye.z = L.z; look = true; }
     }
+    { const N = this.news, a = P.phase, u = N.since - 0.25 - 0.9 * ((a * 13.3) % 1); if (N.t < 2.2 && u > 0 && (a * 23.9) % 1 < 0.7 && S?.what !== 'chat' && !P.motion && (N.t < 0.3 + 1.4 * a || u < 1.1 + a) && hypot(N.x - P.x, N.z - P.z) < N.far) { o.eye.x = N.x; o.eye.y = N.y; o.eye.z = N.z; look = true; } }
     P.look = look ? o.eye : null; P.lives = stands && !P.motion;
     // And the player.
     const n = P.mode !== 'wave' && !P.motion && this.mind ? this.mind(P, dt, false, !!prop || !!S) : null;
@@ -216,7 +226,7 @@ const dx = D.x - P.x, dz = D.z - P.z, on = -sin(P.yaw) * dx - cos(P.yaw) * dz; i
     if (w.third) this.three(w, w.third);
     P.over = over; P.prop = o.sinceNear < 0.45 && !brolly ? null : prop;
   }
-  private waits(w: Walker): Motion { const k = (w.p.phase * 11.3) % 1; return this.cold && k < 0.45 ? STANDS.cold() : k < 0.55 ? BOB : k < 0.75 ? STANDS.wrist() : k < 0.88 ? STANDS.peerLeft() : STANDS.peerRight(); }
+  private waits(w: Walker): Motion { const k = (w.p.phase * 11.3) % 1; if (w.own.jogs) return STANDS.wrist(); /* the time is running */ return this.cold && k < 0.45 ? STANDS.cold() : k < 0.55 ? BOB : k < 0.75 ? STANDS.wrist() : k < 0.88 ? STANDS.peerLeft() : STANDS.peerRight(); }
 
   /** Side by side: they take turns, look at each other now and then, and hold hands. The other one is on the left. */
   private two(w: Walker, M: Person, dt: number, over: Motion | null): Motion | null {

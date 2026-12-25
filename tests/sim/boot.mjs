@@ -10,6 +10,10 @@ import { DEFAULTS } from '../../src/core/settings';
 import { Atlas } from '../../src/game/atlas';
 import { Game } from '../../src/game/game';
 import { landmarks } from '../../src/landmarks';
+import { ahead, now } from '../../src/landmarks/near';
+import { OUTSIDE } from '../../src/landmarks/exteriors';
+import { HOODS } from '../../src/landmarks/hoods';
+import { readFileSync } from 'node:fs';
 import { CLEAR } from '../../src/render/atmosphere';
 import { loadManifest } from '../../src/world/manifest';
 import { World } from '../../src/world/world';
@@ -17,6 +21,9 @@ import { World } from '../../src/world/world';
 export { THREE };
 export const pause = (ms = 0) => new Promise((r) => (ms ? setTimeout(r, ms) : setImmediate(r)));
 const STEP = 1 / 60;
+
+// SIM_LATE=1: parts of the program come when somebody is near, as in the finished game.
+if (process.env.SIM_LATE) { const t = JSON.parse(readFileSync(`${process.env.SIM_ROOT}/src/landmarks/near.json`, 'utf8')); now.near = { ...t.grid, parts: t.parts }; }
 
 /** `time` is a date, `save` is laid over a new save, `radius` is how far the map is loaded, `beyond` also loads the city around it. */
 export async function boot({ radius = 200, time = '2026-06-21T15:40:00-05:00', save = {}, settings: more = {}, beyond = false } = {}) {
@@ -36,6 +43,7 @@ export async function boot({ radius = 200, time = '2026-06-21T15:40:00-05:00', s
   await world.init();
   if (beyond) await world.beyond.load();
   game.outside = (dt) => { game.real = conditions; stage.conditions = game.charm(dt); }; // the test sets time and weather
+  await ahead([HOODS, OUTSIDE]); // all of the program at once, but for SIM_LATE
   landmarks(game);
   input.active = true;
 

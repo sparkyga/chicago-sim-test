@@ -5,7 +5,9 @@ import { group, warm, type Kit } from '../exteriors/kit';
 import type { XZ } from '../exteriors/roofs';
 import { Meadow } from '../exteriors/meadow';
 import { lot } from './northcenter-parts';
-import { repave } from '../ground';
+import { lay, repave } from '../ground';
+import { chalk, goal } from './parks-fields';
+import { BLUE, oval, rect, RED, TURF } from './parks-kit';
 import { bench, flagpole, ironFence, parkSign, playground } from './parts';
 
 /** The parks of North Center. Hamlin Park has its field house, courts and diamonds elsewhere; here are the deck round its pool, the playground, and what stands before the door. */
@@ -48,9 +50,16 @@ function wood(k: Kit) {
 function filbert(k: Kit) {
   parkSign(k.at(-2074.2, -3703.6, -Math.PI / 2), { name: 'FILBERT PARK', lines: ['CHICAGO PARK DISTRICT'], w: 2 }); bench(k.at(-2082.2, -3734, 0)); ironFence(k, [[-2083.4, -3742], [-2083.2, -3707.2], [-2072.8, -3707.2], [-2072.6, -3742]], { h: 1.2, gates: [[-2078, -3707.2]], closed: true });
 }
-/** The yard of Jahn School: black fence along Wolcott and Fletcher, climbing frames on the rubber ground at the corner. */
+/** A rectangle with round corners. */
+const soft = (x0: number, z0: number, x1: number, z1: number, r: number): XZ[] => ([[x1 - r, z1 - r, 0], [x0 + r, z1 - r, 1], [x0 + r, z0 + r, 2], [x1 - r, z0 + r, 3]] as const).flatMap(([x, z, q]) => Array.from({ length: 5 }, (_, i): XZ => { const a = (q + i / 4) * Math.PI / 2; return [x + Math.cos(a) * r, z + Math.sin(a) * r]; }));
+/** The yard of Jahn School as it is since 2022, after the photo from the air of 2025: a pitch of turf, a red and blue court beside it, blue rubber round the climbing frames at the corner, a black
+ *  fence along Wolcott and Fletcher. The court has no baskets here: those belong to the data of the courts. */
+const JAHN = { turf: soft(-2135.3, -2142.4, -2113.8, -2114.3, 2.2), court: rect(-2135, -2162.8, -2112.4, -2147.3), play: [[-2136, -2109.6], [-2126.4, -2109.6], [-2120.5, -2105.6], [-2112.2, -2105], [-2111.6, -2092], [-2126.5, -2091.4], [-2130.4, -2099], [-2135, -2105]] as XZ[] };
+const arc = (x: number, z: number, r: number, s: 1 | -1): XZ[] => Array.from({ length: 13 }, (_, i) => { const a = (i / 12 - 0.5) * Math.PI; return [x + s * Math.cos(a) * r, z + Math.sin(a) * r]; });
 function jahnYard(k: Kit) {
   playground(k.at(-2123, -2100.6), { size: 2, seed: 4, w: 16, d: 10.6, ground: false }); ironFence(k, [[-2112.6, -2090.6], [-2136.2, -2090.2], [-2137.4, -2165.6], [-2113.5, -2166.2]], { h: 1.6, gates: [[-2136.6, -2121], [-2137.2, -2152], [-2116, -2090.5]], gap: 3 });
+  const x = -2124.6, z = -2128.4; chalk(k, rect(-2134.4, -2140.2, -2114.8, -2116.6)); chalk(k, [[-2134.4, z], [-2114.8, z]], false); chalk(k, oval(x, z, 2.4, 2.4, 0, 20)); for (const [e, s] of [[-2140.2, 1], [-2116.6, -1]] as const) { chalk(k, [[x - 4, e], [x - 4, e + s * 2.8], [x + 4, e + s * 2.8], [x + 4, e]], false); goal(k.at(x, e, -s * Math.PI / 2), 2.4, 1.5); }
+  chalk(k, rect(-2134.6, -2162.4, -2112.8, -2147.7)); chalk(k, [[-2123.7, -2162.4], [-2123.7, -2147.7]], false); chalk(k, oval(-2123.7, -2155, 1.8, 1.8, 0, 18)); chalk(k, arc(-2134.4, -2155, 6.6, 1), false); chalk(k, arc(-2113, -2155, 6.6, -1), false);
 }
 /** The dog park along Wellington Avenue: a low fence with a gate at both ends, wood chips, a bench, a green bin. The tennis courts north of it have their own ways in. */
 const DOGS: XZ[] = [[-2535.2, -1789.8], [-2534.9, -1779.4], [-2494.2, -1780.2], [-2494.4, -1790]];
@@ -78,5 +87,6 @@ export function parks(g: Game) {
   group(g, 'nc-hamlinpool', POOL.x, POOL.z, 200, pool); group(g, 'nc-hamlinyard', -2445, -1930, 200, yard); group(g, 'nc-hamlinrests', -2440, -1880, 170, rests); group(g, 'nc-hamlinsign', -2533, -1885, 130, signs);
   group(g, 'nc-hamlindogs', -2514, -1785, 150, dogs); group(g, 'nc-bellyard', -3050, -3347, 170, bellYard); group(g, 'nc-bellgarden', -2993.5, -3280, 150, garden);
   W.clearing([[-3065, -3360], [-3039, -3360], [-3039, -3336], [-3065, -3336]], { cars: false }); repave(g, DOGS, { [C.LAWN]: C.DIRT, [C.GRASS]: C.DIRT }, true);
+  lay(g, JAHN.turf, TURF, C.PITCH); lay(g, JAHN.play, BLUE); lay(g, JAHN.court, RED, C.PAVED); lay(g, arc(-2135, -2155, 7, 1), BLUE, C.PAVED); lay(g, arc(-2112.4, -2155, 7, -1), BLUE, C.PAVED); W.clearing(rect(-2136, -2164, -2111.6, -2091), { trees: false, furniture: false, cars: false, plants: true });
   group(g, 'nc-wood', -2766, -1634, 160, wood); group(g, 'nc-filbert', -2077, -3722, 150, filbert); group(g, 'nc-jahnyard', -2124, -2120, 170, jahnYard);
 }

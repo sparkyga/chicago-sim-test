@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { PALETTE } from '../world/classes';
+import { C, PALETTE } from '../world/classes';
 import { signs } from './signs';
 import { G, YEAR } from './leaves';
 import { DRIFT_LIFT, DRIFT_V, FAR_SNOW, TURF, TURF_GLSL } from './turf';
@@ -19,6 +19,8 @@ export const U = {
   uNight: { value: 0 },
   /** Share of windows with a light on. */
   uLitP: { value: 0.4 },
+  /** The hour of the day in Chicago with its part, 0 to 24: when a shop is open. */
+  uHour: { value: 12 },
   uWet: { value: 0 },
   uSnow: { value: 0 },
   /** Whether people have hung up wreaths and lights on their houses. -1 as long as nobody knows what day it is. The lights in the gardens have `uFest`, see leaves.ts. */
@@ -194,12 +196,13 @@ export function groundMaterial() {
     vHead: 'attribute float cls;\nflat varying float vCls;',
     vBegin: 'vCls = cls;',
     fHead: `flat varying float vCls;\nuniform vec3 uPal[49];\n${GROUND}\n${TURF_GLSL}`,
-    color: `int k = int(vCls + 0.5);
+    color: `int k = int(vCls + 0.5); bool rug = k == ${C.TURF}; if (rug) k = ${C.PITCH}; // artificial turf: a pitch for snow, rain and light, with a green of its own that no season changes
       if (uPast.z > 0.0) k = before(k, w);
       vec3 c = uPal[k];
       float hold = 1.0;
       ${LOOK}
-      if (n.y > 0.5) { if (!soft(k)) groundDetail(c, k, w, px, hold); turf(c, k, w, px, lies, wide, nA, nB, nF); }
+      if (rug && k == ${C.PITCH}) c = vec3(0.072, 0.180, 0.074) * (0.93 + 0.14 * nB.b + 0.26 * (1.0 - smoothstep(0.012, 0.06, px)) * (nF.a - 0.5));
+      else if (n.y > 0.5) { if (!soft(k)) groundDetail(c, k, w, px, hold); turf(c, k, w, px, lies, wide, nA, nB, nF); }
       else if (k == 24) { // the bank of a pond: earth and roots, stones, and green that creeps down
         vec4 q = noise4(vec2(w.x + w.y, vWP.y * 1.7), 3.1), r = noise4(vec2((w.x - w.y) * 0.8, vWP.y), 1.3);
         c = SOIL * (0.75 + 0.9 * q.b) * (0.8 + 0.5 * r.b);
@@ -216,7 +219,7 @@ export function groundMaterial() {
         c *= 1.0 - 0.45 * pool * uWet;
       }
       diffuseColor.rgb = groundSnow(c, k, n, w, px, lies, wide, nA, nB, nF, hold, bump);`,
-    glow: 'totalEmissiveRadiance += lampLight(diffuseColor.rgb, w, max(vWP.y - 9.0, 0.0)) + shine + diffuseColor.rgb * SHOP * (shop * uNight * clamp(uLitP * 2.0, 0.2, 1.0) * (1.0 - gDry) * 0.85);',
+    glow: 'totalEmissiveRadiance += lampLight(diffuseColor.rgb, w, max(vWP.y - 9.0, 0.0)) + shine + diffuseColor.rgb * SHOP * (shop * uNight * clamp(uLitP * 2.0, 0.2, 1.0) * (1.0 - gDry) * 0.98);',
   });
 }
 
@@ -500,18 +503,24 @@ float handS(vec2 p) {
   return min(d, lineS(p, vec2(0.14, -0.26), vec2(0.3, -0.02), 0.047));
 }`;
 
+/** The two edges of a wire (build/alleys.ts) lie on one line until they are drawn apart here, across to the eye: never thinner than part of a pixel, or it would break into dots, and gone where nobody would see it. */
+const WIRED = `{ float e = pcol.a * 255.0; if (e > 16.5 && e < 18.5) {
+  vec3 q = (modelMatrix * vec4(transformed, 1.0)).xyz - cameraPosition, s = cross(normal, q); float d = length(q), r = max(length(normal) * 0.04, d * uPx * 0.36) * (1.0 - smoothstep(210.0, 330.0, d));
+  transformed += s / max(length(s), 1e-5) * (e > 17.5 ? r : -r); } }`;
+
 /** Street furniture, rails and railings: vertex colours, with lights keyed by alpha. Snow settles on it, but not on a figure, which bends: in first person one would look at arms covered in snow. */
 export function propMaterial(double = false, bend?: Bending, /** For what stands on the roofs of the map: it comes down with them, see LOWER. */ mapped = false) {
   return lambert({
     name: `${double ? 'prop2' : 'prop'}${bend ? `-${bend.name}` : ''}`,
-    ...bent(bend), uniforms: { ...bend?.uniforms, uMapped: { value: mapped ? 1 : 0 } },
-    vHead: `${bend?.head ?? ''}\nattribute vec4 pcol;\nuniform vec4 uPast;\nuniform float uMapped;\nvarying vec4 vCol;\nvarying vec3 vOP;\nvarying vec3 vON;`,
-    vBegin: `${bend ? 'transformed = pv;\n' : ''}vCol = pcol;\nvOP = position;\nvON = normal;\nif (uMapped > 0.5) { ${LOWER} }`,
+    ...bent(bend), uniforms: { ...bend?.uniforms, uMapped: { value: mapped ? 1 : 0 }, uPx: G.uPx },
+    vHead: `${bend?.head ?? ''}\nattribute vec4 pcol;\nuniform vec4 uPast;\nuniform float uMapped, uPx, uSnow;\nvarying vec4 vCol;\nvarying vec3 vOP;\nvarying vec3 vON;`,
+    vBegin: `${bend ? 'transformed = pv;\n' : ''}vCol = pcol;\nvOP = position;\nvON = normal;\nif (uMapped > 0.5) { ${LOWER} ${WIRED} if (abs(pcol.a * 255.0 - 19.0) < 0.5 && uSnow > 0.12) transformed *= 0.0; }`,
     fHead: `varying vec4 vCol;\nvarying vec3 vOP;\nvarying vec3 vON;\nuniform float uLeaf, uStill;\nuniform vec3 uLeafTint;\nuniform vec4 uWalk;\n${SURFACE}${WALKER}`,
     color: `int k = int(vCol.a * 255.0 + 0.5);
       float hold = ${bend ? '0.0' : '0.9'};
       vec3 c = pow(vCol.rgb, vec3(2.2));
       if (k == 1) glow = LAMP * 3.0 * uNight;
+      else if (k == 7) hold = 0.3; // on the roadway, where tires keep the snow off
       else if (k == 14) { // lamps of a traffic light: red is the program of the light, green which lamp. The same rule as light() in landmarks/street/net.ts
         int b = int(vCol.r * 255.0 + 0.5), i = b & 7, l = int(vCol.g * 255.0 + 0.5);
         float g = i < 2 ? 25.0 : i < 5 ? 15.0 : i == 5 ? 33.0 : 17.0, t = mod(uTime - float(b >> 3) * 1.875 - (i == 1 ? 30.0 : i == 3 ? 20.0 : i == 4 ? 40.0 : i == 6 ? 38.0 : 0.0), 60.0);

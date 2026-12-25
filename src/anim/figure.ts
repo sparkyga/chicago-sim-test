@@ -45,9 +45,9 @@ export class Figure {
     return o;
   }
 
-  /** Put on other clothes. */
-  dress(look: Look) {
-    const { geometry, print } = dress(look), { around } = this;
+  /** Put on other clothes; `cold` puts a jacket over short sleeves. */
+  dress(look: Look, cold = false) {
+    const { geometry, print } = dress(look, cold), { around } = this;
     this.skin.geometry.dispose(); this.skin.geometry = geometry; geometry.boundingSphere = around;
     if (this.print) { this.print.removeFromParent(); this.print.geometry.dispose(); (this.print.material as THREE.Material).dispose(); this.print = null; }
     if (print) { print.geometry.boundingSphere = around; this.print = this.mesh(print.geometry, decalMaterial(print.map, 0, false, this.how)); }

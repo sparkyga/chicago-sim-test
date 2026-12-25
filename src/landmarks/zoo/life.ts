@@ -116,6 +116,8 @@ export function salute(h: Hello, k: number, t: number, kind: string): Partial<Be
 const NOBONES = null as never;
 export const LONG: Partial<Record<Hello, number>> = { roar: 5.4, howl: 3.8, beat: 3.2, bow: 3.6, rear: 3.4, spread: 3.4, hop: 1.7 };
 
+/** Who sleeps flat on its side, and who curled up, as shares of their sleep. The others lie on their belly. */
+export const REST: Record<string, [side: number, curl: number]> = { lion: [0.55, 0], dog: [0.3, 0.45], wolf: [0.2, 0.55], polar: [0.35, 0.1], bear: [0.3, 0.3], otter: [0.1, 0.5], beaver: [0, 0.5], pig: [0.7, 0], pony: [0.25, 0], zebra: [0.15, 0], grevy: [0.15, 0], cow: [0.08, 0], goat: [0.05, 0.35], deer: [0, 0.25] };
 /** One animal going about its day. */
 export class Animal {
   /** The body, moved by its own rules: see src/anim. */
@@ -158,14 +160,15 @@ export class Animal {
   }
 
   get x() { return this.beast.x; } get z() { return this.beast.z; } get y() { return this.beast.y; }
-  get asleep() { return this.act === 'sleep'; }
+  get asleep() { return this.act === 'sleep' || this.act === 'side' || this.act === 'curl'; }
+  /** How it sleeps this time, on the side it prefers. */ private bed(): Act { const [flat, ring] = REST[this.kind] ?? [0, 0], r = Math.random(); return r < flat ? 'side' : r < flat + ring ? 'curl' : 'sleep'; }
 
   /** Height of its feet: on the ground, or hanging in the water where that is deeper. */
   private foot(x: number, z: number) { const g = this.yard.ground(x, z), w = this.h.float === undefined ? null : this.yard.water(x, z); return (w === null ? g : Math.max(g, w - this.h.float! * this.size)) + (this.h.lift ?? 0) * this.size; }
 
   private pick(act: Act, seconds: number) { this.act = act; this.left = seconds; this.pose(); }
   /** What its body does for that at the moment. */
-  private pose() { if (this.rig instanceof Quad) this.want = stance(this.h.way, this.act, this.body.bones as Skeleton, this.t, this.rig.m.sits); }
+  private pose() { if (this.rig instanceof Quad) this.want = stance(this.h.way, this.act, this.body.bones as Skeleton, this.t, this.rig.m.sits, this.side as 1 | -1); }
   private odd = false;
   /** Where the middle between hips and shoulders is. */
   private mid(): [number, number, number] { const b = this.beast, m = this.body.mid * this.size; return [b.x + Math.cos(b.a) * m, b.y, b.z - Math.sin(b.a) * m]; }
@@ -177,8 +180,8 @@ export class Animal {
   /** Decide what to do next. */
   private next(e: Env) {
     const { h, yard: Y } = this, d = Math.hypot(e.x - this.x, e.z - this.z);
-    if (e.night && !h.owl) { this.pick('sleep', 30 + Math.random() * 60); return; }
-    if (this.act === 'sleep' && !e.night && !h.acts.some(([a]) => a === 'sleep')) this.pick('stand', 1);
+    if (e.night && !h.owl) { this.pick(this.asleep && Math.random() < 0.7 ? this.act : this.bed(), 30 + Math.random() * 60); return; }
+    if (this.asleep && !e.night && !h.acts.some(([a]) => a === 'sleep')) this.pick('stand', 1);
     const room = h.r * this.size, tight = h.roam > 0 && Y.folk.some((o) => o !== this && !o.away && Math.hypot(o.x - this.x, o.z - this.z) < room + o.h.r * o.size + 0.1);
     if (tight || Math.random() < h.roam) {
       const visit = h.bold && e.still > 2 && d < 45 && Math.random() < h.bold;
@@ -194,7 +197,7 @@ export class Animal {
     let sum = 0;
     for (const a of h.acts) sum += a[1];
     let n = Math.random() * sum;
-    for (const [a, w, lo, hi] of h.acts) if ((n -= w) <= 0) { this.pick(a, lo + Math.random() * (hi - lo)); return; }
+    for (const [a, w, lo, hi] of h.acts) if ((n -= w) <= 0) { this.pick(a === 'lie' && Math.random() < 0.6 * (REST[this.kind]?.[0] ?? 0) ? 'side' : a, lo + Math.random() * (hi - lo)); return; }
   }
 
   /** The place in the yard closest to the visitor. */
@@ -204,11 +207,14 @@ export class Animal {
     return best;
   }
 
-  /** Answer someone who says hello. A sleeper only lifts its head. */
+  /** Asleep for the night, and not only having a nap. */
+  sound(e: Env) { return this.asleep && e.night && !this.h.owl; }
+  /** Answer someone who says hello. Whoever sleeps at night only lifts its head; whoever naps by day wakes up, stays lying for a while, and answers. */
   greet(e: Env, mute = false) {
     if (this.hello >= 0) return;
     this.hello = 0;
     this.goal = null;
+    if (this.asleep && !this.sound(e)) this.pick(this.h.way === 'seal' ? 'haul' : this.rig instanceof Quad ? 'lie' : 'stand', 8 + Math.random() * 8);
     if (!this.asleep) this.left = Math.max(this.left, 5);
     if (!mute) VOICES[this.h.voice](Math.min(1, e.near(this.x, this.z, this.h.range) * 1.25 + 0.12) * (this.asleep ? 0.3 : 1));
   }
@@ -270,8 +276,8 @@ export class Animal {
 
   private walk(dt: number, e: Env) {
     const { h, beast: b, yard: Y } = this, room = h.r * this.size;
-    if (e.night && !h.owl && this.act !== 'sleep' && this.hello < 0 && !this.goal && this.left > 6) this.left = Math.random() * 6;
-    if (!this.goal && (this.left -= dt) <= 0) { if (this.act === 'sleep' && !e.night) this.pick('stand', 1.5); else this.next(e); }
+    if (e.night && !h.owl && !this.asleep && this.hello < 0 && !this.goal && this.left > 6) this.left = Math.random() * 6;
+    if (!this.goal && (this.left -= dt) <= 0) { if (this.asleep && !e.night) this.pick('stand', 1.5); else this.next(e); }
     if (h.shy && (this.fright -= dt) < 0.2 && !e.night) {
       const ex = b.x - e.x, ez = b.z - e.z, d = Math.hypot(ex, ez) || 1;
       if (d < h.shy && Math.abs(e.y - b.y) < 1.5) for (let i = 0, a = Math.atan2(ez, ex); i < 7; i++) { // away from the feet, or as near to that as the fence allows

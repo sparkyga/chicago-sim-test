@@ -59,7 +59,9 @@ All other buildings are dressed by rule, and a module that puts something on one
 HUNG=1 node tests/sim/run.mjs houses && .venv/bin/python -I pipeline/build_houses.py
 ```
 
-- Words on houses come from one picture, `src/render/signs.ts`: 24 rows of names, words and digits. The numbers in the shader (`letters`, `word`, `digits`) count its cells. All names are made up.
+- Words on houses come from one picture, `src/render/signs.ts`: 32 rows of names, words and digits, the names in a dozen letterings. The numbers in the shader (`letters`, `word`, `digits`) count its cells. All names are made up. The picture is as high as some phones allow, so there is no room for more rows.
+- `src/world/build/shops.ts` decides for every shop along a front what kind of front it has (`FRONT`: painted wood, tile, metal, bricked up, dark paint, new, a door that rolls up; by the year of the house and by street), what it sells, its name, whether it stands empty, what hangs over it, and at which end the door to the flats is. `facades.ts` draws one piece of wall for each and builds awnings, slabs, lamps and signs. The shader has the measures of each kind in `GLASS` and `PANES`, and in `HOURS` when each trade opens and closes (`uHour`). A house with things made by hand on it (`made`, or in `hung.ts`) keeps the front it always had, `FRONT.MADE`. The door of the shop stays where `shopDoors` in `look.ts` says.
+- The names of today (`landmarks/hoods/today.ts`) hang in front of those walls. `src/world/build/boards.ts` tells the rules where, so that no awning covers a name, no shop with one stands empty and the window shows what the name says. Run `python3 -I pipeline/boards.py` after every change of `today.ts`; the suite `book` notices when somebody forgot.
 - `Chunk.doors` lists every front door, of shops too, with four numbers each: x and z in chunk metres, the angle out, and how far one walks straight on. The gardens (`yards.ts`) keep clear of them, and begin before the porches, whose floors `buildProps` gives as `pads`.
 - `STOOP`, porches and walks look for the sidewalk in the ground classes of the chunk. Where there is no room, the door is at the level of the sidewalk.
 - The shader for walls comes in two programs: one for homes, garages, roofs and trim, and with `BIG` one for buildings with shops and for the big ones. Long programs take some computers seconds to get ready, so keep them short: draw brick, stone or a line of letters once and decide before that where it goes, read soft noise from `nz`, and put a new feature into the program that needs it. `world.warm` has them made while the map loads.
@@ -87,7 +89,7 @@ The outlines are from 2015 and the heights from April 2017. `pipeline/today.json
 
 ## The book of single buildings
 
-`src/world/book/` says what photographs show of a building that the rules cannot know: how many storeys, which brick, which windows, how the roof ends. One page is one line, one file is one part of the city:
+`src/world/book/` says what photographs show of a building that the rules cannot know: how many storeys, which brick, which windows, how the roof ends. One page is one line, one file is one part of the city, and `shelf.ts` lists the files:
 
 ```ts
 { at: [-2613, -2826], what: 'Audubon Elementary School, 3500 N Hoyne, 1893', kind: 'civic', is: 'school', floors: 3, base: 1.5, high: 17.4, wall: 0x8c4a3a, round: true, win: 'class', top: 'metal', metal: 'green', edge: 'frieze', marks: ['belt', 'rough'] },
@@ -105,8 +107,36 @@ The outlines are from 2015 and the heights from April 2017. `pipeline/today.json
 - What a page says in `what` is for readers of the code. The build leaves it out (`vite.config.ts`).
 - What the county knows of a home (walls, year, flats, cellar, closed back porch, garage) comes from its open records: `pipeline/homes.py` fetches them into `pipeline/homes.json`, `build_houses.py` puts them into `houses.bin` (`year`, `home`), `lookOf` reads them.
 - Homes without a page follow their decade: `SHARES` in `look.ts` says how many of a hundred have which windows, bays, porches and roof edges, `pipeline/colors.json` which colours, both counted on the pages of the book. `build_houses.py` picks colour and lots so that houses side by side differ, except rows of one build. A new page keeps what its house had before anybody knew the records: run `build_houses.py` after adding pages.
+- The workers fetch a file when they build a block or a far tile that it has pages for (`shelf.ts`). The build reads out of the text where that is.
 - The suite `book` checks that every page finds its house and that its storeys have a height people can live with.
 - A page gets what it asks for as far as there is room: `base` as high as steps fit before the sidewalk, `bay` also under a pitched roof, where it ends at the eave (not on a house with one floor). `flat: true` needs no `high`. `head: 'none'` is a plain row of bricks over the windows, `head: 'fifties'` the front of that time with glass blocks over the door. `sells: 'hair'` says what the shop sells, or the first of several: its sign and what stands in the window (the names are in `TRADES`, `src/world/book/index.ts`).
+
+## What comes when somebody is near
+
+The page does not load the whole program at the start. A file that only matters at one place is fetched before the first block of the map is built that it touches, so clearings, floors, doors and drawings are there from the first moment. In `npm start` and in the tests everything is there from the start; only the build (`npm run build`) fetches piece by piece. Three ways, all with `part(() => import('./file'), (m) => …)` from `src/core/part.ts`:
+
+- **Modules that register late**: the neighborhoods (`HOODS` in `src/landmarks/hoods.ts`) and the outsides (`OUTSIDE` in `src/landmarks/exteriors.ts`). A new one is one line in the list. They may ask things of the map and add groups, nothing else: no quests, people, pins or meshes in the scene. What shows from beyond the blocks, such as a `Standins`, goes into a part of its own, which is then loaded before the start. After a change:
+
+```bash
+NEAR=1 node tests/sim/run.mjs near
+```
+
+  It writes `src/landmarks/near.json`: the blocks each part touches, and its `lowerFar` and `lamps`, which count from the start. A part that has changed since then is loaded before the start; the build names it. That is never wrong, only heavier.
+- **Drawings of a group**: `const { biograph } = later(() => import('./exteriors/biograph'))` in place of the import, then `group(g, id, x, z, r, biograph)` as always. `X.by((m) => m.pylons(1, 2))` is for drawings that have to be told something first.
+- **Drawings of a site**: `files: [HOUSE]` in `g.sites.add({ … })`, and `HOUSE.it!.house(g)` in its `build`. Anywhere else `HOUSE.it` may be null: ask first, and call `HOUSE.come()` if it is wanted early.
+
+`SIM_LATE=1 node tests/sim/run.mjs …` runs any suite with parts that come late. To see the real thing: `npm run build && npx vite preview`, then the browser suites with its `URL`. A part is fetched first, with everything it needs, and only then run (`src/core/part.ts`): some browsers remember a failed `import()` for as long as the page is open, and many parts share files. One that does not arrive is asked for again and again while the block waits. It is given up, and the block built with houses by the rules, when a newer version has gone online and the files of this one are gone, or when it keeps failing although the server answers: after about 12 seconds of errors, or 45 without any answer. Then the game asks once whether to load the page again. `node tests/browser/late.cjs` builds the game and plays all of that on a server of its own, in about four minutes; it also fails when more than 4.2 MB of program come before the start.
+
+### A new part of the city
+
+Its pages go into `src/world/book/<part>.ts`, what is built by hand into `src/landmarks/hoods/<part>.ts` (and `<part>-*.ts` beside it). Two lines make them known, one in `PARTS` in `src/world/book/shelf.ts`, one in `HOODS` in `src/landmarks/hoods.ts`:
+
+```ts
+  diversey: part(() => import('./diversey'), (m) => m.diversey),
+  diversey: part(() => import('./hoods/diversey'), (m) => m.diversey),
+```
+
+If two pages are about one building, the part that stands first in `shelf.ts` counts. Then `NEAR=1 node tests/sim/run.mjs near` (10 seconds), also after every merge that touches `src/landmarks/hoods` or `src/landmarks/exteriors`. Pages alone need nothing.
 
 ## A module
 
@@ -554,6 +584,10 @@ The suites `border` (what stands there, who gets past), `over-land`, `over-gates
 - Fences come from two places. `public/data/fences.bin` (`pipeline/build_fences.py`) has those of the map, about a third, and by rule those around school yards, playgrounds, dog parks, ball courts, parking lots along sidewalks, empty lots, railroads, yards of industry, gas stations and small parks, with a gate wherever a way crosses. `yards.ts` makes those of the houses: what share of the front gardens has one says `FENCED`, by neighborhood. The kinds are in `src/world/build/fences.ts`; each is a flat sheet that the shader in `src/render/yard.ts` cuts out, two triangles for three metres.
 - A fence built by hand counts first. `node tests/tools/hands.mjs` (90 seconds) looks where all of them stand and writes `pipeline/hands.json`, then `build_fences.py` (half a minute) leaves those places alone. Until that has run, a ring with `clearing(ring, { plants: true })` keeps the others out. `build_fences.py --look out.png X Z R` draws a map of what stands where, pink is built by hand.
 - Nobody gets locked in: `build_fences.py` floods the city from the streets and opens a gate where a fence has closed a place, and `raise` in `yards.ts` does the same for every block together with the fences of the houses. A gate is 1.5 m wide and stands open. What is no higher than 2.4 m one can also climb.
+- The wooden poles of the alleys stand in `public/data/alleys.bin` (`pipeline/build_alleys.py`, `--look out.png X Z R` draws a map): one row along every alley, 34 m apart, not before garages, doors, drives and paths, not beside the L, in parks or between new houses. In the game a pole is a piece of street furniture, so `clearing` takes it away, but the wires of its neighbors would then end in the air: after building something in an alley run `node tests/tools/poles.mjs`, which finds the poles that stand in something, then `build_alleys.py` again, until it finds nothing new. `src/world/build/alleys.ts` draws poles, wires and what hangs at garages; `world.lines` knows all poles and wires, for birds and whoever else asks.
+- The index of the street furniture of a block has five parts: only for afar, always, only from close by, tiny things (`Layers` in `alleys.ts`), and words, which a phone never draws (`Worded` in `street.ts`). What nobody sees from 200 m, or on a phone from 45 m, belongs into `near`; what is smaller still, or behind the houses, into `tiny`, which a phone draws only a few steps from the block.
+- What stands along the streets by rule is in `public/data/street.bin` (`pipeline/build_street.py`, `--look out.png X Z R` draws a map), and `src/world/build/street.ts` draws it: pay boxes, signs on poles, baskets, planters, newspaper boxes, boards before cafes, speed humps, the curbs with posts beside bikeways that are kept apart, green bars at their crossings. All of it is street furniture, so `clearing` takes it away. After something was built by hand beside a street: `node tests/tools/things.mjs`, then `build_street.py`, until the first finds nothing new.
+- Two codes of `propMaterial` come from there: 7 for what lies on the roadway, where the snow does not stay, and 19 for what is carried inside when it snows.
 - Yards, small plants and the blanket of snow come to a block when the player gets within 300 m of it (190 on phones), snow within 200 m and only when it lies. `chunk.has` says what is there (`WANT` in `src/world/build/grow.ts`). `world.isReady` waits for them close by.
 - Trees: `g.world.grove.kinds(key)` has the species of the trees of a block (`T` in `src/render/species.ts`), `tones(key)` a number of each tree's own; both come from the place and the measures of the tree and are the same for its distant stand-in. `boughs(kind, tone, n)` gives places on its limbs for lights or birds. Leaves, blossoms, fall colours and bare weeks of every tree and herb are rows of one table in `species.ts`: a date and what it looks like then.
 - Snow lies as a blanket over soft ground: `g.world.snow(x, z)` is how deep one stands in it. What you build flat on a lawn, such as a lane or a mat, gets buried: `clearing(ring, { trees: false, furniture: false, cars: false, swept: true })` keeps the blanket off a convex ring, `plants: true` instead of `swept` keeps yards and small plants off any ring. `U.uSnow` says how much is covered, `U.uDeep` how deep it is in metres, `U.uIce` how far the shore is frozen.

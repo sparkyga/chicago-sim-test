@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { DISPLAY, paint } from '../../game/art';
-import { bodies, BODY as LOOKUP, bodyUniform, CABINS, CODE, HUB_Y } from '../../render/bodies';
+import { bodies, BODY as LOOKUP, bodyUniform, CABINS, CODE, LAMPS, WINTER } from '../../render/bodies';
 import { cabin, CABIN_V, COACH, crew } from '../../render/cabin';
 import { contactMaterial, quad } from '../../render/contact';
 import { lambert, U } from '../../render/materials';
@@ -8,9 +8,11 @@ import { coarse } from '../../render/people';
 import { Shape } from '../../world/build/shape';
 import { BUS, CYCLE, TAXI, type Car } from './traffic';
 import type { Net } from './net';
+import { Beacons } from './beacons';
+import { AMBER_A, AMBER_B, BLUE_A, CABS, GREEN, JOBS, RED_B, RIG, rigGeometry, rigUniform, WORDS, words } from './rigs';
 
 /** Alpha codes of the vertex colours in this file. */
-const { PAINT, HEAD, TAIL, LEFT: BLINK_L, RIGHT: BLINK_R, GLASS, SIGN } = CODE, ROUTE = 8, TOP = 10, LOW = 11, SKIN = 12, INSIDE = 13;
+const { PAINT, CAP, HEAD, TAIL, LEFT: BLINK_L, RIGHT: BLINK_R, GLASS, SIGN, SLAB } = CODE, ROUTE = 8, TOP = 10, LOW = 11, SKIN = 12, INSIDE = 13;
 const TYRE = 0x2b2b2d, DARK = 0x1c2429, WHITE = 0xffffff;
 /** Height of a row in the picture of the bus signs, in pixels, and the routes in the order of the rows. */
 const ROW = 72;
@@ -81,7 +83,7 @@ function cycle(): Geo & { limb: number[] } {
 const GLSL = /* glsl */ `
 attribute vec4 at;   // x, y, z, yaw
 attribute vec4 mo;   // pitch, roll, distance rolled, size
-attribute vec4 kd;   // body and 8 more for a taxi, brake, blinker (2 for both), angle of the front wheels. Bus: that angle, or 10 and how far the doors are open; ... ; row of the sign
+attribute vec4 kd;   // body and 16 more for a taxi, brake, blinker (2 for both), angle of the front wheels. Bus: that angle, or 10 and how far the doors are open; ... ; row of the sign
 attribute vec3 tint;
 varying vec4 vCol;
 varying vec3 vTint;
@@ -101,13 +103,22 @@ void stand() {
 }
 `;
 const OWN = 'attribute vec4 pcol;\nattribute float wh;\nvec3 cp, cn;\n';
-const HEADER: Record<string, string> = { car: LOOKUP, bus: OWN, cycle: OWN };
+const HEADER: Record<string, string> = { car: LOOKUP, bus: OWN, cycle: OWN, job: RIG };
 const BODY: Record<string, string> = {
   car: `void body() {
       int k = int(kd.x + 0.5);
-      part(k & 7);
-      if (wh != 0.0 && position.y < 0.5) { turnXY(vec2(hub, ${HUB_Y}), -mo.z / ${HUB_Y}); if (abs(wh) < 5.0) steer(vec2(hub, wh), kd.w); }
-      if (abs(pcol.a - ${SIGN}.0) < 0.5 && k < 8) cp = vec3(0.0, 1.0, 0.0);
+      part(k & 15);
+      if (wh != 0.0 && position.y < 0.5) { turnXY(vec2(hub, hubY), -mo.z / hubY); if (abs(wh) < 5.0) steer(vec2(hub, wh), kd.w); }
+      if (abs(pcol.a - ${SIGN}.0) < 0.5 && k < 16) cp = vec3(0.0, 1.0, 0.0);
+      #ifdef CASTS
+        cp.xz *= vec2(0.965, 0.94); // what throws the shadow is a hand smaller, or its own back would have stripes
+      #endif
+      stand();
+    }`,
+  job: `void body() {
+      part(int(kd.x + 0.02)); float packs = fract(kd.x + 0.02) * 1.25;
+      if (wh > 20.0) turnXY(vec2(-3.3, 2.28), -0.95 * packs); // the blade in the mouth of the garbage truck
+      else if (wh != 0.0) { turnXY(vec2(hub, hubY), -mo.z / hubY); if (abs(wh) < 5.0) steer(vec2(hub, wh), kd.w); }
       stand();
     }`,
   bus: `attribute vec2 suv; varying vec2 vS;
@@ -135,39 +146,44 @@ const BODY: Record<string, string> = {
 /** Bodies without a back seat: pickup and delivery van. */
 const ALONE = new Set([3, 5]);
 
-function material(name: 'car' | 'bus' | 'cycle', signs?: THREE.Texture) {
-  const inside = name !== 'cycle';
+function material(name: 'car' | 'bus' | 'cycle' | 'job', signs?: THREE.Texture) {
+  const inside = name !== 'cycle', look = name === 'car' || name === 'job';
   const m = lambert({
     name: `street-${name}`,
     vHead: `${HEADER[name]}${GLSL}${BODY[name]}${inside ? CABIN_V : ''}`,
     vNormal: `body();${inside ? ' vIn = raw; vEye = homeward(cameraPosition, at, mo.x, mo.y, mo.w); vWho = who;' : ''}\nvec3 objectNormal = cn;`,
     vBegin: 'transformed = cp;\nvCol = pcol; vTint = tint; vKd = kd;',
-    uniforms: { ...(signs ? { uSigns: { value: signs } } : {}), ...(name === 'car' ? { uBody: bodyUniform } : {}) },
-    fHead: `varying vec4 vCol;\nvarying vec3 vTint;\nflat varying vec4 vKd;\n${signs ? 'uniform sampler2D uSigns;\nvarying vec2 vS;' : ''}${name === 'cycle' ? 'uniform float uNone;' : ''}${inside ? cabin(CABINS) : ''}${name === 'bus' ? COACH : ''}`,
-    color: `int k = int(vCol.a${name === 'car' ? '' : ' * 255.0'} + 0.5);
+    uniforms: { ...(signs ? { uSigns: { value: signs } } : {}), ...(name === 'car' ? { uBody: bodyUniform } : name === 'job' ? { uRigs: rigUniform } : {}) },
+    fHead: `varying vec4 vCol;\nvarying vec3 vTint;\nflat varying vec4 vKd;\n${signs ? 'uniform sampler2D uSigns;\nvarying vec2 vS;' : ''}${name === 'cycle' ? 'uniform float uNone;' : ''}${inside ? `uniform float uGreen;${WINTER}${cabin(name === 'job' ? CABS : CABINS)}` : ''}${name === 'bus' ? COACH : ''}`,
+    color: `int k = int(vCol.a${look ? '' : ' * 255.0'} + 0.5);
       vec3 c = pow(vCol.rgb, vec3(2.2));
       float blink = step(0.5, fract(uTime * 1.35));
-      if (k == ${PAINT}) { c *= vTint; float f = 0.05 + 0.7 * pow(1.0 - max(dot(n, V), 0.0), 4.0); glow = skyAt(reflect(-V, n)) * f * 0.55; }
-      else if (k == ${GLASS}) { float f = 0.05 + 0.6 * pow(1.0 - max(dot(n, V), 0.0), 4.0); glow = skyAt(reflect(-V, n)) * f; ${name === 'car' ? 'int b = int(vKd.x + 0.5); vec4 q = cabin(b % 8, distance(vWP, cameraPosition));' : name === 'bus' ? 'vec4 q = coach(distance(vWP, cameraPosition));' : 'vec4 q = vec4(0.0);'} c *= 1.0 - q.a; glow += q.rgb * q.a * (1.0 - f) * vec3(0.86, 0.9, 0.88); }
+      if (k == ${PAINT} || k == ${CAP}) { c *= vTint; float f = 0.05 + 0.7 * pow(1.0 - max(dot(n, V), 0.0), 4.0); glow = skyAt(reflect(-V, n)) * f * 0.55; }
+      else if (k == ${SLAB}) glow = skyAt(reflect(-V, n)) * (0.05 + 0.6 * pow(1.0 - max(dot(n, V), 0.0), 4.0));
+      else if (k == ${GLASS}) { float f = 0.05 + 0.6 * pow(1.0 - max(dot(n, V), 0.0), 4.0); glow = skyAt(reflect(-V, n)) * f; ${look ? `int b = int(vKd.x + ${name === 'job' ? '0.02' : '0.5'}); vec4 q = cabin(b % 16, distance(vWP, cameraPosition));` : name === 'bus' ? 'vec4 q = coach(distance(vWP, cameraPosition));' : 'vec4 q = vec4(0.0);'} c *= 1.0 - q.a; glow += q.rgb * q.a * (1.0 - f) * vec3(0.86, 0.9, 0.88); }
       else if (k == ${HEAD}) glow = vec3(1.0, 0.95, 0.84) * (0.06 + 3.0 * uNight);
-      else if (k == ${TAIL}) glow = c * (0.05 + 1.5 * uNight + 2.4 * vKd.y);
+      else if (k == ${TAIL}) glow = c * (0.05 + 1.5 * uNight + 2.4 * ${name === 'job' ? 'mod(vKd.y, 2.0)' : 'vKd.y'});
       else if (k == ${BLINK_L}) glow = c * 2.6 * step(0.5, max(-vKd.z, vKd.z - 1.0)) * blink;
       else if (k == ${BLINK_R}) glow = c * 2.6 * step(0.5, vKd.z) * blink;
       else if (k == ${SIGN}) glow = c * (0.25 + 1.3 * uNight);
-      ${signs ? `else if (k == ${ROUTE}) { vec3 t = texture2D(uSigns, vec2(vS.x, 1.0 - (vKd.w + 1.0 - vS.y) / ${ROUTES.length}.0)).rgb; c = t * 0.15 + 0.004; glow = t * 1.15; }` : ''}
+      ${name === 'job' ? `else if (k == ${WORDS}) { if (texture2D(uSigns, vS).r < 0.5) discard; }
+      else if (k >= ${BLUE_A} && k <= ${GREEN}) { // lamps that flash: twice in a row on one side, then on the other; amber ones once
+        float u = fract(uTime * (k >= ${AMBER_A} ? 1.1 : 1.6) + ((k - ${BLUE_A}) % 2 == 1 ? 0.5 : 0.0)), on = step(1.5, vKd.y) * (k >= ${AMBER_A} && k <= ${AMBER_B} ? step(u, 0.3) : step(u, 0.14) + step(0.22, u) * step(u, 0.36));
+        if (k == ${RED_B}) c = mix(c, vec3(0.9), on * step(0.5, fract(uTime * 0.8))); glow = c * (0.08 + 5.0 * on); c *= 0.6; }` : ''}
+      ${name === 'bus' ? `else if (k == ${ROUTE}) { vec3 t = texture2D(uSigns, vec2(vS.x, 1.0 - (vKd.w + 1.0 - vS.y) / ${ROUTES.length}.0)).rgb; c = t * 0.15 + 0.004; glow = t * 1.15; }` : ''}
       ${name === 'bus' ? `else if (k == ${INSIDE}) glow = c * (0.25 + 0.9 * uNight);` : ''}
       ${name === 'cycle' ? `else if (k == ${TOP}) c = tintOf(vKd.x); else if (k == ${LOW}) c = vec3(0.045, 0.055, 0.075); else if (k == ${SKIN}) c = tintOf(vKd.w);` : ''}
-      diffuseColor.rgb = weathered(c, n, w, 0.95);`,
+      diffuseColor.rgb = ${inside ? `wintry(c, n, vec4(vIn, abs(vWho.x)), ${name === 'bus' ? `k == ${GLASS} ? -1.0 : step(2.9, vIn.y)` : `k == ${CAP} || k == ${SLAB} ? 1.0 : k == ${GLASS} ? -1.0 : 0.0`}, true, glow)` : 'weathered(c, n, w, 0.95)'};`,
   });
   m.shadowSide = THREE.DoubleSide; // the roof throws the shadow: the underside is too close to the road
   return m;
 }
 
 /** Shadows need the same bending of the shape. */
-function shade(name: 'car' | 'bus' | 'cycle') {
+function shade(name: 'car' | 'bus' | 'cycle' | 'job') {
   const m = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
   m.customProgramCacheKey = () => `street-${name}-depth`;
-  m.onBeforeCompile = (s) => { s.uniforms.uTime = U.uTime; s.uniforms.uBody = bodyUniform; s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nuniform float uTime;\n${HEADER[name]}${GLSL}${BODY[name]}`).replace('#include <begin_vertex>', 'body();\nvec3 transformed = cp;'); };
+  m.onBeforeCompile = (s) => { s.uniforms.uTime = U.uTime; if (name === 'job') s.uniforms.uRigs = rigUniform; else s.uniforms.uBody = bodyUniform; s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n#define CASTS\nuniform float uTime;\n${HEADER[name]}${GLSL}${BODY[name]}`).replace('#include <begin_vertex>', 'body();\nvec3 transformed = cp;'); };
   return m;
 }
 
@@ -190,8 +206,8 @@ class Batch {
   put(c: Car, size: number, body: number, blink: number, last: number) {
     if (this.n >= this.max) return;
     const i = this.n++, A = this.a;
-    A.at.setXYZW(i, c.x, c.y, c.z, c.yaw); A.mo.setXYZW(i, c.pitch, c.roll, c.spin, size); A.kd.setXYZW(i, body, c.brake, blink, last);
-    attend(c); const [seed, also] = crew(c.id, c.kind === TAXI); A.who.setXYZW(i, seed, c.eyes.turn, c.eyes.fore, c.kind !== BUS && ALONE.has(body & 7) ? also & 1 : also);
+    A.at.setXYZW(i, c.x, c.y, c.z, c.yaw); A.mo.setXYZW(i, c.pitch, c.roll, c.spin, size); A.kd.setXYZW(i, body, c.brake + (c.flash ? 2 : 0), blink, last);
+    attend(c); const [seed, also] = crew(c.id, c.kind === TAXI); A.who.setXYZW(i, seed, c.eyes.turn, c.eyes.fore, c.job > 1 || (c.kind !== BUS && ALONE.has(body & 15)) ? also & 1 : also);
     tint.setHex(c.tint, THREE.SRGBColorSpace); A.tint.setXYZ(i, tint.r, tint.g, tint.b);
     this.box.expandByPoint(this.at.set(c.x, c.y, c.z));
   }
@@ -199,6 +215,8 @@ class Batch {
   small = false;
   /** Hand on where all of them are, for the shade under them: `long` and `wide` are half its size. */
   copy(o: Shades, long: number, wide: number) { o.add(this.a.at.array as Float32Array, this.a.mo.array as Float32Array, this.n, long, wide); }
+  /** The same, each with a shade of its own size. */
+  each(o: Shades, half: (i: number) => [number, number]) { const at = this.a.at.array as Float32Array, mo = this.a.mo.array as Float32Array; for (let i = 0; i < this.n; i++) o.add(at.subarray(i * 4), mo.subarray(i * 4), 1, ...half(i)); }
   /** Of those put in, all throw a shadow and the first `seen` are drawn. */
   end(seen = this.n) {
     const g = this.mesh.geometry as THREE.InstancedBufferGeometry;
@@ -248,17 +266,18 @@ class Shades {
   }
   end() { (this.mesh.geometry as THREE.InstancedBufferGeometry).instanceCount = this.n; this.mesh.visible = this.n > 0; if (this.n) for (const [b, s] of this.a) { b.clearUpdateRanges(); b.addUpdateRange(0, this.n * s); b.needsUpdate = true; } }
 }
-/** Draws all vehicles: four meshes, one for the shade under them, and one for the light they throw at night. */
+/** Draws all vehicles: four meshes, a fifth while somebody is there who works in the street, one for the shade under them, and one for the light they throw at night. */
 export class Fleet {
   readonly root = new THREE.Group();
-  private near: Batch; private far: Batch; private buses: Batch; private bikes: Batch;
+  private near: Batch; private far: Batch; private buses: Batch; private bikes: Batch; /** Who works in the street: see rigs.ts. */ private jobs: Batch; readonly beacons = new Beacons(); private atWork: Car[] = [];
   private glow: Glow;
   private close: Car[] = [];
   private shades = new Shades(428);
   /** Drawn in the last frame, for tests. */
-  drawn = { near: 0, far: 0, bus: 0, bike: 0 };
+  drawn = { near: 0, far: 0, bus: 0, bike: 0, job: 0 };
 
-  constructor(private net: Net) {
+  /** `road` is the height of the pavement at a place, not higher than the third number. */
+  constructor(private net: Net, private road: (x: number, z: number, high: number) => number) {
     const map = paint(512, ROW * ROUTES.length, (c, w, h) => {
       c.fillStyle = '#08090a'; c.fillRect(0, 0, w, h);
       c.fillStyle = '#ffb22e'; c.textBaseline = 'middle';
@@ -275,68 +294,76 @@ export class Fleet {
     const b = bus(), y = cycle();
     this.buses = new Batch(8, geometry(b, { suv: [b.uv, 2] }), material('bus', map), shade('bus'));
     this.bikes = new Batch(16, geometry(y, { limb: [y.limb, 1] }), rider, shade('cycle'));
+    this.jobs = new Batch(8, rigGeometry(new THREE.InstancedBufferGeometry()), material('job', words()), shade('job'));
     this.glow = new Glow();
-    this.root.add(this.near.mesh, this.far.mesh, this.buses.mesh, this.bikes.mesh, this.glow.mesh);
-    this.root.add(this.shades.mesh); this.bikes.small = this.buses.small = true;
+    this.root.add(this.near.mesh, this.far.mesh, this.buses.mesh, this.bikes.mesh, this.jobs.mesh, this.glow.mesh, this.beacons.mesh);
+    this.root.add(this.shades.mesh); this.bikes.small = this.buses.small = this.jobs.small = true;
   }
+
+  /** What is seldom there, to be made ready before it is wanted. */
+  get rare() { return [this.jobs.mesh, this.beacons.mesh]; }
 
   /** Send everyone to the graphics card. `fade` gives the size of a car from its distance to the middle of the scene. */
   draw(list: Car[], cam: THREE.PerspectiveCamera, fade: (c: Car) => number) {
-    const { near, far, buses, bikes, glow, net: N } = this, night = U.uNight.value > 0.12, p = cam.position, e = cam.matrixWorld.elements, fx = -e[8], fy = -e[9], fz = -e[10];
-    for (const b of [near, far, buses, bikes]) b.start();
+    const { near, far, buses, bikes, jobs, glow, beacons, net: N } = this, night = U.uNight.value > 0.12, p = cam.position, e = cam.matrixWorld.elements, fx = -e[8], fy = -e[9], fz = -e[10];
+    for (const b of [near, far, buses, bikes, jobs]) b.start();
+    beacons.start(); this.atWork.length = 0;
     glow.n = 0;
     this.close.length = 0;
-    let bus = 1e9, bike = 1e9;
+    let bus = 1e9, bike = 1e9, job = 1e9;
     for (const c of list) {
       const dx = c.x - p.x, dy = c.y - p.y, dz = c.z - p.z, d2 = dx * dx + dy * dy + dz * dz;
       if (dx * fx + dy * fy + dz * fz < -16) continue; // behind the camera
       const size = fade(c);
       if (size < 0.02) continue;
-      const side = c.lamps(N), body = c.kind === TAXI ? 8 : c.body;
-      if (c.kind === BUS) { buses.put(c, size, c.doors > 0 ? 10 + c.doors : c.steer, side, Math.max(0, ROUTES.findIndex((r) => r[0] === c.route))); bus = Math.min(bus, d2); }
+      const side = c.lamps(N), body = c.kind === TAXI ? 16 : c.body;
+      if (c.job) { if (jobs.n < jobs.max) { jobs.put(c, size, c.job - 1 + Math.min(0.96, 0.8 * c.packs), side, c.steer); this.atWork.push(c); if (c.flash) beacons.put(c, size); } job = Math.min(job, d2); }
+      else if (c.kind === BUS) { buses.put(c, size, c.doors > 0 ? 10 + c.doors : c.steer, side, Math.max(0, ROUTES.findIndex((r) => r[0] === c.route))); bus = Math.min(bus, d2); }
       else if (c.kind === CYCLE) { bikes.put(c, size, c.bodyTint, 0, c.skin); bike = Math.min(bike, d2); }
       else if (d2 < 46 * 46 && near.n < near.max) { near.put(c, size, body, side, c.steer); this.close.push(c); } else far.put(c, size, body, side, 0);
-      if (night && d2 < 260 * 260) glow.put(c, size);
+      if (night && d2 < 260 * 260) glow.put(c, size, this.road);
     }
     const seen = far.n;
-    for (const c of this.close) far.put(c, fade(c), c.kind === TAXI ? 8 : c.body, 0, 0);
-    near.end(); far.end(seen); buses.end(); bikes.end(); glow.end();
+    for (const c of this.close) far.put(c, fade(c), c.kind === TAXI ? 16 : c.body, 0, 0);
+    near.end(); far.end(seen); buses.end(); bikes.end(); jobs.end(); glow.end(); beacons.end();
     // The simple cars have the near ones among them, for the shadow and for the shade. That of a bus is gone at 130 m.
-    const S = this.shades; S.start(); far.copy(S, 2.62, 1.28); if (bus < 140 * 140) buses.copy(S, 6.5, 1.75); S.end();
+    const S = this.shades; S.start(); far.copy(S, 2.62, 1.28); if (bus < 140 * 140) buses.copy(S, 6.5, 1.75); jobs.each(S, (i) => [this.atWork[i].len / 2 + 0.28, this.atWork[i].hw + 0.36]); S.end();
     // Shadows cost as much as the things themselves: only for what is close, and not for everything at once.
     buses.mesh.castShadow = bus < 118 * 118; // as far as the near half of the shadows goes
     bikes.mesh.castShadow = bike < 60 * 60 && !(buses.mesh.castShadow && buses.n);
-    this.drawn = { near: near.n, far: seen, bus: buses.n, bike: bikes.n };
+    jobs.mesh.castShadow = job < 118 * 118;
+    this.drawn = { near: near.n, far: seen, bus: buses.n, bike: bikes.n, job: jobs.n };
   }
 
   dispose() { for (const m of this.root.children as THREE.Mesh[]) { m.geometry.dispose(); (m.material as THREE.Material).dispose(); } }
 }
 
 const GLOWS = 260;
-/** Light on the road in front of each car, and a halo around its lamps. */
+/** Light on the road in front of each car, and a halo around its lamps. The light goes along with the road, not with the nose of the car, which dips when it brakes: else its far end would be cut off by the pavement. */
 class Glow {
   readonly mesh: THREE.Mesh;
-  private at = new THREE.InstancedBufferAttribute(new Float32Array(GLOWS * 4), 4); private mo = new THREE.InstancedBufferAttribute(new Float32Array(GLOWS * 4), 4);
+  private at = new THREE.InstancedBufferAttribute(new Float32Array(GLOWS * 4), 4); /** Pitch, length, half the width, and 1 for a bicycle, 2 for a bus, or less than 0: the height of the headlights in centimetres, and after the point a tenth of that of the tail lights in metres. */ private mo = new THREE.InstancedBufferAttribute(new Float32Array(GLOWS * 4), 4);
+  /** How much higher the road is at the end of the light than under the car. */ private up = new THREE.InstancedBufferAttribute(new Float32Array(GLOWS), 1);
   n = 0;
   constructor() {
     const g = new THREE.InstancedBufferGeometry(), pos: number[] = [], kind: number[] = [], idx: number[] = [];
     // One quad on the road, two halos in front, two behind. The third number of a halo is its side.
     for (let q = 0; q < 5; q++) { for (const [x, y] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { pos.push(x, y, q % 2 ? 1 : -1); kind.push(q === 0 ? 0 : q < 3 ? 1 : 2); } const b = q * 4; idx.push(b, b + 1, b + 2, b, b + 2, b + 3); }
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('kind', new THREE.Float32BufferAttribute(kind, 1)); g.setIndex(idx);
-    for (const b of [this.at, this.mo]) b.setUsage(THREE.DynamicDrawUsage);
-    g.setAttribute('at', this.at); g.setAttribute('mo', this.mo);
+    for (const b of [this.at, this.mo, this.up]) b.setUsage(THREE.DynamicDrawUsage);
+    g.setAttribute('at', this.at); g.setAttribute('mo', this.mo); g.setAttribute('up', this.up);
     this.mesh = new THREE.Mesh(g, new THREE.ShaderMaterial({
       transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6, uniforms: { uNight: U.uNight },
-      vertexShader: `attribute float kind; attribute vec4 at, mo; varying vec2 q; varying float vK, vA;
+      vertexShader: `attribute float kind, up; attribute vec4 at, mo; varying vec2 q; varying float vK, vA;
         void main() {
           q = position.xy; vK = kind; vA = 1.0;
           float a = at.w + 1.5707963, c = cos(a), s = sin(a); vec3 f = vec3(c, sin(mo.x), -s), r = vec3(s, 0.0, c), p;
           float len = mo.y, hw = mo.z;
           bool bike = mo.w > 0.5 && mo.w < 1.5, bus = mo.w > 1.5;
-          if (kind < 0.5) { p = at.xyz + f * (len * 0.5 + 6.4 + position.x * 6.4) + r * position.y * (bike ? 0.8 : 2.6) + vec3(0.0, 0.05, 0.0); vA = bike ? 0.35 : 1.0; }
+          if (kind < 0.5) { float d = len * 0.5 + 6.4 + position.x * 6.4; p = at.xyz + vec3(f.x, 0.0, f.z) * d + r * position.y * (bike ? 0.8 : 2.6) + vec3(0.0, 0.065 + 0.015 * position.x + up * d / (len * 0.5 + 12.8), 0.0); vA = bike ? 0.35 : 1.0; }
           else {
             float front = kind < 1.5 ? 1.0 : -1.0;
-            vec3 o = at.xyz + f * front * (len * 0.5 + 0.06) * (bike ? 0.5 : 1.0) + r * position.z * (bike ? 0.0 : bus ? (kind < 1.5 ? 0.9 : 1.05) : hw - 0.28) + vec3(0.0, bike ? (kind < 1.5 ? 0.92 : 0.82) : bus && kind > 1.5 ? 0.98 : 0.66, 0.0), v = cameraPosition - o;
+            vec3 o = at.xyz + f * front * (len * 0.5 + 0.06) * (bike ? 0.5 : 1.0) + r * position.z * (bike ? 0.0 : bus ? (kind < 1.5 ? 0.9 : 1.05) : hw - 0.28) + vec3(0.0, bike ? (kind < 1.5 ? 0.92 : 0.82) : bus ? (kind > 1.5 ? 0.98 : 0.66) : kind < 1.5 ? floor(-mo.w) * 0.01 : fract(-mo.w) * 10.0, 0.0), v = cameraPosition - o;
             float d = length(v), face = dot(v / d, f) * front;
             vA = smoothstep(0.05, 0.5, face) * (bike ? 0.4 : 1.0);
             vec3 R = normalize(cross(vec3(0.0, 1.0, 0.0), v)), T = cross(v / d, R);
@@ -358,14 +385,16 @@ class Glow {
     this.mesh.renderOrder = 6;
     this.mesh.visible = false;
   }
-  put(c: Car, size: number) {
+  put(c: Car, size: number, road: (x: number, z: number, high: number) => number) {
     if (this.n >= GLOWS || size < 0.6) return;
-    const i = this.n++;
-    this.at.setXYZW(i, c.x, c.y, c.z, c.yaw); this.mo.setXYZW(i, c.pitch, c.len, c.hw, c.kind === CYCLE ? 1 : c.kind === BUS ? 2 : 0);
+    const i = this.n++, d = c.len / 2 + 12.8, up = road(c.x + c.hx * d, c.z + c.hz * d, c.y + 0.8) - c.y; // hoods are higher than that
+    const lamps = c.job ? JOBS[c.job]!.lamps : LAMPS[c.body];
+    this.up.setX(i, Math.abs(up) < 1.3 ? up : Math.sin(c.pitch) * d); // or it is the river under a bridge
+    this.at.setXYZW(i, c.x, c.y, c.z, c.yaw); this.mo.setXYZW(i, c.pitch, c.len, c.hw, c.kind === CYCLE ? 1 : c.kind === BUS ? 2 : -(Math.round(lamps[0] * 100) + lamps[1] / 10));
   }
   end() {
     (this.mesh.geometry as THREE.InstancedBufferGeometry).instanceCount = this.n;
     this.mesh.visible = this.n > 0;
-    if (this.n) for (const b of [this.at, this.mo]) { b.clearUpdateRanges(); b.addUpdateRange(0, this.n * 4); b.needsUpdate = true; }
+    if (this.n) for (const b of [this.at, this.mo, this.up]) { b.clearUpdateRanges(); b.addUpdateRange(0, this.n * b.itemSize); b.needsUpdate = true; }
   }
 }

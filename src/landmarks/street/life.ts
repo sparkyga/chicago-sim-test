@@ -3,12 +3,14 @@ import { chicagoDay, chicagoHour } from '../../core/clock';
 import type { Game } from '../../game/game';
 import { U } from '../../render/materials';
 import type { Prism } from '../../world/collision';
-import { CARS, PAINT } from '../../world/palette';
+import { CARS, FADED, OLD, PAINT } from '../../world/palette';
 import { Fleet, RIDER } from './cars';
 import { BARS, CLOSED, HALTS, shutIn, type Shut } from './closed';
 import { cold, report } from './cold';
 import { BIKE, FAST, Net, THROUGH, WALK, at, type BusStop } from './net';
 import { pave } from './plates';
+import { JOBS } from './rigs';
+import { Service } from './service';
 import { gantries, NameSigns } from './signs';
 import { BUS, CYCLE, SEDAN, SUV, TAXI, Traffic, VAN, type Car, type Obstacle } from './traffic';
 import { FAR, IN_THE_WAY, Walkers, type You } from './walkers';
@@ -25,6 +27,9 @@ const DAY: [until: number, streets: number, fast: number, flow: number][][] = [
   [[2, 0.5, 6, 1], [6.5, 0.25, 3, 1], [9.5, 0.6, 8, 0.97], [12, 1, 13, 0.9], [19, 1.1, 16, 0.84], [23, 0.95, 11, 0.93], [24, 0.7, 8, 0.97]],
 ];
 
+/** What is on the road apart from delivery vans and taxis: share, kind, body (render/bodies.ts). Half of it are crossovers and sport utilities, one in six is old. */
+const MIX: [number, number, number][] = [[0.18, SEDAN, 0], [0.1, SEDAN, 6], [0.21, SUV, 1], [0.08, SUV, 2], [0.1, SUV, 8], [0.08, SUV, 9], [0.025, SUV, 11], [0.045, SEDAN, 10], [0.08, SUV, 3], [0.035, VAN, 4], [0.065, SUV, 7]];
+
 /** Traffic and people on foot around the player: how many, where they come from, and what the player notices of them. */
 export class StreetLife {
   net: Net | null = null;
@@ -34,6 +39,8 @@ export class StreetLife {
   /** Vehicles that somebody else drives, such as a bus in a show: drawn with all others, and nothing more. Their `track` is -1. */
   readonly visitors: Car[] = [];
   walkers: Walkers | null = null;
+  /** Who works in the streets: plows, police, the fire engine, the garbage truck. */
+  service: Service | null = null;
   private fleet: Fleet | null = null;
   private names: NameSigns | null = null;
   /** Lanes near the player with their share of the traffic, as running totals: streets, then bicycles. */
@@ -77,9 +84,11 @@ export class StreetLife {
       for (const f of this.onNet) f(net);
       this.traffic = new Traffic(net, g.world, Math.random);
       this.traffic.onHonk = (c) => this.honk(c);
-      this.fleet = new Fleet(net);
+      this.fleet = new Fleet(net, (x, z, high) => g.world.floor(x, z, high).y);
+      this.service = new Service(g, net, this.traffic, this.visitors, (x, y, z) => this.hidden(x, y, z), () => this.reach);
       this.walkers = new Walkers(net, g.world, Math.random); this.walkers.doings.mind = (p, dt, sits, busy) => g.passing.mind(p, dt, sits, busy); g.pastime.shop = (x, z) => this.walkers!.shop(x, z);
       g.stage.scene.add(this.fleet.root, this.walkers.people.root);
+      for (const m of this.fleet.rare) g.sites.warm?.(m); // the first siren must not stop the picture
       g.sites.warm?.(this.walkers.people.things('phone', 'cup', 'book', 'brolly', 'redbrolly', 'flowers', 'pizza', 'cone', 'case')); // ready before the first one is in the picture
       g.onEmote.push((id) => { if (id === 'wave') this.walkers!.greet(g.player.x, g.player.z); });
       pave(g, net);
@@ -100,7 +109,7 @@ export class StreetLife {
     const t0 = performance.now(), P = g.player, life = g.settings.life;
     this.names?.update();
     fleet.root.visible = F.people.root.visible = life > 0;
-    if (!life) { if (this.level) { T.clear(); F.clear(); this.boxes.clear(); this.solids(); } this.level = 0; if (this.visitors.length) { fleet.root.visible = true; fleet.draw(this.visitors, g.stage.camera, () => 1); } return; }
+    if (!life) { if (this.level) { T.clear(); F.clear(); this.boxes.clear(); this.service!.leave(); this.solids(); } this.level = 0; if (this.visitors.length) { fleet.root.visible = true; fleet.draw(this.visitors, g.stage.camera, () => 1); } return; }
     if (!g.settled) { this.last = [1e9, 1e9]; return; }
     const jump = Math.hypot(P.x - this.last[0], P.z - this.last[1]) > 70, changed = life !== this.level || jump;
     this.last = [P.x, P.z];
@@ -112,15 +121,19 @@ export class StreetLife {
     if (jump) { T.clear(); F.clear(); this.boxes.clear(); }
     if ((this.sinceLook += dt) > 1 || changed || Math.hypot(P.x - this.at[0], P.z - this.at[1]) > 30) this.look();
     if (changed) { this.trim(true); while (F.strolling > this.few) F.remove(F.all[F.all.length - 1]); this.fill(); }
+    if (jump) this.service!.jump();
     const v = g.garage.riding ? g.garage.def! : null, you = this.you;
-    you.x = P.x; you.y = P.y; you.z = P.z; you.r = v && v.kind !== 'pack' ? v.r + 0.3 : 0.34;
+    you.x = P.x; you.y = P.y; you.z = P.z; you.vx = P.vx; you.vz = P.vz; you.r = v && v.kind !== 'pack' ? v.r + 0.3 : 0.34;
     F.guests = this.guests;
     if (dt > 0) {
       this.soften(this.bodies); // nobody bumps into himself
       this.gather();
       const n = Math.max(1, Math.ceil(dt / 0.05));
+      this.service!.before();
       for (let i = 0; i < n; i++) { T.step(dt / n); F.update(dt / n, you, T); }
+      for (const c of T.cars) if (c.siren) F.doings.notice(c.x, c.y + 1.8, c.z, 55); // heads turn after it
       this.renew(dt);
+      this.service!.after(dt);
       this.sounds(dt);
     }
     this.solids();
@@ -222,13 +235,13 @@ export class StreetLife {
       W.total += q; W.walk[n] = w; W.sum[n++] = W.total;
     }
     W.walk.length = W.sum.length = n;
-    const awake = h < 5 ? 0.12 : h < 7 ? 0.5 : h < 21 ? 1 : h < 23 ? 0.6 : 0.35, frost = w && w.temp < 25 ? 0.6 : 1;
+    const awake = h < 5 ? 0.12 : h < 7 ? 0.5 : h < 21 ? 1 : h < 23 ? 0.6 : 0.35, frost = w && w.temp < 25 ? 0.75 : 1, home = h > 15.8 && h < 18.8 ? 1.35 : 1; // on the way home, whatever the season
     const full = 1 + 0.3 * Math.max(0, Math.min(1, (local - 1000) / 200)); // the fullest corners of the city are fuller still
-    this.crowd = full * (1.6 * Math.min(1, local / 90) + 11 * (1 - Math.exp(-Math.max(0, local - 55) / 800))) * (1 + (FAR - near) / near * 0.8) * awake * frost * (1 - 0.55 * C.rain) * (1 - 0.5 * C.snow) * (1 + 1.6 * this.game) * this.share;
+    this.crowd = full * (1.6 * Math.min(1, local / 90) + 11 * (1 - Math.exp(-Math.max(0, local - 55) / 800))) * (1 + (FAR - near) / near * 0.8) * awake * home * frost * (1 - 0.55 * C.rain) * (1 - 0.5 * C.snow) * (1 + 1.6 * this.game) * this.share;
     const F2 = this.walkers!, calls: { b: BusStop; hx: number; hz: number }[] = [];
     F2.cold = this.cold; F2.around = W.walk;
     const D2 = F2.doings; D2.wide = !(g.input.touch || g.world.lite); D2.rain = C.rain; D2.slick = Math.max(C.snow, C.snowCover); D2.cold = this.cold; D2.hour = h; D2.warm = (w?.temp ?? 60) > 82;
-    F2.mild = !this.cold && C.rain < 0.1 && h > 7 && h < 22; F2.open = h > 8 && h < 22;
+    F2.mild = !this.cold && C.rain < 0.1 && h > 7 && h < 22; F2.open = h > 8 && h < 22; F2.runs = C.rain > 0.1 || C.snow > 0.5 || h < 6 || h > 21.5 ? 0 : this.cold ? 0.03 : 0.045;
     F2.riders = (h < 5 ? 0.15 : h < 6.5 ? 0.6 : h < 9.5 ? 1.5 : h < 15 ? 0.9 : h < 19 ? 1.5 : h < 22 ? 0.8 : 0.4) * this.share;
     F2.survey(P.x, P.z);
     for (const l of this.near) for (const w of [l * 2, l * 2 + 1]) for (const b of N.stops.get(w) ?? []) {
@@ -296,7 +309,7 @@ export class StreetLife {
     const T = this.traffic!, n = this.have();
     for (let i = T.cars.length - 1; i >= 0; i--) {
       const c = T.cars[i], k = this.group(c);
-      if (n[k] <= this.want[k] || (!now && (Math.random() < 0.97 || !this.hidden(c.x, c.y, c.z)))) continue;
+      if (c.job || n[k] <= this.want[k] || (!now && (Math.random() < 0.97 || !this.hidden(c.x, c.y, c.z)))) continue;
       T.remove(c); this.boxes.delete(c); n[k]--;
       if (!now) return;
     }
@@ -305,7 +318,8 @@ export class StreetLife {
   /** A car of some kind on a lane. */
   private someone(track: number, s: number) {
     const r = Math.random(), taxi = this.net!.kind[this.net!.way[track] >> 1] === FAST ? 0.97 : 0.945;
-    const [kind, body] = r < 0.33 ? [SEDAN, 0] : r < 0.68 ? [SUV, 1] : r < 0.76 ? [SEDAN, 2] : r < 0.84 ? [SUV, 3] : r < 0.9 ? [VAN, 4] : r < taxi ? [VAN, 5] : [TAXI, 0];
+    let q = r / 0.9, i = 0; while (i < MIX.length - 1 && q >= MIX[i][0]) q -= MIX[i++][0];
+    const [kind, body] = r < 0.9 ? [MIX[i][1], MIX[i][2]] : r < taxi ? [VAN, 5] : [TAXI, 0];
     return this.traffic!.put(track, s, kind, body);
   }
 
@@ -330,7 +344,7 @@ export class StreetLife {
   private dress(c: Car | null, route = 0) {
     if (!c) return false;
     const body = c.kind;
-    if (body === BUS) { c.tint = 0xffffff; c.route = route; } else if (body === TAXI) c.tint = 0xf0b21a; else if (c.body === 5 && Math.random() < 0.7) c.tint = 0xe9e8e4; else c.tint = PAINT[Math.floor(Math.random() * PAINT.length)];
+    if (body === BUS) { c.tint = 0xffffff; c.route = route; } else if (body === TAXI) c.tint = 0xf0b21a; else if (c.body === 5 && Math.random() < 0.7) c.tint = 0xe9e8e4; else { const l = OLD(c.body) ? FADED : PAINT; c.tint = l[Math.floor(Math.random() * l.length)]; }
     if (body === CYCLE) { c.tint = [0x2f5f86, 0x7d1f22, 0x23262b, 0xe9e8e4, 0x3a7a55][Math.floor(Math.random() * 5)]; c.bodyTint = Math.floor(Math.random() * RIDER.shirts); c.skin = RIDER.shirts + Math.floor(Math.random() * RIDER.skins); }
     return true;
   }
@@ -399,7 +413,7 @@ export class StreetLife {
       if (Math.abs(c.x - P.x) > 26 || Math.abs(c.z - P.z) > 26) continue;
       let b = this.boxes.get(c);
       if (!b) { if (this.boxes.size > 80) this.boxes.clear(); this.boxes.set(c, (b = box())); }
-      place(b, c.x, c.z, c.hx, c.hz, c.len / 2, c.hw, c.y - 0.3, c.y + (c.kind === BUS ? 3.1 : c.kind === CYCLE ? 1.7 : CARS[c.body][2]));
+      place(b, c.x, c.z, c.hx, c.hz, c.len / 2, c.hw, c.y - 0.3, c.y + (c.kind === BUS ? 3.1 : c.kind === CYCLE ? 1.7 : c.job ? JOBS[c.job]!.size[2] : CARS[c.body][2]));
       M.push(b); this.solid.add(b);
     }
     this.soften(this.bodies);
@@ -414,7 +428,7 @@ export class StreetLife {
 
   private honk(c: Car) {
     if (this.quiet > 0) return;
-    this.quiet = 2.4;
+    this.quiet = 2.4; this.walkers?.doings.notice(c.x, c.y + 1.2, c.z, 38);
     audio.play(c.kind === BUS ? 'bus-horn' : c.kind === CYCLE ? 'bell' : 'horn', audio.near(c.x, c.z, 90));
   }
 

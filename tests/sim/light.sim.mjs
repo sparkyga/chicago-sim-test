@@ -6,6 +6,7 @@ import { Breakers } from '../../src/game/breakers';
 import { buildCover, COVER } from '../../src/world/build/cover';
 import { C } from '../../src/world/classes';
 import { P } from '../../src/world/build/props';
+import { HAS } from '../../src/world/build/alleys';
 
 const t = suite('light'), sun = new THREE.DirectionalLight(), air = new Atmosphere(sun), eye = new THREE.Vector3(0, 5, 0), at = (time, o = {}, dt = 0) => { air.flash = 0; air.apply({ ...CLEAR, cloud: 0.12, ...o, time: new Date(time) }, eye, dt); };
 const lum = (c) => c.r * 0.3 + c.g * 0.6 + c.b * 0.1, SKIES = { clear: {}, broken: { cloud: 0.5 }, grey: { cloud: 1 }, rain: { cloud: 1, rain: 0.65, wet: 1, visibility: 7000 }, storm: { cloud: 1, rain: 1, wet: 1, visibility: 4500, wind: [9, 7] }, snow: { cloud: 1, snow: 0.7, snowCover: 0.9, visibility: 3000 }, fog: { cloud: 0.85, visibility: 260 } };
@@ -60,8 +61,8 @@ const watch = () => [U.uSkyTop, U.uSkyMid, U.uSkyLow, U.uSkyWarm].flatMap((u) =>
   const storm = tries(2199, 590, [9, 8], undefined, 0), swell = tries(2199, 590, [1, 0], 8, 0), calm = tries(2199, 590, [2, 1], undefined, 0), ice = tries(2199, 590, [9, 8], undefined, 1);
   t.ok(storm > 20 && swell > 10 && !calm && !ice, `waves break on the wall off the beach: ${storm} in 40 s of storm, ${swell} in a swell, ${calm} when it is calm, ${ice} in ice`);
   await s.put(-67, 296, 0); s.run(0.3);
-  // Every lamp of the blocks that are there, and the tall ones on expressways twice: they have two arms.
-  const heads = [...W.halos.lots.values()].reduce((n, l) => n + l.length / 3, 0), lamps = [...W.chunks.values()].reduce((n, c) => { const { pt, pv } = c.raw; let k = 0; if (pt) for (let i = 0; i < pt.length; i++) if (pt[i] === P.LAMP) k += pv[i] === 3 ? 2 : 1; return n + k; }, 0);
+  // Every lamp of the blocks that are there, and the tall ones on expressways twice: they have two arms, and the lights on the poles of the alleys.
+  const heads = [...W.halos.lots.values()].reduce((n, l) => n + l.length / 3, 0), lamps = [...W.chunks.values()].reduce((n, c) => { const { pt, pv } = c.raw; let k = 0; if (pt) for (let i = 0; i < pt.length; i++) if (pt[i] === P.LAMP) k += pv[i] === 3 ? 2 : 1; else if (pt[i] === P.POLE && pv[i] & HAS.LIGHT) k++; return n + k; }, 0);
   t.ok(!tries(-67, 296, [9, 8], undefined, 0), 'none in a street');
   t.ok(heads > 0 && heads === lamps && heads < 1600, `${heads} heads of lamps glow around a side street, all of the ${lamps} in the map, fewer than there is room for`);
 }

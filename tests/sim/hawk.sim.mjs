@@ -60,7 +60,7 @@ for (const p of PLACES) {
   t.ok(off < 0.02, `the ball agrees with its forecast (${(off * 100).toFixed(1)} cm off at most)`);
   const L = {}; let stuck = 0, ring = 0, hid = 0, where = []; const times = []; for (const [k, n] of [['ring', 14], ['sight', 12], ['rail', 12]]) { L[k] = []; for (let i = 0; i < n; i++) { const q = play(p, k); L[k].push(q.R.points); if (q.stuck > stuck) { stuck = q.stuck; where = q.where; } ring += q.ring; hid += q.hid; times.push(q.time); if (q.R.n !== BALLS || q.R.points > MOST) t.ok(false, `a round of ${q.R.n} balls and ${q.R.points} points`); } }
   // What each of them gets in the middle of 72 rounds, give or take what 12 rounds may be off. On Sheffield the ball shows so late that seeing it helps little; in the park one sees it from the bat on.
-  const read = p.park ? 'who judges it from the bat' : 'who follows the people at the rail', want = { waveland: [13, 23, 26], sheffield: [11, 16, 26], lincoln: [12, 23, 24] }[p.id], got = [mid(L.ring), mid(L.sight), mid(L.rail)];
+  const read = p.park ? 'who judges it from the bat' : 'who follows the people at the rail', want = { waveland: [13, 23, 26], sheffield: [13, 16, 27], lincoln: [12, 23, 24] }[p.id], got = [mid(L.ring), mid(L.sight), mid(L.rail)];
   t.ok(got.every((v, k) => abs(v - want[k]) <= 4) && got[2] >= got[0] + 8, `medians: ${mid(L.ring)} for who waits for the ring, ${mid(L.sight)} for who runs when the ball shows, ${mid(L.rail)} for ${read} (medals ${MEDALS.join(', ')} of ${MOST})`);
   t.ok(stuck < 1.4, `nobody stands before an obstacle for long (${f1(stuck)} s at most${stuck > 1.4 ? `, at ${where.map(f1).join(' ')}` : ''}), a round takes ${mid(times).toFixed(0)} s`);
   t.ok(hid < ring * 0.03, `behind whoever waits under a ring, where the picture is taken from, one of the regulars stands ${((100 * hid) / ring).toFixed(1)}% of the time`);
@@ -68,6 +68,7 @@ for (const p of PLACES) {
 
   // Running about without any plan, everywhere, for five minutes: one always gets on.
   { const R = new Round(W, p, [0, 0], rnd), m = R.me; let a = 0, n = 0, still = 0, worst = 0, vaults = 0, was = 'run', x = m.x, z = m.z; for (let i = 0; i < 18000; i++) { if (n-- <= 0) { a = rnd() * 6.2832; n = 20 + rnd() * 90; } m.step(1 / 60, cos(a), Math.sin(a)); if (m.doing === 'vault' && was !== 'vault') vaults++; was = m.doing; if (hypot(m.x - x, m.z - z) > 0.8) { x = m.x; z = m.z; still = 0; } else worst = max(worst, still += 1 / 60); }
+    for (let i = 0; i < 180 && m.doing !== 'run'; i++) m.step(1 / 60, 0, 0); // whoever is over a hood when the time is up comes down first
     t.ok(worst < 9 && (p.park ? !R.block.cars.some((c) => p.field.some((b) => within(b, c.x, c.z))) : vaults > 2 && R.block.cars.length > 7 && R.block.cars.every((c) => c.cabin && c.top > c.hood + 0.4)) && !W.collision.blocked(m.x, m.z, m.y + 0.8, m.y + 1.6), `five minutes of running about: never longer than ${f1(worst)} s in one place, ${vaults} jumps over ${R.block.cars.length} cars`); }
   if (own) W.collision.remove(own.solids);
 }

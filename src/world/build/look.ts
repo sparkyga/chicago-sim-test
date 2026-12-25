@@ -1,8 +1,9 @@
 import type { Pack } from '../format';
 import { C } from '../classes';
 import { STOOP, inRing, roofY } from '../collision';
-import { BAY, CREST, EDGE, ENTRY, FRAME, IS, KIND, MARKS, METAL, OVER, NO_CROSS, PAGES, TRIM, WINDOW, type Page, TRADES } from '../book';
+import { BAY, CREST, EDGE, ENTRY, FRAME, IS, KIND, MARKS, METAL, OVER, NO_CROSS, TRIM, WINDOW, type Page, TRADES } from '../book';
 import { STYLE, buildingColor, roofColor, sideColor } from '../palette';
+import { courtOf, openCourts, stands } from './court';
 
 /** How a building is dressed. Decided here once, from its style, year, storeys and row; walls, steps, roof and shader all follow it. */
 export interface Look {
@@ -45,6 +46,8 @@ export interface Look {
   flats: number;
   /** Two front doors side by side, one for each flat. */
   twin?: boolean;
+  /** A court opens to the street, see court.ts: the entrances lie in it, and the ends of the wings have their sun rooms in the middle. */
+  court?: boolean;
   /** What is under it, see CELLAR. */
   cellar: number;
   /** Is the wooden porch at its back closed in with boards and windows? Undefined if nobody knows. */
@@ -126,6 +129,15 @@ const SHARES: Record<number, [number, Share][]> = {
     [9999, { win: [13,19,2,2,0,62,0,2], head: [11,0,0,0,0,87], crown: [0,79,1,11,8,4,9,5], bay: [100], porch: [85,0,0,0,0,3,0,0,11], trim: [34,26,17,3,4,15], frame: [90,0,0,0,0,8], marks: [38,0,23,1] }],// 268
   ],
 };
+/** Large blocks of flats, with a court or without, counted on 69 pages of 1903 to 1935. Older ones and those after 1980 look like other houses of brick. */
+SHARES[STYLE.COURTYARD] = [
+  ...SHARES[STYLE.BRICK].filter(([y]) => y <= 1903),
+  [1912, { win: [25,50,15,0,0,10], head: [72,10,4,6,0,8], crown: [1,22,3,8,5,16,6,20,7,9,9,7,13,10,21,8], bay: [50,38,12], porch: [78,6,2,2,0,0,10,0,2], trim: [70,0,25,3,2], frame: [36,56,2,4,2], marks: [67,12,67,10] }],// 8
+  [1920, { win: [8,52,40], head: [50,0,0,32,0,15,0,3], crown: [1,48,3,6,5,18,6,6,9,8,13,9,21,5], bay: [60,18,22], porch: [80,4,0,0,0,0,12,0,4], trim: [85,0,15], frame: [48,42,0,3,7], marks: [90,12,84,8] }],// 14
+  [1946, { win: [2,78,18,0,0,2], head: [43,3,2,32,0,18,0,2], crown: [1,40,3,7,0,3,13,26,15,8,17,7,9,5,29,4], bay: [62,16,22], porch: [79,3,0,0,0,0,15,0,3], trim: [45,16,28,7,2,0,0,2], frame: [51,40,2,3,2,0,2], marks: [57,23,60,8] }],// 47
+  [1980, { win: [0,3,0,8,0,50,39], head: [0,0,0,0,0,100], crown: [0,86,4,14], bay: [100], porch: [20,0,0,0,0,0,25,0,55], trim: [10,50,10,0,20,10], frame: [20,30,0,0,0,30,0,20], marks: [2,0,0,6] }],// guessed
+  ...SHARES[STYLE.BRICK].filter(([y]) => y > 1985),
+];
 const draw = (w: number[], v: number) => { let t = v * w.reduce((m, n) => m + n, 0); for (let i = 0; i < w.length; i++) { t -= w[i]; if (t < 0) return i; } return 0; };
 
 /** Dress a home without a page like those of its decade. The lots 4, 5, 7, 9 and 40 are the ones that build_houses.py keeps apart from house to house. */
@@ -150,7 +162,7 @@ function decade(L: Look, r: (k: number) => number, pitched: boolean, shop: boole
 
 /** Lay the clothes of houses.bin over the buildings of a chunk. `far` tiles hold the same buildings without the garages, in the same order.
  *  `at`: where the middle of the chunk or tile is in the world, for the book of single buildings. */
-export function dress(a: Pack['a'], h: Pack['a'] | null, chunk: number, at?: [number, number]) {
+export function dress(a: Pack['a'], h: Pack['a'] | null, chunk: number, at?: [number, number], pages: Page[] = []) {
   const n = a.bstyle?.length ?? 0, row = new Uint16Array(n), tone = new Uint16Array(n), trade = new Uint8Array(n), num = new Uint16Array(n), home = new Uint16Array(n), next = new Map<number, number>();
   for (let b = 0; b < n; b++) {
     const c = chunk >= 0 ? chunk : a.bch[b], end = h?.at[c + 1] ?? 0;
@@ -161,7 +173,7 @@ export function dress(a: Pack['a'], h: Pack['a'] | null, chunk: number, at?: [nu
     else { next.set(c, from); row[b] = mix(a.bseed[b]) & 0xffff; tone[b] = a.bseed[b] % 251; }
   }
   a.brow = row; a.btone = tone; a.btrade = trade; a.bnum = num; a.bhome = home;
-  if (at) { read(a, at[0], at[1]); bare(a, at[0], at[1]); }
+  if (at) { read(a, at[0], at[1], pages); bare(a, at[0], at[1]); }
   flatten(a);
 }
 
@@ -173,10 +185,12 @@ function bare(a: Pack['a'], cx: number, cz: number) {
 }
 export const crossOn = (a: Pack['a'], b: number) => !((a as Record<string, unknown>).nocross as Set<number> | undefined)?.has(b);
 
+/** Metres from the middle of a block or a far tile, to each side, within which a page may be about one of its buildings. */
+export const reach = (a: Pack['a']) => (a.bch ? 32767 * 0.02 : 128) + 60;
 /** Find the buildings of the book in a chunk, and change what the walls are built from: style, height, roof, shops. The rest is done in lookOf. */
-function read(a: Pack['a'], cx: number, cz: number) {
-  const { bp0, pr0, rv0, vxy, bstyle, bflag, bgmed, btrade, bseed, pz0, pz1, proof } = a, k = a.bch ? 0.02 : 0.01, half = (a.bch ? 32767 * 0.02 : 128) + 60; // far tiles count in steps of 2 cm
-  const near = PAGES.filter((p) => Math.abs(p.at[0] - cx) < half && Math.abs(p.at[1] - cz) < half); if (!near.length) return;
+function read(a: Pack['a'], cx: number, cz: number, book: Page[]) {
+  const { bp0, pr0, rv0, vxy, bstyle, bflag, bgmed, btrade, bseed, pz0, pz1, proof } = a, k = a.bch ? 0.02 : 0.01, half = reach(a); // far tiles count in steps of 2 cm
+  const near = book.filter((p) => Math.abs(p.at[0] - cx) < half && Math.abs(p.at[1] - cz) < half); if (!near.length) return;
   const pages: (Page | undefined)[] = (a as Record<string, unknown>).page = new Array(bstyle.length) as (Page | undefined)[];
   for (const p of near) {
     const x = (p.at[0] - cx) / k, z = (p.at[1] - cz) / k;
@@ -293,7 +307,7 @@ export function cutCorners(a: Pack['a']) {
   a.vxy = V; a.vf = F; a.rv0 = R;
 }
 
-/** Is there a sidewalk or a roadway at a point of a chunk, counted from its middle? Beyond its edge nothing is known, and that counts as one. From `settle`. */
+/** Is there a sidewalk, a roadway or a house at a point of a chunk, counted from its middle? Beyond its edge nothing is known, and that counts as one. From `settle`. */
 const GROUND = new WeakMap<Pack['a'], (x: number, z: number) => boolean>();
 /** Ways to build a flight of steps, from the easy one to the steepest: how deep the landing is, how deep a step and how high. Old houses with a small yard have steps of 21 by 23 cm. */
 const FLIGHTS = [[STOOP.landing, STOOP.tread, 0.19], [STOOP.landing, 0.26, 0.2], [0.85, 0.25, 0.2], [0.7, 0.24, 0.205], [0.55, 0.23, 0.215]];
@@ -342,11 +356,34 @@ const RISES = { old: ['34556667778999bc', '112333445667789b'], twenties: ['12467
 /** Which of them a house follows. New ones of glass and panels stay low, and so do those of the fifties. */
 const risesOf = (st: number, era: number) => (st === STYLE.GREYSTONE ? RISES.grey : st === STYLE.FRAME ? (era < 1935 ? RISES.wood : null) : st === STYLE.COURTYARD ? (era <= 1945 ? RISES.court : null) : st === STYLE.BRICK ? (era < 1903 ? RISES.old : era < 1935 ? RISES.twenties : era >= 1980 ? RISES.late : null) : null);
 
+/** The map gives a house one front door wall. A block of flats on a corner has a stair for every few flats, and so entrances on its long side as well, a dozen metres and more apart. */
+function roundCorner(a: Pack['a']) {
+  const { bp0, pr0, rv0, vxy, vf, bstyle, bflag, proof } = a;
+  for (let b = 0; b < (bstyle?.length ?? 0); b++) {
+    if (bstyle[b] !== STYLE.COURTYARD || bflag[b] & 21 || proof[bp0[b]] >= 0) continue; // shops, what a module draws or has hung something on, and pitched roofs stay as they are
+    const s = rv0[pr0[bp0[b]]], e = rv0[pr0[bp0[b]] + 1]; let p: Page | null | undefined;
+    for (let i = s; i < e; i++) {
+      if ((vf[i] & 15) !== 2) continue; const j = i + 1 < e ? i + 1 : s; if (Math.hypot(vxy[j * 2] - vxy[i * 2], vxy[j * 2 + 1] - vxy[i * 2 + 1]) < 2000) continue;
+      if (p === undefined) p = pageOf(a, b); if (p?.door !== undefined || p?.porch && p.porch !== 'none' || lookOf(a, b).era > 1945) break;
+      vf[i] |= 4;
+    }
+  }
+}
+
 /** Measure the ground before every front door, in decimetres. Houses at the edge of the sidewalk have their door at its level, and steps end before it. */
 export function settle(a: Pack['a'], size: number) {
   const n = a.bstyle?.length ?? 0, yard = new Uint8Array(n).fill(255), { bp0, pr0, rv0, vxy, vf } = a, cls = a.cls as Uint8Array | undefined, c = size / 2;
   a.byard = yard;
-  if (cls) GROUND.set(a, (x, z) => { x += c; z += c; if (x < 0 || z < 0 || x >= size || z >= size) return true; const k = cls[Math.floor(z * 2) * 512 + Math.floor(x * 2)]; return k >= C.STREET && k <= C.SIDEWALK; });
+  roundCorner(a);
+  if (cls) {
+    // Which houses reach into a square of 8 m: another one before the door takes the room as a sidewalk does, see `taken` in houseTrim.ts.
+    const N = Math.ceil(size / 8), near: Float32Array[][] = [];
+    for (let b = 0; b < n; b++) {
+      const r = Float32Array.from(vxy.subarray(rv0[pr0[bp0[b]]] * 2, rv0[pr0[bp0[b]] + 1] * 2), (v) => v * 0.01); let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (let i = 0; i < r.length; i += 2) { x0 = Math.min(x0, r[i]); x1 = Math.max(x1, r[i]); z0 = Math.min(z0, r[i + 1]); z1 = Math.max(z1, r[i + 1]); }
+      for (let j = Math.max(0, Math.floor((z0 + c) / 8)); j <= Math.min(N - 1, Math.floor((z1 + c) / 8)); j++) for (let i = Math.max(0, Math.floor((x0 + c) / 8)); i <= Math.min(N - 1, Math.floor((x1 + c) / 8)); i++) (near[j * N + i] ??= []).push(r);
+    }
+    GROUND.set(a, (x, z) => { const X = x + c, Z = z + c; if (X < 0 || Z < 0 || X >= size || Z >= size) return true; const k = cls[Math.floor(Z * 2) * 512 + Math.floor(X * 2)]; return k >= C.STREET && k <= C.SIDEWALK || !!near[Math.floor(Z / 8) * N + Math.floor(X / 8)]?.some((r) => inRing(r, x, z)); });
+  }
   if (cls) for (let b = 0; b < n; b++) for (let s = rv0[pr0[bp0[b]]], e = rv0[pr0[bp0[b]] + 1], i = s; i < e; i++) {
     if ((vf[i] & 7) !== 6) continue;
     const j = i + 1 < e ? i + 1 : s, ax = c + vxy[i * 2] * 0.01, az = c + vxy[i * 2 + 1] * 0.01, dx = c + vxy[j * 2] * 0.01 - ax, dz = c + vxy[j * 2 + 1] * 0.01 - az, l = Math.hypot(dx, dz) || 1;
@@ -359,6 +396,7 @@ export function settle(a: Pack['a'], size: number) {
       if (k >= C.STREET && k <= C.SIDEWALK || k === C.TRAIL) { yard[b] = Math.min(yard[b], d * 10); break; }
     }
   }
+  openCourts(a, size, (b) => { const p = pageOf(a, b); return !p ? 0 : p.door !== undefined || p.porch && p.porch !== 'none' ? 2 : 1; });
 }
 
 export function lookOf(a: Pack['a'], b: number): Look {
@@ -433,8 +471,10 @@ export function lookOf(a: Pack['a'], b: number): Look {
     else if (st === STYLE.TOWER_CONCRETE) L.porch = p < 0.3 ? W.CANOPY : W.SLAB;
     else if (st === STYLE.TOWER_GLASS) L.porch = W.SLAB;
   }
+  L.court = !!courtOf(a, b); if (L.court) L.door = 0.5;
   const page = pageOf(a, b);
   if (!page && !made && SHARES[st === STYLE.STORE ? STYLE.BRICK : st]) decade(L, r, pitched, shop);
+  if (stands(a, b)) { L.b0 = 2.25; L.bay = L.porch = L.orn = 0; L.mark = (L.mark & 3) | MARK.ROUGH; if (L.trim === 3 || L.trim > 4) L.trim = 1; storey(L, 4, a, b); } // over the cars, see court.ts
   // Two flats, two doors side by side, or one door for all of them. A page has seen its door.
   L.twin = !page && !shop && !made && (L.flats === 2 ? r(42) < 0.5 : L.flats === 3 && r(42) < 0.2) && st >= STYLE.FRAME && st <= STYLE.GREYSTONE;
   // Schools and other public buildings mostly stand free: then every wall is a front. Classrooms are high and have a row of tall windows.
@@ -458,7 +498,8 @@ export function lookOf(a: Pack['a'], b: number): Look {
     const most = climb(room(a, b, L)) + 0.03;
     const seen = page?.base !== undefined;
     if (most < L.b0 && !(seen && yard === 0 && st === STYLE.MODERN)) { if (most > L.b0 - (seen && st !== STYLE.MODERN ? 0.1 : 0.32) && most > 0.4) L.b0 = Math.round((most - (seen ? 0 : 0.07)) / 0.15) * 0.15; else if (st !== STYLE.MODERN && (rises || seen)) { L.b0 = Math.min(L.b0, seen ? 2.1 : 1.5); L.beside = most > 0.2 && L.b0 > 0.8 ? along(a, b, L) : 0; L.inside = !L.beside; } else L.b0 = most > 0.4 ? Math.floor(most / 0.15) * 0.15 : 0.15; }
-  } else if (!made && st > STYLE.MODERN && L.b0 > 0.15 && yard < 3.4 && !(yard === 0 && page?.base !== undefined)) { // big buildings, some of which have a block around the entrance
+  } else if (made && !L.open && st >= STYLE.FRAME && st <= STYLE.STORE && L.b0 > 0.4) L.inside = climb(room(a, b, L)) < L.b0 - 0.2; // what hangs on it knows how high the door is, so only the steps can give way
+  else if (!made && st > STYLE.MODERN && L.b0 > 0.15 && yard < 3.4 && !(yard === 0 && page?.base !== undefined)) { // big buildings, some of which have a block around the entrance
     const most = yard < STOOP.landing + 0.45 ? 0.15 : yard < STOOP.landing + 3.6 * STOOP.tread ? 0.6 : 0.9;
     L.b0 = Math.min(L.b0, Math.max(most, page?.base !== undefined ? Math.floor(climb(yard - 0.2) / 0.15) * 0.15 : 0));
   }
@@ -495,6 +536,7 @@ export function frontOf(k: Look, L: number, lv: number, shop: boolean, door: boo
     return { bays: [{ u, w, d: 0.5, kind: 4 }], doors: [], n: 1 };
   }
   if (L < 13.5) {
+    if (k.court && some && !door && !shop && L > 5.4 && lv <= 5) { const w = Math.min(k.bay === 2 ? 5 : 5.8, L - 1.5); return { bays: [{ u: L / 2, w, d: k.bay === 2 ? 0.5 : 0.85, kind: k.bay === 2 ? 2 : 1 }], doors: [], n: 1 }; } // the sun rooms at the end of a wing
     let bay: Bay | null = null;
     if (some && L > 5.2 && lv <= 5) {
       const w = Math.min(k.bay === 2 ? 3.4 : 3.2, L * 0.5), left = k.door > 0.5 || (k.door === 0.5 && (k.row & 1024) > 0), room = L - w - 0.35;

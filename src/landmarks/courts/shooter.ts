@@ -62,7 +62,7 @@ export class Shooter {
   private r = row(); private r2 = row();
   /** The way the ball is held, since when, and where it was before. */
   private grip = ''; private since = 9; private from: V3 = [0, 0, 0];
-  private walked = 0; private shoe = 1;
+  private walked = 0; private shoe = 1; private shots = 0;
   /** What People shows when they are too far away for a pose of their own. */
   private far: [Mode, number] = ['stand', 0];
 
@@ -175,8 +175,9 @@ export class Shooter {
   // ------------------------------------------------------- things that take a while --
   /** Go somewhere, around the player if need be. `until` ends it earlier. */
   *walk(x: number, z: number, pace = 1.5, until?: () => boolean, near = 0.1): Step {
-    const P = this.H.g.player;
-    for (let T = 0; T < 14 && !until?.(); T += this.dt) {
+    // Time enough to stroll to the other basket of a long court. It only ends the walk of somebody who does not get through.
+    const P = this.H.g.player, most = max(14, 6 + (1.3 * hypot(x - this.x, z - this.z)) / pace);
+    for (let T = 0; T < most && !until?.(); T += this.dt) {
       const { dt } = this, d = hypot(x - this.x, z - this.z);
       if (d < near) break;
       let dx = (x - this.x) / d, dz = (z - this.z) / d;
@@ -218,7 +219,7 @@ export class Shooter {
   *shoot(kind: Kind, make: boolean): Step {
     const { hoop: h, puppet: A, skill, r, r2, ball: b } = this, how = HOW[kind], runs = kind === 'layup' || kind === 'dunk', way = runs ? drive(h, kind, this.x, this.z, this.v, this.y, skill.size).way : null;
     if (way) this.yaw = atan2(-way.dx, -way.dz); else this.toward(h.x, h.z, kind === 'back');
-    const m: Swing = (this.swing = { kind, rise: how.rise, t: 0, out: -1, from: 0, end: 0, since: 0, drive: way }), far = way ? 1 : hypot(this.x - h.x, this.z - h.z);
+    const m: Swing = (this.swing = { kind, rise: how.rise, t: 0, out: -1, from: 0, end: 0, since: 0, drive: way, legs: [0, 2, 1][this.shots % 3], stays: [0, 1, 0, 2][this.shots++ % 4] }), far = way ? 1 : hypot(this.x - h.x, this.z - h.z);
     this.eyes = null; this.v = 0;
     for (;;) {
       const { dt } = this;
@@ -244,7 +245,7 @@ export class Shooter {
     this.swing = null;
   }
   /** What came of a shot of theirs. */
-  over(s: Shot) { if (this.swing && s === this.shot) { this.swing.end = s.made ? 1 : -1; this.swing.way = !s.made && s.iron && Math.random() < 0.5 ? 1 : 0; } }
+  over(s: Shot) { if (this.swing && s === this.shot) { this.swing.end = s.made ? 1 : -1; this.swing.way = !s.made && s.iron && Math.random() < 0.5 ? 1 : s.made && Math.random() < 0.35 ? (Math.random() < 0.6 ? 1 : 2) : 0; } }
 
   /** Go after the ball and take it, from the ground or out of the air. If it goes `far` metres off the court, or takes `long`, somebody throws it back. */
   *fetch(pace = 2.6, until?: () => boolean, far = 7, long = 11): Step {

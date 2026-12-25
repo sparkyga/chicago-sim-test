@@ -1,17 +1,23 @@
 import { inRing } from './collision';
 import { loadPack, type Pack } from './format';
 import { HeightGrid, buildGround, docked, type Level } from './build/ground';
+import { pave } from './build/apron';
 import { buildBlocks, buildPlan, type BlockJob, type PlanJob } from './build/beyond';
 import { C, isWater, RAISE } from './classes';
 import { buildFar } from './build/buildings';
 import { ballOf } from './build/mesh';
 import { buildModel } from './build/model';
 import { PLAIN, buildFacades } from './build/facades';
-import { cutCorners, dress, settle } from './build/look';
+import { cutCorners, dress, reach, settle } from './build/look';
+import { closeSlivers } from './build/slivers';
+import { trouble } from '../core/part';
+import { pages } from './book/shelf';
 import { buildProps, P } from './build/props';
 import { buildCars, buildTrees } from './build/plants';
 import { buildDecks, DeckGrid } from './decks';
 import { BANKS, ROOFS, WANT, grow } from './build/grow';
+import { plantPoles } from './build/alleys';
+import { plantStreet } from './build/street';
 import { flush, land } from './landings';
 
 /** A ring in chunk metres and what to leave out inside it: 1 trees, 2 street furniture, 4 parked cars, 8 buildings, 16 decks, 32 front doors, 64 everything on a wall, 128 the look of railings on bridges, 256 painted lines and slivers of raised ground in a roadway, 512 what is drawn of slivers beside it. The last two only above `y` metres. 1024 makes lawn of bare earth, 2048 posts under canopies, 4096 yards and small plants (`PEN`), 8192 the blanket of snow, in a convex ring. */
@@ -32,6 +38,14 @@ const buffers = (o: unknown, out: Set<ArrayBuffer>) => {
 /** How the houses are dressed. Without the file they still get clothes, by lottery. */
 let looks: Promise<Pack['a'] | null> | null = null;
 const looksOf = (url: string) => (looks ??= loadPack(url).then((p) => p.a, (e) => { console.warn(e); looks = null; return null; }));
+
+/** The poles of the alleys of the whole map, read once. */
+let poles: Promise<Pack | null> | null = null;
+const polesFrom = (url: string) => (poles ??= loadPack(url).catch((e) => { console.warn(e); poles = null; return null; }));
+
+/** The same for what stands along the streets by rule. */
+let street: Promise<Pack | null> | null = null;
+const streetFrom = (url: string) => (street ??= loadPack(url).catch((e) => { console.warn(e); street = null; return null; }));
 
 /** Drop trees, furniture and cars where a hand-built place stands. */
 function clear(a: Record<string, any>, rings: Clearing[], size: number) {
@@ -212,13 +226,23 @@ self.onmessage = async (e: MessageEvent<Job>) => {
   try {
     if (j.type === 'blocks' || j.type === 'plan') {
       const res = j.type === 'blocks' ? await buildBlocks(j) : buildPlan(await loadPack(j.url), j.lite);
-      (self as unknown as Worker).postMessage({ id: j.id, res }, [...buffers(res, new Set())]);
+      (self as unknown as Worker).postMessage({ id: j.id, res, gone: trouble.is === 'gone' }, [...buffers(res, new Set())]);
       return;
     }
     const p = await loadPack(j.url, j.type === 'near' ? 1 : 4), a = p.a;
     let res: Record<string, unknown>;
-    if (a.bstyle && j.looks) dress(a, await looksOf(j.looks), j.type === 'near' ? j.chunk : -1, j.type === 'near' ? j.at : j.type === 'far' ? [p.m.cx, p.m.cz] : undefined);
+    if (a.bstyle && j.looks) {
+      const at: [number, number] | undefined = j.type === 'near' ? j.at : j.type === 'far' ? [p.m.cx, p.m.cz] : undefined;
+      // Without its pages a house looks like another one, so a block waits for them and is asked for again. A far tile is asked for only once.
+      const [houses, book] = await Promise.all([looksOf(j.looks), at ? pages(...at, Math.max(reach(a), j.type === 'near' ? 128 + 90 : 0)).catch((e) => { if (j.type === 'near') throw e; console.warn(e); return []; }) : []]);
+      dress(a, houses, j.type === 'near' ? j.chunk : -1, at, book);
+      if (j.type === 'near') for (const p of book) if (p.made) (j.hung ??= []).push([p.at[0] - j.at[0] + j.size / 2, p.at[1] - j.at[1] + j.size / 2, 0]); // something made by hand is on them, as on those in hung.ts
+    }
     if (j.type === 'near') {
+      const from = (f: string) => j.url.replace(/c\/[^/]*$/, f), x0 = j.at[0] - j.size / 2, z0 = j.at[1] - j.size / 2, [W, T] = await Promise.all([polesFrom(from('alleys.bin')), streetFrom(from('street.bin'))]);
+      if (W) plantPoles(a, W, x0, z0, j.size);
+      if (T) plantStreet(a, T, x0, z0, j.size);
+      Object.assign(a, { at: j.at }); // where its middle is in the world, for the shops
       if (j.clear?.length) { clear(a, j.clear, j.size); clearDecks(a, j.clear, j.size); sow(a, j.clear, j.size); }
       if (j.plant?.length) plant(a, j.plant, j.size);
       if (j.cut?.length) cutDown(a, j.cut, j.size);
@@ -231,8 +255,9 @@ self.onmessage = async (e: MessageEvent<Job>) => {
       // Benches that somebody has turned: x, z, and where one looks who sits there.
       for (const [x, z, yaw] of j.face ?? []) for (let i = 0; i < (a.pt?.length ?? 0); i++) if (a.pt[i] === P.BENCH && Math.hypot((a.px[i] * j.size) / 65535 - x, (a.py[i] * j.size) / 65535 - z) < 1.2) a.pa[i] = Math.round(((yaw + Math.PI / 2) / Math.PI) * 128) & 255;
       if (j.land?.length) land(a, j.land, j.size);
+      closeSlivers(a, j.size);
       flush(a, j.size);
-      if (a.bstyle) { cutCorners(a); settle(a, j.size); Object.assign(a, { made: (j.clear ?? []).filter((c) => c.what & ~(20 | ROOFS)).map((c) => c.ring) }); } // the places made by hand, for back porches
+      if (a.bstyle) { cutCorners(a); settle(a, j.size); pave(a, j.size); Object.assign(a, { made: (j.clear ?? []).filter((c) => c.what & ~(20 | ROOFS)).map((c) => c.ring) }); } // the places made by hand, for back porches
       if (j.float?.length) lower(a, j.float);
       const docks = j.float?.length && a.cls ? docked(j.float) : undefined;
       const base = ((j.want ?? WANT.ALL) & WANT.BASE) > 0, t0 = performance.now(), H = docks ? new Stand(a.hgt as Int16Array, a.cls as Uint8Array, docks) : new HeightGrid(a.hgt as Int16Array), posts: number[] = [], steps: number[] = [], doors: number[] = [], pads: number[] = [];
@@ -265,7 +290,7 @@ self.onmessage = async (e: MessageEvent<Job>) => {
       }
       res = { boxes: buildFar(p), trees: t, m: p.m };
     }
-    (self as unknown as Worker).postMessage({ id: j.id, res }, [...buffers(res, new Set())]);
+    (self as unknown as Worker).postMessage({ id: j.id, res, gone: trouble.is === 'gone' }, [...buffers(res, new Set())]);
   } catch (err) {
     (self as unknown as Worker).postMessage({ id: j.id, error: String(err instanceof Error ? err.stack : err) });
   }

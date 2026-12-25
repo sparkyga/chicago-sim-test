@@ -78,7 +78,7 @@ export function wholefoods(k: Kit) {
   const q = k.wall(-1496.6, -2200.06, -1454, -2200.72); for (const z of [14.6, -14]) q.board(11.2, 7.6, (g, w, h) => { const r = lots(Math.round(z) + 40), C = ['#4f6f3c', '#6d8a4a', '#83a05c', '#6b4a63', '#7d5a72', '#7a5c40', '#5a7a52']; box(g, 0, 0, w, h, '#4a5a38'); for (let i = 0; i < 420; i++) { const x = r() * w, y = r() * h; g.fillStyle = C[Math.floor(Math.abs(Math.sin(x / w * 5 + z) + Math.cos(y / h * 4 + x / w * 3)) * 3 + r()) % 7]; g.beginPath(); g.ellipse(x, y, h * (0.03 + r() * 0.035), h * 0.028, r() * 3, 0, 7); g.fill(); } }, 0.1, 6.6, z, { px: 26 });
 }
 /** The YMCA on Marshfield Avenue, after a postcard of 1928: a ground floor of pale stone with round-headed windows, four flat columns in the middle, stone round the windows of both ends,
- *  a deep band under the top floor, and today's upright sign. */
+ *  a deep band under the top floor, and today's upright sign. The sidewalk of the map runs over the front steps: higher ones and people walk off their side into the air. */
 export function ymca(k: Kit) {
   const p = k.wall(-1645.46, -2528.14, -1644, -2462.9), S = p.draw, L = 32.6, STONE = 0xcbc1ab, g = 4.7; face(S, 0.12, -L, L, -1, g, STONE, CUT); for (let j = 0; j < 5; j++) face(S, 0.135, -L, L, 0.7 + j * 0.8, 0.74 + j * 0.8, 0x9f957f);
   for (let i = 0; i < 17; i++) { const z = -L + 2.2 + i * 3.85; if (Math.abs(z) < 2.4 || Math.abs(z - 27) < 2) continue; const end = Math.abs(z) > 24; win(S, 0.14, 1.15, z, end ? 1.8 : 1.3, end ? 2.7 : 2.3, { arch: !end, cols: 2, rows: 2, frame: 0x3b3a36, trim: 0xd8cfba, surround: 0.16, lit: i % 3 > 0 }); }
@@ -86,7 +86,7 @@ export function ymca(k: Kit) {
   // The middle: a panel of brick between four columns, a balcony of stone at their feet.
   face(S, 0.1, -5.6, 5.6, g, 15.9, 0x8d4d3d, B); for (const z of [-5.1, -1.7, 1.7, 5.1]) { S.box(0.32, 10.4, z, 0.6, 11, 0.95, STONE, CUT, 'k'); S.box(0.4, 15.7, z, 0.8, 0.5, 1.25, STONE, CUT, 'k'); S.box(0.4, 5.2, z, 0.8, 0.5, 1.2, STONE, CUT, 'k'); } for (const z of [-3.4, 0, 3.4]) for (let f = 0; f < 3; f++) win(S, 0.12, 6 + f * 3.4, z, 1.5, 2.3, { cols: 2, rows: 2, frame: 0xe4dfd2, trim: STONE, head: 0.3, lit: (f + z) % 2 > 0 });
   for (const s of [1, -1]) for (const z of [s * 28.3]) for (let f = 0; f < 3; f++) for (const u of [-2, 2]) { win(S, 0.05, 6 + f * 3.4, z + u, 1.35, 2.2, { cols: 1, rows: 2, frame: 0xe4dfd2, trim: STONE, surround: 0.24, lit: f % 2 > 0 }); S.box(0.16, 8.6 + f * 3.4, z + u, 0.32, 0.26, 2.3, STONE, CUT, 'k'); }
-  P.portal(p, { doors: 2, x: 0.14, z: 0, name: 'YOUNG MENS CHRISTIAN ASSOCIATION', trim: P.SAND, arch: 'round', steps: 0.4 }); P.portal(p, { doors: 1, x: 0.14, z: 27, trim: P.SAND, arch: 'flat', steps: 0.3 }); blade(p, 'YMCA', { z: 23.4, y: 6.6, h: 6.4, d: 1.7, body: 0x9e2a26, css: '#a82c27', color: '#fff4e4', edge: 0xd9d2c2 });
+  P.portal(p, { doors: 2, x: 0.14, z: 0, name: 'YOUNG MENS CHRISTIAN ASSOCIATION', trim: P.SAND, arch: 'round', steps: 0.3 }); P.portal(p, { doors: 1, x: 0.14, z: 27, trim: P.SAND, arch: 'flat', steps: 0.3 }); blade(p, 'YMCA', { z: 23.4, y: 6.6, h: 6.4, d: 1.7, body: 0x9e2a26, css: '#a82c27', color: '#fff4e4', edge: 0xd9d2c2 });
 }
 /** Target: the wall toward its parking lot. */
 export function target(k: Kit) {
@@ -123,8 +123,15 @@ export function deco(k: Kit) {
     S.box(0.02, H1 + 0.06, 0, 0.3, 0.14, l + 0.1, 0xd9d8d0, CUT, 'k'); S.box(0.1, H0 - 0.08, 0, 0.24, 0.14, l + 0.08, 0xd9d8d0, CUT, 'k'); S.box(0.09, 7.86, 0, 0.12, 0.08, l + 0.06, 0xd9d8d0, 0, 'k');
   });
 }
-/** The upright sign of Dinkel's bakery, 3329 North Lincoln Avenue, whose front stays in the new house. */
-export function dinkels(k: Kit) { const p = k.wall(-1697.08, -2496.4, -1690.02, -2482.93); blade(p, "DINKEL'S", { z: 1.4, y: 3.9, h: 6.4, d: 1.35, body: 0x2f6e5c, css: '#1f5a48', color: '#ffb35a', edge: 0x9fb8ac }); }
+/** Dinkel's bakery, 3329 North Lincoln Avenue, closed since 2022: its upright sign, and paper behind the glass of the shop. A house of seven floors behind the old front has its permit since May 2026,
+ *  but in that spring nobody had asked to tear anything down. How the ground floor is divided is guessed. */
+export function dinkels(k: Kit) {
+  const p = k.wall(-1697.08, -2496.4, -1690.02, -2482.93), S = p.draw, l = Math.hypot(7.06, 13.47), cream = 0xd9d2bf, dark = 0x24282a, y0 = Math.min(p.under(0.3, l / 2), p.under(0.3, -l / 2));
+  p.box(0.07, (3.85 + y0) / 2 - 0.1, 0, 0.14, 3.85 - y0 + 0.2, l - 0.1, cream, CUT, 'kb'); S.box(0.12, 3.9, 0, 0.3, 0.14, l - 0.1, 0xc4bca6, CUT, 'k'); S.box(0.1, y0 + 0.25, 0, 0.14, 0.7, l - 0.06, 0x3c5a50, M.TILE, 'kb');
+  for (const [z, w] of [[4.55, 4.9], [-4.55, 4.9], [0.95, 1.1], [-0.95, 1.1]] as const) { const top = 3.1, foot = w > 2 ? 0.75 : 0.62; S.box(0.17, (top + foot) / 2, z, 0.06, top - foot, w, dark, M.GLOSS, 'kb'); for (let i = 0, n = w > 2 ? 5 : 1; i < n; i++) { const u = z - w / 2 + (w * (i + 0.5)) / n; S.box(0.205, (top + foot) / 2, u, 0.02, top - foot - 0.14, w / n - 0.06, i % 2 ? 0xb39f7c : 0xbcaa88, 0, 'k'); } }
+  S.box(0.18, 1.62, 0, 0.08, 2.4, 0.76, 0x3a4a44, M.GLOSS, 'kb'); S.box(0.23, 1.5, 0.26, 0.06, 0.4, 0.04, 0xc9c4b2, M.GLOSS); p.board(0.5, 0.66, (c, w, h) => { box(c, 0, 0, w, h, '#f4f2e8'); write(c, 'BUILDING', w / 2, h * 0.2, w * 0.8, h * 0.12, '#2a3036', { weight: 700 }); write(c, 'PERMIT', w / 2, h * 0.36, w * 0.8, h * 0.12, '#2a3036', { weight: 700 }); for (let i = 0; i < 4; i++) box(c, w * 0.14, h * (0.52 + i * 0.1), w * (i % 2 ? 0.56 : 0.7), h * 0.03, '#8a8f92'); }, 0.225, 1.9, 0.98, { px: 110 });
+  blade(p, "DINKEL'S", { z: 1.4, y: 3.9, h: 6.4, d: 1.35, body: 0x2f6e5c, css: '#1f5a48', color: '#ffb35a', edge: 0x9fb8ac });
+}
 const ARCADE = [[-1177.38, -1816.13, -1193.99, -1832.14, 2], [-1193.99, -1832.14, -1215.52, -1852.62, 3]] as const;
 /** The long front across from St. Alphonsus, 3008 to 3032 North Lincoln Avenue, after photos of 2018: cream terracotta over shops, round windows between flat columns with wreaths over them, gables of a low curve along the edge. */
 export function arches(k: Kit) {

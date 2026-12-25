@@ -139,11 +139,16 @@ function cantina(k: Kit) {
   });
   const p = H.p, T = H.T; const l = on(p, a, b), S = p.draw; S.box(-0.5, T + 1.45, 0, 0.3, 2.9, l - 0.2, 0x3f6b35, M.IVY, 'b'); iron(S, -0.4, -l / 2 + 0.2, l / 2 - 0.2, T + 2.9, 0.7, 0xd8dcdc); p.bump(-0.65, -0.35, -l / 2, l / 2, T, T + 3.5); for (let i = 0; i < 6; i++) S.ball(-0.3, T + 2.6, -l / 2 + (l * (i + 0.5)) / 6, 0.1, 0.1, 0.1, 6, 0x7fa0ff, M.LAMP); tables(p, [], T, 0);
 }
-/** 3524 to 3530, on the corner of Eddy, 1935: two tall storeys of cream stone, fluted piers that end in steps. */
+/** 3524 to 3528, 1935: two tall storeys of cream stone, fluted piers that end in steps. The map has one outline for it and for the lower tavern of tan brick on the corner of Eddy, which stands beside it in the street pictures of 2022. */
 function fluted(k: Kit) {
-  const cream = 0xd8ceb4, pale = 0xe6dec8, h = 9.6; house(k, { ring: [[-529.12, -2909.55], [-515.7, -2887.37], [-483.24, -2906.96], [-496.05, -2928.33], [-498.04, -2928.35]], y: 8.3, h, wall: cream, side: 0xa8957e, code: M.STONE, to: [W, [-0.52, -0.85]], coping: pale }, (S, l, i, p) => {
+  const cream = 0xd8ceb4, pale = 0xe6dec8, h = 9.6; house(k, { ring: [[-523.1, -2899.6], [-515.7, -2887.37], [-483.24, -2906.96], [-490.7, -2919.4]], y: 8.3, h, wall: cream, side: 0xa8957e, code: M.STONE, to: [W], coping: pale }, (S, l, i, p) => {
     if (l < 3) { face(S, l, -1, h, cream, M.STONE); return; } face(S, l, -1, h, cream, M.STONE); const n = Math.round(l / 5), w = l / n; for (let j = 0; j < n; j++) { const z = -l / 2 + w * (j + 0.5); open(p, z - w / 2 + 0.75, z + w / 2 - 0.75, 0.6, 3.6, 0x6a6458, j + i * 7, 3, !i && z > 0 ? 'blinds' : 'cafe'); win(S, 0, 5.3, z, w - 1.7, 2.7, { cols: 2, rows: 3, trim: pale, frame: 0x5b564b, lit: (j + i) % 3 === 0, glass: 0x8fae94 }); for (let e = 0; e < 6; e++) S.box(0.05, 4.4, z - w / 2 + 1 + ((w - 2) * e) / 5, 0.12, 1.1, 0.16, pale, CUT, 'k'); S.box(0.06, 8.6, z, 0.16, 0.4, w - 1.6, pale, CUT, 'k'); if (j === 1 && l < 26) doorway(S, z, 1.7, 2.8, 0x6a6458); }
     for (let j = 0; j <= n; j++) { const z = Math.max(-l / 2 + 0.4, Math.min(l / 2 - 0.4, -l / 2 + w * j)); S.box(0.14, h / 2 + 0.2, z, 0.36, h + 0.8, 0.9, cream, CUT, 'b'); S.box(0.2, h / 2 + 0.4, z, 0.36, h + 1.3, 0.42, pale, CUT, 'b'); for (const e of [0.12, -0.12]) S.quad([0.39, 0.8, z + e + 0.035], [0.39, 0.8, z + e - 0.035], [0.39, h + 0.6, z + e - 0.035], [0.39, h + 0.6, z + e + 0.035], 0xb5aa8e); }
+  });
+  const tan = 0xb9a284, dark = 0x34302d, H = 8;
+  house(k, { ring: [[-529.12, -2909.55], [-523.1, -2899.6], [-490.7, -2919.4], [-496.05, -2928.33], [-498.04, -2928.35]], y: 8.3, h: H, wall: tan, side: 0x9d8a70, code: M.BRICK, to: [W, [-0.52, -0.85]], coping: dark }, (S, l, i, p) => {
+    face(S, l, -1, H, tan, M.BRICK); S.box(0.2, H - 0.25, 0, 0.45, 0.5, l + 0.2, dark, 0, 'k'); S.box(0.08, 3.95, 0, 0.2, 0.45, l, dark, 0, 'k'); if (l < 3) return; const n = Math.max(3, Math.round(l / 3.6)), w = l / n;
+    for (let j = 0; j < n; j++) { const z = -l / 2 + w * (j + 0.5); win(S, 0, 4.85, z, 1.2, 1.9, { cols: 1, rows: 2, trim: 0x6a5a4a, frame: 0x2b2826, lit: (j + i) % 2 === 0 }); if (l < 13 || z > l / 2 - 9) open(p, z - w / 2 + 0.3, z + w / 2 - 0.3, 0.7, 3.4, dark, j + 40, 2, 'cafe'); }
   });
 }
 /** 3548: the beer garden under vines closed in 2026 and was torn down. A site fence, heaps, and a board with what comes. */

@@ -1,12 +1,13 @@
 import * as THREE from 'three';
 import { clip, clipsReady, type Motion } from '../anim/clips';
-import { CODE, closeUp, distant } from '../anim/folk';
+import { CODE, closeUp, distant, ON } from '../anim/folk';
 import { sway, tip } from '../anim/cut';
 import { DOING, Sketch } from '../anim/modes';
 import { Mover, STYLES, type Beat } from '../anim/mover';
 import type { Feel } from '../anim/ways';
 import { B, Body, type Bone, type V3 } from '../anim/rig';
-import { Bend, bends, bent, HIPS, J, PLAIN, SKIN } from '../anim/skin';
+import { loosen } from '../anim/sway';
+import { Bend, bends, bent, BIND, HIPS, J, PLAIN, SKIN } from '../anim/skin';
 import { between, cloth, fingers, head, nudge, pose, reach, type Pose, type Reach } from '../anim/solve';
 import { FAR_PROPS, Held, handOf, type Prop } from './held';
 import { bentDepth, lambert, U, type Bending } from './materials';
@@ -16,7 +17,8 @@ import { hypot } from '../anim/quat';
 export const MODES = ['stand', 'walk', 'sit', 'cheer', 'wave', 'clap', 'point', 'shout', 'work', 'carry', 'phone', 'pitch', 'bat', 'lean', 'dance', 'crouch', 'toss'] as const;
 export type Mode = (typeof MODES)[number];
 /** Things a person may wear or carry. */
-export const WEAR = { cap: 1, longHair: 2, backpack: 4, coat: 8, beanie: 16, apron: 32, tray: 64, bag: 128, skirt: 256, vest: 512, shorts: 1024, barefoot: 2048, /** Head, forearms and hands are drawn by somebody else. */ own: 4096, bun: 8192, beard: 16384, /** Sleeves down to the wrist; a skirt of the same cloth as the top. */ sleeves: 32768, dress: 65536 } as const;
+export const WEAR = { cap: 1, longHair: 2, backpack: 4, coat: 8, beanie: 16, apron: 32, tray: 64, bag: 128, skirt: 256, vest: 512, shorts: 1024, barefoot: 2048, /** Head, forearms and hands are drawn by somebody else. */ own: 4096, bun: 8192, beard: 16384, /** Sleeves down to the wrist; a skirt of the same cloth as the top. */ sleeves: 32768, dress: 65536,
+  /** Cuts of a coat: down to the hip, down to the knee, and quilted and full of down; left out, a coat ends above the knee. */ short: 131072, long: 262144, puffy: 524288, gloves: 1048576, scarf: 2097152, /** A beanie that ends in nothing. */ snug: 4194304 } as const;
 
 export interface Folk { skin: number; hair: number; top: number; low: number; /** Colour of the cap, apron, vest or bag. */ accent: number; wear: number; /** How broad they are, 0 slim to 1 stout, and which shoes. */ build?: number; shoes?: number }
 export interface Person {
@@ -136,7 +138,7 @@ function walking(name: string): Reel {
   if (!clipsReady() || !c.speed || POOL.next + STEPS > REELS) return reel('stand', 0);
   r = { base: POOL.next, n: STEPS, long: c.speed * c.length }; POOL.next += STEPS; reels.set(name, r);
   const b = new Bend(PLAIN, DATA);
-  for (let i = 0; i < STEPS; i++) { c.at(i / STEPS, W1); W1.solve(); for (const s of [0, 1] as const) fingers(b, s, c.runs ? 0.5 : 0.27, 0); develop(r.base + i, b, W1); }
+  for (let i = 0; i < STEPS; i++) { c.at(i / STEPS, W1); loosen(W1, i / STEPS, !!c.runs, name.startsWith('walk')); W1.solve(); for (const s of [0, 1] as const) fingers(b, s, c.runs ? 0.5 : 0.27, 0); develop(r.base + i, b, W1); }
   return r;
 }
 /** The recording that comes closest to how somebody walks. */
@@ -177,6 +179,16 @@ class Actor {
   get walks() { return this.roams && this.moved > 0; }
   /** Seconds into the movement that is set as `motion` or `over`. */
   get clock() { return this.roams ? (this.topped ? this.mover!.played : 0) : this.time; }
+  /** Seconds that the right and the left hand have been where a pocket is: from then on one does not see them, as in a pocket. */
+  private readonly deep: [number, number] = [0, 0];
+  tucked(i: 0 | 1) { return this.deep[i] > 0.12; }
+  private tuck(p: Person, dt: number) {
+    const b = this.body, h = B.hips * 3;
+    for (const i of [0, 1] as const) {
+      const j = (i ? B.handL : B.handR) * 3, x = b.p[j] - b.p[h], y = b.p[j + 1] - b.p[h + 1], z = Math.abs(b.p[j + 2] - b.p[h + 2]);
+      this.deep[i] = !p.holds?.[i] && !p.led && !p.bones && Math.abs(x - 0.09) < 0.1 && Math.abs(y) < 0.075 && z > 0.13 && z < 0.27 && this.grips[i] < 0.2 ? this.deep[i] + dt : 0;
+    }
+  }
   /** Neither on the way anywhere nor changing from one thing to another. */
   get quiet() { return !this.roams && this.fade >= 1; }
 
@@ -226,6 +238,7 @@ class Actor {
     if ((!roams || this.topped) && (p.look || Math.abs(this.left) + Math.abs(this.down) > 0.01)) this.watch(p, dt);
     if (p.nod) tip(b, p.nod[0], p.nod[1], p.nod[2]);
     if (this.fade < 1) { this.fade = Math.min(1, this.fade + dt / this.over); const k = this.fade * this.fade * (3 - 2 * this.fade); if (k < 1) between(this.was, b, b, k, this.treads); }
+    this.tuck(p, dt);
     cloth(this.bend, b, this.flaps, first ? 0 : dt);
     this.bend.at(this.slot * SIZE).set(b);
     POOL.touch(this.slot);
@@ -338,20 +351,45 @@ const FAT = [-0.009, 0.05];
 /** Shoes that are not black. */
 const SHOES = [0xe9e6df, 0x6b4a33, 0xa98a63, 0x7d8388, 0x8c3b36, 0x3a5578];
 const HEAD = /* glsl */ `${SKIN}
+attribute vec4 pcol;
 attribute vec4 at;    // x, y, z, yaw
 attribute vec4 doing; // place of the bend, scale, what they wear
 attribute vec3 cSkin, cTop, cLow, cHair, cAcc;
+float quilt; // where on a quilted jacket, counted in seams; 0 elsewhere
 void person() {
-  int s = int(doing.x + 0.5), o = int(rig.w + 0.5);
-  skin(ivec2((s % ${WIDE}) * ${PLAIN * 2}, s / ${WIDE}));
+  int s = int(doing.x + 0.5), o = int(rig.w + 0.5), on = int(doing.z + 0.5), j = int(rig.x + 0.5), k = int(pcol.a * 255.0 + 0.5);
+  ivec2 slot = ivec2((s % ${WIDE}) * ${PLAIN * 2}, s / ${WIDE});
+  bool coat = (on & ${WEAR.coat}) != 0, puffy = coat && (on & ${WEAR.puffy}) != 0, arm = j == ${B.upperR} || j == ${B.upperL} || j == ${B.foreR} || j == ${B.foreL};
+  skin(slot);
+  quilt = 0.0;
+  float y = position.y - ${HIPS.toFixed(4)};
   { // Some are slim and some are stout: cloth and skin move out along their normals, most at the belly, not at all at neck, head, hands and feet.
-    int j = int(rig.x + 0.5); float y = position.y - ${HIPS.toFixed(4)}, fat = fract(doing.w) * ${(FAT[1] - FAT[0]).toFixed(4)} + ${FAT[0].toFixed(4)};
+    float fat = fract(doing.w) * ${(FAT[1] - FAT[0]).toFixed(4)} + ${FAT[0].toFixed(4)};
     float part = j <= ${B.chest} || (j > ${B.toeL} && j != ${J.fingersR} && j != ${J.fingersL}) ? (1.0 - 0.9 * smoothstep(0.2, 0.44, y)) * (normal.x > 0.0 && y > -0.02 ? 1.0 + 0.35 * normal.x : 1.0) : j == ${B.thighR} || j == ${B.thighL} ? 0.6 * smoothstep(-0.5, -0.05, y) : j == ${B.upperR} || j == ${B.upperL} ? 0.4 : 0.0;
     pv += nv * fat * part;
   }
-  if (o != 0 && ((int(doing.z + 0.5) >> (o - 1)) & 1) == 0) pv = vec3(0.0);
-  if ((int(doing.z + 0.5) & ${WEAR.own}) != 0) { int j = int(rig.x + 0.5); if (${OWNED.map((j) => `j == ${j}`).join(' || ')}) pv = texelFetch(uBend, ivec2((s % ${WIDE}) * ${PLAIN * 2} + j * 2, s / ${WIDE}), 0).xyz; }
-  float yw = at.w + 1.5707963, c = cos(yw), n = sin(yw);
+  // The sleeve of a coat is as wide below the elbow as above it, and gathers at the wrist.
+  if (k == ${CODE.FORE} && (on & ${WEAR.coat | WEAR.sleeves}) != 0) pv += nv * (coat ? (j == ${B.foreR} || j == ${B.foreL} ? mix(0.0185, 0.0125, smoothstep(0.03, 0.14, distance(position, BIND[j]))) : j == ${B.upperR} || j == ${B.upperL} ? 0.017 : 0.004) : j == ${B.foreR} || j == ${B.foreL} ? 0.008 : 0.002);
+  if (coat && k == ${CODE.TOP} && (j == ${B.upperR} || j == ${B.upperL}) && distance(position, BIND[j]) > 0.13) pv -= nv * 0.005; // and has no hem there
+  if (puffy && (k == ${CODE.TOP} || k == ${CODE.FORE}) && y < 0.45) {
+    pv += nv * (arm ? 0.007 : 0.012);
+    quilt = 1.0 + (arm ? distance(position, BIND[j == ${B.foreR} ? ${B.upperR} : j == ${B.foreL} ? ${B.upperL} : j]) : 0.5 - y) * 13.0;
+  }
+  // What lies in front of the chest lies on the coat that is worn, however stout: the end of a scarf, the straps of a backpack.
+  if (coat && position.x > 0.04 && y < 0.45 && (o == ${ON.scarf} || o == ${ON.backpack})) pv += turned(texelFetch(uBend, slot + ivec2(${B.chest * 2 + 1}, 0), 0), vec3(1.0, 0.0, 0.0)) * ((puffy ? 0.03 : 0.018) + 0.05 * fract(doing.w));
+  // Cuts of coats: what hangs from the waist is drawn up or let down.
+  if (coat && y < 0.0 && o == ${ON.coat} && (on & ${WEAR.short | WEAR.long}) != 0) {
+    bool cut = (on & ${WEAR.short}) != 0; vec3 down = turned(texelFetch(uBend, slot + ivec2(j * 2 + 1, 0), 0), vec3(0.0, 1.0, 0.0));
+    pv += down * y * (cut ? -0.6 : 0.42); if (cut) pv += nv * 0.155 * y;
+  }
+  // Children have larger heads for their size.
+  if (j == ${J.head} && doing.y > 0.5 && doing.y < 0.86) { vec3 h = texelFetch(uBend, slot + ivec2(j * 2, 0), 0).xyz; pv = h + (pv - h) * (1.0 + 0.24 * smoothstep(0.86, 0.62, doing.y)); }
+  if (o != 0 && ((on >> (o - 1)) & 1) == 0) pv = vec3(0.0);
+  if (o == ${ON.beanie} && (on & ${WEAR.snug}) != 0 && abs(distance(position, vec3(${(BIND[J.head][0] - 0.008).toFixed(4)}, ${(BIND[J.head][1] + 0.292).toFixed(4)}, 0.0)) - 0.034) < 0.003) pv -= nv * 0.034 + turned(texelFetch(uBend, slot + ivec2(j * 2 + 1, 0), 0), vec3(0.0, 0.04, 0.0));
+  // A hand in a pocket is not to be seen.
+  if (at.w > 50.0) { int deep = int(at.w * 0.01 + 0.5); if (((deep & 1) != 0 && (j == ${B.handR} || j == ${J.fingersR})) || ((deep & 2) != 0 && (j == ${B.handL} || j == ${J.fingersL}))) pv = texelFetch(uBend, slot + ivec2((j == ${B.handR} || j == ${J.fingersR} ? ${B.handR} : ${B.handL}) * 2, 0), 0).xyz; }
+  if ((on & ${WEAR.own}) != 0) { if (${OWNED.map((j) => `j == ${j}`).join(' || ')}) pv = texelFetch(uBend, slot + ivec2(j * 2, 0), 0).xyz; }
+  float yw = at.w - 100.0 * floor(at.w * 0.01 + 0.5) + 1.5707963, c = cos(yw), n = sin(yw);
   pv *= doing.y;
   pv = vec3(pv.x * c + pv.z * n, pv.y, -pv.x * n + pv.z * c) + at.xyz; nv = vec3(nv.x * c + nv.z * n, nv.y, -nv.x * n + nv.z * c);
 }
@@ -362,13 +400,15 @@ function parts() {
   const b: Bending = { name: 'people', head: HEAD, call: 'person();', uniforms: { uBend: { value: POOL.tex } } };
   const mat = lambert({
     name: 'people', uniforms: b.uniforms,
-    vHead: `attribute vec4 pcol;\nconst vec3 SHOES[${SHOES.length}] = vec3[](${SHOES.map((h) => `vec3(${[16, 8, 0].map((b) => (((h >> b) & 255) / 255).toFixed(3)).join(', ')})`).join(', ')});\nvarying vec3 vCol;\n${HEAD}`,
+    vHead: `const vec3 SHOES[${SHOES.length}] = vec3[](${SHOES.map((h) => `vec3(${[16, 8, 0].map((b) => (((h >> b) & 255) / 255).toFixed(3)).join(', ')})`).join(', ')});\nvarying vec3 vCol;\nvarying float vQuilt, vHold;\n${HEAD}`,
     vNormal: 'person();\nvec3 objectNormal = nv;',
     vBegin: `transformed = pv;
       int k = int(pcol.a * 255.0 + 0.5), on = int(doing.z + 0.5);
-      vCol = k == ${CODE.SKIN} ? cSkin : k == ${CODE.TOP} ? cTop : k == ${CODE.LOW} ? ((on & ${WEAR.dress}) != 0 ? cTop : cLow) : k == ${CODE.HAIR} ? cHair : k == ${CODE.ACC} ? cAcc : k == ${CODE.FORE} ? ((on & ${WEAR.coat | WEAR.sleeves}) != 0 ? cTop : cSkin) : k == ${CODE.SHIN} ? ((on & ${WEAR.skirt | WEAR.shorts}) != 0 ? cSkin : cLow) : k == ${CODE.SHOE} && (on & ${WEAR.barefoot}) != 0 ? cSkin : k == ${CODE.SHOE} && doing.w >= 1.0 ? pow(SHOES[int(doing.w) - 1], vec3(2.2)) : pow(pcol.rgb, vec3(2.2));`,
-    fHead: 'varying vec3 vCol;',
-    color: 'diffuseColor.rgb = weathered(vCol, n, w, 0.25);',
+      vQuilt = quilt; { int j = int(rig.x + 0.5); vHold = j <= ${B.chest} || j == ${B.neck} || j == ${B.head} || j == ${B.upperR} || j == ${B.upperL} ? 0.25 : -0.3; } // snow stays on heads and shoulders, not on legs that swing
+      vCol = k == ${CODE.SKIN} ? ((on & ${WEAR.gloves}) != 0 && ${[B.handR, B.handL, J.fingersR, J.fingersL].map((j) => `int(rig.x + 0.5) == ${j}`).join(' || ').replace(/^(.*)$/, '($1)')} ? vec3(0.012) + 0.22 * cAcc : cSkin) : k == ${CODE.TOP} ? cTop : k == ${CODE.LOW} ? ((on & ${WEAR.dress}) != 0 ? cTop : cLow) : k == ${CODE.HAIR} ? cHair : k == ${CODE.ACC} ? cAcc : k == ${CODE.FORE} ? ((on & ${WEAR.coat | WEAR.sleeves}) != 0 ? cTop : cSkin) : k == ${CODE.SHIN} ? ((on & ${WEAR.skirt | WEAR.shorts}) != 0 ? cSkin : cLow) : k == ${CODE.SHOE} && (on & ${WEAR.barefoot}) != 0 ? cSkin : k == ${CODE.SHOE} && doing.w >= 1.0 ? pow(SHOES[int(doing.w) - 1], vec3(2.2)) : pow(pcol.rgb, vec3(2.2));`,
+    fHead: 'varying vec3 vCol;\nvarying float vQuilt, vHold;',
+    color: `diffuseColor.rgb = weathered(vCol, n, w, vHold);
+      if (vQuilt > 0.5) { float q = abs(fract(vQuilt) - 0.5) * 2.0, e = fwidth(vQuilt); diffuseColor.rgb *= 1.0 - 0.21 * smoothstep(0.45, 1.0, q) * (1.0 - smoothstep(0.25, 0.6, e)); }`,
   });
   return (shared = { near: closeUp(), far: distant(), mat, depth: bentDepth(b) });
 }
@@ -393,9 +433,10 @@ class Batch {
     /** One of them as the shader draws them, for pictures without a browser. */
     this.mesh.userData.instance = (i: number) => bent(src, DATA, Math.round(this.a.doing.getX(i)) * SIZE);
   }
-  put(p: Person, slot: number) {
+  /** `deep`: the right hand (1) and the left one (2) are in their pockets; it travels with the turn, in hundreds. */
+  put(p: Person, slot: number, deep = 0) {
     const i = this.n++, f = p.folk, A = this.a;
-    A.at.setXYZW(i, p.x, p.y, p.z, p.yaw); A.doing.setXYZW(i, slot, p.scale, f.wear, (f.shoes ?? 0) + Math.min(0.99, f.build ?? 0.153));
+    A.at.setXYZW(i, p.x, p.y, p.z, Math.atan2(Math.sin(p.yaw), Math.cos(p.yaw)) + 100 * deep); A.doing.setXYZW(i, slot, p.scale, f.wear, (f.shoes ?? 0) + Math.min(0.99, f.build ?? 0.153));
     dye(A.cSkin, i, f.skin); dye(A.cTop, i, f.top); dye(A.cLow, i, f.low); dye(A.cHair, i, f.hair); dye(A.cAcc, i, f.accent);
   }
   /** Of those put in, all throw a shadow and the first `seen` are drawn. */
@@ -513,7 +554,7 @@ export class People {
       if (!a && p.mode === 'walk') { const l = walking(gaitOf(styleOf(p), p.speed)).long; p.stride = (p.stride + (dt * p.speed) / (l || 1)) % 1; }
       if (p.unseen) continue;
       const slot = a ? a.slot : this.seen(p);
-      if (!p.simple && (p.keen || d < this.split * this.split) && near.n < 60 && near.n < this.max) { near.put(p, slot); this.shades.push(p, slot); } else if (plain.n < this.max) plain.put(p, slot);
+      if (!p.simple && (p.keen || d < this.split * this.split) && near.n < 60 && near.n < this.max) { near.put(p, slot, a ? (a.tucked(0) ? 1 : 0) + (a.tucked(1) ? 2 : 0) : 0); this.shades.push(p, slot); } else if (plain.n < this.max) plain.put(p, slot);
     }
     // One or two alone throw their own shadow: a mesh of simple bodies only for that would be one more to draw.
     const seen = plain.n, D = this.shades, own = !seen && near.n <= 2; near.mesh.castShadow = own;
@@ -553,7 +594,12 @@ export function folk(rnd: () => number, o: { cold?: boolean; fan?: boolean; warm
   const pick = <T>(a: readonly T[]) => a[Math.floor(rnd() * a.length)], r = rnd(), light = Math.floor(rnd() * SKINS.length), old = rnd() < 0.15, h = rnd();
   let wear = 0;
   if (h < 0.32) wear |= WEAR.longHair; else if (h < 0.46) wear |= WEAR.bun; else if (h > 0.8) wear |= WEAR.beard;
-  if (o.cold) { wear |= WEAR.coat; if (rnd() < 0.55) wear |= WEAR.beanie; } else {
+  if (o.cold) {
+    wear |= WEAR.coat; if (rnd() < 0.55) wear |= WEAR.beanie;
+    // The cut of the coat, gloves and a scarf come from numbers that are there already: whoever is made up from a row of numbers stays who they are.
+    const cut = (h * 97.31) % 1, g = (h * 313.7) % 1, c = (r * 211.3) % 1; wear |= cut < 0.33 ? WEAR.puffy | WEAR.short : cut < 0.46 ? WEAR.puffy : cut < 0.6 ? WEAR.short : cut < 0.81 ? 0 : WEAR.long;
+    if (g < 0.55) wear |= WEAR.gloves; if (c < 0.4) wear |= WEAR.scarf; if (wear & WEAR.beanie && (r * 57.9) % 1 < 0.55) wear |= WEAR.snug;
+  } else {
     if (rnd() < 0.18) wear |= WEAR.cap;
     if (r < 0.14 && !(wear & WEAR.beard)) wear |= WEAR.skirt | (r < 0.08 ? WEAR.dress : 0); else if (r < (o.warm ? 0.45 : 0.24)) wear |= WEAR.shorts;
     if (rnd() < (o.warm ? 0.12 : 0.42)) wear |= WEAR.sleeves;

@@ -4,10 +4,11 @@ import { fill, lantern, opening, path, Q, ring } from './arches';
 import { person } from './figures';
 import { floods } from './floods';
 import { warm, box, front, label, plinth, railing, SERIF, write, type Kit, type Place } from './kit';
-import { bar, flat, inset, pitched, skirt, walls, type XZ } from './roofs';
+import { bar, inset, pitched, skirt, type XZ } from './roofs';
 import { skin } from './stages';
 import { cut } from './statues';
 import { redMaple } from './trees';
+import { SHOULDERS as TOP } from './ahead';
 
 const G = M.GLOSS, B = M.BRICK, ST = M.STONE, CUT = M.CONCRETE, ROOF = M.SHINGLE, IRON = 0x1d2420;
 const mine = (p: Place, ring: XZ[]) => ring.map(([x, z]): XZ => { const [u, , v] = p.local(x, 0, z); return [u, v]; });
@@ -102,10 +103,6 @@ function southHouse(k: Kit, y: number) {
   for (const s of [1, -1]) D.box(0.2, 9.0, s * (L - 0.28), 0.18, 9.4, 0.5, hi, CUT, 'k'); D.box(0.15, 16.35, 0, 0.4, 0.6, L * 2, st, CUT, 'kb'); for (const z of [6.0, 2.0, -2.0, -6.0]) balusters(D, 0.3, 16.6, z - 1.7, z + 1.7, hi, 0.85, 0.3); for (const z of [8, 4, 0, -4, -8]) D.box(0.3, 17.05, z, 0.42, 1.1, 0.5, hi, CUT, 'b'); D.box(0.42, 5, -L + 0.1, 0.12, 9.4, 0.12, 0x6b6a66, G); q.block([[0, -L], [0.35, -L], [0.35, L], [0, L]], -0.4, 4);
 }
 
-/** Outline of the hotel above its shoulders, in the map. */
-const TOP: XZ[] = [[1779.3, 1532.8], [1779.85, 1562.8], [1787.3, 1562.8], [1787.3, 1565.6], [1812.8, 1565.1], [1812.8, 1561.8], [1819.05, 1561.8], [1818.8, 1546.8], [1796.7, 1547.3], [1796.5, 1536.3], [1794.3, 1536.3], [1794.4, 1532.6]];
-/** The same block as it shows from far off, with the engine room on its roof: into a shape in map coordinates. `y` is the street. */
-export function hotelTop(S: Shape, y = 6.21) { S.at(0, y, 0); walls(S, TOP, 42, 56.6, 0x73493f, M.BRICK); flat(S, TOP, 56.5, 0x8d8880); S.box(1795.5, 58.6, 1553.5, 9.5, 4.4, 8.5, 0x7d5246, M.BRICK, 'b'); S.box(1795.5, 60.9, 1553.5, 9.9, 0.25, 8.9, 0xcfc7ba); S.at(0, 0, 0); }
 
 /** Fifteen floors of dark brick on a stone foot, set back in shoulders over the twelfth, with black awnings, clipped hedges and lamps like bunches of grapes. The shoulders and the top are where the laser survey and a photo from the Hancock have them. */
 export function ambassador(k: Kit) {
@@ -135,7 +132,7 @@ export function ambassador(k: Kit) {
   const X = 4.8, r = 1.75, Y = 2.75; for (const s of [1, -1]) { T.quad([0.25, Y, s * r], [X, Y, s * r], [X, Y + 0.75, s * r], [0.25, Y + 0.75, s * r], cloth, M.FABRIC); T.quad([0.25, Y + 0.75, s * r], [X, Y + 0.75, s * r], [X, Y + 1.25, 0], [0.25, Y + 1.25, 0], cloth, M.FABRIC); for (const x of [2.7, X - 0.1]) { D.cyl(x, s * (r - 0.05), 0, Y + 0.1, 0.05, 0.05, 8, 0xd9b45a, G); p.post(x, s * (r - 0.05), 0.08, 0, Y); } p.board(3.4, 0.5, label('AMBASSADOR', '#f3ead2', '#22262a', { lit: true, font: SERIF, weight: 700 }), 2.6, Y + 0.38, s * (r + 0.03), { a: -s * Q, px: 140, key: 'amb' }); }
   T.quad([X, Y, r], [X, Y, -r], [X, Y + 0.75, -r], [X, Y + 0.75, r], cloth, M.FABRIC); T.quad([X, Y + 0.75, r], [X, Y + 0.75, -r], [X, Y + 1.25, 0], [X, Y + 1.25, 0], cloth, M.FABRIC); p.board(3.2, 0.56, label('AMBASSADOR', '#f3ead2', '#22262a', { lit: true, font: SERIF, weight: 700 }), X + 0.03, Y + 0.38, 0, { px: 150 }); for (const x of [1.4, 3.4]) D.box(x, Y + 0.7, 0, 0.3, 0.06, 0.3, 0xffe3ad, M.LAMP);
   p.board(3.6, 3.2, front('ddd', { wall: '#d6cdba', frame: '#2a2622', base: '#9a948a' }), 0.27, 1.6, 0, { px: 80 }); D.box(0.24, 4.7, 0, 0.3, 0.6, 5.6, 0x2a2622); p.board(5.4, 0.5, label('THE AMBASSADOR', '#e9cf8c', '#2a2622', { lit: true, font: SERIF, weight: 700 }), 0.41, 4.7, 0, { px: 120 });
-  p.board(1.15, 0.8, (c, W, h) => { box(c, 0, 0, W, h, '#5a4726'); box(c, 5, 5, W - 10, h - 10, '#1f2a26'); write(c, 'PUMP ROOM', W / 2, h * 0.3, W * 0.78, h * 0.2, '#e9cf8c', { font: SERIF, weight: 700 }); write(c, 'Jacket advised.', W / 2, h * 0.56, W * 0.6, h * 0.12, '#e9cf8c', { font: SERIF }); write(c, 'Booth One is taken.', W / 2, h * 0.76, W * 0.74, h * 0.12, '#e9cf8c', { font: SERIF }); }, 0.5, 1.75, -4.0, { px: 200 });
+  p.board(1.15, 0.8, (c, W, h) => { box(c, 0, 0, W, h, '#5a4726'); box(c, 5, 5, W - 10, h - 10, '#1f2a26'); write(c, 'AMBASSADOR ROOM', W / 2, h * 0.3, W * 0.84, h * 0.17, '#e9cf8c', { font: SERIF, weight: 700 }); write(c, 'The Pump Room until 2017.', W / 2, h * 0.56, W * 0.8, h * 0.12, '#e9cf8c', { font: SERIF }); write(c, 'Booth One is still there.', W / 2, h * 0.76, W * 0.74, h * 0.12, '#e9cf8c', { font: SERIF }); }, 0.5, 1.75, -4.0, { px: 200 });
   // Lamps: five globes on an iron post.
   for (const s of [1, -1]) { const z = s * 2.75, x = 3.6; D.cyl(x, z, 0, 0.5, 0.2, 0.12, 8, IRON); D.cyl(x, z, 0.5, 2.9, 0.07, 0.05, 8, IRON); for (let i = 0; i < 4; i++) { const a = i * Q + 0.785; D.beam([x, 2.55, z], [x + Math.cos(a) * 0.36, 2.7, z + Math.sin(a) * 0.36], 0.04, IRON); D.ball(x + Math.cos(a) * 0.36, 2.9, z + Math.sin(a) * 0.36, 0.17, 0.17, 0.17, 9, 0xfff0d2, M.LAMP); } D.ball(x, 3.1, z, 0.2, 0.2, 0.2, 9, 0xfff0d2, M.LAMP); p.post(x, z, 0.15, 0, 3); }
 }

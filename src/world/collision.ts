@@ -66,7 +66,7 @@ export function stoop(x: number, z: number, a: number, g: number, h: number, n: 
 }
 
 /** Thin wall such as a railing. `shut` keeps people from climbing over it: for barriers one cannot see, and for what is closed on purpose. */
-export interface Seg { ax: number; az: number; bx: number; bz: number; y0: number; y1: number; minX: number; maxX: number; minZ: number; maxZ: number; shut?: boolean }
+export interface Seg { ax: number; az: number; bx: number; bz: number; y0: number; y1: number; minX: number; maxX: number; minZ: number; maxZ: number; shut?: boolean; /** Higher than a head and nothing to look through, such as boards: the third-person view does not go behind it. */ blind?: boolean }
 /** Pole, trunk or column. `soft`: one squeezes past it, see `closes`; found out when somebody touches it for the first time. */
 export interface Post { x: number; z: number; r: number; y0: number; y1: number; soft?: boolean }
 
@@ -212,7 +212,8 @@ export class CollisionWorld {
     const pass = (a: { x: number; z: number }, b: { x: number; z: number }) => { for (let i = 1, n = Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / 0.12); i < n; i++) if (this.resolve(a.x + ((b.x - a.x) * i) / n, a.z + ((b.z - a.z) * i) / n, lo, hi, 0.32, 0.55).n) return false; return true; };
     for (let k = 1; k < 24; k++) { const a = spots[k - 1], b = spots[k]; if (a && b && pass(a, b)) b.id = a.id; }
     const first = spots[0], last = spots[23]; if (first && last && pass(last, first)) for (const q of spots) if (q && q.id === last.id) q.id = first.id;
-    const l = spots.filter((q) => q !== null); if (l.every((q) => q.id === l[0].id)) return false;
+    const l = spots.filter((q) => q !== null); if (!l.length) return (p.soft = true); // in a slot between two houses, where nobody can stand: whoever steps off the roof there is carried across, and must not end on the trunk
+    if (l.every((q) => q.id === l[0].id)) return false;
     p.soft = true; // now without it
     if (!l.some((a, i) => l.some((b, j) => j > i && a.id !== b.id && pass(a, b)))) p.soft = false;
     return p.soft;

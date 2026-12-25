@@ -3,6 +3,7 @@ import { Body as Figure } from '../../anim/rig';
 import { pose } from '../../anim/solve';
 import { WEAR, type Folk, type Mode, type People, type Person } from '../../render/people';
 import type { Frame } from './court';
+import { Supple } from '../courts/supple';
 import { Athlete, type Act } from './figure';
 import { hypot, type Man, type P3 } from './match';
 
@@ -59,6 +60,7 @@ export class Body {
   readonly A: Athlete;
   /** The body as it is drawn. */
   private readonly now = new Figure(); private readonly bones = { body: this.now, grip: [0.27, 0.27] as [number, number] };
+  private readonly arms = new Supple(1.3);
   person: Person | null;
   x = 0; z = 0; vx = 0; vz = 0; face = 0;
   /** Plays as this man. */
@@ -83,7 +85,7 @@ export class Body {
   }
   /** In the cold they hug themselves while they stand; in the summer some have their hands on the hips. */
   cool(cold: boolean) { this.style = cold ? 'cold' : 'plain'; this.stands = cold ? 'cold' : this.ph < 0.4 ? 'tired' : 'plain'; return this; }
-  put(x: number, z: number, face: number) { this.x = x; this.z = z; this.face = face; this.vx = this.vz = 0; this.A.reset(); return this; }
+  put(x: number, z: number, face: number) { this.x = x; this.z = z; this.face = face; this.vx = this.vz = 0; this.A.reset(); this.arms.reset(); return this; }
   dress(f: Folk) { if (this.person) this.person.folk = f; return this; }
   hide(on: boolean) { if (this.person) this.person.hidden = on; }
   act(a: Act | null) { this.A.act = a; }
@@ -100,7 +102,7 @@ export class Body {
       if (on) { if (d < 0.7) g.via = g.via.slice(1); } else if (d < 0.08) { this.x = g.x; this.z = g.z; this.vx = this.vz = 0; this.rests = g.then; this.face = g.face; this.goal = null; }
     } else { this.vx = this.vz = 0; this.idle += dt; }
     const sits = !m && (this.rests === 'bench' || this.rests === 'sand') && !this.goal;
-    if (this.far) this.A.reset(); else if (!sits || !p) this.A.update(dt, { x: this.x, z: this.z, vx: this.vx, vz: this.vz, face: this.face, doing: m?.doing ?? null, t, look: this.holds && !m?.doing ? null : look, ready: m ? ready * (this.holds ? 0.3 : 1) : 0, holds: this.holds, calm: !m || this.calm, style: hypot(this.vx, this.vz) > 0.2 || m ? this.style : this.stands });
+    if (this.far) { this.A.reset(); this.arms.reset(); } else if (!sits || !p) this.A.update(dt, { x: this.x, z: this.z, vx: this.vx, vz: this.vz, face: this.face, doing: m?.doing ?? null, t, look: this.holds && !m?.doing ? null : look, ready: m ? ready * (this.holds ? 0.3 : 1) : 0, holds: this.holds, calm: !m || this.calm, style: hypot(this.vx, this.vz) > 0.2 || m ? this.style : this.stands });
     if (!p) return;
     const [X, Z] = f.world(this.x, this.z); p.x = X; p.z = Z; p.scale = this.size; p.hidden = this.rests === 'gone' && !m;
     p.y = f.y(this.x, this.z) - 0.02 * (sits ? 0 : 1); p.yaw = f.yaw(this.face);
@@ -108,7 +110,7 @@ export class Body {
     if (sits) {
       p.bones = null; if (this.rests === 'bench') { p.mode = 'sit'; p.seat = 0.45 / this.size; } else p.pose = this.sand;
       if (look) { const [u, v] = f.world(look.x, look.z); this.eye.x = u; this.eye.z = v; this.eye.y = f.y0 + look.y; p.look = this.eye; } else p.look = null;
-    } else { p.look = null; if (!this.far) { pose(this.now, this.A.S.p); const g = this.A.S.p.grip!; this.bones.grip[0] = g[0]; this.bones.grip[1] = g[1]; } }
+    } else { p.look = null; if (!this.far) { pose(this.now, this.A.S.p); this.arms.settle(this.now, dt); const g = this.A.S.p.grip!; this.bones.grip[0] = g[0]; this.bones.grip[1] = g[1]; } }
   }
   private eye = { x: 0, y: 0, z: 0 };
   private lounge: (s: Sketch, t: number) => void;

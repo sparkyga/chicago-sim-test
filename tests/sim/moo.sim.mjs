@@ -41,6 +41,10 @@ s.tap('KeyE'); s.run(0.2); t.ok(!G.act && G.claims.by('farm') === null && !docum
 }
 {
   conditions.time = new Date('2026-07-10T14:00:00-05:00'); await s.go(1376.4, 317.4); s.run(2); const zone = G.sites.live.get('zoo-farm').zone, back = zone.animals.every((q) => !q.a.called && !q.a.away); s.said.length = 0; const m = zone.meetings.find((q) => q.kinds[0] === 'pig'); zone.greet(m, 'pig'); s.run(0.2); t.ok(back && s.said.some((l) => l === 'The pig: Moo.'), `in the morning all are back, and the pig says "${s.said[0]}"`);
+  // A nap is not a night: whoever is greeted by day wakes up and answers, at night it sleeps on.
+  const pigs = zone.animals.filter((q) => q.kind === 'pig'), told = []; for (const q of pigs) q.a.pick('side', 60); s.run(9); const flat = pigs.every((q) => q.a.asleep && q.a.rig.q.flat); s.said.length = 0; zone.greet(m, 'pig'); s.run(2.2); const up = pigs.filter((q) => !q.a.asleep), P1 = up[0]?.a.rig, lid = P1 && !P1.rests && Math.abs(P1.q.flat) < 0.3;
+  for (const act of ['side', 'curl', 'sleep']) for (const q of zone.animals) { const E = G.sites.live.get('zoo-farm') && q.a, env = { x: 0, y: 0, z: 0, still: 0, near: () => 0, few: false }; E.pick(act, 60); E.hello = -1; E.greet({ ...env, night: false }, true); if (E.asleep) told.push(`${q.kind} sleeps on by day`); E.pick(act, 60); E.hello = -1; E.greet({ ...env, night: true }, true); if (!E.asleep) told.push(`${q.kind} is woken at night`); E.pick('stand', 2); E.hello = -1; }
+  t.ok(flat && up.length === 1 && lid && s.said.includes('The pig: Moo.') && !told.length, `a pig that naps on its side wakes when it is greeted, lifts its head and says "${s.said[0]}"; at night nobody of the farm wakes${some(told)}`);
 }
 {
   // It strikes ten while somebody is in there, wherever that is: they can walk out.

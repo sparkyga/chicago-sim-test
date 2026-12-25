@@ -23,6 +23,7 @@ export type Part =
   | { k: 'entry'; at: number; w?: number; leaf?: number; h?: number; arch?: 'pointed' | 'round'; glass?: 'half' | 'top' | 'oval' | 'full' | 'fan' | ''; color?: number; side?: number; over?: number };
 export interface Lot {
   n: number; street: string; /** From the survey: west, north, east and south edge, which way it looks, from the front wall to the sidewalk, where the walls end. */ box: [number, number, number, number]; face: 'n' | 'e' | 's' | 'w'; edge: number; top: number; /** Of a pitched roof: where it begins. */ eave?: number;
+  /** On a street at an angle: middle of the front wall, width, depth, and how far it is turned from east to north. The box is then only what lies around it. */ spot?: [x: number, z: number, w: number, d: number, turn: number];
   /** Nothing hangs over the lot line. Sides that look into a crack: no windows there. */ tight?: boolean; blind?: 'l' | 'r' | 'lr'; heel?: boolean; /** Something stands a few steps behind it: no stairs there. */ shut?: boolean; back?: number;
   wall: number; code?: number; side?: number; sideCode?: number; floors: number; /** Height of the ground floor over the garden, and of the first floor over that. */ base: number; first?: number; trim?: number; sash?: number; /** The lowest courses. */ foot?: [h: number, color: number, code?: number];
   parts: Part[]; bands?: [y: number, h: number, color?: number][];
@@ -33,13 +34,14 @@ export interface Lot {
   /** The long wall of a corner house: which side, how many windows in a row, what is on its ground floor. */ flank?: { s: 'l' | 'r'; n: number; low?: 'windows' | 'high' | 'shop' | ''; doors?: number[] };
   garden?: Span | false; fence?: 'iron' | 'pickets' | 'white' | ''; piers?: number; hedge?: number; side_?: number; ivy?: boolean;
 }
-const TURN = { e: 0, n: Q, w: Math.PI, s: -Q }, TIP = 0.0185, LIME = 0xcfc6b2, DARK = 0x2a2c2e;
+const TURN = { e: 0, n: Q, w: Math.PI, s: -Q }, TIP = 0.0185, LIME = 0xcfc6b2, DARK = 0x2a2c2e, turn = (o: Lot) => (o.spot ? o.spot[4] - TIP : TURN[o.face]);
 /** Sun and sky make brick redder than it is in a photograph. */
 const calm = (c: number, k = 0.24) => { const r = c >> 16, g = (c >> 8) & 255, b = c & 255, m = r * 0.3 + g * 0.55 + b * 0.15, f = (v: number) => Math.round(v + (m - v) * k); return (f(r) << 16) | (f(g) << 8) | f(b); };
 const span = (f: Floors): number[] => (typeof f === 'number' ? [f] : Array.from({ length: f[1] - f[0] + 1 }, (_, i) => f[0] + i));
 
 /** Where the front wall stands, and how wide and deep the house is, turned as the streets are. */
 export function plot(o: Lot) {
+  if (o.spot) { const [x, z, w, d] = o.spot; return { x, z, w, r: w / 2, d, edge: o.edge, deep: 0, sw: 1.35, zd: 0 }; }
   const [x0, z0, x1, z1] = o.box, along = o.face === 'e' || o.face === 'w', W = along ? z1 - z0 : x1 - x0, L = along ? x1 - x0 : z1 - z0, d = o.door, deep = !d ? 0 : d.porch === 'wide' || d.porch === 'stack' || d.porch === 'posts' ? 1.5 : 1.05;
   const need = d && o.base > 0.3 ? deep + o.base * 1.05 + 0.25 : 0, back = o.back ?? Math.min(2.8, Math.max(0, need - o.edge)), x = o.face === 'e' ? x1 - back : o.face === 'w' ? x0 + back : (x0 + x1) / 2, z = o.face === 's' ? z1 - back : o.face === 'n' ? z0 + back : (z0 + z1) / 2;
   const w = W - L * TIP - 0.04, r = w / 2, sw = d?.w ?? (d?.twin ? 1.8 : 1.35), zd = d ? Math.max(-r + sw / 2 + 0.1, Math.min(r - sw / 2 - 0.1, r - d.at * w)) : 0;
@@ -57,7 +59,7 @@ function arc(S: Shape, y: number, z: number, R: number, ring: number, c: number,
 }
 export function lot(k: Kit, given: Lot) {
   const o: Lot = (given.code ?? BR) === BR ? { ...given, wall: calm(given.wall), side: given.side === undefined ? undefined : calm(given.side) } : given;
-  const { x, z, w, r, d, edge, deep, sw, zd } = plot(o), h = new House(k, x, z, w, d, edge, TURN[o.face]), S = h.S, p = h.p, code = o.code ?? BR, trim = o.trim ?? LIME, sash = o.sash ?? DARK, Z = (s: number) => r - s * w, base = o.base, pitch = o.eave !== undefined && !o.slate, E = o.eave ?? o.top - 0.55;
+  const { x, z, w, r, d, edge, deep, sw, zd } = plot(o), h = new House(k, x, z, w, d, edge, turn(o)), S = h.S, p = h.p, code = o.code ?? BR, trim = o.trim ?? LIME, sash = o.sash ?? DARK, Z = (s: number) => r - s * w, base = o.base, pitch = o.eave !== undefined && !o.slate, E = o.eave ?? o.top - 0.55;
   const rest = o.floors > 1 ? (E - base - (o.first ?? (E - base) / o.floors)) / (o.floors - 1) : E - base, ys = Array.from({ length: o.floors }, (_, i) => (i ? base + (o.first ?? rest) + (i - 1) * rest : base)), high = (i: number) => (ys[i + 1] ?? E) - ys[i], side = o.side ?? o.wall, sm = o.sideCode ?? code, up = pitch || o.slate ? E : o.top - 0.05;
   // The walls. What lies behind a balcony is open.
   const holes: [number, number, number, number][] = []; for (const q of o.parts) if (q.k === 'log') for (const i of span(q.f)) holes.push([Z(q.at[1]), Z(q.at[0]), ys[i], ys[i] + high(i) - 0.42]);
@@ -155,8 +157,8 @@ export function lot(k: Kit, given: Lot) {
 export function rows(g: Game, all: Record<string, Lot[]>) {
   for (const [id, L] of Object.entries(all)) {
     for (const o of L) {
-      const [a, n, b, s] = o.box, e = 0.12; g.world.clearing([[a - e, n - e], [b + e, n - e], [b + e, s + e], [a - e, s + e]], { buildings: true, doors: true, cars: false, furniture: false });
-      const v = plot(o), A = TURN[o.face] + TIP, at = (u: number, t: number): [number, number] => [v.x + u * Math.cos(A) + t * Math.sin(A), v.z - u * Math.sin(A) + t * Math.cos(A)], ring = (u0: number, u1: number, w0: number, w1: number, q: object) => g.world.clearing([at(u0, w0), at(u1, w0), at(u1, w1), at(u0, w1)], { cars: false, furniture: false, ...q });
+      const [a, n, b, s] = o.box, e = 0.12, v = plot(o), A = turn(o) + TIP, at = (u: number, t: number): [number, number] => [v.x + u * Math.cos(A) + t * Math.sin(A), v.z - u * Math.sin(A) + t * Math.cos(A)], ring = (u0: number, u1: number, w0: number, w1: number, q: object) => g.world.clearing([at(u0, w0), at(u1, w0), at(u1, w1), at(u0, w1)], { cars: false, furniture: false, ...q });
+      g.world.clearing(o.spot ? [at(0.3, -v.r), at(0.3, v.r), at(-v.d, v.r), at(-v.d, -v.r)] : [[a - e, n - e], [b + e, n - e], [b + e, s + e], [a - e, s + e]], { buildings: true, doors: true, cars: false, furniture: false });
       // The garden before it is made here too, so the rules put no fence and no plants of their own there. No tree of the map grows through porch or stairs.
       ring(-0.9, v.edge + 0.15, -v.r - 0.4, v.r + 0.4, { trees: false, doors: true }); ring(-0.5, Math.min(v.edge, v.deep + 0.6), -v.r, v.r, {}); if (o.door) ring(0, v.edge, v.zd - v.sw / 2 - 0.4, v.zd + v.sw / 2 + 0.4, {});
     }

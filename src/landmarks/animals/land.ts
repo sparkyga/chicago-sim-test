@@ -1,5 +1,6 @@
 import type { Game } from '../../game/game';
 import { U } from '../../render/materials';
+import { raise } from '../../render/species';
 import { P } from '../../world/build/props';
 import { C, isWater } from '../../world/classes';
 import { inRing, topAt, type Prism } from '../../world/collision';
@@ -12,10 +13,14 @@ import { Turf } from './turf';
 import { at, FRAMES, S_WALL } from '../wrigley/plan';
 import { PENS } from '../zoo/pens';
 
-export interface Spot { x: number; y: number; z: number; /** Way to face, where it matters. */ yaw?: number }
-export interface Tree extends Spot { /** Radius of the crown and height. */ r: number; h: number }
+export interface Spot { x: number; y: number; z: number; /** Way to face, where it matters. */ yaw?: number; /** Nothing under its tail: a lamp, a wire, a twig. */ slim?: boolean }
+export interface Tree extends Spot { /** Radius of the crown and height. */ r: number; h: number; /** Where the crown begins, as a share of the height. */ low: number; /** Its species, and how far the crown is lifted: render/species.ts. */ kind: number; lift: number }
 /** Something small that stands on the ground and that the player walks through, but no bird should. */
 interface Thing { x: number; z: number; r: number }
+
+/** What the poles of the alleys tell (world/build/alleys.ts): the wires that begin in the square round a point, with their ends, how far they hang through, and how thick they are. */
+interface Wire { a: [number, number, number]; b: [number, number, number]; sag: number; r: number }
+interface Lines { near(x: number, z: number): Iterable<Wire> }
 
 const CELL = 16, N = 16;
 /** Everything in a chunk that has to be found by place: trees and street furniture by squares of 16 m, points along the raised
@@ -55,8 +60,8 @@ export class Land {
     let s = this.sorted.get(c);
     if (s) return s;
     this.sorted.set(c, (s = { trees: Array.from({ length: N * N }, () => []), things: Array.from({ length: N * N }, () => []), rail: [], over: null }));
-    const T = c.trees, size = N * CELL, q = size / 65535, at = (x: number, z: number) => Math.min(N - 1, Math.max(0, Math.floor((z - c.z0) / CELL))) * N + Math.min(N - 1, Math.max(0, Math.floor((x - c.x0) / CELL)));
-    for (let o = 0; o < T.length; o += 16) { const x = T[o + 12] + c.x0, z = T[o + 14] + c.z0; s.trees[at(x, z)].push({ x, y: T[o + 13], z, r: Math.hypot(T[o], T[o + 2]), h: T[o + 5] }); }
+    const T = c.trees, W = this.g.world, key = W.key(c.i, c.j), lifts = W.grove?.lifts(key), kinds = W.grove?.kinds(key), size = N * CELL, q = size / 65535, at = (x: number, z: number) => Math.min(N - 1, Math.max(0, Math.floor((z - c.z0) / CELL))) * N + Math.min(N - 1, Math.max(0, Math.floor((x - c.x0) / CELL)));
+    for (let o = 0; o < T.length; o += 16) { const x = T[o + 12] + c.x0, z = T[o + 14] + c.z0; s.trees[at(x, z)].push({ x, y: T[o + 13], z, r: Math.hypot(T[o], T[o + 2]), h: T[o + 5], low: raise(0.25, lifts?.[o / 16] ?? 0), kind: kinds?.[o / 16] ?? 1, lift: lifts?.[o / 16] ?? 0 }); }
     const { px, py, pt, pv } = c.raw;
     if (px) for (let i = 0; i < px.length; i++) {
       const r = pt[i] === P.BENCH ? 0.95 : pt[i] === P.DIVVY ? 0.45 * Math.max(6, Math.min(16, pv[i])) + 0.6 : pt[i] === P.BUS ? (pv[i] ? 4.2 : 0.15) : pt[i] === P.BIKERACK ? 0.5 : pt[i] === P.COLUMN || pt[i] === P.PIER ? 0.6 : 0.4, x = c.x0 + px[i] * q, z = c.z0 + py[i] * q;
@@ -135,6 +140,7 @@ export class Land {
     if (p.hx || p.hz || W.slab(x, z, y + 0.05, y + 0.9) || g.rooms.at(x, y + 0.5, z)) return false;
     let ok = true;
     this.around('things', x, z, 7 + r, (t) => { if ((t.x - x) ** 2 + (t.z - z) ** 2 < (t.r + r) ** 2) ok = false; });
+    if (ok) this.around('trees', x, z, 0.8 + r, (t) => { const q = t as Tree, w = q.r * 0.055 + Math.min(0.3, r * 0.6); if ((q.x - x) ** 2 + (q.z - z) ** 2 < w * w) ok = false; }); // nor in a trunk
     if (ok) for (const l of g.locals.list) if (Math.abs(l.x - x) < 0.6 + r && Math.abs(l.z - z) < 0.6 + r) return false;
     return ok;
   }
@@ -190,8 +196,8 @@ export class Land {
     const c = W.chunkAt(x, z), over = c && this.sort(c).over;
     if (over) { const h = over[Math.floor((z - c.z0) / 4) * 64 + Math.floor((x - c.x0) / 4)]; if (y > h - 1.4 - r && y < h + 4.4 + r) return false; }
     let ok = true;
-    // A crown is an egg between a quarter of the height and the top.
-    if (y < s.y + 32) this.around('trees', x, z, 8, (t) => { const q = t as Tree, a = q.r * 0.95 + leaf, b = q.h * 0.38 + leaf; if (a > 0 && b > 0 && ((q.x - x) ** 2 + (q.z - z) ** 2) / (a * a) + ((y - q.y - q.h * 0.63) / b) ** 2 < 1) ok = false; });
+    // A crown is an egg from a quarter of the height, or where the city has cut it, to the top.
+    if (y < s.y + 32) this.around('trees', x, z, 8, (t) => { const q = t as Tree, a = q.r * 0.95 + leaf, b = q.h * (1.01 - q.low) / 2 + leaf; if (a > 0 && b > 0 && ((q.x - x) ** 2 + (q.z - z) ** 2) / (a * a) + ((y - q.y - q.h * (1.01 + q.low) / 2) / b) ** 2 < 1) ok = false; });
     return ok;
   }
   /** Is a small bird at this point in the middle of something solid? */
@@ -225,12 +231,35 @@ export class Land {
       for (let k = 0; k < R!.px.length; k++) {
         if (R!.pt[k] !== P.LAMP) continue;
         const u = (R!.px[k] * S) / 65535, v = (R!.py[k] * S) / 65535, a = (R!.pa[k] / 256) * Math.PI * 2, tall = R!.pv[k], arm = (tall ? 2.4 : 1.6) + 0.12, px = c.x0 + u + Math.cos(a) * arm, pz = c.z0 + v - Math.sin(a) * arm;
-        if ((px - x) ** 2 + (pz - z) ** 2 < r * r) out.push({ x: px, y: c.H.at(u, v) + 0.12 + (tall ? 9.2 : 7.4) + 0.065, z: pz, yaw: a - Math.PI / 2 });
+        if ((px - x) ** 2 + (pz - z) ** 2 < r * r) out.push({ x: px, y: c.H.at(u, v) + 0.12 + (tall ? 9.2 : 7.4) + 0.065, z: pz, yaw: a - Math.PI / 2, slim: true });
       }
     }
     return out;
   }
 
+  /** A few of the thick wires between the poles of the alleys that pass near a point: each a list of places from one end to the other, half a metre apart. None until the poles are known. */
+  wires(x: number, z: number, r: number, rnd: () => number = Math.random): Spot[][] {
+    const L = (this.g.world as { lines?: Lines | null }).lines, found = new Set<Wire>(); if (!L) return [];
+    for (const [u, v] of [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]]) for (const w of L.near(x + u, z + v)) {
+      if (w.r < 0.015 || found.has(w)) continue; const ex = w.b[0] - w.a[0], ez = w.b[2] - w.a[2], t = Math.max(0, Math.min(1, ((x - w.a[0]) * ex + (z - w.a[2]) * ez) / (ex * ex + ez * ez || 1))); if (Math.hypot(w.a[0] + ex * t - x, w.a[2] + ez * t - z) < r) found.add(w);
+    }
+    const l = [...found], out: Spot[][] = [], { x0, z0, chunk: S } = this.g.world.man;
+    while (l.length && out.length < 3) { const [w] = l.splice(Math.floor(rnd() * l.length), 1), { a, b } = w, n = Math.ceil(Math.hypot(b[0] - a[0], b[2] - a[2]) / 0.5), yaw = Math.atan2(-(b[2] - a[2]), b[0] - a[0]); if (n < 8) continue;
+      // It is drawn in a few straight pieces, each chunk for itself, and feet belong on those.
+      const cut = [0, 1], long = n * 0.5, knots: number[] = []; for (const [p, q, o] of [[a[0], b[0], x0], [a[2], b[2], z0]]) for (let e = Math.ceil((Math.min(p, q) - o) / S) * S + o; e < Math.max(p, q); e += S) cut.push((e - p) / (q - p)); cut.sort((p, q) => p - q);
+      for (let i = 1; i < cut.length; i++) { const m = (cut[i] - cut[i - 1]) * long > 24 ? 4 : 2; for (let k = 0; k < m; k++) knots.push(cut[i - 1] + ((cut[i] - cut[i - 1]) * k) / m); } knots.push(1);
+      const low = (t: number) => 4 * w.sag * t * (1 - t), hang = (t: number) => { let i = 1; while (i < knots.length - 1 && knots[i] < t) i++; const p = knots[i - 1], q = knots[i], k = (t - p) / (q - p || 1); return low(p) + (low(q) - low(p)) * k; };
+      out.push(Array.from({ length: n + 1 }, (_, i) => { const t = i / n; return { x: a[0] + (b[0] - a[0]) * t, y: a[1] + (b[1] - a[1]) * t - hang(t) + w.r, z: a[2] + (b[2] - a[2]) * t, yaw }; }));
+    }
+    return out;
+  }
+  /** Up to n places in a row on one wire, not all of them side by side, facing one way or the other. */
+  row(x: number, z: number, r: number, n: number, gap: number, rnd: () => number): Spot[] {
+    const W = this.wires(x, z, r, rnd).filter((w) => w.length > 6); if (!W.length) return [];
+    const w = W[Math.floor(rnd() * W.length)], step = Math.hypot(w[1].x - w[0].x, w[1].z - w[0].z) || 0.1, out: Spot[] = [], long = w.length * step, need = n * gap * 1.7, from = 0.6 + rnd() * Math.max(0, long - 1.2 - need), most = rnd();
+    for (let d = from; d < long - 0.6 && out.length < n; d += gap * (rnd() < 0.75 ? 1 + 0.4 * rnd() : 2.5 + 3 * rnd())) { const i = Math.min(w.length - 2, Math.floor(d / step)), k = Math.min(1, d / step - i), p = w[i], e = w[i + 1], q = { x: p.x + (e.x - p.x) * k, y: p.y + (e.y - p.y) * k, z: p.z + (e.z - p.z) * k }; if (this.wild(q.x, q.z) && this.sky(q.x, q.y + 0.35, q.z, 0.2, 0.2)) out.push({ ...q, yaw: p.yaw! + (rnd() < most ? 0 : Math.PI), slim: true }); }
+    return out;
+  }
   /** Tops of the walls of flat roofs that look down on a point: places in a row, `gap` apart, facing out. */
   ledge(x: number, z: number, r: number, n: number, gap: number, rnd: () => number): Spot[] {
     const W = this.g.world, y0 = W.surface(x, z).y, best: { d: number; s: Spot[] }[] = [];
