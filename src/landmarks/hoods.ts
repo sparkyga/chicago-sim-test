@@ -2,6 +2,7 @@ import type { Game } from '../game/game';
 import { broadway } from './hoods/broadway';
 import { bucktown } from './hoods/bucktown';
 import { depaul } from './hoods/depaul';
+import { diversey } from './hoods/diversey';
 import { goldcoast } from './hoods/goldcoast';
 import { gooseisland } from './hoods/gooseisland';
 import { lakevieweast } from './hoods/lakevieweast';
@@ -27,5 +28,5 @@ import { streetssouth } from './hoods/streetssouth';
 
 /** The neighborhoods, one file each: whatever schools, churches, parks and houses have that the map and the rules do not know. */
 export function hoods(g: Game) {
-  for (const f of [lakeviewwest, lakevieweast, broadway, wrigleyville, southport, northcenter, bucktown, wickerpark, today, ukrainian, westtown, gooseisland, depaul, lincolnnorth, lincolnwest, lincolneast, parks, oldtown, goldcoast, nearnorth, towersnorth, towerssouth, streetsnorth, streetssouth, cityPlaygrounds]) f(g);
+  for (const f of [lakeviewwest, lakevieweast, broadway, wrigleyville, southport, northcenter, bucktown, wickerpark, today, ukrainian, westtown, gooseisland, depaul, diversey, lincolnnorth, lincolnwest, lincolneast, parks, oldtown, goldcoast, nearnorth, towersnorth, towerssouth, streetsnorth, streetssouth, cityPlaygrounds]) f(g);
 }
