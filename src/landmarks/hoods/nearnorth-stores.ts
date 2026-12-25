@@ -1,10 +1,11 @@
 import { M } from '../../game/art';
 import type { Shape } from '../../world/build/shape';
 import { glaze } from '../exteriors/facade';
-import { warm, write, type Kit } from '../exteriors/kit';
+import { warm, write, type Kit, type Place } from '../exteriors/kit';
 import { flat, type XZ } from '../exteriors/roofs';
 import { rnd } from '../exteriors/townhouses';
 import { B, block, CUT, parts, sheet, strip, whole } from './nearnorth-kit';
+import { inside, type Inside } from './northcenter-shops';
 
 /** Panels of pale concrete in long strips of four tones, course over course. */
 function panels(S: Shape, a: number, b: number, y0: number, y1: number, seed: number, tones = [0xd9d6cd, 0xcac7be, 0xbfbcb3, 0xe2dfd7], step = 1.25) {
@@ -12,6 +13,8 @@ function panels(S: Shape, a: number, b: number, y0: number, y1: number, seed: nu
   for (let j = 0; j < n; j++) { let z = a; for (let i = 0; z < b - 0.01; i++) { const e = Math.min(b, z + 4 + rnd(seed + j * 17 + i * 5) * 8), f = b - e < 2 ? b : e; sheet(S, z, f, y0 + h * j, y0 + h * (j + 1), tones[Math.floor(rnd(seed * 3 + j * 7 + i * 11) * 4)], CUT); z = f; } }
 }
 const shopfront = (S: Shape, a: number, b: number, y0: number, y1: number, seed: number) => glaze(S, 0.04, y0, y1, a, b, Math.max(1, Math.round((b - a) / 1.6)), 2, { glass: 0x33424a, bar: 0x2b2f32, lit: 0.75, seed, wide: 0.1 });
+/** The same with a shop behind it. */
+const open = (p: Place, a: number, b: number, y0: number, y1: number, kind: Inside, seed: number) => { shopfront(p.draw, a, b, y0, y1, seed); inside(p, kind, 0.065, y0 + 0.05, y1 - 0.05, a, b, seed); };
 
 // ------------------------------------------------------------------ Target ----
 /** 1200 North Larrabee, 2013, after the elevations in its zoning file: brick to the second floor with tall slots of glass, pale panels in bands above, a corner of glass under a
@@ -74,11 +77,11 @@ export function twain(k: Kit) {
     const L = l / 2, front = i >= 6;
     if (!front) { sheet(S, -L, L, -1, H, COMMON, B); if (l > 5) for (let f = -1; f < 4; f++) for (const z of parts(-L + 0.6, L - 0.6, Math.round(l / 3.1))) strip(S, z, F0 + 0.75 + fh * f, 1, 1.7, 1, { frame: 0xe9e6dc, seed: z + f, rail: 0.5 }); return; }
     sheet(S, -L, L, F0, H, BUFF, B); sheet(S, -L, L, -1, F0, TC, CUT); top(S, l);
-    if (l < 4 && i < 13) { shopfront(S, -L + 0.05, L - 0.05, 0.4, 3.5, i); if (i % 2 === 0) for (let f = 0; f < 4; f++) win(S, 0, f, i); if (i % 2) sheet(S, -L, L, F0 + 0.8, H - 1.2, TC, CUT, 0.02); return; }
+    if (l < 4 && i < 13) { open(p, -L + 0.05, L - 0.05, 0.4, 3.5, i % 2 ? 'blinds' : 'shelves', i); if (i % 2 === 0) for (let f = 0; f < 4; f++) win(S, 0, f, i); if (i % 2) sheet(S, -L, L, F0 + 0.8, H - 1.2, TC, CUT, 0.02); return; }
     // The long walls: bays of white at both ends, pairs of windows joined by carved panels between them.
     const bay = 3.4, ends = [L - bay / 2, -L + bay / 2 + (i === 13 ? 0 : 0)]; for (const z of ends) { sheet(S, z - bay / 2, z + bay / 2, F0 + 0.75, H, TC, CUT, 0.03); for (let f = 0; f < 4; f++) { strip(S, z, F0 + 0.75 + fh * f, 1.2, 1.85, 1, { frame: 0x8d877a, seed: z + f, rail: 0.5, x: 0.04 }); if (f < 2) sheet(S, z - 0.6, z + 0.6, F0 + 2.75 + fh * f, F0 + 3.95 + fh * f, CARVE, CUT, 0.06); } S.box(0.3, F0 + fh * 2 + 0.45, z, 0.6, 0.55, 1.9, TC, CUT, 'k'); }
     const a = -L + bay + 0.4, b = L - bay - 0.4, n = Math.round((b - a) / 2.7); parts(a, b, n).forEach((z, j) => { for (let f = 0; f < 4; f++) win(S, z, f, j); if (j % 2 === 0) for (const f of [0, 1]) { sheet(S, z - 0.62, z + 0.62, F0 + 2.75 + fh * f, F0 + 3.98 + fh * f, CARVE, CUT, 0.04); S.quad([0.06, F0 + 3.9 + fh * f, z + 0.35], [0.06, F0 + 3 + fh * f, z], [0.06, F0 + 3 + fh * f, z], [0.06, F0 + 3.9 + fh * f, z - 0.35], TC); } });
-    const m = Math.round((l - 5) / 4.6), w = (l - (i === 13 ? 5 : 0.6)) / m; for (let j = 0; j < m; j++) { const z = L - 0.3 - w * (j + 0.5), c = [0xb3343a, 0x2f5f4a, 0x2f4a6a, 0x8a5a2a][j % 4]; if (i === 13 && j === m - 1) break; shopfront(S, z - w / 2 + 0.25, z + w / 2 - 0.25, 0.4, 3.4, j + i); if (j % 2 === 0) { const T = p.thin; T.quad([0.1, 3.75, z + w / 2 - 0.3], [1.2, 3, z + w / 2 - 0.3], [1.2, 3, z - w / 2 + 0.3], [0.1, 3.75, z - w / 2 + 0.3], c, M.FABRIC); T.quad([1.2, 2.75, z + w / 2 - 0.3], [1.2, 2.75, z - w / 2 + 0.3], [1.2, 3, z - w / 2 + 0.3], [1.2, 3, z + w / 2 - 0.3], c, M.FABRIC); } else sheet(S, z - w / 2 + 0.2, z + w / 2 - 0.2, 3.5, 4.2, c, M.GLOSS, 0.08); }
+    const m = Math.round((l - 5) / 4.6), w = (l - (i === 13 ? 5 : 0.6)) / m; for (let j = 0; j < m; j++) { const z = L - 0.3 - w * (j + 0.5), c = [0xb3343a, 0x2f5f4a, 0x2f4a6a, 0x8a5a2a][j % 4]; if (i === 13 && j === m - 1) break; open(p, z - w / 2 + 0.25, z + w / 2 - 0.25, 0.4, 3.4, (['cafe', 'shelves', 'blinds', 'shelves'] as const)[(j + i) % 4], j + i); if (j % 2 === 0) { const T = p.thin; T.quad([0.1, 3.75, z + w / 2 - 0.3], [1.2, 3, z + w / 2 - 0.3], [1.2, 3, z - w / 2 + 0.3], [0.1, 3.75, z - w / 2 + 0.3], c, M.FABRIC); T.quad([1.2, 2.75, z + w / 2 - 0.3], [1.2, 2.75, z - w / 2 + 0.3], [1.2, 3, z - w / 2 + 0.3], [1.2, 3, z + w / 2 - 0.3], c, M.FABRIC); } else sheet(S, z - w / 2 + 0.2, z + w / 2 - 0.2, 3.5, 4.2, c, M.GLOSS, 0.08); }
     if (i === 13) { const z = -L + 2.6; for (const s of [-1.5, -1.1, 1.1, 1.5]) S.box(0.14, 3.5, z + s, 0.3, 7.6, 0.28, TC, CUT, 'k'); strip(S, z, 0.05, 1.7, 2.6, 2, { frame: 0x9aa0a0, lit: 1, x: 0.05 }); S.box(0.9, 3, z, 1.8, 0.22, 3.4, 0x2f3335, M.GLOSS); p.board(3, 0.5, (c, W, h) => { c.fillStyle = '#25282a'; c.fillRect(0, 0, W, h); write(c, 'THE MARK TWAIN', W / 2, h / 2, W * 0.92, h * 0.66, '#f0e6c8', { lit: true, weight: 700 }); }, 1.84, 3.05, z, { on: true }); }
   });
 }

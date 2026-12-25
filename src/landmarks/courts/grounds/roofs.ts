@@ -121,7 +121,7 @@ function folding(B: Plot, u: number, v: number, a: number, cloth: number) {
 }
 
 // ------------------------------------------------------------------ Clark and Germania --
-/** Two courts on a flat roof between towers. One comes up a stair in the service lane, over the wall and down three steps. */
+/** Four courts on the flat roof of a market between towers. One comes up a stair in the service lane, over the wall and down three steps. */
 export function clark(g: Game, c: Court) {
   const top = c.y(0, 0) - 0.04, B = new Plot(g, 'On the roof', CLARK, top, () => 0, [1024, 256]), D = B.draw, WALL = 0xb4b1a8, RAILS = 0x3d5a50;
   brim(B, CLARK, 0.6, 0xc9c5ba, RAILS, [2]);
@@ -145,8 +145,8 @@ export function clark(g: Game, c: Court) {
 
   B.mark(...S.p((f + foot) / 2, 0), 7, 2);
 
-  // Lights at both courts.
-  for (const v of [-9.75, 9.75, 33.35, 52.75]) for (const u of [-9.4, 9.4]) flood(B, u, v, v === -9.75 || v === 33.35 ? 1 : -1);
+  // Lights beside the outer courts and in the strips between two of them.
+  for (const [v, d] of [[-9.75, 1], [7.17, -1], [21.5, 1], [35.84, 1], [52.75, -1]]) for (const u of [-9.4, 9.4]) flood(B, u, v, d);
 
   // Where Etta has put things down between two towers and the first set.
   const y = B.bench(4.7, -9.85, 0, 1.8);
@@ -158,12 +158,6 @@ export function clark(g: Game, c: Court) {
   const F = new Bunting(), city = B.art.paint(180, 120, drawFlag), rag = B.art.paint(120, 80, (k, W, H) => { k.fillStyle = '#e2742c'; k.fillRect(-4, -4, W + 8, H + 8); k.fillStyle = '#f3c9a0'; k.fillRect(-4, H * 0.42, W + 8, H * 0.12); });
   for (const [u, v, i] of [[18.95, -6.3, 0.2], [18.95, 36.7, 0.5]]) { D.cyl(u, v, 0, 3.75, 0.045, 0.032, 7, 0xe9e6dc, 0, false); D.ball(u, 3.78, v, 0.06, 0.06, 0.06, 7, 0xd8b04a, M.GLOSS); D.cyl(u, v, 0, 0.12, 0.2, 0.16, 8, 0x8d9294); B.post(u, v, 0.08, -0.3, 3.8); B.mark(u, v, 1, 3.8); F.flag(city, u, 3.66, v, 1.5, 1, i); }
   for (const [u, v, i] of [[-22.31, 6.3, 0.7], [-19.02, 49.2, 0.9]]) { D.beam([u + 0.04, 0.2, v - 0.1], [u - 0.02, 3.35, v + 0.05], 0.05, 0xc9a24a); D.beam([u - 0.02, 3.35, v - 0.18], [u - 0.02, 3.35, v + 0.28], 0.045, IRON); D.beam([u - 0.09, 1.0, v - 0.2], [u + 0.13, 1.0, v + 0.1], 0.07, 0x4aa5d8); B.mark(u, v, 0.6, 3.4); F.flag(rag, u - 0.01, 3.2, v + 0.04, 1.15, 0.7, i); }
-
-  // The far side: pavers to the other court, and what every flat roof has.
-  for (let k = 0; k < 14; k++) D.box(-1.4 + (k % 2) * 0.12, 0.012, 10.4 + k * 1.72, 0.95, 0.024, 0.95, k % 3 ? 0xb1aea5 : 0xa6a39a, M.CONCRETE, 'b');
-  hut(B, -14.6, 24.5, HALF, 0xbfbbb0); cooler(B, 9.6, 21.6, 0, 3.4, 2, 1.5); cooler(B, 14.4, 21.9, 0, 2.2, 1.6, 1.2, 0xa9a7a0); cooler(B, -5.6, 27.2, HALF, 2, 1.4, 1.1, 0xc3beb2);
-  for (const [u, v] of [[3.6, 16.4], [5.2, 27.6], [-6.4, 17.2], [16.8, 15.2], [-18.6, 18.4], [18.2, 27.9]]) pipe(B, u, v, 0.55 + ((u * 7 + v * 3) % 5) * 0.09);
-  for (const [u, v, a] of [[7, 26.4, 0.6], [-9.8, 19.6, 2.2], [12.6, 28.4, 4]]) swan(B, u, v, a);
 
   const [x, , z] = B.world(0, 0, 25), l = lit(g, { x, z, a: CLARK.a, hx: 22.3, hz: 37.2, y0: top - 0.05, y1: top + 7.5, color: 0xfff0d6, level: 0, keep: 1, soft: 4 }, 0.62);
   return B.finish({ extra: [F.mesh(B.art.map, CLARK.a)], ...l });

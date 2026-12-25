@@ -76,10 +76,11 @@ The outlines are from 2015 and the heights from April 2017. `pipeline/today.json
 - What was seen by eye is in `looked.json` and `drawn.json`. In the first: `new`, `empty`, `paved`, `keep` are lots; `stay` a house that stands in spite of its permit; `hold` one to leave alone; `left` one that stood in 2022 and is gone; `down` one that is gone although the code of the game stands on it, with what the lot is now; `build` a lot that gets a house by rule; `afar` a house drawn by hand whose height the distant view needs; `sites` building sites. In the second: outlines with floors and year, `over` takes away what the code stands on too, `wait` leaves the entry out for now. Change it there, then:
 
 ```bash
-.venv/bin/python -I pipeline/renew_find.py && .venv/bin/python -I pipeline/renew.py --from d0c2adcb && .venv/bin/python -I pipeline/build_houses.py
+.venv/bin/python -I pipeline/renew_find.py && .venv/bin/python -I pipeline/raised.py --from d0c2adcb && .venv/bin/python -I pipeline/renew.py --from d0c2adcb && .venv/bin/python -I pipeline/build_houses.py
 ```
 
 - **What the code of the game stands on stays as it is.** `renew_find.py` looks for places in `src/landmarks` and leaves every house alone that it finds there. Numbers that only look like places are in its list `FREE`. It reads the code as it was when the map was made (`CODE`): what was built by hand since stands on the new houses.
+- `raised.json` has houses that were left alone for that reason and looked at one by one since: height, floors, year, and an outline if the old one does not fit. `raised.py` puts them into `today.json`; it needs none of the downloads, so for a single house it is enough to run it and the two steps after it.
 - `today.json` has the empty lots too, with an outline and a kind: `site` (being built), `bare`, `green`, `paved`.
 - `pits.json` (made by `pits.py`, which only ever adds to it) has the houses whose lot was an open pit on the day of the survey of 2017. They would stand on the floor of the pit. `renew.py` fills the height grid there with the ground of 2022 and puts the house on it. Old houses that stand a metre below the street are not in it: in West Town that is so in reality.
 - `look.py` knows the new houses. Their ids begin with `t`.
