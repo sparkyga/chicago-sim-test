@@ -49,6 +49,8 @@ function legs(k: Kit) { const p = k.at(-3012.6, 1888, 0, 0), y = 11.4; for (cons
 
 /** Beyond the line the slope of a bank lies on the lanes of the Kennedy: two points on the middle of them, how far to both sides, and the height of the road. */
 const MOUND = { a: [-867.5, 2256], b: [-855.5, 2292], half: 5, y: -0.12 };
+/** A heap in the survey, as high as a table and right across the north sidewalk of Willow Street: from z to z how high the lawn beside it is. */
+const HEAP = { x: -2400, half: 6, z: [676, 678, 680, 682, 684, 686], y: [7.4, 7.2, 6.85, 6.15, 5.74, 5.6] };
 
 export function mends(g: Game) {
   const W = g.world;
@@ -64,4 +66,5 @@ export function mends(g: Game) {
   W.lamp(x, z, 9, 90);
   group(g, 'harbortunnel', x, z, 'chunk', tunnel);
   { const { a: [x0, z0], b: [x1, z1], half: h, y } = MOUND, l = Math.hypot(x1 - x0, z1 - z0); W.lower([x0 - 8, z0, x1 + 8, z1], (a, b) => (abs((a - x0) * (z1 - z0) - (b - z0) * (x1 - x0)) / l < h ? y : 1e3)); }
+  { const { x, half: h, z, y } = HEAP; W.lower([x - h, z[0], x + h, z[5]], (_, b) => { const i = Math.min(4, Math.max(0, Math.floor((b - z[0]) / 2))); return y[i] + ((y[i + 1] - y[i]) * (b - z[i])) / 2; }); }
 }

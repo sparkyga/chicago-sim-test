@@ -386,10 +386,28 @@ export function buildYards(p: Pack, plan: Uint8Array | null, size: number, L: La
       else if (what === 'snowman') { const p = lie(0.6); if (!p) continue; S.at(...spot(l, ...p), l.a + Math.PI + rnd()); snowman(rnd()); }
     }
   }
+  /** Lots of houses that stand at an angle to each other overlap. Where two fences would run in one line, the first one stays and the other ends there. */
+  function single() {
+    const cell = 8, near = new Map<number, number[]>(), key = (x: number, z: number) => Math.floor(z / cell) * 4096 + Math.floor(x / cell), kept: typeof up = [];
+    for (const f of up) {
+      let parts: [number, number][] = [[0, Math.hypot(f.B[0] - f.A[0], f.B[1] - f.A[1])]]; const L = parts[0][1], ux = (f.B[0] - f.A[0]) / L, uz = (f.B[1] - f.A[1]) / L, seen = new Set<number>(), cells = new Set<number>();
+      for (let s = 0; s <= L + 3.9; s += 4) { const q = Math.min(s, L); cells.add(key(f.A[0] + ux * q, f.A[1] + uz * q)); }
+      if (!f.set && L > 0) for (const c of cells) for (const d of [0, 1, -1, 4096, -4096]) for (const g of near.get(c + d) ?? []) {
+        if (seen.has(g)) continue; seen.add(g); const { A, B } = kept[g], on = (p: [number, number]) => [(p[0] - f.A[0]) * ux + (p[1] - f.A[1]) * uz, Math.abs((p[1] - f.A[1]) * ux - (p[0] - f.A[0]) * uz)], [a, da] = on(A), [b, db] = on(B), l = Math.abs(b - a);
+        const lo = Math.max(0, Math.min(a, b)), hi = Math.min(L, Math.max(a, b)); if (hi - lo < 0.3 || l < 0.9 * Math.hypot(B[0] - A[0], B[1] - A[1])) continue;
+        const off = (t: number) => da + ((db - da) * (t - a)) / (b - a || 1); if (Math.max(off(lo), off(hi)) > 0.6) continue; // beside it, and not across
+        parts = parts.flatMap(([u, v]): [number, number][] => (hi <= u || lo >= v ? [[u, v]] : [[u, lo], [hi, v]])).filter(([u, v]) => v - u > 0.4);
+      }
+      for (const [u, v] of parts) { const at_ = (t: number): [number, number] => [f.A[0] + ux * t, f.A[1] + uz * t], g = kept.push(u === 0 && v === L ? f : { ...f, A: at_(u), B: at_(v) }) - 1; for (let s = u; s <= v + 3.9; s += 4) { const [x, z] = at_(Math.min(s, v)), k = key(x, z), l = near.get(k); l ? l[l.length - 1] !== g && l.push(g) : near.set(k, [g]); } }
+    }
+    up.length = 0; up.push(...kept);
+  }
+
   /** Puts up the fences, but nobody gets locked in: people a metre wide spread from every street, walk and alley over the block, and where they come to a
    *  fence with a yard behind it that nobody has reached, a gate stands open in it. If there is no room for a gate, that fence is left out, unless one can jump it. */
   function raise() {
     if (!up.length) return;
+    single();
     const N = 512, { fence, todo, state, wall } = SCRATCH; fence.fill(-1); state.fill(0); wall.set(cls);
     const lines = up.map(({ A, B, h }, f) => { const n = h < 0.56 ? -1 : Math.ceil(Math.hypot(A[0] - B[0], A[1] - B[1]) * 5), out: number[] = []; for (let k = 0; k <= n; k++) { const i = Math.floor((A[0] + ((B[0] - A[0]) * k) / n) * 2), j = Math.floor((A[1] + ((B[1] - A[1]) * k) / n) * 2), o = j * N + i; if (i > 2 && j > 2 && i < N - 3 && j < N - 3 && out[out.length - 1] !== o) { out.push(o); fence[o] = f; } } return out; });
     /** Room for a person on the four cells from o on, half a metre each: 0 none, 1 room, 2 room that somebody has reached. */
