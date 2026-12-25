@@ -5,8 +5,9 @@ Branch `claude/v2-morning-weight`. **Not online.** The conductor left it out at 
 ## Where it stands, for whoever goes on
 
 - 36df5fe9, with the common branch up to 985ffe11: everything that was asked for is green, see "Checked".
-- 0ad05587, with the common branch up to 69e73495 (faults and moves as well): merged without conflicts, types and the suite `near` are fine. **The other suites were stopped before they were through, so this state is not proven.**
+- 0ad05587, with the common branch up to 69e73495 (faults and moves as well): merged without conflicts, types and the suite `near` are fine. A second run was cut short at 15:04, when the tests of the release began: load 7/7 and places 5/5 were through, **the others were not, so this state is not proven.**
 - To go on: merge the common branch, a line each in `shelf.ts` and `hoods.ts` for parts that are new since, `NEAR=1 node tests/sim/run.mjs near`, then `saves oldsaves fronts book visit free` with `SIM_LATE=1` and `load places phone exteriors` in the browser. About 8 minutes when nothing else runs.
+- Two things want time of their own before it goes online (conductor): nobody has tried it in Safari, and a page that is open while the new version goes online cannot load neighborhoods it has not been to. It says so, but the player has to load the page again.
 - The houses on Lincoln Park West (below) do not depend on the rest: in `src/landmarks/hoods/oldtown.ts` the line `lincolnParkWest(g);` goes before `settled(g)`, and `src/world/hung.ts` gets `[1156.8, 570.3], // ext:ot-10.5`.
 
 **The goal was missed.** Under 2.5 MB compressed at the start was asked for. The main script alone is now 2.78 MB, and with what the first place needs it is 3.5 to 3.8 MB.
