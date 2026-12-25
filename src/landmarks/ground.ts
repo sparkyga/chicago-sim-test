@@ -28,7 +28,7 @@ export function lay(g: Game, ring: XZ[], look: number, feel: number = C.PLAYGROU
     raster(c, ring, box, b);
   });
 }
-const LAID: number[] = [C.LAWN, C.GRASS, C.MEADOW, C.WOODS, C.FLOWERS, C.SAND, C.PITCH, C.COURT, C.TRACK, C.PLAYGROUND, C.DIRT, C.PAVED, C.PLAZA, C.PATH, C.TRAIL, C.INFIELD, C.SIDEWALK, C.COURT_PAINT, C.REDBRICK, C.YELLOWBRICK, C.CITY];
+const LAID: number[] = [C.LAWN, C.GRASS, C.MEADOW, C.WOODS, C.FLOWERS, C.SAND, C.PITCH, C.COURT, C.TRACK, C.PLAYGROUND, C.DIRT, C.PAVED, C.PLAZA, C.PATH, C.TRAIL, C.INFIELD, C.SIDEWALK, C.COURT_PAINT, C.REDBRICK, C.YELLOWBRICK, C.CITY, C.TURF];
 
 /** Low ground inside an outline becomes open water: breakwaters and piers which the map fills in, although only their piles stand in it. The
  *  lake is at 0, a pond has its own class and level. */

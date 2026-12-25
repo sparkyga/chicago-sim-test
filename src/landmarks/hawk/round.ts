@@ -50,9 +50,11 @@ export class Mate {
   goal: [number, number] | null = null; plan: Spot | null = null;
   does: 'wait' | 'go' | 'catch' | 'tip' = 'wait'; since = 0;
   constructor(private world: World, private block: Block, public x: number, public z: number, readonly home: readonly [number, number]) { this.y = world.surface(x, z).y; }
-  get speed() { return hypot(this.vx, this.vz); }
+  /** How fast they really are over the ground, being pushed aside included: legs have to know. */
+  private went = 0;
+  get speed() { return this.went; }
   /** `face` is the way whoever plays looks, at the ballpark: nobody stands right behind them, where the picture is taken from. */
-  step(dt: number, look: { x: number; z: number }, me: { x: number; z: number }, face: number) {
+  step(dt: number, look: { x: number; z: number }, me: { x: number; z: number }, face: number, others: readonly Mate[] = []) {
     this.since += dt;
     let tx = 0, tz = 0;
     if (this.goal) {
@@ -74,9 +76,12 @@ export class Mate {
     // They make room for whoever plays.
     const ax = this.x - me.x, az = this.z - me.z, away = hypot(ax, az) || 1, push = max(0, 0.75 - away) * 5;
     const back = ax * sin(face) + az * cos(face), side = ax * cos(face) - az * sin(face), aside = back > 0.2 && back < 7 && abs(side) < 1.5 ? (side < 0 ? -1 : 1) * min(3.4, (1.5 - abs(side)) * 6) : 0;
-    const X = this.x + (this.vx + (ax / away) * push + cos(face) * aside) * dt, Z = this.z + (this.vz + (az / away) * push - sin(face) * aside) * dt, p = this.world.collision.resolve(X, Z, this.y, this.y + 1.7, 0.3, 0.5);
+    // Nor do two of them run into each other: both give way to their right, the sooner the faster they come together.
+    let px = 0, pz = 0; for (const o of others) { if (o === this) continue; const bx = this.x - o.x, bz = this.z - o.z, l = hypot(bx, bz) || 1, room = 0.8 + 0.35 * max(0, -((this.vx - o.vx) * bx + (this.vz - o.vz) * bz) / l); if (l < room) { const w = min(3.2, (room - l) * 4); px += ((bx - 0.7 * bz) / l) * w; pz += ((bz + 0.7 * bx) / l) * w; } }
+    const x0 = this.x, z0 = this.z, X = this.x + (this.vx + px + (ax / away) * push + cos(face) * aside) * dt, Z = this.z + (this.vz + pz + (az / away) * push - sin(face) * aside) * dt, p = this.world.collision.resolve(X, Z, this.y, this.y + 1.7, 0.3, 0.5);
     this.x = p.x; this.z = p.z; const y = this.world.surface(this.x, this.z).y; this.y += (y - this.y) * (1 - exp(-16 * dt));
-    const s = this.speed, to = s > 0.5 ? atan2(-this.vx, -this.vz) : atan2(this.x - look.x, this.z - look.z);
+    if (dt > 0) this.went += (min(6, hypot(this.x - x0, this.z - z0) / dt) - this.went) * (1 - exp(-14 * dt));
+    const s = hypot(this.vx, this.vz), to = s > 0.5 ? atan2(-this.vx, -this.vz) : atan2(this.x - look.x, this.z - look.z);
     this.yaw = wrap(this.yaw + wrap(to - this.yaw) * (1 - exp(-7 * dt)));
   }
   private side(c: Car, x: number, z: number): [number, number] { const dx = x - c.x, dz = z - c.z; return [dx * c.hx + dz * c.hz, dz * c.hx - dx * c.hz]; }
@@ -140,7 +145,9 @@ export class Round {
       const more = n > 60 ? 0.06 : 0, up = place.up[0] + (place.up[1] - place.up[0]) * rnd(), b = yield* aimed(place, this.block.wind, x, z, this.surface(x, z) + 0.1, up);
       const mph = hypot(b.vx, b.vy, b.vz) / MPH;
       if (mph < place.mph[0] * (1 - more) || mph > place.mph[1] * (1 + more)) continue;
-      const way = yield* this.trace(b, 15, (q) => q.hits > 0 && (!this.block.outside || !within(S, q.x, q.z, 6))), s = way.hands[0];
+      // One that meets a roof or a tree before it comes down is none anybody wants: it need not be followed to the gutter, or the first ball of a round is late.
+      const high = this.surface(x, z) + 2.6; let first = 0;
+      const way = yield* this.trace(b, 15, (q) => { if (q.hits && !first) first = q.y > high ? 2 : 1; return first === 2 || (q.hits > 0 && (!this.block.outside || !within(S, q.x, q.z, 6))); }), s = way.hands[0];
       if (!s || !way.down || s.hops || !this.block.gone || !within(place.zone, s.x, s.z) || !this.stands(s.x, s.z) || way.down.up > 2.1 || s.t < place.air[0] - more * 10 || s.t > place.air[1] + more * 10) continue;
       if (place.park && hypot(s.x - place.start[0], s.z - place.start[1]) > 26) continue;
       if (this.behind(s.x, s.z)) continue;
@@ -335,7 +342,7 @@ export class Round {
       if (m.does !== 'wait') { m.does = 'wait'; m.plan = null; }
       if (!m.goal && hypot(m.x - m.home[0], m.z - m.home[1]) > 1.2) m.goal = [m.home[0], m.home[1]];
     }
-    for (const m of mates) m.step(dt, look, me, this.view);
+    for (const m of mates) m.step(dt, look, me, this.view, mates);
   }
   /** The way the picture looks, for the regulars: whoever draws it says so. */
   view: number;

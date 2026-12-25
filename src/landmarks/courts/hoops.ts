@@ -17,7 +17,7 @@ import { along, drive, type Drive } from './drive';
 import { Arms, grips, Sight, type Path } from './hands';
 import { marks, NETS, shake, still } from './look';
 import { moment, motion, type Swing } from './motion';
-import { arm, at, AT_BALL, bounce, carried, follow, handed, HIT, mirror, row, SCOOPED, take, type Row } from './moves';
+import { arm, at, AT_BALL, bounce, carried, follow, handed, HIT, mirror, row, SCOOPED, take, WAITS, waits, type Row } from './moves';
 import { golden, HOW, STYLES, type Kind, type Shot } from './shots';
 import { sound } from './sounds';
 import { launch, slam } from './throw';
@@ -155,6 +155,12 @@ export class Hoops {
   private legs: Input;
   private spin = new THREE.Vector3(); private q = new THREE.Quaternion();
   private r1 = row(); private r3 = row();
+  /** Seconds that the player stands there without the ball, how they do it, and how much they have run lately. */
+  private stood = 0; private how: (typeof WAITS)[number] = 'reach'; private puff = 0; private hows = 0;
+  /** Shots so far: no two in a row look the same. */
+  private takes = Math.floor(Math.random() * 6);
+  /** How far the body is bent for a ball that is low, eased, and the hand that goes for it. */
+  private bow = 0; private wants: 0 | 1 = 0;
   /** Good news that would be in the way in the middle of a game: it waits until that is over. */
   readonly after: (() => void)[] = [];
   /** Runs when a shot has come to something, for quests. */
@@ -377,7 +383,7 @@ export class Hoops {
     if (kind === 'back') spot.yaw += PI;
     spot.y = court.off(spot.x, spot.z) === 0 ? court.at(spot.x, spot.z) : P.y;
     const far = h ? (run ? 1 : hypot(spot.x - h.x, spot.z - h.z)) : 0;
-    this.move = { kind, rise: HOW[kind].rise, gold: h ? golden(kind, far) * this.shrink : 0.06, far, hoop: h, court, spot, t: 0, out: -1, from: 0, end: 0, since: 0, drive: way, bank: bnk, at: from };
+    this.move = { kind, rise: HOW[kind].rise, gold: h ? golden(kind, far) * this.shrink : 0.06, far, hoop: h, court, spot, t: 0, out: -1, from: 0, end: 0, since: 0, drive: way, bank: bnk, at: from, legs: [0, 1, 0, 2, 1, 2][++this.takes % 6], stays: far < CLOSE ? 1 : [0, 2, 1, 0, 1, 2, 0][this.takes % 7] };
     if (h && kind === 'glass') { this.move.at = toWorld(spot, at.ball(take('jump', 0, this.r1))); this.move.bank = bank(h, ...this.move.at); }
     this.from = toLocal(spot, b.x, b.y, b.z);
     this.go('load');
@@ -457,6 +463,8 @@ export class Hoops {
     // Nothing keeps the player at the spot once the ball is away and the feet are down.
     // A ball that comes back wants two hands, and whoever has thrown backwards turns round to see.
     if (m && m.out > 0.42 && !(this.round && !this.round.free) && (hypot(...input.move()) > 0.2 || this.coming || (m.kind === 'back' && m.out > 0.9))) this.move = null;
+    // Nor does anybody stay in the end of a shot like a statue.
+    else if (m && m.end && m.since > 1.75 && !(this.round && !this.round.free)) this.move = null;
   }
 
   /** Move the player along a path of its own, with the speed that the legs need. */
@@ -714,6 +722,12 @@ export class Hoops {
     this.reach += ((this.coming ? 1 : 0) - this.reach) * (1 - exp(-10 * dt));
     this.rise += ((!P.grounded && b && b.y - P.y > 1.6 ? 1 : 0) - this.rise) * (1 - exp(-13 * dt)); // up and down again, not from one picture to the next
     doll.eye = first ? P.eyeY : null;
+    this.puff = max(0, min(1, this.puff + (sp > 4.5 ? dt / 9 : -dt / 14)));
+    if (sp > 0.35 || m || b === null || this.state === 'hands' || this.reach > 0.03) { this.stood = 0; this.how = 'reach'; } else if ((this.stood += dt) > 1.3 && this.stood - dt <= 1.3) this.how = this.puff > 0.55 ? 'knees' : WAITS[1 + (this.hows++ % 2)];
+    // Whoever comes to a ball reaches for it, down to the ground if it is there, and has it in the hand when the hand is there.
+    const gone = b && !first && this.state === 'loose' && this.t > 0.5 && !this.planted && P.grounded ? toLocal(here, b.x, b.y, b.z) : null, wide_ = gone ? hypot(gone[0], gone[2]) : 9, grabs = gone && gone[1] < 1.5 && gone[0] > -0.1 ? 1 - smooth(1.0, 1.9, wide_) : 0, low = gone ? 1 - smooth(0.25, 1.0, gone[1]) : 0;
+    if (grabs > 0 && grabs < 0.15) this.wants = gone![2] < -0.05 ? 1 : 0;
+    this.bow += (grabs * low - this.bow) * (1 - exp(-(grabs > 0 ? 16 : 7) * dt));
     const k = this.reach, up = this.rise, has = b && this.state === 'hands', local = (s: Spot): V3 => toLocal(s, b!.x, b!.y, b!.z);
     if (!(has && this.waiting) || this.scoops) this.waited = null;
     const own = this.round?.body?.(this.r1);
@@ -724,7 +738,11 @@ export class Hoops {
       if (d) {
         // A hand that is on the ball is where the ball is.
         const on = handed(this.beat.b), q = local(here), top: V3 = on ? [q[0] - 0.01, q[1] + R, q[2]] : easing < 1 ? lerp([q[0], q[1] + R, q[2]], d.palm, easing) : d.palm;
-        doll.walk(dt, here, gait, sp, look, (p) => { p.lean += 0.15 + 0.55 * deep; p.hip[1] -= 0.045 + 0.2 * deep; arm(p, i as 0 | 1, top); if (d.other) arm(p, o as 0 | 1, d.other); }, [i ? d.other : top, i ? top : d.other]);
+        const bends = max(deep, this.bow);
+        doll.walk(dt, here, gait, sp, look, (p) => { p.lean += 0.15 + 0.55 * bends; p.hip[1] -= 0.045 + 0.2 * bends; arm(p, i as 0 | 1, top); if (d.other) arm(p, o as 0 | 1, d.other); }, [i ? d.other : top, i ? top : d.other]);
+      } else if (grabs > 0.02 && k < 0.5) {
+        const i = this.wants, s = i ? -1 : 1, r = min(1, 0.52 / hypot(gone![0], gone![1] - 1.0 + 0.3 * this.bow, gone![2] - 0.18 * s)), to: V3 = [gone![0] * r, 1.0 - 0.3 * this.bow + (gone![1] + R - 1.0 + 0.3 * this.bow) * r, 0.18 * s + (gone![2] - 0.18 * s) * r];
+        doll.walk(dt, here, gait, sp, look, (p) => { p.lean += 0.5 * this.bow; p.hip[1] -= 0.17 * this.bow; const from: V3 = [p.hands[i][0], p.hands[i][1], p.hands[i][2]]; arm(p, i, to); p.hands[i] = lerp(from, to, grabs); });
       } else if (k > 0.03 || up > 0.03 || (!P.grounded && b)) {
         // Hands up for the ball: in front for one that comes, high for a rebound.
         const w = max(up, k);
@@ -738,7 +756,7 @@ export class Hoops {
         take('low', 0, r); this.idle(r); kind = `low${this.hand}`;
         if (this.hand < 0) mirror(r, r);
         at.palm(r, this.hand > 0 ? 0 : 1, top);
-      } else { take('reach', k, r); this.idle(r); kind = 'wait'; }
+      } else if (this.how !== 'reach') { waits(this.how, this.stood - 1.3, r); this.idle(r); kind = this.how; } else { take('reach', k, r); this.idle(r); kind = 'wait'; }
       doll.play(dt, here, kind, r, has && (w || this.clasp > 0 || (this.scoops && this.t > AT_BALL - 0.04)) ? local(here) : null, this.clasp > 0 ? 0.13 : 0.22);
     }
     if (!first || !this.arms) return;
