@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import type { Part } from '../core/part';
 import type { Room, Rooms } from '../render/rooms';
 import type { Solids } from '../world/collision';
 import type { Floors } from '../world/walk';
@@ -27,6 +28,8 @@ export interface Site {
    *  which is what the outside of a building needs: the far view shows a plain box until then. */
   r: number | 'chunk';
   build: () => Built;
+  /** Files of the program it is made from. They come before the ground under it, so `build` finds them there. */
+  files?: Part<unknown>[];
   /** Only to look at, such as grass: nothing in it stands in anybody's way. */
   soft?: boolean;
 }
@@ -59,7 +62,10 @@ export class Sites {
     });
   }
 
-  add(...s: Site[]) { this.list.push(...s); }
+  add(...s: Site[]) {
+    this.list.push(...s);
+    for (const { x, z, files } of s) if (files?.length) this.world.needAt(x, z, () => (files.every((f) => f.it) ? null : Promise.all(files.map((f) => f.come()))));
+  }
 
   /** `own` is the time for those that never stand still. */
   update(dt: number, x: number, z: number, own = dt) {

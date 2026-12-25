@@ -1,4 +1,4 @@
-import { part, type Part } from '../core/part';
+import { all, part, type Part } from '../core/part';
 import type { Game } from '../game/game';
 
 /** The neighborhoods, one file each: whatever schools, churches, parks and houses have that the map and the rules do not know. The browser fetches a file before it builds the first block that is
@@ -48,7 +48,7 @@ export async function ahead(x = 0, z = 0, r = 0) {
     const a = N?.parts[n]; if (!N || !a) { first.push(p.come()); continue; }
     if (a.at.some((k) => { const s = N.size, u = N.x0 + (k % N.nx) * s, v = N.z0 + Math.floor(k / N.nx) * s; return Math.hypot(Math.max(u - x, 0, x - u - s), Math.max(v - z, 0, z - v - s)) < r; })) p.come().catch(() => {});
   }
-  await Promise.all(first);
+  await Promise.all(N ? first : [...first, all()]);
 }
 
 export function hoods(g: Game) {

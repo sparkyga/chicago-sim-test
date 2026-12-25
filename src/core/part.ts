@@ -3,6 +3,10 @@ const pause = (ms: number) => new Promise<void>((go) => { setTimeout(go, ms); })
 /** A part of the program with a file of its own, which the browser fetches when somebody comes near the place it is about. */
 export interface Part<T> { /** What is in it, once it is here. */ it: T | null; /** Fetch it, once for everybody who asks. After a failure it can be asked for again. */ come(): Promise<T> }
 
+const ALL: Part<unknown>[] = [];
+/** Everything there is, for tests and while somebody works on the game. */
+export const all = () => Promise.all(ALL.map((p) => p.come()));
+
 /** `load` has to be an `import()` of a file and nothing else: the build makes a file of its own out of that. */
 export function part<M, T>(load: () => Promise<M>, pick: (m: M) => T): Part<T> {
   let busy: Promise<T> | null = null, fails = 0;
@@ -18,7 +22,7 @@ export function part<M, T>(load: () => Promise<M>, pick: (m: M) => T): Part<T> {
     }
   };
   const p: Part<T> = { it: null, come: () => (busy ??= one().then((t) => (p.it = t), (e) => { busy = null; throw e; })) };
-  return p;
+  ALL.push(p); return p;
 }
 
 /** Has the game been replaced by a newer version since this page was opened? Then the files that this one still wants are gone, and only loading the page again helps. */

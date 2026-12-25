@@ -11,7 +11,7 @@ const files = (list) => new Map([...text(list).matchAll(/^\s*(\w+): part\(\(\) =
 export function marks() {
   const out = {};
   for (const [n, f] of files(`${root}src/landmarks/hoods.ts`)) {
-    const seen = new Set(), go = (q) => { if (seen.has(q)) return; seen.add(q); for (const m of text(`${hoods}${q}.ts`).matchAll(/from '(\.\.?)\/([\w/.-]+)'/g)) { const p = m[1] === '.' ? (q.startsWith('parts/') ? `parts/${m[2]}` : m[2]) : q.startsWith('parts/') ? m[2] : ''; if (p && existsSync(`${hoods}${p}.ts`)) go(p); } };
+    const seen = new Set(), go = (q) => { if (seen.has(q)) return; seen.add(q); for (const m of text(`${hoods}${q}.ts`).matchAll(/from '(\.\.?)\/([\w/.-]+)'/g)) { const p = m[1] === '.' ? (q.startsWith('parts/') ? `parts/${m[2]}` : m[2]) : q.startsWith('parts/') ? m[2] : ''; if (p && !p.startsWith('..') && existsSync(`${hoods}${p}.ts`)) go(p); } };
     go(f); const h = createHash('sha1'); for (const q of [...seen].sort()) h.update(text(`${hoods}${q}.ts`));
     out[n] = h.digest('hex').slice(0, 10);
   }

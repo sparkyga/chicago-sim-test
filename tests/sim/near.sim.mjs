@@ -5,10 +5,12 @@ import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { now, PARTS } from '../../src/landmarks/hoods';
 import { PARTS as SHELF } from '../../src/world/book/shelf';
+import { World } from '../../src/world/world';
 
 const { marks, pages } = await import(`file://${process.env.SIM_ROOT}/tools/near.mjs`), file = `${process.env.SIM_ROOT}/src/landmarks/hoods/near.json`;
-Math.random = dice(7); // some lamps are lit by lot
-const t = suite('near'), a = await boot({ settings: { life: 0 } }), { man } = a.world, blocks = man.chunks.map(([i, j]) => a.world.key(i, j)), at = (k) => [k % man.nx, Math.floor(k / man.nx)], L = (l) => (l.length ? `: ${l.slice(0, 12).join('; ')}${l.length > 12 ? ` and ${l.length - 12} more` : ''}` : '');
+/** What the game says about lamps, whose glow lies on the ground of the whole map. */
+let glow = []; { const { lamps } = World.prototype; World.prototype.lamps = function (...q) { if (!this.late) glow.push(JSON.stringify(q)); return lamps.apply(this, q); }; }
+const t = suite('near'), a = await boot({ settings: { life: 0 } }), glowed = glow.join('|'), { man } = a.world, blocks = man.chunks.map(([i, j]) => a.world.key(i, j)), at = (k) => [k % man.nx, Math.floor(k / man.nx)], L = (l) => (l.length ? `: ${l.slice(0, 12).join('; ')}${l.length > 12 ? ` and ${l.length - 12} more` : ''}` : '');
 /** One number for all that a worker hears about a block. */
 const sum = (o, h = createHash('sha1')) => { if (ArrayBuffer.isView(o)) h.update(new Uint8Array(o.buffer, o.byteOffset, o.byteLength)); else if (o && typeof o === 'object') for (const k of Object.keys(o)) { h.update(k); sum(o[k], h); } else h.update(String(o)); return h; };
 /** How many modules want to hear of a block: they look where it is, and then at what is in it. */
@@ -43,14 +45,18 @@ t.ok(Object.keys(PARTS).every((n) => M[n]), 'the build finds the file of every p
 // The same city with the parts coming one by one: the blocks are asked for in any order.
 const was = new Map(blocks.map((k) => [k, say(a, k)])), lows = JSON.stringify(W.lows), names = a.game.sites.list.map((s) => s.id).join('|');
 now.near = { x0: man.x0, z0: man.z0, size: man.chunk, nx: man.nx, parts: alone };
-Math.random = dice(7);
+glow = [];
 const b = await boot({ settings: { life: 0 } }), V = b.world, d = dice(Number(process.env.SIM_SEED ?? 1)), some = [...blocks], wrong = [], here = b.game.sites.list.length;
-t.ok(Buffer.compare(Buffer.from(W.aux.buffer), Buffer.from(V.aux.buffer)) === 0 && JSON.stringify(V.lows) === lows, 'the distance looks the same before any of them has come');
+t.ok(glow.join('|') === glowed && JSON.stringify(V.lows) === lows, 'the distance looks the same before any of them has come');
 for (let i = some.length - 1; i > 0; i--) { const j = Math.floor(d() * (i + 1)); [some[i], some[j]] = [some[j], some[i]]; }
 let waited = 0;
 for (const k of some) { const w = V.before(k); if (w) { waited++; await w; } if (V.before(k)) wrong.push(`${at(k)} still waits`); else if (say(b, k) !== was.get(k)) wrong.push(`${at(k)}`); }
 t.ok(!wrong.length, `each of ${blocks.length} blocks hears what it would have heard (${waited} had to wait)${L(wrong)}`);
 t.ok(here < b.game.sites.list.length && b.game.sites.list.map((s) => s.id).join('|') === names && JSON.stringify(V.lows) === lows, `all ${b.game.sites.list.length} places are there in the end, in the same order, ${here} of them from the start`);
+
+// A place whose drawings are in files of their own is only built when the ground under it is there, and that waits for them.
+const own = b.game.sites.list.filter((s) => s.files?.length), off = own.filter((s) => !blocks.includes(V.key(Math.floor((s.x - man.x0) / man.chunk), Math.floor((s.z - man.z0) / man.chunk))));
+t.ok(own.length > 20 && !off.length, `${own.length} places wait for files of their own, each on a block of the map${L(off.map((s) => s.id))}`);
 
 // The book: the build reads where its pages are out of the text.
 const P = pages(), miss = []; let n = 0;

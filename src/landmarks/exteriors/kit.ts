@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { DISPLAY, paint } from '../../game/art';
 import { Builder } from '../../game/builder';
+import { part, type Part as File } from '../../core/part';
 import type { Game } from '../../game/game';
 import type { Built, Site } from '../../game/sites';
 import { lambert, propMaterial, U } from '../../render/materials';
@@ -248,12 +249,22 @@ let asked = false;
 /** Fountains run and boats are out from spring to autumn. A group that has asked is built again when that changes. */
 export const warm = () => { asked = true; return U.uLeaf.value > 0.35; };
 
+const FILES = new WeakMap<Part, File<unknown>>();
+/** The drawings in a file that the browser fetches when somebody comes near a group they belong to. `load` is the `import()` of that file, and nothing else. */
+export function later<M extends object>(load: () => Promise<M>) {
+  const file = part(load, (m) => m), made = new Map<string, Part>();
+  return new Proxy({}, { get(_, n: string) {
+    let f = made.get(n); if (!f) { made.set(n, (f = (k) => { (file.it as Record<string, Part>)[n](k); })); FILES.set(f, file); }
+    return f;
+  } }) as { [K in keyof M as M[K] extends Part ? K : never]: Part };
+}
+
 /** Register a group. `r` is how near the player has to be, 'chunk' for buildings drawn here instead of the mapped ones. */
 export function group(g: Game, id: string, x: number, z: number, r: number | 'chunk', ...parts: Part[]): Site { return site(g, id, x, z, r, parts); }
 type Part = (k: Kit) => void;
 function site(g: Game, id: string, x: number, z: number, r: number | 'chunk', parts: Part[], only?: 'models' | 'signs'): Site {
   const name = `ext:${id}`;
-  const s: Site = { id: name, x, z, r, build() {
+  const s: Site = { id: name, x, z, r, files: [...new Set(parts.flatMap((f) => FILES.get(f) ?? []))], build() {
     const k = new Kit(g, x, z, only);
     asked = false;
     for (const f of parts) { f(k); if (only) k.boards.part++; }
