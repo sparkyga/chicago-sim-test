@@ -2,7 +2,10 @@
 //   WHERE=1 names every change and where it went farthest
 import { boot, suite } from './boot.mjs';
 import { ready } from '../../src/anim/clips';
+import { moveOf } from '../../src/anim/gait';
 import { B, N } from '../../src/anim/rig';
+import { FRESH } from '../../src/core/save';
+import { Avatar } from '../../src/game/avatar';
 import { EMOTES, nth } from '../../src/game/emotes';
 import { sitting } from '../../src/landmarks/benches';
 
@@ -32,6 +35,16 @@ for (const e of wheel) for (let k = 0; k < e.ways.length; k++) {
   rest(); fresh(); G.gestured.set(e.id, k); keys(true); s.run(0.8); go(0.1); if (!e.walks) { keys(false); } G.gesture(i); go(0.9); if (!e.walks) { keys(true); go(1.1); } else go(long); note('walking', `${e.id} ${k}`);
 }
 t.ok(!twice.length, `pressed again it is another one ${twice.join()}`);
+{ // From every way to stand, and from the middle of what one does while standing: an arm may be anywhere when a gesture begins.
+  const l = [], v = new Float32Array(N * 3), before = new Float32Array(N * 3);
+  for (const f of ['', 'idle_crossed', 'idle_hips', 'pockets', 'idle:behind', 'idle:chin', 'idle:neck', 'stretch', 'here:roof', 'here:peek']) for (const E of wheel) for (let k = 0; k < E.ways.length; k++) {
+    const e = nth(E, k), b = new Avatar(FRESH.look), M = b.mover, still = () => { M.next = M.stanceT = 99; M.stance = /^idle_/.test(f) ? f : ''; M.idle0[0] = M.idle0[1] = f === 'pockets' ? 1 : 0; }; if (e.aim) continue;
+    for (let i = 0; i < 110; i++) { still(); if (i === 20 && (f.includes(':') || f === 'stretch')) M.start(moveOf(f), { fade: 0.5, out: 0.6 }, true); b.update(1 / 60, 'stand', 0); } before.set(b.body.p); let most = 0, where = '';
+    for (let i = 0; i < 40; i++) { b.update(1 / 60, 'ride', 0, { motion: { motion: e.m, t: i / 60 } }); const p = b.body.p; for (let j = 0; j < N * 3; j += 3) { const x = p[j] - before[j], y = p[j + 1] - before[j + 1], z = p[j + 2] - before[j + 2], g = Math.hypot(x - v[j], y - v[j + 1], z - v[j + 2]); if (i && g > most) { most = g; where = `${names[j / 3]} at ${(i / 60).toFixed(2)}`; } v[j] = x; v[j + 1] = y; v[j + 2] = z; } before.set(p); }
+    l.push([most, `${f || 'plain'} to ${e.id} ${k}, ${where}`]);
+  }
+  l.sort((a, b) => b[0] - a[0]); t.ok(l[0][0] < 0.2, `${l.length} beginnings, from whatever the arms were doing: no joint changes its speed by more than ${(100 * l[0][0]).toFixed(1)} cm (${l[0][1]})`);
+}
 const upper = wheel.filter((e) => e.walks);
 for (const under of ['sit', 'lie']) for (let u = 0; u < 3; u++) if (nth(EMOTES[at(under)], u).rests) for (const e of [upper[(u * 2) % upper.length], upper[(u * 2 + 1) % upper.length]]) {
   G.gestured.set(under, u); G.gestured.set(e.id, u); rest(); G.gesture(at(under)); s.run(4); fresh(); go(0.05); G.gesture(at(e.id)); go(1); const on = G.emote?.back?.e.id === under && G.emote.e.id === e.id; go((nth(e, u).length ?? 3) + 0.5);
