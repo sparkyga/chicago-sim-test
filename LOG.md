@@ -764,6 +764,8 @@ The map brought from 2017 to the end of 2026, fences, better movement, and thous
 - Cars are of twelve bodies, in shares as a street of 2026 has them, by estimate. No brand is meant.
 - Trees by streets are trimmed, smaller and airier before shops, with kinds by street that no record names. Beyond 560 m crowns still begin low.
 - The holiday lights in the trees hang where the shops stand closest, until January 5 and not on phones. Only for Wells Street is there a source.
+- Pay boxes, signs, litter baskets, planters, boards before cafes and speed humps stand by rule; bikeways with posts where the map has them. What a sign says and where it stands is made up.
+- Strips of lawn narrower than a foot between two slabs of sidewalk, 107 km of them in the map, are closed when a block is built.
 - Police, fire engine, ambulance, plow, garbage truck, school bus, mail, tow truck and sweeper come by rule and by the clock. The road behind a plow does not get clearer, and side streets are not plowed.
 
 ### Movement

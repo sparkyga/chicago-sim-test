@@ -1,9 +1,9 @@
-# The headless set in five parts of equal length, about 12 minutes each with three at a time (the part with meet-shows 17)
+# The headless set in six parts of equal length, about 12 minutes each with three at a time (the part with meet-shows 17)
 
 ## Part 1
 
 ```
-node tests/sim/run.mjs meet-shows service papers tinker softball july-away walkaway records courts street finder over-gates gap postcardsoff green derby bugs street-player zoogrounds falls wedding westside parts stoops diamonds gaits net extra made bodies
+node tests/sim/run.mjs meet-shows service papers tinker softball july-away walkaway records courts street finder over-gates gap postcardsoff green derby bugs street-player zoogrounds falls wedding westside parts stoops things diamonds gaits net extra made bodies
 ```
 
 ## Part 2
@@ -27,7 +27,13 @@ node tests/sim/run.mjs habits near bigpark meet over-wet seats houses hall golfb
 ## Part 5
 
 ```
-node tests/sim/run.mjs over-land plates moo freed lanes benches hawk airraces swing grounds booth oldsaves playgrounds yards meetfishing lens alleys aprons pastime thirteen bystanders seams glassgarden postcards stones bags rush atbat cards fourteen switches guests music rackets deck route comeback wardrobe grid curbs
+node tests/sim/run.mjs over-land moo lanes hawk swing booth playgrounds meetfishing alleys pastime bystanders glassgarden stones rush cards switches music deck comeback grid
+```
+
+## Part 6
+
+```
+node tests/sim/run.mjs plates freed benches airraces grounds oldsaves yards lens aprons thirteen seams postcards bags atbat fourteen guests rackets route wardrobe curbs
 ```
 
 # The browser suites in five sets, two at a time

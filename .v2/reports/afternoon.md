@@ -40,6 +40,9 @@
 | critic-north 2, done | dd0778ef | no trunk between the lens and the player, 28 of 1,200 views before, 0 now; new suite `lens` | who stands with the back close to a wall is not seen in third person, as before |
 | people, done | 31c26ec6 | coats, scarves, gloves, children; whirls 0.93 to 0 a minute, dead stops 1.94 to 0.59; heads turn after a siren; new suite `bystanders` | `dogs` red 3 of 11 with it (dogs that stop), `passersby` by the seed |
 | faults 2, done | 2ae9ddec | whoever steps off a roof into a slot between houses is carried across, also where a tree stands in it, for all slots at once | one place left at -2326,2395 |
+| critic-south 2, done | 6512a909 | 107 km of hairlines of lawn between two slabs of sidewalk closed | 13 courts across the edge of a block and three more have no walk; buses are dark inside at dusk |
+| trees 2, done | fbc0a332 | pears keep more leaves, no torn paper close up; first floor above the shops free to 78 % | |
+| street, done | 3e5719f8 | 533 pay boxes, 8,336 signs, baskets, planters, boards before cafes, speed humps, bikeways with posts and green crossings; new suite `things` | what signs say is a rule; +1.2 % triangles, phone +0.2 % |
 
 ## Usage
 
@@ -48,6 +51,7 @@
 | 14:50 | 0.21 |
 | 16:22 | 0.24 |
 | 17:06 | 0.25 |
+| 17:43 | 0.26 |
 
 ## Tests on the way
 
