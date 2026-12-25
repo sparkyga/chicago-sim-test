@@ -556,7 +556,7 @@ export class Mover {
         this.phase = (o[k * 2] - min(0.2, (left * max(v, 1)) / (this.mix.stride * this.gain)) + 1) % 1;
       } else this.phase = (u0 + L0 * (S.down && abs(x) > 0.06 && this.haltT < 0.4 ? clamp((a - x) / max(0.05, a - b), 0.03, 0.8) : this.running ? 0.42 : 0.5)) % 1;
       for (let i = 0; i < 2; i++) { const p = this.body.p, o = (i ? B.handL : B.handR) * 3, h = B.hips * 3; if (p[o] - p[h] < -0.07 && abs(p[o + 2] - p[h + 2]) < 0.19 && p[o + 1] > p[h + 1] - 0.1) this.round[i] = 0; }
-      this.feet[free].first = R.down && L.down && !this.running; this.feet[stand].first = false;
+      this.feet[free].first = R.down && L.down; this.feet[stand].first = false;
       this.squatV -= 0.05 * min(12, abs(this.af) + abs(this.as)); // whoever sets off gives in the knees first, and the leg that pushes is not a stick
       this.keep(0.4, 15);
       return;
@@ -744,7 +744,7 @@ export class Mover {
         this.onto(F, r, ease(p, 0.55, 0.95));
         this.follow(F, r, w, F.T ? w : min(w, 1 - ease(F.since, 0, 0.17)));
         if (F.first) { // it begins in the middle of its swing, where the stride has it lowest: heel first and off the ground, or it is dragged along
-          const q = clamp((p - F.from) / (1 - F.from || 1), 0, 1), a = -0.3 * ease(q, 0, 0.4) * (1 - ease(q, 0.4, 0.95)); n[1] += 0.035 * sin(PI * q); if (a) { n[3] += a; after(n, 4, 2, a); }
+          const q = clamp((p - F.from) / (1 - F.from || 1), 0, 1), a = this.running ? 0 : -0.3 * ease(q, 0, 0.4) * (1 - ease(q, 0.4, 0.95)); n[1] += this.running ? max(0, 0.034 - n[1]) * ease(q, 0, 0.14) * (1 - ease(q, 0.4, 0.7)) : 0.035 * sin(PI * q); if (a) { n[3] += a; after(n, 4, 2, a); }
           if (q >= 1 || F.T) F.first = false;
         }
         left = max(0, left);

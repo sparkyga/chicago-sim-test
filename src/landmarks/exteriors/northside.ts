@@ -2,11 +2,10 @@ import { M } from '../../game/art';
 import { box, railing, write, type Kit, type Place } from './kit';
 import { type XZ } from './roofs';
 import { LIME } from './statues';
+import { PYLONS } from './ahead';
 
 const G = M.GLOSS, RAINBOW = [0xe23b3b, 0xf28a2e, 0xf4d13d, 0x3aa655, 0x3568c4, 0x7d3fa0];
 
-/** Rainbow pylons of the Legacy Walk, in pairs along Halsted, each with a bronze plaque towards the sidewalk. */
-export const PYLONS: [number, number][] = [[25.6, -3405.6], [28.4, -3271.4], [44.8, -3271.8], [30.7, -3182.2], [50.8, -3152], [49.6, -3100.4], [32.2, -3099.6], [37.3, -2964.2], [52.4, -2964.6], [53.6, -2874.3], [39, -2874], [41.2, -2771.6], [55.6, -2771.5], [43.1, -2688.4], [57.9, -2688.4], [45.9, -2563.1], [60.4, -2563.1], [63.1, -2481.9], [48.4, -2481.8], [50.5, -2365.1], [64.8, -2364.9], [71.1, -2107.3]];
 export const pylons = (from: number, to: number) => (k: Kit) => {
   for (const [x, z] of PYLONS) {
     if (z < from || z >= to) continue;

@@ -12,8 +12,6 @@ import * as Q from './goldcoast-places';
 import * as X from './goldcoast-astor3';
 import * as Y from './goldcoast-dearborn3';
 import { drive1100, newberry } from './goldcoast-high';
-import { drive } from './goldcoast-drive';
-import { towers } from './goldcoast-towers';
 import * as K from './goldcoast-block1';
 import * as V from './goldcoast-block2';
 import * as O from './goldcoast-south';
@@ -79,8 +77,6 @@ export function goldcoast(g: Game) {
     ['gc-cedar', 1945, 1940, 230, R.cedar30, R.cedar42],
   ]);
   group(g, 'gc-astor1210', 1904, 1758, 260, astor1210);
-  drive(g);
-  towers(g);
   group(g, 'gc-newberry', 1749, 2042, 2400, newberry);
   group(g, 'gc-drive1100', 2065, 1931, 2400, drive1100);
   Q.places(g);

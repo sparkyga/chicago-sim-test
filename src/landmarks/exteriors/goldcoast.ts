@@ -4,10 +4,11 @@ import { fill, lantern, opening, path, Q, ring } from './arches';
 import { person } from './figures';
 import { floods } from './floods';
 import { warm, box, front, label, plinth, railing, SERIF, write, type Kit, type Place } from './kit';
-import { bar, flat, inset, pitched, skirt, walls, type XZ } from './roofs';
+import { bar, inset, pitched, skirt, type XZ } from './roofs';
 import { skin } from './stages';
 import { cut } from './statues';
 import { redMaple } from './trees';
+import { SHOULDERS as TOP } from './ahead';
 
 const G = M.GLOSS, B = M.BRICK, ST = M.STONE, CUT = M.CONCRETE, ROOF = M.SHINGLE, IRON = 0x1d2420;
 const mine = (p: Place, ring: XZ[]) => ring.map(([x, z]): XZ => { const [u, , v] = p.local(x, 0, z); return [u, v]; });
@@ -102,10 +103,6 @@ function southHouse(k: Kit, y: number) {
   for (const s of [1, -1]) D.box(0.2, 9.0, s * (L - 0.28), 0.18, 9.4, 0.5, hi, CUT, 'k'); D.box(0.15, 16.35, 0, 0.4, 0.6, L * 2, st, CUT, 'kb'); for (const z of [6.0, 2.0, -2.0, -6.0]) balusters(D, 0.3, 16.6, z - 1.7, z + 1.7, hi, 0.85, 0.3); for (const z of [8, 4, 0, -4, -8]) D.box(0.3, 17.05, z, 0.42, 1.1, 0.5, hi, CUT, 'b'); D.box(0.42, 5, -L + 0.1, 0.12, 9.4, 0.12, 0x6b6a66, G); q.block([[0, -L], [0.35, -L], [0.35, L], [0, L]], -0.4, 4);
 }
 
-/** Outline of the hotel above its shoulders, in the map. */
-const TOP: XZ[] = [[1779.3, 1532.8], [1779.85, 1562.8], [1787.3, 1562.8], [1787.3, 1565.6], [1812.8, 1565.1], [1812.8, 1561.8], [1819.05, 1561.8], [1818.8, 1546.8], [1796.7, 1547.3], [1796.5, 1536.3], [1794.3, 1536.3], [1794.4, 1532.6]];
-/** The same block as it shows from far off, with the engine room on its roof: into a shape in map coordinates. `y` is the street. */
-export function hotelTop(S: Shape, y = 6.21) { S.at(0, y, 0); walls(S, TOP, 42, 56.6, 0x73493f, M.BRICK); flat(S, TOP, 56.5, 0x8d8880); S.box(1795.5, 58.6, 1553.5, 9.5, 4.4, 8.5, 0x7d5246, M.BRICK, 'b'); S.box(1795.5, 60.9, 1553.5, 9.9, 0.25, 8.9, 0xcfc7ba); S.at(0, 0, 0); }
 
 /** Fifteen floors of dark brick on a stone foot, set back in shoulders over the twelfth, with black awnings, clipped hedges and lamps like bunches of grapes. The shoulders and the top are where the laser survey and a photo from the Hancock have them. */
 export function ambassador(k: Kit) {

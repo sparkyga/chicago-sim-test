@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { audio } from '../core/audio';
+import { part } from '../core/part';
 import { key } from '../core/input';
 import type { Game } from '../game/game';
 import { U } from '../render/materials';
@@ -9,12 +10,13 @@ import { Shape } from '../world/build/shape';
 import { put } from './halls/ahead';
 import { ring } from './halls/post';
 import { hall as seen, Watched, where } from './elks/eye';
-import { hallRooms, ROTUNDA } from './elks/inside';
 import { SHEET } from './elks/paint';
 import { RELIEF } from './elks/frieze';
-import { AIRY, BODY, BRONZES, details, MASS, outside } from './elks/outside';
-import { ARCHES, ELK, HALL, IN, R, Y } from './elks/plan';
+import { AIRY, ARCHES, ELK, HALL, IN, R, Y } from './elks/plan';
 import { CARVED, HALL_LIGHT, INSIDE } from './elks/stone';
+
+/** The stone, inside and out. It comes when somebody is near. */
+const OUT = part(() => import('./elks/outside'), (m) => m), INNER = part(() => import('./elks/inside'), (m) => m);
 
 const C = Math.cos(HALL.a), S0 = Math.sin(HALL.a);
 /** From the building's frame to the world: x towards the park, z to the south. */
@@ -29,7 +31,7 @@ export function elks(g: Game) {
   for (const [x, z] of AIRY) g.world.clearing(ring(...at(x, z), 2.2));
   /** The eye is in the round hall, whose windows show no view. Above the columns the room is the dome: whoever stands on top of it from outside has to see the outside. */
   const hidden = () => { const c = g.stage.camera.position, r = Math.hypot(c.x - HALL.x, c.z - HALL.z); return HALL_LIGHT.built && c.y > Y.floor && (c.y < 25.9 ? r < R.hall : Math.hypot(r, c.y - IN.dy) < IN.dome + 0.1 || r < 4.5 && c.y < 37.3); };
-  g.sites.add({ id: 'elks', x: HALL.x, z: HALL.z, r: 'chunk', build: () => outside(g, hidden) }, { id: 'elks-details', x: HALL.x, z: HALL.z, r: 170, build: () => details(g, hidden) }, { id: 'elks-hall', x: HALL.x, z: HALL.z, r: 78, build: () => hall(hidden) });
+  g.sites.add({ id: 'elks', x: HALL.x, z: HALL.z, r: 'chunk', files: [OUT, INNER], build: () => OUT.it!.outside(g, hidden) }, { id: 'elks-details', x: HALL.x, z: HALL.z, r: 170, files: [OUT, INNER], build: () => OUT.it!.details(g, hidden) }, { id: 'elks-hall', x: HALL.x, z: HALL.z, r: 78, files: [OUT, INNER], build: () => hall(hidden) });
 
   const noses = [1, -1].map((s) => at(ELK.x + 0.36, s * (ELK.z - 1.26))), [sx, sz] = at(0, 0);
   /** Standing on the floor of the hall. */
@@ -44,7 +46,7 @@ export function elks(g: Game) {
   });
   steps(g, within);
   // Shape the stone on the way there, a few milliseconds per frame. The two sheets of drawings are 30 MB, as much again on the graphics chip: far away they go.
-  g.each.push(() => { if (Math.hypot(P.x - HALL.x, P.z - HALL.z) < 1100 && BODY.work(3) && MASS.work(3) && RELIEF.work(3) && BRONZES.work(3) && SHEET.work(3)) ROTUNDA.work(3); else if ((SHEET.begun || RELIEF.begun) && Math.hypot(P.x - HALL.x, P.z - HALL.z) > 1300 && !g.sites.live.has('elks') && !g.sites.live.has('elks-hall')) { const free = (t: THREE.Texture) => { t.dispose(); (t.image as HTMLCanvasElement).width = 0; }; HALL_LIGHT.art.value = CARVED.art.value = null; CARVED.done.value = 0; SHEET.forget(free); RELIEF.forget(free); } });
+  g.each.push(() => { if (Math.hypot(P.x - HALL.x, P.z - HALL.z) < 1100) { if (!OUT.it || !INNER.it) { OUT.come().catch(() => {}); INNER.come().catch(() => {}); return; } const { BODY, MASS, BRONZES } = OUT.it; if (BODY.work(3) && MASS.work(3) && RELIEF.work(3) && BRONZES.work(3) && SHEET.work(3)) INNER.it.ROTUNDA.work(3); } else if ((SHEET.begun || RELIEF.begun) && Math.hypot(P.x - HALL.x, P.z - HALL.z) > 1300 && !g.sites.live.has('elks') && !g.sites.live.has('elks-hall')) { const free = (t: THREE.Texture) => { t.dispose(); (t.image as HTMLCanvasElement).width = 0; }; HALL_LIGHT.art.value = CARVED.art.value = null; CARVED.done.value = 0; SHEET.forget(free); RELIEF.forget(free); } });
 
   const [gx, gz] = at(7.1, 5.0);
   g.locals.add({
@@ -116,6 +118,7 @@ function steps(g: Game, within: () => boolean) {
 }
 
 function hall(hidden: () => boolean) {
+  const { hallRooms, ROTUNDA } = INNER.it!;
   let core: THREE.Mesh | null = null, dome: THREE.Mesh, sectors: THREE.Mesh[];
   // Only what can be seen from where the eye is.
   const G = new Watched((e) => { if (!core) return; const h = hidden(), v = seen(e, where(e, h, true), h); core.visible = v.core; dome.visible = v.dome; sectors.forEach((o, i) => { o.visible = v.sector(ARCHES[i], ARCHES[i + 1] ?? 360); }); }), rooms = hallRooms(), S = new Shape();

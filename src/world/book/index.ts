@@ -1,31 +1,5 @@
-import { broadway } from './broadway';
-import { bucktown } from './bucktown';
-import { depaul } from './depaul';
-import { goldcoast } from './goldcoast';
-import { gooseisland } from './gooseisland';
-import { lakevieweast } from './lakevieweast';
-import { lakeviewwest } from './lakeviewwest';
-import { lincolneast } from './lincolneast';
-import { lincolnnorth } from './lincolnnorth';
-import { lincolnwest } from './lincolnwest';
-import { nearnorth } from './nearnorth';
-import { northcenter } from './northcenter';
-import { oldtown } from './oldtown';
-import { parks } from './parks';
-import { racine } from './racine';
-import { southport } from './southport';
-import { ukrainian } from './ukrainian';
-import { western } from './western';
-import { westtown } from './westtown';
-import { wickerpark } from './wickerpark';
-import { wrigleyville } from './wrigleyville';
-import { towersnorth } from './towersnorth';
-import { towerssouth } from './towerssouth';
-import { streetsnorth } from './streetsnorth';
-import { streetssouth } from './streetssouth';
-
 /** What photographs show of a single building. Only what is given here changes, everything else follows the rules in build/look.ts. Nothing has to be made
- *  again after a change, reloading the page is enough. One file for every part of the city, listed in PAGES. */
+ *  again after a change, reloading the page is enough. One file for every part of the city, listed in shelf.ts. */
 export interface Page {
   /** A point well inside the outline of the building, in world metres: x east, z south. */
   at: [number, number];
@@ -90,8 +64,3 @@ export const BAY = { none: 0, slant: 1, square: 2, turret: 3 } as const;
 /** Synagogues, mosques, temples and a Unitarian church. The rules draw them like any house of worship, but put no cross on them. A point inside each,
  *  and in the two houses beside the synagogue on Elm Street, which the map takes for churches too. */
 export const NO_CROSS: [x: number, z: number][] = [[1981, 1835], [1966, 1836], [1993, 1835], [-425, -2602], [165, -3478], [122, -3463], [613, -2921], [547, -2380], [1626, 1661], [837, 625], [-1804, -2816], [290, -2020]];
-
-/** Every page of the book. */
-export const PAGES: Page[] = [
-  ...lakeviewwest, ...lakevieweast, ...broadway, ...wrigleyville, ...southport, ...northcenter, ...bucktown, ...wickerpark, ...ukrainian, ...westtown, ...gooseisland, ...depaul, ...lincolnnorth, ...lincolnwest, ...lincolneast, ...parks, ...oldtown, ...goldcoast, ...nearnorth, ...towersnorth, ...towerssouth, ...streetsnorth, ...streetssouth, ...western, ...racine,
-];
