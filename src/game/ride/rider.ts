@@ -53,7 +53,7 @@ export class Rider {
     }
     R.visible = true; R.scale.setScalar(c.hop === null && v.age < 0.5 ? v.model.root.scale.x : 1); R.position.copy(F.p); R.quaternion.copy(F.q);
     A.floor = this.phase === 'up' && this.u < 0.6 ? null : c.floor;
-    A.update(dt, 'ride', 0, { pose: this.s.p, exact: true, steady: this.blend });
+    A.update(dt, 'ride', 0, { pose: this.s.p, exact: true, steady: this.blend, astir: this.phase === 'up' });
   }
 
   private floors(c: Craft) { return (x: number, z: number) => { const o = c.frame.from(x, 0, z, this.b), y = c.ground(o[0], o[2], c.frame.p.y + 0.5); return abs(y - c.frame.p.y) > 0.5 ? (c.wet ? -9 : 0) : c.frame.into(o[0], y, o[2], this.b)[1]; }; }
@@ -113,9 +113,12 @@ export class Rider {
     return false;
   }
 
+  /** Which way the figure faces after `foot` has posed it, as the yaw of somebody on foot; null if it has not. Whoever goes on from there has to start with this, or the body turns with a jerk on its first step. */
+  faces: number | null = null;
   /** On foot again. While the figure still gets down this poses it and gives true; `yaw` is where the player looks, `x`, `y`, `z` where they stand. */
   foot(dt: number, x: number, y: number, z: number, moving: boolean, first: boolean): boolean {
     const v = this.on, A = this.A, R = A.root;
+    this.faces = null;
     if (!v) return false;
     const c = v.model.craft;
     if (this.phase === 'foot') { return false; }
@@ -135,11 +138,13 @@ export class Rider {
     const F = c!.frame, s = this.s;
     copy(s, KEEP); between(s, this.from, F, this.plan, this.side, this.u, this.floors(c!), true);
     R.visible = true; R.scale.setScalar(1); R.position.copy(F.p); R.quaternion.copy(F.q); A.floor = null;
-    A.update(dt, 'ride', 0, { pose: s.p, exact: true, steady: true });
+    A.update(dt, 'ride', 0, { pose: s.p, exact: true, steady: true, astir: true });
+    this.faces = yawOf(F) - PI / 2;
     if (this.u > (moving ? 0.12 : 0)) return true;
     // On its own feet: from here it walks to where the player is.
     c!.doorway(this.side, false);
     const h = A.body.hips, V = POINT.set(h[0], 0, h[2]).applyQuaternion(F.q).add(F.p), a = yawOf(F) + (this.from.yaw || 0);
+    this.faces = a - PI / 2;
     A.rebase(FEET.set(V.x, y, V.z), TURN.setFromAxisAngle(UP, a));
     this.slip(x, y, z, moving ? 0.34 : 0);
     return false;

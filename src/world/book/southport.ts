@@ -153,7 +153,6 @@ export const southport: Page[] = [
   { at: [-2487, -2554], what: '2039 W Roscoe, panels of deep red and white with tall white windows over a dark ground floor', kind: 'modern', floors: 3, flat: true, wall: 0xd9dcdd, trim: 'white', frame: 'white', win: 'wide', head: 'none', top: 'coping', edge: 'none', bay: 'none', shop: true, made: true },
   { at: [-2494, -2551], what: '2041 W Roscoe, the other half of the red and white front', kind: 'modern', floors: 3, high: 11.5, flat: true, wall: 0xd9dcdd, trim: 'white', frame: 'white', win: 'wide', head: 'none', top: 'coping', edge: 'none', bay: 'none', shop: true, made: true },
   { at: [-2506, -2546], what: '2043 W Roscoe, a low thrift shop of yellow brick with wide windows under a dark ribbed metal edge', kind: 'store', high: 5, flat: true, wall: 0xc2ad78, side: 0xc2ad78, trim: 'dark', frame: 'grey', top: 'metal', metal: 'black', edge: 'none', shop: true, made: true },
-  { at: [-2852, -2196], what: '2228 W Belmont, one floor of red brick, a frame of pale stone round the shop window, a black door', kind: 'store', flat: true, wall: 0x95524c, trim: 'limestone', frame: 'black', top: 'coping', edge: 'none', shop: true },
   { at: [-1192, -3267], what: '3714 N Southport, four floors of 2021 over a shop, the front guessed', kind: 'store', flat: true, wall: 0x9a938a, trim: 'dark', frame: 'black', win: 'wide', head: 'none', top: 'coping', edge: 'none', marks: [], set: 0, bay: 'none', shop: true, made: true },
   { at: [-1126, -2523], what: '3337 N Southport, two narrow storeys of orange brick with black cornices over a dark grey shop front', kind: 'store', floors: 2, flat: true, wall: 0x975f4e, side: 0xb39a72, trim: 'dark', frame: 'black', win: 'pair', head: 'stone', top: 'metal', metal: 'black', edge: 'corbel', bay: 'none', shop: true },
   // Flats and condominiums at known addresses, after photos of the whole front.
@@ -1200,8 +1199,8 @@ const more: Page[] = [
   { at: [-2638.7, -2146.1], what: '2127 W Belmont: nails on the ground floor, licences of December 2026', sells: 'nails' },
   { at: [-2665.9, -2190.9], what: '2132 W Belmont: nails on the ground floor, licences of December 2026', sells: 'nails' },
   { at: [-2665.1, -2147], what: '2135 W Belmont: hair and skin on the ground floor, licences of December 2026', sells: 'hair' },
-  { at: [-1272.5, -3836.9], what: '1426 W Irving Park: a bar on the ground floor, licences of December 2026', sells: 'tavern' },
-  { at: [-1389.8, -3792.9], what: '1465 W Irving Park: a cafe on the ground floor, licences of December 2026', sells: 'cafe' },
+  { at: [-1272.5, -3836.9], what: '1426 W Irving Park, 2006: grey brown brick, four floors, balconies of the whole width with black rails between slim piers, a bar by the licences of December 2026', kind: 'modern', sells: 'tavern', floors: 4, high: 14.2, flat: true, wall: 0x7d6659, side: 0x8a7262, trim: 'limestone', frame: 'black', win: 'french', head: 'none', top: 'coping', edge: 'none', marks: ['belt'], bay: 'none' },
+  { at: [-1389.8, -3792.9], what: '1465 W Irving Park, 1923: low shops of brown brick with a stepped parapet, a cafe by the licences of December 2026', kind: 'store', sells: 'cafe', flat: true, wall: 0x7d5c4c, side: 0x8f755f, trim: 'limestone', frame: 'black', win: 'wide', head: 'none', top: 'step', edge: 'none', marks: [], bay: 'none' },
   { at: [-1176, -2516.1], what: '3334 N Southport: baked goods on the ground floor, licences of December 2026', sells: 'bakery' },
   { at: [-1180.9, -3037.3], what: '3608 N Southport: an animal clinic or pet shop on the ground floor, licences of December 2026', sells: 'pet' },
 ];

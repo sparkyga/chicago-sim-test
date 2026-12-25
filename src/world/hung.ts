@@ -524,6 +524,8 @@ export const HUNG: number[][] = [
   [-2487.8, -2739.6, 1], // ext:sph-seeley34-2
   [-2487.2, -2556.5], // ext:nc-seeley1, ext:ropanels, ext:roscoedamensigns
   [-2487.2, -2731.5, 1], // ext:sph-seeley34-2
+  [-2487.1, -3812.1, 1], // edge:61
+  [-2485.8, -3812.7, 1], // edge:61
   [-2480.7, -98.1], // ext:bk-hoyne-towers
   [-2478.7, 2294.2, 1], // edge:137
   [-2477.9, 99.7], // ext:bk-hoyne-towers
@@ -997,9 +999,12 @@ export const HUNG: number[][] = [
   [-1645.6, 1643.7], // ext:ss:milwaukee1310
   [-1642.1, -3832.2, 1], // edge:68
   [-1636.2, -2501.1], // ext:lakeviewy
+  [-1630, -3837.8, 1], // edge:69
   [-1626, -2495.6], // ext:lakeviewy
   [-1621.3, -2265.4], // ext:sn:lba:citizens
   [-1620.4, 1664.9], // ext:ss:milwaukee1280
+  [-1620.2, -3831.3, 1], // edge:69
+  [-1609.4, -3831.1, 1], // edge:69
   [-1607.1, 1662.3], // ext:ss:milwaukee1280
   [-1604.3, 1621.2], // ext:ss:milwaukee1285
   [-1601.1, -2161.1], // ext:sn:lba:klee
@@ -1012,6 +1017,7 @@ export const HUNG: number[][] = [
   [-1576.1, -2162.2], // ext:sn:lba:klee, ext:sn:lincolnbelmontsigns
   [-1571.6, 1640.6], // ext:ss:milwaukee1285
   [-1563.8, 1643.2], // ext:ss:milwaukee1285
+  [-1558, -3830.4, 1], // edge:69
   [-1556.5, 1648.1], // ext:ss:milwaukee1285
   [-1547.7, 869.5], // ext:wp:burr
   [-1544.7, 869.7], // ext:wp:burr
@@ -2752,6 +2758,7 @@ export const HUNG: number[][] = [
   [1580.5, 2059.7], // ext:gc-clarks, ext:gc-shops5signs
   [1581.4, 2106.1], // ext:gc-clarks, ext:gc-shops5signs
   [1585.4, 2177, 1], // edge:100
+  [1588.3, 1814.1], // ext:gc-clark1165
   [1588.8, 2078.9], // ext:gc-clarks, ext:gc-shops5signs
   [1598.2, 1256], // ext:gc-dearborn1442
   [1602, 1097.6], // ext:gc-dearborn1524

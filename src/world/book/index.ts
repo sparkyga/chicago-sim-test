@@ -16,6 +16,7 @@ import { parks } from './parks';
 import { racine } from './racine';
 import { southport } from './southport';
 import { ukrainian } from './ukrainian';
+import { western } from './western';
 import { westtown } from './westtown';
 import { wickerpark } from './wickerpark';
 import { wrigleyville } from './wrigleyville';
@@ -93,5 +94,5 @@ export const NO_CROSS: [x: number, z: number][] = [[1981, 1835], [1966, 1836], [
 
 /** Every page of the book. */
 export const PAGES: Page[] = [
-  ...lakeviewwest, ...lakevieweast, ...broadway, ...wrigleyville, ...southport, ...northcenter, ...bucktown, ...wickerpark, ...ukrainian, ...westtown, ...gooseisland, ...depaul, ...diversey, ...lincolnnorth, ...lincolnwest, ...lincolneast, ...parks, ...oldtown, ...goldcoast, ...nearnorth, ...towersnorth, ...towerssouth, ...streetsnorth, ...streetssouth, ...racine,
+  ...lakeviewwest, ...lakevieweast, ...broadway, ...wrigleyville, ...southport, ...northcenter, ...bucktown, ...wickerpark, ...ukrainian, ...westtown, ...gooseisland, ...depaul, ...diversey, ...lincolnnorth, ...lincolnwest, ...lincolneast, ...parks, ...oldtown, ...goldcoast, ...nearnorth, ...towersnorth, ...towerssouth, ...streetsnorth, ...streetssouth, ...western, ...racine,
 ];

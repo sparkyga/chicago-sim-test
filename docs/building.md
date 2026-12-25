@@ -76,10 +76,11 @@ The outlines are from 2015 and the heights from April 2017. `pipeline/today.json
 - What was seen by eye is in `looked.json` and `drawn.json`. In the first: `new`, `empty`, `paved`, `keep` are lots; `stay` a house that stands in spite of its permit; `hold` one to leave alone; `left` one that stood in 2022 and is gone; `down` one that is gone although the code of the game stands on it, with what the lot is now; `build` a lot that gets a house by rule; `afar` a house drawn by hand whose height the distant view needs; `sites` building sites. In the second: outlines with floors and year, `over` takes away what the code stands on too, `wait` leaves the entry out for now. Change it there, then:
 
 ```bash
-.venv/bin/python -I pipeline/renew_find.py && .venv/bin/python -I pipeline/renew.py --from d0c2adcb && .venv/bin/python -I pipeline/build_houses.py
+.venv/bin/python -I pipeline/renew_find.py && .venv/bin/python -I pipeline/raised.py --from d0c2adcb && .venv/bin/python -I pipeline/renew.py --from d0c2adcb && .venv/bin/python -I pipeline/build_houses.py
 ```
 
 - **What the code of the game stands on stays as it is.** `renew_find.py` looks for places in `src/landmarks` and leaves every house alone that it finds there. Numbers that only look like places are in its list `FREE`. It reads the code as it was when the map was made (`CODE`): what was built by hand since stands on the new houses.
+- `raised.json` has houses that were left alone for that reason and looked at one by one since: height, floors, year, and an outline if the old one does not fit. `raised.py` puts them into `today.json`; it needs none of the downloads, so for a single house it is enough to run it and the two steps after it.
 - `today.json` has the empty lots too, with an outline and a kind: `site` (being built), `bare`, `green`, `paved`.
 - `pits.json` (made by `pits.py`, which only ever adds to it) has the houses whose lot was an open pit on the day of the survey of 2017. They would stand on the floor of the pit. `renew.py` fills the height grid there with the ground of 2022 and puts the house on it. Old houses that stand a metre below the street are not in it: in West Town that is so in reality.
 - `look.py` knows the new houses. Their ids begin with `t`.
@@ -102,7 +103,8 @@ The outlines are from 2015 and the heights from April 2017. `pipeline/today.json
 - Places need names (ids) that are unique in the whole city. Two with the same name throw each other out in every frame: holes in the street, and jumps that take ten seconds. Every part has a prefix, such as `gc-` or `ss:`. The suite `fronts` names doubles.
 - A page can move the front door. `papers` looks doors up, so run it too, and `free` after anything solid.
 - What a page says in `what` is for readers of the code. The build leaves it out (`vite.config.ts`).
-- Wood or brick of ordinary homes comes from the records of the county: `pipeline/homes.py` fetches them into `pipeline/homes.json`, `build_houses.py` uses them.
+- What the county knows of a home (walls, year, flats, cellar, closed back porch, garage) comes from its open records: `pipeline/homes.py` fetches them into `pipeline/homes.json`, `build_houses.py` puts them into `houses.bin` (`year`, `home`), `lookOf` reads them.
+- Homes without a page follow their decade: `SHARES` in `look.ts` says how many of a hundred have which windows, bays, porches and roof edges, `pipeline/colors.json` which colours, both counted on the pages of the book. `build_houses.py` picks colour and lots so that houses side by side differ, except rows of one build. A new page keeps what its house had before anybody knew the records: run `build_houses.py` after adding pages.
 - The suite `book` checks that every page finds its house and that its storeys have a height people can live with.
 - A page gets what it asks for as far as there is room: `base` as high as steps fit before the sidewalk, `bay` also under a pitched roof, where it ends at the eave (not on a house with one floor). `flat: true` needs no `high`. `head: 'none'` is a plain row of bricks over the windows, `head: 'fifties'` the front of that time with glass blocks over the door. `sells: 'hair'` says what the shop sells, or the first of several: its sign and what stands in the window (the names are in `TRADES`, `src/world/book/index.ts`).
 
