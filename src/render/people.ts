@@ -186,7 +186,7 @@ class Actor {
     const b = this.body, h = B.hips * 3;
     for (const i of [0, 1] as const) {
       const j = (i ? B.handL : B.handR) * 3, x = b.p[j] - b.p[h], y = b.p[j + 1] - b.p[h + 1], z = Math.abs(b.p[j + 2] - b.p[h + 2]);
-      this.deep[i] = !p.holds?.[i] && !p.led && !p.bones && Math.abs(x - 0.075) < 0.075 && Math.abs(y - 0.01) < 0.055 && z > 0.13 && z < 0.235 && this.grips[i] < 0.24 ? this.deep[i] + dt : 0;
+      this.deep[i] = !p.holds?.[i] && !p.led && !p.bones && Math.abs(x - 0.09) < 0.1 && Math.abs(y) < 0.075 && z > 0.13 && z < 0.27 && this.grips[i] < 0.2 ? this.deep[i] + dt : 0;
     }
   }
   /** Neither on the way anywhere nor changing from one thing to another. */

@@ -444,7 +444,7 @@ export class Walkers {
         else if (on > 0.2 && f > 0.05 && f < 1.5 && Math.abs(l) < r + BODY) go = Math.min(go, Math.max(0.35, on + 1.4 * (f - 0.95))); // behind somebody slower one goes at their pace until there is room to pass
       };
       if (Math.abs(you.y - P.y) < 2) mind(you.x, you.z, you.r, 2.8 + you.r, you.vx, you.vz);
-      for (const o of this.all) if (o !== w && Math.abs(o.p.x - P.x) < 4.2 && Math.abs(o.p.z - P.z) < 4.2) { mind(o.p.x, o.p.z, BODY, 2, o.vx, o.vz); if (o.mate) mind(o.mate.x, o.mate.z, BODY, 2, o.vx, o.vz); if (o.third) mind(o.third.x, o.third.z, BODY, 2, o.vx, o.vz); }
+      for (const o of this.all) if (o !== w && Math.abs(o.p.x - P.x) < 4.2 && Math.abs(o.p.z - P.z) < 4.2 && (o.vx * hx + o.vz * hz < -0.2 || (Math.abs(o.p.x - P.x) < 2.8 && Math.abs(o.p.z - P.z) < 2.8))) { mind(o.p.x, o.p.z, BODY, 2, o.vx, o.vz); if (o.mate) mind(o.mate.x, o.mate.z, BODY, 2, o.vx, o.vz); if (o.third) mind(o.third.x, o.third.z, BODY, 2, o.vx, o.vz); }
       for (const o of this.posts) if (Math.abs(o.x - P.x) < 2.8 && Math.abs(o.z - P.z) < 2.8) mind(o.x, o.z, BODY + 0.1, 2.4);
       for (const l of this.guests) for (const o of l) if (Math.abs(o.x - P.x) < 4 && Math.abs(o.z - P.z) < 4 && Math.abs(o.y - P.y) < 2) mind(o.x, o.z, BODY + 0.15, 3);
       if (go && this.crossing(w)) for (const c of T.cars) { // a car that stands on the crossing
@@ -460,7 +460,7 @@ export class Walkers {
       if (w.stuck > 0.15 && !w.ghost) side += this.past(P, hx, hz); // against the end of a wall: a step to the side
       w.dodge += (Math.max(-0.95, Math.min(0.95, side * 1.25)) - w.dodge) * (1 - Math.exp(-(side ? 5 : this.crossing(w) ? 0.25 : 1.6) * dt));
       // Follow the line with the eyes a step ahead, so corners come out round.
-      const off = Math.min(1.5, w.keep + w.dodge + wide * 0.4), tx = q[0] - hz * off - P.x, tz = q[1] + hx * off - P.z, tl = Math.hypot(tx, tz) || 1;
+      const off = Math.min(1.35, w.keep + w.dodge + wide * 0.4), tx = q[0] - hz * off - P.x, tz = q[1] + hx * off - P.z, tl = Math.hypot(tx, tz) || 1;
       let nx = P.x, nz = P.z;
       const want = go, wry = Math.abs(turnBy(P.yaw, Math.atan2(-tx, -tz))); if (go && wry > 0.5) go *= Math.max(0.2, 1.35 - 0.7 * wry); // round first, then on
       go = w.run = ramp(w.run, go, P.led ? 3 * dt : dt); /* a leash does not wait */ if (go < 0.05) go = w.run = 0;
