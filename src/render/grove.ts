@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { BROAD, FAN, FORMS, KINDS, KNEE, SPREAD, STATE, VARIANTS, broadIndex, broadleaf, wears, variantOf } from './species';
+import { BROAD, FAN, FORMS, KINDS, KNEE, SHAPES, SPREAD, STATE, T, VARIANTS, broadIndex, broadleaf, wears, variantOf } from './species';
 import { G, YEAR, pictures } from './leaves';
 import { U, lambert } from './materials';
 import { NOISE, NOISE_GLSL, noise, LEAF_GLSL } from './noise';
@@ -25,7 +25,7 @@ void grow(out vec3 p, out vec3 n, out vec4 more, out vec4 who, out float shade, 
   int t = int(uRing.x + mod(uRing.z + ii, uRing.y) + 0.5) * 2;
   vec4 A = texelFetch(uTrees, cellAt(t), 0), B = texelFetch(uTrees, cellAt(t + 1), 0);
   if (uPast.w < 1.0 && distance(A.xz, uPast.xy) < uPast.z) B.xy *= uPast.w * (0.85 + 0.4 * fract(B.w * 7.3)); // the trees along a street were young once
-  int o = int(B.z) * int(uRing.w + 0.5) * 4 + int(vi + 0.5) * 4;
+  int kind = int(B.z) / ${FORMS}, form = int(B.z) - kind * ${FORMS}, o = (form < ${VARIANTS} ? kind * ${VARIANTS} + form : ${KINDS * VARIANTS} + form - ${VARIANTS}) * int(uRing.w + 0.5) * 4 + int(vi + 0.5) * 4;
   vec4 a = texelFetch(uShape, cellAt(o), 0), b = texelFetch(uShape, cellAt(o + 1), 0), c = texelFetch(uShape, cellAt(o + 2), 0);
   more = texelFetch(uShape, cellAt(o + 3), 0);
   foot = A.xyz;
@@ -42,7 +42,7 @@ void grow(out vec3 p, out vec3 n, out vec4 more, out vec4 who, out float shade, 
   n = b.xyz; shade = b.w;
   p += n * thick * vec3(1.0, 0.45, 1.0);
   p = vec3(p.x * cs + p.z * sn, p.y, p.z * cs - p.x * sn); n = vec3(n.x * cs + n.z * sn, n.y, n.z * cs - n.x * sn);
-  who = vec4(floor(B.z / ${FORMS}.0), B.w, B.xy);
+  who = vec4(float(kind), B.w, B.xy);
   float w = length(uWind), s = more.w * (0.35 + 0.65 * smoothstep(0.0, 14.0, B.y)), ph = uTime * (1.1 + B.w) + A.x * 0.2 + A.z * 0.13;
   vec2 sway = uWind * 0.006 * B.y / 10.0 + vec2(sin(ph), cos(ph * 0.8)) * (0.004 + w * 0.0018) * B.y * 0.12;
   if (more.z > 0.5) sway += vec2(sin(ph * 2.3 + more.y * 9.0 + p.x), cos(ph * 2.7 + p.z)) * (0.006 + w * 0.004) * (1.0 - m);
@@ -234,8 +234,8 @@ class Stand {
   constructor() {
     pictures(); noise();
     const shapes = [0, 1, 2, 3].map((level) => {
-      const { idx, n, ...cut } = broadIndex(level), d = new Uint16Array(Math.ceil((n * 4 * KINDS * FORMS) / W) * W * 4);
-      for (let k = 0; k < KINDS; k++) for (let v = 0; v < FORMS; v++) { const s = broadleaf(k, v, level); if (s.n !== n) throw new Error(`tree ${k}: ${s.n} vertices, not ${n}`); const o = (k * FORMS + v) * n * 16; for (let q = 0; q < s.v.length; q++) d[o + q] = THREE.DataUtils.toHalfFloat(s.v[q]); }
+      const { idx, n, ...cut } = broadIndex(level), d = new Uint16Array(Math.ceil((n * 4 * SHAPES) / W) * W * 4);
+      for (let i = 0; i < SHAPES; i++) { const old = i < KINDS * VARIANTS, k = old ? Math.floor(i / VARIANTS) : T.LOCUST, s = broadleaf(k, old ? i % VARIANTS : i - KINDS * VARIANTS + VARIANTS, level); if (s.n !== n) throw new Error(`tree ${k}: ${s.n} vertices, not ${n}`); const o = i * n * 16; for (let q = 0; q < s.v.length; q++) d[o + q] = THREE.DataUtils.toHalfFloat(s.v[q]); }
       return { value: table(d, THREE.HalfFloatType), n, idx, cut: { ...cut, all: idx.length } };
     }), blank = new THREE.MeshBasicMaterial();
     const make = (level: number, shade: boolean): Band => {

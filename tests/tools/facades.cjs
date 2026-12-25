@@ -24,6 +24,7 @@ const STREETS = [['Southport', -1156, -2727, 0.02, 1], ['Wells', 1269, 947, 0.03
         let d, x, z, mx, mz; for (let go = 0; go < 24; go++) { // step along until nothing stands right before one's nose
           mx = x0 + ux * (i * 30 - 45 + go); mz = z0 + uz * (i * 30 - 45 + go); d = 3; while (d < 20 && world.classAt(mx - ax * d, mz - az * d) !== 6) d += 0.25; if (d >= 20) continue;
           d += 1.2; x = mx - ax * d; z = mz - az * d; const g = world.surface(x, z).y; if (!near(x, z) && !world.collision.blocked(x, z, g + 0.3, g + 6)) break; }
+        if (x === undefined) continue; // nowhere to stand
         const y = world.surface(x, z).y, put = () => { cam.position.set(x, y + 1.7, z); cam.rotation.set(0.10, Math.atan2(-ax, -az), 0); cam.fov = 60; cam.aspect = W / H; cam.updateProjectionMatrix(); cam.updateMatrixWorld(true); };
         put(); sim.advance(0.2, 1 / 10); put(); game.avatar && (game.avatar.root.visible = false); stage.render(0, 1.7); c.drawImage(R.domElement, i * W, q * H, W, H);
         const was = [], see = new Map(); stage.scene.traverse((o) => { if (!(o.isMesh || o.isPoints || o.isLine || o.isSprite)) return; was.push([o, o.visible, o.material]); see.set(o, /^grove/.test(o.name) ? 2 : o.isMesh && !o.isInstancedMesh && !o.geometry.isInstancedBufferGeometry && !o.isSkinnedMesh && !o.material.isShaderMaterial ? 1 : 0); });

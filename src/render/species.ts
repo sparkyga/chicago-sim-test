@@ -8,8 +8,8 @@ export const NAMES = ['elm', 'maple', 'oak', 'honey locust', 'pear', 'ginkgo', '
 export const BROAD = 10, KINDS = 12, VARIANTS = 2;
 /** What has become of a tree: grown up, in its first years between two stakes, cut down to a stump, or gone from its pit. */
 export const STATE = { GROWN: 0, YOUNG: 1, STUMP: 2, GONE: 3 } as const;
-/** Shapes of a kind in the table of grove.ts: the variants, then the young one and the stump. */
-export const FORMS = VARIANTS + 2;
+/** Forms of a kind: the variants, then the young tree and the stump. Those two have one shape for all kinds, behind the others in the table of grove.ts. */
+export const FORMS = VARIANTS + 2, SHAPES = KINDS * VARIANTS + 2;
 /** What is smaller than a tree. In the calendar these come after the trees. BOX stands for boxwood and yew, DAISY for all tall summer flowers,
  *  PLUME for grass in gardens, POT for whatever is planted into pots by the season, BLOOM for the flowers of the prairie. */
 export const HERB = { BOX: 0, HYDRANGEA: 1, ROSE: 2, HOSTA: 3, DAISY: 4, PLUME: 5, SHRUB: 6, POT: 7, IVY: 8, CROP: 9, PRAIRIE: 10, REED: 11, BLOOM: 12, MARRAM: 13, WEED: 14, TUFT: 15, PAD: 16, BRUSH: 17, CLOVER: 18, BED: 19 } as const;
@@ -53,13 +53,19 @@ const LOWEST = BUILD.map((B) => Math.min(...B.rings.map((r) => r[0] - r[4])));
 export const KNEE = 0.22;
 /** Where a point of the unit shape is when the crown has been lifted by `t`. The same is in the shader of grove.ts. */
 export const raise = (y: number, t: number) => y + t * (1 - y) * Math.min(1, y / KNEE);
+/** Half the thickness of a trunk in metres, `y` metres above its foot, as it is drawn: for lights and squirrels. */
+export function trunkAt(k: number, h: number, y: number, t = 0): number {
+  const B = BUILD[k], to = y / h; let u = to;
+  if (t && to > 0) { let a = 0, b = to; for (let i = 0; i < 9; i++) { u = (a + b) / 2; if (raise(u, t) < to) a = u; else b = u; } }
+  return Math.min(0.42, 0.1 + h * 0.018) * (u < 0.05 ? 1.5 - (0.46 * (u + 0.04)) / 0.09 : u < B.fork ? 1.04 - (0.24 * (u - 0.05)) / (B.fork - 0.05) : Math.max(0.1, 0.8 - (0.7 * (u - B.fork)) / (B.lead - B.fork)));
+}
 /** Where a tree stands: in a yard or a park, by a street, or on a shopping street. */
 export const PLACE = { YARD: 0, STREET: 1, SHOPS: 2 } as const;
 /** How far the crown of a tree is lifted, 0 to 0.48. Crews keep about 4.2 m free over a road and 2.5 m over a walk, and take more off old trees and before shops.
  *  At least half of the tree stays crown. */
 export function trimmed(k: number, h: number, place: number, state = 0): number {
   if (k >= BROAD || state > STATE.YOUNG || h < 2.5) return 0;
-  const want = Math.min(0.5, (state ? 2.1 : place === PLACE.SHOPS ? Math.min(6.8, Math.max(2.5, 2.8 + 0.42 * (h - 6))) : place ? Math.min(6.4, Math.max(2.4, 2.6 + 0.34 * (h - 6))) : k === T.CRAB || k === T.HAWTHORN || k === T.WILLOW ? 0 : 2.3) / h), low = LOWEST[k];
+  const want = Math.min(0.5, (state ? 2.1 : place === PLACE.SHOPS ? Math.min(6.8, Math.max(2.5, 2.8 + 0.42 * (h - 6))) : place ? Math.min(6.4, Math.max(2.4, 2.6 + 0.34 * (h - 6))) : k === T.CRAB || k === T.HAWTHORN || k === T.WILLOW ? 0 : 2.3) / h), low = state ? 0.405 : LOWEST[k];
   return want <= low ? 0 : Math.min(0.48, (want - low) / ((1 - low) * Math.min(1, low / KNEE)));
 }
 /** Lowest and highest leaf of a tree above its foot, as shares of its height. */
@@ -136,7 +142,7 @@ function plan(k: number, variant: number) {
     third.push(limb(a, [a[0] + (d[0] * 0.8 - d[2] * s) * l, a[1] + (0.03 + 0.05 * rnd()) * (B.hang > 1 ? -1 : 1), a[2] + (d[2] * 0.8 + d[0] * s) * l], 0.085, 0.03, 0.5, 0.4));
   }
   // Two stakes beside a young tree, in the place of its last two branches: as high as a table and a half, 45 cm from it.
-  if (young) for (const [i, s] of [[18, 1], [19, -1]]) second[i] = { a: [0.27 * s, -0.03, 0], m: [0.27 * s, 0.16, 0], e: [0.27 * s, 0.35, 0], r0: 0.40, r1: 0.40 };
+  if (young) for (const [i, s] of [[18, 1], [19, -1]]) second[i] = { a: [0.27 * s, -0.03, 0], m: [0.27 * s, 0.16, 0], e: [0.27 * s, 0.35, 0], r0: 0.46, r1: 0.46 };
   // Fans of twigs: at every end, and some along the way. In a mixed order, so that the first few are spread over the whole crown.
   const cards: { a: V3; d: V3; s: V3; l: number }[] = [];
   const fan = (l: Limb, t: number, k0: number) => {
@@ -152,7 +158,7 @@ function plan(k: number, variant: number) {
   const left = lobes.map((_, i) => i), pairs: [number, number][] = [];
   while (left.length > 1) { const i = left.shift()!; let b = 0; left.forEach((j, q) => { const D = (n: number) => Math.hypot(lobes[n].c[0] - lobes[i].c[0], (lobes[n].c[1] - lobes[i].c[1]) * TALL, lobes[n].c[2] - lobes[i].c[2]); if (D(j) < D(left[b])) b = q; }); pairs.push([i, left.splice(b, 1)[0]]); }
   const merged = pairs.map(([i, j]): Lobe => { const a = lobes[i], b = lobes[j], c = mix(a.c, b.c, 0.5), far = Math.hypot(a.c[0] - b.c[0], a.c[2] - b.c[2]) / 2; return { c, r: Math.min((a.r + b.r) * 0.5 + far * 0.62, 1.12 - Math.hypot(c[0], c[2])), ry: (a.ry + b.ry) * 0.5 + Math.abs(a.c[1] - b.c[1]) * 0.42, s: a.s }; });
-  const wood = young ? 0.42 : 1; // how thick, compared with what the height asks for
+  const wood = young ? 0.36 : 1; // how thick, compared with what the height asks for
   return { B, wood, lobes, merged, pairs, stem, top, main, second, third, at, cards: order };
 }
 
