@@ -41,6 +41,8 @@ Headless: `animals` 28, `habits` 10 (new, about 110 s; the check of the gutter c
 - In its first run `animals` was also red on "spotting a goose". Not explained: 28 tries on their own and the next full run were good.
 - Changed in old checks: `dogs` looks on until three trees have been read (it stopped as soon as the other numbers were in); the lowest point of an animal leaves out long hair everywhere, and the ear that is lain on for whoever lies on its side.
 
+- `dogs` is not steady with every run. On the last merge: 2 of 7 runs red on the length of a leash (15 and 26 cm over), 1 on too few trees read. With the person stopping as soon as the dog is caught behind something: 12 runs (seeds 5 to 16), none red on the leash (6 cm at most), one red because a dog and a person came within 14 cm of each other (20 are asked for). The common branch alone, six runs: green, 4 cm and 20 cm at the edge.
+
 ## What is weak
 
 - The phone was only looked at emulated (touch, 844 x 390, snow at sunset): no errors, 10 to 12 animals, 0.6 to 0.7 ms on this machine. People, and dogs that cross a street, still walk through the banks of snow. Geese and rabbits were seen in falling snow at sunset; coats, cats and the chase only at noon without snow.

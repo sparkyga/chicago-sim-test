@@ -127,6 +127,7 @@ export class Dogs {
       const ex = x - p.x, ez = z - p.z, e = Math.hypot(ex, ez) || 1e-3; if (e <= d.long || i === 3) break; x = p.x + (ex / e) * d.long; z = p.z + (ez / e) * d.long;
     }
     { const got = Math.hypot(x - c.x, z - c.z); d.caught = w > 0.6 && Math.hypot(ex, ez) > 0.45 && got < 0.35 * w * dt ? d.caught + dt : Math.max(0, d.caught - 2 * dt); }
+    if (d.caught > 0.05 && D > 0.88 * d.long) who.heed = Math.max(who.heed ?? 0, 0.3); // its person notices before the leash does
     if (d.caught > 0.12 && d.rounds < 0) { // the side on which its person is; and if that was wrong, the other one
       const side = (p.x - c.x) * who.vz - (p.z - c.z) * who.vx; d.round = d.rounds > -0.6 ? -d.round : side < 0 ? -1 : 1; d.rounds = 0.55; d.caught = 0;
     }
