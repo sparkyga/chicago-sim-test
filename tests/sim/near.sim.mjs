@@ -12,6 +12,7 @@ import { World } from '../../src/world/world';
 const { marks, pages } = await import(`file://${process.env.SIM_ROOT}/tools/near.mjs`), file = `${process.env.SIM_ROOT}/src/landmarks/near.json`, PARTS = { ...HOODS, ...OUTSIDE };
 /** What the game says about lamps, whose glow lies on the ground of the whole map. */
 let glow = []; for (const n of ['lamps', 'lamp']) { const f = World.prototype[n]; World.prototype[n] = function (...q) { if (!this.late) glow.push(JSON.stringify(q)); return f.apply(this, q); }; }
+now.near = null; // the first game has everything from the start, also with SIM_LATE
 const t = suite('near'), a = await boot({ settings: { life: 0 } }), glowed = glow.join('|'), { man } = a.world, blocks = man.chunks.map(([i, j]) => a.world.key(i, j)), at = (k) => [k % man.nx, Math.floor(k / man.nx)], L = (l) => (l.length ? `: ${l.slice(0, 12).join('; ')}${l.length > 12 ? ` and ${l.length - 12} more` : ''}` : '');
 /** One number for all that a worker hears about a block. */
 const sum = (o, h = createHash('sha1')) => { if (ArrayBuffer.isView(o)) h.update(new Uint8Array(o.buffer, o.byteOffset, o.byteLength)); else if (o && typeof o === 'object') for (const k of Object.keys(o)) { h.update(k); sum(o[k], h); } else h.update(String(o)); return h; };
