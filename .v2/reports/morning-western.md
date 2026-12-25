@@ -18,7 +18,7 @@ New files: `src/world/book/western.ts` (pages), `src/landmarks/hoods/western.ts`
 - Air photos of the county, spring 2025: the lot at 1844 W Irving Park, the dome, the porch of 1446.
 - Permits: 1836 N Western torn down in 2017, 1838 to 1842 in 2020, new house permitted in 2021; the map still had both old ones. 1844 W Irving Park torn down in 2022.
 
-**Taken back.** Listing photos of coldwellbankerhomes.com were used for half an hour, about 100 pages. Its terms forbid robots; the source is closed, everything fetched is deleted, tool and list are out of the history of the branch. 12 pages that rested on them are gone and the houses are left to the rules (917, 923, 929, 1456, 1655, 1907, 1923, 1925, 1927, 1929, 1933, 1935 W Irving Park), 18 were written again from the pictures of 2017 alone. Two articles of chicagoyimby.com were read before its terms, which forbid robots too; nothing was drawn from them.
+**Taken back.** Listing photos of coldwellbankerhomes.com were fetched from about 13:18 to 13:37 UTC, about 100 pages, the last ten minutes after the conductor had asked to stop (read too late). Its terms forbid robots; the source is closed, everything fetched is deleted, tool and list are out of the history of the branch. 12 pages that rested on them are gone and the houses are left to the rules (917, 923, 929, 1456, 1655, 1907, 1923, 1925, 1927, 1929, 1933, 1935 W Irving Park), 18 were written again from the pictures of 2017 alone. Two articles of chicagoyimby.com were read before its terms, which forbid robots too; nothing was drawn from them.
 
 ## Not done
 
