@@ -1,0 +1,30 @@
+# The morning: hand-ins
+
+| Job | Commit | What | Open |
+| --- | --- | --- | --- |
+| racine 1 | 7f799a02 | 104 houses whole on Southport (2133 to 2208, 2400 to 2500 blocks), Lakewood 2600 to 2817 and Sheffield, 91 pages, after street pictures of October 2022 | up to 16 draw calls more in a view, sent back; Racine, Ashland, Magnolia, Wayne have no street pictures |
+| moves 1 | 4349a41d | weight on one leg when standing, no whirl when getting off a vehicle or climbing a wall from the side, softer stops and landings, a sprint that turns in the shoulders; a new check in `riding` | people beyond 18 m walk plain recordings (the line is with gestures); knees at a jog down stairs; on and off boats is abrupt |
+| western 1 | 42468edc | Irving Park Road from the lake to Western: 158 of 251 houses with a page, 30 before; the printing house, the storage house, Rizal Center and more by hand; the 1700 and 1800 blocks of Western as they are now | paint and shops of 2017; no open pictures of Belmont, Addison, Elston and most of Western; 2053 and 2139 W Irving Park may be torn down soon |
+
+## Baseline, commit d314fe30
+
+- Ten dense streets (`.v2/streets10.txt`), `cost.mjs`: 1,257 k triangles on average, 124 to 159 draw calls. As a phone (`--near 320`): 784 k, 71 to 118.
+
+## Usage
+
+| UTC | seven days |
+| --- | --- |
+| start | 0.17 |
+| 13:36 | 0.19 |
+
+## What rests on photos of sales listings
+
+Listing sites are closed since this morning (terms of use forbid robots). Nothing new is made from them. What is older stays for now, like the pages after the assessor's photos (`night.md`), until it is decided. Taken from the reports of the parts, only lincolnwest counted; the others are not complete.
+
+- lincolnwest: 112 pages (Bissell, Fremont, Dayton, Clifton, Seminary, Kenmore, single houses beside them); 20 more take material and year from the record of a listing, 73 at the start
+- northwest: fronts on Roscoe Street and in North Center, not counted
+- lincolneast: about 30 single houses, rows on Sedgwick, Webster and Lincoln, 609 W Belden, 2348 to 2354 N Cleveland, the 1900 block of Burling, Belden Centre, 2034 N Mohawk
+- westtown: part of 104 houses on Bosworth, 13 on Milwaukee
+- gooseisland: 2431 to 2443 N Clybourn (3 pages); some of about 50 pages of the first round take facts from listings, no photo
+- depaul: 2236 N Kenmore, by the text of a listing
+- western, this morning: none. 12 pages were deleted, 18 drawn again after street pictures of 2017

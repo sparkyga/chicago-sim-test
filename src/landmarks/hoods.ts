@@ -32,6 +32,8 @@ export const HOODS: Parts = {
   towerssouth: part(() => import('./hoods/towerssouth'), (m) => m.towerssouth),
   streetsnorth: part(() => import('./hoods/streetsnorth'), (m) => m.streetsnorth),
   streetssouth: part(() => import('./hoods/streetssouth'), (m) => m.streetssouth),
+  western: part(() => import('./hoods/western'), (m) => m.western),
+  racine: part(() => import('./hoods/racine'), (m) => m.racine),
   cityPlaygrounds: part(() => import('./hoods/playgrounds'), (m) => m.cityPlaygrounds),
 };
 
