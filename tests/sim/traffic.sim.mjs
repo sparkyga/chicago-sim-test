@@ -60,6 +60,14 @@ for (const [name, x, z] of SPOTS) {
   all.push(...q);
   console.log(`     ${name}: ${(mean.cars / mean.n).toFixed(0)} vehicles, ${(mean.fast / mean.n).toFixed(0)} on fast roads at ${((mean.v / mean.n) * 2.237).toFixed(0)} mph, ${mean.buses} bus stops, ${mean.stops} deliveries, ${q[q.length >> 1].toFixed(2)} ms, at worst ${q[Math.floor(q.length * 0.99)].toFixed(1)}`);
 }
+// Somebody has just swung out around something, in this very step: nobody new may appear on the other side of that street, which would be right before them. (It happened once in some hours of traffic.)
+{ let tries = 0, came = 0;
+  for (const c of [...T.cars]) {
+    const w = N.way[c.track], t = N.first(w ^ 1); if (c.crossing || c.aside || c.parked || t < 0) continue;
+    const len = N.path(t).len; T.around.length = 0; const spots = [0.3, 0.45, 0.6, 0.75].map((f) => f * len), free = spots.find((q) => { const o = T.put(t, q, 1); if (o) T.remove(o); return !!o; }); if (free === undefined) continue;
+    c.aside = 1.6; tries++; const o = T.put(t, free, 1); if (o) { came++; T.remove(o); } c.aside = 0;
+  }
+  t.ok(tries > 2 && !came, `nobody new comes towards a car that has just swung out: ${came} of ${tries}`); }
 const few = (l) => { const u = [...new Set(l)]; return u.length ? `${u.length}: ${u.slice(0, 10).join(' ')}` : ''; };
 t.ok(bad.overlap.length <= SECS * SPOTS.length / 6000, `vehicles do not touch ${few(bad.overlap)}`);
 t.ok(!bad.slide.length, `nor slide sideways ${few(bad.slide)}`);
