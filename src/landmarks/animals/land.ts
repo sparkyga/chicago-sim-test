@@ -135,6 +135,7 @@ export class Land {
     if (p.hx || p.hz || W.slab(x, z, y + 0.05, y + 0.9) || g.rooms.at(x, y + 0.5, z)) return false;
     let ok = true;
     this.around('things', x, z, 7 + r, (t) => { if ((t.x - x) ** 2 + (t.z - z) ** 2 < (t.r + r) ** 2) ok = false; });
+    if (ok) this.around('trees', x, z, 0.8 + r, (t) => { const q = t as Tree, w = q.r * 0.055 + Math.min(0.3, r * 0.6); if ((q.x - x) ** 2 + (q.z - z) ** 2 < w * w) ok = false; }); // nor in a trunk
     if (ok) for (const l of g.locals.list) if (Math.abs(l.x - x) < 0.6 + r && Math.abs(l.z - z) < 0.6 + r) return false;
     return ok;
   }
