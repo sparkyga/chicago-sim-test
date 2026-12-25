@@ -67,6 +67,11 @@ export class Rig {
     const off = this.side + aside, cp = Math.cos(pitch), bx = s * cp, by = -Math.sin(pitch), bz = c * cp, fx = x + c * off, fz = z - s * off;
     let far = dist;
     for (let d = 0.3; d <= dist + 0.3; d += 0.12) if (!this.clear(fx + bx * d, this.fy + by * d, fz + bz * d)) { far = Math.max(0.12, d - 0.45); break; }
+    // And not behind a fence of boards either, unless it looks over it.
+    const D = dist + 0.3; for (const f of this.world.collision.fences(fx + bx * D * 0.5, fz + bz * D * 0.5, D * 0.5)) {
+      if (!f.blind) continue; const ex = f.bx - f.ax, ez = f.bz - f.az, n = bx * ez - bz * ex; if (Math.abs(n) < 1e-6) continue;
+      const d = ((f.ax - fx) * ez - (f.az - fz) * ex) / n, u = ((f.ax - fx) * bz - (f.az - fz) * bx) / n; if (d > 0 && d < D && u > -0.03 && u < 1.03 && this.fy + by * d < f.y1 + 0.2) far = Math.min(far, Math.max(0.4, d - 0.3));
+    }
     this.dist += (far - this.dist) * (1 - Math.exp(-(far < this.dist ? 40 : 3.5) * dt));
     if (this.dist > far + 0.2) this.dist = far + 0.2;
     this.cam.position.set(fx + bx * this.dist, this.fy + by * this.dist, fz + bz * this.dist);
