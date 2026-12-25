@@ -58,7 +58,7 @@ New check in `riding`: on and off three vehicles on four headings and five climb
 On the last state, green: `steps` 121 (two new), `figure` 16, `moves` 8, `made` 32, `bodies` 17, `landings` 6, `company` 9, `people` 5, `walk` 9, `seats` 5, `benches` 14, `rides` 11, `riders` 14, `riding` 18 (one new), `strokes` 11, `street-player` 6, `swing` 20, `guests` 8, `echo` 30, `volley` 27, `crossing` 5, `over-land` 3, `over-wet` 3. Browser: `figures` 6, `gestures` 26, `ride` 21, `walk` 7, `phone` 59. All but `steps`, `figure`, `riding`, `over-land` and the browser ran before the very last change (arms in a jump, 9° farther out).
 
 Red once and green when repeated, all with places or people drawn by lot, none of them in code of this branch:
-- `free`: "nobody climbs in with the animals", the polar bears from 1374.4, -434.0 on foot. Green twice since. **Somebody who owns the zoo's fences should look at that place**: the suite tries others each time.
+- `free`: "nobody climbs in with the animals", the polar bears from 1374.4, -434.0 on foot. Green when repeated, once here and once with the old code. **Somebody who owns the zoo's fences should look at that place**: the suite tries others each time.
 - `over-land`: a bus at -330, -3837 stayed out at 50 m, beside other heavy work.
 - `passersby`: "they stop for 3 different things" (the old code does that, too) and "nobody runs into anybody ... wait + walks".
 - `riders`: "nobody jumps". It is the place of one person on a train that jumps by 3.3 m, not a pose.
