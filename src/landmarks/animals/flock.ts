@@ -8,10 +8,10 @@ const pick = <T,>(l: T[], rnd: () => number) => l[Math.floor(rnd() * l.length)];
 const ANY = new Set([...HARD, ...SOFT]);
 
 /** How a small bird of the streets lives. */
-interface Way { on: Set<number>; acts: [Act, number, number, number][]; roam: number; gap: number; brave: number; reach: number; looks: number[]; /** Goes round in the air before it settles again. */ rounds: boolean }
+interface Way { on: Set<number>; acts: [Act, number, number, number][]; /** The same in the cold: they sit down with their feathers fluffed. */ cosy: Way['acts']; roam: number; gap: number; brave: number; reach: number; looks: number[]; /** Goes round in the air before it settles again. */ rounds: boolean }
 const WAYS: Record<'pigeon' | 'sparrow', Way> = {
-  pigeon: { on: new Set([...HARD, 11, 12, 20, 22]), acts: [['peck', 6, 1.4, 4.5], ['stand', 3, 0.6, 2.6], ['preen', 1, 3, 7], ['alert', 0.6, 0.8, 1.8]], roam: 0.52, gap: 0.3, brave: 1, reach: 3.4, looks: [0, 0, 0, 0, 1, 1, 1, 0, 2, 3], rounds: true },
-  sparrow: { on: ANY, acts: [['peck', 6, 0.8, 2.4], ['stand', 3, 0.4, 1.4], ['alert', 1, 0.4, 1]], roam: 0.6, gap: 0.16, brave: 0.85, reach: 1.7, looks: [0], rounds: false },
+  pigeon: { on: new Set([...HARD, 11, 12, 20, 22]), acts: [['peck', 6, 1.4, 4.5], ['stand', 3, 0.6, 2.6], ['preen', 1, 3, 7], ['alert', 0.6, 0.8, 1.8]], cosy: [['peck', 4, 1.4, 4.5], ['sit', 4, 5, 14], ['stand', 2, 0.6, 2.6], ['preen', 1, 3, 7], ['alert', 0.6, 0.8, 1.8]], roam: 0.52, gap: 0.3, brave: 1, reach: 3.4, looks: [0, 0, 0, 0, 1, 1, 1, 0, 2, 3], rounds: true },
+  sparrow: { on: ANY, acts: [['peck', 6, 0.8, 2.4], ['stand', 3, 0.4, 1.4], ['alert', 1, 0.4, 1]], cosy: [['peck', 5, 0.8, 2.4], ['sit', 1.5, 2, 6], ['stand', 3, 0.4, 1.4], ['alert', 1, 0.4, 1]], roam: 0.6, gap: 0.16, brave: 0.85, reach: 1.7, looks: [0], rounds: false },
 };
 
 interface Haven { spots: Spot[]; to: Spot; ledge: boolean; down?: V3[] }
@@ -35,6 +35,7 @@ export class Flock extends Band {
     this.perched = ledge;
     this.habits = { spots, all: this.all, acts: w.acts, roam: w.roam, gap: w.gap, on: w.on, path: (a, b, c, d) => land.clear(a, b, c, d, 0.1, w.on) };
     for (let i = 0; i < Math.min(n, spots.length); i++) this.all.push(member(new Bird(k, LOOKS[kind] + pick(w.looks, rnd), 0.94 + 0.12 * rnd()), spots[i]));
+    for (const m of this.all) m.bird.body.perched = !!m.at.slim;
     this.middle();
   }
   private middle() { let x = 0, y = 0, z = 0; const n = this.all.length || 1; for (const m of this.all) { x += m.bird.x; y += m.bird.y; z += m.bird.z; } this.x = x / n; this.y = y / n; this.z = z / n; }
@@ -43,8 +44,8 @@ export class Flock extends Band {
   update(s: Scene) {
     const { all, way: w, habits: h } = this, { dt, land } = s;
     this.shine(s);
-    this.middle();
-    const fly = (m: Member, t: Trip, soar: number) => { if (t.t < 0) { m.bird.act = 'alert'; m.bird.ground(dt); } t.step(m.bird, dt, soar); if (t.done) { m.trip = null; m.alone = false; m.bird.act = 'stand'; m.left = 0.3 + Math.random() * 1.2; this.floor.set(m, m.at.y); } };
+    this.middle(); h.acts = s.cold ? w.cosy : w.acts;
+    const fly = (m: Member, t: Trip, soar: number) => { if (t.t < 0) { m.bird.act = 'alert'; m.bird.ground(dt); } t.step(m.bird, dt, soar); if (t.done) { m.trip = null; m.alone = false; m.bird.act = 'stand'; m.bird.body.perched = !!m.at.slim; m.left = 0.3 + Math.random() * 1.2; this.floor.set(m, m.at.y); } };
     for (const m of all) if (m.trip && m.alone) fly(m, m.trip, 0);
     if (this.flying) {
       for (const m of all) if (m.trip) { if (!m.alone) fly(m, m.trip, w.rounds ? 0.28 : 0); } else m.bird.ground(dt);
@@ -56,7 +57,7 @@ export class Flock extends Band {
     if (d < 70) this.scout(s);
     if (near) {
       const lim = nerve(s, w.brave);
-      for (const m of all) { const b = m.bird, q = Math.hypot(s.x - b.x, s.y - b.y > 2.5 ? s.y - b.y - 1 : 0, s.z - b.z); if (q < lim) { this.burst(s, ...trouble(s, this.x, this.z)); return; } if (!this.perched && !m.haste && !m.trip && q < lim * 1.75 && s.v > 0.5) dodge(m, ...trouble(s, b.x, b.z), h); }
+      for (const m of all) { const b = m.bird, q = Math.hypot(s.x - b.x, s.y - b.y > 2.5 ? s.y - b.y - 1 : this.perched ? Math.max(0, b.y - s.y - 1.5) : 0, s.z - b.z); if (q < lim) { this.burst(s, ...trouble(s, this.x, this.z)); return; } if (!this.perched && !m.haste && !m.trip && q < lim * 1.75 && s.v > 0.5) dodge(m, ...trouble(s, b.x, b.z), h); }
       // Somebody who stands still for a while might have a sandwich.
       if (!this.perched && !this.lured && s.still > 5 && d < 8) { this.lured = true; h.spots.push(...land.patch(s.x, s.z, 2.4, 7, 0.42, w.on, Math.random).filter((q) => Math.hypot(q.x - s.x, q.z - s.z) > 0.95)); }
     }
@@ -89,6 +90,7 @@ export class Flock extends Band {
       if (down || !w.rounds) this.safe.push({ spots, to, ledge, down: down ?? undefined });
     };
     if (w.rounds && !this.perched && !this.safe.some((q) => q.ledge) && Math.random() < 0.25) { const l = land.ledge(this.x, this.z, 40, n, 0.3, Math.random); if (l.length >= n) { keep(l, true); return; } }
+    if (!this.perched && !this.safe.some((q) => q.ledge) && Math.random() < 0.3) { const l = land.row(this.x, this.z, 32, n, w.rounds ? 0.17 : 0.1, Math.random); if (l.length >= n) { keep(l, true); if (this.safe.some((q) => q.ledge)) return; } }
     if (!w.on.has(land.cls(x, z)) || !land.free(x, z, 0.3, w.on)) return;
     const l = land.patch(x, z, w.reach, n + 5, w.gap * 1.15, w.on, Math.random);
     if (l.length >= n) keep(l, false);
@@ -143,7 +145,7 @@ export class Gulls extends Band {
     this.posts = posts;
     this.habits = { spots, all: this.all, acts: [['stand', 7, 3, 9], ['preen', 1.4, 3, 8], ['peck', 0.7, 1, 2.4], ['alert', 0.6, 1, 2]], roam: 0.16, gap: 0.55, path: (a, b, c, d) => land.clear(a, b, c, d, 0.14) };
     for (let i = 0; i < n; i++) {
-      const post = i < posts.length && rnd() < 0.5, at = post ? posts[i] : spots[i % spots.length], m = member(new Bird(BUILDS.gull, LOOKS.gull + (rnd() < 0.22 ? 1 : 0), 0.94 + 0.12 * rnd()), at);
+      const post = i < posts.length && rnd() < 0.5, at = post ? posts[i] : spots[i % spots.length], m = member(new Bird(BUILDS.gull, LOOKS.gull + (rnd() < 0.22 ? 1 : 0), 0.94 + 0.12 * rnd()), at); m.bird.body.perched = !!at.slim;
       this.all.push(m);
       this.fly.set(m, 6 + rnd() * 50);
       if (i % 5 < 2) this.aloft.push(m);
@@ -196,7 +198,7 @@ export class Gulls extends Band {
     all.forEach((m, i) => {
       const b = m.bird, call = (this.cry.get(m) ?? 0) - dt;
       this.cry.set(m, call);
-      if (m.trip) { m.trip.step(b, dt, 0.86); if (call > 0) b.cry = 0.1; if (m.trip.done) { m.trip = null; b.act = 'stand'; m.left = 1 + Math.random() * 2; this.floor.set(m, m.at.y); this.fly.set(m, 14 + Math.random() * 55); } return; }
+      if (m.trip) { m.trip.step(b, dt, 0.86); if (call > 0) b.cry = 0.1; if (m.trip.done) { m.trip = null; b.act = 'stand'; b.body.perched = !!m.at.slim; m.left = 1 + Math.random() * 2; this.floor.set(m, m.at.y); this.fly.set(m, 14 + Math.random() * 55); } return; }
       const up = m.at.yaw !== undefined, q = Math.hypot(s.x - b.x, s.y - b.y > 2.5 ? s.y - b.y - 1 : Math.max(0, b.y - s.y - 1.5), s.z - b.z);
       if (close && (q < lim || run_over(s, b.x, b.y, b.z)) && this.lift(m, s, 0.3)) return;
       if (close && !up && !m.haste && q < lim * 1.6 && s.v > 0.4) dodge(m, s.x, s.z, h);
@@ -226,14 +228,14 @@ export class Gulls extends Band {
 export class Cardinal extends Band {
   readonly m: Member;
   private wait = 0;
-  constructor(at: Spot, private perches: Spot[], rnd: () => number) { super('cardinal'); this.m = member(new Bird(BUILDS.cardinal, LOOKS.cardinal, 0.96 + 0.08 * rnd()), at); this.x = at.x; this.y = at.y; this.z = at.z; this.m.left = 6 + rnd() * 14; }
+  constructor(at: Spot, private perches: Spot[], rnd: () => number) { super('cardinal'); this.m = member(new Bird(BUILDS.cardinal, LOOKS.cardinal, 0.96 + 0.08 * rnd()), at); this.x = at.x; this.y = at.y; this.z = at.z; this.m.left = 6 + rnd() * 14; this.m.bird.body.perched = !!at.slim; }
   seen() { return [this.m.bird]; }
   get flying() { return !!this.m.trip; }
   update(s: Scene) {
     const { m } = this, b = m.bird, { dt } = s;
     this.shine(s);
     this.x = b.x; this.y = b.y; this.z = b.z;
-    if (m.trip) { m.trip.step(b, dt, 0.1); if (m.trip.done) { m.trip = null; m.left = 7 + Math.random() * 18; b.act = 'stand'; } return; }
+    if (m.trip) { m.trip.step(b, dt, 0.1); if (m.trip.done) { m.trip = null; m.left = 7 + Math.random() * 18; b.act = 'stand'; b.body.perched = !!m.at.slim; } return; }
     const d = Math.hypot(s.x - b.x, Math.max(0, Math.abs(s.y + 1 - b.y) - 1), s.z - b.z);
     if (this.leaving && s.land.unseen(b.x, b.y, b.z, 0.2)) { this.gone = true; return; }
     if ((m.left -= dt) < 0 || d < nerve(s, 1.5)) { this.go(s); if (m.trip) return; }

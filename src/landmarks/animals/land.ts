@@ -12,7 +12,7 @@ import { Turf } from './turf';
 import { at, FRAMES, S_WALL } from '../wrigley/plan';
 import { PENS } from '../zoo/pens';
 
-export interface Spot { x: number; y: number; z: number; /** Way to face, where it matters. */ yaw?: number }
+export interface Spot { x: number; y: number; z: number; /** Way to face, where it matters. */ yaw?: number; /** Nothing under its tail: a lamp, a wire, a twig. */ slim?: boolean }
 export interface Tree extends Spot { /** Radius of the crown and height. */ r: number; h: number }
 /** Something small that stands on the ground and that the player walks through, but no bird should. */
 interface Thing { x: number; z: number; r: number }
@@ -135,6 +135,7 @@ export class Land {
     if (p.hx || p.hz || W.slab(x, z, y + 0.05, y + 0.9) || g.rooms.at(x, y + 0.5, z)) return false;
     let ok = true;
     this.around('things', x, z, 7 + r, (t) => { if ((t.x - x) ** 2 + (t.z - z) ** 2 < (t.r + r) ** 2) ok = false; });
+    if (ok) this.around('trees', x, z, 0.8 + r, (t) => { const q = t as Tree, w = q.r * 0.055 + Math.min(0.3, r * 0.6); if ((q.x - x) ** 2 + (q.z - z) ** 2 < w * w) ok = false; }); // nor in a trunk
     if (ok) for (const l of g.locals.list) if (Math.abs(l.x - x) < 0.6 + r && Math.abs(l.z - z) < 0.6 + r) return false;
     return ok;
   }
@@ -225,12 +226,21 @@ export class Land {
       for (let k = 0; k < R!.px.length; k++) {
         if (R!.pt[k] !== P.LAMP) continue;
         const u = (R!.px[k] * S) / 65535, v = (R!.py[k] * S) / 65535, a = (R!.pa[k] / 256) * Math.PI * 2, tall = R!.pv[k], arm = (tall ? 2.4 : 1.6) + 0.12, px = c.x0 + u + Math.cos(a) * arm, pz = c.z0 + v - Math.sin(a) * arm;
-        if ((px - x) ** 2 + (pz - z) ** 2 < r * r) out.push({ x: px, y: c.H.at(u, v) + 0.12 + (tall ? 9.2 : 7.4) + 0.065, z: pz, yaw: a - Math.PI / 2 });
+        if ((px - x) ** 2 + (pz - z) ** 2 < r * r) out.push({ x: px, y: c.H.at(u, v) + 0.12 + (tall ? 9.2 : 7.4) + 0.065, z: pz, yaw: a - Math.PI / 2, slim: true });
       }
     }
     return out;
   }
 
+  /** Wires overhead near a point, if there are any: each a list of places from one end to the other, a hand's breadth apart. */
+  wires: ((x: number, z: number, r: number) => Spot[][]) | null = null;
+  /** Up to n places in a row on one wire, not all of them side by side, facing one way or the other. */
+  row(x: number, z: number, r: number, n: number, gap: number, rnd: () => number): Spot[] {
+    const W = this.wires?.(x, z, r).filter((w) => w.length > 6) ?? []; if (!W.length) return [];
+    const w = W[Math.floor(rnd() * W.length)], step = Math.hypot(w[1].x - w[0].x, w[1].z - w[0].z) || 0.1, out: Spot[] = [], long = w.length * step, need = n * gap * 1.7, from = 0.6 + rnd() * Math.max(0, long - 1.2 - need), most = rnd();
+    for (let d = from; d < long - 0.6 && out.length < n; d += gap * (rnd() < 0.75 ? 1 + 0.4 * rnd() : 2.5 + 3 * rnd())) { const i = Math.min(w.length - 2, Math.floor(d / step)), k = Math.min(1, d / step - i), p = w[i], e = w[i + 1], q = { x: p.x + (e.x - p.x) * k, y: p.y + (e.y - p.y) * k, z: p.z + (e.z - p.z) * k }; if (this.wild(q.x, q.z)) out.push({ ...q, yaw: p.yaw! + (rnd() < most ? 0 : Math.PI), slim: true }); }
+    return out;
+  }
   /** Tops of the walls of flat roofs that look down on a point: places in a row, `gap` apart, facing out. */
   ledge(x: number, z: number, r: number, n: number, gap: number, rnd: () => number): Spot[] {
     const W = this.g.world, y0 = W.surface(x, z).y, best: { d: number; s: Spot[] }[] = [];

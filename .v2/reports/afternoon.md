@@ -17,6 +17,8 @@
 | today-north, done | 5e2a669d | every place made by hand north of Fullerton held against permits, licences, the air photo of 2025 and news: Our Saviour with its new hall, two artworks of April 2026, building site at Lathrop, crosswalks on Halsted, Music Box, school yards | both artworks after descriptions, no open photo; a dozen small churches with no word of a change |
 | cars 3, done | 9b31fbff | four kinds of fronts, roof of the electric crossover | headlights of silver cars stand out little by day |
 | civic 2, done | 3025cfb9 | St. John Cantius and St. Boniface whole past the southern edge, a synagogue and others there without cross and pointed windows, churches and schools without a picture look like their decade | fronts of six buildings are guesses; the years of eleven places past the edge are from memory |
+| animals 1 | 6d77a2a7 | animals sleep on their side or curled up, birds start and land without tail or wings in the ground, nobody slides before it has got up; dogs in coats, squirrels round trunks, rabbits at dusk, cats in alleys; new suite `habits` | browser `animals`: gulls take 1.0 to 1.2 ms in three of four runs, 1 allowed; birds on wires wait for the poles |
+| winter 2, done | f6df6aab | one draw call for all lights (none on phones), berries by the season, slush in clumps, shop light as before | only Wells Street has a source for the lights; `street`: a pair of walkers 0.35 m over the ground at -1645,-2492 in three runs |
 
 ## Usage
 
