@@ -196,7 +196,14 @@ void groundDetail(inout vec3 c, int k, vec2 w, float px, inout float hold) {
     float crack = abs(vnoise(w * 0.33 + 40.0) - 0.5);
     c *= 1.0 - 0.13 * mid * (1.0 - smoothstep(0.0, 0.012 + px * 0.2, crack));
     hold = k == 5 ? 0.92 : 0.72;
-  } else if (k == 3) { c *= 0.9 + 0.14 * n2 + fine * 0.1 * (h21(floor(w * 16.0)) - 0.5); hold = 0.85; }
+  } else if (k == 3) {
+    c *= 0.9 + 0.14 * n2 + fine * 0.1 * (h21(floor(w * 16.0)) - 0.5); hold = 0.85;
+    for (int i = 0; i < 2; i++) { // where somebody had to dig: darker tar, or a slab of fresh concrete, with a seam round it
+      vec2 z = i == 0 ? vec2(7.0, 11.0) : vec2(13.0, 8.0), q = w / z + float(i) * 3.7, a = floor(q); float r = h21(a + 71.0); if (r > 0.42) continue;
+      vec2 b = vec2(0.5 + 1.3 * fract(r * 37.0), 0.6 + 1.7 * fract(r * 91.0)), e = abs((fract(q) - 0.5) * z - (vec2(fract(r * 173.0), fract(r * 311.0)) - 0.5) * (z - 2.0 * b - 0.4)) - b; float s = max(e.x, e.y), g = max(px, 0.02);
+      c *= mix(1.0, fract(r * 53.0) < 0.62 ? 0.76 : 1.15, smoothstep(g, -g, s)) * (1.0 - 0.3 * mid * smoothstep(0.03 + g, 0.0, abs(s)));
+    }
+  }
   else if (k == 6 || k == 7 || k == 25 || k == 33 || k == 43) {
     float s = k == 7 ? 1.0 : 1.55;
     vec2 q = w / s, f = abs(fract(q) - 0.5);
