@@ -20,7 +20,7 @@ Sheet `after-service.jpg`: the nine vehicles from the front and from behind (pol
 
 ## Numbers
 - One vehicle in the picture at night: 856 triangles and 2 draw calls more (76 to 78), with shadows on.
-- Fire engine on a phone (iPhone 13 in the test browser, Clark and Addison, no shadows): noon 83 to 84 calls and 759 k to 760 k triangles, night 85 to 86 calls and 729 k to 730 k. One call and about 850 triangles more. Triangles and calls only, no frame rate: the browser here draws in software.
+- Fire engine on a phone (iPhone 13 in the test browser, Clark and Addison, no shadows): noon 83 to 84 calls and 759 k to 760 k triangles, night 85 to 86 calls and 729 k to 730 k. One call and about 850 triangles more in a moment between two flashes; the halo while the lamps are lit is one call more. Triangles and calls only, no frame rate: the browser here draws in software.
 - Ten streets with `cost.mjs`, before and after: 1276 k triangles on average both times, the same draw calls everywhere. That tool runs without cars and people, so it says that the city itself is unchanged, not what a vehicle costs.
 - After the merge with alleys: service 17/17 (new), traffic 15/15, riding 18/18, crossing 5/5, data 17/17. Before the merge: street 10/10, street-player 6/6, traffic at 20 places 15/15, in the browser street 20/20 and shaders 3/3. After it phone 59/59.
 - In tests a vehicle on a call makes 11 to 15 mph on average and stands 16 to 34 % of the time (five runs of the last rule).
