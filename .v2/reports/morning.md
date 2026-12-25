@@ -17,6 +17,7 @@
 | --- | --- |
 | start | 0.17 |
 | 13:36 | 0.19 |
+| 14:06 | 0.20 |
 
 ## What rests on photos of sales listings
 
