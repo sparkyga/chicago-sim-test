@@ -3,7 +3,7 @@
 ## Part 1
 
 ```
-node tests/sim/run.mjs meet-shows papers tinker softball july-away walkaway records courts street finder over-gates gap postcardsoff green derby bugs street-player zoogrounds falls wedding westside parts stoops diamonds gaits net extra made bodies
+node tests/sim/run.mjs meet-shows service papers tinker softball july-away walkaway records courts street finder over-gates gap postcardsoff green derby bugs street-player zoogrounds falls wedding westside parts stoops diamonds gaits net extra made bodies
 ```
 
 ## Part 2
