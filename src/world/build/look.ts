@@ -29,7 +29,7 @@ export interface Look {
   trade: number;
   /** Shops along the sidewalk? A store that fills a big box alone has one entrance instead, and so has a factory. */
   open: boolean;
-  /** Year built, or a likely one. */
+  /** Year built, or a likely one: that of the houses beside it, or by lot. */
   era: number;
   /** Metres of free ground between the front door and the sidewalk or the roadway. */
   yard: number;
@@ -37,6 +37,14 @@ export interface Look {
   seen?: boolean;
   /** A page says what the wall is like. */
   told?: boolean;
+  /** From the records of the county (pipeline/homes.py): how many flats it has, 15 for 15 and more, 0 if nobody knows. */
+  flats: number;
+  /** Two front doors side by side, one for each flat. */
+  twin?: boolean;
+  /** What is under it, see CELLAR. */
+  cellar: number;
+  /** Is the wooden porch at its back closed in with boards and windows? Undefined if nobody knows. */
+  closed?: boolean;
   /** From the book (world/book): how high one storey is, 0 if the rules settle it, and whether every wall is a front. */
   unit: number; round: boolean;
 }
@@ -60,6 +68,9 @@ export const METALS = [0x26292b, 0x2f4a3f, 0x4d3428, 0xb3a78c];
 
 export { TRADES };
 
+/** Not known, nothing or a crawl space, a cellar, one with a flat of its own in it, one with rooms of the flat above. */
+export const CELLAR = { UNKNOWN: 0, NONE: 1, PLAIN: 2, FLAT: 3, ROOMS: 4 } as const;
+
 /** What a public building is. */
 export const PUBLIC = { SCHOOL: 1, CLINIC: 2, COLLEGE: 3, LIBRARY: 4, FIRE: 5, OTHER: 6 } as const;
 
@@ -72,19 +83,80 @@ const mix = (n: number) => { n = Math.imul(n ^ (n >>> 15), 0x2c1b3c6d); n = Math
 /** A number from 0 to 1 that is always the same for the same two. */
 export const dice = (seed: number, k: number) => mix(seed * 977 + k * 131 + 7) / 4294967296;
 
+interface Share { /** Weights in the order of WIN, HEAD, BAY of the book, PORCH, TRIMS and FRAMES. */ win: number[]; head: number[]; bay: number[]; porch: number[]; trim: number[]; frame: number[];
+  /** Edge of a flat roof and what is under it, four times TOP and the lower bits of MARK, each with its weight behind it. */ crown: number[];
+  /** Of a hundred houses so many have bands between the floors, corners of cut stone, windows of a garden floor, a rough base. */ marks: number[] }
+/** What homes look like that were built before a year: counted on the 7,894 pages of the book that give a year and a kind of wall, most of them written after a photograph.
+ *  Behind each line stands how many. */
+const SHARES: Record<number, [number, Share][]> = {
+  [STYLE.FRAME]: [
+    [1886, { win: [54,32,3,0,0,11], head: [0,4,4,0,0,56,35], crown: [0,91,6,5,7,5], bay: [73,16,11], porch: [22,29,33,0,9,4], trim: [0,0,6,2,82,5,5], frame: [8,84,3,2,2], marks: [2,0,35,0] }],// 144
+    [1895, { win: [38,41,9,2,0,10], head: [0,0,0,0,0,87,10], crown: [0,86,1,3,4,9,6,3], bay: [67,22,10], porch: [23,21,34,0,10,7,3], trim: [0,0,6,3,85,2,3], frame: [6,87,0,3,2], marks: [0,0,27,0] }],// 491
+    [1903, { win: [46,32,9,0,0,12], head: [0,0,0,0,0,95,5], crown: [0,54,1,8,4,31,7,8], bay: [56,32,12], porch: [13,15,46,0,13,12], trim: [0,0,7,5,83,2,2], frame: [5,87,0,5,2], marks: [0,0,36,0] }],// 424
+    [1945, { win: [37,39,13,0,0,10], head: [0,0,0,0,0,95,3], crown: [0,38,4,62], bay: [58,32,9], porch: [10,11,45,2,18,13], trim: [0,0,4,7,81,2,5], frame: [7,81,2,8], marks: [0,0,40,0] }],// 119
+    [2009, { win: [27,41,21,2,0,8], head: [0,0,2,0,0,94,5], crown: [0,77,4,15,24,8], bay: [81,9,10], porch: [15,14,39,0,27,5], trim: [0,0,5,0,86,5], frame: [7,90], marks: [0,0,38,0] }],// 160
+    [9999, { win: [16,68,0,0,0,15], head: [0,0,0,0,0,88,12], crown: [7,100], bay: [88,2,10], porch: [22,26,28,2,21], trim: [0,5,3,3,82,6], frame: [28,67,0,5], marks: [0,0,11,0] }],// 122
+  ],
+  [STYLE.BRICK]: [
+    [1886, { win: [75,17,3,0,0,5], head: [32,19,6,7,31,2,0,4], crown: [0,21,3,4,5,2,6,38,7,21,20,3], bay: [85,9,5], porch: [68,13,11,2,2,0,4], trim: [39,0,35,9,8,2,2,4], frame: [59,30,4,3,3], marks: [59,1,61,2] }],// 404
+    [1895, { win: [63,25,2,0,0,9], head: [43,17,10,8,16,3,0,2], crown: [0,25,1,2,3,6,6,28,7,22,9,2,15,2,23,3,26,2], bay: [80,13,5], porch: [62,19,11,2,0,0,5], trim: [43,2,26,6,16,0,0,4], frame: [44,45,5,2,3], marks: [53,0,57,3] }],// 1204
+    [1903, { win: [61,26,4,0,0,9], head: [63,12,7,7,7,3], crown: [0,14,1,13,3,8,6,19,7,24,9,2,10,2,11,2,13,2,15,5,21,2,25,2], bay: [66,30,3], porch: [45,18,23,5,3,0,5], trim: [48,0,29,8,9,2,0,3], frame: [37,56,2,2,2], marks: [64,1,71,7] }],// 579
+    [1912, { win: [39,35,7,0,0,18], head: [81,5,2,4,0,6], crown: [0,13,1,20,3,12,5,2,6,5,7,9,9,6,11,6,13,5,15,16,17,2], bay: [44,50,3,2], porch: [22,23,28,20,3,2,2], trim: [66,0,23,3,4], frame: [31,57,3,4,2], marks: [73,1,82,3] }],// 430
+    [1920, { win: [25,29,23,0,0,21], head: [74,0,2,10,0,13], crown: [0,17,1,22,3,7,5,4,7,3,9,7,10,2,12,2,13,24,15,5], bay: [56,36,8], porch: [24,16,13,39,3,3], trim: [67,2,25,2,3], frame: [26,58,3,8,2,3], marks: [70,4,68,2] }],// 305
+    [1945, { win: [24,35,26,0,2,12], head: [60,4,2,14,0,15,0,3], crown: [0,14,1,25,3,7,6,2,7,6,9,6,12,4,13,21,15,5], bay: [71,23,6], porch: [60,13,7,12,0,2,2,2], trim: [52,2,39,0,3,2], frame: [35,53,3,3,4,2], marks: [62,7,58,3] }],// 301
+    [1985, { win: [44,20,2,4,0,17,7,7], head: [14,2,2,27,0,55], crown: [0,76,1,2,3,2,6,3,24,5], bay: [95,2,2], porch: [83,9,4,2,0,0,0,0,2], trim: [18,2,5,3,5,64,0,2], frame: [32,14,4,4,0,31,0,14], marks: [11,2,14,0] }],// 180
+    [1998, { win: [14,40,22,7,0,10,0,7], head: [60,2,10,16,0,9,0,2], crown: [0,22,1,23,3,4,5,2,6,5,7,2,9,10,10,2,12,3,13,2,20,7,21,8,25,6], bay: [87,11,2], porch: [67,25,3,0,0,2], trim: [49,0,31,2,12,2,0,2], frame: [21,73,5], marks: [53,18,57,1] }],// 297
+    [2009, { win: [18,24,21,0,0,22,0,14], head: [65,8,11,4,0,6,0,5], crown: [0,23,1,23,3,5,6,3,9,16,10,4,13,5,17,3,21,7,26,2], bay: [88,7,4], porch: [83,7,4,2,0,0,0,0,2], trim: [49,3,42,0,4], frame: [65,28,3], marks: [78,8,65,5] }],// 716
+    [9999, { win: [28,26,11,2,0,28,0,4], head: [43,5,4,7,3,25,0,13], crown: [0,23,1,16,6,9,7,2,9,28,10,3,13,2,21,5,25,5,26,3,27,2], bay: [94,3,3], porch: [85,7,2,2,0,0,2], trim: [62,5,18,4,8,4], frame: [80,13,0,4], marks: [67,2,64,1] }],// 282
+  ],
+  [STYLE.GREYSTONE]: [
+    [1895, { win: [51,19,0,2,0,26], head: [70,3,13,2,0,9], crown: [0,45,5,6,6,8,7,10,8,2,9,12,10,2,11,4,25,2], bay: [55,34,6,6], porch: [47,7,18,15,5,4,5], trim: [51,19,18,8,2], frame: [71,21,3,4], marks: [33,1,51,31] }],// 349
+    [1903, { win: [53,11,4,0,0,31], head: [84,3,6,0,0,6], crown: [0,28,5,2,6,7,7,13,8,2,9,28,10,9,11,5], bay: [37,59,2,2], porch: [32,11,33,18,0,0,3,0,2], trim: [74,7,9,6,2], frame: [59,31,3,6], marks: [48,1,68,32] }],// 206
+    [1945, { win: [48,15,11,0,0,26], head: [77,3,3,2,0,14], crown: [0,32,1,3,3,2,6,8,7,8,8,2,9,27,10,5,11,3,13,2,17,2,21,4], bay: [31,64,2,3], porch: [22,9,38,21,2,0,4,0,4], trim: [69,3,19,5,4], frame: [56,34,2,5,2,0,2], marks: [49,1,57,24] }],// 166
+    [9999, { win: [57,14,7,0,0,10,0,12], head: [31,2,19,3,0,3,0,41], crown: [0,16,6,12,8,2,9,50,10,7,13,2,25,9], bay: [77,22], porch: [76,0,14,8], trim: [79,3,15,2,2], frame: [92,5,2,2], marks: [72,4,74,12] }],// 141
+  ],
+  [STYLE.MODERN]: [
+    [1985, { win: [4,5,0,15,0,51,25], head: [2,0,0,13,0,85], crown: [0,86,4,12], bay: [99], porch: [93,0,0,0,0,0,0,0,7], trim: [6,6,13,16,28,29,0,2], frame: [56,31,0,0,0,5,0,5], marks: [2,0,0,5] }],// 214
+    [1998, { win: [21,7,2,9,0,59,2,2], head: [14,0,2,0,0,84], crown: [0,74,1,9,3,3,9,3,12,6,16,3,20,3], bay: [91,0,9], porch: [100], trim: [24,18,31,7,20], frame: [44,33,11,0,0,9,2,2], marks: [43,2,2,0] }],// 79
+    [2009, { win: [11,15,2,0,0,60,2,10], head: [8,0,0,0,0,89], crown: [0,78,1,10,8,6,12,3], bay: [88,0,11], porch: [92,0,5,0,0,2], trim: [19,22,25,2,12,20], frame: [64,19,2,2,2,7,0,4], marks: [30,0,3,0] }],// 313
+    [9999, { win: [13,19,2,2,0,62,0,2], head: [11,0,0,0,0,87], crown: [0,79,1,11,8,4,9,5], bay: [100], porch: [85,0,0,0,0,3,0,0,11], trim: [34,26,17,3,4,15], frame: [90,0,0,0,0,8], marks: [38,0,23,1] }],// 268
+  ],
+};
+const draw = (w: number[], v: number) => { let t = v * w.reduce((m, n) => m + n, 0); for (let i = 0; i < w.length; i++) { t -= w[i]; if (t < 0) return i; } return 0; };
+
+/** Dress a home without a page like those of its decade. The lots 4, 5, 7, 9 and 40 are the ones that build_houses.py keeps apart from house to house. */
+function decade(L: Look, r: (k: number) => number, pitched: boolean, shop: boolean) {
+  const { style: st, era, year, cellar, flats } = L, S = SHARES[st === STYLE.STORE ? STYLE.BRICK : st].find(([y]) => era < y)![1], W = PORCH, brick = st >= STYLE.BRICK && st <= STYLE.STORE;
+  L.win = draw(S.win, r(4)); L.head = draw(S.head, r(5)); L.trim = draw(S.trim, r(16)); L.frame = draw(S.frame, r(17));
+  if (brick && L.head === HEAD.NONE && !(year >= 1946 && year < 1980)) L.head = HEAD.BRICK;
+  const c = pitched ? 0 : S.crown[2 * draw(S.crown.filter((_, i) => i & 1), r(7))]; L.top = c >> 2;
+  L.mark = (L.mark & (MARK.OLD | MARK.AD)) | (c & 3) | (r(18) * 100 < S.marks[0] ? MARK.BELT : 0) | (r(19) * 100 < S.marks[1] ? MARK.QUOINS : 0) | (r(12) * 100 < Math.max(S.marks[3], st === STYLE.FRAME || st === STYLE.MODERN ? 0 : 12) ? MARK.ROUGH : 0);
+  L.orn = brick && era > 1911 && era < 1940 && r(14) < 0.45 ? 1 + Math.floor((r(14) / 0.45) * 3) : 0;
+  L.bay = draw(S.bay, r(9)); L.seen = pitched && L.bay > 0 ? true : undefined;
+  if (st === STYLE.BRICK && L.closed && era >= 1912 && era < 1935 && !pitched && r(9) < 0.5) { L.bay = 2; L.win = WIN.TRIPLE; } // the sun parlor of those years
+  // How high the ground floor lies: over a flat 1.3 m on most photographs of old houses, over a cellar a little less, over a slab hardly.
+  const v = r(3), of = (...h: number[]) => h[Math.floor(v * h.length)], low = era >= 1945 && era < 1985;
+  L.b0 = shop ? 0 : cellar === CELLAR.NONE ? of(0.3, 0.45, 0.6) : cellar === CELLAR.FLAT ? of(1.2, 1.35, 1.35, 1.5) : low ? of(0.3, 0.3, 0.6, 0.6) : st === STYLE.MODERN ? of(0.45, 0.6, 0.9, 1.05) : era >= 1985 ? of(0.75, 0.9, 1.05, 1.2) : era >= 1912 ? of(0.6, 0.9, 1.05, 1.2) : of(0.75, 1.05, 1.2, 1.35);
+  if (L.b0 >= 0.9 && cellar !== CELLAR.NONE && (cellar === CELLAR.FLAT || r(13) * 100 < S.marks[2] * (cellar === CELLAR.ROOMS ? 1.3 : 1))) L.mark |= MARK.GARDEN;
+  let p = shop ? W.NONE : draw(S.porch, r(40));
+  if (!shop && flats > 2 && era >= 1992 && st !== STYLE.MODERN && L.yard > 4.6 && r(41) < 0.3) p = W.STACK; // a balcony for every flat, one over the other, in front of three-flats of the nineties and later
+  if ((p === W.WIDE || p === W.STACK) && L.bay || (p === W.WIDE || p === W.STACK || p === W.PIERS) && L.yard <= 4.6) p = st === STYLE.FRAME ? W.POSTS : r(43) < 0.5 ? W.HOOD : W.NONE;
+  L.porch = p;
+}
+
 /** Lay the clothes of houses.bin over the buildings of a chunk. `far` tiles hold the same buildings without the garages, in the same order.
  *  `at`: where the middle of the chunk or tile is in the world, for the book of single buildings. */
 export function dress(a: Pack['a'], h: Pack['a'] | null, chunk: number, at?: [number, number], pages: Page[] = []) {
-  const n = a.bstyle?.length ?? 0, row = new Uint16Array(n), tone = new Uint8Array(n), trade = new Uint8Array(n), num = new Uint16Array(n), next = new Map<number, number>();
+  const n = a.bstyle?.length ?? 0, row = new Uint16Array(n), tone = new Uint16Array(n), trade = new Uint8Array(n), num = new Uint16Array(n), home = new Uint16Array(n), next = new Map<number, number>();
   for (let b = 0; b < n; b++) {
     const c = chunk >= 0 ? chunk : a.bch[b], end = h?.at[c + 1] ?? 0;
     let k = next.get(c) ?? h?.at[c] ?? 0;
     const from = k;
     while (k < end && h!.seed[k] !== a.bseed[b]) k++;
-    if (k < end) { next.set(c, k + 1); a.bstyle[b] = h!.style[k] & 15; a.bflag[b] |= (h!.style[k] & 48) * 2; row[b] = h!.row[k]; tone[b] = h!.tone[k]; trade[b] = h!.trade[k]; if (trade[b] & 128) a.bflag[b] |= 16; num[b] = h!.num?.[k] ?? 0; }
+    if (k < end) { next.set(c, k + 1); a.bstyle[b] = h!.style[k] & 15; a.bflag[b] |= (h!.style[k] & 48) * 2; row[b] = h!.row[k]; tone[b] = h!.tone[k]; trade[b] = h!.trade[k]; if (trade[b] & 128) a.bflag[b] |= 16; num[b] = h!.num?.[k] ?? 0; home[b] = h!.home?.[k] ?? 0; if (home[b] & 1024) tone[b] += 256; if (h!.year?.[k] && a.byear?.length) a.byear[b] = h!.year[k]; }
     else { next.set(c, from); row[b] = mix(a.bseed[b]) & 0xffff; tone[b] = a.bseed[b] % 251; }
   }
-  a.brow = row; a.btone = tone; a.btrade = trade; a.bnum = num;
+  a.brow = row; a.btone = tone; a.btrade = trade; a.bnum = num; a.bhome = home;
   if (at) { read(a, at[0], at[1], pages); bare(a, at[0], at[1]); }
   flatten(a);
 }
@@ -123,10 +195,12 @@ function read(a: Pack['a'], cx: number, cz: number, book: Page[]) {
 }
 const pageOf = (a: Pack['a'], b: number) => ((a as Record<string, unknown>).page as (Page | undefined)[] | undefined)?.[b];
 const rgb = (h: number) => [(h >> 16) & 255, (h >> 8) & 255, h & 255];
+/** The sides of what was built since 1985, where they are not of the brick of the front: common brick, or blocks of split concrete. */
+const BLOCK = [0xa08a72, 0x9b8064, 0x9a8a7a, 0xd8ccb0, 0xa89c90, 0xa08a72, 0xb3ada0].map(rgb);
 /** The colours of a building: front, other walls, roof. */
 export function paintOf(a: Pack['a'], b: number, pitched = false): { front: number[]; side: number[]; roof: number[] } {
   const st = a.bstyle[b], sd = a.bseed[b], p = pageOf(a, b), front = p?.wall !== undefined ? rgb(p.wall) : buildingColor(st, a.btone?.[b] ?? sd, a.brow?.[b] ?? 0, sd);
-  return { front, side: p?.side !== undefined ? rgb(p.side) : p?.round ? front : sideColor(st, sd, front), roof: p?.roof !== undefined ? rgb(p.roof) : roofColor(st, sd, pitched) };
+  return { front, side: p?.side !== undefined ? rgb(p.side) : p?.round ? front : !p && !(a.bflag[b] & 16) && a.byear?.[b] >= 185 && st >= STYLE.BRICK && st <= STYLE.MODERN && st !== STYLE.COURTYARD ? (dice(a.brow?.[b] ?? sd, 15) < 0.45 ? front : BLOCK[sd % 7]) : sideColor(st, sd, front), roof: p?.roof !== undefined ? rgb(p.roof) : roofColor(st, sd, pitched) };
 }
 /** Put into a look what the book says. */
 function bookish(L: Look, p: Page, a: Pack['a'], b: number) {
@@ -239,8 +313,9 @@ export function lookOf(a: Pack['a'], b: number): Look {
   const st = a.bstyle[b], seed = a.bseed[b], row = a.brow?.[b] ?? mix(seed) & 0xffff, tone = a.btone?.[b] ?? 0, y = a.byear?.[b] ? a.byear[b] + 1800 : 0, r = (k: number) => dice(row, k), shop = !!(a.bflag[b] & 1), pitched = a.proof[a.bp0[b]] >= 0;
   // Without a year: what the style mostly is.
   const era = y || (st === STYLE.STORE || st === STYLE.COURTYARD ? 1915 : st === STYLE.MODERN ? 2002 : 1888 + Math.floor(r(1) * 34)), yard = (a.byard?.[b] ?? 255) / 10;
-  const L: Look = { style: st, seed, row, year: y, b0: BASE[st] ?? 0, win: WIN.TALL, head: HEAD.STONE, trim: 0, frame: 0, metal: 0, top: TOP.COPING, mark: 0, orn: 0, bay: 0, porch: 0, door: [0.16, 0.84, 0.5, 0.84, 0.16][row % 5], trade: (a.btrade?.[b] ?? 0) & 31, open: shop, era, yard, unit: 0, round: false }, tenants = ((a.btrade?.[b] ?? 0) >> 5) & 3, made = !!(a.bflag[b] & 16);
-  const of = (k: number, ...v: number[]) => v[Math.floor(r(k) * v.length)];
+  const L: Look = { style: st, seed, row, year: (a.bhome?.[b] ?? 0) & 512 ? 0 : y, b0: BASE[st] ?? 0, win: WIN.TALL, head: HEAD.STONE, trim: 0, frame: 0, metal: 0, top: TOP.COPING, mark: 0, orn: 0, bay: 0, porch: 0, door: [0.16, 0.84, 0.5, 0.84, 0.16][row % 5], trade: (a.btrade?.[b] ?? 0) & 31, open: shop, era, yard, flats: 0, cellar: 0, unit: 0, round: false }, tenants = ((a.btrade?.[b] ?? 0) >> 5) & 3, made = !!(a.bflag[b] & 16);
+  const of = (k: number, ...v: number[]) => v[Math.floor(r(k) * v.length)], rec = a.bhome?.[b] ?? 0;
+  if (rec && st !== STYLE.GARAGE) { L.flats = rec & 15; L.cellar = (rec >> 4) & 7; if (rec & 256) L.closed = !!(rec & 128); }
   L.metal = of(2, 0, 0, 1, 2, 2, 3, 0);
   if (st === STYLE.BRICK || st === STYLE.STORE) {
     const red = tone % 9 < 4 || tone % 9 === 5;
@@ -283,7 +358,7 @@ export function lookOf(a: Pack['a'], b: number): Look {
   else if (st === STYLE.TOWER_OLD) { L.win = of(4, WIN.TALL, WIN.PAIR); L.trim = of(5, 0, 2, 0); L.frame = of(6, 0, 1, 2); L.top = TOP.STONE; L.mark = MARK.BAND | MARK.ROUGH | (r(9) < 0.5 ? MARK.QUOINS : 0); }
   else if (st === STYLE.TOWER_CONCRETE || st === STYLE.TOWER_GLASS) { if (st === STYLE.TOWER_GLASS || ((seed & 255) * 0.37) % 1 < 0.6) L.mark = MARK.OPEN; }
   else if (st === STYLE.CHURCH) { L.door = 0.5; L.trim = of(5, 0, 0, 1); L.head = HEAD.ROUND; L.mark = MARK.CORBEL | MARK.ROUGH; if (!pitched) L.top = TOP.GABLE; }
-  else if (st === STYLE.GARAGE) { L.win = Math.floor(r(4) * 3); L.frame = Math.floor(dice(seed, 5) * 8); }
+  else if (st === STYLE.GARAGE) { L.win = (rec & 3) === 2 ? 0 : (rec & 3) === 1 ? 1 + (seed & 1) : Math.floor(r(4) * 3); L.frame = Math.floor(dice(seed, 5) * 8); }
   if (era < 1960 && st <= STYLE.STORE) L.mark |= MARK.OLD;
   if ((st === STYLE.STORE || st === STYLE.BRICK && shop || st === STYLE.INDUSTRIAL) && dice(seed, 14) < 0.4) L.mark |= MARK.AD;
   if (made) { // the module that hung things on it knows it like this
@@ -306,6 +381,10 @@ export function lookOf(a: Pack['a'], b: number): Look {
     else if (st === STYLE.TOWER_CONCRETE) L.porch = p < 0.3 ? W.CANOPY : W.SLAB;
     else if (st === STYLE.TOWER_GLASS) L.porch = W.SLAB;
   }
+  const page = pageOf(a, b);
+  if (!page && !made && SHARES[st === STYLE.STORE ? STYLE.BRICK : st]) decade(L, r, pitched, shop);
+  // Two flats, two doors side by side, or one door for all of them. A page has seen its door.
+  L.twin = !page && !shop && !made && (L.flats === 2 ? r(42) < 0.5 : L.flats === 3 && r(42) < 0.2) && st >= STYLE.FRAME && st <= STYLE.GREYSTONE;
   // Schools and other public buildings mostly stand free: then every wall is a front. Classrooms are high and have a row of tall windows.
   if (st === STYLE.CIVIC && !made && L.trade !== PUBLIC.FIRE && joined(a, b) < 6) {
     L.round = true;
@@ -317,7 +396,7 @@ export function lookOf(a: Pack['a'], b: number): Look {
       if (high > 3) storey(L, n > 0 && high / n > 3.2 && high / n < 5.8 ? n : Math.max(1, Math.round(high / 4.3)), a, b);
     }
   }
-  const page = pageOf(a, b); if (page) bookish(L, page, a, b);
+  if (page) bookish(L, page, a, b);
   // Steps end before the sidewalk. Where there is no room for any, the door is at its level. A page has its height from a photo: there as many as fit from a short landing, see houseTrim.ts.
   const asked = page?.base !== undefined;
   if (L.b0 > 0.15 && yard < 3.4 && !made && !(yard === 0 && asked)) {
@@ -364,7 +443,7 @@ export function frontOf(k: Look, L: number, lv: number, shop: boolean, door: boo
     const bays = bay ? [bay] : [];
     if (!door) return { bays, doors: [], n: 1 };
     if (bay && !shop) { const a = bay.u < L / 2 ? bay.u + bay.w / 2 : 0, b = bay.u < L / 2 ? L : bay.u - bay.w / 2, m = b - a; return { bays, doors: [a + (m > 5.2 ? (k.door > 0.5 ? m - 1.3 : 1.3) : m / 2)], n: 1 }; }
-    return { bays, doors: [Math.min(Math.max(L * k.door, 1.15), L - 1.15)], n: 1 };
+    { const e = k.twin && L > 5 ? 1.4 : 1.15; return { bays, doors: [Math.min(Math.max(L * k.door, e), L - e)], n: 1 }; }
   }
   // Long fronts repeat: an entrance between two bays every dozen metres, as the six-flats and corridor buildings do.
   const late = k.era > 1945, n = st === STYLE.CHURCH ? 1 : Math.max(1, Math.round(L / ((late ? 21 : 12) + 3.5 * dice(k.row, 31)))), S = L / n, bays: Bay[] = [], doors: number[] = [];
