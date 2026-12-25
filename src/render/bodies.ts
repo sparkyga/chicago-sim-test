@@ -104,6 +104,7 @@ function body(b: number, near: boolean) {
   if (blind) strip(a, glass, bb, glass); // no windows behind the seats
   if (near || b !== 5) { strip(d - 0.08, d, c - 0.06, c); if (back && (near || !bed)) strip(a, a + back, bb, bb + back * (now ? 0.6 : 0.75)); for (const x of posts) if (near || !now) strip(x - 0.045, x + 0.045, x - 0.045, x + 0.045, now ? 0x0c0e10 : W, now ? 0 : PAINT); }
   if (brow) { // a high roof: painted above the windshield and the doors
+    if (near) S.quad([a - 0.03, 0.62, -0.008], [a - 0.03, 0.62, 0.008], [bb - 0.012, t - 0.06, 0.008], [bb - 0.012, t - 0.06, -0.008], TRIM); // two doors behind
     const k = (brow - yd) / (t - yd), x = d + (c - d) * k + 0.008, z = wb + (wr - wb) * k; S.quad([x, brow, z], [x, brow, -z], [c + 0.008, t, -wr], [c + 0.008, t, wr], W, PAINT);
     both((s, q) => q([glass, brow, s * (zed(brow) + 0.009)], [x, brow, s * (zed(brow) + 0.009)], [c, t, s * (wr + 0.009)], [glass, t, s * (wr + 0.009)], W, PAINT));
   } else if (near && !now) both((s, q) => { const O = 0.008, y = t - 0.055; q([a + ((bb - a) * (y - belt)) / (t - belt), y, s * (zed(y) + O)], [d + ((c - d) * (y - belt)) / (t - belt), y, s * (zed(y) + O)], [c, t, s * (wr + O)], [bb, t, s * (wr + O)], W, PAINT); });
@@ -236,8 +237,8 @@ export const WINTER = /* glsl */ `
 vec3 wintry(vec3 c, vec3 n, vec4 at, float cap, bool driven, inout vec3 shine) {
   if (gDry > 0.2) return c;
   float lazy = fract(at.w * 7.31), away = driven ? 1.0 : step(0.55, fract(at.w * 3.77)), up = smoothstep(0.45, 0.85, n.y);
-  float salt = clamp(0.62 * (1.0 - uGreen) + 0.7 * uSnow, 0.0, 1.0) * (1.0 - 0.6 * uWet) * (0.25 + 0.75 * fract(at.w * 13.7));
-  if (salt > 0.0) { float k = salt * (1.0 - up) * smoothstep(1.18, 0.3, at.y + 0.22 * vnoise(at.xz * vec2(2.6, 1.0) + at.w * 90.0)); c = mix(c, vec3(0.43, 0.42, 0.385), 0.62 * k); shine *= 1.0 - 0.8 * k; }
+  float salt = clamp(0.6 * (1.0 - uGreen) + 0.6 * uSnow, 0.0, 1.0) * (1.0 - 0.6 * uWet) * (0.15 + 0.85 * fract(at.w * 13.7));
+  if (salt > 0.0) { float k = salt * (1.0 - up) * smoothstep(1.18, 0.3, at.y + 0.22 * vnoise(at.xz * vec2(2.6, 1.0) + at.w * 90.0)); c = mix(c, vec3(0.36, 0.365, 0.365), 0.46 * k); shine *= 1.0 - 0.8 * k; }
   c *= 1.0 - uWet * (0.12 + 0.26 * up);
   if (uSnow > 0.0) {
     float hold = mix(cap < 0.0 ? 0.66 : 0.95, cap > 0.5 ? mix(0.25, 0.9, lazy) : 0.12, away), k = vnoise(at.xz * 0.9 + at.w * 60.0) * 0.55 + vnoise(at.xz * 3.1 + at.w * 60.0) * 0.45, s = up * smoothstep(1.02 - uSnow * hold, 1.22 - uSnow * hold, k + 0.18);
