@@ -20,6 +20,7 @@ import type { BoxGeo } from './build/buildings';
 import type { FacadeGeo } from './build/facades';
 import type { Instances } from './build/plants';
 import type { PropGeo } from './build/props';
+import { ALLEY_LAMP, HAS, Lines } from './build/alleys';
 import { roofParams } from './build/roofs';
 import { bodies, CABINS, parkedDepth, parkedMaterial } from '../render/bodies';
 import { FAR_TREE, farTreeGeometry, geometry } from '../render/models';
@@ -45,6 +46,8 @@ export interface Chunk {
   has: number;
   /** Street furniture, rails and railings: hidden far away, and without shadows at a middle distance. */
   props: THREE.Mesh | null;
+  /** How many numbers of its index are only for afar, how many only for close by, and all of them. */
+  layers: { far: number; near: number; all: number };
   /** Walls and roofs, and how much of their index is left once cornices, crests and awnings are too far away to see. */
   walls: { g: THREE.BufferGeometry; mesh: THREE.Mesh; shell: number; all: number } | null;
   /** One matrix per tree, column-major, in chunk metres. `onChunk` callbacks may still change them. Species: `world.grove.kinds(world.key(i, j))`. */
@@ -118,6 +121,8 @@ export class World {
   get sprigs() { return this.green.sprigs; }
   /** The glow around street lamps. */
   readonly halos = new Halos();
+  /** Poles and wires of the alleys, once they are known. */
+  lines: Lines | null = null;
   /** Parked cars. */
   readonly cars = new Spread([{ lod: [0, 1, 2].map((l) => bodies(new THREE.BufferGeometry(), l as 0)), mat: this.mat.car, depth: parkedDepth() }, { lod: [quad(), quad(), quad()], mat: parkedShade(), flat: 2 }], true, [46, 140, 400], 1);
   /** Tiles of distant buildings, the tall ones first in each, and their trees, thinned out with distance. */
@@ -166,6 +171,7 @@ export class World {
     U.uAux.value = t;
     this.outer = { cls: ov.a.outer as Uint8Array, n: ov.m.on, res: ov.m.ores, half: ov.m.ohalf };
     this.farGround(ov.a.outer as Uint8Array, ov.m);
+    void loadPack(`${this.base}/alleys.bin`).then((p) => { this.lines = new Lines(p); this.lamps(this.lines.heads().map((h) => [h[0], h[2]] as const), 0.8); }, (e) => console.warn(e));
     await Promise.all([this.loadFar(from), this.loadFarDecks().catch((e) => console.error('far decks:', e))]);
   }
 
@@ -313,7 +319,12 @@ export class World {
       const d = this.dist(c.i, c.j);
       if (d > out) { this.detach(k); continue; }
       if (c.walls) c.walls.g.setDrawRange(0, !this.high && d < (this.lite ? 90 : 240) ? c.walls.all : c.walls.shell);
-      if (c.props) { c.props.visible = !this.high && d < (this.lite ? 260 : 520); c.props.castShadow = d < (this.lite ? 30 : 90); }
+      if (c.props) {
+        const { far, near, all } = c.layers, G = c.props.geometry, close = d < (this.lite ? 45 : 190);
+        if (G.index!.count === all) { if (close) G.setDrawRange(far, all - far); else G.setDrawRange(0, all - near); } // somebody who took faces out of it gets all that is left
+        else G.setDrawRange(0, Infinity);
+        c.props.visible = !this.high && d < (this.lite ? 260 : 520); c.props.castShadow = d < (this.lite ? 30 : 90);
+      }
     }
     U.uThin.value = this.lite ? 1.25 : 1;
     this.cars.set(this.lite ? LITE.cars : FULL.cars, 1); this.cars.update(x, z);
@@ -602,7 +613,7 @@ export class World {
     this.collision.add(solids);
     const float = this.afloat(x0, z0);
     const c: Chunk = {
-      own: { walls: r.facades?.own ?? null, houses: r.props.houses, items: r.props.items }, i, j, x0, z0, group, solids, has: want, props, walls, trees: r.trees.m, raw: r.keep, buildings: r.keep.bstyle?.length ?? 0,
+      own: { walls: r.facades?.own ?? null, houses: r.props.houses, items: r.props.items }, i, j, x0, z0, group, solids, has: want, props, layers: { far: r.props.far, near: r.props.near, all: r.props.idx.length }, walls, trees: r.trees.m, raw: r.keep, buildings: r.keep.bstyle?.length ?? 0,
       cls: (r.keep.cls as Uint8Array) ?? null, pl: (r.keep.pl as Int16Array) ?? null,
       doors: r.doors, H: new HeightGrid(r.keep.hgt as Int16Array), level: float.length ? docked(float) : null, decks: r.decks && new DeckGrid(r.decks, x0, z0),
     };
@@ -935,7 +946,9 @@ function makePrisms(a: Record<string, Arr>, cx: number, cz: number): Prism[] {
 /** Where the light of the street lamps of a chunk comes from: see furniture() in build/props.ts. */
 function headsOf(c: Chunk, size: number): number[] {
   const { px, py, pt, pa, pv } = c.raw, out: number[] = [], q = size / 65535;
-  if (pt) for (let i = 0; i < pt.length; i++) if (pt[i] === THING.LAMP) {
+  if (pt) for (let i = 0; i < pt.length; i++) if (pt[i] === THING.POLE && pv[i] & HAS.LIGHT) {
+    const x = px[i] * q, z = py[i] * q, a = (pa[i] / 256) * Math.PI * 2; out.push(c.x0 + x + Math.cos(a) * ALLEY_LAMP[1], c.H.at(x, z) + ALLEY_LAMP[0], c.z0 + z - Math.sin(a) * ALLEY_LAMP[1]);
+  } else if (pt[i] === THING.LAMP) {
     const x = px[i] * q, z = py[i] * q, a = (pa[i] / 256) * Math.PI * 2, [, h, r] = LAMPS[pv[i]] ?? LAMPS[0], y = c.H.at(x, z) + h;
     for (const d of pv[i] === 3 ? [1, -1] : [1]) out.push(c.x0 + x + Math.cos(a) * d * (r + 0.25), y, c.z0 + z - Math.sin(a) * d * (r + 0.25));
   }

@@ -12,7 +12,7 @@ const us = { player: P, garage: g.garage, world: s.world, quests: g.quests, fram
 
 { // The table of fronts against what is solid.
   let off = 0, seen = 0, worst = '';
-  for (const zc of [-3032, -3130, -3190, -3240, -3290]) { await s.put(-1157, zc, 0); for (let z = zc + 32; z > zc - 32; z -= 1) { const S = -z; if (!FRONTS.some(([a, , b]) => S > a + 0.5 && S < b - 0.5)) continue; let hit = 0; const y = s.world.surface(-1156.8, z).y; for (let x = -1156.4; x < -1146; x += 0.04) if (s.world.collision.blocked(x, z, y + 1.68, y + 1.72)) { hit = x; break; } if (!hit) continue; seen++; const d = face(S) - hit; if (d > 0.09) { off++; worst += ` ${S}:${d.toFixed(2)}`; } } }
+  for (const zc of [-3032, -3130, -3190, -3240, -3290]) { await s.put(-1157, zc, 0); for (let z = zc + 32; z > zc - 32; z -= 1) { const S = -z; if (!FRONTS.some(([a, , b]) => S > a + 0.5 && S < b - 0.5)) continue; let hit = 0; const y = s.world.surface(-1156.8, z).y; for (let x = -1156.4; x < -1146; x += 0.04) if (s.world.surface(x, z).cls !== 1 /* parked cars stand as high as a sign hangs, but in the roadway */ && s.world.collision.blocked(x, z, y + 1.68, y + 1.72)) { hit = x; break; } if (!hit) continue; seen++; const d = face(S) - hit; if (d > 0.09) { off++; worst += ` ${S}:${d.toFixed(2)}`; } } }
   t.ok(seen > 180 && off < 3, `the fronts stand where the route has them, ${seen} looked at, ${off} stand out farther${worst}`);
 }
 {

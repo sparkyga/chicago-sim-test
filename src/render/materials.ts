@@ -503,13 +503,18 @@ float handS(vec2 p) {
   return min(d, lineS(p, vec2(0.14, -0.26), vec2(0.3, -0.02), 0.047));
 }`;
 
+/** The two edges of a wire (build/alleys.ts) lie on one line until they are drawn apart here, across to the eye: never thinner than part of a pixel, or it would break into dots, and gone where nobody would see it. */
+const WIRED = `{ float e = pcol.a * 255.0; if (e > 16.5 && e < 18.5) {
+  vec3 q = (modelMatrix * vec4(transformed, 1.0)).xyz - cameraPosition, s = cross(normal, q); float d = length(q), r = max(length(normal) * 0.04, d * uPx * 0.36) * (1.0 - smoothstep(210.0, 330.0, d));
+  transformed += s / max(length(s), 1e-5) * (e > 17.5 ? r : -r); } }`;
+
 /** Street furniture, rails and railings: vertex colours, with lights keyed by alpha. Snow settles on it, but not on a figure, which bends: in first person one would look at arms covered in snow. */
 export function propMaterial(double = false, bend?: Bending, /** For what stands on the roofs of the map: it comes down with them, see LOWER. */ mapped = false) {
   return lambert({
     name: `${double ? 'prop2' : 'prop'}${bend ? `-${bend.name}` : ''}`,
-    ...bent(bend), uniforms: { ...bend?.uniforms, uMapped: { value: mapped ? 1 : 0 } },
-    vHead: `${bend?.head ?? ''}\nattribute vec4 pcol;\nuniform vec4 uPast;\nuniform float uMapped;\nvarying vec4 vCol;\nvarying vec3 vOP;\nvarying vec3 vON;`,
-    vBegin: `${bend ? 'transformed = pv;\n' : ''}vCol = pcol;\nvOP = position;\nvON = normal;\nif (uMapped > 0.5) { ${LOWER} }`,
+    ...bent(bend), uniforms: { ...bend?.uniforms, uMapped: { value: mapped ? 1 : 0 }, uPx: G.uPx },
+    vHead: `${bend?.head ?? ''}\nattribute vec4 pcol;\nuniform vec4 uPast;\nuniform float uMapped, uPx;\nvarying vec4 vCol;\nvarying vec3 vOP;\nvarying vec3 vON;`,
+    vBegin: `${bend ? 'transformed = pv;\n' : ''}vCol = pcol;\nvOP = position;\nvON = normal;\nif (uMapped > 0.5) { ${LOWER} ${WIRED} }`,
     fHead: `varying vec4 vCol;\nvarying vec3 vOP;\nvarying vec3 vON;\nuniform float uLeaf, uStill;\nuniform vec3 uLeafTint;\nuniform vec4 uWalk;\n${SURFACE}${WALKER}`,
     color: `int k = int(vCol.a * 255.0 + 0.5);
       float hold = ${bend ? '0.0' : '0.9'};
