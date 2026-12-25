@@ -69,6 +69,7 @@ Everything merged is c55e3cc4. 62c37d46 is the same with a new `ways.bin` (609,4
 | Part | Result |
 | --- | --- |
 | headless 2 | 32 of 34 green, both reds green when repeated alone. `stations`: slowest station 31.3 ms, 25 allowed, 19.2 alone; online red under load too. `riders`: one waiting person moved 3.3 m onto a bench at once; same code online |
+| headless 4 | 34 of 35 green, `houses` 4/4. `hall` 20 of 21: a rally on court 1 with only 5 strokes, being repeated |
 | headless 5 | 19 of 20 green; `hawk` 52 of 53: the test's player stands 1.5 s at the eastern edge of the field on Sheffield (-346,-3126), 1.4 allowed, online 0.8. From today, cause open |
 | headless 6 | 20 of 20 suites green |
 | browser A | 21 of 21 green, 341 checks |
@@ -77,6 +78,6 @@ Everything merged is c55e3cc4. 62c37d46 is the same with a new `ways.bin` (609,4
 | browser D | 20 of 20 green |
 | browser E | 20 of 20 green, 243 checks |
 
-On 62c37d46: data 17/17, tsc, `free route visit finder over-gates papers` green.
+On 62c37d46: data 17/17, tsc, `free route visit finder over-gates papers freed` green.
 
 Open after the release: `sites.ready` takes 261 microseconds a look, 132 at the start of the afternoon, cause not proven. The animals ask it every frame (0.96 ms in place of 0.87). A patch of five lines brings them to 0.64 and waits for the next round.
