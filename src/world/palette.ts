@@ -63,10 +63,16 @@ export function roofColor(style: number, seed: number, pitched = false): number[
   return p[(seed * 53) % p.length];
 }
 
-/** Paints of cars, the common ones several times. Yellow is for taxis. */
-export const PAINT = [0xe9e8e4, 0x23262b, 0x8d9297, 0xe9e8e4, 0x23262b, 0x5a6068, 0xc4c8cb, 0x23436b, 0xe9e8e4, 0x23262b, 0x5a6068, 0xc4c8cb, 0x8d9297, 0x7d1f22, 0x2f5f86, 0x23262b, 0x3a4d42, 0xb9ad96, 0xa33d2a];
+/** Paints of cars as they are sold: three of four white, black, gray or silver. Yellow is for taxis. */
+export const PAINT = [0xeceae5, 0x1d2024, 0x7c8287, 0xeceae5, 0x23436b, 0x24272b, 0xc2c6c9, 0x4d5359, 0xe4e3de, 0x1d2024, 0x7d1f22, 0x8f9599, 0xeceae5, 0x4d5359, 0x2f5f86, 0x24272b, 0xc2c6c9, 0x5d6a5c, 0x9c9f9d, 0xeceae5, 0x1d2024, 0x8e2f27, 0x4d5359];
+/** Those of the older ones: more colour, more beige, and dull by now. */
+export const FADED = [0xb9ad96, 0x7d8386, 0x6e2b2c, 0x3a4d42, 0xd8d5cc, 0x34404e, 0xa8acae, 0x8b7f6a, 0x2b2d30, 0x47657e, 0xc4c1b8];
 
-/** Sizes of car bodies: length, half width, height. In this order: sedan, SUV, hatchback, pickup, minivan, delivery van. */
-export const CARS: [number, number, number][] = [[4.75, 0.92, 1.45], [4.65, 0.94, 1.72], [4.15, 0.89, 1.53], [5.7, 0.99, 1.88], [5.1, 0.98, 1.78], [5.9, 1.02, 2.55]];
-/** Which body a number between 0 and 255 stands for. The same rule as in pipeline/build_curbs.py. */
-export const carOf = (v: number) => { const q = (v * 7) % 100; return q < 36 ? 0 : q < 72 ? 1 : q < 83 ? 2 : q < 91 ? 3 : q < 97 ? 4 : 5; };
+/** Sizes of car bodies: length, half width, height. In this order: sedan, crossover, small crossover, pickup, minivan, delivery van, then an old sedan, an old sport utility, an electric crossover, a big sport utility, a small electric car and a square one. */
+export const CARS: [number, number, number][] = [[4.75, 0.92, 1.48], [4.65, 0.94, 1.76], [4.15, 0.89, 1.6], [5.7, 0.99, 1.94], [5.1, 0.98, 1.77], [5.9, 1.02, 2.55], [4.68, 0.9, 1.47], [4.56, 0.92, 1.72], [4.65, 0.94, 1.64], [5, 0.97, 1.88], [4.08, 0.88, 1.63], [4.65, 0.93, 1.87]];
+/** Bodies from another time. */
+export const OLD = (body: number) => body === 6 || body === 7;
+/** What stands in a place of each size, in percent: the place has the length and the width of the first six bodies. */
+const FIT: [number, number][][] = [[[0, 45], [6, 29], [1, 26]], [[1, 46], [8, 27], [7, 18], [11, 9]], [[2, 58], [10, 42]], [[3, 80], [9, 20]], [[4, 45], [9, 55]], [[5, 100]]];
+/** The body of a car at the curb: `v` between 0 and 255 says how big its place is (the same rule as in pipeline/build_curbs.py), and with the number `i` of the car which of those that fit stands there. */
+export const carOf = (v: number, i: number) => { const q = (v * 7) % 100, l = FIT[q < 36 ? 0 : q < 72 ? 1 : q < 83 ? 2 : q < 91 ? 3 : q < 97 ? 4 : 5]; let r = (v * 53 + i * 37) % 100, k = 0; while (r >= l[k][1]) r -= l[k++][1]; return l[k][0]; };

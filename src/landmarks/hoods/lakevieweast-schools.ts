@@ -5,6 +5,7 @@ import { along, own, skin } from '../exteriors/house';
 import { strip } from '../exteriors/masonry';
 import type { XZ } from '../exteriors/roofs';
 import { rnd } from '../exteriors/townhouses';
+import { lamps } from './parts';
 import { B, CUT, G, carved, classroom, ionic, key, leaves, tip, verge, wall } from './lakevieweast-kit';
 
 const WHITE = 0xe9e3d3, TAN = 0xb5a286, CLAY = 0x9a4b38, GREY = 0xbdb3a0, NAVY = 0x23293a;
@@ -108,6 +109,8 @@ export function greeley(k: Kit) {
   p.board(4.4, 0.85, tiles(3, 24, 5), 0.1, 3.72, z, { px: 56 }); p.board(0.76, 4, tiles(8, 5, 26), 2.64, 2.1, z + 4.9, { px: 56 }); p.board(0.76, 4, tiles(5, 5, 26), 2.64, 2.1, z - 4.9, { px: 56 });
   p.board(6.6, 0.55, (c, W, H) => { box(c, 0, 0, W, H, '#a4604e'); write(c, 'GREELEY ELEMENTARY SCHOOL', W / 2, H / 2, W * 0.96, H * 0.6, '#efe9dc'); }, 2.63, 4.5, z, { px: 56 });
   p.board(11, 1.7, crowd, 0.1, 5.6, -3, { px: 56 }); p.board(2.2, 4.6, city, 0.1, 4.6, -19, { px: 56 });
+  // The upright sign of December 2024 beside the entrance: the name, and a panel with red letters. Its place on the wall is guessed.
+  { const u = 10.6; D.box(0.85, 5.9, u, 1.35, 3.1, 0.3, 0x2b3033); for (const y of [4.9, 6.9]) D.box(0.12, y, u, 0.3, 0.12, 0.12, 0x2b3033); for (const s of [1, -1]) p.board(1.27, 3.02, (c, W, H) => { box(c, 0, 0, W, H, '#17356b'); ['HORACE', 'GREELEY', 'SCHOOL'].forEach((t, i) => write(c, t, W / 2, H * (0.1 + i * 0.1), W * 0.84, H * 0.075, '#f6f3ea', { weight: 700, lit: true })); lamps(c, W * 0.06, H * 0.4, W * 0.88, H * 0.55, ['READ', 'PLAY', 'ASK', 'AGAIN'], '#ff4a38'); }, 0.85, 5.9, u + s * 0.16, { a: -s * Math.PI / 2, on: true, px: 80, key: 'greeley-blade' }); }
 }
 const tiles = (seed: number, n: number, m: number) => (c: CanvasRenderingContext2D, W: number, H: number) => { const P = ['#d23c3a', '#f0b93a', '#2f7fbd', '#4f9a4b', '#ec7f33', '#efe9da', '#3f4fa3']; box(c, 0, 0, W, H, '#e4dccb'); for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const v = Math.floor((Math.sin((i + seed) * 0.9) + Math.cos((j + seed) * 0.7) + 2) * 1.74); c.fillStyle = P[v % 7]; c.fillRect((i * W) / n + 1, (j * H) / m + 1, W / n - 2, H / m - 2); } };
 /** People dancing in a row, and a school class under a skyline. */

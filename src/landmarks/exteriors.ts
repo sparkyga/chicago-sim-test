@@ -20,7 +20,7 @@ import { repave } from './ground';
 
 // Drawings that come when somebody is near. What is needed for the whole map, or while this module registers, is imported above.
 const { offices, plazaSigns, sportsbook, zachary } = later(() => import('./exteriors/wrigleyville'));
-const LA = later(() => import('./exteriors/lathrop')), { arcades, play } = LA;
+const LA = later(() => import('./exteriors/lathrop')), { arcades, play, works: lathropWorks } = LA;
 const { lilyPool } = later(() => import('./exteriors/lilypool'));
 const { history } = later(() => import('./exteriors/parkhouses'));
 const { grant } = later(() => import('./exteriors/grant'));
@@ -203,6 +203,7 @@ export function exteriors(g: Game) {
   g.world.clearing([[-2540, -1356], [-2350, -1356], [-2350, -970], [-2540, -970]], { trees: false, furniture: false, cars: false, earth: true }); // the map has the years when it was repaired
   group(g, 'lathrop', -2412, -1164, 'chunk', LA.by((m) => m.lathrop(-1235, -1095)), arcades);
   group(g, 'lathropplay', -2455, -1122, 170, play);
+  group(g, 'lathropworks', -2450, -1260, 200, lathropWorks); repave(g, [[-2489, -1302], [-2462, -1302], [-2462, -1262], [-2470, -1252], [-2489, -1252]], { [C.LAWN]: C.PAVED, [C.GRASS]: C.PAVED }); clear(g, -2399.4, -1204, 2);
   group(g, 'lathropnorth', -2430, -1262, 'chunk', LA.by((m) => m.lathrop(-1290, -1235)));
   group(g, 'lathropfar', -2430, -1320, 'chunk', LA.by((m) => m.lathrop(-1360, -1290)));
   group(g, 'lathropsouth', -2410, -1050, 'chunk', LA.by((m) => m.lathrop(-1095, -960)));

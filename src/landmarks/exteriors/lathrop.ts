@@ -3,6 +3,7 @@ import type { Shape } from '../../world/build/shape';
 import { inRing } from '../../world/collision';
 import { bench } from './garden';
 import { spread, walk } from './houses';
+import { chainFence } from '../hoods/parts';
 import { box, SERIF, write, type Kit } from './kit';
 import type { XZ } from './roofs';
 
@@ -12,7 +13,7 @@ const B = M.BRICK, CUT = M.CONCRETE, G = M.GLOSS, GLASS = 0x2b343b, BRICK = 0xc0
 
 /** Blocks of the estate stand inside this outline; the tower by the river, twice as high, is not one of them. */
 const SITE: [number, number, number, number] = [-2532, -2352, -1352, -978];
-interface Part { R: XZ[]; ring: Float32Array; y0: number; y1: number; g: number }
+interface Part { R: XZ[]; ring: Float32Array; y0: number; y1: number; g: number; /** Somebody lives there. Of the blocks of 1938 only the one at Hoyne and Diversey has been renewed; the others have stood empty for years. */ home: boolean }
 
 /** All of the estate whose middle lies between z0 and z1. */
 export const lathrop = (z0: number, z1: number) => (k: Kit) => {
@@ -23,7 +24,7 @@ export const lathrop = (z0: number, z1: number) => (k: Kit) => {
       const cx = (p.minX + p.maxX) / 2, cz = (p.minZ + p.maxZ) / 2; if (cx < SITE[0] || cx > SITE[1] || cz < z0 || cz >= z1 || cz < SITE[2] || cz > SITE[3] || p.style > 13 || p.style < 0 || p.maxX - p.minX < 5) continue;
       const g = k.ground(p.minX - 1.5, cz), r = p.rings[0]; if (p.z1 - g > 20 || p.z1 - g < 4) continue;
       let R: XZ[] = Array.from({ length: r.length / 2 }, (_, i): XZ => [r[i * 2], r[i * 2 + 1]]); if (R.reduce((s, a, i) => { const b = R[(i + 1) % R.length]; return s + a[0] * b[1] - b[0] * a[1]; }, 0) > 0) R = R.reverse(); // the way `Kit.wall` wants it
-      parts.push({ R, ring: r, y0: Math.max(p.z0, g - 0.8), y1: p.z1, g });
+      parts.push({ R, ring: r, y0: Math.max(p.z0, g - 0.8), y1: p.z1, g, home: cx > -2395 && cz < -1285 });
     }
   }
   for (const [n, q] of parts.entries()) {
@@ -38,9 +39,9 @@ export const lathrop = (z0: number, z1: number) => (k: Kit) => {
       const wing = ends[0] && ends[1] && l > 5.5 && l < 11 && H > 9; if (wing) for (const s of [1, -1]) { const z = s * (l / 2 - 0.34); D.box(-0.3, H + 0.22, z, 0.5, 0.24, 0.5, STONE, CUT, 'b'); D.ball(-0.3, H + 0.66, z, 0.3, 0.33, 0.3, 10, STONE, CUT); }
       if (l < 2.4) continue;
       const Z = l < 4 ? [0] : spread(l, 2.75, 0.9), door = !up && l > 9 ? Math.floor(Z.length / 2) : -1;
-      for (let f = 0; f < F; f++) { const y = first + f * S + 0.85; if (y < base + 0.1) continue; for (const [j, z] of Z.entries()) { if (j === door && f === 0) continue; const w = (j + i) % 3 === 1 && l > 5 ? 1.75 : 1.1, on = (n + i * 3 + j * 5 + f * 7) % 6 === 0; D.box(0.11, y + 0.75, z, 0.05, 1.56, w + 0.08, STEEL, 0, 'k'); D.quad([0.145, y + 0.04, z + w / 2], [0.145, y + 0.04, z - w / 2], [0.145, y + 1.46, z - w / 2], [0.145, y + 1.46, z + w / 2], GLASS, on ? M.WINDOW : M.GLASS); for (let m = 1; m < (w > 1.5 ? 4 : 3); m++) { const e = z - w / 2 + (w * m) / (w > 1.5 ? 4 : 3); D.quad([0.155, y, e + 0.025], [0.155, y, e - 0.025], [0.155, y + 1.5, e - 0.025], [0.155, y + 1.5, e + 0.025], STEEL); } D.box(0.14, y - 0.06, z, 0.1, 0.08, w + 0.16, RIB, 0, 'kb'); } }
+      for (let f = 0; f < F; f++) { const y = first + f * S + 0.85; if (y < base + 0.1) continue; for (const [j, z] of Z.entries()) { if (j === door && f === 0) continue; const w = (j + i) % 3 === 1 && l > 5 ? 1.75 : 1.1, on = q.home && (n + i * 3 + j * 5 + f * 7) % 6 === 0; D.box(0.11, y + 0.75, z, 0.05, 1.56, w + 0.08, STEEL, 0, 'k'); D.quad([0.145, y + 0.04, z + w / 2], [0.145, y + 0.04, z - w / 2], [0.145, y + 1.46, z - w / 2], [0.145, y + 1.46, z + w / 2], GLASS, on ? M.WINDOW : M.GLASS); for (let m = 1; m < (w > 1.5 ? 4 : 3); m++) { const e = z - w / 2 + (w * m) / (w > 1.5 ? 4 : 3); D.quad([0.155, y, e + 0.025], [0.155, y, e - 0.025], [0.155, y + 1.5, e - 0.025], [0.155, y + 1.5, e + 0.025], STEEL); } D.box(0.14, y - 0.06, z, 0.1, 0.08, w + 0.16, RIB, 0, 'kb'); } }
       if (!up && first > 0.9) for (const [j, z] of Z.entries()) if (j !== door) { D.box(0.11, 0.5, z, 0.04, 0.62, 0.95, 0x24282a, 0, 'k'); D.quad([0.135, 0.26, z + 0.42], [0.135, 0.26, z - 0.42], [0.135, 0.74, z - 0.42], [0.135, 0.74, z + 0.42], GLASS, M.GLASS); }
-      if (door >= 0) { const z = Z[door], t = Math.min(0.5, Math.max(0.14, first - 0.4)); D.box(0.13, t + 1.35, z, 0.14, 2.8, 1.75, 0xece7da, 0, 'kb'); D.box(0.2, t + 2.86, z, 0.34, 0.2, 2.1, 0xece7da, 0, 'k'); D.box(0.21, t + 1.12, z, 0.04, 2.25, 1.1, 0x2f5f58, 0, 'kb'); D.quad([0.235, t + 1.2, z + 0.32], [0.235, t + 1.2, z - 0.32], [0.235, t + 2.0, z - 0.32], [0.235, t + 2.0, z + 0.32], GLASS, M.WINDOW); D.box(0.26, t + 2.62, z, 0.2, 0.12, 0.26, 0xfff1cf, M.LAMP); p.box(0.6, t / 2 - 0.2, z, 1.2, t + 0.4, 1.9, 0xb9b1a2, CUT, 'kb'); if (t > 0.3) p.box(1.4, t / 4 - 0.2, z, 0.5, t / 2 + 0.4, 1.9, 0xb9b1a2, CUT, 'kb'); }
+      if (door >= 0) { const z = Z[door], t = Math.min(0.5, Math.max(0.14, first - 0.4)); D.box(0.13, t + 1.35, z, 0.14, 2.8, 1.75, 0xece7da, 0, 'kb'); D.box(0.2, t + 2.86, z, 0.34, 0.2, 2.1, 0xece7da, 0, 'k'); D.box(0.21, t + 1.12, z, 0.04, 2.25, 1.1, 0x2f5f58, 0, 'kb'); D.quad([0.235, t + 1.2, z + 0.32], [0.235, t + 1.2, z - 0.32], [0.235, t + 2.0, z - 0.32], [0.235, t + 2.0, z + 0.32], GLASS, q.home ? M.WINDOW : M.GLASS); D.box(0.26, t + 2.62, z, 0.2, 0.12, 0.26, 0xfff1cf, q.home ? M.LAMP : 0); p.box(0.6, t / 2 - 0.2, z, 1.2, t + 0.4, 1.9, 0xb9b1a2, CUT, 'kb'); if (t > 0.3) p.box(1.4, t / 4 - 0.2, z, 0.5, t / 2 + 0.4, 1.9, 0xb9b1a2, CUT, 'kb'); }
     }
   }
 };
@@ -76,4 +77,16 @@ export function play(k: Kit) {
   for (const [i, z] of [-2.6, -1.0, 1.0, 2.6].entries()) { const a = 0.05 * (i % 2 ? 1 : -1), low = i > 1 ? 0.62 : 0.5; for (const e of [0.22, -0.22]) E.beam([0, T, z + e], [a * 6, low, z + e], 0.02, GREY); if (i > 1) { E.box(a * 6, low + 0.02, z, 0.3, 0.06, 0.42, YEL); E.box(a * 6 - 0.14, low + 0.17, z, 0.05, 0.3, 0.42, YEL); E.box(a * 6 + 0.14, low + 0.2, z, 0.05, 0.12, 0.42, YEL); } else E.box(a * 6, low, z, 0.2, 0.04, 0.5, 0x26282a); }
   for (const [x, z, c, a] of [[-2449.5, -1124.5, 0x3f9a5a, 0.6], [-2447.6, -1121.4, 0xd8742c, -0.5]]) { const v = k.at(x, z, a), S = v.draw; for (let i = 0; i < 5; i++) S.cyl(0, 0, i * 0.07, i * 0.07 + 0.04, 0.12, 0.12, 9, GREY); S.tube([[-0.42, 0.62, 0], [-0.1, 0.56, 0], [0.24, 0.62, 0], [0.42, 0.86, 0]], [0.1, 0.17, 0.15, 0.09], 8, c, G); S.ball(0.5, 0.95, 0, 0.15, 0.12, 0.11, 8, c, G); S.beam([0.3, 0.86, -0.25], [0.3, 0.86, 0.25], 0.04, YEL); for (const e of [1, -1]) S.beam([0.44, 1.02, e * 0.05], [0.4, 1.14, e * 0.07], 0.04, c); v.post(0, 0, 0.3, 0, 1); }
   bench(k, -2463.5, -1131, 0); bench(k, -2463.5, -1117, 0);
+}
+
+/** Work on the seven empty blocks between Diversey, Damen and the river began in December 2026: a yard for the builders on the old paving, a board at Hoyne Avenue. What stands in the yard is guessed. */
+export function works(k: Kit) {
+  const Y: XZ[] = [[-2487.5, -1296], [-2466, -1296], [-2466, -1268], [-2487.5, -1268]]; chainFence(k, [...Y, Y[0]], { h: 1.85, gap: 5, gates: [[-2466, -1282], [-2478, -1268]] });
+  const solid = (x: number, z: number, a: number, w: number, h: number, l: number, c: number, code = 0) => { const p = k.at(x, z, a), y = p.under(0, 0); p.box(0, y + h / 2, 0, w, h, l, c, code, 'b'); return { p, y }; };
+  solid(-2484.6, -1289, 0, 2.4, 2.6, 6.1, 0x8a4a34, M.CORRUGATED); solid(-2484.6, -1281.6, 0, 2.4, 2.6, 6.1, 0x3f6a86, M.CORRUGATED);
+  { const { p, y } = solid(-2476, -1293.4, Math.PI / 2, 2.5, 2.7, 8, 0xd9d6cc), D = p.draw; for (const z of [-2.6, 2.4]) { D.box(1.27, y + 1.7, z, 0.05, 0.9, 1.3, 0x3c4a52, M.WINDOW); } D.box(1.27, y + 1.25, 0, 0.05, 2, 0.9, 0x6d7a80); D.box(1.6, y + 0.12, 0, 0.7, 0.26, 1.2, 0x9a9488, CUT); }
+  for (const z of [-1274, -1272.6]) { const { p, y } = solid(-2486, z, 0, 1.1, 2.2, 1.1, 0x3f7fa8); p.draw.box(0.56, y + 1.05, 0, 0.03, 1.9, 0.8, 0x356d92); p.draw.box(0, y + 2.26, 0, 1.2, 0.14, 1.2, 0xe4e6e2); }
+  for (const [x, z, h] of [[-2470, -1290.5, 1.1], [-2470, -1288.6, 0.8]] as const) solid(x, z, 0.1, 1.2, h, 1.4, 0xb3775a, B); solid(-2470.4, -1273.6, 0.2, 1.3, 0.7, 3.6, 0xa9855a, M.PLANKS);
+  const p = k.at(-2399.4, -1204, 0), D = p.draw, y = p.under(0, 0); for (const z of [-1.3, 1.3]) { D.box(-0.06, y + 1.1, z, 0.1, 2.4, 0.1, 0x8d7a5c); p.post(-0.06, z, 0.1, y, y + 2.2); } D.box(0, y + 1.6, 0, 0.05, 1.4, 3, 0xe9e6dc);
+  p.board(2.9, 1.3, (c, w, h) => { box(c, 0, 0, w, h, '#f2efe6'); box(c, 0, 0, w, h * 0.3, '#7a4a34'); write(c, 'LATHROP HOMES', w / 2, h * 0.155, w * 0.86, h * 0.17, '#ffffff', { font: SERIF, weight: 700 }); write(c, 'SEVEN BUILDINGS OF 1938, MADE NEW', w / 2, h * 0.5, w * 0.88, h * 0.13, '#2d3338'); write(c, '309 homes, a room for everybody, two playgrounds', w / 2, h * 0.76, w * 0.88, h * 0.1, '#2d3338'); }, 0.04, y + 1.6, 0, { px: 90 });
 }

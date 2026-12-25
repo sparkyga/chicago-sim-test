@@ -1,130 +1,115 @@
-Buildings with the style of a church or of a public building, without a page and without anything from hoods near them. Many are built elsewhere, many are ordinary houses. [x, z] in the metres of the map (x east, z south), name on the map, address, size.
+Buildings inside the border with the style of a church or of a public building and without a page of the book on December 25, 15:35. Most are built by hand in exteriors or hoods. [x, z] in metres of the map, name on the map, address, size. (An earlier list had every place at twice its distance from the middle of its chunk.)
 
 ## Style: church
 
-- [-692, -4062] no name | 1000 W Montrose Ave | 16 m2, 3 m high
-- [-1643, -3531] no name | 3837 N Marshfield Ave | 154 m2, 9 m high
-- [104, -3469] no name | 715-727 West Grace Street | 1763 m2, 9 m high | amenity=place_of_worship, religion=jewish
-- [187, -3419] no name | 3740-3750 North Pine Grove Avenue | 1215 m2, 11 m high
-- [245, -3191] no name | 622 West Patterson Avenue | 414 m2, 26 m high, floors 2
-- [-784, -3150] no name | 3638 North Racine Avenue | 142 m2, 11 m high
-- [-904, -3134] no name | 43 m2, 4 m high, floors 2
-- [-1699, -2995] no name | 1641 West Addison Street | 140 m2, 8 m high
-- [-1900, -2847] no name | 3514 North Lincoln Avenue | 244 m2, 4 m high
-- [356, -2329] no name | 629 West Melrose Street | 130 m2, 9 m high | building=detached
-- [-1386, -2274] no name | 2409 m2, 16 m high, 1951, floors 3
-- [-1200, -1862] no name | 3025 North Lincoln Avenue | 251 m2, 16 m high
-- [-2315, -1825] no name | 3015 North Damen Avenue | 132 m2, 12 m high, floors 2
-- [-1208, -1774] Saint Alphonsus Roman Catholic Church | 2950 North Southport Avenue | 1903 m2, 24 m high | building=church, amenity=place_of_worship, denomination=catholic, religion=christian
-- [895, -1331] on the ground of Lincoln (Abraham) Park (park) | 2710 North Lakeview Avenue | 172 m2, 15 m high
-- [-1529, -1283] no name | 2730 North Ashland Avenue | 722 m2, 16 m high
-- [797, -1079] no name | 2609-2615 North Hampden Court | 662 m2, 12 m high
-- [295, -969] no name | 2530-2534 North Orchard Street | 289 m2, 12 m high
-- [258, -946] on the ground of Saint Clement School (school) | 2514-2524 North Orchard Street | 1445 m2, 16 m high | building=school
-- [-416, -922] on the ground of Jonquil Park (park) | 1027-1029 West Lill Avenue | 237 m2, 12 m high
-- [-2655, -285] no name | 2143 West Lyndale Street | 138 m2, 12 m high
-- [-1758, 555] no name | 1825 North Hermitage Avenue | 94 m2, 13 m high, floors 2
-- [1232, 595] no name | 1754-1760 North Wells Street | 451 m2, 12 m high, floors 1
-- [1490, 892] Chicago History Museum | 1601 North Clark Street | 4985 m2, 16 m high, floors 2 | building=commercial
-- [-1024, 1452] no name | 1359-1361 North Noble Street | 364 m2, 16 m high, floors 3 | building=apartments
-- [-1086, 1455] Pulaski Park Fieldhouse | 1419 West Blackhawk Street | 2490 m2, 13 m high, floors 3 | building=public
-- [595, 1642] no name | 1146 m2, 14 m high, floors 1
-- [1367, 1867] The Oliver on LaSalle | 1140 North LaSalle Drive | 1146 m2, 26 m high, floors 1 | building=apartments
-- [1508, 1884] no name | 1122 North Clark Street | 324 m2, 10 m high, floors 2
-- [1541, 2004] no name | 2311 m2, 19 m high, floors 3 | amenity=parking
-- [-1009, 2005] no name | 1113-1121 North Noble Street | 447 m2, 7 m high | building=terrace
-- [-2587, 2073] no name | 2138 West Thomas Street | 109 m2, 9 m high | building=detached
-- [899, 2074] Lower North Center | 1000-1022 North Sedgwick Street | 1686 m2, 7 m high | amenity=social_facility
-- [545, 2149] on the ground of Park Community Church (place_of_worship) | 1008 North Larrabee Street | 422 m2, 16 m high, floors 1
-- [2013, 2231] 900 North Michigan | 900 North Michigan Avenue | 12509 m2, 244 m high | building=retail
-- [2016, 2267] 900 North Michigan | 900 North Michigan Avenue | 12509 m2, 244 m high | building=retail
-- [1511, 2300] no name | 108 West Delaware Place | 142 m2, 14 m high, floors 1
-- [2033, 2311] Michigan Place | 110 East Delaware Place | 737 m2, 63 m high | building=apartments
-- [1734, 2346] Walton on the Park | 900 North State Street | 2210 m2, 164 m high, floors 3 | building=apartments
-- [-2428, 2363] no name | 935 North Hoyne Avenue | 137 m2, 12 m high | building=apartments
-- [-1711, 2372] no name | 901 North Hermitage Avenue | 177 m2, 12 m high | building=apartments
-- [-1125, 2380] no name | 1425 W Walton 2 | 135 m2, 13 m high
-- [2091, 2448] no name | 124 E Pearson St | 2491 m2, 27 m high, floors 3
-- [-398, 2452] no name | 1107 Chestnut Unit 2W | 333 m2, 12 m high
-- [2110, 2512] on the ground of Jane M. Byrne Plaza (park) | 124 E Pearson St | 2491 m2, 27 m high
-- [1630, 2588] no name | 810 N Clark St | 653 m2, 53 m high, floors 7
-- [-2925, 2681] no name | 2332 W Chicago Ave | 34 m2, 3 m high
+- [1437, 892] Moody Church | 1635 North LaSalle Drive | 4944 m2, 19 m high
+- [-1191, -1763] Saint Alphonsus Roman Catholic Church | 2950 North Southport Avenue | 1903 m2, 24 m high
+- [-3066, 1002] no name | 1621 North Western Avenue | 118 m2, 7 m high, 1985
+- [-2638, 1996] Holy Trinity Orthodox Cathedral | 1121 North Leavitt Street | 390 m2, 15 m high
+- [-1085, 1964] Holy Trinity Catholic Church | 1124 North Noble Street | 1703 m2, 37 m high
+- [-1008, 1558] Saint Stanislaus Kostka Roman Catholic Church | 1355 West Evergreen Avenue | 1488 m2, 31 m high
+- [-2543, -203] Saint Hedwig Roman Catholic Church | 2100-2114 West Webster Avenue | 1630 m2, 31 m high
+- [-1396, -2225] Saint Luke Evangelical Lutheran Church | 1500-1518 West Belmont Avenue | 2239 m2, 25 m high, 1951
+- [-1606, -1354] Saint Bonaventures Roman Catholic Church | 2755 North Marshfield Avenue | 961 m2, 14 m high
+- [-2371, -1749] Galilee Baptist Church | 2958 North Damen Avenue | 815 m2, 8 m high
+- [-1186, -1719] St. Alphonsus Catholic Church | 2934-2938 North Southport Avenue | 2184 m2, 24 m high
+- [-1781, -2772] Cornelia Avenue Baptist Church | 3450 North Paulina Street | 502 m2, 8 m high
+- [-1654, -3621] Cuyler Covenant Church | 3901 North Marshfield Avenue | 278 m2, 13 m high
+- [-964, 1558] no name | 1351-1355 West Evergreen Avenue | 477 m2, 14 m high
+- [591, 2026] Holy Family Lutheran Church | 542 West Hobbie Street | 551 m2, 6 m high
+- [493, 1529] Stranger's Home Church | 617-621 West Evergreen Avenue | 259 m2, 12 m high
+- [763, 849] Saint Michael Roman Catholic Church | 1617-1631 North Cleveland Avenue | 2484 m2, 26 m high
+- [481, -654] Lincoln Park Presbyterian Church | 2400 North Geneva Terrace | 1022 m2, 9 m high
+- [321, -922] Saint Clement Roman Catholic Church | 642 West Deming Place | 912 m2, 28 m high
+- [-529, -914] Seminary Avenue Community Church | 2536 North Seminary Avenue | 322 m2, 16 m high
+- [759, -1246] Second Church of Christ Scientist | 2700 North Pine Grove Avenue | 1638 m2, 14 m high
+- [608, -648] Church of Our Saviour | 526 West Fullerton Parkway | 856 m2, 14 m high
+- [339, -932] no name | 0    ST CLEMENTS RC CHURCH | 91 m2, 9 m high
+- [246, -2255] Our Lady of Mount Carmel Roman Catholic Church | 700 West Belmont Avenue | 1031 m2, 20 m high
+- [-837, -3049] Holy Trinity Lutheran Church | 1218 West Addison Street | 668 m2, 9 m high
+- [-899, -3038] Missio Dei Chicago | 1242 West Addison Street | 697 m2, 13 m high
+- [422, -2546] Broadway United Methodist Church | 3338 North Broadway | 627 m2, 7 m high, 1988
+- [165, -3445] no name | 3752-3754 North Pine Grove Avenue | 1718 m2, 13 m high
+- [336, -531] Saint Paul's United Church of Christ | 2335 North Orchard Street | 780 m2, 18 m high
+- [1025, 2122] no name | 1000 North Orleans Street | 1325 m2, 10 m high
+- [1464, 2091] Annunciation Greek Orthodox Cathedral | 1017 North LaSalle Drive | 539 m2, 19 m high
+- [1085, 1969] Saint Joseph Roman Catholic Church | 1107 North Orleans Street | 1023 m2, 25 m high
+- [1457, 1897] Church of the Ascension | 1133 North LaSalle Drive | 1118 m2, 17 m high
+- [1388, 1893] LaSalle Street Church | 1136 North LaSalle Drive | 401 m2, 21 m high
+- [1320, 618] Hermon Baptist Church | 1754 North Clark Street | 442 m2, 12 m high
+- [839, -991] National Shrine of Saint Francis Xavier Cabrini | 2550 North Lakeview Avenue | 727 m2, 21 m high
+- [-1832, 474] Saint Mary of the Angels | 1850 North Hermitage Avenue | 2404 m2, 42 m high
+- [183, -3065] Lake View Presbyterian Church | 716 West Addison Street | 674 m2, 14 m high
+- [-1810, -2972] Saint Andrew Roman Catholic Church | 3546 North Paulina Street | 1206 m2, 19 m high
 
 ## Style: public building
 
-- [363, -4195] 4100 North Marine | 4100 North Marine Drive | 1426 m2, 59 m high, 1972, floors 3 | building=apartments
-- [-1821, -3895] no name | 4025 North Hermitage Avenue | 132 m2, 10 m high, floors 1
-- [-2698, -3892] no name | 2133 West Cuyler Avenue | 89 m2, 8 m high, 1906, floors 1
-- [259, -3866] no name | 4030 North Marine Drive | 4646 m2, 17 m high, 1922, floors 4 | building=college
-- [837, -3619] Utility Structure | 43 m2, 6 m high
-- [-1859, -3549] no name | 3847 North Hermitage Avenue | 118 m2, 11 m high, floors 2
-- [-445, -3295] no name | 3719 North Kenmore Avenue | 137 m2, 12 m high, 1915, floors 2
-- [-1760, -2704] no name | 3433 North Paulina Street | 95 m2, 9 m high, floors 3
-- [-8, -2475] no name | 42 m2, 3 m high, floors 1
-- [314, -2349] no name | 642-644 West Melrose Street | 285 m2, 11 m high, floors 2 | building=apartments
-- [381, -2345] no name | 617-625 West Melrose Street | 905 m2, 12 m high, floors 3 | building=apartments
-- [189, -2340] no name | 719 West Melrose Street | 151 m2, 13 m high, floors 3 | building=apartments
-- [239, -2340] no name | 703 West Melrose Street | 183 m2, 16 m high, floors 2 | building=apartments
-- [-1783, -2339] no name | 55 m2, 3 m high
-- [-1622, -2100] no name | 1619-1623 West Belmont Avenue | 853 m2, 11 m high, floors 3
-- [-1624, -1964] no name | 1623 West Barry Avenue | 113 m2, 10 m high
-- [19, -1949] no name | 3046 North Halsted Street | 3148 m2, 11 m high | building=retail
-- [-2536, -1915] on the ground of Hamlin Park (park) | 69 m2, 2 m high
-- [-195, -1914] Center for Advanced Care | 900 West Nelson Street | 4937 m2, 21 m high, 2020, floors 5 | building=hospital
-- [-1170, -1835] no name | 3001-3017 North Lincoln Avenue | 1258 m2, 13 m high
-- [-66, -1665] no name | 80 m2, 6 m high, 1957, floors 1
-- [1325, -1663] on the ground of Lincoln (Abraham) Park (park) | 126 m2, 4 m high
-- [1151, -1662] on the ground of Lincoln (Abraham) Park (park) | 2900 North Lake Shore Drive | 4111 m2, 15 m high | building=parking, amenity=parking
-- [416, -1292] Sunrise of Lincoln Park | 2710 North Clark Street | 1218 m2, 16 m high, floors 2 | building=apartments, amenity=social_facility
-- [-1371, -928] Wrightwood Park Fieldhouse | 2534 North Greenview Avenue | 261 m2, 5 m high, floors 1 | building=public
-- [1323, -808] Diversey Yacht Club | 2601 North Cannon Drive | 615 m2, 4 m high | building=boathouse
-- [-278, -486] Sheffield Parking Garage | 2331 North Sheffield Avenue | 2651 m2, 10 m high | building=parking, amenity=parking
-- [-800, -434] St. Mary's Home | 2300 North Racine Avenue | 7256 m2, 15 m high | building=residential, amenity=social_facility
-- [1410, -377] Conservation & Science Building / Zoo Hospital | 804 m2, 5 m high | building=hospital
-- [-298, -333] Student Center | 1011 West Belden Avenue | 4479 m2, 19 m high | building=university
-- [-2879, -250] on the ground of Holstein Park (park) | 43 m2, 4 m high, floors 2
-- [-1757, -78] Kohl's | 2140 North Elston Avenue | 5984 m2, 12 m high, 2005 | building=retail
-- [1193, -55] on the ground of Lincoln (Abraham) Park (park) | 215 m2, 3 m high | amenity=animal_shelter
-- [308, 156] on the ground of Lincoln Park High School (school) | 2021 North Burling Street | 4516 m2, 7 m high | building=school
-- [-1413, 168] no name | 2013-2027 North Elston Avenue | 7022 m2, 17 m high, 1870, floors 2
-- [731, 609] no name | 1758 North Cleveland Avenue | 132 m2, 12 m high
-- [2101, 803] North Avenue Beach House | 2384 m2, 7 m high, floors 2 | building=public
-- [1449, 902] Moody Church | 1635 North LaSalle Drive | 4944 m2, 19 m high, floors 4 | building=church, amenity=place_of_worship, religion=christian
-- [1702, 969] on the ground of Lincoln (Abraham) Park (park) | 1550 North State Parkway | 896 m2, 46 m high, 1929, floors 5 | building=apartments
-- [1552, 1126] no name | 1525 North Clark Street | 2864 m2, 3 m high, 2008
-- [-2261, 1273] on the ground of Wicker Park (park) | 1527-1531 North Wicker Park Avenue | 770 m2, 13 m high, floors 1 | building=apartments
-- [37, 1334] Post Chicago | 853 West Blackhawk Street | 2292 m2, 14 m high, 2007, floors 5
-- [547, 1472] no name | 189 m2, 3 m high, 1964, floors 1
-- [-1058, 1548] Saint Stanislaus Kostka Roman Catholic Church | 1355 West Evergreen Avenue | 1488 m2, 31 m high | building=church, amenity=place_of_worship, denomination=roman_catholic, religion=christian
-- [-1113, 1625] Locker Building | 1300 North Noble Street | 836 m2, 9 m high, 1959, floors 5 | amenity=shower
-- [-1224, 1659] no name | 1257 North Greenview Avenue | 118 m2, 10 m high, floors 4
-- [-1274, 1690] no name | 1248 North Greenview Avenue | 141 m2, 13 m high
-- [-2817, 1756] St. Mary's Hospital Professional Building | 2222 West Division Street | 1515 m2, 13 m high, 1996, floors 3 | building=office
-- [-3014, 1763] on the ground of Roberto Clemente Community Academy (school) | 23 m2, 4 m high, 1973, floors 2 | building=roof
-- [-1224, 1862] no name | 1150 North Cleaver Street | 2309 m2, 18 m high, floors 4 | building=school
-- [531, 1896] Chicago Police Department 18th District | 1160 North Larrabee Street | 2279 m2, 9 m high, 1959, floors 2 | building=public, amenity=police
-- [-2713, 1912] on the ground of Saint Mary of Nazareth Hospital (hospital) | 2233 W Division St | 891 m2, 4 m high
-- [-2721, 1927] on the ground of Saint Mary of Nazareth Hospital (hospital) | 2233 W Division St | 891 m2, 4 m high, floors 1
-- [-1078, 1951] Holy Trinity Catholic Church | 1124 North Noble Street | 1703 m2, 37 m high, floors 4 | building=church, amenity=place_of_worship, denomination=roman_catholic, religion=christian
-- [-1429, 2009] no name | 1111 North Ashland Avenue | 161 m2, 11 m high, 1979, floors 2 | building=apartments
-- [876, 2036] on the ground of Seward Park (park) | North Sedgwick Street | 1944 m2, 12 m high, 2005
-- [1196, 2120] on the ground of Walter Payton College Prep (school) | 1034 North Wells Street | 5030 m2, 19 m high | building=school
-- [-1590, 2208] no name | 44 m2, 3 m high, 1934, floors 4
-- [1802, 2217] no name | 933 North State Street | 665 m2, 10 m high, floors 3
-- [1309, 2231] Solheim Athletic Center | 930 North Wells Street | 4887 m2, 10 m high, floors 2 | building=college
-- [-991, 2243] no name | 1344 West Augusta Boulevard | 628 m2, 17 m high
-- [1261, 2292] no name | 920 N Wells St | 1754 m2, 69 m high, 1948, floors 3
-- [1393, 2339] on the ground of Moody Bible Institute (college) | 215 Locust | 1297 m2, 22 m high
-- [1325, 2340] on the ground of Moody Bible Institute (college) | 215 Locust | 1297 m2, 22 m high, 1990, floors 4
-- [1367, 2450] on the ground of Moody Bible Institute (college) | 215 Locust | 1297 m2, 22 m high
-- [885, 2450] on the ground of Durso Park (park) | 867 N Sedgwick St | 159 m2, 13 m high
-- [1286, 2462] on the ground of Moody Bible Institute (college) | 215 Locust | 1297 m2, 22 m high
-- [-2089, 2511] no name | 842 N Wolcott Ave | 130 m2, 11 m high, floors 1
-- [-999, 2512] on the ground of Eckhart Park (park) | 1340 W Chestnut St | 1250 m2, 15 m high
-- [-1081, 2515] no name | 1402 W Chestnut St 2 | 151 m2, 15 m high
-- [1350, 2529] on the ground of Moody Bible Institute (college) | 215 Locust | 1297 m2, 22 m high, 2006
-- [-145, 2533] no name | 75 m2, 8 m high
-- [2226, 2583] no name | 124 E Pearson St | 2491 m2, 27 m high
-- [1256, 2633] no name | 739 N Wells St | 184 m2, 13 m high
-- [-2768, 2660] no name | 2224 W Chicago Ave | 47 m2, 3 m high, floors 2
-- [-2690, 2686] no name | 2208 W Chicago Ave | 44 m2, 3 m high, floors 2
+- [1209, -776] The Peggy Notebaert Nature Museum | 2430 North Cannon Drive | 3980 m2, 10 m high
+- [1414, -381] Conservation & Science Building / Zoo Hospital | 0    LINCOLN PARK | 804 m2, 5 m high
+- [-344, -347] Student Center | 1011 West Belden Avenue | 4479 m2, 19 m high
+- [-108, -501] John R. Cortelyou Commons | 2324 North Fremont Street | 765 m2, 11 m high
+- [739, -3538] Waveland Clock Tower | 3600 North Recreation Drive | 771 m2, 21 m high
+- [1172, 37] Lincoln Park Cultural Center | 2045 North Lincoln Park West | 669 m2, 10 m high
+- [534, 1866] Chicago Police Department 18th District | 1160 North Larrabee Street | 2279 m2, 9 m high
+- [-1125, 1475] Pulaski Park Fieldhouse | 1419 West Blackhawk Street | 2490 m2, 13 m high
+- [1162, 2015] no name | West Hill Street | 1441 m2, 20 m high
+- [100, 1370] no name | 1460 North Halsted Street | 1731 m2, 22 m high, 2007
+- [343, 144] no name | 2001 North Orchard Street | 2254 m2, 18 m high
+- [-1723, -2258] Lincoln Belmont Branch Library | 1659 West Melrose Street | 1210 m2, 5 m high
+- [-3107, 1714] Chicago Fire Department Engine Company 57 | 1244 North Western Avenue | 627 m2, 6 m high, 1973
+- [-2981, 2324] no name | 2333 West Augusta Boulevard | 384 m2, 12 m high
+- [-2911, -194] Holstein Park Fieldhouse | 2200 North Oakley Avenue | 1047 m2, 12 m high
+- [-1422, 1966] Chicago Fire Department Engine Company 30 | 1125 North Ashland Avenue | 159 m2, 9 m high, 1979
+- [-1068, 2213] no name | 1010 North Noble Street | 1253 m2, 12 m high
+- [-1118, 1930] no name | 1125-1135 North Cleaver Street | 1548 m2, 17 m high
+- [-1195, 1889] no name | 1150 North Cleaver Street | 2309 m2, 18 m high
+- [-1127, 2224] no name | 1420 West Augusta Boulevard | 1595 m2, 8 m high, 1970
+- [-1190, 2214] Peabody School Apartments | 1444 West Augusta Boulevard | 1118 m2, 18 m high, 1979
+- [-2752, 1828] St. Mary's Hospital Professional Building | 2222 West Division Street | 1515 m2, 13 m high, 1996
+- [-991, 1644] Saint Stanislaus Kostka School | 1255 North Noble Street | 2319 m2, 17 m high, 1959
+- [-1180, 1813] no name | 1434 West Division Street | 2088 m2, 20 m high
+- [-1224, 1356] no name | 1424 North Cleaver Street | 2158 m2, 18 m high, 1908
+- [-2219, 1328] Wicker Park Fieldhouse | 1425 North Damen Avenue | 960 m2, 6 m high
+- [-1541, 146] Chicago Actors Studio | 2022-2040 North Elston Avenue | 319 m2, 8 m high, 1870
+- [-1833, -102] no name | 2180-2184 North Elston Avenue | 768 m2, 12 m high, 2005
+- [-1644, -2070] Burley Public School | 0    BURLEY PUBLIC SCHOOL | 246 m2, 4 m high
+- [-1287, -1748] Saint Alphonsus School | 1439 West Wellington Avenue | 1628 m2, 22 m high
+- [-1645, -2014] no name | 1630 West Barry Avenue | 1715 m2, 22 m high
+- [-1389, -912] Wrightwood Park Fieldhouse | 2534 North Greenview Avenue | 261 m2, 5 m high
+- [-2479, -1924] Hamlin Park Fieldhouse | 3035 North Hoyne Avenue | 2257 m2, 8 m high
+- [-1712, -2831] no name | 1650 West Cornelia Avenue | 1955 m2, 23 m high
+- [-1887, -3622] Former Chicago EMS North | 1732 West Byron Street | 206 m2, 9 m high
+- [586, 1780] Chicago Fire Department Engine Company 4 | 548 West Division Street | 731 m2, 12 m high, 1959
+- [426, 1638] no name | 640 West Scott Street | 3048 m2, 10 m high
+- [466, 1568] Stanton Park Natatorium | 618-640 West Scott Street | 1310 m2, 3 m high, 1964
+- [761, 1994] Jenner School | 1119 North Cleveland Avenue | 2978 m2, 19 m high, 2005
+- [139, -371] DePaul University College of Education | 2247 North Halsted Street | 1268 m2, 16 m high, 1994
+- [245, 111] no name | 2021 North Burling Street | 4516 m2, 7 m high
+- [536, -1220] Lincoln Park Carrier Annex | 2649 North Clark Street | 1621 m2, 6 m high
+- [221, -2258] no name | 710 West Belmont Avenue | 448 m2, 8 m high
+- [163, -2261] Mt. Carmel Community Building | 728 West Belmont Avenue | 922 m2, 13 m high
+- [31, -1793] Dental Center | 811 West Wellington Avenue | 451 m2, 4 m high, 1957
+- [-158, -1783] Wellington Counseling & Pediatric Development Center | 901 West Wellington Avenue | 1186 m2, 18 m high, 2020
+- [314, -2259] Merlo Branch Library | 644 West Belmont Avenue | 578 m2, 9 m high
+- [-541, -3250] Chicago Fire Department Engine Company 78 | 1052 West Waveland Avenue | 200 m2, 9 m high, 1915
+- [436, -2397] no name | 3252 North Broadway | 1083 m2, 19 m high
+- [389, -2387] no name | 609-629 West Aldine Avenue | 2502 m2, 15 m high
+- [-71, -2441] North Side Baptist Church | 836 West Aldine Avenue | 620 m2, 4 m high
+- [1338, 2048] no name | 160 West Wendell Street | 926 m2, 19 m high
+- [1736, 2188] no name | 24 West Walton Street | 3465 m2, 20 m high
+- [982, 1925] Seward Park Field House | 375 West Elm Street | 1564 m2, 9 m high
+- [1236, 2193] Solheim Athletic Center | 930 North Wells Street | 4887 m2, 10 m high
+- [1679, 1059] no name | 1531 North Dearborn Parkway | 1069 m2, 22 m high, 1929
+- [1608, 1011] no name | 1544-1558 North Dearborn Parkway | 2017 m2, 21 m high, 2008
+- [1557, 1028] no name | 59 West North Boulevard | 2673 m2, 25 m high
+- [813, 625] Midwest Buddhist Temple | 435-441 West Menomonee Street | 330 m2, 3 m high
+- [1238, -1536] Diversey Range | 141 West Diversey Parkway | 85 m2, 4 m high
+- [-729, -528] Theatre School at DePaul University | 2350 North Racine Avenue | 3299 m2, 27 m high
+- [-214, -449] no name | 900 West Belden Avenue | 686 m2, 2 m high
+- [-1219, 1807] no name | no address | 1313 m2, 13 m high
+- [2142, 723] North Avenue Beach House | no address | 2384 m2, 7 m high
+- [1236, 2035] no name | 1034 North Wells Street | 5030 m2, 19 m high
+- [-2692, 2049] no name | no address | 1126 m2, 9 m high
+- [1018, -1685] St. Joseph Medical Building | 2913 North Commonwealth Avenue | 1535 m2, 21 m high
+- [-42, -1945] Center for Education | 814 West Nelson Street | 1391 m2, 16 m high
+- [-2704, 1920] no name | 2233 W Division St | 891 m2, 4 m high
