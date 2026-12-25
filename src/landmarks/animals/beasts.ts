@@ -132,8 +132,8 @@ const coyote = (): Beast => ({
   },
 });
 
-/** A cat in black tie: white shirt front, white gloves. It belongs to one evening only (landmarks/wedding). */
-const cat = (): Beast => ({
+/** A cat. The first one is in black tie, with a white shirt front and white gloves, and belongs to one evening only (landmarks/wedding); the others live in the alleys: `fur` on top, `low` below and on the paws, `ring` across the back and round the tail. */
+const cat = (fur = 0x2b282b, low = 0xf1eee6, ring = 0): Beast => ({
   tread: 'toes',
   torso: [[-0.200, 0.205, 0, 0], [-0.188, 0.208, 0.031, 0.034, 0.040], [-0.150, 0.213, 0.051, 0.047, 0.062], [-0.060, 0.208, 0.055, 0.049, 0.070], [0.030, 0.203, 0.055, 0.051, 0.072], [0.100, 0.203, 0.052, 0.051, 0.072], [0.138, 0.209, 0.042, 0.046, 0.060], [0.160, 0.214, 0, 0]],
   head: [[0.085, 0.214, 0.049, 0.047, 0.058], [0.140, 0.238, 0.047, 0.046, 0.056], [0.176, 0.266, 0.050, 0.047, 0.050], [0.208, 0.290, 0.058, 0.049, 0.048], [0.240, 0.292, 0.055, 0.044, 0.045], [0.262, 0.283, 0.040, 0.031, 0.034], [0.276, 0.277, 0.028, 0.022, 0.024], [0.283, 0.277, 0, 0]],
@@ -143,8 +143,11 @@ const cat = (): Beast => ({
   eye: [0.2500, 0.3040, 0.0375, 0.0112, 0x6fd06a],
   fore: { p: [[0.095, 0.195, 0.028], [0.082, 0.150, 0.036], [0.070, 0.128, 0.034], [0.084, 0.058, 0.032], [0.090, 0.020, 0.031]], w: [[0.031, 0.018], [0.037, 0.024], [0.022, 0.018], [0.0150, 0.0135], [0.0140, 0.0135]], foot: [0.037, 0.0170, 0.013] },
   hind: { p: [[-0.150, 0.215, 0.026], [-0.115, 0.150, 0.037], [-0.178, 0.075, 0.035], [-0.172, 0.048, 0.034], [-0.158, 0.019, 0.033]], w: [[0.035, 0.018], [0.050, 0.028], [0.023, 0.017], [0.0150, 0.0135], [0.0140, 0.0135]], foot: [0.038, 0.0170, 0.013] },
-  coat: { torso: [(x, _y, _z, _nx, ny) => (x > 0.06 && ny < -0.05 - (0.15 - x) * 3 ? 0xf1eee6 : 0x2b282b), 14], head: [(x, y, z, _nx, ny) => (x > 0.2825 ? 0x6a4a4a : (x < 0.19 && ny < 0.0) || (x > 0.258 && y < 0.288) || ny < -0.45 || (x > 0.24 && Math.abs(z) < 0.006 && y > 0.29) ? 0xf1eee6 : 0x2b282b), 14], ear: 0x2b282b, leg: [(_x, y) => (y < 0.062 ? 0xf1eee6 : 0x2b282b), 14], foot: 0xf1eee6, tail: [0x2b282b, 14] },
+  coat: ring ? {
+    torso: [(_x, _y, _z, _nx, ny) => shade(fur, low, step(-0.35, -0.75, ny)), 17], head: [(x, y, _z, _nx, ny) => (x > 0.2825 ? 0x9a6a62 : (x > 0.258 && y < 0.288) || ny < -0.45 ? low : fur), 14], ear: ring,
+    leg: [(_x, y) => (y < 0.03 ? low : fur), 17], foot: low, tail: [fur, 17],
+  } : { torso: [(x, _y, _z, _nx, ny) => (x > 0.06 && ny < -0.05 - (0.15 - x) * 3 ? low : fur), 14], head: [(x, y, z, _nx, ny) => (x > 0.2825 ? 0x6a4a4a : (x < 0.19 && ny < 0.0) || (x > 0.258 && y < 0.288) || ny < -0.45 || (x > 0.24 && Math.abs(z) < 0.006 && y > 0.29) ? low : fur), 14], ear: fur, leg: [(_x, y) => (y < 0.062 ? low : fur), 14], foot: low, tail: [fur, 14] },
 });
 
 /** Every look of every beast. The order gives each its number. */
-export const BEASTS = { squirrel: [() => look(squirrel(false)), () => look(squirrel(true))], rabbit: [() => look(rabbit())], rat: [() => look(rat())], coyote: [() => look(coyote())], labrador: BREEDS.labrador.map((b) => () => look(b())), shepherd: BREEDS.shepherd.map((b) => () => look(b())), beagle: BREEDS.beagle.map((b) => () => look(b())), terrier: BREEDS.terrier.map((b) => () => look(b())), cat: [() => look(cat())] } satisfies Record<string, (() => Look & { bones: Skeleton })[]>;
+export const BEASTS = { squirrel: [() => look(squirrel(false)), () => look(squirrel(true))], rabbit: [() => look(rabbit())], rat: [() => look(rat())], coyote: [() => look(coyote())], labrador: BREEDS.labrador.map((b) => () => look(b())), shepherd: BREEDS.shepherd.map((b) => () => look(b())), beagle: BREEDS.beagle.map((b) => () => look(b())), terrier: BREEDS.terrier.map((b) => () => look(b())), cat: [() => look(cat()), () => look(cat(0x8a8074, 0xc4baa9, 0x4a443d)), () => look(cat(0xc98645, 0xecd6b2, 0x9c5a26)), () => look(cat(0x262325, 0x2c292b)), () => look(cat(0x77797c, 0xeeebe4))] } satisfies Record<string, (() => Look & { bones: Skeleton })[]>;
