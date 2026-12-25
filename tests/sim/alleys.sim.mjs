@@ -35,7 +35,7 @@ for (let k = 0; k < 12; k++) {
   const drawn = (v) => { const X = (v[0] - c.x0) * 2, Y = v[1] * 2, Z = (v[2] - c.z0) * 2; for (const a of [-1, 0, 1]) for (const b of [-1, 0, 1]) for (const d of [-1, 0, 1]) if (T.has(`${Math.round(X) + a},${Math.round(Y) + b},${Math.round(Z) + d}`)) return true; return false; };
   for (const i of [0, 1]) for (const j of [0, 1]) for (const w of L.near(c.x0 + 64 + i * 128, c.z0 + 64 + j * 128)) if ([w.a, w.b].every((v) => v[0] > c.x0 && v[2] > c.z0 && v[0] < c.x0 + 256 && v[2] < c.z0 + 256)) { spans++; if (![w.a, along(w, 0.5), w.b].every(drawn)) undrawn.push(`${w.a[0].toFixed(0)},${w.a[2].toFixed(0)}`); }
   // Near and far: the index has a part for each.
-  const { far, near, tiny, all } = c.layers; if (!(far > 0 && near > far && tiny > 0 && all > far + near + tiny && G.drawRange.start === far && G.drawRange.count === all - far)) bare.push(`${name} ${far}/${near}/${all}`);
+  const { far, near, tiny, words, all } = c.layers; if (!(far > 0 && near > far && tiny > 0 && all > far + near + tiny + words && G.drawRange.start === far && G.drawRange.count === all - far - (W.lite ? words : 0) /* no letters on a phone */)) bare.push(`${name} ${far}/${near}/${all}`);
 }
 t.ok(seen.length > 8 && !bare.length, `${seen.length} poles stand where the map says${bare.length ? `, not ${bare.join('; ')}` : ''}`); t.ok(!soft.length, `solid${soft.length ? `, except ${soft.join('; ')}` : ''}`);
 t.ok(!doors.length, `before no door${doors.length ? `: ${doors.join('; ')}` : ''}`); t.ok(!stuck.length, `and one walks past${stuck.length ? `, not at ${stuck.join('; ')}` : ''}`);

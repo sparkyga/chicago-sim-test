@@ -8,6 +8,7 @@ import { People } from '../../render/people';
 import { dice } from '../../world/build/look';
 import { P } from '../../world/build/props';
 import { Shape } from '../../world/build/shape';
+import { THINGS } from '../../world/build/street';
 import { C, CURB_H } from '../../world/classes';
 import { inPrism, inRing, type Post, type Prism, type Solids } from '../../world/collision';
 import { STYLE } from '../../world/palette';
@@ -20,7 +21,7 @@ const { min, max, hypot, floor, PI } = Math;
 export const THEN = 1909;
 
 /** Street furniture nobody had. Lamps go too, and gas lamps stand in their place. */
-const MODERN = new Set<number>([P.LAMP, P.SIGNAL, P.STOP, P.BUS, P.DIVVY, P.BIKERACK, P.BIN, P.SHELTER, P.FLAG, P.MAILBOX]);
+const MODERN = new Set<number>([P.LAMP, P.SIGNAL, P.STOP, P.BUS, P.DIVVY, P.BIKERACK, P.BIN, P.SHELTER, P.FLAG, P.MAILBOX, ...Object.values(THINGS)]);
 
 /** Is this house younger than the card? Where the city has no date, its kind says so, and for the others a die that always falls the same way. */
 export function young(style: number, year: number, seed: number): boolean {

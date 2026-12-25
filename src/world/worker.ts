@@ -17,6 +17,7 @@ import { buildCars, buildTrees } from './build/plants';
 import { buildDecks, DeckGrid } from './decks';
 import { BANKS, ROOFS, WANT, grow } from './build/grow';
 import { plantPoles } from './build/alleys';
+import { plantStreet } from './build/street';
 import { flush, land } from './landings';
 
 /** A ring in chunk metres and what to leave out inside it: 1 trees, 2 street furniture, 4 parked cars, 8 buildings, 16 decks, 32 front doors, 64 everything on a wall, 128 the look of railings on bridges, 256 painted lines and slivers of raised ground in a roadway, 512 what is drawn of slivers beside it. The last two only above `y` metres. 1024 makes lawn of bare earth, 2048 posts under canopies, 4096 yards and small plants (`PEN`), 8192 the blanket of snow, in a convex ring. */
@@ -41,6 +42,10 @@ const looksOf = (url: string) => (looks ??= loadPack(url).then((p) => p.a, (e) =
 /** The poles of the alleys of the whole map, read once. */
 let poles: Promise<Pack | null> | null = null;
 const polesFrom = (url: string) => (poles ??= loadPack(url).catch((e) => { console.warn(e); poles = null; return null; }));
+
+/** The same for what stands along the streets by rule. */
+let street: Promise<Pack | null> | null = null;
+const streetFrom = (url: string) => (street ??= loadPack(url).catch((e) => { console.warn(e); street = null; return null; }));
 
 /** Drop trees, furniture and cars where a hand-built place stands. */
 function clear(a: Record<string, any>, rings: Clearing[], size: number) {
@@ -234,7 +239,9 @@ self.onmessage = async (e: MessageEvent<Job>) => {
       if (j.type === 'near') for (const p of book) if (p.made) (j.hung ??= []).push([p.at[0] - j.at[0] + j.size / 2, p.at[1] - j.at[1] + j.size / 2, 0]); // something made by hand is on them, as on those in hung.ts
     }
     if (j.type === 'near') {
-      const W = await polesFrom(j.url.replace(/c\/[^/]*$/, 'alleys.bin')); if (W) plantPoles(a, W, j.at[0] - j.size / 2, j.at[1] - j.size / 2, j.size);
+      const from = (f: string) => j.url.replace(/c\/[^/]*$/, f), x0 = j.at[0] - j.size / 2, z0 = j.at[1] - j.size / 2, [W, T] = await Promise.all([polesFrom(from('alleys.bin')), streetFrom(from('street.bin'))]);
+      if (W) plantPoles(a, W, x0, z0, j.size);
+      if (T) plantStreet(a, T, x0, z0, j.size);
       Object.assign(a, { at: j.at }); // where its middle is in the world, for the shops
       if (j.clear?.length) { clear(a, j.clear, j.size); clearDecks(a, j.clear, j.size); sow(a, j.clear, j.size); }
       if (j.plant?.length) plant(a, j.plant, j.size);
