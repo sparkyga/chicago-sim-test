@@ -15,7 +15,7 @@ gzip, commit 1ae769fc: main script 2.76 MB, 3.66 MB in 86 files until "Start" at
 
 ## Checked on this commit
 
-1ae769fc, with the common branch as it was at 15:52 (9bbdf647 and what followed). Types clean.
+1ae769fc, with the common branch up to 7fb17cda. Types clean.
 
 - Headless, parts coming late: saves 12/12, oldsaves 45/45, fronts 9/9, book 5/5, visit 12/12, free 12/12 (seed 492451); near 8/8.
 - Browser: load 7/7, places 5/5, phone 59/59, exteriors 23/23, late 13/13.
