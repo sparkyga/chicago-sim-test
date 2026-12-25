@@ -59,14 +59,10 @@ No quest starts at or names one of these places.
 
 ## Checks
 
-Before the merge: data 17/17, `book` 5/5, `fronts` 9/9, `houses` 4/4, `visit` 12/12. On the merge with the common branch of 16:10 UTC (56f6d5bc): `tsc` clean, `book` 5/5, `fronts` 9/9, `near` 8/8, `free` 12/12 (seed 17742). SWEEP
+Before the merge: data 17/17, `book` 5/5, `fronts` 9/9, `houses` 4/4, `visit` 12/12. On the merge with the common branch of 16:10 UTC (56f6d5bc): `tsc` clean, `book` 5/5, `fronts` 9/9, `near` 8/8, `free` 12/12 (seed 17742). `near.json` is written again and committed. SWEEP
 No browser suite and not the full set. Looked at in winter at noon and in snow at dusk, not at night and not in summer.
 
 ## Lines for LOG.md
 
 - The Esquire is drawn as it has stood since 2012, without its marquee. How its curved wall divides into glass and brick is a guess.
 - Centennial Hall is a building site at street level, as it has been since the summer of 2026.
-
-## For the end
-
-- `near.json` has to be written again (`NEAR=1 node tests/sim/run.mjs near`); it is not committed here, because every part writes the same file. Until then the changed parts load before the start.
