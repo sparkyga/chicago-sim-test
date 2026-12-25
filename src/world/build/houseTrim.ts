@@ -4,7 +4,7 @@ import { STYLE } from '../palette';
 import { STOOP, inRing } from '../collision';
 import type { HeightGrid } from './ground';
 import { eaveOf, roofParams, roofY } from './roofs';
-import { PORCH, SHOP_H, TRIMS, dice, floors, frontOf, lookOf, paintOf, shopDoors, type Look } from './look';
+import { PORCH, SHOP_H, TRIMS, dice, flight, floors, frontOf, lookOf, paintOf, shopDoors, type Look } from './look';
 import { PARAPET, PLAIN, frontLook, goesOn } from './facades';
 import type { Posts } from './props';
 import type { Shape } from './shape';
@@ -149,30 +149,37 @@ export function houseTrim(a: Pack['a'], size: number, S: Shape, H: HeightGrid, p
       if (k3 === 2 && vf[i] & 4 && !shop && st !== STYLE.GARAGE && st !== STYLE.DECK) for (const u of frontOf(KF, L, lv, shop, true).doors) {
         const X = c + ax + ux * u, Z = c + az + uz * u;
         if (X < 0 || Z < 0 || X > size || Z > size) continue;
-        const high = b0 > 0.4, wood = st === STYLE.FRAME && K.row % 5 < 3, col = st === STYLE.FRAME ? [0x8b7a66, 0x9a9284, 0x6d6f6c][K.row % 3] : K.row % 3 ? 0xa39c8d : 0x8f8a80, cheek = !wood && masonry && K.row % 4 < 2 ? face : col, skin = wood ? BOARDS : cheek === face && st !== STYLE.GREYSTONE ? BRICK : CONCRETE, T = STOOP.tread, w = STOOP.width / 2;
+        const high = b0 > 0.4 && !K.inside, wood = st === STYLE.FRAME && K.row % 5 < 3, col = st === STYLE.FRAME ? [0x8b7a66, 0x9a9284, 0x6d6f6c][K.row % 3] : K.row % 3 ? 0xa39c8d : 0x8f8a80, cheek = !wood && masonry && K.row % 4 < 2 ? face : col, skin = wood ? BOARDS : cheek === face && st !== STYLE.GREYSTONE ? BRICK : CONCRETE, w = STOOP.width / 2;
         // How far out it is to the sidewalk, or to the roadway if there is none.
         let far = 0; for (let d = 0.5; d < 30 && !far; d += 0.25) { const k = kind(X + nx * d, Z + nz * d); if (k >= 1 && k <= 6 || k === 9 || k === 25 || k === 7) far = d; }
         /** Is a point d out of the wall and z beside the door on the sidewalk, in the roadway or in another house? */
         const hits = (d: number, z: number) => { const x = X + nx * d - ux * z, q = Z + nz * d - uz * z, k = kind(x, q); return k >= 1 && k <= 6 || taken(x - c, q - c); };
-        let room = 0; while (room < 7 && ![-w - 0.05, 0, w + 0.05].some((z) => hits(room + 0.25, z))) room += 0.25; // for the steps, over their whole width
+        let room = 0; while (room < 7 && ![-w, 0, w].some((z) => hits(room + 0.1, z))) room += 0.1; // for the steps, over their whole width
         let how: number = plain || !high && (K.porch === PORCH.PIERS || K.porch === PORCH.WIDE || K.porch === PORCH.STACK) || K.porch === PORCH.STACK && busy(b, X, Z, ux, uz, nx, nz, 1.5, 2) ? PORCH.NONE : K.porch, y = g + 0.12, h0 = b0, end = 0;
         if (high) {
-          // The porch only where its floor and the steps before it end before the sidewalk.
-          const deep = how === PORCH.PIERS ? 1.75 : how === PORCH.WIDE ? 1.9 : how === PORCH.STACK ? 1.7 : STOOP.landing, r0 = Math.max(3, Math.round(b0 / 0.19)), ends = how === PORCH.WIDE ? [u - L + 0.12, u - 0.12] : [-1.4, 1.4];
-          if (deep > 1 && (room < deep + (r0 - 1) * T + 0.1 || ends.some((z) => hits(deep, z) || hits(deep / 2, z)))) how = st === STYLE.FRAME ? PORCH.POSTS : PORCH.NONE;
-          const D = how === PORCH.PIERS || how === PORCH.WIDE || how === PORCH.STACK ? deep : room < STOOP.landing + r0 * T ? 0.55 : STOOP.landing, most = Math.floor((room - D) / T + 1e-6) + 1; // a short landing where there is little room
-          if (most < 2) continue; // no room for steps: the house stands right at the roadway, or before another one
+          // The porch only where its floor and the steps before it end before the sidewalk. Steps get steeper and the landing shorter where there is little room, as in `flight`.
+          const deep = how === PORCH.PIERS ? 1.75 : how === PORCH.WIDE ? 1.9 : how === PORCH.STACK ? 1.7 : 0, ends = how === PORCH.WIDE ? [u - L + 0.12, u - 0.12] : [-1.4, 1.4];
+          const plan = (h: number) => { if (deep) for (const [t, rise] of [[STOOP.tread, 0.19], [0.25, 0.2], [0.23, 0.215]]) { const n = Math.max(2, Math.ceil(h / rise - 0.15)); if (deep + (n - 1) * t <= room + 0.02) return { D: deep, T: t, n }; } return flight(h, room); };
+          if (deep && (plan(b0).D < deep || ends.some((z) => hits(deep, z) || hits(deep / 2, z)))) how = st === STYLE.FRAME ? PORCH.POSTS : PORCH.NONE;
+          const wide = how === PORCH.PIERS || how === PORCH.WIDE || how === PORCH.STACK, way = (h: number) => (wide ? plan(h) : flight(h, room));
+          let { D, T, n } = way(b0);
+          if (n < 2) continue; // no room for steps: the house stands right at the roadway, or before another one
           // Down to the ground where the steps end: on a slope that is not where the house stands.
-          let n = Math.min(r0, most);
-          for (let k = 0; k < 2; k++) { const d = D + n * T, fx = X + nx * d, fz = Z + nz * d; if (fx < 0 || fz < 0 || fx > size || fz > size) break; y = Math.min(g + b0 - 0.3, H.at(fx, fz) + 0.12); n = Math.max(2, Math.min(most, Math.round((g + b0 - y) / 0.19))); }
-          h0 = g + b0 - y; end = D + (n - 1) * T;
+          for (let k = 0; k < 2; k++) { const d = D + n * T, fx = X + nx * d, fz = Z + nz * d; if (fx < 0 || fz < 0 || fx > size || fz > size) break; y = Math.min(g + b0 - 0.3, H.at(fx, fz) + 0.12); const q = way(g + b0 - y); if (wide && q.D < D) break; ({ D, T, n } = q); }
+          n = Math.max(2, n); h0 = g + b0 - y; end = D + (n - 1) * T;
           S.at(X, y, Z, ang);
           for (let k = 1; k <= n; k++) { const x = D + (k - 1) * T, h = h0 * (1 - k / n), hp = h0 * (1 - (k - 1) / n); S.quad([x, h - 0.02, w], [x, h - 0.02, -w], [x, hp, -w], [x, hp, w], col); if (k < n) S.quad([x, h, w], [x + T, h, w], [x + T, h, -w], [x, h, -w], col); }
-          for (const o of [1, -1]) { // cheeks beside the steps
-            const z = o * w, Q = [[D, -0.3, z], [end, -0.3, z], [end, h0 / n, z], [D, h0, z]]; if (o < 0) Q.reverse(); S.quad(Q[0], Q[1], Q[2], Q[3], cheek, skin);
-            if (h0 > 0.5) rail([D, h0, o * (w - 0.05)], [end, h0 / n, o * (w - 0.05)], 0.9, wood ? col : iron);
+          // Beside the steps: walls of stone or brick with a block at the foot, as the years before 1935 have them now and then, or else a railing.
+          const stone = !wood && masonry && h0 > 0.7 && dice(K.row, 50) < (st === STYLE.GREYSTONE ? 0.5 : K.era < 1903 ? 0.2 : K.era < 1935 ? 0.3 : 0), low = h0 / n;
+          for (const o of [1, -1]) {
+            const z = o * w, Q = [[D, -0.3, z], [end, -0.3, z], [end, low, z], [D, h0, z]]; if (o < 0) Q.reverse(); S.quad(Q[0], Q[1], Q[2], Q[3], cheek, skin);
+            if (stone) {
+              const i = o * (w - 0.24), up = 0.3, e = end - 0.3, he = low + (h0 - low) * (0.3 / Math.max(0.3, end - D)), cap = st === STYLE.GREYSTONE ? col : tc, A = o > 0 ? [z, i] : [i, z];
+              if (e > D) { S.quad([D, h0 + up, A[0]], [e, he + up, A[0]], [e, he + up, A[1]], [D, h0 + up, A[1]], cap); for (const [q, f] of [[z, o], [i, -o]]) { const R = [[D, h0 - 0.02, q], [e, he - 0.02, q], [e, he + up, q], [D, h0 + up, q]]; if (f < 0) R.reverse(); S.quad(R[0], R[1], R[2], R[3], cheek, skin); } }
+              S.box(end - 0.13, (low + 0.62) / 2 - 0.15, o * (w - 0.15), 0.36, low + 0.92, 0.34, cheek, skin, 'tb'); S.box(end - 0.13, low + 0.66, o * (w - 0.15), 0.44, 0.1, 0.42, cap, 0, 'b');
+            } else if (h0 > 0.5) rail([D, h0, o * (w - 0.05)], [end, low, o * (w - 0.05)], 0.9, wood ? col : iron);
           }
-          steps.push(X + nx * (D - STOOP.landing), Z + nz * (D - STOOP.landing), ang, y, h0, n);
+          steps.push(X, Z, ang, y, h0, n, D, T, STOOP.width, 0);
           // The floor before the door, as wide as the porch over it.
           const zl = how === PORCH.WIDE ? u - L + 0.12 : how === PORCH.PIERS || how === PORCH.STACK ? -1.4 : -w, zr = how === PORCH.WIDE ? u - 0.12 : -zl, floor = (yy: number, t: number, m: number) => { S.quad([0, yy, zr], [D, yy, zr], [D, yy, zl], [0, yy, zl], col, m); S.quad([D, yy - t, zr], [D, yy - t, zl], [D, yy, zl], [D, yy, zr], col); };
           floor(h0, 0.14, how ? BOARDS : wood ? 0 : CONCRETE);
@@ -196,11 +203,12 @@ export function houseTrim(a: Pack['a'], size: number, S: Shape, H: HeightGrid, p
             for (const o of [1, -1]) { S.box(D - 0.09, hi / 2 - 0.15, o * 1.31, 0.17, hi + 0.3, 0.17, tc, 0, 'tb'); posts.push(X + nx * (D - 0.09) - ux * o * 1.31, Z + nz * (D - 0.09) - uz * o * 1.31, 0.14, y, y + 2.6 + h0); side(o * 1.35); }
             for (let k = 1; k < m; k++) { const yy = g - y + z0(k); floor(yy, 0.2, BOARDS); S.quad([0, yy - 0.2, zl], [D, yy - 0.2, zl], [D, yy - 0.2, zr], [0, yy - 0.2, zr], col); rail([D - 0.04, yy, 1.36], [D - 0.04, yy, -1.36], 0.95, wood ? tc : iron); for (const o of [1, -1]) rail([0.02, yy, o * 1.36], [D, yy, o * 1.36], 0.95, wood ? tc : iron); }
             lean(-1.4, 1.4, D, hi, K.row % 2, tc, ROOFS[K.row % 5], iron);
-          } else if (h0 > 0.5) for (const o of [1, -1]) if (o * (K.row % 2 ? 1 : -1) > 0 || h0 > 1.1) side(o * (w - 0.05));
+          } else if (stone && !how) for (const o of [1, -1]) S.box(D / 2, h0 + 0.14, o * (w - 0.12), D, 0.32, 0.24, cheek, skin, 'bk');
+          else if (h0 > 0.5) for (const o of [1, -1]) if (o * (K.row % 2 ? 1 : -1) > 0 || h0 > 1.1) side(o * (w - 0.05));
           if (how === PORCH.POSTS) { for (const o of [1, -1]) S.box(D - 0.08, h0 + 1.36, o * (w - 0.08), 0.13, 2.72, 0.13, tc, 0, 'tb'); lean(-w, w, D, h0 + 2.72, h0 + 3.9 < b0 + fh + 0.7 ? K.row % 2 : 0, tc, ROOFS[K.row % 5], iron); }
         }
         if (!high) { S.at(X, y, Z, ang); if (far > 0.9 || !far) S.box(0.3, 0.06, 0, 0.6, 0.18, 2.1, 0xa39c8d, CONCRETE, 'kb'); }
-        doors.push(X, Z, ang, high ? end + T + 0.5 : 0.9);
+        doors.push(X, Z, ang, high ? end + 0.75 : 0.9);
         // Over the door: its top, seen from the height the rest is counted from.
         const big = st === STYLE.COURTYARD && L > 3 || st >= STYLE.CIVIC && st <= STYLE.TOWER_GLASS, yt = h0 + (big ? 3.15 : 2.86), ww = big ? 1.45 : 0.95;
         if (how === PORCH.HOOD && fh > 2.6) { S.at(X, y, Z, ang); for (const o of [1, -1]) S.quad([0.02, yt - 0.75, o * (ww - 0.08)], [0.85, yt, o * (ww - 0.08)], [0.02, yt, o * (ww - 0.08)], [0.02, yt, o * (ww - 0.08)], tc, 0, true); lean(-ww, ww, 0.95, yt, yt + 1.1 < b0 + fh + 0.7 ? K.row % 2 : 0, tc, ROOFS[K.row % 5], iron); }

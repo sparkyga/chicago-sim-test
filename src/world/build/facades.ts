@@ -216,6 +216,7 @@ export function buildFacades(p: Pack): FacadeGeo {
           const bays = home && ground && !plain && !here && !(roof && hid.length) ? F.bays.filter((q) => (!roof && !on || q.kind !== 4) && q.u - q.w / 2 > lim0 + (lim0 && 0.3) - 0.01 && q.u + q.w / 2 < lim1 - (lim1 < L ? 0.3 : 0) + 0.01) : [], square = bays[0]?.kind === 2, inset = (w: number) => (square ? 0.02 : Math.min(0.85, w * 0.28));
           // No edge where the wall goes on above or ends under a pitched roof. On other sides than the front, 1 says so.
           l2 = on || roof ? (K.mark & ~3) | (kind === 2 ? 0 : 1) : kind === 2 ? K.mark : K.mark & ~3;
+          if (kind === 2 && st < STYLE.MODERN) l2 = K.inside && !shop ? l2 | MARK.AD : l2 & ~MARK.AD; // advertisements are on sides; on a front this says that the steps are inside
           if (st === STYLE.MODERN && kind === 2) l2 = K.told ? l2 | MARK.AD : l2 & ~MARK.AD; // on a front this says that a page has seen it: one colour from end to end
           if (st === STYLE.GARAGE) l2 = a.bnum?.[b] & 255; // no marks, but the number of its house, here and in place of the door
           if (st === STYLE.CHURCH && kind && !plain && !canopy && ground && L > 7 && !on) {

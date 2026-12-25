@@ -10,11 +10,11 @@ export interface Instances { m: Float32Array; c?: Float32Array; n: number; /** T
 export function buildTrees(p: Pack, size: number, H: HeightGrid, posts: Posts, steps: number[], taken = (_x: number, _z: number) => false): Instances {
   /** The first flight of steps that a trunk of radius r stands on or before: which one, and how far to its left or right. */
   const on = (x: number, z: number, r: number): [number, number] | null => {
-    for (let k = 0; k < steps.length; k += 6) {
+    for (let k = 0; k < steps.length; k += STOOP.n) {
       const dx = x - steps[k], dz = z - steps[k + 1];
       if (Math.abs(dx) + Math.abs(dz) > 8) continue;
       const c = Math.cos(steps[k + 2]), s = Math.sin(steps[k + 2]), d = dx * c - dz * s, w = dx * s + dz * c;
-      const foot = STOOP.landing + (steps[k + 5] - 1) * STOOP.tread + 0.7 + r;
+      const foot = steps[k + 6] + (steps[k + 5] - 1) * steps[k + 7] + 0.7 + r;
       if (d > 0 && (d < foot && Math.abs(w) < STOOP.width / 2 + r + 0.1 || d < 5.5 && Math.abs(w) < 0.65 + r)) return [k, w]; // the steps, and the walk that leads to them
     }
     return null;
