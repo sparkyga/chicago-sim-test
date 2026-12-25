@@ -77,7 +77,7 @@ export function seminary(k: Kit) {
   p.frame(0, 0, -h, Q); for (const u of [-7.6, -4.4, -1.2, 2, 5.2, 8.2]) light(S, 0.02, 2.2, u, 1.2, 3.0, { pointed: false, trim: st, tone: 1 }); p.frame();
 }
 
-/** 1754 N Clark Street, a small church of red brick of the 1870s, Hermon Baptist Church from 1904 to 2018 and a dance school since: a gable with a coping of stone behind a front garden with a brick walk, red shingles.
+/** 1754 N Clark Street, a small church of red brick of the 1870s, Hermon Baptist Church from 1904 to 2018. A dance company bought it; who is in it now is not known, so there is no name on it: a gable with a coping of stone behind a front garden with a brick walk, red shingles.
  *  Roof, coping and garden are from the pictures from the air, the pointed windows are a guess after its time. +x is east, +z south. */
 export function hermon(k: Kit) {
   const p = k.at(1321, 617.1, 0, 6.49), S = p.draw, brick = 0x96503f, st = 0xd6cbb4, roof = 0x7c4038, e = 6.4, pk = 11.7, h = 5.8, x0 = -13, x1 = 13.4;
@@ -85,7 +85,7 @@ export function hermon(k: Kit) {
   // The front stands half a metre over the roof.
   p.frame(x1, 0, 0, 0); { const a = h + 0.25, y = e + 0.5, t = pk + 0.75; S.quad([0, y, a], [0, y, -a], [0, t, 0], [0, t, 0], brick, B); S.quad([-0.5, y, -a], [-0.5, y, a], [-0.5, t, 0], [-0.5, t, 0], brick, B); S.box(-0.25, y / 2 - 0.3, 0, 0.5, y + 0.6, a * 2, brick, B, 'tb'); coping(S, a - 0.1, y, t, st, 0, 0.5); for (const s of [1, -1]) { S.box(0.2, y / 2, s * (a - 0.4), 0.4, y + 1, 0.8, brick, B, 'kb'); S.box(0.1, y + 0.6, s * (a - 0.4), 0.9, 0.24, 1.05, st, CUT); } }
   light(S, 0.02, 4.7, 0, 2.7, 4.4, { pointed: true, trim: st, tone: 1 }); for (const s of [1, -1]) { light(S, 0.02, 1.9, s * 3.4, 1.15, 3.6, { pointed: true, trim: st, tone: 1 }); } S.disc(0.05, 10.4, 0, 0.5, 14, st, CUT); S.disc(0.08, 10.4, 0, 0.34, 14, 0x3d4650, M.GLASS); S.box(0.06, 0.4, 0, 0.14, 0.9, h * 2, st, CUT, 'k');
-  p.board(3.8, 0.42, name('GIORDANO DANCE CHICAGO', '#4d463a'), 0.62, 4.02, 0, { on: true, cut: true, px: 100, key: 'hb-name' }); p.frame(); portal(p, { x: x1, w: 1.8, h: 2.5, arch: 'pointed', steps: 0.4, trim: st, door: 0x2f2b28 });
+  p.frame(); portal(p, { x: x1, w: 1.8, h: 2.5, arch: 'pointed', steps: 0.4, trim: st, door: 0x2f2b28 });
   for (const s of [1, -1]) { p.frame(0.4, 0, s * h, s > 0 ? -Q : Q); for (let i = 0; i < 6; i++) { const u = -10 + i * 4; light(S, 0.02, 1.8, u, 1.05, 3.4, { pointed: true, trim: st, tone: 1 }); if (i < 5) { S.box(0.2, 2.6, u + 2, 0.4, 5.8, 0.6, brick, B, 'kb'); S.quad([0.4, 5.5, u + 2.3], [0.4, 5.5, u + 1.7], [0, 6.1, u + 1.7], [0, 6.1, u + 2.3], st, CUT); } } } p.frame();
 }
 
