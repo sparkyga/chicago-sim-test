@@ -82,7 +82,7 @@ function material(uniforms: Record<string, { value: unknown }>) {
       #endif
       if (gone || gm.z > 1.5 && gm.z < 2.5 && least > 0.93) transformed = vec3(0.0, -99999.0, 0.0);`,
     fHead: `uniform sampler2D uFan;\nuniform vec3 uBark[${KINDS}];
-const float AIRY[${KINDS}] = float[](${AIRY.map((v) => v.toFixed(2)).join()});\nuniform float uFest, uFall;\nuniform vec4 uMe;\n${YEAR}\nvarying vec2 vP;\nflat varying float vKind, vTone, aFull, aMuch, vSort;\nflat varying vec3 aLeaf, aBit;\nfloat vFull, vMuch;\nvec3 vLeaf, vBit;\nvarying float vShade, vAway, vThin;\nvarying vec3 vOut;\n${NOISE_GLSL}\n${LEAF_GLSL}`,
+const float AIRY[${KINDS}] = float[](${AIRY.map((v) => v.toFixed(2)).join()});\nuniform float uFest, uFall;\n${YEAR}\nvarying vec2 vP;\nflat varying float vKind, vTone, aFull, aMuch, vSort;\nflat varying vec3 aLeaf, aBit;\nfloat vFull, vMuch;\nvec3 vLeaf, vBit;\nvarying float vShade, vAway, vThin;\nvarying vec3 vOut;\n${NOISE_GLSL}\n${LEAF_GLSL}`,
     color: `${TURNED}
       if (uPatch.z > 0.0) { // what the corners would have left out
         if (vKind > 1.5 && vKind < 2.5 && vFull > 0.93) discard;
@@ -90,11 +90,6 @@ const float AIRY[${KINDS}] = float[](${AIRY.map((v) => v.toFixed(2)).join()});\n
         if (vAway < 55.0)
         #endif
         if (vKind > 0.5 && vKind < 1.5 && vFull < 0.02) discard;
-      }
-      // What stands between the lens and the player thins out to a quarter of its pixels: half a metre round the line from one to the other.
-      if (uMe.w > 0.0) {
-        vec3 to = uMe.xyz - cameraPosition; float far = length(to), t = dot(vWP - cameraPosition, to) / far;
-        if (t < far - 0.4 && fract(52.98 * fract(dot(floor(gl_FragCoord.xy), vec2(0.0671, 0.00584)))) > mix(0.25, 1.01, smoothstep(0.45, 0.95, length(vWP - cameraPosition - to * (max(t, 0.0) / far))))) discard;
       }
       // A lens that is pushed into a crown looks out of a ragged hole in it, not at the inside of its leaves.
       if (vKind > 0.5) { float by = length(cameraPosition - vWP); if (by < 3.9 && by < 2.7 + 1.2 * vnoise3(vWP * 4.0)) discard; }

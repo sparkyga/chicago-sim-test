@@ -1,4 +1,3 @@
-import { G as LEAVES } from './render/leaves';
 import { TRY } from './game/tryout';
 import { type Object3D, Vector3 } from 'three';
 import './ui/style.css';
@@ -61,8 +60,6 @@ async function boot() {
     stage.scene.add(world.root);
     stage.before.push((cam, reach) => { const q = stage.conditions; world.halos.update(Math.min(1, Math.max(q.rain * 0.55, q.snow * 0.7, Math.min(1, 700 / q.visibility)))); world.view(cam, stage.air.yearday, reach, stage.renderer.domElement.height); });
     const game = new Game(world, atlas, live, stage, input, hud, settings, store), player = game.player;
-    // Trees give way to the view of the player from behind (render/grove.ts).
-    stage.before.push((cam) => { const y = player.y + 1.1, d = Math.hypot(cam.position.x - player.x, cam.position.y - y, cam.position.z - player.z); LEAVES.uMe.value.set(player.x, y, player.z, !game.first && d > 0.9 && d < 14 ? 1 : 0); });
     // Hand-built places wait for their programs only where the browser can say when it is done. Asking the others (Firefox) would mean waiting for them.
     // The walls of the houses are begun early everywhere, while the map is still on its way.
     const tells = stage.renderer.getContext().getExtension('KHR_parallel_shader_compile'), warm = (o: Object3D) => stage.renderer.compileAsync(o, stage.camera, stage.scene);
