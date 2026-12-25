@@ -451,7 +451,7 @@ export function lookOf(a: Pack['a'], b: number): Look {
   const rises = !made && !shop && !!risesOf(st, era);
   if (rises) { const n = a.bfl?.[b] ?? 0, H = heightOf(a, b) - 0.8; while (n > 0 && L.b0 > 0.6 && (H - L.b0) / n < 2.75) L.b0 -= 0.15; } // every storey keeps its height
   if (page) bookish(L, page, a, b);
-  if (page?.floors && !L.open && L.unit < 2.62) while (L.b0 > 0.3 && L.unit < 2.62) { L.b0 -= 0.15; storey(L, page.floors, a, b); } // the survey leaves no room for such a high ground floor
+  if (page?.floors && !L.open && L.unit < 2.6) while (L.b0 > 0.3 && L.unit < 2.6) { L.b0 -= 0.15; storey(L, page.floors, a, b); } // the survey leaves no room for such a high ground floor
   L.b0 = Math.min(L.b0, 2.25); // more does not fit into the numbers a wall carries
   // Steps end before the sidewalk. Where there is no room for so many, an old house and one whose height a photo shows have theirs inside, others stand lower. See houseTrim.ts.
   if (!made && !L.open && st >= STYLE.FRAME && st <= STYLE.MODERN && L.b0 > 0.4) {
