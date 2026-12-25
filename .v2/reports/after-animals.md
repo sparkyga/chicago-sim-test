@@ -36,7 +36,7 @@ Picture: `after-animals.jpg` (before, now, in the game, a chase round a trunk).
 
 ## Tests
 
-Headless: `animals` 28, `habits` 9 (new, about 100 s), `gaits` 14 (three new checks), `dogs` 11, `zoo` 3, `farm` 17, `zoogrounds` 15, `wedding` 40, `guests` 8, `recordsback` 11, `thirteen` 53. `farm`, `zoo`, `wedding`, `guests`, `zoogrounds`, `recordsback` and `thirteen` ran before the last two small changes (scratching, no bird in a trunk). Browser: `zoo-budget` 5, `shaders` 3.
+Headless: `animals` 28, `habits` 9 (new, about 100 s), `gaits` 14 (three new checks), `dogs` 11, `zoo` 3, `farm` 17, `zoogrounds` 15, `wedding` 40, `guests` 8, `recordsback` 11, `thirteen` 53. `animals`, `habits`, `gaits`, `dogs`, `zoo`, `farm` and `wedding` ran on the state handed in, merged with the common branch; `guests`, `zoogrounds`, `recordsback` and `thirteen` before the merge and before the last two small changes (scratching, no bird in a trunk). Browser: `zoo-budget` 5, `shaders` 3.
 - Browser `animals` is 11 of 12 here: the gulls may take 1 ms and took 1.0 to 1.2 in three runs, 0.7 in a fourth; the version before took 0.8 twice. The processor time above says there is no difference, but on this machine that is not proven in a browser. Please run it alone on a quiet one.
 - In its first run `animals` was also red on "spotting a goose". Not explained: 28 tries on their own and the next full run were good.
 - Changed in old checks: `dogs` looks on until three trees have been read (it stopped as soon as the other numbers were in); the lowest point of an animal leaves out long hair everywhere, and the ear that is lain on for whoever lies on its side.
