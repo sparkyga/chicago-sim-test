@@ -27,8 +27,8 @@ Strips of chosen moments do not find what nobody thinks of. So random keys, 70 s
 | | Before | Now |
 |---|---|---|
 | Worst jump of a joint in one picture | 136, 119, 118° | 50, 73, 84° |
-| Jumps over 40° | 64 | 12 |
-| Jumps over 14° | 1,189 | 523 |
+| Jumps over 40° | 64 | 11 |
+| Jumps over 14° | 1,189 | 511 |
 
 (Turns of the hips on a wall are left out of the first two rows: they are counted in the frame of the figure, which turns with it.) What was found and mended:
 
@@ -55,9 +55,13 @@ New check in `riding`: on and off three vehicles on four headings and five climb
 
 ## Suites
 
-Green: `steps` 119, `figure` 16, `moves` 8, `made` 32, `bodies` 17, `landings` 6, `company` 9, `people` 5, `walk` 9, `seats` 5, `benches` 14, `rides` 11, `riders` 14, `passersby` 17, `strokes` 11, `street-player` 6, `swing` 20, `guests` 8, `echo` 30, `volley` 27, `crossing` 5, `over-land` 3, `over-wet` 3. Browser: `figures` 6, `gestures` 26, `ride` 21, `walk` 7, `phone` 59.
-- `riding`: 18 of 18 with all vehicles, alone on the machine and after the last merge. Beside other work its time per frame goes over the limit.
-- `passersby` failed once, "they stop for 3 different things", and the old code failed the same way in one run of one. `riders` failed once in three runs, "nobody jumps", one person on a train; the old code passed its one run. I did not find out why.
+On the last state, green: `steps` 121 (two new), `figure` 16, `moves` 8, `made` 32, `bodies` 17, `landings` 6, `company` 9, `people` 5, `walk` 9, `seats` 5, `benches` 14, `rides` 11, `riders` 14, `riding` 18 (one new), `strokes` 11, `street-player` 6, `swing` 20, `guests` 8, `echo` 30, `volley` 27, `crossing` 5, `over-land` 3, `over-wet` 3. Browser: `figures` 6, `gestures` 26, `ride` 21, `walk` 7, `phone` 59. All but `steps`, `figure`, `riding`, `over-land` and the browser ran before the very last change (arms in a jump, 9° farther out).
+
+Red once and green when repeated, all with places or people drawn by lot, none of them in code of this branch:
+- `free`: "nobody climbs in with the animals", the polar bears from 1374.4, -434.0 on foot. Green twice since. **Somebody who owns the zoo's fences should look at that place**: the suite tries others each time.
+- `over-land`: a bus at -330, -3837 stayed out at 50 m, beside other heavy work.
+- `passersby`: "they stop for 3 different things" (the old code does that, too) and "nobody runs into anybody ... wait + walks".
+- `riders`: "nobody jumps". It is the place of one person on a train that jumps by 3.3 m, not a pose.
 
 ## Weak
 
