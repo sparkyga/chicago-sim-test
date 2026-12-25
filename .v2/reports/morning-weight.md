@@ -2,7 +2,7 @@
 
 Branch `claude/v2-morning-weight`.
 
-**The goal was missed.** Under 2.5 MB compressed at the start was asked for. The main script alone is now @MAIN@ MB, and with what the first place needs it is 3.5 to 3.8 MB.
+**The goal was missed.** Under 2.5 MB compressed at the start was asked for. The main script alone is now 2.78 MB, and with what the first place needs it is 3.5 to 3.8 MB.
 
 ## Numbers
 
@@ -10,13 +10,13 @@ gzip, the build as it goes online. "To read" is what the browser has to unpack a
 
 | | before | now |
 | --- | --- | --- |
-| Main script | 4.86 MB, 13.9 MB to read | @MAIN@ MB, @RAW@ MB to read |
-| Worker of the map (two to four of them run) | 0.31 MB, 2.0 MB to read | 0.09 MB, 0.21 MB to read |
+| Main script | 4.86 MB, 13.9 MB to read | 2.78 MB, 7.1 MB to read |
+| Worker of the map (two to four of them run) | 0.31 MB, 2.0 MB to read | 0.09 MB, 0.22 MB to read |
 | All scripts until "Start", beach | 5.18 MB, 16.0 to read | 3.54 MB, 9.7 to read |
 | The same at Clark and Belmont | 5.18 MB | 3.83 MB, 11.0 to read |
 | The same at Milwaukee and Damen | 5.18 MB | 3.63 MB, 10.4 to read |
 
-About 75 small files come before the start instead of 4. Seconds on a real phone were not measured, there is none here. The main script hardly grows any more when houses are added.
+The three totals until "Start" were taken at 14:16, before records, faults, stoops and gestures came in; the main script and the worker at 14:50. About 75 small files come before the start instead of 4. Seconds on a real phone were not measured, there is none here. The main script hardly grows any more when houses are added.
 
 What lay in the script: hoods 1.66 MB, exteriors 0.67, the book 0.26 (and again in the worker), trains 0.21, courts 0.20, three.js 0.19, lawn 0.17, wrigley and zoo 0.15 each, fishing 0.11, some thirty more with 0.02 to 0.08.
 
@@ -32,12 +32,12 @@ What lay in the script: hoods 1.66 MB, exteriors 0.67, the book 0.26 (and again 
 
 ## Checked
 
-- 715 blocks of the map out of the worker: the same to the byte as without this change.
-- 3,762 places made by hand, built in both versions: the same corners, walls and floors, but for the three groups named below.
+- 715 blocks of the map out of the worker: the same to the byte as without this change, but for the one with the corner house at 1801 N Lincoln Park West, whose walls stay flat now. Taken before the last three merges (gestures, racine, stoops).
+- 3,762 places made by hand, built in both versions before anything of the morning was merged: the same corners, walls and floors, but for the three groups named below.
 - New suite `near`: parts come in random order, every block hears the same as if all had been there.
 - 14 pictures of the built game against the common branch: only leaves in the wind and the light under them differ, as between two runs of one version.
-- `SIM_LATE=1` runs any headless suite with parts that come late. Results: @SUITES@
-- Browser: @BROWSER@
+- `SIM_LATE=1` runs any headless suite with parts that come late. Results on commit 36df5fe9: saves 12/12, oldsaves 45/45, fronts 9/9, book 5/5, visit 12/12, free 12/12; near 8/8.
+- Browser, same commit, working server: load 7/7, places 5/5, phone 59/59, exteriors 23/23. The built game, earlier in the day: phone 59/59, start 15/15, continue 9/9, links 11/11.
 - Every file failing once, one hood failing twice, files 1.5 s late, jumps, a link, an old position: the game starts and lands.
 - Not tested: Safari and Firefox. Some browsers remember that a file did not come; there is a way round it (another address), which was only tried in Chromium.
 
