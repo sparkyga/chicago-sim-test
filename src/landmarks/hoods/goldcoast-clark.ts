@@ -25,17 +25,17 @@ export function clark1165(k: Kit) {
   }
 }
 
-/** 1201, The Clark: a white line over the third floor, lighter blocks strewn between the rows of windows above it, white frames round some windows below it, balconies toward Clark Street. */
+/** 1201: a pale line over the fourth floor, lighter blocks strewn between the rows of windows above it, four floors of balconies toward Clark Street. */
 export function clark1201(k: Kit) {
-  const fh = TOP / 9;
+  const fh = TOP / 8;
   for (const [j, w] of ([[1552.48, 1746.49, 1553.01, 1774.53], [1553.01, 1774.53, 1596.61, 1773.66]] as Wall[]).entries()) {
-    const p = k.wall(...w), S = p.draw, l = Math.hypot(w[2] - w[0], w[3] - w[1]), L = l / 2, base = fh * 3; p.frame(0.06);
+    const p = k.wall(...w), S = p.draw, l = Math.hypot(w[2] - w[0], w[3] - w[1]), L = l / 2, base = fh * 4; p.frame(0.06);
     S.box(0.09, base + 0.05, 0, 0.18, 0.2, l + 0.1, 0xe8e9e8, 0, ''); S.box(0.09, 4.4, 0, 0.18, 0.18, l + 0.1, 0xe8e9e8, 0, '');
-    for (let f = 3; f <= 9; f++) for (let i = 0; i < Math.round(l / 1.5); i++) { const q = rnd(f * 41 + i * 7 + j * 131); if (q > 0.46) continue; const z = -L + 0.8 + ((l - 1.6) * (i + 0.5)) / Math.round(l / 1.5), h = 0.26, y = f * fh - 0.42 + (i % 2 ? h + 0.02 : 0); if (y + h > TOP - 0.1 || y < base + 0.2) continue; sheet(S, z - 0.72, z + 0.72, y, y + h, q < 0.16 ? 0xd3d6d8 : q < 0.32 ? 0xa3a7ab : 0x565a60, 0, 0.012); }
+    for (let f = 4; f <= 8; f++) for (let i = 0; i < Math.round(l / 1.5); i++) { const q = rnd(f * 41 + i * 7 + j * 131); if (q > 0.46) continue; const z = -L + 0.8 + ((l - 1.6) * (i + 0.5)) / Math.round(l / 1.5), h = 0.26, y = f * fh - 0.42 + (i % 2 ? h + 0.02 : 0); if (y + h > TOP - 0.1 || y < base + 0.2) continue; sheet(S, z - 0.72, z + 0.72, y, y + h, q < 0.16 ? 0xd3d6d8 : q < 0.32 ? 0xa3a7ab : 0x565a60, 0, 0.012); }
     if (j) { p.frame(); continue; }
     // Balconies: a slab as long as the bay, a rail of dark glass, white piers between them.
     const n = 3, a = -L + 0.5, b = L - 0.5, u = (b - a) / n;
-    for (let f = 3; f < 9; f++) for (let i = 0; i < n; i++) { const z = a + u * (i + 0.5), y = f * fh + 0.12; S.box(0.62, y, z, 1.24, 0.2, u, 0xd9dbdb, M.CONCRETE, 'k'); sheet(S, z - u / 2 + 0.1, z + u / 2 - 0.1, y + 0.1, y + 1.1, 0x4d5c64, M.GLASS, 1.2); S.box(1.2, y + 1.12, z, 0.05, 0.06, u - 0.1, 0x2b2e31, 0, 'k'); }
+    for (let f = 4; f < 8; f++) for (let i = 0; i < n; i++) { const z = a + u * (i + 0.5), y = f * fh + 0.12; S.box(0.62, y, z, 1.24, 0.2, u, 0xd9dbdb, M.CONCRETE, 'k'); sheet(S, z - u / 2 + 0.1, z + u / 2 - 0.1, y + 0.1, y + 1.1, 0x4d5c64, M.GLASS, 1.2); S.box(1.2, y + 1.12, z, 0.05, 0.06, u - 0.1, 0x2b2e31, 0, 'k'); }
     for (let i = 0; i <= n; i++) S.box(0.62, (base + TOP) / 2, a + u * i, 1.24, TOP - base, 0.26, 0xd9dbdb, M.CONCRETE, 'k');
     p.frame();
   }
