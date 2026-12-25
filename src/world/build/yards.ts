@@ -80,8 +80,9 @@ export function buildYards(p: Pack, plan: Uint8Array | null, size: number, L: La
   const trunk = (x: number, z: number, r: number) => { for (let j = Math.floor((z - r) / 4); j <= Math.floor((z + r) / 4); j++) for (let i = Math.floor((x - r) / 4); i <= Math.floor((x + r) / 4); i++) { const c = trunks.get(j * 64 + i); if (c) for (let k = 0; k < c.length; k += 2) if ((c[k] - x) ** 2 + (c[k + 1] - z) ** 2 < r * r) return true; } return false; };
 
   /** Every flight of steps: where the door is, which way it looks, how far the steps reach, how high its landing is. Then the doors that lie level with the ground. */
-  const ways = Array.from({ length: steps.length / 6 }, (_, k) => [steps[k * 6], steps[k * 6 + 1], Math.cos(steps[k * 6 + 2]), Math.sin(steps[k * 6 + 2]), STOOP.landing + (steps[k * 6 + 5] - 1) * STOOP.tread, steps[k * 6 + 3] + steps[k * 6 + 4]]);
-  for (let k = 0; k < exits.length; k += 4) if (exits[k + 3] < 1) ways.push([exits[k], exits[k + 1], Math.cos(exits[k + 2]), Math.sin(exits[k + 2]), 0.3, 0]);
+  const ways: number[][] = [];
+  for (let k = 0; k < steps.length; k += STOOP.n) { const [x, z, w, y, h, n, D, T, W, turn] = steps.slice(k, k + STOOP.n), c = Math.cos(w), e = Math.sin(w), foot = D + (n - 1) * T; if (!turn) ways.push([x, z, c, e, foot, y + h]); else ways.push([x + c * (foot + 0.55) - e * turn * W * 0.5, z - e * (foot + 0.55) - c * turn * W * 0.5, turn * e, -turn * c, 0.3, 0]); } // along the wall one steps off at its foot, and turns to the street
+  for (let k = 0; k < exits.length; k += 4) if (exits[k + 3] > 0 && exits[k + 3] < 1) ways.push([exits[k], exits[k + 1], Math.cos(exits[k + 2]), Math.sin(exits[k + 2]), 0.3, 0]);
   const nearWays = new Map<number, number[][]>();
   for (const w of ways) for (let j = Math.floor((w[1] - 8) / 8); j <= Math.floor((w[1] + 8) / 8); j++) for (let i = Math.floor((w[0] - 8) / 8); i <= Math.floor((w[0] + 8) / 8); i++) { const k = j * 64 + i, c = nearWays.get(k); if (c) c.push(w); else nearWays.set(k, [w]); }
 
@@ -112,7 +113,8 @@ export function buildYards(p: Pack, plan: Uint8Array | null, size: number, L: La
       for (let k = s; k < e; k++) { const [x, z] = V(k), d = (x - ox) * nx + (z - oz) * nz, t = -(x - ox) * nz + (z - oz) * nx; if (d > -4) { t0 = Math.min(t0, t); t1 = Math.max(t1, t); } }
       // Up to half of the gap to the neighbor's house, or to a walk or an alley beside it.
       for (const w of [-1, 1]) { let g = 0.3; const edge = w < 0 ? t0 : t1; while (g < 5 && SOFT.has(q(0.9, edge + w * g)) && at(ox - nx * 1.2 - nz * (edge + w * g), oz - nz * 1.2 + nx * (edge + w * g)) !== C.BUILDING) g += 0.25; const next = q(0.9, edge + w * g), room = g >= 5 ? 1.6 : next === C.BUILDING || at(ox - nx * 1.2 - nz * (edge + w * g), oz - nz * 1.2 + nx * (edge + w * g)) === C.BUILDING ? (g - 0.25) / 2 : g - 0.5; if (w < 0) t0 -= Math.max(0, room); else t1 += Math.max(0, room); }
-      let depth = 0; while (depth < far && SOFT.has(q(depth + 0.5, 0))) depth += 0.25;
+      let depth = 0; if (far > 30) while (depth < 2.5 && q(depth + 0.5, 0) === C.BUILDING) depth += 0.25; // a closed back porch, see houseTrim.ts
+      while (depth < far && SOFT.has(q(depth + 0.5, 0))) depth += 0.25;
       return { x: ox, z: oz, a: Math.atan2(-nz, nx), nx, nz, t0, t1, depth: depth + 0.25, rnd, care, style: st, seed };
     };
     if (big) { for (let i = s; i < e; i++) if ((vf[i] & 3) > 1) { const [ax, az] = V(i), [bx, bz] = V(i + 1); if (Math.hypot(bx - ax, bz - az) > 4) { const l = lot(i, 12); if (l && l.depth > 1.4) largeFront(l, Math.hypot(bx - ax, bz - az)); } } continue; }

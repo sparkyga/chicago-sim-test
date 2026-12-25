@@ -185,7 +185,7 @@ export class Walkers {
     for (const c of this.world.chunks.values()) {
       if (x < c.x0 - FAR || x > c.x0 + 256 + FAR || z < c.z0 - FAR || z > c.z0 + 256 + FAR) continue;
       const D = c.doors, a = c.raw, k = 256 / 65535;
-      for (let i = 0; i < D.length; i += 4) { const X = c.x0 + D[i], Z = c.z0 + D[i + 1]; if (Math.hypot(X - x, Z - z) < FAR) this.doors.push({ x: X, z: Z, ox: Math.cos(D[i + 2]), oz: -Math.sin(D[i + 2]), out: D[i + 3] }); }
+      for (let i = 0; i < D.length; i += 4) { const X = c.x0 + D[i], Z = c.z0 + D[i + 1]; if (D[i + 3] && Math.hypot(X - x, Z - z) < FAR) this.doors.push({ x: X, z: Z, ox: Math.cos(D[i + 2]), oz: -Math.sin(D[i + 2]), out: D[i + 3] }); }
       if (a.px) for (let i = 0; i < a.px.length; i++) {
         if (a.pt[i] !== PROP.BENCH) continue;
         const X = c.x0 + a.px[i] * k, Z = c.z0 + a.py[i] * k, g = (a.pa[i] / 256) * Math.PI * 2, cs = Math.cos(g), sn = Math.sin(g);
