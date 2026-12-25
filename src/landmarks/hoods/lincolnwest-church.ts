@@ -95,6 +95,11 @@ function school(k: Kit) {
     if (door !== null) { doorway(S, 0.12, door, 2.5, 2.7, { trim: 0xd5cbb4, wood: 0x5a4633, round: true, rings: 3, deep: 0.5, leaves: 2 }); S.box(0.9, 0.03, door, 1.7, 0.2, 4, 0xcfc7b4, CUT, 'kb'); }
   };
   wall([-72.5, -5.8], [-43.7, -6.2], (S, l, p) => base(S, l, p, l / 2 - 5.2, null)); wall([-73.6, -23.4], [-72.5, -5.8], (S, l, p) => base(S, l, p, null, 2.4)); wall([-73.2, -32.5], [-72.8, -23.4], (S, l, p) => base(S, l, p, null, null));
+  // The wing on Fremont Street got a storey more, opened in April 2025: its roof is new in the photo from the air of that spring. No picture of the walls was found, they are drawn like the floor below them.
+  const R: XZ[] = [[-74.2, -33.4], [-73.02, -5.62], [-60.2, -5.85], [-60.2, -33.4]], br = 0xc7ad7c, v0 = 9.7, top = 19.3; R.forEach((a, i) => { const b = R[(i + 1) % 4]; wall(a, b, (S, l) => {
+    S.quad([0, v0, l / 2], [0, v0, -l / 2], [0, top, -l / 2], [0, top, l / 2], br, M.BRICK); S.quad([-0.3, top - 0.9, -l / 2], [-0.3, top - 0.9, l / 2], [-0.3, top, l / 2], [-0.3, top, -l / 2], br, M.BRICK); S.box(0.1, v0, 0, 0.24, 0.24, l + 0.2, lime, CUT); S.box(0.24, 15.15, 0, 0.52, 1.0, l + 0.5, lime, CUT); S.box(-0.05, top, 0, 0.6, 0.2, l + 0.4, lime, CUT);
+    const n = Math.max(1, Math.round(l / 5.6)); for (let j = 0; j < n; j++) for (const [y, h] of [[10.5, 3.1], [16.3, 1.9]]) win(S, 0.02, y, -l / 2 + (l * (j + 0.5)) / n, 3.9, h, { cols: 5, rows: 2, bar: 0.12, frame: 0x3a332d, trim: lime, lit: (i + j + Math.round(y)) % 3 === 0 }); }); });
+  const q = k.at(-67, -19.5, 0, 5.7), r = R.map(([x, z]): XZ => [x + 67, z + 19.5]); flat(q.draw, r, top - 0.7, 0xe3e2dc, CUT); q.block(r, 5, top - 0.7);
 }
 
 /** Saint Teresa of Avila, 1960s: an upright box of pale concrete, open toward Armitage, with small square lights in its side and an iron cross on top; behind it the low church

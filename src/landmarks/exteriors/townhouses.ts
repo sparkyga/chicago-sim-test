@@ -3,6 +3,7 @@ import type { Shape } from '../../world/build/shape';
 import { curtain, each, mine, win, type Win } from './facade';
 import { box, write, type Draw, type Kit, type Place } from './kit';
 import { flat, type XZ } from './roofs';
+import { goodsOf, inside, type Inside } from '../hoods/northcenter-shops';
 
 /** Parts for whole houses: a body from the mapped outline, fronts with openings in them, rails, steps, lettering, bunting. In the frame of a wall +x points out of
  *  it and z runs to the reader's left. The shell of a group is seen from both sides, so no face needs to be drawn twice. */
@@ -75,11 +76,11 @@ export function edgeOf(p: Place, q: XZ[], i = 0) { const r = mine(p, q), a = r[i
 /** Stone steps up to a door, from the street wall outwards. */
 export function stoop(p: Place, S: Shape, z: number, w: number, y: number, color = LIME, x = 0) { const n = Math.round(y / 0.18); for (let i = 0; i < n; i++) { const h = y - (i * y) / n; S.box(x + 0.3 + i * 0.28 + (i ? 0.16 : 0), h / 2 - 0.2, z, i ? 0.28 : 0.6, h + 0.4, w, color, CUT, 'kb'); } p.bump(x, x + 0.6, z - w / 2, z + w / 2, -0.5, y); }
 /** A shop between z0 and z1 of a front, up to `top`: panel, glass in slim bars, a door, a name board, an awning if it has a cloth. */
-export interface Shop { z: [number, number]; name?: string; fg?: string; bg?: string; frame?: number; cloth?: number | [number, number]; door?: number; top?: number; font?: string; seed?: number }
+export interface Shop { z: [number, number]; name?: string; fg?: string; bg?: string; frame?: number; cloth?: number | [number, number]; door?: number; top?: number; font?: string; seed?: number; /** Paint the shop behind the glass: what is there, or `true` for what the sign says. */ goods?: Inside | true }
 export function shop(p: Place, S: Shape, o: Shop) {
   const { z: [a, b], name, fg = '#f4ecd8', bg = '#24282a', frame = DARK, cloth, top = 3.9, seed = 1 } = o, w = b - a, m = (a + b) / 2, door = o.door ?? a + 0.85, L = 0.55, H = top - 0.95;
   S.quad([0.02, -0.6, b], [0.02, -0.6, a], [0.02, top, a], [0.02, top, b], frame);
-  const pane = (u: number, v: number) => { if (v - u < 0.5) return; const n = Math.max(1, Math.round((v - u) / 1.35)); curtain(S, 0.05, L, H, u, v, n, 1, { glass: 0x20272a, bar: frame, lit: 0.95, seed }); for (let i = 0; i < n * 2; i++) { const e = u + ((v - u) * (i + 0.5)) / (n * 2), h = 0.22 + rnd(seed * 7 + i) * 0.5; S.quad([0.075, L + 0.06, e + 0.2], [0.075, L + 0.06, e - 0.2], [0.075, L + h, e - 0.2], [0.075, L + h, e + 0.2], [0xb9674a, 0xd8c39a, 0x4f7d86, 0x8a9a5b, 0xc79a3e][Math.floor(rnd(seed * 3 + i * 5) * 5)]); } };
+  const pane = (u: number, v: number) => { if (v - u < 0.5) return; const n = Math.max(1, Math.round((v - u) / 1.35)); curtain(S, 0.05, L, H, u, v, n, 1, { glass: 0x20272a, bar: frame, lit: 0.95, seed }); if (o.goods) { inside(p, o.goods === true ? goodsOf(name, seed) : o.goods, 0.06, L, H, u, v, Math.abs(Math.round(seed)) % 3); return; } for (let i = 0; i < n * 2; i++) { const e = u + ((v - u) * (i + 0.5)) / (n * 2), h = 0.22 + rnd(seed * 7 + i) * 0.5; S.quad([0.075, L + 0.06, e + 0.2], [0.075, L + 0.06, e - 0.2], [0.075, L + h, e - 0.2], [0.075, L + h, e + 0.2], [0xb9674a, 0xd8c39a, 0x4f7d86, 0x8a9a5b, 0xc79a3e][Math.floor(rnd(seed * 3 + i * 5) * 5)]); } };
   pane(a + 0.18, door - 0.62); pane(door + 0.62, b - 0.18); win(S, 0.03, 0.04, door, 0.98, H - 0.1, { cols: 1, rows: 1, frame, sill: false, lit: true });
   if (name) { S.box(0.12, top - 0.42, m, 0.26, 0.74, w, parseInt(bg.slice(1), 16), 0, 'k'); words(p, name, 0.265, top - 0.42, m, Math.min(w - 0.4, name.length * 0.42 + 0.9), 0.56, fg, bg, { font: o.font }); }
   if (cloth !== undefined) { const [c, e] = Array.isArray(cloth) ? cloth : [cloth, cloth], n = c === e ? 1 : Math.max(4, Math.round(w / 0.5)), T = p.thin, y = top - 0.85; for (let i = 0; i < n; i++) { const u = a + (w * i) / n, v = a + (w * (i + 1)) / n, k = i % 2 ? e : c; T.quad([0.1, y + 0.05, v], [1.25, y - 0.62, v], [1.25, y - 0.62, u], [0.1, y + 0.05, u], k, M.FABRIC); T.quad([1.25, y - 0.86, v], [1.25, y - 0.86, u], [1.25, y - 0.62, u], [1.25, y - 0.62, v], k, M.FABRIC); } for (const e2 of [a, b]) { T.quad([0.1, y + 0.05, e2], [0.1, y - 0.62, e2], [1.25, y - 0.62, e2], [1.25, y - 0.62, e2], c, M.FABRIC); T.quad([0.1, y - 0.62, e2], [0.1, y - 0.86, e2], [1.25, y - 0.86, e2], [1.25, y - 0.62, e2], c, M.FABRIC); } }

@@ -19,11 +19,16 @@ const ON: Plan = {
   hip: { a: 0.12, b: 0.92, via: [[0.0, 1.2, 0.5], [-0.05, 1.5, 0.2]] }, near: { a: 0, b: 0.3, via: [[0.06, 0.42, 0.5]] }, far: { a: 0.24, b: 0.94, via: [[-0.2, 0.62, 0.52], [-0.52, 1.32, 0.3], [-0.42, 1.42, -0.16], [-0.05, 0.92, -0.42]] },
   hold: { a: 0.02, b: 0.4, via: [[0.4, 1.3, 0.3]] }, reach: { a: 0.3, b: 0.95 }, lift: { a: 0.55, b: 0.96 }, bow: [[0.25, 0.3, 0.12, 0.7], [0.6, 0.42, 0.05, 0.3], [1, 0, 0, 0]],
 };
+/** Without the stirrup: a spring from both feet, and the leg goes over on the way. */
+const SPRING: Plan = {
+  ...ON, time: 0.62, hip: { a: 0.1, b: 0.94, via: [[-0.04, 0.86, 0.6], [-0.06, 1.38, 0.42], [-0.06, 1.5, 0.12]] }, near: { a: 0.2, b: 0.94, via: [[-0.08, 0.5, 0.56], [-0.04, 0.8, 0.48]] },
+  far: { a: 0.22, b: 0.92, via: [[-0.26, 0.6, 0.5], [-0.5, 1.3, 0.2], [-0.32, 1.3, -0.24]] }, bow: [[0.18, 0.4, 0.1, 0.6], [0.6, 0.34, 0.05, 0.25], [1, 0, 0, 0]],
+};
 const LEAP: Plan = { time: 0.46, beside: [0, 0, 0], hip: { a: 0, b: 1, via: [[-0.03, 1.66, 0]] }, near: { a: 0.02, b: 0.96, via: [[0.02, 1.0, 0.42]] }, far: { a: 0.02, b: 0.96, via: [[0.02, 1.0, -0.42]] }, hold: { a: 0.1, b: 0.85 }, reach: { a: 0.1, b: 0.85 }, bow: [[0.3, 0.12, 0, 0], [1, 0, 0, 0]] };
 
 /** A back that is never still: the hips go with it, the trunk above them stays quiet, the hands go with the neck. */
 export class Goat extends Craft {
-  plan = ON; hop = LEAP; gaze = -0.2; brow = [0.14, 0.19] as const; half: [number, number] = [0.75, 0.3];
+  plan = ON; also = [SPRING]; hop = LEAP; gaze = -0.2; brow = [0.14, 0.19] as const; half: [number, number] = [0.75, 0.3];
   private readonly saddle = new THREE.Vector3(-0.05, 1.16, 0); private readonly irons = [new THREE.Vector3(), new THREE.Vector3()]; private readonly reins = [new THREE.Vector3(), new THREE.Vector3()];
   private readonly seat = new Spring(); private readonly fore = new Spring(); private readonly side = new Spring(); private readonly calm = new Spring(); private tip = 0; private high = 1.16; private readonly at: V3 = [0, 0, 0];
   reset(_f: Feel) { for (const s of [this.fore, this.side]) s.set(0); this.seat.set(1.16); this.calm.set(1.16); }

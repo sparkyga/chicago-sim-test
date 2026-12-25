@@ -1,4 +1,5 @@
-import { sitDown, standUp } from '../anim/made';
+import { sitDownAs, standUpAs } from '../anim/made';
+import { Rest as Life } from '../anim/rest';
 import type { Pose } from '../anim/solve';
 import { audio } from '../core/audio';
 import { solid } from '../game/art';
@@ -101,7 +102,7 @@ export function benches(g: Game) {
     if (!path) return;
     const floor = (x: number, z: number) => W.floor(x, z, b.y + 0.55).y, ground = (floor(...at(b, FRONT + 0.1, w - 0.1)) + floor(...at(b, FRONT + 0.1, w + 0.1))) / 2;
     // Where the ground falls away in front of it, the feet hang.
-    const h = Math.round(min(0.6, max(0.36, b.y + SEAT - ground)) * 50) / 50, sole = b.y + SEAT - h, down = sitDown(h), up = standUp(h);
+    const h = Math.round(min(0.6, max(0.36, b.y + SEAT - ground)) * 50) / 50, sole = b.y + SEAT - h, down = sitDownAs(Math.floor(Math.random() * 3), h), up = standUpAs(Math.floor(Math.random() * 2), h);
     // How one sits, seen from the place where one has stood: the hips are 36 cm behind it, the feet have not moved.
     const back = (v: [number, number, number]): [number, number, number] => [v[0] - 0.36, v[1], v[2]], s = seated(h, 0.05, 0.47), rest: Pose = { ...s, hip: back(s.hip), hands: [back(s.hands[0]), back(s.hands[1])], feet: [back(s.feet[0]), back(s.feet[1])] };
     let does: 'go' | 'down' | 'sit' | 'up' = 'go', t = 0, x = R.position.x, z = R.position.z, y = p.y, yaw = R.rotation.y - PI / 2, goes = 0, leaving = false, looks = false;
@@ -112,8 +113,11 @@ export function benches(g: Game) {
     /** The camera goes with the neck of the figure: through one's own eyes 13 cm before and 17 cm above it, a little more when one stands. It comes over from
      *  where the player's eyes were, a few centimetres, in the first third of a second. */
     const eyes = (dt: number) => {
-      const n = A.joint('neck', neck), f = g.first ? n[0] * OWN + 0.13 : A.body.hips[0];
-      const to = [x - sin(yaw) * f, y + (g.first ? n[1] * OWN + 0.17 + 0.037 * min(1, max(0, (n[1] - 1.05) / 0.34)) : n[1] + 0.27), z - cos(yaw) * f];
+      const n = A.joint('neck', neck);
+      // Whoever leans on their knees or lies back does not take the camera along.
+      height = does === 'sit' && height ? height : n[1];
+      const f = g.first ? n[0] * OWN + 0.13 : A.body.hips[0];
+      const to = [x - sin(yaw) * f, y + (g.first ? n[1] * OWN + 0.17 + 0.037 * min(1, max(0, (n[1] - 1.05) / 0.34)) : height + 0.27), z - cos(yaw) * f];
       if (since < 0) { since = 0; to.forEach((v, i) => { gap[i] = own[i] - v; }); } else since += dt;
       const k = max(0, 1 - since * 3), e = k * k * (3 - 2 * k);
       [p.x, p.eyeY, p.z] = to.map((v, i) => v + gap[i] * e) as [number, number, number]; p.y = y;
@@ -127,6 +131,7 @@ export function benches(g: Game) {
       if (spot) { [p.x, p.z] = spot; p.y = floor(p.x, p.z); } else [p.x, p.y, p.z] = from;
       p.vx = p.vy = p.vz = 0;
     };
+    const life = new Life(), view = [0, 0]; let still = 0, height = 0;
     const act: Act = {
       title: 'Bench', keys: [E('Stand up'), VIEW], easy: true, own: 'own',
       update: (dt) => {
@@ -165,10 +170,12 @@ export function benches(g: Game) {
         R.visible = true; R.position.set(x, y, z); R.rotation.set(0, yaw + PI / 2, 0); R.scale.setScalar(g.first ? OWN : 1);
         if (does === 'go') A.update(dt, 'stand', 0, {});
         else if (does === 'sit') {
-          // Looks where the player looks, as far as a neck goes, and is never quite still.
-          const q = wrap(p.yaw - yaw);
-          rest.face = abs(q) < 1.9 ? max(-1.1, min(1.1, q)) : 0; rest.look = max(-0.4, min(0.5, -p.pitch * 0.8)); rest.lean = -0.05 + 0.09 * manner.upright + 0.012 * sin(me.t * 0.7); rest.shrug = manner.upright > 0.01 ? [[0, 0.10 * manner.upright], [0, 0.10 * manner.upright]] : undefined; rest.tilt = 0.03 * sin(me.t * 0.31);
-          A.update(dt, 'ride', 0, { pose: rest });
+          // Looks where the player looks, as far as a neck goes; after a while without that wherever there is something to see. Never quite still.
+          const q = wrap(p.yaw - yaw), stiff = manner.upright;
+          if (abs(p.yaw - view[0]) + abs(p.pitch - view[1]) > 0.002) still = 0; else still += dt; view[0] = p.yaw; view[1] = p.pitch;
+          rest.lean = -0.05 + 0.09 * stiff; rest.shrug = stiff > 0.01 ? [[0, 0.10 * stiff], [0, 0.10 * stiff]] : undefined;
+          const asked = still < 5 || g.first || stiff > 0.01 ? { face: abs(q) < 1.9 ? max(-1.1, min(1.1, q)) : 0, look: max(-0.4, min(0.5, -p.pitch * 0.8)) } : null;
+          A.update(dt, 'ride', 0, { pose: life.pose(dt, rest, 'free', asked, g.first || stiff > 0.01) });
         } else A.update(dt, 'ride', 0, { motion: { motion: does === 'down' ? down : up, t } });
       },
       cancel: off,

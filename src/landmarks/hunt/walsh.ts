@@ -14,7 +14,7 @@ import { found, Lure, take } from './keys';
 const AT = { x: -1549, z: 676 };
 const BLUE = 0x2f6f9f, YELLOW = 0xf0b32e, RED = 0xd4432f, GREEN = 0x3c8262, STEEL = 0x9aa3a8, DARK = 0x2c3236;
 /** Tower with the slide, its deck height; swings; climbing dome; bucket; bench. */
-const TOWER = { x: -2.4, z: -1.6, h: 2 }, SWINGS = { x: -1.5, z: -14, gap: 1.65, top: 2.5, l: 1.98 }, DOME = { x: -2.2, z: 14.3 }, BUCKET = { x: 3.35, z: -0.35 }, BENCH = { x: 17.1, z: 0.4 };
+const TOWER = { x: -2.4, z: -1.6, h: 2 }, SWINGS = { x: -1.5, z: -14, gap: 1.65, top: 2.5, l: 1.98 }, DOME = { x: 6.6, z: 0.9 }, BUCKET = { x: 3.35, z: -0.35 }, BENCH = { x: 17.1, z: 0.4 };
 
 /** Side view of the chute: metres out from the deck, metres up. */
 const CHUTE: [number, number][] = [[0, 2], [0.25, 1.985], [0.55, 1.87], [0.95, 1.64], [1.5, 1.3], [2.1, 0.93], [2.7, 0.6], [3.15, 0.41], [3.55, 0.31], [4.0, 0.28], [4.45, 0.27]];

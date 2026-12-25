@@ -5,7 +5,7 @@ const kept = new Map<string, Move>();
 const once = (name: string, make: () => Move) => { let m = kept.get(name); if (!m) kept.set(name, (m = make())); return m; };
 const FEET = { rf: [0.11, 0.115, -9], lf: [0.09, -0.115, 9] } as const;
 /** Hands on the thighs of somebody who sits. */
-const LAP = (h: number): Pick<Key, 'R' | 'L' | 'pR' | 'pL' | 'eR' | 'eL'> => ({ R: [0.03, h + 0.215, 0.17], L: [0.05, h + 0.215, -0.17], pR: [0.1, -1, -0.15], pL: [0.1, -1, 0.15], eR: [-0.7, -0.3, 0.8], eL: [-0.7, -0.3, -0.8] });
+const LAP = (h: number): Pick<Key, 'R' | 'L' | 'pR' | 'pL' | 'eR' | 'eL'> => ({ R: [0.03, h + 0.172, 0.17], L: [0.05, h + 0.172, -0.17], pR: [0.1, -1, -0.15], pL: [0.1, -1, 0.15], eR: [-0.7, -0.3, 0.8], eL: [-0.7, -0.3, -0.8] });
 
 /** Down on a seat behind the figure, `h` metres high: its front edge is at the heels, the hips end 0.36 m behind the place where it stood. */
 export const sitDown = (h = 0.45) => once(`sit${h.toFixed(2)}`, () => move([
@@ -17,6 +17,24 @@ export const sitDown = (h = 0.45) => once(`sit${h.toFixed(2)}`, () => move([
   { t: 1.42, hip: [-0.36, h + 0.105, 0], hl: 2, cl: 5, look: [0, 1], ...LAP(h) },
   { t: 1.8, hip: [-0.36, h + 0.1, 0], hl: -4, cl: 6, look: [4, -1], ...LAP(h) },
 ]));
+/** Others do it otherwise: 1 looks round for the seat and feels for it with a hand, 2 lets go early and drops into it. All of them begin and end alike. */
+export const sitDownAs = (way: number, h = 0.45) => (way === 1 ? once(`sitb${h.toFixed(2)}`, () => move([
+  { t: 0, hip: [0, 0.92, 0], hl: 2, cl: 3, ...FEET },
+  { t: 0.3, hip: [-0.03, 0.9, 0.02], hl: 8, cl: 12, cy: -24, look: [-58, -30], R: [-0.12, 0.8, 0.3], L: [0.14, 0.9, -0.24] },
+  { t: 0.66, hip: [-0.19, 0.6 + h * 0.27, 0.02], hl: 30, cl: 38, cy: -16, look: [-30, -20], R: [-0.3, h + 0.1, 0.32], L: [0.2, 0.62 + h * 0.2, -0.2], pR: [0, -1, 0], pL: [0, -1, 0], eR: [-1, 0.2, 0.5] },
+  { t: 1.0, hip: [-0.34, h + 0.125, 0.01], hl: 22, cl: 30, cy: -6, look: [-6, -12], ...LAP(h), R: [-0.3, h + 0.07, 0.31], eR: [-1, 0.2, 0.5] },
+  { t: 1.2, hip: [-0.36, h + 0.1, 0], hl: 11, cl: 15, look: [0, -5], ...LAP(h), R: [-0.1, h + 0.2, 0.26] },
+  { t: 1.5, hip: [-0.36, h + 0.104, 0], hl: 1, cl: 5, look: [2, 1], ...LAP(h) },
+  { t: 1.8, hip: [-0.36, h + 0.1, 0], hl: -4, cl: 6, look: [4, -1], ...LAP(h) },
+])) : way === 2 ? once(`sitc${h.toFixed(2)}`, () => move([
+  { t: 0, hip: [0, 0.92, 0], hl: 2, cl: 3, ...FEET },
+  { t: 0.24, hip: [-0.08, 0.86, 0], hl: 20, cl: 26, look: [0, -16], R: [0.16, 0.84, 0.28], L: [0.16, 0.84, -0.28] },
+  { t: 0.56, hip: [-0.26, 0.56 + h * 0.24, 0], hl: 32, cl: 42, look: [0, -18], R: [0.24, 0.6 + h * 0.24, 0.25], L: [0.24, 0.6 + h * 0.24, -0.25] },
+  { t: 0.8, hip: [-0.36, h + 0.09, 0], hl: 20, cl: 28, look: [0, -10], ...LAP(h) },
+  { t: 1.0, hip: [-0.37, h + 0.112, 0], hl: 0, cl: 6, look: [0, 4], ...LAP(h) },
+  { t: 1.3, hip: [-0.36, h + 0.098, 0], hl: -9, cl: 0, look: [0, 6], ...LAP(h) },
+  { t: 1.8, hip: [-0.36, h + 0.1, 0], hl: -4, cl: 6, look: [4, -1], ...LAP(h) },
+])) : sitDown(h));
 /** Up again. First the feet go back and the nose comes over them, then the legs push. */
 export const standUp = (h = 0.45) => once(`up${h.toFixed(2)}`, () => move([
   { t: 0, hip: [-0.36, h + 0.1, 0], hl: -4, cl: 6, look: [4, -1], ...FEET, ...LAP(h) },
@@ -26,6 +44,16 @@ export const standUp = (h = 0.45) => once(`up${h.toFixed(2)}`, () => move([
   { t: 1.12, hip: [0.02, 0.92, 0], hl: 4, cl: 6, look: [0, 0], R: [0.09, 0.88, 0.26], L: [0.1, 0.88, -0.26] },
   { t: 1.4, hip: [0, 0.92, 0], hl: 1, cl: 2, R: [0.05, 0.885, 0.265], L: [0.05, 0.885, -0.265], rf: [0.11, 0.115, -9] },
 ]));
+
+/** Up with the hands on the edge of the seat: 1. Anything else is `standUp`. */
+export const standUpAs = (way: number, h = 0.45) => (way === 1 ? once(`upb${h.toFixed(2)}`, () => move([
+  { t: 0, hip: [-0.36, h + 0.1, 0], hl: -4, cl: 6, look: [4, -1], ...FEET, ...LAP(h) },
+  { t: 0.3, hip: [-0.34, h + 0.1, 0], hl: 14, cl: 22, look: [0, -6], ...LAP(h), R: [-0.2, h + 0.07, 0.29], L: [-0.2, h + 0.07, -0.29], eR: [-1, 0.2, 0.4], eL: [-1, 0.2, -0.4], lf: [0.03, -0.115, 9, 8] },
+  { t: 0.54, hip: [-0.24, h + 0.19, 0], hl: 30, cl: 42, look: [0, -10], R: [-0.2, h + 0.07, 0.29], L: [-0.2, h + 0.07, -0.29], pR: [0, -1, 0], pL: [0, -1, 0], eR: [-1, 0.2, 0.4], eL: [-1, 0.2, -0.4] },
+  { t: 0.84, hip: [-0.07, 0.62 + h * 0.36, 0], hl: 20, cl: 27, look: [0, -5], R: [-0.02, 0.76, 0.29], L: [-0.02, 0.76, -0.29], lf: [0.03, -0.115, 9] },
+  { t: 1.12, hip: [0.02, 0.925, 0], hl: 2, cl: 3, look: [0, 2], R: [0.04, 0.88, 0.28], L: [0.04, 0.88, -0.28] },
+  { t: 1.4, hip: [0, 0.92, 0], hl: 1, cl: 2, R: [0.05, 0.885, 0.265], L: [0.05, 0.885, -0.265], lf: [0.09, -0.115, 9] },
+])) : standUp(h));
 
 /** Up from the ground. It begins in the last pose of `sitDown` in `modes.ts` (the gesture "Sit down"): one hand behind, one on the knee. The nose comes forward, the feet come in, the hand pushes, then the legs do. */
 export const getUp = () => once('getUp', () => move([

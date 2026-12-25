@@ -7,6 +7,7 @@ and by part of the city (red pressed brick of the 1880s in Lincoln Park and Old 
 north). Reads buildings2.pkl and osm.pkl and writes public/data/houses.bin beside the chunks, in the
 order of the buildings in them. Run it after write_chunks.py; the game falls back to a lottery where the two do not match. Houses that
 only the chunks know, because somebody built them from a newer list, are taken over from there: without address, but with all the rest.
+What changed since the first map comes from today.json, see renew_find.py, and what the shops sell today from trades.json, see trades.py.
 """
 import gzip
 import json
@@ -120,7 +121,9 @@ def from_block(a, b, cx, cz, name):
 
 
 def main():
-    B = pickle.loads((WORK / "buildings2.pkl").read_bytes())
+    from today import record, update
+
+    B = update(pickle.loads((WORK / "buildings2.pkl").read_bytes()))  # with what renew.py put into the chunks
     osm = pickle.loads((WORK / "osm.pkl").read_bytes())
     man = json.loads((OUT / "manifest.json").read_text())
     # ---- which houses are in which chunk, in their order there ----
@@ -131,13 +134,17 @@ def main():
         c = b["poly"].centroid
         cell[int((-c.y - z0) // size_) * nx + int((c.x - x0) // size_)].append(k)
     known, seq = len(B), {}
+    went = defaultdict(set)
+    for g in record()[0]:
+        went[tuple(g["b"][:2])].add(g["b"][2])
     for (i, j), a in sorted(blocks.items()):
         want, got, p, s = cell.get(j * nx + i, []), a("bseed"), 0, []
+        first = [n for n in range(len(got) + len(went[i, j])) if n not in went[i, j]]  # the number each had before houses went: its lots are drawn by it
         for b, seed in enumerate(got):
             q = next((n for n in range(p, len(want)) if B[want[n]]["seed"] == seed), None)
             if q is None:
                 s.append(len(B))
-                B.append(from_block(a, b, x0 + (i + 0.5) * size_, z0 + (j + 0.5) * size_, f"{i}_{j}_{b}"))
+                B.append(from_block(a, b, x0 + (i + 0.5) * size_, z0 + (j + 0.5) * size_, f"{i}_{j}_{first[b]}"))
             else:
                 s.append(want[q])
                 p = q + 1
@@ -205,6 +212,13 @@ def main():
         for q, i in zip(*tree.query(shapely.points([(x, -z) for x, z, _ in rec]), predicate="intersects").tolist()):
             known_walls[i] = rec[q][2]
     log("homes whose walls the county knows", len(known_walls))
+    # What the city's licenses say is sold there today, see trades.py.
+    licensed, shops = {}, Path(__file__).resolve().parent / "trades.json"
+    if shops.exists():
+        rec = json.loads(shops.read_text())
+        for q, i in zip(*tree.query(shapely.points([(x, -z) for x, z, _t, _n in rec]), predicate="intersects").tolist()):
+            licensed.setdefault(i, rec[q][2:])
+    log("buildings with a licensed shop", len(licensed))
     # ---- material and colour, one decision per row ----
     style, tone, look, sell = st.copy(), np.zeros(len(B), int), np.zeros(len(B), int), np.zeros(len(B), int)
     for i, b in enumerate(B):
@@ -212,7 +226,8 @@ def main():
         key = B[g]["id"]
         look[i] = zlib.crc32(str(key).encode()) & 0xFFFF
         o = trade(b["tags"])
-        sell[i] = o or (sells[i].most_common(1)[0][0] if i in sells else 0)
+        paid = licensed.get(i, (0, 0))[0]
+        sell[i] = paid or o or (sells[i].most_common(1)[0][0] if i in sells else 0)
         # How many shops the map has in it, up to three. Public buildings and canopies have no trade, so the number says what they are.
         sell[i] |= min(3, tenants[i] or (1 if o else 0)) << 5
         if b["style"] == CIVIC:

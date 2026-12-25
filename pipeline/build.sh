@@ -24,6 +24,8 @@ if [ "$step" = all ]; then
   run lidar_index
   run fetch_lidar
   run fetch_beyond
+  run fetch_2022
+  run fetch_now
   wait $a; wait $b
 fi
 if [ "$step" = all ] || [ "$step" = process ]; then
@@ -58,7 +60,9 @@ if [ "$step" = all ] || [ "$step" = process ] || [ "$step" = geometry ]; then
   wait $a; wait $c
 fi
 run write_chunks
+run renew  # what changed since: today.json, made by renew_find.py
 run build_houses
 run build_green
+run build_fences # knows where hand-built places have fences from hands.json, which tests/tools/hands.mjs writes
 # Movement of people, from recordings that are not downloaded by this script (pipeline/moves.py says where they come from).
 if [ -f data/raw/moves/cmu_2020_dfe3e9e0.h5 ]; then run moves; fi

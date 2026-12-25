@@ -126,6 +126,12 @@ export class Golfer {
   /** The club as it hangs in the right hand, and how it should. */
   private at = new THREE.Vector3(); private turn = new THREE.Quaternion(); private fresh = true;
 
+  /** Was it hit the way one wants to? Then the finish is held and looked at. */
+  pure = false;
+  /** After a full swing: seconds until the club comes down again, and which of a few things one does while the ball flies, and afterwards. Another one each time. */
+  private held = 1; private way = 0; private swung = false; private flies = false;
+  private other(n: number) { this.way = (this.way + 1 + Math.floor(Math.random() * (n - 1))) % n; }
+
   constructor(readonly A: Avatar) { [this.ball[0], this.ball[2]] = this.reach(false); this.ball[1] = 0.022; }
 
   /** Take a club into the hand, or put it away. */
@@ -162,7 +168,8 @@ export class Golfer {
       lies = ease(0.7, 1, k);
     } else { // as fast on as it came, and to an end
       const end = table(THROUGH, this.hard), q = (t * min(1, 0.2 + 0.85 * this.hard)) / end, u = this.hard > 0.98 ? t : (end * q) / (1 + q ** 3) ** (1 / 3);
-      keyed(SWING, min(u, 0.9), A0); lies = 1 - ease(0, 0.05, u);
+      // Nobody stays there until the ball has landed: the club comes back down before the body, the same way.
+      const U = min(u, 0.9); keyed(SWING, mix(U, min(U, 0.24), ease(this.held, this.held + 0.8, t)), A0); lies = 1 - ease(0, 0.05, u);
     }
     const a = A0, r = BACK[0], wait = t === null ? 1 - ease(0, 0.5, g) : 0, br = sin(this.clock * 1.75);
     if (small > 0) for (const i of BODY) a[i] = mix(a[i], r[i], small * 0.6);
@@ -220,9 +227,24 @@ export class Golfer {
     const p = P.p, z = p.hip[2], T0 = this.since, m = this.was;
     p.face = clamp(this.look[0], -1.1, 1.1); p.look = 0.1 + this.look[1]; p.twist = p.face * 0.25;
     P.hand(1, 0.05, 0.865, -0.265 + z);
+    if (m === 'watch' && this.flies) { // the ball is still in the air: a hand over the eyes, one on the hip, or neither
+      const k = ease(0.25, 0.75, T0);
+      if (this.way === 0) { P.hand(1, mix(0.05, 0.17, k) + 0.12 * sin(k * PI), mix(0.865, 1.61, k), mix(-0.265, -0.1, k) - 0.06 * sin(k * PI) + z * (1 - k)); if (k > 0.05) P.bend(1, 0.3 * k - 0.5 * (1 - k), -0.35, -1); if (k > 0.4) P.palm(1, -0.15, -1, 0.1).tips(1, 0.1, 0.12, 1); }
+      else if (this.way === 1) { P.hand(1, mix(0.05, 0.015, k), mix(0.865, 0.995, k), mix(-0.265, -0.225, k) + z - 0.08 * sin(k * PI)); if (k > 0.05) P.bend(1, -0.4, 0, -1); if (k > 0.4) P.palm(1, 0, 0, 1).tips(1, 0.75, -0.45, 0.5); }
+      p.lean += 0.03 * k; p.chest[2] += 0.03 * k * sin(this.clock * 0.8);
+    }
     // The club rests on the ground a step ahead, the right hand on its grip.
     let ry = 0.86;
-    if (m === 'yes') { // small and dry: a fist at the hip
+    if (m === 'yes' && this.way === 1) { // or the arm straight up, for everybody to see
+      const k = ease(0.05, 0.38, T0) * (1 - ease(1.0, 1.5, T0)), d = ease(0, 0.12, T0) * (1 - ease(0.12, 0.32, T0));
+      P.hand(1, 0.05 + 0.02 * k + 0.2 * sin(k * PI), mix(0.865, 1.84 + 0.02 * sin(T0 * 9), k), mix(-0.265, -0.3, k) + z);
+      if (k > 0.05) P.bend(1, 0.2, -0.4, -1); if (k > 0.4) P.palm(1, 1, 0, 0.3).tips(1, 0, 1, -0.1);
+      p.hip[1] -= 0.04 * d - 0.012 * k; p.lean -= 0.05 * k; p.look -= 0.12 * k; p.chest[2] += 0.05 * k;
+    } else if (m === 'no' && this.way === 1) { // or nothing but a slow no, and a look at the shoes
+      const k = ease(0, 0.4, T0) * (1 - ease(1.9, 2.5, T0));
+      P.hand(1, mix(0.05, 0.015, k), mix(0.865, 0.995, k), mix(-0.265, -0.225, k) + z - 0.08 * sin(k * PI)); if (k > 0.05) P.bend(1, -0.4, 0, -1); if (k > 0.4) P.palm(1, 0, 0, 1).tips(1, 0.75, -0.45, 0.5);
+      p.face = p.face * (1 - k) + 0.26 * k * sin((T0 - 0.35) * 6.5) * (1 - ease(1.3, 1.8, T0)); p.look += 0.42 * k; p.lean += 0.06 * k; p.hip[1] -= 0.012 * k;
+    } else if (m === 'yes') { // small and dry: a fist at the hip
       const up = ease(0, 0.17, T0) * (1 - ease(0.17, 0.3, T0)), k = ease(0.14, 0.3, T0) * (1 - ease(0.75, 1.15, T0));
       P.hand(1, mix(0.05, 0.13, k) + 0.24 * up, mix(0.865, 1.08, k) + 0.5 * up, -0.265 - 0.05 * k + 0.05 * up + z);
       if (max(up, k) > 0.05) P.bend(1, mix(-0.5, -1, k), mix(-1, -0.35, k), -0.35).tips(1, mix(0.15, 0.75, k), mix(-1, 1, clamp((up + k) * 1.6)), 0.05).palm(1, 0, 0.1, 1);
@@ -244,9 +266,15 @@ export class Golfer {
   show(dt: number, what: Doing, x: number, y: number, z: number, yaw: number, speed = 0) {
     const { A } = this;
     this.clock += dt;
-    if (what !== this.was) { this.was = what; this.since = 0; } else this.since += dt;
+    // The ball is on its way and the club is down again: the figure stands and looks after it, whatever the game calls that.
+    if (what === 'swing' && (this.t === null || this.t < 0)) { this.swung = true; this.flies = false; } else if (what === 'swing' && this.swung) { this.swung = false; this.held = (this.pure ? 0.75 : 0.35) + 0.45 * Math.random(); this.other(3); }
+    const down = what === 'swing' && !this.swung && this.t !== null && this.t > this.held + 0.72;
+    if (down) { what = 'watch'; this.flies = true; } else if (what !== 'watch') this.flies = false;
+    const begins = what !== this.was;
+    if (begins) { if (what === 'yes' || what === 'no') this.other(2); this.was = what; this.since = 0; } else this.since += dt;
     A.root.position.set(x, y, z); A.root.rotation.set(0, yaw + PI / 2, 0);
     if (what === 'walk') A.update(dt, 'stand', speed); else A.update(dt, 'ride', 0, { motion: { motion: what === 'putt' ? this.putting : what === 'swing' ? this.swinging : this.standing, t: 0, grip: what === 'putt' || what === 'swing' ? 1 : 0.95 } });
+    if (begins && down) A.change(0.5); // no hurry
     this.hang(dt, what);
   }
   /** Only the club: somebody else walks the figure. */

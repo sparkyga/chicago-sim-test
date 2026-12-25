@@ -5,7 +5,7 @@ import { loadPack, type Pack } from '../world/format';
 import { Massing, type Ring } from './skyline/massing';
 import { lampMaterial, towerMaterial } from './skyline/material';
 import { cribs, pier, wheel } from './skyline/pier';
-import { towers, type Lamp } from './skyline/towers';
+import { NORTH400, towers, type Lamp } from './skyline/towers';
 
 /** The towers of downtown, from Oak Street to Roosevelt Road, as scenery behind the edge of the map. Nothing in it can be reached.
  *  Outlines and heights come from pipeline/build_skyline.py; the famous towers are built in skyline/. The streets, the river and
@@ -45,7 +45,7 @@ function outlines(m: Massing, { a, m: q }: Pack): Lamp[] {
   for (let i = 0, o = 0; i < a.rn.length; i++) {
     const r: Ring = [];
     for (let k = 0; k < a.rn[i]; k++, o++) r.push([a.xy[o * 2] * q.unit + q.cx, a.xy[o * 2 + 1] * q.unit + q.cz]);
-    const y0 = a.y0[i] / 10, h = a.y1[i] / 10, k = a.st[i], c = rgb(a.rgb, i), s = a.sd[i], tip = a.tip[i], x = r.reduce((t, e) => t + e[0], 0) / r.length, z = r.reduce((t, e) => t + e[1], 0) / r.length, foot = y0 === 0 ? g - 6 : g + y0;
+    const y0 = a.y0[i] / 10, h = a.y1[i] / 10, k = a.st[i], c = rgb(a.rgb, i), s = a.sd[i], tip = a.tip[i], x = r.reduce((t, e) => t + e[0], 0) / r.length, z = r.reduce((t, e) => t + e[1], 0) / r.length, foot = y0 === 0 ? g - 6 : g + y0; if (h > 250 && Math.hypot(x - NORTH400[0], z - NORTH400[1]) < 9) continue; // drawn in skyline/towers.ts
     if (tip) m.loft(r, foot, r, g + h - tip, k, c, s, h).peak(r, g + h - tip, x, g + h, z, rgb(a.tcol, i) || 0x8d8178); else m.prism(r, foot, g + h, k, c, s);
     if (h > 150) L.push([x, g + h + 2, z, h > 215 ? s : -1, 0.9]);
   }

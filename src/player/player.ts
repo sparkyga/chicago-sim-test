@@ -73,7 +73,9 @@ export class Player {
     const speed = this.swimming ? (this.running ? CRAWL : SWIM) : this.running ? this.keeps?.[1] ?? RUN : this.keeps?.[0] ?? this.pace;
     const l = Math.max(1, Math.hypot(f, r));
     const sin = Math.sin(this.yaw), cos = Math.cos(this.yaw);
-    const wx = ((-sin * f + cos * r) / l) * speed, wz = ((-cos * f - sin * r) / l) * speed;
+    let wx = ((-sin * f + cos * r) / l) * speed, wz = ((-cos * f - sin * r) / l) * speed;
+    // Whoever walks takes stairs one step after the other, and slower. Running goes on as fast as ever, and so does the ordinary pace, which is a jog.
+    const go = Math.hypot(wx, wz); if (go > 0.7 && go < 2.3 && this.grounded && !this.swimming && this.world.onSteps(this.x, this.z, this.y + 0.3)) { const k = Math.min(1.1, Math.max(0.7, go * 0.6)) / go; wx *= k; wz *= k; }
     const n = Math.max(1, Math.ceil(dt / (1 / 90)));
     if (Math.hypot(this.x - this.was.x, this.y - this.was.y, this.z - this.was.z) > 0.01) { this.trail.length = this.pushing = 0; this.climb = null; } // carried or put somewhere since
     const sx = this.x, sz = this.z, y0 = this.y;
@@ -128,6 +130,11 @@ export class Player {
   private start(c: Climb, pace: number) {
     if (c.kind === 'vault') { c.speed = Math.max(1.5, pace * 0.92); c.time = Math.max(0.3, Math.min(0.55, Math.hypot(c.to[0] - c.from[0], c.to[2] - c.from[2]) / Math.max(3.4, pace))); } else c.speed = c.kind === 'step' ? Math.max(1.2, Math.min(2.4, pace * 0.6)) : 1.2;
     if (c.ladder) c.speed = 0;
+    else {
+      // Not the same picture every time. Fast over something low without hands, fast over the rest in one of two ways, slowly one leg after the other.
+      const r = Math.random(); c.side = Math.random() < 0.5 ? 1 : -1;
+      c.style = c.kind === 'vault' ? (pace < 2.6 ? (r < 0.75 ? 3 : 0) : c.rise < 0.8 && r < 0.65 ? 2 : pace > 5 && r > 0.55 ? 1 : 0) : c.kind === 'water' ? (r < 0.65 ? 1 : 0) : c.kind === 'pull' && r < 0.45 ? 1 : 0;
+    }
     this.climb = c;
     this.ahead = false;
     this.held = this.pushing = 0;
@@ -165,6 +172,8 @@ export class Player {
     this.on = this.world.floor(this.x, this.z, this.y + 0.3);
     this.grounded = this.y - this.on.y < 0.4 && !(s.water && this.y < s.y - 0.9);
     if (c.kind === 'water') this.cue = 'out';
+    // Down from a fence with the speed one has then: the knees give, instead of standing there at once. One picture in the air, the ground is right below.
+    if ((c.kind === 'vault' || c.kind === 'over') && this.grounded && !s.water) { this.vy = -Math.min(4.2, 1.4 + 2.2 * Math.max(0, c.edge[1] - this.y)); this.grounded = false; }
     this.climb = null;
   }
 

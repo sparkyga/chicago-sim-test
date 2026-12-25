@@ -92,6 +92,16 @@ function boardwalk(k: Kit, s0: number, s1: number) {
   { const m = B.mesh(); m.userData.still = true; k.extra.push(m); k.each.push((_, d) => { m.castShadow = d < 95; }); }
   // Benches on the land side, facing the water.
   for (let s = Math.ceil(s0 / 62) * 62 + 20; s < s1 - 3; s += 62) { const [x, z] = LOOP.off(s, WIDE + 0.75), [u, v] = LOOP.off(s, 0); if (k.g.world.surface(x, z).water || height(s) - k.ground(x, z) > 0.7) continue; bench(p, [x - k.x, k.ground(x, z), z - k.z], Math.atan2(-(v - z), u - x)); }
+  for (const [q, l, a] of SLABS) { const s = near(q); if (s >= s0 && s < s1) slab(p, [q[0] - k.x, height(s), q[1] - k.z], a, l, Math.hypot(q[0] - LOOP.off(s, 0)[0], q[1] - LOOP.off(s, 0)[1]) - WIDE); }
+}
+/** Long slabs of pale wood to sit on, without a back, after the county's photo of 2025: the middle, the length, and which way one looks. Two stand where the
+ *  boards widen beside the prairie, the third in the bend over the water. */
+const SLABS: [XZ, number, number][] = [[[1438.1, 224.4], 2.7, -2.843], [[1523.4, 262.5], 2.4, -1.918], [[1469.63, 385.2], 2.3, 1.729]];
+/** One of them, facing +x; `out` is how far its middle stands beyond the edge of the boards, which go on below it. */
+function slab(p: Place, [x, y, z]: P3, a: number, l: number, out: number) {
+  const D = p.draw; p.frame(x, y, z, a);
+  if (out > -0.3) { const f = out + 0.12, e = l / 2 + 0.35; D.box((f - 0.42) / 2, -0.17, 0, f + 0.42, 0.3, e * 2, 0xa39382, M.BOARDS); p.bump(-0.42, f, -e, e, -0.32, -0.02); }
+  D.box(0, 0.36, 0, 0.56, 0.18, l, 0xcdbfa6, M.BOARDS); for (const e of [0.8, 0, -0.8]) D.box(0, 0.12, (e * l) / 2, 0.4, 0.34, 0.12, EDGE, M.BOARDS); p.bump(-0.28, 0.28, -l / 2, l / 2, -0.1, 0.45); p.seat(l, 0.45); p.frame();
 }
 /** Bench of planks on steel legs, with a back, facing +x. */
 function bench(p: Place, [x, y, z]: P3, a: number) {

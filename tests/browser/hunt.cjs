@@ -56,7 +56,7 @@ const { bot, reload } = require('../tools/bot.cjs');
   // Walsh Park: a bucket under a bucket under a bucket.
   r = await run(async () => {
     await sim.teleport(-1531, 684, 1.2);
-    const w = walkTo(-1544.5, 676.6, 0.7); lookAt(-1545.65, 675.65); sim.advance(0.2); said();
+    const w = walkTo(-1538.5, 681.5, 0.8) && walkTo(-1545.6, 680.5, 0.7) && walkTo(-1545.7, 677.1, 0.5); /* round the climbing dome, which stands beside the buckets */ lookAt(-1545.65, 675.65); sim.advance(0.2); said();
     const o = [prompt_()]; tap('KeyE'); const early = prompt_(); sim.advance(0.9); o.push(prompt_()); tap('KeyE'); sim.advance(0.9); o.push(prompt_()); const two = sim.store.data.keys.length, s1 = said();
     tap('KeyE'); const k = sim.store.data.keys.join(), s = await heard(/of 3/); sim.advance(0.1);
     return { w, o, early, two, s1, k, s, end: prompt_() };

@@ -65,6 +65,7 @@ export function courts(g: Game) {
       if (y.rumble() > 0.3) later(() => { if (s.made) g.quests.complete('shaken'); else g.quests.hint('shaken'); });
     });
     for (const q of groups) {
+      if (!q.courts.length) continue;
       const place = placeOf(q);
       for (const c of q.courts) g.world.clearing(corners(c, 0.5));
       // Some of the masts were taken for trees by the laser survey.

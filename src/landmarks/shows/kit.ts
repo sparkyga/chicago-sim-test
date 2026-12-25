@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { Rest, type Room } from '../../anim/rest';
 import { audio } from '../../core/audio';
 import { key, type Key } from '../../core/input';
 import { DISPLAY } from '../../game/art';
@@ -361,6 +362,8 @@ export interface Seat {
   h?: number;
   title: string; keys?: Key[]; leave?: string;
   pose?: (t: number) => Pose;
+  /** Without a pose of its own: `tight` where there is no room for long legs. */
+  room?: Room;
   /** Runs every frame. Return true to stand up. */
   update?: (dt: number, t: number) => boolean | void;
   view?: (dt: number, cam: THREE.PerspectiveCamera) => boolean | 'own';
@@ -374,7 +377,7 @@ export interface Seat {
  *  Teleport button of the map, and a teleport is a fine way to get up. */
 export function sit(g: Game, s: Seat) {
   if (g.act) g.leaveAct();
-  const P = g.player, from = [P.x, P.y, P.z], h = s.h ?? 0.45, rest = seated(h);
+  const P = g.player, from = [P.x, P.y, P.z], h = s.h ?? 0.45, rest = seated(h), life = new Rest(), room: Room = s.pose ? 'still' : s.room ?? 'free';
   let t = 0, over = false;
   // Back on one's feet where one stood, never on the seat or in the wall behind it.
   const done = () => { if (over) return; over = true; [P.x, P.y, P.z] = from; P.eyeY = P.y + 1.66; P.vx = P.vy = P.vz = 0; g.rig.cut(); s.done?.(); };
@@ -396,7 +399,8 @@ export function sit(g: Game, s: Seat) {
       const R = g.avatar.root;
       R.visible = true;
       R.position.set(s.x, s.y, s.z); R.rotation.set(0, s.yaw + Math.PI / 2, 0);
-      g.avatar.update(dt, 'ride', 0, { pose: s.pose?.(t) ?? rest });
+      const q = s.pose?.(t);
+      g.avatar.update(dt, 'ride', 0, { pose: q && (q.look !== undefined || q.face !== undefined || q.bar) ? q : life.pose(dt, q ?? rest, room, null, g.first) }); // whoever has something in their hands or something to look at knows best
     },
     cancel: done,
   };

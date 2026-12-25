@@ -6,7 +6,7 @@ import { flat, type XZ } from '../exteriors/roofs';
 import { rnd } from '../exteriors/townhouses';
 import { apron } from './gooseisland-river';
 import { ring4 } from './gooseisland-theatre';
-import { ironFence, parkSign, playground, theatreMarquee } from './parts';
+import { ironFence, parkSign, theatreMarquee } from './parts';
 
 /** Offices and shops between Fullerton and the canal that people know by one thing: white fins that wave along the river, a marquee, a painted wall, a bar with glass blocks. */
 const CUT = M.CONCRETE, B = M.BRICK, G = M.GLOSS, IRON = 0x2a2c2e;
@@ -73,7 +73,7 @@ export function halstedStore(k: Kit) {
  *  iron pyramids on the corners of the roof; the way into the cinema is on Webster Avenue. */
 const PLACE: XZ[] = [[-1298.9, -158.8], [-1266.3, -111.6], [-1276.2, -104.6], [-1270.3, -95.9], [-1263.9, -95.9], [-1263.9, -91], [-1163.5, -91.7], [-1119.5, -92.9], [-1162.6, -134.9], [-1265.2, -134], [-1265.1, -135.5], [-1263.4, -137.3], [-1263.6, -157.8], [-1252, -158], [-1252, -164.3], [-1248.2, -164.2], [-1248.1, -169.2], [-1297.8, -169.1], [-1297.5, -159.8]];
 export function websterPlace(k: Kit) {
-  const p = k.at(-1131, -96, 0, 4.5), D0 = p.draw, CREAM = 0xcdbf9c, PILE = 0xb9a988, MAUVE = 0x99837d, low = mine(p, PLACE), up = mine(p, [...PLACE.slice(0, 7), [-1136.5, -92.4], [-1131.7, -104.8], ...PLACE.slice(8)] as XZ[]), y0 = 5.4, y1 = 13.2;
+  const p = k.at(-1131, -96, 0, 4.5), D0 = p.draw, CREAM = 0xcdbf9c, PILE = 0xb9a988, MAUVE = 0x6b5047, low = mine(p, PLACE), up = mine(p, [...PLACE.slice(0, 7), [-1136.5, -92.4], [-1131.7, -104.8], ...PLACE.slice(8)] as XZ[]), y0 = 5.4, y1 = 13.2;
   volume(p, up, y0, y1, CREAM, CUT, { parapet: 0.7, roof: 0xb5b1a8 });
   each(p, up, (D, l, i) => {
     if (l < 3) return; D.box(0.08, y1 - 0.2, 0, 0.3, 0.4, l + 0.1, PILE, CUT, 'k'); D.box(0.05, 11.1, 0, 0.1, 0.18, l, PILE, 0, 'k'); const n = Math.max(1, Math.round(l / 6.2)), w = l / n; for (let j = 0; j <= n; j++) D.box(0.07, (y0 + y1) / 2, -l / 2 + j * w, 0.14, y1 - y0, 0.55, PILE, CUT, 'ktb');
@@ -83,7 +83,7 @@ export function websterPlace(k: Kit) {
     } else if (i === 8 || (i === 6 && l > 20)) for (let j = 0; j < (i === 8 ? n : 1); j++) { const z = i === 8 ? l / 2 - (j + 0.5) * w : -l / 2 + w / 2; win(D, 0.06, 6.5, z, w - 1.9, 3.7, { cols: 4, rows: 3, frame: IRON, trim: PILE, lit: j % 2 === 0 }); }
   });
   // The corner: posts, glass, a band of panels round it.
-  each(p, low, (D, l, i) => { if (i === 6 || i === 7) { const s = i === 6 ? 1 : -1, z = (d: number) => s * (-l / 2 + d); D.box(0.1, 4.55, 0, 0.2, 2.3, l, MAUVE, CUT, 'k'); D.box(0.16, 3.4, 0, 0.32, 0.14, l, 0x6e5e5a, 0, 'k'); D.box(0.16, 5.62, 0, 0.4, 0.16, l + 0.2, 0x857069, CUT, 'k'); for (let y = 4.1; y < 5.5; y += 0.7) D.quad([0.215, y, l / 2], [0.215, y, -l / 2], [0.215, y + 0.03, -l / 2], [0.215, y + 0.03, l / 2], 0x7d6963);
+  each(p, low, (D, l, i) => { if (i === 6 || i === 7) { const s = i === 6 ? 1 : -1, z = (d: number) => s * (-l / 2 + d); D.box(0.1, 4.55, 0, 0.2, 2.3, l, MAUVE, CUT, 'k'); D.box(0.16, 3.4, 0, 0.32, 0.14, l, 0x6e5e5a, 0, 'k'); D.box(0.16, 5.62, 0, 0.4, 0.16, l + 0.2, 0x5a433b, CUT, 'k'); for (let y = 4.1; y < 5.5; y += 0.7) D.quad([0.215, y, l / 2], [0.215, y, -l / 2], [0.215, y + 0.03, -l / 2], [0.215, y + 0.03, l / 2], 0x7d6963);
     for (let j = 0; j < (i === 7 ? 9 : 3); j++) { const a = z(0.6 + j * 6), b = z(5.6 + j * 6); if (i === 7 || j < 2) glaze(D, 0.08, 0.35, 3.3, Math.min(a, b), Math.max(a, b), 4, 2, { glass: 0x5d6d72, bar: IRON, lit: 0.7, seed: j + i }); D.box(0.12, 1.6, z(0.2 + j * 6), 0.24, 3.5, 0.45, IRON, 0, 'k'); } } });
   for (const [x, z] of [[-1137.8, -93.6], [-1133.2, -105.2]]) { const [u, , v] = p.local(x, 0, z), t = [u, y1 + 2, v]; for (const [a, b] of [[-1.3, -1.3], [1.3, -1.3], [1.3, 1.3], [-1.3, 1.3]]) { D0.beam([u + a, y1, v + b], t, 0.09, 0xd9d6cc, G); D0.beam([u + a, y1 + 0.05, v + b], [u - b, y1 + 0.05, v + a], 0.08, 0xd9d6cc, G); D0.beam([u + a / 2, y1 + 1, v + b / 2], [u - b / 2, y1 + 1, v + a / 2], 0.06, 0xd9d6cc, G); } D0.ball(u, y1 + 2.1, v, 0.14, 0.2, 0.14, 5, 0xd9d6cc); }
 }
@@ -91,12 +91,8 @@ export function websterCinema(k: Kit) { const p = k.wall(-1248.1, -169.2, -1297.
 
 /** Clover Park: a play frame in green, blue and yellow with flat fir trees on its poles, on wood chips; a pit for gaga ball; two baskets on a slab; an iron fence to the street. */
 export function cloverPark(k: Kit) {
-  const GREEN = 0x55a545, BLUE = 0x2c69b8, YEL = 0xdcc33c, CHIP = 0x7d5a3e; parkSign(k.at(-1108.6, -240.2, 0), { name: 'CLOVER PARK' }); ironFence(k, [[-1106.9, -219.6], [-1107.4, -254.9]], { gates: [[-1107.1, -236.6]], h: 1.2 });
-  { const p = k.at(-1119.4, -247.6, 0.015); playground(p, { size: 2, w: 20.5, d: 12, seed: 1, ground: CHIP, tint: [GREEN, BLUE, BLUE, YEL] }); const D = p.draw; for (const [x, z, h] of [[-8.8, -4.6, 4.6], [-7.2, 4.8, 5.2], [8.6, 4.6, 4.4]]) { const y = p.under(x, z); D.cyl(x, z, y - 0.2, y + h, 0.07, 0.07, 6, GREEN, G); p.post(x, z, 0.09, y - 0.2, y + 3); for (let i = 0; i < 3; i++) for (const t of [[1, 0], [0, 1]]) { const w = 0.62 - i * 0.14, b = y + h - 0.2 + i * 0.4; D.quad([x - t[0] * w, b, z - t[1] * w], [x + t[0] * w, b, z + t[1] * w], [x, b + 0.75, z], [x, b + 0.75, z], i % 2 ? 0x2a6f8e : 0x2f7f63, 0, true); } } }
-  { const p = k.at(-1136.5, -240.5), D = p.draw, r = 3.1, y = (x: number, z: number) => p.under(x, z); for (let i = 0; i < 8; i++) { if (i === 6) continue; const a = (i / 8) * Math.PI * 2 + Math.PI / 8, b = a + Math.PI / 4, A = [Math.cos(a) * r, Math.sin(a) * r], B = [Math.cos(b) * r, Math.sin(b) * r], g = Math.min(y(A[0], A[1]), y(B[0], B[1])); for (let j = 0; j < 3; j++) D.beam([A[0], g + 0.14 + j * 0.24, A[1]], [B[0], g + 0.14 + j * 0.24, B[1]], 0.2, j % 2 ? BLUE : 0xa98a62, 0); D.box(A[0], g + 0.35, A[1], 0.16, 0.9, 0.16, 0x7a6248, 0, 'b'); p.fence(A[0], A[1], B[0], B[1], g - 0.2, g + 0.8); } }
-  { const p = k.at(-1132, -225.2, 0.015), D = p.draw, W = 18, d = 8.4, n = 6, q = (x: number, z: number, h: number) => [x, p.under(x, z) + h, z]; for (let i = 0; i < n; i++) for (const s of [-1, 0]) { const x0 = -W / 2 + (W * i) / n, x1 = x0 + W / n, z0 = (s * d) / 2, z1 = z0 + d / 2; D.quad(q(x0, z1, 0.05), q(x1, z1, 0.05), q(x1, z0, 0.05), q(x0, z0, 0.05), 0x8d8c88, CUT); }
-    for (const [x0, x1, z0, z1] of [[-8.6, 8.6, -4, -3.9], [-8.6, 8.6, 3.9, 4], [-8.6, -8.5, -4, 4], [8.5, 8.6, -4, 4], [-0.05, 0.05, -4, 4], [-4.6, -4.5, -1.8, 1.8], [4.5, 4.6, -1.8, 1.8]]) { const m = x1 - x0 > 4 ? 6 : 1; for (let i = 0; i < m; i++) { const a = x0 + ((x1 - x0) * i) / m, b = x0 + ((x1 - x0) * (i + 1)) / m; D.quad(q(a, z1, 0.065), q(b, z1, 0.065), q(b, z0, 0.065), q(a, z0, 0.065), 0xe6e2d2); } }
-    for (const s of [1, -1]) { const y = p.under(s * 8.9, 0); D.cyl(s * 8.9, 0, y - 0.2, y + 3.3, 0.09, 0.08, 8, 0x8d9497, G); p.post(s * 8.9, 0, 0.12, y - 0.2, y + 3); D.beam([s * 8.9, y + 3.2, 0], [s * 8, y + 3.3, 0], 0.09, 0x8d9497, G); D.box(s * 7.95, y + 3.35, 0, 0.05, 1, 1.6, 0xe9e8e2); D.tube(Array.from({ length: 13 }, (_, i) => { const a = (i / 12) * Math.PI * 2; return [s * 7.66 + Math.cos(a) * 0.23, y + 3.05, Math.sin(a) * 0.23]; }), Array(13).fill(0.02), 4, 0xd1552c, G, false); } }
+  const BLUE = 0x2c69b8; parkSign(k.at(-1108.6, -240.2, 0), { name: 'CLOVER PARK' }); ironFence(k, [[-1106.9, -219.6], [-1107.4, -254.9]], { gates: [[-1107.1, -236.6]], h: 1.2 });
+  { const p = k.at(-1139.7, -234.0), D = p.draw, r = 3.1, y = (x: number, z: number) => p.under(x, z); for (let i = 0; i < 8; i++) { if (i === 6) continue; const a = (i / 8) * Math.PI * 2 + Math.PI / 8, b = a + Math.PI / 4, A = [Math.cos(a) * r, Math.sin(a) * r], B = [Math.cos(b) * r, Math.sin(b) * r], g = Math.min(y(A[0], A[1]), y(B[0], B[1])); for (let j = 0; j < 3; j++) D.beam([A[0], g + 0.14 + j * 0.24, A[1]], [B[0], g + 0.14 + j * 0.24, B[1]], 0.2, j % 2 ? BLUE : 0xa98a62, 0); D.box(A[0], g + 0.35, A[1], 0.16, 0.9, 0.16, 0x7a6248, 0, 'b'); p.fence(A[0], A[1], B[0], B[1], g - 0.2, g + 0.8); } }
 }
 
 interface Loft { brick: number; stone: number; h: number; /** Sill and height of every row of windows. */ rows: [number, number][]; bay: number; pier: number; /** Panes side by side, and one over the other. */ cols: number; up: number; caps?: boolean; weave?: number; base: number; /** Walls without trimmings, and bays with doors by wall. */ back?: number[]; doors?: Record<number, number[]> }

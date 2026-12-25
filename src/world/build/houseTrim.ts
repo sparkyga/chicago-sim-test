@@ -5,7 +5,7 @@ import { STOOP, inRing } from '../collision';
 import type { HeightGrid } from './ground';
 import { eaveOf, roofParams, roofY } from './roofs';
 import { PORCH, SHOP_H, TRIMS, dice, floors, frontOf, lookOf, paintOf, shopDoors, type Look } from './look';
-import { PARAPET, PLAIN, goesOn } from './facades';
+import { PARAPET, PLAIN, frontLook, goesOn } from './facades';
 import type { Posts } from './props';
 import type { Shape } from './shape';
 
@@ -145,7 +145,7 @@ export function houseTrim(a: Pack['a'], size: number, S: Shape, H: HeightGrid, p
       const k3 = vf[i] & 3, plain = !!(vf[i] & PLAIN);
       if (L < 2.2 || !k3) continue;
       const ux = dx / L, uz = dz / L, nx = -uz, nz = ux; // outward
-      const ang = Math.atan2(-nz, nx), on = k3 === 2 && goesOn(a, b, q, ax, az, ax + dx, az + dz), KF = k3 === 2 && (plain || pitched || on) ? { ...K, bay: 0 } : K;
+      const ang = Math.atan2(-nz, nx), on = k3 === 2 && goesOn(a, b, q, ax, az, ax + dx, az + dz), KF = k3 === 2 ? frontLook(a, b, q, K, plain, pitched, on) : K;
       if (k3 === 2 && vf[i] & 4 && !shop && st !== STYLE.GARAGE && st !== STYLE.DECK) for (const u of frontOf(KF, L, lv, shop, true).doors) {
         const X = c + ax + ux * u, Z = c + az + uz * u;
         if (X < 0 || Z < 0 || X > size || Z > size) continue;

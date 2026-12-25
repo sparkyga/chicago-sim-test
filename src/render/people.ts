@@ -3,11 +3,12 @@ import { clip, clipsReady, type Motion } from '../anim/clips';
 import { CODE, closeUp, distant } from '../anim/folk';
 import { sway, tip } from '../anim/cut';
 import { DOING, Sketch } from '../anim/modes';
-import { Mover, type Beat } from '../anim/mover';
+import { Mover, STYLES, type Beat } from '../anim/mover';
+import type { Feel } from '../anim/ways';
 import { B, Body, type Bone, type V3 } from '../anim/rig';
-import { Bend, bends, bent, J, PLAIN, SKIN } from '../anim/skin';
+import { Bend, bends, bent, HIPS, J, PLAIN, SKIN } from '../anim/skin';
 import { between, cloth, fingers, head, nudge, pose, reach, type Pose, type Reach } from '../anim/solve';
-import { Held, handOf, type Prop } from './held';
+import { FAR_PROPS, Held, handOf, type Prop } from './held';
 import { bentDepth, lambert, U, type Bending } from './materials';
 import { hypot } from '../anim/quat';
 
@@ -15,9 +16,9 @@ import { hypot } from '../anim/quat';
 export const MODES = ['stand', 'walk', 'sit', 'cheer', 'wave', 'clap', 'point', 'shout', 'work', 'carry', 'phone', 'pitch', 'bat', 'lean', 'dance', 'crouch', 'toss'] as const;
 export type Mode = (typeof MODES)[number];
 /** Things a person may wear or carry. */
-export const WEAR = { cap: 1, longHair: 2, backpack: 4, coat: 8, beanie: 16, apron: 32, tray: 64, bag: 128, skirt: 256, vest: 512, shorts: 1024, barefoot: 2048, /** Head, forearms and hands are drawn by somebody else. */ own: 4096 } as const;
+export const WEAR = { cap: 1, longHair: 2, backpack: 4, coat: 8, beanie: 16, apron: 32, tray: 64, bag: 128, skirt: 256, vest: 512, shorts: 1024, barefoot: 2048, /** Head, forearms and hands are drawn by somebody else. */ own: 4096, bun: 8192, beard: 16384, /** Sleeves down to the wrist; a skirt of the same cloth as the top. */ sleeves: 32768, dress: 65536 } as const;
 
-export interface Folk { skin: number; hair: number; top: number; low: number; /** Colour of the cap, apron, vest or bag. */ accent: number; wear: number }
+export interface Folk { skin: number; hair: number; top: number; low: number; /** Colour of the cap, apron, vest or bag. */ accent: number; wear: number; /** How broad they are, 0 slim to 1 stout, and which shoes. */ build?: number; shoes?: number }
 export interface Person {
   x: number; y: number; z: number;
   /** 0 faces north, like the player. */
@@ -59,6 +60,8 @@ export interface Person {
   bones?: { body: Body; grip?: [number, number] } | null;
   /** How they walk: a name from STYLES in anim/gait.ts. Left out, everybody gets a way of their own. */
   style?: string;
+  /** What the day does to them, beyond the weather and what they carry on their backs: `{ tired: 1 }`, `{ pockets: [1, 1] }`. See `Feel` in anim/ways.ts. */
+  feel?: Partial<Feel>;
   /** Music to walk to, and to mark time to: see `Beat` in anim/mover.ts. */
   beat?: Beat | null;
   /** What they stand on, if that moves as a whole, such as a train: its place and turn. `fore` and `side` are how far it tips people over at the moment, in radians, seen along its own way: ahead and to its right. */
@@ -137,7 +140,7 @@ function walking(name: string): Reel {
   return r;
 }
 /** The recording that comes closest to how somebody walks. */
-const gaitOf = (style: string, v: number) => (v > 3.7 ? 'fast' : v > 2.15 ? 'jog' : style !== 'plain' && style !== 'cold' /* the same legs, only the shoulders are up */ ? style : v < 1.12 ? 'walk10' : 'walk13');
+const gaitOf = (style: string, v: number) => { const w = STYLES[style]?.walk; return v > 3.7 ? 'fast' : v > 2.15 ? 'jog' : w?.length === 1 ? w[0] : v < 1.12 ? 'walk10' : 'walk13'; };
 
 /** Ways to walk, handed out among passers-by. Whoever has gray hair and takes it slowly walks like an old person. */
 const WAYS = ['plain', 'plain', 'plain', 'plain', 'stroll', 'jaunty', 'heavy', 'plain', 'hurried', 'plain', 'tired', 'plain'];
@@ -156,7 +159,7 @@ const UPRIGHT = new Set<string>(['walk', 'stand', 'cheer', 'wave', 'clap', 'poin
 class Actor {
   readonly body = new Body();
   slot = -1; who: Person | null = null;
-  private was = new Body(); private fade = 1; private over = 0.3;
+  private was = new Body(); private fade = 1; private over = 0.3; private readonly treads: [number, number] = [-1, -1];
   private bend = new Bend(PLAIN, DATA);
   private flaps = new Float32Array(6); private grips = new Float32Array(2);
   /** What the body does: walk, a mode, a movement, or a pose of their own. */
@@ -180,7 +183,7 @@ class Actor {
   /** Begin with somebody else. */
   take(p: Person, slot: number) {
     if (this.who !== p) this.mover = null;
-    this.who = p; this.slot = slot; this.fade = 1; this.does = null; this.left = this.down = 0; this.wait = 0; this.grips.fill(0.27); this.roams = false; this.calm = 9; this.acts = ''; this.topped = null; this.pull = 0;
+    this.who = p; this.slot = slot; this.fade = 1; this.felt = 0; this.rail = null; this.does = null; this.left = this.down = 0; this.wait = 0; this.grips.fill(0.27); this.roams = false; this.calm = 9; this.acts = ''; this.topped = null; this.pull = 0;
   }
 
   /** `close` is for those whose feet can be seen: they step on the ground as it is. */
@@ -201,7 +204,7 @@ class Actor {
     if (first) this.y = y;
     if (does !== this.does) {
       if (!first) {
-        this.was.copy(b); this.fade = roams ? 1 : 0; this.over = does === 'sit' || this.does === 'sit' ? 0.6 : 0.42;
+        this.was.copy(b); this.treads[0] = this.treads[1] = -1; this.fade = roams ? 1 : 0; this.over = does === 'sit' || this.does === 'sit' ? 0.6 : 0.42;
         if (this.does === 'pitch' || far > 0.2 + 4 * dt) { this.was.hips[0] -= (dx * -Math.sin(yaw) - dz * Math.cos(yaw)) / p.scale; this.was.hips[2] -= (dx * Math.cos(yaw) - dz * Math.sin(yaw)) / p.scale; this.was.solve(); } // the last step is kept, and so is the place of somebody who gets up from a seat behind them
       }
       this.does = does; this.time = first && m?.loop ? (p.phase * 47) % 47 : 0; // whoever comes into sight has been at it for a while
@@ -218,11 +221,11 @@ class Actor {
     else if (m) { m.sample(p.move ? p.move.t : this.time, b); b.solve(); for (const i of [0, 1] as const) this.grasp(i, m.grips?.[i] ?? 0.35, m.points?.[i] ?? 0, dt); if (!p.move && !m.loop && this.time >= m.length) p.motion = null; }
     else if (p.pose) { const q = typeof p.pose === 'function' ? p.pose(t) : p.pose; pose(b, q); this.close(q, dt); } else { sketch(p.mode, t + p.phase * 60, p.phase, p.speed, p.seat); pose(b, S.p); this.close(S.p, dt); }
     if (o?.fore !== undefined && Math.abs(o.fore) + Math.abs(o.side!) > 0.002) this.rock(p, o.fore, o.side!, yaw, does === 'sit' || !!m);
-    if (p.led || this.pull > 0.01) this.lead(p, first ? 1 : dt, !p.bones && !m && !p.pose);
+    if (p.led || this.pull > 0.01 || this.rail) this.lead(p, first ? 1 : dt, !p.bones && !m && !p.pose);
     this.x = x; this.y = y; this.z = z; this.yaw = yaw; this.on = !!o;
     if ((!roams || this.topped) && (p.look || Math.abs(this.left) + Math.abs(this.down) > 0.01)) this.watch(p, dt);
     if (p.nod) tip(b, p.nod[0], p.nod[1], p.nod[2]);
-    if (this.fade < 1) { this.fade = Math.min(1, this.fade + dt / this.over); const k = this.fade * this.fade * (3 - 2 * this.fade); if (k < 1) between(this.was, b, b, k); }
+    if (this.fade < 1) { this.fade = Math.min(1, this.fade + dt / this.over); const k = this.fade * this.fade * (3 - 2 * this.fade); if (k < 1) between(this.was, b, b, k, this.treads); }
     cloth(this.bend, b, this.flaps, first ? 0 : dt);
     this.bend.at(this.slot * SIZE).set(b);
     POOL.touch(this.slot);
@@ -232,6 +235,7 @@ class Actor {
   private walk(p: Person, dt: number, t: number, close: boolean, dx: number, dz: number, x: number, y: number, z: number, yaw: number) {
     const M = this.mover!, g = M.go, k = 1 / p.scale, b = this.body, v = dt > 0 ? k / dt : 0;
     g.x = x * k; g.y = y * k; g.z = z * k; g.yaw = yaw; g.vx = dx * v; g.vz = dz * v; g.vy = 0; g.ground = true; g.floor = close && !p.on && People.ground ? this.floor : null; g.style = p.style ?? this.way; g.beat = p.beat ?? null;
+    if ((this.felt -= dt) < 0) this.weathered(p);
     g.hands[1] = p.folk.wear & WEAR.bag || p.holds?.[1] ? 0.6 : 0; g.hands[0] = p.holds?.[0] ? 0.6 : 0;
     if (p.look) { this.aim(p); g.look = this.sight; this.sight.yaw = this.toL; this.sight.pitch = -this.toD; } else g.look = null;
     if (p.mode !== this.acts) { const was = this.acts; this.acts = p.mode; if (p.mode !== 'walk' && p.mode !== 'stand') { this.last = p.mode; M.play(this.gesture, { upper: true, fade: 0.25, out: 0.3 }); } else if (was) M.stop(0.3); }
@@ -243,10 +247,21 @@ class Actor {
     p.stride = (M.phase - p.phase + 2) % 1;
     for (const i of [0, 1] as const) this.grasp(i, i && p.folk.wear & WEAR.bag ? 0.9 : top?.grips ? top.grips[i] : M.running ? 0.5 : 0.27, top?.points?.[i] ?? 0, dt);
   }
+  /** Weather and ground, once in a while: nobody notices the wind sixty times a second. */
+  private weathered(p: Person) {
+    this.felt = 0.7 + 0.5 * p.phase;
+    const f = this.mover!.go.feel, u = (p.phase * 7.31) % 1; f.soft = f.slick = f.cold = f.tired = f.wind = 0; f.load = p.folk.wear & WEAR.backpack ? 0.45 : 0;
+    if (!p.on) People.weather?.(p.x, p.y, p.z, p.yaw, f);
+    // Some have their hands in their pockets, and most of them when it is cold: both, or the one that has nothing to do.
+    const some = f.cold > 0.3 ? 0.75 : 0.16, both = u < some * 0.55; f.pockets[0] = u < some ? 1 : 0; f.pockets[1] = both ? 1 : 0;
+    if (p.feel) Object.assign(f, p.feel);
+    this.rail = null; if (!p.on && People.rail && u > 0.45 && Math.abs(this.mover!.slope) > 0.3) { const r = People.rail(p.x, p.y, p.z, p.yaw, this.mover!.slope); if (r && !p.holds?.[r.hand] && !(r.hand && p.folk.wear & WEAR.bag) && !p.over && !p.prop) { this.rail = r; f.pockets[r.hand] = 0; } this.felt = 0.3; }
+  }
+  private felt = 0;
   /** What lies on top of the legs now. */
   private topped: Motion | null = null;
   private engine(p: Person) {
-    const M = new Mover(Math.floor(p.phase * 1e6) + 1);
+    const M = new Mover(Math.floor(p.phase * 1e6) + 1); M.led = true;
     M.onstep = (_, k) => { const q = this.who; if (q && !q.on && !q.silent && People.onstep) People.onstep(q.x, q.z, q.y, k); };
     return M;
   }
@@ -263,11 +278,14 @@ class Actor {
     if (sits) { nudge(b, B.spine, -a * 0.5, 0, r * 0.5); nudge(b, B.chest, -a * 0.35, 0, r * 0.35); nudge(b, B.head, a * 0.35, 0, -r * 0.45); b.solve(); } else { nudge(b, B.hips, -a * 0.6, 0, r * 0.6); nudge(b, B.spine, -a * 0.35, 0, r * 0.35); nudge(b, B.head, a * 0.4, 0, -r * 0.4); sway(b, 0.8 * a, 0, 0.8 * r); }
   }
   /** The hand that is held from outside, on top of everything else. */
+  /** A railing beside stairs that some of them take hold of: where the hand is on it, a little ahead, sliding along. */
+  private rail: { hand: 0 | 1; out: number } | null = null; private readonly bar: V3 = [1, 0, 0]; private readonly hold0: V3 = [0, 0, 0];
+  private along(p: Person): V3 { const k = this.mover?.slope ?? 0, h = this.hold0; this.bar[1] = k; h[0] = 0.2; h[1] = 1.04 / p.scale + 0.2 * k; h[2] = (0.95 * this.rail!.out) / p.scale; return h; }
   private pull = 0; private side: 0 | 1 = 0; private goal: Reach = { at: [0, 0, 0], grip: 0.95, k: 0 }; private own: V3 = [0, 0, 0];
   private lead(p: Person, dt: number, free: boolean) {
-    const b = this.body, g = this.goal, w = this.own; if (p.led) { this.side = p.led.hand; g.bar = p.led.bar ?? null; }
+    const b = this.body, g = this.goal, w = this.own, l = this.rail && !p.led ? this.along(p) : null; if (p.led) { this.side = p.led.hand; g.bar = p.led.bar ?? null; } else if (l) { if (this.pull < 0.02) this.side = this.rail!.hand; g.bar = this.bar; }
     const i = this.side, j = (i ? B.handL : B.handR) * 3; w[0] = b.p[j]; w[1] = b.p[j + 1]; w[2] = b.p[j + 2];
-    const at = p.led && free ? p.led.at(w) : null; if (at) { g.at[0] = at[0]; g.at[1] = at[1]; g.at[2] = at[2]; }
+    const at = p.led && free ? p.led.at(w) : l && this.side === this.rail!.hand ? l : null; if (at) { g.at[0] = at[0]; g.at[1] = at[1]; g.at[2] = at[2]; }
     this.pull += ((at ? 1 : 0) - this.pull) * (1 - Math.exp(-9 * dt)); g.k = this.pull; if (g.k > 0.01) reach(b, i, g);
   }
   private grasp(i: 0 | 1, g: number, point: number, dt: number) { if (this.pull > 0.5 && i === this.side) { g = 0.95; point = 0; } this.grips[i] += (g - this.grips[i]) * (1 - Math.exp(-14 * dt)); fingers(this.bend, i, this.grips[i], point); }
@@ -312,6 +330,10 @@ const SPARE = new THREE.Object3D(), M = new THREE.Matrix4(), V = new THREE.Vecto
 // ----------------------------------------------------------------- drawing --
 /** What somebody with `WEAR.own` has of their own: it shrinks into the joint. */
 const OWNED = [B.head, B.foreR, B.foreL, B.handR, B.handL, J.fingersR, J.fingersL];
+/** Metres that cloth lies farther out than on the usual body, for the slimmest and the stoutest. */
+const FAT = [-0.009, 0.05];
+/** Shoes that are not black. */
+const SHOES = [0xe9e6df, 0x6b4a33, 0xa98a63, 0x7d8388, 0x8c3b36, 0x3a5578];
 const HEAD = /* glsl */ `${SKIN}
 attribute vec4 at;    // x, y, z, yaw
 attribute vec4 doing; // place of the bend, scale, what they wear
@@ -319,6 +341,11 @@ attribute vec3 cSkin, cTop, cLow, cHair, cAcc;
 void person() {
   int s = int(doing.x + 0.5), o = int(rig.w + 0.5);
   skin(ivec2((s % ${WIDE}) * ${PLAIN * 2}, s / ${WIDE}));
+  { // Some are slim and some are stout: cloth and skin move out along their normals, most at the belly, not at all at neck, head, hands and feet.
+    int j = int(rig.x + 0.5); float y = position.y - ${HIPS.toFixed(4)}, fat = fract(doing.w) * ${(FAT[1] - FAT[0]).toFixed(4)} + ${FAT[0].toFixed(4)};
+    float part = j <= ${B.chest} || (j > ${B.toeL} && j != ${J.fingersR} && j != ${J.fingersL}) ? (1.0 - 0.9 * smoothstep(0.2, 0.44, y)) * (normal.x > 0.0 && y > -0.02 ? 1.0 + 0.35 * normal.x : 1.0) : j == ${B.thighR} || j == ${B.thighL} ? 0.6 * smoothstep(-0.5, -0.05, y) : j == ${B.upperR} || j == ${B.upperL} ? 0.4 : 0.0;
+    pv += nv * fat * part;
+  }
   if (o != 0 && ((int(doing.z + 0.5) >> (o - 1)) & 1) == 0) pv = vec3(0.0);
   if ((int(doing.z + 0.5) & ${WEAR.own}) != 0) { int j = int(rig.x + 0.5); if (${OWNED.map((j) => `j == ${j}`).join(' || ')}) pv = texelFetch(uBend, ivec2((s % ${WIDE}) * ${PLAIN * 2} + j * 2, s / ${WIDE}), 0).xyz; }
   float yw = at.w + 1.5707963, c = cos(yw), n = sin(yw);
@@ -332,17 +359,19 @@ function parts() {
   const b: Bending = { name: 'people', head: HEAD, call: 'person();', uniforms: { uBend: { value: POOL.tex } } };
   const mat = lambert({
     name: 'people', uniforms: b.uniforms,
-    vHead: `attribute vec4 pcol;\nvarying vec3 vCol;\n${HEAD}`,
+    vHead: `attribute vec4 pcol;\nconst vec3 SHOES[${SHOES.length}] = vec3[](${SHOES.map((h) => `vec3(${[16, 8, 0].map((b) => (((h >> b) & 255) / 255).toFixed(3)).join(', ')})`).join(', ')});\nvarying vec3 vCol;\n${HEAD}`,
     vNormal: 'person();\nvec3 objectNormal = nv;',
     vBegin: `transformed = pv;
       int k = int(pcol.a * 255.0 + 0.5), on = int(doing.z + 0.5);
-      vCol = k == ${CODE.SKIN} ? cSkin : k == ${CODE.TOP} ? cTop : k == ${CODE.LOW} ? cLow : k == ${CODE.HAIR} ? cHair : k == ${CODE.ACC} ? cAcc : k == ${CODE.FORE} ? ((on & ${WEAR.coat}) != 0 ? cTop : cSkin) : k == ${CODE.SHIN} ? ((on & ${WEAR.skirt | WEAR.shorts}) != 0 ? cSkin : cLow) : k == ${CODE.SHOE} && (on & ${WEAR.barefoot}) != 0 ? cSkin : pow(pcol.rgb, vec3(2.2));`,
+      vCol = k == ${CODE.SKIN} ? cSkin : k == ${CODE.TOP} ? cTop : k == ${CODE.LOW} ? ((on & ${WEAR.dress}) != 0 ? cTop : cLow) : k == ${CODE.HAIR} ? cHair : k == ${CODE.ACC} ? cAcc : k == ${CODE.FORE} ? ((on & ${WEAR.coat | WEAR.sleeves}) != 0 ? cTop : cSkin) : k == ${CODE.SHIN} ? ((on & ${WEAR.skirt | WEAR.shorts}) != 0 ? cSkin : cLow) : k == ${CODE.SHOE} && (on & ${WEAR.barefoot}) != 0 ? cSkin : k == ${CODE.SHOE} && doing.w >= 1.0 ? pow(SHOES[int(doing.w) - 1], vec3(2.2)) : pow(pcol.rgb, vec3(2.2));`,
     fHead: 'varying vec3 vCol;',
     color: 'diffuseColor.rgb = weathered(vCol, n, w, 0.25);',
   });
   return (shared = { near: closeUp(), far: distant(), mat, depth: bentDepth(b) });
 }
 
+/** The far half of the sun's shadows, beyond a hundred metres: 70 cm to a point, so that somebody on foot would be less than one. */
+export const coarse = (sun: THREE.Camera) => { const c = sun as THREE.OrthographicCamera; return c.right - c.left > 700; };
 const FIELDS: [string, number][] = [['at', 4], ['doing', 4], ['cSkin', 3], ['cTop', 3], ['cLow', 3], ['cHair', 3], ['cAcc', 3]];
 class Batch {
   readonly mesh: THREE.Mesh;
@@ -363,12 +392,14 @@ class Batch {
   }
   put(p: Person, slot: number) {
     const i = this.n++, f = p.folk, A = this.a;
-    A.at.setXYZW(i, p.x, p.y, p.z, p.yaw); A.doing.setXYZW(i, slot, p.scale, f.wear, 0);
+    A.at.setXYZW(i, p.x, p.y, p.z, p.yaw); A.doing.setXYZW(i, slot, p.scale, f.wear, (f.shoes ?? 0) + Math.min(0.99, f.build ?? 0.153));
     dye(A.cSkin, i, f.skin); dye(A.cTop, i, f.top); dye(A.cLow, i, f.low); dye(A.cHair, i, f.hair); dye(A.cAcc, i, f.accent);
   }
-  end() {
-    (this.mesh.geometry as THREE.InstancedBufferGeometry).instanceCount = this.n;
-    this.mesh.visible = this.n > 0;
+  /** Of those put in, all throw a shadow and the first `seen` are drawn. */
+  end(seen = this.n) {
+    const g = this.mesh.geometry as THREE.InstancedBufferGeometry, all = this.n; g.instanceCount = seen;
+    this.mesh.visible = all > 0;
+    this.mesh.onBeforeShadow = (_r, _o, _c, sun) => { g.instanceCount = coarse(sun) ? 0 : all; }; this.mesh.onAfterShadow = () => { g.instanceCount = seen; };
     if (this.n) for (const [k, s] of FIELDS) { const b = this.a[k]; b.clearUpdateRanges(); b.addUpdateRange(0, this.n * s); b.needsUpdate = true; }
   }
 }
@@ -385,11 +416,14 @@ const CALM = new Set<string>(['stand', 'sit', 'lean', 'crouch', 'phone', 'carry'
 /** Closer than this somebody gets a pose of their own; farther away than the second they go back to a reel. */
 const IN = 15, OUT = 18;
 
+/** An upright fist in front of the right shoulder of somebody far away: thumb up, knuckles to the right. */
+const FIST = new THREE.Matrix4().makeBasis(new THREE.Vector3(0.03, 1, 0), new THREE.Vector3(-1, 0.03, 0), new THREE.Vector3(0, 0, 1)).setPosition(0.13, 1.17, 0.16);
+function aloft(p: Person) { return M.compose(V.set(p.x, p.y, p.z), Q.setFromAxisAngle(UP, p.yaw + Math.PI / 2), V2.setScalar(p.scale)).multiply(FIST); }
 /** A group of simple people drawn together. Detailed ones near the camera, plain ones farther out, none beyond `far`. */
 export class People {
   readonly root = new THREE.Group();
   readonly all: Person[] = [];
-  private near: Batch; private plain: Batch;
+  private near: Batch; private plain: Batch; /** Those close by and their bends, for the shadows. */ private shades: (Person | number)[] = [];
   private then = 0; private frame = 0; private held = new Held(this.root);
   private acts = new Map<Person, Actor>(); private idle: Actor[] = [];
 
@@ -406,12 +440,19 @@ export class People {
   static away: ((c: People, p: Person) => boolean) | null = null;
   /** A foot of somebody close by comes down: where, and how hard. */
   static onstep: ((x: number, z: number, y: number, force: number) => void) | null = null;
+  /** Is there a railing to hold on to beside whoever goes up or down there? See game/underfoot.ts. */
+  static rail: ((x: number, y: number, z: number, yaw: number, slope: number) => { hand: 0 | 1; out: number } | null) | null = null;
+  /** Which way the camera looks, level: x and z of length 1, or nothing if that is unknown or it looks at its own feet. Whoever is behind it gets a new pose three times less often: nobody sees more of them than a shadow. */
+  static ahead: { x: number; z: number; on: boolean } = { x: 0, z: 0, on: false };
+  static look(q: { x: number; y: number; z: number; w: number }) { const o = People.ahead, x = -2 * (q.x * q.z + q.w * q.y), z = 2 * (q.x * q.x + q.y * q.y) - 1, l = hypot(x, z); o.on = l > 0.5; if (o.on) { o.x = x / l; o.z = z / l; } }
+  /** What weather and ground do to whoever is at this place and looks that way: fills in what counts out of doors. */
+  static weather: ((x: number, y: number, z: number, yaw: number, f: Feel) => void) | null = null;
 
   /** The clock they move by. Somebody who goes on while the world stands still brings one of their own. */
   clocked = () => U.uTime.value;
   constructor(readonly max: number, private far = 170, private split = 26) {
     const p = parts();
-    this.near = new Batch(Math.min(max, 60), p.near, p.mat, p.depth, true);
+    this.near = new Batch(Math.min(max, 60), p.near, p.mat, p.depth, false); // the simple bodies throw the shadow for them
     this.plain = new Batch(max, p.far, p.mat, p.depth, true);
     this.root.add(this.near.mesh, this.plain.mesh);
     People.crowds.add(this);
@@ -423,6 +464,9 @@ export class People {
     return q;
   }
   remove(p: Person) { const i = this.all.indexOf(p); if (i >= 0) this.all.splice(i, 1); this.leave(p); }
+
+  /** What this crowd may hold, made before anybody does: gives the mesh, whose shader can be asked for early. */
+  things(...p: Prop[]) { return this.held.add(...p); }
 
   private leave(p: Person) {
     const a = this.acts.get(p);
@@ -441,7 +485,7 @@ export class People {
   update(cam: { x: number; y: number; z: number }) {
     const { near, plain, all, acts } = this, T = this.clocked(), dt = Math.min(0.2, Math.max(0, T - this.then));
     this.then = T; this.frame++;
-    near.n = plain.n = 0; this.held.begin();
+    near.n = plain.n = 0; this.shades.length = 0; this.held.begin();
     for (let k = 0; k < all.length; k++) {
       const p = all[k];
       const d = (p.x - cam.x) ** 2 + (p.y - cam.y) ** 2 + (p.z - cam.z) ** 2;
@@ -452,18 +496,23 @@ export class People {
       close = !!a;
       if (a) {
         // Twenty steps away nobody can tell whether somebody claps sixty times a second or twenty, and closer up not with somebody who just sits there.
-        const every = p.keen || p.bones || p.move || a.walks ? 1 : a.quiet && CALM.has(p.mode) && !p.motion && !p.pose && !p.over && !p.lives ? (d < 9 ? 1 : d < 49 ? 2 : 4) : d < 64 ? 1 : d < 169 ? 2 : 3;
+        const E = People.ahead, behind = E.on && !p.keen && !p.bones && !p.move && !p.beat /* one hears whether a band keeps step */ && d > 6 && (p.x - cam.x) * E.x + (p.z - cam.z) * E.z < -1.5;
+        const every = behind ? 3 : p.keen || p.bones || p.move || a.walks ? 1 : a.quiet && CALM.has(p.mode) && !p.motion && !p.pose && !p.over && !p.lives ? (d < 9 ? 1 : d < 49 ? 2 : 4) : d < 64 ? 1 : d < 169 ? 2 : 3;
         a.wait += dt;
         if (every === 1 || (this.frame + k) % every === 0 || a.wait >= 1) { a.update(p, Math.min(a.wait, 0.2), T, d < 81); a.wait = 0; }
         const small = p.prop ?? (p.mode === 'phone' && !p.holds && !p.pose && !p.motion ? 'phone' : null); if (small) this.held.put(small, a.grip(p, handOf(small), M));
         if (p.holds) for (const i of [0, 1] as const) { const o = p.holds[i]; if (!o) continue; if (o.parent !== this.root) this.root.add(o); o.visible = true; a.hold(p, i ? B.handL : B.handR, o); }
       }
-      else if (p.mode === 'walk') { const l = walking(gaitOf(styleOf(p), p.speed)).long; p.stride = (p.stride + (dt * p.speed) / (l || 1)) % 1; }
+      else if (p.prop && FAR_PROPS.has(p.prop)) this.held.put(p.prop, aloft(p));
+      if (!a && p.mode === 'walk') { const l = walking(gaitOf(styleOf(p), p.speed)).long; p.stride = (p.stride + (dt * p.speed) / (l || 1)) % 1; }
       if (p.unseen) continue;
       const slot = a ? a.slot : this.seen(p);
-      if (!p.simple && (p.keen || d < this.split * this.split) && near.n < 60 && near.n < this.max) near.put(p, slot); else if (plain.n < this.max) plain.put(p, slot);
+      if (!p.simple && (p.keen || d < this.split * this.split) && near.n < 60 && near.n < this.max) { near.put(p, slot); this.shades.push(p, slot); } else if (plain.n < this.max) plain.put(p, slot);
     }
-    near.end(); plain.end(); this.held.end();
+    // One or two alone throw their own shadow: a mesh of simple bodies only for that would be one more to draw.
+    const seen = plain.n, D = this.shades, own = !seen && near.n <= 2; near.mesh.castShadow = own;
+    if (!own) for (let i = 0; i < D.length; i += 2) if (plain.n < this.max) plain.put(D[i] as Person, D[i + 1] as number);
+    near.end(); plain.end(seen); this.held.end();
     POOL.send();
   }
 
@@ -485,19 +534,27 @@ export class People {
   dispose() { People.crowds.delete(this); this.held.dispose(); for (const p of [...this.acts.keys()]) this.leave(p); for (const b of [this.near, this.plain]) b.mesh.geometry.dispose(); }
 }
 
-const SKINS = [0xf3cfb3, 0xe3ad88, 0xc78a5f, 0x9a6038, 0x704327, 0x4b2c1c], HAIRS = [0x1f1a19, 0x2c1f18, 0x4e3020, 0x7a5232, 0xd8b36a, 0xa5482a, 0xa9a7a3];
-const TOPS = [0x24406e, 0xd3243b, 0xf3f1ea, 0x3f8f5b, 0x26282b, 0x9aa0a4, 0x7fc4e6, 0xe0a93b, 0x7d4a7a, 0xcf6d4a, 0x4b6f63, 0x8c98a4], LOWS = [0x3d5a80, 0x2b2d31, 0xb99d6f, 0x55606a, 0x24324a, 0x6b5b4b], COATS = [0x26282b, 0x24406e, 0x5b3a2e, 0x6a6f73, 0x7b2f35, 0x3f5147, 0xc9b38c, 0x1f2a3a];
+const SKINS = [0xf3cfb3, 0xe3ad88, 0xc78a5f, 0x9a6038, 0x704327, 0x4b2c1c];
+/** Hair by skin, light to dark, the likely ones more than once. Gray comes with the years, see below. */
+const HAIRS = [[0x4e3020, 0x7a5232, 0x2c1f18, 0xd8b36a, 0x7a5232, 0xa5482a, 0xb98d55, 0x4e3020], [0x2c1f18, 0x4e3020, 0x7a5232, 0x1f1a19, 0x4e3020, 0xb98d55], [0x1f1a19, 0x2c1f18, 0x2c1f18, 0x4e3020], [0x1f1a19, 0x1f1a19, 0x2c1f18, 0x3a2519], [0x1f1a19, 0x1f1a19, 0x16120f, 0x2c1f18], [0x16120f, 0x1f1a19, 0x16120f]], GRAYS = [0xa9a7a3, 0xa9a7a3, 0xd6d3cc];
+const TOPS = [0x24406e, 0xd3243b, 0xf3f1ea, 0x3f8f5b, 0x26282b, 0x9aa0a4, 0x7fc4e6, 0xe0a93b, 0x7d4a7a, 0xcf6d4a, 0x4b6f63, 0x8c98a4, 0xe8c9c0, 0x7a2f3c, 0x2f6f7a, 0xb7bd8a, 0x5a4a8a, 0xd98a9a, 0x6f4e37, 0xc8d6e5, 0x1f5c46, 0xf0dfa8], LOWS = [0x3d5a80, 0x2b2d31, 0xb99d6f, 0x55606a, 0x24324a, 0x6b5b4b, 0x7f95ad, 0x1f2022, 0x6b6f4a, 0xd9d3c4, 0x5e2f36, 0x8a8f94], COATS = [0x26282b, 0x24406e, 0x5b3a2e, 0x6a6f73, 0x7b2f35, 0x3f5147, 0xc9b38c, 0x1f2a3a, 0xa7552f, 0x8a94a0, 0x5a4a6a, 0xb8923a];
 
 /** Dusty, so a crowd stays in the background and the player's own bright outfit stands out. */
 const dusty = (h: number, k = 0.34) => { const g = [0x8f, 0x8c, 0x84]; return [16, 8, 0].reduce((o, s, i) => o | (Math.round(((h >> s) & 255) * (1 - k) + g[i] * k) << s), 0); };
 
 /** Someone made up, in plain clothes. `cold` puts them in a coat, `fan` in ballpark colours, `rnd` returns 0..1. */
-export function folk(rnd: () => number, o: { cold?: boolean; fan?: boolean } = {}): Folk {
-  const pick = (a: number[]) => a[Math.floor(rnd() * a.length)], r = rnd();
+export function folk(rnd: () => number, o: { cold?: boolean; fan?: boolean; warm?: boolean } = {}): Folk {
+  const pick = <T>(a: readonly T[]) => a[Math.floor(rnd() * a.length)], r = rnd(), light = Math.floor(rnd() * SKINS.length), old = rnd() < 0.15, h = rnd();
   let wear = 0;
-  if (rnd() < 0.42) wear |= WEAR.longHair;
-  if (o.cold) { wear |= WEAR.coat; if (rnd() < 0.55) wear |= WEAR.beanie; } else { if (rnd() < 0.18) wear |= WEAR.cap; if (r < 0.12) wear |= WEAR.skirt; }
+  if (h < 0.32) wear |= WEAR.longHair; else if (h < 0.46) wear |= WEAR.bun; else if (h > 0.8) wear |= WEAR.beard;
+  if (o.cold) { wear |= WEAR.coat; if (rnd() < 0.55) wear |= WEAR.beanie; } else {
+    if (rnd() < 0.18) wear |= WEAR.cap;
+    if (r < 0.14 && !(wear & WEAR.beard)) wear |= WEAR.skirt | (r < 0.08 ? WEAR.dress : 0); else if (r < (o.warm ? 0.45 : 0.24)) wear |= WEAR.shorts;
+    if (rnd() < (o.warm ? 0.12 : 0.42)) wear |= WEAR.sleeves;
+  }
+  if (wear & WEAR.cap) wear &= ~WEAR.bun;
   if (rnd() < 0.16) wear |= WEAR.backpack; else if (rnd() < 0.14) wear |= WEAR.bag;
-  if (o.fan) wear = (wear & ~WEAR.beanie) | (rnd() < 0.6 ? WEAR.cap : 0);
-  return { skin: pick(SKINS), hair: pick(HAIRS), top: dusty(o.cold ? pick(COATS) : o.fan ? pick([0x1d3f8f, 0x1d3f8f, 0xf3f1ea, 0xcc3433]) : pick(TOPS), o.fan ? 0.2 : 0.34), low: dusty(pick(LOWS), 0.2), accent: dusty(o.fan ? 0x1d3f8f : pick(TOPS), 0.25), wear };
+  if (o.fan) wear = (wear & ~(WEAR.beanie | WEAR.dress)) | (rnd() < 0.6 ? WEAR.cap : 0);
+  const b = rnd(), shoes = rnd() < 0.4 ? 0 : 1 + Math.floor(rnd() * SHOES.length);
+  return { skin: SKINS[light], hair: old ? pick(GRAYS) : pick(HAIRS[light]), top: dusty(o.cold ? pick(COATS) : o.fan ? pick([0x1d3f8f, 0x1d3f8f, 0xf3f1ea, 0xcc3433]) : pick(TOPS), o.fan ? 0.2 : 0.3), low: dusty(pick(LOWS), 0.2), accent: dusty(o.fan ? 0x1d3f8f : pick(TOPS), 0.25), wear, shoes, build: b < 0.25 ? 0.12 * rnd() : b < 0.75 ? 0.12 + 0.3 * rnd() : 0.42 + 0.56 * rnd() };
 }

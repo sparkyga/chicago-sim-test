@@ -68,7 +68,7 @@ export function goldgarden(k: Kit) {
  *  balusters beside the stairs. */
 export function wacker(k: Kit) {
   k.cast = 90;
-  const p = k.wall(1119.93, 457.6, 1119.72, 447.3), S = p.draw, L = 10.3, W = 0xe9e8e2, SIDING = 0xb3bcb8, ROOF = 0x5a5550, y = 5.95, top = 10.3, o = 1.7;
+  const p = k.wall(1119.93, 457.6, 1119.72, 447.3), S = p.draw, L = 10.3, W = 0xcdb27e, SIDING = 0xb9985e, ROOF = 0x5a5550, y = 5.95, top = 10.3, o = 1.7;
   roofed(p, [o, 0], [-13, 0], L / 2, y, top, ROOF, M.SHINGLE, { over: 0.55, wall: SIDING, wallCode: M.BOARDS });
   S.quad([0.02, y - 0.35, L / 2], [0.02, y - 0.35, -L / 2], [0.02, y, -L / 2], [0.02, y, L / 2], SIDING, M.BOARDS); S.quad([0, y, -L / 2], [0, y, L / 2], [o, y, L / 2], [o, y, -L / 2], 0xd8d6cd, M.BOARDS, true);
   for (const s of [1, -1]) { S.beam([o + 0.12, y - 0.35, s * (L / 2 + 0.5)], [o + 0.12, top + 0.08, 0], 0.26, W); for (const u of [0.12, 0.42, 0.7]) S.box(o + 0.12, y + (top - y) * u - 0.32, s * (L / 2) * (1 - u), 0.1, 0.42, 0.16, W); }
@@ -78,10 +78,10 @@ export function wacker(k: Kit) {
   const a = -1.4, b = L / 2 - 0.1, f = 2.2, d = 1.25; p.box(d / 2, f - 0.1, (a + b) / 2, d, 0.2, b - a, W, M.BOARDS); S.box(d - 0.05, f + 0.92, (a + b) / 2, 0.14, 0.1, b - a, W); S.box(d - 0.05, f + 0.12, (a + b) / 2, 0.1, 0.08, b - a, W); p.fence(d, a, d, b, f - 0.2, f + 0.95).fence(0, b, d, b, f - 0.2, f + 0.95).fence(0, a, d, a, f - 0.2, f + 0.95);
   for (let i = 0, n = Math.round((b - a) / 0.24); i <= n; i++) S.cyl(d - 0.05, a + ((b - a) * i) / n, f + 0.12, f + 0.9, 0.05, 0.035, 5, W, 0, false); for (const z of [a, b]) { S.box(d - 0.05, f + 0.5, z, 0.2, 1.15, 0.2, W); S.beam([0.05, f + 0.92, z], [d, f + 0.92, z], 0.1, W); for (const u of [0.25, 0.55, 0.85]) S.cyl(d * u, z, f, f + 0.9, 0.05, 0.035, 5, W, 0, false); } for (const z of [a + 0.4, (a + b) / 2, b - 0.4]) S.beam([0.05, f - 1.2, z], [d - 0.1, f - 0.15, z], 0.14, W);
   // Charles Wacker's house beside it: a bay over two floors under a plain gable with a small arched window.
-  const q = k.wall(1120.4, 465.2, 1119.95, 457.7), T = q.draw, C = 0xb9b096, h = 6.95, l = 7.6; roofed(q, [0.5, 0], [-14, 0], l / 2, h, 9.7, ROOF, M.SHINGLE, { over: 0.4, wall: C, wallCode: M.BOARDS }); for (const s of [1, -1]) T.beam([0.6, h - 0.25, s * (l / 2 + 0.35)], [0.6, 9.75, 0], 0.2, W);
-  win(T, 0.52, h + 0.5, 0, 0.8, 1.1, { arch: true, cols: 1, rows: 2, frame: W, trim: W, surround: 0.1 });
-  const e = 1.75, u = 0.95, R: [number, number][] = [[0, e + 1.7], [u, e + 0.95], [u, e - 0.95], [0, e - 1.7]]; q.block(R, 0.2, 6.7); for (let i = 0; i < 3; i++) { const [a0, b0] = [R[i], R[i + 1]], m = [(a0[0] + b0[0]) / 2, (a0[1] + b0[1]) / 2], t = Math.atan2(-(b0[0] - a0[0]), -(b0[1] - a0[1])), g = Math.hypot(b0[0] - a0[0], b0[1] - a0[1]); q.frame(m[0], 0, m[1], t); T.quad([0, 0, g / 2], [0, 0, -g / 2], [0, 6.7, -g / 2], [0, 6.7, g / 2], C, M.BOARDS); for (const y of [1.5, 4.4]) win(T, 0.02, y, 0, g * 0.62, 1.95, { cols: 1, rows: 2, frame: W, trim: W, head: 0.16 }); for (const y of [0.9, 3.8, 6.6]) T.box(0.05, y, 0, 0.16, 0.18, g + 0.08, W, 0, 'k'); } q.frame(); T.quad([0, 6.72, e + 1.75], [u + 0.1, 6.72, e + 1], [u + 0.1, 6.72, e - 1], [0, 6.72, e - 1.75], ROOF, M.SHINGLE);
-  for (const s of [1, -1]) T.cyl(1.5, -2.2 + s * 0.8, 0.9, 3.35, 0.07, 0.06, 7, W); T.quad([1.75, 3.35, -1.1], [1.75, 3.35, -3.3], [0.05, 3.95, -3.3], [0.05, 3.95, -1.1], 0x5a5550, M.SHINGLE, true); T.box(1.7, 3.3, -2.2, 0.1, 0.3, 2.3, W); for (let i = 0; i < 8; i++) T.box(1.72, 3.98, -1.2 - i * 0.29, 0.03, 0.32, 0.05, 0x2a2624);
+  const q = k.wall(1120.4, 465.2, 1119.95, 457.7), T = q.draw, C = 0x8d9399, V = 0xeceae3, h = 6.95, l = 7.6; roofed(q, [0.5, 0], [-14, 0], l / 2, h, 9.7, ROOF, M.SHINGLE, { over: 0.4, wall: C, wallCode: M.BOARDS }); for (const s of [1, -1]) T.beam([0.6, h - 0.25, s * (l / 2 + 0.35)], [0.6, 9.75, 0], 0.2, V);
+  win(T, 0.52, h + 0.5, 0, 0.8, 1.1, { arch: true, cols: 1, rows: 2, frame: V, trim: V, surround: 0.1 });
+  const e = 1.75, u = 0.95, R: [number, number][] = [[0, e + 1.7], [u, e + 0.95], [u, e - 0.95], [0, e - 1.7]]; q.block(R, 0.2, 6.7); for (let i = 0; i < 3; i++) { const [a0, b0] = [R[i], R[i + 1]], m = [(a0[0] + b0[0]) / 2, (a0[1] + b0[1]) / 2], t = Math.atan2(-(b0[0] - a0[0]), -(b0[1] - a0[1])), g = Math.hypot(b0[0] - a0[0], b0[1] - a0[1]); q.frame(m[0], 0, m[1], t); T.quad([0, 0, g / 2], [0, 0, -g / 2], [0, 6.7, -g / 2], [0, 6.7, g / 2], C, M.BOARDS); for (const y of [1.5, 4.4]) win(T, 0.02, y, 0, g * 0.62, 1.95, { cols: 1, rows: 2, frame: V, trim: V, head: 0.16 }); for (const y of [0.9, 3.8, 6.6]) T.box(0.05, y, 0, 0.16, 0.18, g + 0.08, V, 0, 'k'); } q.frame(); T.quad([0, 6.72, e + 1.75], [u + 0.1, 6.72, e + 1], [u + 0.1, 6.72, e - 1], [0, 6.72, e - 1.75], ROOF, M.SHINGLE);
+  for (const s of [1, -1]) T.cyl(1.5, -2.2 + s * 0.8, 0.9, 3.35, 0.07, 0.06, 7, V); T.quad([1.75, 3.35, -1.1], [1.75, 3.35, -3.3], [0.05, 3.95, -3.3], [0.05, 3.95, -1.1], 0x5a5550, M.SHINGLE, true); T.box(1.7, 3.3, -2.2, 0.1, 0.3, 2.3, V); for (let i = 0; i < 8; i++) T.box(1.72, 3.98, -1.2 - i * 0.29, 0.03, 0.32, 0.05, 0x2a2624);
 }
 
 /** The former St. James Church on Orleans Street: a wide roof of brown shingles with chimneys over the row of arches. */
@@ -100,7 +100,7 @@ export function gables(k: Kit) {
     if (!fancy) { S.quad([0.06, 3.2, l / 2], [0.06, 3.2, -l / 2], [0.06, y, -l / 2], [0.06, y, l / 2], color, M.BOARDS); for (const z of [2.1, 0, -2.1]) win(S, 0.06, 3.95, z, 0.95, 2, { cols: 1, rows: 2, frame: W, trim: W, head: 0.16, surround: 0.12 }); }
     win(S, 0.12, y + (top - y) * 0.2, 0, 0.95, (top - y) * 0.42, { cols: 2, rows: 2, frame: W, trim: W, surround: 0.12 }); if (fancy) { const v = y + (top - y) * 0.2 + (top - y) * 0.42 + 0.14; S.quad([0.24, v, 0.85], [0.24, v, -0.85], [0.24, v + 0.4, 0], [0.24, v + 0.4, 0], W, 0, true); }
   };
-  one(1125.5, 571.6, 1125.3, 562.2, 15, 7.05, 10.6, 0x5f6d66, true); one(1182.6, 643.6, 1189.4, 643.5, 17, 6.8, 9.7, 0xc9bfa8, false);
+  one(1125.5, 571.6, 1125.3, 562.2, 15, 7.05, 10.6, 0x5f6d66, true); one(1182.6, 643.6, 1189.4, 643.5, 17, 6.8, 9.7, 0xc0cad6, false);
 }
 
 /** The Crilly apartments: over every door the name of one of the builder's children in stone, at the two ends Eugenie and Florimond, as the streets were called. */

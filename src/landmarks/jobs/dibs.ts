@@ -1,9 +1,10 @@
 import * as THREE from 'three';
+import { Burden } from '../../anim/burden';
 import { audio } from '../../core/audio';
 import { DISPLAY, M, paint, panel, solid } from '../../game/art';
 import { Builder } from '../../game/builder';
 import { free } from '../../game/sites';
-import type { Load } from '../../game/avatar';
+import type { V3 } from '../../anim/rig';
 import type { Game } from '../../game/game';
 import { Shape } from '../../world/build/shape';
 import type { Post } from '../../world/collision';
@@ -17,7 +18,7 @@ export const HEAPS = { away: false };
 const ID = 'dibs', NAME = 'Dibs', FT = 3.28084;
 
 /** Hands on the armrests while it is carried. */
-const LOAD: Load = { hands: [[0.42, 1.02, 0.27], [0.42, 1.02, -0.27]], bar: [[1, -0.05, 0], [1, -0.05, 0]] };
+const LOAD: { hands: [V3, V3]; bar: [V3, V3] } = { hands: [[0.42, 1.02, 0.27], [0.42, 1.02, -0.27]], bar: [[1, -0.05, 0], [1, -0.05, 0]] };
 
 /** Folding lawn chair: aluminium tube and plastic webbing. Faces +x, feet at y = 0. */
 export function chair() {
@@ -49,7 +50,8 @@ export function dibs(g: Game) {
   /** Where the chair is: blown away, in the player's hands, put down somewhere, or back where it belongs. */
   let state: 'blown' | 'held' | 'left' | 'home' = g.quests.has(ID) ? 'home' : 'blown', o: THREE.Group | null = null, spotLive = false;
   const at = new THREE.Vector3(), turn = { a: 0, tip: 0 };
-  let rattle = 2, bob = 0, warned = 0, sway = 0;
+  const heavy = new Burden();
+  let rattle = 2, warned = 0, sway = 0;
   /** Keeps people from walking through it. Moves with it, and is gone while it is carried. */
   let body: Post | null = null;
   const solidAt = (on: boolean) => {
@@ -157,7 +159,7 @@ export function dibs(g: Game) {
     if (state === 'blown' && (rattle -= dt) < 0) { rattle = 2.5 + Math.random() * 3.5; const v = audio.near(at.x, at.z, 26); if (v > 0.01) for (let i = 0; i < 3; i++) audio.tone(1500 + Math.random() * 900, 0.05 * v, 0.07, 'triangle', i * 0.09 + Math.random() * 0.03); }
     if (able() && d < 2.1 && Math.abs(P.y - at.y) < 1.5) g.prompts.offer({ label: 'Pick up the lawn chair', dist: d, act: () => {
       if (!g.claims.take('newport', ID)) return;
-      state = 'held'; bob = 0;
+      state = 'held';
       solidAt(false);
       g.avatar.carrying = LOAD;
       audio.play('step-metal');
@@ -181,8 +183,9 @@ export function dibs(g: Game) {
 
   /** By both armrests, its back away from the body. */
   function carry(dt: number, c: THREE.Group) {
-    const P = g.player, v = Math.hypot(P.vx, P.vz);
-    bob += dt * (3 + v * 1.5);
-    c.position.set(0.48, 0.4 + Math.sin(bob) * 0.008 * Math.min(1, v / 2), 0); c.rotation.set(0, Math.PI, 0.06);
+    // Chair and hands go with the steps.
+    const [x, y, z] = heavy.update(dt, g.avatar.body, 0.5);
+    for (const i of [0, 1] as const) { const h = LOAD.hands[i]; h[0] = 0.42 + x; h[1] = 1.02 + y; h[2] = (i ? -0.27 : 0.27) + z; }
+    c.position.set(0.48 + x, 0.4 + y, z); c.rotation.set(0.5 * z, Math.PI, 0.06 - 0.8 * y);
   }
 }

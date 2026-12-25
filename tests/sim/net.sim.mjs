@@ -2,6 +2,7 @@
 import './env.mjs';
 import { boot, suite, pause } from './boot.mjs';
 import { get } from '../../src/core/get';
+import { ready } from '../../src/anim/clips';
 
 const t = suite('net'), real = globalThis.fetch, clock = globalThis.setTimeout, log = [];
 /** Seconds pass like milliseconds here. */
@@ -12,6 +13,7 @@ const line = (...a) => { let n = 0; const f = (url, o) => { f.n = ++n; const q =
 const all = async (tries) => { try { const r = await get('x', tries); return r.ok ? [...new Uint8Array(await r.arrayBuffer())].join('') : r.status; } catch (e) { return e.message; } };
 const good = () => body([[0, [1, 2, 3]], [1, [4, 5, 6]]]);
 
+await ready; // the movement library fetches its file by itself, and would take one of the answers made up here
 fast(true);
 {
   const r = {}; let f = line('fail', 'fail', good); r.flaky = `${await all()} after ${f.n}`;

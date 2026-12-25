@@ -3,11 +3,11 @@ import type { Shape } from '../../world/build/shape';
 import { clocks, dial } from '../exteriors/clock';
 import { win } from '../exteriors/facade';
 import { box, write, type Kit, type Place } from '../exteriors/kit';
-import { cross, roofed, type XZ } from '../exteriors/roofs';
+import { cross, type XZ } from '../exteriors/roofs';
 import { house, plain, rnd, words } from '../exteriors/townhouses';
 
 /** Banks, the bath house and others on the streets around the park, after photographs. */
-const B = M.BRICK, CUT = M.CONCRETE, G = M.GLOSS, ROOF = M.SHINGLE;
+const B = M.BRICK, CUT = M.CONCRETE, G = M.GLOSS;
 const sheet = (S: Shape, x: number, a: number, b: number, lo: number, hi: number, c: number, m = 0) => S.quad([x, lo, b], [x, lo, a], [x, hi, a], [x, hi, b], c, m);
 /** Round opening of glass under stones; springs at y. */
 function arched(S: Shape, x: number, foot: number, y: number, z: number, r: number, c: number, t = 0.35, lit = false) {
@@ -18,7 +18,7 @@ function arched(S: Shape, x: number, foot: number, y: number, z: number, r: numb
 /** Flat pier with a leafy capital. */
 const pilaster = (S: Shape, z: number, w: number, y0: number, y1: number, c: number, d = 0.28) => { S.box(d / 2, (y0 + y1) / 2, z, d, y1 - y0, w, c, CUT, 'ktb'); S.box(d / 2, y0 + 0.2, z, d + 0.16, 0.4, w + 0.18, c, CUT, 'k'); for (const [e, h] of [[0.06, 0.85], [0.16, 0.45], [0.26, 0.12]]) S.box(d / 2 + 0.03, y1 - h, z, d + e, 0.3, w + e * 1.4, c, CUT, 'k'); for (const s of [1, -1]) S.disc(d + 0.17, y1 - 0.3, z + s * w * 0.42, 0.15, 7, 0xa9a08e); };
 
-/** The Noel State Bank, 1919, at the head of Damen, North and Milwaukee: white terra cotta, tall windows between Corinthian piers, and a round corner toward the crossing. */
+/** The Noel State Bank, 1919, at the head of Damen, North and Milwaukee: white terra cotta, tall windows between Corinthian piers, and a round corner toward the crossing. A bookshop since 2024. */
 export function noel(k: Kit) {
   const c: XZ = [-2294, 1035.8], r = 4.5, W = 0xe3ddcf, arc = Array.from({ length: 7 }, (_, i): XZ => { const a = (131 - (131 * i) / 6) * Math.PI / 180; return [c[0] + Math.cos(a) * r, c[1] + Math.sin(a) * r]; }), ring: XZ[] = [[-2327, 1013.1], ...arc, [-2290.3, 1006.3], [-2306.3, 990.4]];
   house(k, { ring, y: k.ground(-2292, 1044), h: 12.8, wall: W, side: 0x9b7d68, to: [[-0.656, 0.755], [0.3, 1], [1, 0.3], [1, 0]], parapet: 1, coping: 0xd9d2c2 }, (S, l, i, p) => {
@@ -26,7 +26,7 @@ export function noel(k: Kit) {
     // Architrave, frieze, teeth and the great cornice; the attic over it.
     S.box(0.1, 9.75, 0, 0.32, 0.3, l + 0.14, W, CUT, 'k'); const n = Math.max(2, Math.round(l / 0.7)); for (let j = 0; j < n; j++) S.box(0.3, 10.75, -l / 2 + (l * (j + 0.5)) / n, 0.5, 0.2, 0.28, W, 0, 'k'); S.box(0.42, 11.02, 0, 0.98, 0.3, l + 0.42, W, CUT); S.box(0.36, 11.26, 0, 0.8, 0.2, l + 0.34, 0xf0ebdf, CUT); S.box(0.08, 12.7, 0, 0.36, 0.22, l + 0.1, 0xf0ebdf, CUT);
     if (l > 20) { const m = Math.round(l / 4.4), s = l / m; for (let j = 0; j <= m; j++) pilaster(S, -l / 2 + Math.min(Math.max(s * j, 0.55), l - 0.55), 0.95, 0.9, 9.6, W); for (let j = 0; j < m; j++) { const z = -l / 2 + s * (j + 0.5); win(S, 0.02, 3.6, z, s - 1.9, 5.4, { cols: 4, rows: 7, frame: 0x24272a, trim: W, lit: true, bar: 0.07 }); win(S, 0.02, 1.35, z, 1, 1.1, { cols: 1, rows: 1, frame: 0x24272a, trim: W }); } words(p, i === 0 ? 'NOEL STATE BANK' : 'NOEL STATE BANK · ERECTED 1919', 0.05, 10.25, 0, 11, 0.5, '#8f8775', '#e3ddcf', { weight: 700 }); }
-    else { if (i % 2 === 1) pilaster(S, 0, 0.8, 0.9, 9.6, W); else { win(S, 0.02, 7, 0, 0.9, 1.2, { cols: 1, rows: 2, frame: 0x24272a, trim: W }); if (i === 4) { S.box(0.06, 1.3, 0, 0.1, 2.9, 1.3, 0x4d4a42, 0, 'kb'); S.box(0.1, 1.2, 0, 0.06, 2.3, 0.05, 0x24272a, 0, 'k'); } } }
+    else { if (i % 2 === 1) pilaster(S, 0, 0.8, 0.9, 9.6, W); else { win(S, 0.02, 7, 0, 0.9, 1.2, { cols: 1, rows: 2, frame: 0x24272a, trim: W }); if (i === 4) p.board(1.66, 0.86, (c, w, h) => { c.clearRect(0, 0, w, h); write(c, 'BARNES', w / 2, h * 0.27, w * 0.94, h * 0.44, '#2f4a35', { weight: 700 }); write(c, '& NOBLE', w / 2, h * 0.75, w * 0.94, h * 0.4, '#2f4a35', { weight: 700 }); }, 0.05, 3.72, 0, { on: true, cut: true, px: 64 }); if (i === 4) { S.box(0.06, 1.3, 0, 0.1, 2.9, 1.3, 0x4d4a42, 0, 'kb'); S.box(0.1, 1.2, 0, 0.06, 2.3, 0.05, 0x24272a, 0, 'k'); } } }
   });
 }
 
@@ -102,12 +102,6 @@ export function library(k: Kit) {
   for (let i = 0; i < n; i++) { const a = (-0.5 + (i + 0.5) / n) * Math.PI * 1.7, w = 2 * R * Math.tan((Math.PI * 1.7) / n / 2); p.frame(Math.cos(a) * R, 0, -Math.sin(a) * R, a); const door = i === 6 || i === 7; if (!door) for (let f = 0; f < 4; f++) sheet(D, 0, -w / 2, w / 2, 0.9 + f * 2.05, 2.95 + f * 2.05, f % 2 ? 0x55707c : 0x3f535c, (i + f) % 3 ? M.GLASS : M.WINDOW); else sheet(D, 0, -w / 2, w / 2, 3.2, 9.1, 0x55707c, M.WINDOW); sheet(D, 0.05, w / 2 - 0.08, w / 2, 0.9, 9.1, V); sheet(D, 0.05, -w / 2, -w / 2 + 0.08, 0.9, 9.1, V); for (let f = 1; f < 5; f++) sheet(D, 0.05, -w / 2, w / 2, 0.86 + f * 2.05, 1 + f * 2.05, V); p.frame(); }
   D.cyl(0, 0, 9.1, 9.5, R + 0.9, R + 1, 20, V, G); D.cyl(0, 0, 9.5, 10.1, R + 0.7, 1, 20, 0x64242f, G); p.frame(R + 0.1, 0, 0); D.box(0.1, 1.5, 0, 0.5, 3.3, 2.7, V, 0, 'b'); for (const s of [1, -1]) for (let i = 0; i < 2; i++) for (let j = 0; j < 4; j++) sheet(D, 0.37, s * 0.6 - 0.45 + i * 0.47, s * 0.6 - 0.02 + i * 0.47, 0.3 + j * 0.6, 0.8 + j * 0.6, 0x9fb0b0, M.WINDOW); D.box(0.9, 3.3, 0, 2.2, 0.3, 3.8, V, G); p.frame();
   { const w = k.wall(-2536.47, 824.89, -2525.05, 834.7, y0); w.board(7, 0.62, (c, W, h) => { box(c, 0, 0, W, h, '#cfc4ae'); write(c, 'CHICAGO PUBLIC LIBRARY', W / 2, h / 2, W * 0.94, h * 0.66, '#3a2420', { weight: 800 }); }, 0.24, 5, -2.6, { px: 60 }); w.draw.box(0.1, 5, -2.6, 0.24, 0.74, 7.2, 0xcfc4ae, CUT); }
-}
-/** The school at Damen and Wicker Park Avenue, 1904, after a photo of 2025: brick with bands of stone under a hipped roof of grey-green slate, a canted corner, red doors. */
-export function montessori(k: Kit) {
-  const p = k.at(-2304, 1197, 0.024, k.ground(-2284, 1197)), D = p.draw, SL = 0x66716c, R = 0xb06f5c, S = 0xd3c7ad; roofed(p, [-14.8, 0], [15.4, 0], 7.4, 8.1, 11.6, SL, ROOF, { hipA: 5.5, hipB: 5.5, over: 0.7 }); D.box(0.3, 7.95, 0, 31.4, 0.3, 15.8, S, CUT);
-  for (const x of [-7, 3]) for (const s of [1, -1]) { p.frame(x, 0, s * 7.5, (-s * Math.PI) / 2); D.quad([0.1, 8, 2], [0.1, 8, -2], [0.1, 10.6, 0], [0.1, 10.6, 0], R, B); for (const e of [1, -1]) D.beam([0.15, 8, e * 2.1], [0.15, 10.75, 0], 0.26, S, CUT); D.quad([0.1, 10.7, 0], [0.1, 8, 2.1], [-4, 9.8, 0], [-4, 9.8, 0], SL, ROOF, true); D.quad([0.1, 8, -2.1], [0.1, 10.7, 0], [-4, 9.8, 0], [-4, 9.8, 0], SL, ROOF, true); win(D, 0.12, 8.5, 0, 0.8, 0.9, { cols: 1, rows: 1, trim: S }); p.frame(); }
-  p.frame(16.05, 0, 0.4); D.box(0.2, 1.4, 0, 0.5, 3.2, 3.1, S, CUT, 'kb'); D.box(0.46, 1.2, 0, 0.1, 2.6, 2.2, 0xb3262c, 0, 'kb'); for (const s of [1, -1]) D.box(0.53, 1.5, s * 0.5, 0.04, 1.3, 0.6, 0x3a464c, M.WINDOW, 'k'); D.box(0.4, 3.1, 0, 0.9, 0.3, 3.5, S, CUT); p.frame();
 }
 /** The band of yellow corrugated steel round the old service station at 1531 N Damen. */
 export function bigStar(k: Kit) { for (const [a, b, c, d] of [[-2259.5, 1194.7, -2259.2, 1209.4], [-2259.2, 1209.4, -2254.3, 1209.3]]) { const p = k.wall(a, b, c, d), l = Math.hypot(c - a, d - b); p.draw.box(0.16, 3.7, 0, 0.36, 1.2, l + 0.5, 0xd9b54a, M.CORRUGATED); p.draw.box(0.16, 4.34, 0, 0.42, 0.12, l + 0.6, 0xb8923a); } }

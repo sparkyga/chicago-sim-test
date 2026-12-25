@@ -93,8 +93,8 @@ for (const [id, side] of [['diversey', 8.6], ['wellington', -24.4], ['wellington
     for (const forth of [true, false]) for (let go = 0, done = false; go < 6 && !done; go++) {
       const k = L.walkers.add(w, mid + (forth ? -20 : 20), forth);
       if (!k) { s.run(3, undefined, 1 / 30); continue; }
-      const z0 = st.local(k.p.x, k.p.z)[1]; let far = 0, wall = 0;
-      s.run(45, () => { const own = C.moving.splice(0), r = C.resolve(k.p.x, k.p.z, k.p.y, k.p.y + 1.7, 0.12, 0.35); C.moving.push(...own); if (Math.hypot(r.x - k.p.x, r.z - k.p.z) > 0.03) wall++; far = Math.max(far, Math.abs(st.local(k.p.x, k.p.z)[1] - z0)); return far > 38 || !L.walkers.all.includes(k); }, 1 / 30);
+      const z0 = st.local(k.p.x, k.p.z)[1]; let far = 0, wall = 0, walked = 0; // 52 m of their own walking, as much as 45 s used to be: some are old and slow, and some stop for a window or to talk
+      s.run(200, () => { if (Math.hypot(k.vx, k.vz) > 0.1) walked += k.pace / 30; const own = C.moving.splice(0), r = C.resolve(k.p.x, k.p.z, k.p.y, k.p.y + 1.7, 0.12, 0.35); C.moving.push(...own); if (Math.hypot(r.x - k.p.x, r.z - k.p.z) > 0.03) wall++; far = Math.max(far, Math.abs(st.local(k.p.x, k.p.z)[1] - z0)); return far > 38 || walked > 52 || !L.walkers.all.includes(k); }, 1 / 30);
       if (far > 38 && !wall) { past++; done = true; } else if (L.walkers.all.includes(k)) { held.push(`${id} walk ${w}: ${f(far)} m, ${wall} times in a wall`); done = true; }
       if (L.walkers.all.includes(k)) L.walkers.remove(k);
     }

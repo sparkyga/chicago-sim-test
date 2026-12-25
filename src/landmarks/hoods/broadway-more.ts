@@ -2,17 +2,22 @@ import { M } from '../../game/art';
 import { label, write, box, railing, type Kit, type Place } from '../exteriors/kit';
 import { win } from './broadway-win';
 import { pitched, type XZ } from '../exteriors/roofs';
+import { mine, volume } from '../exteriors/facade';
+import { pave, plain } from '../exteriors/townhouses';
+import { gardenwall } from './broadway-barry';
+import { leaf, reach } from './broadway-fronts';
+import { dormer, hipped } from './broadway-houses';
 
 /** More of Lakeview East after photos: a mansion on Wellington Avenue, a preschool and a corner block on Diversey Parkway, the grocery on Broadway, the Sheridan Surf. */
 const CUT = M.CONCRETE, B = M.BRICK, G = M.GLOSS, LEAF = M.FOLIAGE, IRON = 0x1f2224;
 
-/** The Delano house of 1900 (W. A. Otis), 510 W Wellington: dark brick, a porch on eight columns with the name over it, round bays with balustrades on both sides, ivy. */
+/** The Delano house of 1900 (W. A. Otis), 510 W Wellington: red-brown brick, a porch on eight columns with the name over it, round bays with balustrades on both sides, a hipped roof with green dormers. */
 export function delano(k: Kit) {
-  const p = k.wall(636.41, -1852.49, 664.16, -1853.49, 5.1), D = p.draw, st = 0xcfc6b0, br = 0x694b42, gr = 0x24483a, w = 27.6, H = 10.5;
+  const p = k.wall(606.3, -1860.7, 628.5, -1861.4), D = p.draw, st = 0xcfc6b0, br = 0x84503f, gr = 0x24483a, w = 22.2, H = 10.5;
   D.box(0.24, H - 0.12, 0, 0.8, 0.34, w + 0.6, st, CUT); D.box(0.14, H - 0.62, 0, 0.34, 0.3, w + 0.2, st, CUT, 'k'); for (let i = 0; i < 34; i++) D.box(0.36, H - 0.4, -w / 2 + (w * (i + 0.5)) / 34, 0.42, 0.2, 0.3, st, CUT, 'k'); D.box(0.08, 4.25, 0, 0.22, 0.24, w, st, CUT, 'k');
   const urn = (x: number, z: number, y: number) => { D.cyl(x, z, y, y + 0.12, 0.09, 0.05, 6, st, CUT); D.cyl(x, z, y + 0.12, y + 0.4, 0.05, 0.11, 6, st, CUT, false); D.cyl(x, z, y + 0.4, y + 0.66, 0.11, 0.05, 6, st, CUT, false); };
   // Round bays, two storeys high.
-  for (const z of [8.2, -8.2]) {
+  for (const z of [6.9, -6.9]) {
     const r = 2.7, x = 0.35, N = 14; D.cyl(x, z, -0.4, 7.1, r, r, N, br, B, false); p.post(x, z, r, -0.4, 7.2); D.cyl(x, z, 7.1, 7.45, r + 0.34, r + 0.34, N, st, CUT); D.cyl(x, z, 4.13, 4.37, r + 0.1, r + 0.1, N, st, CUT, false); D.cyl(x, z, -0.4, 0.5, r + 0.1, r + 0.1, N, st, CUT); D.cyl(x, z, 6.7, 6.9, r + 0.1, r + 0.1, N, st, CUT, false);
     for (let i = 0; i < 13; i++) { const a = -Math.PI / 2 + (Math.PI * i) / 12; urn(x + Math.cos(a) * (r + 0.1), z - Math.sin(a) * (r + 0.1), 7.45); } const P = (a: number, e: number, y: number) => [x + Math.cos(a) * (r + e), y, z - Math.sin(a) * (r + e)]; for (let i = 0; i < 8; i++) { const a = -Math.PI / 2 + (Math.PI * i) / 8, b = a + Math.PI / 8; D.beam(P(a, 0.1, 8.2), P(b, 0.1, 8.2), 0.22, st, CUT); }
     for (const a of [-0.95, 0, 0.95]) { p.frame(x + Math.cos(a) * r * 0.985, 0, z - Math.sin(a) * r * 0.985, a); for (const y of [0.95, 4.75]) { win(D, 0.02, y, 0, 1.25, y < 2 ? 2.4 : 1.85, { cols: 1, rows: 2, frame: gr, trim: st, head: 0.3 }); } } p.frame();
@@ -22,10 +27,20 @@ export function delano(k: Kit) {
   D.box(d / 2, h + 0.34, 0, d + 0.1, 0.68, 5.1, st, CUT); D.box(d / 2 + 0.06, h + 0.78, 0, d + 0.4, 0.2, 5.5, st, CUT); p.bump(0, d + 0.2, -2.7, 2.7, h, h + 0.9); p.board(3.4, 0.4, (c, W, Hh) => { c.clearRect(0, 0, W, Hh); write(c, 'NUVEEN HOUSE', W / 2, Hh / 2, W * 0.98, Hh * 0.82, '#5d5646', { weight: 600 }); }, d + 0.07, h + 0.34, 0, { px: 64, cut: true });
   for (let i = 0; i < 11; i++) urn(d + 0.05, -2.45 + i * 0.49, h + 0.88); D.box(d + 0.05, h + 1.62, 0, 0.24, 0.16, 5.2, st, CUT); for (const s of [1, -1]) { D.box(d / 2, h + 1.62, s * 2.5, d, 0.16, 0.24, st, CUT); for (let i = 0; i < 5; i++) urn(0.4 + i * 0.52, s * 2.5, h + 0.88); }
   D.box(0.14, 1.95, 0, 0.12, 3, 1.9, gr, 0, 'kb'); D.box(0.22, 1.8, 0, 0.06, 2.3, 1.1, 0x1d2b27, M.GLASS, 'k'); D.cyl(1.4, 0, h - 0.7, h - 0.25, 0.13, 0.17, 6, 0xffe2a4, M.LAMP); win(D, 0.12, 5, 0, 1.7, 2.5, { arch: true, cols: 2, rows: 3, frame: gr, trim: st, surround: 0.34 }); D.box(0.2, 7.35, 0, 0.3, 0.5, 0.36, st, CUT);
-  // Ivy to the right of the door, shrubs along the foot.
-  const vine = (z: number, w: number, y0: number, y1: number) => D.box(0.1, (y0 + y1) / 2, z, 0.16, y1 - y0, w, 0x55803a, M.IVY); vine(-3.4, 1.2, 0.3, 8.6); vine(-4.6, 1.5, 0.3, 9.4); vine(-5.4, 0.8, 0.3, 7.6); vine(-11.4, 1, 0.3, 7.4); vine(-12.4, 1.1, 0.3, 5.2); vine(-3, 0.7, 4.3, 7.2);
-  for (const [a, h] of [[1.25, 6.8], [0.98, 6.2], [0.52, 6.7], [0.36, 5], [-0.42, 6.6], [-0.56, 4.6], [-1.2, 6.8], [-1.42, 5.4]]) { const r = 2.76; p.frame(0.35 + Math.cos(a) * r, 0, -8.2 - Math.sin(a) * r, a); D.box(0, h / 2, 0, 0.12, h, 0.7, 0x55803a, M.IVY); } p.frame();
-  for (const z of [4.4, 5.6, -4.2, -5.3, 11.6, 12.8, -11.8, -12.9]) D.ball(1.2, 0.5, z, 0.7, 0.75, 0.75, 7, 0x4d7a3a, LEAF);
+  for (const z of [3.75, -3.75]) for (const [y, h] of [[1, 2.3], [4.9, 1.8]]) win(D, 0.05, y, z, 0.62, h, { cols: 1, rows: 2, frame: gr, trim: st, head: 0.26 }); for (const z of [-9.7, -7.6, -5.4, -2.6, -0.8, 0.8, 2.6, 5.4, 7.6, 9.7]) win(D, 0.05, 8.25, z, 0.95, 1.35, { cols: 1, rows: 2, frame: gr, trim: st, head: 0.2 });
+  for (const z of [9.6, 4.6, -4.6, -9.6]) D.ball(3.2, 0.4, z, 0.6, 0.7, 0.9, 7, 0x6f8a3a, LEAF);
+  // Walls, roof and the wing behind, which ends three metres before the tower: the way out of the court.
+  const g = k.at(616, -1872), main: XZ[] = [[606.3, -1872], [606.3, -1860.72], [628.5, -1861.42], [628.4, -1872.2]], wing: XZ[] = [[616.6, -1883.2], [616.6, -1871.9], [626.6, -1871.9], [626.4, -1883.4]]; volume(g, mine(g, main), -0.4, H + 0.2, br, B, { parapet: 0.1 }); volume(g, mine(g, wing), -0.4, H - 0.6, br, B, { parapet: 0.1 });
+  p.frame(); hipped(p, w, 11, H + 0.05, 13.4, 0.15, 0x74787a, st); for (const z of [6.6, 2.2, -2.2, -6.6]) dormer(D, -0.9, z, 1.1, 10.9, 12.2, 2, { wall: 0x5f8a7c, code: 0, roof: 0x74787a, trim: 0x5f8a7c, n: 1 });
+  for (const [ax, az, bx, bz, n] of [[628.5, -1861.42, 628.4, -1872.2, 3], [626.6, -1872.3, 626.4, -1883.4, 3], [606.3, -1872, 606.3, -1860.72, 3]] as const) { const q = k.wall(ax, az, bx, bz), l = Math.hypot(bx - ax, bz - az); for (let j = 0; j < n; j++) for (const y of [1.2, 4.9, 8.1]) plain(q.draw, y, -l / 2 + (l * (j + 0.5)) / n, 1, y > 8 ? 1.3 : 2, (j + y) % 3 < 1); }
+}
+/** The tower of the same home, 516 W Wellington: seven floors of the same brick round a garden on the roof, a green cornice, a glass roof over the drive between tower and house. */
+export function delanotower(k: Kit) {
+  const br = 0x7d4a3b, st = 0xc4b9a0, gn = 0x5f8a7c, H = 24.6, g = k.at(600, -1880), L: XZ[] = [[587.4, -1896.5], [586.6, -1860.3], [601.2, -1860.7], [601.4, -1885.6], [619.3, -1886.4], [619.1, -1897.4]]; volume(g, mine(g, L), -0.4, H, br, B, { parapet: 1 }); volume(g, mine(g, [[601.3, -1885.6], [601.2, -1870], [606.3, -1870.1], [606.3, -1885.8]] as XZ[]), -0.4, 4.4, br, B);
+  L.forEach((a, i) => { const b = L[(i + 1) % L.length], p = k.wall(a[0], a[1], b[0], b[1]), D = p.draw, l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(2, Math.round(l / 3.3)), front = i === 1; for (let j = 0; j < n; j++) for (let f = 0; f < 7; f++) { const y = 1 + f * 3.3, z = -l / 2 + (l * (j + 0.5)) / n; if (front) win(D, 0.03, y, z, 1.25, 1.8, { cols: 2, rows: 2, frame: 0x24483a, trim: st, head: 0.2 }); else plain(D, y, z, 1.15, 1.7, (i * 5 + j * 3 + f * 7) % 5 < 2); } D.box(0.3, H - 1.5, 0, 0.9, 0.5, l + 0.6, gn); D.box(0.12, H - 1.95, 0, 0.4, 0.4, l + 0.2, st, CUT, 'k'); D.box(0.06, 4, 0, 0.16, 0.3, l, st, CUT, 'k'); });
+  const p = k.wall(601.2, -1868, 606.3, -1868.1), T = p.draw; T.box(3.2, 3.75, 0, 6.6, 0.14, 5, 0x9fb4b8, G); for (const s of [2.45, 0, -2.45]) T.box(3.2, 3.6, s, 6.6, 0.24, 0.12, 0x33403c); T.box(6.45, 3.6, 0, 0.14, 0.34, 5, 0x33403c); p.bump(0, 6.5, -2.5, 2.5, 3.5, 3.85); leaf(T, 0.05, 0.05, 0, 1.8, 2.4, 0x24483a, st, 0.4); win(T, 0.05, 0.8, 1.7, 1, 1.9, { cols: 1, rows: 2, frame: 0x24483a, trim: st });
+  // The drive before the house and its brick wall along the sidewalk, open at both ends.
+  { const a: XZ = [597, -1860.6], b: XZ = [628.6, -1861.4], q = k.wall(a[0], a[1], b[0], b[1]); pave(k, q, a, b, 0.3, 7.2, 0xbdb7aa, CUT, 0.06); const f = reach(k, a, b); if (f > 6) gardenwall(k, [601.5, -1860.7 + f - 0.4], [626, -1861.3 + f - 0.4], { h: 0.9, color: 0x84503f, cap: 0xc4b9a0, piers: 0.9 }); }
 }
 
 /** Everbrook Academy, Diversey and Cambridge, rebuilt 2019: warm wood panels round big panes, a cream band over them, a raised corner with a turquoise canopy. */

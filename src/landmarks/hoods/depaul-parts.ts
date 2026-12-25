@@ -2,6 +2,7 @@ import { M } from '../../game/art';
 import type { Shape } from '../../world/build/shape';
 import type { Kit, Place } from '../exteriors/kit';
 import type { XZ } from '../exteriors/roofs';
+import type { Panel } from './goldcoast-kit';
 import { house, rnd, type House } from '../exteriors/townhouses';
 
 /** Parts for the big buildings of the campus: many windows, seen from the street, so each is made of few flat pieces. A wall faces +x, z runs to the reader's left. */
@@ -29,3 +30,9 @@ export const spots = (l: number, n: number, edge = 0) => Array.from({ length: n 
 export const body = (k: Kit, o: Omit<House, 'to'>, front: (S: Shape, l: number, i: number, p: Place) => void) => house(k, { ...o, to: [[1, 0], [-1, 0], [0, 1], [0, -1], [0.7, 0.7], [-0.7, 0.7], [0.7, -0.7], [-0.7, -0.7]] }, front);
 /** Outline moved to the frame of a place that is not turned. */
 export const near = (ring: XZ[], x: number, z: number) => ring.map(([a, b]): XZ => [a - x, b - z]);
+/** `front` takes back a third of the colour of strong brick. Houses between others that the rules draw should keep theirs: this gives what comes out as `c`. */
+export const brick = (c: number) => { const v = [(c >> 16) & 255, (c >> 8) & 255, c & 255], g = v[0] * 0.36 + v[1] * 0.5 + v[2] * 0.14; return v.reduce((s, q) => (s << 8) | Math.max(0, Math.min(255, Math.round(g + (q - g) / 0.68))), 0); };
+/** Clipped shrubs or a bed of ivy in a front garden, from u0 to u1 along a front, `x` metres before it. */
+export function bush(q: Panel, u0: number, u1: number, x: number, h: number, c = 0x4a6f3a) {
+  const n = Math.max(1, Math.round((u1 - u0) / 0.75)), w = (u1 - u0) / n; for (let i = 0; i < n; i++) { const e = 0.85 + rnd(i * 3.7 + x + u0) * 0.3; q.go(u0 + w * (i + 0.5), x).ball(0, h * 0.4 * e, 0, 0.42, h * 0.6 * e, w * 0.62, 6, i % 3 ? c : 0x557a40, M.FOLIAGE); } return q;
+}

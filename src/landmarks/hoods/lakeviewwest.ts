@@ -1,3 +1,4 @@
+import { later } from './lakeviewwest-new';
 import { corner } from './lakeviewwest-covenant';
 import type { Game } from '../../game/game';
 import { clear, clearWall, group } from '../exteriors/kit';
@@ -29,7 +30,7 @@ export function lakeviewwest(g: Game) {
   for (const [x, z, r] of [[-1949.3, -2912, 9], [-1954.5, -2941.5, 3.5], [-1710.6, -3331.6, 6], [-1690.9, -3331.4, 4], [-1899.6, -1839.3, 8], [-1899, -1467.2, 9], [-1890.5, -1470.5, 2.5], [-1904, -1462.5, 2]]) clear(g, x, z, r);
   for (const [x, z] of [[-1950.4, -2949], [-1683, -3329.8], [-1902, -1865.6], [-1869.4, -1479.5]]) clear(g, x, z, 3);
   group(g, 'kleinpark', -1949, -2920, 200, klein); group(g, 'merrymanpark', -1701, -3331, 200, merryman); group(g, 'wieboldtpark', -1901, -1846, 200, wieboldt); group(g, 'wangpark', -1892, -1470, 220, wang);
-  hamilton(g); andrew(g); academy(g);
+  hamilton(g); andrew(g); academy(g); later(g);
   // Theaters, the tower and the corner of glass around Lincoln, Ashland and Belmont.
   clearWall(g, -1644, -2176, -1686.6, -2175.1, 6); group(g, 'belmonttheatre', -1665, -2176, 'chunk', belmont); clearWall(g, -1531.9, -2147, -1530.2, -2086, 5); group(g, 'lincolntheatre', -1526, -2125, 'chunk', lincoln);
   g.world.lowerFar([[-1639, -2383], [-1639, -2347], [-1565, -2347], [-1565, -2383]], 37.4); clearWall(g, -1621.6, -2349.2, -1566.7, -2350, 4, { doors: false }); group(g, 'lofttower', -1590, -2354, 1500, tower); clearWall(g, -1534, -2228, -1524.1, -2199, 5); group(g, 'wholefoods', -1524, -2210, 'chunk', wholefoods); clearWall(g, -1645.4, -2527, -1644.1, -2464, 4); group(g, 'lakeviewy', -1640, -2495, 260, ymca); group(g, 'targetsign', -1622, -2402, 220, target);

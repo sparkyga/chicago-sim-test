@@ -3,6 +3,7 @@ import { Afloat } from '../anim/afloat';
 import type { Motion } from '../anim/clips';
 import { Figure } from '../anim/figure';
 import { Mover, type Beat } from '../anim/mover';
+import { WAY } from '../anim/ways';
 import { B, Body, type Bone, type V3 } from '../anim/rig';
 import { type Part, PARTS } from '../anim/skin';
 import { ANKLE, between, cloth, fingers, grab, HIP, nudge, plant, pose as solve, reach, read, stand, toward, type Pose, type Reach } from '../anim/solve';
@@ -74,7 +75,8 @@ export class Avatar {
   onstroke: ((x: number, z: number) => void) | null = null;
 
   constructor(look: Look, seed = 5) {
-    this.mover = new Mover(seed); this.mover.onstep = (f, k, x, z) => { const o = this.base; if (o) { const c = cos(o.a), s = sin(o.a); this.onstep?.(f, k, o.x + x * c + z * s, o.z - x * s + z * c); } else this.onstep?.(f, k, x, z); };
+    this.mover = new Mover(seed); this.mover.idles = true; this.mover.own.fill(0); this.mover.own[WAY.out] = 0.03; // the player stands and walks like the recordings; what is special about it they choose themselves
+    this.mover.onstep = (f, k, x, z) => { const o = this.base; if (o) { const c = cos(o.a), s = sin(o.a); this.onstep?.(f, k, o.x + x * c + z * s, o.z - x * s + z * c); } else this.onstep?.(f, k, x, z); };
     this.float.onstroke = (_, x, z) => { const R = this.root, a = R.rotation.y; this.onstroke?.(R.position.x + x * cos(a) + z * sin(a), R.position.z - x * sin(a) + z * cos(a)); };
     this.dress(look); solve(this.body, this.now); this.display(0);
   }
@@ -140,7 +142,7 @@ export class Avatar {
       this.free();
       if (kind === 'stand') this.walk(dt, gait === 'air', extra, landed);
       else {
-        if (gait === 'swim') this.float.swim(b, dt, this.f, this.r); else this.float.fly(b, dt, this.f, this.r, extra.vy ?? 0, this.af, this.ar, this.turning, extra.high);
+        if (gait === 'swim') this.float.swim(b, dt, this.f, this.r); else { this.float.fly(b, dt, this.f, this.r, extra.vy ?? 0, this.af, this.ar, this.turning, extra.high); this.vyWas = extra.vy ?? 0; } // how fast it came down, for the landing
         p.grip = this.both; this.both[0] = this.both[1] = this.float.grip;
       }
       this.load(dt, gait);
@@ -188,7 +190,7 @@ export class Avatar {
     const at = l && !Array.isArray(l) ? l.hands : l;
     const e = 1 - exp(-13 * dt); g.hands[1] += ((at?.[1] ? 1 : 0) - g.hands[1]) * e; g.hands[0] += ((at?.[0] ? 1 : this.held ? 0.55 : 0) - g.hands[0]) * e;
     if (extra.look === undefined && extra.face === undefined) g.look = null; else { g.look = this.sight; this.sight.pitch = -(extra.look ?? 0); this.sight.yaw = extra.face ?? 0; }
-    if (landed) { g.ground = false; g.vy = min(-1.5, this.vyWas); m.update(1e-4); g.vy = 0; this.change(0.2); } // down from the air with the jetpack: knees give in
+    if (landed) { g.ground = false; g.vy = min(-1.5, this.vyWas * (1 + 0.45 * min(1, max(0, (-this.vyWas - 5) / 5)))); /* two full tanks on the back */ m.update(1e-4); g.vy = 0; this.change(this.vyWas < -5 ? 0.07 : 0.16); } // down from the air with the jetpack: the knees give, the more the faster, and a long fade would hide it
     this.vyWas = g.vy; g.ground = !air;
     const over = extra.over ?? null;
     if (over !== this.gesture) { if (over) m.play(over.motion, { upper: true, from: over.t, fade: over.fade ?? 0.16, out: 0.35 }); else m.stop(0.3); this.gesture = over; }
@@ -248,7 +250,9 @@ export class Avatar {
   }
 
   /** Let the body find its way from where it is now to whatever comes next, in this many seconds. */
-  change(seconds: number) { this.was.copy(this.body); this.fade = 0; this.over = seconds; }
+  change(seconds: number) { this.was.copy(this.body); this.fade = 0; this.over = seconds; this.treads[0] = this.treads[1] = -1; }
+  /** Whether each foot takes a step on the way, and which goes first, settled in the first picture of a change: -1 not yet. */
+  private readonly treads: [number, number] = [-1, -1];
 
   private posed() {
     const b = this.body, p = this.now, breath = sin(this.clock * 1.75), dt = this.step;
@@ -267,7 +271,7 @@ export class Avatar {
     if (this.fade >= 1) return;
     this.fade = min(1, this.fade + dt / this.over);
     const k = this.fade * this.fade * (3 - 2 * this.fade), b = this.body, w = this.was;
-    if (k < 1) between(w, b, b, k);
+    if (k < 1) between(w, b, b, k, this.treads);
   }
 
   /** Fingers, cloth, eyes, and off to the graphics card. */
@@ -286,7 +290,7 @@ export class Avatar {
   /** Change the pose for this frame, on top of whatever the body is doing: hands, elbows, how it leans and turns, how low it is. Only what `f` changes counts. */
   adjust(f: (p: Pose) => void) {
     const b = this.body, p = this.now, o = this.asked; this.telling = true;
-    if (this.mixed) { b.copy(this.mover.body); if (this.fade < 1) between(this.was, b, b, this.fade * this.fade * (3 - 2 * this.fade)); this.mixed = false; } // the way back is only for hands that nobody guides any more
+    if (this.mixed) { b.copy(this.mover.body); if (this.fade < 1) between(this.was, b, b, this.fade * this.fade * (3 - 2 * this.fade), this.treads); this.mixed = false; } // the way back is only for hands that nobody guides any more
     p.hands = [[0, 0, 0], [0, 0, 0]]; p.feet = [[0, 0, 0], [0, 0, 0]]; p.hip = [0, 0, 0]; this.free();
     read(b, p);
     o.lean = p.lean; o.twist = p.twist!; o.look = p.look!; o.face = p.face!;

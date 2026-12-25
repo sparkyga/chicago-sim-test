@@ -39,7 +39,7 @@ export interface Page {
   base?: number;
   /** Where its walls end, in metres over the ground, if the survey measured something else, such as a tree or a crane. All above that goes, a pitched roof too. */
   high?: number;
-  /** A flat roof, where the survey guessed a pitched one. */
+  /** A flat roof, where the survey guessed a pitched one. It ends a little over the eave of the pitched one, or at `high`. */
   flat?: boolean;
   /** Colours as in 0x8c5244: of the front, of the other walls, of the roof. */
   wall?: number; side?: number; roof?: number;
@@ -49,7 +49,7 @@ export interface Page {
   trim?: keyof typeof TRIM; frame?: keyof typeof FRAME; metal?: keyof typeof METAL;
   /** Windows. `class` is for kind `civic`: a whole row of tall sashes for every classroom. */
   win?: keyof typeof WINDOW;
-  /** What is over a window. */
+  /** What is over a window. `none` on brick and stone is a plain row of bricks. `fifties` is the front of that time: coolers under the windows, glass blocks over the door. */
   head?: keyof typeof OVER;
   /** The edge of the roof on the front, and what is right under it. */
   top?: keyof typeof CREST; edge?: 'none' | 'band' | 'frieze' | 'corbel';
@@ -62,6 +62,8 @@ export interface Page {
   door?: number; porch?: keyof typeof ENTRY;
   /** Shops on the ground floor. */
   shop?: boolean;
+  /** What the shop sells, or the first one of several: its sign and what stands in its window. Then there is a shop, `shop` need not say so. */
+  sells?: Exclude<(typeof TRADES)[number], 'none'>;
   /** For kind `church`: pointed windows or round ones. */
   arch?: 'pointed' | 'round';
   /** Something made by hand stands at its walls or hangs on them (landmarks/hoods). Then the rules leave them flat: no bays, porches, awnings or signs. */
@@ -74,7 +76,9 @@ export const TRIM = { limestone: 0, grey: 1, cream: 2, brown: 3, white: 4, dark:
 export const FRAME = { black: 0, white: 1, green: 2, brown: 3, cream: 4, grey: 5, oxblood: 6, bronze: 7 } as const;
 export const METAL = { black: 0, green: 1, brown: 2, cream: 3 } as const;
 export const WINDOW = { tall: 0, pair: 1, triple: 2, small: 3, steel: 4, wide: 5, class: 5, slider: 6, french: 7 } as const;
-export const OVER = { stone: 0, arch: 1, round: 2, brick: 3, hood: 4, none: 5, wood: 6, full: 7 } as const;
+/** What a shop can sell. The number of each is in houses.bin and in the shaders, so new ones only go to the end. */
+export const TRADES = ['none', 'tavern', 'restaurant', 'taqueria', 'pizza', 'cafe', 'cleaner', 'hair', 'clothes', 'grocer', 'bakery', 'bank', 'dentist', 'books', 'hardware', 'florist', 'liquor', 'nails', 'optician', 'phone', 'furniture', 'realty', 'tailor', 'pet', 'bike', 'laundry', 'gym', 'noodles', 'jeweler', 'gallery'] as const;
+export const OVER = { stone: 0, arch: 1, round: 2, brick: 3, hood: 4, none: 5, wood: 6, full: 7, fifties: 5 } as const;
 export const CREST = { coping: 0, metal: 1, stone: 2, step: 3, curve: 4, gable: 5, mansard: 6, piers: 7 } as const;
 export const ENTRY = { none: 0, hood: 1, posts: 2, piers: 3, wide: 4, stack: 5, awning: 6, canopy: 7, slab: 8 } as const;
 export const EDGE = { none: 0, band: 1, frieze: 2, corbel: 3 } as const;

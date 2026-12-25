@@ -61,7 +61,6 @@ function pulaskiGarden(k: Kit) {
   for (let i = 0; i < 18; i++) { const u = i < 9 ? -14.8 + i * 1.5 : 2.6 + (i - 9) * 1.5, v = (i % 3) * 0.35 - 0.3; blooms(p, u, p.under(u, v), v, 0.75, i % 4 ? 0.5 : 0.85, tints[i % 4], i + 3, 9); }
 }
 function pulaskiPark(k: Kit) {
-  P.backstop(k.at(-1141, 1570.6, Math.PI / 4)); for (const [x, z, a] of [[-1131, 1574.6, Q], [-1144, 1561, 0]]) P.bench(k.at(x, z, a));
   for (const [x, z] of [[-1078, 1504.6], [-1092, 1504.9], [-1118, 1505.6], [-1132, 1505.9]]) P.bench(k.at(x, z, -Q)); for (const [x, z] of [[-1070, 1574.6], [-1084, 1574.8]]) P.bench(k.at(x, z, -Q)); P.drinkingFountain(k.at(-1112.5, 1504.6)); P.drinkingFountain(k.at(-1066.6, 1574.6));
   P.bleachers(k.at(-1121, 1574.6, Q)); mast(k, -1123, 1580.4, 0.9); mast(k, -1105.1, 1512.5, -2.2);
 }
@@ -97,7 +96,7 @@ export function grounds(g: Game) {
   // Playgrounds the map knows only by their outline, and the names of small parks.
   group(g, 'montessoriplay', -1296, 1773, 200, (k) => { P.playground(k.at(-1284, 1773), { size: 3, seed: 2 }); P.playground(k.at(-1318, 1774, Q), { size: 1, seed: 1 }); P.ironFence(k, [[-1260.6, 1788.6], [-1332.2, 1789.4], [-1332.6, 1759.4], [-1295.4, 1758.8], [-1295.4, 1754.4], [-1260.8, 1754]], { h: 1.5, closed: true, gates: [[-1284, 1789], [-1318, 1789.2]], gap: 3 }); });
   group(g, 'cleaverplay', -1224, 1878, 170, (k) => P.playground(k.at(-1222.4, 1874, Q), { size: 2, seed: 4 }));
-  group(g, 'park536', -1032, 1402, 180, (k) => { P.playground(k.at(-1036.5, 1405, Q + 0.03), { size: 1, seed: 3 }); P.parkSign(k.at(-1046, 1392, Math.PI), { name: 'PARK 536' }); P.bench(k.at(-1043, 1414, 0)); P.bench(k.at(-1043, 1417.4, 0)); });
+  group(g, 'park536', -1032, 1402, 180, (k) => { P.parkSign(k.at(-1046, 1392, Math.PI), { name: 'PARK 536' }); });
   // The round corner of Lozano School carries its name; Peabody has a fence and a hoop beside it.
   group(g, 'lozano', -1235, 1212, 200, (k) => { P.nameStone(k.wall(-1240, 1226.8, -1216, 1226.33), 'RUDY LOZANO SCHOOL', { x: 0.06, y: 4.55, h: 0.6, plate: 0xd8ccb0 }); P.flagpole(k.at(-1213, 1231.6), { flag: 'both' }); });
   group(g, 'peabodyyard', -1167, 2225, 170, (k) => { P.ironFence(k, [[-1174.6, 2233.6], [-1161.6, 2233.9]], { h: 1.7, gates: [[-1168, 2233.8]], gap: 3.4 }); hoop(k, -1163, 2220, Math.PI); });

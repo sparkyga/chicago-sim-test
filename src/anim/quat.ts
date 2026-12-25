@@ -34,16 +34,21 @@ export function toVec(v: Nums, i: number, Q: Nums, q: number) {
   const s = Q[q + 3] < 0 ? -1 : 1, x = Q[q] * s, y = Q[q + 1] * s, z = Q[q + 2] * s, n = sqrt(x * x + y * y + z * z), k = n < 1e-6 ? 2 : (2 * atan2(n, Q[q + 3] * s)) / n;
   v[i] = x * k; v[i + 1] = y * k; v[i + 2] = z * k;
 }
-/** Turn `q` by `a` about an axis of the frame it lives in (0 x, 1 y, 2 z): q = axis(a) · q. */
+/** Turn `q` by `a` about an axis of the frame it lives in (0 x, 1 y, 2 z): q = axis(a) · q. Nearly all turns are small, and a few terms of the series are right to seven places there and quicker than a sine. */
 export function before(Q: Nums, q: number, axis: 0 | 1 | 2, a: number) {
-  const s = sin(a / 2), c = cos(a / 2), x = Q[q], y = Q[q + 1], z = Q[q + 2], w = Q[q + 3];
+  const h = a / 2, g = h * h, few = g < 0.16, s = few ? h * (1 - g * (1 / 6) * (1 - g * (1 / 20) * (1 - g * (1 / 42)))) : sin(h), c = few ? 1 - g * 0.5 * (1 - g * (1 / 12) * (1 - g * (1 / 30))) : cos(h), x = Q[q], y = Q[q + 1], z = Q[q + 2], w = Q[q + 3];
   if (axis === 0) { Q[q] = c * x + s * w; Q[q + 1] = c * y - s * z; Q[q + 2] = c * z + s * y; Q[q + 3] = c * w - s * x; }
   else if (axis === 1) { Q[q] = c * x + s * z; Q[q + 1] = c * y + s * w; Q[q + 2] = c * z - s * x; Q[q + 3] = c * w - s * y; }
   else { Q[q] = c * x - s * y; Q[q + 1] = c * y + s * x; Q[q + 2] = c * z + s * w; Q[q + 3] = c * w - s * z; }
 }
+/** The same about all three axes at once, for small turns: one product instead of three. */
+export function sway3(Q: Nums, q: number, ax: number, ay: number, az: number) {
+  const g = (ax * ax + ay * ay + az * az) / 4, k = 0.5 * (1 - (g / 6) * (1 - g / 20)), X = ax * k, Y = ay * k, Z = az * k, W = 1 - (g / 2) * (1 - g / 12), x = Q[q], y = Q[q + 1], z = Q[q + 2], w = Q[q + 3];
+  Q[q] = W * x + X * w + Y * z - Z * y; Q[q + 1] = W * y - X * z + Y * w + Z * x; Q[q + 2] = W * z + X * y - Y * x + Z * w; Q[q + 3] = W * w - X * x - Y * y - Z * z;
+}
 /** The same about an axis of its own: q = q · axis(a). */
 export function after(Q: Nums, q: number, axis: 0 | 1 | 2, a: number) {
-  const s = sin(a / 2), c = cos(a / 2), x = Q[q], y = Q[q + 1], z = Q[q + 2], w = Q[q + 3];
+  const h = a / 2, g = h * h, few = g < 0.16, s = few ? h * (1 - g * (1 / 6) * (1 - g * (1 / 20) * (1 - g * (1 / 42)))) : sin(h), c = few ? 1 - g * 0.5 * (1 - g * (1 / 12) * (1 - g * (1 / 30))) : cos(h), x = Q[q], y = Q[q + 1], z = Q[q + 2], w = Q[q + 3];
   if (axis === 0) { Q[q] = c * x + s * w; Q[q + 1] = c * y + s * z; Q[q + 2] = c * z - s * y; Q[q + 3] = c * w - s * x; }
   else if (axis === 1) { Q[q] = c * x - s * z; Q[q + 1] = c * y + s * w; Q[q + 2] = c * z + s * x; Q[q + 3] = c * w - s * y; }
   else { Q[q] = c * x + s * y; Q[q + 1] = c * y - s * x; Q[q + 2] = c * z + s * w; Q[q + 3] = c * w - s * z; }
@@ -67,10 +72,12 @@ export function toward(Q: Nums, q: number, B: Nums, b: number, k: number) {
 export function weaken(Q: Nums, q: number, k: number) { const s = Q[q + 3] < 0 ? -1 : 1, X = Q[q] * k * s, Y = Q[q + 1] * k * s, Z = Q[q + 2] * k * s, W = Q[q + 3] * s * k + 1 - k, l = 1 / sqrt(X * X + Y * Y + Z * Z + W * W); Q[q] = X * l; Q[q + 1] = Y * l; Q[q + 2] = Z * l; Q[q + 3] = W * l; }
 
 export const clamp = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);
+/** What is behind the point: 0.25 of 3.25, for anything that goes round. The same as `% 1` for what is above zero, and many times quicker. */
+export const frac = (v: number) => v - Math.floor(v);
 /** 0 before a, 1 after b, smooth between. */
 export const ease = (v: number, a: number, b: number) => { const u = clamp((v - a) / (b - a), 0, 1); return u * u * (3 - 2 * u); };
 /** An angle between -π and π. */
-export const wrap = (a: number) => { a %= 6.283185307179586; return a > 3.141592653589793 ? a - 6.283185307179586 : a < -3.141592653589793 ? a + 6.283185307179586 : a; };
+export const wrap = (a: number) => { if (a < 3.141592653589793 && a > -3.141592653589793) return a; /* nearly always, and a remainder is slow */ a %= 6.283185307179586; return a > 3.141592653589793 ? a - 6.283185307179586 : a < -3.141592653589793 ? a + 6.283185307179586 : a; };
 /** Soft limit: like v while small, never more than m. */
 export const soft = (v: number, m: number) => (v * m) / sqrt(v * v + m * m);
 export { min, max, abs };

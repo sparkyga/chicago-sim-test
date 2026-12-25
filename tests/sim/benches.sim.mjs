@@ -1,4 +1,5 @@
 // Every bench of the city: sit down on it, stay, get up again. Nobody in a tree, in the water or in a wall, and whoever sits at the water looks at it.
+//   PART=0/3 node tests/sim/run.mjs benches     a third of them, so that three can run side by side (with a SIM_OUT each)
 //   WRITE=1 node tests/sim/run.mjs benches      works out anew which way the benches at the water face, and writes src/landmarks/benches/water.ts
 import { boot, pause, suite } from './boot.mjs';
 import { writeFileSync } from 'node:fs';
@@ -38,19 +39,28 @@ if (process.env.WRITE) {
 all.sort((a, b) => Math.floor(a.x / 200) - Math.floor(b.x / 200) || a.z - b.z);
 // Past the line one gets as far as `END` before one is turned round.
 const out = all.filter((b) => W.past(b.x, b.z)[0] > END), past = all.filter((b) => !W.inPlay(b.x, b.z)).length - out.length;
-// And those that modules draw themselves: at the ways up to The 606 and where it is widest, in Walsh Park, round the fountain of Wicker Park, on the porch of the Chopin Theatre.
+// And those that modules draw themselves: at the ways up to The 606 and where it is widest, with one in the dog run below it, in Walsh Park, round the fountain of
+// Wicker Park, on the porch of the Chopin Theatre, on the boards at the South Pond, round the sun of paving near the North Pond, on the plaza of Trebes Park. How many, and within how many metres.
+const PLACES = [[-3016, 674, 2], [-2838, 669, 1], [-2358, 634, 1], [-2284, 655, 9], [-2182, 653, 3], [-2491, 637, 2], [-1504, 608, 3], [-2230, 1356, 8], [-1400, 1856, 1], [1438.1, 224.4, 1, 3], [1523.4, 262.5, 1, 3], [1469.6, 385.2, 1, 3], [1017, -1207.1, 4, 5], [-613, -209, 19, 13]], miscounted = [];
 const up = [], close = (b, x, z, d) => hypot(b.x - x, b.z - z) < d;
-for (const [x, z, n] of [[-3016, 674, 2], [-2838, 669, 1], [-2358, 634, 1], [-2284, 655, 9], [-2182, 653, 2], [-2491, 637, 2], [-1504, 608, 3], [-2230, 1356, 8], [-1400, 1856, 1]]) {
-  await s.put(x, z, 0); let l = []; for (let i = 0; i < 80 && l.length < n; i++) { s.frame(); await pause(); l = brought.filter((b) => close(b, x, z, 28)); }
-  if (l.length !== n) console.log(`     ${l.length} benches instead of ${n} at ${x}, ${z}`);
+for (const [x, z, n, far = 28] of PLACES) {
+  await s.put(x, z, 0); let l = []; for (let i = 0; i < 80 && l.length < n; i++) { s.frame(); await pause(); l = brought.filter((b) => close(b, x, z, far)); }
+  if (l.length !== n) miscounted.push(`${l.length} benches instead of ${n} at ${x}, ${z}`);
   up.push(...l.map((b) => ({ ...b, up: true })));
 }
+// The benches of the map which are not there any more, each with its reason. One that is missing without a reason is a mistake, and so is a reason for one that still stands.
+const BUILT = 'The 606 has its own', SHEIL = 'the playground of Sheil Park, with a bench of its own', PENS = 'the dog run of Wicker Park, made anew in 2025, with its own', BOARDS = 'the South Pond: drawn on the boards instead of the ground below them', SUN = 'curved walls to sit on round the sun of paving';
+const TAKEN = [[-3018.5, 668.5, BUILT], [-3017.7, 672.4, BUILT], [-2834.4, 664.6, BUILT], [-2357.2, 632.8, BUILT], [-2276.0, 643.8, BUILT], [-2090.2, 1397.9, PENS], [-2087.0, 1400.6, PENS], [-1145.4, -2837.0, SHEIL], [-1137.5, -2830.7, SHEIL], [-1128.4, -2830.7, SHEIL],
+  [-610.0, -201.6, 'the corner of Trebes Park, made anew in 2025: walls and chairs'], [1437.8, 224.6, BOARDS], [1523.3, 262.7, BOARDS], [1470.4, 387.2, BOARDS], [1016.3, -1210.4, SUN], [1018.9, -1204.4, SUN]].map(([x, z, why]) => [`${x.toFixed(1)}, ${z.toFixed(1)}`, why]);
 const bad = { gone: [], works: [], none: [], sit: [], body: [], up: [], view: [] }, say = (k, b, why = '') => bad[k].push(`${b.x.toFixed(1)}, ${b.z.toFixed(1)}${why ? ` (${why})` : ''}`);
 /** What stands in the way of a bench that offers nothing. */
 const why = (b, at) => { const y = b.up ? b.y : W.surface(b.x, b.z).y, l = []; for (const [n, f, r] of [['seat', -0.03, 0.16], ['front', 0.325, 0.2], ['step', 0.66, 0.3]]) for (const w of [0, 0.55, -0.55]) { const [x, z] = at(f, w), p = W.collision.resolve(x, z, y, y + 1.7, r, 0.55), d = W.floor(x, z, y + 0.55).y - y, near = W.collision.near(x, z, r).filter((q) => q.z1 > y + 0.55 && q.z0 < y + 1.7).map((q) => `prism ${q.style}`), posts = W.collision.posts.near(x, z, r, []).filter((q) => q.y1 > y + 0.55).map((q) => `post ${q.r.toFixed(2)} at ${hypot(q.x - b.x, q.z - b.z).toFixed(2)}`), segs = W.collision.segs.near(x, z, r, []).filter((q) => q.y1 > y + 0.55).map(() => 'fence'); if (W.surface(x, z).water) l.push(`${n} ${w}: water`); else if (p.hx || p.hz) l.push(`${n} ${w}: ${[...near, ...posts, ...segs].join(', ')}`); else if (abs(d) > 0.5) l.push(`${n} ${w}: floor ${d.toFixed(2)}`); } return l.join(' | '); };
-let done = 0, high = [9, 0], shy = 0, late = 0;
+let done = 0, high = [9, 0], shy = 0, late = 0; const waited = [];
+/** In the water, and not on boards above it. */
+const afloat = (x, z, y) => { const q = W.surface(x, z); return q.water && W.floor(x, z, y + 0.55).y < q.y + 0.25; };
 const T0 = Date.now();
-for (const b of [...all.filter((q) => !out.includes(q)), ...up]) {
+const [part, parts] = (process.env.PART ?? '0/1').split('/').map(Number), whole = [...all.filter((q) => !out.includes(q)), ...up], round = whole.slice(Math.floor((whole.length * part) / parts), Math.floor((whole.length * (part + 1)) / parts)), name = (b) => `${b.x.toFixed(1)}, ${b.z.toFixed(1)}`;
+for (const b of round) {
   await s.put(b.x, b.z, 0);
   const c = W.chunkAt(b.x, b.z), k = W.man.chunk / 65535; let yaw = null;
   for (let n = 0; n < (c?.raw.px?.length ?? 0); n++) if (c.raw.pt[n] === KIND.BENCH && hypot(c.x0 + c.raw.px[n] * k - b.x, c.z0 + c.raw.py[n] * k - b.z) < 0.05) yaw = (c.raw.pa[n] / 128) * PI - PI / 2;
@@ -60,27 +70,37 @@ for (const b of [...all.filter((q) => !out.includes(q)), ...up]) {
   const Y = b.up ? b.y : W.surface(b.x, b.z).y;
   const at = (f, w) => [b.x - sin(yaw) * f + cos(yaw) * w, b.z - cos(yaw) * f - sin(yaw) * w];
   // From the front, from its ends or from behind, wherever there is room for a person, and whatever is offered first.
-  let got = '';
-  for (const [f, w] of [[0.5, 0], [0.8, 0], [0.8, 0.5], [0.8, -0.5], [0.2, 1.3], [0.2, -1.3], [-0.75, 0]]) { const [x, z] = at(f, w); P.x = x; P.z = z; P.y = W.floor(x, z, Y + 0.6).y; { const q = W.collision.resolve(x, z, P.y, P.y + 1.8, RADIUS, 0.55); if (q.hx || q.hz) continue; } P.eyeY = P.y + 1.66; P.yaw = yaw + 2.5; P.vx = P.vz = 0; P.grounded = true; s.run(0.56); got = prompt(); if (got === 'Sit down') break; }
-  if (got !== 'Sit down') { say('none', b, got || why(b, at)); continue; }
-  s.tap('KeyE'); const t0 = performance.now(); s.run(6, () => sitting(G)); s.run(0.4); late += performance.now() - t0;
-  const r = sitting(G);
-  if (!r || hypot(r.x - b.x, r.z - b.z) > 0.05 || abs(wrap(r.yaw - yaw)) > 0.01) { say('sit', b, G.act?.title); G.leaveAct(); continue; }
+  let got = '', r = null, other = '';
+  // Whoever walks by may stand in the way or be sitting there, and is as solid as a wall: then wait until they have gone on. A bench that offers nothing without them is a mistake.
+  const guests = () => [...People.crowds].flatMap((c) => c.all).filter((p) => !p.hidden && hypot(p.x - b.x, p.z - b.z) < 2.2).length;
+  for (let turn = 0; turn < 5 && !r && (!turn || guests()); turn++) {
+    if (turn) { [P.x, P.z] = at(5, 0); P.y = W.floor(P.x, P.z, Y + 1.5).y; waited.push(name(b)); s.run(5); }
+    for (const [f, w] of [[0.5, 0], [0.8, 0], [0.8, 0.5], [0.8, -0.5], [0.2, 1.3], [0.2, -1.3], [-0.75, 0]]) {
+      const [x, z] = at(f, w); P.x = x; P.z = z; P.y = W.floor(x, z, Y + 0.6).y; { const q = W.collision.resolve(x, z, P.y, P.y + 1.8, RADIUS, 0.55); if (q.hx || q.hz) continue; }
+      P.eyeY = P.y + 1.66; P.yaw = yaw + 2.5; P.vx = P.vz = 0; P.grounded = true; s.run(0.56); got = prompt(); if (got !== 'Sit down') continue;
+      s.tap('KeyE'); const t0 = performance.now(); s.run(6, () => sitting(G)); s.run(0.4); late += performance.now() - t0; r = sitting(G);
+      if (r && hypot(r.x - b.x, r.z - b.z) < 0.05 && abs(wrap(r.yaw - yaw)) < 0.01) break;
+      // Round a table the next chair may be nearer: then from another side.
+      other = r ? `sits at ${name(r)}` : `${G.act?.title}`; r = null; G.leaveAct(); s.run(1.6);
+    }
+  }
+  if (!r) { if (other) say('sit', b, other); else say('none', b, got || `${guests()} people there; ${why(b, at)}`); G.leaveAct(); continue; }
   // The figure as it sits there: head and hips in the open, over the bench, feet on the ground.
   const A = G.avatar, R = A.root, a = R.rotation.y, spot = (j) => { const [x, y, z] = A.joint(j); return [R.position.x + x * cos(a) + z * sin(a), R.position.y + y, R.position.z - x * sin(a) + z * cos(a)]; }, hips = spot('hips'), head = spot('head'), foot = [spot('footR'), spot('footL')];
   const trunk = W.collision.resolve(hips[0], hips[2], hips[1] - 0.03, head[1] + 0.2, 0.13, 0), off = hypot(hips[0] - b.x, hips[2] - b.z), ground = foot.map((q) => q[1] - 0.075 - W.floor(q[0], q[2], q[1] + 0.3).y), h = hips[1] - 0.1 - foot[0][1] + 0.075;
   high = [Math.min(high[0], h), Math.max(high[1], h)];
-  if (trunk.hx || trunk.hz || W.surface(hips[0], hips[2]).water || off > 0.62 || ground.some((g) => g < -0.08 || g > 0.5)) say('body', b, `${trunk.hx || trunk.hz ? 'in something ' : ''}${off.toFixed(2)} from the middle, feet ${ground.map((g) => (g * 100).toFixed(0))} cm off the ground`);
+  if (trunk.hx || trunk.hz || afloat(hips[0], hips[2], Y) || off > 0.62 || ground.some((g) => g < -0.08 || g > 0.5)) say('body', b, `${trunk.hx || trunk.hz ? 'in something ' : ''}${off.toFixed(2)} from the middle, feet ${ground.map((g) => (g * 100).toFixed(0))} cm off the ground`);
   if (abs(cam.position.y - Y - 1.25) > 0.2 || abs(wrap(P.yaw - yaw)) > 0.15) say('view', b, `eyes ${(cam.position.y - Y).toFixed(2)} m up, ${wrap(P.yaw - yaw).toFixed(2)} aside`);
   if (done % 2) { s.tap('KeyE'); s.run(1.6); } else { s.hold(['KeyW'], 1); s.run(0.4); }
   const p = W.collision.resolve(P.x, P.z, P.y, P.y + 1.8, 0.3, 0.55);
-  if (G.act || sitting(G) || p.hx || p.hz || W.surface(P.x, P.z).water || !P.grounded || abs(P.eyeY - P.y - 1.66) > 0.05) { if (!G.act && W.surface(P.x, P.z).water && done % 2 === 0) shy++; else say('up', b, `${done % 2 ? 'E' : 'step'} ${G.act?.title ?? ''} ${W.surface(P.x, P.z).water ? 'water' : p.hx || p.hz ? 'wall' : ''} grounded ${P.grounded} eye ${(P.eyeY - P.y).toFixed(2)} swims ${P.swimming}`); }
+  if (G.act || sitting(G) || p.hx || p.hz || afloat(P.x, P.z, P.y) || !P.grounded || abs(P.eyeY - P.y - 1.66) > 0.05) { if (!G.act && afloat(P.x, P.z, P.y) && done % 2 === 0) shy++; else say('up', b, `${done % 2 ? 'E' : 'step'} ${G.act?.title ?? ''} ${afloat(P.x, P.z, P.y) ? 'water' : p.hx || p.hz ? 'wall' : ''} grounded ${P.grounded} eye ${(P.eyeY - P.y).toFixed(2)} swims ${P.swimming}`); }
   done++;
 }
 const MANY = process.env.ALL ? 99 : 6, list = (l) => `${l.slice(0, MANY).join('; ')}${l.length > MANY ? ` and ${l.length - MANY} more` : ''}`;
-const rest = all.length - out.length - bad.works.length - bad.gone.length;
-t.ok(all.length === 297 && out.length === 26 && bad.gone.length === 12 && bad.works.length === 3, `the map has ${all.length} benches: ${bad.gone.length} are left out (${bad.gone.join('; ')}), most of them on The 606, which has others, like the yard of Sheil Park and St. Vincent's Circle, ${past} past the line, of which the road works and the trail have taken away ${bad.works.length}, and ${out.length} where nobody gets`);
-t.ok(up.length === 29 && done === rest + up.length && !bad.none.length && !bad.sit.length, `one can sit on ${done} of the ${rest} others and the ${up.length} that modules draw ${list([...bad.none, ...bad.sit])}`);
+const mine = round.filter((b) => b.up).length, rest = round.length - mine - bad.works.length - bad.gone.length, here = new Set(round.filter((b) => !b.up).map(name));
+const WORKS = ['-3171.8, 675.4', '-3173.8, 675.8', '-2403.2, -3818.5'], lost = bad.gone.filter((b) => !TAKEN.some(([q]) => q === b)), back = TAKEN.filter(([q]) => (parts === 1 || here.has(q)) && !bad.gone.includes(q)).map(([q]) => q);
+t.ok(all.length === 297 && out.length === 26 && !lost.length && !back.length && bad.works.every((b) => WORKS.includes(b)) && WORKS.every((q) => bad.works.includes(q) || parts > 1 && !here.has(q)), `the map has ${all.length} benches: ${bad.gone.length} are left out, each for a reason${lost.length ? `, but not ${lost.join('; ')}` : ''}${back.length ? `, and still there: ${back.join('; ')}` : ''} (${[...new Set(TAKEN.map(([, w]) => w))].join('; ')}), ${past} past the line, of which the road works and the trail have taken away ${bad.works.length} (${bad.works.join('; ')}), and ${out.length} where nobody gets`);
+t.ok(!miscounted.length && done === rest + mine && !bad.none.length && !bad.sit.length, `one can sit on ${done} of the ${rest} others and the ${mine} that modules draw${waited.length ? ` (waited for passers-by at ${[...new Set(waited)].join('; ')})` : ''} ${list([...miscounted, ...bad.none, ...bad.sit])}`);
 t.ok(!bad.body.length, `on the bench and in the open, feet on the ground or just above it; seats ${(high[0] * 100).toFixed(0)} to ${(high[1] * 100).toFixed(0)} cm high ${list(bad.body)}`);
 t.ok(!bad.view.length, `eyes at the height of somebody who sits, looking ahead ${list(bad.view)}`);
 t.ok(!bad.up.length, `E or a step gets up again, on free ground (${shy} walked on into the water) ${list(bad.up)}`);

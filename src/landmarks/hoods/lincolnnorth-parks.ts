@@ -30,25 +30,18 @@ export function wrightwood(k: Kit) {
 
 /** The oval of the running track, measured. The map takes all of it for a paved square. */
 const OVAL: XZ[] = [[-1457.58, -942.01], [-1456.7, -881.3], [-1454.02, -873.2], [-1449.01, -866.33], [-1437.23, -860.37], [-1428.49, -858.64], [-1420.86, -859.94], [-1413.61, -863.22], [-1400.91, -873.76], [-1399.06, -896.98], [-1399.43, -941.43], [-1410.42, -956.31], [-1417.53, -960.73], [-1426.71, -961.96], [-1435.68, -960.74], [-1443.16, -957.97], [-1449.85, -953.65]];
-/** Home plate: in the southeast of the oval, looking northwest. Which corner it is in is guessed. */
-const HOME: XZ = [-1411, -877], AIM = 2.15;
 /** Grass inside the track, and clay where the infield is. */
 export function oval(g: Game) {
-  const to = (a: number, d: number): XZ => [HOME[0] + Math.cos(AIM + a) * d, HOME[1] - Math.sin(AIM + a) * d];
   repave(g, OVAL, { [C.PLAZA]: C.PATH, [C.PAVED]: C.PATH }); repave(g, inset(OVAL, 3.2), { [C.PATH]: C.GRASS });
-  repave(g, [to(Math.PI, 4), to(-1.9, 4), to(-0.86, 24), to(-0.5, 28), to(-0.2, 29.5), to(0.2, 29.5), to(0.5, 28), to(0.86, 24), to(1.9, 4)], { [C.GRASS]: C.INFIELD, [C.PATH]: C.INFIELD });
 }
 /** What stands in Wrightwood Park: backstop, benches and bases, the playground on rubber, the railing of the pool, a sign on Greenview Avenue. */
 export function wrightwoodPark(k: Kit) {
-  const b = k.at(HOME[0] - Math.cos(AIM) * 4, HOME[1] + Math.sin(AIM) * 4, AIM); P.backstop(b, {}); const D = b.draw; for (const [x, z] of [[4, 0], [16.9, 12.9], [29.8, 0], [16.9, -12.9]]) { const y = b.under(x, z); D.box(x, y + 0.05, z, 0.5, 0.08, 0.5, 0xf1eee4); }
-  for (const s of [1, -1]) P.bench(k.at(...spot(HOME, AIM, 5.5, s * 9.5), AIM + s * Q), { w: 4 });
-  P.playground(k.at(-1356, -951.5, 0.05), { size: 2, seed: 3 }); P.ironFence(k, [[-1345.4, -919], [-1332, -919], [-1332, -902.4], [-1345.4, -902.4]], { closed: true, h: 1.8, gates: [[-1345.4, -911]] });
+  P.ironFence(k, [[-1345.4, -919], [-1332, -919], [-1332, -902.4], [-1345.4, -902.4]], { closed: true, h: 1.8, gates: [[-1345.4, -911]] });
   P.parkSign(k.at(-1326.5, -899, 0), { name: 'WRIGHTWOOD PARK' }); P.drinkingFountain(k.at(-1372, -921)); P.bikeRack(k.at(-1376.5, -899.6, 0), { n: 3 });
 }
-const spot = ([x, z]: XZ, a: number, f: number, r: number): XZ => [x + Math.cos(a) * f + Math.sin(a) * r, z - Math.sin(a) * f + Math.cos(a) * r];
 /** The small parks: a sign at the way in and a playground, where the map has one. */
-export function supera(k: Kit) { P.playground(k.at(-744, -886, Q), { size: 1, seed: 1 }); P.parkSign(k.at(-721, -886, 0), { name: 'SUPERA PARK' }); }
-export function schaefer(k: Kit) { P.playground(k.at(-1583, -637.3, 0), { size: 2, seed: 5 }); P.parkSign(k.at(-1604, -633, Math.PI), { name: 'SCHAEFER PARK' }); }
+export function supera(k: Kit) { P.parkSign(k.at(-721, -886, 0), { name: 'SUPERA PARK' }); }
+export function schaefer(k: Kit) { P.parkSign(k.at(-1604, -633, Math.PI), { name: 'SCHAEFER PARK' }); }
 export function parkWest(k: Kit) { P.parkSign(k.at(152, -999, Q), { name: 'PARK WEST PARK' }); }
-export function hartland(k: Kit) { P.playground(k.at(-1849.2, -1263.4, Q), { size: 1, seed: 2 }); P.parkSign(k.at(-1891, -1246.8, -Q), { name: 'HARTLAND PARK' }); }
-export function alcottPark(k: Kit) { P.playground(k.at(308.5, -1101.5, Q), { size: 1, seed: 4 }); P.parkSign(k.at(301, -1147, Math.PI), { name: 'ALCOTT PARK' }); }
+export function hartland(k: Kit) { P.parkSign(k.at(-1891, -1246.8, -Q), { name: 'HARTLAND PARK' }); }
+export function alcottPark(k: Kit) { P.parkSign(k.at(301, -1147, Math.PI), { name: 'ALCOTT PARK' }); }

@@ -132,7 +132,7 @@ export function stones(g: Game, kit: Kit) {
       if (n > best) { best = n; if (n > was && was && !rang) { rang = true; chord(); } }
     };
     /** Back to whoever threw it. */
-    const back = () => { const n = stone?.hops ?? 0, top = !ice && n === best && n > 7; cut = true; me.more = ice || rows.length < TEN; me.rest(ice || quack ? 0 : top ? 1 : n < 2 && Math.random() < 0.5 ? -1 : 0); stone = null; st = me.more ? 'pick' : 'last'; wait = 0; };
+    const back = () => { const n = stone?.hops ?? 0, top = !ice && n === best && n > 7; cut = true; me.more = ice || rows.length < TEN; me.rest(ice || quack ? 0 : top ? 1 : n < 2 && Math.random() < 0.5 ? -1 : 0, !ice && !quack && best > 5 && n >= best - 2); stone = null; st = me.more ? 'pick' : 'last'; wait = 0; };
     const finish = () => {
       st = 'over'; wait = 0; done = true; marks.clear();
       const j = judge(g, 'skips', best);

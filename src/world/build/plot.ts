@@ -11,7 +11,7 @@ export const PART = { BIG: 0, LEAFY: 1, BARE: 2, FINE: 3, BLOOM: 4 } as const;
 export const TILE = 64;
 
 /** Kinds of surface. From PLANT on it is a plant: four codes for each kind of herb. */
-export const K = { PAINT: 0, IRON: 1, LINK: 2, BOARDS: 3, SLAB: 4, BRICK: 5, GRAVEL: 6, CLOTH: 7, LAMP: 8, GLOSS: 9, SUMMER: 10, WINTER: 11, SNOWMAN: 12, WALL: 13, PUMPKIN: 14, PICKET: 15, HOOP: 16, LINEN: 17, PLANT: 64 } as const;
+export const K = { PAINT: 0, IRON: 1, LINK: 2, BOARDS: 3, SLAB: 4, BRICK: 5, GRAVEL: 6, CLOTH: 7, LAMP: 8, GLOSS: 9, SUMMER: 10, WINTER: 11, SNOWMAN: 12, WALL: 13, PUMPKIN: 14, PICKET: 15, HOOP: 16, LINEN: 17, RAILS: 18, SLATS: 19, PLANKS: 20, GUARD: 21, PLY: 22, PIPE: 23, STONE: 24, PLANT: 64 } as const;
 /** Parts of a plant: a clipped or rounded mass, and the bare twigs of a shrub (for ivy: the flat cover of a bed). */
 export const MASS = 0, TWIGS = 3;
 export const plant = (herb: number, part: number) => K.PLANT + herb * 4 + part;
@@ -166,14 +166,24 @@ export class Plot {
   sow(x: number, z: number, kind: number, tall: number, far: number, tone: number, up = 0) { const [X, Z] = this.world(x, z); this.sown.push(X, (up ? this.oy : this.ground(X, Z)) + up, Z, kind, tall, tone, far); }
   /** A wheel or another thin ring in the plane of x and y. */
   hoop(x: number, y: number, z: number, r: number) { this.part(0); const o = this.n; for (const [u, v] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) this.put(x + u * r, y + v * r, z, [0, 0, 1], ((u > 0 ? 255 : 0) << 16) | ((v > 0 ? 255 : 0) << 8), K.HOOP, 0); this.tri(o, o + 1, o + 2, o, o + 2, o + 3); }
-  /** A see-through fence along world points: iron pickets, chain link or, closed, wooden boards. Two triangles for every stretch of even ground. */
-  fence(P: [number, number][], h: number, k: number, color: number, tone = 0, step = 3) {
+  /** Which tile the next piece belongs to, without moving the frame. */
+  home(x: number, z: number) { this.spot(x, z); }
+  /** Four corners in metres of the chunk, y as in the world; the shade is the height `h` of the wall they belong to, and `high` counts from its foot. */
+  sheet(a: V3, b: V3, c: V3, d: V3, color: number, k: number, tone: number, h: number) {
+    this.part(0);
+    const N: V3 = [(b[1] - a[1]) * (d[2] - a[2]) - (b[2] - a[2]) * (d[1] - a[1]), (b[2] - a[2]) * (d[0] - a[0]) - (b[0] - a[0]) * (d[2] - a[2]), (b[0] - a[0]) * (d[1] - a[1]) - (b[1] - a[1]) * (d[0] - a[0])], o = this.n, up = d[1] - a[1];
+    for (const [p, t] of [[a, 0], [b, 0], [c, 1], [d, 1]] as [V3, number][]) this.put(p[0], p[1], p[2], N, color, k, tone, h / 2.55, 0, up > 0.2 ? t * h : h);
+    this.tri(o, o + 1, o + 2, o, o + 2, o + 3);
+  }
+  /** A fence along world points, one sheet that the shader cuts out: iron pickets, chain link or, closed, wooden boards. Two triangles for every stretch of even ground. `up`: how
+   *  high over the ground it begins, on top of a wall. */
+  fence(P: [number, number][], h: number, k: number, color: number, tone = 0, step = 3, up = 0) {
     for (let e = 0; e + 1 < P.length; e++) {
       const [ax, az] = P[e], [bx, bz] = P[e + 1], l = Math.hypot(bx - ax, bz - az); if (l < 0.05) continue;
       const n = Math.max(1, Math.ceil(l / step)), N: V3 = [-(bz - az) / l, 0, (bx - ax) / l];
       this.at(0, 0, 0, 0); this.spot(ax, az); this.part(0);
       const o = this.n;
-      for (let i = 0; i <= n; i++) { const x = ax + ((bx - ax) * i) / n, z = az + ((bz - az) * i) / n, y = this.ground(x, z); this.put(x, y + 0.02, z, N, color, k, tone, h / 2.55, 0, 0.02); this.put(x, y + h, z, N, color, k, tone, h / 2.55, 0, h); if (i) { const q = o + i * 2; this.tri(q - 2, q, q + 1, q - 2, q + 1, q - 1); } }
+      for (let i = 0; i <= n; i++) { const x = ax + ((bx - ax) * i) / n, z = az + ((bz - az) * i) / n, y = this.ground(x, z); this.put(x, y + up + 0.02, z, N, color, k, tone, h / 2.55, 0, 0.02); this.put(x, y + up + h, z, N, color, k, tone, h / 2.55, 0, h); if (i) { const q = o + i * 2; this.tri(q - 2, q, q + 1, q - 2, q + 1, q - 1); } }
     }
   }
   /** A flat strip of paving along the heading of the current frame, from x0 to x1 and z0 to z1, laid on the ground. Its shade holds the way it runs. */

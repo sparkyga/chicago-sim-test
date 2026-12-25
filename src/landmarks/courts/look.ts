@@ -118,6 +118,14 @@ vec3 paving(int k, int look, vec4 c, vec2 w, inout float hold, inout float edge)
   } else if (k == 3) { out_ = s == 1 ? ${lin(0x6a93ab)} : ${lin(0x567f63)}; in_ = ${lin(0x4a88a6)}; key = ${lin(0x3a6f8f)}; }
   else if (rough) { out_ = in_ = ${lin(0x74757a)}; key = ${lin(0x6b6c72)}; line = ${lin(0xe6e2d6)}; }
   else { out_ = s == 1 ? ${lin(0x6d7f86)} : ${lin(0x3f6f8f)}; in_ = ${lin(0x4d86a8)}; key = s == 1 ? ${lin(0xb4503f)} : s == 2 ? ${lin(0x35607f)} : ${lin(0x3f6f8f)}; }
+  int t = look >> 4; // colors seen in aerial photos, by group (COATS)
+  if (t == 1) { in_ = ${lin(0xa4604d)}; out_ = ${lin(0x55736a)}; key = ${lin(0x5b7a70)}; line = ${lin(0xe9e4da)}; }
+  else if (t == 2) { in_ = out_ = key = ${lin(0xbdb7aa)}; line = ${lin(0xe8e4da)}; }
+  else if (t == 3) { in_ = ${lin(0xa19cad)}; out_ = ${lin(0xb27680)}; key = ${lin(0xab5f66)}; }
+  else if (t == 4) { in_ = key = ${lin(0x71886c)}; out_ = ${lin(0x9a6250)}; }
+  else if (t == 5) { in_ = key = ${lin(0x86a07e)}; out_ = ${lin(0x7d9674)}; }
+  else if (t == 6) { in_ = key = ${lin(0x5d80a0)}; out_ = ${lin(0x7a9070)}; }
+  else if (t == 7) { in_ = key = ${lin(0x93867c)}; out_ = ${lin(0x8d5145)}; }
   vec3 b = mix(mix(out_, in_, min(g.y, 1.0)), key, clamp(g.y - 1.0, 0.0, 1.0));
   float px = max(p.x, p.y), fine = 1.0 - smoothstep(0.015, 0.08, px), mid = 1.0 - smoothstep(0.08, 0.4, px), n = vnoise(w * 0.35), m = vnoise(w * 1.7);
   // Worn lines, grain, and on old asphalt the cracks.
@@ -326,6 +334,9 @@ export interface Hands { S: Shape; D: Shape; ox: number; oz: number; block(x: nu
 
 export interface Look { near: THREE.Mesh; far: THREE.Mesh; nets: THREE.Mesh | null; solids: Solids; floors: Floors }
 
+/** Paint of the courts in the parks, from photos of 2025, by number of the group: 1 brick red on green (Wicker Park, Stanton, Seward), 2 bare concrete (Hamlin, Wrightwood, South Lakeview, Oz Park), 3 gray and pink
+ *  (South Field), 4 green on red (tennis in Hamlin Park), 5 green on green (Clemente, Oz Park), 6 blue on green (Jonquil, Waveland north), 7 worn gray on red (Waveland south). */
+const COATS: Record<number, number> = { 0: 5, 5: 4, 6: 2, 8: 1, 9: 2, 15: 2, 17: 6, 21: 2, 25: 1, 26: 1, 27: 5, 29: 6, 30: 7, 33: 1, 35: 3 };
 /** Everything of a group of courts that stands still. `more` adds what stands beside them. */
 export function furnish(g: Group, clay = false, more?: (h: Hands) => void): Look {
   const ox = g.x, oz = g.z, pos: number[] = [], nrm: number[] = [], col: number[] = [], cuv: number[] = [], idx: number[] = [], floors = new Floors(), solids: Solids = { prisms: [], segs: [], posts: [] }, webs = new Webs();
@@ -333,7 +344,7 @@ export function furnish(g: Group, clay = false, more?: (h: Hands) => void): Look
   let v = 0;
   const vert = (x: number, y: number, z: number, nx: number, ny: number, nz: number, code: number, c: number[], q: number[]) => { pos.push(x - ox, y, z - oz); nrm.push(nx * 127, ny * 127, nz * 127, 0); col.push(c[0], c[1], c[2], code); cuv.push(...q); return v++; };
   for (const c of g.courts) {
-    const [a, b, d, e] = c.ends, look = (c.flags & ASPHALT && c.kind <= HALF ? 8 : 0) + (scheme === 1 ? 1 : scheme === 4 ? 2 : 0) + (clay && c.kind === TENNIS ? 4 : 0), grid: number[][] = [], P: [number, number, number][][] = [];
+    const [a, b, d, e] = c.ends, look = (c.flags & ASPHALT && c.kind <= HALF ? 8 : 0) + (scheme === 1 ? 1 : scheme === 4 ? 2 : 0) + (clay && c.kind === TENNIS ? 4 : (COATS[g.id] ?? 0) * 16), grid: number[][] = [], P: [number, number, number][][] = [];
     for (let i = 0; i <= c.nu; i++) {
       grid.push([]); P.push([]);
       for (let j = 0; j <= c.nv; j++) {

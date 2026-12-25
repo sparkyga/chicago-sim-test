@@ -59,11 +59,13 @@ export const arcAt = (c: Court) => { const r = Math.min(c.l > 13 ? 6.75 : 6.02, 
 
 export interface Group { id: number; x: number; z: number; r: number; masts: [number, number][]; courts: Court[] }
 
+/** Courts the map still has and the city has not any more, by number of the group: the schoolyard of Alcott is turf and paving since 2021. */
+const GONE = new Set([28]);
 let groups: Group[] | null = null;
 const asked = get(`${import.meta.env.BASE_URL}data/courts.json`).then((r) => (r.ok ? (r.json() as Promise<{ courts: Raw[]; groups: RawGroup[] }>) : null)).then((j) => {
   if (!j) return;
   const all = j.courts.map((c, i) => new Court(c, i));
-  groups = j.groups.map((g, id) => ({ id, ...g, courts: all.filter((c) => c.group === id) }));
+  groups = j.groups.map((g, id) => ({ id, ...g, courts: GONE.has(id) ? [] : all.filter((c) => c.group === id) }));
   // What the map does not know: rings that hang lower, and light where people play at night.
   for (const p of PARKS) {
     const g = groups[p.id], c = g?.courts[p.court];

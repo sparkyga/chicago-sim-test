@@ -41,12 +41,12 @@ const rests = (k: Kit) => { for (const [x, z, a] of PATH) bench(k.at(x, z, a)); 
 
 /** Wood Park: a playlot behind a fence, with gates to Leavitt Street and to George Street. */
 function wood(k: Kit) {
-  playground(k.at(-2767, -1632.4), { size: 2, seed: 3, ground: false }); ironFence(k, [[-2779.3, -1651.3], [-2779, -1616.8], [-2754, -1616.6], [-2754.3, -1641], [-2752.8, -1651]], { closed: true, h: 1.3, gates: [[-2766.7, -1651.2], [-2754.2, -1626.3]] });
+  ironFence(k, [[-2779.3, -1651.3], [-2779, -1616.8], [-2754, -1616.6], [-2754.3, -1641], [-2752.8, -1651]], { closed: true, h: 1.3, gates: [[-2766.7, -1651.2], [-2754.2, -1626.3]] });
   bench(k.at(-2776.8, -1627, 0)); bench(k.at(-2776.8, -1639, 0)); parkSign(k.at(-2751.9, -1622.6, 0), { name: 'WOOD PARK', lines: ['CHICAGO PARK DISTRICT'] });
 }
 /** Filbert Park: a small playlot beside the tracks of the Brown Line. */
 function filbert(k: Kit) {
-  playground(k.at(-2077.6, -3722.6, Math.PI / 2), { size: 1, seed: 2, w: 13, d: 7.6, ground: false }); parkSign(k.at(-2074.2, -3703.6, -Math.PI / 2), { name: 'FILBERT PARK', lines: ['CHICAGO PARK DISTRICT'], w: 2 }); bench(k.at(-2082.2, -3734, 0)); ironFence(k, [[-2083.4, -3742], [-2083.2, -3707.2], [-2072.8, -3707.2], [-2072.6, -3742]], { h: 1.2, gates: [[-2078, -3707.2]], closed: true });
+  parkSign(k.at(-2074.2, -3703.6, -Math.PI / 2), { name: 'FILBERT PARK', lines: ['CHICAGO PARK DISTRICT'], w: 2 }); bench(k.at(-2082.2, -3734, 0)); ironFence(k, [[-2083.4, -3742], [-2083.2, -3707.2], [-2072.8, -3707.2], [-2072.6, -3742]], { h: 1.2, gates: [[-2078, -3707.2]], closed: true });
 }
 /** The yard of Jahn School: black fence along Wolcott and Fletcher, climbing frames on the rubber ground at the corner. */
 function jahnYard(k: Kit) {

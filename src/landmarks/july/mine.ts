@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { Burden } from '../../anim/burden';
 import type { Pose } from '../../anim/solve';
 import { ANKLE } from '../../anim/solve';
 import { audio } from '../../core/audio';
@@ -36,6 +37,7 @@ export class Mine {
   private m: THREE.Mesh | null = null; private ends: number[] = []; private eating = -1; private left = 3; private lift = 0; private shown = 0; private out = 0;
   /** Seconds left for something that is carried down the street. */
   private walk = 0;
+  private readonly weight = new Burden();
   private readonly load = { hands: [[0.3, 1.08, 0.2], null] as [[number, number, number], null], bar: [[0.25, 1, -0.1], null] as Pose['bar'], grip: [0.8, 0.27] as [number, number] };
   constructor(private g: Game) {}
   give(w: Bite, eat = true) {
@@ -56,7 +58,7 @@ export class Mine {
     if (this.walk > 0) {
       const { g } = this, busy = !!g.act || (g.garage.riding && !g.garage.walking) || g.player.swimming; if ((this.walk -= dt) <= 0) { this.clear(); return; }
       if (busy) { this.clear(); return; }
-      const h = this.load.hands[0]; h[0] = g.first ? 0.5 : 0.3; h[1] = g.first ? 1.36 : 1.08; h[2] = g.first ? 0.24 : 0.2; g.avatar.carrying = this.load;
+      const h = this.load.hands[0]; h[0] = g.first ? 0.5 : 0.3; h[1] = g.first ? 1.36 : 1.08; h[2] = g.first ? 0.24 : 0.2; if (!g.first) { const b = this.weight.update(dt, g.avatar.body, 0.1); h[0] += b[0]; h[1] += b[1]; h[2] += b[2]; } g.avatar.carrying = this.load;
     }
   }
   /** Back in the webbing, arms on the armrests, legs out; and whatever there is to eat on its way to the mouth now and then. */

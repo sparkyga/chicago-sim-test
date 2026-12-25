@@ -179,7 +179,10 @@ export class Plate {
   static strike(p: Pitch) { return abs(p.r) <= 0.253 && p.y >= 0.48 && p.y <= 1.09; }
 
   // --------------------------------------------------------------- the body --
+  /** Another way to wait for each pitch. */
+  private manner = 0;
   private go(what: Doing, seconds = 0.2, lift = 0) {
+    if (what === 'wait') this.manner = (this.manner + 1 + Math.floor(Math.random() * 2)) % 3;
     if (seconds > 0) { copy(this.F, this.S); this.was.knob = [...bats.knob]; this.was.way = [...bats.way]; this.was.on = bats.on; }
     this.doing = what; this.age = 0; this.fade = seconds > 0 ? 0 : 1; this.over = seconds || 1; this.lift = lift;
   }
@@ -239,7 +242,7 @@ export class Plate {
     let s = this.side, f = BOX.f, r = -BOX.r * s, yaw = -d.aim + (s > 0 ? 0 : PI), b: Bat | null = null;
     if (doing === 'cross' || doing === 'trot') { this.walk(dt); return; }
     if (doing === 'run') return;
-    const how = { clock: this.clock, calm: 0, meet: null as null | { x: number; y: number; z: number } };
+    const how = { clock: this.clock, calm: 0, manner: this.manner, meet: null as null | { x: number; y: number; z: number } };
     let move: Move = 'swing', t = -0.95;
     if (doing === 'wait' || doing === 'in') how.calm = soft(0, 0.6, age); else if (doing === 'load') { t = this.param(); how.calm = 1 - soft(-0.95, -0.7, t); }
     else if (doing === 'swing') { t = this.swing; if (this.aimed) how.meet = { x: this.meets[0], y: this.meets[1], z: this.meets[2] }; } else { move = doing; t = age + span(doing)[0]; }

@@ -67,6 +67,24 @@ export class Actor {
   private body = new Body(); private want = row(); private r2 = row(); private flow = new Flow();
   private t = 0; private clock = Math.random() * 9; private pumped = 0.3; private lean = 0; private running = 0; private bowing = 0; private gone = 0; private tapped = 9; private inside = 0;
   private sign: { K: Keys; t: number } | null = null;
+  /** No cast like the one before: how far the rod goes back to the side, -1 over the head to 1 low. */
+  private side = 0;
+  /** Small things while the bobber does nothing: the weight on the other leg, a look around, a look down into the water, the shoulders, a little slack out of the line. */
+  private bit = 0; private bt = 9; private due = 4 + 4 * Math.random(); private much = 0;
+  private bits(r: Row, dt: number, free: boolean) {
+    this.bt += dt;
+    if (free && this.bt > this.due) { this.bit = (this.bit + 1 + Math.floor(Math.random() * 4)) % 5; this.bt = 0; this.due = 6 + 7 * Math.random(); }
+    const long = [4.2, 3.4, 2.8, 2.2, 2][this.bit], u = this.bt / long, on = free && u < 1 ? smooth(this.bt / 0.6) * smooth((long - this.bt) / 0.7) : 0;
+    this.much += (on - this.much) * (1 - exp(-(free ? 14 : 22) * dt)); const k = this.much;
+    if (k < 0.004) return;
+    switch (this.bit) {
+      case 0: r[AT.hip + 2] -= 0.045 * k; r[AT.hs] -= 0.05 * k; r[AT.cs] += 0.045 * k; r[AT.hip + 1] -= 0.006 * k; break;
+      case 1: { const l = sin(min(1, u) * Math.PI * 2) * k; r[AT.left] += 0.85 * l; r[AT.cy] += 0.12 * l; r[AT.up] += 0.1 * k; break; }
+      case 2: r[AT.hl] += 0.07 * k; r[AT.cl] += 0.15 * k; r[AT.up] -= 0.22 * k; r[AT.hip] -= 0.02 * k; break;
+      case 3: r[AT.cl] -= 0.1 * k; r[AT.cs] += 0.07 * sin(u * Math.PI * 4) * k; r[AT.up] += 0.12 * k; break;
+      default: { const p = max(0, sin(u * Math.PI * 4 - 0.6)) * k; tip(r, 0.2 * p); r[AT.R + 1] += 0.035 * p; r[AT.L + 1] += 0.02 * p; }
+    }
+  }
   private lay = { x: 0, y: 0, z: 0, q: new THREE.Quaternion() }; private inv = new THREE.Matrix4(); private p = new THREE.Vector3(); private q = new THREE.Quaternion(); private p2 = new THREE.Vector3(); private q2 = new THREE.Quaternion();
   private motion: Motion & { grips: [number, number] };
 
@@ -141,6 +159,7 @@ export class Actor {
   /** One frame. The figure stands at x, y, z in the world and faces `yaw` (0 north). */
   step(dt: number, s: Now, A: Avatar, rod: RodModel, x: number, y: number, z: number, yaw: number) {
     const { a } = s, r = this.want, id = this.name(s), other = id !== this.id;
+    if (other && id === 'load') { const w = Math.random() * 2 - 1; this.side = abs(w - this.side) < 0.5 ? clamp(w + (w > 0 ? -1 : 1), -1, 1) : w; }
     this.t = other ? 0 : this.t + dt; this.id = id; this.clock += dt; this.tapped += dt;
     if (id !== 'sign' && a.phase !== 'ready' && a.phase !== 'back') this.sign = null;
     const soft = this.pose(id, s, dt, r), calm = id === 'hold' || id === 'sit' || id === 'jig' || id === 'eight';
@@ -159,6 +178,8 @@ export class Actor {
     if (calm) { r[AT.hip + 2] += 0.011 * sway; r[AT.hs] += 0.012 * sway; r[AT.cs] -= 0.008 * sway; }
     if (s.look) { const k = id === 'hold' || id === 'fight' || id === 'strike' || id === 'eight' || id === 'cast' || id === 'load' ? 0.85 : id === 'sit' ? 0.6 : 0; if (k) { const [u, v, n] = s.look, h = r[AT.hip + 1] + 0.7, yw = clamp(atan2(-n, u), -1, 1), up = clamp(atan2(v - h, hypot(u, n)), -0.9, 0.5); r[AT.left] += (yw - r[AT.left]) * k; r[AT.up] += (up - r[AT.up]) * k; } }
 
+    if (id === 'load' || id === 'cast') { const k = this.side * (id === 'load' ? smooth(a.t / 0.35) : 1 - smooth((a.t - 0.02) / (LEAVES + 0.12))); r[AT.cy] -= 0.2 * k; r[AT.cs] += 0.13 * k; r[AT.R + 1] -= 0.15 * k; r[AT.R + 2] += 0.1 * k; r[AT.tool + 2] += 0.45 * k; }
+    this.bits(r, dt, id === 'hold' && !s.first && !s.standing && !a.reeling && !a.biting && this.flick <= 0 && (a.phase === 'wait' || a.phase === 'ready'));
     if (s.boat !== null) { r[AT.rf + 1] += 0.06; r[AT.lf + 1] -= 0.06; r[AT.rf + 2] -= 0.12; r[AT.lf + 2] += 0.12; r[AT.hip + 1] -= 0.025; } // wide, and soft in the knees
     const now = this.r2; now.set(this.flow.toward(r, dt, other));
     // A boat takes the feet along, so there they are counted from its deck.

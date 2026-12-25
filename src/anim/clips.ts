@@ -20,6 +20,8 @@ export interface Motion {
   root?(t: number, out: Float32Array | number[]): void;
   /** After `sample`: how far the right and the left hand are closed, and 1 for a finger that points, for moves that say so. */
   readonly grips?: readonly [number, number]; readonly points?: readonly [number, number];
+  /** Laid on top of walking it moves only the arms, the right and the left one by so much from 0 to 1; trunk and head go on as they were. Without it everything above the hips. */
+  readonly arms?: readonly [number, number];
 }
 
 const F = N * 4;
@@ -50,11 +52,11 @@ export class Clip implements Motion {
 
   sample(t: number, b: Pick<Body, 'hips' | 'q'>) { this.at(this.loop ? t / this.length : Math.min(1, Math.max(0, t / this.length)), b); }
 
-  /** Like `sample`, with a part of the length from 0 to 1. */
-  at(u: number, b: Pick<Body, 'hips' | 'q'>) {
+  /** Like `sample`, with a part of the length from 0 to 1. `upto`: only so many numbers of the turns, for whoever does not want the legs. */
+  at(u: number, b: Pick<Body, 'hips' | 'q'>, upto = F) {
     const { n, q, hips, loop } = this, x = loop ? (u - Math.floor(u)) * n : u * (n - 1), i = Math.min(n - 1, Math.floor(x)), k = x - i, j = i + 1 < n ? i + 1 : loop ? 0 : i, a = i * F, c = j * F, o = b.q, h = b.hips;
     for (let e = 0; e < 3; e++) h[e] = hips[i * 3 + e] + (hips[j * 3 + e] - hips[i * 3 + e]) * k;
-    for (let e = 0; e < F; e += 4) {
+    for (let e = 0; e < upto; e += 4) {
       const x0 = q[a + e], y0 = q[a + e + 1], z0 = q[a + e + 2], w0 = q[a + e + 3], x1 = q[c + e], y1 = q[c + e + 1], z1 = q[c + e + 2], w1 = q[c + e + 3], s = x0 * x1 + y0 * y1 + z0 * z1 + w0 * w1 < 0 ? -k : k, r = 1 - k;
       const X = x0 * r + x1 * s, Y = y0 * r + y1 * s, Z = z0 * r + z1 * s, W = w0 * r + w1 * s, l = 1 / Math.sqrt(X * X + Y * Y + Z * Z + W * W);
       o[e] = X * l; o[e + 1] = Y * l; o[e + 2] = Z * l; o[e + 3] = W * l;

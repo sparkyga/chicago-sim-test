@@ -171,7 +171,7 @@ await go(-1430, 1816, NOON);
 // -------------------------------------------------------- rat, carts, coyote --
 {
   await go(-1716, -2394, NIGHT);
-  const all = [...L.carts.rows.values()].flatMap((r) => r.carts), places = () => JSON.stringify([...L.carts.rows.values()].flatMap((r) => r.carts).slice(0, 5).map((c) => [c.x, c.z, c.a, c.blue])), alone = all.filter((c) => !W.collision.blocked(c.x - Math.cos(c.a) * 0.75, c.z + Math.sin(c.a) * 0.75, c.y + 0.4, c.y + 0.6)).length, was = places();
+  const all = [...L.carts.rows.values()].flatMap((r) => r.carts), /* square by square, for the squares are not always furnished in the same order */ places = () => JSON.stringify([...L.carts.rows].filter(([k]) => { const [i, j] = k.split(':').map(Number); return Math.hypot((i + 0.5) * 46 + 1716, (j + 0.5) * 46 + 2394) < 60; }).sort(([p], [q]) => (p < q ? -1 : 1)).map(([k, r]) => [k, r.carts.map((c) => [c.x, c.z, c.a, c.blue])])), alone = all.filter((c) => !W.collision.blocked(c.x - Math.cos(c.a) * 0.75, c.z + Math.sin(c.a) * 0.75, c.y + 0.4, c.y + 0.6)).length, was = places();
   let near = 0, rats = 0;
   for (let i = 0; i < 6 && !rats; i++) { fresh(); rats = of('rat').length; }
   for (const b of of('rat')) if (b.dens.some((d) => Math.hypot(d.x - b.c.x, d.z - b.c.z) < 5)) near++;
@@ -185,7 +185,8 @@ await go(-1430, 1816, NOON);
   const f = [Math.cos(c.a), -Math.sin(c.a)]; step(c.x + f[0] * 2, c.z + f[1] * 2); s.face(c.x, c.z); s.hold('KeyW', 1.5);
   t.ok(Math.hypot(P.x - c.x, P.z - c.z) > 0.55, 'a cart is solid');
   await go(2098, 640, NOON); await go(-1716, -2394, NOON);
-  t.ok(places() === was && !of('rat').length, 'the carts are in the same places by day, the rats are not to be seen');
+  const now = places(); if (now !== was) console.log(`     by night ${was}\n     by day   ${now}`);
+  t.ok(was.length > 100 && now === was && !of('rat').length, 'the carts are in the same places by day, the rats are not to be seen');
 }
 {
   // It comes from the side into view, looks, and is gone for good a little later.
@@ -243,8 +244,8 @@ await go(-1430, 1816, NOON);
   const C = s.store.data.counts;
   for (const k of Object.keys(C)) if (k.startsWith('seen:')) delete C[k];
   await go(1575, 340, NOON);
-  const b = of('goose').find((q) => !q.wet), c = middle(b);
-  const alone = () => { for (const q of of('goose')) if (q !== b) F.bands.splice(F.bands.indexOf(q), 1); }; alone(); // only these: now and then another flock comes down where one happens to look
+  let b = of('goose').find((q) => !q.wet); for (let i = 0; i < 12 && !b; i++) { fresh(); b = of('goose').find((q) => !q.wet); } // sometimes all of them are out on the water
+  const c = middle(b), alone = () => { for (const q of of('goose')) if (q !== b) F.bands.splice(F.bands.indexOf(q), 1); }; alone(); // only these: now and then another flock comes down where one happens to look
   beside(c, 12);
   P.yaw += Math.PI; for (const k of Object.keys(C)) if (k.startsWith('seen:')) delete C[k];
   s.run(2, alone); const behind = !!C['seen:goose'];

@@ -61,14 +61,6 @@ export function gableHouse(k: Kit) {
   for (const v of [-6, 5]) { S.box(2.6, 14, v - 2.6, 0.9, 5, 0.9, RED, B, 'b'); S.box(2.6, 16.55, v - 2.6, 1.1, 0.16, 1.1, STONE, CUT); S.box(2.1, 13.4, v, 2.4, 1.7, 1.7, RED, B, 'kb'); win(S, 3.32, 12.8, v, 0.9, 1.3, { cols: 1, rows: 2, frame: DARK, trim: STONE }); for (const s of [1, -1]) S.quad([3.55, 14.15, v + s * 1.15], [0.6, 14.15, v + s * 1.15], [0.4, 15.2, v], [3.55, 15.2, v], ROOF, M.SHINGLE, true); S.quad([3.31, 14.2, v + 0.85], [3.31, 14.2, v - 0.85], [3.31, 15.1, v], [3.31, 15.1, v], RED, B); }
 }
 
-/** A drive-in on North Avenue near Elston: a cream box with red corners and big panes, open for breakfast. */
-export const DRIVEIN: XZ[] = [[-976.98, 1060.18], [-975.01, 1062.97], [-962, 1056.04], [-965.3, 1049.61], [-965.15, 1049], [-965.76, 1048.99], [-976.47, 1054.55]];
-export function driveIn(k: Kit) {
-  const CREAM = 0xe6d9b4, RED = 0xb5342c, H = 4.5, ring: XZ[] = [[-979.6, 1056.2], [-975.01, 1062.97], [-962, 1056.04], [-965.76, 1048.99]]; house(k, { ring, y: 5, h: H, wall: CREAM, side: CREAM, code: 0, to: [[-0.8, 0.6], [0.5, 0.85], [0.88, -0.47], [-0.46, -0.89]], parapet: 0.5, coping: RED }, (S, l, i) => {
-    wall(S, l, -1, H, CREAM, 0); for (const s of [1, -1]) S.box(0.06, 2, s * (l / 2 - 0.25), 0.12, 5, 0.5, RED, 0, 'k'); band(S, l, H - 0.2, 0.24, 0.12, RED, 0); band(S, l, -0.1, 0.4, 0.1, 0xb9b1a0); if (i === 0) return; S.box(0.06, 1.7, l / 6, 0.12, 3.2, 0.4, RED, 0, 'k'); const a = l / 2 - 0.6, m = l / 6; win(S, 0.02, 0.9, (a + m) / 2 + 0.1, a - m - 0.4, 1.8, { cols: 2, rows: 1, frame: RED, trim: RED, lit: true }); win(S, 0.02, 0.9, (m - l / 2) / 2 + 0.5, m + l / 2 - 2.2, 1.8, { cols: 3, rows: 1, frame: RED, trim: RED, lit: true }); win(S, 0.02, 0.05, -l / 2 + 1.15, 0.95, 2.6, { cols: 1, rows: 2, frame: 0x6a6f70, sill: false, lit: true }); S.box(0.3, 3.05, 0, 0.6, 0.12, l - 0.8, RED);
-  });
-}
-
 /** Hamburger stand of 1937 at 1141 N Ashland: white glazed tile on a black foot, a round top that still names the price, two globes. */
 export const STAND: XZ[] = [[-1434.98, 1907.86], [-1434.85, 1914.52], [-1428.85, 1914.41], [-1428.89, 1912.04], [-1427.86, 1912.03], [-1427.95, 1907.73]];
 export function stand(k: Kit) {

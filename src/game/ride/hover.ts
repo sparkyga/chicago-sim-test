@@ -39,10 +39,12 @@ const IN: Plan = {
   hip: { a: 0.02, b: 0.95, via: [[0.38, 1.42, 1.3], [0.32, 1.5, 0.78]] }, near: { a: 0.3, b: 0.96, via: [[0.4, 1.0, 1.35], [0.55, 0.95, 0.75]] }, far: { a: 0.03, b: 0.62, via: [[0.45, 1.1, 1.35], [0.6, 0.95, 0.8]] }, lift: { a: 0.35, b: 0.98 },
   hold: { a: 0.4, b: 0.95 }, reach: { a: 0.4, b: 0.95 }, bow: [[0.3, 0.35, 0.2, 0.45], [0.7, 0.2, 0, 0.1], [1, 0, 0, 0]],
 };
+/** The other foot first. */
+const OTHER: Plan = { ...IN, near: IN.far, far: IN.near, time: IN.time + 0.04 };
 
 /** It floats on its own wind and slides through every bend, so whoever drives leans against it all the time. */
 export class Hover extends Craft {
-  plan = IN; gaze = -0.17; hop = null; half: [number, number] = [2.3, 1.35];
+  plan = IN; also = [OTHER]; gaze = -0.17; hop = null; half: [number, number] = [2.3, 1.35];
   private readonly hands = new Hands(WHEEL_AT, [0.35, PI - 0.5], 1.2); private air = 0; private spun = 0; private throw = 0; private readonly lay = new Spring(); private readonly fore = new Spring(); private readonly side = new Spring(); private readonly rock = new Spring();
   constructor(m: Model, private o: { body: THREE.Object3D; skirt: THREE.Object3D; fins: THREE.Object3D[]; fan: THREE.Object3D; blur: THREE.Object3D; helm: THREE.Object3D; lever: THREE.Object3D }) { super(m); this.hands.off[0] = 1; }
   reset(f: Feel) { this.hands.reset(); for (const s of [this.lay, this.fore, this.side, this.rock]) s.set(0); this.air = f.live ? 1 : 0; }

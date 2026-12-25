@@ -103,6 +103,15 @@ function lead(A, fps, seconds, drive) {
     for (let i = 0; i < 50; i++) { doing[b](A, 1 / FPS, i / FPS); for (let e = 0; e < N * 3; e += 3) { const g = Math.hypot(A.body.p[e] - last[e], A.body.p[e + 1] - last[e + 1], A.body.p[e + 2] - last[e + 2]); if (g > most) { most = g; where = `${Object.keys(B)[e / 3]} in frame ${i}`; } } last.set(A.body.p); if (A.body.p.some((v) => !Number.isFinite(v))) most = Infinity; }
     rows.push([most, `${a} to ${b} (${where})`]);
   }
+  // The sway under a jetpack begins anywhere in its twenty seconds. With some of these a foot came near the ground in the middle of the change and jumped by 31 cm: all of them, every time, not one by luck.
+  for (const a of ['walk', 'run']) for (const more of [0, 7]) {
+    let most = 0, where = '';
+    for (let q = 0; q < 400; q++) {
+      const A = new Avatar(FRESH.look), last = new Float32Array(N * 3); A.float.t = q * 0.05; for (let i = 0; i < 40 + more; i++) doing[a](A, 1 / FPS, i / FPS);
+      last.set(A.body.p); for (let i = 0; i < 20; i++) { doing.fly(A, 1 / FPS, i / FPS); for (const f of ['footR', 'footL', 'toeR', 'toeL']) { const e = B[f] * 3, g = Math.hypot(A.body.p[e] - last[e], A.body.p[e + 1] - last[e + 1], A.body.p[e + 2] - last[e + 2]); if (g > most) { most = g; where = `${f} in frame ${i}, sway from ${(q * 0.05).toFixed(2)} s`; } } last.set(A.body.p); }
+    }
+    rows.push([most, `${a} to fly, any sway (${where})`]);
+  }
   rows.sort((p, q) => q[0] - p[0]);
   t.ok(rows[0][0] < 0.24, `${rows.length} changes from one thing to another without a jump: at most ${(rows[0][0] * 100).toFixed(0)} cm in a frame, ${rows.slice(0, process.env.WHERE ? 30 : 3).map(([v, n]) => `${n} ${(v * 100).toFixed(0)}`).join(', ')}`);
 }

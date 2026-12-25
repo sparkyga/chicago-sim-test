@@ -56,4 +56,4 @@ export function steelbox(k: Kit) {
 /** Small open places: benches and a fountain at Armitage and Larrabee, the sliver of green where Eugenie, Clark and LaSalle meet, and the parish sign on North Park. */
 export function plaza(k: Kit) { k.cast = 0; for (const [x, z, a] of [[494, 262, 0], [506, 268, Math.PI], [500, 257, -Math.PI / 2]]) P.bench(k.at(x, z, a)); P.bikeRack(k.at(503, 259)); }
 export function sliver(k: Kit) { k.cast = 0; P.parkSign(k.at(1400.4, 757, -Math.PI / 2), { name: 'EUGENIE TRIANGLE' }); P.bench(k.at(1405.6, 755.6, Math.PI * 0.9)); }
-export function parish(k: Kit) { k.cast = 0; P.parishSign(k.at(1146.4, 1288.5, Math.PI), { name: 'IMMACULATE CONCEPTION', lines: ['PARISH AND SCHOOL', 'ALL ARE WELCOME'] }); }
+export function parish(k: Kit) { k.cast = 0; P.parishSign(k.at(1146.4, 1288.5, Math.PI), { name: 'IMMACULATE CONCEPTION', lines: ['AND ST. JOSEPH PARISH', 'ALL ARE WELCOME'] }); }

@@ -1,9 +1,10 @@
 import { M } from '../../game/art';
 import type { Shape } from '../../world/build/shape';
 import { win } from '../exteriors/facade';
-import type { Kit } from '../exteriors/kit';
+import type { Kit, Place } from '../exteriors/kit';
 import { pitched, stage, type XZ } from '../exteriors/roofs';
 import { house, plain, rnd } from '../exteriors/townhouses';
+import { goods, type Room } from './lincolneast-indoors';
 import { cornerTurret } from './parts';
 
 /** The Cobden at Clark and Belden, 1892, after a photo: red brick over a ground floor of rough brown stone, a round corner, boxes of windows under small copper roofs, a
@@ -26,13 +27,13 @@ const pair = (S: Shape, z: number, i: number, wide = 1.05) => { for (const e of 
 function oriel(S: Shape, z: number, i: number) {
   S.box(0.45, 8.35, z, 0.9, 6.7, 2.7, RED, B, 'kt'); S.quad([0, 12.4, z + 1.5], [1.1, 11.65, z + 1.5], [1.1, 11.65, z - 1.5], [0, 12.4, z - 1.5], COPPER, 0, true); S.box(0.5, 11.68, z, 1.1, 0.12, 2.95, DEEP); S.box(0.46, 8.45, z, 0.98, 0.7, 2.76, DEEP, B, 'k'); for (const e of [0.68, -0.68]) for (const y of [5.6, 9.1]) win(S, 0.9, y, z + e, 0.98, 2.2, { cols: 1, rows: 2, frame: FRAME, trim: DEEP, lit: rnd(i * 5 + y + e) > 0.5 }); for (const e of [0.75, -0.75]) round(S, 12.7, z + e, 1, 2.2, e > 0);
 }
-const store = (S: Shape, z: number, w: number) => { up(S, 0.08, z - w / 2, z + w / 2, 0.2, 3.7, 0x2b2422); up(S, 0.11, z - w / 2 + 0.15, z + w / 2 - 0.15, 0.7, 2.9, 0x33403f, M.WINDOW); up(S, 0.11, z - w / 2 + 0.15, z + w / 2 - 0.15, 3.05, 3.55, 0x6e2f2a); for (const e of [-1, 0, 1]) up(S, 0.13, z + (e * w) / 3.2 - 0.04, z + (e * w) / 3.2 + 0.04, 0.7, 2.9, 0x2b2422); };
+const store = (S: Shape, z: number, w: number, p: Place, kind: Room) => { up(S, 0.08, z - w / 2, z + w / 2, 0.2, 3.7, 0x2b2422); up(S, 0.11, z - w / 2 + 0.15, z + w / 2 - 0.15, 0.7, 2.9, 0x33403f, M.WINDOW); goods(p, kind, 0.12, 0.7, 2.9, z - w / 2 + 0.15, z + w / 2 - 0.15, Math.abs(Math.round(z)) % 4); up(S, 0.11, z - w / 2 + 0.15, z + w / 2 - 0.15, 3.05, 3.55, 0x6e2f2a); for (const e of [-1, 0, 1]) up(S, 0.13, z + (e * w) / 3.2 - 0.04, z + (e * w) / 3.2 + 0.04, 0.7, 2.9, 0x2b2422); };
 export function cobden(k: Kit) {
-  const { p } = house(k, { ring: COBDEN, y: 7.95, h: H, wall: RED, side: 0x8f6a5a, to: [[0, 1], [0.91, 0.4]], parapet: 0.9, coping: DEEP, roof: 0x8a857c }, (S, l, i) => {
+  const { p } = house(k, { ring: COBDEN, y: 7.95, h: H, wall: RED, side: 0x8f6a5a, to: [[0, 1], [0.91, 0.4]], parapet: 0.9, coping: DEEP, roof: 0x8a857c }, (S, l, i, q) => {
     shell(S, l); if (l < 3) return;
     if (i === 3) { for (const z of [-6.8, -2.2, 6.6]) pair(S, z, i + z); oriel(S, 2.4, 3); for (const z of [-7, -3.6, 0, 3.6, 7]) win(S, 0.05, 1, z, 1.3, 2.6, { arch: true, cols: 1, rows: 2, frame: FRAME, trim: 0xa58472, surround: 0.2 }); }
-    else if (i === 8) { for (const z of [6.2, 2]) pair(S, z, i + z); oriel(S, -4.4, 5); for (const z of [6, 2.4]) win(S, 0.05, 1, z, 1.3, 2.6, { arch: true, cols: 1, rows: 2, frame: FRAME, trim: 0xa58472, surround: 0.2 }); store(S, -3.4, 4.2); }
-    else if (i === 10) { for (const z of [10.4, 2.7, -4.6, -11.6]) oriel(S, z, z); for (const z of [6.6, -0.9, -8.1]) pair(S, z, z); for (const z of [9.4, 3.2, -3, -9.4]) store(S, z, 4.6); }
+    else if (i === 8) { for (const z of [6.2, 2]) pair(S, z, i + z); oriel(S, -4.4, 5); for (const z of [6, 2.4]) win(S, 0.05, 1, z, 1.3, 2.6, { arch: true, cols: 1, rows: 2, frame: FRAME, trim: 0xa58472, surround: 0.2 }); store(S, -3.4, 4.2, q, 'cafe'); }
+    else if (i === 10) { for (const z of [10.4, 2.7, -4.6, -11.6]) oriel(S, z, z); for (const z of [6.6, -0.9, -8.1]) pair(S, z, z); for (const [j, z] of [9.4, 3.2, -3, -9.4].entries()) store(S, z, 4.6, q, (['cafe', 'cafe', 'shelves', 'clothes'] as const)[j]); }
     else if (l > 3) for (const y of [5.6, 9.1, 12.6]) plain(S, y, 0, Math.min(1.8, l * 0.5), 2.3, y > 9);
   }), S = p.draw, at = (x: number, z: number): XZ => { const [u, , v] = p.local(x, 0, z); return [u, v]; };
   // The round corner with its door.

@@ -176,7 +176,7 @@ export class Swing {
     const m = this.me, dx = ball[0] - x, dz = ball[2] - z, f = yaw - PI / 2;
     if (this.phase !== 'gone') { m.ball[0] = -sin(f) * dx - cos(f) * dz; m.ball[1] = ball[1] - y; m.ball[2] = cos(f) * dx - sin(f) * dz; }
     m.back = this.phase === 'back' ? min(1.12, this.p + 0.012 * sin(this.hold * 38) * clamp((this.hold - 1.05) * 3)) : this.phase === 'ready' ? 0 : min(1.12, this.p0);
-    m.t = this.phase === 'down' || this.phase === 'gone' ? this.t : null; m.hard = this.phase === 'ready' ? 1 : this.p0 || this.p; m.look = look;
+    m.t = this.phase === 'down' || this.phase === 'gone' ? this.t : null; m.hard = this.phase === 'ready' ? 1 : this.p0 || this.p; m.look = look; m.pure = this.how === 'pure';
     m.show(dt, mood, x, y, z, f);
   }
   /** Where the feet belong for a ball at x, z. */

@@ -67,10 +67,15 @@ const ON: Plan = {
   hold: { a: 0, b: 0.26 }, reach: { a: 0.02, b: 0.4, via: [[0.22, 1.12, 0.2]] },
   bow: [[0.18, 0.2, 0.08, 0.25], [0.5, 0.42, 0.24, 0.12], [0.8, 0.16, 0.05, 0], [1, 0, 0, 0]],
 };
+/** The frame is low in the middle: the leg goes through there, the trunk stays up. */
+const THROUGH: Plan = {
+  ...ON, time: 0.56, far: { a: 0.12, b: 0.86, via: [[0.12, 0.42, 0.36], [0.19, 0.66, 0.1], [0.17, 0.52, -0.17]] }, hip: { a: 0.08, b: 0.94, via: [[-0.08, 0.93, 0.36], [-0.08, 0.95, 0.18]] },
+  reach: { a: 0.05, b: 0.5, via: [[0.24, 1.14, 0.18]] }, bow: [[0.2, 0.1, 0.1, 0.3], [0.5, 0.1, 0.2, 0.12], [0.8, 0.05, 0.04, 0], [1, 0, 0, 0]],
+};
 
 /** A city bike and whoever pedals it. */
 export class Bike extends Cycle {
-  plan = ON; gaze = -0.31; brow = [0.02, 0.21] as const;
+  plan = ON; also = [THROUGH]; gaze = -0.31; brow = [0.02, 0.21] as const;
   /** Angle of the right pedal, from ahead over the top, and how fast it turns. */
   private q = 0.75; private spin = 0; private gear = 0; private dev = GEARS[0];
   /** Out of the saddle, 0 to 1; how long it has been worth it; the bike rocks under them. */
@@ -154,14 +159,14 @@ export class Bike extends Cycle {
     const bob = this.bob.to(0, 2.8, 0.5, dt), sag = this.sag.to(air ? 0.045 + 0.1 * soft(1, 4, abs(f.vy)) : 0, air ? 4.2 : 2.6, 0.55, dt), fore = this.fore.to(clamp(f.a * 0.014 - f.brake * 0.05, -0.09, 0.06), 2.6, 0.7, dt);
     const beat = sin(q) * this.push, drive = cos(q) * this.push, lean = f.roll + this.tilt, off = max(0, sag) + max(0, bob) * 0.8; // off the saddle
     // Hips: on the saddle, over the pedals, or in front of the saddle with a foot on the ground. When the bike rocks, they stay where they are.
-    const X = mix(mix(SADDLE.x + 0.035 * crouch, -0.05, up), 0.055, rest), Y = mix(mix(SADDLE.y, 1.118 + 0.014 * abs(drive), up), 0.925, rest), Z = mix(0.011 * -beat, -this.rock * 1.12 + 0.028 * drive, up) * (1 - rest) + ds * 0.035 * rest;
+    const X = mix(mix(SADDLE.x + 0.035 * crouch, -0.05, up), 0.055, rest), Y = mix(mix(SADDLE.y, 1.118 + 0.014 * abs(drive), up), 0.925, rest), Z = mix(0.017 * -beat, -this.rock * 1.12 + 0.028 * drive, up) * (1 - rest) + ds * 0.035 * rest;
     s.hip(X + fore + (air ? -0.03 : 0), Y + min(0, sag) * (up + rest) + off, Z);
     p.seat = true;
     p.lean = mix(mix(0.37 + 0.17 * crouch - (this.inside ? 0.17 : 0) /* sitting up one sees one's hands */, 0.53, up), 0.1, rest) + (fore > 0 ? fore : -1.5 * fore) * (1 - rest) - min(0, sag) * 2.2 - min(0, bob) * 1.4 + 0.12 * air + 0.02 * abs(beat);
     // The pelvis drops on the side of the leg that is stretched, the shoulders answer. In a turn the shoulders go with the bars.
-    p.hips[2] = (-0.055 * beat * (1 - up) - this.rock * 0.75 * up) * (1 - rest) - lean * 0.12 + ds * 0.07 * rest; p.hips[0] = 0.05 * drive * (1 - rest); p.hips[1] = 0.1 * (1 - up);
-    p.chest[2] = 0.03 * beat * (1 - up) - this.rock * 0.95 * up - lean * 0.22 * (1 - rest) - this.tilt * 0.7 * rest; p.spine[2] = p.chest[2] * 0.4;
-    p.twist = clamp(this.bend * 0.42, -0.35, 0.35) - 0.04 * drive * up; p.chest[1] = 0.1 + 0.05 * crouch;
+    p.hips[2] = (-0.075 * beat * (1 - up) - this.rock * 0.75 * up) * (1 - rest) - lean * 0.12 + ds * 0.07 * rest; p.hips[0] = 0.05 * drive * (1 - rest); p.hips[1] = 0.1 * (1 - up);
+    p.chest[2] = 0.065 * beat * (1 - up) - this.rock * 0.95 * up - lean * 0.22 * (1 - rest) - this.tilt * 0.7 * rest; p.spine[2] = p.chest[2] * 0.4;
+    p.twist = clamp(this.bend * 0.42, -0.35, 0.35) - 0.04 * drive * up + 0.035 * drive * (1 - up); p.chest[1] = 0.1 + 0.05 * crouch;
     p.shrug[0][0] = p.shrug[1][0] = 0.03 + 0.05 * crouch - min(0, bob) * 0.6; p.elbow[0] = p.elbow[1] = 0.12 * crouch + 0.1 * up;
 
     this.bars(s, this.bend, FORK.x, FORK.y, -0.106, 0.2985, 0.287, 0.415, -0.082, -0.905);

@@ -27,8 +27,8 @@ export function southTower(k: Kit) {
   slab(p, -46, -0.6, -0.4, 14.2, 0, 76, [1]); slab(p, -46, -0.6, -13.6, -0.4, 0, 68.5, [3]); S.box(-23, 79, 7, 26, 6, 8, WHITE, 0, 'b'); S.box(-0.5, 38, -0.4, 0.8, 76, 0.7, WHITE); S.box(-46.1, 38, -0.4, 0.8, 76, 0.7, WHITE);
   // The terrace with its pool on the lower half.
   S.quad([-34, 68.55, -4], [-14, 68.55, -4], [-14, 68.55, -9], [-34, 68.55, -9], 0x4fb0cf, M.POOL); 
-  // Two floors of shops along the avenue.
-  each(p, r, (D, l) => { up(D, 0.02, -l / 2, l / 2, -0.5, 8.4, 0x8c8f8c, CUT); if (l > 5) { const n = Math.round(l / 5); for (let j = 0; j < n; j++) { const z = -l / 2 + (l * (j + 0.5)) / n; up(D, 0.06, z - 2, z + 2, 0.4, 4, 0x3a474e, M.GLASS); up(D, 0.06, z - 2, z + 2, 5, 7.4, 0x3a474e, M.GLASS); } } D.box(0.1, 8.4, 0, 0.4, 0.3, l + 0.2, WHITE, 0, 'k'); }); p.frame(); flat(S, r, 8.4, 0x8f9a6a, CUT); p.block(r, -1, 8.4);
+  // Shops on two floors; the side to the avenue is in lincolneast-lincoln.ts.
+  each(p, r, (D, l, i) => { if (!i) return; up(D, 0.02, -l / 2, l / 2, -0.5, 8.4, 0xa89c8b, CUT); if (l > 5) { const n = Math.round(l / 5); for (let j = 0; j < n; j++) { const z = -l / 2 + (l * (j + 0.5)) / n; up(D, 0.06, z - 2, z + 2, 0.4, 4, 0x3a474e, M.GLASS); up(D, 0.06, z - 2, z + 2, 5, 7.4, 0x3a474e, M.GLASS); } } D.box(0.1, 8.4, 0, 0.4, 0.3, l + 0.2, WHITE, 0, 'k'); }); p.frame(); flat(S, r, 8.4, 0x8f9a6a, CUT); p.block(r, -1, 8.4);
 }
 export function orchard(k: Kit) {
   const p = k.at(284, -557, 0, 6.4), S = p.draw, r = mine(p, ORCHARD), H = 26.4, F = 3.6;

@@ -2,11 +2,10 @@ import { M } from '../../game/art';
 import { box, SANS, SERIF, write, type Kit } from '../exteriors/kit';
 import { glaze } from '../exteriors/facade';
 import { blooms } from '../exteriors/outdoors';
-import { rnd } from '../exteriors/townhouses';
 import * as P from './parts';
 
 /** Corners of Bucktown where people have met for thirty years and more, after pictures in the neighborhood's news from 2014 to 2023. */
-const B = M.BRICK, CUT = M.CONCRETE, G = M.GLOSS, IRON = 0x25282a;
+const B = M.BRICK, G = M.GLOSS, IRON = 0x25282a;
 
 /** Irazú on Milwaukee and Oakley: one low storey under a dark green awning that runs round the corner, planters of wood with lights strung over them, and a white sign on a pole. */
 export function irazu(k: Kit) {
@@ -19,14 +18,6 @@ export function irazu(k: Kit) {
     for (let i = 0, q = Math.floor(w / 3.4); i < q; i++) { const z = z0 + 1.2 + i * 3.4; p.box(1.75, 0.4, z, 0.5, 0.85, 2, 0x8a6238, M.BOARDS, 'b'); blooms(p, 1.75, 0.8, z, 0.5, 0.4, [0xe8b23a, 0xd9553a, 0xf0e6cf], i + 2, 8); D.beam([1.86, 0, z], [1.86, 2.5, z], 0.07, 0x3a4a40); }
   }
   const p = k.at(-2903.6, 511.8, -0.3), D = p.draw; D.box(0, 2.6, 0, 0.22, 5.4, 0.22, 0x26302b, 0, 'b'); p.post(0, 0, 0.16, 0, 5); p.box(0, 4.6, 1.35, 0.3, 1.5, 2.5, 0xf2f1ea); for (const s of [0, Math.PI]) p.board(2.4, 1.4, (c, W, H) => { box(c, 0, 0, W, H, '#f4f3ec'); write(c, 'IRAZÚ', W / 2, H * 0.36, W * 0.8, H * 0.44, '#2f8f3f', { font: SANS, weight: 900, italic: true, lit: true }); write(c, 'Costa Rican Dining', W / 2, H * 0.72, W * 0.8, H * 0.17, '#22282c', { font: SERIF, weight: 700 }); }, s ? -0.17 : 0.17, 4.6, 1.35, { a: s, key: 'irazu', px: 64 });
-}
-
-/** The old tavern in Dickens Avenue, a house of 1896: ivy up to the roof, the ground floor closed with dark red boards and two small windows. */
-export function dickens(k: Kit) {
-  const p = k.wall(-2256.9, 56.3, -2263.5, 56.4), D = p.draw, W = 3.25, RED = 0x5a2c3a; D.box(0.08, 1.7, 0, 0.16, 3.5, W * 2, RED, M.PLANKS, 'kb'); D.box(0.2, 3.5, 0, 0.4, 0.22, W * 2 + 0.1, 0x3f2029, 0, 'k');
-  for (const z of [1.9, -1.9]) { D.box(0.18, 1.85, z, 0.06, 1.35, 1.5, 0x25282a, 0, 'k'); D.box(0.22, 1.85, z, 0.03, 1.15, 1.3, 0x2a3236, M.WINDOW, 'k'); } D.box(0.18, 1.25, 0, 0.06, 2.4, 1.05, 0x25201f, 0, 'kb'); D.box(0.22, 1.7, 0, 0.03, 0.6, 0.5, 0x2a3236, M.WINDOW, 'k'); D.box(0.4, 0.02, 0, 0.7, 0.2, 1.6, 0xb9b2a2, CUT, 'b');
-  // Ivy in many small patches, thick at the foot and thin toward the roof, never over a window.
-  for (let i = 0; i < 46; i++) { const r = (n: number) => rnd(i * 5.1 + n), y = 3.7 + r(1) ** 1.5 * 4.6, side = r(2) > 0.5 ? 1 : -1, z = y > 4.5 && y < 7.2 ? side * (1.75 + r(3) * 1.3) : (r(3) - 0.5) * 6, w = 0.5 + r(4) * 0.7, h = 0.4 + r(5) * 0.6, x = 0.05 + r(6) * 0.1; D.quad([x, y - h, z + w * 0.35], [x, y - h, z - w * 0.35], [x, y, z - w * 0.6], [x, y, z + w * 0.6], 0x4d7a3f, M.IVY); D.quad([x, y, z + w * 0.6], [x, y, z - w * 0.6], [x, y + h * 0.7, z - w * 0.2], [x, y + h * 0.7, z + w * 0.3], 0x55834a, M.IVY); }
 }
 
 /** The Corner Bar at Leavitt and Palmer: a door in the cut corner under a round brick turret, a yellow sign for cold beer on an iron arm, two blackboards. */

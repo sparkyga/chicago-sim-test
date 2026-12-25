@@ -19,6 +19,7 @@ import numpy as np
 import shapely
 
 from common import WORK, Grid
+from today import update
 
 SHOW = ("name", "building", "building:part", "building:levels", "building:material", "roof:shape", "height", "min_height", "level", "amenity", "tourism", "leisure",
         "attraction", "historic", "man_made", "natural", "landuse", "sport", "barrier", "highway", "railway", "surface", "entrance", "artwork_type", "species", "cuisine", "start_date")
@@ -34,7 +35,7 @@ def box(g):
 
 
 def load():
-    return pickle.loads((WORK / "osm.pkl").read_bytes()), pickle.loads((WORK / "buildings2.pkl").read_bytes())
+    return pickle.loads((WORK / "osm.pkl").read_bytes()), update(pickle.loads((WORK / "buildings2.pkl").read_bytes()))
 
 
 def building(b, extra=""):

@@ -287,6 +287,8 @@ export interface How {
   grab?: { x: number; y: number; z: number } | null;
   /** Seconds on a clock, for somebody who waits: the bat makes small circles, and they breathe. `calm` from 0 to 1 is how much. */
   clock?: number; calm?: number;
+  /** What they do with it meanwhile: 0 small circles, 1 the bat rocks slowly toward the pitcher and back, 2 it hardly moves and the knees do. */
+  manner?: number;
 }
 /** Fill the sketch with a moment of a move. Gives the bat if there is one in it: the same object every time. */
 export function play(S: Sketch, name: Move | Key[], t: number, how: How = {}): Bat | null {
@@ -301,7 +303,7 @@ export function play(S: Sketch, name: Move | Key[], t: number, how: How = {}): B
   if (has.has('bat')) {
     const o = AT.bat, k = clamp(V[AT.off]), q = clamp(V[AT.off + 1]);
     if (has.has('L')) return one(S, !!how.left);
-    if (how.calm) { const n = how.calm, c = how.clock ?? 0, w = c * 2.6; V[o] += 0.006 * sin(w * 0.5) * n; V[o + 1] += 0.008 * sin(c * 1.7) * n; V[o + 3] += 6 * sin(w) * n; V[o + 4] += 5 * sin(w * 1.31 + 1) * n; p.hip[1] += 0.004 * sin(c * 1.7) * n; p.hip[2] += 0.012 * sin(c * 0.9) * n; p.twist += 0.03 * sin(c * 0.9) * n; }
+    if (how.calm) { const m = how.manner ?? 0, n = how.calm * (m ? 0.35 : 1), c = how.clock ?? 0, w = c * 2.6; if (m === 1) { const q = how.calm * (0.5 - 0.5 * Math.cos(c * 2.1)); V[o + 3] -= 17 * q; V[o + 4] += 9 * q; p.twist += 0.05 * q; } else if (m === 2) { const q = how.calm * max(0, sin(c * 4.4)) * (sin(c * 0.8) > -0.2 ? 1 : 0.2); p.hip[1] -= 0.024 * q; V[o + 1] -= 0.018 * q; p.lean += 0.03 * q; } V[o] += 0.006 * sin(w * 0.5) * n; V[o + 1] += 0.008 * sin(c * 1.7) * n; V[o + 3] += 6 * sin(w) * n; V[o + 4] += 5 * sin(w * 1.31 + 1) * n; p.hip[1] += 0.004 * sin(c * 1.7) * n; p.hip[2] += 0.012 * sin(c * 0.9) * n; p.twist += 0.03 * sin(c * 0.9) * n; }
     if (how.meet) toward(S, how.left ? { x: how.meet.x, y: how.meet.y, z: -how.meet.z } : how.meet, t, T);
     const a = V[o + 3] * D, u = V[o + 4] * D, c = cos(u), w = bat.way;
     set(w, c * cos(a), sin(u), c * sin(a));

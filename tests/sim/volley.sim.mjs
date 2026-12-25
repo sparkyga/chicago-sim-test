@@ -68,7 +68,7 @@ const med = (a, k = 0.5) => [...a].sort((x, y) => x - y)[Math.floor(a.length * k
 // Bodies: a foot that carries stays where it is, whatever happens above it, and nothing in a pose is not a number.
 await ready;
 {
-  let slide = 0, time = 0, pops = 0, far = 0, odd = 0;
+  let slide = 0, time = 0, pops = 0, far = 0, odd = 0, flat = 0, flats = 0;
   for (let seed = 1; seed <= 5; seed++) {
     const r = random(seed), dt = seed % 2 ? 1 / 60 : 1 / 40, m = new Match(r, true, 8, [0.5, 0.5, 0.15 * seed, 0.15 * seed]), bot = new Bot(m, PLAYERS.good, r), A = m.men.map((_, i) => new Athlete(0.13 + i * 0.27)), was = m.men.map(() => []);
     for (m.start(0); m.t < 110 && m.phase !== 'over';) {
@@ -80,12 +80,16 @@ await ready;
         for (const k of [0, 1]) { // the ball of the foot in the court, and its height
           const f = p.feet[k], e = -p.toe[k], u = (k ? 1 : -1) * (p.out[k] + 0.1), l = 0.115 * cos(e) - 0.045 * sin(e), [x, z] = fwd(q.face, f[0] + l * cos(u), f[2] - l * sin(u)), now = [q.x + x, q.z + z, f[1] - 0.115 * sin(e) - 0.045 * cos(e)], w = was[i][k];
           if (w && w[2] < 0.034 && now[2] < 0.034 && p.hip[1] > 0.5) { const d = hypot(now[0] - w[0], now[1] - w[1]); slide += d; time += dt; far = max(far, d); if (d > 0.12) pops++; }
+          // Low over the sand, though not on it: who stands there and gets ready takes a step, and does not shuffle a foot across in five pictures.
+          if (w && w[2] < 0.055 && now[2] < 0.055 && p.hip[1] > 0.6 && hypot(q.vx, q.vz) < 0.5 && !(q.doing && /dig|spike|tip|block/.test(q.doing.move))) { const d = hypot(now[0] - w[0], now[1] - w[1]) / dt; if (d > flat) flat = d; if (d > 4.2) flats++; }
           was[i][k] = now;
         }
       });
     }
   }
   t.ok(!odd && time > 300 && slide / time < 0.012 && pops < 4, `feet that carry slide ${((100 * slide) / time).toFixed(1)} cm a second, ${(100 * far).toFixed(0)} cm at once at most`);
+  // It was 46 when a foot went across in five pictures, now it is 6: single pictures, most of them as a throw begins.
+  t.ok(flats < 12, `nobody shuffles a foot flat across the sand: ${flat.toFixed(1)} m/s at most, ${flats} times over 4.2`);
 }
 
 // ------------------------------------------------------------------------------ the game --

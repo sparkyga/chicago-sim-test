@@ -7,6 +7,8 @@ import { curtain, each, glaze, mine, volume } from './facade';
 import { box, glow, lamplight, warm, write, type Kit, type Place } from './kit';
 import { rim, shrub } from './townhouses';
 import { flat, walls, type XZ } from './roofs';
+import { championsGate, foundersClock } from '../hoods/wrigleyville-gate';
+import { inside } from '../hoods/northcenter-shops';
 
 /** What stands around the ballpark: the hotel across Clark Street, the offices at the head of Gallagher Way with their shops and the big screen, the
  *  pylon and the fountain on the plaza, and the glass hall on Addison Street. The map knows their outlines; the laser flew over them while they were building sites. */
@@ -61,9 +63,9 @@ export function zachary(k: Kit) {
   each(p, base, (S, l, i) => {
     S.box(0.05, H1 + 0.02, 0, 0.36, 0.22, l + 0.1, 0x5b3a30, CUT, 'k'); if (l < 1.4) return;
     if (i === 14) { // Clark Street, a hundred metres of it
-      shops(p, S, l, 0, 5, 14, BROWN, B, ['SMOKEHOUSE BBQ', '', 'TACOS', '', 'BAKERY', 'HOTEL', '', 'BANK', '', 'BURGERS', '', 'NOODLES', '', 'TAP ROOM'], { cloth: [0x8c2f28, 0, 0x2e6a5a, 0, 0xc79a3e, 0, 0, 0, 0, 0x2b3f63], seed: 3 });
+      shops(p, S, l, 0, 5, 14, BROWN, B, ['', 'TACOS', '', 'SMOKEHOUSE BBQ', '', 'HOTEL', '', 'BAKERY', '', 'BANK', '', '', 'BURGERS', ''], { seed: 3 });
       const n = 14, w = l / n; for (let j = 0; j < n; j++) { const z = -l / 2 + w * (j + 0.5); glaze(S, 0.04, 5.6, 8.3, z - w / 2 + 0.5, z + w / 2 - 0.5, 4, 2, { glass: 0x39464c, bar: 0x24272a, lit: 0.6, seed: j + 40 }); S.box(0.1, 6.9, z - w / 2, 0.3, 3.6, 0.8, BROWN, B, 'k'); }
-    } else if (i >= 7 && i <= 13) { const n = Math.max(1, Math.round(l / 3.4)), w = l / n; for (let j = 0; j < n; j++) { const z = -l / 2 + w * (j + 0.5), h = w / 2 - 0.28; curtain(S, 0.04, 0.5, 3.9, z - h, z + h, 2, 1, { glass: 0x3d4a4f, bar: 0x24272a, lit: 0.95, seed: j + i }); glaze(S, 0.04, 5.5, 8.4, z - h, z + h, 2, 2, { glass: 0x39464c, bar: 0x24272a, lit: 0.6, seed: j + i + 9 }); } S.box(0.1, 4.7, 0, 0.3, 0.7, l, 0x5b3a30, CUT, 'k'); }
+    } else if (i >= 7 && i <= 13) { const n = Math.max(1, Math.round(l / 3.4)), w = l / n; for (let j = 0; j < n; j++) { const z = -l / 2 + w * (j + 0.5), h = w / 2 - 0.28; curtain(S, 0.04, 0.5, 3.9, z - h, z + h, 2, 1, { glass: 0x3d4a4f, bar: 0x24272a, lit: 0.95, seed: j + i }); inside(p, 'cafe', 0.052, 0.5 + 0.03, 3.9 - 0.03, z - h, z + h, 1); glaze(S, 0.04, 5.5, 8.4, z - h, z + h, 2, 2, { glass: 0x39464c, bar: 0x24272a, lit: 0.6, seed: j + i + 9 }); } S.box(0.1, 4.7, 0, 0.3, 0.7, l, 0x5b3a30, CUT, 'k'); }
     else { const n = Math.max(1, Math.round(l / 5)); for (let j = 0; j < n; j++) for (const h of [1.2, 5.8]) glaze(S, 0.03, h, h + 2, -l / 2 + (l * (j + 0.5)) / n - 1.2, -l / 2 + (l * (j + 0.5)) / n + 1.2, 2, 1, { glass: 0x39464c, bar: 0x24272a, lit: 0.4, seed: j + i * 3 }); }
   });
   // Rooms: one long wing along Clark Street, set back four metres, with a gap of balconies in the middle.
@@ -101,23 +103,24 @@ export function offices(k: Kit) {
     p.board(4.4, 4.4, (c, W) => { c.clearRect(0, 0, W, W); c.translate(W / 2, W / 2); c.fillStyle = c.strokeStyle = '#ffffff'; for (let j = 0; j < 12; j++) { c.save(); c.rotate((j * Math.PI) / 6); c.fillRect(-W * 0.018, -W * 0.48, W * 0.036, W * (j % 3 ? 0.07 : 0.12)); c.restore(); } for (const [a, q, b] of [[-0.98, 0.26, 0.05], [1.05, 0.4, 0.036]]) { c.save(); c.rotate(a); c.fillRect((-W * b) / 2, -W * q, W * b, W * (q + 0.04)); c.restore(); } }, 0.16, T - 2.5, i ? l / 2 - 3.4 : 0, { on: true, cut: true, key: 'clock', px: 40 }); }); }
   // Brick wings toward the two streets, with plain square windows.
   for (const [r, h, n] of [[[[-622.51, -3179.15], [-613.32, -3164.16], [-606.07, -3167.28], [-613.11, -3183.67]], H[1], 2], [[[-639, -3207.9], [-622.5, -3179.2], [-613.1, -3183.7], [-625, -3189.7], [-638.97, -3211.8]], H[2], 5], [[[-630.22, -3216.03], [-630.14, -3212.1], [-562.4, -3213.4], [-562.46, -3217.33]], H[2], 5]] as [XZ[], number, number][]) {
-    const q = ring(r); volume(p, q, -1, h, 0x9a5a42, B, { roof: 0x8d877c }); each(p, q, (S, l) => { if (l < 4) return; const m = Math.max(1, Math.round(l / 4.4)), f = (h - 0.4) / n; S.box(0.05, h, 0, 0.3, 0.24, l + 0.1, 0x6b4030, CUT, 'k'); for (let j = 0; j < n; j++) for (let i = 0; i < m; i++) { const z = -l / 2 + (l * (i + 0.5)) / m; glaze(S, 0.03, j ? f * j + 1 : 0.6, f * (j + 1) - 0.7, z - 1.35, z + 1.35, 3, 1, { glass: j ? 0x46606e : 0x3f4a4d, bar: 0x2c2f31, lit: j ? 0.4 : 0.9, seed: i + j * 5 + l, bare: true }); } });
+    const q = ring(r); volume(p, q, -1, h, 0x9a5a42, B, { roof: 0x8d877c }); each(p, q, (S, l, e) => { if (l < 4) return; if (h === H[1] && !e) { S.box(0.35, 4.35, 0, 0.7, 0.2, l - 1, BRONZE, 0, 'k'); name(p, 'HOT CHICKEN', 0.74, 4.8, 0, 7.4, 0.95, '#f6efe0', '#a3262b'); } // 3649 N Clark, since February 2026
+      const m = Math.max(1, Math.round(l / 4.4)), f = (h - 0.4) / n; S.box(0.05, h, 0, 0.3, 0.24, l + 0.1, 0x6b4030, CUT, 'k'); for (let j = 0; j < n; j++) for (let i = 0; i < m; i++) { const z = -l / 2 + (l * (i + 0.5)) / m; glaze(S, 0.03, j ? f * j + 1 : 0.6, f * (j + 1) - 0.7, z - 1.35, z + 1.35, 3, 1, { glass: j ? 0x46606e : 0x3f4a4d, bar: 0x2c2f31, lit: j ? 0.4 : 0.9, seed: i + j * 5 + l, bare: true }); } });
   }
   // Roof terrace over the shops: rail, red umbrellas, a line of flags.
   { const q = store.map(([x, z]): XZ => { const [a, , b] = p.local(x, 0, z + 0.3); return [a, b]; }), T = 5.4, S = p.draw; for (let i = 0; i + 1 < q.length; i++) { const [a, b] = [q[i], q[i + 1]], l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.round(l / 1.8); for (const h of [0.4, 0.75, 1.1]) S.beam([a[0], T + h, a[1] - 0.6], [b[0], T + h, b[1] - 0.6], h > 1 ? 0.08 : 0.045, 0x24272a); for (let j = 0; j <= n; j++) { const f = j / n, x = a[0] + (b[0] - a[0]) * f, z = a[1] + (b[1] - a[1]) * f - 0.6; S.beam([x, T, z], [x, T + 1.1, z], 0.06, 0x24272a); if (j % 2) { S.cyl(x, z - 2.6, T, T + 2.5, 0.04, 0.04, 6, 0xd9d6cc); S.cyl(x, z - 2.6, T + 2.15, T + 2.75, 1.35, 0.05, 8, 0xc03a30, M.FABRIC); } } p.fence(a[0], a[1] - 0.6, b[0], b[1] - 0.6, T, T + 1.1); } }
 }
 
-/** Glass hall on Addison Street, 2023: green steel like the ballpark behind it, two tall storeys of panes, bulbs strung over the roof. */
+/** Glass hall on Addison Street, 2023, a sports bar since the betting windows closed in May 2026: green steel like the ballpark behind it, two tall storeys of panes, bulbs strung over the roof. */
 export function sportsbook(k: Kit) {
   const y = k.ground(-400, -3030), p = k.at(-400, -3045, 0, y), r = mine(p, [[-437.76, -3040.7], [-437.75, -3037.85], [-405.32, -3038.92], [-405.32, -3037.19], [-377.15, -3037.76], [-377.64, -3060.13], [-378.9, -3063.6]]), H = 10.4, dark = 0x274b3a;
   walls(p.draw, r, -1, H, dark); flat(p.draw, r, H - 0.35, 0x8f8a80, CUT); walls(p.draw, [...r].reverse(), H - 0.35, H, dark); p.block(r, -1, H);
   each(p, r, (S, l, i) => {
     if (i !== 1 && i !== 3 && i !== 4) return;
     const n = Math.max(1, Math.round(l / 6.6)), w = l / n;
-    for (let j = 0; j < n; j++) { const z = -l / 2 + w * (j + 0.5), a = z - w / 2 + 0.35, b = z + w / 2 - 0.35; curtain(S, 0.06, 0.55, 4.3, a, b, 4, 1, { glass: 0x33474a, bar: 0x1d3a2d, lit: 0.95, seed: j + i * 5 }); curtain(S, 0.06, 5.5, 9.3, a, b, 4, 1, { glass: 0x4f7480, bar: 0x1d3a2d, lit: 0.7, seed: j + i * 9 }); }
+    for (let j = 0; j < n; j++) { const z = -l / 2 + w * (j + 0.5), a = z - w / 2 + 0.35, b = z + w / 2 - 0.35; curtain(S, 0.06, 0.55, 4.3, a, b, 4, 1, { glass: 0x33474a, bar: 0x1d3a2d, lit: 0.95, seed: j + i * 5 }); inside(p, 'cafe', 0.072, 0.55 + 0.03, 4.3 - 0.03, a, b, 2); curtain(S, 0.06, 5.5, 9.3, a, b, 4, 1, { glass: 0x4f7480, bar: 0x1d3a2d, lit: 0.7, seed: j + i * 9 }); }
     for (let j = 0; j <= n; j++) { S.box(0.2, H / 2, -l / 2 + w * j, 0.44, H, 0.6, GREEN, 0, 'ktb'); S.box(0.44, H / 2, -l / 2 + w * j, 0.06, H, 0.76, GREEN, 0, 'ktb'); }
     for (const [yy, h, d] of [[0.25, 0.7, 0.4], [4.9, 1, 0.3], [H - 0.5, 0.9, 0.36], [H + 0.02, 0.18, 0.6]]) S.box(d / 2, yy, 0, d, h, l + 0.3, GREEN, 0, 'k');
-    if (i === 3) name(p, 'SPORTSBOOK', 0.34, 4.9, l / 2 - w * 0.5 - (n > 2 ? w * (n - 1) : 0) + 0, 5.4, 0.8, '#f4f1e6', '#2f5b45'); if (i === 4) name(p, 'SPORTS BAR', 0.34, 4.9, l / 2 - w * 0.6, 5, 0.8, '#f4f1e6', '#2f5b45');
+    if (i === 3) name(p, 'BAR AND KITCHEN', 0.34, 4.9, l / 2 - w * 0.5 - (n > 2 ? w * (n - 1) : 0) + 0, 5.4, 0.8, '#f4f1e6', '#2f5b45'); if (i === 4) name(p, 'SPORTS BAR', 0.34, 4.9, l / 2 - w * 0.6, 5, 0.8, '#f4f1e6', '#2f5b45');
   });
   // Lines of bulbs between masts on the roof.
   p.frame(); for (const [x0, z, n] of [[-18, 4.2, 3], [2, -3, 1], [6, 9, 1]]) for (let i = 0; i < n; i++) { const a = [x0 + i * 13, H + 3, z], b = [x0 + i * 13 + 13, H + 3, z], h = (t: number) => [a[0] + 13 * t, a[1] - 3.2 * t * (1 - t), z]; for (const q of i ? [b] : [a, b]) p.draw.beam([q[0], H - 0.4, z], q, 0.09, GREEN); for (let j = 0; j < 13; j++) { p.draw.beam(h(j / 13), h((j + 1) / 13), 0.02, 0x24272a); const v = h((j + 0.5) / 13); p.draw.box(v[0], v[1] - 0.08, z, 0.09, 0.12, 0.09, 0xffe9bd, M.LAMP, 't'); } }
@@ -129,17 +132,17 @@ const BEDS: XZ[][] = [
   [[-588.34, -3121.46], [-575.46, -3099.85], [-573.04, -3101.2], [-574.67, -3103.93], [-576.07, -3103.11], [-580.7, -3110.98], [-579.31, -3111.79], [-581.65, -3115.73], [-583.04, -3114.93], [-585.09, -3118.49], [-583.69, -3119.29], [-585.14, -3121.69], [-587.13, -3122.08]],
   [[-601.79, -3158.74], [-601.35, -3157.81], [-594.4, -3160.57], [-586.88, -3162.83], [-587.22, -3163.8], [-594.84, -3161.5]],
 ];
-/** The tall name board at the edge of the plaza, the beds, and in summer the jets that jump out of the paving. */
+/** The tall name board at the edge of the plaza, which made room for the gate in 2026, the gate, the clock, the beds, and in summer the jets that jump out of the paving. */
 export function plazaSigns(k: Kit) {
-  { const p = k.at(-589.5, -3126, 0.535), D = p.draw; p.box(0, 0.5, 0, 1.1, 1.4, 3.4, 0x9a5a42, B, 'b'); D.box(0, 1.24, 0, 1.24, 0.1, 3.54, 0xb8a58c, CUT); p.box(0, 5.2, 0, 0.5, 8.2, 2.2, 0x26282b); D.box(0, 8.6, 0, 0.54, 2.5, 2.1, 0x7fa79f, M.GLASS); for (const s of [1, -1]) p.box(0, 5.4, s * 1.22, 0.62, 8.8, 0.26, 0x5a4a3a, M.BOARDS);
+  { const p = k.at(-569, -3086.2, 0.535), D = p.draw; p.box(0, 0.5, 0, 1.1, 1.4, 3.4, 0x9a5a42, B, 'b'); D.box(0, 1.24, 0, 1.24, 0.1, 3.54, 0x94695b, CUT); p.box(0, 5.2, 0, 0.5, 8.2, 2.2, 0x26282b); D.box(0, 8.6, 0, 0.54, 2.5, 2.1, 0x7fa79f, M.GLASS); for (const s of [1, -1]) p.box(0, 5.4, s * 1.22, 0.62, 8.8, 0.26, 0x5a4a3a, M.BOARDS);
     for (const f of [0, Math.PI]) p.board(2.1, 5.8, (c, W, H) => { box(c, 0, 0, W, H, '#26282b'); c.save(); c.translate(W / 2, H / 2); c.rotate(Math.PI / 2); write(c, 'GALLAGHER WAY', 0, 0, H * 0.9, W * 0.5, '#f6f6f2', { lit: true }); c.restore(); }, f ? -0.27 : 0.27, 4.2, 0, { a: f, key: 'pylon', px: 90 }); }
   for (const r of BEDS) {
     const c = r.reduce((q, v) => [q[0] + v[0] / r.length, q[1] + v[1] / r.length], [0, 0]), p = k.at(c[0], c[1]), D = p.draw, q = mine(p, r), T = 0.72 + Math.max(...q.map(([x, z]) => p.under(x, z)));
-    walls(D, q, T - 1.4, T, 0x9a5a42, B); flat(D, q, T - 0.1, 0x5a4634); p.block(q, T - 1.6, T); rim(D, q, T - 0.1, T + 0.04, 0.05, 0.3, 0xb8a58c);
+    walls(D, q, T - 1.4, T, 0x9a5a42, B); flat(D, q, T - 0.1, 0x5a4634); p.block(q, T - 1.6, T); rim(D, q, T - 0.1, T + 0.04, 0.05, 0.3, 0x94695b);
     const inside = (x: number, z: number) => { let o = false; for (let i = 0, j = q.length - 1; i < q.length; j = i++) { const [a, b] = q[i], [e, f] = q[j]; if (b > z !== f > z && x < ((e - a) * (z - b)) / (f - b) + a) o = !o; } return o; }, X = q.map((v) => v[0]), Z = q.map((v) => v[1]), x0 = Math.min(...X), z0 = Math.min(...Z), dx = Math.max(...X) - x0, dz = Math.max(...Z) - z0;
     for (let i = 0, n = 0; i < 900 && n < 28; i++) { const x = x0 + dx * ((i * 0.618034) % 1), z = z0 + dz * ((i * 0.754878) % 1); if (![[0.3, 0], [-0.3, 0], [0, 0.3], [0, -0.3]].every(([a, b]) => inside(x + a, z + b))) continue; n++; const h = 0.3 + ((i * 7) % 5) * 0.07; shrub(D, x, T - 0.1, z, 0.28, h, n % 3 ? 0x5f8a43 : 0x4f7a3c, n % 3 ? 5 : 0, [0xf0c53c, 0xe8963a, 0xf4e3a0, 0xc8455a][(n * 7) % 4], i); }
   }
-  fountain(k);
+  fountain(k); championsGate(k); foundersClock(k);
 }
 
 /** Jets in a dark granite field in the middle of the plaza: children run through them from May to September. */

@@ -8,7 +8,7 @@ import { repave } from '../ground';
 import { B, CUT } from './depaul-parts';
 import * as P from './parts';
 
-/** Grounds around DePaul: the signs of the campus, the middle of its quad, Jonquil Park with the Eagle Columns, Trebes Park, the dog park called Wiggly Field, and St. George. */
+/** Grounds around DePaul: the signs of the campus, the middle of its quad, Jonquil Park with the Eagle Columns, fence and playground of Trebes Park, the dog park called Wiggly Field, and St. George. */
 const LIMB = 0xd2c9b4, BRONZE = 0x5e4330, G = M.GLOSS;
 
 /** Board with the name of the university between two brick posts, as at the corners of the campus. Reads along +x. */
@@ -53,7 +53,6 @@ export function eagles(k: Kit) {
 
 /** Jonquil Park: a playground with water beside it, tables under the trees, the ball field in the corner of Lill and Sheffield. */
 export function jonquil(k: Kit) {
-  P.playground(k.at(-420.5, -929.8, 0.12), { size: 3, seed: 2, ground: false }); P.sprayPool(k.at(-407, -935.5), { r: 3, seed: 1 }); P.backstop(k.at(-329.6, -916, 2.36), { w: 9 }); for (const [x, z, a] of [[-337.5, -914.5, Math.PI / 2], [-328.4, -925, Math.PI]] as const) P.bench(k.at(x, z, a), { w: 3.4 });
   P.parkSign(k.at(-338, -987.6, Math.PI / 2), { name: 'JONQUIL PARK' }); P.parkSign(k.at(-404.5, -908.6, -Math.PI / 2), { name: 'JONQUIL PARK' }); P.drinkingFountain(k.at(-400.5, -950));
   // The round bed on the plaza and jonquils in it when it is spring; tables with a board of squares.
   const p = k.at(-400.5, -970.3), S = p.draw, y = p.under(0, 0), on = warm(); S.cyl(0, 0, y - 0.1, y + 0.42, 3.3, 3.3, 20, 0xa49c8a, CUT); S.cyl(0, 0, y + 0.42, y + 0.44, 3.0, 3.0, 20, 0x4c3f30, M.ROCK); p.block(Array.from({ length: 8 }, (_, i): XZ => [Math.cos((-i * Math.PI) / 4) * 3.3, Math.sin((-i * Math.PI) / 4) * 3.3]).reverse(), y - 0.2, y + 0.46);
@@ -61,14 +60,6 @@ export function jonquil(k: Kit) {
   for (const [x, z] of [[-405, -957.5], [-412.6, -960.5], [-413.5, -969]]) { const t = k.at(x, z), T = t.draw, h = t.under(0, 0); T.cyl(0, 0, h, h + 0.72, 0.2, 0.14, 8, 0xb9b2a2, CUT); T.box(0, h + 0.76, 0, 0.95, 0.09, 0.95, 0xc9c2b2, CUT); t.board(0.6, 0.6, (c, w) => { for (let i = 0; i < 64; i++) box(c, ((i % 8) * w) / 8, (Math.floor(i / 8) * w) / 8, w / 8 + 1, w / 8 + 1, (i + Math.floor(i / 8)) % 2 ? '#3a3833' : '#e6e0d0'); }, 0, h + 0.815, 0, { lean: Math.PI / 2, key: 'chess', px: 64 }); t.post(0, 0, 0.45, h, h + 0.8); for (let i = 0; i < 4; i++) { const a = (i * Math.PI) / 2; T.cyl(Math.cos(a) * 0.95, Math.sin(a) * 0.95, h, h + 0.44, 0.19, 0.21, 8, 0xb9b2a2, CUT); } }
 }
 
-/** Trebes Park: grass and flower beds that the neighbors look after, a shelter of open beams over the round bed at the corner, iron fences along the streets. */
-export function trebes(k: Kit) {
-  const p = k.at(-607.6, -203.5), S = p.draw, y = p.under(0, 0), wood = 0x4c5458, on = warm();
-  S.cyl(0, 0, y - 0.1, y + 0.46, 3.9, 3.8, 18, 0x8f8778, M.HEWN); S.cyl(0, 0, y + 0.46, y + 0.48, 3.5, 3.5, 18, 0x4c3f30, M.ROCK); p.block(Array.from({ length: 10 }, (_, i): XZ => [Math.cos((i * Math.PI) / 5) * 3.8, Math.sin((i * Math.PI) / 5) * 3.8]).reverse(), y - 0.2, y + 0.5);
-  for (let i = 0; i < 8; i++) { const a = (i * Math.PI) / 4 + 0.39, b = a + Math.PI / 4, c = Math.cos(a) * 1.9, s = Math.sin(a) * 1.9; S.box(c, y + 1.9, s, 0.2, 2.9, 0.2, wood, M.BOARDS, 'b'); S.beam([c * 1.1, y + 3.35, s * 1.1], [Math.cos(b) * 2.1, y + 3.35, Math.sin(b) * 2.1], 0.24, wood); S.beam([c * 1.25, y + 3.4, s * 1.25], [0, y + 4.3, 0], 0.16, wood); for (const e of [0.35, 0.62, 0.85]) S.beam([c * 1.2 * e, y + 4.3 - 0.86 * e, s * 1.2 * e], [Math.cos(b) * 2.28 * e, y + 4.3 - 0.86 * e, Math.sin(b) * 2.28 * e], 0.1, wood); }
-  S.box(0, y + 4.35, 0, 0.5, 0.34, 0.5, wood); for (let i = 0; i < 30; i++) { const a = i * 2.4, r = 2.2 + ((i * 7) % 10) * 0.12; shrub(S, Math.cos(a) * r, y + 0.42, Math.sin(a) * r, 0.45, 0.4 + (i % 4) * 0.16, [0x5a7a3c, 0x7d7a3a, 0x4d6a44][i % 3], on ? 4 : 0, [0xc97fb0, 0xe9c24a, 0xa05fb8, 0xf0ece0][i % 4], i); }
-  P.parkSign(k.at(-619.5, -198.6, -Math.PI / 2), { name: 'TREBES PARK' });
-}
 /** The fence of Trebes Park on Webster and Racine, with ways in at both ends and in the middle. */
 export function trebesFence(k: Kit) { k.cast = 0; P.ironFence(k, [[-622, -198.4], [-684.6, -197.6], [-685.6, -262]], { h: 1.2, gap: 3, gates: [[-641, -198.1], [-684.6, -197.7], [-685.2, -240]] }); }
 export function trebesPlay(k: Kit) { P.playground(k.at(-662.5, -276, 0), { size: 2, seed: 3, ground: false }); }
@@ -88,5 +79,5 @@ export function groundwork(g: Game) {
   repave(g, [[-328.6, -213], [-328.6, -203], [-318.8, -203], [-318.8, -213]], { [C.LAWN]: C.PAVED, [C.GRASS]: C.PAVED });
   repave(g, Array.from({ length: 24 }, (_, i): XZ => [-531.2 + Math.cos(i * 0.2618) * 7.2, -508 + Math.sin(i * 0.2618) * 7.2]), { [C.LAWN]: C.PLAZA, [C.GRASS]: C.PLAZA, [C.PATH]: C.PLAZA }); clear(g, -531.2, -508, 9.5); clear(g, -532.75, -572.5, 5, { buildings: true, doors: true });
   repave(g, DOG, { [C.LAWN]: C.PAVED, [C.GRASS]: C.PAVED }); clear(g, -285.7, -1229, 4, { trees: false, furniture: false, buildings: true, doors: true });
-  clear(g, -326, -984, 8, { cars: false }); clear(g, -407, -935.5, 4); clear(g, -607.6, -203.5, 5);
+  clear(g, -326, -984, 8, { cars: false }); clear(g, -407, -935.5, 4);
 }

@@ -10,6 +10,7 @@ import type { PlotGeo } from './plot';
 import type { Posts } from './props';
 import { withHouses } from './plan';
 import { buildSprigs, type SprigGeo } from './sprigs';
+import { fencesOf, madeIn } from './fences';
 import { buildYards, greensOf } from './yards';
 
 /** What a chunk is asked for, one bit each: what stands and lies there; yards and small plants, which are only seen from close by; and the blanket of snow, only in winter. */
@@ -35,6 +36,10 @@ export const ROOFS = 32768;
 let greens: Promise<Pack | null> | null = null;
 const greensFrom = (url: string) => (greens ??= loadPack(url).catch((e) => { console.warn(e); greens = null; return null; }));
 
+/** Fences and walls of the whole map, the same way. Without them the houses still have theirs. */
+let fences: Promise<Pack | null> | null = null;
+const fencesFrom = (url: string) => (fences ??= loadPack(url).catch((e) => { console.warn(e); fences = null; return null; }));
+
 /** Comes after everything else, because it stays out of its way. Adds what is solid in yards to `posts`. `doors` and `pads`: the front doors and the porches, see houseTrim.ts. */
 export async function grow(p: Pack, j: NearJob, H: HeightGrid, ground: GroundGeo, trees: Instances, posts: Posts, steps: number[], doors: number[], pads: number[], decks: Float32Array | null = null, walls: FacadeGeo | null = null): Promise<Grown> {
   const want = j.want ?? WANT.ALL, size = j.size, plan = withHouses(p, size, pads), over: number[] = [], shops: number[] = [];
@@ -51,11 +56,11 @@ export async function grow(p: Pack, j: NearJob, H: HeightGrid, ground: GroundGeo
   const cover = j.cover ?? (plan && buildCover(plan, trees, size, over, shops)), out: Grown = { cover, drift: null, sprigs: null, yards: { geo: null, segs: new Float32Array(0) } };
   if (!(want & (WANT.GREEN | WANT.SNOW))) return out;
   const swept = (j.clear ?? []).filter((c) => c.what & 8192).map((c) => Array.from({ length: c.ring.length / 2 }, (_, i): [number, number] => [c.ring[i * 2], c.ring[i * 2 + 1]]));
-  const [, u, v] = /(\d+)_(\d+)\.bin/.exec(j.url) ?? [], map = await greensFrom(j.url.replace(/c\/[^/]*$/, 'green.bin'));
+  const [, u, v] = /(\d+)_(\d+)\.bin/.exec(j.url) ?? [], map = await greensFrom(j.url.replace(/c\/[^/]*$/, 'green.bin')), lines = await fencesFrom(j.url.replace(/c\/[^/]*$/, 'fences.bin'));
   if (!map) { if (want & WANT.SNOW) out.drift = buildDrift(p, size, H, ground, [], swept); return out; }
   const x0 = map.m.x0 + Number(u) * size, z0 = map.m.z0 + Number(v) * size, G = greensOf(map.a, size, x0, z0);
   // Places that only leave out platforms or parked cars do not mind a garden. Lawn laid over bare earth is common ground: no yards, no fences.
-  const free = (j.clear ?? []).filter((c: Clearing) => c.what & ~(20 | ROOFS)), laid = new Laid(ground, p.a.gi?.length ?? 0, H), yards = buildYards(p, plan, size, laid, trees, posts, steps, doors, free, G, x0, z0);
+  const free = (j.clear ?? []).filter((c: Clearing) => c.what & ~(20 | ROOFS)), laid = new Laid(ground, p.a.gi?.length ?? 0, H), yards = buildYards(p, plan, size, laid, trees, posts, steps, doors, free, G, fencesOf(lines, size, x0, z0), madeIn(lines, size, x0, z0), x0, z0);
   if (want & WANT.SNOW) out.drift = buildDrift(p, size, H, ground, yards.walks, swept);
   if (!(want & WANT.GREEN)) { if (j.cover) out.cover = null; return out; } // the ground is as it was
   if (cover) soil(cover, yards.beds);

@@ -1,26 +1,26 @@
 import { M } from '../../game/art';
 import { each, mine, win } from '../exteriors/facade';
-import { box, type Kit } from '../exteriors/kit';
+import { SANS, box, write, type Kit } from '../exteriors/kit';
 import { arc, strip } from '../exteriors/masonry';
-import { flat, walls, type XZ } from '../exteriors/roofs';
+import { flat, pitched, walls, type XZ } from '../exteriors/roofs';
 import * as P from './parts';
 
 /** LaSalle II, Honore and Division: the old Andersen School of 1894 in red brick on a floor of grey stone, with bays at its corners; the long wing of 1953 whose north wall
- *  carries a mosaic of tiles; and before it the cone of pebbles with coloured rings. After photographs of 2009 to 2011, heights by laser. */
-const B = M.BRICK, CUT = M.CONCRETE, RED = 0x964b3f, GREY = 0xb3aa9c, STONE = 0xcfc6b4, PAINT = 0x8a3c33, WHITE = 0xe9e6dc, TAN = 0xb4754a, H = 22.4, FOOT = 4.7, FL = 5.05;
+ *  carries a mosaic of tiles; and before it the cone of pebbles with coloured rings. After photographs of 2009 to 2026, heights by laser: the ridge of the green roof is at 22.6 m. */
+const B = M.BRICK, CUT = M.CONCRETE, RED = 0x92564a, GREY = 0xb3aa9c, STONE = 0xcfc6b4, PAINT = 0x7e4d42, WHITE = 0xe9e6dc, TAN = 0xb4754a, H = 18.5, FOOT = 3.75, FL = 4.5;
 const OLD: XZ[] = [[-2046.17, 1893.99], [-2046.04, 1896.59], [-2044.68, 1898.89], [-2044.5, 1915.3], [-2045.6, 1917], [-2045.5, 1919.2], [-2044, 1921.6], [-2019.1, 1921], [-2019.2, 1903], [-2018.5, 1903], [-2018.6, 1895.1], [-2019.7, 1895.1], [-2019.5, 1891.05], [-2044.78, 1891.72]];
 
 export function andersen(k: Kit) {
   const c0: XZ = [-2032, 1906], ring = OLD.map(([x, z]): XZ => { const d = Math.hypot(x - c0[0], z - c0[1]); return [x + ((x - c0[0]) / d) * 0.09, z + ((z - c0[1]) / d) * 0.09]; }), p = k.at(c0[0], c0[1], 0, 6.36), D = p.draw, R = mine(p, ring);
-  walls(D, R, -0.6, FOOT, GREY, M.STONE); walls(D, R, FOOT, H, RED, B); walls(D, [...R].reverse(), H - 0.8, H, RED, B); flat(D, R, H - 0.8, 0x8d877d, CUT); p.block(R, 0, H);
+  walls(D, R, -0.6, FOOT, GREY, M.STONE); walls(D, R, FOOT, H, RED, B); const lo = p.local(-2032.4, 0, 1893), hi = p.local(-2031.8, 0, 1919.5); pitched(D, [lo[0], lo[2] - 1], [hi[0], hi[2] + 1], 13.4, H - 0.15, 22.7, 0x86b89c, 0, { hipA: 11.5, hipB: 11.5, over: 1.0 }); flat(D, R, H - 0.02, 0x8a5a48, CUT); p.block(R, 0, H);
   each(p, R, (S, l, i) => {
     const long = l > 6, n = long ? Math.max(2, Math.round(l / 2.75)) : l > 2 ? 1 : 0, ends = i === 7 || i === 9 || i === 10 || i === 11;
     S.box(0.06, 0.3, 0, 0.14, 1.6, l + 0.12, 0x9b9285, CUT, 'kb'); S.box(0.13, FOOT, 0, 0.28, 0.36, l + 0.28, PAINT, 0, 'k'); S.box(0.17, FOOT + 0.2, 0, 0.36, 0.12, l + 0.36, PAINT, 0, 'k');
-    for (let f = 0; f < 3; f++) { const y = FOOT + 0.95 + f * FL; S.box(0.05, y - 0.1, 0, 0.13, 0.2, l + 0.12, STONE, CUT, 'k'); S.box(0.04, y + 3.05, 0, 0.1, 0.3, l + 0.1, f < 2 ? STONE : PAINT, f < 2 ? CUT : 0, 'k'); }
+    for (let f = 0; f < 3; f++) { const y = FOOT + 0.95 + f * FL; S.box(0.05, y - 0.1, 0, 0.13, 0.2, l + 0.12, STONE, CUT, 'k'); S.box(0.04, y + 2.98, 0, 0.1, 0.26, l + 0.1, f < 2 ? STONE : PAINT, f < 2 ? CUT : 0, 'k'); }
     // Sashes with small panes, painted white. The top floor has round heads.
-    const w = l > 6 ? 1.5 : Math.min(1.45, l * 0.52); if (n && !ends) for (let j = 0; j < n; j++) { const z = (j - (n - 1) / 2) * (long ? (l - 1.2) / n : 0); for (let f = 0; f < 3; f++) { const y = FOOT + 0.95 + f * FL; win(S, 0.02, y, z, w, 2.95, { cols: 3, rows: 4, frame: WHITE, trim: STONE, arch: f === 2, sill: false, surround: f === 2 ? 0 : 0.09, lit: (j * 5 + f * 3 + i) % 4 === 0 }); if (f === 2) arc(S, 0, y + 2.95 - w / 2, z, w / 2 + 0.05, w / 2 + 0.36, 0.1, STONE, CUT, 0, Math.PI, 8); } win(S, 0.02, 1.35, z, w, 2.4, { cols: 2, rows: 2, frame: WHITE, trim: STONE, sill: true, lit: (j + i) % 3 === 0 }); }
+    const w = l > 6 ? 1.5 : Math.min(1.45, l * 0.52); if (n && !ends) for (let j = 0; j < n; j++) { const z = (j - (n - 1) / 2) * (long ? (l - 1.2) / n : 0); for (let f = 0; f < 3; f++) { const y = FOOT + 0.95 + f * FL; win(S, 0.02, y, z, w, 2.95, { cols: 3, rows: 4, frame: WHITE, trim: STONE, arch: f === 2, sill: false, surround: f === 2 ? 0 : 0.09, lit: (j * 5 + f * 3 + i) % 4 === 0 }); if (f === 2) arc(S, 0, y + 2.95 - w / 2, z, w / 2 + 0.05, w / 2 + 0.36, 0.1, STONE, CUT, 0, Math.PI, 8); } win(S, 0.02, 1.2, z, w, 1.9, { cols: 2, rows: 2, frame: WHITE, trim: STONE, sill: true, lit: (j + i) % 3 === 0 }); }
     // Frieze of set brick, the cornice, a parapet.
-    for (let j = 0; j < Math.round(l / 0.7); j++) S.box(0.06, 20.35, -l / 2 + 0.35 + j * 0.7, 0.12, 0.62, 0.3, RED, B, 'kt'); for (const [y, h, d] of [[20.75, 0.3, 0.2], [21.05, 0.24, 0.45], [21.28, 0.2, 0.7]]) S.box(d / 2, y, 0, d, h, l + d * 2, PAINT, 0, 'k'); S.box(-0.1, H + 0.02, 0, 0.5, 0.16, l + 0.3, STONE, CUT, 'k');
+    for (let j = 0; j < Math.round(l / 0.7); j++) S.box(0.06, H - 1.45, -l / 2 + 0.35 + j * 0.7, 0.12, 0.62, 0.3, RED, B, 'kt'); for (const [y, h, d] of [[H - 1.0, 0.26, 0.2], [H - 0.72, 0.22, 0.45], [H - 0.5, 0.2, 0.7]]) S.box(d / 2, y, 0, d, h, l + d * 2, PAINT, 0, 'k'); 
   });
   // Door toward Division Street.
   p.frame(); const d = k.wall(-2029.5, 1891.2, -2034.5, 1891.34); P.portal(d, { doors: 2, w: 1.7, h: 3.1, arch: 'round', trim: GREY, name: 'ANDERSEN SCHOOL', x: 0.08, steps: 0.6, door: 0x6e2f28 });
@@ -51,6 +51,7 @@ export function cone(k: Kit) {
 }
 
 export function lasalleYard(k: Kit) {
+  P.ironFence(k, [[-2045.6, 1876.5], [-2014, 1875.9]], { h: 1.5, leaves: false, gates: [[-2032, 1876.2]] }); const b = k.wall(-2034.5, 1876.15, -2043.4, 1876.3); b.board(7.6, 1.05, (c, w, h) => { box(c, 0, 0, w, h, '#4b2a7a'); write(c, 'LASALLE  II', w / 2, h / 2, w * 0.8, h * 0.62, '#f2eef8', { font: SANS, weight: 800 }); }, 0.12, 0.85, 0);
   P.ironFence(k, [[-2012, 1875.5], [-1965.8, 1874.7], [-1966.1, 1887]], { h: 1.5, gates: [[-2006.5, 1875.4], [-1972, 1874.8]] });
   const d = k.wall(-1976.85, 1962.0, -1976.85, 1957.3); P.portal(d, { doors: 2, w: 1.7, h: 2.7, arch: 'flat', trim: STONE, name: 'LASALLE II MAGNET SCHOOL', steps: 0.35, door: 0x3b4a5a, x: 0.05 });
 }

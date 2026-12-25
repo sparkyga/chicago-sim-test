@@ -14,7 +14,8 @@ import { doll } from './doll.mjs';
 import { Faults } from './faults.mjs';
 import { Canvas, nearby, seen, SIDES, through, triangles } from './draw.mjs';
 import { People } from '../../src/render/people';
-import { idles, filmed, meets, MODES, working } from './folk.mjs';
+import { idles, ways, filmed, meets, MODES, working } from './folk.mjs';
+import { PASSING } from '../../src/anim/gait';
 import { PATHS, Walker } from './walker.mjs';
 
 const { B, Body } = rig, { Avatar } = avatar, args = process.argv.slice(2), file = args.shift(), list = [], FPS = 60;
@@ -54,9 +55,10 @@ Object.assign(globalThis, { THREE, X, stand: avatar.stand, HIP: avatar.HIP, ANKL
 let sim = null, SCENES = null;
 const kinds = {
   async emote(s) { await ready; const [id, n = '0'] = s.split('#'), e = of(EMOTES, id, 'gesture'), m = e.motion?.(Number(n)); let q = 0, gear; return solo(`emote:${s}`, (e.length ?? 3) + 0.3, (A, dt, t) => { if (!q++) { for (let i = 0; i < 40; i++) A.update(1 / FPS, 'stand', 0); gear = e.gear?.(A); } e.aim?.(Number(opt.left ?? 0), Number(opt.up ?? 0)); if (e.length && t > e.length) A.update(dt, 'stand', 0); else A.update(dt, 'ride', 0, m ? { motion: { motion: m.motion, t: t + (m.from ?? 0) } } : { pose: e.pose(t) }); gear?.update(t, dt); }); },
-  async gait(s) { await ready; const [g, v = '0', style] = s.split('@'), V = Number(v); const q = solo(`gait:${s}`, g === 'stand' && Math.abs(V) > 0.3 ? 1.2 : 2, (A, dt) => A.update(dt, g, g === 'air' ? 0 : V, { vy: g === 'air' ? V : 0, style }), g === 'air' ? 0 : V); for (let i = 0; i < 90; i++) q.step(1 / FPS); q.go = 0; return q; },
+  async gait(s) { await ready; const [g, v = '0', how = ''] = s.split('@'), V = Number(v), [style, ...feels] = how.split('+'); const q = solo(`gait:${s}`, g === 'stand' && Math.abs(V) > 0.3 ? 1.2 : 2, (A, dt) => { for (const f of feels) { const [k, x = '1'] = f.split('='); A.mover.go.feel[k] = k === 'pockets' ? x.split(',').map(Number) : Number(x); } A.update(dt, g, g === 'air' ? 0 : V, { vy: g === 'air' ? V : 0, style: style || undefined }); }, g === 'air' ? 0 : V); for (let i = 0; i < 90; i++) q.step(1 / FPS); q.go = 0; return q; },
   seat(id) { const d = of(VEHICLES.filter((v) => v.seat), id, 'seat'); const q = solo(`seat:${id}`, 1, (A, dt) => A.update(dt, 'ride', 0, { pose: d.seat })); for (let i = 0; i < 60; i++) q.step(1 / FPS); return q; },
   pose(s) { const v = (0, eval)(`(${s})`), f = typeof v === 'function' ? v : () => v; return solo(X.title?.(s) ?? 'pose', X.length?.(s) ?? 2, (A, dt, t) => A.snap(f(t))); },
+  async pass(s) { await ready; const [n, v = '3.6'] = s.split('@'), p = PASSING.find((q) => q.name === n); if (!p) throw new Error(`nothing small on the way called ${n}: ${PASSING.map((q) => q.name).join(', ')}`); const q = solo(`pass:${s}`, p.motion.length + 0.3, (A, dt, t) => { const M = A.mover; M.nextPass = 9; if (t < dt * 1.5 && !M.nods) { M.nods = p; M.start(p.motion, { upper: true, fade: 0.3, out: 0.4 }, true); } A.update(dt, 'stand', Number(v)); }, Number(v)); return q; },
   js(s) { const f = code('A, t, dt, X', s); return solo('js', 2, (A, dt, t) => f(A, t, dt, X)); },
   body(s) {
     const f = code('b, t, dt, B, rig, X, F', s), b = new Body(), F = new Figure(), D = opt.doll ? doll(look) : null;
@@ -84,6 +86,8 @@ const kinds = {
   trade: (s) => working(s, opt),
   /** Somebody who is only there: names in src/anim/company.ts. */
   idle: (s) => idles(s, opt),
+  /** On the way with a cup, small things without stopping, and those for which one stops: names in src/anim/onway.ts. */
+  way: (s) => ways('way')(s, opt), aside: (s) => ways('aside')(s, opt), stop: (s) => ways('stop')(s, opt),
   /** The same person, and the player who comes along: `coffee`, `coffee!A line.`, `coffee!!wave` answers a gesture. */
   meet: (s) => meets(s, opt),
   /** The avatar led along a way, as the player leads it: names in walker.mjs. */
@@ -91,7 +95,7 @@ const kinds = {
     await ready;
     const [drive, o] = of(Object.keys(PATHS), s, 'path') && PATHS[s], A = new Avatar(look), W = new Walker(drive, o);
     if (o.floor) A.terrain = o.floor;
-    return { name: `path:${s}`, length: o.length ?? 3, body: () => A.body, place: () => ({ ...where(A.root), floor: o.floor }), get go() { return W.far; }, step(dt) { W.step(dt); A.root.position.set(W.x, W.y, W.z); A.root.rotation.set(0, W.yaw + Math.PI / 2, 0); A.update(dt, W.ground ? 'stand' : 'air', Math.hypot(W.vx, W.vz), { vy: W.vy, style: o.style }); }, shot: () => { A.root.updateMatrixWorld(true); return { T: triangles(A.root, new THREE.Matrix4().copy(A.root.matrixWorld).invert()), J: joints(A) }; } };
+    return { name: `path:${s}`, length: o.length ?? 3, body: () => A.body, place: () => ({ ...where(A.root), floor: o.floor }), get go() { return W.far; }, step(dt) { const t = W.tripped, d = drive(W.t, W); W.step(dt); if (W.tripped && !t) A.mover.trip(d.trip); A.root.position.set(W.x, W.y, W.z); A.root.rotation.set(0, W.yaw + Math.PI / 2, 0); A.update(dt, W.ground ? 'stand' : 'air', Math.hypot(W.vx, W.vz), { vy: W.vy, style: o.style }); }, shot: () => { A.root.updateMatrixWorld(true); return { T: triangles(A.root, new THREE.Matrix4().copy(A.root.matrixWorld).invert()), J: joints(A) }; } };
   },
   async game(s, name = 'game') {
     const { boot } = await import('./boot.mjs'), start = typeof s === 'function' ? s : null, [setup, each] = start ? [] : s.split(';;'), run = start ?? new Function('s', `return (async () => { ${setup} })()`);

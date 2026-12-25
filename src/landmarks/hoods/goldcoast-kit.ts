@@ -8,7 +8,7 @@ import { flat, type XZ } from '../exteriors/roofs';
  *  come by themselves; every stretch between two corners is a panel, measured in metres from its left end. */
 const CUT = M.CONCRETE, G = M.GLASS;
 /** How far the skin stands before the wall, and how far back the panes are from its face. */
-const OUT = 0.24, DEEP = 0.15;
+const OUT = 0.24; /** How far the glass stands behind the wall. */ export const DEEP = 0.15;
 export const C = { lime: 0xcbc1aa, white: 0xdad4c6, grey: 0xa9a59a, dark: 0x25282a, iron: 0x1f2325, red: 0x8f4636, deep: 0x6e3429, tan: 0xb99b6e, brown: 0x74503f, slate: 0x565c64, green: 0x5d8a78, cream: 0xd8cba8, wood: 0x6a3a22 };
 
 export interface W {
@@ -126,6 +126,11 @@ export function bars(S: Shape, x: number, a: number, b: number, y: number, h: nu
 function pane(S: Shape, x: number, m: number, y: number, w: number, h: number, o: W & { rise?: number }) {
   const { frame = C.dark, cols = 1, rows = o.arch ? [] : [0.52], rise = 0, on = false, glass = 0x2c3842, fan = false } = o, r = w / 2, ys = y + h - rise, N = o.arch === 'round' ? (r < 0.62 ? 6 : 8) : 4, code = on ? M.WINDOW : G, P = (i: number, k: number, e: number): number[] => { const t = (Math.PI * i) / N; return [x + e, ys + Math.sin(t) * (rise - k), m + Math.cos(t) * (r - k)]; }, sheet = (z0: number, z1: number, a: number, b: number, e: number, c: number, q = 0) => S.quad([x + e, a, z1], [x + e, a, z0], [x + e, b, z0], [x + e, b, z1], c, q), t = 0.075;
   sheet(m - r, m + r, y, ys, 0, glass, code); if (rise) for (let i = 0; i < N; i++) { S.tri([x, ys, m], P(i, 0, 0), P(i + 1, 0, 0), glass, code); S.quad(P(i, t, 0.03), P(i, 0, 0.03), P(i + 1, 0, 0.03), P(i + 1, t, 0.03), frame); }
+  // Somebody lives there: a shade part of the way down, or curtains at both sides, as behind the windows the rules draw. Two triangles or four, on every second window.
+  if (o.door === undefined && glass === 0x2c3842 && h > 1.1 && w < 3.4) {
+    const n = (Math.abs(Math.round(m * 37) * 31 + Math.round(y * 13) * 17 + Math.round(w * 29)) * 7919) % 97, c = [0x7f7a6e, 0x8a8372, 0x6f7070][n % 3];
+    if (n < 34 && !rise) sheet(m - r, m + r, ys - (ys - y) * [0.28, 0.42, 0.56][n % 3], ys, 0.016, c); else if (n < 58) for (const q of [m - r, m + r - w * 0.2]) sheet(q, q + w * 0.2, y, ys, 0.016, c);
+  }
   for (const s of [1, -1]) sheet(m + s * r - (s > 0 ? t : 0), m + s * r + (s > 0 ? 0 : t), y, ys, 0.03, frame); sheet(m - r, m + r, y, y + t, 0.03, frame); if (!rise) sheet(m - r, m + r, y + h - t, y + h, 0.03, frame); else if (fan || o.door !== undefined) sheet(m - r, m + r, ys - 0.04, ys + 0.04, 0.03, frame);
   if (fan) for (const a of [0.25, 0.5, 0.75]) S.beam([x + 0.03, ys, m], [x + 0.03, ys + Math.sin(a * Math.PI) * rise, m + Math.cos(a * Math.PI) * r], 0.035, frame);
   if (o.door !== undefined) {

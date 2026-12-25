@@ -19,6 +19,17 @@ export function repave(g: Game, ring: XZ[], to: Record<number, number>, looks = 
   });
 }
 
+/** A surface laid over whatever is there, such as rubber or wood chips: it looks like the class `look` and feels like `feel` underfoot. Water, streets and paint stay. */
+export function lay(g: Game, ring: XZ[], look: number, feel: number = C.PLAYGROUND, from: number[] = LAID) {
+  const R = new Float32Array(ring.flat()), X = ring.map((q) => q[0]), Z = ring.map((q) => q[1]), box = [Math.min(...X), Math.max(...X), Math.min(...Z), Math.max(...Z)], of = (k: number) => Object.fromEntries([...from, look, feel].map((c) => [c, k])), a = of(look), b = of(feel);
+  g.world.onChunk.push((c, on) => {
+    if (!on || c.x0 > box[1] || c.x0 + 256 < box[0] || c.z0 > box[3] || c.z0 + 256 < box[2]) return;
+    for (const o of c.group.children) if (o instanceof THREE.Mesh && !(o instanceof THREE.InstancedMesh) && o.geometry.getAttribute('cls') && o.geometry.getAttribute('normal')) cut(o.geometry, c, ring, R, box, a);
+    raster(c, ring, box, b);
+  });
+}
+const LAID: number[] = [C.LAWN, C.GRASS, C.MEADOW, C.WOODS, C.FLOWERS, C.SAND, C.PITCH, C.COURT, C.TRACK, C.PLAYGROUND, C.DIRT, C.PAVED, C.PLAZA, C.PATH, C.TRAIL, C.INFIELD, C.SIDEWALK, C.COURT_PAINT, C.REDBRICK, C.YELLOWBRICK, C.CITY];
+
 /** Low ground inside an outline becomes open water: breakwaters and piers which the map fills in, although only their piles stand in it. The
  *  lake is at 0, a pond has its own class and level. */
 export function flood(g: Game, ring: XZ[], from: number[], water: number = C.LAKE, level = 0, looks = false) {

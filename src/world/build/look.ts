@@ -1,7 +1,7 @@
 import type { Pack } from '../format';
 import { C } from '../classes';
 import { STOOP, inRing, roofY } from '../collision';
-import { BAY, CREST, EDGE, ENTRY, FRAME, IS, KIND, MARKS, METAL, OVER, NO_CROSS, PAGES, TRIM, WINDOW, type Page } from '../book';
+import { BAY, CREST, EDGE, ENTRY, FRAME, IS, KIND, MARKS, METAL, OVER, NO_CROSS, PAGES, TRIM, WINDOW, type Page, TRADES } from '../book';
 import { STYLE, buildingColor, roofColor, sideColor } from '../palette';
 
 /** How a building is dressed. Decided here once, from its style, year, storeys and row; walls, steps, roof and shader all follow it. */
@@ -33,6 +33,10 @@ export interface Look {
   era: number;
   /** Metres of free ground between the front door and the sidewalk or the roadway. */
   yard: number;
+  /** What a page has seen: a bay, which is built under a pitched roof as well (see frontLook), or that there is none and no turret at the corner. */
+  seen?: boolean;
+  /** A page says what the wall is like. */
+  told?: boolean;
   /** From the book (world/book): how high one storey is, 0 if the rules settle it, and whether every wall is a front. */
   unit: number; round: boolean;
 }
@@ -54,7 +58,7 @@ export const FRAMES = [0x1b1c1e, 0xd2cfc6, 0x24372e, 0x43302a, 0xb5a98d, 0x6b6f7
 /** Pressed metal cornices: black, green, brown, cream. */
 export const METALS = [0x26292b, 0x2f4a3f, 0x4d3428, 0xb3a78c];
 
-export const TRADES = 'none tavern restaurant taqueria pizza cafe cleaner hair clothes grocer bakery bank dentist books hardware florist liquor nails optician phone furniture realty tailor pet bike laundry gym noodles jeweler gallery'.split(' ');
+export { TRADES };
 
 /** What a public building is. */
 export const PUBLIC = { SCHOOL: 1, CLINIC: 2, COLLEGE: 3, LIBRARY: 4, FIRE: 5, OTHER: 6 } as const;
@@ -106,6 +110,7 @@ function read(a: Pack['a'], cx: number, cz: number) {
       pages[b] = p;
       if (p.kind) bstyle[b] = KIND[p.kind];
       if (p.is) btrade[b] = (btrade[b] & 128) | IS[p.is];
+      if (p.sells) { btrade[b] = (btrade[b] & ~31) | TRADES.indexOf(p.sells); bflag[b] |= 1; } // how many shops there are stays as it is
       if (p.shop !== undefined) bflag[b] = p.shop ? bflag[b] | 1 : bflag[b] & ~1;
       if (p.made) bflag[b] |= 16;
       if (p.arch) bseed[b] = (bseed[b] & 0xff00) | (p.arch === 'pointed' ? 7 : 2); // the shader draws lots with it, see `gothic`
@@ -123,10 +128,11 @@ export function paintOf(a: Pack['a'], b: number, pitched = false): { front: numb
 }
 /** Put into a look what the book says. */
 function bookish(L: Look, p: Page, a: Pack['a'], b: number) {
+  L.told = p.wall !== undefined;
   if (p.base !== undefined && !L.open) L.b0 = Math.round(p.base / 0.15) * 0.15;
-  if (p.win) L.win = WINDOW[p.win]; if (p.head) L.head = OVER[p.head]; if (p.trim) L.trim = TRIM[p.trim]; if (p.frame) L.frame = FRAME[p.frame]; if (p.metal) L.metal = METAL[p.metal];
+  if (p.win) L.win = WINDOW[p.win]; if (p.head) L.head = p.head === 'none' && L.style >= STYLE.BRICK && L.style <= STYLE.STORE && !(L.year >= 1946 && L.year < 1980) ? HEAD.BRICK : OVER[p.head]; if (p.trim) L.trim = TRIM[p.trim]; if (p.frame) L.frame = FRAME[p.frame]; if (p.metal) L.metal = METAL[p.metal];
   if (p.top) L.top = CREST[p.top]; if (p.edge) L.mark = (L.mark & ~3) | EDGE[p.edge]; if (p.marks) L.mark = p.marks.reduce((m, k) => m | MARKS[k], L.mark & 131);
-  if (p.set !== undefined) L.orn = p.set; if (p.bay) L.bay = BAY[p.bay]; if (p.door !== undefined) L.door = p.door; if (p.porch) L.porch = ENTRY[p.porch];
+  if (p.set !== undefined) L.orn = p.set; if (p.bay) { L.bay = BAY[p.bay]; L.seen = L.bay > 0; } if (p.door !== undefined) L.door = p.door; if (p.porch) L.porch = ENTRY[p.porch];
   if (p.round !== undefined) L.round = p.round;
   if (p.floors) storey(L, p.floors, a, b);
 }
@@ -158,17 +164,17 @@ function joined(a: Pack['a'], b: number) {
 function flatten(a: Pack['a']) {
   const { bp0, pr0, rv0, vxy, bstyle, proof, pz1, roof } = a, k = a.bch ? 2 : 1; // far tiles count in steps of 2 cm
   for (let b = 0; b < bstyle.length; b++) {
-    const st = bstyle[b];
-    if (st === STYLE.GARAGE || st === STYLE.FRAME || st === STYLE.CHURCH || st === STYLE.CANOPY || a.bflag[b] & 16) continue; // 16: carries hand-made things
+    const st = bstyle[b], asked = !!pageOf(a, b)?.flat && !(a.bflag[b] & 16); // a page that says so
+    if (!asked && (st === STYLE.GARAGE || st === STYLE.FRAME || st === STYLE.CHURCH || st === STYLE.CANOPY || a.bflag[b] & 16)) continue; // 16: carries hand-made things
     for (let q = bp0[b]; q < bp0[b + 1]; q++) {
       const o = proof[q] * 8, slope = roof?.[o + 4];
-      if (o < 0 || slope > 0.55) continue;
+      if (o < 0 || !asked && slope > 0.55) continue;
       let area = 0; const s = rv0[pr0[q]], e = rv0[pr0[q] + 1];
       for (let i = s; i < e; i++) { const j = i + 1 < e ? i + 1 : s; area += vxy[i * 2] * vxy[j * 2 + 1] - vxy[j * 2] * vxy[i * 2 + 1]; }
-      if (slope > 0.28 && Math.abs(area) * k * k * 0.00005 < 170) continue;
+      if (!asked && slope > 0.28 && Math.abs(area) * k * k * 0.00005 < 170) continue;
       const r = { cx: roof[o], cz: -roof[o + 1], ca: Math.cos(roof[o + 2]), sa: Math.sin(roof[o + 2]), off: roof[o + 3], slope, top: roof[o + 5], t0: roof[o + 6], hipk: roof[o + 7], min: -1e9 };
       let low = Infinity; for (let i = s; i < e; i++) low = Math.min(low, roofY(r, vxy[i * 2] * 0.01 * k, vxy[i * 2 + 1] * 0.01 * k));
-      pz1[q] = Math.round(((low + r.top) / 2 - 0.25) * 100); proof[q] = -1;
+      pz1[q] = Math.round(Math.min((low + r.top) / 2 - 0.25, asked && !pageOf(a, b)?.floors ? low + 1.2 : Infinity) * 100); proof[q] = -1; // halfway up, but a steep roof would leave room for another floor
     }
   }
 }
@@ -266,6 +272,9 @@ export function lookOf(a: Pack['a'], b: number): Look {
     L.b0 = brick ? [0.15, 0.6, 0.9, 1.05][Math.floor(r(3) * 4)] : 0.15; if (shop) L.b0 = 0;
     L.win = brick ? of(4, WIN.PAIR, WIN.TRIPLE, WIN.FRENCH, WIN.TALL) : of(4, WIN.WIDE, WIN.WIDE, WIN.FRENCH); L.head = brick ? of(5, HEAD.FULL, HEAD.STONE, HEAD.STONE, HEAD.HOOD) : HEAD.NONE; L.trim = brick ? of(6, 0, 0, 2) : of(6, 5, 1, 5); L.frame = brick ? of(7, 0, 0, 1, 7) : of(7, 0, 0, 7);
     if (brick) { L.top = of(8, TOP.STONE, TOP.CURVE, TOP.GABLE, TOP.STEP, TOP.STONE); L.mark = MARK.BAND | (r(9) < 0.6 ? MARK.BELT : 0) | (r(10) < 0.35 ? MARK.QUOINS : 0) | (r(11) < 0.4 ? MARK.ROUGH : 0); L.bay = r(12) < 0.4 ? (r(13) < 0.5 ? 1 : 2) : 0; }
+    if (brick && era >= 2016) { // plainer now: wide black windows, a stone band, a straight edge
+      L.win = of(4, WIN.WIDE, WIN.TRIPLE, WIN.PAIR, WIN.FRENCH); L.head = of(5, HEAD.FULL, HEAD.STONE, HEAD.NONE); L.frame = of(7, 0, 0, 7); L.top = of(8, TOP.STONE, TOP.COPING, TOP.COPING); L.mark = MARK.BAND | (r(9) < 0.5 ? MARK.BELT : 0); if (L.bay === 1) L.bay = 2;
+    }
     else L.bay = r(12) < 0.3 ? 2 : 0;
   } else if (st === STYLE.INDUSTRIAL) { L.win = WIN.STEEL; L.head = r(4) < 0.4 ? HEAD.ARCH : HEAD.BRICK; L.trim = 1; L.frame = of(5, 2, 5, 0, 3); L.mark = MARK.CORBEL; L.top = r(6) < 0.3 ? TOP.STEP : TOP.COPING; }
   else if (st === STYLE.CIVIC) { L.win = L.trade === PUBLIC.FIRE ? WIN.SMALL : WIN.TRIPLE; L.head = HEAD.FULL; L.frame = of(5, 1, 4, 0); L.top = TOP.STONE; L.mark = MARK.BAND | MARK.BELT | MARK.QUOINS | MARK.ROUGH; }
@@ -307,8 +316,12 @@ export function lookOf(a: Pack['a'], b: number): Look {
     }
   }
   const page = pageOf(a, b); if (page) bookish(L, page, a, b);
-  // Steps end before the sidewalk. Where there is no room for any, the door is at its level.
-  if (L.b0 > 0.15 && yard < 3.4 && !made && !(yard === 0 && page?.base !== undefined)) { L.b0 = yard < STOOP.landing + 0.45 ? 0.15 : Math.min(L.b0, yard < STOOP.landing + 3.6 * STOOP.tread ? 0.6 : 0.9); if (L.b0 < 1) L.mark &= ~MARK.GARDEN; }
+  // Steps end before the sidewalk. Where there is no room for any, the door is at its level. A page has its height from a photo: there as many as fit from a short landing, see houseTrim.ts.
+  const asked = page?.base !== undefined;
+  if (L.b0 > 0.15 && yard < 3.4 && !made && !(yard === 0 && asked)) {
+    const most = yard < STOOP.landing + 0.45 ? 0.15 : yard < STOOP.landing + 3.6 * STOOP.tread ? 0.6 : 0.9, fits = asked ? Math.floor(((Math.floor((yard - 0.55) / STOOP.tread + 1e-6) + 1) * 0.2) / 0.15 + 1e-6) * 0.15 : 0;
+    L.b0 = Math.min(L.b0, Math.max(most, fits)); if (L.b0 < 1) L.mark &= ~MARK.GARDEN;
+  }
   return L;
 }
 

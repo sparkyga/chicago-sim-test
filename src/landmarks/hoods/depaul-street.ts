@@ -3,9 +3,10 @@ import type { Shape } from '../../world/build/shape';
 import { arc, steps } from '../exteriors/masonry';
 import { SERIF, write, type Draw, type Kit } from '../exteriors/kit';
 import { roofed, square, type XZ } from '../exteriors/roofs';
-import { bays, brick } from './depaul-halls';
+import { bays, brick, stock } from './depaul-halls';
 import { B, body, course, CUT, face, light, spots } from './depaul-parts';
 import { rnd } from '../exteriors/townhouses';
+import { sign } from './lincolneast-indoors';
 import * as P from './parts';
 
 /** Houses on the streets around the campus: Elevate on Lincoln Avenue and the offices of the university on Racine. */
@@ -16,7 +17,7 @@ const LIMB = 0xd2c9b4, WHITE = 0xe6e2d8, blk = 0x24282b;
 export function elevate(k: Kit) {
   const y = k.ground(-150, -845), red = 0x93493c, gl = 0x3a5262, foot0 = 5.4, H = 35.4, S1 = 3.0, foot: XZ[] = [[-234.23, -858.68], [-232.95, -811.57], [-179.71, -812.43], [-156.13, -837.28], [-174.06, -853.62], [-207.06, -886.52]], U: XZ[] = [[-234.23, -858.68], [-232.95, -811.57], [-179.71, -812.43], [-156.13, -837.28], [-173.4, -853], [-186.6, -840.3], [-202.4, -855.6], [-189.8, -869.3], [-207.06, -886.52]];
   body(k, { ring: foot, y, h: foot0, wall: 0x4a4d4e, code: 0, parapet: 0.3, coping: 0x3a3d3f, roof: 0xb5ab98 }, (S, l, i, p) => {
-    face(S, 0, -l / 2, l / 2, -1, foot0, 0x4a4d4e); course(S, foot0 - 0.5, l, 0.9, 0x34383a, 0.12); if (i === 3 || i === 4) { bays(S, l, Math.round(l / 5), [{ y: 0.2, w: 4.1, h: 3.7, cols: 3, rows: 1, frame: blk, glass: 0x4c4a42, lit: 0.9, sill: false }]); if (i === 3) p.board(5, 0.6, (c, w, h) => { c.clearRect(0, 0, w, h); write(c, 'ELEVATE', w / 2, h / 2, w * 0.96, h * 0.8, '#e8e6df', { font: SERIF, weight: 700, lit: true }); }, 0.15, foot0 - 0.5, l / 2 - 4, { on: true, cut: true, px: 64 }); } else for (const z of spots(l, Math.round(l / 9))) S.box(0.05, 2.2, z, 0.1, 2.4, 5, 0x2f3335, M.LOUVER, 'k');
+    face(S, 0, -l / 2, l / 2, -1, foot0, 0x4a4d4e); course(S, foot0 - 0.5, l, 0.9, 0x34383a, 0.12); if (i === 3 || i === 4) { bays(S, l, Math.round(l / 5), [{ y: 0.2, w: 4.1, h: 3.7, cols: 3, rows: 1, frame: blk, glass: 0x4c4a42, lit: 0.9, sill: false }]); stock(p, l, Math.round(l / 5), 0.2, 4.1, 3.7, i === 3 ? ['cafe', 'cafe', 'office', 'plants'] : ['office', 'rent', 'rent']); if (i === 3) p.board(5, 0.6, (c, w, h) => { c.clearRect(0, 0, w, h); write(c, 'ELEVATE', w / 2, h / 2, w * 0.96, h * 0.8, '#e8e6df', { font: SERIF, weight: 700, lit: true }); }, 0.15, foot0 - 0.5, l / 2 - 4, { on: true, cut: true, px: 64 }); } else for (const z of spots(l, Math.round(l / 9))) S.box(0.05, 2.2, z, 0.1, 2.4, 5, 0x2f3335, M.LOUVER, 'k');
   });
   const { p } = body(k, { ring: U, y, h: H, wall: red, code: 0, parapet: 0.8, coping: red, roof: 0xa9a59c, solid: [U] }, (S, l, i) => {
     face(S, 0, -l / 2, l / 2, foot0, H, red); const street = i === 3 || i === 7, n = Math.max(1, Math.round(l / 3.5)), u = l / n, side = street ? 0 : 0.5;
@@ -99,7 +100,7 @@ export function porter(k: Kit) {
     brick(S, l, H, br); const long = i < 2, Z = (t: number) => (i === 0 ? -l / 2 + t : l / 2 - t), row = (t: number, w: number, lo = 0, hi = 4) => { for (let f = lo; f < hi; f++) light(S, F + 0.35 + f * 3.35, Z(t), w, 2.9, { cols: w > 1.6 ? 2 : 1, rows: 1, frame: blk, glass: gl, sill: false, seed: i * 5 + t }); };
     if (!long) { for (const z of spots(l, 5)) for (let f = 0; f < 4; f++) light(S, F + 0.5 + f * 3.35, z, f % 2 ? 1.2 : 1.6, 2.3, { cols: 1, rows: 1, frame: blk, glass: gl, sill: false, seed: i }); if (i === 3) for (const z of [-l * 0.28, l * 0.28]) for (let f = 0; f < 4; f++) { S.box(1, F + 0.2 + f * 3.35, z, 2, 0.16, 3.6, blk); for (const e of [1, -1]) S.box(1, F + 0.8 + f * 3.35, z + e * 1.78, 2, 1.05, 0.05, blk, M.MESH); S.box(1.98, F + 0.8 + f * 3.35, z, 0.05, 1.05, 3.6, blk, M.MESH); } return; }
     // Shops: glass from pier to pier. Over them the cut balconies, dark inside, with rails of glass; slots between.
-    const n = Math.round(l / 6.5); bays(S, l, n, [{ y: 0.35, w: l / n - 0.8, h: 3.4, cols: 4, rows: 1, frame: blk, glass: 0x4c5a5e, lit: 0.8, sill: false }]);
+    const n = Math.round(l / 6.5); bays(S, l, n, [{ y: 0.35, w: l / n - 0.8, h: 3.4, cols: 4, rows: 1, frame: blk, glass: 0x4c5a5e, lit: 0.8, sill: false }]); stock(p, l, n, 0.35, l / n - 0.8, 3.4, i ? ['cafe', 'cafe', 'cafe', 'office'] : ['office', 'office', 'rent']);
     for (const t0 of [3.2, 31]) for (let f = 0; f < 4; f++) { const w = t0 < 5 ? 7 : 8.6, v = F + 0.3 + f * 3.35, z = Z(t0 + w / 2); face(S, 0.03, z - w / 2, z + w / 2, v, v + 2.85, 0x2b2624); light(S, v + 0.05, z, w * 0.7, 2.5, { cols: 4, rows: 1, frame: blk, glass: gl, sill: false, x: 0.02, lit: 0.6, seed: f + t0 }); face(S, 0.11, z - w / 2, z + w / 2, v, v + 1.05, 0x6f8f9c, M.GLASS); S.box(0.1, v + 1.07, z, 0.08, 0.07, w, blk, 0, 'k'); }
     row(12.6, 2.4); row(17.6, 0.8); row(20.4, 0.8, 1); row(24.6, 0.8); row(26.6, 0.8, 0, 3); row(29, 1.6); row(42.2, 0.7); row(45.4, 1.7); if (l > 56) { row(50, 0.8); row(54, 1.8); row(58.4, 0.8); }
     for (const t of [1.6, 15.2, 27.8]) { const z = Z(t); for (let v = F + 0.4; v < H - 1.6; v += 0.34) for (let j = 0; j < 4; j++) face(S, 0.02, z - 0.72 + j * 0.4 + (Math.round(v * 3) % 2) * 0.12, z - 0.56 + j * 0.4 + (Math.round(v * 3) % 2) * 0.12, v, v + 0.1, 0x4d2a21); } // brick laid with holes
@@ -144,9 +145,9 @@ export function family(k: Kit) {
 
 /** The corner of Lincoln and Fullerton west of The Porter, 2400 N Lincoln, seen in the same picture: two storeys of brown brick, a dark cornice, and on its roof at the point a small brick house of its own. */
 export function point(k: Kit) {
-  const br = 0x6d5241, y = k.ground(78, -615), H = 8, { p } = body(k, { ring: [[16.51, -638.96], [17.24, -614.27], [74.09, -615.49], [75.33, -617.93], [33.58, -657.12]], y, h: H, wall: br, parapet: 0.6, coping: 0xa08a6a }, (S, l, i) => {
+  const br = 0x6d5241, y = k.ground(78, -615), H = 8, { p } = body(k, { ring: [[16.51, -638.96], [17.24, -614.27], [74.09, -615.49], [75.33, -617.93], [33.58, -657.12]], y, h: H, wall: br, parapet: 0.6, coping: 0xa08a6a }, (S, l, i, q) => {
     brick(S, l, H, br); course(S, H - 0.55, l, 0.45, 0x2f3a36, 0.35); course(S, 3.9, l, 0.24, LIMB, 0.08); if (l < 4) { light(S, 0.1, 0, 1.6, 3, { cols: 1, rows: 1, frame: blk, glass: 0x4c4a42, lit: 1, sill: false }); light(S, 4.7, 0, 1.4, 1.8, { trim: LIMB, head: 0.4 }); return; }
-    bays(S, l, Math.round(l / 5.4), [{ y: 0.6, w: 4.2, h: 2.8, cols: 3, rows: 1, lit: 0.9, frame: blk, glass: 0x4c5a5a, trim: LIMB }, { y: 4.7, w: 1.25, h: 1.8, at: [-1.2, 1.2], frame: blk, glass: 0x5a6266, trim: LIMB, head: 0.4 }], { seed: i });
+    bays(S, l, Math.round(l / 5.4), [{ y: 0.6, w: 4.2, h: 2.8, cols: 3, rows: 1, lit: 0.9, frame: blk, glass: 0x4c5a5a, trim: LIMB }, { y: 4.7, w: 1.25, h: 1.8, at: [-1.2, 1.2], frame: blk, glass: 0x5a6266, trim: LIMB, head: 0.4 }], { seed: i }); stock(q, l, Math.round(l / 5.4), 0.6, 4.2, 2.8, i === 3 ? ['cafe', 'cafe', 'shelves'] : ['cafe', 'cafe', 'office']); if (i === 3) for (const [j, t] of ['BURRITOS', 'FRIED CHICKEN'].entries()) sign(q, t, 0.13, 3.68, spots(l, Math.round(l / 5.4))[j ? 3 : 0], 4, 0.42, '#efe9da', 0x2b2f31);
   });
   const [u, , v] = p.frame().local(70.9, 0, -617.9), D = p.draw; p.box(u, H + 1.1, v, 3.6, 3.4, 3.4, 0x7d4f3f, B, 'b'); D.box(u, H + 2.8, v, 4.2, 0.4, 4, 0x2f3a36); D.box(u, H + 3.1, v, 3.8, 0.3, 3.6, 0xa08a6a, CUT);
 }

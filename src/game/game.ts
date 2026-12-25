@@ -54,6 +54,7 @@ import { Passing } from './passing';
 import { controls } from './pilot';
 import { Paper } from './news';
 import { earned, pick, WALKS } from './looks';
+import { railing, underfoot, type Rail } from './underfoot';
 import { KEYS, Progress } from './progress';
 import { Quests } from './quests';
 import { EYES } from './ride/craft';
@@ -258,6 +259,8 @@ export class Game {
     this.avatar = new Avatar(store.data.look);
     this.avatar.terrain = (x, z) => { const P = this.player; return Math.abs(x - P.x) + Math.abs(z - P.z) < 5 ? world.footing(x, z, P.y + 0.6, P) : null; };
     People.ground = (x, z, most, from) => world.footing(x, z, most, from);
+    People.weather = (x, y, z, yaw, f) => underfoot(this, x, y, z, yaw, f);
+    People.rail = (x, y, z, yaw, slope) => railing(this, x, y, z, yaw, slope);
     People.onstep = (x, z, y, k) => { if (Math.abs(y - this.player.y) < 3) { const n = audio.near(x, z, 9); if (n > 0.05) this.garage.tread.hear(x, z, y + 0.4, 0.4 * n * (0.6 + k)); } };
     this.avatar.onstroke = (x, z) => { const y = this.player.y + WATER; this.fx.burst(x, y, z, 4, 0.7, { life: 0.45, size: 0.05, color: 0xe6f4f8, alpha: 0.6, fall: 9, up: 1.5 }); this.fx.foam.add(x, y + 0.01, z, 0.14, 0.9, 0.35, 0.5); audio.play('step-water', 0.3); };
     this.avatar.onstep = (f, k, x, z) => this.garage.tread.step(f, k, x, z, this.player.y + 0.6, this.avatar.root.rotation.y - Math.PI / 2);
@@ -577,6 +580,7 @@ export class Game {
     }
     audio.listen(P.x, P.z);
     this.ambience.update(world);
+    People.look(this.stage.camera.quaternion);
     this.sites.update(world, P.x, P.z, dt);
     this.others(world, dt);
     this.explore.update(dt, P.x, P.y, P.z, Math.hypot(P.vx, P.vz), this.tutorial.early);
@@ -589,7 +593,7 @@ export class Game {
     for (const f of this.posed) try { f(dt); } catch (e) { console.error(e); }
     this.view(dt, zoom);
     this.shelter(dt);
-    { const h = this.stage.renderer.domElement.height, v = G.riding ? G.current : null; if (v?.flight) G.pilot.effects(dt, v, this.stage.camera.position); G.pilot.always(world, h, this.stage.conditions.wind); this.breakers.update(world, this.world, this.fx, this.stage.camera.position, this.stage.conditions.wind, this.stage.conditions.waves, U.uIce.value); { const P = this.player, q = this.stage.conditions; if ((U.uIce.value > 0.35 || q.snowCover > 0.2) && !this.first && !this.act && !G.riding && P.grounded && !P.swimming && !this.stage.air.sheltered) this.breath.update(world, this.fx, P, Math.hypot(P.vx, P.vz)); this.sole.visible = this.avatar.root.visible && !this.act && !G.riding && P.grounded && !P.swimming; this.sole.position.set(P.x, P.y, P.z); } this.fx.update(world, h); } this.garage.tread.update(dt);
+    { const h = this.stage.renderer.domElement.height, v = G.riding ? G.current : null; if (v?.flight) G.pilot.effects(dt, v, this.stage.camera.position); G.pilot.always(world, h, this.stage.conditions.wind); this.breakers.update(world, this.world, this.fx, this.stage.camera.position, this.stage.conditions.wind, this.stage.conditions.waves, U.uIce.value); { const P = this.player, q = this.stage.conditions; if ((U.uIce.value > 0.35 || q.snowCover > 0.2) && !this.first && !this.act && !G.riding && P.grounded && !P.swimming && !this.stage.air.sheltered) this.breath.update(world, this.fx, P, Math.hypot(P.vx, P.vz)); this.sole.visible = this.avatar.root.visible && !this.act && !G.riding && P.grounded && !P.swimming; this.shade(); } this.fx.update(world, h); } this.garage.tread.update(dt);
     this.status();
     this.guide();
   }
@@ -829,6 +833,7 @@ export class Game {
     const gait = pack && !v!.grounded ? 'fly' : P.swimming ? 'swim' : P.grounded ? 'stand' : 'air';
     // Through one's own eyes: the neck stays behind the camera, however the body leans, and the eyes at their height.
     this.own = this.first && this.studio === null && gait !== 'swim';
+    A.mover.idles = !this.own; // nobody wipes their brow in front of their own eyes
     if (this.own) {
       const n = A.joint('neck', this.neck), k = 1 - Math.exp(-(gait === 'fly' ? 12 : gait === 'air' ? 9 : 2.5) * dt);
       this.back += (n[0] * OWN + 0.13 - this.back) * k; this.lift += ((gait === 'fly' ? EYE - 0.19 - n[1] * OWN : 0) - this.lift) * k;
@@ -842,8 +847,18 @@ export class Game {
     if (m && !m.over) { A.update(dt, 'ride', 0, m.m ? { motion: { motion: m.m.motion, t: m.t + (m.m.from ?? 0) } } : { pose: m.e.pose!(m.t) }); m.gear?.update(m.t, dt); return; }
     // The head turns to where the player looks, as far as a neck goes. After a while without the mouse the figure looks around by itself.
     const side = Math.atan2(Math.sin(P.yaw - this.faceYaw), Math.cos(P.yaw - this.faceYaw)), eyes = this.first ? { look: Math.max(-0.7, Math.min(0.9, -P.pitch)), face: side } : this.still < 4 && Math.abs(side) < 1.3 ? { look: Math.max(-0.5, Math.min(0.5, -(P.pitch + 0.17) * 0.7)), face: side } : {};
+    if ((this.felt -= dt) < 0) { this.felt = 0.25; underfoot(this, P.x, P.y, P.z, this.faceYaw, A.mover.go.feel); this.rail = gait === 'stand' && sp > 0.3 && sp < 2.3 && !A.carrying && !this.first && !m ? railing(this, P.x, P.y, P.z, this.faceYaw, A.mover.slope) : null; }
     A.update(dt, gait, sp, { vy: P.vy, high: gait === 'fly' ? P.y - this.world.floor(P.x, P.z, P.y).y : undefined, over: m?.over ?? null, style: this.gaitNow.id, beat: this.beat, ...eyes });
+    const h = this.rail; if (h) { const k = A.mover.slope; A.adjust((p) => { p.hands[h.hand] = [0.2, 1.04 + 0.2 * k, 0.95 * h.out]; p.bar![h.hand] = [1, k, 0]; }); } // a player who walks holds on to it, too
     m?.gear?.update(m.t, dt);
+  }
+  private felt = 0; private rail: Rail | null = null;
+  /** Put the soft dark where the figure touches the ground: along a slope, and on stairs under the foot that carries. A level patch would stick in the step ahead and hang in the air behind the heels, as if somebody floated up. */
+  private shade() {
+    const P = this.player, M = this.avatar.mover, k = M.slope, o = this.sole; o.rotation.set(0, 0, 0); o.scale.set(1, 1, 1); o.position.set(P.x, P.y, P.z);
+    if (Math.abs(k) < 0.04) return;
+    const F = M.foothold, W = this.world;
+    if (W.onSteps(P.x, P.z, P.y + 0.3) || (F && W.onSteps(F.X, F.Z, F.Y + 0.3))) { if (F) { o.position.set(F.X, F.Y - 0.012, F.Z); o.rotation.set(0, F.yaw, 0); o.scale.set(0.52, 1, 0.36); } else o.visible = false; } else o.rotation.set(Math.atan(k), this.faceYaw, 0, 'YXZ');
   }
   /** Walk on the spot in front of the mirror: the ground runs away under the feet. */
   private pacing = 0; private belt = { x: 0, y: 0, z: 0, a: 0 };

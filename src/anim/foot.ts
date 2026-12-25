@@ -2,16 +2,17 @@
 import { ARM, LEG } from './rig';
 import { fromAxes, type Nums } from './quat';
 
-const { sin, cos, sqrt, tanh, max, min } = Math;
+const { sin, cos, sqrt, exp, max, min } = Math;
 /** Points of the sole from the ankle of a level foot, along the foot: back of the heel, ball, tip of the toes. */
 export const HEEL = -0.062, BALL = 0.115, TIP = 0.185;
 const BEND = (38 * Math.PI) / 180, A = LEG.ankle, THICK = 0.03;
 
 /** How far the toes bend when the heel is up by `pitch` (toes up is positive) and they stay on the ground. */
-export const toes = (pitch: number) => { const h = max(0, -pitch); return h < BEND * 0.7 ? h : BEND * 0.7 + BEND * 0.6 * tanh((h - BEND * 0.7) / (BEND * 0.6)); };
+export const toes = (pitch: number) => { const h = max(0, -pitch); return h < BEND * 0.7 ? h : BEND * 0.7 + BEND * 0.6 * (1 - 2 / (exp((2 * (h - BEND * 0.7)) / (BEND * 0.6)) + 1)); /* tanh */ };
 
 /** Where the ankle of a rolling foot is, from where it is when the foot lies level at the same place: out[0] along the foot, out[1] up. */
 export function roll(pitch: number, out: Nums) {
+  if (pitch === 0) { out[0] = out[1] = 0; return; }
   const s = sin(pitch), c = cos(pitch);
   if (pitch > 0) { out[0] = HEEL - (c * HEEL + s * A); out[1] = -A - (s * HEEL - c * A); return; }
   const l = pitch + toes(pitch), L = TIP - BALL, x = TIP - cos(l) * L - sin(l) * THICK, y = -A - sin(l) * L + cos(l) * THICK, by = -A + THICK;

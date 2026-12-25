@@ -67,7 +67,7 @@ export class Show {
     const act = show(g, {
       x, y, z, yaw, h: 0.45, title: 'Dryer No. 7', leave: 'Leave', length: T0 + LENGTH + 3.6,
       pose: (t) => { const p = seated(0.45, -0.3 * k(t)); p.look = 0.12 - 0.1 * k(t); return p; },
-      update: (dt, t) => { this.sat = t; this.beat += dt * PER; const n = this.turns!; if (n >= TURNS && this.after === null) this.end(); if (n > -0.1) this.score.play(Math.min(n, TURNS + 1)); if (n < 0) this.hands?.film.warm(); },
+      update: (dt, t) => { this.sat = t; g.ambience.hush = k(t); this.beat += dt * PER; const n = this.turns!; if (n >= TURNS && this.after === null) this.end(); if (n > -0.1) this.score.play(Math.min(n, TURNS + 1)); if (n < 0) this.hands?.film.warm(); },
       view: (_dt, cam, t) => {
         const e = k(t);
         if (!g.first) { // from behind the chairs, all ten of them in the picture
@@ -79,7 +79,7 @@ export class Show {
         lean(g, cam, this.at, SEEN * 2.06, SEEN * 2.06, ease(t, 1.2, 4.2) * (1 - ease(t, T0 + LENGTH + 0.4, T0 + LENGTH + 1.6)));
         return true;
       },
-      done: () => { this.sat = null; this.from = null; this.fallen = Math.floor(this.beat * 2 + 0.24); this.loud = 0; if (this.waiting && this.after === null) this.after = 0; }, // left in the middle of a second time: the pair is still in there
+      done: () => { g.ambience.hush = 0; this.sat = null; this.from = null; this.fallen = Math.floor(this.beat * 2 + 0.24); this.loud = 0; if (this.waiting && this.after === null) this.after = 0; }, // left in the middle of a second time: the pair is still in there
     });
     act.game = 'dryer'; // as with a small game: news waits, and a phone has its screen for the picture
     this.loud = 1; P.pitch = up;

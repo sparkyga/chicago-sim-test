@@ -287,7 +287,18 @@ void facade(inout vec3 col, inout vec3 glow, vec3 N, vec3 V, vec4 inf, vec4 lk, 
   if (tall_) fh = max(4.0, H - b0 - topH);
   float n = max(1.0, floor((L - 0.35) / sp)), cw = L / n;
   ww = min(ww, cw - (tower ? 0.12 : 0.36));
-  float iu = floor(u / cw), fu = u - (iu + 0.5) * cw;
+  float iu = floor(u / cw), fu = u - (iu + 0.5) * cw, away = 0.0;
+  bool big = st > 3.5 && st < 4.5 && L > 3.0 || st > 8.5 && st < 12.5, gate = ent && kind == 2 && !shop && ground && L > 1.9 && st > 0.5 && st < 13.5 && !hall && !engines;
+  if (gate && !big && !bay && !tower && n < 2.5 && floor((v - base) / fh) * fh < 2.4) { // beside the door of a narrow front, where every window would be too close to it: one moves aside and is as wide as fits
+    float dx = lk.w / 255.0 * L, r = ww * 0.5 + 0.95;
+    if (abs(0.5 * cw - dx) < r && (n < 1.5 || abs(1.5 * cw - dx) < r)) {
+      float s = dx > L * 0.5 ? -1.0 : 1.0, room = (s > 0.0 ? L - dx : dx) - 1.25;
+      if (room > 0.7) {
+        ww = min(ww, room); if (ww < 1.2) { m2 = 1.0; if (win == 1 || win == 2 || win == 5) win = 0; } else if (win == 2 && ww < 2.1) { win = 1; m2 = 2.0; }
+        float to = dx + s * (0.96 + room * 0.5); iu = 0.0; fu = u - to; away = to - 0.5 * cw;
+      }
+    }
+  }
   if (n > 3.5 && kind == 2 && (st > 1.5 && st < 6.5 && win < 4 || st > 9.5 && st < 10.5) && mod(min(iu, n - 1.0 - iu), 2.0) > 0.5 && fract(sd * 0.31) < 0.62) { ww *= win == 1 || win == 2 ? 0.5 : 0.62; m2 = 1.0; if (win == 2) win = 0; } // kitchens and baths have narrow ones
   if (side && st > 0.5 && st < 6.5 && !bay && n > 1.5) { float r = h21(vec2(iu * 1.7 + 3.0, sd + floor(L))); if (r < 0.27) { ww *= 0.62; s0 += 0.5; m2 = 1.0; } else if (r > 0.87) skip = 1.0; } // backs and sides: baths and stairs lie over each other, with narrow windows or none
   float iv = floor((v - base) / fh), fv = v - base - iv * fh;
@@ -301,21 +312,20 @@ void facade(inout vec3 col, inout vec3 glow, vec3 N, vec3 V, vec4 inf, vec4 lk, 
   if (loggia) { a = cw * 0.5 - 0.12; lo = 0.06; hi = fh - 0.30; dep = 1.15; }
   #endif
   vec2 id = vec2(iu * 13.7 + sd * 1.7, iv * 31.3 + floor(L * 3.0) * 1.9);
-  bool door = ent && kind == 2 && !shop && ground && L > 1.9 && st > 0.5 && st < 13.5 && !hall && !engines;
+  bool door = gate;
   float du = u - lk.w / 255.0 * L;
   #ifdef BIG
   bool dock = !(door && abs((iu + 0.5) * cw - (u - du)) < 3.2) && st > 6.5 && st < 7.5 && !shopH && !hall && kind != 0 && ground && iv < 0.5 && H > 4.6 && cw > 3.4 && h21(id + 40.0) < (side ? 0.5 : 0.24);
   if (dock || engines && v < 4.6) on = 0.0;
   #endif
-  bool big = st > 3.5 && st < 4.5 && L > 3.0 || st > 8.5 && st < 12.5;
-  if (door && (iv + 1.0) * fh < (big ? 3.6 : 2.4) + fh) { float w = abs((iu + 0.5) * cw - (u - du)); if (w < a + (big ? 1.5 : 0.95)) on = 0.0; }
+  if (door && (iv + 1.0) * fh < (big ? 3.6 : 2.4) + fh) { float w = abs((iu + 0.5) * cw + away - (u - du)); if (w < a + (big ? 1.5 : 0.95)) on = 0.0; }
   // ---- what the wall is made of ----
   // Brick and cut stone take long to draw. So each of them is drawn once, and before that it is settled where: colour and roughness, how much, and the measure of the stone.
   vec4 B = vec4(col, raw ? 0.0 : side && st < 5.5 ? 1.0 : 0.15), S = vec4(col, (mark & 32) != 0 && !raw ? 0.6 : 0.0);
   float bk = masonry && !(st > 2.5 && st < 3.5 && (face || raw)) ? 1.0 : 0.0, sk = st > 2.5 && st < 3.5 && (face || raw) ? 1.0 : 0.0; vec2 sq = vec2(u, v);
   bool panel = st > 5.5 && st < 6.5 && head == 5 && !side && !bay;
   if (!raw && !side && ground && !shop && b0 > 0.5 && (mark & 32) != 0 && st > 1.5) { float k = upto(v, b0 - 0.05, g); S = face ? mix(S, vec4(col * 0.93, 1.0), k) : vec4(trim * 0.92, 1.0); sk = max(sk, k); } // a rough base
-  if (panel) { float m = max(1.0, floor((L - 0.35) / 3.3)); if (m > 5.5 && mod(floor(floor(u / (L / m)) / 3.0), 2.0) > 0.5) { B = vec4(fract(sd * 0.41) < 0.5 ? vec3(0.17, 0.075, 0.05) : vec3(0.33, 0.30, 0.25), 0.1); bk = 0.95; } } // long new fronts change their colour every few windows
+  if (panel) { float m = max(1.0, floor((L - 0.35) / 3.3)); if (m > 5.5 && (mark & 64) == 0 && mod(floor(floor(u / (L / m)) / 3.0), 2.0) > 0.5) { B = vec4(fract(sd * 0.41) < 0.5 ? vec3(0.17, 0.075, 0.05) : vec3(0.33, 0.30, 0.25), 0.1); bk = 0.95; } } // long new fronts change their colour every few windows, but not one that a page has seen
   #ifdef BIG
   float y1 = base + (lvw > 9.5 ? 3.0 : lvw > 5.5 ? 2.0 : 1.0) * fh; // a tower of the twenties stands on a stone base
   if (st > 9.5 && st < 10.5 && ground) { S = vec4(trim, 0.35); sk = upto(v, y1, g); }
@@ -418,7 +428,7 @@ void facade(inout vec3 col, inout vec3 glow, vec3 N, vec3 V, vec4 inf, vec4 lk, 
   else if (hall) { float w = st < 8.5 ? min(L - 0.8, 9.0) : min(L - 0.9, 5.4); line = lk.w; ls = vec2(w, st < 8.5 ? min(w * 0.125, H - 3.7) : w * 0.125); lp.y -= st < 8.5 ? 0.5 * (H + 2.8) : 3.95; }
   else if (engines) { line = 92.0; ls = min(L * 0.7, 6.0) * vec2(1.0, 0.125); lp.y -= 4.75; }
   else if (named) { line = 80.0 + mod(sd, 8.0); ls = min(L * 0.62, 13.0) * vec2(1.0, 0.125); lp.y -= lvw > 1.5 ? base + fh - 0.04 : H - 0.62; }
-  else if (old_ad) { float w = min(L * 0.6, 11.0), h = w * 0.19; lp.y -= H - 1.0 - h * 2.2; if (lp.y > 0.8 * h) { line = 60.0 + mod(sd, 4.0); lp.y -= 1.4 * h; ls = vec2(w, 1.1 * h); } else { line = 56.0 + mod(floor(sd / 4.0), 4.0); lp.y -= 0.325 * h; ls = vec2(0.8 * w, 0.75 * h); } }
+  else if (old_ad) { float w = min(L * 0.6, 11.0), h = w * 0.19; lp.y -= H - 1.0 - h * 2.2; if (lp.y > 0.8 * h) { line = 60.0 + mod(sd, 4.0); lp.y -= 1.4 * h; ls = vec2(w, 1.1 * h); } else { line = 96.0 + mod(floor(sd / 4.0), 4.0); lp.y -= 0.325 * h; ls = vec2(0.8 * w, 0.75 * h); } }
   if (line > -0.5) ink = letters(line, lp / ls + 0.5, vec2(e, g) / ls);
   vec3 lead = tall_ && box > 0.0 ? stained(vec2(fu, fv) - eye * dep, px, sd) : vec3(0.0); // coloured glass
   #endif

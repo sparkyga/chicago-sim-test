@@ -91,10 +91,23 @@ export const HOLDS = new Map<Motion, Prop>();
 const TALKS: readonly (readonly string[])[] = [
   ['And then it stood there, this big, right in the middle of the street.', 'No.', 'I’m telling you. Nobody moved. Not one car.', 'How long, do you think?', 'Two trains, maybe three.', 'You always see things like that. I never do.'],
   ['We could walk down there, along the water, and then across.', 'It’s a long way.', 'It’s not. Ten minutes, and there’s coffee at the corner.', 'You said that the last time.', 'The last time it was closed.'],
+  ['Is that a new sign up there?', 'It was always there. You never look up.', 'I look up all the time.', 'Then what is on the roof behind it?', 'No idea. A water tank?'],
+  ['I only wanted to buy milk.', 'And?', 'And now I have a chair, two lamps, and no milk.', 'How big is the chair?', 'Too big. It’s still in the hallway.'],
+  ['You take the brown line, and then the bus.', 'Which one?', 'The one that comes first. They both go there.', 'And if none comes?', 'Then we walk, and it comes from behind.'],
+  ['My neighbor grows tomatoes on the back stairs.', 'How many?', 'All of them. Nobody gets past without one.', 'Do you want to swap neighbors?'],
   ['She keeps all of them. Every single one, in a box, by year.', 'What for?', 'Who knows. I asked, and she looked at me like you do now.', 'I would keep one or two, the small ones.', 'That’s how it begins.'],
 ];
 /** One sentence while walking along, with one hand or two: number `n` of a few dozen. */
 export function remark(n: number): { motion: Motion; length: number } { const all = TALKS.flat(), s = speech(all[n % all.length], n % 3 ? 'right' : 'left'); return { motion: s.motion!, length: s.length }; }
+/** How many different conversations there are for `chatting`. */
+export const CHATS = TALKS.length;
+const lines = new Map<number, Speech>();
+/** The same for two who walk side by side: only the arm that is free, and `nod` for the head. `arm` is 0 for the right one. */
+export function aside(n: number, arm: 0 | 1): Speech {
+  const all = TALKS.flat(), k = (n % all.length) * 2 + arm; let s = lines.get(k);
+  if (!s) { const o = speech(all[n % all.length], arm ? 'left' : 'right'), m = o.motion; lines.set(k, (s = m ? { ...o, nod: o.nod, motion: { length: m.length, loop: false, grips: m.grips, points: m.points, arms: arm ? [0, 1] : [1, 0], sample: (t, b) => m.sample(t, b) } } : o)); }
+  return s;
+}
 interface Turn { who: 0 | 1; at: number; s: Speech }
 const scripts = new Map<number, { turns: Turn[]; long: number }>();
 function script(n: number) {

@@ -157,7 +157,7 @@ test('the survey of the ground for routes fits the map', () => {
   let stand = 0, shut = 0;
   for (const v of ways) if (v & 1) { stand++; if (v & 0xf0) shut++; }
   assert.ok(stand > ways.length * 0.3 && stand < ways.length * 0.8, `${stand} squares to stand on`);
-  assert.ok(shut > 5000 && shut < stand * 0.1, `${shut} squares beside a fence or a wall`);
+  assert.ok(shut > 5000 && shut < stand * 0.15 /* 9.7 % before the 188 km of fences and walls came in, 14.0 % with them */, `${shut} squares beside a fence or a wall`);
   assert.ok(!(at(2600, -500) & 1) && at(2067, 655) & 1 && at(-459, -3018) & 1, 'the lake, the path at the beach, a corner by the ballpark');
 });
 
@@ -203,6 +203,22 @@ test('gardens lie on the map, each with an outline', () => {
     let area = 0; for (let c = a.go[i], q = a.go[i + 1] - 1; c < a.go[i + 1]; q = c++) area += (a.gxy[q * 2] * a.gxy[c * 2 + 1] - a.gxy[c * 2] * a.gxy[q * 2 + 1]) / 128; assert.ok(Math.abs(area) < 40000, `garden ${i} has ${Math.abs(area).toFixed(0)} square metres`);
   }
   assert.equal(a.ho[a.ho.length - 1] * 2, a.hxy.length); assert.equal(a.sk.length * 2, a.sxy.length);
+});
+
+test('fences lie on the map, not too long, and leave streets and paths free', () => {
+  const { a, m } = read('fences.bin'), n = a.fk.length, { a: o } = read('overview.bin'), { w, res } = man.overview, x1 = man.x0 + man.nx * man.chunk, z1 = man.z0 + man.nz * man.chunk; let on = 0, all = 0;
+  assert.equal(m.x0, man.x0); assert.equal(m.z0, man.z0);
+  assert.ok(n > 2500 && a.fh.length === n && a.ft.length === n && a.fo.length === n + 1 && a.fo[n] * 2 === a.fxy.length, `${n} fences`);
+  for (let i = 0; i < n; i++) {
+    assert.ok(a.fk[i] <= 12 && a.fh[i] >= 3 && a.fh[i] <= 36 && a.fo[i + 1] - a.fo[i] >= 2, `fence ${i}`); let long = 0;
+    for (let c = a.fo[i]; c < a.fo[i + 1]; c++) {
+      const x = a.fxy[c * 2] / 8, z = a.fxy[c * 2 + 1] / 8; assert.ok(x > man.x0 && x < x1 && z > man.z0 && z < z1, `fence ${i} at ${x}, ${z}`); if (c + 1 === a.fo[i + 1]) break;
+      const X = a.fxy[c * 2 + 2] / 8, Z = a.fxy[c * 2 + 3] / 8, l = Math.hypot(X - x, Z - z); long += l;
+      for (let t = 0.5; t < l; t++) { all++; const k = o.cls[Math.floor((z + ((Z - z) * t) / l - man.z0) / res) * w + Math.floor((x + ((X - x) * t) / l - man.x0) / res)]; if (k === 1 || k === 2) on++; } // two metres to a square: a fence at the curb is in the street now and then
+    }
+    assert.ok(long < 2500, `fence ${i} is ${long.toFixed(0)} m long`);
+  }
+  assert.ok(on / all < 0.02, `${on} of ${all} metres stand in a street`);
 });
 
 // ------------------------------------------------------------- the city around the map

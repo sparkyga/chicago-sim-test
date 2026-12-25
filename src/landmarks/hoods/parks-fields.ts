@@ -13,12 +13,12 @@ const POST = 0x4d5a55, STEEL = 0xaeb4b2, WHITE = 0xf3f1ea, CHALK = 0xece6da;
 export const DIAMONDS: { at: XZ; turn: number; back: number; sand?: XZ[] }[] = [
   { at: [526.3, -3548.3], turn: 119, back: 6.5 }, { at: [655.4, -3585.8], turn: 209.5, back: 5.5 }, { at: [691, -3451.5], turn: 301, back: 5.5 },
   { at: [1688.7, 551], turn: 129.6, back: 6.5 }, { at: [1807.3, 762], turn: 326.5, back: 6.5 },
-  { at: [1813.5, 561.5], turn: 214, back: 6, sand: [[1780, 552], [1825, 550], [1826, 594], [1780, 594]] }, { at: [1828, 668], turn: 315.5, back: 6, sand: [[1794, 638], [1838, 638], [1838, 678], [1794, 678]] },
+  { at: [1814.2, 561.1], turn: 218, back: 4.4, sand: [[1780, 552], [1825, 550], [1826, 594], [1780, 594]] }, { at: [1826.6, 669.6], turn: 312, back: 4.6, sand: [[1794, 638], [1838, 638], [1838, 678], [1794, 678]] },
 ];
 
 /** Tall panels of wire in three sides behind the plate, the outer ones lower, with a hood that leans in; benches along the lines, chalk and bags. */
-const diamond = (i: number) => (k: Kit) => {
-  k.cast = 60; const { at: [x, z], turn, back } = DIAMONDS[i], up = DIAMONDS[i].sand ? 0 : 0.11, p = k.at(x, z, PI / 2 - turn * D2), D = p.draw, T = p.thin, B = 18.29, h = B * SQRT1_2, w = (f: number, r: number): XZ => { const [X, , Z] = p.world(f, 0, r); return [X, Z]; }, g = (f: number, r: number) => p.under(f, r);
+export const layDiamond = (q: { at: XZ; turn: number; back: number; sand?: XZ[]; up?: number }) => (k: Kit) => {
+  k.cast = 60; const { at: [x, z], turn, back } = q, up = q.up ?? (q.sand ? 0 : 0.02), p = k.at(x, z, PI / 2 - turn * D2), D = p.draw, T = p.thin, B = 18.29, h = B * SQRT1_2, w = (f: number, r: number): XZ => { const [X, , Z] = p.world(f, 0, r); return [X, Z]; }, g = (f: number, r: number) => p.under(f, r);
   // Chalk to where the grass begins, and the boxes of the batters.
   const line = (f0: number, r0: number, f1: number, r1: number) => { const l = hypot(f1 - f0, r1 - r0), n = Math.ceil(l / 6), u = (-(r1 - r0) / l) * 0.05, v = ((f1 - f0) / l) * 0.05; for (let j = 0; j < n; j++) { const a = j / n, b = (j + 1) / n, q = (t: number, s: number) => w(f0 + (f1 - f0) * t + u * s, r0 + (r1 - r0) * t + v * s); daub(k, [q(a, 1), q(b, 1), q(b, -1), q(a, -1)], CHALK, 0, 0.07 + up); } };
   for (const s of [1, -1]) { line(1.1, 1.1 * s, 25, 25 * s); line(-0.7, 0.4 * s, 1.4, 0.4 * s); line(-0.7, 1.5 * s, 1.4, 1.5 * s); line(-0.7, 0.4 * s, -0.7, 1.5 * s); line(1.4, 0.4 * s, 1.4, 1.5 * s); }
@@ -54,6 +54,8 @@ export function goal(p: Place, w = 7.32, h = 2.44) {
   const D = p.draw, T = p.thin, y = p.under(0, 0), s = w / 2; for (const u of [-s, s]) { D.cyl(0, u, y, y + h, 0.06, 0.06, 9, WHITE, M.GLOSS); D.beam([0, y + h, u], [-0.9, y + h, u], 0.05, WHITE); D.beam([-0.9, y + h, u], [-2, y + 0.04, u], 0.05, WHITE); D.beam([0, y + 0.04, u], [-2, y + 0.04, u], 0.05, WHITE); T.quad([0, y, u], [0, y + h, u], [-0.9, y + h, u], [-2, y, u], 0xdfe3e2, M.CHAINLINK); p.post(0, u, 0.09, y - 0.2, y + h); p.fence(0, u, -2, u, y - 0.2, y + 1.6); }
   D.beam([0, y + h, -s - 0.06], [0, y + h, s + 0.06], 0.12, WHITE, M.GLOSS); D.beam([-2, y + 0.04, -s], [-2, y + 0.04, s], 0.05, WHITE); T.quad([0, y + h, -s], [0, y + h, s], [-0.9, y + h, s], [-0.9, y + h, -s], 0xdfe3e2, M.CHAINLINK); T.quad([-0.9, y + h, -s], [-0.9, y + h, s], [-2, y, s], [-2, y, -s], 0xdfe3e2, M.CHAINLINK); p.fence(-2, -s, -2, s, y - 0.2, y + 1.4);
 }
+/** White lines on a pitch, through points of the world. */
+export function chalk(k: Kit, L: XZ[], closed = true, w = 0.1) { const p = k.at(L[0][0], L[0][1]), at = ([X, Z]: XZ) => { const [x, , z] = p.local(X, 0, Z); return [x, p.under(x, z), z]; }; for (let i = 0; i + (closed ? 0 : 1) < L.length; i++) { const a = L[i], b = L[(i + 1) % L.length], l = hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.ceil(l / 6)); for (let j = 0; j < n; j++) { const q = (t: number): XZ => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], u = at(q(j / n)), v = at(q((j + 1) / n)), nx = (-(b[1] - a[1]) / l) * w, nz = ((b[0] - a[0]) / l) * w; p.draw.quad([u[0] - nx, u[1] + 0.05, u[2] - nz], [v[0] - nx, v[1] + 0.05, v[2] - nz], [v[0] + nx, v[1] + 0.05, v[2] + nz], [u[0] + nx, u[1] + 0.05, u[2] + nz], 0xf2f1ea, M.CONCRETE, true); } } }
 /** Mast with a rack of floodlights looking along +x. */
 export function mast(p: Place, h: number, n = 4) {
   const D = p.draw, y = p.under(0, 0); D.tube([[0, y - 0.3, 0], [0, y + h, 0]], [0.18, 0.09], 9, 0x9aa19f, M.GLOSS, false); D.cyl(0, 0, y - 0.1, y + 0.4, 0.34, 0.32, 10, 0xb9b3a6, M.CONCRETE); p.post(0, 0, 0.3, y - 0.2, y + 4);
@@ -90,7 +92,7 @@ export function playingFields(g: Game) {
   for (const [i, q] of DIAMONDS.entries()) {
     const a = PI / 2 - q.turn * D2, f = (u: number, v: number): XZ => [q.at[0] + u * cos(a) + v * sin(a), q.at[1] - u * sin(a) + v * cos(a)];
     g.world.clearing([f(-9, -9), f(6, -14), f(38, -12), f(38, 12), f(6, 14), f(-9, 9)], { furniture: false, cars: false }); if (q.sand) repave(g, q.sand, { [C.SAND]: C.INFIELD }, true);
-    group(g, `diamond${i}`, q.at[0], q.at[1], 200, diamond(i));
+    group(g, `diamond${i}`, q.at[0], q.at[1], 200, layDiamond({ up: DIAMONDS[i].sand ? 0 : 0.11, ...DIAMONDS[i] }));
   }
   const S: [XZ, XZ][] = [[[1382, -1663], [1337, -1763.2]], [[1689.4, 444.7], [1773, 500.2]]];
   group(g, 'soccernorth', 1359, -1713, 220, (k) => { for (const [a, b] of [S[0], [S[0][1], S[0][0]]] as [XZ, XZ][]) { const t = toward(a, b); goal(k.at(a[0] + cos(t) * 11.1, a[1] - sin(t) * 11.1, t)); } for (const q of [[1327, -1707], [1333.8, -1692.4]] as XZ[]) stand(k.at(q[0] + 0.9, q[1] + 0.4, toward([1314.2, -1752.8], [1359.4, -1652.9]) - PI / 2), 6.5, 3); });

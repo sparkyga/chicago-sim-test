@@ -4,6 +4,8 @@ import { B, type V3 } from '../../anim/rig';
 import type { Avatar } from '../avatar';
 import type { Vehicle } from '../vehicles';
 import type { Craft, Frame } from './craft';
+import { Habit } from './habit';
+import { Sway } from './sway';
 import { clamp, lag, mix, soft, wrap } from './feel';
 import { between, type Plan, Standing } from './transit';
 
@@ -16,6 +18,7 @@ const HOP: Plan = { time: 0.42, beside: [0, 0, 0], hip: { a: 0, b: 1, via: [[-0.
 /** The player's figure on a vehicle: getting on, riding, getting off. The vehicle answers from the first moment, the figure catches up. */
 export class Rider {
   readonly s = new Sketch();
+  readonly habit = new Habit(); readonly sway = new Sway();
   /** What they ride, or have just left. */
   private on: Vehicle | null = null;
   private phase: 'foot' | 'run' | 'up' | 'ride' | 'down' = 'foot';
@@ -41,6 +44,7 @@ export class Rider {
     if (this.on !== v || this.phase === 'foot' || this.phase === 'down') { this.begin(v, c); if (first && this.climbing) this.settle(c); }
     c.inside = first; c.sit(v.feel, this.s, dt);
     if (this.phase === 'run') { if (this.running(dt, c)) return; }
+    if (this.phase === 'ride') { this.sway.add(dt, v.feel, this.s, c); this.habit.add(dt, v.feel, this.s, c); }
     if (this.phase === 'up') {
       this.u = min(1, this.u + dt / this.time);
       between(this.s, this.from, F, this.plan, this.side, this.u, this.floors(c));
@@ -57,14 +61,14 @@ export class Rider {
   /** From wherever the figure is now. */
   private begin(v: Vehicle, c: Craft) {
     const A = this.A, R = A.root, F = c.frame, was = this.on, near = R.visible && R.position.distanceTo(F.p) < 7 + (c.half?.[0] ?? 0) && this.phase !== 'ride';
-    this.on = v; this.left = 0; this.blend = 0.2;
+    this.on = v; this.left = 0; this.blend = 0.2; this.habit.stop(); this.sway.stop();
     if (!near && was !== v) { this.phase = 'ride'; this.blend = 0.001; return; } // from far away, or from one vehicle to the next
     const at = F.into(R.position.x, R.position.y, R.position.z, this.a), yaw = wrap(R.rotation.y - v.yaw - PI / 2);
     if (v.age < 0.2) { // it has just appeared: a hop, and one sits in it
       if (c.hop === null) { this.phase = 'ride'; this.blend = 0.001; return; }
       this.side = -1; this.plan = c.hop ?? HOP; this.time = this.plan.time; this.start(c); return;
     }
-    const swims = c.swim && at[1] + A.body.hips[1] < 0.5, P = (this.plan = (swims && c.swim) || c.plan || HOP), side = (this.side = P.only !== undefined ? (P.only ? -1 : 1) : at[2] > 0 ? 1 : -1), [bx, bz] = [P.beside[0], P.beside[1] * side], w = c.half;
+    const swims = c.swim && at[1] + A.body.hips[1] < 0.5, P = (this.plan = (swims && c.swim) || some(c) || HOP), side = (this.side = P.only !== undefined ? (P.only ? -1 : 1) : at[2] > 0 ? 1 : -1), [bx, bz] = [P.beside[0], P.beside[1] * side], w = c.half;
     // Round the corners of whatever is wide.
     this.way = [[at[0], at[2]]];
     if (w && abs(at[2]) < w[1] + 0.25 && abs(at[0]) > w[0] * 0.8) this.way.push([Math.sign(at[0]) * (w[0] + 0.35), side * (w[1] + 0.35)]); else if (w && at[2] * side < 0) this.way.push([(at[0] > 0 ? 1 : -1) * (w[0] + 0.45), at[2]], [(at[0] > 0 ? 1 : -1) * (w[0] + 0.45), side * (w[1] + 0.35)]);
@@ -118,7 +122,7 @@ export class Rider {
     if (this.phase !== 'down') {
       const F = c?.frame;
       if (!c || !F || first || this.phase === 'run') { this.slip(x, y, z, first ? 0.3 : 0.25); return false; }
-      const at = F.into(x, y, z, this.a), P = (this.plan = v.leaving ? DROP : (this.climbing && this.plan === c.swim ? c.swim : c.plan) || DROP), s = (this.side = at[2] > 0 ? 1 : -1), D = v.leaving || c.wet ? null : P.land ?? P.beside;
+      const at = F.into(x, y, z, this.a), P = (this.plan = v.leaving ? DROP : (this.climbing && this.plan === c.swim ? c.swim : this.climbing ? this.plan : some(c)) || DROP), s = (this.side = at[2] > 0 ? 1 : -1), D = v.leaving || c.wet ? null : P.land ?? P.beside;
       if (D ? hypot(at[0] - D[0], abs(at[2]) - D[1]) > 4 : hypot(at[0], at[2]) > 6) { this.slip(x, y, z, 0.25); return false; } // let out somewhere else
       this.phase = 'down'; this.u = this.climbing ? this.u : 1; this.time = P.time * (P.down ?? 0.85);
       const L = P.land ?? P.beside, [bx, bo, turn] = v.leaving || c.wet ? [at[0], abs(at[2]), 0] as const : L, low = this.floors(c), n = s > 0 ? 0 : 1;
@@ -145,6 +149,8 @@ export class Rider {
   /** How far the figure is still away from the player, added to its place. */
   late(dt: number, o: THREE.Vector3) { if (this.left <= 0) return false; this.left = max(0, this.left - dt); const k = this.left / this.span, e = k * k * (3 - 2 * k); o.addScaledVector(this.behind, e); return true; }
 }
+/** One of the ways to get on or off. */
+const some = (c: Craft) => { const n = c.also?.length ?? 0, i = Math.floor(Math.random() * (n + 1)); return i < n ? c.also![i] : c.plan; };
 const POINT = new THREE.Vector3(), FEET = new THREE.Vector3(), AHEAD = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0), TURN = new THREE.Quaternion(), KEEP = new Sketch();
 /** Down to the ground on the shortest way, from something that disappears. */
 const DROP: Plan = { ...HOP, time: 0.4, down: 1, hip: { a: 0, b: 1, via: [[-0.02, 1.1, 0.35]] }, near: { a: 0.05, b: 0.9 }, far: { a: 0.1, b: 1, via: [[-0.1, 0.55, 0.1]] }, hold: { a: 0.3, b: 1 }, reach: { a: 0.3, b: 1 } };

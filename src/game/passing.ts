@@ -1,4 +1,5 @@
 import type { Motion } from '../anim/clips';
+import { weather } from '../anim/fidgets';
 import { FLINCH } from '../anim/habits';
 import type { Person } from '../render/people';
 import type { Game } from './game';
@@ -18,6 +19,8 @@ export class Passing {
   private eye = { x: 0, y: 0, z: 0 };
 
   constructor(private g: Game) {
+    // What people do while they stand goes by the sky, if there is one over them.
+    let sky = 0; g.each.push((dt) => { if ((sky -= dt) > 0) return; sky = 1; const C = g.stage.conditions, P = g.player, open = g.world.ceiling(P.x, P.z, P.y + 1.8) === Infinity; weather(open && C.rain > 0.2 ? 'rain' : open && (C.snow > 0.1 || C.snowCover > 0.3) ? 'cold' : ''); });
     g.each.push((dt) => { this.now += dt; for (const [p, s] of this.seen) if (this.now - s.at > 0.5) this.seen.delete(p); });
     g.onEmote.push((id) => { if (id === 'wave') this.wave(); });
   }

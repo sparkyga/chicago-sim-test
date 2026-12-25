@@ -1,5 +1,6 @@
 import { M } from '../../game/art';
 import type { Shape } from '../../world/build/shape';
+import { dial } from '../exteriors/clock';
 import { each, glaze, mine } from '../exteriors/facade';
 import type { Kit } from '../exteriors/kit';
 import { flat, type XZ } from '../exteriors/roofs';
@@ -51,7 +52,6 @@ function cut(S: Shape, l: number, F0: number, fh: number, floors: number, top: n
 type Row = { ring: XZ[]; y: number; /** Corner of the outline with the bay, and its colour. */ bays: [number, number][] };
 const BLUE = 0x6fa3c9, PLUM = 0x4a3a68, COBALT = 0x35539c;
 export const ROWS: Row[] = [
-  { y: 5.05, ring: [[582.1, 1903.1], [582.3, 1913.5], [608.8, 1912.9], [608.5, 1901.6]], bays: [[1, BLUE]] },
   { y: 5.05, ring: [[604.5, 1938.4], [604.6, 1947.8], [630, 1947], [630, 1952.2], [638, 1952.5], [637.5, 1937.9]], bays: [[5, PLUM]] },
   { y: 4.95, ring: [[617.2, 2034.5], [617.6, 2043.5], [640.5, 2042.7], [638.9, 1964.1], [629.9, 1964.2], [632, 2034.1]], bays: [[2, BLUE], [3, COBALT]] },
   { y: 5, ring: [[660, 1875.1], [660.5, 1912.9], [672.8, 1912.8], [672.3, 1875]], bays: [[1, PLUM]] },
@@ -145,4 +145,11 @@ export function seng(k: Kit) {
       for (let f = 0; f < 4; f++) { const y = F0 + 0.75 + fh * f; sheet(S, z - 0.62, z + 1.32, y - 0.12, y + 1.98, 0x9a4a36, 0, 0.022); strip(S, z + 0.42, y, 1.55, 1.8, 2, { frame: 0x25282b, glass: 0x54707d, seed: f * 9 + j + i, x: 0.02 }); }
       if (i > 2 || j % 3 !== 2) glaze(S, 0.04, 0.5, 3.4, z - w / 2 + 0.4, z + w / 2 - 0.4, 2, 1, { glass: 0x33424a, bar: 0x25282b, lit: 0.7, seed: j + i, wide: 0.1 }); }
   });
+}
+
+/** The middle of Northtown Village, 1311 N Halsted: a tower that stands out a little and rises over the roof, with a white clock and an arched entrance of pale stone. */
+export function clockTower(k: Kit) {
+  const p = k.wall(168.2, 1603.4, 169.2, 1655.6), S = p.draw, BR = 0x84493c, H = 29.5; S.box(0.35, H / 2 - 0.4, 0, 0.9, H + 0.8, 8.4, BR, B, 'b'); S.box(-2, (24 + H) / 2, 0, 4.4, H - 24, 8.4, BR, B, 'b'); S.box(0.3, H + 0.1, 0, 1.3, 0.5, 9, WHITE, CUT); S.box(-2, H + 0.1, 0, 4.8, 0.5, 9, WHITE, CUT); for (const y of [5, 24.4]) S.box(0.42, y, 0, 1, 0.35, 8.6, WHITE, CUT); p.block([[-4.2, -4.2], [0.8, -4.2], [0.8, 4.2], [-4.2, 4.2]], 23, H);
+  S.disc(0.84, 26.8, 0, 1.55, 20, WHITE); p.board(2.7, 2.7, dial(false, '#f4f2ea'), 0.88, 26.8, 0, { cut: true, px: 48, key: 'nvclock' });
+  for (let f = 0; f < 6; f++) for (const z of [-2.2, 2.2]) strip(S, z, 6 + f * 3, 1.7, 1.7, 2, { frame: WHITE, seed: f + z, x: 0.8 }); sheet(S, -2.6, 2.6, -0.4, 4.6, STONE, CUT, 0.84); sheet(S, -1.5, 1.5, 0, 3.4, 0x2f3c44, M.WINDOW, 0.87); for (const z of [-0.75, 0, 0.75]) sheet(S, z - 0.04, z + 0.04, 0, 3.4, WHITE, 0, 0.9);
 }

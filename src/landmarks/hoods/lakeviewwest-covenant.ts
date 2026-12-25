@@ -7,6 +7,7 @@ import { clear, clearWall, group, type Kit } from '../exteriors/kit';
 import { cross, roofed, stage } from '../exteriors/roofs';
 import { light } from '../exteriors/windows';
 import * as P from './parts';
+import { inside } from './northcenter-shops';
 
 const Q = Math.PI / 2, WHITE = 0xf0eee8, CUT = M.CONCRETE;
 const face = (S: Shape, x: number, z0: number, z1: number, y0: number, y1: number, c: number, m = 0) => S.quad([x, y0, z1], [x, y0, z0], [x, y1, z0], [x, y1, z1], c, m);
@@ -52,7 +53,7 @@ function burrito(k: Kit) {
     const t = Math.atan2(a - b, d), an = Q - t, len = Math.hypot(d, a - b); for (const s of [0, 1, -1]) { p.frame(X + (s ? d / 2 : d), 0, z + (s * (a + b)) / 2, -s * an); const w = s ? len : b * 2; win(S, 0.03, 4.75, 0, s ? 0.62 : 1.1, 1.75, { cols: 1, rows: 2, frame: 0x6f7470, trim: WHITE, lit: s === 0 }); for (const y of [y1 - 0.12, 7.35, 6.75]) S.box(0.06, y, 0, 0.16, 0.12, w + 0.08, WHITE, 0, 'k'); } p.frame(); }
   // Shop windows between posts of brick, the green roof over them, the name on it.
   S.box(X / 2, 3.4, 3.4, X, 1.2, 7.8, BR, M.BRICK, 'b'); S.box(X / 2, 1.2, 3.4, X, 3.4, 7.8, 0x2e2c2a, 0, 'b'); face(S, X + 0.01, -7.3, 7.3, -0.4, 3, 0x33302d); p.bump(0, X, -0.7, 7.3, -1, 4);
-  for (const z of [7.05, -0.45, -7.05]) S.box(X + 0.1, 1.3, z, 0.24, 3.4, 0.5, RED, M.BRICK, 'k'); S.box(X + 0.05, 0.2, 0, 0.12, 0.9, 14.5, 0x9a9890, M.TILE, 'k'); win(S, X + 0.04, 0.7, 2.75, 5.6, 1.95, { cols: 5, rows: 1, frame: 0xc9ccca, sill: false, lit: true }); win(S, X + 0.04, 0.7, -4, 3.7, 1.95, { cols: 3, rows: 1, frame: 0xc9ccca, sill: false, lit: true }); for (const z of [6.2, -1.3, -6.35]) { face(S, X + 0.13, z - 0.5, z + 0.5, 0.02, 2.5, 0xe8e8e4); win(S, X + 0.13, 0.5, z, 0.74, 1.8, { cols: 1, rows: 1, frame: 0xe8e8e4, sill: false, lit: true }); }
+  for (const z of [7.05, -0.45, -7.05]) S.box(X + 0.1, 1.3, z, 0.24, 3.4, 0.5, RED, M.BRICK, 'k'); S.box(X + 0.05, 0.2, 0, 0.12, 0.9, 14.5, 0x9a9890, M.TILE, 'k'); win(S, X + 0.04, 0.7, 2.75, 5.6, 1.95, { cols: 5, rows: 1, frame: 0xc9ccca, sill: false, lit: true }); win(S, X + 0.04, 0.7, -4, 3.7, 1.95, { cols: 3, rows: 1, frame: 0xc9ccca, sill: false, lit: true }); inside(p, 'cafe', X + 0.072, 0.72, 2.63, -0.05, 5.55); inside(p, 'cafe', X + 0.072, 0.72, 2.63, -5.85, -2.15, 1); for (const z of [6.2, -1.3, -6.35]) { face(S, X + 0.13, z - 0.5, z + 0.5, 0.02, 2.5, 0xe8e8e4); win(S, X + 0.13, 0.5, z, 0.74, 1.8, { cols: 1, rows: 1, frame: 0xe8e8e4, sill: false, lit: true }); }
   const l = 7.35, x1 = X + 0.95; S.quad([x1, 3, l], [x1, 3, -l], [X, 4.05, -l], [X, 4.05, l], G, M.SHINGLE); face(S, x1, -l, l, 2.75, 3, 0x9c8a2e); S.quad([X, 2.75, l], [X, 2.75, -l], [x1, 2.75, -l], [x1, 2.75, l], 0x4b4a44, 0, true); for (const s of [1, -1]) S.quad([X, 2.75, s * l], [x1, 2.75, s * l], [x1, 3, s * l], [X, 4.05, s * l], G, 0, true);
   p.board(7.2, 1.05, (g, w, h) => { g.clearRect(0, 0, w, h); write(g, 'BURRITO HOUSE', w / 2, h / 2, w * 0.98, h * 0.92, '#f6f5ef', { lit: true, weight: 900, outline: '#23312a' }); }, x1 + 0.02, 3.5, 2.3, { cut: true, px: 80 });
 }

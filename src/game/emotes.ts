@@ -1,4 +1,5 @@
 import { clip, type Motion } from '../anim/clips';
+import '../anim/fidgets'; // what the player does by themselves while standing
 import * as G from '../anim/gestures';
 import type { Pose } from '../anim/solve';
 import { audio } from '../core/audio';
@@ -52,13 +53,13 @@ function jacks(from: number, to: number) { const d = clip('jacks').length, L = 9
 
 /** The first ten have the places on the wheel that they always had. */
 export const EMOTES: Emote[] = [
-  { id: 'wave', name: 'Wave', length: 3, walks: true, icon: 'M8 21v-6.5L5.2 9.8a1.3 1.3 0 0 1 2.2-1.3L9 11V4.2a1.2 1.2 0 0 1 2.4 0V10V3.2a1.2 1.2 0 0 1 2.4 0V10V4.4a1.2 1.2 0 0 1 2.4 0V11V7a1.2 1.2 0 0 1 2.3 0v7a7 7 0 0 1-2 5v2', motion: () => ({ motion: G.WAVE }) },
+  { id: 'wave', name: 'Wave', length: 3, walks: true, icon: 'M8 21v-6.5L5.2 9.8a1.3 1.3 0 0 1 2.2-1.3L9 11V4.2a1.2 1.2 0 0 1 2.4 0V10V3.2a1.2 1.2 0 0 1 2.4 0V10V4.4a1.2 1.2 0 0 1 2.4 0V11V7a1.2 1.2 0 0 1 2.3 0v7a7 7 0 0 1-2 5v2', motion: (n) => ({ motion: G.WAVES[n % G.WAVES.length] }) },
   { id: 'point', name: 'Point', icon: 'M3 10h12.5a1.5 1.5 0 0 0 0-3H10M3 10v7.5c0 1 .8 1.5 1.8 1.5h7.4a1.6 1.6 0 0 0 .6-3M3 10V8.5M12.5 13h1.2a1.5 1.5 0 0 1 0 3H12M21 8.6h-3.4', motion: () => ({ motion: pointing }), aim: (left, up) => { pointing.left = left; pointing.up = up; } },
   { id: 'clap', name: 'Clap', length: 3.8, walks: true, sound: G.CLAPS.map(([t, l]) => ['clap', t, l] as const), icon: 'M7.5 20.5 4 15.4a3.6 3.6 0 0 1 .4-4.5L9 6.2l4.8 6.4M9 6.2V4M13.8 12.6l2.4-6.4 3.6 5.2a5.4 5.4 0 0 1-.4 6.6l-3 3.4M12.6 3.4V1.6M16.4 3.6l1-1.5M20.2 6l1.6-.8', motion: () => ({ motion: G.CLAP }) },
   { id: 'cheer', name: 'Cheer', length: 4.4, sound: [['cheer', 0.1]], icon: 'M12 9.5a2.6 2.6 0 1 0 0-5.2 2.6 2.6 0 0 0 0 5.2zM4.4 3 8.6 11h6.8L19.6 3M8.6 11v5.4L6.8 22M15.4 11v5.4l1.8 5.6M12 16.5V20', motion: () => ({ motion: G.CHEER }) },
   { id: 'dance', name: 'Dance', icon: 'M13 6.6a2.3 2.3 0 1 0 0-4.6 2.3 2.3 0 0 0 0 4.6zM4 8.6l4.6 2.2 5.2-2 6 3.4M10.6 10l1 5.6-4 6.4M11.6 15.6l4.8 1.2 1 5.2', motion: (n) => ({ motion: G.DANCE[n % G.DANCE.length] }) },
   { id: 'sit', name: 'Sit down', icon: 'M9 6.8a2.4 2.4 0 1 0 0-4.8 2.4 2.4 0 0 0 0 4.8zM9 9v6.4h6l3.4 6M9 11.4l5 1.4M4.6 12v6a2.4 2.4 0 0 0 2.4 2.4h5', motion: () => ({ motion: G.SIT }), rise: G.RISE },
-  { id: 'shrug', name: 'Shrug', length: 2.1, walks: true, icon: 'M12 8.4a2.7 2.7 0 1 0 0-5.4 2.7 2.7 0 0 0 0 5.4zM8.6 21v-7.4L6 12.8l-3-4M15.4 21v-7.4l2.6-.8 3-4M8.6 13.6c1-1.6 5.8-1.6 6.8 0', motion: () => ({ motion: G.SHRUG }) },
+  { id: 'shrug', name: 'Shrug', length: 2.1, walks: true, icon: 'M12 8.4a2.7 2.7 0 1 0 0-5.4 2.7 2.7 0 0 0 0 5.4zM8.6 21v-7.4L6 12.8l-3-4M15.4 21v-7.4l2.6-.8 3-4M8.6 13.6c1-1.6 5.8-1.6 6.8 0', motion: (n) => ({ motion: n % 2 ? G.SHRUG_HALF : G.SHRUG }) },
   { id: 'flex', name: 'Flex', length: 4.7, icon: 'M4 17.6c2.4 2.6 8.8 3.6 13 1.6 3-1.4 3.6-5 1.2-7-2-1.6-4.6-1-6 .4L9.6 11 12 5.6 10.2 3 6.4 4.2 4 11.4z', motion: () => ({ motion: G.FLEX }) },
   { id: 'fly', name: 'Fly the W', need: { xp: 600, text: '600 XP' }, sound: [['organ', 1.0]], icon: 'M3 4l4 16L12 8l5 12 4-16', motion: () => ({ motion: G.FLY }), gear: (A) => new Cloth(A, G.FLAG) },
   { id: 'goat', name: 'Goat', need: { hunt: true, text: 'Behind a small door' }, sound: [...G.GOAT_BLEATS, 10].map((t) => ['bleat', t] as const), every: G.GOAT_ROUND, icon: 'M7 9 3.4 4.6M17 9l3.6-4.4M7 9c-1.8-.6-3.2 0-4 1.4 1.4 1 3 1.2 4.4.6M17 9c1.8-.6 3.2 0 4 1.4-1.4 1-3 1.2-4.4.6M7 9c1-2 9-2 10 0l-1.8 8c-.6 2.4-5.8 2.4-6.4 0zM12 19.4V22M9.8 12v.01M14.2 12v.01', motion: () => ({ motion: G.GOAT }), rise: G.RISE_PRONE },

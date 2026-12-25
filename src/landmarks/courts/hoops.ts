@@ -419,7 +419,7 @@ export class Hoops {
     const away = this.state === 'loose' || this.state === 'back' ? this.ball : null; // whoever stands turns to the ball
     const want = m && this.planted ? m.spot.yaw : this.scoops && this.t < AT_BALL ? atan2(P.x - this.lies[0], P.z - this.lies[2]) : speed > 0.4 ? atan2(-P.vx, -P.vz) : this.round && !this.round.free ? atan2(P.x - this.round.hoop.x, P.z - this.round.hoop.z) : this.state === 'hands' && this.calm > 0.25 && this.aim ? atan2(P.x - this.aim.hoop.x, P.z - this.aim.hoop.z) : !m && away && hypot(away.x - P.x, away.z - P.z) > 0.7 ? atan2(P.x - away.x, P.z - away.z) : this.face;
     if (this.seen) this.sight.from(P.x, P.eyeY, P.z, P.yaw, P.pitch, g.stage.camera.aspect);
-    if (this.seen && !m) this.face = P.yaw; else this.face += turnTo(this.face, want) * (1 - exp(-(m ? 16 : speed > 0.4 || this.scoops ? 12 : 5) * dt));
+    if (this.seen && !m) this.face = P.yaw; else { const by = turnTo(this.face, want) * (1 - exp(-(m ? 16 : speed > 0.4 || this.scoops ? 14 : 5) * dt)), most = this.scoops && speed < 0.4 ? 11 * dt : 9; this.face += max(-most, min(most, by)); } // down to a ball one turns with the feet, not in one picture
     this.turns(dt, speed);
 
     if (input.hit('KeyC') && !this.round?.style && this.state !== 'load') { input.eat('KeyC'); const n = STYLES.indexOf(this.style); this.style = STYLES[(n + 1) % STYLES.length]; audio.play('click'); this.note = ABOUT[this.style] ?? ''; }
@@ -583,7 +583,7 @@ export class Hoops {
     s.done = true; s.made = made;
     const y = this.yard!;
     if (s.by) { s.by.over(s); if (this.round?.watch !== s.by) return; }
-    if (this.lastShot === s && this.last) this.last.end = made ? 1 : -1;
+    if (this.lastShot === s && this.last) { const r = Math.random(); this.last.end = made ? 1 : -1; this.last.way = made ? (s.far > 6 ? (r < 0.45 ? 1 : r < 0.8 ? 2 : 0) : r < 0.25 ? 1 : 0) : s.iron ? (r < 0.6 ? 1 : 0) : r < 0.15 ? 1 : 0; }
     const word: Word = made ? (s.kind === 'dunk' ? 'Dunk' : s.iron ? 'Rattled in' : s.glass ? 'Glass' : 'Swish') : s.kind === 'dunk' ? 'Off the rim' : abs(s.aside) > 0.045 && abs(s.off) < 1.3 ? 'Wide' : abs(s.off) < 0.8 && s.iron ? 'Off the rim' : s.late < 0 ? 'Short' : 'Long';
     this.word = { t: 0, hoop: s.hoop, i: WORDS.indexOf(word), gold: made && !s.iron };
     if (this.round) this.round.over(s); else this.count(s);

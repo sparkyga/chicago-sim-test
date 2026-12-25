@@ -196,9 +196,11 @@ coordinates.
 ## Data sources
 
 - Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, ODbL 1.0
-- Building footprints and neighborhoods: City of Chicago Data Portal
+- Building footprints, neighborhoods, building permits and business licenses: City of Chicago Data Portal
 - Wood or brick of homes: Cook County Assessor, Cook County Open Data
-- Elevation and LiDAR: U.S. Geological Survey 3D Elevation Program, Cook County 2017
+- Elevation and LiDAR: U.S. Geological Survey 3D Elevation Program, Cook County 2017; heights of houses up to 2022:
+  Cook County survey of 2022
+- Outlines of new houses, playgrounds and lots: looked up in the aerial photos of Cook County, 2017 to 2025. No photo is part of the game
 - Weather, air quality and waves: [Open-Meteo.com](https://open-meteo.com), CC BY 4.0, with the
   National Weather Service as a fallback
 - Scores: MLB Stats API

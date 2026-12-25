@@ -15,7 +15,7 @@ export class Puppet {
   readonly body = new Body();
   readonly grip: [number, number] = [0.3, 0.3];
   private readonly S = new Sketch(); private readonly M: Mover; private readonly now: Pose = { ...stand(), grip: [0.3, 0.3], bend: [null, null], bar: [null, null], palm: [null, null], tips: [null, null] };
-  private was = new Body(); private fade = 1; private over = 0.2; private kind = '';
+  private was = new Body(); private fade = 1; private over = 0.2; private readonly treads: [number, number] = [-1, -1]; private kind = '';
   private at: Spot = { x: 0, y: 0, z: 0, yaw: 0 };
   /** Nobody looks: then nothing is worked out. */
   asleep = false;
@@ -39,7 +39,7 @@ export class Puppet {
       b.hips[0] = x; b.hips[1] = y; b.hips[2] = z;
       q[0] = c * i + n * k; q[1] = c * j + n * w; q[2] = c * k - n * i; q[3] = c * w - n * j;
       b.solve();
-      if (!first && hypot(to.x - s.x, to.z - s.z) < 2.5) { this.was.copy(b); this.fade = 0; this.over = seconds; } else { this.fade = 1; this.M.reset(); }
+      if (!first && hypot(to.x - s.x, to.z - s.z) < 2.5) { this.was.copy(b); this.fade = 0; this.over = seconds; this.treads[0] = this.treads[1] = -1; } else { this.fade = 1; this.M.reset(); }
     }
     this.at.x = to.x; this.at.y = to.y; this.at.z = to.z; this.at.yaw = to.yaw;
     return other;
@@ -48,7 +48,7 @@ export class Puppet {
     if (this.fade >= 1) return;
     this.fade = min(1, this.fade + dt / this.over);
     const k = this.fade * this.fade * (3 - 2 * this.fade);
-    if (k < 1) between(this.was, this.body, this.body, k);
+    if (k < 1) between(this.was, this.body, this.body, k, this.treads);
   }
 
   /** A row at a spot. `ball` is where the ball is in the frame of the figure, for the hands that hold it. */

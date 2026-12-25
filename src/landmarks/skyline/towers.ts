@@ -150,9 +150,19 @@ function franklin(m: Massing, L: Lamp[]) {
   L.push([x - 6, g + 308, z, 0.9, 1]);
 }
 
+/** 400 Lake Shore Drive, closed on the outside in July 2026: blue glass between pale ribs, from three fifths of its height up its lake end steps back floor by floor to a narrow top. After photos of its architects. */
+export const NORTH400 = [2911, 3346] as const;
+function north400(m: Massing, L: Lamp[]) {
+  const g = m.ground, r: Ring = [[2885, 3343.8], [2891, 3362], [2908.8, 3362.3], [2912.3, 3361.3], [2944.8, 3343.3], [2940.3, 3328.8], [2905.5, 3332], [2901.3, 3333.3]], T = 10, y0 = 154, h = (261 - y0) / T;
+  const west = (X: number): Ring => r.flatMap((a, i): Ring => { const b = r[(i + 1) % r.length], t = (X - a[0]) / (b[0] - a[0] || 1), c: Ring[number] = [X, a[1] + (b[1] - a[1]) * t]; return a[0] <= X ? (b[0] <= X ? [a] : [a, c]) : b[0] <= X ? [c] : []; });
+  m.prism(wind(r), g - 6, g + 9, W.PLAIN, 0xcfcac0, 0); m.prism(wind(r), g + 9, g + y0, W.GLASS, 0x7898b4, 41, { top: 261, roof: 0xc9cdd0 });
+  for (let k = 0; k < T; k++) { const q = wind(west(2941 - k * 4.1)); m.prism(q, g + y0 + k * h, g + y0 + (k + 1) * h, W.GLASS, k % 2 ? 0x86a6c2 : 0x7898b4, 41, { top: 261, roof: 0xc9cdd0 }); }
+  L.push([2893, g + 263, 3347, 1, 1]);
+}
+
 /** Every tower that has a shape of its own, over its real outline. */
 export function towers(m: Massing): Lamp[] {
   const L: Lamp[] = [];
-  hancock(m, L); willis(m, L); trump(m, L); aon(m, L); regis(m, L); pru(m, L); place(m); lanterns(m); point(m, L); marina(m); chase(m); diamond(m); franklin(m, L);
+  hancock(m, L); willis(m, L); trump(m, L); aon(m, L); regis(m, L); pru(m, L); place(m); lanterns(m); point(m, L); marina(m); chase(m); diamond(m); franklin(m, L); north400(m, L);
   return L;
 }

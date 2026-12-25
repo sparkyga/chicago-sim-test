@@ -563,6 +563,164 @@ What is guessed, by part of the city:
 - Wrigleyville: guessed are the height of the towers of Mount Carmel (28 m to the parapet, measured in two photos), the sides and backs of all churches, which side of the Tilt house looks where (the porch lies on the south, as its outline and the sun in the photos suggest), and the beds of the Ann Sather Garden.
 - The wall between Kelly Park and Graceland is on the map. Its height, its panels and its openings are ours: there is no gate there in reality, but nobody should have to walk around the cemetery.
 
+## The second night
+
+The map brought from 2017 to the end of 2026, fences, better movement, and thousands of houses more after photographs, permits and records. What is guessed, by part:
+
+### Movement
+
+- Movement: starts, stops, turns and landings take work; three jumps and leaps; everybody stands and walks in their own way; ground and weather change the walk (`src/anim/ways.ts`, `src/game/underfoot.ts`).
+- Mended: jogging at walking pace, a twitch of the shin in a quick walk, a foot that tapped at an edge for ever.
+- The suite `steps` measures a dozen people instead of one.
+- Stairs: one foot on every tread at a walk, slower, now and then with a hand on the railing. Feet and hips follow slopes and bumps. All of the night's movement costs 4 to 8 % more a figure than the version online.
+- Figures: shoulders turn and dip while jogging and walking, stops end with the feet under the hips, heads stay level when they turn, nobody crouches on sand. Everybody has a stance of their own, there are four new ways to stand, and the player does small things on a long run.
+- People who meet things: six ways to sit and small things in between, four vaults, either leg first, two ways onto nine vehicles, something to do at the lights, a breaststroke, landings from a fence that give, loads that go with the steps, throws that run out and are taken in more than one way, landings with the jetpack by speed. New suite `bodies`.
+- People in the street have something to do: they drink coffee, read and talk on the phone, put up umbrellas, hold children by the hand, stop at shop windows, tie their shoes, meet somebody they know and sit down on benches properly. They walk differently by age, shoes and weather. The player has ten more idles, two more waves and another shrug.
+
+### The map brought up to date
+
+- Houses: outlines of 2015 and heights of 2017 are brought up to 2022 by survey and to the end of 2026 by permits and photos. Houses built since spring 2022 have the outline that new houses here usually have on their lot, and the height that goes with their floors. The year is a guess where neither permit nor assessor names one.
+- A house with nothing but a permit to tear it down still stands.
+- Empty lots: grass or gravel as in the photo of spring 2025; where a new house was allowed in December 2025 or later there is a building site.
+
+### Fences, walls and gates
+
+- Fences, walls and gates: 195 km from the map and by rule, and more at the houses. The rule decides what stands where the map is silent, so a single fence may be of another kind than the real one. Kinds were counted on photographs of 18 front gardens, the share of gardens with a fence is an estimate.
+
+### Parks and playgrounds
+
+- Playgrounds, fields and small squares: outlines, colors of the ground and the places of towers, swings and nets are traced from aerial photos of 2024 and 2025. Heights of decks, colors of posts and the kind of small pieces are guessed. So are tiers and jets of the fountains in Mid-North and Lincoln Central Park.
+- Plates of Holstein, Oz, Hamlin and Pulaski follow from the backstops in the photo; bases are 18.3 m apart everywhere.
+- The city resurfaces its courts now and then: colors are those of spring 2025.
+- The turning net of Walsh Park's quest place stands where the real climbing frame is; the quest itself is unchanged.
+
+### Bucktown
+
+- 2115 and 2129 N Damen, 1950 and 1951 W Dickens, 2022 W Moffat, 1827 N Milwaukee: fronts from pictures, sides and backs guessed, heights counted in floors.
+- 1864 to 1870 N Damen and 23 houses built from 2009 to 2017 follow their permits only. Their colors are made up.
+- The ridge of the 67 added roofs: from the height of the survey and the width of the house.
+- Backs, sides and the insides of porches everywhere.
+
+### Goose Island and Clybourn
+
+- 931 N Halsted is shown as it was photographed in October 2026. Foundry Park is bare and worked on, as it is; where the machines and heaps stand is made up.
+- 2240 N Clybourn: the house of 2025 is gone, what is being built there is guessed.
+- Clybourn and Southport between Fullerton and Cortland: fronts after street pictures of October 2022, shop names made up for the trade.
+
+### Gold Coast and the towers along the lake
+
+- Lake Shore Drive: the sides of the towers that do not face the lake are guessed from the front. Floors were counted on photos where trees did not hide them.
+- 1240 N Lake Shore Drive: the survey has a narrow strip as high as the tower before its middle; it was closed to a shallow bay that the real house does not have.
+- The Viceroy: its glass stands flush with the old front, the real one stands a few metres back.
+- The Drake: the letters are plain, the real ones are Old English.
+- 1000 to 1010 N Lake Shore Drive: the bronze figure on the green wall is a design of our own.
+- The searchlight in `game.ts` starts at the mast of the Palmolive Building, at 166 m.
+
+### Lakeview East and Broadway
+
+- Lakeview East, houses after photos of 2008: whatever changed since without a permit is not known. Colors are read from those photos.
+- 508 Diversey and 3115 Broadway follow drawings, not the finished buildings.
+- 3130 Broadway: the dark wood below is a guess.
+- Shrubs, hedges and the exact place of fences in front gardens are ours where a car or a tree hid them.
+- Lake View has the new bed tower of Illinois Masonic, Lakeview Landing and nine more buildings of the last years, after photos or their architects' drawings. Halsted from Aldine to Roscoe, Clark from Belmont to School and seven fronts on Belmont are built house by house. 562 houses on side streets have a page of their own.
+- Guessed: the look of 3262 N Clark, the brick of 3322 N Halsted, the state of the building site on Sheffield.
+- Shop names on these streets are plain words or made up.
+
+### Lincoln Park
+
+- Lincoln Park, whole blocks: the fronts on Orchard, Halsted and Lincoln follow a street camera of October 2022, those on Cleveland, Belden and Sedgwick photos of November 2025. What has changed since is not shown. Heights of floors are estimated from the pictures between the measured ground and roof.
+- 531 to 551 W Grant Place, but for 537, are after the drawings of the seller. 2317 N Clark is after photos taken shortly before it was finished.
+- 401-405 W Armitage is after drawings and a photo of its shell.
+- 2107 N Cleveland, 401-405 W Armitage, 2350 N Lincoln, 1823, 1901 and 2213 N Halsted, and 2317 N Clark are drawn whole; their height is by counting floors.
+- Guessed in Lincoln Park north of Fullerton: backs and most sides of the houses made by hand; the door of 2466 N Orchard; the colours of 537 W Drummond; where the shafts stand on the lot at 2600 N Clark; the layout of the pit at 671 W Wrightwood; the finished look of the top floor of 2701 N Clark, of which the photo shows the frame.
+- 2452 N Geneva Terrace has no photo: three storeys after its height, kind and colour after the house beside it.
+- Pages that say "at the edge of a photo" rest on a part of the front only.
+- Shops on Halsted and Clark whose present tenant is not confirmed carry the word of a trade and no name.
+- 2503 and 2517 N Halsted stand at the sidewalk after the aerial picture of 2025.
+- Lincoln Park west of Halsted: colours and windows of most old houses are after photographs of April 2008. What was painted since is not known.
+- Guessed fronts, because no photo was found: 2117 and 1958 N Fremont, 2025, 2051 and 2133 N Kenmore. Only their size, storeys and material come from permits, records and aerial photos. 1943-1945, 2022 and 2053 N Fremont, 2054 N Clifton, 2106 N Kenmore and 2139 N Seminary have guessed colours.
+- 1904 N Fremont looks like 2121 N Fremont, a house by the same builder, whose picture its listing shows.
+- 2119 N Seminary (permit of February 2026) and 2142 N Seminary (October 2025) are building sites. In the photo from the air of spring 2025 both houses still stood.
+- 1800 N Clybourn: torn down by its permits of June 2026; the new shops are not built in the game.
+- 2230 N Dayton was a grey stone house here until tonight; a photo of 2024 shows red brick.
+
+### Near North Side
+
+- Near North Side: 515 W Elm is guessed from its frame and its permit. The signs of the shops at 1145 N Wells are invented.
+- The works at 1413 and 1415 N Dayton and the store at 645 W Division had permits to be torn down in May and August 2026. They are gone in the game, without a photo that proves it.
+- 955 N Larrabee had its permit in March 2026: a fenced building site.
+
+### North Center and Lake View west
+
+- Two new buildings of North Center stand on outlines read from an aerial picture, good to about half a metre.
+- The flats at Roscoe and Bell follow a drawing, not a photograph.
+- Twelve buildings of 2021 to 2026 follow drawings by their architects, five of them in a color of our choice.
+- Fronts of a few frame houses are guessed from records.
+- Shops on Roscoe Street and at Clybourn carry plain words such as coffee or cleaners. One restaurant has its own name.
+
+### Old Town
+
+- Old Town: decades on many pages, shop interiors, plants and whatever trees hide in the photos are guessed.
+- 22 houses built since 2017 follow their permits only: storeys and masonry are given, colours and windows are not.
+- Midwest Buddhist Temple: sides and back, and what stands under the small roof, are guessed.
+- The square at Lincoln and Clark is read from the air: heights, plants and the look of the playground are guessed.
+
+### Sheffield and DePaul
+
+- Sheffield: whole blocks of Seminary, Kenmore, Belden, Fullerton, Halsted, Lill and Altgeld after photographs of 2008 to 2026, house by house. Guessed: the look of the building site at Sheffield and Belden; 2236 N Kenmore; the flats at 850, 855, 866 and 874 W Lill and 818 and 832 W Altgeld.
+
+### Southport and Roscoe Village
+
+- Whole houses between Southport and Leavitt: material, color, bay, porch, stairs and side of the door after the county's photo of each address, mostly of 2008. Porch depth, steps, bushes and some door colors are guessed.
+- 3542, 3647 and 3714 N Southport: outline and height are measured or in the permits, how the fronts look is guessed.
+- The restaurants in the old bowling alley: last source of 2023.
+- The church at Damen and Newport: photo of 2008; the back and the side to the south are guessed.
+
+### Ukrainian Village and West Town
+
+- Ukrainian Village: 143 houses, schools and shops after photographs of 2023 to 2026. Guessed: what no photo shows, which is most side and rear walls, and the parts named above.
+- Murals, banners and signs are own designs with plain words. The music bar and the shops carry no names of their own.
+- Saint Helen School is shown as open. The evidence for that is its license.
+- West Town: houses follow the assessor's photographs of 2007 and 2008 where nothing newer was found; paint, awnings and shops may have changed.
+- West Town: the place of the public toilet inside the Polish Triangle is a guess, that it stands there is not.
+- West Town: 1321 N Ashland follows its drawings, no photo of the finished house was found.
+- West Town: the terraces and the hall under the Ally building are simplified, the slope with its stairs to the river is missing.
+
+### Wicker Park
+
+- The back of 1950 to 1958 W North, its ground floor on Damen and the antennas' places are guessed. The turret was measured in one photo.
+- The water tower behind 1425 N Milwaukee: its height is measured, its place is read from three photos, good to about 5 m.
+- Painted wall at 1537 N Damen, posters at 1460 N Milwaukee and flags at 1530 N Damen are our own.
+- Corner towers: heights of the cones are guessed from the photos.
+
+### Wrigleyville
+
+- Wrigleyville is shown as of December 2026: Champions Gate and Founders' Clock beside the ballpark, posts along the curbs, Clark Street from Newport to Byron house by house. Guessed are the exact places of gate, clock and name board, the plaques' words (ours, not the real ones), the front of 3500 N Clark, and the paint of houses whose only photo is from 2008.
+
+### Looked at a second time by somebody else
+
+- 81 houses in North Center and Lake View have a shop front because the city licenses a shop there, December 2026. How these fronts look is up to the rules.
+- Theater Wit's front is a guess, and so is the place of the planted walls at Ashland and Belmont.
+- Bricks in the pages of Southport and Lake View East were softened together, by a rule, not one by one.
+- The order of the shops along Addison and Clark in the block of 2019, and which room stands behind which pane there, at Optima, 3030 and 3115 N Broadway and the Covent.
+- Halsted, west side: colours are read from one drive past in low sun; backs and sides are by rule. The heights of 2700 (17.2 m instead of the 22.8 m measured) and 2656 to 2658 (16.8 m) follow the storeys in the pictures.
+- 2714 N Halsted: the year 1965 is from the map.
+- Lincoln Park and Sheffield: the names over most shops, and the trades on the fronts made by hand, follow the business licences of December 2026. Boards, letters and colours are made up.
+- The fourth storey of Saint James School is there since April 2025. Its look is a guess.
+- Gold Coast, Old Town, Near North Side: shops carry the names in the city's list of business licences of December 2026. Where in a long building each one is, is guessed.
+- 400 Lake Shore Drive is drawn in `skyline/towers.ts`; the plain block of the survey is left out in `skyline.ts`.
+- The names over the shops of the main streets are, as far as one was found, those of the city's license list of December 2026. Boards, letters and colours are made up.
+- Which old corner shops are homes today follows the county's parcel classes of 2025; their doors and blinds are made up.
+- Trades on shop signs follow the city's business licenses of December 2026. A license shows that a business is registered at the address, not that its door is open. Banks, dentists and offices need none and keep the trade of the map.
+- Lawns inside closed footpaths: 25 were paved over since the first map.
+- Park 598 is drawn after its building site of spring 2025 and the Park District's list.
+
+### Known, and left as it is
+
+- The bridge on Cortland Street has been closed to cars since September 2025. In the game they still cross it.
+- About 200 houses have a permit to be torn down and no proof that they are gone. They stand.
+- Many old houses follow photographs of 2007 to 2010, checked against the permits since. Paint, doors and awnings may have changed.
+
 ## The trailer
 
 88 seconds, 29 shots, made by the scripts in `trailer/`.

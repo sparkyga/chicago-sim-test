@@ -7,6 +7,7 @@ import { flat, type XZ } from '../exteriors/roofs';
 import { repave } from '../ground';
 import { B, CUT, face, light } from './depaul-parts';
 import * as P from './parts';
+import { inside } from './northcenter-shops';
 
 /** Cacciatore Stadium and Wish Field, after a picture of its corner on Belden and a photo from the train platform: a brick wall with piers and posters, a fence of black mesh on it, the
  *  corner two storeys high; behind it rows of seats go down to the ball field, which the soccer teams share. Steps, dugouts and seats stand where the map has them. */
@@ -75,7 +76,7 @@ export function apollo(k: Kit) {
       if (peak) { D.quad([0, H, l / 2 - 0.6], [0, H, -l / 2 + 0.6], [0, H + peak, -w * 0.4], [0, H + peak, w * 0.4], tan, CUT); D.quad([-0.3, H, -l / 2 + 0.6], [-0.3, H, l / 2 - 0.6], [-0.3, H + peak, w * 0.4], [-0.3, H + peak, -w * 0.4], tan, CUT); for (const s of [1, -1]) { D.beam([-0.12, H, s * (l / 2 - 0.6)], [-0.12, H + peak, s * w * 0.4], 0.3, 0xcbb890); D.beam([0.03, H - 1.2, s * w], [0.03, H - 0.4, s * w * 0.35], 0.16, deep); D.box(0.03, H - 1.2, s * (w + l / 2) / 2, 0.08, 0.16, l / 2 - w - 0.3, deep, 0, 'k'); } D.box(0.03, H - 0.4, 0, 0.08, 0.16, w * 0.7, deep, 0, 'k'); } else D.box(-0.12, H, 0, 0.3, 0.24, l, 0xcbb890, CUT);
       if (low && i === 3) { light(D, 0.1, -0.6, 5.6, 2.9, { cols: 4, rows: 1, frame: blk, glass: 0x8f8a78, lit: 1, sill: false }); letters2(p, ['THE HIT PLAY', 'NOW IN ITS SECOND YEAR'], 5.8, 1.4, 0.16, 3.75, -0.6); D.box(0.07, 3.75, -0.6, 0.14, 1.56, 6, blk, 0, 'k'); }
       if (low && i === 2) { light(D, 0.9, 1, 3.2, 2.3, { cols: 3, rows: 1, frame: blk, glass: 0x8f8a78, lit: 1, trim: tan }); D.box(1.0, 4.4, -1.6, 2.0, 1.7, 0.4, blk); for (const s of [1, -1]) p.board(1.9, 1.5, board(['NEW SEASON', 'THIS FALL']), 1.0, 4.4, -1.6 + s * 0.22, { on: true, a: (-s * Math.PI) / 2, px: 90, key: 'apb' }); for (const s of [1, -1]) p.board(2.3, 0.6, (c, W, h) => { c.clearRect(0, 0, W, h); write(c, 'APOLLO', W / 2, h / 2, W * 0.98, h * 0.92, '#7a4fd0', { lit: true }); }, 1.0, 5.6, -1.6 + s * 0.05, { on: true, a: (-s * Math.PI) / 2, cut: true, px: 80, key: 'apo' }); D.box(1, 5.6, -1.6, 2.2, 0.08, 0.06, blk); }
-      if (!low && i === 5) for (const e of [-6.5, -2.2, 2.2, 6.5]) { D.box(0.05, 1.8, e, 0.1, 3.6, 3.2, 0x2f2c28, 0, 'kb'); light(D, 6.2, e, 2.2, 1.8, { cols: 2, rows: 1, frame: blk, trim: tan }); }
+      if (!low && i === 5) for (const [j, e] of [-6.5, -2.2, 2.2, 6.5].entries()) { D.box(0.05, 1.8, e, 0.1, 3.6, 3.2, 0x2f2c28, 0, 'kb'); inside(p, 'art', 0.115, 0.6, 3.2, e - 1.4, e + 1.4, j); /* cases with posters */ light(D, 6.2, e, 2.2, 1.8, { cols: 2, rows: 1, frame: blk, trim: tan }); }
     }); p.frame();
   }
 }

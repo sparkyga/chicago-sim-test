@@ -2,7 +2,7 @@
 // stick into something another module hung on it.
 //   HUNG=1 node tests/sim/run.mjs houses     writes the buildings that carry hand-made things to src/world/hung.ts. Run it when landmarks have changed.
 import { boot, pause, suite, THREE } from './boot.mjs';
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { HeightGrid } from '../../src/world/build/ground';
 import { PEN } from '../../src/world/build/grow';
 import { cutCorners, dress, settle } from '../../src/world/build/look';
@@ -63,10 +63,11 @@ for (const [key, list] of [...parts].sort((a, b) => a[0].localeCompare(b[0], 'en
 const inside = (r) => { let best = [r[0], r[1]], far = -1; const X = [], Z = []; for (let i = 0; i < r.length; i += 2) { X.push(r[i]); Z.push(r[i + 1]); } const x0 = Math.min(...X), x1 = Math.max(...X), z0 = Math.min(...Z), z1 = Math.max(...Z); for (let i = 1; i < 12; i++) for (let j = 1; j < 12; j++) { const x = x0 + ((x1 - x0) * i) / 12, z = z0 + ((z1 - z0) * j) / 12; if (!inRing(r, x, z)) continue; let d = 1e9; for (let a = r.length - 2, c = 0; c < r.length; a = c, c += 2) { const dx = r[c] - r[a], dz = r[c + 1] - r[a + 1], u = Math.max(0, Math.min(1, ((x - r[a]) * dx + (z - r[a + 1]) * dz) / (dx * dx + dz * dz || 1))); d = Math.min(d, Math.hypot(x - r[a] - dx * u, z - r[a + 1] - dz * u)); } if (d > far) { far = d; best = [x, z]; } } return best; };
 // Beside a platform, a stair to the subway or a fence, such as those at the edge of the map, only the wall next to it has to stay flat. Everything else
 // was made for the whole building. Few corners may be chance, such as an animal that leans on a wall: they are written down, but not missed.
-const round = (c) => Math.round(c * 10) / 10, list = [];
+// Whole houses of the west of Lake View stand on lots of their own, so for their neighbors the same holds. They are looked at in every run, unlike fences.
+const flat = (id) => beside(id) || /^ext:sph-/.test(id), round = (c) => Math.round(c * 10) / 10, list = [];
 for (const { r, n, ids: I, walls } of found.values()) {
-  const ids = [...I];
-  if (!ids.every(beside)) { if (n >= 12) list.push({ at: inside(r).map(round), n, ids, r }); }
+  const ids = [...I].filter((id) => !/^ext:(now:|td-)/.test(id)); if (!ids.length) continue; // names of shops, flat on the wall between awning and bay: the house keeps both
+  if (!ids.every(flat)) { if (n >= 12) list.push({ at: inside(r).map(round), n, ids, r }); }
   else for (const [c, k] of walls) if (k >= 4) { const a = (c + r.length - 2) % r.length; list.push({ at: [round((r[a] + r[c]) / 2), round((r[a + 1] + r[c + 1]) / 2), 1], n: k * 3, ids, r }); }
 }
 // What lies over a wall without being a site: the game on the windows of a tower (landmarks/arcade/wall.ts) counts on its windows.
@@ -93,6 +94,8 @@ Worker.prototype.postMessage = post;
 }
 if (process.env.HUNG) {
   const lines = [...new Set(list.map((q) => `  [${q.at.join(', ')}], // ${q.ids.sort().join(', ')}`))]; // two houses can share a wall
+  // The far houses at the edge of the map come and go with the place one looks from. A wall that was once found beside them stays in the list.
+  for (const l of readFileSync(`${process.env.SIM_ROOT}/src/world/hung.ts`, 'utf8').split('\n')) if (/, 1\], \/\/ edge:\d+(, edge:\d+)*$/.test(l) && !lines.includes(l)) lines.push(l);
   writeFileSync(`${process.env.SIM_ROOT}/src/world/hung.ts`, `/** A spot inside every mapped building that carries hand-made signs, doors or ornament. The rules for ordinary houses leave these alone: nothing\n *  sticks out of their walls. With a 1 behind it, it is the middle of a single wall with something close to it. Made by \`HUNG=1 node tests/sim/run.mjs houses\`; run that again when landmarks have changed. */\nexport const HUNG: number[][] = [\n${lines.join('\n')}\n];\n`);
   console.log(`     ${lines.length} spots written`);
 }

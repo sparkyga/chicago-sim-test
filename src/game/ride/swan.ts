@@ -39,6 +39,8 @@ const IN: Plan = {
   hip: { a: 0.02, b: 0.95, via: [[-0.05, 1.5, 1.15], [-0.15, 1.36, 0.72]] }, near: { a: 0.28, b: 0.96, via: [[0.1, 1.16, 1.0], [0.3, 0.85, 0.6]] }, far: { a: 0.03, b: 0.68, via: [[0.15, 1.2, 0.98], [0.35, 0.85, 0.55]] },
   hold: { a: 0.3, b: 0.95 }, reach: { a: 0.3, b: 0.95 }, bow: [[0.3, 0.3, 0.2, 0.35], [0.7, 0.2, 0, 0.1], [1, 0, 0, 0]], down: 1,
 };
+/** The other foot first. */
+const OTHER: Plan = { ...IN, near: IN.far, far: IN.near, time: IN.time + 0.04 };
 /** Out of the water, over the wing on the belly. It puts up with that. */
 const PULL: Plan = {
   time: 0.84, beside: [-0.1, 1.5, 0.5],
@@ -49,7 +51,7 @@ const F1: [number, number, number] = [0, 0, 0];
 
 /** A bird made of plastic. One leans back, pedals, and it nods with every stroke. */
 export class Swan extends Craft {
-  plan = IN; swim = PULL; gaze = -0.16; wet = true;
+  plan = IN; also = [OTHER]; swim = PULL; gaze = -0.16; wet = true;
   private q = 0.6; private spin = 0; private push = 0; private hard = 0; private readonly lay = new Spring(); private readonly bow = new Spring(); private readonly sway = new Spring();
   constructor(m: Model, private o: { wings: THREE.Object3D[]; tail: THREE.Object3D; neck: THREE.Object3D; head: THREE.Object3D; cranks: THREE.Object3D[]; pedals: THREE.Object3D[][]; lever: THREE.Object3D }) { super(m); }
   reset(_f: Feel) { this.spin = this.push = this.hard = 0; for (const s of [this.lay, this.bow, this.sway]) s.set(0); }

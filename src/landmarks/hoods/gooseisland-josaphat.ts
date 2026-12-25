@@ -11,11 +11,11 @@ import { words } from '../exteriors/townhouses';
 const B = M.BRICK, CUT = M.CONCRETE, Q = Math.PI / 2, CREAM = 0xd6c6a0, STONE = 0xd3cab4, LINE = 0x7d6650, WARM = 0xbfa884, COPPER = 0x79b59b, DARK = 0x25282a, TILE = 0xa04a34;
 const ring = (n: number, r: number, f: (z: number, y: number, a: number, b: number, c: number, i: number) => void) => { for (let i = 0; i < n; i++) { const a = (Math.PI * i) / n, b = (Math.PI * (i + 1)) / n; f(Math.cos(a) * r, Math.sin(a) * r, Math.cos(b) * r, Math.sin(b) * r, a, i); } };
 /** Half a ring standing out from the wall, as in an arch of several orders. */
-function hoop(D: Shape, x: number, y: number, z: number, r: number, w: number, d: number, color: number, n = 12) {
+export function hoop(D: Shape, x: number, y: number, z: number, r: number, w: number, d: number, color: number, n = 12) {
   ring(n, 1, (c0, s0, c1, s1) => { const P = (c: number, s: number, e: number, h: number) => [x + h, y + s * e, z + c * e]; D.quad(P(c0, s0, r, d), P(c0, s0, r + w, d), P(c1, s1, r + w, d), P(c1, s1, r, d), color, CUT); D.quad(P(c0, s0, r + w, d), P(c0, s0, r + w, 0), P(c1, s1, r + w, 0), P(c1, s1, r + w, d), color, CUT); D.quad(P(c0, s0, r, 0), P(c0, s0, r, d), P(c1, s1, r, d), P(c1, s1, r, 0), color, CUT); });
 }
 /** Dark opening with a round top. */
-function hole(D: Shape, x: number, y: number, z: number, w: number, h: number, color = DARK, code = 0) { const r = w / 2, f = h - r; D.quad([x, y, z + r], [x, y, z - r], [x, y + f, z - r], [x, y + f, z + r], color, code); ring(r < 0.6 ? 4 : 8, r, (a, b, c, d) => D.tri([x, y + f, z], [x, y + f + d, z + c], [x, y + f + b, z + a], color, code)); }
+export function hole(D: Shape, x: number, y: number, z: number, w: number, h: number, color = DARK, code = 0) { const r = w / 2, f = h - r; D.quad([x, y, z + r], [x, y, z - r], [x, y + f, z - r], [x, y + f, z + r], color, code); ring(r < 0.6 ? 4 : 8, r, (a, b, c, d) => D.tri([x, y + f, z], [x, y + f + d, z + c], [x, y + f + b, z + a], color, code)); }
 
 const HALF = 3.95, LOW = 28, UP = 31.3;
 function tower(p: Place, z: number) {

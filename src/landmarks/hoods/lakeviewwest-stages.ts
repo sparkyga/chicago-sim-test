@@ -6,8 +6,10 @@ import { rnd } from '../exteriors/townhouses';
 import { scroll } from './lakeviewwest-gable';
 import * as P from './parts';
 import { win } from './lakeviewwest-win';
+import { inside } from './northcenter-shops';
 
 /** Around the crossing of Lincoln, Ashland and Belmont, after photos: what is left of two theaters, a tower of brick, and a corner of glass. */
+const lots = (n: number) => { let t = n * 7919 + 13; return () => (t = (t * 16807) % 2147483647) / 2147483647; };
 const B = M.BRICK, CUT = M.CONCRETE, G = M.GLASS, DARK = 0x2b2927, TERRA = 0xd3c7ac, SHADE = 0xb5a686;
 const face = (S: Shape, x: number, z0: number, z1: number, y0: number, y1: number, c: number, m = 0) => S.quad([x, y0, z1], [x, y0, z0], [x, y1, z0], [x, y1, z1], c, m);
 const urn = (S: Shape, x: number, y: number, z: number, h: number) => { S.box(x, y + h * 0.12, z, h * 0.34, h * 0.24, h * 0.34, TERRA, CUT, 'b'); S.cyl(x, z, y + h * 0.24, y + h * 0.6, h * 0.08, h * 0.19, 8, TERRA, CUT); S.ball(x, y + h * 0.66, z, h * 0.17, h * 0.13, h * 0.17, 7, SHADE, CUT); S.cyl(x, z, y + h * 0.74, y + h, h * 0.07, h * 0.02, 6, TERRA, CUT); };
@@ -70,8 +72,10 @@ export function tower(k: Kit) {
 /** Whole Foods at Belmont and Ashland, 2017: the corner is glass from the ground to the roof, the doors stand in a dark frame, the name over them. */
 export function wholefoods(k: Kit) {
   for (const [a, b, c, d, door] of [[-1531.75, -2228.23, -1533.03, -2216.03, 0], [-1533.03, -2216.03, -1524.11, -2198.99, 1], [-1524.11, -2198.99, -1516.71, -2203.11, 0], [-1516.11, -2199.84, -1497, -2200.1, 0]]) {
-    const p = k.wall(a, b, c, d), S = p.draw, l = Math.hypot(c - a, d - b), H = 12.7, n = Math.max(2, Math.round(l / 2.1)); p.box(0.1, H / 2, 0, 0.3, H, l + 0.15, 0x6f8787, G); for (let i = 0; i <= n; i++) S.box(0.3, H / 2, -l / 2 + (l * i) / n, 0.12, H, 0.07, 0xb7bfc0, 0, 'ktb'); for (let j = 0; j <= 6; j++) S.box(0.29, (H * j) / 6, 0, 0.1, 0.08, l, 0xb7bfc0, 0, 'k'); S.box(0.2, H + 0.1, 0, 0.6, 0.34, l + 0.3, 0xd5d8d6);
+    const p = k.wall(a, b, c, d), S = p.draw, l = Math.hypot(c - a, d - b), H = 12.7, n = Math.max(2, Math.round(l / 2.1)); p.box(0.1, H / 2, 0, 0.3, H, l + 0.15, 0x6f8787, G); for (let i = 0; i <= n; i++) S.box(0.3, H / 2, -l / 2 + (l * i) / n, 0.12, H, 0.07, 0xb7bfc0, 0, 'ktb'); for (let j = 0; j <= 6; j++) S.box(0.29, (H * j) / 6, 0, 0.1, 0.08, l, 0xb7bfc0, 0, 'k'); S.box(0.2, H + 0.1, 0, 0.6, 0.34, l + 0.3, 0xd5d8d6); { const m = Math.max(1, Math.round(l / 5)), w = l / m; for (let j = 0; j < m; j++) { const z = l / 2 - w * (j + 0.5); if (!door) inside(p, 'shelves', 0.262, 0.3, 3.9, z - w / 2 + 0.1, z + w / 2 - 0.1, j % 2); inside(p, 'cafe', 0.262, 6.5, 10.4, z - w / 2 + 0.1, z + w / 2 - 0.1, j % 2); } }
     if (door) { p.box(0.75, 1.9, -2.6, 1.3, 3.8, 7, 0x2f3436, 0, 'b'); win(S, 1.42, 0.1, -2.6, 5.4, 2.9, { cols: 5, rows: 1, frame: 0xa7aeb0, sill: false, lit: true }); p.board(9.6, 4.2, (g, w, h) => { g.clearRect(0, 0, w, h); write(g, 'WHOLE', w / 2, h * 0.36, w * 0.94, h * 0.42, '#eef0ec', { lit: true, weight: 800, outline: '#6f7a78' }); write(g, 'FOODS', w / 2, h * 0.74, w * 0.94, h * 0.42, '#eef0ec', { lit: true, weight: 800, outline: '#6f7a78' }); }, 0.62, 8.2, -1.2, { cut: true, px: 60 }); } }
+  // Farther along Belmont Avenue the wall is planted, in patches of green, purple and brown, and hides the garage. Described in the news of 2017; where the patches sit is a guess.
+  const q = k.wall(-1496.6, -2200.06, -1454, -2200.72); for (const z of [14.6, -14]) q.board(11.2, 7.6, (g, w, h) => { const r = lots(Math.round(z) + 40), C = ['#4f6f3c', '#6d8a4a', '#83a05c', '#6b4a63', '#7d5a72', '#7a5c40', '#5a7a52']; box(g, 0, 0, w, h, '#4a5a38'); for (let i = 0; i < 420; i++) { const x = r() * w, y = r() * h; g.fillStyle = C[Math.floor(Math.abs(Math.sin(x / w * 5 + z) + Math.cos(y / h * 4 + x / w * 3)) * 3 + r()) % 7]; g.beginPath(); g.ellipse(x, y, h * (0.03 + r() * 0.035), h * 0.028, r() * 3, 0, 7); g.fill(); } }, 0.1, 6.6, z, { px: 26 });
 }
 /** The YMCA on Marshfield Avenue, after a postcard of 1928: a ground floor of pale stone with round-headed windows, four flat columns in the middle, stone round the windows of both ends,
  *  a deep band under the top floor, and today's upright sign. */

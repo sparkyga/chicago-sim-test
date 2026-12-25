@@ -9,7 +9,7 @@ import type { Land } from './land';
 import { clamp, Critter, dice, gain, heading, smooth, turnBy } from './moves';
 
 /** Somebody on foot, as the street keeps them. */
-export interface Owner { p: Person; vx: number; vz: number; /** Their size, before the distance makes them smaller. */ scale?: number; /** Somebody who walks at their left. */ mate?: Person | null; /** On an errand: through a door, on a bench, at the bus stop. */ way?: number[] | null }
+export interface Owner { /** How much longer than it is the leash would have to be, metres: they wait then. */ tug?: number; p: Person; vx: number; vz: number; /** Their size, before the distance makes them smaller. */ scale?: number; /** Somebody who walks at their left. */ mate?: Person | null; /** On an errand: through a door, on a bench, at the bus stop. */ way?: number[] | null }
 /** What a dog has in mind. heel: beside its person. ahead: pulls. sniff: stays with a smell until the leash calls. wait: its person stands. greet: goes to see the player. shy: behind its person. */
 type Mind = 'heel' | 'ahead' | 'sniff' | 'wait' | 'greet' | 'shy';
 
@@ -110,6 +110,7 @@ export class Dogs {
     const far = Math.hypot(x - c.x, z - c.z), most = 5 * dt; if (far > most) { x = c.x + ((x - c.x) * most) / far; z = c.z + ((z - c.z) * most) / far; } // pulled round a corner, it does not fly
     const y = this.land.ground(x, z, c.y), mx = (x - c.x) / dt, mz = (z - c.z) / dt; d.vx += (mx - d.vx) * gain(8, dt); d.vz += (mz - d.vz) * gain(8, dt);
     c.put(x, Math.abs(y - c.y) > 1 ? y : c.y + (y - c.y) * gain(18, dt), z); c.pace = Math.hypot(d.vx, d.vz) > 0.08 ? Math.hypot(d.vx, d.vz) : 0;
+    who.tug = Math.hypot(x - p.x, z - p.z) - d.long;
     d.taut += (smooth(0.86, 1, Math.hypot(x - p.x, z - p.z) / d.long) - d.taut) * gain(9, dt);
     { const ex = x - p.x, ez = z - p.z, e = Math.hypot(ex, ez) || 1, n = Math.sin(p.yaw), q = Math.cos(p.yaw), k = gain(12, dt); d.px += ((-(ex * n + ez * q) / e) * d.taut - d.px) * k; d.pz += (((ex * q - ez * n) / e) * d.taut - d.pz) * k; }
     c.shown = who.scale ? clamp(p.scale / who.scale, 0, 1) : 1; // out of sight together

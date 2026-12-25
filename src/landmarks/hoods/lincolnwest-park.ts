@@ -1,12 +1,10 @@
 import { M } from '../../game/art';
 import type { Game } from '../../game/game';
-import { C } from '../../world/classes';
 import { win } from '../exteriors/facade';
 import { walk } from '../exteriors/houses';
 import { clear, group, SANS, write, type Kit, type Place } from '../exteriors/kit';
 import { flat, roofed, type XZ } from '../exteriors/roofs';
-import { repave } from '../ground';
-import { bench, drinkingFountain, flagpole, ironFence, parkSign, playground } from './parts';
+import { bench, drinkingFountain, flagpole, ironFence, parkSign } from './parts';
 import { long, Q } from './lincolnwest-parts';
 
 const CUT = M.CONCRETE, B = M.BRICK;
@@ -58,9 +56,8 @@ function sand(k: Kit) {
 const board = (k: Kit) => { const p = k.at(-436, 371.5, Math.PI), D = p.draw; for (const s of [1, -1]) D.beam([-0.06, 0, s * 1.1], [-0.06, 2.1, s * 1.1], 0.09, 0x8f9496); p.block([[-0.12, -1.7], [0.08, -1.7], [0.08, 1.7], [-0.12, 1.7]], -0.2, 2.4);
   p.board(3.7, 1.05, (c, w, h) => { c.clearRect(0, 0, w, h); c.fillStyle = '#cfd6d6'; c.beginPath(); c.moveTo(0, h * 0.03); c.lineTo(w, h * 0.22); c.lineTo(w * 0.96, h); c.lineTo(w * 0.04, h * 0.95); c.fill(); c.fillStyle = '#4f9db0'; c.beginPath(); c.moveTo(w * 0.01, h * 0.08); c.lineTo(w * 0.985, h * 0.26); c.lineTo(w * 0.95, h * 0.94); c.lineTo(w * 0.05, h * 0.9); c.fill(); write(c, 'ADAMS PARK', w / 2, h * 0.5, w * 0.8, h * 0.34, '#f4f4ee', { font: SANS, weight: 800, stretch: 1.25 }); write(c, 'CHICAGO PARK DISTRICT', w / 2, h * 0.82, w * 0.44, h * 0.09, '#f4f4ee', { font: SANS, weight: 700 }); }, 0, 1.75, 0, { both: true, cut: true, px: 64 }); };
 function adams(k: Kit) {
-  playground(k.at(-422.6, 343, Q), { size: 3, w: 28, d: 21, ground: 0x6489a4, tint: [0x7f2c33, 0xcdbf9a, 0x1d7d66, 0x2c6d4b], seed: 2 });
   sand(k); water(k); filter(k); board(k); house(k);
-  const g = 0xd2ccbf; walk(k, [[-437, 363], [-433.5, 361.4], [-421, 361.2], [-408, 361.5]], 2.2, g); walk(k, [[-437, 372], [-427.6, 385], [-427.6, 388.4]], 2, g); walk(k, [[-424.6, 361.5], [-425.6, 368], [-427.8, 385]], 2, g); walk(k, [[-409.3, 361], [-407.8, 344], [-408, 328.6], [-419.8, 325.6], [-436.8, 325.8]], 1.8, g);
+  const g = 0xd2ccbf; walk(k, [[-437, 363], [-433.5, 361.4], [-421, 361.2], [-408, 361.5]], 2.2, g); walk(k, [[-437, 372], [-427.6, 385], [-427.6, 388.4]], 2, g); walk(k, [[-424.6, 361.5], [-425.6, 368], [-427.8, 385]], 2, g);
   ironFence(k, [[-406.3, 373.5], [-406.9, 311.3], [-437.3, 311.7], [-436.9, 386.5]], { gates: [[-437.2, 326], [-437.1, 363], [-437, 373], [-406.5, 361]], h: 1.3 });
   ironFence(k, [[-420.6, 312.6], [-420.4, 324.2], [-433.6, 324.4], [-433.8, 312.7]], { gates: [[-428, 324.4]], h: 1.1 });
   // Boulders to climb on, benches along the walks.
@@ -70,13 +67,11 @@ function adams(k: Kit) {
 }
 /** Clybourn Park over the subway: green climbing towers with a brown roof, a net, swings, on wood chips. */
 function clybourn(k: Kit) {
-  playground(k.at(-196.6, 741.6, -Q / 2), { size: 3, w: 26, d: 16, ground: 0xa27d58, tint: [0x2a7360, 0x6fae3e, 0x9c7a58, 0x31639b], seed: 0 });
   parkSign(k.at(-206.4, 760.6, -Q * 1.5), { name: 'CLYBOURN PARK' }); walk(k, [[-218.6, 748.6], [-209.6, 750], [-196, 763.8], [-186, 763.4]], 2.1);
   ironFence(k, [[-223.6, 743.6], [-181.7, 784.2]], { gates: [[-217.3, 749.6], [-197, 769.3]], h: 1.3 }); for (const [x, z] of [[-202.5, 756], [-198.8, 759.7], [-189.2, 763.6]]) bench(k.at(x, z, Q / 2), {});
 }
 /** Privet Park, the corner of Maud and Sheffield: a small playground of blue posts and yellow panels, hedges of privet. */
 function privet(k: Kit) {
-  playground(k.at(-291.2, 544.2, 0), { size: 1, w: 13, d: 9.5, ground: 0x9c7a56, tint: [0x2f5aa8, 0xb7a385, 0xe0a52a, 0xe0a52a], seed: 1 });
   parkSign(k.at(-285, 555.2, -Q), { name: 'PRIVET PARK' }); ironFence(k, [[-303.6, 545.2], [-290.6, 556.6], [-282, 556.7], [-282, 535]], { gates: [[-297, 551], [-282, 545]], h: 1.2 });
   walk(k, [[-281.4, 549.8], [-289, 550.6], [-297.2, 550.8]], 1.7); for (const [x, z, a] of [[-287, 551.9, Q], [-291.5, 552.2, Q]]) bench(k.at(x, z, a), {}); drinkingFountain(k.at(-286.7, 547.8));
   const S = k.at(-295.5, 536, 0), D = S.draw; for (let i = 0; i < 9; i++) D.box(-4 + i * 1.55 + (i < 3 ? 0 : 0), 0.45, i < 3 ? 1.6 - i * 0.7 : -0.2, 1.6, 1.1, 0.8, i % 2 ? 0x4c6d3a : 0x527540, M.FOLIAGE, 'b');
@@ -85,8 +80,7 @@ function privet(k: Kit) {
 const icky = (k: Kit) => { for (const [x, z, a] of [[-247, 444.6, -Q], [-247, 450.6, Q], [-236, 445, -Q]]) bench(k.at(x, z, a), {}); };
 
 export function parks(g: Game) {
-  repave(g, [[-437, 326], [-408, 326], [-408, 360], [-437, 360]], { [C.PLAYGROUND]: C.LAWN }, true);
-  g.world.clearing([[-434.5, 312], [-420, 312], [-420, 325], [-434.5, 325]], { cars: false }); clear(g, -422.6, 343, 9.5); clear(g, -430.2, 366.6, 4.6); clear(g, -428.2, 383, 4.5, { furniture: false, doors: true });
-  clear(g, -196.6, 741.6, 12); clear(g, -291.2, 544.2, 6.5);
+  g.world.clearing([[-434.5, 312], [-420, 312], [-420, 325], [-434.5, 325]], { cars: false }); clear(g, -430.2, 366.6, 4.6); clear(g, -428.2, 383, 4.5, { furniture: false, doors: true });
+ 
   group(g, 'lw:adams', -421, 354, 220, adams); group(g, 'lw:clybourn', -197, 748, 200, clybourn); group(g, 'lw:privet', -291, 546, 180, privet); group(g, 'lw:icky', -247, 447, 150, icky);
 }

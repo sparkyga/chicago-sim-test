@@ -51,10 +51,15 @@ const ON: Plan = {
   hip: { a: 0.12, b: 0.95, via: [[-0.08, 0.93, 0.26]] }, near: { a: 0, b: 0.3 }, lift: { a: 0.68, b: 1 }, far: { a: 0.15, b: 0.72, via: [[0.13, 0.56, 0.26], [0.17, 0.52, -0.02]] },
   hold: { a: 0, b: 0.4 }, reach: { a: 0.02, b: 0.5, via: [[0.18, 1.18, 0.1]] }, bow: [[0.25, 0.14, 0.14, 0.3], [0.6, 0.16, 0.08, 0.1], [1, 0, 0, 0]],
 };
+/** Or over the back of the seat, as on a big one. */
+const OVER: Plan = {
+  ...ON, time: 0.64, hip: { a: 0.08, b: 0.94, via: [[-0.1, 0.95, 0.36], [-0.12, 1.02, 0.2]] }, far: { a: 0.12, b: 0.92, via: [[-0.66, 0.66, 0.46], [-0.8, 1.16, 0.08], [-0.46, 0.9, -0.36]] },
+  bow: [[0.2, 0.22, 0.08, 0.25], [0.5, 0.42, 0.24, 0.12], [0.8, 0.16, 0.05, 0], [1, 0, 0, 0]],
+};
 
 /** A moped with a floor for the feet: one sits upright as on a chair, puts a foot down at the lights and feels the springs. */
 export class Moped extends Cycle {
-  plan = ON; gaze = -0.17; brow = [0.15, 0.195] as const; pipe = [-0.84, 0.29, 0.19] as const;
+  plan = ON; also = [OVER]; gaze = -0.17; brow = [0.15, 0.195] as const; pipe = [-0.84, 0.29, 0.19] as const;
   private readonly springs: Sprung; private readonly bob = new Spring(); private readonly fore = new Spring(); private readonly side = new Spring(); private bend = 0;
 
   constructor(m: Model, private o: { body: THREE.Object3D; stand: THREE.Object3D; turns: THREE.Object3D[] }, private lamps: Lamps) { super(m); this.springs = new Sprung(o.body, { dive: 0.0062, lean: 0, hz: 2, firm: 0.42, room: 0.05, cy: 0.35 }); for (const l of this.legs) { l.back = -0.32; l.ahead = 0.3; l.pace = 0.2; } }

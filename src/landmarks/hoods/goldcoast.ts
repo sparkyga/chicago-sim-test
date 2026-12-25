@@ -12,6 +12,12 @@ import * as Q from './goldcoast-places';
 import * as X from './goldcoast-astor3';
 import * as Y from './goldcoast-dearborn3';
 import { drive1100, newberry } from './goldcoast-high';
+import { drive } from './goldcoast-drive';
+import { towers } from './goldcoast-towers';
+import * as K from './goldcoast-block1';
+import * as V from './goldcoast-block2';
+import * as O from './goldcoast-south';
+import { shops } from './goldcoast-shops';
 
 /** Gold Coast: what is added by hand to schools, churches, parks and houses, see world/book/goldcoast.ts for the walls themselves. */
 export function goldcoast(g: Game) {
@@ -73,7 +79,8 @@ export function goldcoast(g: Game) {
     ['gc-cedar', 1945, 1940, 230, R.cedar30, R.cedar42],
   ]);
   group(g, 'gc-astor1210', 1904, 1758, 260, astor1210);
-  group(g, 'gc-drive1212', 2034, 1715, 900, Y.drive1212);
+  drive(g);
+  towers(g);
   group(g, 'gc-newberry', 1749, 2042, 2400, newberry);
   group(g, 'gc-drive1100', 2065, 1931, 2400, drive1100);
   Q.places(g);
@@ -85,6 +92,8 @@ export function goldcoast(g: Game) {
     ['gc-head3', 1857, 1619, 260, Q.heads[1]],
     ['gc-head4', 2069, 2005, 260, Q.heads[2]],
     ['gc-head5', 1921, 2080, 260, Q.heads[3]],
+    ['gc-well1', 1797, 1653, 260, Q.wells[0]],
+    ['gc-well2', 1970, 2080, 260, ...Q.wells.slice(1)],
     ['gc-mariano', 1811, 2022, 190, Q.mariano],
   ]);
   clear(g, 1930.6, 1703.9, 2, { trees: false, furniture: false, buildings: true }); // 1221 Astor: lower in the survey than it is
@@ -97,4 +106,42 @@ export function goldcoast(g: Game) {
     ['gc-schiller10', 1778, 1332, 230, X.schiller10],
     ['gc-fisher', 1778, 1746, 200, X.fisher],
   ]);
+  quarter(g, 'gc-block1', 1790, 1680, [
+    ['gc-state1234', 1752, 1640, 230, K.state1234],
+    ['gc-state1243', 1778, 1632, 230, K.state1243, K.state1247],
+    ['gc-state1201', 1782, 1771, 230, K.state1201],
+    ['gc-scott17', 1836, 1691, 230, K.scott17],
+    ['gc-scott23', 1857, 1690, 230, K.scott23],
+    ['gc-scott24', 1847, 1670, 230, K.scott24],
+    ['gc-astor1201', 1935, 1762, 230, K.astor1201],
+    ['gc-astor1214', 1894, 1708, 230, K.astor1214],
+  ]);
+  quarter(g, 'gc-block2', 1880, 1500, [
+    ['gc-ritchie', 1932, 1548, 230, V.ritchie],
+    ['gc-lsd1250', 2037, 1601, 300, V.drive1250],
+    ['gc-state1328', 1746, 1467, 230, V.state1328],
+    ['gc-state1347', 1775, 1407, 230, V.state1347],
+    ['gc-state1415', 1777, 1298, 230, V.state1415],
+    ['gc-astor1525', 1869, 1074, 230, V.astor1525],
+  ]);
+  quarter(g, 'gc-block3', 1645, 1240, [
+    ['gc-dearborn1247', 1675, 1630, 230, V.dearborn1247],
+    ['gc-dearborn1500', 1624, 1161, 230, V.dearborn1500],
+    ['gc-dearborn1450', 1632, 1200, 260, V.dearborn1450],
+    ['gc-dearborn1421', 1665, 1265, 230, V.dearborn1421],
+    ['gc-schiller50w', 1616, 1342, 230, V.schiller50w],
+  ]);
+  quarter(g, 'gc-south1', 1990, 2015, [
+    ['gc-bellevue43', 1962, 2059, 230, ...O.bellevue],
+    ['gc-bellevue67', 2034, 2059, 230, ...O.bellevueEast],
+    ['gc-bellevue52', 1975, 2027, 230, ...O.bellevueNorth],
+    ['gc-cedar19', 2000, 1968, 240, ...O.cedar],
+    ['gc-cedar60', 2000, 1938, 230, ...O.cedarNorth],
+  ]);
+  quarter(g, 'gc-south2', 1950, 1862, [
+    ['gc-elm21', 1882, 1878, 230, ...O.elmWest],
+    ['gc-elm51', 1985, 1877, 240, ...O.elmEast],
+    ['gc-elm38', 1950, 1850, 250, ...O.elmNorth],
+  ]);
+  shops(g);
 }

@@ -4,6 +4,7 @@ import { clearWall, quarter } from '../exteriors/kit';
 import { Shape } from '../../world/build/shape';
 import { Standins } from '../exteriors/standins';
 import { awning, court3550 } from './towersnorth-doors';
+import { front443, front629 } from './towersnorth-fronts';
 import { High, type P2 } from './towersnorth-kit';
 
 const LIME = 0xd9d0bd, CREAM = 0xe9e2d2, COPPER = 0x6fa896, SLATE = 0x5c656b, DARK = 0x2c3338;
@@ -328,6 +329,8 @@ export function towersnorth(g: Game) {
   put('tn441', 735, -1701, oakdale441);
   put('tn3130', 950, -2065, n3130);
   put('tn451', 739, -1164, wrightwood);
+  put('tn443', 753, -1192, front443);
+  put('tn629', 391, -853, front629);
   put('tn2960', 1046, -1768, n2960);
   put('tn320', 994, -1760, oakdale);
   put('tn2800', 1078, -1460, n2800);

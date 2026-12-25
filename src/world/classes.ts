@@ -21,10 +21,10 @@ export const PALETTE: number[] = (() => {
   set(C.TRAIL, 0x9a938c); set(C.STEPS, 0xc4bdb0); set(C.LAWN, 0x91b76c); set(C.GRASS, 0x84b265);
   set(C.MEADOW, 0xb5b866); set(C.WOODS, 0x5f8f53); set(C.FLOWERS, 0xd98bab); set(C.SAND, 0xf0ddab);
   set(C.ROCK, 0xb3aea4); set(C.PIER, 0xc3beb3); set(C.PITCH, 0x7fae63); set(C.COURT, 0x4d86a8);
-  set(C.TRACK, 0xb9583f); set(C.PLAYGROUND, 0xd99a5b); set(C.BALLAST, 0x94877b); set(C.DIRT, 0xb99a77);
+  set(C.TRACK, 0xb9583f); set(C.PLAYGROUND, 0x7b927a); set(C.BALLAST, 0x94877b); set(C.DIRT, 0xb7ad9a);
   set(C.PAVED, 0xb7b2a8); set(C.POOL, 0x5fd0e6); set(C.LAKE, 0x3f93bd); set(C.RIVER, 0x5a8f86);
   set(C.POND, 0x5b9c96); set(C.PAINT_WHITE, 0xf4f1ea); set(C.PAINT_YELLOW, 0xf3c64a);
-  set(C.PAINT_GREEN, 0x5fae74); set(C.DECK, 0xc9c3b7); set(C.INFIELD, 0xc99a6b); set(C.BUILDING, 0xb08a78);
+  set(C.PAINT_GREEN, 0x5fae74); set(C.DECK, 0xc9c3b7); set(C.INFIELD, 0xd0a880); set(C.BUILDING, 0xb08a78);
   set(C.CITY, 0xbfb6a6); set(C.BOARDWALK, 0xb08a5f); set(C.LOT_PAINT, 0xe9e6de); set(C.COURT_PAINT, 0xf4f1ea);
   set(C.CURB, 0xddd8cd); set(C.WALL, 0xaaa59b); set(C.TIES, 0x5d5148); set(C.PLATFORM, 0xc6beb0); set(C.ICE, 0xb9ccd6); set(C.TACTILE, 0xa85c45);
   set(C.REDBRICK, 0x8e5546); set(C.YELLOWBRICK, 0xcdb28a);

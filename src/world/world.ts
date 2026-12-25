@@ -768,6 +768,9 @@ export class World {
     return t ?? (f.kind === 'deck' ? this.walks.step(x, z, f.y) : f.y);
   }
 
+  /** Is there a flight of steps under a point? */
+  onSteps(x: number, z: number, maxY: number) { const f = this.floor(x, z, maxY), s = f.prism?.steps; return s ? treadAt(s, x, z) !== null : f.kind === 'deck' && this.walks.step(x, z, f.y) !== f.y; }
+
   /** Lowest underside at or above minY. */
   ceiling(x: number, z: number, minY: number) {
     let y = this.collision.ceiling(x, z, minY);

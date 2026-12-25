@@ -1,19 +1,35 @@
 import type { Game } from '../../game/game';
 import { group } from '../exteriors/kit';
+import { lay } from '../ground';
+import { C } from '../../world/classes';
+import { chalk, goal } from './parks-fields';
+import { band, BLUE, CHIPS, oval, rect, RED, TAN, TURF, type XZ } from './parks-kit';
 import * as P from './parts';
 
-/** Playgrounds the map only knows as a patch of rubber: schools, courtyards and small lots nobody has built by hand. What stands in them is not known, so each gets a
+/** Playgrounds the map only knows as a patch of rubber: schools, courtyards and small lots nobody has built by hand. What stands in them is not known in detail, so each gets a
  *  tower with a slide, swings and spring animals of the size that fits, in colours of its own. Middle, turn, size as in `playground`, and width and depth if smaller. The
  *  spots were looked for inside the mapped outlines, where neither a trunk nor a wall is in the way. */
 export const LOTS: [x: number, z: number, turn: number, size: 1 | 2 | 3, w?: number, d?: number][] = [
-  [-2915.6, 1701.2, 0.28, 3], [-2908.8, -267.1, 0.13, 3], [-2756.9, 1450.4, 1.59, 2], [-2750.5, 127.5, -1.55, 2], [-2715, 136.5, -1.54, 1],
-  [-2702.2, -1581.5, 1.63, 1], [-2384.8, 1488.1, -1.55, 2], [-2230.3, 1295.1, 2.23, 3], [-2067, 479.4, 1.6, 2], [-2020.4, 1949.7, 0.02, 3], [-2016.7, -2656.5, 1.6, 1, 11, 7.2],
-  [-1971.4, 1989.2, 1.6, 1], [-1852, -79.3, -0.77, 1], [-1783.5, -3037.9, 1.59, 1], [-1668.1, -2078.4, 0.01, 2, 16.5, 11], [-1617.3, -2075.3, -1.55, 2],
-  [-1496.9, 869, 1.58, 2], [-1462.4, -229.5, -0.79, 1], [-1453.3, -218.5, 0.78, 2, 16.5, 11], [-1180.6, 1320.9, 0.02, 1], [-745.4, -902, 2.33, 1, 9, 6.5],
-  [-732.7, -881.1, 0.71, 1], [-94.1, -3120.3, 0.01, 3], [138.9, -87.4, 1.56, 3], [142.3, -132.2, 1.58, 3], [238, -2598.3, 1.57, 2],
+  [-2946, 1713, 0.82, 2], [-2756.9, 1450.4, 1.59, 2], [-2750.5, 127.5, -1.55, 2], [-2715, 136.5, -1.54, 1],
+  [-2704, -1582.4, -1.51, 1], [-2384.8, 1488.1, -1.55, 2], [-2020.4, 1949.7, 0.02, 3], [-2016.7, -2656.5, 1.6, 1, 11, 7.2],
+  [-1971.4, 1989.2, 1.6, 1], [-1852, -79.3, -0.77, 1], [-1666.4, -2077.6, 0.01, 2, 16, 9.6], [-1617.3, -2075.3, -1.55, 2],
+  [-1496.9, 869, 1.58, 2], [-1462.4, -229.5, -0.79, 1], [-1453.3, -218.5, 0.78, 2, 16.5, 11], [-1180.6, 1320.9, 0.02, 1], 
+  [-94.1, -3120.3, 0.01, 3], [138.9, -87.4, 1.56, 3], [142.3, -132.2, 1.58, 3], [238, -2598.3, 1.57, 2],
   [533.2, -2663.3, 0.02, 2], [758.6, -966.9, 0.41, 1, 10, 7.5], [806.6, 2017.3, 0.21, 2],
   [899.1, 1297.8, 1.59, 2, 16.5, 11], [903.1, 1391.1, -1.54, 2, 16.5, 11], [991.3, -321.3, 1.6, 3], [1041.1, -303.8, 0.02, 2],
 ];
+/** Color of the ground on the lots above, seen from the air in spring 2025: there is no usual one. Whatever is not in the list is gray green. */
+const DARK = C.PARKING, COATS: [look: number, ...at: XZ[]][] = [
+  [BLUE, [-2750.5, 127.5], [-2715, 136.5], [-2020.4, 1949.7], [-1180.6, 1320.9], [-94.1, -3120.3], [806.6, 2017.3]], [DARK, [-2384.8, 1488.1], [-1666.4, -2077.6], [-1496.9, 869], [758.6, -966.9]],
+  [TAN, [-1852, -79.3], [-1462.4, -229.5], [-1453.3, -218.5]], [CHIPS, [-2704, -1582.4], [238, -2598.3], [533.2, -2663.3], [1041.1, -303.8]], [C.CITY, [991.3, -321.3]],
+];
 export function cityPlaygrounds(g: Game) {
+  for (const [look, ...at] of COATS) for (const [x, z] of at) lay(g, rect(x - 17, z - 17, x + 17, z + 17), look, C.PLAYGROUND, [C.PLAYGROUND]);
+  // Clemente: rubber in the narrow end of the mapped outline, bare gravel in the wide one.
+  lay(g, rect(-2963, 1686, -2894, 1731), C.CITY, C.PAVED, [C.PLAYGROUND]); lay(g, [[-2936, 1696], [-2934, 1696], [-2934, 1713.6], [-2949.3, 1728.4], [-2960.6, 1717.4]], RED);
+  // Drummond: a small field of turf with a blue track around it, since 2020. St. Andrew: half blacktop, half turf. No playground at either. Burley: the playground of 2023 lies where a fence was.
+  const T = rect(-2072.4, 474, -2057.2, 497); lay(g, rect(-2076, 469, -2054.6, 500), C.PAVED, C.PAVED, [C.PLAYGROUND]); lay(g, band([[-2073.8, 485], [-2073.8, 474.4], [-2070, 472.4], [-2058, 472.4], [-2055.8, 476], [-2055.4, 484], [-2053.4, 491], [-2055.4, 497.6], [-2070, 498.4], [-2073.6, 496], [-2073.8, 485]], 1.8), BLUE, C.TRACK); lay(g, T, TURF, C.PITCH);
+  lay(g, rect(-1791, -3045.4, -1776, -3006), C.PAVED, C.PAVED, [C.PLAYGROUND]); lay(g, rect(-1784.8, -3044.8, -1777, -3008), TURF, C.PITCH); for (const R of [rect(-1786, -3046, -1775.6, -3006), rect(-2075.4, 470, -2059.6, 489), rect(-1677, -2084.4, -1657.6, -2070.8)]) g.world.clearing(R, { trees: false, furniture: false, cars: false, plants: true });
+  group(g, 'pk-drummondturf', -2065, 485, 160, (k) => { k.cast = 0; chalk(k, rect(-2071.6, 474.8, -2058, 496.2)); chalk(k, [[-2071.6, 485.5], [-2058, 485.5]], false); chalk(k, oval(-2064.8, 485.5, 2.2, 2.2, 0, 18)); for (const [z, a] of [[474.8, -Math.PI / 2], [496.2, Math.PI / 2]] as const) goal(k.at(-2064.8, z, a), 3, 1.7); });
   LOTS.forEach(([x, z, a, size, w, d], i) => group(g, `pg:${Math.round(x)}:${Math.round(z)}`, x, z, 200, (k) => { k.cast = 60; P.playground(k.at(x, z, a), { size, w, d, seed: i * 2 + (i % 3), ground: false }); }));
 }

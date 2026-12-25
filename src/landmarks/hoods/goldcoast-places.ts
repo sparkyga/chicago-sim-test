@@ -5,7 +5,7 @@ import type { Shape } from '../../world/build/shape';
 import { clear, type Kit, type Place } from '../exteriors/kit';
 import { repave } from '../ground';
 import { bench } from './parts/grounds';
-import { ironFence, parkSign, playground } from './parts/parks';
+import { ironFence, parkSign } from './parts/parks';
 import { C, front, mute } from './goldcoast-kit';
 
 const B = M.BRICK, CUT = M.CONCRETE, SH = M.SHINGLE, LEAD = 0x3a4248;
@@ -38,8 +38,7 @@ export function chrysostom(k: Kit) {
 /** Goudy Square Park: a playground on red rubber behind an iron fence, brick walks, and the turtle that drinks from a stone basin. */
 export function goudy(k: Kit) {
   ironFence(k, [[1896.6, 1584.2], [1943.6, 1583.0], [1945.0, 1618.6], [1902.4, 1620.2]], { closed: true, h: 1.3, gates: [[1899.8, 1602.6], [1920, 1583.6]], gap: 2.6 });
-  const p = k.at(1923.5, 1604.2, 0.03); playground(p, { size: 3, seed: 2, w: 27, d: 25, ground: 0x9a5240, tint: [0x2c3136, 0x7fa0c4, 0x2f7a52, 0x3a8a5c] });
-  for (const [x, z, a] of [[1907.0, 1593.5, 0], [1907.6, 1611.6, 0], [1939.2, 1594.6, Math.PI], [1939.9, 1610.0, Math.PI], [1915.5, 1585.6, -Math.PI / 2], [1930.0, 1585.4, -Math.PI / 2], [1915.0, 1619.0, Math.PI / 2], [1931.0, 1618.4, Math.PI / 2]]) bench(k.at(x, z, a));
+  for (const [x, z, a] of [[1907.0, 1593.5, 0], [1939.2, 1594.6, Math.PI], [1939.9, 1610.0, Math.PI], [1915.5, 1585.6, -Math.PI / 2], [1930.0, 1585.4, -Math.PI / 2], [1915.0, 1619.0, Math.PI / 2], [1931.0, 1618.4, Math.PI / 2]]) bench(k.at(x, z, a));
   parkSign(k.at(1896.2, 1607.2, Math.PI), { name: 'GOUDY SQUARE PARK' });
   turtle(k.at(1905.2, 1603.4, -0.6));
 }
@@ -91,3 +90,9 @@ export function slit(k: Kit) {
   const p = k.wall(1694.9, 1187.75, 1697.8, 1187.7, 6.1); p.draw.quad([0, 9.25, 1.45], [0, 9.25, -1.45], [-1.24, 9.25, -1.45], [-1.24, 9.25, 1.45], 0x5f6468, M.CONCRETE, true); p.block([[0, 1.45], [0, -1.45], [-1.24, -1.45], [-1.24, 1.45]], -0.4, 9.25);
   const v = [[0, 1.45], [0, -1.45], [-1.24, -1.45], [-1.24, 1.45]].map(([a, b]) => p.world(a, 9.25, b)); p.floors.quad(v[0], v[1], v[2], v[3], 0.2, 6);
 }
+/** Light wells and slits between houses that nobody came out of: closed at the height of the roof beside them, a pane of skylight in the larger ones. x0, x1, z0, z1, from, to. */
+const WELLS = [[1792.4, 1800.8, 1650.5, 1655.9, 5.6, 20.4], [1933.9, 1938.8, 2106.4, 2110.6, 8.6, 26.3], [1974.8, 1978.7, 2073.3, 2080.7, 4.6, 16.5], [2047.5, 2050.1, 2007.8, 2010.7, 11.6, 17.7], [1998.9, 1999.9, 2074.6, 2081.4, 4.6, 17.8]];
+export const wells = WELLS.map(([x0, x1, z0, z1, y0, y1]) => (k: Kit) => {
+  const p = k.at((x0 + x1) / 2, (z0 + z1) / 2, 0, 0), a = (x1 - x0) / 2, b = (z1 - z0) / 2, r: [number, number][] = [[a, b], [a, -b], [-a, -b], [-a, b]]; p.draw.quad([a, y1, b], [a, y1, -b], [-a, y1, -b], [-a, y1, b], 0x8f8c85, M.CONCRETE, true); p.block(r, y0, y1);
+  const v = r.map(([x, z]) => p.world(x, y1, z)); p.floors.quad(v[0], v[1], v[2], v[3], 0.2, 6); if (a > 2) p.draw.box(0, y1 + 0.2, 0, a, 0.4, b, 0x55636a, M.GLASS, 'b');
+});

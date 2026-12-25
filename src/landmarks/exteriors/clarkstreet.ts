@@ -1,9 +1,7 @@
 import { M } from '../../game/art';
 import { canopy, cornice, each, globe, mine, shellTop, volume, win } from './facade';
-import { awning, blade, box, glow, label, lamplight, SERIF, write, type Draw, type Kit } from './kit';
-import { fascia } from './lakeview';
+import { box, column, glow, label, lamplight, SERIF, write, type Draw, type Kit } from './kit';
 import { stand } from './rooftops';
-import type { XZ } from './roofs';
 
 /** Clark Street and the corner behind the bleachers: the concert hall, the bars, the pub with the relief over its door. */
 const B = M.BRICK, ST = M.STONE, CUT = M.CONCRETE;
@@ -52,25 +50,24 @@ export function metro(k: Kit) {
   D.box(1.75, 7.5, 0.3, 2, 3.3, 0.3, iron); D.beam([0.2, 9.35, 0.3], [2.8, 9.35, 0.3], 0.09, iron); for (const s of [1, -1]) p.board(1.9, 3.2, face, 1.75, 7.5, 0.3 + s * 0.17, { a: -s * Math.PI / 2, key: 'metroface', px: 120 }); p.block([[0.7, 0.1], [2.8, 0.1], [2.8, 0.5], [0.7, 0.5]], 5.8, 9.2);
 }
 
-/** The sports bar with the batting cages: a plain brick box from 1985, with a long sign and glass doors that fold away in summer. */
+/** The sports bar with the batting cages: two storeys of golden brick from 1934, arches of brick over the upper windows, green awnings on both floors, bunting under the roof (street camera, October 2022). */
 export function sluggers(k: Kit) {
-  const p = k.wall(-507.3, -2946.7, -519.2, -2965.9), D = p.draw, W = 22.5, brick = 0x965e4e, H = 8.6;
+  const p = k.wall(-507.3, -2946.7, -519.2, -2965.9), D = p.draw, W = 22.5, brick = 0xb98d55, dark = 0xa07844, green = 0x1f4a36, H = 8.6;
   D.box(0.09, H / 2, 0, 0.18, H, W, brick, B, 'kb'); p.block([[0, -W / 2], [0.3, -W / 2], [0.3, W / 2], [0, W / 2]], -0.4, H);
-  D.box(0.14, 0.3, 0, 0.28, 0.9, W + 0.04, 0xb9b0a0, CUT, 'kb'); D.box(0.16, H + 0.1, 0, 0.5, 0.3, W + 0.1, 0xd2c8b4, CUT);
-  for (const z of [-W / 2 + 0.45, -3.7, 3.7, W / 2 - 0.45]) { D.box(0.24, 4.2, z, 0.2, 8.4, 0.9, 0x875243, B, 'kb'); D.box(0.26, H - 0.5, z, 0.3, 0.3, 1.1, 0xd2c8b4, 0, 'k'); }
-  // Folding doors, with what one sees behind them.
-  const bay: Draw = (c, w, h) => { box(c, 0, 0, w, h, '#1b2024'); lamplight(c, w * 0.02, h * 0.05, w * 0.96, h * 0.9, '#2c2a28'); for (let i = 0; i < 4; i++) { box(c, w * (0.08 + i * 0.24), h * 0.14, w * 0.15, h * 0.16, '#111517'); box(c, w * (0.09 + i * 0.24), h * 0.155, w * 0.13, h * 0.13, ['#4fae62', '#3f86c4', '#4fae62', '#c4603f'][i]); } box(c, w * 0.04, h * 0.6, w * 0.92, h * 0.05, '#7a5233'); for (let i = 0; i < 9; i++) box(c, w * (0.07 + i * 0.1), h * 0.65, w * 0.03, h * 0.25, '#3a2a1e'); for (let i = 1; i < 6; i++) box(c, (w * i) / 6 - w * 0.006, 0, w * 0.012, h, '#0f1214'); box(c, 0, h * 0.35, w, h * 0.015, '#0f1214'); };
-  for (const z of [-7.3, 7.3]) p.board(6.1, 2.9, bay, 0.2, 1.85, z, { key: 'slugbay', px: 80 });
-  p.board(5.6, 3, (c, w, h) => { box(c, 0, 0, w, h, '#151a1e'); for (let i = 0; i < 4; i++) { lamplight(c, w * (0.02 + i * 0.245), h * 0.18, w * 0.225, h * 0.75); box(c, w * (i % 2 ? 0.035 + i * 0.245 : 0.21 + i * 0.245), h * 0.5, w * 0.012, h * 0.16, '#c9b27a'); } write(c, 'DUGOUT ENTRANCE', w / 2, h * 0.09, w * 0.8, h * 0.09, '#f4f1e6', { lit: true, weight: 700 }); }, 0.2, 1.5, 0, { px: 80 });
-  // The sign box over the whole ground floor, a scoreboard beside it with nothing on it that has not happened.
-  fascia(p, 'SLUGGERS', 0, 4.75, 11, 1.7, '#ffffff', '#173a7a', { lit: true, out: 0.5, border: '#c8202f' });
-  fascia(p, 'WORLD CLASS SPORTS BAR', 0, 3.6, 11, 0.5, '#ffffff', '#c8202f', { out: 0.46 });
-  for (const s of [1, -1]) canopy(p, 0.18, s * 8.3, 5.1, 3.45, 0.75, 1.3, s > 0 ? 0x173a7a : 0xb3262f);
-  for (const z of [-8, -5.6, 5.6, 8]) win(D, 0.18, 5.9, z, 1.6, 1.55, { cols: 2, rows: 2, trim: 0xd2c8b4, head: 0.26, lit: z > 6 });
-  p.board(5, 1.5, (c, w, h) => { box(c, 0, 0, w, h, '#1f4d38'); write(c, 'BATTING CAGES UPSTAIRS', w / 2, h * 0.27, w * 0.92, h * 0.26, '#f4f1e6', { weight: 700 }); ['FAST 80', 'MEDIUM 60', 'SLOW 40'].forEach((t, i) => write(c, t, w * (0.19 + i * 0.31), h * 0.72, w * 0.27, h * 0.24, i ? '#f4f1e6' : '#ffd24a', { weight: 700 })); }, 0.26, 6.9, 0, { px: 96 }); D.box(0.2, 6.9, 0, 0.1, 1.64, 5.14, 0xd2c8b4, 0, 'k');
-  // A ball on two bats stands on the edge of the roof.
-  for (const s of [1, -1]) D.tube([[0, H + 0.1, s * 1.7], [0.02, H + 1.4, s * 0.5], [0.04, H + 3, -s * 1.1]], [0.07, 0.12, 0.19], 8, 0xc89a5c, M.BOARDS);
-  D.ball(0.1, H + 1.55, 0, 0.8, 0.8, 0.8, 14, 0xf4f1e8); for (const s of [1, -1]) D.tube(Array.from({ length: 9 }, (_, i) => { const a = -1.1 + i * 0.275; return [0.1 + Math.cos(a) * 0.7, H + 1.55 + Math.sin(a) * 0.8, s * (0.28 + 0.24 * Math.sin(a) * Math.sin(a)) + 0]; }), Array(9).fill(0.022), 4, 0xc8202f);
+  D.box(0.14, 0.3, 0, 0.28, 0.9, W + 0.04, 0xb9b0a0, CUT, 'kb'); D.box(0.16, H + 0.1, 0, 0.5, 0.26, W + 0.1, 0x5c4a34, CUT);
+  for (const [i, z] of [8.4, 2.9, -2.6, -8.1].entries()) {
+    // Upstairs: a broad window under an awning, a flat arch of darker brick over it, bunting above that.
+    win(D, 0.18, 5.2, z, 3.4, 1.5, { cols: 4, rows: 1, trim: dark, frame: 0x2b2826, lit: i === 1, sill: true }); canopy(p, 0.18, z, 3.9, 6, 0.75, 0.9, green, 0.22);
+    { const N = 7, q = (n: number): [number, number] => { const a = Math.PI * (0.16 + (0.68 * n) / N); return [z + Math.cos(a) * 2.4, 6.05 + Math.sin(a) * 1.25]; }; for (let n = 0; n < N; n++) { const [z0, y0] = q(n), [z1, y1] = q(n + 1); D.beam([0.2, y0, z0], [0.2, y1, z1], 0.16, dark, B); } }
+    p.board(1.9, 0.95, (c, w, h) => { c.clearRect(0, 0, w, h); for (const [r, col] of [[1, '#24478f'], [0.72, '#f1ede2'], [0.42, '#b3262e']] as const) { c.fillStyle = col; c.beginPath(); c.arc(w / 2, 0, (w / 2) * r, 0, Math.PI); c.fill(); } }, 0.24, 7.95, z, { cut: true, key: 'bunt', px: 64 });
+    // Downstairs: dark windows that fold away in summer, one long awning broken by the doors.
+    if (i !== 1) { D.box(0.12, 1.9, z, 0.18, 3, 4.6, 0x1f2723, 0, 'k'); p.board(4.3, 2.5, (c, w, h) => { box(c, 0, 0, w, h, '#1b2024'); lamplight(c, w * 0.02, h * 0.05, w * 0.96, h * 0.9, '#2c2a28'); for (let n = 0; n < 4; n++) { box(c, w * (0.07 + n * 0.24), h * 0.14, w * 0.14, h * 0.18, '#111517'); box(c, w * (0.08 + n * 0.24), h * 0.16, w * 0.12, h * 0.14, ['#2f8f5a', '#2f6db5', '#c05a2f', '#8f3f8a'][n]); box(c, w * n * 0.25, 0, w * 0.01, h, '#1f2723'); } for (let n = 0; n < 9; n++) box(c, w * (0.04 + n * 0.107), h * 0.64, w * 0.03, h * 0.2, '#7a5a38'); }, 0.225, 1.75, z, { key: 'slugbay', px: 72 }); }
+    else { D.box(0.12, 1.6, z, 0.18, 3.2, 3.4, 0x1f2723, 0, 'k'); p.board(3, 2.5, (c, w, h) => { box(c, 0, 0, w, h, '#151a1e'); for (let n = 0; n < 2; n++) { lamplight(c, w * (0.04 + n * 0.48), h * 0.05, w * 0.44, h * 0.92); box(c, w * (n ? 0.55 : 0.43), h * 0.5, w * 0.02, h * 0.16, '#c9b27a'); } }, 0.225, 1.3, z, { px: 80 }); }
+    canopy(p, 0.18, z, 5.2, 3.2, 0.95, 1.3, green, 0.34, 0x173a2a);
+  }
+  for (const [z, t, w] of [[8.4, 'Sluggers', 3.4], [-2.6, 'BATTING CAGES', 3.6], [-8.1, 'GAMES UPSTAIRS', 3.8]] as const) p.board(w, 0.62, (c, a, h) => { box(c, 0, 0, a, h, '#1f4a36'); write(c, t, a / 2, h / 2, a * 0.94, h * 0.82, '#f4f1e6', t === 'Sluggers' ? { font: SERIF, italic: true } : { weight: 700 }); }, 0.92, 3.68, z, { lean: 0.95, px: 90 });
+  p.board(6.6, 0.62, (c, w, h) => { c.clearRect(0, 0, w, h); write(c, 'DUELING PIANOS', w / 2, h / 2, w * 0.98, h * 0.92, '#e9e4d2', { weight: 800, outline: '#1f4a36' }); }, 0.24, 4.62, 7.4, { cut: true, px: 80 });
+  D.beam([0.1, 7.9, -5.4], [1.3, 7.9, -5.4], 0.07, 0x23262a); D.box(0.85, 6, -5.4, 0.95, 3.7, 0.26, green); for (const s of [1, -1]) p.board(0.8, 3.5, (c, w, h) => { box(c, 0, 0, w, h, '#1f4a36'); column(c, 'SLUGGERS', w / 2, h * 0.03, w * 0.7, h * 0.94, '#f2c84a', { lit: true }); }, 0.85, 6, -5.4 + s * 0.14, { a: (-s * Math.PI) / 2, key: 'slug', px: 80 });
 }
 
 /** Murphy's: brick on the corner of Waveland and Sheffield, a bronze relief with a baseball over the door, one long pale green awning, a board with movable letters. */
@@ -106,30 +103,3 @@ export function murphys(k: Kit) {
     r.block([[-9.6, -w], [0, -w], [0, w], [-9.6, w]], T, T + e); r.slopes([0, 0], [-9.6, 0], w, T + e, T + top); F.quad(W(0, 0, w), W(0, 0, -w), W(0, e, -w), W(0, e, w), brown, B); F.quad(W(0, e, w), W(0, e, -w), W(0, top, 0), W(0, top, 0), brown, B); for (const s of [1, -1]) { F.quad(W(0, 0, s * w), W(-9.6, 0, s * w), W(-9.6, e, s * w), W(0, e, s * w), brown, B); F.quad(W(0.6, e - 0.5, s * (w + 0.7)), W(-9.8, e - 0.5, s * (w + 0.7)), W(-9.8, top + 0.12, 0), W(0.6, top + 0.12, 0), 0x3f4f47, M.SHINGLE); F.beam(W(0.6, e - 0.5, s * (w + 0.7)), W(0.6, top + 0.12, 0), 0.24, 0x8a8a80); } F.quad(W(-9.6, 0, w), W(-9.6, 0, -w), W(-9.6, e, -w), W(-9.6, e, w), brown, B); F.quad(W(-9.6, e, w), W(-9.6, e, -w), W(-9.6, top, 0), W(-9.6, top, 0), brown, B);
     for (const z of [3, 0, -3]) win(F, 0, T + 0.2, z, 1.9, 2, { cols: 2, rows: 1, frame: 0x1f3328, sill: false, lit: z === 0 }); r.board(2.7, 2.7, (c, q, h) => { c.clearRect(0, 0, q, h); c.fillStyle = '#f3efe2'; c.beginPath(); c.arc(q / 2, h / 2, q / 2 - 2, 0, 7); c.fill(); c.strokeStyle = '#b3372c'; c.lineWidth = q * 0.014; for (const s of [1, -1]) { c.beginPath(); c.arc(q / 2 + s * q * 0.72, h / 2, q * 0.42, 0, 7); c.stroke(); } c.strokeStyle = '#191a1c'; c.lineWidth = q * 0.045; for (const s of [1, -1]) { c.beginPath(); c.roundRect(q / 2 + s * q * 0.17 - q * 0.135, h * 0.36, q * 0.27, h * 0.22, q * 0.06); c.stroke(); } c.beginPath(); c.moveTo(q * 0.465, h * 0.44); c.lineTo(q * 0.535, h * 0.44); c.moveTo(q * 0.2, h * 0.44); c.lineTo(q * 0.05, h * 0.4); c.moveTo(q * 0.8, h * 0.44); c.lineTo(q * 0.95, h * 0.4); c.stroke(); }, 0.06, T + 3.9, 0, { cut: true, px: 70 }); }
 }
-
-/** A bar's ground floor over the mapped one: dark woodwork, windows with light behind, a name board, a blade, sometimes an awning. */
-export interface Bar { a: XZ; b: XZ; name: string; sub: string; wall: number; css: string; fg: string; bg: string; neon?: string; cloth?: [number, number?]; blade?: string; h?: number }
-const pub = (o: Bar): Draw => (c, W, H) => {
-  box(c, 0, 0, W, H, o.css); box(c, 0, H * 0.9, W, H * 0.1, '#4b453e');
-  const n = Math.max(3, Math.round(W / 190)), u = W / n, d = Math.floor(n / 2);
-  for (let i = 0; i < n; i++) {
-    const x = u * i;
-    if (i === d) { box(c, x + u * 0.16, H * 0.16, u * 0.68, H * 0.84, '#14110f'); lamplight(c, x + u * 0.25, H * 0.25, u * 0.5, H * 0.5); box(c, x + u * 0.68, H * 0.6, u * 0.04, H * 0.1, '#c9a24a'); continue; }
-    box(c, x + u * 0.05, H * 0.16, u * 0.9, H * 0.6, '#14110f'); lamplight(c, x + u * 0.09, H * 0.19, u * 0.82, H * 0.54, '#33302c');
-    // Bottles, a lamp, a neon squiggle in the glass.
-    for (let j = 0; j < 9; j++) box(c, x + u * (0.14 + j * 0.085), H * (0.62 - ((j * 7) % 4) * 0.012), u * 0.035, H * 0.1, ['#6b3f22', '#355e3b', '#8a6a2c'][j % 3]);
-    if ((i + d) % 2) { c.strokeStyle = o.neon ?? '#ff6a4d'; c.lineWidth = Math.max(2, H * 0.012); c.beginPath(); c.arc(x + u * 0.5, H * 0.37, H * 0.09, 0, 7); c.stroke(); c.beginPath(); c.moveTo(x + u * 0.36, H * 0.52); c.lineTo(x + u * 0.64, H * 0.52); c.stroke(); } else { box(c, x + u * 0.49, H * 0.19, u * 0.02, H * 0.1, '#14110f'); c.fillStyle = '#e7b24f'; c.beginPath(); c.moveTo(x + u * 0.38, H * 0.36); c.lineTo(x + u * 0.62, H * 0.36); c.lineTo(x + u * 0.54, H * 0.28); c.lineTo(x + u * 0.46, H * 0.28); c.fill(); }
-  }
-};
-export const bars = (...list: Bar[]) => (k: Kit) => {
-  for (const o of list) {
-    const p = k.wall(o.a[0], o.a[1], o.b[0], o.b[1]), W = Math.hypot(o.b[0] - o.a[0], o.b[1] - o.a[1]) - 0.3, h = o.h ?? 3.5, D = p.draw;
-    D.box(0.08, h / 2 + 0.2, 0, 0.16, h + 0.8, W, o.wall, B, 'kb'); for (const s of [1, -1]) { D.box(0.17, h / 2, s * (W / 2 - 0.22), 0.16, h + 0.5, 0.44, o.wall, 0, 'kb'); }
-    p.board(W - 0.9, h - 0.35, pub(o), 0.175, (h - 0.35) / 2, 0, { px: Math.min(64, 900 / W) });
-    fascia(p, o.name, 0, h + 0.15, Math.min(W - 0.5, 11), 0.9, o.fg, o.bg, { lit: true, out: 0.3 });
-    D.box(0.24, h + 0.72, 0, 0.5, 0.14, W + 0.1, o.wall, 0, 'k');
-    if (o.cloth) awning(p, 0, W - 1.2, h - 0.75, 1.1, o.cloth[0], o.cloth[1]);
-    if (o.blade) blade(p, o.blade, { z: W / 2 - 0.8, y: h + 1.2, h: 3, d: 0.8, body: parseInt(o.bg.slice(1), 16), css: o.bg, color: o.fg, edge: 0xc9a24a });
-    p.board(Math.min(W * 0.5, 4), 0.26, label(o.sub, '#f1e7cf', o.css, { weight: 600 }), 0.185, 0.35, 0, { px: 90 });
-  }
-};

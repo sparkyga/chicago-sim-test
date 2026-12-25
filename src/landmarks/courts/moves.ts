@@ -118,6 +118,27 @@ const SAG: Key[] = [
   { t: 0.95, hip: [-0.02, 0.89, 0], h: [0, 5, 0], c: [0, 12, 0], look: [6, -16], rf: [0.13, 0.15, -4, 0], lf: [0, -0.15, 8, 0], R: free([0.12, 0.84, 0.25], [-0.3, 0, -1], [0.1, -1, 0], [-0.9, -0.2, 0.5]), L: free([0.12, 0.84, -0.25], [-0.3, 0, 1], [0.1, -1, 0], [-0.9, -0.2, -0.5]), up: -0.1 },
   { t: 1.4, hip: [0, 0.915, 0], h: [0, 2, 0], c: [0, 3, 0], look: [0, 6], rf: [0.13, 0.15, -4, 0], lf: [0, -0.15, 8, 0], R: DOWN_R, L: DOWN_L },
 ];
+/** Off the iron: the hands go to the head, the knees give. Nothing but net: the arm that threw pulls a fist down, or both go up. All of them begin where the arm is still up. */
+const UP_L = free([0.16, 1.0, -0.26], [-0.1, -0.4, 0.9], [0.75, -0.6, 0], [-0.6, -0.7, -0.5]);
+const ARGH: Key[] = [
+  SAG[0],
+  { t: 0.3, hip: [-0.03, 0.84, 0], h: [0, 9, 0], c: [0, 4, 0], look: [0, 16], rf: [0.13, 0.15, -4, 0], lf: [0, -0.15, 8, 0], R: free([0.1, 1.66, 0.12], [-0.5, -0.85, -0.2], [-0.75, 0.3, -0.55], [0.35, 0, 1], 0.2), L: free([0.1, 1.66, -0.12], [-0.5, -0.85, 0.2], [-0.75, 0.3, 0.55], [0.35, 0, -1], 0.2) },
+  { t: 0.7, hip: [-0.03, 0.865, 0], h: [0, 7, 0], c: [0, 6, 0], look: [-4, 4], rf: [0.13, 0.15, -4, 0], lf: [0, -0.15, 8, 0], R: free([0.11, 1.65, 0.12], [-0.5, -0.85, -0.2], [-0.75, 0.3, -0.55], [0.35, 0, 1], 0.2), L: free([0.11, 1.65, -0.12], [-0.5, -0.85, 0.2], [-0.75, 0.3, 0.55], [0.35, 0, -1], 0.2) },
+  SAG[3],
+];
+const FIST: Key[] = [
+  SAG[0],
+  { t: 0.2, hip: [0, 0.86, 0], h: [0, 8, 0], c: [2, 10, 0], look: [0, 6], rf: [0.13, 0.15, -4, 0], lf: [0, -0.15, 8, 0], R: free([0.36, 1.42, 0.17], [-0.6, 0, -0.8], [0.3, 0.95, 0], [-0.5, -0.8, 0.5], 1), L: UP_L },
+  { t: 0.36, hip: [-0.01, 0.875, 0], h: [0, 4, 0], c: [-12, 3, 0], look: [4, 6], rf: [0.13, 0.15, -4, 0], lf: [0, -0.15, 8, 0], R: free([0.2, 1.08, 0.28], [-0.5, 0.5, -0.7], [0.75, 0.65, 0], [-1, -0.2, 0.4], 1), L: UP_L },
+  { t: 0.7, hip: [0, 0.9, 0], h: [0, 3, 0], c: [-9, 3, 0], look: [4, 4], rf: [0.13, 0.15, -4, 0], lf: [0, -0.15, 8, 0], R: free([0.21, 1.07, 0.28], [-0.5, 0.5, -0.7], [0.75, 0.65, 0], [-1, -0.2, 0.4], 1), L: UP_L },
+  SAG[3],
+];
+const BOTH_UP: Key[] = [
+  SAG[0],
+  { t: 0.32, hip: [0, 0.945, 0], h: [0, -1, 0], c: [-2, -4, 0], look: [0, 14], rf: [0.13, 0.15, -4, 14], lf: [0, -0.15, 8, 14], R: free([0.06, 1.88, 0.3], [0.9, 0, -0.3], [0, 1, 0.1], [0.2, -0.4, 1], 0.15), L: free([0.08, 1.86, -0.3], [0.9, 0, 0.3], [0, 1, -0.1], [0.2, -0.4, -1], 0.15), up: 0.08 },
+  { t: 0.75, hip: [0, 0.912, 0], h: [0, 0, 0], c: [2, -3, 0], look: [0, 9], rf: [0.13, 0.15, -4, 0], lf: [0, -0.15, 8, 0], R: free([0.04, 1.84, 0.33], [0.9, 0, -0.3], [0, 1, 0.1], [0.2, -0.4, 1], 0.15), L: free([0.06, 1.86, -0.31], [0.9, 0, 0.3], [0, 1, -0.1], [0.2, -0.4, -1], 0.15), up: 0.06 },
+  SAG[3],
+];
 /** The dribble of somebody who stands: low, the other arm in front. The hand itself is put on the ball by `bounce`. */
 const LOW: Key[] = [{ t: 0, hip: [-0.05, 0.8, 0], h: [-4, 15, 0], c: [-8, 22, 0], look: [0, 8], rf: [-0.05, 0.22, -12, 0], lf: [0.19, -0.2, 6, 0], ball: [0.4, 0.8, 0.31], R: on([0, -1, 0], [0.95, 0.05, -0.1], [-0.9, 0.1, 0.5], 0.1), L: free([0.32, 1.02, -0.25], [0, -0.5, 0.85], [0.75, 0.55, 0.3], [-0.6, -0.5, -0.7]) }];
 /** Down to a ball on the ground and up with it, in both hands. Starts at 0. */
@@ -182,7 +203,7 @@ function rows(K: Key[]): Row[] {
   });
 }
 
-const ALL = { jump: rows(JUMP), layup: rows(LAYUP), dunk: rows(DUNK), under: rows(UNDER), hook: rows(HOOK), back: rows(BACK), crate: rows(CRATE), hold: rows([...HOLD, { ...HOLD[0], t: 1 }]), hip: rows([...HIP, { ...HIP[0], t: 1 }]), reach: rows(REACH), sag: rows(SAG), low: rows([...LOW, { ...LOW[0], t: 1 }]), scoop: rows(SCOOP), chalk: rows(CHALK) };
+const ALL = { jump: rows(JUMP), layup: rows(LAYUP), dunk: rows(DUNK), under: rows(UNDER), hook: rows(HOOK), back: rows(BACK), crate: rows(CRATE), hold: rows([...HOLD, { ...HOLD[0], t: 1 }]), hip: rows([...HIP, { ...HIP[0], t: 1 }]), reach: rows(REACH), sag: rows(SAG), argh: rows(ARGH), fist: rows(FIST), arms: rows(BOTH_UP), low: rows([...LOW, { ...LOW[0], t: 1 }]), scoop: rows(SCOOP), chalk: rows(CHALK) };
 export type Move = keyof typeof ALL;
 /** Seconds of a scoop at which the hands are at the ball, and when it is over. */
 export const AT_BALL = 0.34, SCOOPED = 0.76;

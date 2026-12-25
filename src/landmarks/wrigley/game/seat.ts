@@ -1,5 +1,6 @@
 import { audio } from '../../../core/audio';
 import { key } from '../../../core/input';
+import { Rest } from '../../../anim/rest';
 import { ANKLE, type Pose } from '../../../game/avatar';
 import type { Game } from '../../../game/game';
 import { EYE } from '../../../player/player';
@@ -66,7 +67,7 @@ export class Seats {
   private sit(s: Spot) {
     const { g } = this, P = g.player, fx = -Math.sin(s.yaw), fz = -Math.cos(s.yaw), high = s.up ?? 0, x0 = P.x, z0 = P.z, yaw0 = P.yaw;
     const { lunch } = this, food = lunch.dish;
-    let t = 0, fed = !food, sat = 0, down = false;
+    let t = 0, fed = !food, sat = 0, down = false; const life = new Rest();
     this.near = null;
     P.autoRun = false; P.vx = P.vy = P.vz = 0;
     audio.play('creak', 0.25); audio.play('mount', 0.5);
@@ -92,7 +93,7 @@ export class Seats {
         const f = s.step ?? 0.18; P.x = s.x + fx * f; P.z = s.z + fz * f; P.eyeY = s.y + 1.3 + high * 0.5;
         g.act = null;
       },
-      pose: (dt) => { const R = g.avatar.root; R.visible = g.first || !high; R.position.set(P.x, s.y + high * t * t * (3 - 2 * t), P.z); R.rotation.set(0, s.yaw + Math.PI / 2, 0); g.avatar.update(dt, 'ride', 0, { pose: fed || sat < 0.4 ? POSE : lunch.pose(sat - 0.4, 0.44) }); if (!down) { down = true; g.avatar.change(0.55); } }, // down at the speed of a person
+      pose: (dt) => { const R = g.avatar.root; R.visible = g.first || !high; R.position.set(P.x, s.y + high * t * t * (3 - 2 * t), P.z); R.rotation.set(0, s.yaw + Math.PI / 2, 0); g.avatar.update(dt, 'ride', 0, { pose: fed || sat < 0.4 ? life.pose(dt, POSE, high ? 'still' : 'tight', null, g.first) : lunch.pose(sat - 0.4, 0.44) }); if (!down) { down = true; g.avatar.change(0.55); } }, // down at the speed of a person
       // From behind, at the usual height, one would see nothing but the backs of the next rows. In a dugout there is a wall behind, so there one always
       // looks through one's own eyes.
       view: (dt) => { if (g.first) return false; if (high) g.rig.first(P.x, P.eyeY, P.z, P.yaw, P.pitch); else g.rig.third(dt, P.x, P.eyeY + OVER, P.z, P.yaw, P.pitch - DOWN, this.back(P.pitch - DOWN)); return true; },

@@ -5,6 +5,7 @@ import { canopy } from '../exteriors/facade';
 import { SERIF, write, type Kit, type Place } from '../exteriors/kit';
 import { bar, flat, inset, type XZ } from '../exteriors/roofs';
 import { B, body, course, CUT, face, light, spots, ST, type Pane } from './depaul-parts';
+import { goods, type Room } from './lincolneast-indoors';
 
 /** Halls of the campus, each after its picture on the map pages of the university. The outlines are mapped; storeys are counted, heights follow from them. */
 const LIMB = 0xd2c9b4, WHITE = 0xe2ddd0, FR = 0x2b3034, GL = 0x3b4c56;
@@ -15,6 +16,8 @@ export function bays(S: Shape, l: number, n: number, rows: Row[], o: { edge?: nu
   spots(l, n, edge).forEach((z, j) => { if (skip?.(z, j)) return; for (const { y, w, h, at = [0], ...p } of rows) for (const e of at) light(S, y, z + e, w, h, { seed: seed + j, ...p }); });
   if (pier) for (let j = 0; j <= n; j++) { const z = -l / 2 + edge + u * j; if (skip?.(z, -1)) continue; S.box(pier.d / 2, (pier.y ?? 0) + pier.h / 2, z, pier.d, pier.h, pier.w, pier.c, pier.code ?? B, 'k'); if (pier.cap !== undefined) S.box(pier.d / 2 + 0.04, (pier.y ?? 0) + pier.h, z, pier.d + 0.24, 0.4, pier.w + 0.24, pier.cap, CUT, 'k'); }
 }
+/** What stands behind a row of `bays`, one kind after the other: the same middles, foot, width and height as the windows. */
+export const stock = (p: Place, l: number, n: number, y: number, w: number, h: number, kinds: (Room | null)[], x = 0) => spots(l, n).forEach((z, j) => { const t = kinds[j % kinds.length]; if (t) goods(p, t, x + 0.052, y + 0.05, y + h - 0.05, z - w / 2 + 0.05, z + w / 2 - 0.05, j % 4); });
 export const brick = (S: Shape, l: number, H: number, c: number, code: number = B) => face(S, 0, -l / 2, l / 2, -1, H, c, code);
 export const letters = (p: Place, t: string, x: number, y: number, z: number, w: number, h: number, ink = '#e9e4d6') => p.board(w, h, (c, W, H) => { c.clearRect(0, 0, W, H); write(c, t, W / 2, H / 2, W * 0.98, H * 0.86, ink, { font: SERIF, weight: 700 }); }, x, y, z, { on: true, cut: true, px: Math.min(90, 640 / w) });
 export const above = (p: Place, r: XZ[], d: number, y0: number, y1: number, c: number, code = 0, roof = 0xa7a59e) => { const q = inset(r, d); q.forEach((a, i) => { const b = q[(i + 1) % q.length]; p.draw.quad([a[0], y0, a[1]], [b[0], y0, b[1]], [b[0], y1, b[1]], [a[0], y1, a[1]], c, code); }); flat(p.draw, q, y1, roof, CUT); p.block(q, y0, y1); };
@@ -62,7 +65,7 @@ export function centennial(k: Kit) {
   const { p } = body(k, { ring: R, y: k.ground(-291, -586), h: H, wall: br, parapet: 0.6, coping: LIMB }, (S, l, i, q) => {
     brick(S, l, H, br); const street = i === 0 || i === 3, corner = i === 4; for (const [y, h] of [[4.1, 0.4], [7.5, 0.3], [H - 0.2, 0.5]]) course(S, y, l, h, LIMB, 0.18);
     if (corner) { S.box(0.1, H / 2, 0, 0.2, H + 1, l, LIMB, CUT, 'kb'); light(S, 0.1, 0, 3.4, 3.1, { cols: 4, rows: 1, frame: 0x33468a, glass: 0x33404a, lit: 1, x: 0.2, sill: false }); for (const y of [4.9, 8.3, 11.6, 14.9, 18]) light(S, y, 0, 3.7, 2.1, { cols: 3, rows: 1, frame: FR, glass: 0x33485e, x: 0.2 }); S.box(0.7, 3.95, 0, 2.2, 0.35, l + 1, LIMB, CUT); return; }
-    const n = Math.round(l / 5.2), u = l / n; bays(S, l, n, [{ y: street ? 0.3 : 1, w: u - 1.3, h: street ? 3.2 : 2, cols: 4, rows: 2, lit: 0.8 }, { y: 4.9, w: u - 1.6, h: 2.1, cols: 4, rows: 1 }, ...[8.2, 11.5, 14.8, 18.1].map((y) => ({ y, w: 1.5, h: 1.9, at: [-1.05, 1.05], cols: 2, rows: 1 }))].map((e) => ({ frame: e.y < 8 ? FR : 0xd9d5c8, glass: 0x2f4358, trim: LIMB, ...e })), { seed: i, pier: { w: 0.7, d: 0.22, h: H - 0.4, c: br } });
+    const n = Math.round(l / 5.2), u = l / n; bays(S, l, n, [{ y: street ? 0.3 : 1, w: u - 1.3, h: street ? 3.2 : 2, cols: 4, rows: 2, lit: 0.8 }, { y: 4.9, w: u - 1.6, h: 2.1, cols: 4, rows: 1 }, ...[8.2, 11.5, 14.8, 18.1].map((y) => ({ y, w: 1.5, h: 1.9, at: [-1.05, 1.05], cols: 2, rows: 1 }))].map((e) => ({ frame: e.y < 8 ? FR : 0xd9d5c8, glass: 0x2f4358, trim: LIMB, ...e })), { seed: i, pier: { w: 0.7, d: 0.22, h: H - 0.4, c: br } }); if (street) stock(q, l, n, 0.3, u - 1.3, 3.2, i ? ['cafe', 'shelves'] : ['cafe', 'office', 'shelves']);
     for (const z of spots(l, n)) for (const y of [7.7, 11, 14.3, 17.6]) for (const e of [-1.05, 1.05]) S.box(0.05, y - 0.1 + 0.05, z + e, 0.1, 0.75, 1.7, tan, CUT, 'k'); if (street) for (const z of spots(l, n)) { canopy(q, 0.05, z, u - 1.1, 5.9, 1.3, 1.5, cloth); if (i === 0) canopy(q, 0.05, z, u - 1.1, 2.7, 1.1, 1.3, cloth); }
   });
   { const [a, , b] = p.local(-267, 0, -569); p.frame(); p.box(a, H + 1.9, b, 24, 5, 20, 0xb5a68c, CUT, 'b'); } // the plant room, tan and as big as a house, as one sees it from the platform
@@ -84,18 +87,18 @@ export function seton(k: Kit) {
   const R: XZ[] = [[-292.07, -695.05], [-291.38, -660.02], [-249.18, -660.89], [-250.05, -695.97]], H = 15.8, w0 = 0xd9d6cc;
   body(k, { ring: R, y: k.ground(-294, -678), h: H, wall: w0, code: CUT, parapet: 0.8, coping: w0 }, (S, l, i, q) => {
     brick(S, l, H, w0, CUT); const n = Math.round(l / 5.6), u = l / n; for (const z of spots(l, n)) for (const y of [4.1, 7.9, 11.6]) face(S, 0.05, z - u / 2 + 0.5, z + u / 2 - 0.5, y + 0.1, y + 1.0, 0x7d5443, B);
-    for (const y of [4.0, 7.75, 11.45, H - 0.3]) course(S, y, l, 0.36, w0, 0.2); bays(S, l, n, [{ y: 0.5, w: u - 1.3, h: 2.9, cols: 3, rows: 2, lit: 0.7 }, ...[5.2, 9.0, 12.7].map((y) => ({ y, w: u - 1.2, h: 2.25, cols: 4, rows: 2 }))].map((e) => ({ frame: 0x3a322e, glass: 0x3a3c3e, trim: w0, ...e })), { seed: i, pier: { w: 0.85, d: 0.34, h: H + 0.45, c: w0, code: CUT } });
+    for (const y of [4.0, 7.75, 11.45, H - 0.3]) course(S, y, l, 0.36, w0, 0.2); bays(S, l, n, [{ y: 0.5, w: u - 1.3, h: 2.9, cols: 3, rows: 2, lit: 0.7 }, ...[5.2, 9.0, 12.7].map((y) => ({ y, w: u - 1.2, h: 2.25, cols: 4, rows: 2 }))].map((e) => ({ frame: 0x3a322e, glass: 0x3a3c3e, trim: w0, ...e })), { seed: i, pier: { w: 0.85, d: 0.34, h: H + 0.45, c: w0, code: CUT } }); if (i === 0) stock(q, l, n, 0.5, u - 1.3, 2.9, ['office', 'office', 'office', 'shelves', 'clothes', 'shelves']);
     if (i === 0) spots(l, n).forEach((z, j) => { if (j === 2) return; canopy(q, 0.1, z, u - 1.1, 2.6, 0.95, 1.2, 0x2f5fc4); if (j > 3) letters(q, j === 4 ? 'CAMPUS STORE' : 'DEPAUL UNIVERSITY', 1.32, 2.48, z, 3.2, 0.2, '#f3f1ea'); });
   });
 }
 
-/** DePaul Art Museum beside the tracks: three tall storeys of brick, blind fields with stone lintels at the sides, a round arch of glass on Fullerton. */
+/** 935 W Fullerton beside the tracks, until June 2026 the DePaul Art Museum; the collection is still kept there: three tall storeys of brick, blind fields with stone lintels at the sides, a round arch of glass on Fullerton. */
 export function museum(k: Kit) {
   const R: XZ[] = [[-216.33, -586.24], [-215.51, -555.31], [-202.02, -555.4], [-202.32, -572.77], [-198.7, -572.94], [-198.87, -576.29], [-202.49, -576.29], [-202.68, -586.24]], H = 14.6, br = 0x87543f, GR = 0xb9b4a8;
   const { p } = body(k, { ring: R, y: k.ground(-209, -589), h: H, wall: br, parapet: 0.5, coping: 0x5c3c30 }, (S, l, i, q) => {
     brick(S, l, H, br); face(S, 0.05, -l / 2, l / 2, -1, 0.6, 0x33302e); for (const [y, d] of [[H - 0.8, 0.14], [H - 0.35, 0.34], [H, 0.5]]) course(S, y, l, 0.4, 0x7a4b39, d); if (l < 9) return;
     if (i === 7) { for (const y of [4.7, 9.4]) course(S, y, l, 0.34, GR, 0.2); for (const s of [1, -1]) for (const e of [1.45, 3.9]) for (const y of [5.4, 10]) { light(S, y, s * e, 1.7, 3.1, { rows: 3, frame: 0x8d9290, glass: 0x7f8f96, trim: GR, head: 0.3 }); } for (const z of [-5.6, 0, 5.6]) S.box(0.14, 9.2, z, 0.28, 9.2, 0.8, br, B, 'k');
-      S.box(0.05, 1.3, 0, 0.1, 2.6, 3.8, 0x4c5a60, 0, 'kb'); light(S, 0.2, 0, 3.6, 3.7, { arch: true, cols: 4, rows: 2, frame: FR, glass: 0x74868c, lit: 1, sill: false, x: 0.1 }); ring(S, 0.02, 0.2, 0, 1.85, 0.35, 1.85, 0.2, br, B, { n: 10 }); for (const s of [1, -1]) { light(S, 0.1, s * 4.4, 1.8, 3.3, { cols: 2, rows: 1, frame: FR, glass: 0x5d6d72, lit: 1, sill: false }); S.box(0.06, 3.75, s * 4.4, 0.12, 0.5, 2.0, FR, 0, 'k'); } letters(q, 'ART MUSEUM', 0.22, 5.25, 0, 7.6, 0.5, '#d9d4c6'); return; }
+      S.box(0.05, 1.3, 0, 0.1, 2.6, 3.8, 0x4c5a60, 0, 'kb'); light(S, 0.2, 0, 3.6, 3.7, { arch: true, cols: 4, rows: 2, frame: FR, glass: 0x74868c, lit: 1, sill: false, x: 0.1 }); ring(S, 0.02, 0.2, 0, 1.85, 0.35, 1.85, 0.2, br, B, { n: 10 }); for (const s of [1, -1]) { light(S, 0.1, s * 4.4, 1.8, 3.3, { cols: 2, rows: 1, frame: FR, glass: 0x5d6d72, lit: 1, sill: false }); S.box(0.06, 3.75, s * 4.4, 0.12, 0.5, 2.0, FR, 0, 'k'); } letters(q, 'DEPAUL UNIVERSITY', 0.22, 5.25, 0, 8.6, 0.5, '#d9d4c6'); return; }
     const n = Math.round(l / 3.4); for (const y of [4.6, 9.3]) course(S, y, l, 0.26, GR, 0.12); spots(l, n).forEach((z, j) => { S.box(0.1, 6.8, z + l / n / 2, 0.2, 12.4, 0.7, br, B, 'k'); for (const [f, y] of [[0, 3.2], [1, 7.9], [2, 12.6]]) { S.box(0.04, y + 0.25, z, 0.08, 0.5, 1.9, GR, CUT, 'k'); if (i !== 1 && (j === 4 || j === 6)) light(S, y - 2.8, z, 1.0, 2.7, { rows: 3, frame: 0x8d9290, glass: 0x7f8f96, trim: GR, seed: f }); } });
   });
   const [u, , v] = p.frame().local(-209.4, 0, -569); p.box(u, H + 1.3, v, 8.4, 3.6, 17, 0x7d8286, M.CORRUGATED, 'b');

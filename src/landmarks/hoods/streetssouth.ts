@@ -131,19 +131,6 @@ function n1560(k: Kit) {
   for (const [x, z] of ring.slice(1, 3)) { D.cyl(x, z, H + 0.3, H + 1.0, 0.1, 0.06, 6, 0xe6e1d2); knob(D, x, H + 1.15, z, 0.16, 0.2, 0xe6e1d2); }
 }
 
-/** The tavern on the corner of Damen: round windows under rings of brick, a clay medallion, piers that rise over the wall. */
-function tavern(k: Kit) {
-  const [, D, w, H] = front(k, [-2269.57, 1020.89, -2269.91, 1043.13], 21.4), c = 0x945040, t = 0xb58e72, n = 7, u = w / n;
-  slab(D, -w / 2, w / 2, 4.3, H - 0.35, 0.1, c, B); for (const y of [4.35, 9.75]) D.box(0.14, y, 0, 0.28, 0.24, w, t, CUT, 'k');
-  for (let i = 0; i < n; i++) {
-    const z = w / 2 - u * (i + 0.5); if (i === n - 2) continue; const r = 0.62;
-    strip(D, 0.12, z - r, z + r, 5.5, 8.0, GLASS, i % 3 ? M.WINDOW : M.GLASS); arc(D, 0.1, 8.0, z, 0, r, 0.02, GLASS, M.WINDOW, 0, Math.PI, 8); arc(D, 0.1, 8.0, z, r, r + 0.36, 0.14, 0x864536, B, 0, Math.PI, 10); for (const e of [-r, 0, r]) strip(D, 0.14, z + e - 0.05, z + e + 0.05, 5.5, e ? 8.0 : 8.0 + r, 0x2a2725); strip(D, 0.145, z - r, z + r, 7.92, 8.04, 0x2a2725); D.box(0.16, 5.42, z, 0.32, 0.16, 2 * r + 0.3, t, CUT, 'k');
-    win(D, 0.1, 10.6, z, 1.25, 2.8, { trim: t, frame: 0x2a2725, cols: 1, head: 0.2, lit: i % 4 === 1 });
-  }
-  const z = w / 2 - u * (n - 1.5); for (const [r0, r1, d, col] of [[0, 1.0, 0.1, 0x8a4a39], [1.0, 1.25, 0.2, 0xa05b47], [0.35, 0.5, 0.16, 0xa05b47]]) arc(D, 0.08, 12.0, z, r0, r1, d, col, 0, 0, Math.PI * 2, 18); win(D, 0.1, 5.6, z, 1.1, 2.6, { trim: t, frame: 0x2a2725, cols: 1, head: 0.2 });
-  for (let i = 0; i <= n; i++) { const e = Math.max(-w / 2 + 0.25, Math.min(w / 2 - 0.25, w / 2 - u * i)); slab(D, e - 0.24, e + 0.24, 9.9, H + 0.45, 0.24, c, B); D.box(0.05, H + 0.5, e, 0.5, 0.14, 0.62, t, CUT); }
-  dentils(D, 0.14, H - 0.75, -w / 2, w / 2, 0x864536, 0.5, 0.22); D.box(0.12, H - 0.4, 0, 0.24, 0.24, w, t, CUT, 'k');
-}
 /** 1542 N Damen, 1912: dark tiles on a steep roof around the corner, and two gables striped in white and red that end blunt. */
 function schulz(k: Kit) {
   const [p, D, w, H] = front(k, [-2286.91, 1168.17, -2287.21, 1144.35], 6.2 + 7.7), tile = 0x3b3532, l = 0xd3cab8, h = 2.7, c = 1.3, S: XZ[] = [[0.35, -w / 2 - 1.6], [0.35, w / 2 - 0.2], [-c, w / 2 + 1.2], [-17, w / 2 + 1.55]], T: XZ[] = [[-1.5, -w / 2 - 1.6], [-1.5, w / 2 - 0.9], [-2.4, w / 2 - 0.45], [-17, w / 2 - 0.3]];
@@ -208,14 +195,6 @@ function bank1229(k: Kit) {
   };
   side([-1438.29, 1729.22, -1438.08, 1740.19], 3); side([-1438.08, 1740.19, -1435.05, 1743.27], 1);
 }
-/** 1237: a slope of green tiles between two stone kneelers, a pointed door under a hood of stone. */
-function n1237(k: Kit) {
-  const [, D, w, H] = front(k, [-1438.48, 1714.43, -1438.23, 1721.44], 13.6), t = 0x4a6444, st = 0xcfc6b2;
-  D.quad([0.45, H - 0.25, w / 2 - 0.15], [0.45, H - 0.25, -w / 2 + 0.15], [-0.9, H + 1.45, -w / 2 + 0.3], [-0.9, H + 1.45, w / 2 - 0.3], t, M.TILE); D.quad([-0.9, H - 0.3, -w / 2 + 0.3], [-0.9, H - 0.3, w / 2 - 0.3], [-0.9, H + 1.45, w / 2 - 0.3], [-0.9, H + 1.45, -w / 2 + 0.3], 0x7d6a5a); D.box(0.25, H - 0.36, 0, 0.5, 0.2, w - 0.2, 0x2c2f2c, 0); dentils(D, 0.2, H - 0.56, -w / 2 + 0.2, w / 2 - 0.2, 0x2c2f2c, 0.4, 0.14);
-  for (const e of [w / 2 - 0.16, -w / 2 + 0.16]) { D.box(-0.3, H + 0.45, e, 1.3, 2.0, 0.32, st, CUT, 'b'); D.box(-0.75, H + 1.6, e, 0.5, 0.5, 0.36, st, CUT, 'b'); }
-  slab(D, -w / 2, w / 2, 0, 3.7, 0.12, st); D.box(0.14, 3.72, 0, 0.28, 0.14, w, st, CUT, 'k'); D.box(0.16, 3.95, 0, 0.2, 0.3, 0.8, st, CUT, 'k');
-  low(D, 0.12, 0, 1.5, 0.1, 2.1, 0.75, { trim: 0xddd5c3, frame: 0x3a2c22, cols: 2, band: 0.3 }); for (const s of [1, -1]) for (const e of [1.55, 2.35]) win(D, 0.13, 1.6, s * e, 0.62, 1.2, { trim: 0xddd5c3, frame: 0x2a2c2d, cols: 1, rows: 1 });
-}
 /** 1239: rough pale stone, a bay that the map has in its outline, a little copper gable over it and a round copper turret with a crown at the side. */
 function n1239(k: Kit) {
   const p = k.wall(-1438.2, 1707.12, -1438.1, 1714.2), D = p.draw, H = 16.8 + 0.55 - p.y, w = 7.0, z = -w / 2 + 1.35, x = 0.1, r = 1.3, n = 14;
@@ -257,7 +236,20 @@ function gas(k: Kit) {
 /** 1524: three floors of a green metal bay beside the gas company. */
 function n1524(k: Kit) {
   const [p, , w, H] = front(k, [-2134.11, 1205.96, -2139.35, 1201.46], 21.4);
-  oriel(p, slant(w / 2 - 1.75, 3.2, 1.05), 4.9, H - 1.4, { body: 0x6f9f86, trim: 0x8fbca2, rows: [[5.7, 1.9], [8.9, 1.9], [12, 1.8]], panel: 0x557f6b, frame: 0x4a6c5c });
+  oriel(p, slant(w / 2 - 1.75, 3.2, 1.05), 4.9, H - 1.4, { body: 0x2f6452, trim: 0x3d7a65, rows: [[5.7, 1.9], [8.9, 1.9], [12, 1.8]], panel: 0xcbbf9a, frame: 0xd8cda8 });
+}
+/** 1562 and 1564, Charles Seegers, 1878: two grey metal bays of two floors, each under a small gable, on dark brown brick. */
+function n1562(k: Kit) {
+  const [p, D, w] = front(k, [-2220.6, 1131.2, -2232.4, 1121.5], 0), Z = 0x8f979b, L = 0xb3babc; for (const s of [1, -1]) { const z = s * w * 0.25 - 1.7; oriel(p, slant(z, 3, 0.95), 5.2, 12.2, { body: Z, trim: L, rows: [[5.9, 2], [9.3, 2]], panel: 0x7e868a, frame: 0x3c4245, tail: 0.5 }); D.tri([0.96, 12.25, z + 0.8], [0.96, 12.25, z - 0.8], [0.96, 13.1, z], L); for (const e of [1, -1]) D.beam([0.9, 12.25, z + e * 0.85], [0.9, 13.15, z], 0.14, Z); D.quad([0.96, 12.25, z + 0.8], [0.96, 13.1, z], [0, 13.1, z], [0, 12.25, z + 0.8], Z, 0, true); D.quad([0.96, 13.1, z], [0.96, 12.25, z - 0.8], [0, 12.25, z - 0.8], [0, 13.1, z], Z, 0, true); }
+}
+/** 1514 at Honore, 1902: a dark green bay with eight sides on the corner, cream mouldings. */
+function n1514(k: Kit) {
+  const p = k.at(-2111.2, 1224.9, 0), D = p.draw, V = 0x2c5a4d, C = 0xcdbf8e, r = 1.55, n = 8; p.block(Array.from({ length: 8 }, (_, i): XZ => [Math.cos(-(i / 8) * Math.PI * 2) * r, Math.sin(-(i / 8) * Math.PI * 2) * r]), 4.2, 13); D.cyl(0, 0, 3.6, 4.3, 0.7, r, n, V, M.GLOSS); D.cyl(0, 0, 4.3, 12.7, r, r, n, V, M.GLOSS, false); for (const [y, t, o] of [[4.3, 0.25, 0.12], [7.55, 0.16, 0.08], [8.35, 0.16, 0.08], [11.3, 0.16, 0.08], [12.6, 0.4, 0.3]]) D.cyl(0, 0, y, y + t, r + o, r + o, n, y > 12 ? V : C); D.cyl(0, 0, 13, 13.5, r + 0.1, 0.4, n, V);
+  for (let i = 0; i < 8; i++) { const a = ((i + 0.5) / 8) * Math.PI * 2; if (Math.cos(a - 0.71 * Math.PI / 2 + Math.PI / 2) < -0.4) continue; p.frame(Math.cos(a) * r * 0.924, 0, -Math.sin(a) * r * 0.924, a); for (const y of [5, 8.75]) { D.box(0.03, y + 1.15, 0, 0.06, 2.4, 0.92, C, 0, 'k'); strip(D, 0.07, -0.36, 0.36, y + 0.08, y + 2.22, GLASS, i % 2 ? M.WINDOW : M.GLASS); strip(D, 0.08, -0.36, 0.36, y + 1.12, y + 1.2, V); } p.frame(); }
+}
+/** 1547, 2006: two rows of black balconies on strips of grey stone. */
+function n1547(k: Kit) {
+  const [p, D, w] = front(k, [-2174.55, 1144.01, -2164.6, 1153.02], 0); for (const z of [w * 0.2, -w * 0.2]) { slab(D, z - 1.35, z + 1.35, 4.2, 17.2, 0.1, 0xb9b5aa); for (let f = 0; f < 4; f++) { const y = 4.9 + f * 3.25; win(D, 0.1, y, z, 1.9, 2.4, { cols: 2, rows: 1, frame: IRON, sill: false, lit: (f + (z > 0 ? 1 : 0)) % 3 === 0 }); D.box(0.6, y - 0.12, z, 1.1, 0.14, 2.5, IRON); for (let i = 0; i <= 10; i++) D.beam([1.1, y, z - 1.2 + i * 0.24], [1.1, y + 1, z - 1.2 + i * 0.24], i % 10 ? 0.03 : 0.05, IRON); D.beam([1.1, y + 1, z - 1.2], [1.1, y + 1, z + 1.2], 0.05, IRON); for (const s of [1, -1]) D.beam([0.1, y + 1, z + s * 1.2], [1.1, y + 1, z + s * 1.2], 0.05, IRON); } } void p;
 }
 /** 1540, from 1877: a cast iron storefront, the year in stone, an oval in the parapet. */
 function n1540(k: Kit) {
@@ -279,10 +271,10 @@ function bell(k: Kit) {
 
 /** 1462: the whole front one square bay of grey pressed metal, full of garlands. */
 function n1462(k: Kit) {
-  const [p, D, w, H] = front(k, [-2037.54, 1288.72, -2042.68, 1283.96], 18.0), v = w - 1.5, c = 0xbdb6a8, l = 0xd4cdbe, T = H + 0.5;
-  oriel(p, square(0, v, 0.6), 4.55, T, { body: c, trim: l, rows: [[5.35, 2.1], [8.75, 2.1]], panes: 1.8, frame: 0x4b5a5e, panel: 0xaaa293, tail: 0.35 });
-  p.board(v - 0.5, 0.72, garland(3, '#aaa293', '#dcd5c6', '#6f695d', '#d4cdbe'), 0.66, 8.05, 0); p.board(v - 0.5, 0.95, fret(11, 2, '#bdb6a8', '#8b8475'), 0.66, T - 1.05, 0); p.board(v - 0.5, 0.34, garland(5, '#bdb6a8', '#dcd5c6', '#7a7467'), 0.67, 11.3, 0);
-  for (const e of [-1, 1]) knob(D, 0.5, T + 0.2, e * (v / 2 - 0.1), 0.16, 0.26, l);
+  const [p, D, w, H] = front(k, [-2037.54, 1288.72, -2042.68, 1283.96], 18.0), v = w - 1.5, c = 0xe3ded2, l = 0xf0ece2, T = H + 0.5, red = 0x7d2f2a;
+  oriel(p, slant(0, v, 0.75, 0.8), 4.55, T, { body: c, trim: l, rows: [[5.35, 2.1], [8.75, 2.1]], panes: 1.5, frame: 0x1f2224, panel: 0xd9d3c5, tail: 0.35 }); for (let i = 0; i < 9; i++) D.box(0.7, 4.42, -v / 2 + 0.75 + ((v - 1.5) * i) / 8, 0.16, 0.24, 0.22, red, 0, 'kt');
+  p.board(v - 1.7, 0.72, garland(3, '#e3ded2', '#7d2f2a', '#25272a', '#f0ece2'), 0.81, 8.05, 0); p.board(v - 1.7, 0.95, fret(9, 4, '#e3ded2', '#2b2e31', 'x'), 0.81, T - 1.05, 0); p.board(v - 1.7, 0.34, garland(3, '#e3ded2', '#25272a', '#25272a'), 0.82, 11.3, 0);
+  for (const e of [-1, 1]) { knob(D, 0.5, T + 0.2, e * (v / 2 - 0.1), 0.16, 0.26, l); D.box(0.2, H - 0.2, e * (w / 2 - 0.3), 0.4, 1.8, 0.5, l, CUT, 'k'); for (const y of [5.4, 6.9, 8.6, 10.1]) D.box(0.06, y, e * (w / 2 - 0.35), 0.12, 0.3, 0.7, l, CUT, 'k'); }
 }
 /** 1474, front of 1913: brown brick, two rows of four panes, a panel of brick teeth and a parapet with raised shoulders. */
 function n1474(k: Kit) {
@@ -305,10 +297,6 @@ function n1521(k: Kit) {
   for (const s of [1, -1]) { const z = (s * u) / 2; for (const y of [5.0, 9.0]) { D.box(0.13, y - 0.1, z, 0.26, 0.14, u - 1.0, 0xb9bdb4, CUT, 'k'); win(D, 0.1, y, z, u - 1.3, 2.75, { trim: c, frame, cols: 5, rows: 2, sill: false, bar: 0.1, lit: y > 6 === s > 0 }); strip(D, 0.17, z - u / 2 + 0.65, z + u / 2 - 0.65, y + 1.95, y + 2.05, frame); }
     crown(D, -0.25, 0.14, E, [[z - u / 2, H + 0.05], [z - u / 2 + 0.55, H + 0.05], [z - u / 2 + 0.6, H + 0.3], ...bow(z - u / 2 + 0.7, z - 0.75, H + 0.3, 0.25, 4), [z - 0.7, H + 1.15], [z + 0.7, H + 1.15], ...bow(z + 0.75, z + u / 2 - 0.7, H + 0.3, 0.25, 4), [z + u / 2 - 0.6, H + 0.3], [z + u / 2 - 0.55, H + 0.05], [z + u / 2, H + 0.05]], c, CUT, green); }
   D.box(0.24, E - 0.3, 0, 0.3, 0.22, w, green, 0, 'k'); for (const z of [w / 2 - 0.35, 0, -w / 2 + 0.35]) { D.box(0.24, E - 0.75, z, 0.32, 1.1, 0.42, green, 0, 'k'); D.box(0.2, E - 1.6, z, 0.2, 0.6, 0.26, green, 0, 'k'); } for (let i = 1; i < 10; i++) if (i !== 5) D.box(0.2, E - 0.55, w / 2 - (w * i) / 10, 0.18, 0.3, 0.14, green, 0, 'k');
-}
-/** 1431, from 1888: every window of the second floor between stubby pilasters under a broken pediment with a shell. */
-function n1431(k: Kit) {
-  const [, D, w] = front(k, [-1951.5, 1335.28, -1946.2, 1339.89], 21.4), t = 0xc7b48f; for (const z of [w * 0.29, 0, -w * 0.29]) { const y = 5.2, h = 2.3; win(D, 0.06, y, z, 0.95, h, { trim: t, frame: 0x2a2725, cols: 1, rows: 2 }); for (const s of [1, -1]) { D.box(0.14, y + h - 0.35, z + s * 0.66, 0.28, 0.3, 0.32, t, CUT, 'k'); D.box(0.14, y + h - 1.1, z + s * 0.66, 0.28, 0.3, 0.32, t, CUT, 'k'); D.box(0.1, y + h * 0.4, z + s * 0.66, 0.2, h * 0.9, 0.26, 0x8a4a38, B, 'k'); run(D, 0.05, [[z + s * 0.2, y + h + 0.95], [z + s * 0.9, y + h + 0.42]].sort((a, b) => a[0] - b[0]) as ZY[], 0.14, 0.32, t, CUT); } D.box(0.18, y + h + 0.25, z, 0.36, 0.3, 1.7, t, CUT, 'k'); D.ball(0.3, y + h + 0.78, z, 0.1, 0.26, 0.17, 8, t, CUT); D.box(0.12, y - 0.1, z, 0.24, 0.2, 1.7, t, CUT, 'k'); }
 }
 /** 1440, from the 1880s: red piers with stone caps, stepped stone hoods, flat arches a floor higher, a grey metal cornice with small gables. */
 function n1440(k: Kit) {
@@ -333,8 +321,8 @@ function n1302(k: Kit) {
 function n1439(k: Kit) {
   const p = k.wall(-1968.91, 1320.66, -1963.3, 1324.98), H = 21.5 + 0.55 - p.y, L = (x: number, z: number): XZ => { const [u, , v] = p.local(x, 0, z); return [u, v]; }, a = L(-1966.63, 1322.51), b = L(-1963.3, 1324.98), zm = (a[1] + b[1]) / 2, r = (a[1] - b[1]) / 2, d = 0.25 + Math.max(L(-1966.49, 1323.88)[0], L(-1964.68, 1325.27)[0]);
   const ring: XZ[] = Array.from({ length: 6 }, (_, i) => { const t = (Math.PI * i) / 5; return [Math.sin(t) ** 0.6 * d, zm + Math.cos(t) * (r + 0.12)]; });
-  oriel(p, ring, 4.55, H - 0.05, { body: 0x8a4239, trim: 0x9c5247, rows: [[5.4, 2.0], [8.7, 2.0], [12.0, 1.9]], frame: 0x6b2f29, panel: 0x793730, roof: 0x6b2f29 });
-  const D = p.draw; run(D, d + 0.05, [[zm - 1.0, 7.75], [zm, 8.35], [zm + 1.0, 7.75]], 0.14, 0.12, 0x9c5247);
+  oriel(p, ring, 4.55, H - 0.05, { body: 0xb4b9b6, trim: 0xcdd0ca, rows: [[5.4, 2.0], [8.7, 2.0], [12.0, 1.9]], frame: 0x5a6163, panel: 0xa7adab, roof: 0x9fa5a3 });
+  const D = p.draw; run(D, d + 0.05, [[zm - 1.0, 7.75], [zm, 8.35], [zm + 1.0, 7.75]], 0.14, 0.12, 0xcdd0ca); for (let i = 0; i < 9; i++) { const t = (Math.PI * (i + 0.5)) / 9; D.box(Math.sin(t) ** 0.6 * (d + 0.05), H + 0.3, zm + Math.cos(t) * r, 0.2, 0.45, 0.2, 0xcdd0ca); }
 }
 /** Niederman, furniture and carpets: a storefront of white terra cotta from 1922 under the brick of 1886. */
 function n1459(k: Kit) {
@@ -624,10 +612,10 @@ export function streetssouth(g: Game) {
   // The map has a tree before every second house. The fronts one comes to see stay in sight.
   for (const [ax, az, bx, bz] of OPEN) { const l = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / l, uz = (bz - az) / l, q = (x: number, z: number, d: number, e: number): [number, number] => [x - uz * d + ux * e, z + ux * d + uz * e]; g.world.clearing([q(ax, az, 0.5, -2.5), q(bx, bz, 0.5, 2.5), q(bx, bz, 8, 2.5), q(ax, az, 8, -2.5)], { furniture: false, cars: false }); }
   quarter(g, 'ss:milwaukeeave', -1980, 1330, [
-    ['ss:northbaths', -2412, 1068, 230, baths], ['ss:damencorner', -2270, 1032, 220, tavern], ['ss:damen1623', -2267, 973, 190, n1623], ['ss:damen1560', -2288, 1110, 200, n1560d], ['ss:damen1542', -2287, 1156, 200, schulz], ['ss:avenuewalls', -1966, 1362, 200, signs],
+    ['ss:northbaths', -2412, 1068, 230, baths], ['ss:damen1623', -2267, 973, 190, n1623], ['ss:damen1560', -2288, 1110, 200, n1560d], ['ss:damen1542', -2287, 1156, 200, schulz], ['ss:avenuewalls', -1966, 1362, 200, signs],
     ['ss:milwaukee1560', -2218, 1133, 200, n1560],
-    ['ss:milwaukee1500', -2145, 1190, 230, gas, n1524, n1540, n1550, n1521, bell],
-    ['ss:milwaukee1450', -2017, 1300, 230, n1462, n1474, n1478, n1459, n1463, n1467, n1439, n1431, n1440],
+    ['ss:milwaukee1500', -2145, 1190, 230, gas, n1514, n1524, n1540, n1550, n1521, bell], ['ss:milwaukee1547', -2185, 1143, 210, n1547, n1562],
+    ['ss:milwaukee1450', -2017, 1300, 230, n1462, n1474, n1478, n1459, n1463, n1467, n1439, n1440],
     ['ss:milwaukee1380', -1843, 1428, 200, n1391, n1389], ['ss:milwaukee1360', -1790, 1500, 180, n1360],
     ['ss:milwaukee1310', -1668, 1590, 220, n1323, n1308, n1302], ['ss:milwaukee1280', -1600, 1665, 230, moeller, palatine], ['ss:milwaukee1336', -1732, 1562, 220, iverson], ['ss:milwaukee1285', -1594, 1642, 240, wieboldt], ['ss:milwaukee1330', -1703, 1548, 220, krause],
   ]);
@@ -635,7 +623,7 @@ export function streetssouth(g: Game) {
   group(g, 'ss:divisionwood', -1842, 1880, 220, wood);
   group(g, 'ss:north853', -38, 1022, 180, arrow);
   group(g, 'ss:clark2350', 809, -556, 200, n2350);
-  quarter(g, 'ss:polishtriangle', -1438, 1722, [['ss:ashland1229', -1437, 1735, 220, bank1229], ['ss:ashland1239', -1438, 1714, 220, n1237, n1239]]);
+  quarter(g, 'ss:polishtriangle', -1438, 1722, [['ss:ashland1229', -1437, 1735, 220, bank1229], ['ss:ashland1239', -1438, 1714, 220, n1239]]);
   quarter(g, 'ss:divisioneast', 1800, 1780, [['ss:dearborn1201', 1692, 1760, 220, dearborn], ['ss:division49e', 1929, 1791, 190, rowEast], ['ss:division29e', 1864, 1792, 200, rowStone]]);
   quarter(g, 'ss:lincolnclark', 1140, 250, [['ss:lincoln1853', 1172, 396, 200, wedge], ['ss:clark2024', 1098, 93, 200, studios], ['ss:clark2105', 1060, -50, 200, silsbee], ['ss:clark1908', 1208, 335, 200, clark1908]]);
 }

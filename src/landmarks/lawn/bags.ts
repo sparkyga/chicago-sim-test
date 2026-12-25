@@ -296,7 +296,7 @@ export function bags(g: Game, kit: Kit) {
       const b = cur; if (!b) return;
       const d = hypot(b.u - BOARD.hole, b.w), t = b.mine ? me : they, how = b.at === 'in' ? (Math.random() < 0.35 ? 1 : 0) : d < 0.16 && b.on ? (Math.random() < 0.35 ? -1 : 0) : 0;
       if (b.mine && b.at !== 'in' && !b.on) kit.word(b.u < 0 ? 'Short' : b.u > BOARD.len ? 'Long' : 'Wide', ...place({ u: b.u, w: b.w, y: 0.45 }), 1.1, 'bags');
-      if (t && (b.mine ? mineLeft() : theirLeft())) t.rest(how); else if (t && how) t.rest(how);
+      if (t && (b.mine ? mineLeft() : theirLeft())) t.rest(how, b.at !== 'in' && d < 0.16); else if (t && how) t.rest(how, b.at !== 'in' && d < 0.16);
     };
     /** Ring, gold, dents and glow on the ground of the world. */
     const lay3d = (dt: number) => {

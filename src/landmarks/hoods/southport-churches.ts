@@ -3,9 +3,10 @@ import type { Game } from '../../game/game';
 import type { Shape } from '../../world/build/shape';
 import { around, pier } from '../exteriors/churches';
 import { each, mine, win } from '../exteriors/facade';
-import { group, type Kit } from '../exteriors/kit';
+import { box, group, write, type Kit } from '../exteriors/kit';
 import { flat, pitched, type XZ } from '../exteriors/roofs';
 import { light } from '../exteriors/windows';
+import { House, door as leaf, sheet as face } from './northcenter-homes';
 import { pickets, rectangle, to } from './southport-play';
 
 /** The brick church of 1913 at Cornelia and Wolcott, long the Ascension Lutheran Church and a home since 1999, after a photo from the corner: a square tower with
@@ -51,7 +52,17 @@ function door(D: Shape, x: number, w: number, h: number, t: number) {
   D.box(x + 0.06, foot / 2, 0, 0.05, foot, 0.05, 0x1c2c2b); D.box(x + 0.05, foot, 0, 0.08, 0.1, w, 0x1c2c2b);
 }
 
+/** The church at Damen and Newport, after a photo from the corner: a broad hall of dark red brick, its gable climbing in steps, one great round window and two smaller ones over Damen,
+ *  a doorway of pale stone at the corner under the board with the name, piers and round windows along Newport. */
+function fellowship(k: Kit) {
+  const h = new House(k, -2350.5, -2659.6, 21.3, 22.7, 3, Math.PI), S = h.S, r = h.w / 2, brick = 0x7f4a40, cap = 0xbfb5a2, glassy = 0x33484a; h.body(6.1, brick, B, { side: 0x865044 }).gable({ y: 6.1, top: 10, color: 0x5d5b58, wall: brick, wallCode: B, over: 0.05, trim: 0x6a625a });
+  const steps: XZ[] = [[r, 6.7], [r * 0.82, 7.8], [r * 0.6, 9], [r * 0.36, 10.2], [r * 0.14, 10.9]]; steps.forEach(([u, y], i) => { const e = steps[i + 1]?.[0] ?? 0, y0 = i ? steps[i - 1][1] : 5.6; S.box(-0.12, (y0 + y) / 2, 0, 0.5, y - y0, u * 2, brick, B); for (const s of [1, -1]) S.box(-0.12, y + 0.08, (s * (u + e)) / 2, 0.62, 0.16, u - e + 0.06, cap, CUT); });
+  light(S, 0.14, 3.1, 0, 3.1, 4.7, { trim: cap, plain: glassy }); for (const s of [1, -1]) { light(S, 0.14, 3.5, s * 4.3, 1.9, 3.5, { trim: cap, plain: glassy }); light(S, 0.14, 3.5, s * 7.6, 1.3, 2.5, { trim: cap, plain: glassy }); for (const u of [2.6, 5.9, 9.7]) { S.box(0.2, 3.1, s * u, 0.4, 7.4, 0.7, brick, B, 'b'); S.box(0.24, 6.85, s * u, 0.5, 0.18, 0.8, cap, CUT); } for (const u of s > 0 ? [4.3] : [4.3, 7.6]) win(S, 0.13, 0.7, s * u, 0.95, 1.5, { cols: 1, rows: 2, frame: 0x26302e, trim: cap }); } h.band(2.75, 0.18, cap, { code: CUT, x: 0.1 });
+  const z = 7.7; S.box(0.2, 1.65, z, 0.42, 3.4, 2.6, cap, CUT); S.box(0.24, 3.4, z, 0.6, 0.2, 2.9, cap, CUT); for (const s of [0.47, -0.47]) leaf(S, 0.12, z + s, 0.9, 0x5a3a2c, { c: 0, g: 'top' }, 0.41); S.box(0.7, 0.03, z, 0.7, 0.2, 2.4, cap, CUT); h.p.board(2.7, 1.15, (c, W, H) => { box(c, 0, 0, W, H, '#22345a'); write(c, 'CHRISTIAN', W / 2, H * 0.3, W * 0.8, H * 0.3, '#f1ece0'); write(c, 'FELLOWSHIP CHURCH', W / 2, H * 0.7, W * 0.9, H * 0.28, '#f1ece0'); }, 0.45, 4.35, z, { px: 64 });
+  h.on('l', (D, at) => { for (let i = 0; i < 6; i++) { const u = 2.7 + i * 3.5; light(D, 0.02, 2.9, at(u), 1.35, 2.7, { trim: cap, plain: glassy }); win(D, 0.01, 0.6, at(u), 0.9, 1.3, { cols: 1, rows: 1, frame: 0x26302e, trim: cap }); D.box(0.16, 2.5, at(u + 1.75), 0.34, 6.4, 0.66, 0x865044, B, 'b'); D.box(0.18, 5.75, at(u + 1.75), 0.42, 0.16, 0.76, cap, CUT); } }).on('r', (D, at) => { for (let i = 0; i < 5; i++) win(D, 0.01, 2.2, at(3 + i * 4), 1.1, 2.4, { cols: 1, rows: 2, frame: 0x26302e, trim: cap }); }); face(S, 0.015, 0.2, 0.32, -r, r, cap, CUT);
+}
 export function churches(g: Game) {
+  g.world.clearing(rectangle(-2350.8, -2670.8, -2327.2, -2648.5), { cars: false, buildings: true, doors: true, furniture: false }); group(g, 'spfellowship', -2339, -2660, 'chunk', fellowship);
   g.world.clearing(rectangle(-2188.4, -2773.5, -2172.6, -2736), { cars: false, buildings: true, doors: true }); g.world.clearing(rectangle(-2187, -2777, -2171.4, -2769), { trees: false, cars: false, furniture: false, plants: true }); g.world.clearing(rectangle(-2173, -2777, -2171.2, -2737), { trees: false, cars: false, furniture: false, plants: true });
   g.world.clearing(rectangle(-2181, -2785, -2163, -2772.4), { cars: false, furniture: false });
   group(g, 'ascension', -2179, -2757, 'chunk', ascension);

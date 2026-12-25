@@ -71,3 +71,16 @@ export async function idles(s, opt) {
   for (const p of P.all) p.phase = 0;
   return { name: `idle:${s}`, length: long, go: 0, step(dt) { U.uTime.value += dt; P.update({ x: 3, y: 1, z: 0 }); }, body: () => [...P.acts.values()][0]?.body, shot: () => ({ T: triangles(P.root, new THREE.Matrix4()), J: P.acts.size ? joints([...P.acts.values()][0].body) : joints({ p: new Float32Array(63) }) }) };
 }
+
+/** Somebody on the way (src/anim/onway.ts): `way:cup`, `way:text@1.2`; `aside:sneeze`, once while walking; `stop:lace`, once while standing. */
+export const ways = (kind) => async (s, opt) => {
+  await ready;
+  const [name, v = '1.35'] = s.split('@'), O = await import('../../src/anim/onway.ts'), FI = await import('../../src/anim/fidgets.ts'), P = new People(1, 1e4, 1e4), go = kind === 'stop' ? 0 : Number(v), h = kind === 'way' ? O.habit(name.replace(/L$/, ''), /L$/.test(name)) : kind === 'aside' ? O.ASIDES[name] : { motion: O.STOPS[name] ?? FI.FIDGETS[name], prop: name === 'screen' ? 'phone' : null };
+  const me = P.add({ x: 0, y: 0, z: 0, yaw: -Math.PI / 2, mode: go ? 'walk' : 'stand', speed: go, phase: 0.13, lives: !go, folk: { skin: 0xc78a5f, hair: 0x2c1f18, top: 0x4b6f63, low: 0x3d5a80, accent: 0xb5653f, wear: 0 }, nod: [0, 0, 0], prop: h.prop ?? null }), whole = name === 'lace' || name === 'pats';
+  let t = kind === 'way' ? 0 : -0.5; void opt;
+  return { name: `${kind}:${s}`, length: Math.min(26, kind === 'way' ? 16 : h.motion.length + 1), go: 0, step(dt) {
+    t += dt; U.uTime.value += dt; me.x += go * dt; this.go += go * dt; me.nod.fill(0);
+    if (t >= 0) { if (whole) { me.motion = t < h.motion.length ? h.motion : null; me.lives = !me.motion; } else me.over = h.motion.loop || t < h.motion.length ? h.motion : null; h.head?.(t, me.nod); }
+    P.update({ x: me.x + 3, y: 1, z: 0 });
+  }, body: () => [...P.acts.values()][0]?.body, shot: () => ({ T: triangles(P.root, new THREE.Matrix4().makeTranslation(-me.x, 0, 0)), J: P.acts.size ? joints([...P.acts.values()][0].body) : joints({ p: new Float32Array(63) }) }) };
+};

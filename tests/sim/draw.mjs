@@ -50,11 +50,12 @@ export function triangles(root, from = new THREE.Matrix4(), out = { V: [], N: []
     // Many small things of one shape, such as bags: each at its own place, in its own colour.
     for (let k = 0; k < (o.isInstancedMesh ? o.count : 1); k++) {
     M.multiplyMatrices(from, o.matrixWorld); if (o.isInstancedMesh) { const own = new THREE.Matrix4(); o.getMatrixAt(k, own); if (Math.abs(own.determinant()) < 1e-9) continue; M.multiply(own); }
+    const which = g.attributes.which?.getX(k), part = g.attributes.part; // things of several kinds in one mesh, see src/render/held.ts
     Q.getNormalMatrix(M);
     const tint = o.userData.tints?.[k] ?? null;
     for (let t = start; t < end; t += 3) {
       const id = [0, 1, 2].map((k) => (I ? I.getX(t + k) : t + k));
-      if (Number.isNaN(P[id[0] * 3])) continue; // a hidden part
+      if (Number.isNaN(P[id[0] * 3]) || (part && part.getX(id[0]) !== which)) continue; // a hidden part
       let f = null;
       if (!N) { const [a, b, c] = id.map((i) => new THREE.Vector3(P[i * 3], P[i * 3 + 1], P[i * 3 + 2])); f = b.sub(a).cross(c.sub(a)); }
       for (const i of id) {

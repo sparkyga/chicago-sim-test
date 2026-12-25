@@ -142,7 +142,7 @@ export function roweMiddle(k: Kit) {
   });
 }
 
-/* ---- St. Stanislaus Kostka School, 1255 N Noble ---- */
+/* ---- St. Stanislaus Kostka School, 1255 N Noble, closed since June 2026 ---- */
 export const KOSTKA: XZ[] = [[-1040.06, 1652.07], [-1039.61, 1671.58], [-969.19, 1670.16], [-969.83, 1636.63], [-995.74, 1637.18], [-996.04, 1617.37], [-1013.26, 1617.69], [-1012.62, 1651.53]];
 /** 1959, by Belli and Belli: a slab of tan brick and pale metal windows that stands on red columns at Noble Street, so that one walks through under it. */
 export function kostkaSchool(k: Kit) {
@@ -157,7 +157,8 @@ export function kostkaSchool(k: Kit) {
     D.box(0.35, H, 0, 1.2, 0.3, L + 1.2, RIM); D.box(0.1, U, 0, 0.3, 0.36, L, RIM); };
   long(W, -Math.PI / 2, 1); long(0, Math.PI / 2, -1);
   p.frame(0, 0, W / 2, Math.PI); wall(D, W, U, H, TAN); strip(W, -W / 2, -W / 2 + 0, 0, 0, 1); D.box(0.35, H, 0, 1.2, 0.3, W + 1.2, RIM); D.box(0.1, U, 0, 0.3, 0.36, W, RIM); for (const s of [1, -1]) strip(W, s > 0 ? W / 2 - 2.4 : -W / 2, s > 0 ? W / 2 : -W / 2 + 2.4, U + 0.1, H - 0.4, 9);
-  p.board(6.4, 1.7, (c, w, h) => { c.clearRect(0, 0, w, h); write(c, 'St. Stanislaus Kostka', w / 2, h * 0.28, w, h * 0.5, '#f4f1e8', { font: SERIF, italic: true }); write(c, 'Catholic School', w * 0.6, h * 0.78, w * 0.74, h * 0.46, '#f4f1e8', { font: SERIF, italic: true }); }, 0.05, 5.6, 2.6, { on: true, cut: true, px: 60 }); letters(p, '1255', 0.05, 5.9, -5.6, 1.4, 0.7, '#f4f1e8');
+  // The school closed in June 2026, the parish keeps the house: its own name stays on the wall, the word school does not.
+  p.board(6.4, 0.95, (c, w, h) => { c.clearRect(0, 0, w, h); write(c, 'St. Stanislaus Kostka', w / 2, h / 2, w, h * 0.9, '#f4f1e8', { font: SERIF, italic: true }); }, 0.05, 5.95, 2.6, { on: true, cut: true, px: 60 }); letters(p, '1255', 0.05, 5.9, -5.6, 1.4, 0.7, '#f4f1e8');
   p.frame(L, 0, W / 2, 0); wall(D, W, -1, H, TAN); D.box(0.35, H, 0, 1.2, 0.3, W + 1.2, RIM);
   // Below: red columns, a floor, the glazed ground floor set back.
   p.frame(); for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) { const q = (a: number, b: number) => { const u = (S0 * a) / 8, v = (W * b) / 8; return [u, p.under(u, v) + 0.035, v]; }; D.quad(q(i, j + 1), q(i + 1, j + 1), q(i + 1, j), q(i, j), 0xa9a498, M.TILE); }

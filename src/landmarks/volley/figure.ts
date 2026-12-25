@@ -39,7 +39,7 @@ export class Athlete {
   readonly S = new Sketch();
   private L = new Sketch(); private M = new Sketch(); private W = new Sketch();
   /** The walking engine, its share, and whether a move has had the body since. */
-  private what: Doing | null = null; private since = 0;
+  private what: Doing | null = null; private since = 0; private legs = 0;
   private mover: Mover | null = null; private calm = 0; private moved = false; private fast = false;
   private feet: [Foot, Foot] = [foot(), foot()];
   private fresh = true; private side = 0; private phase = Math.random(); private clock = Math.random() * 40;
@@ -77,7 +77,11 @@ export class Athlete {
     play(this.M, { move: d.move, t: m.t, ball: [ahead, b.y, right] as V, lift: d.lift, left: this.left });
     this.turnBy(this.M, wrap(h - q.face));
     // Somebody who still runs when he takes the ball does it with the trunk and the arms, and the legs run on.
-    const on = d.move === 'bump' || d.move === 'push' || d.move === 'set' || d.move === 'highfive' ? 1 - ease(0.5, 1.6, v) : 1;
+    // The legs come into it with real steps, which need a quarter of a second, while the hands are up at once; also when somebody brakes in the middle of it.
+    const runs = d.move === 'bump' || d.move === 'push' || d.move === 'set' || d.move === 'highfive', want = runs ? 1 - ease(0.5, 1.6, v) : 1;
+    if (this.since <= dt) this.legs = 0;
+    this.legs = runs || d.move === 'float' || d.move === 'throw' ? this.legs + clamp(want - this.legs, -dt / 0.15, dt / 0.25) : 1;
+    const on = runs || this.legs < 1 ? ease(0, 1, this.legs) : 1;
     this.copy(S, this.L); mixIn(S, this.M, w, 0.05, on);
     if (w * on > 0.98 || this.calm > 0.98) this.adopt(q);
     this.hold(dt, q, w);
@@ -220,7 +224,9 @@ export class Athlete {
     this.tw += (clamp(left * 0.4, -0.55, 0.55) * (1 - w) - this.tw) * (1 - exp(-7 * dt));
     p.twist += this.tw;
     this.fl += (clamp(left, -1.25, 1.25) - this.fl) * k; this.fd += (clamp(down, -1.05, 0.75) - this.fd) * k;
-    p.face = clamp(this.fl, p.twist - 1.2, p.twist + 1.2); p.look = (this.fd - 0.35 * p.lean) / 0.6;
+    p.face = clamp(this.fl, p.twist - 1.2, p.twist + 1.2); // A neck goes back only so far against the chest. The rest of the way up the back opens, and then only the eyes go on.
+    const most = 0.92 - p.lean, over = max(0, -this.fd - most); p.chest[1] -= min(0.2, 0.45 * over);
+    p.look = (max(this.fd, -most) - 0.35 * p.lean) / 0.6;
   }
 
   private gesture(dt: number) {
@@ -297,11 +303,14 @@ function mixIn(a: Sketch, b: Sketch, k: number, lift: number, legs: number) {
   if (k <= 0) return;
   const p = a.p, q = b.p, l = k * legs, v = (x: number[], y: number[], w = k) => { for (let i = 0; i < x.length; i++) x[i] += (y[i] - x[i]) * w; };
   for (const i of [0, 1] as const) {
-    const d = hypot(q.feet[i][0] - p.feet[i][0], q.feet[i][2] - p.feet[i][2]), y = p.feet[i][1];
-    v(p.hands[i], q.hands[i]); v(p.feet[i], q.feet[i], l); v(p.shrug[i], q.shrug[i]);
-    if (lift && d > 0.03 && y < ANKLE + 0.03 && q.feet[i][1] < ANKLE + 0.03) p.feet[i][1] += lift * min(1, d * 5) * sin(PI * clamp(i ? l * 1.4 - 0.4 : l * 1.4)); // one after the other
+    // One foot after the other: up, across and down belong together, or it would slide before and after. The farther, the higher.
+    const d = hypot(q.feet[i][0] - p.feet[i][0], q.feet[i][2] - p.feet[i][2]), u = clamp(i ? l * 1.4 - 0.4 : l * 1.4), w = lift ? u : l;
+    v(p.hands[i], q.hands[i]); v(p.feet[i], q.feet[i], w); v(p.shrug[i], q.shrug[i]);
+    for (const n of ['toe', 'out', 'edge', 'knee'] as const) p[n][i] += (q[n][i] - p[n][i]) * w;
+    // Its ball is at least so high on the way, wherever it was before: no switch that could flip in the middle of it.
+    if (lift) { const e = -p.toe[i], ball = p.feet[i][1] - 0.115 * sin(e) - 0.045 * cos(e), over = 0.03 + (lift * min(1, d * 5) + 0.14 * max(0, d - 0.12)) * sin(PI * u) * (1 - ease(ANKLE + 0.03, ANKLE + 0.15, q.feet[i][1])); if (d > 0.01 && ball < over) p.feet[i][1] += over - ball; }
   }
-  v(p.hip, q.hip); v(p.hips, q.hips); v(p.spine, q.spine); v(p.chest, q.chest); v(p.toe, q.toe, l); v(p.out, q.out, l); v(p.edge, q.edge, l); v(p.elbow, q.elbow); v(p.knee, q.knee, l); v(p.grip, q.grip); v(p.point, q.point);
+  v(p.hip, q.hip); v(p.hips, q.hips); v(p.spine, q.spine); v(p.chest, q.chest); v(p.elbow, q.elbow); v(p.grip, q.grip); v(p.point, q.point);
   p.lean = mix(p.lean, q.lean, k); p.twist = mix(p.twist, q.twist, k); p.face = mix(p.face, q.face, k); p.look = mix(p.look, q.look, k); p.tilt = mix(p.tilt, q.tilt, k); p.seat = k < 0.5 ? p.seat : q.seat;
   for (const n of ['bend', 'palm', 'tips'] as const) for (const i of [0, 1] as const) {
     const x = p[n][i], y = q[n][i];

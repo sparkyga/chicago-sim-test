@@ -9,7 +9,20 @@ import { grounds } from './oldtown-grounds';
 import { crilly } from './oldtown-crilly';
 import { corner172, dates, gables, gardenwalls, goldgarden, names, stjames, studio309, wacker } from './oldtown-triangle';
 import { carling, haas, marshall, parish, plaza, sliver, steelbox } from './oldtown-lasalle';
+import { yards } from './oldtown-yards';
 import { temple } from './oldtown-temple';
+import { lincolnParkWest } from './oldtown-lpw';
+import { orleans } from './oldtown-orleans';
+import { sedgwick } from './oldtown-sedgwick';
+import { eugenie } from './oldtown-eugenie';
+import { willow as willowStreet } from './oldtown-willow';
+import { upperSedgwick } from './oldtown-upper';
+import { lincolnAvenue } from './oldtown-lincoln';
+import { settled } from './oldtown-fronts';
+import { northAvenue } from './oldtown-north';
+import { menomonee } from './oldtown-menomonee';
+import { oldtownShops } from './oldtown-shops';
+import { wells } from './oldtown-wells';
 import { burton, emmel, glunz, hotel, sandburg, stpaul } from './oldtown-south';
 
 /** Old Town: what is added by hand to schools, churches, parks and houses, see world/book/oldtown.ts for the walls themselves. */
@@ -54,5 +67,16 @@ export function oldtown(g: Game) {
   { const apron: [number, number][] = [[487.4, 200.6], [502.3, 200.6], [502.3, 209.3], [487.4, 209.5]]; g.world.clearing(apron, { doors: true, plants: true }); repave(g, apron, { [C.LAWN]: C.PAVED, [C.GRASS]: C.PAVED }); }
   group(g, 'engine22', 500, 210, 220, engine22);
   group(g, 'nearnorthlib', 1114, 1770, 220, nearnorthlib);
-  grounds(g);
+  grounds(g); yards(g);
+  wells();
+  menomonee(g);
+  orleans(g);
+  sedgwick(g);
+  eugenie(g);
+  willowStreet(g);
+  upperSedgwick(g);
+  lincolnAvenue(g);
+  northAvenue();
+  oldtownShops(g); settled(g);
+  lincolnParkWest(g);
 }

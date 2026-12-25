@@ -6,7 +6,7 @@ import { railing, warm, write, type Kit, type Place } from '../exteriors/kit';
 import { Meadow } from '../exteriors/meadow';
 import { inRing } from '../../world/collision';
 import { bar, flat, pitched, type XZ } from '../exteriors/roofs';
-import { rnd, words } from '../exteriors/townhouses';
+import { rnd } from '../exteriors/townhouses';
 import * as Y from './parts';
 import { B, board, CUT, parts, sheet, strip, whole } from './nearnorth-kit';
 
@@ -48,8 +48,8 @@ function mosaic(q: Place, x: number, y: number, z: number) { q.draw.box(x - 0.05
 
 /** The playground: a globe of steel hoops full of blue net, a tower with two slides, swings under an arch. */
 export function sewardPlay(k: Kit) {
-  const p = k.at(925, 1885), S = p.draw, ST = 0xc3c6c4, TEAL = 0x1f8a94, NAVY = 0x23598a;
-  { const x = -9.5, z = -9.2, y = p.under(x, z) + 2.35, R = 2.35, P = (a: number, e: number, r = R) => [x + Math.cos(a) * Math.cos(e) * r, y + Math.sin(e) * r, z + Math.sin(a) * Math.cos(e) * r];
+  const p = k.at(922.7, 1884.8), S = p.draw, ST = 0xc3c6c4, TEAL = 0x1f8a94, NAVY = 0x23598a;
+  { const x = 8.9, z = 5.8, y = p.under(x, z) + 2.35, R = 2.35, P = (a: number, e: number, r = R) => [x + Math.cos(a) * Math.cos(e) * r, y + Math.sin(e) * r, z + Math.sin(a) * Math.cos(e) * r];
     for (let i = 0; i < 5; i++) { const a = (i * Math.PI) / 5; S.tube(Array.from({ length: 25 }, (_, j) => P(a, (j / 24) * Math.PI * 2)), Array(25).fill(0.055), 5, ST, M.GLOSS); } for (const e of [-0.5, 0.35]) S.tube(Array.from({ length: 21 }, (_, j) => P((j / 20) * Math.PI * 2, e)), Array(21).fill(0.05), 5, ST, M.GLOSS);
     for (let i = 0; i < 10; i++) { const a = (i * Math.PI) / 5; S.ball(...(P(a, 0.35) as [number, number, number]), 0.13, 0.13, 0.13, 6, TEAL, M.GLOSS); for (const e of [-0.9, -0.5, 0, 0.35, 0.9]) S.beam(P(a, e), P(a + 0.3, e * 0.5, 0.5), 0.03, 0x3a7fb0); for (const f of [0.45, 0.72]) S.beam(P(a, 0.2, R * f), P(a + Math.PI / 5, 0.2, R * f), 0.03, 0x3a7fb0); for (const f of [0.5, 0.78]) S.beam(P(a, -0.35, R * f), P(a + Math.PI / 5, -0.35, R * f), 0.03, 0x3a7fb0); }
     S.cyl(x, z, y - 2.35, y + 2.35, 0.07, 0.07, 8, ST, M.GLOSS); p.block(Array.from({ length: 8 }, (_, i): XZ => [x + Math.cos(i * 0.785) * 1.7, z + Math.sin(i * 0.785) * 1.7]), y - 2.4, y + 1.6); }
@@ -57,7 +57,7 @@ export function sewardPlay(k: Kit) {
     for (const h of [1.5, 3]) S.box(x, y + h, z, w * 1.9, 0.1, w * 1.9, 0x5a6266, M.CHECKER); for (let i = 0; i < 4; i++) { p.frame(x, y, z, i * Q); for (let j = 0; j < 7; j++) if (i !== 1) S.box(w * 0.88, 3.7, -0.8 + j * 0.27, 0.06, 1.3, 0.1, 0x2f9fb4); S.quad([w * 0.72, 5.55, 0.82], [w * 0.72, 5.55, -0.82], [0, 6.5, -0.3], [0, 6.5, 0.3], 0x2f9fb4, M.GLOSS, true); if (i > 1) for (let j = 0; j < 5; j++) S.box(w * 0.97, 2.2, -0.8 + j * 0.4, 0.05, 1.1, 0.2, 0x4a5560); } p.frame(); p.box(x, y + 0.75, z, w * 1.7, 1.5, w * 1.7, 0x4a5560, M.PUNCHED, 'tb');
     const slide = (pts: number[][], c: number) => { for (let i = 0; i + 1 < pts.length; i++) { const a = pts[i], b = pts[i + 1], dx = b[0] - a[0], dz = b[2] - a[2], l = Math.hypot(dx, dz), ux = (-dz / l) * 0.34, uz = (dx / l) * 0.34; S.quad([a[0] + ux, a[1], a[2] + uz], [b[0] + ux, b[1], b[2] + uz], [b[0] - ux, b[1], b[2] - uz], [a[0] - ux, a[1], a[2] - uz], c, M.GLOSS, true); for (const s of [1, -1]) S.beam([a[0] + ux * s, a[1] + 0.12, a[2] + uz * s], [b[0] + ux * s, b[1] + 0.12, b[2] + uz * s], 0.13, c, M.GLOSS); } };
     slide([[x + w, y + 1.55, z], [x + 2.4, y + 0.9, z + 0.1], [x + 3.7, y + 0.3, z + 0.2]], NAVY); slide(Array.from({ length: 13 }, (_, i) => { const a = -Q + (i / 12) * 4.7; return [x - 0.1 + Math.cos(a) * 1.25 * (i ? 1 : 0.8), y + 3.05 - (i / 12) * 2.75, z - w - 1.25 + Math.sin(a) * -1.25]; }), 0x2c7fb8); }
-  { const x = 10.4, z = 9.3, y = p.under(x, z); p.frame(x, y, z, -0.72); for (const s of [1, -1]) { S.tube(Array.from({ length: 13 }, (_, i) => [s * 0.9 * Math.cos((Math.PI * i) / 24) * (1 - i / 14), Math.sin((Math.PI * i) / 24) * 2.7, 2.9 * Math.cos((Math.PI * i) / 12)]), Array(13).fill(0.05), 5, 0x59b8c4, M.GLOSS); } S.beam([0, 2.68, -2.2], [0, 2.68, 2.2], 0.09, 0x59b8c4, M.GLOSS); for (const u of [-1.1, 1.1]) { for (const e of [0.22, -0.22]) S.beam([0, 2.65, u + e], [0, 0.55, u + e], 0.025, 0x8f9698); S.box(0, 0.52, u, 0.2, 0.05, 0.5, 0x1f2224); } p.frame(); for (const s of [1, -1]) p.post(x + Math.sin(-0.72) * 2.9 * s, z + Math.cos(0.72) * 2.9 * s, 0.15, y, y + 2); }
+  { const x = -6.3, z = -9, y = p.under(x, z); p.frame(x, y, z, 0.06); for (const s of [1, -1]) { S.tube(Array.from({ length: 13 }, (_, i) => [s * 0.9 * Math.cos((Math.PI * i) / 24) * (1 - i / 14), Math.sin((Math.PI * i) / 24) * 2.7, 2.9 * Math.cos((Math.PI * i) / 12)]), Array(13).fill(0.05), 5, 0x59b8c4, M.GLOSS); } S.beam([0, 2.68, -2.2], [0, 2.68, 2.2], 0.09, 0x59b8c4, M.GLOSS); for (const u of [-1.1, 1.1]) { for (const e of [0.22, -0.22]) S.beam([0, 2.65, u + e], [0, 0.55, u + e], 0.025, 0x8f9698); S.box(0, 0.52, u, 0.2, 0.05, 0.5, 0x1f2224); } p.frame(); for (const s of [1, -1]) p.post(x + Math.sin(-0.72) * 2.9 * s, z + Math.cos(0.72) * 2.9 * s, 0.15, y, y + 2); }
 }
 /** Brick piers with a stone cap and an iron fence between them where Elm Street ends at the park, and the sign with the name. */
 export function sewardGate(k: Kit) {
@@ -87,14 +87,21 @@ export function natatorium(k: Kit) {
 export function stantonGate(k: Kit) { const p = k.at(505.2, 1620, 0); board(p, 0, 0, 0, ['STANTON PARK', 'CHICAGO PARK DISTRICT']); }
 
 // ----------------------------------------------------------------- City Farm ----
-/** The farm at Division and Clybourn: rows of greens and tomatoes on black compost, three hoop houses, crates and a stand for the harvest. */
-export function farm(k: Kit, x0: number, z0: number, turn: number, w: number, d: number) {
-  const p = k.at(x0, z0, turn), S = p.draw, T = p.thin, at = (x: number, z: number, h = 0) => [x, p.under(x, z) + h, z], greens = [0x5b8f3c, 0x78a83f, 0x3f7a45, 0x8a4a6a, 0x9fb552, 0x4d8a58];
-  const rows = Math.floor(d / 2.1); for (let j = 0; j < rows; j++) { const z = -d / 2 + 2.1 * (j + 0.5), col = greens[(j * 5) % 6], n = Math.round((w * 0.6) / 4), high = j % 5 === 2;
-    for (let i = 0; i < n; i++) { const a = -w / 2 + i * 4, b = a + 3.9; S.quad(at(a, z + 0.6, 0.06), at(b, z + 0.6, 0.06), at(b, z - 0.6, 0.06), at(a, z - 0.6, 0.06), 0x4a3828, M.ROCK); for (let e = 0; e < 3; e++) { const x = a + 0.65 + e * 1.3, y = p.under(x, z); if (high) { S.beam([x, y, z], [x, y + 1.5, z], 0.03, 0x9a7f5b); S.ball(x, y + 0.75, z, 0.4, 0.75, 0.38, 4, 0x4d8a48, M.FOLIAGE); } else S.ball(x, y + 0.12, z, 0.62, 0.24 + rnd(i + e + j) * 0.12, 0.45, 4, col, M.FOLIAGE); } } }
-  for (const s of [-1, 0, 1]) { const z = s * (d / 3.1), a = w * 0.17, b = w * 0.47, R = 2.7, y = p.under((a + b) / 2, z) - 0.05, m = 8, P = (i: number, x: number) => { const t = (Math.PI * i) / m; return [x, y + Math.sin(t) * R, z + Math.cos(t) * R]; };
-    for (let i = 0; i < m; i++) T.quad(P(i, a), P(i, b), P(i + 1, b), P(i + 1, a), 0xe9ece6, M.FABRIC); for (let j = 0; j <= 5; j++) for (let i = 0; i < m; i++) S.beam(P(i, a + ((b - a) * j) / 5), P(i + 1, a + ((b - a) * j) / 5), 0.05, 0x9aa0a0); for (const x of [a, b]) for (let i = 0; i < m; i++) { if (i > 2 && i < 5 && x === a) continue; const u = P(i, x), v = P(i + 1, x); T.quad([x, y, u[2]], [x, y, v[2]], v, u, 0xdfe3dc, M.FABRIC); } for (const q of [1, -1]) p.fence(a, z + q * R, b, z + q * R, y, y + 2.2); p.fence(b, z - R, b, z + R, y, y + 2.2); }
-  { const x = -w / 2 + 3, z = d / 2 + 1.6, y = p.under(x, z); for (const a of [1, -1]) for (const b of [1, -1]) S.beam([x + a * 1.6, y, z + b * 1.1], [x + a * 1.6, y + 2.3, z + b * 1.1], 0.09, 0xa98a5f); T.quad([x - 1.9, y + 2.3, z + 1.4], [x + 1.9, y + 2.3, z + 1.4], [x + 1.9, y + 2.8, z], [x - 1.9, y + 2.8, z], 0x3f7a45, M.FABRIC); T.quad([x + 1.9, y + 2.3, z - 1.4], [x - 1.9, y + 2.3, z - 1.4], [x - 1.9, y + 2.8, z], [x + 1.9, y + 2.8, z], 0x3f7a45, M.FABRIC); p.box(x, y + 0.45, z, 2.8, 0.9, 0.9, 0xa98a5f, M.BOARDS); for (let i = 0; i < 6; i++) S.ball(x - 1.15 + i * 0.46, y + 0.98, z, 0.2, 0.16, 0.3, 5, [0xc8402e, 0x5b8f3c, 0xe0a33a, 0x8a4a6a, 0x78a83f, 0xd8d4c4][i], M.FOLIAGE); words(p.frame(x, y + 2.05, z + 1.12, -Q), 'CITY FARM', 0.03, 0, 0, 2.6, 0.42, '#f2ead6', '#2c5a3a'); p.frame(); }
+/** City Farm at Division and Larrabee, its beds as they lay in the photo from the air of spring 2025: rows of greens, beds of bare earth, black sheets that warm the ground, a white tunnel, sheds
+ *  and the stand where vegetables are sold. */
+export function farm(k: Kit) {
+  const p = k.at(618, 1748, 0), S = p.draw, T = p.thin, X = (x: number) => x - 618, Z = (z: number) => z - 1748, at = (x: number, z: number, h: number) => [X(x), p.under(X(x), Z(z)) + h, Z(z)], G = [0x5b8f3c, 0x78a83f, 0x3f7a45, 0x8a4a6a, 0x9fb552, 0x4d8a58];
+  const bed = (x0: number, x1: number, z0: number, z1: number, kind: 'rows' | 'earth' | 'sheet', c = 0) => {
+    const n = Math.max(1, Math.round((x1 - x0) / 5)); for (let i = 0; i < n; i++) { const a = x0 + ((x1 - x0) * i) / n, b = x0 + ((x1 - x0) * (i + 1)) / n; S.quad(at(a, z1, 0.05), at(b, z1, 0.05), at(b, z0, 0.05), at(a, z0, 0.05), kind === 'sheet' ? 0x2c3036 : 0x6a4c38, kind === 'sheet' ? 0 : M.ROCK); }
+    if (kind === 'sheet') { for (let x = x0 + 2; x < x1; x += 4) S.box(X(x), p.under(X(x), Z(z0)) + 0.08, Z((z0 + z1) / 2), 0.22, 0.16, z1 - z0, 0xb9b2a4, CUT); return; }
+    for (let z = z0 + 0.7, j = 0; z < z1; z += 1.5, j++) for (let x = x0 + 1.6, i = 0; x < x1; x += 3.2, i++) { const y = p.under(X(x), Z(z)); if (kind === 'earth') { S.box(X(x), y + 0.06, Z(z), 3.1, 0.2, 0.7, 0x7a5940, M.ROCK); continue; } if ((i * 7 + j * 3) % 11 === 0) continue; S.box(X(x), y + 0.16, Z(z), 2.9, 0.34 + ((j * 5) % 3) * 0.1, 0.6, G[(j + c) % 6], M.FOLIAGE); }
+  };
+  bed(573, 582.8, 1730.4, 1736.1, 'earth'); bed(590.3, 599.5, 1716.8, 1735.4, 'rows', 3); bed(573, 587, 1737.2, 1757.3, 'rows', 0); bed(588.4, 596.7, 1741.5, 1750.6, 'earth'); bed(588, 602, 1751.4, 1757, 'earth'); bed(603.4, 619.4, 1757, 1766, 'sheet'); bed(639, 663.5, 1735.2, 1744.8, 'sheet'); bed(653, 662.6, 1746.2, 1755, 'sheet');
+  bed(636.8, 649.6, 1750, 1763.4, 'rows', 1); bed(637.6, 650.5, 1764.6, 1778, 'rows', 4); bed(653, 662.6, 1755.8, 1761.5, 'rows', 2); bed(652.5, 664.5, 1763, 1776.8, 'earth'); bed(637.6, 651.6, 1780.2, 1792, 'earth'); bed(653, 661.7, 1781.6, 1791.6, 'rows', 5);
+  // The tunnel of white cloth, two sheds, boxes.
+  { const R = 1.9, m = 7, y = p.under(X(611), Z(1744)) - 0.05, P = (i: number, x: number) => { const t = (Math.PI * i) / m; return [X(x), y + Math.sin(t) * R, Z(1743.9) + Math.cos(t) * R]; }; for (let i = 0; i < m; i++) T.quad(P(i, 607), P(i, 615.2), P(i + 1, 615.2), P(i + 1, 607), 0xe9ece6, M.FABRIC); for (let j = 0; j <= 4; j++) for (let i = 0; i < m; i++) S.beam(P(i, 607 + 2.05 * j), P(i + 1, 607 + 2.05 * j), 0.05, 0x9aa0a0); p.block([[X(607), Z(1742.1)], [X(615.2), Z(1742.1)], [X(615.2), Z(1745.7)], [X(607), Z(1745.7)]], -0.2, 1.6); }
+  for (const [x, z, w, d, h, c] of [[605, 1729.5, 3.4, 2.6, 2.4, 0x8a6a4a], [622.8, 1782, 3.6, 3.4, 2.5, 0xa8402f], [600.5, 1739, 1.6, 1.6, 1, 0x4f7a5a], [616, 1783, 2.4, 8, 2.5, 0xb9b4a8], [631, 1746, 1.4, 2.4, 1, 0x9a7f5b]]) { const y = p.under(X(x), Z(z)); S.box(X(x), y + h / 2, Z(z), w, h, d, c, 0, 'b'); if (h > 2) S.box(X(x), y + h + 0.06, Z(z), w + 0.4, 0.12, d + 0.4, 0x5b5f60, 0); p.block([[X(x - w / 2), Z(z - d / 2)], [X(x + w / 2), Z(z - d / 2)], [X(x + w / 2), Z(z + d / 2)], [X(x - w / 2), Z(z + d / 2)]], y - 0.2, y + h); }
+  { const x = X(575), z = Z(1723), y = p.under(x, z); for (const a of [1, -1]) for (const b of [1, -1]) S.beam([x + a * 1.6, y, z + b * 1.1], [x + a * 1.6, y + 2.3, z + b * 1.1], 0.09, 0xa98a5f); T.quad([x - 1.9, y + 2.3, z + 1.4], [x + 1.9, y + 2.3, z + 1.4], [x + 1.9, y + 2.8, z], [x - 1.9, y + 2.8, z], 0x3f7a45, M.FABRIC); T.quad([x + 1.9, y + 2.3, z - 1.4], [x - 1.9, y + 2.3, z - 1.4], [x - 1.9, y + 2.8, z], [x + 1.9, y + 2.8, z], 0x3f7a45, M.FABRIC); S.box(x, y + 0.45, z, 2.6, 0.9, 0.8, 0x9a7f5b, 0, 'b'); for (let i = 0; i < 5; i++) S.box(x - 1 + i * 0.5, y + 0.98, z, 0.4, 0.16, 0.6, [0xc8453a, 0xe2b13c, 0x78a83f, 0xd97a2e, 0x8a4a6a][i], 0); p.block([[x - 1.3, z - 0.4], [x + 1.3, z - 0.4], [x + 1.3, z + 0.4], [x - 1.3, z + 0.4]], y - 0.1, y + 0.95); }
 }
 
 /** The clock of Seward Park at Division and Sedgwick, after a photo: a tapering shaft of green metal with panels of gold, four white dials, and a roof of slats that reaches far out. */
@@ -124,9 +131,9 @@ export function sewardFence(k: Kit) {
 
 /** What stands on the rubber ground of Stanton Park: two climbing towers with slides and swings, a round spray pool, benches in the shade; and the small one behind the school. */
 export function stantonPlay(k: Kit) {
-  Y.playground(k.at(383, 1588.5), { size: 1, seed: 2, ground: false }); Y.playground(k.at(379, 1558.5, Math.PI / 2), { size: 1, seed: 4, ground: false }); Y.playground(k.at(420, 1610.7), { size: 1, seed: 1, ground: false, w: 15, d: 9 });
-  Y.sprayPool(k.at(393.3, 1558.3), { r: 6.3, seed: 1 }); Y.drinkingFountain(k.at(399.5, 1566, 1.2));
-  for (const [x, z, a] of [[401.5, 1557, Math.PI], [394.5, 1550, -Math.PI / 2], [393, 1588, Math.PI], [368.5, 1558, 0], [369.6, 1586.5, 0]]) Y.bench(k.at(x, z, a));
+  Y.playground(k.at(404.6, 1611.2), { size: 1, seed: 1, ground: false, w: 14, d: 9 });
+  Y.drinkingFountain(k.at(399.5, 1566, 1.2));
+  for (const [x, z, a] of [[401.5, 1557, Math.PI], [394.5, 1550, -Math.PI / 2]]) Y.bench(k.at(x, z, a));
 }
 /** Backstop, plate, bags and a bench for each side. `x`, `z` is home plate, the field opens along the turn `a`. */
 export const diamond = (x: number, z: number, a: number) => (k: Kit) => {
@@ -152,4 +159,24 @@ export function wildmile(k: Kit) {
     for (const r of RAFTS) { const X = r.map((q) => q[0]), Z = r.map((q) => q[1]), R = new Float32Array(r.flat()); let n = 0; for (let x = Math.min(...X); x < Math.max(...X); x += st) for (let z = Math.min(...Z); z < Math.max(...Z); z += st) { n++; const a = x + rnd(x * 3 + z) * st * 0.8, b = z + rnd(z * 5 + x) * st * 0.8; if (!inRing(R, a, b) || !wet(a, b)) continue; const e = rnd(a * 1.7 + b * 2.3 + n), h = y + 0.08; if (e < 0.3) P.grass(a, h, b, big); else if (e < 0.48) P.reeds(a, h, b, big * 0.8); else if (e < 0.72) P.mound(a, h, b, 0.62 * big, 0.6, [0x4d7a38, 0x5f8f3f, 0x6f9a48], { flowers: e < 0.6 ? [0xe6b8c8, 0xf0ece0] : undefined }); else P.bloom(a, h, b, Math.floor(e * 40), big); } }
     k.patch(P.mesh(), fine ? 0 : near, fine ? near : 260);
   }
+}
+
+/** The yard of the power company on Crosby Street, after photos from the air of 2025: transformers with cooling fins, green cabinets in rows, posts with insulators, and the frame of the switch
+ *  house that is going up since the end of 2025. */
+export function switchyard(k: Kit) {
+  const p = k.at(275, 1880, 0), S = p.draw, G = 0x5f7568, GREY = 0xa3a9a8, y = (x: number, z: number) => p.under(x, z);
+  for (const [x, z] of [[-8, 4], [2, 7], [12, 10], [-18, 14], [-6, 17], [6, 20]]) { const v = y(x, z); S.box(x, v + 1.3, z, 3, 2.5, 2.2, GREY, 0, 'b'); for (let i = 0; i < 5; i++) S.box(x - 1.2 + i * 0.6, v + 1.3, z + 1.35, 0.1, 1.9, 0.5, 0x8a908f, 0); for (const e of [-0.8, 0, 0.8]) { S.cyl(x + e, z, v + 2.5, v + 3.5, 0.13, 0.08, 6, 0x7a4a3a, 0); } p.block([[x - 1.5, z - 1.1], [x + 1.5, z - 1.1], [x + 1.5, z + 1.6], [x - 1.5, z + 1.6]], v - 0.2, v + 2.55); }
+  for (let j = 0; j < 3; j++) for (let i = 0; i < 6; i++) { const x = -34 + i * 2.7, z = 8 + j * 6.5, v = y(x, z); S.box(x, v + 1, z, 2, 2, 1.3, i % 3 ? G : 0xd9dbd6, 0, 'b'); p.block([[x - 1, z - 0.65], [x + 1, z - 0.65], [x + 1, z + 0.65], [x - 1, z + 0.65]], v - 0.2, v + 2.05); }
+  for (const z of [1, 25]) { for (const x of [-14, 0, 14]) { const v = y(x, z); S.box(x, v + 3.4, z, 0.28, 6.8, 0.28, 0x8d9392, M.METAL); p.post(x, z, 0.2, v - 0.2, v + 6.8); } S.box(0, y(0, z) + 6.7, z, 28.4, 0.35, 0.35, 0x8d9392, M.METAL); }
+  for (const x of [-12, -4, 4, 12]) S.beam([x, y(x, 1) + 6.5, 1], [x, y(x, 25) + 6.5, 25], 0.04, 0x2b2d30);
+  // Steel frame of the new house beside the old one: three floors, no walls yet.
+  const q = k.at(293, 1853, 0.38), F = q.draw, R = 0x9a4a38, v = q.under(0, 0); for (const f of [0, 1, 2]) { for (const x of [-9, -3, 3, 9]) for (const z of [-5, 5]) F.box(x, v + f * 4 + 2, z, 0.3, 4, 0.3, R, 0); for (const z of [-5, 5]) F.box(0, v + f * 4 + 4, z, 18.3, 0.32, 0.26, R, 0); for (const x of [-9, -3, 3, 9]) F.box(x, v + f * 4 + 4, 0, 0.26, 0.32, 10, R, 0); if (f < 2) F.box(0, v + f * 4 + 4.2, 0, 18.6, 0.16, 10.4, 0xb5b2aa, 0); }
+  q.block([[-9.3, -5.2], [9.3, -5.2], [9.3, 5.2], [-9.3, 5.2]], v + 3.9, v + 8.3); for (const x of [-9, -3, 3, 9]) for (const z of [-5, 5]) q.post(x, z, 0.22, v - 0.2, v + 4);
+}
+
+/** The play lot beside 542 W Elm, new in 2026, after the drawing of its architects: towers of wood on blue and sand-coloured rubber, black iron with two gates, benches. */
+export function elmPlay(k: Kit) {
+  const p = k.at(627, 1899, 0); Y.playground(p, { size: 2, w: 20, d: 14, seed: 2, tint: [0xb98a55, 0xe0a63a, 0xb98a55, 0xd65a30], ground: 0x4f8a99 });
+  for (const [x, z, a] of [[614.5, 1893, 0], [614.5, 1901, 0], [639, 1899, Math.PI]]) Y.bench(k.at(x, z, a));
+  Y.ironFence(k, [[612.4, 1888], [612.8, 1911.5], [640.8, 1910.8], [640.2, 1887.4], [612.4, 1888]], { h: 1.2, gates: [[612.6, 1899.5], [627, 1911.1]] });
 }

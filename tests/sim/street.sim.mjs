@@ -31,13 +31,13 @@ for (const [name, x, z, secs] of spots) {
       }
       if (c.still > 110) bad.stuck.push(at(c));
     }
-    if (n % 5 === 0) for (let a = 0; a < T.cars.length; a++) for (let b = a + 1; b < T.cars.length; b++) if (touch(T.cars[a], T.cars[b])) { const k = `${T.cars[a].id}/${T.cars[b].id}`; if (!seen.has(k)) { seen.add(k); bad.overlap.push(at(T.cars[a])); } }
+    if (n % 5 === 0) for (let a = 0; a < T.cars.length; a++) for (let b = a + 1; b < T.cars.length; b++) if (touch(T.cars[a], T.cars[b])) { const k = `${T.cars[a].id}/${T.cars[b].id}`; if (!seen.has(k)) { seen.add(k); bad.overlap.push(`${at(T.cars[a])} (lanes ${T.cars[a].track} and ${T.cars[b].track})`); } }
     if (n % 5 === 0) for (const w of F.all) {
       if (w.ghost || w.spot) continue; // through a door, or on a bench
       const q = w.p, own = C.moving.splice(0), r = C.resolve(q.x, q.z, q.y, q.y + 1.7, 0.12, 0.35); C.moving.push(...own);
-      if (Math.hypot(r.x - q.x, r.z - q.z) > 0.03) bad.wall.push(at(q));
+      if (Math.hypot(r.x - q.x, r.z - q.z) > 0.03) bad.wall.push(`${at(q)} (${Math.hypot(r.x - q.x, r.z - q.z).toFixed(2)} m, ${w.own.stop?.what ?? (w.way ? w.doing : 'walks')}${w.own.jogs ? ' fast' : ''}${w.mate ? ' in two' : ''}${W.isReady(q.x, q.z, 5) ? '' : ', beyond the made ground'}, ${Math.hypot(q.x - P.x, q.z - P.z).toFixed(0)} m away, ${Math.hypot(w.vx, w.vz).toFixed(1)} m/s, seen ${w.since.toFixed(0)} s, ${q.x.toFixed(2)},${q.z.toFixed(2)} to ${r.x.toFixed(2)},${r.z.toFixed(2)})`);
       for (const k of T.cars) { const fx = q.x - k.x, fz = q.z - k.z; if (Math.abs(fx * k.hx + fz * k.hz) < k.len / 2 && Math.abs(fz * k.hx - fx * k.hz) < k.hw && Math.abs(k.y - q.y) < 2) bad.hit.push(at(q)); }
-      if (Math.abs(q.y - W.floor(q.x, q.z, q.y + 0.6).y) > 0.35) bad.off.push(at(q));
+      if (Math.abs(q.y - W.floor(q.x, q.z, q.y + 0.6).y) > 0.35) bad.off.push(`${at(q)} (${(q.y - W.floor(q.x, q.z, q.y + 0.6).y).toFixed(2)} m, ${w.own.stop?.what ?? (w.way ? w.doing : 'walks')}${w.own.jogs ? ' fast' : ''}${w.mate ? ' in two' : ''})`);
     }
   }, DT);
   all.push(...ms); sum.red += T.faults.red - red0;

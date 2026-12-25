@@ -6,6 +6,7 @@ import { win } from './broadway-win';
 import { plainArch } from './broadway-worship';
 import * as P from './parts';
 import { pitched, stage, type XZ } from '../exteriors/roofs';
+import { inside } from './northcenter-shops';
 
 /** The Chicago City Day School, the apartment hotels round Surf Street and Pine Grove Avenue, and the theatres on Clark Street and Broadway, after photos. */
 const CUT = M.CONCRETE, B = M.BRICK, ST = M.STONE, G = M.GLOSS, IRON = 0x1f2224, CREAM = 0xd9cfb6;
@@ -123,7 +124,7 @@ export function market(k: Kit) {
   const f = k.wall(463.1, -1874, 460.8, -1959.4, 4.8), D = f.draw, l = 85.2;
   D.box(0.12, (H + 5.4) / 2, 0, 0.36, H - 5.4, l, wh, G, 'k'); D.box(0.2, H + 0.1, 0, 0.6, 0.3, l + 0.2, gy, G); D.box(0.36, 5.55, 0, 0.7, 0.34, l + 0.1, gy, G, 'k'); D.box(0.72, 5.3, 0, 0.06, 0.14, l, 0xd8362e, M.LAMP); for (let y = 9.6; y < H - 1; y += 4.25) D.box(0.31, y, 0, 0.03, 0.08, l, gy, 0, 'k'); for (let i = 1; i < l / 7.1; i++) D.box(0.31, (H + 5.4) / 2, -l / 2 + i * 7.1, 0.03, H - 5.6, 0.06, gy, 0, 'k');
   for (let r = 0; r < 4; r++) { let z = -l / 2 + 2 + ((r * 3) % 5); while (z < l / 2 - 5) { const w = Math.min(l / 2 - 2 - z, 7 + ((r * 7 + Math.round(Math.abs(z))) % 4) * 4); win(D, 0.3, 6.7 + r * 4.9 + (r > 1 ? 0.3 : 0), z + w / 2, w, 2.3, { cols: Math.round(w / 1.8), rows: 1, frame: 0x4a5156, trim: gy, sill: false, glass: 0x33434d, lit: r === 3 }); z += w + 2.6 + (r % 2) * 2; } }
-  const m = Math.round(l / 5.2); for (let i = 0; i < m; i++) { const z = -l / 2 + (l * (i + 0.5)) / m, w = l / m - 0.7; D.box(0.1, 2.5, z, 0.12, 5, w, 0x2b3840, i % 4 === 1 ? M.GLASS : M.WINDOW, 'kb'); D.box(0.18, 2.4, z + l / m / 2, 0.36, 5.4, 0.6, gy, G, 'kb'); for (const s of [-0.25, 0.25]) D.box(0.18, 2.5, z + s * w, 0.06, 5, 0.07, 0x4a5156, 0, 'kb'); D.box(0.18, 3.4, z, 0.06, 0.08, w, 0x4a5156, 0, 'k'); }
+  const m = Math.round(l / 5.2); for (let i = 0; i < m; i++) { const z = -l / 2 + (l * (i + 0.5)) / m, w = l / m - 0.7; D.box(0.1, 2.5, z, 0.12, 5, w, 0x2b3840, i % 4 === 1 ? M.GLASS : M.WINDOW, 'kb'); D.box(0.18, 2.4, z + l / m / 2, 0.36, 5.4, 0.6, gy, G, 'kb'); for (const s of [-0.25, 0.25]) D.box(0.18, 2.5, z + s * w, 0.06, 5, 0.07, 0x4a5156, 0, 'kb'); D.box(0.18, 3.4, z, 0.06, 0.08, w, 0x4a5156, 0, 'k'); if (i % 4 !== 1) inside(f, z > 4 ? (i % 2 ? 'cafe' : 'blinds') : i % 4 === 3 ? 'cafe' : i % 3 ? 'shelves' : 'plants', 0.17, 0.15, 3.36, z - w / 2 + 0.05, z + w / 2 - 0.05, i % 3); }
   for (const z of [-14, 16]) { D.box(1.3, 3.5, z, 2.4, 0.2, 5, gy, G); f.board(4.4, 0.62, label(z < 0 ? 'MARKET' : 'FITNESS', '#ffffff', '#b32a26', { lit: true, weight: 700 }), 2.52, 3.55, z, { px: 56 }); f.bump(0, 2.5, z - 2.5, z + 2.5, 3.3, 3.7); }
 }
 /** A plate beside the door of the Mary Meyer School. */

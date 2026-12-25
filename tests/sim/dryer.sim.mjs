@@ -45,9 +45,11 @@ const heard = []; for (const f of ['tone', 'hiss']) { const was = audio[f].bind(
 const watch = async (hz, { odd } = {}) => {
   await chair(); s.tap('KeyE'); const log = { t: 0, pictures: [], levels: [], first: 0, begin: null, dark: null, end: null, heard: 0, music: G.act?.music }, F = D.hands.film, draw = F.picture; heard.length = 0; let n0 = null;
   F.picture = function (f) { log.pictures.push(f); draw.call(this, f); };
-  for (let i = 0; G.act && log.t < 130; i++) { const dt = odd?.(i) ?? 1 / hz; s.frame(dt); log.t += dt; log.levels.push([log.t, room().level]); if (dark() && log.dark === null) log.dark = log.t; if (D.playing && log.begin === null) { log.begin = log.t; log.from = D.beat - D.turns * 8; } if (!D.playing && log.begin !== null && log.end === null) log.end = log.t; if (D.turns >= 0.02 && n0 === null) n0 = heard.length; if (D.turns !== null && D.turns >= TURNS - 0.003) log.heard ||= heard.length - n0; if (D.turns !== null && F.canvas && D.playing && log.pictures.length && log.pictures.at(-1) !== Math.min(TURNS * PER - 1, Math.floor(D.turns * PER + 1e-6))) log.late = true; }
+  for (let i = 0; G.act && log.t < 130; i++) { const dt = odd?.(i) ?? 1 / hz; s.frame(dt); log.t += dt; if (D.playing && G.ambience.hush < 1) log.loud = true; log.levels.push([log.t, room().level]); if (dark() && log.dark === null) log.dark = log.t; if (D.playing && log.begin === null) { log.begin = log.t; log.from = D.beat - D.turns * 8; } if (!D.playing && log.begin !== null && log.end === null) log.end = log.t; if (D.turns >= 0.02 && n0 === null) n0 = heard.length; if (D.turns !== null && D.turns >= TURNS - 0.003) log.heard ||= heard.length - n0; if (D.turns !== null && F.canvas && D.playing && log.pictures.length && log.pictures.at(-1) !== Math.min(TURNS * PER - 1, Math.floor(D.turns * PER + 1e-6))) log.late = true; }
   F.picture = draw; return log;
 };
+// The street has to be awake, or its cars could not be heard in the film at all.
+for (let i = 0; i < 400 && !G.street.ready; i++) { await pause(5); s.frame(1 / 60); }
 const one = await watch(60);
 t.ok(one.music === 'none' && one.dark > 2.5 && one.dark < one.begin && one.begin > 6.5 && one.begin < 9.5, `the tubes go out after ${one.dark?.toFixed(1)} s, the film begins after ${one.begin?.toFixed(1)}, the soundtrack is silent`);
 t.ok(Math.abs(one.from / 2 - Math.round(one.from / 2)) < 1e-6, `it begins on a beat of the shoe: beat ${one.from}`);
@@ -57,6 +59,8 @@ t.ok(Math.abs(one.from / 2 - Math.round(one.from / 2)) < 1e-6, `it begins on a b
 t.ok(offered() === 'Take them' && !G.quests.has('dryer') && store.data.counts['dryer:film'] === 1, `"${offered()}"`);
 { const xp = store.data.xp; s.tap('KeyE'); s.run(0.2); const got = store.data.xp - xp, a = [G.quests.has('dryer'), D.waiting, D.hands.pair.visible]; s.run(3); const twice = offered(); t.ok(a.join() === 'true,false,false' && got === 150 && twice !== 'Take them', `taken once: ${got} XP, and then the drum is empty ("${twice}")`); s.run(4); t.ok(D.open < 0.02 && !D.hands.drum.visible, 'the door shuts again'); }
 t.ok(EMOTES.filter((e) => e.id === 'sock').length === 1 && EMOTES.find((e) => e.id === 'sock').need.quest === 'dryer' && EMOTES.findIndex((e) => e.id === 'sock') >= 10, 'one gesture more, behind those that were there');
+
+t.ok(G.street.ready && !one.loud && G.ambience.hush === 0, 'no car and no bird goes into the film, and afterwards the street is heard again');
 
 // ---------------------------------------------------------------- again, at other speeds
 {

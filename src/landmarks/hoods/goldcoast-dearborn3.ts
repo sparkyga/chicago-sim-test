@@ -81,7 +81,3 @@ export function goethe20(k: Kit) {
   for (const u of [2.9, L - 2.9]) q.oriel(u - 2.1, u + 2.1, 4.4, 22.2, 0.95, br, B, (w, i) => { for (const h of y) w.win(w.l / 2, h, i === 1 ? 1.75 : 0.62, 1.75, o); }, { foot: 0.5, capColor: st, slant: 0.85 });
   q.balcony(L / 2 - 1.2, L / 2 + 1.2, y[4] - 0.15, 0.9, st, { h: 0.95 }); f.course(0.9, 1.1, 0.08, st); f.course(22.7, 23.2, 0.12, st); f.done(); dome(q, L / 2, 2.55, 3.0, 1.45, 1.9, 0x26344e);
 }
-/** 1212 North Lake Shore Drive: the blank end walls of cream concrete. After a panorama from the beach; the north one is taken to be like the south one. */
-export function drive1212(k: Kit) {
-  for (const [a, b] of [[[2027.2, 1744.6], [2049.3, 1744.4]], [[2047.8, 1685.8], [2039.6, 1686.0]]] as [[number, number], [number, number]][]) front(k, [a, b], 93.0, [[93.0, 0xdcd6c2, CUT]], 4.1).done();
-}

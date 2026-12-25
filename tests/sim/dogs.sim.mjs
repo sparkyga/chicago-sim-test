@@ -43,9 +43,9 @@ for (const [x, z] of [[-307, -2215], [1480, 480], [-1430, 1816], [-307, -2215], 
         if (near > 30) { paws++; for (const l of c.body.k.legs) long = Math.max(long, stretch(c.body.P, l)); short = Math.max(short, c.body.strain); if (c.body.strain > 0.05 * c.body.tall) hangs++; }
       }
       // Its person walks like everybody else, on feet that stay where they are, and has the leash in a closed hand.
-      const A = d.post ? null : game.street.walkers.people.acts.get(p), T = A?.walks && A.mover ? { sole: soles(A.body, p), nail: A.mover.feet.map((F) => (F.down ? F.X + 7 * F.Z : null)), went: [[0, 0], [0, 0]] } : null;
+      const A = d.post ? null : game.street.walkers.people.acts.get(p), steps = A?.walks && A.mover, T = steps && F.view.shows(p.x, p.y + 0.9, p.z, 1) /* behind the camera people move only every third frame, see `behind` in render/people.ts */ ? { sole: soles(A.body, p), nail: A.mover.feet.map((F) => (F.down ? F.X + 7 * F.Z : null)), went: [[0, 0], [0, 0]] } : null;
       let floats = 0; if (A && (o?.seen ?? 0) > 60) {
-        folk++; floats = Math.hypot(d.who.vx, d.who.vz) > 0.5 && !T ? (o?.floats ?? 0) + 1 : 0; if (floats === 6) note('its person floats along', at); // somebody who stands is looked at every fourth frame only, so the first step may come a little late
+        folk++; floats = Math.hypot(d.who.vx, d.who.vz) > 0.5 && !steps ? (o?.floats ?? 0) + 1 : 0; if (floats === 6) note('its person floats along', at); // somebody who stands is looked at every fourth frame only, so the first step may come a little late
         F.dogs.palm(p, d.hand, V); if (A.pull > 0.95 && A.grips[d.hand] > 0.8 && V.y - p.y > 0.7 * p.scale && V.y - p.y < 1.15 * p.scale) held++;
         if (T && o.T) for (const i of [0, 1]) if (T.nail[i] !== null && T.nail[i] === o.T.nail[i]) { const q = o.T.sole[i], k = q.reduce((a, e, n) => (e[1] < q[a][1] ? n : a), 0), w = (T.went[i] = [o.T.went[i][0] + T.sole[i][k][0] - q[k][0], o.T.went[i][1] + T.sole[i][k][2] - q[k][2]]); shoe = Math.max(shoe, Math.hypot(...w)); } // whichever point is the lowest carries the weight
       }

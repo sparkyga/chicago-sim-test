@@ -7,6 +7,7 @@ import { walk } from '../exteriors/houses';
 import { doorway } from './lincolnwest-church';
 import { flight } from './parts/schools';
 import { DARK, long, oriel, Q, turret, type Oriel } from './lincolnwest-parts';
+import { goods } from './lincolneast-indoors';
 
 /** The corner houses of the landmark district along Armitage Avenue and Halsted Street, after photographs: their walls are pages in world/book/lincolnwest.ts,
  *  here is the pressed metal. */
@@ -122,7 +123,7 @@ export function bank(k: Kit) {
   const top = skirt(D, r, E + 0.1, E + 4.6, 3.1, sl, M.SHINGLE); flat(D, top, E + 4.6, 0x77776f); p.block(r, E, E + 2.4);
   for (const [a, b, m] of [[R[2], R[3], 0], [R[1], R[2], 1], [R[3], R[0], 2]] as [XZ, XZ, number][]) {
     const w = k.wall(...a, ...b, y), S = w.draw, l = long(a, b), u = l / 2; cornice(S, 0, E - 0.5, 0, l, 0.5, 0.75, st, { ends: 0.3 }); S.box(0.05, 2.2, 0, 0.1, 4.7, l + 0.06, brick, M.BRICK, 'kb'); S.box(0.1, 0.45, 0, 0.16, 1.1, l + 0.1, st, M.STONE, 'kb'); S.box(0.1, 4.62, 0, 0.18, 0.2, l + 0.1, st, 0, 'k');
-    const bay = (z: number) => { win(S, 0.11, 1.1, z, 2.1, 3, { cols: 3, rows: 3, frame: DARK, trim: st, surround: 0.14, lit: true }); S.box(0.14, 4.4, z, 0.3, 0.42, 0.4, st); };
+    const bay = (z: number) => { win(S, 0.11, 1.1, z, 2.1, 3, { cols: 3, rows: 3, frame: DARK, trim: st, surround: 0.14, lit: true }); goods(w, 'office', 0.138, 1.12, 4.08, z - 1.02, z + 1.02, Math.abs(Math.round(z)) % 3); S.box(0.14, 4.4, z, 0.3, 0.42, 0.4, st); };
     if (m) { for (let i = 0, n = m === 1 ? 4 : 4; i < n; i++) bay(-u + (l * (i + 0.5)) / n); continue; }
     bay(u - 2.1); bay(-u + 2.1);
     // The gable: brick, with stone along its edge and a half-round window.
@@ -174,7 +175,7 @@ export function bissellRow(k: Kit) {
 export function bissellRow2(k: Kit) { pair(k, [-202.2, -72], [-202.9, -86.3], 5.92, 'tower'); pair(k, [-203.2, -88.4], [-203.7, -102.1], 5.97, 'twin'); pair(k, [-203.7, -103.4], [-203.6, -116.9], 5.96, 'gable'); pair(k, [-204, -118.9], [-204.1, -132], 6, 'twin'); }
 /** The tower from which the trains are sent to the Brown Line or on to Howard. */
 export function signal(k: Kit) {
-  const p = k.at(-230.6, 164.2, 0, 5.51), D = p.draw, w = 0xd2cab6, r = 0x6b5d4f; const x0 = -3.9, x1 = 4.7, z0 = -5.5, z1 = 5; p.block([[x0, z0], [x1, z0], [x1, z1], [x0, z1]], 9.2, 13.4);
+  const p = k.at(-230.6, 164.2, 0, 5.51), D = p.draw, w = 0xd2cab6, r = 0x6b5d4f; const x0 = -3.9, x1 = 3.4 /* the Brown Line passes at 5.3 */, z0 = -5.5, z1 = 5; p.block([[x0, z0], [x1, z0], [x1, z1], [x0, z1]], 9.2, 13.4);
   D.box((x0 + x1) / 2, 9.75, (z0 + z1) / 2, x1 - x0, 1.1, z1 - z0, w, M.CONCRETE); D.box(x0 + 1.4, 11.5, (z0 + z1) / 2, 2.8, 2.5, z1 - z0, w, M.CONCRETE);
   const glass = (z: number, l: number, n: number) => { D.quad([0, 10.3, z + l / 2], [0, 10.3, z - l / 2], [0, 12.7, z - l / 2], [0, 12.7, z + l / 2], 0x5d6f78, M.WINDOW); for (let i = 0; i <= n; i++) D.box(0.04, 11.5, z - l / 2 + (l * i) / n, 0.1, 2.4, 0.1, 0xbdb6a4, 0, 'ktb'); D.box(0.04, 11.9, z, 0.09, 0.08, l, 0xbdb6a4, 0, 'k'); };
   p.frame(x1 - 0.1, 0, (z0 + z1) / 2, 0); glass(0, z1 - z0 - 0.2, 8); const X = (x0 + 2.8 + x1) / 2, L = x1 - x0 - 2.9; p.frame(X, 0, z1 - 0.1, -Q); glass(0, L, 5); p.frame(X, 0, z0 + 0.1, Q); glass(0, L, 5); p.frame();

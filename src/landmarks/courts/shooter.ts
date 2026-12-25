@@ -244,7 +244,7 @@ export class Shooter {
     this.swing = null;
   }
   /** What came of a shot of theirs. */
-  over(s: Shot) { if (this.swing && s === this.shot) this.swing.end = s.made ? 1 : -1; }
+  over(s: Shot) { if (this.swing && s === this.shot) { this.swing.end = s.made ? 1 : -1; this.swing.way = !s.made && s.iron && Math.random() < 0.5 ? 1 : 0; } }
 
   /** Go after the ball and take it, from the ground or out of the air. If it goes `far` metres off the court, or takes `long`, somebody throws it back. */
   *fetch(pace = 2.6, until?: () => boolean, far = 7, long = 11): Step {

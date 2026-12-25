@@ -1,13 +1,18 @@
 // Quiet movements of people who are only there (src/anim/company.ts): no loop jumps, nothing jerks, nobody sinks into the ground; two who talk take turns; the player is noticed now and then, not all the time.
 import { boot, suite } from './boot.mjs';
 import * as C from '../../src/anim/company.ts';
+import { FIDGETS } from '../../src/anim/fidgets.ts';
+import { ASIDES, habit, HABIT_NAMES, STOPS } from '../../src/anim/onway.ts';
 import { B, Body } from '../../src/anim/rig.ts';
 
 const t = suite('company'), s = await boot({ settings: { life: 0 } }), H = 0.45, all = [];
 for (const way of C.SITS) for (const seed of [0.1, 0.3, 0.5, 0.7, 0.9]) all.push([`${way} ${seed}`, C.sitting(way, H, seed), true]);
 for (const [n, f] of Object.entries(C.STANDS)) all.push([n, f(), false]);
-for (let n = 0; n < 3; n++) for (const w of [0, 1]) all.push([`chat ${n} ${w}`, C.chatting(n, w), false], [`sitchat ${n} ${w}`, C.chatting(n, w, { seat: H, left: w ? 1.1 : -1.1 }), true]);
+for (let n = 0; n < C.CHATS; n++) for (const w of [0, 1]) all.push([`chat ${n} ${w}`, C.chatting(n, w), false], [`sitchat ${n} ${w}`, C.chatting(n, w, { seat: H, left: w ? 1.1 : -1.1 }), true]);
 all.push(['popcorn', C.popcorn(H, 0.4), true], ['applause', C.applause(H, 0.4), true], ['chuckle', C.chuckle(H, 0.4, 1), true]);
+
+const short = (m) => (m.length > 1000 ? { length: 20, loop: false, sample: (t, b) => m.sample(t, b) } : m);
+for (const [n, m] of Object.entries(FIDGETS)) all.push([`idle ${n}`, m, false]); for (const n of HABIT_NAMES) for (const l of [false, true]) all.push([`way ${n}${l ? ' left' : ''}`, short(habit(n, l).motion), false]); for (const [n, a] of Object.entries(ASIDES)) all.push([`aside ${n}`, a.motion, false]); for (const [n, m] of Object.entries(STOPS)) all.push([`stop ${n}`, m, false]);
 
 const b = new Body(), o = new Body(), dt = 1 / 60, bad = [], loops = [], low = [], move = [], feet = [B.footR, B.footL];
 /** How far the joint that goes farthest gets, in metres, and which one it is. A nearly straight arm may roll about itself, which nobody sees; so places count and not angles. */

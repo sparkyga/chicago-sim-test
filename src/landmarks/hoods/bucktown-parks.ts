@@ -13,12 +13,11 @@ const CUT = M.CONCRETE, GREEN = '#1f6b45', OFFICE = ['CHICAGO PARK DISTRICT'];
 
 // ------------------------------------------------- Churchill Field Park ----
 /** Home plate and the way from there over the pitcher to center field. Sixty feet from base to base, as in Little League. */
-const HOME: XZ = [-2249.2, 638.4], AXIS = 1.073, LEG = 18.3;
+const HOME: XZ = [-2247.4, 638.7], AXIS = 1.07, LEG = 18.3;
 const out = (d: number, a = 0): XZ => [HOME[0] + Math.cos(AXIS + a) * d, HOME[1] - Math.sin(AXIS + a) * d];
 /** Bare ground of the infield, which the map leaves as grass. Call it while the module registers. */
 export function churchillGround(g: Game) {
-  const R: XZ[] = [out(-2.6), ...Array.from({ length: 15 }, (_, i) => out(25, -0.82 + (1.64 * i) / 14))]; const E = { [C.PITCH]: C.INFIELD, [C.LAWN]: C.INFIELD, [C.GRASS]: C.INFIELD };
-  repave(g, R, E); clear(g, ...out(12), 15, { furniture: false }); clear(g, ...out(-3), 3);
+  clear(g, ...out(12), 15, { furniture: false }); clear(g, ...out(-3), 3);
 }
 export function churchill(k: Kit) {
   k.cast = 60; const flatBase = (q: XZ, w: number) => { const p = k.at(q[0], q[1], AXIS + Math.PI / 4); p.draw.box(0, 0.05, 0, w, 0.09, w, 0xf4f1e8, 0, 'b'); };
@@ -74,7 +73,7 @@ function table(k: Kit, x: number, z: number, a: number) {
 /** A playground on rubber, a net for volleyball on sand beside it, a fence along Cortland Street. */
 export function ehrlerGround(g: Game) { repave(g, [[-2773, 397], [-2753.5, 397], [-2753.5, 415], [-2773, 415]], { [C.LAWN]: C.SAND, [C.GRASS]: C.SAND }); g.world.clearing([[-2774, 396], [-2752.5, 396], [-2752.5, 416], [-2774, 416]], { furniture: false, cars: false }); clear(g, -2806, 406, 13, { furniture: false }); }
 export function ehrler(k: Kit) {
-  k.cast = 70; P.playground(k.at(-2806, 406, 0.03), { size: 3, seed: 3 });
+  k.cast = 70;
   { const p = k.at(-2763.2, 406, 0.03), D = p.draw; for (const s of [1, -1]) { D.cyl(0, s * 4.9, -0.1, 2.5, 0.06, 0.06, 8, 0x3a4044, M.GLOSS); p.post(0, s * 4.9, 0.1, 0, 2.5); } D.box(0, 1.95, 0, 0.02, 0.9, 9.6, 0xd9d6cc, M.MESH); for (const y of [1.5, 2.42]) D.box(0, y, 0, 0.04, 0.07, 9.7, 0xf1eee4); for (const [x, z, w, d] of [[0, 4.5, 16, 0.07], [0, -4.5, 16, 0.07], [8, 0, 0.07, 9], [-8, 0, 0.07, 9]]) D.box(x, 0.04, z, w, 0.03, d, 0x2f5fa0, 0, 'b'); }
   for (const [x, z, a] of [[-2783, 398, -Math.PI / 2], [-2791, 419, Math.PI / 2], [-2776.5, 406, 0]]) P.bench(k.at(x, z, a), { w: 1.8 });
   sign(k, -2797, 419.7, -Math.PI / 2, 'EHRLER PARK'); P.ironFence(k, [[-2852, 419.5], [-2743, 422.2]], { gates: [[-2836, 420], [-2784, 421.2], [-2750, 422]], h: 1.2 }); P.drinkingFountain(k.at(-2787, 418));

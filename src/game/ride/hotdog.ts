@@ -66,10 +66,15 @@ const IN: Plan = {
   hip: { a: 0.04, b: 0.95, via: [[-0.12, 1.45, 0.98], [-0.14, 1.98, 0.55], [-0.2, 1.86, 0.16]] }, near: { a: 0.4, b: 0.96, via: [[-0.05, 1.5, 0.95], [0.05, 1.95, 0.42], [0.18, 1.8, 0.08]] }, far: { a: 0.05, b: 0.72, via: [[0.05, 0.56, 0.98], [0.1, 1.9, 0.62], [0.22, 1.88, 0.02]] },
   hold: { a: 0.08, b: 0.98, via: [[0.05, 1.74, 0.4], [-0.1, 1.74, 0.4]] }, reach: { a: 0.05, b: 0.9, via: [[0.3, 1.78, 0.32], [0.3, 1.8, 0.1]] }, bow: [[0.25, 0.35, 0.3, 0.8], [0.55, 0.45, 0.22, 0.4], [0.85, 0.12, 0, 0.05], [1, 0, 0, 0]],
 };
+/** Onto the rim first, then both legs in at once. */
+const RIM: Plan = {
+  ...IN, time: 0.76, hip: { a: 0.02, b: 0.96, via: [[-0.12, 1.5, 1.02], [-0.14, 1.94, 0.74], [-0.16, 1.92, 0.36]] },
+  near: { a: 0.3, b: 0.95, via: [[0.12, 1.3, 1.02], [0.3, 1.95, 0.6], [0.32, 1.85, 0.14]] }, far: { a: 0.22, b: 0.88, via: [[0.14, 1.2, 1.02], [0.34, 1.98, 0.56], [0.36, 1.82, 0.02]] }, bow: [[0.25, 0.3, 0.2, 0.7], [0.55, 0.12, 0.05, 0.45], [0.85, 0.05, 0, 0.05], [1, 0, 0, 0]],
+};
 
 /** A hot dog on wheels. The sausage lies in its bun as loosely as a real one, and whoever drives sits in the sausage. */
 export class Hotdog extends Driver {
-  plan = IN; gaze = -0.12; brow = [0.145, 0.19] as const; hop = null; half: [number, number] = [2.4, 0.98]; pipe = [-1.7, 1.86, 0] as const; // the sausage steams
+  plan = IN; also = [RIM]; gaze = -0.12; brow = [0.145, 0.19] as const; hop = null; half: [number, number] = [2.4, 0.98]; pipe = [-1.7, 1.86, 0] as const; // the sausage steams
   private readonly jelly: Sprung; private hit = 0;
   constructor(m: Model, private o: { body: THREE.Object3D; dog: THREE.Object3D; helm: THREE.Object3D }, lamps: Lamps) { super(m, new Hands(WHEEL_AT, [0.25, PI - 0.25], 1.2, 0.16), new Sprung(o.body, { dive: 0.0045, lean: 0.0065, hz: 1.5, firm: 0.36, room: 0.07, cy: 0.45 }), lamps); this.jelly = new Sprung(o.dog, { dive: 0.0055, lean: 0.0085, hz: 2.6, firm: 0.13, room: 0.05, cy: 1.1 }); }
   reset(f: Feel) { super.reset(f); this.jelly.reset(); }

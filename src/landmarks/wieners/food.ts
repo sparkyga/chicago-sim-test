@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { Burden } from '../../anim/burden';
 import { audio } from '../../core/audio';
 import { M, PROP } from '../../game/art';
 import { ANKLE, type Pose } from '../../game/avatar';
@@ -92,7 +93,7 @@ export class Carry {
   private hand: ReturnType<typeof serve> | null = null;
   private free: ReturnType<typeof serve> | null = null;
 
-  constructor(private g: Game, private home: [number, number], private reach: number) { g.each.push(() => this.update()); }
+  constructor(private g: Game, private home: [number, number], private reach: number) { g.each.push((dt) => this.update(dt)); }
 
   give(d: Dish) {
     this.clear();
@@ -137,9 +138,10 @@ export class Carry {
     return t > EATEN;
   }
 
+  private readonly weight = new Burden();
   private readonly load = { hands: [[0.33, 1.1, 0.2], null] as [[number, number, number] | null, null], bar: [OPEN, null] as Pose['bar'], grip: [0.5, 0.27] as [number, number] };
   private at = new THREE.Vector3(); private eye = new THREE.Vector3(); private turn = new THREE.Euler(0, 0, 0, 'YXZ'); private q = new THREE.Quaternion(); private view = new THREE.Quaternion();
-  private update() {
+  private update(dt: number) {
     if (!this.dish || !this.free) return;
     const { g } = this, P = g.player, G = g.garage, m = this.free.m;
     if (Math.hypot(P.x - this.home[0], P.z - this.home[1]) > this.reach) { const n = NAMES[this.dish]; this.clear(); g.hud.say(n === 'lemonade' ? 'You finished the lemonade on the way' : n === 'cheese fries' ? 'You ate the fries on the way' : 'You ate the hot dog on the way'); return; }
@@ -147,7 +149,7 @@ export class Carry {
     // Carried before the chest, through one's own eyes a little higher and farther out.
     const A = g.avatar, carried = !busy && !eating, cup = this.dish === 'lemonade';
     this.hand!.m.visible = carried;
-    if (carried) { const l = this.load, h = l.hands[0]!; h[0] = first ? 0.53 : 0.33; h[1] = first ? 1.37 : 1.1; h[2] = first ? 0.25 : 0.2; l.bar![0] = cup ? UPRIGHT : OPEN; l.grip![0] = cup ? 0.85 : 0.45; A.carrying = l; } else if (A.carrying === this.load) A.carrying = null;
+    if (carried) { const l = this.load, h = l.hands[0]!; h[0] = first ? 0.53 : 0.33; h[1] = first ? 1.37 : 1.1; h[2] = first ? 0.25 : 0.2; if (!first) { const b = this.weight.update(dt, A.body, 0.1); h[0] += b[0]; h[1] += b[1]; h[2] += b[2]; } l.bar![0] = cup ? UPRIGHT : OPEN; l.grip![0] = cup ? 0.85 : 0.45; A.carrying = l; } else if (A.carrying === this.load) A.carrying = null;
     m.visible = eating;
     if (!m.visible) return;
     const up = this.lift(this.eating!);

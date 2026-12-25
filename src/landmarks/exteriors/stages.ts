@@ -42,7 +42,7 @@ export function lincolnHall(k: Kit) {
 
 /** Kingston Mines: three old houses behind one wall, beige above and orange below, two boards with loose letters and a red sign between them. Measured from a photo of 2026. */
 export function kingston(k: Kit) {
-  const p = k.wall(83.06, -956.66, 82.73, -977.23), D = p.draw, L = 10.29, H = 8.72, tan = 0xcdbda6, or = 0xdd5c2c, deep = 0x8a3a22, cap = 0x4a5159;
+  const p = k.wall(83.06, -956.66, 82.73, -977.23), D = p.draw, L = 10.29, H = 8.72, tan = 0xcdbda6, or = 0x2b3f92, deep = 0x18245c, cap = 0x4a5159;
   // Every house has its own brick under the paint, the last one is of concrete blocks.
   for (const [a, b, c, m] of [[3.72, L, tan, B], [-3.62, 3.72, 0xc6b59e, B], [-L, -3.62, 0xd1c2ad, CUT]]) { skin(p, a, b, 3.45, H, c, m); skin(p, a, b, -0.4, 3.5, or, B, 0.17); }
   for (const z of [3.72, -3.62]) D.box(0.15, 6.1, z, 0.03, 5.2, 0.05, 0xa89a88, 0, 'k');

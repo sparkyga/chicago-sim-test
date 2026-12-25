@@ -64,7 +64,7 @@ export class StreetLife {
   private game = 0;
   private crowd = 0; private mood = 1; private luck = 0.5; private moodT = 0;
   /** People there should be on foot right now. */
-  private get few() { return Math.floor(this.crowd * this.mood + this.luck); }
+  private get few() { return Math.floor(0.93 * this.crowd * (0.72 + 0.43 * (this.mood - 0.65)) + this.luck); } // one in fourteen less than one would count: there are groups of three among them
   private you: You = { x: 0, y: 0, z: 0, r: 0.34 };
   /** People of other modules who walk about: whoever drives stops for them, whoever is on foot goes around them. Add a list of your own once and keep it up to date. */
   readonly guests: { x: number; y: number; z: number; vx: number; vz: number; r: number }[][] = [];
@@ -78,8 +78,9 @@ export class StreetLife {
       this.traffic = new Traffic(net, g.world, Math.random);
       this.traffic.onHonk = (c) => this.honk(c);
       this.fleet = new Fleet(net);
-      this.walkers = new Walkers(net, g.world, Math.random);
+      this.walkers = new Walkers(net, g.world, Math.random); this.walkers.doings.mind = (p, dt, sits, busy) => g.passing.mind(p, dt, sits, busy);
       g.stage.scene.add(this.fleet.root, this.walkers.people.root);
+      g.sites.warm?.(this.walkers.people.things('phone', 'cup', 'book', 'brolly', 'redbrolly', 'flowers', 'pizza', 'cone', 'case')); // ready before the first one is in the picture
       g.onEmote.push((id) => { if (id === 'wave') this.walkers!.greet(g.player.x, g.player.z); });
       pave(g, net);
       gantries(g, net);
@@ -222,9 +223,11 @@ export class StreetLife {
     }
     W.walk.length = W.sum.length = n;
     const awake = h < 5 ? 0.12 : h < 7 ? 0.5 : h < 21 ? 1 : h < 23 ? 0.6 : 0.35, frost = w && w.temp < 25 ? 0.6 : 1;
-    this.crowd = (1.6 * Math.min(1, local / 90) + 11 * (1 - Math.exp(-Math.max(0, local - 55) / 800))) * (1 + (FAR - near) / near * 0.8) * awake * frost * (1 - 0.55 * C.rain) * (1 - 0.5 * C.snow) * (1 + 1.6 * this.game) * this.share;
+    const full = 1 + 0.3 * Math.max(0, Math.min(1, (local - 1000) / 200)); // the fullest corners of the city are fuller still
+    this.crowd = full * (1.6 * Math.min(1, local / 90) + 11 * (1 - Math.exp(-Math.max(0, local - 55) / 800))) * (1 + (FAR - near) / near * 0.8) * awake * frost * (1 - 0.55 * C.rain) * (1 - 0.5 * C.snow) * (1 + 1.6 * this.game) * this.share;
     const F2 = this.walkers!, calls: { b: BusStop; hx: number; hz: number }[] = [];
     F2.cold = this.cold; F2.around = W.walk;
+    const D2 = F2.doings; D2.rain = C.rain; D2.slick = Math.max(C.snow, C.snowCover); D2.cold = this.cold; D2.hour = h; D2.warm = (w?.temp ?? 60) > 82;
     F2.mild = !this.cold && C.rain < 0.1 && h > 7 && h < 22; F2.open = h > 8 && h < 22;
     F2.riders = (h < 5 ? 0.15 : h < 6.5 ? 0.6 : h < 9.5 ? 1.5 : h < 15 ? 0.9 : h < 19 ? 1.5 : h < 22 ? 0.8 : 0.4) * this.share;
     F2.survey(P.x, P.z);
@@ -261,7 +264,7 @@ export class StreetLife {
     if ((this.moodT -= dt) < 0) { this.moodT = 25 + 30 * Math.random(); this.mood = 0.65 + 0.7 * Math.random(); this.luck = Math.random(); } // never quite the same number
     const some = this.few;
     for (let i = F.all.length - 1; i >= 0; i--) { const w = F.all[i], d = Math.hypot(w.p.x - P.x, w.p.z - P.z); if (d > FAR || (!w.way && F.strolling > some + 1 && Math.random() < 0.02 && d > 30 && !F.crossing(w) && this.hidden(w.p.x, w.p.y, w.p.z))) F.remove(w); }
-    if (F.strolling < some) { if (Math.random() < 0.5) { if (Math.random() < 0.25) F.leaveHouse(P.x, P.z, this.paths.walk, F.open && Math.random() < 0.75); } else if (Math.random() < 0.6) this.stroll(false); }
+    if (F.strolling < some) { if (Math.random() < 0.5) { if (Math.random() < 0.5) F.leaveHouse(P.x, P.z, this.paths.walk, F.open && Math.random() < 0.75); } else if (Math.random() < 0.6) this.stroll(false); }
     const F1 = this.wide;
     for (let i = T.cars.length - 1; i >= 0; i--) {
       const c = T.cars[i], d = Math.hypot(c.x - P.x, c.z - P.z);
@@ -419,7 +422,8 @@ export class StreetLife {
   private sounds(dt: number) {
     this.quiet -= dt;
     this.rumble -= dt;
-    const { g } = this, P = g.player, T = this.traffic!, muffled = g.inside ? 0.25 : 1, wet = U.uWet.value;
+    const { g } = this, P = g.player, T = this.traffic!, muffled = (g.inside ? 0.25 : 1) * (1 - g.ambience.hush), wet = U.uWet.value;
+    if (muffled < 0.002) return; // a moment that needs quiet has it from the cars too
     let sum = 0;
     for (const c of T.cars) {
       const near = audio.near(c.x, c.z, 110) * Math.min(1, c.v / 12) * (c.kind === CYCLE ? 0 : c.kind === BUS ? 2 : 1);

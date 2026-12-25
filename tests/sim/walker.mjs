@@ -11,6 +11,7 @@ export class Walker {
   constructor(drive, o = {}) {
     this.drive = drive; this.o = o; this.t = 0; this.m = new Mover(o.seed ?? 3); this.steps = [];
     this.x = this.z = 0; this.y = o.floor?.(0, 0) ?? 0; this.vx = this.vy = this.vz = 0; this.yaw = o.yaw ?? 0; this.ground = true; this.far = 0;
+    if (o.instant) this.m.led = true;
     if (o.style) this.m.go.style = o.style;
     if (o.floor) this.m.go.floor = o.floor;
     this.m.onstep = (foot, force, x, z) => this.steps.push({ t: this.t, foot, force, x, z });
@@ -33,6 +34,7 @@ export class Walker {
     const g = this.m.go;
     Object.assign(g, { x: this.x, y: this.y, z: this.z, yaw: this.yaw, vx: this.vx, vy: this.vy, vz: this.vz, ground: this.ground, look: d.gaze ?? null, hands: d.hands ?? [0, 0] });
     if (d.adopt && !this.took?.has(d.adopt)) { (this.took ??= new Set()).add(d.adopt); this.m.adopt(typeof d.adopt === 'function' ? d.adopt() : d.adopt); }
+    if (d.trip && !this.tripped) { this.tripped = true; this.m.trip(d.trip); }
     if (d.play && !this.played?.has(d.play)) { (this.played ??= new Set()).add(d.play); this.m.play(...d.play); }
     const t0 = performance.now(); this.m.update(dt); this.cost = (this.cost ?? 0) + performance.now() - t0;
     this.t += dt;
@@ -59,6 +61,10 @@ export const PATHS = {
   sweep: [(t) => ({ f: G(0.4, 4, 9)(t), look: t * 1.1 }), {}],
   jump: [(t) => ({ jump: t > 0.6 && t < 0.7 }), {}],
   leap: [(t) => ({ f: 3.6, jump: t > 1.2 && t < 1.3 }), {}],
+  // Three of a kind, no two alike.
+  jumps: [(t) => ({ jump: (t > 0.6 && t < 0.7) || (t > 2 && t < 2.1) || (t > 3.4 && t < 3.5) }), { length: 4.8 }],
+  leaps: [(t) => ({ f: 3.6, jump: (t > 1 && t < 1.1) || (t > 2.2 && t < 2.3) || (t > 3.4 && t < 3.5) }), { length: 4.6 }],
+  trip: [(t) => ({ f: 1.4, trip: t > 1.5 ? 0.9 : 0 }), {}], slip: [(t) => ({ f: 1.1, trip: t > 1.5 ? -0.7 : 0 }), {}],
   sprintleap: [(t) => ({ f: 9, jump: t > 1.2 && t < 1.3 }), {}],
   turn: [(t) => ({ face: t < 0.5 ? 0 : Math.min(3.14, (t - 0.5) * 2.4) }), {}],
   snap: [(t) => ({ face: t < 0.5 ? 0 : 1.57 }), {}],
@@ -70,8 +76,15 @@ export const PATHS = {
   // As in the game: the slope runs from floor to floor, so a step lies up to one riser above it.
   gamestairs: [(t) => ({ f: G(0.4, 4, 1.4)(t) }), { floor: (x, z) => Math.max(0, Math.min(12, Math.floor((-z - 0.9) / 0.3) + 1)) * 0.17, ramp: (x, z) => Math.max(0, Math.min(12, (-z - 0.9) / 0.3)) * 0.17 }],
   gamedown: [(t) => ({ f: G(0.4, 4, 1.4)(t) }), { floor: (x, z) => -Math.max(0, Math.min(12, Math.floor((-z - 0.9) / 0.3))) * 0.17, ramp: (x, z) => -Math.max(0, Math.min(12, (-z - 0.9) / 0.3)) * 0.17 }],
+  // At the pace at which people take stairs, and somebody who is late.
+  climb: [(t) => ({ f: G(0.4, 5, 0.75)(t) }), { length: 5, floor: (x, z) => Math.max(0, Math.min(12, Math.floor((-z - 0.9) / 0.3) + 1)) * 0.17, ramp: (x, z) => Math.max(0, Math.min(12, (-z - 0.75) / 0.3)) * 0.17 }],
+  descend: [(t) => ({ f: G(0.4, 5, 0.75)(t) }), { length: 5, floor: (x, z) => -Math.max(0, Math.min(12, Math.floor((-z - 0.9) / 0.3) + 1)) * 0.17, ramp: (x, z) => -Math.max(0, Math.min(12, (-z - 0.75) / 0.3)) * 0.17 }],
   curb: [(t) => ({ f: G(0.4, 4, 1.4)(t) }), { floor: (x, z) => (-z > 1.5 && -z < 3.2 ? 0.15 : 0) }],
   jogstairs: [(t) => ({ f: G(0.4, 2, 3.6)(t) }), { floor: (x, z) => Math.max(0, Math.min(20, Math.floor((-z - 0.9) / 0.3) + 1)) * 0.17, ramp: (x, z) => Math.max(0, Math.min(20, (-z - 0.9) / 0.3)) * 0.17 }],
+  // Across a slope, as on a lawn beside a path, and over ground that is nowhere level.
+  across: [(t) => ({ f: G(0.4, 3.2, 1.4)(t) }), { floor: (x, z) => x * 0.2 }],
+  bumpy: [(t) => ({ f: G(0.4, 3.2, 1.4)(t) }), { floor: (x, z) => 0.05 * Math.sin(3.1 * x + 1) + 0.045 * Math.sin(2.3 * z) + 0.03 * Math.sin(4.1 * (x + z)) }],
+  downhill: [(t) => ({ f: G(0.4, 4, 1.6)(t) }), { floor: (x, z) => z * 0.22 }],
   uphill: [(t) => ({ f: G(0.4, 4, 2.0)(t) }), { floor: (x, z) => -z * 0.25 }],
   // Out of a pose the Mover does not know, into walking and into standing.
   taken: [(t) => ({ f: t < 0.3 ? 0 : 1.35, adopt: t >= 0.3 ? deep : null }), {}],
@@ -79,6 +92,8 @@ export const PATHS = {
   busy: [(t) => ({ f: t < 0.4 ? 0 : t < 1.6 ? 1.35 : 3.6, hands: [1, 0] }), {}],
   gazing: [(t) => ({ f: t < 1.2 ? 0 : 1.35, gaze: t < 0.3 ? null : t < 1.7 ? { yaw: 1.3, pitch: 0.35 } : { yaw: -0.9, pitch: -0.4 } }), {}],
   drop: [(t) => ({ f: 1 }), { floor: (x, z) => (-z > 1 ? -7 : 0) }],
+  // Straight down from 7 m, and there one stands.
+  plunge: [(t) => ({ f: t < 1.05 ? 1 : 0 }), { floor: (x, z) => (-z > 1 ? -7 : 0), length: 4 }],
   // One foot over the edge of something higher.
   ledge: [(t) => ({}), { floor: (x, z) => (x > 0.06 ? 0.5 : 0), ramp: () => 0 }],
   fall: [(t) => ({ f: 1 }), { floor: (x, z) => (-z > 1 ? -22 : 0) }],

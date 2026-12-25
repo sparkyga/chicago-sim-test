@@ -259,6 +259,10 @@ export class Strikeout {
     const [back, right, up, v, h, lens] = SEATS[first ? (tall ? 'tallEyes' : 'eyes') : tall ? 'tall' : 'wide']; let fov = lens;
     if (this.out && b) { // from over the windows beside the box: the ball flies over the pitcher, across the arcs
       const s = this.yard.view, k = tall ? soft(0.05, 0.5, d.t) : soft(0.2, 0.9, d.t); to.set(F.x(0.7, s), y + 4.2, F.z(0.7, s)); aim.set(mix(this.at.x, b.x, 0.35 + 0.5 * k), mix(y + 1, max(y + 0.8, b.y), 0.4 + 0.4 * k), mix(this.at.z, b.z, 0.35 + 0.5 * k)); fov = tall ? 66 : 48;
+      const c = d.play!.spot; if (tall && c && d.coming > 0) { // an upright screen is narrow: as long as the pitcher can still have it, the lens gives way, and the look follows the ball only as far as they stay in the picture
+        const p = atan2(this.at.x - to.x, this.at.z - to.z), w = abs(wrap(atan2(b.x - to.x, b.z - to.z) - p)), turn = wrap(atan2(aim.x - to.x, aim.z - to.z) - p), l = hypot(aim.x - to.x, aim.z - to.z);
+        fov = clamp((2 * Math.atan(Math.tan(min(1.2, w / 2 + 0.06)) / cam.aspect)) / D, 66, 84); const most = Math.atan(Math.tan((fov * D) / 2) * cam.aspect) - 0.06, a = p + clamp(turn, -most, most); aim.x = to.x + Math.sin(a) * l; aim.z = to.z + Math.cos(a) * l;
+      }
     } else {
       const ahead = first ? 0.9 * soft(0, 0.35, this.thrown) * (1 - soft(1, 1.8, this.thrown)) : 0; to.set(F.x(LINE + back - ahead, right), y + up, F.z(LINE + back - ahead, right)); // the eyes go along with the throw
       aim.set(F.x(0, v), y + h, F.z(0, v));

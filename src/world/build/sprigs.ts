@@ -96,7 +96,7 @@ export function buildSprigs(p: Pack, cls: Uint8Array | null, size: number, L: La
       const dune = soft(i, j, 13, 9);
       if (wall > 11 && dune > 0.47 && E < 7) sow((dune - 0.47) * 7 * (1 - E / 9), S.MARRAM, 0.45, 0.95, 20, 78, 1.6);
     } else if (k === C.ALLEY || k === C.SIDEWALK || k === C.PAVED || k === C.PLAZA || k === C.PARKING) { if (E < 0.45 || wall < 0.6) sow(k === C.ALLEY || k === C.PARKING ? 0.16 : 0.035, S.WEED, 0.10, 0.34, 10, 26); if (crown > 0.35 && E < 0.8) sow(0.18 * crown, S.LEAF, 0.05, 0.09, 6, 14); }
-    else if (k === C.DIRT || k === C.BALLAST) sow(0.07, S.WEED, 0.2, 0.7, 14, 42);
+    else if (k === C.DIRT || k === C.BALLAST) sow(k === C.DIRT ? 0.15 : 0.07, S.WEED, 0.2, 0.7, 14, 42);
     else if (k === C.POND) {
       const y = pond(i, j), belt = soft(i, j, 17, 2), lily = soft(i, j, 15, 7);
       for (let c = 0; c < 3; c++) { const x = i + rnd(), z = j + rnd(); if (at(x, z) !== C.POND || hand(x, z)) continue; if (E < 1.7 && belt > 0.42 && rnd() < 0.9) put(x, z, S.REED, 1.3 + 0.9 * rnd(), 36 + 60 * rnd(), y - 0.10); else if (c === 0 && E > 1.2 && E < 7.2 && lily > 0.56 && rnd() < 0.7) put(x, z, S.PAD, 0.7 + 0.5 * rnd(), 28 + 55 * rnd(), y + 0.015); }

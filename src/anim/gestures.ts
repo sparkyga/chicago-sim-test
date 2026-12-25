@@ -46,6 +46,21 @@ export const WAVE = cut([{ m: 'wave', from: 0.02, to: 2.04 }, { m: 'wave', from:
   grip: (t, g) => { g[0] = 0.3 - 0.24 * span(t, 0.2, 0.4, 2.5, 2.9); g[1] = 0.3; },
 });
 
+/** A small one, from the elbow: hello there. */
+export const WAVE_SMALL = cut([{ m: move([
+  at(0), at(0.2, { hip: [0, 0.915, 0.01], cl: 3, look: [-4, 4, 4], R: [0.14, 0.95, 0.31] }), at(0.44, { hip: [0, 0.92, 0.016], cl: 1, cs: 3, look: [-3, 5, 8], R: [0.25, 1.4, 0.31], eR: [-0.35, -0.9, 0.5], pR: [1, 0, 0], fR: [0.05, 1, 0.1], gR: 0.08 }),
+  ...[0.72, 0.96, 1.2, 1.44, 1.68].map((t, i) => at(t, { hip: [0, 0.92, 0.016], cl: 1, cs: 3, look: [-3, 4, 8 - i], R: [0.25, 1.4 + (i % 2 ? 0.008 : 0), i % 2 ? 0.27 : 0.355], eR: [-0.35, -0.9, 0.5], pR: [1, 0, 0], fR: [0.05, 1, i % 2 ? -0.35 : 0.42], gR: 0.08 })),
+  at(1.95, { hip: [0, 0.918, 0.01], cl: 3, look: [0, -5, 3], R: [0.24, 1.36, 0.3], eR: [-0.35, -0.9, 0.5], pR: [1, 0, 0], fR: [0.1, 1, 0], gR: 0.15 }), at(2.3, { look: [0, -2, 0], R: [0.15, 0.97, 0.3] }), at(2.65), at(3),
+]) }], { top: (t, b) => { alive(b, t, 0.7); shoulders(b, 0.08 * span(t, 0.25, 0.5, 1.8, 2.2), 0, 0); } });
+/** Over here! Both arms, crossing over the head, on the toes. */
+export const WAVE_BIG = cut([{ m: move([
+  at(0), at(0.22, { hip: [0, 0.875, 0], hl: 6, cl: 10, look: [0, 4], R: [0.02, 0.86, 0.33], L: [0.02, 0.86, -0.33] }),
+  ...[0.55, 0.85, 1.15, 1.45, 1.75, 2.05].map((t, i) => at(t, { hip: [0, 0.93, i % 2 ? 0.012 : -0.012], hl: -2, cl: -4, look: [0, 7, i % 2 ? 3 : -3], R: i % 2 ? [0.12, 1.93, 0.06] : [0.08, 1.8, 0.5], L: i % 2 ? [0.18, 1.93, -0.06] : [0.08, 1.8, -0.5], eR: [0, 0, 1], eL: [0, 0, -1], pR: [1, 0, 0], pL: [1, 0, 0], fR: [0, 1, i % 2 ? -0.5 : 0.35], fL: [0, 1, i % 2 ? 0.5 : -0.35], gR: 0.08, gL: 0.08 })),
+  at(2.45, { hip: [0, 0.9, 0], hl: 3, cl: 6, look: [0, -2], R: [0.2, 1.2, 0.42], L: [0.2, 1.2, -0.42] }), at(2.8, { hip: [0, 0.915, 0] }), at(3),
+]) }], { top: (t, b) => { alive(b, t, 0.5); shoulders(b, 0.2 * span(t, 0.35, 0.6, 2.0, 2.4)); } });
+/** The first one comes most often. */
+export const WAVES: readonly Motion[] = [WAVE, WAVE_SMALL, WAVE, WAVE_BIG];
+
 /** Points where the player looks. Whoever plays it sets the aim: radians to the left of where the figure faces, and up. */
 export class Pointing implements Motion {
   readonly length = 1; readonly loop = true;
@@ -109,6 +124,13 @@ export const SHRUG = cut([{ m: move([
   at(1.6, { hip: [0, 0.9, 0], hl: 4, cl: 9, look: [3, -9, 3], R: [0.1, 0.87, 0.225], L: [0.1, 0.87, -0.225] }),
   at(1.76, { hip: [0, 0.905, 0], hl: 3, cl: 7, look: [2, -6, 1], R: [0.08, 0.89, 0.245], L: [0.08, 0.89, -0.245] }), at(2.2),
 ]) }], { top: (t, b) => { alive(b, t, 0.7); shoulders(b, 0.42 * span(t, 0.2, 0.42, 1.36, 1.56) + 0.12 * bell(t, 0.44, 0.3) - 0.1 * bell(t, 1.66, 0.4)); } });
+
+/** With one shoulder and one hand: could be, could be not. */
+export const SHRUG_HALF = cut([{ m: move([
+  at(0), at(0.2, { hip: [0, 0.912, 0.012], cl: 4, look: [14, -4, -4] }), at(0.45, { hip: [-0.012, 0.922, 0.018], cl: -3, cs: 4, look: [16, 4, -12], R: [0.24, 1.1, 0.38], pR: [0, 1, 0.05], fR: [0.6, 0.05, 0.75], eR: [-0.9, -0.7, 0.1], gR: 0.1 }),
+  at(0.75, { hip: [-0.012, 0.92, 0.018], cl: -2, cs: 4, look: [4, 3, -13], R: [0.25, 1.07, 0.39], pR: [0, 1, 0.05], fR: [0.6, 0.05, 0.75], eR: [-0.9, -0.7, 0.1], gR: 0.1 }), at(1.05, { hip: [-0.012, 0.92, 0.014], cl: -2, cs: 3, look: [-12, 2, -9], R: [0.25, 1.09, 0.4], pR: [0.1, 1, 0.2], fR: [0.55, 0.05, 0.8], eR: [-0.9, -0.7, 0.1], gR: 0.1 }),
+  at(1.4, { hip: [0, 0.91, 0.004], cl: 6, look: [-3, -6, 0], R: [0.12, 0.9, 0.27] }), at(1.8), at(2.2),
+]) }], { top: (t, b) => { alive(b, t, 0.7); shoulders(b, 0.34 * span(t, 0.22, 0.42, 1.05, 1.35), 0, 0.1 * span(t, 0.25, 0.5, 1.05, 1.35)); } });
 
 /** Up to heaven, and then the hand comes. It stays there for a while and wipes down over the face. */
 export const FACEPALM = (() => {

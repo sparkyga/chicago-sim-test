@@ -1,3 +1,4 @@
+import type { StreetLife } from './street/life';
 import type { Game } from '../game/game';
 import { WEAR } from '../render/people';
 import { Crowd } from './trains/crowd';
@@ -14,6 +15,7 @@ import { makeWay } from './trains/track';
 import { WindowSeat } from './trains/window';
 
 /** The L: trains, stations and riding. */
+const OVER = { x: 0, y: 0, z: 0, a: 0, p: 0 }, overhead = { x: 0, y: 0, z: 0 };
 export function trains(g: Game) {
   const lines = g.atlas.trains.map((r, i) => new Line(r, i)), stations = PLANS.map((p) => new Station(p, lines, (x, z) => g.world.surface(x, z).y)), byId = new Map(stations.map((s) => [s.plan.id, s]));
   makeWay(g, lines, stations);
@@ -58,6 +60,8 @@ export function trains(g: Game) {
     crowd.mine = t;
     crowd.begin(d);
     fleet.update(d);
+    // Some of the people in the street look up when one goes over their heads.
+    const D = (g as Game & { street?: StreetLife }).street?.walkers?.doings; if (D) { let best = 38; D.loud = null; for (const tr of fleet.list) if (tr.near < best && tr.v > 3) { best = tr.near; tr.line.car(tr.s, OVER); overhead.x = OVER.x; overhead.y = OVER.y + 2; overhead.z = OVER.z; D.loud = overhead; } }
     flat.update(d);
     crowd.end(d);
     ride.update(d);

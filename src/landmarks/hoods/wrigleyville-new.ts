@@ -3,6 +3,7 @@ import { curtain, each, mine, volume } from '../exteriors/facade';
 import { box, write, type Kit } from '../exteriors/kit';
 import type { Shape } from '../../world/build/shape';
 import { inset, type XZ } from '../exteriors/roofs';
+import { inside } from './northcenter-shops';
 
 export const OPTIMA: XZ[] = [[247.75, -2774.69], [248.28, -2756.22], [251.93, -2756.31], [252.86, -2729.96], [308.63, -2730.26], [308.12, -2737.43], [352.1, -2738.09], [315.45, -2819.29], [284.09, -2819.0], [284.47, -2775.54]];
 /** Optima Lakeview, 3478 N Broadway, 2022: five storeys of bronze glass between piers of brown brick, a parapet of pierced brick, and two storeys of glass set back on top of them. */
@@ -13,6 +14,8 @@ export function optima(k: Kit) {
     if (l < 5) return; const n = Math.max(1, Math.round(l / 8.4)), u = l / n, street = i === 5 || i === 6 || i === 3 || i === 9;
     // Ground floor: glass between dark posts, a thin roof over it on the streets.
     S.box(0.03, G / 2 - 0.1, 0, 0.1, G, l, dark, 0, 'k'); for (let j = 0; j < n; j++) curtain(S, 0.1, 0.4, G - 0.7, -l / 2 + u * j + 0.5, -l / 2 + u * (j + 1) - 0.5, street ? 3 : 1, 1, { seed: i * 9 + j, lit: street ? 0.8 : 0.3, glass: 0x3c4446, bar: dark });
+    // Rooms for a vet, a maker of kitchens, plants and a cafe behind the glass on the streets, a pane at a time.
+    if (street) for (let j = 0; j < n; j++) for (let e = 0; e < 3; e++) { const a = -l / 2 + u * j + 0.5, w = (u - 1) / 3; inside(p, (['art', 'blinds', 'plants', 'cafe'] as const)[(i + (j >> 1)) % 4], 0.115, 0.44, G - 0.74, a + w * e + 0.04, a + w * (e + 1) - 0.04, e); }
     S.box(street ? 0.6 : 0.12, G - 0.2, 0, street ? 1.2 : 0.24, 0.28, l, dark, 0, 'k');
     for (let j = 0; j < n; j++) {
       const z = -l / 2 + u * (j + 0.5), w = u * 0.68, deep = (j + i) % 3 === 1;
@@ -33,11 +36,11 @@ export function clinic(k: Kit) {
   volume(p, R, -0.6, H, 0x8f7a68, M.BRICK, { roof: 0x9a968c, parapet: 0.9 }); volume(p, mine(p, inset(CLINIC, 3.2)), H - 1, 20, 0x6d7174, M.CORRUGATED, { roof: 0x85827b });
   each(p, mine(p, inset(CLINIC, 3.2)), (S, l) => { if (l > 9) curtain(S, 0.05, H - 0.2, 19, -l / 2 + 1, l / 2 - 1, Math.round(l / 2), 1, { seed: 5, lit: 0.4, glass: 0x4b5c64, bar: dark }); S.box(0.3, 19.9, 0, 0.8, 0.3, l + 0.6, dark, 0, 'k'); });
   /** A glass box that hangs out over the sidewalk, from the third floor up, and glass set back a little below it. */
-  const corner = (S: Shape, a: number, b: number, seed: number) => { const w = b - a, z = (a + b) / 2; curtain(S, 0.08, 0.3, 7.6, a, b, Math.round(w / 1.8), 3, { seed, lit: 0.85, glass: 0x4f5c58, bar: dark }); S.box(0.5, (7.9 + H + 0.9) / 2, z, 1, H + 0.9 - 7.9, w, 0x37464d, 0, 'k'); curtain(S, 1.02, 8, H + 0.6, a, b, Math.round(w / 1.8), 5, { seed: seed + 1, lit: 0.45, glass: 0x4a6b80, bar: dark }); for (const v of [7.85, H + 0.8]) S.box(0.52, v, z, 1.14, 0.3, w + 0.1, dark, 0, 'k'); S.box(0.7, 3.9, z, 1.1, 0.16, w, dark, 0, 'k'); };
+  const corner = (S: Shape, a: number, b: number, seed: number) => { const w = b - a, z = (a + b) / 2; curtain(S, 0.08, 0.3, 7.6, a, b, Math.round(w / 1.8), 3, { seed, lit: 0.85, glass: 0x4f5c58, bar: dark }); inside(p, 'plants', 0.09, 0.35, 2.7, a + 0.05, b - 0.05, seed % 3); S.box(0.5, (7.9 + H + 0.9) / 2, z, 1, H + 0.9 - 7.9, w, 0x37464d, 0, 'k'); curtain(S, 1.02, 8, H + 0.6, a, b, Math.round(w / 1.8), 5, { seed: seed + 1, lit: 0.45, glass: 0x4a6b80, bar: dark }); for (const v of [7.85, H + 0.8]) S.box(0.52, v, z, 1.14, 0.3, w + 0.1, dark, 0, 'k'); S.box(0.7, 3.9, z, 1.1, 0.16, w, dark, 0, 'k'); };
   /** Two storeys high and more: glass in a deep frame of brick over the shops. */
   const frame = (S: Shape, a: number, b: number, c: number, seed: number) => {
     const w = b - a, z = (a + b) / 2, d = 0.75; for (const s of [1, -1]) S.box(d / 2, (4.4 + H + 0.7) / 2, z + s * (w / 2 - 0.45), d, H + 0.7 - 4.4, 0.9, c, M.BRICK, 'k'); S.box(d / 2, H + 0.1, z, d, 1.2, w, c, M.BRICK, 'k'); S.box(d / 2, 4.9, z, d, 1, w, c, M.BRICK, 'k');
-    curtain(S, 0.1, 5.4, H - 0.5, a + 0.9, b - 0.9, 5, 7, { seed, lit: 0.4, glass: 0x4d6674, bar: dark }); S.box(0.2, 9.4, z, 0.14, 0.4, w - 1.8, dark, 0, 'k'); S.box(0.05, 2.1, z, 0.1, 4.6, w, 0x4a4d4e, 0, 'k'); curtain(S, 0.12, 0.6, 3.7, a + 0.7, b - 0.7, 5, 1, { seed: seed + 3, lit: 0.9, glass: 0x5a655f, bar: dark });
+    curtain(S, 0.1, 5.4, H - 0.5, a + 0.9, b - 0.9, 5, 7, { seed, lit: 0.4, glass: 0x4d6674, bar: dark }); S.box(0.2, 9.4, z, 0.14, 0.4, w - 1.8, dark, 0, 'k'); S.box(0.05, 2.1, z, 0.1, 4.6, w, 0x4a4d4e, 0, 'k'); curtain(S, 0.12, 0.6, 3.7, a + 0.7, b - 0.7, 5, 1, { seed: seed + 3, lit: 0.9, glass: 0x5a655f, bar: dark }); inside(p, 'blinds', 0.132, 0.6 + 0.03, 3.7 - 0.03, a + 0.7, b - 0.7, 1);
   };
   each(p, R, (S, l, i) => {
     if (i === 0) { // Halsted: the crossing is at -z
@@ -52,3 +55,14 @@ export function clinic(k: Kit) {
 }
 const name = (c: CanvasRenderingContext2D, w: number, h: number) => { box(c, 0, 0, w, h, '#2f434e'); letters(c, w, h); };
 const letters = (c: CanvasRenderingContext2D, w: number, h: number) => [['HOWARD', '#ef8a3c'], ['BROWN', '#e2574c'], ['HEALTH', '#e6eef0']].forEach(([t, q], i) => write(c, t, w * 0.5, h * (0.2 + i * 0.3), w * 0.9, h * 0.25, q, { lit: true }));
+
+/** The body shop at 3425 N Halsted, 1971, after a street camera of October 2022: dark brown brick without a window, in it a front of blue ribbed metal over white piers and panes, and at the
+ *  south end a strip of tan brick with steel windows. */
+export function bodyshop(k: Kit) {
+  const p = k.wall(59.54, -2724.1, 60.54, -2678.7), S = p.draw, l = 45.4, H = 8.2, brick = 0x4d3f38, white = 0xd9dcdb, a = -12.4, b = 2.6, q = (x: number, y0: number, y1: number, z0: number, z1: number, c: number, m = 0) => S.quad([x, y0, z1], [x, y0, z0], [x, y1, z0], [x, y1, z1], c, m);
+  q(0.04, -0.6, H, -l / 2, l / 2, brick, M.BRICK); q(0.06, 5.5, H - 0.1, -l / 2, a, 0xb09a78, M.BRICK); for (let i = 0; i < 4; i++) curtain(S, 0.08, 5.9, 7.7, -l / 2 + 0.9 + i * 2.4, -l / 2 + 2.6 + i * 2.4, 2, 3, { seed: i, lit: 0.3, glass: 0x5d6a6c, bar: 0x8f938f });
+  S.box(0.14, 6.1, (a + b) / 2, 0.36, 4.6, b - a, 0x2149b8, M.CORRUGATED, 'k'); S.box(0.14, 1.9, (a + b) / 2, 0.24, 3.8, b - a, white, 0, 'kb'); const n = 5, w = (b - a - 0.5) / n;
+  for (let i = 0; i < n; i++) { const z0 = a + 0.25 + w * i + 0.3, z1 = z0 + w - 0.6; if (i === 2) { q(0.27, 0.05, 3.3, z0, z1, 0x24282b); curtain(S, 0.28, 0.1, 2.4, z0 + 0.4, z1 - 0.4, 2, 1, { seed: 3, lit: 1, glass: 0x3a4448, bar: 0x8f9694 }); continue; } curtain(S, 0.27, 0.45, 3.3, z0, z1, 1, 2, { seed: i, lit: 0.9, glass: 0x30383c, bar: 0xb9bebd }); if (i !== 1) inside(p, 'blinds', 0.285, 0.48, 1.84, z0 + 0.05, z1 - 0.05, 0); }
+  p.board(12.2, 1.7, (c, W, h) => { c.fillStyle = '#c9cdd0'; c.fillRect(0, 0, W, h); write(c, 'COLLISION & GLASS', W / 2, h * 0.52, W * 0.86, h * 0.56, '#b3262e', { weight: 800, lit: true }); }, 0.42, 6.1, (a + b) / 2, { px: 56 });
+  q(0.06, 0, 2.3, 9.4, 10.5, 0x2a2524);
+}

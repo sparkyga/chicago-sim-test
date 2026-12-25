@@ -5,7 +5,8 @@ const { bot, reload } = require('../tools/bot.cjs');
 (async () => {
   const { b, p, errs } = await open({ settings: { viewRadius: 200 }, save: { tutorial: true } }), t = suite('orders');
   await bot(p);
-  const SPOT = { beach: { x: 2006.6, z: 574.3, look: [2007.8, 572.9] }, hamlin: { x: -2514.7, z: -1809.6, look: [-2513.9, -1808.8] }, walsh: { x: -1544.5, z: 676.6, look: [-1545.65, 675.65] } };
+  /* the buckets in Walsh Park stand beside the climbing dome: come from the south */
+  const SPOT = { beach: { x: 2006.6, z: 574.3, look: [2007.8, 572.9] }, hamlin: { x: -2514.7, z: -1809.6, look: [-2513.9, -1808.8] }, walsh: { x: -1545.7, z: 677.1, look: [-1545.65, 675.65] } };
   const others = (have) => Object.keys(SPOT).filter((k) => !have.includes(k));
   /** Come back to the game right at a spot with everything saved so far, and take the key there. */
   const take = async (save, id) => {

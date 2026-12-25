@@ -2,13 +2,15 @@
 //   node tests/tools/strip.mjs out.png [options] what [what ...]
 // What:
 //   emote:wave              a gesture of the player (src/game/emotes.ts); emote:dance#2 the third time; --left 0.8 --up 0.3 where it points
-//   gait:stand@1.3          the player's figure walking or running at that speed; also stand@1.3@old (a style from anim/gait.ts), stand@-2, air@-4 (up or down), swim@2.4, fly@17, stand@0
+//   gait:stand@1.3          the player's figure walking or running at that speed; also stand@1.3@old (a style from anim/gait.ts), stand@1.2@plain+cold=1+pockets=1,1 (what the day does to them, anim/ways.ts), stand@-2, air@-4 (up or down), swim@2.4, fly@17, stand@0
 //   path:leap               the player's figure led along a way, with starts, stops, turns, jumps, stairs: names in tests/sim/walker.mjs
 //   mode:walk@1.4           someone drawn by People (src/render/people.ts), with speed, or progress where the mode has one
 //   clip:walk               a recorded movement (src/anim/clips.ts)
 //   trade:coffee            somebody at work, with what they hold (src/game/trades.ts); trade:coffee!A line. says it with their hands; trade:-!A line. with nothing in them
 //   meet:coffee             the same person, and the player who comes along, hears a line and goes on (src/game/manners.ts); meet:coffee!Another line. or meet:coffee!!wave
 //   idle:doze               somebody who is only there: ways to sit, to wait and to talk in pairs (src/anim/company.ts); idle:chat2, idle:sitchat, idle:popcorn
+//   way:cup                 somebody on the way with something in the hands (src/anim/onway.ts), way:text@1.1 at that speed; aside:sneeze, a small thing without stopping; stop:lace, one for which they stop, or an idle of src/anim/fidgets.ts
+//   pass:brow@3.6           something small that the player does on the way (PASSING in src/anim/fidgets.ts): brow, watch, sneeze, neck, shake, back
 //   seat:bike               the rider of a vehicle (src/game/vehicles.ts)
 //   scene:bat               a moment from the game with the player in it, or scene:lorna, somebody who lives there: names in tests/sim/scenes.mjs
 //   ride:bike:start         a moment of a ride, with the vehicle: names in tests/sim/riding.mjs

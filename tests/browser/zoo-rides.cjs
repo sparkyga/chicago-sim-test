@@ -80,7 +80,7 @@ const t = suite('zoo-rides');
     put({ x: 1358.9, z: 251.9 }); tap('KeyE'); sim.advance(0.2); hold(['KeyA'], 0.1); hold(['KeyD'], 0.1); out.a = act(); tap('KeyE'); sim.advance(0.2); out.off = act();
     tap('KeyE'); sim.advance(0.2); out.b = act() ?? offer(); await go(1351, -194, 0, 0.5); out.tele = act(); out.more = things() - n; out.xp = sim.store.data.xp - xp; return out;
   });
-  t.ok(r.a === 'Milking' && r.off === null && r.tele === null && r.more === 0 && r.xp === 0, `and it can be left at any time (${JSON.stringify(r)})`);
+  t.ok(r.a === 'Milking' && r.off === null && r.tele === null && r.more <= 0 /* nothing stays behind; what belongs to the farm may go with it */ && r.xp === 0, `and it can be left at any time (${JSON.stringify(r)})`);
 
   // Pens on the farm are open, and animals are not air.
   r = await p.evaluate(async () => {

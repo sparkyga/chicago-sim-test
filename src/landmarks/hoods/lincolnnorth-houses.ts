@@ -7,6 +7,7 @@ import { awning, box, railing, SERIF, write, type Draw, type Kit, type Place } f
 import { arc, knob, lancet, steps } from '../exteriors/masonry';
 import { bar, flat, pitched, roofed, stage, walls, type XZ } from '../exteriors/roofs';
 import { sash } from './lincolnnorth-schools';
+import { inside } from './northcenter-shops';
 
 const B = M.BRICK, CUT = M.CONCRETE, ST = M.STONE, Q = Math.PI / 2;
 const mass = (p: Place, r: XZ[], y: number, color: number, code: number, roof = 0x6d6a66) => { walls(p.draw, r, -0.8, y, color, code); flat(p.draw, r, y, roof, CUT); p.block(r, -0.8, y); };
@@ -63,7 +64,7 @@ export function hotel(k: Kit) {
   each(p, r, (S, l, i) => { if (!front(i)) { if (l > 5) for (let j = 0, n = Math.floor(l / 3); j < n; j++) for (const y of [1.5, ...F]) sash(S, 0, y, -l / 2 + (l * (j + 0.5)) / n, 1, 1.8, black, { sill: cut }); return; }
     S.quad([0.03, G, l / 2], [0.03, G, -l / 2], [0.03, H, -l / 2], [0.03, H, l / 2], st, CUT); S.quad([0.04, -0.4, l / 2], [0.04, -0.4, -l / 2], [0.04, G, -l / 2], [0.04, G, l / 2], black); S.box(0.12, G + 0.1, 0, 0.3, 0.34, l + 0.2, cut, CUT, 'k'); for (const y of [7.8, 11.3]) S.box(0.07, y, 0, 0.16, 0.2, l + 0.1, cut, 0, 'k'); S.box(0.28, H, 0, 0.6, 0.3, l + 0.5, cut, CUT, 'k'); for (let j = 0, n = Math.max(1, Math.round(l / 0.55)); j < n; j++) S.box(0.16, H - 0.35, -l / 2 + (l * (j + 0.5)) / n, 0.3, 0.3, 0.22, cut, 0, 'kt');
     const n = l > 5 ? 2 : l > 3.6 ? 2 : l > 1.25 ? 1 : 0, u = l / Math.max(1, n); for (let j = 0; j < n; j++) for (const y of F) { const z = -l / 2 + u * (j + 0.5), w = l > 3 ? 1.05 : Math.min(1.15, l - 0.6); sash(S, 0.04, y, z, w, 2.25, black, { lit: (j + y + i) % 3 < 1 }); S.box(0.1, y - 0.12, z, 0.16, 0.16, w + 0.3, cut, 0, 'k'); }
-    if (l > 1.7) { S.box(0.09, 1.95, 0, 0.06, 2.5, l - 0.5, 0x43505a, M.WINDOW, 'k'); for (let j = 1, m = Math.max(1, Math.round(l / 1.1)); j < m; j++) S.box(0.13, 1.95, -l / 2 + (l * j) / m, 0.06, 2.6, 0.09, black, 0, 'k'); } if (i === 17 || i === 16) S.box(0.14, 11.05, 0, 0.3, 0.5, Math.max(0.8, l - 0.5), cut, CUT, 'k'); });
+    if (l > 1.7) { S.box(0.09, 1.95, 0, 0.06, 2.5, l - 0.5, 0x43505a, M.WINDOW, 'k'); inside(p, 'cafe', 0.125, 0.72, 3.18, -l / 2 + 0.27, l / 2 - 0.27, i % 3); for (let j = 1, m = Math.max(1, Math.round(l / 1.1)); j < m; j++) S.box(0.13, 1.95, -l / 2 + (l * j) / m, 0.06, 2.6, 0.09, black, 0, 'k'); } if (i === 17 || i === 16) S.box(0.14, 11.05, 0, 0.3, 0.5, Math.max(0.8, l - 0.5), cut, CUT, 'k'); });
   // Steep roof, a gable over every bay, one small one in the middle.
   const Z = mine(p, [[528, -1112.6], [524.9, -1121.6], [519.9, -1107.1]]); D.quad([-0.6, H, Z[0][1] + 2.4], [-0.6, H, Z[1][1] - 1.6], [-3.4, H + 4, Z[1][1] - 1.6], [-3.4, H + 4, Z[0][1] + 2.4], slate, M.SHINGLE, true);
   { const lo = Math.min(...Z.map((q) => q[1])) - 1.4, hi = Math.max(...Z.map((q) => q[1])) + 1.4; D.quad([-0.8, H, hi], [-0.8, H, lo], [-3.4, H + 3.8, lo], [-3.4, H + 3.8, hi], slate, M.SHINGLE); D.box(-8.2, H + 1.9, (lo + hi) / 2, 9.6, 3.8, hi - lo - 0.2, slate, M.SHINGLE, 'b'); p.block(rect(-13, -2, lo, hi), H, H + 3.8); }

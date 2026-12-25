@@ -12,7 +12,7 @@ import * as P from './parts';
 const CUT = M.CONCRETE, B = M.BRICK, G = M.GLOSS, INK = 0x24282a;
 
 /** A gable that stands on the edge of a roof: straight sides, or round. Both sides, stone along its rim. */
-function crest(D: Shape, y: number, z: number, w: number, h: number, br: number, st: number, round = false, x = 0.1) {
+export function crest(D: Shape, y: number, z: number, w: number, h: number, br: number, st: number, round = false, x = 0.1) {
   const N = round ? 8 : 2, at = (i: number): [number, number] => { if (round) { const a = (Math.PI * i) / N; return [Math.cos(a) * w / 2, Math.sin(a) * h]; } return ([[w / 2, 0], [0, h], [-w / 2, 0]] as [number, number][])[i]; };
   for (let i = 0; i < N; i++) { const [a, u] = at(i), [b, v] = at(i + 1), q = (X: number, s: number, t: number) => [X, y + t, z + s]; D.quad(q(x, 0, 0), q(x, 0, 0), q(x, b, v), q(x, a, u), br, B); D.quad(q(x - 0.4, 0, 0), q(x - 0.4, 0, 0), q(x - 0.4, a, u), q(x - 0.4, b, v), br, B); D.beam(q(x - 0.18, a, u + 0.06), q(x - 0.18, b, v + 0.06), 0.52, st, CUT); }
 }

@@ -125,7 +125,7 @@ export function block(B: Builder, glass: Shape, art: Prints) {
     const F = new Face(S, 0, 0, 0, 0, 1), G = new Face(glass, 0, 0, 0, 0, 1), z0 = FRONT.z0 + 0.05, z1 = FRONT.z1, n = 6, L = (z1 - z0) / n, top = 10.95, holes: Hole[] = [], upper: number[] = [];
     for (let i = 0; i < n; i++) upper.push(...[0.16, 0.36, 0.64, 0.84].map((k) => z0 + L * (i + k)));
     holes.push(...windows(F, glass, upper, [[5.35, 7.2], [8.35, 10.15]], 1.05, r, 0x2b3a35));
-    const shops: Hole[] = [], SIGNS: [string, string, string, number][] = [['MUSIC BOX LOUNGE', '#1d2023', '#f1e0b4', 0x2a2d30], ['DESSERTS', '#2f4f46', '#f4ead2', 0x2f4f46], ['BOOKS', '#f2e6c8', '#3a2a1c', 0x7a4a2c], ['FLOWERS', '#3f6b4a', '#fdf3df', 0x3f6b4a], ['BARBER', '#f4f1ea', '#1f3f78', 0x1f3f78], ['EMPANADAS', '#c9562c', '#fdf0d8', 0xc9562c]];
+    const shops: Hole[] = [], SIGNS: [string, string, string, number][] = [['MUSIC BOX LOUNGE', '#1d2023', '#f1e0b4', 0x2a2d30], ['VIDEO', '#2f4f46', '#f4ead2', 0x2f4f46], ['DESSERTS', '#f2e6c8', '#3a2a1c', 0x7a4a2c], ['FLOWERS', '#3f6b4a', '#fdf3df', 0x3f6b4a], ['BOUTIQUE', '#f4f1ea', '#1f3f78', 0x1f3f78], ['EMPANADAS', '#c9562c', '#fdf0d8', 0xc9562c]];
     for (let i = 0; i < n; i++) {
       const a = z0 + L * i + 0.42, b = z0 + L * (i + 1) - 0.42, door = i % 2 ? b - 1.35 : a + 0.3, c = SIGNS[i];
       shops.push({ u0: a, u1: b, v0: -0.2, v1: 3.35 });

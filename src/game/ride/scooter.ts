@@ -41,10 +41,12 @@ const ON: Plan = {
   hip: { a: 0.05, b: 0.95 }, near: { a: 0, b: 0.35 }, lift: { a: 0.55, b: 0.95 }, far: { a: 0.25, b: 0.85, via: [[-0.02, 0.42, 0.12]] },
   hold: { a: 0, b: 0.5 }, reach: { a: 0.05, b: 0.62, via: [[0.2, 1.08, 0.05]] }, bow: [[0.3, 0.16, 0.08, 0.2], [1, 0, 0, 0]],
 };
+/** The same foot comes round behind the back wheel, without haste. */
+const ROUND: Plan = { ...ON, time: 0.5, far: { a: 0.18, b: 0.92, via: [[-0.42, 0.34, 0.2], [-0.38, 0.4, 0.02]] }, hold: { a: 0, b: 0.4 }, reach: { a: 0, b: 0.45, via: [[0.22, 1.1, 0.08]] }, bow: [[0.4, 0.24, 0.05, 0.1], [1, 0, 0, 0]] };
 
 /** An electric scooter. One foot pushes off, then both stand on the deck, one behind the other, and the knees do the rest. */
 export class Scooter extends Cycle {
-  plan = ON; gaze = -0.18; brow = [0.04, 0.2] as const;
+  plan = ON; also = [ROUND]; gaze = -0.18; brow = [0.04, 0.2] as const;
   private readonly bob = new Spring(); private readonly fore = new Spring(); private readonly nose = new Spring(); private readonly side = new Spring(); private readonly crouch = new Spring();
   private bend = 0; private kick = 0;
 
@@ -77,7 +79,7 @@ export class Scooter extends Cycle {
     p.seat = true;
     p.lean = mix(0.07 + 0.1 * fast, 0.05, rest) + (fore > 0 ? 1.6 * fore : -2 * fore) + 0.24 * kick - bob * 0.9 + low * 0.5;
     // Hips turned a little to the side of the foot behind, shoulders square to the bars.
-    p.hips[0] = -ds * 0.24 * both; p.spine[0] = ds * 0.1 * both; p.twist = clamp(this.bend * 0.4, -0.3, 0.3); p.hips[2] = -lean * 0.1 - ds * 0.08 * rest; p.chest[2] = -lean * 0.3 - this.tilt * 0.6; p.spine[2] = -lean * 0.12;
+    p.hips[0] = -ds * 0.24 * both; p.spine[0] = ds * 0.1 * both; p.twist = clamp(this.bend * 0.4, -0.3, 0.3); p.hips[2] = -lean * 0.1 - ds * 0.08 * rest; const ease = both * soft(1, 4, a), shift = 0.035 * (sin(f.t * 0.9) + 0.5 * sin(f.t * 2.1 + 1)) * ease; p.chest[2] = -lean * 0.3 - this.tilt * 0.6 - shift; p.spine[2] = -lean * 0.12 + 1.6 * shift; p.hips[2] -= 0.5 * shift; p.lean += 0.02 * sin(f.t * 1.4) * ease; // whoever stands on a deck shifts about on it
     p.shrug[0][0] = p.shrug[1][0] = 0.02 - bob * 0.5; p.elbow[0] = p.elbow[1] = 0.1 + 0.2 * fast;
     this.bars(s, this.bend, FORK.x, FORK.y, -0.1105, 0.7175, 0.188, 0.028, 0, -1);
     p.thumb[0] = 0.75 * soft(0.1, 0.5, f.gas); if (f.horn < 0.3) p.thumb[1] = 1; p.point[0] = p.point[1] = 0.6 * f.brake;

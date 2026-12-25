@@ -86,6 +86,6 @@ export function beachhouse(g: Game) {
     }
     if (!g.sites.live.has('beach-sand') || !warm(g)) return;
     for (const [x, z, a] of TOWELS) { const k = Math.hypot(x - P.x, z - P.z); if (k < 1.5) g.prompts.offer({ label: 'Sit on the towel', dist: k + 0.3, act: () => sit(g, { x: x - 0.1 * Math.cos(a), y: g.world.surface(x, z).y + 0.03, z: z + 0.1 * Math.sin(a), yaw: a - Math.PI / 2, h: 0.1, title: 'North Avenue Beach', leave: 'Get up', pose: ground }) }); }
-    for (const [x, z, a] of CHAIRS) { const k = Math.hypot(x - P.x, z - P.z); if (k < 2.0) g.prompts.offer({ label: 'Climb the lifeguard chair', dist: k, act: () => sit(g, { x: x + 0.1 * Math.cos(a), y: g.world.surface(x, z).y + LADDER + 0.02, z: z - 0.1 * Math.sin(a), yaw: a - Math.PI / 2, h: 0.46, title: 'Lifeguard chair', leave: 'Climb down' }) }); }
+    for (const [x, z, a] of CHAIRS) { const k = Math.hypot(x - P.x, z - P.z); if (k < 2.0) g.prompts.offer({ label: 'Climb the lifeguard chair', dist: k, act: () => sit(g, { room: 'tight', x: x + 0.1 * Math.cos(a), y: g.world.surface(x, z).y + LADDER + 0.02, z: z - 0.1 * Math.sin(a), yaw: a - Math.PI / 2, h: 0.46, title: 'Lifeguard chair', leave: 'Climb down' }) }); }
   });
 }

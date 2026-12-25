@@ -4,7 +4,6 @@ import { each, mine, win } from '../exteriors/facade';
 import { box, write, type Kit } from '../exteriors/kit';
 import { saint, strip } from '../exteriors/masonry';
 import { bar, flat, square, walls, type XZ } from '../exteriors/roofs';
-import * as P from './parts';
 
 /** Saint Helen, across Augusta Boulevard at Oakley, 1965: a great oval of tan stone, and at the corner a slim stepped tower with a statue before it, between walls of concrete panels. The far side of
  *  the street is past the edge of what can be walked, but it is seen from close by. After a photograph from the opposite corner; heights from that and the laser. */
@@ -49,6 +48,3 @@ function low(k: Kit) {
 }
 
 /** The parish school toward Western: two pavilions with gables and stone crosses, a round arch over the stairs. */
-export function helenSchool(k: Kit) {
-  for (const [a, b, door] of [[-3008.95, -3000.6, true], [-2984.45, -2976.8, false]] as const) { const p = k.wall(b, 2300.55, a, 2300.8), l = b - a; P.parapet(p, { y: 12.4, w: l, h: 2.3, shape: 'gable', wall: 0x7a4438, medallion: false }); for (const s of [1, -1]) p.draw.box(-0.1, 12.9, s * (l / 2 - 0.4), 0.8, 1.9, 0.8, 0x7a4438, M.BRICK, 'b'); p.draw.box(-0.1, 15.3, 0, 0.18, 1.4, 0.18, 0xcfc6b4, CUT); p.draw.box(-0.1, 15.6, 0, 0.18, 0.18, 0.8, 0xcfc6b4, CUT); if (door) P.portal(p, { doors: 1, w: 2.6, h: 4.2, arch: 'round', name: 'SAINT HELEN SCHOOL', steps: 1.4, lamps: true }); }
-}

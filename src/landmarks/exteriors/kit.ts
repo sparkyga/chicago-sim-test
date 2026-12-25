@@ -47,14 +47,15 @@ class Boards {
     const map = paint(W, H, (q) => { c = q; });
     const one = (b: (typeof todo)[number]) => {
       c.save(); c.beginPath(); c.rect(b.x, b.y, b.w, b.h); c.clip(); c.translate(b.x, b.y);
-      b.draw(c, b.w, b.h);
+      lit = false; b.draw(c, b.w, b.h);
       c.restore();
+      if (lit) this.faces.forEach((f, k) => { if (f.cut && this.list[f.i] === b) { cuts.fill(2, k * 4, k * 4 + 4); cutAt.needsUpdate = true; } }); // letters without a ground, lit
       // Repeat the border outside, so that small versions of the picture do not mix in the neighbour.
       const e = c.canvas;
       c.drawImage(e, b.x, b.y, b.w, 1, b.x, b.y - P, b.w, P); c.drawImage(e, b.x, b.y + b.h - 1, b.w, 1, b.x, b.y + b.h, b.w, P);
       c.drawImage(e, b.x, b.y - P, 1, b.h + P * 2, b.x - P, b.y - P, P, b.h + P * 2); c.drawImage(e, b.x + b.w - 1, b.y - P, 1, b.h + P * 2, b.x + b.w, b.y - P, P, b.h + P * 2);
     };
-    const n = this.faces.length, pos = new Float32Array(n * 12), nrm = new Float32Array(n * 12), uv = new Float32Array(n * 8), cuts = new Float32Array(n * 4), idx: number[] = [];
+    const n = this.faces.length, pos = new Float32Array(n * 12), nrm = new Float32Array(n * 12), uv = new Float32Array(n * 8), cuts = new Float32Array(n * 4), cutAt = new THREE.BufferAttribute(cuts, 1), idx: number[] = [];
     this.faces.forEach(({ i, c, r, u, cut }, f) => {
       const b = this.list[i], N = [r[1] * u[2] - r[2] * u[1], r[2] * u[0] - r[0] * u[2], r[0] * u[1] - r[1] * u[0]], l = Math.hypot(N[0], N[1], N[2]) || 1;
       ([[-1, -1], [1, -1], [1, 1], [-1, 1]] as const).forEach(([p, q], k) => {
@@ -65,12 +66,12 @@ class Boards {
       idx.push(f * 4, f * 4 + 1, f * 4 + 2, f * 4, f * 4 + 2, f * 4 + 3);
     });
     const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nrm, 3)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setAttribute('cut', new THREE.BufferAttribute(cuts, 1)); g.setIndex(idx);
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nrm, 3)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setAttribute('cut', cutAt); g.setIndex(idx);
     map.colorSpace = THREE.SRGBColorSpace;
     const mat = lambert({
       name: 'board',
       vHead: 'attribute float cut;\nvarying float vCut;', vBegin: 'vCut = cut;', fHead: 'varying float vCut;',
-      color: 'if (diffuseColor.a < 0.3 + 0.15 * vCut) discard;\nglow = diffuseColor.rgb * clamp((0.95 - diffuseColor.a) * 3.0, 0.0, 1.0) * (0.10 + 1.25 * uNight) * (1.0 - vCut);',
+      color: 'if (diffuseColor.a < 0.3 + 0.15 * min(vCut, 1.0)) discard;\nglow = diffuseColor.rgb * clamp((0.95 - diffuseColor.a) * 3.0, 0.0, 1.0) * (0.10 + 1.25 * uNight) * abs(1.0 - vCut);',
     }, { map, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
     mat.userData.own = true;
     const m = new THREE.Mesh(g, mat);
@@ -286,6 +287,8 @@ export function clearWall(g: Game, ax: number, az: number, bx: number, bz: numbe
 export const SERIF = "Georgia, 'Times New Roman', serif", SANS = "Overpass, Arial, sans-serif", DISP = DISPLAY;
 export interface Type { font?: string; weight?: number; lit?: boolean; size?: number; stretch?: number; outline?: string; italic?: boolean }
 
+/** Has something lit been written since the last picture? */
+let lit = false;
 /** Text centred on (x, y), as large as fits into w by h. `lit` makes the letters glow at night. */
 export function write(c: CanvasRenderingContext2D, t: string, x: number, y: number, w: number, h: number, color: string, o: Type = {}) {
   const { font = DISP, weight = 800, stretch = 1 } = o;
@@ -299,8 +302,8 @@ export function write(c: CanvasRenderingContext2D, t: string, x: number, y: numb
   s *= k; set(s);
   const base = ((up - dn) * k) / 2, go = () => { c.fillText(t, 0, base); };
   if (o.outline) { c.strokeStyle = o.outline; c.lineWidth = s * 0.14; c.lineJoin = 'round'; c.strokeText(t, 0, base); }
-  if (o.lit) { c.globalCompositeOperation = 'destination-out'; c.globalAlpha = 0.4; go(); c.globalAlpha = 1; c.globalCompositeOperation = 'source-atop'; }
   c.fillStyle = color; go();
+  if (o.lit) { c.globalCompositeOperation = 'destination-out'; c.globalAlpha = 0.4; go(); lit = true; } // seen through a little, on empty ground as well: that says it is lit
   c.restore();
 }
 /** Letters one under another. */

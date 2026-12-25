@@ -237,11 +237,12 @@ export function plant(b: Body, side: 0 | 1, at: A3, q: ArrayLike<number>) {
   axes(QC, VA, T1); face(b, T, QC); part(b, S, false);
   axes(QC, VB, T1); face(b, S, QC); part(b, F, false); face(b, F, QD); part(b, O);
 }
-/** A body part of the way from `a` to `b`, written into `o` (which may be one of them) and solved. Feet that stand in both take a step, one after the other; others go straight there. */
-export function between(a: Body, b: Body, o: Body, k: number) {
+/** A body part of the way from `a` to `b`, written into `o` (which may be one of them) and solved. Feet that stand in both take a step, one after the other; others go straight there.
+ *  `treads`, two times -1 when a change begins, keeps what was settled in its first picture, 0 for no step, 1 for the first and 2 for the second: a foot that comes near the ground on the way, or has farther to go than the other one all of a sudden, would jump. */
+export function between(a: Body, b: Body, o: Body, k: number, treads?: [number, number]) {
   const R = B.footR * 3, L = B.footL * 3, on = LEG.ankle + 0.035, far = (f: number) => hypot(b.p[f] - a.p[f], b.p[f + 2] - a.p[f + 2]), r = far(R), l = far(L), first = r >= l ? 0 : 1;
   for (let i = 0; i < 2; i++) {
-    const f = i ? B.footL : B.footR, O = f * 3, d = i ? l : r, steps = d > 0.012 && a.p[O + 1] < on && b.p[O + 1] < on, t = steps ? clamp((k - (i === first ? 0 : 0.42)) / 0.58, 0, 1) : k, u = steps ? t * t * (3 - 2 * t) : t;
+    const f = i ? B.footL : B.footR, O = f * 3, d = i ? l : r, can = d > 0.012 && a.p[O + 1] < on && b.p[O + 1] < on, turn = treads ? (treads[i] < 0 ? (treads[i] = can ? (i === first ? 1 : 2) : 0) : treads[i]) : can ? (i === first ? 1 : 2) : 0, steps = turn > 0, t = steps ? clamp((k - (turn === 1 ? 0 : 0.42)) / 0.58, 0, 1) : k, u = steps ? t * t * (3 - 2 * t) : t;
     for (let e = 0; e < 3; e++) FEET[i][e] = a.p[O + e] + (b.p[O + e] - a.p[O + e]) * u;
     if (steps) FEET[i][1] += sin(PI * t) * min(0.07, 0.02 + d * 0.22);
     toward(TURN[i], a.w, b.w, u, f * 4, f * 4);

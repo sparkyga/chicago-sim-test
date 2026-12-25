@@ -3,7 +3,8 @@ import { suite } from './boot.mjs';
 import { readFileSync } from 'node:fs';
 import { buildFacades } from '../../src/world/build/facades';
 import { cutCorners, dress, lookOf, settle } from '../../src/world/build/look';
-import { PAGES } from '../../src/world/book';
+import { PAGES, TRADES } from '../../src/world/book';
+import { NAMES } from '../../src/render/signs';
 import { loadPack } from '../../src/world/format';
 
 const t = suite('book'), man = JSON.parse(readFileSync(`${process.env.SIM_ROOT ?? '.'}/public/data/manifest.json`, 'utf8')), S = man.chunk, url = (f) => new URL(`data/${f}`, location.href).href;
@@ -24,6 +25,7 @@ for (const key of [...chunks.keys()].filter((k) => have.has(k))) {
   const t0 = performance.now(), f = buildFacades(pack); times.push(performance.now() - t0); if (f.pos.some((v) => !Number.isFinite(v))) odd.push(`walls of ${key} are not numbers`);
 }
 t.ok(!left.size, `${PAGES.length} pages, each finds a house of its own${[...left].slice(0, 8).map((p) => `; not ${p.what} (${p.at})`).join('')}`);
+{ const none = TRADES.slice(1).filter((_, i) => !NAMES[i * 2] || !NAMES[i * 2 + 1] || i * 2 + 1 >= 60); t.ok(!none.length, `every trade has two names over its shops${none.length ? `, but not ${none.join(', ')}` : ''}`); } // from 60 on they are advertisements
 t.ok(!odd.length, `what they say is possible${odd.slice(0, 8).map((o) => `; ${o}`).join('')}`);
 t.ok(PAGES.every((p) => p.what.length > 8 && [p.wall, p.side, p.roof].every((c) => c === undefined || c >= 0 && c <= 0xffffff)), 'every page says what the building is, and its colours are colours');
 t.done();

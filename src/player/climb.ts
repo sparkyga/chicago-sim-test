@@ -28,8 +28,10 @@ export interface Climb {
   hands: [V3, V3]; feet: [V3, V3]; hold: [number, number, number, number];
   /** Speed on arrival, m/s. Vaults keep what one came with. */
   speed: number;
-  /** The side the legs swing past on a vault: 1 right, -1 left. */
+  /** The side the legs swing past on a vault, and the leg that goes first in everything else: 1 right, -1 left. */
   side: 1 | -1;
+  /** Which way to do it, only for the eye. Vaults: 0 a hand on top and the legs past it, 1 both hands and the knees between them, 2 a hurdle without hands, 3 one leg and then the other. Pulls: 1 with a knee on the edge first. */
+  style?: number;
   /** Only on a ladder. */
   ladder?: Ladder;
 }
@@ -171,7 +173,8 @@ export function follow(c: Climb): V3 {
   const palm = (a: number, b: number) => (t > a - 0.08 ? Math.min(1, (t - a + 0.08) / 0.08, 1 - part(t, b, Math.min(1, b + 0.36))) : 0);
   if (c.kind === 'vault') {
     const k = t, up = Math.max(top - 0.42, y0 + 0.15), q = k < 0.5 ? mix(y0, up, Math.sin(k * Math.PI)) : mix(y1, up, Math.sin(k * Math.PI));
-    hold[c.side > 0 ? 1 : 0] = palm(0.16, 0.6); hold[c.side > 0 ? 0 : 1] = 0; hold[2] = hold[3] = 0;
+    const n = c.side > 0 ? 1 : 0, w = c.style ?? 0;
+    hold[n] = w === 2 ? 0 : w === 1 ? palm(0.1, 0.42) : palm(0.16, 0.6); hold[1 - n] = w === 1 ? palm(0.1, 0.42) : w === 3 ? palm(0.2, 0.5) : 0; hold[2] = hold[3] = 0;
     return [mix(x0, x1, k), q, mix(z0, z1, k)];
   }
   if (c.kind === 'step') {

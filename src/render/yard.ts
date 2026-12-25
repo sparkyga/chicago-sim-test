@@ -86,12 +86,21 @@ export function yardMaterial() {
           c = mix(c, vec3(0.94, 0.97, 1.015), clamp(uSnow * 1.1 - 0.2, 0.0, 1.0) * q.a * 0.6 * (1.0 - gDry));
           hold = 0.0; lights = 1.0;
         } else { float g = mix(0.5, vnoise(w * 9.0) * 0.5 + 0.5 * h21(floor(w * 21.0)), mid); c = vLeaf.rgb * (0.42 + 0.72 * g) * (0.5 + 0.5 * vDim); hold = 1.0; }
-      } else if (code == ${K.IRON}) {
-        float H = vDim * 2.55, v = vHigh, s = 0.115, rail = max(band(v, 0.09, 0.125, px), band(v, H - 0.19, H - 0.155, px)), q = abs(fract(u / s) - 0.5) * s, half_ = mix(0.0085, 0.0085 * clamp((H - v) / 0.05, 0.0, 1.0), step(H - 0.05, v));
-        float bars = clamp((half_ - q) / px + 0.5, 0.0, 1.0);
-        a = max(rail, mix(bars, 0.20, smoothstep(0.030, 0.060, px)));
+      } else if (code == ${K.IRON} || code == ${K.RAILS}) { // bars with a leaf on top of each, or ending in a rail; a post every eight feet
+        bool leaf = code == ${K.IRON};
+        float H = vDim * 2.55, v = vHigh, s = 0.115, low = leaf ? 0.155 : 0.0, rail = max(band(v, 0.09, 0.125, px), max(band(v, H - low - 0.035, H - low, px), leaf ? 0.0 : band(v, H - 0.17, H - 0.14, px))), q = abs(fract(u / s) - 0.5) * s, t = clamp((H - v) / 0.10, 0.0, 1.0);
+        float half_ = leaf && t < 1.0 ? 0.0085 + 0.011 * sin(3.1416 * min(1.0, t * 1.25)) - 0.0085 * (1.0 - smoothstep(0.0, 0.3, t)) : 0.0085, bars = clamp((half_ - q) / px + 0.5, 0.0, 1.0), post = band(abs(fract(u / 2.44) - 0.5) * 2.44, -0.028, 0.028, px);
+        a = max(max(rail, post), mix(bars, leaf ? 0.26 * smoothstep(0.0, 0.5, t) : 0.26, smoothstep(0.030, 0.060, px)));
         if (a < 0.04) discard;
         hold = 0.0; lights = step(H - 0.22, v);
+      } else if (code == ${K.PIPE}) {
+        float H = vDim * 2.55; a = max(max(band(vHigh, H - 0.055, H, px), band(vHigh, H * 0.5 - 0.02, H * 0.5 + 0.02, px)), band(abs(fract(u / 1.83) - 0.5) * 1.83, -0.028, 0.028, px));
+        if (a < 0.04) discard;
+        c *= 0.85 + 0.3 * smoothstep(H - 0.05, H, vHigh); hold = 0.0;
+      } else if (code == ${K.GUARD}) { // a ribbed beam on posts
+        float H = vDim * 2.55, v = (vHigh - H + 0.31) / 0.31, post = band(abs(fract(u / 1.905) - 0.5) * 1.905, -0.055, 0.055, px);
+        a = max(band(vHigh, H - 0.31, H, px), post * step(vHigh, H - 0.05)); if (a < 0.04) discard;
+        c *= v > 0.0 ? 0.72 + 0.34 * abs(sin(v * 6.2832)) : 0.55; hold = 0.0;
       } else if (code == ${K.HOOP}) {
         float r = length(vCorner), e = fwidth(r), g = atan(vCorner.y, vCorner.x) * 18.0 / 6.2832;
         a = max(clamp((r - 0.88) / e, 0.0, 1.0) * clamp((1.0 - r) / e, 0.0, 1.0), 0.5 * step(abs(fract(g) - 0.5) * r, 0.03 + e) * step(r, 0.9)); if (a < 0.05) discard;
@@ -107,6 +116,21 @@ export function yardMaterial() {
         a = max(a, band(abs(fract(u / 2.6) - 0.5) * 2.6, -0.03, 0.03, px));
         if (a < 0.04) discard;
         hold = 0.0;
+      } else if (code == ${K.SLATS}) { // chain link that nobody looks through
+        float H = vDim * 2.55, b = u / 0.062, post = max(band(abs(fract(u / 2.6) - 0.5) * 2.6, -0.03, 0.03, px), band(vHigh, H - 0.045, H, px));
+        a = max(post, mix(band(fract(b), 0.10, 0.90, px / 0.062), 0.88, smoothstep(0.012, 0.04, px)) * step(0.05, vHigh)); if (a < 0.04) discard;
+        c = mix(c * (0.80 + 0.30 * mid * h11(floor(b) + vSeed * 40.0)) * (0.80 + 0.20 * smoothstep(0.0, 0.5, vHigh)), vec3(0.30, 0.31, 0.31), post); hold = 0.0;
+      } else if (code == ${K.PLANKS}) {
+        float H = vDim * 2.55, b = vHigh / 0.146, id = floor(b), post = band(abs(fract(u / 1.83) - 0.5) * 1.83, -0.045, 0.045, px);
+        a = mix(band(fract(b), 0.05, 1.2, px / 0.146), 1.0, max(post, smoothstep(0.02, 0.05, px))); if (a < 0.04) discard;
+        c *= 0.82 + mid * 0.24 * h21(vec2(id, floor(u / 1.83 + 0.5) + vSeed * 30.0)) + 0.12 * vnoise(vec2(u * 1.3, vHigh * 9.0)) * mid;
+        c *= (1.0 - 0.20 * post) * (0.82 + 0.18 * smoothstep(0.0, 0.5, vHigh)); hold = 0.0;
+      } else if (code == ${K.PLY}) { // painted sheets around a building site
+        float b = u / 1.22, seam = band(fract(b), 0.012, 1.2, px / 1.22); c *= 0.88 + 0.16 * h11(floor(b) + vSeed * 50.0) + 0.08 * vnoise(vec2(u * 2.0, vHigh * 5.0)) * mid;
+        c *= mix(0.55, 1.0, max(seam, 1.0 - mid)) * (0.84 + 0.16 * smoothstep(0.0, 0.4, vHigh)) * (1.0 - 0.25 * band(vHigh, vDim * 2.55 - 0.10, vDim * 2.55, px)); hold = 0.0;
+      } else if (code == ${K.STONE}) {
+        float r = floor(vHigh / 0.31), b = u / 0.72 + r * 0.5;
+        if (n.y < 0.5) { c *= 0.90 + mid * 0.16 * (h21(vec2(floor(b), r)) - 0.4) + 0.14 * (vnoise(vec2(u, vHigh) * 1.7) - 0.5); c *= 1.0 - 0.30 * mid * max(1.0 - band(fract(vHigh / 0.31), 0.045, 1.2, px / 0.31), 1.0 - band(fract(b), 0.02, 1.2, px / 0.72)); }
       } else if (code == ${K.BOARDS}) {
         float b = u / 0.145, id = floor(b);
         c *= 0.84 + mid * 0.22 * h11(id + vSeed * 30.0) + 0.10 * vnoise(vec2(u * 7.0, vHigh * 1.1)) * mid;
@@ -147,7 +171,7 @@ export function yardDepth() {
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, { uTime: U.uTime, uWind: U.uWind, uSnow: U.uSnow, uDeep: U.uDeep, uGreen: U.uGreen }, G, PATCH);
     const V = seasoned(s.vertexShader.replace('#include <common>', `#include <common>\nuniform float uTime;\nuniform vec2 uWind;\n${HEAD}\nvarying vec3 vWP;`)
-      .replace('#include <begin_vertex>', `#include <begin_vertex>\n${LIVE}\n${OUT}\nvWP = (modelMatrix * vec4(transformed, 1.0)).xyz;\nif (code == ${K.IRON} || code == ${K.LINK} || code == ${K.PICKET} || code == ${K.HOOP} || code >= ${K.PLANT} && (code - ${K.PLANT}) % 4 == 2) transformed = vec3(0.0, -99999.0, 0.0);`), () => false);
+      .replace('#include <begin_vertex>', `#include <begin_vertex>\n${LIVE}\n${OUT}\nvWP = (modelMatrix * vec4(transformed, 1.0)).xyz;\nif (code == ${K.IRON} || code == ${K.RAILS} || code == ${K.PIPE} || code == ${K.GUARD} || code == ${K.LINK} || code == ${K.PICKET} || code == ${K.HOOP} || code >= ${K.PLANT} && (code - ${K.PLANT}) % 4 == 2) transformed = vec3(0.0, -99999.0, 0.0);`), () => false);
     s.vertexShader = V.code; for (const n of V.names) s.uniforms[`w_${n}`] = s.uniforms[n];
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n${IN}\nuniform sampler2D uFan;\nvarying vec3 vWP;\n${PATCH_AT}`)
       .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>\nif (vGone > 0.5 && (vGone < 1.5) == (inPatch(vWP) <= 0.15)) discard;\nif (vCode > ${K.PLANT - 0.5} && int(vCode + 0.5) % 4 == 3 && texture(uFan, vCorner * 0.5 + 0.5).r < 0.3) discard;`);

@@ -66,7 +66,7 @@ export function temple(k: Kit) {
 
 /** Anshe Sholom B'nai Israel on Melrose Street: a tall entrance of glass in a rounded frame of white plaster, between low walls of buff brick. */
 export function anshe(k: Kit) {
-  const p = k.wall(535.64, -2364.6, 559.57, -2365.32), D = p.draw, br = 0xb39f7c, wh = 0xd8d1c0, H = 7.4, W = 6.6, z0 = 3.2, d = 2.2;
+  const p = k.wall(535.64, -2364.6, 559.57, -2365.32), D = p.draw, br = 0xa9917a, wh = 0xb9b5aa, H = 7.4, W = 6.6, z0 = 3.2, d = 2.2;
   const y0 = 0.62, half = W / 2, N = 8, rise = (t: number) => H - 1.0 + Math.cos(t * 1.05) * 1.0;
   p.bump(-0.3, d, z0 - half, z0 - half + 0.75, -0.5, H - 0.6).bump(-0.3, d, z0 + half - 0.75, z0 + half, -0.5, H - 0.6).bump(-4, d, z0 - half, z0 + half, H - 1.2, H).bump(-0.3, 0.25, z0 - half, z0 + half, -0.5, H - 0.6);
   for (const s of [1, -1]) D.box(d / 2 - 2, (H - 0.55) / 2 - 0.3, z0 + s * (half - 0.36), d + 4, H + 0.05, 0.72, wh, CUT, 'b');
@@ -74,7 +74,7 @@ export function anshe(k: Kit) {
   // Glass over the doors, white bars, four carved doors.
   const gx = 0.9, bar = 0xe9e6dc; D.quad([gx, 2.95, z0 + half - 0.7], [gx, 2.95, z0 - half + 0.7], [gx, H - 1.1, z0 - half + 0.7], [gx, H - 1.1, z0 + half - 0.7], 0x2c3a42, M.GLASS); D.quad([gx, H - 1.1, z0 + half - 0.7], [gx, H - 1.1, z0 - half + 0.7], [gx, H - 0.72, z0 - 1.4], [gx, H - 0.72, z0 + 1.4], 0x2c3a42, M.GLASS);
   for (const z of [-2.6, -1.25, 1.25, 2.6]) D.box(gx + 0.06, (2.9 + H - 0.9) / 2, z0 + z, 0.14, H - 3.8, 0.12, bar); for (const y of [2.95, 4.0, H - 1.6]) D.box(gx + 0.06, y, z0, 0.16, 0.14, W - 1.4, bar);
-  D.box(gx - 0.05, y0 + 1.15, z0, 0.1, 2.4, W - 1.4, 0x3a2a20, 0, 'kb'); for (const z of [-1.95, -0.66, 0.66, 1.95]) { D.box(gx + 0.02, y0 + 1.12, z0 + z, 0.1, 2.24, 1.2, 0x4a3528, M.BOARDS, 'kb'); for (const y of [0.45, 1.1, 1.75]) D.box(gx + 0.08, y0 + y, z0 + z, 0.05, 0.46, 0.86, 0x35251b, 0, 'k'); D.box(gx + 0.12, y0 + 1.1, z0 + z + (z > 0 === Math.abs(z) > 1 ? -0.48 : 0.48), 0.06, 0.34, 0.05, 0xb9a06a, M.METAL); } p.bump(-0.2, gx + 0.1, z0 - half, z0 + half, -0.3, H - 1);
+  D.box(gx - 0.05, y0 + 1.15, z0, 0.1, 2.4, W - 1.4, 0x3a2a20, 0, 'kb'); for (const z of [-1.95, -0.66, 0.66, 1.95]) { D.box(gx + 0.02, y0 + 1.12, z0 + z, 0.1, 2.24, 1.2, 0x96602f, M.BOARDS, 'kb'); for (const y of [0.45, 1.1, 1.75]) D.box(gx + 0.08, y0 + y, z0 + z, 0.05, 0.46, 0.86, 0x7d4d24, 0, 'k'); D.box(gx + 0.12, y0 + 1.1, z0 + z + (z > 0 === Math.abs(z) > 1 ? -0.48 : 0.48), 0.06, 0.34, 0.05, 0xb9a06a, M.METAL); } p.bump(-0.2, gx + 0.1, z0 - half, z0 + half, -0.3, H - 1);
   // Platform, three steps and rails.
   p.floor(0.2, z0 - half - 0.4, 3.6, z0 + half + 0.4, y0, 0xbdb6a8, CUT, y0 + 0.4); p.stairs(4.8, 0, z0 - 0.5, 3.55, y0, z0 - 0.5, 4.6, 0xbdb6a8, CUT); for (const z of [z0 - 2.9, z0 + 1.9]) { p.fence(3.6, z, 4.8, z, 0, y0 + 0.9); for (const [x, y] of [[3.6, y0], [4.8, 0]]) D.beam([x, y, z], [x, y + 0.95, z], 0.06, 0x23272a); D.beam([3.6, y0 + 0.95, z], [4.8, 0.95, z], 0.06, 0x23272a); }
   // The wall to the right in one piece, the name in bronze letters on a band, windows below it.

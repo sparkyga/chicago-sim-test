@@ -51,7 +51,7 @@ const { bot } = require('../tools/bot.cjs');
 
   // ---- Dome, from four sides and over the top.
   r = await run(async () => {
-    const P = sim.player, X = -1551.2, Z = 690.3, res = [];
+    const P = sim.player, X = -1542.4, Z = 676.9, res = [];
     for (const a of [0, 1.6, 3.1, 4.7]) { const c = Math.cos(a), s = Math.sin(a); await sim.teleport(X + c * 4, Z + s * 4, 0); sim.advance(0.2); const y0 = P.y; let hi = 0; P.yaw = Math.atan2(P.x - X, P.z - Z); sim.input.set('KeyW', true); for (let i = 0; i < 100 && Math.hypot(P.x - X, P.z - Z) > 0.35; i++) { sim.advance(0.05); } hi = P.y - y0; for (let i = 0; i < 100; i++) sim.advance(0.05); sim.input.set('KeyW', false); sim.advance(0.5); res.push([hi, Math.hypot(P.x - X, P.z - Z), free()]); }
     return res;
   });

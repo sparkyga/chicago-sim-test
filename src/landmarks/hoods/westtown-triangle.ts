@@ -4,6 +4,7 @@ import { cornice, shellTop, win, type Win } from '../exteriors/facade';
 import type { Kit, Place } from '../exteriors/kit';
 import type { XZ } from '../exteriors/roofs';
 import { house, rnd } from '../exteriors/townhouses';
+import { inside } from './northcenter-shops';
 
 /** The corners round the Polish Triangle where Division, Ashland and Milwaukee meet, after photographs from the air and from the street. +x points out of a wall. */
 const B = M.BRICK, CUT = M.CONCRETE, DARK = 0x26292b;
@@ -53,8 +54,8 @@ export function divisionRow(k: Kit) {
     wall(S, l, -1, 6.3, 0x9a968c, M.STONE); S.quad([0, 6.3, l / 2], [0, 6.3, -l / 2], [0, 9.3, 0], [0, 9.3, 0], 0x9a968c, M.STONE); const D = 36; for (const s of [1, -1]) S.quad([0.35, 6.1, s * (l / 2 + 0.25)], [-D, 6.1, s * (l / 2 + 0.25)], [-D, 9.45, 0], [0.35, 9.45, 0], 0x5d6466, M.SHINGLE, true); S.quad([-D, 6.3, -l / 2], [-D, 6.3, l / 2], [-D, 9.3, 0], [-D, 9.3, 0], 0x8d897f, B); for (const s of [1, -1]) S.beam([0.3, 6.1, s * (l / 2 + 0.2)], [0.3, 9.4, 0], 0.2, 0xd8d4c8);
     for (const z of [1.6, -1.6]) pane(S, 0.02, 4.3, z, 1.5, 1.5, z, { cols: 2, rows: 2, frame: 0xe9e6dc, trim: 0xd8d4c8, surround: 0.1 }); S.box(0.06, 1.6, 0, 0.12, 3.6, l, 0x232526, 0, 'k'); for (const z of [2.1, -2.1]) win(S, 0.13, 1.2, z, 1.5, 1.2, { cols: 1, rows: 1, frame: 0xe9e6dc, trim: 0xe9e6dc, surround: 0.12, lit: true }); win(S, 0.13, 0.05, 0, 1.1, 2.4, { cols: 1, rows: 2, frame: 0x4a3a30, sill: false, lit: true }); S.box(0.16, 3.05, 0, 0.08, 0.4, 2, 0xd9d3c0, 0, 'k'); p.slopes([0, -19], [0, 19], l / 2, 6.3, 9.3);
   });
-  house(k, { ring: STRIPED, y: 5.3, h: 4.8, wall: 0xdedcd3, side: 0xb8b0a2, code: 0, to: [[0, -1], [-1, 0], [-0.7, -0.7]], parapet: 0.8, coping: 0xa82c37 }, (S, l, i) => {
-    wall(S, l, -1, 4.8, 0xdedcd3, 0); band(S, l, 3.85, 0.5, 0.12, 0xa82c37, 0); band(S, l, -0.2, 0.65, 0.12, 0xa82c37, 0); if (i === 4) { win(S, 0.02, 0.1, 0, 2, 2.6, { cols: 2, rows: 1, frame: 0xc7cbce, sill: false, lit: true }); return; } const n = Math.max(1, Math.round(l / 4.2)); for (let j = 0; j < Math.min(n, 5); j++) win(S, 0.02, 0.75, l / 2 - (l / n) * (j + 0.5), 2.8, 1.9, { cols: 2, rows: 1, frame: 0x8f9799, trim: 0xdedcd3, lit: true });
+  house(k, { ring: STRIPED, y: 5.3, h: 4.8, wall: 0xdedcd3, side: 0xb8b0a2, code: 0, to: [[0, -1], [-1, 0], [-0.7, -0.7]], parapet: 0.8, coping: 0xa82c37 }, (S, l, i, p) => {
+    wall(S, l, -1, 4.8, 0xdedcd3, 0); band(S, l, 3.85, 0.5, 0.12, 0xa82c37, 0); band(S, l, -0.2, 0.65, 0.12, 0xa82c37, 0); if (i === 4) { win(S, 0.02, 0.1, 0, 2, 2.6, { cols: 2, rows: 1, frame: 0xc7cbce, sill: false, lit: true }); return; } const n = Math.max(1, Math.round(l / 4.2)); for (let j = 0; j < Math.min(n, 5); j++) { const z = l / 2 - (l / n) * (j + 0.5); win(S, 0.02, 0.75, z, 2.8, 1.9, { cols: 2, rows: 1, frame: 0x8f9799, trim: 0xdedcd3, lit: true }); inside(p, 'cafe', 0.055, 0.78, 2.62, z - 1.36, z + 1.36, j % 3); }
   });
 }
 

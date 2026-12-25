@@ -330,7 +330,7 @@ export class Crowd {
       if (w.state === 'rest') { if (Math.hypot(w.x - cam.x, w.z - cam.z) > 20) W.splice(k, 1); continue; }
       const t = w.path[0];
       if (t) {
-        const dx = t[0] - w.x, dz = t[2] - w.z, d = Math.hypot(dx, dz), step = PACE * dt * (w.state === 'board' ? 1.25 : 1), px = P.x - w.x, pz = P.z - w.z, pd = Math.hypot(px, pz);
+        const dx = t[0] - w.x, dz = t[2] - w.z, d = Math.hypot(dx, dz), step = PACE * dt * (w.state === 'board' ? 1.25 : Math.abs(t[1] - w.y) > 0.3 * d && d > 0.2 ? 0.6 : 1) /* stairs one step after the other */, px = P.x - w.x, pz = P.z - w.z, pd = Math.hypot(px, pz);
         // Stop for a moment rather than walk through the player.
         if (pd < 0.75 && Math.abs(P.y - w.y) < 1.5 && px * dx + pz * dz > 0 && (w.held += dt) < 2.5) { w.mode = 'stand'; continue; }
         if (pd > 1.2) w.held = 0;
