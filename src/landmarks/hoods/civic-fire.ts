@@ -31,10 +31,10 @@ export function engine57(k: Kit) {
   }, { low: 0.35, roof: 0xe6e5df });
   { const p = k.at(-3105.5, 1712.6, 0, y + H - 0.35), S = p.draw; S.box(0, 0.75, 0, 2.2, 1.5, 4.4, 0xb9bcba, M.LOUVER, 'b'); p.block([[-1.1, -2.2], [1.1, -2.2], [1.1, 2.2], [-1.1, 2.2]], 0, 1.5); }
   for (const [x, z, f] of [[-3101.3, 1736.4, 'us'], [-3098.9, 1736.2, 'city']] as const) flagpole(k.at(x, z), { h: 10.5, flag: f, pole: 0x6d6f70 });
-  for (const [x, z] of [[-3105.4, 1729.6], [-3103.6, 1733.4], [-3100.4, 1737.6]]) { const p = k.at(x, z); p.draw.cyl(0, 0, -0.05, 0.85, 0.36, 0.55, 10, RED, M.GLOSS); p.draw.cyl(0, 0, 0.8, 0.86, 0.48, 0.48, 10, 0x4b3a2c, 0); p.post(0, 0, 0.5, 0, 0.85); }
+  for (const [x, z] of [[-3103.4, 1737.5], [-3101.4, 1738.3], [-3098.6, 1739.4], [-3096, 1739.8]]) { const p = k.at(x, z); p.draw.cyl(0, 0, -0.05, 0.85, 0.36, 0.55, 10, RED, M.GLOSS); p.draw.cyl(0, 0, 0.8, 0.86, 0.48, 0.48, 10, 0x4b3a2c, 0); p.post(0, 0, 0.5, 0, 0.85); }
   for (const x of [-3118.4, -3112.6, -3106.6]) { const p = k.at(x, 1729.1); p.draw.cyl(0, 0, -0.1, 1.15, 0.09, 0.09, 7, 0xf0c21a, 0); p.post(0, 0, 0.1, 0, 1.15); }
   { const p = k.at(-3100.2, 1730.4, 0.05), S = p.draw; S.box(0, 0.74, 0, 0.8, 0.06, 2.3, RED); for (const s of [-1, 1]) { S.box(s * 0.68, 0.44, 0, 0.28, 0.05, 2.3, RED); S.beam([s * 0.72, 0, 0.8 * s], [-s * 0.3, 0.72, 0.8 * s], 0.05, 0x3a3f42); S.beam([-s * 0.72, 0, 0.8 * s], [s * 0.3, 0.72, 0.8 * s], 0.05, 0x3a3f42); } p.block([[-0.82, -1.15], [0.82, -1.15], [0.82, 1.15], [-0.82, 1.15]], 0, 0.76); }
-  ironFence(k, [[-3103.6, 1735.2], [-3092.6, 1734.9], [-3093.2, 1698]], { h: 1.25, gates: [[-3103.4, 1735.2]], gap: 1.6 });
+  ironFence(k, [[-3097.6, 1735.6], [-3092.6, 1735.4], [-3093.2, 1698]], { h: 1.25, gates: false });
 }
 
 /** The old fire house at 1732 W Byron Street, later the ambulances of the north side: narrow and deep, red brown brick, a cornice of pale stone. The outline, the cornice and the chimneys are from the county's pictures from

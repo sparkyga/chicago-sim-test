@@ -9,7 +9,7 @@ import { ogden } from './civic-ogden';
 /** Churches, fire houses and schools that no neighborhood had: drawn whole, but for the last two, which keep their mapped walls. Their pages are in world/book/civic.ts. */
 export function civic(g: Game) {
   const whole = (x0: number, x1: number, z0: number, z1: number, o = {}) => g.world.clearing([[x0, z0], [x1, z0], [x1, z1], [x0, z1]], { buildings: true, doors: true, cars: false, trees: false, furniture: false, ...o });
-  const hard = { [C.LAWN]: C.PAVED, [C.GRASS]: C.PAVED }; repave(g, [[-3124.5, 1726], [-3105.2, 1726], [-3104.8, 1731], [-3103.8, 1734.6], [-3091.5, 1737.2], [-3091.5, 1745.5], [-3124.5, 1745.5]], hard); repave(g, [[-3124.5, 1691.5], [-3106, 1691.5], [-3106, 1701], [-3124.5, 1701]], hard); // the concrete before the doors
+  const hard = { [C.LAWN]: C.PAVED, [C.GRASS]: C.PAVED }; repave(g, [[-3124.5, 1726], [-3105.6, 1726], [-3105.4, 1734], [-3103.6, 1736.6], [-3098.6, 1738.6], [-3091, 1739.4], [-3091, 1747.6], [-3124.5, 1747.6]], hard); repave(g, [[-3124.5, 1691.5], [-3106, 1691.5], [-3106, 1701], [-3124.5, 1701]], hard); // the concrete before the doors
   whole(-3119.5, -3094.5, 1698.5, 1728.8); clearWall(g, -3118, 1728, -3104, 1727.7, 8); clearWall(g, -3106, 1699.6, -3118.5, 1700, 8); group(g, 'civ-engine57', -3107, 1716, 'chunk', engine57);
   whole(-1893.5, -1882.9, -3642.4, -3613.8); clearWall(g, -1890.7, -3614.3, -1883.4, -3614.5, 6); group(g, 'civ-byron', -1887, -3627, 'chunk', byron);
   whole(1684, 1788, 2172, 2217.4); g.world.clearing([[1703, 2202], [1742, 2198], [1742, 2220], [1684, 2220], [1684, 2208]], { cars: false }); group(g, 'civ-ogden', 1735, 2197, 'chunk', ogden);
