@@ -23,8 +23,10 @@ async function stay(place, x, z, yaw, o = {}) {
 const set = (o) => Object.assign(C, { cloud: 0.2, rain: 0, snow: 0, snowCover: 0, wind: [2, 0], time: new Date('2026-05-12T10:00:00-05:00') }, o);
 // The shore: from the park toward the lake until there is water.
 set(); await s.put(1100, -1900, 0); { let x = 1100; for (let k = 0; k < 8; k++) { let d = 0; while (d < 130 && ![27, 28, 29].includes(W.surface(x + d, -1900).cls)) d++; if (d < 130) { x += d; break; } x += 120; await s.put(x, -1900, 0); } await stay('water', x - 4, -1900, -Math.PI / 2); }
-await s.put(-150, -3300, 0); for (let i = 0; i < 600 && !(G.street?.walkers?.doors.length > 3); i++) { s.frame(); await pause(5); }
-{ const d = G.street.walkers.doors.filter((q) => q.out <= 1).find((q) => { const x = q.x + q.ox * 1.4, z = q.z + q.oz * 1.4, y = W.surface(x, z).y, r = W.collision.resolve(x, z, y, y + 1.7, 0.4, 0.35); return Math.hypot(r.x - x, r.z - z) < 0.01; }); await stay('shop', d.x + d.ox * 1.3, d.z + d.oz * 1.3, Math.atan2(d.ox, d.oz)); }
+await s.put(-51.5, -2226.8, 0); for (let i = 0; i < 600 && !(G.street?.walkers?.doors.length > 3); i++) { s.frame(); await pause(5); }
+{ // a shop, and an apartment house, whose door is no shop window
+  const home = G.street.walkers.doors.filter((q) => q.out > 0.93 && q.out <= 1); t.ok(G.street.walkers.doors.some((q) => q.out < 0.93) && home.every((q) => !G.street.walkers.shop(q.x, q.z, 0.05)), `shops are told from apartment houses (${home.length} of those here)`);
+  const d = G.street.walkers.doors.filter((q) => q.out < 0.93).find((q) => { const x = q.x + q.ox * 1.4, z = q.z + q.oz * 1.4, y = W.surface(x, z).y, r = W.collision.resolve(x, z, y, y + 1.7, 0.4, 0.35); return Math.hypot(r.x - x, r.z - z) < 0.01; }); await stay('shop', d.x + d.ox * 1.3, d.z + d.oz * 1.3, Math.atan2(d.ox, d.oz)); }
 { const S = G.trains.stations.find((q) => q.plan.id === 'belmont'), p = S.plan.plats[0]; await s.put(S.plan.x, S.plan.z, 0); // not where a flight of stairs comes up
   for (let u = (p.from + p.to) / 2; u < p.to; u += 2) { const [a, b] = S.span(p, u), m = (a + b) / 2, [x, z] = S.world(u, m), y = S.height(p, u, m); if (Math.abs(W.floor(x, z, y + 0.4).y - y) < 0.05) { await stay('platform', x, z, S.yaw(0, 1), { y: y + 0.05 }); break; } } }
 set({ rain: 0.7, cloud: 1 }); await stay('rain', -150, -3300, 0);

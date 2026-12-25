@@ -53,7 +53,7 @@ export class Pastime {
 
   /** One of what this place has, twice out of three, else one of what everybody does anywhere, as `from` says. Nothing at all rather than the same again. */
   private pick(from: string[]): string {
-    const free = (l: readonly string[]) => l.filter((n) => !this.soon(KIND[n] ?? n)), one = (l: string[]) => l[Math.floor(l.length * Math.random())];
+    const hips = this.g.avatar.mover['stance'] === 'idle_hips', free = (l: readonly string[]) => l.filter((n) => !this.soon(KIND[n] ?? n) && !(hips && n === 'scratch') /* from the hip to the head that recording throws the arm round the far side */), one = (l: string[]) => l[Math.floor(l.length * Math.random())];
     const own = this.here.map((p) => free(PLACES[p])).filter((l) => l.length), first = this.here[0] === 'run';
     const n = own.length && (first || Math.random() < 0.67) ? one(own[first ? 0 : Math.floor(own.length * Math.random())]) : one(free(from)) ?? one(own.flat());
     if (!n) return '';
