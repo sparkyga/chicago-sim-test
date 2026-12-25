@@ -242,8 +242,14 @@ export class Land {
     for (const [u, v] of [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]]) for (const w of L.near(x + u, z + v)) {
       if (w.r < 0.015 || found.has(w)) continue; const ex = w.b[0] - w.a[0], ez = w.b[2] - w.a[2], t = Math.max(0, Math.min(1, ((x - w.a[0]) * ex + (z - w.a[2]) * ez) / (ex * ex + ez * ez || 1))); if (Math.hypot(w.a[0] + ex * t - x, w.a[2] + ez * t - z) < r) found.add(w);
     }
-    const l = [...found], out: Spot[][] = [];
-    while (l.length && out.length < 3) { const [w] = l.splice(Math.floor(rnd() * l.length), 1), { a, b } = w, n = Math.ceil(Math.hypot(b[0] - a[0], b[2] - a[2]) / 0.5), yaw = Math.atan2(-(b[2] - a[2]), b[0] - a[0]); if (n > 7) out.push(Array.from({ length: n + 1 }, (_, i) => { const t = i / n; return { x: a[0] + (b[0] - a[0]) * t, y: a[1] + (b[1] - a[1]) * t - 4 * w.sag * t * (1 - t) + w.r, z: a[2] + (b[2] - a[2]) * t, yaw }; })); }
+    const l = [...found], out: Spot[][] = [], { x0, z0, chunk: S } = this.g.world.man;
+    while (l.length && out.length < 3) { const [w] = l.splice(Math.floor(rnd() * l.length), 1), { a, b } = w, n = Math.ceil(Math.hypot(b[0] - a[0], b[2] - a[2]) / 0.5), yaw = Math.atan2(-(b[2] - a[2]), b[0] - a[0]); if (n < 8) continue;
+      // It is drawn in a few straight pieces, each chunk for itself, and feet belong on those.
+      const cut = [0, 1], long = n * 0.5, knots: number[] = []; for (const [p, q, o] of [[a[0], b[0], x0], [a[2], b[2], z0]]) for (let e = Math.ceil((Math.min(p, q) - o) / S) * S + o; e < Math.max(p, q); e += S) cut.push((e - p) / (q - p)); cut.sort((p, q) => p - q);
+      for (let i = 1; i < cut.length; i++) { const m = (cut[i] - cut[i - 1]) * long > 24 ? 4 : 2; for (let k = 0; k < m; k++) knots.push(cut[i - 1] + ((cut[i] - cut[i - 1]) * k) / m); } knots.push(1);
+      const low = (t: number) => 4 * w.sag * t * (1 - t), hang = (t: number) => { let i = 1; while (i < knots.length - 1 && knots[i] < t) i++; const p = knots[i - 1], q = knots[i], k = (t - p) / (q - p || 1); return low(p) + (low(q) - low(p)) * k; };
+      out.push(Array.from({ length: n + 1 }, (_, i) => { const t = i / n; return { x: a[0] + (b[0] - a[0]) * t, y: a[1] + (b[1] - a[1]) * t - hang(t) + w.r, z: a[2] + (b[2] - a[2]) * t, yaw }; }));
+    }
     return out;
   }
   /** Up to n places in a row on one wire, not all of them side by side, facing one way or the other. */
