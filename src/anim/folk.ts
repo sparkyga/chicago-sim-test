@@ -13,7 +13,7 @@ export const CODE = { SKIN: 200, TOP: 201, LOW: 202, HAIR: 203, ACC: 204, FORE: 
 const W = 0xffffff, SHOE = 0x2a2a2c, { sin, cos, PI, min, max } = Math, TAU = PI * 2;
 const { SKIN, TOP, LOW, HAIR, ACC, FORE, SHIN } = CODE;
 /** Places in WEAR, counted from 1. */
-const ON = { cap: 1, longHair: 2, backpack: 3, coat: 4, beanie: 5, apron: 6, tray: 7, bag: 8, skirt: 9, vest: 10, bun: 14, beard: 15 };
+export const ON = { cap: 1, longHair: 2, backpack: 3, coat: 4, beanie: 5, apron: 6, tray: 7, bag: 8, skirt: 9, vest: 10, bun: 14, beard: 15, scarf: 22 };
 
 const tee: Cloth = { puff: 1, sleeve: [0.06, 0.062, 0], long: false };
 const headAt = (p: V3): V3 => [p[0] + BIND[J.head][0], p[1] + BIND[J.head][1], p[2]];
@@ -100,6 +100,12 @@ function options(S: Skin, F: Field, T: Weigh, near: boolean) {
   on(ON.bun, 'head', (D) => D.ball(-0.125, 0.165, 0, 0.052, 0.05, 0.052, near ? 6 : 4, W, HAIR), w, at);
   if (near) on(ON.beard, 'head', (D) => D.ball(0.024, 0.0, 0, 0.099, 0.052, 0.083, 8, W, HAIR), w, at);
   on(ON.beanie, 'head', (D) => { D.ball(-0.008, 0.125, 0, 0.134, 0.16, 0.124, n, W, ACC, 0.08, 1); if (near) D.ball(-0.008, 0.292, 0, 0.034, 0.034, 0.034, 4, W, ACC); }, w, at);
+  // A scarf: twice round the neck, one end in front.
+  if (near) on(ON.scarf, 'torso', (D) => {
+    const c = 8, R: [number, number, number, number][] = [[0.585, 0.071, 0.068, 0.012], [0.548, 0.096, 0.094, 0.008], [0.5, 0.1, 0.108, 0.006], [0.468, 0.082, 0.1, 0.002]], p = (r: number, i: number): V3 => { const [y, a, b, x] = R[r], t = (i / c) * TAU; return [x + a * cos(t), HIPS + y + 0.012 * sin(t + r), b * sin(t)]; };
+    for (let r = 1; r < R.length; r++) for (let i = 0; i < c; i++) D.quad(p(r, i + 1), p(r, i), p(r - 1, i), p(r - 1, i + 1), W, ACC);
+    D.at(0, HIPS, 0); D.box(0.128, 0.24, 0.045, 0.022, 0.25, 0.075, W, ACC, 't');
+  }, ([, y]) => [J.neck, 0.55 * soft(HIPS + 0.44, HIPS + 0.55, y)]);
   on(ON.backpack, 'torso', (D) => { D.at(0, HIPS, 0); D.box(-0.185, 0.29, 0, 0.14, 0.4, 0.27, W, ACC, near ? 'f' : 'fb'); if (near) for (const s of [1, -1]) for (const [a, b] of [[0.16, 0.3], [0.3, 0.42]]) { const p = (y: number, d: number) => surface(F, y, s * (0.72 - 0.1 * y) + d, 0.008); D.quad(p(a, s * 0.14), p(a, -s * 0.14), p(b, -s * 0.14), p(b, s * 0.14), W, ACC, true); } }, stiff(J.chest));
   // A coat to the knees, a skirt: cloth that hangs from the waist.
   const hang = (R: [number, number, number][], code: number, loose: number) => S.piece('torso', W, code, () => { const c = near ? 12 : 4; S.bands(R.map(([y, a, b]) => S.ring(around(c, [-0.002, HIPS + y, 0], [1, 0, 0], [0, 0, 1], b, a, near ? 0 : PI / 4), (p) => (p[1] > HIPS + 0.005 ? T(p) : flap(p, loose * soft(0.02, -0.12, p[1] - HIPS)))))); });
