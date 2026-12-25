@@ -27,6 +27,7 @@
 | courtyards 1 | 6e0af7f2 | 158 courts of 146 houses open to the street with walks, gardens and gates, blocks of flats by the shares of 69 pages, 31 four-plus-ones | 13 courts across the edge of a block have hardly any garden; shares of walls, urns and tiles guessed; `walk`: three fronts on Southport at z -3035, older |
 | animals 2, winter 3 and 4, sports 2 | 5b335ad7, 7a31e805, 25ec9d97 | birds on wires; bulbs on the bark, none on phones; lower steps at the YMCA on Marshfield where people walked in the air; a regular no longer throws from half way | |
 | alleys | a165ba67 | 6,567 poles along 235 km of alleys with wires, transformers, lights, drains, hoops, no parking; new suite `alleys` | triangles +1.3 %, phone +0.7 %; part of the wires is not drawn, a matter of rounding; poles by rule, not by survey |
+| animals 3, done | 2a2f7c71 | dogs keep out of the banks of snow, their people stop when a dog is caught | `dogs` is red about once in ten runs, by a hair (20 cm asked between dog and person) |
 
 ## Usage
 
@@ -34,6 +35,7 @@
 | --- | --- |
 | 14:50 | 0.21 |
 | 16:22 | 0.24 |
+| 17:06 | 0.25 |
 
 ## Tests on the way
 
