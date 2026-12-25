@@ -7,7 +7,7 @@ Branch `claude/v2-morning-stoops`. Files: `houseTrim.ts`, `STOOP` and `stoop` in
 - **How high.** The rules take the heights from 1,500 pages whose photos show them, by kind and time. Mean with a front yard: old brick 1.07 m, brick of 1903 to 1934 1.05, greystone 1.18, wood 1.09, brick after 1980 1.01; the range is 0.15 to 1.8 m. Only pages of parts without photos of listings or of the assessor were counted; with all 4,262 the means differ by 0.1 m at most. The 1.3 to 1.9 m named for West Town hold for about a third of the houses there and elsewhere, not for most. The record of the county (`records`) shifts the lot: a house with a flat in its cellar gets a height from the upper half, one without a cellar from the lower part.
 - **Room for them.** Steps get steeper and the landing shorter as the yard gets smaller, down to risers of 21.5 cm, treads of 23 cm and a landing of 55 cm. The last step may lie at the edge of the sidewalk, none lies on it. 1.5 m of yard carry 1.05 m of stairs, 2 m carry 1.5 m.
 - **A flight along the wall** with a landing before the door, for yards of 1.1 to 1.7 m, where the front has the length for it: 288 houses.
-- **Steps inside the house** where there is no room at all: the opening of the door goes down to the ground, the steps lie within. 4,044 houses. The shader draws them, nobody can walk in.
+- **Steps inside the house** where there is no room at all: the opening of the door goes down to the ground, the steps lie within. 4,042 houses. The shader draws them, nobody can walk in.
 - **Beside the steps:** walls of stone or brick with a block at the foot (greystones 50 %, brick before 1903 20 %, to 1934 30 %), else iron, or wood with wooden stairs.
 - **Two doors side by side** (`records`) have steps, landing and roof as wide as both.
 - **Garden floor:** windows from 1.05 m on, where the record has a flat there or by the share of the pages. A door of the flat below under some landings from 1.55 m on.
@@ -34,8 +34,8 @@ Branch `claude/v2-morning-stoops`. Files: `houseTrim.ts`, `STOOP` and `stoop` in
 
 ## Checks
 
-On the state merged with `records`, `racine`, `moves` and `western`: `tsc` clean, `book` 5/5, `stoops` 5/5, `walk` 9/9, `fronts` 9/9, `yards` 7/7, `visit` 12/12, `papers` 33/33, `free` 12/12, `shaders` 3/3. Before that merge `steps` 119/119 and `free` on four seeds.
-- `houses` 3/4: 24,320 stoops keep off sidewalks but for 2 spots at the north edge. Red is the list of walls with something made by hand on them (`hung.ts`): seven are missing, three of them from the new pages of `racine`, one of `western`, three beside the fence at the edge of the map, which moves with the stoops. `HUNG=1` writes them.
+On commit a5d2f6f3, merged with everything up to `faults` and the second hand-in of `racine`: `tsc` clean, `book` 5/5, `stoops` 5/5, `steps` 119/119, `walk` 9/9, `fronts` 9/9, `yards` 7/7, `visit` 12/12, `papers` 33/33, `free` 12/12. `shaders` 3/3 one merge earlier.
+- `houses` 3/4: 24,322 stoops keep off sidewalks but for 2 spots at the north edge. Red is the list of walls with something made by hand on them (`hung.ts`): twelve are missing, eight of them from the new pages of `racine`, one of `western`, three beside the fence at the edge of the map, which moves with the stoops. `HUNG=1` writes them.
 - `passersby` is red now and then on the common branch as well (1 of 4 runs there, 2 of 3 here, each time another person).
 - Mended on the way: a door of the paper round that moved 1.8 m with `records` (`papers`), and the four visitors at Addison Street, who came back if one jumped away in the very moment they were counted (`walk`).
 Ten streets: 1,263 k triangles on average against 1,258 k, at most +1.5 % in a view; as a phone 785 k against 784 k. Draw calls at most two more.
@@ -49,7 +49,7 @@ Ten streets: 1,263 k triangles on average against 1,258 k, at most +1.5 % in a v
 ## Weak
 
 - The shares of the back porches, see above. Behind the open ones there is no back door, only the windows of the wall.
-- Houses with the steps inside stand in whole rows on some streets where the map has the sidewalk right at the wall. On a street picture of one of them (Halsted Street, 2022) there is a fenced strip of about a meter before the wall, so the map has the sidewalk too wide there.
+- Steps inside are more often a gap in the map than a fact: 2,281 of these 4,042 houses have the sidewalk of the map within a meter of the wall, 1,014 stand at the edge of a tile, where nothing is known of the ground beyond. On a street picture of one of the first (Halsted Street, 2022) there is a fenced strip of about a meter. 2,107 stand alone in their row, 1,517 in twos and threes, 418 in rows of four and more.
 - The solid base under a flight along the wall looks heavy; many real ones are open iron.
 - 126 flights on slopes have risers over 25 cm.
 
