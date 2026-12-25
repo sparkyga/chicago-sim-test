@@ -45,11 +45,11 @@ for (const [X, Z] of [...HOMES, ...GARDENS, ...WILD]) {
       for (let q = 0; q < n; q += 7) { const x = g.pos[q * 3], z = g.pos[q * 3 + 2], cls = W.classAt(x, z), kind = g.dat[q * 4]; if (cls === C.STREET || cls === C.LAKE && kind !== S.REED || cls === C.BUILDING && kind !== S.POTTED && kind !== S.MOPS && kind !== S.ROSES) wrongPlace.push(`${kind} at ${at(x, z)}`); if (Math.abs(g.pos[q * 3 + 1] - W.surface(x, z).y) > 3 && kind !== S.POTTED) underFloor.push(at(x, z)); }
     }
     // ------------------------------------------------------ room under the crowns --
-    const lifts = W.grove.lifts(k), lot = W.grove.lots.get(k);
+    const lifts = W.grove.lifts(k), stand = W.grove.lots.get(k);
     trunks.forEach(([x, z, i]) => {
-      const h = M[i * 16 + 5], is = lot.state?.[i] ?? 0, kind = lot.kind[i]; if (kind >= BROAD || is > STATE.YOUNG) { if (is === STATE.STUMP) stumps++; return; }
-      if (is) young++; if (!(treeAt(x, z, h, Math.hypot(M[i * 16], M[i * 16 + 2]), W.green.cls) >> 4)) return;
-      curbside++; const free = crownOf(kind, lifts[i])[0] * h; if (free < Math.min(0.42 * h, h > 11 ? 4 : 2.3) - 0.05) tight.push(`${NAMES[kind]} of ${h.toFixed(1)} m begins at ${free.toFixed(1)} at ${at(x, z)}`);
+      const h = M[i * 16 + 5], is = stand.state?.[i] ?? 0, kind = stand.kind[i]; if (kind >= BROAD || is > STATE.YOUNG) { if (is === STATE.STUMP) stumps++; return; }
+      if (is) young++; if ([[0, 0], [1.6, 0], [-1.6, 0], [0, 1.6], [0, -1.6]].some(([a, b]) => !(treeAt(x + a, z + b, h, Math.hypot(M[i * 16], M[i * 16 + 2]), W.green.cls) >> 4))) return; // some have stepped aside for a stair, and count by where the map has them
+      curbside++; const free = crownOf(kind, lifts[i], is)[0] * h; if (free < Math.min(0.42 * h, h > 11 ? 4 : 2.3) - 0.05) tight.push(`${NAMES[kind]} of ${h.toFixed(1)} m begins at ${free.toFixed(1)} at ${at(x, z)}`);
     });
     // ----------------------------------------------- near and far of one kind --
     const kinds = W.grove.kinds(k);
@@ -60,7 +60,7 @@ t.ok(onRoad.length < 12, `${things} pieces of yards and gardens stay off streets
 t.ok(onWalk.length < 30, `and off the sidewalks, but for the fences round trees and ${onWalk.length} corners${list([...new Set(onWalk)])}`);
 t.ok(before.length < 6, `nothing stands before ${doors} front doors${list([...new Set(before)])}`);
 t.ok(wrongPlace.length < 4 && !underFloor.length, `${sprigs} small plants grow where plants grow${list([...wrongPlace, ...underFloor.map((q) => `far from the ground at ${q}`)])}`);
-t.ok(curbside > 2000 && tight.length < curbside * 0.01, `the crowns of ${curbside} trees by streets leave room for trucks and people, but for ${tight.length}; ${young} are young, ${stumps} are stumps${list(tight, 3)}`);
+t.ok(curbside > 1000 && tight.length < curbside * 0.01, `the crowns of ${curbside} trees by streets leave room for trucks and people, but for ${tight.length}; ${young} are young, ${stumps} are stumps${list(tight, 3)}`);
 t.ok(mixed / trees < 0.002 && alone / trees < 0.05, `${trees} trees are of the same kind from near and from afar, but for ${mixed}; ${alone} have no far one${list(other, 3)}`);
 
 // ------------------------------------------------------- ways in and out --

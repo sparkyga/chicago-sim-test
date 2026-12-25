@@ -69,7 +69,7 @@ export function trimmed(k: number, h: number, place: number, state = 0): number 
   return want <= low ? 0 : Math.min(0.48, (want - low) / ((1 - low) * Math.min(1, low / KNEE)));
 }
 /** Lowest and highest leaf of a tree above its foot, as shares of its height. */
-export const crownOf = (k: number, t: number): [number, number] => (k < BROAD ? [raise(LOWEST[k], t), 1] : [k === T.SPRUCE ? 0.08 : 0.3, 1]);
+export const crownOf = (k: number, t: number, state = 0): [number, number] => (k < BROAD ? [raise(state ? 0.405 : LOWEST[k], t), 1] : [k === T.SPRUCE ? 0.08 : 0.3, 1]);
 /** What a tree on a shopping street measures: up to a seventh lower than in the survey, and narrower. */
 export const kept = (h: number, r: number): [number, number] => [h > 8 ? h - Math.min(0.14 * h, 0.4 * (h - 8)) : h, r > 1.4 ? r - Math.min(0.2 * r, 0.6 * (r - 1.4)) : r];
 
