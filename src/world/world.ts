@@ -172,7 +172,7 @@ export class World {
     U.uAux.value = t;
     this.outer = { cls: ov.a.outer as Uint8Array, n: ov.m.on, res: ov.m.ores, half: ov.m.ohalf };
     this.farGround(ov.a.outer as Uint8Array, ov.m);
-    void loadPack(`${this.base}/alleys.bin`).then((p) => { this.lines = new Lines(p); this.lamps(this.lines.heads().map((h) => [h[0], h[2]] as const), 0.55); }, (e) => console.warn(e));
+    void loadPack(`${this.base}/alleys.bin`).then((p) => { this.lines = new Lines(p); this.lamps(this.lines.heads().map((h) => [h[0], h[2]] as const), 0.8); }, (e) => console.warn(e));
     await Promise.all([this.loadFar(from), this.loadFarDecks().catch((e) => console.error('far decks:', e))]);
   }
 

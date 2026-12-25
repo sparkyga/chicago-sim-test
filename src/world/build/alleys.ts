@@ -36,14 +36,14 @@ export function polesOf(p: Pack, x0: number, z0: number, size: number, margin = 
 
 const rnd = (n: number) => { let t = Math.imul(n + 0x9e3779b9, 0x85ebca6b); t = Math.imul(t ^ (t >>> 13), 0xc2b2ae35); return ((t ^ (t >>> 16)) >>> 0) / 4294967296; };
 /** How high a pole stands out of the ground. */
-export const tall = (id: number) => 10.5 + Math.round(rnd(id) * 6) * 0.2;
+export const tall = (id: number) => 10.8 + Math.round(rnd(id) * 6) * 0.2;
 /** Where the high wires sit: along the arm, and over the top of the pole. */
 const pins = (f: number): [number, number][] => (f & HAS.BARE ? [[0, 0.22]] : f & HAS.WIDE ? [[-1.1, -0.12], [0.55, -0.12], [1.15, -0.12]] : [[0.02, 0.22], [1.05, -0.12], [1.85, -0.12]]);
 const spot = (P: Poles, i: number, out: number, y: number): V3 => [P.x[i] + Math.cos(P.a[i]) * out, P.y[i] + y, P.z[i] - Math.sin(P.a[i]) * out];
 
 /** Everything that hangs between two poles: thin high wires, a thicker one below for the houses, and the black cables of telephone and television. */
 export function span(P: Poles, i: number, j: number): Wire[] {
-  const out: Wire[] = [], hi = tall(P.id[i]), hj = tall(P.id[j]), A = pins(P.f[i]), B = pins(P.f[j]), l = Math.hypot(P.x[j] - P.x[i], P.z[j] - P.z[i]), sag = (l / 34) ** 2;
+  const out: Wire[] = [], hi = tall(P.id[i]), hj = tall(P.id[j]), A = pins(P.f[i]), B = pins(P.f[j]), l = Math.hypot(P.x[j] - P.x[i], P.z[j] - P.z[i]), sag = Math.min(1.25, (l / 34) ** 2); // a long one is pulled tighter
   const turn = Math.cos(P.a[i] - P.a[j]) < 0; // the row changes sides: nothing crosses over
   for (let k = 0; k < Math.max(A.length, B.length); k++) {
     const p = A[Math.min(k, A.length - 1)], n = turn ? B.length - 1 - k : k, q = B[Math.max(0, Math.min(n, B.length - 1))];
@@ -51,8 +51,8 @@ export function span(P: Poles, i: number, j: number): Wire[] {
   }
   const w = rnd(P.id[i] * 3 + 1);
   out.push({ a: spot(P, i, 0.17, hi - 3.2), b: spot(P, j, 0.17, hj - 3.2), sag: 0.5 * sag, r: 0.017, c: 0x232527 });
-  out.push({ a: spot(P, i, 0.15, hi - 4.35), b: spot(P, j, 0.15, hj - 4.35), sag: (0.5 + 0.25 * w) * sag, r: 0.022, c: 0x1c1d1f });
-  if (w > 0.35) out.push({ a: spot(P, i, -0.15, hi - 4.7), b: spot(P, j, -0.15, hj - 4.7), sag: (0.6 + 0.3 * w) * sag, r: 0.014, c: 0x232527 });
+  out.push({ a: spot(P, i, 0.15, hi - 4.1), b: spot(P, j, 0.15, hj - 4.1), sag: (0.5 + 0.25 * w) * sag, r: 0.022, c: 0x1c1d1f });
+  if (w > 0.35) out.push({ a: spot(P, i, -0.15, hi - 4.35), b: spot(P, j, -0.15, hj - 4.35), sag: (0.6 + 0.3 * w) * sag, r: 0.014, c: 0x232527 });
   return out;
 }
 /** A point of a wire, `t` from 0 to 1. */
@@ -94,7 +94,7 @@ export function drawPole(S: Shape, f: number, id: number, L: Layers) {
   S.quad([-0.09, h, 0.06], [0.09, h, 0.06], [0.09, h, -0.06], [-0.09, h, -0.06], wood);
   for (const [x, y] of pins(f)) S.cyl(x, x > 0.1 || x < -0.1 ? 0.13 : 0, h + y - (y > 0 ? 0.24 : 0.17), h + y + 0.02, 0.05, 0.03, 3, 0x8f8a80, 0, false);
   // What holds the cables, and the pipe in which some of them come up out of the ground.
-  S.box(0.15, h - 3.2, 0, 0.1, 0.22, 0.12, 0x8b9090, 0, 'kbt'); S.box(0, h - 4.5, 0, 0.36, 0.1, 0.1, IRON, 0, 'fk');
+  S.box(0.15, h - 3.2, 0, 0.1, 0.22, 0.12, 0x8b9090, 0, 'kbt'); S.box(0, h - 4.2, 0, 0.36, 0.1, 0.1, IRON, 0, 'fk');
   if (rnd(id * 11) < 0.3) S.box(-0.02, 2.3, 0.19, 0.09, 4.6, 0.07, 0x9aa09f, 0, 'bl');
   if (f & HAS.CAN) {
     S.idx = L.main; S.cyl(0.47, 0, h - 2.55, h - 1.65, 0.25, 0.25, 7, tin, 0, false); S.idx = L.near; S.cyl(0.47, 0, h - 1.65, h - 1.6, 0.27, 0.2, 7, tin);
@@ -110,7 +110,7 @@ export function drawPole(S: Shape, f: number, id: number, L: Layers) {
   }
   S.idx = L.near;
   if (f & HAS.DRAIN) {
-    const y = 0.015, s = 0.3, x = 2.05; S.quad([x - s, y, s], [x + s, y, s], [x + s, y, -s], [x - s, y, -s], 0x5f6263);
+    const y = 0.035, s = 0.3, x = 2.05; S.quad([x - s, y, s], [x + s, y, s], [x + s, y, -s], [x - s, y, -s], 0x5f6263);
     for (let k = -2; k < 3; k++) S.quad([x - s * 0.8, y + 0.006, k * 0.1 + 0.03], [x + s * 0.8, y + 0.006, k * 0.1 + 0.03], [x + s * 0.8, y + 0.006, k * 0.1 - 0.03], [x - s * 0.8, y + 0.006, k * 0.1 - 0.03], 0x17191a);
   }
   S.idx = L.main;
@@ -209,12 +209,12 @@ export function hangWires(a: Pack['a'], size: number, S: Shape, H: HeightGrid, L
     });
   }
   S.idx = L.main; if (!a.bstyle) return; S.idx = L.near;
-  const { bstyle, bflag, bp0, pr0, rv0, vxy, pz1, bgmed, bseed } = a, c = size / 2, busy = new Uint8Array(P.n), rings: { r: Float64Array; box: number[]; top: number }[] = [];
+  const { bstyle, bflag, bp0, pr0, rv0, vxy, pz1, bgmed, bseed } = a, c = size / 2, busy = new Uint8Array(P.n), cls = a.cls as Uint8Array | undefined, rings: { r: Float64Array; box: number[]; top: number }[] = [];
   const ring = (b: number) => (rings[b] ??= (() => { const s = rv0[pr0[bp0[b]]], e = rv0[pr0[bp0[b]] + 1], r = Float64Array.from({ length: (e - s) * 2 }, (_, i) => c + vxy[s * 2 + i] * 0.01); let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9; for (let i = 0; i < r.length; i += 2) { x0 = Math.min(x0, r[i]); x1 = Math.max(x1, r[i]); z0 = Math.min(z0, r[i + 1]); z1 = Math.max(z1, r[i + 1]); } return { r, box: [x0, z0, x1, z1], top: pz1[bp0[b]] * 0.01 }; })());
   const within = (r: Float64Array, x: number, z: number) => { let o = false; for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) if (r[i + 1] > z !== r[j + 1] > z && x < ((r[j] - r[i]) * (z - r[i + 1])) / (r[j + 1] - r[i + 1]) + r[i]) o = !o; return o; };
   for (let b = 0; b < bstyle.length; b++) {
     if (!FED.has(bstyle[b]) || bflag[b] & 4) continue;
-    const R = ring(b), g = bgmed[b] * 0.01, high = Math.min(R.top - g - 0.45, 5.6 + (bseed[b] % 8) * 0.12); if (high < 3.2) continue;
+    const R = ring(b), g = bgmed[b] * 0.01, high = Math.min(R.top - g - 0.45, 5.6 + (bseed[b] % 8) * 0.12); if (high < 3.4) continue;
     // The pole that is nearest to one of its walls, and where on that wall.
     let best = 30, who = -1, wx = 0, wz = 0;
     for (let i = 0; i < P.n; i++) {
@@ -227,8 +227,9 @@ export function hangWires(a: Pack['a'], size: number, S: Shape, H: HeightGrid, L
     }
     if (who < 0 || best < 2.5) continue;
     const w: Wire = { a: spot(P, who, 0.1, tall(P.id[who]) - 3.35), b: [wx, H.at(wx, wz) + high, wz], sag: 0.35 * (best / 20) ** 2 + 0.12, r: 0.011, c: 0x26282a };
-    // Not through the house of somebody else.
+    // Not through the house of somebody else, not over a street, and no lower over an alley than a truck needs.
     let free = true;
+    for (let t = 1; t <= 16 && free; t++) { const p = along(w, t / 16), k = p[0] < 0 || p[2] < 0 || p[0] >= size || p[2] >= size ? 0 : cls ? cls[Math.floor(p[2] * 2) * 512 + Math.floor(p[0] * 2)] : 0; if (k === C.STREET || k === C.ALLEY && p[1] - H.at(p[0], p[2]) < 4.3) free = false; }
     for (let k = 0; k < bstyle.length && free; k++) { if (k === b || bflag[k] & 4 && !pz1[bp0[k]]) continue; const Q = ring(k); if (Q.top < Math.min(w.b[1], w.a[1]) - 0.6 || Math.max(w.a[0], w.b[0]) < Q.box[0] || Math.min(w.a[0], w.b[0]) > Q.box[2] || Math.max(w.a[2], w.b[2]) < Q.box[1] || Math.min(w.a[2], w.b[2]) > Q.box[3]) continue; for (let t = 1; t < 16 && free; t++) { const p = along(w, t / 16); if (p[1] < Q.top + 0.2 && within(Q.r, p[0], p[2])) free = false; } }
     if (!free) continue;
     busy[who]++; draw(S, w, best > 14 ? 3 : 2);

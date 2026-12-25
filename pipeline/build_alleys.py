@@ -96,7 +96,6 @@ ring_tree, door_tree = shapely.STRtree(rings), shapely.STRtree(doors)
 thing_tree = shapely.STRtree([shapely.Point(x, y) for x, y, _r in things])
 by_hand = json.loads((Path(__file__).parent / "hands.json").read_text())
 spots = shapely.STRtree([shapely.Point(float(p.split(",")[0]), -float(p.split(",")[1])) for p in by_hand.pop("spots", "").split()])
-kept = shapely.STRtree([shapely.Polygon([(float(v.split(",")[0]), -float(v.split(",")[1])) for v in r.split()]).buffer(0.4) for r in by_hand.pop("rings", [])] or [shapely.Point(1e6, 1e6)])  # where hand-built places clear the street furniture away
 hands = np.zeros((NZ * S, NX * S), bool)
 for z, row in by_hand.items():
     for r in row.split():
@@ -104,7 +103,7 @@ for z, row in by_hand.items():
         x = int(x) - int(X0)
         hands[int(z) - int(Z0), max(0, x):x + int(n) + 1] = True
 bad_file = Path(__file__).parent / "alleys.json"
-bad = shapely.STRtree([shapely.Point(x, -z) for x, z in json.loads(bad_file.read_text())] if bad_file.exists() else [shapely.Point(1e6, 1e6)])  # where the finished game has something in the way (tests/tools/alleys.mjs)
+bad = shapely.STRtree([shapely.Point(x, -z).buffer(r) for x, z, r in json.loads(bad_file.read_text())] if bad_file.exists() else [shapely.Point(1e6, 1e6)])  # where the finished game has something in the way (tests/tools/poles.mjs), and how far round it
 
 
 def cell(p):
@@ -217,11 +216,15 @@ for number, L in enumerate(lines):
         push = np.zeros(len(p))
         push[near_i[0]] = 0.36 - near_d  # a hand's breadth off every wall
         p = p - n * push[:, None]
+        near_i, near_d = ring_tree.query_nearest(shapely.points(p), max_distance=0.36, return_distance=True, all_matches=False)
+        push = np.zeros(len(p))
+        push[near_i[0]] = 0.36 - near_d  # a hand's breadth off every wall
+        p = p - n * push[:, None]
         pts = shapely.points(p)
         beyond, behind = cls[cell(q + n * (edge + 0.5)[:, None])], cls[cell(q + n * (edge + 1.4)[:, None])]
         ok = base & (edge > 1.55) & (edge < 4.3) & (cls[cell(q)] == K.ALLEY) & OPEN[beyond] & OPEN[behind] & ~house[cell(p)] & ~house[cell(p + n * -0.25)] & ~hands[tuple(v // 2 for v in cell(p))]
         w = np.flatnonzero(ok)
-        for tree, d in ((ring_tree, 0.31), (door_tree, 0.45), (walk_tree, 1.6), (thing_tree, 0.9), (spots, 4.0), (kept, 0.3), (bad, 1.4), (road_tree, 7.5), (main_tree, 14.0)):
+        for tree, d in ((ring_tree, 0.31), (door_tree, 0.45), (walk_tree, 1.6), (thing_tree, 0.9), (spots, 4.0), (bad, 0.01), (road_tree, 7.5), (main_tree, 14.0)):
             if len(w):
                 ok[w] &= far(tree, pts[w], d)
                 w = np.flatnonzero(ok)
@@ -303,7 +306,7 @@ for i, L in enumerate(lines):
             b = other[d.argmin()]
             g = shapely.LineString([xy[a], xy[b]])
             over = ring_tree.query(g, predicate="intersects")
-            if g.length > 48 or np.hypot(*(xy[a] - E)) > 40 or len(over) and tops[over].max() > 6.5 or len(rail_tree.query(g, predicate="dwithin", distance=5)) or len(kept.query(g, predicate="intersects")):
+            if g.length > 48 or np.hypot(*(xy[a] - E)) > 40 or len(over) and tops[over].max() > 6.5 or len(rail_tree.query(g, predicate="dwithin", distance=5)):
                 continue
             links.append((int(a), int(b)))
             break

@@ -8,7 +8,7 @@ for (let i = 0; i < 200 && !W.lines; i++) await pause(25);
 const P = W.lines.all, by = new Map(); for (let i = 0; i < P.n; i++) if (!fine.has(`${P.x[i]},${P.z[i]}`)) { const k = `${Math.floor((P.x[i] - x0) / chunk)}:${Math.floor((P.z[i] - z0) / chunk)}`; if (!by.has(k)) by.set(k, []); by.get(k).push(i); }
 for (const q of G.sites.list) if (q.r !== 'chunk' && q.r < 330) q.r = 330;
 const T = W.man.chunks.filter(([i, j]) => by.has(`${i}:${j}`)).sort((p, q) => p[0] - q[0] || (p[0] % 2 ? q[1] - p[1] : p[1] - q[1])), mine = T.slice(Math.round((part * T.length) / parts), Math.round(((+part + 1) * T.length) / parts));
-const say = (i, what, x = P.x[i], z = P.z[i]) => { bad.push([Math.round(x * 10) / 10, Math.round(z * 10) / 10]); why[what] = (why[what] ?? 0) + 1; if (process.env.SAY) console.log(what, x.toFixed(1), z.toFixed(1)); };
+const say = (i, what, x = P.x[i], z = P.z[i]) => { bad.push([Math.round(x * 10) / 10, Math.round(z * 10) / 10, what === 'cleared away' || what === 'under something' ? 9 : 1.4]); why[what] = (why[what] ?? 0) + 1; if (process.env.SAY) console.log(what, x.toFixed(1), z.toFixed(1)); };
 let n = 0;
 for (const [i, j] of mine) {
   const x = x0 + (i + 0.5) * chunk, z = z0 + (j + 0.5) * chunk, t0 = Date.now();
@@ -25,7 +25,8 @@ for (const [i, j] of mine) {
     K.remove({ prisms: cars, segs: [], posts: [] });
     const r = K.resolve(px, pz, y + 0.3, y + 2.5, 0.24, 0.05), over = K.blocked(px, pz, y + 2.5, y + h);
     K.add({ prisms: cars, segs: [], posts: own });
-    if (Math.hypot(r.x - px, r.z - pz) > 0.03) { const p = K.posts.near(px, pz, 0.6, []).filter((v) => Math.hypot(v.x - px, v.z - pz) < v.r + 0.26 && Math.hypot(v.x - px, v.z - pz) > 0.03).length, w = K.near(px, pz, 0.3).length; say(o, p ? 'in a post or trunk' : w ? 'in a wall or step' : 'in a fence'); } else if (over) say(o, 'under something'); else if (Math.abs(W.surface(px, pz).y - y) > 0.45) say(o, 'not on the ground'); else good.push(`${px},${pz}`);
+    const shuts = own.some((p) => { p.soft = undefined; return K.closes(p); }); // then it would not be solid
+    if (Math.hypot(r.x - px, r.z - pz) > 0.03) { const p = K.posts.near(px, pz, 0.6, []).filter((v) => Math.hypot(v.x - px, v.z - pz) < v.r + 0.26 && Math.hypot(v.x - px, v.z - pz) > 0.03).length, w = K.near(px, pz, 0.3).length; say(o, p ? 'in a post or trunk' : w ? 'in a wall or step' : 'in a fence'); } else if (over) say(o, 'under something'); else if (shuts) say(o, 'closes a gap'); else if (Math.abs(W.surface(px, pz).y - y) > 0.45) say(o, 'not on the ground'); else good.push(`${px},${pz}`);
   }
 }
 writeFileSync(file, JSON.stringify({ bad, good })); console.log(`part ${part}: ${mine.length} tiles, ${n} poles, ${JSON.stringify(why)}`); process.exit(0);
