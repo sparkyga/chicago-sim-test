@@ -64,4 +64,4 @@ Still there, same name, nothing found that changes the outside:
 
 ## Tests
 
-`tsc` clean. `book` 5/5, `fronts` 9/9, `bigpark` 14/14, `parts` 43/43, `golf` 20/20, `visit` 12/12, `free` 12/12, `odds` 36/36, `seats` 5/5; the last four ran before the crosswalks, the greens and the Music Box row, which add nothing solid. `houses` 3/4: it names five spots of `ext:dv-*` and `ext:ra-*`, none of this work. Not run: suites with pictures, the rest of the headless set. The statue Tierra Nuestra has 16,600 triangles, between Franklin (20,200) and Sheridan (15,600).
+`tsc` clean. `near` 8/8 with `near.json` made again. `book` 8/8, `fronts` 9/9, `bigpark` 14/14, `parts` 43/43, `golf` 20/20, `visit` 12/12, `free` 12/12, `odds` 36/36, `seats` 5/5; the last four ran before the crosswalks, the greens and the Music Box row, which add nothing solid. `houses` 3/4: it names five spots of `ext:dv-*` and `ext:ra-*`, none of this work. Not run: suites with pictures, the rest of the headless set. The statue Tierra Nuestra has 16,600 triangles, between Franklin (20,200) and Sheridan (15,600).
