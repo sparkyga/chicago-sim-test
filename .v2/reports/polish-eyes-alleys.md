@@ -43,4 +43,4 @@ Hand-made: the back steps of the row houses in `northcenter-homes.ts` (`rear`) t
 - Two views seemed to be inside something (401,-1899; 1607,2134): the alley of the map runs through a tower there, which is not a fault of the game.
 
 ## Tests
-On the last state with the common branch up to fe6b4b9d: tsc, near 8/8 (`near.json` made again), alleys 13/13, shaders 3/3. One merge earlier (cca18428; since then one pole, three wires to low houses and near.json): free 12/12, yards 7/7, green 14/14, animals 28/28, data 17/17. On ab041230: aprons 4/4, visit 12/12, houses 4/4. Not run: joints since the porches changed, the full set, a phone.
+On the last state with the common branch up to fe6b4b9d: tsc, near 8/8 (`near.json` made again), alleys 13/13, shaders 3/3. One merge earlier (cca18428; since then one pole, three wires to low houses and near.json): free 12/12, yards 7/7, green 14/14, animals 28/28, data 17/17. On ab041230: aprons 4/4, visit 12/12, houses 4/4. On 5ef89d3d houses is 3/4: `hung.ts` (made 08:18) does not know the `lw-block` places that came in at 08:23. Not run: joints since the porches changed, the full set, a phone.
