@@ -37,7 +37,7 @@ Times are UTC on December 29. The conductor reads the usage meter every half hou
 - Nobody gets locked in, nothing stands in a door, on a walk or in a route.
 - **Map tiles** (`public/data/c`, `far`, `overview.bin`) are changed by a script in `pipeline/` that works on the finished tiles, gives the same when it is run again, and takes its list from a file. Commit script and list, never the tiles: they are binary, and three jobs change them. The conductor runs all scripts in the order `viaducts`, `walks`, `trees` and commits the tiles. The same for `fences.bin`, `street.bin`, `alleys.bin`, `houses.bin`, `ways.bin`, `ladders.bin`: say in your hand-in which have to be made again. What can be done by a rule in the worker, without new tiles, is done there.
 - Prove it with numbers: count the fault on the whole map before and after, with a script that stays in `tests/tools` and finishes in a minute or two, and show one sheet of twelve places before and after.
-- No word in files, commits or reports about who asked for what, or what came first and why. Before the first push: `git rev-list --count origin/main..HEAD` has to be small (under 150).
+- No word in files, commits or reports about who asked for what, or what came first and why. Before the first push: `git log --oneline origin/claude/happy-hawking-wbnfga..HEAD` shows nothing but your own commits.
 - Hand in: merge the common branch, tsc, the suites named or near, push, one message with the commit, numbers, what is weak. Report `.v2/reports/polish-<job>.md`, one sheet under 400 KB.
 
 ## Tools for looking
