@@ -3,9 +3,10 @@ import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { parsePack } from '../../src/world/format';
 import { cutCorners, dress, floors, lookOf, settle } from '../../src/world/build/look';
+import { eaveOf, roofParams } from '../../src/world/build/roofs';
 import { PARTS } from '../../src/world/book/shelf';
 import { HUNG } from '../../src/world/hung';
-import { inRing } from '../../src/world/collision';
+import { inRing, roofY } from '../../src/world/collision';
 import { KIND } from '../../src/world/book';
 
 const NAME = Object.fromEntries(Object.entries(KIND).map(([k, v]) => [v, k])), D = `${process.env.SIM_ROOT}/public/data`, pack = (f) => { const b = readFileSync(`${D}/${f}`), q = b[0] === 31 ? gunzipSync(b) : b; return parsePack(q.buffer.slice(q.byteOffset, q.byteOffset + q.byteLength)); };
@@ -23,8 +24,8 @@ export async function census() {
         if ((a.vf[k] & 3) === 2) { all += L; if (!best || L + (a.vf[k] & 4 ? 30 : 0) > best.w) best = { w: L + (a.vf[k] & 4 ? 30 : 0), L, x: cx + x + dx / 2, z: cz + z + dz / 2, nx: -dz / L, nz: dx / L }; }
       }
       for (let q = a.bp0[b]; q < a.bp0[b + 1]; q++) top = Math.max(top, a.pz1[q] - a.bgmed[b]);
-      const K = lookOf(a, b), H = top / 100, page = !!a.page?.[b];
-      out.push({ i, j, b, kind: NAME[a.bstyle[b]], K, year: K.year, era: K.era, area: Math.abs(area), H, fl: a.bfl[b], front: best, all, page, made: !!(a.bflag[b] & 16) || hung.some(([x, z]) => inRing(ring, x, z)), gone: !!(a.bflag[b] & 4), shop: !!(a.bflag[b] & 1), pitched: a.proof[a.bp0[b]] >= 0, n: floors(K, K.open, a.bfl[b], H, a.proof[a.bp0[b]] < 0).n, parts: a.bp0[b + 1] - a.bp0[b], at: [cx + ring[0] / 100, cz + ring[1] / 100] });
+      const K = lookOf(a, b), H = top / 100, roof = roofParams(a, a.bp0[b]), eave = roof ? eaveOf(a, a.bp0[b], roof) - a.bgmed[b] / 100 : H, page = !!a.page?.[b];
+      out.push({ i, j, b, kind: NAME[a.bstyle[b]], K, year: K.year, era: K.era, area: Math.abs(area), H, eave, blank: roof && best ? Math.min(...[-0.5, 0.5].map((t) => roofY(roof, best.x - cx + best.nz * t * (best.L - 0.6), best.z - cz - best.nx * t * (best.L - 0.6)))) - a.bgmed[b] / 100 - eave : 0, fl: a.bfl[b], front: best, all, page, made: !!(a.bflag[b] & 16) || hung.some(([x, z]) => inRing(ring, x, z)), gone: !!(a.bflag[b] & 4), shop: !!(a.bflag[b] & 1), pitched: a.proof[a.bp0[b]] >= 0, n: floors(K, K.open, a.bfl[b], H, a.proof[a.bp0[b]] < 0).n, parts: a.bp0[b + 1] - a.bp0[b], at: [cx + ring[0] / 100, cz + ring[1] / 100] });
     }
   });
   return out;

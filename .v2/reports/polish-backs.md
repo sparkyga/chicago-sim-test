@@ -14,7 +14,7 @@ Sheet: `polish-backs.jpg`, twelve places from the air, before and after, winter 
 
 ## Numbers
 
-`node tests/tools/backs.mjs` goes over the whole map in twenty seconds: 16,136 wooden stairs, 5,631 decks behind new flats, 2,504 steps behind cottages, 2,102 decks on roofs, 1,691 on garages, 888 stairs up to these. Floors that stand in a house or on pavement: 3.
+`node tests/tools/backs.mjs` goes over the whole map in twenty seconds: 16,137 wooden stairs, 5,670 decks behind new flats, 2,504 steps behind cottages, 2,146 decks on roofs, 1,691 on garages, 888 stairs up to these. Floors that stand in a house or on pavement: 3.
 
 Ten streets of `streets10.txt` against the common branch of 05:48: on average 1305 instead of 1294 thousand triangles (+0.9 %), the most +1.7 % (Ukrainian Village). With `--near 320`, as on a phone, 792 instead of 791 (+0.1 %), but +2.4 % in one street (Wellington, Lake View west). Railing bars, doors, braces, vents and furniture are only drawn close by.
 
@@ -35,4 +35,4 @@ The colours are measured. That a busy roof is a deck is a guess from the unrest 
 
 ## Tests
 
-tsc, near 8/8 and alleys 13/13 on the merged state. houses, free, yards, fronts, book and the count of `fences.mjs` are still running; an earlier state had houses red (11 porches in a house or on pavement, 4 are allowed), which is mended in the rule and counted anew above, but not yet confirmed by the suite. shaders 3/3 and data 17/17 on earlier states.
+On 37ac34f3: houses 4/4, free 12/12, yards 7/7, fronts 9/9, book 8/8, near 8/8, alleys 13/13. After the last merge: tsc, data 17/17, shaders 3/3, `backs.mjs`. `fences.mjs`, on 37ac34f3: 1 fence in a porch (62 in the report of the fences), 44 in walls (40), 16 in trunks (17), 7 on the walk (8). The suites of the first line were not run again after the last merge, which brought work on houses since 1950 into the same files. Not run: the full set. Looked at in winter at noon, at dusk, in snow and in summer, in a browser that draws in software, not on a phone.
