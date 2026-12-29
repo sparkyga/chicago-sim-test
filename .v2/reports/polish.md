@@ -102,6 +102,7 @@ On 8c46e096, after the last hand-ins, spread over the machines; `houses`, `apron
 | browser A, D | 41 of 41 green, `echo` at its repeat (a speed check) |
 | browser B, E | 40 of 40 green at the first try |
 | browser C, on 45b4116a | 21 of 21 green, 367 checks |
+| before the release, on dfebf743 | browser `load late places trains-clear start phone exteriors walk neighbors`, headless `saves oldsaves visit papers near book` green |
 | on ae7e66e8 | `houses aprons free visit green walk yards stoops gap` green |
 | on 8d2aa42c, after the southeast | `free visit green book city lanes memorials parks yards seams` green; `houses` 4/4 on 3a93ff2b |
 
@@ -118,6 +119,7 @@ On 8a854259, those of the version online (08c618d8) in brackets.
 
 - Places without a way out: the lead searched the whole map on 8c46e096, eight places; six have ladders now (`ladders.bin`, 1,560, in 5e5f1abc), one is closed, one is the roof beyond the border. The terrace of The Whitney, -1030,1896 and 1245,935 were tried one by one: a way out everywhere.
 - `free`, now and then, a gap between two roofs that catches somebody: 3436 and 3438 N Hamilton (-2677.25,-2705.85, seed 303763), -266.6,-3810.8 (seed 771, older than this round).
+- `free`, seed 104: gives up on a terrace at 2077,2009, 11.7 m up, on main too. The lead tried every spot within 16 m: one gets down by a ladder. The check searches less far than the search over the whole map.
 - `free`, seen once each and not repeated: a hover stuck at 610.3,-2498.8 (seed 222), a moped at 309.69,-1998.10 that does not move (seed 51234).
 - `bystanders`, by chance: people look elsewhere 1.2 to 2.5 % of the time in ten runs on fe6b4b9d (mean 1.8), 1.1 to 2.4 % in nine on fe95a354 (mean 1.5); single runs of 3.0 and 3.3 % on the way. "Nobody stops dead" red in 2 of 10, green when repeated. Red in the full set: run it again with other seeds first.
 - `street`, now and then: somebody 0.12 m in a post at -101.7,-2209.1.
