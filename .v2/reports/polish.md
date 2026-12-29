@@ -109,7 +109,7 @@ On 8c46e096, after the last hand-ins, spread over the machines; `houses`, `apron
 
 Online since 11:09 UTC as 7a18865c, outside `.v2` the same as dfebf743. On that commit the whole set ran once more: browser 102 of 102 (`zero` and `echo`, speed checks, at their repeat), headless 169 of 173 at the first run. The other four are green alone, and repeated on both versions they are not worse than on 08c618d8: `parade`, `stations`, `street-player`, `service`. `free` with twelve seeds: 11 green, one gives up on the terrace at 2077,2009.
 
-To look at first next time: `service`, the garbage truck does not always stop for somebody right before it, red in 5 of 19 runs on states of this round, 2 of 15 on 08c618d8. Too few to say whether that is worse.
+To look at first next time: `service`, the garbage truck does not always stop for somebody right before it, red in 5 of 21 runs on states of this round, 2 of 16 on 08c618d8. Too few to say whether that is worse.
 
 ## Numbers
 
