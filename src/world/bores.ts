@@ -8,7 +8,7 @@ export interface Bore { p: [number, number, number][]; cls: number; roof?: reado
 /** Height of the floor over a point, or null beside the piece. */
 export const floorAt = ({ p }: Bore, x: number, z: number) => over(p, x, z);
 /** The same for its ceiling. */
-export const roofAt = ({ p, roof: r }: Bore, x: number, z: number) => over([[p[0][0], p[0][1], r![0]], [p[1][0], p[1][1], r![0]], [p[2][0], p[2][1], r![1]], [p[3][0], p[3][1], r![1]]], x, z)!;
+export const roofAt = ({ p, roof: r }: Bore, x: number, z: number) => over([[p[0][0], p[0][1], r![0]], [p[1][0], p[1][1], r![0]], [p[2][0], p[2][1], r![1]], [p[3][0], p[3][1], r![1]]], x, z);
 function over(p: Bore['p'], x: number, z: number): number | null {
   for (const [a, b, c] of [[p[0], p[1], p[2]], [p[0], p[2], p[3]]]) {
     const d = (b[1] - c[1]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[1] - c[1]); if (Math.abs(d) < 1e-9) continue;
@@ -70,17 +70,30 @@ export function pierce(g: Cut, rings: Float32Array[], H: HeightGrid, wide = 0) {
   g.idx = idx; g.land = out.length; g.flat = flat;
 }
 
-/** Top of the ground over a covered piece, as the map has it. */
-export const lid = (h: number, cls: number) => (isWater(cls) ? h : h + RAISE[cls]);
+/** So thick is what lies over a ceiling at least, where the survey lets the ground sag at a portal. */
+const CRUST = 0.3;
+/** Top of the ground over a covered piece: as the map has it, but never below the ceiling. */
+export const lid = (h: number, cls: number, roof: number) => Math.max(isWater(cls) ? h : h + RAISE[cls], roof + CRUST);
+/** The same for what is drawn. */
+export function lift(g: { pos: Float32Array }, lids: readonly Bore[], up = 0) {
+  const p = g.pos; for (const b of lids) { const [x0, x1, z0, z1] = boxOf(b); for (let i = 0; i < p.length; i += 3) { if (p[i] < x0 - 0.02 || p[i] > x1 + 0.02 || p[i + 2] < z0 - 0.02 || p[i + 2] > z1 + 0.02) continue; const y = roofAt(b, p[i], p[i + 2]); if (y !== null && p[i + 1] > y - 2 && p[i + 1] < y + CRUST + up) p[i + 1] = y + CRUST + up; } }
+}
 
 /** Around the cuts the ground may have been raised behind a wall. The triangles of the map are too large to follow that, so their long edges are halved, each by itself: two triangles beside
  *  each other always agree. */
 function refine(g: Cut, rings: Float32Array[], H: HeightGrid, C: number) {
   const NEAR = 4.4, LONG = 1.9, pos = Array.from(g.pos), nrm = Array.from(g.nrm), cls = Array.from(g.cls), out: number[] = [], mids = new Map<number, number>(); let flat = 0;
   const B = rings.map((r) => { let [a, b, c, d] = [1e9, -1e9, 1e9, -1e9]; for (let i = 0; i < r.length; i += 2) { a = Math.min(a, r[i]); b = Math.max(b, r[i]); c = Math.min(c, r[i + 1]); d = Math.max(d, r[i + 1]); } return [a - NEAR, b + NEAR, c - NEAR, d + NEAR, r] as const; });
-  const close = (x: number, z: number) => B.some(([a, b, c, d, r]) => { if (x < a || x > b || z < c || z > d) return false; for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) { const ex = r[i] - r[j], ez = r[i + 1] - r[j + 1], t = Math.max(0, Math.min(1, ((x - r[j]) * ex + (z - r[j + 1]) * ez) / (ex * ex + ez * ez || 1))); if (Math.hypot(x - r[j] - ex * t, z - r[j + 1] - ez * t) < NEAR) return true; } return false; });
-  /** Does the line between two corners come near a cut? */
-  const long = (i: number, j: number) => { const ax = pos[i * 3], az = pos[i * 3 + 2], bx = pos[j * 3], bz = pos[j * 3 + 2], l = Math.hypot(bx - ax, bz - az); if (l < LONG) return 0; const n = Math.min(12, Math.ceil(l / 3)); for (let k = 0; k <= n; k++) if (close(ax + ((bx - ax) * k) / n, az + ((bz - az) * k) / n)) return l; return 0; };
+  const off = (x: number, z: number, ax: number, az: number, bx: number, bz: number) => { const ex = bx - ax, ez = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * ex + (z - az) * ez) / (ex * ex + ez * ez || 1))); return Math.hypot(x - ax - ex * t, z - az - ez * t); }, side = (ax: number, az: number, bx: number, bz: number, x: number, z: number) => (bx - ax) * (z - az) - (bz - az) * (x - ax);
+  /** Does the line between two corners come near a cut? Measured and not sampled: what holds for a half has to hold for the whole, or a thin triangle is halved for ever. */
+  const long = (i: number, j: number) => {
+    const ax = pos[i * 3], az = pos[i * 3 + 2], bx = pos[j * 3], bz = pos[j * 3 + 2], l = Math.hypot(bx - ax, bz - az); if (l < LONG) return 0;
+    for (const [x0, x1, z0, z1, r] of B) {
+      if (Math.max(ax, bx) < x0 || Math.min(ax, bx) > x1 || Math.max(az, bz) < z0 || Math.min(az, bz) > z1) continue;
+      for (let u = 0, v = r.length - 2; u < r.length; v = u, u += 2) { const cx = r[v], cz = r[v + 1], dx = r[u], dz = r[u + 1]; if (off(ax, az, cx, cz, dx, dz) < NEAR || off(bx, bz, cx, cz, dx, dz) < NEAR || off(cx, cz, ax, az, bx, bz) < NEAR || off(dx, dz, ax, az, bx, bz) < NEAR || (side(ax, az, bx, bz, cx, cz) * side(ax, az, bx, bz, dx, dz) < 0 && side(cx, cz, dx, dz, ax, az) * side(cx, cz, dx, dz, bx, bz) < 0)) return l; }
+    }
+    return 0;
+  };
   const mid = (i: number, j: number) => {
     const key = Math.min(i, j) * 4194304 + Math.max(i, j), had = mids.get(key); if (had !== undefined) return had; const k = pos.length / 3, ax = pos[i * 3], az = pos[i * 3 + 2], bx = pos[j * 3], bz = pos[j * 3 + 2], x = (ax + bx) / 2, z = (az + bz) / 2;
     pos.push(x, (pos[i * 3 + 1] + pos[j * 3 + 1]) / 2 + H.at(x, z) - (H.at(ax, az) + H.at(bx, bz)) / 2, z); for (let c = 0; c < 4; c++) nrm.push(Math.round((nrm[i * 4 + c] + nrm[j * 4 + c]) / 2)); for (let c = 0; c < C; c++) cls.push(C > 1 ? Math.round((cls[i * C + c] + cls[j * C + c]) / 2) : cls[i]); mids.set(key, k); return k;

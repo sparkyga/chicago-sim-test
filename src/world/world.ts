@@ -552,7 +552,7 @@ export class World {
       for (let v = Math.max(0, Math.ceil((b[1] - z0) / 2)); v <= Math.min(128, (b[3] - z0) / 2); v++) for (let u = Math.max(0, Math.ceil((b[0] - x0) / 2)); u <= Math.min(128, (b[2] - x0) / 2); u++) lift[v * 129 + u] = Math.max(lift[v * 129 + u], low(x0 + u * 2, z0 + v * 2) * 100);
     }
     const level = this.levels.filter((c) => c.ring.some(([x, z]) => x > x0 - 90 && x < x0 + s + 90 && z > z0 - 90 && z < z0 + s + 90)).map((c) => ({ y: c.y, was: c.was, to: c.to, line: c.line.map((v, n) => v - (n % 2 ? z0 : x0)), ring: new Float32Array(c.ring.flatMap(([x, z]) => [x - x0, z - z0])) }));
-    return { type: 'near', url: this.abs(`c/${i}_${j}.bin`), chunk: k, looks: this.abs('houses.bin'), size: s, at: [x0 + s / 2, z0 + s / 2], want, cover: base ? undefined : this.green.cover(k), clear, cut, hung, grade, level, cap, lift, face, land, float, plant, pierce: this.under(x0, z0)?.filter((b) => !b.roof).map((b) => new Float32Array(b.p.flatMap(([x, z]) => [x - x0, z - z0]))) };
+    return { type: 'near', url: this.abs(`c/${i}_${j}.bin`), chunk: k, looks: this.abs('houses.bin'), size: s, at: [x0 + s / 2, z0 + s / 2], want, cover: base ? undefined : this.green.cover(k), clear, cut, hung, grade, level, cap, lift, face, land, float, plant, pierce: this.under(x0, z0)?.filter((b) => !b.roof).map((b) => new Float32Array(b.p.flatMap(([x, z]) => [x - x0, z - z0]))), lids: this.under(x0, z0)?.filter((b) => b.roof).map((b) => ({ ...b, run: undefined, p: b.p.map(([x, z, y]): [number, number, number] => [x - x0, z - z0, y]) })) };
   }
 
   private attach(k: number, r: NearResult, want: number) {
@@ -785,7 +785,7 @@ export class World {
   /** The ground as one sees it from above: over a way that runs below it (`bore`) not that way, but what lies on top. For whatever keeps to the streets. */
   top(x: number, z: number): Surface {
     const c = this.chunkAt(x, z), q = c?.bores && boreAt(c.bores, x, z); if (!c || !q?.b.roof) return this.surface(x, z);
-    const cls = this.classAt(x, z), y = lid(c.H.at(x - c.x0, z - c.z0), cls); return { y, cls, water: false, loaded: true };
+    const cls = this.classAt(x, z), y = lid(c.H.at(x - c.x0, z - c.z0), cls, roofAt(q.b, x, z)!); return { y, cls, water: false, loaded: true };
   }
 
   /** How high the snow lies on soft ground at a spot, as it is drawn close by. People sink into it, birds stand on it. */
@@ -814,7 +814,7 @@ export class World {
     if (a) this.chunkAt(x + a, z)?.decks?.each(x, z, take);
     if (b) this.chunkAt(x, z + b)?.decks?.each(x, z, take);
     if (a && b) this.chunkAt(x + a, z + b)?.decks?.each(x, z, take);
-    if (c?.bores) { const q = boreAt(c.bores, x, z); if (q?.b.roof) { const cls = this.classAt(x, z), y = lid(c.H.at(x - c.x0, z - c.z0), cls); take(y, y - roofAt(q.b, x, z), cls); } } // the ground over a way below it
+    if (c?.bores) { const q = boreAt(c.bores, x, z); if (q?.b.roof) { const cls = this.classAt(x, z), r = roofAt(q.b, x, z)!, y = lid(c.H.at(x - c.x0, z - c.z0), cls, r); take(y, y - r, cls); } } // the ground over a way below it
     this.walks.each(x, z, take);
   }
 
