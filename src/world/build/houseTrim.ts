@@ -252,6 +252,9 @@ export function houseTrim(a: Pack['a'], size: number, S: Shape, H: HeightGrid, p
         } else if (how === PORCH.SLAB) { const m = Math.min(ww + 0.25, reach(1, 9, 0.7) + 0.1, reach(-1, 9, 0.7) + 0.1); S.at(X, y, Z, ang).box(0.8, yt + 0.12, 0, 1.6, 0.16, m * 2, st === STYLE.TOWER_OLD ? 0x2f4a3f : 0x3a3c3e, 0, 'k'); for (const o of [1, -1]) S.quad([1.4, yt + 0.2, o * (m - 0.25)], [1.4, yt + 0.25, o * (m - 0.25)], [0, yt + 1.15, o * (m - 0.25)], [0, yt + 1.1, o * (m - 0.25)], 0x2b2d2e, 0, true); }
         else if (how === PORCH.CANOPY) { // a vault of cloth from the door to the curb
           let len = 6.5; for (let d = 1; d < 6.5; d += 0.25) if (roadway(kind(X + nx * d, Z + nz * d))) { len = d - 0.6; break; }
+          // Its posts do not stand in the middle of the sidewalk: they go over to the strip at the curb, or where that is too far, or too narrow, stay on this side.
+          const paved = (d: number) => [1.28, -1.28].some((o) => kind(X + nx * d - ux * o, Z + nz * d - uz * o) === 6), free = (d: number) => [1.28, -1.28].every((o) => !roadway(kind(X + nx * d - ux * o, Z + nz * d - uz * o)));
+          if (paved(len - 0.12)) { let a = len, e = len; while (a > 0 && paved(a - 0.12)) a -= 0.1; while (e < 11 && paved(e - 0.12)) e += 0.1; if (e < 9.5 && free(e + 0.6)) len = e + 0.2; else if (a > 2 && free(len + 1.4)) len = a - 0.1; }
           if (len > 2) {
             hang(X, Z, ang, len, -1.4, 1.4);
             const cl = AWNING[Math.floor(dice(K.row, 45) * 5)], m = Math.min(1.35, reach(1, 9, 0.85) + 0.1, reach(-1, 9, 0.85) + 0.1), A = [0, 1, 2, 3, 4, 5].map((k) => [Math.cos((k * Math.PI) / 5) * m, yt - 0.25 + 0.7 * Math.sin((k * Math.PI) / 5)]);
