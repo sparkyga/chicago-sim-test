@@ -29,7 +29,7 @@ for (const [X, Z] of [...HOMES, ...GARDENS, ...WILD]) {
       const N = geo.pos.length / 3; weights.push([N, k]); for (let v = 0; v < N; v++) if (geo.col[v * 4 + 3] === K.BOARDS) boards++; things += geo.parts.length / 6;
       for (let v = 0; v < N; v++) {
         const code = geo.col[v * 4 + 3], x = geo.pos[v * 3], y = geo.pos[v * 3 + 1], z = geo.pos[v * 3 + 2]; if (code === K.SLAB || code === K.BRICK || code === K.GRAVEL) continue;
-        const cls = W.classAt(x, z), high = y - W.surface(x, z).y, lean = code >= K.PLANT ? 0.85 : 0.5; // branches may hang over the edge of a walk
+        const cls = W.classAt(x, z), high = y - W.top(x, z).y, lean = code >= K.PLANT ? 0.85 : 0.5; // branches may hang over the edge of a walk
         if (ROAD.has(cls) && high < 2.2 && ![[0.45, 0], [-0.45, 0], [0, 0.45], [0, -0.45]].some(([a, b]) => !ROAD.has(W.classAt(x + a, z + b)))) onRoad.push(`${at(x, z)} (${code})`);
         else if ((cls === C.SIDEWALK || cls === C.PATH) && high < 2 && !trunks.some((q) => Math.hypot(q[0] - x, q[1] - z) < 1.9) && ![[1, 0], [-1, 0], [0, 1], [0, -1], [0.8, 0.8], [-0.8, -0.8], [0.8, -0.8], [-0.8, 0.8]].some(([a, b]) => { const q = W.classAt(x + a * lean, z + b * lean); return SOFT.has(q) || q === C.BUILDING || q === C.PLAZA; })) onWalk.push(`${at(x, z)} (${code})`);
         // In front of a door, as far as the walk and one step beyond.
@@ -42,7 +42,7 @@ for (const [X, Z] of [...HOMES, ...GARDENS, ...WILD]) {
     const g = W.sprigs.lots.get(k)?.g;
     if (g) {
       const n = g.dat.length / 4; sprigs += n; plants.push([n, k]);
-      for (let q = 0; q < n; q += 7) { const x = g.pos[q * 3], z = g.pos[q * 3 + 2], cls = W.classAt(x, z), kind = g.dat[q * 4]; if (cls === C.STREET || cls === C.LAKE && kind !== S.REED || cls === C.BUILDING && kind !== S.POTTED && kind !== S.MOPS && kind !== S.ROSES) wrongPlace.push(`${kind} at ${at(x, z)}`); if (Math.abs(g.pos[q * 3 + 1] - W.surface(x, z).y) > 3 && kind !== S.POTTED) underFloor.push(at(x, z)); }
+      for (let q = 0; q < n; q += 7) { const x = g.pos[q * 3], z = g.pos[q * 3 + 2], cls = W.classAt(x, z), kind = g.dat[q * 4]; if (cls === C.STREET || cls === C.LAKE && kind !== S.REED || cls === C.BUILDING && kind !== S.POTTED && kind !== S.MOPS && kind !== S.ROSES) wrongPlace.push(`${kind} at ${at(x, z)}`); if (Math.abs(g.pos[q * 3 + 1] - W.top(x, z).y) > 3 && kind !== S.POTTED) underFloor.push(at(x, z)); }
     }
     // ------------------------------------------------------ room under the crowns --
     const lifts = W.grove.lifts(k), stand = W.grove.lots.get(k);

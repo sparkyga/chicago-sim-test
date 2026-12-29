@@ -68,7 +68,7 @@ for (const [ci, cj] of mine) {
   // Which side of the house a thing hangs on: the walls say it.
   const kinds = Array.from({ length: nb }, () => []); if (R.facades) { const { inf, pos, own: o } = R.facades; for (let b = 0; b < nb; b++) for (let k = o[b]; k + 3 < o[b + 1]; k += 4) { const f = inf[k * 4 + 1]; if (!(f & 224) && f & 16) kinds[b].push([pos[k * 3] + chunk / 2, pos[k * 3 + 2] + chunk / 2, pos[k * 3 + 3] + chunk / 2, pos[k * 3 + 5] + chunk / 2, f & 3]); } }
   const sideOf = (b, x, z) => { let d = 1e9, k = 2; for (const [ax, az, bx, bz, f] of kinds[b]) { const dx = bx - ax, dz = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1))), e = Math.hypot(x - ax - dx * t, z - az - dz * t); if (e < d - 0.01) { d = e; k = f; } } return k; };
-  const col = R.props.col, CODE = { 40: 'rail', 26: 'awning or canopy', 60: 'walk', 61: 'fire escape' }, ground = Array.from({ length: nb }, (_, b) => a.bgmed[b] / 100);
+  const col = R.props.col, CODE = { 40: 'rail', 26: 'awning or canopy', 60: 'walk', 62: 'walk', 61: 'fire escape' }, ground = Array.from({ length: nb }, (_, b) => a.bgmed[b] / 100);
   sweep(R.props, R.props.houses, (b, k) => {
     const x = R.props.pos[k * 3], y = R.props.pos[k * 3 + 1], z = R.props.pos[k * 3 + 2], m = CODE[col[k * 4 + 3]]; if (m === 'walk') return m; if (col[k * 4] === 0xb4 && col[k * 4 + 1] === 0x90 && col[k * 4 + 2] === 0x3e) return 'post of a canopy';
     if (y > a.pz1[a.bp0[b]] / 100 + 0.3) return ''; const e = sideOf(b, x, z); if (e === 3) return ''; return e === 2 ? (m === CODE[26] ? m : y - ground[b] < 2.4 ? 'steps and porch' : 'porch above') : m === 'fire escape' ? m : 'side';
