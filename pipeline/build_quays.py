@@ -19,6 +19,8 @@ from scipy import ndimage as nd
 
 S, X0, Z0, DATA = W.S, W.X0, W.Z0, W.DATA
 WAYS = (K.PATH, K.TRAIL, K.PLAZA, K.BOARDWALK)
+SOFT = (K.LAWN, K.GRASS, K.MEADOW, K.DIRT)
+PARK = 300  # x: east of it is Lincoln Park
 WET = (K.LAKE, K.RIVER, K.POND)
 NEAR, REACH, LEAST, MOST = 5.0, 4, 0.12, 2.8  # metres from the water, metres of the closing, what is worth it, and what is too much
 # North Avenue Beach: the hook and the wall before the chess pavilion are built by hand, on the ground as it is; and the path below the bridge at the mouth of Diversey Harbor
@@ -59,6 +61,17 @@ def level(job):
     for k, w in enumerate(nd.find_objects(lab), 1):  # a way that climbs from the water to a street or a bridge is a slope, not a cloth
         if np.percentile(lift[w][lab[w] == k], 90) > MOST * 100:
             lift[w][lab[w] == k] = 0
+    # In the park a strip of lawn less than 3 m wide between a path and the lake or a harbor lies as high as the path: a quay, and the fence on it stands level. Along the river and the ponds the bank may fall.
+    if u > PARK and (cls == K.LAKE).any():
+        ways, (wy, wx) = nd.distance_transform_edt(~(way & (dry < NEAR)), return_indices=True)
+        strip = np.isin(cls, SOFT) & (ways < 3.5) & (nd.distance_transform_edt(cls != K.LAKE) < 3.5)
+        for a, b, c, d in BUILT:
+            strip[max(0, int(b - v)):max(0, int(d - v)), max(0, int(a - u)):max(0, int(c - u))] = False
+        sy, sx = np.nonzero(strip)
+        old, top = nd.map_coordinates(h, [(sy + 0.5) / 2, (sx + 0.5) / 2], order=1), flat[wy[sy, sx], wx[sy, sx]]
+        ok = (top - old > LEAST * 100) & (top - old < MOST * 100)
+        flat[sy[ok], sx[ok]] = top[ok]
+        lift[sy[ok], sx[ok]] = (top - old)[ok]
     if not lift.any():
         return None
     # the points of the grid beside what is lifted take the height of the nearest place there
