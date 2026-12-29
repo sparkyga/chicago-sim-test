@@ -214,7 +214,7 @@ export function hangWires(a: Pack['a'], size: number, S: Shape, H: HeightGrid, L
   const within = (r: Float64Array, x: number, z: number) => { let o = false; for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) if (r[i + 1] > z !== r[j + 1] > z && x < ((r[j] - r[i]) * (z - r[i + 1])) / (r[j + 1] - r[i + 1]) + r[i]) o = !o; return o; };
   for (let b = 0; b < bstyle.length; b++) {
     if (!FED.has(bstyle[b]) || bflag[b] & 4) continue;
-    const R = ring(b), g = bgmed[b] * 0.01, high = Math.min(R.top - g - 0.45, 5.6 + (bseed[b] % 8) * 0.12); if (high < 3.4) continue;
+    const R = ring(b), g = bgmed[b] * 0.01, high = Math.min(R.top - g - 0.45, 5.6 + (bseed[b] % 8) * 0.12); if (high < 3.7) continue; // twelve feet, as over a drive
     // The pole that is nearest to one of its walls, and where on that wall.
     let best = 30, who = -1, wx = 0, wz = 0;
     for (let i = 0; i < P.n; i++) {
@@ -229,7 +229,7 @@ export function hangWires(a: Pack['a'], size: number, S: Shape, H: HeightGrid, L
     const w: Wire = { a: spot(P, who, 0.1, tall(P.id[who]) - 3.35), b: [wx, H.at(wx, wz) + high, wz], sag: 0.35 * (best / 20) ** 2 + 0.12, r: 0.011, c: 0x26282a };
     // Not through the house of somebody else, not over a street, and no lower over an alley than a truck needs.
     let free = true;
-    for (let t = 1; t <= 16 && free; t++) { const p = along(w, t / 16), k = p[0] < 0 || p[2] < 0 || p[0] >= size || p[2] >= size ? 0 : cls ? cls[Math.floor(p[2] * 2) * 512 + Math.floor(p[0] * 2)] : 0; if (k === C.STREET || k === C.ALLEY && p[1] - H.at(p[0], p[2]) < 4.3) free = false; }
+    for (let t = 1; t <= 16 && free; t++) { const p = along(w, t / 16), k = p[0] < 0 || p[2] < 0 || p[0] >= size || p[2] >= size ? 0 : cls ? cls[Math.floor(p[2] * 2) * 512 + Math.floor(p[0] * 2)] : 0; if (k === C.STREET || p[1] - H.at(p[0], p[2]) < (k === C.ALLEY ? 4.3 : 2.95)) free = false; }
     for (let k = 0; k < bstyle.length && free; k++) { if (k === b || bflag[k] & 4 && !pz1[bp0[k]]) continue; const Q = ring(k); if (Q.peak < Math.min(w.b[1], w.a[1]) - 0.6 || Math.max(w.a[0], w.b[0]) < Q.box[0] || Math.min(w.a[0], w.b[0]) > Q.box[2] || Math.max(w.a[2], w.b[2]) < Q.box[1] || Math.min(w.a[2], w.b[2]) > Q.box[3]) continue; for (let n = Math.max(16, Math.ceil(best * 2)), t = 1; t < n && free; t++) { const p = along(w, t / n); if (p[1] < Q.peak + 0.2 && within(Q.r, p[0], p[2])) free = false; } }
     if (!free) continue;
     busy[who]++; draw(S, w, best > 14 ? 3 : 2);
