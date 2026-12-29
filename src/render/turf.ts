@@ -8,13 +8,16 @@ import { NOISE, NOISE_GLSL, noise } from './noise';
 export const TURF = { uCover: { value: null as THREE.DataArrayTexture | null }, uLayer: { value: null as THREE.DataTexture | null }, ...NOISE };
 
 const PAGE = COVER * COVER * 4 * PAGES;
+/** Metres over which a new page comes to what its neighbors have. */
+const MEET = 9;
+
 export class Covers {
   private table: Uint8Array;
   private at = new Map<number, number>();
   private free: number[] = [];
   private data!: Uint8Array;
   private room = 0;
-  constructor(nx: number, nz: number) {
+  constructor(private nx: number, nz: number) {
     noise();
     this.table = new Uint8Array(nx * nz);
     const t = new THREE.DataTexture(this.table as Uint8Array<ArrayBuffer>, nx, nz, THREE.RedFormat); t.unpackAlignment = 1; t.needsUpdate = true;
@@ -31,8 +34,23 @@ export class Covers {
     for (const l of this.at.values()) this.send(l);
   }
   page(k: number) { const l = this.at.get(k); return l === undefined ? undefined : this.data.slice(l * PAGE, (l + 1) * PAGE); }
+  /** A chunk does not know what stands beyond its end: the shade along a wall, or behind a house, would stop there along a line. So a new page takes over what its neighbors have at the
+   *  border, and the difference fades away over some metres. Only the new page changes, or every chunk would send five of them. Not for how far the curb is and how wide the street:
+   *  the tracks of the tires follow these. */
+  private meet(k: number, d: Uint8Array) {
+    const M = COVER, i = k % this.nx, all = this.data;
+    for (const [n, side] of [[k - 1, 0], [k + 1, 1], [k - this.nx, 2], [k + this.nx, 3]]) {
+      if (side === 0 && !i || side === 1 && i === this.nx - 1) continue; const l = this.at.get(n); if (l === undefined || n === k) continue;
+      const step = (side & 2 ? M : 1) * (side & 1 ? -1 : 1), along = side & 2 ? 1 : M, first = side & 1 ? (side & 2 ? M * (M - 1) : M - 1) : 0, last = first + (M - 1) * step;
+      for (let p = 0; p < PAGES; p++) for (let q = 0; q < M; q++) for (let c = 1; c < 4; c++) {
+        const o = (p * M * M + first + q * along) * 4 + c, by = all[l * PAGE + (p * M * M + last + q * along) * 4 + c] - d[o]; if (by > -3 && by < 3) continue;
+        for (let m = 0; m < MEET; m++) { const x = o + m * step * 4; d[x] = Math.max(0, Math.min(255, d[x] + by * (1 - m / MEET))); }
+      }
+    }
+  }
   /** A chunk that is there already gets another page. */
   add(k: number, d: Uint8Array) {
+    this.meet(k, d);
     const was = this.at.get(k); if (was !== undefined) { this.data.set(d, was * PAGE); this.send(was); TURF.uCover.value!.needsUpdate = true; return; }
     if (!this.free.length) this.grow(Math.min(128, this.room + 12)); // a table entry is a byte, and layers are not endless either
     const l = this.free.pop(); if (l === undefined) return;
