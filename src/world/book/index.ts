@@ -34,6 +34,11 @@ export interface Page {
   /** Set in the brick: 1 stone lozenges under the parapet, 2 sunk panels under the windows, 3 both. */
   set?: 0 | 1 | 2 | 3;
   bay?: 'none' | 'slant' | 'square' | 'turret';
+  /** For kind `modern`, `courtyard`, `towerConcrete` and `towerGlass`, since about 1950: how it is put together, see `TYPE` in build/late.ts. `loggias` open balconies within the wall, `balconies` some that stand out,
+   *  `piers` from the ground to the roof with wide windows between them, `boxes` of another colour before a plain wall, `slabs` floors of concrete that show, `ribbon` windows in bands from end to end, `grid` a frame with glass from floor to ceiling. */
+  type?: 'loggias' | 'balconies' | 'piers' | 'boxes' | 'slabs' | 'ribbon' | 'grid';
+  /** The colour of the boxes of type `boxes`. Without it one that stands out from the wall. */
+  box?: number;
   /** Where the front door is, from 0 at the left end of the front to 1, and what is before it. */
   door?: number; porch?: keyof typeof ENTRY;
   /** Shops on the ground floor. */

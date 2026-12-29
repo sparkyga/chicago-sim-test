@@ -1,3 +1,4 @@
+import { walkIn } from './nearnorth-kit';
 import { M } from '../../game/art';
 import type { Shape } from '../../world/build/shape';
 import { rect } from '../exteriors/churches';
@@ -28,13 +29,13 @@ export function southTower(k: Kit) {
   // The terrace with its pool on the lower half.
   S.quad([-34, 68.55, -4], [-14, 68.55, -4], [-14, 68.55, -9], [-34, 68.55, -9], 0x4fb0cf, M.POOL); 
   // Shops on two floors; the side to the avenue is in lincolneast-lincoln.ts.
-  each(p, r, (D, l, i) => { if (!i) return; up(D, 0.02, -l / 2, l / 2, -0.5, 8.4, 0xa89c8b, CUT); if (l > 5) { const n = Math.round(l / 5); for (let j = 0; j < n; j++) { const z = -l / 2 + (l * (j + 0.5)) / n; up(D, 0.06, z - 2, z + 2, 0.4, 4, 0x3a474e, M.GLASS); up(D, 0.06, z - 2, z + 2, 5, 7.4, 0x3a474e, M.GLASS); } } D.box(0.1, 8.4, 0, 0.4, 0.3, l + 0.2, WHITE, 0, 'k'); }); p.frame(); flat(S, r, 8.4, 0x8f9a6a, CUT); p.block(r, -1, 8.4);
+  each(p, r, (D, l, i) => { if (!i) return; up(D, 0.02, -l / 2, l / 2, -0.5, 8.4, 0xa89c8b, CUT); if (l > 5) { const n = Math.round(l / 5); for (let j = 0; j < n; j++) { const z = -l / 2 + (l * (j + 0.5)) / n; walkIn(D, p, z - 2.1, z + 2.1, 4, (['cafe', 'clothes', 'gym', 'office'] as const)[(i + j) % 4], i + j, { bar: 0xb9b6ac, door: j % 3 === 1 }); up(D, 0.06, z - 2, z + 2, 5, 7.4, 0x3a474e, M.GLASS); } } D.box(0.1, 8.4, 0, 0.4, 0.3, l + 0.2, WHITE, 0, 'k'); }); p.frame(); flat(S, r, 8.4, 0x8f9a6a, CUT); p.block(r, -1, 8.4);
 }
 export function orchard(k: Kit) {
   const p = k.at(284, -557, 0, 6.4), S = p.draw, r = mine(p, ORCHARD), H = 26.4, F = 3.6;
   each(p, r, (D, l, i) => {
     up(D, 0, -l / 2, l / 2, -1, H, STONE, CUT); for (const y of [4.2, H - 0.5]) D.box(0.1, y, 0, 0.24, 0.35, l + 0.1, 0xdcd8cc, CUT, 'k'); const n = Math.max(1, Math.round(l / 4.4));
-    for (let j = 0; j < n; j++) { const z = -l / 2 + (l * (j + 0.5)) / n, w = Math.min(3, (l / n) * 0.68); up(D, 0.05, z - w / 2, z + w / 2, 0.4, 3.6, 0x2b3338, M.GLASS); for (let f = 0; f < 6; f++) { const y = 4.9 + f * F; up(D, 0.05, z - w / 2, z + w / 2, y, y + 2.5, 0x2b3338, (i * 5 + j * 3 + f * 7) % 5 ? M.GLASS : M.WINDOW); up(D, 0.07, z - 0.05, z + 0.05, y, y + 2.5, 0x4a5054); if (j % 3 === 1 && l > 12) D.box(0.45, y - 0.3, z, 0.9, 0.12, w, 0x9a9c98); } }
+    for (let j = 0; j < n; j++) { const z = -l / 2 + (l * (j + 0.5)) / n, w = Math.min(3, (l / n) * 0.68); walkIn(D, p, z - w / 2 - 0.3, z + w / 2 + 0.3, 3.7, (['blinds', 'plants', 'office'] as const)[(i + j) % 3], i + j, { bar: 0xb9b6ac, door: l > 20 && j === n >> 1, slab: 0x7a6a5a }); for (let f = 0; f < 6; f++) { const y = 4.9 + f * F; up(D, 0.05, z - w / 2, z + w / 2, y, y + 2.5, 0x2b3338, (i * 5 + j * 3 + f * 7) % 5 ? M.GLASS : M.WINDOW); up(D, 0.07, z - 0.05, z + 0.05, y, y + 2.5, 0x4a5054); if (j % 3 === 1 && l > 12) D.box(0.45, y - 0.3, z, 0.9, 0.12, w, 0x9a9c98); } }
   }); p.frame(); flat(S, r, H, 0xb7b4aa, CUT); p.block(r, -1, H);
   // A floor set back, and a green roof.
   const q: XZ[] = [[-6.5, -33], [-6.5, 32], [6.5, 32], [6.5, -33]]; each(p, q, (D, l) => { up(D, 0, -l / 2, l / 2, H, H + 3.6, 0x7a6a5a, CUT); up(D, 0.04, -l / 2 + 0.6, l / 2 - 0.6, H + 0.5, H + 3, 0x2f393e, M.GLASS); }); p.frame(); flat(S, q, H + 3.6, 0x9aa06e, CUT); p.block(q, H, H + 3.6);
