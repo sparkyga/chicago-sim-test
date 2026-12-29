@@ -1,12 +1,15 @@
 import type { Pack } from '../format';
+import { carve, floorIn, slopes, type Room } from './carve';
 import type { DeckGrid } from '../decks';
 import { C, CURB_H, RAISE, isWater } from '../classes';
 import { packIndex } from './mesh';
 
 /** Terrain heights on a square grid covering one chunk (metres). */
 export class HeightGrid {
-  constructor(readonly h: Int16Array | null, readonly n = 129, readonly step = 2) {}
-  at(x: number, z: number): number {
+  constructor(readonly h: Int16Array | null, readonly n = 129, readonly step = 2, private rooms?: readonly Room[]) {}
+  /** With the floors of the rooms that are cut into it, see carve.ts. */
+  at(x: number, z: number): number { const h = this.bare(x, z); return this.rooms ? Math.min(h, floorIn(this.rooms, x, z)) : h; }
+  bare(x: number, z: number): number {
     const h = this.h;
     if (!h) return 0;
     const n = this.n;
@@ -21,12 +24,12 @@ export class HeightGrid {
 /** Heights of the ground as it is drawn: flat triangles between few points, up to a hand's breadth off the height grid. In chunk metres. */
 export class Laid {
   /** Where the triangles of each square of 4 m begin in `list`, and of each triangle its first corner, the ways to the other two, and twice its area. */
-  private from = new Int32Array(64 * 64 + 1); private list: Int32Array; private T: Float64Array;
+  private from = new Int32Array(64 * 64 + 1); private list: Int32Array; private T: Float64Array; private K: Uint8Array;
   constructor(g: GroundGeo, count: number, private H: HeightGrid) {
-    const { pos: p, idx: I } = g, n = count / 3, box = new Uint8Array(n * 4), from = this.from, T = (this.T = new Float64Array(n * 10));
+    const { pos: p, idx: I } = g, n = count / 3, box = new Uint8Array(n * 4), from = this.from, T = (this.T = new Float64Array(n * 10)), K = (this.K = new Uint8Array(n));
     for (let t = 0, o = 0; t < n; t++, o += 10) {
       const a = I[t * 3] * 3, b = I[t * 3 + 1] * 3, c = I[t * 3 + 2] * 3, ax = p[a], ay = p[a + 1], az = p[a + 2], bx = p[b], bz = p[b + 2], cx = p[c], cz = p[c + 2];
-      box[t * 4] = square(Math.min(ax, bx, cx)); box[t * 4 + 1] = square(Math.max(ax, bx, cx)); box[t * 4 + 2] = square(Math.min(az, bz, cz)); box[t * 4 + 3] = square(Math.max(az, bz, cz));
+      K[t] = g.cls[I[t * 3]]; box[t * 4] = square(Math.min(ax, bx, cx)); box[t * 4 + 1] = square(Math.max(ax, bx, cx)); box[t * 4 + 2] = square(Math.min(az, bz, cz)); box[t * 4 + 3] = square(Math.max(az, bz, cz));
       T[o] = ax; T[o + 1] = ay; T[o + 2] = az; T[o + 3] = bx - ax; T[o + 4] = bz - az; T[o + 5] = cx - ax; T[o + 6] = cz - az; T[o + 7] = (bz - az) * (cx - ax) - (bx - ax) * (cz - az); T[o + 8] = p[b + 1] - ay; T[o + 9] = p[c + 1] - ay;
       if (T[o + 7]) for (let j = box[t * 4 + 2]; j <= box[t * 4 + 3]; j++) for (let i = box[t * 4]; i <= box[t * 4 + 1]; i++) from[j * 64 + i + 1]++;
     }
@@ -34,15 +37,19 @@ export class Laid {
     const list = (this.list = new Int32Array(from[4096])), next = from.slice();
     for (let t = 0; t < n; t++) if (T[t * 10 + 7]) for (let j = box[t * 4 + 2]; j <= box[t * 4 + 3]; j++) for (let i = box[t * 4]; i <= box[t * 4 + 1]; i++) list[next[j * 64 + i]++] = t * 10;
   }
-  y(x: number, z: number) {
+  y(x: number, z: number) { const o = this.find(x, z); if (o < 0) return this.H.at(x, z) + CURB_H; const T = this.T, u = x - T[o], v = z - T[o + 2], D = T[o + 7]; return T[o + 1] + (T[o + 8] * (v * T[o + 5] - u * T[o + 6])) / D + (T[o + 9] * (u * T[o + 4] - v * T[o + 3])) / D; }
+  /** Kind of ground by the outlines of the map, exact where the raster has steps of half a metre. 0 where there is none. */
+  kind(x: number, z: number) { const o = this.find(x, z); return o < 0 ? 0 : this.K[o / 10]; }
+  /** The triangle at a point: where it begins in T, or -1. */
+  private find(x: number, z: number) {
     const T = this.T, list = this.list, k = square(z) * 64 + square(x);
     for (let q = this.from[k], e = this.from[k + 1]; q < e; q++) {
       const o = list[q], u = x - T[o], v = z - T[o + 2], D = T[o + 7], s = (v * T[o + 5] - u * T[o + 6]) / D;
       if (s < -1e-4) continue;
       const r = (u * T[o + 4] - v * T[o + 3]) / D;
-      if (r >= -1e-4 && s + r <= 1.0001) return T[o + 1] + T[o + 8] * s + T[o + 9] * r;
+      if (r >= -1e-4 && s + r <= 1.0001) return o;
     }
-    return this.H.at(x, z) + CURB_H;
+    return -1;
   }
 }
 const square = (v: number) => Math.min(63, Math.max(0, Math.floor(v / 4)));
@@ -121,7 +128,7 @@ export function curbEnds(sk: ArrayLike<number>, size: number): number[] {
 }
 
 /** `D` are the bridges over this ground. Where a road runs onto one, neither a curb nor the lip of the slab may cross it. `level` knows the docks that lie on the water. */
-export function buildGround(p: Pack, size: number, D: DeckGrid | null = null, level?: Level): GroundGeo {
+export function buildGround(p: Pack, size: number, D: DeckGrid | null = null, level?: Level, dip: (x: number, z: number) => number = () => 0, rooms?: readonly Room[]): GroundGeo {
   const a = p.a;
   const gxy = a.gxy as Uint16Array, gk = a.gk as Uint8Array, gi = a.gi, sk = a.sk as Uint16Array;
   const wxy = a.wxy as Uint16Array, wk = a.wk as Uint8Array, wi = a.wi;
@@ -156,7 +163,7 @@ export function buildGround(p: Pack, size: number, D: DeckGrid | null = null, le
   for (let i = 0; i < nv; i++) {
     const x = gxy[i * 2] * q, z = gxy[i * 2 + 1] * q;
     pos[i * 3] = x;
-    const raw = H.at(x, z) + (gk[i] === C.WALL && high.has(key(i)) ? CURB_H : RAISE[gk[i]]), y = level ? level(x, z, gk[i], raw) : raw;
+    const raw = H.at(x, z) + (gk[i] === C.WALL && high.has(key(i)) ? CURB_H : RAISE[gk[i]]), y = level ? level(x, z, gk[i], raw) : RAISE[gk[i]] > 0 ? raw - dip(x, z) : raw;
     pos[i * 3 + 1] = y;
     pos[i * 3 + 2] = z;
     cls[i] = gk[i];
@@ -182,7 +189,7 @@ export function buildGround(p: Pack, size: number, D: DeckGrid | null = null, le
     const cap = s >= ns, o = (cap ? s - ns : steps[s]) * 6, S = cap ? ends : sk, k0 = cap ? 1 : q;
     const ax = S[o] * k0, az = S[o + 1] * k0, bx = S[o + 2] * k0, bz = S[o + 3] * k0;
     const hi = S[o + 4], lo = S[o + 5];
-    const up = (x: number, z: number) => { const h = H.at(x, z) + RAISE[hi]; return level ? level(x, z, hi, h) : h; }, ya = up(ax, az), yb = up(bx, bz);
+    const up = (x: number, z: number) => { const h = H.at(x, z) + RAISE[hi]; return level ? level(x, z, hi, h) : h - dip(x, z); }, ya = up(ax, az), yb = up(bx, bz);
     const dx = bx - ax, dz = bz - az, l = Math.hypot(dx, dz) || 1;
     const nx = -dz / l, nz = dx / l; // towards the lower side
     if (isWater(lo)) {
@@ -199,7 +206,7 @@ export function buildGround(p: Pack, size: number, D: DeckGrid | null = null, le
       if (cap) continue;
       const w = 0.16, e = 0.006;
       put(0, ax, ya + e, az, 0, 1, 0, C.CURB); put(1, bx, yb + e, bz, 0, 1, 0, C.CURB);
-      put(2, bx - nx * w, yb + e, bz - nz * w, 0, 1, 0, C.CURB); put(3, ax - nx * w, ya + e, az - nz * w, 0, 1, 0, C.CURB);
+      put(2, bx - nx * w, yb + e + dip(bx, bz) - dip(bx - nx * w, bz - nz * w), bz - nz * w, 0, 1, 0, C.CURB); put(3, ax - nx * w, ya + e + dip(ax, az) - dip(ax - nx * w, az - nz * w), az - nz * w, 0, 1, 0, C.CURB);
       quad();
     }
   }
@@ -254,5 +261,6 @@ export function buildGround(p: Pack, size: number, D: DeckGrid | null = null, le
     wpos[i * 3 + 1] = wy ? wy[i] * 0.01 : 0;
     wpos[i * 3 + 2] = wxy[i * 2 + 1] * q;
   }
-  return { pos, nrm, cls, idx: packIndex(idx, V), wpos, wkind: wk.slice(), widx: wi.slice() as Uint16Array, flat: gi.length, land };
+  const G = rooms?.length ? carve({ pos, nrm, cls, idx }, rooms, land, gi.length, (x, z) => H.at(x, z)) : { pos, nrm, cls, idx, flat: gi.length, land }, S = slopes(G, G.flat);
+  return { pos: S.pos, nrm: S.nrm, cls: S.cls, idx: packIndex(S.idx, S.cls.length), wpos, wkind: wk.slice(), widx: wi.slice() as Uint16Array, flat: G.flat, land: G.land };
 }

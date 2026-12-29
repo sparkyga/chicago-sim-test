@@ -39,11 +39,11 @@ export function across(c: Court, s: number, t = c.axis): [number, number] {
   return [go(-0.25), go(0.25)];
 }
 
-/** Find the courts of a chunk, give their walls the face of a front, and move the entrances into them. `paged`: 0 without a page, 0.5 if it says no more than colors, 1 with one, 2 if it has seen the door on the street, which then stays. */
-export function openCourts(a: Pack['a'], size: number, paged: (b: number) => number) {
+/** Find the courts of a chunk, give their walls the face of a front, and move the entrances into them. `paged`: 0 without a page, 1 with one, 2 if it has seen the door on the street, which then stays. */
+export function openCourts(a: Pack['a'], size: number, paged: (b: number) => number, told: (b: number) => boolean) {
   const { bp0, pr0, rv0, vxy, vf, bstyle, bflag, bseed, proof } = a, out: Court[] = [], stilts = new Set<number>(); Object.assign(a, { courts: out, stilts });
   for (let b = 0; b < (bstyle?.length ?? 0); b++) {
-    if (paged(b) < 1 && onStilts(a, b)) { stilts.add(b); for (let i = rv0[pr0[bp0[b]]], e = rv0[pr0[bp0[b]] + 1]; i < e; i++) if ((vf[i] & 7) === 6) vf[i] = 2 | LOBBY; continue; }
+    if (paged(b) < 2 && onStilts(a, b) && !told(b)) { stilts.add(b); for (let i = rv0[pr0[bp0[b]]], e = rv0[pr0[bp0[b]] + 1]; i < e; i++) if ((vf[i] & 7) === 6) vf[i] = 2 | LOBBY; continue; }
     if (bstyle[b] !== STYLE.COURTYARD || bflag[b] & 21 || proof[bp0[b]] >= 0) continue; // shops, what a module draws or has hung something on, and pitched roofs stay as they are
     const s = rv0[pr0[bp0[b]]], n = rv0[pr0[bp0[b]] + 1] - s, P = (i: number): [number, number] => [vxy[(s + (i % n)) * 2] * 0.01, vxy[(s + (i % n)) * 2 + 1] * 0.01];
     const found: { c: Court; area: number; from: number; len: number }[] = [];
