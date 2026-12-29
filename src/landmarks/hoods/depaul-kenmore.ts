@@ -43,7 +43,7 @@ export function k2222(k: Kit) {
   // Orange brown brick on a limestone floor, a square bay, a grey cornice, a porch with grey green columns and a wide stair.
   const br = brick(0xa06c4c), st = 0xc9bfaa, gr = 0x7f8d84, f = front(k, [[-403.69, -270.9], [-403.81, -274.57], [-405.19, -274.58], [-405.32, -277.17]], 12, [[4.6, st, CUT], [12, br, B]]), [b, s, m] = f.panels, t = { trim: st, frame: 0x8f8f86 };
   b.win(1.84, 0.35, 1.5, 0.8, { rows: [] }).win(1.84, 1.9, 1.9, 2.2, { ...t, cols: 2, on: true }).win(1.84, 5.5, 1.9, 2.1, { ...t, cols: 2, head: 0.24 }).win(1.84, 8.7, 1.9, 1.95, { ...t, cols: 2, head: 0.24 }); for (const y of [1.9, 5.5, 8.7]) s.win(0.7, y, 0.55, 2, t); m.win(1.3, 5.5, 1.05, 2.1, { ...t, head: 0.24 }).win(1.3, 8.7, 1.05, 1.95, { ...t, head: 0.24 }).door(1.3, 1.6, 1.3, 2.6, 0x8f6236);
-  m.portico(1.2, 2.7, 2.2, 1.6, 4.35, gr, { top: 'flat', r: 0.14 }).stoop(1.2, 1.9, 1.6, { x: 2.2, color: st, walls: true }); f.course(1.45, 1.62, 0.08, st).course(4.55, 4.75, 0.09, st).course(8.1, 8.25, 0.05, st).cornice(11, 1, 0.55, 0x6f675a, 0.45); f.done();
+  m.portico(1.2, 2.7, 1.3, 1.6, 4.35, gr, { top: 'flat', r: 0.14 }).stoop(1.2, 1.9, 1.6, { x: 1.3, run: 1.7, color: st, walls: true }); f.course(1.45, 1.62, 0.08, st).course(4.55, 4.75, 0.09, st).course(8.1, 8.25, 0.05, st).cornice(11, 1, 0.55, 0x6f675a, 0.45); f.done();
 }
 export function k2228(k: Kit) {
   // Flats of dark brown brick round a narrow court: white sashes in threes, small white stones in the wall.

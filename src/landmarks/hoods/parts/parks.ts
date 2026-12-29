@@ -48,10 +48,12 @@ function fence(k: Kit, line: XZ[], o: Fence, look: Look) {
       p.fence(u[0], u[2], v[0], v[2], Math.min(u[1], v[1]) - 0.4, Math.max(u[1], v[1]) + h); i = j;
     }
   }
-  if (o.leaves !== false) for (const g of gates) for (const s of [1, -1]) { // each leaf stands open at a right angle to the line, always to the same side
-    const e = at(g + (s * gap) / 2), m = at(g), l = Math.hypot(m[0] - e[0], m[2] - e[2]) || 1, w = gap / 2 - 0.06, nx = -((m[2] - e[2]) / l) * s, nz = ((m[0] - e[0]) / l) * s, H = Math.min(h, 2.1), y = Math.max(e[1], p.under(e[0] + nx * w, e[2] + nz * w)), q = (f: number, v: number) => [e[0] + nx * w * f, y + v, e[2] + nz * w * f];
+  // Each leaf stands open at a right angle to the line, all of a gate to one side: the left one, unless that is the sidewalk or the roadway and the other is not.
+  const walk = (x: number, z: number) => { const [X, , Z] = p.world(x, 0, z), W = k.g.world; if (!W.chunkAt(X, Z)) return false; const c = W.surface(X, Z).cls; return c === C.SIDEWALK || c === C.STREET; };
+  if (o.leaves !== false) for (const g of gates) { const [u, v] = [at(g - gap / 2), at(g + gap / 2)], l = Math.hypot(v[0] - u[0], v[2] - u[2]) || 1, a = (-(v[2] - u[2]) / l) * gap * -0.45, b = ((v[0] - u[0]) / l) * gap * -0.45, m = at(g), turn = walk(m[0] + a, m[2] + b) && !walk(m[0] - a, m[2] - b) ? -1 : 1; for (const s of [1, -1]) {
+    const e = at(g + (s * gap) / 2), l = Math.hypot(m[0] - e[0], m[2] - e[2]) || 1, w = gap / 2 - 0.06, nx = -((m[2] - e[2]) / l) * s * turn, nz = ((m[0] - e[0]) / l) * s * turn, H = Math.min(h, 2.1), y = Math.max(e[1], p.under(e[0] + nx * w, e[2] + nz * w)), q = (f: number, v: number) => [e[0] + nx * w * f, y + v, e[2] + nz * w * f];
     T.quad(q(0, 0.12), q(1, 0.12), q(1, H - 0.06), q(0, H - 0.06), color, code); for (const v of [0.12, H - 0.06]) S.beam(q(0, v), q(1, v), 0.04, color, 0, 0); S.beam(q(1, 0.08), q(1, H - 0.04), 0.05, color); p.fence(e[0], e[2], q(1, 0)[0], q(1, 0)[2], y - 0.2, y + H);
-  }
+  } }
   return gates.map((g) => point(g));
 }
 /** Black iron fence round parks and school yards, waist to head high. Gives the middle of each gate, in world metres. */

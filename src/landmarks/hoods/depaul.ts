@@ -16,6 +16,7 @@ import { mccormick } from './depaul-rows';
 import * as Y from './depaul-seminary';
 import * as N from './depaul-site';
 import * as T from './depaul-stadium';
+import { late } from './depaul-late';
 import { stores } from './depaul-stores';
 import * as R from './depaul-street';
 
@@ -35,7 +36,7 @@ export function depaul(g: Game) {
   for (const [id, x, z, f] of WHOLE) { clear(g, x, z, 4, gone); group(g, id, x, z, 'chunk', f); }
   for (const [x, z] of [[-418.7, -460.8], [-417.2, -419.2]]) clear(g, x, z, 4, gone); group(g, 'levan', -417, -445, 'chunk', C.levan);
   group(g, 'holtschneider', 70, -500, 'chunk', O.music); group(g, 'welcome', -376, -628, 300, O.welcome); clear(g, -372, -628.5, 6); group(g, 'unihall', -587, -535.5, 260, O.university); group(g, 'ozanam', -615, -575, 'chunk', O.ozanam); group(g, 'mayerschool', -609, -330, 260, O.mayer); g.world.noPorch(-573, -500);
-  clear(g, -604, -328.7, 6); stores(g);
+  clear(g, -604, -328.7, 6); stores(g); late(g);
   clear(g, -303.5, -244.8, 4.5); mccormick(g);
   clear(g, -232.8, -890.9, 3, gone); group(g, 'apollo', -226, -893, 'chunk', T.apollo);
   for (const [x, z] of RACINE) clear(g, x, z, 2, gone); group(g, 'racine', -680, -516, 'chunk', R.racine);

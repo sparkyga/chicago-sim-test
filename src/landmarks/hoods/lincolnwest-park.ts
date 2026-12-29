@@ -67,8 +67,8 @@ function adams(k: Kit) {
 }
 /** Clybourn Park over the subway: green climbing towers with a brown roof, a net, swings, on wood chips. */
 function clybourn(k: Kit) {
-  parkSign(k.at(-206.4, 760.6, -Q * 1.5), { name: 'CLYBOURN PARK' }); walk(k, [[-218.6, 748.6], [-209.6, 750], [-196, 763.8], [-186, 763.4]], 2.1);
-  ironFence(k, [[-223.6, 743.6], [-181.7, 784.2]], { gates: [[-217.3, 749.6], [-197, 769.3]], h: 1.3 }); for (const [x, z] of [[-202.5, 756], [-198.8, 759.7], [-189.2, 763.6]]) bench(k.at(x, z, Q / 2), {});
+  parkSign(k.at(-205.8, 756.2, -Q * 1.5), { name: 'CLYBOURN PARK' }); walk(k, [[-218.6, 748.6], [-209.6, 750], [-196, 763.8], [-186, 763.4]], 2.1);
+  ironFence(k, [[-221.9, 741.8], [-180, 782.4]], { gates: [[-215.6, 747.8], [-195.3, 767.5]], h: 1.3 }); for (const [x, z] of [[-202.5, 756], [-198.8, 759.7], [-189.2, 763.6]]) bench(k.at(x, z, Q / 2), {});
 }
 /** Privet Park, the corner of Maud and Sheffield: a small playground of blue posts and yellow panels, hedges of privet. */
 function privet(k: Kit) {

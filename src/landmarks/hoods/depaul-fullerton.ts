@@ -95,8 +95,8 @@ export function f922(k: Kit) {
 /** The fences and garden walls along the sidewalk, open before every door. */
 export function fullertonFence(k: Kit) {
   const X = (z: number, ...xs: number[]) => xs.map((x): XZ => [x, z]);
-  ironFence(k, [[-34, -613.9], [-47.9, -613.4]], { h: 1.3, gap: 1.7, gates: X(-613.7, -39.4, -46.5) }); ironFence(k, [[-48.6, -613.4], [-59.8, -613]], { h: 1.3, gap: 1.7, gates: X(-613.2, -54.7) }); ironFence(k, [[-60, -613], [-88.2, -612.4]], { h: 1.3, gap: 1.7, gates: X(-612.7, -65.9, -78, -86.3) });
-  ironFence(k, [[-172.7, -611.2], [-189, -611]], { h: 1.2, gap: 1.7, gates: X(-611.1, -174.3, -183.8) });
+  ironFence(k, [[-34, -613.9], [-47.9, -613.4]], { h: 1.3, gap: 1.7, gates: X(-613.7, -39.4, -46.5), leaves: false }); ironFence(k, [[-48.6, -613.4], [-59.8, -613]], { h: 1.3, gap: 1.7, gates: X(-613.2, -54.7), leaves: false }); ironFence(k, [[-60, -613], [-88.2, -612.4]], { h: 1.3, gap: 1.7, gates: X(-612.7, -65.9, -78, -86.3), leaves: false });
+  ironFence(k, [[-172.7, -611.2], [-189, -611]], { h: 1.2, gap: 1.7, gates: X(-611.1, -174.3, -183.8), leaves: false });
   for (const a of [-170.9, -164.9, -158.1]) { const p = k.at(a, -611.3, 0), S = p.draw; S.box(0, 0.8, 0, 0.6, 2, 0.6, 0xa07a5c, B, 'b'); S.box(0, 1.85, 0, 0.74, 0.12, 0.74, 0xcfc6b2, CUT); p.block([[-0.3, -0.3], [0.3, -0.3], [0.3, 0.3], [-0.3, 0.3]], -0.2, 1.9); }
-  ironFence(k, [[-158.4, -611.5], [-164.6, -611.4]], { h: 1.2, gap: 1.6, gates: X(-611.45, -159.7) }); ironFence(k, [[-165.2, -611.4], [-170.6, -611.3]], { h: 1.2, gap: 1.6, gates: X(-611.35, -169.6) });
+  ironFence(k, [[-158.4, -611.5], [-164.6, -611.4]], { h: 1.2, gap: 1.6, gates: X(-611.45, -159.7), leaves: false }); ironFence(k, [[-165.2, -611.4], [-170.6, -611.3]], { h: 1.2, gap: 1.6, gates: X(-611.35, -169.6), leaves: false });
 }
