@@ -1,6 +1,6 @@
 // Counts what is wrong with the front walks of all houses: beside the steps, short of the sidewalk or over it, under the lawn, over other paving. A minute on four cores; the first time, and with
 // --fresh after places made by hand have changed, two more to ask the game what it wants of its workers.
-//   node tests/tools/walks.mjs [--parts 4] [--fresh] [--near x,z] [--list check] [--max 12] [--json file] [--edges]
+//   node tests/tools/walks.mjs [--parts 4] [--fresh] [--near x,z] [--list check] [--max 12] [--json file] [--edges] [--lanes file]
 import { spawn } from 'node:child_process';
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -20,4 +20,5 @@ if (process.argv.includes('--edges')) { // where a walk goes on into the next bl
   const E = [...new Set(R.flatMap((r) => r.edges).map(([x, z, k]) => `${Math.round(x * 10)},${Math.round(z * 10)}${k === 1 ? ',1' : ''}`))].sort((a, b) => a.split(',')[1] - b.split(',')[1] || a.split(',')[0] - b.split(',')[0]);
   writeFileSync(`${root}/src/world/build/leadends.ts`, `/** Made by tests/tools/walks.mjs --edges, see leads.ts. */\nexport const LEADENDS = '${E.join(' ')}';\n`); console.log(`${E.length} walks go on in the next block`);
 }
+if (opt('lanes')) writeFileSync(opt('lanes'), JSON.stringify(R.flatMap((r) => r.lanes))); // four corners of every walk and of the way out of every door, for passage.mjs
 if (opt('json')) writeFileSync(opt('json'), JSON.stringify(all));
