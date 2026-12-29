@@ -3,7 +3,7 @@ import type { Game } from '../../game/game';
 import type { Shape } from '../../world/build/shape';
 import { glaze, win } from '../exteriors/facade';
 import { vacate } from '../exteriors/house';
-import { clear, group, type Kit } from '../exteriors/kit';
+import { clear, group, label, type Kit } from '../exteriors/kit';
 import type { XZ } from '../exteriors/roofs';
 import { doors, house, iron, pierced, words, type Hole } from '../exteriors/townhouses';
 import { arc, lot, sheet } from './northcenter-parts';
@@ -148,9 +148,15 @@ function pointAtClark(k: Kit) {
   p.post(cx, cz, r + 0.3, -1, 20);
 }
 
+/** The billboard over the low house at 3047 N Clark: two pictures back to back on three posts. */
+function billboard(k: Kit) {
+  const p = k.at(88.5, -1941, 0, k.ground(88.5, -1946)), D = p.draw, ST = 0x4b4f52; for (const x of [-4.6, 0, 4.6]) { D.box(x, 8.4, 0, 0.34, 7.8, 0.34, ST, 0, 'b'); for (const s of [1, -1]) D.beam([x, 9.4, 0], [x, 9.9, s * 1.1], 0.12, ST); } D.box(0, 9.7, 0, 13, 0.16, 2.4, ST);
+  for (const s of [1, -1]) { D.box(0, 12.1, s * 0.62, 13, 4.5, 0.24, 0x2f3234); const [t, fg, bg] = s > 0 ? ['SOUP WEATHER', '#f4ead2', '#a8382c'] : ['TAKE THE TRAIN', '#1f3d5c', '#e9d9a8']; p.board(12.6, 4.1, label(t, fg, bg, { weight: 800, pad: 0.12 }), 0, 12.1, s * 0.76, { a: (-s * Math.PI) / 2, px: 28 }); for (const x of [-4, 0, 4]) D.beam([x, 14.3, s * 0.7], [x, 14.6, s * 1.9], 0.06, ST); }
+}
+
 export function large(g: Game) {
   for (const [r, at, d] of [[PODIUM, [56, -3577.6], 14], [VIRIDIAN, [47, -3681.7]], [HAL_S, [109.1, -1514.9]], [BUCK867, [-175.4, -2494]], [HALL_BACK, [-0.4, -1966.9]], [BELRAY, [-762.1, -2175]], [POINT, [44.9, -2082], 4]] as [XZ[], XZ, number?][]) vacate(g, r, at, d ?? 3);
   clear(g, 48, -2060, 8, { furniture: false, cars: false }); // no trees stand before the tower
   group(g, 'lve-eagle', 55, -3576, 'chunk', eagle); group(g, 'lve-viridian', 50, -3682, 'chunk', viridian); group(g, 'lve-halsted2831', 105, -1513, 'chunk', halsted2831);
-  group(g, 'lve-buck867', -182, -2490, 'chunk', buckingham867); group(g, 'lve-hall3046', 0, -1967, 'chunk', hall3046); group(g, 'lve-point', 34, -2110, 'chunk', pointAtClark); group(g, 'lve-belray', -762, -2175, 'chunk', belray);
+  group(g, 'lve-buck867', -182, -2490, 'chunk', buckingham867); group(g, 'lve-hall3046', 0, -1967, 'chunk', hall3046); group(g, 'lve-point', 34, -2110, 'chunk', pointAtClark); group(g, 'lve-billboard', 88.5, -1941, 'chunk', billboard); group(g, 'lve-belray', -762, -2175, 'chunk', belray);
 }

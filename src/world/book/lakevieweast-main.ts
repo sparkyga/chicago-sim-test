@@ -26,6 +26,13 @@ const diversey: Page[] = [
   { at: [-424.3, -2184.9], what: '1023-1025 W Belmont, 1937: a low hall with two restaurants, cream brick, licences of December 2026; records, and the roof from the air in 2025; no photo', kind: 'store', base: 0.2, wall: 0xbfae8c, trim: 'cream', frame: 'black', win: 'wide', head: 'none', top: 'curve', edge: 'band', marks: ['quoins'], bay: 'none', shop: true, sells: 'restaurant' },
   { at: [-724.1, -2228.6], what: '1154-1158 W Belmont at Racine, 1917: a children’s school in a row of old shops, red brown brick, big windows, licence of December 2026; records, and the roof from the air in 2025; no photo', kind: 'store', base: 0.3, wall: 0x92543f, round: true, trim: 'cream', frame: 'green', win: 'wide', head: 'stone', top: 'step', edge: 'band', marks: ['quoins', 'belt'], set: 1, bay: 'none', shop: false },
 ];
+/** Seen by the street camera of October 2022 on Halsted, Broadway and Clark. */
+const seen: Page[] = [
+  { at: [88.5, -1941], what: '3047 N Clark at the back of Halsted: one low storey of blond brick with single red ones in it, two dark windows, a big billboard on posts over the roof', kind: 'store', high: 4.6, flat: true, base: 0.2, wall: 0xc9ac84, round: true, trim: 'cream', frame: 'black', win: 'wide', head: 'none', top: 'coping', edge: 'none', marks: [], bay: 'none', shop: false, made: true },
+  { at: [97.2, -1704.4], what: '2925 N Halsted: three flats of pale grey limestone, a slanted bay from the cellar to the flat edge, broad windows, a stone stair', kind: 'greystone', floors: 3, base: 1.2, wall: 0xb9ae98, trim: 'limestone', frame: 'black', win: 'wide', head: 'stone', top: 'stone', edge: 'band', marks: ['belt', 'rough', 'garden'], bay: 'slant', porch: 'none' },
+  { at: [57, -3727.6], what: '3927 N Clarendon, 1896, seen across Broadway: a greystone with a round arch and a small front garden', kind: 'greystone', floors: 3, base: 1.05, wall: 0xafa48f, trim: 'limestone', frame: 'black', win: 'tall', head: 'arch', top: 'stone', edge: 'frieze', marks: ['belt', 'rough', 'garden'], bay: 'slant', porch: 'none' },
+  { at: [55.1, -3738.5], what: '3931 N Clarendon, 1896, seen across Broadway: the neighbor of 3927 in warmer stone, a square bay', kind: 'greystone', floors: 3, base: 1.05, wall: 0xb8a988, trim: 'limestone', frame: 'white', win: 'pair', head: 'stone', top: 'metal', metal: 'green', edge: 'corbel', marks: ['belt', 'rough', 'garden'], bay: 'square', porch: 'none' },
+];
 /** Addison Street on both sides of the L, after pictures of a street camera of October 2022. */
 const addison: Page[] = [
   { at: [-326.2, -3047.4], what: '950 W Addison, 1902: dark red brown brick and rough stone, round arches, a gable over a bay, a high red stair to the tavern', kind: 'brick', floors: 4, base: 1.5, wall: 0x6e4236, side: 0x8a5c49, trim: 'brown', frame: 'black', win: 'tall', head: 'arch', top: 'gable', edge: 'corbel', marks: ['belt', 'rough'], bay: 'slant', porch: 'none', sells: 'tavern' },
@@ -34,6 +41,7 @@ const addison: Page[] = [
 ];
 /** Corner houses and rows whose long side to the street was a bare wall. Size, year, walls and flats are on record, the rest is what such a house has here. */
 const corners: Page[] = [
+  { at: [118.3, -2065.2], what: '744 W California Terrace: a long narrow house behind Halsted, yellow tan brick; measured, no photo', kind: 'brick', floors: 3, base: 0.3, wall: 0xb8935a, round: true, trim: 'limestone', frame: 'white', win: 'pair', head: 'none', top: 'coping', edge: 'band', marks: ['belt'], bay: 'none', porch: 'none' },
   { at: [-755.0, -1609.6], what: '2900 N Racine at George, 1880: a two-flat in white boards, long side to George; records, no photo', kind: 'frame', floors: 3, base: 0.6, round: true, wall: 0xd9d8cf, trim: 'green', frame: 'green', win: 'tall', head: 'none', top: 'metal', metal: 'green', edge: 'band', marks: ['garden'], bay: 'none', porch: 'posts' },
   { at: [-987.9, -2489.4], what: '1307-1311 W Henderson, 1884: six flats in a flat-roofed house of cream boards, its long side to the street; records, no photo', kind: 'frame', floors: 3, base: 0.6, round: true, wall: 0xcfc6ad, trim: 'white', frame: 'black', win: 'pair', head: 'none', top: 'metal', metal: 'brown', edge: 'frieze', marks: [], bay: 'none', porch: 'hood' },
   { at: [-929.9, -2518.1], what: '3335 N Lakewood at Henderson, 1904: six flats, sage boards; records, no photo', kind: 'frame', floors: 3, base: 0.9, round: true, wall: 0x98a184, trim: 'cream', frame: 'white', win: 'tall', head: 'none', top: 'metal', metal: 'green', edge: 'corbel', marks: ['garden'], bay: 'slant', porch: 'hood' },
@@ -88,4 +96,4 @@ const trades: Page[] = [
   { at: [16.2, -2914.7], what: '3524 N Halsted, 2019: the trade on the ground floor, licences of December 2026', kind: 'store', sells: 'restaurant' },
   { at: [-245.8, -3807.3], what: '917-919 W Irving Park, 1917: the trade on the ground floor, licences of December 2026', kind: 'store', sells: 'clothes' },
 ];
-export const avenues: Page[] = [...diversey, ...addison, ...corners, ...trades];
+export const avenues: Page[] = [...seen, ...diversey, ...addison, ...corners, ...trades];
