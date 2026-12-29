@@ -53,6 +53,8 @@ All other buildings are dressed by rule, and a module that puts something on one
 
 - `pipeline/build_houses.py` decides once for every building what it is: style, colours, which neighbours match, trade, number on the door. It writes `public/data/houses.bin` in a few seconds and leaves the chunks alone. Run it after every change of the chunks, or houses swap their clothes. `src/world/build/look.ts` turns that into windows, doors, bays, the edge of the roof and the porch.
 - Walls (`facades.ts`), steps, porches and roofs (`houseTrim.ts`) and the shader (`src/render/walls.ts`) share the measures of `floors()` and `frontOf()` in `look.ts`. Change them in all places at once, or a stair leads to a window.
+- Houses until 1945 without a page have a `plan` (`PLAN` in `look.ts`): the window over the door and the others beside it, low stair windows, what a wooden house stands on, a ground floor of stone. It reaches the shader in the fourth byte of `color` (255 less the plan) and comes out in `inf.z` over 256. A page never has one, so whatever a plan does cannot change a page. `oriel`, `tower`, `crest` and `back` are shapes that only such houses get. Fronts over 40 m are divided into houses of about 28 m, each with its own brick (`joints` in `facades.ts`).
+- `node tests/tools/oldhouses.mjs` counts what the rules make of them, takes samples to look at, and says with `--save` and `--check` whether a house with a page has changed.
 - Whoever hangs a sign, a door or a clock on a mapped building needs its walls to stay as they are. `src/world/hung.ts` lists these buildings: nothing sticks out of their walls, and they keep their colours and windows. The suite `houses` fails and names the place when one is missing. Then:
 
 ```bash

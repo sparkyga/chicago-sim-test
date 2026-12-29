@@ -283,7 +283,7 @@ function joined(a: Pack['a'], b: number) {
 
 /** Does the front of a house end under a roof that only falls, from one end to the other? Builders here put a level edge before it. */
 export function aslant(a: Pack['a'], b: number, k = 1): boolean {
-  const { bp0, pr0, rv0, vxy, vf, proof, roof } = a, q = bp0[b], o = proof[q] * 8; if (o < 0 || !roof) return false;
+  const { bp0, pr0, rv0, vxy, vf, proof, roof } = a, q = bp0[b], o = proof[q] * 8; if (o < 0 || !roof || !vf) return false; // tiles of the distance do not know which wall is the front, and keep the slope
   const s = rv0[pr0[q]], e = rv0[pr0[q] + 1], c = 0.01 * k, r = { cx: roof[o], cz: -roof[o + 1], ca: Math.cos(roof[o + 2]), sa: Math.sin(roof[o + 2]), off: roof[o + 3], slope: roof[o + 4], top: roof[o + 5], t0: roof[o + 6], hipk: roof[o + 7], min: -1e9 };
   let m = -1, most = 3; for (let i = s; i < e; i++) { if ((vf[i] & 7) !== 6) continue; const j = i + 1 < e ? i + 1 : s, l = Math.hypot(vxy[j * 2] - vxy[i * 2], vxy[j * 2 + 1] - vxy[i * 2 + 1]) * c; if (l > most) { most = l; m = i; } }
   if (m < 0) return false;

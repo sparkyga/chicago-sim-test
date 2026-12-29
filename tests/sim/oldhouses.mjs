@@ -74,5 +74,6 @@ if (o.faults) { // what gave the rule away, counted the same way in every versio
     'fronts that end under a falling roof': rule.filter((h) => h.slant),
     'factories with their name on them more than once': all.filter((h) => !h.page && !h.made && h.names > 1),
   };
+  if (o.names) console.log(all.filter((h) => !h.page && !h.made && h.names > 1 && h.best).sort((a, b) => b.names - a.names).slice(0, 6).map((h) => `${h.names} ${h.x.toFixed(0)},${h.z.toFixed(0)} n ${h.best.nx.toFixed(2)},${h.best.nz.toFixed(2)} ${h.best.l.toFixed(0)} m`).join('\n'));
   console.log(`${homes.length} homes by rule until 1945; ${all.filter((h) => h.page && h.names > 1).length} factories with a page say their name more than once and were left`); for (const [k, L] of Object.entries(F)) console.log(String(L.length).padStart(6), k);
 }
