@@ -150,6 +150,8 @@ export function buildYards(p: Pack, plan: Uint8Array | null, size: number, L: La
   function beforeDoor(x: number, z: number, r = 7) { for (let k = 0; k < W.length; k += 4) { const dx = x - W[k], dz = z - W[k + 1]; if (Math.abs(dx) + Math.abs(dz) > r * 1.5) continue; const c = W[k + 2], s = W[k + 3], d = dx * c - dz * s, w = dx * s + dz * c; if (d > -0.5 && d < r && Math.abs(w) < 4) return true; } return false; }
   /** Right before the front of a house with a street door, not beside or behind it? No fence of boards higher than a table stands there. */
   function ahead(x: number, z: number) { for (let k = 0; k < W.length; k += 4) { const dx = x - W[k], dz = z - W[k + 1]; if (Math.abs(dx) + Math.abs(dz) > 15) continue; const c = W[k + 2], s = W[k + 3], d = dx * c - dz * s, w = dx * s + dz * c; if (d > 0.5 && d < 7 && Math.abs(w) < 7.5 && [0, 0.8, -0.8].some((o) => at(x - c * (d + 0.8) + s * o, z + s * (d + 0.8) + c * o) === C.BUILDING) && [0, 0.8, -0.8].every((o) => at(x + c * 0.6 + s * o, z - s * 0.6 + c * o) !== C.BUILDING)) return true; } return false; }
+  /** On a paved walk close along a wall: with nothing between the two but slabs chain link closes the doors and keeps nobody out. (nx, nz) leads across it. */
+  function idle(x: number, z: number, nx: number, nz: number) { if (!WALK.has(at(x, z))) return false; for (const s of [1, -1]) { let d = 0.25; while (d < 3.6 && WALK.has(at(x + nx * s * d, z + nz * s * d))) d += 0.25; if (d < 3.6 && at(x + nx * s * d, z + nz * s * d) === C.BUILDING && [0.5, 1].every((o) => WALK.has(at(x - nx * s * o, z - nz * s * o)))) return true; } return false; }
   /** Does a walk from a front door run here? */
   function paved(x: number, z: number) { return lanes.some((r) => Math.abs(r[0] - x) + Math.abs(r[1] - z) < 45 && inRing(r, x, z)); }
   /** Is a thing of radius r in the way of somebody who comes out of any front door? */
@@ -171,7 +173,7 @@ export function buildYards(p: Pack, plan: Uint8Array | null, size: number, L: La
     for (const { kind, h, tone, line } of mapped) if (!lost(line)) for (let e = 0; e + 1 < line.length; e++) {
       const [ax, az] = line[e], [bx, bz] = line[e + 1], l = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.ceil(l / 1.5)), at_ = (i: number): [number, number] => [ax + ((bx - ax) * i) / n, az + ((bz - az) * i) / n]; let from = -1;
       for (let i = 0; i <= n; i++) {
-        const [x, z] = at_(Math.min(i + 0.5, n)), ok = i < n && !shut(x, z) && !((kind === FENCE.BOARDS || kind === FENCE.PLANKS) && ahead(x, z));
+        const [x, z] = at_(Math.min(i + 0.5, n)), ok = i < n && !shut(x, z) && !((kind === FENCE.BOARDS || kind === FENCE.PLANKS) && ahead(x, z)) && !((kind === FENCE.LINK || kind === FENCE.SLATS) && l > 0.01 && idle(x, z, (az - bz) / l, (bx - ax) / l));
         if (ok) { if (from < 0) from = i; for (let u = -1; u < 2; u++) for (let v = -1; v < 2; v++) there.add((Math.floor(z) + v) * 512 + Math.floor(x) + u); }
         else if (from >= 0) { up.push({ A: at_(from), B: at_(i), h, kind, tone, set: true }); from = -1; }
       }
@@ -415,12 +417,8 @@ export function buildYards(p: Pack, plan: Uint8Array | null, size: number, L: La
     for (let k = 0; k < steps.length; k += STOOP.n) T.box(steps[k], steps[k + 1], steps[k + 2], 0, steps[k + 6] + (steps[k + 5] - 1) * steps[k + 7], -steps[k + 8] / 2, steps[k + 8] / 2);
     for (let k = 0; k < pads.length; k += 9) T.box(pads[k], pads[k + 1], pads[k + 2], pads[k + 3], pads[k + 4], pads[k + 5], pads[k + 6]);
     for (let k = 0; k < feet.length; k += 7) T.box(feet[k], feet[k + 1], feet[k + 2], feet[k + 3], feet[k + 4], feet[k + 5], feet[k + 6]);
-    // A car gets out of its garage: before every door that has paving within six metres, see "garage door" in render/walls.ts.
-    for (let b = 0; b < (bstyle?.length ?? 0); b++) if (bstyle[b] === STYLE.GARAGE) for (let r = pr0[bp0[b]], i = rv0[r], e = rv0[r + 1]; i < e; i++) {
-      const j = i + 1 < e ? i + 1 : rv0[r], ax = mid + vxy[i * 2] * 0.01, az = mid + vxy[i * 2 + 1] * 0.01, dx = mid + vxy[j * 2] * 0.01 - ax, dz = mid + vxy[j * 2 + 1] * 0.01 - az, l = Math.hypot(dx, dz); if ((vf[i] & 3) < 2 || l <= 3.2) continue;
-      const nx = -dz / l, nz = dx / l, X = ax + dx / 2, Z = az + dz / 2; let to = 0.25; while (to < 6 && !PUBLIC.has(at(X + nx * to, Z + nz * to))) to += 0.25;
-      if (to < 6) T.box(X, Z, Math.atan2(-nz, nx), 0, to + 0.3, 0.3 - l / 2, l / 2 - 0.3, 0);
-    }
+    // A car gets out of its garage: before every door that has paving within six metres, see `gates` in look.ts.
+    const G = (a as unknown as { gates?: Float32Array }).gates ?? []; for (let k = 0; k < G.length; k += 5) { let to = 0.25; while (to < 6 && !PUBLIC.has(at(G[k] + G[k + 2] * to, G[k + 1] + G[k + 3] * to))) to += 0.25; if (to < 6) T.box(G[k], G[k + 1], Math.atan2(-G[k + 3], G[k + 2]), 0, to + 0.3, -G[k + 4], G[k + 4], 0); }
     // Whoever comes out of a door gets to the next walk.
     for (const n of ways) { let to = n[4]; const paved = (d: number) => { const k = at(n[0] + n[2] * d, n[1] - n[3] * d); return WALK.has(k) || PUBLIC.has(k) || k === C.PARKING; }; while (to < 14 && !paved(to)) to += 0.25; T.box(n[0], n[1], Math.atan2(n[3], n[2]), n[4], to < 14 ? to + 0.3 : 8, -0.62, 0.62, 0); } // without a walk it is the first steps over the lawn that stay free
     return T;

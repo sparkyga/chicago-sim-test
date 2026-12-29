@@ -2,18 +2,17 @@
 
 Sent in by the neighborhoods, places as x,z. Many were seen before the new rules were in, so look at the common branch first. Cross out what is mended or gone.
 
-## trees
-- Trunks that leave under 1.05 m: 960,871; 1386,1140; 1185,1268; 1302,1782; 997,586
-- Trunks in the walk or at a wall: 39.5,1367.9; 301.6,206.4; 348.7,1388.2; -397.6,1511.1
-- Firs in the concrete wall of a ramp: -2873,-605
-- Christmas trees against fronts: -2195,354; -2723,0; -2760,-996
-- Branches across the sidewalk at head height: -2272,1850
-- A tree before the door of 1648 W Division: -1614,1780
-- Plants that hang from the wall of the trail read as chains of brown squares: -3040,681; -2583,656
-- DePaul, seen after the merge of trees: trunk in the walk -326,-790; -170,-894; -183,332; -175,635; -163,14; on its edge with a narrow way left -134,734; -34,-998; -183,298; utility pole in the walk at an alley -32.6,-797
-- Trunk in the line of an iron fence, bars run into it: -580,36; -135,-996; -57,808; 116,-427
+## trees (looked at again by eyes-nw)
+- Gone, looked at or by `trunks.mjs`: ~~960,871; 1386,1140; 1185,1268; 1302,1782; 997,586; 39.5,1367.9; 301.6,206.4; 348.7,1388.2; -397.6,1511.1; -2195,354; -2723,0; -2760,-996; -326,-790; -170,-894; -183,332; -175,635; -163,14; -34,-998; -183,298; -135,-996; 116,-427~~
+- Trunk close to the walk, on the grass: -134,734
+- The tree before 1648 W Division stands on its paved court still, a step from the way in: -1614,1780
+- Trunk in the line of an iron fence: -580,36 (the bars end at it now); -57,808 not looked at again
+- Plants that hang from the wall of the trail, better but not good: -3040,681; -2583,656
+- Branches across the sidewalk at head height, seen once, not there from the south: -2272,1850
+- Utility pole in the walk at an alley, not looked at again: -32.6,-797
 
 ## walks (done, so for the critics)
+- Hole in the ground beside the tower at 1648 W Division, -1598,1792: sent to eyes-sw
 - 957,652; -2480,-1050 (wedge of ground over the walk); 117,-2060; stop lines at -946,-1795
 - Pale slab in the crossing, a matter for the hand: -3093,482; -3109,406; -79,-1914; -224,-1810
 - A bare slab three metres high across the open court of 2008 to 2050 W Willow, perhaps from backs: -2366,680
@@ -24,7 +23,7 @@ Sent in by the neighborhoods, places as x,z. Many were seen before the new rules
 - Awnings that still go into a house of the next tile: 0.1,-3663.6; low ones: 265.6,-1460.1 and 150.6,917.1 (2.0 m)
 - A gap between two roofs in which one gets caught, 3436 and 3438 N Hamilton: -2677.25,-2705.85, 6.15 up. The suite `free` finds it only with some seeds (303763). It is on the common branch 5cbb6b35 too, so not from this branch; quarter of eyes-nw
 - 72 buildings with rails on one or two floors of a lower block (`rails.mjs`, "alone on the lowest block"), one of them looked at
-- 163 trunks in things made by hand, many along the quays (`joints.mjs --list "made by hand > trunk"`), for eyes-nw
+- 163 trunks in things made by hand, many along the quays (`joints.mjs --list "made by hand > trunk"`): not done by eyes-nw. `trunks.mjs` finds 8 that stand in something solid, the others are in what one walks through
 - A house's corner or bay fills half the walk, as surveyed: -506.7,3.6; -123,451. Steps on the walk: -178.5,500 (the yard fence runs into them); -180,433
 
 ## viaducts (done, so for eyes-se)
@@ -39,12 +38,13 @@ Sent in by the neighborhoods, places as x,z. Many were seen before the new rules
 - 82 places by hand, by neighborhood: `polish-flicker-list.md`. The largest: moody 1457,925; center -6,-3176; tn340 925,-1487; zoo-cultural 1170,36
 - Look whether it is gone: balconies whose rails drop out before the slabs, -2283,-360
 
-## fences (done, so for the critics)
-- Lone pieces: 463,1402; -65,1588; -1527,-1924; in the strip at the curb -2796,949; -2499,575
-- DePaul, seen after the merge: chain link flat before a factory front, across its doors: -597,493; -549,631; -521,611 (ends on the walk)
-- Chain link through or right behind an iron fence: -479,-41; -583,-71. Across the front path before the stairs: -396,-75
-- From a few metres on the mesh is gone and the top bar hangs alone: -432,-1215; -410,443; 23,-115; -89,120; -224,-1256
-- Black frame of two rails without bars before a wall: -388,464; -498,-136. Short piece alone beside the steps: -355,276; -355,313; -285,305; -244,-388; 2,-253
+## fences (looked at again by eyes-nw)
+- Gone or never one: ~~463,1402; -65,1588; -1527,-1924; -2796,949; -2499,575; -597,493; -549,631; -521,611; -396,-75; -498,-136; -388,464; -244,-388; 2,-253~~
+- ~~From a few metres on the mesh is gone and the top bar hangs alone~~ (a rule, mended)
+- Chain link of a neighbor behind an iron fence, as two neighbors have it: -479,-41; -583,-71
+- Short piece alone beside the steps: -355,276; -285,305. Not looked at again: -355,313
+- Two fences that end beside each other: -1876.7,-3313.4; -1919,-2071.5; -2198,-1983.9
+- Lone panel of boards beside an alley, before a side wall: -2159,-3041; -2136,-1925; -2422,-3177
 
 ## Nobody yet
 - Names of made-up shops repeat within sight: -2020,1845; -1850,1890; one name over every bay: -1645,1820; -2055,1248
