@@ -236,9 +236,9 @@ def main():
         P = [(q[2] - (B[i]["gmed"] or 0), sum(g.area for g in q[0])) for q in B[i].get("parts") or [] if len(q) > 2 and q[2] is not None]
         return bool(P) and lv[i] > 0 and (max(t for t, a in P if a >= 0.4 * max(k for _, k in P)) - 1.6) / lv[i] > 5
 
-    # The year where the map has none, and where another house has been built since. A page or a hand-made thing keeps what it was made for.
+    # The year where the map has none, and where another house has been built since: also when a house as high as four new floors has no more floors than that on the map, for old ones are lower. A page or a hand-made thing keeps what it was made for.
     for i, v in county.items():
-        if v["year"] and i not in book and i not in made and (not yr[i] or v["new"] and yr[i] < 1945 <= v["year"] or yr[i] < 1945 and v["year"] >= 1985 and outgrown(i)):
+        if v["year"] and i not in book and i not in made and (not yr[i] or v["new"] and yr[i] < 1945 <= v["year"] or yr[i] < 1945 and v["year"] >= 1985 and outgrown(i) or yr[i] < 1945 and v["year"] >= 1990 and h[i] >= 13.4 and lv[i] <= 4):
             yr[i] = told[i] = v["year"]
             if st[i] in (FRAME, BRICK, GREYSTONE, STORE) and yr[i] >= 1992:
                 st[i] = MODERN
