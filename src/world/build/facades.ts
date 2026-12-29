@@ -253,7 +253,7 @@ export function buildFacades(p: Pack): FacadeGeo {
           /** A bay that ends at the eave: three walls, a board round their top and a small lid that slopes back to the house. */
           const oriel = (u: number, w: number, D: number, y2: number, t1: number, H: number, over: boolean) => {
             const e = inset(w), u0 = u - w / 2, u1 = u + w / 2, R = [P(u0, 0, 0), P(u0 + e, D, 0), P(u1 - e, D, 0), P(u1, 0, 0)], W = [P(u0 - 0.06, 0, t1), P(u0 + e - 0.05, D + 0.07, t1), P(u1 - e + 0.05, D + 0.07, t1), P(u1 + 0.06, 0, t1)], A = P(u0 + e, 0, t1 + 0.27), B = P(u1 - e, 0, t1 + 0.27), low = (m: number[]) => [m[0], t1 - 0.2, m[2]];
-            for (let k = 0; k < 3; k++) { const m = R[k], n = R[k + 1], l = Math.hypot(n[0] - m[0], n[2] - m[2]); wall(m[0], m[2], n[0], n[2], 0, l, l, y2, t1, t1, H, 2 | (over ? 0 : GROUND) | BAY, front); }
+            for (let k = 0; k < 3; k++) { const m = R[k], n = R[k + 1], l = Math.hypot(n[0] - m[0], n[2] - m[2]); wall(m[0], m[2], n[0], n[2], 0, l, l, y2, t1, t1, H, 2 | (over ? 0 : GROUND) | BAY, K.type === 3 ? boxColor(front, dice(K.row, 52)) : front); }
             if (over) { const Q = R.map((m) => [m[0], y2, m[2]]); piece(Q[2], Q[1], Q[0], Q[3], trim); }
             piece(W[1], W[2], B, A, top, STUFF.SLATE, 0, w, D); piece(W[0], W[1], A, A, top); piece(W[2], W[3], B, B, top);
             to = fine; for (let k = 0; k < 3; k++) piece(low(W[k]), low(W[k + 1]), W[k + 1], W[k], trim); piece(low(W[2]), low(W[1]), low(W[0]), low(W[3]), trim); to = idx;
