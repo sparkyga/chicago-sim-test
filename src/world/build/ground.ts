@@ -124,7 +124,7 @@ export function curbEnds(sk: ArrayLike<number>, size: number): number[] {
 }
 
 /** `D` are the bridges over this ground. Where a road runs onto one, neither a curb nor the lip of the slab may cross it. `level` knows the docks that lie on the water. */
-export function buildGround(p: Pack, size: number, D: DeckGrid | null = null, level?: Level): GroundGeo {
+export function buildGround(p: Pack, size: number, D: DeckGrid | null = null, level?: Level, dip: (x: number, z: number) => number = () => 0): GroundGeo {
   const a = p.a;
   const gxy = a.gxy as Uint16Array, gk = a.gk as Uint8Array, gi = a.gi, sk = a.sk as Uint16Array;
   const wxy = a.wxy as Uint16Array, wk = a.wk as Uint8Array, wi = a.wi;
@@ -159,7 +159,7 @@ export function buildGround(p: Pack, size: number, D: DeckGrid | null = null, le
   for (let i = 0; i < nv; i++) {
     const x = gxy[i * 2] * q, z = gxy[i * 2 + 1] * q;
     pos[i * 3] = x;
-    const raw = H.at(x, z) + (gk[i] === C.WALL && high.has(key(i)) ? CURB_H : RAISE[gk[i]]), y = level ? level(x, z, gk[i], raw) : raw;
+    const raw = H.at(x, z) + (gk[i] === C.WALL && high.has(key(i)) ? CURB_H : RAISE[gk[i]]), y = level ? level(x, z, gk[i], raw) : RAISE[gk[i]] > 0 ? raw - dip(x, z) : raw;
     pos[i * 3 + 1] = y;
     pos[i * 3 + 2] = z;
     cls[i] = gk[i];
@@ -185,7 +185,7 @@ export function buildGround(p: Pack, size: number, D: DeckGrid | null = null, le
     const cap = s >= ns, o = (cap ? s - ns : steps[s]) * 6, S = cap ? ends : sk, k0 = cap ? 1 : q;
     const ax = S[o] * k0, az = S[o + 1] * k0, bx = S[o + 2] * k0, bz = S[o + 3] * k0;
     const hi = S[o + 4], lo = S[o + 5];
-    const up = (x: number, z: number) => { const h = H.at(x, z) + RAISE[hi]; return level ? level(x, z, hi, h) : h; }, ya = up(ax, az), yb = up(bx, bz);
+    const up = (x: number, z: number) => { const h = H.at(x, z) + RAISE[hi]; return level ? level(x, z, hi, h) : h - dip(x, z); }, ya = up(ax, az), yb = up(bx, bz);
     const dx = bx - ax, dz = bz - az, l = Math.hypot(dx, dz) || 1;
     const nx = -dz / l, nz = dx / l; // towards the lower side
     if (isWater(lo)) {
@@ -202,7 +202,7 @@ export function buildGround(p: Pack, size: number, D: DeckGrid | null = null, le
       if (cap) continue;
       const w = 0.16, e = 0.006;
       put(0, ax, ya + e, az, 0, 1, 0, C.CURB); put(1, bx, yb + e, bz, 0, 1, 0, C.CURB);
-      put(2, bx - nx * w, yb + e, bz - nz * w, 0, 1, 0, C.CURB); put(3, ax - nx * w, ya + e, az - nz * w, 0, 1, 0, C.CURB);
+      put(2, bx - nx * w, yb + e + dip(bx, bz) - dip(bx - nx * w, bz - nz * w), bz - nz * w, 0, 1, 0, C.CURB); put(3, ax - nx * w, ya + e + dip(ax, az) - dip(ax - nx * w, az - nz * w), az - nz * w, 0, 1, 0, C.CURB);
       quad();
     }
   }

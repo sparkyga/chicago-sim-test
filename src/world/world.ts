@@ -15,6 +15,7 @@ import { LANDINGS } from './landings';
 import { treadAt, Walks } from './walk';
 import { Green } from './green';
 import { BANKS, PEN, ROOFS, WANT, type Grown } from './build/grow';
+import { dips } from './build/mouths';
 import { HeightGrid, docked, type GroundGeo, type Level } from './build/ground';
 import type { BoxGeo } from './build/buildings';
 import type { FacadeGeo } from './build/facades';
@@ -35,6 +36,8 @@ export interface Chunk {
   cls: Uint8Array | null;
   pl: Int16Array | null;
   H: HeightGrid;
+  /** How far the curb is let down at a place of the chunk, see build/mouths.ts. */
+  dip: ((x: number, z: number) => number) | null;
   /** Docks that lie on the water, and the ends of the paths to them, have a height of their own. */
   level: Level | null;
   decks: DeckGrid | null;
@@ -615,7 +618,7 @@ export class World {
     const c: Chunk = {
       own: { walls: r.facades?.own ?? null, houses: r.props.houses, items: r.props.items }, i, j, x0, z0, group, solids, has: want, props, layers: { far: r.props.far, near: r.props.near, tiny: r.props.tiny, words: r.props.words, all: r.props.idx.length }, walls, trees: r.trees.m, raw: r.keep, buildings: r.keep.bstyle?.length ?? 0,
       cls: (r.keep.cls as Uint8Array) ?? null, pl: (r.keep.pl as Int16Array) ?? null,
-      doors: r.doors, H: new HeightGrid(r.keep.hgt as Int16Array), level: float.length ? docked(float) : null, decks: r.decks && new DeckGrid(r.decks, x0, z0),
+      doors: r.doors, H: new HeightGrid(r.keep.hgt as Int16Array), level: float.length ? docked(float) : null, dip: r.keep.low ? dips(r.keep.low as Float32Array) : null, decks: r.decks && new DeckGrid(r.decks, x0, z0),
     };
     this.halos.add(k, headsOf(c, s));
     this.chunks.set(k, c);
@@ -766,7 +769,7 @@ export class World {
     const c = this.chunkAt(x, z), cls = this.classAt(x, z);
     if (isWater(cls)) return { y: this.waterLevel(x, z, cls), cls, water: true, loaded: !!c };
     const y = (c ? c.H.at(x - c.x0, z - c.z0) : this.roughHeight(x, z)) + RAISE[cls];
-    return { y: c?.level ? c.level(x - c.x0, z - c.z0, cls, y) : y, cls, water: false, loaded: !!c };
+    return { y: c?.level ? c.level(x - c.x0, z - c.z0, cls, y) : c?.dip && RAISE[cls] > 0 ? y - c.dip(x - c.x0, z - c.z0) : y, cls, water: false, loaded: !!c };
   }
 
   /** How high the snow lies on soft ground at a spot, as it is drawn close by. People sink into it, birds stand on it. */
