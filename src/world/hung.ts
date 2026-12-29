@@ -1351,6 +1351,10 @@ export const HUNG: number[][] = [
   [-560, 66.1], // ext:lw:attic-clifton2
   [-559.6, 1275.7], // ext:wrigleylantern
   [-557.7, -106.3], // ext:lw:attic-clifton21
+  [-198.3, -2488.8], // ext:lve-buck867
+  [59.3, -3523.5], // ext:lve-eagle
+  [106.3, -1491.2], // ext:lve-halsted2831
+  [107.1, -1542.5], // ext:lve-halsted2831
   [-552.3, -3852.9, 1], // edge:78, edge:79
   [-546.1, 191.6], // ext:lw:crown
   [-529.3, -2946.7], // ext:addisonsigns, ext:sluggers
