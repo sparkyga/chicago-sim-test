@@ -283,7 +283,7 @@ export function buildFacades(p: Pack): FacadeGeo {
             if (over) { const Q = [7, 8, 9, 10].map((k) => C(k - 7 + 7, R, y2)); piece(Q[3], Q[2], Q[1], Q[0], trim); }
             piece([peak[0] - 0.04, peak[1] - 0.1, peak[2]], [peak[0] + 0.04, peak[1] - 0.1, peak[2]], [peak[0], peak[1] + 0.6, peak[2]], [peak[0], peak[1] + 0.6, peak[2]], metal);
           };
-          const G = roof && kind === 2 && !plain && !on && ground && r === pr0[q] && !(bflag[b] & 16) && !(a as unknown as { page?: unknown[] }).page?.[b] && st >= STYLE.FRAME && st <= STYLE.MODERN ? gableOf(a, q, i, roof, eave) : null, jut = G?.off ?? 0; // a page keeps the wall it has
+          const G = roof && kind === 2 && !plain && !on && ground && r === pr0[q] && !(bflag[b] & 16) && st >= STYLE.FRAME && st <= STYLE.MODERN ? gableOf(a, q, i, roof, eave) : null, jut = G?.off ?? 0;
           if (roof) {
             const cuts = bays.flatMap((q) => [q.u - q.w / 2, q.u + q.w / 2]), ts = [...wallCuts(roof, ax, az, bx, bz), ...hid, ...cuts.map((u) => u / L)].sort((m, n) => m - n), H = eave - o, over = lifted(), y2 = over ? o + over : y0;
             if (over) asShop(() => wall(ax, az, bx, bz, 0, L, L, y0, y2, y2, H, f, c, row ? sign : door));
@@ -300,7 +300,7 @@ export function buildFacades(p: Pack): FacadeGeo {
                 const m = L * ts[k], n = L * ts[k + 1], W = G.to - G.from, A = P(m, jut, 0), B = P(n, jut, 0);
                 if (Math.max(y0_, y1_) > eave + 0.02) wall(A[0], A[2], B[0], B[2], m - G.from, n - G.from, W, eave, Math.max(eave, y0_), Math.max(eave, y1_), H, f & ~4, c);
                 if (jut > 0.05) {
-                  piece(P(n, jut, eave), P(m, jut, eave), P(m, 0, eave), P(n, 0, eave), trim);
+                  piece(P(n, jut, eave), P(m, jut, eave), P(m, 0, eave), P(n, 0, eave), c.map((v) => v * 0.6));
                   for (const [u, y, w] of [[m, y0_, 1], [n, y1_, -1]]) if (y > eave + 0.05 && (w > 0 ? k === 0 : k + 2 === ts.length)) for (const t of [0, 1]) { const Q = [P(u, t ? jut : 0, eave), P(u, t ? 0 : jut, eave), P(u, t ? 0 : jut, y), P(u, t ? jut : 0, y)]; piece(Q[0], Q[1], Q[2], Q[3], c); }
                 }
               }
@@ -322,7 +322,7 @@ export function buildFacades(p: Pack): FacadeGeo {
             }
             // A window or two of its own in the gable, where there is room for it.
             const near = (t: number) => roofY(roof, ax + dx * t, az + dz * t);
-            const mine = !G || G.at >= 0 && G.at < L, peak = G ? G.at / L : ts.reduce((m, t) => (roofY(roof, ax + dx * t, az + dz * t) > roofY(roof, ax + dx * m, az + dz * m) ? t : m), 0), y1 = roofY(roof, ax + dx * peak, az + dz * peak), left = peak * L - (G?.from ?? 0), right = (G?.to ?? L) - peak * L; // a gable over several walls has its point and its windows once
+            const mine = !G || G.at >= 0 && G.at < L, peak = G ? G.at / L : ts.reduce((m, t) => (roofY(roof, ax + dx * t, az + dz * t) > roofY(roof, ax + dx * m, az + dz * m) ? t : m), 0), y1 = roofY(roof, ax + dx * peak, az + dz * peak), over_ = K.plan || !(a as unknown as { page?: unknown[] }).page?.[b] ? G : null, left = peak * L - (over_?.from ?? 0), right = (over_?.to ?? L) - peak * L; // a gable over several walls has its point and its windows once; one of a page gets no windows that it did not have
             if (mine && kind === 2 && !plain && left > 1.2 && right > 1.2) {
               to = fine;
               const h = y1 - near(peak - 0.9 / L), m = peak * L;
