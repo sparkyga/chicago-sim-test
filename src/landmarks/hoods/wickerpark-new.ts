@@ -171,8 +171,27 @@ export function hotel(k: Kit) {
 export function lucky(k: Kit) {
   const p = k.at(-1969.2, 837.6, -3 * Math.PI / 4), D = p.draw; D.box(0.1, 4.7, 0, 0.5, 1.9, 4.6, 0x1c1d22, 0); D.box(0.1, 5.72, 0, 0.6, 0.14, 4.8, 0xb23a5c); D.box(0.1, 3.68, 0, 0.6, 0.14, 4.8, 0xb23a5c); p.bump(-0.2, 0.4, -2.4, 2.4, 3.6, 5.8);
   letters(p, 'CLUB', 2.5, 0.85, 0.38, 5.1, 0, '#ff9dbd'); letters(p, 'LUCKY', 3.4, 0.85, 0.38, 4.2, 0, '#ff9dbd');
+  // One dark band over the windows of both streets, in place of the made-up shop names.
+  for (const [a, b, c, d] of [[-1968.9, 837.3, -1954.4, 836.9], [-1969.5, 812.7, -1968.9, 837.3]]) { const q = k.wall(a, b, c, d), l = Math.hypot(c - a, d - b); q.draw.box(0.16, 3.42, 0, 0.34, 1.05, l, 0x1c1d22, 0, 'k'); q.draw.box(0.2, 3.97, 0, 0.42, 0.08, l + 0.1, 0xb23a5c); if (l < 20) letters(q, 'RESTAURANT', 4.6, 0.55, 0.36, 3.42, -1.5, '#f2efe6'); }
 }
 /** The day nursery at 2129 W North, 2016: slate above, cast stone below, tiles like wood round the door, says its architects' page; which part is where is a guess. */
 export function nursery(k: Kit) {
-  const p = k.wall(-2574.3, 1073.7, -2603.4, 1074.5), D = p.draw; floor(p, 29.1, 3.9, [['panes', 9], ['lobby', 5], ['panes', 9], ['panes', 6]], 0xb9b4a8); letters(p, 'JCYS LUTZ FAMILY CENTER', 8.4, 0.62, 0.3, 4.35, 5.4, '#f2efe6'); D.box(0.12, 8.05, 0, 0.36, 0.2, 29.3, 0x3a3d40);
+  const p = k.wall(-2574.3, 1073.7, -2603.4, 1074.5), D = p.draw; floor(p, 29.1, 3.9, [['panes', 9], ['lobby', 5], ['panes', 9], ['panes', 6]], 0xb9b4a8); letters(p, 'JCYS LUTZ FAMILY CENTER', 7.6, 0.56, 0.3, 3.45, 9.6, '#2c3a4a', '#d8d3c6'); D.box(0.12, 8.05, 0, 0.36, 0.2, 29.3, 0x3a3d40);
 }
+
+/** Street doors for long fronts whose only door the rules put round the corner: along the wall in shares of its length, a surround of stone or a dark frame under a slab, a pane over the door, one step. */
+type Doors = [ax: number, az: number, bx: number, bz: number, at: number[], stone: number, leaf: number, late?: boolean];
+export const DOORS: Record<string, Doors> = {
+  hoyne1322: [-2480.28, 1596.71, -2480.98, 1569.26, [0.17, 0.5, 0.83], 0xcabfa6, 0x4a2f22], leavitt1307: [-2661.79, 1642.74, -2661.35, 1664.23, [0.5], 0xcabfa6, 0x24372e], hirsch2354: [-3064.96, 1470.28, -3032.95, 1469.78, [0.25, 0.75], 0xcabfa6, 0x5a2a22],
+  lemoyne1757: [-1840.74, 1223.8, -1859.04, 1224.16, [0.5], 0x3a3c40, 0x8a6242, true], potomac2214: [-2761.25, 1665.34, -2724.98, 1664.41, [0.13, 0.38, 0.62, 0.87], 0xcabfa6, 0x3a2a22], schiller1909: [-2065.44, 1433.56, -2083.02, 1433.8, [0.5], 0x2a2b2d, 0xa9794c, true],
+  wood1652: [-1886.3, 880.27, -1886.62, 863.5, [0.5], 0xcabfa6, 0x24372e], wood1311: [-1822.36, 1574.21, -1837.28, 1591.31, [0.5], 0xcabfa6, 0x4a2f22], leavitt1335: [-2659.82, 1539.8, -2659.7, 1543.76, [0.5], 0x8d8a83, 0x5a3c28, true],
+  lemoyneA: [-2656.39, 1300.41, -2651.66, 1300.29, [0.5], 0xb9ab8f, 0x5a2a22, true], lemoyneB: [-2636.58, 1300.1, -2632.15, 1299.98, [0.5], 0xb9ab8f, 0x24372e, true],
+};
+export const doors = ([ax, az, bx, bz, at, stone, leaf, late]: Doors) => (k: Kit) => {
+  const l = Math.hypot(bx - ax, bz - az), p = k.wall(ax, az, bx, bz), D = p.draw;
+  for (const t of at) {
+    const z = (t - 0.5) * l, w = late ? 1.7 : 2; D.box(0.09, 1.75, z, 0.18, 4, w, stone, CUT, 'b'); D.box(0.2, 1.45, z, 0.06, 2.6, 1.24, 0x17181a, 0, 'kb'); D.box(0.24, 1.28, z, 0.05, 2.12, 1.04, leaf, late ? 0 : M.BOARDS, 'kb'); sheet(p, 0.24, z - 0.5, z + 0.5, 2.4, 2.7, 0x39464c, M.WINDOW);
+    if (!late) sheet(p, 0.275, z - 0.32, z + 0.32, 1.3, 2.15, 0x39464c, M.WINDOW); D.box(0.29, 1.25, z + 0.4, 0.05, late ? 0.6 : 0.12, 0.05, 0xb9bbb8, G); D.box(late ? 0.55 : 0.2, late ? 3 : 3.55, z, late ? 1.1 : 0.4, late ? 0.14 : 0.3, w + 0.3, late ? 0x2a2b2d : stone, CUT);
+    D.box(0.42, 0.02, z, 0.84, 0.36, w - 0.2, 0xb5b0a4, CUT, 'b'); if (!late) for (const e of [1, -1]) D.box(0.22, 1.7, z + e * (w / 2 - 0.16), 0.12, 3.3, 0.3, stone, CUT, 'kb');
+  }
+};
