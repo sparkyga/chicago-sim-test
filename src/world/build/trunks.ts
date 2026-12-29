@@ -20,9 +20,9 @@ export const STEM: Record<number, number> = { [P.LAMP]: 0.14, [P.SIGNAL]: 0.15, 
 /** Room to pass on a walk, and how far from the curb a trunk stands there: its near side, in metres. */
 const PASS = 1.6, NEAR = 0.3, FAR = 0.62;
 
-/** Before the doors of garages at alleys: middle of the wall, the way out, half of the width, and how far it is to the alley. */
+/** Before the doors of garages, as look.ts has settled them (`gates`), or before every wall at an alley if nobody has: middle of the wall, the way out, half of the width, and how far it is to the alley. */
 export function drives(a: Pack['a'], size: number): number[] {
-  const { bstyle, bflag, bp0, pr0, rv0, vxy } = a, cls = a.cls as Uint8Array | undefined, out: number[] = [], c = size / 2; if (!bstyle || !cls) return out;
+  const { bstyle, bflag, bp0, pr0, rv0, vxy } = a, cls = a.cls as Uint8Array | undefined, out: number[] = [], c = size / 2, G = (a as unknown as { gates?: Float32Array }).gates; if (G) { for (let k = 0; k < G.length; k += 5) out.push(G[k], G[k + 1], G[k + 2], G[k + 3], G[k + 4], 3.7); return out; } if (!bstyle || !cls) return out;
   const kind = (x: number, z: number) => (x < 0 || z < 0 || x >= size || z >= size ? 0 : cls[Math.floor(z * 2) * 512 + Math.floor(x * 2)]);
   for (let b = 0; b < bstyle.length; b++) if (!bstyle[b] && !(bflag[b] & 4)) {
     const s = rv0[pr0[bp0[b]]], e = rv0[pr0[bp0[b]] + 1]; let q = 0; for (let i = s, j = e - 1; i < e; j = i++) q += vxy[j * 2] * vxy[i * 2 + 1] - vxy[i * 2] * vxy[j * 2 + 1];
@@ -143,6 +143,12 @@ export class Stands {
     if ([1, 2.2].some((up) => this.wall(x, z, r + 1, this.H.at(x, z) + up) < r + (stay ? 0.02 : 0.3)) || (stay ? this.hits(this.listed, x, z, 0.05) : this.hits(this.made, x, z, r))) return false;
     return !this.before(x, z, r, stay) && !this.hits(this.things, x, z, r + (stay ? 0.05 : 0.25)) && !this.car(x, z, r + (stay ? 0.02 : 0.12)) && !this.nearest(this.walls, x, z, r + (stay ? 0.02 : 0.12));
   }
+  /** From a paved walk between lawns, far from any street, onto the lawn within two and a half metres; null if it is not there or has no room. */
+  lawn(x: number, z: number, r: number): [number, number] | null {
+    if (!PAVED[this.at(x, z)] || this.rim(x, z) < 7 || this.curb(x, z).d < 7) return null;
+    for (let d = 0.4; d <= 2.8; d += 0.3) for (let q = 0; q < 16; q++) { const X = x + d * Math.cos(q * 0.3927), Z = z + d * Math.sin(q * 0.3927); if (EARTH[this.at(X, Z)] && !this.touch(X, Z, r - 0.1)[2] && this.good(X, Z, r, false) && !this.shut(X, Z) && !this.near(X, Z, x, z)) return [X, Z]; }
+    return null;
+  }
   /** Somebody stands here now, and the next one keeps two steps away. */
   keep(x: number, z: number) { this.point(this.taken, x, z, 0); }
   /** A step or two away from the wall that a crown of radius R would reach, at the height y, or null. The survey is no better than that either. */
@@ -156,7 +162,7 @@ export class Stands {
   /** Half a step away from the walk beside it, or null if it stands well or has no room for that. */
   shy(x: number, z: number, r: number): [number, number] | null {
     if (!EARTH[this.at(x, z)]) return null; const [u, v, n] = this.touch(x, z, r), l = Math.hypot(u, v); if (!n || l < 0.5) return null; let best = n, out: [number, number] | null = null;
-    for (const d of [0.25, 0.45, 0.7]) { const X = x - (u / l) * d, Z = z - (v / l) * d; if (X < 0.1 || Z < 0.1 || X > this.size - 0.1 || Z > this.size - 0.1) break; if (!EARTH[this.at(X, Z)]) break; const m = this.touch(X, Z, r)[2]; if (m < best && this.good(X, Z, r, false) && !this.shut(X, Z) && !this.near(X, Z, x, z)) { best = m; out = [X, Z]; if (!m) break; } }
+    for (const d of [0.25, 0.45, 0.7, 1]) { const X = x - (u / l) * d, Z = z - (v / l) * d; if (X < 0.1 || Z < 0.1 || X > this.size - 0.1 || Z > this.size - 0.1) break; if (!EARTH[this.at(X, Z)]) break; const m = this.touch(X, Z, r)[2]; if (m < best && this.good(X, Z, r, false) && !this.shut(X, Z) && !this.near(X, Z, x, z)) { best = m; out = [X, Z]; if (!m) break; } }
     return out;
   }
   /** Between two walls less than `wide` metres apart? */

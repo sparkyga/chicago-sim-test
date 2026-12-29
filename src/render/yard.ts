@@ -87,10 +87,10 @@ export function yardMaterial() {
           hold = 0.0; lights = 1.0;
         } else { float g = mix(0.5, vnoise(w * 9.0) * 0.5 + 0.5 * h21(floor(w * 21.0)), mid); c = vLeaf.rgb * (0.42 + 0.72 * g) * (0.5 + 0.5 * vDim); hold = 1.0; }
       } else if (code == ${K.IRON} || code == ${K.RAILS}) { // bars with a leaf on top of each, or ending in a rail; a post every eight feet
-        bool leaf = code == ${K.IRON};
-        float H = vDim * 2.55, v = vHigh, s = 0.115, low = leaf ? 0.155 : 0.0, rail = max(band(v, 0.09, 0.125, px), max(band(v, H - low - 0.035, H - low, px), leaf ? 0.0 : band(v, H - 0.17, H - 0.14, px))), q = abs(fract(u / s) - 0.5) * s, t = clamp((H - v) / 0.10, 0.0, 1.0);
-        float half_ = leaf && t < 1.0 ? 0.0085 + 0.011 * sin(3.1416 * min(1.0, t * 1.25)) - 0.0085 * (1.0 - smoothstep(0.0, 0.3, t)) : 0.0085, bars = clamp((half_ - q) / px + 0.5, 0.0, 1.0), post = band(abs(fract(u / 2.44) - 0.5) * 2.44, -0.028, 0.028, px);
-        a = max(max(rail, post), mix(bars, leaf ? 0.26 * smoothstep(0.0, 0.5, t) : 0.26, smoothstep(0.030, 0.060, px)));
+        bool leaf = code == ${K.IRON}; float far = pow(3.0, clamp(ceil(log(px / 0.034) / 1.0986), 0.0, 2.0)); // with every step of the distance one bar in three stays, thicker, or they would run into a gray sheet
+        float H = vDim * 2.55, v = vHigh, s = 0.115 * far, low = leaf ? 0.155 : 0.0, rail = max(band(v, 0.09, 0.125, px), max(band(v, H - low - 0.035, H - low, px), leaf ? 0.0 : band(v, H - 0.17, H - 0.14, px))), q = abs(fract(u / s) - 0.5) * s, t = clamp((H - v) / 0.10, 0.0, 1.0);
+        float half_ = leaf && t < 1.0 ? 0.0085 + 0.011 * sin(3.1416 * min(1.0, t * 1.25)) - 0.0085 * (1.0 - smoothstep(0.0, 0.3, t)) : 0.0085; if (far > 1.0) half_ = max(half_, 0.45 * px); float bars = clamp((half_ - q) / px + 0.5, 0.0, 1.0), post = band(abs(fract(u / 2.44) - 0.5) * 2.44, -0.028, 0.028, px);
+        a = max(max(rail, post), mix(bars, leaf ? 0.26 * smoothstep(0.0, 0.5, t) : 0.26, smoothstep(0.27, 0.40, px)));
         if (a < 0.04) discard;
         hold = 0.0; lights = step(H - 0.22, v);
       } else if (code == ${K.PIPE}) {

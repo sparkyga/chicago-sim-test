@@ -377,6 +377,8 @@ const PARK: [number, number][] = [[T.ELM, 22], [T.OAK, 24], [T.MAPLE, 18], [T.LO
 const YARD: [number, number][] = [[T.MAPLE, 30], [T.LOCUST, 14], [T.ELM, 14], [T.COTTONWOOD, 9], [T.CRAB, 10], [T.PEAR, 8], [T.OAK, 8], [T.HAWTHORN, 4]];
 const WATER = new Set<number>([C.LAKE, C.POND, C.RIVER]), ROAD = new Set<number>([C.STREET, C.PAINT_WHITE, C.PAINT_YELLOW, C.PAINT_GREEN]), WALK = new Set<number>([C.SIDEWALK]), PARKLAND = new Set<number>([C.GRASS, C.MEADOW, C.WOODS, C.TRAIL, C.PATH, C.SAND, C.PITCH]);
 const HARD = new Set<number>([C.PAVED, C.PLAZA, C.PARKING, C.SERVICE, C.SIDEWALK]), FAST = new Set<number>([C.HIGHWAY, C.WALL]);
+/** Where somebody walks or drives: no skirt of a fir lies on it. */
+const WAYS = new Set<number>([C.PATH, C.TRAIL, C.STEPS, C.PAVED, C.PLAZA, C.ALLEY, C.SERVICE, C.PARKING, C.BOARDWALK]);
 const RING = Array.from({ length: 8 }, (_, i) => [Math.cos(i * 0.785), Math.sin(i * 0.785)]);
 
 /** Three numbers of its own for every tree, from 0 to 1. The distant list keeps places to 2 cm and the detailed one to 4 mm, so only the square
@@ -404,7 +406,7 @@ function sort(x: number, z: number, h: number, r: number, cls: (x: number, z: nu
   const wet = around(9, WATER) + around(16, WATER), park = (PARKLAND.has(here) ? 4 : 0) + around(10, PARKLAND);
   if (wet > 2 && !road) { if (h < 16 && slim < 1.35 && p < 0.55) return T.WILLOW; if (p > 0.55) return T.COTTONWOOD; }
   // Firs belong into parks and back yards: not on paving, not beside a ramp, not before the front of a house.
-  if (h > 5 && !road && slim > 1.25 && slim < 3 && r < 4.6 && q < (park > 6 ? 0.30 : 0.24) && !HARD.has(here) && !around(5, WALK) && !around(2.5, WALK) && !around(4, FAST) && !around(8, FAST) && (park > 6 || !around(9, ROAD) && !around(12, ROAD))) // their skirts would cover the walk to a door
+  if (h > 5 && !road && slim > 1.25 && slim < 3 && r < 4.6 && q < (park > 6 ? 0.30 : 0.24) && !HARD.has(here) && !around(5, WALK) && !around(2.5, WALK) && !around(Math.min(r, 3.5) + 0.5, WAYS) && !around(1.4, WAYS) && !around(4, FAST) && !around(8, FAST) && (park > 6 || !around(9, ROAD) && !around(12, ROAD))) // their skirts would cover the walk to a door
     return h > 9 && p < 0.35 ? T.PINE : T.SPRUCE;
   if (h < 6.5 && r > 1.2 && !road && p < 0.72) return q < 0.62 ? T.CRAB : T.HAWTHORN;
   if (road) {
