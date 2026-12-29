@@ -206,7 +206,7 @@ function girders(k: Kit, [X, Z, ux, uz, half]: (typeof DECKS)[number]) {
   };
   for (let i = 0; i <= n; i++) {
     const o = -half + 0.7 + (i * (half * 2 - 1.4)) / n, run: [number, number][] = []; if (roof(...at(0, o)) !== roof(...at(0, o))) continue;
-    for (const e of [-1, 1]) for (let s = e < 0 ? -STEP : 0; abs(s) <= 57; s += e * STEP) { const y = roof(...at(s, o)), put = (s: number, y: number) => { if (e < 0) run.unshift([s, y]); else run.push([s, y]); }; if (y === y) { put(s, y); continue; } for (let d = STEP - 0.4; d > 0.3; d -= 0.4) { const v = roof(...at(s - e * (STEP - d), o)); if (v === v) { put(s - e * (STEP - d), v); break; } } break; } // on into the bank
+    for (const e of [-1, 1]) for (let s = e < 0 ? -STEP : 0; abs(s) <= 57; s += e * STEP) { let y = roof(...at(s, o)); const was = (e < 0 ? run[0] : run[run.length - 1])?.[1] ?? y; const on = abs(y - was) > 0.6; if (on) y = NaN; const put = (s: number, y: number) => { if (e < 0) run.unshift([s, y]); else run.push([s, y]); }; if (y === y) { put(s, y); continue; } for (let d = STEP - 0.4; d > 0.3; d -= 0.4) { const v = roof(...at(s - e * (STEP - d), o)); if (abs(v - was) < 0.6) { put(s - e * (STEP - d), v); break; } } if (on) put(s + e * 1.6, was); break; } // on into the bank, but not down to another slab
     // Long pieces as far as the underside is straight.
     for (let a = 0; a < run.length - 1;) { let b = run.length - 1; while (b > a + 1 && run.slice(a + 1, b).some(([s, y]) => abs(mix(run[a][1], run[b][1], (s - run[a][0]) / (run[b][0] - run[a][0])) - y) > 0.07)) b--; beam(at(run[a][0], o), at(run[b][0], o), run[a][1], run[b][1], 0.17, DEEP, 0x6d7469, M.STEEL); a = b; }
   }
