@@ -255,7 +255,7 @@ export function buildFacades(p: Pack): FacadeGeo {
             }
           }
           /** Over a sidewalk a bay starts on the second floor. */
-          const paved = () => bays.some((B) => [[-0.5, 0.35], [-0.25, B.d + 0.05], [0, B.d + 0.25], [0.25, B.d + 0.05], [0.5, 0.35]].some(([t, d]) => { const k = under(ax + ux * (B.u + B.w * t) + nx * d, az + uz * (B.u + B.w * t) + nz * d); return k >= 1 && k <= 7; }));
+          const paved = () => bays.some((B) => [[-0.25, B.d - 0.1], [0, B.d], [0.25, B.d - 0.1]].some(([t, d]) => { const k = under(ax + ux * (B.u + B.w * t) + nx * d, az + uz * (B.u + B.w * t) + nz * d); return k >= 1 && k <= 7; }));
           const lifted = () => (K.oriel && Q.n > 1 && bays.length || paved() ? K.b0 + fh - 0.12 : 0);
           /** A bay that ends at the eave: three walls, a board round their top and a small lid that slopes back to the house. */
           const oriel = (u: number, w: number, D: number, y2: number, t1: number, H: number, over: boolean) => {
