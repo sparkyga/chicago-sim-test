@@ -26,7 +26,7 @@ No photograph of nearly all of these buildings is open to us. The pages say so: 
 
 ## Checks
 
-Triangles on six streets of these parts: 1,094 k before, 1,097 k after, draw calls one or two more. `houses` 4/4, `book` 8/8, `near` 8/8, `fronts` 9/9, `papers` 33/33, `free` 12/12, `visit` 12/12.
+Triangles on six streets of these parts: 1,094 k before, 1,097 k after, draw calls one or two more. On 8e2479f5: `book` 8/8, `near` 8/8, `fronts` 9/9, `papers` 33/33, `visit` 12/12, `free` 11/12 (one player on foot at 1245.7, 935.5, Old Town, not from here). `houses` 3/4 on 245ea631: `hung.ts` lacks three spots (-2269.4,-1252.8; -1088.2,-690.4; 881.3,-2174.1), which its next making adds.
 
 ## Weak
 

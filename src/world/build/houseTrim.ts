@@ -24,7 +24,7 @@ const LEDS = ['abcdef', 'bc', 'abged', 'abgcd', 'fgbc', 'afgcd', 'afgedc', 'abc'
 
 /** What stands before, behind and on top of the ordinary houses: steps and porches, balconies, canopies, the wooden stairs of the alleys, chimneys,
  *  coolers, tanks. All placed by rule, in the measure of `floors` and `frontOf`, so that doors meet steps. */
-export function houseTrim(a: Pack['a'], size: number, S: Shape, H: HeightGrid, posts: Posts, steps: number[], doors: number[], pads: number[], own = new Uint32Array(a.bstyle.length + 1), /** Where back porches stand, as in `pads`: x, z, angle, from and to along it and beside it. */ feet: number[] = [], /** For what nobody sees from afar. */ close = S.idx) {
+export function houseTrim(a: Pack['a'], size: number, S: Shape, H: HeightGrid, posts: Posts, steps: number[], doors: number[], pads: number[], own = new Uint32Array(a.bstyle.length + 1), /** Where back porches stand, as in `pads`: x, z, angle, from and to along it and beside it. */ feet: number[] = [], /** For what nobody sees from afar. */ close = S.idx, /** And what a phone does without. */ fine = S.idx) {
   const { bp0, pr0, rv0, vxy, vf, pz1, bstyle, bseed, bflag, bfl, bgmed, proof } = a;
   const c = size / 2, tops = (a as unknown as { tops?: Float32Array[] }).tops ?? []; // roofs, or parts of them, that are kept free
   const rings: { r: Float32Array; x0: number; x1: number; z0: number; z1: number }[] = [];
@@ -398,11 +398,11 @@ export function houseTrim(a: Pack['a'], size: number, S: Shape, H: HeightGrid, p
       if (tops.some((r) => inRing(r, c + x, c + z))) return false;
       laid.push(x, z, m); S.at(c + x, top, c + z, ang); return true;
     };
-    const full = (a.broof?.[b] ?? 0) >> 5, page = !!pageOf(a, b), small = <T,>(f: () => T) => { const m = S.idx; S.idx = close; f(); S.idx = m; }; // full: how much stands on it in the picture from the air, 0 to 7
+    const full = (a.broof?.[b] ?? 0) >> 5, page = !!pageOf(a, b), small = (f: () => void, to = fine) => { const m = S.idx; S.idx = to; f(); S.idx = m; }; // full: how much stands on it in the picture from the air, 0 to 7
     if (st === STYLE.GARAGE) { // where people live close together the garage carries the garden
       const w = Math.min(bl - 0.75, 6.6), e = Math.min(deep - 0.75, 6.6);
       if (area > 24 && area < 130 && w > 2.6 && e > 2.6 && d(140) < (full > 3 ? 0.9 : full === 3 ? 0.45 : 0.03) && at(bl / 2, deep / 2, w, e)) {
-        deckOn(S, sd, w, e, close, d(139) < 0.3); tally.to?.push({ what: 'decks on garages', x: c + ax, z: c + az }); const g = bgmed[b] * 0.01, h = top - g;
+        deckOn(S, sd, w, e, close, fine, d(139) < 0.3); tally.to?.push({ what: 'decks on garages', x: c + ax, z: c + az }); const g = bgmed[b] * 0.01, h = top - g;
         for (let i = 0; i < n && h < 4; i++) { // and stairs up to it from the garden
           const j = (i + 1) % n, x = R.r[i * 2], z = R.r[i * 2 + 1], l = Math.hypot(R.r[j * 2] - x, R.r[j * 2 + 1] - z), vx = (R.r[j * 2] - x) / l, vz = (R.r[j * 2 + 1] - z) / l, X = x + (vx * l) / 2, Z = z + (vz * l) / 2;
           if (l < 4.4 || (vf[rv0[pr0[q]] + i] & 3) > 1 /* there is its door */ || [-1, -0.5, 0, 0.5, 1].some((m) => [0.3, 0.5, 1, 1.5].some((o) => { const r = Math.min(l / 2, 2.4), p = X + vx * m * r - vz * o, q = Z + vz * m * r + vx * o, k = kind(c + p, c + q); return p < -c || q < -c || p > c || q > c || !k || k <= 7 || taken(p, q); })) || trunk(X - vz * 0.5, Z + vx * 0.5, l / 2) || busy(b, c + X, c + Z, vx, vz, -vz, vx, l / 2, 1.2)) continue;
@@ -423,12 +423,12 @@ export function houseTrim(a: Pack['a'], size: number, S: Shape, H: HeightGrid, p
       if (page || area > 420 || deep < 4 || d(130) > (full > 4 ? 0.65 : full === 4 ? 0.35 : full === 3 ? 0.12 : 0.02)) return;
       const w = Math.min(bl * 0.38, 3.6 + 3 * d(131)), e = Math.min(deep - 1.3, 5), s = rv0[pr0[q]]; let back = 1; // which end of the longest wall lies at the back
       for (let i = 0; i < n; i++) if ((vf[s + i] & 3) === 2 && vf[s + i] & 4) { const j = (i + 1) % n, t = ((R.r[i * 2] + R.r[j * 2]) / 2 - ax) * ux + ((R.r[i * 2 + 1] + R.r[j * 2 + 1]) / 2 - az) * uz; back = t < bl / 2 ? 1 : -1; }
-      if (w > 2.6 && e > 2.4 && at(back > 0 ? bl - w / 2 - 0.7 : w / 2 + 0.7, deep / 2, w, e)) { deckOn(S, sd, w, e, close, d(132) < 0.12); tally.to?.push({ what: 'decks on roofs', x: c + ax, z: c + az }); }
+      if (w > 2.6 && e > 2.4 && at(back > 0 ? bl - w / 2 - 0.7 : w / 2 + 0.7, deep / 2, w, e)) { deckOn(S, sd, w, e, close, fine, d(132) < 0.12); tally.to?.push({ what: 'decks on roofs', x: c + ax, z: c + az }); }
     };
     /** Domes and panes that let light into the middle of the house, panels for power, an old aerial. */
     const windows = () => {
       if (!page && d(120) < 0.045 && area > 70 && area < 700) { const w = Math.min(bl * 0.4, 8), e = Math.min(deep * 0.55, 5); if (e > 2 && w > 2 && at(bl * (d(121) < 0.5 ? 0.3 : 0.6), deep * 0.5, w, e)) solar(S, w, e, uz, ux); }
-      if (d(122) < 0.5) for (let k = 0, q = 1 + Math.floor(2.4 * d(123)); k < q; k++) if (at(bl * (0.3 + 0.45 * ((k + d(124)) / q)), deep * (d(125) < 0.5 ? 0.36 : 0.62), 0.75, 1.15)) small(() => { S.box(0, 0.13, 0, 0.75, 0.26, 1.15, 0x5f6162, 0, 'tb'); S.quad([-0.37, 0.26, 0.57], [0.37, 0.26, 0.57], [0, 0.42, 0], [-0.37, 0.26, -0.57], 0x9fb0b4, 13); S.quad([0.37, 0.26, 0.57], [0.37, 0.26, -0.57], [-0.37, 0.26, -0.57], [0, 0.42, 0], 0x9fb0b4, 13); });
+      if (d(122) < 0.5) for (let k = 0, q = 1 + Math.floor(2.4 * d(123)); k < q; k++) if (at(bl * (0.3 + 0.45 * ((k + d(124)) / q)), deep * (d(125) < 0.5 ? 0.36 : 0.62), 0.75, 1.15)) small(() => { S.box(0, 0.13, 0, 0.75, 0.26, 1.15, 0x5f6162, 0, 'tb'); S.quad([-0.37, 0.26, 0.57], [0.37, 0.26, 0.57], [0, 0.42, 0], [-0.37, 0.26, -0.57], 0x9fb0b4, 13); S.quad([0.37, 0.26, 0.57], [0.37, 0.26, -0.57], [-0.37, 0.26, -0.57], [0, 0.42, 0], 0x9fb0b4, 13); }, close);
       if (old && d(126) < 0.05) small(() => { if (at(bl * (0.2 + 0.6 * d(127)), deep * 0.3, 0.8, 0.8)) aerial(S, sd); });
     };
     if (old && area > 40) {
