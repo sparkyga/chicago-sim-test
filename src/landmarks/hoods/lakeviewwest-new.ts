@@ -100,7 +100,12 @@ function l3310(k: Kit) {
   }, { low: 0.4, roof: 0xc9c7c0 }); mass(k, [to(N, D), [-1715.9, -2433.9], [-1715.7, -2421.9], [-1707.6, -2421.5], to(E, D)], y0, 4.6, brown, (S, _l, i) => { if (i === 1) for (const z of [3, -3]) { S.box(0.04, 1.4, z, 0.08, 2.8, 3.4, 0x8a8d90); door(S, 0.1, 0, 0.95, 0x33363a, { c: 0 }); } }, { low: 0.6, roof: 0xc9c7c0 });
   const p = k.at(-1697, -2430, 0, y0); p.box(0, top + 0.5, 0, 6, 2.2, 8, metal, 0, 'b'); p.box(-1, top + 1.6, 0, 3, 3.6, 3, metal, 0, 'b');
 }
+/** A corner of two feet between three houses off Ashland Avenue, with a slit on either side: closed up to the lowest roof, nobody who fell in came out again. */
+function corner(k: Kit) {
+  const x = -1608.1, z = -3581.75, y0 = 6.4, y1 = 11.26, a = 1.4, b = 0.6, p = k.at(x, z, 0, 0), r: XZ[] = [[a, b], [a, -b], [-a, -b], [-a, b]], v = r.map(([u, w]) => p.world(u, y1, w)); p.block(r, y0, y1); p.draw.quad([a, y1, b], [a, y1, -b], [-a, y1, -b], [-a, y1, b], 0x8f8c85, CUT, true); p.floors.quad(v[0], v[1], v[2], v[3], 0.2, 6);
+}
 export function later(g: Game) {
+  quarter(g, 'lw-corner', -1607, -3582, [['lw-corner', -1607, -3582, 'chunk', corner]]);
   g.world.cut(-1690, -2428); g.world.cut(-1703, -2433); g.world.clearing([[-1694.2, -2447], [-1717, -2435], [-1716.2, -2415.5], [-1704, -2415.2], [-1682.6, -2426.2]], { doors: true, cars: false });
   g.world.cut(-1731, -3779); g.world.cut(-1639, -2314); g.world.clearing([[-1738.2, -3792], [-1723.5, -3792], [-1723.5, -3767], [-1738.2, -3767]], { doors: true, cars: false }); g.world.clearing([[-1646.2, -2316], [-1633.4, -2322.6], [-1626.4, -2318], [-1638.4, -2303], [-1646.4, -2307.5]], { doors: true, cars: false });
   const L: [number, number, number, number][] = [[-1545, -1519.5, -2787.4, -2726.7], [-1541.6, -1517.9, -2726.9, -2689.6], [-1543.2, -1515.4, -2690, -2643.4], [-2039, -2008.2, -3544.8, -3505.4], [-1950.8, -1909.8, -3044, -3001.6]]; for (const [a, b, n, s] of L) g.world.clearing([[a, n], [b, n], [b, s], [a, s]], { buildings: true, doors: true, cars: false });

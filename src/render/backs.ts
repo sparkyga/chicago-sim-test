@@ -70,7 +70,7 @@ vec3 piers(vec3 c, float u, float v, float L, float H, float sd, float step_, fl
 
 /** The ground floor of a shop or a hall toward the alley: no windows, but a steel door with a lamp, meters with their pipes, a small window of glass blocks or behind bars, the mouth of the kitchen's fan, now and then a roll door. One thing to five metres, and always one door.
  *  cell: number and width of the column of windows that is missing here, or 0 and 0 where there are none at all. There only meters and such hang, no doors. */
-vec3 service(vec3 c, float u, float v, float L, vec2 cell, float sd, float kind, float px, float e, float g) {
+vec3 service(vec3 c, inout vec3 glow, float u, float v, float L, vec2 cell, float sd, float kind, float px, float e, float g) {
   if (v > 4.2 || L < 5.0) return c;
   bool gap = cell.y > 0.0; float n = floor(L / 5.2), w = gap ? cell.y : L / n, i = gap ? cell.x : floor(u / w), s2 = sd + L * 1.7, r = h21(vec2(i * 3.1 + 0.7, s2)), x = u - (i + 0.5) * w - (fract(r * 61.0) - 0.5) * 0.9, m = 1.0 - smoothstep(0.10, 0.4, px), fine = 1.0 - smoothstep(0.02, 0.07, px), k;
   if (gap) r = 0.36 + r * 0.8; else if (i == floor(n * fract(s2 * 0.31))) r = kind > 2.5 ? r * 0.30 : 0.25; else if (kind < 1.5) r = 0.33 + r * 0.9;
@@ -80,7 +80,8 @@ vec3 service(vec3 c, float u, float v, float L, vec2 cell, float sd, float kind,
   } else if (r < 0.36) {
     c = mix(c, tin * 0.6, m * band(x, -0.57, 0.57, e) * upto(v, 2.2, g)); c = mix(c, tin * (0.9 + 0.2 * nz(vec2(u, v) * 1.3 + sd)), band(x, -0.49, 0.49, e) * upto(v, 2.12, g));
     c = mix(c, vec3(0.45), fine * band(x, 0.31, 0.41, e) * band(v, 0.95, 1.13, g)); c = mix(c, stone, m * band(x, -0.62, 0.62, e) * upto(v, 0.13, g));
-    c = mix(c, vec3(0.62, 0.60, 0.52), m * band(x, -0.13, 0.13, e) * band(v, 2.48, 2.72, g));
+    k = band(x, -0.13, 0.13, e) * band(v, 2.48, 2.72, g); c = mix(c, vec3(0.62, 0.60, 0.52), m * k);
+    if (fract(r * 83.0) < 0.6) { vec2 z = vec2(x, (v - 2.45) * (v > 2.45 ? 2.2 : 0.75)); glow += uNight * vec3(1.0, 0.80, 0.52) * (k * 1.1 + 0.42 * c * exp(-dot(z, z) * 1.5)); }
   } else if (r < 0.54) { // meters side by side, with a pipe up the wall
     float q = floor(fract(r * 37.0) * 3.0) + 2.0, a = q * 0.17, f = fract((x + a) / 0.34) * 0.34 - 0.17;
     c = mix(c, vec3(0.27, 0.28, 0.28), m * band(x, -a - 0.03, a + 0.03, e) * band(v, 1.02, 1.12, g)); c = mix(c, vec3(0.30, 0.31, 0.31), m * band(x, a * 0.4, a * 0.4 + 0.06, e) * step(1.6, v));

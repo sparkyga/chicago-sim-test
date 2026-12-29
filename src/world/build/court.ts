@@ -147,7 +147,7 @@ export function undercroft(S: Shape, L: number, high: number, seed: number, lobb
   /** What one makes out in there: the floor in the light from outside, the ceiling with a tube, a pillar, the tails of the cars. Flat, but no black hole. */
   const inside = (u: number, v: number, k: number) => {
     face(u, v, 0.42, top, 0.025, 0x2b2e2f); face(u, v, 0.42, 0.58, 0.028, 0x3d3d3b); face(u, v, top - 0.2, top, 0.028, 0x343533); if (v - u < 2.4) return;
-    const d = (q: number) => dice(seed + k * 7, 80 + q), m = (u + v) / 2; face(m - 0.6, m + 0.6, top - 0.26, top - 0.21, 0.032, 0xb9bfae); face(m - 0.12, m + 0.12, 0.5, top - 0.2, 0.03, 0x33342f);
+    const d = (q: number) => dice(seed + k * 7, 80 + q), m = (u + v) / 2; face(m - 0.6, m + 0.6, top - 0.26, top - 0.21, 0.032, 0xdfe6d4, 1); face(m - 0.12, m + 0.12, 0.5, top - 0.2, 0.03, 0x33342f);
     for (const o of [-1, 1]) if (v - u > 4.2 && d(o + 1) < 0.72) { // from behind: the body, the window over it, two lamps
       const c = m + o * ((v - u) / 4 + 0.05), t = [0x54575a, 0x3a2726, 0x27303b, 0x686863, 0x2b2d2f, 0x44443c][Math.floor(d(o + 5) * 6)];
       face(c - 0.86, c + 0.86, 0.5, 1.02, 0.034, t); face(c - 0.68, c + 0.68, 1.02, 1.42, 0.034, t); face(c - 0.58, c + 0.58, 1.06, 1.35, 0.038, 0x101315); for (const q of [-0.72, 0.72]) face(c + q - 0.11, c + q + 0.11, 0.8, 0.94, 0.038, 0x5e1a17);

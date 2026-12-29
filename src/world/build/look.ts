@@ -457,15 +457,17 @@ function roundCorner(a: Pack['a']) {
 function carDoors(a: Pack['a'], size: number, house: (x: number, z: number, me: Float32Array) => boolean, rings: Float32Array[]) {
   const { bp0, pr0, rv0, vxy, vf, bstyle, bflag } = a, cls = a.cls as Uint8Array, c = size / 2, gates: number[] = [];
   for (let b = 0; b < bstyle.length; b++) if (bstyle[b] === STYLE.GARAGE && !(bflag[b] & 16)) {
-    const s = rv0[pr0[bp0[b]]], e = rv0[pr0[bp0[b]] + 1], W: { i: number; to: number; nx: number; nz: number }[] = []; let area = 0;
+    const s = rv0[pr0[bp0[b]]], e = rv0[pr0[bp0[b]] + 1], W: { i: number; to: number; /** The same, and more for a place that is not as good. */ far: number; nx: number; nz: number }[] = []; let area = 0;
     for (let i = s; i < e; i++) {
       const j = i + 1 < e ? i + 1 : s, ax = c + vxy[i * 2] * 0.01, az = c + vxy[i * 2 + 1] * 0.01, dx = c + vxy[j * 2] * 0.01 - ax, dz = c + vxy[j * 2 + 1] * 0.01 - az, l = Math.hypot(dx, dz); area += (ax - c) * dz - (az - c) * dx; if (l <= 3.2) continue;
-      const nx = -dz / l, nz = dx / l; let to = 0.25;
-      for (; to < 6; to += 0.25) { const x = ax + dx / 2 + nx * to, z = az + dz / 2 + nz * to; if (x < 0 || z < 0 || x >= size || z >= size) { to = (vf[i] & 3) > 1 ? 5.9 : 9; break; } /* nobody knows here, so it stays as it was */ if (house(x, z, rings[b])) { to = 9; break; } const k = cls[Math.floor(z * 2) * 512 + Math.floor(x * 2)]; if (k >= C.STREET && k <= C.PARKING) break; }
-      W.push({ i, to, nx, nz });
+      const nx = -dz / l, nz = dx / l; let to = 0.25, worse = 0;
+      for (; to < 6; to += 0.25) { const x = ax + dx / 2 + nx * to, z = az + dz / 2 + nz * to; if (x < 0 || z < 0 || x >= size || z >= size) { to = (vf[i] & 3) > 1 ? 5.9 : 9; break; } /* nobody knows here, so it stays as it was */ if (house(x, z, rings[b])) { to = 9; break; } const k = cls[Math.floor(z * 2) * 512 + Math.floor(x * 2)]; if (k >= C.STREET && k <= C.PARKING) { worse = k === C.ALLEY ? 0 : 1.5; break; } }
+      // The lane goes before a lot, and a car has to have room there to get out: not into the crack between two garages.
+      for (let o = to + 0.5; to < 6 && o < to + 3; o += 0.5) { const x = ax + dx / 2 + nx * o, z = az + dz / 2 + nz * o; if (x < 0 || z < 0 || x >= size || z >= size) break; const k = cls[Math.floor(z * 2) * 512 + Math.floor(x * 2)]; if (house(x, z, rings[b]) || k < C.STREET || k > C.SIDEWALK) { worse += 3; break; } }
+      W.push({ i, to, far: to < 6 ? to + worse : 99, nx, nz });
     }
     if (!W.length) continue;
-    const best = W.reduce((p, q) => (q.to < p.to - 0.3 || q.to < p.to + 0.3 && (vf[q.i] & 3) > (vf[p.i] & 3) ? q : p)), large = Math.abs(area) > 180; // half of twice the area
+    const best = W.reduce((p, q) => (q.far < p.far - 0.3 || q.far < p.far + 0.3 && (vf[q.i] & 3) > (vf[p.i] & 3) ? q : p)), large = Math.abs(area) > 180; // half of twice the area
     if (best.to >= 6 && !W.some((w) => (vf[w.i] & 3) > 1)) continue;
     const car = best.to < 6 ? best : W.find((w) => (vf[w.i] & 3) > 1)!;
     for (const w of W) if (w === car) { if ((vf[w.i] & 3) < 2) vf[w.i] |= 3; } else if (!(large && w.to < 6)) vf[w.i] = (vf[w.i] & ~7) | 1 | (w.to >= 6 && w.nx * car.nx + w.nz * car.nz < -0.8 ? 4 : 0);

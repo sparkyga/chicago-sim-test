@@ -27,7 +27,7 @@ node tests/sim/run.mjs habits near bigpark meet over-wet seats houses hall golfb
 ## Part 5
 
 ```
-node tests/sim/run.mjs over-land moo lanes hawk swing booth playgrounds meetfishing alleys pastime bystanders glassgarden stones rush cards switches music deck comeback grid
+node tests/sim/run.mjs over-land moo lanes hawk swing booth playgrounds meetfishing alleys pastime bystanders glassgarden stones rush cards switches music deck comeback grid passages
 ```
 
 ## Part 6
