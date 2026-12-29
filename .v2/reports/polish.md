@@ -94,11 +94,16 @@ On 8c46e096, after the last hand-ins, spread over the machines; `houses`, `apron
 
 | Part | Result |
 | --- | --- |
+| headless 1 | 30 of 31 green; `service` 16/17 by chance: a garbage truck touches something or stops late, red in 4 of 15 runs, on main in 2 of 12 |
 | headless 2 | 32 of 34 green; `memorials` 20/21, ours: the lily pool had 297 triangles over its limit, because the bank beside it changed, mended; `parade` 64/65, somebody in the way of a trumpet for a moment, green alone and on main |
 | headless 3 | 30 of 32 green, both reds green alone and on main: `window` 32/40, the friend at Belmont not called as on December 25, the rest follows from it; `traffic` 14/15, two vehicles touch once at -35,-2186 |
 | headless 4 | 32 of 34 green (`houses` separately); `near` 7/8, its list was older than the tunnels, green on the head; `snowman` 35/36, ours: the wall of the new passage below Stockton Drive stood in the straight way between two snowmen at 1242,43; it ends two metres beside it, the way round is less than a metre longer, the test takes it, 36/36 |
+| headless 5, 6 | 39 of 40 green (`aprons` separately); `benches` 13/14, ours: the bench of the map at 1439.2,-1554.4 is gone, cause being looked for |
+| browser A, D | 41 of 41 green, `echo` at its repeat (a speed check) |
 | browser B, E | 40 of 40 green at the first try |
+| browser C, on 45b4116a | 21 of 21 green, 367 checks |
 | on ae7e66e8 | `houses aprons free visit green walk yards stoops gap` green |
+| on 8d2aa42c, after the southeast | `free visit green book city lanes memorials parks yards seams` green; `houses` 4/4 on 3a93ff2b |
 
 ## Open reds, for the eyes
 
