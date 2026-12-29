@@ -32,8 +32,8 @@ Confirmed by pixels. x,z; metres up; how it lies; area; pixels in a picture of 4
 
 ## depaul (2)
 
-- `lw:s2045` -471.0,47.1, 3.4 m up, wall, 5.4 m², 3036 px; also -470.8,54.6 up 3.5, -470.7,62.0 up 3.4, -470.0,76.4 up 3.5
-- `sullivan` -285.8,-441.8, 0.5 m up, wall, 17.7 m², 2196 px; also -285.8,-440.4 up 3.7, -285.7,-439.0 up 8.5, -267.7,-481.0 up 7.6
+- ~~`lw:s2045` -471.0,47.1, 3.4 m up, wall, 5.4 m², 3036 px; also -470.8,54.6 up 3.5, -470.7,62.0 up 3.4, -470.0,76.4 up 3.5~~ mended
+- ~~`sullivan` -285.8,-441.8, 0.5 m up, wall, 17.7 m², 2196 px; also -285.8,-440.4 up 3.7, -285.7,-439.0 up 8.5, -267.7,-481.0 up 7.6~~ mended
 
 ## lakevieweast (5)
 
