@@ -152,7 +152,7 @@ function fall(k: Kit, water: number) {
 // --------------------------------------------------------------- water ----
 /** Lilies from bank to bank, with dark water between the drifts: many small leaves nearby, fewer big ones from afar. */
 function lilies(k: Kit, water: number, near: boolean) {
-  const P = new Meadow(k.x, k.y, k.z, near ? 58 : 59), r = dice(near ? 90210 : 90211), lite = k.g.world.lite, st = near ? (lite ? 0.9 : 0.62) : 1.75, big = near ? (lite ? 1.53 : 1.1) : 3;
+  const P = new Meadow(k.x, k.y, k.z, near ? 58 : 59), r = dice(near ? 90210 : 90211), lite = k.g.world.lite, st = near ? (lite ? 0.94 : 0.65) : 1.75, big = near ? (lite ? 1.53 : 1.1) : 3;
   for (let x = 1304; x < 1345; x += st) for (let z = -603; z < -495; z += st) {
     const X = x + (r() - 0.5) * st * 0.7, Z = z + (r() - 0.5) * st * 0.7, c = r(), d = r(), e = r(); if (shore(X, Z) > -0.55 - big * 0.2) continue;
     const g = drift(X, Z, 15, 5) * 0.75 + drift(X, Z, 5, 6) * 0.25; { const dx = X - PAVILION[0], dz = Z - PAVILION[1], u = dx * Math.cos(TURN) - dz * Math.sin(TURN), v = dx * Math.sin(TURN) + dz * Math.cos(TURN); if (u < 6.6 && v > -10 && v < 10) continue; } // clear water before the terrace
