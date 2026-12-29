@@ -47,7 +47,7 @@ export const PASSAGES: Passage[] = [
     id: 'lasalle', at: [1719.6, 818], paint: 'white', mural: true, wings: [[13, 15], [18, 15]], what: 'The Lincoln Park Fitness Course below LaSalle Drive, the way to North Avenue Beach. Both walls are painted, one with a day and one with a night: the painting here is not that of the city',
     runs: [
       { half: 3.2, roof: [5.45, 5.35], face: [[-0.85, -0.527], [-0.921, -0.39]], at: [[1717.6, 835.9, 2.68], [1721.8, 799.9, 2.86]] },
-      { half: 3.2, face: [null, [-0.85, -0.527]], at: [[1717.2, 839.3, 2.75], [1717.6, 835.9, 2.68]] },
+      { half: 3.2, face: [null, [-0.85, -0.527]], at: [[1717.2, 839.3, 2.75, 3.2, 5], [1717.6, 835.9, 2.68]] },
       { half: 3.2, face: [[-0.921, -0.39], null], at: [[1721.8, 799.9, 2.86], [1722.2, 796.4, 2.92]] },
     ],
   },
