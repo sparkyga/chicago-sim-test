@@ -1014,6 +1014,7 @@ export const HUNG: number[][] = [
   [-1527.2, 1822.8], // ext:wp:homebank
   [-1519, 2275.1, 1], // edge:128
   [-1513.9, -2116.7], // ext:lincolntheatre
+  [-1496, -888.3], // ext:ln:flats-ashland
   [-1493.8, -2240.2], // ext:wholefoods
   [-1474.7, -2154.5], // ext:sn:lba:goldblatt
   [-1464.4, -2574.3, 1], // ext:sph-roscoe14-2
@@ -1959,6 +1960,7 @@ export const HUNG: number[][] = [
   [317.8, -2985.5], // ext:bwgrocery
   [319, -3302.6], // ext:tn3660
   [320.1, -1807.1], // ext:wellington649
+  [320.9, -1404.8], // ext:ln:traderjoes
   [324.5, -334], // ext:le-orch2233
   [326, -328], // ext:le-orch2233
   [328.4, -231.7], // ext:le-orch2207
