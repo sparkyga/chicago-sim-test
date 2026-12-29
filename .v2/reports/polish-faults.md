@@ -11,10 +11,9 @@ Sent in by the neighborhoods, places as x,z. Many were seen before the new rules
 - A tree before the door of 1648 W Division: -1614,1780
 - Plants that hang from the wall of the trail read as chains of brown squares: -3040,681; -2583,656
 
-## walks
-- Walks that run into or along a house: 1133,645; 957,652; 749,846; 1693,1349
-- Pale slab in the crossing: -3093,482; -3109,406
-- Wedge of ground over the walk: -2480,-1050
+## walks (done, so for the critics)
+- 957,652; -2480,-1050 (wedge of ground over the walk); 117,-2060; stop lines at -946,-1795
+- Pale slab in the crossing, a matter for the hand: -3093,482; -3109,406; -79,-1914; -224,-1810
 - A bare slab three metres high across the open court of 2008 to 2050 W Willow, perhaps from backs: -2366,680
 
 ## joints
