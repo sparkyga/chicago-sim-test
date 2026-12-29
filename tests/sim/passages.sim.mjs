@@ -60,7 +60,7 @@ const r = ride(path); if (r) off.push(`${path[0].slice(0, 2)} to ${path[path.len
   }
   if (flat.length) t.ok(!off.length, `${w.id}: ${flat.length} by bicycle${off.length ? `: ${off.join('; ')}` : ''}`);
   // One sees from one end of the tunnel to the other, has room above the head, and the ground above is where it was.
-  const roofs = S.filter((c) => c.roof), a = roofs[0], b = roofs[roofs.length - 1], mid = (c, e) => [(c.q[e ? 2 : 0][0] + c.q[e ? 3 : 1][0]) / 2, (c.q[e ? 2 : 0][1] + c.q[e ? 3 : 1][1]) / 2, c.q[e ? 2 : 0][2]], A = mid(a, 0), B = mid(b, 1);
+  const roofs = S.filter((c) => c.roof && c.run === w.runs[0]), a = roofs[0], b = roofs[roofs.length - 1], mid = (c, e) => [(c.q[e ? 2 : 0][0] + c.q[e ? 3 : 1][0]) / 2, (c.q[e ? 2 : 0][1] + c.q[e ? 3 : 1][1]) / 2, c.q[e ? 2 : 0][2]], A = mid(a, 0), B = mid(b, 1);
   if (!w.bent) t.ok(!W.hidden(A[0], A[2] + 1.6, A[1], B[0], B[2] + 1.6, B[1]), `${w.id}: one sees through`);
   const room = Math.min(...roofs.flatMap((c) => [0, 0.25, 0.5, 0.75, 1].map((f) => { const p = mid(c, 0), q = mid(c, 1), x = p[0] + (q[0] - p[0]) * f, z = p[1] + (q[1] - p[1]) * f; return W.ceiling(x, z, W.surface(x, z).y + 0.5) - W.surface(x, z).y; })));
   t.ok(room > 2.15 && room < 4, `${w.id}: ${room.toFixed(2)} m of room above the floor`);

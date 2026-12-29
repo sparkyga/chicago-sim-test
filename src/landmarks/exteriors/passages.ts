@@ -45,8 +45,9 @@ function fill(w: Passage): (x: number, z: number) => number {
     runsOf(w).forEach((run, n) => run.at.slice(1).forEach((b, i) => {
       const a = run.at[i], [ux, uz] = dir(a, b), l = hypot(b[0] - a[0], b[1] - a[1]), s = (x - a[0]) * ux + (z - a[1]) * uz, d = (x - a[0]) * uz - (z - a[1]) * ux, [A, B] = [banks[n]?.[i], banks[n]?.[i + 1]]; if (!A || !B) return; // d is positive to the left
       const f = max(0, min(1, s / l)), k = d > 0 ? 0 : 1, wa = a[3 + k] ?? run.half, wide = wa + ((b[3 + k] ?? run.half) - wa) * f;
-      if (run.roof ? min(abs(s), abs(s - l)) > R || s < -1.7 || s > l + 1.7 || abs(d) > wide + R : s < (run.steps ? -R : -0.5) || s > l + (run.steps ? R : 0.5) || abs(d) > wide + R) return;
-      const p = run.roof ? A[k] ?? A[1 - k] : A[k], q = run.roof ? B[k] ?? B[1 - k] : B[k], h = p === null ? q : q === null ? p : p + (q - p) * f; if (h !== null && (p !== null || f > 0.5) && (q !== null || f < 0.5)) y = max(y, h);
+      const front = (p: readonly (number | undefined)[], f: P2 | null, e: number) => { const n: P2 = f ? [-f[1], f[0]] : [ux, uz], g = (n[0] * ux + n[1] * uz) * e < 0 ? -1 : 1; return ((x - p[0]!) * n[0] + (z - p[1]!) * n[1]) * g; }; // metres before the face of a portal, less than 0 behind it
+      if (run.roof ? (() => { const [p, q] = [i ? -9 : front(a, run.face?.[0] as P2 ?? null, -1), i < run.at.length - 2 ? -9 : front(b, run.face?.[1] as P2 ?? null, 1)]; return p > 1.2 || q > 1.2 || p < -R && q < -R || abs(d) > wide + R; })() : s < (run.steps ? -R : -0.5) || s > l + (run.steps ? R : 0.5) || abs(d) > wide + R) return;
+      const p = run.roof ? A[k] ?? A[1 - k] : A[k], q = run.roof ? B[k] ?? B[1 - k] : B[k], h = p === null ? q : q === null ? p : p + (q - p) * f; if (h !== null && (p !== null || f > 0.5) && (q !== null || f < 0.5) && !(run.lawn && abs(d) < 2 - run.half)) y = max(y, h); // on a strip of lawn only so far that the ground before it stays as it is
     }));
     return y;
   };
@@ -60,7 +61,7 @@ const PAINT: Record<string, Style> = { cream: { wall: 0xd8ceb2, low: 0x9b917a, c
 
 function build(k: Kit, w: Passage) {
   const W = k.g.world, S = cells(w), p = k.at(k.x, k.z, 0, 0), D = p.draw, P = paving(k, 260), paint = PAINT[w.paint ?? 'cream'], at = (x: number, y: number, z: number): P3 => [x - k.x, y, z - k.z];
-  const ground = (x: number, z: number) => { k.look(x, z); return W.surface(x, z).y; };
+  const bank = fill(w), ground = (x: number, z: number) => { k.look(x, z); return W.surface(x, z).y; };
   /** Upright sheet from a to b, seen from the right of the way from a to b. */
   const sheet = (a: P2, b: P2, a0: number, b0: number, a1: number, b1: number, c: number, m: number = CUT) => D.quad(at(a[0], a0, a[1]), at(b[0], b0, b[1]), at(b[0], b1, b[1]), at(a[0], a1, a[1]), c, m);
   const ring = (a: P2, b: P2, nx: number, nz: number, t = THICK): P2[] => [a, b, [b[0] + nx * t, b[1] + nz * t], [a[0] + nx * t, a[1] + nz * t]], solid = (r: P2[], y0: number, y1: number) => p.block(r.map(([x, z]) => [x - k.x, z - k.z]), y0, y1);
@@ -75,8 +76,9 @@ function build(k: Kit, w: Passage) {
       let nx = (b[1] - a[1]) / l, nz = -(b[0] - a[0]) / l; if ((a[0] - mid[0]) * nx + (a[1] - mid[1]) * nz < 0) { nx = -nx; nz = -nz; }
       const n0 = max(1, ceil(l / (roof ? 3 : 1.1))), F = Array.from({ length: n0 + 1 }, (_, i) => i / n0);
       for (const o of S) if (o !== c) for (const v of o.q) { const f = ((v[0] - a[0]) * (b[0] - a[0]) + (v[1] - a[1]) * (b[1] - a[1])) / (l * l), d = abs((v[0] - a[0]) * nx + (v[1] - a[1]) * nz); if (d < 0.4 && f * l > 0.04 && (1 - f) * l > 0.04) { const i = F.findIndex((g) => abs(g - f) * l < 0.12 && g > 0 && g < 1); if (i > 0) F[i] = f; else F.push(f); } } // where another stretch opens into this one
+      for (const o of S) if (o !== c) for (let j = 0; j < 4; j++) { const v = o.q[j], t = o.q[(j + 1) % 4], ex = t[0] - v[0], ez = t[1] - v[1], D = (b[0] - a[0]) * ez - (b[1] - a[1]) * ex; if (abs(D) < 0.05) continue; const f = ((v[0] - a[0]) * ez - (v[1] - a[1]) * ex) / D, g = ((v[0] - a[0]) * (b[1] - a[1]) - (v[1] - a[1]) * (b[0] - a[0])) / D; if (f * l > 0.04 && (1 - f) * l > 0.04 && g > 0 && g < 1 && !F.some((h) => abs(h - f) * l < 0.04)) F.push(f); }
       F.sort((u, v) => u - v); const n = F.length - 1, along = (f: number): P3 => [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f];
-      const top = (v: P3) => max(...[0.42, 0.9].flatMap((o) => [-0.35, 0, 0.35].map((d) => ground(v[0] + nx * o - nz * d, v[1] + nz * o + nx * d))));
+      const top = (v: P3) => max(bank(v[0] + nx * 0.6, v[1] + nz * 0.6) + 0.1, ...[0.42, 0.9].flatMap((o) => [-0.35, 0, 0.35].map((d) => ground(v[0] + nx * o - nz * d, v[1] + nz * o + nx * d))));
       for (let i = 0; i < n; i++) {
         const u = along(F[i]), v = along(F[i + 1]), m = along((F[i] + F[i + 1]) / 2), next = S.filter((o) => o !== c).map((o) => ({ o, y: boreAt([{ ...o, p: o.q }], m[0] + nx * 0.12, m[1] + nz * 0.12)?.y })).filter((o) => o.y !== undefined).sort((r, s) => Number(!!r.o.roof) - Number(!!s.o.roof))[0]?.o;
         // Seen from the way, the left end of the piece first.
@@ -90,7 +92,7 @@ function build(k: Kit, w: Passage) {
         const deep = run.lawn && !next ? null : next && !next.roof ? [r, s].map((o) => boreAt([{ ...next, p: next.q }], o[0] + nx * 0.12, o[1] + nz * 0.12)?.y ?? o[2]) : next ? null : [r, s].map((o) => ground(o[0] + nx * 0.5, o[1] + nz * 0.5));
         if (deep && max(r[2] - deep[0], s[2] - deep[1]) > 0.25) {
           const d = next ? 0 : OVER, A: P2 = [r[0] + nx * d, r[1] + nz * d], B: P2 = [s[0] + nx * d, s[1] + nz * d]; sheet(B, A, deep[1] - 0.3, deep[0] - 0.3, s[2] + 0.02, r[2] + 0.02, GREY); solid(ring(R, T, -nx, -nz, 0.08), min(deep[0], deep[1]) - 0.3, min(r[2], s[2]) - 0.05);
-          if (max(r[2] - deep[0], s[2] - deep[1]) > 0.5) { const X = (v: P3, y: number) => at(v[0] - nx * 0.05, v[2] + y, v[1] - nz * 0.05); for (const y of [0.95, 0.5]) D.beam(X(r, y), X(s, y), 0.055, RAIL, M.STEEL); if (i % 2 === 0) D.beam(X(r, -0.2), X(r, 0.95), 0.055, RAIL, M.STEEL); if (i === n - 1) D.beam(X(s, -0.2), X(s, 0.95), 0.055, RAIL, M.STEEL); p.fence(R[0] - k.x, R[1] - k.z, T[0] - k.x, T[1] - k.z, min(r[2], s[2]) - 0.3, max(r[2], s[2]) + 0.95); }
+          if (max(r[2] - deep[0], s[2] - deep[1]) > (run.lawn ? 1.2 : 0.5)) { const X = (v: P3, y: number) => at(v[0] - nx * 0.05, v[2] + y, v[1] - nz * 0.05); for (const y of [0.95, 0.5]) D.beam(X(r, y), X(s, y), 0.055, RAIL, M.STEEL); if (i % 2 === 0) D.beam(X(r, -0.2), X(r, 0.95), 0.055, RAIL, M.STEEL); if (i === n - 1) D.beam(X(s, -0.2), X(s, 0.95), 0.055, RAIL, M.STEEL); p.fence(R[0] - k.x, R[1] - k.z, T[0] - k.x, T[1] - k.z, min(r[2], s[2]) - 0.3, max(r[2], s[2]) + 0.95); }
           continue;
         }
         if (next && !next.roof) continue;
@@ -117,7 +119,7 @@ function build(k: Kit, w: Passage) {
   P.done();
   /** Which side of a strip of lawn lies away from the wall: 1 is the right. */
   function outer(c: Cell, ux: number, uz: number) { const m = [(c.q[0][0] + c.q[2][0]) / 2, (c.q[0][1] + c.q[2][1]) / 2]; return Number(ground(m[0] + uz * 1.9, m[1] - ux * 1.9) > ground(m[0] - uz * 1.9, m[1] + ux * 1.9)); }
-  function topOver(v: P3) { k.look(v[0], v[1]); const f = W.floor(v[0], v[1], v[2] + 6.5); return f.y; }
+  function topOver(v: P3) { k.look(v[0], v[1]); const f = W.floor(v[0], v[1], v[2] + 6.5); return max(f.y, bank(v[0], v[1]) + 0.1); }
 }
 const lift = (v: P2, y: number): P3 => [v[0], y, v[1]];
 
@@ -148,7 +150,7 @@ export function passages(g: Game) {
     W.raise(box, fill(w)); W.bore(S);
     for (const c of S) if (!c.roof) {
       const r = c.p.map((q): P2 => [q[0], q[1]]); W.clearing(r, { plants: true, swept: true, banks: true });
-      if (c.run.lawn) continue; for (const [far, o] of [[1.1, { plants: true }], [2.2, { trees: false, furniture: false, cars: false, banks: true }]] as const) { const E = sides(c.run, far), a = E[c.i], b = E[c.i + 1]; W.clearing([a[0], a[1], b[1], b[0]], o); } // walls that the map put into a bank beside a road, with the ground on them, too
+      if (c.run.lawn) continue; for (const [far, o] of [[w.tidy ?? 2.6, { plants: true, trees: false, furniture: false, cars: false }], [1.1, {}], [2.2, { trees: false, furniture: false, cars: false, banks: true }]] as const) { const E = sides(c.run, far), a = E[c.i], b = E[c.i + 1]; W.clearing([a[0], a[1], b[1], b[0]], o); } // walls that the map put into a bank beside a road, with the ground on them, too
     }
     // Before a stair or the head of a ramp nothing stands in the way either.
     for (const run of w.runs) if (!run.roof) for (const e of [0, run.at.length - 1]) { const a = run.at[e], b = run.at[e ? e - 1 : 1], [ux, uz] = dir(b, a), h = run.half, o = (s: number, t: number): P2 => [a[0] + ux * s - uz * t, a[1] + uz * s + ux * t]; W.clearing([o(0, -h), o(2.6, -h), o(2.6, h), o(0, h)], {}); }

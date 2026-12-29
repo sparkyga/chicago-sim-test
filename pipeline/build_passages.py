@@ -81,7 +81,7 @@ def inside(x, z, run):
 
 
 def wing(w, e, side, reach):
-    """A strip of ground along the wall beside a portal: 2 m wide, as high as the ground is where the survey no longer mixes it with the road."""
+    """A strip of ground along the wall beside a portal: 3 m wide, as high as the ground is where the survey no longer mixes it with the road."""
     run = w["runs"][0]
     P = run["at"]
     p, u = (P[0], unit(P[1], P[0])) if e == 0 else (P[-1], unit(P[-2], P[-1]))  # u leads out
@@ -96,9 +96,9 @@ def wing(w, e, side, reach):
     for i in range(steps + 1):
         s = near + (reach - near) * i / steps
         q = p[0] + f[0] * s, p[1] + f[1] * s
-        h = float(np.median([y(q[0] + n[0] * d, q[1] + n[1] * d) for d in (2.3, 2.5, 2.7)]))
-        at.append([round(q[0] + n[0] * 1.1, 2), round(q[1] + n[1] * 1.1, 2), round(h + 0.12, 2)])
-    return {"half": 1.1, "lawn": True, "at": at}
+        h = float(np.median([y(q[0] + n[0] * d, q[1] + n[1] * d) for d in (3.1, 3.4, 3.7)]))
+        at.append([round(q[0] + n[0] * 1.6, 2), round(q[1] + n[1] * 1.6, 2), round(h + 0.12, 2)])
+    return {"half": 1.6, "lawn": True, "at": at}
 
 
 out, wings, soils = {}, {}, {}
