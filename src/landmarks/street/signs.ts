@@ -67,7 +67,7 @@ export class NameSigns {
         const x = c.x0 + a.px[i] * k, z = c.z0 + a.py[i] * k, d = Math.hypot(x - P.x, z - P.z);
         if (d > REACH) continue;
         const h = (a.pa[i] / 256) * Math.PI * 2 - (mast ? 0.75 * Math.PI : Math.PI); // the way those drive who look at it
-        poles.push({ x, z, y: W.surface(x, z).y + 0.12, hx: Math.cos(h), hz: -Math.sin(h), mast, d });
+        poles.push({ x, z, y: W.top(x, z).y + 0.12, hx: Math.cos(h), hz: -Math.sin(h), mast, d });
       }
     }
     poles.sort((a, b) => a.d - b.d);
@@ -163,7 +163,7 @@ export function gantries(g: Game, net: Net) {
           at(P, q - 1, a); at(P, q + 1, b);
           const hx = (b[0] - a[0]) / 2, hz = (b[1] - a[1]) / 2, rx = -hz, rz = hx, X = (a[0] + b[0]) / 2, Z = (a[1] + b[1]) / 2, y = road(W, net, w, P.r[0] + q, X, Z), over = [-3, 0, 4, 7].some((o) => { const c = W.ceiling(X + rx * o, Z + rz * o, y + 2); return c < y + 10.5; });
           if (over) continue;
-          const out = 6.4, px = X + rx * out, pz = Z + rz * out, g0 = Math.min(W.surface(px, pz).y, y), ang = Math.atan2(hz, -hx); // local +x looks at those who come
+          const out = 6.4, px = X + rx * out, pz = Z + rz * out, g0 = Math.min(W.top(px, pz).y, y), ang = Math.atan2(hz, -hx); // local +x looks at those who come
           D.at(X, y, Z, ang);
           const left = (o: number) => -o * (Math.sign(Math.cos(ang) * rz + Math.sin(ang) * rx) || 1), zp = left(-out), low = 5.7, mid = low + B.h / 2;
           D.cyl(0, zp, g0 - y - 1, mid + 0.75, 0.24, 0.2, 10, rust);
@@ -181,4 +181,4 @@ export function gantries(g: Game, net: Net) {
   });
 }
 /** Height of a lane: of the bridge it runs on, or the ground. */
-const road = (W: World, net: Net, way: number, r: number, x: number, z: number) => net.deck(way, r) ?? W.surface(x, z).y;
+const road = (W: World, net: Net, way: number, r: number, x: number, z: number) => net.deck(way, r) ?? W.top(x, z).y;

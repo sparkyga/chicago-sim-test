@@ -1,6 +1,7 @@
 // Every lane and every turn of the traffic, driven by a point: road under the wheels, no step and no gap in the air, nothing solid in the way, room above for a bus.
 // By default the places that were mended, all underpasses and a random tenth of the map; SIM_ALL=1 looks at all of it (five minutes), SIM_SEED repeats a choice.
 import { STRETCHES } from '../../src/landmarks/exteriors/underpasses.data';
+import { PASSAGES } from '../../src/landmarks/exteriors/passages.data';
 import { boot, pause, suite } from './boot.mjs';
 
 const t = suite('lanes'), s = await boot({ settings: { life: 0 }, radius: 240 }), { world: W, game: G } = s, SIDE = 200, seed = Number(process.env.SIM_SEED ?? Date.now() % 100000); let r = seed || 1;
@@ -15,11 +16,12 @@ for (let m = 0; m < N.moves; m++) {
   const p = N.path(a), from = N.deck(N.way[a], p.r[p.n - 1]), to = N.deck(N.way[b], N.path(b).r[0]);
   add(N.curve(m), `turn ${m}`, N.kind[N.way[a] >> 1], (P, i, f) => (from !== null && to !== null ? from + ((to - from) * (P.s[i] + (P.s[i + 1] - P.s[i]) * f)) / P.len : from ?? to), from === null || to === null);
 }
-const height = (x, z, up, rough) => { const g = W.surface(x, z); if (up === null) return g.water ? 0 : g.y; const tol = rough ? 2.2 : 1.1; let top = !g.water && Math.abs(g.y - up) < tol ? g.y : -1e9; const take = (h) => { if (Math.abs(h - up) < tol && h > top) top = h; }; W.chunkAt(x, z)?.decks?.each(x, z, take); W.walks.each(x, z, take); return top > -1e8 ? top : rough && !g.water ? g.y : up; };
+const height = (x, z, up, rough) => { const g = W.top(x, z); if (up === null) return g.water ? 0 : g.y; const tol = rough ? 2.2 : 1.1; let top = !g.water && Math.abs(g.y - up) < tol ? g.y : -1e9; const take = (h) => { if (Math.abs(h - up) < tol && h > top) top = h; }; W.chunkAt(x, z)?.decks?.each(x, z, take); W.walks.each(x, z, take); return top > -1e8 ? top : rough && !g.water ? g.y : up; };
 
 // The tunnel to Belmont Harbor, the ramp in the trench, the two walkways over streets, Ashland and Elston Avenue, all crossings of the river, the railroad over North and Division.
 const ALWAYS = [[1161, -2041], [2178, 1940], [-3012, 1888], [995, -1566], [-1475, 352], [-1336, 244], [-2333, -895], [-565, 1022], [166, 2000], [-1535, -245], [-1482, -175], [-615, 1832], [44, 1820], [-2024, -563], [-2712, -1359], [-1185, 337], [-1155, 1033], [-867, 1839], [-1888, -848]].map(([x, z]) => key(x, z));
 // Whatever lowers a sidewalk must not take the street above with it: all underpasses, in every run.
+for (const { runs: [q] } of PASSAGES) for (const [x, z] of q.at) ALWAYS.push(key(x, z)); // and the tunnels for walkers
 for (const [, L] of STRETCHES) for (const [x, z] of L) for (const [u, v] of [[0, 0], [22, 0], [-22, 0], [0, 22], [0, -22]]) ALWAYS.push(key(x + u, z + v));
 const list = [...cells.keys()].filter((k) => process.env.SIM_ALL || ALWAYS.includes(k) || rnd() < 0.1).sort((a, b) => { const [i, j] = a.split(',').map(Number), [k, l] = b.split(',').map(Number); return i - k || (i % 2 ? l - j : j - l); });
 /** Wait until the whole square is there, with the hand-made roads on it, which are built one by one: half a map would look like a hole. */
