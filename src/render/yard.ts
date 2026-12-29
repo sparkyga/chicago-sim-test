@@ -112,7 +112,7 @@ export function yardMaterial() {
         c *= 0.92 + 0.10 * h11(floor(u / s)); hold = 0.0;
       } else if (code == ${K.LINK}) {
         float H = vDim * 2.55; vec2 f = abs(fract(vec2(u + vHigh, u - vHigh) / 0.075) - 0.5);
-        a = max(band(vHigh, H - 0.045, H, px), mix(clamp((max(f.x, f.y) - 0.5 + 0.022) * 0.075 / px + 0.5, 0.0, 1.0), 0.16, smoothstep(0.012, 0.03, px)));
+        a = max(band(vHigh, H - 0.045, H, px), mix(clamp((max(f.x, f.y) - 0.5 + 0.028) * 0.075 / px + 0.5, 0.0, 1.0), 0.30, smoothstep(0.012, 0.03, px))); // from afar one sample in four: with less none would be left, and the rail would hang alone
         a = max(a, band(abs(fract(u / 2.6) - 0.5) * 2.6, -0.03, 0.03, px));
         if (a < 0.04) discard;
         hold = 0.0;

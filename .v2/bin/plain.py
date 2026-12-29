@@ -18,11 +18,16 @@ num = r'(-?\d+(?:\.\d+)?)'
 f = os.path.join(os.environ.get('OUT', '/tmp'), 'pages.json'); old = os.path.getmtime(f) if os.path.exists(f) else 0
 if any(os.path.getmtime(g) > old for g in glob.glob('src/world/book/*.ts') + ['src/world/hung.ts']): subprocess.run(['node', '.v2/bin/pages.mjs', f], check=True, stdout=subprocess.DEVNULL)
 J = json.load(open(f))
+# What is drawn whole by hand takes the mapped building away and needs no page: its outlines as the program itself asks for them.
+c = os.path.join(os.environ.get('OUT', '/tmp'), 'cleared.json'); old = os.path.getmtime(c) if os.path.exists(c) else 0
+if any(os.path.getmtime(g) > old for g in glob.glob('src/landmarks/**/*.ts', recursive=True)): subprocess.run(['node', 'tests/tools/cleared.mjs', c], check=True, stdout=subprocess.DEVNULL)
+whole = [shapely.Polygon([(x, -z) for x, z in r]).buffer(0) for r in json.load(open(c)) if len(r) > 2]
 book = [(p[0], p[1]) for p in J['pages']] + [tuple(p) for p in J['hung']]
 hand = [(float(a), float(b)) for f in glob.glob('src/landmarks/**/*.ts', recursive=True) for a, b in re.findall(r"group\(\w+, [^,]+, " + num + ', ' + num, open(f).read())]
 P = [b for b in B if play.contains(b['poly'].centroid) and b['poly'].area >= 55]; T = shapely.STRtree([b['poly'] for b in P]); done = set()
 for L, r in ((book, 0.3), (hand, 5)):
     q = shapely.points([(x, -z) for x, z in L]); i, k = T.query(q, predicate='dwithin', distance=r); done |= set(k.tolist())
+i, k = T.query(shapely.union_all(whole).geoms, predicate='intersects'); W = shapely.union_all(whole); shapely.prepare(W); done |= {j for j in set(k.tolist()) if W.intersection(P[j]['poly']).area > 0.6 * P[j]['poly'].area}
 C, D = collections.Counter(), collections.defaultdict(list)
 for i, b in enumerate(P):
     c = b['poly'].centroid; p = part(c.x, -c.y); C[p, 'all'] += 1

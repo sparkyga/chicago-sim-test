@@ -171,13 +171,6 @@ function clearDecks(a: Record<string, any>, rings: Clearing[], size: number) {
   }
 }
 
-/** Take out the trees that would grow through a back porch. Seen from the air many of them were the porch itself. */
-function fell(a: Record<string, any>, porches: Float32Array[], size: number) {
-  if (!a.tx || !porches.length) return;
-  const q = size / 65535, stay: number[] = []; for (let i = 0; i < a.tx.length; i++) if (!porches.some((r) => Math.abs(a.tx[i] * q - r[0]) < 14 && inRing(r, a.tx[i] * q, a.ty[i] * q))) stay.push(i);
-  if (stay.length < a.tx.length) for (const k of ['tx', 'ty', 'th', 'tr']) a[k] = a[k].constructor.from(stay, (i: number) => a[k][i]);
-}
-
 /** Lower the buildings that stand on the given spots, or leave them out. */
 function cutDown(a: Record<string, any>, cuts: number[][], size: number) {
   for (let b = 0; b < (a.bstyle?.length ?? 0); b++) {
@@ -292,7 +285,6 @@ self.onmessage = async (e: MessageEvent<Job>) => {
       const made = (a as { made?: Float32Array[] }).made ?? [], low = a.sk && a.gi && !docks ? mouths(a, j.size, (x, z) => made.some((r) => inRing(r, x, z))) : new Float32Array(0); carve(a, low, j.size); knit(a, whole); // the curb is let down before alleys, drives and crossings
       const decks = buildDecks(p, j.size), ground = buildGround(p, j.size, decks && new DeckGrid(decks, 0, 0), docks, dips(low), j.rooms); if (j.pierce?.length) pierce(ground, j.pierce, new HeightGrid(a.hgt as Int16Array)); if (j.lids?.length) lift(ground, j.lids);
       const facades = base && a.bstyle ? buildFacades(p, H) : null, laid = new Laid(ground, ground.flat, H), paths: number[] = [], props = buildProps(p, j.size, H, posts, steps, doors, pads, feet, laid, paths);
-      fell(a, (a as { porches?: Float32Array[] }).porches ?? [], j.size);
       const bare = (j.clear ?? []).filter((c) => c.what & 1), plan = withHouses(p, j.size, pads), cars = buildCars(p, j.size, H), lines = fencesOf(await fencesFrom(from('fences.bin')), j.size, x0, z0);
       const stands = new Stands(a, j.size, plan, H, posts, steps, doors, pads, feet, cars.box, lines.flatMap(({ line }) => line.slice(1).map((b, i) => [...line[i], ...b])), (x, z) => bare.some((c) => inRing(c.ring, x, z))), trees = buildTrees(p, j.size, H, posts, stands, j.plant?.length); let had = posts.length;
       const green = await grow(p, j, H, ground, trees, posts, steps, doors, pads, feet, laid, paths, decks?.tri, facades, plan, lines); if (j.pierce?.length && green.drift) pierceSnow(green.drift, j.pierce, H); if (j.lids?.length && green.drift) lift(green.drift, j.lids, 0.02);
@@ -302,7 +294,7 @@ self.onmessage = async (e: MessageEvent<Job>) => {
         return;
       }
       const keep: Record<string, unknown> = {};
-      for (const k of ['cls', 'hgt', 'pl', 'vxy', 'rv0', 'pr0', 'pz0', 'pz1', 'proof', 'roof', 'bp0', 'bstyle', 'bflag', 'byear', 'bbase', 'bgmed', 'px', 'py', 'pt', 'pa', 'pv', 't0', 'txy', 'tz', 'tf']) if (a[k]) keep[k] = a[k];
+      for (const k of ['cls', 'hgt', 'pl', 'vxy', 'rv0', 'pr0', 'pz0', 'pz1', 'proof', 'roof', 'bp0', 'bstyle', 'bflag', 'byear', 'bbase', 'bgmed', 'px', 'py', 'pt', 'pa', 'pv', 't0', 'txy', 'tz', 'tf', 'gates']) if (a[k]) keep[k] = a[k];
       // Edges of land over water, for ladders: ends in chunk metres, the water to the left of the way from one to the other.
       const banks: number[] = [], sk = a.sk, k = j.size / 65535;
       if (sk) for (let o = 0; o < sk.length; o += 6) if (isWater(sk[o + 5])) banks.push(sk[o] * k, sk[o + 1] * k, sk[o + 2] * k, sk[o + 3] * k);

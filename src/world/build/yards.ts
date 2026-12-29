@@ -148,6 +148,8 @@ export function buildYards(p: Pack, plan: Uint8Array | null, size: number, L: La
   function corner(l: Lot, d: number, t: number) { if (!WALK.has(on(l, d, t + 0.7))) return false; for (let o = 1.2; o < 10; o += 0.5) { const k = on(l, d, t + o); if (k === C.STREET) return true; if (k === C.SERVICE || k === C.ALLEY || k === C.BUILDING) return false; } return false; }
   /** Does somebody's front door look at this spot from close by? */
   function beforeDoor(x: number, z: number, r = 7) { for (let k = 0; k < W.length; k += 4) { const dx = x - W[k], dz = z - W[k + 1]; if (Math.abs(dx) + Math.abs(dz) > r * 1.5) continue; const c = W[k + 2], s = W[k + 3], d = dx * c - dz * s, w = dx * s + dz * c; if (d > -0.5 && d < r && Math.abs(w) < 4) return true; } return false; }
+  /** Right before the front of a house with a street door, not beside or behind it? No fence of boards higher than a table stands there. */
+  function ahead(x: number, z: number) { for (let k = 0; k < W.length; k += 4) { const dx = x - W[k], dz = z - W[k + 1]; if (Math.abs(dx) + Math.abs(dz) > 15) continue; const c = W[k + 2], s = W[k + 3], d = dx * c - dz * s, w = dx * s + dz * c; if (d > 0.5 && d < 7 && Math.abs(w) < 7.5 && [0, 0.8, -0.8].some((o) => at(x - c * (d + 0.8) + s * o, z + s * (d + 0.8) + c * o) === C.BUILDING) && [0, 0.8, -0.8].every((o) => at(x + c * 0.6 + s * o, z - s * 0.6 + c * o) !== C.BUILDING)) return true; } return false; }
   /** Does a walk from a front door run here? */
   function paved(x: number, z: number) { return lanes.some((r) => Math.abs(r[0] - x) + Math.abs(r[1] - z) < 45 && inRing(r, x, z)); }
   /** Is a thing of radius r in the way of somebody who comes out of any front door? */
@@ -169,7 +171,7 @@ export function buildYards(p: Pack, plan: Uint8Array | null, size: number, L: La
     for (const { kind, h, tone, line } of mapped) if (!lost(line)) for (let e = 0; e + 1 < line.length; e++) {
       const [ax, az] = line[e], [bx, bz] = line[e + 1], l = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.ceil(l / 1.5)), at_ = (i: number): [number, number] => [ax + ((bx - ax) * i) / n, az + ((bz - az) * i) / n]; let from = -1;
       for (let i = 0; i <= n; i++) {
-        const [x, z] = at_(Math.min(i + 0.5, n)), ok = i < n && !shut(x, z);
+        const [x, z] = at_(Math.min(i + 0.5, n)), ok = i < n && !shut(x, z) && !((kind === FENCE.BOARDS || kind === FENCE.PLANKS) && ahead(x, z));
         if (ok) { if (from < 0) from = i; for (let u = -1; u < 2; u++) for (let v = -1; v < 2; v++) there.add((Math.floor(z) + v) * 512 + Math.floor(x) + u); }
         else if (from >= 0) { up.push({ A: at_(from), B: at_(i), h, kind, tone, set: true }); from = -1; }
       }

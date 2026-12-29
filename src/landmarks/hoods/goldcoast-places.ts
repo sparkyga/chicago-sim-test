@@ -81,7 +81,7 @@ const HEADS: [number, number, number, number, number, number, number][] = [
 export const heads = HEADS.map(([x, z, yaw, roof, top, w, d]) => (k: Kit) => {
   {
     const fx = -Math.sin(yaw), fz = -Math.cos(yaw), X = x + fx * 0.06, Z = z + fz * 0.06, p = k.wall(X + (fz * w) / 2, Z - (fx * w) / 2, X - (fz * w) / 2, Z + (fx * w) / 2, roof), S = p.draw, h = top - roof, q: [number, number][] = [[0, w / 2], [0, -w / 2], [-d, -w / 2], [-d, w / 2]];
-    S.box(-d / 2, h / 2 - 0.3, 0, d, h + 0.6, w, 0x7d5a4a, M.BRICK, 'b'); S.box(-d / 2, h - 0.05, 0, d + 0.1, 0.1, w + 0.1, 0xb8b0a0, M.CONCRETE);
+    S.box(-d / 2, h / 2 - 0.3, 0, d, h + 0.6, w, 0x7d5a4a, M.BRICK, 'b'); S.box(-d / 2, h - 0.03, 0, d + 0.1, 0.1, w + 0.1, 0xb8b0a0, M.CONCRETE);
     p.block(q, -0.3, h); const v = q.map(([a, b]) => p.world(a, h, b)); p.floors.quad(v[0], v[1], v[2], v[3], 0.2, 6);
   }
 });
