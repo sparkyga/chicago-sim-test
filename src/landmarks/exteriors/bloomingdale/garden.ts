@@ -88,11 +88,11 @@ export const walls = (x0: number, x1: number) => (k: Kit) => {
       if (r() < 0.42) for (let j = 0; j < 7; j++) { const u = (r() - 0.5) * 4.2; strand(D, (a, y, o) => [0.08 + o, hi + 0.62 - k.y + y, u + a], 0.5 + r() * 1.5, r); }
       p.frame();
     }
-    // Paintings on the side of Bloomingdale Avenue, in rows near the corners.
-    if (side < 0) for (let x = Math.ceil(x0 / 11) * 11, i = Math.round(x / 11); x < x1; x += 11, i++) {
-      if (x < -2180 || x > -1690 || [-5.2, 0, 5.2].some((d) => sideAt(-1, x + d).kind !== 'wall') || (x > -1876 && x < -1808)) continue;
+    // Paintings on the side of Bloomingdale Avenue, near the corners, each in a bay of its own between two of the upright joints that stand every 16 m. The six change their order, or every corner would show the same one.
+    if (side < 0) for (let x = Math.ceil((x0 - 8) / 16) * 16 + 8, i = Math.floor(x / 16); x < x1; x += 16, i++) {
+      if (x < -2180 || x > -1690 || [-6.9, 0, 6.9].some((d) => sideAt(-1, x + d).kind !== 'wall') || (x > -1876 && x < -1808)) continue;
       const near = Math.min(...[-2184, -2083, -1982, -1881, -1780, -1679].map((q) => Math.abs(q - x))); if (near > 36) continue;
-      const lo = (lowAt(-1, x) || 5) + 0.45, h = Math.min(3, pathY(x) - 0.9 - lo), a = turn(x); p.board(9.6, h, mural(i), x + Math.cos(a) * 0.035 - k.x, lo + h / 2 - k.y, z(x) - Math.sin(a) * 0.035 - k.z, { a, px: 26, key: `wall${((i % 6) + 6) % 6}` });
+      const lo = (lowAt(-1, x) || 5) + 0.45, h = Math.min(3, pathY(x) - 0.9 - lo), a = turn(x), m = ((i + 2 * Math.floor(i / 6)) % 6 + 6) % 6; p.board(12.8, h, mural(m), x + Math.cos(a) * 0.035 - k.x, lo + h / 2 - k.y, z(x) - Math.sin(a) * 0.035 - k.z, { a, px: 26, key: `wall${m}` });
     }
   }
 };
