@@ -35,6 +35,8 @@ Began on fe95a354, December 29, 04:57 UTC.
 | lakevieweast-2 | 7b99acbd | 384 pages south of Belmont, 48 shops by licence, 3001 to 3025 N Clark, 740 W Diversey and two corners by hand; tool `twins.mjs`; 19 pages out again that DePaul or Lincoln Park North drew better | no photos for nearly all |
 | lincolnnorth-2 | 3cf28f90 | 326 pages, 37 fronts with doors, bays and gables, 46 shops by licence, 293 roofs | four houses after a photo; 800 smaller houses by rule |
 | depaul-2 | c58f9c41, 0355ea0a | the open table, 1561 N Fremont, 1200 W Fullerton, 63 pages, 31 shops; the fences of two parks off the public walk, gates open away from it | half of the sidewalks looked at |
+| wickerpark-2, done | 7eb44205 | 201 pages, De Diego and St. Aloysius with windows on the long sides, two houses on Hermitage, street doors on ten long fronts | no photo for any of the 201; top floors set back look like thin boxes on four roofs |
+| eyes-alleys 1 | 1b6cd202 | 2,147 views of alleys; garages with one car door on the paving: doors into a yard 17,727 to 443, before a wall 786 to 5; poles before garages 60 to 0; doors on 2,515 landings of cottages; bare walls at alleys with doors, meters, vents; `alleys.bin` made again | two thirds of the views not looked at; 634 larger porches without a door; steps at -2609,-2505 end in the lane |
 
 ## Tiles, packs and lists
 
@@ -57,6 +59,7 @@ Made on 4b997aa6 after all hand-ins of the first half: `hung.ts`, `aprons.ts`, `
 | 07:06 | 0.44 |
 | 07:27 | 0.44 |
 | 07:34 | 0.45 |
+| 08:16 | 0.46 |
 
 ## Tests on the way
 

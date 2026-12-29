@@ -5,7 +5,7 @@ import { PARAPET, PLAIN, frontLook, goesOn } from './facades'; // only used insi
 import { BAY, CREST, EDGE, ENTRY, FRAME, IS, KIND, MARKS, METAL, OVER, NO_CROSS, TRIM, WINDOW, type Page, TRADES } from '../book';
 import { STYLE, buildingColor, roofColor, sideColor } from '../palette';
 import { courtOf, openCourts, stands } from './court';
-import { LOBBY_FROM, TYPE, lateFront, paired, typeOf } from './late';
+import { LOBBY_FROM, TYPE, based, lateFront, paired, typeOf } from './late';
 
 /** How a building is dressed. Decided here once, from its style, year, storeys and row; walls, steps, roof and shader all follow it. */
 export interface Look {
@@ -452,6 +452,31 @@ function roundCorner(a: Pack['a']) {
   }
 }
 
+/** A garage opens to the alley, not to the garden too: the map makes a door of every wall that has room before it. Which wall a car gets out of says the paving, and in the wall on the other
+ *  side is a small door for people (4 on a wall that is a side). `gates` is for whoever puts something down in the alley: middle of the door, the way out of it, half its width. */
+function carDoors(a: Pack['a'], size: number, house: (x: number, z: number, me: Float32Array) => boolean, rings: Float32Array[]) {
+  const { bp0, pr0, rv0, vxy, vf, bstyle, bflag } = a, cls = a.cls as Uint8Array, c = size / 2, gates: number[] = [];
+  for (let b = 0; b < bstyle.length; b++) if (bstyle[b] === STYLE.GARAGE && !(bflag[b] & 16)) {
+    const s = rv0[pr0[bp0[b]]], e = rv0[pr0[bp0[b]] + 1], W: { i: number; to: number; nx: number; nz: number }[] = []; let area = 0;
+    for (let i = s; i < e; i++) {
+      const j = i + 1 < e ? i + 1 : s, ax = c + vxy[i * 2] * 0.01, az = c + vxy[i * 2 + 1] * 0.01, dx = c + vxy[j * 2] * 0.01 - ax, dz = c + vxy[j * 2 + 1] * 0.01 - az, l = Math.hypot(dx, dz); area += (ax - c) * dz - (az - c) * dx; if (l <= 3.2) continue;
+      const nx = -dz / l, nz = dx / l; let to = 0.25;
+      for (; to < 6; to += 0.25) { const x = ax + dx / 2 + nx * to, z = az + dz / 2 + nz * to; if (x < 0 || z < 0 || x >= size || z >= size) { to = (vf[i] & 3) > 1 ? 5.9 : 9; break; } /* nobody knows here, so it stays as it was */ if (house(x, z, rings[b])) { to = 9; break; } const k = cls[Math.floor(z * 2) * 512 + Math.floor(x * 2)]; if (k >= C.STREET && k <= C.PARKING) break; }
+      W.push({ i, to, nx, nz });
+    }
+    if (!W.length) continue;
+    const best = W.reduce((p, q) => (q.to < p.to - 0.3 || q.to < p.to + 0.3 && (vf[q.i] & 3) > (vf[p.i] & 3) ? q : p)), large = Math.abs(area) > 180; // half of twice the area
+    if (best.to >= 6 && !W.some((w) => (vf[w.i] & 3) > 1)) continue;
+    const car = best.to < 6 ? best : W.find((w) => (vf[w.i] & 3) > 1)!;
+    for (const w of W) if (w === car) { if ((vf[w.i] & 3) < 2) vf[w.i] |= 3; } else if (!(large && w.to < 6)) vf[w.i] = (vf[w.i] & ~7) | 1 | (w.to >= 6 && w.nx * car.nx + w.nz * car.nz < -0.8 ? 4 : 0);
+    for (const { i, to, nx, nz } of W) if ((vf[i] & 3) > 1 && to < 6) {
+      const j = i + 1 < e ? i + 1 : s, l = Math.hypot(vxy[j * 2] - vxy[i * 2], vxy[j * 2 + 1] - vxy[i * 2 + 1]) * 0.01, m = l > 9 ? Math.floor(l / 5.4) : 1, w = l / m; // as in render/walls.ts
+      for (let k = 0; k < m; k++) gates.push(c + (vxy[i * 2] + ((vxy[j * 2] - vxy[i * 2]) * (k + 0.5)) / m) * 0.01, c + (vxy[i * 2 + 1] + ((vxy[j * 2 + 1] - vxy[i * 2 + 1]) * (k + 0.5)) / m) * 0.01, nx, nz, Math.min(w / 2 - 0.35, l > 5.2 ? 2.45 : 1.4));
+    }
+  }
+  a.gates = Float32Array.from(gates);
+}
+
 /** Measure the ground before every front door, in decimetres. Houses at the edge of the sidewalk have their door at its level, and steps end before it. */
 export function settle(a: Pack['a'], size: number) {
   const n = a.bstyle?.length ?? 0, yard = new Uint8Array(n).fill(255), { bp0, pr0, rv0, vxy, vf } = a, cls = a.cls as Uint8Array | undefined, c = size / 2;
@@ -459,12 +484,13 @@ export function settle(a: Pack['a'], size: number) {
   roundCorner(a);
   if (cls) {
     // Which houses reach into a square of 8 m: another one before the door takes the room as a sidewalk does, see `taken` in houseTrim.ts.
-    const N = Math.ceil(size / 8), near: Float32Array[][] = [];
+    const N = Math.ceil(size / 8), near: Float32Array[][] = [], rings: Float32Array[] = [];
     for (let b = 0; b < n; b++) {
-      const r = Float32Array.from(vxy.subarray(rv0[pr0[bp0[b]]] * 2, rv0[pr0[bp0[b]] + 1] * 2), (v) => v * 0.01); let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (let i = 0; i < r.length; i += 2) { x0 = Math.min(x0, r[i]); x1 = Math.max(x1, r[i]); z0 = Math.min(z0, r[i + 1]); z1 = Math.max(z1, r[i + 1]); }
+      const r = Float32Array.from(vxy.subarray(rv0[pr0[bp0[b]]] * 2, rv0[pr0[bp0[b]] + 1] * 2), (v) => v * 0.01); rings.push(r); let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (let i = 0; i < r.length; i += 2) { x0 = Math.min(x0, r[i]); x1 = Math.max(x1, r[i]); z0 = Math.min(z0, r[i + 1]); z1 = Math.max(z1, r[i + 1]); }
       for (let j = Math.max(0, Math.floor((z0 + c) / 8)); j <= Math.min(N - 1, Math.floor((z1 + c) / 8)); j++) for (let i = Math.max(0, Math.floor((x0 + c) / 8)); i <= Math.min(N - 1, Math.floor((x1 + c) / 8)); i++) (near[j * N + i] ??= []).push(r);
     }
     GROUND.set(a, (x, z) => { const X = x + c, Z = z + c; if (X < 0 || Z < 0 || X >= size || Z >= size) return true; const k = cls[Math.floor(Z * 2) * 512 + Math.floor(X * 2)]; return k >= C.STREET && k <= C.SIDEWALK || !!near[Math.floor(Z / 8) * N + Math.floor(X / 8)]?.some((r) => inRing(r, x, z)); });
+    carDoors(a, size, (x, z, me) => !!near[Math.floor(z / 8) * N + Math.floor(x / 8)]?.some((r) => r !== me && inRing(r, x - c, z - c)), rings);
   }
   if (cls) for (let b = 0; b < n; b++) for (let s = rv0[pr0[bp0[b]]], e = rv0[pr0[bp0[b]] + 1], i = s; i < e; i++) {
     if ((vf[i] & 7) !== 6) continue;
@@ -584,6 +610,7 @@ export function lookOf(a: Pack['a'], b: number): Look {
   if (!page && !made && !shop && era >= 1978 && st <= STYLE.MODERN && st !== STYLE.COURTYARD) { const p = paired(a, b); if (p) { L.door = p > 0 ? 0.84 : 0.16; L.twin = false; } }
   if (!page && !made && era >= 2009 && L.top === TOP.MANSARD) L.top = TOP.STONE;
   if (page) bookish(L, page, a, b);
+  L.type = based(a, b, L.type);
   if (page?.floors && !L.open && L.unit < 2.6) while (L.b0 > 0.3 && L.unit < 2.6) { L.b0 -= 0.15; storey(L, page.floors, a, b); } // the survey leaves no room for such a high ground floor
   L.b0 = Math.min(L.b0, 2.25); // more does not fit into the numbers a wall carries
   if (!page && st === STYLE.MODERN && era < 2006 && L.head === HEAD.NONE) L.b0 = Math.min(L.b0, 0.9);
