@@ -31,3 +31,9 @@ Before is d9de10c0. The two finders ran on this branch before the common branch 
 - Not run here: `fences.mjs`, `trunks.mjs`, `walks.mjs`, `flicker.cjs`.
 
 What belongs to others went to eyes-nw, eyes-sw and eyes-se in one message each. What is left here stands in `polish-faults.md`.
+
+## Checked, with the common branch of 09:07 merged
+
+`near` 8/8, `fronts` 9/9, `book` 8/8, `stoops` 5/5, `visit` 12/12. `free` 11/12: one gap between two roofs on Hamilton (-2677.25,-2705.85), the same on the common branch without this one. `green` 14/14 and `data` 17/17 before that merge, not since. `houses` and `aprons` not run, as told. Ten streets: 1,308 k triangles on average, the same as the common branch; one view 5 k and four draw calls more. Not looked at in a browser on a phone.
+
+No tiles and no `.bin` have to be made again.
