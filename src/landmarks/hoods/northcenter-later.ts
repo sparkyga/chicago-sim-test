@@ -33,7 +33,7 @@ function i2042(k: Kit) {
 }
 export function later(g: Game) {
   g.world.cut(-2536, -3813); g.world.cut(-2538, -3840);
-  g.world.cut(-2132, -3770);
+  g.world.cut(-2132, -3770); g.world.cut(-2312, -3698); // the last is a tent for tables of 2022, before the shops of Lincoln Avenue
   for (const r of [[[-2484, -3832], [-2462.2, -3832], [-2462.2, -3807.4], [-2484, -3807.4]], [[-2139.4, -3784.2], [-2126.6, -3784.2], [-2126.6, -3746.4], [-2139.4, -3746.4]], [[-2541.6, -3844], [-2522.6, -3844], [-2522.6, -3807.5], [-2541.6, -3807.5]], [[-3009.6, -2038], [-2999, -2027.2], [-2978.7, -2049.2], [-2989.3, -2059.2]], [[-3020.2, -2047.6], [-3009.8, -2037.8], [-2989.6, -2059.2], [-3000, -2069]]] as [number, number][][]) g.world.clearing(r, { buildings: true, doors: true, cars: false });
   const walk = { [C.LAWN]: C.SIDEWALK, [C.GRASS]: C.SIDEWALK, [C.MEADOW]: C.SIDEWALK }; for (const [a, b, n, s] of [[-2542, -2523, -3811, -3803], [-2484.4, -2462, -3809.2, -3802], [-2139, -2126.8, -3790, -3782.8]]) repave(g, [[a, n], [b, n], [b, s], [a, s]], walk);
   quarter(g, 'nc-later1', -2500, -3820, [['nc-irving2024', -2500, -3822, 'chunk', i2024, i2042]]); quarter(g, 'nc-later2', -2132, -3768, [['nc-irving1839', -2132, -3768, 'chunk', i1839]]); quarter(g, 'nc-later3', -2999, -2048, [['nc-clybourn3121', -2999, -2048, 'chunk', (k) => twin(k, -3004.25, -2032.6, 3121), (k) => twin(k, -3014.4, -2042.8, 3125)]]);

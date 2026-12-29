@@ -208,6 +208,8 @@ export function exteriors(g: Game) {
   group(g, 'lathropnorth', -2430, -1262, 'chunk', LA.by((m) => m.lathrop(-1290, -1235)));
   group(g, 'lathropfar', -2430, -1320, 'chunk', LA.by((m) => m.lathrop(-1360, -1290)));
   group(g, 'lathropsouth', -2410, -1050, 'chunk', LA.by((m) => m.lathrop(-1095, -960)));
+  g.world.clearing([[-2425, -1375], [-2560, -1376], [-2645, -1392], [-2745, -1480], [-2745, -1690], [-2690, -1740], [-2370, -1430]], { trees: false, furniture: false, cars: false, doors: true });
+  group(g, 'lathropeast', -2480, -1450, 'chunk', LA.by((m) => m.lathropNorth('east'))); group(g, 'lathropwest', -2640, -1610, 'chunk', LA.by((m) => m.lathropNorth('west'))); group(g, 'lathropleavitt', -2625, -1455, 'chunk', LA.by((m) => m.lathropNorth('leavitt')));
   g.world.cut(950.8, -1006.3); g.world.cut(1042, -1095); clear(g, 950.8, -1006.3, 6);
   g.world.clearing([[1005.7, -1072.6], [1033.9, -1053.6], [1056.2, -1086.9], [1034.6, -1101.3], [1025.7, -1095.3]], { cars: false }); g.world.clearing([[1046.3, -1100.8], [1055.4, -1094.6], [1080.5, -1128.4], [1068.9, -1136.2]], { furniture: false, cars: false }); // the front on the water, and the governor above it
   group(g, 'warminghouse', 1042, -1095, 'chunk', restaurant);
