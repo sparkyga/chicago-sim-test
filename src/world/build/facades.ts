@@ -223,6 +223,7 @@ export function buildFacades(p: Pack): FacadeGeo {
           // No edge where the wall goes on above or ends under a pitched roof. On other sides than the front, 1 says so.
           l2 = on || roof ? (K.mark & ~3) | (kind === 2 ? 0 : 1) : kind === 2 ? K.mark : K.mark & ~3;
           if (kind !== 2) l2 = blocks ? l2 | MARK.QUOINS : l2 & ~MARK.QUOINS; // on the sides this says that they are of concrete blocks
+          if (st === STYLE.MODERN && K.b0 < 1.05 && (a as { page?: unknown[] }).page?.[b]) l2 &= ~MARK.GARDEN; // there it would mean that there is no cedar, see lookOf
           if (st === STYLE.MODERN && kind === 2) l2 = K.told ? l2 | MARK.AD : l2 & ~MARK.AD; // on a front this says that a page has seen it: one colour from end to end
           const twin = kind === 2 && !!K.twin && F.n === 1 && at0 > 1.3 && L - at0 > 1.3 && !F.bays.some((q) => Math.abs(q.u - at0) < q.w / 2 + 1.25);
           if (st >= STYLE.FRAME && st <= STYLE.GREYSTONE && kind === 2) l2 = twin ? l2 | MARK.AD : l2 & ~MARK.AD; // and on these that there are two doors
