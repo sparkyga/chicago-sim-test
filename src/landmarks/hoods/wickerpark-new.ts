@@ -84,6 +84,16 @@ export function lowes(k: Kit) {
     const p = k.wall(a, b, c, d), l = Math.hypot(c - a, d - b), n = Math.max(2, Math.round(l / 9)); p.draw.box(0.09, 5.9, 0, 0.2, 1.2, l + 0.1, 0x6f6a62, CUT, 'k'); p.draw.box(0.1, 6.55, 0, 0.3, 0.16, l + 0.2, 0x4b4a47); p.draw.box(0.07, 0.45, 0, 0.16, 1.3, l, 0x7f7263, CUT, 'kb');
     for (let i = 0; i <= n; i++) p.draw.box(0.12, 2.6, -l / 2 + 0.35 + ((l - 0.7) * i) / n, 0.26, 5.4, 0.7, TAN, M.BRICK, 'kbt');
   }
+  // Toward Paulina, and round the corner to the end of the parking lot: every other bay a wide dark pane under a flat awning, the others a sunk panel of paler brick. Guessed.
+  for (const [a, b, c, d, gate] of [[-1650.9, 1461.89, -1649.55, 1523.16, 5], [-1641.66, 1525.81, -1579.31, 1524.48, -1]]) {
+    const p = k.wall(a, b, c, d), D = p.draw, l = Math.hypot(c - a, d - b), n = Math.max(2, Math.round(l / 9)), s = (l - 0.7) / n;
+    for (let i = 0; i < n; i++) {
+      const z = -l / 2 + 0.35 + s * (i + 0.5), w = s - 1.9; D.box(0.07, 3.15, z, 0.14, 4.1, w + 0.9, 0x9d8b72, M.BRICK, 'kb');
+      if (i === gate) { D.box(0.18, 1.7, z, 0.1, 3.4, 4.2, 0x5d6164, 0, 'kb'); for (let j = 1; j < 7; j++) D.box(0.235, j * 0.48, z, 0.03, 0.05, 4.2, 0x44474a, 0, 'kt'); D.box(0.2, 3.5, z, 0.2, 0.2, 4.5, 0x4b4a47); }
+      else if (i % 2) { sheet(p, 0.16, z - w / 2, z + w / 2, 1.3, 4.9, 0xb7a68a, M.BRICK); D.box(0.18, 1.24, z, 0.12, 0.16, w + 0.2, 0xcfc6b4, CUT, 'k'); }
+      else { panes(p, 0.16, z, 1.15, w, 2.7, 4, 2); D.box(0.2, 1.06, z, 0.16, 0.16, w + 0.2, 0xcfc6b4, CUT, 'k'); D.box(0.7, 4.15, z, 1.2, 0.14, w + 0.5, 0x2b3f63); p.bump(0.1, 1.3, z - w / 2 - 0.25, z + w / 2 + 0.25, 4.08, 4.22); }
+    }
+  }
   { // Entrance.
     const p = k.wall(-1572.14, 1523.93, -1473.22, 1522.28); p.frame(0, 0, 14, 0); const D = p.draw; D.box(1.1, 4.4, 0, 2.6, 8.8, 17, BLUE, CUT, 'b'); p.bump(-0.2, 2.4, -8.5, 8.5, 0, 8.8); D.box(1.1, 8.9, 0, 2.8, 0.22, 17.3, 0xd5d3cb);
     D.box(2.44, 1.9, 0, 0.12, 3.8, 11, 0x1d1e20, 0, 'kb'); for (let i = 0; i < 6; i++) sheet(p, 2.52, -5.4 + i * 1.8, -5.4 + i * 1.8 + 1.7, 0.1, i === 2 || i === 3 ? 2.5 : 3.6, 0x39464c, M.WINDOW); D.box(3.4, 4.1, 0, 2, 0.24, 13, 0xd5d3cb); p.bump(2.4, 4.4, -6.5, 6.5, 3.98, 4.22);
