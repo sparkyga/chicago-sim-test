@@ -70,6 +70,13 @@ export class Carts {
     return r.carts;
   }
 
+  /** Before the door of a garage, where a car wants to get out? */
+  private gate(x: number, z: number) {
+    const c = this.land.g.world.chunkAt(x, z), G = c?.raw.gates; if (!c || !G) return false;
+    for (let i = 0; i < G.length; i += 5) { const dx = x - c.x0 - G[i], dz = z - c.z0 - G[i + 1], out = dx * G[i + 2] + dz * G[i + 3]; if (out > -0.5 && out < 5 && Math.abs(dz * G[i + 2] - dx * G[i + 3]) < G[i + 4] + 0.3) return true; }
+    return false;
+  }
+
   /** Two to five in a row with a wall right behind every one of them. */
   private line(i: number, j: number): Cart[] {
     const { land } = this, { g } = land, W = g.world, d = this.dice(Math.imul(i * 9157 + j, 2246822519) ^ 77), x = i * YARD, z = j * YARD;
@@ -88,7 +95,7 @@ export class Carts {
       if (W.collision.near(wx, wz, 5, []).some((q) => q.style < 0 && !W.collision.moving.includes(q))) continue; // somebody built this one by hand
       for (let e = 0; e < n; e++) {
         const o = (e - (n - 1) / 2) * GAP + (d() - 0.5) * 0.08, cx = wx + nx * 0.53 - nz * o, cz = wz + nz * 0.53 + nx * o, cy = land.ground(cx, cz);
-        if (Math.abs(cy - y) > 0.25 || !land.free(cx, cz, 0.36) || !W.collision.blocked(cx - nx * 0.72, cz - nz * 0.72, y + 0.4, y + 0.6)) { if (out.length) break; else continue; }
+        if (Math.abs(cy - y) > 0.25 || this.gate(cx, cz) || !land.free(cx, cz, 0.36) || !W.collision.blocked(cx - nx * 0.72, cz - nz * 0.72, y + 0.4, y + 0.6)) { if (out.length) break; else continue; }
         out.push({ x: cx, y: cy, z: cz, a: Math.atan2(-nz, nx) + (d() - 0.5) * 0.22, blue: (e + s0) % 3 === 1 });
       }
       if (out.length > 1) return out;
