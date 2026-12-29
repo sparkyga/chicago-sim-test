@@ -17,7 +17,8 @@ Only what is built by hand and solid is unknown to the worker. That is a list, `
 - A trunk that stands well stays. One that stands badly takes the nearest good place: the strip at the curb, or on a paved walk 0.3 to 0.6 m from the curb with 1.5 m left to pass. A front garden comes last. Within 5 m (3.2 m off the walks) there has to be one, else the tree is left out.
 - Good means clear of walls, porches, steps, the way out of doors, garage doors at alleys, parked cars, street furniture, fences of the map, and two metres from the next tree that has moved.
 - Pits lie along the curb by its exact line, end before a hydrant or a lamp, and have a fence only where 1.5 m stay free behind it.
-- Beside a house a tree is narrower and up to 28 % lower, each by a different share, so that no crown fills a wall and no row looks copied. `home` keeps the measure of the survey.
+- A tree in a yard whose crown would reach into a house takes a step or two away from the wall first (up to 1.6 m), if it stands well there.
+- What still reaches a house is narrower and up to 34 % lower, each by a different share, so that no crown fills a wall and no row looks copied. `home` keeps the measure of the survey.
 - Trees of `world.plant` stay where they were put.
 
 Fences end at trunks by the rule of the job "fences", which reads the same list.
@@ -65,7 +66,7 @@ Green on the merged state: `green` 13/13, `hawk` 53/53, `yards` 7/7, `fronts` 9/
 - The last shut walks are mostly at corners and at the mouths of drives, where the measure leaves the pavement at an angle. 43 leave less than one metre by that measure.
 - A block sees its own ground only. Within two metres of its edge a trunk may stay where it is, or go, because the curb lies in the next block.
 - Far trees (from 560 m, 320 m on a phone) come from another list: they stand where the survey has them and are as wide as before.
-- Beside houses that stand close to the street some trees are still slim, for example at (-2988,-284).
+- Slim trees (radius under 0.28 of the height): 26 % of those over 6 m, 20 % in the survey. Most stand where houses are close on both sides.
 - Hand-built things that are not solid (a mat, a board on the ground) are not found by the tool.
 
 ## For LOG.md

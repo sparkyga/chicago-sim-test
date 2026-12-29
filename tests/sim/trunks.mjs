@@ -34,7 +34,7 @@ for (const [i, j] of mine) {
     for (const p of K.near(X, Z, r, [])) {
       if (p.z0 > y + 2.2 || topAt(p, X, Z) < y + 0.25) continue;
       let d = inPrism(p, X, Z) ? -1 : 1e9; if (d > 0) for (const g of p.rings) for (let a = 0, b = g.length - 2; a < g.length; b = a, a += 2) { const ex = g[a] - g[b], ez = g[a + 1] - g[b + 1], t = Math.max(0, Math.min(1, ((X - g[b]) * ex + (Z - g[b + 1]) * ez) / (ex * ex + ez * ez || 1))); d = Math.min(d, Math.hypot(X - g[b] - ex * t, Z - g[b + 1] - ez * t)); }
-      if (d < r - 0.03) why.push(p.b !== undefined ? 'house' : own_('prisms', p) ? 'steps or car' : 'made by hand');
+      if (d < r - 0.03) why.push(!own_('prisms', p) ? 'made by hand' : p.b !== undefined ? 'house' : 'steps or car');
     }
     for (const g of K.fences(X, Z, r)) { const ex = g.bx - g.ax, ez = g.bz - g.az, t = Math.max(0, Math.min(1, ((X - g.ax) * ex + (Z - g.az) * ez) / (ex * ex + ez * ez || 1))); if (g.y0 < y + 2 && g.y1 > y + 0.2 && Math.hypot(X - g.ax - ex * t, Z - g.az - ez * t) < r - 0.02) why.push(own_('segs', g) ? 'fence' : 'made by hand'); }
     const T = things.find((t) => Math.hypot(t[0] - X, t[1] - Z) < t[2] + r + 0.05); if (T) why.push(T[3]);
