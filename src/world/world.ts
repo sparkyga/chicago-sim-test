@@ -52,6 +52,8 @@ export interface Chunk {
   walls: { g: THREE.BufferGeometry; mesh: THREE.Mesh; shell: number; all: number } | null;
   /** One matrix per tree, column-major, in chunk metres. `onChunk` callbacks may still change them. Species: `world.grove.kinds(world.key(i, j))`. */
   trees: Float32Array;
+  /** Where the map has each of them, before it stepped aside: x, z, height, radius (`Instances.home`). */
+  homes: Float32Array | null;
   /** Which corners of walls and props belong to which house, and to which piece of street furniture: where each begins, and where the last one ends. */
   own: { walls: Uint32Array | null; houses: Uint32Array; items: Uint32Array };
 }
@@ -613,7 +615,7 @@ export class World {
     this.collision.add(solids);
     const float = this.afloat(x0, z0);
     const c: Chunk = {
-      own: { walls: r.facades?.own ?? null, houses: r.props.houses, items: r.props.items }, i, j, x0, z0, group, solids, has: want, props, layers: { far: r.props.far, near: r.props.near, tiny: r.props.tiny, words: r.props.words, all: r.props.idx.length }, walls, trees: r.trees.m, raw: r.keep, buildings: r.keep.bstyle?.length ?? 0,
+      own: { walls: r.facades?.own ?? null, houses: r.props.houses, items: r.props.items }, i, j, x0, z0, group, solids, has: want, props, layers: { far: r.props.far, near: r.props.near, tiny: r.props.tiny, words: r.props.words, all: r.props.idx.length }, walls, trees: r.trees.m, homes: r.trees.home ?? null, raw: r.keep, buildings: r.keep.bstyle?.length ?? 0,
       cls: (r.keep.cls as Uint8Array) ?? null, pl: (r.keep.pl as Int16Array) ?? null,
       doors: r.doors, H: new HeightGrid(r.keep.hgt as Int16Array), level: float.length ? docked(float) : null, decks: r.decks && new DeckGrid(r.decks, x0, z0),
     };

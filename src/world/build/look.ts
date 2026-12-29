@@ -322,7 +322,7 @@ export function aslant(a: Pack['a'], b: number, k = 1): boolean {
 function leanTo(a: Pack['a'], b: number, k: number) {
   const { bp0, pr0, rv0, vxy, vf, bstyle, byear, proof, pz1, roof } = a, q = bp0[b], o = proof[q] * 8; if (o < 0 || !roof || !vf || !(byear?.[b] > 145) || bstyle[b] < STYLE.FRAME || bstyle[b] > STYLE.MODERN || a.bflag[b] & 16 || pageOf(a, b)) return;
   const r = { cx: roof[o], cz: -roof[o + 1], ca: Math.cos(roof[o + 2]), sa: Math.sin(roof[o + 2]), off: roof[o + 3], slope: roof[o + 4], top: roof[o + 5], t0: roof[o + 6], hipk: roof[o + 7], min: -1e9 }, s = rv0[pr0[q]], e = rv0[pr0[q] + 1], up = (i: number) => roofY(r, vxy[i * 2] * 0.01 * k, vxy[i * 2 + 1] * 0.01 * k);
-  let low = Infinity, front = 0, most = 0; for (let i = s; i < e; i++) { low = Math.min(low, up(i)); const j = i + 1 < e ? i + 1 : s, l = Math.hypot(vxy[j * 2] - vxy[i * 2], vxy[j * 2 + 1] - vxy[i * 2 + 1]); if ((vf[i] & 3) === 2 && l > most) { most = l; front = Math.min(up(i), up(j)); } }
+  let low = Infinity, front = 0, most = 0; for (let i = s; i < e; i++) { low = Math.min(low, up(i)); const j = i + 1 < e ? i + 1 : s, l = Math.hypot(vxy[j * 2] - vxy[i * 2], vxy[j * 2 + 1] - vxy[i * 2 + 1]); if ((vf[i] & 3) === 2 && l + (vf[i] & 4 ? 3000 : 0) > most) { most = l + (vf[i] & 4 ? 3000 : 0); front = Math.min(up(i), up(j)); } }
   if (most && front - low > 1.5) { pz1[q] = Math.round((front - 0.3) * 100); proof[q] = -1; }
 }
 
@@ -352,6 +352,7 @@ export const CUT = 1.65, TURRET = 0.28;
 /** Corner shops of the old days have their door in a corner that is cut off. The outline itself changes, so that one can walk up to the door. */
 export function cutCorners(a: Pack['a']) {
   const { bp0, pr0, rv0, vxy, vf, bstyle, bflag, byear, proof } = a, cuts = new Map<number, number[]>(); // vertex: the two that take its place
+  for (let b = 0; b < bstyle.length; b++) if (bstyle[b] === STYLE.STORE && (byear?.[b] ?? 0) > 145 && !(bflag[b] & 21) && !pageOf(a, b)) bflag[b] |= 1; // a store since 1945 has a shop, whether the map knows it or not
   for (let b = 0; b < bstyle.length; b++) {
     const st = bstyle[b];
     if (!(bflag[b] & 1) || bflag[b] & 20 || proof[bp0[b]] >= 0 || st !== STYLE.STORE && st !== STYLE.BRICK && st !== STYLE.COURTYARD && st !== STYLE.GREYSTONE || (byear?.[b] ?? 0) > 135 || dice(a.brow?.[b] ?? a.bseed[b], 81) > 0.62) continue;
