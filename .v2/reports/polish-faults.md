@@ -29,6 +29,9 @@ Sent in by the neighborhoods, places as x,z. Many were seen before the new rules
 - Gray bank cone at Damen south of the river; Ashland and Armitage restless above the walk
 - ~~The road tunnel of two lanes at Oak Street, 2181,2008 to 2186,1934, is not built~~ built
 - Seen by the eyes in the southeast, still there: flakes and folds on the walk -2590,-544 (Fullerton below the railroad); a pale crack in the walk at LaSalle Drive 1953,797; a thin shard in the roadway -1977,-2391; loose bars at the foot of walls -1934,-978, -1976,-2190, -3150,-994; the end of the girder in the air -1469,430; a parked car in the embankment -1909,647; a patio umbrella in a column of the station -3115,388
+- Tracks, seen from the alleys: a railroad bank in a zigzag over the lane -1873,1495 (the worst); banks higher than the fence before them -2621,-418; -2367,-230; long walls without joints -1972,-2074; -1860,-800; columns of the L in the middle of the lane -306,-3514; -308,-3096; -300,-2537; -293,-2467; -227,323; -221,395; -238,-834; -1206,-2644; -2050,-2953; -1907,-2638
+- Backs: a utility pole through the floor of a back porch, seen from 140.5,-1291.4; poles in bays and cornices 554.5,-975.7; 696.2,-1332.6
+- Made by hand and across the walk, southeast: fences 1053,576; 1064,576; 99,-1074; 137,413; steps of 1150 W at -676,-598; glass case 146,1628; towers and buttresses as surveyed 865,-435; 852,-510; 1820,1348; -384,-256
 - The harbor docks at 1150,-2212 and 1108,-2212 begin in the water; paint of the trail on top of the low walls 1512,-1405
 
 ## flicker (at work on seams and flying)
