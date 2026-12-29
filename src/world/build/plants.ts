@@ -24,8 +24,12 @@ export function buildTrees(p: Pack, size: number, H: HeightGrid, posts: Posts, S
     if (h0 < 14 && (shops || roadside(x, z, at))) is = h0 <= 6.6 && h0 >= 2.6 && r0 < 3 ? (luck < 0.6 ? STATE.YOUNG : 0) : luck < 0.006 ? STATE.STUMP : luck < 0.012 ? STATE.GONE : 0;
     if (is === STATE.YOUNG) r = Math.min(r, 0.24 * h); else if (is === STATE.STUMP) { h = 0.3 + 14 * luck; r = 0.3; } else if (is === STATE.GONE) h = r = 0;
     if (bad[i]) { const free = S.aside(x, z, thick(h0)); if (!free) continue; [x, z] = free; S.keep(x, z); }
-    const y = H.at(x, z), trunk = thick(h);
-    if (!is && i < n - sown && r > 1.2) r = Math.min(r, Math.max(S.wall(x, z, r, y + h * 0.7) + BRUSH, 0.17 * h, 1.2));
+    const y = H.at(x, z);
+    if (!is && i < n - sown && r > 1.2) { // close to a house a tree is narrower, and lower as well, or it would look like a column; no two of them the same
+      const w = S.wall(x, z, r, y + h * 0.62) + BRUSH + 0.35 * luck, slim = 0.23 + 0.06 * ((luck * 37) % 1);
+      if (w < r) { r = Math.min(r, Math.max(w, slim * h * LOWER, 1.2)); h = Math.min(h, Math.max(h * LOWER, r / slim)); }
+    }
+    const trunk = thick(h);
     const a = ((tx[i] * 13 + ty[i] * 7) % 628) / 100, c = Math.cos(a) * r, s = Math.sin(a) * r, e = S.curb(x, z, 3.5);
     home.set([tx[i] * q, ty[i] * q, h0, r0], k * 4); state[k] = is; curb.set([e.d, e.nx, e.nz], k * 3); m.set([c, 0, -s, 0, 0, h, 0, 0, s, 0, c, 0, x, y, z, 1], k++ * 16);
     if (is === STATE.YOUNG) posts.push(x, z, 0.09, y, y + h * 0.5); else if (h) posts.push(x, z, is ? 0.28 : trunk, y, y + (is ? h : h * 0.5));
@@ -34,8 +38,8 @@ export function buildTrees(p: Pack, size: number, H: HeightGrid, posts: Posts, S
 }
 /** Radius of the trunk of a tree of so many metres. */
 const thick = (h: number) => Math.min(0.42, 0.1 + h * 0.018);
-/** So far twigs may brush over a wall. */
-const BRUSH = 0.45;
+/** So far twigs may brush over a wall, and so much of its height a tree keeps beside one. */
+const BRUSH = 0.35, LOWER = 0.72;
 
 export const srgb = (v: number) => { const c = v / 255; return c < 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
 

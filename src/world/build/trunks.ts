@@ -44,11 +44,11 @@ export class Stands {
     for (let i = 0; i < posts.length; i += 5) this.point(this.things, posts[i], posts[i + 1], posts[i + 2]);
     for (const [ax, az, bx, bz] of lines) this.line(this.walls, ax, az, bx, bz, 0);
     this.mouths = drives(a, size);
-    const [u, v] = ((a as unknown as { at?: [number, number] }).at ?? [size / 2, size / 2]).map((w) => w - size / 2); for (const [x, z, r = 0.25] of LISTED as number[][]) if (x > u - 2 && z > v - 2 && x < u + size + 2 && z < v + size + 2) this.point(this.made, x - u, z - v, r);
-    const { bstyle, bflag, bp0, pr0, rv0, vxy, pz0, pz1 } = a, m = size / 2;
-    if (bstyle) for (let b = 0; b < bstyle.length; b++) if (!(bflag[b] & 4)) for (let k = bp0[b]; k < bp0[b + 1]; k++) for (let r = pr0[k]; r < pr0[k + 1]; r++) for (let i = rv0[r], e = rv0[r + 1], j = e - 1; i < e; j = i++) this.line(this.sides, m + vxy[j * 2] * 0.01, m + vxy[j * 2 + 1] * 0.01, m + vxy[i * 2] * 0.01, m + vxy[i * 2 + 1] * 0.01, pz1[k] * 0.01, pz0[k] * 0.01);
+    const [u, v] = ((a as unknown as { at?: [number, number] }).at ?? [size / 2, size / 2]).map((w) => w - size / 2); for (const [x, z, r = 0.25] of LISTED as number[][]) if (x > u - 2 && z > v - 2 && x < u + size + 2 && z < v + size + 2) { this.point(this.made, x - u, z - v, r); this.point(this.listed, x - u, z - v, 0.25); }
+    const { bstyle, bp0, pr0, rv0, vxy, pz0, pz1 } = a, m = size / 2;
+    if (bstyle) for (let b = 0; b < bstyle.length; b++) for (let k = bp0[b]; k < bp0[b + 1]; k++) for (let r = pr0[k]; r < pr0[k + 1]; r++) for (let i = rv0[r], e = rv0[r + 1], j = e - 1; i < e; j = i++) this.line(this.sides, m + vxy[j * 2] * 0.01, m + vxy[j * 2 + 1] * 0.01, m + vxy[i * 2] * 0.01, m + vxy[i * 2 + 1] * 0.01, pz1[k] * 0.01, pz0[k] * 0.01);
   }
-  /** What stands in something made by hand, which only the finished game knows: src/world/trunks.json, written by tests/tools/trunks.mjs, a third number is a radius: a place that has to stay free, such as behind somebody who arrives. */ private made = new Map<number, number[]>();
+  /** What stands in something made by hand, which only the finished game knows: src/world/trunks.json, written by tests/tools/trunks.mjs, a third number is how far around nobody may step to. */ private made = new Map<number, number[]>(); private listed = new Map<number, number[]>();
   private sides = new Map<number, number[]>();
   private point(m: Map<number, number[]>, x: number, z: number, r: number) { const k = Math.floor(z / 4) * 128 + Math.floor(x / 4), c = m.get(k); if (c) c.push(x, z, r); else m.set(k, [x, z, r]); }
   private line(m: Map<number, number[]>, ax: number, az: number, bx: number, bz: number, top: number, foot = 0) {
@@ -110,7 +110,7 @@ export class Stands {
       if (c.d < 4.6 || k === C.SIDEWALK) { if (c.d < r + NEAR - (stay ? 0.15 : 0) || c.d > r + FAR + (stay ? 0.1 : 0) || !this.room(x, z, -c.nx, -c.nz, r, r + PASS)) return false; }
       else { let n = 0; for (let q = 0; q < 8 && !n; q++) if (this.room(x, z, Math.cos(q * 0.7854), Math.sin(q * 0.7854), r, r + PASS)) n++; if (!n) return false; }
     }
-    if (this.wall(x, z, r + 1, this.H.at(x, z) + 1) < r + (stay ? 0.02 : 0.3) || this.hits(this.made, x, z, stay ? 0.05 : r)) return false;
+    if (this.wall(x, z, r + 1, this.H.at(x, z) + 1) < r + (stay ? 0.02 : 0.3) || (stay ? this.hits(this.listed, x, z, 0.05) : this.hits(this.made, x, z, r))) return false;
     return !this.before(x, z, r) && !this.hits(this.things, x, z, r + (stay ? 0.05 : 0.25)) && !this.car(x, z, r + (stay ? 0.02 : 0.12)) && !this.nearest(this.walls, x, z, r + (stay ? 0.02 : 0.12));
   }
   /** Somebody stands here now, and the next one keeps two steps away. */
