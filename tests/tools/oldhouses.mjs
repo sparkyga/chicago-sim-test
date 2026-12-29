@@ -3,6 +3,7 @@
 //   node tests/tools/oldhouses.mjs --spots spots.json [--n 60] [--seed 1] [--kind frame|brick|greystone|courtyard|store|modern]      a random sample, evenly by class and decade, as views for tests/tools/tour.cjs
 //        --floors 1, --gable, --oriel, --tower, --plan 16: only those with so many floors, a pitched roof, a bay from the second floor on
 //   node tests/tools/oldhouses.mjs --pages spots.json --n 40      houses with a page, for a comparison picture by picture
+//   node tests/tools/oldhouses.mjs --faults      what gave the rule away, counted
 //   node tests/tools/oldhouses.mjs --at -1497,-726 --r 12      what the rules say about the houses there
 //   node tests/tools/oldhouses.mjs --long 40      fronts that long and longer, which ones
 //   node tests/tools/oldhouses.mjs --twins      how many houses by rule look like one beside them that was not built with them

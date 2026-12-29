@@ -281,11 +281,23 @@ function joined(a: Pack['a'], b: number) {
   return l;
 }
 
+/** Does the front of a house end under a roof that only falls, from one end to the other? Builders here put a level edge before it. */
+export function aslant(a: Pack['a'], b: number, k = 1): boolean {
+  const { bp0, pr0, rv0, vxy, vf, proof, roof } = a, q = bp0[b], o = proof[q] * 8; if (o < 0 || !roof) return false;
+  const s = rv0[pr0[q]], e = rv0[pr0[q] + 1], c = 0.01 * k, r = { cx: roof[o], cz: -roof[o + 1], ca: Math.cos(roof[o + 2]), sa: Math.sin(roof[o + 2]), off: roof[o + 3], slope: roof[o + 4], top: roof[o + 5], t0: roof[o + 6], hipk: roof[o + 7], min: -1e9 };
+  let m = -1, most = 3; for (let i = s; i < e; i++) { if ((vf[i] & 7) !== 6) continue; const j = i + 1 < e ? i + 1 : s, l = Math.hypot(vxy[j * 2] - vxy[i * 2], vxy[j * 2 + 1] - vxy[i * 2 + 1]) * c; if (l > most) { most = l; m = i; } }
+  if (m < 0) return false;
+  const n = m + 1 < e ? m + 1 : s, x0 = vxy[m * 2] * c, z0 = vxy[m * 2 + 1] * c, ux = (vxy[n * 2] * c - x0) / most, uz = (vxy[n * 2 + 1] * c - z0) / most; let u0 = 0, u1 = most; // all walls that look the same way count
+  for (let i = s; i < e; i++) { const j = i + 1 < e ? i + 1 : s, dx = vxy[j * 2] * c - vxy[i * 2] * c, dz = vxy[j * 2 + 1] * c - vxy[i * 2 + 1] * c, l = Math.hypot(dx, dz); if ((vf[i] & 3) !== 2 || l < 0.6 || (dx * ux + dz * uz) / l < 0.7) continue; for (const v of [i, j]) { const u = (vxy[v * 2] * c - x0) * ux + (vxy[v * 2 + 1] * c - z0) * uz; u0 = Math.min(u0, u); u1 = Math.max(u1, u); } }
+  const at = (t: number) => roofY(r, x0 + ux * (u0 + (u1 - u0) * t), z0 + uz * (u0 + (u1 - u0) * t)), y0 = at(0), y1 = at(1), up = Math.max(at(0.2), at(0.35), at(0.5), at(0.65), at(0.8));
+  return Math.abs(y0 - y1) > 1.2 && up < Math.max(y0, y1) + 0.25;
+}
+
 /** Wide blocks of brick and stone whose measured roof hardly slopes get the flat roof behind a parapet that such houses have here. */
 function flatten(a: Pack['a']) {
   const { bp0, pr0, rv0, vxy, bstyle, proof, pz1, roof } = a, k = a.bch ? 2 : 1; // far tiles count in steps of 2 cm
   for (let b = 0; b < bstyle.length; b++) {
-    const st = bstyle[b], asked = !!pageOf(a, b)?.flat && !(a.bflag[b] & 16); // a page that says so
+    const st = bstyle[b], asked = !!pageOf(a, b)?.flat && !(a.bflag[b] & 16) || !pageOf(a, b) && !(a.bflag[b] & 20) && st >= STYLE.FRAME && st <= STYLE.MODERN && aslant(a, b, k); // a page that says so, and houses by rule whose front would end aslant
     if (!asked && (st === STYLE.GARAGE || st === STYLE.FRAME || st === STYLE.CHURCH || st === STYLE.CANOPY || a.bflag[b] & 16)) continue; // 16: carries hand-made things
     for (let q = bp0[b]; q < bp0[b + 1]; q++) {
       const o = proof[q] * 8, slope = roof?.[o + 4];
@@ -295,7 +307,7 @@ function flatten(a: Pack['a']) {
       if (!asked && slope > 0.28 && Math.abs(area) * k * k * 0.00005 < 170) continue;
       const r = { cx: roof[o], cz: -roof[o + 1], ca: Math.cos(roof[o + 2]), sa: Math.sin(roof[o + 2]), off: roof[o + 3], slope, top: roof[o + 5], t0: roof[o + 6], hipk: roof[o + 7], min: -1e9 };
       let low = Infinity; for (let i = s; i < e; i++) low = Math.min(low, roofY(r, vxy[i * 2] * 0.01 * k, vxy[i * 2 + 1] * 0.01 * k));
-      pz1[q] = Math.round(Math.min((low + r.top) / 2 - 0.25, asked && !pageOf(a, b)?.floors ? low + 1.2 : Infinity) * 100); proof[q] = -1; // halfway up, but a steep roof would leave room for another floor
+      pz1[q] = Math.round(Math.min((low + r.top) / 2 - 0.25, asked && pageOf(a, b) && !pageOf(a, b)?.floors ? low + 1.2 : Infinity) * 100); proof[q] = -1; // halfway up, but a steep roof would leave room for another floor
     }
   }
 }
