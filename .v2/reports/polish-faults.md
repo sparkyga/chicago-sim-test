@@ -19,7 +19,11 @@ Sent in by the neighborhoods, places as x,z. Many were seen before the new rules
 - A bare slab three metres high across the open court of 2008 to 2050 W Willow, perhaps from backs: -2366,680
 
 ## What hangs on houses (joints is done, so for eyes-ne)
-- **First:** pieces of black railing on the front without a floor behind them, a rule of the types since 1950 (a rail without its slab, or where the wall steps back): 2800 N Orchard, on the parapet over the shops, seen from 280.6,-1444.8; 2222 W Diversey, seen from -2827.7,-1348.9; -1700,1749. Perhaps gone: -1851,1291; -1686,1205
+- ~~pieces of black railing on the front without a floor behind them, a rule of the types since 1950 (a rail without its slab, or where the wall steps back): 2800 N Orchard, on the parapet over the shops, seen from 280.6,-1444.8; 2222 W Diversey, seen from -2827.7,-1348.9; -1700,1749. Perhaps gone: -1851,1291; -1686,1205~~ They had a floor, but no rail on top; see `polish-eyes-northeast.md`
+- Seen by eyes-ne, not mended: the stone porch of the parish house takes most of the walk, -457.9,-2016.3; hand-built steps of 610 W Surf beside the walk, on the lawn, 430,-1660; a row of bollards in the middle of the brick walk, -558.8,-3218.8; a shop corner across the walk, as surveyed, -760.1,-1418.9; the clinic at 3245 N Halsted and the pylon before it leave 0.3 m, 65.9,-2364.8
+- Awnings that still go into a house of the next tile: 0.1,-3663.6; low ones: 265.6,-1460.1 and 150.6,917.1 (2.0 m)
+- A gap between two roofs in which one gets caught, 3436 and 3438 N Hamilton: -2677.25,-2705.85, 6.15 up. The suite `free` finds it only with some seeds (303763). It is on the common branch 5cbb6b35 too, so not from this branch; quarter of eyes-nw
+- 72 buildings with rails on one or two floors of a lower block (`rails.mjs`, "alone on the lowest block"), one of them looked at
 - 163 trunks in things made by hand, many along the quays (`joints.mjs --list "made by hand > trunk"`), for eyes-nw
 - A house's corner or bay fills half the walk, as surveyed: -506.7,3.6; -123,451. Steps on the walk: -178.5,500 (the yard fence runs into them); -180,433
 
