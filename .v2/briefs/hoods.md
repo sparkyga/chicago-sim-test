@@ -39,3 +39,7 @@ Parks: the Park District describes every park (fieldhouse, playground, courts, p
 Every 45 to 60 minutes, not only at the end: merge the common branch, `npx tsc --noEmit` (or `node_modules/.bin/tsc`), `node tests/sim/run.mjs book houses fronts`, push, and send the conductor three lines (branch, commit, how many buildings by page and by hand, what is weak). First hand-in by 18:40 UTC at the latest, last one at 20:45 UTC. What comes later stays out.
 With the last one: `.v2/reports/hood-<part>.md` with a table (building, source, what was done, score before and after, honest), lines for `LOG.md` (what is guessed), and two sheets of pictures (jpg, under 400 KB).
 Then stop servers and end your turn.
+
+## Buildings since about 1950: the word `type`
+
+For pages of kind `modern`, `courtyard`, `towerConcrete` and `towerGlass` (a courtyard may need `head: 'brick'`): `loggias` open balconies inside the wall, one over the other; `balconies` that stand out before glass doors; `piers` of brick or concrete from the ground to the roof with wide windows between; `boxes` (since about 2010) of another color before a plain wall; `slabs` (1955 to 1985) edges of concrete floors, brick under the windows; `ribbon` windows in bands from end to end (offices, clinics); `grid` a frame of concrete or steel, glass from floor to ceiling (lofts of the 2000s). `wall` is the brick or panel, `trim` the caps of the piers, slabs and boxes; floors, head and shop work as before. A page without `type` stays as it is.
