@@ -46,6 +46,19 @@ export function flush(a: Record<string, any>, size: number) {
   }
 }
 
+/** Where a barrier beside a road runs on below a bridge, the survey took the end of it for the bridge: it climbed five metres in seven, right across the lanes. It stays as high over the ground as at its other end. */
+export function duck(a: Record<string, any>, size: number) {
+  if (!a.dek || !a.hgt) return;
+  const q = size / 65535, H = (x: number, z: number) => a.hgt[Math.max(0, Math.min(128, Math.round(z / 2))) * 129 + Math.max(0, Math.min(128, Math.round(x / 2)))];
+  let own = false;
+  for (let i = 0; i < a.dek.length; i++) {
+    if (a.dek[i] !== 2) continue;
+    const [ax, az, bx, bz] = [0, 1, 2, 3].map((n) => a.dex[i * 4 + n] * q), up = a.dez[i * 2 + 1] - a.dez[i * 2]; if (Math.abs(up) < 150 || Math.abs(up) < Math.hypot(bx - ax, bz - az) * 40) continue;
+    const g = [H(ax, az), H(bx, bz)], lo = up > 0 ? 0 : 1, over = a.dez[i * 2 + lo] - g[lo]; if (Math.abs(over) > 90 || Math.abs(g[0] - g[1]) > 90) continue;
+    if (!own) { a.dez = a.dez.slice(); own = true; } a.dez[i * 2 + 1 - lo] = g[1 - lo] + over;
+  }
+}
+
 /** Height of a deck triangle above a point in grid units of the chunk, or -Infinity beside it. */
 function height(a: Record<string, any>, i: number, x: number, z: number) {
   const [m, n, o] = [a.di[i], a.di[i + 1], a.di[i + 2]], xy = a.dxy, cx = xy[o * 2], cz = xy[o * 2 + 1], ax = xy[m * 2] - cx, az = xy[m * 2 + 1] - cz, bx = xy[n * 2] - cx, bz = xy[n * 2 + 1] - cz, d = ax * bz - bx * az;

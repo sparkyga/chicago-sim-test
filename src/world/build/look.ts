@@ -1,6 +1,7 @@
 import type { Pack } from '../format';
 import { C } from '../classes';
 import { STOOP, inRing, roofY } from '../collision';
+import { PARAPET, PLAIN, frontLook, goesOn } from './facades'; // only used inside of functions: that file needs this one first
 import { BAY, CREST, EDGE, ENTRY, FRAME, IS, KIND, MARKS, METAL, OVER, NO_CROSS, TRIM, WINDOW, type Page, TRADES } from '../book';
 import { STYLE, buildingColor, roofColor, sideColor } from '../palette';
 import { courtOf, openCourts, stands } from './court';
@@ -396,15 +397,18 @@ export function flight(h: number, room: number): { D: number; T: number; n: numb
 }
 /** Up to which height steps fit into so much room. */
 const climb = (room: number) => { const [D, T, rise] = FLIGHTS[FLIGHTS.length - 1], n = Math.floor((room - D) / T) + 1; return n < 2 ? 0 : n * rise; };
+/** What the front between two corners has when it is drawn: under a gable or an upper part of the house it may lose its bay, and then the door stands elsewhere. */
+const asDrawn = (a: Pack['a'], b: number, i: number, j: number, K: Look) => { const q = a.bp0[b], v = a.vxy; return frontLook(a, b, q, K, !!(a.vf[i] & PLAIN), a.proof[q] >= 0, goesOn(a, b, q, v[i * 2] * 0.01, v[i * 2 + 1] * 0.01, v[j * 2] * 0.01, v[j * 2 + 1] * 0.01)); };
+/** As many floors as are drawn: the record may know of none. */
+const drawnFloors = (a: Pack['a'], b: number, K: Look) => { const q = a.bp0[b], flat = a.proof[q] < 0; return floors(K, false, a.bfl?.[b] ?? 0, (a.pz1[q] - a.bgmed[b]) * 0.01 + (flat ? PARAPET[K.style] ?? 0 : 0), flat).n; };
 /** Metres from the front doors of a house straight out to the sidewalk, over the width of the steps. */
 function room(a: Pack['a'], b: number, K: Look): number {
   const paved = GROUND.get(a); if (!paved) return 7;
-  const { bp0, pr0, rv0, vxy, vf, proof, bfl } = a, s = rv0[pr0[bp0[b]]], e = rv0[pr0[bp0[b]] + 1], w = K.twin ? 1.15 : STOOP.width / 2; let least = 7;
+  const { bp0, pr0, rv0, vxy, vf } = a, s = rv0[pr0[bp0[b]]], e = rv0[pr0[bp0[b]] + 1], w = K.twin ? 1.15 : STOOP.width / 2; let least = 7;
   for (let i = s; i < e; i++) {
     if ((vf[i] & 7) !== 6) continue;
     const j = i + 1 < e ? i + 1 : s, x = vxy[i * 2] * 0.01, z = vxy[i * 2 + 1] * 0.01, dx = vxy[j * 2] * 0.01 - x, dz = vxy[j * 2 + 1] * 0.01 - z, l = Math.hypot(dx, dz), ux = dx / l, uz = dz / l; if (l < 2.2) continue;
-    const flat = (vf[i] & 8) > 0 || proof[bp0[b]] >= 0; // as in frontLook of facades.ts
-    for (const u of frontOf(flat && !(K.seen && !(vf[i] & 8)) ? { ...K, bay: 0 } : K, l, bfl?.[b] ?? 2, false, true).doors) for (const o of [-w, -w / 2, 0, w / 2, w]) {
+    for (const u of frontOf(asDrawn(a, b, i, j, K), l, drawnFloors(a, b, K), false, true).doors) for (const o of [-w, -w / 2, 0, w / 2, w]) {
       let d = 0; while (d < least && !paved(x + ux * (u + o) - uz * (d + 0.1), z + uz * (u + o) + ux * (d + 0.1))) d += 0.1;
       least = Math.min(least, d);
     }
@@ -415,15 +419,15 @@ function room(a: Pack['a'], b: number, K: Look): number {
 export const BESIDE = { width: 1.05, landing: 1.3, tread: 0.25, n: (h: number) => Math.max(2, Math.ceil(h / 0.2 - 0.15)) };
 /** Is there room for a flight of that height along the wall: 1 toward the end of the front, -1 toward its beginning, 0 no? Only before a front with one door, and not under a bay. */
 function along(a: Pack['a'], b: number, K: Look): number {
-  const paved = GROUND.get(a), { bp0, pr0, rv0, vxy, vf, proof, bfl } = a, s = rv0[pr0[bp0[b]]], e = rv0[pr0[bp0[b]] + 1]; let i = -1;
+  const paved = GROUND.get(a), { bp0, pr0, rv0, vxy, vf } = a, s = rv0[pr0[bp0[b]]], e = rv0[pr0[bp0[b]] + 1]; let i = -1;
   for (let k = s; k < e; k++) if ((vf[k] & 7) === 6) { if (i >= 0) return 0; i = k; }
   if (!paved || i < 0 || vf[i] & 8) return 0;
-  const j = i + 1 < e ? i + 1 : s, x = vxy[i * 2] * 0.01, z = vxy[i * 2 + 1] * 0.01, dx = vxy[j * 2] * 0.01 - x, dz = vxy[j * 2 + 1] * 0.01 - z, l = Math.hypot(dx, dz), ux = dx / l, uz = dz / l, F = frontOf(proof[bp0[b]] >= 0 && !K.seen ? { ...K, bay: 0 } : K, l, bfl?.[b] ?? 2, false, true);
+  const j = i + 1 < e ? i + 1 : s, x = vxy[i * 2] * 0.01, z = vxy[i * 2 + 1] * 0.01, dx = vxy[j * 2] * 0.01 - x, dz = vxy[j * 2 + 1] * 0.01 - z, l = Math.hypot(dx, dz), ux = dx / l, uz = dz / l, F = frontOf(asDrawn(a, b, i, j, K), l, drawnFloors(a, b, K), false, true);
   if (F.doors.length !== 1) return 0;
-  const u = F.doors[0], half = (K.twin ? 2.2 : BESIDE.landing) / 2, run = half + (BESIDE.n(K.b0) - 1) * BESIDE.tread + 0.6;
+  const own = Float32Array.from(vxy.subarray(s * 2, e * 2), (v) => v * 0.01), u = F.doors[0], half = (K.twin ? 2.2 : BESIDE.landing) / 2, run = half + (BESIDE.n(K.b0) - 1) * BESIDE.tread + 0.6;
   for (const o of u < l / 2 ? [1, -1] : [-1, 1]) {
     const end = u + o * run, from = Math.min(u - o * half, end), to = Math.max(u - o * half, end); if (from < 0.05 || to > l - 0.05 || F.bays.some((q) => q.u + q.w / 2 > from - 0.1 && q.u - q.w / 2 < to + 0.1)) continue;
-    let ok = true; for (let t = from; ok && t < to + 0.2; t += 0.2) for (const d of [0.4, 0.8, BESIDE.width + 0.05]) { const m = Math.min(t, to); if (paved(x + ux * m - uz * d, z + uz * m + ux * d)) ok = false; }
+    let ok = true; for (let t = from; ok && t < to + 0.2; t += 0.2) for (const d of [0.4, 0.8, BESIDE.width + 0.05]) { const m = Math.min(t, to); const X = x + ux * m - uz * d, Z = z + uz * m + ux * d; if (paved(X, Z) || inRing(own, X, Z)) ok = false; } // nor into a round bay of its own outline
     if (ok) return o;
   }
   return 0;
@@ -474,7 +478,7 @@ export function settle(a: Pack['a'], size: number) {
       if (k >= C.STREET && k <= C.SIDEWALK || k === C.TRAIL) { yard[b] = Math.min(yard[b], d * 10); break; }
     }
   }
-  openCourts(a, size, (b) => { const p = pageOf(a, b); return !p || p.stilts ? 0 : p.door !== undefined || p.porch && p.porch !== 'none' ? 2 : 1; });
+  openCourts(a, size, (b) => { const p = pageOf(a, b); return !p ? 0 : p.door !== undefined || p.porch && p.porch !== 'none' ? 2 : 1; }, (b) => { const p = pageOf(a, b); return !!p && (p.base !== undefined || !!p.shop || !!p.type); });
 }
 
 export function lookOf(a: Pack['a'], b: number): Look {
@@ -580,7 +584,6 @@ export function lookOf(a: Pack['a'], b: number): Look {
   if (!page && !made && !shop && era >= 1978 && st <= STYLE.MODERN && st !== STYLE.COURTYARD) { const p = paired(a, b); if (p) { L.door = p > 0 ? 0.84 : 0.16; L.twin = false; } }
   if (!page && !made && era >= 2009 && L.top === TOP.MANSARD) L.top = TOP.STONE;
   if (page) bookish(L, page, a, b);
-  if (page && stands(a, b)) { L.b0 = 2.25; storey(L, 4, a, b); }
   if (page?.floors && !L.open && L.unit < 2.6) while (L.b0 > 0.3 && L.unit < 2.6) { L.b0 -= 0.15; storey(L, page.floors, a, b); } // the survey leaves no room for such a high ground floor
   L.b0 = Math.min(L.b0, 2.25); // more does not fit into the numbers a wall carries
   if (!page && st === STYLE.MODERN && era < 2006 && L.head === HEAD.NONE) L.b0 = Math.min(L.b0, 0.9);

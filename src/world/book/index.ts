@@ -41,8 +41,6 @@ export interface Page {
   box?: number;
   /** Where the front door is, from 0 at the left end of the front to 1, and what is before it. */
   door?: number; porch?: keyof typeof ENTRY;
-  /** A "four plus one" of about 1960 to 1979 keeps its low open floor with the cars, which a page takes away otherwise. Only where the rule had one, see build/court.ts. */
-  stilts?: boolean;
   /** Shops on the ground floor. */
   shop?: boolean;
   /** What the shop sells, or the first one of several: its sign and what stands in its window. Then there is a shop, `shop` need not say so. */
