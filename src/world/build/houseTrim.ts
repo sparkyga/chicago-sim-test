@@ -301,11 +301,7 @@ export function houseTrim(a: Pack['a'], size: number, S: Shape, H: HeightGrid, p
           const u = m === 1 && F.bays.length ? (F.bays[0].u < L / 2 ? L - 1.5 : 1.5) : ((t + 0.5) * L) / m, D = 1.1, w = 1.25;
           if (F.bays.some((q) => Math.abs(q.u - u) < q.w / 2 + w + 0.15) || roadway(kind(c + ax + ux * u + nx * 1.2, c + az + uz * u + nz * 1.2)) || busy(b, c + ax + ux * u, c + az + uz * u, ux, uz, nx, nz, w, D)) continue;
           S.at(c + ax + ux * u, g, c + az + uz * u, ang); hang(c + ax + ux * u, c + az + uz * u, ang, D, -w, w);
-<<<<<<< HEAD
-          for (let k = 1; k < lv; k++) { const y = z0(k) + 0.02; S.box(D / 2, y - 0.07, 0, D, 0.16, w * 2, 0x6d6b68, 0, 'k'); for (const [x, u0, u1, h, q] of [[0.05, -0.92, 0.92, 2.2, 0x26282a], [0.065, -0.85, -0.03, 2.13, 0x34404a], [0.065, 0.03, 0.85, 2.13, 0x2f3a43]]) S.quad([x, y, u1], [x, y, u0], [x, y + h, u0], [x, y + h, u1], q, q === 0x26282a ? 0 : 9); /* a sliding door: a page without a word about balconies has windows here */ rail([D - 0.03, y, w], [D - 0.03, y, -w], 1.05, iron); for (const o of [1, -1]) rail([0.02, y, o * w], [D, y, o * w], 1.05, iron); }
-=======
-          for (let k = 1; k < lv; k++) { const y = z0(k) + 0.02; S.box(D / 2, y - 0.08, 0, D, 0.16, w * 2, 0x6d6b68, 0, 'k'); rail([D - 0.03, y, w], [D - 0.03, y, -w], 1.05, iron); for (const o of [1, -1]) rail([0.02, y, o * w], [D, y, o * w], 1.05, iron); }
->>>>>>> b24216cf2b7a78440fdb1d4f09f5922b30feefa6
+          for (let k = 1; k < lv; k++) { const y = z0(k) + 0.02; S.box(D / 2, y - 0.08, 0, D, 0.16, w * 2, 0x6d6b68, 0, 'k'); for (const [x, u0, u1, h, q] of [[0.05, -0.92, 0.92, 2.2, 0x26282a], [0.065, -0.85, -0.03, 2.13, 0x34404a], [0.065, 0.03, 0.85, 2.13, 0x2f3a43]]) S.quad([x, y, u1], [x, y, u0], [x, y + h, u0], [x, y + h, u1], q, q === 0x26282a ? 0 : 9); /* a sliding door: a page without a word about balconies has windows here */ rail([D - 0.03, y, w], [D - 0.03, y, -w], 1.05, iron); for (const o of [1, -1]) rail([0.02, y, o * w], [D, y, o * w], 1.05, iron); }
         }
       }
       if (k3 !== 2 && !porch && !escape && !plain && lv >= 3 && L > 6 && !pitched && K.era < 1935 && (st === STYLE.STORE || st === STYLE.INDUSTRIAL || st === STYLE.COURTYARD || st === STYLE.BRICK || st === STYLE.CIVIC) && dice(sd, 24) < 0.4) {
