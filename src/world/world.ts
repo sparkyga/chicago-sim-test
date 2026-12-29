@@ -12,6 +12,7 @@ import { Beyond, HIGH, pieces } from './beyond';
 import { DeckGrid, type DeckPack } from './decks';
 import { HUNG } from './hung';
 import { LANDINGS } from './landings';
+import { boreAt, boxOf, lid, roofAt, type Bore } from './bores';
 import { treadAt, Walks } from './walk';
 import { Green } from './green';
 import { BANKS, PEN, ROOFS, WANT, type Grown } from './build/grow';
@@ -38,6 +39,8 @@ export interface Chunk {
   /** Docks that lie on the water, and the ends of the paths to them, have a height of their own. */
   level: Level | null;
   decks: DeckGrid | null;
+  /** Ways that run below its ground, see `bore`. */
+  bores: Bore[] | null;
   buildings: number;
   /** Front doors, four numbers each: x, z in chunk metres, the angle out, and how far one walks straight on. */
   doors: Float32Array;
@@ -52,6 +55,8 @@ export interface Chunk {
   walls: { g: THREE.BufferGeometry; mesh: THREE.Mesh; shell: number; all: number } | null;
   /** One matrix per tree, column-major, in chunk metres. `onChunk` callbacks may still change them. Species: `world.grove.kinds(world.key(i, j))`. */
   trees: Float32Array;
+  /** Where the map has each of them, before it stepped aside: x, z, height, radius (`Instances.home`). */
+  homes: Float32Array | null;
   /** Which corners of walls and props belong to which house, and to which piece of street furniture: where each begins, and where the last one ends. */
   own: { walls: Uint32Array | null; houses: Uint32Array; items: Uint32Array };
 }
@@ -478,6 +483,13 @@ export class World {
   /** A tree of a module's own, with its height and the radius of its crown. Its species follows from place and measures like that of a mapped one (`speciesAt` in
    *  render/species.ts): most broad ones under 6.5 m are crab apples. `clearing` does not touch it. Call it while the module registers. */
   plant(x: number, z: number, h: number, r: number) { this.saplings.push([x, z, h, r]); }
+  private bores: Bore[] = [];
+  /** A way below the ground, in pieces: where a piece has a `roof` the ground stays whole above it, otherwise it is cut open to the centimetre. The map keeps everything it has above; for
+   *  `surface` the floor of the way is the ground there, and what lies over it is a deck, as with a bridge. The module draws floor, walls and ceiling and keeps trees and
+   *  lamps out of the cut with `clearing`. Call it while the module registers. */
+  bore(pieces: Bore[]) { this.bores.push(...pieces); }
+  /** Those that touch the block with this corner. */
+  private under(x0: number, z0: number) { const s = this.man.chunk, l = this.bores.filter((b) => { const q = boxOf(b); return q[0] < x0 + s && q[1] > x0 && q[2] < z0 + s && q[3] > z0; }); return l.length ? l : null; }
   private rafts: { line: number[]; r: number; y: number; path: number }[] = [];
   /** Put a mapped dock at a height over the lake: everything of class PIER within `r` metres of a line (ax, az, bx, bz). Call it while the module registers. */
   float(line: [number, number, number, number], r: number, y: number) { this.rafts.push({ line, r, y, path: 0 }); }
@@ -488,7 +500,7 @@ export class World {
   private afloat(x0: number, z0: number) { const s = this.man.chunk; return this.rafts.filter(({ line: l, r }) => Math.max(l[0], l[2]) + r + 3 > x0 && Math.min(l[0], l[2]) - r - 3 < x0 + s && Math.max(l[1], l[3]) + r + 3 > z0 && Math.min(l[1], l[3]) - r - 3 < z0 + s).map(({ line: l, r, y, path }) => [l[0] - x0, l[1] - z0, l[2] - x0, l[3] - z0, r, y, path]); }
 
   /** Everything that modules have asked of the map, in the order they did. */
-  get asked(): unknown[][] { return [this.clearings, this.cuts, this.pens, this.lows, this.faces, this.grades, this.caps, this.lifts, this.levels, this.saplings, this.rafts, this.onChunk]; }
+  get asked(): unknown[][] { return [this.clearings, this.cuts, this.pens, this.lows, this.faces, this.grades, this.caps, this.lifts, this.levels, this.saplings, this.rafts, this.bores, this.onChunk]; }
   private order: number[][] = [];
   /** Places in the order of registration for `n` modules, some of which come later: what they ask of the map, and the sites they add to `sites`, is put where it would stand if all had come at once. Where two want
    *  something different of the same spot, the order decides. */
@@ -540,7 +552,7 @@ export class World {
       for (let v = Math.max(0, Math.ceil((b[1] - z0) / 2)); v <= Math.min(128, (b[3] - z0) / 2); v++) for (let u = Math.max(0, Math.ceil((b[0] - x0) / 2)); u <= Math.min(128, (b[2] - x0) / 2); u++) lift[v * 129 + u] = Math.max(lift[v * 129 + u], low(x0 + u * 2, z0 + v * 2) * 100);
     }
     const level = this.levels.filter((c) => c.ring.some(([x, z]) => x > x0 - 90 && x < x0 + s + 90 && z > z0 - 90 && z < z0 + s + 90)).map((c) => ({ y: c.y, was: c.was, to: c.to, line: c.line.map((v, n) => v - (n % 2 ? z0 : x0)), ring: new Float32Array(c.ring.flatMap(([x, z]) => [x - x0, z - z0])) }));
-    return { type: 'near', url: this.abs(`c/${i}_${j}.bin`), chunk: k, looks: this.abs('houses.bin'), size: s, at: [x0 + s / 2, z0 + s / 2], want, cover: base ? undefined : this.green.cover(k), clear, cut, hung, grade, level, cap, lift, face, land, float, plant };
+    return { type: 'near', url: this.abs(`c/${i}_${j}.bin`), chunk: k, looks: this.abs('houses.bin'), size: s, at: [x0 + s / 2, z0 + s / 2], want, cover: base ? undefined : this.green.cover(k), clear, cut, hung, grade, level, cap, lift, face, land, float, plant, pierce: this.under(x0, z0)?.filter((b) => !b.roof).map((b) => new Float32Array(b.p.flatMap(([x, z]) => [x - x0, z - z0]))) };
   }
 
   private attach(k: number, r: NearResult, want: number) {
@@ -613,9 +625,9 @@ export class World {
     this.collision.add(solids);
     const float = this.afloat(x0, z0);
     const c: Chunk = {
-      own: { walls: r.facades?.own ?? null, houses: r.props.houses, items: r.props.items }, i, j, x0, z0, group, solids, has: want, props, layers: { far: r.props.far, near: r.props.near, tiny: r.props.tiny, words: r.props.words, all: r.props.idx.length }, walls, trees: r.trees.m, raw: r.keep, buildings: r.keep.bstyle?.length ?? 0,
+      own: { walls: r.facades?.own ?? null, houses: r.props.houses, items: r.props.items }, i, j, x0, z0, group, solids, has: want, props, layers: { far: r.props.far, near: r.props.near, tiny: r.props.tiny, words: r.props.words, all: r.props.idx.length }, walls, trees: r.trees.m, homes: r.trees.home ?? null, raw: r.keep, buildings: r.keep.bstyle?.length ?? 0,
       cls: (r.keep.cls as Uint8Array) ?? null, pl: (r.keep.pl as Int16Array) ?? null,
-      doors: r.doors, H: new HeightGrid(r.keep.hgt as Int16Array), level: float.length ? docked(float) : null, decks: r.decks && new DeckGrid(r.decks, x0, z0),
+      doors: r.doors, H: new HeightGrid(r.keep.hgt as Int16Array), level: float.length ? docked(float) : null, decks: r.decks && new DeckGrid(r.decks, x0, z0), bores: this.under(x0, z0),
     };
     this.halos.add(k, headsOf(c, s));
     this.chunks.set(k, c);
@@ -763,14 +775,22 @@ export class World {
 
   /** Bare ground or water surface at a point, ignoring buildings and decks. */
   surface(x: number, z: number): Surface {
-    const c = this.chunkAt(x, z), cls = this.classAt(x, z);
+    const c = this.chunkAt(x, z), cls = this.classAt(x, z), bore = c?.bores && boreAt(c.bores, x, z);
+    if (bore) return { y: bore.y, cls: bore.b.cls, water: false, loaded: true };
     if (isWater(cls)) return { y: this.waterLevel(x, z, cls), cls, water: true, loaded: !!c };
     const y = (c ? c.H.at(x - c.x0, z - c.z0) : this.roughHeight(x, z)) + RAISE[cls];
     return { y: c?.level ? c.level(x - c.x0, z - c.z0, cls, y) : y, cls, water: false, loaded: !!c };
   }
 
+  /** The ground as one sees it from above: over a way that runs below it (`bore`) not that way, but what lies on top. For whatever keeps to the streets. */
+  top(x: number, z: number): Surface {
+    const c = this.chunkAt(x, z), q = c?.bores && boreAt(c.bores, x, z); if (!c || !q?.b.roof) return this.surface(x, z);
+    const cls = this.classAt(x, z), y = lid(c.H.at(x - c.x0, z - c.z0), cls); return { y, cls, water: false, loaded: true };
+  }
+
   /** How high the snow lies on soft ground at a spot, as it is drawn close by. People sink into it, birds stand on it. */
   snow(x: number, z: number) {
+    const w = this.chunkAt(x, z)?.bores; if (w && boreAt(w, x, z)) return 0;
     const d = this.green.depth(x, z, this.classAt(x, z));
     return d && this.clearings.some((c) => c.what & 8192 && x > c.box[0] && x < c.box[1] && z > c.box[2] && z < c.box[3] && inRing((c.flat ??= new Float32Array(c.ring.flat())), x, z)) ? 0 : d;
   }
@@ -794,6 +814,7 @@ export class World {
     if (a) this.chunkAt(x + a, z)?.decks?.each(x, z, take);
     if (b) this.chunkAt(x, z + b)?.decks?.each(x, z, take);
     if (a && b) this.chunkAt(x + a, z + b)?.decks?.each(x, z, take);
+    if (c?.bores) { const q = boreAt(c.bores, x, z); if (q?.b.roof) { const cls = this.classAt(x, z), y = lid(c.H.at(x - c.x0, z - c.z0), cls); take(y, y - roofAt(q.b, x, z), cls); } } // the ground over a way below it
     this.walks.each(x, z, take);
   }
 
@@ -856,8 +877,8 @@ export class World {
   }
   private slit = { lo: 0, hi: 0, hit: false };
   private slits = (y: number, th: number) => { const S = this.slit; if (y > S.lo && y - th < S.hi) S.hit = true; };
-  /** Height of the terrain alone. */
-  private soil(x: number, z: number) { const c = this.chunkAt(x, z); return c ? c.H.at(x - c.x0, z - c.z0) : this.roughHeight(x, z); }
+  /** Height of the terrain alone, in a way below it that of its floor: what lies over that is a deck. */
+  private soil(x: number, z: number) { const c = this.chunkAt(x, z), q = c?.bores && boreAt(c.bores, x, z); return q ? q.y : c ? c.H.at(x - c.x0, z - c.z0) : this.roughHeight(x, z); }
 
   inPlay(x: number, z: number) { return inRing(this.play, x, z); }
 

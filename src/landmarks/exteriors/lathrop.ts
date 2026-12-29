@@ -28,7 +28,7 @@ export const lathrop = (z0: number, z1: number, at?: XZ[]) => (k: Kit) => {
   for (const [x, z] of from) {
     k.look(x, z); const c = W.chunkAt(x, z); if (!c || seen.has(c)) continue; seen.add(c);
     for (const p of c.solids.prisms) {
-      const cx = (p.minX + p.maxX) / 2, cz = (p.minZ + p.maxZ) / 2; if (at ? !at.some(([x, z]) => inRing(p.rings[0], x, z)) : cx < SITE[0] || cx > SITE[1] || cz < z0 || cz >= z1 || cz < SITE[2] || cz > SITE[3]) continue; if (p.style > 13 || p.style < 0 || p.maxX - p.minX < 5) continue;
+      const cx = (p.minX + p.maxX) / 2, cz = (p.minZ + p.maxZ) / 2; if (at ? !at.some(([x, z]) => inRing(p.rings[0], x, z)) : cx < SITE[0] || cx > SITE[1] || cz < z0 || cz >= z1 || cz < SITE[2] || cz > SITE[3]) continue; if (p.style > 13 || p.style < 0 || p.maxX - p.minX < 5 || Math.hypot(cx + 2368.6, cz + 1255.7) < 7 /* the new house of 2019 */) continue;
       const g = k.ground(p.minX - 1.5, cz), r = p.rings[0]; if (p.z1 - g > 20 || p.z1 - g < 4) continue;
       let R: XZ[] = Array.from({ length: r.length / 2 }, (_, i): XZ => [r[i * 2], r[i * 2 + 1]]); if (R.reduce((s, a, i) => { const b = R[(i + 1) % R.length]; return s + a[0] * b[1] - b[0] * a[1]; }, 0) > 0) R = R.reverse(); // the way `Kit.wall` wants it
       parts.push({ R, ring: r, y0: Math.max(p.z0, g - 0.8), y1: p.z1, g, home: !!at || (cx > -2395 && cz < -1285) });
