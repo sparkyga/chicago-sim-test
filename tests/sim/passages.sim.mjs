@@ -2,21 +2,11 @@
 // nobody who falls through or stays stuck.
 import { boot, suite } from './boot.mjs';
 import { PASSAGES } from '../../src/landmarks/exteriors/passages.data';
+import { through } from '../../src/landmarks/exteriors/passages.ways';
 import { cells } from '../../src/landmarks/exteriors/passages.plan';
 
 const t = suite('passages'), s = await boot({ settings: { life: 0 }, radius: 140 }), { world: W, player: P, game: G } = s, only = process.env.SIM_ONLY?.split(',');
 const long = (a) => a.slice(1).reduce((l, p, i) => l + Math.hypot(p[0] - a[i][0], p[1] - a[i][1]), 0);
-/** Ways between any two free ends that lead through the tunnel: points with the height of the floor. */
-function ways(w) {
-  const N = w.runs.flatMap((run, r) => run.at.map((p, i) => ({ p, r, tip: i === 0 || i === run.at.length - 1, next: [] }))), d = (a, b) => Math.hypot(a.p[0] - b.p[0], a.p[1] - b.p[1]);
-  N.forEach((a, i) => N.forEach((b, j) => { if (a.r === b.r ? Math.abs(i - j) === 1 : d(a, b) < 2.9) a.next.push(b); })); const free = N.filter((a) => a.tip && N.every((b) => b.r === a.r || d(a, b) > 2.45)), out = [];
-  for (const a of free) {
-    const far = new Map([[a, 0]]), from = new Map(), todo = new Set(N); // the shortest way to every other
-    while (todo.size) { let c = null; for (const n of todo) if (far.has(n) && (!c || far.get(n) < far.get(c))) c = n; if (!c) break; todo.delete(c); for (const n of c.next) { const l = far.get(c) + d(c, n); if (l < (far.get(n) ?? 1e9)) { far.set(n, l); from.set(n, c); } } }
-    for (const b of free) if (b !== a && far.has(b)) { const path = [b]; while (from.has(path[0])) path.unshift(from.get(path[0])); if (path.some((n, i) => i && n.r === path[i - 1].r && w.runs[n.r].roof)) out.push(path.filter((n, i) => !i || d(n, path[i - 1]) > 0.05).map((n) => Object.assign([...n.p], { steps: w.runs[n.r].steps }))); }
-  }
-  return out;
-}
 /** Hold W and turn toward the next point. Gives where it stopped, or null. */
 function follow(path, limit, step) {
   let i = 1, best = 1e9, still = 0, low = null;
@@ -44,7 +34,7 @@ function ride(path) {
 }
 for (const w of PASSAGES) {
   if (only && !only.includes(w.id)) continue;
-  const S = cells(w), list = ways(w), bad = [];
+  const S = cells(w), list = through(w), bad = [];
   await s.put(w.at[0], w.at[1], 0);
   for (const path of list) {
     await s.put(path[0][0], path[0][1], 0, path[0][2] + 0.4); s.input.set('KeyW', true);
@@ -52,7 +42,7 @@ for (const w of PASSAGES) {
   }
   t.ok(list.length && !bad.length, `${w.id}: ${list.length} ways through on foot${bad.length ? `: ${bad.join('; ')}` : ''}`);
   // Level paths also by bicycle.
-  const flat = list.filter((p) => !p.some((q) => q.steps)), off = [];
+  const flat = list.filter((p) => !p.some((q) => q[3])), off = [];
   for (const path of flat) {
     await s.put(path[0][0], path[0][1], 0, path[0][2] + 0.4); s.face(path[1][0], path[1][1]); G.garage.summon('bike'); s.run(0.5);
     if (!G.garage.current) { off.push('no bicycle'); continue; }

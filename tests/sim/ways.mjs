@@ -53,7 +53,7 @@ export class Field {
   tile(W, tx, tz, s) {
     const { nx, x0, z0 } = this, i0 = Math.max(0, Math.round((tx - x0) / CELL)), j0 = Math.max(0, Math.round((tz - z0) / CELL)), i1 = Math.min(nx, Math.round((tx + s - x0) / CELL)), j1 = Math.min(this.nz, Math.round((tz + s - z0) / CELL)), n = i1 - i0, m = j1 - j0;
     if (n <= 0 || m <= 0) return;
-    const N = n * m, X = (i) => x0 + (i0 + i + 0.5) * CELL, Z = (j) => z0 + (j0 + j + 0.5) * CELL, g = new Float32Array(N), bits = new Uint8Array(N), head = new Int32Array(N).fill(-1), next = [], lo = [], hi = [], sure = [];
+    const N = n * m, X = (i) => x0 + (i0 + i + 0.5) * CELL, Z = (j) => z0 + (j0 + j + 0.5) * CELL, g = new Float32Array(N), bits = new Uint8Array(N), head = new Int32Array(N).fill(-1), next = [], lo = [], hi = [], sure = [], lids = [];
     for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) {
       const x = X(i), z = Z(j), q = W.surface(x, z), o = j * n + i;
       let b = 0;
@@ -61,8 +61,10 @@ export class Field {
       if (W.inPlay(x, z)) b |= PLAY; else if (W.within?.(x, z, BEYOND)) b |= PLAY | OUT;
       if (W.enclosed(x, z)) b |= PEN;
       g[o] = q.water ? q.y - Math.min(1.3, W.depth(x, z, q.cls)) : q.y; bits[o] = b;
+      const u = W.top?.(x, z); if (u && u.y > q.y + 0.5) lids.push([o, W.ceiling(x, z, q.y + 0.5), u.y]);
     }
     const push = (o, a, b, real) => { if (b > g[o] + 0.02) { next.push(head[o]); lo.push(a); hi.push(b); sure.push(real); head[o] = next.length - 1; } };
+    for (const [o, a, b] of lids) push(o, a, b, true); // the ground over a tunnel for walkers
     const box = (a, b, c, d, f) => { // cells whose middle is in [a, c] x [b, d]
       const ia = Math.max(0, Math.ceil((a - x0) / CELL - 0.5) - i0), ib = Math.min(n - 1, Math.floor((c - x0) / CELL - 0.5) - i0), ja = Math.max(0, Math.ceil((b - z0) / CELL - 0.5) - j0), jb = Math.min(m - 1, Math.floor((d - z0) / CELL - 0.5) - j0);
       for (let j = ja; j <= jb; j++) for (let i = ia; i <= ib; i++) f(j * n + i, X(i), Z(j));
