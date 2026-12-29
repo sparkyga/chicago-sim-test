@@ -1,22 +1,28 @@
 # North Center, polish round
 
-State at the pause, 05:40 UTC. Work goes on from here at about 07:20.
+Picture: `polish-northcenter.jpg`, twelve places before and after.
 
 ## Done
 
-- Lathrop Homes north of Diversey: 14 blocks with the brick, ribs, doors and steel windows that the south half already had (`exteriors/lathrop.ts`, `lathropNorth`; three groups in `exteriors.ts`). After one photograph on Wikimedia and the county's aerial of 2025.
-- 194 pages in `book/northcenter.ts` below the comment "The large buildings and the flats of the last thirty years". No photographs: outline and height from the survey, year and flats from the county, use from permits and licences. Brick, windows and roof edge are those of the year, chosen by me. Many of these houses had a wrong year on the map (1890 to 1911 for flats of 1997 to 2023); the county and the permits put that right.
-- `hoods/northcenter-larchmont.ts`: clock tower of the Bell & Howell works, 1801 W Larchmont. Place and roof from the aerial, height (118 feet) from what `WebSearch` shows; pattern, door and clock guessed.
-- `hoods/northcenter-lincoln.ts`: fronts of the grocer's and the pet store behind the parking lot, 3745 to 3757 N Lincoln. Names from the licences, front guessed.
-- A tent for tables of 2022 that stood as a garage on the sidewalk at -2312,-3698 is cut (`northcenter-later.ts`).
+- **Large plain buildings: 323 pages** in `book/northcenter.ts` below the comment "The large buildings and the flats of the last thirty years", in two rounds. No photographs: outline and height from the survey, year, material and flats from the county, use from permits and licences. Brick, windows and roof edge are those of the year, chosen by me; reds are kept dull, because the sun makes them loud. Of `plain.py northcenter 200` what is left is wooden houses before 1911 under 300 m2, the station and 3140 N Clybourn, which is drawn by hand.
+- **Lathrop Homes** north of Diversey: 14 blocks with the brick, ribs, doors and steel windows of the south half (`exteriors/lathrop.ts`, `lathropNorth`). After one photograph on Wikimedia and the county's aerial.
+- **Clock tower** of the Bell & Howell works, 1801 W Larchmont (`northcenter-larchmont.ts`): place, width and height (38.9 m) from the survey, roof from the aerial. Door, clock and pattern guessed.
+- **Doors** (`northcenter-doors.ts`): eight rows of town houses, with a pier between two houses, and 14 long blocks of flats that had none on the street. Walls measured, places of the doors guessed.
+- **3745 to 3757 N Lincoln** (`northcenter-lincoln.ts`): fronts of the grocer's and the pet store behind the parking lot. Names from the licences, front guessed.
+- **39 names** of shops from the licences in `today.ts`, and words such as DAYCARE beside them where one tenant has several windows.
+- A tent for tables of 2022 that stood as a garage on the sidewalk at -2312,-3698 is cut.
 
-## Not verified
+## Wrong use or year, now right
 
-- `book houses fronts` were started on the first version of the pages and stopped before they gave a result. **No suite has passed on this state**, only `tsc`. Nor have `free`, `visit` and the cost on the ten streets been run.
-- The clock tower was seen only half hidden behind trees and from the railroad, where an eight-sided shaft on the roof (about -2047,-3670, from the map) catches the eye and the tower does not. Look at it from -2015,-3712 and from above first; the shaft may have to go.
-- The doors that the rules had put on the Lathrop blocks along Leavitt were to go with a larger clearing; in the picture from -2660,-1490 the loose stairs are gone.
-- Colors of the pages were made duller after the pictures (`joints and dust`); only nine views were looked at since.
-- Pages 180 to 194 of the list were not looked at in a picture.
+3701 to 3759 N Ravenswood was a row of shops and is a row of workshops. 2950 N Oakley was a liquor store and is a chocolate factory. 3811 N Lincoln is a nursery under flats, 3905 to 3935 N Western five houses of one builder with shops, 2813 to 2824 N Bell are flat brick rows and not white barracks under a gable. About 60 flats of 1995 to 2023 stood with the year of the house that was torn down for them.
+
+## Weak
+
+- Every front without a photograph is a likely one, not the real one.
+- A helper looked at 317 of the pages: about 226 good, 31 more only without a door on this side. The worst 22 have doors since; corner flats with bays still turn a side without a door to one of their streets.
+- Balconies of the new `type` sometimes hang before ordinary windows with sills (rule).
+- Second and third shops of a building without a licence in the list keep made-up names.
+- North wing of Bell School toward Claremont and Waveland: few windows on dark brick, guessed in the first round; no photograph of that side was found.
 
 ## Sources that give something here
 
@@ -62,16 +68,12 @@ State at the pause, 05:40 UTC. Work goes on from here at about 07:20.
 
 Seen and left: houses at the edge of the drives of town house rows (-2113,-1474, -2874,-1457) stand like that. Views from inside the Lathrop blocks were taken before they were redrawn.
 
-## Large buildings
+## Border
 
-The list of `plain.py northcenter 250` is done down to 3033 N Clybourn (12.3 m, 163 m2) but for these: 3140 N Clybourn and the two Lathrop blocks at Hoyne (drawn by hand, the list does not know), 1830 W Byron, 1927 W Berenice, 3111 N Hoyne, 3056 N Leavitt, 3939 N Lincoln, 2208 and 2321 W Belmont (frame houses, left to the rules until the gables are mended), 3616 N Wolcott, 3714 N Wolcott, 3623 N Damen, 1756 W Henderson, 3128 N Oakley, 2013, 2031 W Fletcher, 3825 and 3833 N Oakley and Hoyne, 3926 N Bell, 2234 W Wolfram, 3012 and 3124 N Leavitt, 2326 W Nelson, 2835 N Damen (houses, no page yet).
+Clybourn between Belmont and Diversey and Hoyne from Hamlin Park to Clybourn belong to lakeviewwest. 13 pages on Clybourn, 2143 W Wellington and Lathrop Homes were made here before that was read. No house has two pages.
 
-Not built yet, permits only: 3041 N Western (four floors, August 2026), 2210 W Belmont (four floors, July 2026), 2847 N Damen (three floors, April 2025).
+## Checks
 
-## Border and new words
+`tsc`, `book` 8/8, `fronts` 9/9 and `free` 12/12 pass. `houses` was not run to its end here (more than a quarter of an hour, and it wants the new `hung.ts` first): new things on walls are `nc-door*`, `nc-larchmont`, `nc-grocer`, `lathropeast`, `lathropwest`, `lathropleavitt`. Triangles in five views near the changes: 1,101 k on average, 1,096 k before, 3 % more at Lathrop Homes, elsewhere no more than before; up to three draw calls more.
 
-Clybourn between Belmont and Diversey and Hoyne from Hamlin Park to Clybourn belong to lakeviewwest since 05:01. What was done there before that was read (2829 to 3129 N Clybourn, 13 pages, 2143 W Wellington, Lathrop Homes) is reported to them; if they have a page for the same house, ours goes. Pages of buildings since 1950 can take the word `type` (end of `hoods.md`); none has it yet.
-
-## Next
-
-1. Merge, run `book houses fronts`, mend what they name. 2. Tower at Larchmont. 3. The parish hall and the open lines marked "here", Irving Park, Lincoln and Western first. 4. Names from the licences that `today.ts` lacks on Lincoln, Irving Park, Western, Belmont, Damen and Addison. 5. Walk with `WALKS=1`, every third view.
+Not built yet, permits only: 3041 N Western, 2210 W Belmont, 2847 N Damen.
