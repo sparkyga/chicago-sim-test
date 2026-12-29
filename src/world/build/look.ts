@@ -5,7 +5,7 @@ import { PARAPET, PLAIN, frontLook, goesOn } from './facades'; // only used insi
 import { BAY, CREST, EDGE, ENTRY, FRAME, IS, KIND, MARKS, METAL, OVER, NO_CROSS, TRIM, WINDOW, type Page, TRADES } from '../book';
 import { STYLE, buildingColor, roofColor, sideColor } from '../palette';
 import { courtOf, openCourts, stands } from './court';
-import { LOBBY_FROM, TYPE, lateFront, paired, typeOf } from './late';
+import { LOBBY_FROM, TYPE, based, lateFront, paired, typeOf } from './late';
 
 /** How a building is dressed. Decided here once, from its style, year, storeys and row; walls, steps, roof and shader all follow it. */
 export interface Look {
@@ -610,6 +610,7 @@ export function lookOf(a: Pack['a'], b: number): Look {
   if (!page && !made && !shop && era >= 1978 && st <= STYLE.MODERN && st !== STYLE.COURTYARD) { const p = paired(a, b); if (p) { L.door = p > 0 ? 0.84 : 0.16; L.twin = false; } }
   if (!page && !made && era >= 2009 && L.top === TOP.MANSARD) L.top = TOP.STONE;
   if (page) bookish(L, page, a, b);
+  L.type = based(a, b, L.type);
   if (page?.floors && !L.open && L.unit < 2.6) while (L.b0 > 0.3 && L.unit < 2.6) { L.b0 -= 0.15; storey(L, page.floors, a, b); } // the survey leaves no room for such a high ground floor
   L.b0 = Math.min(L.b0, 2.25); // more does not fit into the numbers a wall carries
   if (!page && st === STYLE.MODERN && era < 2006 && L.head === HEAD.NONE) L.b0 = Math.min(L.b0, 0.9);

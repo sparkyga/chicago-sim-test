@@ -286,8 +286,7 @@ export function houseTrim(a: Pack['a'], size: number, S: Shape, H: HeightGrid, p
           S.at(X, g, Z, ang);
           for (let k = Math.max(1, doorsAt.some((d) => Math.abs(d - u) < 2.4) && z0(1) < 3.4 ? 2 : 1); k < lv; k++) {
             const y = z0(k) + 0.03; S.box(D / 2, y - 0.09, 0, D, 0.18, w * 2, st === STYLE.TOWER_CONCRETE ? 0xa7a297 : 0x55565a, 0, 'k');
-            S.quad([D - 0.03, y, w], [D - 0.03, y, -w], [D - 0.03, y + 1.05, -w], [D - 0.03, y + 1.05, w], iron, BARS, true); for (const o of [1, -1]) S.quad([0, y, o * w], [D, y, o * w], [D, y + 1.05, o * w], [0, y + 1.05, o * w], iron, BARS, true);
-            S.quad([D, y + 1.02, w], [D, y + 1.02, -w], [D, y + 1.09, -w], [D, y + 1.09, w], iron, 0, true);
+            rail([D - 0.03, y, w], [D - 0.03, y, -w], 1.05, iron); for (const o of [1, -1]) rail([0.02, y, o * w], [D - 0.03, y, o * w], 1.05, iron);
           }
         }
       }
