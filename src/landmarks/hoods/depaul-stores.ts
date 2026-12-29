@@ -22,7 +22,7 @@ export function furniture(k: Kit) {
     const L = l / 2; sheet(S, -L, L, -1, H, BR, B); S.box(0.05, 0.05, 0, 0.1, 1.1, l, 0x9a9488, CUT, 'kb'); S.box(0.05, 4.9, 0, 0.12, 0.3, l, LIME, CUT, 'k'); S.box(0.06, H - 0.45, 0, 0.14, 0.4, l, 0x3a3d3f, 0, 'k');
     if (i === 6) { parts(-L, L, 4).forEach((z, j) => strip(S, z, 5.9, 2, 1.6, 2, { frame: INK, seed: j })); for (const z of [-6, 5]) { sheet(S, z - 1.7, z + 1.7, 0, 3.4, 0x8d9290, M.CORRUGATED, 0.03); } return; }
     if (i === 4 || i === 5) return; const n = Math.max(1, Math.round(l / 6.6)), w = l / n;
-    parts(-L, L, n).forEach((z, j) => { glaze(S, 0.05, 0.6, 4.3, z - w / 2 + 0.6, z + w / 2 - 0.6, 3, 2, { glass: 0x33424a, bar: INK, lit: 0.85, seed: j + i * 5 }); glaze(S, 0.05, 5.6, 8.9, z - w / 2 + 0.6, z + w / 2 - 0.6, 3, 2, { glass: 0x3d4f58, bar: INK, lit: 0.45, seed: j + i * 5 + 30 }); });
+    parts(-L, L, n).forEach((z, j) => { glaze(S, 0.05, 0.6, 4.3, z - w / 2 + 0.6, z + w / 2 - 0.6, 4, 2, { glass: 0x33424a, bar: INK, lit: 0.5, seed: j + i * 5, wide: 0.13 }); glaze(S, 0.05, 5.6, 8.9, z - w / 2 + 0.6, z + w / 2 - 0.6, 4, 2, { glass: 0x3d4f58, bar: INK, lit: 0.2, seed: j + i * 5 + 30, wide: 0.13 }); });
     if (i === 2) { p.frame(...at(ring, 2, p.x, p.z)); shop(p, 5, -5, 4.9, { n: 'ROY’S FURNITURE', c: 0x3a3d3f, k: 'art', sz: 0.6 }, 3); } if (i === 0 || i === 7) words(p, 'ROY’S FURNITURE', 0.14, 9.3, i ? -12 : 0, 9, 0.9, '#f2ede0', '#3a3d3f');
   });
 }

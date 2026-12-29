@@ -79,5 +79,5 @@ export function groundwork(g: Game) {
   repave(g, [[-328.6, -213], [-328.6, -203], [-318.8, -203], [-318.8, -213]], { [C.LAWN]: C.PAVED, [C.GRASS]: C.PAVED });
   repave(g, Array.from({ length: 24 }, (_, i): XZ => [-531.2 + Math.cos(i * 0.2618) * 7.2, -508 + Math.sin(i * 0.2618) * 7.2]), { [C.LAWN]: C.PLAZA, [C.GRASS]: C.PLAZA, [C.PATH]: C.PLAZA }); clear(g, -531.2, -508, 9.5); clear(g, -532.75, -572.5, 5, { buildings: true, doors: true });
   repave(g, DOG, { [C.LAWN]: C.PAVED, [C.GRASS]: C.PAVED }); clear(g, -285.7, -1229, 4, { trees: false, furniture: false, buildings: true, doors: true });
-  clear(g, -326, -984, 8, { cars: false }); clear(g, -407, -935.5, 4);
+  clear(g, -326, -984, 8, { cars: false }); clear(g, -407, -935.5, 4); clear(g, 24.3, -392.2, 1.4, { furniture: false, cars: false }); // a tree in a gate on Belden
 }

@@ -9,7 +9,8 @@ Sent in by the neighborhoods, places as x,z. Many were seen before the new rules
 - Trunk in the line of an iron fence: -580,36 (the bars end at it now); -57,808 not looked at again
 - Plants that hang from the wall of the trail, better but not good: -3040,681; -2583,656
 - Branches across the sidewalk at head height, seen once, not there from the south: -2272,1850
-- Utility pole in the walk at an alley, not looked at again: -32.6,-797
+- ~~Utility pole in the walk at an alley: -32.6,-797~~ gone, looked at by eyes-lincoln
+- Trunk in the line of an iron fence, seen by eyes-lincoln: ~~24,-392 (Belden)~~ mended; -319,-926 (Jonquil Park at Lincoln: without the tree the fence has a gap of 3 m, so it stays); 823,-310
 
 ## walks (done, so for the critics)
 - Hole in the ground beside the tower at 1648 W Division, -1598,1792: sent to eyes-sw
@@ -24,7 +25,8 @@ Sent in by the neighborhoods, places as x,z. Many were seen before the new rules
 - A gap between two roofs in which one gets caught, 3436 and 3438 N Hamilton: -2677.25,-2705.85, 6.15 up. The suite `free` finds it only with some seeds (303763). It is on the common branch 5cbb6b35 too, so not from this branch; quarter of eyes-nw
 - 72 buildings with rails on one or two floors of a lower block (`rails.mjs`, "alone on the lowest block"), one of them looked at
 - 163 trunks in things made by hand, many along the quays (`joints.mjs --list "made by hand > trunk"`): not done by eyes-nw. `trunks.mjs` finds 8 that stand in something solid, the others are in what one walks through
-- A house's corner or bay fills half the walk, as surveyed: -506.7,3.6; -123,451. Steps on the walk: -178.5,500 (the yard fence runs into them); -180,433
+- A house's corner or bay fills half the walk, as surveyed: -506.7,3.6; -123,451. ~~Steps on the walk: -178.5,500; -180,433~~ they end at its edge
+- Seen by eyes-lincoln, not mended: a door 0.9 m above the lawn without steps, -492,-729; an awning post in the front stairs, -7,-820; a path of red brick that ends at a closed wall, -117,-918
 
 ## viaducts (done, so for eyes-se)
 - Hole in the ground, outside the border: -3414,683
@@ -62,6 +64,8 @@ Sent in by the neighborhoods, places as x,z. Many were seen before the new rules
 
 ## Nobody yet
 - `free`, seed 222: a hover that has been driven into something at 610.3,8.7,-2498.8 (Broadway) cannot be moved
+- `free`, seed 51234: a moped does not move at 309.69,-1998.10 (on the common branch too)
+- Lawn that rises over the foot of the ground floor, Sanctuary Townhomes on Kenmore: -384,-545
 - Names of made-up shops repeat within sight: -2020,1845; -1850,1890; one name over every bay: -1645,1820; -2055,1248
 - Name of a factory two or three times on one front, perhaps gone: -2968,840; -1845,1652; -1658,835; -2289,680; -1975,930; -2700,790; -2720,798
 

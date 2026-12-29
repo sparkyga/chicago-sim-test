@@ -251,7 +251,7 @@ export function crown(k: Kit) {
 export function row2149(k: Kit) {
   const a: XZ = [-479.9, -179], b: XZ = [-479, -141.2], p = k.wall(...a, ...b, 5.65), D = p.draw, l = long(a, b), n = 6, wh = 0xe8e5dc;
   for (let i = 0; i < n; i++) { const z = -l / 2 + (l * (i + 0.5)) / n + (i % 2 ? 1.5 : -1.5), x = 0.75; D.box(x - 0.35, 2.55, z, 0.7, 3.3, 2.3, wh, 0, 'b'); D.box(x - 0.3, 4.35, z, 0.95, 0.3, 2.6, wh); for (const s of [1, -1]) { D.box(x + 0.03, 2.3, z + s * 0.48, 0.06, 2.5, 0.8, 0x26241f); win(D, x + 0.05, 1.6, z + s * 0.48, 0.55, 1.7, { cols: 1, rows: 1, frame: 0x26241f, sill: false, lit: i % 2 === 0 }); } for (const u of [-0.98, 0, 0.98]) D.box(x + 0.08, 2.4, z + u, 0.12, 2.9, 0.16, wh, 0, 'k');
-    D.box(0.5, 0.35, z, 1, 1.3, 2.2, 0x4a4743, M.CONCRETE, 'b'); for (let j = 0; j < 5; j++) D.box(1.15 + j * 0.28, (0.82 - j * 0.17) / 2 - 0.1, z, 0.3, 0.82 - j * 0.17 + 0.2, 1.9, 0x4a4743, M.CONCRETE, 'kb'); p.bump(0, 1, z - 1.1, z + 1.1, -0.3, 1); for (const s of [1, -1]) D.beam([0.95, 1.9, z + s * 0.95], [2.4, 0.95, z + s * 0.95], 0.05, DARK); }
+    D.box(0.5, 0.35, z, 1, 1.3, 2.2, 0x4a4743, M.CONCRETE, 'b'); for (let j = 0; j < 5; j++) D.box(1.15 + j * 0.28, (0.82 - j * 0.17) / 2 - 0.1, z, 0.3, 0.82 - j * 0.17 + 0.2, 1.9, 0x4a4743, M.CONCRETE, 'kb'); p.bump(0, 1, z - 1.1, z + 1.1, -0.3, 1); for (const s of [1, -1]) { D.beam([0.95, 1.9, z + s * 0.88], [2.24, 1.06, z + s * 0.88], 0.05, DARK); for (const [u, y] of [[1.02, 1.86], [2.22, 1.08]]) D.beam([u, y - 0.95, z + s * 0.88], [u, y, z + s * 0.88], 0.05, DARK); } }
 }
 
 /** 939 W Armitage: pale stone, four storeys high and hardly six metres wide, with a stepped tower of bays right beside the platform of the L. */
