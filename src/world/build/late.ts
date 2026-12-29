@@ -14,8 +14,8 @@ export const open = (n: number, seed: number, i: number) => n < 2 || (i + Math.f
 
 /** Weights in the order of TYPE, with none before them. Homes on a narrow lot, blocks of brick and panels, blocks of the years after the war, towers. */
 type Row = [before: number, weights: number[]];
-const SMALL: Row[] = [[1996, [1]], [2009, [88, 12]], [9999, [74, 26]]],
-  WIDE: Row[] = [[1998, [30, 6, 34, 0, 0, 0, 0, 30]], [2009, [18, 14, 28, 0, 0, 0, 8, 32]], [2016, [12, 22, 14, 26, 0, 0, 14, 12]], [9999, [10, 26, 8, 34, 0, 0, 14, 8]]],
+const SMALL: Row[] = [[1996, [1]], [2009, [74, 10, 0, 0, 0, 0, 0, 16]], [9999, [62, 24, 0, 0, 0, 0, 0, 14]]],
+  WIDE: Row[] = [[1998, [14, 8, 42, 0, 0, 0, 0, 36]], [2009, [8, 16, 32, 0, 0, 0, 8, 36]], [2016, [4, 24, 16, 28, 0, 0, 14, 14]], [9999, [2, 28, 10, 36, 0, 0, 14, 10]]],
   FLATS: Row[] = [[1955, [80, 0, 0, 0, 8, 0, 0, 12]], [1985, [34, 0, 0, 0, 34, 0, 0, 32]], [9999, [1]]],
   TOWER: Row[] = [[1955, [60, 0, 30, 0, 10]], [1972, [8, 12, 20, 0, 34, 0, 8, 18]], [1990, [8, 20, 18, 0, 22, 0, 6, 26]], [9999, [0, 26, 18, 0, 0, 0, 18, 38]]];
 export interface Lot { modern: boolean; tower: boolean; flats: boolean; era: number; /** Longest wall on the street. */ front: number; floors: number; shop: boolean }
@@ -54,9 +54,12 @@ export function parking(S: Shape) {
 export function lateFront(type: number, L: number, lv: number, shop: boolean, door: boolean, at: number, lot: number): { bays: { u: number; w: number; d: number; kind: number }[]; doors: number[]; n: number } {
   const bays: { u: number; w: number; d: number; kind: number }[] = [], doors: number[] = [], m = Math.max(1, Math.round(L / 45));
   if (type === T.boxes && lv >= 3 && L > 9) { const n = Math.max(1, Math.round(L / 10.5)), S = L / n, w = Math.min(4.4, S * 0.44), o = (lot - 0.5) * (S - w - 1.6) * 0.6; for (let i = 0; i < n; i++) bays.push({ u: (i + 0.5) * S + (i % 2 ? -o : o), w, d: 0.7, kind: 5 }); }
-  if (door && !shop) for (let i = 0; i < m; i++) doors.push(L < 13.5 ? Math.min(Math.max(L * at, 1.15), L - 1.15) : ((i + 0.5) * L) / m);
+  if (door && !shop) for (let i = 0; i < m; i++) doors.push(L < LOBBY_FROM ? Math.min(Math.max(L * at, 1.15), L - 1.15) : ((i + 0.5) * L) / m);
   return { bays, doors, n: 1 };
 }
+/** From how many metres of front on such a building has a wide entrance with two leaves. The shader has the same number. */
+export const LOBBY_FROM = 9.5;
+
 /** The second colour of a building with boxes: metal, wood, light or dark panels, whichever stands out from the wall. */
 export function boxColor(front: number[], lot: number): number[] {
   const light = front[0] * 0.3 + front[1] * 0.6 + front[2] * 0.1 > 120, l = light ? [[58, 60, 64], [46, 48, 52], [122, 84, 56], [70, 74, 80], [136, 74, 52]] : [[206, 202, 192], [186, 128, 78], [150, 104, 68], [222, 219, 211], [176, 96, 62]];

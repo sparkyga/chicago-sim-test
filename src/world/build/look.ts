@@ -4,7 +4,7 @@ import { STOOP, inRing, roofY } from '../collision';
 import { BAY, CREST, EDGE, ENTRY, FRAME, IS, KIND, MARKS, METAL, OVER, NO_CROSS, TRIM, WINDOW, type Page, TRADES } from '../book';
 import { STYLE, buildingColor, roofColor, sideColor } from '../palette';
 import { courtOf, openCourts, stands } from './court';
-import { TYPE, lateFront, paired, typeOf } from './late';
+import { LOBBY_FROM, TYPE, lateFront, paired, typeOf } from './late';
 
 /** How a building is dressed. Decided here once, from its style, year, storeys and row; walls, steps, roof and shader all follow it. */
 export interface Look {
@@ -257,10 +257,19 @@ function joined(a: Pack['a'], b: number) {
   return l;
 }
 
+/** A house since 1945 whose measured roof falls from the street to the back would have a blank wall over its windows in front. It gets a flat roof as high as its front. */
+function leanTo(a: Pack['a'], b: number, k: number) {
+  const { bp0, pr0, rv0, vxy, vf, bstyle, byear, proof, pz1, roof } = a, q = bp0[b], o = proof[q] * 8; if (o < 0 || !roof || !(byear?.[b] > 145) || bstyle[b] < STYLE.FRAME || bstyle[b] > STYLE.MODERN || a.bflag[b] & 16 || pageOf(a, b)) return;
+  const r = { cx: roof[o], cz: -roof[o + 1], ca: Math.cos(roof[o + 2]), sa: Math.sin(roof[o + 2]), off: roof[o + 3], slope: roof[o + 4], top: roof[o + 5], t0: roof[o + 6], hipk: roof[o + 7], min: -1e9 }, s = rv0[pr0[q]], e = rv0[pr0[q] + 1], up = (i: number) => roofY(r, vxy[i * 2] * 0.01 * k, vxy[i * 2 + 1] * 0.01 * k);
+  let low = Infinity, front = 0, most = 0; for (let i = s; i < e; i++) { low = Math.min(low, up(i)); const j = i + 1 < e ? i + 1 : s, l = Math.hypot(vxy[j * 2] - vxy[i * 2], vxy[j * 2 + 1] - vxy[i * 2 + 1]); if ((vf[i] & 3) === 2 && l > most) { most = l; front = Math.min(up(i), up(j)); } }
+  if (most && front - low > 1.5) { pz1[q] = Math.round((front - 0.3) * 100); proof[q] = -1; }
+}
+
 /** Wide blocks of brick and stone whose measured roof hardly slopes get the flat roof behind a parapet that such houses have here. */
 function flatten(a: Pack['a']) {
   const { bp0, pr0, rv0, vxy, bstyle, proof, pz1, roof } = a, k = a.bch ? 2 : 1; // far tiles count in steps of 2 cm
   for (let b = 0; b < bstyle.length; b++) {
+    leanTo(a, b, k);
     const st = bstyle[b], asked = !!pageOf(a, b)?.flat && !(a.bflag[b] & 16); // a page that says so
     if (!asked && (st === STYLE.GARAGE || st === STYLE.FRAME || st === STYLE.CHURCH || st === STYLE.CANOPY || a.bflag[b] & 16)) continue; // 16: carries hand-made things
     for (let q = bp0[b]; q < bp0[b + 1]; q++) {
@@ -495,12 +504,16 @@ export function lookOf(a: Pack['a'], b: number): Look {
   }
   const rises = !made && !shop && !!risesOf(st, era);
   if (rises) { const n = a.bfl?.[b] ?? 0, H = heightOf(a, b) - 0.8; while (n > 0 && L.b0 > 0.6 && (H - L.b0) / n < 2.75) L.b0 -= 0.15; } // every storey keeps its height
-  if (!page && !made && !pitched && !L.court && !stands(a, b) && era > 1945 && (tower || st === STYLE.MODERN || st === STYLE.COURTYARD || st === STYLE.BRICK && era < 1985)) {
+  if (!page && !made && !pitched && !L.court && !stands(a, b) && era > 1945 && (tower || st === STYLE.MODERN || st === STYLE.COURTYARD || (st === STYLE.BRICK || st === STYLE.STORE) && era < 1985)) {
     let front = 0; for (let s = a.rv0[a.pr0[a.bp0[b]]], e = a.rv0[a.pr0[a.bp0[b]] + 1], i = s; i < e; i++) if ((a.vf[i] & 3) === 2 && !(a.vf[i] & 8)) { const j = i + 1 < e ? i + 1 : s; front = Math.max(front, Math.hypot(a.vxy[j * 2] - a.vxy[i * 2], a.vxy[j * 2 + 1] - a.vxy[i * 2 + 1]) * 0.01); }
     L.type = typeOf({ modern: st === STYLE.MODERN, tower, flats: st === STYLE.COURTYARD || st === STYLE.BRICK, era, front, floors: floors(L, L.open, a.bfl?.[b] ?? 0, heightOf(a, b)).n, shop }, r(50));
+    if (era < 1985 && st !== STYLE.MODERN && !tower) { // plain walls: nobody built arches, cornices and quoins then
+      L.win = r(4) < 0.38 ? WIN.WIDE : r(4) < 0.7 ? WIN.SLIDER : WIN.PAIR; if (L.head !== HEAD.NONE) L.head = HEAD.BRICK; L.top = TOP.COPING; L.mark &= ~(MARK.FRIEZE | MARK.BAND | MARK.QUOINS | MARK.BELT); L.bay = 0; L.orn = 0; if (L.trim !== 1 && L.trim !== 4) L.trim = 0;
+    }
     if (L.type) { L.bay = 0; if (st < STYLE.MODERN) L.head = HEAD.BRICK; if (front > 13) L.porch = L.porch === W.AWNING ? W.AWNING : W.SLAB; }
   }
   if (!page && !made && !shop && era >= 1978 && st <= STYLE.MODERN && st !== STYLE.COURTYARD) { const p = paired(a, b); if (p) { L.door = p > 0 ? 0.84 : 0.16; L.twin = false; } }
+  if (!page && !made && era >= 2009 && L.top === TOP.MANSARD) L.top = TOP.STONE;
   if (page) bookish(L, page, a, b);
   if (page?.floors && !L.open && L.unit < 2.6) while (L.b0 > 0.3 && L.unit < 2.6) { L.b0 -= 0.15; storey(L, page.floors, a, b); } // the survey leaves no room for such a high ground floor
   L.b0 = Math.min(L.b0, 2.25); // more does not fit into the numbers a wall carries
@@ -537,7 +550,7 @@ export function floors(L: Look, shop: boolean, rec: number, H: number, flat = tr
 }
 
 /** Is the front door of such a building a big one, with two leaves and stone around it? The shader asks the same. */
-export const grand = (st: number, L: number, type = 0) => (st === STYLE.COURTYARD && !type || type > 0) && L > (type ? 13.5 : 3) || st >= STYLE.CIVIC && st <= STYLE.TOWER_GLASS;
+export const grand = (st: number, L: number, type = 0) => (st === STYLE.COURTYARD && !type || type > 0) && L > (type ? LOBBY_FROM : 3) || st >= STYLE.CIVIC && st <= STYLE.TOWER_GLASS;
 /** A bay: its middle along the front, width and depth, 1 with slanted sides, 2 square, 3 slanted with a pointed roof, 4 the block around the entrance of a big building, 5 a box from the second floor on (late.ts). */
 export interface Bay { u: number; w: number; d: number; kind: number }
 /** How a front is laid out: bays take stretches of it, doors and windows share what is left. */

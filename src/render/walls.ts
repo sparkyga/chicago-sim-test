@@ -1,5 +1,5 @@
 import { FRAMES, METALS, TRIMS } from '../world/build/look';
-import { MAKES } from '../world/build/late';
+import { LOBBY_FROM, MAKES } from '../world/build/late';
 import { ROWS } from './signs';
 
 const table = (name: string, c: number[]) => `const vec3 ${name}[${c.length}] = vec3[${c.length}](${c.map((h) => `vec3(${[16, 8, 0].map((s) => (((h >> s) & 255) / 255) ** 2.2).map((v) => v.toFixed(4)).join(', ')})`).join(', ')});`;
@@ -324,7 +324,7 @@ void facade(inout vec3 col, inout vec3 glow, vec3 N, vec3 V, vec4 inf, vec4 lk, 
   float n = max(1.0, floor((L - 0.35) / sp)), cw = L / n;
   ww = min(ww, cw - (tower ? 0.12 : 0.36));
   float iu = floor(u / cw), fu = u - (iu + 0.5) * cw, away = 0.0;
-  bool big = st > 3.5 && st < 4.5 && L > 3.0 || make > 0 && L > 13.5 || st > 8.5 && st < 12.5, gate = ent && kind == 2 && !shop && ground && L > 1.9 && st > 0.5 && st < 13.5 && !hall && !engines, twin = gate && st < 3.5 && (mark & 64) != 0; // twin: two doors side by side, one for each flat
+  bool big = st > 3.5 && st < 4.5 && L > 3.0 || make > 0 && L > ${LOBBY_FROM.toFixed(1)} || st > 8.5 && st < 12.5, gate = ent && kind == 2 && !shop && ground && L > 1.9 && st > 0.5 && st < 13.5 && !hall && !engines, twin = gate && st < 3.5 && (mark & 64) != 0; // twin: two doors side by side, one for each flat
   if (gate && !big && !bay && !tower && n < 2.5 && floor((v - base) / fh) * fh < 2.4) { // beside the door of a narrow front, where every window would be too close to it: one moves aside and is as wide as fits
     float dx = lk.w / 255.0 * L, m = twin ? 1.42 : 0.96, r = ww * 0.5 + m - 0.01;
     if (abs(0.5 * cw - dx) < r && (n < 1.5 || abs(1.5 * cw - dx) < r)) {
@@ -355,7 +355,8 @@ void facade(inout vec3 col, inout vec3 glow, vec3 N, vec3 V, vec4 inf, vec4 lk, 
   bool dock = !(door && abs((iu + 0.5) * cw - (u - du)) < 3.2) && st > 6.5 && st < 7.5 && !shopH && !hall && kind != 0 && ground && iv < 0.5 && H > 4.6 && cw > 3.4 && h21(id + 40.0) < (side ? 0.5 : 0.24);
   if (dock || engines && v < 4.6) on = 0.0;
   #endif
-  if (door && (iv + 1.0) * fh < (big ? 3.6 : 2.4) + fh) { float w = abs((iu + 0.5) * cw + away - (u - du)); float to = a + (big ? 1.5 : twin ? 1.41 : 0.95); if (w < to) { if (make > 0 && w - to + a > 0.45) a += w - to; else on = 0.0; } }
+  if (door && make > 0 && iv > 0.5 && iv < 1.5 && abs((iu + 0.5) * cw - (u - du)) < a + 1.5) lo = max(lo, 1.0);
+  if (door && (make > 0 ? iv < 0.5 : (iv + 1.0) * fh < (big ? 3.6 : 2.4) + fh)) { float w = abs((iu + 0.5) * cw + away - (u - du)); float to = a + (big ? 1.5 : twin ? 1.41 : 0.95); if (w < to) { if (make > 0 && w - to + a > 0.45) a += w - to; else on = 0.0; } }
   // ---- what the wall is made of ----
   // Brick and cut stone take long to draw. So each of them is drawn once, and before that it is settled where: colour and roughness, how much, and the measure of the stone.
   vec4 B = vec4(col, raw ? 0.0 : side && st < 5.5 ? 1.0 : 0.15), S = vec4(col, (mark & 32) != 0 && !raw ? 0.6 : 0.0);
@@ -416,6 +417,7 @@ void facade(inout vec3 col, inout vec3 glow, vec3 N, vec3 V, vec4 inf, vec4 lk, 
   #ifdef BIG
   if (make > 0) {
     float in_ = band(v, base, H - topH + 0.15, g), pier = cw * 0.5 - abs(fu); vec3 dim = plate || tower ? col * 0.62 : mix(col * 0.55, FRAME[(L1 >> 3) & 7] * 1.4 + 0.02, step(0.5, fract(sd * 0.37)));
+    if (L > 24.0 && make != 3 && make != 4 && fract(sd * 0.47) < 0.75) wall *= mix(vec3(1.0), fract(sd * 0.19) < 0.5 ? vec3(0.66, 0.62, 0.60) : vec3(1.22, 1.24, 1.26), mod(floor(iu / 3.0), 2.0)); // long fronts change their brick every few windows
     if (make == 2) { float k = in_ * upto(abs(fu), a + 0.03, e); wall = mix(wall, dim, k); wall *= 1.0 - 0.45 * in_ * band(abs(fu), a - 0.03, a + 0.06, e); wall = mix(wall, trim, 0.9 * upto(abs(fu), 99.0, e) * band(v, H - topH + 0.15, H - topH + 0.42, g)); }
     else if (make == 4) { wall = mix(wall, vec3(0.42, 0.40, 0.36) * (0.92 + 0.12 * nz(vec2(u, v) * 0.7 + sd)), max(band(fv, fh - 0.30, fh + 1.0, g) * step(-0.5, iv), upto(pier, 0.16, e)) * upto(v, H - topH + 0.05, g)); wall *= 1.0 - 0.3 * band(fv, fh - 0.40, fh - 0.30, g) * step(-0.5, iv) * step(v, H - topH); }
     else if (make == 5) wall = mix(wall, trim, 0.8 * max(band(fv, lo - 0.14, lo, g), band(fv, hi, hi + 0.10, g)) * in_);

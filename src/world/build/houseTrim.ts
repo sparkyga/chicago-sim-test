@@ -282,8 +282,8 @@ export function houseTrim(a: Pack['a'], size: number, S: Shape, H: HeightGrid, p
           }
         }
       }
-      // Balconies on new fronts and on those of the sixties, one over the other beside the bays.
-      if (k3 === 2 && !plain && !pitched && !K.type && lv >= 3 && L > 5.4 && L < 70 && top - g < 26 && (st === STYLE.MODERN && K.row % 5 < 2 || (st === STYLE.COURTYARD || st === STYLE.BRICK) && K.era > 1945 && L > 12 && dice(K.row, 43) < 0.55)) {
+      // Those of houses with a page that does not say how they are put together: balconies on new fronts and on those of the sixties, one over the other beside the bays.
+      if (k3 === 2 && !plain && !pitched && !K.type && lv >= 3 && L > 5.4 && L < 70 && top - g < 26 && (a as { page?: unknown[] }).page?.[b] && (st === STYLE.MODERN && K.row % 5 < 2 || (st === STYLE.COURTYARD || st === STYLE.BRICK) && K.era > 1945 && L > 12 && dice(K.row, 43) < 0.55)) {
         const F = frontOf(KF, L, lv, shop, false), m = L > 14 ? Math.floor(L / 7.5) : 1;
         for (let t = 0; t < m; t++) {
           const u = m === 1 && F.bays.length ? (F.bays[0].u < L / 2 ? L - 1.5 : 1.5) : ((t + 0.5) * L) / m, D = 1.1, w = 1.25;
