@@ -15,6 +15,12 @@ State at 05:40 UTC, paused half way. "Open" is what the next person goes on with
 
 After the last changes only `tsc` ran. `book` was green before 3347 and the houses at Grace lost their pages. Not run: `fronts`, `houses`, `free`, `walk`, `walklight`, `papers`. The new solid things at 3600 N Southport need `free` and `gaps`. `cost.mjs` not run. To be made again: `houses.bin`, `fences.bin`, `ways.bin` (near -1190,-3032, -1177,-3105, -610,-3530, -1130,-2555).
 
+## First steps when it goes on
+
+1. Merge the common branch (it had not been merged when this was written).
+2. Run the mended `plain.py` (7b411639) again. The list used here was made with the old one. The suite `book` found one double page among the 160 (3401 N Janssen, taken out), so the others should be good; run it again.
+3. Give the pages of buildings since about 1950 in `southport-flats.ts` (`LATE`, `NOW`, `SIXTIES`, `FIFTIES`) the new word `type`, see the end of `hoods.md`.
+
 ## Open, made by hand or single, worst first
 
 | x,z | what |
