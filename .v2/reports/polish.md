@@ -109,7 +109,7 @@ On 8c46e096, after the last hand-ins, spread over the machines; `houses`, `apron
 
 On 8a854259, those of the version online (08c618d8) in brackets.
 
-- Pages: 16,131 (11,105).
+- Pages: 16,366 (11,105).
 - Ten streets: 1,308 k triangles (1,294 k), phone 785 k (790 k). That is 1.0 % more and 0.6 % less.
 - To start: 15.8 MB until nothing loads any more (14.8), main script 2.80 MB packed (2.83). The folder `dist` has 158 MB (156).
 - Routes: 612,637 squares (609,475), 133,384 closed ways; `finder` 30/30, `route` 12/12. On foot they use 11 of the 12 tunnels; not the one to the east platform at Clybourn.

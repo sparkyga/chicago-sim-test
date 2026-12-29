@@ -47,7 +47,7 @@ phone's camera. It stops when you press Ctrl+C. Nothing is put on the internet.
 npm run build
 ```
 
-This makes the folder `dist`, about 150 MB of plain files. A visitor loads about 15 MB to start and the
+This makes the folder `dist`, about 160 MB of plain files. A visitor loads about 16 MB to start and the
 rest while walking. Any web host can serve it from the top of a domain or subdomain, not from a
 subfolder. There is no server part.
 On Cloudflare Pages, connect the repository and set the build command to `npm run build` and the output
