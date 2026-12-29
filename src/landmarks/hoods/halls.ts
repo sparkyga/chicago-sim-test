@@ -4,7 +4,7 @@ import type { Shape } from '../../world/build/shape';
 import { C } from '../../world/classes';
 import { each, mine, win } from '../exteriors/facade';
 import { vacate } from '../exteriors/house';
-import { group, type Kit, type Place } from '../exteriors/kit';
+import { clearWall, group, type Kit, type Place } from '../exteriors/kit';
 import { flat, type XZ } from '../exteriors/roofs';
 import { plain, rnd, stoop, words } from '../exteriors/townhouses';
 import { RING } from './halls.data';
@@ -38,7 +38,7 @@ function bay(p: Place, S: Shape, c: string, a: number, b: number, y0: number, y1
     case 'w': case 'W': { const u = Math.min(w - 0.9, c === 'W' ? 2.3 : 5.4), y = lo + (low ? 1.15 : 0.75), h = Math.min(y1 - y - 0.75, 2.9); if (c === 'W') win(S, X, y, m, u, h, { cols: Math.max(2, Math.round(u / 1.1)), rows: 3, frame, glass, lit, trim, arch: true, bar: 0.1 }); else pane(m, u, y, h, Math.max(2, Math.round(u / 1.3)), h > 1.9 ? 3 : 2); break; }
     case 'h': { const h = Math.min(1.15, H * 0.4), y = y1 - h - 0.7, u = w - 0.8; pane(m, u, y, h, Math.max(2, Math.round(u / 1.2)), 1, true, 0); break; }
     case 'R': { const y = lo + 1.5, h = Math.min(1.05, H - 2.4); sheet(S, X, a, b, y - 0.08, y + h + 0.08, frame); sheet(S, X + 0.02, a, b, y, y + h, glass, lit ? M.WINDOW : G); const n = Math.max(1, Math.round(w / 1.5)); for (let i = 0; i < n; i++) sheet(S, X + 0.04, a + (w * i) / n - 0.05, a + (w * i) / n + 0.05, y, y + h, frame); S.box(0.06, y - 0.16, m, 0.14, 0.14, w, trim, CUT, 'k'); break; }
-    case 'b': { const u = Math.min(w - 1, 4.4), y = lo + (low ? 1.2 : 0.8), h = Math.min(y1 - y - 0.8, 2.5); sheet(S, X + 0.02, m - u / 2, m + u / 2, y, y + h, 0xa9bcb8, lit ? M.WINDOW : M.GLOSS); for (let i = 1; i < 8; i++) sheet(S, X + 0.03, m - u / 2 + (u * i) / 8 - 0.015, m - u / 2 + (u * i) / 8 + 0.015, y, y + h, 0x7f9290); for (let i = 1; i < 5; i++) sheet(S, X + 0.03, m - u / 2, m + u / 2, y + (h * i) / 5 - 0.015, y + (h * i) / 5 + 0.015, 0x7f9290); slab(m, u + 0.3, y - 0.16, 0.16, 0.12, trim); pane(m, Math.min(1.2, u * 0.3), y + h * 0.45, h * 0.35, 1, 1, false, 0); break; }
+    case 'b': { const u = Math.min(w - 1, 4.4), y = lo + (low ? 1.2 : 0.8), h = Math.min(y1 - y - 0.8, 2.5); sheet(S, X + 0.02, m - u / 2, m + u / 2, y, y + h, 0x8a9a97, lit ? M.WINDOW : M.GLOSS); for (let i = 1; i < 8; i++) sheet(S, X + 0.03, m - u / 2 + (u * i) / 8 - 0.015, m - u / 2 + (u * i) / 8 + 0.015, y, y + h, 0x6b7c7a); for (let i = 1; i < 5; i++) sheet(S, X + 0.03, m - u / 2, m + u / 2, y + (h * i) / 5 - 0.015, y + (h * i) / 5 + 0.015, 0x6b7c7a); slab(m, u + 0.3, y - 0.16, 0.16, 0.12, trim); pane(m, Math.min(1.2, u * 0.3), y + h * 0.45, h * 0.35, 1, 1, false, 0); break; }
     case 'x': { const u = Math.min(w - 1, 4.4), y = lo + (low ? 1.2 : 0.8), h = Math.min(y1 - y - 0.8, 2.5), k = ((wall >> 16) & 255) > 150 ? 0xa89a86 : 0x94604c; sheet(S, X, m - u / 2, m + u / 2, y, y + h, k, B); slab(m, u + 0.3, y - 0.16, 0.16, 0.14, trim); slab(m, u + 0.5, y + h, 0.24, 0.08, trim); break; }
     case 'k': { const n = w > 4.4 ? 2 : 1; for (let i = 0; i < n; i++) pane(m + (n === 2 ? (i ? -1 : 1) * w * 0.24 : 0), Math.min(1.5, w / n - 0.7), lo + (low ? 1.1 : 0.9), Math.min(1.55, H - 1.9), 2, 1); break; }
     case 'G': { const u = w - 0.3; sheet(S, X, a + 0.15, b - 0.15, lo + 0.12, y1 - 0.4, glass, lit ? M.WINDOW : G); const n = Math.max(1, Math.round(u / 1.9)), rows = Math.max(1, Math.round((H - 0.5) / 2.2)); for (let i = 0; i <= n; i++) { const z = a + 0.15 + (u * i) / n; S.box(0.06, (lo + y1 - 0.28) / 2, z, 0.1, y1 - lo - 0.5, 0.13, frame, 0, 'ktb'); } for (let i = 0; i <= rows; i++) S.box(0.06, lo + 0.14 + ((y1 - lo - 0.55) * i) / rows, m, 0.1, 0.12, u, frame, 0, 'k'); break; }
@@ -98,5 +98,6 @@ export function hall(k: Kit, o: Hall) {
 
 /** Take the mapped building away and draw the hall instead. */
 export function halls(g: Game, list: Hall[]) {
-  for (const o of list) { const { at, ring: r } = RING[o.ring], x = r.reduce((s, q) => s + q[0], 0) / r.length, z = r.reduce((s, q) => s + q[1], 0) / r.length; vacate(g, r, at); g.world.cut(at[0], at[1]); group(g, `hall-${o.id}`, x, z, 'chunk', (k) => hall(k, o)); }
+  for (const o of list) { const { at, ring: r } = RING[o.ring], x = r.reduce((s, q) => s + q[0], 0) / r.length, z = r.reduce((s, q) => s + q[1], 0) / r.length; vacate(g, r, at); g.world.cut(at[0], at[1]); for (const i of Object.keys(o.fronts).map(Number)) { const a = r[i], b = r[(i + 1) % r.length]; if (/[gdosGta]/.test(JSON.stringify(o.fronts[i]).replace(/"[a-z]+":(?=[^"])/g, ''))) clearWall(g, a[0], a[1], b[0], b[1], 3.5, { trees: false, furniture: false, cars: false }); } // no fence of the map before gates and doors
+    group(g, `hall-${o.id}`, x, z, 'chunk', (k) => hall(k, o)); }
 }
