@@ -180,10 +180,13 @@ export class Plot {
   fence(P: [number, number][], h: number, k: number, color: number, tone = 0, step = 3, up = 0) {
     for (let e = 0; e + 1 < P.length; e++) {
       const [ax, az] = P[e], [bx, bz] = P[e + 1], l = Math.hypot(bx - ax, bz - az); if (l < 0.05) continue;
-      const n = Math.max(1, Math.ceil(l / step)), N: V3 = [-(bz - az) / l, 0, (bx - ax) / l];
+      const n = Math.max(1, Math.ceil(l / step)), N: V3 = [-(bz - az) / l, 0, (bx - ax) / l], G = (t: number) => this.ground(ax + (bx - ax) * t, az + (bz - az) * t), T: [number, number][] = [[0, G(0)]];
+      // Shorter ones where the ground bends, so that it neither floats nor sinks in.
+      const bend = (t: number, y: number, u: number, v: number, deep: number) => { if (deep && (u - t) * l > 0.5) { const [m, g] = [0.25, 0.5, 0.75].map((f): [number, number, number] => { const k = t + (u - t) * f, h = G(k); return [k, h, Math.abs(h - y - (v - y) * f)]; }).reduce((p, q) => (q[2] > p[2] ? q : p)); if (Math.abs(g - y - ((v - y) * (m - t)) / (u - t)) > 0.1) { bend(t, y, m, g, deep - 1); bend(m, g, u, v, deep - 1); return; } } T.push([u, v]); };
+      for (let i = 1; i <= n; i++) { const [t, y] = T[T.length - 1]; bend(t, y, i / n, G(i / n), 3); }
       this.at(0, 0, 0, 0); this.spot(ax, az); this.part(0);
       const o = this.n;
-      for (let i = 0; i <= n; i++) { const x = ax + ((bx - ax) * i) / n, z = az + ((bz - az) * i) / n, y = this.ground(x, z); this.put(x, y + up + 0.02, z, N, color, k, tone, h / 2.55, 0, 0.02); this.put(x, y + up + h, z, N, color, k, tone, h / 2.55, 0, h); if (i) { const q = o + i * 2; this.tri(q - 2, q, q + 1, q - 2, q + 1, q - 1); } }
+      T.forEach(([t, y], i) => { const x = ax + (bx - ax) * t, z = az + (bz - az) * t; this.put(x, y + up + 0.02, z, N, color, k, tone, h / 2.55, 0, 0.02); this.put(x, y + up + h, z, N, color, k, tone, h / 2.55, 0, h); if (i) { const q = o + i * 2; this.tri(q - 2, q, q + 1, q - 2, q + 1, q - 1); } });
     }
   }
   /** A flat strip of paving along the heading of the current frame, from x0 to x1 and z0 to z1, laid on the ground. Its shade holds the way it runs. */
