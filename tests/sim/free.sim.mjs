@@ -161,8 +161,8 @@ const w = new Walker(s), T = 220, [a0, a1, b0, b1] = W.span;
   const L = [...game.ladders.courts.values()].flat(), D = [...game.ladders.exits.values()].flat(), bad = []; let up = 0;
   let gone = 0; for (let i = 0; i < 7 + gone && gone < 9; i++) {
     const l = pick(L), fx = -Math.sin(l.yaw), fz = -Math.cos(l.yaw); await load(s, l.x, l.z, 90); s.run(0.5);
-    if (!game.ladders.around(l.x, l.z).some((q) => Math.hypot(q.x - l.x, q.z - l.z) < 0.1)) { gone++; continue; } // its house has been built anew since the list was made
-    w.put(l.x - fx * 0.5, W.floor(l.x - fx * 0.5, l.z - fz * 0.5, l.y0 + 1).y, l.z - fz * 0.5); w.slow = 0;
+    if (!game.ladders.around(l.x, l.z).includes(l)) { gone++; continue; } // its house has been built anew since the list was made; at some places a lower one stands instead
+    w.put(l.x - fx * 0.35, W.floor(l.x - fx * 0.35, l.z - fz * 0.35, l.y0 + 1).y, l.z - fz * 0.35); w.slow = 0; // two ladders begin on a ledge less than half a metre wide
     // Up and past the edge. Some walls are narrow on top, and one comes down on the other side at once.
     let q = 0, over = false; for (; q < 16 && !(over && w.firm); q += 1 / 30) { w.step(l.yaw, true); if (w.P.y > l.y1 - 0.5 && (w.P.x - l.x) * fx + (w.P.z - l.z) * fz > 0.15) over = true; } if (over) up++; else bad.push(`ladder at ${f(l.x)}, ${f(l.z)}: ends at ${f(w.P.y)} of ${f(l.y1)}`);
   }

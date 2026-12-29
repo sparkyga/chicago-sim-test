@@ -122,6 +122,10 @@ On 8a854259, those of the version online (08c618d8) in brackets.
 - `bystanders`, by chance: people look elsewhere 1.2 to 2.5 % of the time in ten runs on fe6b4b9d (mean 1.8), 1.1 to 2.4 % in nine on fe95a354 (mean 1.5); single runs of 3.0 and 3.3 % on the way. "Nobody stops dead" red in 2 of 10, green when repeated. Red in the full set: run it again with other seeds first.
 - `street`, now and then: somebody 0.12 m in a post at -101.7,-2209.1.
 - Narrow sidewalks: `polish-narrow.md`, 256 places. Faults by owner: `polish-faults.md`. Flicker: `polish-flicker-list.md`.
+- Ladders: all 1,560 were climbed, every one that stands leads up. 149 entries of `ladders.bin` do not stand, because their wall no longer fits (129 on main): `ladders.json`. `free` took seven such twins and two narrow ledges for broken ladders; it asks for the very ladder it picked now.
+- The southeast (Lincoln Park, DePaul, Old Town, the Gold Coast) and the alleys were looked at in every third view.
+- Trees: about 4,200 of 131,000 found no place. Firs and trunks at the edge of park paths are the fault seen most often in the parks.
+- The start is 1 MB heavier than before the round; which files make it was not looked at.
 
 ## What waits
 
