@@ -467,7 +467,7 @@ export const lincolnwest: Page[] = [
   { at: [-760.7, 153.1], what: '2017 N Magnolia, 1890s: three storeys, round-headed windows in a steady row, brick piers, a carved panel in the gable; its twin stands at 1937 N Burling (National Register nomination)', ...home, base: 1, wall: 0x8c4c3c, win: 'pair', head: 'round', top: 'gable', edge: 'corbel', bay: 'none', door: 0.2, porch: 'none' },
   { at: [-868, -131.6], what: '2147 N Lakewood, 1890: a flat front of brick with pale stone lintels and sills, three storeys, a rich metal cornice (National Register nomination)', ...home, base: 0.7, wall: 0x8f4d3c, win: 'tall', head: 'stone', top: 'metal', metal: 'brown', edge: 'frieze', bay: 'none', door: 0.5, porch: 'none', marks: [] },
   { at: [-227.6, 994.9], what: '938 W North at Sheffield: shops in dark grey stone and glass, pale grey metal panels with wide black windows above, brick farther along', kind: 'modern', shop: true, floors: 3, base: 0.1, flat: true, wall: 0x9ea2a5, side: 0x7a5648, trim: 'dark', frame: 'black', win: 'wide', top: 'coping' },
-  { at: [-223.8, 944.7], what: '1623 N Sheffield, 1994: one low storey of red-brown brick behind a parking lot, a big store', kind: 'store', shop: true, base: 0.1, flat: true, wall: 0x7c5044, side: 0x7c5044, trim: 'limestone', frame: 'black', top: 'coping', edge: 'none', marks: [] },
+  { at: [-223.8, 944.7], what: '1623 N Sheffield, 1994: one low storey of red-brown brick with its doors at a parking lot, a big store', kind: 'store', flat: true, wall: 0x7c5044, round: true, top: 'coping', made: true },
   { at: [85.8, 1030.8], what: 'North/Clybourn station of the Red Line, 1943, renewed 2010: one round-fronted storey of orange-brown brick, a grey stone band on top, large panes', kind: 'store', shop: true, base: 0.1, flat: true, wall: 0x9c5f42, side: 0x9c5f42, round: true, trim: 'grey', frame: 'grey', top: 'coping', edge: 'band', marks: [], made: true },
   { at: [48.2, 247.4], what: '1963 N Dayton, 2020: cream limestone in the French manner, flower boxes, door at the left, slate with three square dormers (photo of 2025)', ...lime, wall: 0xd3c8af, high: 8.45, door: 0.15 },
   { at: [-1.7, 146.1], what: '2014 N Dayton, 1991: a front of smooth limestone (listing record)', kind: 'greystone', floors: 2, base: 0.8, flat: true, wall: 0xc9c1af, side: COMMON, trim: 'limestone', frame: 'black', win: 'pair', head: 'full', top: 'stone', edge: 'band', bay: 'none', door: 0.8, porch: 'none', marks: ['belt'] },
@@ -953,4 +953,13 @@ export const lincolnwest: Page[] = [
   { at: [-527.3, 239.8], what: '1123 W Armitage: what the shop sells is from the licence, the house by rule', sells: 'gym' },
   { at: [-539.4, 182.7], what: '1128 W Armitage: what the shop sells is from the licence, the house by rule', sells: 'liquor' },
   { at: [94.6, 14.7], what: '801-807 W Dickens: what the shop sells is from the licence, the house by rule', sells: 'gym' },
+  // The large stores, drawn whole by hand; the pages colour them in the distance.
+  { at: [-181.7, 1047.9], what: '939 W North: shops, five decks of cars over them, offices on top', kind: 'deck', wall: 0x8a5647, round: true, flat: true, made: true },
+  { at: [-394, 876], what: '1000 W North, North and Sheffield Commons, 1993: red brown brick with stone bands', kind: 'store', wall: 0x8b5746, round: true, flat: true, made: true },
+  { at: [-174, 988], what: '908 W North, 1997: a low store of pale plaster', kind: 'store', wall: 0xd8d2c4, round: true, flat: true, made: true },
+  { at: [-67.6, 937.8], what: '900 W North, 1997: a wedge of shops', kind: 'store', wall: 0xb09c78, round: true, flat: true, made: true },
+  { at: [-283, 846.5], what: '1714 N Sheffield, 1931: a store on a pointed lot, now a drugstore', kind: 'store', wall: 0xb9a784, round: true, flat: true, made: true },
+  { at: [-446.3, 767.3], what: '1720 N Marcey, 1996: three buildings joined into one store for wine and spirits in 2013', kind: 'store', wall: 0xa08a6c, round: true, flat: true, made: true },
+  { at: [-589.1, 445], what: '1930 N Clybourn, 1918: a factory in brick with steel windows, now rooms to store things', ...loft, floors: 4, shop: false, round: true, wall: 0x85503f, made: true },
+  { at: [-609, 517.5], what: '1840 N Marcey, 1968 and 1919: offices and storehouses behind a long brick wall. Two towers may be built here since the summer of 2025, no permit says that they are begun', ...loft, floors: 2, base: 0.1, shop: false, round: true, wall: 0x8a6250, win: 'wide' },
 ];

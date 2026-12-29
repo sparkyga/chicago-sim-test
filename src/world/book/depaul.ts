@@ -410,4 +410,6 @@ export const depaul: Page[] = [
   { at: [-639.3, -1375.9], what: '1149 W Diversey: what the shop sells is from the licence, the house by rule', sells: 'pizza' },
   { at: [-496.6, -978.3], what: '1059 W Wrightwood: what the shop sells is from the licence, the house by rule', sells: 'tavern' },
   { at: [-698.8, -1011.0], what: '1158 W Wrightwood: what the shop sells is from the licence, the house by rule', sells: 'cleaner' },
+  { at: [-262.8, -768.2], what: '2455 N Sheffield, 2013: a furniture store on the lot of the old one, drawn whole', kind: 'store', wall: 0x6f5a4e, round: true, flat: true, made: true },
+  { at: [-549.5, -1327.9], what: '1141 W Diversey, 1954: a station of the power company, drawn whole', kind: 'industrial', wall: 0x8d7a62, round: true, flat: true, made: true },
 ];
