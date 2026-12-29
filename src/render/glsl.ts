@@ -276,6 +276,10 @@ void surface(inout vec3 c, inout vec3 glow, int k, vec3 p, vec3 m, vec3 n, vec3 
     float f = fract(p.y / 0.19); c *= (0.86 + 0.14 * n1) * mix(0.72, mix(0.42, 1.08, band(f, 0.36, 1.2, px / 0.19)), mid);
   } else if (k == 60) { // a front walk: slabs in the grass. It throws no shadow, see thinDepth
     c *= 0.92 + 0.10 * n1 + 0.05 * n2; vec2 f = fract(p.xz / 1.3); c *= 1.0 - 0.12 * mid * max(1.0 - band(f.x, 0.012, 1.2, px / 1.3), 1.0 - band(f.y, 0.012, 1.2, px / 1.3));
+  } else if (k == 62) { // the same of brick, courses across the way
+    vec2 g = p.zx; float r = floor(g.y / 0.105), u = g.x / 0.215 + r * 0.5;
+    c *= 0.92 + 0.12 * n1 + 0.05 * n2 + near * 0.20 * (h21(vec2(floor(u), r)) - 0.5);
+    c *= 1.0 - 0.38 * near * max(1.0 - band(fract(g.y / 0.105), 0.09, 1.2, px / 0.105), 1.0 - band(fract(u), 0.045, 1.2, px / 0.215));
   } else if (k == 23) { // concrete
     c *= 0.90 + 0.10 * n1 + 0.06 * n2 + near * 0.06 * (h21(floor(q * 40.0)) - 0.5);
     vec2 f = fract(q / 2.4);

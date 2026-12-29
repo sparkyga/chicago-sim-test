@@ -29,6 +29,8 @@ export function cells(w: Passage): Cell[] {
   });
 }
 
+/** Does the way turn a corner at a point? Then the ground outside of the corner belongs to neither stretch. */
+const bent = ({ at }: Run, i: number) => { if (i < 1 || i > at.length - 2) return false; const u = dir(at[i - 1], at[i]), v = dir(at[i], at[i + 1]); return u[0] * v[0] + u[1] * v[1] < 0.9; };
 /** How high the ground lies beside a run where the survey has a slope instead of a wall: it knows a height every two metres. */
 export function fill(w: Passage, lids = true): (x: number, z: number) => number {
   const banks = BANKS[w.id] ?? [], R = 2.9;
@@ -36,10 +38,12 @@ export function fill(w: Passage, lids = true): (x: number, z: number) => number 
     let y = -99;
     runsOf(w).forEach((run, n) => run.at.slice(1).forEach((b, i) => {
       if (run.roof && !lids) return; const a = run.at[i], [ux, uz] = dir(a, b), l = hypot(b[0] - a[0], b[1] - a[1]), s = (x - a[0]) * ux + (z - a[1]) * uz, d = (x - a[0]) * uz - (z - a[1]) * ux, [A, B] = [banks[n]?.[i], banks[n]?.[i + 1]]; if (!A || !B) return; // d is positive to the left
-      const f = max(0, min(1, s / l)), k = d > 0 ? 0 : 1, wa = a[3 + k] ?? run.half, wide = wa + ((b[3 + k] ?? run.half) - wa) * f;
+      const f = max(0, min(1, s / l)), k = d > 0 ? 0 : 1, wa = a[3 + k] ?? run.half, wide = wa + ((b[3 + k] ?? run.half) - wa) * f, M = banks[n];
+      // Within the way nothing is raised for the first metres from where it begins, or a bank would lie across it.
+      if (!run.roof && !run.lawn && abs(d) < wide - 0.1) { const gone = run.at.slice(1, i + 1).reduce((t, q, j) => t + hypot(q[0] - run.at[j][0], q[1] - run.at[j][1]), 0), rest = run.at.slice(i + 1).reduce((t, q, j) => (j ? t + hypot(q[0] - run.at[i + j][0], q[1] - run.at[i + j][1]) : 0), 0), none = (e: number) => M[e][0] === null && M[e][1] === null; if (none(0) && gone + s < 2.9 || none(M.length - 1) && rest + l - s < 2.9) return; }
       const front = (p: readonly (number | undefined)[], f: P2 | null, e: number) => { const n: P2 = f ? [-f[1], f[0]] : [ux, uz], g = (n[0] * ux + n[1] * uz) * e < 0 ? -1 : 1; return ((x - p[0]!) * n[0] + (z - p[1]!) * n[1]) * g; }; // metres before the face of a portal, less than 0 behind it
-      if (run.roof ? (() => { const [p, q] = [i ? -9 : front(a, run.face?.[0] as P2 ?? null, -1), i < run.at.length - 2 ? -9 : front(b, run.face?.[1] as P2 ?? null, 1)]; return p > 1.2 || q > 1.2 || p < -R && q < -R || abs(d) > wide + R; })() : s < (run.steps ? -R : -0.5) || s > l + (run.steps ? R : 0.5) || abs(d) > wide + R) return;
-      const p = run.roof ? A[k] ?? A[1 - k] : A[k], q = run.roof ? B[k] ?? B[1 - k] : B[k], h = p === null ? q : q === null ? p : p + (q - p) * f; if (h !== null && (p !== null || f > 0.5) && (q !== null || f < 0.5) && !(run.lawn && abs(d) < 2.4 - run.half)) y = max(y, h); // on a strip of lawn only so far that the ground before it stays as it is
+      if (run.roof ? (() => { const [p, q] = [i ? -9 : front(a, run.face?.[0] as P2 ?? null, -1), i < run.at.length - 2 ? -9 : front(b, run.face?.[1] as P2 ?? null, 1)]; return p > 0.6 || q > 0.6 || p < -R && q < -R || abs(d) > wide + R; })() : s < (run.steps || bent(run, i) && abs(d) > wide - 0.4 ? -R : -0.5) || s > l + (run.steps || bent(run, i + 1) && abs(d) > wide - 0.4 ? R : 0.5) || abs(d) > wide + R) return;
+      const p = run.roof ? A[k] ?? A[1 - k] : A[k], q = run.roof ? B[k] ?? B[1 - k] : B[k], h = p === null ? q : q === null ? p : p + (q - p) * f; if (h !== null && (p !== null || f > 0.5) && (q !== null || f < 0.5) && !(!run.roof && (run.lawn || A[1 - k] === null && B[1 - k] === null) && abs(d) < 2.4 - run.half)) y = max(y, h); // where the other side has no wall only so far that the ground there stays as it is
     }));
     return y;
   };

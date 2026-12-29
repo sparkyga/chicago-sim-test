@@ -14,9 +14,9 @@ Sheet: `polish-backs.jpg`, twelve places from the air, before and after, winter 
 
 ## Numbers
 
-`node tests/tools/backs.mjs` goes over the whole map in twenty seconds: 16,137 wooden stairs, 5,670 decks behind new flats, 2,504 steps behind cottages, 2,146 decks on roofs, 1,691 on garages, 888 stairs up to these. Floors that stand in a house or on pavement: 3.
+`node tests/tools/backs.mjs` goes over the whole map in twenty seconds: 16,084 wooden stairs, 5,661 decks behind new flats, 2,501 steps behind cottages, 2,136 decks on roofs, 1,691 on garages, 888 stairs up to these. Floors that stand in a house or on pavement: 3.
 
-Ten streets of `streets10.txt` against the common branch of 05:48: on average 1305 instead of 1294 thousand triangles (+0.9 %), the most +1.7 % (Ukrainian Village). With `--near 320`, as on a phone, 792 instead of 791 (+0.1 %), but +2.4 % in one street (Wellington, Lake View west). Railing bars, doors, braces, vents and furniture are only drawn close by.
+Ten streets of `streets10.txt`: the backs alone cost +0.9 % on average, the most +1.7 % (Ukrainian Village), and on a phone (`--near 320`) +0.1 %, but +2.4 % in Wellington. That street has many flats in the block where one stands, and a block that is close is drawn with all its small things. Since then a phone leaves out the furniture of the decks, the small vents and the aerials, and from afar the ends of floors and the inner flights are left out for all. Now, against 157ef6ee and with what the others have brought since: +0.4 % on average, on a phone -1.1 %, Wellington +1.1 and +0.9 %.
 
 ## By measure, by rule
 
@@ -30,9 +30,9 @@ The colours are measured. That a busy roof is a deck is a guess from the unrest 
 
 - Light wells are only there where the outline of the house has them.
 - A deck on a garage has a railing all round, also where its stairs arrive.
-- Long back walls of schools and big stores are still plain.
+- Long side and back walls of schools, stores and factories have piers, a foot, sunk panels and louvers now (`piers` in `src/render/backs.ts`), from 18 m on. Seen on two of them only; one of a school without windows was not looked at.
 - Porches within three metres of the edge of a tile that would reach over it are left out, because a tile does not know what stands in the next.
 
 ## Tests
 
-On 37ac34f3: houses 4/4, free 12/12, yards 7/7, fronts 9/9, book 8/8, near 8/8, alleys 13/13. After the last merge: tsc, data 17/17, shaders 3/3, `backs.mjs`. `fences.mjs`, on 37ac34f3: 1 fence in a porch (62 in the report of the fences), 44 in walls (40), 16 in trunks (17), 7 on the walk (8). The suites of the first line were not run again after the last merge, which brought work on houses since 1950 into the same files. Not run: the full set. Looked at in winter at noon, at dusk, in snow and in summer, in a browser that draws in software, not on a phone.
+On e5264e48: tsc, data 17/17, near 8/8, alleys 13/13, shaders 3/3, `backs.mjs`; green 12/13, red for a small plant at 1716,820, and red in the same way on the common branch (3ffc1bec). On 6a791310: houses 4/4, free 12/12, yards 7/7, fronts 9/9. On 37ac34f3: book 8/8; `fences.mjs`: 1 fence in a porch (62 in the report of the fences), 44 in walls (40), 16 in trunks (17), 7 on the walk (8). Not run: the full set. Looked at in winter at noon, at dusk, in snow and in summer, in a browser that draws in software, not on a phone.
