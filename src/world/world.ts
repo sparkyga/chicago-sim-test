@@ -780,6 +780,12 @@ export class World {
     return { y: c?.level ? c.level(x - c.x0, z - c.z0, cls, y) : y, cls, water: false, loaded: !!c };
   }
 
+  /** The ground as one sees it from above: over a way that runs below it (`bore`) not that way, but what lies on top. For whatever keeps to the streets. */
+  top(x: number, z: number): Surface {
+    const c = this.chunkAt(x, z), q = c?.bores && boreAt(c.bores, x, z); if (!c || !q?.b.roof) return this.surface(x, z);
+    const cls = this.classAt(x, z), y = lid(c.H.at(x - c.x0, z - c.z0), cls); return { y, cls, water: false, loaded: true };
+  }
+
   /** How high the snow lies on soft ground at a spot, as it is drawn close by. People sink into it, birds stand on it. */
   snow(x: number, z: number) {
     const w = this.chunkAt(x, z)?.bores; if (w && boreAt(w, x, z)) return 0;
