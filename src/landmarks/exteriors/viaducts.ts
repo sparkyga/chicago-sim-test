@@ -236,7 +236,7 @@ export function viaducts(g: Game) {
   for (const u of UNDER_DRIVE) {
     const { left: L, right: R } = u, P = (S: Side, e: number, out = 0) => S.line.map(([s, o]) => spot(u, s, o + e * out)), all = [...P(L, -1, 0.5), ...P(R, 1, 0.5).reverse()];
     g.world.carve(P(L, -1, 0.12), P(R, 1, 0.12), L.line.map((p, i) => [p[2], R.line[i][2]]));
-    g.world.clearing(all, { furniture: false, cars: false }); g.world.clearing([...P(L, -1, 0.5).slice(1, -1), ...P(R, 1, 0.5).slice(1, -1).reverse()], { posts: true }); g.world.clearing([...P(L, -1, 5), ...P(R, 1, 5).reverse()], { trees: false, furniture: false, cars: false, banks: true });
+    g.world.clearing(all, { furniture: false, cars: false }); g.world.clearing([...P(L, -1, 0.5).slice(1, -1), ...P(R, 1, 0.5).slice(1, -1).reverse()], { posts: true, furniture: u.id !== 'irving' }); // a bus shelter stands at the bridge there g.world.clearing([...P(L, -1, 5), ...P(R, 1, 5).reverse()], { trees: false, furniture: false, cars: false, banks: true });
     for (const [e, F] of u.walls ?? []) strip(g, e, F, 4, true);
     if (u.lawn) g.world.clearing(Array.from({ length: 12 }, (_, i): XZ => [u.at[0] + cos(i * PI / 6) * u.lawn!, u.at[1] + sin(i * PI / 6) * u.lawn!]), { trees: false, furniture: false, cars: false, turf: true });
     const n = L.line.length - 2, long = hypot(L.line[n][0] - L.line[1][0], L.line[n][1] - L.line[1][1]), at = (f: number, t: number): XZ => { const m = (S: Side, j: number) => mix(S.line[1][j], S.line[n][j], f); return spot(u, mix(m(L, 0), m(R, 0), t), mix(m(L, 1), m(R, 1), t)); };
