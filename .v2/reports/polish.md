@@ -90,6 +90,7 @@ Made on 4b997aa6 after all hand-ins of the first half: `hung.ts`, `aprons.ts`, `
 - `free`, seed 380207: a gap between two houses at 1800,1650 with a box made by hand in it (x 1792 to 1801, z 1650 to 1656, most likely `goldcoast-places.ts`). For eyes-se.
 - `free`, seed 771: a gap between two houses at -266.6,-3810.8, older than this round. For eyes-ne.
 - `free`, on foot, no way back: -1030,1896 at 7.9 m (seed 340741, older than this round); 446.75,-325.25; 667.25,-598.25; 197.25,39.25; 1245,935. For `ladders.bin`.
+- `bystanders`, by chance: people look elsewhere 1.2 to 2.5 % of the time in ten runs on fe6b4b9d (mean 1.8), 1.1 to 2.4 % in nine on fe95a354 (mean 1.5); single runs of 3.0 and 3.3 % on the way. "Nobody stops dead" red in 2 of 10, green when repeated. Red in the full set: run it again with other seeds first.
 - `street`, now and then: somebody 0.12 m in a post at -101.7,-2209.1.
 - Narrow sidewalks: `polish-narrow.md`, 256 places. Faults by owner: `polish-faults.md`. Flicker: `polish-flicker-list.md`.
 
