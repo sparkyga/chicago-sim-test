@@ -22,7 +22,7 @@ Every third view of `LANES=1 walkall.py` over all parts: 2,147 of 6,439, on 108 
 
 - `carDoors` in `look.ts` (called by `settle`): the car door is in the wall with the nearest paving that leaves a car room to get out, an alley before a lot, one to a garage up to 90 m², and the garden side gets a small door, sometimes with a window (`walls.ts`). `a.gates` lists the car doors for whoever puts something down there; it goes to the main thread as `raw.gates`.
 - `service` in `render/backs.ts`: painted, no triangles. On walls with windows it only fills the columns that have none, without doors.
-- `alleys.bin` and `alleys.json` are made again and are in the commit: 6,527 poles, `poles.mjs` finds none in the way.
+- `alleys.bin` and `alleys.json` are made again and are in the commit: 6,530 poles, `poles.mjs` finds none in the way.
 
 ## Counting
 `node tests/tools/garages.mjs` (7 seconds; `--poles` writes the doors with a pole before them into `pipeline/alleys.json`), `node tests/tools/bare.mjs` (long high walls beside alleys by kind), `backs.mjs`. `fences.mjs` now takes the doors of `gates`; it has not been run since.
