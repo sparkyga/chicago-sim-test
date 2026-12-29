@@ -111,5 +111,7 @@ const BLOCKS: Block[] = [
   { r: [[-1746.5, -2543.4], [-1745.9, -2513.6], [-1730.9, -2521.2], [-1742.3, -2543.6]], e: 'faff', o: [-1740, -2524, 6.5], h: 10.6, n: 3, g: 4.0, wall: 0xb29a78, stone: 0xddd5c4, frame: 0xd9d6cc, up: '*3|2|', low: 'sDs|sDs', low2: 's2d2s', top: 'cope', belt: [1], acc: 0x4f6a72, side: 0xa58e76, goods: ['cafe', 'blinds', 'shelves'], cloth: 0x8a2f2a },
   // 3134 N Lincoln, 1898: a restaurant under flats; licences of December 2026. Records, outline; the front is guessed
   { r: [[-1469.2, -2043.8], [-1464.7, -2039.3], [-1439.1, -2065.9], [-1444.6, -2071.3], [-1467.5, -2047.6], [-1466.4, -2046.7]], e: 'anfnaa', o: [-1453, -2057, 3.8], h: 10.3, n: 3, g: 4.0, wall: 0x8c4c3c, stone: 0xd2c6ac, frame: 0x3a3028, up: '1S1', low: 'sd', top: 'metal', belt: [1], acc: 0x6a3a2e, side: 0x9c7a62, sash: true, signs: [['DIPLOMAT CAFE', '#f0e3bf', '#4a2424']], goods: ['cafe'] },
+  // 1523 W Barry, 1995: a narrow single house of cream plaster, two floors; the outline of the map is broken and drawn straight here. Records, outline; the front is guessed
+  { r: [[-1424.3, -1969.0], [-1423.6, -1948.0], [-1417.9, -1948.2], [-1418.3, -1969.2]], e: 'apaf', o: [-1421, -1955, 2.9], h: 8.1, n: 2, g: 4.2, wall: 0xe0d8c4, stone: 0xefeadd, frame: 0x6a5f50, up: '1f', low: '2d', top: 'cope', base: 0.6, acc: 0x7a6a55, code: M.CONCRETE, side: 0xd6cdb8 },
 ];
 export const lakeviewwestRest = (g: Game) => settle(g, BLOCKS, 'lw-blocklww');
