@@ -59,14 +59,26 @@ function idle(k: Kit) {
   screen(k, [-1140.5, -2561.7], [-1140.3, -2547.7], undefined, 0x54606a); board(k, -1139.9, -2551.4, Math.PI, '3347 NORTH SOUTHPORT', ['TWENTY-SEVEN HOMES', 'AND A SHOP', 'SOME DAY'], 2.2);
 }
 
+/** Ground where a large house stood: under it the map has none, one would look through to the sky. `rects` are [x0, z0, x1, z1] in the world. */
+function filled(k: Kit, rects: [number, number, number, number][], color: number) {
+  for (const [x0, z0, x1, z1] of rects) { const p = k.at((x0 + x1) / 2, (z0 + z1) / 2), n = Math.ceil((x1 - x0) / 5), m = Math.ceil((z1 - z0) / 5), v = (i: number, j: number) => { const x = x0 + ((x1 - x0) * i) / n - p.x, z = z0 + ((z1 - z0) * j) / m - p.z; return [x, p.under(x, z) + 0.025, z]; }; for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) p.draw.quad(v(i, j + 1), v(i + 1, j + 1), v(i + 1, j), v(i, j), color); }
+}
+/** The swimming pool on the roof of the athletic club at 3212 N Broadway, as the photo from the air of 2025 shows it: blue water with lines for the lanes, a pale deck, a rail. */
+function pool(k: Kit) {
+  const p = k.at(412.3, -2273.9, 0, 27.5), S = p.draw; k.cast = 0; S.box(-3.6, 0.25, 0, 8.6, 0.5, 20.4, 0xd9d4c8, M.CONCRETE, 'b'); S.quad([-6.9, 0.52, 9], [-0.7, 0.52, 9], [-0.7, 0.52, -9], [-6.9, 0.52, -9], 0x6cc3dc, M.GLOSS);
+  for (let i = 1; i < 4; i++) { const x = -6.9 + i * 1.55; S.quad([x - 0.12, 0.54, 8], [x + 0.12, 0.54, 8], [x + 0.12, 0.54, -8], [x - 0.12, 0.54, -8], 0x2c6f96); }
+  for (const x of [-7.8, 0.6]) { S.beam([x, 1.6, -10], [x, 1.6, 10], 0.05, PIPE); for (let i = 0; i <= 8; i++) S.beam([x, 0.4, -10 + i * 2.5], [x, 1.6, -10 + i * 2.5], 0.04, PIPE); }
+}
+const GRACE: [number, number, number, number][] = [[-630.3, -3492.4, -606.3, -3477.5], [-606.3, -3501.3, -593, -3478.7], [-613.9, -3545, -600.4, -3516.5], [-610.5, -3565, -597, -3545], [-617.5, -3571.5, -603.5, -3565], [-633.5, -3584.5, -603.4, -3571.5], [-611, -3592, -599, -3584.5], [-638.4, -3550.5, -630.6, -3528.5]];
 const gone = (g: Game, r: XZ[], under: number, trees = true) => { g.world.clearing(r, { trees, cars: false, buildings: true, doors: true, plants: true, roofs: true }); g.world.lowerFar(r, under); };
 export function sites(g: Game) {
+  group(g, 'w:clubpool', 412, -2274, 'chunk', pool);
   const C1: XZ[] = [[-1214.8, -3046.2], [-1175.4, -3046.2], [-1175.4, -3018.6], [-1214.8, -3018.6]], C2: XZ[] = [[-1140.6, -2562], [-1117, -2562], [-1117, -2547.6], [-1140.6, -2547.6]], C3: XZ[] = [[-639.6, -3611], [-585.6, -3612], [-582.6, -3467], [-636.4, -3466.6]], C4: XZ[] = [[105.2, -3071.9], [114.4, -3071.6], [114.4, -3045.8], [105.6, -3045.8]];
   const ALL = [C.LAWN, C.GRASS, C.PAVED, C.PLAZA, C.PARKING, C.SERVICE, C.BUILDING, C.CITY, C.DIRT, C.PATH, C.PLAYGROUND, C.LOT_PAINT];
   gone(g, C1, 6.4); lay(g, C1, C.DIRT, C.DIRT, ALL); group(g, 'sp:corner3600', -1190, -3032, 'chunk', corner);
   gone(g, C2, 5.8); lay(g, C2, C.DIRT, C.DIRT, ALL); group(g, 'sp:lot3347', -1130, -2555, 220, idle);
   // 1114 W Grace: the three houses of the sisters behind their wall came down from April 2026. The ball club wants to park cars there and still needs a yes from the city.
-  gone(g, C3, 7, false); lay(g, C3, C.DIRT, C.DIRT, ALL.filter((c) => c !== C.LAWN && c !== C.GRASS)); group(g, 'sp:grace1114', -612, -3520, 260, (k) => { const p = k.at(-612, -3530); heap(p, -6, 30, 2.2, true); heap(p, 4, -20, 1.8); heap(p, -10, -34, 1.5, true); });
+  gone(g, C3, 7, false); lay(g, C3, C.DIRT, C.DIRT, ALL.filter((c) => c !== C.LAWN && c !== C.GRASS)); group(g, 'sp:grace1114', -612, -3520, 260, (k) => { filled(k, GRACE, 0x66523a); const p = k.at(-612, -3530); heap(p, -6, 30, 2.2, true); heap(p, 4, -20, 1.8); heap(p, -10, -34, 1.5, true); });
   // 736 W Addison: torn down in summer 2026, more room for the cars next to it.
   gone(g, C4, 3.4); lay(g, C4, C.PARKING, C.PARKING, ALL);
 }
