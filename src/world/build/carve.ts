@@ -108,6 +108,7 @@ export function fronts(a: Record<string, any>, q: number, wide = 4.6): Room[] {
   for (const [k, v] of N_) { const [x, z] = k.split(',').map((n) => +n * q), l = Math.hypot(v[0], v[1]) || 1, y = road(x, z, v[0] / l, v[1] / l); if (Math.abs(y - v[2]) < 3) v[2] = y + 0.04; } // farther below lies another road, at the foot of a terrace
   // The walls themselves reach down to it.
   const D = (a.det = det.slice()); for (const i of I) D[i] = Math.min(255, Math.max(D[i], Math.ceil((Math.max(...[0, 1].map((n) => dez[i * 2 + n] * 0.01 - N_.get(key(dex[i * 4 + n * 2], dex[i * 4 + n * 2 + 1]))![2])) + 0.4) * 10)));
+  for (let i = 0; i < dek.length; i++) if (dek[i] === 6) for (const n of [0, 1]) { const v = N_.get(key(dex[i * 4 + n * 2], dex[i * 4 + n * 2 + 1])); if (v) D[i] = Math.min(255, Math.max(D[i], Math.ceil((dez[i * 2 + n] * 0.01 - v[2] + 0.4) * 10))); }
   for (const i of I) {
     const e = at(i), foot = (n: number) => N_.get(key(dex[i * 4 + n], dex[i * 4 + n + 1]))![2], far = (x: number, z: number, n: number) => { const [u, v] = N_.get(key(dex[i * 4 + n], dex[i * 4 + n + 1]))!, l = Math.hypot(u, v) || 1, c = Math.max(0.5, (u * e.nx + v * e.nz) / l); return [x + ((u / l) * wide) / c, z + ((v / l) * wide) / c]; };
     const [fa, fb] = [far(e.ax, e.az, 0), far(e.bx, e.bz, 2)], ya = foot(0), yb = foot(2), X = [e.ax, e.bx, fa[0], fb[0]], Z = [e.az, e.bz, fa[1], fb[1]];
