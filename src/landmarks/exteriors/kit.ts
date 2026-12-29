@@ -104,6 +104,8 @@ export class Place extends Builder {
   }
   /** Height of the ground at a point of this place, from its origin. */
   under(x: number, z: number) { const [X, , Z] = this.world(x, 0, z); return this.kit.ground(X, Z) - this.y; }
+  /** Where a point of the drawing frame is on the map. */
+  spot(x: number, z: number): [number, number] { const [u, , v, a] = this.turned, c = Math.cos(a), s = Math.sin(a), [X, , Z] = this.world(u + c * x + s * z, 0, v - s * x + c * z); return [X, Z]; }
   /** Turn the drawing frame to a point of this place, for statues and other things with a front. No arguments: back to the origin. */
   frame(x = 0, y = 0, z = 0, a = 0) {
     this.turned = [x, y, z, a];
