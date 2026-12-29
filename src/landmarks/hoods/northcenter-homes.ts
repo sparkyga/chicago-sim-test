@@ -71,7 +71,7 @@ export class House {
   /** Flat roof behind a parapet with a coping. */
   flat(y: number, o: { roof?: number; cope?: number; low?: number; t?: number; x?: number; d?: number; w?: number; z?: number; out?: number } = {}) {
     const { roof = 0xb9b7b0, cope = 0xcfc8b8, low = 0.35, t = 0.14, x = 0, d = this.d, w = this.w, z = 0, out = 0.06 } = o, S = this.S, a = z + w / 2, b = z - w / 2;
-    S.quad([x - d, y - low, a], [x, y - low, a], [x, y - low, b], [x - d, y - low, b], roof, CUT); for (const [cx, cz, sx, sz] of [[x - 0.1, z, 0.2 + out * 2, w + out * 2], [x - d + 0.1, z, 0.2 + out * 2, w + out * 2], [x - d / 2, a - 0.1, d, 0.2 + out * 2], [x - d / 2, b + 0.1, d, 0.2 + out * 2]]) { S.box(cx, y + t / 2, cz, sx, t, sz, cope, CUT); if (low > 0.1) S.box(cx, y - low / 2, cz, sx - out * 2, low, sz - out * 2, cope, CUT, 'tb'); }
+    S.quad([x - d, y - low, a], [x, y - low, a], [x, y - low, b], [x - d, y - low, b], roof, CUT); for (const [cx, cz, sx, sz] of [[x - 0.1, z, 0.2 + out * 2, w + out * 2], [x - d + 0.1, z, 0.2 + out * 2, w + out * 2], [x - d / 2, a - 0.1, d, 0.2 + out * 2], [x - d / 2, b + 0.1, d, 0.2 + out * 2]]) { S.box(cx, y + t / 2, cz, sx, t, sz, cope, CUT); if (low > 0.1) S.box(cx, y - low / 2, cz, sx - out * 2 - 0.04, low, sz - out * 2 - 0.04, cope, CUT, 'tb'); } // its inside; outside it is the wall, two centimetres before it
     return this;
   }
   /** Draw on the side toward the reader's right or left, or on the back. `at` metres from the front corner, or from the reader's left end of the back, become the z of that wall. */
