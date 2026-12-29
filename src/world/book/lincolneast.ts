@@ -1,4 +1,5 @@
 import type { Page } from './index';
+import { plain } from './lincolneast-plain';
 
 type Listed = [x: number, z: number, what: string, o: Partial<Page>];
 const STONE = 0xddd3bd;
@@ -405,6 +406,7 @@ const COMMONS: [number, number, number][] = [[507.1, 162.7, 2], [544.7, 160, 2],
 
 /** Lincoln Park south of Fullerton Avenue, from Halsted Street to the park. */
 export const lincolneast: Page[] = [
+  ...plain,
   // Lincoln Park High School (main building) and St. Paul's are drawn whole in landmarks/hoods/lincolneast-*.ts.
   { at: [990, -350], what: 'Francis W. Parker School, 330 W Webster, 1962 and later: mottled brick between piers, wide white windows, a pale top floor; photo on Commons', kind: 'civic', is: 'school', floors: 4, base: 0.6, high: 14.7, wall: 0xa67463, roof: 0xb9b8b2, trim: 'limestone', frame: 'white', win: 'class', head: 'none', top: 'coping', edge: 'none', marks: ['belt'], round: true, made: true },
   { at: [452, -489], what: 'Lincoln Elementary School, 615 W Kemper, brick of the PWA years with the annex of 2016; pictures of the Public Building Commission', kind: 'civic', is: 'school', floors: 3, base: 0.8, high: 13.6, wall: 0xb06a52, trim: 'limestone', frame: 'bronze', win: 'class', head: 'stone', top: 'coping', edge: 'band', marks: ['belt'], round: true, made: true },

@@ -4,7 +4,7 @@ import { glaze } from '../exteriors/facade';
 import { warm, write, type Kit, type Place } from '../exteriors/kit';
 import { flat, type XZ } from '../exteriors/roofs';
 import { rnd } from '../exteriors/townhouses';
-import { B, block, CUT, parts, sheet, strip, whole } from './nearnorth-kit';
+import { B, block, CUT, parts, sheet, strip, whole, walkIn } from './nearnorth-kit';
 import { inside, type Inside } from './northcenter-shops';
 
 /** Panels of pale concrete in long strips of four tones, course over course. */
@@ -12,7 +12,7 @@ function panels(S: Shape, a: number, b: number, y0: number, y1: number, seed: nu
   const n = Math.max(1, Math.round((y1 - y0) / step)), h = (y1 - y0) / n;
   for (let j = 0; j < n; j++) { let z = a; for (let i = 0; z < b - 0.01; i++) { const e = Math.min(b, z + 4 + rnd(seed + j * 17 + i * 5) * 8), f = b - e < 2 ? b : e; sheet(S, z, f, y0 + h * j, y0 + h * (j + 1), tones[Math.floor(rnd(seed * 3 + j * 7 + i * 11) * 4)], CUT); z = f; } }
 }
-const shopfront = (S: Shape, a: number, b: number, y0: number, y1: number, seed: number) => glaze(S, 0.04, y0, y1, a, b, Math.max(1, Math.round((b - a) / 1.6)), 2, { glass: 0x33424a, bar: 0x2b2f32, lit: 0.75, seed, wide: 0.1 });
+const shopfront = (S: Shape, a: number, b: number, y0: number, y1: number, seed: number) => walkIn(S, null, a, b, y1, 'cafe', Math.round(seed), { y0, bar: 0x959a9b, door: Math.round(Math.abs(seed)) % 4 === 1 && b - a > 4 });
 /** The same with a shop behind it. */
 const open = (p: Place, a: number, b: number, y0: number, y1: number, kind: Inside, seed: number) => { shopfront(p.draw, a, b, y0, y1, seed); inside(p, kind, 0.065, y0 + 0.05, y1 - 0.05, a, b, seed); };
 
