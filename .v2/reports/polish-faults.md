@@ -52,6 +52,7 @@ Sent in by the neighborhoods, places as x,z. Many were seen before the new rules
 - Lone panel of boards beside an alley, before a side wall: -2159,-3041; -2136,-1925; -2422,-3177
 
 ## Nobody yet
+- `free`, seed 51234: a moped does not move at 309.69,-1998.10 (on the common branch too)
 - Lawn that rises over the foot of the ground floor, Sanctuary Townhomes on Kenmore: -384,-545
 - Names of made-up shops repeat within sight: -2020,1845; -1850,1890; one name over every bay: -1645,1820; -2055,1248
 - Name of a factory two or three times on one front, perhaps gone: -2968,840; -1845,1652; -1658,835; -2289,680; -1975,930; -2700,790; -2720,798
