@@ -25,7 +25,7 @@ Pages: all 11,247 buildings with a page or something made by hand have the same 
 
 Cost on the ten streets: 1,294 k triangles before, 1,295 k after; phone 790 k and 791 k. The branch alone had the same draw calls in all twenty views; with the common branch of 05:45 merged in, eight views differ by one to five.
 
-Suites: `houses` 4/4, `free` 12/12, `fronts` 9/9 before the last changes; `stoops` 5/5, `book` 8/8, `visit` 12/12 after them, and all ten programs compile.
+Suites with the common branch of 05:53: `houses` 4/4, `fronts` 9/9; before that merge `free` 12/12, `visit` 12/12, `stoops` 5/5, `book` 8/8; all ten programs compile. One line came after them (no wide pane under a half circle): only tsc and the comparison of pages were run on it.
 
 ## Weak
 
