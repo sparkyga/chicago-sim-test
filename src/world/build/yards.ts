@@ -336,7 +336,7 @@ export function buildYards(p: Pack, plan: Uint8Array | null, size: number, L: La
     else if (q < 0.14) { const s = place(0.2, 0.8); if (s) { S.at(...spot(l, ...s), l.a + (rnd() - 0.5) * 0.8); gnome(l.seed); } }
     else if (q < 0.20) { const s = place(0.35); if (s) { S.at(...spot(l, ...s), 0); S.cyl(0, 0, 0, 0.62, 0.14, 0.09, 7, 0xb9b4a8, K.PAINT, false); S.cyl(0, 0, 0.62, 0.72, 0.16, 0.30, 8, 0xc4bfb3, K.PAINT, false); S.cyl(0, 0, 0.69, 0.70, 0.27, 0.27, 8, 0x6f98a4, K.GLOSS); } }
     else if (q < 0.26) { const s = place(0.3, 0.9); if (s) { S.at(...spot(l, ...s), l.a); S.box(0, 0, -0.24, 0.02, 1.0, 0.02, IRON, K.PAINT, 'tb'); S.box(0, 0.98, 0, 0.02, 0.02, 0.5, IRON); flagOn(0.03, 0.96, l.seed); } }
-    else if (q < 0.31) { const s = place(0.6, 0.3); if (s) { S.at(...spot(l, ...s), l.a + rnd() * 6); bike([0x9c3a34, 0x2f5f86, 0x3a4d42, 0xc9b23f][l.seed % 4]); } }
+    else if (q < 0.31) { const s = place(0.85, 0.3); if (s) { S.at(...spot(l, ...s), l.a + rnd() * 6); bike([0x9c3a34, 0x2f5f86, 0x3a4d42, 0xc9b23f][l.seed % 4]); } }
     else if (q < 0.35 && line !== 'iron') { const s = place(0.2, 1); if (s) { S.at(...spot(l, ...s), l.a + 1.57); S.box(0, 0, 0, 0.02, 0.35, 0.02, 0x8a8f90); S.box(0, 0.3, 0, 0.02, 0.36, 0.54, [0x2f6f9c, 0xf0ede4, 0x3f7a4c, 0xb0483c][l.seed % 4], K.PAINT, ''); S.box(0.012, 0.40, 0, 0.01, 0.05, 0.40, 0xf4f1ea); S.box(0.012, 0.50, 0, 0.01, 0.07, 0.44, 0xf4f1ea); } }
     // Winter has its own.
     if (rnd() < 0.10) { const s = place(0.5, 0.6); if (s) { S.at(...spot(l, ...s), l.a + (rnd() - 0.5) * 0.9); snowman(rnd()); } }
