@@ -3,7 +3,6 @@ import type { Page } from './index';
 /** Second list of Lincoln Park south of Fullerton: large buildings that stood there by rule alone. `CAMERA`: seen by a street camera in October 2022. */
 type Listed = [x: number, z: number, what: string, o: Partial<Page>];
 const CAMERA: Listed[] = [
-  [111.5, 671.2, '1800 N Halsted at Willow: tan brick with bands of stone over a black shop front', { kind: 'store', floors: 3, high: 13.4, flat: true, wall: 0xb09273, side: 0xb09273, trim: 'limestone', frame: 'black', win: 'tall', top: 'metal', metal: 'brown', edge: 'frieze', bay: 'none', made: true }],
   [111, 430, '1900 N Halsted at Wisconsin: two floors, pale stone below, brick above, a half round on the parapet', { kind: 'store', floors: 2, high: 9.6, flat: true, wall: 0x9c7b62, side: 0x9c7b62, trim: 'limestone', frame: 'brown', win: 'triple', top: 'coping', edge: 'none', made: true }],
   [99.4, 246.8, '1960 N Halsted: three floors of red brick over a blue shop, a terrace in the top floor', { kind: 'store', floors: 3, high: 11.4, flat: true, wall: 0x97543f, side: 0x8f5a48, trim: 'red', frame: 'black', win: 'wide', top: 'coping', edge: 'none', made: true }],
   [94.2, 97.4, '2030 N Halsted, 2003: long shop front of pale stone with black awnings, brown brick and a deep terrace over it', { kind: 'store', floors: 3, high: 11.9, flat: true, wall: 0x6f5448, side: 0x6f5448, trim: 'cream', frame: 'black', win: 'wide', top: 'coping', edge: 'none', made: true }],
@@ -179,7 +178,6 @@ const SHOPS: Listed[] = [
   [965.9, 253.2, '1960 N Lincoln, 1888: a grey stone front, arches over the first floor; county and city records, no photo', { kind: 'greystone', floors: 3, base: 1.3, flat: true, wall: 0xb5afa2, side: 0xa28c74, trim: 'limestone', frame: 'black', win: 'tall', head: 'round', top: 'metal', metal: 'black', edge: 'corbel', marks: ['garden', 'rough'], bay: 'none', porch: 'none' }],
   [954.9, 167.2, '356 W Armitage at Lincoln, 1978: a bank of one floor, tan brick with deep bronze panes; county and city records, no photo', { kind: 'store', flat: true, round: true, wall: 0xa98c6c, side: 0xa98c6c, trim: 'brown', frame: 'bronze', win: 'wide', head: 'none', top: 'coping', edge: 'band', marks: [], sells: 'bank' }],
   [1019.6, 201.6, '333-337 W Armitage, 1891: a cleaner under two flats, orange brick, a black cornice; county and city records, no photo', { kind: 'store', floors: 3, flat: true, wall: 0xa8623f, side: 0xa58468, trim: 'limestone', frame: 'black', win: 'pair', head: 'arch', top: 'metal', metal: 'black', edge: 'corbel', marks: ['belt'], bay: 'none', sells: 'cleaner' }],
-  [1172.5, 36.5, 'Lincoln Park Cultural Center, 2045 N Lincoln Park West: a low hall of red brick, a row of round-topped windows between stone piers; county and city records, no photo', { kind: 'civic', is: 'other', floors: 1, flat: true, round: true, wall: 0x96503e, side: 0x96503e, trim: 'limestone', frame: 'green', win: 'wide', top: 'stone', edge: 'frieze', marks: ['quoins', 'belt'] }],
 ];
 
 export const plain: Page[] = [

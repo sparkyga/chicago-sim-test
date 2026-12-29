@@ -4,16 +4,8 @@ import { front, mute, type W as Win } from './goldcoast-kit';
 import { B, CUT, G, awning, iron, pave, says, shop, shrubs } from './lincolneast-kit';
 
 /** The west side of North Halsted Street from Webster to the theatre and the corner of Lincoln, Belden and Orchard, after pictures of a street camera from October 2022. */
-const DARK = 0x24272a, LIME = 0xddd2bc, BLACK = 0x232527, o0: Win = { head: 0.3, trim: LIME, frame: DARK, rows: [0.5] };
+const DARK = 0x24272a, LIME = 0xddd2bc, BLACK = 0x232527;
 
-/** 1800 at Willow: tan brick with bands of stone over a black shop front with tall panes, a cornice with a small pointed top. */
-export function n1800(k: Kit) {
-  const c = 0xb08a62, f = front(k, [[97.52, 675.93], [125.53, 675.66], [125.45, 666.48]], 13.4, [[4.2, c, B], [13.4, c, B]]), [s, e] = f.panels, L = e.l;
-  for (const y of [5.4, 9.2]) { e.wins(0.7, L - 0.7, 3, y, 1.05, 2.1, o0); s.wins(1.2, s.l - 5, 7, y, 0.95, 1.9, o0); s.win(s.l - 2.4, y, 1.05, 2.1, o0); f.course(y - 0.22, y, 0.05, LIME); f.course(y + 2.1, y + 2.4, 0.04, LIME); }
-  for (const u of [1.9, 4.6, 7.3]) e.box(u, 8.3, 0.9, 0.35, 0.05, 0x94613f, B);
-  shop(f, 0.15, L - 0.15, 4.1, { i: 1, n: 4, doors: [2], frame: BLACK, sign: 0.7, foot: 0.45, in: 'cafe' }); shop(f, s.l - 5.6, s.l - 0.15, 4.1, { i: 0, n: 2, frame: BLACK, sign: 0.7, in: 'cafe' }); says(e, L / 2, 3.72, 3.4, 0.42, 'WILLOW ROOM', BLACK, '#e4d6b0', 0.2);
-  s.wins(2, s.l - 7, 4, 1.2, 1.0, 1.6, o0); s.door(s.l - 7.2, 0.1, 1.1, 2.4, 0x2f3134, { head: 0.3, trim: LIME }); f.cornice(12.3, 1.1, 0.55, 0x8d7355, 0.6); e.gable(L / 2 - 1.9, L / 2 + 1.9, 13.4, 14.3, 0x8d7355, CUT, { back: 0.5, trim: 0x8d7355 }); f.done();
-}
 /** 1900 at Wisconsin: two floors, pale stone below, brick above, a half round with an ornament in the middle of the parapet. */
 export function n1900(k: Kit) {
   const c = 0x9c7b62, st = 0xc4bba9, f = front(k, [[103.07, 434.33], [119.68, 434.01], [119.59, 425.94]], 9.6, [[4.6, st, CUT], [9.6, c, B]]), [s, e] = f.panels, L = e.l, wide: Win = { cols: 3, rows: [0.6], frame: 0x3a3430, sill: true, trim: st };

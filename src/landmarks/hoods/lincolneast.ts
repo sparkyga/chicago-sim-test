@@ -80,7 +80,7 @@ export function lincolneast(g: Game) {
   // Halsted Street, the west side from Webster to the theatre's car park, and the corner of Lincoln, Belden and Orchard.
   clearWall(g, 120.5, -419.6, 120, -435, 2.4); clearWall(g, 341.2, -362.6, 322.5, -380.3, 2.2, { trees: false });
   quarter(g, 'le-halstedw', 112, 300, [
-    ['le-hw1800', 126, 671, 230, Ws.n1800], ['le-hw1900', 119, 430, 230, Ws.n1900], ['le-hw1960', 114, 247, 230, Ws.n1960], ['le-hw2030', 107, 94, 230, Ws.n2030], ['le-hw2132', 105, -113, 230, Ws.n2132], ['le-hw1700', 127, 792, 260, Ws.n1700], ['le-hw1624', 130, 907, 260, Ws.garage1624],
+    ['le-hw1900', 119, 430, 230, Ws.n1900], ['le-hw1960', 114, 247, 230, Ws.n1960], ['le-hw2030', 107, 94, 230, Ws.n2030], ['le-hw2132', 105, -113, 230, Ws.n2132], ['le-hw1700', 127, 792, 260, Ws.n1700], ['le-hw1624', 130, 907, 260, Ws.garage1624],
   ]);
   clear(g, 1102.5, -537.8, 3.2); group(g, 'le-porch2340', 1100, -538, 200, porch2340); clearWall(g, 1028.2, 173.8, 1046, 173.2, 3.4); group(g, 'le-parkwest', 1037, 172, 230, parkWest);
   quarter(g, 'le-beldenorchard', 325, -400, [['le-b656', 320, -430, 260, Ws.belden656], ['le-l2270', 325, -368, 260, Ws.lincoln2270], ['le-b754', 119, -428, 150, Ws.rails]]);
