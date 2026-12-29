@@ -24,7 +24,7 @@ export const late: Page[] = [
   // Fullerton Avenue and Diversey Parkway.
   { at: [-625.3, -618.9], what: '1136 W Fullerton, 2006: 4 flats, the lowest half in the ground; of one build with 1134', ...later, floors: 3, base: 1.3, wall: 0x7c4a3c, win: 'wide', top: 'stone', bay: 'square', marks: ['belt', 'garden'], roof: 0xc3c0b8 },
   { at: [-615.8, -619.2], what: '1134 W Fullerton, 2006: 4 flats, the lowest half in the ground; of one build with 1136', ...later, floors: 3, base: 1.3, wall: 0x7c4a3c, win: 'wide', top: 'stone', bay: 'square', marks: ['belt', 'garden'], roof: 0xc3c0b8 },
-  { at: [29.9, -1381.3], what: '801 to 817 W Diversey: a low store with a parking lot beside it, no licence of today', ...store, floors: 1, high: 5.1, wall: 0xb7a27e, side: 0xb7a27e, win: 'wide', head: 'none', top: 'coping', edge: 'none', marks: [], shop: true, roof: 0xdcdad3 },
+  { at: [29.9, -1381.3], what: '801 to 817 W Diversey: a low store with a parking lot beside it, no licence of today', ...store, wall: 0xb7a27e, side: 0xb7a27e, win: 'wide', head: 'none', top: 'coping', edge: 'none', marks: [], shop: true, roof: 0xdcdad3 },
   { at: [-175.8, -1388.5], what: '915 to 917 W Diversey, 1916: 6 flats', kind: 'brick', floors: 3, base: 0.9, flat: true, wall: 0x9c7b58, trim: 'limestone', frame: 'cream', win: 'triple', head: 'brick', top: 'step', edge: 'band', set: 3, marks: ['belt', 'garden'], bay: 'square', porch: 'hood', roof: 0xdcdad3 },
   // Wrightwood Avenue.
   { at: [-541.0, -1017.2], what: '1106 W Wrightwood, 2021: a house of four floors with its garage', ...today, floors: 4, base: 0.3, type: 'piers', wall: 0x4f4b48, trim: 'limestone', roof: 0xc3c0b8 },
@@ -70,9 +70,8 @@ export const late: Page[] = [
   { at: [-411.0, -163.8], what: '1037 W Webster, 2023: 3 flats', ...today, floors: 3, base: 1, type: 'boxes', wall: 0x5a5654, box: 0xb48f63, roof: 0xc3c0b8 },
   { at: [-559.2, -163.3], what: '1119 to 1121 W Webster, 1925: flats over a restaurant and a shop', ...store, floors: 3, wall: 0x9a7a5c, win: 'triple', head: 'brick', top: 'step', edge: 'band', set: 3, sells: 'restaurant', roof: 0xdcdad3 },
   { at: [-537.7, 235.6], what: '1125 W Armitage: one of a row of works, now a studio for sport upstairs and a school for small children', ...store, floors: 2, wall: 0x9d6b52, win: 'steel', head: 'brick', top: 'coping', edge: 'band', sells: 'gym', roof: 0xdcdad3 },
-  { at: [-240.1, 719.3], what: '1777 to 1781 N Clybourn, 1891 and 1895: flats over a burrito shop and offices', ...store, floors: 3, wall: 0x8a5241, metal: 'green', win: 'tall', head: 'arch', sells: 'taqueria', roof: 0xc3c0b8 },
+  { at: [-240.1, 719.3], what: '1777 to 1781 N Clybourn, 1891 and 1895: flats over a burrito shop and offices', ...store, wall: 0x8a5241, metal: 'green', win: 'tall', head: 'arch', sells: 'taqueria', roof: 0xc3c0b8 },
   { at: [-40.7, 898.8], what: '1639 N Clybourn, 1998: flats over a shop', ...later, base: 0.1, floors: 3, wall: 0x9f8260, win: 'pair', top: 'step', shop: true, roof: 0xdcdad3 },
   { at: [-47.9, 896.0], what: '1641 N Clybourn: flats over a shop', ...store, floors: 3, wall: 0x7d4a3c, metal: 'brown' },
   { at: [-558.7, 738.0], what: '1738 N Kingsbury: an office and store of two floors with a yard on both sides', kind: 'industrial', floors: 2, base: 0.1, flat: true, round: true, wall: 0xa89f90, side: 0xa89f90, trim: 'grey', frame: 'black', win: 'wide', head: 'none', top: 'coping', edge: 'none', marks: [], roof: 0xdcdad3 },
-  { at: [-20, 1097], what: '1561 N Fremont and 1530 N Dayton: a dealer of cars under and beside decks of cars, drawn whole', kind: 'deck', wall: 0xd2cec4, round: true, flat: true, made: true, roof: 0xdcdad3 },
 ];

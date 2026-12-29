@@ -159,14 +159,15 @@ export function l863(k: Kit) {
 }
 export function l869(k: Kit) {
   // Orange brown brick, 1891: a black metal bay upstairs, a wide window below it, a black door, a cornice striped in black and white.
-  const br = brick(0x9e6542), f = front(k, [[-121.97, -893.52], [-128.67, -893.42]], 8.4, [[1.2, 0x9c5a40, B], [8.4, br, B]]), q = f.panels[0], t = { frame: INK, trim: 0xc2a582 }; q.win(2.3, 1.4, 2.4, 2.2, { ...t, cols: 3, rows: [0.7], head: 0.24, on: true }).door(5.4, 0.9, 1.15, 2.6, INK, { head: 0.24, trim: 0xc2a582 }).win(5.4, 4.9, 0.95, 2.0, { ...t, head: 0.24 }).stoop(5.4, 1.5, 0.9, { color: INK });
+  const br = brick(0x9e6542), f = front(k, [[-121.97, -893.52], [-128.67, -893.42]], 8.4, [[1.2, 0x9c5a40, B], [8.4, br, B]]), q = f.panels[0], t = { frame: INK, trim: 0xc2a582 }; q.win(2.3, 1.4, 2.4, 2.2, { ...t, cols: 3, rows: [0.7], head: 0.24, on: true }).door(5.4, 0.9, 1.15, 2.6, INK, { head: 0.24, trim: 0xc2a582 }).win(5.4, 4.9, 0.95, 2.0, { ...t, head: 0.24 }).stoop(5.4, 1.5, 0.9, { run: 0.9, color: INK });
   q.oriel(0.7, 4.0, 4.5, 7.3, 0.75, 0x2f3032, 0, (w, i) => w.win(w.l / 2, 4.9, w.l * 0.72, 1.95, { frame: 0xcfcabd, cols: i === 1 ? 2 : 1, sill: false }), { foot: 0.6, slant: 0.6, capColor: 0x2a2b2d }); f.course(1.15, 1.3, 0.06, 0xc2a582).cornice(7.5, 0.9, 0.4, INK, 0.36); for (let i = 0; i < 12; i++) q.box(0.35 + i * 0.55, 7.75, 0.16, 0.42, 0.36, 0xd9d6cc, 0); f.done();
 }
 
 /** Iron fences along both sidewalks, open before every door. */
 export function lillFence(k: Kit) {
+  // Without leaves: the stairs begin right behind the fence.
   const at = (z: number, ...xs: number[]) => xs.map((x): XZ => [x, z]);
-  ironFence(k, [[45, -918.6], [1.6, -918.4]], { h: 1.2, gap: 1.6, gates: at(-918.5, 44.2, 32.9, 23.6, 8.2) }); ironFence(k, [[-0.2, -918.4], [-37, -917.4]], { h: 1.2, gap: 1.6, gates: at(-918, -1.7, -8.8, -15.3, -23.8, -31.4) }); ironFence(k, [[-45.4, -916.9], [-60, -916.4]], { h: 1.2, gap: 1.7, gates: at(-916.6, -50.8, -54.1) });
-  ironFence(k, [[-122, -914.6], [-167.8, -914.1]], { h: 1.1, gap: 1.7, gates: at(-914.4, -127.9, -131.5, -142.5, -148.5, -163.5) });
-  ironFence(k, [[43.8, -897.7], [16.6, -897.3]], { h: 1.2, gap: 1.6, gates: at(-897.5, 38.4, 26.8, 22.6) }); ironFence(k, [[-7.8, -896.7], [-51.8, -896]], { h: 1.2, gap: 1.6, gates: at(-896.3, -13.1, -17, -33.2, -40, -48) }); ironFence(k, [[-52.4, -895.9], [-58.6, -895.8]], { h: 0.95, gap: 1.8, gates: at(-895.9, -57.3) }); ironFence(k, [[-90.4, -895.4], [-97.6, -895.4]], { h: 1.2, gap: 1.6, gates: at(-895.4, -92.2) });
+  ironFence(k, [[45, -918.6], [1.6, -918.4]], { h: 1.2, gap: 1.6, gates: at(-918.5, 44.2, 32.9, 23.6, 8.2), leaves: false }); ironFence(k, [[-0.2, -918.4], [-37, -917.4]], { h: 1.2, gap: 1.6, gates: at(-918, -1.7, -8.8, -15.3, -23.8, -31.4), leaves: false }); ironFence(k, [[-45.4, -916.9], [-60, -916.4]], { h: 1.2, gap: 1.7, gates: at(-916.6, -50.8, -54.1), leaves: false });
+  ironFence(k, [[-122, -914.6], [-167.8, -914.1]], { h: 1.1, gap: 1.7, gates: at(-914.4, -127.9, -131.5, -142.5, -148.5, -163.5), leaves: false });
+  ironFence(k, [[43.8, -897.7], [16.6, -897.3]], { h: 1.2, gap: 1.6, gates: at(-897.5, 38.4, 26.8, 22.6), leaves: false }); ironFence(k, [[-7.8, -896.7], [-51.8, -896]], { h: 1.2, gap: 1.6, gates: at(-896.3, -13.1, -17, -33.2, -40, -48), leaves: false }); ironFence(k, [[-52.4, -895.9], [-58.6, -895.8]], { h: 0.95, gap: 1.8, gates: at(-895.9, -57.3), leaves: false }); ironFence(k, [[-90.4, -895.4], [-97.6, -895.4]], { h: 1.2, gap: 1.6, gates: at(-895.4, -92.2), leaves: false });
 }

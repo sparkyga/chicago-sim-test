@@ -60,8 +60,8 @@ export function jonquil(k: Kit) {
   for (const [x, z] of [[-405, -957.5], [-412.6, -960.5], [-413.5, -969]]) { const t = k.at(x, z), T = t.draw, h = t.under(0, 0); T.cyl(0, 0, h, h + 0.72, 0.2, 0.14, 8, 0xb9b2a2, CUT); T.box(0, h + 0.76, 0, 0.95, 0.09, 0.95, 0xc9c2b2, CUT); t.board(0.6, 0.6, (c, w) => { for (let i = 0; i < 64; i++) box(c, ((i % 8) * w) / 8, (Math.floor(i / 8) * w) / 8, w / 8 + 1, w / 8 + 1, (i + Math.floor(i / 8)) % 2 ? '#3a3833' : '#e6e0d0'); }, 0, h + 0.815, 0, { lean: Math.PI / 2, key: 'chess', px: 64 }); t.post(0, 0, 0.45, h, h + 0.8); for (let i = 0; i < 4; i++) { const a = (i * Math.PI) / 2; T.cyl(Math.cos(a) * 0.95, Math.sin(a) * 0.95, h, h + 0.44, 0.19, 0.21, 8, 0xb9b2a2, CUT); } }
 }
 
-/** The fence of Trebes Park on Webster and Racine, with ways in at both ends and in the middle. */
-export function trebesFence(k: Kit) { k.cast = 0; P.ironFence(k, [[-622, -198.4], [-684.6, -197.6], [-685.6, -262]], { h: 1.2, gap: 3, gates: [[-641, -198.1], [-684.6, -197.7], [-685.2, -240]] }); }
+/** The fence of Trebes Park on Webster and Racine, inside the sidewalks, with ways in at both ends and in the middle. The dugout stands in its line. */
+export function trebesFence(k: Kit) { k.cast = 0; P.ironFence(k, [[-683, -241.6], [-682.6, -200.4], [-680.4, -198.1], [-622, -198.9]], { h: 1.2, gap: 3, gates: [[-641, -198.6], [-681.5, -199.2], [-682.9, -238]] }); P.ironFence(k, [[-683.1, -251.8], [-683.2, -262]], { h: 1.2, gap: 3, gates: [] }); }
 export function trebesPlay(k: Kit) { P.playground(k.at(-662.5, -276, 0), { size: 2, seed: 3, ground: false }); }
 
 /** Wiggly Field: asphalt and concrete for dogs, old elms in low boxes of timber, tables, water at the height of a dog. */
