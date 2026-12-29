@@ -21,7 +21,7 @@ Street camera of October 2022: 3640, 3256, 3171 and 3312 N Halsted, 3425 N Halst
 
 ## Checks
 
-On the branch with the common branch of 07:30 merged in: `book` 8/8, `data` 17/17, tsc. `houses`, `fronts`, `papers`, `free` and the browser suite `neighbors` were still running when this was written.
+With the common branch of 07:30 merged in: `book` 8/8, `fronts` 9/9, `papers` 33/33, `free` 12/12 (seed 508232), `data` 17/17, browser `neighbors` 37/37, tsc. `houses` had not finished after twelve minutes at 07:44; an earlier run on this branch, before the last corrections and the merge, ended without a failure.
 
 Seven views, before and after: 1,449 1,449; 970 967; 1,463 1,462; 1,178 1,175; 1,250 1,250; 1,514 1,512 k triangles, draw calls one more or less. The seventh was not measured to the end.
 
@@ -42,6 +42,11 @@ All 457 houses and 946 views along the streets were looked at by helpers on smal
 - Smaller buildings than those on the list of 700 have no page.
 - 3262 N Clark stands as a new house; the camera of 2022 still saw one with a green copper bay, and the picture of 2025 does not settle which of the two is there.
 - Names of shops repeat on Belmont ("Noodle Counter" five times); every trade has only two or three.
+
+## Left
+
+- The walk along the sidewalks, and the smaller houses below the first 700.
+- What the helpers saw and nobody mended: awnings that reach past their shop on Belmont (-232,-2223; -533,-2225; -665,-2213), porch roofs over windows (-567,-2604; -596,-2705), an upstairs door without a rail at 1325 W School, banners over windows of Greeley school (-48,-3627), a low blank wall at 3524 N Clark on Eddy.
 
 ## For LOG.md
 
