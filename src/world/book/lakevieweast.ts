@@ -1,6 +1,7 @@
 import type { Page } from './index';
 import { large } from './lakevieweast-large';
 import { avenues } from './lakevieweast-main';
+import { north } from './lakevieweast-north';
 
 /** Lake View between Southport Avenue and Broadway: schools, churches, landmarks and the main streets. Three lists, because one of a thousand entries is too much for the type checker. */
 const streets: Page[] = [
@@ -1183,4 +1184,4 @@ const shops: Page[] = [
   { at: [-1110.3, -1458.7], what: '2819 N Southport: pizza on the ground floor, licences of December 2026', sells: 'pizza' },
   { at: [-1115, -1979.1], what: '3059 N Southport: dry cleaning on the ground floor, licences of December 2026', sells: 'cleaner', roof: 0xdcdad3 },
 ];
-export const lakevieweast: Page[] = [...streets, ...east, ...west, ...large, ...avenues, ...shops];
+export const lakevieweast: Page[] = [...streets, ...east, ...west, ...large, ...avenues, ...north, ...shops];
