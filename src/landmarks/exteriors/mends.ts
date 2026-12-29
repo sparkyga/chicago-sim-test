@@ -75,14 +75,13 @@ const AWAY: [number, number, number, number, 'trees' | 'cars' | 'fences'][] = [
   [1837, 2125.4, 8.5, 2.2, 'fences'], // iron before the shop windows on Rush and Oak
   [523.6, 2176, 1.8, 1.8, 'fences'], // across the door of 1001 N Crosby
   [1030.5, 729.5, 0.8, 0.8, 'trees'], // a trunk in the fence of the school yard on North Park
-  [883.25, 650.75, 0.8, 0.8, 'trees'], // one that fills the narrow walk on Menomonee, its pit beside it
   [141.5, 1448.5, 0.8, 0.8, 'trees'], // one against the wall of a shop on Halsted
 ];
 /** Pieces of lawn that ought to be paving. */
 const PAVE: XZ[][] = [
   [[168.2, 1781.5], [170, 1781.5], [170, 1789.5], [168.2, 1789.5]], // around the bus shelter on Halsted, which takes the whole walk
   [[1414.6, 1097.5], [1421.5, 1097.5], [1421.5, 1104.2], [1414.6, 1104.2]], // a strip of grass between two slabs on LaSalle
-  [[1785, 1963.5], [1788, 1963.5], [1788, 1970], [1785, 1970]], [[2030, 1572], [2042, 1572], [2042, 1576.5], [2030, 1576.5]], [[1868, 1682.4], [1900, 1682.4], [1900, 1684.3], [1868, 1684.3]], // slivers of lawn at corners of Rush, Goethe and Astor
+  [[1785, 1963.5], [1788, 1963.5], [1788, 1970], [1785, 1970]], [[1868, 1682.4], [1900, 1682.4], [1900, 1684.3], [1868, 1684.3]], // slivers of lawn at the corner of Rush and along Goethe
 ];
 
 export function mends(g: Game) {
