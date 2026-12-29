@@ -15,16 +15,23 @@ const B = M.BRICK, CUT = M.CONCRETE, G = M.GLOSS, GLASS = 0x2b343b, BRICK = 0xc0
 const SITE: [number, number, number, number] = [-2532, -2352, -1352, -978];
 interface Part { R: XZ[]; ring: Float32Array; y0: number; y1: number; g: number; /** Somebody lives there. Of the blocks of 1938 only the one at Hoyne and Diversey has been renewed; the others have stood empty for years. */ home: boolean }
 
-/** All of the estate whose middle lies between z0 and z1. */
-export const lathrop = (z0: number, z1: number) => (k: Kit) => {
+/** North of Diversey, made new from 2017 on: a point inside each block. Along Clybourn Avenue four storeys at the street and one between the courts, along Leavitt Street three and four. */
+const NORTH: Record<'east' | 'west' | 'leavitt', XZ[]> = {
+  east: [[-2440.3, -1442.5], [-2503.1, -1460.1], [-2507.7, -1507.2], [-2451.4, -1393.3], [-2482.2, -1391.5]], west: [[-2576.3, -1531.3], [-2581.2, -1578.3], [-2649.9, -1601.9], [-2654.4, -1649.0], [-2703.4, -1697.1]],
+  leavitt: [[-2604.9, -1404.4], [-2542.9, -1421.6], [-2687.2, -1471.5], [-2673, -1534.9]],
+};
+export const lathropNorth = (row: keyof typeof NORTH) => lathrop(-1720, -1370, NORTH[row]);
+/** All of the estate whose middle lies between z0 and z1, or the blocks that stand over the points `at`. */
+export const lathrop = (z0: number, z1: number, at?: XZ[]) => (k: Kit) => {
   const W = k.g.world, parts: Part[] = [], seen = new Set<unknown>();
-  for (let x = SITE[0]; x <= SITE[1]; x += 30) for (let z = z0 - 40; z <= z1 + 40; z += 30) {
+  const from = at ? at.flatMap(([x, z]) => [-40, 0, 40].flatMap((e) => [-40, 0, 40].map((f): XZ => [x + e, z + f]))) : []; if (!at) for (let x = SITE[0]; x <= SITE[1]; x += 30) for (let z = z0 - 40; z <= z1 + 40; z += 30) from.push([x, z]);
+  for (const [x, z] of from) {
     k.look(x, z); const c = W.chunkAt(x, z); if (!c || seen.has(c)) continue; seen.add(c);
     for (const p of c.solids.prisms) {
-      const cx = (p.minX + p.maxX) / 2, cz = (p.minZ + p.maxZ) / 2; if (cx < SITE[0] || cx > SITE[1] || cz < z0 || cz >= z1 || cz < SITE[2] || cz > SITE[3] || p.style > 13 || p.style < 0 || p.maxX - p.minX < 5) continue;
+      const cx = (p.minX + p.maxX) / 2, cz = (p.minZ + p.maxZ) / 2; if (at ? !at.some(([x, z]) => inRing(p.rings[0], x, z)) : cx < SITE[0] || cx > SITE[1] || cz < z0 || cz >= z1 || cz < SITE[2] || cz > SITE[3]) continue; if (p.style > 13 || p.style < 0 || p.maxX - p.minX < 5) continue;
       const g = k.ground(p.minX - 1.5, cz), r = p.rings[0]; if (p.z1 - g > 20 || p.z1 - g < 4) continue;
       let R: XZ[] = Array.from({ length: r.length / 2 }, (_, i): XZ => [r[i * 2], r[i * 2 + 1]]); if (R.reduce((s, a, i) => { const b = R[(i + 1) % R.length]; return s + a[0] * b[1] - b[0] * a[1]; }, 0) > 0) R = R.reverse(); // the way `Kit.wall` wants it
-      parts.push({ R, ring: r, y0: Math.max(p.z0, g - 0.8), y1: p.z1, g, home: cx > -2395 && cz < -1285 });
+      parts.push({ R, ring: r, y0: Math.max(p.z0, g - 0.8), y1: p.z1, g, home: !!at || (cx > -2395 && cz < -1285) });
     }
   }
   for (const [n, q] of parts.entries()) {
