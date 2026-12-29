@@ -139,9 +139,12 @@ export function buildGround(p: Pack, size: number, D: DeckGrid | null = null, le
   /** How high the bridge surface lies above its slab at a point near height y: 0 for its roadway, a curb for its sidewalks, -1 where there is none. */
   let hit = -1;
   const rise = (x: number, z: number, y: number) => { hit = -1; D?.each(x, z, (h, _t, c) => { if (Math.abs(h - y) < 0.45 && (hit < 0 || RAISE[c] < hit)) hit = RAISE[c]; }); return hit; };
+  // Beside a sidewalk the edge of a wall reaches up to it, so that no slit is left.
+  const high = new Set<number>(), key = (i: number) => gxy[i * 2] * 65536 + gxy[i * 2 + 1];
+  if (gk.includes(C.WALL)) for (let i = 0; i < nv; i++) if (RAISE[gk[i]] > 0) high.add(key(i));
   const steps: number[] = [];
   for (let s = 0; s < sk.length / 6; s++) {
-    if (sk[s * 6 + 4] === C.WALL && !isWater(sk[s * 6 + 5])) continue; // the same height as the road, so no curb
+    if (sk[s * 6 + 4] === C.WALL && !isWater(sk[s * 6 + 5]) && ![0, 2].some((e) => high.has(sk[s * 6 + e] * 65536 + sk[s * 6 + e + 1]))) continue; // the same height as the road, so no curb, but where it reaches up to a sidewalk
     if (D && !isWater(sk[s * 6 + 5])) { const x = (sk[s * 6] + sk[s * 6 + 2]) * q / 2, z = (sk[s * 6 + 1] + sk[s * 6 + 3]) * q / 2, y = H.at(x, z) + RAISE[sk[s * 6 + 4]]; if ([[0, 0], [0.7, 0], [-0.7, 0], [0, 0.7], [0, -0.7]].some(([a, b]) => rise(x + a, z + b, y) === 0)) continue; }
     steps.push(s);
   }
@@ -157,9 +160,6 @@ export function buildGround(p: Pack, size: number, D: DeckGrid | null = null, le
   const V = nv + (ns + caps + nq) * 4 + kerbs * 4 + nd * 2 + (dkb + de + par * 2) * 4;
   const pos = new Float32Array(V * 3), nrm = new Int8Array(V * 4), cls = new Uint8Array(V);
   const idx = new Uint32Array(gi.length + (ns + caps + nq + kerbs) * 6 + (nd ? di.length * 2 : 0) + (dkb + de + par * 2) * 6);
-  // Beside a sidewalk the edge of a wall reaches up to it, so that no slit is left.
-  const high = new Set<number>(), key = (i: number) => gxy[i * 2] * 65536 + gxy[i * 2 + 1];
-  if (gk.includes(C.WALL)) for (let i = 0; i < nv; i++) if (RAISE[gk[i]] > 0) high.add(key(i));
   for (let i = 0; i < nv; i++) {
     const x = gxy[i * 2] * q, z = gxy[i * 2 + 1] * q;
     pos[i * 3] = x;
@@ -189,7 +189,7 @@ export function buildGround(p: Pack, size: number, D: DeckGrid | null = null, le
     const cap = s >= ns, o = (cap ? s - ns : steps[s]) * 6, S = cap ? ends : sk, k0 = cap ? 1 : q;
     const ax = S[o] * k0, az = S[o + 1] * k0, bx = S[o + 2] * k0, bz = S[o + 3] * k0;
     const hi = S[o + 4], lo = S[o + 5];
-    const up = (x: number, z: number) => { const h = H.at(x, z) + RAISE[hi]; return level ? level(x, z, hi, h) : h - dip(x, z); }, ya = up(ax, az), yb = up(bx, bz);
+    const up = (x: number, z: number, e: number) => { const h = H.at(x, z) + (hi === C.WALL && !cap && high.has(S[o + e] * 65536 + S[o + e + 1]) ? CURB_H : RAISE[hi]); return level ? level(x, z, hi, h) : h - dip(x, z); }, ya = up(ax, az, 0), yb = up(bx, bz, 2); // the edge of a wall that was raised beside a sidewalk has its face, too
     const dx = bx - ax, dz = bz - az, l = Math.hypot(dx, dz) || 1;
     const nx = -dz / l, nz = dx / l; // towards the lower side
     if (isWater(lo)) {
