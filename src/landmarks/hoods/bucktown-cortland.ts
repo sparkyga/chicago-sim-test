@@ -1,3 +1,4 @@
+import { glass as panes } from './bucktown-kit';
 import { M } from '../../game/art';
 import type { Shape } from '../../world/build/shape';
 import { box, warm, write, type Kit, type Place } from '../exteriors/kit';
@@ -114,7 +115,7 @@ export function lofts(k: Kit) {
     // Loggia, two bays, loggia, two bays, loggia.
     const bays = 'oggogogo'.split(''), w = W / 11, wide = bays.map((c) => (c === 'o' ? w : (w * 7) / 4)); let u = W / 2;
     bays.forEach((c, j) => { const v = wide[j], z = u - v / 2; u -= v; for (let f = 0; f < 4; f++) { const y = 4.7 + f * 3.05; if (c === 'g') { glass(z + v / 4, y, v / 4 - 0.12, 2.5, j * 9 + f); glass(z - v / 4, y, v / 4 - 0.12, 2.5, j * 9 + f + 4); } else { S.quad([0.07, y - 0.1, z + v / 2 - 0.1], [0.07, y - 0.1, z - v / 2 + 0.1], [0.07, y + 2.6, z - v / 2 + 0.1], [0.07, y + 2.6, z + v / 2 - 0.1], 0x241f1d); glass(z, y, v * 0.28, 2.3, j * 9 + f); S.box(0.35, y - 0.2, z, 0.7, 0.14, v - 0.1, 0x2b2725); S.quad([0.68, y - 0.1, z + v / 2 - 0.1], [0.68, y - 0.1, z - v / 2 + 0.1], [0.68, y + 0.95, z - v / 2 + 0.1], [0.68, y + 0.95, z + v / 2 - 0.1], 0x8b9093, M.CHAINLINK, true); } } S.box(0.1, 10.5, u, 0.14, 12.3, 0.22, 0x2b2725, 0, 'kb'); });
-    glaze(S, 0.07, 0.4, 3.7, -W / 2 + 0.4, W / 2 - 4, 9, 1, { glass: 0x4d5f68, bar: 0x2b2725, lit: 0.8, seed: 6, wide: 0.14 }); S.box(0.1, 1.5, W / 2 - 1.9, 0.12, 2.8, 1.8, 0x1f1b1a, 0, 'kb');
+    for (let j = 0; j < 9; j++) { const v = (W - 4.4) / 9; panes(S, -W / 2 + 0.4 + v * (j + 0.5), v - 0.4, 0.45, 3.2, 3, { x: 0.05, foot: 2.4, f: 0x2b2725, seed: j * 3 }); S.box(0.1, 2.1, -W / 2 + 0.4 + v * j, 0.2, 4.1, 0.34, 0x5f544c, 0, 'kb'); } S.box(0.1, 1.5, W / 2 - 1.9, 0.12, 2.8, 1.8, 0x1f1b1a, 0, 'kb');
   });
 }
 

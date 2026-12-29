@@ -118,7 +118,7 @@ export function angels(k: Kit) {
     }
   }
   // The back: three tall lights, a round window, a straight cornice.
-  p.frame(-68.9, 0, 0, Math.PI); level(D, -NAVE - 0.3, NAVE + 0.3, [-5.4, -2.7, 0, 2.7, 5.4]); for (const u of [-7.4, 7.4]) pier(D, u, 1.4); for (const u of [-3.6, 0, 3.6]) tracery(D, 0, 5.4, u, 2.2, 7.6, WHITE); D.box(0.2, 5.2, 0, 0.4, 0.26, 10.2, WHITE, 0, 'kt'); oculus(D, 0, 17.2, 0, 1.9, WHITE, { ring: 0.6 }); D.box(0.1, 0.6, 0, 0.24, 2.5, NAVE * 2, BASE, ST, 'kb'); run(D, 0, [[-16, 11.4], [16, 11.4]], 0.5, 0.36, WHITE); for (const u of [-13, -10.6, 10.6, 13]) lancet(D, 0, 3.3, u, 1, 2.6, { trim: DARK, ring: 0.16, d: 0.06, sill: WHITE }); p.frame();
+  p.frame(-68.9, 0, 0, Math.PI); level(D, -NAVE - 0.3, NAVE + 0.3, [-5.4, -2.7, 0, 2.7, 5.4]); for (const u of [-7.4, 7.4]) pier(D, u, 1.4); for (const u of [-3.6, 0, 3.6]) tracery(D, 0, 5.4, u, 2.2, 7.6, WHITE); D.box(0.2, 5.2, 0, 0.4, 0.26, 10.2, WHITE, 0, 'kt'); oculus(D, 0, 17.2, 0, 1.9, WHITE, { ring: 0.6 }); D.box(0.1, 0.6, 0, 0.24, 2.5, NAVE * 2, BASE, ST, 'kb'); run(D, 0, [[-SIDE[0].low, 11.4], [SIDE[1].low, 11.4]], 0.5, 0.36, WHITE); /* the aisles are not equally wide */ for (const u of [-13, -10.6, 10.6, 13]) lancet(D, 0, 3.3, u, 1, 2.6, { trim: DARK, ring: 0.16, d: 0.06, sill: WHITE }); p.frame();
 
   foot(p, -68.7, TX - LOW, -SIDE[1].low, SIDE[0].low, 0.2); foot(p, TR - HALF, TR + HALF, -SIDE[1].end, SIDE[0].end, 0.5);
 }
