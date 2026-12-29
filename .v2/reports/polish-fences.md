@@ -6,7 +6,7 @@ Sheet: `polish-fences.jpg`, twelve places, above before, below after.
 Fences and gates knew houses only from the raster of the map, half a metre to a cell. Gates between two houses knew no wall at all, back porches and sheds were unknown to every fence, and neighbors' fences missed each other by a hand or two.
 
 ## The rule now
-- `src/world/build/stops.ts` (new) knows houses, steps, porches front and back, trunks, poles, lamps, headstones, sheds and the way from a door to the next walk, to the centimetre.
+- `src/world/build/stops.ts` (new) knows houses, steps, porches front and back, trunks, poles, lamps, headstones, sheds, the way from a door to the next walk and the way out of a garage, to the centimetre.
 - `fit` in `yards.ts` cuts every fence there, those of `fences.bin` too. It keeps them off the public walk and out of passages under 1.9 m, and lets an end reach a wall, steps or the next fence within 0.7 m.
 - A front fence turns to the house at both ends, unless the neighbor's begins there.
 - `single` also trims fences that run together at a narrow angle, and ends that go on for a step behind a crossing.
@@ -25,6 +25,8 @@ Fences and gates knew houses only from the raster of the map, half a metre to a 
 | double yard | 299 (356 m) | 96 (94 m) |
 | floats map | 181 (367 m) | 85 (343 m) |
 | floats yard | 130 (500 m) | 94 (527 m) |
+| garage map | 364 (613 m) | 0 (0 m) |
+| garage yard | 312 (625 m) | 2 (3 m) |
 | porch map | 63 (26 m) | 0 |
 | porch yard | 17 (3 m) | 0 |
 | post map | 94 | 0 |
@@ -42,6 +44,8 @@ Fences and gates knew houses only from the raster of the map, half a metre to a 
 | walk yard | 327 (315 m) | 7 (5 m) |
 | wall map | 107 | 22 |
 | wall yard | 3476 | 18 |
+
+`garage` is a fence before a garage door, counted later than the rest: before is the state of the first hand-in.
 
 `map` is what comes from `fences.bin`, `yard` what `yards.ts` makes.
 

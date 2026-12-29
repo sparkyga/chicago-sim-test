@@ -10,7 +10,7 @@ import type { PlotGeo } from './plot';
 import type { Posts } from './props';
 import { withHouses } from './plan';
 import { buildSprigs, type SprigGeo } from './sprigs';
-import { fencesOf, madeIn } from './fences';
+import { fencesOf, madeIn, type Fence } from './fences';
 import { buildYards, greensOf } from './yards';
 
 /** What a chunk is asked for, one bit each: what stands and lies there; yards and small plants, which are only seen from close by; and the blanket of snow, only in winter. */
@@ -40,11 +40,11 @@ const greensFrom = (url: string) => (greens ??= loadPack(url).catch((e) => { con
 
 /** Fences and walls of the whole map, the same way. Without them the houses still have theirs. */
 let fences: Promise<Pack | null> | null = null;
-const fencesFrom = (url: string) => (fences ??= loadPack(url).catch((e) => { console.warn(e); fences = null; return null; }));
+export const fencesFrom = (url: string) => (fences ??= loadPack(url).catch((e) => { console.warn(e); fences = null; return null; }));
 
 /** Comes after everything else, because it stays out of its way. Adds what is solid in yards to `posts`. `doors`, `pads` and `feet`: the front doors, the porches before them and those at the back, see houseTrim.ts. */
-export async function grow(p: Pack, j: NearJob, H: HeightGrid, ground: GroundGeo, trees: Instances, posts: Posts, steps: number[], doors: number[], pads: number[], feet: number[], decks: Float32Array | null = null, walls: FacadeGeo | null = null): Promise<Grown> {
-  const want = j.want ?? WANT.ALL, size = j.size, plan = withHouses(p, size, pads), over: number[] = [], shops: number[] = [];
+export async function grow(p: Pack, j: NearJob, H: HeightGrid, ground: GroundGeo, trees: Instances, posts: Posts, steps: number[], doors: number[], pads: number[], feet: number[], decks: Float32Array | null = null, walls: FacadeGeo | null = null, plan: Uint8Array | null = withHouses(p, j.size, pads), mapped?: Fence[]): Promise<Grown> {
+  const want = j.want ?? WANT.ALL, size = j.size, over: number[] = [], shops: number[] = [];
   if (walls && !j.cover) for (let t = 0; t < walls.idx.length; t += 3) { // the triangle of a shop window that has its foot on the ground: see the wall flags in render/walls.ts
     const f = walls.inf[walls.idx[t] * 4 + 1]; if ((f & 27) !== 26 || f & 64) continue;
     const v = [0, 1, 2].map((k) => walls.idx[t + k]).filter((i) => walls.uv[i * 4 + 1] < 30); if (v.length !== 2) continue;
@@ -62,7 +62,7 @@ export async function grow(p: Pack, j: NearJob, H: HeightGrid, ground: GroundGeo
   if (!map) { if (want & WANT.SNOW) out.drift = buildDrift(p, size, H, ground, [], swept); return out; }
   const x0 = map.m.x0 + Number(u) * size, z0 = map.m.z0 + Number(v) * size, G = greensOf(map.a, size, x0, z0);
   // Places that only leave out platforms or parked cars do not mind a garden. Lawn laid over bare earth is common ground: no yards, no fences.
-  const free = (j.clear ?? []).filter((c: Clearing) => c.what & ~(20 | ROOFS)), laid = new Laid(ground, ground.laid, H), yards = buildYards(p, plan, size, laid, trees, posts, steps, doors, pads, feet, free, G, fencesOf(lines, size, x0, z0), madeIn(lines, size, x0, z0), x0, z0);
+  const free = (j.clear ?? []).filter((c: Clearing) => c.what & ~(20 | ROOFS)), laid = new Laid(ground, ground.laid, H), yards = buildYards(p, plan, size, laid, trees, posts, steps, doors, pads, feet, free, G, mapped ?? fencesOf(lines, size, x0, z0), madeIn(lines, size, x0, z0), x0, z0);
   if (want & WANT.SNOW) out.drift = buildDrift(p, size, H, ground, yards.walks, swept);
   if (!(want & WANT.GREEN)) { if (j.cover) out.cover = null; return out; } // the ground is as it was
   if (cover) soil(cover, yards.beds);
