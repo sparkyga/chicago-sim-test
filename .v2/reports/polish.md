@@ -17,6 +17,9 @@ Began on fe95a354, December 29, 04:57 UTC.
 | broadway 1 (with lincolnnorth) | 3083520a | about 300 pages for large plain buildings, some 40 fronts by hand, the substation on Clybourn, 2401 to 2447 N Clark as eight fronts, 680 roofs in the color of the picture from the air | nearly all pages without a photo; 348 larger houses still by rule |
 | backs 1 | 6a791310 | 58,416 of 60,073 roofs in the color of the county's picture from the air of 2025 (`public/data/roofs.bin`, new, 56 KB), seams, patches, drains; 16,137 wooden stairs behind flats with floors one can stand on, 5,670 decks behind new flats, 2,146 on roofs, 1,691 on garages; side walls mended and sooty | triangles +0.9 % (phone +0.1 %, one street +2.4 %); which roof has a deck is a guess; long back walls of schools and stores still plain |
 | passages 1 | 51889fae | twelve tunnels for walkers and bikes: North, Division, Oak, LaSalle (2), Fullerton, Addison, Stockton Drive (3), Clybourn station (2); new suite `passages`, 83 checks | all look alike inside after one photo; heights below the roads worked out from both ends; the game's own walkers do not use them; two bus stops at Division left out |
+| oldtown, done (with goldcoast) | b7adeadc | 307 pages (190 and 117), 1250 N LaSalle, Royalton Towers, 1219 and 1325 N Wells, five more places by hand; two stairs off public walks; tools `narrow.mjs`, `walklines.py`, `who.py` | two thirds without a photo of the front; 300 plain ones left in Old Town; 750 W North stands finished by a permit alone |
+| lakeviewwest, done | e0dd0340 | 176 large plain buildings drawn whole on Ashland, Lincoln, Belmont, Diversey, Clybourn; Whole Foods, the fire escape at 3160 N Lincoln, 3111 N Hoyne mended | no photo for nearly all: how fronts are divided and their colors are guesses, the pages say so |
+| lakevieweast 1 | 8b34319b | 163 pages, 22 of them on Diversey drawn again from records and the air; the Point at Clark with its glass tower, Viridian, 3833 N Broadway, the Belray and seven more by hand; 30 corner houses with windows on the long side; 1,200 roofs in their color | most pages without a photo; 3252 N Kenmore lacks its two corner towers; 200 smaller houses on main streets by rule |
 
 ## Tiles, packs and lists
 
@@ -34,6 +37,7 @@ To be made again at the end: `hung.ts` on the merged state (`HUNG=1`), then `hou
 | 05:24 | 0.39 |
 | 05:38 | 0.40 |
 | 05:58 | 0.41 |
+| 06:26 | 0.42 |
 
 ## Tests on the way
 
@@ -43,7 +47,7 @@ To be made again at the end: `hung.ts` on the merged state (`HUNG=1`), then `hou
 - 705b64fc (types-new): browser `neighbors exteriors shaders` green.
 - 1553d380 (types-old, garage fences): data, tsc, `free finder yards fronts visit curbs` green.
 - `roofs.bin` goes by the order of the houses in `houses.bin`. That order comes from the map tiles alone, so new pages do not disturb it; checked after the merge of backs, 60,073 the same. Check again when tiles with buildings change.
-- 9dbe42d0 (trees): data, tsc, `walk street-player green hawk gap` green; `free` red, somebody caught in a slot between houses at -1472,-1363. e8c395fe (backs): `free` red, no way down from -1030,1896 at 7.9 m. Both with their builders.
+- 9dbe42d0 (trees): data, tsc, `walk street-player green hawk gap` green; `city traffic stoops visit over-gates houses` green; `free` red, somebody caught in a slot between houses at -1472,-1363. e8c395fe (backs): `free` red, no way down from -1030,1896 at 7.9 m. Both with their builders.
 
 ## What waits
 

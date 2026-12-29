@@ -44,6 +44,7 @@ function e1529(k: Kit) { const { p, S, L } = front(k, [1283.9, 1108.12, 1284.02,
 function e1525(k: Kit) {
   const BR = 0x8f4a34, GR = 0x7ea48c, { p, S, L } = front(k, [1284.02, 1115.44, 1283.93, 1139.06], { h: 4.7, wall: BR }); S.quad([0.35, 4.6, L], [0.35, 4.6, -L], [-3.2, 6.6, -L], [-3.2, 6.6, L], GR, M.CORRUGATED); S.box(0.18, 4.56, 0, 0.4, 0.18, L * 2, GR);
   S.box(0.1, 3.1, 0, 0.6, 6.4, 3.6, BR, B, 'b'); for (let i = 0; i < 6; i++) { const a = (Math.PI * i) / 6, b = (Math.PI * (i + 1)) / 6, q = (t: number) => [0.41, 6.3 + Math.sin(t) * 0.9, Math.cos(t) * 1.4]; S.quad([0.41, 6.3, 0], [0.41, 6.3, 0], q(b), q(a), BR, B); } for (const z of [L - 1, -L + 1]) S.disc(0.1, 4.0, z, 0.32, 12, 0xb98a5c);
+  win(S, 0.42, 0.05, 0, 1.9, 2.9, { arch: true, cols: 2, rows: 2, frame: 0x2a3135, trim: 0xcfc4ac, sill: false, lit: true }); S.box(0.42, 5.1, 0, 0.12, 0.2, 3.0, 0xcfc4ac, CUT, 'k'); // the way in under it
   const bays: [number, number, number][] = [[2.1, 6.9, 0x24507a], [7.3, L - 0.3, 0x2d6a4c], [-6.9, -2.1, 0x24507a], [-L + 0.3, -7.3, 0x24507a]]; bays.forEach(([a, b, c], i) => { store(p, { z: [a, b], frame: 0x2a3135, top: 3.6, seed: 17 + i * 2, kind: i === 1 ? 'table' : 'goods', door: i % 2 ? a + 0.9 : b - 0.9 }); cloth(p, a, b, 2.75, 1.0, c); });
 }
 /** 1507, once a cottage of brown brick, a picture framer's for decades: small windows under a deep corbelled cornice, a sunken yard behind an iron fence. */
