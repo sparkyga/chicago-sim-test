@@ -3,6 +3,7 @@
 import { boot, suite } from './boot.mjs';
 import { CELL, entered, Field, load, PEN, PLAY, REAL, search, Walker, WET } from './ways.mjs';
 import { PASSAGES } from '../../src/landmarks/exteriors/passages.data';
+import { AS_PASSAGE } from '../../src/landmarks/exteriors/roadtunnel.data';
 import { through } from '../../src/landmarks/exteriors/passages.ways';
 import { cells } from '../../src/landmarks/exteriors/passages.plan';
 
@@ -34,7 +35,7 @@ function ride(path) {
   for (const k of ['KeyW', 'KeyA', 'KeyS', 'KeyD']) input.set(k, false);
   const at = `${P.x.toFixed(1)}, ${P.y.toFixed(2)}, ${P.z.toFixed(1)}`; garage.leave?.(true); return bad ? `${bad} ${at}` : i < path.length ? `too slow ${at}` : null;
 }
-for (const w of PASSAGES) {
+for (const w of [...PASSAGES, AS_PASSAGE]) {
   if (only && !only.includes(w.id)) continue;
   const S = cells(w), list = through(w).map((l) => { // from two metres before one end to two metres behind the other: nothing may stand across the mouth
     const out = (a, b) => { const d = Math.hypot(a[0] - b[0], a[1] - b[1]); return [a[0] + ((a[0] - b[0]) / d) * 2.2, a[1] + ((a[1] - b[1]) / d) * 2.2, a[2], a[3]]; }; return [out(l[0], l[1]), ...l, out(l[l.length - 1], l[l.length - 2])];
@@ -57,7 +58,7 @@ const r = ride(path); if (r) off.push(`${path[0].slice(0, 2)} to ${path[path.len
   const roofs = S.filter((c) => c.roof && c.run === w.runs[0]), a = roofs[0], b = roofs[roofs.length - 1], mid = (c, e) => [(c.q[e ? 2 : 0][0] + c.q[e ? 3 : 1][0]) / 2, (c.q[e ? 2 : 0][1] + c.q[e ? 3 : 1][1]) / 2, c.q[e ? 2 : 0][2]], A = mid(a, 0), B = mid(b, 1);
   if (!w.bent) t.ok(!W.hidden(A[0], A[2] + 1.6, A[1], B[0], B[2] + 1.6, B[1]), `${w.id}: one sees through`);
   const room = Math.min(...roofs.flatMap((c) => [0, 0.25, 0.5, 0.75, 1].map((f) => { const p = mid(c, 0), q = mid(c, 1), x = p[0] + (q[0] - p[0]) * f, z = p[1] + (q[1] - p[1]) * f; return W.ceiling(x, z, W.surface(x, z).y + 0.5) - W.surface(x, z).y; })));
-  t.ok(room > 2.15 && room < 4, `${w.id}: ${room.toFixed(2)} m of room above the floor`);
+  t.ok(room > 2.15 && room < (w === AS_PASSAGE ? 5 : 4), `${w.id}: ${room.toFixed(2)} m of room above the floor`);
   const holes = []; for (const c of roofs) for (let f = 0.02; f < 1; f += 0.02) for (const g of [0.1, 0.5, 0.9]) { const e = (i, j) => c.q[i][j] + (c.q[(i + 3) % 4][j] - c.q[i][j]) * f, x = e(0, 0) + ((c.q[1][0] + (c.q[2][0] - c.q[1][0]) * f) - e(0, 0)) * g, z = e(0, 1) + ((c.q[1][1] + (c.q[2][1] - c.q[1][1]) * f) - e(0, 1)) * g, h = W.floor(x, z, c.roof[0] + 4).y; if (h < Math.min(...c.roof) + 0.25) holes.push(`${x.toFixed(1)},${z.toFixed(1)} at ${h.toFixed(2)}`); }
   t.ok(!holes.length, `${w.id}: the ground above is whole${holes.length ? `: ${holes.length}, ${holes.slice(0, 3).join('; ')}` : ''}`);
   // In third person the camera stays in there with the player, whichever way they look.

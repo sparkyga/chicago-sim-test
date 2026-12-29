@@ -103,14 +103,15 @@ def sort(job):
 
 
 def repave(job):
-    """The new triangles and the new raster of a tile."""
-    (i, j), areas = job
+    """The new triangles and the new raster of a tile. A third part of the job names the kinds of ground that may change, otherwise the walks themselves."""
+    (i, j), areas, *of = job
+    of = of[0] if of else WALKS
     m, a = read(DATA / "c" / f"{i}_{j}.bin")
     t, xy, q = a["gi"].reshape(-1, 3).astype(np.int64), a["gxy"].reshape(-1, 2).astype(np.int64), S / 65535
     kind, tri = a["gk"][t[:, 0]].copy(), shapely.polygons(xy[t].astype(float))
     areas = [union(parts(shapely.transform(g, lambda c: (c - [X0 + i * S, Z0 + j * S]) / q), 0)) for g in areas]
     size, cut, changed = np.maximum(shapely.area(tri), 1e-9), {}, 0.0
-    walk, share = np.flatnonzero(np.isin(kind, WALKS)), {}
+    walk, share = np.flatnonzero(np.isin(kind, of)), {}
     for w, area in zip(WALKS, areas):
         shapely.prepare(area)
         cand = walk[(kind[walk] != w) & shapely.intersects(area, tri[walk])]
@@ -195,7 +196,7 @@ def repave(job):
     cls, y, x = a["cls"].reshape(512, 512), *((np.mgrid[0:512, 0:512] * 0.5 + 0.25) / q)
     for w, area in zip(WALKS, areas):
         if not area.is_empty:
-            r, c = np.nonzero(np.isin(cls, WALKS) & (cls != w))
+            r, c = np.nonzero(np.isin(cls, of) & (cls != w))
             hit = shapely.contains_xy(area, x[r, c], y[r, c])
             cls[r[hit], c[hit]] = w
     a["gxy"], a["gk"], a["gi"], a["cls"] = np.array(gxy, np.uint16).ravel(), np.array(gk, np.uint8), np.concatenate([t[same], np.array(out, np.int64).reshape(-1, 3)]).astype(np.uint16 if len(gk) < 65536 else np.uint32).ravel(), cls.ravel()

@@ -23,11 +23,12 @@ export function buildTrees(p: Pack, size: number, H: HeightGrid, posts: Posts, S
     let [h, r] = shops ? kept(h0, r0) : [h0, r0], is: number = STATE.GROWN;
     if (h0 < 14 && (shops || roadside(x, z, at))) is = h0 <= 6.6 && h0 >= 2.6 && r0 < 3 ? (luck < 0.6 ? STATE.YOUNG : 0) : luck < 0.006 ? STATE.STUMP : luck < 0.012 ? STATE.GONE : 0;
     if (is === STATE.YOUNG) r = Math.min(r, 0.24 * h); else if (is === STATE.STUMP) { h = 0.3 + 14 * luck; r = 0.3; } else if (is === STATE.GONE) h = r = 0;
-    if (bad[i]) { const free = S.aside(x, z, thick(h0)); if (!free) continue; [x, z] = free; S.keep(x, z); }
+    if (bad[i]) { const free = S.porch(x, z) ? S.yard(x, z, thick(h0)) : S.aside(x, z, thick(h0)); if (!free) continue; [x, z] = free; S.keep(x, z); }
+    if (h && i < n - sown) { const free = S.shy(x, z, thick(h0)); if (free) { [x, z] = free; S.keep(x, z); } }
     if (!is && i < n - sown && r > 1.2) { const free = S.off(x, z, thick(h), r, H.at(x, z) + h * 0.62); if (free) { [x, z] = free; S.keep(x, z); } }
     const y = H.at(x, z);
     if (!is && i < n - sown && r > 1.2) { // close to a house a tree is narrower, and lower as well, or it would look like a column; no two of them the same
-      const w = S.wall(x, z, r, y + h * 0.62) + BRUSH + 0.35 * luck, slim = 0.25 + 0.07 * ((luck * 37) % 1);
+      const w = Math.min(S.wall(x, z, r, y + h * 0.62), S.rail(x, z, r) + 0.3) + BRUSH + 0.35 * luck, slim = 0.25 + 0.07 * ((luck * 37) % 1);
       if (w < r) { r = Math.min(r, Math.max(w, slim * h * LOWER, 1.2)); h = Math.min(h, Math.max(h * LOWER, r / slim)); }
     }
     const trunk = thick(h);

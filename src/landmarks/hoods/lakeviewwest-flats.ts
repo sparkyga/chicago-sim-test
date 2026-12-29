@@ -1,8 +1,10 @@
 import { M } from '../../game/art';
+import type { Game } from '../../game/game';
 import type { Shape } from '../../world/build/shape';
 import { C } from '../../world/classes';
-import { SANS, awning, label, type Kit, type Place } from '../exteriors/kit';
+import { SANS, awning, clear, clearWall, label, quarter, type Kit, type Place } from '../exteriors/kit';
 import type { XZ } from '../exteriors/roofs';
+import { repave } from '../ground';
 import { BARS, BLACK, BR, CUT, door, rail, win, type Win } from './northcenter-homes';
 import { dull } from './northcenter-oakley';
 import { course, lot, mass, sheet } from './northcenter-parts';
@@ -97,5 +99,15 @@ export function flats(k: Kit, B: Block) {
   const [u, , v] = p.local(b.o[0], y, b.o[1]), t = b.h - 0.6, a = Math.min(b.o[2], 8), S = p.draw; S.box(u, t + 1.25, v, Math.min(5, a * 0.7), 2.5, Math.min(3.4, a * 0.55), side, BR, 'b'); for (let j = 0; j < Math.min(8, b.n * 2); j++) { const z = v + (j % 4) * 1.5 - a * 0.35, x = u + (j < 4 ? 1 : -1) * a * 0.62; S.box(x, t + 0.45, z, 0.85, 0.8, 0.85, 0xb9bcbc, M.LOUVER, 'b'); }
   if (b.roof === 'deck') { const d = Math.min(6, a * 0.8), z = v - a * 0.1 - 2.4, q = [[u - d / 2, z], [u + d / 2, z], [u + d / 2, z - 3.2], [u - d / 2, z - 3.2]]; S.box(u, t + 0.2, z - 1.6, d, 0.2, 3.2, 0x9a7b58, M.BOARDS, 'b'); q.forEach((c, j) => { const e = q[(j + 1) % 4]; net(p, [c[0], t + 0.3, c[1]], [e[0], t + 0.3, e[1]], BLACK); }); }
   return p;
+}
+/** Puts blocks on their outlines in place of the mapped houses and clears what stands before their fronts and doors. `id` begins with `lw-block`, so that the suite `houses` knows them (one lot each, neighbors keep their other walls). */
+export function settle(g: Game, B: Block[], id: string, draw: (k: Kit, b: Block) => void = flats) {
+  for (const b of B) {
+    const [x, z] = b.o, L = b.r.map((q, i) => { const w = b.r[(i + 1) % b.r.length]; return Math.hypot(w[0] - q[0], w[1] - q[1]); }), most = Math.max(...L.filter((_, i) => b.e[i] === 'f')), m = b.r.map(([u, v]): XZ => { const l = Math.hypot(u - x, v - z); return [u + ((u - x) / l) * 0.5, v + ((v - z) / l) * 0.5]; }); g.world.clearing(m, { buildings: true, doors: true, cars: false, trees: false, furniture: false });
+    b.r.forEach((q, i) => { if (b.e[i] !== 'f') return; const w = b.r[(i + 1) % b.r.length], l = L[i], nx = -(w[1] - q[1]) / l, nz = (w[0] - q[0]) / l; if (l < 4) return; clearWall(g, q[0], q[1], w[0], w[1], 1.6, { doors: false, furniture: false, cars: false }); const big = l > most * 0.8; if (l > 8 || big) for (const [t, u] of lay(big ? b.low : b.low2 ?? b.low, l)) if (/[dDEg]/.test(t)) { const s = l / 2 - u, X = q[0] + ((w[0] - q[0]) * s) / l + nx * 1.6, Z = q[1] + ((w[1] - q[1]) * s) / l + nz * 1.6; clear(g, X, Z, t === 'E' ? 3 : 1.5, { doors: false, cars: false }); } const o = (d: number): XZ[] => [q, w].map(([u, v]) => [u + nx * d, v + nz * d]); const [p1, p2] = o(-0.4), [p3, p4] = o(1.7); if (/[sGD]/.test(b.low)) repave(g, [p1, p2, p4, p3], { [C.LAWN]: C.SIDEWALK, [C.GRASS]: C.SIDEWALK, [C.MEADOW]: C.SIDEWALK }); });
+  }
+  // What stands within 45 m is one group and one call, groups within 200 m share one sheet of signs.
+  const left = new Set(B), heaps: Block[][] = [], off = (a: Block, b: Block) => Math.hypot(b.o[0] - a.o[0], b.o[1] - a.o[1]); let n = 0; while (left.size) { const [a] = left, near = [...left].filter((b) => off(a, b) < 45); for (const b of near) left.delete(b); heaps.push(near); }
+  const wait = new Set(heaps); while (wait.size) { const [[a]] = wait, near = [...wait].filter(([b]) => off(a, b) < 100); for (const h of near) wait.delete(h); quarter(g, `${id}s${++n}`, a.o[0], a.o[1], near.map((h, i) => [`${id}${n}-${i}`, h[0].o[0], h[0].o[1], 'chunk', ...h.map((b) => (k: Kit) => draw(k, b))])); }
 }
 export { rail };

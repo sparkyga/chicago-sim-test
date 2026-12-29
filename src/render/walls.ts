@@ -460,6 +460,7 @@ void facade(inout vec3 col, inout vec3 glow, vec3 N, vec3 V, vec4 inf, vec4 lk, 
   if (side && !raw && st > 0.5 && st < 9.5) {
     float clear = 1.0 - on * band(fu, -a - 0.25, a + 0.25, e) * band(fv, lo - 0.2, hi + 0.25, g);
     wall = backside(wall, u, v, L, H, sd, float(kind), masonry && !(st > 7.5 && st < 8.5) && bk > 0.5 ? 1.0 : 0.0, clear, px, e, g); // backs.ts
+    if (ground && st > 1.5 && kind > 0 && !tower && (shopH || blank || on < 0.5 && cw > 2.6)) wall = service(wall, u, v, L, shopH || blank ? vec2(0.0) : vec2(iu, cw), sd, float(kind), px, e, g);
     #ifdef BIG
     if (L > 18.0 && ground && st > 6.5 && lk.w < 0.5) wall = piers(wall, u, v, L, H, sd, st > 7.5 && st < 8.5 ? L / max(1.0, floor(store ? (L - 0.35) / 9.0 : L / 6.5)) : 0.0, float(kind) < 0.5 ? 1.0 : 0.0, clear, px, e, g);
     #endif
@@ -733,6 +734,12 @@ void facade(inout vec3 col, inout vec3 glow, vec3 N, vec3 V, vec4 inf, vec4 lk, 
     }
     vec2 z = vec2(x - hw - 0.28, v - 1.95); c = mix(c, vec3(0.05), band(z.x, -0.07, 0.07, e) * band(z.y, -0.1, 0.1, g));
     glow += uNight * PORCH * step(0.45, h11(sd * 2.1)) * (0.5 * exp(-dot(z, z) * 1.6) + 1.2 * band(z.x, -0.07, 0.07, e) * band(z.y, -0.1, 0.1, g));
+  }
+  if (st < 0.5 && kind == 1 && ent && L > 3.2) { // and on the side of the garden a small one for people, now and then with a window beside it
+    float w0 = L * (0.24 + 0.52 * fract(sd * 0.41)), side = w0 < L * 0.5 ? 1.0 : -1.0, x = u - w0, q = x - side * 1.75, k = band(x, -0.43, 0.43, e) * upto(v, 2.03, g), o = band(x, -0.27, 0.27, e) * band(v, 1.1, 1.82, g) * step(0.45, h11(sd * 0.7));
+    vec3 dc = pick(h11(sd + 0.9), vec3(0.62, 0.61, 0.57), vec3(0.30, 0.06, 0.05), vec3(0.08, 0.13, 0.11), vec3(0.45, 0.42, 0.36)), frame = vec3(0.55, 0.53, 0.48), pane = vec3(0.05, 0.06, 0.07);
+    c = mix(c, frame, band(x, -0.53, 0.53, e) * upto(v, 2.13, g)); c = mix(c, mix(dc, pane, o), k);
+    if (h11(sd * 1.9) < 0.5 && L > 5.0) { c = mix(c, frame, band(q, -0.53, 0.53, e) * band(v, 1.07, 1.93, g)); c = mix(c, pane, band(q, -0.45, 0.45, e) * band(v, 1.15, 1.85, g) * (1.0 - 0.8 * band(abs(v - 1.5), -1.0, 0.03, g))); }
   }
   #endif
   #ifdef BIG

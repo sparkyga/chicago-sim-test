@@ -15,6 +15,7 @@ import { MILWAUKEE, milwaukee } from './bucktown-milwaukee';
 import { cells } from './bucktown-roofs';
 import { electronics, glue, grocery, lights, NEAR, STORAGE, STORES, stores, tees } from './bucktown-stores';
 import { strip } from './bucktown-walls';
+import { bucktownRest } from './bucktown-rest';
 
 /** Bucktown: what is added by hand to schools, churches, parks and houses, see world/book/bucktown.ts for the walls themselves. */
 export function bucktown(g: Game) {
@@ -35,4 +36,5 @@ export function bucktown(g: Game) {
   stores(g); for (const q of [...STORES, ...NEAR]) group(g, ...q); group(g, 'bk-electronics', -1606, 86, 240, electronics); group(g, 'bk-grocery', -1554, -102, 'chunk', grocery); group(g, 'bk-lights', -1394, 478, 700, lights);
   for (const q of STORAGE) group(g, ...q); group(g, 'bk-glue', -2868, -560, 200, glue); group(g, 'bk-tees', -2367, -403, 160, tees);
   for (const [id, x, z, r, part] of cells()) group(g, id, x, z, r, part);
+  bucktownRest(g);
 }

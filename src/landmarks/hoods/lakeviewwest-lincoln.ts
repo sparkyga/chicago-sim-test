@@ -117,10 +117,10 @@ export function library(k: Kit) {
     if (i === 3 || i === 2) { const z = i === 3 ? l * 0.27 : -l * 0.25; p.board(10.5, 1.15, (c, W, h) => { c.clearRect(0, 0, W, h); write(c, 'CHICAGO PUBLIC LIBRARY', W / 2, h * 0.34, W * 0.97, h * 0.58, '#3a3f43', { weight: 700 }); write(c, 'LINCOLN BELMONT BRANCH', W / 2, h * 0.84, W * 0.56, h * 0.24, '#3a3f43', { weight: 700 }); }, 0.1, 4.72, z, { on: true, cut: true, px: 64, key: 'cpl' }); }
     if (i === 3) S.box(0.75, 3.6, 0, 1.5, 0.2, w * 2, BLUE);
   });
-  const p = k.at(-1701, -2279.2, 0.02), S = p.draw, y = p.under(0, 0); S.cyl(0, 0, y - 0.2, y + 0.55, 2.7, 2.7, 24, BLUE, M.TILE); S.cyl(0, 0, y + 0.55, y + 0.7, 2.85, 2.85, 24, STONE, CUT); p.post(0, 0, 2.7, y - 0.3, y + 0.7);
-  for (let i = 0; i < 20; i++) { const a = i * 0.314 + 0.1, r = 1.8 + (i % 3) * 0.25; S.ball(Math.cos(a) * r, y + 0.72, Math.sin(a) * r, 0.36, 0.42, 0.36, 5, i % 2 ? 0x55803f : 0x628c48, M.FOLIAGE); }
+  const p = k.at(-1700.7, -2275.9, 0.02), S = p.draw, y = p.under(0, 0); S.cyl(0, 0, y - 0.2, y + 0.55, 2.1, 2.1, 24, BLUE, M.TILE); S.cyl(0, 0, y + 0.55, y + 0.7, 2.25, 2.25, 24, STONE, CUT); p.post(0, 0, 2.1, y - 0.3, y + 0.7);
+  for (let i = 0; i < 20; i++) { const a = i * 0.314 + 0.1, r = 1.45 + (i % 3) * 0.15; S.ball(Math.cos(a) * r, y + 0.72, Math.sin(a) * r, 0.36, 0.42, 0.36, 5, i % 2 ? 0x55803f : 0x628c48, M.FOLIAGE); }
   p.box(0, y + 1.2, 0, 1.25, 1.2, 2.5, STONE, CUT, 'b'); S.box(0, y + 1.86, 0, 1.4, 0.14, 2.65, STONE, CUT); S.box(0, y + 2.15, 0, 1.1, 0.46, 2.25, BLUE, M.TILE); p.box(0, y + 4.2, 0, 1, 3.7, 2.05, STONE, CUT); for (const a of [1, -1]) for (const b of [1, -1]) S.box(a * 0.5, y + 4.2, b * 1.02, 0.16, 3.7, 0.16, BLUE, M.TILE, 'tb'); S.box(0, y + 6.15, 0, 1.25, 0.24, 2.4, STONE, CUT); S.box(0, y + 6.36, 0, 1, 0.2, 2.1, STONE, CUT);
   const sign: Draw = (c, W, h) => { box(c, 0, 0, W, h, '#cfbf9f'); for (let i = 1; i < 5; i++) box(c, 0, (h * i) / 5, W, 2, '#b5a484'); ['THE', 'CHICAGO', 'PUBLIC', 'LIBRARY', '', 'LINCOLN', 'BELMONT', 'BRANCH'].forEach((t, i) => t && write(c, t, W / 2, h * (0.07 + i * 0.097), W * 0.86, h * 0.068, '#2f3437', { weight: 800 })); };
   for (const a of [0, Math.PI]) p.board(1.75, 3.6, sign, a ? -0.52 : 0.52, y + 4.2, 0, { a, key: 'pylon', px: 90 });
-  railing(p, [[-6.6, 0.6], [-20, 0.6]], 1.5, 0x3a4350); for (let i = 0; i < 8; i++) { const x = -7.4 - i * 1.6, v = p.under(x, -0.2); S.ball(x, v, -0.3, 0.75, 0.55, 0.5, 6, 0x5d8a45, M.FOLIAGE, -0.1); }
+  railing(p, [[-6.9, -2], [-20.3, -2]], 1.5, 0x3a4350); for (let i = 0; i < 8; i++) { const x = -7.4 - i * 1.6, v = p.under(x, -1.3); S.ball(x, v, -1.3, 0.75, 0.55, 0.5, 6, 0x5d8a45, M.FOLIAGE, -0.1); }
 }

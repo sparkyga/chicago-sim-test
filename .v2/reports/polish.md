@@ -36,10 +36,17 @@ Began on fe95a354, December 29, 04:57 UTC.
 | lincolnnorth-2 | 3cf28f90 | 326 pages, 37 fronts with doors, bays and gables, 46 shops by licence, 293 roofs | four houses after a photo; 800 smaller houses by rule |
 | depaul-2 | c58f9c41, 0355ea0a | the open table, 1561 N Fremont, 1200 W Fullerton, 63 pages, 31 shops; the fences of two parks off the public walk, gates open away from it | half of the sidewalks looked at |
 | wickerpark-2, done | 7eb44205 | 201 pages, De Diego and St. Aloysius with windows on the long sides, two houses on Hermitage, street doors on ten long fronts | no photo for any of the 201; top floors set back look like thin boxes on four roofs |
+| eyes-alleys 1 | 1b6cd202 | 2,147 views of alleys; garages with one car door on the paving: doors into a yard 17,727 to 443, before a wall 786 to 5; poles before garages 60 to 0; doors on 2,515 landings of cottages; bare walls at alleys with doors, meters, vents; `alleys.bin` made again | two thirds of the views not looked at; 634 larger porches without a door; steps at -2609,-2505 end in the lane |
+| eyes-ne 1 | 31d69914 | balconies that stand out have a rail on top on their sides: 6,600 bars without one on 362 houses, now 0; towers on a low base have open balconies in the wall over the shops, 13 buildings; finder `rails.mjs` | things made by hand are not seen by it |
+| eyes-se 1 | branch of 08:52 | the road tunnel of two lanes at Oak Street, ditches behind its ramp filled; all 1,314 views below bridges looked at, LaSalle Drive, Diversey Harbor and Augusta mended; Moody Church, the Cultural Center, the Esquire without flicker | traffic does not use the tunnel; flakes on the walk at Fullerton (-2590,-544) |
+| rest 1 | 8def542d | 372 large plain buildings compared with the records, 90 drawn whole, 145 pages; `plain.py` leaves out what is drawn whole by hand | hardly any front after a photo |
+| eyes-parks 1 | be9d65c0 | 32,439 m2 of ground in parks: gravel off asphalt, stone and concrete, slabs off paths; 17,157 m2 of path at the river and the harbors level to its edge; two scripts for tiles | a few pale triangles at Lathrop Homes and Clark Park; 26 things in paths without a free place |
+| eyes-sw 1 | 80ba23f9 | paving where a house stands on the walk, 463 places; 1,853 crumbs of lawn in paving gone; bank walls below the Metra at Ashland and Webster; walks under a metre without a way round 158 to 101; script for tiles | three quarters of the 101 are by hand, a trunk, or real |
+| eyes-nw 1 | branch of 08:59 | a trunk in a back porch steps into the yard: 119,727 trees to 126,593; chain link keeps its mesh from afar; no boards before the front of a house; hedges, planters and a pillar off five walks | 52 narrow points left in the quarter, mostly lines of the map inside new houses |
 
 ## Tiles, packs and lists
 
-Map tiles are made here, one after the other: viaducts, then walks, on the tiles as they are on main. trees and viaducts need none. **walks: done at 06:58** on the tiles of main (301 tiles, `overview.bin`, `street.bin`), a second run changes nothing; `build_passages.py` after it. Each in a commit of its own.
+Map tiles are made here, one after the other: viaducts, then walks, on the tiles as they are on main. trees and viaducts need none. **walks: done at 06:58** on the tiles of main (301 tiles, `overview.bin`, `street.bin`), a second run changes nothing. Then `build_paths.py`, `build_quays.py`, `build_rounds.py`, `build_passages.py`, in this order: **done at 09:02** (5d331292, 501 files), run again they change nothing. Each in a commit of its own.
 
 Made on 4b997aa6 after all hand-ins of the first half: `hung.ts`, `aprons.ts`, `hands.json`, `fences.bin`, houses.bin. To be made again at the end: the same where the eyes add things by hand, `src/world/trunks.json` (`tests/tools/trunks.mjs --list`), then `ways.bin` (fences, trees, floors of back porches, tunnels).
 
@@ -59,6 +66,7 @@ Made on 4b997aa6 after all hand-ins of the first half: `hung.ts`, `aprons.ts`, `
 | 07:27 | 0.44 |
 | 07:34 | 0.45 |
 | 08:16 | 0.46 |
+| 08:47 | 0.47 |
 
 ## Tests on the way
 
@@ -82,6 +90,7 @@ Made on 4b997aa6 after all hand-ins of the first half: `hung.ts`, `aprons.ts`, `
 - `free`, seed 380207: a gap between two houses at 1800,1650 with a box made by hand in it (x 1792 to 1801, z 1650 to 1656, most likely `goldcoast-places.ts`). For eyes-se.
 - `free`, seed 771: a gap between two houses at -266.6,-3810.8, older than this round. For eyes-ne.
 - `free`, on foot, no way back: -1030,1896 at 7.9 m (seed 340741, older than this round); 446.75,-325.25; 667.25,-598.25; 197.25,39.25; 1245,935. For `ladders.bin`.
+- `bystanders`, by chance: people look elsewhere 1.2 to 2.5 % of the time in ten runs on fe6b4b9d (mean 1.8), 1.1 to 2.4 % in nine on fe95a354 (mean 1.5); single runs of 3.0 and 3.3 % on the way. "Nobody stops dead" red in 2 of 10, green when repeated. Red in the full set: run it again with other seeds first.
 - `street`, now and then: somebody 0.12 m in a post at -101.7,-2209.1.
 - Narrow sidewalks: `polish-narrow.md`, 256 places. Faults by owner: `polish-faults.md`. Flicker: `polish-flicker-list.md`.
 

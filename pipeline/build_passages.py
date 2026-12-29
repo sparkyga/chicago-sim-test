@@ -148,6 +148,33 @@ for w in ALL:
             row.append(pair)
         rows.append(row)
     out[w["id"]] = rows
+
+def ramp():
+    """The road tunnel at Oak Street (roadtunnel.data.ts): points of the height grid around its cuts that lie lower on the map than the survey has them, with the height some metres behind the wall."""
+    import shapely
+    js = f"import('{D}/roadtunnel.data.ts').then((m) => console.log(JSON.stringify(m.CUTS)))"
+    got = {}
+    for c in json.loads(subprocess.check_output(["node", "--experimental-strip-types", "--no-warnings", "-e", js])):
+        g = shapely.Polygon(c["ring"])
+        no = shapely.MultiLineString(c["not"])
+        a, b, e, f = g.bounds
+        for x in range(int(a - 10) // 2 * 2, int(e) + 12, 2):
+            for z in range(int(b - 10) // 2 * 2, int(f) + 12, 2):
+                p = shapely.Point(x, z)
+                q = g.exterior.interpolate(g.exterior.project(p))
+                d = p.distance(q)
+                into = g.contains(p)  # just before the wall too, where the cut takes it away again: or the ground would slope down behind the wall
+                if d > (2.1 if into else 9) or d < 0.05 or no.distance(p) < d + 0.3:
+                    continue
+                k = (-4.5 if into else max(d, 4.5)) / d
+                h = y(q.x + (x - q.x) * k, q.y + (z - q.y) * k)
+                i, j = (x + 3584) // 256, (z + 4352) // 256
+                t = tiles.setdefault((i, j), tile(i, j)) if (i, j) not in tiles else tiles[i, j]
+                if h - t["hgt"].reshape(129, 129)[(z + 4352 - j * 256) // 2, (x + 3584 - i * 256) // 2] * 0.01 > 0.15:
+                    got[x, z] = round(h * 100)
+    return [v for (x, z), h in sorted(got.items()) for v in (x, z, h)]
+
+
 text = "import type { Run } from './passages.data';\n\n/** Written by pipeline/build_passages.py: for each tunnel, stretch and point the height of the ground behind the left and the right wall, null where there is none. */\n"
 text += "export const BANKS: Record<string, (readonly [number | null, number | null])[][]> = {\n"
 text += "".join(f"  {json.dumps(k)}: {json.dumps(v)},\n" for k, v in out.items()) + "};\n"
@@ -155,5 +182,7 @@ text += "/** The strips of ground before the walls beside the portals. Their ban
 text += "".join(f"  {json.dumps(k)}: {json.dumps(v)},\n" for k, v in wings.items() if v) + "};\n"
 text += "/** Points of the height grid where the map bent the ground for a street, with the height of the survey: x, z, y. */\nexport const SOIL: Record<string, (readonly [number, number, number])[]> = {\n"
 text += "".join(f"  {json.dumps(k)}: {json.dumps(v)},\n" for k, v in soils.items() if v) + "};\n"
+low = ramp()
+text += f"/** The same around the cuts of the road tunnel at Oak Street, one point after the other: x, z, height in centimetres. */\nexport const RAMP: readonly number[] = {json.dumps(low)};\n"
 (D / "passages.banks.ts").write_text(text)
-print(f"{len(out)} tunnels, points of the ground put back: " + ", ".join(f"{k} {len(v)}" for k, v in soils.items() if v))
+print(f"{len(out)} tunnels, points of the ground put back: " + ", ".join(f"{k} {len(v)}" for k, v in soils.items() if v) + f", ramp {len(low) // 3}")
