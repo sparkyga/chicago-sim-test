@@ -21,6 +21,7 @@ export const PARTS: Record<string, Part<Page[]>> = {
   lincolneast: part(() => import('./lincolneast'), (m) => m.lincolneast),
   parks: part(() => import('./parks'), (m) => m.parks),
   oldtown: part(() => import('./oldtown'), (m) => m.oldtown),
+  oldtownhouses: part(() => import('./oldtown-houses'), (m) => m.oldtownhouses),
   goldcoast: part(() => import('./goldcoast'), (m) => m.goldcoast),
   nearnorth: part(() => import('./nearnorth'), (m) => m.nearnorth),
   towersnorth: part(() => import('./towersnorth'), (m) => m.towersnorth),
