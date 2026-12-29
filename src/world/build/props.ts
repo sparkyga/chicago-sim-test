@@ -27,7 +27,7 @@ export function buildProps(p: Pack, size: number, H: HeightGrid, posts: Posts, s
   if (a.px) furniture(a, size, H, S, posts, items, L, pads);
   if (a.txy) tracks(a, size, S, H);
   if (a.dek) railings(a, size, S);
-  if (a.bstyle) houseTrim(a, size, S, H, posts, steps, doors, pads, laid, paths, houses, feet);
+  if (a.bstyle) houseTrim(a, size, S, H, posts, steps, doors, pads, laid, paths, houses, feet, L.near, L.words);
   hangWires(a, size, S, H, L); dressBacks(a, size, S, H, posts, L);
   const idx = new Uint32Array(L.far.n + L.main.n + L.near.n + L.tiny.n + L.words.n); let n = 0; for (const l of [L.far, L.main, L.near, L.tiny, L.words]) { idx.set(l.done(), n); n += l.n; }
   return { ...S.done(), idx: packIndex(idx, S.v), items, houses, far: L.far.n, near: L.near.n, tiny: L.tiny.n, words: L.words.n };

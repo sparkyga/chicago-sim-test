@@ -163,7 +163,7 @@ const draw = (w: number[], v: number) => { let t = v * w.reduce((m, n) => m + n,
 
 /** Dress a home without a page like those of its decade. The lots 4, 5, 7, 9 and 40 are the ones that build_houses.py keeps apart from house to house. */
 function decade(L: Look, r: (k: number) => number, pitched: boolean, shop: boolean) {
-  const { style: st, era, year, cellar, flats } = L, S = SHARES[st === STYLE.STORE ? STYLE.BRICK : st].find(([y]) => era < y)![1], W = PORCH, brick = st >= STYLE.BRICK && st <= STYLE.STORE;
+  const { style: st, era, year, cellar, flats, seed, row } = L, S = SHARES[st === STYLE.STORE ? STYLE.BRICK : st].find(([y]) => era < y)![1], W = PORCH, brick = st >= STYLE.BRICK && st <= STYLE.STORE;
   L.win = draw(S.win, r(4)); L.head = draw(S.head, r(5)); L.trim = draw(S.trim, r(16)); L.frame = draw(S.frame, r(17));
   if (brick && L.head === HEAD.NONE && !(year >= 1946 && year < 1980)) L.head = HEAD.BRICK;
   if (era < 1946 && L.win === WIN.WIDE && (L.head === HEAD.ROUND || L.head === HEAD.ARCH && r(52) < 0.5)) L.head = brick ? (r(53) < 0.5 ? HEAD.STONE : HEAD.BRICK) : HEAD.NONE; // under a half circle a wide pane looks like a gate
@@ -188,6 +188,10 @@ function decade(L: Look, r: (k: number) => number, pitched: boolean, shop: boole
     if (st === STYLE.BRICK && era > 1887 && era < 1922) L.plan |= era < 1911 && r(46) < 0.09 ? PLAN.FOOT : era > 1904 && r(46) > 0.86 ? PLAN.FOOT * 2 : 0;
     if (L.bay === 1 && era > 1882 && era < 1916 && r(48) < 0.16) L.oriel = true;
     if (pitched && st <= STYLE.BRICK && era > 1885 && era < 1908 && !L.oriel && r(50) < (L.bay === 1 ? 0.3 : 0.05) && L.porch !== W.WIDE && L.porch !== W.STACK) { L.tower = L.seen = true; L.bay = 1; }
+    if (row !== seed && row !== (mix(seed) & 0xffff)) { // one of a row: its own window frames, and now and then another edge of the roof or porch
+      const S = SHARES[st].find(([y]) => era < y)![1], u = (k: number) => dice(L.seed, k); if (u(112) < 0.6) L.frame = draw(S.frame, u(113)); if (u(114) < 0.35) L.orn = 0; if (u(115) < 0.4 && L.porch !== W.WIDE && L.porch !== W.STACK && L.porch !== W.PIERS) L.porch = u(116) < 0.5 ? W.HOOD : W.POSTS; if (u(117) < 0.3) L.mark ^= MARK.BELT;
+      if (u(118) < 0.45 && !pitched && brick && L.top !== TOP.METAL && L.top !== TOP.MANSARD) L.top = [TOP.COPING, TOP.STONE, TOP.STEP, TOP.PIERS, TOP.GABLE][Math.floor(u(119) * 5)];
+    }
     L.back = pitched && r(51) < (st === STYLE.FRAME ? 0.4 : 0.2);
     if (L.top === TOP.METAL && st !== STYLE.FRAME && era < 1910 && r(49) < 0.3) L.crest = r(49) < 0.2 ? 1 : 2;
   }
@@ -196,17 +200,18 @@ function decade(L: Look, r: (k: number) => number, pitched: boolean, shop: boole
 /** Lay the clothes of houses.bin over the buildings of a chunk. `far` tiles hold the same buildings without the garages, in the same order.
  *  `at`: where the middle of the chunk or tile is in the world, for the book of single buildings. */
 export function dress(a: Pack['a'], h: Pack['a'] | null, chunk: number, at?: [number, number], pages: Page[] = []) {
-  const n = a.bstyle?.length ?? 0, row = new Uint16Array(n), tone = new Uint16Array(n), trade = new Uint8Array(n), num = new Uint16Array(n), home = new Uint16Array(n), next = new Map<number, number>();
+  const n = a.bstyle?.length ?? 0, row = new Uint16Array(n), tone = new Uint16Array(n), trade = new Uint8Array(n), num = new Uint16Array(n), home = new Uint16Array(n), roof = new Uint8Array(n), next = new Map<number, number>();
   for (let b = 0; b < n; b++) {
     const c = chunk >= 0 ? chunk : a.bch[b], end = h?.at[c + 1] ?? 0;
     let k = next.get(c) ?? h?.at[c] ?? 0;
     const from = k;
     while (k < end && h!.seed[k] !== a.bseed[b]) k++;
-    if (k < end) { next.set(c, k + 1); a.bstyle[b] = h!.style[k] & 15; a.bflag[b] |= (h!.style[k] & 48) * 2; row[b] = h!.row[k]; tone[b] = h!.tone[k]; trade[b] = h!.trade[k]; if (trade[b] & 128) a.bflag[b] |= 16; num[b] = h!.num?.[k] ?? 0; home[b] = h!.home?.[k] ?? 0; if (home[b] & 1024) tone[b] += 256; if (h!.year?.[k] && a.byear?.length) a.byear[b] = h!.year[k]; }
+    if (k < end) { next.set(c, k + 1); a.bstyle[b] = h!.style[k] & 15; a.bflag[b] |= (h!.style[k] & 48) * 2; row[b] = h!.row[k]; tone[b] = h!.tone[k]; trade[b] = h!.trade[k]; if (trade[b] & 128) a.bflag[b] |= 16; num[b] = h!.num?.[k] ?? 0; home[b] = h!.home?.[k] ?? 0; roof[b] = h!.roof?.[k] ?? 0; if (home[b] & 1024) tone[b] += 256; if (h!.year?.[k] && a.byear?.length) a.byear[b] = h!.year[k]; }
     else { next.set(c, from); row[b] = mix(a.bseed[b]) & 0xffff; tone[b] = a.bseed[b] % 251; }
   }
-  a.brow = row; a.btone = tone; a.btrade = trade; a.bnum = num; a.bhome = home;
+  a.brow = row; a.btone = tone; a.btrade = trade; a.bnum = num; a.bhome = home; a.broof = roof; if (h?.tint) a.tint = h.tint;
   if (at) { read(a, at[0], at[1], pages); bare(a, at[0], at[1]); }
+  for (let b = 0; b < n; b++) if (a.bstyle[b] === STYLE.STORE && !(a.bflag[b] & 21) && !pageOf(a, b) && !(a.byear?.[b] > 145) && !(a.bfl?.[b] > 4)) a.bstyle[b] = STYLE.BRICK; // an old store that has no shop any more is a house: the map says what it was
   flatten(a);
 }
 
@@ -242,16 +247,23 @@ function read(a: Pack['a'], cx: number, cz: number, book: Page[]) {
     }
   }
 }
-const pageOf = (a: Pack['a'], b: number) => ((a as Record<string, unknown>).page as (Page | undefined)[] | undefined)?.[b];
+export const pageOf = (a: Pack['a'], b: number) => ((a as Record<string, unknown>).page as (Page | undefined)[] | undefined)?.[b];
 const rgb = (h: number) => [(h >> 16) & 255, (h >> 8) & 255, h & 255];
 /** The sides of what was built since 1985, where they are not of the brick of the front: common brick, or blocks of split concrete. */
 const BLOCK = [0xa08a72, 0x9b8064, 0x9a8a7a, 0xd8ccb0, 0xa89c90, 0xa08a72, 0xb3ada0].map(rgb);
+/** Houses that were built as a row have the same plan, but hardly ever quite the same brick. And nobody paints a big wooden house dark green or violet: the larger, the quieter. */
+function own(a: Pack['a'], b: number, st: number, sd: number, page: boolean, c: number[]) {
+  if (page || a.bflag[b] & 16 || !(a.byear?.[b] < 146) || st < STYLE.FRAME || st > STYLE.STORE) return c;
+  const l = st === STYLE.FRAME ? 1 : 0.76 + 0.42 * dice(sd, 110), h = st === STYLE.FRAME ? 0 : (dice(sd, 111) - 0.5) * 0.24; let q = 0;
+  if (st === STYLE.FRAME) { let area = 0; for (let s = a.rv0[a.pr0[a.bp0[b]]], e = a.rv0[a.pr0[a.bp0[b]] + 1], i = s; i < e; i++) { const j = i + 1 < e ? i + 1 : s; area += (a.vxy[i * 2] * a.vxy[j * 2 + 1] - a.vxy[j * 2] * a.vxy[i * 2 + 1]) * (a.bch ? 0.0002 : 0.00005); } q = Math.max(0, Math.min(0.6, (Math.abs(area) - 90) / 150)); }
+  const m = (Math.max(...c) + Math.min(...c)) / 2 + 40 * q; return [c[0] * l + (m - c[0]) * q, c[1] * l * (1 + h) + (m - c[1]) * q, c[2] * l * (1 + h) + (m - c[2]) * q].map((v) => Math.max(0, Math.min(250, Math.round(v))));
+}
 /** The colours of a building: front, other walls, roof. */
 /** Are the sides of a house of those? */
 export const blocky = (a: Pack['a'], b: number) => { const st = a.bstyle[b]; return !pageOf(a, b) && !(a.bflag[b] & 16) && a.byear?.[b] >= 185 && st >= STYLE.BRICK && st <= STYLE.MODERN && st !== STYLE.COURTYARD && dice(a.brow?.[b] ?? a.bseed[b], 15) >= 0.45; };
 export function paintOf(a: Pack['a'], b: number, pitched = false): { front: number[]; side: number[]; roof: number[] } {
-  const st = a.bstyle[b], sd = a.bseed[b], p = pageOf(a, b), front = p?.wall !== undefined ? rgb(p.wall) : buildingColor(st, a.btone?.[b] ?? sd, a.brow?.[b] ?? 0, sd);
-  return { front, side: p?.side !== undefined ? rgb(p.side) : p?.round ? front : blocky(a, b) ? BLOCK[sd % 7] : !p && !(a.bflag[b] & 16) && a.byear?.[b] >= 185 && st >= STYLE.BRICK && st <= STYLE.MODERN && st !== STYLE.COURTYARD ? front : sideColor(st, sd, front), roof: p?.roof !== undefined ? rgb(p.roof) : roofColor(st, sd, pitched) };
+  const st = a.bstyle[b], sd = a.bseed[b], p = pageOf(a, b), front = p?.wall !== undefined ? rgb(p.wall) : own(a, b, st, sd, !!p, buildingColor(st, a.btone?.[b] ?? sd, a.brow?.[b] ?? 0, sd));
+  return { front, side: p?.side !== undefined ? rgb(p.side) : p?.round ? front : blocky(a, b) ? BLOCK[sd % 7] : !p && !(a.bflag[b] & 16) && a.byear?.[b] >= 185 && st >= STYLE.BRICK && st <= STYLE.MODERN && st !== STYLE.COURTYARD ? front : sideColor(st, sd, front), roof: p?.roof !== undefined ? rgb(p.roof) : a.tint && (a.broof?.[b] ?? 0) & 31 ? rgb(a.tint[(a.broof[b] & 31) - 1]).map((v) => (pitched ? 0.84 * Math.min(v, 140 + (v - 140) * 0.4) : v)) : roofColor(st, sd, pitched) }; // measured from the air, see pipeline/build_roofs.py. A slope catches more sun than a flat roof
 }
 /** Put into a look what the book says. */
 function bookish(L: Look, p: Page, a: Pack['a'], b: number) {
@@ -287,6 +299,15 @@ function joined(a: Pack['a'], b: number) {
   return l;
 }
 
+/** The survey often sees a small slope at the end of a gable, where there is none. It cuts off the point, and where the front steps back one half of it ends higher than the other.
+ *  How much of the gable it takes, from 0 to 1; where that is nearly all, the roof does slope to four sides. */
+export function clipped(a: Pack['a'], q: number, k = 1): number {
+  const o = a.proof[q] * 8, r = a.roof; if (o < 0 || !r || r[o + 7] < 0) return 0;
+  const ca = Math.cos(r[o + 2]), sa = Math.sin(r[o + 2]); let w = 0.1, t = 0;
+  for (let i = a.rv0[a.pr0[q]]; i < a.rv0[a.pr0[q] + 1]; i++) { const e = a.vxy[i * 2] * 0.01 * k - r[o], n = -a.vxy[i * 2 + 1] * 0.01 * k - r[o + 1]; w = Math.max(w, Math.abs(-e * sa + n * ca - r[o + 3])); t = Math.max(t, Math.abs(e * ca + n * sa - r[o + 6]) - r[o + 7]); }
+  return Math.max(0, t / w);
+}
+
 /** Does the front of a house end under a roof that only falls, from one end to the other? Builders here put a level edge before it. */
 export function aslant(a: Pack['a'], b: number, k = 1): boolean {
   const { bp0, pr0, rv0, vxy, vf, proof, roof } = a, q = bp0[b], o = proof[q] * 8; if (o < 0 || !roof || !vf) return false; // tiles of the distance do not know which wall is the front, and keep the slope
@@ -311,6 +332,7 @@ function flatten(a: Pack['a']) {
   const { bp0, pr0, rv0, vxy, bstyle, proof, pz1, roof } = a, k = a.bch ? 2 : 1; // far tiles count in steps of 2 cm
   for (let b = 0; b < bstyle.length; b++) {
     leanTo(a, b, k);
+    if (roof && !pageOf(a, b) && !(a.bflag[b] & 20) && bstyle[b] >= STYLE.FRAME && bstyle[b] <= STYLE.STORE) for (let q = bp0[b]; q < bp0[b + 1]; q++) { const c = clipped(a, q, k); if (c > 0 && c < 0.75) roof[proof[q] * 8 + 7] = -1; }
     const st = bstyle[b], asked = !!pageOf(a, b)?.flat && !(a.bflag[b] & 16) || !pageOf(a, b) && !(a.bflag[b] & 20) && st >= STYLE.FRAME && st <= STYLE.MODERN && aslant(a, b, k); // a page that says so, and houses by rule whose front would end aslant
     if (!asked && (st === STYLE.GARAGE || st === STYLE.FRAME || st === STYLE.CHURCH || st === STYLE.CANOPY || a.bflag[b] & 16)) continue; // 16: carries hand-made things
     for (let q = bp0[b]; q < bp0[b + 1]; q++) {

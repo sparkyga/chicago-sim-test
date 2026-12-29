@@ -54,6 +54,7 @@ const square = (v: number) => Math.min(63, Math.max(0, Math.floor(v / 4)));
 export interface GroundGeo {
   pos: Float32Array; nrm: Int8Array; cls: Uint8Array; idx: Uint16Array | Uint32Array;
   wpos: Float32Array; wkind: Uint8Array; widx: Uint16Array | Uint32Array;
+  /** How many numbers of `idx` are the surface itself, and how many it and its curbs and banks. The bridges come after them. */ flat: number; land: number;
 }
 
 /** What a cut in this kind of ground looks like. */
@@ -211,6 +212,7 @@ export function buildGround(p: Pack, size: number, D: DeckGrid | null = null, le
     put(0, ax, y - 0.3, az, nx, 0, nz, c); put(1, bx, y - 0.3, bz, nx, 0, nz, c); put(2, bx, yb, bz, nx, 0, nz, c); put(3, ax, ya, az, nx, 0, nz, c);
     quad();
   }
+  const land = k;
   if (dk) {
     const { dxy, dz, dt, dkbx, dkbz, dex, dez, dek, det } = a, o = v;
     for (let i = 0; i < nd; i++) {
@@ -256,5 +258,5 @@ export function buildGround(p: Pack, size: number, D: DeckGrid | null = null, le
     wpos[i * 3 + 1] = wy ? wy[i] * 0.01 : 0;
     wpos[i * 3 + 2] = wxy[i * 2 + 1] * q;
   }
-  return { pos, nrm, cls, idx: packIndex(idx, V), wpos, wkind: wk.slice(), widx: wi.slice() as Uint16Array };
+  return { pos, nrm, cls, idx: packIndex(idx, V), wpos, wkind: wk.slice(), widx: wi.slice() as Uint16Array, flat: gi.length, land };
 }

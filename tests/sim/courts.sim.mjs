@@ -65,7 +65,7 @@ for (const id of ['courts:21', 'courts:27']) {
     if (g.act) continue;
     if (H?.arms?.mesh.parent) odd.add('arms without a ball');
     if (yard?.cues.mesh.visible || tennis?.signs.mesh.visible) odd.add('signs without a game');
-    if (Math.abs(g.stage.camera.near - 0.12) > 1e-6) odd.add('the picture keeps the lens of the tennis court');
+    if (![0.12, 0.3].includes(g.stage.camera.near)) odd.add('the picture keeps the lens of the tennis court');
     if (store.data.camera.foot !== foot) { odd.add('tennis changes the view for walking'); foot = store.data.camera.foot; }
     if (H?.run) odd.add('a run goes on without the ball');
   }

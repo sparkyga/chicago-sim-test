@@ -42,18 +42,18 @@ export class Leads {
     return -1;
   }
   /** A walk `hw` wide to both sides, from `d0` out of the wall at x, z. `wide`: as wide as the steps, for one that is hardly longer than a step. Where the way straight out leads nowhere,
-   *  it turns along the house to the nearer paving. */
-  lay(x: number, z: number, nx: number, nz: number, d0: number, hw: number, brick = -1, wide = hw, most = 30) {
+   *  it turns along the house to the nearer paving. Gives how far out it goes, 0 if there is none. */
+  lay(x: number, z: number, nx: number, nz: number, d0: number, hw: number, brick = -1, wide = hw, most = 30): number {
     const m = this.to(x, z, nx, nz, d0, most);
-    if (m >= 0) { if (m - d0 > 0.06) this.straight(x, z, nx, nz, d0, m, m - d0 < 1 ? wide : hw, brick, most); return; }
+    if (m >= 0) { if (m - d0 > 0.06) this.straight(x, z, nx, nz, d0, m, m - d0 < 1 ? wide : hw, brick, most); return Math.max(d0, m); }
     let best = 24, turn = 0, out = 0;
     for (const o of [0.7, 1.5, 3]) {
       const d = d0 + hw + o, X = x + nx * d, Z = z + nz * d; if (this.shut(x, z, nx, nz, d0 + 0.2, d + hw)) break;
       for (const s of [1, -1]) { const e = this.to(X, Z, nz * s, -nx * s, hw, 24); if (e > hw && e + o < best && !this.shut(X, Z, nz * s, -nx * s, hw, e, hw)) { best = e + o; turn = s; out = d; } }
     }
-    if (!turn) return;
+    if (!turn) return 0;
     this.strip(x, z, nx, nz, d0, out + hw, out + hw, -hw, hw, brick);
-    this.straight(x + nx * out, z + nz * out, nz * turn, -nx * turn, hw, best - (out - d0 - hw), hw, brick, 24);
+    this.straight(x + nx * out, z + nz * out, nz * turn, -nx * turn, hw, best - (out - d0 - hw), hw, brick, 24); return out + hw;
   }
   /** Is a stretch of way not free: a house on it, or the edge of the block? `w`: to both sides. */
   private shut(x: number, z: number, nx: number, nz: number, d0: number, d1: number, w = 0) { for (let d = d0; d <= d1; d += 0.5) for (const o of w ? [-w, 0, w] : [0]) { const X = x + nx * d + nz * o, Z = z + nz * d - nx * o; if (X < 0 || Z < 0 || X > this.size || Z > this.size || this.taken(X, Z)) return true; } return false; }

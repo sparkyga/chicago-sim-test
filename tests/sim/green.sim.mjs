@@ -53,7 +53,7 @@ for (const [X, Z] of [...HOMES, ...GARDENS, ...WILD]) {
     });
     // ----------------------------------------------- near and far of one kind --
     const kinds = W.grove.kinds(k);
-    trunks.forEach(([x, z, i]) => { const near = []; for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) near.push(...(far.get(`${Math.floor(x / 2) + a},${Math.floor(z / 2) + b}`) ?? [])); near.sort((p, q) => Math.hypot(p[0] - x, p[1] - z) - Math.hypot(q[0] - x, q[1] - z)); trees++; const f = near[0]; if (!f || Math.hypot(f[0] - x, f[1] - z) > 1.6) { alone++; return; } if (f[2] !== kinds[i]) { mixed++; other.push(`${NAMES[kinds[i]]} is a ${NAMES[f[2]]} from afar at ${at(x, z)}`); } });
+    trunks.forEach(([, , i]) => { const x = c.x0 + c.homes[i * 4], z = c.z0 + c.homes[i * 4 + 1], near = []; /* where the map has it: many have stepped aside */ for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) near.push(...(far.get(`${Math.floor(x / 2) + a},${Math.floor(z / 2) + b}`) ?? [])); near.sort((p, q) => Math.hypot(p[0] - x, p[1] - z) - Math.hypot(q[0] - x, q[1] - z)); trees++; const f = near[0]; if (!f || Math.hypot(f[0] - x, f[1] - z) > 1.6) { alone++; return; } if (f[2] !== kinds[i]) { mixed++; other.push(`${NAMES[kinds[i]]} is a ${NAMES[f[2]]} from afar at ${at(x, z)}`); } });
   }
 }
 t.ok(onRoad.length < 12, `${things} pieces of yards and gardens stay off streets and alleys, but for ${onRoad.length} corners${list([...new Set(onRoad)])}`);

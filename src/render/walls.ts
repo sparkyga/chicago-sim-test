@@ -1,6 +1,7 @@
 import { FRAMES, METALS, TRIMS } from '../world/build/look';
 import { LOBBY_FROM, MAKES } from '../world/build/late';
 import { ROWS } from './signs';
+import { BACKS } from './backs';
 
 const table = (name: string, c: number[]) => `const vec3 ${name}[${c.length}] = vec3[${c.length}](${c.map((h) => `vec3(${[16, 8, 0].map((s) => (((h >> s) & 255) / 255) ** 2.2).map((v) => v.toFixed(4)).join(', ')})`).join(', ')});`;
 
@@ -203,6 +204,7 @@ vec4 shopRoom(vec2 p, vec2 eye, int tr, float r, float px) {
 }
 #endif
 #endif
+${BACKS}
 void facade(inout vec3 col, inout vec3 glow, vec3 N, vec3 V, vec4 inf, vec4 lk, vec4 F, vec3 wp, float pu, float pv) {
   float b0 = floor(inf.x / 16.0), st = inf.x - b0 * 16.0, lv = max(1.0, mod(inf.z, 64.0)), spare = mod(floor(inf.z / 64.0), 4.0) * 0.4, sd = inf.w;
   int front = int(b0 + 0.5), plan = int(inf.z / 256.0 + 0.001); b0 *= 0.15; // plan: PLAN in look.ts, only on houses by rule until 1945
@@ -258,13 +260,7 @@ void facade(inout vec3 col, inout vec3 glow, vec3 N, vec3 V, vec4 inf, vec4 lk, 
     if (N.y < 0.97) { // shingles
       float k = 1.0 - smoothstep(0.05, 0.2, px), row = floor(v / 0.2);
       col *= 0.92 + 0.14 * nz(vec2(u, v) * 0.4 + sd) + k * (h21(vec2(row, floor(u / 0.3 + row * 0.5))) - 0.5) * 0.22 - k * 0.15 * band(fract(v / 0.2), 0.0, 0.14, pv / 0.2);
-    } else { // tar, gravel or a membrane: seams, patches, places where water stands
-      float k = 1.0 - smoothstep(0.06, 0.4, px), old = st > 5.5 && st < 6.5 || st > 7.5 && st < 8.5 || st > 10.5 && st < 12.5 ? 0.4 : 1.0;
-      vec2 q = wp.xz + sd * 3.7;
-      float pool = nz(q * 0.19), patchy = nz(floor(q / vec2(2.7, 3.9)) * 7.3);
-      col *= 0.86 + 0.26 * nz(q * 0.31) + old * 0.10 * step(0.74, patchy) - old * 0.16 * smoothstep(0.62, 0.78, pool);
-      col *= 1.0 + k * old * 0.16 * (nz(q * 9.0) - 0.5) - 0.16 * k * band(fract(q.x / 0.95), 0.0, 0.04, pu / 0.95 + 0.008);
-    }
+    } else roofing(col, F, st, sd, wp, px); // backs.ts
     return;
   }
   #endif
@@ -461,6 +457,13 @@ void facade(inout vec3 col, inout vec3 glow, vec3 N, vec3 V, vec4 inf, vec4 lk, 
     else if (make == 3 && ground && !shopH && fract(sd * 0.53) < 0.6) wall *= mix(1.0, 0.5, upto(v, base + fh - 0.16, g));
   }
   #endif
+  if (side && !raw && st > 0.5 && st < 9.5) {
+    float clear = 1.0 - on * band(fu, -a - 0.25, a + 0.25, e) * band(fv, lo - 0.2, hi + 0.25, g);
+    wall = backside(wall, u, v, L, H, sd, float(kind), masonry && !(st > 7.5 && st < 8.5) && bk > 0.5 ? 1.0 : 0.0, clear, px, e, g); // backs.ts
+    #ifdef BIG
+    if (L > 18.0 && ground && st > 6.5 && lk.w < 0.5) wall = piers(wall, u, v, L, H, sd, st > 7.5 && st < 8.5 ? L / max(1.0, floor(store ? (L - 0.35) / 9.0 : L / 6.5)) : 0.0, float(kind) < 0.5 ? 1.0 : 0.0, clear, px, e, g);
+    #endif
+  }
   bool quoins = (mark & 8) != 0 && kind == 2 && !bay && L > 1.4;
   if (st > 1.5) {
     if (!side) {

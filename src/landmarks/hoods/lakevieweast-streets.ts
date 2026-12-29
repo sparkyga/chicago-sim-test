@@ -1,5 +1,5 @@
 import { M } from '../../game/art';
-import { glaze } from '../exteriors/facade';
+import { glaze, win } from '../exteriors/facade';
 import { write, type Kit, type Place } from '../exteriors/kit';
 import { own } from '../exteriors/house';
 import { strip } from '../exteriors/masonry';
@@ -33,12 +33,12 @@ export function medicalOffices(k: Kit) {
 const RAINBOW = [0xc23f3a, 0xe0752f, 0xf0c93a, 0x4fa05a, 0x3a7fc4, 0x7a4aa0];
 export const OUTPATIENT: XZ[] = [[-323.05, -1895.93], [-321.08, -1818.52], [-283.82, -1819.05], [-285.89, -1888.77], [-289.08, -1889.09], [-289.28, -1896.6]];
 export function outpatient(k: Kit) {
-  const p = k.at(-303, -1857), D = p.draw, R = own(p, OUTPATIENT), H = 20, F = 4.3, BR = 0xb0967a; walls(D, R, F, H, BR, B); walls(D, R, -0.8, F, 0x4b5a60, G); flat(D, R, H - 0.4, 0xb3aea4); p.block(R, -0.8, H);
+  const p = k.at(-303, -1857), D = p.draw, R = own(p, OUTPATIENT), H = 20, F = 4.3, BR = 0xb0967a; walls(D, R, F, H, BR, B); walls(D, R, -0.8, F, 0x2c353a, G); flat(D, R, H - 0.4, 0xb3aea4); p.block(R, -0.8, H);
   const N = OUTPATIENT.length; for (let i = 0; i < N; i++) {
     const a = OUTPATIENT[i], b = OUTPATIENT[(i + 1) % N], l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l < 5) continue; const q = k.wall(...a, ...b, p.y), S = q.draw, west = i === 0;
-    glaze(S, 0.06, 0.6, F - 0.2, -l / 2 + 0.3, l / 2 - 0.3, Math.round(l / 2.2), 2, { glass: 0x55707a, bar: 0xb9c0c2, seed: i, lit: 0.6 }); S.box(0.1, F, 0, 0.3, 0.5, l + 0.2, 0xe4e4df, CUT, 'k'); S.box(0.1, 0.25, 0, 0.3, 0.8, l + 0.1, 0xb9b4a8, CUT, 'k'); S.box(0.05, H - 0.1, 0, 0.3, 0.3, l + 0.1, 0xd9d9d4, 0, 'k');
+    glaze(S, 0.06, 0.6, F - 0.2, -l / 2 + 0.3, l / 2 - 0.3, Math.round(l / 2.2), 2, { glass: 0x33424a, bar: 0x8d979b, seed: i, lit: 0.35 }); S.box(0.1, F, 0, 0.3, 0.5, l + 0.2, 0xe4e4df, CUT, 'k'); S.box(0.1, 0.25, 0, 0.3, 0.8, l + 0.1, 0xb9b4a8, CUT, 'k'); S.box(0.05, H - 0.1, 0, 0.3, 0.3, l + 0.1, 0xd9d9d4, 0, 'k');
     for (let f = 0; f < 4; f++) for (let j = 0; j < l / 2.9 - 1; j++) { const z = -l / 2 + 1.6 + j * 2.9 + rnd(f * 17 + j + i * 5) * 1.3, w = 0.8 + rnd(j * 3 + f) * 0.5, y = F + 0.4 + f * 3.85; if (west && z > l / 2 - 26 && f < 2) continue; const hue = i === 1 && z > l / 2 - 22 ? RAINBOW[Math.min(5, Math.floor((l / 2 - z) / 3.7))] : 0xe9eae6; S.box(0.09, y + 1.9, z, 0.18, 3.75, w * (hue === 0xe9eae6 ? 1 : 1.5), hue, 0, 'k'); if (hue !== 0xe9eae6) continue; strip(S, 0.2, z - w / 2 + 0.08, z + w / 2 - 0.08, y + 0.15, y + 3.65, 0xc3c8c8, M.MESH); }
-    if (west) { const z = l / 2 - 13; S.box(0.7, F + 4, z, 1.4, 7, 25, 0x2f3a40, G, 'k'); glaze(S, 1.42, F + 0.7, F + 7.3, z - 12.4, z + 12.4, 12, 4, { glass: 0x4f6d7c, bar: 0x9aa4a8, seed: 9 }); S.box(1.8, F - 0.1, z, 3.6, 0.5, 25.4, 0xe4e4df, CUT, 'k'); for (const u of [-8, 0, 8]) q.box(3.2, F / 2 - 0.2, z + u, 0.35, F, 0.35, 0xc9cccb, 0, 'b'); S.box(3.65, F - 0.1, z, 0.06, 0.36, 9, 0x2f6fae, M.SIGN, 'k'); q.board(8.6, 0.32, (c, W, h) => { c.fillStyle = '#2f6fae'; c.fillRect(0, 0, W, h); write(c, 'OUTPATIENT CENTER   WELLINGTON', W / 2, h / 2, W * 0.94, h * 0.7, '#ffffff', { lit: true }); }, 3.7, F - 0.1, z, { px: 60 }); }
+    if (west) { const z = l / 2 - 13; S.box(0.7, F + 4, z, 1.4, 7, 25, 0x2f3a40, G, 'k'); glaze(S, 1.42, F + 0.7, F + 7.3, z - 12.4, z + 12.4, 12, 4, { glass: 0x4f6d7c, bar: 0x9aa4a8, seed: 9 }); for (const u of [-6.4, 5.2]) win(S, 0.09, 0.05, z + u, 3.6, 2.9, { cols: 4, rows: 1, frame: 0xc9cccb, sill: false, lit: true }); S.box(1.8, F - 0.1, z, 3.6, 0.5, 25.4, 0xe4e4df, CUT, 'k'); for (const u of [-8, 0, 8]) q.box(3.2, F / 2 - 0.2, z + u, 0.35, F, 0.35, 0xc9cccb, 0, 'b'); S.box(3.65, F - 0.1, z, 0.06, 0.36, 9, 0x2f6fae, M.SIGN, 'k'); q.board(8.6, 0.32, (c, W, h) => { c.fillStyle = '#2f6fae'; c.fillRect(0, 0, W, h); write(c, 'OUTPATIENT CENTER   WELLINGTON', W / 2, h / 2, W * 0.94, h * 0.7, '#ffffff', { lit: true }); }, 3.7, F - 0.1, z, { px: 60 }); }
   }
 }
 
