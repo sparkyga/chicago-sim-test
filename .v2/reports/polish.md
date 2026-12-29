@@ -24,6 +24,7 @@ Began on fe95a354, December 29, 04:57 UTC.
 | depaul, done (with lincolnwest) | fc718557 | 255 pages for large plain buildings and houses with a wrong year, 100 shops by licence; 908, 939 and 1000 W North, 1623 and 1714 N Sheffield, the power station at 1141 W Diversey and four more drawn whole | no photos: colors and windows are guesses; signs of warehouses repeat on Kingsbury and Racine; sidewalks not walked |
 | joints 1 | ba93ef5b | what hangs on or stands before houses against walls, walks, trunks, poles, cars, wires, each other: 3,512 pairs to 2,212 on the whole map before trees, 612 to 208 on a sixth after them; wires through houses 611 to 74, front walks into a house 119 to 2; finder `tests/tools/joints.mjs`; `alleys.bin` made again | 74 wires whose house lies in the next tile; 27 doors and 32 walks with a lamp, rack or sign in the way |
 | flicker 1 | 3bc1bf04 | near plane 0.3 m behind somebody and 0.8 m in the air (0.12 in first person, in games, beside walls); walls by rule give way to what is made by hand; doubled walls in `facades.ts`: 20,756 places to 1,097 | hand-built against hand-built about 5,000 places, many tiny; pop-in, seams, shadows not begun; seven checks accept 0.12 or 0.3 after a game |
+| wickerpark, done | 650e0a1b | 180 large buildings with pages after permits and records, 34 shops where homes stood, nine blocks on Western, Damen and North, Lowe's, the Comptometer factory, Saint Elizabeth and more by hand, 714 roofs | almost no photos, the pages say so; seen only in winter at noon; sidewalks not walked |
 
 ## Tiles, packs and lists
 
@@ -42,6 +43,7 @@ To be made again at the end: `hung.ts` on the merged state (`HUNG=1`), then `hou
 | 05:38 | 0.40 |
 | 05:58 | 0.41 |
 | 06:26 | 0.42 |
+| 06:41 | 0.42 |
 
 ## Tests on the way
 
