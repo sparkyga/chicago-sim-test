@@ -12,6 +12,7 @@ import { luke } from './lakeviewwest-luke';
 import { klein, merryman, wang, wieboldt } from './lakeviewwest-parks';
 import { arches, artis, belmont, deco, dinkels, drum, lincoln, target, tower, wholefoods, ymca } from './lakeviewwest-stages';
 import * as P from './parts';
+import { lakeviewwestRest } from './lakeviewwest-rest';
 
 /** Lake View west of Southport Avenue: what is added by hand to schools, churches, parks and houses, see world/book/lakeviewwest.ts for the walls themselves. */
 export function lakeviewwest(g: Game) {
@@ -42,4 +43,5 @@ export function lakeviewwest(g: Game) {
   group(g, 'zentemple', -1804, -2802, 180, (k) => { const p = k.wall(-1810.32, -2801.65, -1798.28, -2801.86); P.portal(p, { trim: P.CREAM, arch: 'flat', steps: 0.4, name: 'ZEN BUDDHIST TEMPLE' }); });
   corner(g);
   clear(g, -1769.6, -2783.6, 2); group(g, 'corneliabaptist', -1770, -2784, 160, (k) => P.parishSign(k.at(-1769.8, -2783.6, 0.8), { name: 'CORNELIA AVENUE', lines: ['BAPTIST CHURCH', '1709 W CORNELIA'] }));
+  lakeviewwestRest(g);
 }

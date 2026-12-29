@@ -3,6 +3,7 @@ import type { Page } from './index';
 
 /** Every part of the book. If two pages are about one building, the first counts. A new part is one line. */
 export const PARTS: Record<string, Part<Page[]>> = {
+  rest: part(() => import('./rest'), (m) => m.rest),
   lakeviewwest: part(() => import('./lakeviewwest'), (m) => m.lakeviewwest),
   lakevieweast: part(() => import('./lakevieweast'), (m) => m.lakevieweast),
   lakevieweast2: part(() => import('./lakevieweast-south'), (m) => m.sides),

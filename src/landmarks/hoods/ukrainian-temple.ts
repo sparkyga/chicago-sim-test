@@ -77,10 +77,10 @@ function tower(p: Place) {
   for (const [a, px, pz] of [[0, x + h, z + h - 0.36], [-Q, x + h - 0.36, z + h]] as const) { p.frame(px, 0, pz, a); buttress(p, 0); } p.frame();
 }
 
-/** A clipped hedge along Augusta, and two flags at its west end. */
+/** A clipped hedge at the wall along Augusta, between the buttresses, so that the walk stays free, and two flags at its west end. */
 function yard(p: Place) {
-  const D = p.draw; for (let i = 0; i < 9; i++) { const x = -4.9 - i * 2.1, z = H + 1.35, y = p.under(x, z); D.box(x, y + 0.5, z, 2.14, 1.15 + (i % 3) * 0.05, 0.95 + (i % 2) * 0.06, i % 2 ? 0x55803c : 0x4d7738, M.FOLIAGE, 'b'); } p.block(rect(-22.8, -3.85, H + 0.9, H + 1.8), -0.6, 1.1);
-  for (const [i, x] of [-20.9, -23.4].entries()) { const z = H + 2.05, y = p.under(x, z), t = y + 8.6; D.cyl(x, z, y - 0.2, t, 0.07, 0.045, 8, 0xb9bcbc, M.GLOSS); D.ball(x, t + 0.1, z, 0.1, 0.1, 0.1, 8, 0xc9a24a, M.GLOSS); p.post(x, z, 0.09, y, t);
+  const D = p.draw; for (let i = 0; i < 9; i++) { const x = -4.9 - i * 2.1, z = H + 0.42, y = p.under(x, H + 1); D.box(x, y + 0.5, z, 2.14, 1.15 + (i % 3) * 0.05, 0.62 + (i % 2) * 0.06, i % 2 ? 0x55803c : 0x4d7738, M.FOLIAGE, 'b'); } p.block(rect(-22.8, -3.85, H, H + 0.75), -0.6, 1.1);
+  for (const [i, x] of [-20.9, -23.4].entries()) { const z = H + 0.92, y = p.under(x, z), t = y + 8.6; D.cyl(x, z, y - 0.2, t, 0.07, 0.045, 8, 0xb9bcbc, M.GLOSS); D.ball(x, t + 0.1, z, 0.1, 0.1, 0.1, 8, 0xc9a24a, M.GLOSS); p.post(x, z, 0.09, y, t);
     p.board(1.5, 0.95, (c, w, h) => { if (i) { box(c, 0, 0, w, h, '#b8232f'); c.strokeStyle = '#1e6b45'; c.lineWidth = h * 0.05; c.beginPath(); for (let j = 0; j <= 5; j++) { const a = -Q + j * Math.PI * 0.8; c.lineTo(w / 2 + Math.cos(a) * h * 0.26, h / 2 + Math.sin(a) * h * 0.26); } c.stroke(); } else { for (let j = 0; j < 13; j++) box(c, 0, (h * j) / 13, w, h / 13 + 1, j % 2 ? '#f0ece2' : '#b22c3a'); box(c, 0, 0, w * 0.42, (h * 7) / 13, '#2f3f70'); c.fillStyle = '#f0ece2'; for (let r = 0; r < 5; r++) for (let j = 0; j < 6; j++) c.fillRect(w * (0.03 + j * 0.065), h * (0.05 + r * 0.1), w * 0.02, w * 0.02); } }, x + 0.8, t - 0.6, z, { a: -Q, both: true, key: `flag${i}` });
   }
 }
