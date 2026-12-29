@@ -64,6 +64,7 @@ Triangles on the ten streets: 1,293 thousand on average after the first hand-in,
 
 Green on the last merged state: `green` 13/13, `free` 12/12, `fronts` 9/9, browser `green` 14/14. On the state just before it: `yards` 7/7, `hawk` 53/53. After the first hand-in: browser `exteriors` 23/23. Green earlier in the round and not played again: `zoo-walls`, `bigpark`, `animals`, `dogs`, `curbs`, `freed`, `stoops`, `aprons`, `alleys`, `street`, `landings`, `bloomingdale`, `passersby`, `walk`, `route`, `finder`, `data`.
 
+- `green` was red once in its choice of 45 front doors: at (1121.6,474.8) a fence built by hand at (1126.2,474) stops who walks straight out, at (297.5,-293.3) a house built by hand stands over the steps. No trunk within 7 m of either. With other doors it is green, on the common branch as here.
 - `hawk` was red once with two other suites and a merge beside it (a car or a walker in a closed street) and green when played again.
 - `green` compares near and far trees by the place on the map (`chunk.homes`) now, because many have stepped aside. The tolerance is the same.
 - `fronts` had found a tree behind whoever arrives at the Legacy Walk. That place is in `trunks.json`.
