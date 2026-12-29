@@ -26,6 +26,10 @@ Triangles on the ten streets: 0.3 % more at most, in most of them the same or fe
 
 `pipeline/build_walks.py` after `viaducts` and before `trees`, about 70 s. It writes tiles, `overview.bin` and `street.bin`. It gives the same when it is run again: a mark in `overview.bin` says that the paths are done, `--again` does them once more. After places made by hand have changed: `walks.mjs --fresh --lanes L`, then `passage.mjs --lanes L --write pipeline/walks.json`.
 
+## Suites
+
+On the merged branch with the new tiles: data 17/17, people 5/5, stoops 5/5. Before the merge, with the new tiles: curbs, seams, walk, aprons, parks, grounds all passed; houses 4/4 with the old tiles. `street` failed once in three runs on this branch (one walker 0.14 m in the wall of the store at -1177,-3102) and passed 10/10 in the other two, with the same code and tiles; the common branch passed in its one run. It looks like chance, it is not proven.
+
 ## Finders
 
 `tests/tools/walks.mjs` (75 s, two minutes more the first time), `passage.mjs` (4 s), `edges.mjs` (13 s).
