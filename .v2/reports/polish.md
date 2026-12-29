@@ -9,13 +9,16 @@ Began on fe95a354, December 29, 04:57 UTC.
 | lincolneast, a tool | f4715d63 | `plain.py` finds pages written in lists and loops too; before it counted two of three as plain | |
 | types-new, a word | 35369402 | `type` in a page for buildings since 1950, see `.v2/briefs/hoods.md`; nothing is drawn yet | |
 | flicker, a tool | 0ac465d0 | `tests/tools/flicker.cjs` finds surfaces up to half a millimetre apart that fight for one place; 91 views of Wicker Park: 4 small places | surfaces of nearly the same color and lines one pixel wide are missed |
-| fences, done | aed9fc0e | fences and gates end at houses, steps, porches, trunks and poles. On the whole map: in house walls 3,583 to 40, in trunks 2,602 to 17, in porches and stairs 1,222 to 62, on the public walk 381 to 8, in the way to a door 63 to 14, two side by side 475 to 186 | bays that only `facades.ts` draws are not known; 870 m of fence still float; board fences at the end of two alleys (-1876,386), (-2956,-1734) |
+| fences, done | aed9fc0e, efcc99e7 | fences and gates end at houses, steps, porches, trunks and poles. On the whole map: in house walls 3,583 to 40, in trunks 2,602 to 17, in porches and stairs 1,222 to 62, on the public walk 381 to 8, in the way to a door 63 to 14, before a garage door 676 to 2, two side by side 475 to 186 | bays that only `facades.ts` draws are not known; 870 m of fence still float; board fences at the end of two alleys (-1876,386), (-2956,-1734) |
+| types-new, done | b85c0d3f, 5dbc8ca8 | seven ways to put a building since 1945 together, for pages (`type`, `box`) and by lot; doors behind balconies, wide entrances, car parks with ramps; 215 houses with a blank upper front mended, shop fronts for 15 stores without a shop on record; 2,665 of 12,760 buildings changed, no page | shares by decade by eye from 30 pictures; 8 corner houses with a blank wall; no garage doors on the street in rows of townhouses |
+| types-old 1 | 98754268 | houses by rule until 1945: upper windows that do not go with the door 3,568 to 221, wooden boards into the ground 2,823 to 0, flat wooden roofs with a bare edge 774 to 243, 56 long fronts divided; by lot 326 round towers, 488 high bays, 731 crests; no page changed | shares by eye; 71 old stores without a shop get none of it |
+| lincolneast, done (with nearnorth) | 2cb5e8ef, afc19730 | 728 of 1,401 and 261 of 410 with a look of their own (562, 197 before); eight fronts on Halsted, Lincoln and Belden by hand, Park West, 36 names of shops | 120 large buildings by records only; Park West's canopy is a guess |
 
 ## Tiles, packs and lists
 
 Map tiles are made here, one after the other: viaducts, walks, trees, on the tiles as they are on main. Each in a commit of its own.
 
-To be made again at the end: `ways.bin` (fences).
+To be made again at the end: `hung.ts` on the merged state (`HUNG=1`), then `houses.bin`, then `ways.bin` (fences).
 
 ## Usage
 
@@ -26,9 +29,13 @@ To be made again at the end: `ways.bin` (fences).
 | 05:12 | 0.38 |
 | 05:24 | 0.39 |
 | 05:38 | 0.40 |
+| 05:58 | 0.41 |
 
 ## Tests on the way
 
 - `animals-ready.patch` stays out: `animals` was red once in three runs with it, a pigeon in a wall, and green three times without. `sites.ready` also says yes while the ground is not loaded yet. Kept for half a second, that yes lets birds settle where a wall is about to come. The faster `sites.ready` takes its place, `animals` 28/28 three times.
+
+- 04cbe993 (fences): data, tsc, `yards free walk stoops visit green` green.
+- 705b64fc (types-new): browser `neighbors exteriors shaders` green.
 
 ## What waits

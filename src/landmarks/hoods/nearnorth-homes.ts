@@ -5,7 +5,7 @@ import { each, glaze, mine } from '../exteriors/facade';
 import type { Kit } from '../exteriors/kit';
 import { flat, type XZ } from '../exteriors/roofs';
 import { rnd } from '../exteriors/townhouses';
-import { B, block, CUT, parts, sheet, strip, whole } from './nearnorth-kit';
+import { B, block, CUT, parts, sheet, strip, walkIn, whole } from './nearnorth-kit';
 
 /** The houses that took the place of the Cabrini-Green towers, after photos of Parkside of Old Town: blocks of brown and red brick on a foot of pale stone, with bays of
  *  blue metal, balconies and a light top floor under a wide slab; and rows of three floors with a coloured bay at the corner. */
@@ -20,14 +20,14 @@ export const BLOCKS: Record<'hudson' | 'cambridge' | 'larrabee' | 'elm551' | 'oa
 };
 export function midrise(k: Kit, name: keyof typeof BLOCKS) {
   const { ring, y, h: H, floors, corner } = BLOCKS[name], F0 = 4.3, fh = (H - F0) / (floors - 1), top = H - fh, seed = ring.length + floors;
-  const { p } = whole(k, { ring, y, h: H, wall: BROWN, coping: WHITE, parapet: 0.35, roof: 0xd9d6cc }, (S, l, i) => {
+  const { p } = whole(k, { ring, y, h: H, wall: BROWN, coping: WHITE, parapet: 0.35, roof: 0xd9d6cc }, (S, l, i, p) => {
     const L = l / 2, wall = i % 2 ? RED : BROWN; if (l < 3.2) { sheet(S, -L, L, -1, top, wall, B); sheet(S, -L, L, top, H, CREAM, CUT); return; }
     sheet(S, -L, L, F0, top, wall, B); sheet(S, -L, L, -1, F0, STONE, CUT); sheet(S, -L, L, top, H, CREAM, CUT); S.box(0.08, F0, 0, 0.24, 0.4, l + 0.1, WHITE, CUT, 'k'); S.box(0.1, top, 0, 0.26, 0.34, l + 0.1, WHITE, CUT, 'k');
     if (i === corner && name === 'hudson') { cut(S, l, F0, fh, floors, top, H); return; }
     const n = Math.max(1, Math.round(l / 4.4)), w = l / n;
     for (let j = 0; j < n; j++) {
       const z = -L + w * (j + 0.5), kind = n < 3 ? 2 : (j + i) % 4;
-      if (j % 4 !== 3) { glaze(S, 0.03, 0.5, 3.5, z - w / 2 + 0.55, z + w / 2 - 0.55, 2, 1, { glass: 0x2f3c44, bar: SLATE, lit: 0.7, seed: j + i, wide: 0.12 }); } else strip(S, z, 1.1, 1.8, 1.6, 2, { frame: SLATE });
+      if (j % 4 !== 3) { const door = j === (n >> 1) - ((n >> 1) % 4 === 3 ? 1 : 0) && l > 12; walkIn(S, p, z - w / 2 + 0.55, z + w / 2 - 0.55, 3.55, door ? 'office' : (['blinds', 'plants', 'blinds'] as const)[(j + i) % 3], j + i, { bar: 0x8fa0bd, door }); } else strip(S, z, 1.1, 1.8, 1.6, 2, { frame: SLATE });
       if (kind === 0 && floors > 4) S.box(0.22, F0 + (fh * (floors - 2)) / 2 + 0.1, z, 0.44, fh * (floors - 2) - 0.5, w - 1.1, SLATE, M.GLOSS, 'k');
       for (let f = 0; f < floors - 1; f++) { const v = F0 + fh * f, last = f === floors - 2;
         if (last) { strip(S, z, v + 0.75, w - 1.5, 1.75, 3, { frame: 0x4a4d50, seed: seed + f }); continue; }
@@ -88,9 +88,9 @@ export function row(k: Kit, o: Row) {
 /** Terrace 459, 2016: white panels like a chequerboard, dark windows wide and narrow that change places from floor to floor, green recesses. */
 export function terrace(k: Kit) {
   const H = 29.8, ring: XZ[] = [[740.5, 1820.4], [740.6, 1854.4], [805.1, 1853.3], [804.2, 1820.6]], W = 0xefeeea;
-  whole(k, { ring, y: 5.3, h: H, wall: W, coping: W, parapet: 0.9, roof: 0xd2cfc6 }, (S, l, i) => {
+  whole(k, { ring, y: 5.3, h: H, wall: W, coping: W, parapet: 0.9, roof: 0xd2cfc6 }, (S, l, i, p) => {
     const L = l / 2, n = Math.round(l / 3.5), w = l / n; sheet(S, -L, L, -1, H, W, CUT); sheet(S, -L, L, -1, 0.6, 0x5a5d60, CUT, 0.03);
-    for (let f = 0; f < 9; f++) for (let j = 0; j < n; j++) { const y = 0.6 + f * 3.18, z = -L + w * (j + 0.5), odd = (f + j) % 2; if ((j * 7 + f * 3 + i) % 11 === 0 && f) { sheet(S, z - w / 2 + 0.3, z + w / 2 - 0.3, y + 0.2, y + 2.8, 0x5f7a3a, 0, 0.02); sheet(S, z - w / 2 + 0.7, z + w / 2 - 0.3, y + 0.4, y + 2.8, 0x23282b, M.GLASS, 0.03); continue; } strip(S, z + (odd ? 0.35 : -0.35), y + 0.45, odd ? 2.35 : 1.7, 2.1, odd ? 2 : 1, { frame: 0x3b4146, glass: 0x3f5663, seed: j * 9 + f }); }
+    for (let f = 0; f < 9; f++) for (let j = 0; j < n; j++) { const y = 0.6 + f * 3.18, z = -L + w * (j + 0.5), odd = (f + j) % 2; if (!f && l > 40 && (j === n >> 1 || j === (n >> 1) + 1)) { if (j === n >> 1) walkIn(S, p, z - w / 2 + 0.2, z + w * 1.5 - 0.2, 3.3, 'office', 1, { bar: 0x9fb060, door: true, slab: 0x7f9a4a }); continue; } if ((j * 7 + f * 3 + i) % 11 === 0 && f) { sheet(S, z - w / 2 + 0.3, z + w / 2 - 0.3, y + 0.2, y + 2.8, 0x5f7a3a, 0, 0.02); sheet(S, z - w / 2 + 0.7, z + w / 2 - 0.3, y + 0.4, y + 2.8, 0x23282b, M.GLASS, 0.03); continue; } strip(S, z + (odd ? 0.35 : -0.35), y + 0.45, odd ? 2.35 : 1.7, 2.1, odd ? 2 : 1, { frame: 0x3b4146, glass: 0x3f5663, seed: j * 9 + f }); }
     for (let f = 1; f < 9; f++) sheet(S, -L, L, 0.52 + f * 3.18, 0.58 + f * 3.18, 0xbcbab4, 0, 0.015);
   });
 }
@@ -114,14 +114,14 @@ export function schiff(k: Kit) {
  *  Division balconies with orange undersides hang one over another. */
 export function clybourn(k: Kit) {
   const ring: XZ[] = [[745.9, 1774.2], [746.2, 1792.4], [815.3, 1791], [821.2, 1774.9], [776.5, 1732.3], [763.75, 1745.7], [785.9, 1766.7], [783.3, 1773.2]], F0 = 4.9, fh = 2.95, H = F0 + fh * 6 + 0.5, P1 = 0xd9d2c4, P2 = 0xc3b9a8, DK = 0x4a484a, OR = 0xd8602c;
-  whole(k, { ring, y: 5.3, h: H, wall: P1, coping: 0x6a6762, parapet: 0.5, roof: 0xd0cdc4 }, (S, l, i) => {
+  whole(k, { ring, y: 5.3, h: H, wall: P1, coping: 0x6a6762, parapet: 0.5, roof: 0xd0cdc4 }, (S, l, i, p) => {
     const L = l / 2, street = i === 1 || i === 3; sheet(S, -L, L, -1, F0, street || i === 2 ? DK : P2, street || i === 2 ? B : CUT); sheet(S, -L, L, F0, H, street || i === 2 ? P1 : 0x5b5d60, CUT);
     if (i === 2) { // the point
       sheet(S, -L, L, F0, H, 0xe4e0d6, CUT, 0.02); glaze(S, 0.04, 0.3, F0 - 0.7, -L + 1.2, L - 1.2, 8, 2, { glass: 0x3a4a52, bar: 0x2b2f32, lit: 0.85, wide: 0.12 });
       for (let f = 0; f < 6; f++) { const y = F0 + fh * f; glaze(S, 0.05, y + 0.5, y + fh - 0.35, -L + 0.5, -2.9, 3, 1, { glass: 0x4d6672, bar: 0x3a3d40, seed: f, wide: 0.1 }); glaze(S, 0.05, y + 0.5, y + fh - 0.35, 2.9, L - 0.5, 3, 1, { glass: 0x4d6672, bar: 0x3a3d40, seed: f + 9, wide: 0.1 }); strip(S, 0, y + 0.15, 4.6, 2.3, 3, { frame: 0x3a3d40, seed: f, x: 0.03 }); if (f) { S.box(0.95, y + 0.02, 0, 1.9, 0.2, 5.4, OR, 0, 'k'); S.box(0.95, y + 0.14, 0, 1.9, 0.06, 5.4, 0xbdb7a8, CUT, 'kb'); sheet(S, -2.7, 2.7, y + 0.2, y + 1.1, 0x9aa0a2, M.PUNCHED, 1.88); sheet(S, -2.7, 2.7, y + 1.08, y + 1.16, 0x3a3d40, 0, 1.9); } }
       for (let j = 0; j < 7; j++) S.box(0.9, H + 0.6, -3 + j, 2.2, 0.14, 0.12, 0x3a3d40); for (const z of [-3, 3]) S.box(0.1, H + 0.3, z, 0.12, 0.7, 0.12, 0x3a3d40); return;
     }
-    if (street) { const n = Math.round(l / 5.6), w = l / n; for (let j = 0; j < n; j++) { const z = -L + w * (j + 0.5); glaze(S, 0.04, 0.4, 3.5, z - w / 2 + 0.5, z + w / 2 - 0.5, 4, 2, { glass: 0x3a4a52, bar: 0x2b2f32, lit: 0.8, seed: j + i, wide: 0.1 }); S.box(0.45, 3.75, z, 0.9, 0.14, w - 0.8, 0x2b2f32); } S.box(0.12, F0, 0, 0.3, 0.3, l + 0.1, 0xe4e0d6, CUT, 'k'); }
+    if (street) { const n = Math.round(l / 5.6), w = l / n; for (let j = 0; j < n; j++) { const z = -L + w * (j + 0.5); walkIn(S, p, z - w / 2 + 0.5, z + w / 2 - 0.5, 3.6, (['gym', 'office', 'cafe', 'blinds'] as const)[(j + i) % 4], j + i, { bar: 0xa39c90, door: j % 4 === 2 }); S.box(0.45, 3.75, z, 0.9, 0.14, w - 0.8, 0x2b2f32); } S.box(0.12, F0, 0, 0.3, 0.3, l + 0.1, 0xe4e0d6, CUT, 'k'); }
     const m = Math.max(1, Math.round(l / 4.4)), v = l / m; for (let f = 0; f < 6; f++) for (let j = 0; j < m; j++) { const z = -L + v * (j + 0.5), y = F0 + fh * f; if (street) { if ((j + Math.floor(f / 2)) % 2) sheet(S, z - v / 2 + 0.1, z + v / 2 - 0.1, y + 0.1, y + fh - 0.1, P2, CUT, 0.02); S.box(0.06, y, z, 0.18, 0.12, v, 0xe4e0d6, 0, 'k'); } strip(S, z + (j % 2 ? 0.5 : -0.5), y + 0.75, 1.9, 1.55, 2, { frame: 0x4a4d50, seed: f * 9 + j, x: 0.025 }); sheet(S, z + (j % 2 ? 1.2 : -1.45), z + (j % 2 ? 1.45 : -1.2), y + 0.78, y + 2.28, 0xb7c94a, 0, 0.08); if (!street && l > 10 && j % 3 === 1 && f) { S.box(0.7, y + 0.05, z, 1.4, 0.18, 3, OR, 0, 'k'); sheet(S, z - 1.5, z + 1.5, y + 0.2, y + 1.15, 0x9aa0a2, M.PUNCHED, 1.38); } }
     S.box(0.1, H - 0.15, 0, 0.3, 0.4, l + 0.1, 0x6a6762, 0, 'k');
   });
@@ -130,8 +130,8 @@ export function clybourn(k: Kit) {
  *  built. */
 export function post(k: Kit) {
   const ring: XZ[] = [[3.3, 1281.6], [4.4, 1350.3], [37.8, 1350.1], [36.7, 1281.7]], F0 = 4.4, fh = 3.05, H = F0 + fh * 8 + 0.8, W = 0xeae9e5, DK = 0x4c5056, OR = 0xe07b22;
-  whole(k, { ring, y: 4.75, h: H, wall: W, coping: 0xcfcec9, parapet: 0.8, roof: 0xd0cdc4 }, (S, l, i) => {
-    const L = l / 2, n = Math.max(1, Math.round(l / 3.3)), w = l / n; sheet(S, -L, L, F0, H, W, CUT); sheet(S, -L, L, -1, F0, 0x5a5d61, CUT); if (l > 5) glaze(S, 0.04, 0.3, F0 - 0.6, -L + 0.8, L - 0.8, Math.round(l / 1.7), 2, { glass: 0x3a4a52, bar: 0x2b2f32, lit: 0.75, seed: i, wide: 0.1 });
+  whole(k, { ring, y: 4.75, h: H, wall: W, coping: 0xcfcec9, parapet: 0.8, roof: 0xd0cdc4 }, (S, l, i, p) => {
+    const L = l / 2, n = Math.max(1, Math.round(l / 3.3)), w = l / n; sheet(S, -L, L, F0, H, W, CUT); sheet(S, -L, L, -1, F0, 0x5a5d61, CUT); if (l > 5) { const m = Math.max(1, Math.round((l - 1.2) / 6.6)); parts(-L + 0.6, L - 0.6, m).forEach((z, j) => walkIn(S, p, z - (l - 1.2) / m / 2 + 0.35, z + (l - 1.2) / m / 2 - 0.35, F0 - 0.6, (['cafe', 'office', 'clothes', 'gym', 'art'] as const)[(j + i * 2) % 5], j + i, { bar: 0xb9bcbd, door: j % 3 === 1 || m === 1, slab: W })); }
     for (let j = 0; j < n; j++) { const z = -L + w * (j + 0.5), dark = l > 24 && (j % 7 === 6); if (dark) sheet(S, z - w / 2, z + w / 2, F0, H, DK, CUT, 0.015); for (let f = 0; f < 8; f++) { const y = F0 + 0.35 + fh * f; if (l < 3) continue; if (f % 2 === 0) sheet(S, z - 1.05, z + 1.05, y, y + fh * 2 - 0.7, DK, 0, 0.018); strip(S, z + (j % 2 ? 0.2 : -0.2), y + 0.35, 1.65, 1.95, 2, { frame: 0x2f3338, glass: 0x3f5059, seed: f * 11 + j, x: 0.02 }); } }
     if (i === 3) { S.box(0.55, (H + 3) / 2, L - 5.4, 1.1, H - 3, 0.7, OR, M.GLOSS, 'k'); sheet(S, L - 7.2, L - 5.7, 3, H, OR, M.GLOSS, 0.05); } S.box(0.15, F0, 0, 0.4, 0.34, l + 0.2, W, CUT, 'k');
   });
@@ -139,11 +139,11 @@ export function post(k: Kit) {
 /** The Seng on Blackhawk Street, 2023, after photos: five floors in charcoal with a pattern of upright ribs, square windows with one red reveal, shops of glass at the cut corner. */
 export function seng(k: Kit) {
   const ring: XZ[] = [[-109, 1297.6], [-90.15, 1327.5], [-55.9, 1316.7], [-67.6, 1283.5], [-87.4, 1284.1]], C = 0x6e737a, D2 = 0x5a5f66, F0 = 4.2, fh = 3.1, H = F0 + fh * 4 + 0.7;
-  whole(k, { ring, y: 4.6, h: H, wall: C, coping: 0x33373b, parapet: 0.6, roof: 0xc9c6bd }, (S, l, i) => {
+  whole(k, { ring, y: 4.6, h: H, wall: C, coping: 0x33373b, parapet: 0.6, roof: 0xc9c6bd }, (S, l, i, p) => {
     const L = l / 2, n = Math.round(l / 3.6), w = l / n; sheet(S, -L, L, F0, H, C, CUT); sheet(S, -L, L, -1, F0, D2, B); S.box(0.08, F0, 0, 0.22, 0.24, l + 0.1, 0x33373b, 0, 'k'); S.box(0.1, H - 0.2, 0, 0.3, 0.42, l + 0.2, 0x33373b, 0, 'k');
     for (let j = 0; j < n; j++) { const z = -L + w * (j + 0.5); for (let e = 0; e < 3; e++) sheet(S, z - w / 2 + e * 0.22, z - w / 2 + e * 0.22 + 0.09, F0 + 0.2, H - 0.5, D2, 0, 0.02);
       for (let f = 0; f < 4; f++) { const y = F0 + 0.75 + fh * f; sheet(S, z - 0.62, z + 1.32, y - 0.12, y + 1.98, 0x9a4a36, 0, 0.022); strip(S, z + 0.42, y, 1.55, 1.8, 2, { frame: 0x25282b, glass: 0x54707d, seed: f * 9 + j + i, x: 0.02 }); }
-      if (i > 2 || j % 3 !== 2) glaze(S, 0.04, 0.5, 3.4, z - w / 2 + 0.4, z + w / 2 - 0.4, 2, 1, { glass: 0x33424a, bar: 0x25282b, lit: 0.7, seed: j + i, wide: 0.1 }); }
+      if (i > 2 || j % 3 !== 2) walkIn(S, p, z - w / 2 + 0.4, z + w / 2 - 0.4, 3.5, (['office', 'cafe', 'blinds', 'gym'] as const)[(j + i) % 4], j + i, { bar: 0xa7abae, door: j === 1, slab: 0x9a4a36 }); }
   });
 }
 

@@ -2,6 +2,7 @@
 import { writeFileSync } from 'node:fs';
 import { boot, pause } from './boot.mjs';
 import { C } from '../../src/world/classes';
+import { STYLE } from '../../src/world/palette';
 import { STOOP } from '../../src/world/collision';
 import { fencesOf } from '../../src/world/build/fences';
 import { Laid } from '../../src/world/build/ground';
@@ -48,6 +49,10 @@ for (const [i, j] of T) {
   const lineOf = new Map(); F.forEach((f, n) => { const done = new Set(); for (let t = 0; t <= 4; t++) { const k = key(f.A[0] + ((f.B[0] - f.A[0]) * t) / 4, f.A[1] + ((f.B[1] - f.A[1]) * t) / 4); if (!done.has(k)) { done.add(k); put(lineOf, k, n); } } });
   const around = (g, f) => { const out = new Set(), x = [Math.min(f.A[0], f.B[0]) - 0.7, Math.max(f.A[0], f.B[0]) + 0.7], z = [Math.min(f.A[1], f.B[1]) - 0.7, Math.max(f.A[1], f.B[1]) + 0.7]; for (let b = Math.floor(z[0] / 4); b <= Math.floor(z[1] / 4); b++) for (let a = Math.floor(x[0] / 4); a <= Math.floor(x[1] / 4); a++) for (const v of g.get(b * 1000 + a) ?? []) out.add(v); return out; };
   if (process.env.DUMP && NEAR) { const q = (v) => Math.round(v * 100) / 100, seen = new Set(), S = []; for (const l of cells.values()) for (const g of l) if (!seen.has(g)) { seen.add(g); if (g.y0 < lay.y(...g.p.map((v) => Math.max(0, Math.min(255.9, v)))) + 1.2) S.push([q(X + g.p[0]), q(Z + g.p[1]), q(X + g.r[0]), q(Z + g.r[1]), g.what === 'wall' ? 0 : 1]); } dump.push({ X, Z, S, F: F.map((f) => [q(X + f.A[0]), q(Z + f.A[1]), q(X + f.B[0]), q(Z + f.B[1]), NAME[f.k], f.map ? 1 : 0, q(f.h)]), P: [...pins.values()].flat().map((p) => [q(X + p[0]), q(Z + p[1]), q(p[2]), trees.has(`${Math.round(p[0] * 4)},${Math.round(p[1] * 4)}`) ? 1 : 0]), steps: Array.from(base.steps), pads: Array.from(base.pads), doors: Array.from(base.doors), cls: Buffer.from(cls).toString('base64') }); }
+  const garages = [], R = (await loadPack(W.abs(`c/${i}_${j}.bin`))).a; for (let b = 0; b < (R.bstyle?.length ?? 0); b++) if (base.keep.bstyle[b] === STYLE.GARAGE) for (let r = R.pr0[R.bp0[b]], v = R.rv0[r], e = R.rv0[r + 1]; v < e; v++) { // the way out of every garage door: middle, turn, how far, half of its width
+    const u = v + 1 < e ? v + 1 : R.rv0[r], ax = chunk / 2 + R.vxy[v * 2] * 0.01, az = chunk / 2 + R.vxy[v * 2 + 1] * 0.01, dx = chunk / 2 + R.vxy[u * 2] * 0.01 - ax, dz = chunk / 2 + R.vxy[u * 2 + 1] * 0.01 - az, L = Math.hypot(dx, dz); if ((R.vf[v] & 3) < 2 || L <= 3.2) continue;
+    const x = ax + dx / 2, z = az + dz / 2; let to = 0.25; while (to < 6 && !PUBLIC.has(at(x - (dz / L) * to, z + (dx / L) * to))) to += 0.25; if (to < 6) garages.push([x, z, Math.atan2(-dx, -dz), to, L / 2 - 0.4]);
+  }
   F.forEach((f, n) => {
     const { A, B, l } = f, ux = (B[0] - A[0]) / l, uz = (B[1] - A[1]) / l, P = (t) => [A[0] + ux * t * l, A[1] + uz * t * l];
     const WL = [...around(cells, f)]; let hit = false;
@@ -55,6 +60,7 @@ for (const [i, j] of T) {
     if (!hit) for (let k = 0; k < base.pads.length; k += 9) { const [x, z, a, u0, u1, w0, w1] = base.pads.slice(k, k + 9); if (Math.abs(x - A[0]) + Math.abs(z - A[1]) > 14) continue; const r = through(A, B, x, z, a, u0, u1 - 0.05, w0 + 0.05, w1 - 0.05); if (r && (r[1] - r[0]) * l > 0.04) { say('porch', f, (r[0] + r[1]) / 2, (r[1] - r[0]) * l); hit = true; break; } }
     const ways = []; for (let k = 0; k < base.doors.length; k += 4) if (base.doors[k + 3] > 0) ways.push([base.doors[k], base.doors[k + 1], base.doors[k + 2], Math.max(0.2, base.doors[k + 3] - 0.75)]);
     for (const [x, z, a, foot] of ways) { if (Math.abs(x - A[0]) + Math.abs(z - A[1]) > 16) continue; const c = Math.cos(a), e = Math.sin(a); let to = foot; while (to < 8 && !HARD.has(at(x + c * to, z - e * to))) to += 0.25; const r = through(A, B, x, z, a, foot, to + 0.2, -0.45, 0.45); if (r && (r[1] - r[0]) * l > 0.1) say('door', f, (r[0] + r[1]) / 2, (r[1] - r[0]) * l); }
+    for (const [x, z, a, to, w] of garages) { if (Math.abs(x - A[0]) + Math.abs(z - A[1]) > 16) continue; const r = through(A, B, x, z, a, 0.05, to, -w, w); if (r && (r[1] - r[0]) * l > 0.15) say('garage', f, (r[0] + r[1]) / 2, (r[1] - r[0]) * l); }
     const got = new Set(); for (const g of WL) { // through it, not only up to it
       if (got.has(g.what)) continue; const dx = g.r[0] - g.p[0], dz = g.r[1] - g.p[1], D = ux * dz - uz * dx; if (Math.abs(D) < 0.15 * Math.hypot(dx, dz)) continue;
       const t = ((g.p[0] - A[0]) * dz - (g.p[1] - A[1]) * dx) / D, q = ((g.p[0] - A[0]) * uz - (g.p[1] - A[1]) * ux) / D, y = f.ya + ((f.yb - f.ya) * t) / l; if (q < 0 || q > 1 || t < 0.13 || t > l - 0.13 || g.y1 < y + 0.1 || g.y0 > y + f.h - 0.05) continue;
