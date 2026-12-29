@@ -1,8 +1,8 @@
 // The tunnels for walkers: on foot and on a bicycle through each of them and up every way that leads out, a clear view from end to end, the road above it as whole as before, and
 // nobody who falls through or stays stuck.
-import { PASSAGES } from '../../src/landmarks/exteriors/passages.data';
-import { cells } from '../../src/landmarks/exteriors/passages';
 import { boot, suite } from './boot.mjs';
+import { PASSAGES } from '../../src/landmarks/exteriors/passages.data';
+import { cells } from '../../src/landmarks/exteriors/passages.plan';
 
 const t = suite('passages'), s = await boot({ settings: { life: 0 }, radius: 140 }), { world: W, player: P, game: G } = s, only = process.env.SIM_ONLY?.split(',');
 const long = (a) => a.slice(1).reduce((l, p, i) => l + Math.hypot(p[0] - a[i][0], p[1] - a[i][1]), 0);

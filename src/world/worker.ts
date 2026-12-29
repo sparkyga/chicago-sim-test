@@ -19,7 +19,7 @@ import { BANKS, ROOFS, WANT, grow } from './build/grow';
 import { plantPoles } from './build/alleys';
 import { plantStreet } from './build/street';
 import { flush, land } from './landings';
-import { pierce } from './bores';
+import { pierce, pierceSnow } from './bores';
 
 /** A ring in chunk metres and what to leave out inside it: 1 trees, 2 street furniture, 4 parked cars, 8 buildings, 16 decks, 32 front doors, 64 everything on a wall, 128 the look of railings on bridges, 256 painted lines and slivers of raised ground in a roadway, 512 what is drawn of slivers beside it. The last two only above `y` metres. 1024 makes lawn of bare earth, 2048 posts under canopies, 4096 yards and small plants (`PEN`), 8192 the blanket of snow, in a convex ring. */
 export interface Clearing { ring: Float32Array; what: number; y?: number }
@@ -265,7 +265,8 @@ self.onmessage = async (e: MessageEvent<Job>) => {
       const decks = buildDecks(p, j.size), ground = buildGround(p, j.size, decks && new DeckGrid(decks, 0, 0), docks); if (j.pierce?.length) pierce(ground, j.pierce, new HeightGrid(a.hgt as Int16Array));
       const facades = base && a.bstyle ? buildFacades(p) : null, props = buildProps(p, j.size, H, posts, steps, doors, pads);
       const bare = (j.clear ?? []).filter((c) => c.what & 1), trees = buildTrees(p, j.size, H, posts, steps, (x, z) => bare.some((c) => inRing(c.ring, x, z))); let had = posts.length;
-      const green = await grow(p, j, H, ground, trees, posts, steps, doors, pads, decks?.tri, facades); // before the posts are packed: sheds and grills are solid
+      const green = await grow(p, j, H, ground, trees, posts, steps, doors, pads, decks?.tri, facades); if (j.pierce?.length && green.drift) pierceSnow(green.drift, j.pierce, H);
+      // before the posts are packed: sheds and grills are solid
       if (!base) { // the rest is there already
         (self as unknown as Worker).postMessage({ id: j.id, res: res = { ...green, balls: [null, null, null, null, green.drift && ballOf(green.drift.pos)], posts: new Float32Array(posts.slice(had)), ms: performance.now() - t0 } }, [...buffers(res, new Set())]);
         return;

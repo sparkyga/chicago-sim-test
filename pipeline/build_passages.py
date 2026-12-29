@@ -39,6 +39,7 @@ def tile(i, j):
     return {k: np.frombuffer(b, t[h[k][0]], h[k][2], 8 + n + h[k][1]) for k in ("cls", "hgt")}
 
 
+FRONT = {}  # the walls beside portals: a point, the way along, the way out, how far
 ROAD, tiles = {1, 2, 3, 4, 5, 30, 31, 32, 41}, {}  # classes a street is made of, see src/world/classes.ts
 
 
@@ -68,6 +69,22 @@ def soil(w, reach=6.5):
                     h = y(x, z)
                     if abs(h - t["hgt"].reshape(129, 129)[cv // 2, cu // 2] * 0.01) > 0.15:
                         out.append([x, z, round(h, 2)])
+    # Before the wall beside a portal the bank of the street has no place at all.
+    for p, f, n, reach in FRONT.get(w["id"], []):
+        for x in range(int(p[0] - 24) // 2 * 2, int(p[0]) + 26, 2):
+            for z in range(int(p[1] - 24) // 2 * 2, int(p[1]) + 26, 2):
+                s, d = (x - p[0]) * f[0] + (z - p[1]) * f[1], (x - p[0]) * n[0] + (z - p[1]) * n[1]
+                i, j = (x + 3584) // 256, (z + 4352) // 256
+                if (x, z) in seen or not (-6 < s < reach + 4 and 0.3 < d < 9):
+                    continue
+                t = tiles.setdefault((i, j), tile(i, j)) if (i, j) not in tiles else tiles[i, j]
+                cu, cv = x + 3584 - i * 256, z + 4352 - j * 256
+                if t is None or int(t["cls"].reshape(512, 512)[cv * 2, cu * 2]) in ROAD - {41}:
+                    continue
+                seen.add((x, z))
+                h = y(x, z)
+                if abs(h - t["hgt"].reshape(129, 129)[cv // 2, cu // 2] * 0.01) > 0.15:
+                    out.append([x, z, round(h, 2)])
     return out
 
 
@@ -98,14 +115,15 @@ def wing(w, e, side, reach):
         q = p[0] + f[0] * s, p[1] + f[1] * s
         h = float(np.median([y(q[0] + n[0] * d, q[1] + n[1] * d) for d in (3.1, 3.4, 3.7)]))
         at.append([round(q[0] + n[0] * 1.6, 2), round(q[1] + n[1] * 1.6, 2), round(h + 0.12, 2)])
+    FRONT.setdefault(w["id"], []).append((p, f, n, reach))
     return {"half": 1.6, "lawn": True, "at": at}
 
 
 out, wings, soils = {}, {}, {}
 for w in ALL:
     ws = w.get("wings")
-    soils[w["id"]] = soil(w)
     wings[w["id"]] = [wing(w, e, side, ws[e][k]) for e in (0, 1) for k, side in enumerate((1, -1)) if ws[e][k]] if ws else []
+    soils[w["id"]] = soil(w)
     w["runs"] += wings[w["id"]]
     rows = []
     for run in w["runs"]:

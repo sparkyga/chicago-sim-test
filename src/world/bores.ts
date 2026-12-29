@@ -25,18 +25,23 @@ export function boreAt(bores: readonly Bore[], x: number, z: number): { b: Bore;
 }
 export const boxOf = ({ p }: Bore) => { const X = p.map((q) => q[0]), Z = p.map((q) => q[1]); return [Math.min(...X), Math.max(...X), Math.min(...Z), Math.max(...Z)]; };
 
+/** What of a mesh is cut: `land` numbers of its index, and how many of them, `flat`, are the surface itself. */
+type Cut = Pick<GroundGeo, 'pos' | 'nrm' | 'cls' | 'idx' | 'flat' | 'land'>;
+/** The blanket of snow is cut like the ground below it, a little wider, so that no side of it is left along the cut. */
+export function pierceSnow(d: { pos: Float32Array; nrm: Int8Array; sn: Uint8Array; idx: GroundGeo['idx'] }, rings: Float32Array[], H: HeightGrid) { const g: Cut = { pos: d.pos, nrm: d.nrm, cls: d.sn, idx: d.idx, flat: d.idx.length, land: d.idx.length }; pierce(g, rings, H, 0.04); d.pos = g.pos; d.nrm = g.nrm; d.sn = g.cls; d.idx = g.idx; }
+
 /** Cut the drawn ground open over convex rings (x, z, … in chunk metres), curbs and banks too. What is left of a triangle stays in its plane, so its neighbours still fit.
  *  Bridges, which come after the ground in the list, stay. */
-export function pierce(g: GroundGeo, rings: Float32Array[], H: HeightGrid) {
-  refine(g, rings, H);
+export function pierce(g: Cut, rings: Float32Array[], H: HeightGrid, wide = 0) {
+  const C = g.cls.length / (g.pos.length / 3); refine(g, rings, H, C);
   const pos = Array.from(g.pos), nrm = Array.from(g.nrm), cls = Array.from(g.cls), n0 = pos.length / 3, end = g.land, out: number[] = []; let flat = 0, hit = false;
   /** Point between two corners, once for each pair, so that triangles side by side share it. */
   const made = new Map<string, number>(), mid = (i: number, j: number, t: number, key: string) => {
     const had = made.get(key); if (had !== undefined) return had; const k = pos.length / 3, m = (a: number[], w: number, c: number) => a[i * w + c] + (a[j * w + c] - a[i * w + c]) * t;
-    for (let c = 0; c < 3; c++) pos.push(m(pos, 3, c)); for (let c = 0; c < 4; c++) nrm.push(Math.round(m(nrm, 4, c))); cls.push(cls[i]); made.set(key, k); return k;
+    for (let c = 0; c < 3; c++) pos.push(m(pos, 3, c)); for (let c = 0; c < 4; c++) nrm.push(Math.round(m(nrm, 4, c))); for (let c = 0; c < C; c++) cls.push(cls[i * C + c]); made.set(key, k); return k;
   };
   const R = rings.map((r) => { const n = r.length / 2; let a = 0; for (let i = 0; i < n; i++) { const j = (i + 1) % n; a += r[i * 2] * r[j * 2 + 1] - r[j * 2] * r[i * 2 + 1]; } const s = Math.sign(a), X = r.filter((_, i) => !(i % 2)), Z = r.filter((_, i) => i % 2);
-    return { box: [Math.min(...X), Math.max(...X), Math.min(...Z), Math.max(...Z)], L: Array.from({ length: n }, (_, i) => { const j = (i + 1) % n, ex = r[j * 2] - r[i * 2], ez = r[j * 2 + 1] - r[i * 2 + 1], l = Math.hypot(ex, ez) || 1; return [(-ez / l) * s, (ex / l) * s, ((ez * r[i * 2] - ex * r[i * 2 + 1]) / l) * s]; }) }; });
+    return { box: [Math.min(...X) - wide, Math.max(...X) + wide, Math.min(...Z) - wide, Math.max(...Z) + wide], L: Array.from({ length: n }, (_, i) => { const j = (i + 1) % n, ex = r[j * 2] - r[i * 2], ez = r[j * 2 + 1] - r[i * 2 + 1], l = Math.hypot(ex, ez) || 1; return [(-ez / l) * s, (ex / l) * s, ((ez * r[i * 2] - ex * r[i * 2 + 1]) / l) * s + wide]; }) }; });
   for (let t = 0; t < end; t += 3) {
     const tri = [g.idx[t], g.idx[t + 1], g.idx[t + 2]], X = tri.map((v) => pos[v * 3]), Z = tri.map((v) => pos[v * 3 + 2]), x0 = Math.min(...X), x1 = Math.max(...X), z0 = Math.min(...Z), z1 = Math.max(...Z);
     let polys = [tri];
@@ -70,7 +75,7 @@ export const lid = (h: number, cls: number) => (isWater(cls) ? h : h + RAISE[cls
 
 /** Around the cuts the ground may have been raised behind a wall. The triangles of the map are too large to follow that, so their long edges are halved, each by itself: two triangles beside
  *  each other always agree. */
-function refine(g: GroundGeo, rings: Float32Array[], H: HeightGrid) {
+function refine(g: Cut, rings: Float32Array[], H: HeightGrid, C: number) {
   const NEAR = 4.4, LONG = 1.9, pos = Array.from(g.pos), nrm = Array.from(g.nrm), cls = Array.from(g.cls), out: number[] = [], mids = new Map<number, number>(); let flat = 0;
   const B = rings.map((r) => { let [a, b, c, d] = [1e9, -1e9, 1e9, -1e9]; for (let i = 0; i < r.length; i += 2) { a = Math.min(a, r[i]); b = Math.max(b, r[i]); c = Math.min(c, r[i + 1]); d = Math.max(d, r[i + 1]); } return [a - NEAR, b + NEAR, c - NEAR, d + NEAR, r] as const; });
   const close = (x: number, z: number) => B.some(([a, b, c, d, r]) => { if (x < a || x > b || z < c || z > d) return false; for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) { const ex = r[i] - r[j], ez = r[i + 1] - r[j + 1], t = Math.max(0, Math.min(1, ((x - r[j]) * ex + (z - r[j + 1]) * ez) / (ex * ex + ez * ez || 1))); if (Math.hypot(x - r[j] - ex * t, z - r[j + 1] - ez * t) < NEAR) return true; } return false; });
@@ -78,7 +83,7 @@ function refine(g: GroundGeo, rings: Float32Array[], H: HeightGrid) {
   const long = (i: number, j: number) => { const ax = pos[i * 3], az = pos[i * 3 + 2], bx = pos[j * 3], bz = pos[j * 3 + 2], l = Math.hypot(bx - ax, bz - az); if (l < LONG) return 0; const n = Math.min(12, Math.ceil(l / 3)); for (let k = 0; k <= n; k++) if (close(ax + ((bx - ax) * k) / n, az + ((bz - az) * k) / n)) return l; return 0; };
   const mid = (i: number, j: number) => {
     const key = Math.min(i, j) * 4194304 + Math.max(i, j), had = mids.get(key); if (had !== undefined) return had; const k = pos.length / 3, ax = pos[i * 3], az = pos[i * 3 + 2], bx = pos[j * 3], bz = pos[j * 3 + 2], x = (ax + bx) / 2, z = (az + bz) / 2;
-    pos.push(x, (pos[i * 3 + 1] + pos[j * 3 + 1]) / 2 + H.at(x, z) - (H.at(ax, az) + H.at(bx, bz)) / 2, z); for (let c = 0; c < 4; c++) nrm.push(Math.round((nrm[i * 4 + c] + nrm[j * 4 + c]) / 2)); cls.push(cls[i]); mids.set(key, k); return k;
+    pos.push(x, (pos[i * 3 + 1] + pos[j * 3 + 1]) / 2 + H.at(x, z) - (H.at(ax, az) + H.at(bx, bz)) / 2, z); for (let c = 0; c < 4; c++) nrm.push(Math.round((nrm[i * 4 + c] + nrm[j * 4 + c]) / 2)); for (let c = 0; c < C; c++) cls.push(C > 1 ? Math.round((cls[i * C + c] + cls[j * C + c]) / 2) : cls[i]); mids.set(key, k); return k;
   };
   const go = (a: number, b: number, c: number) => {
     const E = [long(a, b), long(b, c), long(c, a)], m = Math.max(...E); if (!m) { out.push(a, b, c); return; }
