@@ -105,7 +105,16 @@ On 8c46e096, after the last hand-ins, spread over the machines; `houses`, `apron
 | on ae7e66e8 | `houses aprons free visit green walk yards stoops gap` green |
 | on 8d2aa42c, after the southeast | `free visit green book city lanes memorials parks yards seams` green; `houses` 4/4 on 3a93ff2b |
 
-## Open reds, for the eyes
+## Numbers
+
+On 8a854259, those of the version online (08c618d8) in brackets.
+
+- Pages: 16,131 (11,105).
+- Ten streets: 1,308 k triangles (1,294 k), phone 785 k (790 k). That is 1.0 % more and 0.6 % less.
+- To start: 15.8 MB until nothing loads any more (14.8), main script 2.80 MB packed (2.83). The folder `dist` has 158 MB (156).
+- Routes: 612,637 squares (609,475), 133,384 closed ways; `finder` 30/30, `route` 12/12. On foot they use 11 of the 12 tunnels; not the one to the east platform at Clybourn.
+
+## What is left
 
 - Places without a way out: the lead searched the whole map on 8c46e096, eight places; six have ladders now (`ladders.bin`, 1,560, in 5e5f1abc), one is closed, one is the roof beyond the border. The terrace of The Whitney, -1030,1896 and 1245,935 were tried one by one: a way out everywhere.
 - `free`, now and then, a gap between two roofs that catches somebody: 3436 and 3438 N Hamilton (-2677.25,-2705.85, seed 303763), -266.6,-3810.8 (seed 771, older than this round).
