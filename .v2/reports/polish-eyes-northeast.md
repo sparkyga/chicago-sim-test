@@ -34,6 +34,6 @@ What belongs to others went to eyes-nw, eyes-sw and eyes-se in one message each.
 
 ## Checked, with the common branch of 09:07 merged
 
-`near` 8/8, `fronts` 9/9, `book` 8/8, `stoops` 5/5, `visit` 12/12. `free` 11/12: one gap between two roofs on Hamilton (-2677.25,-2705.85), the same on the common branch without this one. `green` 14/14 and `data` 17/17 before that merge, not since. `houses` and `aprons` not run, as told. Ten streets: 1,308 k triangles on average, the same as the common branch; one view 5 k and four draw calls more. Not looked at in a browser on a phone.
+`near` 8/8, `fronts` 9/9, `book` 8/8, `stoops` 5/5, `visit` 12/12. `free` 12/12 with one seed (68192) and 11/12 with another (303763): one gap between two roofs on Hamilton (-2677.25,-2705.85), the same on the common branch without this one. `green` 14/14, `data` 17/17. `houses` and `aprons` not run, as told. Ten streets: 1,308 k triangles on average, the same as the common branch; one view 5 k and four draw calls more. Not looked at in a browser on a phone.
 
 No tiles and no `.bin` have to be made again.
