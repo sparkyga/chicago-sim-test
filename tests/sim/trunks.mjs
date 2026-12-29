@@ -9,7 +9,7 @@ import { boot, pause } from './boot.mjs';
 
 const [, , part, parts, file, every] = process.argv, s = await boot({ radius: 135, settings: { life: 0 } }), { game: G, world: W } = s, { x0, z0, chunk } = W.man, K = W.collision, rows = [], own_ = (kind, q) => { for (const c of W.chunks.values()) { let S = kept.get(c); if (!S) kept.set(c, S = { prisms: new Set(c.solids.prisms), segs: new Set(c.solids.segs), posts: new Set(c.solids.posts) }); if (S[kind].has(q)) return true; } return false; }, kept = new WeakMap(), set = (...k) => new Set(k);
 for (const q of G.sites.list) if (q.r !== 'chunk' && q.r < 330) q.r = 330;
-const ROAD = set(C.STREET, C.HIGHWAY, C.PAINT_WHITE, C.PAINT_YELLOW, C.PAINT_GREEN, C.ALLEY), DRIVE = set(C.ALLEY, C.SERVICE, C.PARKING, C.LOT_PAINT), WALK = set(C.SIDEWALK, C.PLAZA, C.PAVED, C.CURB, C.TACTILE), PATHS = set(C.PATH, C.TRAIL, C.STEPS, C.PIER, C.BOARDWALK), ODD = set(C.LAKE, C.RIVER, C.POND, C.POOL, C.COURT, C.TRACK, C.TIES, C.PLATFORM, C.DECK, C.WALL, C.COURT_PAINT, C.INFIELD), ROSE = Array.from({ length: 32 }, (_, i) => [Math.cos(i * Math.PI / 16), Math.sin(i * Math.PI / 16)]);
+const ROAD = set(C.STREET, C.HIGHWAY, C.PAINT_WHITE, C.PAINT_YELLOW, C.PAINT_GREEN, C.ALLEY), DRIVE = set(C.ALLEY, C.SERVICE, C.PARKING, C.LOT_PAINT), WALK = set(C.SIDEWALK, C.PLAZA, C.PAVED, C.CURB, C.TACTILE), PATHS = set(C.PATH, C.TRAIL, C.STEPS, C.PIER, C.BOARDWALK), ODD = set(C.LAKE, C.RIVER, C.POND, C.POOL, C.COURT, C.TRACK, C.TIES, C.PLATFORM, C.DECK, C.WALL, C.COURT_PAINT, C.INFIELD), SOFT = set(C.LAWN, C.GRASS, C.MEADOW, C.WOODS, C.FLOWERS, C.DIRT), ROSE = Array.from({ length: 32 }, (_, i) => [Math.cos(i * Math.PI / 16), Math.sin(i * Math.PI / 16)]);
 const called = Object.fromEntries(Object.entries(P).map(([k, v]) => [v, k.toLowerCase()]));
 const all = W.man.chunks.filter(([i]) => i % Number(every || 1) === 0).sort((p, q) => p[0] - q[0] || (p[0] % 2 ? q[1] - p[1] : p[1] - q[1])), mine = all.slice(Math.round((part * all.length) / parts), Math.round(((+part + 1) * all.length) / parts));
 for (const [i, j] of mine) {
@@ -31,6 +31,7 @@ for (const [i, j] of mine) {
       if (at === C.SIDEWALK && way) { const f = room(WALK, u, v), b = room(WALK, -u, -v); free = Math.max(f, b) - r; if (free < 1.5) why.push('walk shut'); else if (road > 1.55) why.push('middle of the walk'); }
       else if (PATHS.has(at)) why.push('path'); else { const w = ROSE.map(([a, b]) => room(WALK, a, b)); free = Math.max(...w) - r; if (way && road < 4.5 && road > 1.55 || free < 1.5) why.push('paved ground'); }
     }
+    if (SOFT.has(at) && ROSE.some(([a, b]) => { const g = cls(X + a * (r + 0.1), Z + b * (r + 0.1)); return g !== C.CURB && (WALK.has(g) || PATHS.has(g)); })) why.push('touches paving');
     if (WALK.has(at) && way && road < 7) { let wall = 9; for (const [u, v] of ROSE) for (let d = 0.2; d < Math.min(wall, road); d += 0.2) if (K.blocked(X + u * d, Z + v * d, y + 0.8, y + 1.6)) wall = d; if (wall < road - 0.2) why.push('at a front'); }
     for (const p of K.near(X, Z, r, [])) {
       if (p.z0 > y + 2.2 || topAt(p, X, Z) < y + 0.25) continue;
