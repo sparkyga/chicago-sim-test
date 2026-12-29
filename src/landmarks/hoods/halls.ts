@@ -4,10 +4,11 @@ import type { Shape } from '../../world/build/shape';
 import { C } from '../../world/classes';
 import { each, mine, win } from '../exteriors/facade';
 import { vacate } from '../exteriors/house';
-import { clearWall, group, type Kit, type Place } from '../exteriors/kit';
+import { clearWall, group, quarter, type Kit, type Place } from '../exteriors/kit';
 import { flat, type XZ } from '../exteriors/roofs';
 import { plain, rnd, stoop, words } from '../exteriors/townhouses';
 import { RING } from './halls.data';
+import { goodsOf, inside, type Inside } from './northcenter-shops';
 
 /** Large halls: works, warehouses, garages for trucks, showrooms. The rules give a long hall one bay over and over, with the name of its company on every corner; here every
  *  wall that looks at a street is written down bay by bay. In the frame of a wall +x points out of it and the reader's left is +z. */
@@ -22,7 +23,7 @@ export interface Hall {
   id: string; /** What it is and what that rests on. */ what: string; ring: string; h: number; wall: number; code?: number; side?: number; sideCode?: number; roof?: number;
   coping?: number; trim?: number; frame?: number; /** Paint of gates and doors, in turn. */ doors?: number[]; /** Height of the upper floors over the ground. */ levels?: number[];
   /** Piers between the bays: how wide, how far out. */ pier?: [number, number]; /** Seams between slabs of concrete. */ seams?: boolean; /** Bands along the fronts: bottom, height, colour. */ bands?: [number, number, number][];
-  base?: number; baseH?: number; glass?: number; fronts: Record<number, string | Seg[]>; /** Coolers and vents on the roof. */ units?: number;
+  base?: number; baseH?: number; glass?: number; fronts: Record<number, string | Seg[]>; /** Coolers and vents on the roof. */ units?: number; /** What stands behind the shop windows, or it is drawn by lot. */ goods?: Inside;
   /** Names: edge, place along it from the reader's left (0 to 1), height, size, letters, ground (none: letters cut out). */ signs?: [number, number, number, number, number, string, string, string][];
 }
 
@@ -42,7 +43,7 @@ function bay(p: Place, S: Shape, c: string, a: number, b: number, y0: number, y1
     case 'x': { const u = Math.min(w - 1, 4.4), y = lo + (low ? 1.2 : 0.8), h = Math.min(y1 - y - 0.8, 2.5), k = ((wall >> 16) & 255) > 150 ? 0xa89a86 : 0x94604c; sheet(S, X, m - u / 2, m + u / 2, y, y + h, k, B); slab(m, u + 0.3, y - 0.16, 0.16, 0.14, trim); slab(m, u + 0.5, y + h, 0.24, 0.08, trim); break; }
     case 'k': { const n = w > 4.4 ? 2 : 1; for (let i = 0; i < n; i++) pane(m + (n === 2 ? (i ? -1 : 1) * w * 0.24 : 0), Math.min(1.5, w / n - 0.7), lo + (low ? 1.1 : 0.9), Math.min(1.55, H - 1.9), 2, 1); break; }
     case 'G': { const u = w - 0.3; sheet(S, X, a + 0.15, b - 0.15, lo + 0.12, y1 - 0.4, glass, lit ? M.WINDOW : G); const n = Math.max(1, Math.round(u / 1.9)), rows = Math.max(1, Math.round((H - 0.5) / 2.2)); for (let i = 0; i <= n; i++) { const z = a + 0.15 + (u * i) / n; S.box(0.06, (lo + y1 - 0.28) / 2, z, 0.1, y1 - lo - 0.5, 0.13, frame, 0, 'ktb'); } for (let i = 0; i <= rows; i++) S.box(0.06, lo + 0.14 + ((y1 - lo - 0.55) * i) / rows, m, 0.1, 0.12, u, frame, 0, 'k'); break; }
-    case 's': { const u = w - 0.7, y = lo + 0.55, h = Math.min(2.5, H - 1.3); slab(m, u + 0.1, lo - 0.3, 0.8, 0.08, frame); pane(m, u, y, h, Math.max(1, Math.round(u / 1.6)), 1, false, 0); break; }
+    case 's': { const u = w - 0.7, y = lo + 0.55, h = Math.min(2.5, H - 1.3); slab(m, u + 0.1, lo - 0.3, 0.8, 0.08, frame); pane(m, u, y, h, Math.max(1, Math.round(u / 1.6)), 1, false, 0); inside(p, o.goods ?? goodsOf('', seed), 0.05, y + 0.05, y + h - 0.05, m - u / 2, m + u / 2, seed % 3); break; }
     case 'o': { const u = Math.min(w - 0.5, 3.2); sheet(S, X, m - u / 2, m + u / 2, lo - 0.3, lo + 3, frame); win(S, X + 0.02, lo + 0.04, m, Math.min(2, u - 0.3), 2.2, { cols: 2, rows: 1, frame: 0x9aa0a2, sill: false, glass, lit: true, bar: 0.09 }); win(S, X + 0.02, lo + 2.36, m, u - 0.25, 0.5, { cols: 3, rows: 1, frame: 0x9aa0a2, sill: false, glass, lit: true }); S.box(0.7, lo + 3.12, m, 1.4, 0.2, u + 0.7, o.trim ?? 0x3a3e40, 0); S.box(0.06, lo + 1.05, m - 0.08, 0.05, 0.5, 0.04, 0xd8d8d2, M.METAL); break; }
     case 'p': { sheet(S, X, m - 0.62, m + 0.62, lo - 0.3, lo + 2.3, trim, CUT); S.box(0.05, lo + 1.06, m, 0.06, 2.1, 0.98, door, 0, 'k'); S.box(0.1, lo + 1.02, m - 0.36, 0.06, 0.06, 0.12, 0xc9c9c2, M.METAL); S.box(0.16, lo + 2.62, m, 0.3, 0.14, 0.26, 0x34383a); sheet(S, X + 0.16 + 0.16, m - 0.1, m + 0.1, lo + 2.56, lo + 2.62, 0xffe6b8, M.LAMP); if (w > 4.6) pane(a + w * 0.2, 1.1, lo + 1.3, 1.1, 2, 1); break; }
     case 'g': { const u = Math.min(w - 1, 4.2), h = Math.min(4, y1 - lo - 0.9); for (const s of [1, -1]) { S.box(0.07, lo + h / 2, m + s * (u / 2 + 0.11), 0.14, h, 0.22, trim, CUT, 'k'); S.cyl(0.32, m + s * (u / 2 + 0.12), lo - 0.2, lo + 1, 0.09, 0.09, 6, 0xd9a521); } slab(m, u + 0.6, lo + h, 0.26, 0.16, trim); sheet(S, X + 0.01, m - u / 2, m + u / 2, lo - 0.3, lo + h, door, SHEET); if (rnd(seed + 3) > 0.45) for (let i = 0; i < 3; i++) sheet(S, X + 0.03, m - u * 0.34 + i * u * 0.25, m - u * 0.34 + i * u * 0.25 + u * 0.17, lo + 1.45, lo + 1.85, 0x2c353b, G); break; }
@@ -96,8 +97,14 @@ export function hall(k: Kit, o: Hall) {
   for (let i = 0, c = 0; i < 80 && c < (o.units ?? 0); i++) { const x = x0 + (x1 - x0) * rnd(i * 7 + h), z = z0 + (z1 - z0) * rnd(i * 13 + h * 3); if (![[2, 2], [-2, 2], [2, -2], [-2, -2]].every(([u, v]) => within(r, x + u, z + v))) continue; c++; if (c % 3) { p.draw.box(x, T + 0.75, z, 2.4, 1.3, 1.6, 0xb4b5b0, 0, 'b'); p.draw.box(x, T + 0.75, z, 2.44, 0.7, 1.3, 0x7d807d, M.LOUVER, 'tb'); } else { p.draw.cyl(x, z, T, T + 0.9, 0.35, 0.35, 8, 0x9da09c); p.draw.cyl(x, z, T + 0.9, T + 1.15, 0.6, 0.45, 8, 0x8a8d89); } }
 }
 
-/** Take the mapped building away and draw the hall instead. */
+/** Take the mapped buildings away and draw the halls instead. Those that stand close together have their names and shop windows on one sheet. */
 export function halls(g: Game, list: Hall[]) {
-  for (const o of list) { const { at, ring: r } = RING[o.ring], x = r.reduce((s, q) => s + q[0], 0) / r.length, z = r.reduce((s, q) => s + q[1], 0) / r.length; vacate(g, r, at); g.world.cut(at[0], at[1]); for (const i of Object.keys(o.fronts).map(Number)) { const a = r[i], b = r[(i + 1) % r.length]; if (/[gdosGta]/.test(JSON.stringify(o.fronts[i]).replace(/"[a-z]+":(?=[^"])/g, ''))) clearWall(g, a[0], a[1], b[0], b[1], 3.5, { trees: false, furniture: false, cars: false }); } // no fence of the map before gates and doors
-    group(g, `hall-${o.id}`, x, z, 'chunk', (k) => hall(k, o)); }
+  const near: { x: number; z: number; of: Parameters<typeof quarter>[4] }[] = [];
+  for (const o of list) {
+    const { at, ring: r } = RING[o.ring], x = r.reduce((s, q) => s + q[0], 0) / r.length, z = r.reduce((s, q) => s + q[1], 0) / r.length; vacate(g, r, at); g.world.cut(at[0], at[1]);
+    // No fence of the map before gates and doors.
+    for (const i of Object.keys(o.fronts).map(Number)) { const f = o.fronts[i], a = r[i], b = r[(i + 1) % r.length]; if (/[gdosGta]/.test(typeof f === 'string' ? f : f.map((q) => q.s).join(''))) clearWall(g, a[0], a[1], b[0], b[1], 3.5, { trees: false, furniture: false, cars: false }); }
+    const c = near.find((q) => Math.hypot(q.x - x, q.z - z) < 170) ?? (near.push({ x, z, of: [] }), near[near.length - 1]); c.of.push([`hall-${o.id}`, x, z, 'chunk', (k) => hall(k, o)]);
+  }
+  near.forEach((q) => (q.of.length > 1 ? quarter(g, `halls-${q.of[0][0]}-`, q.x, q.z, q.of) : group(g, ...q.of[0])));
 }
