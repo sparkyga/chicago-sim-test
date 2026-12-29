@@ -59,7 +59,7 @@ Left on purpose: 3768 and 3772 N Clark. Their permits to wreck are of November 2
 
 ## Checks
 
-SUITES
+`book` 8/8 and `fronts` 9/9 on the last merge (07:31). Before it: `papers` 33/33, `walk` 9/9, `walklight` 17/17, `free` 12/12, `stoops` 5/5, `yards` 7/7, `visit` 12/12. `houses` 2/4: places by hand that `hung.ts` does not know yet, which is made once at the end; and six steps or porches, one of them in this part, a porch on pavement at (-1458,-2418), not mended.
 Six views on Southport, Waveland, Addison and Roscoe with `cost.mjs --near 320`: 812 k triangles on average before and after, at most two calls more in one view. To be made again: `houses.bin`, `hung.ts`, `fences.bin`, and `ways.bin` near (-1190,-3032), (-1177,-3105), (-610,-3530), (-1130,-2555).
 
 ## Lines for LOG.md
