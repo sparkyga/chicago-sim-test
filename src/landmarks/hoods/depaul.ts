@@ -50,6 +50,8 @@ export function depaul(g: Game) {
   group(g, 'dp-beldene', 57, -388, 230, E.b803, E.b815, E.b819, E.b823, E.b825); group(g, 'dp-beldenw', -42, -388, 260, E.b835, E.b839, E.b843, E.b845, E.b851, E.b855, E.b857, E.beldenFence);
   group(g, 'dp-belden9', -143, -387, 230, F.b911, F.b913, F.b917); group(g, 'dp-belden951', -269, -384, 230, F.b951, F.b953, F.b955);
   group(g, 'dp-kenmores', -404, -248, 230, K.k2206, K.k2214, K.k2218, K.k2220, K.k2222, K.kenmoreFence); group(g, 'dp-kenmoren', -406, -318, 230, K.k2228, K.k2230, K.k2232, K.k2240, K.k2244, K.k2248);
+  // These fronts have stairs of their own: no door, steps and walk by rule behind them.
+  for (const [x, z] of [[-405.9, -258], [-407, -266.9], [-403.8, -272.7], [-404.3, -284.9], [-405, -246.4], [-19.7, -386.6], [-24.9, -386.5], [-39.1, -386.4], [-53.6, -385.2], [-9.6, -391.8], [-77.5, -387.4], [-35.2, -386.3], [-70.4, -387.5]]) g.world.clearing([[x - 0.5, z - 0.5], [x + 0.5, z - 0.5], [x + 0.5, z + 0.5], [x - 0.5, z + 0.5]], { trees: false, furniture: false, cars: false, doors: true });
   group(g, 'dp-belden1037', -450, -379, 230, F.b1037, F.b1055, F.b1057); group(g, 'dp-clifton', -580, -318, 240, F.b1121, F.c2225, F.c2237, F.c2239, F.c2241, F.c2245, F.beldenFence2);
   group(g, 'dp-fullertone', -24, -618, 240, U.f828, U.f836, U.f842, U.f844, U.f846, U.f850); group(g, 'dp-fullertonw', -130, -617, 250, U.f854, U.f856, U.f900, U.f912, U.f916, U.f922, U.fullertonFence);
   // Sheffield and Belden: a building site since July 2026. 949 W Belden: an empty lot since 2022.

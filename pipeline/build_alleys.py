@@ -52,7 +52,7 @@ def tile(f):
 N = S * 2
 cls, house = np.zeros((NZ * N, NX * N), np.uint8), np.zeros((NZ * N, NX * N), bool)
 hgt = np.zeros((NZ * 128 + 1, NX * 128 + 1), np.int16)
-rings, tops, years, doors, things = [], [], [], [], []
+rings, tops, peaks, years, doors, things = [], [], [], [], [], []
 for i, j, *_ in man["chunks"]:
     a = tile(DATA / "c" / f"{i}_{j}.bin")
     if "cls" in a:
@@ -75,6 +75,7 @@ for i, j, *_ in man["chunks"]:
             continue
         rings.append(shapely.Polygon(R))
         tops.append((a["pz1"][q] - a["bgmed"][b]) / 100)
+        peaks.append((a["pz1"][q:a["bp0"][b + 1]].max() - a["bgmed"][b]) / 100)  # with the parts on top
         years.append(1850 + int(a["byear"][b]) if a["byear"][b] else 0)
         d.polygon([tuple(v) for v in (P[r0:r1] - [ox, oz]) * 2 + 39.5], fill=1)
         for k in range(r1 - r0):
@@ -141,6 +142,15 @@ def far(tree, pts, d):
     ok = np.ones(len(pts), bool)
     ok[tree.query(pts, predicate="dwithin", distance=d)[0]] = False
     return ok
+
+
+def through(p, n, q, m):
+    """Would the wires between two poles run through a house? The cables hang a hand beside the pole and seven metres up, the last of the high wires at the end of the arm. What only brushes a wall is left as it is."""
+    for out, up in ((0.15, 6.4), (1.85, 11.0)):
+        g = shapely.LineString([np.array(p) - np.array(n) * out, np.array(q) - np.array(m) * out])
+        if any(peaks[k] > up and g.intersects(rings[k].buffer(-0.35)) for k in ring_tree.query(g)):
+            return True
+    return False
 
 
 lines = [q[1] for q in osm["lines"] if q[3].get("service") == "alley" and q[3].get("tunnel") is None and q[3].get("layer", "0") == "0" and inner.intersects(q[1])]
@@ -277,6 +287,8 @@ for number, L in enumerate(lines):
         x, y = p[i]
         if joined and rail_tree.query(shapely.LineString([p[chain[e - 1][0]], p[i]]), predicate="dwithin", distance=AWAY).size:
             joined = False
+        if joined and through(p[chain[e - 1][0]], n[chain[e - 1][0]], p[i], n[i]):
+            joined = False
         if e and joined:
             poles[-1]["f"] |= 1
         ends = len(hits) and np.hypot(*(hits - [x, y]).T).min() < 34
@@ -314,7 +326,7 @@ for i, L in enumerate(lines):
             b = other[d.argmin()]
             g = shapely.LineString([xy[a], xy[b]])
             over = ring_tree.query(g, predicate="intersects")
-            if g.length > 48 or np.hypot(*(xy[a] - E)) > 40 or len(over) and tops[over].max() > 6.5 or len(rail_tree.query(g, predicate="dwithin", distance=AWAY)):
+            if through(xy[a], -np.array([np.cos(poles[a]["a"]), np.sin(poles[a]["a"])]), xy[b], -np.array([np.cos(poles[b]["a"]), np.sin(poles[b]["a"])])) or g.length > 48 or np.hypot(*(xy[a] - E)) > 40 or len(over) and tops[over].max() > 6.5 or len(rail_tree.query(g, predicate="dwithin", distance=AWAY)):
                 continue
             links.append((int(a), int(b)))
             break
