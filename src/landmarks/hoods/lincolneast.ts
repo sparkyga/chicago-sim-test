@@ -17,6 +17,8 @@ import * as H22 from './lincolneast-halsted22';
 import * as L from './lincolneast-lincoln';
 import * as N from './lincolneast-new';
 import * as O from './lincolneast-orchard';
+import * as Ws from './lincolneast-west';
+import { parkWest, porch2340 } from './lincolneast-doors';
 import { ground, playground, signs } from './lincolneast-park';
 import { brighton, shakespeare } from './lincolneast-parkside';
 import { flatiron, sedgwickRow, wings } from './lincolneast-sedgwick';
@@ -75,6 +77,13 @@ export function lincolneast(g: Game) {
   quarter(g, 'le-halsted20', 132, -20, [
     ['le-vincent', 138, -178, 300, H20.vincent], ['le-vincentgarden', 125, -130, 180, H20.vincentGarden], ['le-h2117', 135, -61, 230, H20.n2117], ['le-courts', 131, 85, 190, H20.courts, H20.ends], ['le-h2001', 143, 176, 230, H20.n2001],
   ]);
+  // Halsted Street, the west side from Webster to the theatre's car park, and the corner of Lincoln, Belden and Orchard.
+  clearWall(g, 120.5, -419.6, 120, -435, 2.4); clearWall(g, 341.2, -362.6, 322.5, -380.3, 2.2, { trees: false });
+  quarter(g, 'le-halstedw', 112, 300, [
+    ['le-hw1900', 119, 430, 230, Ws.n1900], ['le-hw1960', 114, 247, 230, Ws.n1960], ['le-hw2030', 107, 94, 230, Ws.n2030], ['le-hw2132', 105, -113, 230, Ws.n2132], ['le-hw1700', 127, 792, 260, Ws.n1700], ['le-hw1624', 130, 907, 260, Ws.garage1624],
+  ]);
+  clear(g, 1102.5, -537.8, 3.2); group(g, 'le-porch2340', 1100, -538, 200, porch2340); clearWall(g, 1028.2, 173.8, 1046, 173.2, 3.4); group(g, 'le-parkwest', 1037, 172, 230, parkWest);
+  quarter(g, 'le-beldenorchard', 325, -400, [['le-b656', 320, -430, 260, Ws.belden656], ['le-l2270', 325, -368, 260, Ws.lincoln2270], ['le-b754', 119, -428, 150, Ws.rails]]);
   // New since 2018.
   g.world.cut(886, -493); clearWall(g, 859.88, -492.96, 868.88, -473.39, 3); clearWall(g, 611.3, -21.4, 618.4, -20.6, 5); clearWall(g, 323.87, -242.7, 324.38, -220.1, 4.5); clearWall(g, 324.4, -220.1, 333, -220.3, 3); clearWall(g, 296.96, -368.4, 296.72, -380.3, 4); clearWall(g, 608.4, -298.6, 543, -298.6, 4);
   group(g, 'le-clark2317', 866, -483, 260, N.clark2317); group(g, 'le-dickens530', 615, -24, 230, N.dickens530); quarter(g, 'le-orchardnew', 312, -300, [['le-orch2207', 324, -232, 230, N.orchard2207], ['le-orch2252', 297, -374, 230, N.orchard2252]]); group(g, 'le-grantrow', 576, -298, 250, N.grant);

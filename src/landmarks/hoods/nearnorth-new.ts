@@ -1,10 +1,9 @@
 import { M } from '../../game/art';
 import type { Shape } from '../../world/build/shape';
-import { glaze } from '../exteriors/facade';
 import type { Kit } from '../exteriors/kit';
 import { bar, flat, pitched, type XZ } from '../exteriors/roofs';
 import { rnd } from '../exteriors/townhouses';
-import { B, block, CUT, parts, sheet, strip, whole } from './nearnorth-kit';
+import { B, block, CUT, parts, sheet, strip, whole, walkIn } from './nearnorth-kit';
 
 /** What has been built on the Near North Side since 2023, from photos of 2025 and 2026. */
 const WHITE = 0xf5f4f0, JOINT = 0xc9c8c3, STONE = 0x9b9a96, SLAB = 0x86857f, TAUPE = 0x978570, COAL = 0x55565a, YELLOW = 0xe3aa2e, ORANGE = 0xd65a30, DARK = 0x2c2f32, GLASS = 0x3b4a53;
@@ -138,9 +137,9 @@ export function elm515(k: Kit) {
 /** 1549 N Fremont, NORR, open since June 2026: shops behind a foot of dark grey brick, four floors in frames of pale tan metal between charcoal strips, a garden court open to the back. */
 export function fremont(k: Kit) {
   const TAN = 0xe2d3ab, TAN2 = 0xece2c6, BR = 0x46484d, MET = 0x3d3f45, y = 4.7, F0 = 5, fh = 3.2, H = F0 + fh * 4 + 0.9;
-  const { p } = whole(k, { ring: [[-79.8, 1123.3], [-78.5, 1179], [-34.3, 1178.1], [-35.6, 1122.4]], y, h: F0 + 0.8, wall: BR, coping: 0x2f3134, parapet: 0.8, roof: 0xbdbab0 }, (S, l, i) => {
+  const { p } = whole(k, { ring: [[-79.8, 1123.3], [-78.5, 1179], [-34.3, 1178.1], [-35.6, 1122.4]], y, h: F0 + 0.8, wall: BR, coping: 0x2f3134, parapet: 0.8, roof: 0xbdbab0 }, (S, l, i, p) => {
     const L = l / 2; sheet(S, -L, L, -1, F0 + 0.8, i === 0 || i === 1 ? BR : 0x9a9890, B); if (i > 1) return;
-    if (i === 0) { const n = 8, w = l / n; for (let j = 0; j < n; j++) { const z = -L + w * (j + 0.5); if (j === n - 1) { sheet(S, z - 2.3, z + 2.3, 0, 3.6, 0x232528, M.GLOSS, 0.03); for (let e = 1; e < 6; e++) sheet(S, z - 2.3, z + 2.3, e * 0.6, e * 0.6 + 0.04, 0x33363a, 0, 0.04); continue; } glaze(S, 0.04, 0.35, 3.7, z - w / 2 + 0.45, z + w / 2 - 0.45, 4, 1, { glass: 0x34424a, bar: 0x232528, lit: 0.8, seed: j, wide: 0.1 }); S.box(0.5, 3.95, z, 1, 0.14, w - 0.7, 0x232528); } }
+    if (i === 0) { const n = 8, w = l / n; for (let j = 0; j < n; j++) { const z = -L + w * (j + 0.5); if (j === n - 1) { sheet(S, z - 2.3, z + 2.3, 0, 3.6, 0x232528, M.GLOSS, 0.03); for (let e = 1; e < 6; e++) sheet(S, z - 2.3, z + 2.3, e * 0.6, e * 0.6 + 0.04, 0x33363a, 0, 0.04); continue; } walkIn(S, p, z - w / 2 + 0.45, z + w / 2 - 0.45, 3.75, (['cafe', 'gym', 'clothes', 'office'] as const)[j % 4], j, { bar: 0x9a9ea2, door: j % 3 === 1, slab: 0x55585c }); S.box(0.5, 3.95, z, 1, 0.14, w - 0.7, 0x232528); } }
     else sheet(S, L - 5.5, L - 1, 0, 3.2, 0x5a5c60, M.GLOSS, 0.03);
   });
   p.board(3.6, 0.6, (c, W, h) => { c.fillStyle = '#e9e6dc'; c.font = `700 ${h * 0.86}px Overpass, Arial, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('1549', W / 2, h * 0.54); }, ...(() => { const [u, , v] = p.local(-78.9, 0, 1168); return [u - 0.12, 4.45, v] as const; })(), { a: Math.PI, key: 'n1549', px: 40, cut: true });
