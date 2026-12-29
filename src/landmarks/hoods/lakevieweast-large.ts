@@ -3,7 +3,7 @@ import type { Game } from '../../game/game';
 import type { Shape } from '../../world/build/shape';
 import { glaze, win } from '../exteriors/facade';
 import { vacate } from '../exteriors/house';
-import { clear, group, label, type Kit } from '../exteriors/kit';
+import { clear, group, label, type Kit, type Place } from '../exteriors/kit';
 import type { XZ } from '../exteriors/roofs';
 import { doors, house, iron, pierced, words, type Hole } from '../exteriors/townhouses';
 import { arc, lot, sheet } from './northcenter-parts';
@@ -15,11 +15,20 @@ const EAST: XZ = [1, 0], WEST: XZ = [-1, 0], SOUTH: XZ = [0, 1], NORTH: XZ = [0,
 const dug = (S: Shape, z: number, w: number, ys: number[], h: number, d: number, inner: number, n: number): Hole[] => ys.map((y, i) => ({ z: [z - w / 2, z + w / 2], y: [y, y + h], d, inner, back: doors(S, z, w - 0.5, y, h - 0.35, n, BLK, lot(z + i * 2.3) < 0.6) }));
 const panes = (S: Shape, z: number, w: number, ys: number[], h: number, n: number, trim: number, frame = BLK, rows = 1, x = 0.02) => { for (const y of ys) win(S, x, y, z, w, h, { cols: n, rows, frame, trim, head: 0.16, lit: lot(z * 1.7 + y) < 0.42 }); };
 
+/** What stands on a flat roof `T` metres up, placed by the county's picture of 2025: [x, z, along x, high, along z] in world metres, coolers without a sort, `s` stairs, `g` a bed of green, `p` a field of solar panels. */
+type Top = [x: number, z: number, w: number, h: number, d: number, sort?: 's' | 'g' | 'p'];
+function tops(p: Place, T: number, list: Top[]) {
+  const D = p.draw; p.frame(); for (const [x, z, w, h, d, sort] of list) { const [u, , v] = p.local(x, 0, z), y = T + 0.02;
+    if (sort === 'g') D.box(u, y + 0.08, v, w, 0.16, d, 0x74854f, 0, 'b'); else if (sort === 's') { D.box(u, y + h / 2, v, w, h, d, 0xa79e90, 0, 'b'); D.box(u, y + h, v, w + 0.2, 0.14, d + 0.2, 0x8b867d); }
+    else if (sort === 'p') for (let i = 0; i < d / 2.2; i++) { const c = v - d / 2 + 1.1 + i * 2.2; D.quad([u - w / 2, y + 0.25, c + 0.8], [u + w / 2, y + 0.25, c + 0.8], [u + w / 2, y + 0.75, c - 0.7], [u - w / 2, y + 0.75, c - 0.7], 0x25344c, G, true); }
+    else { D.box(u, y + h / 2 + 0.2, v, w, h, d, 0xa9adae, M.LOUVER, 'b'); D.box(u, y + h + 0.24, v, w * 0.7, 0.1, d * 0.7, 0x6f7476); } }
+}
+
 /** 3833 N Broadway, 2018: six floors of red brown and purple grey brick with loggias over two floors of pale stone. At the north end the stone is white and glazed, with a cornice, and stands four metres before the brick. */
 const PODIUM: XZ[] = [[43.3, -3587.8], [43.3, -3530.5], [54.3, -3531], [54.3, -3527.5], [71.6, -3527.9], [69.3, -3618.2], [54.2, -3618.2], [54.2, -3587.8]], GLAZED: XZ[] = [[39.1, -3625.7], [40, -3587.8], [54.2, -3587.8], [54.2, -3626.6]], EAGLE: XZ[] = [[44.2, -3617.4], [43.35, -3531.5], [65.6, -3531.9], [64.6, -3618]];
 function eagle(k: Kit) {
   const y = k.ground(38, -3575), STONE = 0xcdbfa0, WHITE = 0xe2e0d8, RED = 0x7b4f42, DK = 0x5f5558, GREY = 0x8d8a8c, RAIL = 0x7a5a50, ys = [0, 1, 2, 3, 4, 5].map((i) => 8.9 + i * 2.95);
-  house(k, { ring: EAGLE, y, h: 26.7, wall: RED, side: 0x8a6a5c, to: [WEST, NORTH], coping: STONE }, (S, l, i) => {
+  const topeagle = house(k, { ring: EAGLE, y, h: 26.7, wall: RED, side: 0x8a6a5c, to: [WEST, NORTH], coping: STONE }, (S, l, i) => {
     const h = l / 2; if (i !== 0) { sheet(S, 0, 5, 26.7, -h, h, DK, B); for (let z = h - 3; z > -h + 2; z -= 4.2) panes(S, z, 2, ys, 1.7, 2, STONE); return; }
     // From the north end: every stretch of brick in its colour, with what is cut into it.
     let at = h; const holes: Hole[] = [], rails: number[] = [];
@@ -29,7 +38,7 @@ function eagle(k: Kit) {
       else { const out = t === 'w' ? 0.55 : 0; if (out) S.box(out / 2, 17.4, z, out, 18.6, w, c, B, 'b'); else sheet(S, 0.02, 8, 26.7, z - w / 2, z + w / 2, c, B); if (t === 'w') { for (const e of [w / 4, -w / 4]) panes(S, z + e, 2.4, ys.map((v) => v + 0.45), 1.75, 3, STONE, BLK, 2, out); S.box(out + 0.04, 26.4, z, 0.2, 0.55, w + 0.1, STONE, CUT, 'k'); } else for (const v of ys) win(S, 0.03, v + 0.5, z, Math.min(3.4, w - 1.2), 1.7, { cols: w > 4 ? 3 : 1, rows: 1, frame: BLK, trim: STONE, lit: lot(v + z) < 0.4 }); }
     }
     pierced(S, l, 8.3, 26.7, RED, B, holes); for (const z of rails) for (const v of ys) { sheet(S, 0.06, v - 0.25, v + 1, z - 2.4, z + 2.4, RAIL); S.box(0.06, v + 1.02, z, 0.1, 0.06, 4.8, BLK, 0, 'k'); }
-  });
+  }); tops(topeagle.p, topeagle.T, [[54, -3574, 11, 4.4, 60, 's'], [48.3, -3574, 1.6, 0.2, 80, 'g'], [62.4, -3574, 2.4, 0.2, 80, 'g'], [57, -3536, 6, 1.4, 4]]);
   house(k, { ring: PODIUM, y, h: 8.4, wall: STONE, side: 0xb9ad96, code: CUT, to: [WEST], coping: STONE, roof: 0x8d9a72 }, (S, l, i, p) => {
     const h = l / 2; if (i !== 0) { sheet(S, 0, -1, 8.4, -h, h, STONE, CUT); return; } const n = 8, w = l / n, holes: Hole[] = []; for (let j = 0; j < n; j++) holes.push({ z: [h - w * (j + 1) + 0.5, h - w * j - 0.5], y: [5.2, 7.5], d: 1.6, inner: 0xa99c80, back: doors(S, h - w * (j + 0.5), w - 1.8, 5.2, 2.1, 4, BLK, lot(j) < 0.6) });
     pierced(S, l, -1, 8.4, STONE, CUT, holes); S.box(0.1, 4.75, 0, 0.24, 0.34, l, 0xdccfb2, CUT, 'k'); S.box(0.12, 8.2, 0, 0.3, 0.4, l, 0xdccfb2, CUT, 'k');
@@ -48,7 +57,7 @@ function viridian(k: Kit) {
   const y = k.ground(33, -3680), WH = 0xe6e9e8, RED = 0x8c6357, ST = 0x9d9b97, GL = 0x7d9cab, ys = Array.from({ length: 9 }, (_, i) => 6.2 + i * 2.72), H = 31;
   const base = (S: Shape, l: number, from: number, to: number, seed: number) => { sheet(S, 0.03, -1, 0.35, from, to, ST, CUT); glaze(S, 0.05, 0.35, 4.2, from + 0.3, to - 0.3, Math.max(2, Math.round((to - from) / 1.9)), 2, { glass: 0x9fc4bd, bar: 0x5a6466, lit: 0.55, seed }); S.box(0.1, 5.1, (from + to) / 2, 0.24, 1.7, to - from, ST, CUT, 'k'); for (let z = from + 3; z < to; z += 7.2) S.box(0.35, 2.1, z, 0.6, 4.3, 0.6, 0xb5bab9, CUT, 'kb'); void l; };
   house(k, { ring: LOWSIDE, y, h: 6, wall: RED, side: RED, to: [EAST], coping: ST, roof: 0x7d9160 }, (S, l) => sheet(S, 0, -1, 6, -l / 2, l / 2, RED, B));
-  house(k, { ring: VIRIDIAN, y, h: H, wall: WH, side: 0xa8a49c, code: CUT, to: [WEST, SOUTH, NORTH], coping: WH, roof: 0x8c9a72 }, (S, l, i) => {
+  const topviridian = house(k, { ring: VIRIDIAN, y, h: H, wall: WH, side: 0xa8a49c, code: CUT, to: [WEST, SOUTH, NORTH], coping: WH, roof: 0xb9b7b0 }, (S, l, i) => {
     const h = l / 2, brick = (z0: number, z1: number) => { sheet(S, 0.02, -1, H, z0, z1, RED, B); };
     if (i === 3) { brick(-h, h); for (const v of ys) { win(S, 0.03, v + 0.3, -h + 3, 2.4, 1.9, { cols: 2, rows: 1, frame: WH, trim: WH, lit: lot(v) < 0.4 }); win(S, 0.03, v + 0.3, h - 3.6, 2.4, 1.9, { cols: 2, rows: 1, frame: WH, trim: WH, lit: lot(v + 2) < 0.4 }); win(S, 0.03, v + 0.8, 0, 0.9, 1, { cols: 1, rows: 1, frame: WH, trim: WH }); } return; }
     if (i === 0) { // Broadway: brick for the first twelve metres, then the net.
@@ -57,17 +66,17 @@ function viridian(k: Kit) {
     }
     const e = -h + 5.2; brick(-h, e); for (const v of ys) win(S, 0.03, v + 0.3, -h + 2.6, 2.6, 1.9, { cols: 3, rows: 1, frame: WH, trim: WH, lit: lot(v + 4) < 0.4 }); // Sheridan Road: glass and grey panels in turn between white floors
     base(S, l, e, h, 5); sheet(S, 0.04, 6, H, e, h, WH, CUT); const c = (h - e) / 6; ys.forEach((v, f) => { for (let j = 0; j < 6; j++) { const a = e + c * j + 0.16; (f * 2 + j) % 3 ? sheet(S, 0.07, v + 0.25, v + 2.45, a, a + c - 0.32, GL, lot(f * 7 + j) < 0.35 ? M.WINDOW : G) : sheet(S, 0.07, v + 0.25, v + 2.45, a, a + c - 0.32, 0x868c90); } });
-  });
+  }); tops(topviridian.p, topviridian.T, [[41, -3694, 3.4, 0.2, 34, 'g'], [52.6, -3694, 3.2, 0.2, 34, 'g'], [46.8, -3668, 6, 3.4, 8, 's'], [46.6, -3684, 3, 1.6, 5], [46.6, -3692, 3, 1.6, 5], [46.6, -3702, 4, 1.8, 4]]);
 }
 
 /** 2831 to 2841 N Halsted, 2018. North: white brick, two loggias side by side with red wood under their rails. South: dark brick with loggias, then four piers of brown brick as high as the house with glass between them. */
 const HAL_N: XZ[] = [[89, -1530.4], [89.3, -1514.2], [123.4, -1514.6], [122.9, -1534.4], [113.6, -1534.3], [113.6, -1530.6]], HAL_S: XZ[] = [[89.4, -1511.4], [89.8, -1495.4], [124.4, -1495.5], [123.8, -1512.2]];
 function halsted2831(k: Kit) {
   const y = k.ground(84, -1512), WH = 0xcfcac0, WOOD = 0x8f5241, DK = 0x4e4b4b, BR = 0x6d5447, ys = [4.5, 7.7], T = 11.2;
-  house(k, { ring: HAL_N, y, h: 11.6, wall: WH, side: 0x8f8a83, to: [WEST], coping: 0x3a3b3d }, (S, l) => {
+  const tophalsted2831 = house(k, { ring: HAL_N, y, h: 11.6, wall: WH, side: 0x8f8a83, to: [WEST], coping: 0x3a3b3d }, (S, l) => {
     const h = l / 2, w = l / 2, at = [h - w / 2, -h + w / 2]; pierced(S, l, -1, 11.6, WH, B, at.flatMap((z) => dug(S, z, w - 1.7, ys, 2.75, 1.5, 0x4c4643, 4)));
     for (const z of at) { for (const v of ys) { S.box(0.05, v + 0.42, z, 0.14, 1.0, w - 1.7, WOOD, M.BOARDS, 'k'); S.box(0.06, v - 0.16, z, 0.18, 0.2, w - 1.5, 0xe6e4dd, CUT, 'k'); } glaze(S, 0.05, 0.3, 2.7, z - w / 2 + 0.9, z + w / 2 - 0.9, 4, 1, { glass: 0x86aaa6, bar: 0x4a5456, lit: 0.4, seed: z }); glaze(S, 0.05, 3.05, 3.85, z - w / 2 + 0.9, z + w / 2 - 0.9, 4, 1, { glass: 0x9fb4b4, bar: 0x4a5456, lit: 0.5, seed: z + 1 }); }
-  });
+  }); tops(tophalsted2831.p, tophalsted2831.T, [[97, -1524, 6, 2.4, 4.6, 's'], [110, -1522, 8, 2.4, 3.4, 's'], [104, -1518, 2, 1.1, 1.6]]);
   house(k, { ring: HAL_S, y, h: 11.6, wall: DK, side: 0x77706a, to: [WEST, SOUTH], coping: 0x3a3b3d }, (S, l, i, p) => {
     const h = l / 2; if (i === 1) { sheet(S, 0, -1, 11.6, -h, h, BR, B); for (let z = h - 3; z > -h + 3; z -= 4.6) panes(S, z, 1.6, [1.2, 4.7, 7.9], 1.9, 2, 0x8b857c); return; }
     const e = -h + 7.4, z = (e + h) / 2, w = h - e; pierced(S, l, -1, 11.6, DK, B, dug(S, z + 0.6, w - 2.4, ys, 2.75, 1.5, 0x5d4a3c, 4)); for (const v of ys) { iron(S, 0.05, z + 0.6 - (w - 2.4) / 2, z + 0.6 + (w - 2.4) / 2, v, 1, BLK, 0.24); S.box(0.06, v - 0.16, z + 0.6, 0.18, 0.2, w - 2.2, 0xe6e4dd, CUT, 'k'); }
@@ -84,17 +93,17 @@ function buckingham867(k: Kit) {
     sheet(S, 0.03, v - 0.55, v + 2.35, z - 1.2, z + 1.2, ST, CUT); win(S, 0.04, bal ? v - 0.45 : v, z, 1.9, bal ? 2.6 : 2.15, { cols: 2, rows: 2, frame: FR, sill: false, lit: lot(v + seed) < 0.45 });
     if (!bal) S.box(0.07, v - 0.3, z, 0.08, 0.22, 1.5, 0xb9ad93, CUT, 'k'); else { S.box(0.55, v - 0.5, z, 1.1, 0.12, 2.6, BLK); iron(S, 1.05, z - 1.3, z + 1.3, v - 0.45, 1, BLK, 0.3); for (const e of [1.3, -1.3]) S.beam([0.05, v + 0.55, z + e], [1.05, v + 0.55, z + e], 0.05, BLK); }
   } };
-  house(k, { ring: BUCK867, y: k.ground(-175, -2512), h: 14.7, wall: GR, side: 0x9b8d80, to: [NORTH, NW], coping: ST }, (S, l, i) => {
+  const topbuckingham867 = house(k, { ring: BUCK867, y: k.ground(-175, -2512), h: 14.7, wall: GR, side: 0x9b8d80, to: [NORTH, NW], coping: ST }, (S, l, i) => {
     const h = l / 2; sheet(S, 0, -1, 14.7, -h, h, GR, B); for (const v of [4.2, 7.55, 10.7, 14]) S.box(0.05, v, 0, 0.12, 0.26, l, ST, CUT, 'k'); if (l < 6) return;
     const n = Math.round(l / 4.1), w = l / n; for (let j = 0; j < n; j++) { const z = h - w * (j + 0.5); bay(S, z, [5.1, 8.25, 11.35], j % 3 === 1, j); if (j === 3) { win(S, 0.05, 0.05, z, 2, 2.7, { cols: 2, rows: 1, frame: FR, sill: false, lit: true }); S.box(0.7, 3.1, z, 1.4, 0.3, 3, 0x2b3f63); } else win(S, 0.04, 1, z, 2.2, 2.3, { cols: 2, rows: 2, frame: FR, trim: ST, lit: lot(j + i) < 0.5 }); }
-  });
+  }); tops(topbuckingham867.p, topbuckingham867.T, [[-168, -2499, 3, 1.4, 2.4], [-174, -2499, 3, 1.4, 2.4], [-184, -2500, 4.4, 2.6, 4, 's']]);
 }
 
 /** 3046 N Halsted: a long hall of smooth pale grey behind its parking lot, higher in two places, a red line at the foot, dark glass and doors under a flat canopy. */
 const HALL_BACK: XZ[] = [[-27.5, -1998], [-26, -1937.6], [12, -1938.5], [12.6, -1999]], HALL: XZ[] = [[12.6, -1999], [12, -1938.5], [25.1, -1938.9], [25.8, -1984.3], [24, -1984.3], [23.9, -1999.3]];
 function hall3046(k: Kit) {
   const y = k.ground(34, -1968), PALE = 0xc9c6c2, DARK = 0x9a9896, RED = 0xa5382f, H = 6.4;
-  house(k, { ring: HALL_BACK, y, h: 10.6, wall: PALE, side: 0xa89f92, to: [EAST], coping: 0x8f8d8a, roof: 0x55585a }, (S, l) => sheet(S, 0, -1, 10.6, -l / 2, l / 2, DARK, CUT));
+  const tophall3046 = house(k, { ring: HALL_BACK, y, h: 10.6, wall: PALE, side: 0xa89f92, to: [EAST], coping: 0x8f8d8a, roof: 0x55585a }, (S, l) => sheet(S, 0, -1, 10.6, -l / 2, l / 2, DARK, CUT));
   house(k, { ring: HALL, y, h: H, wall: PALE, side: 0xb8b3ab, code: CUT, to: [EAST, NORTH, SOUTH], coping: 0x8f8d8a }, (S, l, i, p) => {
     const h = l / 2; sheet(S, 0, -1, H, -h, h, PALE, CUT); sheet(S, 0.03, -1, 0.55, -h, h, RED); if (l < 4) return; for (let z = h - 6; z > -h + 2; z -= 6) sheet(S, 0.02, 0.55, H, z - 0.03, z + 0.03, 0xa9a6a2);
     if (i !== 2) { if (l > 10) for (let z = h - 3; z > -h + 2; z -= 5) win(S, 0.03, 1.1, z, 2.6, 1.7, { cols: 2, rows: 1, frame: BLK, trim: DARK, lit: lot(z) < 0.5 }); return; }
@@ -103,14 +112,14 @@ function hall3046(k: Kit) {
     for (const [z, w, x] of [[h - 6, 5, 0.72], [h - 12.2, 5, 0.72], [h - 20.5, 6, 0.03], [-h + 21.5, 6, 0.72], [-h + 13.4, 7, 0.72], [-h + 4.4, 5.6, 0.03]]) { glaze(S, x, 0.15, 2.9, z - w / 2, z + w / 2, Math.round(w / 1.3), 1, { glass: 0x2e383e, bar: BLK, lit: 0.6, seed: z }); inside(p, 'shelves', x + 0.03, 0.2, 2.5, z - w / 2 + 0.2, z + w / 2 - 0.2, Math.round(z)); }
     S.box(0.9, 3.2, h - 9, 1.8, 0.22, 13, RED); S.box(0.9, 3.2, -h + 17, 1.8, 0.22, 15.6, RED);
     words(p, 'PET SUPPLIES', 0.73, 5.6, h - 9, 7.6, 1.1, '#b3302a', '#c9c6c2'); words(p, 'Pharmacy', 0.73, 6.1, -h + 17, 8.2, 1.5, '#b3302a', '#c9c6c2', { font: "'Brush Script MT', cursive" }); words(p, 'PHOTO  ·  LIQUOR', 0.73, 4.2, -h + 17, 7, 0.5, '#b3302a', '#c9c6c2');
-  });
+  }); tops(tophall3046.p, tophall3046.T, [[-14, -1986, 5, 1.6, 3], [-8, -1978, 4, 1.4, 3], [-16, -1958, 4, 1.4, 3], [4, -1950, 5, 1.6, 3], [2, -1974, 3, 1.2, 3]]);
 }
 
 /** Belray Apartments, 1920s: cream glazed brick, a wide arch at both ends of the long front and in the middle of the short one, and over them small roofs of green tiles on brackets. */
 const BELRAY: XZ[] = [[-769.6, -2192.6], [-769.4, -2155.2], [-755, -2155.6], [-756, -2193.1]];
 function belray(k: Kit) {
   const y = k.ground(-752, -2175), CR = 0xd2c5a2, LT = 0xe6dcc0, GN = 0x4c7f66, FR = 0x35493f, H = 13.6, ys = [4.6, 7.55, 10.3];
-  house(k, { ring: BELRAY, y, h: H, wall: CR, side: 0xa58f74, to: [EAST, NORTH], coping: LT }, (S, l, i, p) => {
+  const topbelray = house(k, { ring: BELRAY, y, h: H, wall: CR, side: 0xa58f74, to: [EAST, NORTH], coping: LT }, (S, l, i, p) => {
     const h = l / 2; sheet(S, 0, -1, H, -h, h, CR, B); S.box(0.08, 0.3, 0, 0.18, 1.1, l, LT, CUT, 'k'); S.box(0.1, 4.0, 0, 0.24, 0.36, l, LT, CUT, 'k'); S.box(0.06, 13.0, 0, 0.14, 0.2, l, LT, CUT, 'k');
     const gate = i === 3 ? [0] : [h - 4.2, -h + 4.2], n = Math.round(l / 2.9), w = l / n;
     for (const z of gate) { // an end bay stands forward and carries its little roof
@@ -121,7 +130,7 @@ function belray(k: Kit) {
     }
     for (let j = 0; j < n; j++) { const z = h - w * (j + 0.5); if (gate.some((q) => Math.abs(q - z) < 4.1)) continue; for (const v of ys) win(S, 0.02, v, z, 1.4, 1.75, { cols: 1, rows: 2, frame: FR, trim: LT, head: 0.2, lit: lot(v * 2 + j) < 0.45 }); win(S, 0.02, 1.2, z, 1.6, 2, { cols: 2, rows: 1, frame: FR, trim: LT, lit: lot(j) < 0.5 }); for (const v of [7.05, 9.9]) S.box(0.04, v, z, 0.08, 0.24, 1.1, GN, M.TILE, 'k'); }
     if (i === 2) { const z = -h + 4.2; words(p, 'BELRAY', 0.14, 4.0, z, 3, 0.34, '#4a5a4e', '#e6dcc0'); S.box(0.9, 0.06, z, 1.7, 0.14, 3, 0xb5afa2, CUT); }
-  });
+  }); tops(topbelray.p, topbelray.T, [[-762, -2182, 1.6, 1, 1.6], [-762, -2166, 3, 2.5, 4, 's'], [-761, -2174, 1.6, 1, 1.6]]);
 }
 
 /** The Point at Clark, 1995, where Halsted, Clark and Barry meet: a round tower of green glass under a crown of red steel at the tip. Behind it cream walls with tall strips of green glass and a white band with the names of the shops;
@@ -140,6 +149,7 @@ function pointAtClark(k: Kit) {
     for (let j = 0; j < 7; j++) { const z = at(6.2 + j * 5.7); glaze(S, 0.06, 0.45, 4.4, z - 2.2, z + 2.2, 4, 3, { glass: 0x2e3b40, bar: 0x5b4a40, lit: 0.6, seed: j }); if (j !== 3) inside(p, j < 3 ? 'clothes' : 'shelves', 0.1, 0.5, 3, z - 2.1, z + 2.1, j + i); else { S.box(0.3, 2.9, z, 0.6, 0.2, 4.6, PIPE); } S.box(0.12, 2.2, at(3.35 + j * 5.7), 0.24, 4.9, 1.1, TAUPE, CUT, 'kb'); } S.box(0.14, 0.05, at(23), 0.28, 0.9, 41, TAUPE, CUT, 'k');
     S.box(0.45, 5.0, at(23), 0.9, 0.3, 42, PIPE); for (const [c, w, t] of [[13.4, 20.6, 'MICHAELS'], [34, 20.6, 'DSW SHOE WAREHOUSE']] as [number, number, string][]) { const z = at(c), n = 10; for (let j = 0; j < n; j++) { const e = (q: number) => 7.5 + Math.sin((Math.PI * q) / n) * 1.1, a = z - w / 2 + (w * j) / n, b = a + w / n; S.quad([0.8, 5.1, b], [0.8, 5.1, a], [0.8, e(j), a], [0.8, e(j + 1), b], 0xf0ebdc, CUT); S.quad([0, e(j), a], [0, e(j + 1), b], [0.86, e(j + 1), b], [0.86, e(j), a], PIPE); S.quad([0.82, e(j) - 0.16, a], [0.82, e(j + 1) - 0.16, b], [0.82, e(j + 1), b], [0.82, e(j), a], PIPE); } words(p, t, 0.84, 6.6, z, t.length > 9 ? 13 : 8.4, 1.15, t === 'MICHAELS' ? '#b5312c' : '#3a3330', '#f0ebdc', { weight: 700 }); }
   });
+  tops(p, H - 0.9, [[36, -2100, 8, 3, 6, 's'], [30, -2150, 12, 3.4, 8, 's'], [10, -2156, 5, 1.8, 4], [40, -2126, 5, 1.8, 4], [44, -2140, 5, 1.8, 4]]);
   // The tower: glass in rings, thin bars, a foot of stone; the crown stands on twelve struts.
   const D = p.draw, [cx, , cz] = p.local(48.9, 0, -2067.9), r = 4.4, n = 20, P = (j: number, q: number, v: number) => { const a = (j / n) * Math.PI * 2; return [cx + Math.cos(a) * q, v, cz + Math.sin(a) * q]; }; p.frame();
   D.cyl(cx, cz, -1, 1, r + 0.25, r + 0.25, n, TAN, CUT); for (let f = 0; f < 9; f++) for (let j = 0; j < n; j++) { const a = 1 + f * 2.1; D.quad(P(j + 1, r, a), P(j, r, a), P(j, r, a + 2.1), P(j + 1, r, a + 2.1), j % 3 ? GREEN : 0x6ba39a, lot(f * 23 + j) < 0.22 ? M.WINDOW : G); }
@@ -158,25 +168,25 @@ function billboard(k: Kit) {
 const TOWERS: XZ[] = [[34.7, -1778.1], [35.5, -1742.5], [61.9, -1743], [61.4, -1778.4]];
 function halsted2940(k: Kit) {
   const OR = 0xb67850, DK = 0x57524e, ST = 0xcfc5b0, H = 15.1, ys = [1, 4.6, 7.9, 11.2];
-  house(k, { ring: TOWERS, y: k.ground(66, -1760), h: H, wall: OR, side: 0xa38a74, to: [EAST, SOUTH], coping: ST }, (S, l, i) => {
+  const tophalsted2940 = house(k, { ring: TOWERS, y: k.ground(66, -1760), h: H, wall: OR, side: 0xa38a74, to: [EAST, SOUTH], coping: ST }, (S, l, i) => {
     const h = l / 2; if (i !== 2) { sheet(S, 0, -1, H, -h, h, OR, B); for (let z = h - 3.4; z > -h + 2; z -= 5) panes(S, z, 1.7, ys.map((v) => v + 0.5), 1.8, 2, ST); return; }
     const at = [0, 1, 2, 3].map((j) => h - 1.9 - j * ((l - 3.8) / 3)); pierced(S, l, -1, H, OR, B, at.flatMap((z) => dug(S, z, 2.6, ys.slice(1), 2.5, 1.7, 0x6b4a38, 2)));
     for (const z of at) { // a tower: two piers and a beam at every floor before the loggias, an arch at the foot
       for (const e of [1, -1]) S.box(0.35, 5.6, z + e * 1.6, 0.7, 11.2, 0.6, DK, M.STONE, 'b'); for (const v of [3.9, 7.35, 10.7]) S.box(0.35, v, z, 0.7, 0.7, 2.7, DK, M.STONE); for (const v of [4.35, 7.75, 11.1]) S.box(0.38, v, z, 0.76, 0.18, 3.9, ST, CUT); for (const v of ys.slice(1)) iron(S, 0.6, z - 1.3, z + 1.3, v, 1, BLK, 0.28);
       sheet(S, 0.05, 0, 3.6, z - 1.3, z + 1.3, 0x2a2724); arc(S, 0.72, 2.1, z, 1.3, 0.35, ST, CUT, 8); win(S, 0.07, 0.1, z, 1.7, 2.6, { cols: 2, rows: 2, frame: BLK, sill: false, lit: true }); }
     for (let j = 0; j < 3; j++) { const c = (at[j] + at[j + 1]) / 2, w = at[j] - at[j + 1] - 3.8; for (const e of [-w / 3.2, 0, w / 3.2]) panes(S, c + e, e ? 1.8 : 1.2, ys.slice(1).map((v) => v + 0.3), 1.75, e ? 2 : 1, ST); S.box(0.1, 1.2, c, 0.2, 2.6, w, DK, M.STONE, 'k'); for (const e of [-w / 4, w / 4]) win(S, 0.21, 0.9, c + e, 2, 1.5, { cols: 2, rows: 1, frame: BLK, trim: ST, lit: lot(j + e) < 0.5 }); for (const v of [2.7, 7.4, 10.8]) S.box(0.06, v, c, 0.13, 0.22, w, ST, CUT, 'k'); }
-  });
+  }); tops(tophalsted2940.p, tophalsted2940.T, [[48, -1752, 4, 2.6, 5, 's'], [48, -1769, 4, 2.6, 5, 's'], [55, -1760, 2, 1.1, 5], [41, -1760, 2, 1.1, 5]]);
 }
 
 /** 2859 N Halsted, 2006: orange brown brick piers from the shops to the roof, three stacks of loggias between them, a foot of pale stone, blue cloths over the windows. */
 const PIERS59: XZ[] = [[88.8, -1617.1], [89.4, -1597.3], [124.2, -1598.3], [123.7, -1618.1]];
 function halsted2859(k: Kit) {
   const OR = 0xa56a48, ST = 0xcdc3ae, H = 15.7, ys = [4.9, 8.25, 11.6];
-  house(k, { ring: PIERS59, y: k.ground(84, -1607), h: H, wall: OR, side: 0x9c8570, to: [WEST], coping: ST }, (S, l, _i, p) => {
+  const tophalsted2859 = house(k, { ring: PIERS59, y: k.ground(84, -1607), h: H, wall: OR, side: 0x9c8570, to: [WEST], coping: ST }, (S, l, _i, p) => {
     const h = l / 2, at = [4, 0, -4]; pierced(S, l, -1, H, OR, B, at.flatMap((z) => dug(S, z, 3, ys, 2.7, 1.7, 0x5d4536, 3))); for (const z of [6, 2, -2, -6]) S.box(0.2, 9.9, z, 0.4, 10.6, 0.75, OR, B, 'kb');
     for (const z of at) for (const v of ys) { iron(S, 0.06, z - 1.5, z + 1.5, v, 1, BLK, 0.28); S.box(0.08, v - 0.16, z, 0.18, 0.24, 3, ST, CUT, 'k'); } for (const z of [h - 1.75, -h + 1.75]) panes(S, z, 1.9, ys.map((v) => v + 0.6), 1.8, 2, ST);
     S.box(0.1, 1.9, 0, 0.2, 5.8, l, ST, CUT, 'k'); S.box(0.13, 4.65, 0, 0.27, 0.22, l, 0xb9ad96, CUT, 'k'); for (let j = 0; j < 6; j++) { const z = h - (l * (j + 0.5)) / 6; if (j === 3) { win(S, 0.21, 0.05, z, 1.8, 2.9, { cols: 2, rows: 1, frame: BLK, sill: false, lit: true }); continue; } win(S, 0.21, 0.55, z, 2.4, 2.7, { cols: 2, rows: 1, frame: BLK, trim: ST, lit: lot(j) < 0.7 }); inside(p, 'blinds', 0.25, 0.6, 3.1, z - 1.1, z + 1.1, j); S.quad([1.15, 2.95, z + 1.4], [1.15, 2.95, z - 1.4], [0.22, 3.95, z - 1.4], [0.22, 3.95, z + 1.4], 0x2b4f94, M.FABRIC, true); S.quad([1.15, 2.7, z + 1.4], [1.15, 2.7, z - 1.4], [1.15, 2.95, z - 1.4], [1.15, 2.95, z + 1.4], 0x2b4f94, M.FABRIC, true); }
-  });
+  }); tops(tophalsted2859.p, tophalsted2859.T, [[104, -1607, 8, 2.6, 4, 's'], [114, -1607, 4, 1.2, 6]]);
 }
 
 /** 3245 N Halsted: a low clinic of brown brick, its door in a box of black metal and glass with a big rainbow of paper in the window. */
@@ -187,8 +197,8 @@ function clinic3245(k: Kit) {
 }
 
 export function large(g: Game) {
-  for (const [r, at, d] of [[PODIUM, [56, -3577.6], 14], [VIRIDIAN, [47, -3681.7]], [HAL_S, [109.1, -1514.9]], [BUCK867, [-175.4, -2494]], [HALL_BACK, [-0.4, -1966.9]], [BELRAY, [-762.1, -2175]], [TOWERS, [48.4, -1760.5]], [PIERS59, [106.5, -1607.7]], [POINT, [44.9, -2082], 4]] as [XZ[], XZ, number?][]) vacate(g, r, at, d ?? 3);
-  clear(g, 48, -2060, 8, { furniture: false, cars: false }); // no trees stand before the tower
+  for (const [r, at] of [[PODIUM, [50.8, -3568.3]], [VIRIDIAN, [52.5, -3677.6]], [HAL_S, [107.4, -1514.1]], [BUCK867, [-173.2, -2494.8]], [BELRAY, [-766.1, -2174.5]], [TOWERS, [48.4, -1760.5]], [PIERS59, [106.5, -1607.7]], [POINT, [44.9, -2082]]] as [XZ[], XZ][]) vacate(g, r, at, 3); // the mean of the corners of each, which is what `clearing` asks for
+  vacate(g, HALL_BACK, [4, -1967.5], 13); clear(g, 48, -2060, 8, { furniture: false, cars: false }); // no trees stand before the tower
   group(g, 'lve-eagle', 55, -3576, 'chunk', eagle); group(g, 'lve-viridian', 50, -3682, 'chunk', viridian); group(g, 'lve-halsted2831', 105, -1513, 'chunk', halsted2831);
   group(g, 'lve-buck867', -182, -2490, 'chunk', buckingham867); group(g, 'lve-hall3046', 0, -1967, 'chunk', hall3046); group(g, 'lve-point', 34, -2110, 'chunk', pointAtClark); group(g, 'lve-billboard', 88.5, -1941, 'chunk', billboard); group(g, 'lve-halsted2940', 48, -1760, 'chunk', halsted2940); group(g, 'lve-halsted2859', 106, -1608, 'chunk', halsted2859); group(g, 'lve-clinic3245', 68, -2365, 'chunk', clinic3245);
   group(g, 'lve-belray', -762, -2175, 'chunk', belray);
