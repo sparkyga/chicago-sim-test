@@ -73,6 +73,8 @@ interface NearResult extends Grown {}
 const RAS = 512; // class raster cells per chunk side
 /** Metres past the line where even the last scenery is about to end. */
 export const FENCE = 100;
+/** What is drawn by rule gives way by a hair of depth to what was built by hand in the same plane, a wall over a wall or paving on the ground: of equal right they would flicker. */
+const behind = <M extends THREE.Material>(m: M, slope: number, units: number) => { m.polygonOffset = true; m.polygonOffsetFactor = slope; m.polygonOffsetUnits = units; return m; };
 /** Metres around the player within which the far tiles are there before one can start. */
 const SOON = 1500;
 const KEEP = 110; // chunks linger this far past the load radius
@@ -106,7 +108,7 @@ export class World {
   readonly play: Float32Array;
   /** How far the playable area reaches: least x, greatest x, least z, greatest z. */
   readonly span: [number, number, number, number];
-  private mat = { ground: groundMaterial(), water: waterMaterial(), facade: facadeMaterial(), big: facadeMaterial(true), prop: propMaterial(true, undefined, true), car: parkedMaterial(), far: farMaterial(), farTree: farTreeMaterial(), farDeck: farDeckMaterial() };
+  private mat = { ground: behind(groundMaterial(), 0.05, 2), water: waterMaterial(), facade: behind(facadeMaterial(), 0.1, 4), big: behind(facadeMaterial(true), 0.1, 4), prop: propMaterial(true, undefined, true), car: parkedMaterial(), far: farMaterial(), farTree: farTreeMaterial(), farDeck: farDeckMaterial() };
   /** Railings throw no shadow: solid sheets would, for the sun. */
   private bars = thinDepth();
   /** Gets the graphics chip ready for something in the background, see main.ts. The programs for walls are the longest ones, so they are asked for

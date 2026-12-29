@@ -41,7 +41,7 @@ const buffers = (o: unknown, out: Set<ArrayBuffer>) => {
 
 /** How the houses are dressed. Without the file they still get clothes, by lottery. */
 let looks: Promise<Pack['a'] | null> | null = null;
-const looksOf = (url: string) => (looks ??= loadPack(url).then((p) => p.a, (e) => { console.warn(e); looks = null; return null; }));
+const looksOf = (url: string) => (looks ??= Promise.all([loadPack(url), loadPack(url.replace(/houses(\.bin.*)$/, 'roofs$1')).catch((e) => { console.warn(e); return null; })]).then(([p, r]) => (r && r.a.roof.length === p.a.seed.length ? { ...p.a, roof: r.a.roof, tint: Uint32Array.from((r.m as unknown as { colours: string[] }).colours, (h) => parseInt(h, 16)) } : p.a), (e) => { console.warn(e); looks = null; return null; }));
 
 /** The poles of the alleys of the whole map, read once. */
 let poles: Promise<Pack | null> | null = null;
@@ -157,6 +157,13 @@ function clearDecks(a: Record<string, any>, rings: Clearing[], size: number) {
   }
 }
 
+/** Take out the trees that would grow through a back porch. Seen from the air many of them were the porch itself. */
+function fell(a: Record<string, any>, porches: Float32Array[], size: number) {
+  if (!a.tx || !porches.length) return;
+  const q = size / 65535, stay: number[] = []; for (let i = 0; i < a.tx.length; i++) if (!porches.some((r) => Math.abs(a.tx[i] * q - r[0]) < 14 && inRing(r, a.tx[i] * q, a.ty[i] * q))) stay.push(i);
+  if (stay.length < a.tx.length) for (const k of ['tx', 'ty', 'th', 'tr']) a[k] = a[k].constructor.from(stay, (i: number) => a[k][i]);
+}
+
 /** Lower the buildings that stand on the given spots, or leave them out. */
 function cutDown(a: Record<string, any>, cuts: number[][], size: number) {
   for (let b = 0; b < (a.bstyle?.length ?? 0); b++) {
@@ -267,6 +274,7 @@ self.onmessage = async (e: MessageEvent<Job>) => {
       const base = ((j.want ?? WANT.ALL) & WANT.BASE) > 0, t0 = performance.now(), H = docks ? new Stand(a.hgt as Int16Array, a.cls as Uint8Array, docks) : new HeightGrid(a.hgt as Int16Array), posts: number[] = [], steps: number[] = [], doors: number[] = [], pads: number[] = [], feet: number[] = [];
       const decks = buildDecks(p, j.size), ground = buildGround(p, j.size, decks && new DeckGrid(decks, 0, 0), docks); if (j.pierce?.length) pierce(ground, j.pierce, new HeightGrid(a.hgt as Int16Array)); if (j.lids?.length) lift(ground, j.lids);
       const facades = base && a.bstyle ? buildFacades(p) : null, props = buildProps(p, j.size, H, posts, steps, doors, pads, feet);
+      fell(a, (a as { porches?: Float32Array[] }).porches ?? [], j.size);
       const bare = (j.clear ?? []).filter((c) => c.what & 1), plan = withHouses(p, j.size, pads), cars = buildCars(p, j.size, H), lines = fencesOf(await fencesFrom(from('fences.bin')), j.size, x0, z0);
       const stands = new Stands(a, j.size, plan, H, posts, steps, doors, pads, feet, cars.box, lines.flatMap(({ line }) => line.slice(1).map((b, i) => [...line[i], ...b])), (x, z) => bare.some((c) => inRing(c.ring, x, z))), trees = buildTrees(p, j.size, H, posts, stands, j.plant?.length); let had = posts.length;
       const green = await grow(p, j, H, ground, trees, posts, steps, doors, pads, feet, decks?.tri, facades, plan, lines); if (j.pierce?.length && green.drift) pierceSnow(green.drift, j.pierce, H); if (j.lids?.length && green.drift) lift(green.drift, j.lids, 0.02);
