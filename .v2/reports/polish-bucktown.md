@@ -1,6 +1,6 @@
 # Bucktown, polish round
 
-Branch `claude/v2-polish-bucktown`. State at the pause, 05:40 UTC. The common branch has not been merged since the start.
+Branch `claude/v2-polish-bucktown`. State at 06:35 UTC, with the common branch of 06:14 (87e86fc7) merged.
 
 ## Done
 
@@ -8,21 +8,23 @@ Branch `claude/v2-polish-bucktown`. State at the pause, 05:40 UTC. The common br
 - By hand, `src/landmarks/hoods/bucktown-stores.ts`: the stores on Elston and Logan, the grocery on Ashland, the electronics store, the health club at Logan and Elston, four storage houses, the glue works, the painted wall on Seeley, the billboards over Besly Court, balconies of the two large houses on Diversey. Sizes of signs from permits where there are any.
 - Mended: the ground floor and windows of 1701 W Webster, the entrance of the athletic club, the ground floor of 1880 N Milwaukee, 1815 N Milwaukee (a blank portal four floors high), the band at the back of Saint Mary of the Angels that ended in the air (`exteriors/angels.ts`).
 
+- After the pause: 56 more pages for flats and houses since 1955 (year and homes from the county, storeys from the height, permits where they mention front balconies; fronts guessed), the word `type` on about 70 newer houses of the earlier list and most of these 56, and the color of the roof on about 870 pages, read off the photo from the air by `roofs.py`. The mended `plain.py` counts 1,278 of 3,166 buildings with a look of their own and 56 plain ones that are large: a few that are built by hand or are roofs and platforms, the rest houses until 1945 that the rules draw from the same records.
+
 Sources: permits and licences (data portal of the city), records of the county, the photo from the air of 2025, the survey. No street camera drives through Bucktown and no new photographs of fronts were found, so most fronts are guessed; the pages say so.
 
 ## Tests
 
-- `fronts` 9/9, `papers` 33/33, `free` 12/12, `data` 17/17, all run before the last pages and the long wall of the department store. `houses` was stopped before it had finished: no result.
-- `book` 7/8 at the last run: five of the last 17 pages asked for too many storeys. They are corrected, `book` has **not** been run again. `tsc` was clean before that correction.
-- Not done: cost on the ten streets, dusk, snow, summer, browser suites.
+- After the merge: `tsc` clean, `book` 8/8, `fronts` 9/9. HOUSES_LINE
+- Before the merge: `papers` 33/33, `free` 12/12, `data` 17/17. `free` wants another run, because the fronts of the stores are solid.
+- Cost, mean of five views in this part: 1,201 k triangles with and without this branch, at most four draw calls more near the stores on Elston.
+- Not done: dusk, snow, summer, browser suites.
 
 ## Next, in this order
 
-1. Merge the common branch first: `plain.py` was mended there (7b411639), and pages have a new word `type` for buildings since about 1950 (end of `hoods.md`). Then `tsc`, `book`, `houses`, `fronts`. `book` says whether two pages share a house; at its last run none did.
-   Then give `type` to the large newer pages here: Diversey -2856,-1382 and -2909,-1381; Seeley -2385,-446 to -492; Damen -2283,-360; Armitage -1810,266; Winnebago -3021,513 to -3059,479; Elston -2798,-961 and -3083,-1268.
-2. Look at the last 17 pages (they stand at the end of the book) and at the long wall of the department store on Jones Street: never seen in a picture.
+1. After 07:15, when the other rules are in: merge, then streets, fences and trees with `WALKS=1`.
+2. The long wall of the department store on Jones Street was not looked at on its own.
 3. The faults seen from the trail, in the table below. A list of views needs the eye at 11.6 m by hand, because `tour.cjs` puts it inside the bank.
-4. `WALKS=1` along the sidewalks, cost, one sheet before and after.
+4. One sheet before and after.
 
 ## Faults that belong to rules (not sent yet)
 
@@ -34,6 +36,7 @@ Sources: permits and licences (data portal of the city), records of the county, 
 | -3093,482; -3109,406 | pale slab across the crosswalk and into the lanes under the trains | walks |
 | -2195,354; -2723,0; -2760,-996 | very large Christmas trees tight against a front | trees |
 | -2580,-77 | roof of a porch at the height of the second floor, over its windows | joints |
+| any house with `type: 'balconies'`, for example -2283,-360; -3059,479 | from across the street the thin rails are no longer drawn and the slabs still are: they look like shelves without doors. Close up they are right | types-new, flicker |
 | -2882,342; -2697,22 | side wall without a window toward an open lot or street | backs |
 | -2480,-1050 | wedge of ground over the sidewalk at the end of Leavitt | walks |
 | -3149,-1025 to -3159,-1472 | site fences close off open shops on the west side of Western; perhaps the edge of the map, then on purpose | conductor |
