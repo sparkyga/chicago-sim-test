@@ -148,7 +148,7 @@ export const wickerparkhouses: Page[] = [
   { at: [-1969.9, 1174.5], what: '1443 N Elk Grove, 2007: three storeys, one family, pale stone front (county, permit, survey)', ...MANSE, floors: 3, flat: true, wall: 0xc3b69d, side: 0xc3b69d, round: true, frame: 'black', door: 0.82, roof: 0x9c9a95 },
   { at: [-2031.5, 1182.9], what: '1506 N Elk Grove, 2021: two high storeys, a third set back, one family, pale stone front (county, permit, survey)', ...MANSE, floors: 2, flat: true, wall: 0xcfc4ae, side: 0xa79c8c, door: 0.82, roof: 0xdcdad3 },
   { at: [-2065, 1151.2], what: '1520 N Elk Grove, 2021: four storeys, two flats, brown brick (county, survey)', ...BALCONIED, floors: 4, flat: true, wall: 0x84604f, side: 0x9b978e, frame: 'black', door: 0.73 },
-  { at: [-2088.5, 1144.3], what: '1526 N Elk Grove, 2008: three storeys, one family, tan brick (county, survey)', ...FAMILY, floors: 3, flat: true, wall: 0xbda585, side: 0x8f7b6c, frame: 'white', door: 0.18, roof: 0xc3c0b8 },
+  { at: [-2088.5, 1144.3], what: '1526 N Elk Grove, 2008: four low storeys, one family, tan brick (county, survey)', ...FAMILY, floors: 4, flat: true, wall: 0xbda585, side: 0x8f7b6c, frame: 'white', door: 0.18, roof: 0xc3c0b8 },
   // Ellen.
   { at: [-2123.2, 1588.4], what: '1916 W Ellen, year unknown: three storeys, alone on its corner, a long white roof (air) (county, survey)', ...LOZENGE, floors: 3, flat: true, wall: 0x84604c, side: 0x84604c, round: true, roof: 0xdcdad3 },
   // Hermitage.

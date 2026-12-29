@@ -41,7 +41,6 @@ Looked at: all 201 from across the street in winter by a helper, about twenty me
 - Set-back top floors read as thin boxes on the roof: 1627, 1320 N Wolcott, 1720 W Pierce, 1727 W Julian. That comes from the parts the survey gives.
 - Houses about 6 m wide with four floors have one column of windows: 1627 W Pierce, 1630 W Julian, 2147 W Potomac.
 - 1728 W Potomac has no door on its long side on Hermitage.
-- 1526 N Elk Grove: the middle floor seemed without windows behind a tree; not cleared up.
 - 1410 N Elk Grove was a building site in the photo of spring 2025, 1757 W Le Moyne is of 2025; what they look like is a guess.
 - Nine houses behind trunks or walls were not seen well: 2306, 2310, 2318 W Bloomingdale, 1766 N Wilmot, 1738 N Winchester, 1300 N Wood, 1628 W Julian, 1314 N Wicker Park, 1352 N Paulina.
 
