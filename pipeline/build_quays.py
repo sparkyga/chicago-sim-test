@@ -80,9 +80,17 @@ def write(r):
     a["hgt"] = new.ravel()
     t = a["gi"].reshape(-1, 3)
     kind = a["gk"][t[:, 0]]
-    c = a["gxy"].reshape(-1, 2)[t].mean(1) * (S / 65535)
+    p = a["gxy"].reshape(-1, 2)[t] * (S / 65535)
+    c = p.mean(1)
     u, v = np.minimum(c.astype(int), 255).T
-    fix = np.flatnonzero((kind == K.WALL) & on[v, u])
+    # how steep the triangle lies now
+    y = nd.map_coordinates(new.astype(float) / 100, [p[..., 1].ravel() / 2, p[..., 0].ravel() / 2], order=1, mode="nearest").reshape(-1, 3)
+    (ax, az), (bx, bz) = (p[:, 1] - p[:, 0]).T, (p[:, 2] - p[:, 0]).T
+    da, db, two = y[:, 1] - y[:, 0], y[:, 2] - y[:, 0], ax * bz - az * bx
+    two = np.where(np.abs(two) < 1e-6, 1e-6, two)
+    steep = np.hypot((da * bz - db * az) / two, (db * ax - da * bx) / two)
+    way = np.isin(a["cls"].reshape(512, 512)[np.minimum((c[:, 1] * 2).astype(int), 511), np.minimum((c[:, 0] * 2).astype(int), 511)], WAYS)
+    fix = np.flatnonzero((kind == K.WALL) & (on[v, u] | way & (steep < 0.5)))
     if len(fix):  # corners belong to one kind each, so these triangles get their own
         half = np.minimum((c[fix] * 2).astype(int), 511)
         k = a["cls"].reshape(512, 512)[half[:, 1], half[:, 0]]
