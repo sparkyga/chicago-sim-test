@@ -58,8 +58,9 @@ export class Sites {
    *  way counts: solid things within so many metres. */
   ready(x: number, z: number, near = 0) {
     return (near > 0 || !this.warming.size) && this.list.every((s) => {
-      const b = this.live.get(s.id), u = s.x - x, v = s.z - z, d = Math.sqrt(u * u + v * v);
-      if (near && (s.soft || d > near)) return true;
+      const u = s.x - x, v = s.z - z, d = Math.sqrt(u * u + v * v);
+      if (near && (s.soft || d > near)) return true; // before anything is looked up: the animals ask in every frame, and there are thousands of places
+      const b = this.live.get(s.id);
       return b ? d > NEAR || !b.waits?.() : this.broken.has(s.id) || !!s.files?.some((f) => f.gone) || (s.r === 'chunk' ? !this.under(s) : d >= s.r || !this.world.isReady(s.x, s.z, 30));
     });
   }
