@@ -57,6 +57,7 @@ To be made again at the end: `hung.ts` on the merged state (`HUNG=1`), then `hou
 - e8c395fe (backs): `free` red with seed 340741, no way down from -1030,1896 at 7.9 m; not repeated by backs, looked for.
 - 9b96a818 (tunnels, backs, Old Town): `street parks lanes curbs alleys` green, `city` red (53 wall faces on others, 35 on b24216cf), with flicker.
 - 67ac6145: `free` red with seed 380207, a slot between roofs at 1800,1650, with trees.
+- f7ded6ba (joints, flicker, the neighborhoods until 06:43): browser `walk phone tennis courts-phone street exteriors booth trains-clear`, headless `lens` green.
 - b24216cf: `green` red, plants in the air at a portal of LaSalle Drive (1716,820), with passages.
 
 ## What waits
