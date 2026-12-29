@@ -4,7 +4,7 @@ Branch `claude/v2-polish-bucktown`. State at the pause, 05:40 UTC. The common br
 
 ## Done
 
-- About 375 new pages in `src/world/book/bucktown.ts`: about 130 large buildings, 174 houses built since 2006 (storeys, homes, wood or masonry, cellar from the city's permits, checked against the year of the county and the height of the survey; fronts and colors guessed), about 45 houses that repeated side by side or looked like boxes, 17 others.
+- 368 new pages in `src/world/book/bucktown.ts`: 131 large buildings, 174 houses built since 2006 (storeys, homes, wood or masonry, cellar from the city's permits, checked against the year of the county and the height of the survey; fronts and colors guessed), 46 houses that repeated side by side or looked like boxes, 17 others.
 - By hand, `src/landmarks/hoods/bucktown-stores.ts`: the stores on Elston and Logan, the grocery on Ashland, the electronics store, the health club at Logan and Elston, four storage houses, the glue works, the painted wall on Seeley, the billboards over Besly Court, balconies of the two large houses on Diversey. Sizes of signs from permits where there are any.
 - Mended: the ground floor and windows of 1701 W Webster, the entrance of the athletic club, the ground floor of 1880 N Milwaukee, 1815 N Milwaukee (a blank portal four floors high), the band at the back of Saint Mary of the Angels that ended in the air (`exteriors/angels.ts`).
 
@@ -20,7 +20,7 @@ Sources: permits and licences (data portal of the city), records of the county, 
 
 1. Merge, `tsc`, `book`, `houses`, `fronts`.
 2. Look at the last 17 pages (they stand at the end of the book) and at the long wall of the department store on Jones Street: never seen in a picture.
-3. Sheets of the trail: `/tmp/v2out/trail` if the machine still has it, 5 sheets, seen from the trail to both sides; only the second was looked at (nothing bad). A list of views with a height of 11.6 m over sea level of the map is needed, because `tour.cjs` puts the eye inside the bank.
+3. The faults seen from the trail, in the table below. A list of views needs the eye at 11.6 m by hand, because `tour.cjs` puts it inside the bank.
 4. `WALKS=1` along the sidewalks, cost, one sheet before and after.
 
 ## Faults that belong to rules (not sent yet)
@@ -55,6 +55,29 @@ Sources: permits and licences (data portal of the city), records of the county, 
 | -2962,-1349 | row of equal white houses on Diversey; the photo from the air shows a row of one build | 1 |
 
 Many "no door" remarks on long sides of corner houses are not listed: the door is on the other street.
+
+## Seen from the trail
+
+From one helper's look at five sheets, places by eye and up to 5 m off or more. Not checked by me; the second sheet I saw looked better to me than these words say. The rules for backs may mend most of the walls.
+
+| x,z | what | how bad |
+|---|---|---|
+| -3117,682; -3073,683 | walls of houses stand in the bed of the trail and swallow its railing | 3 |
+| -2642,667 to -2670,668 | very large dark box with one window toward the trail | 3 |
+| -3118,673; -3073,673 | wedge of brown soil comes up through the paving | 3 |
+| -2381,644 to -2335,647; -2466,646 | long tan back walls, windows at uneven heights, no porches | 3 |
+| -1632,619 | three gables and boxes wall to wall, nearly blank, two of them alike | 3 |
+| -2411,614 | yellow, cream and tan boxes pushed into each other | 3 |
+| -3095,673; -2871,672 | girder of a bridge rises out of the walk, two decks seem to overlap | 2 |
+| -2335,615 | back porch of the green house on Damen: its stairs may not reach the doors | 2 |
+| -2286,654 | grey plate with an orange ring over the plaza, no support seen | 2 |
+| -2356,628; -1600,635 | slabs of path with sharp corners lie over bed and grass | 2 |
+| -2214,670 | the same gabled house three times | 2 |
+| -2565,631; -2552,632; -2441,623; -2516,658; -2610,632; -2061,668; -2624,698 | large back or side walls with few windows | 2 |
+| -1764,655; -3029,654 | balcony rails without a floor or a door | 2 |
+| -1859,660 | piece of a tower with stone corners alone on a flat roof | 2 |
+| -1629,624 | short piece of iron fence alone in the grass | 2 |
+| -1556,631 | the railing stops and starts again lower | 1 |
 
 ## Large buildings without a page, looked at and left
 
