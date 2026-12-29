@@ -25,4 +25,4 @@ New for this: `world.clearing(ring, { fences: true })` cuts the fences of `fence
 ## Suites
 - On the merge with the common branch of 09:52: `visit` 12/12, `green` 14/14. `near` 8/8 and `book` 8/8 also after the merge with 45b4116a.
 - `free` with five seeds (merge of 09:52): 457616, 11 and 3333 12/12. 380207 11/12: the terrace of The Whitney at 1705.2,1559, known from `polish-eyes-se.md`. 222 11/12: a hover stuck at 610.3,-2498.8 (Broadway), not near anything touched here; not tried again.
-- `houses` 3/4 on this branch before the merges, with the same list of places as the common branch without these mends (33abf269): `hung.ts` was old. It has been made again since; `houses` was not finished on that state at the hand-in.
+- `houses` 3/4 on the merge of 09:52: places missing in `hung.ts`, the same kind as on the common branch without these mends. All of those it names are in the `hung.ts` that came with 45b4116a; `houses` was not run on that state.
