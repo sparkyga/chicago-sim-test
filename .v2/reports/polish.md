@@ -35,12 +35,13 @@ Began on fe95a354, December 29, 04:57 UTC.
 | lakevieweast-2 | 7b99acbd | 384 pages south of Belmont, 48 shops by licence, 3001 to 3025 N Clark, 740 W Diversey and two corners by hand; tool `twins.mjs`; 19 pages out again that DePaul or Lincoln Park North drew better | no photos for nearly all |
 | lincolnnorth-2 | 3cf28f90 | 326 pages, 37 fronts with doors, bays and gables, 46 shops by licence, 293 roofs | four houses after a photo; 800 smaller houses by rule |
 | depaul-2 | c58f9c41, 0355ea0a | the open table, 1561 N Fremont, 1200 W Fullerton, 63 pages, 31 shops; the fences of two parks off the public walk, gates open away from it | half of the sidewalks looked at |
+| wickerpark-2, done | 7eb44205 | 201 pages, De Diego and St. Aloysius with windows on the long sides, two houses on Hermitage, street doors on ten long fronts | no photo for any of the 201; top floors set back look like thin boxes on four roofs |
 
 ## Tiles, packs and lists
 
 Map tiles are made here, one after the other: viaducts, then walks, on the tiles as they are on main. trees and viaducts need none. **walks: done at 06:58** on the tiles of main (301 tiles, `overview.bin`, `street.bin`), a second run changes nothing; `build_passages.py` after it. Each in a commit of its own.
 
-To be made again at the end: `hung.ts` on the merged state (`HUNG=1`), then `houses.bin`, `APRONS=1 … aprons` (38 strips missing after the new pages), `src/world/trunks.json` (`tests/tools/trunks.mjs --list`), then `ways.bin` (fences, trees, floors of back porches, tunnels).
+Made on 4b997aa6 after all hand-ins of the first half: `hung.ts`, `aprons.ts`, `hands.json`, `fences.bin`, houses.bin. To be made again at the end: the same where the eyes add things by hand, `src/world/trunks.json` (`tests/tools/trunks.mjs --list`), then `ways.bin` (fences, trees, floors of back porches, tunnels).
 
 ## Usage
 
@@ -57,6 +58,7 @@ To be made again at the end: `hung.ts` on the merged state (`HUNG=1`), then `hou
 | 07:06 | 0.44 |
 | 07:27 | 0.44 |
 | 07:34 | 0.45 |
+| 08:16 | 0.46 |
 
 ## Tests on the way
 
@@ -72,11 +74,11 @@ To be made again at the end: `hung.ts` on the merged state (`HUNG=1`), then `hou
 - b24216cf: `green` red, plants in the air at a portal of LaSalle Drive; mended with passages 2, 13/13 on f36bff5b.
 - 04da0fe3: 17 suites that had not run in this round (`benches grounds oldsaves seams postcards atbat guests playgrounds zoo-walls bloomingdale records pages parks people net westside`) green but `aprons` (list to be made).
 - f6948a59: `city` 6/6, `green` 14/14, `book`, `near` green. Before it, on the state with all rules: `passages lanes curbs grounds landings ramps stoops` green.
+- 4b997aa6: `hung.ts`, the strips of `aprons`, `hands.json`, `fences.bin` and houses.bin made again after all hand-ins; `houses` 4/4 when the list was made, `aprons` 4/4, `yards stoops near`, data green. The full headless set runs on it.
+- 144 tall flats that the map dated before 1945 get the county's year (`build_houses.py`).
 
 ## Open reds, for the eyes
 
-- `houses`: names of what is made by hand are missing in `hung.ts`, which is made next.
-- `aprons`: its list is made next.
 - `free`, seed 380207: a gap between two houses at 1800,1650 with a box made by hand in it (x 1792 to 1801, z 1650 to 1656, most likely `goldcoast-places.ts`). For eyes-se.
 - `free`, seed 771: a gap between two houses at -266.6,-3810.8, older than this round. For eyes-ne.
 - `free`, on foot, no way back: -1030,1896 at 7.9 m (seed 340741, older than this round); 446.75,-325.25; 667.25,-598.25; 197.25,39.25; 1245,935. For `ladders.bin`.
