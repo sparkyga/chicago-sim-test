@@ -1261,6 +1261,40 @@ const ROWS: Row[] = [
   [285.2, -397.0, 278.0, -396.8, 6.48, 'FINE LINES'], // 707
   [278.0, -396.8, 270.9, -396.7, 6.48, 'SKINQ'], // 709
 
+  // N Western and N Ashland, shops the first list missed
+  [-3092.0, 1664.2, -3092.1, 1657.1, 6.00, 'WICHI’S BARBER SHOP'], // 1304-1306 N Western
+  [-3092.1, 1657.1, -3092.2, 1650.1, 6.00, 'FOREVER INK'], // 1304-1306 N Western
+  [-3062.0, 1629.9, -3061.9, 1636.1, 6.10, 'PRINCESS LATINA SPA'], // 1313 N Western
+  [-1475.4, 1392.7, -1475.6, 1384.6, 5.16, 'MARSHMALLOW BEAUTY BAR'], // 1414 N Ashland
+  [-3096.5, 1431.9, -3097.1, 1424.6, 6.21, 'SELF-CARE SPA & LOUNGE'], // 1414 N Western
+  [-3100.7, 1393.4, -3100.7, 1386.6, 6.05, 'SOMIE BEAUTY'], // 1426 N Western
+  [-3097.4, 1382.3, -3097.5, 1379.0, 6.00, 'TWO OLIVES TATTOO'], // 1428 N Western
+  [-1477.1, 1323.8, -1477.2, 1314.7, 5.19, 'CARNICERIA GUANAJUATO'], // 1436 N Ashland
+  [-1477.6, 1308.6, -1477.9, 1302.0, 5.19, 'POWELL PILATES'], // 1440 N Ashland
+  [-3098.0, 1347.2, -3098.1, 1340.8, 6.13, 'THE BOILER ROOM'], // 1440 N Western
+  [-3099.4, 1321.9, -3099.7, 1312.7, 6.08, 'THE KINTSUGI METHOD'], // 1448 N Western
+  [-1477.6, 1284.3, -1477.5, 1277.0, 5.17, 'THROWBACK TOYS'], // 1450 N Ashland
+  [-3100.3, 1294.8, -3100.4, 1290.4, 6.11, 'WESTERN WAG'], // 1458 N Western
+  [-1479.4, 1247.0, -1479.4, 1240.1, 4.41, 'THE COMEDY CLUBHOUSE'], // 1462 N Ashland
+  [-3099.9, 1259.4, -3100.1, 1253.1, 6.22, 'SUPER BURRITO'], // 1502 N Western
+  [-3103.0, 1250.9, -3103.1, 1241.7, 6.22, 'LUCKY MASSAGE'], // 1504 N Western
+  [-1480.8, 1192.4, -1481.1, 1185.7, 4.64, 'IDENTITY'], // 1514 N Ashland
+  [-1449.7, 1172.9, -1449.7, 1180.4, 5.04, 'ATR ASHLAND'], // 1517 N Ashland
+  [-3103.0, 1201.1, -3103.4, 1193.8, 6.09, 'ONE STROKE NAIL STUDIO'], // 1522 N Western
+  [-1480.8, 1155.1, -1480.9, 1148.8, 4.46, 'LAST PLACE ON EARTH'], // 1526 N Ashland
+  [-3071.0, 1164.9, -3070.9, 1170.6, 6.27, 'EXPEDIENT TAX'], // 1533 N Western
+  [-3101.9, 1154.8, -3102.0, 1148.3, 6.26, 'MEGA SECURITY'], // 1538 N Western
+  [-3071.7, 1126.7, -3071.6, 1133.9, 6.21, 'TORQUE'], // 1545 N Western
+  [-1482.0, 1079.3, -1482.3, 1072.8, 5.36, 'JORGE’S UPHOLSTERY'], // 1552 N Ashland
+  [-3106.0, 1016.1, -3106.0, 1009.1, 6.36, 'CHICAGO NAIL ROOM'], // 1614 N Western
+  [-3108.1, 1006.5, -3108.4, 997.3, 6.36, 'NINO’S BARBER SHOP'], // 1616 N Western
+  [-1454.4, 925.0, -1454.2, 931.7, 4.78, 'HANNAH ASHLAND'], // 1635 N Ashland
+  [-1487.6, 804.5, -1487.7, 796.9, 5.27, 'CLARK STREET PICKLEBALL'], // 1708 N Ashland
+  [-3012.2, 1082.5, -3018.7, 1082.6, 6.38, 'MARROQUEEN'], // 2339 W North
+  [-1916.6, 1039.0, -1907.6, 1038.8, 5.47, 'FEDEX OFFICE'], // 1800 W North
+  [-1890.6, 1058.99, -1897.4, 1058.8, 5.48, 'ZEN WINE & SPIRITS'], // 1803 W North
+  [-3097.4, 1385.6, -3097.4, 1382.3, 6.00, 'ROMA’S KITCHEN'], // 1428 N Western
+  [-1631.1, 1870.6, -1637.5, 1870.7, 5.13, 'WAKE-N-BAKERY'], // 1659 W Division
   // Large stores, banks and garages: the board over the entrance. Banks, the clinic and some dealers need no license, their names are from OpenStreetMap
   [-2961.5, -557.8, -2932.8, -558.5, 5.50, 'GRAND APPLIANCE'],
   [-2931.2, -560.2, -2931.5, -572.8, 5.50, 'GRAND APPLIANCE'],
