@@ -118,6 +118,8 @@ export function houseTrim(a: Pack['a'], size: number, S: Shape, H: HeightGrid, p
       [3 + (bseed[b] % 2), Math.floor(dice(bseed[b], 95 + row) * 10), 9].forEach((n, k) => { const u = -0.3 + k * 0.42; for (const q of LEDS[n]) { const [u0, u1, v0, v1] = LED[q]; bar(u + u0, u + u1, v0, v1, lit); } });
     }
   };
+  /** What hangs out of the fronts within reach of a trunk, without being a porch: bays, roofs over doors, canopies, balconies. Numbers as in `pads`, without the heights. For the trees (trunks.ts). */
+  const over: number[] = ((a as unknown as { over?: number[] }).over = []), hang = (X: number, Z: number, ang: number, d: number, z0: number, z1: number) => { over.push(X, Z, ang, 0, d, z0, z1); };
   /** A railing of thin bars with a rail on top: from one local point to another, both at the foot. */
   const rail = (p: number[], q: number[], h: number, col: number) => {
     S.quad(p, q, [q[0], q[1] + h, q[2]], [p[0], p[1] + h, p[2]], col, BARS, true);
@@ -147,6 +149,7 @@ export function houseTrim(a: Pack['a'], size: number, S: Shape, H: HeightGrid, p
       if (L < 2.2 || !k3) continue;
       const ux = dx / L, uz = dz / L, nx = -uz, nz = ux; // outward
       const ang = Math.atan2(-nz, nx), on = k3 === 2 && goesOn(a, b, q, ax, az, ax + dx, az + dz), KF = k3 === 2 ? frontLook(a, b, q, K, plain || tight(vf[i]), pitched, on) : K;
+      if (k3 === 2 && !plain && !shop) for (const q of frontOf(KF, L, lv, shop, !!(vf[i] & 4)).bays) hang(c + ax + ux * q.u, c + az + uz * q.u, ang, q.d, -q.w / 2, q.w / 2);
       if (k3 === 2 && vf[i] & 4 && !shop && st !== STYLE.GARAGE && st !== STYLE.DECK) for (const u of frontOf(KF, L, lv, shop, true).doors) {
         const X = c + ax + ux * u, Z = c + az + uz * u;
         if (X < 0 || Z < 0 || X > size || Z > size) continue;
@@ -230,6 +233,7 @@ export function houseTrim(a: Pack['a'], size: number, S: Shape, H: HeightGrid, p
         doors.push(X, Z, ang, high ? end + 0.75 : K.beside ? 0 : 0.95); // 0: nobody walks straight out. 0.95 at the level of the ground, where shops have 0.9: nobody looks into a home as into a shop window
         // Over the door: its top, seen from the height the rest is counted from.
         const big = st === STYLE.COURTYARD && L > 3 || st >= STYLE.CIVIC && st <= STYLE.TOWER_GLASS, yt = h0 + (big ? 3.15 : 2.86), ww = big ? 1.45 : twin ? 1.35 : 0.95, r0 = -reach(-1, ww, 0.8), r1 = reach(1, ww, 0.8);
+        if (how === PORCH.HOOD || how === PORCH.AWNING || how === PORCH.SLAB) hang(X, Z, ang, how === PORCH.SLAB ? 1.6 : 1.15, r0, r1);
         if (how === PORCH.HOOD && fh > 2.6) { S.at(X, y, Z, ang); for (const z of [r1 - 0.08, r0 + 0.08]) S.quad([0.02, yt - 0.75, z], [0.85, yt, z], [0.02, yt, z], [0.02, yt, z], tc, 0, true); lean(r0, r1, 0.95, yt, yt + 1.1 < b0 + fh + 0.7 ? K.row % 2 : 0, tc, ROOFS[K.row % 5], iron); }
         else if (how === PORCH.AWNING) { // a dome of cloth on a frame, the kind with the house number on it
           const cl = AWNING[Math.floor(dice(K.row, 45) * 7)], A = [0, 1, 2, 3].map((k) => [Math.sin((k * Math.PI) / 6) * 1.15, yt + 0.62 * Math.cos((k * Math.PI) / 6)]);
@@ -239,6 +243,7 @@ export function houseTrim(a: Pack['a'], size: number, S: Shape, H: HeightGrid, p
         else if (how === PORCH.CANOPY) { // a vault of cloth from the door to the curb
           let len = 6.5; for (let d = 1; d < 6.5; d += 0.25) if (roadway(kind(X + nx * d, Z + nz * d))) { len = d - 0.6; break; }
           if (len > 2) {
+            hang(X, Z, ang, len, -1.4, 1.4);
             const cl = AWNING[Math.floor(dice(K.row, 45) * 5)], m = Math.min(1.35, reach(1, 9, 0.85) + 0.1, reach(-1, 9, 0.85) + 0.1), A = [0, 1, 2, 3, 4, 5].map((k) => [Math.cos((k * Math.PI) / 5) * m, yt - 0.25 + 0.7 * Math.sin((k * Math.PI) / 5)]);
             S.at(X, y, Z, ang);
             for (let k = 0; k < 5; k++) { S.quad([0, A[k][1], A[k][0]], [len, A[k][1], A[k][0]], [len, A[k + 1][1], A[k + 1][0]], [0, A[k + 1][1], A[k + 1][0]], cl, CLOTH, true); if (k && k < 4) S.quad([len, yt - 0.25, m], [len, A[k + 1][1], A[k + 1][0]], [len, A[k][1], A[k][0]], [len, A[k][1], A[k][0]], cl, CLOTH, true); }
@@ -275,7 +280,7 @@ export function houseTrim(a: Pack['a'], size: number, S: Shape, H: HeightGrid, p
         for (let t = 0; t < m; t++) {
           const u = m === 1 && F.bays.length ? (F.bays[0].u < L / 2 ? L - 1.5 : 1.5) : ((t + 0.5) * L) / m, D = 1.1, w = 1.25;
           if (F.bays.some((q) => Math.abs(q.u - u) < q.w / 2 + w + 0.15) || roadway(kind(c + ax + ux * u + nx * 1.2, c + az + uz * u + nz * 1.2)) || busy(b, c + ax + ux * u, c + az + uz * u, ux, uz, nx, nz, w, D)) continue;
-          S.at(c + ax + ux * u, g, c + az + uz * u, ang);
+          S.at(c + ax + ux * u, g, c + az + uz * u, ang); hang(c + ax + ux * u, c + az + uz * u, ang, D, -w, w);
           for (let k = 1; k < lv; k++) { const y = z0(k) + 0.02; S.box(D / 2, y - 0.07, 0, D, 0.16, w * 2, 0x6d6b68, 0, 'k'); rail([D - 0.03, y, w], [D - 0.03, y, -w], 1.05, iron); for (const o of [1, -1]) rail([0.02, y, o * w], [D, y, o * w], 1.05, iron); }
         }
       }

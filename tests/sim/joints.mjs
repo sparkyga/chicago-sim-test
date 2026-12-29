@@ -89,6 +89,8 @@ for (const [ci, cj] of mine) {
   if (a.pt) sweep(R.props, R.props.items, (i) => (FLATTER.has(a.pt[i]) ? '' : NAME[a.pt[i]] ?? 'thing'), (i, n, A, B, C) => { if (!close(A, B, C) && !at(doorway, A[0], A[2]).length) return; cover(A, B, C, (x, y, z) => { meet(i, n, x, y, z); bars(x, y, z, n, i); }); });
   { const { pos, idx, houses: o } = R.props, end = o[o.length - 1]; for (let i = 0; i < idx.length; i += 3) { const k = idx[i]; if (k < end || (col[k * 4 + 3] !== 17 && col[k * 4 + 3] !== 18)) continue; const [A, , C] = [k, idx[i + 1], idx[i + 2]].map((q) => [pos[q * 3], pos[q * 3 + 1], pos[q * 3 + 2]]), l = Math.hypot(C[0] - A[0], C[1] - A[1], C[2] - A[2]); for (let t = 0.3; t < l - 0.3; t += 0.12) { const f = t / l, x = A[0] + (C[0] - A[0]) * f, y = A[1] + (C[1] - A[1]) * f, z = A[2] + (C[2] - A[2]) * f; meet('', 'wire', x, y, z); const p = inside(x, y, z, -1); if (p && deep(p.rings[0], X0 + x, Z0 + z) > 0.4) note(`w${p.rings[0][0]},${p.rings[0][1]}`, 'wire', 'wall', X0 + x, y - H(x, z), Z0 + z, [X0 + A[0], Z0 + A[2], X0 + C[0], Z0 + C[2]].map((v) => v.toFixed(1)).join(' ')); } } }
   lap('things');
+  const busy = new Uint8Array(65536), stir = (x, z, r) => { for (let j = Math.max(0, Math.floor(z - r)); j <= Math.min(255, z + r); j++) for (let i = Math.max(0, Math.floor(x - r)); i <= Math.min(255, x + r); i++) busy[j * 256 + i] = 1; }; // the square metres where a meeting is possible
+  for (const k of cols) stir(Math.floor(k / 1000) + 0.5, (k % 1000) + 0.5, 0.1); for (const q of cars) stir(q.x, q.z, 3); for (const q of new Set([...trunks.values()].flat())) stir(q.x, q.z, 0.6); for (let i = 0; i < D.length; i += 4) stir(D[i], D[i + 1], (D[i + 3] || 1) + 0.8);
   for (const q of G.sites.list) { // what is made by hand
     const root = G.sites.live.get(q.id)?.root; if (!root || !q.id) continue; root.updateMatrixWorld(true);
     root.traverseVisible((o) => {
@@ -97,16 +99,16 @@ for (const [ci, cj] of mine) {
       for (let k = 0; k < many; k++) {
         if (o.isInstancedMesh) { o.getMatrixAt(k, I4); M4.multiplyMatrices(o.matrixWorld, I4); } else M4.copy(o.matrixWorld);
         const B = g.boundingBox.clone().applyMatrix4(M4); if (B.max.x < X0 || B.min.x > X0 + chunk || B.max.z < Z0 || B.min.z > Z0 + chunk) continue;
-        const P = (i) => { v.fromBufferAttribute(p, ix ? ix.getX(i) : i).applyMatrix4(M4); return [v.x - X0, v.y, v.z - Z0]; };
+        const N = p.count, V = new Float32Array(N * 3), E = M4.elements; for (let i = 0; i < N; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i); V[i * 3] = E[0] * x + E[4] * y + E[8] * z + E[12] - X0; V[i * 3 + 1] = E[1] * x + E[5] * y + E[9] * z + E[13]; V[i * 3 + 2] = E[2] * x + E[6] * y + E[10] * z + E[14] - Z0; }
         for (let i = 0; i + 2 < n; i += 3) {
-          const A = P(i), B = P(i + 1), C = P(i + 2), lo = Math.min(A[0], B[0], C[0]), hi = Math.max(A[0], B[0], C[0]), l = Math.min(A[2], B[2], C[2]), h = Math.max(A[2], B[2], C[2]); if (hi < 0 || l > chunk || lo > chunk || h < 0 || hi - lo > 40 || h - l > 40) continue;
-          let any = close(A, B, C); if (!any) for (const e of [A, B, C]) if (at(lot, e[0], e[2]).length || at(trunks, e[0], e[2]).length || at(doorway, e[0], e[2]).length) any = true; if (!any) continue;
-          cover(A, B, C, (x, y, z) => { if (x < 0 || z < 0 || x >= chunk || z >= chunk || y < H(x, z) + 0.15) return; meet(q.id, 'made by hand', x, y, z); ask(`${ci}.${cj}.${q.id}`, 'made by hand', x, y, z, q.id); bars(x, y, z, 'made by hand', q.id); });
+          const a = (ix ? ix.getX(i) : i) * 3, b = (ix ? ix.getX(i + 1) : i + 1) * 3, c = (ix ? ix.getX(i + 2) : i + 2) * 3, lo = Math.max(0, Math.floor(Math.min(V[a], V[b], V[c]))), hi = Math.min(255, Math.floor(Math.max(V[a], V[b], V[c]))), l = Math.max(0, Math.floor(Math.min(V[a + 2], V[b + 2], V[c + 2]))), h = Math.min(255, Math.floor(Math.max(V[a + 2], V[b + 2], V[c + 2])));
+          if (hi - lo > 40 || h - l > 40) continue; let any = false; for (let j = l; j <= h && !any; j++) for (let i = lo; i <= hi && !any; i++) if (busy[j * 256 + i]) any = true; if (!any) continue;
+          cover([V[a], V[a + 1], V[a + 2]], [V[b], V[b + 1], V[b + 2]], [V[c], V[c + 1], V[c + 2]], (x, y, z) => { if (x < 0 || z < 0 || x >= chunk || z >= chunk || !busy[Math.floor(z) * 256 + Math.floor(x)] || y < H(x, z) + 0.15) return; meet(q.id, 'made by hand', x, y, z); ask(`${ci}.${cj}.${q.id}`, 'made by hand', x, y, z, q.id); bars(x, y, z, 'made by hand', q.id); });
         }
       }
     });
   }
-  lap('hand');
+  lap('hand'); if (process.env.LAPS && Date.now() - t0 > 5000) console.log(ci, cj, X, Z, Date.now() - t0, 'ms', JSON.stringify(T_));
 }
 if (process.env.LAPS) console.log(JSON.stringify(T_));
 const list = [...found.values()].filter((q) => !near || Math.hypot(q.x - near[0], q.z - near[1]) < near[2]);
