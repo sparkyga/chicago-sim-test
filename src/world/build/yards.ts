@@ -414,11 +414,12 @@ export function buildYards(p: Pack, plan: Uint8Array | null, size: number, L: La
     const kept: typeof up = [];
     for (const f of up) {
       const { A, B } = f, l = Math.hypot(B[0] - A[0], B[1] - A[1]), u = (B[0] - A[0]) / l, v = (B[1] - A[1]) / l, gaps: number[][] = [];
+      if (l < 1.6 && f.set && [[0, 0], [0.45, 0], [-0.45, 0], [0, 0.45], [0, -0.45]].every(([a, b]) => at((A[0] + B[0]) / 2 + a, (A[1] + B[1]) / 2 + b) === C.SIDEWALK)) continue; // a scrap in the middle of a walk
       for (const i of stems(Math.min(A[0], B[0]) - 0.5, Math.min(A[1], B[1]) - 0.5, Math.max(A[0], B[0]) + 0.5, Math.max(A[1], B[1]) + 0.5)) {
         const dx = trees.m[i * 16 + 12] - A[0], dz = trees.m[i * 16 + 14] - A[1], h = trees.m[i * 16 + 5], r = (trees.state?.[i] ?? 0) > 1 ? 0.3 : Math.min(0.42, 0.1 + h * 0.018), t = dx * u + dz * v; if (h > 0 && t > -r && t < l + r && Math.abs(dz * u - dx * v) < r + 0.05) gaps.push([t - r - 0.07, t + r + 0.07]);
       }
       if (!gaps.length) { kept.push(f); continue; }
-      let a = 0; for (const [p, q] of [...gaps.sort((p, q) => p[0] - q[0]), [l, l]]) { if (p - a > 0.4) kept.push({ ...f, leaf: a ? undefined : f.leaf, A: [A[0] + u * a, A[1] + v * a], B: [A[0] + u * p, A[1] + v * p] }); a = Math.max(a, q); }
+      let a = 0; for (const [p, q] of [...gaps.sort((p, q) => p[0] - q[0]), [l, l]]) { if (p - a > 0.8) kept.push({ ...f, leaf: a ? undefined : f.leaf, A: [A[0] + u * a, A[1] + v * a], B: [A[0] + u * p, A[1] + v * p] }); a = Math.max(a, q); }
     }
     up.length = 0; up.push(...kept);
   }
@@ -546,7 +547,7 @@ export function buildYards(p: Pack, plan: Uint8Array | null, size: number, L: La
       const on_ = (u: number, v: number) => at(...S.world(u, v)), clear_ = (d: number) => [-0.8, 0, 0.8].every((v) => { const c = on_(-d, v * long); return c === k || c > 0 && !paved && SOFT.has(c); });
       let back = road < 3 ? r + 0.42 : long; while (!paved && back > r + 0.12 && !clear_(back + 0.05)) back -= 0.08; // on a strip no farther than to the walk
       const pass = !paved || road >= 3 || [0.35, 0.8, 1.2, 1.5].every((d) => { const c = on_(-back - d, 0); return WALK.has(c) || SOFT.has(c); }), ends: [number, number][] = [[front, long], [front, -long], [-back, -long], [-back, long]];
-      const low = (h: number) => { if (!pass || back < r + 0.12 || long < full) return; S.fine = false; S.at(x, z, turn); const q = [...ends, ends[0]].map(([u, v]) => S.world(u, v)); if (![-1, 0, 1].some((v) => { const c = on_(front - 0.4, v * long); return KERB.has(c) || on_(front, v * long) === C.ALLEY; }) && q.every(([u, v], j) => { const c = j === 2 || j === 3 ? at(u, v) : on_(0, j === 1 ? -long : long); return c > 0 && !KERB.has(c) && (paved || SOFT.has(c)) && c !== C.BUILDING && !doorway(u, v, 0) && !trunk(u, v, 0.3); })) S.fence(q, h, K.IRON, IRON, own); };
+      const low = (h: number) => { if (!pass || back < r + 0.12 || long < full) return; S.fine = false; S.at(x, z, turn); const q = [...ends, ends[0]].map(([u, v]) => S.world(u, v)); if (![-1, 0, 1].some((v) => { const c = on_(front - 0.4, v * long); if (KERB.has(c) || on_(front, v * long) === C.ALLEY) return true; const [X, Z] = S.world(front, v * long); return KERB.has(at(X, Z)) && [[0.4, 0], [-0.4, 0], [0, 0.4], [0, -0.4]].every(([a, b]) => KERB.has(at(X + a, Z + b))); }) && q.every(([u, v], j) => { const c = j === 2 || j === 3 ? at(u, v) : on_(0, j === 1 ? -long : long); return c > 0 && !KERB.has(c) && (paved || SOFT.has(c)) && c !== C.BUILDING && !doorway(u, v, 0) && !trunk(u, v, 0.3); })) S.fence(q, h, K.IRON, IRON, own); };
       const grows = (u: number, v: number) => { const [X, Z] = S.world(u, v), c = at(X, Z); return paved ? Math.abs(v) < long && u < front && u > -back && c === k : SOFT.has(c); };
       if (paved) {
         if (!fits || [[0, long], [0, -long], [-back, long], [-back, -long]].some(([u, v]) => { const c = on_(u * 0.9, v * 0.9); return c > 0 && !WALK.has(c) && !SOFT.has(c); })) continue;

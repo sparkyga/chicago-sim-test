@@ -44,11 +44,11 @@ export class Stands {
     for (let i = 0; i < posts.length; i += 5) this.point(this.things, posts[i], posts[i + 1], posts[i + 2]);
     for (const [ax, az, bx, bz] of lines) this.line(this.walls, ax, az, bx, bz, 0);
     this.mouths = drives(a, size);
-    const [u, v] = ((a as unknown as { at?: [number, number] }).at ?? [size / 2, size / 2]).map((w) => w - size / 2); for (const [x, z] of LISTED as number[][]) if (x > u - 2 && z > v - 2 && x < u + size + 2 && z < v + size + 2) this.point(this.made, x - u, z - v, 0.25);
+    const [u, v] = ((a as unknown as { at?: [number, number] }).at ?? [size / 2, size / 2]).map((w) => w - size / 2); for (const [x, z, r = 0.25] of LISTED as number[][]) if (x > u - 2 && z > v - 2 && x < u + size + 2 && z < v + size + 2) this.point(this.made, x - u, z - v, r);
     const { bstyle, bflag, bp0, pr0, rv0, vxy, pz0, pz1 } = a, m = size / 2;
     if (bstyle) for (let b = 0; b < bstyle.length; b++) if (!(bflag[b] & 4)) for (let k = bp0[b]; k < bp0[b + 1]; k++) for (let r = pr0[k]; r < pr0[k + 1]; r++) for (let i = rv0[r], e = rv0[r + 1], j = e - 1; i < e; j = i++) this.line(this.sides, m + vxy[j * 2] * 0.01, m + vxy[j * 2 + 1] * 0.01, m + vxy[i * 2] * 0.01, m + vxy[i * 2 + 1] * 0.01, pz1[k] * 0.01, pz0[k] * 0.01);
   }
-  /** What stands in something made by hand, which only the finished game knows: src/world/trunks.json, written by tests/tools/trunks.mjs. */ private made = new Map<number, number[]>();
+  /** What stands in something made by hand, which only the finished game knows: src/world/trunks.json, written by tests/tools/trunks.mjs, a third number is a radius: a place that has to stay free, such as behind somebody who arrives. */ private made = new Map<number, number[]>();
   private sides = new Map<number, number[]>();
   private point(m: Map<number, number[]>, x: number, z: number, r: number) { const k = Math.floor(z / 4) * 128 + Math.floor(x / 4), c = m.get(k); if (c) c.push(x, z, r); else m.set(k, [x, z, r]); }
   private line(m: Map<number, number[]>, ax: number, az: number, bx: number, bz: number, top: number, foot = 0) {
@@ -90,7 +90,7 @@ export class Stands {
     for (let k = 0; k < M.length; k += 6) { const dx = x - M[k], dz = z - M[k + 1], d = dx * M[k + 2] + dz * M[k + 3]; if (d > 0 && d < M[k + 5] + 0.3 && Math.abs(dx * M[k + 3] - dz * M[k + 2]) < M[k + 4] + r) return true; }
     return false;
   }
-  private hits(m: Map<number, number[]>, x: number, z: number, r: number) { const R = r + 0.6; for (let j = Math.floor((z - R) / 4); j <= Math.floor((z + R) / 4); j++) for (let i = Math.floor((x - R) / 4); i <= Math.floor((x + R) / 4); i++) { const c = m.get(j * 128 + i); if (c) for (let k = 0; k < c.length; k += 3) if ((c[k] - x) ** 2 + (c[k + 1] - z) ** 2 < (r + c[k + 2]) ** 2) return true; } return false; }
+  private hits(m: Map<number, number[]>, x: number, z: number, r: number) { const R = r + (m === this.made ? 2 : 0.6); for (let j = Math.floor((z - R) / 4); j <= Math.floor((z + R) / 4); j++) for (let i = Math.floor((x - R) / 4); i <= Math.floor((x + R) / 4); i++) { const c = m.get(j * 128 + i); if (c) for (let k = 0; k < c.length; k += 3) if ((c[k] - x) ** 2 + (c[k + 1] - z) ** 2 < (r + c[k + 2]) ** 2) return true; } return false; }
   private car(x: number, z: number, r: number) { const B = this.cars; for (let i = 0; i < B.length; i += 5) { const dx = x - B[i], dz = z - B[i + 1]; if (Math.abs(dx) + Math.abs(dz) > 6) continue; const c = Math.cos(B[i + 2]), s = Math.sin(B[i + 2]); if (Math.abs(dx * c - dz * s) < CARS[B[i + 4]][0] / 2 + r && Math.abs(dx * s + dz * c) < CARS[B[i + 4]][1] + r) return true; } return false; }
   /** Can somebody walk by, `from` to `to` metres off in one direction? */
   private room(x: number, z: number, ux: number, uz: number, from: number, to: number) {
