@@ -166,3 +166,13 @@ export function hotel(k: Kit) {
     const p = k.wall(a, b, c, d), l = Math.hypot(c - a, d - b); floor(p, l, 3.9, g, 0x3a3c3e, g.length > 2 ? '1551' : undefined); letters(p, 'HYATT PLACE', 9.5, 1.3, 0.16, 26.6, l / 2 - 6.2, '#f4f2ea', '#2b3440');
   }
 }
+
+/** Club Lucky at Wabansia and Honore: its name in pink neon over the corner, on a dark board that looks at both streets. The board itself is a guess. */
+export function lucky(k: Kit) {
+  const p = k.at(-1969.2, 837.6, -3 * Math.PI / 4), D = p.draw; D.box(0.1, 4.7, 0, 0.5, 1.9, 4.6, 0x1c1d22, 0); D.box(0.1, 5.72, 0, 0.6, 0.14, 4.8, 0xb23a5c); D.box(0.1, 3.68, 0, 0.6, 0.14, 4.8, 0xb23a5c); p.bump(-0.2, 0.4, -2.4, 2.4, 3.6, 5.8);
+  letters(p, 'CLUB', 2.5, 0.85, 0.38, 5.1, 0, '#ff9dbd'); letters(p, 'LUCKY', 3.4, 0.85, 0.38, 4.2, 0, '#ff9dbd');
+}
+/** The day nursery at 2129 W North, 2016: slate above, cast stone below, tiles like wood round the door, says its architects' page; which part is where is a guess. */
+export function nursery(k: Kit) {
+  const p = k.wall(-2574.3, 1073.7, -2603.4, 1074.5), D = p.draw; floor(p, 29.1, 3.9, [['panes', 9], ['lobby', 5], ['panes', 9], ['panes', 6]], 0xb9b4a8); letters(p, 'JCYS LUTZ FAMILY CENTER', 8.4, 0.62, 0.3, 4.35, 5.4, '#f2efe6'); D.box(0.12, 8.05, 0, 0.36, 0.2, 29.3, 0x3a3d40);
+}
