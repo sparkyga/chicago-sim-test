@@ -24,6 +24,10 @@ All 26 places were photographed again. The names that repeated on Kingsbury and 
 - **Gates of made fences** opened to the left of the line, whatever was there. In `parts/parks.ts` they turn away from a sidewalk or roadway if the other side is free. This holds for the whole map. Fences on Lill and Fullerton have no leaves any more, the stairs begin right behind them.
 - What belongs to the rules is in `polish-faults.md`, looked at again after the merge of trees, fences and walks: 13 trunks and poles, 18 fences, 4 houses and steps.
 
+## Flicker
+
+The two places of `polish-flicker-list.md` (doors of 2045 to 2055 N Seminary, glass of the Sullivan Center) and the porch of St. Teresa. In the tiles around the first two and 1561 N Fremont `planes.mjs` found 103 m² in one plane before. The three large ones are gone; 2 m² are left high on the north wall of the Sullivan Center, and pieces under 0.5 m² at the Student Center and on Kenmore.
+
 ## Checks
 
 tsc clean, `book` 8/8, `fronts` 9/9, `papers` 33/33, `free` 12/12, `visit` 12/12. `houses` 2/4: six stoops and porches elsewhere, which were known, and 15 sites `hung.ts` does not have, three of them here (`lw:lockup`, `lw:north1000`, `lw:container`), from the first part; `HUNG=1` at the end. It ran before the last merge.

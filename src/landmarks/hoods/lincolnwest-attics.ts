@@ -177,8 +177,8 @@ export function clybourn1800(k: Kit) {
 export function seminary2045(k: Kit) {
   const y = k.ground(-473, 56); for (const [a, b, us] of [[[-471.23, 38.08], [-470.56, 67.96], [1.5, 8.97, 16.44, 23.91]], [[-469.85, 75.12], [-470.17, 77.57], [1.2]]] as [XZ, XZ, number[]][]) {
     const f = face(k, [a, b], 9, [], y), q = f.panels[0]; for (const [i, u] of us.entries()) {
-      q.box(u, 0, 1.86, 4.62, 0.3, 0xa87a62, M.BRICK, -0.26); q.box(u, 1.36, 1.7, 2.95, 0.34, LIME, M.CONCRETE, -0.26); q.box(u, 4.24, 1.96, 0.22, 0.46, LIME, M.CONCRETE, -0.26); q.go(u, 0.075); q.f.p.frame();
-      const S = q.go(u, 0.08), w = 0.52, leaf = [0x5a2c26, 0x2f3a33, 0x3a2a22, 0x27303c, 0x26282b][i + (us.length < 2 ? 4 : 0)]; S.quad([0.005, 1.4, w], [0.005, 1.4, -w], [0.005, 3.6, -w], [0.005, 3.6, w], leaf); S.quad([0.015, 2.35, w * 0.6], [0.015, 2.35, -w * 0.6], [0.015, 3.4, -w * 0.6], [0.015, 3.4, w * 0.6], 0x2c3842, M.WINDOW); S.quad([0.005, 3.68, w], [0.005, 3.68, -w], [0.005, 4.1, -w], [0.005, 4.1, w], 0x33424c, i % 2 ? M.WINDOW : M.GLASS); S.box(0.04, 2.4, -w * 0.8, 0.06, 0.16, 0.04, 0xc9a552, M.GLOSS); f.p.frame();
+      q.box(u, 0, 1.86, 4.62, 0.3, 0xa87a62, M.BRICK, -0.26); q.box(u, 1.36, 1.7, 2.95, 0.3, LIME, M.CONCRETE, -0.22); q.box(u, 4.24, 1.96, 0.22, 0.44, LIME, M.CONCRETE, -0.24); q.go(u, 0.075); q.f.p.frame();
+      const S = q.go(u, 0.095), w = 0.52, leaf = [0x5a2c26, 0x2f3a33, 0x3a2a22, 0x27303c, 0x26282b][i + (us.length < 2 ? 4 : 0)]; S.quad([0.005, 1.4, w], [0.005, 1.4, -w], [0.005, 3.6, -w], [0.005, 3.6, w], leaf); S.quad([0.025, 2.35, w * 0.6], [0.025, 2.35, -w * 0.6], [0.025, 3.4, -w * 0.6], [0.025, 3.4, w * 0.6], 0x2c3842, M.WINDOW); S.quad([0.005, 3.68, w], [0.005, 3.68, -w], [0.005, 4.1, -w], [0.005, 4.1, w], 0x33424c, i % 2 ? M.WINDOW : M.GLASS); S.box(0.04, 2.4, -w * 0.8, 0.06, 0.16, 0.04, 0xc9a552, M.GLOSS); f.p.frame();
       q.stoop(u, 1.5, 1.4, { color: 0xb9b2a2, x: 0.9 }); }
     f.done(false); }
 }
