@@ -1,7 +1,7 @@
 /** One stretch of a way below the ground: points of its middle as x, z and height of the floor, then half its width to the left and to the right where that differs from `half`. `roof` is the
  *  height of the ceiling at both ends where the ground stays whole above it, `steps` a stair, `face` the way along the portal at both ends where it does not stand square to the passage, `lawn` a
- *  strip of ground before a wall. Stretches may begin inside of others or open into their sides: there is no wall there. */
-export interface Run { at: (readonly [number, number, number, number?, number?])[]; half: number; roof?: readonly [number, number]; steps?: true; lawn?: true; face?: readonly [readonly [number, number] | null, readonly [number, number] | null] }
+ *  strip of ground before a wall, `free` a side on which the ground comes down to the way by itself. Stretches may begin inside of others or open into their sides: there is no wall there. */
+export interface Run { at: (readonly [number, number, number, number?, number?])[]; half: number; roof?: readonly [number, number]; steps?: true; lawn?: true; free?: 'left' | 'right'; face?: readonly [readonly [number, number] | null, readonly [number, number] | null] }
 /** `at` is where the site stands. `wings`: how far the walls run on beside the portals, to the left and the right of the first and of the last, metres from the middle, as one goes from the first
  *  to the last. After a change of anything here run pipeline/build_passages.py. */
 export interface Passage { id: string; what: string; at: [number, number]; also?: [number, number][]; paint?: 'cream' | 'grey' | 'white'; mural?: true; wings?: readonly [readonly [number, number], readonly [number, number]]; runs: Run[] }
@@ -24,7 +24,7 @@ export const PASSAGES: Passage[] = [
   {
     id: 'division', at: [2101, 1751], paint: 'cream', what: 'Division Street to the lake: stairs only. One flight at the inner drive, one on the strip between the two roads, two at the lake',
     runs: [
-      { half: 1.35, roof: [3.4, 3.2], at: [[2062, 1757, 1], [2079.4, 1754.9, 1], [2139.5, 1744.8, 0.9]] },
+      { half: 1.35, roof: [3.4, 3.2], face: [null, [0.243, 0.97]], at: [[2062.05, 1757, 1], [2079.4, 1754.9, 1], [2139.69, 1744.89, 0.9]] },
       { half: 1.2, steps: true, at: [[2061.7, 1764.1, 4], [2061, 1758.6, 1]] },
       { half: 1.2, at: [[2061, 1758.6, 1], [2060.7, 1755.6, 1]] },
       { half: 1, steps: true, at: [[2078.1, 1745.6, 4], [2079, 1751.5, 1]] },
@@ -38,32 +38,34 @@ export const PASSAGES: Passage[] = [
     id: 'oak', at: [2204, 1998], paint: 'cream', what: 'Oak Street to the beach: a long ramp beside the road, 40 m of tunnel, a court that runs on below the Lakefront Trail',
     runs: [
       { half: 1.7, roof: [3.55, 3.3], at: [[2188.2, 2010, 1.1], [2220.4, 1985.7, 0.9]] },
-      { half: 1.7, at: [[2175.3, 2068, 2.85], [2177.3, 2059, 2.6], [2179.7, 2048, 2.25], [2182.2, 2036, 1.85], [2184.9, 2022, 1.4], [2186.6, 2012.6, 1.12], [2188.2, 2010, 1.1]] },
-      { half: 1.9, at: [[2220.4, 1985.7, 0.9, 1.7, 1.7], [2222.6, 1984, 0.88], [2226.4, 1980.6, 0.78]] },
+{ half: 1.9, face: [null, [0.602, 0.799]], at: [[2171.9, 2117.5, 3.82], [2172.2, 2110, 3.95], [2173.2, 2101, 4.15], [2174.6, 2090, 4.3], [2175.9, 2078, 4.38], [2178, 2060, 4.4], [2180.5, 2048, 4.4], [2182.7, 2037.4, 4.3], [2184.2, 2030, 3.2], [2186.3, 2020, 2], [2187.5, 2013.5, 1.15], [2188.2, 2010, 1.1, 1.7, 1.7]] },
+      { half: 2.4, at: [[2220.4, 1985.7, 0.9, 2.2, 2.2], [2226.4, 1980.6, 0.78], [2229.4, 1977.9, 0.68], [2232, 1975.6, 0.58]] },
     ],
   },
   {
     id: 'lasalle', at: [1719.6, 818], paint: 'white', mural: true, wings: [[13, 15], [18, 15]], what: 'The Lincoln Park Fitness Course below LaSalle Drive, the way to North Avenue Beach. Both walls are painted, one with a day and one with a night: the painting here is not that of the city',
     runs: [
       { half: 3.2, roof: [5.45, 5.35], face: [[-0.85, -0.527], [-0.921, -0.39]], at: [[1717.6, 835.9, 2.68], [1721.8, 799.9, 2.86]] },
-      { half: 3.2, face: [null, [-0.85, -0.527]], at: [[1717.1, 840, 2.76], [1717.6, 835.9, 2.68]] },
-      { half: 3.2, face: [[-0.921, -0.39], null], at: [[1721.8, 799.9, 2.86], [1722.3, 795.6, 2.95]] },
+      { half: 3.2, face: [null, [-0.85, -0.527]], at: [[1717.3, 838.4, 2.72], [1717.6, 835.9, 2.68]] },
+      { half: 3.2, face: [[-0.921, -0.39], null], at: [[1721.8, 799.9, 2.86], [1722.1, 797.3, 2.9]] },
     ],
   },
   {
     id: 'lasallepark', at: [1575, 742], paint: 'white', wings: [[12, 14], [15, 12]], what: 'The broad path below LaSalle Drive between the statues and the park around the Farm',
     runs: [
       { half: 3.9, roof: [6.65, 6.05], face: [[0.963, 0.268], [0.957, 0.29]], at: [[1573, 724.7, 4.32], [1577.1, 759.5, 3.6]] },
-      { half: 3.9, face: [null, [0.963, 0.268]], at: [[1572.5, 720.6, 4.42], [1573, 724.7, 4.32]] },
-      { half: 3.7, face: [[0.957, 0.29], null], at: [[1577.1, 759.5, 3.6, 3.9, 3.9], [1577.8, 764, 3.64]] },
+      { half: 3.9, face: [null, [0.963, 0.268]], at: [[1572.7, 722.1, 4.38], [1573, 724.7, 4.32]] },
+      { half: 3.7, face: [[0.957, 0.29], null], at: [[1577.1, 759.5, 3.6, 3.9, 3.9], [1577.5, 762.1, 3.62]] },
     ],
   },
   {
-    id: 'fullerton', at: [1437, -653.8], paint: 'grey', wings: [[6, 11], [8, 8]], what: 'The Lincoln Park Fitness Course below Fullerton Avenue, a step above the water of the lagoon',
+    id: 'fullerton', at: [1437, -653.8], paint: 'grey', wings: [[11, 0], [9, 11]], what: 'The Lincoln Park Fitness Course below Fullerton Avenue, a step above the water of the lagoon, along the wall of the terrace; a stair leads down from the sidewalk',
     runs: [
       { half: 3.25, roof: [3.35, 3.25], face: [[0.98, -0.197], [0.977, -0.214]], at: [[1433.9, -667.8, 0.4], [1440.2, -639.8, 0.3]] },
-      { half: 3.1, face: [null, [0.98, -0.197]], at: [[1430.6, -684, 0.95], [1431.8, -678, 0.68], [1433.1, -671.5, 0.44], [1433.9, -667.8, 0.4, 3.25, 3.25]] },
-      { half: 3.1, face: [[0.977, -0.214], null], at: [[1440.2, -639.8, 0.3, 3.25, 3.25], [1441.3, -634.5, 0.35], [1442.6, -628.5, 0.6], [1443.7, -623, 0.74]] },
+      { half: 3.1, free: 'right', face: [null, [0.98, -0.197]], at: [[1427.4, -700, 1.75, 3.3, 1.4], [1429.1, -692, 1.35, 3.1, 1.4], [1430.6, -684, 0.95, 3.1, 1.4], [1431.8, -678, 0.68, 3.1, 1.4], [1433.1, -671.5, 0.44, 3.1, 1.8], [1433.9, -667.8, 0.4, 3.25, 3.25]] },
+      { half: 3.1, free: 'right', face: [[0.977, -0.214], null], at: [[1440.2, -639.8, 0.3, 3.25, 3.25], [1440.9, -636.6, 0.32, 3.1, 2.2], [1441.3, -634.5, 0.35, 3.1, 1.9], [1442.6, -628.5, 0.6, 3.1, 1.6], [1443.7, -623, 0.74, 3.1, 1.6], [1446.4, -612, 1.15, 3.1, 1.6], [1449.1, -600, 1.78, 3.1, 1.6], [1451.3, -590, 2.25, 3.1, 1.6], [1452.9, -583, 2.65, 3.1, 1.6]] },
+      { half: 1.4, steps: true, at: [[1422.6, -667.7, 4], [1430.2, -669.1, 0.55]] },
+      { half: 1.4, at: [[1430.2, -669.1, 0.5], [1431.4, -669.3, 0.45]] },
     ],
   },
   {
@@ -79,27 +81,27 @@ export const PASSAGES: Passage[] = [
     ],
   },
   {
-    id: 'stockton', at: [1231.3, 45.8], paint: 'grey', wings: [[5, 5], [5, 5]], what: 'The path from the zoo below Stockton Drive',
+    id: 'stockton', at: [1231.3, 45.8], paint: 'grey', wings: [[0, 0], [8.4, 7.5]], what: 'The path from the zoo below Stockton Drive',
     runs: [
-      { half: 2.4, roof: [6.95, 6.95], at: [[1236.4, 42, 4.6], [1225.9, 49.9, 4.66]] },
-      { half: 2.4, at: [[1239.7, 39.4, 4.62], [1236.4, 42, 4.6]] },
-      { half: 2.4, at: [[1225.9, 49.9, 4.66], [1222.7, 52.3, 4.64]] },
+      { half: 2.5, roof: [6.95, 6.95], at: [[1236.8, 41.35, 4.6], [1225.9, 50.25, 4.66]] },
+      { half: 2.5, at: [[1240, 38.8, 4.62, 4.8, 3.3], [1238.5, 40, 4.61], [1236.8, 41.35, 4.6]] },
+      { half: 2.5, at: [[1225.9, 50.25, 4.66], [1223.9, 51.9, 4.64]] },
     ],
   },
   {
-    id: 'pond', at: [932.4, -1088.8], paint: 'grey', wings: [[4.5, 4.5], [4.5, 4.5]], what: 'The path to North Pond below Stockton Drive',
+    id: 'pond', at: [932.4, -1089.2], paint: 'grey', what: 'The path to North Pond below Stockton Drive, its walls bent outward at both ends',
     runs: [
-      { half: 1.5, roof: [6.4, 6.4], at: [[939.4, -1088.8, 3.9], [925.6, -1088.9, 3.82]] },
-      { half: 1.5, at: [[943.6, -1088.7, 3.86], [939.4, -1088.8, 3.9]] },
-      { half: 1.5, at: [[925.6, -1088.9, 3.82], [921.6, -1088.6, 3.84]] },
+      { half: 1.5, roof: [6.4, 6.4], at: [[939.4, -1089.2, 3.88], [925.4, -1089.2, 3.82]] },
+      { half: 3, at: [[944.2, -1089.2, 3.92, 5, 5.4], [943.3, -1089.2, 3.9, 3.7, 4.2], [941.8, -1089.2, 3.88, 2.9, 3.3], [939.4, -1089.2, 3.88, 2.9, 3.2]] },
+      { half: 2.8, at: [[925.4, -1089.2, 3.82, 2.8, 2.4], [922.6, -1089.2, 3.82, 2.8, 2.5], [921.2, -1089.2, 3.84, 3.9, 3.4], [920.6, -1089.2, 3.85, 4.9, 4.6]] },
     ],
   },
   {
-    id: 'conservatory', at: [1180.8, -379], paint: 'grey', wings: [[4.5, 4.5], [4.5, 4.5]], what: 'The path below Stockton Drive north of the zoo',
+    id: 'conservatory', at: [1180.4, -379.3], paint: 'grey', what: 'The path below Stockton Drive north of the zoo, its walls bent outward at both ends',
     runs: [
-      { half: 1.45, roof: [5.85, 5.85], at: [[1174, -379, 3.55], [1187.4, -379, 3.55]] },
-      { half: 1.45, at: [[1169.8, -379, 3.6], [1174, -379, 3.55]] },
-      { half: 1.45, at: [[1187.4, -379, 3.55], [1191.6, -379, 3.58]] },
+      { half: 1.45, roof: [5.85, 5.85], at: [[1173.6, -379.3, 3.58], [1187, -379.3, 3.55]] },
+      { half: 2.5, at: [[1168.9, -379.3, 3.7, 4.8, 4.8], [1169.7, -379.3, 3.66, 3.1, 3.3], [1171, -379.3, 3.6, 2.5, 2.6], [1173.6, -379.3, 3.58, 2.5, 2.4]] },
+      { half: 2.5, at: [[1187, -379.3, 3.55, 2.9, 2.3], [1189.7, -379.3, 3.55, 2.9, 2.6], [1190.9, -379.3, 3.56, 3.8, 3.3], [1191.6, -379.3, 3.6, 5, 4.6]] },
     ],
   },
 ];

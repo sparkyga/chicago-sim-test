@@ -9,7 +9,7 @@ const long = (a) => a.slice(1).reduce((l, p, i) => l + Math.hypot(p[0] - a[i][0]
 /** Ways between any two free ends that lead through the tunnel: points with the height of the floor. */
 function ways(w) {
   const N = w.runs.flatMap((run, r) => run.at.map((p, i) => ({ p, r, tip: i === 0 || i === run.at.length - 1, next: [] }))), d = (a, b) => Math.hypot(a.p[0] - b.p[0], a.p[1] - b.p[1]);
-  N.forEach((a, i) => N.forEach((b, j) => { if (a.r === b.r ? Math.abs(i - j) === 1 : d(a, b) < 2.9) a.next.push(b); })); const free = N.filter((a) => a.tip && a.next.every((b) => b.r === a.r)), out = [];
+  N.forEach((a, i) => N.forEach((b, j) => { if (a.r === b.r ? Math.abs(i - j) === 1 : d(a, b) < 2.9) a.next.push(b); })); const free = N.filter((a) => a.tip && N.every((b) => b.r === a.r || d(a, b) > 2.45)), out = [];
   for (const a of free) {
     const far = new Map([[a, 0]]), from = new Map(), todo = new Set(N); // the shortest way to every other
     while (todo.size) { let c = null; for (const n of todo) if (far.has(n) && (!c || far.get(n) < far.get(c))) c = n; if (!c) break; todo.delete(c); for (const n of c.next) { const l = far.get(c) + d(c, n); if (l < (far.get(n) ?? 1e9)) { far.set(n, l); from.set(n, c); } } }

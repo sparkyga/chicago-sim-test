@@ -1,11 +1,11 @@
 import { M } from '../../game/art';
 import type { Game } from '../../game/game';
-import { boreAt, roofAt, type Bore } from '../../world/bores';
+import { boreAt, type Bore } from '../../world/bores';
 import { C } from '../../world/classes';
 import { paving } from './crossings';
 import { group, type Kit, type Place } from './kit';
 import { DAYS } from './passages.art';
-import { BANKS, WINGS } from './passages.banks';
+import { BANKS, SOIL, WINGS } from './passages.banks';
 import { PASSAGES, type Passage, type Run } from './passages.data';
 
 /** The tunnels for walkers and bicycles below the Drive and the park roads. The way goes down between walls, through a portal and a lit passage, and up again. `World.bore` cuts the ground open over
@@ -31,7 +31,9 @@ interface Cell extends Bore { run: Run; i: number; /** The way itself, without w
 export function cells(w: Passage): Cell[] {
   return runsOf(w).flatMap((run) => {
     const S = sides(run), O = run.roof ? S : sides(run, OVER), e = run.steps ? 0.06 : 0, at = run.at, n = at.length - 1, R = run.roof, h = (i: number) => R![0] + ((R![1] - R![0]) * i) / n;
-    return at.slice(1).map((b, i): Cell => { const a = at[i], c = (T: [P2, P2][], d: number): P3[] => [[...T[i][0], a[2] - d], [...T[i][1], a[2] - d], [...T[i + 1][1], b[2] - d], [...T[i + 1][0], b[2] - d]]; return { run, i, q: c(S, 0), p: c(O, e), cls: run.lawn ? C.GRASS : C.PAVED, roof: R && [h(i), h(i + 1)] }; });
+    // Two stretches overlap by a finger's breadth, or whoever steps on the crack between them stands on the ground above.
+    const lap = (T: [P2, P2][]) => T.map(([l, r], i): [P2, P2] => { if (i && i < n) return [l, r]; const [ux, uz] = i ? dir(at[i - 1], at[i]) : dir(at[1], at[0]), o = (p: P2): P2 => [p[0] + ux * 0.07, p[1] + uz * 0.07]; return [o(l), o(r)]; }), L = lap(O);
+    return at.slice(1).map((b, i): Cell => { const a = at[i], c = (T: [P2, P2][], d: number): P3[] => [[...T[i][0], a[2] - d], [...T[i][1], a[2] - d], [...T[i + 1][1], b[2] - d], [...T[i + 1][0], b[2] - d]]; return { run, i, q: c(S, 0), p: c(L, e), cls: run.lawn ? C.GRASS : C.PAVED, roof: R && [h(i), h(i + 1)] }; });
   });
 }
 
@@ -43,15 +45,18 @@ function fill(w: Passage): (x: number, z: number) => number {
     runsOf(w).forEach((run, n) => run.at.slice(1).forEach((b, i) => {
       const a = run.at[i], [ux, uz] = dir(a, b), l = hypot(b[0] - a[0], b[1] - a[1]), s = (x - a[0]) * ux + (z - a[1]) * uz, d = (x - a[0]) * uz - (z - a[1]) * ux, [A, B] = [banks[n]?.[i], banks[n]?.[i + 1]]; if (!A || !B) return; // d is positive to the left
       const f = max(0, min(1, s / l)), k = d > 0 ? 0 : 1, wa = a[3 + k] ?? run.half, wide = wa + ((b[3 + k] ?? run.half) - wa) * f;
-      if (run.roof ? min(abs(s), abs(s - l)) > R || s < 0 || s > l || abs(d) > wide + R : s < (run.steps ? -R : -0.5) || s > l + (run.steps ? R : 0.5) || abs(d) > wide + R) return;
-      const p = A[k], q = B[k], h = p === null ? q : q === null ? p : p + (q - p) * f; if (h !== null && (p !== null || f > 0.5) && (q !== null || f < 0.5)) y = max(y, h);
+      if (run.roof ? min(abs(s), abs(s - l)) > R || s < -1.7 || s > l + 1.7 || abs(d) > wide + R : s < (run.steps ? -R : -0.5) || s > l + (run.steps ? R : 0.5) || abs(d) > wide + R) return;
+      const p = run.roof ? A[k] ?? A[1 - k] : A[k], q = run.roof ? B[k] ?? B[1 - k] : B[k], h = p === null ? q : q === null ? p : p + (q - p) * f; if (h !== null && (p !== null || f > 0.5) && (q !== null || f < 0.5)) y = max(y, h);
     }));
     return y;
   };
 }
 
+/** Height of the ceiling of a stretch beside a point, also a little outside of it. */
+const above = ({ q, roof }: Cell, x: number, z: number) => { const a = [(q[0][0] + q[1][0]) / 2, (q[0][1] + q[1][1]) / 2], b = [(q[2][0] + q[3][0]) / 2, (q[2][1] + q[3][1]) / 2], ex = b[0] - a[0], ez = b[1] - a[1]; return roof![0] + (roof![1] - roof![0]) * max(0, min(1, ((x - a[0]) * ex + (z - a[1]) * ez) / (ex * ex + ez * ez))); };
+
 interface Style { wall: number; low: number; ceil: number }
-const PAINT: Record<string, Style> = { cream: { wall: 0xd8ceb2, low: 0x9b917a, ceil: 0xa8a294 }, grey: { wall: 0xc3beb2, low: 0x8f897c, ceil: 0x9f9a8e }, white: { wall: 0xe4e0d4, low: 0xa39c8c, ceil: 0xb0ab9e } };
+const PAINT: Record<string, Style> = { cream: { wall: 0xd8ceb2, low: 0x9b917a, ceil: 0xc9c5b9 }, grey: { wall: 0xc3beb2, low: 0x8f897c, ceil: 0xc2bfb4 }, white: { wall: 0xe4e0d4, low: 0xa39c8c, ceil: 0xd2cfc4 } };
 
 function build(k: Kit, w: Passage) {
   const W = k.g.world, S = cells(w), p = k.at(k.x, k.z, 0, 0), D = p.draw, P = paving(k, 260), paint = PAINT[w.paint ?? 'cream'], at = (x: number, y: number, z: number): P3 => [x - k.x, y, z - k.z];
@@ -62,7 +67,7 @@ function build(k: Kit, w: Passage) {
   const posts = new Map<string, { x: number; z: number; y0: number; y1: number; n: number[]; a: number; one: boolean }>(), post = (c: P2, y0: number, y1: number, n: number[]) => { const key = `${c[0].toFixed(1)},${c[1].toFixed(1)}`, had = posts.get(key); if (!had) posts.set(key, { x: c[0], z: c[1], y0, y1, n, a: atan2(-n[1], n[0]), one: true }); else { had.one = false; had.y0 = min(had.y0, y0); had.y1 = max(had.y1, y1); if (abs(had.n[0] * n[0] + had.n[1] * n[1]) < 0.94) had.n = [0, 0]; } };
   for (const c of S) {
     const { q, run, roof } = c, mid: P2 = [(q[0][0] + q[2][0]) / 2, (q[0][1] + q[2][1]) / 2];
-    if (run.steps) flight(p, k, run, c.i); else { const e = roof ? c.q : c.p; P.quad([e[0][0], e[0][2], e[0][1]], [e[1][0], e[1][2], e[1][1]], [e[2][0], e[2][2], e[2][1]], [e[3][0], e[3][2], e[3][1]], c.cls); }
+    if (run.steps) flight(p, k, run, c.i); else { const e = (roof ? c.q : c.p).map((v): P3 => [...v]); if (run.lawn) { const [ux, uz] = dir(run.at[c.i], run.at[c.i + 1]), k = outer(c, ux, uz); for (const i of k ? [1, 2] : [0, 3]) e[i][2] = max(e[i][2] - 0.6, min(e[i][2] + 0.6, ground(e[i][0] + (k ? -uz : uz) * 0.03, e[i][1] + (k ? ux : -ux) * 0.03) + 0.01)); } P.quad([e[0][0], e[0][2], e[0][1]], [e[1][0], e[1][2], e[1][1]], [e[2][0], e[2][2], e[2][1]], [e[3][0], e[3][2], e[3][1]], c.cls); }
     if (roof) { const O = sides(run, 1.2), y = (v: P2, h: number): P3 => at(v[0], h, v[1]); D.quad(y(O[c.i][0], roof[0]), y(O[c.i + 1][0], roof[1]), y(O[c.i + 1][1], roof[1]), y(O[c.i][1], roof[0]), paint.ceil, CUT); } // wider than the passage, or the sun gets in along the edge
     // Around it: at each edge what lies beyond decides.
     for (const e of [0, 1, 2, 3]) {
@@ -78,7 +83,7 @@ function build(k: Kit, w: Passage) {
         const left = (v[0] - u[0]) * nz - (v[1] - u[1]) * nx < 0, [r, s] = left ? [v, u] : [u, v], R: P2 = [r[0], r[1]], T: P2 = [s[0], s[1]];
         if (roof) {
           if (next) continue; const f = 0.26;
-          sheet(R, T, r[2] - 0.1, s[2] - 0.1, r[2] + f, s[2] + f, paint.low); const hr = roofAt(c, r[0] - nx * 0.01, r[1] - nz * 0.01) + 0.02, hs = roofAt(c, s[0] - nx * 0.01, s[1] - nz * 0.01) + 0.02; sheet(R, T, r[2] + f, s[2] + f, hr, hs, paint.wall);
+          sheet(R, T, r[2] - 0.1, s[2] - 0.1, r[2] + f, s[2] + f, paint.low); const hr = above(c, r[0], r[1]) + 0.03, hs = above(c, s[0], s[1]) + 0.03; sheet(R, T, r[2] + f, s[2] + f, hr, hs, paint.wall);
           solid(ring(R, T, nx, nz), min(r[2], s[2]) - 0.5, max(hr, hs)); continue;
         }
         // Beside a lower way, or above ground that lies lower: the paving stands on a wall there, with a rail on it.
@@ -93,7 +98,7 @@ function build(k: Kit, w: Passage) {
         // Level with the ground: only the edge of the paving, which is a little farther out. The same where a way begins.
         if (run.lawn && rise < 0.7) { const o = (v: P3, y: number) => [v[0] + nx * OVER, y, v[1] + nz * OVER]; P.quad(o(r, r[2] - 0.4), o(s, s[2] - 0.4), o(s, max(g1, s[2])), o(r, max(g0, r[2])), C.GRASS, true); continue; }
         if (rise < 0.14 || rise < 0.6 && (e === 0 && c.i === 0 || e === 2 && c.i === run.at.length - 2)) { const d = e % 2 ? OVER : 0, A: P2 = [r[0] + nx * d, r[1] + nz * d], B: P2 = [s[0] + nx * d, s[1] + nz * d]; if (!over) { sheet(A, B, r[2] - 0.35, s[2] - 0.35, max(g0, r[2]), max(g1, s[2]), CAP); sheet(B, A, s[2] - 0.35, r[2] - 0.35, s[2], r[2], CAP); } continue; }
-        const up = over ? 0.32 : 0.1, y0 = over ? min(roofAt(next!, r[0] + nx * 0.12, r[1] + nz * 0.12) ?? 1e9, roofAt(next!, s[0] + nx * 0.12, s[1] + nz * 0.12) ?? 1e9) : min(r[2], s[2]) - 0.4, t0 = max(g0 + up, r[2]), t1 = max(g1 + up, s[2]), o = (v: P2, t = THICK): P2 => [v[0] + nx * t, v[1] + nz * t];
+        const up = over ? 0.32 : 0.1, y0 = over ? min(above(next!, r[0], r[1]), above(next!, s[0], s[1])) - 0.01 : min(r[2], s[2]) - 0.4, t0 = max(g0 + up, r[2]), t1 = max(g1 + up, s[2]), o = (v: P2, t = THICK): P2 => [v[0] + nx * t, v[1] + nz * t];
         const wet = !over && abs(t0 - r[2]) > 0.5 && abs(t1 - s[2]) > 0.3; if (wet) { sheet(R, T, y0, y0, r[2] + 0.16, s[2] + 0.16, DAMP); sheet(R, T, r[2] + 0.16, s[2] + 0.16, t0, t1, GREY); } else sheet(R, T, y0, y0, t0, t1, GREY); sheet(o(T), o(R), min(g1, t1) - 0.5, min(g0, t0) - 0.5, t1, t0, GREY);
         if (over) D.quad(at(...lift(o(R), y0)), at(...lift(o(T), y0)), at(...lift(T, y0)), at(...lift(R, y0)), GREY, CUT); // the edge of the ceiling, from below
         // A coping that stands out a little.
@@ -110,6 +115,8 @@ function build(k: Kit, w: Passage) {
   for (const { x, z, y0, y1, n, a, one } of posts.values()) if (one || !n[0] && !n[1]) { p.frame(x - k.x, 0, z - k.z, a); D.box(one ? THICK / 2 : 0, (y0 + y1) / 2 + 0.03, 0, 0.46, y1 - y0 + 0.06, one ? 0.24 : 0.46, CAP, CUT); }
   p.frame();
   P.done();
+  /** Which side of a strip of lawn lies away from the wall: 1 is the right. */
+  function outer(c: Cell, ux: number, uz: number) { const m = [(c.q[0][0] + c.q[2][0]) / 2, (c.q[0][1] + c.q[2][1]) / 2]; return Number(ground(m[0] + uz * 1.9, m[1] - ux * 1.9) > ground(m[0] - uz * 1.9, m[1] + ux * 1.9)); }
   function topOver(v: P3) { k.look(v[0], v[1]); const f = W.floor(v[0], v[1], v[2] + 6.5); return f.y; }
 }
 const lift = (v: P2, y: number): P3 => [v[0], y, v[1]];
@@ -136,11 +143,15 @@ function fittings(k: Kit, p: Place, w: Passage, c: Cell) {
 export function passages(g: Game) {
   for (const w of PASSAGES) {
     const S = cells(w), X = S.flatMap((c) => c.p.map((q) => q[0])), Z = S.flatMap((c) => c.p.map((q) => q[1])), box = [min(...X) - 4, min(...Z) - 4, max(...X) + 4, max(...Z) + 4] as [number, number, number, number], W = g.world;
+    // Where the map's ground was bent for a street beside the way, the survey's comes back first.
+    const soil = new Map((SOIL[w.id] ?? []).map(([a, b, y]) => [`${a},${b}`, y])); if (soil.size) { const at = (none: number) => (a: number, b: number) => soil.get(`${a},${b}`) ?? none, far = [...soil.keys()].map((k) => k.split(',').map(Number)), B: typeof box = [min(...far.map((q) => q[0])), min(...far.map((q) => q[1])), max(...far.map((q) => q[0])), max(...far.map((q) => q[1]))]; W.lower(B, at(1e3)); W.raise(B, at(-99)); }
     W.raise(box, fill(w)); W.bore(S);
     for (const c of S) if (!c.roof) {
       const r = c.p.map((q): P2 => [q[0], q[1]]); W.clearing(r, { plants: true, swept: true, banks: true });
-      if (c.run.lawn) continue; const S2 = sides(c.run, 1.1), a = S2[c.i], b = S2[c.i + 1]; W.clearing([a[0], a[1], b[1], b[0]], { plants: true });
+      if (c.run.lawn) continue; for (const [far, o] of [[1.1, { plants: true }], [2.2, { trees: false, furniture: false, cars: false, banks: true }]] as const) { const E = sides(c.run, far), a = E[c.i], b = E[c.i + 1]; W.clearing([a[0], a[1], b[1], b[0]], o); } // walls that the map put into a bank beside a road, with the ground on them, too
     }
+    // Before a stair or the head of a ramp nothing stands in the way either.
+    for (const run of w.runs) if (!run.roof) for (const e of [0, run.at.length - 1]) { const a = run.at[e], b = run.at[e ? e - 1 : 1], [ux, uz] = dir(b, a), h = run.half, o = (s: number, t: number): P2 => [a[0] + ux * s - uz * t, a[1] + uz * s + ux * t]; W.clearing([o(0, -h), o(2.6, -h), o(2.6, h), o(0, h)], {}); }
     for (const c of S) if (c.roof) { const l = hypot(c.q[3][0] - c.q[0][0], c.q[3][1] - c.q[0][1]); for (let s = 4; s < l; s += 9) W.lamp(c.q[0][0] + ((c.q[3][0] - c.q[0][0]) * s) / l, c.q[0][1] + ((c.q[3][1] - c.q[0][1]) * s) / l, 7, 70); }
     const [x, z] = w.at; group(g, `passage-${w.id}`, x, z, 'chunk', (k) => build(k, w)).also = w.also;
   }
