@@ -19,6 +19,8 @@ Began on fe95a354, December 29, 04:57 UTC.
 | passages 1 | 51889fae | twelve tunnels for walkers and bikes: North, Division, Oak, LaSalle (2), Fullerton, Addison, Stockton Drive (3), Clybourn station (2); new suite `passages`, 83 checks | all look alike inside after one photo; heights below the roads worked out from both ends; the game's own walkers do not use them; two bus stops at Division left out |
 | oldtown, done (with goldcoast) | b7adeadc | 307 pages (190 and 117), 1250 N LaSalle, Royalton Towers, 1219 and 1325 N Wells, five more places by hand; two stairs off public walks; tools `narrow.mjs`, `walklines.py`, `who.py` | two thirds without a photo of the front; 300 plain ones left in Old Town; 750 W North stands finished by a permit alone |
 | lakeviewwest, done | e0dd0340 | 176 large plain buildings drawn whole on Ashland, Lincoln, Belmont, Diversey, Clybourn; Whole Foods, the fire escape at 3160 N Lincoln, 3111 N Hoyne mended | no photo for nearly all: how fronts are divided and their colors are guesses, the pages say so |
+| lakevieweast 1 | 8b34319b | 163 pages, 22 of them on Diversey drawn again from records and the air; the Point at Clark with its glass tower, Viridian, 3833 N Broadway, the Belray and seven more by hand; 30 corner houses with windows on the long side; 1,200 roofs in their color | most pages without a photo; 3252 N Kenmore lacks its two corner towers; 200 smaller houses on main streets by rule |
+| bucktown 1 | b576f8c4 | 420 pages: 131 large buildings, 174 houses since 2006 after permits, 56 since 1955; stores on Elston, Logan and Ashland, four storage houses by hand | fronts and colors mostly guessed, the pages say so; `houses` red until `hung.ts` is made; not looked at at dusk, in snow, in summer |
 
 ## Tiles, packs and lists
 
@@ -36,6 +38,7 @@ To be made again at the end: `hung.ts` on the merged state (`HUNG=1`), then `hou
 | 05:24 | 0.39 |
 | 05:38 | 0.40 |
 | 05:58 | 0.41 |
+| 06:26 | 0.42 |
 
 ## Tests on the way
 
@@ -49,5 +52,4 @@ To be made again at the end: `hung.ts` on the merged state (`HUNG=1`), then `hou
 
 ## What waits
 
-- Names of shops that are made up repeat close together ("Split Ends Hair" seven times in Broadway and Lincoln Park North).
-- Two lone pieces of fence at 463,1402 and -65,1588.
+- What the neighborhoods found for the owners of rules: `polish-faults.md`.
