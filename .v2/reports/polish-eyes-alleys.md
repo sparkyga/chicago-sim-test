@@ -41,3 +41,6 @@ Hand-made: the back steps of the row houses in `northcenter-homes.ts` (`rear`) t
 - eyes-se: railroad bank over the lane at -1873,1495; long gray railroad walls; columns of the L in the middle of the lane, ten places.
 - Nobody: 634 larger porches have no door, because no window lies behind their floor.
 - Two views seemed to be inside something (401,-1899; 1607,2134): the alley of the map runs through a tower there, which is not a fault of the game.
+
+## Tests
+On the last state with the common branch up to fe6b4b9d: tsc, near 8/8 (`near.json` made again), alleys 13/13, shaders 3/3. One merge earlier (cca18428; since then one pole, three wires to low houses and near.json): free 12/12, yards 7/7, green 14/14, animals 28/28, data 17/17. On ab041230: aprons 4/4, visit 12/12, houses 4/4. Not run: joints since the porches changed, the full set, a phone.
