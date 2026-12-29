@@ -18,11 +18,11 @@ Fences and gates knew houses only from the raster of the map, half a metre to a 
 | what | before | after |
 |---|---|---|
 | cross map | 124 | 99 |
-| cross yard | 680 | 244 |
-| door map | 23 (27 m) | 30 (41 m) |
-| door yard | 40 (24 m) | 10 (7 m) |
+| cross yard | 680 | 245 |
+| door map | 23 (27 m) | 10 (6 m) |
+| door yard | 40 (24 m) | 4 (4 m) |
 | double map | 176 (207 m) | 90 (96 m) |
-| double yard | 299 (356 m) | 97 (95 m) |
+| double yard | 299 (356 m) | 96 (94 m) |
 | floats map | 181 (367 m) | 85 (343 m) |
 | floats yard | 130 (500 m) | 94 (527 m) |
 | porch map | 63 (26 m) | 0 |
@@ -50,6 +50,5 @@ Fences and gates knew houses only from the raster of the map, half a metre to a 
 - `squeeze`: mostly gates beside a garage at the alley, not looked at one by one.
 - `wall`: some bays are drawn by `facades.ts` only, and fences do not know them.
 - `floats`: a few long fences over a passage or a cut in the ground.
-- `door map`: fences of the map more than fourteen metres out or across a drive.
 - Board fences of the alley rule in `build_fences.py` sometimes begin in front of a house at the end of the alley (-1876,386 and -2956,-1734). Not mended.
 - `ways.bin` was made with the old fences.
