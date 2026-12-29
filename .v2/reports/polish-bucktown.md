@@ -46,7 +46,6 @@ Sources: permits and licences (data portal of the city), records of the county, 
 
 | x,z | what | how bad |
 |---|---|---|
-| -2000,653; -1898,650; -1763,646 | murals on the trail wall run behind a pilaster | 2 |
 | -3096,317 | blank pale base under the tower of 1920 N Milwaukee, seen from Western | 2 |
 | -2411,-169 | long white house with a blank tan block behind its roof | 2 |
 | -2314,-695 | the same laundry sign on two blocks of one store | 2 |
@@ -62,26 +61,9 @@ Many "no door" remarks on long sides of corner houses are not listed: the door i
 
 ## Seen from the trail
 
-From one helper's look at five sheets, places by eye and up to 5 m off or more. Not checked by me; the second sheet I saw looked better to me than these words say. The rules for backs may mend most of the walls.
+Looked at close up at 06:40. Right as they are, and not faults: the red girder between two decks (the two bridges over Western and Milwaukee side by side), the thin beds where two paths part (-3118,673), the slabs of path (-2356,628; -1600,635), the end of the railing at Walsh Park, the wall at -3117,682 (the house Trailhead does stand at the trail). Mended: the murals on Bloomingdale Avenue ran behind the upright joints of the wall, now each has a bay of its own (`bloomingdale/garden.ts`).
 
-| x,z | what | how bad |
-|---|---|---|
-| -3117,682; -3073,683 | walls of houses stand in the bed of the trail and swallow its railing | 3 |
-| -2642,667 to -2670,668 | very large dark box with one window toward the trail | 3 |
-| -3118,673; -3073,673 | wedge of brown soil comes up through the paving | 3 |
-| -2381,644 to -2335,647; -2466,646 | long tan back walls, windows at uneven heights, no porches | 3 |
-| -1632,619 | three gables and boxes wall to wall, nearly blank, two of them alike | 3 |
-| -2411,614 | yellow, cream and tan boxes pushed into each other | 3 |
-| -3095,673; -2871,672 | girder of a bridge rises out of the walk, two decks seem to overlap | 2 |
-| -2335,615 | back porch of the green house on Damen: its stairs may not reach the doors | 2 |
-| -2286,654 | grey plate with an orange ring over the plaza, no support seen | 2 |
-| -2356,628; -1600,635 | slabs of path with sharp corners lie over bed and grass | 2 |
-| -2214,670 | the same gabled house three times | 2 |
-| -2565,631; -2552,632; -2441,623; -2516,658; -2610,632; -2061,668; -2624,698 | large back or side walls with few windows | 2 |
-| -1764,655; -3029,654 | balcony rails without a floor or a door | 2 |
-| -1859,660 | piece of a tower with stone corners alone on a flat roof | 2 |
-| -1629,624 | short piece of iron fence alone in the grass | 2 |
-| -1556,631 | the railing stops and starts again lower | 1 |
+Left, and mostly for the rules of backs, from one helper's look before those rules were in: long tan back walls at -2381,644 to -2335,647 and -2466,646; boxes pushed into each other at -2411,614; three gables wall to wall at -1632,619; side walls with few windows at -2565,631, -2552,632, -2441,623, -2516,658, -2610,632, -2061,668, -2624,698; the same gabled house three times at -2214,670; balcony rails without a door at -1764,655 and -3029,654; a loose piece of iron fence at -1629,624.
 
 ## Large buildings without a page, looked at and left
 
