@@ -37,7 +37,6 @@ const HOMES = new Set<number>([STYLE.FRAME, STYLE.BRICK, STYLE.GREYSTONE, STYLE.
 /** Paper to work on for the fences, the same for every block, see cover.ts. */
 const SCRATCH = { fence: new Int16Array(512 * 512), todo: new Int32Array(512 * 512), state: new Uint8Array(512 * 512), wall: new Uint8Array(512 * 512) };
 /** Sixteen directions. */
-const ROSE = Float64Array.from({ length: 32 }, (_, i) => (i % 2 ? -Math.sin((i >> 1) * 0.3927) : Math.cos((i >> 1) * 0.3927)));
 const IRON = 0x26282a, clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const hash = (a: number, b: number) => { let n = (Math.imul(a | 0, 374761393) + Math.imul(b | 0, 668265263)) | 0; n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; };
 /** How much money and care goes into the gardens of a neighborhood, 0 to 1. World metres. */
@@ -518,20 +517,23 @@ export function buildYards(p: Pack, plan: Uint8Array | null, size: number, L: La
   function paced(A: readonly [number, number], B: readonly [number, number]) { for (let q = 0; q <= 8; q++) if (WALK.has(at(A[0] + ((B[0] - A[0]) * q) / 8, A[1] + ((B[1] - A[1]) * q) / 8))) return true; return false; }
   /** Is a street or an alley within this distance? The map draws some gardens over the curb. */
   function curbed(x: number, z: number, r: number) { for (let q = 0; q < 8; q++) if (KERB.has(at(x + r * Math.cos(q * 0.785), z + r * Math.sin(q * 0.785)))) return true; return KERB.has(at(x, z)); }
-  /** Around street trees: soil and a low fence where the walk is paved, sometimes flowers or stones on the strip along the curb. */
+  /** Around street trees: soil and a low fence where the walk is paved, sometimes flowers or stones on the strip along the curb. A pit lies along the curb, and its fence leaves room to pass. */
   function pits() {
     for (let i = 0; i < trees.n; i++) {
       const x = trees.m[i * 16 + 12], z = trees.m[i * 16 + 14], h = trees.m[i * 16 + 5], k = at(x, z), r = Math.min(0.42, 0.1 + h * 0.018), own = hash(Math.round(x0 + x) + 5, Math.round(z0 + z) + 9), care = careAt(x0 + x, z0 + z), empty = (trees.state?.[i] ?? 0) > 1; // a stump, or nothing but the pit
       if (k < 0 || shut(x, z) || h < 3 && !empty) continue;
       // Which way the street is, and how far.
-      let road = 3, turn = 0;
-      for (let q = 0; q < 16; q++) { const c = ROSE[q * 2], e = ROSE[q * 2 + 1]; for (let d = 0.3; d < road; d += 0.15) if (KERB.has(at(x + c * d, z + e * d))) { road = d; turn = q * 0.3927; break; } }
-      const paved = k === C.SIDEWALK || k === C.PLAZA || k === C.PAVED, w = paved ? 0.62 + r * 0.6 : 0.70 + r, front = Math.min(w, road - 0.22), fits = front > r + 0.12;
-      const low = (h: number) => { S.fine = false; S.at(x, z, turn); const q = [[front, w], [front, -w], [-w, -w], [-w, w], [front, w]].map(([u, v]) => S.world(u, v)); if (q.every(([u, v]) => { const c = at(u, v); return c > 0 && !KERB.has(c) && c !== C.BUILDING && !doorway(u, v, 0); })) S.fence(q, h, K.IRON, IRON, own); };
-      const grows = (u: number, v: number) => { const [X, Z] = S.world(u, v), c = at(X, Z); return paved ? Math.abs(v) < w && u < front && u > -w && c === k : SOFT.has(c); };
+      const road = Math.min(3, trees.curb?.[i * 3] ?? 3), turn = road < 3 ? Math.atan2(-trees.curb![i * 3 + 2], trees.curb![i * 3 + 1]) : 0, paved = k === C.SIDEWALK || k === C.PLAZA || k === C.PAVED;
+      const long = paved ? 0.75 + r * 0.6 : 0.70 + r, front = Math.min(road < 3 ? 0.62 + r * 0.6 : long, road - 0.18), fits = front > r + 0.08;
+      S.at(x, z, turn);
+      const on_ = (u: number, v: number) => at(...S.world(u, v)), clear_ = (d: number) => [-0.8, 0, 0.8].every((v) => { const c = on_(-d, v * long); return c === k || c > 0 && !paved && SOFT.has(c); });
+      let back = road < 3 ? r + 0.42 : long; while (!paved && back > r + 0.12 && !clear_(back + 0.05)) back -= 0.08; // on a strip no farther than to the walk
+      const pass = !paved || road >= 3 || [0.35, 0.8, 1.2, 1.5].every((d) => { const c = on_(-back - d, 0); return WALK.has(c) || SOFT.has(c); }), ends: [number, number][] = [[front, long], [front, -long], [-back, -long], [-back, long]];
+      const low = (h: number) => { if (!pass || back < r + 0.12) return; S.fine = false; S.at(x, z, turn); const q = [...ends, ends[0]].map(([u, v]) => S.world(u, v)); if (q.every(([u, v]) => { const c = at(u, v); return c > 0 && !KERB.has(c) && (paved || SOFT.has(c)) && c !== C.BUILDING && !doorway(u, v, 0) && !trunk(u, v, 0.3); })) S.fence(q, h, K.IRON, IRON, own); };
+      const grows = (u: number, v: number) => { const [X, Z] = S.world(u, v), c = at(X, Z); return paved ? Math.abs(v) < long && u < front && u > -back && c === k : SOFT.has(c); };
       if (paved) {
-        if (!fits) continue;
-        S.fine = false; S.at(x, z, turn); S.slab(-w, front, -w, w, 0.025, 0x4a3626, K.GRAVEL);
+        if (!fits || ends.some(([u, v]) => { const c = on_(u * 0.9, v * 0.9); return c > 0 && !WALK.has(c) && !SOFT.has(c); })) continue;
+        S.fine = false; S.slab(-back, front, -long, long, 0.025, 0x4a3626, K.GRAVEL);
         if (empty) continue;
         if (own < 0.35 + 0.3 * care) low(0.40);
         S.at(x, z, turn); S.fine = true;

@@ -38,11 +38,11 @@ const greensFrom = (url: string) => (greens ??= loadPack(url).catch((e) => { con
 
 /** Fences and walls of the whole map, the same way. Without them the houses still have theirs. */
 let fences: Promise<Pack | null> | null = null;
-const fencesFrom = (url: string) => (fences ??= loadPack(url).catch((e) => { console.warn(e); fences = null; return null; }));
+export const fencesFrom = (url: string) => (fences ??= loadPack(url).catch((e) => { console.warn(e); fences = null; return null; }));
 
 /** Comes after everything else, because it stays out of its way. Adds what is solid in yards to `posts`. `doors` and `pads`: the front doors and the porches, see houseTrim.ts. */
-export async function grow(p: Pack, j: NearJob, H: HeightGrid, ground: GroundGeo, trees: Instances, posts: Posts, steps: number[], doors: number[], pads: number[], decks: Float32Array | null = null, walls: FacadeGeo | null = null): Promise<Grown> {
-  const want = j.want ?? WANT.ALL, size = j.size, plan = withHouses(p, size, pads), over: number[] = [], shops: number[] = [];
+export async function grow(p: Pack, j: NearJob, H: HeightGrid, ground: GroundGeo, trees: Instances, posts: Posts, steps: number[], doors: number[], pads: number[], decks: Float32Array | null = null, walls: FacadeGeo | null = null, plan: Uint8Array | null = withHouses(p, j.size, pads)): Promise<Grown> {
+  const want = j.want ?? WANT.ALL, size = j.size, over: number[] = [], shops: number[] = [];
   if (walls && !j.cover) for (let t = 0; t < walls.idx.length; t += 3) { // the triangle of a shop window that has its foot on the ground: see the wall flags in render/walls.ts
     const f = walls.inf[walls.idx[t] * 4 + 1]; if ((f & 27) !== 26 || f & 64) continue;
     const v = [0, 1, 2].map((k) => walls.idx[t + k]).filter((i) => walls.uv[i * 4 + 1] < 30); if (v.length !== 2) continue;
