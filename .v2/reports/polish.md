@@ -86,6 +86,14 @@ Made on 4b997aa6 and again on ae7e66e8 after the last hand-ins: `hung.ts`, `apro
 - 4b997aa6: `hung.ts`, the strips of `aprons`, `hands.json`, `fences.bin` and houses.bin made again after all hand-ins; `houses` 4/4 when the list was made, `aprons` 4/4, `yards stoops near`, data green. The full headless set runs on it.
 - 144 tall flats that the map dated before 1945 get the county's year (`build_houses.py`).
 
+## The full set
+
+On 8c46e096, after the last hand-ins, spread over the machines; `houses`, `aprons` and what is near the last merges on ae7e66e8.
+
+| Part | Result |
+| --- | --- |
+| headless 3 | 30 of 32 green, both reds green alone and on main: `window` 32/40, the friend at Belmont not called as on December 25, the rest follows from it; `traffic` 14/15, two vehicles touch once at -35,-2186 |
+
 ## Open reds, for the eyes
 
 - `free`, seed 380207: a terrace of The Whitney at 1705.2,1559, 13 m up, without a way down. For `ladders.bin`. The gap at 1800,1650 is closed.
