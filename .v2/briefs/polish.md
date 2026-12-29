@@ -66,6 +66,8 @@ Bare trees (`--season winter`) for houses, `--season summer` for what overlaps w
 | houses by rule since 1945 | types-new | files of its own, single lines in the four above |
 | a single building, sign, park, school, corner | the neighborhood | `book/<part>.ts`, `landmarks/hoods/<part>*.ts`, `landmarks/exteriors` |
 
+To reach an owner: `mcp__claude-code-remote__list_sessions` (`mine`, limit 40) shows the sessions by title, "Chicago polish: …"; the words of the title say the job. One message with everything, not one for each place.
+
 ## Jobs
 
 ### passages
