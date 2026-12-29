@@ -321,7 +321,7 @@ export function houseTrim(a: Pack['a'], size: number, S: Shape, H: HeightGrid, p
   function backs(b: number, K: Look, z0: (k: number) => number, lv: number, fh: number, H0: number, pitched: boolean): boolean {
     const st = K.style, sd = K.seed, r = pr0[bp0[b]], s = rv0[r], e = rv0[r + 1], y0 = bgmed[b] * 0.01, d = (k: number) => dice(sd, k);
     const fresh = K.era > 1965; // decks where the old houses have stairs, on what was built as flats
-    if (st < STYLE.FRAME || st > (fresh ? STYLE.MODERN : STYLE.STORE) || bflag[b] & 24 || d(21) > (fresh ? 0.72 : pitched ? 0.74 : 0.93) || fresh && (lv < 2 || lv > 5 || K.era < 1978)) return false;
+    if (st < STYLE.FRAME || st > (fresh ? STYLE.MODERN : STYLE.STORE) || bflag[b] & 24 || d(21) > (fresh ? 0.72 : pitched ? 0.74 : 0.93) || K.round && bflag[b] & 1 /* shop windows on every side */ || fresh && (lv < 2 || lv > 5 || K.era < 1978)) return false;
     const walls: number[][] = [], made = (a as unknown as { made?: Float32Array[] }).made;
     for (let i = s; i < e; i++) { const j = i + 1 < e ? i + 1 : s, ax = vxy[i * 2] * 0.01, az = vxy[i * 2 + 1] * 0.01, dx = vxy[j * 2] * 0.01 - ax, dz = vxy[j * 2 + 1] * 0.01 - az, L = Math.hypot(dx, dz); if ((vf[i] & 3) === 3 && L > 3.7) walls.push([L, ax, az, dx / L, dz / L]); }
     walls.sort((p, q) => q[0] - p[0]);

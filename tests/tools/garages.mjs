@@ -1,5 +1,5 @@
 // Which walls of the garages have a door, on the whole map, and whether a car gets out there: paving within six metres and nothing before it. Under a minute on four cores.
-//   node tests/tools/garages.mjs [places.json] [--list "doors into a yard"]      places.json: where all of it is
+//   node tests/tools/garages.mjs [places.json] [--list "doors into a yard"] [--poles]      places.json: where all of it is. --poles: the doors with a pole before them go into pipeline/alleys.json, and pipeline/build_alleys.py looks for another place
 import { spawn } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -11,4 +11,5 @@ const R = await Promise.all([0, 1, 2, 3].map((p) => new Promise((done, no) => sp
 const N = {}, where = R.flatMap((r) => r.where); for (const { N: n } of R) for (const k in n) N[k] = (N[k] ?? 0) + n[k];
 for (const [k, v] of Object.entries(N).sort((p, q) => q[1] - p[1])) console.log(String(v).padStart(6), k);
 if (at > 0) console.log(where.filter((w) => w[2] === process.argv[at + 1]).map((w) => `${w[0]},${w[1]}`).join('  '));
-if (process.argv[2] && at !== 2) writeFileSync(process.argv[2], JSON.stringify(where));
+if (process.argv.includes('--poles')) { const f = `${root}/pipeline/alleys.json`; writeFileSync(f, `[\n${[...JSON.parse(readFileSync(f, 'utf8')), ...R.flatMap((r) => r.shut)].map((v) => JSON.stringify(v)).join(',\n')}\n]`); }
+if (process.argv[2] && !process.argv[2].startsWith('--')) writeFileSync(process.argv[2], JSON.stringify(where));

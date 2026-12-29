@@ -70,9 +70,10 @@ export class Carts {
     return r.carts;
   }
 
-  /** Before the door of a garage, where a car wants to get out? */
+  /** Before the door of a garage, where a car wants to get out, or of a house? */
   private gate(x: number, z: number) {
     const c = this.land.g.world.chunkAt(x, z), G = c?.raw.gates; if (!c || !G) return false;
+    for (let i = 0; i < c.doors.length; i += 4) { const dx = x - c.x0 - c.doors[i], dz = z - c.z0 - c.doors[i + 1]; if (dx * dx + dz * dz < 5.3) return true; }
     for (let i = 0; i < G.length; i += 5) { const dx = x - c.x0 - G[i], dz = z - c.z0 - G[i + 1], out = dx * G[i + 2] + dz * G[i + 3]; if (out > -0.5 && out < 5 && Math.abs(dz * G[i + 2] - dx * G[i + 3]) < G[i + 4] + 0.3) return true; }
     return false;
   }
