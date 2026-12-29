@@ -18,25 +18,20 @@ Sent in by the neighborhoods, places as x,z. Many were seen before the new rules
 - Pale slab in the crossing, a matter for the hand: -3093,482; -3109,406; -79,-1914; -224,-1810
 - A bare slab three metres high across the open court of 2008 to 2050 W Willow, perhaps from backs: -2366,680
 
-## joints
-- Porches over the sidewalk: -1771,-2470; -2023,-1482
-- Porch roof over the windows of the second floor: -2580,-77
-- Parked cars in the wall of the trail on Bloomingdale: -1899,630; -1695,644
-- Balcony rail without a door: 202.8,1381
-- A "four plus one" with a page loses its open ground floor
-- `houses` is red with six where four are allowed: steps and porches on houses or pavement at -1528,-3799; -1527,-3798; -1458,-2418; -550,-1591; -549,-1590; 505,974
-- Black railings on the front without a floor of a balcony: -1851,1291; -1686,1205; -1700,1749
+## What hangs on houses (joints is done, so for eyes-ne)
+- **First:** pieces of black railing on the front without a floor behind them, a rule of the types since 1950 (a rail without its slab, or where the wall steps back): 2800 N Orchard, on the parapet over the shops, seen from 280.6,-1444.8; 2222 W Diversey, seen from -2827.7,-1348.9; -1700,1749. Perhaps gone: -1851,1291; -1686,1205
+- 163 trunks in things made by hand, many along the quays (`joints.mjs --list "made by hand > trunk"`), for eyes-nw
 - A house's corner or bay fills half the walk, as surveyed: -506.7,3.6; -123,451. Steps on the walk: -178.5,500 (the yard fence runs into them); -180,433
 
-## viaducts
-- Wall of the railroad floats over the road: -1993,-3580
-- Slab of a ramp in the girder of a bridge: -1476,348
+## viaducts (done, so for eyes-se)
 - Hole in the ground, outside the border: -3414,683
-- Ceiling of The 606 with a smeared brown pattern, 170 m of bare concrete beside it: -3008,672 to -2907,670
-- Girder of the bridge over Western in steps that do not meet: -3091,690
+- Look whether these are gone: wall of the railroad over the road -1993,-3580; slab of a ramp in a girder -1476,348; ceiling of The 606 with a smeared pattern -3008,672 to -2907,670; girder over Western in steps -3091,690
+- Gray bank cone at Damen south of the river; Ashland and Armitage restless above the walk
+- The road tunnel of two lanes at Oak Street, 2181,2008 to 2186,1934, is not built: `polish-passages.md`
 
-## flicker
-- Balconies of type `balconies`: across the street the rails drop out before the slabs, which then look like shelves: -2283,-360
+## flicker (at work on seams and flying)
+- 82 places by hand, by neighborhood: `polish-flicker-list.md`. The largest: moody 1457,925; center -6,-3176; tn340 925,-1487; zoo-cultural 1170,36
+- Look whether it is gone: balconies whose rails drop out before the slabs, -2283,-360
 
 ## fences (done, so for the critics)
 - Lone pieces: 463,1402; -65,1588; -1527,-1924; in the strip at the curb -2796,949; -2499,575
@@ -48,3 +43,6 @@ Sent in by the neighborhoods, places as x,z. Many were seen before the new rules
 ## Nobody yet
 - Names of made-up shops repeat within sight: -2020,1845; -1850,1890; one name over every bay: -1645,1820; -2055,1248
 - Name of a factory two or three times on one front, perhaps gone: -2968,840; -1845,1652; -1658,835; -2289,680; -1975,930; -2700,790; -2720,798
+
+## In reports of their own
+- Southport and Wrigleyville, by owner: `polish-southport.md`. West Town: `polish-westtown.md` (seen before the new rules). Wicker Park: `polish-wickerpark.md`. The trail: `polish-bucktown.md`.

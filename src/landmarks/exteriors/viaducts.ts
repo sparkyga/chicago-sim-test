@@ -183,7 +183,7 @@ function lay(k: Kit, F: Foot, e: 1 | -1, wide: number, cls: number) {
 function strip(g: Game, e: 1 | -1, F: Foot, reach: number, on = false) {
   const by = (d: number) => F.map((_, i): XZ => { const a = F[max(0, i - 1)], b = F[min(F.length - 1, i + 1)], l = hypot(b[0] - a[0], b[1] - a[1]); return [F[i][0] - ((b[1] - a[1]) / l) * e * d, F[i][1] + ((b[0] - a[0]) / l) * e * d]; }), [I, O] = [by(0.12), by(-reach)];
   const back = (p: XZ, q: XZ): XZ => { const l = hypot(p[0] - q[0], p[1] - q[1]); return [p[0] + ((p[0] - q[0]) / l) * 6, p[1] + ((p[1] - q[1]) / l) * 6]; };
-  if (on) g.world.carve([back(I[0], I[1]), ...I], [back(O[0], O[1]), ...O], [F[0], ...F].map((p) => [p[2], p[2] + 0.06])); else {
+  if (on) g.world.carve([back(I[0], I[1]), ...I], [back(O[0], O[1]), ...O], [F[0], ...F].map((p) => [p[2], p[2] + 0.06]), true); else {
     const far = (p: XZ, q: XZ): XZ => { const l = hypot(p[0] - q[0], p[1] - q[1]) || 1; return [p[0] + ((p[0] - q[0]) / l) * PAST, p[1] + ((p[1] - q[1]) / l) * PAST]; }, n = F.length - 1, y = (p: P3, up = 0): XZ => [p[2] + up, p[2] + (reach * FAR) / 4.6 + up]; // climbs at both ends, so that no step lies across the walk
     g.world.carve([far(I[0], I[1]), ...I, far(I[n], I[n - 1])], [far(O[0], O[1]), ...O, far(O[n], O[n - 1])], [y(F[0], RISE), ...F.map((p) => y(p)), y(F[n], RISE)]);
   }
@@ -235,7 +235,7 @@ export function viaducts(g: Game) {
   g.world.clearing([[1474, -1381.8], [1488, -1381.8], [1488, -1380.4], [1474, -1380.4]], { trees: false, cars: false });
   for (const u of UNDER_DRIVE) {
     const { left: L, right: R } = u, P = (S: Side, e: number, out = 0) => S.line.map(([s, o]) => spot(u, s, o + e * out)), all = [...P(L, -1, 0.5), ...P(R, 1, 0.5).reverse()];
-    g.world.carve(P(L, -1, 0.12), P(R, 1, 0.12), L.line.map((p, i) => [p[2], R.line[i][2]]));
+    g.world.carve(P(L, -1, 0.12), P(R, 1, 0.12), L.line.map((p, i) => [p[2], R.line[i][2]]), true);
     g.world.clearing(all, { furniture: false, cars: false }); g.world.clearing([...P(L, -1, 0.5).slice(1, -1), ...P(R, 1, 0.5).slice(1, -1).reverse()], { posts: true, furniture: u.id !== 'irving' }); // a bus shelter stands at the bridge there g.world.clearing([...P(L, -1, 5), ...P(R, 1, 5).reverse()], { trees: false, furniture: false, cars: false, banks: true });
     for (const [e, F] of u.walls ?? []) strip(g, e, F, 4, true);
     if (u.lawn) g.world.clearing(Array.from({ length: 12 }, (_, i): XZ => [u.at[0] + cos(i * PI / 6) * u.lawn!, u.at[1] + sin(i * PI / 6) * u.lawn!]), { trees: false, furniture: false, cars: false, turf: true });

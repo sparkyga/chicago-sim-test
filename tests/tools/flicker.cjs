@@ -15,7 +15,7 @@ const { open } = require('../browser/lib.cjs');
 
 /** Runs in the page. Leaves `flick(spot, least)` there. */
 const setup = async () => {
-  const T = await import('/@id/three'), st = sim.stage, r = st.renderer, C = st.camera, W = innerWidth, H = innerHeight, N = W * H, TILT = 0.013; // the head a little to one side, or a level edge right between two rows of pixels would change a whole row
+  const T = await import('/@id/three'), { G } = await import('/src/render/leaves.ts'), st = sim.stage, r = st.renderer, C = st.camera, W = innerWidth, H = innerHeight, N = W * H, TILT = 0.013; // the head a little to one side, or a level edge right between two rows of pixels would change a whole row
   // One sample a pixel, so that no edge is mixed. Told to be a headset's picture, three.js uses the same programs as for the screen.
   const rt = new T.WebGLRenderTarget(W, H, { samples: 0, depthTexture: new T.DepthTexture(W, H, T.UnsignedIntType) }); rt.isXRRenderTarget = true; rt.texture.colorSpace = T.SRGBColorSpace;
   const flat = new T.WebGLRenderTarget(W, H, { type: T.FloatType, format: T.RedFormat, depthBuffer: false });
@@ -52,6 +52,8 @@ const setup = async () => {
     places.sort((p, q) => q.px - p.px);
     return places.map(({ i, L, ...o }, k) => (k < 8 ? { ...o, who: who(spot(i)), pic: crop(i % W, Math.floor(i / W), bad) } : o));
   };
+  /** Yards come one a picture: ask as often as there are some near by, or their fences would be missing after a jump. */
+  const settle = () => { for (let k = 0; k < 24; k++) for (const f of st.before) f(C, 340); };
   const differs = (k) => Math.abs(A[k] - B[k]) + Math.abs(A[k + 1] - B[k + 1]) + Math.abs(A[k + 2] - B[k + 2]) > 45;
   const read = (col, dep) => { r.readRenderTargetPixels(rt, 0, 0, W, H, col); if (!dep) return; r.setRenderTarget(flat); r.render(alone, eye); r.readRenderTargetPixels(flat, 0, 0, W, H, dep); };
   /** What changes in the picture when only the player goes `by` metres back, and with them everything that depends on how far away it is, but not the camera. */
@@ -59,15 +61,15 @@ const setup = async () => {
     const at = sim.world.clampToPlay(x, z), t0 = performance.now(), P = sim.player, auto = r.shadowMap.autoUpdate, hide = () => { sim.game.avatar.root.visible = false; };
     await sim.teleport(at[0], at[1], yaw, pitch); hide(); sim.advance(0.2, 1 / 10); const g = sim.world.surface(x, z).y, y = Math.max(g, sim.world.floor(x, z, g + 1).y) + up, t1 = performance.now();
     const put = (d) => { C.position.set(x + Math.sin(yaw) * d, y, z + Math.cos(yaw) * d); C.rotation.set(pitch, yaw, 0); C.updateMatrixWorld(true); };
-    const state = (d, col, dep) => { P.x = at[0] + Math.sin(yaw) * d; P.z = at[1] + Math.cos(yaw) * d; sim.advance(1e-6, 1e-6); hide(); put(d); st.place(0, up); put(0); r.setRenderTarget(rt); r.render(st.scene, C); read(col, dep); r.setRenderTarget(null); };
-    state(0, A, D); state(by, B); r.shadowMap.autoUpdate = auto; const t2 = performance.now(), bad = new Uint8Array(N); let n = 0; for (let i = 0; i < N; i++) if (differs(i * 4)) { bad[i] = 1; n++; }
+    const state = (d, col, dep) => { P.x = at[0] + Math.sin(yaw) * d; P.z = at[1] + Math.cos(yaw) * d; sim.advance(1e-6, 1e-6); hide(); put(d); st.place(0, up); put(0); G.uEye.value.copy(C.position); /* crowns change little by little with this one, which nobody notices */ r.setRenderTarget(rt); r.render(st.scene, C); read(col, dep); r.setRenderTarget(null); };
+    put(0); settle(); state(0, A, D); state(by, B); r.shadowMap.autoUpdate = auto; const t2 = performance.now(), bad = new Uint8Array(N); let n = 0; for (let i = 0; i < N; i++) if (differs(i * 4)) { bad[i] = 1; n++; }
     return { n, places: heap(bad, least, false), load: Math.round(t1 - t0), draw: Math.round(t2 - t1), find: Math.round(performance.now() - t2) };
   };
   window.flick = async ([x, z, up, yaw, pitch], least, clip = 0.12) => {
     const at = sim.world.clampToPlay(x, z), t0 = performance.now(), shadow = r.shadowMap, near = clip;
     await sim.teleport(at[0], at[1], yaw, pitch); sim.game.avatar.root.visible = false; sim.advance(0.2, 1 / 10); sim.game.avatar.root.visible = false;
     const t1 = performance.now(), g = sim.world.surface(x, z).y; C.position.set(x, Math.max(g, sim.world.floor(x, z, g + 1).y) + up, z); C.rotation.set(pitch, yaw, TILT); C.near = near; C.updateProjectionMatrix();
-    r.setRenderTarget(rt); st.render(0, up); read(A, D);
+    settle(); r.setRenderTarget(rt); st.render(0, up); read(A, D);
     const auto = shadow.autoUpdate, bad = new Uint8Array(N), F = C.far, off = (v, q) => (q * F) / (F - v * (F - q)); let n = 0; shadow.autoUpdate = false;
     for (const [m, t, q] of [[1e-4, 1e-5, 0.131], [-1e-4, -1e-5, 0.12], [1.7e-4, -1.3e-5, 0.125]]) {
       C.position.x += m; C.position.y += m * 0.7; C.position.z -= m * 0.8; C.rotation.set(pitch + t, yaw - t * 0.8, TILT); C.near = near * q / 0.12; C.updateProjectionMatrix(); r.setRenderTarget(rt); r.render(st.scene, C); read(B, E);
