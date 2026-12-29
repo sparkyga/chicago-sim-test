@@ -35,4 +35,4 @@ The colours are measured. That a busy roof is a deck is a guess from the unrest 
 
 ## Tests
 
-On 6a791310: free 12/12, yards 7/7, fronts 9/9. On 37ac34f3: houses 4/4, book 8/8, near 8/8, alleys 13/13; `fences.mjs`: 1 fence in a porch (62 in the report of the fences), 44 in walls (40), 16 in trunks (17), 7 on the walk (8). On the last state: tsc, data, shaders 3/3, `backs.mjs`. Not run: the full set. Looked at in winter at noon, at dusk, in snow and in summer, in a browser that draws in software, not on a phone.
+On e5264e48: tsc, data 17/17, near 8/8, alleys 13/13, shaders 3/3, `backs.mjs`; green 12/13, red for a small plant at 1716,820, and red in the same way on the common branch (3ffc1bec). On 6a791310: houses 4/4, free 12/12, yards 7/7, fronts 9/9. On 37ac34f3: book 8/8; `fences.mjs`: 1 fence in a porch (62 in the report of the fences), 44 in walls (40), 16 in trunks (17), 7 on the walk (8). Not run: the full set. Looked at in winter at noon, at dusk, in snow and in summer, in a browser that draws in software, not on a phone.
