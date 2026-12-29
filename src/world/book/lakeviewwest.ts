@@ -288,6 +288,8 @@ export const lakeviewwest: Page[] = [
   { at: [-2115, -1510], what: 'Town houses by the tracks, a row of town houses of 1996 round the closed courts south of Wellington Avenue. Records, outline', kind: 'brick', wall: 0x99604c, high: 8.6, flat: true, made: true },
   { at: [-2116, -1529], what: 'Town houses by the tracks, a row of town houses of 1996 round the closed courts south of Wellington Avenue. Records, outline', kind: 'brick', wall: 0xa88d6c, high: 8.6, flat: true, made: true },
   // so far
+  { at: [-2527.2, -2012.6], what: '3111 N Hoyne, 1881, a house of two floors in the records; the survey of 2017 measured a tree', kind: 'frame', floors: 2, high: 8.2, flat: true },
+  { at: [-2289, -1286], what: 'Roof over the machines and lanes beside the bank at 2785 N Clybourn', kind: 'canopy' },
   { at: [-2022, -3525], what: '1800 W Berenice, corner of Ravenswood, 2024: two floors of red brick, four of grey metal set back on them; photographs of January 2024', kind: 'brick', wall: 0x6c7379, flat: true, made: true },
   { at: [-1690, -2428], what: '3310 to 3316 N Lincoln, 2026: six floors in dark brown and red brick with bands of limestone, a top floor of metal; elevations by Jonathan Splitt Architects', kind: 'brick', wall: 0x80503f, flat: true, made: true },
   { at: [-1371, -2050], what: '3113 N Lincoln, 2021: four floors of masonry on a lot that runs through to Greenview Avenue; drawings by 360 Design Studio', kind: 'brick', wall: 0x86695c, flat: true, made: true },

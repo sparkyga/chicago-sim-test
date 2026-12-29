@@ -3440,4 +3440,183 @@ export const HUNG: number[][] = [
   [-986, -1029], // ext:dv-wright3
   [-889.4, -1769.4], // ext:dv-well4
   [-374, -1837.8], // ext:dv-well1
+  [-2440.8, -1531.2, 1], // ext:lw-block52-0
+  [-2365.2, -1424.2, 1], // ext:lw-block51-0
+  [-2003.8, -2149, 1], // ext:lw-block48-0
+  [-2003.2, -2124.7, 1], // ext:lw-block48-0
+  [-2000.2, -2159.4, 1], // ext:lw-block48-0
+  [-1996.2, -2155.2, 1], // ext:lw-block48-0
+  [-1990.8, -2138.9, 1], // ext:lw-block48-0
+  [-1990.5, -2131.3, 1], // ext:lw-block48-0
+  [-1988.9, -2118.2, 1], // ext:lw-block48-0
+  [-1985.6, -2151.3, 1], // ext:lw-block48-0
+  [-1977.9, -2135.3, 1], // ext:lw-block48-0
+  [-1974.7, -2120.2, 1], // ext:lw-block48-0
+  [-1972.5, -2121.9, 1], // ext:lw-block48-0
+  [-1970.6, -2135.3, 1], // ext:lw-block48-0
+  [-1930, -2256.2, 1], // ext:lw-block7-3
+  [-1924.3, -2253.3, 1], // ext:lw-block7-3
+  [-1920.8, -2863.2, 1], // ext:lw-block10-1, ext:lw-blocks10signs
+  [-1907.6, -1794.7, 1], // ext:lw-block45-0
+  [-1904.6, -1802.9, 1], // ext:lw-block45-0
+  [-1891.1, -2911, 1], // ext:lw-block10-0
+  [-1884.5, -2907.7, 1], // ext:lw-block10-0
+  [-1804, -2212.7, 1], // ext:lw-block7-1
+  [-1749.5, -2649.2, 1], // ext:lw-block6-1
+  [-1719.8, -2368.3, 1], // ext:lw-block1-0, ext:lw-block1-1
+  [-1715.9, -2360.7, 1], // ext:lw-block1-0, ext:lw-block1-1
+  [-1712.4, -2368.4, 1], // ext:lw-block1-0, ext:lw-block1-1
+  [-1710.8, -2343.5, 1], // ext:lw-block1-0
+  [-1709.7, -2210.8, 1], // ext:lw-block20-0
+  [-1709.7, -2211.1, 1], // ext:lw-block20-0
+  [-1707, -2212.8, 1], // ext:lw-block20-0
+  [-1703.1, -2208.9, 1], // ext:lw-block20-0
+  [-1702.7, -2208.9, 1], // ext:lw-block20-0
+  [-1701, -3223.8, 1], // ext:lw-block34-0
+  [-1692.2, -3227.6, 1], // ext:lw-block34-0
+  [-1686.4, -2210, 1], // ext:lw-block20-0
+  [-1669.9, -1650.9, 1], // ext:lw-block22-1, ext:lw-block23-0, ext:lw-blocks23signs
+  [-1669.5, -1638.7, 1], // ext:lw-block22-1, ext:lw-block23-0, ext:lw-blocks23signs
+  [-1645.3, -2697.2, 1], // ext:lw-block29-1
+  [-1644.9, -2677, 1], // ext:lw-block29-1
+  [-1644.6, -3775, 1], // ext:lw-block21-0
+  [-1644.6, -2665.7, 1], // ext:lw-block29-1
+  [-1644.2, -2645.1, 1], // ext:lw-block29-1
+  [-1639.7, -2639.7, 1], // ext:lw-block29-1
+  [-1637.7, -2691.8, 1], // ext:lw-block29-1
+  [-1637.5, -2682.7, 1], // ext:lw-block29-1
+  [-1631.7, -2701, 1], // ext:lw-block29-1
+  [-1631, -2660.3, 1], // ext:lw-block29-1
+  [-1630.8, -2650.9, 1], // ext:lw-block29-1
+  [-1630.5, -2641.9, 1], // ext:lw-block29-1
+  [-1628, -3222.5, 1], // ext:lw-block12-2
+  [-1624.3, -2692.7, 1], // ext:lw-block29-1
+  [-1624.1, -2682.4, 1], // ext:lw-block29-1
+  [-1623.5, -2703.6, 1], // ext:lw-block29-1
+  [-1622.2, -2640, 1], // ext:lw-block29-1
+  [-1618.3, -2687.7, 1], // ext:lw-block29-1
+  [-1617.5, -2655.9, 1], // ext:lw-block29-1
+  [-1610.7, -2687.8, 1], // ext:lw-block29-1
+  [-1610.1, -2656, 1], // ext:lw-block29-1
+  [-1609, -3367.2, 1], // ext:lw-block11-0
+  [-1607.7, -2243.1, 1], // ext:lw-block27-1
+  [-1603.8, -3776.3, 1], // ext:lw-block21-0
+  [-1603.1, -3543.2, 1], // ext:lw-block3-1
+  [-1599, -3582.1, 1], // ext:lw-block3-1
+  [-1598.8, -2868.2, 1], // ext:lw-block4-1
+  [-1597.9, -3489.6, 1], // ext:lw-block3-2
+  [-1594.8, -3371.1, 1], // ext:lw-block11-0
+  [-1592.6, -3233.7, 1], // ext:lw-block12-0
+  [-1591, -3532.9, 1], // ext:lw-block3-1
+  [-1590.8, -3589.1, 1], // ext:lw-block3-1
+  [-1590, -1967, 1], // ext:lw-block16-1
+  [-1583.2, -1959.8, 1], // ext:lw-block16-1
+  [-1582.5, -2544.5, 1], // ext:lw-block28-4
+  [-1578.8, -1974.6, 1], // ext:lw-block16-1
+  [-1578.7, -2618.2, 1], // ext:lw-block28-2
+  [-1576.7, -1963.9, 1], // ext:lw-block16-1
+  [-1573.8, -1964.1, 1], // ext:lw-block16-1
+  [-1571.8, -2625.7, 1], // ext:lw-block28-2
+  [-1567.5, -1969.7, 1], // ext:lw-block16-1
+  [-1567.2, -1931.2, 1], // ext:lw-block16-1
+  [-1545.9, -3355.5, 1], // ext:lw-block11-1
+  [-1542.4, -3352.3, 1], // ext:lw-block11-1
+  [-1541.8, -3115.6, 1], // ext:lw-block12-1
+  [-1529.3, -2067, 1], // ext:lw-block13-0
+  [-1511.2, -1424.3, 1], // ext:lw-block26-1, ext:lw-blocks26signs
+  [-1509.3, -1341, 1], // ext:lw-block17-2
+  [-1507, -1349.3, 1], // ext:lw-block17-2
+  [-1506.7, -2779, 1], // ext:lw-block4-3
+  [-1504.8, -2786.7, 1], // ext:lw-block4-3
+  [-1502.7, -2785.9, 1], // ext:lw-block4-3
+  [-1501.7, -2785.2, 1], // ext:lw-block4-3
+  [-1501.5, -1417, 1], // ext:lw-block26-1, ext:lw-blocks26signs
+  [-1500.7, -2786, 1], // ext:lw-block4-3
+  [-1498.8, -2786.8, 1], // ext:lw-block4-3
+  [-1498.5, -1432, 1], // ext:lw-block26-1, ext:lw-blocks26signs
+  [-1496.7, -2786.1, 1], // ext:lw-block4-3
+  [-1494.7, -3043.4, 1], // ext:lw-block32-1
+  [-1493.3, -2785.5, 1], // ext:lw-block4-3
+  [-1489.9, -2786.2, 1], // ext:lw-block4-3
+  [-1489.7, -3786.4, 1], // ext:lw-block39-1
+  [-1489.6, -2777.2, 1], // ext:lw-block4-3
+  [-1488.9, -3046.5, 1], // ext:lw-block32-1
+  [-1488, -2772.7, 1], // ext:lw-block4-3
+  [-1488, -2787, 1], // ext:lw-block4-3
+  [-1487.1, -1465.8, 1], // ext:lw-block26-1, ext:lw-blocks26signs
+  [-1486.7, -2773.5, 1], // ext:lw-block4-3
+  [-1486.2, -2984, 1], // ext:lw-block32-0
+  [-1486.1, -2786.3, 1], // ext:lw-block4-3
+  [-1486.1, -1418.7, 1], // ext:lw-block26-1, ext:lw-blocks26signs
+  [-1486, -1447.2, 1], // ext:lw-block26-1, ext:lw-blocks26signs
+  [-1485.8, -2957.9, 1], // ext:lw-block32-0
+  [-1485.7, -2774.2, 1], // ext:lw-block4-3
+  [-1485.1, -2785.6, 1], // ext:lw-block4-3
+  [-1484.8, -2775, 1], // ext:lw-block4-3
+  [-1484.6, -2956.4, 1], // ext:lw-block32-0
+  [-1484.6, -2985.4, 1], // ext:lw-block32-0
+  [-1484.4, -2765.1, 1], // ext:lw-block4-3
+  [-1484.2, -2775.9, 1], // ext:lw-block4-3
+  [-1484.1, -2955, 1], // ext:lw-block32-0
+  [-1483.7, -2958.3, 1], // ext:lw-block32-0
+  [-1483.7, -2777.9, 1], // ext:lw-block4-3
+  [-1482.9, -2986.8, 1], // ext:lw-block32-0
+  [-1481.2, -2985.4, 1], // ext:lw-block32-0
+  [-1481.1, -2948.4, 1], // ext:lw-block32-0
+  [-1480.2, -1425.4, 1], // ext:lw-block26-1, ext:lw-blocks26signs
+  [-1479.8, -2787.3, 1], // ext:lw-block4-3
+  [-1479.7, -2984.1, 1], // ext:lw-block32-0
+  [-1479.4, -2763.1, 1], // ext:lw-block4-3
+  [-1478.3, -2985.5, 1], // ext:lw-block32-0
+  [-1478, -1469.7, 1], // ext:lw-block26-1, ext:lw-blocks26signs
+  [-1476.6, -2986.8, 1], // ext:lw-block32-0
+  [-1475.3, -2781.4, 1], // ext:lw-block4-3
+  [-1475.2, -2770.6, 1], // ext:lw-block4-3
+  [-1475.1, -2763.9, 1], // ext:lw-block4-3
+  [-1474.9, -2985.6, 1], // ext:lw-block32-0
+  [-1474.3, -2984.3, 1], // ext:lw-block32-0
+  [-1474.3, -2771.8, 1], // ext:lw-block4-3
+  [-1474.3, -2775.4, 1], // ext:lw-block4-3
+  [-1474.2, -2765.8, 1], // ext:lw-block4-3
+  [-1474.2, -2769.4, 1], // ext:lw-block4-3
+  [-1473.7, -1432.3, 1], // ext:lw-block26-1, ext:lw-blocks26signs
+  [-1473.4, -2773.7, 1], // ext:lw-block4-3
+  [-1473.3, -2767.6, 1], // ext:lw-block4-3
+  [-1473.2, -2965.8, 1], // ext:lw-block32-0
+  [-1472, -1358.2, 1], // ext:lw-block17-0
+  [-1468.5, -2068.1, 1], // ext:lw-block13-0, ext:lw-blocks13signs
+  [-1460.9, -1501.2, 1], // ext:lw-block43-0
+  [-1429.3, -2086.9, 1], // ext:lw-block9-1
+  [-1428.8, -2621.2, 1], // ext:lw-block28-3
+  [-1413, -2016, 1], // ext:lw-block9-1
+  [-1409.2, -1963.8, 1], // ext:lw-block9-2
+  [-1404, -2076.4, 1], // ext:lw-block9-1
+  [-1400.3, -2080.3, 1], // ext:lw-block9-1
+  [-1386.2, -1977.3, 1], // ext:lw-block9-2, ext:lw-blocks9signs
+  [-1382, -1967.9, 1], // ext:lw-block9-2, ext:lw-blocks9signs
+  [-1375.2, -1962.6, 1], // ext:lw-block9-2, ext:lw-blocks9signs
+  [-1370.5, -1965.2, 1], // ext:lw-block9-2, ext:lw-blocks9signs
+  [-1369.6, -1968.2, 1], // ext:lw-block9-2, ext:lw-blocks9signs
+  [-1368.3, -1962.7, 1], // ext:lw-block9-2, ext:lw-blocks9signs
+  [-1367.8, -1977.4, 1], // ext:lw-block9-2, ext:lw-blocks9signs
+  [-1367.8, -1968.4, 1], // ext:lw-block9-2, ext:lw-blocks9signs
+  [-1365.7, -1958.4, 1], // ext:lw-block9-2, ext:lw-blocks9signs
+  [-1352.5, -1976.6, 1], // ext:lw-block9-2, ext:lw-blocks9signs
+  [-1351.2, -1965.9, 1], // ext:lw-block9-2, ext:lw-blocks9signs
+  [-1324, -1713.8, 1], // ext:lw-block46-0
+  [-1319.1, -1730.3, 1], // ext:lw-block46-0
+  [-1313.6, -1719.4, 1], // ext:lw-block46-0
+  [-1306.1, -1923.1, 1], // ext:lw-block5-2
+  [-1300.9, -1697.9, 1], // ext:lw-block46-0
+  [-1300.7, -2216, 1], // ext:lw-block14-0
+  [-1295.8, -1708.8, 1], // ext:lw-block46-0
+  [-1294.2, -1901.6, 1], // ext:lw-block5-2
+  [-1292.6, -2215.6, 1], // ext:lw-block14-0
+  [-1290.7, -1905.2, 1], // ext:lw-block5-2
+  [-1289.4, -1918.3, 1], // ext:lw-block5-2
+  [-1278.2, -1703.8, 1], // ext:lw-block46-0
+  [-1232.1, -1915.4, 1], // ext:lw-block5-0
+  [-1227.9, -1919.8, 1], // ext:lw-block5-0
+  [-1154.1, -1616.4, 1], // ext:lw-block44-0
+  [-1150.7, -1607.4, 1], // ext:lw-block44-0
 ];
