@@ -157,7 +157,7 @@ export function houseTrim(a: Pack['a'], size: number, S: Shape, H: HeightGrid, p
         /** So far from the middle of the door toward the beginning (1) or the end (-1) of the wall a porch or roof may reach, its overhang included: not over the corner of the house, and not into a bay. */
         const reach = (o: number, most: number, least = w) => Math.max(least, Math.min(most, ...[o > 0 ? u : L - u, ...frontOf(KF, L, lv, shop, true).bays.filter((q) => (q.u < u) === o > 0).map((q) => Math.abs(q.u - u) - q.w / 2)].map((v) => v - 0.17)));
         // How far out it is to the sidewalk, or to the roadway if there is none.
-        let far = 0; for (let d = 0.5; d < 30 && !far; d += 0.25) { const x = X + nx * d, z = Z + nz * d, k = kind(x, z); if (taken(x - c, z - c)) break; if (k >= 1 && k <= 6 || k === 9 || k === 25 || k === 7) far = d; }
+        let far = 0; for (let d = 0.5; d < 30 && !far; d += 0.25) { const x = X + nx * d, z = Z + nz * d, k = kind(x, z); if ([-0.6, 0, 0.6].some((o) => taken(x - c + ux * o, z - c + uz * o))) break; if (k >= 1 && k <= 6 || k === 9 || k === 25 || k === 7) far = d; }
         /** Is a point d out of the wall and z beside the door on the sidewalk, in the roadway or in another house? */
         const hits = (d: number, z: number) => { const x = X + nx * d - ux * z, q = Z + nz * d - uz * z, k = kind(x, q); return k >= 1 && k <= 6 || taken(x - c, q - c); };
         let room = 0; while (room < 7 && ![-w, 0.15 - w, -0.4, 0, 0.4, w - 0.15, w].some((z) => hits(room + 0.1, z))) room += 0.1; // for the steps, over their whole width

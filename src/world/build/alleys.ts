@@ -218,7 +218,7 @@ export function hangWires(a: Pack['a'], size: number, S: Shape, H: HeightGrid, L
     // The pole that is nearest to one of its walls, and where on that wall.
     let best = 30, who = -1, wx = 0, wz = 0;
     for (let i = 0; i < P.n; i++) {
-      if (!up[i] || busy[i] > 5 || P.f[i] & HAS.ALONE || Math.min(P.x[i], P.z[i]) < -8 || Math.max(P.x[i], P.z[i]) > size + 8 /* a wire far into the next block would keep this one in the picture */ || P.x[i] < R.box[0] - best || P.x[i] > R.box[2] + best || P.z[i] < R.box[1] - best || P.z[i] > R.box[3] + best) continue;
+      if (!up[i] || busy[i] > 5 || P.f[i] & HAS.ALONE || Math.min(P.x[i], P.z[i]) < -1.5 || Math.max(P.x[i], P.z[i]) > size + 1.5 /* nobody here knows the houses of the next block */ || P.x[i] < R.box[0] - best || P.x[i] > R.box[2] + best || P.z[i] < R.box[1] - best || P.z[i] > R.box[3] + best) continue;
       for (let e = 0, r = R.r; e < r.length; e += 2) {
         const f = (e + 2) % r.length, dx = r[f] - r[e], dz = r[f + 1] - r[e + 1], l = Math.hypot(dx, dz); if (l < 1.2) continue;
         const t = Math.max(0.35 / l, Math.min(1 - 0.35 / l, ((P.x[i] - r[e]) * dx + (P.z[i] - r[e + 1]) * dz) / l / l)), x = r[e] + dx * t, z = r[e + 1] + dz * t, d = Math.hypot(x - P.x[i], z - P.z[i]);
