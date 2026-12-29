@@ -79,7 +79,7 @@ export const southportFlats: Page[] = [
   { at: [-3011.5, -2187.2], what: '2312-2316 W Belmont, 2015: eight flats, masonry (records, permit)', ...NOW, floors: 4, base: 0.6, high: 11.8, wall: 0x5f5650, win: 'french', trim: 'grey', type: 'balconies' },
   { at: [-1148.3, -3667.2], what: '3911-3917 N Southport, 1926: 14 flats, brick (records)', ...TWENTY, kind: 'brick', wall: 0x8d5a45, win: 'triple', top: 'step' },
   { at: [-1263.8, -3637.4], what: '1424 W Byron, 1996: four flats under a gable (records)', ...LATE, floors: 3, base: 0.6, wall: 0x9b6f4f, win: 'pair', top: 'gable', bay: 'square' },
-  { at: [-3084.1, -2190.9], what: '2340 W Belmont: a store of one floor on its own lot, a meat market since 2021, large letters on two sides (permits, licences)', ...STORE, wall: 0xa7937a, side: 0xa7937a, sells: 'grocer' },
+  { at: [-3084.1, -2190.9], what: '2340 W Belmont: a store of one floor on its own lot, a meat market since 2021, large letters on two sides (permits, licences)', ...STORE, floors: undefined, wall: 0xa7937a, side: 0xa7937a, sells: 'grocer' },
   { at: [-941.5, -2735.9], what: '3433-3443 N Lakewood, 1912: 16 flats, thousands of its bricks replaced in 2019 (records, permits)', ...TEENS, wall: 0x82513f, win: 'pair', bay: 'slant', metal: 'black' },
   { at: [-2986.8, -2942.9], what: '3546-3548 N Oakley and 2303 W Addison, 1923: 12 flats (records)', ...TWENTY, kind: 'brick', round: true, wall: 0xa58757, win: 'triple' },
   { at: [-1136.5, -3228.3], what: '3701 N Southport, 1913: flats over shops at the corner of Waveland, steel beams over the shop windows (records, permits)', ...TEENS, kind: 'store', round: true, base: 0.15, wall: 0x7b4b3c, win: 'pair', bay: 'slant', shop: true, sells: 'nails' },
