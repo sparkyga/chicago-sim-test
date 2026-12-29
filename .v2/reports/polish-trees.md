@@ -10,7 +10,7 @@ In the worker, not in the tiles: `src/world/build/trunks.ts`. There is no `pipel
 - When walks, fences or houses change, the trunks follow without another run.
 - Everybody asks the same list already: collisions, pits, gardens, ground, shadows and squirrels all read what `buildTrees` returns. What kind of tree it is still follows from its place on the map, so near and far trees agree.
 
-Only what is built by hand and solid, houses that reach over from the next block, and curbs behind the edge of a block are unknown to the worker. That is a list (1,234 places), `src/world/trunks.json`, written by `node tests/tools/trunks.mjs --list`.
+Only what is built by hand and solid, houses that reach over from the next block, and curbs behind the edge of a block are unknown to the worker. That is a list (1,265 places), `src/world/trunks.json`, written by `node tests/tools/trunks.mjs --list`.
 
 ## What the rule does
 
@@ -31,26 +31,26 @@ Fences end at trunks by the rule of the job "fences", which reads the same list.
 
 | | before | after |
 |---|---|---|
-| trunks with a fault | 20,705 | 660 |
-| in the middle of the walk | 6,938 | 79 |
-| walk shut (less than 1.5 m) | 4,965 | 241 |
+| trunks with a fault | 20,705 | 643 |
+| in the middle of the walk | 6,938 | 73 |
+| walk shut (less than 1.5 m) | 4,965 | 237 |
 | on other paving in the way | 2,360 | 38 |
 | in a fence | 2,355 | 139 |
 | before a door or a garage | 1,092 | 0 |
 | in steps, a porch or a car | 1,033 | 3 |
 | in an alley, drive or lot | 742 | 3 |
 | on a path | 594 | 11 |
-| in a house | 576 | 21 |
+| in a house | 576 | 16 |
 | on odd ground (court, pool, tracks) | 499 | 2 |
-| in something built by hand | 179 | 8 |
+| in something built by hand | 179 | 10 |
 | in the street | 177 | 0 |
 | in a lamp, hydrant, sign, pole | 101 | 19 |
-| nearer to a front than to the curb, on paving | 864 on a fifth of the map | 122 on all of it |
-| crown more than 0.5 m into a house | 67,610 | 16,431 |
-| more than 1.5 m | 46,401 | 3,885 |
-| more than 2.5 m | 24,063 | 952 |
+| nearer to a front than to the curb, on paving | 864 on a fifth of the map | 114 on all of it |
+| crown more than 0.5 m into a house | 67,610 | 16,386 |
+| more than 1.5 m | 46,401 | 3,853 |
+| more than 2.5 m | 24,063 | 936 |
 
-130,825 trees became 119,487. About 8,500 of the 11,300 that are gone are taken out by the rule of the job "backs", because they stood in a back porch (estimated from a fifth of the map); about 2,800 found no place by the rule here.
+130,825 trees became 119,472. About 8,500 of the 11,300 that are gone are taken out by the rule of the job "backs", because they stood in a back porch (estimated from a fifth of the map); about 2,800 found no place by the rule here.
 
 ## Slots
 
@@ -58,11 +58,11 @@ Fences end at trunks by the rule of the job "fences", which reads the same list.
 
 ## Cost
 
-Triangles on the ten streets: 1,293 thousand on average, 1,294 before, and the same number of draw calls. A block takes 5 % longer to build in the worker (119 blocks in 7.25 s, before 6.90 s).
+Triangles on the ten streets: 1,293 thousand on average after the first hand-in, 1,294 before, the same number of draw calls. After the second hand-in eight of the ten were measured against the common branch: 1,323 thousand on average, there 1,323. A block takes 5 % longer to build in the worker after the first hand-in and 5 % more after the second (119 blocks in 9.48 s, the common branch 9.01 s).
 
 ## Suites
 
-Green on the merged state: `green` 13/13, `hawk` 53/53, `yards` 7/7, `fronts` 9/9, `data` 17/17. Green before the last merge: `zoo-walls`, `bigpark`, `animals`, `dogs`, `curbs`, `free`, `freed`, `stoops`, `aprons`, `alleys`, `street`, `landings`, `bloomingdale`, `passersby`, `walk`, `route`, `finder`.
+Green on the last merged state: `green` 13/13, `free` 12/12, `fronts` 9/9, browser `green` 14/14. On the state just before it: `yards` 7/7, `hawk` 53/53. After the first hand-in: browser `exteriors` 23/23. Green earlier in the round and not played again: `zoo-walls`, `bigpark`, `animals`, `dogs`, `curbs`, `freed`, `stoops`, `aprons`, `alleys`, `street`, `landings`, `bloomingdale`, `passersby`, `walk`, `route`, `finder`, `data`.
 
 - `hawk` was red once with two other suites and a merge beside it (a car or a walker in a closed street) and green when played again.
 - `green` compares near and far trees by the place on the map (`chunk.homes`) now, because many have stepped aside. The tolerance is the same.
