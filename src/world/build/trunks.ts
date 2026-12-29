@@ -90,7 +90,7 @@ export class Stands {
     for (let k = 0; k < M.length; k += 6) { const dx = x - M[k], dz = z - M[k + 1], d = dx * M[k + 2] + dz * M[k + 3]; if (d > 0 && d < M[k + 5] + 0.3 && Math.abs(dx * M[k + 3] - dz * M[k + 2]) < M[k + 4] + r) return true; }
     return false;
   }
-  private hits(m: Map<number, number[]>, x: number, z: number, r: number) { const R = r + 0.8; for (let j = Math.floor((z - R) / 4); j <= Math.floor((z + R) / 4); j++) for (let i = Math.floor((x - R) / 4); i <= Math.floor((x + R) / 4); i++) { const c = m.get(j * 128 + i); if (c) for (let k = 0; k < c.length; k += 3) if ((c[k] - x) ** 2 + (c[k + 1] - z) ** 2 < (r + c[k + 2]) ** 2) return true; } return false; }
+  private hits(m: Map<number, number[]>, x: number, z: number, r: number) { const R = r + 0.6; for (let j = Math.floor((z - R) / 4); j <= Math.floor((z + R) / 4); j++) for (let i = Math.floor((x - R) / 4); i <= Math.floor((x + R) / 4); i++) { const c = m.get(j * 128 + i); if (c) for (let k = 0; k < c.length; k += 3) if ((c[k] - x) ** 2 + (c[k + 1] - z) ** 2 < (r + c[k + 2]) ** 2) return true; } return false; }
   private car(x: number, z: number, r: number) { const B = this.cars; for (let i = 0; i < B.length; i += 5) { const dx = x - B[i], dz = z - B[i + 1]; if (Math.abs(dx) + Math.abs(dz) > 6) continue; const c = Math.cos(B[i + 2]), s = Math.sin(B[i + 2]); if (Math.abs(dx * c - dz * s) < CARS[B[i + 4]][0] / 2 + r && Math.abs(dx * s + dz * c) < CARS[B[i + 4]][1] + r) return true; } return false; }
   /** Can somebody walk by, `from` to `to` metres off in one direction? */
   private room(x: number, z: number, ux: number, uz: number, from: number, to: number) {
@@ -121,9 +121,14 @@ export class Stands {
     const add = (X: number, Z: number, more = 0) => { const d = Math.hypot(X - x, Z - z); if (d < far && X > 0.05 && Z > 0.05 && X < this.size - 0.05 && Z < this.size - 0.05) all.push([d + more, X, Z]); };
     if (c.d < 7) for (const s of [0, 0.4, -0.4, 0.8, -0.8, 1.3, -1.3, 1.9, -1.9, 2.6, -2.6, 3.4, -3.4, 4.2, -4.2]) for (const d of [r + 0.45, 0.95, 1.3, 1.7]) add(x + c.nx * (c.d - d) - c.nz * s, z + c.nz * (c.d - d) + c.nx * s);
     // Away from the street only if there is nothing at the curb: behind the walk begins somebody's garden.
-    for (let d = 0.3; d < far; d += 0.3) for (let q = 0; q < 16; q++) { const u = Math.cos(q * 0.3927), v = Math.sin(q * 0.3927); add(x + u * d, z + v * d, walk && c.d < 7 && u * c.nx + v * c.nz < 0 ? 1.2 : 0); }
+    for (let d = 0.3; d < far; d += 0.3) for (let q = 0; q < 16; q++) { const u = Math.cos(q * 0.3927), v = Math.sin(q * 0.3927); add(x + u * d, z + v * d, walk && c.d < 7 && u * c.nx + v * c.nz < 0 ? 2.5 : 0); }
     all.sort((p, q) => p[0] - q[0]);
-    for (const [, X, Z] of all) if (this.good(X, Z, r, false) && !this.shut(X, Z) && !this.hits(this.taken, X, Z, 2)) return [X, Z];
-    return null;
+    let tight: [number, number] | null = null; // rather a step farther than close beside a hydrant or a wall
+    for (const [, X, Z] of all) {
+      if (tight && this.close(X, Z, r) || !this.good(X, Z, r, false) || this.shut(X, Z) || this.hits(this.taken, X, Z, 2)) continue;
+      if (!tight && this.close(X, Z, r)) tight = [X, Z]; else return [X, Z];
+    }
+    return tight;
   }
+  private close(x: number, z: number, r: number) { if (this.hits(this.things, x, z, r + 0.8)) return true; for (let q = 0; q < 8; q++) if (this.at(x + (r + 0.8) * Math.cos(q * 0.7854), z + (r + 0.8) * Math.sin(q * 0.7854)) === C.BUILDING) return true; return false; }
 }

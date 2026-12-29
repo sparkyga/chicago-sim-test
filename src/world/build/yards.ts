@@ -73,11 +73,13 @@ export function bloomy(x: number, z: number, kind: number) {
 export function buildYards(p: Pack, plan: Uint8Array | null, size: number, L: Laid, trees: Instances, posts: Posts, steps: number[], exits: number[], clear: Clearing[], greens: Greens | null, mapped: Fence[], made: (x: number, z: number) => boolean, x0: number, z0: number): YardGeo {
   const a = p.a, S = new Plot((x, z) => L.y(x, z), x0, z0), segs: number[] = [], walks: Clear[] = [], beds: number[] = [], none = { geo: null, segs, walks, beds, sown: [] };
   if (!plan) return none;
-  const cls = plan, mid = size / 2, { bp0, pr0, rv0, vxy, vf, bstyle, bseed, bflag } = a;
+  const had = posts.slice(), cls = plan, mid = size / 2, { bp0, pr0, rv0, vxy, vf, bstyle, bseed, bflag } = a;
   const at = (x: number, z: number) => (x < 0 || z < 0 || x >= size || z >= size ? -1 : cls[((z * 2) | 0) * 512 + ((x * 2) | 0)]);
   const shut = insideAny(clear.map((c) => c.ring), size), planted = (x: number, z: number) => !!greens && greens.gardens.some((g) => x > g.box[0] && x < g.box[1] && z > g.box[2] && z < g.box[3] && inRing(g.ring, x, z));
+  /** The trees in a box, by their numbers. */
+  const stems = (u0: number, v0: number, u1: number, v1: number) => { const out: number[] = []; for (let j = Math.floor(v0 / 4); j <= Math.floor(v1 / 4); j++) for (let i = Math.floor(u0 / 4); i <= Math.floor(u1 / 4); i++) for (const n of numbers.get(j * 64 + i) ?? []) out.push(n); return out; }, numbers = new Map<number, number[]>();
   const trunks = new Map<number, number[]>();
-  for (let i = 0; i < trees.n; i++) { const x = trees.m[i * 16 + 12], z = trees.m[i * 16 + 14], k = Math.floor(z / 4) * 64 + Math.floor(x / 4), c = trunks.get(k); if (c) c.push(x, z); else trunks.set(k, [x, z]); }
+  for (let i = 0; i < trees.n; i++) { const x = trees.m[i * 16 + 12], z = trees.m[i * 16 + 14], k = Math.floor(z / 4) * 64 + Math.floor(x / 4), c = trunks.get(k); if (c) c.push(x, z); else trunks.set(k, [x, z]); const e = numbers.get(k); if (e) e.push(i); else numbers.set(k, [i]); }
   const trunk = (x: number, z: number, r: number) => { for (let j = Math.floor((z - r) / 4); j <= Math.floor((z + r) / 4); j++) for (let i = Math.floor((x - r) / 4); i <= Math.floor((x + r) / 4); i++) { const c = trunks.get(j * 64 + i); if (c) for (let k = 0; k < c.length; k += 2) if ((c[k] - x) ** 2 + (c[k + 1] - z) ** 2 < r * r) return true; } return false; };
 
   /** Every flight of steps: where the door is, which way it looks, how far the steps reach, how high its landing is. Then the doors that lie level with the ground. */
@@ -407,9 +409,22 @@ export function buildYards(p: Pack, plan: Uint8Array | null, size: number, L: La
 
   /** Puts up the fences, but nobody gets locked in: people a metre wide spread from every street, walk and alley over the block, and where they come to a
    *  fence with a yard behind it that nobody has reached, a gate stands open in it. If there is no room for a gate, that fence is left out, unless one can jump it. */
+  /** A fence ends at a trunk and goes on behind it. */
+  function round() {
+    const kept: typeof up = [];
+    for (const f of up) {
+      const { A, B } = f, l = Math.hypot(B[0] - A[0], B[1] - A[1]), u = (B[0] - A[0]) / l, v = (B[1] - A[1]) / l, gaps: number[][] = [];
+      for (const i of stems(Math.min(A[0], B[0]) - 0.5, Math.min(A[1], B[1]) - 0.5, Math.max(A[0], B[0]) + 0.5, Math.max(A[1], B[1]) + 0.5)) {
+        const dx = trees.m[i * 16 + 12] - A[0], dz = trees.m[i * 16 + 14] - A[1], h = trees.m[i * 16 + 5], r = (trees.state?.[i] ?? 0) > 1 ? 0.3 : Math.min(0.42, 0.1 + h * 0.018), t = dx * u + dz * v; if (h > 0 && t > -r && t < l + r && Math.abs(dz * u - dx * v) < r + 0.05) gaps.push([t - r - 0.07, t + r + 0.07]);
+      }
+      if (!gaps.length) { kept.push(f); continue; }
+      let a = 0; for (const [p, q] of [...gaps.sort((p, q) => p[0] - q[0]), [l, l]]) { if (p - a > 0.4) kept.push({ ...f, leaf: a ? undefined : f.leaf, A: [A[0] + u * a, A[1] + v * a], B: [A[0] + u * p, A[1] + v * p] }); a = Math.max(a, q); }
+    }
+    up.length = 0; up.push(...kept);
+  }
   function raise() {
     if (!up.length) return;
-    single();
+    single(); round();
     const N = 512, { fence, todo, state, wall } = SCRATCH; fence.fill(-1); state.fill(0); wall.set(cls);
     const lines = up.map(({ A, B, h }, f) => { const n = h < 0.56 ? -1 : Math.ceil(Math.hypot(A[0] - B[0], A[1] - B[1]) * 5), out: number[] = []; for (let k = 0; k <= n; k++) { const i = Math.floor((A[0] + ((B[0] - A[0]) * k) / n) * 2), j = Math.floor((A[1] + ((B[1] - A[1]) * k) / n) * 2), o = j * N + i; if (i > 2 && j > 2 && i < N - 3 && j < N - 3 && out[out.length - 1] !== o) { out.push(o); fence[o] = f; } } return out; });
     /** Room for a person on the four cells from o on, half a metre each: 0 none, 1 room, 2 room that somebody has reached. */
@@ -524,15 +539,17 @@ export function buildYards(p: Pack, plan: Uint8Array | null, size: number, L: La
       if (k < 0 || shut(x, z) || h < 3 && !empty) continue;
       // Which way the street is, and how far.
       const road = Math.min(3, trees.curb?.[i * 3] ?? 3), turn = road < 3 ? Math.atan2(-trees.curb![i * 3 + 2], trees.curb![i * 3 + 1]) : 0, paved = k === C.SIDEWALK || k === C.PLAZA || k === C.PAVED;
-      const long = paved ? 0.75 + r * 0.6 : 0.70 + r, front = Math.min(road < 3 ? 0.62 + r * 0.6 : long, road - 0.18), fits = front > r + 0.08;
+      let long = paved ? 0.75 + r * 0.6 : 0.70 + r; const front = Math.min(road < 3 ? 0.62 + r * 0.6 : long, road - 0.18), fits = front > r + 0.08;
       S.at(x, z, turn);
+      const full = long; for (let q = 0; q < had.length; q += 5) { const dx = had[q] - x, dz = had[q + 1] - z; if (Math.abs(dx) + Math.abs(dz) > 2.6 || Math.hypot(dx, dz) < 0.05) continue; const c = Math.cos(turn), e = Math.sin(turn), u = dx * c - dz * e, v = Math.abs(dx * e + dz * c); if (u > -1 && u < 1) long = Math.min(long, v - had[q + 2] - 0.12); } // short of a hydrant or a lamp
+      if (long < r + 0.1) continue;
       const on_ = (u: number, v: number) => at(...S.world(u, v)), clear_ = (d: number) => [-0.8, 0, 0.8].every((v) => { const c = on_(-d, v * long); return c === k || c > 0 && !paved && SOFT.has(c); });
       let back = road < 3 ? r + 0.42 : long; while (!paved && back > r + 0.12 && !clear_(back + 0.05)) back -= 0.08; // on a strip no farther than to the walk
       const pass = !paved || road >= 3 || [0.35, 0.8, 1.2, 1.5].every((d) => { const c = on_(-back - d, 0); return WALK.has(c) || SOFT.has(c); }), ends: [number, number][] = [[front, long], [front, -long], [-back, -long], [-back, long]];
-      const low = (h: number) => { if (!pass || back < r + 0.12) return; S.fine = false; S.at(x, z, turn); const q = [...ends, ends[0]].map(([u, v]) => S.world(u, v)); if (q.every(([u, v]) => { const c = at(u, v); return c > 0 && !KERB.has(c) && (paved || SOFT.has(c)) && c !== C.BUILDING && !doorway(u, v, 0) && !trunk(u, v, 0.3); })) S.fence(q, h, K.IRON, IRON, own); };
+      const low = (h: number) => { if (!pass || back < r + 0.12 || long < full) return; S.fine = false; S.at(x, z, turn); const q = [...ends, ends[0]].map(([u, v]) => S.world(u, v)); if (q.every(([u, v], j) => { const c = j === 2 || j === 3 ? at(u, v) : on_(0, j === 1 ? -long : long); return c > 0 && !KERB.has(c) && (paved || SOFT.has(c)) && c !== C.BUILDING && !doorway(u, v, 0) && !trunk(u, v, 0.3); })) S.fence(q, h, K.IRON, IRON, own); };
       const grows = (u: number, v: number) => { const [X, Z] = S.world(u, v), c = at(X, Z); return paved ? Math.abs(v) < long && u < front && u > -back && c === k : SOFT.has(c); };
       if (paved) {
-        if (!fits || ends.some(([u, v]) => { const c = on_(u * 0.9, v * 0.9); return c > 0 && !WALK.has(c) && !SOFT.has(c); })) continue;
+        if (!fits || [[0, long], [0, -long], [-back, long], [-back, -long]].some(([u, v]) => { const c = on_(u * 0.9, v * 0.9); return c > 0 && !WALK.has(c) && !SOFT.has(c); })) continue;
         S.fine = false; S.slab(-back, front, -long, long, 0.025, 0x4a3626, K.GRAVEL);
         if (empty) continue;
         if (own < 0.35 + 0.3 * care) low(0.40);
