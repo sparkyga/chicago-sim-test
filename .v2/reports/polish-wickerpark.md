@@ -15,7 +15,7 @@ KartaView has no 360-degree pictures here, and Wikimedia few of these streets. S
 ## Not checked yet
 
 - Pictures were looked at for the 100 large ones and most hand-made fronts. Not seen in a picture: the 125 permit pages, the 25 shop pages, 1940 W North, 2351 W North after its new page.
-- `book` was 7 of 8 at its last full run; the two pages it named were corrected after that. `houses` and `fronts` were started and stopped by the pause: no result. `free`, `papers`, cost on the ten streets, winter dusk and snow, summer: not run.
+- `book` 8 of 8 and `fronts` 9 of 9 on the last state of the code. `houses` was stopped by the pause: no result. `free`, `papers`, cost on the ten streets, winter dusk and snow, summer: not run.
 - `hung.ts` was not made again, `houses.bin` neither (new pages: it wants to be).
 
 ## Faults still open
@@ -62,7 +62,7 @@ All 1,456 views from the opposite sidewalk were looked at except 1428 to 1447.
 
 ## Next
 
-1. Merge, then `book`, `houses`, `fronts`, `free`, `papers`; `hung.ts` if `houses` asks for it.
+1. Merge, then `houses`, `free`, `papers`, and `book` and `fronts` again; `hung.ts` if `houses` asks for it.
 2. One sheet of the permit pages on Western, North and Ashland, mend what looks wrong.
 3. The table above, Milwaukee first.
 4. Walk along the sidewalks (`WALKS=1`), cost on the ten streets, one sheet before and after for this report.
