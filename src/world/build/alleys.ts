@@ -209,8 +209,8 @@ export function hangWires(a: Pack['a'], size: number, S: Shape, H: HeightGrid, L
     });
   }
   S.idx = L.main; if (!a.bstyle) return; S.idx = L.near;
-  const { bstyle, bflag, bp0, pr0, rv0, vxy, pz1, bgmed, bseed } = a, c = size / 2, busy = new Uint8Array(P.n), cls = a.cls as Uint8Array | undefined, rings: { r: Float64Array; box: number[]; top: number }[] = [];
-  const ring = (b: number) => (rings[b] ??= (() => { const s = rv0[pr0[bp0[b]]], e = rv0[pr0[bp0[b]] + 1], r = Float64Array.from({ length: (e - s) * 2 }, (_, i) => c + vxy[s * 2 + i] * 0.01); let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9; for (let i = 0; i < r.length; i += 2) { x0 = Math.min(x0, r[i]); x1 = Math.max(x1, r[i]); z0 = Math.min(z0, r[i + 1]); z1 = Math.max(z1, r[i + 1]); } return { r, box: [x0, z0, x1, z1], top: pz1[bp0[b]] * 0.01 }; })());
+  const { bstyle, bflag, bp0, pr0, rv0, vxy, pz1, bgmed, bseed } = a, c = size / 2, busy = new Uint8Array(P.n), cls = a.cls as Uint8Array | undefined, rings: { r: Float64Array; box: number[]; top: number; peak: number }[] = [];
+  const ring = (b: number) => (rings[b] ??= (() => { const s = rv0[pr0[bp0[b]]], e = rv0[pr0[bp0[b]] + 1], r = Float64Array.from({ length: (e - s) * 2 }, (_, i) => c + vxy[s * 2 + i] * 0.01); let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9; for (let i = 0; i < r.length; i += 2) { x0 = Math.min(x0, r[i]); x1 = Math.max(x1, r[i]); z0 = Math.min(z0, r[i + 1]); z1 = Math.max(z1, r[i + 1]); } let peak = 0; for (let q = bp0[b]; q < bp0[b + 1]; q++) peak = Math.max(peak, pz1[q] * 0.01); return { r, box: [x0, z0, x1, z1], top: pz1[bp0[b]] * 0.01, peak }; })());
   const within = (r: Float64Array, x: number, z: number) => { let o = false; for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) if (r[i + 1] > z !== r[j + 1] > z && x < ((r[j] - r[i]) * (z - r[i + 1])) / (r[j + 1] - r[i + 1]) + r[i]) o = !o; return o; };
   for (let b = 0; b < bstyle.length; b++) {
     if (!FED.has(bstyle[b]) || bflag[b] & 4) continue;
@@ -230,7 +230,7 @@ export function hangWires(a: Pack['a'], size: number, S: Shape, H: HeightGrid, L
     // Not through the house of somebody else, not over a street, and no lower over an alley than a truck needs.
     let free = true;
     for (let t = 1; t <= 16 && free; t++) { const p = along(w, t / 16), k = p[0] < 0 || p[2] < 0 || p[0] >= size || p[2] >= size ? 0 : cls ? cls[Math.floor(p[2] * 2) * 512 + Math.floor(p[0] * 2)] : 0; if (k === C.STREET || k === C.ALLEY && p[1] - H.at(p[0], p[2]) < 4.3) free = false; }
-    for (let k = 0; k < bstyle.length && free; k++) { if (k === b || bflag[k] & 4 && !pz1[bp0[k]]) continue; const Q = ring(k); if (Q.top < Math.min(w.b[1], w.a[1]) - 0.6 || Math.max(w.a[0], w.b[0]) < Q.box[0] || Math.min(w.a[0], w.b[0]) > Q.box[2] || Math.max(w.a[2], w.b[2]) < Q.box[1] || Math.min(w.a[2], w.b[2]) > Q.box[3]) continue; for (let t = 1; t < 16 && free; t++) { const p = along(w, t / 16); if (p[1] < Q.top + 0.2 && within(Q.r, p[0], p[2])) free = false; } }
+    for (let k = 0; k < bstyle.length && free; k++) { if (k === b || bflag[k] & 4 && !pz1[bp0[k]]) continue; const Q = ring(k); if (Q.peak < Math.min(w.b[1], w.a[1]) - 0.6 || Math.max(w.a[0], w.b[0]) < Q.box[0] || Math.min(w.a[0], w.b[0]) > Q.box[2] || Math.max(w.a[2], w.b[2]) < Q.box[1] || Math.min(w.a[2], w.b[2]) > Q.box[3]) continue; for (let n = Math.max(16, Math.ceil(best * 2)), t = 1; t < n && free; t++) { const p = along(w, t / n); if (p[1] < Q.peak + 0.2 && within(Q.r, p[0], p[2])) free = false; } }
     if (!free) continue;
     busy[who]++; draw(S, w, best > 14 ? 3 : 2);
   }
