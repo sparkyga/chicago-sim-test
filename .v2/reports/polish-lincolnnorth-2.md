@@ -29,7 +29,7 @@ Triangles on six streets of this part: 1,267 k before, 1,268 k after, draw calls
 
 ## Weak
 
-- `houses` misses the spots of hand-made things that `hung.ts` does not know yet; its next making adds them.
+- `houses` 3/4: `hung.ts` lacks spots of hand-made things, one of them from here (619.5,-524.9); its next making adds them. The other three checks pass.
 - Made-up names are still there between the real ones where no licence is on record, and still repeat (a restaurant, a hairdresser).
 - The names on Clark follow the order of the house numbers; which window is whose is not known.
 - Houses that the survey has in two heights have a cornice in two pieces (2467 N Clybourn, 2420 N Geneva).
