@@ -31,6 +31,7 @@ for (const [i, j] of mine) {
       if (at === C.SIDEWALK && way) { const f = room(WALK, u, v), b = room(WALK, -u, -v); free = Math.max(f, b) - r; if (free < 1.5) why.push('walk shut'); else if (road > 1.55) why.push('middle of the walk'); }
       else if (PATHS.has(at)) why.push('path'); else { const w = ROSE.map(([a, b]) => room(WALK, a, b)); free = Math.max(...w) - r; if (way && road < 4.5 && road > 1.55 || free < 1.5) why.push('paved ground'); }
     }
+    if (WALK.has(at) && way && road < 7) { let wall = 9; for (const [u, v] of ROSE) for (let d = 0.2; d < Math.min(wall, road); d += 0.2) if (K.blocked(X + u * d, Z + v * d, y + 0.8, y + 1.6)) wall = d; if (wall < road - 0.2) why.push('at a front'); }
     for (const p of K.near(X, Z, r, [])) {
       if (p.z0 > y + 2.2 || topAt(p, X, Z) < y + 0.25) continue;
       let d = inPrism(p, X, Z) ? -1 : 1e9; if (d > 0) for (const g of p.rings) for (let a = 0, b = g.length - 2; a < g.length; b = a, a += 2) { const ex = g[a] - g[b], ez = g[a + 1] - g[b + 1], t = Math.max(0, Math.min(1, ((X - g[b]) * ex + (Z - g[b + 1]) * ez) / (ex * ex + ez * ez || 1))); d = Math.min(d, Math.hypot(X - g[b] - ex * t, Z - g[b + 1] - ez * t)); }
