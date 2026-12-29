@@ -1,0 +1,17 @@
+import { M } from '../../game/art';
+import type { Game } from '../../game/game';
+import { settle, type Block } from './lakeviewwest-flats';
+
+/** Blocks of flats, town houses and stores of the Near North Side that stood there by rule alone, drawn whole with the kit of Lake View West: see `Block` for the letters. Outline and height are from the survey, year, use and floors from the
+ *  permits, licences and records of the city and the county. Unless an entry names a picture, nobody has seen its front: it is what a building of its year and size has here. Their pages are in world/book/rest.ts. */
+const BLOCKS: Block[] = [
+  // 1570 N Kingsbury, 1997: two large stores under one roof, outdoor clothes and artists' supplies; licences of December 2026. Records, outline; the front is guessed
+  { r: [[-349.4, 1127.7], [-328.6, 1161.6], [-280.1, 1131.9], [-300.7, 1097.4]], e: 'fffa', o: [-307, 1125, 20.0], h: 9.3, n: 1, g: 5.6, wall: 0xa3694e, stone: 0xddd5c4, up: '1', low: 'mEmmGGmmEm', low2: 'mGmGm', top: 'cope', base: 0.7, acc: 0xcfc6b4, side: 0xa3806a, big: true, signs: [['BACKCOUNTRY', '#ffffff', '#33424a'], ['BLICK ART MATERIALS', '#ffffff', '#23262a']] },
+  // 1433 N Dayton, a works of 1917: a school for small children and a day house for dogs; licences of December 2026. Records, outline; the front is guessed
+  { r: [[59.2, 1402.8], [60.1, 1456.2], [98.7, 1455.8], [97.8, 1402.2]], e: 'fpaf', o: [79, 1437, 19.3], h: 9.6, n: 2, g: 4.8, wall: 0x99553f, stone: 0xcfc3a8, frame: 0x34423c, up: '*|l', low: 'l|ss|l|d|l|sD|l|g', low2: '|l|ld|l|l|', top: 'step', belt: [1], base: 0.6, side: 0x9c7a62, acc: 0x3f4a50, signs: [['BRITISH SCHOOL', '#ffffff', '#23365f'], ['', '#fff', '#444'], ['HILL FAMILY PET CARE', '#ffffff', '#3f6a4a']], goods: ['blinds'] },
+  // 1531 N Kingsbury, 1955: a night club behind a closed front; licence of December 2026. Records, outline; the front is guessed
+  { r: [[-197.9, 1217.9], [-193.7, 1224.9], [-197.5, 1227.2], [-194.2, 1232.7], [-190.1, 1230.3], [-186.8, 1235.9], [-154.5, 1216.5], [-165.0, 1198.6]], e: 'fpfpfnap', o: [-183, 1221, 10.5], h: 7.5, n: 1, g: 5.2, wall: 0x4d4a4e, stone: 0x8f8a82, up: '1', low: 'E', low2: 'm', top: 'cope', base: 0.6, acc: 0x2b2733, side: 0x8f8375, code: M.CONCRETE, signs: [["RICK'S", '#f0d9a0', '#4a1f3a']] },
+  // 853 W Blackhawk, 2023: ten floors with 126 flats; permits of 2021 and 2022, the survey of 2017 measured what stood there before. Records, outline; the front is guessed
+  { r: [[-34.3, 1316.4], [-35.5, 1317.2], [-28.3, 1340.8], [-27.2, 1340.9], [-26.9, 1347.5], [-14.2, 1348.4], [-0.2, 1348.1], [-0.4, 1339.5], [-4.3, 1339.6], [-4.4, 1337.9], [-0.4, 1337.8], [-0.7, 1327.7], [-4.6, 1327.8], [-4.8, 1325.7], [-0.7, 1325.6], [-0.9, 1315.7], [-4.9, 1315.7], [-5.0, 1313.5], [-1.0, 1313.4], [-1.2, 1303.6], [-5.2, 1303.7], [-5.4, 1301.6], [-1.3, 1301.5], [-1.5, 1291.4], [-5.4, 1291.5], [-5.5, 1289.5], [-1.5, 1289.3], [-1.7, 1282.0], [-12.7, 1282.3], [-12.8, 1286.0], [-15.2, 1286.1], [-15.4, 1282.4], [-24.6, 1282.7], [-24.5, 1286.6], [-27.2, 1286.6], [-27.5, 1282.8], [-37.5, 1283.0], [-37.4, 1296.9], [-34.2, 1297.9], [-33.0, 1302.3], [-27.9, 1303.6], [-26.2, 1307.0], [-25.9, 1314.0], [-27.8, 1316.6]], e: 'pfpfaafpppfpppfpppfpppffppffpfpfpfpffpfppfpf', o: [-18, 1327, 13.5], h: 33.5, n: 10, g: 4.6, wall: 0x5a5d61, stone: 0xb9b6ae, frame: 0x1b1d20, up: '*2#b', low: '*GGdG', up2: '*2#b', low2: '*GG', top: 'cope', belt: [1], acc: 0xb08a63, side: 0x8d8f91, roof: 'green' },
+];
+export const nearnorthRest = (g: Game) => settle(g, BLOCKS, 'lw-blocknear');
