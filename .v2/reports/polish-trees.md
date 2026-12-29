@@ -54,7 +54,9 @@ Fences end at trunks by the rule of the job "fences", which reads the same list.
 
 ## Slots
 
-`free` was red once: somebody was caught between two houses at (-1472.5,-1363.7). No trunk is near. The same spot caught 7 of 10 on 1553d380, before the trunks moved, and none of 12 afterwards; the suite picks its gaps by chance. `node tests/tools/trunks.mjs --slots` now drops somebody into every narrow gap beside a trunk on the whole map: 10,197 gaps, four trunks kept somebody in, all four where the survey has them. They are on the list.
+`free` was red once: somebody was caught between two houses at (-1472.5,-1363.7). No trunk is near. The same spot caught 7 of 10 on 1553d380, before the trunks moved, and none of 12 afterwards; the suite picks its gaps by chance. `node tests/tools/trunks.mjs --slots` now drops somebody into every narrow gap beside a trunk on the whole map: 10,197 gaps, four trunks kept somebody in, all four where the survey has them. They are on the list, and a second run finds none.
+
+Three seeds of `free` that were red on the common branch, played on 1d1fc13a: 912855 (the boat at 1592.6,-100.9) and 869792 (the slot at -1472,-1363) are 12/12. 380207 stays red at (1799.8,1650.5) and is not from trees: no trunk, post or fence is there, but a gap between two houses of the map and a box built by hand (x 1792.4 to 1800.8, z 1650.5 to 1655.9, most likely `hoods/goldcoast-places.ts`).
 
 ## Cost
 
