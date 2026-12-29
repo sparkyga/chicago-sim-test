@@ -47,3 +47,6 @@ With the new tiles, before the last merge: data 17/17, free 12/12, visit 12/12, 
 - Steps of 1432 and 1434 N Greenview reach half a metre over the walk (-1269,1328): the rule asks a raster of half metres.
 - Thin dark wedges, about a metre long, lie on the walk where a surveyed wall sinks into the ground: -3163,-955; -1523,220; -1968,-2273; -1995,-3387.
 - The car park at -2972,1420 is brighter at night than what stands around it.
+- A small white hole in the ground at the foot of the house beside the alley, seen from -394,-2848; the paving there is wavy because the lot lies lower than the alley. A hump in the paving before blue doors under the L, -2420,1003.
+- Looked at and no fault: 1648 W Division, -1598,1792 (the hole is only seen from inside the building's outline); green at alley mouths, 453,-2289 and others (moss of the alley rule); -3081,429.
+- Reported by eyes-ne from the finders, not looked at: bike rack before a door 449,-1344; planter before a door 611,-999; mailbox in a walk 191,-620; bench in steps -394,-3972; lamps in awnings -322,-2641, -276,-3824, -100,-1920.
