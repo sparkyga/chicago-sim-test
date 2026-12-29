@@ -1,6 +1,6 @@
 import { inRing } from './collision';
 import { loadPack, type Pack } from './format';
-import { floorIn, type Room } from './build/carve';
+import { floorIn, fronts, type Room } from './build/carve';
 import { HeightGrid, buildGround, docked, type Level } from './build/ground';
 import { pave } from './build/apron';
 import { buildBlocks, buildPlan, type BlockJob, type PlanJob } from './build/beyond';
@@ -255,6 +255,7 @@ self.onmessage = async (e: MessageEvent<Job>) => {
       if (T) plantStreet(a, T, x0, z0, j.size);
       Object.assign(a, { at: j.at }); // where its middle is in the world, for the shops
       if (j.clear?.length) { clear(a, j.clear, j.size); clearDecks(a, j.clear, j.size); sow(a, j.clear, j.size); if (a.cls && a.gi) turf(a, j.clear, j.size, j.rooms); }
+      if (a.hgt) j.rooms = [...(j.rooms ?? []), ...fronts(a, j.size / 65535)];
       if (j.plant?.length) plant(a, j.plant, j.size);
       if (j.cut?.length) cutDown(a, j.cut, j.size);
       if (j.hung?.length) keepFlat(a, j.hung, j.size);
@@ -285,7 +286,7 @@ self.onmessage = async (e: MessageEvent<Job>) => {
       const banks: number[] = [], sk = a.sk, k = j.size / 65535;
       if (sk) for (let o = 0; o < sk.length; o += 6) if (isWater(sk[o + 5])) banks.push(sk[o] * k, sk[o + 1] * k, sk[o + 2] * k, sk[o + 3] * k);
       if (banks.length) keep.banks = new Float32Array(banks);
-      res = { ground, facades, props, trees, cars: buildCars(p, j.size, H), decks, keep, posts: new Float32Array(posts), steps: new Float32Array(steps), doors: new Float32Array(doors), pads: new Float32Array(pads), ms: performance.now() - t0 };
+      res = { rooms: j.rooms, ground, facades, props, trees, cars: buildCars(p, j.size, H), decks, keep, posts: new Float32Array(posts), steps: new Float32Array(steps), doors: new Float32Array(doors), pads: new Float32Array(pads), ms: performance.now() - t0 };
       Object.assign(res, green, { balls: [ground.pos, ground.wpos, facades?.pos, props.pos, green.drift?.pos].map((q) => (q?.length ? ballOf(q) : null)) });
     } else if (j.type === 'model') res = { ...buildModel(p, j.coarse), m: p.m };
     else {

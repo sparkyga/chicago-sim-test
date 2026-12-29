@@ -61,7 +61,7 @@ export interface Surface { y: number; cls: number; water: boolean; loaded: boole
 export interface Floor { y: number; cls: number; kind: 'ground' | 'water' | 'roof' | 'deck'; prism: Prism | null }
 
 interface NearResult {
-  ground: GroundGeo; facades: FacadeGeo | null; props: PropGeo; trees: Instances; cars: { set: Instances; box: Float32Array };
+  rooms?: Room[]; ground: GroundGeo; facades: FacadeGeo | null; props: PropGeo; trees: Instances; cars: { set: Instances; box: Float32Array };
   decks: DeckPack | null; keep: Record<string, Arr>; posts: Float32Array; steps: Float32Array; doors: Float32Array; pads: Float32Array; ms: number;
 }
 interface NearResult extends Grown {}
@@ -624,7 +624,7 @@ export class World {
     const c: Chunk = {
       own: { walls: r.facades?.own ?? null, houses: r.props.houses, items: r.props.items }, i, j, x0, z0, group, solids, has: want, props, layers: { far: r.props.far, near: r.props.near, tiny: r.props.tiny, words: r.props.words, all: r.props.idx.length }, walls, trees: r.trees.m, raw: r.keep, buildings: r.keep.bstyle?.length ?? 0,
       cls: (r.keep.cls as Uint8Array) ?? null, pl: (r.keep.pl as Int16Array) ?? null,
-      doors: r.doors, H: new HeightGrid(r.keep.hgt as Int16Array, 129, 2, this.roomsIn(x0, z0)), level: float.length ? docked(float) : null, decks: r.decks && new DeckGrid(r.decks, x0, z0),
+      doors: r.doors, H: new HeightGrid(r.keep.hgt as Int16Array, 129, 2, r.rooms?.length ? r.rooms : undefined), level: float.length ? docked(float) : null, decks: r.decks && new DeckGrid(r.decks, x0, z0),
     };
     this.halos.add(k, headsOf(c, s));
     this.chunks.set(k, c);

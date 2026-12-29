@@ -1,9 +1,11 @@
 import { M } from '../../game/art';
 import type { Game } from '../../game/game';
+import { PAST, RISE } from '../../world/build/carve';
 import { C, CURB_H } from '../../world/classes';
 import { paving } from './crossings';
 import { group, type Draw, type Kit } from './kit';
 import { type Side, type Under, UNDER_DRIVE } from './viaducts.data';
+import { WALLS } from './viaducts.walls';
 
 /** Streets below Lake Shore Drive. The survey lets the bank slope down across the sidewalk; here the ground is cut upright (`world.carve`) and a wall stands at the cut: under the bridge up to
  *  its slab, before it as a wing that comes down with the bank. The walk goes through level, beams or an arch carry the slab, the parapet above has the bands and teeth of those bridges. */
@@ -27,12 +29,12 @@ function slab(k: Kit, x: number, z: number, y: number): [number, number] | null 
 type Foot = P3[]; interface Top { roof: boolean; top: number }
 /** A wall at the edge of a cut: below a bridge up to its slab, elsewhere as high as the bank behind it, with a coping. At an end where nothing goes `on` it comes down in a straight line, or
  *  higher where the bank needs it. Returns what it found above each point. */
-function wall(k: Kit, F: Foot, e: -1 | 1, color: number, on = [false, false]): Top[] {
+function wall(k: Kit, F: Foot, e: -1 | 1, color: number, on = [false, false], shut = false): Top[] {
   const W = k.g.world, D = k.at(k.x, k.z, 0, 0), n = F.length, N = F.map((_, i) => { const a = F[max(0, i - 1)], b = F[min(n - 1, i + 1)], l = hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(-(b[1] - a[1]) / l) * e, ((b[0] - a[0]) / l) * e]; });
   const q = (i: number, o: number, y: number): P3 => [F[i][0] + N[i][0] * o - k.x, y, F[i][1] + N[i][1] * o - k.z], light = 0xc6bfae;
   const at = F.map(([x, z, y], i): Top => {
-    const to = (b: number): XZ => [x + N[i][0] * b, z + N[i][1] * b], d = slab(k, ...to(0.45), y); if (d) return { roof: true, top: d[0] + 0.03 };
-    let h = 0; for (const b of [0.3, 1, 2, 3]) { const [X, Z] = to(b); k.look(X, Z); if (!slab(k, X, Z, y)) h = max(h, W.surface(X, Z).y); } return { roof: false, top: h };
+    const to = (b: number): XZ => [x + N[i][0] * b, z + N[i][1] * b], d = slab(k, ...to(0.45), y), h = max(...[0.3, 1, 2, 3].map((b) => { const [X, Z] = to(b); k.look(X, Z); return (d || !slab(k, X, Z, y)) ? W.surface(X, Z).y : 0; }));
+    return d && (shut || h > d[0] - 1.3) ? { roof: true, top: d[0] + 0.03 } : { roof: false, top: h }; // where the bank ends well below the slab the wall ends with it
   });
   const first = at.findIndex((t) => t.roof), last = n - 1 - [...at].reverse().findIndex((t) => t.roof), bare = first < 0;
   const wing = (from: number, to: number, down: boolean) => { const m = abs(to - from), high = at[from].top; for (let i = 0, j = from; i <= m; i++, j += Math.sign(to - from)) at[j].top = down ? max(at[j].top + 0.14, mix(high, F[to][2] + 0.35, i / (m || 1))) : at[j].top + 0.14; };
@@ -57,7 +59,7 @@ function wall(k: Kit, F: Foot, e: -1 | 1, color: number, on = [false, false]): T
 }
 /** One side of a street below a bridge: its wall and the walk before it, one even piece as far as its curb. */
 function flank(k: Kit, u: Under, S: Side, e: -1 | 1) {
-  const Q = fine(S.line), at = wall(k, Q.map(([s, o, y]) => [...spot(u, s, o), y]), e, u.wall, [false, S.on === 'end']), a = at.findIndex((t) => t.roof), b = at.length - 1 - [...at].reverse().findIndex((t) => t.roof); if (a < 0) return null;
+  const Q = fine(S.line), at = wall(k, Q.map(([s, o, y]) => [...spot(u, s, o), y]), e, u.wall, [false, S.on === 'end'], true), a = at.findIndex((t) => t.roof), b = at.length - 1 - [...at].reverse().findIndex((t) => t.roof); if (a < 0) return null;
   const P = paving(k, 260), g = (s: number, o: number, y: number): P3 => { const [x, z] = spot(u, s, o); return [x, y + CURB_H + 0.014, z]; }, cls = S.kind === 'trail' ? C.TRAIL : C.SIDEWALK;
   const to = (s: number) => { const w = S.walk; if (typeof w === 'number') return w; const L = S.line; let i = 0; while (i < L.length - 2 && L[i + 1][0] < s) i++; return mix(w[i], w[i + 1], (s - L[i][0]) / (L[i + 1][0] - L[i][0])); };
   for (let i = S.curb ? max(0, a - 1) : 0; i < (S.curb ? min(Q.length - 1, b + 1) : Q.length - 1); i++) {
@@ -168,15 +170,26 @@ function below(u: Under) {
   };
 }
 
+/** Cut the ground along the foot of a wall, `reach` metres before it. With `on` it begins inside another cut, so that nothing is left between the two. */
+function strip(g: Game, e: 1 | -1, F: Foot, reach: number, on = false) {
+  const by = (d: number) => F.map((_, i): XZ => { const a = F[max(0, i - 1)], b = F[min(F.length - 1, i + 1)], l = hypot(b[0] - a[0], b[1] - a[1]); return [F[i][0] - ((b[1] - a[1]) / l) * e * d, F[i][1] + ((b[0] - a[0]) / l) * e * d]; }), [I, O] = [by(0.12), by(-reach)];
+  const back = (p: XZ, q: XZ): XZ => { const l = hypot(p[0] - q[0], p[1] - q[1]); return [p[0] + ((p[0] - q[0]) / l) * 6, p[1] + ((p[1] - q[1]) / l) * 6]; };
+  if (on) g.world.carve([back(I[0], I[1]), ...I], [back(O[0], O[1]), ...O], [F[0], ...F].map((p) => [p[2], p[2] + 0.06])); else {
+    const far = (p: XZ, q: XZ): XZ => { const l = hypot(p[0] - q[0], p[1] - q[1]) || 1; return [p[0] + ((p[0] - q[0]) / l) * PAST, p[1] + ((p[1] - q[1]) / l) * PAST]; }, n = F.length - 1, y = (p: P3, up = 0): XZ => [p[2] + up, p[2] + 0.1 + up]; // climbs at both ends, so that no step lies across the walk
+    g.world.carve([far(I[0], I[1]), ...I, far(I[n], I[n - 1])], [far(O[0], O[1]), ...O, far(O[n], O[n - 1])], [y(F[0], RISE), ...F.map((p) => y(p)), y(F[n], RISE)]);
+  }
+  g.world.clearing([...by(1.2), ...by(-1.2).reverse()], { banks: on, cars: false, furniture: false });
+}
+
 export function viaducts(g: Game) {
+  // Walls that stand close together share a site.
+  const near = new Map<string, typeof WALLS>(); for (const w of WALLS) { strip(g, w[0], w[2], w[1]); const [x, z] = w[2][w[2].length >> 1], k = `${Math.floor(x / 64)}_${Math.floor(z / 64)}`; near.set(k, [...(near.get(k) ?? []), w]); }
+  for (const [k, L] of near) { const [x, z] = L[0][2][L[0][2].length >> 1]; group(g, `bankwalls${k}`, x, z, 'chunk', (kit) => { for (const [e, , F] of L) wall(kit, fine(F), e, 0xa39d90); }); }
   for (const u of UNDER_DRIVE) {
     const { left: L, right: R } = u, P = (S: Side, e: number, out = 0) => S.line.map(([s, o]) => spot(u, s, o + e * out)), all = [...P(L, -1, 0.5), ...P(R, 1, 0.5).reverse()];
     g.world.carve(P(L, -1, 0.12), P(R, 1, 0.12), L.line.map((p, i) => [p[2], R.line[i][2]]));
     g.world.clearing(all, { posts: true }); g.world.clearing([...P(L, -1, 5), ...P(R, 1, 5).reverse()], { trees: false, furniture: false, cars: false, banks: true });
-    for (const [e, F] of u.walls ?? []) { const by = (d: number) => F.map((_, i): XZ => { const a = F[max(0, i - 1)], b = F[min(F.length - 1, i + 1)], l = hypot(b[0] - a[0], b[1] - a[1]); return [F[i][0] - ((b[1] - a[1]) / l) * e * d, F[i][1] + ((b[0] - a[0]) / l) * e * d]; }); 
-      const [I, O] = [by(0.12), by(-4)], on = (p: XZ, q: XZ): XZ => { const l = hypot(p[0] - q[0], p[1] - q[1]); return [p[0] + ((p[0] - q[0]) / l) * 6, p[1] + ((p[1] - q[1]) / l) * 6]; }; // it begins inside the cut below the bridge, so that nothing is left between the two
-      g.world.carve([on(I[0], I[1]), ...I], [on(O[0], O[1]), ...O], [F[0], ...F].map((p) => [p[2], p[2] + 0.06])); g.world.clearing([...by(1.2), ...by(-1.2).reverse()], { banks: true });
-    }
+    for (const [e, F] of u.walls ?? []) strip(g, e, F, 4, true);
     if (u.lawn) g.world.clearing(Array.from({ length: 12 }, (_, i): XZ => [u.at[0] + cos(i * PI / 6) * u.lawn!, u.at[1] + sin(i * PI / 6) * u.lawn!]), { trees: false, furniture: false, cars: false, turf: true });
     const n = L.line.length - 2, long = hypot(L.line[n][0] - L.line[1][0], L.line[n][1] - L.line[1][1]), at = (f: number, t: number): XZ => { const m = (S: Side, j: number) => mix(S.line[1][j], S.line[n][j], f); return spot(u, mix(m(L, 0), m(R, 0), t), mix(m(L, 1), m(R, 1), t)); };
     g.world.lamps(lamps(long).map(([f, t]) => at(f, t)), 0.55);
