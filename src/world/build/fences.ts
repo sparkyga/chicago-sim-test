@@ -1,5 +1,6 @@
 import type { Pack } from '../format';
 import { K, type Plot } from './plot';
+import { inRing } from '../collision';
 
 type P2 = [number, number];
 /** A fence of the map or by rule, in chunk metres, with what it is made of. See pipeline/build_fences.py, which numbers the kinds like this. */
@@ -16,7 +17,7 @@ const SHEET: Record<number, (t: number) => [number, number]> = {
 };
 
 /** The lines that touch a chunk, each only as far as it runs there. The rest belongs to the neighbors. */
-export function fencesOf(p: Pack | null, size: number, x0: number, z0: number): Fence[] {
+export function fencesOf(p: Pack | null, size: number, x0: number, z0: number, gone: Float32Array[] = []): Fence[] {
   const out: Fence[] = []; if (!p) return out;
   const { fk, fh, ft, fo, fxy } = p.a;
   for (let i = 0; i < fk.length; i++) {
@@ -31,7 +32,17 @@ export function fencesOf(p: Pack | null, size: number, x0: number, z0: number): 
     }
     end();
   }
-  return out;
+  return gone.length ? out.flatMap((f) => outside(f, gone)) : out;
+}
+
+/** What is left of a fence outside of rings, to a quarter of a metre. */
+function outside(f: Fence, rings: Float32Array[]): Fence[] {
+  const out: Fence[] = [], end = () => { if (run.length > 1) out.push({ ...f, line: run }); run = []; }; let run: P2[] = [];
+  for (let i = 0; i + 1 < f.line.length; i++) {
+    const [a, b] = [f.line[i], f.line[i + 1]], n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) * 4)), at = (k: number): P2 => [a[0] + ((b[0] - a[0]) * k) / n, a[1] + ((b[1] - a[1]) * k) / n];
+    for (let k = 0; k < n; k++) { const m = at(k + 0.5); if (rings.some((r) => inRing(r, m[0], m[1]))) end(); else { if (!run.length) run.push(at(k)); if (k === n - 1) run.push(b); else { const q = at(k + 1.5); if (rings.some((r) => inRing(r, q[0], q[1]))) run.push(at(k + 1)); } } }
+  }
+  end(); return out;
 }
 
 /** Says of a place in a chunk whether somebody has built a fence or a railing there by hand, within two metres or so. */

@@ -49,7 +49,19 @@ Sent in by the neighborhoods, places as x,z. Many were seen before the new rules
 - Two fences that end beside each other: -1876.7,-3313.4; -1919,-2071.5; -2198,-1983.9
 - Lone panel of boards beside an alley, before a side wall: -2159,-3041; -2136,-1925; -2422,-3177
 
+## Old Town, Gold Coast, Near North (seen on the sidewalks, looked at once at full size unless it says otherwise)
+- Tree by hand or by rule in the narrow walk, its pit beside it and a slab of curb out in the road: 883.25,650.75 (a clearing does not take it away)
+- A trunk and its pit leave a narrow way: -397.6,1511.1. A trunk stands in the line of a garden fence: 1536,1256 (Clark)
+- A blurred green patch on the asphalt where an alley crosses the walk, perhaps a rule: 1607.8,2149.7; 1819.5,1673.7; 1764.7,1070.4; 2057.6,1961.3
+- A small triangle of lawn in the paving at a corner: 2032,1575; repaving does not reach it
+- A scrap of white picket fence runs into the iron fence of the next yard: 646,676. An open garden gate stands out over the walk: 744,612
+- Asphalt of a drive over the walk, shards of paving left: 2429,2125 (Lake Shore Drive)
+- As surveyed, and passable: stoop on the walk 1618,1165 and 931,737; bay of a house 1668,1161 and 1665,1349; column of the L 1034,1083
+- A shelter takes half the walk, one passes beside it: 1515,1155 (Clark). The glass porch of Gibsons stands in the line of the walk, about two metres are left at the curb: 1830,2064
+- Only seen small: trunk on the walk 215,692 and 704,1818; pole in an alley mouth 1187,372; grass before the garage doors 584,1798; trunk at the wall 1772,1596 (State Parkway); a pit without a tree 950,773
+
 ## Nobody yet
+- `free`, seed 222: a hover that has been driven into something at 610.3,8.7,-2498.8 (Broadway) cannot be moved
 - Names of made-up shops repeat within sight: -2020,1845; -1850,1890; one name over every bay: -1645,1820; -2055,1248
 - Name of a factory two or three times on one front, perhaps gone: -2968,840; -1845,1652; -1658,835; -2289,680; -1975,930; -2700,790; -2720,798
 
