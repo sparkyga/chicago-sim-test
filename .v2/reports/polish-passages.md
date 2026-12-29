@@ -9,7 +9,7 @@ Twelve tunnels are built (before and after: `polish-passages.jpg`): North Avenue
 
 ## Numbers
 - Paths that end at a road although a tunnel is there: 12 before, 0 after.
-- Suite `passages` (new, a minute and a half): 83 of 83. 48 ways on foot between free ends, all level ones by bicycle, a clear view from end to end, 2.3 to 3.0 m of room, the ground above whole, nothing in the cut, the camera in third person below the ceiling in eight directions.
+- Suite `passages` (new, a minute and a half): 83 of 83. 50 ways on foot between free ends, the 26 without steps also by bicycle, a clear view from end to end, 2.26 to 2.94 m of room, the ground above whole, nothing in the cut, the camera in third person below the ceiling in eight directions.
 - `lanes` 12 of 12, now with all these places in every run. `curbs` 4, `near` 8, data 17, tsc clean.
 - Ten streets: 1294 k triangles before and after, at most 0.5 % on one of them (Astor Street), up to 2 draw calls more.
 - What stood in the cuts and is gone: 5 trees, 1 lamp, 2 bus stops.
@@ -25,9 +25,9 @@ The path below LaSalle Drive to the beach has two murals in the city, one of a d
 
 ## Weak
 - Height of floors and ceilings below the road is worked out from the ground at both ends, not measured.
-- Walkers of the game do not go through them on their own: they keep to the sidewalks of the streets everywhere, also in the parks. The player, their dog, balls and bicycles can.
+- Walkers of the game do not go through them on their own: they keep to the sidewalks of the streets everywhere, also in the parks. The player can, on foot and on wheels. Dogs and balls ask for the same floor, but nobody has tried them in there.
 - Thin dark lines show here and there where a strip of lawn before a wall meets the lawn of the map.
 - At Clybourn the cable of the lamps runs across the opening to the stair.
 
 ## To be made again
-`public/data/ways.bin` (all of it, or `ways.mjs --near` at the twelve places). Until then the routes go around: the survey knows the tunnels now (`tunnels()` in `tests/sim/survey.mjs`) and the line follows their bends. `near.json` is made again and has to be made once more when other parts change.
+`public/data/ways.bin` (all of it, or `ways.mjs --near` at the twelve places). Until then most routes go around. The survey knows the tunnels now (`tunnels()` in `tests/sim/survey.mjs`) and the line follows their bends. With a file made that way for a trial, routes from end to end led through ten of the twelve. At Fullerton the way over the street was as cheap (the price of a tunnel is lower since then, not tried again), and the east platform at Clybourn is ballast on the map, where no route goes. `near.json` is made again and has to be made once more when other parts change.

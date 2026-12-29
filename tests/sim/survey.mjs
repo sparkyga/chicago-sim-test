@@ -80,7 +80,7 @@ function lost(cx, cz) {
 /** The tunnels for walkers: narrow, with bends, below squares that belong to the street. One link for each way through, from the square before one end to the one before the other. */
 function tunnels() {
   const by = (p) => { let best = null, d = 12; for (const [k, q] of S.spots) { const l = Math.hypot(q[0] - p[0], q[2] - p[1]); if (l < d && on(k) && Math.abs(q[1] - p[2]) < 1.6 && (l < 0.6 || S.walk(q, p[0], p[1], 0.7))) { d = l; best = k; } } return best; };
-  for (const w of PASSAGES) for (const l of through(w)) { const [a, b] = [l[0], l[l.length - 1]].map(by); if (a !== null && b !== null && a < b) links.set(`${a} ${b}`, Math.max(1, Math.round((12 * (long(l) + 6)) / Math.hypot(S.x(a) - S.x(b), S.z(a) - S.z(b))))); else if (process.env.BENT && (a === null || b === null)) console.log(`${w.id}: no square before ${a === null ? l[0] : l[l.length - 1]}`); }
+  for (const w of PASSAGES) for (const l of through(w)) { const [a, b] = [l[0], l[l.length - 1]].map(by); if (a !== null && b !== null && a < b) links.set(`${a} ${b}`, Math.max(1, Math.round((10 * (long(l) + 2)) / Math.hypot(S.x(a) - S.x(b), S.z(a) - S.z(b))))); else if (process.env.BENT && (a === null || b === null)) console.log(`${w.id}: no square before ${a === null ? l[0] : l[l.length - 1]}`); }
 }
 /** Which of the new places are on a bridge, and which below one. */
 function mark() { let q = 0; for (const [k, [x, y, z]] of S.spots) if (q++ >= told) { if (y > W.surface(x, z).y + 1) deck.add(k); else if (W.ceiling(x, z, y + 1.7) < y + 14) under.add(k); } told = q; }
