@@ -19,7 +19,7 @@ Sent in by the neighborhoods, places as x,z. Many were seen before the new rules
 
 ## What hangs on houses (joints is done, so for eyes-ne)
 - ~~pieces of black railing on the front without a floor behind them, a rule of the types since 1950 (a rail without its slab, or where the wall steps back): 2800 N Orchard, on the parapet over the shops, seen from 280.6,-1444.8; 2222 W Diversey, seen from -2827.7,-1348.9; -1700,1749. Perhaps gone: -1851,1291; -1686,1205~~ They had a floor, but no rail on top; see `polish-eyes-northeast.md`
-- Seen by eyes-ne, not mended: the stone porch of the parish house takes most of the walk, -457.9,-2016.3; hand-built steps of 610 W Surf beside the walk, on the lawn, 430,-1660; a row of bollards in the middle of the brick walk, -558.8,-3218.8; a shop corner across the walk, as surveyed, -760.1,-1418.9; the clinic at 3245 N Halsted and the pylon before it leave 0.3 m, 65.9,-2364.8
+- Seen by eyes-ne, not mended: the stone porch of the parish house takes most of the walk, -457.9,-2016.3; a row of bollards in the middle of the brick walk, -558.8,-3218.8; a shop corner across the walk, as surveyed, -760.1,-1418.9; narrow and with no way round on the paving, by hand: 327,-1564; 47,-2063; -541,-1789; -678,-3234; 396,-2217
 - Awnings that still go into a house of the next tile: 0.1,-3663.6; low ones: 265.6,-1460.1 and 150.6,917.1 (2.0 m)
 - A gap between two roofs in which one gets caught, 3436 and 3438 N Hamilton: -2677.25,-2705.85, 6.15 up. The suite `free` finds it only with some seeds (303763). It is on the common branch 5cbb6b35 too, so not from this branch; quarter of eyes-nw
 - 72 buildings with rails on one or two floors of a lower block (`rails.mjs`, "alone on the lowest block"), one of them looked at
@@ -32,6 +32,9 @@ Sent in by the neighborhoods, places as x,z. Many were seen before the new rules
 - Gray bank cone at Damen south of the river; Ashland and Armitage restless above the walk
 - ~~The road tunnel of two lanes at Oak Street, 2181,2008 to 2186,1934, is not built~~ built
 - Seen by the eyes in the southeast, still there: flakes and folds on the walk -2590,-544 (Fullerton below the railroad); a pale crack in the walk at LaSalle Drive 1953,797; a thin shard in the roadway -1977,-2391; loose bars at the foot of walls -1934,-978, -1976,-2190, -3150,-994; the end of the girder in the air -1469,430; a parked car in the embankment -1909,647; a patio umbrella in a column of the station -3115,388
+- Tracks, seen from the alleys: a railroad bank in a zigzag over the lane -1873,1495 (the worst); banks higher than the fence before them -2621,-418; -2367,-230; long walls without joints -1972,-2074; -1860,-800; columns of the L in the middle of the lane -306,-3514; -308,-3096; -300,-2537; -293,-2467; -227,323; -221,395; -238,-834; -1206,-2644; -2050,-2953; -1907,-2638
+- Backs: a utility pole through the floor of a back porch, seen from 140.5,-1291.4; poles in bays and cornices 554.5,-975.7; 696.2,-1332.6
+- Made by hand and across the walk, southeast: fences 1053,576; 1064,576; 99,-1074; 137,413; steps of 1150 W at -676,-598; glass case 146,1628; towers and buttresses as surveyed 865,-435; 852,-510; 1820,1348; -384,-256
 - The harbor docks at 1150,-2212 and 1108,-2212 begin in the water; paint of the trail on top of the low walls 1512,-1405
 
 ## flicker (at work on seams and flying)
@@ -53,3 +56,15 @@ Sent in by the neighborhoods, places as x,z. Many were seen before the new rules
 ## In reports of their own
 - Southport and Wrigleyville, by owner: `polish-southport.md`. West Town: `polish-westtown.md` (seen before the new rules). Wicker Park: `polish-wickerpark.md`. The trail: `polish-bucktown.md`.
 - Sidewalks of the whole map and the southwest quarter, what is still narrow: `polish-eyes-sw.md`.
+## Seen by eyes-parks along the paths, not mended
+Looked at large:
+- Gravel over the railroad's ballast, ends in the middle of it: -676,2218. Lawn in a box of concrete across the path, before a door of the hall: -112,1465
+- Iron fences turn into pale sheets over the water from about 25 m on: 761,-2949; 693,-3025; 956,-2460 (sent to eyes-nw, cause not found)
+- Bank before the path below the Drive at the mouth of Diversey Harbor: 1462,-1400, and the wall opposite: 1512,-1390
+- Slab of the ramp stops at a fence: 2212,1928. Two gravel strips and a wedge of lawn before the tunnel: 1178,-2061
+- Slab across a path at the bird sanctuary: 851,-3251. Wavy edge of gravel and stone before the chess pavilion: 2175,874
+- Pale paving in zigzag along the edge of the trail at Lathrop Homes: -2490,-1095
+From small pictures only, so perhaps no fault:
+- Bridge column in the river path: -2340,-935. Column of the L in a gravel path: -281,-2228; -220,-450. Posts of a canopy in a path: -302,821; -367,882; 1491,1319
+- Paths that end at a blank wall: -454,-517; -114,-534; -218,221; -38,-3161; -2254,-2605; 1513,1335
+- Court or play surface that reaches past its fence: 618,1859; 632,2123. Two crossings over each other: -3109,351; -821,1434; -903,2238

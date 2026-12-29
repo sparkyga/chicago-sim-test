@@ -2,6 +2,7 @@ import { M } from '../../game/art';
 import type { Game } from '../../game/game';
 import { FAR, PAST, RISE } from '../../world/build/carve';
 import { C, CURB_H } from '../../world/classes';
+import { repave } from '../ground';
 import { paving } from './crossings';
 import { group, type Draw, type Kit } from './kit';
 import { ABUTMENTS, HARBOR_PATH, type Side, type Under, UNDER_DRIVE } from './viaducts.data';
@@ -183,6 +184,15 @@ function lay(k: Kit, F: Foot, e: 1 | -1, wide: number, cls: number) {
   P.done();
 }
 
+/** The southeast corner of Belmont and the ramp: one slab with a curb around it, over the scraps the map has there. It starts at the wall and joins the walk below the bridge. */
+const CORNER: XZ[] = [[975.45, -2293.75], [978.3, -2293.1], [979.9, -2291.8], [980.9, -2290.3], [981.1, -2289.1], [978.95, -2287.65], [975.5, -2285.55], [973.6, -2288.6]];
+function corner(k: Kit) {
+  const P = paving(k, 260), y = 2.6 + CURB_H + 0.075, at = ([x, z]: XZ, h = y): P3 => [x, h, z], M0 = CORNER[7], inn = ([x, z]: XZ): XZ => { const dx = 976.6 - x, dz = -2289.6 - z, l = hypot(dx, dz); return [x + (dx / l) * 0.17, z + (dz / l) * 0.17]; };
+  for (let i = 0; i < 6; i += 2) { const v = [at(M0), at(CORNER[i]), at(CORNER[i + 1]), at(CORNER[i + 2])] as const; P.quad(...v, C.SIDEWALK); k.floors.quad(...v, 0.3, C.SIDEWALK); }
+  for (let i = 0; i < 6; i++) { const [a, b] = [CORNER[i], CORNER[i + 1]]; P.quad(at(a, y - 0.3), at(b, y - 0.3), at(b), at(a), C.CURB, true); P.quad(at(a, y + 0.005), at(b, y + 0.005), at(inn(b), y + 0.005), at(inn(a), y + 0.005), C.CURB); }
+  P.done();
+}
+
 /** Cut the ground along the foot of a wall, `reach` metres before it. With `on` it begins inside another cut, so that nothing is left between the two. */
 function strip(g: Game, e: 1 | -1, F: Foot, reach: number, on = false) {
   const by = (d: number) => F.map((_, i): XZ => { const a = F[max(0, i - 1)], b = F[min(F.length - 1, i + 1)], l = hypot(b[0] - a[0], b[1] - a[1]); return [F[i][0] - ((b[1] - a[1]) / l) * e * d, F[i][1] + ((b[0] - a[0]) / l) * e * d]; }), [I, O] = [by(0.12), by(-reach)];
@@ -235,6 +245,7 @@ export function viaducts(g: Game) {
   const near = new Map<string, typeof WALLS>(); for (const w of [...WALLS, ...ABUTMENTS]) { strip(g, w[0], w[2], w[1]); const [x, z] = w[2][w[2].length >> 1], k = `${Math.floor(x / 64)}_${Math.floor(z / 64)}`; near.set(k, [...(near.get(k) ?? []), w]); }
   for (const [k, L] of near) { const [x, z] = L[0][2][L[0][2].length >> 1]; group(g, `bankwalls${k}`, x, z, 'chunk', (kit) => { for (const w of L) wall(kit, fine(w[2]), w[0], 0xa39d90, [false, false], ABUTMENTS.includes(w)); }); }
   // The bridge over the mouth of Diversey Harbor has the same parapet, seen from the harbor.
+  group(g, 'belmont-corner', 977, -2290, 'chunk', corner); repave(g, [[974, -2293], [979.5, -2293], [979, -2316], [964, -2316]], { [C.WALL]: C.HIGHWAY }, true);
   const mouth = { at: [1493, -1390], dir: [1, 0], span: 'beams', rail: 0xbdb5a2 } as unknown as Under; group(g, 'viaduct-diversey', 1474, -1390, 'chunk', (k) => { edge(k, mouth, [-18.5, -9.5, 0.6], [-18.5, 10.5, 0.6], -1); lay(k, HARBOR_PATH, 1, 2.6, C.SIDEWALK); });
   g.world.clearing([[1474, -1381.8], [1488, -1381.8], [1488, -1380.4], [1474, -1380.4]], { trees: false, cars: false });
   // Augusta Boulevard below the railroad: the survey let the bank run out over the west lane and the walk.
