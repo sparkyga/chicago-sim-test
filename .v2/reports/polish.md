@@ -19,17 +19,19 @@ Began on fe95a354, December 29, 04:57 UTC.
 | passages 1 | 51889fae | twelve tunnels for walkers and bikes: North, Division, Oak, LaSalle (2), Fullerton, Addison, Stockton Drive (3), Clybourn station (2); new suite `passages`, 83 checks | all look alike inside after one photo; heights below the roads worked out from both ends; the game's own walkers do not use them; two bus stops at Division left out |
 | oldtown, done (with goldcoast) | b7adeadc | 307 pages (190 and 117), 1250 N LaSalle, Royalton Towers, 1219 and 1325 N Wells, five more places by hand; two stairs off public walks; tools `narrow.mjs`, `walklines.py`, `who.py` | two thirds without a photo of the front; 300 plain ones left in Old Town; 750 W North stands finished by a permit alone |
 | lakeviewwest, done | e0dd0340 | 176 large plain buildings drawn whole on Ashland, Lincoln, Belmont, Diversey, Clybourn; Whole Foods, the fire escape at 3160 N Lincoln, 3111 N Hoyne mended | no photo for nearly all: how fronts are divided and their colors are guesses, the pages say so |
-| lakevieweast 1 | 8b34319b | 163 pages, 22 of them on Diversey drawn again from records and the air; the Point at Clark with its glass tower, Viridian, 3833 N Broadway, the Belray and seven more by hand; 30 corner houses with windows on the long side; 1,200 roofs in their color | most pages without a photo; 3252 N Kenmore lacks its two corner towers; 200 smaller houses on main streets by rule |
+| lakevieweast, done | 8b34319b, 67ac6145 | 247 pages, 22 of them on Diversey drawn again from records and the air; the Point at Clark with its glass tower, Viridian, 3833 N Broadway, the Belray and seven more by hand; 30 corner houses with windows on the long side; 1,200 roofs in their color | most pages without a photo; 3252 N Kenmore lacks its two corner towers; goes on as lakevieweast-2 (south of Belmont) and lakevieweast-3 (north) |
 | bucktown 1 | b576f8c4 | 420 pages: 131 large buildings, 174 houses since 2006 after permits, 56 since 1955; stores on Elston, Logan and Ashland, four storage houses by hand | fronts and colors mostly guessed, the pages say so; `houses` red until `hung.ts` is made; not looked at at dusk, in snow, in summer |
 | depaul, done (with lincolnwest) | fc718557 | 255 pages for large plain buildings and houses with a wrong year, 100 shops by licence; 908, 939 and 1000 W North, 1623 and 1714 N Sheffield, the power station at 1141 W Diversey and four more drawn whole | no photos: colors and windows are guesses; signs of warehouses repeat on Kingsbury and Racine; sidewalks not walked |
 | joints 1 | ba93ef5b | what hangs on or stands before houses against walls, walks, trunks, poles, cars, wires, each other: 3,512 pairs to 2,212 on the whole map before trees, 612 to 208 on a sixth after them; wires through houses 611 to 74, front walks into a house 119 to 2; finder `tests/tools/joints.mjs`; `alleys.bin` made again | 74 wires whose house lies in the next tile; 27 doors and 32 walks with a lamp, rack or sign in the way |
 | flicker 1 | 3bc1bf04 | near plane 0.3 m behind somebody and 0.8 m in the air (0.12 in first person, in games, beside walls); walls by rule give way to what is made by hand; doubled walls in `facades.ts`: 20,756 places to 1,097 | hand-built against hand-built about 5,000 places, many tiny; pop-in, seams, shadows not begun; seven checks accept 0.12 or 0.3 after a game |
+| wickerpark, done | 650e0a1b | 180 large buildings with pages after permits and records, 34 shops where homes stood, nine blocks on Western, Damen and North, Lowe's, the Comptometer factory, Saint Elizabeth and more by hand, 714 roofs | almost no photos, the pages say so; seen only in winter at noon; sidewalks not walked |
+| walks, done | 95dc220b, ba709e9f | one sheet of front walk from the last step to the paving: over the sidewalk 6,431 to 28, slab over paving 6,269 to 6, lawn between steps and sidewalk 983 to 3, no walk 460 to 99; curbs let down before alleys, drives and crossings; park paths without a gray rim, 45,769 m2; 355 things moved out of the way | triangles +1.0 %; 957,652, -2480,-1050, 117,-2060 not done; about 150 slabs on the road that are islands or medians |
 
 ## Tiles, packs and lists
 
-Map tiles are made here, one after the other: viaducts, then walks, on the tiles as they are on main. trees needs none. Each in a commit of its own.
+Map tiles are made here, one after the other: viaducts, then walks, on the tiles as they are on main. trees and viaducts need none. **walks: done at 06:58** on the tiles of main (301 tiles, `overview.bin`, `street.bin`), a second run changes nothing; `build_passages.py` after it. Each in a commit of its own.
 
-To be made again at the end: `hung.ts` on the merged state (`HUNG=1`), then `houses.bin`, `src/world/trunks.json` (`tests/tools/trunks.mjs --list`), then `ways.bin` (fences, trees, floors of back porches, tunnels). After the tiles of viaducts and walks: `pipeline/build_passages.py`.
+To be made again at the end: `hung.ts` on the merged state (`HUNG=1`), then `houses.bin`, `src/world/trunks.json` (`tests/tools/trunks.mjs --list`), then `ways.bin` (fences, trees, floors of back porches, tunnels).
 
 ## Usage
 
@@ -42,6 +44,7 @@ To be made again at the end: `hung.ts` on the merged state (`HUNG=1`), then `hou
 | 05:38 | 0.40 |
 | 05:58 | 0.41 |
 | 06:26 | 0.42 |
+| 06:41 | 0.42 |
 
 ## Tests on the way
 
@@ -54,6 +57,8 @@ To be made again at the end: `hung.ts` on the merged state (`HUNG=1`), then `hou
 - 9dbe42d0 (trees): data, tsc, `walk street-player green hawk gap city traffic stoops visit over-gates houses` green. `free` red with seed 869792 (a slot at -1472,-1363) and with 912855 (a boat at 1592,-101 cannot be boarded; 163db8b3 green), both from trees.
 - e8c395fe (backs): `free` red with seed 340741, no way down from -1030,1896 at 7.9 m; not repeated by backs, looked for.
 - 9b96a818 (tunnels, backs, Old Town): `street parks lanes curbs alleys` green, `city` red (53 wall faces on others, 35 on b24216cf), with flicker.
+- 67ac6145: `free` red with seed 380207, a slot between roofs at 1800,1650, with trees.
+- f7ded6ba (joints, flicker, the neighborhoods until 06:43): browser `walk phone tennis courts-phone street exteriors booth trains-clear`, headless `lens` green.
 - b24216cf: `green` red, plants in the air at a portal of LaSalle Drive (1716,820), with passages.
 
 ## What waits
