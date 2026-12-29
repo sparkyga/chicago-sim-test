@@ -791,7 +791,7 @@ The map brought from 2017 to the end of 2026, fences, better movement, and thous
 
 ### Below the ground and the bridges
 
-- Twelve paths for walkers and bikes run below the Drive, LaSalle Drive, Stockton Drive and the platforms at Clybourn, and the road tunnel at Oak Street has two lanes. Inside, the paths look alike, after a single photo; their depth is worked out from both ends. Cars do not use the road tunnel. Two bus stops at Division Street, where stairs go down, are left out.
+- Every crossing below the Drive that the map has is built now. Twelve paths for walkers and bikes run below the Drive, LaSalle Drive, Stockton Drive and the platforms at Clybourn, and the road tunnel at Oak Street has two lanes. Inside, the paths look alike, after a single photo; their depth is worked out from both ends. Cars do not use the road tunnel. Two bus stops at Division Street, where stairs go down, are left out.
 - Walls, beams and lamps below the Drive, the Kennedy and the railroads are drawn as such bridges are built, not after pictures of each. Which of the two tunnels at LaSalle Drive has the murals is a guess, and the murals are our own drawings of the real subject.
 
 ### By rule, in every street
