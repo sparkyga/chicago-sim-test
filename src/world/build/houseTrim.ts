@@ -333,7 +333,7 @@ export function houseTrim(a: Pack['a'], size: number, S: Shape, H: HeightGrid, p
       for (let t = 0; t < m; t++) {
         // In the middle of its share of the wall, or to one side where a garage or a neighbor is in the way.
         const mid = ((t + 0.5) * L) / m, slack = Math.max(0, L / m / 2 - w / 2 - 0.25), side = sd & 1 ? 1 : -1;
-        for (const [o, D] of low ? [[side * slack * 0.6, 1.25], [-side * slack * 0.6, 1.25]] : (boards ? [2] : [2.55, 2]).flatMap((D) => [[0, D], [side * slack, D], [-side * slack, D]])) {
+        for (const [o, D] of low ? Array.from({ length: cols }, (_, i) => (i + 0.5) * cw - mid).sort((p, q) => side * (q - p)).map((o) => [o, 1.25]) /* at a window, which becomes the door */ : (boards ? [2] : [2.55, 2]).flatMap((D) => [[0, D], [side * slack, D], [-side * slack, D]])) {
           const X = ax + ux * (mid + o), Z = az + uz * (mid + o), at = (u: number, v: number): [number, number] => [X + nx * u - ux * v, Z + nz * u - uz * v]; let free = c + X > 0 && c + Z > 0 && c + X < size && c + Z < size;
           for (let i = 0, m = Math.max(2, Math.ceil(w / 0.35)); i <= m && free; i++) for (const u of [0.4, D / 2, D, D + 0.15]) if (free) { const [x, z] = at(u, (i / m - 0.5) * (w + 0.2)), k = kind(c + x, c + z); if (Math.max(Math.abs(x), Math.abs(z)) > c /* nobody knows here what stands in the next block */ || k >= 1 && k <= 6 || taken(x, z) || made?.some((q) => inRing(q, c + x, c + z))) free = false; }
           if (!free || busy(b, c + X, c + Z, ux, uz, nx, nz, w / 2 + 0.2, D + 0.3)) continue;
@@ -341,7 +341,7 @@ export function houseTrim(a: Pack['a'], size: number, S: Shape, H: HeightGrid, p
           const roomy = boards && [0.3, D / 2, D + 1.2].every((u) => [-w / 2 - 1.1, -w / 2 - 0.5, 0, w / 2 + 0.5, w / 2 + 1.1].every((v) => u < D && !v || !taken(...at(u, v))));
           const q = [[-0.2, -w / 2 - 0.45], [D + 0.45, -w / 2 - 0.45], [D + 0.45, w / 2 + 0.45], [-0.2, w / 2 + 0.45]].flatMap(([u, v]) => at(u, v)); ((a as unknown as { porches?: Float32Array[] }).porches ??= []).push(Float32Array.from(q, (v) => v + c)); // no tree grows through the boards
           S.at(c + X, y0, c + Z, ang); tally.to?.push({ what: low ? 'steps behind cottages' : fresh ? 'decks behind new flats' : 'wooden stairs', x: c + X, z: c + Z });
-          backPorch(S, { K, near: close, z0, n: low ? 1 : Math.min(lv, 5), fh, w, D, H0, dir: side * (t % 2 ? -1 : 1), roomy, foot: (u0, u1, w0, w1) => feet.push(c + X, c + Z, ang, u0, u1, w0, w1), holes: Array.from({ length: cols }, (_, i) => mid + o - (i + 0.5) * cw), pad: (u0, u1, w0, w1, l, h) => pads.push(c + X, c + Z, ang, u0, u1, w0, w1, y0 + l, y0 + h) }); some = true; break;
+          backPorch(S, { K, near: close, z0, n: low ? 1 : Math.min(lv, 5), fh, w, D, H0, dir: side * (t % 2 ? -1 : 1), roomy, way: (o, reach) => { for (let v = 0.1; v < reach + 0.15; v += 0.25) for (const u of [0.3, D / 2, D - 0.1]) { const [x, z] = at(u, o * (w / 2 + v)), k = kind(c + x, c + z); if (Math.max(Math.abs(x), Math.abs(z)) > c || k >= 1 && k <= 6 || taken(x, z) || made?.some((q) => inRing(q, c + x, c + z))) { tally.to?.push({ what: 'ends of porches without room for steps', x: c + X, z: c + Z }); return false; } } return true; }, foot: (u0, u1, w0, w1) => feet.push(c + X, c + Z, ang, u0, u1, w0, w1), holes: Array.from({ length: cols }, (_, i) => mid + o - (i + 0.5) * cw), pad: (u0, u1, w0, w1, l, h) => pads.push(c + X, c + Z, ang, u0, u1, w0, w1, y0 + l, y0 + h) }); some = true; break;
         }
       }
       if (some) return true;
