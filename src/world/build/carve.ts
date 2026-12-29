@@ -2,7 +2,7 @@ import { C } from '../classes';
 
 /** Upright cuts in the ground. The survey knows a height every two metres, so below a bridge the bank slopes down across the sidewalk instead of standing behind a wall. A room is a strip of
  *  ground between two walls with a floor of its own: the triangles of the ground are cut exactly along its edge, inside they go down to the floor, outside everything stays as it is. */
-export interface Room { /** x0, z0, x1, z1 in chunk metres, as everything here. */ box: number[]; /** Cross-sections one after the other: x and z on the left, on the right, height of the floor on the left and on the right. */ cut: Float32Array }
+export interface Room { /** A street runs through: what the map took for the wall of a bank in there is roadway. */ road?: boolean; /** x0, z0, x1, z1 in chunk metres, as everything here. */ box: number[]; /** Cross-sections one after the other: x and z on the left, on the right, height of the floor on the left and on the right. */ cut: Float32Array }
 const N = 6, GRASSY = new Set<number>([C.LAWN, C.GRASS, C.MEADOW, C.WOODS, C.DIRT, C.BALLAST]);
 
 /** The sides of piece `i` of a room as lines (a, b, c) with a·x + b·z + c >= 0 inside: across at its start and its end, then left and right. */

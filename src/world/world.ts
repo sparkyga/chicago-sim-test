@@ -478,11 +478,11 @@ export class World {
   lower(box: [number, number, number, number], top: (x: number, z: number) => number) { this.caps.push({ box, top }); }
   private carvings: Room[] = [];
   /** Cut the ground upright: a strip between two lines of world [x, z] points, as many on the left as on the right, with a floor at each pair, `y` metres high on the left and on the right. Inside nothing is higher than the
-   *  floor, outside the ground stays as it is, up to the very edge, so a wall has to stand there. For streets below bridges. Call it while the module registers. */
-  carve(left: [number, number][], right: [number, number][], y: [number, number][]) { const X = [...left, ...right].map((p) => p[0]), Z = [...left, ...right].map((p) => p[1]); this.carvings.push({ box: [Math.min(...X), Math.min(...Z), Math.max(...X), Math.max(...Z)], cut: Float32Array.from(left.flatMap((p, i) => [...p, ...right[i], ...y[i]])) }); }
+   *  floor, outside the ground stays as it is, up to the very edge, so a wall has to stand there. `road`: what the map took for the wall of a bank in there is roadway. For streets below bridges. Call it while the module registers. */
+  carve(left: [number, number][], right: [number, number][], y: [number, number][], road = false) { const X = [...left, ...right].map((p) => p[0]), Z = [...left, ...right].map((p) => p[1]); this.carvings.push({ road, box: [Math.min(...X), Math.min(...Z), Math.max(...X), Math.max(...Z)], cut: Float32Array.from(left.flatMap((p, i) => [...p, ...right[i], ...y[i]])) }); }
   private roomsIn(x0: number, z0: number): Room[] | undefined {
     const s = this.man.chunk, R = this.carvings.filter(({ box: b }) => b[0] < x0 + s && b[2] > x0 && b[1] < z0 + s && b[3] > z0);
-    return R.length ? R.map(({ box: b, cut }) => ({ box: [b[0] - x0, b[1] - z0, b[2] - x0, b[3] - z0], cut: cut.map((v, i) => (i % 6 > 3 ? v : v - (i % 2 ? z0 : x0))) })) : undefined;
+    return R.length ? R.map(({ road, box: b, cut }) => ({ road, box: [b[0] - x0, b[1] - z0, b[2] - x0, b[3] - z0], cut: cut.map((v, i) => (i % 6 > 3 ? v : v - (i % 2 ? z0 : x0))) })) : undefined;
   }
   private lifts: { box: [number, number, number, number]; low: (x: number, z: number) => number }[] = [];
   /** The opposite of `lower`: fill the ground up to `low(x, z)` metres where it is deeper inside a box of world x0, z0, x1, z1. For streets that the survey let sink into a trench or a
