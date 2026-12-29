@@ -196,16 +196,16 @@ function decade(L: Look, r: (k: number) => number, pitched: boolean, shop: boole
 /** Lay the clothes of houses.bin over the buildings of a chunk. `far` tiles hold the same buildings without the garages, in the same order.
  *  `at`: where the middle of the chunk or tile is in the world, for the book of single buildings. */
 export function dress(a: Pack['a'], h: Pack['a'] | null, chunk: number, at?: [number, number], pages: Page[] = []) {
-  const n = a.bstyle?.length ?? 0, row = new Uint16Array(n), tone = new Uint16Array(n), trade = new Uint8Array(n), num = new Uint16Array(n), home = new Uint16Array(n), next = new Map<number, number>();
+  const n = a.bstyle?.length ?? 0, row = new Uint16Array(n), tone = new Uint16Array(n), trade = new Uint8Array(n), num = new Uint16Array(n), home = new Uint16Array(n), roof = new Uint8Array(n), next = new Map<number, number>();
   for (let b = 0; b < n; b++) {
     const c = chunk >= 0 ? chunk : a.bch[b], end = h?.at[c + 1] ?? 0;
     let k = next.get(c) ?? h?.at[c] ?? 0;
     const from = k;
     while (k < end && h!.seed[k] !== a.bseed[b]) k++;
-    if (k < end) { next.set(c, k + 1); a.bstyle[b] = h!.style[k] & 15; a.bflag[b] |= (h!.style[k] & 48) * 2; row[b] = h!.row[k]; tone[b] = h!.tone[k]; trade[b] = h!.trade[k]; if (trade[b] & 128) a.bflag[b] |= 16; num[b] = h!.num?.[k] ?? 0; home[b] = h!.home?.[k] ?? 0; if (home[b] & 1024) tone[b] += 256; if (h!.year?.[k] && a.byear?.length) a.byear[b] = h!.year[k]; }
+    if (k < end) { next.set(c, k + 1); a.bstyle[b] = h!.style[k] & 15; a.bflag[b] |= (h!.style[k] & 48) * 2; row[b] = h!.row[k]; tone[b] = h!.tone[k]; trade[b] = h!.trade[k]; if (trade[b] & 128) a.bflag[b] |= 16; num[b] = h!.num?.[k] ?? 0; home[b] = h!.home?.[k] ?? 0; roof[b] = h!.roof?.[k] ?? 0; if (home[b] & 1024) tone[b] += 256; if (h!.year?.[k] && a.byear?.length) a.byear[b] = h!.year[k]; }
     else { next.set(c, from); row[b] = mix(a.bseed[b]) & 0xffff; tone[b] = a.bseed[b] % 251; }
   }
-  a.brow = row; a.btone = tone; a.btrade = trade; a.bnum = num; a.bhome = home;
+  a.brow = row; a.btone = tone; a.btrade = trade; a.bnum = num; a.bhome = home; a.broof = roof; if (h?.tint) a.tint = h.tint;
   if (at) { read(a, at[0], at[1], pages); bare(a, at[0], at[1]); }
   flatten(a);
 }
@@ -242,7 +242,7 @@ function read(a: Pack['a'], cx: number, cz: number, book: Page[]) {
     }
   }
 }
-const pageOf = (a: Pack['a'], b: number) => ((a as Record<string, unknown>).page as (Page | undefined)[] | undefined)?.[b];
+export const pageOf = (a: Pack['a'], b: number) => ((a as Record<string, unknown>).page as (Page | undefined)[] | undefined)?.[b];
 const rgb = (h: number) => [(h >> 16) & 255, (h >> 8) & 255, h & 255];
 /** The sides of what was built since 1985, where they are not of the brick of the front: common brick, or blocks of split concrete. */
 const BLOCK = [0xa08a72, 0x9b8064, 0x9a8a7a, 0xd8ccb0, 0xa89c90, 0xa08a72, 0xb3ada0].map(rgb);
@@ -251,7 +251,7 @@ const BLOCK = [0xa08a72, 0x9b8064, 0x9a8a7a, 0xd8ccb0, 0xa89c90, 0xa08a72, 0xb3a
 export const blocky = (a: Pack['a'], b: number) => { const st = a.bstyle[b]; return !pageOf(a, b) && !(a.bflag[b] & 16) && a.byear?.[b] >= 185 && st >= STYLE.BRICK && st <= STYLE.MODERN && st !== STYLE.COURTYARD && dice(a.brow?.[b] ?? a.bseed[b], 15) >= 0.45; };
 export function paintOf(a: Pack['a'], b: number, pitched = false): { front: number[]; side: number[]; roof: number[] } {
   const st = a.bstyle[b], sd = a.bseed[b], p = pageOf(a, b), front = p?.wall !== undefined ? rgb(p.wall) : buildingColor(st, a.btone?.[b] ?? sd, a.brow?.[b] ?? 0, sd);
-  return { front, side: p?.side !== undefined ? rgb(p.side) : p?.round ? front : blocky(a, b) ? BLOCK[sd % 7] : !p && !(a.bflag[b] & 16) && a.byear?.[b] >= 185 && st >= STYLE.BRICK && st <= STYLE.MODERN && st !== STYLE.COURTYARD ? front : sideColor(st, sd, front), roof: p?.roof !== undefined ? rgb(p.roof) : roofColor(st, sd, pitched) };
+  return { front, side: p?.side !== undefined ? rgb(p.side) : p?.round ? front : blocky(a, b) ? BLOCK[sd % 7] : !p && !(a.bflag[b] & 16) && a.byear?.[b] >= 185 && st >= STYLE.BRICK && st <= STYLE.MODERN && st !== STYLE.COURTYARD ? front : sideColor(st, sd, front), roof: p?.roof !== undefined ? rgb(p.roof) : a.tint && (a.broof?.[b] ?? 0) & 31 ? rgb(a.tint[(a.broof[b] & 31) - 1]).map((v) => (pitched ? 0.84 * Math.min(v, 140 + (v - 140) * 0.4) : v)) : roofColor(st, sd, pitched) }; // measured from the air, see pipeline/build_roofs.py. A slope catches more sun than a flat roof
 }
 /** Put into a look what the book says. */
 function bookish(L: Look, p: Page, a: Pack['a'], b: number) {
