@@ -1,6 +1,6 @@
 # What a session on a machine of its own needs to know
 
-A walkable, stylized 3D Chicago that runs in a browser (Three.js, TypeScript, no server). Version 2 is online. This is the second night of polishing: the map brought up to date, fences, better movement, more buildings. **Read `.v2/briefs/afternoon.md` for your job, the clock, the usage and the list of sources; where it differs from this file or the older briefs, it counts.** `hoods.md` and `city.md` are from the first round: the way to work in them is still right, their times and names are not. Your lead stands in your first message. You cannot ask the owner anything. Decide sensibly, write down what you decided, and go on.
+A walkable, stylized 3D Chicago that runs in a browser (Three.js, TypeScript, no server). Version 2 is online. This is the round in which things that overlap are taken apart and plain buildings get a look of their own. **Read `.v2/briefs/polish.md` for your job, the clock, the usage and the list of sources; where it differs from this file or the older briefs, it counts.** `hoods.md` and `city.md` are from the first round: the way to work in them is still right, their times and names are not. Your lead stands in your first message. You cannot ask the owner anything. Decide sensibly, write down what you decided, and go on.
 This folder `.v2` holds work notes and tools and is taken out again at the end. Never put game code into it.
 
 What the owner cares about: accuracy against photographs, first of all schools, parks and landmarks; a look that is of one piece, so that one cannot tell which buildings got attention; small things that are right; a game that still runs on a phone. Quality within the art style, not more pixels.
@@ -18,7 +18,7 @@ game-up                # starts the game server on $URL (no reload when files ch
 - Commit messages in the style of `git log`: plain sentences about what changed. No mention of a model except the co-author line that your own instructions ask for.
 - Scratch files, pictures and films go to `$OUT` (`/tmp/v2out`), not into the repository.
 - The machine is yours alone: 4 cores, 16 GB, no graphics card (browsers draw in software and take a core or more each). Two heavy things at a time: put `slot web` in front of browser work and `slot cpu` in front of simulations if you run several things or helpers at once. A bash call may run 10 minutes at most.
-- **Be economical, not less careful.** The owner's usage has a limit. Read the parts of files you need, not everything. Do not read a big output twice. No helpers (subagents) unless your job falls into two large parts that do not touch; one independent critic at the end is fine. Pictures of several moments on one sheet
+- **Be economical, not less careful.** The owner's usage has a limit. Read the parts of files you need, not everything. Do not read a big output twice. Helpers (subagents) look at contact sheets for you, as `polish.md` says; no others, except one independent critic at the end. Pictures of several moments on one sheet
   instead of one by one. While something runs for minutes, wait for it in one command, do not look every few seconds. Suites near your change as often as you like, the full headless set once, at the end.
 
 ## How to work
