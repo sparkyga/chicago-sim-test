@@ -10,7 +10,7 @@ import { dean, dogs, park529, walshTower } from './wickerpark-parks';
 import { deDiego } from './wickerpark-schools';
 import { aloysius, baths, bigStar, blueBay, damen1889, greenTurret, homeBank, kling, library, noel, phyllis, solarPatio, tiperith } from './wickerpark-streets';
 import { arneson, brownstone, castle, cohn, cottage, gabled, gehrke, greenhouse, greystone, grusendorf, kirkeby, lookout, mustard, nelson, quales, rapp, runge, sandstone, thorp, towerHouse, weinhardt } from './wickerpark-villas';
-import { comptometer, elizabeth, hall, linden, lockers, lowes, manor, n1355, n1509, n1523, n1667, n1741, twins } from './wickerpark-new';
+import { comptometer, elizabeth, hall, linden, lockers, lowes, manor, n1355, n1509, n1523, n1628, n1667, n1741, n1940, n2154, n2351, twins, wood1759 } from './wickerpark-new';
 
 /** Wicker Park: what is added by hand to schools, churches, parks and houses, see world/book/wickerpark.ts for the walls themselves. */
 export function wickerpark(g: Game) {
@@ -53,5 +53,6 @@ export function wickerpark(g: Game) {
   // The large new blocks, and large old ones with a new use.
   for (const [id, x, z, part, ...w] of [['twins', -3063, 1591, twins, -3063.6, 1563.4, -3062.3, 1619.2], ['western1355', -3064, 1504, n1355, -3064.6, 1498.3, -3064.5, 1510.4], ['western1523', -3070, 1198, n1523, -3070.6, 1187.4, -3070, 1209.2], ['western1509', -3069, 1238, n1509, -3069.9, 1228.5, -3069.5, 1248.5],
     ['western1667', -3070, 845, n1667, -3078.4, 833.9, -3077.2, 871.1], ['western1741', -3079, 743, n1741, -3079.2, 733.3, -3078.6, 753.7], ['lowes', -1545, 1500, lowes, -1520, 1523, -1480, 1522.4], ['lockers', -1530, 1615, lockers, -1525, 1612.4, -1533, 1605.5], ['hall1742', -2650, 760, hall, -2629.5, 778, -2670.2, 742.5],
-    ['winston', -2648, 1200, manor, -2640, 1199, -2655, 1199.4], ['linden', -2922, 1289, linden, -2915, 1289, -2929, 1289.3], ['elizabeth', -2963, 1340, elizabeth, -2963.9, 1332, -2963.7, 1342], ['comptometer', -1625, 760, comptometer, -1665.9, 754, -1665.8, 762]] as [string, number, number, (k: Kit) => void, number, number, number, number][]) { clearWall(g, ...w, 2.2, { furniture: false }); group(g, `wp:${id}`, x, z, 260, part); }
+    ['winston', -2648, 1200, manor, -2640, 1199, -2655, 1199.4], ['linden', -2922, 1289, linden, -2915, 1289, -2929, 1289.3], ['elizabeth', -2963, 1340, elizabeth, -2963.9, 1332, -2963.7, 1342], ['comptometer', -1625, 760, comptometer, -1665.9, 754, -1665.8, 762], ['damen1628', -2290, 963, n1628, -2290.3, 970, -2290.6, 956.5],
+    ['division2154', -2652, 1850, n2154, -2657.5, 1860.1, -2641.5, 1859.7], ['north1940', -2217, 1044, n1940, -2224.5, 1043.9, -2209.6, 1043.7], ['north2351', -3058, 1084, n2351, -3052.8, 1083.5, -3064.6, 1083.6], ['wood1759', -1848, 1901, wood1759, -1847.7, 1899, -1847.6, 1903]] as [string, number, number, (k: Kit) => void, number, number, number, number][]) { clearWall(g, ...w, 2.2, { furniture: false }); group(g, `wp:${id}`, x, z, 260, part); }
 }

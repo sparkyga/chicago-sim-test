@@ -1,4 +1,5 @@
 import { M } from '../../game/art';
+import { win } from '../exteriors/facade';
 import { SANS, box, write, type Kit, type Place } from '../exteriors/kit';
 
 /** The large new buildings of the last twenty years, and the large old ones that were turned into something else. No photo of them may be used, so these are the parts that such buildings have here,
@@ -128,4 +129,24 @@ export function comptometer(k: Kit) {
     const z = l > 50 ? (l - 0.8) / n / 2 : (l - 0.8) / n / (n % 2 ? 1e9 : 2); D.box(0.2, 2, z, 0.5, 4, 3.6, 0xbdb29b, CUT, 'b'); D.box(0.42, 1.35, z, 0.12, 2.7, 2.1, 0x24372e, 0, 'kb'); for (const e of [1, -1]) sheet(p, 0.5, z + e * 0.5 - 0.4, z + e * 0.5 + 0.4, 0.7, 2.4, 0x39464c, M.WINDOW);
     if (l > 50) letters(p, 'COMPTOMETER', 3.1, 0.42, 0.47, 3.4, z, '#5d5345');
   }
+}
+export const n1628 = (k: Kit) => { mid(k, -2290.3, 970.22, -2290.61, 956.34, { h: 15.3, floors: 4, bays: [4.4], w: 4, bal: [-2.9], bw: 5.4, metal: 0x3a3d41, wall: 0x8a5a48, brick: 0x3f4144, ground: [['shop', 10], ['lobby', 3.6]], no: '1628' }); };
+/** 2154 W Division at Leavitt, 2007, after its page: white balconies all along both streets under a wide flat roof. */
+export function n2154(k: Kit) {
+  const H = 14.2, u = (H - SHOP - 0.6) / 3, W = 0xdfe2e1; let first = true;
+  for (const [a, b, c, d] of [[-2657.58, 1860.17, -2641.46, 1859.66], [-2657.79, 1832.91, -2657.58, 1860.17]]) {
+    const p = k.wall(a, b, c, d), D = p.draw, l = Math.hypot(c - a, d - b), n = first ? 3 : 5, s = l / n;
+    floor(p, l, SHOP, first ? [['shop', 7, 'VIKTORIA SPA'], ['shop', 6], ['lobby', 3.4]] : [['shop', 9], ['panes', 9], ['garage', 6]], 0xb9b6ad, first ? '2154' : undefined);
+    for (let i = 0; i < 3; i++) { const y = SHOP + u * i + 0.06; D.box(0.7, y, 0, 1.4, 0.26, l + (first ? 1.4 : 0), W, CUT); p.bump(0, 1.4, -l / 2, l / 2, y - 0.13, y + 0.13); for (let j = 0; j < n; j++) { const z = -l / 2 + s * (j + 0.5); p.thin.quad([1.36, y + 0.2, z + s / 2 - 0.15], [1.36, y + 0.2, z - s / 2 + 0.15], [1.36, y + 1.08, z - s / 2 + 0.15], [1.36, y + 1.08, z + s / 2 - 0.15], 0xa9bcc0); D.box(1.36, y + 1.12, z, 0.07, 0.06, s, W); D.box(0.7, y + u / 2, z + s / 2, 1.3, u - 0.2, 0.14, W, CUT, 'kb'); panes(p, 0.05, z, y + 0.15, s - 0.5, u - 0.5, 3, 1); } p.bump(1.3, 1.42, -l / 2, l / 2, y, y + 1.12); }
+    D.box(0.85, H + 0.05, 0, 1.9, 0.3, l + (first ? 1.9 : 0), W, CUT); first = false;
+  }
+}
+/** 1940 W North, 2018, after its page: a dark ground floor with two shops and the door between them. */
+export function n1940(k: Kit) { const p = k.wall(-2224.58, 1043.9, -2209.51, 1043.7); floor(p, 15.1, SHOP, [['shop', 6], ['lobby', 3], ['shop', 6]], 0x3a3b3d, '1940'); p.draw.box(0.2, 14.1, 0, 0.5, 0.24, 15.3, 0x26282a); }
+/** 2351 W North, 2021: six flats over a shop. The long side to the west has an alley. */
+export const n2351 = (k: Kit) => { mid(k, -3052.71, 1083.54, -3064.68, 1083.59, { h: 14.8, floors: 4, bays: [3.6], w: 3.8, bal: [-2.2], bw: 5.4, metal: 0x8a6242, wall: 0x6f6a64, brick: 0x3f4144, ground: [['lobby', 3.4], ['shop', 8]], no: '2351' }); };
+/** The top floor of 1759 W Division on Wood Street: the survey saw a roof deck behind it and left the wall out. */
+export function wood1759(k: Kit) {
+  const p = k.wall(-1847.72, 1896.9, -1847.55, 1905.8, 5.59), D = p.draw; D.box(-0.12, 9.7, 0, 0.34, 5.2, 9, 0x814c40, M.BRICK, 'b'); p.bump(-0.3, 0.05, -4.5, 4.5, 7.1, 12.3);
+  for (const z of [-3, 0, 3]) { win(D, 0.06, 8.1, z, 1.05, 2.3, { cols: 1, rows: 2, frame: 0x24372e, arch: true, surround: 0.12, trim: 0x74503f }); }
 }
