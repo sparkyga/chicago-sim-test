@@ -314,7 +314,7 @@ export function houseTrim(a: Pack['a'], size: number, S: Shape, H: HeightGrid, p
         const mid = ((t + 0.5) * L) / m, slack = Math.max(0, L / m / 2 - w / 2 - 0.25), side = sd & 1 ? 1 : -1;
         for (const [o, D] of low ? [[side * slack * 0.6, 1.25], [-side * slack * 0.6, 1.25]] : [2.55, 2].flatMap((D) => [[0, D], [side * slack, D], [-side * slack, D]])) {
           const X = ax + ux * (mid + o), Z = az + uz * (mid + o), at = (u: number, v: number): [number, number] => [X + nx * u - ux * v, Z + nz * u - uz * v]; let free = c + X > 0 && c + Z > 0 && c + X < size && c + Z < size;
-          for (const u of [0.4, D / 2, D + 0.15]) for (const v of [-w / 2 - 0.1, 0, w / 2 + 0.1]) if (free) { const [x, z] = at(u, v), k = kind(c + x, c + z); if (k >= 1 && k <= 6 || taken(x, z) || made?.some((q) => inRing(q, c + x, c + z))) free = false; }
+          for (let i = 0, m = Math.max(2, Math.ceil(w / 0.7)); i <= m && free; i++) for (const u of [0.4, D / 2, D + 0.15]) if (free) { const [x, z] = at(u, (i / m - 0.5) * (w + 0.2)), k = kind(c + x, c + z); if (Math.max(Math.abs(x), Math.abs(z)) > c /* nobody knows here what stands in the next block */ || k >= 1 && k <= 6 || taken(x, z) || made?.some((q) => inRing(q, c + x, c + z))) free = false; }
           if (!free || busy(b, c + X, c + Z, ux, uz, nx, nz, w / 2 + 0.2, D + 0.3)) continue;
           // Boarded up it is solid, so there has to be room to walk around it.
           const roomy = [0.3, D / 2, D + 1.2].every((u) => [-w / 2 - 1.1, -w / 2 - 0.5, 0, w / 2 + 0.5, w / 2 + 1.1].every((v) => u < D && !v || !taken(...at(u, v))));
@@ -390,7 +390,7 @@ export function houseTrim(a: Pack['a'], size: number, S: Shape, H: HeightGrid, p
         deckOn(S, sd, w, e, close, d(139) < 0.3); tally.to?.push({ what: 'decks on garages', x: c + ax, z: c + az }); const g = bgmed[b] * 0.01, h = top - g;
         for (let i = 0; i < n && h < 4; i++) { // and stairs up to it from the garden
           const j = (i + 1) % n, x = R.r[i * 2], z = R.r[i * 2 + 1], l = Math.hypot(R.r[j * 2] - x, R.r[j * 2 + 1] - z), vx = (R.r[j * 2] - x) / l, vz = (R.r[j * 2 + 1] - z) / l, X = x + (vx * l) / 2, Z = z + (vz * l) / 2;
-          if (l < 4.4 || (vf[rv0[pr0[q]] + i] & 3) > 1 /* there is its door */ || [-1, -0.5, 0, 0.5, 1].some((m) => [0.3, 1.5].some((o) => { const p = X + vx * m * (l / 2 - 0.2) - vz * o, q = Z + vz * m * (l / 2 - 0.2) + vx * o, k = kind(c + p, c + q); return p < -c || q < -c || p > c || q > c || !k || k <= 7 || taken(p, q); })) || trunk(X - vz * 0.5, Z + vx * 0.5, l / 2) || busy(b, c + X, c + Z, vx, vz, -vz, vx, l / 2, 1.2)) continue;
+          if (l < 4.4 || (vf[rv0[pr0[q]] + i] & 3) > 1 /* there is its door */ || [-1, -0.5, 0, 0.5, 1].some((m) => [0.3, 0.55, 1.05, 1.5].some((o) => { const p = X + vx * m * (l / 2 - 0.2) - vz * o, q = Z + vz * m * (l / 2 - 0.2) + vx * o, k = kind(c + p, c + q); return p < -c || q < -c || p > c || q > c || !k || k <= 7 || taken(p, q); })) || trunk(X - vz * 0.5, Z + vx * 0.5, l / 2) || busy(b, c + X, c + Z, vx, vz, -vz, vx, l / 2, 1.2)) continue;
           const a = Math.atan2(-vx, -vz); tally.to?.push({ what: 'stairs up to them', x: c + X, z: c + Z }); S.at(c + X, g, c + Z, a); stairUp(S, sd, Math.min(l / 2, 2.4), h, close); pads.push(c + X, c + Z, a, 0, 1, -Math.min(l / 2, 2.4), Math.min(l / 2, 2.4), g - 0.5, g - 0.2); break;
         }
       }
@@ -428,6 +428,7 @@ export function houseTrim(a: Pack['a'], size: number, S: Shape, H: HeightGrid, p
       if (area > 90 && full < 4 && d(6) < 0.25 && at(bl * 0.2, deep * 0.5, 4, 3)) { S.quad([-2, 0.18, 1.5], [2, 0.18, 1.5], [2, 0.18, -1.5], [-2, 0.18, -1.5], 0x8d6c4d, BOARDS); for (const o of [1, -1]) { rail([-2, 0.18, o * 1.5], [2, 0.18, o * 1.5], 1, 0x24272a); rail([o * 2, 0.18, 1.5], [o * 2, 0.18, -1.5], 1, 0x24272a); } }
       for (let k = 0, m = Math.min(8, Math.max(2, Math.round(area / 110))); k < m; k++) cooler(bl * 0.72 + (k % 4) * 1.3 - 1, deep * (0.3 + (k >> 2) * 0.12));
     }
+    if (!old && area > 200) small(() => { for (let k = 0, q = Math.min(10, 2 + Math.round(area / 170)); k < q; k++) stack(bl * (0.06 + 0.88 * ((k + d(160 + k)) / q)), deep * (0.14 + 0.72 * d(172 + k)), 0.4 + 0.6 * d(184 + k)); });
     if (st === STYLE.INDUSTRIAL || st === STYLE.BIGBOX || st === STYLE.CIVIC || st === STYLE.CHURCH && area > 500 || st === STYLE.STORE && area > 500) {
       for (let k = 0, m = Math.min(7, 1 + Math.round(area / 420)); k < m; k++) if (at(bl * (0.12 + 0.76 * ((k + 0.5) / m)), deep * (0.4 + 0.25 * (k % 2)), 2.6, 1.7)) { S.box(0, 0.75, 0, 2.6, 1.3, 1.7, 0xa3a199, 0, 'b'); S.quad([-1.1, 0.35, 0.86], [0.4, 0.35, 0.86], [0.4, 1.2, 0.86], [-1.1, 1.2, 0.86], 0x5e605f, LOUVER); }
       if (st === STYLE.INDUSTRIAL && top - bgmed[b] * 0.01 > 11 && K.era < 1935 && d(150) < 0.1 && at(bl * 0.2, deep * 0.35, 3.4, 3.4)) { // few are left: the map knows four // a wooden tank on steel legs

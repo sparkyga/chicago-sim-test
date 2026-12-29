@@ -62,7 +62,7 @@ export function backPorch(S: Shape, P: Porch) {
   }
   // Where the stairs turn on a landing between two floors they have a well of their own at one end, and the rest is floor. In a narrow porch every flight goes from floor to floor before the doors.
   const l = s1 - s0, turn = !half && w > 5.1 && D > 1.9 && d(27) < 0.72, out = (dir * w) / 2, run = turn ? Math.min(3.1, w - 2.4) : 0, zi = out - dir * run, zl = out - dir * 0.95, zig = d(29) < 0.55, up = (k: number) => (zig && k % 2 ? -dir : dir), p = (e: number) => (s0 + s1) / 2 + e;
-  const f0 = turn ? Math.min(zi, -out) : s0, f1 = turn ? Math.max(zi, -out) : s1, y1 = z0(0) > 0.3, stairs = !fresh || turn, mid = (f0 + f1) / 2, hole = P.holes.filter((z) => z > f0 + 0.62 && z < f1 - 0.62).sort((a, b) => Math.abs(a - mid) - Math.abs(b - mid))[0];
+  const f0 = turn ? Math.min(zi, -out) : s0, f1 = turn ? Math.max(zi, -out) : s1, y1 = z0(0) > 0.3, stairs = !fresh || turn, mid = (f0 + f1) / 2, hole = P.holes.filter((z) => z > f0 + 0.62 && z < f1 - 0.62).sort((a, b) => Math.abs(a - mid) - Math.abs(b - mid))[0] ?? (f1 - f0 > 2 && P.holes.every((z) => Math.abs(z - mid) > 1.3) ? mid : undefined);
   for (let k = 0; k < n; k++) {
     const y = z0(k), u = up(k);
     if (k || y1) {

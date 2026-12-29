@@ -216,7 +216,7 @@ const BLOCK = [0xa08a72, 0x9b8064, 0x9a8a7a, 0xd8ccb0, 0xa89c90, 0xa08a72, 0xb3a
 /** The colours of a building: front, other walls, roof. */
 export function paintOf(a: Pack['a'], b: number, pitched = false): { front: number[]; side: number[]; roof: number[] } {
   const st = a.bstyle[b], sd = a.bseed[b], p = pageOf(a, b), front = p?.wall !== undefined ? rgb(p.wall) : buildingColor(st, a.btone?.[b] ?? sd, a.brow?.[b] ?? 0, sd);
-  return { front, side: p?.side !== undefined ? rgb(p.side) : p?.round ? front : !p && !(a.bflag[b] & 16) && a.byear?.[b] >= 185 && st >= STYLE.BRICK && st <= STYLE.MODERN && st !== STYLE.COURTYARD ? (dice(a.brow?.[b] ?? sd, 15) < 0.45 ? front : BLOCK[sd % 7]) : sideColor(st, sd, front), roof: p?.roof !== undefined ? rgb(p.roof) : a.tint && (a.broof?.[b] ?? 0) & 31 ? rgb(a.tint[(a.broof[b] & 31) - 1]).map((v) => v * (pitched ? 0.84 : 1)) : roofColor(st, sd, pitched) }; // measured from the air, see pipeline/build_roofs.py. A slope catches more sun than a flat roof
+  return { front, side: p?.side !== undefined ? rgb(p.side) : p?.round ? front : !p && !(a.bflag[b] & 16) && a.byear?.[b] >= 185 && st >= STYLE.BRICK && st <= STYLE.MODERN && st !== STYLE.COURTYARD ? (dice(a.brow?.[b] ?? sd, 15) < 0.45 ? front : BLOCK[sd % 7]) : sideColor(st, sd, front), roof: p?.roof !== undefined ? rgb(p.roof) : a.tint && (a.broof?.[b] ?? 0) & 31 ? rgb(a.tint[(a.broof[b] & 31) - 1]).map((v) => (pitched ? 0.84 * Math.min(v, 140 + (v - 140) * 0.4) : v)) : roofColor(st, sd, pitched) }; // measured from the air, see pipeline/build_roofs.py. A slope catches more sun than a flat roof
 }
 /** Put into a look what the book says. */
 function bookish(L: Look, p: Page, a: Pack['a'], b: number) {

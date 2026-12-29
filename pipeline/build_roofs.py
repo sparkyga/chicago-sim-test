@@ -114,6 +114,7 @@ if __name__ == "__main__":
     with get_context("fork").Pool(4) as pool:  # the picture is there for all four without a copy
         at, col, busy, *sort = zip(*sorted((r for q in pool.map(part, range(4)) for r in q), key=lambda r: r[0]))
     C = 255 * GAIN * (np.array(col) / 255) ** BEND
+    C *= np.maximum(1, 66 / np.maximum(C.mean(1), 8))[:, None]  # tar is dark gray in the sun; what is darker lay in the shadow
     K, n = table(C)
     out = np.zeros(len(H("seed")), np.uint8)
     at = np.array(at)

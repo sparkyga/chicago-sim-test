@@ -29,6 +29,8 @@ vec3 backside(vec3 c, float u, float v, float L, float H, float sd, float kind, 
   if (brick > 0.5) {
     #ifndef LITE
     // From across the yard single bricks run together, but the pale and the burnt ones still show.
+    float pairs = floor(v / 0.15), soft_ = smoothstep(0.012, 0.034, px) * (1.0 - smoothstep(0.045, 0.10, px));
+    c *= 1.0 + soft_ * 0.36 * (h21(vec2(floor(u / 0.215 + pairs * 0.5), pairs + s2)) - 0.5); // where the joints fade the bricks stay, two courses in one, so that the wall does not turn plain at a line
     float speck = nz(vec2(u / 0.23, v / 0.078) + s2), cloud = nz(vec2(u * 0.55, v * 1.1) + s2);
     c *= 1.0 + (1.0 - smoothstep(0.03, 0.14, px)) * smoothstep(0.008, 0.03, px) * 0.62 * (speck - 0.5) + m * 0.30 * (cloud - 0.5);
     #endif
@@ -39,8 +41,8 @@ vec3 backside(vec3 c, float u, float v, float L, float H, float sd, float kind, 
     c *= 1.0 - 0.20 * smoothstep(H - 4.5, H - up - 0.3, v) * (1.0 - smoothstep(H - up - 0.2, H - up, v)) * nz(vec2(u * 0.6, v * 0.25) + s2);
     // Holes that somebody has closed: a window bricked up, a square of new brick, mortar smeared over cracks.
     vec2 q = vec2(u / 4.3, v / 3.1), i = floor(q), f = (fract(q) - 0.5) * vec2(4.3, 3.1); float r = h21(i * 1.9 + s2), ok = clear * step(1.0, i.y * 3.1 + 1.0) * step(v, H - 1.2);
-    if (r < 0.16) { float k = band(f.x, -0.48, 0.48, e) * band(f.y, -0.85, 0.85, g); c = mix(c, r < 0.08 ? c * vec3(0.74, 0.68, 0.66) : c * 1.22, m * ok * k * 0.8); c *= 1.0 - 0.35 * m * ok * band(f.x, -0.55, 0.55, e) * band(f.y, -0.99, -0.85, g); }
-    else if (r > 0.86) { float w = 0.5 + 1.1 * fract(r * 53.0), h = 0.4 + 0.9 * fract(r * 97.0), st_ = 0.1 * floor(3.0 * h11(floor(v / 0.225) + r * 90.0)); c = mix(c, mix(vec3(0.42, 0.34, 0.27), c, 0.45), m * ok * 0.75 * band(f.x, -w - st_, w - st_, e) * band(f.y, -h, h, g)); }
+    if (r < 0.16 && kind < 0.5) { float k = band(f.x, -0.48, 0.48, e) * band(f.y, -0.85, 0.85, g); c = mix(c, r < 0.08 ? c * vec3(0.74, 0.68, 0.66) : c * 1.22, m * ok * k * 0.8); c *= 1.0 - 0.35 * m * ok * band(f.x, -0.55, 0.55, e) * band(f.y, -0.99, -0.85, g); }
+    else if (r > 0.86) { float w = 0.5 + 1.1 * fract(r * 53.0), h = 0.4 + 0.9 * fract(r * 97.0), st_ = 0.1 * floor(3.0 * h11(floor(v / 0.225) + r * 90.0)); c = mix(c, mix(vec3(0.42, 0.34, 0.27), c, 0.45), m * ok * (kind < 0.5 ? 0.75 : 0.3) * band(f.x, -w - st_, w - st_, e) * band(f.y, -h, h, g)); }
 // Rain has washed lime out of the joints under the top and left pale streaks.
     c = mix(c, vec3(0.46, 0.43, 0.38), m * 0.18 * step(0.6, fract(sd * 0.83)) * smoothstep(0.55, 0.85, nz(vec2(u * 2.1, v * 0.17) + s2 * 0.3)) * smoothstep(H - 6.0, H - 1.5, v));
   }
