@@ -37,7 +37,7 @@ export class Stands {
   private curbs = new Map<number, number[]>(); private things = new Map<number, number[]>(); private walls = new Map<number, number[]>(); private mouths: number[];
   /** Where trunks stand already. */ private taken = new Map<number, number[]>();
   /** `plan`: the ground with the houses drawn in (plan.ts). `cars` five numbers each, `lines` fences of the map: ends in chunk metres. `shut`: a place made by hand that wants no trees. */
-  constructor(a: Pack['a'], private size: number, private plan: Uint8Array | null, private H: HeightGrid, posts: number[], private steps: number[], private doors: number[], private pads: number[], private cars: Float32Array, lines: number[][], private shut: (x: number, z: number) => boolean) {
+  constructor(a: Pack['a'], private size: number, private plan: Uint8Array | null, private H: HeightGrid, posts: number[], private steps: number[], private doors: number[], private pads: number[], private feet: number[], private cars: Float32Array, lines: number[][], private shut: (x: number, z: number) => boolean) {
     const q = size / 65535, sk = a.sk as Uint16Array | undefined;
     if (sk) for (let o = 0; o < sk.length; o += 6) if (ROAD[sk[o + 5]] && sk[o + 4] !== C.WALL) this.line(this.curbs, sk[o] * q, sk[o + 1] * q, sk[o + 2] * q, sk[o + 3] * q, 0);
     if (a.px) for (let i = 0; i < a.px.length; i++) { const r = STEM[a.pt[i]]; if (r) this.point(this.things, a.px[i] * q, a.py[i] * q, r); }
@@ -86,7 +86,7 @@ export class Stands {
       const dx = x - D[k], dz = z - D[k + 1]; if (!D[k + 3] || Math.abs(dx) + Math.abs(dz) > 8) continue;
       const c = Math.cos(D[k + 2]), s = Math.sin(D[k + 2]), d = dx * c - dz * s; if (d > -0.3 && d < Math.min(5, Math.max(2.5, D[k + 3])) && Math.abs(dx * s + dz * c) < r + 0.55) return true;
     }
-    for (let k = 0, P = this.pads; k < P.length; k += 9) { const dx = x - P[k], dz = z - P[k + 1]; if (Math.abs(dx) + Math.abs(dz) > 14) continue; const c = Math.cos(P[k + 2]), s = Math.sin(P[k + 2]), u = dx * c - dz * s, w = dx * s + dz * c; if (u > P[k + 3] - r && u < P[k + 4] + r && w > P[k + 5] - r && w < P[k + 6] + r) return true; } // porches
+    for (const [P, n] of [[this.pads, 9], [this.feet, 7]] as const) for (let k = 0; k < P.length; k += n) { const dx = x - P[k], dz = z - P[k + 1]; if (Math.abs(dx) + Math.abs(dz) > 14) continue; const c = Math.cos(P[k + 2]), s = Math.sin(P[k + 2]), u = dx * c - dz * s, w = dx * s + dz * c; if (u > P[k + 3] - r && u < P[k + 4] + r && w > P[k + 5] - r && w < P[k + 6] + r) return true; } // porches, front and back
     for (let k = 0; k < M.length; k += 6) { const dx = x - M[k], dz = z - M[k + 1], d = dx * M[k + 2] + dz * M[k + 3]; if (d > 0 && d < M[k + 5] + 0.3 && Math.abs(dx * M[k + 3] - dz * M[k + 2]) < M[k + 4] + r) return true; }
     return false;
   }

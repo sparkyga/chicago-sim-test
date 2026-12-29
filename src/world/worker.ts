@@ -263,11 +263,11 @@ self.onmessage = async (e: MessageEvent<Job>) => {
       if (a.bstyle) { cutCorners(a); settle(a, j.size); pave(a, j.size); Object.assign(a, { made: (j.clear ?? []).filter((c) => c.what & ~(20 | ROOFS)).map((c) => c.ring) }); } // the places made by hand, for back porches
       if (j.float?.length) lower(a, j.float);
       const docks = j.float?.length && a.cls ? docked(j.float) : undefined;
-      const base = ((j.want ?? WANT.ALL) & WANT.BASE) > 0, t0 = performance.now(), H = docks ? new Stand(a.hgt as Int16Array, a.cls as Uint8Array, docks) : new HeightGrid(a.hgt as Int16Array), posts: number[] = [], steps: number[] = [], doors: number[] = [], pads: number[] = [];
-      const decks = buildDecks(p, j.size), ground = buildGround(p, j.size, decks && new DeckGrid(decks, 0, 0), docks), facades = base && a.bstyle ? buildFacades(p) : null, props = buildProps(p, j.size, H, posts, steps, doors, pads);
+      const base = ((j.want ?? WANT.ALL) & WANT.BASE) > 0, t0 = performance.now(), H = docks ? new Stand(a.hgt as Int16Array, a.cls as Uint8Array, docks) : new HeightGrid(a.hgt as Int16Array), posts: number[] = [], steps: number[] = [], doors: number[] = [], pads: number[] = [], feet: number[] = [];
+      const decks = buildDecks(p, j.size), ground = buildGround(p, j.size, decks && new DeckGrid(decks, 0, 0), docks), facades = base && a.bstyle ? buildFacades(p) : null, props = buildProps(p, j.size, H, posts, steps, doors, pads, feet);
       const bare = (j.clear ?? []).filter((c) => c.what & 1), plan = withHouses(p, j.size, pads), cars = buildCars(p, j.size, H), lines = fencesOf(await fencesFrom(from('fences.bin')), j.size, x0, z0);
-      const stands = new Stands(a, j.size, plan, H, posts, steps, doors, pads, cars.box, lines.flatMap(({ line }) => line.slice(1).map((b, i) => [...line[i], ...b])), (x, z) => bare.some((c) => inRing(c.ring, x, z))), trees = buildTrees(p, j.size, H, posts, stands, j.plant?.length); let had = posts.length;
-      const green = await grow(p, j, H, ground, trees, posts, steps, doors, pads, decks?.tri, facades, plan, lines); // before the posts are packed: sheds and grills are solid
+      const stands = new Stands(a, j.size, plan, H, posts, steps, doors, pads, feet, cars.box, lines.flatMap(({ line }) => line.slice(1).map((b, i) => [...line[i], ...b])), (x, z) => bare.some((c) => inRing(c.ring, x, z))), trees = buildTrees(p, j.size, H, posts, stands, j.plant?.length); let had = posts.length;
+      const green = await grow(p, j, H, ground, trees, posts, steps, doors, pads, feet, decks?.tri, facades, plan, lines); // before the posts are packed: sheds and grills are solid
       if (!base) { // the rest is there already
         (self as unknown as Worker).postMessage({ id: j.id, res: res = { ...green, balls: [null, null, null, null, green.drift && ballOf(green.drift.pos)], posts: new Float32Array(posts.slice(had)), ms: performance.now() - t0 } }, [...buffers(res, new Set())]);
         return;
