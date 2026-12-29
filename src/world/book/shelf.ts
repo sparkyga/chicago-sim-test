@@ -5,6 +5,7 @@ import type { Page } from './index';
 export const PARTS: Record<string, Part<Page[]>> = {
   lakeviewwest: part(() => import('./lakeviewwest'), (m) => m.lakeviewwest),
   lakevieweast: part(() => import('./lakevieweast'), (m) => m.lakevieweast),
+  lakevieweast2: part(() => import('./lakevieweast-south'), (m) => m.sides),
   broadway: part(() => import('./broadway'), (m) => m.broadway),
   wrigleyville: part(() => import('./wrigleyville'), (m) => m.wrigleyville),
   southport: part(() => import('./southport'), (m) => m.southport),
