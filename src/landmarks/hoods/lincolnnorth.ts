@@ -22,7 +22,7 @@ import { d458, d470, d472, d474, d476, d480, d522, d526, w529, w533, w535, w541 
 import { a557, a559, a560, a561, a562, a563, a564, a565, a566, a568, a600, a604, a606, a608, a609, a622, a626 } from './lincolnnorth-arlington';
 import { andoHouse, gallery, terraCotta } from './lincolnnorth-works';
 import { flats } from './lincolnnorth-flats';
-import { costco, HOUSE, jewel, menards, storage, substation, traderJoes, YARD } from './lincolnnorth-stores';
+import { commonNorth, costco, HOUSE, jewel, menards, storage, substation, traderJoes, YARD } from './lincolnnorth-stores';
 
 /** Lincoln Park north of Fullerton Avenue: what is added by hand to schools, churches, parks and houses, see world/book/lincolnnorth.ts for the walls themselves. */
 export function lincolnnorth(g: Game) {
@@ -100,7 +100,7 @@ export function lincolnnorth(g: Game) {
   // Clybourn Avenue: the substation, which the tiles of the map do not have, and the large stores. Trader Joe's on Diversey Parkway.
   for (const ring of [HOUSE, YARD]) { g.world.clearing(ring, { cars: false, plants: true }); repave(g, ring, { [C.LAWN]: C.PAVED, [C.GRASS]: C.PAVED }); } g.world.clearing([[-2213, -1242], [-2168, -1190], [-2136, -1207], [-2186, -1264]], { buildings: true, doors: true, cars: false, plants: true }); g.world.enclose(YARD, [-2146, -1159, 2.2]);
   group(g, 'ln:substation', -2152, -1196, 'chunk', substation);
-  group(g, 'ln:costco', -2262, -1040, 260, costco); group(g, 'ln:menards', -2030, -1140, 260, menards); group(g, 'ln:jewel', -2000, -820, 260, jewel); group(g, 'ln:storage', -2212, -1262, 260, storage); group(g, 'ln:traderjoes', 312, -1384, 260, traderJoes); flats(g);
+  group(g, 'ln:costco', -2262, -1040, 260, costco); group(g, 'ln:menards', -2030, -1140, 260, menards); group(g, 'ln:jewel', -2000, -820, 260, jewel); group(g, 'ln:storage', -2212, -1262, 260, storage); group(g, 'ln:traderjoes', 312, -1384, 260, traderJoes); flats(g); group(g, 'ln:common', 175, -597, 220, commonNorth);
 }
 /** Houses along a street, each a group of its own. Seven neighbors share the sheet for their numbers and signs: one sheet a house would be sixty draw calls more on Orchard Street. */
 function block(g: Game, id: string, houses: [no: string, x: number, z: number, draw: (k: Kit) => void][]) {

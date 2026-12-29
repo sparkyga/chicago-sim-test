@@ -91,9 +91,9 @@ export function carve(g: { pos: Float32Array; nrm: Int8Array; cls: Uint8Array; i
     }
   }
   if (soil >= count) laid = out.length;
-  out.push(...skirt);
+  out.push(...skirt); const land = out.length;
   const join = <T extends Float32Array | Int8Array | Uint8Array | Uint32Array>(a: T, b: ArrayLike<number>): T => { const n = new (a.constructor as new (n: number) => T)(a.length + b.length); n.set(a); n.set(b, a.length); return n; };
-  return { pos: join(pos, P), nrm: join(nrm, M), cls: join(cls, K), idx: join(Uint32Array.from(out), idx.subarray(count)), laid };
+  return { pos: join(pos, P), nrm: join(nrm, M), cls: join(cls, K), idx: join(Uint32Array.from(out), idx.subarray(count)), flat: laid, land };
 }
 
 export const PAST = 6, RISE = 0.8, FAR = 0.6, /** The cut begins inside the wall. */ IN = 0.1;

@@ -98,6 +98,7 @@ export const OUTSIDE: Parts = {
   bloomingdale: part(() => import('./exteriors/bloomingdale'), (m) => m.bloomingdale),
   mends: part(() => import('./exteriors/mends'), (m) => m.mends),
   viaducts: part(() => import('./exteriors/viaducts'), (m) => m.viaducts),
+  passages: part(() => import('./exteriors/passages'), (m) => m.passages),
   underpasses: part(() => import('./exteriors/underpasses'), (m) => m.underpasses),
   banks: part(() => import('./exteriors/banks'), (m) => m.banks),
   works: part(() => import('./exteriors/works'), (m) => m.works),

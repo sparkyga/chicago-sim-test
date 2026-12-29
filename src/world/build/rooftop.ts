@@ -6,18 +6,18 @@ import { dice } from './look';
 type Idx = Shape['idx'];
 const LUMBER = [0x8c7759, 0x7a6048, 0x8b857b, 0x6b5442, 0x9a8468], IRON = [0x232527, 0x232527, 0x6f5a45, 0xb9b6ad];
 
-/** A deck of boards w by e with a railing, a table under an umbrella, tubs with plants, and now and then a pergola or a grill. `near`: where small things go that nobody sees from afar. */
-export function deckOn(S: Shape, sd: number, w: number, e: number, near: Idx, pergola: boolean) {
+/** A deck of boards w by e with a railing, a table under an umbrella, tubs with plants, and now and then a pergola or a grill. `near`: where small things go that nobody sees from afar, `fine`: and that a phone does without. */
+export function deckOn(S: Shape, sd: number, w: number, e: number, near: Idx, fine: Idx, pergola: boolean) {
   const d = (k: number) => dice(sd, 140 + k), main = S.idx, y = 0.24, x = w / 2, z = e / 2, wood = LUMBER[sd % 5], iron = IRON[(sd >> 3) % 4], h = 1.05;
   S.quad([-x, y, z], [x, y, z], [x, y, -z], [-x, y, -z], wood, BOARDS);
-  const C = [[-x, z], [x, z], [x, -z], [-x, -z]]; for (let k = 0; k < 4; k++) { const [ax, az] = C[k], [bx, bz] = C[(k + 1) % 4]; S.quad([ax, -0.02, az], [bx, -0.02, bz], [bx, y, bz], [ax, y, az], wood); railing(S, near, [ax, y, az], [bx, y, bz], h, iron); }
+  const C = [[-x, z], [x, z], [x, -z], [-x, -z]]; for (let k = 0; k < 4; k++) { const [ax, az] = C[k], [bx, bz] = C[(k + 1) % 4]; S.idx = near; S.quad([ax, -0.02, az], [bx, -0.02, bz], [bx, y, bz], [ax, y, az], wood); S.idx = main; railing(S, near, [ax, y, az], [bx, y, bz], h, iron); }
   const m = d(0) < 0.5 ? 1 : -1, cloth = [0x8a3b33, 0x2f4f63, 0xd9d2c0, 0x4d6048, 0xc9b48a][Math.floor(d(1) * 5)];
   if (pergola && w > 3.2 && e > 2.8) { // over one half of it
     const q = Math.min(3.4, w * 0.5), x0 = m > 0 ? x - q - 0.15 : -x + 0.15, x1 = x0 + q, z1 = Math.min(z - 0.15, 1.6), top = y + 2.35, c = LUMBER[(sd >> 2) % 5];
     for (const a of [x0, x1]) for (const b of [-z1, z1]) S.box(a, (y + top) / 2, b, 0.13, top - y, 0.13, c, 0, 'tb');
     for (const b of [-z1, z1]) S.box((x0 + x1) / 2, top + 0.08, b, q + 0.5, 0.17, 0.07, c); S.idx = near; for (let k = 0; k < 7; k++) S.box(x0 + (q * k) / 6, top + 0.22, 0, 0.06, 0.13, 2 * z1 + 0.5, c, 0, 'b');
   }
-  S.idx = near;
+  S.idx = fine;
   const tx = -m * x * 0.42, tz = (d(2) - 0.5) * z * 0.5, seat = [0x3b3d3f, 0x8b857b, 0xd8d5cc][sd % 3];
   if (w > 2.4 && e > 2.2) {
     S.box(tx, y + 0.71, tz, 0.95, 0.05, 0.95, seat); S.box(tx, y + 0.35, tz, 0.08, 0.7, 0.08, seat, 0, 'tb');

@@ -457,7 +457,13 @@ void facade(inout vec3 col, inout vec3 glow, vec3 N, vec3 V, vec4 inf, vec4 lk, 
     else if (make == 3 && ground && !shopH && fract(sd * 0.53) < 0.6) wall *= mix(1.0, 0.5, upto(v, base + fh - 0.16, g));
   }
   #endif
-  if (side && !raw && st > 0.5 && st < 8.5) wall = backside(wall, u, v, L, H, sd, float(kind), masonry && st < 7.5 && bk > 0.5 ? 1.0 : 0.0, 1.0 - max(on * band(fu, -a - 0.25, a + 0.25, e) * band(fv, lo - 0.2, hi + 0.25, g), 0.0), px, e, g); // backs.ts
+  if (side && !raw && st > 0.5 && st < 9.5) {
+    float clear = 1.0 - on * band(fu, -a - 0.25, a + 0.25, e) * band(fv, lo - 0.2, hi + 0.25, g);
+    wall = backside(wall, u, v, L, H, sd, float(kind), masonry && !(st > 7.5 && st < 8.5) && bk > 0.5 ? 1.0 : 0.0, clear, px, e, g); // backs.ts
+    #ifdef BIG
+    if (L > 18.0 && ground && st > 6.5 && lk.w < 0.5) wall = piers(wall, u, v, L, H, sd, st > 7.5 && st < 8.5 ? L / max(1.0, floor(store ? (L - 0.35) / 9.0 : L / 6.5)) : 0.0, float(kind) < 0.5 ? 1.0 : 0.0, clear, px, e, g);
+    #endif
+  }
   bool quoins = (mark & 8) != 0 && kind == 2 && !bay && L > 1.4;
   if (st > 1.5) {
     if (!side) {

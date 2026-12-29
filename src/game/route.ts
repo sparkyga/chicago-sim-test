@@ -1,3 +1,4 @@
+import { bends } from '../landmarks/exteriors/passages.ways';
 import { MAIN, RAMP, type Net } from '../landmarks/street/net';
 import { C } from '../world/classes';
 import { loadPack } from '../world/format';
@@ -318,6 +319,7 @@ export class Router {
       out.push(this.seat(way0[i], way));
       let j = i + 1;
       for (let s = 2; s > 0 && i + s < way0.length; s = Math.min(s + 2, s * 1.5 | 0)) { if (direct(way0[i], way0[i + s]) <= (cost[i + s] - cost[i]) * 1.015 + 2) j = i + s; else if (s > (j - i) * 1.6 + 6) break; }
+      if (j === i + 1 && links?.get(way0[i])?.some(([q]) => q === way0[j])) { const [a, b] = [this.seat(way0[i], way), this.seat(way0[j], way)], l = bends(a[0], a[1], b[0], b[1]); if (l) out.push(...l); } // a tunnel for walkers is not straight from end to end
       if (j === i + 1) squares.push(way0[j]); else direct(way0[i], way0[j], (k) => squares.push(k));
       i = j;
       yield;

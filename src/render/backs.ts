@@ -55,4 +55,16 @@ vec3 backside(vec3 c, float u, float v, float L, float H, float sd, float kind, 
   }
   return c;
 }
+
+/** Long walls at the sides and the back of schools, stores and factories: piers that carry the roof, a foot, sunk panels between the piers where there are no windows, louvers up high. step_: the bays that the wall has already, or 0. clear: no window here. */
+vec3 piers(vec3 c, float u, float v, float L, float H, float sd, float step_, float blind, float clear, float px, float e, float g) {
+  float m = 1.0 - smoothstep(0.14, 0.5, px), w = step_ > 0.0 ? step_ : L / floor(L / (6.4 + 2.2 * fract(sd * 0.21))), i = floor(u / w), x = abs(u - (i + 0.5) * w), in_ = w * 0.5 - 0.34, r = h21(vec2(i * 2.7, sd));
+  float pier = step_ > 0.0 ? 0.0 : from(x, in_, e) * upto(v, H - 0.9, g);
+  c *= 1.0 + m * (0.08 * pier - (step_ > 0.0 ? 0.0 : 0.30) * band(x, in_ - 0.10, in_, e) * upto(v, H - 0.9, g));
+  c *= 1.0 - m * 0.16 * upto(v, 0.95, g); c = mix(c, c * 1.18 + 0.02, m * band(v, 0.95, 1.10, g));
+  if (H > 5.5) { c *= 1.0 - 0.22 * m * band(v, H - 1.02, H - 0.9, g); if (fract(sd * 0.37) < 0.5) c = mix(c, c * 1.22 + 0.02, m * clear * band(v, H - 1.75, H - 1.5, g)); }
+  if (blind > 0.5 && fract(sd * 0.57) < 0.6) { float a = in_ - 0.75, y1 = H - 2.1, k = band(x, -1.0, a, e) * band(v, 1.75, y1, g); c *= 1.0 - m * (0.09 * k + 0.22 * k * (1.0 - band(x, -1.0, a - 0.09, e) * upto(v, y1 - 0.12, g))); }
+  if (r < 0.28 && H > 4.4) { float y = v - (H - 2.9), k = clear * m * band(x, -1.0, 0.75, e) * band(y, 0.0, 0.7, g); c = mix(c, vec3(0.30, 0.30, 0.29) * (1.0 - 0.45 * (1.0 - smoothstep(0.02, 0.07, px)) * band(fract(y / 0.1), 0.0, 0.4, g / 0.1)), k); c *= 1.0 - 0.2 * m * clear * band(x, -1.0, 0.7, 0.2) * smoothstep(-1.8, 0.0, y) * step(y, 0.0); }
+  return c;
+}
 `;
