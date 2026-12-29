@@ -10,8 +10,8 @@ Sent in by the neighborhoods, places as x,z. Many were seen before the new rules
 - Branches across the sidewalk at head height: -2272,1850
 - A tree before the door of 1648 W Division: -1614,1780
 - Plants that hang from the wall of the trail read as chains of brown squares: -3040,681; -2583,656
-- DePaul, seen after the merge of trees: trunk in the walk -326,-790; -170,-894; -183,332; -175,635; -163,14; on its edge with a narrow way left -134,734; -34,-998; -183,298; utility pole in the walk at an alley -32.6,-797
-- Trunk in the line of an iron fence, bars run into it: -580,36; -135,-996; -57,808; 116,-427
+- ~~DePaul, seen after the merge of trees: trunk in the walk -326,-790; -170,-894; -183,332; -175,635; -163,14; -134,734; -34,-998; -183,298; utility pole -32.6,-797~~ gone, looked at again by eyes-lincoln
+- Trunk in the line of an iron fence, bars run into it: -580,36; -57,808; ~~-135,-996; 116,-427~~ gone. Found by eyes-lincoln: -316,-926 (Jonquil Park at Lincoln); 25,-394 (gate on Belden); 824,-311
 
 ## walks (done, so for the critics)
 - 957,652; -2480,-1050 (wedge of ground over the walk); 117,-2060; stop lines at -946,-1795
@@ -21,7 +21,8 @@ Sent in by the neighborhoods, places as x,z. Many were seen before the new rules
 ## What hangs on houses (joints is done, so for eyes-ne)
 - **First:** pieces of black railing on the front without a floor behind them, a rule of the types since 1950 (a rail without its slab, or where the wall steps back): 2800 N Orchard, on the parapet over the shops, seen from 280.6,-1444.8; 2222 W Diversey, seen from -2827.7,-1348.9; -1700,1749. Perhaps gone: -1851,1291; -1686,1205
 - 163 trunks in things made by hand, many along the quays (`joints.mjs --list "made by hand > trunk"`), for eyes-nw
-- A house's corner or bay fills half the walk, as surveyed: -506.7,3.6; -123,451. Steps on the walk: -178.5,500 (the yard fence runs into them); -180,433
+- A house's corner or bay fills half the walk, as surveyed: -506.7,3.6; -123,451. ~~Steps on the walk: -178.5,500; -180,433~~ they end at its edge
+- Seen by eyes-lincoln: a door 0.9 m above the lawn without steps -492,-729; an awning post in the front stairs -7,-820; a path of red brick that ends at a closed wall -117,-918
 
 ## viaducts (done, so for eyes-se)
 - Hole in the ground, outside the border: -3414,683
@@ -37,12 +38,13 @@ Sent in by the neighborhoods, places as x,z. Many were seen before the new rules
 
 ## fences (done, so for the critics)
 - Lone pieces: 463,1402; -65,1588; -1527,-1924; in the strip at the curb -2796,949; -2499,575
-- DePaul, seen after the merge: chain link flat before a factory front, across its doors: -597,493; -549,631; -521,611 (ends on the walk)
-- Chain link through or right behind an iron fence: -479,-41; -583,-71. Across the front path before the stairs: -396,-75
+- ~~DePaul, seen after the merge: chain link flat before a factory front, across its doors: -597,493; -549,631; -521,611 (ends on the walk)~~ mended
+- Chain link through or right behind an iron fence: -479,-41; ~~-583,-71~~. ~~Across the front path before the stairs: -396,-75~~ no fault: two pieces, the path between them is open
 - From a few metres on the mesh is gone and the top bar hangs alone: -432,-1215; -410,443; 23,-115; -89,120; -224,-1256
 - Black frame of two rails without bars before a wall: -388,464; -498,-136. Short piece alone beside the steps: -355,276; -355,313; -285,305; -244,-388; 2,-253
 
 ## Nobody yet
+- Lawn that rises over the foot of the ground floor, Sanctuary Townhomes on Kenmore: -384,-545
 - Names of made-up shops repeat within sight: -2020,1845; -1850,1890; one name over every bay: -1645,1820; -2055,1248
 - Name of a factory two or three times on one front, perhaps gone: -2968,840; -1845,1652; -1658,835; -2289,680; -1975,930; -2700,790; -2720,798
 
