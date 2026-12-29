@@ -570,7 +570,6 @@ export const HUNG: number[][] = [
   [-2372.4, 2292, 1], // edge:136
   [-2371.4, -1109.1], // ext:lathrop
   [-2371, -3814.3], // edge:62, ext:wt-lincoln
-  [-2369.3, -1270], // ext:lathropnorth
   [-2368.9, -3840.7], // edge:62, ext:wt-lincoln
   [-2368.9, 487.5], // ext:bk-moffat-2022
   [-2366.2, 2297, 1], // edge:136
