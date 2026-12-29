@@ -110,7 +110,7 @@ export class Stands {
     if (!stay) for (let q = 0; q < 8; q++) if (this.at(x + (r + 0.35) * Math.cos(q * 0.7854), z + (r + 0.35) * Math.sin(q * 0.7854)) === C.BUILDING) return false;
     const c = this.curb(x, z, hard ? 7 : r + 0.3); if (c.d < r + (stay ? 0.05 : 0.15)) return false;
     if (hard) { // before a front there is only the strip at the curb
-      if (curb || c.d < 4.6 || k === C.SIDEWALK || c.d < 7 && this.wall(x, z, c.d, this.H.at(x, z) + 1.5) < c.d) { if (c.d < r + NEAR - (stay ? 0.15 : 0) || c.d > r + FAR + (stay ? 0.1 : 0) || !this.room(x, z, -c.nx, -c.nz, r, r + PASS)) return false; }
+      if (stay && c.d > 7 && this.rim(x, z) < 6) { /* the curb may lie in the next block: whoever stands wrong here is on the list */ } else if (curb || c.d < 4.6 || k === C.SIDEWALK || c.d < 7 && this.wall(x, z, c.d, this.H.at(x, z) + 1.5) < c.d) { if (c.d < r + NEAR - (stay ? 0.15 : 0) || c.d > r + FAR + (stay ? 0.1 : 0) || !this.room(x, z, -c.nx, -c.nz, r, r + PASS)) return false; }
       else { let n = 0; for (let q = 0; q < 8 && !n; q++) if (this.room(x, z, Math.cos(q * 0.7854), Math.sin(q * 0.7854), r, r + PASS)) n++; if (!n) return false; }
     }
     if (this.slot(x, z, stay ? 1 : 1.6)) return false; // where nobody gets past, no tree either
@@ -140,8 +140,8 @@ export class Stands {
     const add = (X: number, Z: number, more = 0) => { const d = Math.hypot(X - x, Z - z); if (d < far && X > 0.05 && Z > 0.05 && X < this.size - 0.05 && Z < this.size - 0.05) all.push([d + more + (this.rim(X, Z) < Math.min(2, this.rim(x, z)) ? 1.5 : 0), X, Z]); };
     if (c.d < 7) for (const s of [0, 0.4, -0.4, 0.8, -0.8, 1.3, -1.3, 1.9, -1.9, 2.5, -2.5, 3, -3]) for (const d of [r + 0.45, 0.95, 1.3, 1.7]) add(x + c.nx * (c.d - d) - c.nz * s, z + c.nz * (c.d - d) + c.nx * s);
     // Away from the street only if there is nothing at the curb: behind the walk begins somebody's garden. Before shops there is none, and a tree without a place at the curb goes.
-    const street = walk && c.d < 7, shops = street && shopping(this.from[0] + x, this.from[1] + z);
-    for (let d = 0.3; d < far; d += 0.3) for (let q = 0; q < 16; q++) { const u = Math.cos(q * 0.3927), v = Math.sin(q * 0.3927), back = street && u * c.nx + v * c.nz < 0; if (!(back && shops) && !(back && this.wall(x + u * d, z + v * d, 1.6, this.H.at(x, z) + 1.5) < 1.6)) add(x + u * d, z + v * d, back ? 2.5 : 0); }
+    const street = walk && (c.d < 7 || this.rim(x, z) < 6), shops = street && shopping(this.from[0] + x, this.from[1] + z);
+    for (let d = 0.3; d < far; d += 0.3) for (let q = 0; q < 16; q++) { const u = Math.cos(q * 0.3927), v = Math.sin(q * 0.3927), back = street && (c.d > 7 || u * c.nx + v * c.nz < 0); if (!(back && shops) && !(back && this.wall(x + u * d, z + v * d, 1.6, this.H.at(x, z) + 1.5) < 1.6)) add(x + u * d, z + v * d, back ? 2.5 : 0); }
     all.sort((p, q) => p[0] - q[0]);
     let tight: [number, number] | null = null; // rather a step farther than close beside a hydrant or a wall
     for (const [, X, Z] of all) {
