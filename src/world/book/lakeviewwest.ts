@@ -263,7 +263,6 @@ export const lakeviewwest: Page[] = [
   { at: [-1308, -2165], what: '1451 W Belmont, 2021: two flats over an office. Permit of 2018', kind: 'brick', wall: 0x4f5257, high: 10.4, flat: true, made: true },
   { at: [-1642, -3772], what: '1619 W Irving Park, 2023: six flats with balconies over a restaurant. Permit of 2022, licences', kind: 'brick', wall: 0x8a7a6c, high: 14.0, flat: true, made: true },
   { at: [-1497, -3764], what: '1511 W Irving Park, 2020: nine flats with balconies. Permit', kind: 'brick', wall: 0x9a928a, high: 14.2, flat: true, made: true },
-  { at: [-2213, -1271], what: 'Safeguard Self Storage, 2751 N Clybourn: three floors of small rooms to rent. Licences, outline', kind: 'brick', wall: 0xb6aa94, high: 11.2, flat: true, made: true },
   { at: [-2257, -1306], what: 'Bank at 2785 N Clybourn, one floor beside its parking lot. Map, outline', kind: 'brick', wall: 0x9a7058, high: 5.0, flat: true, made: true },
   { at: [-2360, -1417], what: 'Clybourn Market, 2807 N Clybourn, 1942: a corner store of one floor. Licences, outline', kind: 'brick', wall: 0x8a4a3c, high: 5.0, flat: true, made: true },
   { at: [-2411, -1397], what: '2826 to 2838 N Clybourn, the low stores of the Lathrop Homes, a coffee roaster in them. Licences, outline', kind: 'brick', wall: 0xb99f78, high: 4.4, flat: true, made: true },

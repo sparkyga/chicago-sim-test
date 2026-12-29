@@ -4,8 +4,8 @@ Every street of the part was photographed from the opposite sidewalk, both sides
 
 | What | How many | Where |
 |---|---|---|
-| Blocks of flats, lofts, town houses and stores drawn whole on the outline of the survey | 177 | `landmarks/hoods/lakeviewwest-flats.ts` (the kit), `lakeviewwest-blocks.ts` (one entry a building) |
-| Pages for them, so that the distant view has their height and color | 177, 20 older ones replaced | `book/lakeviewwest.ts` |
+| Blocks of flats, lofts, town houses and stores drawn whole on the outline of the survey | 176 | `landmarks/hoods/lakeviewwest-flats.ts` (the kit), `lakeviewwest-blocks.ts` (one entry a building) |
+| Pages for them, so that the distant view has their height and color | 176, 20 older ones replaced | `book/lakeviewwest.ts` |
 | Walls and corners made anew by hand | Whole Foods on three sides, the fire escape at 3160 N Lincoln, a roof over the tables at Grace Street, a drum at the bank on Diversey, a set-back floor and a copper roof at 1645 W School | `lakeviewwest-stages.ts`, `lakeviewwest-blocks.ts` |
 | Corner houses that had an almost blank wall on the street | 4 | `southport-homes.ts` (`corner`), `southport-lots.ts` |
 | Smaller corrections | the band of the storage house on Irving Park Road between its windows, a page for 3111 N Hoyne | `western-irving.ts`, `book/lakeviewwest.ts` |
@@ -22,7 +22,7 @@ No street camera has been in this part: the two rides in the tool end east of So
 - names of shops from the licences of December 2026;
 - terraces, courts, planted roofs, the round corner of the bank and the turret at School Street from the county's pictures from the air of 2025.
 
-**How a front is divided, the color of its brick and where its balconies hang are guessed** for nearly all of the 177. They look like buildings of their year and size in this city, not like the ones that stand there. An entry whose front rests on even less says "guessed".
+**How a front is divided, the color of its brick and where its balconies hang are guessed** for nearly all of the 176. They look like buildings of their year and size in this city, not like the ones that stand there. An entry whose front rests on even less says "guessed".
 
 ## Up to date
 
@@ -58,5 +58,5 @@ The sweep for places without a way out was not run. New solid things on the grou
 
 ## Lines for LOG.md
 
-- 177 buildings of Lake View West have fronts drawn after their year, size and use. No photograph was found for them.
+- 176 buildings of Lake View West have fronts drawn after their year, size and use. No photograph was found for them.
 - Colors of their brick are guessed.
