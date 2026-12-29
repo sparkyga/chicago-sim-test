@@ -8,6 +8,7 @@ import { alehouse, threecrosses, willow, yondorf } from './oldtown-corners';
 import { grounds } from './oldtown-grounds';
 import { crilly } from './oldtown-crilly';
 import { corner172, dates, gables, gardenwalls, goldgarden, names, stjames, studio309, wacker } from './oldtown-triangle';
+import { towers } from './oldtown-towers';
 import { carling, haas, marshall, parish, plaza, sliver, steelbox } from './oldtown-lasalle';
 import { yards } from './oldtown-yards';
 import { temple } from './oldtown-temple';
@@ -67,7 +68,7 @@ export function oldtown(g: Game) {
   { const apron: [number, number][] = [[487.4, 200.6], [502.3, 200.6], [502.3, 209.3], [487.4, 209.5]]; g.world.clearing(apron, { doors: true, plants: true }); repave(g, apron, { [C.LAWN]: C.PAVED, [C.GRASS]: C.PAVED }); }
   group(g, 'engine22', 500, 210, 220, engine22);
   group(g, 'nearnorthlib', 1114, 1770, 220, nearnorthlib);
-  grounds(g); yards(g);
+  grounds(g); yards(g); towers(g);
   wells();
   menomonee(g);
   orleans(g);
