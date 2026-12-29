@@ -11,7 +11,7 @@ Every third view of `LANES=1 walkall.py` over all parts: 2,147 of 6,439, on 108 
 | garage door into a yard (every garage had one in each wall with room before it) | 6 | 17,727 | 437, garages with no paving near |
 | garage door right before a wall | - | 786 | 5 |
 | garage whose door is not in the wall at the paving | 3 | 674 | 50 |
-| fence across a garage door | 27 | all in front of those wrong doors, as far as looked at again (13) | - |
+| fence across a garage door | 27 | all in front of those wrong doors, as far as looked at again (13) | 0 (`fences.mjs`) |
 | carts before a garage door or a front door | 20 | - | none by rule |
 | pole before a garage door | 2 | 60 | 0 |
 | steps behind a cottage at a window without a door | 3 | 2,515 | 0 |
@@ -25,7 +25,7 @@ Every third view of `LANES=1 walkall.py` over all parts: 2,147 of 6,439, on 108 
 - `alleys.bin` and `alleys.json` are made again and are in the commit: 6,530 poles, `poles.mjs` finds none in the way.
 
 ## Counting
-`node tests/tools/garages.mjs` (7 seconds; `--poles` writes the doors with a pole before them into `pipeline/alleys.json`), `node tests/tools/bare.mjs` (long high walls beside alleys by kind), `backs.mjs`. `fences.mjs` now takes the doors of `gates`; it has not been run since.
+`node tests/tools/garages.mjs` (7 seconds; `--poles` writes the doors with a pole before them into `pipeline/alleys.json`), `node tests/tools/bare.mjs` (long high walls beside alleys by kind), `backs.mjs`. `fences.mjs` takes the doors of `gates` now; the kinds that are left are in it as before.
 
 ## Cost
 Ten streets of `streets10.txt`: 1,309 instead of 1,308 thousand triangles.
