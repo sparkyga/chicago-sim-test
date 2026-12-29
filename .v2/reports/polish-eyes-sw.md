@@ -38,7 +38,7 @@ Both columns with the same tool; the old state only around the 278 places that i
 
 ## Suites
 
-With the new tiles, before the last merge: data 17/17, free 12/12, visit 12/12, green 14/14, walk 9/9, seams 15/15, crossing, curbs and stoops green. On a busy machine green was red once (2 of 45 people did not reach the sidewalk from their door, 1121.5,469 and 284.5,-2615.3) and walk once (a speed check); both passed when run again. Not run here: houses, aprons.
+With the new tiles, before the last merge: data 17/17, free 12/12, visit 12/12, green 14/14, walk 9/9, seams 15/15, crossing, curbs and stoops green. On a busy machine green was red once (2 of 45 people did not reach the sidewalk from their door, 1121.5,469 and 284.5,-2615.3) and walk once (a speed check); both passed when run again. After the last merge: near 8/8, aprons 4/4; houses was still running at the last hand-in.
 
 ## Weak, not mended
 
