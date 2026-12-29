@@ -22,7 +22,7 @@ After is the state before a porch along the whole front got its width back and b
 | Steps and thresholds in a house | 24 | 1 |
 | Doors and walks behind stairs made by hand | 55 | 28 |
 
-After the merge with the houses since 1945 only the sample was counted again: 396 against 612 in a sixth of the map, 380 before that merge.
+A sixth of the map after the merges with `types-new`, `fences` and `trees`: 612 before, 208 now.
 
 ## What changed
 
@@ -32,7 +32,7 @@ After the merge with the houses since 1945 only the sample was counted again: 39
 - A flag hangs beside the roof over the door, on the side that is free, or not at all; over a sidewalk 2.4 m up.
 - A bay is lifted to the second floor when any of the bays of that front would stand on pavement, not only the first; none goes into the house next door.
 - 13 houses on Kenmore and Belden near DePaul had the stairs of the rules inside the stairs made by hand, and a second walk beside them.
-- `over` in `houseTrim.ts`: what hangs out of the fronts and the walks to the doors, for whoever plants trees. With the branch `trees` and ten lines in `trunks.ts` the pairs with trunks in the sample fall from 254 to 108, doors from 27 to 0. The patch is at the end of this page.
+- `over` in `houseTrim.ts` collects what hangs out of the fronts and the whole walks to the doors, and `trunks.ts` keeps trees off it. In the sample 396 pairs became 208, those with trunks 259 became about 70, walks with a trunk in them 79 became 13, doors none. No tree is lost (11,267 in a sixteenth of the map); five of those stand worse than before, three of them at a house.
 
 Ten streets: 1,294 k triangles, no view more than 1 k away from before, one draw call more in one view.
 
@@ -43,12 +43,3 @@ Ten streets: 1,294 k triangles, no view more than 1 k away from before, one draw
 - Which bays stand on pavement rests on the map of half a metre; a page that has seen a bay from the ground can be overruled by it.
 - Lamps, racks, mailboxes and stop signs before 27 doors and in 32 walks and steps belong to `walks`.
 
-## The patch for `trunks.ts`
-
-```diff
---- a/src/world/build/trunks.ts
-+++ b/src/world/build/trunks.ts
-+  private over: number[];
-+    this.over = (a as unknown as { over?: number[] }).over ?? [];
-+    for (let k = 0, O = this.over; k < O.length; k += 7) { const dx = x - O[k], dz = z - O[k + 1]; if (Math.abs(dx) + Math.abs(dz) > 14) continue; const c = Math.cos(O[k + 2]), s = Math.sin(O[k + 2]), u = dx * c - dz * s, w = dx * s + dz * c; if (u > O[k + 3] - r && u < O[k + 4] + r && w > O[k + 5] - r && w < O[k + 6] + r) return true; } // bays, roofs over doors, canopies, balconies
-```
