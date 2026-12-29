@@ -16,8 +16,10 @@ export const WC: XZ[] = [[1092.5, -2162.9], [1095.9, -2152.3], [1099.3, -2145.1]
 const strip = (w: Way, s0: number, s1: number, o0: number, o1: number): XZ[] => { const n = max(1, round((s1 - s0) / 4)), a: XZ[] = [], b: XZ[] = []; for (let i = 0; i <= n; i++) { const s = s0 + ((s1 - s0) * i) / n; a.push(w.off(s, o0)); b.push(w.off(s, o1)); } return [...a, ...b.reverse()]; };
 /** Dashes in the middle and a white line along each edge, as between Fullerton and Oak Street. */
 function paint(k: Kit, w: Way, s0: number, s1: number) {
-  for (let s = Math.ceil(s0 / 4.6) * 4.6; s < s1; s += 4.6) daub(k, [w.off(s, -0.06), w.off(s + 1.1, -0.06), w.off(s + 1.1, 0.06), w.off(s, 0.06)], YELLOW);
-  for (let s = s0; s < s1 - 0.1; s += 8) for (const o of [-1.42, 1.42]) daub(k, strip(w, s, min(s1, s + 8), o - 0.05, o + 0.05), WHITE);
+  // Where the trail runs over a bridge, no lines on the bank and the path below it.
+  const above = (s: number) => [-1.42, 1.42].some((o) => { const [x, z] = w.off(s, o), W = k.g.world, y = W.surface(x, z).y; let up = false; W.chunkAt(x, z)?.decks?.each(x, z, (h) => { if (h > y + 0.6) up = true; }); return up; });
+  for (let s = Math.ceil(s0 / 4.6) * 4.6; s < s1; s += 4.6) if (!above(s) && !above(s + 1.1)) daub(k, [w.off(s, -0.06), w.off(s + 1.1, -0.06), w.off(s + 1.1, 0.06), w.off(s, 0.06)], YELLOW);
+  for (let s = s0; s < s1 - 0.1; s += 8) { const e = min(s1, s + 8), bare = Array.from({ length: 9 }, (_, i) => above(s + i)), cut = bare.some(Boolean) ? Array.from({ length: 8 }, (_, i) => [s + i, min(e, s + i + 1), bare[i] || bare[i + 1]] as const).filter((q) => !q[2] && q[1] > q[0]) : [[s, e] as const]; for (const [a, b] of cut) for (const o of [-1.42, 1.42]) daub(k, strip(w, a, b, o - 0.05, o + 0.05), WHITE); }
 }
 
 /** A bicycle or a walker, drawn with a few lines into a box of side s around (x, y). */

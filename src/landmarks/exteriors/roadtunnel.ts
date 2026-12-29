@@ -79,6 +79,7 @@ export function roadTunnel(g: Game, dry: THREE.Material) {
   const X = RAMP.filter((_, i) => i % 3 === 0), Z = RAMP.filter((_, i) => i % 3 === 1); W.raise([min(...X), min(...Z), max(...X), max(...Z)], (x, z) => soil.get(`${x},${z}`) ?? -99);
   const piece = (a: Cut, b: Cut, roof?: readonly [number, number]): Bore => { const n = (s: XZ, t: XZ): XZ => to(s, t, -0.05), e = roof ? 0.35 : 0, w = (c: Cut): [XZ, XZ] => [to(c.l, c.r, -e), to(c.r, c.l, roof && c === TUBE[0] ? -1.4 : -e)], [[A, B], [E, F]] = [w(a), w(b)], [al, bl, br, ar] = [n(A, E), n(E, A), n(F, B), n(B, F)]; return { p: [[...al, a.y], [...ar, a.y], [...br, b.y], [...bl, b.y]], cls: C.HIGHWAY, roof, whole: roof && true }; }; // they overlap a little: nobody falls through a crack
   W.bore(TUBE.slice(1).map((b, i) => piece(TUBE[i], b, [TUBE[i].roof, b.roof])));
+  W.bore([{ p: [[2185.7, 2008.8, 1.12], [2186.5, 2010.25, 1.12], [2187.3, 2008.7, 1.12], [2187.25, 2008.5, 1.12]], cls: C.PAVED }]); // the corner between this mouth and that of the path
   for (const m of MOUTHS) {
     W.bore([piece(m[0], m[1])]); W.carve(m.map((c) => to(c.l, c.r, -0.14)), m.map((c) => to(c.r, c.l, m === MOUTHS[0] ? 0 : -0.14)), m.map((c) => [c.y + 0.02, c.y + 0.02]), true);
     W.clearing([...m.map((c) => c.l), ...m.map((c) => c.r).reverse()], { plants: true, swept: true });

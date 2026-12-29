@@ -28,7 +28,9 @@ function slab(k: Kit, x: number, z: number, y: number): [number, number] | null 
 }
 
 /** What a wall is made of: its foot in the world from end to end [x, z, height of the ground before it], and where the bank is, 1 to the right of the way. */
-type Foot = P3[]; interface Top { roof: boolean; top: number }
+type Foot = P3[]; interface Top { roof: boolean; top: number; /** Below another bridge farther along, or its edge. */ other?: true }
+/** How far the slab reaches that begins at `a`: not on to that of another bridge farther along. */
+const ends = (at: Top[], a: number) => { let b = a; for (let i = a + 1; i < min(at.length, b + 3); i++) if (at[i].roof && abs(at[i].top - at[b].top) < 1) b = i; return b; };
 /** A wall at the edge of a cut: below a bridge up to its slab, elsewhere as high as the bank behind it, with a coping. At an end where nothing goes `on` it comes down in a straight line, or
  *  higher where the bank needs it. Returns what it found above each point. */
 export function wall(k: Kit, F: Foot, e: -1 | 1, color: number, on = [false, false], shut = false): Top[] {
@@ -38,7 +40,7 @@ export function wall(k: Kit, F: Foot, e: -1 | 1, color: number, on = [false, fal
     const to = (b: number): XZ => [x + N[i][0] * b, z + N[i][1] * b], d = slab(k, ...to(0.45), y), h = max(...[0.3, 1, 2, 3].map((b) => { const [X, Z] = to(b); k.look(X, Z); return (d || !slab(k, X, Z, y)) ? W.top(X, Z).y : 0; }));
     return d && (shut || h > d[0] - 1.3) ? { roof: true, top: d[0] + 0.03 } : { roof: false, top: h }; // where the bank ends well below the slab the wall ends with it
   });
-  const first = at.findIndex((t) => t.roof), last = n - 1 - [...at].reverse().findIndex((t) => t.roof), bare = first < 0;
+  const first = at.findIndex((t) => t.roof), last = first < 0 ? n : ends(at, first), bare = first < 0; for (let i = last + 1; i < n; i++) if (at[i].roof) { const [x, z] = F[i], h = max(...[0.3, 1, 2].map((b) => W.top(x + N[i][0] * b, z + N[i][1] * b).y)); at[i] = { roof: false, top: h, other: true }; }
   const wing = (from: number, to: number, down: boolean) => { const m = abs(to - from), high = at[from].top; for (let i = 0, j = from; i <= m; i++, j += Math.sign(to - from)) at[j].top = down ? max(at[j].top + 0.14, mix(high, F[to][2] + 0.35, i / (m || 1))) : at[j].top + 0.14; };
   if (bare) { for (const t of at) t.top += 0.14; for (const [i, j] of [[0, 1], [n - 1, n - 2]]) if (!on[i ? 1 : 0]) at[i].top = min(at[i].top, mix(F[i][2] + 0.4, at[j].top, 0.4)); } else { if (first > 0) wing(first - 1, 0, !on[0]); if (last < n - 1) wing(last + 1, n - 1, !on[1]); }
   for (let i = 0; i + 1 < n; i++) {
@@ -61,7 +63,7 @@ export function wall(k: Kit, F: Foot, e: -1 | 1, color: number, on = [false, fal
 }
 /** One side of a street below a bridge: its wall and the walk before it, one even piece as far as its curb. */
 function flank(k: Kit, u: Under, S: Side, e: -1 | 1) {
-  const Q = fine(S.line), at = wall(k, Q.map(([s, o, y]) => [...spot(u, s, o), y]), e, u.wall, [false, S.on === 'end'], true), a = at.findIndex((t) => t.roof), b = at.length - 1 - [...at].reverse().findIndex((t) => t.roof); if (a < 0) return null;
+  const Q = fine(S.line), at = wall(k, Q.map(([s, o, y]) => [...spot(u, s, o), y]), e, u.wall, [false, S.on === 'end'], true), a = at.findIndex((t) => t.roof), b = ends(at, a); if (a < 0) return null;
   const P = paving(k, 260), g = (s: number, o: number, y: number): P3 => { const [x, z] = spot(u, s, o); return [x, y + CURB_H + 0.014, z]; }, cls = S.kind === 'trail' ? C.TRAIL : C.SIDEWALK;
   const to = (s: number) => { const w = S.walk; if (typeof w === 'number') return w; const L = S.line; let i = 0; while (i < L.length - 2 && L[i + 1][0] < s) i++; return mix(w[i], w[i + 1], (s - L[i][0]) / (L[i + 1][0] - L[i][0])); };
   for (let i = S.curb ? max(0, a - 1) : 0; i < (S.curb ? min(Q.length - 1, b + 1) : Q.length - 1); i++) {
@@ -82,10 +84,12 @@ function carry(k: Kit, u: Under, L: P3[], R: P3[]) {
   const m = u.span === 'beams' ? 4 : n, ts = Array.from({ length: m + 1 }, (_, i) => i / m), row = (f: number) => { const y = ts.map((t) => under(f, min(0.985, max(0.015, t)))); let w = y.find((v) => v === v) ?? NaN; return y.map((v) => (v === v ? (w = v) : w)); };
   if (u.span === 'arch') {
     const F = Array.from({ length: 7 }, (_, i) => 0.012 + (0.976 * i) / 6), Y = F.map(row);
+    // The bridge crosses at an angle: at both ends the arch goes on as far as there is a slab over it.
+    const out = [0, F.length - 1].map((i) => ts.map((t) => { const e = i ? 1 : -1, [s, o] = p(F[i], min(0.985, max(0.015, t))); let d = 0; while (d < 14) { const [x, z] = spot(u, s + e * (d + 0.25), o); if (slab(k, x, z, base) === null) break; d += 0.25; } return e * max(0, d - 0.1); })), W = (i: number, j: number) => (i === 0 ? out[0][j] : i === F.length - 1 ? out[1][j] : 0);
     for (let i = 0; i < F.length; i++) for (let j = 0; j < m; j++) {
       const y = (a: number, b: number) => Y[a][b] - deep(ts[b]);
-      if (i + 1 < F.length) D.quad(q(F[i], ts[j], 0, y(i, j)), q(F[i], ts[j + 1], 0, y(i, j + 1)), q(F[i + 1], ts[j + 1], 0, y(i + 1, j + 1)), q(F[i + 1], ts[j], 0, y(i + 1, j)), u.beam, M.CONCRETE);
-      if (!i || i === F.length - 1) D.quad(q(F[i], ts[j], 0, y(i, j)), q(F[i], ts[j + 1], 0, y(i, j + 1)), q(F[i], ts[j + 1], 0, Y[i][j + 1] + 0.05), q(F[i], ts[j], 0, Y[i][j] + 0.05), u.beam, M.CONCRETE);
+      if (i + 1 < F.length) D.quad(q(F[i], ts[j], W(i, j), y(i, j)), q(F[i], ts[j + 1], W(i, j + 1), y(i, j + 1)), q(F[i + 1], ts[j + 1], W(i + 1, j + 1), y(i + 1, j + 1)), q(F[i + 1], ts[j], W(i + 1, j), y(i + 1, j)), u.beam, M.CONCRETE);
+      if (!i || i === F.length - 1) D.quad(q(F[i], ts[j], W(i, j), y(i, j)), q(F[i], ts[j + 1], W(i, j + 1), y(i, j + 1)), q(F[i], ts[j + 1], W(i, j + 1), Y[i][j + 1] + 0.05), q(F[i], ts[j], W(i, j), Y[i][j] + 0.05), u.beam, M.CONCRETE);
     }
   } else {
     const N = Math.round(long / (u.span === 'beams' ? 2.1 : 2.9)), code = u.span === 'beams' ? M.CONCRETE : M.STEEL, w = u.span === 'beams' ? 0.2 : 0.17;
@@ -162,7 +166,7 @@ function below(u: Under) {
   return (k: Kit) => {
     const [l, r] = [flank(k, u, u.left, -1), flank(k, u, u.right, 1)]; for (const [e, L] of u.walls ?? []) wall(k, fine(L, 2.4), e, u.wall, [true, false]); if (!l || !r) return;
     const cut = (w: NonNullable<ReturnType<typeof flank>>) => w.Q.slice(w.a, w.b + 1), [A, B] = [cut(l), cut(r)]; carry(k, u, A, B);
-    edge(k, u, A[0], B[0], -1); edge(k, u, A[A.length - 1], B[B.length - 1], 1);
+    edge(k, u, A[0], B[0], -1); { const far = (w: typeof l) => w.Q[w.at.length - 1 - [...w.at].reverse().findIndex((t) => t.roof || t.other)]; edge(k, u, far(l), far(r), 1); }
     if (u.art) [A, B].forEach((Q, i) => {
       // One flat picture for each straight stretch would show a seam, so it hangs on the straight line between the ends, just before the wall.
       const e = i ? 1 : -1, a = Q[0], b = Q[Q.length - 1], w = hypot(b[0] - a[0], b[1] - a[1]) - 0.5, o = e > 0 ? min(...Q.map((q) => q[1])) : max(...Q.map((q) => q[1])), y0 = max(a[2], b[2]) + CURB_H + 0.12, top = min(...(i ? r : l).at.slice((i ? r : l).a, (i ? r : l).b + 1).map((t) => t.top)) - 0.12, h = top - y0, [x, z] = spot(u, (a[0] + b[0]) / 2, o - e * 0.03);
@@ -174,7 +178,7 @@ function below(u: Under) {
 
 /** An even walk along the foot of a wall, over whatever scraps of ground the map has there. */
 function lay(k: Kit, F: Foot, e: 1 | -1, wide: number, cls: number) {
-  const P = paving(k, 260), L = fine(F), v = L.map(([x, z, y], i) => { const a = L[max(0, i - 1)], b = L[min(L.length - 1, i + 1)], l = hypot(b[0] - a[0], b[1] - a[1]); return [[x, y + CURB_H + 0.014, z], [x + ((b[1] - a[1]) / l) * e * wide, y + CURB_H + 0.02 + (wide * FAR) / 4.6 * 0.4, z - ((b[0] - a[0]) / l) * e * wide]]; });
+  const P = paving(k, 260), L = fine(F), v = L.map(([x, z, y], i) => { const a = L[max(0, i - 1)], b = L[min(L.length - 1, i + 1)], l = hypot(b[0] - a[0], b[1] - a[1]); return [[x, y + CURB_H + 0.014, z], [x + ((b[1] - a[1]) / l) * e * wide, y + CURB_H + 0.02 + (wide * FAR) / 4.6 * 0.65, z - ((b[0] - a[0]) / l) * e * wide]]; });
   for (let i = 0; i + 1 < L.length; i++) { const q = [v[i][0], v[i + 1][0], v[i + 1][1], v[i][1]] as const; P.quad(...q, cls); k.floors.quad(...q, 0.3, cls); }
   P.done();
 }
