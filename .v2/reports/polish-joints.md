@@ -40,7 +40,7 @@ Ten streets: 1,294 k triangles, no view more than 1 k away from before, one draw
 
 - A porch roof ends under the windows of the next floor. The balconies of houses whose page says nothing about them have a glass door now, those of brick blocks without one are gone. Three four-plus-ones with a page have their open floor.
 - The room for front stairs is measured before the front as it is drawn. Houses without a number of floors on record were measured without their bay, and two flights along the wall ran into a round one.
-- 160 views from the opposite sidewalk, picked at random over all parts, looked at by a helper: twelve remarks, none of them about stairs or porches that meet something.
+- 160 views from the opposite sidewalk, picked at random over all parts, looked at by a helper: twelve remarks, five of them about steps, porches and an awning (710,199; 44,-898; 446,-16; -311,0; -1684,2268), all small or unsure. The first four were looked at again and left as they are; the last one, a porch roof that seems to touch the house next door, was not.
 
 ## Weak
 
