@@ -15,7 +15,7 @@ State of the first hand-in. The sheet `polish-viaducts.jpg` shows twelve places 
 
 | | before | after |
 |---|---|---|
-| whole map | 2796 m² | see the message of the hand-in |
+| whole map | 2796 m² | 1146 m² |
 | the four streets below the Drive | 640 m² | under 25 m² |
 
 Triangles and draw calls on the ten streets: 1295 k before and after, no call more.

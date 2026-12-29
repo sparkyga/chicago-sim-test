@@ -144,8 +144,10 @@ function turf(a: Record<string, any>, rings: Clearing[], size: number, rooms: re
   const R = rings.filter((c) => c.what & TURF), { gi, gk, gxy, cls } = a, q = size / 65535, up = new Map<number, number>(), sum = new Map<number, number>(); if (!R.length) return;
   const root = (i: number): number => { let r = i; while (up.get(r) !== undefined && up.get(r) !== r) r = up.get(r)!; up.set(i, r); return r; }, kind = (x: number, z: number) => cls[Math.max(0, Math.min(511, Math.floor(z * 2))) * 512 + Math.max(0, Math.min(511, Math.floor(x * 2)))];
   for (let t = 0; t < gi.length; t += 3) if (gk[gi[t]] === C.WALL) { const r = root(gi[t]); for (const k of [1, 2]) up.set(root(gi[t + k]), r); }
-  for (const i of up.keys()) { const x = gxy[i * 2] * q, z = gxy[i * 2 + 1] * q; let n = R.some((c) => inRing(c.ring, x, z)) && floorIn(rooms, x, z) === Infinity ? 0 : -1e6; for (let k = 0; k < 8; k++) { const c = kind(x + Math.cos(k * 0.785) * 2, z + Math.sin(k * 0.785) * 2); n += GREEN.has(c) ? 1 : c === C.WALL ? 0 : -0.35; } const r = root(i); sum.set(r, (sum.get(r) ?? 0) + n); }
-  for (const i of up.keys()) if (sum.get(root(i))! > 0) gk[i] = C.LAWN;
+  const free = new Set<number>(); // inside a ring, and in no cut
+  for (const i of up.keys()) { const x = gxy[i * 2] * q, z = gxy[i * 2 + 1] * q; if (!R.some((c) => inRing(c.ring, x, z)) || floorIn(rooms, x, z) < Infinity) continue; free.add(i); let n = 0; for (let k = 0; k < 8; k++) { const c = kind(x + Math.cos(k * 0.785) * 2, z + Math.sin(k * 0.785) * 2); n += GREEN.has(c) ? 1 : c === C.WALL ? 0 : -0.35; } const r = root(i); sum.set(r, (sum.get(r) ?? 0) + n); }
+  const shut = new Set<number>(); for (let t = 0; t < gi.length; t += 3) if (gk[gi[t]] === C.WALL && [0, 1, 2].some((k) => !free.has(gi[t + k]))) for (const k of [0, 1, 2]) shut.add(gi[t + k]);
+  for (const i of free) if (!shut.has(i) && sum.get(root(i))! > 0) gk[i] = C.LAWN;
 }
 
 /** Drop platforms, footbridges and raised stairs, with their edges and railings. */
