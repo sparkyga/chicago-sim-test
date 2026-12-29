@@ -17,7 +17,7 @@ import { pages } from './book/shelf';
 import { buildProps, P } from './build/props';
 import { buildCars, buildTrees } from './build/plants';
 import { buildDecks, DeckGrid } from './decks';
-import { BANKS, ROOFS, TURF, WANT, fencesFrom, grow } from './build/grow';
+import { BANKS, FENCES, ROOFS, TURF, WANT, fencesFrom, grow } from './build/grow';
 import { fencesOf } from './build/fences';
 import { withHouses } from './build/plan';
 import { Stands } from './build/trunks';
@@ -278,14 +278,14 @@ self.onmessage = async (e: MessageEvent<Job>) => {
       closeSlivers(a, j.size);
       let whole = a.gk?.length ?? 0; // corners of the ground before anything is cut
       flush(a, j.size); duck(a, j.size);
-      if (a.bstyle) { cutCorners(a); settle(a, j.size); whole = a.gk?.length ?? 0; pave(a, j.size); Object.assign(a, { made: (j.clear ?? []).filter((c) => c.what & ~(20 | ROOFS | TURF)).map((c) => c.ring) }); } // the places made by hand, for back porches
+      if (a.bstyle) { cutCorners(a); settle(a, j.size); whole = a.gk?.length ?? 0; pave(a, j.size); Object.assign(a, { made: (j.clear ?? []).filter((c) => c.what & ~(20 | ROOFS | TURF | FENCES)).map((c) => c.ring) }); } // the places made by hand, for back porches
       if (j.float?.length) lower(a, j.float);
       const docks = j.float?.length && a.cls ? docked(j.float) : undefined;
       const base = ((j.want ?? WANT.ALL) & WANT.BASE) > 0, t0 = performance.now(), H = docks ? new Stand(a.hgt as Int16Array, a.cls as Uint8Array, docks, j.rooms) : new HeightGrid(a.hgt as Int16Array, 129, 2, j.rooms), posts: number[] = [], steps: number[] = [], doors: number[] = [], pads: number[] = [], feet: number[] = [];
       const made = (a as { made?: Float32Array[] }).made ?? [], low = a.sk && a.gi && !docks ? mouths(a, j.size, (x, z) => made.some((r) => inRing(r, x, z))) : new Float32Array(0); carve(a, low, j.size); knit(a, whole); // the curb is let down before alleys, drives and crossings
       const decks = buildDecks(p, j.size), ground = buildGround(p, j.size, decks && new DeckGrid(decks, 0, 0), docks, dips(low), j.rooms); if (j.pierce?.length) pierce(ground, j.pierce, new HeightGrid(a.hgt as Int16Array)); if (j.lids?.length) lift(ground, j.lids);
       const facades = base && a.bstyle ? buildFacades(p) : null, laid = new Laid(ground, ground.flat, H), paths: number[] = [], props = buildProps(p, j.size, H, posts, steps, doors, pads, feet, laid, paths);
-      const bare = (j.clear ?? []).filter((c) => c.what & 1), plan = withHouses(p, j.size, pads), cars = buildCars(p, j.size, H), lines = fencesOf(await fencesFrom(from('fences.bin')), j.size, x0, z0);
+      const bare = (j.clear ?? []).filter((c) => c.what & 1), plan = withHouses(p, j.size, pads), cars = buildCars(p, j.size, H), lines = fencesOf(await fencesFrom(from('fences.bin')), j.size, x0, z0, (j.clear ?? []).filter((c) => c.what & FENCES).map((c) => c.ring));
       const stands = new Stands(a, j.size, plan, H, posts, steps, doors, pads, feet, cars.box, lines.flatMap(({ line }) => line.slice(1).map((b, i) => [...line[i], ...b])), (x, z) => bare.some((c) => inRing(c.ring, x, z))), trees = buildTrees(p, j.size, H, posts, stands, j.plant?.length); let had = posts.length;
       const green = await grow(p, j, H, ground, trees, posts, steps, doors, pads, feet, laid, paths, decks?.tri, facades, plan, lines); if (j.pierce?.length && green.drift) pierceSnow(green.drift, j.pierce, H); if (j.lids?.length && green.drift) lift(green.drift, j.lids, 0.02);
       // before the posts are packed: sheds and grills are solid
