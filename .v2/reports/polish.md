@@ -17,6 +17,7 @@ Began on fe95a354, December 29, 04:57 UTC.
 | broadway 1 (with lincolnnorth) | 3083520a | about 300 pages for large plain buildings, some 40 fronts by hand, the substation on Clybourn, 2401 to 2447 N Clark as eight fronts, 680 roofs in the color of the picture from the air | nearly all pages without a photo; 348 larger houses still by rule |
 | backs 1 | 6a791310 | 58,416 of 60,073 roofs in the color of the county's picture from the air of 2025 (`public/data/roofs.bin`, new, 56 KB), seams, patches, drains; 16,137 wooden stairs behind flats with floors one can stand on, 5,670 decks behind new flats, 2,146 on roofs, 1,691 on garages; side walls mended and sooty | triangles +0.9 % (phone +0.1 %, one street +2.4 %); which roof has a deck is a guess; long back walls of schools and stores still plain |
 | passages 1 | 51889fae | twelve tunnels for walkers and bikes: North, Division, Oak, LaSalle (2), Fullerton, Addison, Stockton Drive (3), Clybourn station (2); new suite `passages`, 83 checks | all look alike inside after one photo; heights below the roads worked out from both ends; the game's own walkers do not use them; two bus stops at Division left out |
+| oldtown 1 (with goldcoast) | b7adeadc | 307 pages (190 and 117), 1250 N LaSalle, Royalton Towers, 1219 and 1325 N Wells, five more places by hand; two stairs off public walks; tools `narrow.mjs`, `walklines.py`, `who.py` | two thirds without a photo of the front; 300 plain ones left in Old Town; 750 W North stands finished by a permit alone |
 
 ## Tiles, packs and lists
 
