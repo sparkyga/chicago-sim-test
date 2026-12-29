@@ -2,7 +2,7 @@ import { M } from '../../game/art';
 import type { Shape } from '../../world/build/shape';
 import { glaze } from '../exteriors/facade';
 import { write, type Kit } from '../exteriors/kit';
-import { B, CUT, parts, pole, sheet, strip, whole } from './nearnorth-kit';
+import { B, CUT, parts, pole, sheet, strip, whole, walkIn } from './nearnorth-kit';
 import { ironFence, playground } from './parts';
 
 /** Wells Street between Division and Walton, and the corner of Division and Sedgwick, after street pictures of October 2022. */
@@ -32,9 +32,12 @@ export function stores(k: Kit) {
     for (const [j, z] of parts(-L, L, n).entries()) for (let f = 0; f < 3; f++) { const y = 0.5 + f * 3.3; if (!f) { if (i === 0) { S.box(0.1, 1.6, z - w / 2, 0.3, 4.3, 0.5, BR, B, 'b'); glaze(S, 0.05, 0.4, 2.7, z - w / 2 + 0.5, z + w / 2 - 1.7, 3, 1, { glass: 0x36464a, bar: DARK, lit: 0.85, seed: j, wide: 0.1 }); strip(S, z + w / 2 - 0.95, 0.1, 1, 2.6, 1, { frame: DARK, seed: j }); S.box(0.22, 3.3, z, 0.4, 0.8, w - 0.5, DARK, 0); } else strip(S, z, 0.8, 2, 1.7, 2, { frame: DARK, seed: j }); continue; } strip(S, z + (j % 2 ? 0.4 : -0.4), y + 0.6, j % 2 ? 2.9 : 1.5, 1.6, j % 2 ? 3 : 1, { frame: DARK, glass: 0x4a5a5e, seed: j * 3 + f }); sheet(S, z - 0.5, z + 0.5, y + 0.05, y + 0.42, 0x3a3532, M.PUNCHED, 0.04); }
   });
   for (const [j, t] of ['PLANT BASED DELI', 'BARBER', 'KEYS & SHOES', 'NOODLES'].entries()) p.board(4.6, 0.55, (c, W, h) => write(c, t, W / 2, h / 2, W * 0.96, h * 0.82, ['#8fd06a', '#f0ece0', '#e8c860', '#f0ece0'][j], { weight: 700 }), ...(() => { const [u, , v] = p.local(1301.2 + j * 0.003, 0, 1843.1 - j * 6.2); return [u - 0.36, 3.3, v] as const; })(), { a: Math.PI, px: 48, key: `ws${j}`, cut: true }); }
-  whole(k, { ring: [[1301.65, 1846.4], [1302.9, 1890.7], [1333.6, 1889.8], [1332.2, 1845.5]], y: 5.4, h: 16.6, wall: GREY, coping: 0xb9b6ae, parapet: 0.6, roof: 0xc4c1b8 }, (S, l, i) => {
+  whole(k, { ring: [[1301.65, 1846.4], [1302.9, 1890.7], [1333.6, 1889.8], [1332.2, 1845.5]], y: 5.4, h: 16.6, wall: GREY, coping: 0xb9b6ae, parapet: 0.6, roof: 0xc4c1b8 }, (S, l, i, p) => {
     const L = l / 2; sheet(S, -L, L, -1, 16.6, GREY, B); sheet(S, -L, L, 5.1, 5.5, 0xd58a5e, 0, 0.02); sheet(S, -L, L, 4.6, 5.1, 0x7c5a72, 0, 0.02); for (const y of [2.6, 8.4, 11.4, 14.4]) sheet(S, -L, L, y, y + 1.2, 0xc4c2bb, 0, 0.012); for (const z of parts(-L, L, Math.round(l / 7))) for (const y of [7.6, 10.6, 13.6]) sheet(S, z - 0.4, z + 0.4, y, y + 0.35, 0x4a4c4c, 0, 0.03);
-    if (i === 0) { sheet(S, L - 7.4, L - 6, 0, 2.4, DARK, 0, 0.03); S.box(0.06, 1.9, -8, 0.2, 3.8, 7, 0xe2803c, 0, 'b'); glaze(S, 0.18, 0.4, 3.2, -11, -5, 4, 1, { glass: 0x46565c, bar: DARK, lit: 0.8, wide: 0.1 }); }
+    if (i !== 0) return; for (const z of parts(-L + 4, L - 8, 5)) { strip(S, z, 6.0, 1.9, 1.0, 2, { frame: DARK, seed: z }); } sheet(S, L - 7.4, L - 6, 0, 2.4, DARK, 0, 0.03); sheet(S, 3.4, 4.5, 0, 2.3, 0xb79a74, 0, 0.03);
+    // The office at the south end, as the street camera saw it in 2022: a slope of orange cloth over wide panes.
+    for (const z of [-15.5, -9.6]) walkIn(S, p, z - 2.7, z + 2.7, 3.2, 'office', z < -10 ? 1 : 2, { bar: 0x4a3a34, door: z < -10, slab: 0xe2803c }); S.quad([1.3, 3.75, 1.5], [1.3, 3.75, -19], [0.05, 4.7, -19], [0.05, 4.7, 1.5], 0xe2803c, 0, true); S.quad([1.3, 3.4, 1.5], [1.3, 3.4, -19], [1.3, 3.75, -19], [1.3, 3.75, 1.5], 0x7c4a72, 0, true);
+    p.board(7, 0.33, (c, W, h) => { c.fillStyle = '#7c4a72'; c.fillRect(0, 0, W, h); write(c, 'STORAGE   BOXES   MOVING', W / 2, h * 0.52, W * 0.94, h * 0.78, '#fbf3e6', { weight: 700 }); }, 1.32, 3.575, -9, { px: 56, key: 'ps1129' });
   });
 }
 

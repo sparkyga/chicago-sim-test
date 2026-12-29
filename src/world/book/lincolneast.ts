@@ -1,4 +1,5 @@
 import type { Page } from './index';
+import { plain } from './lincolneast-plain';
 
 type Listed = [x: number, z: number, what: string, o: Partial<Page>];
 const STONE = 0xddd3bd;
@@ -239,7 +240,7 @@ const LISTED: Listed[] = [
   [907.8, 401.7, '1858 N Sedgwick, 1890s: corner house of orange-red brick, once with a shop, blue bays of pressed metal along the side', { floors: 3, base: 0.4, high: 12, wall: 0xb85a34, side: 0xb85a34, trim: 'red', frame: 'black', win: 'wide', head: 'arch', top: 'coping', edge: 'corbel', marks: ['belt'], porch: 'none', door: 0.15 }],
   [482.8, -583.5, '601-607 W Fullerton, 1900s: golden brick, a porch on stone columns three storeys high between two bays, green frames', { floors: 3, base: 1.3, high: 11.8, wall: 0xceaa6e, side: 0xbe9967, trim: 'limestone', frame: 'green', win: 'wide', head: 'none', top: 'metal', metal: 'green', edge: 'frieze', bay: 'slant', marks: ['belt', 'garden'], porch: 'wide', door: 0.5 }],
   [487.4, -545.9, '2340-2346 N Geneva Terrace, 1900s: flats of golden brick over a high basement, wide green windows, a stone frame round the door', { floors: 3, base: 1.8, high: 12.5, wall: 0xcdab6d, side: 0xae8e63, trim: 'limestone', frame: 'green', win: 'wide', head: 'stone', top: 'stone', edge: 'band', marks: ['belt', 'garden'], porch: 'none', door: 0.5 }],
-  [1086.9, -547.2, '2340 N Lincoln Park West, 1920s: rose-red brick over a pale stone foot, corners of cut stone, a carved stone bay with pointed windows', { floors: 5, base: 0.8, high: 18.2, wall: 0xb8655a, side: 0xb8655a, trim: 'limestone', frame: 'black', win: 'pair', head: 'none', top: 'step', edge: 'band', bay: 'square', marks: ['belt', 'quoins'], round: true }],
+  [1086.9, -547.2, '2340 N Lincoln Park West, 1920s: rose-red brick over a pale stone foot, corners of cut stone, a carved stone porch with pointed windows', { floors: 5, base: 0.8, high: 18.2, wall: 0xb8655a, side: 0xb8655a, trim: 'limestone', frame: 'black', win: 'pair', head: 'none', top: 'step', edge: 'band', bay: 'none', door: 0.13, porch: 'none', marks: ['belt', 'quoins'], round: true, made: true }],
   [1039.4, -554.0, '2335-2341 N Commonwealth, 1920s: two wings of pale grey stone round a narrow planted court, six storeys of windows in pairs', { kind: 'courtyard', floors: 6, base: 0.8, high: 21, wall: 0xc6c1b4, side: 0xb39a80, trim: 'limestone', frame: 'black', win: 'pair', head: 'none', top: 'stone', edge: 'band', marks: ['belt', 'garden'] }],
   [421.8, -531.3, '624 W Kemper, 1880s: bright red brick, a slanted bay three storeys high, thick cream lintels, a dark cornice', { floors: 3, base: 1, high: 11, wall: 0xb84a34, trim: 'cream', frame: 'black', win: 'wide', head: 'stone', top: 'metal', metal: 'black', edge: 'corbel', bay: 'slant', marks: ['belt', 'garden'], porch: 'none', door: 0.15 }],
   [436.6, -533.7, '618 W Kemper, 1890s: brown-orange brick, a band of brick patterns between the floors, oak double doors up red steps', { floors: 3, base: 1.1, high: 12.1, wall: 0xb0704a, trim: 'brown', frame: 'black', win: 'wide', head: 'stone', top: 'coping', edge: 'corbel', marks: ['belt', 'garden'], porch: 'none', door: 0.15, set: 3 }],
@@ -405,6 +406,7 @@ const COMMONS: [number, number, number][] = [[507.1, 162.7, 2], [544.7, 160, 2],
 
 /** Lincoln Park south of Fullerton Avenue, from Halsted Street to the park. */
 export const lincolneast: Page[] = [
+  ...plain,
   // Lincoln Park High School (main building) and St. Paul's are drawn whole in landmarks/hoods/lincolneast-*.ts.
   { at: [990, -350], what: 'Francis W. Parker School, 330 W Webster, 1962 and later: mottled brick between piers, wide white windows, a pale top floor; photo on Commons', kind: 'civic', is: 'school', floors: 4, base: 0.6, high: 14.7, wall: 0xa67463, roof: 0xb9b8b2, trim: 'limestone', frame: 'white', win: 'class', head: 'none', top: 'coping', edge: 'none', marks: ['belt'], round: true, made: true },
   { at: [452, -489], what: 'Lincoln Elementary School, 615 W Kemper, brick of the PWA years with the annex of 2016; pictures of the Public Building Commission', kind: 'civic', is: 'school', floors: 3, base: 0.8, high: 13.6, wall: 0xb06a52, trim: 'limestone', frame: 'bronze', win: 'class', head: 'stone', top: 'coping', edge: 'band', marks: ['belt'], round: true, made: true },

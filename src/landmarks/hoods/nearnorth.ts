@@ -15,6 +15,7 @@ import * as S from './nearnorth-schools';
 import * as T from './nearnorth-stores';
 import * as W from './nearnorth-towers';
 import * as V from './nearnorth-wells';
+import * as Wk from './nearnorth-works';
 import { nearnorthShops } from './nearnorth-shops';
 
 /** Near North Side: what is added by hand to schools, churches, parks and houses, see world/book/nearnorth.ts for the walls themselves. */
@@ -99,6 +100,9 @@ export function nearnorth(g: Game) {
   quarter(g, 'nnclyb', 690, 1620, [['nncleast', 725, 1650, 'chunk', Y.east], ['nncl1290', 629, 1613, 'chunk', Y.office], ['nncl1320', 574, 1546, 'chunk', Y.corner],
     ['nnclhall', 670, 1592, 200, (k) => Y.hedge(k, [[[679.3, 1607.6], [672.6, 1601]], [[670.6, 1598], [669, 1589], [666.5, 1580], [664.8, 1571]]], { piers: true })]]);
   quarter(g, 'nnrowsclyb', 270, 1200, [['nnhedge1', 245, 1190, 200, (k) => Y.hedge(k, [[[219, 1164], [238, 1182]], [[240.5, 1184.5], [262, 1205]]])], ['nnhedge2', 318, 1262, 200, (k) => Y.hedge(k, [[[275, 1217.6], [296, 1238]], [[298.5, 1240.5], [318, 1259.5]], [[321, 1262.5], [345, 1286]]])], ['nn1565', 180, 1126, 200, Y.parking]]);
+  // Old works with a new use, west of Halsted Street and on Wendell.
+  clearWall(g, -357, 1009, -457, 1011.3, 2.4); quarter(g, 'nnworks', -100, 1100, [['nnwk1030', -407, 1010, 300, Wk.storage1030], ['nnwk940', -174, 1121, 230, Wk.bar940], ['nnwk1535', 55, 1185, 260, Wk.club1535]]);
+  group(g, 'nnwk1160', 148, 1846, 230, Wk.empty1160); group(g, 'nnwk360', 992, 2068, 230, Wk.power360);
   quarter(g, 'nnwells', 1312, 1930, [['nnw1111', 1318, 1933, 'chunk', V.office], ['nnw1129', 1317, 1846, 'chunk', V.stores], ['nnwyard', 1312, 2042, 260, V.yard]]);
   group(g, 'nnsquare', 937, 1774, 'chunk', V.square); group(g, 'nnhedge3', 890, 1786, 200, (k) => Y.hedge(k, [[[866, 1786.6], [888, 1786.2]], [[892, 1786.1], [914, 1785.7]]], { h: 1.3 }));
   group(g, 'nnyard', 270, 1880, 260, P.switchyard); group(g, 'nnelmplay', 627, 1899, 240, P.elmPlay);
