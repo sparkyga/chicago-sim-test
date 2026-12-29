@@ -15,7 +15,10 @@ import { pages } from './book/shelf';
 import { buildProps, P } from './build/props';
 import { buildCars, buildTrees } from './build/plants';
 import { buildDecks, DeckGrid } from './decks';
-import { BANKS, ROOFS, WANT, grow } from './build/grow';
+import { BANKS, ROOFS, WANT, fencesFrom, grow } from './build/grow';
+import { fencesOf } from './build/fences';
+import { withHouses } from './build/plan';
+import { Stands } from './build/trunks';
 import { plantPoles } from './build/alleys';
 import { plantStreet } from './build/street';
 import { flush, land } from './landings';
@@ -260,10 +263,11 @@ self.onmessage = async (e: MessageEvent<Job>) => {
       if (a.bstyle) { cutCorners(a); settle(a, j.size); pave(a, j.size); Object.assign(a, { made: (j.clear ?? []).filter((c) => c.what & ~(20 | ROOFS)).map((c) => c.ring) }); } // the places made by hand, for back porches
       if (j.float?.length) lower(a, j.float);
       const docks = j.float?.length && a.cls ? docked(j.float) : undefined;
-      const base = ((j.want ?? WANT.ALL) & WANT.BASE) > 0, t0 = performance.now(), H = docks ? new Stand(a.hgt as Int16Array, a.cls as Uint8Array, docks) : new HeightGrid(a.hgt as Int16Array), posts: number[] = [], steps: number[] = [], doors: number[] = [], pads: number[] = [];
-      const decks = buildDecks(p, j.size), ground = buildGround(p, j.size, decks && new DeckGrid(decks, 0, 0), docks), facades = base && a.bstyle ? buildFacades(p) : null, props = buildProps(p, j.size, H, posts, steps, doors, pads);
-      const bare = (j.clear ?? []).filter((c) => c.what & 1), trees = buildTrees(p, j.size, H, posts, steps, (x, z) => bare.some((c) => inRing(c.ring, x, z))); let had = posts.length;
-      const green = await grow(p, j, H, ground, trees, posts, steps, doors, pads, decks?.tri, facades); // before the posts are packed: sheds and grills are solid
+      const base = ((j.want ?? WANT.ALL) & WANT.BASE) > 0, t0 = performance.now(), H = docks ? new Stand(a.hgt as Int16Array, a.cls as Uint8Array, docks) : new HeightGrid(a.hgt as Int16Array), posts: number[] = [], steps: number[] = [], doors: number[] = [], pads: number[] = [], feet: number[] = [];
+      const decks = buildDecks(p, j.size), ground = buildGround(p, j.size, decks && new DeckGrid(decks, 0, 0), docks), facades = base && a.bstyle ? buildFacades(p) : null, props = buildProps(p, j.size, H, posts, steps, doors, pads, feet);
+      const bare = (j.clear ?? []).filter((c) => c.what & 1), plan = withHouses(p, j.size, pads), cars = buildCars(p, j.size, H), lines = fencesOf(await fencesFrom(from('fences.bin')), j.size, x0, z0);
+      const stands = new Stands(a, j.size, plan, H, posts, steps, doors, pads, feet, cars.box, lines.flatMap(({ line }) => line.slice(1).map((b, i) => [...line[i], ...b])), (x, z) => bare.some((c) => inRing(c.ring, x, z))), trees = buildTrees(p, j.size, H, posts, stands, j.plant?.length); let had = posts.length;
+      const green = await grow(p, j, H, ground, trees, posts, steps, doors, pads, feet, decks?.tri, facades, plan, lines); // before the posts are packed: sheds and grills are solid
       if (!base) { // the rest is there already
         (self as unknown as Worker).postMessage({ id: j.id, res: res = { ...green, balls: [null, null, null, null, green.drift && ballOf(green.drift.pos)], posts: new Float32Array(posts.slice(had)), ms: performance.now() - t0 } }, [...buffers(res, new Set())]);
         return;
@@ -274,7 +278,7 @@ self.onmessage = async (e: MessageEvent<Job>) => {
       const banks: number[] = [], sk = a.sk, k = j.size / 65535;
       if (sk) for (let o = 0; o < sk.length; o += 6) if (isWater(sk[o + 5])) banks.push(sk[o] * k, sk[o + 1] * k, sk[o + 2] * k, sk[o + 3] * k);
       if (banks.length) keep.banks = new Float32Array(banks);
-      res = { ground, facades, props, trees, cars: buildCars(p, j.size, H), decks, keep, posts: new Float32Array(posts), steps: new Float32Array(steps), doors: new Float32Array(doors), pads: new Float32Array(pads), ms: performance.now() - t0 };
+      res = { ground, facades, props, trees, cars, decks, keep, posts: new Float32Array(posts), steps: new Float32Array(steps), doors: new Float32Array(doors), pads: new Float32Array(pads), ms: performance.now() - t0 };
       Object.assign(res, green, { balls: [ground.pos, ground.wpos, facades?.pos, props.pos, green.drift?.pos].map((q) => (q?.length ? ballOf(q) : null)) });
     } else if (j.type === 'model') res = { ...buildModel(p, j.coarse), m: p.m };
     else {
