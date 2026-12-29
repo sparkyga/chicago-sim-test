@@ -14,6 +14,7 @@ Branch `claude/v2-polish-lakevieweast`. Picture: [before and after](polish-lakev
 | Diversey, Orchard to Greenview | 22 houses whose pages had been taken out | 22 pages from records and the roof from the air |
 | 30 corner houses and rows | the long side to the street a bare wall | pages with `round`: windows, cornice and bays go round the corner |
 | 1255 W Diversey, the market at Halsted, the outpatient building | shop windows that looked like shutters | dark glass with bars, doors |
+| Belmont, Sheffield, Southport, Lincoln | some 85 houses by rule | a page each from the county's records; new houses say how they are put together (`type`); neighbours differ |
 | Roofs | dark on every page that did not say otherwise | 1,200 roofs in the colour they have from the air in 2025, most of them white (`roofs.py`) |
 | 20 shops on Belmont, Lincoln, Southport, Clark, Halsted | invented trades | the trade of the licence |
 
@@ -29,7 +30,10 @@ Triangles at six views of this part: 1,369 k before, 1,370 k after, draw calls 0
 
 - 3252 N Kenmore was a church; it stands as a brick house with round heads, without its two corner towers.
 - 3200 N Clark at Belmont was a building site when the camera passed. It keeps its front from the permit.
-- About 200 smaller houses on Racine, Belmont, Sheffield, Southport and Lincoln have no page. No camera went there, and a page would only freeze what the rules do better each day.
+- 74 smaller houses on Racine and those on the side streets have no page and stay with the rules.
+- The 85 pages on Belmont, Sheffield, Southport and Lincoln were looked at on sheets, not one by one, and rest on no photograph.
+- The walk along the sidewalks (`WALKS=1`) was not done in this part.
+- Seen and left: 829 W Belmont (3200 N Clark) has flat grey panes in its ground floor; 3225 N Southport shows a bare narrow end to the street.
 - The mural on Clark at Buckingham is left out.
 
 ## For LOG.md
