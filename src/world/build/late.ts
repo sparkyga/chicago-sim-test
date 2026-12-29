@@ -24,6 +24,12 @@ export function typeOf(k: Lot, v: number): number {
   const rows = k.tower ? TOWER : k.flats && k.front > 13 && k.floors > 2 ? FLATS : !k.modern || k.floors < 3 ? null : k.front >= 13.5 ? WIDE : k.front > 5.4 ? SMALL : null; if (!rows) return 0;
   const w = rows.find(([y]) => k.era < y)![1]; let t = v * w.reduce((m, n) => m + n, 0); for (let i = 0; i < w.length; i++) { t -= w[i]; if (t < 0) return i; } return 0;
 }
+/** Balconies that stand out need a wall of their own: where the lowest block of a building carries another one and has room for less than three floors of them, single ones hung over the shops, below the open ones
+ *  in the wall that the shader draws further up. There all of them are in the wall. */
+export function based(a: Pack['a'], b: number, type: number): number {
+  const { bp0, pz1, bgmed } = a, q = bp0[b]; if (type !== TYPE.balconies || pz1[q] - bgmed[b] > 1250) return type;
+  for (let p = q + 1; p < bp0[b + 1]; p++) if (pz1[p] > pz1[q] + 250) return TYPE.loggias; return type;
+}
 
 /** Townhouses of one build stand mirrored, their doors side by side in pairs: 1 or -1 for the end of the front at which the door of house b is, 0 if it is in no such row. */
 export function paired(a: Pack['a'], b: number): number {
