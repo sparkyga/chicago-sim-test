@@ -29,6 +29,8 @@ The path below LaSalle Drive to the beach has two murals in the city, one of a d
 - Thin dark lines show here and there where a strip of lawn before a wall meets the lawn of the map.
 - At Clybourn the cable of the lamps runs across the opening to the stair.
 
+- Oak Street: beside the ramp of the path the road goes into a tunnel of its own, two lanes, 74 m, (2181,2008) to (2186,1934). It is not built: the road climbs into a grey spike at its mouth, seen from (2174.7,2020.1). `World.bore` with a road for a floor could do it.
+- LaSalle Drive: a flake of paving a hand high at (1720.5,839.5), at the edge of the way.
 - Fullerton: a few loose ends of low mapped walls stay in the lawn beside the way.
 
 ## A critic looked

@@ -112,7 +112,7 @@ function fittings(k: Kit, p: Place, w: Passage, c: Cell, dry: Shape) {
   const n = max(1, Math.round(l / 6)), turn = atan2(-nz, nx);
   for (let i = 0; i < n; i++) {
     const v = on(1, ((i + 0.5) * l) / n, 0, -0.24), o = (d: number): P3 => [v[0] + nx * d, v[1], v[2] + nz * d];
-    D.tube([o(0), o(0.09)], [0.17, 0.17], 10, 0x2f3434, M.STEEL); D.tube([o(0.09), o(0.15)], [0.13, 0.09], 10, 0xfff0cf, M.LIT); D.beam([v[0] + nx * 0.17, v[1], v[2] + nz * 0.17], [v[0] + nx * 0.17, v[1] - 0.001, v[2] + nz * 0.17], 0.02, 0x2f3434);
+D.tube([o(0), o(0.05)], [0.115, 0.115], 10, 0x2f3434, M.STEEL); D.tube([o(0.05), o(0.085)], [0.09, 0.055], 10, 0xfff0cf, M.LIT);
   }
   D.beam(on(1, 0.1, 0.03, -0.06), on(1, l - 0.1, 0.03, -0.06), 0.035, 0x6d6a62, M.STEEL); // the cable that joins them
   D.tube([on(0, 0.05, 0.13, -0.14), on(0, l - 0.05, 0.13, -0.14)], [0.075, 0.075], 7, 0xbdb39a, M.STEEL); for (let s = 1.5; s < l; s += 3) { const a = on(0, s, 0.13, -0.03), b = on(0, s, 0.13, -0.24); D.beam(a, b, 0.05, 0x6d6a62, M.STEEL); }
