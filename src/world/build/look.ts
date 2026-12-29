@@ -474,7 +474,7 @@ export function settle(a: Pack['a'], size: number) {
       if (k >= C.STREET && k <= C.SIDEWALK || k === C.TRAIL) { yard[b] = Math.min(yard[b], d * 10); break; }
     }
   }
-  openCourts(a, size, (b) => { const p = pageOf(a, b); return !p ? 0 : p.door !== undefined || p.porch && p.porch !== 'none' ? 2 : 1; });
+  openCourts(a, size, (b) => { const p = pageOf(a, b); return !p || p.stilts ? 0 : p.door !== undefined || p.porch && p.porch !== 'none' ? 2 : 1; });
 }
 
 export function lookOf(a: Pack['a'], b: number): Look {
@@ -580,6 +580,7 @@ export function lookOf(a: Pack['a'], b: number): Look {
   if (!page && !made && !shop && era >= 1978 && st <= STYLE.MODERN && st !== STYLE.COURTYARD) { const p = paired(a, b); if (p) { L.door = p > 0 ? 0.84 : 0.16; L.twin = false; } }
   if (!page && !made && era >= 2009 && L.top === TOP.MANSARD) L.top = TOP.STONE;
   if (page) bookish(L, page, a, b);
+  if (page && stands(a, b)) { L.b0 = 2.25; storey(L, 4, a, b); }
   if (page?.floors && !L.open && L.unit < 2.6) while (L.b0 > 0.3 && L.unit < 2.6) { L.b0 -= 0.15; storey(L, page.floors, a, b); } // the survey leaves no room for such a high ground floor
   L.b0 = Math.min(L.b0, 2.25); // more does not fit into the numbers a wall carries
   if (!page && st === STYLE.MODERN && era < 2006 && L.head === HEAD.NONE) L.b0 = Math.min(L.b0, 0.9);

@@ -30,6 +30,7 @@ export const PARTS: Record<string, Part<Page[]>> = {
   racine: part(() => import('./racine'), (m) => m.racine),
   civic: part(() => import('./civic'), (m) => m.civic),
   diversey: part(() => import('./diversey'), (m) => m.diversey),
+  lincolnnorthSides: part(() => import('./lincolnnorth-sides'), (m) => m.lincolnnorthSides),
 };
 
 /** The squares of 256 m in which each part has pages, as [x, z] of their corners one after the other. The build writes them down (vite.config.ts); without them every part is loaded at once. */
