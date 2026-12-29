@@ -20,7 +20,7 @@ Picture: `polish-westtown.jpg`, twelve places before and after.
 
 ## Checks
 
-`tsc` clean, `book` 8/8, `fronts` 9/9, `free` 12/12, `parts` 43/43, `stoops` 5/5, `visit` 12/12. `houses` before the merge: two lines fail. Six stoops and porches in other parts, and 13 neighbors of the new halls that `hung.ts` has to learn (`HUNG=1`, once at the end). Eight views on Elston, Goose Island, Wayne, Division, Milwaukee and Clybourn with `cost.mjs`: 1,205 k triangles before and after. The tool counts up to 20 calls more in one view, because without a browser every group is counted by itself; in the game `bulk.ts` draws them in one.
+`tsc` clean, `book` 8/8, `fronts` 9/9, `free` 12/12 before the merge of 07:02 and 11/12 after it (one spot in another part, [447, -326]), `parts` 43/43, `stoops` 5/5, `visit` 12/12. `houses` before the merge: two lines fail. Six stoops and porches in other parts, and 13 neighbors of the new halls that `hung.ts` has to learn (`HUNG=1`, once at the end). Eight views on Elston, Goose Island, Wayne, Division, Milwaukee and Clybourn with `cost.mjs`: 1,205 k triangles before and after. The tool counts up to 20 calls more in one view, because without a browser every group is counted by itself; in the game `bulk.ts` draws them in one.
 All new places were looked at in winter at noon, from the street, most of them by helpers. Not looked at: dusk, snow, summer, a phone, the sidewalks.
 
 1360 N Ashland and 1930 N Clybourn were drawn by two other parts at the same time; theirs stay, mine went out.
