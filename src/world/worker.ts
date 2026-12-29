@@ -281,7 +281,7 @@ self.onmessage = async (e: MessageEvent<Job>) => {
       if (j.land?.length) land(a, j.land, j.size);
       closeSlivers(a, j.size);
       flush(a, j.size);
-      if (a.bstyle) { cutCorners(a); settle(a, j.size); pave(a, j.size); Object.assign(a, { made: (j.clear ?? []).filter((c) => c.what & ~(20 | ROOFS)).map((c) => c.ring) }); } // the places made by hand, for back porches
+      if (a.bstyle) { cutCorners(a); settle(a, j.size); pave(a, j.size); Object.assign(a, { made: (j.clear ?? []).filter((c) => c.what & ~(20 | ROOFS | TURF)).map((c) => c.ring) }); } // the places made by hand, for back porches
       if (j.float?.length) lower(a, j.float);
       const docks = j.float?.length && a.cls ? docked(j.float) : undefined;
       const base = ((j.want ?? WANT.ALL) & WANT.BASE) > 0, t0 = performance.now(), H = docks ? new Stand(a.hgt as Int16Array, a.cls as Uint8Array, docks, j.rooms) : new HeightGrid(a.hgt as Int16Array, 129, 2, j.rooms), posts: number[] = [], steps: number[] = [], doors: number[] = [], pads: number[] = [], feet: number[] = [];

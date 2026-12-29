@@ -26,12 +26,15 @@ export const UNDER_DRIVE: Under[] = [
     right: { line: [[-36, 7.6, 2.97], [-26.5, 7.9, 2.95], [-8, 8.1, 2.9], [11.5, 8.3, 2.85], [20, 8.6, 2.88]], walk: [3.5, 5, 6.5, 6.5, 7.1] } },
 ];
 
-/** Abutments and corners drawn by hand, as in WALLS: at Damen Avenue south of the river, the Kennedy over Fullerton Avenue, the path over the Kennedy at Milwaukee Avenue, the railroad at Augusta Boulevard. */
+export const HARBOR_PATH: [x: number, z: number, y: number][] = [[1466.5, -1377.6, 2.2], [1472.8, -1378.9, 2.1], [1496, -1378.9, 2.15], [1517.8, -1378.8, 2.4], [1520, -1376.8, 2.5]];
+/** Abutments and corners drawn by hand, as in WALLS: at Damen Avenue south of the river, the Kennedy over Fullerton Avenue, the path over the Kennedy at Milwaukee Avenue, the railroad at Augusta Boulevard,
+ *  and the path below the Drive at the mouth of Diversey Harbor. */
 export const ABUTMENTS: [side: 1 | -1, reach: number, line: [x: number, z: number, y: number][]][] = [
   [1, 4, [[-2343.2, -855.6, 4.35], [-2323.4, -855.6, 4.3]]],
   [-1, 4, [[-2757, -576.6, 4.6], [-2746, -574.4, 4.5], [-2737, -571.2, 4.5], [-2733.3, -574.6, 4.4], [-2728, -578.6, 4.3], [-2721.6, -579.8, 4.25], [-2716, -580.4, 4.2]]],
   [1, 4, [[-2724.8, -527.3, 4.7], [-2718.5, -530.2, 4.5], [-2712, -534.6, 4.3], [-2707, -537.6, 4.2], [-2702, -535, 4.2], [-2693, -530.4, 4.2], [-2688, -531.4, 4.2], [-2683, -535, 4.1], [-2677, -535.4, 4.0]]],
   [-1, 3, [[-827.8, 2218.6, 0.3], [-825.6, 2227.4, 0.05], [-823.1, 2237, 0]]],
   [1, 3, [[-878.4, 2222.4, 0.35], [-877, 2229, 0.05], [-874.6, 2239.4, 0]]],
+  [1, 4, HARBOR_PATH],
   [1, 3, [[-653.2, 2246.4, 4.05], [-645, 2247.8, 3.65], [-636.3, 2247.9, 3.55]]],
 ];

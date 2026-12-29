@@ -4,7 +4,7 @@ import { FAR, PAST, RISE } from '../../world/build/carve';
 import { C, CURB_H } from '../../world/classes';
 import { paving } from './crossings';
 import { group, type Draw, type Kit } from './kit';
-import { ABUTMENTS, type Side, type Under, UNDER_DRIVE } from './viaducts.data';
+import { ABUTMENTS, HARBOR_PATH, type Side, type Under, UNDER_DRIVE } from './viaducts.data';
 import { WALLS } from './viaducts.walls';
 
 /** Streets below Lake Shore Drive. The survey lets the bank slope down across the sidewalk; here the ground is cut upright (`world.carve`) and a wall stands at the cut: under the bridge up to
@@ -170,6 +170,13 @@ function below(u: Under) {
   };
 }
 
+/** An even walk along the foot of a wall, over whatever scraps of ground the map has there. */
+function lay(k: Kit, F: Foot, e: 1 | -1, wide: number, cls: number) {
+  const P = paving(k, 260), L = fine(F), v = L.map(([x, z, y], i) => { const a = L[max(0, i - 1)], b = L[min(L.length - 1, i + 1)], l = hypot(b[0] - a[0], b[1] - a[1]); return [[x, y + CURB_H + 0.014, z], [x + ((b[1] - a[1]) / l) * e * wide, y + CURB_H + 0.02 + (wide * FAR) / 4.6 * 0.4, z - ((b[0] - a[0]) / l) * e * wide]]; });
+  for (let i = 0; i + 1 < L.length; i++) { const q = [v[i][0], v[i + 1][0], v[i + 1][1], v[i][1]] as const; P.quad(...q, cls); k.floors.quad(...q, 0.3, cls); }
+  P.done();
+}
+
 /** Cut the ground along the foot of a wall, `reach` metres before it. With `on` it begins inside another cut, so that nothing is left between the two. */
 function strip(g: Game, e: 1 | -1, F: Foot, reach: number, on = false) {
   const by = (d: number) => F.map((_, i): XZ => { const a = F[max(0, i - 1)], b = F[min(F.length - 1, i + 1)], l = hypot(b[0] - a[0], b[1] - a[1]); return [F[i][0] - ((b[1] - a[1]) / l) * e * d, F[i][1] + ((b[0] - a[0]) / l) * e * d]; }), [I, O] = [by(0.12), by(-reach)];
@@ -185,6 +192,9 @@ export function viaducts(g: Game) {
   // Walls that stand close together share a site.
   const near = new Map<string, typeof WALLS>(); for (const w of [...WALLS, ...ABUTMENTS]) { strip(g, w[0], w[2], w[1]); const [x, z] = w[2][w[2].length >> 1], k = `${Math.floor(x / 64)}_${Math.floor(z / 64)}`; near.set(k, [...(near.get(k) ?? []), w]); }
   for (const [k, L] of near) { const [x, z] = L[0][2][L[0][2].length >> 1]; group(g, `bankwalls${k}`, x, z, 'chunk', (kit) => { for (const w of L) wall(kit, fine(w[2]), w[0], 0xa39d90, [false, false], ABUTMENTS.includes(w)); }); }
+  // The bridge over the mouth of Diversey Harbor has the same parapet, seen from the harbor.
+  const mouth = { at: [1493, -1390], dir: [1, 0], span: 'beams', rail: 0xbdb5a2 } as unknown as Under; group(g, 'viaduct-diversey', 1474, -1390, 'chunk', (k) => { edge(k, mouth, [-18.5, -9.5, 0.6], [-18.5, 10.5, 0.6], -1); lay(k, HARBOR_PATH, 1, 2.6, C.SIDEWALK); });
+  g.world.clearing([[1474, -1381.8], [1488, -1381.8], [1488, -1380.4], [1474, -1380.4]], { trees: false, cars: false });
   for (const u of UNDER_DRIVE) {
     const { left: L, right: R } = u, P = (S: Side, e: number, out = 0) => S.line.map(([s, o]) => spot(u, s, o + e * out)), all = [...P(L, -1, 0.5), ...P(R, 1, 0.5).reverse()];
     g.world.carve(P(L, -1, 0.12), P(R, 1, 0.12), L.line.map((p, i) => [p[2], R.line[i][2]]));
