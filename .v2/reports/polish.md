@@ -26,7 +26,7 @@ Began on fe95a354, December 29, 04:57 UTC.
 | flicker 1 | 3bc1bf04 | near plane 0.3 m behind somebody and 0.8 m in the air (0.12 in first person, in games, beside walls); walls by rule give way to what is made by hand; doubled walls in `facades.ts`: 20,756 places to 1,097 | hand-built against hand-built about 5,000 places, many tiny; pop-in, seams, shadows not begun; seven checks accept 0.12 or 0.3 after a game |
 | wickerpark, done | 650e0a1b | 180 large buildings with pages after permits and records, 34 shops where homes stood, nine blocks on Western, Damen and North, Lowe's, the Comptometer factory, Saint Elizabeth and more by hand, 714 roofs | almost no photos, the pages say so; seen only in winter at noon; sidewalks not walked |
 | walks, done | 95dc220b, ba709e9f | one sheet of front walk from the last step to the paving: over the sidewalk 6,431 to 28, slab over paving 6,269 to 6, lawn between steps and sidewalk 983 to 3, no walk 460 to 99; curbs let down before alleys, drives and crossings; park paths without a gray rim, 45,769 m2; 355 things moved out of the way | triangles +1.0 %; 957,652, -2480,-1050, 117,-2060 not done; about 150 slabs on the road that are islands or medians |
-| oldtown-2, 1 | e36de0f4 | 324 homes of Old Town with the year, flats and walls of the county instead of those of the house torn down before them; garages in ten fronts, the bank of 1961 at North and Clark; its rule for 554 more homes on the map is in `build_houses.py` | hardly a photo of a front |
+| oldtown-2 | e36de0f4, 64a3c25f | 324 homes of Old Town with the year, flats and walls of the county instead of those of the house torn down before them; garages in ten fronts, the bank of 1961 at North and Clark; its rule for 554 more homes on the map is in `build_houses.py` | hardly a photo of a front |
 | northcenter 1 | e5379111 | 323 pages, Lathrop Homes north of Diversey, the clock tower at 1801 W Larchmont, doors for 8 rows of town houses and 14 long blocks, 39 shop names | fronts likely for their year, not seen; +3 % triangles at Lathrop |
 | westtown 1 (with ukrainian, gooseisland) | 78054609 | 81 halls, stores and storehouses drawn whole, nine rows of town houses, 384 pages, 23 houses of Noble Square; the long wall at -840,1379 is six lots with one name | bays and colors made up; not seen in snow, in summer, from the sidewalk |
 
@@ -64,7 +64,7 @@ To be made again at the end: `hung.ts` on the merged state (`HUNG=1`), then `hou
 - f7ded6ba (joints, flicker, the neighborhoods until 06:43): browser `walk phone tennis courts-phone street exteriors booth trains-clear`, headless `lens` green.
 - b24216cf: `green` red, plants in the air at a portal of LaSalle Drive; mended with passages 2, 13/13 on f36bff5b.
 - 04da0fe3: 17 suites that had not run in this round (`benches grounds oldsaves seams postcards atbat guests playgrounds zoo-walls bloomingdale records pages parks people net westside`) green but `aprons` (list to be made).
-- `free`, on foot, no way back: -1030,1896 (seed 340741; red on 9dbe42d0 too, so older than backs), 1245,935 (8e2479f5) and 447,-325 at 7.2 m (westtown after its merge), seeds not noted.
+- `free`, on foot, no way back: -1030,1896 (seed 340741; red on fe95a354 too, so older than this round), 1245,935 (8e2479f5) and 447,-325 at 7.2 m (westtown after its merge), seeds not noted.
 
 ## What waits
 
