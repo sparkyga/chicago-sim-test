@@ -10,7 +10,7 @@ Sent in by the neighborhoods, places as x,z. Many were seen before the new rules
 - Plants that hang from the wall of the trail, better but not good: -3040,681; -2583,656
 - Branches across the sidewalk at head height, seen once, not there from the south: -2272,1850
 - ~~Utility pole in the walk at an alley: -32.6,-797~~ gone, looked at by eyes-lincoln
-- Trunk in the line of an iron fence, seen by eyes-lincoln: ~~-319,-926 (Jonquil Park); 24,-392 (Belden)~~ mended; 823,-310
+- Trunk in the line of an iron fence, seen by eyes-lincoln: ~~24,-392 (Belden)~~ mended; -319,-926 (Jonquil Park at Lincoln: without the tree the fence has a gap of 3 m, so it stays); 823,-310
 
 ## walks (done, so for the critics)
 - Hole in the ground beside the tower at 1648 W Division, -1598,1792: sent to eyes-sw
