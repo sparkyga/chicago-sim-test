@@ -60,6 +60,14 @@ export interface Look {
   oriel?: boolean;
   /** Over the middle of a metal cornice: 1 a gable, 2 a low arch. */
   crest?: number;
+  /** A round tower with a pointed roof in place of the bay, as houses of the nineties with a gable have it. */
+  tower?: boolean;
+  /** The gable goes round the corner a little at its feet. */
+  back?: boolean;
+  /** An old factory by rule: few doors, and piers over the edge of the roof. */
+  mill?: boolean;
+  /** Has a page or something made by hand on it. */
+  own?: boolean;
 }
 /** Bits for the shader. An old front has a window over its door, and the others share what is left beside it: ONE is narrower than those beside it, EVEN is like them. Two and more flats over each other have
  *  their stair behind the door, and its windows lie LOWer than the floors. PANE: a wide window is a big pane under a low one, as in a parlor of 1900. FOOT: wooden houses stand on common brick, rough stone or
@@ -174,6 +182,8 @@ function decade(L: Look, r: (k: number) => number, pitched: boolean, shop: boole
     L.plan = (tall ? (q < 0.8 ? PLAN.EVEN : PLAN.ONE) : q < 0.86 ? PLAN.ONE : 0) | (block || flats > 2 && r(45) < 0.5 ? PLAN.LOW : 0) | PLAN.PANE;
     if (st === STYLE.FRAME) L.plan |= PLAN.FOOT * (r(46) < 0.42 ? 1 : r(46) < 0.72 ? 2 : 3) | (era < 1906 && r(47) < 0.45 ? PLAN.CAPS : 0);
     if (L.bay === 1 && era > 1882 && era < 1916 && r(48) < 0.16) L.oriel = true;
+    if (pitched && st <= STYLE.BRICK && era > 1885 && era < 1908 && !L.oriel && r(50) < (L.bay === 1 ? 0.3 : 0.05) && L.porch !== W.WIDE && L.porch !== W.STACK) { L.tower = L.seen = true; L.bay = 1; }
+    L.back = pitched && r(51) < (st === STYLE.FRAME ? 0.4 : 0.2);
     if (L.top === TOP.METAL && st !== STYLE.FRAME && era < 1910 && r(49) < 0.3) L.crest = r(49) < 0.2 ? 1 : 2;
   }
 }
@@ -492,6 +502,7 @@ export function lookOf(a: Pack['a'], b: number): Look {
   L.court = !!courtOf(a, b); if (L.court) L.door = 0.5;
   const page = pageOf(a, b);
   if (!page && !made && SHARES[st === STYLE.STORE ? STYLE.BRICK : st]) decade(L, r, pitched, shop);
+  L.own = !!page || made || undefined; if (!L.own && st === STYLE.INDUSTRIAL && era < 1946) { L.mill = true; if (L.top === TOP.COPING) L.top = TOP.PIERS; }
   if (stands(a, b)) { L.b0 = 2.25; L.bay = L.porch = L.orn = 0; L.mark = (L.mark & 3) | MARK.ROUGH; if (L.trim === 3 || L.trim > 4) L.trim = 1; storey(L, 4, a, b); } // over the cars, see court.ts
   // Two flats, two doors side by side, or one door for all of them. A page has seen its door.
   L.twin = !page && !shop && !made && (L.flats === 2 ? r(42) < 0.5 : L.flats === 3 && r(42) < 0.2) && st >= STYLE.FRAME && st <= STYLE.GREYSTONE;
@@ -548,7 +559,7 @@ export interface Bay { u: number; w: number; d: number; kind: number }
 /** How a front is laid out: bays take stretches of it, doors and windows share what is left. */
 export interface Front { bays: Bay[]; doors: number[]; /** How many equal stretches a long front repeats. */ n: number }
 export function frontOf(k: Look, L: number, lv: number, shop: boolean, door: boolean): Front {
-  const st = k.style, home = st === STYLE.BRICK || st === STYLE.GREYSTONE || st === STYLE.FRAME || st === STYLE.MODERN || st === STYLE.STORE || st === STYLE.COURTYARD, some = home && !!k.bay && lv >= 2 && lv <= 7;
+  const st = k.style, home = st === STYLE.BRICK || st === STYLE.GREYSTONE || st === STYLE.FRAME || st === STYLE.MODERN || st === STYLE.STORE || st === STYLE.COURTYARD, deep = k.plan && !k.bay && L > 26 && st === STYLE.COURTYARD ? 1 + (k.row & 1) : k.bay, /* so long a wall is never flat */ some = home && !!deep && lv >= 2 && lv <= 7;
   if ((door || st === STYLE.BIGBOX && L > 24) && !shop && L > 7 && (st === STYLE.BIGBOX || st === STYLE.CIVIC && k.trade !== PUBLIC.FIRE || st === STYLE.INDUSTRIAL && k.trade)) {
     const w = st === STYLE.CIVIC ? Math.min(7.4, L * 0.6) : Math.min(10, L * 0.55), u = L / 2 + (st === STYLE.CIVIC ? 0 : (dice(k.row, 34) - 0.5) * Math.max(0, L - w - 2) * 0.7);
     return { bays: [{ u, w, d: 0.5, kind: 4 }], doors: [], n: 1 };
@@ -566,10 +577,10 @@ export function frontOf(k: Look, L: number, lv: number, shop: boolean, door: boo
     { const e = k.twin && L > 5 ? 1.4 : 1.15; return { bays, doors: [Math.min(Math.max(L * k.door, e), L - e)], n: 1 }; }
   }
   // Long fronts repeat: an entrance between two bays every dozen metres, as the six-flats and corridor buildings do.
-  const late = k.era > 1945, n = st === STYLE.CHURCH ? 1 : Math.max(1, Math.round(L / ((late ? 21 : 12) + 3.5 * dice(k.row, 31)))), S = L / n, bays: Bay[] = [], doors: number[] = [];
+  const late = k.era > 1945, n = st === STYLE.CHURCH ? 1 : Math.max(1, Math.round(L / ((k.mill ? 38 : late ? 21 : 12) + 3.5 * dice(k.row, 31)))), S = L / n, bays: Bay[] = [], doors: number[] = [];
   if (some && !(st === STYLE.MODERN && k.win === WIN.WIDE && dice(k.row, 33) < 0.4)) {
-    const one = st === STYLE.MODERN && late, w = one ? Math.min(4.2, S * 0.24) : Math.min(k.bay === 2 ? 3.4 : 3.2, S * 0.27), d = k.bay === 2 ? 0.62 : 0.85, side = S * (one ? 0.27 : 0.23);
-    for (let s = 0; s < n; s++) bays.push({ u: s * S + side, w, d, kind: k.bay === 3 ? 1 : k.bay }, { u: (s + 1) * S - side, w, d, kind: k.bay === 3 ? 1 : k.bay });
+    const one = st === STYLE.MODERN && late, w = one ? Math.min(4.2, S * 0.24) : Math.min(deep === 2 ? 3.4 : 3.2, S * 0.27), d = deep === 2 ? 0.62 : 0.85, side = S * (one ? 0.27 : 0.23);
+    for (let s = 0; s < n; s++) bays.push({ u: s * S + side, w, d, kind: deep === 3 ? 1 : deep }, { u: (s + 1) * S - side, w, d, kind: deep === 3 ? 1 : deep });
   }
   if (door && !shop) for (let s = 0; s < n; s++) doors.push((s + 0.5) * S);
   return { bays, doors, n };

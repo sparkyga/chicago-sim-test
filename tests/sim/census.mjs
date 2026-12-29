@@ -32,19 +32,27 @@ for (const [i, j] of man.chunks) {
 }
 const PLAY = Float32Array.from(man.play.flat()), rule = all.filter((h) => inRing(PLAY, h.x, h.z) && !h.page && !h.made && h.best && h.st >= STYLE.FRAME && h.st <= STYLE.STORE), old = rule.filter((h) => h.L.era >= Number(o.from) && h.L.era <= Number(o.to)), key = (h) => `${h.x.toFixed(2)},${h.z.toFixed(2)},${h.st}`;
 const DECADE = (y) => (y < 1886 ? '-85' : y < 1895 ? '-94' : y < 1903 ? '-02' : y < 1912 ? '-11' : y < 1920 ? '-19' : y <= 1945 ? '-45' : y < 1980 ? '-79' : '80-');
-const groups = Map.groupBy(old.filter((h) => !o.kind || NAME[h.st] === o.kind), (h) => `${NAME[h.st]}${h.pitched ? ' gable' : ''} ${DECADE(h.L.era)}`);
-if (!o.spots && !o.twins && !o.check && !o.where) { console.log(`${all.length} buildings, ${all.filter((h) => h.page).length} with a page, ${rule.length} homes and stores by rule, ${old.length} of them from ${o.from} to ${o.to}`); for (const [k, g] of [...groups].sort()) console.log(k.padEnd(26), String(g.length).padStart(5), 'shops', g.filter((h) => h.L.open).length, ' floors', [1, 2, 3, 4, 5].map((n) => g.filter((h) => h.fl === n).length).join('/'), ' width', [5.5, 7, 9, 13.5, 999].map((w, i, W) => g.filter((h) => h.best.l < w && h.best.l >= (W[i - 1] ?? 0)).length).join('/')); }
-const dump = () => Object.fromEntries(all.filter((h) => h.page || h.made).map((h) => [key(h), createHash('sha1').update(JSON.stringify([h.L, h.P])).digest('hex').slice(0, 10)]));
+const groups = Map.groupBy(old.filter((h) => (!o.kind || NAME[h.st] === o.kind) && (!o.floors || h.fl === Number(o.floors)) && (!o.gable || h.pitched) && (!o.tower || h.L.tower && h.best.l > 5.4) && (!o.oriel || h.L.oriel && h.best.l > 5.2)), (h) => `${NAME[h.st]}${h.pitched ? ' gable' : ''} ${DECADE(h.L.era)}`);
+if (!o.spots && !o.twins && !o.check && !o.long && !o.pages && !o.where) { console.log(`${all.length} buildings, ${all.filter((h) => h.page).length} with a page, ${rule.length} homes and stores by rule, ${old.length} of them from ${o.from} to ${o.to}; ${rule.filter((h) => h.L.tower).length} towers, ${rule.filter((h) => h.L.oriel).length} bays from the second floor on, ${rule.filter((h) => h.L.crest).length} cornices with a crest`); for (const [k, g] of [...groups].sort()) console.log(k.padEnd(26), String(g.length).padStart(5), 'shops', g.filter((h) => h.L.open).length, ' floors', [1, 2, 3, 4, 5].map((n) => g.filter((h) => h.fl === n).length).join('/'), ' width', [5.5, 7, 9, 13.5, 999].map((w, i, W) => g.filter((h) => h.best.l < w && h.best.l >= (W[i - 1] ?? 0)).length).join('/')); }
+const dump = () => Object.fromEntries(all.filter((h) => h.page || h.made).map((h) => [key(h), createHash('sha1').update(JSON.stringify([{ ...h.L, own: undefined }, h.P])).digest('hex').slice(0, 10)]));
 if (o.save) writeFileSync(o.save, JSON.stringify(dump()));
 if (o.check) { const was = JSON.parse(readFileSync(o.check, 'utf8')), now = dump(), bad = Object.keys(was).filter((k) => was[k] !== now[k]); console.log(`${Object.keys(was).length} buildings with a page or something made by hand, ${bad.length} look different now`, bad.slice(0, 30).join('  ')); }
 /** From the opposite side, a little to one side, as far as the front is wide. */
 const spot = (h, d = Math.min(17, 9 + h.best.l * 0.45 + Math.max(0, h.H - 9) * 0.5)) => { const { x, z, nx, nz } = h.best, t = 0.22, ex = x + nx * d - nz * d * t, ez = z + nz * d + nx * d * t; return [ex, ez, 2.2, Math.atan2(ex - x, ez - z), Math.atan2(Math.max(2.2, h.H * 0.5) - 2.2, d), `${NAME[h.st]} ${h.L.year || '?' + h.L.era} ${h.fl}fl ${h.best.l.toFixed(1)}m`].map((v) => (typeof v === 'number' ? Math.round(v * 1000) / 1000 : v)); };
-if (o.spots) {
+if (o.spots && !o.long) {
   let r = Number(o.seed) * 7919 + 13; const rnd = () => ((r = (Math.imul(r, 1103515245) + 12345) >>> 0) >>> 8) / 16777216, list = [], G = [...groups].map(([k, g]) => [rnd(), k, g]).sort((a, b) => a[0] - b[0]).map(([, k, g]) => [k, g.map((h) => [rnd(), h]).sort((a, b) => a[0] - b[0]).map((q) => q[1])]);
   while (list.length < Number(o.n) && G.some(([, g]) => g.length)) { // the more there are of a kind, the more often it comes, but each at least once
     for (const [, g] of G) { const n = Math.max(1, Math.round((Number(o.n) * g.length) / old.length)); for (let k = 0; k < n && g.length && list.length < Number(o.n); k++) list.push(g.pop()); }
   }
   writeFileSync(o.spots, JSON.stringify(list.sort((a, b) => a.st - b.st || a.L.era - b.L.era).map((h) => spot(h)))); console.log(`${list.length} views in ${o.spots}`);
+}
+if (o.pages) { // a sample of houses with a page, to compare them picture by picture with another version
+  const G = all.filter((h) => h.page && h.best && inRing(PLAY, h.x, h.z)), n = Number(o.n); writeFileSync(o.pages, JSON.stringify(Array.from({ length: n }, (_, k) => spot(G[Math.floor(((k + 0.37 * Number(o.seed)) % n) * G.length / n)]))));
+}
+if (o.long) { // fronts longer than so many metres, of every kind of building without a page
+  const G = all.filter((h) => h.best && !h.page && !h.made && h.best.l >= Number(o.long) && inRing(PLAY, h.x, h.z)); console.log(`${G.length} fronts of ${o.long} m and more:`, Object.entries(Object.groupBy(G, (h) => `${NAME[h.st]} ${h.L.era < 1946 ? 'old' : 'new'}`)).map(([k, g]) => `${k} ${g.length}`).join(', '));
+  for (const h of G.sort((a, b) => b.best.l - a.best.l).slice(0, 25)) console.log(spot(h)[5], `${h.x.toFixed(0)},${h.z.toFixed(0)}`, h.L.open ? 'shops' : '');
+  if (o.spots) writeFileSync(o.spots, JSON.stringify(G.filter((h) => h.L.era < 1946).slice(0, Number(o.n)).map((h) => { const { x, z, nx, nz, l } = h.best, d = 15, t = -l * 0.42, ex = x + nx * d - nz * t, ez = z + nz * d + nx * t, ax = x + nz * -t * 0.0, yaw = Math.atan2(ex - ax, ez - z); return [ex, ez, 2.2, yaw, 0.1, spot(h)[5]].map((v) => (typeof v === 'number' ? Math.round(v * 1000) / 1000 : v)); })));
 }
 if (o.twins) {
   const near = (h) => rule.filter((q) => q !== h && Math.hypot(q.x - h.x, q.z - h.z) < 14 && q.best.nx * h.best.nx + q.best.nz * h.best.nz > 0.94), same = (a, b) => a.st === b.st && a.P.front.join() === b.P.front.join() && a.L.win === b.L.win && a.L.head === b.L.head && a.L.porch === b.L.porch;
