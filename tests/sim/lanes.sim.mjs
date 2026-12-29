@@ -1,6 +1,7 @@
 // Every lane and every turn of the traffic, driven by a point: road under the wheels, no step and no gap in the air, nothing solid in the way, room above for a bus.
 // By default the places that were mended, all underpasses and a random tenth of the map; SIM_ALL=1 looks at all of it (five minutes), SIM_SEED repeats a choice.
 import { STRETCHES } from '../../src/landmarks/exteriors/underpasses.data';
+import { UNDER_DRIVE } from '../../src/landmarks/exteriors/viaducts.data';
 import { PASSAGES } from '../../src/landmarks/exteriors/passages.data';
 import { boot, pause, suite } from './boot.mjs';
 
@@ -22,7 +23,7 @@ const height = (x, z, up, rough) => { const g = W.top(x, z); if (up === null) re
 const ALWAYS = [[1161, -2041], [2178, 1940], [-3012, 1888], [995, -1566], [-1475, 352], [-1336, 244], [-2333, -895], [-565, 1022], [166, 2000], [-1535, -245], [-1482, -175], [-615, 1832], [44, 1820], [-2024, -563], [-2712, -1359], [-1185, 337], [-1155, 1033], [-867, 1839], [-1888, -848]].map(([x, z]) => key(x, z));
 // Whatever lowers a sidewalk must not take the street above with it: all underpasses, in every run.
 for (const { runs: [q] } of PASSAGES) for (const [x, z] of q.at) ALWAYS.push(key(x, z)); // and the tunnels for walkers
-for (const [, L] of STRETCHES) for (const [x, z] of L) for (const [u, v] of [[0, 0], [22, 0], [-22, 0], [0, 22], [0, -22]]) ALWAYS.push(key(x + u, z + v));
+for (const L of [...STRETCHES.map((q) => q[1]), UNDER_DRIVE.map((u) => u.at)]) for (const [x, z] of L) for (const [u, v] of [[0, 0], [22, 0], [-22, 0], [0, 22], [0, -22]]) ALWAYS.push(key(x + u, z + v));
 const list = [...cells.keys()].filter((k) => process.env.SIM_ALL || ALWAYS.includes(k) || rnd() < 0.1).sort((a, b) => { const [i, j] = a.split(',').map(Number), [k, l] = b.split(',').map(Number); return i - k || (i % 2 ? l - j : j - l); });
 /** Wait until the whole square is there, with the hand-made roads on it, which are built one by one: half a map would look like a hole. */
 const settle = async (x, z) => { let calm = 0, was = -1; for (let k = 0; k < 600 && calm < 12; k++) { s.frame(); await pause(); const n = W.stats.built, all = [-1, 0, 1].every((a) => [-1, 0, 1].every((b) => W.isReady(x + a * 97, z + b * 97, 9) && G.sites.ready(x + a * 97, z + b * 97))); calm = all && n === was ? calm + 1 : 0; was = n; } };
@@ -59,6 +60,12 @@ t.ok(!low.length, `a bus fits under everything on the streets, a car in the alle
     const [u, , ] = L[L.length - 1], v = L[L.length - 1][1]; await s.put(L[0][0], L[0][1], 0, L[0][2] + 0.6); const left = () => Math.hypot(P.x - u, P.z - v);
     for (let k = 0; k < 9 && left() > 1.2; k++) { let best = left(), calm = 0; s.hold(['KeyW'], 30, () => { s.face(u, v); const d = left(); if (d < best - 0.05) { best = d; calm = 0; } else calm++; return d < 1.2 || calm > 25; }); if (left() > 1.2) { s.face(u, v); s.hold([k % 2 ? 'KeyA' : 'KeyD'], 0.3 + k * 0.12); } }
     if (left() > 1.2) stuck.push(`${P.x.toFixed(0)}, ${P.z.toFixed(0)}, ${left().toFixed(0)} m short`);
+  }
+  // The same below Lake Shore Drive and at the mouth of Diversey Harbor: in the middle between wall and curb, both ways. The narrow ledges are no walks.
+  const ways = [[[1463, -1380.4], [1497, -1380.4], [1518.6, -1380.2], [1523, -1377.4], [1529, -1373]]]; for (const u of UNDER_DRIVE) for (const S of [u.left, u.right]) if (!S.curb) ways.push(S.line.map(([q, o], i) => { const c = (o + (typeof S.walk === 'number' ? S.walk : S.walk[i])) / 2; return [u.at[0] + u.dir[0] * q - u.dir[1] * c, u.at[1] + u.dir[1] * q + u.dir[0] * c]; }));
+  for (const L of ways.flatMap((w) => [w, [...w].reverse()])) {
+    await s.put(L[0][0], L[0][1], 0, 30); await s.put(L[0][0], L[0][1], 0, W.surface(...L[0]).y + 0.6);
+    for (const [u, v] of L.slice(1)) { const left = () => Math.hypot(P.x - u, P.z - v); let y = P.y; for (let k = 0; k < 9 && left() > 1.6; k++) { let best = left(), calm = 0; s.hold(['KeyW'], 30, () => { s.face(u, v); const d = left(); if (Math.abs(P.y - y) > 0.5) bad.push(`step at ${P.x.toFixed(0)}, ${P.z.toFixed(0)}`); y = P.y; if (d < best - 0.05) { best = d; calm = 0; } else calm++; return d < 1.6 || calm > 25; }); if (left() > 1.6) { s.face(u, v); s.hold([k % 2 ? 'KeyA' : 'KeyD'], 0.3 + k * 0.12); } } if (left() > 1.6) { stuck.push(`${P.x.toFixed(0)}, ${P.z.toFixed(0)}, ${left().toFixed(0)} m short`); break; } }
   }
   t.ok(m > 500 && !bad.length, `${m.toFixed(0)} m of sidewalk pass level under the railroad and the expressways${some(bad)}`); t.ok(!stuck.length, `and one walks through all of them${some(stuck)}`); }
 
