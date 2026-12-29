@@ -6,9 +6,9 @@ Picture: `polish-westtown.jpg`, twelve places before and after.
 
 | | how many | rests on |
 |---|---|---|
-| Halls, stores, storehouses, showrooms drawn whole, bay by bay (`src/landmarks/hoods/halls.ts` the parts, `halls-elston.ts`, `halls-island.ts`, `halls-stores.ts`, outlines in `halls.data.ts`) | 83 | outline, height, roof: survey and the county's photos from the air, 2025; year: records; names: licences of December 2026; no photo of a front |
+| Halls, stores, storehouses, showrooms drawn whole, bay by bay (`src/landmarks/hoods/halls.ts` the parts, `halls-elston.ts`, `halls-island.ts`, `halls-stores.ts`, outlines in `halls.data.ts`) | 81 | outline, height, roof: survey and the county's photos from the air, 2025; year: records; names: licences of December 2026; no photo of a front |
 | Rows of town houses on Wayne, Lakewood, Montana, Greenview with doors on steps, bays, garages, front walks (`halls-rows.ts`) | 9 | the same |
-| Pages of large flats and corner stores ("Large houses after the records" in the three books) | 387 | year and walls of the county, floors by the measured height, shops by the licences; style by decade |
+| Pages of large flats and corner stores ("Large houses after the records" in the three books) | 384 | year and walls of the county, floors by the measured height, shops by the licences; style by decade |
 | Town houses of the Noble Square cooperative | 23 | roofs from the air, 2025; the brown brick is a guess |
 | Single pages: two car parks, garages on Maud, homes at Thomas and Leavitt, 1011 W Division | 5 | the same |
 | Showrooms on North Avenue: glass on Bosworth; The Ace: its windows on Cortez too | 3 | fronts as before, sides invented |
@@ -20,8 +20,10 @@ Picture: `polish-westtown.jpg`, twelve places before and after.
 
 ## Checks
 
-`tsc` clean, `book` 8/8, `fronts` 9/9, `free` 12/12, `parts` 43/43, `stoops` 5/5. @@ Eight views on Elston, Goose Island, Wayne, Division, Milwaukee and Clybourn with `cost.mjs`: 1,205 k triangles before and after. The tool counts up to 20 calls more in one view, because without a browser every group is counted by itself; in the game `bulk.ts` draws them in one.
+`tsc` clean, `book` 8/8, `fronts` 9/9, `free` 12/12, `parts` 43/43, `stoops` 5/5, `visit` 12/12. `houses` before the merge: two lines fail. Six stoops and porches in other parts, and 13 neighbors of the new halls that `hung.ts` has to learn (`HUNG=1`, once at the end). Eight views on Elston, Goose Island, Wayne, Division, Milwaukee and Clybourn with `cost.mjs`: 1,205 k triangles before and after. The tool counts up to 20 calls more in one view, because without a browser every group is counted by itself; in the game `bulk.ts` draws them in one.
 All new places were looked at in winter at noon, from the street, most of them by helpers. Not looked at: dusk, snow, summer, a phone, the sidewalks.
+
+1360 N Ashland and 1930 N Clybourn were drawn by two other parts at the same time; theirs stay, mine went out.
 
 ## Weak
 
