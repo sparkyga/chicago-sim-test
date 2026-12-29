@@ -112,5 +112,25 @@ Eleven parts: `northcenter`, `lakeviewwest`, `southport` (with wrigleyville), `l
 4. Then street by street, main streets first, houses that look like their neighbors: pages from the records, permits and the street camera.
 5. At 08:15 merge, then walk along the sidewalks (`WALKS=1`, every third view): what still overlaps and is made by hand is yours.
 
+### eyes (second half)
+Four sessions, a quarter of the map each, who have built nothing of this round. You look the way somebody does who opens the site today, walks along a street and flies over a block, and you mend what you see.
+
+| session | parts | owns these rules now |
+|---|---|---|
+| `eyes-nw` | northcenter lakeviewwest southport | trees, fences, hedges, yards |
+| `eyes-ne` | lakevieweast wrigleyville broadway lincolnnorth | what stands before and hangs on houses; walls, windows, shop fronts |
+| `eyes-sw` | bucktown wickerpark ukrainian westtown gooseisland | sidewalks, front walks, what stands on them, ground, edges of paths |
+| `eyes-se` | depaul lincolnwest lincolneast nearnorth oldtown goldcoast, and the lakefront | bridges, tunnels (`under.py`), roofs and backs, flicker, distance |
+
+What is built by hand belongs to whose quarter it stands in; a rule to its owner, one line to that session.
+
+1. Numbers first. `.v2/reports/polish-faults.md` and the open reds in `polish.md`, then the finders over your parts: `narrow.mjs`, `trunks.mjs`, `fences.mjs`, `walks.mjs`, `joints.mjs`, `flicker.cjs`. Each owner runs its own ones over the whole map.
+2. Sidewalks: `WALKS=1 walkall.py` of your parts, every third view, in summer. Helpers look, one for 15 sheets: something in the way; one thing in another; ground through a wall or a slab; something in the air; slabs over slabs; windows cut off; a door without steps or behind a fence; a sign that repeats. Look at each of the worst thirty once yourself, from the front and at 800 by 500, before you touch it: a third of what a small picture shows is not a fault.
+3. New houses: sixty of the large ones drawn this round, from across the street in winter at `--time sunset`, in `--weather snow`, at night, twenty each; and twenty places from 25 metres up. Black boxes, windows all lit or all dark, floors that do not meet, roofs that float.
+4. `eyes-se` only: all of `under.py` again, and every tunnel walked, ridden and looked through.
+5. Mend by how often one sees it, rule before hand. A fault you cannot mend goes to `polish-faults.md` with its place.
+
+First hand-in 45 minutes after your start, last one after 90. Suites near what you touched, always `free`, `green`, `visit`, `houses`, `near`. Crossed out in `polish-faults.md` is what is mended. Report `.v2/reports/polish-eyes-<quarter>.md` with the counts before and after.
+
 ### conductor
 As in the morning and afternoon. First take in the two patches of `.v2/patches` (`hawk-street` as it is; `animals-ready` only after five runs of `animals` on both sides without a difference). Then hand-ins as they come: rules first. Tiles, packs and lists as written above; after them `houses.bin`, `ways.bin` last. The meter every half hour, noted in `.v2/reports/polish.md`. At 0.46 last hand-ins; then two critics (the lead starts them) until 0.49; then the full set on the builders' machines and the final commit. The search for traps and `main` belong to the lead.

@@ -39,11 +39,13 @@ function slot(S: Shape, a: number, b: number, y0: number, y1: number, ta: number
 }
 const seams = (S: Shape, l: number, y0: number, y1: number, step: number, c: number, x = 0.012) => { for (let y = y0 + step; y < y1 - 0.1; y += step) S.quad([x, y - 0.02, l / 2], [x, y - 0.02, -l / 2], [x, y + 0.02, -l / 2], [x, y + 0.02, l / 2], c); };
 
+/** Bars of a wide pane. */
+const bars = (S: Shape, a: number, b: number, y0: number, y1: number) => { const n = Math.max(1, Math.round((b - a) / 2.2)); for (let i = 0; i <= n; i++) S.box(0.1, (y0 + y1) / 2, a + ((b - a) * i) / n, 0.08, y1 - y0, 0.12, 0x2b2e31, 0, 'ktb'); };
 /** Showroom south of North Avenue: a box of fine grey slats with bands of glass whose ends are cut aslant. */
 export const SLATS: XZ[] = [[-1356.48, 1048.25], [-1355.07, 1082.81], [-1288.32, 1081.83], [-1307.43, 1047.69]];
 export function slats(k: Kit) {
   const GREY = 0xa3a5a4, SEAM = 0x7a7e7d, H = 17.6; house(k, { ring: SLATS, y: 4.75, h: H, wall: GREY, side: GREY, code: 0, to: ALL.concat([[0.87, -0.5]]), parapet: 0.8, coping: 0xb9bbba }, (S, l, i) => {
-    wall(S, l, -1, H, GREY, 0); seams(S, l, 3.4, H, 0.55, SEAM); const L = l / 2; if (i === 1) { for (const z of [-20, 0, 20]) slot(S, z - 5, z + 5, 7, 9.4, 0, 0); return; } if (i === 0) { slot(S, -9, 6, 7, 10.6, 1.5, -1.5); return; }
+    wall(S, l, -1, H, GREY, 0); seams(S, l, 3.4, H, 0.55, SEAM); const L = l / 2; if (i === 1) { for (const z of [-20, 0, 20]) slot(S, z - 5, z + 5, 7, 9.4, 0, 0); return; } if (i === 0) { slot(S, -9, 6, 7, 10.6, 1.5, -1.5); slot(S, -L + 9, L - 1, 0.2, 3.1, 0, 0); bars(S, -L + 9, L - 1, 0.2, 3.1); S.box(0.5, 3.3, 4, 1, 0.2, l - 9, 0xb9bbba); S.box(0.06, 1.15, -L + 4, 0.1, 2.5, 3.6, 0x5d6162, 0, 'k'); return; } // glass of the showroom goes round the corner, a gate at the back
     slot(S, -L * 0.2, L - 0.3, 0.2, 3, 0, 0); slot(S, -L * 0.62, L - 0.2, 6.6, 10.8, 1.3, 0); slot(S, L * 0.22, L * 0.83, 12, 15, 0, -1.6); slot(S, -L + 0.2, -L * 0.36, 11.9, 14.6, 0, -1.4); slot(S, -L * 0.8, -L * 0.08, 16, H - 0.1, 0.6, -0.8); S.box(0.5, 3.3, L * 0.4, 1, 0.2, L * 1.1, 0xb9bbba);
   });
 }
@@ -55,7 +57,7 @@ export function silver(k: Kit) {
   house(k, { ring: MAIN, y: 5.1, h: 13, wall: PLATE, side: PLATE, code: 0, to: ALL.concat([[0.9, -0.4], [0.4, 0.9]]), parapet: 0.8, coping: 0xd3d6d6 }, (S, l, i) => {
     wall(S, l, -1, 13, PLATE, 0); seams(S, l, 0, 13, 0.9, SEAM); const L = l / 2; if (l < 14) { slot(S, -L + 1.2, L - 1.2, 4.6, 11.4, 0, 0); return; }
     if (i === 3) { slot(S, L - 14, L - 1.4, 3.8, 11.6, 0, 0); slot(S, -L + 13, L - 17, 7.4, 10.8, 0, 0); slot(S, -L + 13, L - 17, 3, 5.4, 0, 0); S.quad([0.4, 2, -L + 9.4], [0.4, 2, -L + 7.6], [0.4, 14.2, -L + 5.8], [0.4, 14.2, -L + 8.2], 0xa9afb1, 0, true); slot(S, -L + 0.4, -L + 7, 2, 11, 0, 0); return; }
-    slot(S, -L + 3, L - 3, 7.4, 10.4, 0, 0); if (i !== 2) for (const z of [-0.6, -0.2, 0.2, 0.6]) slot(S, z * L - 3, z * L + 3, 1, 4, 0, 0);
+    slot(S, -L + 3, L - 3, 7.4, 10.4, 0, 0); if (i !== 2) for (const z of [-0.6, -0.2, 0.2, 0.6]) { slot(S, z * L - 3.4, z * L + 3.4, 0.25, 3.35, 0, 0); bars(S, z * L - 3.4, z * L + 3.4, 0.25, 3.35); }
   });
   const p = k.at(-1351, 1003, 0, 5.1), S = p.draw, R = mine(p, ROUND), O = inset(R, -3.2); p.block(R, -1, 7); for (let i = 0; i < R.length; i++) { const a = R[i], b = R[(i + 1) % R.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]); p.frame((a[0] + b[0]) / 2, 0, (a[1] + b[1]) / 2, Math.atan2(-(b[0] - a[0]), -(b[1] - a[1]))); S.box(0.05, -0.3, 0, 0.1, 0.8, l, 0x3a3d40, 0, 'k'); slot(S, -l / 2 + 0.05, l / 2 - 0.05, 0.1, 6.2, 0, 0); S.quad([0.07, 3.1, l / 2], [0.07, 3.1, -l / 2], [0.07, 3.25, -l / 2], [0.07, 3.25, l / 2], 0x3a3d40); S.cyl(1.9, l / 2, -0.3, 6.2, 0.16, 0.16, 8, 0x2b2e31); }
   p.frame(); flat(S, O, 7, STONE, CUT); for (let i = 0; i < O.length; i++) { const a = O[i], b = O[(i + 1) % O.length], c = R[i], d = R[(i + 1) % O.length]; S.quad([a[0], 6.45, a[1]], [b[0], 6.45, b[1]], [b[0], 7, b[1]], [a[0], 7, a[1]], STONE, CUT, true); S.quad([a[0], 6.45, a[1]], [b[0], 6.45, b[1]], [d[0], 6.1, d[1]], [c[0], 6.1, c[1]], 0xa39c8e, CUT, true); }

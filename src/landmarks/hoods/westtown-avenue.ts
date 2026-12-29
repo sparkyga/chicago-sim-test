@@ -12,7 +12,7 @@ const B = M.BRICK, CUT = M.CONCRETE, DARK = 0x24272a, LIME = 0xcfc8b8, WOOD = 0x
 /** The Ace on Ashland, 1023 N Ashland, 2018: a long front of orange-red brick over shops, wide steel windows, balconies let into the wall in three rows. */
 export const ACE: XZ[] = [[-1429.31, 2170.35], [-1428.84, 2212.86], [-1399.19, 2212.53], [-1399.65, 2170.03]];
 function ace(k: Kit) {
-  const RED = 0x9a5a48, H = 14.6; house(k, { ring: ACE, y: 5.25, h: H, wall: RED, side: RED, to: [W, SOUTH], parapet: 0.7, coping: 0x6a4238 }, (S, l, i, p) => {
+  const RED = 0x9a5a48, H = 14.6; house(k, { ring: ACE, y: 5.25, h: H, wall: RED, side: RED, to: [W, SOUTH, [0, -1]], parapet: 0.7, coping: 0x6a4238 }, (S, l, i, p) => {
     const bays = i === 0 ? 'wwbwwbwwbww' : 'wbwwbww', n = bays.length, wide = (b: string) => (b === 'b' ? 0.7 : 1), sum = [...bays].reduce((s, b) => s + wide(b), 0), pier = 0.75, u = (l - pier * (n + 1)) / sum, ys = [4.7, 8, 11.3], holes: Hole[] = []; let z = l / 2 - pier;
     const at = [...bays].map((b) => { const a = z - u * wide(b); const r: [number, number] = [a, z]; z = a - pier; return r; });
     at.forEach(([a, b], j) => { if (bays[j] === 'b') ys.forEach((y, f) => holes.push({ z: [a, b], y: [y, y + 2.75], d: 1.6, floor: 0x7d776c, inner: 0x6f4236, back: (x) => glass(S, a + 0.15, b - 0.15, y + 0.04, 2.4, 2, 1, j + f, x) })); }); pierced(S, l, 3.9, H, RED, B, holes); wall(S, l, -1, 3.9, 0x33373a, 0);
