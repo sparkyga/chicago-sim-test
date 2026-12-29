@@ -87,27 +87,28 @@ function body(b: number, near: boolean) {
     S.quad([p, g, -w], [p, y, -w], [p, y, w], [p, g, w], B); S.quad([q, g, w], [q, y, w], [q, y, -w], [q, g, -w], B); S.quad([p, g, w], [q, g, w], [q, g, -w], [p, g, -w], B);
   }
   // Cabin: glass all round, a roof with a rounded edge, then the pillars over the glass.
-  const [a, bb, c, d] = cab, wb = hw - IN, wr = hw - slim, t = roof, tr = t - (fall?.[0] ?? 0), pk = fall?.[1] ?? c, ya = line(a), yd = line(d), zed = (y: number) => wb + ((wr - wb) * (y - belt)) / (t - belt), blind = glass > a + 0.3, brow = now?.brow;
-  S.quad([a, ya, -wb], [a, ya, wb], [bb, tr, wr], [bb, tr, -wr], blind ? W : DARK, blind ? PAINT : GLASS); S.quad([d, yd, wb], [d, yd, -wb], [c, t, -wr], [c, t, wr], DARK, GLASS);
+  const [a, bb, c, d] = cab, wb = hw - IN, wr = hw - slim, t = roof, tr = t - (fall?.[0] ?? 0), pk = fall?.[1] ?? c, ya = line(a), yd = line(d), /** How far out the side windows lie: one plane through their foot and the front of the roof, or the pillars would dip into the glass. */
+    lean = (wr - wb) / (t - ya - ((yd - ya) * (c - a)) / (d - a)), zed = (x: number, y: number) => wb + lean * (y - ya - ((yd - ya) * (x - a)) / (d - a)), wq = zed(bb, tr), wp = zed(pk, t), blind = glass > a + 0.3, brow = now?.brow;
+  S.quad([a, ya, -wb], [a, ya, wb], [bb, tr, wq], [bb, tr, -wq], blind ? W : DARK, blind ? PAINT : GLASS); S.quad([d, yd, wb], [d, yd, -wb], [c, t, -wr], [c, t, wr], DARK, GLASS);
   const lo = (x: number) => ya + ((yd - ya) * (x - a)) / (d - a), over = (x: number) => (x < pk ? tr + ((t - tr) * (x - bb)) / (pk - bb) : t);
-  both((s, q) => { q([a, ya, s * wb], [d, yd, s * wb], [c, t, s * wr], [bb, tr, s * wr], DARK, GLASS); if (fall) q([bb, tr, s * wr], [c, t, s * wr], [pk, t, s * wr], [bb, tr, s * wr], DARK, GLASS); });
-  const m = near ? 0.07 : 0, u = near ? 0.03 : 0, H = lid ? 0x14181b : W, K = lid ? SLAB : CAP, rims = fall ? [[bb, tr], [pk, t], [c, t]] : [[bb, t], [c, t]], rows = rims.map(([x, y], i) => [x + (i ? (i === rims.length - 1 ? -m : 0) : m), y + u]);
+  both((s, q) => { q([a, ya, s * wb], [d, yd, s * wb], [c, t, s * wr], [bb, tr, s * wq], DARK, GLASS); if (fall) q([bb, tr, s * wq], [c, t, s * wr], [pk, t, s * wp], [bb, tr, s * wq], DARK, GLASS); });
+  const m = near ? 0.07 : 0, u = near ? 0.03 : 0, H = lid ? 0x14181b : W, K = lid ? SLAB : CAP, rims = fall ? [[bb, tr, wq], [pk, t, wp], [c, t, wr]] : [[bb, t, wq], [c, t, wr]], rows = rims.map(([x, y, z], i) => [x + (i ? (i === rims.length - 1 ? -m : 0) : m), y + u, z - m]);
   const r0 = S.v;
   for (let i = 0; i + 1 < rows.length; i++) {
     const [p, q, g, h] = [rows[i], rows[i + 1], rims[i], rims[i + 1]];
-    S.quad([p[0], p[1], wr - m], [q[0], q[1], wr - m], [q[0], q[1], m - wr], [p[0], p[1], m - wr], H, K);
-    if (near) both((s, k) => k([g[0], g[1], s * wr], [h[0], h[1], s * wr], [q[0], q[1], s * (wr - m)], [p[0], p[1], s * (wr - m)], W, CAP));
+    S.quad([p[0], p[1], p[2]], [q[0], q[1], q[2]], [q[0], q[1], -q[2]], [p[0], p[1], -p[2]], H, K);
+    if (near) both((s, k) => k([g[0], g[1], s * g[2]], [h[0], h[1], s * h[2]], [q[0], q[1], s * q[2]], [p[0], p[1], s * p[2]], W, CAP));
   }
-  if (near) { S.quad([c, t, wr], [c, t, -wr], [c - m, t + u, m - wr], [c - m, t + u, wr - m], W, CAP); S.quad([bb, tr, -wr], [bb, tr, wr], [bb + m, tr + u, wr - m], [bb + m, tr + u, m - wr], W, CAP); }
+  if (near) { S.quad([c, t, wr], [c, t, -wr], [c - m, t + u, m - wr], [c - m, t + u, wr - m], W, CAP); S.quad([bb, tr, -wq], [bb, tr, wq], [bb + m, tr + u, wq - m], [bb + m, tr + u, m - wq], W, CAP); }
   const r1 = S.v;
-  const strip = (p0: number, p1: number, q0: number, q1: number, h = W, k: number = PAINT) => both((s, q) => { const w = (x: number, y: number) => [x, y, s * (zed(y) + 0.007)]; q(w(p0, lo(p0)), w(p1, lo(p1)), w(q1, over(q1)), w(q0, over(q0)), h, k); });
+  const strip = (p0: number, p1: number, q0: number, q1: number, h = W, k: number = PAINT) => both((s, q) => { const w = (x: number, y: number) => [x, y, s * (zed(x, y) + 0.007)]; q(w(p0, lo(p0)), w(p1, lo(p1)), w(q1, over(q1)), w(q0, over(q0)), h, k); });
   if (blind) strip(a, glass, bb, glass); // no windows behind the seats
   if (near || b !== 5) { strip(d - 0.08, d, c - 0.06, c); if (back && (near || !bed)) strip(a, a + back, bb, bb + back * (now ? 0.6 : 0.75)); for (const x of posts) if (near || !now) strip(x - 0.045, x + 0.045, x - 0.045, x + 0.045, now ? 0x0c0e10 : W, now ? 0 : PAINT); }
   if (brow) { // a high roof: painted above the windshield and the doors
     if (near) S.quad([a - 0.06, 0.62, -0.008], [a - 0.06, 0.62, 0.008], [bb - 0.012, t - 0.06, 0.008], [bb - 0.012, t - 0.06, -0.008], TRIM); // two doors behind
     const k = (brow - yd) / (t - yd), x = d + (c - d) * k + 0.008, z = wb + (wr - wb) * k; S.quad([x, brow, z], [x, brow, -z], [c + 0.008, t, -wr], [c + 0.008, t, wr], W, PAINT);
-    both((s, q) => q([glass, brow, s * (zed(brow) + 0.009)], [x, brow, s * (zed(brow) + 0.009)], [c, t, s * (wr + 0.009)], [glass, t, s * (wr + 0.009)], W, PAINT));
-  } else if (near && !now) both((s, q) => { const O = 0.008, y = t - 0.055; q([a + ((bb - a) * (y - belt)) / (t - belt), y, s * (zed(y) + O)], [d + ((c - d) * (y - belt)) / (t - belt), y, s * (zed(y) + O)], [c, t, s * (wr + O)], [bb, t, s * (wr + O)], W, PAINT); });
+    both((s, q) => q([glass, brow, s * (zed(glass, brow) + 0.009)], [x, brow, s * (zed(x, brow) + 0.009)], [c, t, s * (wr + 0.009)], [glass, t, s * (zed(glass, t) + 0.009)], W, PAINT));
+  } else if (near && !now) both((s, q) => { const O = 0.008, y = t - 0.055; const e = a + ((bb - a) * (y - belt)) / (t - belt), g = d + ((c - d) * (y - belt)) / (t - belt); q([e, y, s * (zed(e, y) + O)], [g, y, s * (zed(g, y) + O)], [c, t, s * (wr + O)], [bb, t, s * (wq + O)], W, PAINT); });
   if (near && rails) both((s, q) => { const y = 0.075, z = wr - 0.045, p = bb + 0.2, g = c - 0.12; for (const [i, h, w] of [[p, g, 0.012], [g, p, -0.025]]) q([i, over(i) + 0.01, s * (z + w)], [h, over(h) + 0.01, s * (z + w)], [h, over(h) + y, s * z], [i, over(i) + y, s * z], 0x24282b); });
   if (near && now && !bed && !blind && bb - a < 0.8) { const x = bb - 0.13, w = wr - 0.05, y = tr + 0.005; S.quad([x, y, w], [bb + 0.02, y + 0.02, w], [bb + 0.02, y + 0.02, -w], [x, y, -w], W, PAINT); S.quad([x, y, -w], [bb, y - 0.05, -w], [bb, y - 0.05, w], [x, y, w], TRIM); } // a lip over the rear window
   // Lamps, grille and plate lie on the first and the last piece of the outline. u runs across the car, v up the piece.
@@ -173,7 +174,7 @@ function body(b: number, near: boolean) {
     }
   });
   const q = S.done();
-  if (near) for (let v = r0; v < r1; v++) if (Math.abs(q.pos[v * 3 + 2]) < wr - m + 1e-3 && q.pos[v * 3] > bb + m - 1e-3 && q.pos[v * 3] < c - m + 1e-3) hub[v] = 1; // these rise with the snow
+  if (near) for (let v = r0; v < r1; v++) if (Math.abs(q.pos[v * 3 + 2]) < Math.max(wr, wq, wp) - m + 1e-3 && q.pos[v * 3] > bb + m - 1e-3 && q.pos[v * 3] < c - m + 1e-3) hub[v] = 1; // these rise with the snow
   for (const i of down) { q.nrm[i * 4] = 0; q.nrm[i * 4 + 1] = -127; q.nrm[i * 4 + 2] = 0; }
   return { ...q, wheel, hub };
 }

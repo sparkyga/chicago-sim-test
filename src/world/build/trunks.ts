@@ -4,6 +4,7 @@ import { CARS } from '../palette';
 import { C } from '../classes';
 import type { HeightGrid } from './ground';
 import { P } from './props';
+import { shopping } from '../shopping';
 import LISTED from '../trunks.json';
 
 /** Where a trunk may stand. The survey has the middle of a crown from the air, a guess of a metre or two; walks, doors and walls are right. So the tree steps aside, to the nearest place that a crew of the city would
@@ -45,11 +46,12 @@ export class Stands {
     for (let i = 0; i < posts.length; i += 5) this.point(this.things, posts[i], posts[i + 1], posts[i + 2]);
     for (const [ax, az, bx, bz] of lines) this.line(this.walls, ax, az, bx, bz, 0);
     this.mouths = drives(a, size);
-    const [u, v] = ((a as unknown as { at?: [number, number] }).at ?? [size / 2, size / 2]).map((w) => w - size / 2); for (const [x, z, r = 0.25] of LISTED as number[][]) if (x > u - 2 && z > v - 2 && x < u + size + 2 && z < v + size + 2) { this.point(this.made, x - u, z - v, r); this.point(this.listed, x - u, z - v, 0.25); }
+    const [u, v] = (this.from = ((a as unknown as { at?: [number, number] }).at ?? [size / 2, size / 2]).map((w) => w - size / 2)); for (const [x, z, r = 0.25] of LISTED as number[][]) if (x > u - 2 && z > v - 2 && x < u + size + 2 && z < v + size + 2) { this.point(this.made, x - u, z - v, r); this.point(this.listed, x - u, z - v, 0.25); }
     const { bstyle, bp0, pr0, rv0, vxy, pz0, pz1 } = a, m = size / 2;
     if (bstyle) for (let b = 0; b < bstyle.length; b++) for (let k = bp0[b]; k < bp0[b + 1]; k++) for (let r = pr0[k]; r < pr0[k + 1]; r++) for (let i = rv0[r], e = rv0[r + 1], j = e - 1; i < e; j = i++) this.line(this.sides, m + vxy[j * 2] * 0.01, m + vxy[j * 2 + 1] * 0.01, m + vxy[i * 2] * 0.01, m + vxy[i * 2 + 1] * 0.01, pz1[k] * 0.01, pz0[k] * 0.01);
   }
-  /** What stands in something made by hand, which only the finished game knows: src/world/trunks.json, written by tests/tools/trunks.mjs, a third number is how far around nobody may step to. */ private made = new Map<number, number[]>(); private listed = new Map<number, number[]>();
+  /** What stands in something made by hand or in a house of the next block, which only the finished game knows: src/world/trunks.json, written by tests/tools/trunks.mjs, a third number is how far around nobody may step to. */ private made = new Map<number, number[]>(); private listed = new Map<number, number[]>();
+  /** Where the block begins in the world. */ private from: number[];
   private sides = new Map<number, number[]>();
   private point(m: Map<number, number[]>, x: number, z: number, r: number) { const k = Math.floor(z / 4) * 128 + Math.floor(x / 4), c = m.get(k); if (c) c.push(x, z, r); else m.set(k, [x, z, r]); }
   private line(m: Map<number, number[]>, ax: number, az: number, bx: number, bz: number, top: number, foot = 0) {
@@ -76,7 +78,7 @@ export class Stands {
   wall(x: number, z: number, r: number, y: number) { return this.nearest(this.sides, x, z, r, y)?.[0] ?? r; }
 
   /** The first flight of steps that a trunk of radius r stands on or before. */
-  private before(x: number, z: number, r: number): boolean {
+  private before(x: number, z: number, r: number, stay: boolean): boolean {
     const S = this.steps, D = this.doors, M = this.mouths;
     for (let k = 0; k < S.length; k += STOOP.n) {
       const dx = x - S[k], dz = z - S[k + 1]; if (Math.abs(dx) + Math.abs(dz) > 8) continue;
@@ -87,7 +89,7 @@ export class Stands {
       const dx = x - D[k], dz = z - D[k + 1]; if (!D[k + 3] || Math.abs(dx) + Math.abs(dz) > 8) continue;
       const c = Math.cos(D[k + 2]), s = Math.sin(D[k + 2]), d = dx * c - dz * s; if (d > -0.3 && d < Math.min(5, Math.max(2.5, D[k + 3])) && Math.abs(dx * s + dz * c) < r + 0.55) return true;
     }
-    for (const [P, n] of [[this.pads, 9], [this.feet, 7], [this.over, 7]] as const) for (let k = 0; k < P.length; k += n) { const dx = x - P[k], dz = z - P[k + 1]; if (Math.abs(dx) + Math.abs(dz) > Math.max(14, 1.5 * P[k + 4] + 2)) continue; const c = Math.cos(P[k + 2]), s = Math.sin(P[k + 2]), u = dx * c - dz * s, w = dx * s + dz * c; if (u > P[k + 3] - r && u < P[k + 4] + r && w > P[k + 5] - r && w < P[k + 6] + r) return true; } // porches, front and back, and `over` in houseTrim.ts: bays, roofs over doors, canopies, balconies, the walk to the door
+    for (const [P, n] of [[this.pads, 9], [this.feet, 7], [this.over, 7]] as const) for (let k = 0; k < P.length; k += n) { const dx = x - P[k], dz = z - P[k + 1]; if (Math.abs(dx) + Math.abs(dz) > Math.max(14, 1.5 * P[k + 4] + 2)) continue; const c = Math.cos(P[k + 2]), s = Math.sin(P[k + 2]), u = dx * c - dz * s, w = dx * s + dz * c; if (u > P[k + 3] - r && u < P[k + 4] + r + (!stay && n === 9 && P[k + 6] - P[k + 5] > 1.2 ? 0.7 : 0) && w > P[k + 5] - r && w < P[k + 6] + r) return true; } // porches, front and back, and `over` in houseTrim.ts: bays, roofs over doors, canopies, balconies, the walk to the door
     for (let k = 0; k < M.length; k += 6) { const dx = x - M[k], dz = z - M[k + 1], d = dx * M[k + 2] + dz * M[k + 3]; if (d > 0 && d < M[k + 5] + 0.3 && Math.abs(dx * M[k + 3] - dz * M[k + 2]) < M[k + 4] + r) return true; }
     return false;
   }
@@ -99,34 +101,51 @@ export class Stands {
     return !this.hits(this.things, x + (ux * (from + to)) / 2, z + (uz * (from + to)) / 2, (to - from) / 2 - 0.2);
   }
 
-  /** May a trunk of radius r stand here? `stay`: one that is there already gets a little more patience than a new place. */
-  good(x: number, z: number, r: number, stay: boolean): boolean {
+  /** May a trunk of radius r stand here? `stay`: one that is there already gets a little more patience than a new place. `curb`: on paved ground nowhere but at the curb. */
+  good(x: number, z: number, r: number, stay: boolean, curb = false): boolean {
     const k = this.at(x, z), m = stay ? r * 0.5 : r + 0.08; if (k < 0) return stay;
     if (NEVER[k] || PATHS[k]) return false;
     let hard = PAVED[k] > 0;
     for (let q = 0; q < 8; q++) { const c = this.at(x + m * Math.cos(q * 0.7854), z + m * Math.sin(q * 0.7854)); if (c < 0) continue; if (c === C.BUILDING || !stay && (NEVER[c] || PATHS[c])) return false; if (!stay && PAVED[c]) hard = true; }
     if (!stay) for (let q = 0; q < 8; q++) if (this.at(x + (r + 0.35) * Math.cos(q * 0.7854), z + (r + 0.35) * Math.sin(q * 0.7854)) === C.BUILDING) return false;
     const c = this.curb(x, z, hard ? 7 : r + 0.3); if (c.d < r + (stay ? 0.05 : 0.15)) return false;
-    if (hard) {
-      if (c.d < 4.6 || k === C.SIDEWALK) { if (c.d < r + NEAR - (stay ? 0.15 : 0) || c.d > r + FAR + (stay ? 0.1 : 0) || !this.room(x, z, -c.nx, -c.nz, r, r + PASS)) return false; }
+    if (hard) { // before a front there is only the strip at the curb
+      if (stay && c.d > 7 && this.rim(x, z) < 6) { /* the curb may lie in the next block: whoever stands wrong here is on the list */ } else if (curb || c.d < 4.6 || k === C.SIDEWALK || c.d < 7 && this.wall(x, z, c.d, this.H.at(x, z) + 1.5) < c.d) { if (c.d < r + NEAR - (stay ? 0.15 : 0) || c.d > r + FAR + (stay ? 0.1 : 0) || !this.room(x, z, -c.nx, -c.nz, r, r + PASS)) return false; }
       else { let n = 0; for (let q = 0; q < 8 && !n; q++) if (this.room(x, z, Math.cos(q * 0.7854), Math.sin(q * 0.7854), r, r + PASS)) n++; if (!n) return false; }
     }
-    if (this.wall(x, z, r + 1, this.H.at(x, z) + 1) < r + (stay ? 0.02 : 0.3) || (stay ? this.hits(this.listed, x, z, 0.05) : this.hits(this.made, x, z, r))) return false;
-    return !this.before(x, z, r) && !this.hits(this.things, x, z, r + (stay ? 0.05 : 0.25)) && !this.car(x, z, r + (stay ? 0.02 : 0.12)) && !this.nearest(this.walls, x, z, r + (stay ? 0.02 : 0.12));
+    if (this.slot(x, z, stay ? 1 : 1.6)) return false; // where nobody gets past, no tree either
+    if ([1, 2.2].some((up) => this.wall(x, z, r + 1, this.H.at(x, z) + up) < r + (stay ? 0.02 : 0.3)) || (stay ? this.hits(this.listed, x, z, 0.05) : this.hits(this.made, x, z, r))) return false;
+    return !this.before(x, z, r, stay) && !this.hits(this.things, x, z, r + (stay ? 0.05 : 0.25)) && !this.car(x, z, r + (stay ? 0.02 : 0.12)) && !this.nearest(this.walls, x, z, r + (stay ? 0.02 : 0.12));
   }
   /** Somebody stands here now, and the next one keeps two steps away. */
   keep(x: number, z: number) { this.point(this.taken, x, z, 0); }
+  /** A step or two away from the wall that a crown of radius R would reach, at the height y, or null. The survey is no better than that either. */
+  off(x: number, z: number, r: number, R: number, y: number): [number, number] | null {
+    const w = this.nearest(this.sides, x, z, R, y); if (!w || w[0] < 0.05) return null;
+    for (const d of [Math.min(R - w[0], 1.6), Math.min(R - w[0], 0.8)]) { const X = x + ((x - w[1]) / w[0]) * d, Z = z + ((z - w[2]) / w[0]) * d; if (d > 0.3 && this.rim(X, Z) > Math.min(5, this.rim(x, z)) - 0.01 && this.good(X, Z, r, false) && !this.shut(X, Z) && !this.near(X, Z, x, z) && this.wall(X, Z, R, y) > w[0] + d * 0.6) return [X, Z]; }
+    return null;
+  }
+  /** Between two walls less than `wide` metres apart? */
+  private slot(x: number, z: number, wide: number) {
+    const far = (u: number, v: number) => { for (let d = 0.1; d < wide; d += 0.2) if (this.at(x + u * d, z + v * d) === C.BUILDING) return d; return 9; };
+    for (let q = 0; q < 4; q++) { const u = Math.cos(q * 0.7854), v = Math.sin(q * 0.7854); if (far(u, v) + far(-u, -v) < wide) return true; } return false;
+  }
+  /** How far it is to the edge of the block: what stands behind it nobody knows here. */
+  private rim(x: number, z: number) { return Math.min(x, z, this.size - x, this.size - z); }
+  /** Does another tree than the one at x0, z0 stand within two metres? */
+  private near(x: number, z: number, x0: number, z0: number) { for (let j = Math.floor((z - 2) / 4); j <= Math.floor((z + 2) / 4); j++) for (let i = Math.floor((x - 2) / 4); i <= Math.floor((x + 2) / 4); i++) { const c = this.taken.get(j * 128 + i); if (c) for (let k = 0; k < c.length; k += 3) if ((c[k] - x) ** 2 + (c[k + 1] - z) ** 2 < 4 && (c[k] - x0) ** 2 + (c[k + 1] - z0) ** 2 > 0.01) return true; } return false; }
   /** The nearest good place for a trunk that stands badly, or null if there is none: then it was never there. */
   aside(x: number, z: number, r: number): [number, number] | null {
     const k = this.at(x, z), walk = PAVED[k] > 0, c = this.curb(x, z), all: [number, number, number][] = [], far = walk ? 5 : 3.2;
-    const add = (X: number, Z: number, more = 0) => { const d = Math.hypot(X - x, Z - z); if (d < far && X > 0.05 && Z > 0.05 && X < this.size - 0.05 && Z < this.size - 0.05) all.push([d + more, X, Z]); };
-    if (c.d < 7) for (const s of [0, 0.4, -0.4, 0.8, -0.8, 1.3, -1.3, 1.9, -1.9, 2.6, -2.6, 3.4, -3.4, 4.2, -4.2]) for (const d of [r + 0.45, 0.95, 1.3, 1.7]) add(x + c.nx * (c.d - d) - c.nz * s, z + c.nz * (c.d - d) + c.nx * s);
-    // Away from the street only if there is nothing at the curb: behind the walk begins somebody's garden.
-    for (let d = 0.3; d < far; d += 0.3) for (let q = 0; q < 16; q++) { const u = Math.cos(q * 0.3927), v = Math.sin(q * 0.3927); add(x + u * d, z + v * d, walk && c.d < 7 && u * c.nx + v * c.nz < 0 ? 2.5 : 0); }
+    const add = (X: number, Z: number, more = 0) => { const d = Math.hypot(X - x, Z - z); if (d < far && X > 0.05 && Z > 0.05 && X < this.size - 0.05 && Z < this.size - 0.05) all.push([d + more + (this.rim(X, Z) < Math.min(2, this.rim(x, z)) ? 1.5 : 0), X, Z]); };
+    if (c.d < 7) for (const s of [0, 0.4, -0.4, 0.8, -0.8, 1.3, -1.3, 1.9, -1.9, 2.5, -2.5, 3, -3]) for (const d of [r + 0.45, 0.95, 1.3, 1.7]) add(x + c.nx * (c.d - d) - c.nz * s, z + c.nz * (c.d - d) + c.nx * s);
+    // Away from the street only if there is nothing at the curb: behind the walk begins somebody's garden. Before shops there is none, and a tree without a place at the curb goes.
+    const street = walk && (c.d < 7 || this.rim(x, z) < 6), shops = street && shopping(this.from[0] + x, this.from[1] + z);
+    for (let d = 0.3; d < far; d += 0.3) for (let q = 0; q < 16; q++) { const u = Math.cos(q * 0.3927), v = Math.sin(q * 0.3927), back = street && (c.d > 7 || u * c.nx + v * c.nz < 0); if (!(back && shops) && !(back && this.wall(x + u * d, z + v * d, 1.6, this.H.at(x, z) + 1.5) < 1.6)) add(x + u * d, z + v * d, back ? 2.5 : 0); }
     all.sort((p, q) => p[0] - q[0]);
     let tight: [number, number] | null = null; // rather a step farther than close beside a hydrant or a wall
     for (const [, X, Z] of all) {
-      if (tight && this.close(X, Z, r) || !this.good(X, Z, r, false) || this.shut(X, Z) || this.hits(this.taken, X, Z, 2)) continue;
+      if (tight && this.close(X, Z, r) || !this.good(X, Z, r, false, street) || this.shut(X, Z) || this.hits(this.taken, X, Z, 2)) continue;
       if (!tight && this.close(X, Z, r)) tight = [X, Z]; else return [X, Z];
     }
     return tight;

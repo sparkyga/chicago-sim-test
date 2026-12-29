@@ -8,8 +8,9 @@ import { schools } from './southport-schools';
 import { homes } from './southport-homes';
 import { tied } from './southport-tied';
 import { works } from './southport-works';
+import { sites } from './southport-sites';
 
 /** Southport Corridor and Roscoe Village: what is added by hand to schools, churches, parks and houses, see world/book/southport.ts for the walls themselves. */
 export function southport(g: Game) {
-  schools(g); parks(g); tied(g); churches(g); streets(g); works(g); shops(g); roscoe(g); homes(g);
+  schools(g); parks(g); tied(g); churches(g); streets(g); works(g); shops(g); roscoe(g); homes(g); sites(g);
 }
