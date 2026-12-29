@@ -13,7 +13,7 @@ import { kostkaFar } from './exteriors/kostkafar';
 import { orthodoxFar } from './exteriors/orthodoxfar';
 import { robeyFar } from './exteriors/robeyfar';
 import { trinityFar } from './exteriors/trinityfar';
-import { endWalls, UNDER } from './exteriors/trail';
+import { UNDER } from './exteriors/trail';
 import { crossings, riverMarks } from './exteriors/river';
 import { C } from '../world/classes';
 import { repave } from './ground';
@@ -97,6 +97,7 @@ export const OUTSIDE: Parts = {
   visitorCourt: part(() => import('./exteriors/visitor'), (m) => m.visitorCourt),
   bloomingdale: part(() => import('./exteriors/bloomingdale'), (m) => m.bloomingdale),
   mends: part(() => import('./exteriors/mends'), (m) => m.mends),
+  viaducts: part(() => import('./exteriors/viaducts'), (m) => m.viaducts),
   underpasses: part(() => import('./exteriors/underpasses'), (m) => m.underpasses),
   banks: part(() => import('./exteriors/banks'), (m) => m.banks),
   works: part(() => import('./exteriors/works'), (m) => m.works),
@@ -346,10 +347,7 @@ export function exteriors(g: Game) {
   group(g, 'hideout', -1046, 679, 'chunk', hideout);
   g.world.lamp(-1036.5, 693.5, 22, 120); g.world.lamp(-1031, 689, 22, 100); for (let i = 0; i < 8; i++) g.world.lamp(-785.5 + i * 1.45, 1520 + i * 10.8, 22, 90); // its strings of lamps, and those under the eaves of the shed
   // Nothing parks or grows in these, and the benches up on the trail do not belong on the road below.
-  UNDER.forEach(([x, z, drive], i) => { const h = drive !== undefined ? 9 : i === 5 ? 14 : 5; g.world.clearing([[x - 15, z - h], [x - 15, z + h], [x + 15, z + h], [x + 15, z - h]]); });
-  group(g, 'drive1', 1554, -680, 220, endWalls(13));
-  group(g, 'drive2', 966, -2275, 220, endWalls(14));
-  group(g, 'drive3', 1962, 781, 220, endWalls(15));
+  UNDER.forEach(([x, z], i) => { const h = i === 5 ? 14 : 5; g.world.clearing([[x - 15, z - h], [x - 15, z + h], [x + 15, z + h], [x + 15, z - h]]); });
   group(g, 'walsh', -1564, 719, 130, W.walshSign); group(g, 'dogrun', -1503, 662, 150, WS.dogRun);
   clear(g, -2911, -171.5, 6.5, { furniture: false, cars: false }); // trees before the door
   group(g, 'holstein', -2920, -140, 190, W.holsteinSign, WS.holsteinHouse, WS.holsteinWalk); group(g, 'holsteinpool', -2912, -218, 170, WS.holsteinPool);

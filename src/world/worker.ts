@@ -1,5 +1,6 @@
 import { inRing } from './collision';
 import { loadPack, type Pack } from './format';
+import { floorIn, type Room } from './build/carve';
 import { HeightGrid, buildGround, docked, type Level } from './build/ground';
 import { pave } from './build/apron';
 import { buildBlocks, buildPlan, type BlockJob, type PlanJob } from './build/beyond';
@@ -15,14 +16,14 @@ import { pages } from './book/shelf';
 import { buildProps, P } from './build/props';
 import { buildCars, buildTrees } from './build/plants';
 import { buildDecks, DeckGrid } from './decks';
-import { BANKS, ROOFS, WANT, grow } from './build/grow';
+import { BANKS, ROOFS, TURF, WANT, grow } from './build/grow';
 import { plantPoles } from './build/alleys';
 import { plantStreet } from './build/street';
 import { flush, land } from './landings';
 
 /** A ring in chunk metres and what to leave out inside it: 1 trees, 2 street furniture, 4 parked cars, 8 buildings, 16 decks, 32 front doors, 64 everything on a wall, 128 the look of railings on bridges, 256 painted lines and slivers of raised ground in a roadway, 512 what is drawn of slivers beside it. The last two only above `y` metres. 1024 makes lawn of bare earth, 2048 posts under canopies, 4096 yards and small plants (`PEN`), 8192 the blanket of snow, in a convex ring. */
 export interface Clearing { ring: Float32Array; what: number; y?: number }
-export interface NearJob { id: number; type: 'near'; url: string; size: number; /** The middle of the chunk in the world. */ at: [number, number]; /** Bits of WANT in build/grow.ts, everything if nothing is said. */ want?: number; /** What lies on the ground, when it is known already, see build/cover.ts. */ cover?: Uint8Array; /** Number of the chunk, and the file that says how its houses are dressed. */ chunk: number; looks: string; clear?: Clearing[]; /** Spots in chunk metres and the height the building there may have, 0 for none. */ cut?: number[][]; /** Spots in chunk metres in buildings that carry hand-made things (see hung.ts). */ hung?: number[][]; /** Corrected rails: points in chunk metres with height, 1 where raised, and the way to move them. */ grade?: { path: number[][]; under: number }[]; /** Bridges to straighten: a ring, a line and the heights along it. */ level?: Straight[]; /** Greatest height of the ground at each point of its grid, in centimetres. */ cap?: Int16Array; /** And its least height. */ lift?: Int16Array; /** Benches to turn: x, z, yaw. */ face?: number[][]; /** Ends of bridges to put right, in chunk metres. */ land?: number[][]; /** Docks that lie on the water: a line in chunk metres, how far around it, and their height. */ float?: number[][]; /** Trees of modules: place in chunk metres, height, radius of the crown. */ plant?: number[][] }
+export interface NearJob { /** Upright cuts in the ground, see build/carve.ts. */ rooms?: Room[]; id: number; type: 'near'; url: string; size: number; /** The middle of the chunk in the world. */ at: [number, number]; /** Bits of WANT in build/grow.ts, everything if nothing is said. */ want?: number; /** What lies on the ground, when it is known already, see build/cover.ts. */ cover?: Uint8Array; /** Number of the chunk, and the file that says how its houses are dressed. */ chunk: number; looks: string; clear?: Clearing[]; /** Spots in chunk metres and the height the building there may have, 0 for none. */ cut?: number[][]; /** Spots in chunk metres in buildings that carry hand-made things (see hung.ts). */ hung?: number[][]; /** Corrected rails: points in chunk metres with height, 1 where raised, and the way to move them. */ grade?: { path: number[][]; under: number }[]; /** Bridges to straighten: a ring, a line and the heights along it. */ level?: Straight[]; /** Greatest height of the ground at each point of its grid, in centimetres. */ cap?: Int16Array; /** And its least height. */ lift?: Int16Array; /** Benches to turn: x, z, yaw. */ face?: number[][]; /** Ends of bridges to put right, in chunk metres. */ land?: number[][]; /** Docks that lie on the water: a line in chunk metres, how far around it, and their height. */ float?: number[][]; /** Trees of modules: place in chunk metres, height, radius of the crown. */ plant?: number[][] }
 export interface Straight { ring: Float32Array; line: number[]; y: number[][]; /** Two cross-sections of the mapped slab, [along, outer left, left curb, right curb, outer right], and where these four lines belong. */ was?: number[][]; to?: number[] }
 export interface FarJob { id: number; type: 'far'; url: string; /** Not for what lies beyond the map: nothing is written down about the houses there. */ looks?: string }
 /** The same tile cut from small blocks, for the model in the lantern. `coarse` for phones. */
@@ -134,6 +135,16 @@ function keepFlat(a: Record<string, any>, spots: number[][], size: number) {
 
 /** What lies on a bank: slabs of these are the top of a wall beside a street, not a bridge. */
 const SOIL = new Set<number>([C.PAVED, C.LAWN, C.GRASS, C.MEADOW, C.WOODS, C.FLOWERS, C.ROCK, C.BALLAST, C.DIRT, C.PARKING, C.ALLEY, C.SERVICE]);
+const GREEN = new Set<number>([C.LAWN, C.GRASS, C.MEADOW, C.WOODS]);
+/** The map takes the steep pieces of a bank for wall. Those that lie mostly between lawns become lawn; a sliver at a joint of the road, or in a cut with walls of its own, does not. */
+function turf(a: Record<string, any>, rings: Clearing[], size: number, rooms: readonly Room[] = []) {
+  const R = rings.filter((c) => c.what & TURF), { gi, gk, gxy, cls } = a, q = size / 65535, up = new Map<number, number>(), sum = new Map<number, number>(); if (!R.length) return;
+  const root = (i: number): number => { let r = i; while (up.get(r) !== undefined && up.get(r) !== r) r = up.get(r)!; up.set(i, r); return r; }, kind = (x: number, z: number) => cls[Math.max(0, Math.min(511, Math.floor(z * 2))) * 512 + Math.max(0, Math.min(511, Math.floor(x * 2)))];
+  for (let t = 0; t < gi.length; t += 3) if (gk[gi[t]] === C.WALL) { const r = root(gi[t]); for (const k of [1, 2]) up.set(root(gi[t + k]), r); }
+  for (const i of up.keys()) { const x = gxy[i * 2] * q, z = gxy[i * 2 + 1] * q; let n = R.some((c) => inRing(c.ring, x, z)) && floorIn(rooms, x, z) === Infinity ? 0 : -1e6; for (let k = 0; k < 8; k++) { const c = kind(x + Math.cos(k * 0.785) * 2, z + Math.sin(k * 0.785) * 2); n += GREEN.has(c) ? 1 : c === C.WALL ? 0 : -0.35; } const r = root(i); sum.set(r, (sum.get(r) ?? 0) + n); }
+  for (const i of up.keys()) if (sum.get(root(i))! > 0) gk[i] = C.LAWN;
+}
+
 /** Drop platforms, footbridges and raised stairs, with their edges and railings. */
 function clearDecks(a: Record<string, any>, rings: Clearing[], size: number) {
   const q = size / 65535, R = rings.filter((c) => c.what & 16), hit = (x: number, z: number) => R.some((c) => inRing(c.ring, x * q, z * q)), own = rings.filter((c) => c.what & 128);
@@ -217,7 +228,7 @@ function lower(a: Record<string, any>, docks: number[][]) {
 
 /** Heights for what stands on the ground: on a dock that was let down its own. */
 class Stand extends HeightGrid {
-  constructor(h: Int16Array, private cls: Uint8Array, private level: Level) { super(h); }
+  constructor(h: Int16Array, private cls: Uint8Array, private level: Level, rooms?: Room[]) { super(h, 129, 2, rooms); }
   override at(x: number, z: number) { const i = Math.floor(x * 2), j = Math.floor(z * 2), h = super.at(x, z), k = i >= 0 && j >= 0 && i < 512 && j < 512 ? this.cls[j * 512 + i] : 0; return k ? this.level(x, z, k, h + RAISE[k]) - RAISE[k] : h; }
 }
 
@@ -243,7 +254,7 @@ self.onmessage = async (e: MessageEvent<Job>) => {
       if (W) plantPoles(a, W, x0, z0, j.size);
       if (T) plantStreet(a, T, x0, z0, j.size);
       Object.assign(a, { at: j.at }); // where its middle is in the world, for the shops
-      if (j.clear?.length) { clear(a, j.clear, j.size); clearDecks(a, j.clear, j.size); sow(a, j.clear, j.size); }
+      if (j.clear?.length) { clear(a, j.clear, j.size); clearDecks(a, j.clear, j.size); sow(a, j.clear, j.size); if (a.cls && a.gi) turf(a, j.clear, j.size, j.rooms); }
       if (j.plant?.length) plant(a, j.plant, j.size);
       if (j.cut?.length) cutDown(a, j.cut, j.size);
       if (j.hung?.length) keepFlat(a, j.hung, j.size);
@@ -260,8 +271,8 @@ self.onmessage = async (e: MessageEvent<Job>) => {
       if (a.bstyle) { cutCorners(a); settle(a, j.size); pave(a, j.size); Object.assign(a, { made: (j.clear ?? []).filter((c) => c.what & ~(20 | ROOFS)).map((c) => c.ring) }); } // the places made by hand, for back porches
       if (j.float?.length) lower(a, j.float);
       const docks = j.float?.length && a.cls ? docked(j.float) : undefined;
-      const base = ((j.want ?? WANT.ALL) & WANT.BASE) > 0, t0 = performance.now(), H = docks ? new Stand(a.hgt as Int16Array, a.cls as Uint8Array, docks) : new HeightGrid(a.hgt as Int16Array), posts: number[] = [], steps: number[] = [], doors: number[] = [], pads: number[] = [];
-      const decks = buildDecks(p, j.size), ground = buildGround(p, j.size, decks && new DeckGrid(decks, 0, 0), docks), facades = base && a.bstyle ? buildFacades(p) : null, props = buildProps(p, j.size, H, posts, steps, doors, pads);
+      const base = ((j.want ?? WANT.ALL) & WANT.BASE) > 0, t0 = performance.now(), H = docks ? new Stand(a.hgt as Int16Array, a.cls as Uint8Array, docks, j.rooms) : new HeightGrid(a.hgt as Int16Array, 129, 2, j.rooms), posts: number[] = [], steps: number[] = [], doors: number[] = [], pads: number[] = [];
+      const decks = buildDecks(p, j.size), ground = buildGround(p, j.size, decks && new DeckGrid(decks, 0, 0), docks, j.rooms), facades = base && a.bstyle ? buildFacades(p) : null, props = buildProps(p, j.size, H, posts, steps, doors, pads);
       const bare = (j.clear ?? []).filter((c) => c.what & 1), trees = buildTrees(p, j.size, H, posts, steps, (x, z) => bare.some((c) => inRing(c.ring, x, z))); let had = posts.length;
       const green = await grow(p, j, H, ground, trees, posts, steps, doors, pads, decks?.tri, facades); // before the posts are packed: sheds and grills are solid
       if (!base) { // the rest is there already

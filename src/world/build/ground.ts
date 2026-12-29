@@ -1,12 +1,15 @@
 import type { Pack } from '../format';
+import { carve, floorIn, type Room } from './carve';
 import type { DeckGrid } from '../decks';
 import { C, CURB_H, RAISE, isWater } from '../classes';
 import { packIndex } from './mesh';
 
 /** Terrain heights on a square grid covering one chunk (metres). */
 export class HeightGrid {
-  constructor(readonly h: Int16Array | null, readonly n = 129, readonly step = 2) {}
-  at(x: number, z: number): number {
+  constructor(readonly h: Int16Array | null, readonly n = 129, readonly step = 2, private rooms?: readonly Room[]) {}
+  /** With the floors of the rooms that are cut into it, see carve.ts. */
+  at(x: number, z: number): number { const h = this.bare(x, z); return this.rooms ? Math.min(h, floorIn(this.rooms, x, z)) : h; }
+  bare(x: number, z: number): number {
     const h = this.h;
     if (!h) return 0;
     const n = this.n;
@@ -48,6 +51,7 @@ export class Laid {
 const square = (v: number) => Math.min(63, Math.max(0, Math.floor(v / 4)));
 
 export interface GroundGeo {
+  /** So many corners of `idx` are the ground itself; curbs and bridges follow. */ laid: number;
   pos: Float32Array; nrm: Int8Array; cls: Uint8Array; idx: Uint16Array | Uint32Array;
   wpos: Float32Array; wkind: Uint8Array; widx: Uint16Array | Uint32Array;
 }
@@ -120,7 +124,7 @@ export function curbEnds(sk: ArrayLike<number>, size: number): number[] {
 }
 
 /** `D` are the bridges over this ground. Where a road runs onto one, neither a curb nor the lip of the slab may cross it. `level` knows the docks that lie on the water. */
-export function buildGround(p: Pack, size: number, D: DeckGrid | null = null, level?: Level): GroundGeo {
+export function buildGround(p: Pack, size: number, D: DeckGrid | null = null, level?: Level, rooms?: readonly Room[]): GroundGeo {
   const a = p.a;
   const gxy = a.gxy as Uint16Array, gk = a.gk as Uint8Array, gi = a.gi, sk = a.sk as Uint16Array;
   const wxy = a.wxy as Uint16Array, wk = a.wk as Uint8Array, wi = a.wi;
@@ -207,6 +211,7 @@ export function buildGround(p: Pack, size: number, D: DeckGrid | null = null, le
     put(0, ax, y - 0.3, az, nx, 0, nz, c); put(1, bx, y - 0.3, bz, nx, 0, nz, c); put(2, bx, yb, bz, nx, 0, nz, c); put(3, ax, ya, az, nx, 0, nz, c);
     quad();
   }
+  const low = k; // up to here ground and curbs
   if (dk) {
     const { dxy, dz, dt, dkbx, dkbz, dex, dez, dek, det } = a, o = v;
     for (let i = 0; i < nd; i++) {
@@ -252,5 +257,6 @@ export function buildGround(p: Pack, size: number, D: DeckGrid | null = null, le
     wpos[i * 3 + 1] = wy ? wy[i] * 0.01 : 0;
     wpos[i * 3 + 2] = wxy[i * 2 + 1] * q;
   }
-  return { pos, nrm, cls, idx: packIndex(idx, V), wpos, wkind: wk.slice(), widx: wi.slice() as Uint16Array };
+  const G = rooms?.length ? carve({ pos, nrm, cls, idx }, rooms, low, gi.length, (x, z) => H.at(x, z)) : { pos, nrm, cls, idx, laid: gi.length };
+  return { laid: G.laid, pos: G.pos, nrm: G.nrm, cls: G.cls, idx: packIndex(G.idx, G.cls.length), wpos, wkind: wk.slice(), widx: wi.slice() as Uint16Array };
 }
