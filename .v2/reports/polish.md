@@ -96,7 +96,7 @@ On 8c46e096, after the last hand-ins, spread over the machines; `houses`, `apron
 | --- | --- |
 | headless 2 | 32 of 34 green; `memorials` 20/21, ours: the lily pool had 297 triangles over its limit, because the bank beside it changed, mended; `parade` 64/65, somebody in the way of a trumpet for a moment, green alone and on main |
 | headless 3 | 30 of 32 green, both reds green alone and on main: `window` 32/40, the friend at Belmont not called as on December 25, the rest follows from it; `traffic` 14/15, two vehicles touch once at -35,-2186 |
-| headless 4 | 32 of 34 green (`houses` separately); `near` 7/8, its list was older than the tunnels, green on the head; `snowman` 35/36, ours: the wall of the new passage below Stockton Drive stands in the straight way between two snowmen at 1242,43, being mended |
+| headless 4 | 32 of 34 green (`houses` separately); `near` 7/8, its list was older than the tunnels, green on the head; `snowman` 35/36, ours: the wall of the new passage below Stockton Drive stood in the straight way between two snowmen at 1242,43; it ends two metres beside it, the way round is less than a metre longer, the test takes it, 36/36 |
 | browser B, E | 40 of 40 green at the first try |
 | on ae7e66e8 | `houses aprons free visit green walk yards stoops gap` green |
 
