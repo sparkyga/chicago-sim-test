@@ -154,9 +154,42 @@ function billboard(k: Kit) {
   for (const s of [1, -1]) { D.box(0, 12.1, s * 0.62, 13, 4.5, 0.24, 0x2f3234); const [t, fg, bg] = s > 0 ? ['SOUP WEATHER', '#f4ead2', '#a8382c'] : ['TAKE THE TRAIN', '#1f3d5c', '#e9d9a8']; p.board(12.6, 4.1, label(t, fg, bg, { weight: 800, pad: 0.12 }), 0, 12.1, s * 0.76, { a: (-s * Math.PI) / 2, px: 28 }); for (const x of [-4, 0, 4]) D.beam([x, 14.3, s * 0.7], [x, 14.6, s * 1.9], 0.06, ST); }
 }
 
+/** 2940 to 2944 N Halsted: orange tan brick between four towers of dark grey stone with a loggia on every floor, the top one in brick; round arches of stone at the foot of the towers. */
+const TOWERS: XZ[] = [[34.7, -1778.1], [35.5, -1742.5], [61.9, -1743], [61.4, -1778.4]];
+function halsted2940(k: Kit) {
+  const OR = 0xb67850, DK = 0x57524e, ST = 0xcfc5b0, H = 15.1, ys = [1, 4.6, 7.9, 11.2];
+  house(k, { ring: TOWERS, y: k.ground(66, -1760), h: H, wall: OR, side: 0xa38a74, to: [EAST, SOUTH], coping: ST }, (S, l, i) => {
+    const h = l / 2; if (i !== 2) { sheet(S, 0, -1, H, -h, h, OR, B); for (let z = h - 3.4; z > -h + 2; z -= 5) panes(S, z, 1.7, ys.map((v) => v + 0.5), 1.8, 2, ST); return; }
+    const at = [0, 1, 2, 3].map((j) => h - 1.9 - j * ((l - 3.8) / 3)); pierced(S, l, -1, H, OR, B, at.flatMap((z) => dug(S, z, 2.6, ys.slice(1), 2.5, 1.7, 0x6b4a38, 2)));
+    for (const z of at) { // a tower: two piers and a beam at every floor before the loggias, an arch at the foot
+      for (const e of [1, -1]) S.box(0.35, 5.6, z + e * 1.6, 0.7, 11.2, 0.6, DK, M.STONE, 'b'); for (const v of [3.9, 7.35, 10.7]) S.box(0.35, v, z, 0.7, 0.7, 2.7, DK, M.STONE); for (const v of [4.35, 7.75, 11.1]) S.box(0.38, v, z, 0.76, 0.18, 3.9, ST, CUT); for (const v of ys.slice(1)) iron(S, 0.6, z - 1.3, z + 1.3, v, 1, BLK, 0.28);
+      sheet(S, 0.05, 0, 3.6, z - 1.3, z + 1.3, 0x2a2724); arc(S, 0.72, 2.1, z, 1.3, 0.35, ST, CUT, 8); win(S, 0.07, 0.1, z, 1.7, 2.6, { cols: 2, rows: 2, frame: BLK, sill: false, lit: true }); }
+    for (let j = 0; j < 3; j++) { const c = (at[j] + at[j + 1]) / 2, w = at[j] - at[j + 1] - 3.8; for (const e of [-w / 3.2, 0, w / 3.2]) panes(S, c + e, e ? 1.8 : 1.2, ys.slice(1).map((v) => v + 0.3), 1.75, e ? 2 : 1, ST); S.box(0.1, 1.2, c, 0.2, 2.6, w, DK, M.STONE, 'k'); for (const e of [-w / 4, w / 4]) win(S, 0.21, 0.9, c + e, 2, 1.5, { cols: 2, rows: 1, frame: BLK, trim: ST, lit: lot(j + e) < 0.5 }); for (const v of [2.7, 7.4, 10.8]) S.box(0.06, v, c, 0.13, 0.22, w, ST, CUT, 'k'); }
+  });
+}
+
+/** 2859 N Halsted, 2006: orange brown brick piers from the shops to the roof, three stacks of loggias between them, a foot of pale stone, blue cloths over the windows. */
+const PIERS59: XZ[] = [[88.8, -1617.1], [89.4, -1597.3], [124.2, -1598.3], [123.7, -1618.1]];
+function halsted2859(k: Kit) {
+  const OR = 0xa56a48, ST = 0xcdc3ae, H = 15.7, ys = [4.9, 8.25, 11.6];
+  house(k, { ring: PIERS59, y: k.ground(84, -1607), h: H, wall: OR, side: 0x9c8570, to: [WEST], coping: ST }, (S, l, _i, p) => {
+    const h = l / 2, at = [4, 0, -4]; pierced(S, l, -1, H, OR, B, at.flatMap((z) => dug(S, z, 3, ys, 2.7, 1.7, 0x5d4536, 3))); for (const z of [6, 2, -2, -6]) S.box(0.2, 9.9, z, 0.4, 10.6, 0.75, OR, B, 'kb');
+    for (const z of at) for (const v of ys) { iron(S, 0.06, z - 1.5, z + 1.5, v, 1, BLK, 0.28); S.box(0.08, v - 0.16, z, 0.18, 0.24, 3, ST, CUT, 'k'); } for (const z of [h - 1.75, -h + 1.75]) panes(S, z, 1.9, ys.map((v) => v + 0.6), 1.8, 2, ST);
+    S.box(0.1, 1.9, 0, 0.2, 5.8, l, ST, CUT, 'k'); S.box(0.13, 4.65, 0, 0.27, 0.22, l, 0xb9ad96, CUT, 'k'); for (let j = 0; j < 6; j++) { const z = h - (l * (j + 0.5)) / 6; if (j === 3) { win(S, 0.21, 0.05, z, 1.8, 2.9, { cols: 2, rows: 1, frame: BLK, sill: false, lit: true }); continue; } win(S, 0.21, 0.55, z, 2.4, 2.7, { cols: 2, rows: 1, frame: BLK, trim: ST, lit: lot(j) < 0.7 }); inside(p, 'blinds', 0.25, 0.6, 3.1, z - 1.1, z + 1.1, j); S.quad([1.15, 2.95, z + 1.4], [1.15, 2.95, z - 1.4], [0.22, 3.95, z - 1.4], [0.22, 3.95, z + 1.4], 0x2b4f94, M.FABRIC, true); S.quad([1.15, 2.7, z + 1.4], [1.15, 2.7, z - 1.4], [1.15, 2.95, z - 1.4], [1.15, 2.95, z + 1.4], 0x2b4f94, M.FABRIC, true); }
+  });
+}
+
+/** 3245 N Halsted: a low clinic of brown brick, its door in a box of black metal and glass with a big rainbow of paper in the window. */
+function clinic3245(k: Kit) {
+  const p = k.wall(67.1, -2369.8, 67.3, -2360.8, k.ground(63, -2365)), S = p.draw, l = 9, r = l / 2; S.box(0.7, 2.05, 0, 1.4, 4.1, l, BLK, 0, 'b'); S.box(0.72, 4.1, 0, 1.6, 0.3, l + 0.2, 0x1b1c1e); p.block([[0, r], [0, -r], [1.4, -r], [1.4, r]], -0.5, 4.2);
+  glaze(S, 1.42, 0.25, 3.5, -r + 0.3, r - 0.3, 6, 2, { glass: 0x2e3a40, bar: BLK, lit: 0.5, seed: 5 }); win(S, 1.47, 0.05, r - 2.2, 1.9, 2.5, { cols: 2, rows: 1, frame: 0x111214, sill: false, lit: true });
+  [0xc9342e, 0xe08a2c, 0xe9cf3d, 0x3f9a55, 0x2f66b0, 0x6d4a9c].forEach((c, j) => arc(S, 1.5, 0.45, -1.6, 2.35 - j * 0.24, 0.24, c, 0, 12));
+}
+
 export function large(g: Game) {
-  for (const [r, at, d] of [[PODIUM, [56, -3577.6], 14], [VIRIDIAN, [47, -3681.7]], [HAL_S, [109.1, -1514.9]], [BUCK867, [-175.4, -2494]], [HALL_BACK, [-0.4, -1966.9]], [BELRAY, [-762.1, -2175]], [POINT, [44.9, -2082], 4]] as [XZ[], XZ, number?][]) vacate(g, r, at, d ?? 3);
+  for (const [r, at, d] of [[PODIUM, [56, -3577.6], 14], [VIRIDIAN, [47, -3681.7]], [HAL_S, [109.1, -1514.9]], [BUCK867, [-175.4, -2494]], [HALL_BACK, [-0.4, -1966.9]], [BELRAY, [-762.1, -2175]], [TOWERS, [48.4, -1760.5]], [PIERS59, [106.5, -1607.7]], [POINT, [44.9, -2082], 4]] as [XZ[], XZ, number?][]) vacate(g, r, at, d ?? 3);
   clear(g, 48, -2060, 8, { furniture: false, cars: false }); // no trees stand before the tower
   group(g, 'lve-eagle', 55, -3576, 'chunk', eagle); group(g, 'lve-viridian', 50, -3682, 'chunk', viridian); group(g, 'lve-halsted2831', 105, -1513, 'chunk', halsted2831);
-  group(g, 'lve-buck867', -182, -2490, 'chunk', buckingham867); group(g, 'lve-hall3046', 0, -1967, 'chunk', hall3046); group(g, 'lve-point', 34, -2110, 'chunk', pointAtClark); group(g, 'lve-billboard', 88.5, -1941, 'chunk', billboard); group(g, 'lve-belray', -762, -2175, 'chunk', belray);
+  group(g, 'lve-buck867', -182, -2490, 'chunk', buckingham867); group(g, 'lve-hall3046', 0, -1967, 'chunk', hall3046); group(g, 'lve-point', 34, -2110, 'chunk', pointAtClark); group(g, 'lve-billboard', 88.5, -1941, 'chunk', billboard); group(g, 'lve-halsted2940', 48, -1760, 'chunk', halsted2940); group(g, 'lve-halsted2859', 106, -1608, 'chunk', halsted2859); group(g, 'lve-clinic3245', 68, -2365, 'chunk', clinic3245);
+  group(g, 'lve-belray', -762, -2175, 'chunk', belray);
 }
