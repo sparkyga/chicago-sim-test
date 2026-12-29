@@ -28,9 +28,6 @@ Sent in by the neighborhoods, places as x,z. Many were seen before the new rules
 ## flicker
 - Balconies of type `balconies`: across the street the rails drop out before the slabs, which then look like shelves: -2283,-360
 
-## types-old
-- Name of a factory painted two to four times on one front: -1452,322; -2919,-606; -2539,-562; -115,1464
-
 ## fences (done, so for the critics)
 - Lone pieces: 463,1402; -65,1588; -1527,-1924
 
