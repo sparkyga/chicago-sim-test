@@ -67,4 +67,32 @@ vec3 piers(vec3 c, float u, float v, float L, float H, float sd, float step_, fl
   if (r < 0.28 && H > 4.4) { float y = v - (H - 2.9), k = clear * m * band(x, -1.0, 0.75, e) * band(y, 0.0, 0.7, g); c = mix(c, vec3(0.30, 0.30, 0.29) * (1.0 - 0.45 * (1.0 - smoothstep(0.02, 0.07, px)) * band(fract(y / 0.1), 0.0, 0.4, g / 0.1)), k); c *= 1.0 - 0.2 * m * clear * band(x, -1.0, 0.7, 0.2) * smoothstep(-1.8, 0.0, y) * step(y, 0.0); }
   return c;
 }
+
+/** The ground floor of a shop or a hall toward the alley: no windows, but a steel door with a lamp, meters with their pipes, a small window of glass blocks or behind bars, the mouth of the kitchen's fan, now and then a roll door. One thing to five metres, and always one door.
+ *  cell: number and width of the column of windows that is missing here, or 0 and 0 where there are none at all. There only meters and such hang, no doors. */
+vec3 service(vec3 c, float u, float v, float L, vec2 cell, float sd, float kind, float px, float e, float g) {
+  if (v > 4.2 || L < 5.0) return c;
+  bool gap = cell.y > 0.0; float n = floor(L / 5.2), w = gap ? cell.y : L / n, i = gap ? cell.x : floor(u / w), s2 = sd + L * 1.7, r = h21(vec2(i * 3.1 + 0.7, s2)), x = u - (i + 0.5) * w - (fract(r * 61.0) - 0.5) * 0.9, m = 1.0 - smoothstep(0.10, 0.4, px), fine = 1.0 - smoothstep(0.02, 0.07, px), k;
+  if (gap) r = 0.36 + r * 0.8; else if (i == floor(n * fract(s2 * 0.31))) r = kind > 2.5 ? r * 0.30 : 0.25; else if (kind < 1.5) r = 0.33 + r * 0.9;
+  vec3 tin = pick(fract(s2 * 0.43), vec3(0.17, 0.18, 0.18), vec3(0.11, 0.07, 0.05), vec3(0.30, 0.29, 0.27), vec3(0.05, 0.08, 0.07)), stone = vec3(0.40, 0.38, 0.34);
+  if (r < 0.06 && w > 4.4) { // a roll door
+    k = band(x, -1.35, 1.35, e) * upto(v, 2.75, g); c = mix(c, tin * 0.7, m * band(x, -1.45, 1.45, e) * upto(v, 2.95, g)); c = mix(c, vec3(0.33, 0.33, 0.32) * (1.0 - 0.35 * fine * band(fract(v / 0.11), 0.0, 0.25, g / 0.11)), k);
+  } else if (r < 0.36) {
+    c = mix(c, tin * 0.6, m * band(x, -0.57, 0.57, e) * upto(v, 2.2, g)); c = mix(c, tin * (0.9 + 0.2 * nz(vec2(u, v) * 1.3 + sd)), band(x, -0.49, 0.49, e) * upto(v, 2.12, g));
+    c = mix(c, vec3(0.45), fine * band(x, 0.31, 0.41, e) * band(v, 0.95, 1.13, g)); c = mix(c, stone, m * band(x, -0.62, 0.62, e) * upto(v, 0.13, g));
+    c = mix(c, vec3(0.62, 0.60, 0.52), m * band(x, -0.13, 0.13, e) * band(v, 2.48, 2.72, g));
+  } else if (r < 0.54) { // meters side by side, with a pipe up the wall
+    float q = floor(fract(r * 37.0) * 3.0) + 2.0, a = q * 0.17, f = fract((x + a) / 0.34) * 0.34 - 0.17;
+    c = mix(c, vec3(0.27, 0.28, 0.28), m * band(x, -a - 0.03, a + 0.03, e) * band(v, 1.02, 1.12, g)); c = mix(c, vec3(0.30, 0.31, 0.31), m * band(x, a * 0.4, a * 0.4 + 0.06, e) * step(1.6, v));
+    c = mix(c, vec3(0.38, 0.39, 0.38), m * band(x, -a, a, e) * band(f, -0.13, 0.13, e) * band(v, 1.15, 1.72, g)); c = mix(c, vec3(0.08), fine * band(x, -a, a, e) * (1.0 - smoothstep(0.075, 0.075 + g + e, length(vec2(f, v - 1.5)))));
+  } else if (r < 0.70) { // glass blocks, or bars before a pane
+    float bars = step(0.5, fract(r * 53.0)); k = band(x, -0.65, 0.65, e) * band(v, 1.55, 2.4, g); c = mix(c, stone, m * band(x, -0.75, 0.75, e) * band(v, 1.43, 1.55, g));
+    vec3 pane = bars > 0.5 ? mix(vec3(0.045, 0.05, 0.055), vec3(0.13), fine * band(fract(x / 0.13), 0.0, 0.2, e / 0.13)) : vec3(0.27, 0.32, 0.33) * (1.0 - 0.35 * fine * max(band(fract(x / 0.2), 0.0, 0.08, e / 0.2), band(fract(v / 0.2), 0.0, 0.08, g / 0.2)));
+    c = mix(c, pane, k);
+  } else if (r < 0.80) { // the fan of a kitchen, and what it leaves on the wall
+    float y = v - 2.75; c *= 1.0 - 0.4 * m * band(x, -0.36, 0.36, 0.2) * smoothstep(-2.0, -0.3, y) * step(y, -0.3);
+    c = mix(c, vec3(0.34, 0.34, 0.33) * (1.0 - 0.5 * fine * band(fract(y / 0.1), 0.0, 0.4, g / 0.1)), m * band(x, -0.38, 0.38, e) * band(y, -0.33, 0.33, g));
+  }
+  return c;
+}
 `;
