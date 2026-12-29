@@ -102,11 +102,15 @@ export function buildFacades(p: Pack): FacadeGeo {
   };
   /** The stretches of an upper part's wall, from 0 to 1, that stand in the same plane as the wall of the part under it. The parapet of
    *  that one already covers its foot there, and two walls in one plane would flicker. */
-  const covered = (b: number, q: number, ax: number, az: number, bx: number, bz: number): number[] => {
+  const covered = (b: number, q: number, ax: number, az: number, bx: number, bz: number): number[] => flush(b, q, ax, az, bx, bz, (p) => Math.abs(pz1[p] - pz0[q]) <= 5 && !roofParams(a, p));
+  /** The same where another part that is as high or higher stands behind it from the ground up: that one draws the wall, with one set of windows. `door`: this wall has the door, so the other needs one too. */
+  const doubled = (b: number, q: number, ax: number, az: number, bx: number, bz: number, door: boolean): number[] => flush(b, q, ax, az, bx, bz, (p) => pz0[p] <= pz0[q] + 30 && (pz1[p] > pz1[q] || pz1[p] === pz1[q] && p < q) && !roofParams(a, p), door);
+  const flush = (b: number, q: number, ax: number, az: number, bx: number, bz: number, by: (p: number) => boolean, door = false): number[] => {
     const dx = bx - ax, dz = bz - az, L = Math.hypot(dx, dz), out: [number, number][] = [];
     for (let p = bp0[b]; p < bp0[b + 1]; p++) {
-      if (p === q || Math.abs(pz1[p] - pz0[q]) > 5 || roofParams(a, p)) continue;
+      if (p === q || !by(p)) continue;
       for (let r = pr0[p]; r < pr0[p + 1]; r++) for (let s = rv0[r], e = rv0[r + 1], i = s; i < e; i++) {
+        if (door && !(vf[i] & 4)) continue;
         const j = i + 1 < e ? i + 1 : s, cx = vxy[i * 2] * 0.01 - ax, cz = vxy[i * 2 + 1] * 0.01 - az, ex = vxy[j * 2] * 0.01 - ax, ez = vxy[j * 2 + 1] * 0.01 - az;
         if (Math.abs(cx * dz - cz * dx) > 0.03 * L || Math.abs(ex * dz - ez * dx) > 0.03 * L) continue;
         const t0 = Math.max(0, (cx * dx + cz * dz) / (L * L)), t1 = Math.min(1, (ex * dx + ez * dz) / (L * L)); // the same way round, or they look away from each other
@@ -204,6 +208,7 @@ export function buildFacades(p: Pack): FacadeGeo {
           const dx = bx - ax, dz = bz - az, L = Math.hypot(dx, dz);
           if (L < 0.02) continue;
           const f = (K.round && vf[i] & 3 ? (vf[i] & 4) | 2 : vf[i] & 7) | (shop && ground ? SHOP : 0) | (ground ? GROUND : 0), kind = f & 3, c = kind === 2 ? front : side, plain = !!(vf[i] & PLAIN);
+          const gone = canopy || roof || bp0[b + 1] - bp0[b] < 2 ? [] : doubled(b, q, ax, az, bx, bz, !!(vf[i] & 4)); if (gone.length && gone[0] < 0.01 && gone[1] > 0.99) continue;
           const hid = ground || canopy ? [] : covered(b, q, ax, az, bx, bz), up = PARAPET[st] ?? 0;
           const foot = (t: number) => { for (let k = 0; k < hid.length; k += 2) if (t > hid[k] && t < hid[k + 1]) return y0 + up; return y0; };
           const ux = dx / L, uz = dz / L, nx = -uz, nz = ux, up1 = kind === 2 && !canopy && r === pr0[q], on = !canopy && bp0[b + 1] - bp0[b] > 1 && goesOn(a, b, q, ax, az, bx, bz), home = up1 && (ground || hid.length > 0);
@@ -392,11 +397,11 @@ export function buildFacades(p: Pack): FacadeGeo {
             for (let k = 0; k + 1 < cut.length; k++) { const m = cut[k], n = cut[k + 1]; wall(ax + ux * m, az + uz * m, ax + ux * n, az + uz * n, 0, n - m, n - m, yb, hw, hw, H, f, k % 2 ? crate : c); }
           } else if ((F.doors.length > 1 || joints) && !hid.length) run(0, L, y0, hw, true);
           else {
-            const ts = [0, ...hid.filter((t) => t > 0.001 && t < 0.999), 1];
-            for (let k = 0; k + 1 < ts.length; k++) wall(ax + dx * ts[k], az + dz * ts[k], ax + dx * ts[k + 1], az + dz * ts[k + 1], L * ts[k], L * ts[k + 1], L, foot((ts[k] + ts[k + 1]) / 2), hw, hw, H, i === art ? f & ~3 : f, c, i === art ? pic : kind === 2 && shop ? sign : door);
+            const ts = [0, ...[...hid, ...gone].filter((t) => t > 0.001 && t < 0.999).sort((m, n) => m - n), 1];
+            for (let k = 0; k + 1 < ts.length; k++) if (!gone.some((t, m) => !(m & 1) && (ts[k] + ts[k + 1]) / 2 > t && (ts[k] + ts[k + 1]) / 2 < gone[m + 1])) wall(ax + dx * ts[k], az + dz * ts[k], ax + dx * ts[k + 1], az + dz * ts[k + 1], L * ts[k], L * ts[k + 1], L, foot((ts[k] + ts[k + 1]) / 2), hw, hw, H, i === art ? f & ~3 : f, c, i === art ? pic : kind === 2 && shop ? sign : door);
           }
           // The parapet as one sees it from the roof and from the air. It stands a hand inside the edge: a neighbor's wall may stand on the edge itself.
-          if (para && hi - lo > 0.3) { const mx = (dz / L) * 0.21, mz = (-dx / L) * 0.21; wall(bx + mx, bz + mz, ax + mx, az + mz, 0, L, L, hi, hw, hw, 1, TRIM, back, 0, STUFF.PLAIN); if (kind && L > 3) piece([ax, hw, az], [bx, hw, bz], [bx + mx, hw, bz + mz], [ax + mx, hw, az + mz], K.mark & MARK.OLD && kind !== 2 ? [138, 84, 64] : trim); }
+          if (para && hi - lo > 0.3) { const mx = (dz / L) * 0.21, mz = (-dx / L) * 0.21, cy = kind === 2 ? hw : hw - 0.008; /* at the corners the stone of the front lies on the tiles of the side */ wall(bx + mx, bz + mz, ax + mx, az + mz, 0, L, L, hi, hw, hw, 1, TRIM, back, 0, STUFF.PLAIN); if (kind && L > 3) piece([ax, cy, az], [bx, cy, bz], [bx + mx, cy, bz + mz], [ax + mx, cy, az + mz], K.mark & MARK.OLD && kind !== 2 ? [138, 84, 64] : trim); }
           if (!home || st === STYLE.GARAGE || st === STYLE.DECK) continue;
           to = fine;
           if (joints) for (const u of joints) { const t = hw + 0.35; piece(P(u - 0.06, 0.05, y0), P(u + 0.06, 0.05, y0), P(u + 0.06, 0.05, hw - 0.4), P(u - 0.06, 0.05, hw - 0.4), metal); wall(ax + ux * (u - 0.2) + nx * 0.08, az + uz * (u - 0.2) + nz * 0.08, ax + ux * (u + 0.2) + nx * 0.08, az + uz * (u + 0.2) + nz * 0.08, 0, 0.4, 0.4, hw - 1, t, t, H, TRIM, brick(front, u + 1), 0, STUFF.BRICK); piece(P(u - 0.24, 0.12, t), P(u + 0.24, 0.12, t), P(u + 0.24, -0.25, t), P(u - 0.24, -0.25, t), trim); } // a pipe from the roof, and the wall between two of them
@@ -420,8 +425,9 @@ export function buildFacades(p: Pack): FacadeGeo {
               piece(A, B, up(B, t), up(A, t), cc);
               piece(up(A, t), up(B, t), P(m1, d1 - 0.22, t), P(m0, d0 - 0.22, t), cc);
               if (tin || stone) piece(B, A, P(m0, d0 + 0.02, n), P(m1, d1 + 0.02, n), cc.map((v) => v * 0.8));
-              if (!k && t0 === null) piece(P(m0, -0.2, m), A, up(A, t), P(m0, -0.2, t), cc);
-              if (k + 2 === line.length && t1 === null) piece(B, P(m1, -0.2, m), P(m1, -0.2, t), up(B, t), cc);
+              const cap = (u: number, y: number, d: number) => P(u, d, y); // its ends, a finger before the side walls: in one plane with them they would flicker
+              if (!k && t0 === null) piece(cap(m0 - 0.012, m, -0.2), cap(m0 - 0.012, m, d), cap(m0 - 0.012, t, d), cap(m0 - 0.012, t, -0.2), cc);
+              if (k + 2 === line.length && t1 === null) piece(cap(m1 + 0.012, m, d), cap(m1 + 0.012, m, -0.2), cap(m1 + 0.012, t, -0.2), cap(m1 + 0.012, t, d), cc);
             }
           }
           if (L > 4.4 && !plain && (!corner || st === STYLE.CHURCH) && !lim0 && lim1 === L && L < (K.plan || K.mill ? 160 : 90) && ground) for (let part = 0, S = L / F.n; part < F.n; part++) {

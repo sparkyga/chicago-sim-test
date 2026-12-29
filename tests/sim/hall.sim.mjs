@@ -131,5 +131,5 @@ t.ok(!lost.length && !left.length, `player and ball stay in the hall, and afterw
 
 // ------------------------------------------------------------ nothing stays behind --
 { await s.put(...at(1.2, 5.8), 0, HALL.y + 0.5); s.run(1.5); await begin(); s.run(1); const on = g.act?.title, mine = () => g.rooms.list.filter((r) => [0, 9e4].some((d) => Math.hypot(r.x - HALL.x - d, r.z - HALL.z) < 60)).length, had = mine(); await s.go(-462, -3040); s.run(1.5);
-  t.ok(on === 'Tennis' && !g.act && !live() && !mine() && !stage.air.sheltered && Math.abs(cam.near - 0.12) < 1e-6, `a jump away in the middle of a game ends it, and the hall is taken down (${mine()} of ${had} boxes of light left)`); }
+  t.ok(on === 'Tennis' && !g.act && !live() && !mine() && !stage.air.sheltered && [0.12, 0.3].includes(cam.near), `a jump away in the middle of a game ends it, and the hall is taken down (${mine()} of ${had} boxes of light left)`); }
 t.done();

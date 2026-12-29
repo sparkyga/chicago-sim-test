@@ -83,6 +83,13 @@ export class Rig {
     this.cam.rotation.set(pitch, yaw, roll);
   }
 
+  /** Behind somebody there is nothing right before the lens, so the picture can begin farther out: finer depth, and leaves one flies through do not fill the view. Up in the air more so. */
+  get open() {
+    const { x, y, z } = this.cam.position, W = this.world; if (this.dist < 1.6) return undefined;
+    const near = this.dist > 7 && y > W.surface(x, z).y + 25 ? 0.8 : 0.3, r = near * 1.9;
+    return y - r > W.surface(x, z).y && !W.collision.tight(x, z, y - r, y + r, r) && !W.slab(x, z, y - r, y + r) ? near : undefined;
+  }
+
   /** Seconds that a trunk has stood before the player, how far back the view can be on this side of it, or how far it has to lean to see past, and how far it leans now. */
   private hid = 0; private before = Infinity; private past = 0; private lean = 0;
   /** Does a trunk come between the view, where it would be without it, and the player? */
