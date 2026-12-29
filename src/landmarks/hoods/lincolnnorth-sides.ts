@@ -37,7 +37,7 @@ export function sides(g: Game) {
   put(g, 'ln:sides-orchard3', 272, -1242, [{ q: [271.3, -1247.9, 271.9, -1235.5], y: 1.1, u: 3.6, n: 3, balc: [-3.4], w: 4, d: 1.4, rail: 'bars', slab: 0xb9b2a5, bays: [3.4], bw: 3.6, frame: 0x55595a, bay: 0xc9c0ac, code: CUT, trim: 0xd8d1c0, door: 0, over: 'steel' }]); // 2672 N Orchard
   put(g, 'ln:sides-wrightwood', 485, -1021, [{ q: [479, -1019.2, 491.3, -1023], y: 0.7, u: 3.4, n: 4, balc: [-3.9, 3.9], w: 3, d: 1.4, rail: 'bars', slab: 0xa8a293, from: 1, door: 0, tint: 0x4a3f33 }]); // 635 W Wrightwood
   put(g, 'ln:sides-lehmann', 532, -1300, [{ q: [537.8, -1312, 543.1, -1300.1], y: 0.8, u: 3.2, n: 4, balc: [-3.9, 3.9], w: 3, d: 1.4, rail: 'bars', slab: 0xb9b2a5, from: 1, door: 0, over: 'stone', tint: 0xcbc1ad }, { q: [543.1, -1300.1, 522.9, -1291.1], y: 0.8, u: 3.2, n: 4, bays: [-6.6, 0, 6.6], bw: 3.6, frame: 0xd9d5cb, bay: 0x74423a, trim: 0xcbc1ad }]); // Lehmann and Drummond
-  put(g, 'ln:sides-dayton', -36, -1198, [{ q: [-49.4, -1198.5, -22.7, -1199.1], y: 0.5, u: 3, n: 3, balc: [-8.6, 0, 8.6], w: 3.4, d: 1.3, rail: 'glass', slab: 0x8f8a80, from: 1, door: 4.4, tint: 0x33383a }]); // 2658 N Dayton
+  put(g, 'ln:sides-dayton', -36, -1198, [{ q: [-49.4, -1198.5, -22.7, -1199.1], y: 0.5, u: 3, n: 2, balc: [-8.6, 0, 8.6], w: 3.4, d: 1.3, rail: 'glass', slab: 0x8f8a80, from: 1, door: 4.4, tint: 0x33383a }]); // 2658 N Dayton
   put(g, 'ln:sides-cambridge', 632, -509, [
     { q: [648.2, -507.7, 633, -507.4], y: 0.5, u: 3.6, n: 4, houses: 4, frame: 0x55595a, cols: [0x614a42, 0x6b544b], trim: 0xa9a59b }, { q: [627.6, -509.3, 616.9, -508.3], y: 0.5, u: 3, n: 4, houses: 3, frame: 0x55595a, cols: [0x6a6764, 0x5f5c59], trim: 0xa9a59b }, // 2329 and 2333 N Cambridge
   ]);
@@ -54,7 +54,7 @@ export function sides(g: Game) {
     { q: [-693.8, -799.8, -694.7, -837.6], y: 1, u: 3.4, n: 2, bays: [-14.6, -4.6, 5.4, 15.2], bw: 3, frame: 0xd9d5cb, bay: 0x4c5a4c, code: M.CORRUGATED, trim: 0x55665a, door: 0.4, over: 'stone', tint: 0xcbc1ad }, // 2501 to 2513 N Racine
   ]);
   put(g, 'ln:sides-drummond', -700, -1060, [{ q: [-703.2, -1045.3, -704, -1074.3], y: 0.6, u: 3.6, n: 3, bays: [-9, 8], bw: 4, frame: 0x55595a, bay: 0xc9c0ac, code: CUT, trim: 0xd8d1c0, top: 0xcbc1ad }, { q: [-704, -1074.3, -695.8, -1074.5], y: 0.6, u: 3.6, n: 3, door: 0, over: 'stone', tint: 0xcbc1ad }]); // 1157 W Drummond
-  put(g, 'ln:sides-schubert', -1045, -1200, [{ q: [-1034.4, -1198.1, -1058.3, -1197.7], y: 0.6, u: 3.3, n: 4, balc: [-8.4, 8.4], w: 3.4, d: 1.4, rail: 'bars', slab: 0xb9b2a5, from: 1, bays: [-3.4, 3.4], bw: 2.8, frame: 0xd9d5cb, bay: 0x8a5a48, trim: 0xcbc1ad, door: 0, over: 'steel' }]); // 1334 to 1340 W Schubert
+  put(g, 'ln:sides-schubert', -1045, -1200, [{ q: [-1034.4, -1198.1, -1058.3, -1197.7], y: 0.6, u: 3.3, n: 3, balc: [-8.4, 8.4], w: 3.4, d: 1.4, rail: 'bars', slab: 0xb9b2a5, from: 1, bays: [-3.4, 3.4], bw: 2.8, frame: 0xd9d5cb, bay: 0x8a5a48, trim: 0xcbc1ad, door: 0, over: 'steel' }]); // 1334 to 1340 W Schubert
   put(g, 'ln:sides-southport', -1134, -1230, [
     { q: [-1135.1, -1183.4, -1134.1, -1154.7], y: 0.5, u: 3.2, n: 3, houses: 5, frame: 0xd9d5cb, cols: [0x935842, 0x9c6450, 0x875040] }, // 2660 to 2668 N Southport
     { q: [-1136, -1303.6, -1135.8, -1291.6], y: 0.5, u: 3.3, n: 3, houses: 2, frame: 0x55595a, cols: [0xb7a88c, 0xaa9b80] }, // 2734 N Southport
