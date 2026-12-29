@@ -14,7 +14,7 @@ Sources: permits and licences (data portal of the city), records of the county, 
 
 ## Tests
 
-- After the merge: `tsc` clean, `book` 8/8, `fronts` 9/9. HOUSES_LINE
+- After the merge: `tsc` clean, `book` 8/8, `fronts` 9/9. `houses` **3/4**: five places are missing in `hung.ts`, which is made once at the end: -2945.8,-880.2 (bk-target); -2602.5,-1006 (bk-row); -2540,-576.2 (bk-fullerton); -1558.2,-63.3 (bk-grocery); -1391.8,476.6 (bk-lights).
 - Before the merge: `papers` 33/33, `free` 12/12, `data` 17/17. `free` wants another run, because the fronts of the stores are solid.
 - Cost, mean of five views in this part: 1,201 k triangles with and without this branch, at most four draw calls more near the stores on Elston.
 - Not done: dusk, snow, summer, browser suites.
