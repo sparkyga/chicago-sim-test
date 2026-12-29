@@ -53,7 +53,7 @@ export function wedge(k: Kit) {
   function mid(i: number) { const R = RING.map(([x, z]): XZ => { const c = [RING.reduce((s, q) => s + q[0], 0) / 5, RING.reduce((s, q) => s + q[1], 0) / 5]; return [x - c[0], z - c[1]]; }), a = R[i], b = R[(i + 1) % 5]; return { x: (a[0] + b[0]) / 2, z: (a[1] + b[1]) / 2, a: Math.atan2(-(b[0] - a[0]), -(b[1] - a[1])) }; }
   p.frame(); // The house of the stairs and the elevator with its terrace, and the strip of green along Hoyne Avenue behind a low fence.
   const [x, , z] = p.local(-2560, 0, -1634); p.box(x, TOP + 1.2, z, 7, 3.8, 6.5, 0xb9b3a6, M.CONCRETE, 'b'); p.draw.box(x + 1.2, TOP - 0.6, z + 11, 8, 0.12, 13, 0xa8673f, M.PLANKS);
-  const E = [[-2548.9, -1602.5], [-2548.6, -1595.5]] as XZ[]; ironFence(k, [[-2551.0, -1602.5], E[0], E[1], [-2550.7, -1595.5]], { h: 0.75, gates: false }); const s = k.at(-2549.8, -1599), D = s.draw; for (let i = 0; i < 7; i++) D.ball((i % 2) * 0.5 - 0.2, 0.3, -2.9 + i * 0.95, 0.5, 0.5, 0.55, 6, i % 3 ? 0x5a7a45 : 0x7a8f4a, M.FOLIAGE, -0.6);
+  const E = [[-2550.15, -1602.5], [-2549.95, -1595.5]] as XZ[]; ironFence(k, [[-2551.0, -1602.5], E[0], E[1], [-2550.7, -1595.5]], { h: 0.75, gates: false }); const s = k.at(-2550.4, -1599), D = s.draw; for (let i = 0; i < 7; i++) D.ball((i % 2) * 0.1 - 0.05, 0.3, -2.9 + i * 0.95, 0.3, 0.5, 0.55, 6, i % 3 ? 0x5a7a45 : 0x7a8f4a, M.FOLIAGE, -0.6);
 }
 /** The mapped building goes; the group itself is registered with the houses beside it. */
 export function clybourn(g: Game) {

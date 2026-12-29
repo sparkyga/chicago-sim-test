@@ -4,10 +4,11 @@ import * as A from './lincolnwest-attics';
 import * as C from './lincolnwest-corners';
 import { churches } from './lincolnwest-church';
 import { parks } from './lincolnwest-park';
+import { stores } from './lincolnwest-stores';
 
 /** Lincoln Park south of Fullerton Avenue, west of Halsted Street: what is added by hand to schools, churches, parks and houses, see world/book/lincolnwest.ts for the walls themselves. */
 export function lincolnwest(g: Game) {
-  churches(g); parks(g);
+  churches(g); parks(g); stores(g);
   // No street tree right in front of the turrets.
   for (const [x, z] of [[-370, 205], [-673, 210], [-170, 214], [-150, 214], [-591, 208], [28, 211], [-188, 201], [-168, 201], [-72, 199], [-180, -203], [108, -8], [-133, 214], [80, 197], [117, 152], [-107, 212], [-386, 219], [-588, -382], [-272, 0], [-262, 214], [-184, 213], [-575, 210], [-290, 203], [-317, 206], [-489, 209], [-453, 219], [-85, 211], [-149, 716], [-206, 211], [-157, 706], [-149, 709]]) clear(g, x, z, 6.5, { furniture: false });
   clear(g, -153, 710.5, 5, { plants: true });
@@ -20,6 +21,8 @@ export function lincolnwest(g: Game) {
   group(g, 'lw:row2149', -478, -160, 220, C.row2149); g.world.clearing([[-485, -181], [-479.5, -181], [-479, -139], [-485, -139]], { cars: false, trees: false, doors: true }); group(g, 'lw:tapas', 111, 113, 220, C.tapas); group(g, 'lw:veranda', 63, 193, 220, C.veranda); g.world.clearing([[55, 190.8], [70.5, 190.8], [70.5, 196.2], [55, 196.2]], { cars: false, doors: true, plants: true }); group(g, 'lw:horseshoes', -4, -290, 220, C.horseshoes); clear(g, 1, -290, 4, { furniture: false, doors: true }); group(g, 'lw:n939', -206, 217, 300, C.n939); group(g, 'lw:willow', -160, 717, 280, C.willow); group(g, 'lw:clybourn2', -408, 594, 400, C.clybourn); group(g, 'lw:crown', -546, 206, 240, C.crown); group(g, 'lw:sheffield2', -304, 196, 300, C.sheffield); g.world.clearing([[-54.5, 960], [2, 960], [2, 1004], [-54.5, 1004]], { trees: false, furniture: false, cars: false, buildings: true, doors: true }); group(g, 'lw:store', -30, 984, 'chunk', C.store);
   g.world.clearing([[-202.4, -2], [-198.2, -2], [-198.2, -132.5], [-204.6, -132.5]], { cars: false, doors: true });
   for (const [x, z, a] of [[37.1, 247.6, -1], [-168.5, 58, -1], [-502, -123.4, 1], [-502, -114.7, 1], [-77.8, -273.7, -1], [30.2, -72.5, -1], [-74, -69.9, -1], [1.6, -72.9, 1]]) g.world.clearing([[x - 1.5 * a, z - 3.2], [x + 3.4 * a, z - 3.2], [x + 3.4 * a, z + 3.2], [x - 1.5 * a, z + 3.2]], { cars: false, doors: true });
+  // The wire fence of the works on Marcey stood a hand's breadth before its own walls and doors, and out on the walk at the corner.
+  g.world.clearing([[-668.6, 472.6], [-634.6, 447], [-541.7, 561.6], [-543.4, 596.2], [-514, 598.6], [-513.5, 613], [-563.6, 641.4], [-590.2, 598.6], [-586, 589.4], [-605.2, 574.6]], { cars: false, trees: false, furniture: false, plants: true });
   // Two lots that are empty on the map have been built on: 1907 and 1910 N Dayton.
   g.world.clearing([[40, 412.3], [61, 412.3], [61, 420], [40, 420]], { cars: false }); g.world.clearing([[-4, 397.7], [17, 397.7], [17, 405.2], [-4, 405.2]], { cars: false });
   g.world.clearing([[-72.4, -58.2], [-57, -58.2], [-57, -51.8], [-72.4, -51.8]], { cars: false }); // 2117 N Fremont was a foot of three metres when the laser came by

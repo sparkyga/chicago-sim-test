@@ -209,16 +209,16 @@ export function hangWires(a: Pack['a'], size: number, S: Shape, H: HeightGrid, L
     });
   }
   S.idx = L.main; if (!a.bstyle) return; S.idx = L.near;
-  const { bstyle, bflag, bp0, pr0, rv0, vxy, pz1, bgmed, bseed } = a, c = size / 2, busy = new Uint8Array(P.n), cls = a.cls as Uint8Array | undefined, rings: { r: Float64Array; box: number[]; top: number }[] = [];
-  const ring = (b: number) => (rings[b] ??= (() => { const s = rv0[pr0[bp0[b]]], e = rv0[pr0[bp0[b]] + 1], r = Float64Array.from({ length: (e - s) * 2 }, (_, i) => c + vxy[s * 2 + i] * 0.01); let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9; for (let i = 0; i < r.length; i += 2) { x0 = Math.min(x0, r[i]); x1 = Math.max(x1, r[i]); z0 = Math.min(z0, r[i + 1]); z1 = Math.max(z1, r[i + 1]); } return { r, box: [x0, z0, x1, z1], top: pz1[bp0[b]] * 0.01 }; })());
+  const { bstyle, bflag, bp0, pr0, rv0, vxy, pz1, bgmed, bseed } = a, c = size / 2, busy = new Uint8Array(P.n), cls = a.cls as Uint8Array | undefined, rings: { r: Float64Array; box: number[]; top: number; peak: number }[] = [];
+  const ring = (b: number) => (rings[b] ??= (() => { const s = rv0[pr0[bp0[b]]], e = rv0[pr0[bp0[b]] + 1], r = Float64Array.from({ length: (e - s) * 2 }, (_, i) => c + vxy[s * 2 + i] * 0.01); let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9; for (let i = 0; i < r.length; i += 2) { x0 = Math.min(x0, r[i]); x1 = Math.max(x1, r[i]); z0 = Math.min(z0, r[i + 1]); z1 = Math.max(z1, r[i + 1]); } let peak = 0; for (let q = bp0[b]; q < bp0[b + 1]; q++) peak = Math.max(peak, pz1[q] * 0.01); return { r, box: [x0, z0, x1, z1], top: pz1[bp0[b]] * 0.01, peak }; })());
   const within = (r: Float64Array, x: number, z: number) => { let o = false; for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) if (r[i + 1] > z !== r[j + 1] > z && x < ((r[j] - r[i]) * (z - r[i + 1])) / (r[j + 1] - r[i + 1]) + r[i]) o = !o; return o; };
   for (let b = 0; b < bstyle.length; b++) {
     if (!FED.has(bstyle[b]) || bflag[b] & 4) continue;
-    const R = ring(b), g = bgmed[b] * 0.01, high = Math.min(R.top - g - 0.45, 5.6 + (bseed[b] % 8) * 0.12); if (high < 3.4) continue;
+    const R = ring(b), g = bgmed[b] * 0.01, high = Math.min(R.top - g - 0.45, 5.6 + (bseed[b] % 8) * 0.12); if (high < 3.7) continue; // twelve feet, as over a drive
     // The pole that is nearest to one of its walls, and where on that wall.
     let best = 30, who = -1, wx = 0, wz = 0;
     for (let i = 0; i < P.n; i++) {
-      if (!up[i] || busy[i] > 5 || P.f[i] & HAS.ALONE || Math.min(P.x[i], P.z[i]) < -8 || Math.max(P.x[i], P.z[i]) > size + 8 /* a wire far into the next block would keep this one in the picture */ || P.x[i] < R.box[0] - best || P.x[i] > R.box[2] + best || P.z[i] < R.box[1] - best || P.z[i] > R.box[3] + best) continue;
+      if (!up[i] || busy[i] > 5 || P.f[i] & HAS.ALONE || Math.min(P.x[i], P.z[i]) < -1.5 || Math.max(P.x[i], P.z[i]) > size + 1.5 /* nobody here knows the houses of the next block */ || P.x[i] < R.box[0] - best || P.x[i] > R.box[2] + best || P.z[i] < R.box[1] - best || P.z[i] > R.box[3] + best) continue;
       for (let e = 0, r = R.r; e < r.length; e += 2) {
         const f = (e + 2) % r.length, dx = r[f] - r[e], dz = r[f + 1] - r[e + 1], l = Math.hypot(dx, dz); if (l < 1.2) continue;
         const t = Math.max(0.35 / l, Math.min(1 - 0.35 / l, ((P.x[i] - r[e]) * dx + (P.z[i] - r[e + 1]) * dz) / l / l)), x = r[e] + dx * t, z = r[e + 1] + dz * t, d = Math.hypot(x - P.x[i], z - P.z[i]);
@@ -229,8 +229,8 @@ export function hangWires(a: Pack['a'], size: number, S: Shape, H: HeightGrid, L
     const w: Wire = { a: spot(P, who, 0.1, tall(P.id[who]) - 3.35), b: [wx, H.at(wx, wz) + high, wz], sag: 0.35 * (best / 20) ** 2 + 0.12, r: 0.011, c: 0x26282a };
     // Not through the house of somebody else, not over a street, and no lower over an alley than a truck needs.
     let free = true;
-    for (let t = 1; t <= 16 && free; t++) { const p = along(w, t / 16), k = p[0] < 0 || p[2] < 0 || p[0] >= size || p[2] >= size ? 0 : cls ? cls[Math.floor(p[2] * 2) * 512 + Math.floor(p[0] * 2)] : 0; if (k === C.STREET || k === C.ALLEY && p[1] - H.at(p[0], p[2]) < 4.3) free = false; }
-    for (let k = 0; k < bstyle.length && free; k++) { if (k === b || bflag[k] & 4 && !pz1[bp0[k]]) continue; const Q = ring(k); if (Q.top < Math.min(w.b[1], w.a[1]) - 0.6 || Math.max(w.a[0], w.b[0]) < Q.box[0] || Math.min(w.a[0], w.b[0]) > Q.box[2] || Math.max(w.a[2], w.b[2]) < Q.box[1] || Math.min(w.a[2], w.b[2]) > Q.box[3]) continue; for (let t = 1; t < 16 && free; t++) { const p = along(w, t / 16); if (p[1] < Q.top + 0.2 && within(Q.r, p[0], p[2])) free = false; } }
+    for (let t = 1; t <= 16 && free; t++) { const p = along(w, t / 16), k = p[0] < 0 || p[2] < 0 || p[0] >= size || p[2] >= size ? 0 : cls ? cls[Math.floor(p[2] * 2) * 512 + Math.floor(p[0] * 2)] : 0; if (k === C.STREET || p[1] - H.at(p[0], p[2]) < (k === C.ALLEY ? 4.3 : 2.95)) free = false; }
+    for (let k = 0; k < bstyle.length && free; k++) { if (k === b || bflag[k] & 4 && !pz1[bp0[k]]) continue; const Q = ring(k); if (Q.peak < Math.min(w.b[1], w.a[1]) - 0.6 || Math.max(w.a[0], w.b[0]) < Q.box[0] || Math.min(w.a[0], w.b[0]) > Q.box[2] || Math.max(w.a[2], w.b[2]) < Q.box[1] || Math.min(w.a[2], w.b[2]) > Q.box[3]) continue; for (let n = Math.max(16, Math.ceil(best * 2)), t = 1; t < n && free; t++) { const p = along(w, t / n); if (p[1] < Q.peak + 0.2 && within(Q.r, p[0], p[2])) free = false; } }
     if (!free) continue;
     busy[who]++; draw(S, w, best > 14 ? 3 : 2);
   }

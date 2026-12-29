@@ -20,8 +20,12 @@ const onRoad = [], onWalk = [], before = [], weights = [], plants = [], wrongPla
 let doors = 0, fences = 0, things = 0, sprigs = 0, trees = 0, mixed = 0, alone = 0;
 for (const f of W.fars) { if (!f.trees) continue; const pos = f.trees.getAttribute('tpos').array, dat = f.trees.getAttribute('tdat').array; for (let i = 0; i * 4 < pos.length; i++) { const x = pos[i * 4] + f.x, z = pos[i * 4 + 2] + f.z, k = `${Math.floor(x / 2)},${Math.floor(z / 2)}`; if (!far.has(k)) far.set(k, []); far.get(k).push([x, z, Math.floor(dat[i * 3 + 2])]); } }
 const other = [], out = [], yards = [], tight = []; let curbside = 0, young = 0, stumps = 0;
+let ends = 0, jumps = 0; // the shade on the ground at the end of a block and at the beginning of the next
 for (const [X, Z] of [...HOMES, ...GARDENS, ...WILD]) {
   for (const [k, c] of await visit(X, Z)) {
+    const E = 256, page = W.green.cover(k); for (const [n, a, o, step] of [[W.key(c.i + 1, c.j), E - 1, 0, E], [W.key(c.i, c.j + 1), E * (E - 1), 0, 1]]) {
+      const next = page && c.i + 1 < W.man.nx && W.green.cover(n); if (next) for (let q = 0; q < E; q++) { ends++; if (Math.abs(page[(a + q * step) * 4 + 3] - next[(o + q * step) * 4 + 3]) > 25) jumps++; } // a metre of the way to the wall
+    }
     const lot = W.yards.lots.get(k), geo = lot?.geo, M = c.trees, trunks = []; for (let o = 0; o < M.length; o += 16) if (M[o + 5] > 0) trunks.push([c.x0 + M[o + 12], c.z0 + M[o + 14], o / 16]);
     const stoops = c.solids.prisms.filter((q, i, L) => q.style === 16 && !q.roof && q.rings[0].length === 8 && L[i + 1]?.steps).map( // a landing is followed by its steps, the floor of a porch is not
       (q) => { const R = q.rings[0], ax = (R[0] + R[2]) / 2, az = (R[1] + R[3]) / 2, bx = (R[4] + R[6]) / 2, bz = (R[5] + R[7]) / 2, l = Math.hypot(bx - ax, bz - az); return [bx, bz, (bx - ax) / l, (bz - az) / l, q.z1]; });
@@ -29,7 +33,7 @@ for (const [X, Z] of [...HOMES, ...GARDENS, ...WILD]) {
       const N = geo.pos.length / 3; weights.push([N, k]); for (let v = 0; v < N; v++) if (geo.col[v * 4 + 3] === K.BOARDS) boards++; things += geo.parts.length / 6;
       for (let v = 0; v < N; v++) {
         const code = geo.col[v * 4 + 3], x = geo.pos[v * 3], y = geo.pos[v * 3 + 1], z = geo.pos[v * 3 + 2]; if (code === K.SLAB || code === K.BRICK || code === K.GRAVEL) continue;
-        const cls = W.classAt(x, z), high = y - W.surface(x, z).y, lean = code >= K.PLANT ? 0.85 : 0.5; // branches may hang over the edge of a walk
+        const cls = W.classAt(x, z), high = y - W.top(x, z).y, lean = code >= K.PLANT ? 0.85 : 0.5; // branches may hang over the edge of a walk
         if (ROAD.has(cls) && high < 2.2 && ![[0.45, 0], [-0.45, 0], [0, 0.45], [0, -0.45]].some(([a, b]) => !ROAD.has(W.classAt(x + a, z + b)))) onRoad.push(`${at(x, z)} (${code})`);
         else if ((cls === C.SIDEWALK || cls === C.PATH) && high < 2 && !trunks.some((q) => Math.hypot(q[0] - x, q[1] - z) < 1.9) && ![[1, 0], [-1, 0], [0, 1], [0, -1], [0.8, 0.8], [-0.8, -0.8], [0.8, -0.8], [-0.8, 0.8]].some(([a, b]) => { const q = W.classAt(x + a * lean, z + b * lean); return SOFT.has(q) || q === C.BUILDING || q === C.PLAZA; })) onWalk.push(`${at(x, z)} (${code})`);
         // In front of a door, as far as the walk and one step beyond.
@@ -42,7 +46,7 @@ for (const [X, Z] of [...HOMES, ...GARDENS, ...WILD]) {
     const g = W.sprigs.lots.get(k)?.g;
     if (g) {
       const n = g.dat.length / 4; sprigs += n; plants.push([n, k]);
-      for (let q = 0; q < n; q += 7) { const x = g.pos[q * 3], z = g.pos[q * 3 + 2], cls = W.classAt(x, z), kind = g.dat[q * 4]; if (cls === C.STREET || cls === C.LAKE && kind !== S.REED || cls === C.BUILDING && kind !== S.POTTED && kind !== S.MOPS && kind !== S.ROSES) wrongPlace.push(`${kind} at ${at(x, z)}`); if (Math.abs(g.pos[q * 3 + 1] - W.surface(x, z).y) > 3 && kind !== S.POTTED) underFloor.push(at(x, z)); }
+      for (let q = 0; q < n; q += 7) { const x = g.pos[q * 3], z = g.pos[q * 3 + 2], cls = W.classAt(x, z), kind = g.dat[q * 4]; if (cls === C.STREET || cls === C.LAKE && kind !== S.REED || cls === C.BUILDING && kind !== S.POTTED && kind !== S.MOPS && kind !== S.ROSES) wrongPlace.push(`${kind} at ${at(x, z)}`); if (Math.abs(g.pos[q * 3 + 1] - W.top(x, z).y) > 3 && kind !== S.POTTED) underFloor.push(at(x, z)); }
     }
     // ------------------------------------------------------ room under the crowns --
     const lifts = W.grove.lifts(k), stand = W.grove.lots.get(k);
@@ -53,9 +57,10 @@ for (const [X, Z] of [...HOMES, ...GARDENS, ...WILD]) {
     });
     // ----------------------------------------------- near and far of one kind --
     const kinds = W.grove.kinds(k);
-    trunks.forEach(([x, z, i]) => { const near = []; for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) near.push(...(far.get(`${Math.floor(x / 2) + a},${Math.floor(z / 2) + b}`) ?? [])); near.sort((p, q) => Math.hypot(p[0] - x, p[1] - z) - Math.hypot(q[0] - x, q[1] - z)); trees++; const f = near[0]; if (!f || Math.hypot(f[0] - x, f[1] - z) > 1.6) { alone++; return; } if (f[2] !== kinds[i]) { mixed++; other.push(`${NAMES[kinds[i]]} is a ${NAMES[f[2]]} from afar at ${at(x, z)}`); } });
+    trunks.forEach(([, , i]) => { const x = c.x0 + c.homes[i * 4], z = c.z0 + c.homes[i * 4 + 1], near = []; /* where the map has it: many have stepped aside */ for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) near.push(...(far.get(`${Math.floor(x / 2) + a},${Math.floor(z / 2) + b}`) ?? [])); near.sort((p, q) => Math.hypot(p[0] - x, p[1] - z) - Math.hypot(q[0] - x, q[1] - z)); trees++; const f = near[0]; if (!f || Math.hypot(f[0] - x, f[1] - z) > 1.6) { alone++; return; } if (f[2] !== kinds[i]) { mixed++; other.push(`${NAMES[kinds[i]]} is a ${NAMES[f[2]]} from afar at ${at(x, z)}`); } });
   }
 }
+t.ok(ends > 5000 && jumps < ends * 0.01, `the shade along walls goes on from one block to the next, but for ${jumps} of ${ends} metres`);
 t.ok(onRoad.length < 12, `${things} pieces of yards and gardens stay off streets and alleys, but for ${onRoad.length} corners${list([...new Set(onRoad)])}`);
 t.ok(onWalk.length < 30, `and off the sidewalks, but for the fences round trees and ${onWalk.length} corners${list([...new Set(onWalk)])}`);
 t.ok(before.length < 6, `nothing stands before ${doors} front doors${list([...new Set(before)])}`);

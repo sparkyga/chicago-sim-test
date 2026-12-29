@@ -81,7 +81,7 @@ export function garden(k: Kit) {
 
   // Dark bands across the walk on the east side of the oval, drawn towards the figure like rays.
   const W = k.g.world, hard = (x: number, z: number) => { k.look(x, z); const c = W.classAt(x, z); return c === C.PLAZA || c === C.PATH || c === C.SIDEWALK || c === C.PAVED; }, g = k.at(1300, -2116, 0, k.y), E = g.draw, v = (x: number, z: number) => [x - 1300, k.ground(x, z) - k.y + 0.035, z + 2116];
-  for (let i = 0; i < 22; i++) { const a = -1.95 + (3.9 * i) / 21, c = Math.cos(a), s = Math.sin(a), n = 0.19; for (let q = 9; q < 27; q += 1) { const x = 1310 + c * (q + 0.5), z = -2116 + s * (q + 0.5); if (!hard(x, z)) continue; const at = (r: number, m: number) => v(1310 + c * r - s * n * m, -2116 + s * r + c * n * m); E.quad(at(q, 1), at(q + 1, 1), at(q + 1, -1), at(q, -1), 0x8a867d, CUT); } }
+  for (let i = 0; i < 22; i++) { const a = -1.95 + (3.9 * i) / 21, c = Math.cos(a), s = Math.sin(a), n = 0.19; const X = (r: number, m: number): [number, number] => [1310 + c * r - s * n * m, -2116 + s * r + c * n * m]; for (let q = 9; q < 27; q += 0.5) if ([1, -1].every((m) => hard(...X(q, m)) && hard(...X(q + 0.5, m)))) E.quad(v(...X(q, 1)), v(...X(q + 0.5, 1)), v(...X(q + 0.5, -1)), v(...X(q, -1)), 0x8a867d, CUT); }
 
   // West end: gravel with stones and young ginkgos between two beds, and three benches along the oval.
   const grove: XZ[] = [[1263.6, -2111], [1265.4, -2116], [1269.2, -2119.4], [1272.4, -2114.6], [1272.8, -2109], [1270.4, -2104.6], [1264.6, -2104.6]], tip: XZ[] = [[1262.4, -2103.8], [1263.2, -2109], [1266.6, -2103.4], [1264.6, -2102]], edge: XZ[] = [[1270.2, -2120], [1274.6, -2122.2], [1277, -2114], [1277.6, -2107], [1273, -2103.8], [1271.6, -2104.6], [1273.6, -2109], [1273.2, -2115]];

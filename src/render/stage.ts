@@ -3,11 +3,14 @@ import { SunLight } from 'three/addons/lights/SunLight.js';
 import { handheld, type Settings } from '../core/settings';
 import { Atmosphere, CLEAR, type Conditions } from './atmosphere';
 
+/** Hands, handlebars and pages are this close to the eyes. */
+const NEAR = 0.12;
+
 /** Renderer, camera, sun and sky. */
 export class Stage {
   readonly renderer: THREE.WebGLRenderer;
   readonly scene = new THREE.Scene();
-  readonly camera = new THREE.PerspectiveCamera(72, 1, 0.12, 20000);
+  readonly camera = new THREE.PerspectiveCamera(72, 1, NEAR, 20000);
   readonly sun = new SunLight(0xffffff, 2.7);
   readonly air = new Atmosphere(this.sun);
   conditions: Conditions = { ...CLEAR, time: new Date('2026-06-21T15:40:00-05:00') };
@@ -45,6 +48,12 @@ export class Stage {
     this.sun.shadow.camera.near = 1;
     this.sun.shadow.normalBias = 0.12;
     this.sun.shadow.bias = -0.0002;
+    // Where the near shadows end depends on where the picture begins (`clip`). For them it always begins at the same place, or all of them would jump by a hair whenever that changes.
+    const S = this.sun.shadow, fit = S.updateMatrices.bind(S) as (l: THREE.Light, c: THREE.Camera) => void, same = new THREE.PerspectiveCamera();
+    (S as unknown as { updateMatrices: typeof fit }).updateMatrices = (l, c) => {
+      if (c !== this.camera || this.camera.near <= NEAR) { fit(l, c); return; }
+      const { fov, aspect, far, view, zoom } = this.camera; Object.assign(same, { fov, aspect, far, view, zoom, near: NEAR }); same.updateProjectionMatrix(); same.matrixWorld.copy(c.matrixWorld); same.matrixWorldInverse.copy(c.matrixWorldInverse); fit(l, same);
+    };
     this.scene.add(this.sun, this.air.hemi, this.air.sky, this.air.clouds.mesh, this.air.drops);
     addEventListener('resize', () => this.resize());
     this.apply();
@@ -75,6 +84,9 @@ export class Stage {
     c.clearViewOffset();
     c.updateProjectionMatrix();
   }
+
+  /** Where the picture begins, in metres before the eye. Depth is as fine as this is large: what lies 2 cm apart flickers from 200 m on with 0.12, and from 320 m on with 0.3. */
+  clip(near = NEAR) { const c = this.camera; if (c.near !== near) { c.near = near; c.updateProjectionMatrix(); } }
 
   /** `height` is the eye's height above the ground: shadows reach further from up high. */
   render(dt = 0, height = 2) {

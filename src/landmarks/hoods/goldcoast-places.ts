@@ -81,7 +81,7 @@ const HEADS: [number, number, number, number, number, number, number][] = [
 export const heads = HEADS.map(([x, z, yaw, roof, top, w, d]) => (k: Kit) => {
   {
     const fx = -Math.sin(yaw), fz = -Math.cos(yaw), X = x + fx * 0.06, Z = z + fz * 0.06, p = k.wall(X + (fz * w) / 2, Z - (fx * w) / 2, X - (fz * w) / 2, Z + (fx * w) / 2, roof), S = p.draw, h = top - roof, q: [number, number][] = [[0, w / 2], [0, -w / 2], [-d, -w / 2], [-d, w / 2]];
-    S.box(-d / 2, h / 2 - 0.3, 0, d, h + 0.6, w, 0x7d5a4a, M.BRICK, 'b'); S.box(-d / 2, h - 0.05, 0, d + 0.1, 0.1, w + 0.1, 0xb8b0a0, M.CONCRETE);
+    S.box(-d / 2, h / 2 - 0.3, 0, d, h + 0.6, w, 0x7d5a4a, M.BRICK, 'b'); S.box(-d / 2, h - 0.03, 0, d + 0.1, 0.1, w + 0.1, 0xb8b0a0, M.CONCRETE);
     p.block(q, -0.3, h); const v = q.map(([a, b]) => p.world(a, h, b)); p.floors.quad(v[0], v[1], v[2], v[3], 0.2, 6);
   }
 });
@@ -91,7 +91,7 @@ export function slit(k: Kit) {
   const v = [[0, 1.45], [0, -1.45], [-1.24, -1.45], [-1.24, 1.45]].map(([a, b]) => p.world(a, 9.25, b)); p.floors.quad(v[0], v[1], v[2], v[3], 0.2, 6);
 }
 /** Light wells and slits between houses that nobody came out of: closed at the height of the roof beside them, a pane of skylight in the larger ones. x0, x1, z0, z1, from, to. */
-const WELLS = [[1792.4, 1800.8, 1650.5, 1655.9, 5.6, 20.4], [1933.9, 1938.8, 2106.4, 2110.6, 8.6, 26.3], [1974.8, 1978.7, 2073.3, 2080.7, 4.6, 16.5], [2047.5, 2050.1, 2007.8, 2010.7, 11.6, 17.7], [1998.9, 1999.9, 2074.6, 2081.4, 4.6, 17.8]];
+const WELLS = [[1792.3, 1800.8, 1650.1, 1655.9, 5.6, 20.4], [1800.7, 1807.7, 1650.3, 1651, 5.6, 16.12], [1800.6, 1801.2, 1650.9, 1655.9, 5.6, 16.12], [1933.9, 1938.8, 2106.4, 2110.6, 8.6, 26.3], [1974.8, 1978.7, 2073.3, 2080.7, 4.6, 16.5], [2047.5, 2050.1, 2007.8, 2010.7, 11.6, 17.7], [1998.9, 1999.9, 2074.6, 2081.4, 4.6, 17.8]];
 export const wells = WELLS.map(([x0, x1, z0, z1, y0, y1]) => (k: Kit) => {
   const p = k.at((x0 + x1) / 2, (z0 + z1) / 2, 0, 0), a = (x1 - x0) / 2, b = (z1 - z0) / 2, r: [number, number][] = [[a, b], [a, -b], [-a, -b], [-a, b]]; p.draw.quad([a, y1, b], [a, y1, -b], [-a, y1, -b], [-a, y1, b], 0x8f8c85, M.CONCRETE, true); p.block(r, y0, y1);
   const v = r.map(([x, z]) => p.world(x, y1, z)); p.floors.quad(v[0], v[1], v[2], v[3], 0.2, 6); if (a > 2) p.draw.box(0, y1 + 0.2, 0, a, 0.4, b, 0x55636a, M.GLASS, 'b');

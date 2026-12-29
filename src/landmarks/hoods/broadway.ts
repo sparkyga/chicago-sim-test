@@ -4,6 +4,7 @@ import { clear, clearWall, group, quarter } from '../exteriors/kit';
 import { chesterfield } from './broadway-homes';
 import { apfel, armour, bennett, mayer, meeker, quigley, starck } from './broadway-meekerville';
 import { h538, h546, h552, h560, h567, h568, h574, h577, h585, hill } from './broadway-houses';
+import { barryTables, flatsEast } from './lincolnnorth-flats';
 import { belair, delano, delanotower, everbrook, grocery, pinegables, pinegrovecorner, sheridansurf } from './broadway-more';
 import { century, cityday, evergreen, lakeshore, majestic, market, names, pinegrove, point, surfgates, surfshore, versey, willows } from './broadway-places';
 import { barry, briar, doorways, martin, oakdale, roscoe, surf610, wellington649 } from './broadway-streets';
@@ -16,6 +17,7 @@ import { green3241, parsonage, round3201, shops3218, shops3301, wave3212 } from 
 import { castle430, gable638, glassrow, loggia425 } from './broadway-ends';
 import { cottages, gables549, longstore, oakdalepair, piers622, surfcorner, surfrow, whiterow } from './broadway-fronts';
 import { anshe, peter, temple, wellington } from './broadway-worship';
+import { broadwayRest } from './broadway-rest';
 
 /** Lakeview East: Broadway, Sheridan Road and the towers on the lake: what is added by hand to schools, churches, parks and houses, see world/book/broadway.ts for the walls themselves. */
 export function broadway(g: Game) {
@@ -71,4 +73,8 @@ export function broadway(g: Game) {
   for (const [ax, az, bx, bz] of [[757.9, -1985.6, 769, -1985.9], [795.6, -1714.7, 788.2, -1714.4], [826.5, -1608, 863.2, -1608.9]]) clearWall(g, ax, az, bx, bz, 5, { trees: false, furniture: false, plants: false });
   group(g, 'bw:barry430', 763, -1982, 'chunk', castle430); group(g, 'bw:oakdale638', 348, -1739, 'chunk', gable638); group(g, 'bw:oakdale425', 792, -1717, 'chunk', loggia425); group(g, 'bw:surf402', 845, -1605, 'chunk', glassrow);
   group(g, 'evergreenpark', 358, -2196, 200, evergreen); group(g, 'bwschools', 660, -1465, 220, names);
+  // The map has a shed on the sidewalk of Barry Avenue, where tables stand behind a rail in the picture from the air of 2025.
+  clear(g, 451.4, -1994.2, 3.6, { trees: false, buildings: true, doors: true }); group(g, 'bw:barrytables', 451, -1995, 120, barryTables);
+  flatsEast(g);
+  broadwayRest(g);
 }

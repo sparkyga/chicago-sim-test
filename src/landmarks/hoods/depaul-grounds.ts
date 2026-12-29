@@ -60,8 +60,8 @@ export function jonquil(k: Kit) {
   for (const [x, z] of [[-405, -957.5], [-412.6, -960.5], [-413.5, -969]]) { const t = k.at(x, z), T = t.draw, h = t.under(0, 0); T.cyl(0, 0, h, h + 0.72, 0.2, 0.14, 8, 0xb9b2a2, CUT); T.box(0, h + 0.76, 0, 0.95, 0.09, 0.95, 0xc9c2b2, CUT); t.board(0.6, 0.6, (c, w) => { for (let i = 0; i < 64; i++) box(c, ((i % 8) * w) / 8, (Math.floor(i / 8) * w) / 8, w / 8 + 1, w / 8 + 1, (i + Math.floor(i / 8)) % 2 ? '#3a3833' : '#e6e0d0'); }, 0, h + 0.815, 0, { lean: Math.PI / 2, key: 'chess', px: 64 }); t.post(0, 0, 0.45, h, h + 0.8); for (let i = 0; i < 4; i++) { const a = (i * Math.PI) / 2; T.cyl(Math.cos(a) * 0.95, Math.sin(a) * 0.95, h, h + 0.44, 0.19, 0.21, 8, 0xb9b2a2, CUT); } }
 }
 
-/** The fence of Trebes Park on Webster and Racine, with ways in at both ends and in the middle. */
-export function trebesFence(k: Kit) { k.cast = 0; P.ironFence(k, [[-622, -198.4], [-684.6, -197.6], [-685.6, -262]], { h: 1.2, gap: 3, gates: [[-641, -198.1], [-684.6, -197.7], [-685.2, -240]] }); }
+/** The fence of Trebes Park on Webster and Racine, inside the sidewalks, with ways in at both ends and in the middle. The dugout stands in its line. */
+export function trebesFence(k: Kit) { k.cast = 0; P.ironFence(k, [[-683, -241.6], [-682.6, -200.4], [-680.4, -198.1], [-622, -198.9]], { h: 1.2, gap: 3, gates: [[-641, -198.6], [-681.5, -199.2], [-682.9, -238]] }); P.ironFence(k, [[-683.1, -251.8], [-683.2, -262]], { h: 1.2, gap: 3, gates: false }); }
 export function trebesPlay(k: Kit) { P.playground(k.at(-662.5, -276, 0), { size: 2, seed: 3, ground: false }); }
 
 /** Wiggly Field: asphalt and concrete for dogs, old elms in low boxes of timber, tables, water at the height of a dog. */
@@ -79,5 +79,5 @@ export function groundwork(g: Game) {
   repave(g, [[-328.6, -213], [-328.6, -203], [-318.8, -203], [-318.8, -213]], { [C.LAWN]: C.PAVED, [C.GRASS]: C.PAVED });
   repave(g, Array.from({ length: 24 }, (_, i): XZ => [-531.2 + Math.cos(i * 0.2618) * 7.2, -508 + Math.sin(i * 0.2618) * 7.2]), { [C.LAWN]: C.PLAZA, [C.GRASS]: C.PLAZA, [C.PATH]: C.PLAZA }); clear(g, -531.2, -508, 9.5); clear(g, -532.75, -572.5, 5, { buildings: true, doors: true });
   repave(g, DOG, { [C.LAWN]: C.PAVED, [C.GRASS]: C.PAVED }); clear(g, -285.7, -1229, 4, { trees: false, furniture: false, buildings: true, doors: true });
-  clear(g, -326, -984, 8, { cars: false }); clear(g, -407, -935.5, 4);
+  clear(g, -326, -984, 8, { cars: false }); clear(g, -407, -935.5, 4); clear(g, 24.3, -392.2, 1.4, { furniture: false, cars: false }); // a tree in a gate on Belden
 }

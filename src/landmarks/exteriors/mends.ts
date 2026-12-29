@@ -1,6 +1,7 @@
 import { M } from '../../game/art';
 import type { Game } from '../../game/game';
 import { C } from '../../world/classes';
+import { repave } from '../ground';
 import { paving } from './crossings';
 import { group, type Kit } from './kit';
 import type { XZ } from './roofs';
@@ -61,7 +62,32 @@ const MOUND = { a: [-867.5, 2256], b: [-855.5, 2292], half: 5, y: -0.12 };
 /** A heap in the survey, as high as a table and right across the north sidewalk of Willow Street: from z to z how high the lawn beside it is. */
 const HEAP = { x: -2400, half: 6, z: [676, 678, 680, 682, 684, 686], y: [7.4, 7.2, 6.85, 6.15, 5.74, 5.6] };
 
+/** Where a house stands in the line of the walk, as surveyed, the paving goes on beside it, over the strip of lawn at the curb: from, to, the way to the curb, metres. The map does this by itself almost everywhere. */
+const AROUND: [XZ, XZ, XZ, number][] = [
+  [[-383.5, -260], [-383.5, -246], [-1, 0], 3.2], // Kenmore
+  [[748.9, 832], [749.9, 863], [-1, 0], 2.3], // beside St. Michael
+];
+
+/** What the map or a rule has put where it cannot stand: the middle, half the width and half the depth of the place, and what goes. */
+const AWAY: [number, number, number, number, 'trees' | 'cars' | 'fences'][] = [
+  [1263, 1007.6, 2.5, 2.5, 'cars'], // a parked car in the leg of the Old Town arch on Wells
+  [1542, 1100, 8.5, 27.5, 'fences'], // chain link of the old lot, now right before the shop windows on Clark
+  [1837, 2125.4, 8.5, 2.2, 'fences'], // iron before the shop windows on Rush and Oak
+  [523.6, 2176, 1.8, 1.8, 'fences'], // across the door of 1001 N Crosby
+  [1030.5, 729.5, 0.8, 0.8, 'trees'], // a trunk in the fence of the school yard on North Park
+  [141.5, 1448.5, 0.8, 0.8, 'trees'], // one against the wall of a shop on Halsted
+];
+/** Pieces of lawn that ought to be paving. */
+const PAVE: XZ[][] = [
+  [[168.2, 1781.5], [170, 1781.5], [170, 1789.5], [168.2, 1789.5]], // around the bus shelter on Halsted, which takes the whole walk
+  [[1414.6, 1097.5], [1421.5, 1097.5], [1421.5, 1104.2], [1414.6, 1104.2]], // a strip of grass between two slabs on LaSalle
+  [[1785, 1963.5], [1788, 1963.5], [1788, 1970], [1785, 1970]], [[1868, 1682.4], [1900, 1682.4], [1900, 1684.3], [1868, 1684.3]], // slivers of lawn at the corner of Rush and along Goethe
+];
+
 export function mends(g: Game) {
+  for (const [x, z, a, b, what] of AWAY) g.world.clearing([[x - a, z - b], [x + a, z - b], [x + a, z + b], [x - a, z + b]], { trees: false, furniture: false, cars: false, [what]: true });
+  for (const r of PAVE) repave(g, r, { [C.LAWN]: C.SIDEWALK, [C.GRASS]: C.SIDEWALK });
+  for (const [a, b, n, w] of AROUND) repave(g, [a, b, [b[0] + n[0] * w, b[1] + n[1] * w], [a[0] + n[0] * w, a[1] + n[1] * w]], { [C.LAWN]: C.SIDEWALK, [C.GRASS]: C.SIDEWALK });
   const W = g.world;
   for (const { at, ring, under, top } of HANGING) { W.hang(at[0], at[1], under, top); W.clearing(ring, { trees: false, furniture: false, cars: false, doors: true }); }
   group(g, 'walkway', -3012.6, 1888, 'chunk', legs);

@@ -4,6 +4,7 @@ import { path } from '../exteriors/arches';
 import { label, type Kit, type Place } from '../exteriors/kit';
 import { pitched, stage, walls, type XZ } from '../exteriors/roofs';
 import { ironFence } from './parts';
+import { C } from '../../world/classes';
 
 /** Houses on a lot of 25 feet, drawn whole after photographs: a body, its roof, and what stands before it. In the frame of a house +x points to the street, z runs to the
  *  reader's left, and y is 0 on the ground before the front wall. Everything flat that can be flat: a window is 16 triangles, a house with porch, stoop and fence 500 to 900. */
@@ -43,6 +44,8 @@ export function rail(p: Place, a: number[], b: number[], h = 0.95, c = WHITE, o:
 }
 
 export interface Roof { /** Edge of the roof and its ridge. */ y: number; top: number; color?: number; over?: number; trim?: number; /** Gable of its own colour or shingles. */ gable?: number; code?: number }
+/** Where no back stair may end. */
+const LANE = new Set<number>([C.ALLEY, C.SERVICE, C.STREET, C.PARKING]);
 export class House {
   readonly p: Place; readonly S: Shape;
   /** `x`, `z`: middle of the front wall in the world; `w` wide, `d` deep; `edge` metres from the wall to the line of the sidewalk. `turn` 0 looks east, a quarter turn north. */
@@ -71,7 +74,7 @@ export class House {
   /** Flat roof behind a parapet with a coping. */
   flat(y: number, o: { roof?: number; cope?: number; low?: number; t?: number; x?: number; d?: number; w?: number; z?: number; out?: number } = {}) {
     const { roof = 0xb9b7b0, cope = 0xcfc8b8, low = 0.35, t = 0.14, x = 0, d = this.d, w = this.w, z = 0, out = 0.06 } = o, S = this.S, a = z + w / 2, b = z - w / 2;
-    S.quad([x - d, y - low, a], [x, y - low, a], [x, y - low, b], [x - d, y - low, b], roof, CUT); for (const [cx, cz, sx, sz] of [[x - 0.1, z, 0.2 + out * 2, w + out * 2], [x - d + 0.1, z, 0.2 + out * 2, w + out * 2], [x - d / 2, a - 0.1, d, 0.2 + out * 2], [x - d / 2, b + 0.1, d, 0.2 + out * 2]]) { S.box(cx, y + t / 2, cz, sx, t, sz, cope, CUT); if (low > 0.1) S.box(cx, y - low / 2, cz, sx - out * 2, low, sz - out * 2, cope, CUT, 'tb'); }
+    S.quad([x - d, y - low, a], [x, y - low, a], [x, y - low, b], [x - d, y - low, b], roof, CUT); for (const [cx, cz, sx, sz] of [[x - 0.1, z, 0.2 + out * 2, w + out * 2], [x - d + 0.1, z, 0.2 + out * 2, w + out * 2], [x - d / 2, a - 0.1, d, 0.2 + out * 2], [x - d / 2, b + 0.1, d, 0.2 + out * 2]]) { S.box(cx, y + t / 2, cz, sx, t, sz, cope, CUT); if (low > 0.1) S.box(cx, y - low / 2, cz, sx - out * 2 - 0.04, low, sz - out * 2 - 0.04, cope, CUT, 'tb'); } // its inside; outside it is the wall, two centimetres before it
     return this;
   }
   /** Draw on the side toward the reader's right or left, or on the back. `at` metres from the front corner, or from the reader's left end of the back, become the z of that wall. */
@@ -84,7 +87,15 @@ export class House {
   /** The back: a door on the stoop, two windows on every floor, a small wooden stair. */
   rear(ys: number[], o: Win & { deck?: number; wood?: number } = {}) {
     const { deck = 1.6, wood = 0x8d7a63 } = o, y = ys[0], p = this.p, X = -this.d, w = this.w; this.on('b', (S, z) => { door(S, y, z(1.4), 0.9, 0x5b5148, { g: 'half' }); for (const [i, v] of ys.entries()) { win(S, v + 0.8, z(w - 1.7), 1.3, 1.3, { n: 2, ...o }); if (i) win(S, v + 0.8, z(1.5), 0.85, 1.35, o); } });
-    if (y > 0.3) { const z0 = -w / 2 + 0.2, z1 = z0 + 2.4; p.floor(X - deck, z0, X, z1, y, wood, M.PLANKS); for (const z of [z0 + 0.1, z1 - 0.1]) this.S.box(X - deck + 0.1, y / 2 - 0.3, z, 0.14, y + 0.5, 0.14, wood, 0, 'tb'); p.stairs(X - deck, y, z0 + 0.55, X - deck - y * 1.5, p.under(X - deck - y * 1.5, z0 + 0.55), z0 + 0.55, 0.95, wood); rail(p, [X, y, z1 - 0.05], [X - deck, y, z1 - 0.05], 0.95, wood); rail(p, [X - deck, y, z1 - 0.05], [X - deck, y, z0 + 1.1], 0.95, wood); rail(p, [X, y, z0 + 0.05], [X - deck, y, z0 + 0.05], 0.95, wood); }
+    if (y > 0.3) { const z0 = -w / 2 + 0.2, z1 = z0 + 2.4, run = y * 1.5, lane = (x: number, z: number) => { const [a, , b] = p.world(x, 0, z); this.k.look(a, b); return LANE.has(this.k.g.world.classAt(a, b)); };
+      // Where the steps would end in the alley they go down along the wall, behind the house.
+      if (deck > 1 && z1 + run < w / 2 + 0.6 && [0.4, 0.7, 1].some((t) => lane(X - deck - run * t, z0 + 0.55)) && !lane(X - deck + 0.5, z1 + run)) {
+        p.stairs(X - deck + 0.52, y, z1, X - deck + 0.52, p.under(X - deck + 0.52, z1 + run), z1 + run, 0.95, wood);
+        p.floor(X - deck, z0, X, z1, y, wood, M.PLANKS); for (const z of [z0 + 0.1, z1 - 0.1]) this.S.box(X - deck + 0.1, y / 2 - 0.3, z, 0.14, y + 0.5, 0.14, wood, 0, 'tb'); rail(p, [X - deck, y, z1 - 0.05], [X - deck, y, z0 + 0.05], 0.95, wood); rail(p, [X, y, z0 + 0.05], [X - deck, y, z0 + 0.05], 0.95, wood);
+        return this;
+      }
+      p.stairs(X - deck, y, z0 + 0.55, X - deck - y * 1.5, p.under(X - deck - y * 1.5, z0 + 0.55), z0 + 0.55, 0.95, wood); if (deck < 0.3) return this; // only steps, no landing with its railing in the wall
+      p.floor(X - deck, z0, X, z1, y, wood, M.PLANKS); for (const z of [z0 + 0.1, z1 - 0.1]) this.S.box(X - deck + 0.1, y / 2 - 0.3, z, 0.14, y + 0.5, 0.14, wood, 0, 'tb'); rail(p, [X, y, z1 - 0.05], [X - deck, y, z1 - 0.05], 0.95, wood); rail(p, [X - deck, y, z1 - 0.05], [X - deck, y, z0 + 1.1], 0.95, wood); rail(p, [X, y, z0 + 0.05], [X - deck, y, z0 + 0.05], 0.95, wood); }
     return this;
   }
   /** Bay from `z` (its middle), `w` wide at the wall, `d` deep, with slanted sides `s` wide; `f` draws on each of its faces, from the reader's left: 0, 1, 2. */
@@ -108,7 +119,7 @@ export class House {
   /** Stair from (x, y) down to the ground toward the street, `run` metres long. Returns where it ends. */
   steps(x: number, z: number, w: number, y: number, color: number, o: { run?: number; rail?: number; rh?: number; side?: number; code?: number; rails?: 'both' | 'l' | 'r' | ''; t?: number } = {}) {
     const { run = y * 1.62, rail: rc = WHITE, rh = 0.9, side, code = 0, rails = 'both', t } = o, p = this.p, S = this.S, e = x + run, g = p.under(e, z); p.stairs(x, y, z, e, g, z, w, color, code);
-    if (side !== undefined) for (const s of [1, -1]) S.quad([x, -0.4, z + (s * w) / 2], [x, y - 0.02, z + (s * w) / 2], [e, g, z + (s * w) / 2], [e, g - 0.2, z + (s * w) / 2], side, code, true);
+    if (side !== undefined) for (const s of [1, -1]) { const q = z + s * (w / 2 + 0.015); /* a little before the ends of the steps */ S.quad([x, -0.4, q], [x, y - 0.02, q], [e, g, q], [e, g - 0.2, q], side, code, true); }
     for (const s of [1, -1]) if (rails === 'both' || (rails === 'l') === (s > 0 && rails !== '')) if (rails) rail(p, [x, y, z + s * (w / 2 - 0.04)], [e - 0.1, g + 0.05, z + s * (w / 2 - 0.04)], rh, rc, { t }); return e;
   }
   /** Pitched roof over a porch, its gable to the street. */

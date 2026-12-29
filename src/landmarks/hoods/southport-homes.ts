@@ -15,7 +15,7 @@ export interface Home {
   /** Side of the front door, seen from the street, its color, and two of them side by side. */ door: 'l' | 'r' | 'm'; leaf?: number; twin?: boolean;
   bay?: 'slant' | 'square'; /** The bay ends under the second floor. */ low?: boolean; tint?: number; /** Without a bay: windows side by side in one frame. */ wide?: number;
   front?: 'stack' | 'posts' | 'veranda' | 'hood'; post?: number; step?: number; bars?: number; /** A small gable over the porch. */ gabled?: boolean;
-  shop?: [text: string, body: number, cloth: number]; fence?: 'iron' | 'pickets' | ''; green?: number; /** A neighbor stands within half a metre. Something stands close behind. */ tight?: boolean; shut?: boolean; /** Sides that look into a gap between two walls: no windows there. */ blind?: 'l' | 'r' | 'lr'; /** From the front wall to where the fence between two gardens begins. */ side?: number; /** Another house stands a step behind it: nothing on the back, and the crack between them is closed. */ heel?: boolean;
+  shop?: [text: string, body: number, cloth: number]; fence?: 'iron' | 'pickets' | ''; green?: number; /** A neighbor stands within half a metre. Something stands close behind. */ tight?: boolean; shut?: boolean; /** Sides that look into a gap between two walls: no windows there. */ corner?: boolean; blind?: 'l' | 'r' | 'lr'; /** From the front wall to where the fence between two gardens begins. */ side?: number; /** Another house stands a step behind it: nothing on the back, and the crack between them is closed. */ heel?: boolean;
 }
 const TURN = { e: 0, n: Q, w: Math.PI, s: -Q }, TIP = 0.0185, STONE = 0xcdc2a8;
 /** Stone over and under a window in a wall of brick. */
@@ -27,6 +27,8 @@ export function plot(o: Home) {
   const w = W - L * TIP - 0.04, r = w / 2, hand = o.door === 'r' ? -1 : 1, zd = o.door === 'm' ? 0 : hand * (r - (o.twin ? 1.35 : 1.15)), pw = o.twin ? 2.7 : 2.2, a = Math.min(r - 0.02, zd + pw / 2), b = Math.max(-r + 0.02, zd - pw / 2), sw = o.twin ? 1.7 : 1.35;
   return { x, z, w, d: L - W * TIP - back, edge: o.edge + back, deep, /** Middle of the door, edges of the porch, width and middle of the stairs. */ zd, a, b, sw, zs: Math.max(b + sw / 2, Math.min(a - sw / 2, zd)) };
 }
+/** Houses whose side stands on a second street, and which side that is, by number and west edge. */
+const STREET: Record<string, 'l' | 'r'> = { '3257,-1133': 'l', '3301,-1139': 'r', '1300,-971': 'r', '1757,-1947': 'r', '1900,-2177': 'r', '1901,-2176': 'l', '1757,-1945': 'r', '1901,-2174': 'l', '1800,-2003': 'r', '1846,-2146': 'l', '1847,-2144': 'r', '3301,-2443': 'r', '3301,-2545': 'r', '3456,-2596': 'r', '3300,-2688': 'l', '3456,-2797': 'r', '3500,-1297': 'l', '3501,-1244': 'r' };
 export function home(k: Kit, o: Home) {
   const { x, z, w, d, edge, deep, zd, a, b, sw, zs } = plot(o), h = new House(k, x, z, w, d, edge, TURN[o.face]), S = h.S, p = h.p, r = w / 2, masonry = !!o.of, code = o.of === 'brick' ? BR : o.of === 'stone' ? M.STONE : H, trim = o.trim ?? (masonry ? STONE : WHITE), sash = o.sash ?? 0xe3e1d8;
   const s = o.door === 'r' ? -1 : 1, E = o.flat === undefined ? o.eave : o.top - 0.45, base = o.base, first = o.shop ? 3.7 : base, tall = (E - first) / Math.max(1, o.floors - (o.shop ? 1 : 0)), ys = Array.from({ length: o.floors }, (_, i) => (o.shop ? (i ? first + (i - 1) * tall : 0) : base + i * tall)), up = o.shop ? ys.slice(1) : ys, wh = Math.min(1.75, tall - 1.05), sill = 0.72;
@@ -61,7 +63,11 @@ export function home(k: Kit, o: Home) {
       if (!cap) { D.box(0.12, o.top - 0.35, 0, 0.26, 0.42, l + 0.2, o.flat!, 0, 'k'); D.box(0.2, o.top - 0.08, 0, 0.46, 0.14, l + 0.36, o.flat!, 0); } else if (!masonry) for (const e of [1, -1]) D.box(0.02, (base + y1) / 2 - 0.1, (e * l) / 2, 0.08, y1 - base - 0.3, 0.1, trim, 0, 'tb');
     }, cap ? { roof: o.roof ?? 0x6c6f73, rise: 0.4, edge: trim } : { edge: o.flat! });
   }
-  const flanks = (at: [number, number][]) => (o.blind === 'lr' ? h : h.sides(at, o.blind ? { ...V, only: o.blind === 'l' ? 'r' : 'l' } : V));
+  // The side on a second street is a front too: a window every three metres on every floor, stone over them in brick, a foot, a board or a band under the eave.
+  const second = STREET[`${o.n},${Math.floor(o.box[0])}`], blind = second ? (o.blind === 'lr' || o.blind && o.blind !== second ? 'lr' : second) : o.blind;
+  if (second) h.on(second, (D, at) => { const m = Math.max(3, Math.round((d - 1.6) / 3.1)), u = (d - 1.6) / m, z0 = Math.min(at(0), at(d)), z1 = Math.max(at(0), at(d)); sheet(D, 0.03, -0.5, Math.max(0.35, (o.shop ? 0.5 : base) - 0.12), z0, z1, o.foot ?? (masonry ? 0xa79f90 : 0x9a958a), CUT); D.box(0.06, E - 0.2, (z0 + z1) / 2, 0.14, 0.3, d, masonry ? STONE : trim, masonry ? CUT : 0, 'k');
+    ys.forEach((y, i) => { for (let j = 0; j < m; j++) { const z = at(0.8 + u * (j + 0.5)), wide = (j + i) % 4 === 1 && u > 2.6 ? 1.5 : 0.95, y0 = y + 0.75, hh = Math.min(1.65, tall - 1.15); if (y0 + hh > E - 0.4) continue; win(D, y0, z, wide, hh, { ...V, t: 0.1, sill: !masonry, n: wide > 1 ? 2 : 1 }); if (masonry) lintel(D, y0, z, wide, hh, STONE); } }); });
+  const flanks = (at: [number, number][]) => (blind === 'lr' ? h : h.sides(at, blind ? { ...V, only: blind === 'l' ? 'r' : 'l' } : V));
   if (o.shop) { flanks([[4, ys[1] + 0.8], [9, ys[1] + 0.8], [9, 1.2]]); if (!o.heel) h.rear(ys.map((y) => y + 0.1), { ...V, deck: 0 }); return; }
   // Porch, stairs and what one walks past.
   const pw = a - b, step = o.step ?? (masonry ? 0xb5afa2 : 0x8d9297), bars = o.bars ?? (masonry ? BLACK : trim), wood = step !== 0xb5afa2;
@@ -72,7 +78,7 @@ export function home(k: Kit, o: Home) {
     const t = ys[last] + Math.min(o.front === 'stack' && last ? 2.35 : 2.45, tall - 0.5) + 0.22; if (o.gabled ?? !last) h.hood((a + b) / 2, a - b, deep + 0.05, t, 0.7, { roof: o.roof ?? 0x6c6f73, trim: post }); else h.shed(b, a, deep + 0.05, t, 0.4, { roof: o.roof ?? 0x6c6f73, trim: post });
   } else { p.floor(0, b + 0.2, deep, a - 0.2, base, step, wood ? M.PLANKS : CUT, wood ? 0.16 : base + 0.5); if (wood && base > 0.6) for (const u of [a - 0.28, b + 0.28]) S.box(deep - 0.08, base / 2 - 0.2, u, 0.12, base + 0.3, 0.12, post, 0, 'tb'); if (base > 0.5) for (const u of [a - 0.24, b + 0.24]) rail(p, [0.02, base, u], [deep, base, u], 0.92, bars); if (o.front === 'hood') h.hood(zd, pw - 0.1, 1.15, base + 2.6, 0.65, { roof: o.roof ?? 0x6c6f73, trim: post, brackets: true }); }
   const end = h.steps(deep, zs, sw, base, step, { rail: bars, side: wood ? undefined : step, code: wood ? 0 : CUT, run: Math.max(base * 1.05, Math.min(base * 1.62, edge - deep - 0.25)) });
-  h.number(o.n, 0.06, base + 1.75, zd - s * (o.twin ? 1.15 : 0.68), 0.32); flanks(ys.flatMap((y) => [[3.6, y + 0.8], [9.2, y + 0.8]] as [number, number][])); if (!o.heel) h.rear(ys, { ...V, deck: d > 9 && !o.shut ? 1.4 : 0 });
+  h.number(o.n, 0.06, base + 1.75, zd - s * (o.twin ? 1.15 : 0.68), 0.32); flanks(ys.flatMap((y) => [3.6, 9.2, ...(o.corner ? Array.from({ length: Math.max(0, Math.floor((d - 10.5) / 4.6)) }, (_, i) => 13.8 + i * 4.6) : [])].map((x): [number, number] => [x, y + 0.8]))); if (!o.heel) h.rear(ys, { ...V, deck: d > 9 && !o.shut ? 1.4 : 0 });
   if (edge - end > 0.4) h.walk(zs, 1.2, end, edge + 0.1);
   if (edge > 2) { const G = o.green ?? 0x55753f, n = Math.max(2, Math.round((r - s * zs) * 0.7)); h.row(Math.min(edge - 0.9, (o.bay ? 0.95 : 0.3) + 0.55), -s * (r - 0.5), -s * -(s * zs - 1.4), n, 0.4, G, 0.75); if (edge > 3.6) h.row(edge - 0.75, -s * (r - 0.4), -s * -(s * zs - 1.2), n + 1, 0.32, 0x6a7f3c, 0.5); }
   const gap = Math.max(1.2, sw - 0.1); if (o.fence === 'pickets') h.pickets(zs, { l: r + 0.35, r: r + 0.35, gap, color: 0xf0eee6 }); else if (o.fence !== '' && edge > 1.2) h.iron(zs, { h: 1.25, l: r + (o.tight ? 0.05 : 0.3), r: r + (o.tight ? 0.05 : 0.3), gap, sides: (o.side ?? 0) < o.edge - 0.8 ? 'r' : '', back: Math.max(0.6, (o.side ?? 0) + edge - o.edge) });

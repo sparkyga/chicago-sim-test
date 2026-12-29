@@ -415,7 +415,7 @@ export function facadeMaterial(big = false) {
     name: big ? 'facade-big' : 'facade',
     uniforms: { uSigns: { value: signs() }, uNoise: { value: noise() } },
     vHead: 'attribute vec4 wuv;\nattribute vec4 inf;\nattribute vec4 lk;\nuniform vec4 uPast;\nvarying vec2 vF;\nflat varying vec2 vLH;\nflat varying vec4 vInf;\nflat varying vec4 vLk;',
-    vBegin: 'vF = wuv.xy * 0.01;\nvLH = wuv.zw * 0.01;\nvInf = inf;\nvLk = lk;\n' + LOWER,
+    vBegin: 'vF = wuv.xy * 0.01;\nvLH = wuv.zw * 0.01;\nvInf = inf;\n#ifdef USE_COLOR_ALPHA\nvInf.z += 256.0 * floor(255.5 - color.a * 255.0);\n#endif\nvLk = lk;\n' + LOWER, // PLAN of look.ts, in what is missing from full cover
     fHead: `varying vec2 vF;\nflat varying vec2 vLH;\nflat varying vec4 vInf;\nflat varying vec4 vLk;\n${FACADE}`,
     color: `vec3 c = pow(diffuseColor.rgb, vec3(2.2));
       facade(c, glow, n, V, vInf, vLk, vec4(vF, vLH), vWP, max(fwidth(vF.x), 1e-4), max(fwidth(vF.y), 1e-4));
@@ -571,7 +571,7 @@ export function thinDepth() {
   m.customProgramCacheKey = () => 'thin-depth';
   m.onBeforeCompile = (s) => {
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 pcol;\nvarying float vCode;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvCode = pcol.a * 255.0;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vCode;').replace('#include <clipping_planes_fragment>', 'if (abs(vCode - 27.0) < 0.5 || abs(vCode - 40.0) < 0.5 || abs(vCode - 41.0) < 0.5 || abs(vCode - 46.0) < 0.5 || abs(vCode - 60.0) < 0.5) discard;\n#include <clipping_planes_fragment>');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vCode;').replace('#include <clipping_planes_fragment>', 'if (abs(vCode - 27.0) < 0.5 || abs(vCode - 40.0) < 0.5 || abs(vCode - 41.0) < 0.5 || abs(vCode - 46.0) < 0.5 || abs(vCode - 60.0) < 0.5 || abs(vCode - 62.0) < 0.5) discard;\n#include <clipping_planes_fragment>');
   };
   return m;
 }

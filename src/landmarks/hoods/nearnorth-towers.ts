@@ -1,9 +1,9 @@
 import { M } from '../../game/art';
-import { glaze, mine } from '../exteriors/facade';
+import { mine } from '../exteriors/facade';
 import { write, type Kit } from '../exteriors/kit';
 import type { XZ } from '../exteriors/roofs';
 import { rnd } from '../exteriors/townhouses';
-import { B, block, parts, sheet, strip, whole } from './nearnorth-kit';
+import { B, block, parts, sheet, strip, whole, walkIn } from './nearnorth-kit';
 import { chainFence, mural } from './parts';
 
 /** Towers of glass built since 2020, the teen center on Orleans Street, and lots that wait for the next ones. */
@@ -12,10 +12,10 @@ const FRAME = 0x24272a;
 /** 920 N Wells, Hartshorne Plunkard, 2023: 21 floors of pale blue glass, a black ledge after every third floor, dark balconies at the corners that change sides with every ledge. */
 export function wells920(k: Kit) {
   const ring: XZ[] = [[1260.9, 2265.5], [1262.3, 2319.5], [1267.9, 2319.4], [1269.4, 2324.1], [1290.4, 2323.4], [1289.1, 2272.1], [1285.4, 2257.7], [1266.6, 2257.9], [1266.3, 2265.4]], F0 = 5.4, fh = 3.1, N = 21, H = F0 + fh * (N - 1) + 1.2, G = 0x6b8796;
-  const { p } = whole(k, { ring, y: 5.25, h: H, wall: G, coping: FRAME, parapet: 1.2, roof: 0xb9bbb8 }, (S, l, i) => {
+  const { p } = whole(k, { ring, y: 5.25, h: H, wall: G, coping: FRAME, parapet: 1.2, roof: 0xb9bbb8 }, (S, l, i, p) => {
     const L = l / 2, n = Math.max(1, Math.round(l / 1.55)), w = l / n, end = i === 6 || i === 1 || i === 8;
     sheet(S, -L, L, F0, H, G, M.GLASS); sheet(S, -L, L, -1, F0, 0x3b444a, 0);
-    if (l > 5) { glaze(S, 0.04, 0.2, F0 - 0.9, -L + 0.4, L - 0.4, Math.round(l / 2.4), 1, { glass: 0x46565f, bar: FRAME, lit: 0.8, seed: i, wide: 0.12 }); }
+    if (l > 5) { const m = Math.max(1, Math.round((l - 0.8) / 7)); parts(-L + 0.4, L - 0.4, m).forEach((z, j) => walkIn(S, p, z - (l - 0.8) / m / 2 + 0.15, z + (l - 0.8) / m / 2 - 0.15, F0 - 0.9, (['office', 'cafe', 'gym'] as const)[(j + i) % 3], j + i, { bar: 0x7f898e, door: j === m >> 1 && l > 12, slab: 0x3a3f43 })); }
     for (let f = 0; f < N - 1; f++) {
       const v = F0 + fh * f; sheet(S, -L, L, v - 0.1, v + 0.5, 0x4d616c, 0, 0.012);
       if (l > 3) for (let j = 0; j < n; j += 2) if (rnd(f * 17 + j * 3.1 + i) < 0.34) sheet(S, -L + w * j + 0.05, -L + w * Math.min(n, j + 2) - 0.05, v + 0.45, v + fh, 0x6f8a99, M.WINDOW, 0.012);
@@ -35,7 +35,7 @@ export function foundry(k: Kit) {
   const p = k.at(-108, 1338, 0, 4.45), BR = 0x55453e, H = 16.4, c = mine(p, FOOT), wide = FOOT.map((q): XZ => [-108 + (q[0] + 108) * 1.018, 1338 + (q[1] - 1338) * 1.018]);
   block(p, wide, -0.5, H, 0x9d9a92, (S, l, i) => {
     const L = l / 2, n = Math.max(1, Math.round(l / 4.6)), w = l / n; sheet(S, -L, L, 4.6, H, BR, B); sheet(S, -L, L, -0.5, 4.6, 0x3a302c, B); if (l < 6) return;
-    for (const [j, z] of parts(-L, L, n).entries()) { glaze(S, 0.04, 0.3, 4, z - w / 2 + 0.4, z + w / 2 - 0.4, 3, 1, { glass: 0x3c4a52, bar: 0x2a2422, lit: 0.75, seed: j + i, wide: 0.12 }); for (let f = 0; f < 4; f++) for (const s of [-1, 0, 1]) { const v = 5.1 + f * 2.85; sheet(S, z + s * w * 0.31 - 0.5, z + s * w * 0.31 + 0.5, v, v + 2, f < 3 ? 0x2c2a2b : 0x40505a, f < 3 ? 0 : M.GLASS, 0.03); } S.box(0.06, (H + 4.6) / 2, z - w / 2, 0.2, H - 4.6, 0.3, 0x6a564c, B, 'kb'); }
+    for (const [j, z] of parts(-L, L, n).entries()) { walkIn(S, p, z - w / 2 + 0.4, z + w / 2 - 0.4, 4, (['cafe', 'gym', 'clothes', 'office', 'art'] as const)[(j + i) % 5], j + i, { bar: 0xa58c7c, door: j % 4 === 1, slab: 0x6a564c }); for (let f = 0; f < 4; f++) for (const s of [-1, 0, 1]) { const v = 5.1 + f * 2.85; sheet(S, z + s * w * 0.31 - 0.5, z + s * w * 0.31 + 0.5, v, v + 2, f < 3 ? 0x2c2a2b : 0x40505a, f < 3 ? 0 : M.GLASS, 0.03); } S.box(0.06, (H + 4.6) / 2, z - w / 2, 0.2, H - 4.6, 0.3, 0x6a564c, B, 'kb'); }
     for (const v of [4.6, H - 0.1]) S.box(0.1, v, 0, 0.3, 0.4, l + 0.3, 0x3a302c, 0); S.box(0.6, 4.15, 0, 1.2, 0.14, l * 0.6, 0x2a2422, 0);
   });
   // White ribs all the way up the glass.

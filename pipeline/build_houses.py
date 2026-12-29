@@ -230,9 +230,15 @@ def main():
                 county[i] = dict(zip("walls year new flats cellar porch cars garage".split(), L[q][2:]))
     hung = re.findall(r"^\s*\[(-?[\d.]+), (-?[\d.]+)\]", (Path(__file__).resolve().parents[1] / "src/world/hung.ts").read_text(), re.M)
     made = set(tree.query(shapely.points([(float(x), -float(z)) for x, z in hung]), predicate="intersects")[1].tolist()) if hung else set()
-    # The year where the map has none, and where another house has been built since. A page or a hand-made thing keeps what it was made for.
+
+    def outgrown(i):
+        """Does the house of the map's year, with the storeys the map gives it, not fill the walls that the survey measured? Then it is gone, though the county does not say that its newer year is that of a new house."""
+        P = [(q[2] - (B[i]["gmed"] or 0), sum(g.area for g in q[0])) for q in B[i].get("parts") or [] if len(q) > 2 and q[2] is not None]
+        return bool(P) and lv[i] > 0 and (max(t for t, a in P if a >= 0.4 * max(k for _, k in P)) - 1.6) / lv[i] > 5
+
+    # The year where the map has none, and where another house has been built since: also when a house as high as four new floors has no more floors than that on the map, for old ones are lower. A page or a hand-made thing keeps what it was made for.
     for i, v in county.items():
-        if v["year"] and i not in book and i not in made and (not yr[i] or v["new"] and yr[i] < 1945 <= v["year"]):
+        if v["year"] and i not in book and i not in made and (not yr[i] or v["new"] and yr[i] < 1945 <= v["year"] or yr[i] < 1945 and v["year"] >= 1985 and outgrown(i) or yr[i] < 1945 and v["year"] >= 1990 and h[i] >= 13.4 and lv[i] <= 4):
             yr[i] = told[i] = v["year"]
             if st[i] in (FRAME, BRICK, GREYSTONE, STORE) and yr[i] >= 1992:
                 st[i] = MODERN

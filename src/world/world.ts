@@ -12,9 +12,12 @@ import { Beyond, HIGH, pieces } from './beyond';
 import { DeckGrid, type DeckPack } from './decks';
 import { HUNG } from './hung';
 import { LANDINGS } from './landings';
+import { boreAt, boxOf, lid, roofAt, type Bore } from './bores';
 import { treadAt, Walks } from './walk';
 import { Green } from './green';
-import { BANKS, PEN, ROOFS, WANT, type Grown } from './build/grow';
+import { BANKS, FENCES, PEN, ROOFS, TURF, WANT, type Grown } from './build/grow';
+import type { Room } from './build/carve';
+import { dips } from './build/mouths';
 import { HeightGrid, docked, type GroundGeo, type Level } from './build/ground';
 import type { BoxGeo } from './build/buildings';
 import type { FacadeGeo } from './build/facades';
@@ -35,9 +38,13 @@ export interface Chunk {
   cls: Uint8Array | null;
   pl: Int16Array | null;
   H: HeightGrid;
+  /** How far the curb is let down at a place of the chunk, see build/mouths.ts. */
+  dip: ((x: number, z: number) => number) | null;
   /** Docks that lie on the water, and the ends of the paths to them, have a height of their own. */
   level: Level | null;
   decks: DeckGrid | null;
+  /** Ways that run below its ground, see `bore`. */
+  bores: Bore[] | null;
   buildings: number;
   /** Front doors, four numbers each: x, z in chunk metres, the angle out, and how far one walks straight on. */
   doors: Float32Array;
@@ -52,6 +59,8 @@ export interface Chunk {
   walls: { g: THREE.BufferGeometry; mesh: THREE.Mesh; shell: number; all: number } | null;
   /** One matrix per tree, column-major, in chunk metres. `onChunk` callbacks may still change them. Species: `world.grove.kinds(world.key(i, j))`. */
   trees: Float32Array;
+  /** Where the map has each of them, before it stepped aside: x, z, height, radius (`Instances.home`). */
+  homes: Float32Array | null;
   /** Which corners of walls and props belong to which house, and to which piece of street furniture: where each begins, and where the last one ends. */
   own: { walls: Uint32Array | null; houses: Uint32Array; items: Uint32Array };
 }
@@ -60,7 +69,7 @@ export interface Surface { y: number; cls: number; water: boolean; loaded: boole
 export interface Floor { y: number; cls: number; kind: 'ground' | 'water' | 'roof' | 'deck'; prism: Prism | null }
 
 interface NearResult {
-  ground: GroundGeo; facades: FacadeGeo | null; props: PropGeo; trees: Instances; cars: { set: Instances; box: Float32Array };
+  rooms?: Room[]; ground: GroundGeo; facades: FacadeGeo | null; props: PropGeo; trees: Instances; cars: { set: Instances; box: Float32Array };
   decks: DeckPack | null; keep: Record<string, Arr>; posts: Float32Array; steps: Float32Array; doors: Float32Array; pads: Float32Array; ms: number;
 }
 interface NearResult extends Grown {}
@@ -68,6 +77,8 @@ interface NearResult extends Grown {}
 const RAS = 512; // class raster cells per chunk side
 /** Metres past the line where even the last scenery is about to end. */
 export const FENCE = 100;
+/** What is drawn by rule gives way by a hair of depth to what was built by hand in the same plane, a wall over a wall or paving on the ground: of equal right they would flicker. */
+const behind = <M extends THREE.Material>(m: M, slope: number, units: number) => { m.polygonOffset = true; m.polygonOffsetFactor = slope; m.polygonOffsetUnits = units; return m; };
 /** Metres around the player within which the far tiles are there before one can start. */
 const SOON = 1500;
 const KEEP = 110; // chunks linger this far past the load radius
@@ -101,7 +112,7 @@ export class World {
   readonly play: Float32Array;
   /** How far the playable area reaches: least x, greatest x, least z, greatest z. */
   readonly span: [number, number, number, number];
-  private mat = { ground: groundMaterial(), water: waterMaterial(), facade: facadeMaterial(), big: facadeMaterial(true), prop: propMaterial(true, undefined, true), car: parkedMaterial(), far: farMaterial(), farTree: farTreeMaterial(), farDeck: farDeckMaterial() };
+  private mat = { ground: behind(groundMaterial(), 0.05, 2), water: waterMaterial(), facade: behind(facadeMaterial(), 0.1, 4), big: behind(facadeMaterial(true), 0.1, 4), prop: propMaterial(true, undefined, true), car: parkedMaterial(), far: farMaterial(), farTree: farTreeMaterial(), farDeck: farDeckMaterial() };
   /** Railings throw no shadow: solid sheets would, for the sun. */
   private bars = thinDepth();
   /** Gets the graphics chip ready for something in the background, see main.ts. The programs for walls are the longest ones, so they are asked for
@@ -416,9 +427,9 @@ export class World {
    *  `earth` turns bare earth into lawn, where the map still has a building site.
    *  `posts` leaves out the posts under a canopy and the girders under a raised railroad. `swept` keeps the blanket of snow off a convex ring, `plants` yards and small plants off any. `banks` leaves out the walls that the map has put into
    *  banks beside streets, with the ground on top of them: for somebody who cuts a bank back farther. */
-  clearing(ring: [number, number][], o: { trees?: boolean; furniture?: boolean; cars?: boolean; buildings?: boolean; decks?: boolean; doors?: boolean; bare?: boolean; rails?: boolean; raised?: number; beside?: boolean; earth?: boolean; posts?: boolean; swept?: boolean; plants?: boolean; banks?: boolean; /** Nothing stands on roofs in there. */ roofs?: boolean } = {}) {
-    const X = ring.map((p) => p[0]), Z = ring.map((p) => p[1]), { trees = true, furniture = true, cars = true, buildings = false, decks = false, doors = false, bare = false, rails = false, raised, beside = false, earth = false, posts = false, swept = false, plants = false, banks = false, roofs = false } = o;
-    this.clearings.push({ ring, box: [Math.min(...X), Math.max(...X), Math.min(...Z), Math.max(...Z)], what: (trees ? 1 : 0) | (furniture ? 2 : 0) | (cars ? 4 : 0) | (buildings ? 8 : 0) | (decks ? 16 : 0) | (doors ? 32 : 0) | (bare ? 64 : 0) | (rails ? 128 : 0) | (raised === undefined ? 0 : beside ? 512 : 256) | (earth ? 1024 : 0) | (posts ? 2048 : 0) | (swept ? 8192 : 0) | (plants ? PEN : 0) | (banks ? BANKS : 0) | (roofs ? ROOFS : 0), y: raised });
+  clearing(ring: [number, number][], o: { trees?: boolean; furniture?: boolean; cars?: boolean; buildings?: boolean; decks?: boolean; doors?: boolean; bare?: boolean; rails?: boolean; raised?: number; beside?: boolean; earth?: boolean; posts?: boolean; swept?: boolean; plants?: boolean; banks?: boolean; /** Nothing stands on roofs in there. */ roofs?: boolean; /** The steep pieces of a bank, which the map takes for wall, become lawn. */ turf?: boolean; /** Fences of the map and by rule. */ fences?: boolean } = {}) {
+    const X = ring.map((p) => p[0]), Z = ring.map((p) => p[1]), { trees = true, furniture = true, cars = true, buildings = false, decks = false, doors = false, bare = false, rails = false, raised, beside = false, earth = false, posts = false, swept = false, plants = false, banks = false, roofs = false, turf = false, fences = false } = o;
+    this.clearings.push({ ring, box: [Math.min(...X), Math.max(...X), Math.min(...Z), Math.max(...Z)], what: (trees ? 1 : 0) | (furniture ? 2 : 0) | (cars ? 4 : 0) | (buildings ? 8 : 0) | (decks ? 16 : 0) | (doors ? 32 : 0) | (bare ? 64 : 0) | (rails ? 128 : 0) | (raised === undefined ? 0 : beside ? 512 : 256) | (earth ? 1024 : 0) | (posts ? 2048 : 0) | (swept ? 8192 : 0) | (plants ? PEN : 0) | (banks ? BANKS : 0) | (roofs ? ROOFS : 0) | (turf ? TURF : 0) | (fences ? FENCES : 0), y: raised });
   }
   /** Whether a module paves the road at a point itself, on a ring of `raised` clearing. */
   paved(x: number, z: number) { return this.clearings.some((c) => c.what & 256 && inRing(new Float32Array(c.ring.flat()), x, z)); }
@@ -465,6 +476,14 @@ export class World {
   /** Cut the ground down to `top(x, z)` metres wherever it is higher inside a box of world x0, z0, x1, z1, before streets, trees, cars and lamps
    *  are put on it. The survey knows a height every two metres, which turns upright walls into slopes and bridges into hills. Call it while the module registers. */
   lower(box: [number, number, number, number], top: (x: number, z: number) => number) { this.caps.push({ box, top }); }
+  private carvings: Room[] = [];
+  /** Cut the ground upright: a strip between two lines of world [x, z] points, as many on the left as on the right, with a floor at each pair, `y` metres high on the left and on the right. Inside nothing is higher than the
+   *  floor, outside the ground stays as it is, up to the very edge, so a wall has to stand there. `road`: what the map took for the wall of a bank in there is roadway. For streets below bridges. Call it while the module registers. */
+  carve(left: [number, number][], right: [number, number][], y: [number, number][], road = false) { const X = [...left, ...right].map((p) => p[0]), Z = [...left, ...right].map((p) => p[1]); this.carvings.push({ road, box: [Math.min(...X), Math.min(...Z), Math.max(...X), Math.max(...Z)], cut: Float32Array.from(left.flatMap((p, i) => [...p, ...right[i], ...y[i]])) }); }
+  private roomsIn(x0: number, z0: number): Room[] | undefined {
+    const s = this.man.chunk, R = this.carvings.filter(({ box: b }) => b[0] < x0 + s && b[2] > x0 && b[1] < z0 + s && b[3] > z0);
+    return R.length ? R.map(({ road, box: b, cut }) => ({ road, box: [b[0] - x0, b[1] - z0, b[2] - x0, b[3] - z0], cut: cut.map((v, i) => (i % 6 > 3 ? v : v - (i % 2 ? z0 : x0))) })) : undefined;
+  }
   private lifts: { box: [number, number, number, number]; low: (x: number, z: number) => number }[] = [];
   /** The opposite of `lower`: fill the ground up to `low(x, z)` metres where it is deeper inside a box of world x0, z0, x1, z1. For streets that the survey let sink into a trench or a
    *  tunnel beside them. After `lower`, so that both may be asked for at one place. */
@@ -478,6 +497,13 @@ export class World {
   /** A tree of a module's own, with its height and the radius of its crown. Its species follows from place and measures like that of a mapped one (`speciesAt` in
    *  render/species.ts): most broad ones under 6.5 m are crab apples. `clearing` does not touch it. Call it while the module registers. */
   plant(x: number, z: number, h: number, r: number) { this.saplings.push([x, z, h, r]); }
+  private bores: Bore[] = [];
+  /** A way below the ground, in pieces: where a piece has a `roof` the ground stays whole above it, otherwise it is cut open to the centimetre. The map keeps everything it has above; for
+   *  `surface` the floor of the way is the ground there, and what lies over it is a deck, as with a bridge. The module draws floor, walls and ceiling and keeps trees and
+   *  lamps out of the cut with `clearing`. Call it while the module registers. */
+  bore(pieces: Bore[]) { this.bores.push(...pieces); }
+  /** Those that touch the block with this corner. */
+  private under(x0: number, z0: number) { const s = this.man.chunk, l = this.bores.filter((b) => { const q = boxOf(b); return q[0] < x0 + s && q[1] > x0 && q[2] < z0 + s && q[3] > z0; }); return l.length ? l : null; }
   private rafts: { line: number[]; r: number; y: number; path: number }[] = [];
   /** Put a mapped dock at a height over the lake: everything of class PIER within `r` metres of a line (ax, az, bx, bz). Call it while the module registers. */
   float(line: [number, number, number, number], r: number, y: number) { this.rafts.push({ line, r, y, path: 0 }); }
@@ -488,7 +514,7 @@ export class World {
   private afloat(x0: number, z0: number) { const s = this.man.chunk; return this.rafts.filter(({ line: l, r }) => Math.max(l[0], l[2]) + r + 3 > x0 && Math.min(l[0], l[2]) - r - 3 < x0 + s && Math.max(l[1], l[3]) + r + 3 > z0 && Math.min(l[1], l[3]) - r - 3 < z0 + s).map(({ line: l, r, y, path }) => [l[0] - x0, l[1] - z0, l[2] - x0, l[3] - z0, r, y, path]); }
 
   /** Everything that modules have asked of the map, in the order they did. */
-  get asked(): unknown[][] { return [this.clearings, this.cuts, this.pens, this.lows, this.faces, this.grades, this.caps, this.lifts, this.levels, this.saplings, this.rafts, this.onChunk]; }
+  get asked(): unknown[][] { return [this.clearings, this.cuts, this.pens, this.lows, this.faces, this.grades, this.caps, this.carvings, this.lifts, this.levels, this.saplings, this.rafts, this.bores, this.onChunk]; }
   private order: number[][] = [];
   /** Places in the order of registration for `n` modules, some of which come later: what they ask of the map, and the sites they add to `sites`, is put where it would stand if all had come at once. Where two want
    *  something different of the same spot, the order decides. */
@@ -540,7 +566,7 @@ export class World {
       for (let v = Math.max(0, Math.ceil((b[1] - z0) / 2)); v <= Math.min(128, (b[3] - z0) / 2); v++) for (let u = Math.max(0, Math.ceil((b[0] - x0) / 2)); u <= Math.min(128, (b[2] - x0) / 2); u++) lift[v * 129 + u] = Math.max(lift[v * 129 + u], low(x0 + u * 2, z0 + v * 2) * 100);
     }
     const level = this.levels.filter((c) => c.ring.some(([x, z]) => x > x0 - 90 && x < x0 + s + 90 && z > z0 - 90 && z < z0 + s + 90)).map((c) => ({ y: c.y, was: c.was, to: c.to, line: c.line.map((v, n) => v - (n % 2 ? z0 : x0)), ring: new Float32Array(c.ring.flatMap(([x, z]) => [x - x0, z - z0])) }));
-    return { type: 'near', url: this.abs(`c/${i}_${j}.bin`), chunk: k, looks: this.abs('houses.bin'), size: s, at: [x0 + s / 2, z0 + s / 2], want, cover: base ? undefined : this.green.cover(k), clear, cut, hung, grade, level, cap, lift, face, land, float, plant };
+    return { type: 'near', url: this.abs(`c/${i}_${j}.bin`), chunk: k, looks: this.abs('houses.bin'), size: s, at: [x0 + s / 2, z0 + s / 2], want, cover: base ? undefined : this.green.cover(k), clear, cut, hung, grade, level, cap, lift, face, land, float, plant, rooms: this.roomsIn(x0, z0), pierce: this.under(x0, z0)?.filter((b) => !b.roof).map((b) => new Float32Array(b.p.flatMap(([x, z]) => [x - x0, z - z0]))), lids: this.under(x0, z0)?.filter((b) => b.roof).map((b) => ({ ...b, run: undefined, p: b.p.map(([x, z, y]): [number, number, number] => [x - x0, z - z0, y]) })) };
   }
 
   private attach(k: number, r: NearResult, want: number) {
@@ -613,9 +639,9 @@ export class World {
     this.collision.add(solids);
     const float = this.afloat(x0, z0);
     const c: Chunk = {
-      own: { walls: r.facades?.own ?? null, houses: r.props.houses, items: r.props.items }, i, j, x0, z0, group, solids, has: want, props, layers: { far: r.props.far, near: r.props.near, tiny: r.props.tiny, words: r.props.words, all: r.props.idx.length }, walls, trees: r.trees.m, raw: r.keep, buildings: r.keep.bstyle?.length ?? 0,
+      own: { walls: r.facades?.own ?? null, houses: r.props.houses, items: r.props.items }, i, j, x0, z0, group, solids, has: want, props, layers: { far: r.props.far, near: r.props.near, tiny: r.props.tiny, words: r.props.words, all: r.props.idx.length }, walls, trees: r.trees.m, homes: r.trees.home ?? null, raw: r.keep, buildings: r.keep.bstyle?.length ?? 0,
       cls: (r.keep.cls as Uint8Array) ?? null, pl: (r.keep.pl as Int16Array) ?? null,
-      doors: r.doors, H: new HeightGrid(r.keep.hgt as Int16Array), level: float.length ? docked(float) : null, decks: r.decks && new DeckGrid(r.decks, x0, z0),
+      doors: r.doors, H: new HeightGrid(r.keep.hgt as Int16Array, 129, 2, r.rooms?.length ? r.rooms : undefined), level: float.length ? docked(float) : null, dip: r.keep.low ? dips(r.keep.low as Float32Array) : null, decks: r.decks && new DeckGrid(r.decks, x0, z0), bores: this.under(x0, z0),
     };
     this.halos.add(k, headsOf(c, s));
     this.chunks.set(k, c);
@@ -763,14 +789,22 @@ export class World {
 
   /** Bare ground or water surface at a point, ignoring buildings and decks. */
   surface(x: number, z: number): Surface {
-    const c = this.chunkAt(x, z), cls = this.classAt(x, z);
+    const c = this.chunkAt(x, z), cls = this.classAt(x, z), bore = c?.bores && boreAt(c.bores, x, z);
+    if (bore) return { y: bore.y, cls: bore.b.cls, water: false, loaded: true };
     if (isWater(cls)) return { y: this.waterLevel(x, z, cls), cls, water: true, loaded: !!c };
     const y = (c ? c.H.at(x - c.x0, z - c.z0) : this.roughHeight(x, z)) + RAISE[cls];
-    return { y: c?.level ? c.level(x - c.x0, z - c.z0, cls, y) : y, cls, water: false, loaded: !!c };
+    return { y: c?.level ? c.level(x - c.x0, z - c.z0, cls, y) : c?.dip && RAISE[cls] > 0 ? y - c.dip(x - c.x0, z - c.z0) : y, cls, water: false, loaded: !!c };
+  }
+
+  /** The ground as one sees it from above: over a way that runs below it (`bore`) not that way, but what lies on top. For whatever keeps to the streets. */
+  top(x: number, z: number): Surface {
+    const c = this.chunkAt(x, z), q = c?.bores && boreAt(c.bores, x, z); if (!c || !q?.b.roof) return this.surface(x, z);
+    const cls = this.classAt(x, z), y = lid(c.H.at(x - c.x0, z - c.z0), cls, roofAt(q.b, x, z)!); return { y, cls, water: false, loaded: true };
   }
 
   /** How high the snow lies on soft ground at a spot, as it is drawn close by. People sink into it, birds stand on it. */
   snow(x: number, z: number) {
+    const w = this.chunkAt(x, z)?.bores; if (w && boreAt(w, x, z)) return 0;
     const d = this.green.depth(x, z, this.classAt(x, z));
     return d && this.clearings.some((c) => c.what & 8192 && x > c.box[0] && x < c.box[1] && z > c.box[2] && z < c.box[3] && inRing((c.flat ??= new Float32Array(c.ring.flat())), x, z)) ? 0 : d;
   }
@@ -794,6 +828,7 @@ export class World {
     if (a) this.chunkAt(x + a, z)?.decks?.each(x, z, take);
     if (b) this.chunkAt(x, z + b)?.decks?.each(x, z, take);
     if (a && b) this.chunkAt(x + a, z + b)?.decks?.each(x, z, take);
+    if (c?.bores) { const q = boreAt(c.bores, x, z); if (q?.b.roof) { const cls = this.classAt(x, z), r = roofAt(q.b, x, z)!, y = lid(c.H.at(x - c.x0, z - c.z0), cls, r); take(y, y - r, cls); } } // the ground over a way below it
     this.walks.each(x, z, take);
   }
 
@@ -856,8 +891,8 @@ export class World {
   }
   private slit = { lo: 0, hi: 0, hit: false };
   private slits = (y: number, th: number) => { const S = this.slit; if (y > S.lo && y - th < S.hi) S.hit = true; };
-  /** Height of the terrain alone. */
-  private soil(x: number, z: number) { const c = this.chunkAt(x, z); return c ? c.H.at(x - c.x0, z - c.z0) : this.roughHeight(x, z); }
+  /** Height of the terrain alone, in a way below it that of its floor: what lies over that is a deck. */
+  private soil(x: number, z: number) { const c = this.chunkAt(x, z), q = c?.bores && boreAt(c.bores, x, z); return q ? q.y : c ? c.H.at(x - c.x0, z - c.z0) : this.roughHeight(x, z); }
 
   inPlay(x: number, z: number) { return inRing(this.play, x, z); }
 

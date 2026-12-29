@@ -276,6 +276,10 @@ void surface(inout vec3 c, inout vec3 glow, int k, vec3 p, vec3 m, vec3 n, vec3 
     float f = fract(p.y / 0.19); c *= (0.86 + 0.14 * n1) * mix(0.72, mix(0.42, 1.08, band(f, 0.36, 1.2, px / 0.19)), mid);
   } else if (k == 60) { // a front walk: slabs in the grass. It throws no shadow, see thinDepth
     c *= 0.92 + 0.10 * n1 + 0.05 * n2; vec2 f = fract(p.xz / 1.3); c *= 1.0 - 0.12 * mid * max(1.0 - band(f.x, 0.012, 1.2, px / 1.3), 1.0 - band(f.y, 0.012, 1.2, px / 1.3));
+  } else if (k == 62) { // the same of brick, courses across the way
+    vec2 g = p.zx; float r = floor(g.y / 0.105), u = g.x / 0.215 + r * 0.5;
+    c *= 0.92 + 0.12 * n1 + 0.05 * n2 + near * 0.20 * (h21(vec2(floor(u), r)) - 0.5);
+    c *= 1.0 - 0.38 * near * max(1.0 - band(fract(g.y / 0.105), 0.09, 1.2, px / 0.105), 1.0 - band(fract(u), 0.045, 1.2, px / 0.215));
   } else if (k == 23) { // concrete
     c *= 0.90 + 0.10 * n1 + 0.06 * n2 + near * 0.06 * (h21(floor(q * 40.0)) - 0.5);
     vec2 f = fract(q / 2.4);
@@ -301,9 +305,9 @@ void surface(inout vec3 c, inout vec3 glow, int k, vec3 p, vec3 m, vec3 n, vec3 
     vec2 P = floor(gl_FragCoord.xy), B = mod(floor(P * 0.5), 2.0);
     if (smoothstep(0.013, 0.027, px) > (B.x * 2.0 + abs(B.x - B.y)) * 0.25 + 0.125 ? mod(P.x, 2.0) + mod(P.y, 2.0) > 0.5 : max(f.x, f.y) < 0.5 - (k == 41 ? 0.055 + px * 2.5 : 0.035 + px * 5.0)) discard;
   } else if (k == 40) { // thin upright bars
-    // Further away fewer and thicker ones, or they would crumble to dots. At last only the rail is left.
-    float gap = px < 0.02 ? 0.13 : 0.39;
-    if (px > 0.075 || abs(fract(q.x / gap) - 0.5) < 0.5 - max(0.011, px * 0.9) / gap) discard;
+    // Further away fewer and thicker ones, or they would crumble to dots, then an even veil as for the wires above, one pixel in four, or a balcony would look like a shelf. At last only the rail is left.
+    float gap = px < 0.02 ? 0.13 : 0.39; vec2 P = floor(gl_FragCoord.xy), B = mod(floor(P * 0.5), 2.0); float by = (B.x * 2.0 + abs(B.x - B.y)) * 0.25 + 0.125;
+    if (smoothstep(0.15, 0.22, px) > by || (smoothstep(0.055, 0.08, px) > by ? mod(P.x, 2.0) + mod(P.y, 2.0) > 0.5 : abs(fract(q.x / gap) - 0.5) < 0.5 - max(0.011, px * 0.9) / gap)) discard;
   } else if (k == 29) { c *= 0.86 + 0.14 * n1 + 0.14 * (1.0 - smoothstep(0.026, 0.068, px)) * sin(q.x * 6.2832 / 0.16); } // corrugated sheet; like the bricks gone before it makes rings
   else if (k == 30) { c *= 1.0 - 0.45 * mid * mix(0.28, 1.0 - band(fract(q.y / 0.12), 0.28, 1.2, px / 0.12), 1.0 - smoothstep(0.02, 0.051, px)); } // louvers, an even tone from afar
   else if (k == 32) { // pool water

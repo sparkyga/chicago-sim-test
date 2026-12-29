@@ -137,6 +137,8 @@ function bend(pen: Pen, px: number, pz: number, ux: number, uz: number, qx: numb
 const offsets = (n: Arr) => { const o = new Uint32Array(n.length + 1); for (let i = 0; i < n.length; i++) o[i + 1] = o[i] + n[i]; return o; };
 const CELL = 64, key = (i: number, j: number) => (i + 256) * 512 + j + 256;
 
+/** Bus stops where the stairs of the tunnel at Division Street go down (exteriors/passages.data.ts): nobody waits there, and no bus stops. */
+const GONE = [[2062.6, 1762.8], [2078.6, 1747.7]];
 /** Lanes, turns, sidewalks and crossings of the whole map. Lines are made when first needed. */
 export class Net {
   readonly links: number;
@@ -223,7 +225,7 @@ export class Net {
       o += k;
     }
 
-    for (let i = 0; i < (a.bw?.length ?? 0); i++) { const l = this.stops.get(a.bw[i]), b = { id: i, way: a.bw[i], r: a.bo[i] * 0.1, x: a.bx[i] * 0.01, z: a.bz[i] * 0.01, shelter: a.bv[i] }; if (l) l.push(b); else this.stops.set(b.way, [b]); }
+    for (let i = 0; i < (a.bw?.length ?? 0); i++) { const l = this.stops.get(a.bw[i]), b = { id: i, way: a.bw[i], r: a.bo[i] * 0.1, x: a.bx[i] * 0.01, z: a.bz[i] * 0.01, shelter: a.bv[i] }; if (GONE.some(([x, z]) => Math.hypot(b.x - x, b.z - z) < 1.5)) continue; if (l) l.push(b); else this.stops.set(b.way, [b]); }
 
     this.fx = Float32Array.from(a.fx, (v) => v * 0.1 + m.ox); this.fz = Float32Array.from(a.fz, (v) => v * 0.1 - m.oz);
     this.wa = a.wa as Uint16Array; this.wb = a.wb as Uint16Array; this.wk = a.wk as Uint8Array; this.over = a.ww as Uint8Array; this.busy = this.over.map((v, i) => (this.wk[i] === WALK ? v : 0));

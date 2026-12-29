@@ -13,7 +13,9 @@ import { DAMEN2, damen2 } from './bucktown-damen2';
 import { HOYNE } from './bucktown-hoyne';
 import { MILWAUKEE, milwaukee } from './bucktown-milwaukee';
 import { cells } from './bucktown-roofs';
+import { electronics, glue, grocery, lights, NEAR, STORAGE, STORES, stores, tees } from './bucktown-stores';
 import { strip } from './bucktown-walls';
+import { bucktownRest } from './bucktown-rest';
 
 /** Bucktown: what is added by hand to schools, churches, parks and houses, see world/book/bucktown.ts for the walls themselves. */
 export function bucktown(g: Game) {
@@ -31,5 +33,8 @@ export function bucktown(g: Game) {
   group(g, 'delgados', -3082, 555, 150, delgados);
   g.world.clearing([[-3098, 129], [-3091, 129], [-3091, 140], [-3098, 140]], { furniture: false, cars: false }); group(g, 'rooster', -3090, 134, 150, rooster);
   damen(g); quarter(g, 'bk-damen', -2300, 20, DAMEN); damen2(g); quarter(g, 'bk-damen2', -2300, 420, DAMEN2); armitage(g); quarter(g, 'bk-armitage', -2400, 200, ARMITAGE); milwaukee(g); quarter(g, 'bk-milwaukees', -2840, 575, MILWAUKEE); for (const q of HOYNE) group(g, ...q);
+  stores(g); for (const q of [...STORES, ...NEAR]) group(g, ...q); group(g, 'bk-electronics', -1606, 86, 240, electronics); group(g, 'bk-grocery', -1554, -102, 'chunk', grocery); group(g, 'bk-lights', -1394, 478, 700, lights);
+  for (const q of STORAGE) group(g, ...q); group(g, 'bk-glue', -2868, -560, 200, glue); group(g, 'bk-tees', -2367, -403, 160, tees);
   for (const [id, x, z, r, part] of cells()) group(g, id, x, z, r, part);
+  bucktownRest(g);
 }

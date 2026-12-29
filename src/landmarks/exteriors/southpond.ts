@@ -90,8 +90,8 @@ function boardwalk(k: Kit, s0: number, s1: number) {
   }
   for (const [from, to, side] of RUNS) { const a = Math.max(s0, from), b = Math.min(s1, to); if (b - a < 0.6) continue; const m = Math.max(1, Math.round((b - a) / 3.8)); rail(p, Array.from({ length: m + 1 }, (_, i) => at(a + ((b - a) * i) / m, side * (WIDE - 0.08)))); }
   { const m = B.mesh(); m.userData.still = true; k.extra.push(m); k.each.push((_, d) => { m.castShadow = d < 95; }); }
-  // Benches on the land side, facing the water.
-  for (let s = Math.ceil(s0 / 62) * 62 + 20; s < s1 - 3; s += 62) { const [x, z] = LOOP.off(s, WIDE + 0.75), [u, v] = LOOP.off(s, 0); if (k.g.world.surface(x, z).water || height(s) - k.ground(x, z) > 0.7) continue; bench(p, [x - k.x, k.ground(x, z), z - k.z], Math.atan2(-(v - z), u - x)); }
+  // Benches on the land side, facing the water, and not across the end of a path.
+  for (let s = Math.ceil(s0 / 62) * 62 + 20; s < s1 - 3; s += 62) { const clear = (t: number) => t < s1 - 3 && [-1.2, 0, 1.2].every((d) => k.g.world.classAt(...LOOP.off(t + d, WIDE + 0.75)) !== C.PATH), at = [s, s + 3, s - 3, s + 6].find(clear) ?? s, [x, z] = LOOP.off(at, WIDE + 0.75), [u, v] = LOOP.off(at, 0); if (k.g.world.surface(x, z).water || height(s) - k.ground(x, z) > 0.7) continue; bench(p, [x - k.x, k.ground(x, z), z - k.z], Math.atan2(-(v - z), u - x)); }
   for (const [q, l, a] of SLABS) { const s = near(q); if (s >= s0 && s < s1) slab(p, [q[0] - k.x, height(s), q[1] - k.z], a, l, Math.hypot(q[0] - LOOP.off(s, 0)[0], q[1] - LOOP.off(s, 0)[1]) - WIDE); }
 }
 /** Long slabs of pale wood to sit on, without a back, after the county's photo of 2025: the middle, the length, and which way one looks. Two stand where the

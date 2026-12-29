@@ -66,5 +66,13 @@ run build_green
 run build_fences # knows where hand-built places have fences from hands.json, which tests/tools/hands.mjs writes
 run build_alleys # knows from alleys.json where the finished game has something in the way of a pole, which tests/tools/poles.mjs writes
 run build_street # the same for what stands along the streets: street.json, which tests/tools/things.mjs writes
+# On the finished tiles, in this order; each leaves a mark and changes nothing the second time.
+run build_walks    # paths without a gray rim, things out of the way on sidewalks: walks.json
+run build_paths    # gravel off asphalt and stone in the parks: paths.json
+run build_quays    # paths and lawn at the river and the harbors, level
+run build_rounds   # paving where a house stands on the walk: rounds.json
+run build_passages # points of the ground beside the tunnels
+run fetch_roofs    # the county's picture from the air, five minutes
+run build_roofs    # the color of every roof, in the order of houses.bin
 # Movement of people, from recordings that are not downloaded by this script (pipeline/moves.py says where they come from).
 if [ -f data/raw/moves/cmu_2020_dfe3e9e0.h5 ]; then run moves; fi

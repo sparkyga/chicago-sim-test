@@ -40,10 +40,10 @@ export function across(c: Court, s: number, t = c.axis): [number, number] {
 }
 
 /** Find the courts of a chunk, give their walls the face of a front, and move the entrances into them. `paged`: 0 without a page, 1 with one, 2 if it has seen the door on the street, which then stays. */
-export function openCourts(a: Pack['a'], size: number, paged: (b: number) => number) {
+export function openCourts(a: Pack['a'], size: number, paged: (b: number) => number, told: (b: number) => boolean) {
   const { bp0, pr0, rv0, vxy, vf, bstyle, bflag, bseed, proof } = a, out: Court[] = [], stilts = new Set<number>(); Object.assign(a, { courts: out, stilts });
   for (let b = 0; b < (bstyle?.length ?? 0); b++) {
-    if (!paged(b) && onStilts(a, b)) { stilts.add(b); for (let i = rv0[pr0[bp0[b]]], e = rv0[pr0[bp0[b]] + 1]; i < e; i++) if ((vf[i] & 7) === 6) vf[i] = 2 | LOBBY; continue; }
+    if (paged(b) < 2 && onStilts(a, b) && !told(b)) { stilts.add(b); for (let i = rv0[pr0[bp0[b]]], e = rv0[pr0[bp0[b]] + 1]; i < e; i++) if ((vf[i] & 7) === 6) vf[i] = 2 | LOBBY; continue; }
     if (bstyle[b] !== STYLE.COURTYARD || bflag[b] & 21 || proof[bp0[b]] >= 0) continue; // shops, what a module draws or has hung something on, and pitched roofs stay as they are
     const s = rv0[pr0[bp0[b]]], n = rv0[pr0[bp0[b]] + 1] - s, P = (i: number): [number, number] => [vxy[(s + (i % n)) * 2] * 0.01, vxy[(s + (i % n)) * 2 + 1] * 0.01];
     const found: { c: Court; area: number; from: number; len: number }[] = [];
@@ -144,7 +144,16 @@ export function tiles(S: Shape, L: number, bays: { u: number; w: number; d: numb
  *  under a thin slab, and a panel of rough stone beside it. The frame of S stands at the beginning of the wall, u runs to the left. Codes: bars, stone, glass with light behind it. */
 export function undercroft(S: Shape, L: number, high: number, seed: number, lobby: number, [BARS, STONE, LIT]: number[]) {
   const face = (u: number, v: number, y0: number, y1: number, d: number, c: number, code = 0, both = false) => S.quad([d, y0, -u], [d, y0, -v], [d, y1, -v], [d, y1, -u], c, code, both), n = Math.max(1, Math.round(L / 5.4)), w = L / n, grille = dice(seed, 71) < 0.55, top = high - 0.22;
-  for (let k = 0; k < n; k++) { const u = k * w + 0.34, v = (k + 1) * w - 0.34; if (lobby >= 0 && v > lobby - 2.9 && u < lobby + 2.9 || v - u < 1) continue; face(u, v, 0.42, top, 0.025, 0x121315); if (grille) face(u, v, 0.42, top, 0.06, 0x3a3d3f, BARS, true); }
+  /** What one makes out in there: the floor in the light from outside, the ceiling with a tube, a pillar, the tails of the cars. Flat, but no black hole. */
+  const inside = (u: number, v: number, k: number) => {
+    face(u, v, 0.42, top, 0.025, 0x2b2e2f); face(u, v, 0.42, 0.58, 0.028, 0x3d3d3b); face(u, v, top - 0.2, top, 0.028, 0x343533); if (v - u < 2.4) return;
+    const d = (q: number) => dice(seed + k * 7, 80 + q), m = (u + v) / 2; face(m - 0.6, m + 0.6, top - 0.26, top - 0.21, 0.032, 0xdfe6d4, 1); face(m - 0.12, m + 0.12, 0.5, top - 0.2, 0.03, 0x33342f);
+    for (const o of [-1, 1]) if (v - u > 4.2 && d(o + 1) < 0.72) { // from behind: the body, the window over it, two lamps
+      const c = m + o * ((v - u) / 4 + 0.05), t = [0x54575a, 0x3a2726, 0x27303b, 0x686863, 0x2b2d2f, 0x44443c][Math.floor(d(o + 5) * 6)];
+      face(c - 0.86, c + 0.86, 0.5, 1.02, 0.034, t); face(c - 0.68, c + 0.68, 1.02, 1.42, 0.034, t); face(c - 0.58, c + 0.58, 1.06, 1.35, 0.038, 0x101315); for (const q of [-0.72, 0.72]) face(c + q - 0.11, c + q + 0.11, 0.8, 0.94, 0.038, 0x5e1a17);
+    }
+  };
+  for (let k = 0; k < n; k++) { const u = k * w + 0.34, v = (k + 1) * w - 0.34; if (lobby >= 0 && v > lobby - 2.9 && u < lobby + 2.9 || v - u < 1) continue; inside(u, v, k); if (grille) face(u, v, 0.42, top, 0.06, 0x3a3d3f, BARS, true); }
   if (lobby < 0) return;
   const metal = [0xa9acad, 0x55504a, 0x2c2e30][seed % 3], l = lobby, side = seed & 1 ? 1 : -1, rough = [0xb9ad98, 0x9a9186, 0xc9c2b2][seed % 3 === 0 ? 2 : seed % 2];
   face(l - 1.7, l + 1.7, 0.02, top, 0.03, 0x1b2226, LIT); for (const u of [-1.7, -0.52, 0.52, 1.7]) face(l + u - 0.035, l + u + 0.035, 0.02, top, 0.05, metal); for (const y of [0.02, top - 0.07]) face(l - 1.7, l + 1.7, y, y + 0.07, 0.05, metal); face(l - 0.52, l + 0.52, 2.02, 2.08, 0.05, metal); face(l + 0.34, l + 0.4, 0.9, 1.25, 0.07, metal);
