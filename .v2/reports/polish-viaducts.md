@@ -36,4 +36,6 @@ Spans and years: what a web search shows of the bridge records. Belmont: the Par
 - Damen Avenue south of the river: the bank beside the approach is still a gray cone in the parking lot.
 - The north bank at the mouth of Diversey Harbor has no path below the bridge: the slab ends at the water there.
 - Ashland and Armitage: three tracks, short walls at different angles. Clean on the walk, restless above.
+- Ashland under the railroad (-1485,345): the curb lane still has a hump of 0.7 m from the survey, beside the walk.
+- Ravenswood at (-1997,-3580): the wall no longer floats, but the ends of the ties of the track look through it. The girder of the bridge over Western (-3091,690) from the list of the neighborhoods was not looked into.
 - `ways.bin` has to be made again: the walks below these bridges are open now.
