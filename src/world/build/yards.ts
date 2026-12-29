@@ -412,7 +412,7 @@ export function buildYards(p: Pack, plan: Uint8Array | null, size: number, L: La
     for (let k = 0; k < pads.length; k += 9) T.box(pads[k], pads[k + 1], pads[k + 2], pads[k + 3], pads[k + 4], pads[k + 5], pads[k + 6]);
     for (let k = 0; k < feet.length; k += 7) T.box(feet[k], feet[k + 1], feet[k + 2], feet[k + 3], feet[k + 4], feet[k + 5], feet[k + 6]);
     // Whoever comes out of a door gets to the next walk.
-    for (const n of ways) { let to = n[4]; const paved = (d: number) => { const k = at(n[0] + n[2] * d, n[1] - n[3] * d); return WALK.has(k) || PUBLIC.has(k) || k === C.PARKING; }; while (to < 14 && !paved(to)) to += 0.25; if (to < 14) T.box(n[0], n[1], Math.atan2(n[3], n[2]), n[4], to + 0.3, -0.62, 0.62, 0); }
+    for (const n of ways) { let to = n[4]; const paved = (d: number) => { const k = at(n[0] + n[2] * d, n[1] - n[3] * d); return WALK.has(k) || PUBLIC.has(k) || k === C.PARKING; }; while (to < 14 && !paved(to)) to += 0.25; T.box(n[0], n[1], Math.atan2(n[3], n[2]), n[4], to < 14 ? to + 0.3 : 8, -0.62, 0.62, 0); } // without a walk it is the first steps over the lawn that stay free
     return T;
   }
   /** Something thin that no gate may swing through. */
