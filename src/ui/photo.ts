@@ -109,7 +109,7 @@ export class Booth {
     g.input.loose = true; g.input.unlock(); g.input.clear();
     g.hud.root.classList.add('shooting');
     g.beacon.mesh.visible = false; g.finder.trail.mesh.visible = false;
-    avatar.whole();
+    avatar.whole(); stage.clip();
     this.marks();
     this.onOpen();
     P.autoRun = false;
