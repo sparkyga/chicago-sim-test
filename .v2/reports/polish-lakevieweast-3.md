@@ -21,7 +21,9 @@ Street camera of October 2022: 3640, 3256, 3171 and 3312 N Halsted, 3425 N Halst
 
 ## Checks
 
-With the common branch of 07:30 merged in: `book` 8/8, `fronts` 9/9, `papers` 33/33, `free` 12/12 (seed 508232), `data` 17/17, browser `neighbors` 37/37, tsc. `houses` had not finished after twelve minutes at 07:44; an earlier run on this branch, before the last corrections and the merge, ended without a failure.
+With the common branch of 07:30 merged in: `papers` 33/33, `free` 12/12 (seed 508232), `data` 17/17, browser `neighbors` 37/37. With that of 07:44: `book` 8/8, `fronts` 9/9, tsc.
+
+**`houses` 3/4, red** with the common branch of 07:30: 33 places with hand-made things are not in `hung.ts`, from -3039,2238 to 881,-2174, none of them in this part. Before that merge a run on this branch ended without a failure. `hung.ts` was left alone.
 
 Seven views, before and after: 1,449 1,449; 970 967; 1,463 1,462; 1,178 1,175; 1,250 1,250; 1,514 1,512 k triangles, draw calls one more or less. The seventh was not measured to the end.
 
