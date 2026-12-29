@@ -25,12 +25,13 @@ Began on fe95a354, December 29, 04:57 UTC.
 | joints 1 | ba93ef5b | what hangs on or stands before houses against walls, walks, trunks, poles, cars, wires, each other: 3,512 pairs to 2,212 on the whole map before trees, 612 to 208 on a sixth after them; wires through houses 611 to 74, front walks into a house 119 to 2; finder `tests/tools/joints.mjs`; `alleys.bin` made again | 74 wires whose house lies in the next tile; 27 doors and 32 walks with a lamp, rack or sign in the way |
 | flicker 1 | 3bc1bf04 | near plane 0.3 m behind somebody and 0.8 m in the air (0.12 in first person, in games, beside walls); walls by rule give way to what is made by hand; doubled walls in `facades.ts`: 20,756 places to 1,097 | hand-built against hand-built about 5,000 places, many tiny; pop-in, seams, shadows not begun; seven checks accept 0.12 or 0.3 after a game |
 | wickerpark, done | 650e0a1b | 180 large buildings with pages after permits and records, 34 shops where homes stood, nine blocks on Western, Damen and North, Lowe's, the Comptometer factory, Saint Elizabeth and more by hand, 714 roofs | almost no photos, the pages say so; seen only in winter at noon; sidewalks not walked |
+| walks, done | 95dc220b, ba709e9f | one sheet of front walk from the last step to the paving: over the sidewalk 6,431 to 28, slab over paving 6,269 to 6, lawn between steps and sidewalk 983 to 3, no walk 460 to 99; curbs let down before alleys, drives and crossings; park paths without a gray rim, 45,769 m2; 355 things moved out of the way | triangles +1.0 %; 957,652, -2480,-1050, 117,-2060 not done; about 150 slabs on the road that are islands or medians |
 
 ## Tiles, packs and lists
 
-Map tiles are made here, one after the other: viaducts, then walks, on the tiles as they are on main. trees needs none. Each in a commit of its own.
+Map tiles are made here, one after the other: viaducts, then walks, on the tiles as they are on main. trees and viaducts need none. **walks: done at 06:58** on the tiles of main (301 tiles, `overview.bin`, `street.bin`), a second run changes nothing; `build_passages.py` after it. Each in a commit of its own.
 
-To be made again at the end: `hung.ts` on the merged state (`HUNG=1`), then `houses.bin`, `src/world/trunks.json` (`tests/tools/trunks.mjs --list`), then `ways.bin` (fences, trees, floors of back porches, tunnels). After the tiles of viaducts and walks: `pipeline/build_passages.py`.
+To be made again at the end: `hung.ts` on the merged state (`HUNG=1`), then `houses.bin`, `src/world/trunks.json` (`tests/tools/trunks.mjs --list`), then `ways.bin` (fences, trees, floors of back porches, tunnels).
 
 ## Usage
 
