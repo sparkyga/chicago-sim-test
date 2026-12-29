@@ -492,9 +492,10 @@ export function buildYards(p: Pack, plan: Uint8Array | null, size: number, L: La
       }
       for (const [u, v] of parts) { const at_ = (t: number): [number, number] => [f.A[0] + ux * t, f.A[1] + uz * t], g = kept.push(u === 0 && v === L ? f : { ...f, A: to.get(u) ?? at_(u), B: to.get(v) ?? at_(v), leaf: u === 0 ? f.leaf : undefined, at: [u === 0 ? f.at?.[0] : undefined, v === L ? f.at?.[1] : undefined] }) - 1; for (let s = u; s <= v + 3.9; s += 4) { const [x, z] = at_(Math.min(s, v)), k = key(x, z), l = near.get(k); l ? l[l.length - 1] !== g && l.push(g) : near.set(k, [g]); } }
     }
-    // A single panel that holds on to nothing is no fence.
+    // A single panel that holds on to nothing is no fence, and a short one between steps and the open lawn is none either.
     const near_ = (x: number, z: number, o: Line) => { const dx = o.B[0] - o.A[0], dz = o.B[1] - o.A[1], t = clamp(((x - o.A[0]) * dx + (z - o.A[1]) * dz) / (dx * dx + dz * dz || 1)); return Math.hypot(o.A[0] + dx * t - x, o.A[1] + dz * t - z) < 0.35; };
-    const holds = (f: Line) => Math.hypot(f.B[0] - f.A[0], f.B[1] - f.A[1]) > 1.7 || [f.A, f.B].some(([x, z]) => x < 1.5 || z < 1.5 || x > size - 1.5 || z > size - 1.5 || !stops.clear([x - 0.4, z], [x + 0.4, z]) || !stops.clear([x, z - 0.4], [x, z + 0.4]) || [0, 1, -1, 4096, -4096].some((d) => (near.get(key(x, z) + d) ?? []).some((g) => kept[g] !== f && near_(x, z, kept[g]))));
+    const fence_ = (f: Line, [x, z]: P2) => x < 1.5 || z < 1.5 || x > size - 1.5 || z > size - 1.5 || [0, 1, -1, 4096, -4096].some((d) => (near.get(key(x, z) + d) ?? []).some((g) => kept[g] !== f && near_(x, z, kept[g]))), wall_ = ([x, z]: P2) => !stops.clear([x - 0.4, z], [x + 0.4, z]) || !stops.clear([x, z - 0.4], [x, z + 0.4]);
+    const holds = (f: Line) => { const l = Math.hypot(f.B[0] - f.A[0], f.B[1] - f.A[1]); if (l > 1.7 || fence_(f, f.A) || fence_(f, f.B)) return true; /* a leaf that stands open hangs on a fence too */ const a = wall_(f.A), b = wall_(f.B); return l > 1.5 ? a || b : a && (b || !!f.gate?.[1]) || b && !!f.gate?.[0]; };
     up.length = 0; up.push(...kept.filter(holds));
   }
 
