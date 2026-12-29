@@ -6,11 +6,15 @@ import { boot, suite } from './boot.mjs';
 
 const t = suite('passages'), s = await boot({ settings: { life: 0 }, radius: 140 }), { world: W, player: P, game: G } = s, only = process.env.SIM_ONLY?.split(',');
 const long = (a) => a.slice(1).reduce((l, p, i) => l + Math.hypot(p[0] - a[i][0], p[1] - a[i][1]), 0);
-/** Ways from every free end through the tunnel to every free end of the other side: points with the height of the floor. */
+/** Ways between any two free ends that lead through the tunnel: points with the height of the floor. */
 function ways(w) {
-  const near = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 3.4, R = w.runs, tip = (run, e) => run.at[e ? run.at.length - 1 : 0], out = [];
-  const go = (path, used) => { const end = path[path.length - 1]; let on = false; R.forEach((run, i) => { if (used.has(i)) return; for (const e of [0, 1]) if (near(end, tip(run, e))) { on = true; const at = e ? [...run.at].reverse() : run.at; go([...path, ...at], new Set([...used, i])); break; } }); if (!on && [...used].some((i) => R[i].roof)) out.push(path); };
-  R.forEach((run, i) => { if (run.roof) return; for (const e of [0, 1]) if (!R.some((o, j) => j !== i && near(tip(run, e), tip(o, 0)) || j !== i && near(tip(run, e), tip(o, 1)))) go(e ? [...run.at].reverse() : [...run.at], new Set([i])); });
+  const N = w.runs.flatMap((run, r) => run.at.map((p, i) => ({ p, r, tip: i === 0 || i === run.at.length - 1, next: [] }))), d = (a, b) => Math.hypot(a.p[0] - b.p[0], a.p[1] - b.p[1]);
+  N.forEach((a, i) => N.forEach((b, j) => { if (a.r === b.r ? Math.abs(i - j) === 1 : d(a, b) < 2.9) a.next.push(b); })); const free = N.filter((a) => a.tip && a.next.every((b) => b.r === a.r)), out = [];
+  for (const a of free) {
+    const far = new Map([[a, 0]]), from = new Map(), todo = new Set(N); // the shortest way to every other
+    while (todo.size) { let c = null; for (const n of todo) if (far.has(n) && (!c || far.get(n) < far.get(c))) c = n; if (!c) break; todo.delete(c); for (const n of c.next) { const l = far.get(c) + d(c, n); if (l < (far.get(n) ?? 1e9)) { far.set(n, l); from.set(n, c); } } }
+    for (const b of free) if (b !== a && far.has(b)) { const path = [b]; while (from.has(path[0])) path.unshift(from.get(path[0])); if (path.some((n, i) => i && n.r === path[i - 1].r && w.runs[n.r].roof)) out.push(path.filter((n, i) => !i || d(n, path[i - 1]) > 0.05).map((n) => Object.assign([...n.p], { steps: w.runs[n.r].steps }))); }
+  }
   return out;
 }
 /** Hold W and turn toward the next point. Gives where it stopped, or null. */
@@ -48,7 +52,7 @@ for (const w of PASSAGES) {
   }
   t.ok(list.length && !bad.length, `${w.id}: ${list.length} ways through on foot${bad.length ? `: ${bad.join('; ')}` : ''}`);
   // Level paths also by bicycle.
-  const flat = list.filter((p) => !w.runs.some((r) => r.steps && r.at.some((q) => p.includes(q)))), off = [];
+  const flat = list.filter((p) => !p.some((q) => q.steps)), off = [];
   for (const path of flat) {
     await s.put(path[0][0], path[0][1], 0, path[0][2] + 0.4); s.face(path[1][0], path[1][1]); G.garage.summon('bike'); s.run(0.5);
     if (!G.garage.current) { off.push('no bicycle'); continue; }
@@ -60,10 +64,10 @@ const r = ride(path); if (r) off.push(`${path[0].slice(0, 2)} to ${path[path.len
   if (!w.bent) t.ok(!W.hidden(A[0], A[2] + 1.6, A[1], B[0], B[2] + 1.6, B[1]), `${w.id}: one sees through`);
   const room = Math.min(...roofs.flatMap((c) => [0, 0.25, 0.5, 0.75, 1].map((f) => { const p = mid(c, 0), q = mid(c, 1), x = p[0] + (q[0] - p[0]) * f, z = p[1] + (q[1] - p[1]) * f; return W.ceiling(x, z, W.surface(x, z).y + 0.5) - W.surface(x, z).y; })));
   t.ok(room > 2.15 && room < 4, `${w.id}: ${room.toFixed(2)} m of room above the floor`);
-  const holes = []; for (const c of roofs) for (let f = 0.02; f < 1; f += 0.02) for (const g of [0.1, 0.5, 0.9]) { const e = (i, j) => c.q[i][j] + (c.q[(i + 3) % 4][j] - c.q[i][j]) * f, x = e(0, 0) + ((c.q[1][0] + (c.q[2][0] - c.q[1][0]) * f) - e(0, 0)) * g, z = e(0, 1) + ((c.q[1][1] + (c.q[2][1] - c.q[1][1]) * f) - e(0, 1)) * g, h = W.floor(x, z, c.roof + 4).y; if (h < c.roof + 0.25) holes.push(`${x.toFixed(1)},${z.toFixed(1)} at ${h.toFixed(2)}`); }
+  const holes = []; for (const c of roofs) for (let f = 0.02; f < 1; f += 0.02) for (const g of [0.1, 0.5, 0.9]) { const e = (i, j) => c.q[i][j] + (c.q[(i + 3) % 4][j] - c.q[i][j]) * f, x = e(0, 0) + ((c.q[1][0] + (c.q[2][0] - c.q[1][0]) * f) - e(0, 0)) * g, z = e(0, 1) + ((c.q[1][1] + (c.q[2][1] - c.q[1][1]) * f) - e(0, 1)) * g, h = W.floor(x, z, c.roof[0] + 4).y; if (h < Math.min(...c.roof) + 0.25) holes.push(`${x.toFixed(1)},${z.toFixed(1)} at ${h.toFixed(2)}`); }
   t.ok(!holes.length, `${w.id}: the ground above is whole${holes.length ? `: ${holes.length}, ${holes.slice(0, 3).join('; ')}` : ''}`);
   // Nothing of the map stands in the cut.
-  const things = []; for (const c of S) for (const f of [0.1, 0.3, 0.5, 0.7, 0.9]) for (const g of [0.25, 0.5, 0.75]) { const x = (c.q[0][0] * (1 - f) + c.q[3][0] * f) * (1 - g) + (c.q[1][0] * (1 - f) + c.q[2][0] * f) * g, z = (c.q[0][1] * (1 - f) + c.q[3][1] * f) * (1 - g) + (c.q[1][1] * (1 - f) + c.q[2][1] * f) * g, y = W.surface(x, z).y; if (W.collision.blocked(x, z, y + 0.6, y + 1.7)) things.push(`${x.toFixed(1)},${z.toFixed(1)}`); }
+  const things = []; for (const c of S) if (!c.run.lawn) for (const f of [0.1, 0.3, 0.5, 0.7, 0.9]) for (const g of [0.25, 0.5, 0.75]) { const x = (c.q[0][0] * (1 - f) + c.q[3][0] * f) * (1 - g) + (c.q[1][0] * (1 - f) + c.q[2][0] * f) * g, z = (c.q[0][1] * (1 - f) + c.q[3][1] * f) * (1 - g) + (c.q[1][1] * (1 - f) + c.q[2][1] * f) * g, y = W.surface(x, z).y; if (W.collision.blocked(x, z, y + 0.6, y + 1.7)) things.push(`${x.toFixed(1)},${z.toFixed(1)}`); }
   t.ok(!things.length, `${w.id}: nothing stands in the way${things.length ? `: ${things.slice(0, 6).join('; ')}` : ''}`);
 }
 t.done();

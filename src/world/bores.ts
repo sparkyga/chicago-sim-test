@@ -1,12 +1,15 @@
 import { isWater, RAISE } from './classes';
 import type { GroundGeo } from './build/ground';
 
-/** A piece of a way that runs below the ground: four corners in order, each x, z and the height of its floor. With `roof` the ground stays whole above it and is as thick as
- *  from there up, without one the ground is cut open over it, to the centimetre. */
-export interface Bore { p: [number, number, number][]; cls: number; roof?: number }
+/** A piece of a way that runs below the ground: four corners in order, each x, z and the height of its floor. With `roof`, the height of the ceiling
+ *  at its first and its last two corners, the ground stays whole above it and is as thick as from there up. Without one the ground is cut open over it, to the centimetre. */
+export interface Bore { p: [number, number, number][]; cls: number; roof?: readonly [number, number] }
 
 /** Height of the floor over a point, or null beside the piece. */
-export function floorAt({ p }: Bore, x: number, z: number): number | null {
+export const floorAt = ({ p }: Bore, x: number, z: number) => over(p, x, z);
+/** The same for its ceiling. */
+export const roofAt = ({ p, roof: r }: Bore, x: number, z: number) => over([[p[0][0], p[0][1], r![0]], [p[1][0], p[1][1], r![0]], [p[2][0], p[2][1], r![1]], [p[3][0], p[3][1], r![1]]], x, z)!;
+function over(p: Bore['p'], x: number, z: number): number | null {
   for (const [a, b, c] of [[p[0], p[1], p[2]], [p[0], p[2], p[3]]]) {
     const d = (b[1] - c[1]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[1] - c[1]); if (Math.abs(d) < 1e-9) continue;
     const u = ((b[1] - c[1]) * (x - c[0]) + (c[0] - b[0]) * (z - c[1])) / d, v = ((c[1] - a[1]) * (x - c[0]) + (a[0] - c[0]) * (z - c[1])) / d, w = 1 - u - v;

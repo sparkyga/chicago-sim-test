@@ -12,7 +12,7 @@ import { Beyond, HIGH, pieces } from './beyond';
 import { DeckGrid, type DeckPack } from './decks';
 import { HUNG } from './hung';
 import { LANDINGS } from './landings';
-import { boreAt, boxOf, lid, type Bore } from './bores';
+import { boreAt, boxOf, lid, roofAt, type Bore } from './bores';
 import { treadAt, Walks } from './walk';
 import { Green } from './green';
 import { BANKS, PEN, ROOFS, WANT, type Grown } from './build/grow';
@@ -806,7 +806,7 @@ export class World {
     if (a) this.chunkAt(x + a, z)?.decks?.each(x, z, take);
     if (b) this.chunkAt(x, z + b)?.decks?.each(x, z, take);
     if (a && b) this.chunkAt(x + a, z + b)?.decks?.each(x, z, take);
-    if (c?.bores) { const q = boreAt(c.bores, x, z); if (q?.b.roof) { const cls = this.classAt(x, z), y = lid(c.H.at(x - c.x0, z - c.z0), cls); take(y, y - q.b.roof, cls); } } // the ground over a way below it
+    if (c?.bores) { const q = boreAt(c.bores, x, z); if (q?.b.roof) { const cls = this.classAt(x, z), y = lid(c.H.at(x - c.x0, z - c.z0), cls); take(y, y - roofAt(q.b, x, z), cls); } } // the ground over a way below it
     this.walks.each(x, z, take);
   }
 
