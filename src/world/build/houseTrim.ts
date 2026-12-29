@@ -48,7 +48,7 @@ export function houseTrim(a: Pack['a'], size: number, S: Shape, H: HeightGrid, p
   const kind = (X: number, Z: number) => (a.cls as Uint8Array | undefined)?.[Math.min(511, Math.max(0, Math.floor(Z * 2))) * 512 + Math.min(511, Math.max(0, Math.floor(X * 2)))] ?? 0;
   const roadway = (k: number) => k >= 1 && k <= 4;
   /** The walk to a front door, and whether it is of brick: here and there at a house, more often where people care for their gardens. */
-  const leads = new Leads(S, laid, size, (x, z) => taken(x - c, z - c), paths), [wx, wz] = (a as unknown as { at?: number[] }).at ?? [1e9, 1e9];
+  const [wx, wz] = (a as unknown as { at?: number[] }).at ?? [1e9, 1e9], leads = new Leads(S, laid, size, (x, z) => taken(x - c, z - c), paths, wx - c, wz - c);
   const clay = (b: number, x: number, z: number) => (bstyle[b] >= STYLE.FRAME && bstyle[b] <= STYLE.GREYSTONE || bstyle[b] === STYLE.MODERN) && dice(bseed[b], 71) < 0.18 + 0.28 * careAt(wx - c + x, wz - c + z) ? Math.floor(dice(bseed[b], 72) * 3) : -1;
   /** Room that trains and people on platforms need, one cell a metre. Houses beside the L have nothing behind them there. */
   const track = (() => {
