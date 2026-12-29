@@ -84,6 +84,16 @@ export function lowes(k: Kit) {
     const p = k.wall(a, b, c, d), l = Math.hypot(c - a, d - b), n = Math.max(2, Math.round(l / 9)); p.draw.box(0.09, 5.9, 0, 0.2, 1.2, l + 0.1, 0x6f6a62, CUT, 'k'); p.draw.box(0.1, 6.55, 0, 0.3, 0.16, l + 0.2, 0x4b4a47); p.draw.box(0.07, 0.45, 0, 0.16, 1.3, l, 0x7f7263, CUT, 'kb');
     for (let i = 0; i <= n; i++) p.draw.box(0.12, 2.6, -l / 2 + 0.35 + ((l - 0.7) * i) / n, 0.26, 5.4, 0.7, TAN, M.BRICK, 'kbt');
   }
+  // Toward Paulina, and round the corner to the end of the parking lot: every other bay a wide dark pane under a flat awning, the others a sunk panel of paler brick. Guessed.
+  for (const [a, b, c, d, gate] of [[-1650.9, 1461.89, -1649.55, 1523.16, 5], [-1641.66, 1525.81, -1579.31, 1524.48, -1]]) {
+    const p = k.wall(a, b, c, d), D = p.draw, l = Math.hypot(c - a, d - b), n = Math.max(2, Math.round(l / 9)), s = (l - 0.7) / n;
+    for (let i = 0; i < n; i++) {
+      const z = -l / 2 + 0.35 + s * (i + 0.5), w = s - 1.9; D.box(0.07, 3.15, z, 0.14, 4.1, w + 0.9, 0x9d8b72, M.BRICK, 'kb');
+      if (i === gate) { D.box(0.18, 1.7, z, 0.1, 3.4, 4.2, 0x5d6164, 0, 'kb'); for (let j = 1; j < 7; j++) D.box(0.235, j * 0.48, z, 0.03, 0.05, 4.2, 0x44474a, 0, 'kt'); D.box(0.2, 3.5, z, 0.2, 0.2, 4.5, 0x4b4a47); }
+      else if (i % 2) { sheet(p, 0.16, z - w / 2, z + w / 2, 1.3, 4.9, 0xb7a68a, M.BRICK); D.box(0.18, 1.24, z, 0.12, 0.16, w + 0.2, 0xcfc6b4, CUT, 'k'); }
+      else { panes(p, 0.16, z, 1.15, w, 2.7, 4, 2); D.box(0.2, 1.06, z, 0.16, 0.16, w + 0.2, 0xcfc6b4, CUT, 'k'); D.box(0.7, 4.15, z, 1.2, 0.14, w + 0.5, 0x2b3f63); p.bump(0.1, 1.3, z - w / 2 - 0.25, z + w / 2 + 0.25, 4.08, 4.22); }
+    }
+  }
   { // Entrance.
     const p = k.wall(-1572.14, 1523.93, -1473.22, 1522.28); p.frame(0, 0, 14, 0); const D = p.draw; D.box(1.1, 4.4, 0, 2.6, 8.8, 17, BLUE, CUT, 'b'); p.bump(-0.2, 2.4, -8.5, 8.5, 0, 8.8); D.box(1.1, 8.9, 0, 2.8, 0.22, 17.3, 0xd5d3cb);
     D.box(2.44, 1.9, 0, 0.12, 3.8, 11, 0x1d1e20, 0, 'kb'); for (let i = 0; i < 6; i++) sheet(p, 2.52, -5.4 + i * 1.8, -5.4 + i * 1.8 + 1.7, 0.1, i === 2 || i === 3 ? 2.5 : 3.6, 0x39464c, M.WINDOW); D.box(3.4, 4.1, 0, 2, 0.24, 13, 0xd5d3cb); p.bump(2.4, 4.4, -6.5, 6.5, 3.98, 4.22);
@@ -156,3 +166,32 @@ export function hotel(k: Kit) {
     const p = k.wall(a, b, c, d), l = Math.hypot(c - a, d - b); floor(p, l, 3.9, g, 0x3a3c3e, g.length > 2 ? '1551' : undefined); letters(p, 'HYATT PLACE', 9.5, 1.3, 0.16, 26.6, l / 2 - 6.2, '#f4f2ea', '#2b3440');
   }
 }
+
+/** Club Lucky at Wabansia and Honore: its name in pink neon over the corner, on a dark board that looks at both streets. The board itself is a guess. */
+export function lucky(k: Kit) {
+  const p = k.at(-1969.2, 837.6, -3 * Math.PI / 4), D = p.draw; D.box(0.1, 4.7, 0, 0.5, 1.9, 4.6, 0x1c1d22, 0); D.box(0.1, 5.72, 0, 0.6, 0.14, 4.8, 0xb23a5c); D.box(0.1, 3.68, 0, 0.6, 0.14, 4.8, 0xb23a5c); p.bump(-0.2, 0.4, -2.4, 2.4, 3.6, 5.8);
+  letters(p, 'CLUB', 2.5, 0.85, 0.38, 5.1, 0, '#ff9dbd'); letters(p, 'LUCKY', 3.4, 0.85, 0.38, 4.2, 0, '#ff9dbd');
+  // One dark band over the windows of both streets, in place of the made-up shop names.
+  for (const [a, b, c, d] of [[-1968.9, 837.3, -1954.4, 836.9], [-1969.5, 812.7, -1968.9, 837.3]]) { const q = k.wall(a, b, c, d), l = Math.hypot(c - a, d - b); q.draw.box(0.16, 3.42, 0, 0.34, 1.05, l, 0x1c1d22, 0, 'k'); q.draw.box(0.2, 3.97, 0, 0.42, 0.08, l + 0.1, 0xb23a5c); if (l < 20) letters(q, 'RESTAURANT', 4.6, 0.55, 0.36, 3.42, -1.5, '#f2efe6'); }
+}
+/** The day nursery at 2129 W North, 2016: slate above, cast stone below, tiles like wood round the door, says its architects' page; which part is where is a guess. */
+export function nursery(k: Kit) {
+  const p = k.wall(-2574.3, 1073.7, -2603.4, 1074.5), D = p.draw; floor(p, 29.1, 3.9, [['panes', 9], ['lobby', 5], ['panes', 9], ['panes', 6]], 0xb9b4a8); letters(p, 'JCYS LUTZ FAMILY CENTER', 7.6, 0.56, 0.3, 3.45, 9.6, '#2c3a4a', '#d8d3c6'); D.box(0.12, 8.05, 0, 0.36, 0.2, 29.3, 0x3a3d40);
+}
+
+/** Street doors for long fronts whose only door the rules put round the corner: along the wall in shares of its length, a surround of stone or a dark frame under a slab, a pane over the door, one step. */
+type Doors = [ax: number, az: number, bx: number, bz: number, at: number[], stone: number, leaf: number, late?: boolean];
+export const DOORS: Record<string, Doors> = {
+  hoyne1322: [-2480.28, 1596.71, -2480.98, 1569.26, [0.17, 0.5, 0.83], 0xcabfa6, 0x4a2f22], leavitt1307: [-2661.79, 1642.74, -2661.35, 1664.23, [0.5], 0xcabfa6, 0x24372e], hirsch2354: [-3064.96, 1470.28, -3032.95, 1469.78, [0.25, 0.75], 0xcabfa6, 0x5a2a22],
+  lemoyne1757: [-1840.74, 1223.8, -1859.04, 1224.16, [0.5], 0x3a3c40, 0x8a6242, true], potomac2214: [-2761.25, 1665.34, -2724.98, 1664.41, [0.13, 0.38, 0.62, 0.87], 0xcabfa6, 0x3a2a22], schiller1909: [-2065.44, 1433.56, -2083.02, 1433.8, [0.5], 0x2a2b2d, 0xa9794c, true],
+  wood1652: [-1886.3, 880.27, -1886.62, 863.5, [0.5], 0xcabfa6, 0x24372e], wood1311: [-1822.36, 1574.21, -1837.28, 1591.31, [0.5], 0xcabfa6, 0x4a2f22], leavitt1335: [-2659.82, 1539.8, -2659.7, 1543.76, [0.5], 0x8d8a83, 0x5a3c28, true],
+  lemoyneA: [-2656.39, 1300.41, -2651.66, 1300.29, [0.5], 0xb9ab8f, 0x5a2a22, true], lemoyneB: [-2636.58, 1300.1, -2632.15, 1299.98, [0.5], 0xb9ab8f, 0x24372e, true],
+};
+export const doors = ([ax, az, bx, bz, at, stone, leaf, late]: Doors) => (k: Kit) => {
+  const l = Math.hypot(bx - ax, bz - az), p = k.wall(ax, az, bx, bz), D = p.draw;
+  for (const t of at) {
+    const z = (t - 0.5) * l, w = late ? 1.7 : 2; D.box(0.09, 1.75, z, 0.18, 4, w, stone, CUT, 'b'); D.box(0.2, 1.45, z, 0.06, 2.6, 1.24, 0x17181a, 0, 'kb'); D.box(0.24, 1.28, z, 0.05, 2.12, 1.04, leaf, late ? 0 : M.BOARDS, 'kb'); sheet(p, 0.24, z - 0.5, z + 0.5, 2.4, 2.7, 0x39464c, M.WINDOW);
+    if (!late) sheet(p, 0.275, z - 0.32, z + 0.32, 1.3, 2.15, 0x39464c, M.WINDOW); D.box(0.29, 1.25, z + 0.4, 0.05, late ? 0.6 : 0.12, 0.05, 0xb9bbb8, G); D.box(late ? 0.55 : 0.2, late ? 3 : 3.55, z, late ? 1.1 : 0.4, late ? 0.14 : 0.3, w + 0.3, late ? 0x2a2b2d : stone, CUT);
+    D.box(0.42, 0.02, z, 0.84, 0.36, w - 0.2, 0xb5b0a4, CUT, 'b'); if (!late) for (const e of [1, -1]) D.box(0.22, 1.7, z + e * (w / 2 - 0.16), 0.12, 3.3, 0.3, stone, CUT, 'kb');
+  }
+};

@@ -17,6 +17,7 @@ import * as W from './nearnorth-towers';
 import * as V from './nearnorth-wells';
 import * as Wk from './nearnorth-works';
 import { nearnorthShops } from './nearnorth-shops';
+import { nearnorthRest } from './nearnorth-rest';
 
 /** Near North Side: what is added by hand to schools, churches, parks and houses, see world/book/nearnorth.ts for the walls themselves. */
 export function nearnorth(g: Game) {
@@ -114,4 +115,5 @@ export function nearnorth(g: Game) {
   group(g, 'nnogden', 743.4, 1966, 160, (k) => board(k.at(743.4, 1966, 0), 0, 0, Math.PI, ['OGDEN INTERNATIONAL SCHOOL', 'JENNER CAMPUS'], { w: 3.4, h: 1.1, bg: '#23405f' })); clear(g, 743.4, 1966, 3);
   group(g, 'nnpolice', 535, 1870, 'chunk', S.police);
   nearnorthShops(g);
+  nearnorthRest(g);
 }

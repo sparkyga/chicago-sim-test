@@ -13,6 +13,8 @@ import LISTED from '../trunks.json';
 const set = (...k: number[]) => { const o = new Uint8Array(256); for (const c of k) o[c] = 1; return o; };
 const PAVED = set(C.SIDEWALK, C.PLAZA, C.PAVED, C.CURB, C.TACTILE, C.REDBRICK, C.YELLOWBRICK, C.BRICKS), PATHS = set(C.PATH, C.TRAIL, C.STEPS, C.PIER, C.BOARDWALK, C.DECK);
 const ROAD = set(C.STREET, C.HIGHWAY, C.PAINT_WHITE, C.PAINT_YELLOW, C.PAINT_GREEN, C.WALL), NEVER = set(C.STREET, C.HIGHWAY, C.PAINT_WHITE, C.PAINT_YELLOW, C.PAINT_GREEN, C.ALLEY, C.SERVICE, C.PARKING, C.LOT_PAINT, C.LAKE, C.RIVER, C.POND, C.POOL, C.COURT, C.COURT_PAINT, C.TRACK, C.TIES, C.PLATFORM, C.INFIELD, C.BUILDING);
+/** Where the tree of a yard may stand. */
+const EARTH = set(C.LAWN, C.GRASS, C.MEADOW, C.WOODS, C.FLOWERS, C.DIRT);
 /** What of the street furniture has a stem of so many metres: some of it is thin, and not solid. */
 export const STEM: Record<number, number> = { [P.LAMP]: 0.14, [P.SIGNAL]: 0.15, [P.STOP]: 0.05, [P.BENCH]: 0.6, [P.BUS]: 0.05, [P.HYDRANT]: 0.16, [P.BIKERACK]: 0.35, [P.BIN]: 0.3, [P.MAILBOX]: 0.35, [P.POLE]: 0.17, [P.PAY]: 0.2, [P.SIGN]: 0.05, [P.PLANTER]: 0.5, [P.NEWS]: 0.24, [P.BOARD]: 0.3, [P.FLAG]: 0.1 };
 /** Room to pass on a walk, and how far from the curb a trunk stands there: its near side, in metres. */
@@ -38,6 +40,7 @@ export class Stands {
   private over: number[]; private curbs = new Map<number, number[]>(); private things = new Map<number, number[]>(); private walls = new Map<number, number[]>(); private mouths: number[];
   /** Where trunks stand already. */ private taken = new Map<number, number[]>();
   /** `plan`: the ground with the houses drawn in (plan.ts). `cars` five numbers each, `lines` fences of the map: ends in chunk metres. `shut`: a place made by hand that wants no trees. */
+  private boards: Float32Array[]; private sills = new Map<number, number[]>();
   constructor(a: Pack['a'], private size: number, private plan: Uint8Array | null, private H: HeightGrid, posts: number[], private steps: number[], private doors: number[], private pads: number[], private feet: number[], private cars: Float32Array, lines: number[][], private shut: (x: number, z: number) => boolean) {
     this.over = (a as unknown as { over?: number[] }).over ?? [];
     const q = size / 65535, sk = a.sk as Uint16Array | undefined;
@@ -46,6 +49,7 @@ export class Stands {
     for (let i = 0; i < posts.length; i += 5) this.point(this.things, posts[i], posts[i + 1], posts[i + 2]);
     for (const [ax, az, bx, bz] of lines) this.line(this.walls, ax, az, bx, bz, 0);
     this.mouths = drives(a, size);
+    this.boards = (a as unknown as { porches?: Float32Array[] }).porches ?? []; for (const b of this.boards) for (let i = 0, j = 6; i < 8; j = i, i += 2) this.line(this.sills, b[j], b[j + 1], b[i], b[i + 1], 0);
     const [u, v] = (this.from = ((a as unknown as { at?: [number, number] }).at ?? [size / 2, size / 2]).map((w) => w - size / 2)); for (const [x, z, r = 0.25] of LISTED as number[][]) if (x > u - 2 && z > v - 2 && x < u + size + 2 && z < v + size + 2) { this.point(this.made, x - u, z - v, r); this.point(this.listed, x - u, z - v, 0.25); }
     const { bstyle, bp0, pr0, rv0, vxy, pz0, pz1 } = a, m = size / 2;
     if (bstyle) for (let b = 0; b < bstyle.length; b++) for (let k = bp0[b]; k < bp0[b + 1]; k++) for (let r = pr0[k]; r < pr0[k + 1]; r++) for (let i = rv0[r], e = rv0[r + 1], j = e - 1; i < e; j = i++) this.line(this.sides, m + vxy[j * 2] * 0.01, m + vxy[j * 2 + 1] * 0.01, m + vxy[i * 2] * 0.01, m + vxy[i * 2 + 1] * 0.01, pz1[k] * 0.01, pz0[k] * 0.01);
@@ -77,6 +81,28 @@ export class Stands {
   /** How far it is to a wall that stands at the height y, up to r. */
   wall(x: number, z: number, r: number, y: number) { return this.nearest(this.sides, x, z, r, y)?.[0] ?? r; }
 
+  /** The back porch that stands over this spot, with a hand of air around it. */
+  porch(x: number, z: number) { for (const b of this.boards) if (Math.abs(x - b[0]) < 14 && Math.abs(z - b[1]) < 14) { let q = 0; for (let i = 0, j = 6; i < 8; j = i, i += 2) q += Math.sign((b[i] - b[j]) * (z - b[j + 1]) - (b[i + 1] - b[j + 1]) * (x - b[j])); if (Math.abs(q) === 4) return b; } return null; }
+  /** How far it is to the next back porch, up to r. */
+  rail(x: number, z: number, r: number) { return this.nearest(this.sills, x, z, r)?.[0] ?? r; }
+  /** The survey saw a tree where the back porch is: it grows in the yard before it, at most five metres away, on open earth, and with room to walk between the two if there is any. Null if the yard has no such place. */
+  yard(x: number, z: number, r: number): [number, number] | null {
+    const b = this.porch(x, z); if (!b) return null; const l = Math.hypot(b[2] - b[0], b[3] - b[1]), nx = (b[2] - b[0]) / l, nz = (b[3] - b[1]) / l, all: [number, number, number][] = []; // out of the house
+    for (let d = 0.6; d <= 5; d += 0.4) for (let q = 0; q < 24; q++) {
+      const X = x + d * Math.cos(q * 0.2618), Z = z + d * Math.sin(q * 0.2618), out = (X - b[2]) * nx + (Z - b[3]) * nz; if (X < 0.6 || Z < 0.6 || X > this.size - 0.6 || Z > this.size - 0.6 || !EARTH[this.at(X, Z)] || out < -l) continue;
+      const gap = this.rail(X, Z, 1.2), wall = this.wall(X, Z, 1.5, this.H.at(X, Z) + 1.5); all.push([d + (1.2 - gap) * 3 + (1.5 - wall) * 2 + (out < 0 ? 2 : 0), X, Z]);
+    }
+    all.sort((p, q) => p[0] - q[0]);
+    for (const [, X, Z] of all) { if (!this.good(X, Z, r, false) || this.shut(X, Z) || this.hits(this.taken, X, Z, 2)) continue; let clear = true; for (let q = 0; q < 8 && clear; q++) clear = EARTH[this.at(X + (r + 0.3) * Math.cos(q * 0.7854), Z + (r + 0.3) * Math.sin(q * 0.7854))] > 0; if (clear && !this.between(x, z, X, Z)) return [X, Z]; }
+    return null;
+  }
+  /** Does a fence of the map stand between two places? Then the other one is in somebody else's yard. */
+  private between(ax: number, az: number, bx: number, bz: number) {
+    const side = (px: number, pz: number, qx: number, qz: number, x: number, z: number) => (qx - px) * (z - pz) - (qz - pz) * (x - px) > 0;
+    for (let i = 0, n = Math.ceil(Math.hypot(bx - ax, bz - az) / 2); i <= n; i++) { const X = ax + ((bx - ax) * i) / n, Z = az + ((bz - az) * i) / n; for (let v = -1; v <= 1; v++) for (let u = -1; u <= 1; u++) { const c = this.walls.get((Math.floor(Z / 4) + v) * 128 + Math.floor(X / 4) + u); if (c) for (let k = 0; k < c.length; k += 6) if (side(c[k], c[k + 1], c[k + 2], c[k + 3], ax, az) !== side(c[k], c[k + 1], c[k + 2], c[k + 3], bx, bz) && side(ax, az, bx, bz, c[k], c[k + 1]) !== side(ax, az, bx, bz, c[k + 2], c[k + 3])) return true; } }
+    return false;
+  }
+
   /** The first flight of steps that a trunk of radius r stands on or before. */
   private before(x: number, z: number, r: number, stay: boolean): boolean {
     const S = this.steps, D = this.doors, M = this.mouths;
@@ -104,7 +130,7 @@ export class Stands {
   /** May a trunk of radius r stand here? `stay`: one that is there already gets a little more patience than a new place. `curb`: on paved ground nowhere but at the curb. */
   good(x: number, z: number, r: number, stay: boolean, curb = false): boolean {
     const k = this.at(x, z), m = stay ? r * 0.5 : r + 0.08; if (k < 0) return stay;
-    if (NEVER[k] || PATHS[k]) return false;
+    if (NEVER[k] || PATHS[k] || (stay ? this.porch(x, z) : this.rail(x, z, r + 0.1) < r + 0.1 || this.porch(x, z))) return false;
     let hard = PAVED[k] > 0;
     for (let q = 0; q < 8; q++) { const c = this.at(x + m * Math.cos(q * 0.7854), z + m * Math.sin(q * 0.7854)); if (c < 0) continue; if (c === C.BUILDING || !stay && (NEVER[c] || PATHS[c])) return false; if (!stay && PAVED[c]) hard = true; }
     if (!stay) for (let q = 0; q < 8; q++) if (this.at(x + (r + 0.35) * Math.cos(q * 0.7854), z + (r + 0.35) * Math.sin(q * 0.7854)) === C.BUILDING) return false;
@@ -124,6 +150,14 @@ export class Stands {
     const w = this.nearest(this.sides, x, z, R, y); if (!w || w[0] < 0.05) return null;
     for (const d of [Math.min(R - w[0], 1.6), Math.min(R - w[0], 0.8)]) { const X = x + ((x - w[1]) / w[0]) * d, Z = z + ((z - w[2]) / w[0]) * d; if (d > 0.3 && this.rim(X, Z) > Math.min(5, this.rim(x, z)) - 0.01 && this.good(X, Z, r, false) && !this.shut(X, Z) && !this.near(X, Z, x, z) && this.wall(X, Z, R, y) > w[0] + d * 0.6) return [X, Z]; }
     return null;
+  }
+  /** Which way a walk lies that the trunk of a tree on a lawn touches, and how much of it: the raster knows walks to half a metre only, so a hand of grass belongs between the two. */
+  private touch(x: number, z: number, r: number): [number, number, number] { let u = 0, v = 0, n = 0; for (let q = 0; q < 16; q++) { const a = Math.cos(q * 0.3927), b = Math.sin(q * 0.3927), k = this.at(x + (r + 0.3) * a, z + (r + 0.3) * b); if (k >= 0 && (PAVED[k] && k !== C.CURB || PATHS[k])) { u += a; v += b; n++; } } return [u, v, n]; }
+  /** Half a step away from the walk beside it, or null if it stands well or has no room for that. */
+  shy(x: number, z: number, r: number): [number, number] | null {
+    if (!EARTH[this.at(x, z)]) return null; const [u, v, n] = this.touch(x, z, r), l = Math.hypot(u, v); if (!n || l < 0.5) return null; let best = n, out: [number, number] | null = null;
+    for (const d of [0.25, 0.45, 0.7]) { const X = x - (u / l) * d, Z = z - (v / l) * d; if (X < 0.1 || Z < 0.1 || X > this.size - 0.1 || Z > this.size - 0.1) break; if (!EARTH[this.at(X, Z)]) break; const m = this.touch(X, Z, r)[2]; if (m < best && this.good(X, Z, r, false) && !this.shut(X, Z) && !this.near(X, Z, x, z)) { best = m; out = [X, Z]; if (!m) break; } }
+    return out;
   }
   /** Between two walls less than `wide` metres apart? */
   private slot(x: number, z: number, wide: number) {

@@ -3,6 +3,7 @@ import type { Page } from './index';
 
 /** Every part of the book. If two pages are about one building, the first counts. A new part is one line. */
 export const PARTS: Record<string, Part<Page[]>> = {
+  rest: part(() => import('./rest'), (m) => m.rest),
   lakeviewwest: part(() => import('./lakeviewwest'), (m) => m.lakeviewwest),
   lakevieweast: part(() => import('./lakevieweast'), (m) => m.lakevieweast),
   lakevieweast2: part(() => import('./lakevieweast-south'), (m) => m.sides),
@@ -13,6 +14,7 @@ export const PARTS: Record<string, Part<Page[]>> = {
   northcenter: part(() => import('./northcenter'), (m) => m.northcenter),
   bucktown: part(() => import('./bucktown'), (m) => m.bucktown),
   wickerpark: part(() => import('./wickerpark'), (m) => m.wickerpark),
+  wickerparkhouses: part(() => import('./wickerpark-houses'), (m) => m.wickerparkhouses),
   ukrainian: part(() => import('./ukrainian'), (m) => m.ukrainian),
   westtown: part(() => import('./westtown'), (m) => m.westtown),
   gooseisland: part(() => import('./gooseisland'), (m) => m.gooseisland),
