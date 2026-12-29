@@ -14,16 +14,20 @@ export interface Front {
   /** Bays: metres from the middle, width. */ bays?: number[]; bw?: number; bay?: number; code?: number;
   /** Flat piers over the whole height, how many spaces between them, colour. */ piers?: number; pier?: number; top?: number;
   /** The way in: metres from the middle, and what is over it. */ door?: number; over?: 'steel' | 'cloth' | 'stone'; tint?: number;
-  /** A row of houses: how many, and the colours that take turns. */ houses?: number; cols?: number[]; trim?: number;
+  /** A row of houses: how many, and the colours that take turns. */ houses?: number; cols?: number[]; trim?: number; /** Sashes of this colour in bays and houses, each window in two halves; without it plain panes in dark frames. */ frame?: number;
 }
 
 const chance = (a: number, b: number) => { const v = Math.sin(a * 12.99 + b * 78.23) * 43758.55; return v - Math.floor(v); };
 /** Panes as the painted walls beside them have them: most are dark, some have a blind or a curtain, some a light at night. Glass that mirrors the sky would stand out as a pale plate. */
-function win(D: Shape, x: number, y: number, z: number, w: number, h: number, o: { cols: number; rows: number; trim: number; head?: number; sill?: boolean }) {
-  const q = (e: number, a: number, b: number, c: number, d: number, color: number, m = 0) => D.quad([x + e, c, b], [x + e, c, a], [x + e, d, a], [x + e, d, b], color, m), a = z - w / 2, b = z + w / 2, r = chance(y, z), s = chance(z, y + w);
-  q(0.02, a - 0.1, b + 0.1, y - 0.1, y + h + 0.1, IRON); q(0.035, a, b, y, y + h, 0x262e34, r > 0.62 ? M.WINDOW : 0); if (s < 0.3) q(0.045, a, b, y + h * (0.35 + s), y + h, 0xa39d8e); else if (s < 0.5) { q(0.045, a, a + w * 0.2, y, y + h, 0x8d887c); q(0.045, b - w * 0.2, b, y, y + h, 0x8d887c); }
-  for (let i = 1; i < o.cols; i++) q(0.055, a + (w * i) / o.cols - 0.04, a + (w * i) / o.cols + 0.04, y, y + h, IRON); for (let i = 1; i < o.rows; i++) q(0.055, a, b, y + (h * i) / o.rows - 0.04, y + (h * i) / o.rows + 0.04, IRON);
+function win(D: Shape, x: number, y: number, z: number, w: number, h: number, o: { cols: number; rows: number; trim: number; head?: number; sill?: boolean; f?: number }) {
+  const q = (e: number, a: number, b: number, c: number, d: number, color: number, m = 0) => D.quad([x + e, c, b], [x + e, c, a], [x + e, d, a], [x + e, d, b], color, m), a = z - w / 2, b = z + w / 2, r = chance(y, z), s = chance(z, y + w), F = o.f ?? IRON;
+  q(0.02, a - 0.1, b + 0.1, y - 0.1, y + h + 0.1, F); q(0.035, a, b, y, y + h, 0x262e34, r > 0.62 ? M.WINDOW : 0); if (s < 0.3) q(0.045, a, b, y + h * (0.35 + s), y + h, 0xa39d8e); else if (s < 0.5) { q(0.045, a, a + w * 0.2, y, y + h, 0x8d887c); q(0.045, b - w * 0.2, b, y, y + h, 0x8d887c); }
+  for (let i = 1; i < o.cols; i++) q(0.055, a + (w * i) / o.cols - 0.04, a + (w * i) / o.cols + 0.04, y, y + h, F); for (let i = 1; i < o.rows; i++) q(0.055, a, b, y + (h * i) / o.rows - 0.04, y + (h * i) / o.rows + 0.04, F);
   D.box(x + 0.08, y - 0.18, z, 0.18, 0.16, w + 0.3, o.trim, CUT, 'klr'); if (o.head) D.box(x + 0.05, y + h + 0.2, z, 0.12, o.head, w + 0.3, o.trim, CUT, 'klr');
+}
+/** A wide opening: one window of so many panes, or, where the sashes have a colour, so many windows side by side with wall between them. */
+function lights(D: Shape, x: number, y: number, z: number, w: number, h: number, n: number, o: { trim: number; head?: number; sill?: boolean; f?: number }) {
+  if (o.f === undefined) return win(D, x, y, z, w, h, { ...o, cols: n, rows: 1 }); const u = (w + 0.3) / n; for (let i = 0; i < n; i++) win(D, x, y, z - (w + 0.3) / 2 + u * (i + 0.5), u - 0.3, h, { ...o, cols: 1, rows: 2 });
 }
 /** A balcony with its door behind it. The sheet of glass or metal costs a sixth of the bars. */
 function balcony(D: Shape, y: number, z: number, w: number, d: number, rail: Front['rail'], slab: number) {
@@ -47,13 +51,13 @@ export function front(k: Kit, f: Front) {
   if (f.top !== undefined) { D.box(0.16, H + 0.2, 0, 0.44, 0.34, l + 0.2, f.top, CUT, 'k'); D.box(0.1, H - 0.35, 0, 0.26, 0.3, l, f.top, CUT, 'k'); }
   for (const z of f.balc ?? []) for (let i = f.from ?? 0; i < f.n; i++) balcony(D, f.y + f.u * i + 0.1, z, f.w ?? 3, f.d ?? 1.4, f.rail ?? 'sheet', f.slab ?? 0xb9b2a5);
   for (const z of f.bays ?? []) { const w = f.bw ?? 3, c = f.bay ?? 0x8a5a46, d = 0.75; D.box(d / 2, (f.y - 0.5 + H) / 2, z, d, H - f.y + 0.5, w, c, f.code ?? B, 'k'); D.box(d / 2, H + 0.06, z, d + 0.16, 0.16, w + 0.2, f.trim ?? 0xcfc6b2, CUT, 'k'); D.box(d / 2, f.y - 0.56, z, d + 0.1, 0.16, w + 0.14, f.trim ?? 0xcfc6b2, CUT, 'k'); if (f.y < 3) p.bump(0, d, z - w / 2, z + w / 2, f.y - 0.5, H);
-    for (let i = 0; i < f.n; i++) win(D, d, f.y + f.u * i + 0.45, z, w - 0.7, f.u - 1.15, { cols: 3, rows: 1, trim: f.trim ?? 0xcfc6b2, sill: true }); }
+    for (let i = 0; i < f.n; i++) lights(D, d, f.y + f.u * i + 0.45, z, w - 0.7, f.u - 1.15, 3, { trim: f.trim ?? 0xcfc6b2, sill: true, f: f.frame }); }
   if (f.door !== undefined) entry(p, f.door, f.over, f.tint ?? 0x2e3234);
   if (f.houses) { // each house: a pier at the party wall, a step, a door with a hood, a bay on every second one, a parapet of its own height
     const n = f.houses, u = l / n, cs = f.cols ?? [0x8b4b3c], st = f.trim ?? 0xc9c0ad; for (let i = 0; i < n; i++) { const c = cs[i % cs.length], z = -l / 2 + u * (i + 0.5), m = i % 2 ? 1 : -1, dz = z + m * u * 0.28, wz = z - m * u * 0.16;
       D.box(0.03, H / 2, z, 0.1, H + 0.9, u - 0.08, c, B, 'kbt'); D.box(0.06, 0.35, z, 0.16, 1.5, u - 0.08, st, CUT, 'kb'); D.box(-0.02, H + 0.45 + (i % 3) * 0.22, z, 0.5, 0.9 + (i % 3) * 0.44, u - 0.1, c, B, 'b'); D.box(0, H + 0.95 + (i % 3) * 0.44, z, 0.62, 0.16, u, st, CUT);
       p.box(0.5, 0, dz, 0.9, 0.7, 1.5, 0xb4aea1, CUT, 'kb'); D.box(0.1, 1.55, dz, 0.08, 2.4, 1.05, [0x2f3c36, 0x5a2a26, 0x27313f, 0x3b2c22][(i * 3) % 4], 0, 'k'); D.box(0.45, 2.95, dz, 0.8, 0.16, 1.6, IRON, 0, 'k'); D.box(0.13, 2.2, dz - m * 0.8, 0.14, 0.3, 0.14, 0xffe2a6, M.LAMP, 'k');
-      for (let j = 0; j < f.n; j++) { const y = f.y + f.u * j, W = u * 0.5; if (j && j < 3 && i % 2 === 0) { D.box(0.4, y + f.u / 2 - 0.1, wz, 0.72, f.u, W + 0.5, j ? 0x4d5355 : c, M.CORRUGATED, 'k'); win(D, 0.76, y + 0.45, wz, W, f.u - 1.2, { cols: 3, rows: 1, trim: 0x4d5355 }); } else win(D, 0.09, y + 0.6, wz, W, f.u - 1.3, { cols: 2, rows: 1, trim: st, head: 0.2 }); if (j) win(D, 0.09, y + 0.6, dz, 1, f.u - 1.3, { cols: 1, rows: 2, trim: st, head: 0.2 }); } } }
+      for (let j = 0; j < f.n; j++) { const y = f.y + f.u * j, W = Math.min(u * 0.5, 2.7); if (j && j < 3 && i % 2 === 0) { D.box(0.4, y + f.u / 2 - 0.1, wz, 0.72, f.u, W + 0.5, j ? 0x4d5355 : c, M.CORRUGATED, 'k'); lights(D, 0.76, y + 0.45, wz, W, f.u - 1.2, 3, { trim: 0x4d5355, f: f.frame }); } else lights(D, 0.09, y + 0.6, wz, W, f.u - 1.3, 2, { trim: st, head: 0.2, f: f.frame }); if (j) win(D, 0.09, y + 0.6, dz, 1, f.u - 1.3, { cols: 1, rows: 2, trim: st, head: 0.2, f: f.frame }); } } }
 }
 /** A garage: fins before the open floors, a glazed stair at one end, a way in with its bar and its word. */
 function deck(k: Kit, [bx, bz, ax, az]: Wall, H: number, n: number, o: { at?: number; stair?: 1 | -1; fin?: number } = {}) {
@@ -80,7 +84,7 @@ function sunrise(k: Kit) {
 }
 const draw = (F: Front[]) => (k: Kit) => { for (const f of F) front(k, f); };
 /** One group for a few fronts. What the map and the rules put before their doors goes: other steps, hedges, a trunk at the wall. */
-function put(g: Game, id: string, x: number, z: number, F: Front[]) {
+export function put(g: Game, id: string, x: number, z: number, F: Front[]) {
   for (const { q: [bx, bz, ax, az], houses, door } of F) {
     if (houses) { clearWall(g, ax, az, bx, bz, 1.9, { furniture: false, cars: false, plants: true, doors: true }); clearWall(g, ax, az, bx, bz, 3.6, { trees: false, furniture: false, cars: false, plants: true }); continue; }
     if (door === undefined) continue; const l = Math.hypot(bx - ax, bz - az), e = (d: number): [number, number] => { const t = 0.5 - d / l; return [ax + (bx - ax) * t, az + (bz - az) * t]; }; // -z runs from a to b

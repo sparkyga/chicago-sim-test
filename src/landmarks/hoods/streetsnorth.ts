@@ -5,6 +5,7 @@ import { cornerTurret } from './parts';
 import { bay } from '../exteriors/townhouses';
 import { pitched, stage } from '../exteriors/roofs';
 import { canopy, cornice, mine, volume, win } from '../exteriors/facade';
+import { inside } from './northcenter-shops';
 import { blade, box, clear, group, quarter, write, SERIF, type Draw, type Kit, type Place } from '../exteriors/kit';
 
 /** Main streets north of Fullerton Avenue: the rows of shops: what is added by hand, see world/book/streetsnorth.ts for the walls themselves. */
@@ -25,6 +26,7 @@ export function streetsnorth(g: Game) {
   ]);
   group(g, 'sn:clark3264', -180, -2392, 240, rosettes);
   group(g, 'sn:halsted3356', 38, -2607, 240, painted);
+  group(g, 'sn:halsted3256', 46, -2400, 260, stables);
   group(g, 'sn:clark2531', 648, -985, 240, deming);
   group(g, 'sn:lincoln2575', -272, -975, 200, diner);
   group(g, 'sn:diversey601', 518, -1405, 240, pairs);
@@ -169,12 +171,28 @@ function balls(k: Kit) {
 /** 3171 North Halsted, a saloon of 1912: a cornice of stone that flares out, brick basketwork under it, two stone bands. */
 function saloon(k: Kit) {
   const LIME = 0xc7bba2;
-  for (const q of [[99.9, -2210.2, 72.5, -2209.9], [72.5, -2209.9, 70.8, -2208.1], [70.8, -2208.1, 71.3, -2182.1]] as AB[]) {
+  // Two floors only at the corner: along Halsted a row of low shops begins after nine metres.
+  for (const q of [[92.9, -2210.1, 72.5, -2209.9], [72.5, -2209.9, 70.8, -2208.1], [70.8, -2208.1, 70.95, -2200.9]] as AB[]) {
     const [p, l] = face(k, q, 6.36), S = p.draw, y = 7.35;
     S.quad([0.05, y, l / 2], [0.05, y, -l / 2], [0.62, y + 0.75, -l / 2 - 0.25], [0.62, y + 0.75, l / 2 + 0.25], LIME, CUT); S.box(0.3, y + 0.84, 0, 0.72, 0.2, l + 0.5, LIME, CUT); for (let i = 0, n = Math.round(l / 0.55); i < n; i++) S.box(0.3, y + 0.32, l / 2 - (l * (i + 0.5)) / n, 0.1, 0.5, 0.08, 0xa89c84, 0, 'k');
     S.box(0.07, y - 0.08, 0, 0.18, 0.18, l + 0.05, LIME, CUT, 'k');
     if (l > 5) p.board(l - 0.2, 0.36, (c, W, H) => { box(c, 0, 0, W, H, '#7a4338'); c.fillStyle = '#945a4b'; const s = H / 3; for (let i = 0; i * s < W; i++) for (let j = 0; j < 3; j++) if ((i + j) % 2) c.fillRect(i * s + 1, j * s + 1, s - 2, s - 2); }, 0.06, y - 0.37, 0, { px: 48 });
   }
+}
+
+/** 3256 North Halsted, once the stables of a department store, after pictures of a street camera of October 2022: one great gate of green boards under a flat arch, two pairs of tall windows under blind arches, four small windows
+ *  high up at the north end, corners cut in bands, bricks that step out under a straight edge. */
+function stables(k: Kit) {
+  const W = 0x9a4f3c, DK = 0x854232, ST = 0xc3ab88, GR = 0x2c4a3a, H = 11.1, [p, l] = face(k, [46.62, -2389.1, 46.32, -2411.3], k.ground(53, -2400)), S = p.draw, h = l / 2, gate = 0.4;
+  sheet(S, -h, h, -0.8, H, W, M.BRICK, 0.06); S.box(0.1, 0.25, 0, 0.16, 1.1, l, 0x6f6a62, CUT, 'k'); for (const e of [1, -1]) for (let y = 1.2; y < 9.4; y += 0.62) S.box(0.09, y, e * (h - 1.1), 0.12, 0.42, 2.1, DK, M.BRICK, 'k');
+  for (let j = 0; j < 3; j++) S.box(0.1 + j * 0.07, 9.75 + j * 0.34, 0, 0.16 + j * 0.13, 0.2, l, j % 2 ? DK : W, M.BRICK, 'k'); for (let i = 0, n = Math.round(l / 0.6); i < n; i++) S.box(0.15, 9.55, h - (l * (i + 0.5)) / n, 0.18, 0.3, 0.26, DK, 0, 'k'); S.box(0.3, H - 0.04, 0, 0.62, 0.16, l + 0.1, 0x77736b, CUT);
+  // The gate, its arch in rows of bricks with stone at the springing.
+  S.box(0.1, 2.35, gate, 0.1, 4.7, 5, GR, M.BOARDS, 'k'); for (const e of [1, -1]) { S.box(0.17, 1.3, gate + e * 1.22, 0.05, 2.3, 2.2, 0x35573f, 0, 'k'); win(S, 0.15, 3.35, gate + e * 0.75, 0.9, 0.75, { cols: 2, rows: 1, sill: false, frame: 0x24382d }); S.box(0.14, 2.3, gate + e * 2.72, 0.2, 4.6, 0.42, W, M.BRICK, 'k'); S.box(0.16, 4.55, gate + e * 2.75, 0.24, 0.9, 0.5, ST, CUT, 'k'); }
+  for (let i = 0; i < 10; i++) { const at = (t: number, r: number) => [0.18, 2.7 + Math.sin(t) * r, gate - Math.cos(t) * r], a = Math.PI * (0.25 + i * 0.05), b = a + Math.PI * 0.05; S.quad(at(a, 3.1), at(b, 3.1), at(b, 3.75), at(a, 3.75), i % 2 ? DK : 0xa8604a, M.BRICK, true); S.quad(at(a, 2.6), at(b, 2.6), at(b, 3.1), at(a, 3.1), GR, 0, true); }
+  S.box(0.09, 7.6, gate + 0.6, 0.12, 0.62, 7.4, ST, CUT, 'k');
+  for (const z of [h - 4.3, -h + 4]) { for (const e of [0.72, -0.72]) win(S, 0.07, 1.75, z + e, 1.05, 2.35, { cols: 1, rows: 2, sill: false, frame: 0x24382d, lit: e > 0 && z > 0 }); S.box(0.16, 1.62, z, 0.26, 0.18, 2.9, ST, CUT, 'k'); S.box(0.12, 2.95, z, 0.14, 2.5, 0.2, ST, CUT, 'k');
+    for (let i = 0; i < 9; i++) { const at = (t: number, r: number) => [0.12, 4.15 + Math.sin(t) * r, z - Math.cos(t) * r], a = (Math.PI * i) / 9, b = a + Math.PI / 9; S.quad(at(a, 1.4), at(b, 1.4), at(b, 1.8), at(a, 1.8), DK, M.BRICK, true); } }
+  for (let i = 0; i < 4; i++) win(S, 0.07, 8.2, -h + 2.6 + i * 1.5, 0.85, 0.85, { cols: 1, rows: 1, trim: ST, frame: 0x2c2a27 });
 }
 
 /** 739 West Belmont: stone arches over the shops, pinnacles beside the corner bays, battlements. */
@@ -404,7 +422,7 @@ function connection(k: Kit) {
   const run = (q: AB, wall: number, skip0: number, skip1: number) => {
     const [p, l] = face(k, q, Y), S = p.draw, a = l / 2 - skip0, b = -l / 2 + skip1, n = Math.max(1, Math.round((a - b) / 5.6)), w = (a - b) / n;
     sheet(S, b, a, -1.2, H, wall, M.BRICK, 0.08); S.box(0.12, 4.95, (a + b) / 2, 0.24, 0.36, a - b, BLACK, 0, 'k'); S.box(0.1, H - 0.1, (a + b) / 2, 0.5, 0.3, a - b, BLACK, 0);
-    for (let i = 0; i < n; i++) { const z = a - w * (i + 0.5); glass(S, z, w - 1.25, 5.5, 3.7, i + l); glass(S, z, w - 1.25, 0.45, 3.5, i * 3 + l); S.box(0.3, 4.2, z, 0.6, 0.5, w - 1.1, BLACK, 0, 'k'); S.box(0.16, 5, a - w * i, 0.24, 10.4, 0.7, wall, M.BRICK, 'k'); } S.box(0.16, 5, b, 0.24, 10.4, 0.7, wall, M.BRICK, 'k');
+    for (let i = 0; i < n; i++) { const z = a - w * (i + 0.5); glass(S, z, w - 1.25, 5.5, 3.7, i + l); const door = i % 4 === 1; glass(S, z, w - 1.25, door ? 0.05 : 0.45, door ? 3.9 : 3.5, i * 3 + l); if (door) for (const e of [0.62, -0.62]) { S.box(0.2, 1.25, z + e, 0.06, 2.4, 1.16, 0x5d6b70, M.WINDOW, 'k'); S.box(0.24, 1.2, z + e * 0.25, 0.05, 0.6, 0.05, 0xc9ccca, 0, 'k'); } else inside(p, (['shelves', 'clothes', 'art'] as const)[(i + Math.round(l)) % 3], 0.17, 0.55, 3.2, z + (w - 1.45) / 2, z - (w - 1.45) / 2, i % 4); for (const e of [-1, 0, 1]) S.box(0.19, 2.2, z + (e * (w - 1.25)) / 3.4, 0.07, 3.5, 0.07, BLACK, 0, 'k'); S.box(0.3, 4.2, z, 0.6, 0.5, w - 1.1, BLACK, 0, 'k'); S.box(0.16, 5, a - w * i, 0.24, 10.4, 0.7, wall, M.BRICK, 'k'); } S.box(0.16, 5, b, 0.24, 10.4, 0.7, wall, M.BRICK, 'k');
   };
   run([-37.6, -2203, -14, -2164.2], DARK_, 0, 4); run([50.9, -2210.5, 6, -2209.77], RED_, 20.5, 0); run([6, -2209.77, -34.6, -2209.1], DARK_, 0, 4); run([51.4, -2166.2, 50.9, -2210.5], RED_, 0, 13.5);
   // The square corner at Halsted: one high wall of glass on both streets under a thin roof, a green blade and the rainbow.
