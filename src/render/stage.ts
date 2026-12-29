@@ -3,11 +3,14 @@ import { SunLight } from 'three/addons/lights/SunLight.js';
 import { handheld, type Settings } from '../core/settings';
 import { Atmosphere, CLEAR, type Conditions } from './atmosphere';
 
+/** Hands, handlebars and pages are this close to the eyes. */
+const NEAR = 0.12;
+
 /** Renderer, camera, sun and sky. */
 export class Stage {
   readonly renderer: THREE.WebGLRenderer;
   readonly scene = new THREE.Scene();
-  readonly camera = new THREE.PerspectiveCamera(72, 1, 0.12, 20000);
+  readonly camera = new THREE.PerspectiveCamera(72, 1, NEAR, 20000);
   readonly sun = new SunLight(0xffffff, 2.7);
   readonly air = new Atmosphere(this.sun);
   conditions: Conditions = { ...CLEAR, time: new Date('2026-06-21T15:40:00-05:00') };
@@ -75,6 +78,9 @@ export class Stage {
     c.clearViewOffset();
     c.updateProjectionMatrix();
   }
+
+  /** Where the picture begins, in metres before the eye. Depth is as fine as this is large: what lies 2 cm apart flickers from 200 m on with 0.12, and from 320 m on with 0.3. */
+  clip(near = NEAR) { const c = this.camera; if (c.near !== near) { c.near = near; c.updateProjectionMatrix(); } }
 
   /** `height` is the eye's height above the ground: shadows reach further from up high. */
   render(dt = 0, height = 2) {

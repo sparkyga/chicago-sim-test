@@ -2,6 +2,7 @@ import { M } from '../../game/art';
 import { each, glaze, mine, volume } from '../exteriors/facade';
 import { box, label, SANS, write, type Kit, type Place } from '../exteriors/kit';
 import type { XZ } from '../exteriors/roofs';
+import { inside } from './northcenter-shops';
 
 const B = M.BRICK, CUT = M.CONCRETE;
 /** Piers of split block along a wall `l` long, with a cap, for the long blind walls of the large stores. */
@@ -19,7 +20,7 @@ export function substation(k: Kit) {
   { const [z0, z1] = [r[1][1], r[0][1]]; for (let i = 0; i < 5; i++) { const z = z1 - 5.6 - ((z1 - z0 - 10) * i) / 4; D.box(-5.6, H + 0.75, z, 7, 1.5, 6.4, 0x8d7a66, M.LOUVER, 'b'); D.box(-5.6, H + 1.52, z, 4.6, 0.1, 3.8, 0x2c3134, M.MESH, 'b'); } }
   // The wall round the yard, its piers and caps, two warning signs and a gate of steel at its far end.
   for (let i = 0; i < 4; i++) p.wall(y[i][0], y[i][1], y[i + 1][0], y[i + 1][1], -0.8, W, 0.36, red, B);
-  each(p, y, (S, l, i) => { if (i > 3) return; S.box(0, W + 0.08, 0, 0.6, 0.2, l + 0.4, stone, CUT); const n = Math.max(1, Math.round(l / 7.2)); for (let j = 0; j <= n; j++) S.box(0.24, W / 2 - 0.2, -l / 2 + (l * j) / n, 0.26, W + 0.4, 0.8, red, B, 'kbt');
+  each(p, y, (S, l, i) => { if (i > 3) return; S.box(0, W + 0.08, 0, 0.6, 0.2, l + 0.4, stone, CUT); S.box(0.2, 0.5, 0, 0.1, 1.9, l, stone, CUT, 'kb'); S.box(0.22, W - 0.55, 0, 0.14, 0.7, l, dark, B, 'k'); const n = Math.max(1, Math.round(l / 7.2)); for (let j = 0; j <= n; j++) { const e = -l / 2 + (l * j) / n; S.box(0.32, W / 2 - 0.2, e, 0.4, W + 0.4, 1, dark, B, 'kbt'); S.box(0.34, W + 0.24, e, 0.56, 0.3, 1.2, stone, CUT, 'k'); if (j < n) { const c = e + l / n / 2; S.box(0.2, 2.9, c, 0.08, 2.4, l / n - 2.4, 0x7c4a3b, B, 'k'); S.box(0.24, 4.2, c, 0.12, 0.2, l / n - 2, stone, CUT, 'k'); } }
     if (i === 1) { S.box(0.22, 2.2, 0, 0.1, 4.4, 5.2, 0x4b5552, M.CORRUGATED, 'k'); S.box(0.29, 2.2, 0, 0.04, 4.4, 0.08, iron, 0, 'k'); }
     if (i < 3 && l > 12) p.board(0.9, 0.62, label('HIGH VOLTAGE', '#ffffff', '#a3282a', { font: SANS, weight: 700 }), 0.2, 1.9, i === 1 ? 5 : 1.6, { on: true }); });
   // Rows of steel frames across the yard, bars along it on brown insulators, a transformer in every other row.
@@ -73,4 +74,11 @@ export function storage(k: Kit) {
     for (let i = 0; i <= n; i++) D.box(0.16, 6, -l / 2 + u * i, 0.34, 12.4, 1.1, 0x7b5644, B, 'kbt'); D.box(0.12, 12, 0, 0.4, 0.7, l, 0x3d4144, 0, 'k'); D.box(0.1, 4.2, 0, 0.2, 0.4, l, 0xc9bfa9, CUT, 'k');
     for (let i = 0; i < n; i++) { const z = -l / 2 + u * (i + 0.5); if (main && i === 0 || !main && i === n - 1) { glaze(D, 0.2, 0.2, 11.4, z - u / 2 + 0.5, z + u / 2 - 0.5, 4, 7, { lit: 0.7 }); continue; } glaze(D, 0.05, 4.8, 11, z - 1.9, z + 1.9, 3, 4, { lit: 0.15 }); D.box(0.06, 2, z, 0.1, 3.6, 3.8, main ? 0x4c5154 : 0x9d5a3a, M.CORRUGATED, 'k'); }
     if (!main) { D.box(1, 7.4, l / 2 - 2, 1.2, 5.6, 0.4, 0x35536e, 0); for (const s of [0, Math.PI]) p.board(0.6, 5, (c, w, h) => { box(c, 0, 0, w, h, '#35536e'); 'STORAGE'.split('').forEach((t, i) => write(c, t, w / 2, h * ((i + 0.5) / 7), w * 0.8, h / 8, '#ffffff', { font: SANS, weight: 800 })); }, 1, 7.4, l / 2 - 2 + (s ? -0.22 : 0.22), { a: s ? Math.PI / 2 : -Math.PI / 2, px: 48 }); } }
+}
+
+/** Lincoln Common toward Fullerton Avenue, 2019: white tile, as the photographs of its other sides show, shops behind black frames. How this side is divided is a guess. */
+export function commonNorth(k: Kit) {
+  const p = k.wall(217.35, -598.72, 132.82, -596.28), D = p.draw, l = 84.5, n = 10, u = l / n, tile = 0xdfdcd2, ink = 0x2a2d2f; D.box(0.06, 6.35, 0, 0.14, 4.1, l, tile, M.TILE, 'k'); D.box(0.08, 8.5, 0, 0.34, 0.26, l + 0.2, ink, 0, 'k'); D.box(0.02, 2.1, 0, 0.06, 4.4, l, ink, 0, 'kb');
+  for (let i = 0; i <= n; i++) D.box(0.12, 4.2, -l / 2 + u * i, 0.28, 8.5, 0.9, tile, M.TILE, 'kbt');
+  for (let i = 0; i < n; i++) { const z = -l / 2 + u * (i + 0.5), w = u - 1.1; if (i === 4) { D.box(0.1, 2, z, 0.1, 3.9, w, 0x6a6f70, M.CORRUGATED, 'k'); } else { glaze(D, 0.07, 0.35, 4, z - w / 2, z + w / 2, 5, 1, { glass: 0x35424a, bar: ink, lit: 0.8, seed: i }); for (let j = 0; j < 5; j++) if ((i * 2 + j) % 6) { const e = w / 5, a = z - w / 2 + e * j; inside(p, (['clothes', 'cafe', 'shelves', 'plants', 'art'] as const)[(i * 3) % 5], 0.09, 0.42, 3.93, a + 0.06, a + e - 0.06, j % 3); } D.box(0.12, 1.3, z + w * 0.4, 0.08, 2.5, 1, 0x3c474c, M.WINDOW, 'kb'); if (i % 3 !== 1) D.box(0.6, 4.35, z, 1.1, 0.16, w, ink, 0, 'k'); } glaze(D, 0.15, 5.3, 7.5, z - w / 2 + 0.5, z + w / 2 - 0.5, 4, 1, { glass: 0x35424a, bar: ink, lit: 0.3, seed: i + 20 }); }
 }

@@ -16,6 +16,7 @@ import { boreAt, boxOf, lid, roofAt, type Bore } from './bores';
 import { treadAt, Walks } from './walk';
 import { Green } from './green';
 import { BANKS, PEN, ROOFS, WANT, type Grown } from './build/grow';
+import { dips } from './build/mouths';
 import { HeightGrid, docked, type GroundGeo, type Level } from './build/ground';
 import type { BoxGeo } from './build/buildings';
 import type { FacadeGeo } from './build/facades';
@@ -36,6 +37,8 @@ export interface Chunk {
   cls: Uint8Array | null;
   pl: Int16Array | null;
   H: HeightGrid;
+  /** How far the curb is let down at a place of the chunk, see build/mouths.ts. */
+  dip: ((x: number, z: number) => number) | null;
   /** Docks that lie on the water, and the ends of the paths to them, have a height of their own. */
   level: Level | null;
   decks: DeckGrid | null;
@@ -73,6 +76,8 @@ interface NearResult extends Grown {}
 const RAS = 512; // class raster cells per chunk side
 /** Metres past the line where even the last scenery is about to end. */
 export const FENCE = 100;
+/** What is drawn by rule gives way by a hair of depth to what was built by hand in the same plane, a wall over a wall or paving on the ground: of equal right they would flicker. */
+const behind = <M extends THREE.Material>(m: M, slope: number, units: number) => { m.polygonOffset = true; m.polygonOffsetFactor = slope; m.polygonOffsetUnits = units; return m; };
 /** Metres around the player within which the far tiles are there before one can start. */
 const SOON = 1500;
 const KEEP = 110; // chunks linger this far past the load radius
@@ -106,7 +111,7 @@ export class World {
   readonly play: Float32Array;
   /** How far the playable area reaches: least x, greatest x, least z, greatest z. */
   readonly span: [number, number, number, number];
-  private mat = { ground: groundMaterial(), water: waterMaterial(), facade: facadeMaterial(), big: facadeMaterial(true), prop: propMaterial(true, undefined, true), car: parkedMaterial(), far: farMaterial(), farTree: farTreeMaterial(), farDeck: farDeckMaterial() };
+  private mat = { ground: behind(groundMaterial(), 0.05, 2), water: waterMaterial(), facade: behind(facadeMaterial(), 0.1, 4), big: behind(facadeMaterial(true), 0.1, 4), prop: propMaterial(true, undefined, true), car: parkedMaterial(), far: farMaterial(), farTree: farTreeMaterial(), farDeck: farDeckMaterial() };
   /** Railings throw no shadow: solid sheets would, for the sun. */
   private bars = thinDepth();
   /** Gets the graphics chip ready for something in the background, see main.ts. The programs for walls are the longest ones, so they are asked for
@@ -552,7 +557,7 @@ export class World {
       for (let v = Math.max(0, Math.ceil((b[1] - z0) / 2)); v <= Math.min(128, (b[3] - z0) / 2); v++) for (let u = Math.max(0, Math.ceil((b[0] - x0) / 2)); u <= Math.min(128, (b[2] - x0) / 2); u++) lift[v * 129 + u] = Math.max(lift[v * 129 + u], low(x0 + u * 2, z0 + v * 2) * 100);
     }
     const level = this.levels.filter((c) => c.ring.some(([x, z]) => x > x0 - 90 && x < x0 + s + 90 && z > z0 - 90 && z < z0 + s + 90)).map((c) => ({ y: c.y, was: c.was, to: c.to, line: c.line.map((v, n) => v - (n % 2 ? z0 : x0)), ring: new Float32Array(c.ring.flatMap(([x, z]) => [x - x0, z - z0])) }));
-    return { type: 'near', url: this.abs(`c/${i}_${j}.bin`), chunk: k, looks: this.abs('houses.bin'), size: s, at: [x0 + s / 2, z0 + s / 2], want, cover: base ? undefined : this.green.cover(k), clear, cut, hung, grade, level, cap, lift, face, land, float, plant, pierce: this.under(x0, z0)?.filter((b) => !b.roof).map((b) => new Float32Array(b.p.flatMap(([x, z]) => [x - x0, z - z0]))) };
+    return { type: 'near', url: this.abs(`c/${i}_${j}.bin`), chunk: k, looks: this.abs('houses.bin'), size: s, at: [x0 + s / 2, z0 + s / 2], want, cover: base ? undefined : this.green.cover(k), clear, cut, hung, grade, level, cap, lift, face, land, float, plant, pierce: this.under(x0, z0)?.filter((b) => !b.roof).map((b) => new Float32Array(b.p.flatMap(([x, z]) => [x - x0, z - z0]))), lids: this.under(x0, z0)?.filter((b) => b.roof).map((b) => ({ ...b, run: undefined, p: b.p.map(([x, z, y]): [number, number, number] => [x - x0, z - z0, y]) })) };
   }
 
   private attach(k: number, r: NearResult, want: number) {
@@ -627,7 +632,7 @@ export class World {
     const c: Chunk = {
       own: { walls: r.facades?.own ?? null, houses: r.props.houses, items: r.props.items }, i, j, x0, z0, group, solids, has: want, props, layers: { far: r.props.far, near: r.props.near, tiny: r.props.tiny, words: r.props.words, all: r.props.idx.length }, walls, trees: r.trees.m, homes: r.trees.home ?? null, raw: r.keep, buildings: r.keep.bstyle?.length ?? 0,
       cls: (r.keep.cls as Uint8Array) ?? null, pl: (r.keep.pl as Int16Array) ?? null,
-      doors: r.doors, H: new HeightGrid(r.keep.hgt as Int16Array), level: float.length ? docked(float) : null, decks: r.decks && new DeckGrid(r.decks, x0, z0), bores: this.under(x0, z0),
+      doors: r.doors, H: new HeightGrid(r.keep.hgt as Int16Array), level: float.length ? docked(float) : null, dip: r.keep.low ? dips(r.keep.low as Float32Array) : null, decks: r.decks && new DeckGrid(r.decks, x0, z0), bores: this.under(x0, z0),
     };
     this.halos.add(k, headsOf(c, s));
     this.chunks.set(k, c);
@@ -779,13 +784,13 @@ export class World {
     if (bore) return { y: bore.y, cls: bore.b.cls, water: false, loaded: true };
     if (isWater(cls)) return { y: this.waterLevel(x, z, cls), cls, water: true, loaded: !!c };
     const y = (c ? c.H.at(x - c.x0, z - c.z0) : this.roughHeight(x, z)) + RAISE[cls];
-    return { y: c?.level ? c.level(x - c.x0, z - c.z0, cls, y) : y, cls, water: false, loaded: !!c };
+    return { y: c?.level ? c.level(x - c.x0, z - c.z0, cls, y) : c?.dip && RAISE[cls] > 0 ? y - c.dip(x - c.x0, z - c.z0) : y, cls, water: false, loaded: !!c };
   }
 
   /** The ground as one sees it from above: over a way that runs below it (`bore`) not that way, but what lies on top. For whatever keeps to the streets. */
   top(x: number, z: number): Surface {
     const c = this.chunkAt(x, z), q = c?.bores && boreAt(c.bores, x, z); if (!c || !q?.b.roof) return this.surface(x, z);
-    const cls = this.classAt(x, z), y = lid(c.H.at(x - c.x0, z - c.z0), cls); return { y, cls, water: false, loaded: true };
+    const cls = this.classAt(x, z), y = lid(c.H.at(x - c.x0, z - c.z0), cls, roofAt(q.b, x, z)!); return { y, cls, water: false, loaded: true };
   }
 
   /** How high the snow lies on soft ground at a spot, as it is drawn close by. People sink into it, birds stand on it. */
@@ -814,7 +819,7 @@ export class World {
     if (a) this.chunkAt(x + a, z)?.decks?.each(x, z, take);
     if (b) this.chunkAt(x, z + b)?.decks?.each(x, z, take);
     if (a && b) this.chunkAt(x + a, z + b)?.decks?.each(x, z, take);
-    if (c?.bores) { const q = boreAt(c.bores, x, z); if (q?.b.roof) { const cls = this.classAt(x, z), y = lid(c.H.at(x - c.x0, z - c.z0), cls); take(y, y - roofAt(q.b, x, z), cls); } } // the ground over a way below it
+    if (c?.bores) { const q = boreAt(c.bores, x, z); if (q?.b.roof) { const cls = this.classAt(x, z), r = roofAt(q.b, x, z)!, y = lid(c.H.at(x - c.x0, z - c.z0), cls, r); take(y, y - r, cls); } } // the ground over a way below it
     this.walks.each(x, z, take);
   }
 

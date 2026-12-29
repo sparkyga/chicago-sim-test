@@ -131,11 +131,11 @@ export function wellington(k: Kit) {
   // Stone lines on the shoulders and tall slots of pale brick in the piers.
   for (const s of [1, -1]) { D.box(G + 0.05, 6.5, s * 6.75, 0.14, 0.2, 5, lt, CUT, 'k'); for (const [z, y, h] of [[4.9, 8.2, 3], [6.25, 7.4, 2.1], [7.5, 6.9, 1.4]]) { D.box(G + 0.03, y + h / 2, s * z, 0.08, h, 0.42, 0xb58a6c, B, 'k'); D.box(G + 0.06, y - 0.08, s * z, 0.16, 0.16, 0.62, lt, CUT, 'k'); } }
   // Porches: the main one on the right, a lower one on the left.
-  for (const [z, w, d, e, t, dw, f] of [[-6.35, 3.5, 1.3, 4.1, 5.05, 1.9, 0.9], [7.1, 2.5, 0.8, 3.3, 4.05, 1.25, 0.6]] as const) {
+  for (const [z, w, d, e, t, dw, f] of [[-6.35, 3.5, 1.3, 4.1, 5.05, 1.9, 0.32], [7.1, 2.5, 0.8, 3.3, 4.05, 1.25, 0.32]] as const) {
     const x = G + d, a = z + w / 2, b = z - w / 2; D.box(G + d / 2, e / 2 - 0.3, z, d, e + 0.6, w, br, B, 'kb'); D.quad([x, e, a], [x, e, b], [x, t, z], [x, t, z], br, B); D.quad([x + 0.12, e, a + 0.15], [x + 0.12, t + 0.12, z], [G, t + 0.12, z], [G, e, a + 0.15], lt, CUT); D.quad([x + 0.12, t + 0.12, z], [x + 0.12, e, b - 0.15], [G, e, b - 0.15], [G, t + 0.12, z], lt, CUT);
     for (const [u, v] of [[a + 0.15, z], [z, b - 0.15]]) { const y0 = u === z ? t + 0.12 : e, y1 = v === z ? t + 0.12 : e; D.quad([x + 0.12, y0 - 0.24, u], [x + 0.12, y1 - 0.24, v], [x + 0.12, y1, v], [x + 0.12, y0, u], lt, CUT); }
     plainArch(D, x, f, z, dw, e - f - 0.35, dk, { glass: 0xe0b878, t: 0.38 }); D.box(x + 0.07, f + (e - f - 0.35 - dw / 2) / 2, z, 0.08, e - f - 0.35 - dw / 2, dw, 0x5a3b26, M.BOARDS, 'kb'); D.box(x + 0.13, f + 1, z, 0.04, 2, 0.05, 0x24170f);
-    p.block([[0, a], [0, b], [x, b], [x, a]], -0.4, e); p.floor(x, z - dw / 2 - 0.35, x + 0.9, z + dw / 2 + 0.35, f, 0xb5ada0, CUT, f + 0.4); p.stairs(x + 0.9 + f * 1.6, 0, z, x + 0.85, f, z, dw + 0.7, 0xb5ada0, CUT);
+    p.block([[0, a], [0, b], [x, b], [x, a]], -0.4, e); /* two low steps: the public walk is close */ p.floor(x, z - dw / 2 - 0.35, x + 0.35, z + dw / 2 + 0.35, f, 0xb5ada0, CUT, f + 0.4); p.stairs(x + 0.75, 0, z, x + 0.33, f, z, dw + 0.7, 0xb5ada0, CUT);
   }
   // The long roof over the nave and its gable at the back.
   const L = -26, e = 7.6, h = 12, w = 8.6; for (const s of [1, -1]) { const a = [-0.3, e, s * w], b = [L, e, s * w], c = [L, h, 0], d = [-0.3, h, 0]; if (s > 0) D.quad(a, b, c, d, tile, M.TILE); else D.quad(b, a, d, c, tile, M.TILE); } D.quad([L, e, -w], [L, e, w], [L, h, 0], [L, h, 0], br, B); D.box(L / 2, h + 0.05, 0, -L, 0.2, 0.35, dk);
