@@ -16,6 +16,10 @@ What was compared: 105 views by lot, by kind and decade, with 30 pictures of the
 
 Houses with a page: 11,105 compared field by field, none changed in what `lookOf` gives (a factory with a page also shows its name once now). They keep the old balconies unless they name a `type`.
 
+Cost on the ten streets, before and after: 1,294 k and 1,295 k triangles, phone 790 k and 791 k, draw calls the same in eight, one more in two.
+
+Suites: `houses` 4/4, `stoops` 5/5, `book` 8/8, `fronts` 9/9, `visit` 12/12, `free` 12/12, `data` 17/17, `shaders`: 10 programs compile, those for phones too.
+
 ## Weak
 
 - The shares in `late.ts` are by eye, from the 30 pictures and from what such buildings are; nobody has counted them.
