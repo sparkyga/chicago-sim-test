@@ -1,22 +1,31 @@
 # Wicker Park, polish round
 
-State at 05:40 UTC: paused by the conductor in the middle of the work. This is enough to go on without looking at every street again.
+Files: `src/world/book/wickerpark.ts`, `src/landmarks/hoods/wickerpark-new.ts` (new), 34 names in `today.ts`. Picture: `polish-wickerpark.jpg`, twelve places before and after. The builder stopped here because its context had passed 400,000 tokens; the lists below are for whoever goes on.
 
 ## Done
 
-- About 240 new pages in `src/world/book/wickerpark.ts`: 95 of the 100 largest plain buildings, about 125 houses built since 2005 by their permits, about 25 shops and corners by licenses and county records.
-- By hand, `src/landmarks/hoods/wickerpark-new.ts`: `mid()` puts metal bays, balconies with glass rails, a shop, a lobby and a garage door on a new block of flats. Used at 1325, 1335, 1355, 1509, 1523, 1667 and 1741 N Western, 1628 N Damen, 2351 W North. Own fronts: Lowe's (1360 N Ashland), the storage house behind Wieboldt's (1300 N Ashland), the hall at 1742 N Milwaukee, 2154 W Division, 1940 W North (ground floor), Saint Elizabeth Hospital, Winston Manor, The Linden House, Felt and Tarrant's factory on Paulina and Marshfield.
-- 1757-1759 W Division: a hole in the top floor on Wood Street, through which one saw the sky, is closed.
+| | rests on |
+|---|---|
+| About 180 large plain buildings, a page each, with `type` for those since 1950 | heights of the survey, permits, records of the county, the county's photo from the air; no photo |
+| 34 shops on Western, Ashland, North and Division where the game had homes, with their names | licences of December 2026 |
+| Shops and corners on Milwaukee, North, Ashland, Western | licences, county records |
+| New blocks by hand (`mid()`: metal bays, balconies with a glass rail, shop, lobby, garage door): 1325, 1335, 1355, 1509, 1523, 1667, 1741 N Western, 1628 N Damen, 2351 W North | permits; which part stands where is a guess |
+| By hand: 1360 N Ashland (Lowe's), the storage house behind Wieboldt's, the hall at 1742 N Milwaukee, 2154 W Division, ground floors of 1940 W North and of the hotel at North and Ashland, Saint Elizabeth Hospital, Winston Manor, The Linden House, the Comptometer factory on Paulina and Marshfield | names from licences and sign permits, the rest is a guess |
+| 1757-1759 W Division: a hole in the top floor on Wood Street is closed | |
+| Color of 714 roofs | county photo of 2025, by `roofs.py` |
 
-## What it rests on
+Wrong use or age, now right: 1642 N Honore is a factory of 1912 and was a block of flats; 1714 N Marshfield is a part of the old factory and was a glass tower; 1256 N Milwaukee is of 2014, not 1905; 1631 to 1637 N Western are of 2017 and 2018 and were greystones.
 
-KartaView has no 360-degree pictures here, and Wikimedia few of these streets. So: outline, heights and roofs from the survey, permits, licenses, county records, the county's photo from the air of 2025. **Colors, windows and the places of bays and balconies are guesses** wherever a page names no photo. The names of permits and licenses are real, the board SHUFFLEBOARD at 1742 N Milwaukee is made up.
+82 pages of new houses that I had made from their permits were taken out again: the county has year, walls and flats, and the rule for houses since 1945 reads them.
 
-## Not checked yet
+KartaView has no 360-degree pictures here. **Colors, windows, bays and balconies are guesses wherever a page names no photo.** The board SHUFFLEBOARD is made up.
 
-- Pictures were looked at for the 100 large ones and most hand-made fronts. Not seen in a picture: the 125 permit pages, the 25 shop pages, 1940 W North, 2351 W North after its new page.
-- `book` 8 of 8 and `fronts` 9 of 9 on the last state of the code. `houses` was stopped by the pause: no result. `free`, `papers`, cost on the ten streets, winter dusk and snow, summer: not run.
-- `hung.ts` was not made again, `houses.bin` neither (new pages: it wants to be).
+## Checks
+
+On the merged state of 06:40: `tsc` clean, `book` 8/8, `fronts` 9/9. `papers` 33/33 before the merge. `free` 12/12 on the merged state; before the merge it had failed twice, on a goat at [-1572, 107], which is not in this part, and one run on the common branch failed in another place.
+`houses` 2/4. Unknown to `hung.ts`: `wp:elizabeth` at [-2954.7, 1336.1] and [-2942.6, 1439.6], `wp:hotel` at [-1436, 1066.4]; the other names on its list and the six stoops and porches belong to other parts.
+Cost of six views in this part against the common branch: 1,433 k triangles on average on both sides, at most two calls more. `hung.ts` and `houses.bin` were not made again; both want to be.
+Looked at in winter at noon only. Not looked at: dusk, snow, summer, phone, the walk along the sidewalks.
 
 ## Faults still open
 
@@ -24,12 +33,7 @@ Mine, by hand or by page:
 
 | x,z | what |
 |---|---|
-| -2371,972 | 1639 N Milwaukee: a white box with two windows in a row of shops, the page says only `sells` |
-| -1488,1755 | small white box beside 1232 N Milwaukee; see whether the new pages of that row changed it |
 | -1764,1661 and -1737,1661 | Hermitage, two plain boxes; the point -1764.6,1660.6 found no house |
-| -2084,1641 | 1266 N Wolcott: front is one grey panel in a white frame |
-| -2648,1333 | 1437 N Leavitt: the brown roof is cut into points by the walls |
-| -1643,1308 | Julian and Paulina, pale plain box, has a new page, not seen |
 | -2961,1480 | De Diego, the side on Hirsch Street: a large red wall without windows |
 | -2932,1250 | St. Aloysius: long walls without windows on Le Moyne and Oakley; built from photos of the west side only |
 | -2460,1285 | Hoyne and Le Moyne, the side of the hand-made house: black panel and an orange chimney that do not belong together |
@@ -58,12 +62,15 @@ All 1,456 views from the opposite sidewalk were looked at except 1428 to 1447.
 
 ## Large plain buildings: what is left
 
-`plain.py wickerpark 60` names them. First ones: 2211 W Wabansia, 1618 N Claremont, 1225 N Paulina, 1512 N Wood, 1617 N Ashland, 1625 W North, 1449 N Wicker Park, 2352 W Bloomingdale, 1142 N Wood, 1635 W Wabansia, 1528 N Claremont, 1616 N Oakley, 2021 W Willow, 1207 N Paulina, 2009 W Concord, 2020 W Pierce, 1234 N Wolcott, 2118 W Churchill, 1552 W North, 2018 and 2028 W Le Moyne (twins, permits of 2016, eight flats each). The Robey stands on the list only because it has no page.
+`plain.py wickerpark 130`: about 180 more that count as large, nearly all houses of three floors in side streets. For most the county has year, walls and flats, and the rules read these. The Robey stands on the list only because it has no page.
 
 ## Next
 
-1. Merge, then `houses`, `free`, `papers`, and `book` and `fronts` again; `hung.ts` if `houses` asks for it.
-2. Write the new word `type` (end of `.v2/briefs/hoods.md`, after a merge) into the pages of the large buildings since 1950.
-3. One sheet of the permit pages on Western, North and Ashland, mend what looks wrong.
-4. The table above, Milwaukee first.
-5. Walk along the sidewalks (`WALKS=1`), cost on the ten streets, one sheet before and after for this report.
+1. The table above, Lowe's west end and De Diego's side on Hirsch Street first.
+2. After the rules for walks and joints are in: along the sidewalks (`WALKS=1`), what overlaps and is made by hand.
+3. Dusk, snow and summer at the fronts of `wickerpark-new.ts`.
+
+## For LOG.md
+
+- Wicker Park: about 180 large buildings follow permits and county records without a photo. Their brick, bays and balconies are guesses.
+- The new blocks on Western Avenue have their floors, flats, shop and garage from the permits; where the bays, doors and balconies are is a guess.
