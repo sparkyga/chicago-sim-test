@@ -5,6 +5,7 @@ import { STYLE } from '../palette';
 import type { Clearing } from '../worker';
 import type { Clear } from './drift';
 import type { Laid } from './ground';
+import type { Paths } from './leads';
 import { FENCE, draw, type Fence } from './fences';
 import type { Instances } from './plants';
 import { insideAny } from './plan';
@@ -45,7 +46,7 @@ const CARE: [number, number, number, number][] = [[1850, 1500, 800, 0.95], [900,
 /** The share of front gardens with a fence, by neighborhood, an estimate: middle, radius, share. World metres. */
 const FENCED: [number, number, number, number][] = [[1000, 560, 600, 0.76], [1900, 1600, 700, 0.78], [250, 0, 800, 0.70], [-2400, 1100, 600, 0.76], [-2700, 2100, 600, 0.72], [-1100, 1900, 700, 0.62], [-2300, 400, 600, 0.68], [-300, -1500, 900, 0.62], [700, -2700, 800, 0.62], [-1150, -2600, 600, 0.54], [-400, -3100, 500, 0.56], [-2400, -2300, 700, 0.46], [-2300, -3400, 700, 0.40]];
 const fencedAt = (x: number, z: number) => { let s = 0.55 * 0.05, n = 0.05; for (const [cx, cz, r, v] of FENCED) { const w = Math.exp(-(((x - cx) ** 2 + (z - cz) ** 2) / (r * r))); s += v * w; n += w; } return s / n; };
-const careAt = (x: number, z: number) => CARE.reduce((m, [cx, cz, r, v]) => Math.max(m, v * clamp(1.5 - Math.hypot(x - cx, z - cz) / r)), 0.22);
+export const careAt = (x: number, z: number) => CARE.reduce((m, [cx, cz, r, v]) => Math.max(m, v * clamp(1.5 - Math.hypot(x - cx, z - cz) / r)), 0.22);
 
 /** Gardens, hedges and single things of the map that touch a chunk, in chunk metres. See pipeline/build_green.py. */
 export interface Greens { gardens: { kind: number; turn: number; id: number; ring: Float32Array; box: [number, number, number, number] }[]; hedges: [number, number][][]; things: [number, number, number][] }
@@ -71,8 +72,8 @@ export function bloomy(x: number, z: number, kind: number) {
 }
 
 /** `plan`: the ground with the houses and their porches drawn in, see plan.ts. `exits`: x, z, angle and way out of every front door, see houseTrim.ts. */
-export function buildYards(p: Pack, plan: Uint8Array | null, size: number, L: Laid, trees: Instances, posts: Posts, steps: number[], exits: number[], clear: Clearing[], greens: Greens | null, mapped: Fence[], made: (x: number, z: number) => boolean, x0: number, z0: number): YardGeo {
-  const a = p.a, S = new Plot((x, z) => L.y(x, z), x0, z0), segs: number[] = [], walks: Clear[] = [], beds: number[] = [], none = { geo: null, segs, walks, beds, sown: [] };
+export function buildYards(p: Pack, plan: Uint8Array | null, size: number, L: Laid, trees: Instances, posts: Posts, steps: number[], exits: number[], paths: Paths, clear: Clearing[], greens: Greens | null, mapped: Fence[], made: (x: number, z: number) => boolean, x0: number, z0: number): YardGeo {
+  const a = p.a, S = new Plot((x, z) => L.y(x, z), x0, z0), segs: number[] = [], walks: Clear[] = Array.from({ length: paths.length / 8 }, (_, i) => [0, 2, 4, 6].map((k): [number, number] => [paths[i * 8 + k], paths[i * 8 + k + 1]])), beds: number[] = [], none = { geo: null, segs, walks, beds, sown: [] };
   if (!plan) return none;
   const cls = plan, mid = size / 2, { bp0, pr0, rv0, vxy, vf, bstyle, bseed, bflag } = a;
   const at = (x: number, z: number) => (x < 0 || z < 0 || x >= size || z >= size ? -1 : cls[((z * 2) | 0) * 512 + ((x * 2) | 0)]);
@@ -81,6 +82,7 @@ export function buildYards(p: Pack, plan: Uint8Array | null, size: number, L: La
   for (let i = 0; i < trees.n; i++) { const x = trees.m[i * 16 + 12], z = trees.m[i * 16 + 14], k = Math.floor(z / 4) * 64 + Math.floor(x / 4), c = trunks.get(k); if (c) c.push(x, z); else trunks.set(k, [x, z]); }
   const trunk = (x: number, z: number, r: number) => { for (let j = Math.floor((z - r) / 4); j <= Math.floor((z + r) / 4); j++) for (let i = Math.floor((x - r) / 4); i <= Math.floor((x + r) / 4); i++) { const c = trunks.get(j * 64 + i); if (c) for (let k = 0; k < c.length; k += 2) if ((c[k] - x) ** 2 + (c[k + 1] - z) ** 2 < r * r) return true; } return false; };
 
+  const lanes = walks.map((w) => Float32Array.from(w.flat()));
   /** Every flight of steps: where the door is, which way it looks, how far the steps reach, how high its landing is. Then the doors that lie level with the ground. */
   const ways: number[][] = [];
   for (let k = 0; k < steps.length; k += STOOP.n) { const [x, z, w, y, h, n, D, T, W, turn] = steps.slice(k, k + STOOP.n), c = Math.cos(w), e = Math.sin(w), foot = D + (n - 1) * T; if (!turn) ways.push([x, z, c, e, foot, y + h]); else ways.push([x + c * (foot + 0.55) - e * turn * W * 0.5, z - e * (foot + 0.55) - c * turn * W * 0.5, turn * e, -turn * c, 0.3, 0], [x + c * foot, z - e * foot, c, e, 0.3, 0, 2.7]); } // along the wall one steps off at its foot, and turns to the street
@@ -137,6 +139,8 @@ export function buildYards(p: Pack, plan: Uint8Array | null, size: number, L: La
   function corner(l: Lot, d: number, t: number) { if (!WALK.has(on(l, d, t + 0.7))) return false; for (let o = 1.2; o < 10; o += 0.5) { const k = on(l, d, t + o); if (k === C.STREET) return true; if (k === C.SERVICE || k === C.ALLEY || k === C.BUILDING) return false; } return false; }
   /** Does somebody's front door look at this spot from close by? */
   function beforeDoor(x: number, z: number, r = 7) { for (let k = 0; k < W.length; k += 4) { const dx = x - W[k], dz = z - W[k + 1]; if (Math.abs(dx) + Math.abs(dz) > r * 1.5) continue; const c = W[k + 2], s = W[k + 3], d = dx * c - dz * s, w = dx * s + dz * c; if (d > -0.5 && d < r && Math.abs(w) < 4) return true; } return false; }
+  /** Does a walk from a front door run here? */
+  function paved(x: number, z: number) { return lanes.some((r) => Math.abs(r[0] - x) + Math.abs(r[1] - z) < 45 && inRing(r, x, z)); }
   /** Is a thing of radius r in the way of somebody who comes out of any front door? */
   function doorway(x: number, z: number, r: number) {
     const near = nearWays.get(Math.floor(z / 8) * 64 + Math.floor(x / 8)); if (!near) return false;
@@ -193,10 +197,9 @@ export function buildYards(p: Pack, plan: Uint8Array | null, size: number, L: La
     const straight = Math.abs(e0 - e1) < 1.6 && Math.min(e0, e1) > 0.9, edge = (t: number) => (straight ? e0 + ((e1 - e0) * (t - T0)) / Math.max(0.1, T1 - T0) : em), end = on(l, em + 0.4, has ? door : 0), street = WALK.has(end);
     const clearOf = (d: number, t: number, r: number) => { const [x, z] = spot(l, d, t); return SOFT.has(at(x, z)) && !shut(x, z) && !trunk(x, z, r + 0.35) && !doorway(x, z, r) && doors.every((q) => t < q.a - 0.75 - r || t > q.b + 0.75 + r || d < q.foot - 0.4); };
     // The walk to each door.
-    const w0 = court ? 0.9 : 0.58, brick = !court && rnd() < 0.25 + 0.4 * care && rnd() < 0.7;
+    const w0 = court ? 0.9 : 0.58; if (!court && rnd() < 0.25 + 0.4 * care) rnd();
     for (const q of doors) {
-      const m = (q.a + q.b) / 2, w = w0 + (q.b - q.a) / 2, e = D(m)[1]; if (e - q.foot < 0.6) continue;
-      if (brick) { S.fine = false; S.at(...spot(l, 0, m), l.a); S.slab(q.foot - 0.05, e + 0.03, -w, w, 0.07, 0x9c5a48, K.BRICK, own(l)); } // on the slabs that lie there already, see houseTrim.ts
+      const m = (q.a + q.b) / 2, w = w0 + (q.b - q.a) / 2, e = D(m)[1]; if (e - q.foot < 0.6 || paved(...spot(l, (q.foot + e) / 2, m))) continue;
       walks.push([spot(l, q.foot - 0.1, m - w), spot(l, e + 0.4, m - w), spot(l, e + 0.4, m + w), spot(l, q.foot - 0.1, m + w)]);
     }
     const deep = em, small = deep < 1.7;

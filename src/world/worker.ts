@@ -1,6 +1,6 @@
 import { inRing } from './collision';
 import { loadPack, type Pack } from './format';
-import { HeightGrid, buildGround, docked, type Level } from './build/ground';
+import { HeightGrid, Laid, buildGround, docked, type Level } from './build/ground';
 import { pave } from './build/apron';
 import { buildBlocks, buildPlan, type BlockJob, type PlanJob } from './build/beyond';
 import { C, isWater, RAISE } from './classes';
@@ -261,9 +261,9 @@ self.onmessage = async (e: MessageEvent<Job>) => {
       if (j.float?.length) lower(a, j.float);
       const docks = j.float?.length && a.cls ? docked(j.float) : undefined;
       const base = ((j.want ?? WANT.ALL) & WANT.BASE) > 0, t0 = performance.now(), H = docks ? new Stand(a.hgt as Int16Array, a.cls as Uint8Array, docks) : new HeightGrid(a.hgt as Int16Array), posts: number[] = [], steps: number[] = [], doors: number[] = [], pads: number[] = [];
-      const decks = buildDecks(p, j.size), ground = buildGround(p, j.size, decks && new DeckGrid(decks, 0, 0), docks), facades = base && a.bstyle ? buildFacades(p) : null, props = buildProps(p, j.size, H, posts, steps, doors, pads);
+      const decks = buildDecks(p, j.size), ground = buildGround(p, j.size, decks && new DeckGrid(decks, 0, 0), docks), facades = base && a.bstyle ? buildFacades(p) : null, laid = new Laid(ground, a.gi?.length ?? 0, H), paths: number[] = [], props = buildProps(p, j.size, H, posts, steps, doors, pads, laid, paths);
       const bare = (j.clear ?? []).filter((c) => c.what & 1), trees = buildTrees(p, j.size, H, posts, steps, (x, z) => bare.some((c) => inRing(c.ring, x, z))); let had = posts.length;
-      const green = await grow(p, j, H, ground, trees, posts, steps, doors, pads, decks?.tri, facades); // before the posts are packed: sheds and grills are solid
+      const green = await grow(p, j, H, ground, trees, posts, steps, doors, pads, laid, paths, decks?.tri, facades); // before the posts are packed: sheds and grills are solid
       if (!base) { // the rest is there already
         (self as unknown as Worker).postMessage({ id: j.id, res: res = { ...green, balls: [null, null, null, null, green.drift && ballOf(green.drift.pos)], posts: new Float32Array(posts.slice(had)), ms: performance.now() - t0 } }, [...buffers(res, new Set())]);
         return;

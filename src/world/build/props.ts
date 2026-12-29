@@ -2,9 +2,10 @@ import type { Pack } from '../format';
 import { CURB_H } from '../classes';
 import { inRing } from '../collision';
 import { packIndex, u32 } from './mesh';
-import type { HeightGrid } from './ground';
+import { Laid, buildGround, type HeightGrid } from './ground';
 import { POLE, drawPole, dressBacks, hangWires, tall, type Poles } from './alleys';
 import { houseTrim } from './houseTrim';
+import type { Paths } from './leads';
 import { Shape, type ShapeGeo } from './shape';
 import { THINGS, drawThing, type Worded } from './street';
 
@@ -20,13 +21,13 @@ export type Posts = number[];
 /** `steps` gets x, z, angle, ground, height of the landing and number of risers of every flight up to a front door; `doors` gets x, z, angle and
  *  the metres one walks straight out of every door, of houses and of shops; `pads` the floors of porches: x, z, angle, from and to along it, from
  *  and to beside it, bottom and top. */
-export function buildProps(p: Pack, size: number, H: HeightGrid, posts: Posts, steps: number[], doors: number[] = [], pads: number[] = []): PropGeo {
+export function buildProps(p: Pack, size: number, H: HeightGrid, posts: Posts, steps: number[], doors: number[] = [], pads: number[] = [], laid = new Laid(buildGround(p, size, null), p.a.gi?.length ?? 0, H), paths: Paths = []): PropGeo {
   const a = p.a, S = new Shape(), L = { far: u32(1000), main: S.idx, near: u32(4000), tiny: u32(4000), words: u32(4000) }, items = new Uint32Array((a.px?.length ?? 0) + 1), houses = new Uint32Array((a.bstyle?.length ?? 0) + 1);
   S.twoSided = true;
   if (a.px) furniture(a, size, H, S, posts, items, L, pads);
   if (a.txy) tracks(a, size, S, H);
   if (a.dek) railings(a, size, S);
-  if (a.bstyle) houseTrim(a, size, S, H, posts, steps, doors, pads, houses);
+  if (a.bstyle) houseTrim(a, size, S, H, posts, steps, doors, pads, laid, paths, houses);
   hangWires(a, size, S, H, L); dressBacks(a, size, S, H, posts, L);
   const idx = new Uint32Array(L.far.n + L.main.n + L.near.n + L.tiny.n + L.words.n); let n = 0; for (const l of [L.far, L.main, L.near, L.tiny, L.words]) { idx.set(l.done(), n); n += l.n; }
   return { ...S.done(), idx: packIndex(idx, S.v), items, houses, far: L.far.n, near: L.near.n, tiny: L.tiny.n, words: L.words.n };

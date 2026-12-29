@@ -21,12 +21,12 @@ export class HeightGrid {
 /** Heights of the ground as it is drawn: flat triangles between few points, up to a hand's breadth off the height grid. In chunk metres. */
 export class Laid {
   /** Where the triangles of each square of 4 m begin in `list`, and of each triangle its first corner, the ways to the other two, and twice its area. */
-  private from = new Int32Array(64 * 64 + 1); private list: Int32Array; private T: Float64Array;
+  private from = new Int32Array(64 * 64 + 1); private list: Int32Array; private T: Float64Array; private K: Uint8Array;
   constructor(g: GroundGeo, count: number, private H: HeightGrid) {
-    const { pos: p, idx: I } = g, n = count / 3, box = new Uint8Array(n * 4), from = this.from, T = (this.T = new Float64Array(n * 10));
+    const { pos: p, idx: I } = g, n = count / 3, box = new Uint8Array(n * 4), from = this.from, T = (this.T = new Float64Array(n * 10)), K = (this.K = new Uint8Array(n));
     for (let t = 0, o = 0; t < n; t++, o += 10) {
       const a = I[t * 3] * 3, b = I[t * 3 + 1] * 3, c = I[t * 3 + 2] * 3, ax = p[a], ay = p[a + 1], az = p[a + 2], bx = p[b], bz = p[b + 2], cx = p[c], cz = p[c + 2];
-      box[t * 4] = square(Math.min(ax, bx, cx)); box[t * 4 + 1] = square(Math.max(ax, bx, cx)); box[t * 4 + 2] = square(Math.min(az, bz, cz)); box[t * 4 + 3] = square(Math.max(az, bz, cz));
+      K[t] = g.cls[I[t * 3]]; box[t * 4] = square(Math.min(ax, bx, cx)); box[t * 4 + 1] = square(Math.max(ax, bx, cx)); box[t * 4 + 2] = square(Math.min(az, bz, cz)); box[t * 4 + 3] = square(Math.max(az, bz, cz));
       T[o] = ax; T[o + 1] = ay; T[o + 2] = az; T[o + 3] = bx - ax; T[o + 4] = bz - az; T[o + 5] = cx - ax; T[o + 6] = cz - az; T[o + 7] = (bz - az) * (cx - ax) - (bx - ax) * (cz - az); T[o + 8] = p[b + 1] - ay; T[o + 9] = p[c + 1] - ay;
       if (T[o + 7]) for (let j = box[t * 4 + 2]; j <= box[t * 4 + 3]; j++) for (let i = box[t * 4]; i <= box[t * 4 + 1]; i++) from[j * 64 + i + 1]++;
     }
@@ -34,15 +34,19 @@ export class Laid {
     const list = (this.list = new Int32Array(from[4096])), next = from.slice();
     for (let t = 0; t < n; t++) if (T[t * 10 + 7]) for (let j = box[t * 4 + 2]; j <= box[t * 4 + 3]; j++) for (let i = box[t * 4]; i <= box[t * 4 + 1]; i++) list[next[j * 64 + i]++] = t * 10;
   }
-  y(x: number, z: number) {
+  y(x: number, z: number) { const o = this.find(x, z); if (o < 0) return this.H.at(x, z) + CURB_H; const T = this.T, u = x - T[o], v = z - T[o + 2], D = T[o + 7]; return T[o + 1] + (T[o + 8] * (v * T[o + 5] - u * T[o + 6])) / D + (T[o + 9] * (u * T[o + 4] - v * T[o + 3])) / D; }
+  /** Kind of ground by the outlines of the map, exact where the raster has steps of half a metre. 0 where there is none. */
+  kind(x: number, z: number) { const o = this.find(x, z); return o < 0 ? 0 : this.K[o / 10]; }
+  /** The triangle at a point: where it begins in T, or -1. */
+  private find(x: number, z: number) {
     const T = this.T, list = this.list, k = square(z) * 64 + square(x);
     for (let q = this.from[k], e = this.from[k + 1]; q < e; q++) {
       const o = list[q], u = x - T[o], v = z - T[o + 2], D = T[o + 7], s = (v * T[o + 5] - u * T[o + 6]) / D;
       if (s < -1e-4) continue;
       const r = (u * T[o + 4] - v * T[o + 3]) / D;
-      if (r >= -1e-4 && s + r <= 1.0001) return T[o + 1] + T[o + 8] * s + T[o + 9] * r;
+      if (r >= -1e-4 && s + r <= 1.0001) return o;
     }
-    return this.H.at(x, z) + CURB_H;
+    return -1;
   }
 }
 const square = (v: number) => Math.min(63, Math.max(0, Math.floor(v / 4)));
