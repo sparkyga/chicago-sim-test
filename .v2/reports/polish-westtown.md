@@ -17,6 +17,7 @@ What they rest on: outline, height and roof from the survey and the county's pho
 
 ## Next
 
+0. After the merge run the mended `plain.py` (7b411639): it counted houses as plain whose page is written in a list or loop. Some of the 239 pages may be second pages for such a house, then the first counts and ours goes out. Give the pages of large buildings since about 1950 a `type` (end of `hoods.md`).
 1. Merge, `book fronts houses`, then `free` (steps of the town houses, new solid walls), `tests/tools/cost.mjs`.
 2. Look at the 239 pages: `$OUT/q2.json` was 80 views on Division, Ashland, Milwaukee, Augusta, Paulina, Bosworth (every fourth view of `walkall.py` with `STREETS`).
 3. Sheets of the halls were seen from one side each. Not seen: 1545 W North from Bosworth, 1625 W Medill, 1030 W Division from Cherry, 1111 N Hooker, 1060 W Division from the south, the store signs after they were made larger.
