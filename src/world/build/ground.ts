@@ -1,12 +1,15 @@
 import type { Pack } from '../format';
+import { carve, floorIn, slopes, type Room } from './carve';
 import type { DeckGrid } from '../decks';
 import { C, CURB_H, RAISE, isWater } from '../classes';
 import { packIndex } from './mesh';
 
 /** Terrain heights on a square grid covering one chunk (metres). */
 export class HeightGrid {
-  constructor(readonly h: Int16Array | null, readonly n = 129, readonly step = 2) {}
-  at(x: number, z: number): number {
+  constructor(readonly h: Int16Array | null, readonly n = 129, readonly step = 2, private rooms?: readonly Room[]) {}
+  /** With the floors of the rooms that are cut into it, see carve.ts. */
+  at(x: number, z: number): number { const h = this.bare(x, z); return this.rooms ? Math.min(h, floorIn(this.rooms, x, z)) : h; }
+  bare(x: number, z: number): number {
     const h = this.h;
     if (!h) return 0;
     const n = this.n;
@@ -125,7 +128,7 @@ export function curbEnds(sk: ArrayLike<number>, size: number): number[] {
 }
 
 /** `D` are the bridges over this ground. Where a road runs onto one, neither a curb nor the lip of the slab may cross it. `level` knows the docks that lie on the water. */
-export function buildGround(p: Pack, size: number, D: DeckGrid | null = null, level?: Level, dip: (x: number, z: number) => number = () => 0): GroundGeo {
+export function buildGround(p: Pack, size: number, D: DeckGrid | null = null, level?: Level, dip: (x: number, z: number) => number = () => 0, rooms?: readonly Room[]): GroundGeo {
   const a = p.a;
   const gxy = a.gxy as Uint16Array, gk = a.gk as Uint8Array, gi = a.gi, sk = a.sk as Uint16Array;
   const wxy = a.wxy as Uint16Array, wk = a.wk as Uint8Array, wi = a.wi;
@@ -258,5 +261,6 @@ export function buildGround(p: Pack, size: number, D: DeckGrid | null = null, le
     wpos[i * 3 + 1] = wy ? wy[i] * 0.01 : 0;
     wpos[i * 3 + 2] = wxy[i * 2 + 1] * q;
   }
-  return { pos, nrm, cls, idx: packIndex(idx, V), wpos, wkind: wk.slice(), widx: wi.slice() as Uint16Array, flat: gi.length, land };
+  const G = rooms?.length ? carve({ pos, nrm, cls, idx }, rooms, land, gi.length, (x, z) => H.at(x, z)) : { pos, nrm, cls, idx, flat: gi.length, land }, S = slopes(G, G.flat);
+  return { pos: S.pos, nrm: S.nrm, cls: S.cls, idx: packIndex(S.idx, S.cls.length), wpos, wkind: wk.slice(), widx: wi.slice() as Uint16Array, flat: G.flat, land: G.land };
 }
