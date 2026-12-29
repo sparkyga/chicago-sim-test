@@ -151,6 +151,14 @@ export class Stands {
     for (const d of [Math.min(R - w[0], 1.6), Math.min(R - w[0], 0.8)]) { const X = x + ((x - w[1]) / w[0]) * d, Z = z + ((z - w[2]) / w[0]) * d; if (d > 0.3 && this.rim(X, Z) > Math.min(5, this.rim(x, z)) - 0.01 && this.good(X, Z, r, false) && !this.shut(X, Z) && !this.near(X, Z, x, z) && this.wall(X, Z, R, y) > w[0] + d * 0.6) return [X, Z]; }
     return null;
   }
+  /** Which way a walk lies that the trunk of a tree on a lawn touches, and how much of it: the raster knows walks to half a metre only, so a hand of grass belongs between the two. */
+  private touch(x: number, z: number, r: number): [number, number, number] { let u = 0, v = 0, n = 0; for (let q = 0; q < 16; q++) { const a = Math.cos(q * 0.3927), b = Math.sin(q * 0.3927), k = this.at(x + (r + 0.3) * a, z + (r + 0.3) * b); if (k >= 0 && (PAVED[k] && k !== C.CURB || PATHS[k])) { u += a; v += b; n++; } } return [u, v, n]; }
+  /** Half a step away from the walk beside it, or null if it stands well or has no room for that. */
+  shy(x: number, z: number, r: number): [number, number] | null {
+    if (!EARTH[this.at(x, z)]) return null; const [u, v, n] = this.touch(x, z, r), l = Math.hypot(u, v); if (!n || l < 0.5) return null; let best = n, out: [number, number] | null = null;
+    for (const d of [0.25, 0.45, 0.7]) { const X = x - (u / l) * d, Z = z - (v / l) * d; if (X < 0.1 || Z < 0.1 || X > this.size - 0.1 || Z > this.size - 0.1) break; if (!EARTH[this.at(X, Z)]) break; const m = this.touch(X, Z, r)[2]; if (m < best && this.good(X, Z, r, false) && !this.shut(X, Z) && !this.near(X, Z, x, z)) { best = m; out = [X, Z]; if (!m) break; } }
+    return out;
+  }
   /** Between two walls less than `wide` metres apart? */
   private slot(x: number, z: number, wide: number) {
     const far = (u: number, v: number) => { for (let d = 0.1; d < wide; d += 0.2) if (this.at(x + u * d, z + v * d) === C.BUILDING) return d; return 9; };
