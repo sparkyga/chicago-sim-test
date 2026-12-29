@@ -68,6 +68,10 @@ The list of `plain.py northcenter 250` is done down to 3033 N Clybourn (12.3 m, 
 
 Not built yet, permits only: 3041 N Western (four floors, August 2026), 2210 W Belmont (four floors, July 2026), 2847 N Damen (three floors, April 2025).
 
+## Border and new words
+
+Clybourn between Belmont and Diversey and Hoyne from Hamlin Park to Clybourn belong to lakeviewwest since 05:01. What was done there before that was read (2829 to 3129 N Clybourn, 13 pages, 2143 W Wellington, Lathrop Homes) is reported to them; if they have a page for the same house, ours goes. Pages of buildings since 1950 can take the word `type` (end of `hoods.md`); none has it yet.
+
 ## Next
 
 1. Merge, run `book houses fronts`, mend what they name. 2. Tower at Larchmont. 3. The parish hall and the open lines marked "here", Irving Park, Lincoln and Western first. 4. Names from the licences that `today.ts` lacks on Lincoln, Irving Park, Western, Belmont, Damen and Addison. 5. Walk with `WALKS=1`, every third view.
