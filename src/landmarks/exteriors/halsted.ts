@@ -3,7 +3,7 @@ import { canopy, cornice, curtain, each, mine, volume, win } from './facade';
 import { box, lamplight, SERIF, write, type Kit } from './kit';
 import type { XZ } from './roofs';
 
-/** Two buildings on Halsted that are drawn whole: the community center, new glass around an old garage front, and the old police station. */
+/** Two buildings on Halsted that are drawn whole: the community center, new glass beside an old showroom of terra cotta, and the old police station. */
 const B = M.BRICK, ST = M.STONE, CUT = M.CONCRETE, G = M.GLOSS, RAINBOW = [0xe23b3b, 0xf28a2e, 0xf4d13d, 0x3aa655, 0x3568c4, 0x7d3fa0];
 /** Nation, trans pride, city, pride. */
 const FLAGS = [[], ['#5bcefa', '#f5a9b8', '#ffffff', '#f5a9b8', '#5bcefa'], ['#8fcbe8'], ['#e23b3b', '#f28a2e', '#f4d13d', '#3aa655', '#3568c4', '#7d3fa0']];
@@ -39,22 +39,27 @@ export function centerOnHalsted(k: Kit) {
     p.board(1.7, 8.4, (c, w, h) => { box(c, 0, 0, w, h, '#c0508f'); c.fillStyle = '#f2b53c'; c.beginPath(); c.arc(w * 0.5, h * 0.3, w * 0.4, 0, 7); c.fill(); c.fillStyle = '#d8382f'; c.beginPath(); c.arc(w * 0.62, h * 0.52, w * 0.3, 0, 7); c.fill(); c.save(); c.translate(w / 2, h * 0.8); c.rotate(-Math.PI / 2); write(c, 'WELCOME', 0, 0, h * 0.34, w * 0.5, '#ffffff'); c.restore(); }, 0.14, 11.4, -3.7, { px: 60, on: true });
   }
   { const [u, , v] = p.local(14, 0, -3222.4); p.frame(u, 0, v, Math.PI / 2); curtain(D, 0.06, 0.3, 3.9, -11, 6, 9, 1, { seed: 2, lit: 0.85, glass: 0x55666d }); D.box(0.25, 4.3, -2.6, 0.7, 0.3, 17.6, slab, 0, 'k'); p.frame(); }
-  // The old front: golden terra cotta, green arched windows upstairs, a shaped parapet, green awnings over the shops.
-  const old = R(-16, -3176, -3150.4), gold = 0xcbb081, pale = 0xe0cfa6, green = 0x4f7a5c; volume(p, old, -0.6, 8.6, gold, B);
-  wall(-3163.2); {
-    const L = 25.4, n = 5; D.box(0.1, 8.7, 0, 0.44, 0.28, L, pale, CUT, 'k'); D.box(0.14, 4.35, 0, 0.36, 0.34, L, pale, CUT, 'k'); D.box(0.08, 0.3, 0, 0.2, 0.9, L, 0x8d8069, CUT, 'kb');
-    for (let i = 0; i <= n; i++) { const z = -L / 2 + (L * i) / n, e = i === 0 ? 0.35 : i === n ? -0.35 : 0; D.box(0.16, 4.4, z + e, 0.34, 8.8, 0.7, pale, ST, 'kb'); D.box(0.2, 9.35, z + e, 0.5, 1.1, 0.8, pale, CUT, 'b'); D.ball(0.2, 10.1, z + e, 0.24, 0.32, 0.24, 8, gold); D.disc(0.35, 7.9, z + e, 0.24, 10, gold); }
-    for (let i = 0; i < n; i++) {
-      const z = -L / 2 + (L * (i + 0.5)) / n; for (const e of [1.05, -1.05]) win(D, 0.02, 5.05, z + e, 1.55, 2.5, { arch: true, cols: 2, rows: 2, trim: pale, surround: 0.22, frame: green, lit: (i + (e > 0 ? 0 : 1)) % 3 === 0, sill: true });
-      curtain(D, 0.04, 0.75, 3.5, z - 2, z + 2, 4, 1, { seed: i + 20, lit: 0.9, glass: 0x3e4a48, bar: green }); canopy(p, 0.02, z, 4.1, 3.1, 0.85, 1.25, 0x2d6a50, 0.25, 0x245843);
-      if (i === 1 || i === 3) { D.box(0.18, 9.3, z, 0.36, 1.1, 3.2, gold, B, 'kb'); for (let j = 0; j < 8; j++) { const a = (Math.PI * j) / 8, b = (Math.PI * (j + 1)) / 8, q = (t: number, x: number) => [x, 9.85 + Math.sin(t) * 1, z + Math.cos(t) * 1.6]; D.quad([0.36, 9.85, z], [0.36, 9.85, z], q(b, 0.36), q(a, 0.36), gold, B); D.quad([0, 9.85, z], [0, 9.85, z], q(a, 0), q(b, 0), gold, B); D.quad(q(a, 0.44), q(a, 0), q(b, 0), q(b, 0.44), pale, 0, true); } D.disc(0.4, 10.1, z, 0.45, 14, pale); }
-    }
+  // The old front, a car showroom of the twenties, after pictures of a street camera of October 2022: golden terra cotta over nearly fifty metres, green windows in pairs, and in every fourth bay a flat arch under a field of
+  // blue and green tiles. Green tiles and dark green awnings round the shops. At the south end the mouth of the garage in grey stone.
+  p.frame(); const Z0 = -3176, Z1 = -3127.5, gold = 0xc2a57a, pale = 0xd9caa8, green = 0x3f6b52, tile = 0x86b28c;
+  volume(p, R(-16, Z0, -3133), -0.6, 8.6, gold, CUT); volume(p, R(1.2, -3133, Z1), -0.6, 8.6, gold, CUT); volume(p, R(1.2, Z1, -3124.2), -0.6, 8.2, 0xa39d93, CUT);
+  wall((Z0 + Z1) / 2); {
+    const L = Z1 - Z0, W: Record<string, number> = { n: 2.4, r: 3.2, A: 4.4 }, row = 'nrArrrArrrArn', u = L / [...row].reduce((a, c) => a + W[c], 0); let z = L / 2;
+    D.box(0.12, 8.5, 0, 0.4, 0.3, L, pale, CUT, 'k'); D.box(0.1, 6.95, 0, 0.22, 0.16, L, pale, CUT, 'k'); D.box(0.14, 4.3, 0, 0.34, 0.3, L, pale, CUT, 'k'); D.box(0.06, 0.25, 0, 0.16, 0.8, L, 0x8d8069, CUT, 'kb');
+    const pier = (q: number) => { D.box(0.12, 4.3, q, 0.28, 8.6, 0.5, gold, CUT, 'kb'); for (let v = 5; v < 6.9; v += 0.45) D.box(0.27, v, q, 0.02, 0.14, 0.5, 0x6f6a5c, 0, 'k'); D.box(0.16, 8.95, q, 0.44, 0.7, 0.75, pale, CUT, 'b'); D.ball(0.16, 9.35, q, 0.3, 0.2, 0.36, 8, pale); }; pier(z - 0.25);
+    [...row].forEach((c, i) => {
+      const w = W[c] * u, m = z - w / 2; z -= w; pier(i === row.length - 1 ? z + 0.25 : z);
+      if (c === 'A') { // the flat arch and the winged wheel over it, no more than its colors
+        win(D, 0.02, 4.75, m, w - 1.3, 2, { cols: 4, rows: 2, trim: pale, frame: green, surround: 0.14, lit: i % 4 === 2 }); D.quad([0.07, 7.1, m + w / 2 - 0.35], [0.07, 7.1, m - w / 2 + 0.35], [0.07, 8.3, m - w / 2 + 0.35], [0.07, 8.3, m + w / 2 - 0.35], 0xc9b06a, CUT);
+        for (let a = 0; a < 8; a++) for (let b = 0; b < 2; b++) if (a < 2 || a > 5) D.box(0.08, 7.3 + b * 0.36, m + (a - 3.5) * 0.4, 0.03, 0.34, 0.38, (a + b) % 2 ? 0x3f6a96 : 0x6fa58a, G, 'k'); D.ball(0.1, 7.68, m, 0.06, 0.32, 0.32, 10, 0x7d3f36);
+      } else { if (c === 'r') win(D, 0.02, 4.75, m, w - 1.05, 1.95, { cols: 2, rows: 2, trim: pale, frame: green, surround: 0.12, lit: i % 5 === 1 }); else win(D, 0.02, 4.75, m, 1.1, 1.95, { cols: 1, rows: 2, trim: pale, frame: green, surround: 0.12 }); for (const e of [-0.7, 0, 0.7]) if (Math.abs(e) < w / 3) D.quad([0.07, 7.75, m + e + 0.16], [0.07, 7.59, m + e], [0.07, 7.75, m + e - 0.16], [0.07, 7.91, m + e], e ? 0x4d7a62 : 0x44689a, G); }
+      if (c === 'n') { D.box(0.05, 2.05, m, 0.1, 4.1, w - 0.6, tile, G, 'k'); D.box(0.12, 1.25, m, 0.06, 2.5, 1.1, 0x35513f, 0, 'k'); D.box(0.12, 3.1, m, 0.05, 0.7, 1.1, 0x27302c, G, 'k'); return; }
+      if (c === 'A') D.box(0.05, 2.05, m, 0.08, 4.1, w - 0.5, tile, G, 'k'); curtain(D, c === 'A' ? 0.1 : 0.04, 0.6, 3.4, m - w / 2 + (c === 'A' ? 0.6 : 0.35), m + w / 2 - (c === 'A' ? 0.6 : 0.35), 2, 1, { seed: i + 20, lit: 0.9, glass: 0x34413f, bar: 0x2b3a33 });
+      canopy(p, 0.1, m, w - 0.55, 3, 0.95, 1.2, 0x1f4a3a, 0.25, 0x1a3e31);
+    });
+    for (const q of [L / 2 - 17, -L / 2 + 13]) p.board(4.6, 0.42, (c, w, h) => { c.clearRect(0, 0, w, h); write(c, 'GROCERIES', w / 2, h / 2, w * 0.94, h * 0.8, '#f4efe0', { weight: 700 }); }, 1.33, 3.16, q, { px: 64, cut: true, key: 'groc' });
   }
-  // South end: the grocery, in plain panels.
-  const shop = R(1.2, -3150.4, -3124.2); volume(p, shop, -0.6, 8.2, 0xcfcabd, CUT); volume(p, R(-17, -3150.4, -3133, 1.2), -0.6, 8.2, 0xb98f73, B);
-  wall(-3137.4); { const L = 25.6; curtain(D, 0.05, 0.6, 3.9, -L / 2 + 0.6, L / 2 - 0.6, 12, 1, { seed: 31, lit: 0.95, glass: 0x4a5a55, bar: 0x5a6a5f }); D.box(0.7, 4.25, 0, 1.5, 0.16, L - 0.6, 0x5a6a5f); for (let i = 0; i < 6; i++) { D.box(0.05, 6.3, -10.4 + i * 4.16, 0.1, 2, 3.3, 0x5b7076, i % 2 ? M.WINDOW : M.GLASS, 'k'); D.box(0.09, 6.3, -10.4 + i * 4.16, 0.06, 2, 0.07, 0x5a6a5f, 0, 'k'); } D.box(0.1, 8.1, 0, 0.3, 0.3, L, 0x5a6a5f, 0, 'k');
-    p.board(8, 0.8, (c, w, h) => { box(c, 0, 0, w, h, '#2d5a44'); write(c, 'GROCERIES', w / 2, h / 2, w * 0.8, h * 0.7, '#f4efe0', { lit: true }); }, 0.3, 4.85, 0, { px: 80, on: true }); D.box(0.16, 4.85, 0, 0.26, 0.9, 8.1, 0x2d5a44, 0, 'k'); }
-  each(p, shop, (S, l, i) => { if (i === 1) { S.box(0.05, 0.2, 0, 0.12, 0.9, l, 0x8d8577, 0, 'kb'); for (let j = 0; j < 5; j++) win(S, 0, 5.3, -l / 2 + (l * (j + 0.5)) / 5, 2.4, 1.9, { trim: 0xb7b1a3, cols: 3, rows: 1, lit: j === 2 }); } });
+  wall(-3125.85); { const w = 3; D.box(0.04, 1.75, 0, 0.08, 3.5, w, 0x1b1c1d, 0, 'k'); D.box(0.12, 3.6, 0, 0.3, 0.3, w + 0.2, 0x8c867c, CUT, 'k'); D.box(0.05, 4.6, 0, 0.08, 1.2, w - 0.2, 0xb4b3ae, M.LOUVER, 'k'); win(D, 0.02, 5.8, 0, 2.2, 1.4, { cols: 2, rows: 1, trim: 0x8c867c, sill: false }); }
   p.frame();
   // Four flags on poles that lean out from the roof over the banner.
   wall(-3178.9);
