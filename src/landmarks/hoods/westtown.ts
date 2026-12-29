@@ -13,6 +13,9 @@ import * as T from './westtown-triangle';
 import * as N from './westtown-north';
 import * as W from './westtown-new';
 import * as X from './westtown-more';
+import { halls } from './halls';
+import { ELSTON } from './halls-elston';
+import { STORES } from './halls-stores';
 import { PULASKI, pulaskiHouse } from './westtown-pulaski';
 import { fishHouse } from './westtown-today';
 
@@ -55,5 +58,6 @@ export function westtown(g: Game) {
   gone(V.MOON1340); group(g, 'wt-greenview1340', -1268, 1521, 'chunk', V.greenviewMoon); group(g, 'wt-greenview1362', -1270, 1454, 'chunk', V.greenviewCorner); group(g, 'wt-greenview1434', -1272, 1324, 'chunk', V.greenviewCurls);
   group(g, 'wt-hardware', -756, 908, 'chunk', V.northStore);
   group(g, 'wt-fishhouse', -1428, 2139, 'chunk', fishHouse);
+  halls(g, [...ELSTON, ...STORES]);
   gone(BATH); gone(SHELTER); grounds(g);
 }
