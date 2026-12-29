@@ -35,7 +35,7 @@ const old: Page[] = [
   { at: [-219.3, -2036], what: '924 W Barry, 1911: three flats, dark red brick, a gable with a round window; records, no photo', ...OLD, floors: 3, wall: 0x7c4539, top: 'gable', win: 'triple', bay: 'square', porch: 'piers' },
   { at: [-93, -2038.9], what: '848 W Barry, 1898: six flats, grey stone, a round bay; records, no photo', ...OLD, floors: 3, wall: 0xb0a794, kind: 'greystone', bay: 'turret', win: 'tall', top: 'stone', edge: 'corbel', roof: 0xdcdad3 },
   { at: [-85.5, -2038.9], what: '846 W Barry, 1898: three flats, red brick, a square bay; records, no photo', ...OLD, floors: 3, wall: 0x8d4b3c, bay: 'square', win: 'triple', metal: 'black', roof: 0xdcdad3 },
-  { at: [165.7, -2006.8], what: '726-730 W Barry, 1907: six flats, yellow brown brick, a broad bay; records, no photo', ...OLD, floors: 3, wall: 0xb4946a, win: 'triple', bay: 'square', top: 'stone', edge: 'frieze', roof: 0xdcdad3 },
+  { at: [165.7, -2006.8], what: '726-730 W Barry, 1907: six flats, brown brick, a broad bay; records, no photo', ...OLD, floors: 3, wall: 0x85604c, win: 'triple', bay: 'square', top: 'stone', edge: 'frieze', roof: 0xdcdad3 },
   { at: [192.4, -2007.8], what: '720 W Barry, 1902: three flats, dark red brick, a bay; records, no photo', ...OLD, floors: 3, wall: 0x7c4539, bay: 'slant', win: 'pair', metal: 'black', roof: 0xdcdad3 },
   { at: [222.6, -2007.7], what: '710 W Barry, 1902: three flats, brown brick, round heads; records, no photo', ...OLD, floors: 4, wall: 0x85604c, head: 'round', bay: 'none', metal: 'brown', win: 'pair', roof: 0xdcdad3 },
   { at: [256, -2010.7], what: '664-700 W Barry, 1896, flats since 2011: eight flats, tan brick, two bays; records, no photo', ...OLD, floors: 4, wall: 0xa98560, bay: 'slant', win: 'triple', top: 'stone', edge: 'frieze', porch: 'piers', roof: 0xc3c0b8 },
@@ -111,6 +111,7 @@ const walkups: Page[] = [
 ];
 
 const boards: Page[] = [
+  { at: [-959.1, -1955.7], what: 'The back part of 1305 W Barry along Lakewood, 1878: the same pale yellow boards, windows to the street; records, no photo', ...WOOD, floors: 2, round: true, wall: 0xd8cb9c, win: 'pair', metal: 'cream' },
   { at: [-712.8, -2060.9], what: '3117 N Racine, 1888: four flats, blue grey boards, a gable; records, no photo', ...WOOD, floors: 3, wall: 0x8494a1, top: 'gable', win: 'pair', bay: 'slant', roof: 0xc3c0b8 },
   { at: [316.7, -2055.1], what: '3117 N Orchard, 1891: a tower of a house in the yard, sage boards; records, no photo', ...WOOD, floors: 4, wall: 0x93a08c, win: 'pair', roof: 0xc3c0b8 },
   { at: [-228.6, -2034.8], what: '926 W Barry, 1887: three flats in a tall frame house, cream boards; records, no photo', ...WOOD, floors: 4, wall: 0xcdbf9f, win: 'pair', bay: 'slant', metal: 'green', roof: 0xdcdad3 },
