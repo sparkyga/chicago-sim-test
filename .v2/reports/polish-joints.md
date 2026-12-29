@@ -40,6 +40,7 @@ Ten streets: 1,294 k triangles, no view more than 1 k away from before, one draw
 
 - A porch roof ends under the windows of the next floor. The balconies of houses whose page says nothing about them have a glass door now, those of brick blocks without one are gone. Three four-plus-ones with a page have their open floor.
 - The room for front stairs is measured before the front as it is drawn. Houses without a number of floors on record were measured without their bay, and two flights along the wall ran into a round one.
+- The free space for back porches is asked for every 35 cm instead of 70: 13 pieces fewer, and `houses` finds no steps or porch on pavement or a house any more (six before).
 - 160 views from the opposite sidewalk, picked at random over all parts, looked at by a helper: twelve remarks, five of them about steps, porches and an awning (710,199; 44,-898; 446,-16; -311,0; -1684,2268), all small or unsure. The first four were looked at again and left as they are; the last one, a porch roof that seems to touch the house next door, was not.
 
 ## Weak
@@ -47,5 +48,5 @@ Ten streets: 1,294 k triangles, no view more than 1 k away from before, one draw
 - 72 wires still go through a house: their house lies in the next tile, which the worker does not know.
 - Where stairs by hand do not reach the sidewalk (Belden) there is a strip of lawn between them and the gate now.
 - Which bays stand on pavement rests on the map of half a metre; a page that has seen a bay from the ground can be overruled by it.
-- Lamps, racks, mailboxes and stop signs before 27 doors and in 32 walks and steps belong to `walks`.
+- The lamps, racks, mailboxes and signs before 27 doors and in 32 walks and steps were moved by `walks`; in the sample nine are left at doors or steps, four of them on one street without sidewalks (-2024,-1563).
 
