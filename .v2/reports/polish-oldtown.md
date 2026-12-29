@@ -4,7 +4,7 @@ Files: `src/world/book/oldtown.ts`, `goldcoast.ts`, new `src/landmarks/hoods/old
 
 ## What was done
 
-- 308 new pages: 191 in Old Town, 117 in the Gold Coast (most of those are the town houses of Sutton Place, 55 W Goethe and 1000 N State). Large plain buildings in Old Town went from 557 to 314, in the Gold Coast 4 are left. `plain.py` also counts some as plain that have a page (lists in `lincolneast.ts`).
+- 307 new pages: 190 in Old Town, 117 in the Gold Coast (most of those are the town houses of Sutton Place, 55 W Goethe and 1000 N State). Large plain buildings in Old Town went from 557 to 314, in the Gold Coast 4 are left. `plain.py` also counts some as plain that have a page (lists in `lincolneast.ts`).
 - 163 W North, 1015 N Dearborn, 1800 N Mohawk: a rule for long fronts had cut them into two colours; their pages say one wall.
 
 - By hand: 1250 N LaSalle (ribs, balconies, bare ends), Royalton Towers (three gables), 1325 and 1219 N Wells, the brick front of the garage at 230 W North, the glass fronts of the store at 801 W North, an entrance for the supermarket at 424 W Division, street floors for 4 and 10 E Elm, the name on 1516 N Orleans.
@@ -26,13 +26,13 @@ Files: `src/world/book/oldtown.ts`, `goldcoast.ts`, new `src/landmarks/hoods/old
 
 ## The sidewalks
 
-`tests/tools/narrow.mjs` (new, two minutes) goes along every sidewalk of a part, a point a metre, and measures how much is free. `.v2/bin/walklines.py` makes its list from the map. In 65,500 points of these two parts 114 at 71 places have less than 1.05 m. Sixteen were looked at. Most are trunks (for `trees`) or walks of the map that run through a house or close along one, such as (1133,645), (957,652), (749,846), (1693,1349). Two are made by hand and were left: the glazed terrace at Rush Street (1830,2063), where one passes at the curb, and the stairs of 316 W Menomonee (1064,575), which take the whole walk.
+`tests/tools/narrow.mjs` (new, two minutes) goes along every sidewalk of a part, a point a metre, and measures how much is free. `.v2/bin/walklines.py` makes its list from the map. In 65,500 points of these two parts 114 at 71 places have less than 1.05 m. Sixteen were looked at. Most are trunks (for `trees`) or walks of the map that run through a house or close along one, such as (1133,645), (957,652), (749,846), (1693,1349). One is made by hand and was left: the glazed terrace at Rush Street (1830,2063), where one passes at the curb. The stairs of 316 to 330 W Menomonee took the whole walk; they are shorter now, and one gets by at the curb.
 
 `.v2/bin/who.py` says which buildings, with their page, stand in a view of a tour: it saves looking up places one by one.
 
 ## Checks
 
-On the merge with the common branch of 06:00 UTC: `tsc` clean, `book` 8/8, `houses` 4/4, `fronts` 9/9, `papers` 33/33, `free` 12/12, `data` 17/17, `skyline` in the browser 8/8. The full set was not run. `houses.bin` has to be made again (`build_houses.py`), because pages were added.
+On the merge with the common branch of 06:15 UTC (`free`, `data` and `skyline` on the one of 06:00): `tsc` clean, `book` 8/8, `houses` 4/4, `fronts` 9/9, `papers` 33/33, `free` 12/12, `data` 17/17, `skyline` in the browser 8/8. The full set was not run. `houses.bin` has to be made again (`build_houses.py`), because pages were added.
 
 ## Left for somebody else
 
