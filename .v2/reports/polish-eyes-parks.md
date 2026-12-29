@@ -30,7 +30,7 @@ Run them after `build_walks.py`, in this order. Both write tiles and `overview.b
 Bars of the AIDS garden end at the edge of the walk. Charitas stands inside its loop and its letters on the stone. A sign at North Pond, two lamps, the benches at South Pond and one at the playground at -977,-1522 no longer stand in a path.
 
 ## Suites
-SUITES
+On the merged branch with the final tiles: green 14/14, parks 30/30, free 12/12, seams 15/15, walk 9/9, near 8/8, data 17/17, tsc. Before the last merge, with the same rules on my own tiles: shores 14/14, river 12/12, visit 12/12, grounds 13/13, curbs 6/6. Not run: houses, aprons, the sweep for places without a way out, ramps, lanes, memorials.
 
 ## Weak
 - What `walks.json`, `fences.bin` and `street.bin` were made from has changed a little; I have not made them again.
