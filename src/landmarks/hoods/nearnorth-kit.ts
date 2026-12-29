@@ -4,6 +4,7 @@ import { mine } from '../exteriors/facade';
 import { write, type Kit, type Place } from '../exteriors/kit';
 import { flat, type XZ } from '../exteriors/roofs';
 import { house, rnd, type House } from '../exteriors/townhouses';
+import { goods, type Room } from './lincolneast-indoors';
 
 /** Parts that several places of the Near North Side share. In the frame of a wall +x points out of it and z runs to the reader's left. */
 export const B = M.BRICK, CUT = M.CONCRETE, ALL: XZ[] = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -49,4 +50,16 @@ export function board(p: Place, x: number, z: number, a: number, lines: string[]
   for (const s of [1, -1]) p.draw.box(0, (foot + h) / 2 - 0.1, s * (w / 2 + 0.06), 0.12, foot + h + 0.35, 0.12, post); p.draw.box(0, foot + h / 2, 0, 0.1, h, w, post); p.bump(-0.08, 0.08, -w / 2 - 0.1, w / 2 + 0.1, 0, foot + h);
   for (const s of [0, Math.PI]) p.board(w - 0.04, h - 0.04, (c, W, H) => { c.fillStyle = bg; c.fillRect(0, 0, W, H); c.strokeStyle = fg; c.lineWidth = 2; c.strokeRect(W * 0.03, H * 0.06, W * 0.94, H * 0.88); lines.forEach((t, i) => write(c, t, W / 2, (H * (i + 0.62)) / (lines.length + 0.24), W * 0.86, (H / (lines.length + 0.24)) * (i ? 0.42 : 0.6), fg, { weight: 700 })); }, s ? -0.065 : 0.065, foot + h / 2, 0, { on: true, a: s, px: 80, key: `bd${lines[0]}` });
   p.frame();
+}
+
+/** The ground floor of a new building, one bay from z0 to z1: posts that stand out, a low panel, a bar over the doors, rooms behind the glass that are lit in the evening. `door` puts a pair of
+ *  doors in the middle under a slab. Dark bars on dark glass look like one blank panel from across the street, so the posts are paler than the glass. */
+export function walkIn(S: Shape, p: Place | null, z0: number, z1: number, y1: number, room: Room, seed: number, o: { bar?: number; x?: number; y0?: number; door?: boolean; slab?: number; sign?: string; board?: number; ink?: string } = {}) {
+  const { bar = 0x8b9092, x = 0.04, y0 = 0.05, door = false, slab = 0xd6d3ca, sign, board = 0x2b2f32, ink = '#eee9dc' } = o, w = z1 - z0, m = (z0 + z1) / 2, n = Math.max(2, Math.round(w / 1.5)), top = sign ? y1 - 0.62 : y1, over = Math.min(2.65, top - 0.35);
+  sheet(S, z0, z1, y0, top, 0x2f3c44, seed % 5 ? M.WINDOW : M.GLASS, x); if (p && w > 1.2) goods(p, room, x + 0.02, y0 + 0.4, top - 0.05, z0 + 0.05, z1 - 0.05, Math.abs(seed) % 3);
+  for (let i = 0; i <= n; i++) { const z = z0 + (w * i) / n; if (door && Math.abs(z - m) < 1.2 && i && i < n) continue; S.box(x + 0.07, (y0 + top) / 2, z, 0.14, top - y0, 0.1, bar, 0, 'kt'); }
+  for (const [a, b] of door ? [[z0, m - 1.1], [m + 1.1, z1]] : [[z0, z1]]) if (b - a > 0.1) S.box(x + 0.08, y0 + 0.2, (a + b) / 2, 0.16, 0.42, b - a, 0x5b5f61, 0, 'kb');
+  S.box(x + 0.06, over, m, 0.12, 0.09, w, bar, 0, 'k'); S.box(x + 0.08, top, m, 0.16, 0.14, w + 0.1, bar, 0, 'k');
+  if (door) { for (const e of [-1.1, 0, 1.1]) S.box(x + 0.09, (y0 + over) / 2, m + e, 0.18, over - y0, e ? 0.14 : 0.07, bar, 0, 'kt'); for (const e of [-1, 1]) { sheet(S, m + e * 0.55 - 0.42, m + e * 0.55 + 0.42, y0 + 0.02, over - 0.08, 0x3d4a50, M.GLASS, x + 0.05); S.box(x + 0.14, 1.1, m + e * 0.16, 0.06, 0.9, 0.05, 0xd8dcdc, M.GLOSS); } S.box(0.85, over + 0.32, m, 1.7, 0.18, 3.4, slab, 0); S.box(0.85, over + 0.215, m, 1.3, 0.03, 2.6, 0xfff0d0, M.LAMP); }
+  if (sign && p) { S.box(x + 0.06, y1 - 0.26, m, 0.12, 0.6, w, board, 0, 'k'); const h = 0.36, W = Math.min(w - 0.4, sign.length * h * 0.75 + 0.4); p.board(W, h, (c, a, b) => { c.fillStyle = `#${board.toString(16).padStart(6, '0')}`; c.fillRect(0, 0, a, b); write(c, sign, a / 2, b * 0.52, a * 0.96, b * 0.9, ink, { weight: 700 }); }, x + 0.13, y1 - 0.27, m, { on: true, px: 48, key: `nn-${sign}-${board}` }); }
 }
