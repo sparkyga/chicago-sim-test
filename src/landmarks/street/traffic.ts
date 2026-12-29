@@ -853,7 +853,7 @@ export class Traffic {
   private edge: number | null = null;
   /** Ground, bridge or plate under a wheel: the highest near `up`. */
   private height(x: number, z: number, up: number | null, rough = false) {
-    const W = this.world, s = W.surface(x, z);
+    const W = this.world, s = W.top(x, z);
     if (up === null) return s.water ? 0 : s.y;
     this.up = up; this.tol = rough ? 2.2 : 1.1;
     this.top = !s.water && Math.abs(s.y - up) < this.tol ? s.y : -1e9;
