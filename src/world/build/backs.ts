@@ -17,6 +17,7 @@ export interface Porch {
   /** Where the middles of the windows behind it lie, along z. One of them becomes the door. */ holes: number[];
   /** For what nobody sees from afar: bars, doors, braces. */ near: Shape['idx'];
   /** A floor one can stand on, or with `low` and `high` a solid room: from and to out of the wall and along it. */ pad: (u0: number, u1: number, w0: number, w1: number, low: number, high: number) => void;
+  /** The ground it takes, for fences: from and to out of the wall and along it. */ foot: (u0: number, u1: number, w0: number, w1: number) => void;
 }
 
 /** A railing between two points of the same height or not. Its bars go into `near`: further away the shader leaves nothing of them. */
@@ -44,10 +45,11 @@ export function backPorch(S: Shape, P: Porch) {
     if (bars) railing(S, near, [x1, ya + 0.1, za], [x1, yb + 0.1, zb], 0.82, col); else S.quad([x1, ya + 0.8, za], [x1, yb + 0.8, zb], [x1, yb + 0.88, zb], [x1, ya + 0.88, za], col, 0, true);
   };
   if (n < 2) { // a cottage: a floor before the back door, and steps down beside it
-    const y = z0(0); deck(y + 0.03, -w / 2, w / 2); railing(S, near, [D - 0.03, y, w / 2], [D - 0.03, y, -w / 2], 0.95, col); railing(S, near, [0, y, (-dir * w) / 2], [D, y, (-dir * w) / 2], 0.95, col);
+    const y = z0(0), end = dir * (w / 2 + y * 1.25); P.foot(0, D, Math.min(-w / 2, end), Math.max(w / 2, end)); deck(y + 0.03, -w / 2, w / 2); railing(S, near, [D - 0.03, y, w / 2], [D - 0.03, y, -w / 2], 0.95, col); railing(S, near, [0, y, (-dir * w) / 2], [D, y, (-dir * w) / 2], 0.95, col);
     flight(0.15, D - 0.1, -0.1, dir * (w / 2 + y * 1.25), y, dir * (w / 2)); for (const o of [-1, 1]) S.box(D - 0.06, y / 2 + 0.3, o * (w / 2 - 0.06), 0.11, y + 0.9, 0.11, post, 0, 'b');
     return;
   }
+  P.foot(0, D, -w / 2, w / 2);
   const k = !P.roomy || fresh ? 1 : K.closed ? 0 : K.closed === false ? 0.4 : d(23), shut = k < 0.17, half = !shut && k < 0.36 && w > 4.8, room = half ? w - 3.05 : w; // half: a room on one side, the stairs on the other
   const a0 = half ? (dir > 0 ? -w / 2 : w / 2 - room) : -w / 2, a1 = a0 + room, s0 = half ? (dir > 0 ? a1 : -w / 2) : -w / 2, s1 = half ? (dir > 0 ? w / 2 : a0) : w / 2;
   if (shut || half) { // boards all around down to the ground, with a pair of windows on every floor
@@ -63,6 +65,7 @@ export function backPorch(S: Shape, P: Porch) {
   // Where the stairs turn on a landing between two floors they have a well of their own at one end, and the rest is floor. In a narrow porch every flight goes from floor to floor before the doors.
   const l = s1 - s0, turn = !half && w > 5.1 && D > 1.9 && d(27) < 0.72, out = (dir * w) / 2, run = turn ? Math.min(3.1, w - 2.4) : 0, zi = out - dir * run, zl = out - dir * 0.95, zig = d(29) < 0.55, up = (k: number) => (zig && k % 2 ? -dir : dir), p = (e: number) => (s0 + s1) / 2 + e;
   const f0 = turn ? Math.min(zi, -out) : s0, f1 = turn ? Math.max(zi, -out) : s1, y1 = z0(0) > 0.3, stairs = !fresh || turn, mid = (f0 + f1) / 2, hole = P.holes.filter((z) => z > f0 + 0.62 && z < f1 - 0.62).sort((a, b) => Math.abs(a - mid) - Math.abs(b - mid))[0] ?? (f1 - f0 > 2 && P.holes.every((z) => Math.abs(z - mid) > 1.3) ? mid : undefined);
+  if (y1 && !turn && !half) { const e = z0(0) * 1.2; P.foot(D - 1.1, D, dir > 0 ? -w / 2 - e : w / 2, dir > 0 ? -w / 2 : w / 2 + e); } // the lowest flight
   for (let k = 0; k < n; k++) {
     const y = z0(k), u = up(k);
     if (k || y1) {
