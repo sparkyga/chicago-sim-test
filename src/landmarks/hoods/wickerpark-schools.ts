@@ -47,13 +47,20 @@ function shaft(S: Shape, l: number, door: boolean) {
   if (door) { arch(S, 1.9, 0, 0.95, 0.35, 0.24, 0xa8352c); S.box(0.14, 0.75, 0, 0.12, 2.3, 1.9, 0xa8352c, 0, 'kb'); S.quad([0.24, 2.9, 1.5], [0.24, 2.9, -1.5], [0.24, 5.2, 0], [0.24, 5.2, 0], PALE, CUT); S.box(0.1, 3.05, 0, 0.3, 0.3, 3.4, PALE, CUT, 'k'); }
   for (const [y, h] of [[5.4, 1.2], [7.5, 2]]) win(S, 0, y, 0, 1.15, h, { cols: 1, rows: 2, trim: PALE, frame: 0x4a433c, head: 0.24 }); arch(S, 9.6, 0, 0.7, 0.2, 0.1, DEEP); for (const y of [4.7, 9.5]) band(S, y, l + 0.1, PALE, 0.22, 0.12);
 }
+/** The walls of the hall on Hirsch Street, between the corner tower and the alley. The photos show only their west end: the stone foot, the bands and the iron cap go on round the corner,
+ *  the windows are those of the tower and of the classrooms. */
+function hirsch(S: Shape, l: number, seed: number) {
+  sheet(S, 0, -l / 2, l / 2, -0.8, 14.3, RED, B); S.box(0.08, 1.1, 0, 0.2, 3.8, l, PALE, ST, 'kb'); for (const y of [4.7, 9.5]) band(S, y, l, PALE, 0.22, 0.12); band(S, 11.45, l, PALE, 0.5, 0.16); S.box(0.16, 14.2, 0, 0.42, 0.3, l, IRON, 0, 'k');
+  const n = Math.max(1, Math.round(l / 3.6)), s = l / n; for (let i = 0; i < n; i++) { const z = -l / 2 + s * (i + 0.5), w = l < 6 ? 1.1 : 1.7; for (const [y, h] of [[1.0, 1.5], [5.3, 2.4], [12.05, 1.35]]) win(S, 0.04 + (y < 3 ? 0.14 : 0), y, z, w, h, { cols: 2, rows: 2, trim: PALE, frame: 0x4a433c, head: 0.24, lit: rnd(seed + i * 5 + y) > 0.6 }); arch(S, 9.62, z, w * 0.62, 0.24, 0.12, 0xbb7a63); win(S, 0, 7.95, z, w * 0.8, 1.35, { cols: 2, rows: 1, trim: PALE, frame: 0x4a433c }); }
+  for (let i = 0; i <= n; i++) if (l > 6) S.box(0.1, 8.6, -l / 2 + s * i + (i ? i < n ? 0 : -0.25 : 0.25), 0.22, 11.2, 0.5, RED, B, 'kb');
+}
 export function deDiego(k: Kit) {
   const y = k.ground(-2972, 1530);
   const back = { side: 0x8d5444, coping: IRON };
   const cap = (S: Shape, l: number) => { S.box(0.2, 12.05, 0, 0.62, 0.42, l + 0.6, IRON, 0); };
   { const { p, T } = house(k, { ring: NW, y, h: 12.3, wall: RED, parapet: 0.3, to: [[-1, 0], [0, -1]], ...back }, (S, l, i) => { shaft(S, l, i === 0); if (i) { for (const z of [-3.6, 3.4]) win(S, 0, 7.5, z, 1.1, 2, { cols: 1, rows: 2, trim: PALE, frame: 0x4a433c, head: 0.24 }); } cap(S, l); }); const [x, , z] = p.local(-2966.6, 0, 1490.9); turret(p, x, z, 3, T); }
-  house(k, { ring: HALL, y, h: 14.3, wall: RED, parapet: 0.6, to: [[-1, 0]], ...back }, (S, l, i0, p) => {
-    if (i0) { sheet(S, 0, -l / 2, l / 2, -0.8, 14.3, RED, B); return; }
+  house(k, { ring: HALL, y, h: 14.3, wall: RED, parapet: 0.6, to: [[-1, 0], [0, -1]], ...back }, (S, l, i0, p) => {
+    if (i0) { hirsch(S, l, i0); return; } const here = at(p, 0, 0);
     // Reader's right, the south, is -z. The second tower takes the last five metres.
     const e = -l / 2, t = 5.2, a = e + t, b = l / 2, n = 5, s = (b - a) / n; sheet(S, 0, a, b, -0.8, 12, RED, B); S.box(0.08, 1.1, (a + b) / 2, 0.24, 3.8, b - a, PALE, ST, 'kb');
     for (let i = 0; i < n; i++) { const z = a + s * (i + 0.5); S.box(0.2, 1.3, z, 0.1, 2.5, s * 0.52, 0x7a4032, M.BOARDS, 'kb'); for (const d of [-0.4, 0.4]) S.box(0.26, 1.7, z + d, 0.04, 0.8, 0.12, 0x2b343b, M.GLASS, 'k'); S.quad([0.24, 4, z + s * 0.44], [0.24, 4, z - s * 0.44], [0.24, 4.65, z], [0.24, 4.65, z], PALE, CUT); S.box(0.12, 3.75, z, 0.3, 0.5, s * 0.86, PALE, CUT, 'k'); win(S, 0.02, 4.8, z, s * 0.66, 2.5, { cols: 2, rows: 2, trim: PALE, frame: 0x4a433c, bar: 0.13, lit: i % 2 === 0 }); arch(S, 8.3, z, s * 0.34, 0.42, 0.2, 0xbb7a63, PALE, 12); S.box(0.06, 7.85, z, 0.1, 0.9, s * 0.68, 0xbb7a63, B, 'k'); }
@@ -61,7 +68,7 @@ export function deDiego(k: Kit) {
     // The floor under the roof: lozenges of brick, with gables between them.
     const G2 = [b - s * 1.5, b - s * 3.7]; lozenges(S, 0, a, b, 12.2, 14.3); for (const z of G2) { gable(S, z, s * 1.15, 14.2, 18.1); sheet(S, 0.1, z - s * 0.57, z + s * 0.57, 12.2, 14.3, RED, B); for (const d of [-1.3, 0, 1.3]) S.box(0.13, 13.2, z + d, 0.04, 1.6, 0.8, DEEP, B, 'k'); }
     words(p, 'ASSEMBLY HALL', 0.29, 3.76, a + s * 2.5, 2.9, 0.34, '#5d5442', '#cdbf9f', { weight: 700 });
-    p.frame(...at(p, 0.1, a - t / 2)); shaft(S, t, true); p.frame();
+    p.frame(...at(p, 0.1, a - t / 2)); shaft(S, t, true); p.frame(...here);
   });
   { const p = k.at(-2966.2, 1518, 0, y); turret(p, 0, 0, 2.7, 12); }
   house(k, { ring: ROOMS, y, h: 15.2, wall: RED, parapet: 0.9, to: [[-1, 0], [0, 1], [1, 0]], ...back }, (S, l, i, p) => {
