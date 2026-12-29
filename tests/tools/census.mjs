@@ -1,10 +1,6 @@
-// What the rules make of the houses of the whole map, without a browser: counts, a sample to look at, and whether houses with a page stay as they are. Half a minute.
-//   node tests/tools/census.mjs [--to 1945] [--from 0] [--save all.json] [--check all.json]      counts; --save writes the look of every building, --check says which ones with a page or with things made by hand differ from such a file
-//   node tests/tools/census.mjs --spots spots.json [--n 60] [--seed 1] [--kind frame|brick|greystone|courtyard|store|modern]      a random sample, evenly by class and decade, as views for tests/tools/tour.cjs
-//        --floors 1, --gable, --oriel, --tower: only those with so many floors, a pitched roof, a bay from the second floor on
-//   node tests/tools/census.mjs --pages spots.json --n 40      houses with a page, for a comparison picture by picture
-//   node tests/tools/census.mjs --long 40      fronts that long and longer, which ones
-//   node tests/tools/census.mjs --twins      how many houses by rule look like one beside them that was not built with them
+// What the rules make of the houses since 1945, without a browser.
+//   node tests/tools/census.mjs                                how many of each kind and time, with a page, made by hand, by rule; `wide` over 13.5 m of front, `big` over 40 m
+//   node tests/tools/census.mjs list modern:98-08:20 deck:- …   twenty of them by lot, and all car parks, as views for tour.cjs. `kind:time:how many:from:to`, the last two metres of front; `-` for every kind or time, SEED=7 for others
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { build } from 'vite';
