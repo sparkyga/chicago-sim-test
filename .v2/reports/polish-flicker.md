@@ -19,11 +19,22 @@ Two surfaces in one plane, the near plane, and what changes while one walks.
 | a wall drawn two or three times where parts of one building share it (Hemingway House and others): now the highest part draws it | `facades.ts` |
 | porch pillars, slabs of balconies and fire escapes, roof corners | `houseTrim.ts`, `facades.ts` |
 | hand-built walls and paving in the plane of what the rules draw: the rule gives way by a hair of depth | `behind` in `world.ts` |
+| pillars between the windows of parked cars, which dipped into the glass: the side windows are one plane now | `bodies.ts` |
 | near plane 0.3 m behind somebody and 0.8 m behind a plane from 25 m up, 0.12 m in first person, in games, in photo mode and beside walls. The shadows are fitted as if it had not moved | `stage.ts`, `camera.ts` |
 
 ## Numbers
 
-NUMBERS
+Twelve places before and after: `polish-flicker.jpg` (left as it was, middle the pixels that fight, right now).
+
+Whole map, `planes.mjs`, the same tool for both, surfaces less than 3 mm apart that can be seen: **44,429 places before, 11,090 after**, although much was built by hand in between.
+
+| | before | after |
+|---|---|---|
+| 330 views along sidewalks in all parts, `flicker.cjs` | 37 places, 4,411 pixels | 13 places, 1,017 pixels |
+| 17 views from 60 and 180 m up, near plane 0.12 and 0.8 | 14 places, 9,252 pixels | 4 places, 5,083 pixels |
+| triangles, mean of the ten streets | 1,308 k | 1,308 k |
+
+The pictures of the sidewalks before were taken without yard fences, those after with them, so the gain there is at least that large.
 
 ## Left
 
