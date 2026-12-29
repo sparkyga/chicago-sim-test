@@ -8,6 +8,8 @@ import { loft1315, ogdenYard, powerYard, wrigleyLantern, yard32 } from './goosei
 import { cloverPark, facets, fullerton1237, halstedStore, horween, liars, ludlow, southportLofts, webster1515, websterCinema, websterPlace } from './gooseisland-shops';
 import { pit, pointe, pointeFence, pointeYard } from './gooseisland-pointe';
 import { bankCorner, beldenCorner, shutters, westSide, wing } from './gooseisland-southport';
+import { halls } from './halls';
+import { ISLAND } from './halls-island';
 import { clybournRow } from './gooseisland-row';
 import { theatre } from './gooseisland-theatre';
 
@@ -77,5 +79,6 @@ export function gooseisland(g: Game) {
   g.world.clearing([[186, 2230], [189, 2360], [262, 2352], [290, 2240], [296, 2227]], { cars: false }); g.world.clearing([[179, 2222], [186, 2424], [366, 2442], [385, 2416], [304, 2218]], { trees: false, furniture: false, cars: false, plants: true }); g.world.lower([188.5, 2234.5, 288, 2341], pit);
   group(g, 'pointe', 207, 2262, 900, pointe); quarter(g, 'pointeyards', 230, 2300, [['pointeyard', 255, 2300, 260, pointeYard], ['pointefence', 200, 2290, 260, pointeFence]]);
   group(g, 'concord1229', CENTER[0], CENTER[1], 'chunk', concord);
+  halls(g, ISLAND);
 }
 const CENTER = [CONCORD.reduce((s, q) => s + q[0], 0) / CONCORD.length, 770];
