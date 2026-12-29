@@ -53,3 +53,15 @@ Sent in by the neighborhoods, places as x,z. Many were seen before the new rules
 ## In reports of their own
 - Southport and Wrigleyville, by owner: `polish-southport.md`. West Town: `polish-westtown.md` (seen before the new rules). Wicker Park: `polish-wickerpark.md`. The trail: `polish-bucktown.md`.
 - Sidewalks of the whole map and the southwest quarter, what is still narrow: `polish-eyes-sw.md`.
+## Seen by eyes-parks along the paths, not mended
+Looked at large:
+- Gravel over the railroad's ballast, ends in the middle of it: -676,2218. Lawn in a box of concrete across the path, before a door of the hall: -112,1465
+- Iron fences turn into pale sheets over the water from about 25 m on: 761,-2949; 693,-3025; 956,-2460 (sent to eyes-nw, cause not found)
+- Bank before the path below the Drive at the mouth of Diversey Harbor: 1462,-1400, and the wall opposite: 1512,-1390
+- Slab of the ramp stops at a fence: 2212,1928. Two gravel strips and a wedge of lawn before the tunnel: 1178,-2061
+- Slab across a path at the bird sanctuary: 851,-3251. Wavy edge of gravel and stone before the chess pavilion: 2175,874
+- Pale paving in zigzag along the edge of the trail at Lathrop Homes: -2490,-1095
+From small pictures only, so perhaps no fault:
+- Bridge column in the river path: -2340,-935. Column of the L in a gravel path: -281,-2228; -220,-450. Posts of a canopy in a path: -302,821; -367,882; 1491,1319
+- Paths that end at a blank wall: -454,-517; -114,-534; -218,221; -38,-3161; -2254,-2605; 1513,1335
+- Court or play surface that reaches past its fence: 618,1859; 632,2123. Two crossings over each other: -3109,351; -821,1434; -903,2238
