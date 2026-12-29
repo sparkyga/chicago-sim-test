@@ -3,9 +3,9 @@ import type { Game } from '../../game/game';
 import type { Shape } from '../../world/build/shape';
 import { each, mine, win } from '../exteriors/facade';
 import { vacate } from '../exteriors/house';
-import { group, type Kit } from '../exteriors/kit';
+import { group, type Kit, type Place } from '../exteriors/kit';
 import { flat, type XZ } from '../exteriors/roofs';
-import { plain, rnd, words } from '../exteriors/townhouses';
+import { plain, rnd, stoop, words } from '../exteriors/townhouses';
 import { RING } from './halls.data';
 
 /** Large halls: works, warehouses, garages for trucks, showrooms. The rules give a long hall one bay over and over, with the name of its company on every corner; here every
@@ -14,7 +14,7 @@ const B = M.BRICK, CUT = M.CONCRETE, G = M.GLASS, SHEET = M.CORRUGATED;
 
 /** A stretch of a front. `s` has one letter a bay from the reader's left to the right, the upper floor first, floors parted by `|`:
  *  w steel window, W one with a round head, h strip of glass under the roof, R low ribbon of glass that runs on into the next bay, b glass blocks, x window bricked up, k small office window, G glass from floor to ceiling, s shop window,
- *  o way in with glass and a canopy, p steel door, g gate for cars, d dock for trucks, l louver, v open deck behind parapets, r round window, . bare wall. `n`: how wide it is against the others, the bays of its first floor without it.
+ *  o way in with glass and a canopy, p steel door, g gate for cars, d dock for trucks, l louver, v open deck behind parapets, r round window, u pair of sashes, q the same in a square bay, t front door of a town house on its steps, a its garage, . bare wall. `n`: how wide it is against the others, the bays of its first floor without it.
  *  `up`: its wall ends that much higher or lower, in one step or as a curve over the roof trusses. */
 export interface Seg { s: string; n?: number; wall?: number; code?: number; up?: number; bow?: boolean; base?: number; door?: number; cap?: number }
 export interface Hall {
@@ -29,7 +29,7 @@ const sheet = (S: Shape, x: number, a: number, b: number, lo: number, hi: number
 const within = (r: XZ[], x: number, z: number) => { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) if (r[i][1] > z !== r[j][1] > z && x < ((r[j][0] - r[i][0]) * (z - r[i][1])) / (r[j][1] - r[i][1]) + r[i][0]) c = !c; return c; };
 
 /** One bay between z = a and b from y0 to y1; `g` is the ground before it. */
-function bay(S: Shape, c: string, a: number, b: number, y0: number, y1: number, g: number, seed: number, o: Hall, wall: number, door: number) {
+function bay(p: Place, S: Shape, c: string, a: number, b: number, y0: number, y1: number, g: number, seed: number, o: Hall, wall: number, door: number) {
   const w = b - a, m = (a + b) / 2, H = y1 - y0, low = y0 < 0.01, lo = low ? g : y0, frame = o.frame ?? 0x33383a, trim = o.trim ?? 0xbdb4a1, glass = o.glass ?? 0x262f34, lit = rnd(seed) > 0.55, X = 0.02;
   const pane = (z: number, u: number, y: number, h: number, cols: number, rows: number, sill = true, head = 0.16) => { if (u < 0.4 || h < 0.4) return; win(S, X, y, z, u, h, { cols, rows, frame, sill, glass, lit, trim, head, bar: 0.1 }); };
   const slab = (z: number, u: number, y: number, h: number, t: number, col: number) => S.box(t / 2, y + h / 2, z, t, h, u, col, CUT, 'k');
@@ -46,6 +46,10 @@ function bay(S: Shape, c: string, a: number, b: number, y0: number, y1: number, 
     case 'p': { sheet(S, X, m - 0.62, m + 0.62, lo - 0.3, lo + 2.3, trim, CUT); S.box(0.05, lo + 1.06, m, 0.06, 2.1, 0.98, door, 0, 'k'); S.box(0.1, lo + 1.02, m - 0.36, 0.06, 0.06, 0.12, 0xc9c9c2, M.METAL); S.box(0.16, lo + 2.62, m, 0.3, 0.14, 0.26, 0x34383a); sheet(S, X + 0.16 + 0.16, m - 0.1, m + 0.1, lo + 2.56, lo + 2.62, 0xffe6b8, M.LAMP); if (w > 4.6) pane(a + w * 0.2, 1.1, lo + 1.3, 1.1, 2, 1); break; }
     case 'g': { const u = Math.min(w - 1, 4.2), h = Math.min(4, y1 - lo - 0.9); for (const s of [1, -1]) { S.box(0.07, lo + h / 2, m + s * (u / 2 + 0.11), 0.14, h, 0.22, trim, CUT, 'k'); S.cyl(0.32, m + s * (u / 2 + 0.12), lo - 0.2, lo + 1, 0.09, 0.09, 6, 0xd9a521); } slab(m, u + 0.6, lo + h, 0.26, 0.16, trim); sheet(S, X + 0.01, m - u / 2, m + u / 2, lo - 0.3, lo + h, door, SHEET); if (rnd(seed + 3) > 0.45) for (let i = 0; i < 3; i++) sheet(S, X + 0.03, m - u * 0.34 + i * u * 0.25, m - u * 0.34 + i * u * 0.25 + u * 0.17, lo + 1.45, lo + 1.85, 0x2c353b, G); break; }
     case 'd': { const u = Math.min(w - 1, 2.7), y = lo + 1.15, h = Math.min(2.9, y1 - y - 0.6); sheet(S, X, m - u / 2 - 0.35, m + u / 2 + 0.35, lo - 0.3, y, 0x8d887d, CUT); for (const s of [1, -1]) { S.box(0.18, y + h / 2, m + s * (u / 2 + 0.17), 0.36, h + 0.3, 0.34, 0x1d1f20, 0, 'k'); S.box(0.12, y - 0.28, m + s * u * 0.36, 0.24, 0.45, 0.26, 0x151617); } S.box(0.18, y + h + 0.18, m, 0.36, 0.36, u + 0.68, 0x1d1f20); sheet(S, X + 0.02, m - u / 2, m + u / 2, y, y + h, door, SHEET); S.box(0.14, y + h + 0.6, m + u * 0.4, 0.26, 0.14, 0.24, 0x34383a); break; }
+    case 'u': pane(m, Math.min(w - 0.7, 1.75), lo + (low ? 1.5 : 0.7), Math.min(1.5, H - 1.2), 2, 1, true, 0.22); break;
+    case 'q': { const u = Math.min(w - 0.4, 2.5), d = 0.62, f = low ? lo - 0.3 : lo; S.box(d / 2, (f + y1) / 2, m, d, y1 - f, u, wall, B, 'kb'); S.box(d / 2 + 0.03, y1 - 0.12, m, d + 0.12, 0.24, u + 0.14, trim, CUT, 'k'); win(S, d + 0.01, lo + (low ? 1.45 : 0.6), m, u - 0.5, Math.min(1.55, H - 1.25), { cols: 2, rows: 1, frame, glass, lit, trim, bar: 0.09 }); break; }
+    case 't': { const y = lo + 0.74, u = Math.min(w - 0.3, 1.9); stoop(p, S, m, 1.7, y, 0xb9b1a0); S.box(0.06, y + 1.35, m, 0.12, 2.7, u, trim, CUT, 'k'); win(S, 0.13, y + 2.18, m, 1.05, 0.36, { cols: 1, rows: 1, frame, sill: false, glass, lit: true }); S.box(0.15, y + 1.05, m, 0.06, 2.1, 1, door, 0, 'k'); S.box(0.19, y + 1, m - 0.36, 0.05, 0.08, 0.08, 0xc9a53a, M.METAL); S.box(0.35, y + 2.78, m, 0.7, 0.14, u + 0.2, trim, CUT); S.box(0.16, y + 1.8, m + u / 2 - 0.16, 0.12, 0.26, 0.14, 0xffe6b8, M.LAMP); break; }
+    case 'a': { const u = Math.min(w - 0.7, 2.7); S.box(0.05, lo + 1.15, m, 0.1, 2.3, u + 0.24, trim, 0, 'k'); sheet(S, 0.11, m - u / 2, m + u / 2, lo - 0.2, lo + 2.2, door); for (let i = 1; i < 4; i++) sheet(S, 0.12, m - u / 2, m + u / 2, lo + i * 0.55 - 0.02, lo + i * 0.55 + 0.02, 0x6d6f6b); break; }
     case 'l': { const u = Math.min(w - 1.2, 3), y = y1 - 2.3, h = 1.5; sheet(S, X, m - u / 2, m + u / 2, Math.max(lo + 0.5, y), y + h, 0x6d706d, M.LOUVER); break; }
     case 'v': { for (let y = lo + 1.3; y + 1.7 < y1; y += 3.3) sheet(S, X, a, b, y, y + 1.6, 0x24282a); break; }
     case 'r': { const r = Math.min(w * 0.3, 0.9), y = lo + H * 0.6; S.disc(X + 0.03, y, m, r, 18, glass, G); break; }
@@ -73,7 +77,7 @@ export function hall(k: Kit, o: Hall) {
         if (q.bow) { const N = 10, R = (t: number) => h + up * (1 - (2 * t - 1) ** 2); for (let j = 0; j < N; j++) { const s = j / N, e = (j + 1) / N, za = z0 + u * s, zb = z0 + u * e; S.quad([0, h, zb], [0, h, za], [0, R(s), za], [0, R(e), zb], wall, cd); S.quad([-0.3, h, za], [-0.3, h, zb], [-0.3, R(e), zb], [-0.3, R(s), za], wall, cd); S.quad([0.06, R(e), zb], [0.06, R(s), za], [-0.34, R(s), za], [-0.34, R(e), zb], q.cap ?? coping, CUT); } }
         const base = q.base ?? o.base; if (base !== undefined) sheet(S, 0.012, z0, z1, -1.4, o.baseH ?? 1, base, cd);
         for (const [y0, t, c] of o.bands ?? []) if (y0 < top) S.box(0.05, y0 + t / 2, m, 0.1, t, u, c, CUT, 'k');
-        floors.forEach((row, j) => { const w = u / row.length; [...row].forEach((c, e) => { const zb = z1 - w * e, za = zb - w; seed++; if (c !== '.') bay(S, c, za, zb, Y[j], Y[j + 1], ground((za + zb) / 2), seed, o, wall, q.door ?? doors[(seed * 7) % doors.length]); }); });
+        floors.forEach((row, j) => { const w = u / row.length; [...row].forEach((c, e) => { const zb = z1 - w * e, za = zb - w; seed++; if (c !== '.') bay(p, S, c, za, zb, Y[j], Y[j + 1], ground((za + zb) / 2), seed, o, wall, q.door ?? doors[(seed * 7) % doors.length]); }); });
         const row = floors[0].length, w = u / row; if (o.pier) for (let e = 0; e <= row; e++) S.box(o.pier[1] / 2, top / 2 - 0.35, Math.max(-l / 2 + o.pier[0] / 2, Math.min(l / 2 - o.pier[0] / 2, z1 - w * e)), o.pier[1], top + 0.3, o.pier[0], wall, cd, 'k');
         if (o.seams) for (let e = 1; e < row; e++) sheet(S, 0.012, z1 - w * e - 0.025, z1 - w * e + 0.025, -1, top, 0x77756e);
         if (segs.length > 1 && z0 > -l / 2 + 0.1) sheet(S, 0.015, z0 - 0.03, z0 + 0.03, -1, h, 0x5f5a52);
