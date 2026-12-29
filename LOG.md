@@ -779,6 +779,30 @@ The map brought from 2017 to the end of 2026, fences, better movement, and thous
 
 - Every part of the city is a file of its own, fetched before the first block that needs it. A file that never comes ends in houses by the rules after 12 to 45 seconds. This was tried in Chromium, also without what Safari lacks, but never in Safari or Firefox themselves.
 
+## The second round of late December
+
+### Places
+
+- About 5,000 more buildings have a page of their own, nearly all of them after the records of the county, permits, the survey of heights and the picture from the air of 2025, without a photo of the front. Year, flats, height, outline and the color of the roof are real, storeys mostly. Brick, windows, bays, balconies and doors are what a building of that year and size has here. Each page says what it rests on.
+- Drawn whole the same way, with fronts made up for their year and use: about 350 blocks of flats, halls, stores and storehouses in Lakeview West, West Town, on Elston and Clybourn and in the north; the new blocks on Western, Damen and North in Wicker Park have floors, flats and garages from the permits.
+- Guessed: the substation on Clybourn, Costco, Menards and Jewel but for their plans; the Belray but for its arches and glazed brick; Park West's front and canopy; the north side of De Diego and the street walls of St. Aloysius; the bank at North and Clark but for its west side; the height of 1237 W Division; the look of 1540 N LaSalle. The dealer of cars at 1561 N Fremont follows its outline and the licences.
+- 750 W North stands finished and 3600 N Southport is a building site; how far both are is a guess. 1840 N Marcey still stands, though two towers are approved there. What stands behind the glass of new blocks is invented.
+- About 700 homes that the map still dated from the house torn down before them have the county's year.
+
+### Below the ground and the bridges
+
+- Twelve paths for walkers and bikes run below the Drive, LaSalle Drive, Stockton Drive and the platforms at Clybourn, and the road tunnel at Oak Street has two lanes. Inside, the paths look alike, after a single photo; their depth is worked out from both ends. Cars do not use the road tunnel. Two bus stops at Division Street, where stairs go down, are left out.
+- Walls, beams and lamps below the Drive, the Kennedy and the railroads are drawn as such bridges are built, not after pictures of each. Which of the two tunnels at LaSalle Drive has the murals is a guess, and the murals are our own drawings of the real subject.
+
+### By rule, in every street
+
+- The color of 58,000 roofs is measured in the picture from the air of 2025. Which roof has a deck is guessed from how busy it looks there.
+- Trees come from the survey, but step aside: to the curb, out of walls, steps, doors and drives, out of back porches into the yard. About 4,000 of 131,000 found no place and are gone. From 560 m on, 320 on a phone, they stand where the survey has them.
+- Fences end at houses, steps, trunks and poles, front walks are one sheet from the last step to the sidewalk, curbs dip at alleys, drives and crossings, and 370 signs, racks, lamps and hydrants stand beside the place where the map has them.
+- Houses since 1945 are put together in seven ways and houses before it have round towers, high bays and crests, in shares judged by eye on a few dozen street pictures.
+- About sixty stretches of sidewalk are less than a metre wide without a way round, some of them really so.
+- A garage has one car door toward the lane. 276 back stairs have no room to come down beside the porch and end below it.
+
 ## The trailer
 
 88 seconds, 29 shots, made by the scripts in `trailer/`.

@@ -117,7 +117,7 @@ can do at the moment.
 
 ## Buildings after photographs
 
-More than 11,000 buildings follow photographs, landmark reports or public records: how many storeys, which brick, which windows, how the roof ends. Several hundred schools, churches, park buildings, towers and corner houses also have their own entrances, towers and signs, and the parks their playgrounds, fields and fences. The rest of the city follows rules. [LOG.md](LOG.md) says for every part of the city what is guessed.
+About 16,000 buildings follow photographs, landmark reports or public records, a good part of them records alone: how many storeys, which brick, which windows, how the roof ends. Several hundred schools, churches, park buildings, towers and corner houses also have their own entrances, towers and signs, and the parks their playgrounds, fields and fences. The rest of the city follows rules. [LOG.md](LOG.md) says for every part of the city what is guessed.
 
 ## What there is to do
 
