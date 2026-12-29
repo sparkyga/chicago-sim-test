@@ -63,6 +63,7 @@ All 1,456 views from the opposite sidewalk were looked at except 1428 to 1447.
 ## Next
 
 1. Merge, then `houses`, `free`, `papers`, and `book` and `fronts` again; `hung.ts` if `houses` asks for it.
-2. One sheet of the permit pages on Western, North and Ashland, mend what looks wrong.
-3. The table above, Milwaukee first.
-4. Walk along the sidewalks (`WALKS=1`), cost on the ten streets, one sheet before and after for this report.
+2. Write the new word `type` (end of `.v2/briefs/hoods.md`, after a merge) into the pages of the large buildings since 1950.
+3. One sheet of the permit pages on Western, North and Ashland, mend what looks wrong.
+4. The table above, Milwaukee first.
+5. Walk along the sidewalks (`WALKS=1`), cost on the ten streets, one sheet before and after for this report.
