@@ -237,6 +237,8 @@ export function viaducts(g: Game) {
   // The bridge over the mouth of Diversey Harbor has the same parapet, seen from the harbor.
   const mouth = { at: [1493, -1390], dir: [1, 0], span: 'beams', rail: 0xbdb5a2 } as unknown as Under; group(g, 'viaduct-diversey', 1474, -1390, 'chunk', (k) => { edge(k, mouth, [-18.5, -9.5, 0.6], [-18.5, 10.5, 0.6], -1); lay(k, HARBOR_PATH, 1, 2.6, C.SIDEWALK); });
   g.world.clearing([[1474, -1381.8], [1488, -1381.8], [1488, -1380.4], [1474, -1380.4]], { trees: false, cars: false });
+  // Augusta Boulevard below the railroad: the survey let the bank run out over the west lane and the walk.
+  g.world.lower([-635, 2249, -631, 2261], (_x, z) => 3.63 + max(0, z - 2250) * 0.05);
   for (const u of UNDER_DRIVE) {
     const { left: L, right: R } = u, P = (S: Side, e: number, out = 0) => S.line.map(([s, o]) => spot(u, s, o + e * out)), all = [...P(L, -1, 0.5), ...P(R, 1, 0.5).reverse()];
     g.world.carve(P(L, -1, 0.12), P(R, 1, 0.12), L.line.map((p, i) => [p[2], R.line[i][2]]), true);
