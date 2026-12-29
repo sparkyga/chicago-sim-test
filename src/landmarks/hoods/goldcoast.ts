@@ -88,8 +88,8 @@ export function goldcoast(g: Game) {
     ['gc-head3', 1857, 1619, 260, Q.heads[1]],
     ['gc-head4', 2069, 2005, 260, Q.heads[2]],
     ['gc-head5', 1921, 2080, 260, Q.heads[3]],
-    ['gc-well1', 1797, 1653, 260, Q.wells[0]],
-    ['gc-well2', 1970, 2080, 260, ...Q.wells.slice(1)],
+    ['gc-well1', 1797, 1653, 260, ...Q.wells.slice(0, 2)],
+    ['gc-well2', 1970, 2080, 260, ...Q.wells.slice(2)],
     ['gc-mariano', 1811, 2022, 190, Q.mariano],
   ]);
   clear(g, 1930.6, 1703.9, 2, { trees: false, furniture: false, buildings: true }); // 1221 Astor: lower in the survey than it is
