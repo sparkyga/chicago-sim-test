@@ -18,6 +18,7 @@ export function centerOnHalsted(k: Kit) {
   D.box(-1.15, 4.24, -41.7, 1.2, 0.18, 15.6, slab); D.box(-12.7, 4.24, -49.25, 24, 0.18, 0.7, slab); // the underside where the glass above stands out
   volume(p, long, -0.6, 11.6, stone, CUT); volume(p, west, -0.6, 11.6, 0xb98f73, B); volume(p, top, 11.2, 14.8, metal, 0); volume(p, gym, -0.6, 15.6, 0xe9ebe8, 0);
   each(p, corner, (S, l, i) => { curtain(S, 0.03, 4.3, 18.7, -l / 2, l / 2, Math.round(l / 1.9), 7, { seed: i + 3, lit: 0.5 }); S.box(0.08, 18.85, 0, 0.3, 0.2, l + 0.3, metal, 0, 'k'); });
+  each(p, west, (S, l) => { if (l < 14) return; const n = Math.round(l / 4.4); for (let i = 0; i < n; i++) for (const y of [1.3, 4.9, 8.4]) win(S, 0.01, y, -l / 2 + (l * (i + 0.5)) / n, 1.9, 1.7, { trim: 0xc9bca4, cols: 2, rows: 1, lit: (i * 7 + y * 3) % 5 < 2 }); S.box(0.06, 4.2, 0, 0.12, 0.16, l, 0xc9bca4, CUT, 'k'); });
   each(p, top, (S, l) => { curtain(S, 0.03, 12, 14, -l / 2, l / 2, Math.round(l / 2.2), 1, { seed: 9, lit: 0.25 }); });
   each(p, gym, (S, l, i) => { S.box(0.04, 12.9, 0, 0.08, 4.6, l - 0.2, 0xf2f4ee, M.WINDOW, 'k'); for (let j = 0, n = Math.round(l / 1.2); j <= n; j++) S.box(0.1, 12.9, -l / 2 + (l * j) / n, 0.05, 4.6, 0.05, 0xb9c0c0, 0, 'k'); for (let j = 0; j <= 4; j++) S.box(0.1, 10.6 + j * 1.15, 0, 0.05, 0.05, l, 0xb9c0c0, 0, 'k'); void i; });
   // The long side: ribbon window at the sidewalk, plain stone, glass above.
