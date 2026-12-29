@@ -45,7 +45,8 @@ const A = S.PAIRS[0][0], Z = S.PAIRS[0][1];
   t.ok(s.said.some((q) => /It is a snowman/.test(q)) && S.stage === 1, `${s.said[0]}`);
   s.run(0.5); t.ok(!!S.there && Math.hypot(S.there.x - Z[0], S.there.z - Z[1]) < 4, 'at the other end of the path stands one, too');
   const stuck = async (x, z, near, most = 60) => { for (let i = 0; i < most * 4 && Math.hypot(P.x - x, P.z - z) > near; i++) { P.yaw = Math.atan2(P.x - x, P.z - z); s.hold(['KeyW'], 0.25); if (i % 8 === 0) await load(); } return Math.hypot(P.x - x, P.z - z) <= near; };
-  t.ok(await stuck(...Z, 8), 'one walks on'); s.run(1); t.ok(S.stage === 2 && Math.hypot(S.here.x - Z[0], S.here.z - Z[1]) < 4 && !S.there, 'and the one before is gone');
+  // Past the end of the low wall where the path goes below Stockton Drive: the straight line runs into it, the way round is less than a metre longer.
+  t.ok(await stuck(1246, 45, 1.5) && await stuck(...Z, 8), 'one walks on'); s.run(1); t.ok(S.stage === 2 && Math.hypot(S.here.x - Z[0], S.here.z - Z[1]) < 4 && !S.there, 'and the one before is gone');
   t.ok(counts['hint:snowman'] === 1, 'the journal has its hint');
   // On along the park, and three looks back.
   const far = []; let card = false;
