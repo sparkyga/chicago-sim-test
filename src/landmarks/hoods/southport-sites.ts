@@ -81,4 +81,6 @@ export function sites(g: Game) {
   gone(g, C3, 7, false); lay(g, C3, C.DIRT, C.DIRT, ALL.filter((c) => c !== C.LAWN && c !== C.GRASS)); group(g, 'sp:grace1114', -612, -3520, 260, (k) => { filled(k, GRACE, 0x66523a); const p = k.at(-612, -3530); heap(p, -6, 30, 2.2, true); heap(p, 4, -20, 1.8); heap(p, -10, -34, 1.5, true); });
   // 736 W Addison: torn down in summer 2026, more room for the cars next to it.
   gone(g, C4, 3.4); lay(g, C4, C.PARKING, C.PARKING, ALL);
+  // Two houses torn down in February and March 2026, no permit for new ones yet: 3621 N Greenview, 1939 W Patterson.
+  for (const [i, x0, z0, x1, z1, y] of [[0, -1352.5, -3081.5, -1331.5, -3070.5, 7.4], [1, -2307.4, -3073.8, -2298.4, -3057.8, 6.3]]) { const r: XZ[] = [[x0, z0], [x1, z0], [x1, z1], [x0, z1]]; gone(g, r, y - 1, false); lay(g, r, C.DIRT, C.DIRT, ALL); group(g, `sp:bare${i}`, (x0 + x1) / 2, (z0 + z1) / 2, 200, (k) => { k.cast = 0; filled(k, [[x0 + 0.6, z0 + 0.6, x1 - 0.6, z1 - 0.6]], 0x66523a); heap(k.at((x0 + x1) / 2, (z0 + z1) / 2), 2, 1, 1.3, true); }); }
 }
