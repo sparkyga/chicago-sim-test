@@ -1,3 +1,4 @@
+import { late } from './depaul-late';
 import type { Page } from './index';
 
 const by: Omit<Page, 'at' | 'what'> = { made: true, base: 0, flat: true, top: 'coping', edge: 'none', marks: [] };
@@ -434,4 +435,5 @@ export const depaul: Page[] = [
   { at: [-641.7, -1418.3], what: '1148 W Diversey, 2002: 4 flats', ...later, floors: 4, wall: 0x694c3e, win: 'wide', head: 'stone', top: 'step' },
   { at: [-625.5, -670.4], what: '1137 W Montana, 2018: 3 flats', ...today, floors: 3, wall: 0xa7a196, win: 'wide', type: 'grid' },
   { at: [-525.6, -740.9], what: '2444 N Seminary, 2004: 4 flats', ...later, floors: 3, wall: 0xa08668, win: 'wide', head: 'stone', top: 'step', bay: 'square' },
+  ...late,
 ];

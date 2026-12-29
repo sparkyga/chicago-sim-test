@@ -22,7 +22,7 @@ const RINGS: Record<string, XZ[]> = {
   liquor: [[-483, 750.02], [-451.7, 799.8], [-443.73, 794.98], [-438, 802.19], [-435.24, 799.92], [-429.81, 806.83], [-406.65, 788.42], [-428.69, 761.73], [-455.54, 727.98]],
 };
 /** Coolers and hoods on a flat roof, in world metres: x, z, how long. */
-const units = (p: Place, y: number, list: [number, number, number][]) => { p.frame(); for (const [x, z, w] of list) { const [u, , v] = p.local(x, 0, z); p.draw.box(u, y + 0.55, v, w, 1.1, 1.9, 0xb4b7b5, M.CORRUGATED, 'b'); p.draw.box(u + w * 0.2, y + 1.15, v, w * 0.4, 0.12, 1.2, 0x5b6062, 0, 'b'); } };
+export const units = (p: Place, y: number, list: [number, number, number][]) => { p.frame(); for (const [x, z, w] of list) { const [u, , v] = p.local(x, 0, z); p.draw.box(u, y + 0.55, v, w, 1.1, 1.9, 0xb4b7b5, M.CORRUGATED, 'b'); p.draw.box(u + w * 0.2, y + 1.15, v, w * 0.4, 0.12, 1.2, 0x5b6062, 0, 'b'); } };
 /** Shops side by side along a wall `l` long, the reader's left first. */
 const shops = (p: Place, l: number, top: number, list: Shop[], seed = 1) => { const sum = list.reduce((s, q) => s + (q.w ?? 1), 0); let a = l / 2; list.forEach((q, i) => { const b = a - (l * (q.w ?? 1)) / sum; shop(p, a, b, top, q, seed + i * 3); a = b; }); };
 /** A brick wall in bays: piers, a stone foot, a band of stone, a sunk field between the piers with a high window in every other one. */
@@ -31,7 +31,7 @@ function bays(S: Shape, l: number, h: number, c: number, o: { step?: number; win
   for (let j = 0; j <= n; j++) S.box(0.1, h / 2 - 0.4, L - w * j, 0.2, h - 0.4, 0.7, c, B, 'kb'); if (win && w > 3) parts(-L, L, n).forEach((z, j) => { if (j % 2) strip(S, z, h * 0.52, w - 2.4, h * 0.24, 3, { frame: INK, lit: 0.5, seed: j }); else S.box(0.03, h * 0.62, z, 0.06, 0.2, w - 1.4, LIME, CUT, 'k'); });
 }
 /** A steel door for deliveries. */
-const dock = (S: Shape, z: number, w = 3) => { sheet(S, z - w / 2, z + w / 2, 0, 3.2, 0x8d9290, M.CORRUGATED, 0.03); S.box(0.06, 3.3, z, 0.12, 0.18, w + 0.4, 0x55595b, 0, 'k'); };
+export const dock = (S: Shape, z: number, w = 3) => { sheet(S, z - w / 2, z + w / 2, 0, 3.2, 0x8d9290, M.CORRUGATED, 0.03); S.box(0.06, 3.3, z, 0.12, 0.18, w + 0.4, 0x55595b, 0, 'k'); };
 
 // ------------------------------------------------------------------ 939 West North ----
 /** 939 West North Avenue: shops along the sidewalk, over them five decks of cars, and at Sheffield four floors of offices on top. */
