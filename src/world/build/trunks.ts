@@ -48,7 +48,7 @@ export class Stands {
     const { bstyle, bp0, pr0, rv0, vxy, pz0, pz1 } = a, m = size / 2;
     if (bstyle) for (let b = 0; b < bstyle.length; b++) for (let k = bp0[b]; k < bp0[b + 1]; k++) for (let r = pr0[k]; r < pr0[k + 1]; r++) for (let i = rv0[r], e = rv0[r + 1], j = e - 1; i < e; j = i++) this.line(this.sides, m + vxy[j * 2] * 0.01, m + vxy[j * 2 + 1] * 0.01, m + vxy[i * 2] * 0.01, m + vxy[i * 2 + 1] * 0.01, pz1[k] * 0.01, pz0[k] * 0.01);
   }
-  /** What stands in something made by hand, which only the finished game knows: src/world/trunks.json, written by tests/tools/trunks.mjs, a third number is how far around nobody may step to. */ private made = new Map<number, number[]>(); private listed = new Map<number, number[]>();
+  /** What stands in something made by hand or in a house of the next block, which only the finished game knows: src/world/trunks.json, written by tests/tools/trunks.mjs, a third number is how far around nobody may step to. */ private made = new Map<number, number[]>(); private listed = new Map<number, number[]>();
   private sides = new Map<number, number[]>();
   private point(m: Map<number, number[]>, x: number, z: number, r: number) { const k = Math.floor(z / 4) * 128 + Math.floor(x / 4), c = m.get(k); if (c) c.push(x, z, r); else m.set(k, [x, z, r]); }
   private line(m: Map<number, number[]>, ax: number, az: number, bx: number, bz: number, top: number, foot = 0) {

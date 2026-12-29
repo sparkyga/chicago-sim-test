@@ -1,7 +1,7 @@
 // What the trunks of the finished game stand in, on the whole map: walks, streets, houses, steps, cars, fences, lamps, signs and what was built by hand; and how far crowns reach into houses.
 // Two minutes on four cores; `--every 4` takes only every fourth column of tiles, half a minute. `--check` compares the tiles that both have.
 //   node tests/tools/trunks.mjs [--every 6] [--save a.json] [--check a.json] [--say 'walk shut'] [--list]
-// `--list` adds the places of trunks in something built by hand to src/world/trunks.json, where the workers read it: they step aside there too. Again after such places have changed, until nothing new comes.
+// `--list` adds the places of trunks in something built by hand, or in a house that reaches over from the next block, to src/world/trunks.json, where the workers read it: they step aside there too. Again after such places have changed, until nothing new comes.
 import { spawn } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -16,5 +16,5 @@ const tile = (r) => `${Math.floor((r[0] - man.x0) / man.chunk)}:${Math.floor((r[
 const now = count(R), old = opt('check') ? count(JSON.parse(readFileSync(opt('check'), 'utf8')).filter((r) => seen.has(tile(r)))) : null;
 for (const k of [...new Set([...Object.keys(now), ...Object.keys(old ?? {})])].sort((a, b) => (old?.[b] ?? now[b] ?? 0) - (old?.[a] ?? now[a] ?? 0))) console.log(k.padEnd(28), old ? `${String(old[k] ?? 0).padStart(6)} ->` : '', String(now[k] ?? 0).padStart(6));
 if (opt('save')) writeFileSync(opt('save'), JSON.stringify(R));
-if (process.argv.includes('--list')) { const file = `${root}/src/world/trunks.json`, was = JSON.parse(readFileSync(file, 'utf8')), fresh = R.filter((r) => r[8].includes('made by hand')).map((r) => [Math.round(r[0] * 10) / 10, Math.round(r[1] * 10) / 10]).filter(([x, z]) => !was.some((q) => q[0] === x && q[1] === z)).map(([x, z]) => (was.some((q) => Math.hypot(q[0] - x, q[1] - z) < 2.5) ? [x, z, 1.5] : [x, z])); /* the second time it goes farther */ writeFileSync(file, `[${[...was, ...fresh].sort((a, b) => a[0] - b[0] || a[1] - b[1]).map((v) => JSON.stringify(v)).join(',\n')}]\n`); console.log(`trunks.json: ${fresh.length} new, ${was.length + fresh.length} places`); }
+if (process.argv.includes('--list')) { const file = `${root}/src/world/trunks.json`, was = JSON.parse(readFileSync(file, 'utf8')), fresh = R.filter((r) => /made by hand|house/.test(r[8])).map((r) => [Math.round(r[0] * 10) / 10, Math.round(r[1] * 10) / 10]).filter(([x, z]) => !was.some((q) => q[0] === x && q[1] === z)).map(([x, z]) => (was.some((q) => Math.hypot(q[0] - x, q[1] - z) < 2.5) ? [x, z, 1.5] : [x, z])); /* the second time it goes farther */ writeFileSync(file, `[${[...was, ...fresh].sort((a, b) => a[0] - b[0] || a[1] - b[1]).map((v) => JSON.stringify(v)).join(',\n')}]\n`); console.log(`trunks.json: ${fresh.length} new, ${was.length + fresh.length} places`); }
 if (opt('say')) for (const r of R.filter((r) => r[8].includes(opt('say'))).slice(0, 40)) console.log(JSON.stringify(r));

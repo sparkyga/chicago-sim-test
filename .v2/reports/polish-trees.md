@@ -10,7 +10,7 @@ In the worker, not in the tiles: `src/world/build/trunks.ts`. There is no `pipel
 - When walks, fences or houses change, the trunks follow without another run.
 - Everybody asks the same list already: collisions, pits, gardens, ground, shadows and squirrels all read what `buildTrees` returns. What kind of tree it is still follows from its place on the map, so near and far trees agree.
 
-Only what is built by hand and solid is unknown to the worker. That is a list, `src/world/trunks.json`, written by `node tests/tools/trunks.mjs --list`.
+Only what is built by hand and solid, and houses that reach over from the next block, are unknown to the worker. That is a list, `src/world/trunks.json`, written by `node tests/tools/trunks.mjs --list`.
 
 ## What the rule does
 
