@@ -2,16 +2,16 @@
 //   node tests/tools/planes.mjs [--parts 4] [--gap 3] [--out planes.json] [--least 0.05] [--sites 60] [x,z ...]        --gap: millimetres between the two, --least: square metres for the list, x,z: only the tiles there
 // Prints how many places there are for each pair of materials, with their area, and the largest of each. Left out: everything that moves, leaves, water and what lies far away.
 import { spawn } from 'node:child_process';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { build } from 'vite';
 
 const o = { parts: 4, gap: 3, out: '', least: 0.05, sites: 0 }, at = [], a = process.argv.slice(2); while (a.length) { const v = a.shift(); if (v.startsWith('--')) o[v.slice(2)] = a.shift(); else at.push(v); }
-const root = fileURLToPath(new URL('../..', import.meta.url)).replace(/[\\/]$/, ''), out = `${process.env.SIM_OUT ?? `${root}/node_modules/.cache/sim`}-planes`, parts = at.length ? Math.min(at.length, o.parts) : Number(o.parts);
+const root = fileURLToPath(new URL('../..', import.meta.url)).replace(/[\\/]$/, ''), out = `${process.env.SIM_OUT ?? `${root}/node_modules/.cache/sim`}-planes-${process.pid}`, parts = at.length ? Math.min(at.length, o.parts) : Number(o.parts);
 await build({ root, configFile: false, logLevel: 'error', publicDir: false, ssr: { noExternal: true }, build: { ssr: true, outDir: out, emptyOutDir: true, minify: false, target: 'es2023', rollupOptions: { input: { planes: `${root}/tests/sim/planes.mjs` }, output: { entryFileNames: '[name].mjs' } } } });
 const codes = await Promise.all(Array.from({ length: parts }, (_, p) => new Promise((done) => spawn(process.execPath, ['--max-old-space-size=3500', `${out}/planes.mjs`, String(p), String(parts), `${out}/part${p}.json`, String(o.gap), at.join(' ')], { stdio: 'inherit', env: { ...process.env, SIM_ROOT: root } }).on('close', done))));
 if (codes.some((c) => c)) { console.log('a part failed'); process.exit(1); }
-const all = Array.from({ length: parts }, (_, p) => JSON.parse(readFileSync(`${out}/part${p}.json`, 'utf8'))).flat().sort((p, q) => q.area - p.area), by = new Map();
+const all = Array.from({ length: parts }, (_, p) => JSON.parse(readFileSync(`${out}/part${p}.json`, 'utf8'))).flat().sort((p, q) => q.area - p.area), by = new Map(); rmSync(out, { recursive: true, force: true });
 for (const f of all) { const k = `${f.pair}, ${f.lies}`; if (!by.has(k)) by.set(k, []); by.get(k).push(f); }
 console.log(`${all.length} places, ${all.reduce((s, f) => s + f.area, 0).toFixed(0)} m²`);
 for (const [k, L] of [...by].sort((p, q) => q[1].length - p[1].length)) console.log(`${String(L.length).padStart(6)}  ${L.reduce((s, f) => s + f.area, 0).toFixed(0).padStart(6)} m²  ${k}:  ${L.filter((f) => f.area >= o.least).slice(0, at.length ? 12 : 3).map((f) => `${f.x.toFixed(1)},${f.z.toFixed(1)} up ${f.up.toFixed(1)} (${f.area.toFixed(2)} m², ${(f.gap * 1000).toFixed(1)} mm)`).join('  ')}`);

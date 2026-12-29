@@ -355,7 +355,7 @@ export function buildFacades(p: Pack): FacadeGeo {
             for (let k = 0; k + 1 < ts.length; k++) if (!gone.some((t, m) => !(m & 1) && (ts[k] + ts[k + 1]) / 2 > t && (ts[k] + ts[k + 1]) / 2 < gone[m + 1])) wall(ax + dx * ts[k], az + dz * ts[k], ax + dx * ts[k + 1], az + dz * ts[k + 1], L * ts[k], L * ts[k + 1], L, foot((ts[k] + ts[k + 1]) / 2), hw, hw, H, i === art ? f & ~3 : f, c, i === art ? pic : kind === 2 && shop ? sign : door);
           }
           // The parapet as one sees it from the roof and from the air. It stands a hand inside the edge: a neighbor's wall may stand on the edge itself.
-          if (para && hi - lo > 0.3) { const mx = (dz / L) * 0.21, mz = (-dx / L) * 0.21; wall(bx + mx, bz + mz, ax + mx, az + mz, 0, L, L, hi, hw, hw, 1, TRIM, back, 0, STUFF.PLAIN); if (kind && L > 3) piece([ax, hw, az], [bx, hw, bz], [bx + mx, hw, bz + mz], [ax + mx, hw, az + mz], K.mark & MARK.OLD && kind !== 2 ? [138, 84, 64] : trim); }
+          if (para && hi - lo > 0.3) { const mx = (dz / L) * 0.21, mz = (-dx / L) * 0.21, cy = kind === 2 ? hw : hw - 0.008; /* at the corners the stone of the front lies on the tiles of the side */ wall(bx + mx, bz + mz, ax + mx, az + mz, 0, L, L, hi, hw, hw, 1, TRIM, back, 0, STUFF.PLAIN); if (kind && L > 3) piece([ax, cy, az], [bx, cy, bz], [bx + mx, cy, bz + mz], [ax + mx, cy, az + mz], K.mark & MARK.OLD && kind !== 2 ? [138, 84, 64] : trim); }
           if (!home || st === STYLE.GARAGE || st === STYLE.DECK) continue;
           to = fine;
           if (!on) {
