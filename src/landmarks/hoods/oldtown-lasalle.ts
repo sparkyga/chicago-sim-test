@@ -1,5 +1,5 @@
 import { M } from '../../game/art';
-import { glaze, win } from '../exteriors/facade';
+import { win } from '../exteriors/facade';
 import { box, write, type Kit } from '../exteriors/kit';
 import * as P from './parts';
 
@@ -50,7 +50,10 @@ export function haas(k: Kit) {
 export function steelbox(k: Kit) {
   k.cast = 90; const STEEL = 0x91979b, SEAM = 0x6f7578, H = 8.15;
   for (const [ax, az, bx, bz] of [[116.1, 1019.2, 116.8, 1066.8], [132.4, 1066.4, 131.8, 1018.8]]) { const p = k.wall(ax, az, bx, bz), S = p.draw, l = Math.hypot(bx - ax, bz - az); S.box(0.1, H / 2 - 0.2, 0, 0.2, H + 0.4, l + 2.4, STEEL, M.GLOSS, 'b'); for (let i = 1; i < 22; i++) S.box(0.21, H / 2, -l / 2 - 1.2 + ((l + 2.4) * i) / 22, 0.03, H, 0.05, SEAM, 0, 'k'); for (const v of [2.7, 5.4]) S.box(0.21, v, 0, 0.03, 0.05, l + 2.4, SEAM, 0, 'k'); }
-  for (const [ax, az, bx, bz] of [[131.8, 1018.8, 116.1, 1019.2], [116.8, 1066.8, 132.4, 1066.4]]) { const p = k.wall(ax, az, bx, bz), S = p.draw, l = Math.hypot(bx - ax, bz - az); S.box(0.6, H - 0.35, 0, 1.2, 1, l + 0.2, STEEL, M.GLOSS); glaze(S, 0.08, 0.1, H - 0.9, -l / 2 + 0.2, l / 2 - 0.2, 6, 2, { glass: 0x55636b, bar: 0x8d9295, lit: 0.8 }); }
+  for (const [ax, az, bx, bz] of [[131.8, 1018.8, 116.1, 1019.2], [116.8, 1066.8, 132.4, 1066.4]]) { const p = k.wall(ax, az, bx, bz), S = p.draw, l = Math.hypot(bx - ax, bz - az); S.box(0.6, H - 0.35, 0, 1.2, 1, l + 0.2, STEEL, M.GLOSS); // after two photos of 2017: one sheet of glass in narrow steel, behind it a bright room with rows of tables, white lamps in long lines under the ceiling, doors in the middle
+    S.quad([0.06, 0, l / 2 - 0.2], [0.06, 0, -l / 2 + 0.2], [0.06, H - 0.85, -l / 2 + 0.2], [0.06, H - 0.85, l / 2 - 0.2], 0x4c5a62, M.GLASS); S.quad([0.07, 0.1, l / 2 - 0.2], [0.07, 0.1, -l / 2 + 0.2], [0.07, 2.5, -l / 2 + 0.2], [0.07, 2.5, l / 2 - 0.2], 0x7d6a55, M.WINDOW);
+    for (let i = 0; i < 5; i++) { const z = -5.6 + i * 2.8; S.box(0.07, 6.1, z, 0.04, 1.3, 0.34, 0xe9e6da, M.LIT, 'k'); S.box(0.08, 0.95, z, 0.05, 0.12, 1.9, 0xb98f62, 0, 'k'); }
+    for (let i = 0; i <= 6; i++) S.box(0.12, (H - 0.9) / 2, -l / 2 + 0.25 + ((l - 0.5) * i) / 6, 0.14, H - 0.9, 0.06, 0xa9afb2); S.box(0.13, 2.75, 0, 0.12, 0.08, l - 0.4, 0xa9afb2); for (const z of [-1.3, 0, 1.3]) S.box(0.13, 1.35, z, 0.1, 2.7, 0.07, 0x8d9295); for (const z of [-0.15, 0.15]) S.box(0.22, 1.2, z, 0.05, 1.1, 0.05, 0xc9cdce); }
 }
 
 /** Small open places: benches and a fountain at Armitage and Larrabee, the sliver of green where Eugenie, Clark and LaSalle meet, and the parish sign on North Park. */

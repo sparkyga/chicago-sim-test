@@ -42,12 +42,12 @@ export function buildingColor(style: number, tone: number, row: number, seed: nu
   return [Math.min(255, c[0] * j * (1 + w)), Math.min(255, c[1] * j), Math.min(255, c[2] * j * (1 - w))];
 }
 
-/** Chicago common brick: buff, salmon, sooty, or painted over once. */
-const S = [0xa38c71, 0x977b67, 0xa99377, 0x877364, 0x9a7a66, 0x958979, 0xac9a82].map(hex);
+/** Chicago common brick: buff, salmon, rose, gray with soot. And the paints of the walls that somebody has painted. */
+const S = [0xa08c76, 0x957c6d, 0xa5957f, 0x81746a, 0x977b6c, 0x91887b, 0xaa9d8a, 0x7a6a61, 0xa0897a, 0x8c7f70, 0xa98f7d].map(hex), PAINTED = [0xbab6ab, 0x8b8d8a, 0xc3bba7, 0x6c6d6b, 0xa9a08f, 0x7c4a3f].map(hex);
 /** Side and rear walls of masonry buildings are common brick, not face brick. */
 export function sideColor(style: number, seed: number, front: number[]): number[] {
   if (style === STYLE.BRICK || style === STYLE.GREYSTONE || style === STYLE.STORE || style === STYLE.COURTYARD) {
-    const c = S[(seed * 131) % S.length], k = style === STYLE.GREYSTONE ? 0.05 : style === STYLE.COURTYARD ? 0.35 : 0.2;
+    const paint = (seed * 97) % 100 < 9, c = paint ? PAINTED[(seed * 31) % PAINTED.length] : S[(seed * 131) % S.length], k = paint || style === STYLE.GREYSTONE ? 0.04 : style === STYLE.COURTYARD ? 0.3 : 0.12;
     return c.map((v, i) => v * (1 - k) + front[i] * k);
   }
   return front;

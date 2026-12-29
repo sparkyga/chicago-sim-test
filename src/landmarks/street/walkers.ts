@@ -172,7 +172,7 @@ export class Walkers {
     const N = this.net, line = N.line(walk), W = this.world;
     at(line, s, p);
     for (const o of this.all) if (Math.hypot(o.p.x - p[0], o.p.z - p[1]) < 4) return null;
-    const y = W.surface(p[0], p[1]).y;
+    const y = W.top(p[0], p[1]).y;
     if (W.floor(p[0], p[1], y + 8).y > y + 0.6) return null; // below a bridge, or in a hole that is covered
     const w = this.make(p[0], y, p[1], walk, forth, line, s);
     w.run = w.pace; this.ahead(w, 0.8, q);
@@ -243,7 +243,7 @@ export class Walkers {
     if (far < 13 || far > FAR - 12 || (d.out > 1) === shops) return false;
     const n = this.nearest(fx, fz, walks);
     if (!n) return false;
-    const L = this.net.line(n.walk), y0 = this.world.floor(fx, fz, this.world.surface(fx, fz).y + 1).y;
+    const L = this.net.line(n.walk), y0 = this.world.floor(fx, fz, this.world.top(fx, fz).y + 1).y;
     at(L, n.s, p);
     const jx = p[0], jz = p[1];
     if (this.all.some((o) => Math.hypot(o.p.x - fx, o.p.z - fz) < 3) || !this.clear2(fx, fz, jx, jz, y0)) return false;
@@ -288,7 +288,7 @@ export class Walkers {
       for (let i = 0; i < n && this.all.length < 60; i++) {
         const side = b.shelter === 2 ? 1 : -1, u = b.shelter ? side * (1.6 + 2 * this.rnd()) : -0.7 - 1.1 * i - 0.5 * this.rnd(), v = b.shelter ? 0.1 + 0.3 * this.rnd() : 0.1 + 0.7 * this.rnd(), px = b.x + hx * u + rx * v, pz = b.z + hz * u + rz * v;
         if (this.all.some((o) => Math.hypot(o.p.x - px, o.p.z - pz) < 0.9 || (o.mate && Math.hypot(o.mate.x - px, o.mate.z - pz) < 0.8)) || (!far(px, pz) && Math.hypot(px - x, pz - z) < 60)) continue;
-        const y = this.world.floor(px, pz, this.world.surface(px, pz).y + 1).y, r = this.world.collision.resolve(px, pz, y, y + 1.7, BODY, 0.35);
+        const y = this.world.floor(px, pz, this.world.top(px, pz).y + 1).y, r = this.world.collision.resolve(px, pz, y, y + 1.7, BODY, 0.35);
         if (Math.hypot(r.x - px, r.z - pz) > 0.4 || this.all.some((o) => Math.hypot(o.p.x - r.x, o.p.z - r.z) < 0.7)) continue; // a wall may have moved them onto somebody
         const near = this.nearest(px, pz, this.around);
         if (!near) continue;

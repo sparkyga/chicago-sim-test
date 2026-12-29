@@ -5,6 +5,7 @@ import { pitched, type XZ } from '../exteriors/roofs';
 import { mine, volume } from '../exteriors/facade';
 import { pave, plain } from '../exteriors/townhouses';
 import { gardenwall } from './broadway-barry';
+import { inside } from './northcenter-shops';
 import { leaf, reach } from './broadway-fronts';
 import { dormer, hipped } from './broadway-houses';
 
@@ -46,7 +47,7 @@ export function delanotower(k: Kit) {
 /** Everbrook Academy, Diversey and Cambridge, rebuilt 2019: warm wood panels round big panes, a cream band over them, a raised corner with a turquoise canopy. */
 export function everbrook(k: Kit) {
   const wood = 0xc08a50, cream = 0xddd0a8, teal = 0x2f9a94, gl = 0x33434a, H = 6.1, fr = 0x3a3d3c;
-  const side = (p: Place, l: number, n: number) => { const D = p.draw; D.box(0.1, 2.9, 0, 0.3, 6.6, l, wood, M.BOARDS, 'k'); D.box(0.18, 5, 0, 0.36, 2.2, l + 0.1, cream, CUT, 'k'); D.box(0.2, H + 0.05, 0, 0.5, 0.18, l + 0.2, 0xc9b87c, CUT); for (let i = 0; i < n; i++) { const z = -l / 2 + (l * (i + 0.5)) / n, w = l / n - 0.8; win(D, 0.26, 0.35, z, w, 3.1, { cols: 4, rows: 1, frame: fr, trim: 0x8a7a62, glass: gl, lit: i % 2 === 0 }); } return D; };
+  const side = (p: Place, l: number, n: number) => { const D = p.draw; D.box(0.1, 2.9, 0, 0.3, 6.6, l, wood, M.BOARDS, 'k'); D.box(0.18, 5, 0, 0.36, 2.2, l + 0.1, cream, CUT, 'k'); D.box(0.2, H + 0.05, 0, 0.5, 0.18, l + 0.2, 0xc9b87c, CUT); for (let i = 0; i < n; i++) { const z = -l / 2 + (l * (i + 0.5)) / n, w = l / n - 0.8; win(D, 0.26, 0.35, z, w, 3.1, { cols: 4, rows: 1, frame: fr, trim: 0x8a7a62, glass: gl, lit: i % 2 === 0 }); const u = w / 4; for (let j = 0; j < 4; j++) if ((i * 3 + j) % 5) inside(p, (['shelves', 'art', 'blinds'] as const)[(i + j) % 3], 0.33, 0.42, 3.36, z - w / 2 + u * j + 0.06, z - w / 2 + u * (j + 1) - 0.06, (i + j) % 3); } return D; };
   const p = k.wall(546.68, -1435.47, 589.81, -1436.34, 4.9), D = side(p, 43, 7); D.box(0.9, 3.75, 10, 1.5, 0.14, 11.5, teal, G); p.bump(0, 1.6, 4.2, 15.8, 3.6, 3.9); p.board(5.6, 0.62, label('EVERBROOK ACADEMY', '#2b2f6b', '#f7f5ec', { pad: 0.16 }), 0.4, 5.05, -8, { px: 48 }); side(k.wall(591.35, -1437.39, 590.39, -1468.35, 4.9), 30.8, 5);
   // The corner: taller, all wood, glass doors under the canopy, names on both sides.
   const c = k.at(588.2, -1439.4, 0.02, 4.9), E = c.draw, h = 7.7; E.box(0.35, 5.8, 0, 6.6, 3.8, 6.6, wood, M.BOARDS, 'b'); E.box(0.35, h + 0.06, 0, 6.8, 0.16, 6.8, 0xc9b87c, CUT); c.block([[-2.95, -3.3], [3.65, -3.3], [3.65, 3.3], [-2.95, 3.3]], 3.9, h); for (const [x, z] of [[3.35, 3], [3.35, -3], [-2.65, 3]]) { E.box(x, 1.8, z, 0.6, 4.4, 0.6, wood, M.BOARDS, 'b'); c.post(x, z, 0.35, 0, 4); }

@@ -22,7 +22,8 @@ export function fencesOf(p: Pack | null, size: number, x0: number, z0: number): 
   for (let i = 0; i < fk.length; i++) {
     let run: P2[] = []; const end = () => { if (run.length > 1) out.push({ kind: fk[i], h: fh[i] / 10, tone: ft[i] / 255, line: run }); run = []; };
     for (let c = fo[i]; c + 1 < fo[i + 1]; c++) {
-      const ax = fxy[c * 2] / 8 - x0, az = fxy[c * 2 + 1] / 8 - z0, bx = fxy[c * 2 + 2] / 8 - x0, bz = fxy[c * 2 + 3] / 8 - z0; let lo = 0, hi = 1;
+      const ax = fxy[c * 2] / 8 - x0, az = fxy[c * 2 + 1] / 8 - z0, bx = fxy[c * 2 + 2] / 8 - x0, bz = fxy[c * 2 + 3] / 8 - z0; if (ax < 0 && bx < 0 || az < 0 && bz < 0 || ax > size && bx > size || az > size && bz > size) { if (run.length) end(); continue; }
+      let lo = 0, hi = 1;
       for (const [a, b] of [[ax, bx], [az, bz]]) { const d = b - a; if (Math.abs(d) < 1e-6) { if (a < 0 || a >= size) hi = -1; continue; } const s = -a / d, t = (size - a) / d; lo = Math.max(lo, Math.min(s, t)); hi = Math.min(hi, Math.max(s, t)); }
       if (hi - lo < 1e-4) { end(); continue; }
       if (lo > 0 || !run.length) { end(); run.push([ax + (bx - ax) * lo, az + (bz - az) * lo]); }
