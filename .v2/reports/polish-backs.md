@@ -14,9 +14,13 @@ Sheet: `polish-backs.jpg`, twelve places from the air, before and after, winter 
 
 ## Numbers
 
-`node tests/tools/backs.mjs` goes over the whole map in twenty seconds: 16,084 wooden stairs, 5,661 decks behind new flats, 2,501 steps behind cottages, 2,136 decks on roofs, 1,691 on garages, 888 stairs up to these. Floors that stand in a house or on pavement: 3.
+`node tests/tools/backs.mjs` goes over the whole map in twenty seconds: 16,085 wooden stairs, 5,546 decks behind new flats, 2,497 steps behind cottages, 1,948 decks on roofs, 1,691 on garages, 888 stairs up to these. Floors that stand in a house or on pavement: 0.
 
 Ten streets of `streets10.txt`: the backs alone cost +0.9 % on average, the most +1.7 % (Ukrainian Village), and on a phone (`--near 320`) +0.1 %, but +2.4 % in Wellington. That street has many flats in the block where one stands, and a block that is close is drawn with all its small things. Since then a phone leaves out the furniture of the decks, the small vents and the aerials, and from afar the ends of floors and the inner flights are left out for all. Now, against 157ef6ee and with what the others have brought since: +0.4 % on average, on a phone -1.1 %, Wellington +1.1 and +0.9 %.
+
+## Ways out
+
+`tests/tools/sweep.mjs` over the whole map on d66927f9 found nine places without a way out. Six were yards that the backs had shut: a porch boarded up into rooms is solid down to the ground, and these had become deeper and wider like the open ones. They have the size and the place of before again; of 4,176 such rooms 50 do not stand exactly where one stood before the round. The six yards and those 50 were walked again on the spot, all lead out. The upper floors one can stand on shut nothing. The other three were shut before: 446.75,-325.25; 667.25,-598.25; 197.25,39.25. The sweep over the whole map was not repeated after the mend (36 minutes).
 
 ## By measure, by rule
 
@@ -35,4 +39,4 @@ The colours are measured. That a busy roof is a deck is a guess from the unrest 
 
 ## Tests
 
-On e5264e48: tsc, data 17/17, near 8/8, alleys 13/13, shaders 3/3, `backs.mjs`; green 12/13, red for a small plant at 1716,820, and red in the same way on the common branch (3ffc1bec). On 6a791310: houses 4/4, free 12/12, yards 7/7, fronts 9/9. On 37ac34f3: book 8/8; `fences.mjs`: 1 fence in a porch (62 in the report of the fences), 44 in walls (40), 16 in trunks (17), 7 on the walk (8). Not run: the full set. Looked at in winter at noon, at dusk, in snow and in summer, in a browser that draws in software, not on a phone.
+On 50bbf1be: tsc, data 17/17, near 8/8, alleys 13/13, yards 7/7, `backs.mjs`. Two suites have one red each, neither from the backs: houses 3/4, porches and stoops are green, but the list of buildings that carry hand-made things (`HUNG=1`, src/world/hung.ts) has to be made anew after the places of the neighborhoods; free 11/12 with seed 771, a gap between two houses at -266.6,-3810.8 in which the player gets caught, just the same on 9dbe42d0 without the backs. On e5264e48: shaders 3/3. On 37ac34f3: book 8/8, `fences.mjs`. Not run: the full set. Looked at in winter at noon, at dusk, in snow and in summer, in a browser that draws in software, not on a phone.

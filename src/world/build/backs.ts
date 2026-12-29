@@ -35,7 +35,7 @@ function door(S: Shape, z: number, y: number, top: number, trim: number, col: nu
 }
 
 export function backPorch(S: Shape, P: Porch) {
-  const { K, z0, n, w, D, dir, near } = P, main = S.idx, sd = K.seed, d = (k: number) => dice(sd, k), fresh = K.era > 1965, h = Math.min(z0(n - 1) + 2.45, Math.max(P.H0 + 0.3, z0(n - 1) + 2.2)), black = fresh && d(22) < 0.4;
+  const { K, z0, n, w, D, near } = P, main = S.idx, sd = K.seed, d = (k: number) => dice(sd, k), fresh = K.era > 1965, h = Math.min(z0(n - 1) + 2.45, Math.max(P.H0 + 0.3, z0(n - 1) + 2.2)), black = fresh && d(22) < 0.4;
   const col = black ? 0x2a2c2e : fresh ? [0x8c7759, 0x86705a, 0x7a5f45, 0x8b857b][Math.floor(d(22) * 40) % 4] : WOOD[Math.floor(d(22) * 14)], post = dim(col, 0.9), board = black ? 0x8a8378 : dim(col, 1.07);
   /** A floor with the beam under its edges. */
   const deck = (y: number, a: number, e: number, x0 = 0, x1 = D) => { const was = S.idx; S.quad([x0, y, e], [x1, y, e], [x1, y, a], [x0, y, a], board, BOARDS, true); S.quad([x1, y - 0.24, e], [x1, y - 0.24, a], [x1, y, a], [x1, y, e], col); S.idx = near; for (const [z, o] of [[e, 1], [a, -1]]) S.quad([o > 0 ? x0 : x1, y - 0.24, z], [o > 0 ? x1 : x0, y - 0.24, z], [o > 0 ? x1 : x0, y, z], [o > 0 ? x0 : x1, y, z], col); S.idx = was; };
@@ -45,12 +45,12 @@ export function backPorch(S: Shape, P: Porch) {
     if (bars) railing(S, near, [x1, ya + 0.1, za], [x1, yb + 0.1, zb], 0.82, col); else S.quad([x1, ya + 0.8, za], [x1, yb + 0.8, zb], [x1, yb + 0.88, zb], [x1, ya + 0.88, za], col, 0, true);
   };
   if (n < 2) { // a cottage: a floor before the back door, and steps down beside it
-    const y = z0(0), end = dir * (w / 2 + y * 1.25); P.foot(0, D, Math.min(-w / 2, end), Math.max(w / 2, end)); deck(y + 0.03, -w / 2, w / 2); railing(S, near, [D - 0.03, y, w / 2], [D - 0.03, y, -w / 2], 0.95, col); railing(S, near, [0, y, (-dir * w) / 2], [D, y, (-dir * w) / 2], 0.95, col);
+    const dir = P.dir, y = z0(0), end = dir * (w / 2 + y * 1.25); P.foot(0, D, Math.min(-w / 2, end), Math.max(w / 2, end)); deck(y + 0.03, -w / 2, w / 2); railing(S, near, [D - 0.03, y, w / 2], [D - 0.03, y, -w / 2], 0.95, col); railing(S, near, [0, y, (-dir * w) / 2], [D, y, (-dir * w) / 2], 0.95, col);
     flight(0.15, D - 0.1, -0.1, dir * (w / 2 + y * 1.25), y, dir * (w / 2)); for (const o of [-1, 1]) S.box(D - 0.06, y / 2 + 0.3, o * (w / 2 - 0.06), 0.11, y + 0.9, 0.11, post, 0, 'b');
     return;
   }
   P.foot(0, D, -w / 2, w / 2);
-  const k = !P.roomy || fresh ? 1 : K.closed ? 0 : K.closed === false ? 0.4 : d(23), shut = k < 0.17, half = !shut && k < 0.36 && w > 4.8, room = half ? w - 3.05 : w; // half: a room on one side, the stairs on the other
+  const k = !P.roomy || fresh ? 1 : K.closed ? 0 : K.closed === false ? 0.4 : d(23), shut = k < 0.17, half = !shut && k < 0.36 && w > 4.8, room = half ? w - 3.05 : w, dir = half ? -P.dir : P.dir; // half: a room on one side, the stairs on the other
   const a0 = half ? (dir > 0 ? -w / 2 : w / 2 - room) : -w / 2, a1 = a0 + room, s0 = half ? (dir > 0 ? a1 : -w / 2) : -w / 2, s1 = half ? (dir > 0 ? w / 2 : a0) : w / 2;
   if (shut || half) { // boards all around down to the ground, with a pair of windows on every floor
     const bc = [0x8b8579, 0xa39a89, 0x77716a, 0x7f8a80, 0xb7b4ab, 0x9aa0a0][sd % 6], m = (a0 + a1) / 2;

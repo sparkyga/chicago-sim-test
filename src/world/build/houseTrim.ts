@@ -326,18 +326,19 @@ export function houseTrim(a: Pack['a'], size: number, S: Shape, H: HeightGrid, p
     for (let i = s; i < e; i++) { const j = i + 1 < e ? i + 1 : s, ax = vxy[i * 2] * 0.01, az = vxy[i * 2 + 1] * 0.01, dx = vxy[j * 2] * 0.01 - ax, dz = vxy[j * 2 + 1] * 0.01 - az, L = Math.hypot(dx, dz); if ((vf[i] & 3) === 3 && L > 3.7) walls.push([L, ax, az, dx / L, dz / L]); }
     walls.sort((p, q) => q[0] - p[0]);
     for (const [L, ax, az, ux, uz] of walls) {
-      const nx = -uz, nz = ux, ang = Math.atan2(-nz, nx), low = lv < 2, m = low ? 1 : Math.max(1, Math.min(4, Math.round(L / 12))), w = low ? 1.5 : Math.min(L / m - 0.4, 4.4 + 2.4 * d(26)); let some = false;
+      const nx = -uz, nz = ux, ang = Math.atan2(-nz, nx), low = lv < 2, m = low ? 1 : Math.max(1, Math.min(4, Math.round(L / 12))), /** Boarded up a porch is a solid room on the ground. Then it stays small, or it would shut the way behind the houses: a deep one closed six yards on the map. */
+        boards = !low && !fresh && d(21) <= (pitched ? 0.7 : 0.88) && (K.closed ?? d(23) < 0.36), w = low ? 1.5 : boards ? Math.min(L / m - 0.6, 4 + 1.4 * d(26)) : Math.min(L / m - 0.4, 4.4 + 2.4 * d(26)); let some = false;
       const sp = Math.max(2.6, [2.45, 3, 3.5, 2.3, 4, 3.3, 3.2, 2.9][K.win] ?? 2.45) * 1.05, cols = Math.max(1, Math.floor((L - 0.35) / sp)), cw = L / cols; // the windows of a back wall, as in render/walls.ts
       if (low && z0(0) < 0.5) return false;
       for (let t = 0; t < m; t++) {
         // In the middle of its share of the wall, or to one side where a garage or a neighbor is in the way.
         const mid = ((t + 0.5) * L) / m, slack = Math.max(0, L / m / 2 - w / 2 - 0.25), side = sd & 1 ? 1 : -1;
-        for (const [o, D] of low ? [[side * slack * 0.6, 1.25], [-side * slack * 0.6, 1.25]] : [2.55, 2].flatMap((D) => [[0, D], [side * slack, D], [-side * slack, D]])) {
+        for (const [o, D] of low ? [[side * slack * 0.6, 1.25], [-side * slack * 0.6, 1.25]] : (boards ? [2] : [2.55, 2]).flatMap((D) => [[0, D], [side * slack, D], [-side * slack, D]])) {
           const X = ax + ux * (mid + o), Z = az + uz * (mid + o), at = (u: number, v: number): [number, number] => [X + nx * u - ux * v, Z + nz * u - uz * v]; let free = c + X > 0 && c + Z > 0 && c + X < size && c + Z < size;
           for (let i = 0, m = Math.max(2, Math.ceil(w / 0.35)); i <= m && free; i++) for (const u of [0.4, D / 2, D, D + 0.15]) if (free) { const [x, z] = at(u, (i / m - 0.5) * (w + 0.2)), k = kind(c + x, c + z); if (Math.max(Math.abs(x), Math.abs(z)) > c /* nobody knows here what stands in the next block */ || k >= 1 && k <= 6 || taken(x, z) || made?.some((q) => inRing(q, c + x, c + z))) free = false; }
           if (!free || busy(b, c + X, c + Z, ux, uz, nx, nz, w / 2 + 0.2, D + 0.3)) continue;
           // Boarded up it is solid, so there has to be room to walk around it.
-          const roomy = [0.3, D / 2, D + 1.2].every((u) => [-w / 2 - 1.1, -w / 2 - 0.5, 0, w / 2 + 0.5, w / 2 + 1.1].every((v) => u < D && !v || !taken(...at(u, v))));
+          const roomy = boards && [0.3, D / 2, D + 1.2].every((u) => [-w / 2 - 1.1, -w / 2 - 0.5, 0, w / 2 + 0.5, w / 2 + 1.1].every((v) => u < D && !v || !taken(...at(u, v))));
           const q = [[-0.2, -w / 2 - 0.45], [D + 0.45, -w / 2 - 0.45], [D + 0.45, w / 2 + 0.45], [-0.2, w / 2 + 0.45]].flatMap(([u, v]) => at(u, v)); ((a as unknown as { porches?: Float32Array[] }).porches ??= []).push(Float32Array.from(q, (v) => v + c)); // no tree grows through the boards
           S.at(c + X, y0, c + Z, ang); tally.to?.push({ what: low ? 'steps behind cottages' : fresh ? 'decks behind new flats' : 'wooden stairs', x: c + X, z: c + Z });
           backPorch(S, { K, near: close, z0, n: low ? 1 : Math.min(lv, 5), fh, w, D, H0, dir: side * (t % 2 ? -1 : 1), roomy, foot: (u0, u1, w0, w1) => feet.push(c + X, c + Z, ang, u0, u1, w0, w1), holes: Array.from({ length: cols }, (_, i) => mid + o - (i + 0.5) * cw), pad: (u0, u1, w0, w1, l, h) => pads.push(c + X, c + Z, ang, u0, u1, w0, w1, y0 + l, y0 + h) }); some = true; break;
