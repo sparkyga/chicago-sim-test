@@ -38,9 +38,9 @@ export function hardware(k: Kit) {
 }
 /** The department store: a red band round the corner that looks at the parking lot and the avenue. */
 export function department(k: Kit) {
-  const R = 0xb02a2c, H = 6.5, a: Stretch = [-2984.1, -955.9, -2915.1, -1030.1], b: Stretch = [-2915.1, -1030.1, -2877.2, -1072.2], c: Stretch = [-2877.2, -1072.2, -2829.8, -1027.8];
+  const R = 0xb02a2c, H = 6.5, a: Stretch = [-2984.1, -955.9, -2915.1, -1030.1], b: Stretch = [-2915.1, -1030.1, -2877.2, -1072.2], c: Stretch = [-2877.2, -1072.2, -2829.8, -1027.8], e: Stretch = [-2984.1, -955.9, -2899.1, -875.6];
   const p = store(k, b, TG, { z: 0, w: 22, h: 9, c: R, name: 'TARGET', nw: 11, nh: 2.2, H, pier: 0x9c8263, doors: 3 }); void p;
-  for (const w of [a, c]) { const q = face(k, w, TG), l = len(w), n = Math.round(l / 9); for (let i = 0; i <= n; i++) q.draw.box(0.12, H / 2, -l / 2 + 0.5 + ((l - 1) * i) / n, 0.24, H, 0.9, 0x9c8263, M.BRICK, 'kb'); q.draw.box(0.16, H - 0.75, 0, 0.36, 1.5, l + 0.3, R, 0, 'b'); q.draw.box(0.08, 0.35, 0, 0.16, 1.1, l, 0x7d6b55, CUT, 'kb'); if (w === c) name(q, 'TARGET', 7.4, 1.3, 0.37, H - 0.75, 6, R, '#ffffff'); }
+  for (const w of [a, c, e]) { const q = face(k, w, TG), l = len(w), n = Math.round(l / 9); for (let i = 0; i <= n; i++) q.draw.box(0.12, H / 2, -l / 2 + 0.5 + ((l - 1) * i) / n, 0.24, H, 0.9, 0x9c8263, M.BRICK, 'kb'); q.draw.box(0.16, H - 0.75, 0, 0.36, 1.5, l + 0.3, R, 0, 'b'); q.draw.box(0.08, 0.35, 0, 0.16, 1.1, l, 0x7d6b55, CUT, 'kb'); if (w === c) name(q, 'TARGET', 7.4, 1.3, 0.37, H - 0.75, 6, R, '#ffffff'); }
 }
 /** The electronics store: a tall blue block at its doors; the name is on the board that all large stores have. */
 export function electronics(k: Kit) {

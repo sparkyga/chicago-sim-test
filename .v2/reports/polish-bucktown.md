@@ -1,0 +1,63 @@
+# Bucktown, polish round
+
+Branch `claude/v2-polish-bucktown`. State at the pause, 05:40 UTC. The common branch has not been merged since the start.
+
+## Done
+
+- About 375 new pages in `src/world/book/bucktown.ts`: about 130 large buildings, 174 houses built since 2006 (storeys, homes, wood or masonry, cellar from the city's permits, checked against the year of the county and the height of the survey; fronts and colors guessed), about 45 houses that repeated side by side or looked like boxes, 17 others.
+- By hand, `src/landmarks/hoods/bucktown-stores.ts`: the stores on Elston and Logan, the grocery on Ashland, the electronics store, the health club at Logan and Elston, four storage houses, the glue works, the painted wall on Seeley, the billboards over Besly Court, balconies of the two large houses on Diversey. Sizes of signs from permits where there are any.
+- Mended: the ground floor and windows of 1701 W Webster, the entrance of the athletic club, the ground floor of 1880 N Milwaukee, 1815 N Milwaukee (a blank portal four floors high), the band at the back of Saint Mary of the Angels that ended in the air (`exteriors/angels.ts`).
+
+Sources: permits and licences (data portal of the city), records of the county, the photo from the air of 2025, the survey. No street camera drives through Bucktown and no new photographs of fronts were found, so most fronts are guessed; the pages say so.
+
+## Tests
+
+- `fronts` 9/9, `papers` 33/33, `free` 12/12, `data` 17/17, all run before the last pages and the long wall of the department store. `houses` was stopped before it had finished: no result.
+- `book` 7/8 at the last run: five of the last 17 pages asked for too many storeys. They are corrected, `book` has **not** been run again. `tsc` was clean before that correction.
+- Not done: cost on the ten streets, dusk, snow, summer, browser suites.
+
+## Next, in this order
+
+1. Merge, `tsc`, `book`, `houses`, `fronts`.
+2. Look at the last 17 pages (they stand at the end of the book) and at the long wall of the department store on Jones Street: never seen in a picture.
+3. Sheets of the trail: `/tmp/v2out/trail` if the machine still has it, 5 sheets, seen from the trail to both sides; only the second was looked at (nothing bad). A list of views with a height of 11.6 m over sea level of the map is needed, because `tour.cjs` puts the eye inside the bank.
+4. `WALKS=1` along the sidewalks, cost, one sheet before and after.
+
+## Faults that belong to rules (not sent yet)
+
+| x,z | what | owner |
+|---|---|---|
+| -1899,630; -1695,644 | parked cars stuck in the wall of the trail on Bloomingdale | joints |
+| -1452,322; -2919,-606; -1380,407; -1457,208; -2539,-562 | the invented name of a factory painted two to four times on one front, at the last place against the heads of doors. Kind `industrial` always carries it; my lofts and offices are kind `brick` for that reason | types-old |
+| -2873,-605 | firs stand in the concrete wall of the ramp, green comes through its face | trees |
+| -3093,482; -3109,406 | pale slab across the crosswalk and into the lanes under the trains | walks |
+| -2195,354; -2723,0; -2760,-996 | very large Christmas trees tight against a front | trees |
+| -2580,-77 | roof of a porch at the height of the second floor, over its windows | joints |
+| -2882,342; -2697,22 | side wall without a window toward an open lot or street | backs |
+| -2480,-1050 | wedge of ground over the sidewalk at the end of Leavitt | walks |
+| -3149,-1025 to -3159,-1472 | site fences close off open shops on the west side of Western; perhaps the edge of the map, then on purpose | conductor |
+| -1476,348 | slab of a ramp cuts into the bridge girder on Ashland | viaducts |
+
+## Faults left in this part
+
+| x,z | what | how bad |
+|---|---|---|
+| -2000,653; -1898,650; -1763,646 | murals on the trail wall run behind a pilaster | 2 |
+| -3096,317 | blank pale base under the tower of 1920 N Milwaukee, seen from Western | 2 |
+| -2411,-169 | long white house with a blank tan block behind its roof | 2 |
+| -2314,-695 | the same laundry sign on two blocks of one store | 2 |
+| -3050,389; -2954,471 | "Frames & Prints" three times on Milwaukee | 2 |
+| -2611,249 | 2130 W Armitage: nearly blank red front, no clear entrance | 2 |
+| -2308,-56 | white house on Damen, left part blank for three floors | 2 |
+| -2938,-541 | 2305 W Fullerton: long side with small even windows, no door | 2 |
+| -2893,544 | corner turret of 1850 N Milwaukee looks large and has nothing under it | 2 |
+| -2588,-77 | narrow house on Shakespeare that ends in a flat spike | 2 |
+| -2962,-1349 | row of equal white houses on Diversey; the photo from the air shows a row of one build | 1 |
+
+Many "no door" remarks on long sides of corner houses are not listed: the door is on the other street.
+
+## Large buildings without a page, looked at and left
+
+- Built by hand already: Triangle Square and 1701 W Webster (`bucktown-cortland.ts`), Diversey River Bowl (`diversey-places.ts`), the field house of Holstein Park, the silo on Mendell (`works.ts`), the Western station. `plain.py` still names them.
+- Open roofs of the hardware store: -2822,-809 and -2733,-798.
+- What is left on `plain.py bucktown 150` are houses of 100 to 300 m2 that the rules draw from the county's records, first -2867,-275; -2009,358; -1909,375; -3018,-11; -2167,303; -2791,-355; -2379,-206; -2007,265; -2674,105; -2689,-415; -2216,221; -2634,-248; -2165,390; -1958,500; -2983,-273.
