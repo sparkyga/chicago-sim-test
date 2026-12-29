@@ -1,6 +1,7 @@
 import { M } from '../../game/art';
 import type { Game } from '../../game/game';
 import type { Shape } from '../../world/build/shape';
+import { C } from '../../world/classes';
 import { each, mine, win } from '../exteriors/facade';
 import { vacate } from '../exteriors/house';
 import { group, type Kit, type Place } from '../exteriors/kit';
@@ -62,6 +63,8 @@ export function hall(k: Kit, o: Hall) {
   // It stands as high as the walks before its fronts are on the average.
   const out = (i: number, t: number, d = 1.2): XZ => { const a = ring[i], b = ring[(i + 1) % n], l = Math.hypot(b[0] - a[0], b[1] - a[1]); return [a[0] + (b[0] - a[0]) * t - ((b[1] - a[1]) / l) * d, a[1] + (b[1] - a[1]) * t + ((b[0] - a[0]) / l) * d]; };
   const E = Object.keys(o.fronts).map(Number), y = E.flatMap((i) => [0.2, 0.5, 0.8].map((t) => k.ground(...out(i, t)))).reduce((s, v) => s + v, 0) / (E.length * 3), p = k.at(cx, cz, 0, y), r = mine(p, ring), { h, code = B, side = 0x9b8676, sideCode = code, coping = 0xb9b2a2, doors = [0x6a7378, 0x54646b, 0x8a8f8c] } = o, T = h - 0.7;
+  // From the steps of a town house to the sidewalk.
+  const walk = (S: Shape, z: number, l: number, i: number) => { for (let d = 1.9; d < 11; d += 0.5) { const [X, Z] = out(i, 0.5 - z / l, d + 0.25), q = k.g.world.surface(X, Z); if (q.cls !== C.LAWN) return; S.box(d + 0.25, q.y - y + 0.01, z, 0.52, 0.07, 1.25, 0xb7b2a6, CUT, 'b'); } };
   each(p, r, (S, l, i) => {
     const f = o.fronts[i], up0: [number, number, number][] = [];
     if (!f) {
@@ -77,7 +80,7 @@ export function hall(k: Kit, o: Hall) {
         if (q.bow) { const N = 10, R = (t: number) => h + up * (1 - (2 * t - 1) ** 2); for (let j = 0; j < N; j++) { const s = j / N, e = (j + 1) / N, za = z0 + u * s, zb = z0 + u * e; S.quad([0, h, zb], [0, h, za], [0, R(s), za], [0, R(e), zb], wall, cd); S.quad([-0.3, h, za], [-0.3, h, zb], [-0.3, R(e), zb], [-0.3, R(s), za], wall, cd); S.quad([0.06, R(e), zb], [0.06, R(s), za], [-0.34, R(s), za], [-0.34, R(e), zb], q.cap ?? coping, CUT); } }
         const base = q.base ?? o.base; if (base !== undefined) sheet(S, 0.012, z0, z1, -1.4, o.baseH ?? 1, base, cd);
         for (const [y0, t, c] of o.bands ?? []) if (y0 < top) S.box(0.05, y0 + t / 2, m, 0.1, t, u, c, CUT, 'k');
-        floors.forEach((row, j) => { const w = u / row.length; [...row].forEach((c, e) => { const zb = z1 - w * e, za = zb - w; seed++; if (c !== '.') bay(p, S, c, za, zb, Y[j], Y[j + 1], ground((za + zb) / 2), seed, o, wall, q.door ?? doors[(seed * 7) % doors.length]); }); });
+        floors.forEach((row, j) => { const w = u / row.length; [...row].forEach((c, e) => { const zb = z1 - w * e, za = zb - w; seed++; if (c === 't') walk(S, (za + zb) / 2, l, i); if (c !== '.') bay(p, S, c, za, zb, Y[j], Y[j + 1], ground((za + zb) / 2), seed, o, wall, q.door ?? doors[(seed * 7) % doors.length]); }); });
         const row = floors[0].length, w = u / row; if (o.pier) for (let e = 0; e <= row; e++) S.box(o.pier[1] / 2, top / 2 - 0.35, Math.max(-l / 2 + o.pier[0] / 2, Math.min(l / 2 - o.pier[0] / 2, z1 - w * e)), o.pier[1], top + 0.3, o.pier[0], wall, cd, 'k');
         if (o.seams) for (let e = 1; e < row; e++) sheet(S, 0.012, z1 - w * e - 0.025, z1 - w * e + 0.025, -1, top, 0x77756e);
         if (segs.length > 1 && z0 > -l / 2 + 0.1) sheet(S, 0.015, z0 - 0.03, z0 + 0.03, -1, h, 0x5f5a52);
