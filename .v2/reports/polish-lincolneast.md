@@ -48,7 +48,7 @@ Files: `src/world/book/lincolneast-plain.ts`, `nearnorth-plain.ts` (new, in fron
 
 ## Checks
 
-tsc clean, `book` 8/8, `fronts` 9/9, `visit` 12/12, `papers` 33/33, `free` 12/12, `parts` 43/43, `stoops` 5/5, `yards` 7/7, data tests 17/17. `houses` was 3/4 before `hung.ts` was made again: it named the new fronts on Halsted Street and the page at 754 W Belden.
+tsc clean, `book` 8/8, `fronts` 9/9, `visit` 12/12, `papers` 33/33, `free` 12/12, `parts` 43/43, `stoops` 5/5, `yards` 7/7, data tests 17/17. `houses` 4/4 after `hung.ts` was made again.
 Six views on Larrabee, Blackhawk, Halsted, Belden, Clark and Armitage with `cost.mjs`: 1,261 k triangles on average before and after, at most 4 k and two calls more in one view. It does not show what a single ground floor costs.
 Looked at in winter at noon, 14 places at dusk and in falling snow, the sidewalks in summer (every third view). Not looked at as a phone.
 
