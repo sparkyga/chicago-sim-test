@@ -3,7 +3,7 @@
 A sidewalk of the map is a line, and here and there a bay, a corner or a whole house of the survey reaches over it: the walk ran into the wall, and beside it, toward the street, there was
 lawn. The lawn becomes paving there, WIDE metres of it or up to the curb. Lots, drives and squares stay what they are.
 
-A crumb is a piece of lawn smaller than a square metre, or narrower than 25 cm, with paving on all sides: what was left between two outlines that nearly fit.
+A crumb is a piece of lawn smaller than a square metre (three without a tree), or narrower than 25 cm, with paving on all sides: what was left between two outlines that nearly fit.
 
   .venv/bin/python pipeline/build_rounds.py [--find] [--dry] [--list file]      ten seconds; --find makes rounds.json anew, the pieces of sidewalk with a house on them (needs data/work)"""
 from __future__ import annotations
@@ -68,7 +68,12 @@ def crumbs(a, t, c, k):
     rim = soft[i] & ~kin
     around, by = np.bincount(part[i[rim]], L[rim], len(area)), [np.bincount(part[i[g]], L[g], len(area)) for g in (rim & (other >= 0) & (k[other] == w) for w in W.WALKS)]
     paved = np.sum(by, 0)
-    small = (area > 0) & (around > 0) & (paved > 0.9 * around) & ((area < 1) | ((area < 4) & (2 * area < 0.25 * around)))
+    tree = np.zeros(len(area), bool)  # with a tree in it, it is a pit
+    if len(a.get("tx", ())) and soft.any():
+        at = np.flatnonzero(soft)
+        near = shapely.STRtree(shapely.polygons(xy[t[at]].astype(float))).query(shapely.points(a["tx"].astype(float), a["ty"].astype(float)).__array__(), predicate="dwithin", distance=1 / (S / 65535))[1]
+        tree[part[at[near]]] = True
+    small = (area > 0) & (around > 0) & (paved > 0.9 * around) & ((area < 1) | ((area < 4) & (2 * area < 0.25 * around)) | ((area < 3) & ~tree))
     which = np.argmax(by, 0)
     return [(int(which[part[n]]), c[n]) for n in np.flatnonzero(soft & small[part])]
 
