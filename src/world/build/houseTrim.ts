@@ -270,7 +270,7 @@ export function houseTrim(a: Pack['a'], size: number, S: Shape, H: HeightGrid, p
       }
       if (st === STYLE.DECK && k3 === 2 && vf[i] & 4 && !plain && !shop && H0 > 6) { const { u, w } = wayIn(L); S.at(c + ax + ux * (u + w / 2), g, c + az + uz * (u + w / 2), ang); parking(S); }
       // The balconies of a building that has them everywhere (late.ts): before the glass doors that the shader draws.
-      if (K.type === TYPE.balconies && !plain && !pitched && !stilts && L > 5.4 && (k3 === 2 || st === STYLE.TOWER_CONCRETE)) {
+      if (K.type === TYPE.balconies && !plain && !pitched && !stilts && L > 5.4 && (k3 === 2 || K.round || st === STYLE.TOWER_CONCRETE)) {
         const n = cells(K.type, L), cw = L / n, w = Math.min(1.5, cw / 2 - 0.2), D = 1.25, doorsAt = k3 === 2 && vf[i] & 4 && !shop ? frontOf(KF, L, lv, shop, true).doors : [];
         for (let t = 0; t < n; t++) if (open(n, sd, t)) {
           const u = (t + 0.5) * cw, X = c + ax + ux * u, Z = c + az + uz * u; if (X < 2 || Z < 2 || X > size - 2 || Z > size - 2 || taken(X - c + nx * D, Z - c + nz * D) || roadway(kind(X + nx * D, Z + nz * D)) || busy(b, X, Z, ux, uz, nx, nz, w, D)) continue;

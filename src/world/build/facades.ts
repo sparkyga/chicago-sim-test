@@ -4,7 +4,7 @@ import { STYLE } from '../palette';
 import { capIndices } from './buildings';
 import { COURT, tight } from './court';
 import { blocky, crossOn, CUT, TURRET, METALS, SHOP_H, TOP, MARK, TRIMS, dice, floors, frontOf, grand, lookOf, nameOf, paintOf, signOf, type Look } from './look';
-import { boxColor } from './late';
+import { TYPE, boxColor, lateFront } from './late';
 import { FRONT, LEASE, OVER, shops, tradeOf, type Edge, type Stretch } from './shops';
 import { f32, i16, i8, packIndex, u32, u8 } from './mesh';
 import { eaveOf, roofParams, roofPlanes, roofY, wallCuts } from './roofs';
@@ -124,7 +124,7 @@ export function buildFacades(p: Pack): FacadeGeo {
     const st = bstyle[b], sd = bseed[b], s8 = sd & 255, g = bgmed[b] * 0.01, base = Math.min(bbase[b] * 0.01, g) - 0.5, K = lookOf(a, b), shop = K.open;
     const { front, side } = paintOf(a, b), back = side.map((v) => v * 0.8);
     const large = shop || K.type > 0 || st === STYLE.STORE || st >= STYLE.INDUSTRIAL && st !== STYLE.CANOPY, trim = rgb(TRIMS[K.trim]), metal = rgb(METALS[K.metal]);
-    const sk = K.type && st < STYLE.MODERN ? STYLE.MODERN : st, blocks = blocky(a, b); // the shader knows types only on new walls
+    const crate = K.box !== undefined ? rgb(K.box) : boxColor(front, dice(K.row, 52)), sk = K.type && st < STYLE.MODERN ? STYLE.MODERN : st, blocks = blocky(a, b); // the shader knows types only on new walls
     sb = sk + 16 * Math.round(K.b0 / 0.15); l0 = K.win + K.head * 8 + (st > STYLE.STORE || K.type ? K.type & 3 : K.orn) * 64; l3 = (K.type & 4) << 5; l1 = K.trim + K.frame * 8 + K.metal * 64; l2 = K.mark;
     let storey = 3.3, high = 0; // of the part on the ground; the parts on top of it go on like that
     for (let q = bp0[b]; q < bp0[b + 1]; q++) high = Math.max(high, pz1[q] * 0.01 - g);
@@ -253,7 +253,7 @@ export function buildFacades(p: Pack): FacadeGeo {
           /** A bay that ends at the eave: three walls, a board round their top and a small lid that slopes back to the house. */
           const oriel = (u: number, w: number, D: number, y2: number, t1: number, H: number, over: boolean) => {
             const e = inset(w), u0 = u - w / 2, u1 = u + w / 2, R = [P(u0, 0, 0), P(u0 + e, D, 0), P(u1 - e, D, 0), P(u1, 0, 0)], W = [P(u0 - 0.06, 0, t1), P(u0 + e - 0.05, D + 0.07, t1), P(u1 - e + 0.05, D + 0.07, t1), P(u1 + 0.06, 0, t1)], A = P(u0 + e, 0, t1 + 0.27), B = P(u1 - e, 0, t1 + 0.27), low = (m: number[]) => [m[0], t1 - 0.2, m[2]];
-            for (let k = 0; k < 3; k++) { const m = R[k], n = R[k + 1], l = Math.hypot(n[0] - m[0], n[2] - m[2]); wall(m[0], m[2], n[0], n[2], 0, l, l, y2, t1, t1, H, 2 | (over ? 0 : GROUND) | BAY, K.type === 3 ? boxColor(front, dice(K.row, 52)) : front); }
+            for (let k = 0; k < 3; k++) { const m = R[k], n = R[k + 1], l = Math.hypot(n[0] - m[0], n[2] - m[2]); wall(m[0], m[2], n[0], n[2], 0, l, l, y2, t1, t1, H, 2 | (over ? 0 : GROUND) | BAY, K.type === 3 ? crate : front); }
             if (over) { const Q = R.map((m) => [m[0], y2, m[2]]); piece(Q[2], Q[1], Q[0], Q[3], trim); }
             piece(W[1], W[2], B, A, top, STUFF.SLATE, 0, w, D); piece(W[0], W[1], A, A, top); piece(W[2], W[3], B, B, top);
             to = fine; for (let k = 0; k < 3; k++) piece(low(W[k]), low(W[k + 1]), W[k + 1], W[k], trim); piece(low(W[2]), low(W[1]), low(W[0]), low(W[3]), trim); to = idx;
@@ -328,7 +328,7 @@ export function buildFacades(p: Pack): FacadeGeo {
                 to = idx;
                 continue;
               }
-              const R = [P(u0, 0, 0), P(u0 + in1, D, 0), P(u1 - in1, D, 0), P(u1, 0, 0)], tin = shape === 5 ? boxColor(front, dice(K.row, 52)) : (shop || over) && dice(K.row, 60) < 0.45 ? metal : front;
+              const R = [P(u0, 0, 0), P(u0 + in1, D, 0), P(u1 - in1, D, 0), P(u1, 0, 0)], tin = shape === 5 ? crate : (shop || over) && dice(K.row, 60) < 0.45 ? metal : front;
               for (let k = 0; k < 3; k++) { const m = R[k], n = R[k + 1], l = Math.hypot(n[0] - m[0], n[2] - m[2]); wall(m[0], m[2], n[0], n[2], 0, l, l, y2, t1, t1, H, 2 | (over ? 0 : GROUND) | (shop ? SHOP : 0) | BAY, tin); }
               const lid = (y: number, ny: number, cc: number[]) => { const Q = R.map((m) => [m[0], y, m[2]]); if (ny > 0) piece(Q[1], Q[2], Q[3], Q[0], cc); else piece(Q[2], Q[1], Q[0], Q[3], cc); };
               if (over) lid(y2, -1, trim);
@@ -347,7 +347,10 @@ export function buildFacades(p: Pack): FacadeGeo {
           } else if (here && towered) asShop(() => turret(P, L, c, H, hw, f, sign));
           else if (lim0 || lim1 < L) { if (row) shopWall(o + SHOP_H + 0.05, L, H); else wall(ax, az, bx, bz, 0, L, L, y0, o + SHOP_H + 0.05, o + SHOP_H + 0.05, H, f, c, sign); run(lim0, lim1, o + SHOP_H + 0.05, hw, false); }
           else if (row) shopWall(hw, L, H);
-          else if (F.doors.length > 1 && !hid.length) run(0, L, y0, hw, true);
+          else if (K.type === TYPE.boxes && !ground && kind === 2 && L > 9 && (!hid.length || hid[0] < 0.01 && hid[1] > 0.99)) { // on the upper blocks a colour does for boxes
+            const cut = [0, ...lateFront(K.type, L, 3, false, false, 0, dice(K.row, 51)).bays.flatMap((q) => [q.u - q.w / 2, q.u + q.w / 2]), L], yb = foot(0.5);
+            for (let k = 0; k + 1 < cut.length; k++) { const m = cut[k], n = cut[k + 1]; wall(ax + ux * m, az + uz * m, ax + ux * n, az + uz * n, 0, n - m, n - m, yb, hw, hw, H, f, k % 2 ? crate : c); }
+          } else if (F.doors.length > 1 && !hid.length) run(0, L, y0, hw, true);
           else {
             const ts = [0, ...hid.filter((t) => t > 0.001 && t < 0.999), 1];
             for (let k = 0; k + 1 < ts.length; k++) wall(ax + dx * ts[k], az + dz * ts[k], ax + dx * ts[k + 1], az + dz * ts[k + 1], L * ts[k], L * ts[k + 1], L, foot((ts[k] + ts[k + 1]) / 2), hw, hw, H, i === art ? f & ~3 : f, c, i === art ? pic : kind === 2 && shop ? sign : door);

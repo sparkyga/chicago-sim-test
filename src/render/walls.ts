@@ -422,7 +422,6 @@ void facade(inout vec3 col, inout vec3 glow, vec3 N, vec3 V, vec4 inf, vec4 lk, 
     else if (make == 4) { wall = mix(wall, vec3(0.42, 0.40, 0.36) * (0.92 + 0.12 * nz(vec2(u, v) * 0.7 + sd)), max(band(fv, fh - 0.30, fh + 1.0, g) * step(-0.5, iv), upto(pier, 0.16, e)) * upto(v, H - topH + 0.05, g)); wall *= 1.0 - 0.3 * band(fv, fh - 0.40, fh - 0.30, g) * step(-0.5, iv) * step(v, H - topH); }
     else if (make == 5) wall = mix(wall, trim, 0.8 * max(band(fv, lo - 0.14, lo, g), band(fv, hi, hi + 0.10, g)) * in_);
     else if (make == 6) wall *= 1.0 - 0.22 * in_ * max(band(abs(fu), a - 0.02, a + 0.05, e), band(fv, hi, hi + 0.06, g));
-    else if (make == 3 && !ground) wall = mix(wall, dot(col, vec3(0.3, 0.6, 0.1)) > 0.17 ? vec3(0.055, 0.058, 0.065) : fract(sd * 0.29) < 0.5 ? vec3(0.42, 0.24, 0.11) : vec3(0.55, 0.53, 0.48), step(mod(iu + floor(sd * 0.1), 4.0), 1.5) * step(0.0, v) * upto(v, H - 0.5, g)); // on the upper blocks a colour does for boxes
     else if (make == 3 && ground && !shopH && fract(sd * 0.53) < 0.6) wall *= mix(1.0, 0.5, upto(v, base + fh - 0.16, g));
   }
   #endif
