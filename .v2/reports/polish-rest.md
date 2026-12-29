@@ -42,6 +42,7 @@ It still lists buildings whose front was made by hand on the mapped walls. These
 
 - Houses round Hamlin Park built before 1992: about 200, not looked at.
 - Large buildings that still follow a rule and looked right: `plain.py` lists them.
+- 1234 N Halsted, a gas station: only its canopy stands there, the store with its two kitchens is missing.
 - 2901 N Clybourn, see `polish-lakeviewwest.md`.
 
 ## Checks
