@@ -312,6 +312,7 @@ void facade(inout vec3 col, inout vec3 glow, vec3 N, vec3 V, vec4 inf, vec4 lk, 
   float base = shopH ? 4.2 : b0, lvw = shopH ? lv - 1.0 : store ? 1.0 : lv, fh = max(2.2, (H - base - topH) / max(1.0, lvw));
   if (tall_) fh = max(4.0, H - b0 - topH);
   float n = max(1.0, floor((L - 0.35) / sp)), cw = L / n;
+  bool big = st > 3.5 && st < 4.5 && L > 3.0 || st > 8.5 && st < 12.5, gate = ent && kind == 2 && !shop && ground && L > 1.9 && st > 0.5 && st < 13.5 && !hall && !engines, twin = gate && st < 3.5 && (mark & 64) != 0; // twin: two doors side by side, one for each flat
   float iu = floor(u / cw), fu = u - (iu + 0.5) * cw, low = 0.0; int lay = 0;
   #ifndef BIG
   lay = kind == 2 && !bay ? plan & 3 : 0;
@@ -321,11 +322,11 @@ void facade(inout vec3 col, inout vec3 glow, vec3 N, vec3 V, vec4 inf, vec4 lk, 
     else {
       float m = max(1.0, floor((room - 0.02) / (win == 0 || win == 3 ? (lay == 2 ? 1.85 : 2.3) : sp - 0.2))); cw = room / m; float t = (abs(u - dx) - cd * 0.5) / cw; iu = min(floor(t), m - 1.0); fu = (t - iu - 0.5) * cw * s; iu += s > 0.0 ? 1.0 : 9.0;
       if (win == 0 && m < 1.5 && cw > 2.7) { win = 1; ww = 1.9; m2 = 2.0; } else if (win == 1 && cw < 1.9 || win == 2 && cw < 2.0 || win == 5 && cw < 1.9) { win = 0; ww = 1.05; m2 = 1.0; } else if (win == 2 && cw < 2.6) { win = 1; m2 = 2.0; }
+      if (v < base + fh) { ww = min(min(ww, cw - 0.36), 2.0 * (abs(u - fu - dx) - (big ? 1.52 : twin ? 1.43 : 0.97))); if (ww < 1.2) { m2 = 1.0; if (win != 3) win = 0; } } // it keeps clear of the door
     }
   }
   #endif
   ww = min(ww, cw - (tower ? 0.12 : 0.36));
-  bool big = st > 3.5 && st < 4.5 && L > 3.0 || st > 8.5 && st < 12.5, gate = ent && kind == 2 && !shop && ground && L > 1.9 && st > 0.5 && st < 13.5 && !hall && !engines, twin = gate && st < 3.5 && (mark & 64) != 0; // twin: two doors side by side, one for each flat
   if (lay == 0 && gate && !big && !bay && !tower && n < 2.5 && floor((v - base) / fh) * fh < 2.4) { // beside the door of a narrow front, where every window would be too close to it: one moves aside and is as wide as fits
     float dx = lk.w / 255.0 * L, m = twin ? 1.42 : 0.96, r = ww * 0.5 + m - 0.01;
     if (abs(0.5 * cw - dx) < r && (n < 1.5 || abs(1.5 * cw - dx) < r)) {
@@ -370,7 +371,10 @@ void facade(inout vec3 col, inout vec3 glow, vec3 N, vec3 V, vec4 inf, vec4 lk, 
   if (hall && st > 8.5 || tall_ && v > b0) S = vec4(trim, tall_ ? 0.3 : 0.0); // entrance of a school, portal of a church
   #else
   if (st < 0.5 && win == 0) { B.w = 0.8; bk = 1.0; }
-  float foot = 0.0;
+  float foot = 0.0, ribs = 0.0;
+  if (plan > 15 && st > 1.5 && st < 2.5 && !side && ground) { // a ground floor of stone under brick, or one with sunk rows
+    float k = upto(v, min(b0 + fh - 0.16, H - 1.4), g); if ((plan & 32) != 0) ribs = k * from(v, b0 + 0.1, g); else { S = vec4(mix(trim, vec3(0.42, 0.38, 0.30), 0.35) * 0.95, 0.75); sk = max(sk, k); }
+  }
   if (plan > 15 && st < 1.5 && ground && b0 > 0.5) { // what a wooden house stands on
     int f = (plan >> 4) & 3; foot = upto(v, b0 - 0.12, g);
     if (f == 2) { S = vec4(vec3(0.33, 0.31, 0.27) * (0.8 + 0.4 * fract(sd * 0.37)), 0.9); sk = foot; } else { B = vec4(f == 1 ? mix(vec3(0.30, 0.17, 0.105), vec3(0.36, 0.25, 0.16), fract(sd * 0.37)) : vec3(0.19, 0.055, 0.036), 0.6); bk = foot; }
@@ -381,6 +385,9 @@ void facade(inout vec3 col, inout vec3 glow, vec3 N, vec3 V, vec4 inf, vec4 lk, 
   if (bk > 0.0) wall = mix(wall, bricks(B.rgb, vec2(u, v), px, B.w, sd), bk);
   if (sk > 0.0 || hall || tall_) { stone = ashlar(S.rgb, sq, px, S.w, sd); wall = mix(wall, stone, sk); }
   if (raw) { col = wall; return; }
+  #ifndef BIG
+  if (ribs > 0.0) wall *= 1.0 - ribs * (1.0 - smoothstep(0.05, 0.2, px)) * (0.42 * band(fract(v / 0.45), 0.0, 0.13, g / 0.45) - 0.10 * band(fract(v / 0.45), 0.13, 0.2, g / 0.45));
+  #endif
   if (st > 0.5 && st < 1.5) { // boards
     float m = 1.0 - smoothstep(0.03, 0.10, px);
     #ifndef BIG
