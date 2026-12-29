@@ -6,7 +6,7 @@ export interface Gable { /** How far this plane lies before the wall at hand. */
 
 /** The gable over wall i of a part with a pitched roof, if the front under it steps back. */
 export function gableOf(a: Pack['a'], q: number, i: number, r: RoofParams, eave: number): Gable | null {
-  const { pr0, rv0, vxy, vf } = a, s = rv0[pr0[q]], e = rv0[pr0[q] + 1]; if (i < s || i >= e || (vf[i] & 3) !== 2) return null;
+  const { pr0, rv0, vxy, vf } = a, s = rv0[pr0[q]], e = rv0[pr0[q] + 1]; if (i < s || i >= e || (vf[i] & 3) !== 2 || r.hipk >= 0) return null; // a roof that slopes to the street too has no gable
   const at = (k: number) => [vxy[k * 2] * 0.01, vxy[k * 2 + 1] * 0.01], next = (k: number) => (k + 1 < e ? k + 1 : s), [ax, az] = at(i), [bx, bz] = at(next(i)), L = Math.hypot(bx - ax, bz - az); if (L < 0.8) return null;
   const ux = (bx - ax) / L, uz = (bz - az) / L, nx = -uz, nz = ux; if (Math.abs(nx * r.ca - nz * r.sa) < 0.9) return null; // its long side looks at the street
   const W: { o: number; u0: number; u1: number }[] = [];

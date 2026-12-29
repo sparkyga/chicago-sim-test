@@ -1,11 +1,12 @@
 import { inRing } from './collision';
 import { loadPack, type Pack } from './format';
-import { HeightGrid, buildGround, docked, type Level } from './build/ground';
+import { HeightGrid, Laid, buildGround, docked, type Level } from './build/ground';
 import { pave } from './build/apron';
 import { buildBlocks, buildPlan, type BlockJob, type PlanJob } from './build/beyond';
 import { C, isWater, RAISE } from './classes';
 import { buildFar } from './build/buildings';
 import { ballOf } from './build/mesh';
+import { carve, dips, knit, mouths } from './build/mouths';
 import { buildModel } from './build/model';
 import { PLAIN, buildFacades } from './build/facades';
 import { cutCorners, dress, reach, settle } from './build/look';
@@ -267,17 +268,19 @@ self.onmessage = async (e: MessageEvent<Job>) => {
       for (const [x, z, yaw] of j.face ?? []) for (let i = 0; i < (a.pt?.length ?? 0); i++) if (a.pt[i] === P.BENCH && Math.hypot((a.px[i] * j.size) / 65535 - x, (a.py[i] * j.size) / 65535 - z) < 1.2) a.pa[i] = Math.round(((yaw + Math.PI / 2) / Math.PI) * 128) & 255;
       if (j.land?.length) land(a, j.land, j.size);
       closeSlivers(a, j.size);
+      let whole = a.gk?.length ?? 0; // corners of the ground before anything is cut
       flush(a, j.size);
-      if (a.bstyle) { cutCorners(a); settle(a, j.size); pave(a, j.size); Object.assign(a, { made: (j.clear ?? []).filter((c) => c.what & ~(20 | ROOFS)).map((c) => c.ring) }); } // the places made by hand, for back porches
+      if (a.bstyle) { cutCorners(a); settle(a, j.size); whole = a.gk?.length ?? 0; pave(a, j.size); Object.assign(a, { made: (j.clear ?? []).filter((c) => c.what & ~(20 | ROOFS)).map((c) => c.ring) }); } // the places made by hand, for back porches
       if (j.float?.length) lower(a, j.float);
       const docks = j.float?.length && a.cls ? docked(j.float) : undefined;
       const base = ((j.want ?? WANT.ALL) & WANT.BASE) > 0, t0 = performance.now(), H = docks ? new Stand(a.hgt as Int16Array, a.cls as Uint8Array, docks) : new HeightGrid(a.hgt as Int16Array), posts: number[] = [], steps: number[] = [], doors: number[] = [], pads: number[] = [], feet: number[] = [];
-      const decks = buildDecks(p, j.size), ground = buildGround(p, j.size, decks && new DeckGrid(decks, 0, 0), docks); if (j.pierce?.length) pierce(ground, j.pierce, new HeightGrid(a.hgt as Int16Array));
-      const facades = base && a.bstyle ? buildFacades(p) : null, props = buildProps(p, j.size, H, posts, steps, doors, pads, feet);
+      const made = (a as { made?: Float32Array[] }).made ?? [], low = a.sk && a.gi && !docks ? mouths(a, j.size, (x, z) => made.some((r) => inRing(r, x, z))) : new Float32Array(0); carve(a, low, j.size); knit(a, whole); // the curb is let down before alleys, drives and crossings
+      const decks = buildDecks(p, j.size), ground = buildGround(p, j.size, decks && new DeckGrid(decks, 0, 0), docks, dips(low)); if (j.pierce?.length) pierce(ground, j.pierce, new HeightGrid(a.hgt as Int16Array));
+      const facades = base && a.bstyle ? buildFacades(p) : null, laid = new Laid(ground, ground.flat, H), paths: number[] = [], props = buildProps(p, j.size, H, posts, steps, doors, pads, feet, laid, paths);
       fell(a, (a as { porches?: Float32Array[] }).porches ?? [], j.size);
       const bare = (j.clear ?? []).filter((c) => c.what & 1), plan = withHouses(p, j.size, pads), cars = buildCars(p, j.size, H), lines = fencesOf(await fencesFrom(from('fences.bin')), j.size, x0, z0);
       const stands = new Stands(a, j.size, plan, H, posts, steps, doors, pads, feet, cars.box, lines.flatMap(({ line }) => line.slice(1).map((b, i) => [...line[i], ...b])), (x, z) => bare.some((c) => inRing(c.ring, x, z))), trees = buildTrees(p, j.size, H, posts, stands, j.plant?.length); let had = posts.length;
-      const green = await grow(p, j, H, ground, trees, posts, steps, doors, pads, feet, decks?.tri, facades, plan, lines); if (j.pierce?.length && green.drift) pierceSnow(green.drift, j.pierce, H);
+      const green = await grow(p, j, H, ground, trees, posts, steps, doors, pads, feet, laid, paths, decks?.tri, facades, plan, lines); if (j.pierce?.length && green.drift) pierceSnow(green.drift, j.pierce, H);
       // before the posts are packed: sheds and grills are solid
       if (!base) { // the rest is there already
         (self as unknown as Worker).postMessage({ id: j.id, res: res = { ...green, balls: [null, null, null, null, green.drift && ballOf(green.drift.pos)], posts: new Float32Array(posts.slice(had)), ms: performance.now() - t0 } }, [...buffers(res, new Set())]);
@@ -288,6 +291,7 @@ self.onmessage = async (e: MessageEvent<Job>) => {
       // Edges of land over water, for ladders: ends in chunk metres, the water to the left of the way from one to the other.
       const banks: number[] = [], sk = a.sk, k = j.size / 65535;
       if (sk) for (let o = 0; o < sk.length; o += 6) if (isWater(sk[o + 5])) banks.push(sk[o] * k, sk[o + 1] * k, sk[o + 2] * k, sk[o + 3] * k);
+      if (low.length) keep.low = low;
       if (banks.length) keep.banks = new Float32Array(banks);
       res = { ground, facades, props, trees, cars, decks, keep, posts: new Float32Array(posts), steps: new Float32Array(steps), doors: new Float32Array(doors), pads: new Float32Array(pads), ms: performance.now() - t0 };
       Object.assign(res, green, { balls: [ground.pos, ground.wpos, facades?.pos, props.pos, green.drift?.pos].map((q) => (q?.length ? ballOf(q) : null)) });

@@ -38,10 +38,10 @@ export function backPorch(S: Shape, P: Porch) {
   const { K, z0, n, w, D, dir, near } = P, main = S.idx, sd = K.seed, d = (k: number) => dice(sd, k), fresh = K.era > 1965, h = Math.min(z0(n - 1) + 2.45, Math.max(P.H0 + 0.3, z0(n - 1) + 2.2)), black = fresh && d(22) < 0.4;
   const col = black ? 0x2a2c2e : fresh ? [0x8c7759, 0x86705a, 0x7a5f45, 0x8b857b][Math.floor(d(22) * 40) % 4] : WOOD[Math.floor(d(22) * 14)], post = dim(col, 0.9), board = black ? 0x8a8378 : dim(col, 1.07);
   /** A floor with the beam under its edges. */
-  const deck = (y: number, a: number, e: number, x0 = 0, x1 = D) => { S.quad([x0, y, e], [x1, y, e], [x1, y, a], [x0, y, a], board, BOARDS, true); S.quad([x1, y - 0.24, e], [x1, y - 0.24, a], [x1, y, a], [x1, y, e], col); for (const [z, o] of [[e, 1], [a, -1]]) S.quad([o > 0 ? x0 : x1, y - 0.24, z], [o > 0 ? x1 : x0, y - 0.24, z], [o > 0 ? x1 : x0, y, z], [o > 0 ? x0 : x1, y, z], col); };
+  const deck = (y: number, a: number, e: number, x0 = 0, x1 = D) => { const was = S.idx; S.quad([x0, y, e], [x1, y, e], [x1, y, a], [x0, y, a], board, BOARDS, true); S.quad([x1, y - 0.24, e], [x1, y - 0.24, a], [x1, y, a], [x1, y, e], col); S.idx = near; for (const [z, o] of [[e, 1], [a, -1]]) S.quad([o > 0 ? x0 : x1, y - 0.24, z], [o > 0 ? x1 : x0, y - 0.24, z], [o > 0 ? x1 : x0, y, z], [o > 0 ? x0 : x1, y, z], col); S.idx = was; };
   /** Treads, the board at their side, and a railing along it. */
   const flight = (x0: number, x1: number, ya: number, za: number, yb: number, zb: number, bars = true) => {
-    S.quad([x0, ya, za], [x1, ya, za], [x1, yb, zb], [x0, yb, zb], board, TREADS, true); S.idx = near; S.quad([x1, ya - 0.14, za], [x1, yb - 0.14, zb], [x1, yb + 0.12, zb], [x1, ya + 0.12, za], col, 0, true); S.idx = main;
+    const was = S.idx; S.quad([x0, ya, za], [x1, ya, za], [x1, yb, zb], [x0, yb, zb], board, TREADS, true); S.idx = near; S.quad([x1, ya - 0.14, za], [x1, yb - 0.14, zb], [x1, yb + 0.12, zb], [x1, ya + 0.12, za], col, 0, true); S.idx = was;
     if (bars) railing(S, near, [x1, ya + 0.1, za], [x1, yb + 0.1, zb], 0.82, col); else S.quad([x1, ya + 0.8, za], [x1, yb + 0.8, zb], [x1, yb + 0.88, zb], [x1, ya + 0.88, za], col, 0, true);
   };
   if (n < 2) { // a cottage: a floor before the back door, and steps down beside it
@@ -70,13 +70,13 @@ export function backPorch(S: Shape, P: Porch) {
     const y = z0(k), u = up(k);
     if (k || y1) {
       deck(y + 0.03, f0, f1);
-      railing(S, near, [D - 0.03, y, f1], [D - 0.03, y, f0], 1.02, col); for (const z of [f0, f1]) if (!(half && Math.abs(z) < w / 2 - 0.01) && !(turn && z === zi)) railing(S, near, [0, y, z], [D, y, z], 1.02, col);
+      railing(S, near, [D - 0.03, y, f1], [D - 0.03, y, f0], 1.02, col); S.idx = near; for (const z of [f0, f1]) if (!(half && Math.abs(z) < w / 2 - 0.01) && !(turn && z === zi)) railing(S, near, [0, y, z], [D, y, z], 1.02, col); S.idx = main;
       if (y > 2.3) P.pad(0, D, f0, f1, y - 0.2, y + 0.04);
     }
     if (turn) {
       if (k) { // up along the outside, over the landing, and back along the wall
-        const ya = z0(k - 1), ym = (ya + y) / 2; flight(D - 0.95, D - 0.08, ya, zi, ym, zl); flight(0.1, D - 1.02, ym, zl, y, zi, false);
-        deck(ym + 0.02, Math.min(zl, out), Math.max(zl, out)); railing(S, near, [D - 0.03, ym, Math.max(zl, out)], [D - 0.03, ym, Math.min(zl, out)], 1, col); railing(S, near, [0, ym, out], [D, ym, out], 1, col);
+        const ya = z0(k - 1), ym = (ya + y) / 2; flight(D - 0.95, D - 0.08, ya, zi, ym, zl); S.idx = near; flight(0.1, D - 1.02, ym, zl, y, zi, false);
+        deck(ym + 0.02, Math.min(zl, out), Math.max(zl, out)); railing(S, near, [D - 0.03, ym, Math.max(zl, out)], [D - 0.03, ym, Math.min(zl, out)], 1, col); railing(S, near, [0, ym, out], [D, ym, out], 1, col); S.idx = main;
         if (ym > 2.3) P.pad(0, D, Math.min(zl, out), Math.max(zl, out), ym - 0.2, ym + 0.03);
       } else if (y1) flight(0.1, D - 1.02, -0.1, zi + dir * Math.min(run, y * 1.2), y, zi, false);
     } else if (stairs && k) flight(D - 0.95, D - 0.15, z0(k - 1), p(u * (-l / 2 + 0.25)), y, p(u * (l / 2 - Math.min(0.9, l * 0.2))));
