@@ -8,7 +8,6 @@ type Look = Partial<Page>;
 const OLD: Look = { kind: 'brick', base: 1.05, trim: 'limestone', frame: 'black', head: 'stone', top: 'metal', edge: 'corbel', marks: ['belt', 'rough'], porch: 'hood' };
 /** Walk-ups with small flats, 1905 to 1932. */
 const SIX: Look = { kind: 'brick', base: 0.75, trim: 'limestone', frame: 'black', head: 'none', top: 'step', edge: 'band', marks: ['belt', 'garden'], bay: 'none', porch: 'hood' };
-const COURT: Look = { ...SIX, kind: 'courtyard' };
 const WOOD: Look = { kind: 'frame', base: 0.9, trim: 'white', frame: 'white', win: 'tall', head: 'none', top: 'metal', edge: 'band', marks: ['garden'], bay: 'none', porch: 'posts' };
 /** Workshops and stables, homes by now. */
 const HALL: Look = { kind: 'brick', base: 0.2, trim: 'limestone', frame: 'black', win: 'wide', head: 'arch', top: 'step', edge: 'band', marks: ['belt'], bay: 'none', porch: 'hood' };
