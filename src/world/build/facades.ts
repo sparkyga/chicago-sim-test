@@ -76,11 +76,11 @@ export function buildFacades(p: Pack): FacadeGeo {
   const own = new Uint32Array(nb + 1);
   const cm = (m: number) => (m > 327.67 ? 32767 : m < -327.67 ? -32767 : Math.round(m * 100));
   /** What the building at hand says about itself: style byte and look bytes of every vertex. */
-  let sb = 0, l0 = 0, l1 = 0, l2 = 0, l3 = 0;
+  let sb = 0, l0 = 0, l1 = 0, l2 = 0, l3 = 0, plan = 0;
   const vert = (x: number, y: number, z: number, nx: number, ny: number, nz: number, c: number[], u: number, h: number, L: number, H: number, fl: number, lv: number, sd: number, w = 0) => {
     pos.push3(x, y, z);
     nrm.push4(nx * 127, ny * 127, nz * 127, 0);
-    col.push4(c[0], c[1], c[2], 255);
+    col.push4(c[0], c[1], c[2], 255 - plan);
     uv.push4(cm(u), cm(h), cm(L), cm(H));
     inf.push4(sb, fl, lv, sd);
     lk.push4(l0, l1, l2 | l3, w);
@@ -154,10 +154,11 @@ export function buildFacades(p: Pack): FacadeGeo {
       /** One wall quad with its own coordinates. */
       const wall = (ax: number, az: number, bx: number, bz: number, u0: number, u1: number, L: number, yb: number, ha: number, hb: number, H: number, f: number, c: number[], w8 = 0, lv = levels) => {
         const dx = bx - ax, dz = bz - az, l = Math.hypot(dx, dz) || 1, nx = -dz / l, nz = dx / l;
+        plan = f & (TRIM | SHOP) ? 0 : (!K.plan ? 0 : (f & 7) === 6 && !(f & BAY) ? K.plan : K.plan & ~7);
         const w = vert(ax, yb, az, nx, 0, nz, c, u0, yb - o, L, H, f, lv, s8, w8);
         vert(bx, yb, bz, nx, 0, nz, c, u1, yb - o, L, H, f, lv, s8, w8);
         vert(bx, hb, bz, nx, 0, nz, c, u1, hb - o, L, H, f, lv, s8, w8);
-        vert(ax, ha, az, nx, 0, nz, c, u0, ha - o, L, H, f, lv, s8, w8);
+        vert(ax, ha, az, nx, 0, nz, c, u0, ha - o, L, H, f, lv, s8, w8); plan = 0;
         const I = (large || w8 && !(f & 3) && st !== STYLE.GARAGE) && !(f & TRIM) ? bigs : to; // also pictures and what is on plain sides
         I.push3(w, w + 1, w + 2); I.push3(w, w + 2, w + 3);
       };
@@ -250,7 +251,7 @@ export function buildFacades(p: Pack): FacadeGeo {
             to = fine; piece(D, C, B, A, [255, 255, 255], STUFF.FLAG, q, 1.08, 1.36); piece(C, D, A, B, [255, 255, 255], STUFF.FLAG, q, 1.08, 1.36); piece(P(u, 0, y), P(u, 0, y + 0.05), P(u, 1.46, y + 0.94), P(u, 1.46, y + 0.89), [180, 150, 96]); piece(P(u, 0, y + 0.05), P(u, 0, y), P(u, 1.46, y + 0.89), P(u, 1.46, y + 0.94), [180, 150, 96]); to = idx;
           }
           /** Over a sidewalk a bay starts on the second floor. */
-          const lifted = () => { const B = bays[0], k = under(ax + ux * B.u + nx * (B.d + 0.25), az + uz * B.u + nz * (B.d + 0.25)); return k >= 1 && k <= 7 ? K.b0 + fh - 0.12 : 0; };
+          const lifted = () => { const B = bays[0], k = under(ax + ux * B.u + nx * (B.d + 0.25), az + uz * B.u + nz * (B.d + 0.25)); return K.oriel && Q.n > 1 || k >= 1 && k <= 7 ? K.b0 + fh - 0.12 : 0; };
           /** A bay that ends at the eave: three walls, a board round their top and a small lid that slopes back to the house. */
           const oriel = (u: number, w: number, D: number, y2: number, t1: number, H: number, over: boolean) => {
             const e = inset(w), u0 = u - w / 2, u1 = u + w / 2, R = [P(u0, 0, 0), P(u0 + e, D, 0), P(u1 - e, D, 0), P(u1, 0, 0)], W = [P(u0 - 0.06, 0, t1), P(u0 + e - 0.05, D + 0.07, t1), P(u1 - e + 0.05, D + 0.07, t1), P(u1 + 0.06, 0, t1)], A = P(u0 + e, 0, t1 + 0.27), B = P(u1 - e, 0, t1 + 0.27), low = (m: number[]) => [m[0], t1 - 0.2, m[2]];
@@ -259,10 +260,22 @@ export function buildFacades(p: Pack): FacadeGeo {
             piece(W[1], W[2], B, A, top, STUFF.SLATE, 0, w, D); piece(W[0], W[1], A, A, top); piece(W[2], W[3], B, B, top);
             to = fine; for (let k = 0; k < 3; k++) piece(low(W[k]), low(W[k + 1]), W[k + 1], W[k], trim); piece(low(W[2]), low(W[1]), low(W[0]), low(W[3]), trim); to = idx;
           };
+          /** A round tower instead of a bay: six of its eight sides with windows, higher than the eave, a board and a pointed roof. */
+          const spire = (u: number, y2: number, H: number, over: boolean) => {
+            const R = 1.75, t1 = eave + 1.0, C = (k: number, r: number, y: number) => { const t = ((k - 0.5) * Math.PI) / 4; return P(u + Math.sin(t) * r, -0.55 + Math.cos(t) * r, y); }, sl = SLATE[K.row % 4], peak = P(u, -0.55, t1 + 2.5 + dice(K.row, 83) * 0.9);
+            for (let k = 0; k < 8; k++) {
+              const m = C(k, R, 0), n = C(k + 1, R, 0), l = Math.hypot(n[0] - m[0], n[2] - m[2]), out = k === 0 || k === 1 || k === 7; // the three that look at the street have windows
+              if (out) { wall(m[0], m[2], n[0], n[2], 0, l, l, y2, eave - 0.3, eave - 0.3, H, 2 | (over ? 0 : GROUND) | BAY, front); piece(C(k, R, eave - 0.3), C(k + 1, R, eave - 0.3), C(k + 1, R, t1), C(k, R, t1), front, st === STYLE.BRICK ? STUFF.BRICK : STUFF.PLAIN, 0, l, 1.3); }
+              else { if (k === 2 || k === 6) wall(m[0], m[2], n[0], n[2], 0, l, l, y2, eave - 0.3, eave - 0.3, H, 1 | (over ? 0 : GROUND) | BAY, front); piece(C(k, R, eave - 0.3), C(k + 1, R, eave - 0.3), C(k + 1, R, t1), C(k, R, t1), front, st === STYLE.BRICK ? STUFF.BRICK : STUFF.PLAIN, 0, l, 1.3); }
+              const A = C(k, R + 0.28, t1), B = C(k + 1, R + 0.28, t1), low = (V: number[]) => [V[0], t1 - 0.24, V[2]]; piece(A, B, peak, peak, sl, STUFF.SLATE, 0, 1.4, 3); piece(low(A), low(B), B, A, trim); piece(low(B), low(A), C(k, R, t1 - 0.24), C(k + 1, R, t1 - 0.24), trim); piece(C(k, R + 0.03, eave - 0.36), C(k + 1, R + 0.03, eave - 0.36), C(k + 1, R + 0.03, eave - 0.14), C(k, R + 0.03, eave - 0.14), trim);
+            }
+            if (over) { const Q = [7, 8, 9, 10].map((k) => C(k - 7 + 7, R, y2)); piece(Q[3], Q[2], Q[1], Q[0], trim); }
+            piece([peak[0] - 0.04, peak[1] - 0.1, peak[2]], [peak[0] + 0.04, peak[1] - 0.1, peak[2]], [peak[0], peak[1] + 0.6, peak[2]], [peak[0], peak[1] + 0.6, peak[2]], metal);
+          };
           if (roof) {
             const cuts = bays.flatMap((q) => [q.u - q.w / 2, q.u + q.w / 2]), ts = [...wallCuts(roof, ax, az, bx, bz), ...hid, ...cuts.map((u) => u / L)].sort((m, n) => m - n), H = eave - o, over = bays.length ? lifted() : 0, y2 = over ? o + over : y0;
             if (over) asShop(() => wall(ax, az, bx, bz, 0, L, L, y0, y2, y2, H, f, c, row ? sign : door));
-            for (const q of bays) oriel(q.u, q.w, q.d, y2, eave - 0.55, H, !!over);
+            for (const q of bays) if (K.tower && !on && vf[i] & 4) spire(q.u, y2, H, !!over); else oriel(q.u, q.w, q.d, y2, eave - 0.55, H, !!over);
             for (let k = 0; k + 1 < ts.length; k++) {
               if (ts[k + 1] - ts[k] < 1e-4) continue;
               const x0 = ax + dx * ts[k], z0 = az + dz * ts[k], x1 = ax + dx * ts[k + 1], z1 = az + dz * ts[k + 1];
@@ -274,12 +287,18 @@ export function buildFacades(p: Pack): FacadeGeo {
               // The roof reaches a little way over the front, with a board along its edge.
               if (kind === 2 && !plain && st !== STYLE.GARAGE && L > 3) {
                 to = fine;
-                const m = L * ts[k], n = L * ts[k + 1], d = 0.3, t = 0.05, w = 0.24, tc = st === STYLE.FRAME ? trim : metal;
+                const m = L * ts[k], n = L * ts[k + 1], d = 0.3, t = 0.05, w = 0.24, tc = st === STYLE.FRAME || K.plan && st === STYLE.GREYSTONE ? trim : metal;
                 piece(P(m, d, h0 - w), P(n, d, h1 - w), P(n, d, h1 + t), P(m, d, h0 + t), tc);
                 piece(P(m, d, h0 + t), P(n, d, h1 + t), P(n, 0, h1 + t), P(m, 0, h0 + t), top, STUFF.SLATE, 0, n - m, d);
                 piece(P(n, d, h1 - w), P(m, d, h0 - w), P(m, 0, h0 - w), P(n, 0, h1 - w), tc);
                 to = idx;
               }
+            }
+            if (K.back && kind === 2 && !plain && L > 5) for (const [m, k] of [[0, 1], [L, -1]] as const) { // the eave comes round the corner a little
+              const y = roofY(roof, ax + ux * m, az + uz * m), w = 0.62 * k, d = 0.34, q = Math.abs(y - eave) < 0.4 && Math.abs(roofY(roof, ax + ux * (m + 2 * k), az + uz * (m + 2 * k)) - y) > 0.5; if (!q) continue;
+              const [u0, u1] = k > 0 ? [m, m + w] : [m + w, m]; to = fine;
+              piece(P(u0, d, y - 0.26), P(u1, d, y - 0.26), P(u1, d, y - 0.02), P(u0, d, y - 0.02), trim); piece(P(u0, d, y - 0.02), P(u1, d, y - 0.02), P(u1, 0, y + 0.2), P(u0, 0, y + 0.2), top); piece(P(u1, d, y - 0.26), P(u0, d, y - 0.26), P(u0, 0, y - 0.26), P(u1, 0, y - 0.26), trim);
+              const e = k > 0 ? u1 : u0, A = P(e, d, y - 0.26), B = P(e, 0, y - 0.26), C = P(e, 0, y + 0.2), D = P(e, d, y - 0.02); if (k > 0) piece(A, B, C, D, trim); else piece(B, A, D, C, trim); to = idx;
             }
             // A window or two of its own in the gable, where there is room for it.
             const near = (t: number) => roofY(roof, ax + dx * t, az + dz * t);
@@ -291,10 +310,12 @@ export function buildFacades(p: Pack): FacadeGeo {
               if (st === STYLE.CHURCH && h > 0.2 && crossOn(a, b)) { const y = y1 + 0.1; for (const [w, a, b] of [[0.09, 0, 1.7], [0.45, 1.0, 1.18]]) { piece(P(m - w, 0.06, y + a), P(m + w, 0.06, y + a), P(m + w, 0.06, y + b), P(m - w, 0.06, y + b), metal); piece(P(m + w, -0.06, y + a), P(m - w, -0.06, y + a), P(m - w, -0.06, y + b), P(m + w, -0.06, y + b), metal); } }
               to = idx;
             }
+            // One window, two apart, two side by side, or two with a third between them that is higher.
+            const lot = K.plan && kind === 2 ? dice(K.row, 91) : 0.5, attic = (two: boolean): [number, number][] => (!two || lot < 0.3 ? [[0, 0]] : lot < 0.62 ? [[-0.68, 0], [0.68, 0]] : lot < 0.84 || Math.min(roofY(roof, ax + dx * (peak - 1.8 / L), az + dz * (peak - 1.8 / L)), roofY(roof, ax + dx * (peak + 1.8 / L), az + dz * (peak + 1.8 / L))) - 0.2 < Math.max(eave - 0.35, y1 - 3.4) + 1.35 ? [[-0.56, 0], [0.56, 0]] : [[-1.12, -0.1], [0, 0.1], [1.12, -0.1]]);
             if (kind >= 2 && st !== STYLE.GARAGE && st !== STYLE.CHURCH && peak * L > 1.6 && (1 - peak) * L > 1.6) {
-              const w = 0.46, h = 1.35, under = (t: number) => roofY(roof, ax + dx * t, az + dz * t), low = Math.max(eave - 0.35, y1 - 3.4), two = under(peak - 1.35 / L) - 0.45 > low + h && under(peak + 1.35 / L) - 0.45 > low + h;
-              if (Math.min(under(peak - (w + 0.15) / L), under(peak + (w + 0.15) / L)) - 0.3 > low + h) for (const m of two ? [-0.68, 0.68] : [0]) {
-                const mid = peak * L + m;
+              const w = 0.46, h = 1.35, under = (t: number) => roofY(roof, ax + dx * t, az + dz * t), low0 = Math.max(eave - 0.35, y1 - 3.4), two = under(peak - 1.35 / L) - 0.45 > low0 + h && under(peak + 1.35 / L) - 0.45 > low0 + h;
+              if (Math.min(under(peak - (w + 0.15) / L), under(peak + (w + 0.15) / L)) - 0.3 > low0 + h) for (const [m, up] of attic(two)) {
+                const mid = peak * L + m, low = low0 + up;
                 piece(P(mid - w - 0.1, 0.05, low - 0.12), P(mid + w + 0.1, 0.05, low - 0.12), P(mid + w + 0.1, 0.05, low + h + 0.14), P(mid - w - 0.1, 0.05, low + h + 0.14), trim, STUFF.WINDOW, 0, 2 * w + 0.2, h + 0.26);
               }
             }
@@ -303,15 +324,19 @@ export function buildFacades(p: Pack): FacadeGeo {
           const hw = hi + para, H = hw - o, tint = kind === 2 && shop ? sign : 0;
           /** The front from m to n: one piece for every door in it, so that windows and doors keep out of each other's way. */
           const run = (m: number, n: number, yb: number, yt: number, dr: boolean) => {
+            if (joints) { const j = joints.find((u) => u > m + 0.02 && u < n - 0.02); if (j) { run(m, j, yb, yt, dr); run(j, n, yb, yt, dr); return; } }
             const D = dr ? F.doors.filter((d) => d > m && d < n) : [], cut = [m, ...D.slice(1).map((d, k) => (D[k] + d) / 2), n];
-            for (let k = 0; k + 1 < cut.length; k++) { const s0 = cut[k], s1 = cut[k + 1]; if (st === STYLE.INDUSTRIAL) l2 = k === (cut.length - 2) >> 1 ? l2 & ~MARK.GARDEN : l2 | MARK.GARDEN; /* the name of the factory once and not over every door */ if (s1 - s0 > 0.02) wall(ax + ux * s0, az + uz * s0, ax + ux * s1, az + uz * s1, 0, s1 - s0, s1 - s0, yb, yt, yt, H, D.length ? f : f & ~4, c, D.length ? at1((D[k] - s0) / (s1 - s0)) : tint); }
+            for (let k = 0; k + 1 < cut.length; k++) { const s0 = cut[k], s1 = cut[k + 1]; if (st === STYLE.INDUSTRIAL) l2 = k === (cut.length - 2) >> 1 ? l2 & ~MARK.GARDEN : l2 | MARK.GARDEN; /* the name of the factory once and not over every door */ if (s1 - s0 > 0.02) wall(ax + ux * s0, az + uz * s0, ax + ux * s1, az + uz * s1, 0, s1 - s0, s1 - s0, yb, yt, yt, H, D.length ? f : f & ~4, brick(c, (s0 + s1) / 2), D.length ? at1((D[k] - s0) / (s1 - s0)) : tint); }
           };
+          // A long front of flats was built as several houses, each with bricks of its own: where one ends and the next begins.
+          const m0 = K.plan && kind === 2 && !roof && F.n > 2 && L > 40 ? Math.max(2, Math.round(L / 28)) : 0, joints = m0 ? Array.from({ length: m0 - 1 }, (_, k) => (Math.round(((k + 1) * F.n) / m0) * L) / F.n) : null;
+          const brick = (c: number[], u: number) => { if (!joints) return c; const k = joints.filter((j) => j < u).length; if (!k) return c; const t = dice(K.row, 100 + k), l = [0.8, 1.14, 0.9, 1.05][(k + K.row) % 4]; return [c[0] * l, c[1] * l * (0.9 + 0.25 * t), c[2] * l * (0.9 + 0.2 * t)].map((v) => Math.min(235, Math.round(v))); };
           // Bays with a flat top reach up to the cornice, those behind a brick parapet end under it.
           const high = !on && (K.top === TOP.METAL || K.top === TOP.STONE || K.top === TOP.PIERS);
           if (bays.length) {
             // A bay takes the place of the wall behind it, so that no window is cut in half. Over a sidewalk it starts on the second floor.
             const B0 = bays[0], out = under(ax + ux * B0.u + nx * (B0.d + 0.25), az + uz * B0.u + nz * (B0.d + 0.25));
-            const over = shop ? SHOP_H + 0.05 : B0.kind === 5 || out >= 1 && out <= 7 ? K.b0 + fh - 0.12 : 0, y2 = over ? o + over : y0, t1 = high ? hw : hw - 0.55;
+            const over = shop ? SHOP_H + 0.05 : B0.kind === 5 || K.oriel && Q.n > 1 || out >= 1 && out <= 7 ? K.b0 + fh - 0.12 : 0, y2 = over ? o + over : y0, t1 = high ? hw : hw - 0.55;
             if (over) { if (row) shopWall(y2, L, H); else run(0, L, y0, y2, true); }
             let from = lim0;
             for (const { u, w, d: D, kind: shape } of bays) {
@@ -329,7 +354,7 @@ export function buildFacades(p: Pack): FacadeGeo {
                 to = idx;
                 continue;
               }
-              const R = [P(u0, 0, 0), P(u0 + in1, D, 0), P(u1 - in1, D, 0), P(u1, 0, 0)], tin = shape === 5 ? crate : (shop || over) && dice(K.row, 60) < 0.45 ? metal : front;
+              const R = [P(u0, 0, 0), P(u0 + in1, D, 0), P(u1 - in1, D, 0), P(u1, 0, 0)], tin = shape === 5 ? crate : (shop || over) && dice(K.row, 60) < 0.45 ? metal : brick(front, u);
               for (let k = 0; k < 3; k++) { const m = R[k], n = R[k + 1], l = Math.hypot(n[0] - m[0], n[2] - m[2]); wall(m[0], m[2], n[0], n[2], 0, l, l, y2, t1, t1, H, 2 | (over ? 0 : GROUND) | (shop ? SHOP : 0) | BAY, tin); }
               const lid = (y: number, ny: number, cc: number[]) => { const Q = R.map((m) => [m[0], y, m[2]]); if (ny > 0) piece(Q[1], Q[2], Q[3], Q[0], cc); else piece(Q[2], Q[1], Q[0], Q[3], cc); };
               if (over) lid(y2, -1, trim);
@@ -351,7 +376,7 @@ export function buildFacades(p: Pack): FacadeGeo {
           else if (K.type === TYPE.boxes && !ground && kind === 2 && L > 9 && (!hid.length || hid[0] < 0.01 && hid[1] > 0.99)) { // on the upper blocks a colour does for boxes
             const cut = [0, ...lateFront(K.type, L, 3, false, false, 0, dice(K.row, 51)).bays.flatMap((q) => [q.u - q.w / 2, q.u + q.w / 2]), L], yb = foot(0.5);
             for (let k = 0; k + 1 < cut.length; k++) { const m = cut[k], n = cut[k + 1]; wall(ax + ux * m, az + uz * m, ax + ux * n, az + uz * n, 0, n - m, n - m, yb, hw, hw, H, f, k % 2 ? crate : c); }
-          } else if (F.doors.length > 1 && !hid.length) run(0, L, y0, hw, true);
+          } else if ((F.doors.length > 1 || joints) && !hid.length) run(0, L, y0, hw, true);
           else {
             const ts = [0, ...hid.filter((t) => t > 0.001 && t < 0.999), 1];
             for (let k = 0; k + 1 < ts.length; k++) wall(ax + dx * ts[k], az + dz * ts[k], ax + dx * ts[k + 1], az + dz * ts[k + 1], L * ts[k], L * ts[k + 1], L, foot((ts[k] + ts[k + 1]) / 2), hw, hw, H, i === art ? f & ~3 : f, c, i === art ? pic : kind === 2 && shop ? sign : door);
@@ -360,6 +385,7 @@ export function buildFacades(p: Pack): FacadeGeo {
           if (para && hi - lo > 0.3) { const mx = (dz / L) * 0.21, mz = (-dx / L) * 0.21; wall(bx + mx, bz + mz, ax + mx, az + mz, 0, L, L, hi, hw, hw, 1, TRIM, back, 0, STUFF.PLAIN); if (kind && L > 3) piece([ax, hw, az], [bx, hw, bz], [bx + mx, hw, bz + mz], [ax + mx, hw, az + mz], K.mark & MARK.OLD && kind !== 2 ? [138, 84, 64] : trim); }
           if (!home || st === STYLE.GARAGE || st === STYLE.DECK) continue;
           to = fine;
+          if (joints) for (const u of joints) { const t = hw + 0.35; piece(P(u - 0.06, 0.05, y0), P(u + 0.06, 0.05, y0), P(u + 0.06, 0.05, hw - 0.4), P(u - 0.06, 0.05, hw - 0.4), metal); wall(ax + ux * (u - 0.2) + nx * 0.08, az + uz * (u - 0.2) + nz * 0.08, ax + ux * (u + 0.2) + nx * 0.08, az + uz * (u + 0.2) + nz * 0.08, 0, 0.4, 0.4, hw - 1, t, t, H, TRIM, brick(front, u + 1), 0, STUFF.BRICK); piece(P(u - 0.24, 0.12, t), P(u + 0.24, 0.12, t), P(u + 0.24, -0.25, t), P(u - 0.24, -0.25, t), trim); } // a pipe from the roof, and the wall between two of them
           if (!on) {
           // Where the front goes round a corner, its cornice does too: how far its outer edge reaches past the corner, per metre that it stands out.
           const turn = (m: number, n: number, end: number) => {
@@ -384,7 +410,7 @@ export function buildFacades(p: Pack): FacadeGeo {
               if (k + 2 === line.length && t1 === null) piece(B, P(m1, -0.2, m), P(m1, -0.2, t), up(B, t), cc);
             }
           }
-          if (L > 4.4 && !plain && (!corner || st === STYLE.CHURCH) && !lim0 && lim1 === L && L < 90 && ground) for (let part = 0, S = L / F.n; part < F.n; part++) {
+          if (L > 4.4 && !plain && (!corner || st === STYLE.CHURCH) && !lim0 && lim1 === L && L < (K.plan || K.mill ? 160 : 90) && ground) for (let part = 0, S = L / F.n; part < F.n; part++) {
             /** Brick over the edge of the roof, from one point of a line to the next, capped with stone, o metres out from the wall. */
             const raise = (line: [number, number][], o: number) => { for (let k = 0; k + 1 < line.length; k++) {
               const [m0, h0] = line[k], [m1, h1] = line[k + 1], lip = o + 0.05;
@@ -399,6 +425,10 @@ export function buildFacades(p: Pack): FacadeGeo {
             const line: [number, number][] | null = nave && (!(vf[i] & 4) || L > 34) ? null : K.top === TOP.STEP ? [[m - w, 0], [m - w, lift * 0.5], [m - w * 0.55, lift * 0.5], [m - w * 0.55, lift], [m + w * 0.55, lift], [m + w * 0.55, lift * 0.5], [m + w, lift * 0.5], [m + w, 0]]
               : K.top === TOP.CURVE ? [-1, -0.6, -0.2, 0.2, 0.6, 1].map((q) => [m + w * 0.8 * q, lift * Math.sqrt(1 - q * q * 0.98)] as [number, number]) : K.top === TOP.GABLE ? [[m - w * 0.9, 0], [m, lift * 1.25], [m + w * 0.9, 0]] : null;
             if (line) raise(line, 0);
+            if (K.crest && F.n === 1 && !line) { // a gable or a low arch of tin over the middle of the cornice
+              const w = Math.min(1.5, S * 0.2), y = hw + 0.12, d = 0.4, T: [number, number][] = K.crest === 1 ? [[-w, 0], [0, w * 0.55], [w, 0]] : [[-w, 0], [-w * 0.6, w * 0.4], [0, w * 0.55], [w * 0.6, w * 0.4], [w, 0]];
+              for (let k = 0; k + 1 < T.length; k++) { const [a0, b0] = T[k], [a1, b1] = T[k + 1]; piece(P(m, d, y), P(m, d, y), P(m + a1, d, y + b1), P(m + a0, d, y + b0), metal); piece(P(m + a0, d + 0.05, y + b0 - 0.1), P(m + a1, d + 0.05, y + b1 - 0.1), P(m + a1, d + 0.05, y + b1 + 0.03), P(m + a0, d + 0.05, y + b0 + 0.03), metal.map((v) => Math.min(255, v * 1.25))); piece(P(m + a0, d + 0.05, y + b0 + 0.03), P(m + a1, d + 0.05, y + b1 + 0.03), P(m + a1, 0, y + b1 + 0.03), P(m + a0, 0, y + b0 + 0.03), metal); }
+            }
             if (nave && line && crossOn(a, b)) for (const [cw, y0, y1] of [[0.09, 0, 1.6], [0.42, 0.95, 1.12]]) { const y = hw + lift * 1.25 + 0.03; for (const [o, k] of [[-0.05, 1], [-0.16, -1]]) piece(P(m - cw * k, o, y + y0), P(m + cw * k, o, y + y0), P(m + cw * k, o, y + y1), P(m - cw * k, o, y + y1), metal); }
             if (K.top === TOP.PIERS) {
               const pier = (u: number, w: number, h: number, o: number) => raise([[u - w / 2, 0], [u - w / 2, h], [u + w / 2, h], [u + w / 2, 0]], o), mine = bays.filter((q) => q.u > part * S && q.u < (part + 1) * S), wide = 0.75;
