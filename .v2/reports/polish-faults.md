@@ -27,7 +27,9 @@ Sent in by the neighborhoods, places as x,z. Many were seen before the new rules
 - Hole in the ground, outside the border: -3414,683
 - Look whether these are gone: wall of the railroad over the road -1993,-3580; slab of a ramp in a girder -1476,348; ceiling of The 606 with a smeared pattern -3008,672 to -2907,670; girder over Western in steps -3091,690
 - Gray bank cone at Damen south of the river; Ashland and Armitage restless above the walk
-- The road tunnel of two lanes at Oak Street, 2181,2008 to 2186,1934, is not built: `polish-passages.md`
+- ~~The road tunnel of two lanes at Oak Street, 2181,2008 to 2186,1934, is not built~~ built
+- Seen by the eyes in the southeast, still there: flakes and folds on the walk -2590,-544 (Fullerton below the railroad); a pale crack in the walk at LaSalle Drive 1953,797; a thin shard in the roadway -1977,-2391; loose bars at the foot of walls -1934,-978, -1976,-2190, -3150,-994; the end of the girder in the air -1469,430; a parked car in the embankment -1909,647; a patio umbrella in a column of the station -3115,388
+- The harbor docks at 1150,-2212 and 1108,-2212 begin in the water; paint of the trail on top of the low walls 1512,-1405
 
 ## flicker (at work on seams and flying)
 - 82 places by hand, by neighborhood: `polish-flicker-list.md`. The largest: moody 1457,925; center -6,-3176; tn340 925,-1487; zoo-cultural 1170,36

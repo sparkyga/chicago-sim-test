@@ -54,7 +54,7 @@ Confirmed by pixels. x,z; metres up; how it lies; area; pixels in a picture of 4
 
 ## lincolneast (9)
 
-- `zoo-cultural` 1169.8,35.5, 9.9 m up, flat, 93.1 m², 21680 px; also 1174.3,38.0 up 9.8, 1172.6,30.1 up 9.8, 1171.5,43.4 up 9.8
+- ~~`zoo-cultural` 1169.8,35.5, 9.9 m up, flat, 93.1 m², 21680 px; also 1174.3,38.0 up 9.8, 1172.6,30.1 up 9.8, 1171.5,43.4 up 9.8~~ mended
 - `le-armitage405` 893.0,204.3, 4.6 m up, wall, 2.3 m², 13748 px; also 918.5,219.3 up 2.4, 893.0,197.8 up 1.2
 - `waller` 357.6,183.0, 1.8 m up, wall, 1.5 m², 1326 px; also 333.2,120.1 up 1.3, 365.2,186.4 up 1.5, 355.3,179.9 up 1.3
 - `le-clark2317` 869.0,-473.4, 1.2 m up, wall, 1.0 m², 991 px; also 860.0,-493.0 up 2.4
@@ -78,17 +78,17 @@ Confirmed by pixels. x,z; metres up; how it lies; area; pixels in a picture of 4
 
 ## oldtown (11)
 
-- `moody` 1457.1,925.5, 11.9 m up, wall, 357.2 m², 10874 px; also 1457.0,918.3 up 3.0, 1457.2,930.5 up 6.6, 1456.9,915.2 up 8.8
+- ~~`moody` 1457.1,925.5, 11.9 m up, wall, 357.2 m², 10874 px; also 1457.0,918.3 up 3.0, 1457.2,930.5 up 6.6, 1456.9,915.2 up 8.8~~ mended
 - `gc-d1240` 2045.6,1638.4, 85.2 m up, wall, 2.2 m², 4705 px; also 2042.8,1623.0 up 85.3, 2043.0,1624.2 up 85.4
 - `nnsquare` 921.4,1778.8, 4.3 m up, wall, 1.4 m², 2761 px; also 936.1,1778.5 up 4.2, 930.9,1784.1 up 4.2, 936.0,1768.3 up 4.2
-- `gc-head3` 1857.7,1619.0, 9.8 m up, flat, 1.8 m², 1255 px
+- ~~`gc-head3` 1857.7,1619.0, 9.8 m up, flat, 1.8 m², 1255 px~~ mended
 - `rowhouses` 1623.8,1051.6, 1.8 m up, flat, 1.1 m², 1094 px
 - `ot-10.4` 1125.8,506.0, 7.8 m up, wall, 25.9 m², 433 px; also 1125.8,504.5 up 3.8, 1125.7,503.4 up 7.7, 1126.8,552.2 up 1.0
 - `ss:dearborn1201` 1672.5,1774.7, 2.0 m up, wall, 2.3 m², 405 px; also 1712.8,1774.2 up 1.2, 1671.9,1738.2 up 2.0
 - `gc-dearborn1247` 1673.6,1627.7, 2.2 m up, wall, 8.4 m², 363 px
-- `gc-head5` 1920.6,2079.7, 23.4 m up, flat, 1.1 m², 325 px
+- ~~`gc-head5` 1920.6,2079.7, 23.4 m up, flat, 1.1 m², 325 px~~ mended
 - `gc-dearborn1527` 1662.6,1106.9, 1.8 m up, wall, 1.0 m², 134 px
-- `esquire` 1978.0,2114.5, 16.2 m up, wall, 4.6 m², 50 px; also 2011.0,2115.0 up 16.6
+- ~~`esquire` 1978.0,2114.5, 16.2 m up, wall, 4.6 m², 50 px; also 2011.0,2115.0 up 16.6~~ mended
 
 ## southport (6)
 

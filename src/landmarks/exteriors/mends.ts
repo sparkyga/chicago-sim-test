@@ -62,11 +62,9 @@ const MOUND = { a: [-867.5, 2256], b: [-855.5, 2292], half: 5, y: -0.12 };
 /** A heap in the survey, as high as a table and right across the north sidewalk of Willow Street: from z to z how high the lawn beside it is. */
 const HEAP = { x: -2400, half: 6, z: [676, 678, 680, 682, 684, 686], y: [7.4, 7.2, 6.85, 6.15, 5.74, 5.6] };
 
-/** Where a house stands in the line of the walk, as surveyed, the paving goes on beside it, over the strip of lawn at the curb: from, to, the way to the curb, metres. */
+/** Where a house stands in the line of the walk, as surveyed, the paving goes on beside it, over the strip of lawn at the curb: from, to, the way to the curb, metres. The map does this by itself almost everywhere. */
 const AROUND: [XZ, XZ, XZ, number][] = [
   [[-383.5, -260], [-383.5, -246], [-1, 0], 3.2], // Kenmore
-  [[481, 2121.4], [500.5, 2153.2], [-0.85, 0.52], 3.4], [[541.5, 2181], [545, 2186.5], [-0.85, 0.52], 3.4], // Cleveland
-  [[1685.5, 1349.3], [1703, 1349.1], [0, 1], 2.9], // Schiller
   [[748.9, 832], [749.9, 863], [-1, 0], 2.3], // beside St. Michael
 ];
 
