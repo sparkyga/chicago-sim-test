@@ -47,6 +47,8 @@ export function lakevieweast(g: Game) {
   group(g, 'landing', -88, -3005, 'chunk', N.landing);
   // Belmont Avenue: a theatre and two tattoo shops, fronts before the walls of the rules.
   group(g, 'lve-wit', -850, -2192, 'chunk', wit); group(g, 'lve-tattoo1017', -397.5, -2201, 'chunk', tattoo([-393.8, -2201.18], [-401.3, -2200.88])); group(g, 'lve-tattoo2009', -2389, -2162, 'chunk', tattoo([-2385.7, -2161.98], [-2392.4, -2161.68], 0x2a2c30));
+  // Tents for guests that stood on the street in the survey of 2022, gone from the picture of 2025.
+  for (const [x, z] of [[12.4, -3240.2], [3.6, -3240.5], [80.5, -2832.9]]) g.world.cut(x, z);
   // New since the first survey, each drawn whole; the glass works on Sheffield are a building site.
   for (const [id, r, f, at] of [['clark3217', N.CLARK3217, N.clark3217, [-46.3, -2273.7]], ['clark3226', N.CLARK3226, N.clark3226, [-125.3, -2281.8]], ['clark2941', N.CLARK2941, N.clark2941], ['belmont1039', N.BELMONT1039, N.belmont1039], ['belmont1138', N.BELMONT1138, N.belmont1138], ['racine3202', N.RACINE3202, N.racine3202], ['school913', N.SCHOOL913, N.school913, [-226.7, -2388.6]], ['sheffield3035', N.SHEFFIELD3035, N.sheffield3035, [-311.3, -1923.3]]] as [string, [number, number][], (k: Kit) => void, [number, number]?][]) {
     const c = at ?? [r.reduce((a, q) => a + q[0], 0) / r.length, r.reduce((a, q) => a + q[1], 0) / r.length] as [number, number]; vacate(g, r, c, 3); if (id !== 'clark3217' && id !== 'clark3226') group(g, id, c[0], c[1], 'chunk', f); // those two stand with the row on Clark Street
