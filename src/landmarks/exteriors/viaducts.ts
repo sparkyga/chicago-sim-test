@@ -5,7 +5,9 @@ import { C, CURB_H } from '../../world/classes';
 import { paving } from './crossings';
 import { group, type Draw, type Kit } from './kit';
 import { ABUTMENTS, HARBOR_PATH, type Side, type Under, UNDER_DRIVE } from './viaducts.data';
+import { DECKS } from './viaducts.girders';
 import { WALLS } from './viaducts.walls';
+import { P as PROP } from '../../world/build/props';
 
 /** Streets below Lake Shore Drive. The survey lets the bank slope down across the sidewalk; here the ground is cut upright (`world.carve`) and a wall stands at the cut: under the bridge up to
  *  its slab, before it as a wing that comes down with the bank. The walk goes through level, beams or an arch carry the slab, the parapet above has the bands and teeth of those bridges. */
@@ -188,7 +190,32 @@ function strip(g: Game, e: 1 | -1, F: Foot, reach: number, on = false) {
   g.world.clearing([...by(1.2), ...by(-1.2).reverse()], { banks: on, cars: false, furniture: false });
 }
 
+/** Below an expressway: girders that run with it from end to end, on beams from column to column. */
+const DEEP = 0.62;
+function girders(k: Kit, [X, Z, ux, uz, half]: (typeof DECKS)[number]) {
+  const D = k.at(k.x, k.z, 0, 0).draw, W = k.g.world, at = (s: number, o: number): XZ => [X + ux * s - uz * o, Z + uz * s + ux * o], STEP = 3, n = Math.round((half * 2 - 1.4) / 2.6);
+  /** Underside at a point where there is room below it. */
+  const roof = (x: number, z: number) => { k.look(x, z); const g = W.surface(x, z).y; let r = NaN; W.chunkAt(x, z)?.decks?.each(x, z, (h, t) => { if (h - t > g + 0.15 && h - g < 14 && !(h - t > r)) r = h - t; }); return r; };
+  const beam = (a: number[], b: number[], ya: number, yb: number, w: number, deep: number, color: number, code: number) => {
+    const l = hypot(b[0] - a[0], b[1] - a[1]), nx = (-(b[1] - a[1]) / l) * w, nz = ((b[0] - a[0]) / l) * w, q = (p: number[], e: number, y: number): P3 => [p[0] + nx * e - k.x, y, p[1] + nz * e - k.z];
+    D.quad(q(a, -1, ya - deep), q(b, -1, yb - deep), q(b, 1, yb - deep), q(a, 1, ya - deep), color, code); for (const e of [-1, 1]) D.quad(q(a, e, ya - deep), q(b, e, yb - deep), q(b, e, yb + 0.06), q(a, e, ya + 0.06), color, code);
+  };
+  for (let i = 0; i <= n; i++) {
+    const o = -half + 0.7 + (i * (half * 2 - 1.4)) / n, run: [number, number][] = []; if (roof(...at(0, o)) !== roof(...at(0, o))) continue;
+    for (const e of [-1, 1]) for (let s = e < 0 ? -STEP : 0; abs(s) <= 57; s += e * STEP) { const y = roof(...at(s, o)), put = (s: number, y: number) => { if (e < 0) run.unshift([s, y]); else run.push([s, y]); }; if (y === y) { put(s, y); continue; } for (let d = STEP - 0.4; d > 0.3; d -= 0.4) { const v = roof(...at(s - e * (STEP - d), o)); if (v === v) { put(s - e * (STEP - d), v); break; } } break; } // on into the bank
+    // Long pieces as far as the underside is straight.
+    for (let a = 0; a < run.length - 1;) { let b = run.length - 1; while (b > a + 1 && run.slice(a + 1, b).some(([s, y]) => abs(mix(run[a][1], run[b][1], (s - run[a][0]) / (run[b][0] - run[a][0])) - y) > 0.07)) b--; beam(at(run[a][0], o), at(run[b][0], o), run[a][1], run[b][1], 0.17, DEEP, 0x6d7469, M.STEEL); a = b; }
+  }
+  const col: XZ[] = [], seen = new Set<object>(); for (const [u, v] of [[0, 0], [50, 0], [-50, 0], [0, 50], [0, -50]]) { const c = W.chunkAt(X + u, Z + v); if (!c || seen.has(c)) continue; seen.add(c); const { px, py, pt } = c.raw as Record<string, ArrayLike<number>>, q = 256 / 65535; for (let i = 0; i < (pt?.length ?? 0); i++) if (pt[i] === PROP.PIER) { const x = c.x0 + px[i] * q, z = c.z0 + py[i] * q, s = (x - X) * ux + (z - Z) * uz, o = -(x - X) * uz + (z - Z) * ux; if (abs(s) < 57 && abs(o) < half) col.push([x, z]); } }
+  const done = new Set<number>(); col.forEach((_, i) => {
+    if (done.has(i)) return; const row = [i]; for (let grew = true; grew;) { grew = false; col.forEach((q, j) => { if (row.includes(j) || done.has(j)) return; const near = row.find((r) => { const dx = q[0] - col[r][0], dz = q[1] - col[r][1], l = hypot(dx, dz); return l > 2 && l < 10 && abs(dx * ux + dz * uz) < l * 0.75; }); if (near !== undefined) { row.push(j); grew = true; } }); } for (const r of row) done.add(r);
+    if (row.length < 2) return; const o = (j: number) => -(col[j][0] - X) * uz + (col[j][1] - Z) * ux; row.sort((a, b) => o(a) - o(b)); const a = col[row[0]], b = col[row[row.length - 1]], l = hypot(b[0] - a[0], b[1] - a[1]), e = 1.1 / l, A = [a[0] - (b[0] - a[0]) * e, a[1] - (b[1] - a[1]) * e], B = [b[0] + (b[0] - a[0]) * e, b[1] + (b[1] - a[1]) * e], ya = roof(...a), yb = roof(...b); if (!(ya > 0 && yb > 0) || row.some((j) => { const q = col[j], t = ((q[0] - a[0]) * (b[0] - a[0]) + (q[1] - a[1]) * (b[1] - a[1])) / (l * l); return hypot(a[0] + (b[0] - a[0]) * t - q[0], a[1] + (b[1] - a[1]) * t - q[1]) > 0.7; })) return;
+    beam(A, B, ya, yb, 0.55, DEEP + 0.6, 0xb2ac9f, M.CONCRETE); for (const [q, y, s] of [[A, ya, -1], [B, yb, 1]] as [number[], number, number][]) { const nx = (-(B[1] - A[1]) / (l + 2.2)) * 0.55, nz = ((B[0] - A[0]) / (l + 2.2)) * 0.55, f = (t: number, h: number): P3 => [q[0] + nx * t * s - k.x, y + h, q[1] + nz * t * s - k.z]; D.quad(f(-1, -DEEP - 0.6), f(1, -DEEP - 0.6), f(1, 0.06), f(-1, 0.06), 0xb2ac9f, M.CONCRETE); }
+  });
+}
+
 export function viaducts(g: Game) {
+  DECKS.forEach((d, i) => group(g, `girders${i}`, d[0], d[1], 'chunk', (k) => girders(k, d)));
   // Walls that stand close together share a site.
   const near = new Map<string, typeof WALLS>(); for (const w of [...WALLS, ...ABUTMENTS]) { strip(g, w[0], w[2], w[1]); const [x, z] = w[2][w[2].length >> 1], k = `${Math.floor(x / 64)}_${Math.floor(z / 64)}`; near.set(k, [...(near.get(k) ?? []), w]); }
   for (const [k, L] of near) { const [x, z] = L[0][2][L[0][2].length >> 1]; group(g, `bankwalls${k}`, x, z, 'chunk', (kit) => { for (const w of L) wall(kit, fine(w[2]), w[0], 0xa39d90, [false, false], ABUTMENTS.includes(w)); }); }

@@ -1,5 +1,5 @@
 import type { Pack } from '../format';
-import { carve, floorIn, type Room } from './carve';
+import { carve, floorIn, slopes, type Room } from './carve';
 import type { DeckGrid } from '../decks';
 import { C, CURB_H, RAISE, isWater } from '../classes';
 import { packIndex } from './mesh';
@@ -258,5 +258,6 @@ export function buildGround(p: Pack, size: number, D: DeckGrid | null = null, le
     wpos[i * 3 + 2] = wxy[i * 2 + 1] * q;
   }
   const G = rooms?.length ? carve({ pos, nrm, cls, idx }, rooms, low, gi.length, (x, z) => H.at(x, z)) : { pos, nrm, cls, idx, laid: gi.length };
-  return { laid: G.laid, pos: G.pos, nrm: G.nrm, cls: G.cls, idx: packIndex(G.idx, G.cls.length), wpos, wkind: wk.slice(), widx: wi.slice() as Uint16Array };
+  const S = slopes(G, G.laid);
+  return { laid: G.laid, pos: S.pos, nrm: S.nrm, cls: S.cls, idx: packIndex(S.idx, S.cls.length), wpos, wkind: wk.slice(), widx: wi.slice() as Uint16Array };
 }
