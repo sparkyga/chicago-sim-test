@@ -17,6 +17,7 @@ import { orleans } from './oldtown-orleans';
 import { sedgwick } from './oldtown-sedgwick';
 import { eugenie } from './oldtown-eugenie';
 import { willow as willowStreet } from './oldtown-willow';
+import { bankGround, northfederal } from './oldtown-bank';
 import { drives } from './oldtown-drives';
 import { upperSedgwick } from './oldtown-upper';
 import { lincolnAvenue } from './oldtown-lincoln';
@@ -59,6 +60,7 @@ export function oldtown(g: Game) {
   group(g, 'marshallhotel', 1397, 1683, 190, marshall);
   group(g, 'lasalletowers', 1439, 1732, 700, haas);
   group(g, 'steelbox', 124, 1043, 260, steelbox);
+  bankGround(g); group(g, 'northfederal', 1474, 962, 'chunk', northfederal);
   group(g, 'larrabeeplaza', 500, 264, 160, plaza);
   group(g, 'eugenietriangle', 1402, 755, 150, sliver);
   group(g, 'icparish', 1137, 1290, 150, parish);
