@@ -11,6 +11,7 @@ What was compared: 105 views by lot, by kind and decade, with 30 pictures of the
 - **1946 to 1984**: no arches, cornices, quoins and turrets any more; plain brick, wide windows. Boards of cedar only since 2006, mansards not after 2009.
 - **Sides of concrete blocks** have the pattern of blocks (a colour before).
 - **Roofs that fall to the back** left a blank wall over the windows in front. About 215 houses since 1946 have a flat roof as high as their front.
+- **Stores** since 1945 have a shop front also where no shop is on record (15).
 - **Car parks**: a ramp along the long sides, a sign, lamps and a stair on the roof.
 - **A company's name** hangs over one door of a factory, not over every one.
 
@@ -18,15 +19,15 @@ Houses with a page: 11,105 compared field by field, none changed in what `lookOf
 
 Cost on the ten streets, before and after: 1,294 k and 1,295 k triangles, phone 790 k and 791 k, draw calls the same in eight, one more in two.
 
-Suites: `houses` 4/4, `stoops` 5/5, `book` 8/8, `fronts` 9/9, `visit` 12/12, `free` 12/12, `data` 17/17, `shaders`: 10 programs compile, those for phones too.
+Suites: `houses` 4/4, `stoops` 5/5, `book` 8/8, `fronts` 9/9, `visit` 12/12, `free` 12/12, `data` 17/17, browser `exteriors` 23/23, `neighbors` 37/37, `shaders`: 10 programs compile, those for phones too.
 
 ## Weak
 
 - The shares in `late.ts` are by eye, from the 30 pictures and from what such buildings are; nobody has counted them.
 - Townhouses with garage doors on the street are not drawn, though they are common (-211, -2608). They need a page and something made by hand.
 - Balconies that stand out are only on the lowest block of a building. Towers on a base have open ones in the wall instead.
-- A store without a shop on record still looks like a house (-1570, -2533), and a low store may have a blank upper half.
-- On about 18 houses the wall over the windows is still blank, those on corners.
+- A low store may have a blank upper half (-2897, -1233).
+- On 8 houses the wall over the windows is still blank, those with a roof that falls sideways.
 
 ## For whoever merges
 
