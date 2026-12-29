@@ -1,46 +1,52 @@
 # West Town, Ukrainian Village and Goose Island in the polish round
 
-Unfinished: paused at 05:35 UTC. All streets of the three parts were looked at once (1,716 views, bare trees, state of 04:58), by helpers. The table below is what is left of it.
+Picture: `polish-westtown.jpg`, twelve places before and after.
 
 ## Done
 
-- **71 halls, stores, storehouses and showrooms drawn whole**, bay by bay: `src/landmarks/hoods/halls.ts` (the parts), `halls-elston.ts` (27), `halls-island.ts` (17), `halls-stores.ts` (27: 8 around Division and Ashland, 19 on Goose Island, Clybourn and Fullerton), outlines in `halls.data.ts`. Each has a page. The wall at (-840,1379) that said the same name five times is six lots now, with one name.
-- **9 rows of town houses** on Wayne, Lakewood, Montana and Greenview with doors on steps, bays, garages, front walks: `halls-rows.ts`.
-- **239 pages for large flats and corner stores** ("Large houses after the records" in `book/westtown.ts`, `ukrainian.ts`, `gooseisland.ts`): year and walls of the county, floors reckoned from the measured height, shops after the licences. Style by decade. **Not yet looked at in the game.** Where the county has no year, the page says "a guess by its neighbors".
+| | how many | rests on |
+|---|---|---|
+| Halls, stores, storehouses, showrooms drawn whole, bay by bay (`src/landmarks/hoods/halls.ts` the parts, `halls-elston.ts`, `halls-island.ts`, `halls-stores.ts`, outlines in `halls.data.ts`) | 83 | outline, height, roof: survey and the county's photos from the air, 2025; year: records; names: licences of December 2026; no photo of a front |
+| Rows of town houses on Wayne, Lakewood, Montana, Greenview with doors on steps, bays, garages, front walks (`halls-rows.ts`) | 9 | the same |
+| Pages of large flats and corner stores ("Large houses after the records" in the three books) | 387 | year and walls of the county, floors by the measured height, shops by the licences; style by decade |
+| Town houses of the Noble Square cooperative | 23 | roofs from the air, 2025; the brown brick is a guess |
+| Single pages: two car parks, garages on Maud, homes at Thomas and Leavitt, 1011 W Division | 5 | the same |
+| Showrooms on North Avenue: glass on Bosworth; The Ace: its windows on Cortez too | 3 | fronts as before, sides invented |
 
-What they rest on: outline, height and roof from the survey and the county's photos from the air of 2025, year from the records, names from the licences of December 2026. No photo of a front was found that may be used; the street camera did not pass them. So bays, colours and doors are ours, like works of that year and use. Two follow what an earlier page said after a photo: 1350 and 1421 N Elston. 1237 W Division (2024) had 6 m on the map; reports speak of two floors with 36 feet clear, the shadow in the photo from the air is shorter than that would give, so its 22 m are reckoned and its walls are invented.
+- The wall at (-840,1379) that carried one name five times is six lots now with one name, Elston Materials.
+- 1237 W Division was missing: the map had 6 m, a warehouse of two floors stands there since 2024. Reports speak of 36 feet clear on each floor, the shadow in the photo from the air is shorter than that would give. Its 22 m are reckoned, its walls invented.
+- 1350 and 1421 N Elston follow what an earlier page said after photographs.
+- 1950 N Maud is a row of garages under trees; the survey took the trees for 12 m of house.
 
 ## Checks
 
-- `tsc` clean. `fronts` 9/9 after the first 44 halls only. `book` 7/8 at the last run: two pages had floors too low (2427 N Clybourn, 2024 N Racine). Both were changed after that run and `book` has not run since.
-- `houses`: started, gave no result, so not known. `free`, `visit`, triangles and draw calls: not run. Snow, dusk and summer not looked at.
+`tsc` clean, `book` 8/8, `fronts` 9/9, `free` 12/12, `parts` 43/43, `stoops` 5/5. @@ Eight views on Elston, Goose Island, Wayne, Division, Milwaukee and Clybourn with `cost.mjs`: 1,205 k triangles before and after. The tool counts up to 20 calls more in one view, because without a browser every group is counted by itself; in the game `bulk.ts` draws them in one.
+All new places were looked at in winter at noon, from the street, most of them by helpers. Not looked at: dusk, snow, summer, a phone, the sidewalks.
 
-## Next
+## Weak
 
-0. After the merge run the mended `plain.py` (7b411639): it counted houses as plain whose page is written in a list or loop. Some of the 239 pages may be second pages for such a house, then the first counts and ours goes out. Give the pages of large buildings since about 1950 a `type` (end of `hoods.md`).
-1. Merge, `book fronts houses`, then `free` (steps of the town houses, new solid walls), `tests/tools/cost.mjs`.
-2. Look at the 239 pages: `$OUT/q2.json` was 80 views on Division, Ashland, Milwaukee, Augusta, Paulina, Bosworth (every fourth view of `walkall.py` with `STREETS`).
-3. Sheets of the halls were seen from one side each. Not seen: 1545 W North from Bosworth, 1625 W Medill, 1030 W Division from Cherry, 1111 N Hooker, 1060 W Division from the south, the store signs after they were made larger.
-4. The table.
+- Bays, bricks and doors of everything marked "no photo" are those of a building of that year and use, not portraits.
+- House and garage sides of the rows were told apart by which way a wall faces.
+- Year "about 2005, a guess by its neighbors" stands on pages for which the county has none.
+- 1160 N Halsted, seen on the way, is another part's: blank bays.
+
+## Lines for LOG.md
+
+- Elston Avenue, Goose Island and Clybourn: about 90 halls, stores and rows of town houses have fronts made up for their year and use. Names, outlines and heights are real.
+- 1237 W Division: height and walls are guessed.
+- About 390 large houses in West Town, Ukrainian Village and near Clybourn follow the county's records without a photo.
 
 ## Large buildings still plain
 
-Everything here is without a page or a front made for it, or its page gives a box.
-
 | x,z | what |
 |---|---|
-| -1327,1065 and -1355,954 | the two showrooms on North Avenue: sides on Bosworth are flat grey, a window stands askew, a board overlaps a window (3) |
-| -1251,310 | loft of four floors, 1903 N Mendell, 1922 |
-| -268,1869 | 1011 W Division, 1956: name of a grocer twice on a factory; the shrimp house at its corner is made by hand |
 | -1190,-115 | Webster Place: bare upper wall, no way in under the marquee, long back on Shakespeare |
-| -841,108 and -810,280 | Clybourn Center and Clybourn Commons: 100 m of one bay, no names; Commons is a striped box on Magnolia |
+| -841,108 and -810,280 | Clybourn Center and Clybourn Commons: 100 m of one bay, no names |
 | -697,941 | The Home Depot, only its entrance is made |
-| -587,2112 | car park, 1104 N Elston |
 | -1384,1796 | tall bank hall on Milwaukee, bare over empty shop panels |
-| -1194,560 | 1761 N Elston, 1889: good by rule, wants one name |
 | -711,1449 | pub of the Salt Shed, a box without an opening |
-| -807,-619; -1029,-607; 100,2177; -2692,2049 | 1222 and 1340 W Fullerton, a block at Halsted, a home at Thomas and Leavitt |
 | -1361,-137 | 1515 W Webster: blue bands without frames, slabs that end in long points |
+| -1219,1807 | hall of the Montessori school, blank to Division Street; the one photo shows it like that |
 
 ## Faults still open
 
@@ -49,7 +55,6 @@ From the helpers' tables, 3 is worst. x,z is the eye, not the house. M: one buil
 | x,z | what | |
 |---|---|---|
 | M -1233,1849 Division N | academy's corner: large bare tan wall, tiny sign (Montessori hall) | 3 |
-| M -1423,2143 Cortez S; -1449,2198 Ashland E | The Ace: few windows on the side, ground floor of blank panels | 3 |
 | M -1408,1940 Haddon S | long dull red box, hardly a window | 3 |
 | M -1350,1831 and -1351,1799 Bosworth E | tan box, no door | 3 |
 | M -916,65 Lakewood W | white cube at the corner of Clybourn, no opening (2111 N Clybourn) | 3 |
@@ -75,7 +80,6 @@ From the helpers' tables, 3 is worst. x,z is the eye, not the house. M: one buil
 | M -1097,-596 | bank at Southport: blank panels | 2 |
 | M -692,-538 Racine W | Theatre School: windows scattered, blank panels | 2 |
 | M -3075,2170; -3056,2269; -2249,2052; -2038,2056; -2140,2058; -2134,2260; -2133,2278 | corners in Ukrainian Village with bare ground floors | 2 |
-| M -1318,1027 to -1352,1028 North S | Audi: no door, no cars in the window | 2 |
 
 For the owners of the rules, not sent yet:
 
