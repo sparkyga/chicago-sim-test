@@ -93,7 +93,7 @@ await ready;
 }
 
 // ------------------------------------------------------------------------------ the game --
-const s = await boot({ radius: 230 }), { game: g, player: P, world: W, input, store } = s, S = store.data, home = { near: g.stage.camera.near };
+const s = await boot({ radius: 230 }), { game: g, player: P, world: W, input, store } = s, S = store.data;
 const V = () => g.sites.live.get('volley:north')?.root.userData.volley ?? [...g.sites.live.values()].map((l) => l.root?.userData.volley).find(Boolean);
 const free = (x, z, y = W.floor(x, z, 1e4).y) => { const r = W.collision.resolve(x, z, y, y + 1.8, 0.3, 0.5); return !r.hx && !r.hz && !W.surface(x, z).water; };
 const frame = (p) => { const c = Math.cos(p.a), n = Math.sin(p.a); return { at: (x, z) => [p.x + x * c + z * n, p.z - x * n + z * c], to: (X, Z) => [(X - p.x) * c - (Z - p.z) * n, (X - p.x) * n + (Z - p.z) * c] }; };
@@ -105,7 +105,7 @@ const join = async (p, taught = 1) => { S.counts['volley:taught'] = taught; cons
 /** What must be so when nobody plays. */
 const clean = (why, bad) => {
   const v = V(), C = g.stage.camera; if (g.act) bad.push(`${why}: still in the act`); if (v?.on) bad.push(`${why}: still on`);
-  if (abs(C.near - home.near) > 1e-6 || g.stage.zoom) bad.push(`${why}: the lens is that of the game`);
+  if (![0.12, 0.3].includes(C.near) || g.stage.zoom) bad.push(`${why}: the lens is that of the game`);
   if (![P.x, P.y, P.z, P.yaw, P.eyeY].every(Number.isFinite)) bad.push(`${why}: the player is nowhere`);
   if (!g.garage.riding && !free(P.x, P.z, P.y)) bad.push(`${why}: the player stands in something`);
   for (const l of v?.live.values() ?? []) { if (l.score.mesh.visible) bad.push(`${why}: the score stays`); if (l.signs.mesh.visible) bad.push(`${why}: signs stay`); }

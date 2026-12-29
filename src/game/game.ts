@@ -952,6 +952,13 @@ export class Game {
   /** How far the view behind a boat hangs back in a turn, and how much it leans. */
   private sway = 0; private heel = 0; private hoist = 0;
   private view(dt: number, zoom: boolean) {
+    this.stage.clip(); this.aim(dt, zoom);
+    if (this.behind) this.stage.clip(this.rig.open);
+  }
+  /** The view of the last picture is the plain one from behind, not that of a game. */
+  private behind = false;
+  private aim(dt: number, zoom: boolean) {
+    this.behind = false;
     if (this.studio !== null) { this.portrait(); return; }
     const near = this.closer;
     near.k = 0;
@@ -973,10 +980,12 @@ export class Game {
     if (first && this.act?.pose && !this.act.arms && !this.act.own && !this.act.drives) this.own = this.under(dt) === 'own';
     this.avatar.ghost(first ? this.act?.own ?? ((v && !pack || this.own) && rig.away < 0.3 /* on the way from here to there nobody sees themselves from outside */ ? 'own' : 'all') : rig.dist && rig.dist < 0.9 ? 'all' : 'none');
     if (v?.flight) {
+      this.behind = !first;
       if (first) G.pilot.first(dt, rig, stage.camera, v, P); else G.pilot.third(dt, rig, v, P, stage.camera.aspect);
       const m = G.pilot.mark(v, stage.camera); this.hud.dot(!!m, m);
       return;
     }
+    this.behind = !first;
     this.hud.dot(first || (pack && !v!.grounded) || zoom);
     if (this.act?.own === 'own') this.hud.dot(false); // nothing to aim at with one's hands in one's lap
     if (first) {

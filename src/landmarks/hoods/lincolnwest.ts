@@ -4,10 +4,11 @@ import * as A from './lincolnwest-attics';
 import * as C from './lincolnwest-corners';
 import { churches } from './lincolnwest-church';
 import { parks } from './lincolnwest-park';
+import { stores } from './lincolnwest-stores';
 
 /** Lincoln Park south of Fullerton Avenue, west of Halsted Street: what is added by hand to schools, churches, parks and houses, see world/book/lincolnwest.ts for the walls themselves. */
 export function lincolnwest(g: Game) {
-  churches(g); parks(g);
+  churches(g); parks(g); stores(g);
   // No street tree right in front of the turrets.
   for (const [x, z] of [[-370, 205], [-673, 210], [-170, 214], [-150, 214], [-591, 208], [28, 211], [-188, 201], [-168, 201], [-72, 199], [-180, -203], [108, -8], [-133, 214], [80, 197], [117, 152], [-107, 212], [-386, 219], [-588, -382], [-272, 0], [-262, 214], [-184, 213], [-575, 210], [-290, 203], [-317, 206], [-489, 209], [-453, 219], [-85, 211], [-149, 716], [-206, 211], [-157, 706], [-149, 709]]) clear(g, x, z, 6.5, { furniture: false });
   clear(g, -153, 710.5, 5, { plants: true });
