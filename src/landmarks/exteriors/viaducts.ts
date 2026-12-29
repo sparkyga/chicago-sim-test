@@ -5,7 +5,7 @@ import { C, CURB_H } from '../../world/classes';
 import { paving } from './crossings';
 import { group, type Draw, type Kit } from './kit';
 import { ABUTMENTS, HARBOR_PATH, type Side, type Under, UNDER_DRIVE } from './viaducts.data';
-import { DECKS } from './viaducts.girders';
+import { DECKS, LAMPS } from './viaducts.girders';
 import { WALLS } from './viaducts.walls';
 import { P as PROP } from '../../world/build/props';
 
@@ -96,7 +96,7 @@ function carry(k: Kit, u: Under, L: P3[], R: P3[]) {
         for (const s of [-w, w]) D.quad(q(f, a, s, y0), q(f, b, s, y1), q(f, b, s, Y[j + 1] + 0.05), q(f, a, s, Y[j] + 0.05), u.beam, code); }
     }
   }
-  for (const [f, t] of lamps(long)) { const y = under(f, t); if (y !== y) continue; const [s, o] = p(f, t), [x, z] = spot(u, s, o), h = y - (u.span === 'arch' ? deep(t) : 0); D.box(x - k.x, h - 0.09, z - k.z, 0.5, 0.2, 0.5, 0x4b4f4c, M.STEEL); D.box(x - k.x, h - 0.21, z - k.z, 0.36, 0.06, 0.36, 0xffe6b8, M.LAMP); }
+  for (const [f, t] of lamps(long)) { const y = under(f, t); if (y !== y) continue; const [s, o] = p(f, t), [x, z] = spot(u, s, o), h = y - (u.span === 'arch' ? deep(t) : 0); D.box(x - k.x, h - 0.08, z - k.z, 0.5, 0.16, 0.5, 0x4b4f4c, M.STEEL); D.box(x - k.x, h - 0.25, z - k.z, 0.38, 0.18, 0.38, 0xffe6b8, M.LAMP); }
 }
 const lamps = (long: number) => { const n = max(2, Math.round(long / 9)); return Array.from({ length: n }, (_, i) => [0.18, 0.82].map((t) => [(i + 0.5) / n + 0.02, t])).flat(); };
 
@@ -214,7 +214,18 @@ function girders(k: Kit, [X, Z, ux, uz, half]: (typeof DECKS)[number]) {
   });
 }
 
+/** Lamps on the underside, where there is one within a step. */
+function lights(k: Kit, at: XZ[]) {
+  const D = k.at(k.x, k.z, 0, 0).draw, W = k.g.world;
+  for (const [X, Z] of at) for (const [u, v] of [[0, 0], [1.5, 0], [-1.5, 0], [0, 1.5], [0, -1.5], [2.5, 2.5], [-2.5, -2.5], [2.5, -2.5], [-2.5, 2.5]]) {
+    const x = X + u, z = Z + v, g = W.surface(x, z).y; let y = NaN; k.look(x, z); W.chunkAt(x, z)?.decks?.each(x, z, (h, t) => { if (h - t > g + 3 && h - g < 13 && !(h - t > y)) y = h - t; }); if (y !== y) continue;
+    D.box(x - k.x, y - 0.08, z - k.z, 0.5, 0.16, 0.5, 0x55595a, M.STEEL); D.box(x - k.x, y - 0.25, z - k.z, 0.38, 0.18, 0.38, 0xffe6b8, M.LAMP); break;
+  }
+}
+
 export function viaducts(g: Game) {
+  const lit = new Map<string, XZ[]>(); for (let i = 0; i < LAMPS.length; i += 2) { const p: XZ = [LAMPS[i], LAMPS[i + 1]], k = `${Math.floor(p[0] / 64)}_${Math.floor(p[1] / 64)}`; lit.set(k, [...(lit.get(k) ?? []), p]); }
+  for (const [k, L] of lit) group(g, `under-lights${k}`, L[0][0], L[0][1], 'chunk', (kit) => lights(kit, L)); g.world.lamps(lit.size ? [...lit.values()].flat() : [], 0.5);
   DECKS.forEach((d, i) => group(g, `girders${i}`, d[0], d[1], 'chunk', (k) => girders(k, d)));
   // Walls that stand close together share a site.
   const near = new Map<string, typeof WALLS>(); for (const w of [...WALLS, ...ABUTMENTS]) { strip(g, w[0], w[2], w[1]); const [x, z] = w[2][w[2].length >> 1], k = `${Math.floor(x / 64)}_${Math.floor(z / 64)}`; near.set(k, [...(near.get(k) ?? []), w]); }

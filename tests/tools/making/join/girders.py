@@ -30,3 +30,23 @@ with open("src/landmarks/exteriors/viaducts.girders.ts", "w") as f:
         f.write("  " + " ".join(f"[{', '.join(f'{v:g}' for v in r[:5])}]," for r in rows[i: i + 4]) + "\n")
     f.write("];\n")
 print(len(rows), "decks"); [print(r) for r in rows]
+
+# Lamps below the railroad and the Kennedy: two over each street, near its curbs, a third of the way in from either side.
+U = [(g, t) for g, t in L if t["highway"] in ("primary", "secondary", "tertiary", "residential", "unclassified") and t.get("bridge") in no and t.get("tunnel") in no]
+W = [(g, t) for _w, g, _r, t, *_ in osm["lines"] if play.intersects(g) and t.get("bridge") not in no and (t.get("railway") == "rail" or t.get("highway") == "motorway")]
+S, P = shapely.STRtree([g for g, _ in U]), []
+for g, t in W:
+    for i in S.query(g, predicate="intersects"):
+        h, tt = U[i]; q = shapely.intersection(g, h)
+        for p in getattr(q, "geoms", [q]):
+            if p.geom_type != "Point" or not play.contains(p):
+                continue
+            s = h.project(p); a, b = h.interpolate(max(0, s - 3)), h.interpolate(min(h.length, s + 3)); l = math.hypot(b.x - a.x, b.y - a.y) or 1; ux, uy = (b.x - a.x) / l, (b.y - a.y) / l; wide = 4.6 if tt["highway"] in ("primary", "secondary") else 3.2
+            for e in (1, -1):
+                x, y = p.x - uy * e * wide, p.y + ux * e * wide
+                if all(math.hypot(x - m, y - n) > 6.5 for m, n in P):
+                    P.append((x, y))
+P.sort()
+with open("src/landmarks/exteriors/viaducts.girders.ts", "a") as f:
+    f.write("/** Lamps below the railroad and the Kennedy, over the curb lanes: x, z in turn. */\nexport const LAMPS = [" + ", ".join(f"{x:.1f},{-y:.1f}" for x, y in P) + "];\n")
+print(len(P), "lamps")
