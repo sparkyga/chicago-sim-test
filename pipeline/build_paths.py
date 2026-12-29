@@ -119,6 +119,10 @@ def things(ij):
         return []
     cls, q, out = a["cls"].reshape(512, 512), S / 65535, []
     x, z = a["px"] * q, a["py"] * q
+    walls = shapely.STRtree([])
+    if "rv0" in a and len(a["vxy"]):
+        v = a["vxy"].reshape(-1, 2) * 0.01 + S / 2
+        walls = shapely.STRtree([shapely.Polygon(v[i:j]).buffer(0) for i, j in zip(a["rv0"][:-1], a["rv0"][1:]) if j - i > 2])
     ring = [(np.cos(t), np.sin(t)) for t in np.arange(0, 2 * np.pi, np.pi / 8)]
 
     def at(u, v):
@@ -136,7 +140,7 @@ def things(ij):
             good = []
             for u, v in ring:
                 X, Z = x[k] + u * d, z[k] + v * d
-                if all(at(X + r * c, Z + r * s) in SOFT for c, s in [(0, 0), *ring[::2]]) and np.sort(np.hypot(x - X, z - Z))[0 if d > 1 else 1] > 1:
+                if all(at(X + r * c, Z + r * s) in SOFT for c, s in [(0, 0), *ring[::2]]) and np.sort(np.hypot(x - X, z - Z))[0 if d > 1 else 1] > 1 and not len(walls.query(shapely.Point(X, Z), predicate="dwithin", distance=r + 0.3)):
                     good.append((X, Z))
             if good:
                 X, Z = good[0]
