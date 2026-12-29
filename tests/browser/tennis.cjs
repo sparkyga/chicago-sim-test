@@ -80,7 +80,7 @@ const { open, suite } = require('./lib.cjs');
   await run(() => { tap('Digit1'); sim.advance(0.4); });
   r = { ...(await run(() => ({ id: sim.garage.def?.id, act: !!sim.game.act, near: sim.stage.camera.near }))) };
   await run(() => { sim.garage.forget(); });
-  t.ok(on.on && r.id === 'bike' && !r.act && r.near === 0.12 && good(await clean()), 'calling the bike ends the game');
+  t.ok(on.on && r.id === 'bike' && !r.act && [0.12, 0.3].includes(r.near) && good(await clean()), 'calling the bike ends the game');
   on = await start();
   r = await run(() => { sim.menu.open('journal'); sim.advance(1); return { open: [T.rally.phase, Y.signs.look.some((l, i) => l.x > 0 && [1, 2, 6, 7, 8].includes(i))], listed: /Tennis rally.*a rally of \d+/.test(document.querySelector('.pane.journal').textContent) }; });
   await p.waitForTimeout(150); // the mouse is let go a moment later

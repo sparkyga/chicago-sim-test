@@ -211,6 +211,7 @@ export function dress(a: Pack['a'], h: Pack['a'] | null, chunk: number, at?: [nu
   }
   a.brow = row; a.btone = tone; a.btrade = trade; a.bnum = num; a.bhome = home; a.broof = roof; if (h?.tint) a.tint = h.tint;
   if (at) { read(a, at[0], at[1], pages); bare(a, at[0], at[1]); }
+  for (let b = 0; b < n; b++) if (a.bstyle[b] === STYLE.STORE && !(a.bflag[b] & 21) && !pageOf(a, b) && !(a.byear?.[b] > 145) && !(a.bfl?.[b] > 4)) a.bstyle[b] = STYLE.BRICK; // an old store that has no shop any more is a house: the map says what it was
   flatten(a);
 }
 

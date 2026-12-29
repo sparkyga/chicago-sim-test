@@ -16,6 +16,7 @@ import { boreAt, boxOf, lid, roofAt, type Bore } from './bores';
 import { treadAt, Walks } from './walk';
 import { Green } from './green';
 import { BANKS, PEN, ROOFS, WANT, type Grown } from './build/grow';
+import { dips } from './build/mouths';
 import { HeightGrid, docked, type GroundGeo, type Level } from './build/ground';
 import type { BoxGeo } from './build/buildings';
 import type { FacadeGeo } from './build/facades';
@@ -36,6 +37,8 @@ export interface Chunk {
   cls: Uint8Array | null;
   pl: Int16Array | null;
   H: HeightGrid;
+  /** How far the curb is let down at a place of the chunk, see build/mouths.ts. */
+  dip: ((x: number, z: number) => number) | null;
   /** Docks that lie on the water, and the ends of the paths to them, have a height of their own. */
   level: Level | null;
   decks: DeckGrid | null;
@@ -73,6 +76,8 @@ interface NearResult extends Grown {}
 const RAS = 512; // class raster cells per chunk side
 /** Metres past the line where even the last scenery is about to end. */
 export const FENCE = 100;
+/** What is drawn by rule gives way by a hair of depth to what was built by hand in the same plane, a wall over a wall or paving on the ground: of equal right they would flicker. */
+const behind = <M extends THREE.Material>(m: M, slope: number, units: number) => { m.polygonOffset = true; m.polygonOffsetFactor = slope; m.polygonOffsetUnits = units; return m; };
 /** Metres around the player within which the far tiles are there before one can start. */
 const SOON = 1500;
 const KEEP = 110; // chunks linger this far past the load radius
@@ -106,7 +111,7 @@ export class World {
   readonly play: Float32Array;
   /** How far the playable area reaches: least x, greatest x, least z, greatest z. */
   readonly span: [number, number, number, number];
-  private mat = { ground: groundMaterial(), water: waterMaterial(), facade: facadeMaterial(), big: facadeMaterial(true), prop: propMaterial(true, undefined, true), car: parkedMaterial(), far: farMaterial(), farTree: farTreeMaterial(), farDeck: farDeckMaterial() };
+  private mat = { ground: behind(groundMaterial(), 0.05, 2), water: waterMaterial(), facade: behind(facadeMaterial(), 0.1, 4), big: behind(facadeMaterial(true), 0.1, 4), prop: propMaterial(true, undefined, true), car: parkedMaterial(), far: farMaterial(), farTree: farTreeMaterial(), farDeck: farDeckMaterial() };
   /** Railings throw no shadow: solid sheets would, for the sun. */
   private bars = thinDepth();
   /** Gets the graphics chip ready for something in the background, see main.ts. The programs for walls are the longest ones, so they are asked for
@@ -627,7 +632,7 @@ export class World {
     const c: Chunk = {
       own: { walls: r.facades?.own ?? null, houses: r.props.houses, items: r.props.items }, i, j, x0, z0, group, solids, has: want, props, layers: { far: r.props.far, near: r.props.near, tiny: r.props.tiny, words: r.props.words, all: r.props.idx.length }, walls, trees: r.trees.m, homes: r.trees.home ?? null, raw: r.keep, buildings: r.keep.bstyle?.length ?? 0,
       cls: (r.keep.cls as Uint8Array) ?? null, pl: (r.keep.pl as Int16Array) ?? null,
-      doors: r.doors, H: new HeightGrid(r.keep.hgt as Int16Array), level: float.length ? docked(float) : null, decks: r.decks && new DeckGrid(r.decks, x0, z0), bores: this.under(x0, z0),
+      doors: r.doors, H: new HeightGrid(r.keep.hgt as Int16Array), level: float.length ? docked(float) : null, dip: r.keep.low ? dips(r.keep.low as Float32Array) : null, decks: r.decks && new DeckGrid(r.decks, x0, z0), bores: this.under(x0, z0),
     };
     this.halos.add(k, headsOf(c, s));
     this.chunks.set(k, c);
@@ -779,7 +784,7 @@ export class World {
     if (bore) return { y: bore.y, cls: bore.b.cls, water: false, loaded: true };
     if (isWater(cls)) return { y: this.waterLevel(x, z, cls), cls, water: true, loaded: !!c };
     const y = (c ? c.H.at(x - c.x0, z - c.z0) : this.roughHeight(x, z)) + RAISE[cls];
-    return { y: c?.level ? c.level(x - c.x0, z - c.z0, cls, y) : y, cls, water: false, loaded: !!c };
+    return { y: c?.level ? c.level(x - c.x0, z - c.z0, cls, y) : c?.dip && RAISE[cls] > 0 ? y - c.dip(x - c.x0, z - c.z0) : y, cls, water: false, loaded: !!c };
   }
 
   /** The ground as one sees it from above: over a way that runs below it (`bore`) not that way, but what lies on top. For whatever keeps to the streets. */
