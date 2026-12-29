@@ -112,7 +112,7 @@ if (require.main === module) (async () => {
   writeFileSync(`${out}/flicker.txt`, places.map(line).join('\n') + '\n'); writeFileSync(`${out}/flicker.json`, JSON.stringify(places.map(({ pic, from, ...q }) => q)));
   const b = await require('playwright').chromium.launch(), q = await b.newPage({ viewport: { width: 1212, height: 5 * 140 } }), worst = places.filter((f) => f.pic).slice(0, Number(o.show));
   for (let n = 0; n * 20 < worst.length; n++) {
-    await q.setContent(`<style>body{margin:0;display:grid;grid-template-columns:repeat(4,303px);font:11px sans-serif;background:#222;color:#fff}div{height:140px;overflow:hidden}img{display:block}</style>${worst.slice(n * 20, n * 20 + 20).map((f, i) => `<div><img src="${f.pic}">${n * 20 + i + 1}: ${f.x},${f.z} ${f.up} m up, ${f.far} m off, ${f.sum} px</div>`).join('')}`);
+    await q.setContent(`<style>body{margin:0;display:grid;grid-template-columns:repeat(4,303px);align-content:start;font:11px sans-serif;background:#222;color:#fff}div{height:140px;overflow:hidden}img{display:block}</style>${worst.slice(n * 20, n * 20 + 20).map((f, i) => `<div><img src="${f.pic}">${n * 20 + i + 1}: ${f.x},${f.z} ${f.up} m up, ${f.far} m off, ${f.sum} px</div>`).join('')}`);
     writeFileSync(`${out}/sheet${n + 1}.jpg`, await q.screenshot({ type: 'jpeg', quality: 86 }));
   }
   await b.close(); const mean = (k) => Math.round(times.reduce((s, t) => s + t[k], 0) / times.length);
