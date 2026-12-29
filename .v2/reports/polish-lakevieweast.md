@@ -23,7 +23,7 @@ Street camera of October 2022: the houses named "after the street camera", 0 to 
 
 ## Checks
 
-Triangles at six views of this part: 1,369 k before, 1,370 k after, draw calls 0 to 3 more. `book` 8/8, `near` 8/8, `fronts` 9/9, `papers` 33/33.
+Triangles at six views of this part: 1,369 k before, 1,370 k after, draw calls 0 to 3 more. `book` 8/8, `near` 8/8, `fronts` 9/9, `papers` 33/33, `houses` 4/4. `free` 12/12, but with `SIM_SEED=912855` a boat at 1592,-101 cannot be boarded again; so it is on the common branch of 06:14 without this one.
 
 ## Weak
 
