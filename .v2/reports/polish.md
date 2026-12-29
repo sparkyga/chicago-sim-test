@@ -93,6 +93,7 @@ On 8c46e096, after the last hand-ins, spread over the machines; `houses`, `apron
 | Part | Result |
 | --- | --- |
 | headless 3 | 30 of 32 green, both reds green alone and on main: `window` 32/40, the friend at Belmont not called as on December 25, the rest follows from it; `traffic` 14/15, two vehicles touch once at -35,-2186 |
+| headless 4 | 32 of 34 green (`houses` separately); `near` 7/8, its list was older than the tunnels, green on the head; `snowman` 35/36, ours: the wall of the new passage below Stockton Drive stands in the straight way between two snowmen at 1242,43, being mended |
 
 ## Open reds, for the eyes
 
