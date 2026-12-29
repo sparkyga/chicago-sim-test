@@ -37,7 +37,7 @@ const buffers = (o: unknown, out: Set<ArrayBuffer>) => {
 
 /** How the houses are dressed. Without the file they still get clothes, by lottery. */
 let looks: Promise<Pack['a'] | null> | null = null;
-const looksOf = (url: string) => (looks ??= loadPack(url).then((p) => p.a, (e) => { console.warn(e); looks = null; return null; }));
+const looksOf = (url: string) => (looks ??= Promise.all([loadPack(url), loadPack(url.replace(/houses(\.bin.*)$/, 'roofs$1')).catch((e) => { console.warn(e); return null; })]).then(([p, r]) => (r && r.a.roof.length === p.a.seed.length ? { ...p.a, roof: r.a.roof, tint: Uint32Array.from((r.m as unknown as { colours: string[] }).colours, (h) => parseInt(h, 16)) } : p.a), (e) => { console.warn(e); looks = null; return null; }));
 
 /** The poles of the alleys of the whole map, read once. */
 let poles: Promise<Pack | null> | null = null;

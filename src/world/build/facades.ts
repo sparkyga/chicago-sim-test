@@ -468,8 +468,12 @@ export function buildFacades(p: Pack): FacadeGeo {
         }
       }
       const cap = (ring: number[], y: number, ny: number, c: number[], f: number, hs: number[] = [], lv = levels) => {
-        const t = earcut(ring, hs), k = v;
-        for (let i = 0; i < ring.length; i += 2) vert(ring[i], y, ring[i + 1], 0, ny, 0, c, ring[i], ring[i + 1], 0, 0, f, lv, s8);
+        const t = earcut(ring, hs), k = v, m = hs.length ? hs[0] * 2 : ring.length; let bl = 0, ax = 0, az = 0, ux = 1, uz = 0, deep = 0;
+        if (f & ROOF) { // measured along the longest wall and in from it, as in onRoof of houseTrim.ts: the seams and the border of the roof go by that
+          for (let i = 0; i < m; i += 2) { const j = (i + 2) % m, l = Math.hypot(ring[j] - ring[i], ring[j + 1] - ring[i + 1]); if (l > bl) { bl = l; ax = ring[i]; az = ring[i + 1]; ux = (ring[j] - ax) / l; uz = (ring[j + 1] - az) / l; } }
+          for (let i = 0; i < m; i += 2) deep = Math.max(deep, (ring[i] - ax) * uz - (ring[i + 1] - az) * ux);
+        }
+        for (let i = 0; i < ring.length; i += 2) { const x = ring[i] - ax, z = ring[i + 1] - az; vert(ring[i], y, ring[i + 1], 0, ny, 0, c, x * ux + z * uz, x * uz - z * ux, bl, deep, f, lv, s8); }
         if (ny > 0) capIndices(ring, t, k, idx);
         else for (let i = 0; i < t.length; i += 3) {
           const [m, n, o2] = [t[i], t[i + 1], t[i + 2]], cr = (ring[n * 2] - ring[m * 2]) * (ring[o2 * 2 + 1] - ring[m * 2 + 1]) - (ring[o2 * 2] - ring[m * 2]) * (ring[n * 2 + 1] - ring[m * 2 + 1]);
