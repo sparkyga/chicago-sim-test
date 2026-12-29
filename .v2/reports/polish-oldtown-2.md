@@ -17,7 +17,7 @@ Files: new `src/world/book/oldtown-houses.ts`, `src/landmarks/hoods/oldtown-driv
 
 ## Weak
 
-- **Hardly any page has a photo of the front.** Two were seen by the street camera (1625 N Halsted, the side of a house on Clybourn), the bank and nothing else on Commons. Brick colour, windows and roof edge are what such a house of its year has. The pages of the houses street by street were written by a script from the records, with designs by time and kind that differ from the neighbours'; the 55 unusual ones by hand.
+- **Hardly any page has a photo of the front.** Two were seen by the street camera (1625 N Halsted, the side of a house on Clybourn), the bank and nothing else on Commons. Brick colour, windows and roof edge are what such a house of its year has. The pages of the houses street by street were written by a script from the records, with designs by time and kind that differ from the neighbours'; the 59 unusual ones by hand.
 - The panes and doors of the bank toward the two streets are a guess, only the west side has a photo.
 - What the garage doors look like is a guess.
 - 1712 N Mohawk: the outline on the map does not fit the photo of 2025; the house is wider and stands farther east.
