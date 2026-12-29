@@ -61,7 +61,7 @@ export function jonquil(k: Kit) {
 }
 
 /** The fence of Trebes Park on Webster and Racine, inside the sidewalks, with ways in at both ends and in the middle. The dugout stands in its line. */
-export function trebesFence(k: Kit) { k.cast = 0; P.ironFence(k, [[-683, -241.6], [-682.6, -200.4], [-680.4, -198.1], [-622, -198.9]], { h: 1.2, gap: 3, gates: [[-641, -198.6], [-681.5, -199.2], [-682.9, -238]] }); P.ironFence(k, [[-683.1, -251.8], [-683.2, -262]], { h: 1.2, gap: 3, gates: [] }); }
+export function trebesFence(k: Kit) { k.cast = 0; P.ironFence(k, [[-683, -241.6], [-682.6, -200.4], [-680.4, -198.1], [-622, -198.9]], { h: 1.2, gap: 3, gates: [[-641, -198.6], [-681.5, -199.2], [-682.9, -238]] }); P.ironFence(k, [[-683.1, -251.8], [-683.2, -262]], { h: 1.2, gap: 3, gates: false }); }
 export function trebesPlay(k: Kit) { P.playground(k.at(-662.5, -276, 0), { size: 2, seed: 3, ground: false }); }
 
 /** Wiggly Field: asphalt and concrete for dogs, old elms in low boxes of timber, tables, water at the height of a dog. */

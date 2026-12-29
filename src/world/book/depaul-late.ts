@@ -74,4 +74,8 @@ export const late: Page[] = [
   { at: [-40.7, 898.8], what: '1639 N Clybourn, 1998: flats over a shop', ...later, base: 0.1, floors: 3, wall: 0x9f8260, win: 'pair', top: 'step', shop: true, roof: 0xdcdad3 },
   { at: [-47.9, 896.0], what: '1641 N Clybourn: flats over a shop', ...store, floors: 3, wall: 0x7d4a3c, metal: 'brown' },
   { at: [-558.7, 738.0], what: '1738 N Kingsbury: an office and store of two floors with a yard on both sides', kind: 'industrial', floors: 2, base: 0.1, flat: true, round: true, wall: 0xa89f90, side: 0xa89f90, trim: 'grey', frame: 'black', win: 'wide', head: 'none', top: 'coping', edge: 'none', marks: [], roof: 0xdcdad3 },
+  { at: [-16.1, -120.4], what: '2138 N Dayton, 2019: one house over two lots, three floors, front of limestone', ...lime, floors: 3, wall: 0xd1c9b6, roof: 0xdcdad3 },
+  { at: [-203.8, -933.4], what: '2547 to 2555 N Lincoln at Lill, 1933: a garage that still mends cars', kind: 'industrial', floors: 1, base: 0.1, flat: true, round: true, wall: 0x8d5a45, side: 0x9a7a60, trim: 'limestone', frame: 'black', win: 'steel', head: 'brick', top: 'step', edge: 'band', marks: [] },
+  { at: [-496.6, 645.0], what: '1135 W Wisconsin, 1972: a station of the power company, brick with few openings', kind: 'industrial', floors: 1, base: 0.1, flat: true, round: true, wall: 0x9d8a72, side: 0x9d8a72, trim: 'grey', frame: 'grey', win: 'small', head: 'none', top: 'coping', edge: 'none', marks: [] },
+  { at: [23.2, 961.3], what: '810 to 824 W North, 1989: a low corner of shops for phones and hair', kind: 'store', base: 0.1, shop: true, flat: true, round: true, wall: 0xb9ab95, side: 0xb9ab95, trim: 'grey', frame: 'black', win: 'wide', head: 'none', top: 'coping', edge: 'none', marks: [], bay: 'none' },
 ];
