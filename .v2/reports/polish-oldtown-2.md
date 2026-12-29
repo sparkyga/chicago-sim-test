@@ -11,7 +11,7 @@ Files: new `src/world/book/oldtown-houses.ts`, `src/landmarks/hoods/oldtown-driv
 - **100 W North Avenue**, the bank at Clark Street (1961, Naess & Murphy), was red brick with shop fronts. It is drawn by hand now: steel frame, white panels, glass, the roof over the drive.
 - From the first report's list: 1540 N LaSalle (1974, concrete, 19 storeys), Than Tower (fibre cement, balconies) and 750 W North (still being built, first tenants in 2027, so no shops in it) corrected after what the web search shows.
 
-## A rule for the whole map, not taken in
+## A rule for the whole map, taken in by the conductor
 
 `.v2/patches/houses-outgrown.patch` for `pipeline/build_houses.py`: if the map's storeys would each have to be over 5 m high to fill the measured walls, the house of the map's year is gone and the county's year (1985 or later) counts. On the whole map that is 554 homes without a page. Twelve by lot were looked at before and after: all became newer houses, none looked wrong. Side effect: neighbours in the same rows draw other colours. It belongs to the owner of the house rules.
 
@@ -25,4 +25,4 @@ Files: new `src/world/book/oldtown-houses.ts`, `src/landmarks/hoods/oldtown-driv
 
 ## Checks
 
-On the merge with the common branch of 07:06 UTC: `tsc` clean, `near` 8/8, `book` 8/8, `fronts` 9/9, `papers` 33/33, `free` 12/12, `data` 17/17. `houses` 4/4 ran on the first version of the pages, not on the last. The full set was not run. Five views in Old Town: 1,244 k triangles on average before and after, draw calls the same. `houses.bin` has to be made again.
+On the merge with the common branch of 07:06 UTC: `tsc` clean, `near` 8/8, `book` 8/8, `fronts` 9/9, `papers` 33/33, `free` 12/12, `data` 17/17. `houses` 2/4, with the same places as the common branch alone (f36bff5b): 15 things made by hand in other parts, and six steps or porches, one of them at (505,974) at the house 1604 N Larrabee of `lincolneast.ts`. The full set was not run. Five views in Old Town: 1,244 k triangles on average before and after, draw calls the same.
