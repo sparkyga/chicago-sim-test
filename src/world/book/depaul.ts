@@ -300,7 +300,7 @@ export const depaul: Page[] = [
   { at: [-459.9, -823.2], what: '1044 W Altgeld, 2014: 8 flats', ...later, floors: 3, wall: 0x854738, win: 'pair', head: 'stone', top: 'stone' },
   { at: [-198.9, -777.8], what: '929 W Altgeld, 2014: 4 flats', ...today, floors: 4, wall: 0xceccc1, win: 'wide', roof: 0xc3c0b8, type: 'grid' },
   { at: [-626.9, -1418.8], what: '1142 W Diversey, 2021: 3 flats', ...today, floors: 4, wall: 0x764337, win: 'french', roof: 0xdcdad3, type: 'piers' },
-  { at: [-517.2, -1367.4], what: '1111 W Diversey: a hall of 1956 with its parking lot', ...hall, wall: 0xd4d2c7, roof: 0xdcdad3 },
+  { at: [-517.2, -1367.4], what: '1111 W Diversey: a hall of 1956 with its parking lot', ...hall, wall: 0xd4d2c7, roof: 0xdcdad3, round: true },
   { at: [-372.7, -1423.4], what: '1012 W Diversey, 1999: 4 flats, one over the other', ...later, floors: 5, wall: 0x9d8464, win: 'wide', head: 'stone', top: 'stone', roof: 0xdcdad3 },
   { at: [-189.0, -1381.4], what: '921 W Diversey, 2007: 4 flats', ...later, floors: 4, wall: 0x67493a, win: 'pair', head: 'stone', top: 'stone', roof: 0xdcdad3 },
   { at: [-151.3, -1378.7], what: '909 W Diversey: 12 flats of 1921', ...walkup, floors: 2, wall: 0x915344, win: 'triple', top: 'curve', set: 2, frame: 'cream', bay: 'square', roof: 0xa39885 },

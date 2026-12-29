@@ -1,4 +1,4 @@
-# DePaul and Lincoln Park west, polish round (state at the pause, 05:40 UTC)
+# DePaul and Lincoln Park west, polish round (hand-in of 06:30 UTC)
 
 Branch `claude/v2-polish-depaul`. 1,151 street views were looked at by four helpers, 260 plain buildings one by one.
 
@@ -9,10 +9,13 @@ Branch `claude/v2-polish-depaul`. 1,151 street views were looked at by four help
 - **Drawn whole**, `lincolnwest-stores.ts`: 939 W North (shops, garage, offices), 1000 W North (North and Sheffield Commons), 908 and 900 W North, 1623 and 1714 N Sheffield, 1720 N Marcey; signs on 1930 N Clybourn. `depaul-stores.ts`: 2455 N Sheffield, the power station at 1141 W Diversey. Outline, height and roof are the survey's and were held against the aerial photo of 2025, the walls are from memory or guessed.
 - The end walls of the McCormick row houses had no windows; they have now.
 
+- **After the pause**: `roof` read from the aerial photo of 2025 for some 1,200 pages (`roofs.py`; three in four roofs are white or pale), a `type` for all pages of `today` and `fifties`, 24 more houses whose year the map lacks or has wrong by more than 30 years. 1828 N Maud, 1925 N Maud and the row on N Poe had torn walls (roof slopes the survey guessed); they are whole now. Picture: `polish-depaul.jpg`, twelve places before and after.
+
 ## Checks
 
-`book` 8/8, `fronts` 9/9, `papers` 33/33, `free` 12/12. **`visit` and `houses` have not finished** (one run was cut off by its time limit, one stopped for the pause): run them before the merge.
-Cost in five views, new against the common branch: triangles the same (1,283 k against 1,284 k), draw calls 0 to 8 more, the most on North Avenue at Sheffield (156 against 148).
+tsc clean, `book` 8/8, `fronts` 9/9, `visit` 12/12, `papers` 33/33, `free` 12/12. **`houses` 3/4**: `hung.ts` does not know three new sites yet, [-568.2, 469.2] `lw:lockup`, [-321.9, 991.2] `lw:north1000`, [-232.7, 987.3] `lw:container`; it is made once for everybody at the end (`HUNG=1`), so it was left alone. The last four pages (Maud, Poe, 1111 W Diversey) were changed after `fronts`, `visit`, `papers`, `free` and `houses` ran; `book` ran after them.
+Cost in five views before the pause, new against the common branch: triangles the same (1,283 k against 1,284 k), draw calls 0 to 8 more, the most on North Avenue at Sheffield (156 against 148). Not measured again since.
+All 260 fronts were looked at again by a helper after the change; what it called floating (balconies at 2757 N Lincoln, a canopy at 2440 N Racine) belongs to houses beside the camera, checked in a second picture.
 
 ## Open: seen by the helpers, not checked or not mended
 
@@ -37,15 +40,14 @@ Looked at and right as they are: Centennial Hall is papered over because it is b
 
 ## Next, in this order
 
-1. Merge, `boards.py`, `visit`, `houses`, look at the main streets again (the pages after the first 60 buildings were not looked at in the game).
-2. The open table above.
-3. Shops that have a licence and no name: 2706, 2708, 2618 and 2638 N Halsted (pages of `lincolnnorth`), 1982 N Clybourn (`gooseisland`), 2554 and 2652 N Halsted, 1118 W Fullerton, 1128 W Armitage; second names at 849 and 908 W Armitage, 955 W Webster, 2642 N Lincoln.
-4. 1111 and 801 W Diversey, 1845 N Clybourn, 1764 N Kingsbury and 865 W North: pages only, large and plain.
-5. The walk along the sidewalks (`WALKS=1`) has not been done.
+1. The open table above (none of it was mended after the pause), then the sidewalks (`WALKS=1`), not done yet.
+2. Licence but no name: 2554 and 2652 N Halsted, 1118 W Fullerton, 1128 W Armitage; second names at 849 and 908 W Armitage and 2642 N Lincoln.
+3. Large and plain, pages only: 1111 and 801 W Diversey, 1845 N Clybourn, 1764 N Kingsbury, 865 W North.
+4. About 150 smaller houses are left on the list of `plain.py`. The rules read year, walls and flats of these from the same records, a page would say nothing new.
 
 The street camera has pictures here only on Halsted and on Webster and Lincoln beside it; everything else rests on records and the aerial photos.
 
 ## Lines for LOG.md
 
-- Lincoln Park west and DePaul: the 231 pages that name a year and a number of flats rest on open records, their colours and windows are guessed. The stores on North Avenue between Kingsbury and Clybourn are drawn from their outlines, the aerial photo and the list of licences.
+- Lincoln Park west and DePaul: the 255 pages that name a year and a number of flats rest on open records, their colours and windows are guessed. The stores on North Avenue between Kingsbury and Clybourn are drawn from their outlines, the aerial photo and the list of licences.
 - 1840 N Marcey still stands: two towers were approved in July 2025, no permit to begin was found.
