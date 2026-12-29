@@ -101,16 +101,16 @@ function block(k: Kit) {
   const rr = mine(p, [[-448, -3004], [-448, -2992], [-420, -2992.5], [-420, -3004.5]]); walls(p.frame().draw, rr, H[3] - 0.3, H[3] + 2.8, 0x55595b, M.LOUVER); flat(p.draw, rr, H[3] + 2.8, 0x8f8c86, CUT);
 }
 
-/** Sports Corner, by the L stop: tan stone, a floor of open windows, blue awnings and a tall sign on the corner. */
+/** Sports Corner, by the L stop: pale yellow brick with thin bands, a floor of open windows, blue awnings and a tall sign on the corner. */
 function sportsCorner(k: Kit) {
-  const wall = 0xdcc896, trim = 0xefe6cf, blue = 0x1c2f63, h = 12.4, FLOORS = [4.9, 8.8], H = house(k, { ring: [[-347.52, -3052.52], [-347.02, -3036.62], [-332.17, -3036.78], [-329.37, -3039.33], [-330.32, -3059.51], [-332.76, -3059.54], [-332.73, -3055.68], [-340.41, -3055.6], [-340.51, -3058.01], [-345.8, -3057.8], [-345.88, -3054.01]], y: 6.25, h, wall, side: 0xb39f82, code: M.STONE, to: [[-1, 0], [0, 1]], parapet: 1, coping: trim }, (S, l, i, p) => {
+  const wall = 0xd3bd8c, trim = 0xefe6cf, blue = 0x1c2f63, h = 12.4, FLOORS = [4.9, 8.8], H = house(k, { ring: [[-347.52, -3052.52], [-347.02, -3036.62], [-332.17, -3036.78], [-329.37, -3039.33], [-330.32, -3059.51], [-332.76, -3059.54], [-332.73, -3055.68], [-340.41, -3055.6], [-340.51, -3058.01], [-345.8, -3057.8], [-345.88, -3054.01]], y: 6.25, h, wall, side: 0xb39f82, code: M.BRICK, to: [[-1, 0], [0, 1]], parapet: 1, coping: trim }, (S, l, i, p) => {
     const bands = () => { for (const yy of [4.55, 7.55, 8.5, 11.4]) S.box(0.04, yy, 0, 0.12, 0.13, l + 0.06, trim, CUT, 'k'); S.box(0.12, 4, 0, 0.36, 0.34, l + 0.2, trim, CUT, 'k'); S.box(0.1, 8.05, 0, 0.26, 0.3, l + 0.2, trim, CUT, 'k'); S.box(0.22, h - 0.15, 0, 0.6, 0.4, l + 0.5, trim, CUT, 'k'); S.box(0.34, h + 0.1, 0, 0.84, 0.14, l + 0.74, trim, CUT, 'k'); };
-    if (l < 5) { face(S, l, -1, h, wall, M.STONE); if (i === 2) bands(); return; }
+    if (l < 5) { face(S, l, -1, h, wall, M.BRICK); if (i === 2) bands(); return; }
     const n = Math.round(l / 5), w = l / n, holes: Hole[] = FLOORS.flatMap((y) => Array.from({ length: n }, (_, j) => { const z = -l / 2 + w * (j + 0.5); const r = j === (n >> 1) ? 1.65 : 0.85; return { z: [z - r, z + r] as [number, number], y: [y, y + 2.35] as [number, number], d: 2.4, inner: 0x6b5b48, back: doors(S, z, r * 2 - 0.3, y, 2.15, r > 1 ? 4 : 2) }; })); // more wall than window: a wide opening between two narrow ones
-    pierced(S, l, 3.9, h, wall, M.STONE, holes); for (const q of holes) iron(S, 0, q.z[0], q.z[1], q.y[0], 1);
+    pierced(S, l, 3.9, h, wall, M.BRICK, holes); for (const q of holes) iron(S, 0, q.z[0], q.z[1], q.y[0], 1);
     // Grooves in the brick between the openings.
-    for (const y of FLOORS) { const E = [-l / 2, ...holes.filter((q) => q.y[0] === y).flatMap((q) => q.z), l / 2]; for (let j = 0; j < E.length; j += 2) for (const e of [0.35, 1.2, 2.05]) S.quad([0.02, y + e, E[j + 1]], [0.02, y + e, E[j]], [0.02, y + e + 0.09, E[j]], [0.02, y + e + 0.09, E[j + 1]], 0x9c8558); }
-    face(S, l, -1, 3.9, 0x26282c, 0); curtain(S, 0.04, 0.5, 3.1, -l / 2 + 0.6, l / 2 - 0.6, n * 3, 1, { frost: 0x2a3134, glass: 0x1c2124, bar: 0x15171a, lit: 0.95, seed: i }); inside(p, 'cafe', 0.052, 0.5 + 0.03, 3.1 - 0.03, -l / 2 + 0.6, l / 2 - 0.6, 2); for (let j = 0; j <= n; j++) S.box(0.1, 1.9, -l / 2 + Math.min(l - 0.4, Math.max(0.4, w * j)), 0.32, 4.4, 0.8, wall, M.STONE, 'k');
+    for (const y of FLOORS) { const E = [-l / 2, ...holes.filter((q) => q.y[0] === y).flatMap((q) => q.z), l / 2]; for (let j = 0; j < E.length; j += 2) for (const e of [0.35, 0.62, 1.2, 1.47, 2.05, 2.32]) S.quad([0.02, y + e, E[j + 1]], [0.02, y + e, E[j]], [0.02, y + e + 0.07, E[j]], [0.02, y + e + 0.07, E[j + 1]], 0x9c8558); }
+    face(S, l, -1, 3.9, 0x26282c, 0); curtain(S, 0.04, 0.5, 3.1, -l / 2 + 0.6, l / 2 - 0.6, n * 3, 1, { frost: 0x2a3134, glass: 0x1c2124, bar: 0x15171a, lit: 0.95, seed: i }); inside(p, 'cafe', 0.052, 0.5 + 0.03, 3.1 - 0.03, -l / 2 + 0.6, l / 2 - 0.6, 2); for (let j = 0; j <= n; j++) S.box(0.1, 1.9, -l / 2 + Math.min(l - 0.4, Math.max(0.4, w * j)), 0.32, 4.4, 0.8, wall, M.BRICK, 'k');
     for (let j = 0; j < n; j++) { const z = -l / 2 + w * (j + 0.5); canopy(p, 0.1, z, w - 0.9, 2.75, 1, 1.25, blue, 0.3, 0x142350); words(p, ['SPORTS CORNER', 'COLD BEER', 'ALL GAMES SHOWN'][j % 3], 1.37, 2.6, z, w - 1.6, 0.22, '#ffffff', '#142350', { weight: 700 }); neon(p, 0.1, 1.9, z + 0.9, j + i); }
     bands();
   });

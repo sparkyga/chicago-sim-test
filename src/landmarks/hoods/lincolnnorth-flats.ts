@@ -125,6 +125,9 @@ export function flats(g: Game) {
   put(g, 'ln:flats-elks', 785, -1416, [{ q: [771, -1416.5, 799.4, -1417.1], y: 0.4, u: 2.9, n: 3, piers: 6, pier: 0x8d7a5c, top: 0x6b5f4d, door: 4.6, tint: 0x4a3f33 }]);
   put(g, 'ln:flats-lehmann', 632, -1178, [{ q: [639.3, -1168.5, 629.5, -1191], y: 0.5, u: 2.8, n: 4, balc: [-7, 0, 7], w: 3, d: 1.3, rail: 'bars', slab: 0x8f8378, from: 1 }, { q: [647, -1171.8, 639.3, -1168.5], y: 0.5, u: 2.8, n: 4, door: 0, tint: 0x5a4334 }]);
   put(g, 'ln:flats-roslyn', 788, -864, [{ q: [799.4, -868.8, 776.5, -858.5], y: 1.4, u: 3.4, n: 3, balc: [-6.6, 6.6], w: 4.6, d: 1.8, rail: 'sheet', slab: 0xc3b9a5, top: 0xc3b9a5, door: 0, over: 'stone', tint: 0xcbc1ad }]);
+  // Doors only: the long loft building on Southport Avenue. And piers for the row of shops on Clybourn Avenue across from the storage house.
+  put(g, 'ln:flats-southport', -1098, -665, [48, 0, -48].map((door): Front => ({ q: [-1096.07, -590.49, -1099.45, -740.17], y: 0, u: 0, n: 0, door, over: 'cloth', tint: 0x3a3f42 })));
+  put(g, 'ln:shops-clybourn', -2246, -1247, [{ q: [-2275.41, -1280.47, -2217.87, -1213.17], y: 0, u: 6, n: 1, piers: 11, pier: 0x8d6353, top: 0xcbc1ad }]);
   group(g, 'ln:clark2401', 768, -691, 260, clark2401); group(g, 'ln:sunrise', 440, -1290, 260, sunrise);
 }
 
@@ -136,6 +139,7 @@ export function flatsEast(g: Game) {
   put(g, 'bw:flats-surf', 982, -1612, [{ q: [985.1, -1636.6, 985.6, -1606], y: 0.4, u: 2.65, n: 4, houses: 5, cols: [0x97705f, 0x8b6556] }]); // 332 W Surf
   put(g, 'bw:flats-drive', 426, -3400, [{ q: [421.9, -3411.1, 433, -3385.8], y: 0.4, u: 3.6, n: 2, houses: 4, cols: [0x8b7566, 0xa89c8c] }]); // 3700 N Lake Shore Drive
   put(g, 'bw:flats-brompton', 440, -2980, [{ q: [430.3, -2992.3, 446.5, -2999.8], y: 0.5, u: 2.6, n: 4, balc: [-5, 5], w: 3, d: 1.3, rail: 'bars', slab: 0x8f8378, from: 1, door: 0, tint: 0x5a4334 }, { q: [449.1, -2956.3, 438.9, -2979.1], y: 0.5, u: 2.6, n: 4, balc: [-7.5, 0, 7.5], w: 3, d: 1.3, rail: 'bars', slab: 0x8f8378, from: 1 }]); // 3511 N Pine Grove
+  put(g, 'bw:doors-sheridan', 880, -2155, [...[20, -16].map((door): Front => ({ q: [881.02, -2139.49, 879.8, -2215.55], y: 0, u: 0, n: 0, door, tint: 0x3a3f42 })), { q: [881.12, -2094.99, 880.63, -2128.67], y: 0, u: 0, n: 0, door: 0, tint: 0x3a3f42 }]);
   group(g, 'bw:garage-clark', 330, -1535, 260, (k: Kit) => { deck(k, [332.3, -1553.6, 350.8, -1525], 29, 5, { at: 0, stair: -1 }); deck(k, [279.7, -1502.2, 278.7, -1552.3], 29, 8, { at: -9.4 }); });
   group(g, 'bw:garage-hospital', 1062, -1670, 260, (k: Kit) => { deck(k, [1032.5, -1718.6, 1068.3, -1719.5], 15, 6, { at: 3, fin: 0xb7a89d }); deck(k, [1069, -1690.5, 1070.4, -1637], 15, 9, { fin: 0xb7a89d }); });
 }
