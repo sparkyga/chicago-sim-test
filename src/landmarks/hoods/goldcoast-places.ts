@@ -91,7 +91,7 @@ export function slit(k: Kit) {
   const v = [[0, 1.45], [0, -1.45], [-1.24, -1.45], [-1.24, 1.45]].map(([a, b]) => p.world(a, 9.25, b)); p.floors.quad(v[0], v[1], v[2], v[3], 0.2, 6);
 }
 /** Light wells and slits between houses that nobody came out of: closed at the height of the roof beside them, a pane of skylight in the larger ones. x0, x1, z0, z1, from, to. */
-const WELLS = [[1792.4, 1800.8, 1650.5, 1655.9, 5.6, 20.4], [1800.7, 1807.7, 1650.3, 1651, 5.6, 16.12], [1933.9, 1938.8, 2106.4, 2110.6, 8.6, 26.3], [1974.8, 1978.7, 2073.3, 2080.7, 4.6, 16.5], [2047.5, 2050.1, 2007.8, 2010.7, 11.6, 17.7], [1998.9, 1999.9, 2074.6, 2081.4, 4.6, 17.8]];
+const WELLS = [[1792.4, 1800.8, 1650.5, 1655.9, 5.6, 20.4], [1800.7, 1807.7, 1650.3, 1651, 5.6, 16.12], [1800.6, 1801.2, 1650.9, 1655.9, 5.6, 16.12], [1933.9, 1938.8, 2106.4, 2110.6, 8.6, 26.3], [1974.8, 1978.7, 2073.3, 2080.7, 4.6, 16.5], [2047.5, 2050.1, 2007.8, 2010.7, 11.6, 17.7], [1998.9, 1999.9, 2074.6, 2081.4, 4.6, 17.8]];
 export const wells = WELLS.map(([x0, x1, z0, z1, y0, y1]) => (k: Kit) => {
   const p = k.at((x0 + x1) / 2, (z0 + z1) / 2, 0, 0), a = (x1 - x0) / 2, b = (z1 - z0) / 2, r: [number, number][] = [[a, b], [a, -b], [-a, -b], [-a, b]]; p.draw.quad([a, y1, b], [a, y1, -b], [-a, y1, -b], [-a, y1, b], 0x8f8c85, M.CONCRETE, true); p.block(r, y0, y1);
   const v = r.map(([x, z]) => p.world(x, y1, z)); p.floors.quad(v[0], v[1], v[2], v[3], 0.2, 6); if (a > 2) p.draw.box(0, y1 + 0.2, 0, a, 0.4, b, 0x55636a, M.GLASS, 'b');
