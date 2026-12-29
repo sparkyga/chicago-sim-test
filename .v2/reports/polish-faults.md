@@ -61,6 +61,7 @@ Sent in by the neighborhoods, places as x,z. Many were seen before the new rules
 - Only seen small: trunk on the walk 215,692 and 704,1818; pole in an alley mouth 1187,372; grass before the garage doors 584,1798; trunk at the wall 1772,1596 (State Parkway); a pit without a tree 950,773
 
 ## Nobody yet
+- `free`, seed 222: a hover that has been driven into something at 610.3,8.7,-2498.8 (Broadway) cannot be moved
 - Names of made-up shops repeat within sight: -2020,1845; -1850,1890; one name over every bay: -1645,1820; -2055,1248
 - Name of a factory two or three times on one front, perhaps gone: -2968,840; -1845,1652; -1658,835; -2289,680; -1975,930; -2700,790; -2720,798
 
