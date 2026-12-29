@@ -17,6 +17,7 @@ import { orleans } from './oldtown-orleans';
 import { sedgwick } from './oldtown-sedgwick';
 import { eugenie } from './oldtown-eugenie';
 import { willow as willowStreet } from './oldtown-willow';
+import { drives } from './oldtown-drives';
 import { upperSedgwick } from './oldtown-upper';
 import { lincolnAvenue } from './oldtown-lincoln';
 import { settled } from './oldtown-fronts';
@@ -79,5 +80,5 @@ export function oldtown(g: Game) {
   lincolnAvenue(g);
   northAvenue();
   lincolnParkWest(g);
-  oldtownShops(g); settled(g); // the last word: what comes after it is not built
+  oldtownShops(g); drives(g); settled(g); // the last word: what comes after it is not built
 }
