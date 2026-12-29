@@ -8,7 +8,7 @@ Every street of the part was photographed from the opposite sidewalk, both sides
 | Pages for them, so that the distant view has their height and color | 177, 20 older ones replaced | `book/lakeviewwest.ts` |
 | Walls and corners made anew by hand | Whole Foods on three sides, the fire escape at 3160 N Lincoln, a roof over the tables at Grace Street, a drum at the bank on Diversey, a set-back floor and a copper roof at 1645 W School | `lakeviewwest-stages.ts`, `lakeviewwest-blocks.ts` |
 | Corner houses that had an almost blank wall on the street | 4 | `southport-homes.ts` (`corner`), `southport-lots.ts` |
-| Smaller corrections | the band of the storage house on Irving Park Road between its windows, two pages on Hoyne and Clybourn | `western-irving.ts`, `book/lakeviewwest.ts` |
+| Smaller corrections | the band of the storage house on Irving Park Road between its windows, a page for 3111 N Hoyne | `western-irving.ts`, `book/lakeviewwest.ts` |
 
 ## The kit
 
@@ -33,7 +33,7 @@ No street camera has been in this part: the two rides in the tool end east of So
 
 ## Checks
 
-SUITES
+`book` 8/8, `houses` 4/4, `fronts` 9/9, `papers` 33/33 on the branch with the common branch of 06:04 merged in.
 
 Cost, seven views on Ashland, Lincoln, Belmont and Bosworth, counted with 136 of the blocks: 1,192 k triangles on average, 1,203 k before. The count without a browser shows 20 to 50 calls more, because it does not put the solid parts of the groups into one call as the game does. It was not measured in a browser.
 
@@ -53,6 +53,7 @@ The sweep for places without a way out was not run. New solid things on the grou
 - Town houses at 2721 to 2733 N Bosworth, 3015 to 3031 and 2816 to 2824 N Greenview, single houses on Wolfram Street, 1645 W Addison.
 - 2901 N Clybourn: its long wall on Hoyne Avenue has no door and very small windows. The page belongs to northcenter.
 - The gated streets round 2900 N Wolcott: houses stand on the asphalt, single boards of fence stand on lawns at (-1834,-1554), a loose panel lies over a roof at (-1974,-1597).
+- A narrow box with a garage door, about ten metres high, stands on the sidewalk at Clybourn Avenue near (-2283,-1290). It was there before; what it is was not found out.
 - Rules, for their owners: porches over the sidewalk at (-1771,-2470) and (-2023,-1482); a piece of picket fence alone between two houses at (-1527,-1924); a railway wall that floats over the road at (-1993,-3580).
 
 ## Lines for LOG.md
