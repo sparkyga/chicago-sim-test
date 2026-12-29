@@ -52,3 +52,4 @@ Sent in by the neighborhoods, places as x,z. Many were seen before the new rules
 
 ## In reports of their own
 - Southport and Wrigleyville, by owner: `polish-southport.md`. West Town: `polish-westtown.md` (seen before the new rules). Wicker Park: `polish-wickerpark.md`. The trail: `polish-bucktown.md`.
+- Sidewalks of the whole map and the southwest quarter, what is still narrow: `polish-eyes-sw.md`.
