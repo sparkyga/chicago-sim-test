@@ -3,7 +3,7 @@
 
   .venv/bin/python .v2/bin/plain.py oldtown goldcoast [N]        N lines a part, 60 without a number.   ALL=1: only the counts of every part
   x,z  front of the outline m2  height m  year  storeys  address, name or use"""
-import collections, glob, math, os, re, sys
+import collections, glob, json, math, os, re, subprocess, sys
 sys.path.insert(0, 'pipeline')
 import shapely
 import look
@@ -14,7 +14,11 @@ osm, B = look.load(); play = shapely.Polygon(PLAY)
 pts = [(float(m[1]), float(m[2]), os.path.basename(f)[:-3]) for f in glob.glob('.v2/hoods/*.md') if 'towers' not in f and 'parks' not in f for m in re.finditer(r'\[(-?[\d.]+), (-?[\d.]+)\]', open(f).read())]
 part = lambda x, z: min(pts, key=lambda a: (a[0] - x) ** 2 + (a[1] - z) ** 2)[2]
 num = r'(-?\d+(?:\.\d+)?)'
-book = [(float(a), float(b)) for f in glob.glob('src/world/book/*.ts') for a, b in re.findall(r'\bat: \[' + num + ', ' + num + r'\]', open(f).read())]
+# The book as it comes out of the code: most pages are not written as `at: [x, z]` but in lists and loops, so the text alone misses two of three.
+f = os.path.join(os.environ.get('OUT', '/tmp'), 'pages.json'); old = os.path.getmtime(f) if os.path.exists(f) else 0
+if any(os.path.getmtime(g) > old for g in glob.glob('src/world/book/*.ts') + ['src/world/hung.ts']): subprocess.run(['node', '.v2/bin/pages.mjs', f], check=True, stdout=subprocess.DEVNULL)
+J = json.load(open(f))
+book = [(p[0], p[1]) for p in J['pages']] + [tuple(p) for p in J['hung']]
 hand = [(float(a), float(b)) for f in glob.glob('src/landmarks/**/*.ts', recursive=True) for a, b in re.findall(r"group\(\w+, [^,]+, " + num + ', ' + num, open(f).read())]
 P = [b for b in B if play.contains(b['poly'].centroid) and b['poly'].area >= 55]; T = shapely.STRtree([b['poly'] for b in P]); done = set()
 for L, r in ((book, 0.3), (hand, 5)):
