@@ -20,7 +20,6 @@ const NORTH: Row[] = [ // from North Avenue to Eugenie Street
   { at: [1252.34, 827.94, 1251.77, 800.71], shops: [{ n: 'PAUSE', w: 8, c: 0x3c4a44, k: green }, { n: 'THE FITZ', w: 9, c: INK }, { n: 'TRUEFITT & HILL', w: 10, c: 0x2c3444, k: shut, f: SERIF }] },
   { at: [1253.37, 892.64, 1252.91, 884.83], top: 4.15, shops: [{ n: 'CORNER STORE', c: 0x2e4a58, k: goods }] },
   { at: [1179.36, 967.04, 1224.99, 966.5], shops: [{ w: 11, c: COAL, k: shut }, { n: 'BIG CITY OPTICAL', w: 11, c: 0x3a4650, k: goods }, { w: 11, c: COAL, k: art }, { n: 'CHIPOTLE', w: 12, c: 0x4a2f24, k: cafe }] },
-  { at: [1453.04, 971.34, 1495.72, 970.45], shops: [{ w: 12, c: 0x8a7660, k: shut }, { w: 12, c: 0x8a7660, k: shut, d: 'n' }, { n: 'WINTRUST BANK', w: 18, c: 0x8a7660, k: shut, d: 'r', sz: 0.5 }] },
 ];
 const AVENUE: Row[] = [ // the south side of North Avenue
   { at: [1444.5, 991.53, 1416.25, 991.62], top: 4.15, shops: [{ w: 9, c: 0x5b5247, k: shut }, { n: 'PEKING CHINESE FOOD', w: 10, c: 0x6a2f2a, fg: '#f0d9a0', k: cafe }, { w: 9, c: 0x5b5247, k: rent }] },

@@ -13,7 +13,7 @@ import { kostkaFar } from './exteriors/kostkafar';
 import { orthodoxFar } from './exteriors/orthodoxfar';
 import { robeyFar } from './exteriors/robeyfar';
 import { trinityFar } from './exteriors/trinityfar';
-import { endWalls, UNDER } from './exteriors/trail';
+import { UNDER } from './exteriors/trail';
 import { crossings, riverMarks } from './exteriors/river';
 import { C } from '../world/classes';
 import { repave } from './ground';
@@ -97,6 +97,7 @@ export const OUTSIDE: Parts = {
   visitorCourt: part(() => import('./exteriors/visitor'), (m) => m.visitorCourt),
   bloomingdale: part(() => import('./exteriors/bloomingdale'), (m) => m.bloomingdale),
   mends: part(() => import('./exteriors/mends'), (m) => m.mends),
+  viaducts: part(() => import('./exteriors/viaducts'), (m) => m.viaducts),
   passages: part(() => import('./exteriors/passages'), (m) => m.passages),
   underpasses: part(() => import('./exteriors/underpasses'), (m) => m.underpasses),
   banks: part(() => import('./exteriors/banks'), (m) => m.banks),
@@ -208,6 +209,8 @@ export function exteriors(g: Game) {
   group(g, 'lathropnorth', -2430, -1262, 'chunk', LA.by((m) => m.lathrop(-1290, -1235)));
   group(g, 'lathropfar', -2430, -1320, 'chunk', LA.by((m) => m.lathrop(-1360, -1290)));
   group(g, 'lathropsouth', -2410, -1050, 'chunk', LA.by((m) => m.lathrop(-1095, -960)));
+  g.world.clearing([[-2425, -1375], [-2560, -1376], [-2645, -1392], [-2745, -1480], [-2745, -1690], [-2690, -1740], [-2370, -1430]], { trees: false, furniture: false, cars: false, doors: true });
+  group(g, 'lathropeast', -2480, -1450, 'chunk', LA.by((m) => m.lathropNorth('east'))); group(g, 'lathropwest', -2640, -1610, 'chunk', LA.by((m) => m.lathropNorth('west'))); group(g, 'lathropleavitt', -2625, -1455, 'chunk', LA.by((m) => m.lathropNorth('leavitt')));
   g.world.cut(950.8, -1006.3); g.world.cut(1042, -1095); clear(g, 950.8, -1006.3, 6);
   g.world.clearing([[1005.7, -1072.6], [1033.9, -1053.6], [1056.2, -1086.9], [1034.6, -1101.3], [1025.7, -1095.3]], { cars: false }); g.world.clearing([[1046.3, -1100.8], [1055.4, -1094.6], [1080.5, -1128.4], [1068.9, -1136.2]], { furniture: false, cars: false }); // the front on the water, and the governor above it
   group(g, 'warminghouse', 1042, -1095, 'chunk', restaurant);
@@ -347,10 +350,7 @@ export function exteriors(g: Game) {
   group(g, 'hideout', -1046, 679, 'chunk', hideout);
   g.world.lamp(-1036.5, 693.5, 22, 120); g.world.lamp(-1031, 689, 22, 100); for (let i = 0; i < 8; i++) g.world.lamp(-785.5 + i * 1.45, 1520 + i * 10.8, 22, 90); // its strings of lamps, and those under the eaves of the shed
   // Nothing parks or grows in these, and the benches up on the trail do not belong on the road below.
-  UNDER.forEach(([x, z, drive], i) => { const h = drive !== undefined ? 9 : i === 5 ? 14 : 5; g.world.clearing([[x - 15, z - h], [x - 15, z + h], [x + 15, z + h], [x + 15, z - h]]); });
-  group(g, 'drive1', 1554, -680, 220, endWalls(13));
-  group(g, 'drive2', 966, -2275, 220, endWalls(14));
-  group(g, 'drive3', 1962, 781, 220, endWalls(15));
+  UNDER.forEach(([x, z], i) => { const h = i === 5 ? 14 : 5; g.world.clearing([[x - 15, z - h], [x - 15, z + h], [x + 15, z + h], [x + 15, z - h]]); });
   group(g, 'walsh', -1564, 719, 130, W.walshSign); group(g, 'dogrun', -1503, 662, 150, WS.dogRun);
   clear(g, -2911, -171.5, 6.5, { furniture: false, cars: false }); // trees before the door
   group(g, 'holstein', -2920, -140, 190, W.holsteinSign, WS.holsteinHouse, WS.holsteinWalk); group(g, 'holsteinpool', -2912, -218, 170, WS.holsteinPool);
