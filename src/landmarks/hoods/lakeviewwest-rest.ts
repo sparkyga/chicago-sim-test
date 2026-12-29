@@ -114,4 +114,4 @@ const BLOCKS: Block[] = [
   // 1523 W Barry, 1995: a narrow single house of cream plaster, two floors; the outline of the map is broken and drawn straight here. Records, outline; the front is guessed
   { r: [[-1424.3, -1969.0], [-1423.6, -1948.0], [-1417.9, -1948.2], [-1418.3, -1969.2]], e: 'apaf', o: [-1421, -1955, 2.9], h: 8.1, n: 2, g: 4.2, wall: 0xe0d8c4, stone: 0xefeadd, frame: 0x6a5f50, up: '1f', low: '2d', top: 'cope', base: 0.6, acc: 0x7a6a55, code: M.CONCRETE, side: 0xd6cdb8 },
 ];
-export const lakeviewwestRest = (g: Game) => settle(g, BLOCKS, 'lw-blocklww');
+export const lakeviewwestRest = (g: Game) => { g.world.clearing([[-1812, -1476], [-1793, -1476], [-1793, -1461.6], [-1812, -1461.6]], { cars: false, trees: false, furniture: false, plants: true }); /* a fence of boards that shut the front yard of 1717 W Wolfram */ settle(g, BLOCKS, 'lw-blocklww'); };
