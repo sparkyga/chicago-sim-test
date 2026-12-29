@@ -43,6 +43,8 @@ Began on fe95a354, December 29, 04:57 UTC.
 | eyes-parks, done | be9d65c0, 4aec1a55 | 32,439 m2 of ground in parks: gravel off asphalt, stone and concrete, slabs off paths; 17,157 m2 of path at the river and the harbors level to its edge; lawn at the harbors level with the path; two scripts for tiles; nothing found in snow and at sunset | firs over paths and trunks at their edges; iron fences look like pale sheets over the water from 25 m; 26 things in paths without a free place |
 | eyes-sw, done | 80ba23f9, c5097921, 1bbbe129 | paving where a house stands on the walk, 463 places; 1,853 crumbs of lawn in paving gone; bank walls below the Metra at Ashland and Webster; walks under a metre without a way round 155 to 78, with the work of the others; script for tiles | 57 such spots are left, half of them beside things made by hand; eight houses right at the curb |
 | eyes-nw, done | branch of 08:59, aef3750f, cb972167 | a trunk in a back porch steps into the yard: 119,727 trees to 126,593; chain link keeps its mesh from afar; no boards before the front of a house; hedges, planters and a pillar off five walks; the trap at -1607,-3581 closed; no firs over paths; 2,065 loose bits of fence gone; iron fences keep their bars from afar | 52 narrow points left in the quarter, mostly lines of the map inside new houses |
+| eyes-oldtown | 9a0c7102 | 939 views in Old Town, the Gold Coast, Near North; a car out of the Old Town arch, fences off shop windows on Clark and Rush, paving round a shelter on Halsted, two trunks; `world.clearing` can cut fences of the map | two thirds of the views not looked at; a tree in the walk on Menomonee (883,650) |
+| eyes-lincoln | aad37588 | 763 views in Lincoln Park and DePaul; fences off the walk on Halsted, rails with posts on Seminary, works on Marcey free, bicycles clear of fences on the whole map | two thirds of the views not looked at; nine walks under a metre without a way round |
 
 ## Tiles, packs and lists
 
@@ -92,8 +94,11 @@ On 8c46e096, after the last hand-ins, spread over the machines; `houses`, `apron
 
 | Part | Result |
 | --- | --- |
+| headless 2 | 32 of 34 green; `memorials` 20/21, ours: the lily pool had 297 triangles over its limit, because the bank beside it changed, mended; `parade` 64/65, somebody in the way of a trumpet for a moment, green alone and on main |
 | headless 3 | 30 of 32 green, both reds green alone and on main: `window` 32/40, the friend at Belmont not called as on December 25, the rest follows from it; `traffic` 14/15, two vehicles touch once at -35,-2186 |
 | headless 4 | 32 of 34 green (`houses` separately); `near` 7/8, its list was older than the tunnels, green on the head; `snowman` 35/36, ours: the wall of the new passage below Stockton Drive stands in the straight way between two snowmen at 1242,43, being mended |
+| browser B, E | 40 of 40 green at the first try |
+| on ae7e66e8 | `houses aprons free visit green walk yards stoops gap` green |
 
 ## Open reds, for the eyes
 
