@@ -63,8 +63,8 @@ export function carve(g: { pos: Float32Array; nrm: Int8Array; cls: Uint8Array; i
         if (t < soil) inn.forEach((p, k) => {
           const e = inn[(k + 1) % inn.length], s = L.find(([a, b, d]) => Math.abs(a * p[0] + b * p[2] + d) < 2e-3 && Math.abs(a * e[0] + b * e[2] + d) < 2e-3); if (!s || Math.hypot(e[0] - p[0], e[2] - p[2]) < 0.02) return;
           const h = [[p, e], [e, p]].map(([q, w]) => { const n = 0.008 / Math.hypot(w[0] - q[0], w[2] - q[2]), x = q[0] + (w[0] - q[0]) * n, z = q[2] + (w[2] - q[2]) * n, f = floorIn(rooms, x - s[0] * 0.03, z - s[1] * 0.03); return [floorIn(rooms, x + s[0] * 0.003, z + s[1] * 0.003) + q[6], Math.min(q[1], f + q[6])]; }); // measured a hair away from the corners
-          if (h[0][1] - h[0][0] < 0.03 && h[1][1] - h[1][0] < 0.03 || h.some(([lo]) => lo === Infinity)) return;
-          const o = v; for (const [q, y] of [[p, h[0][0] - 0.4], [e, h[1][0] - 0.4], [e, Math.max(h[1][0], h[1][1])], [p, Math.max(h[0][0], h[0][1])]] as [V, number][]) { P.push(q[0], y, q[2]); M.push(s[0] * 127, 0, s[1] * 127, 0); K.push(GRASSY.has(c) ? C.DIRT : C.WALL); v++; }
+          if (h[0][1] - h[0][0] < 0.003 && h[1][1] - h[1][0] < 0.003 || h.some(([lo]) => lo === Infinity)) return;
+          const o = v; for (const [q, y] of [[p, h[0][0] - 0.4], [e, h[1][0] - 0.4], [e, Math.max(h[1][0], h[1][1])], [p, Math.max(h[0][0], h[0][1])]] as [V, number][]) { P.push(q[0], y, q[2]); M.push(s[0] * 127, 0, s[1] * 127, 0); K.push(GRASSY.has(c) && Math.max(h[0][1] - h[0][0], h[1][1] - h[1][0]) < 0.7 ? C.DIRT : C.WALL); v++; }
           skirt.push(...((e[2] - p[2]) * s[0] - (e[0] - p[0]) * s[1] < 0 ? [o, o + 1, o + 2, o, o + 2, o + 3] : [o, o + 2, o + 1, o, o + 3, o + 2]));
         });
       }
@@ -82,25 +82,27 @@ export function carve(g: { pos: Float32Array; nrm: Int8Array; cls: Uint8Array; i
   return { pos: join(pos, P), nrm: join(nrm, M), cls: join(cls, K), idx: join(Uint32Array.from(out), idx.subarray(count)), laid };
 }
 
-export const PAST = 4, RISE = 0.42;
+export const PAST = 6, RISE = 0.8, FAR = 0.6;
 /** The walls that the map has put into the banks beside streets stand on the line of a graded street, but the ground before them still slopes for a metre or two. The strip before each goes
  *  level from its foot, a little higher toward the street. Where a roadway lies before it that one says how high, for its grade is right while the foot of the wall was taken from the slope. Everything in units of the pack; `q` metres to one of them. */
 export function fronts(a: Record<string, any>, q: number, wide = 4.6): Room[] {
   const { dex, dez, dek, det } = a, out: Room[] = [], N_ = new Map<string, [number, number, number, number]>(), key = (x: number, z: number) => `${x},${z}`; if (!dek) return out;
   const at = (i: number) => { const [ax, az, bx, bz] = [0, 1, 2, 3].map((n) => dex[i * 4 + n] * q), l = Math.hypot(bx - ax, bz - az) || 1; return { ax, az, bx, bz, l, nx: -(bz - az) / l, nz: (bx - ax) / l }; }, I: number[] = [];
   for (let i = 0; i < dek.length; i++) if (dek[i] === 5) { const e = at(i); if (e.l < 0.05) continue; I.push(i); for (const n of [0, 2]) { const k = key(dex[i * 4 + n], dex[i * 4 + n + 1]), v = N_.get(k) ?? [0, 0, -1e9, 0]; N_.set(k, [v[0] + e.nx, v[1] + e.nz, Math.max(v[2], dez[i * 2 + n / 2] * 0.01 - det[i] * 0.1 + 0.42), v[3] + 1]); } } // a wall is as thick as its higher end needs, so the true foot is the highest of those found at a corner
-  // The lowest roadway in front of every corner of a wall.
-  const h = a.hgt as Int16Array, road = (x: number, z: number, u: number, v: number) => { let y = Infinity; for (let d = 1.5; d < 9.5; d += 0.5) { const X = x + u * d, Z = z + v * d; if (X < 0 || Z < 0 || X > 255.9 || Z > 255.9) break; const c = a.cls[Math.floor(Z * 2) * 512 + Math.floor(X * 2)]; if (c === C.STREET || c === C.HIGHWAY) { const i = Math.min(127, X / 2 | 0), j = Math.min(127, Z / 2 | 0); y = Math.min(y, Math.min(h[j * 129 + i], h[j * 129 + i + 1], h[j * 129 + i + 129], h[j * 129 + i + 130]) * 0.01); } } return y; };
-  for (const [k, v] of N_) { const [x, z] = k.split(',').map((n) => +n * q), l = Math.hypot(v[0], v[1]) || 1, y = road(x, z, v[0] / l, v[1] / l); if (y < Infinity && Math.abs(y - v[2]) < 3) v[2] = y + 0.04; }
+  // The nearest roadway in front of every corner of a wall, two metres of it: beyond may lie another one, lower.
+  const h = a.hgt as Int16Array, road = (x: number, z: number, u: number, v: number) => { let y = Infinity, n = 0; for (let d = 1.5; d < 9.5 && n < 4; d += 0.5) { const X = x + u * d, Z = z + v * d; if (X < 0 || Z < 0 || X > 255.9 || Z > 255.9) break; const c = a.cls[Math.floor(Z * 2) * 512 + Math.floor(X * 2)]; if (c === C.STREET || c === C.HIGHWAY) { n++; const i = Math.min(127, X / 2 | 0), j = Math.min(127, Z / 2 | 0); y = Math.min(y, Math.min(h[j * 129 + i], h[j * 129 + i + 1], h[j * 129 + i + 129], h[j * 129 + i + 130]) * 0.01); } } return y; };
+  for (const [k, v] of N_) { const [x, z] = k.split(',').map((n) => +n * q), l = Math.hypot(v[0], v[1]) || 1, y = road(x, z, v[0] / l, v[1] / l); if (Math.abs(y - v[2]) < 3) v[2] = y + 0.04; } // farther below lies another road, at the foot of a terrace
   for (const i of I) {
     const e = at(i), foot = (n: number) => N_.get(key(dex[i * 4 + n], dex[i * 4 + n + 1]))![2], far = (x: number, z: number, n: number) => { const [u, v] = N_.get(key(dex[i * 4 + n], dex[i * 4 + n + 1]))!, l = Math.hypot(u, v) || 1, c = Math.max(0.5, (u * e.nx + v * e.nz) / l); return [x + ((u / l) * wide) / c, z + ((v / l) * wide) / c]; };
     const [fa, fb] = [far(e.ax, e.az, 0), far(e.bx, e.bz, 2)], ya = foot(0), yb = foot(2), X = [e.ax, e.bx, fa[0], fb[0]], Z = [e.az, e.bz, fa[1], fb[1]];
     // Where a wall ends the strip goes on for a few metres and climbs, so that no step lies across the walk.
     for (const [n, x, z, f, y, s] of [[0, e.ax, e.az, fa, ya, -1], [2, e.bx, e.bz, fb, yb, 1]] as [number, number, number, number[], number, number][]) if (N_.get(key(dex[i * 4 + n], dex[i * 4 + n + 1]))![3] < 2) {
       const u = (e.nz * s) * PAST, v = (-e.nx * s) * PAST, P = [x, z, f[0], f[1], x + u, z + v, f[0] + u, f[1] + v], U = [0, 2, 4, 6].map((k) => P[k]), V = [1, 3, 5, 7].map((k) => P[k]);
-      out.push({ box: [Math.min(...U), Math.min(...V), Math.max(...U), Math.max(...V)], cut: Float32Array.of(x, z, ...f, y, y + 0.35, x + u, z + v, f[0] + u, f[1] + v, y + RISE, y + 0.35 + RISE) });
+      // Not into a road that lies higher up there.
+      if ([0.2, 0.45, 0.7, 1].some((t) => [0.1, 0.5, 0.95].some((w) => { const X = x + (f[0] - x) * w + u * t, Z = z + (f[1] - z) * w + v * t; if (X < 0 || Z < 0 || X > 255.9 || Z > 255.9) return false; const c = a.cls[Math.floor(Z * 2) * 512 + Math.floor(X * 2)]; return (c === C.STREET || c === C.HIGHWAY) && h[Math.round(Z / 2) * 129 + Math.round(X / 2)] * 0.01 > y + 1; }))) continue;
+      out.push({ box: [Math.min(...U), Math.min(...V), Math.max(...U), Math.max(...V)], cut: Float32Array.of(x, z, ...f, y, y + FAR, x + u, z + v, f[0] + u, f[1] + v, y + RISE, y + FAR + RISE) });
     }
-    out.push({ box: [Math.min(...X), Math.min(...Z), Math.max(...X), Math.max(...Z)], cut: Float32Array.of(e.ax, e.az, ...fa, ya, ya + 0.35, e.bx, e.bz, ...fb, yb, yb + 0.35) });
+    out.push({ box: [Math.min(...X), Math.min(...Z), Math.max(...X), Math.max(...Z)], cut: Float32Array.of(e.ax, e.az, ...fa, ya, ya + FAR, e.bx, e.bz, ...fb, yb, yb + FAR) });
   }
   return out;
 }

@@ -1,10 +1,10 @@
 import { M } from '../../game/art';
 import type { Game } from '../../game/game';
-import { PAST, RISE } from '../../world/build/carve';
+import { FAR, PAST, RISE } from '../../world/build/carve';
 import { C, CURB_H } from '../../world/classes';
 import { paving } from './crossings';
 import { group, type Draw, type Kit } from './kit';
-import { type Side, type Under, UNDER_DRIVE } from './viaducts.data';
+import { ABUTMENTS, type Side, type Under, UNDER_DRIVE } from './viaducts.data';
 import { WALLS } from './viaducts.walls';
 
 /** Streets below Lake Shore Drive. The survey lets the bank slope down across the sidewalk; here the ground is cut upright (`world.carve`) and a wall stands at the cut: under the bridge up to
@@ -175,7 +175,7 @@ function strip(g: Game, e: 1 | -1, F: Foot, reach: number, on = false) {
   const by = (d: number) => F.map((_, i): XZ => { const a = F[max(0, i - 1)], b = F[min(F.length - 1, i + 1)], l = hypot(b[0] - a[0], b[1] - a[1]); return [F[i][0] - ((b[1] - a[1]) / l) * e * d, F[i][1] + ((b[0] - a[0]) / l) * e * d]; }), [I, O] = [by(0.12), by(-reach)];
   const back = (p: XZ, q: XZ): XZ => { const l = hypot(p[0] - q[0], p[1] - q[1]); return [p[0] + ((p[0] - q[0]) / l) * 6, p[1] + ((p[1] - q[1]) / l) * 6]; };
   if (on) g.world.carve([back(I[0], I[1]), ...I], [back(O[0], O[1]), ...O], [F[0], ...F].map((p) => [p[2], p[2] + 0.06])); else {
-    const far = (p: XZ, q: XZ): XZ => { const l = hypot(p[0] - q[0], p[1] - q[1]) || 1; return [p[0] + ((p[0] - q[0]) / l) * PAST, p[1] + ((p[1] - q[1]) / l) * PAST]; }, n = F.length - 1, y = (p: P3, up = 0): XZ => [p[2] + up, p[2] + 0.1 + up]; // climbs at both ends, so that no step lies across the walk
+    const far = (p: XZ, q: XZ): XZ => { const l = hypot(p[0] - q[0], p[1] - q[1]) || 1; return [p[0] + ((p[0] - q[0]) / l) * PAST, p[1] + ((p[1] - q[1]) / l) * PAST]; }, n = F.length - 1, y = (p: P3, up = 0): XZ => [p[2] + up, p[2] + (reach * FAR) / 4.6 + up]; // climbs at both ends, so that no step lies across the walk
     g.world.carve([far(I[0], I[1]), ...I, far(I[n], I[n - 1])], [far(O[0], O[1]), ...O, far(O[n], O[n - 1])], [y(F[0], RISE), ...F.map((p) => y(p)), y(F[n], RISE)]);
   }
   g.world.clearing([...by(1.2), ...by(-1.2).reverse()], { banks: on, cars: false, furniture: false });
@@ -183,12 +183,12 @@ function strip(g: Game, e: 1 | -1, F: Foot, reach: number, on = false) {
 
 export function viaducts(g: Game) {
   // Walls that stand close together share a site.
-  const near = new Map<string, typeof WALLS>(); for (const w of WALLS) { strip(g, w[0], w[2], w[1]); const [x, z] = w[2][w[2].length >> 1], k = `${Math.floor(x / 64)}_${Math.floor(z / 64)}`; near.set(k, [...(near.get(k) ?? []), w]); }
-  for (const [k, L] of near) { const [x, z] = L[0][2][L[0][2].length >> 1]; group(g, `bankwalls${k}`, x, z, 'chunk', (kit) => { for (const [e, , F] of L) wall(kit, fine(F), e, 0xa39d90); }); }
+  const near = new Map<string, typeof WALLS>(); for (const w of [...WALLS, ...ABUTMENTS]) { strip(g, w[0], w[2], w[1]); const [x, z] = w[2][w[2].length >> 1], k = `${Math.floor(x / 64)}_${Math.floor(z / 64)}`; near.set(k, [...(near.get(k) ?? []), w]); }
+  for (const [k, L] of near) { const [x, z] = L[0][2][L[0][2].length >> 1]; group(g, `bankwalls${k}`, x, z, 'chunk', (kit) => { for (const w of L) wall(kit, fine(w[2]), w[0], 0xa39d90, [false, false], ABUTMENTS.includes(w)); }); }
   for (const u of UNDER_DRIVE) {
     const { left: L, right: R } = u, P = (S: Side, e: number, out = 0) => S.line.map(([s, o]) => spot(u, s, o + e * out)), all = [...P(L, -1, 0.5), ...P(R, 1, 0.5).reverse()];
     g.world.carve(P(L, -1, 0.12), P(R, 1, 0.12), L.line.map((p, i) => [p[2], R.line[i][2]]));
-    g.world.clearing(all, { posts: true }); g.world.clearing([...P(L, -1, 5), ...P(R, 1, 5).reverse()], { trees: false, furniture: false, cars: false, banks: true });
+    g.world.clearing(all, { furniture: false, cars: false }); g.world.clearing([...P(L, -1, 0.5).slice(1, -1), ...P(R, 1, 0.5).slice(1, -1).reverse()], { posts: true }); g.world.clearing([...P(L, -1, 5), ...P(R, 1, 5).reverse()], { trees: false, furniture: false, cars: false, banks: true });
     for (const [e, F] of u.walls ?? []) strip(g, e, F, 4, true);
     if (u.lawn) g.world.clearing(Array.from({ length: 12 }, (_, i): XZ => [u.at[0] + cos(i * PI / 6) * u.lawn!, u.at[1] + sin(i * PI / 6) * u.lawn!]), { trees: false, furniture: false, cars: false, turf: true });
     const n = L.line.length - 2, long = hypot(L.line[n][0] - L.line[1][0], L.line[n][1] - L.line[1][1]), at = (f: number, t: number): XZ => { const m = (S: Side, j: number) => mix(S.line[1][j], S.line[n][j], f); return spot(u, mix(m(L, 0), m(R, 0), t), mix(m(L, 1), m(R, 1), t)); };
