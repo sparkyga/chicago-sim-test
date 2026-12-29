@@ -1,7 +1,7 @@
 import { M } from '../../game/art';
 import type { Game } from '../../game/game';
 import type { Shape } from '../../world/build/shape';
-import { group, type Kit, type Place } from '../exteriors/kit';
+import { box, group, SANS, write, type Kit, type Place } from '../exteriors/kit';
 
 /** Large blocks of flats that nobody has photographed for us: what stands out from their walls. Where the balconies, bays and doors are is a guess after the year and the size; the walls, the
  *  storeys and the courts come from the survey and the records (world/book/lincolnnorth.ts, broadway.ts). One line a front. */
@@ -55,6 +55,29 @@ export function front(k: Kit, f: Front) {
       p.box(0.5, 0, dz, 0.9, 0.7, 1.5, 0xb4aea1, CUT, 'kb'); D.box(0.1, 1.55, dz, 0.08, 2.4, 1.05, [0x2f3c36, 0x5a2a26, 0x27313f, 0x3b2c22][(i * 3) % 4], 0, 'k'); D.box(0.45, 2.95, dz, 0.8, 0.16, 1.6, IRON, 0, 'k'); D.box(0.13, 2.2, dz - m * 0.8, 0.14, 0.3, 0.14, 0xffe2a6, M.LAMP, 'k');
       for (let j = 0; j < f.n; j++) { const y = f.y + f.u * j, W = u * 0.5; if (j && j < 3 && i % 2 === 0) { D.box(0.4, y + f.u / 2 - 0.1, wz, 0.72, f.u, W + 0.5, j ? 0x4d5355 : c, M.CORRUGATED, 'k'); win(D, 0.76, y + 0.45, wz, W, f.u - 1.2, { cols: 3, rows: 1, trim: 0x4d5355 }); } else win(D, 0.09, y + 0.6, wz, W, f.u - 1.3, { cols: 2, rows: 1, trim: st, head: 0.2 }); if (j) win(D, 0.09, y + 0.6, dz, 1, f.u - 1.3, { cols: 1, rows: 2, trim: st, head: 0.2 }); } } }
 }
+/** A garage: fins before the open floors, a glazed stair at one end, a way in with its bar and its word. */
+function deck(k: Kit, [bx, bz, ax, az]: Wall, H: number, n: number, o: { at?: number; stair?: 1 | -1; fin?: number } = {}) {
+  const p = k.wall(ax, az, bx, bz), D = p.draw, l = Math.hypot(bx - ax, bz - az), u = l / n, s = o.stair ?? 1, fin = o.fin ?? 0xa9a398;
+  for (let i = 0; i <= n; i++) D.box(0.2, H / 2 + 0.1, -l / 2 + u * i, 0.42, H + 0.5, 0.45, fin, CUT, 'kb'); D.box(0.16, H + 0.3, 0, 0.5, 0.35, l + 0.3, fin, CUT, 'k');
+  { const z = s * (l / 2 - 2.4); D.box(0.14, H / 2 + 0.6, z, 0.3, H + 1.4, 4.4, 0x6f7a7e, 0, 'kb'); for (let y = 0.4; y < H - 0.6; y += 3) for (const e of [-1, 1]) D.quad([0.31, y, z + e + 0.92], [0.31, y, z + e - 0.92], [0.31, y + 2.5, z + e - 0.92], [0.31, y + 2.5, z + e + 0.92], 0x35424a, M.WINDOW); }
+  if (o.at !== undefined) { D.box(0.24, 1.7, o.at, 0.3, 3.5, 7, 0x17191b, 0, 'kb'); D.box(0.42, 3.1, o.at, 0.1, 0.3, 6.6, 0xd6b23a, 0, 'k'); p.board(4.4, 0.8, (c, w, h) => { box(c, 0, 0, w, h, '#2f4f6e'); write(c, 'PARKING', w / 2, h / 2, w * 0.86, h * 0.68, '#ffffff', { font: SANS, weight: 700 }); }, 0.5, 4.1, o.at, { px: 48 }); }
+}
+/** 2401 to 2447 Clark Street, one long outline on the map: eight fronts over the shops, each with its own brick, windows and edge of the roof. */
+function clark2401(k: Kit) {
+  const p = k.wall(742.24, -750.53, 794.17, -631.7), D = p.draw, l = 129.7, T = 4.65; let z = l / 2;
+  const F: [w: number, c: number, code: number, H: number, top: 'step' | 'flat' | 'curve' | 'gable', n: number][] = [[15, 0x8a6353, B, 8.9, 'step', 4], [20, 0xb7a88f, CUT, 8.6, 'flat', 3], [12, 0x7a5a4e, B, 9.2, 'gable', 3], [23, 0xa38e70, B, 8.8, 'curve', 6], [16, 0xcfc8b9, CUT, 9.4, 'step', 4], [11, 0x6d5c52, B, 8.7, 'flat', 2], [18, 0x93705c, B, 9, 'step', 5], [14.7, 0xb09b7c, B, 8.8, 'curve', 3]];
+  for (const [w, c, code, H, top, n] of F) { const m = z - w / 2, st = c > 0xb00000 ? 0x8f887b : 0xcbc1ad; z -= w; D.box(0.07, (T + H) / 2, m, 0.16, H - T, w - 0.06, c, code, 'kb'); D.box(-0.12, H + 0.25, m, 0.5, 0.5, w - 0.06, c, code, 'b'); D.box(-0.1, H + 0.55, m, 0.62, 0.14, w, st, CUT);
+    for (const s of [1, -1]) D.box(0.12, H / 2, m + s * (w / 2 - 0.3), 0.26, H, 0.54, c, code, 'kbt'); D.box(0.14, T + 0.1, m, 0.24, 0.24, w - 0.1, st, CUT, 'k'); if (top !== 'flat') D.box(0.12, H - 0.45, m, 0.16, 0.22, w - 1.1, st, CUT, 'k');
+    if (top === 'step') for (const [e, h] of [[0.5, 1], [0.26, 1.7]]) { D.box(-0.12, H + h / 2 + 0.2, m, 0.46, h + 0.3, w * e, c, code, 'b'); D.box(-0.1, H + h + 0.4, m, 0.58, 0.14, w * e + 0.1, st, CUT); }
+    if (top === 'gable') { D.tri([0.14, H + 0.5, m + w * 0.3], [0.14, H + 0.5, m - w * 0.3], [0.14, H + 2.4, m], c, code); D.tri([-0.3, H + 0.5, m - w * 0.3], [-0.3, H + 0.5, m + w * 0.3], [-0.3, H + 2.4, m], c, code); for (const s of [1, -1]) D.beam([-0.08, H + 0.5, m + s * w * 0.31], [-0.08, H + 2.45, m], 0.3, st, CUT); }
+    if (top === 'curve') { const N = 8, r = w * 0.24, P = (i: number, x: number) => { const a = (Math.PI * i) / N; return [x, H + 0.5 + Math.sin(a) * 1.5, m + Math.cos(a) * r]; }; for (let i = 0; i < N; i++) { D.tri([0.14, H + 0.5, m], P(i + 1, 0.14), P(i, 0.14), c, code); D.tri([-0.3, H + 0.5, m], P(i, -0.3), P(i + 1, -0.3), c, code); D.quad(P(i, 0.2), P(i + 1, 0.2), P(i + 1, -0.36), P(i, -0.36), st, CUT, true); } }
+    const u = (w - 1.6) / n; for (let i = 0; i < n; i++) win(D, 0.16, T + 0.95, m - (w - 1.6) / 2 + u * (i + 0.5), Math.min(u - 0.7, 3.4), 1.9, { cols: u > 3.4 ? 3 : 2, rows: 1, trim: st, head: 0.2 }); }
+}
+/** Sunrise on Clark Street and Schubert Avenue: a cornice and a low tiled cone on the round corner that the map shows, a canopy on posts at the door. */
+function sunrise(k: Kit) {
+  const c = k.at(439.4, -1298.6), D = c.draw, y = 15.9; D.cyl(0, 0, y, y + 1.6, 5.4, 5.4, 16, 0x8d6352, B, false); D.cyl(0, 0, y - 0.35, y, 5.45, 5.75, 16, 0xd6cdb8, CUT); D.cyl(0, 0, y + 1.6, y + 1.95, 5.6, 6, 16, 0xd6cdb8, CUT); D.cyl(0, 0, y + 1.95, y + 4.6, 5.9, 0.15, 16, 0x5c4a42, M.SHINGLE, false); D.cyl(0, 0, y + 4.5, y + 5.6, 0.12, 0.03, 6, 0x8d9692, M.METAL);
+  front(k, { q: [447.1, -1291.7, 454.2, -1276.9], y: 3.6, u: 3, n: 4, bays: [-4.6, 4.6], bw: 3.6, bay: 0xcfc4ad, code: CUT, trim: 0xdcd4c2, door: 0, over: 'stone', tint: 0xd2c8b4 }); front(k, { q: [414.8, -1293.6, 431.8, -1300.6], y: 3.6, u: 3, n: 4, bays: [-4.4, 4.4], bw: 3.6, bay: 0xcfc4ad, code: CUT, trim: 0xdcd4c2 });
+}
 const draw = (F: Front[]) => (k: Kit) => { for (const f of F) front(k, f); };
 
 /** Lincoln Park, by quarters. */
@@ -84,4 +107,34 @@ export function flats(g: Game) {
     { q: [-1821.3, -1226, -1777, -1226.4], y: 0.9, u: 3, n: 4, houses: 7, cols: [0x7e5045, 0x8d5f51, 0x714840] },
   ]);
   put('ln:flats-wayne', -997, -825, [{ q: [-994.9, -806.4, -996.3, -855.7], y: 0.9, u: 3.5, n: 3, houses: 8, cols: [0x784e44, 0x83584b, 0x6f4941] }]);
+  put('ln:flats-greenview', -1254, -994, [{ q: [-1204.4, -995.9, -1303.5, -993.6], y: 0.4, u: 2.8, n: 3, houses: 14, cols: [0x7d6051, 0x8a6b5a, 0x725748] }]);
+  put('ln:flats-ashland2', -1500, -1150, [
+    { q: [-1503.4, -1171, -1503.6, -1189.1], y: 0.9, u: 3.8, n: 4, balc: [0], w: 3.6, d: 1.3, rail: 'bars', slab: 0x6b625b, from: 1, bays: [-5.6, 5.6], bw: 3.4, bay: 0xa99c88, trim: 0xcbc1ad, door: 0, over: 'steel' }, // 2663
+    { q: [-1501.7, -1117.3, -1503.1, -1168.5], y: 0.6, u: 3, n: 3, houses: 8, cols: [0x6b5a50, 0x77655a, 0x625249] }, // 2659
+    { q: [-1535.7, -1148.9, -1534.4, -1119.2], y: 0.6, u: 3.2, n: 3, piers: 6, pier: 0x9c8b6e, top: 0xcbc1ad, door: 0, over: 'cloth', tint: 0x2f6b8a }, // 2644
+  ]);
+  put('ln:flats-wayne2', -1000, -1355, [{ q: [-1013.9, -1366.1, -971.6, -1367.1], y: 0.4, u: 3, n: 3, houses: 7, cols: [0x9b7257, 0xa67f63, 0x8c664d] }]);
+  put('ln:flats-elks', 785, -1416, [{ q: [771, -1416.5, 799.4, -1417.1], y: 0.4, u: 2.9, n: 3, piers: 6, pier: 0x8d7a5c, top: 0x6b5f4d, door: 4.6, tint: 0x4a3f33 }]);
+  put('ln:flats-lehmann', 632, -1178, [{ q: [639.3, -1168.5, 629.5, -1191], y: 0.5, u: 2.8, n: 4, balc: [-7, 0, 7], w: 3, d: 1.3, rail: 'bars', slab: 0x8f8378, from: 1 }, { q: [647, -1171.8, 639.3, -1168.5], y: 0.5, u: 2.8, n: 4, door: 0, tint: 0x5a4334 }]);
+  put('ln:flats-roslyn', 788, -864, [{ q: [799.4, -868.8, 776.5, -858.5], y: 1.4, u: 3.4, n: 3, balc: [-6.6, 6.6], w: 4.6, d: 1.8, rail: 'sheet', slab: 0xc3b9a5, top: 0xc3b9a5, door: 0, over: 'stone', tint: 0xcbc1ad }]);
+  group(g, 'ln:clark2401', 768, -691, 260, clark2401); group(g, 'ln:sunrise', 440, -1290, 260, sunrise);
+}
+
+/** Lakeview East: the same for the streets round Broadway and Sheridan Road. */
+export function flatsEast(g: Game) {
+  const put = (id: string, x: number, z: number, F: Front[]) => group(g, id, x, z, 260, draw(F));
+  put('bw:flats-hampden', 645, -1410, [{ q: [632.1, -1417.5, 672.9, -1418.4], y: 5.3, u: 3.6, n: 5, balc: [-13.5, 0, 13.5], w: 4.4, d: 1.5, rail: 'glass', slab: 0x4a4d4f, bays: [-6.8, 6.8], bw: 4.6, bay: 0x4f5457, code: M.CORRUGATED, trim: 0x4f5457 }, { q: [633.3, -1380.1, 632.1, -1417.5], y: 5.3, u: 3.6, n: 5, balc: [-11, 0, 11], w: 4, d: 1.5, rail: 'glass', slab: 0x4a4d4f, door: 5.5, tint: 0x33383a }]); // 2773 N Hampden
+  put('bw:flats-barry', 402, -1974, [{ q: [392, -1973.6, 412.5, -1974], y: 1, u: 3, n: 6, balc: [-6, 6], w: 3.6, d: 1.4, rail: 'bars', slab: 0x6b625b, from: 1, bays: [0], bw: 3.4, bay: 0xa99c88, trim: 0xcbc1ad, door: 0, over: 'steel' }]); // 621 W Barry
+  put('bw:flats-briar', 357, -2110, [{ q: [348.4, -2109.8, 365, -2110], y: 1.1, u: 3.3, n: 5, balc: [5.2], w: 3.4, d: 1.4, rail: 'bars', slab: 0x6b625b, from: 1, bays: [-4.8], bw: 4.4, bay: 0xb9ae99, code: CUT, trim: 0xcbc1ad, door: 0.4, over: 'stone', tint: 0xcbc1ad }]); // 635 W Briar
+  put('bw:flats-surf', 982, -1612, [{ q: [985.1, -1636.6, 985.6, -1606], y: 0.4, u: 2.65, n: 4, houses: 5, cols: [0x97705f, 0x8b6556] }]); // 332 W Surf
+  put('bw:flats-drive', 426, -3400, [{ q: [421.9, -3411.1, 433, -3385.8], y: 0.4, u: 3.6, n: 2, houses: 4, cols: [0x8b7566, 0xa89c8c] }]); // 3700 N Lake Shore Drive
+  put('bw:flats-brompton', 440, -2980, [{ q: [430.3, -2992.3, 446.5, -2999.8], y: 0.5, u: 2.6, n: 4, balc: [-5, 5], w: 3, d: 1.3, rail: 'bars', slab: 0x8f8378, from: 1, door: 0, tint: 0x5a4334 }, { q: [449.1, -2956.3, 438.9, -2979.1], y: 0.5, u: 2.6, n: 4, balc: [-7.5, 0, 7.5], w: 3, d: 1.3, rail: 'bars', slab: 0x8f8378, from: 1 }]); // 3511 N Pine Grove
+  group(g, 'bw:garage-clark', 330, -1535, 260, (k: Kit) => { deck(k, [332.3, -1553.6, 350.8, -1525], 29, 5, { at: 0, stair: -1 }); deck(k, [279.7, -1502.2, 278.7, -1552.3], 29, 8, { at: -9.4 }); });
+  group(g, 'bw:garage-hospital', 1062, -1670, 260, (k: Kit) => { deck(k, [1032.5, -1718.6, 1068.3, -1719.5], 15, 6, { at: 3, fin: 0xb7a89d }); deck(k, [1069, -1690.5, 1070.4, -1637], 15, 9, { fin: 0xb7a89d }); });
+}
+
+/** Tables on the sidewalk of Barry Avenue at Broadway, behind a low rail with a gap to come in. */
+export function barryTables(k: Kit) {
+  const p = k.at(451.3, -1995.2), D = p.draw; for (const [x0, z0, x1, z1] of [[-4.2, 1.2, 4, 1.2], [-4.2, 1.2, -4.2, -1], [4, 1.2, 4, 0.2]]) { p.fence(x0, z0, x1, z1, 0, 1); for (const y of [0.5, 0.95]) D.beam([x0, y, z0], [x1, y, z1], 0.05, IRON); const n = Math.round(Math.hypot(x1 - x0, z1 - z0) / 1.3) || 1; for (let i = 0; i <= n; i++) D.box(x0 + ((x1 - x0) * i) / n, 0.5, z0 + ((z1 - z0) * i) / n, 0.05, 1, 0.05, IRON, 0, 'b'); }
+  for (const x of [-2.9, -0.6, 1.8]) { D.cyl(x, 0.1, 0.72, 0.76, 0.42, 0.42, 10, 0x8b6a4c); D.box(x, 0.36, 0.1, 0.07, 0.72, 0.07, IRON, 0, 'tb'); p.post(x, 0.1, 0.35, 0, 0.76); for (const s of [1, -1]) { D.box(x + s * 0.72, 0.45, 0.1, 0.4, 0.05, 0.4, IRON); D.box(x + s * 0.92, 0.7, 0.1, 0.04, 0.5, 0.4, IRON, 0); D.box(x + s * 0.72, 0.22, 0.1, 0.05, 0.44, 0.05, IRON, 0, 'tb'); } }
 }
