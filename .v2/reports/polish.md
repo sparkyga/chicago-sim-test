@@ -8,6 +8,7 @@ Began on fe95a354, December 29, 04:57 UTC.
 | `sites.ready`, from the afternoon | with this commit | the distance to a place is asked before anything is looked up: the same answers, the animals at the beach take 0.73 ms in place of 0.81 (mean of three runs each) | |
 | lincolneast, a tool | f4715d63 | `plain.py` finds pages written in lists and loops too; before it counted two of three as plain | |
 | types-new, a word | 35369402 | `type` in a page for buildings since 1950, see `.v2/briefs/hoods.md`; nothing is drawn yet | |
+| flicker, a tool | 0ac465d0 | `tests/tools/flicker.cjs` finds surfaces up to half a millimetre apart that fight for one place; 91 views of Wicker Park: 4 small places | surfaces of nearly the same color and lines one pixel wide are missed |
 
 ## Tiles, packs and lists
 
