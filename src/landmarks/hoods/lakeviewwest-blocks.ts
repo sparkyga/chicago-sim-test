@@ -1,10 +1,8 @@
 import { M } from '../../game/art';
 import type { Game } from '../../game/game';
-import { C } from '../../world/classes';
-import { clear, clearWall, group, quarter, type Kit, type Place } from '../exteriors/kit';
+import { group, type Kit, type Place } from '../exteriors/kit';
 import { stage, type XZ } from '../exteriors/roofs';
-import { repave } from '../ground';
-import { flats, lay, type Block } from './lakeviewwest-flats';
+import { flats, settle, type Block } from './lakeviewwest-flats';
 import { win, type Win } from './northcenter-homes';
 import { mass } from './northcenter-parts';
 
@@ -383,13 +381,6 @@ function shelter(k: Kit) {
   for (let i = 0; i < 4; i++) { const z = -w / 2 + (w * (i + 0.5)) / 4; S.box(d / 2, 0.45, z, 0.4, 0.8, w / 4 - 0.5, wood, M.BOARDS, 'b'); S.box(d / 2, 0.95, z, 0.34, 0.24, w / 4 - 0.6, 0x55703f, M.FOLIAGE, 'b'); S.box(-0.2, 0.74, z, 0.8, 0.05, 1.5, 0xa08258, M.BOARDS); S.box(-0.2, 0.37, z, 0.1, 0.72, 0.9, 0x33363a, 0, 'tb'); for (const x of [-0.95, 0.55]) S.box(x, 0.45, z, 0.32, 0.06, 1.4, 0x33363a); S.box(0, 2.5, z, 0.12, 0.12, 0.12, 0xffe2a8, M.LAMP); }
 }
 export function blocks(g: Game) {
-  const at = (b: Block) => [b.o[0], b.o[1]] as const, left = new Set(BLOCKS); let n = 0;
-  for (const b of BLOCKS) {
-    const [x, z] = at(b), m = b.r.map(([u, v]): [number, number] => { const l = Math.hypot(u - x, v - z); return [u + ((u - x) / l) * 0.5, v + ((v - z) / l) * 0.5]; }); g.world.clearing(m, { buildings: true, doors: true, cars: false, trees: false, furniture: false });
-    b.r.forEach((q, i) => { if (b.e[i] !== 'f') return; const w = b.r[(i + 1) % b.r.length], l = Math.hypot(w[0] - q[0], w[1] - q[1]), nx = -(w[1] - q[1]) / l, nz = (w[0] - q[0]) / l; if (l < 4) return; clearWall(g, q[0], q[1], w[0], w[1], 1.6, { doors: false, furniture: false, cars: false }); const F = b.e.split('').map((c, j) => { const v = b.r[(j + 1) % b.r.length]; return c === 'f' ? Math.hypot(v[0] - b.r[j][0], v[1] - b.r[j][1]) : 0; }), big = F[i] > Math.max(...F) * 0.8; if (l > 8 || big) for (const [t, z] of lay(big ? b.low : b.low2 ?? b.low, l)) if (/[dDEg]/.test(t)) { const s = l / 2 - z, X = q[0] + ((w[0] - q[0]) * s) / l + nx * 1.6, Z = q[1] + ((w[1] - q[1]) * s) / l + nz * 1.6; clear(g, X, Z, t === 'E' ? 3 : 1.5, { doors: false, cars: false }); } const o = (d: number): [number, number][] => [q, w].map(([u, v]) => [u + nx * d, v + nz * d]); const [p1, p2] = o(-0.4), [p3, p4] = o(1.7); if (/[sGD]/.test(b.low)) repave(g, [p1, p2, p4, p3], { [C.LAWN]: C.SIDEWALK, [C.GRASS]: C.SIDEWALK, [C.MEADOW]: C.SIDEWALK }); });
-  }
   g.world.clearing([[-1556, -3407.6], [-1541.4, -3407.6], [-1541.4, -3412.5], [-1556, -3412.5]], { buildings: true, cars: true }); group(g, 'lw-shelter', -1548.7, -3410.2, 200, shelter);
-  // What stands within 45 m is one group and one call, groups within 200 m share one sheet of signs.
-  const draw = (b: Block) => (k: Kit) => { const p = flats(k, b); if (b === BLOCKS[0]) loft(k, p); if (b.o[0] === BANK[0] && b.o[1] === BANK[1]) drum(p); }, heaps: Block[][] = []; while (left.size) { const [a] = left, near = [...left].filter((b) => Math.hypot(b.o[0] - a.o[0], b.o[1] - a.o[1]) < 45); for (const b of near) left.delete(b); heaps.push(near); }
-  const wait = new Set(heaps); while (wait.size) { const [[a]] = wait, near = [...wait].filter(([b]) => Math.hypot(b.o[0] - a.o[0], b.o[1] - a.o[1]) < 100); for (const h of near) wait.delete(h); quarter(g, `lw-blocks${++n}`, a.o[0], a.o[1], near.map((h, i) => [`lw-block${n}-${i}`, h[0].o[0], h[0].o[1], 'chunk', ...h.map(draw)])); }
+  settle(g, BLOCKS, 'lw-block', (k, b) => { const p = flats(k, b); if (b === BLOCKS[0]) loft(k, p); if (b.o[0] === BANK[0] && b.o[1] === BANK[1]) drum(p); });
 }
