@@ -11,6 +11,10 @@ Sent in by the neighborhoods, places as x,z. Many were seen before the new rules
 - Branches across the sidewalk at head height, seen once, not there from the south: -2272,1850
 - Utility pole in the walk at an alley, not looked at again: -32.6,-797
 
+- Sent in by the other eyes and not looked at after the last rules. Less than a metre between trunk and wall: -3026,-2049; -2164,-2403; -1994,-3002; -1989,-2631; -1271,1943; -2862,550; -510,468; -492,485; -400,599; 600,1008; 1213,783; 641,481; -181,-2611; -1199,2139; -1174,1447; -1143,1685; -1931,1779; 449,1938. In steps or railings: -3093,1565; -2101,841; -2348,156; -2075,623. In a fence or hedge: -1108,-1037; -1409,-1072; -952,-1806; -1606,-921; -1112,-1206; -941,-2423. In the walk to a door: -546,-3329; 445,-2908; 465,-2798; 201,-3498. Bare trunks before a wall: -950,-2859
+- Large paved places keep their tree in the middle: -2609,-1540
+- Tree pits on the asphalt of alleys: -1070,-1205; -978,-1566; -1165,-1891; -1715,-477; -2234,704
+
 ## walks (done, so for the critics)
 - Hole in the ground beside the tower at 1648 W Division, -1598,1792: sent to eyes-sw
 - 957,652; -2480,-1050 (wedge of ground over the walk); 117,-2060; stop lines at -946,-1795
@@ -48,6 +52,8 @@ Sent in by the neighborhoods, places as x,z. Many were seen before the new rules
 - Short piece alone beside the steps: -355,276; -285,305. Not looked at again: -355,313
 - Two fences that end beside each other: -1876.7,-3313.4; -1919,-2071.5; -2198,-1983.9
 - Lone panel of boards beside an alley, before a side wall: -2159,-3041; -2136,-1925; -2422,-3177
+
+- Sent in by the other eyes and not looked at: chain link across windows or steps -2617,-2875; -2300,2206; 278,-965; 1699,1062; -165,-2975; across an alley -3114,620; a laundry's front -3086,457; iron across steps -613,-1813; -492,-2624. The fence of Belmont Harbor in single panels: 841,-2656; 856,-2626; 941,-2526
 
 ## Nobody yet
 - Names of made-up shops repeat within sight: -2020,1845; -1850,1890; one name over every bay: -1645,1820; -2055,1248

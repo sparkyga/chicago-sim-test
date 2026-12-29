@@ -37,6 +37,14 @@ Ashland (-1544,-2740): hedges stood on the bare walk, now in beds along the wall
 
 1,434 views along the sidewalks (every third), by helpers; some 90 of the worst again from close up. More than half were no fault: views from inside a house, building sites at the border, gates that stand open. Sixty new large houses at sunset, in snow and at night, twenty views from 25 metres: no black boxes, windows neither all lit nor all dark, nothing floats.
 
+## A last round, after messages from the other eyes
+
+- A corner of 0.7 m between three houses at (-1607.6,-3581.6) kept people in: closed up to the lowest roof beside it. Drops on a grid of 0.3 m around it, then walks in eight directions: nobody caught.
+- Panels under 1.5 m that hang on a wall or steps at one end only: 2,065 on the whole map, gone. Open leaves that hang on a fence stay.
+- Iron fences turned into an even gray sheet from 25 m on. Now one bar in three stays, thicker, with every step of the distance.
+- Trunks keep 3.7 m clear of the car doors in `gates`. No fir where its skirt would lie on a path, paving, a lane or a lot. From a paved walk away from streets a trunk steps onto the lawn within 2.8 m; if there is no room it stays.
+- `trunks.mjs --slots`: 11,316 gaps beside trunks, one kept somebody in (-3033.6,-3821.9), now on the list.
+
 ## Weak, and left
 
 - 2,057 trunks still touch a walk, most on strips too narrow for more.
