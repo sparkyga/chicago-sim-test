@@ -27,7 +27,7 @@ Before is d9de10c0. The two finders ran on this branch before the common branch 
 
 - 1,560 views along the sidewalks of the four parts, every third, in summer: six helpers, one for 10 to 16 of the 78 sheets. 47 places were looked at again at 800 by 500. About half were no fault, among them all pictures that were white or black: there the camera stood inside a house or close to a wall.
 - 60 large new houses, twenty each at sunset, in snow, at night, and twenty places from the air: one helper, 24 remarks. I looked at the sunset sheet myself, not at the others. Nothing was mended from it.
-- `narrow.mjs` over the four parts: 148 points at 64 places, 11 of them seen. Those are walls as surveyed, with paving around them, or steps made by hand. None was changed, and it was not run again afterwards.
+- `narrow.mjs` over the four parts: 148 points at 64 places, 11 of them seen. Those are walls as surveyed, with paving around them, or steps made by hand. Three made by hand were changed after that, and measured again: the glass box of the clinic at 3245 N Halsted is 0.56 m deep instead of 1.4 (0.3 m free before, now over 1 m); the round glass corner at 2633 N Halsted stands a metre further back (0.3 m, now 1.2 m); 610 W Surf has its door on the level of the walk, without the steps and the two columns that stood on it. No photo was looked at for these three.
 - Not run here: `fences.mjs`, `trunks.mjs`, `walks.mjs`, `flicker.cjs`.
 
 What belongs to others went to eyes-nw, eyes-sw and eyes-se in one message each. What is left here stands in `polish-faults.md`.

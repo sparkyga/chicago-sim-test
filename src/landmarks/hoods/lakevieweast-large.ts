@@ -191,9 +191,9 @@ function halsted2859(k: Kit) {
 
 /** 3245 N Halsted: a low clinic of brown brick, its door in a box of black metal and glass with a big rainbow of paper in the window. */
 function clinic3245(k: Kit) {
-  const p = k.wall(67.1, -2369.8, 67.3, -2360.8, k.ground(63, -2365)), S = p.draw, l = 9, r = l / 2; S.box(0.7, 2.05, 0, 1.4, 4.1, l, BLK, 0, 'b'); S.box(0.72, 4.1, 0, 1.6, 0.3, l + 0.2, 0x1b1c1e); p.block([[0, r], [0, -r], [1.4, -r], [1.4, r]], -0.5, 4.2);
-  glaze(S, 1.42, 0.25, 3.5, -r + 0.3, r - 0.3, 6, 2, { glass: 0x2e3a40, bar: BLK, lit: 0.5, seed: 5 }); win(S, 1.47, 0.05, r - 2.2, 1.9, 2.5, { cols: 2, rows: 1, frame: 0x111214, sill: false, lit: true });
-  [0xc9342e, 0xe08a2c, 0xe9cf3d, 0x3f9a55, 0x2f66b0, 0x6d4a9c].forEach((c, j) => arc(S, 1.5, 0.45, -1.6, 2.35 - j * 0.24, 0.24, c, 0, 12));
+  const p = k.wall(67.1, -2369.8, 67.3, -2360.8, k.ground(63, -2365)), S = p.draw, l = 9, r = l / 2; S.box(0.28, 2.05, 0, 0.56, 4.1, l, BLK, 0, 'b'); S.box(0.3, 4.1, 0, 0.76, 0.3, l + 0.2, 0x1b1c1e); p.block([[0, r], [0, -r], [0.56, -r], [0.56, r]], -0.5, 4.2); // no deeper: the pylon of Halsted stands before it, and people have to get past
+  glaze(S, 0.58, 0.25, 3.5, -r + 0.3, r - 0.3, 6, 2, { glass: 0x2e3a40, bar: BLK, lit: 0.5, seed: 5 }); win(S, 0.63, 0.05, r - 2.2, 1.9, 2.5, { cols: 2, rows: 1, frame: 0x111214, sill: false, lit: true });
+  [0xc9342e, 0xe08a2c, 0xe9cf3d, 0x3f9a55, 0x2f66b0, 0x6d4a9c].forEach((c, j) => arc(S, 0.66, 0.45, -1.6, 2.35 - j * 0.24, 0.24, c, 0, 12));
 }
 
 export function large(g: Game) {
