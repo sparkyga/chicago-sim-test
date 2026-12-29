@@ -18,7 +18,7 @@ const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 const THICK = 0.4;
 
 /** A line cut into pieces of about a metre and a half; the corners stay. */
-const fine = (L: P3[], step = 1.5) => L.slice(1).flatMap((b, i) => { const a = L[i], n = max(1, Math.round(hypot(b[0] - a[0], b[1] - a[1]) / step)); return Array.from({ length: n }, (_, k) => a.map((v, j) => mix(v, b[j], k / n)) as P3); }).concat([L[L.length - 1]]);
+export const fine = (L: P3[], step = 1.5) => L.slice(1).flatMap((b, i) => { const a = L[i], n = max(1, Math.round(hypot(b[0] - a[0], b[1] - a[1]) / step)); return Array.from({ length: n }, (_, k) => a.map((v, j) => mix(v, b[j], k / n)) as P3); }).concat([L[L.length - 1]]);
 
 /** Underside and top of the slab of the bridge over a point, or null. */
 function slab(k: Kit, x: number, z: number, y: number): [number, number] | null {
@@ -31,11 +31,11 @@ function slab(k: Kit, x: number, z: number, y: number): [number, number] | null 
 type Foot = P3[]; interface Top { roof: boolean; top: number }
 /** A wall at the edge of a cut: below a bridge up to its slab, elsewhere as high as the bank behind it, with a coping. At an end where nothing goes `on` it comes down in a straight line, or
  *  higher where the bank needs it. Returns what it found above each point. */
-function wall(k: Kit, F: Foot, e: -1 | 1, color: number, on = [false, false], shut = false): Top[] {
+export function wall(k: Kit, F: Foot, e: -1 | 1, color: number, on = [false, false], shut = false): Top[] {
   const W = k.g.world, D = k.at(k.x, k.z, 0, 0), n = F.length, N = F.map((_, i) => { const a = F[max(0, i - 1)], b = F[min(n - 1, i + 1)], l = hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(-(b[1] - a[1]) / l) * e, ((b[0] - a[0]) / l) * e]; });
   const q = (i: number, o: number, y: number): P3 => [F[i][0] + N[i][0] * o - k.x, y, F[i][1] + N[i][1] * o - k.z], light = 0xc6bfae;
   const at = F.map(([x, z, y], i): Top => {
-    const to = (b: number): XZ => [x + N[i][0] * b, z + N[i][1] * b], d = slab(k, ...to(0.45), y), h = max(...[0.3, 1, 2, 3].map((b) => { const [X, Z] = to(b); k.look(X, Z); return (d || !slab(k, X, Z, y)) ? W.surface(X, Z).y : 0; }));
+    const to = (b: number): XZ => [x + N[i][0] * b, z + N[i][1] * b], d = slab(k, ...to(0.45), y), h = max(...[0.3, 1, 2, 3].map((b) => { const [X, Z] = to(b); k.look(X, Z); return (d || !slab(k, X, Z, y)) ? W.top(X, Z).y : 0; }));
     return d && (shut || h > d[0] - 1.3) ? { roof: true, top: d[0] + 0.03 } : { roof: false, top: h }; // where the bank ends well below the slab the wall ends with it
   });
   const first = at.findIndex((t) => t.roof), last = n - 1 - [...at].reverse().findIndex((t) => t.roof), bare = first < 0;
