@@ -42,13 +42,14 @@ It still lists buildings whose front was made by hand on the mapped walls. These
 
 - Houses round Hamlin Park built before 1992: about 200, not looked at.
 - Large buildings that still follow a rule and looked right: `plain.py` lists them.
+- 1234 N Halsted, a gas station: only its canopy stands there, the store with its two kitchens is missing.
 - 2901 N Clybourn, see `polish-lakeviewwest.md`.
 
 ## Checks
 
-`fronts` 9/9, `papers` 33/33, `free` 12/12, `visit` 12/12. `book` 8/8. `houses` and `aprons` need `hung.ts` made again.
+`fronts` 9/9, `papers` 33/33, `free` 12/12, `visit` 12/12. `book` 8/8. `houses` 3/4: 27 walls of neighbors beside the new blocks are not in `hung.ts` yet; it has to be made again. `aprons` was not run.
 
-Cost, ten views in the parts, against the common branch of 08:37: 1,219 k triangles on average, 1,221 k before; one to eleven draw calls more (count without a browser, which does not join the solid parts as the game does). Twenty blocks looked at in winter at noon, at dusk, at night and in snow. Not looked at in summer or as a phone.
+Cost, ten views in the parts, against the common branch of 08:37: 1,219 k triangles on average, 1,221 k before; one to eleven draw calls more (count without a browser, which does not join the solid parts as the game does). Twenty blocks looked at in winter at noon, at dusk, at night and in snow. Nine places in summer. Not looked at as a phone.
 
 ## Lines for LOG.md
 
