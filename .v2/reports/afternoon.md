@@ -93,7 +93,7 @@ Online since 19:09 UTC as 08c618d8 on main. Outside `.v2` it is the same, file b
 
 ## Waiting for the next round
 
-Patches, made on c55e3cc4, not in the game:
+Patches, made on c55e3cc4 (what became of them is in `polish.md`):
 
 - `.v2/patches/animals-ready.patch`: the animals ask `sites.ready` every frame. It takes 261 microseconds a look, 132 at the start of the afternoon, cause not proven. The patch keeps a yes for half a second: 0.64 ms a frame in place of 0.96 at the beach. With it: tsc, `habits` 10/10, browser `animals` 12/12. Headless `animals` was red once with it (27/28, "nobody in a wall, a trunk, the road or the air") and green twice, without it green once. Whether the patch causes that is open. Run `animals` several times on both sides before it goes in.
 - `.v2/patches/hawk-street.patch` (2dc34942 on claude/v2-after-street): `hawk` empties the street before its made-up rounds. `hawk` 53/53 with it, once.

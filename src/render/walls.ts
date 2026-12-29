@@ -1,4 +1,5 @@
 import { FRAMES, METALS, TRIMS } from '../world/build/look';
+import { LOBBY_FROM, MAKES } from '../world/build/late';
 import { ROWS } from './signs';
 
 const table = (name: string, c: number[]) => `const vec3 ${name}[${c.length}] = vec3[${c.length}](${c.map((h) => `vec3(${[16, 8, 0].map((s) => (((h >> s) & 255) / 255) ** 2.2).map((v) => v.toFixed(4)).join(', ')})`).join(', ')});`;
@@ -24,6 +25,9 @@ const vec3 PORCH = vec3(1.0, 0.72, 0.42);
 ${table('TRIM', TRIMS)}
 ${table('FRAME', FRAMES)}
 ${table('METAL', METALS)}
+#ifdef BIG
+const vec4 MAKE[${MAKES.length}] = vec4[${MAKES.length}](${MAKES.map((m) => `vec4(${m.map((v) => v.toFixed(3)).join(', ')})`).join(', ')});
+#endif
 /** Half a band: everything up to b, or everything from a on. */
 float upto(float x, float b, float w) { return clamp((b - x) / w + 0.5, 0.0, 1.0); }
 float from(float x, float a, float w) { return clamp((x - a) / w + 0.5, 0.0, 1.0); }
@@ -296,6 +300,17 @@ void facade(inout vec3 col, inout vec3 glow, vec3 N, vec3 V, vec4 inf, vec4 lk, 
   #else
   }
   #endif
+  #ifdef BIG
+  int make = st > 5.5 && st < 11.5 && !bay && kind != 0 && (kind == 2 || tower) ? orn + ((mark >> 5) & 4) : 0; bool plate = head == 5; // how it is put together, see build/late.ts
+  if (make == 7 && !ground) make = 1;
+  if (st > 5.5) mark &= 127;
+  if (make > 0) {
+    vec4 m = MAKE[make]; float cells = max(1.0, floor((L - 0.35) / m.x)); sp = m.x; ww = make == 1 || make == 3 || make == 7 ? m.y : L / cells - m.x + m.y; s0 = m.z; s1 = m.w; m2 = ww > 3.0 ? 3.0 : ww > 1.9 ? 2.0 : 1.0; dep = make == 2 ? 0.26 : 0.14; skip = 0.0; win = make == 3 ? 5 : 6;
+    if (make == 2 || make > 3 && make < 7) head = 5;
+  }
+  #else
+  const int make = 0; bool plate = head == 5;
+  #endif
   if (!tower && side) {
     sp = max(sp, 2.6) * (kind == 1 ? 1.55 : 1.05); ww = st > 6.5 && st < 7.5 ? ww * 0.9 : kind == 3 && win == 7 ? 1.6 : min(ww, kind == 1 ? 0.9 : 1.1); skip = max(skip, kind == 1 ? 0.35 : 0.1);
     if (ww < 1.3) m2 = 1.0;
@@ -309,7 +324,7 @@ void facade(inout vec3 col, inout vec3 glow, vec3 N, vec3 V, vec4 inf, vec4 lk, 
   float n = max(1.0, floor((L - 0.35) / sp)), cw = L / n;
   ww = min(ww, cw - (tower ? 0.12 : 0.36));
   float iu = floor(u / cw), fu = u - (iu + 0.5) * cw, away = 0.0;
-  bool big = st > 3.5 && st < 4.5 && L > 3.0 || st > 8.5 && st < 12.5, gate = ent && kind == 2 && !shop && ground && L > 1.9 && st > 0.5 && st < 13.5 && !hall && !engines, twin = gate && st < 3.5 && (mark & 64) != 0; // twin: two doors side by side, one for each flat
+  bool big = st > 3.5 && st < 4.5 && L > 3.0 || make > 0 && L > ${LOBBY_FROM.toFixed(1)} || st > 8.5 && st < 12.5, gate = ent && kind == 2 && !shop && ground && L > 1.9 && st > 0.5 && st < 13.5 && !hall && !engines, twin = gate && st < 3.5 && (mark & 64) != 0; // twin: two doors side by side, one for each flat
   if (gate && !big && !bay && !tower && n < 2.5 && floor((v - base) / fh) * fh < 2.4) { // beside the door of a narrow front, where every window would be too close to it: one moves aside and is as wide as fits
     float dx = lk.w / 255.0 * L, m = twin ? 1.42 : 0.96, r = ww * 0.5 + m - 0.01;
     if (abs(0.5 * cw - dx) < r && (n < 1.5 || abs(1.5 * cw - dx) < r)) {
@@ -320,17 +335,18 @@ void facade(inout vec3 col, inout vec3 glow, vec3 N, vec3 V, vec4 inf, vec4 lk, 
       }
     }
   }
-  if (n > 3.5 && kind == 2 && (st > 1.5 && st < 6.5 && win < 4 || st > 9.5 && st < 10.5) && mod(min(iu, n - 1.0 - iu), 2.0) > 0.5 && fract(sd * 0.31) < 0.62) { ww *= win == 1 || win == 2 ? 0.5 : 0.62; m2 = 1.0; if (win == 2) win = 0; } // kitchens and baths have narrow ones
+  if (n > 3.5 && kind == 2 && make == 0 && (st > 1.5 && st < 6.5 && win < 4 || st > 9.5 && st < 10.5) && mod(min(iu, n - 1.0 - iu), 2.0) > 0.5 && fract(sd * 0.31) < 0.62) { ww *= win == 1 || win == 2 ? 0.5 : 0.62; m2 = 1.0; if (win == 2) win = 0; } // kitchens and baths have narrow ones
   if (side && st > 0.5 && st < 6.5 && !bay && n > 1.5) { float r = h21(vec2(iu * 1.7 + 3.0, sd + floor(L))); if (r < 0.27) { ww *= 0.62; s0 += 0.5; m2 = 1.0; } else if (r > 0.87) skip = 1.0; } // backs and sides: baths and stairs lie over each other, with narrow windows or none
   float iv = floor((v - base) / fh), fv = v - base - iv * fh;
   float lo = min(s0, fh * 0.32), hi = fh - min(s1, fh * 0.2), a = ww * 0.5;
-  if (!tower && !tall_ && st < 6.5) hi = min(hi, lo + 2.25); else if (store) hi = min(hi, side ? lo + 1.4 : 3.2);
+  if (!tower && !tall_ && st < 6.5 && make != 2 && make != 6) hi = min(hi, lo + 2.25); else if (store) hi = min(hi, side ? lo + 1.4 : 3.2);
   float on = blank || iv < 0.0 || iv >= lvw ? 0.0 : step(skip, h21(vec2(iu * 3.1 + sd, floor(L * 7.0))));
   #ifdef BIG
   bool loggia = (mark & 16) != 0 && (st > 10.5 && st < 11.5 || flats) && kind != 0 && mod(iu + floor(sd * 0.1), fract(sd * 0.73) < 0.5 ? 2.0 : 3.0) < 0.5 && L > 9.0 && iv > 0.5; // open balconies, one over the other
   bool lobby = st > 10.5 && st < 12.5 && ground && !shopH && !hall && kind == 2 && iv < 0.5 && fh > 2.6;
+  if ((make == 1 || make == 7) && iv > (shopH || !ground ? -0.5 : 0.5) && (n < 1.5 || mod(iu + floor(sd * 0.1), 2.0) < 0.5)) { if (make == 1) loggia = true; else { lo = 0.06; hi = min(fh - 0.4, 2.4); } }
   if (lobby) { a = cw * 0.5 - 0.22; lo = 0.05; hi = fh - 0.45; dep = 0.7; on = 1.0; loggia = false; }
-  if (loggia) { a = cw * 0.5 - 0.12; lo = 0.06; hi = fh - 0.30; dep = 1.15; }
+  if (loggia) { a = cw * 0.5 - 0.12; lo = 0.06; hi = fh - 0.30; dep = 1.15; on = iv < lvw ? 1.0 : 0.0; if (make > 0) head = 5; }
   #endif
   vec2 id = vec2(iu * 13.7 + sd * 1.7, iv * 31.3 + floor(L * 3.0) * 1.9);
   bool door = gate;
@@ -339,14 +355,16 @@ void facade(inout vec3 col, inout vec3 glow, vec3 N, vec3 V, vec4 inf, vec4 lk, 
   bool dock = !(door && abs((iu + 0.5) * cw - (u - du)) < 3.2) && st > 6.5 && st < 7.5 && !shopH && !hall && kind != 0 && ground && iv < 0.5 && H > 4.6 && cw > 3.4 && h21(id + 40.0) < (side ? 0.5 : 0.24);
   if (dock || engines && v < 4.6) on = 0.0;
   #endif
-  if (door && (iv + 1.0) * fh < (big ? 3.6 : 2.4) + fh) { float w = abs((iu + 0.5) * cw + away - (u - du)); if (w < a + (big ? 1.5 : twin ? 1.41 : 0.95)) on = 0.0; }
+  if (door && make > 0 && iv > 0.5 && iv < 1.5 && abs((iu + 0.5) * cw - (u - du)) < a + 1.5) lo = max(lo, 1.0);
+  if (door && (make > 0 ? iv < 0.5 : (iv + 1.0) * fh < (big ? 3.6 : 2.4) + fh)) { float w = abs((iu + 0.5) * cw + away - (u - du)); float to = a + (big ? 1.5 : twin ? 1.41 : 0.95); if (w < to) { if (make > 0 && w - to + a > 0.45) a += w - to; else on = 0.0; } }
   // ---- what the wall is made of ----
   // Brick and cut stone take long to draw. So each of them is drawn once, and before that it is settled where: colour and roughness, how much, and the measure of the stone.
   vec4 B = vec4(col, raw ? 0.0 : side && st < 5.5 ? 1.0 : 0.15), S = vec4(col, (mark & 32) != 0 && !raw ? 0.6 : 0.0);
   float bk = masonry && !(st > 2.5 && st < 3.5 && (face || raw)) ? 1.0 : 0.0, sk = st > 2.5 && st < 3.5 && (face || raw) ? 1.0 : 0.0; vec2 sq = vec2(u, v);
-  bool panel = st > 5.5 && st < 6.5 && head == 5 && !side && !bay;
+  bool panel = st > 5.5 && st < 6.5 && plate && !side && !bay;
   if (!raw && !side && ground && !shop && b0 > 0.5 && (mark & 32) != 0 && st > 1.5) { float k = upto(v, b0 - 0.05, g); S = face ? mix(S, vec4(col * 0.93, 1.0), k) : vec4(trim * 0.92, 1.0); sk = max(sk, k); } // a rough base
-  if (panel) { float m = max(1.0, floor((L - 0.35) / 3.3)); if (m > 5.5 && (mark & 64) == 0 && mod(floor(floor(u / (L / m)) / 3.0), 2.0) > 0.5) { B = vec4(fract(sd * 0.41) < 0.5 ? vec3(0.17, 0.075, 0.05) : vec3(0.33, 0.30, 0.25), 0.1); bk = 0.95; } } // long new fronts change their colour every few windows, but not one that a page has seen
+  if (side && st < 6.5 && st > 1.5 && (mark & 8) != 0) { sk = 1.0; bk = 0.0; S = vec4(col, 0.75); sq *= vec2(2.1, 1.88); } // blocks of concrete, 20 cm high
+  if (panel && make == 0) { float m = max(1.0, floor((L - 0.35) / 3.3)); if (m > 5.5 && (mark & 64) == 0 && mod(floor(floor(u / (L / m)) / 3.0), 2.0) > 0.5) { B = vec4(fract(sd * 0.41) < 0.5 ? vec3(0.17, 0.075, 0.05) : vec3(0.33, 0.30, 0.25), 0.1); bk = 0.95; } } // long new fronts change their colour every few windows, but not one that a page has seen
   #ifdef BIG
   float y1 = base + (lvw > 9.5 ? 3.0 : lvw > 5.5 ? 2.0 : 1.0) * fh; // a tower of the twenties stands on a stone base
   if (st > 9.5 && st < 10.5 && ground) { S = vec4(trim, 0.35); sk = upto(v, y1, g); }
@@ -388,7 +406,7 @@ void facade(inout vec3 col, inout vec3 glow, vec3 N, vec3 V, vec4 inf, vec4 lk, 
   #ifdef BIG
   if (st > 7.5 && st < 8.5) { float m = max(1.0, floor(store ? (L - 0.35) / 9.0 : L / 6.5)), q = fract(u / (L / m)) * L / m; wall *= 1.0 + 0.10 * (upto(q, 0.45, e) + from(q, L / m - 0.45, e)) - 0.2 * band(q, 0.45, 0.55, e); wall = mix(wall, metal * 1.6, band(v, H - 1.15, H - 0.75, g)); }
   #endif
-  if (panel) { // some new fronts have a strip of cedar
+  if (panel && make == 0 && ((mark & 16) == 0 || b0 > 1.04)) { // some new fronts have a strip of cedar
     float m = max(1.0, floor((L - 0.35) / 3.3));
     float x = ent ? u - lk.w / 255.0 * L : u - (floor(m * 0.5) + 0.5) * L / m, k = upto(abs(x), 1.45, e) * step(0.45, fract(sd * 0.23)) * band(v, 0.1, H - 0.05, g);
     vec3 wood = mix(vec3(0.30, 0.155, 0.07), vec3(0.20, 0.10, 0.05), h11(floor(v / 0.14) + sd)) * (1.0 - 0.35 * (1.0 - smoothstep(0.02, 0.08, px)) * band(fract(v / 0.14), 0.0, 0.1, pv / 0.14));
@@ -396,6 +414,17 @@ void facade(inout vec3 col, inout vec3 glow, vec3 N, vec3 V, vec4 inf, vec4 lk, 
   }
   // Soot under the edges and streaks below sills.
   wall *= 1.0 - (side ? 0.14 : 0.07) * smoothstep(0.45, 0.9, nz(vec2(u * 1.3, v * 0.12) + sd));
+  #ifdef BIG
+  if (make > 0) {
+    float in_ = band(v, base, H - topH + 0.15, g), pier = cw * 0.5 - abs(fu); vec3 dim = plate || tower ? col * 0.62 : mix(col * 0.55, FRAME[(L1 >> 3) & 7] * 1.4 + 0.02, step(0.5, fract(sd * 0.37)));
+    if (L > 24.0 && make != 3 && make != 4 && fract(sd * 0.47) < 0.75) wall *= mix(vec3(1.0), fract(sd * 0.19) < 0.5 ? vec3(0.66, 0.62, 0.60) : vec3(1.22, 1.24, 1.26), mod(floor(iu / 3.0), 2.0)); // long fronts change their brick every few windows
+    if (make == 2) { float k = in_ * upto(abs(fu), a + 0.03, e); wall = mix(wall, dim, k); wall *= 1.0 - 0.45 * in_ * band(abs(fu), a - 0.03, a + 0.06, e); wall = mix(wall, trim, 0.9 * upto(abs(fu), 99.0, e) * band(v, H - topH + 0.15, H - topH + 0.42, g)); }
+    else if (make == 4) { wall = mix(wall, vec3(0.42, 0.40, 0.36) * (0.92 + 0.12 * nz(vec2(u, v) * 0.7 + sd)), max(band(fv, fh - 0.30, fh + 1.0, g) * step(-0.5, iv), upto(pier, 0.16, e)) * upto(v, H - topH + 0.05, g)); wall *= 1.0 - 0.3 * band(fv, fh - 0.40, fh - 0.30, g) * step(-0.5, iv) * step(v, H - topH); }
+    else if (make == 5) wall = mix(wall, trim, 0.8 * max(band(fv, lo - 0.14, lo, g), band(fv, hi, hi + 0.10, g)) * in_);
+    else if (make == 6) wall *= 1.0 - 0.22 * in_ * max(band(abs(fu), a - 0.02, a + 0.05, e), band(fv, hi, hi + 0.06, g));
+    else if (make == 3 && ground && !shopH && fract(sd * 0.53) < 0.6) wall *= mix(1.0, 0.5, upto(v, base + fh - 0.16, g));
+  }
+  #endif
   bool quoins = (mark & 8) != 0 && kind == 2 && !bay && L > 1.4;
   if (st > 1.5) {
     if (!side) {
@@ -443,7 +472,7 @@ void facade(inout vec3 col, inout vec3 glow, vec3 N, vec3 V, vec4 inf, vec4 lk, 
   bool atShop = shop && v < 4.2;
   if (atShop && empty_ < 0.5 || store && !side && box > 0.0) goods = shopRoom(vec2(atShop ? us : u - eye.x * dep + 40.0, atShop ? v - 0.05 : fv), eye, atShop ? sells : kindS < 0.4 ? 9 : kindS < 0.6 ? 20 : kindS < 0.8 ? 14 : 8, atShop ? r1 + 0.13 * r2 : h11(sd + 6.0), px);
   // And whatever is written on this wall, in one go: the sign of a shop, the name of a factory, a store or a school, an old advertisement.
-  float ink = 0.0, line = -1.0; bool old_ad = (mark & 64) != 0 && side && ground && L > 8.0 && H > 6.5 && (lk.w < 0.5 || lk.w > 253.5), named = st > 6.5 && st < 7.5 && ent && !side && !bay && L > 13.0 && !shopH;
+  float ink = 0.0, line = -1.0; bool old_ad = (mark & 64) != 0 && side && ground && L > 8.0 && H > 6.5 && (lk.w < 0.5 || lk.w > 253.5), named = st > 6.5 && st < 7.5 && ent && !side && !bay && L > 13.0 && !shopH && (mark & 16) == 0;
   vec2 lp = vec2(u - L * 0.5, v), ls = vec2(1.0); // where in the line, and how wide and high it is
   if (atShop) { line = name; ls = min((sw - 0.6) * 0.92, 4.6) * vec2(1.0, 0.125); lp = vec2(us - sw * 0.5, v - 3.52); if (empty_ > 0.5) { ls = vec2(2.4, 0.3); lp = vec2(us - sw * (r1 < 0.5 ? 0.34 : 0.66), v - 1.78); } }
   else if (hall) { float w = st < 8.5 ? min(L - 0.8, 9.0) : min(L - 0.9, 5.4); line = lk.w; ls = vec2(w, st < 8.5 ? min(w * 0.125, H - 3.7) : w * 0.125); lp.y -= st < 8.5 ? 0.5 * (H + 2.8) : 3.95; }
@@ -484,6 +513,9 @@ void facade(inout vec3 col, inout vec3 glow, vec3 N, vec3 V, vec4 inf, vec4 lk, 
     else if (art) gl *= 1.0 - band(y, 0.735, 0.775, g / (hi - lo));
     else if (win == 5 && st < 8.5 || st > 11.5) { gl *= 1.0 - band(y, 0.24, 0.27, g / (hi - lo)) * step(st, 11.5); }
     else if (win != 6 && win != 7) { gl *= 1.0 - band(y, 0.485, 0.515, g / (hi - lo)); if (win == 3 && y > 0.5) { vec2 z = fract(vec2((x + half_) / half_ * 1.5, (y - 0.5) * 4.0)); gl *= band(z.x, 0.05, 1.05, e / half_ * 1.5) * band(z.y, 0.06, 1.05, g / (hi - lo) * 4.0); } }
+    #ifdef BIG
+    if (loggia && make > 0) gl *= band(q.x, -a * 0.66, a * 0.66, e) * upto(q.y, lo + 2.2, g); // at the back of a balcony a wall with a glass door
+    #endif
     // What one sees in it: a dark room, curtains, a shade half down, now and then a plant or a cat.
     float rnd = h21(id), what = h21(id + 7.0);
     vec3 room = dark, cloth = pick(h21(id + 11.0), vec3(0.50, 0.46, 0.38), vec3(0.36, 0.34, 0.31), vec3(0.55, 0.53, 0.49), vec3(0.30, 0.20, 0.16));
@@ -512,11 +544,11 @@ void facade(inout vec3 col, inout vec3 glow, vec3 N, vec3 V, vec4 inf, vec4 lk, 
     if (tall_) pane_ = mix(lead * 0.42, refl, fres * 0.55); // by day coloured glass is dark from outside
     #endif
     if (art && y > 0.755) { vec2 z = floor(vec2((q.x + a) / 0.16, (y - 0.755) * 12.0)); pane_ = mix(pane_, pick(h21(z + sd), vec3(0.24, 0.20, 0.06), vec3(0.05, 0.14, 0.09), vec3(0.26, 0.22, 0.15), vec3(0.20, 0.05, 0.04)), 0.62 * (1.0 - smoothstep(0.05, 0.2, px))); }
-    vec3 o = mix(reveal, mix(frameC * shade, pane_, gl), in_);
+    vec3 o = mix(reveal, mix((loggia && make > 0 ? mix(frameC, wall * 0.62, max(from(abs(q.x), a * 0.66 + 0.07, e), from(q.y, lo + 2.27, g))) : frameC) * shade, pane_, gl), in_);
     c = mix(c, o, box * (1.0 - far));
     if (st < 5.5 && (mark & 128) != 0 && !bay && h21(id + 21.0) < (side ? 0.07 : 0.03)) { float ac = band(fu, -0.31, 0.31, e) * band(fv, lo + 0.02, lo + 0.42, g) * on; c = mix(c, vec3(0.42, 0.41, 0.37) * (1.0 - 0.4 * band(fract(fv / 0.06), 0.0, 0.4, g / 0.06) * (1.0 - smoothstep(0.02, 0.05, px))), ac); box *= 1.0 - ac; }
     #ifdef BIG
-    if (loggia) { float bar = band(fv, 1.0, 1.08, g) + step(fv, 1.04) * mix(0.32, 1.0 - band(fract(fu / 0.12), 0.0, 0.76, e / 0.12), 1.0 - smoothstep(0.02, 0.06, px)); c = mix(c, frameC * 1.3 + 0.01, clamp(bar, 0.0, 1.0) * box * (1.0 - far)); box *= 1.0 - 0.5 * step(fv, 1.04); }
+    if (loggia || make == 2 && iv > 0.5) { float bar = band(fv, 1.0, 1.08, g) + step(fv, 1.04) * mix(0.32, 1.0 - band(fract(fu / 0.12), 0.0, 0.76, e / 0.12), 1.0 - smoothstep(0.02, 0.06, px)); c = mix(c, frameC * 1.3 + 0.01, clamp(bar, 0.0, 1.0) * box * (1.0 - far)); box *= 1.0 - 0.5 * step(fv, 1.04); }
     #endif
     if (uNight > 0.0) {
       float lit = lobby ? 1.0 : step(1.0 - uLitP, h21(id + 3.3)), tv = lobby ? 0.0 : step(0.94, h21(id + 13.0));
@@ -627,9 +659,10 @@ void facade(inout vec3 col, inout vec3 glow, vec3 N, vec3 V, vec4 inf, vec4 lk, 
   if (st > 11.5 && st < 12.5 && !steel && !flats) c = mix(c, vec3(0.10, 0.14, 0.17), (1.0 - far) * 0.5 * band(fv, hi, fh + 0.1, g));
   if (st > 10.5 && st < 11.5 && kind != 0) c = mix(c, col * 1.10, (1.0 - far) * band(fv, fh - 0.28, fh + 1.0, g));
   if (st > 13.5 && st < 14.5) { // a parking deck: one looks in under lamps, over the rows of cars
-    float y = mod(v, 3.1), w = max(6.0, L / max(1.0, floor(L / 8.0))), x = mod(u, w), top_ = step(H - 1.5, v), way = ent && !side && ground && floor(u / w) == floor(0.5 * L / w) && v < 3.1 ? 1.0 : 0.0;
-    float o = band(y, way > 0.5 ? -1.0 : 1.12, 2.72, pv) * step(v, H - 0.7) * band(x, 0.32, w - 0.32, pu) * (kind == 0 ? 0.0 : 1.0);
-    vec2 k = vec2(u, y) - eye * 4.5; vec2 id2 = vec2(floor(k.x / 2.7), floor(v / 3.1)) + sd;
+    float up = L > 34.0 && kind != 0 && !ent && !shopH ? 3.1 * clamp((u - 7.0) / (L - 14.0), 0.0, 1.0) : 0.0, vv = v - up; // the ramp runs along one side, a storey from end to end
+    float y = mod(vv, 3.1), w = max(6.0, L / max(1.0, floor(L / 8.0))), x = mod(u, w), top_ = step(H - 1.5, v), way = ent && !side && ground && floor(u / w) == floor(0.5 * L / w) && v < 3.1 ? 1.0 : 0.0;
+    float o = band(y, way > 0.5 ? -1.0 : 1.12, 2.72, pv) * step(v, H - 0.7) * step(0.0, vv) * band(x, 0.32, w - 0.32, pu) * (kind == 0 ? 0.0 : 1.0);
+    vec2 k = vec2(u, y) - eye * 4.5; vec2 id2 = vec2(floor(k.x / 2.7), floor(vv / 3.1)) + sd;
     vec3 in_ = mix(vec3(0.030, 0.030, 0.032), vec3(0.085, 0.083, 0.078), smoothstep(0.0, 2.6, k.y));
     float cx = (fract(k.x / 2.7) - 0.5) * 2.7, roof_ = 1.42 - 0.35 * smoothstep(0.45, 0.8, abs(cx)); vec3 pc = pick(h21(id2 + 2.0), vec3(0.35), vec3(0.05), vec3(0.16, 0.03, 0.03), vec3(0.05, 0.09, 0.15));
     in_ = mix(in_, pc * (k.y > 0.92 ? 0.25 : 0.6), step(k.y, roof_) * step(0.25, k.y) * step(abs(cx), 0.86) * step(0.3, h21(id2)) * (1.0 - way));
