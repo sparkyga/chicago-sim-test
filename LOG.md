@@ -62,8 +62,6 @@ Wrong or approximate:
 - The surveyed ground has holes beside some bridge ends. 36 plates of pavement cover them. Their outer edges have no railing.
 - Traffic signals all share one 60-second cycle.
 - Depths of the lake, river and harbors are made up. Beaches shelve, everything else drops off.
-- The pedestrian tunnels under DuSable Lake Shore Drive are not modelled. Use a bridge or a crosswalk. Where a path dips
-  toward one, such as at the Chess Pavilion, the edge of the pavement is ragged.
 - Land outside the map is a made-up street pattern with no buildings beyond about 125 m.
 - Frame rate was not measured on a real graphics card. The machine this was built on has none.
 
