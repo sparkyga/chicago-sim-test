@@ -4,6 +4,8 @@ import { RAMP } from '../../src/landmarks/street/net';
 import { DX, DZ } from '../../src/game/scout';
 import { C } from '../../src/world/classes';
 import { boot, pause } from './boot.mjs';
+import { PASSAGES } from '../../src/landmarks/exteriors/passages.data';
+import { long, through } from '../../src/landmarks/exteriors/passages.ways';
 
 const [, , part, parts, file, near] = process.argv, inner = near ? near.split(' ').map((t) => t.split(',').map(Number)) : null, s = await boot({ radius: 230, settings: { life: 0 } }), { game: G, world: W, player: P } = s, S = G.finder.router.scout, { x0, z0, nx, nz, chunk } = W.man;
 Object.defineProperty(S, 'base', { get: () => null, set() {} }); // not with the help of the last survey
@@ -75,6 +77,11 @@ function lost(cx, cz) {
   }
   return fresh;
 }
+/** The tunnels for walkers: narrow, with bends, below squares that belong to the street. One link for each way through, from the square before one end to the one before the other. */
+function tunnels() {
+  const by = (p) => { let best = null, d = 12; for (const [k, q] of S.spots) { const l = Math.hypot(q[0] - p[0], q[2] - p[1]); if (l < d && on(k) && Math.abs(q[1] - p[2]) < 1.6 && (l < 0.6 || S.walk(q, p[0], p[1], 0.7))) { d = l; best = k; } } return best; };
+  for (const w of PASSAGES) for (const l of through(w)) { const [a, b] = [l[0], l[l.length - 1]].map(by); if (a !== null && b !== null && a < b) links.set(`${a} ${b}`, Math.max(1, Math.round((10 * (long(l) + 2)) / Math.hypot(S.x(a) - S.x(b), S.z(a) - S.z(b))))); else if (process.env.BENT && (a === null || b === null)) console.log(`${w.id}: no square before ${a === null ? l[0] : l[l.length - 1]}`); }
+}
 /** Which of the new places are on a bridge, and which below one. */
 function mark() { let q = 0; for (const [k, [x, y, z]] of S.spots) if (q++ >= told) { if (y > W.surface(x, z).y + 1) deck.add(k); else if (W.ceiling(x, z, y + 1.7) < y + 14) under.add(k); } told = q; }
 for (const [i, j] of tiles) {
@@ -91,6 +98,7 @@ for (const [i, j] of tiles) {
   for (const [, p] of along(wide).values()) S.begin(p);
   S.lookT = 0; while (S.work(400, P, false, 1, (k) => trail.has(k) && wide(k))) await pause();
   for (let go = 0, next = []; go < 4 && (!go || next.length); go++) { for (const p of next) S.begin(p); S.lookT = 0; while (S.work(400, P, false, 1, near)) await pause(); mark(); next = lost(cx, cz); }
+  if (PASSAGES.some(({ at: [x, z] }) => Math.abs(x - cx) < chunk && Math.abs(z - cz) < chunk)) tunnels();
   if (++n % 40 === 0) console.log(`part ${part}: ${n} of ${tiles.length} tiles, ${S.spots.size} squares`);
 }
 const out = new Uint8Array(w * h);
