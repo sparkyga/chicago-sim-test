@@ -102,10 +102,9 @@ On 8c46e096, after the last hand-ins, spread over the machines; `houses`, `apron
 
 ## Open reds, for the eyes
 
-- `free`, seed 380207: a terrace of The Whitney at 1705.2,1559, 13 m up, without a way down. For `ladders.bin`. The gap at 1800,1650 is closed.
-- `free`, seed 771: a gap between two houses at -266.6,-3810.8, older than this round. For eyes-ne.
-- `free`, seed 303763: a gap between two roofs at -2677.25,-2705.85 (3436 and 3438 N Hamilton), there on 5cbb6b35 too.
-- `free`, on foot, no way back: -1030,1896 at 7.9 m (seed 340741, older than this round); 446.75,-325.25; 667.25,-598.25; 197.25,39.25; 1245,935. For `ladders.bin`.
+- Places without a way out: the lead searched the whole map on 8c46e096, eight places; six have ladders now (`ladders.bin`, 1,560, in 5e5f1abc), one is closed, one is the roof beyond the border. The terrace of The Whitney, -1030,1896 and 1245,935 were tried one by one: a way out everywhere.
+- `free`, now and then, a gap between two roofs that catches somebody: 3436 and 3438 N Hamilton (-2677.25,-2705.85, seed 303763), -266.6,-3810.8 (seed 771, older than this round).
+- `free`, seen once each and not repeated: a hover stuck at 610.3,-2498.8 (seed 222), a moped at 309.69,-1998.10 that does not move (seed 51234).
 - `bystanders`, by chance: people look elsewhere 1.2 to 2.5 % of the time in ten runs on fe6b4b9d (mean 1.8), 1.1 to 2.4 % in nine on fe95a354 (mean 1.5); single runs of 3.0 and 3.3 % on the way. "Nobody stops dead" red in 2 of 10, green when repeated. Red in the full set: run it again with other seeds first.
 - `street`, now and then: somebody 0.12 m in a post at -101.7,-2209.1.
 - Narrow sidewalks: `polish-narrow.md`, 256 places. Faults by owner: `polish-faults.md`. Flicker: `polish-flicker-list.md`.
