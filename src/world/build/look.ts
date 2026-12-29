@@ -54,7 +54,17 @@ export interface Look {
   closed?: boolean;
   /** From the book (world/book): how high one storey is, 0 if the rules settle it, and whether every wall is a front. */
   unit: number; round: boolean;
+  /** Only houses by rule until 1945, see PLAN: how the windows go with the door, and what the house stands on. A page never has one. */
+  plan?: number;
+  /** The bay begins on the second floor. */
+  oriel?: boolean;
+  /** Over the middle of a metal cornice: 1 a gable, 2 a low arch. */
+  crest?: number;
 }
+/** Bits for the shader. An old front has a window over its door, and the others share what is left beside it: ONE is narrower than those beside it, EVEN is like them. Two and more flats over each other have
+ *  their stair behind the door, and its windows lie LOWer than the floors. PANE: a wide window is a big pane under a low one, as in a parlor of 1900. FOOT: wooden houses stand on common brick, rough stone or
+ *  red brick (16, 32, 48). CAPS: boards that stand out over the windows, with a point in the middle. */
+export const PLAN = { ONE: 1, EVEN: 2, LOW: 4, PANE: 8, FOOT: 16, CAPS: 64 } as const;
 export const WIN = { TALL: 0, PAIR: 1, TRIPLE: 2, SMALL: 3, STEEL: 4, WIDE: 5, SLIDER: 6, FRENCH: 7 } as const;
 export const HEAD = { STONE: 0, ARCH: 1, ROUND: 2, BRICK: 3, HOOD: 4, NONE: 5, WOOD: 6, FULL: 7 } as const;
 export const TOP = { COPING: 0, METAL: 1, STONE: 2, STEP: 3, CURVE: 4, GABLE: 5, MANSARD: 6, PIERS: 7 } as const;
@@ -145,7 +155,8 @@ function decade(L: Look, r: (k: number) => number, pitched: boolean, shop: boole
   const { style: st, era, year, cellar, flats } = L, S = SHARES[st === STYLE.STORE ? STYLE.BRICK : st].find(([y]) => era < y)![1], W = PORCH, brick = st >= STYLE.BRICK && st <= STYLE.STORE;
   L.win = draw(S.win, r(4)); L.head = draw(S.head, r(5)); L.trim = draw(S.trim, r(16)); L.frame = draw(S.frame, r(17));
   if (brick && L.head === HEAD.NONE && !(year >= 1946 && year < 1980)) L.head = HEAD.BRICK;
-  const c = pitched ? 0 : S.crown[2 * draw(S.crown.filter((_, i) => i & 1), r(7))]; L.top = c >> 2;
+  // The pages of houses with a gable say nothing about the edge of the roof, and were counted as a plain one. Old wooden houses with a flat roof have a cornice of boards or metal.
+  const crown = st === STYLE.FRAME && era < 1946 ? [6, 58, 4, 22, 0, 20] : S.crown, c = pitched ? 0 : crown[2 * draw(crown.filter((_, i) => i & 1).map((w, i) => (era < 1912 && brick && !crown[2 * i] ? w * 0.4 : w)), r(7))]; L.top = c >> 2;
   L.mark = (L.mark & (MARK.OLD | MARK.AD)) | (c & 3) | (r(18) * 100 < S.marks[0] ? MARK.BELT : 0) | (r(19) * 100 < S.marks[1] ? MARK.QUOINS : 0) | (r(12) * 100 < Math.max(S.marks[3], st === STYLE.FRAME || st === STYLE.MODERN ? 0 : 12) ? MARK.ROUGH : 0);
   L.orn = brick && era > 1911 && era < 1940 && r(14) < 0.45 ? 1 + Math.floor((r(14) / 0.45) * 3) : 0;
   L.bay = draw(S.bay, r(9)); L.seen = pitched && L.bay > 0 ? true : undefined;
@@ -158,6 +169,13 @@ function decade(L: Look, r: (k: number) => number, pitched: boolean, shop: boole
   if (!shop && flats > 2 && era >= 1992 && st !== STYLE.MODERN && L.yard > 4.6 && r(41) < 0.3) p = W.STACK; // a balcony for every flat, one over the other, in front of three-flats of the nineties and later
   if ((p === W.WIDE || p === W.STACK) && L.bay || (p === W.WIDE || p === W.STACK || p === W.PIERS) && L.yard <= 4.6) p = st === STYLE.FRAME ? W.POSTS : r(43) < 0.5 ? W.HOOD : W.NONE;
   L.porch = p;
+  if (era < 1946 && !shop && st >= STYLE.FRAME && st <= STYLE.COURTYARD) {
+    const q = r(44), tall = L.win === WIN.TALL || L.win === WIN.SMALL, block = st === STYLE.COURTYARD;
+    L.plan = (tall ? (q < 0.8 ? PLAN.EVEN : PLAN.ONE) : q < 0.86 ? PLAN.ONE : 0) | (block || flats > 2 && r(45) < 0.5 ? PLAN.LOW : 0) | PLAN.PANE;
+    if (st === STYLE.FRAME) L.plan |= PLAN.FOOT * (r(46) < 0.42 ? 1 : r(46) < 0.72 ? 2 : 3) | (era < 1906 && r(47) < 0.45 ? PLAN.CAPS : 0);
+    if (L.bay === 1 && era > 1882 && era < 1916 && r(48) < 0.16) L.oriel = true;
+    if (L.top === TOP.METAL && st !== STYLE.FRAME && era < 1910 && r(49) < 0.3) L.crest = r(49) < 0.2 ? 1 : 2;
+  }
 }
 
 /** Lay the clothes of houses.bin over the buildings of a chunk. `far` tiles hold the same buildings without the garages, in the same order.
