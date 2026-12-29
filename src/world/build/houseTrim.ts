@@ -118,7 +118,7 @@ export function houseTrim(a: Pack['a'], size: number, S: Shape, H: HeightGrid, p
       [3 + (bseed[b] % 2), Math.floor(dice(bseed[b], 95 + row) * 10), 9].forEach((n, k) => { const u = -0.3 + k * 0.42; for (const q of LEDS[n]) { const [u0, u1, v0, v1] = LED[q]; bar(u + u0, u + u1, v0, v1, lit); } });
     }
   };
-  /** What hangs out of the fronts within reach of a trunk, without being a porch: bays, roofs over doors, canopies, balconies. Numbers as in `pads`, without the heights. For the trees (trunks.ts). */
+  /** What hangs out of the fronts within reach of a trunk, without being a porch: bays, roofs over doors, canopies, balconies, and the walk to the door. Numbers as in `pads`, without the heights. For the trees (trunks.ts). */
   const over: number[] = ((a as unknown as { over?: number[] }).over = []), hang = (X: number, Z: number, ang: number, d: number, z0: number, z1: number) => { over.push(X, Z, ang, 0, d, z0, z1); };
   /** A railing of thin bars with a rail on top: from one local point to another, both at the foot. */
   const rail = (p: number[], q: number[], h: number, col: number) => {
@@ -257,6 +257,7 @@ export function houseTrim(a: Pack['a'], size: number, S: Shape, H: HeightGrid, p
         if (K.beside) { const at = (d: number, u: number) => { const q = end - (twin ? 1.1 : BESIDE.landing / 2) + 0.05 + u, x = X + nx * d + ux * K.beside * q, z = Z + nz * d + uz * K.beside * q; return [x, H.at(x, z) + 0.17, z]; }, Q = [at(0.1, 0), at(0.1, 1), at(far + 0.1, 1), at(far + 0.1, 0)]; if (K.beside > 0) Q.reverse(); S.at(0, 0, 0); if (far && far < 4) S.quad(Q[0], Q[1], Q[2], Q[3], 0xc4bdb0, WALK); continue; }
         const stop = far + (roadway(kind(X + nx * far, Z + nz * far)) ? -0.3 : 0.1);
         if (far && stop > end + 0.5) {
+          { const h = big ? 1.1 : 0.68; hang(X, Z, ang, stop, -h, h); }
           S.at(0, 0, 0);
           for (let d = end, m = Math.max(1, Math.round((stop - end) / 2.4)), step = (stop - end) / m, k = 0; k < m; k++, d += step) {
             const at = (d: number, o: number) => { const x = X + nx * d + ux * o, z = Z + nz * d + uz * o; return [x, H.at(x, z) + 0.17, z]; }, hw = big ? 1.1 : 0.68;
