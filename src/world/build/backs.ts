@@ -7,6 +7,9 @@ const SHEET = 0x67625c, dim = (c: number, k: number) => [16, 8, 0].reduce((v, s)
 /** Gray paint or wood gone gray, brown stain, new lumber, dark red. */
 const WOOD = [0x74726c, 0x65645f, 0x7f7c74, 0x6d6a63, 0x5b5a57, 0x7f7c74, 0x756f64, 0x6f5c49, 0x6e513d, 0x7a5f45, 0x86705a, 0x8c7759, 0x5b3e33, 0xa09b8e], DOOR = [0x3b2f28, 0x2c3a33, 0x8f8b82, 0x4d3a2e, 0x27292b, 0x5e2f28];
 
+/** Where a tool wants to know what was built (tests/tools/backs.mjs), it puts a list here. */
+export const tally: { to: { what: string; x: number; z: number }[] | null } = { to: null };
+
 export interface Porch {
   K: Look; /** Height of floor k over the ground. */ z0: (k: number) => number; /** Floors, and the height of one. */ n: number; fh: number;
   /** Along the wall and out of it. */ w: number; D: number; /** The top of the wall. */ H0: number; /** The end where the stairs are: 1 or -1. */ dir: number;

@@ -9,8 +9,8 @@ import { PARAPET, PLAIN, frontLook, goesOn } from './facades';
 import type { Posts } from './props';
 import { COURT, LOBBY, courtOf, noteDoor, stands, surround, tight, tiles, undercroft } from './court';
 import type { Shape } from './shape';
-import { backPorch } from './backs';
-import { aerial, deckOn, solar } from './rooftop';
+import { backPorch, tally } from './backs';
+import { aerial, deckOn, solar, stairUp } from './rooftop';
 
 /** Surface codes of railings made of thin bars, brick, boards, concrete, cloth, louvers, shingles, front walks and open stairs. */
 const BARS = 40, BRICK = 20, BOARDS = 22, CONCRETE = 23, CLOTH = 26, LOUVER = 30, SHINGLE = 35, WALK = 60, TREADS = 61;
@@ -56,6 +56,8 @@ export function houseTrim(a: Pack['a'], size: number, S: Shape, H: HeightGrid, p
     if (di) for (let i = 0; i < di.length; i += 3) if (dk[di[i]] === C.PLATFORM) { const [x0, z0, x1, z1, x2, z2] = [0, 1, 2].flatMap((e) => [dxy[di[i + e] * 2] * k, dxy[di[i + e] * 2 + 1] * k]), n = Math.min(60, Math.ceil(Math.max(Math.hypot(x1 - x0, z1 - z0), Math.hypot(x2 - x0, z2 - z0), Math.hypot(x2 - x1, z2 - z1)))) || 1; for (let u = 0; u <= n; u++) for (let v = 0; v <= n - u; v++) mark(x0 + ((x1 - x0) * u + (x2 - x0) * v) / n, z0 + ((z1 - z0) * u + (z2 - z0) * v) / n, 1.6); }
     return M;
   })();
+  /** Does a tree stand within r of a point? */
+  const trunk = (x: number, z: number, r: number) => { const k = size / 65535, X = c + x, Z = c + z; for (let i = 0; i < (a.tx?.length ?? 0); i++) if (Math.abs(a.tx[i] * k - X) < r && Math.hypot(a.tx[i] * k - X, a.ty[i] * k - Z) < r) return true; return false; };
   /** Would something that reaches d out of a wall, w to both sides of X, Z, stand in the way of trains? What lies in the next chunk is not known here:
    *  there house b has to say whether it stands beside rails (bit 32, from build_houses.py). Beside a platform (bit 64) nothing may reach out at all. */
   const busy = (b: number, X: number, Z: number, ux: number, uz: number, nx: number, nz: number, w: number, d: number) => {
@@ -316,7 +318,8 @@ export function houseTrim(a: Pack['a'], size: number, S: Shape, H: HeightGrid, p
           if (!free || busy(b, c + X, c + Z, ux, uz, nx, nz, w / 2 + 0.2, D + 0.3)) continue;
           // Boarded up it is solid, so there has to be room to walk around it.
           const roomy = [0.3, D / 2, D + 1.2].every((u) => [-w / 2 - 1.1, -w / 2 - 0.5, 0, w / 2 + 0.5, w / 2 + 1.1].every((v) => u < D && !v || !taken(...at(u, v))));
-          S.at(c + X, y0, c + Z, ang);
+          const q = [[-0.2, -w / 2 - 0.45], [D + 0.45, -w / 2 - 0.45], [D + 0.45, w / 2 + 0.45], [-0.2, w / 2 + 0.45]].flatMap(([u, v]) => at(u, v)); ((a as unknown as { porches?: Float32Array[] }).porches ??= []).push(Float32Array.from(q, (v) => v + c)); // no tree grows through the boards
+          S.at(c + X, y0, c + Z, ang); tally.to?.push({ what: low ? 'steps behind cottages' : fresh ? 'decks behind new flats' : 'wooden stairs', x: c + X, z: c + Z });
           backPorch(S, { K, near: close, z0, n: low ? 1 : Math.min(lv, 5), fh, w, D, H0, dir: side * (t % 2 ? -1 : 1), roomy, holes: Array.from({ length: cols }, (_, i) => mid + o - (i + 0.5) * cw), pad: (u0, u1, w0, w1, l, h) => pads.push(c + X, c + Z, ang, u0, u1, w0, w1, y0 + l, y0 + h) }); some = true; break;
         }
       }
@@ -380,10 +383,17 @@ export function houseTrim(a: Pack['a'], size: number, S: Shape, H: HeightGrid, p
       if (tops.some((r) => inRing(r, c + x, c + z))) return false;
       laid.push(x, z, m); S.at(c + x, top, c + z, ang); return true;
     };
-    const busy = (a.broof?.[b] ?? 0) >> 5, page = !!pageOf(a, b), small = <T,>(f: () => T) => { const m = S.idx; S.idx = close; f(); S.idx = m; }; // busy: how much stands on it in the picture from the air, 0 to 7
+    const full = (a.broof?.[b] ?? 0) >> 5, page = !!pageOf(a, b), small = <T,>(f: () => T) => { const m = S.idx; S.idx = close; f(); S.idx = m; }; // full: how much stands on it in the picture from the air, 0 to 7
     if (st === STYLE.GARAGE) { // where people live close together the garage carries the garden
       const w = Math.min(bl - 0.75, 6.6), e = Math.min(deep - 0.75, 6.6);
-      if (area > 24 && area < 130 && w > 2.6 && e > 2.6 && d(140) < (busy > 3 ? 0.9 : busy === 3 ? 0.45 : 0.03) && at(bl / 2, deep / 2, w, e)) deckOn(S, sd, w, e, close, d(139) < 0.3);
+      if (area > 24 && area < 130 && w > 2.6 && e > 2.6 && d(140) < (full > 3 ? 0.9 : full === 3 ? 0.45 : 0.03) && at(bl / 2, deep / 2, w, e)) {
+        deckOn(S, sd, w, e, close, d(139) < 0.3); tally.to?.push({ what: 'decks on garages', x: c + ax, z: c + az }); const g = bgmed[b] * 0.01, h = top - g;
+        for (let i = 0; i < n && h < 4; i++) { // and stairs up to it from the garden
+          const j = (i + 1) % n, x = R.r[i * 2], z = R.r[i * 2 + 1], l = Math.hypot(R.r[j * 2] - x, R.r[j * 2 + 1] - z), vx = (R.r[j * 2] - x) / l, vz = (R.r[j * 2 + 1] - z) / l, X = x + (vx * l) / 2, Z = z + (vz * l) / 2;
+          if (l < 4.4 || (vf[rv0[pr0[q]] + i] & 3) > 1 /* there is its door */ || [-1, -0.5, 0, 0.5, 1].some((m) => [0.3, 1.5].some((o) => { const p = X + vx * m * (l / 2 - 0.2) - vz * o, q = Z + vz * m * (l / 2 - 0.2) + vx * o, k = kind(c + p, c + q); return p < -c || q < -c || p > c || q > c || !k || k <= 7 || taken(p, q); })) || trunk(X - vz * 0.5, Z + vx * 0.5, l / 2) || busy(b, c + X, c + Z, vx, vz, -vz, vx, l / 2, 1.2)) continue;
+          const a = Math.atan2(-vx, -vz); tally.to?.push({ what: 'stairs up to them', x: c + X, z: c + Z }); S.at(c + X, g, c + Z, a); stairUp(S, sd, Math.min(l / 2, 2.4), h, close); pads.push(c + X, c + Z, a, 0, 1, -Math.min(l / 2, 2.4), Math.min(l / 2, 2.4), g - 0.5, g - 0.2); break;
+        }
+      }
       return;
     }
     const old = st === STYLE.BRICK || st === STYLE.GREYSTONE || st === STYLE.STORE || st === STYLE.COURTYARD || st === STYLE.FRAME;
@@ -391,10 +401,10 @@ export function houseTrim(a: Pack['a'], size: number, S: Shape, H: HeightGrid, p
     const stack = (t: number, s: number, h: number) => { if (at(t, s, 0.25, 0.25)) S.cyl(0, 0, 0, h, 0.09, 0.09, 5, 0x77746d); };
     /** A deck where the picture shows a full roof on a small house: at the back end, away from the street. */
     const onDeck = () => {
-      if (page || area > 420 || deep < 4 || d(130) > (busy > 4 ? 0.65 : busy === 4 ? 0.35 : busy === 3 ? 0.12 : 0.02)) return;
+      if (page || area > 420 || deep < 4 || d(130) > (full > 4 ? 0.65 : full === 4 ? 0.35 : full === 3 ? 0.12 : 0.02)) return;
       const w = Math.min(bl * 0.38, 3.6 + 3 * d(131)), e = Math.min(deep - 1.3, 5), s = rv0[pr0[q]]; let back = 1; // which end of the longest wall lies at the back
       for (let i = 0; i < n; i++) if ((vf[s + i] & 3) === 2 && vf[s + i] & 4) { const j = (i + 1) % n, t = ((R.r[i * 2] + R.r[j * 2]) / 2 - ax) * ux + ((R.r[i * 2 + 1] + R.r[j * 2 + 1]) / 2 - az) * uz; back = t < bl / 2 ? 1 : -1; }
-      if (w > 2.6 && e > 2.4 && at(back > 0 ? bl - w / 2 - 0.7 : w / 2 + 0.7, deep / 2, w, e)) deckOn(S, sd, w, e, close, d(132) < 0.12);
+      if (w > 2.6 && e > 2.4 && at(back > 0 ? bl - w / 2 - 0.7 : w / 2 + 0.7, deep / 2, w, e)) { deckOn(S, sd, w, e, close, d(132) < 0.12); tally.to?.push({ what: 'decks on roofs', x: c + ax, z: c + az }); }
     };
     /** Domes and panes that let light into the middle of the house, panels for power, an old aerial. */
     const windows = () => {
@@ -415,12 +425,12 @@ export function houseTrim(a: Pack['a'], size: number, S: Shape, H: HeightGrid, p
     } else if (st === STYLE.MODERN) {
       if (area > 90 && d(3) < 0.75 && at(bl * (0.35 + 0.3 * d(4)), deep * 0.5, 3, 2.4)) { S.box(0, 1.2, 0, 3, 2.4, 2.4, d(5) < 0.5 ? 0x8b8780 : 0x5e5c5a, 0, 'b'); S.quad([0.4, 0.05, 1.22], [1.3, 0.05, 1.22], [1.3, 2.05, 1.22], [0.4, 2.05, 1.22], 0x3b3d3f); }
       onDeck(); windows();
-      if (area > 90 && busy < 4 && d(6) < 0.25 && at(bl * 0.2, deep * 0.5, 4, 3)) { S.quad([-2, 0.18, 1.5], [2, 0.18, 1.5], [2, 0.18, -1.5], [-2, 0.18, -1.5], 0x8d6c4d, BOARDS); for (const o of [1, -1]) { rail([-2, 0.18, o * 1.5], [2, 0.18, o * 1.5], 1, 0x24272a); rail([o * 2, 0.18, 1.5], [o * 2, 0.18, -1.5], 1, 0x24272a); } }
+      if (area > 90 && full < 4 && d(6) < 0.25 && at(bl * 0.2, deep * 0.5, 4, 3)) { S.quad([-2, 0.18, 1.5], [2, 0.18, 1.5], [2, 0.18, -1.5], [-2, 0.18, -1.5], 0x8d6c4d, BOARDS); for (const o of [1, -1]) { rail([-2, 0.18, o * 1.5], [2, 0.18, o * 1.5], 1, 0x24272a); rail([o * 2, 0.18, 1.5], [o * 2, 0.18, -1.5], 1, 0x24272a); } }
       for (let k = 0, m = Math.min(8, Math.max(2, Math.round(area / 110))); k < m; k++) cooler(bl * 0.72 + (k % 4) * 1.3 - 1, deep * (0.3 + (k >> 2) * 0.12));
     }
     if (st === STYLE.INDUSTRIAL || st === STYLE.BIGBOX || st === STYLE.CIVIC || st === STYLE.CHURCH && area > 500 || st === STYLE.STORE && area > 500) {
       for (let k = 0, m = Math.min(7, 1 + Math.round(area / 420)); k < m; k++) if (at(bl * (0.12 + 0.76 * ((k + 0.5) / m)), deep * (0.4 + 0.25 * (k % 2)), 2.6, 1.7)) { S.box(0, 0.75, 0, 2.6, 1.3, 1.7, 0xa3a199, 0, 'b'); S.quad([-1.1, 0.35, 0.86], [0.4, 0.35, 0.86], [0.4, 1.2, 0.86], [-1.1, 1.2, 0.86], 0x5e605f, LOUVER); }
-      if (st === STYLE.INDUSTRIAL && top - bgmed[b] * 0.01 > 11 && at(bl * 0.2, deep * 0.35, 3.4, 3.4)) { // a wooden tank on steel legs
+      if (st === STYLE.INDUSTRIAL && top - bgmed[b] * 0.01 > 11 && K.era < 1935 && d(150) < 0.1 && at(bl * 0.2, deep * 0.35, 3.4, 3.4)) { // few are left: the map knows four // a wooden tank on steel legs
         for (const [o, u] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) S.beam([o * 1.3, 0, u * 1.3], [o * 1, 3.2, u * 1], 0.16, 0x4a4641);
         S.cyl(0, 0, 3.2, 6.4, 1.65, 1.6, 10, 0x6d5642, BOARDS, false); S.cyl(0, 0, 6.4, 7.5, 1.75, 0.05, 10, 0x57534e, 0, false); S.quad([-1.6, 3.2, -1.6], [1.6, 3.2, -1.6], [1.6, 3.2, 1.6], [-1.6, 3.2, 1.6], 0x4a4641);
       }
@@ -428,7 +438,7 @@ export function houseTrim(a: Pack['a'], size: number, S: Shape, H: HeightGrid, p
     if (st === STYLE.TOWER_OLD || st === STYLE.TOWER_CONCRETE || st === STYLE.TOWER_GLASS) { // machinery of the elevators, in the colours of the house
       const w = Math.min(bl * 0.42, 14), e = Math.min(deep * 0.42, 9), f = paintOf(a, b).front, h = 3.4 + 2.2 * d(3), col = hex(f.map((v) => v * 0.86));
       if (at(bl * 0.5, deep * 0.5, w, e)) { S.box(0, h / 2, 0, w, h, e, col, st === STYLE.TOWER_OLD ? BRICK : CONCRETE, 'b'); S.quad([-w * 0.3, h * 0.35, e / 2 + 0.03], [w * 0.3, h * 0.35, e / 2 + 0.03], [w * 0.3, h * 0.75, e / 2 + 0.03], [-w * 0.3, h * 0.75, e / 2 + 0.03], 0x5c5d5b, LOUVER); }
-      if (st === STYLE.TOWER_OLD && at(bl * 0.2, deep * 0.5, 3, 3)) { S.cyl(0, 0, 0.8, 4, 1.5, 1.5, 10, 0x6d5642, BOARDS, false); S.cyl(0, 0, 4, 4.9, 1.6, 0.05, 10, 0x57534e, 0, false); }
+      if (st === STYLE.TOWER_OLD && d(151) < 0.35 && at(bl * 0.2, deep * 0.5, 3, 3)) { S.cyl(0, 0, 0.8, 4, 1.5, 1.5, 10, 0x6d5642, BOARDS, false); S.cyl(0, 0, 4, 4.9, 1.6, 0.05, 10, 0x57534e, 0, false); }
       for (let k = 0; k < 3; k++) if (at(bl * (0.72 + 0.09 * k), deep * 0.3, 2, 2)) S.box(0, 0.9, 0, 1.9, 1.8, 1.9, 0xa3a199, LOUVER, 'b');
     }
   }

@@ -153,6 +153,13 @@ function clearDecks(a: Record<string, any>, rings: Clearing[], size: number) {
   }
 }
 
+/** Take out the trees that would grow through a back porch. Seen from the air many of them were the porch itself. */
+function fell(a: Record<string, any>, porches: Float32Array[], size: number) {
+  if (!a.tx || !porches.length) return;
+  const q = size / 65535, stay: number[] = []; for (let i = 0; i < a.tx.length; i++) if (!porches.some((r) => Math.abs(a.tx[i] * q - r[0]) < 14 && inRing(r, a.tx[i] * q, a.ty[i] * q))) stay.push(i);
+  if (stay.length < a.tx.length) for (const k of ['tx', 'ty', 'th', 'tr']) a[k] = a[k].constructor.from(stay, (i: number) => a[k][i]);
+}
+
 /** Lower the buildings that stand on the given spots, or leave them out. */
 function cutDown(a: Record<string, any>, cuts: number[][], size: number) {
   for (let b = 0; b < (a.bstyle?.length ?? 0); b++) {
@@ -262,6 +269,7 @@ self.onmessage = async (e: MessageEvent<Job>) => {
       const docks = j.float?.length && a.cls ? docked(j.float) : undefined;
       const base = ((j.want ?? WANT.ALL) & WANT.BASE) > 0, t0 = performance.now(), H = docks ? new Stand(a.hgt as Int16Array, a.cls as Uint8Array, docks) : new HeightGrid(a.hgt as Int16Array), posts: number[] = [], steps: number[] = [], doors: number[] = [], pads: number[] = [];
       const decks = buildDecks(p, j.size), ground = buildGround(p, j.size, decks && new DeckGrid(decks, 0, 0), docks), facades = base && a.bstyle ? buildFacades(p) : null, props = buildProps(p, j.size, H, posts, steps, doors, pads);
+      fell(a, (a as { porches?: Float32Array[] }).porches ?? [], j.size);
       const bare = (j.clear ?? []).filter((c) => c.what & 1), trees = buildTrees(p, j.size, H, posts, steps, (x, z) => bare.some((c) => inRing(c.ring, x, z))); let had = posts.length;
       const green = await grow(p, j, H, ground, trees, posts, steps, doors, pads, decks?.tri, facades); // before the posts are packed: sheds and grills are solid
       if (!base) { // the rest is there already

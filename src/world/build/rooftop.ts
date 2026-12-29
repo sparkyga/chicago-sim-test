@@ -29,6 +29,14 @@ export function deckOn(S: Shape, sd: number, w: number, e: number, near: Idx, pe
   S.idx = main;
 }
 
+/** Open stairs up along a wall `h` high, w to both sides of the middle. The frame is the foot of the wall: x out of it, z along it. */
+export function stairUp(S: Shape, sd: number, w: number, h: number, near: Idx) {
+  const c = LUMBER[sd % 5], o = sd & 4 ? 1 : -1, r = Math.min(w * 2 - 1, h * 1.15), a = -o * (w - 0.1), b = a + o * r, top = h + 0.24, main = S.idx, e = Math.max(b, b + o * 0.9) , f = Math.min(b, b + o * 0.9);
+  S.quad([0.06, -0.1, a], [0.96, -0.1, a], [0.96, top, b], [0.06, top, b], c, 61, true); S.quad([0.02, top, e], [0.98, top, e], [0.98, top, f], [0.02, top, f], c, BOARDS, true);
+  railing(S, near, [0.96, 0, a], [0.96, top, b], 0.9, c); railing(S, near, [0.96, top, e], [0.96, top, f], 1, c); S.idx = near; S.quad([0.97, -0.25, a], [0.97, top - 0.15, b], [0.97, top + 0.1, b], [0.97, 0, a], c, 0, true); S.idx = main;
+  S.box(0.92, top / 2 - 0.1, b + o * 0.84, 0.12, top + 0.2, 0.12, c, 0, 'tb');
+}
+
 /** Panels in rows, tilted towards `sx, sz`, which is where the south lies in this frame. */
 export function solar(S: Shape, w: number, e: number, sx: number, sz: number) {
   const across = Math.abs(sz) > Math.abs(sx), run = across ? e : w, wide = (across ? w : e) / 2, s = Math.sign(across ? sz : sx), n = Math.floor(run / 1.5);
