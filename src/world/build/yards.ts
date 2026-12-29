@@ -411,6 +411,12 @@ export function buildYards(p: Pack, plan: Uint8Array | null, size: number, L: La
     for (let k = 0; k < steps.length; k += STOOP.n) T.box(steps[k], steps[k + 1], steps[k + 2], 0, steps[k + 6] + (steps[k + 5] - 1) * steps[k + 7], -steps[k + 8] / 2, steps[k + 8] / 2);
     for (let k = 0; k < pads.length; k += 9) T.box(pads[k], pads[k + 1], pads[k + 2], pads[k + 3], pads[k + 4], pads[k + 5], pads[k + 6]);
     for (let k = 0; k < feet.length; k += 7) T.box(feet[k], feet[k + 1], feet[k + 2], feet[k + 3], feet[k + 4], feet[k + 5], feet[k + 6]);
+    // A car gets out of its garage: before every door that has paving within six metres, see "garage door" in render/walls.ts.
+    for (let b = 0; b < (bstyle?.length ?? 0); b++) if (bstyle[b] === STYLE.GARAGE) for (let r = pr0[bp0[b]], i = rv0[r], e = rv0[r + 1]; i < e; i++) {
+      const j = i + 1 < e ? i + 1 : rv0[r], ax = mid + vxy[i * 2] * 0.01, az = mid + vxy[i * 2 + 1] * 0.01, dx = mid + vxy[j * 2] * 0.01 - ax, dz = mid + vxy[j * 2 + 1] * 0.01 - az, l = Math.hypot(dx, dz); if ((vf[i] & 3) < 2 || l <= 3.2) continue;
+      const nx = -dz / l, nz = dx / l, X = ax + dx / 2, Z = az + dz / 2; let to = 0.25; while (to < 6 && !PUBLIC.has(at(X + nx * to, Z + nz * to))) to += 0.25;
+      if (to < 6) T.box(X, Z, Math.atan2(-nz, nx), 0, to + 0.3, 0.3 - l / 2, l / 2 - 0.3, 0);
+    }
     // Whoever comes out of a door gets to the next walk.
     for (const n of ways) { let to = n[4]; const paved = (d: number) => { const k = at(n[0] + n[2] * d, n[1] - n[3] * d); return WALK.has(k) || PUBLIC.has(k) || k === C.PARKING; }; while (to < 14 && !paved(to)) to += 0.25; T.box(n[0], n[1], Math.atan2(n[3], n[2]), n[4], to < 14 ? to + 0.3 : 8, -0.62, 0.62, 0); } // without a walk it is the first steps over the lawn that stay free
     return T;
