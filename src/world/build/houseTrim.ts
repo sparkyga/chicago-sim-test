@@ -21,7 +21,7 @@ const LEDS = ['abcdef', 'bc', 'abged', 'abgcd', 'fgbc', 'afgcd', 'afgedc', 'abc'
 
 /** What stands before, behind and on top of the ordinary houses: steps and porches, balconies, canopies, the wooden stairs of the alleys, chimneys,
  *  coolers, tanks. All placed by rule, in the measure of `floors` and `frontOf`, so that doors meet steps. */
-export function houseTrim(a: Pack['a'], size: number, S: Shape, H: HeightGrid, posts: Posts, steps: number[], doors: number[], pads: number[], own = new Uint32Array(a.bstyle.length + 1)) {
+export function houseTrim(a: Pack['a'], size: number, S: Shape, H: HeightGrid, posts: Posts, steps: number[], doors: number[], pads: number[], own = new Uint32Array(a.bstyle.length + 1), /** Where back porches stand, as in `pads`: x, z, angle, from and to along it and beside it. */ feet: number[] = []) {
   const { bp0, pr0, rv0, vxy, vf, pz1, bstyle, bseed, bflag, bfl, bgmed, proof } = a;
   const c = size / 2, tops = (a as unknown as { tops?: Float32Array[] }).tops ?? []; // roofs, or parts of them, that are kept free
   const rings: { r: Float32Array; x0: number; x1: number; z0: number; z1: number }[] = [];
@@ -333,10 +333,11 @@ export function houseTrim(a: Pack['a'], size: number, S: Shape, H: HeightGrid, p
     const deck = (y: number, a: number, e: number) => { S.quad([0, y, e], [D, y, e], [D, y, a], [0, y, a], col, BOARDS, true); S.quad([D, y - 0.23, e], [D, y - 0.23, a], [D, y, a], [D, y, e], col); for (const [z, o] of [[e, 1], [a, -1]]) S.quad([o > 0 ? 0 : D, y - 0.23, z], [o > 0 ? D : 0, y - 0.23, z], [o > 0 ? D : 0, y, z], [o > 0 ? 0 : D, y, z], col); };
     const flight = (x0: number, x1: number, ya: number, za: number, yb: number, zb: number) => { S.quad([x0, ya, za], [x1, ya, za], [x1, yb, zb], [x0, yb, zb], col, TREADS, true); S.quad([x1, ya - 0.12, za], [x1, yb - 0.12, zb], [x1, yb + 0.14, zb], [x1, ya + 0.14, za], col, 0, true); S.quad([x1, ya + 0.8, za], [x1, yb + 0.8, zb], [x1, yb + 0.88, zb], [x1, ya + 0.88, za], col, 0, true); };
     if (n < 2) { // a cottage: a floor before the back door, and steps down beside it
-      const y = z0(0); deck(y + 0.03, -w / 2, w / 2); rail([D - 0.03, y, w / 2], [D - 0.03, y, -w / 2], 0.95, col); rail([0, y, (-dir * w) / 2], [D, y, (-dir * w) / 2], 0.95, col);
+      const y = z0(0), end = dir * (w / 2 + y * 1.25); feet.push(c + X, c + Z, ang, 0, D, Math.min(-w / 2, end), Math.max(w / 2, end)); deck(y + 0.03, -w / 2, w / 2); rail([D - 0.03, y, w / 2], [D - 0.03, y, -w / 2], 0.95, col); rail([0, y, (-dir * w) / 2], [D, y, (-dir * w) / 2], 0.95, col);
       flight(0.15, D - 0.1, -0.1, dir * (w / 2 + y * 1.25), y, dir * (w / 2)); for (const o of [-1, 1]) S.box(D - 0.06, y / 2 + 0.3, o * (w / 2 - 0.06), 0.11, y + 0.9, 0.11, col, 0, 'b');
       return;
     }
+    feet.push(c + X, c + Z, ang, 0, D, -w / 2, w / 2);
     const k = !roomy ? 1 : K.closed ? 0 : K.closed === false ? 0.4 : d(23), shut = k < 0.17, half = !shut && k < 0.38 && w > 4.8, zig = d(27) < 0.55, room = half ? w - 3.05 : w; // half: a room on one side, the stairs on the other
     const a0 = half ? (dir > 0 ? w / 2 - room : -w / 2) : -w / 2, a1 = a0 + room, s0 = half ? (dir > 0 ? -w / 2 : a1) : -w / 2, s1 = half ? (dir > 0 ? a0 : w / 2) : w / 2;
     if (shut || half) { // boards all around down to the ground, with a pair of windows on every floor
@@ -349,6 +350,7 @@ export function houseTrim(a: Pack['a'], size: number, S: Shape, H: HeightGrid, p
       pads.push(c + X, c + Z, ang, 0, D, a0, a1, y0 - 0.4, y0 + h);
       if (shut) { S.box(D / 2 + 0.1, h + 0.06, 0, D + 0.3, 0.13, w + 0.3, 0x67625c, 0, 'k'); return; }
     }
+    if (!half && z0(0) > 0.3) { const e = z0(0) * 1.2; feet.push(c + X, c + Z, ang, D - 1.1, D, dir > 0 ? -w / 2 - e : w / 2, dir > 0 ? -w / 2 : w / 2 + e); } // the lowest flight
     const l = s1 - s0, up = (k: number) => (zig && k % 2 ? -dir : dir), p = (e: number) => (s0 + s1) / 2 + e; // which way a flight climbs
     for (let k = 0; k < n; k++) {
       const y = z0(k), u = up(k);
