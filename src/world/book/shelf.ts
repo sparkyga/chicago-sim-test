@@ -8,7 +8,7 @@ export const PARTS: Record<string, Part<Page[]>> = {
   broadway: part(() => import('./broadway'), (m) => m.broadway),
   wrigleyville: part(() => import('./wrigleyville'), (m) => m.wrigleyville),
   southport: part(() => import('./southport'), (m) => m.southport),
-  'southport-flats': part(() => import('./southport-flats'), (m) => m.southportFlats),
+  southportflats: part(() => import('./southport-flats'), (m) => m.southportFlats),
   northcenter: part(() => import('./northcenter'), (m) => m.northcenter),
   bucktown: part(() => import('./bucktown'), (m) => m.bucktown),
   wickerpark: part(() => import('./wickerpark'), (m) => m.wickerpark),
