@@ -8,8 +8,8 @@ All 372 large plain buildings on the lists of `plain.py` were photographed from 
 |---|---|---|
 | Drawn whole with the kit of Lake View West | 90: 54 in Lake View West, 10 east of Broadway, 9 on Southport and in Roscoe Village, 7 in Wrigleyville, 6 in Bucktown, 4 on the Near North Side | `hoods/<part>-rest.ts` |
 | Pages for these, so that the distance has their height and color | 90 | `book/rest.ts` |
-| Pages for other large ones, drawn by the rules | 41 | `book/rest.ts` |
-| Houses on Barry, Nelson and Wellington west of Southport | 66 of 308 looked at | `book/rest.ts` |
+| Pages for other large ones, drawn by the rules | 44 | `book/rest.ts` |
+| Houses on Barry, Nelson and Wellington west of Southport | 65 of 308 looked at | `book/rest.ts` |
 | Houses round Hamlin Park: Hoyne, Barry, Nelson, Wellington, Clybourn | 36 of 344. Only the 140 with a year since 1992, condominiums or a shop on record were photographed, the others not | `book/rest.ts` |
 
 ## Struck off
@@ -46,11 +46,11 @@ It still lists buildings whose front was made by hand on the mapped walls. These
 
 ## Checks
 
-`fronts` 9/9, `papers` 33/33, `free` 12/12, `visit` 12/12. `book` 7/8: the one page that fails is 1035 N Damen in `ukrainian.ts`, and it fails on the common branch alone too. `houses` and `aprons` need `hung.ts` made again.
+`fronts` 9/9, `papers` 33/33, `free` 12/12, `visit` 12/12. `book` 8/8. `houses` and `aprons` need `hung.ts` made again.
 
 Cost, ten views in the parts, against the common branch of 08:37: 1,219 k triangles on average, 1,221 k before; one to eleven draw calls more (count without a browser, which does not join the solid parts as the game does). Twenty blocks looked at in winter at noon, at dusk, at night and in snow. Not looked at in summer or as a phone.
 
 ## Lines for LOG.md
 
 - 90 more large buildings between Irving Park Road and Division Street have fronts drawn after their year, size and use, without a photograph. Their colors are guessed.
-- 143 more houses have a page from the records of the county, without a photograph.
+- 145 more houses have a page from the records of the county, without a photograph.
