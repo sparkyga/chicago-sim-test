@@ -37,6 +37,7 @@ Began on fe95a354, December 29, 04:57 UTC.
 | depaul-2 | c58f9c41, 0355ea0a | the open table, 1561 N Fremont, 1200 W Fullerton, 63 pages, 31 shops; the fences of two parks off the public walk, gates open away from it | half of the sidewalks looked at |
 | wickerpark-2, done | 7eb44205 | 201 pages, De Diego and St. Aloysius with windows on the long sides, two houses on Hermitage, street doors on ten long fronts | no photo for any of the 201; top floors set back look like thin boxes on four roofs |
 | eyes-alleys 1 | 1b6cd202 | 2,147 views of alleys; garages with one car door on the paving: doors into a yard 17,727 to 443, before a wall 786 to 5; poles before garages 60 to 0; doors on 2,515 landings of cottages; bare walls at alleys with doors, meters, vents; `alleys.bin` made again | two thirds of the views not looked at; 634 larger porches without a door; steps at -2609,-2505 end in the lane |
+| eyes-ne 1 | 31d69914 | balconies that stand out have a rail on top on their sides: 6,600 bars without one on 362 houses, now 0; towers on a low base have open balconies in the wall over the shops, 13 buildings; finder `rails.mjs` | things made by hand are not seen by it |
 
 ## Tiles, packs and lists
 
