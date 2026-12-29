@@ -10,7 +10,7 @@ In the worker, not in the tiles: `src/world/build/trunks.ts`. There is no `pipel
 - When walks, fences or houses change, the trunks follow without another run.
 - Everybody asks the same list already: collisions, pits, gardens, ground, shadows and squirrels all read what `buildTrees` returns. What kind of tree it is still follows from its place on the map, so near and far trees agree.
 
-Only what is built by hand and solid, houses that reach over from the next block, and curbs behind the edge of a block are unknown to the worker. That is a list (1,265 places), `src/world/trunks.json`, written by `node tests/tools/trunks.mjs --list`.
+Only what is built by hand and solid, houses that reach over from the next block, and curbs behind the edge of a block are unknown to the worker. That is a list (1,384 places), `src/world/trunks.json`, written by `node tests/tools/trunks.mjs --list`.
 
 ## What the rule does
 
@@ -31,26 +31,26 @@ Fences end at trunks by the rule of the job "fences", which reads the same list.
 
 | | before | after |
 |---|---|---|
-| trunks with a fault | 20,705 | 643 |
-| in the middle of the walk | 6,938 | 73 |
-| walk shut (less than 1.5 m) | 4,965 | 237 |
-| on other paving in the way | 2,360 | 38 |
-| in a fence | 2,355 | 139 |
+| trunks with a fault | 20,705 | 561 |
+| in the middle of the walk | 6,938 | 68 |
+| walk shut (less than 1.5 m) | 4,965 | 170 |
+| on other paving in the way | 2,360 | 36 |
+| in a fence | 2,355 | 137 |
 | before a door or a garage | 1,092 | 0 |
-| in steps, a porch or a car | 1,033 | 3 |
+| in steps, a porch or a car | 1,033 | 2 |
 | in an alley, drive or lot | 742 | 3 |
 | on a path | 594 | 11 |
-| in a house | 576 | 16 |
+| in a house | 576 | 10 |
 | on odd ground (court, pool, tracks) | 499 | 2 |
-| in something built by hand | 179 | 10 |
+| in something built by hand | 179 | 7 |
 | in the street | 177 | 0 |
 | in a lamp, hydrant, sign, pole | 101 | 19 |
-| nearer to a front than to the curb, on paving | 864 on a fifth of the map | 114 on all of it |
-| crown more than 0.5 m into a house | 67,610 | 16,386 |
-| more than 1.5 m | 46,401 | 3,853 |
-| more than 2.5 m | 24,063 | 936 |
+| nearer to a front than to the curb, on paving | 864 on a fifth of the map | 109 on all of it |
+| crown more than 0.5 m into a house | 67,610 | 16,448 |
+| more than 1.5 m | 46,401 | 3,891 |
+| more than 2.5 m | 24,063 | 969 |
 
-130,825 trees became 119,472. About 8,500 of the 11,300 that are gone are taken out by the rule of the job "backs", because they stood in a back porch (estimated from a fifth of the map); about 2,800 found no place by the rule here.
+130,825 trees became 119,403. About 8,500 of the 11,400 that are gone are taken out by the rule of the job "backs", because they stood in a back porch (estimated from a fifth of the map); about 2,900 found no place by the rule here.
 
 ## Slots
 
@@ -70,7 +70,7 @@ Green on the last merged state: `green` 13/13, `free` 12/12, `fronts` 9/9, brows
 
 ## Weak, and left
 
-- The last shut walks are mostly at corners and at the mouths of drives, where the measure leaves the pavement at an angle. 43 leave less than one metre by that measure.
+- The last shut walks are mostly at corners and at the mouths of drives, where the measure leaves the pavement at an angle. Eight leave less than one metre by that measure.
 - A block sees its own ground only. What stands wrong at its edge has to be found by the tool and put on the list, so after changes to walks or houses run `trunks.mjs --list` twice.
 - Far trees (from 560 m, 320 m on a phone) come from another list: they stand where the survey has them and are as wide as before.
 - Slim trees (radius under 0.28 of the height): 26 % of those over 6 m, 20 % in the survey. Most stand where houses are close on both sides.
