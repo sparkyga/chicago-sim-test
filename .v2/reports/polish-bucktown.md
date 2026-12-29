@@ -18,7 +18,8 @@ Sources: permits and licences (data portal of the city), records of the county, 
 
 ## Next, in this order
 
-1. Merge, `tsc`, `book`, `houses`, `fronts`.
+1. Merge the common branch first: `plain.py` was mended there (7b411639), and pages have a new word `type` for buildings since about 1950 (end of `hoods.md`). Then `tsc`, `book`, `houses`, `fronts`. `book` says whether two pages share a house; at its last run none did.
+   Then give `type` to the large newer pages here: Diversey -2856,-1382 and -2909,-1381; Seeley -2385,-446 to -492; Damen -2283,-360; Armitage -1810,266; Winnebago -3021,513 to -3059,479; Elston -2798,-961 and -3083,-1268.
 2. Look at the last 17 pages (they stand at the end of the book) and at the long wall of the department store on Jones Street: never seen in a picture.
 3. The faults seen from the trail, in the table below. A list of views needs the eye at 11.6 m by hand, because `tour.cjs` puts it inside the bank.
 4. `WALKS=1` along the sidewalks, cost, one sheet before and after.
