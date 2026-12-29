@@ -2,12 +2,14 @@
 import { writeFileSync } from 'node:fs';
 import { THREE, boot, pause } from './boot.mjs';
 
-const [, , part, parts, file, gapMm = '3', at = ''] = process.argv, GAP = gapMm / 1000, CELL = 2;
-const s = await boot({ radius: 150, time: '2026-01-14T12:00:00-06:00', settings: { life: 0, season: 'winter' } }), { game: G, world: W } = s, scene = G.stage.scene, { x0, z0, chunk } = W.man;
+const [, , part, parts, file, gapMm = '3', at = '', every = '1'] = process.argv, GAP = gapMm / 1000, CELL = 2;
+const s = await boot({ radius: 120, /* one tile at a time, or every house would be built five times */ time: '2026-01-14T12:00:00-06:00', settings: { life: 0, season: 'winter' } }), { game: G, world: W } = s, scene = G.stage.scene, { x0, z0, chunk } = W.man;
 const all = W.man.chunks.slice().sort((p, q) => p[0] - q[0] || (p[0] % 2 ? q[1] - p[1] : p[1] - q[1])), want = at && at.split(' ').map((v) => v.split(',').map(Number)).map(([x, z]) => `${Math.floor((x - x0) / chunk)}:${Math.floor((z - z0) / chunk)}`);
-const list = want ? all.filter(([i, j]) => want.includes(`${i}:${j}`)) : all, mine = list.slice(Math.round((part * list.length) / parts), Math.round(((+part + 1) * list.length) / parts));
+const list = want ? all.filter(([i, j]) => want.includes(`${i}:${j}`)) : all.filter((_, k) => k % every === 0);
+// As much work for everybody: what a tile costs is what stands on it, about.
+const load = list.map(([i, j]) => 1 + 0.4 * G.sites.list.filter((q) => Math.floor((q.x - x0) / chunk) === i && Math.floor((q.z - z0) / chunk) === j).length), sum = load.reduce((a, b) => a + b, 0); let done = 0; const mine = list.filter((_, k) => { const p = Math.floor((done / sum) * parts); done += load[k]; return p === +part; });
 
-for (const q of G.sites.list) if (q.r !== 'chunk' && q.r < 330) q.r = 330; // everything on the tile, however near one has to come
+for (const q of G.sites.list) if (q.r !== 'chunk' && q.r !== 205) q.r = 205; // everything on the tile, however near one has to come, and little of the next ones
 /** Triangles of a mesh in the world: nine numbers each, and what they look like. */
 const BALL = new THREE.Sphere(), gather = (o, box, out) => {
   const g = o.geometry, P = g.attributes.position, I = g.index; if (!P || !P.array.length) return;
@@ -38,7 +40,7 @@ for (const [i, j] of mine) {
   const X = x0 + i * chunk, Z = z0 + j * chunk, x = X + chunk / 2, z = Z + chunk / 2, t0 = Date.now(); s.player.x = x; s.player.z = z;
   G.stage.camera.position.set(x, 30, z); G.stage.renderer.domElement.height = 2e5; // groups draw what is large enough on the screen: here everything
   while (Date.now() - t0 < 6000) { W.update(x, z); G.sites.update(0, x, z); if (W.isReady(x, z, 120) && G.sites.ready(x, z)) break; await pause(); }
-  const t1 = Date.now(); scene.updateMatrixWorld(true); const box = [X, X + chunk, Z, Z + chunk], tris = [];
+  const t1 = Date.now(); scene.updateMatrixWorld(true); const box = [X - 60, X + chunk + 60, Z - 60, Z + chunk + 60], tris = [];
   scene.traverseVisible((o) => { if (o.isMesh && !o.isInstancedMesh && !o.isBatchedMesh && !o.isSkinnedMesh && !/^(far|farground|farTree|fartree|fardeck|water|sky)/.test([o.material].flat()[0]?.name ?? '')) gather(o, box, tris); });
   count += tris.length; const t2 = Date.now();
   // NEAR=x,metres up,z,radius prints every triangle there.
@@ -54,8 +56,11 @@ for (const [i, j] of mine) {
   }
   // Can one get to see it: is one of four ways out of it free for two and a half metres?
   const px = tris.map((t) => [0, 1, 2].flatMap((k) => [Math.min(t.p[k], t.p[k + 3], t.p[k + 6]), Math.max(t.p[k], t.p[k + 3], t.p[k + 6])]));
+  const lots = new Map(), lot = (x, z) => x * 100003 + z; // squares of five metres on the ground, made when the first place asks
+  const around = (O) => { if (!lots.size) px.forEach((b, q) => { for (let u = Math.floor(b[0] / 5); u <= Math.floor(b[1] / 5); u++) for (let v = Math.floor(b[4] / 5); v <= Math.floor(b[5] / 5); v++) { const k = lot(u, v), L = lots.get(k); if (L) L.push(q); else lots.set(k, [q]); } });
+    const S = new Set(); for (let u = Math.floor((O[0] - 2.5) / 5); u <= Math.floor((O[0] + 2.5) / 5); u++) for (let v = Math.floor((O[2] - 2.5) / 5); v <= Math.floor((O[2] + 2.5) / 5); v++) for (const q of lots.get(lot(u, v)) ?? []) S.add(q); return [...S]; };
   const open = (m, n, sg) => {
-    const O = m.map((v, k) => v + n[k] * sg * 0.005), near = tris.filter((_, q) => { const b = px[q]; return b[0] < O[0] + 2.5 && b[1] > O[0] - 2.5 && b[2] < O[1] + 2.5 && b[3] > O[1] - 2.5 && b[4] < O[2] + 2.5 && b[5] > O[2] - 2.5; });
+    const O = m.map((v, k) => v + n[k] * sg * 0.005), near = around(O).filter((q) => { const b = px[q]; return b[0] < O[0] + 2.5 && b[1] > O[0] - 2.5 && b[2] < O[1] + 2.5 && b[3] > O[1] - 2.5 && b[4] < O[2] + 2.5 && b[5] > O[2] - 2.5; }).map((q) => tris[q]);
     const flat = Math.abs(n[1]) > 0.7, A = flat ? [1, 0, 0] : [0, 1, 0], B = flat ? [0, 0, 1] : [n[2], 0, -n[0]];
     return [[0.1, 0.15], [0.5, 0.7], [0.4, -0.8], [-0.4, 0.3]].some(([a, b]) => {
       let D = n.map((v, k) => v * sg + A[k] * a + B[k] * b); const l = Math.hypot(...D); D = D.map((v) => v / l);
@@ -76,7 +81,7 @@ for (const [i, j] of mine) {
       const k = `${[S.name, T.name].sort().join('+')}|${Math.round(m[0] / 1.5)},${Math.round(m[2] / 1.5)}|${S.e === 1 ? 'flat' : 'wall'}`, was = here.get(k), up = m[1] - W.surface(m[0], m[2]).y;
       if (was) { was.area += h[0]; if (h[0] > was.top) Object.assign(was, { top: h[0], x: m[0], y: m[1], z: m[2], up, gap, n: S.n, looks: [S.look, T.look], sites: [site(S.o), site(T.o)] }); } else here.set(k, { pair: [S.name, T.name].sort().join('+'), lies: S.e === 1 ? 'flat' : 'wall', x: m[0], y: m[1], z: m[2], up, gap, area: h[0], top: h[0], n: S.n, looks: [S.look, T.look], sites: [site(S.o), site(T.o)] });
     } }
-  if (want) console.log(`${i}:${j} ${tris.length} triangles, ready ${t1 - t0} ms, gathered ${t2 - t1}, compared ${Date.now() - t2}`);
+  if (want || t1 - t0 > 3000) console.log(`${i}:${j} ${tris.length} triangles, ready ${t1 - t0} ms, gathered ${t2 - t1}, compared ${Date.now() - t2}`);
   for (const f of here.values()) if (f.area > 0.015 && open([f.x, f.y, f.z], f.n, 1)) found.push(f);
 }
 writeFileSync(file, JSON.stringify(found)); console.log(`part ${part}: ${mine.length} tiles, ${(count / 1e6).toFixed(2)} M triangles, ${found.length} places`); process.exit(0);
