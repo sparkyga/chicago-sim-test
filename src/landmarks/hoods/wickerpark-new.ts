@@ -150,3 +150,9 @@ export function wood1759(k: Kit) {
   const p = k.wall(-1847.72, 1896.9, -1847.55, 1905.8, 5.59), D = p.draw; D.box(-0.12, 9.7, 0, 0.34, 5.2, 9, 0x814c40, M.BRICK, 'b'); p.bump(-0.3, 0.05, -4.5, 4.5, 7.1, 12.3);
   for (const z of [-3, 0, 3]) { win(D, 0.06, 8.1, z, 1.05, 2.3, { cols: 1, rows: 2, frame: 0x24372e, arch: true, surround: 0.12, trim: 0x74503f }); }
 }
+/** The hotel at Ashland and North, 2020: a glass ground floor round the corner, the drive into the garage on Ashland, its name over the door and high on both walls. */
+export function hotel(k: Kit) {
+  for (const [a, b, c, d, g] of [[-1452.53, 1049.85, -1452.06, 1083.46, [['shop', 12], ['lobby', 4], ['panes', 10], ['garage', 7]]], [-1419.93, 1049.39, -1452.53, 1049.85, [['panes', 14], ['shop', 18]]]] as [number, number, number, number, Ground[]][]) {
+    const p = k.wall(a, b, c, d), l = Math.hypot(c - a, d - b); floor(p, l, 3.9, g, 0x3a3c3e, g.length > 2 ? '1551' : undefined); letters(p, 'HYATT PLACE', 9.5, 1.3, 0.16, 26.6, l / 2 - 6.2, '#f4f2ea', '#2b3440');
+  }
+}
