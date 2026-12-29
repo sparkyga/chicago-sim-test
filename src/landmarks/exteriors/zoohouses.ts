@@ -115,7 +115,7 @@ const S: Record<string, Spec> = {
     name(p, 'LINCOLN PARK ZOO', 13.5, 9.6, 0.7, X / 2 + (X + 0.4) / 2 + 0.03, '#e0d7c1'); doors(p, 0, 2.8, 3.6, 0x4c5a56); p.stairs(X + 3.2, p.under(X + 3.2, 0), 0, X, 0.3, 0, w - 1, st, CUT); p.floor(0, -w / 2, X, w / 2, 0.3, 0xc9bfaa, CUT, 1.2);
   } },
   cultural: { front: 2, y: 7.8, also: [[1174.3, 40]], skin: { h: 6.9, wall: RED, base: [1.0, PALE, 0.14], quoins: LIME, bands: [[5.75, 0.2, 0.12, LIME], [6.45, 0.5, 0.4, LIME]], roof: 0x77766f, rows: [{ y: 1.5, w: 1.9, h: 3.7, step: 4.2, trim: WHITE, lintel: LIME, grid: [3, 4], arch: true, key: true }] }, more: (p) => {
-    const D = p.draw; p.box(-8, 8.5, 0, 11, 3.4, 17, RED, B, 'b'); D.box(-8, 10.0, 0, 11.6, 0.4, 17.6, LIME); for (let i = 0; i < 5; i++) pane(D, -2.5, 7.4, -6.4 + i * 3.2, { w: 1.6, h: 1.9, trim: WHITE, lintel: LIME, grid: [3, 3], on: i % 2 === 0 });
+    const D = p.draw; p.box(-8, 8.5, 0, 11, 3.4, 17, RED, B, 'b'); D.box(-8, 10.03, 0, 11.6, 0.4, 17.6, LIME); for (let i = 0; i < 5; i++) pane(D, -2.5, 7.4, -6.4 + i * 3.2, { w: 1.6, h: 1.9, trim: WHITE, lintel: LIME, grid: [3, 3], on: i % 2 === 0 });
     p.box(1.3, 4.6, 0, 2.6, 0.8, 7, LIME, CUT); for (const z of [-3, -1.1, 1.1, 3]) p.column(2.2, z, -0.4, 4.2, 0.24, LIME, CUT, 12); D.box(1.3, 0, 0, 3, 0.4, 7.4, PALE, CUT, 'b'); doors(p, 0, 2.6, 3.4, 0x4c5a56); name(p, 'CULTURAL CENTER', 4.6, 5.6, 0.5, 2.62);
   } },
   // The old power house, with the chimney one sees from the gate.
