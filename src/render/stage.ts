@@ -48,6 +48,12 @@ export class Stage {
     this.sun.shadow.camera.near = 1;
     this.sun.shadow.normalBias = 0.12;
     this.sun.shadow.bias = -0.0002;
+    // Where the near shadows end depends on where the picture begins (`clip`). For them it always begins at the same place, or all of them would jump by a hair whenever that changes.
+    const S = this.sun.shadow, fit = S.updateMatrices.bind(S) as (l: THREE.Light, c: THREE.Camera) => void, same = new THREE.PerspectiveCamera();
+    (S as unknown as { updateMatrices: typeof fit }).updateMatrices = (l, c) => {
+      if (c !== this.camera || this.camera.near <= NEAR) { fit(l, c); return; }
+      const { fov, aspect, far, view, zoom } = this.camera; Object.assign(same, { fov, aspect, far, view, zoom, near: NEAR }); same.updateProjectionMatrix(); same.matrixWorld.copy(c.matrixWorld); same.matrixWorldInverse.copy(c.matrixWorldInverse); fit(l, same);
+    };
     this.scene.add(this.sun, this.air.hemi, this.air.sky, this.air.clouds.mesh, this.air.drops);
     addEventListener('resize', () => this.resize());
     this.apply();

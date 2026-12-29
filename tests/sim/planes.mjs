@@ -35,7 +35,7 @@ const shared = (s, t, e) => {
   if (R.length < 3) return null; let A = 0; for (let k = 0; k < R.length; k++) { const q = R[k], r = R[(k + 1) % R.length]; A += q[0] * r[1] - q[1] * r[0]; }
   return [Math.abs(A) / 2 / Math.max(0.3, Math.abs(s.n[e])), R.reduce((v, q) => v + q[0], 0) / R.length, R.reduce((v, q) => v + q[1], 0) / R.length];
 };
-const site = (o) => { for (let q = o; q; q = q.parent) if (q.name) return q.name; return ''; }, found = []; let count = 0;
+const short = (p) => p.map((v) => +v.toFixed(2)), site = (o) => { for (let q = o; q; q = q.parent) if (q.name) return q.name; return ''; }, found = []; let count = 0;
 for (const [i, j] of mine) {
   const X = x0 + i * chunk, Z = z0 + j * chunk, x = X + chunk / 2, z = Z + chunk / 2, t0 = Date.now(); s.player.x = x; s.player.z = z;
   G.stage.camera.position.set(x, 30, z); G.stage.renderer.domElement.height = 2e5; // groups draw what is large enough on the screen: here everything
@@ -79,7 +79,7 @@ for (const [i, j] of mine) {
       const on = (t) => (t.d - t.n[u] * m[u] - t.n[v] * m[v]) / t.n[S.e]; m[S.e] = on(S); const gap = Math.abs(on(T) - m[S.e]) * Math.abs(S.n[S.e]); if (gap > GAP) continue;
       if (S.name === 'facade' && T.name === 'facade' && S.look === T.look && pattern(S, m) === pattern(T, m)) continue;
       const k = `${[S.name, T.name].sort().join('+')}|${Math.round(m[0] / 1.5)},${Math.round(m[2] / 1.5)}|${S.e === 1 ? 'flat' : 'wall'}`, was = here.get(k), up = m[1] - W.surface(m[0], m[2]).y;
-      if (was) { was.area += h[0]; if (h[0] > was.top) Object.assign(was, { top: h[0], x: m[0], y: m[1], z: m[2], up, gap, n: S.n, looks: [S.look, T.look], sites: [site(S.o), site(T.o)] }); } else here.set(k, { pair: [S.name, T.name].sort().join('+'), lies: S.e === 1 ? 'flat' : 'wall', x: m[0], y: m[1], z: m[2], up, gap, area: h[0], top: h[0], n: S.n, looks: [S.look, T.look], sites: [site(S.o), site(T.o)] });
+      if (was) { was.area += h[0]; if (h[0] > was.top) Object.assign(was, { top: h[0], x: m[0], y: m[1], z: m[2], up, gap, n: S.n, looks: [S.look, T.look], sites: [site(S.o), site(T.o)], at: [short(S.p), short(T.p)] }); } else here.set(k, { pair: [S.name, T.name].sort().join('+'), lies: S.e === 1 ? 'flat' : 'wall', x: m[0], y: m[1], z: m[2], up, gap, area: h[0], top: h[0], n: S.n, looks: [S.look, T.look], sites: [site(S.o), site(T.o)], at: [short(S.p), short(T.p)] });
     } }
   if (want || t1 - t0 > 3000) console.log(`${i}:${j} ${tris.length} triangles, ready ${t1 - t0} ms, gathered ${t2 - t1}, compared ${Date.now() - t2}`);
   for (const f of here.values()) if (f.area > 0.015 && open([f.x, f.y, f.z], f.n, 1)) found.push(f);

@@ -2,7 +2,7 @@ import { C } from '../classes';
 
 /** Upright cuts in the ground. The survey knows a height every two metres, so below a bridge the bank slopes down across the sidewalk instead of standing behind a wall. A room is a strip of
  *  ground between two walls with a floor of its own: the triangles of the ground are cut exactly along its edge, inside they go down to the floor, outside everything stays as it is. */
-export interface Room { /** x0, z0, x1, z1 in chunk metres, as everything here. */ box: number[]; /** Cross-sections one after the other: x and z on the left, on the right, height of the floor on the left and on the right. */ cut: Float32Array }
+export interface Room { /** A street runs through: what the map took for the wall of a bank in there is roadway. */ road?: boolean; /** x0, z0, x1, z1 in chunk metres, as everything here. */ box: number[]; /** Cross-sections one after the other: x and z on the left, on the right, height of the floor on the left and on the right. */ cut: Float32Array }
 const N = 6, GRASSY = new Set<number>([C.LAWN, C.GRASS, C.MEADOW, C.WOODS, C.DIRT, C.BALLAST]);
 
 /** The sides of piece `i` of a room as lines (a, b, c) with a·x + b·z + c >= 0 inside: across at its start and its end, then left and right. */
@@ -22,7 +22,7 @@ const level = (r: Room, i: number, x: number, z: number) => {
 export function slopes(g: { pos: Float32Array; nrm: Int8Array; cls: Uint8Array; idx: Uint32Array }, soil: number) {
   const { pos: p, nrm, cls, idx } = g, twin = new Map<number, number>(), more: number[] = [];
   for (let t = 0; t < soil; t += 3) {
-    const [i, j, k] = [idx[t], idx[t + 1], idx[t + 2]]; if (cls[i] !== C.STREET && cls[i] !== C.HIGHWAY || Math.max(p[i * 3 + 1], p[j * 3 + 1], p[k * 3 + 1]) - Math.min(p[i * 3 + 1], p[j * 3 + 1], p[k * 3 + 1]) < 0.25) continue;
+    const [i, j, k] = [idx[t], idx[t + 1], idx[t + 2]]; if (cls[i] !== C.STREET && cls[i] !== C.HIGHWAY || Math.max(p[i * 3 + 1], p[j * 3 + 1], p[k * 3 + 1]) - Math.min(p[i * 3 + 1], p[j * 3 + 1], p[k * 3 + 1]) < 0.7) continue;
     const u = [0, 1, 2].map((c) => p[j * 3 + c] - p[i * 3 + c]), v = [0, 1, 2].map((c) => p[k * 3 + c] - p[i * 3 + c]), n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; if (Math.hypot(n[0], n[2]) < 0.5 * Math.abs(n[1])) continue;
     for (const c of [0, 1, 2]) { const o = idx[t + c]; let w = twin.get(o); if (w === undefined) { twin.set(o, (w = cls.length + more.length)); more.push(o); } idx[t + c] = w; }
   }
@@ -110,7 +110,7 @@ export function fronts(a: Record<string, any>, q: number, wide = 4.6): Room[] {
   const D = (a.det = det.slice()); for (const i of I) D[i] = Math.min(255, Math.max(D[i], Math.ceil((Math.max(...[0, 1].map((n) => dez[i * 2 + n] * 0.01 - N_.get(key(dex[i * 4 + n * 2], dex[i * 4 + n * 2 + 1]))![2])) + 0.4) * 10)));
   for (let i = 0; i < dek.length; i++) if (dek[i] === 6) for (const n of [0, 1]) { const v = N_.get(key(dex[i * 4 + n * 2], dex[i * 4 + n * 2 + 1])); if (v) D[i] = Math.min(255, Math.max(D[i], Math.ceil((dez[i * 2 + n] * 0.01 - v[2] + 0.4) * 10))); }
   for (const i of I) {
-    const e = at(i), foot = (n: number) => N_.get(key(dex[i * 4 + n], dex[i * 4 + n + 1]))![2], far = (x: number, z: number, n: number) => { const [u, v] = N_.get(key(dex[i * 4 + n], dex[i * 4 + n + 1]))!, l = Math.hypot(u, v) || 1, c = Math.max(0.5, (u * e.nx + v * e.nz) / l); return [x + ((u / l) * wide) / c, z + ((v / l) * wide) / c]; };
+    const e = at(i), foot = (n: number) => N_.get(key(dex[i * 4 + n], dex[i * 4 + n + 1]))![2], far = (x: number, z: number, n: number, wide_ = wide) => { const [u, v] = N_.get(key(dex[i * 4 + n], dex[i * 4 + n + 1]))!, l = Math.hypot(u, v) || 1, c = Math.max(0.5, (u * e.nx + v * e.nz) / l); return [x + ((u / l) * wide_) / c, z + ((v / l) * wide_) / c]; };
     const [fa, fb] = [far(e.ax, e.az, 0), far(e.bx, e.bz, 2)], ya = foot(0), yb = foot(2), X = [e.ax, e.bx, fa[0], fb[0]], Z = [e.az, e.bz, fa[1], fb[1]];
     // Where a wall ends the strip goes on for a few metres and climbs, so that no step lies across the walk.
     for (const [n, x, z, f, y, s] of [[0, e.ax, e.az, fa, ya, -1], [2, e.bx, e.bz, fb, yb, 1]] as [number, number, number, number[], number, number][]) if (N_.get(key(dex[i * 4 + n], dex[i * 4 + n + 1]))![3] < 2) {
@@ -119,7 +119,7 @@ export function fronts(a: Record<string, any>, q: number, wide = 4.6): Room[] {
       if ([0.2, 0.45, 0.7, 1].some((t) => [0.1, 0.5, 0.95].some((w) => { const X = x + (f[0] - x) * w + u * t, Z = z + (f[1] - z) * w + v * t; if (X < 0 || Z < 0 || X > 255.9 || Z > 255.9) return false; const c = a.cls[Math.floor(Z * 2) * 512 + Math.floor(X * 2)]; return (c === C.STREET || c === C.HIGHWAY) && h[Math.round(Z / 2) * 129 + Math.round(X / 2)] * 0.01 > y + 1; }))) continue;
       out.push({ box: [Math.min(...U), Math.min(...V), Math.max(...U), Math.max(...V)], cut: Float32Array.of(x, z, ...f, y, y + FAR, x + u, z + v, f[0] + u, f[1] + v, y + RISE, y + FAR + RISE) });
     }
-    out.push({ box: [Math.min(...X) - IN, Math.min(...Z) - IN, Math.max(...X) + IN, Math.max(...Z) + IN], cut: Float32Array.of(e.ax - e.nx * IN, e.az - e.nz * IN, ...fa, ya, ya + FAR, e.bx - e.nx * IN, e.bz - e.nz * IN, ...fb, yb, yb + FAR) });
+    out.push({ box: [Math.min(...X) - 2 * IN, Math.min(...Z) - 2 * IN, Math.max(...X) + 2 * IN, Math.max(...Z) + 2 * IN], cut: Float32Array.of(...far(e.ax, e.az, 0, -IN), ...fa, ya, ya + FAR, ...far(e.bx, e.bz, 2, -IN), ...fb, yb, yb + FAR) });
   }
   return out;
 }
