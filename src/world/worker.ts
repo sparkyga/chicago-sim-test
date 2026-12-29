@@ -270,6 +270,7 @@ self.onmessage = async (e: MessageEvent<Job>) => {
       Object.assign(a, { at: j.at }); // where its middle is in the world, for the shops
       if (j.clear?.length) { clear(a, j.clear, j.size); clearDecks(a, j.clear, j.size); sow(a, j.clear, j.size); if (a.cls && a.gi) turf(a, j.clear, j.size, j.rooms); }
       if (a.hgt) j.rooms = [...(j.rooms ?? []), ...fronts(a, j.size / 65535)];
+      const roads = (j.rooms ?? []).filter((r) => r.road); if (roads.length && a.gi) for (let i = 0, q = j.size / 65535; i < a.gk.length; i++) if (a.gk[i] === C.WALL && floorIn(roads, a.gxy[i * 2] * q, a.gxy[i * 2 + 1] * q) < Infinity) a.gk[i] = C.STREET;
       if (j.plant?.length) plant(a, j.plant, j.size);
       if (j.cut?.length) cutDown(a, j.cut, j.size);
       if (j.hung?.length) keepFlat(a, j.hung, j.size);
