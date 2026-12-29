@@ -23,12 +23,14 @@ Began on fe95a354, December 29, 04:57 UTC.
 | bucktown, done | b576f8c4, 4d85ccab | 420 pages: 131 large buildings, 174 houses since 2006 after permits, 56 since 1955; stores on Elston, Logan and Ashland, four storage houses by hand | fronts and colors mostly guessed, the pages say so; `houses` red until `hung.ts` is made; not looked at at dusk, in snow, in summer |
 | depaul, done (with lincolnwest) | fc718557 | 255 pages for large plain buildings and houses with a wrong year, 100 shops by licence; 908, 939 and 1000 W North, 1623 and 1714 N Sheffield, the power station at 1141 W Diversey and four more drawn whole | no photos: colors and windows are guesses; signs of warehouses repeat on Kingsbury and Racine; sidewalks not walked |
 | joints, done | ba93ef5b, 718b4e25, 693fa9e9 | what hangs on or stands before houses against walls, walks, trunks, poles, cars, wires, each other: 3,512 pairs to 1,314 on the whole map; wires through houses 611 to 74, front walks into a house 119 to 2; finder `tests/tools/joints.mjs`; `alleys.bin` made again | 74 wires whose house lies in the next tile; 163 trunks in things made by hand, many along the quays |
-| flicker 1 | 3bc1bf04 | near plane 0.3 m behind somebody and 0.8 m in the air (0.12 in first person, in games, beside walls); walls by rule give way to what is made by hand; doubled walls in `facades.ts`: 20,756 places to 1,097 | hand-built against hand-built about 5,000 places, many tiny; pop-in, seams, shadows not begun; seven checks accept 0.12 or 0.3 after a game |
+| flicker 1, 2 | 3bc1bf04, c74756a3 | near plane 0.3 m behind somebody and 0.8 m in the air (0.12 in first person, in games, beside walls); walls by rule give way to what is made by hand; doubled walls in `facades.ts`: 20,756 places to 1,097; surfaces less than 3 mm apart on the whole map 44,429 to 11,090; seen from sidewalks 37 to 13 of 330 views | 82 places by hand in `polish-flicker-list.md`; seams, order of leaves and glass open; seven checks accept 0.12 or 0.3 after a game |
 | wickerpark, done | 650e0a1b | 180 large buildings with pages after permits and records, 34 shops where homes stood, nine blocks on Western, Damen and North, Lowe's, the Comptometer factory, Saint Elizabeth and more by hand, 714 roofs | almost no photos, the pages say so; seen only in winter at noon; sidewalks not walked |
 | walks, done | 95dc220b, ba709e9f | one sheet of front walk from the last step to the paving: over the sidewalk 6,431 to 28, slab over paving 6,269 to 6, lawn between steps and sidewalk 983 to 3, no walk 460 to 99; curbs let down before alleys, drives and crossings; park paths without a gray rim, 45,769 m2; 355 things moved out of the way | triangles +1.0 %; 957,652, -2480,-1050, 117,-2060 not done; about 150 slabs on the road that are islands or medians |
 | oldtown-2 | e36de0f4, 64a3c25f | 324 homes of Old Town with the year, flats and walls of the county instead of those of the house torn down before them; garages in ten fronts, the bank of 1961 at North and Clark; its rule for 554 more homes on the map is in `build_houses.py` | hardly a photo of a front |
 | northcenter 1 | e5379111 | 323 pages, Lathrop Homes north of Diversey, the clock tower at 1801 W Larchmont, doors for 8 rows of town houses and 14 long blocks, 39 shop names | fronts likely for their year, not seen; +3 % triangles at Lathrop |
 | westtown 1 (with ukrainian, gooseisland) | 78054609 | 81 halls, stores and storehouses drawn whole, nine rows of town houses, 384 pages, 23 houses of Noble Square; the long wall at -840,1379 is six lots with one name | bays and colors made up; not seen in snow, in summer, from the sidewalk |
+| viaducts, done | 2029c319 and the state of 07:23 | Irving Park, Belmont, Fullerton, LaSalle Drive and Diversey Harbor below the Drive: level walks, walls, beams, lamps, two murals; `world.carve` cuts the ground upright; level ground before every bank wall; 43 missing walls, girders below 35 decks of the Kennedy, 200 lamps; pavement steeper than 1 in 2 below bridges 2,796 to 1,085 m2 | undersides not after photos; gray bank cone at Damen south of the river; Ashland and Armitage restless above the walk |
+| southport, done (with wrigleyville) | 14f27d60 | 269 pages, 128 corner houses with windows on both streets, five houses gone, the bow of 3630 N Southport off the walk, 3700 N Sheffield and three more by hand | nearly no photos; what 400 looks along the walks found is in `polish-southport.md`, not mended |
 
 ## Tiles, packs and lists
 
@@ -49,6 +51,7 @@ To be made again at the end: `hung.ts` on the merged state (`HUNG=1`), then `hou
 | 06:26 | 0.42 |
 | 06:41 | 0.42 |
 | 07:06 | 0.44 |
+| 07:27 | 0.44 |
 
 ## Tests on the way
 
