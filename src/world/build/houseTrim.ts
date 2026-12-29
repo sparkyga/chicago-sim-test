@@ -204,7 +204,7 @@ export function houseTrim(a: Pack['a'], size: number, S: Shape, H: HeightGrid, p
           const side = (z: number) => rail([0.05, h0, z], [D - 0.05, h0, z], 0.9, wood || how === PORCH.WIDE ? tc : iron), yb = h0 + 2.5, sill = lv > 1 ? h0 + fh + 0.7 : 99; // a roof ends under the windows of the next floor
           if (how === PORCH.PIERS) {
             const pc = st === STYLE.GREYSTONE ? tc : face, ps = st === STYLE.GREYSTONE ? 21 : BRICK;
-            for (const z of [zr - 0.21, zl + 0.21]) { S.box(D - 0.21, (yb - 0.3) / 2, z, 0.42, yb + 0.3, 0.42, pc, ps, 'tb'); S.box(D - 0.21, h0 + 0.98, z, 0.52, 0.13, 0.52, tc, 0); side(z + (z > 0 ? 0.11 : -0.11)); posts.push(X + nx * (D - 0.21) - ux * z, Z + nz * (D - 0.21) - uz * z, 0.26, y, y + yb); }
+            for (const z of [zr - 0.21, zl + 0.21]) { S.box(D - 0.195, (yb - 0.3) / 2, z + (z > 0 ? 0.015 : -0.015), 0.42, yb + 0.3, 0.42, pc, ps, 'tb'); /* a little before the walls of the porch */ S.box(D - 0.21, h0 + 0.98, z, 0.52, 0.13, 0.52, tc, 0); side(z + (z > 0 ? 0.11 : -0.11)); posts.push(X + nx * (D - 0.21) - ux * z, Z + nz * (D - 0.21) - uz * z, 0.26, y, y + yb); }
             lean(zl, zr, D, yb, fh > 3.3 ? [0, 0, 1, 2, 2][K.row % 5] : 2, tc, ROOFS[K.row % 5], iron, sill);
           } else if (how === PORCH.WIDE) {
             const at = [zl + 0.1, zr - 0.1]; if (-1.05 - zl > 0.9) at.push(-1.05); if (zr - 1.05 > 0.9) at.push(1.05);
@@ -301,7 +301,11 @@ export function houseTrim(a: Pack['a'], size: number, S: Shape, H: HeightGrid, p
           const u = m === 1 && F.bays.length ? (F.bays[0].u < L / 2 ? L - 1.5 : 1.5) : ((t + 0.5) * L) / m, D = 1.1, w = 1.25;
           if (F.bays.some((q) => Math.abs(q.u - u) < q.w / 2 + w + 0.15) || roadway(kind(c + ax + ux * u + nx * 1.2, c + az + uz * u + nz * 1.2)) || busy(b, c + ax + ux * u, c + az + uz * u, ux, uz, nx, nz, w, D)) continue;
           S.at(c + ax + ux * u, g, c + az + uz * u, ang); hang(c + ax + ux * u, c + az + uz * u, ang, D, -w, w);
+<<<<<<< HEAD
           for (let k = 1; k < lv; k++) { const y = z0(k) + 0.02; S.box(D / 2, y - 0.07, 0, D, 0.16, w * 2, 0x6d6b68, 0, 'k'); for (const [x, u0, u1, h, q] of [[0.05, -0.92, 0.92, 2.2, 0x26282a], [0.065, -0.85, -0.03, 2.13, 0x34404a], [0.065, 0.03, 0.85, 2.13, 0x2f3a43]]) S.quad([x, y, u1], [x, y, u0], [x, y + h, u0], [x, y + h, u1], q, q === 0x26282a ? 0 : 9); /* a sliding door: a page without a word about balconies has windows here */ rail([D - 0.03, y, w], [D - 0.03, y, -w], 1.05, iron); for (const o of [1, -1]) rail([0.02, y, o * w], [D, y, o * w], 1.05, iron); }
+=======
+          for (let k = 1; k < lv; k++) { const y = z0(k) + 0.02; S.box(D / 2, y - 0.08, 0, D, 0.16, w * 2, 0x6d6b68, 0, 'k'); rail([D - 0.03, y, w], [D - 0.03, y, -w], 1.05, iron); for (const o of [1, -1]) rail([0.02, y, o * w], [D, y, o * w], 1.05, iron); }
+>>>>>>> b24216cf2b7a78440fdb1d4f09f5922b30feefa6
         }
       }
       if (k3 !== 2 && !porch && !escape && !plain && lv >= 3 && L > 6 && !pitched && K.era < 1935 && (st === STYLE.STORE || st === STYLE.INDUSTRIAL || st === STYLE.COURTYARD || st === STYLE.BRICK || st === STYLE.CIVIC) && dice(sd, 24) < 0.4) {
@@ -311,7 +315,7 @@ export function houseTrim(a: Pack['a'], size: number, S: Shape, H: HeightGrid, p
         escape = 1; S.at(c + ax + ux * u, g, c + az + uz * u, ang);
         for (let k = 1; k < Math.min(lv, 7); k++) {
           const y = z0(k) + 0.1;
-          S.quad([0, y, w], [D, y, w], [D, y, -w], [0, y, -w], ic, BARS, true); S.quad([D, y - 0.1, w], [D, y - 0.1, -w], [D, y + 0.02, -w], [D, y + 0.02, w], ic, 0, true); rail([D, y, w], [D, y, -w], 0.95, ic); for (const o of [1, -1]) rail([0, y, o * w], [D, y, o * w], 0.95, ic);
+          S.quad([0, y, w], [D, y, w], [D, y, -w], [0, y, -w], ic, BARS, true); S.quad([D, y - 0.1, w], [D, y - 0.1, -w], [D, y, -w], [D, y, w], ic, 0, true); rail([D, y, w], [D, y, -w], 0.95, ic); for (const o of [1, -1]) rail([0, y, o * w], [D, y, o * w], 0.95, ic);
           if (k > 1) { const ya = z0(k - 1) + 0.1; S.quad([D - 0.12, ya, dir * -1.1], [D - 0.6, ya, dir * -1.1], [D - 0.6, y, dir * 1.1], [D - 0.12, y, dir * 1.1], ic, TREADS, true); S.quad([D - 0.12, ya + 0.8, dir * -1.1], [D - 0.12, ya + 0.86, dir * -1.1], [D - 0.12, y + 0.86, dir * 1.1], [D - 0.12, y + 0.8, dir * 1.1], ic, 0, true); }
           else for (const o of [0.2, -0.2]) S.quad([D + 0.02, 2.6, o - 0.03], [D + 0.02, 2.6, o + 0.03], [D + 0.02, y, o + 0.03], [D + 0.02, y, o - 0.03], ic, 0, true);
         }

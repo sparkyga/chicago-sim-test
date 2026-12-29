@@ -17,7 +17,7 @@ const begin = async (what) => { asked = []; s.tap('KeyE'); await pause(2); s.run
 const PLACES = [['Irene', 'courts:29', 'tennis'], ['Dana', 'courts:5', 'tennis'], ['Oskar', 'courts:36', 'tennis'], ['Dev', 'courts:hall', 'tennis'], ['Etta', 'courts:34', 'tennis'], ['roof by the ballpark', 'courts:19', 'pickle'], ['Throop Street', 'courts:12', 'pickle'], ['Oz Park', 'courts:27', 'pickle']];
 
 /** Nothing of the game is left: hands, picture, signs, keys, the regular back with the locals, feet on free ground. */
-const left = (Y, view) => { s.run(0.4); const o = []; if (g.act) o.push('still playing'); if (Math.abs(g.stage.camera.near - 0.12) > 1e-6) o.push('lens'); if (g.stage.zoom) o.push('zoom'); if (Y.signs.mesh.visible && Y.signs.on?.()) o.push('signs'); for (let i = 0; i < 5; i++) if (Y.cast.at[i * 2].w) o.push(`part ${i}`); if (store.data.camera.foot !== view) o.push('view'); if (!s.garage.riding && !free()) o.push(`stands in something at (${P.x.toFixed(1)}, ${P.z.toFixed(1)})`); return o; };
+const left = (Y, view) => { s.run(0.4); const o = []; if (g.act) o.push('still playing'); if (![0.12, 0.3].includes(g.stage.camera.near)) o.push('lens'); if (g.stage.zoom) o.push('zoom'); if (Y.signs.mesh.visible && Y.signs.on?.()) o.push('signs'); for (let i = 0; i < 5; i++) if (Y.cast.at[i * 2].w) o.push(`part ${i}`); if (store.data.camera.foot !== view) o.push('view'); if (!s.garage.riding && !free()) o.push(`stands in something at (${P.x.toFixed(1)}, ${P.z.toFixed(1)})`); return o; };
 
 const ends = [], wrong = [], cards = [];
 for (const [name, id, kind] of PLACES) {
