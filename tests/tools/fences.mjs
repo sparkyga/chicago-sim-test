@@ -1,4 +1,4 @@
-// Counts on the whole map where fences, gates and garden walls stand in something: steps, porches, walls, trunks, posts, walks, in the way to a door, beside or across another fence, over or under the ground.
+// Counts on the whole map where fences, gates and garden walls stand in something: steps, porches, walls, trunks, posts, walks, in the way to a door or before a garage, beside or across another fence, over or under the ground.
 // Those of the map and by rule from fences.bin are `map`, those of the houses (yards.ts) `yard`. What is built by hand is not looked at. Two minutes on four cores.
 //   node tests/tools/fences.mjs [--parts 4] [--near x,z,r] [--out list.json]
 import { spawn } from 'node:child_process';
