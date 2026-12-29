@@ -8,21 +8,23 @@ Branch `claude/v2-polish-joints`. Files: `houseTrim.ts` (front part), `alleys.ts
 
 ## Count on the whole map
 
-After is the state before a porch along the whole front got its width back and bays were judged a little more mildly; the sample below has both.
+After is commit 21dde6f6, with `types-new`, `types-old`, `backs`, `fences` and `trees` merged; what others mended is in it.
 
 | | Before | After |
 |---|---|---|
-| All pairs | 3,512 | 2,212 |
-| of these with a trunk | 1,664 | 1,521 |
-| without trunks | 1,848 | 691 |
-| Wires through a house | 611 | 74 |
+| All pairs | 3,512 | 1,314 |
+| of these with a trunk | 1,664 | 468 |
+| without trunks | 1,848 | 846 |
+| Wires through a house | 611 | 72 |
 | Front walks that run into a house | 119 | 2 |
-| Flags in the roof, canopy, bay or porch beside them, or in the face of walkers | 264 | 17 |
-| Bays on the sidewalk or in an alley, or in the house next door | 77 | 3 |
+| Walks to a door with a trunk in them; trunks before a door | 431; 144 | 77; 0 |
+| Flags in the roof, canopy, bay or porch beside them, or in the face of walkers | 264 | 19 |
+| Bays on the sidewalk or in an alley, or in the house next door | 77 | 7 |
 | Steps and thresholds in a house | 24 | 1 |
-| Doors and walks behind stairs made by hand | 55 | 28 |
+| Doors and walks behind stairs made by hand | 55 | 32 |
 
-A sixth of the map after the merges with `types-new`, `fences` and `trees`: 612 before, 208 now.
+Most of the rest are porches that touch a bay or the porch next door, cornices that touch, and quays and other places made by hand with a trunk in them (163).
+A sixth of the map with `walks` merged as well: 612 before, 226 now.
 
 ## What changed
 
@@ -36,9 +38,13 @@ A sixth of the map after the merges with `types-new`, `fences` and `trees`: 612 
 
 Ten streets: 1,294 k triangles, no view more than 1 k away from before, one draw call more in one view.
 
+- A porch roof ends under the windows of the next floor. The balconies of houses whose page says nothing about them have a glass door now, those of brick blocks without one are gone. Three four-plus-ones with a page have their open floor.
+- The room for front stairs is measured before the front as it is drawn. Houses without a number of floors on record were measured without their bay, and two flights along the wall ran into a round one.
+- 160 views from the opposite sidewalk, picked at random over all parts, looked at by a helper: twelve remarks, none of them about stairs or porches that meet something.
+
 ## Weak
 
-- 74 wires still go through a house: their house lies in the next tile, which the worker does not know.
+- 72 wires still go through a house: their house lies in the next tile, which the worker does not know.
 - Where stairs by hand do not reach the sidewalk (Belden) there is a strip of lawn between them and the gate now.
 - Which bays stand on pavement rests on the map of half a metre; a page that has seen a bay from the ground can be overruled by it.
 - Lamps, racks, mailboxes and stop signs before 27 doors and in 32 walks and steps belong to `walks`.
