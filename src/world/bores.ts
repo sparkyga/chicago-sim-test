@@ -3,7 +3,7 @@ import type { GroundGeo, HeightGrid } from './build/ground';
 
 /** A piece of a way that runs below the ground: four corners in order, each x, z and the height of its floor. With `roof`, the height of the ceiling
  *  at its first and its last two corners, the ground stays whole above it and is as thick as from there up. Without one the ground is cut open over it, to the centimetre. */
-export interface Bore { p: [number, number, number][]; cls: number; roof?: readonly [number, number] }
+export interface Bore { p: [number, number, number][]; cls: number; roof?: readonly [number, number]; /** Whatever the map draws below its ceiling belongs on top: a hollow of the survey at its mouth. */ whole?: true }
 
 /** Height of the floor over a point, or null beside the piece. */
 export const floorAt = ({ p }: Bore, x: number, z: number) => over(p, x, z);
@@ -76,7 +76,7 @@ const CRUST = 0.3;
 export const lid = (h: number, cls: number, roof: number) => Math.max(isWater(cls) ? h : h + RAISE[cls], roof + CRUST);
 /** The same for what is drawn. */
 export function lift(g: { pos: Float32Array }, lids: readonly Bore[], up = 0) {
-  const p = g.pos; for (const b of lids) { const [x0, x1, z0, z1] = boxOf(b); for (let i = 0; i < p.length; i += 3) { if (p[i] < x0 - 0.02 || p[i] > x1 + 0.02 || p[i + 2] < z0 - 0.02 || p[i + 2] > z1 + 0.02) continue; const y = roofAt(b, p[i], p[i + 2]); if (y !== null && p[i + 1] > y - 2 && p[i + 1] < y + CRUST + up) p[i + 1] = y + CRUST + up; } }
+  const p = g.pos; for (const b of lids) { const [x0, x1, z0, z1] = boxOf(b); for (let i = 0; i < p.length; i += 3) { if (p[i] < x0 - 0.02 || p[i] > x1 + 0.02 || p[i + 2] < z0 - 0.02 || p[i + 2] > z1 + 0.02) continue; const y = roofAt(b, p[i], p[i + 2]); if (y !== null && (b.whole || p[i + 1] > y - 2) && p[i + 1] < y + CRUST + up) p[i + 1] = y + CRUST + up; } }
 }
 
 /** Around the cuts the ground may have been raised behind a wall. The triangles of the map are too large to follow that, so their long edges are halved, each by itself: two triangles beside

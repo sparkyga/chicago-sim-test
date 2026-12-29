@@ -17,6 +17,7 @@ import { green3241, parsonage, round3201, shops3218, shops3301, wave3212 } from 
 import { castle430, gable638, glassrow, loggia425 } from './broadway-ends';
 import { cottages, gables549, longstore, oakdalepair, piers622, surfcorner, surfrow, whiterow } from './broadway-fronts';
 import { anshe, peter, temple, wellington } from './broadway-worship';
+import { broadwayRest } from './broadway-rest';
 
 /** Lakeview East: Broadway, Sheridan Road and the towers on the lake: what is added by hand to schools, churches, parks and houses, see world/book/broadway.ts for the walls themselves. */
 export function broadway(g: Game) {
@@ -75,4 +76,5 @@ export function broadway(g: Game) {
   // The map has a shed on the sidewalk of Barry Avenue, where tables stand behind a rail in the picture from the air of 2025.
   clear(g, 451.4, -1994.2, 3.6, { trees: false, buildings: true, doors: true }); group(g, 'bw:barrytables', 451, -1995, 120, barryTables);
   flatsEast(g);
+  broadwayRest(g);
 }

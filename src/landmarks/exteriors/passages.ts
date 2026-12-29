@@ -11,6 +11,7 @@ import { group, type Kit, type Place } from './kit';
 import { DAYS } from './passages.art';
 import { SOIL } from './passages.banks';
 import { PASSAGES, type Passage, type Run } from './passages.data';
+import { roadTunnel } from './roadtunnel';
 import { cells, dir, fill, OVER, sides, type Cell, type P2, type P3 } from './passages.plan';
 
 /** The tunnels for walkers and bicycles below the Drive and the park roads. The way goes down between walls, through a portal and a lit passage, and up again. `World.bore` cuts the ground open over
@@ -121,6 +122,7 @@ D.tube([o(0), o(0.05)], [0.115, 0.115], 10, 0x2f3434, M.STEEL); D.tube([o(0.05),
 }
 
 export function passages(g: Game) {
+  roadTunnel(g, DRY);
   for (const w of PASSAGES) {
     const S = cells(w), X = S.flatMap((c) => c.p.map((q) => q[0])), Z = S.flatMap((c) => c.p.map((q) => q[1])), box = [min(...X) - 4, min(...Z) - 4, max(...X) + 4, max(...Z) + 4] as [number, number, number, number], W = g.world;
     // Where the map's ground was bent for a street beside the way, the survey's comes back first.

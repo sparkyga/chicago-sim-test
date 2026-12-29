@@ -81,7 +81,7 @@ function porch(p: Place, a: number, lamp: boolean) {
 export function moody(k: Kit) {
   const p = k.at(1457, 919.2, 0.022, 6.5), D = p.draw, ring = (r: number): XZ[] => Array.from({ length: 24 }, (_, i) => [Math.cos(i * SEG) * r, Math.sin(i * SEG) * r]), rect = (x0: number, x1: number, z0: number, z1: number): XZ[] => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]], dark = (x0: number, x1: number, half: number, h: number) => D.box((x0 + x1) / 2, h / 2, 0, x1 - x0, h, half * 2, 0x4a4640);
   // The hall and its round end under a low cone of tile.
-  p.box(-15, 9.2, 0, 30, 19.8, R * 2, BR, B, 'tb'); stage(D, 0, 0, -0.7, 19.1, R, R, 24, BR, B); roofed(p, [-30, 0], [0, 0], R + 0.6, 19, 25.3, TILE, M.TILE, { wall: BR, wallCode: B }); stage(D, 0, 0, 19, 25.3, R + 0.6, 0.05, 24, TILE, M.TILE); p.block(ring(R), 6, 21); p.block(ring(W), -0.6, 6.4);
+  p.box(-15, 9.2, 0, 30, 19.8, R * 2, BR, B, 'tbf'); stage(D, 0, 0, -0.7, 19.1, R, R, 24, BR, B); roofed(p, [-30, 0], [0, 0], R + 0.6, 19, 25.3, TILE, M.TILE, { wall: BR, wallCode: B }); stage(D, 0, 0, 19, 25.3, R + 0.6, 0.05, 24, TILE, M.TILE); p.block(ring(R), 6, 21); p.block(ring(W), -0.6, 6.4);
   stage(D, 0, 0, 18.05, 18.35, R + 0.34, R + 0.34, 24, TRIM); stage(D, 0, 0, 18.35, 18.75, R + 0.5, R + 0.5, 24, BR, B); stage(D, 0, 0, 18.75, 19.1, R + 0.72, R + 0.72, 24, TILE, M.TILE); D.box(-15, 18.2, 0, 30.2, 0.3, R * 2 + 0.68, TRIM, 0, 't'); D.box(-15, 18.85, 0, 30.4, 0.5, R * 2 + 1.3, TILE, M.TILE, 't');
   // The passage round its foot, a strip of tile, a blind arcade over it, and another strip.
   stage(D, 0, 0, -0.7, 6.05, W, W, 24, BR, B); stage(D, 0, 0, 5.98, 6.14, W + 0.34, W + 0.34, 24, TRIM); stage(D, 0, 0, 6.14, 6.6, W + 0.4, 20.55, 24, TILE, M.TILE); stage(D, 0, 0, 6.4, 7.95, 20.5, 20.5, 24, BR, B); stage(D, 0, 0, 7.95, 8.32, 20.8, R, 24, TILE, M.TILE); stage(D, 0, 0, -0.6, 0.72, W + 0.13, W + 0.13, 24, PALE); p.block(ring(20.5), 6, 8.1);
@@ -94,7 +94,7 @@ export function moody(k: Kit) {
   }
   // The long side to the south goes on with the same rhythm. It has no passage, only a plain wall.
   for (const [x, t] of [[-4, 2], [-9.5, 0], [-15, 1], [-20.5, 2], [-26, 0]]) { if (t === 2) buttress(p, x, R, -Q, 5.5); else windowBay(p, x, R, -Q, 5.5, t === 0 ? 1 : -1); } groupHead(p, -12.25, R, -Q, 0.14); p.frame(-15, 0, R, -Q); D.box(0.1, 8.2, 0, 0.2, 0.2, 30, PALE, 0, 'k'); D.box(0.07, 0.1, 0, 0.14, 1.4, 30, PALE, 0, 'k'); p.frame();
-  dark(-43.4, 0, R - 0.6, 13.8); dark(-29.6, 0, R - 0.6, 18.8);
+  dark(-43.4, 0, R - 0.6, 13.8); dark(-29.6, -0.4, R - 0.6, 18.8);
 
   // The doors open on a terrace toward the corner, between two piers with lanterns. The name hangs over them.
   const F = -2 * SEG; porch(p, F - SEG, true); porch(p, F + SEG, true); porch(p, 0, false); porch(p, SEG * 3, false); porch(p, -SEG * 5, false);
@@ -112,7 +112,7 @@ export function moody(k: Kit) {
   walls(D, wing, -0.7, 14.6, BR, B); flat(D, wing, 14.6, 0x77766f); p.block(wing, -0.6, 14.6);
   wing.forEach((q, i) => {
     const r = wing[(i + 1) % wing.length], l = Math.hypot(r[0] - q[0], r[1] - q[1]); if (l < 9 || i === 1 || i === 2) return; const px = (q[0] + r[0]) / 2, pz = (q[1] + r[1]) / 2, t = Math.atan2(-(r[0] - q[0]), -(r[1] - q[1])), n = Math.round(l / 3.4), out = i === 0 ? 31 : l; p.frame(px, 0, pz, t);
-    corbels(D, 13.5, l, Math.round(l / 0.95), 0.2); D.box(0.16, 14.35, 0, 0.66, 0.5, l + 0.3, TILE, M.TILE); D.box(0.07, 0.3, 0, 0.14, 1.4, l, PALE, 0, 'kb'); D.box(0.08, 8.45, 0, 0.16, 0.2, l, TRIM, 0, 'k');
+    corbels(D, 13.5, l, Math.round(l / 0.95), 0.2); D.box(0.16, 14.38, 0, 0.66, 0.5, l + 0.3, TILE, M.TILE); D.box(0.07, 0.3, 0, 0.14, 1.4, l, PALE, 0, 'kb'); D.box(0.08, 8.45, 0, 0.16, 0.2, l, TRIM, 0, 'k');
     for (let j = 0; j < n; j++) { const z = -l / 2 + (l * (j + 0.5)) / n; if (i === 0 && l / 2 - z > out) continue; for (const y of [2, 5.6]) sash(D, 0, y, z, 1.5, 2.2, TRIM, (j * 3 + y) % 4 < 1); const [X, , Z] = [px + Math.cos(t) * 0.04 + Math.sin(t) * z, 0, pz - Math.sin(t) * 0.04 + Math.cos(t) * z]; p.board(1.5, 3, stained, X, 10.7, Z, { a: t, px: 46, key: 'stained' }); hood(D, 11.45, z, 0.75, 0.24, 0, 0.12, TRIM, 0, Math.PI, 6); D.box(0.1, 9.12, z, 0.22, 0.16, 2, PALE, 0, 'k'); D.box(0.07, 7.3, z + l / n / 2, 0.14, 12, 0.3, BR, B, 'kbt'); }
   }); p.frame();
   p.frame(-20.8, 0, -53, 0.42); D.box(0, 17.4, 0, 14, 6.6, 20, BR, B, 'b'); D.box(0, 20.6, 0, 14.6, 0.6, 20.6, TILE, M.TILE); for (const z of [-7.5, -4.5, -1.5, 1.5, 4.5, 7.5]) light(D, 7, 15.6, z, 1.4, 3.6, { trim: TRIM, tone: 1 }); p.frame();
