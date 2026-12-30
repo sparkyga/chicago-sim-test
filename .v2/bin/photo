@@ -3,6 +3,8 @@
 
   photo X,Z [X,Z …]                which pictures there are of these buildings (world metres, a point in the outline), best first: source, date, metres away, angle to the front
   photo out.jpg X,Z [X,Z …]        a sheet, for each building its two best pictures, cut to the front, with a red mark where its middle should be
+  photo --list part [part …]       every building of a part whose front is seen: x,z date metres (the index .v2/seen.json.gz: 16,400 fronts, best three pictures each)
+  LIVE=1 (ask Mapillary again instead of the index, for a building that is not in it or whose pictures are bad)
   N=3 (pictures a building)  SINCE=2019 (only from that year on)  SRC=mapillary|karta  WIDE=1 (the whole picture instead of the cut)
   photo --cover part [part …]      how many buildings of a part have a picture at all, street by street (Mapillary is asked tile by tile once and kept in $OUT/photo)
 
@@ -60,8 +62,14 @@ def near(x, z, r=34):
 osm, B = look.load(); H = [b for b in B if b['poly'].area > 25]; T = shapely.STRtree([b['poly'] for b in H])
 def front(x, z):
     k = T.query(shapely.Point(x, -z), predicate='intersects'); return H[int(k[0])] if len(k) else None
+import gzip
+SEEN = json.load(gzip.open('.v2/seen.json.gz'))['p'] if os.path.exists('.v2/seen.json.gz') and not os.environ.get('LIVE') and SRC != 'karta' else {}
+def index(x, z):
+    b = front(x, z); q = b['poly'].representative_point() if b else shapely.Point(x, -z); v = SEEN.get(f'{q.x:.1f},{-q.y:.1f}')
+    return [(i, 'mapillary', a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[8], a[9], 0) for i, a in enumerate(v) if a[1] >= SINCE and a[7]] if v else []
 def best(x, z):
     """Pictures from which the building is in the frame and nothing stands between, the best first: near, new, square to a wall."""
+    if SEEN and (v := index(x, z)): return v
     b = front(x, z); g = b['poly'] if b else shapely.Point(x, -z).buffer(5); c = g.centroid; out = []; reach = 34 + math.sqrt(g.area) / 2 + (b.get('h') or 8 if b else 8) * 0.6
     for s, px, pz, comp, pid, date, pano, fov in near(c.x, -c.y, reach):
         q = shapely.Point(px, -pz); d = shapely.distance(q, g)
@@ -90,14 +98,19 @@ def picture(p, wide=False):
         if not wide and not os.environ.get('WIDE'): w = W * 0.55; x0 = min(max(0, m - w / 2), W - w); im = im.crop((int(x0), int(h * 0.05), int(x0 + w), int(h * 0.92))); m -= x0
     dr = ImageDraw.Draw(im); dr.line([(m, 0), (m, im.height * 0.05)], fill=(255, 0, 0), width=max(3, im.width // 200)); return im
 import shapely.ops
-if sys.argv[1] == '--cover':
+if sys.argv[1] in ('--cover', '--list'):
     from common import PLAY
     pts = [(float(m[1]), float(m[2]), os.path.basename(f)[:-3]) for f in glob.glob('.v2/hoods/*.md') if 'towers' not in f and 'parks' not in f for m in re.finditer(r'\[(-?[\d.]+), (-?[\d.]+)\]', open(f).read())]; play = shapely.Polygon(PLAY)
     part = lambda x, z: min(pts, key=lambda a: (a[0] - x) ** 2 + (a[1] - z) ** 2)[2]; tot = {}
     for b in H:
         c = b['poly'].centroid
         if b['poly'].area < 55 or not play.contains(c) or part(c.x, -c.y) not in sys.argv[2:]: continue
+        if sys.argv[1] == '--list':
+            q = b['poly'].representative_point(); v = index(q.x, -q.y)
+            if v: print(f'{q.x:.1f},{-q.y:.1f} {v[0][3]} {v[0][4]} m')
+            continue
         s = (b.get('tags') or {}).get('addr:street') or 'no address'; t = tot.setdefault(s, [0, 0]); t[0] += 1; q = b['poly'].representative_point(); t[1] += bool(best(q.x, -q.y))
+    if sys.argv[1] == '--list': sys.exit()
     for s, (n, k) in sorted(tot.items(), key=lambda a: -a[1][1]): print(f'{s:34s} {k:4d} of {n:4d}')
     print('all', sum(v[1] for v in tot.values()), 'of', sum(v[0] for v in tot.values())); sys.exit()
 out = sys.argv[1] if sys.argv[1].endswith('.jpg') else None; L = [tuple(map(float, a.split(','))) for a in sys.argv[2 if out else 1:]]; rows = []
