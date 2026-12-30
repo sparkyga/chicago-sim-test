@@ -6,7 +6,6 @@ export const seen = photos([
   [-1407.9, 1012.3, '60j4-405500-02-0-2-360-'], // -: white frame, deep balconies with glass rails on every floor
   [-1082.8, 712.4, '70122305500-0--000-1z0-'], // -: low long brick building with chimney
   [-1072.4, 692.4, '701113---00-0--004-1z0-', { high: 4.5 }], // -: one large painted gate, thin iron fence on the roof
-  [-1079.6, 2127.6, '500--103500-05-00221z0-'], // -: two joined low fronts, right one clad in reddish panels
   [-1414.5, 2266.6, '504--011000-0--003-1z0-', { high: 14 }], // 957 N Ashland: narrow tower, pale stone frames, dark red awning
   [-1436.6, 1372.1, '5063-1023---0--012-1z0-'], // 1421 N Ashland: small stone diamonds between the windows, closed shutters below
   [-1445.8, 928.1, '10p--150650-05-0-2-362-', { sells: 'nails' }], // 1635 N Ashland: dormer on the roof, white shop front, dark awning
@@ -21,11 +20,11 @@ export const seen = photos([
   [-985.7, 1137.8, '200190-0150-02-004-1v21'], // 1526 N Elston: side wall covered with ivy, trees all around
   [-1072.1, 977.7, '60o--4--500-0--0-2-360-'], // 1600 N Elston: low box on a base of pale stone
   [-1276.2, 1594.7, '201-2010450-080004-1z2-', { gable: [10.9, 13.9, 2] }], // 1314 N Greenview Ave 2: ornate pale window caps, narrow old front
-  [-736, 1195.9, '207217--200-0--100-1z0-'], // 1501 N Magnolia: old works hall, windows bricked up, bands of red brick
-  [-956.4, 2158.3, '20522412550-0--004-1z0-', { roof: 0x6a5849, round: true }], // 1019-1025 N Milwaukee: low wide window under broad eaves, iron fence
-  [-976.9, 2145.4, '20522412550-0--004-1z0-', { roof: 0x6a5849, round: true }], // 1027-1033 N Milwaukee: low wide window under broad eaves, iron fence
-  [-1001.8, 2124.2, '20522411550-0--004-1z0-', { roof: 0x6a5849, round: true }], // 1035-1041 N Milwaukee: low wide window under broad eaves
-  [-1078.5, 2058.1, '60j224105---0--0-4-1z0-', { roof: 0x6a5849, round: true }], // 1059-1075 N Milwaukee: dark green awning over the window, dark base
+  [-736, 1195.9, '204223---00-0--000-1z0-'], // 1501 N Magnolia: bricked up windows, almost blind wall, factory corner
+  [-956.4, 2158.3, '20522412550-0--004-1z0-', { roof: 0x6a5849, round: true }], // 1019-1025 N Milwaukee: wide roof overhang, plain wall, iron fence
+  [-976.9, 2145.4, '20522412550-0--004-1z0-', { roof: 0x6a5849, round: true }], // 1027-1033 N Milwaukee: wide roof overhang, plain wall, iron fence
+  [-1001.8, 2124.2, '20522412550-0--004-1z0-', { roof: 0x6a5849, round: true }], // 1035-1041 N Milwaukee: wide roof overhang, plain wall, iron fence
+  [-1078.5, 2058.1, '20522413550-0--004-1z0-', { roof: 0x6a5849, round: true }], // 1059-1075 N Milwaukee: wide roof overhang, almost blind wall, iron fence
   [-1136.6, 2003, '20522413550-0--004-1z0-', { roof: 0x6a5849, round: true }], // 1091-1095 N Milwaukee: one side in white stucco, iron fence, chimney
   [-1194.6, 2024.5, '30e220000---0--0-0-1z2-'], // 1110 N Milwaukee: tall half columns between the windows, like an old bank
   [-1186.6, 1964.4, '10j22410550-0--0-4-1z0-', { roof: 0x6a5849, round: true }], // 1113-1125 N Milwaukee: terrace with wooden rail on a brick wall
@@ -52,7 +51,7 @@ export const seen = photos([
   [-1342.1, 1984, '40742001021-0--004-1z0-'], // 1521 W Haddon: dark iron balconies
   [-1371, 1972.8, '20542105500-0-0004-1z0-'], // 1531 W Haddon: grey concrete frame round large panes, open terrace on third floor
   [-883.7, 1058.1, '501--5---00-0--102-1z0-'], // 1301-1307 W N: black band across the top, garage gates
-  [-969.5, 1055.3, '60z--4-5500-0--1-2-360-'], // 1333 W N: red frame round two large shop windows, white sign band
+  [-969.5, 1055.3, '60j--7--500-0--1-221v0-'], // 1333 W N: white with broad red stripes
   [-1076.9, 1652.6, '200-23100---0--000-1z0-'], // 1407 W Potomac: ground floor closed with pale panels
   [-1185.9, 2069.8, '60o411525---0201-4-1z1-'], // 1443 W Thomas: bands of glass and grey panels, door in a pale brick frame
   [-1212.2, 2069.6, '200270104---080404-1z2-', { high: 8.8 }], // 1453 W Thomas: red door, pale stone caps, iron gate

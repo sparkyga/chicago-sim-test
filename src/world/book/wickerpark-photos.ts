@@ -2,21 +2,21 @@ import { photos } from './photo';
 
 /** Fronts read off street photos, one line a house (see photo.ts). Written by .v2/photos/book.py: a house that needs more gets a page of its own in another file and leaves this one. */
 export const seen = photos([
+  [-2253.2, 1003, '504--3---00-0--00221z0-', { roof: 0xdcdad3 }], // -: low row of shops, big round sign, blue awning
+  [-2023, 1322, '60p3-1555---2--0-2-1z0-', { roof: 0xc3c0b8, sells: 'gym' }], // -: front of grey steel beams and large glass
   [-1769.9, 1236.1, '205-2102500-0--004-1z0-'], // -: deep corner balcony, tall pale stone strip beside brick piers
-  [-2253.2, 1003, '60p--1--500-0--0-2j1z0-', { roof: 0xdcdad3 }], // -: row of low shops, blue awning on the left one
   [-2395.5, 943.4, '5055-502500-0--002-0u0-', { roof: 0x9c9a95, sells: 'bike' }], // -: black steel frames, balconies at the white corner, unfinished ground floor
   [-1919.8, 1587.8, '209-2115500-021004-1z0-'], // -: strips of natural wood boards, thin flat canopies, top floor set back
   [-2005.2, 1027.9, '200290010---020404-361-'], // -: wooden stairs along the front, glass block basement window, iron fence
   [-2022.1, 1073.8, '5044-305530-05-002-360-', { roof: 0xdcdad3 }], // -: purple brown brick with orange brick strips, deep open balconies
   [-1838.1, 1025.4, '5094-112500-0--002-1z0-', { roof: 0xdcdad3, sells: 'noodles' }], // -: open loggia across the third floor, narrow and tall
   [-1755, 1001.5, '201124120---0--900-1z0-'], // -: huge window grid, white stone base and band
-  [-2023, 1322, '60p3-1555---2--0-2-1z0-', { roof: 0xc3c0b8, sells: 'gym' }], // -: front of grey steel beams and large glass
   [-1491.1, 1265.1, '5112-412500-0--00221z0-'], // 1454 N Ashland: whole front painted dark violet, long black awning
   [-1490.9, 1257.9, '20422012550-0--005-1z0-', { high: 9.3 }], // 1456 N Ashland: curved gable with cream stone cap and one window
   [-1489.1, 1182.6, '5043-101000-08-002-1z1-', { sells: 'hair' }], // 1518 N Ashland
   [-2285.2, 1798.9, '30d22000021-0--0-4-1z2-'], // 1216 N Damen: stone balustrade on the roof, iron fence
-  [-2244.4, 1783.2, '10p22400650-0--0-4-1n20'], // 1221 N Damen: steep dark roof, one of a row of alike houses
-  [-2244.4, 1776.1, '10p22400650-0520-4-1n20'], // 1223 N Damen: steep gable over the porch repeats the roof
+  [-2244.4, 1783.2, '10o224-0650-0200-4-1n00'], // 1221 N Damen: bay with its own small gable and three part window
+  [-2244.4, 1776.1, '10o22203550-0--0-4-1z00'], // 1223 N Damen: bay with its own small gable, dormer behind
   [-2246.8, 1741.7, '2012241006200--005-1n2-', { high: 9.4 }], // 1235 N Damen: two white gabled dormers in black mansard, bracketed white cornice
   [-2288.1, 1728.2, '205223-0030-0--004-1z2-'], // 1240 N Damen: round arched ground floor window
   [-2286, 1719.6, '2082241041200--004-1z2-'], // 1242 N Damen: heavy white cornice with brackets
@@ -24,7 +24,7 @@ export const seen = photos([
   [-2243.6, 1643.5, '10u264106---0200-5-1n2-', { high: 9.2 }], // 1303 N Damen: large arched window beside the door, white pilasters at the door
   [-2243.7, 1636.2, '10u224156----500-4-1n0-'], // 1305 N Damen: white arch over the door
   [-2308.8, 819.3, '500--0053---0--002-1z0-'], // 1708 N Damen: yellow brick frames round wide windows, small stone blocks
-  [-1679.6, 1443, '10z12713500-0--0-0-1z0-'], // 1347 N Dean: long low red building, thin chimney pipe
+  [-1679.6, 1443, '201123---00-0--000-1z0-'], // 1347 N Dean: long low blank red wall, wooden roof deck
   [-1693.2, 1434.9, '5003-010000-02-012-1z2-', { roof: 0xc3c0b8 }], // 1351 N Dean: pale stone diamonds and brick panels between the windows
   [-1770, 1417.1, '20732100050-0--004-1z21', { gable: [10.2, 14, 50] }], // 1372 N Dean: narrow tall front, steep gable with corner knobs, red roof
   [-1779.8, 1405.3, '20521010600-180000-1z4-'], // 1378 N Dean: upper bay clad in cream siding, red door at the right
@@ -40,7 +40,7 @@ export const seen = photos([
   [-1918.1, 1624.4, '60k12401550--800-4-1l0-'], // 1269 N Honore: red brick ground floor under cream stucco
   [-1956.9, 805.2, '20422300300-020000-1z0-'], // 1711 N Honore: round windows on the ground floor, roof terrace railing
   [-2004.2, 782.5, '30e22410250-0--0-4-1z21', { gable: [8, 11.3, 3] }], // 1718 N Honore: yellow stone blocks, white arched window caps
-  [-2491.8, 1803.2, '60o32205530-0--0-4-1z0-', { roof: 0xdcdad3 }], // 1212 N Hoyne: bare modern block, set back openings, blank side wall
+  [-2491.8, 1803.2, '60k32405500-0--0-4-1z0-', { roof: 0xdcdad3 }], // 1212 N Hoyne: bare modern blocks, ribbon windows, slanted wall top at the left
   [-2491.8, 1790.1, '30c-2200570-22-0-4-1z0-'], // 1220 N Hoyne: dark metal spikes rising above the piers
   [-2499.8, 1080.5, '5043-300012102-002-360-', { roof: 0xdcdad3, sells: 'restaurant' }], // 1568-1572 N Hoyne: green cornice, orange brown front, glazed entrance at the corner
   [-2670.4, 643.8, '60z35415500-0200-4-0q1-'], // 1801 N Leavitt: orange stucco top, red ribbed strip, curved roof set back
@@ -75,7 +75,7 @@ export const seen = photos([
   [-2174.6, 1188.8, '5084-0001---0--002-1z2-', { sells: 'clothes' }], // 1538 N Milwaukee: black iron fire escape across the front
   [-2174.5, 1124.5, '5052-5105---0--00280d2-'], // 1553 N Milwaukee: two lone windows over a broad black shop front
   [-2220.5, 1148.4, '501--4---00-08-002-1z0-', { sells: 'restaurant' }], // 1558 N Milwaukee: broad glass front under a worn white beam
-  [-2196.2, 1112.3, '5003-7525---0--002-0d0-', { sells: 'clothes' }], // 1561 N Milwaukee: long metal balcony at the third floor
+  [-2196.2, 1112.3, '5003-7125---0--002-0d0-', { sells: 'clothes' }], // 1561 N Milwaukee: white metal sun shade over the second floor windows
   [-2214.1, 1098.6, '30i3-2-2500-0--0-2-360-', { roof: 0xa39885, sells: 'bakery' }], // 1565-1589 N Milwaukee: very long pale front with even rows of wide windows
   [-2246.3, 1131.7, '5042-311500-0--002-1z0-', { sells: 'tavern' }], // 1566 N Milwaukee: dark blue awnings over both upper windows
   [-2253, 1121.8, '5014-010130-02-102-1z0-', { sells: 'hardware' }], // 1570-1572 N Milwaukee: pale stone caps and bands, plain raised parapet
@@ -95,7 +95,7 @@ export const seen = photos([
   [-1646.2, 1283.3, '20122412530-080014-1z1-'], // 1455 N Paulina: white diamond stones in the brick, iron fence
   [-1645.9, 1261.2, '20525000021-080605-1z2-', { high: 8.4 }], // 1461 N Paulina: round arches on ground floor, pale stone quoins, iron fence
   [-1697.7, 943.4, '20426010050-020004-1z20', { gable: [7, 9.6, 179] }], // 1628 N Paulina: outer stairs with iron railing to the door
-  [-1649.2, 915.1, '2003200001200--014-1z2-', { roof: 0xdcdad3, high: 11.4 }], // 1639 N Paulina: raised brick corners, diamond stones between the floors
+  [-1649.2, 915.1, '2003200001200--014-1z2-', { high: 11.4, roof: 0xdcdad3 }], // 1639 N Paulina: raised brick corners, diamond stones between the floors
   [-1697, 792.5, '10p-2411650-0--0-4-1z0-'], // 1712 N Paulina: dark wooden fence, bushy tree in front
   [-3061.2, 920.7, '10r--5--500-05-0-2a1n0-', { roof: 0xdcdad3 }], // 1651 N Western: black corner block, orange awnings
   [-1894.5, 1558.7, '200420100---12-804-1z8-', { roof: 0xdcdad3 }], // 1314 N Wicker Park: pale stone ground floor under brick
@@ -181,7 +181,7 @@ export const seen = photos([
   [-1899.7, 789.2, '200-2415350-082004-1z0-', { gable: [7.3, 10.8, 1] }], // 1714 N Wood: low cottage, grey roof, green fence, brick gate post
   [-1854.4, 783, '60q22615500-2200-5-1z4-', { high: 8 }], // 1717 N Wood: ribbed metal upper floor hangs over the entrance, corner window
   [-1858.1, 776.3, '20022012521-0--105-1z0-', { high: 8 }], // 1719 N Wood: pale stone bands, set back top
-  [-1899.8, 925.3, '20922100500-0--004-1z2-'], // 1636 N Wood St Hse: upright pale brick strips between dark window strips
+  [-1899.8, 925.3, '20022000050-182004-1z4-', { gable: [7.9, 9.5, 2] }], // 1636 N Wood St Hse: small white gabled porch on brick posts
   [-1564, 1357.9, '20021500550-080104-1z20'], // 1630 W Beach: big round arch before the door, stone band, white eaves
   [-1578.7, 1357.6, '30c322-5500-0--0-4-1z0-'], // 1634 W Beach: tall strips of glass over all floors
   [-1586.2, 1361.4, '20027012062002010d-1z1-', { high: 10.2 }], // 1636 W Beach: small gable in the roof, pale stone bands, iron stair railing
@@ -197,7 +197,7 @@ export const seen = photos([
   [-1766.9, 1361.7, '10p-2501650-0800-4-1z0-', { gable: [6.3, 9.8, 91] }], // 1730 W Beach: steep gable, large side dormers, dark door with fan light
   [-1789, 1362.2, '203-1152350-080004-1z0-'], // 1736 W Beach: low front cottage, taller boarded gable house behind
   [-1751.1, 1786.9, '2041e502350-020414-1z00'], // 1727 W Crystal: black iron balcony and long stairs, brick diamond in gable
-  [-1758.8, 1786.3, '60p22415500-0--0-4-1z0-'], // 1729 W Crystal: wall of grey blocks, tall wooden fence and iron gate
+  [-1758.8, 1786.3, '60o222185---0--0-4-1z0-'], // 1729 W Crystal: cream stucco upper part, grey block below, iron fence
   [-1768.1, 1788.7, '200-271051200--004-1z2-'], // 1731-1733 W Crystal: black shutters, window box, iron fence
   [-1779.4, 1782.9, '200220100---0--004-1z2-'], // 1735 W Crystal: iron arch over the garden gate, iron fence
   [-1793.5, 1784.1, '20432012012008-104-1z1-'], // 1741 W Crystal: pale stone bands across the front
@@ -212,29 +212,25 @@ export const seen = photos([
   [-2352.9, 1744.5, '20q33505500-080005-1z1-', { high: 9.3 }], // 2024 W Crystal: modern dark front, large black framed panes in one column
   [-2358.9, 1784.4, '20b32502500-020004-1n1-'], // 2027 W Crystal: huge window group, dark set back part at upper right
   [-2375.9, 1745.7, '2002201041200--104-1z2-'], // 2032 W Crystal: heavy bracketed cornice, cream hoods joined by a band
-  [-2383.7, 1745.3, '20012010050-0--004-1z01'], // 2034 W Crystal: stone corners round the gable window
-  [-2077.7, 1890.8, '5045-105500-0--002-1n0-', { roof: 0x9c9a95, sells: 'clothes' }], // 1901-1903 W Division: glass corner over all upper floors
+  [-2383.7, 1745.3, '200120-0050-0--004-1z20'], // 2034 W Crystal: low cottage between taller houses
   [-2088.9, 1890.7, '500--7101---05-002-1z2-'], // 1905 W Division: brick pilasters, patterned brick between floors, black shop front
   [-2096.7, 1890.5, '5003-01001200--002-1z2-'], // 1909 W Division: corner house, grey bracketed cornice, dark shop front
   [-2104.2, 1890.7, '5003-01001200--00281z2-'], // 1911 W Division: cut corner, heavy grey cornice, black shop front
   [-2130.9, 1889.4, '500--0125---08-002-1z1-'], // 1919 W Division: pale stone shop front
   [-2137.7, 1888.6, '5053-1-0030-08-003-1na-', { high: 14 }], // 1923 W Division: ground floor of pale stone tiles under dark brick
-  [-2492, 1900.9, '30d3-0050---02-0-2h480-'], // 2105 W Division
+  [-2492, 1900.9, '5043-0--0---0--002h480-'], // 2105 W Division: deep recessed balconies over the shop
   [-2502, 1842.6, '5003-002070-02-002-481-', { roof: 0xdcdad3, sells: 'liquor' }], // 2108 W Division: brick piers with round caps, small blue awning
   [-2576.3, 1853.5, '5083-0100---15-002-484-'], // 2132 W Division: pale front, grey wooden boards on the ground floor
   [-2591.5, 1844.6, '5064-0---70-0--0022480-', { roof: 0xc3c0b8 }], // 2136 W Division: arched windows on the top floor, small posts on the parapet
   [-2598.9, 1844.8, '5064-0---70-0--0022480-', { roof: 0xc3c0b8 }], // 2140 W Division: arched windows on the top floor, small posts on the parapet
-  [-2621.3, 1904, '5003-1100---0--102-482-'], // 2149 W Division: striped awning over the ground floor
   [-2636.9, 1851.3, '20332702500-050000-480-'], // 2152 W Division: pale smooth brick, balcony with flower boxes
   [-2099.5, 1625.3, '200117--500-0--005-1l0-', { high: 4.5 }], // 1907-1909 W Ellen: white panelled garage door in a low brick wall
-  [-2025.6, 1452.9, '201320020---0--104-1z0-'], // 1839 W Evergreen: wide pale stone bands over the windows
   [-2031.4, 1457.4, '200390400---020404-1z2-'], // 1841 W Evergreen: large round arched window beside the door
   [-2126.5, 1494.7, '20032015021-12-104-1z0-'], // 1928 W Evergreen: pale stone bands across brick and bay
   [-1816.6, 1966.1, '20722110100-0--104-1z2-'], // 1750 W Haddon: red brick bands and red arches over windows, chimney
   [-1550.2, 1314.2, '20022010150-080004-1z21'], // 1625 W Julian: carved brackets under the gable, round arched attic window
   [-1557.5, 1314.3, '20617010150-0--404-1z21'], // 1629 W Julian: carved brackets under the gable, arched openings at the ground
   [-1564.6, 1315, '20012410050-0--004-1z20'], // 1631 W Julian: white bars on the lower sashes, vent in the gable
-  [-1572.4, 1312.5, '201320180---0--004-1z0-'], // 1633 W Julian: small iron balconies, pale stone round the top window
   [-1579.2, 1314.4, '20432008040-0--004-1z0-'], // 1635 W Julian: iron balconies, round arched opening at the top
   [-1587, 1315.5, '20427310062012-404-1z0-', { high: 10.2 }], // 1637 W Julian: dark slate mansard with dormer, iron fence
   [-1775.1, 1317.2, '20112412450-0--004-1z01'], // 1733 W Julian: white boards along the gable, ornate cap over attic window
@@ -281,7 +277,7 @@ export const seen = photos([
   [-2255.8, 1454.8, '2002201106200--004-1z0-', { high: 9.4, roof: 0x4f5357 }], // 1961 W Schiller: slate mansard, pointed turret, steep gable dormer, white wooden bays
   [-1594.9, 820.2, '20422412250-020004-1z00'], // 1636 W Wabansia: round vent in the gable, tall arched window
   [-1602.1, 820.3, '10o23412650-0200-4-1z01'], // 1638 W Wabansia: white stairs, bay with small dark roof
-  [-1609.4, 820.5, '10k22410650-0200-4-1z20'], // 1640 W Wabansia
+  [-1609.4, 820.5, '10n224156---0200-4-1z0-'], // 1640 W Wabansia
   [-1624, 820.6, '10k224416---2200-4-1z0-'], // 1644 W Wabansia: round arched door
   [-1633.7, 820.7, '10m23415250-0--0-4-1z00'], // 1648 W Wabansia: large half round window in a steep curved gable
   [-1710.9, 823.5, '10j22512250-0220-4-1z00'], // 1708 W Wabansia: dark timber strips, sloping porch roof, iron fence

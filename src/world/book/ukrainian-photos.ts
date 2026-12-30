@@ -136,7 +136,7 @@ export const seen = photos([
   [-2344.2, 2194.8, '20122010040-0--004-1n2-'], // 2025 W Cortez: round raised piece in the parapet
   [-2359.1, 2145.4, '20032740030----004-1n0-'], // 2028 W Cortez: brick teeth under a stepped parapet, large spruce before it
   [-2369.4, 2146.5, '30c22210021-1820-4-1n0-'], // 2032 W Cortez: brown shingled porch roof
-  [-2375.3, 2195.2, '206220000120186004-1z0-'], // 2037 W Cortez: green awning
+  [-2375.3, 2195.2, '200220-0000----004-1z0-'], // 2037 W Cortez: parapet of paler brick
   [-2385.3, 2197.5, '20022000000-026004-1z2-'], // 2039 W Cortez: green awning over the stairs, iron fence
   [-2397.5, 2145.1, '20022000021-0--004-1n0-'], // 2042 W Cortez
   [-2400.6, 2194.5, '204220000120---004-1n0-'], // 2045 W Cortez: ornate rounded piece in the cornice
@@ -171,7 +171,7 @@ export const seen = photos([
   [-1772.5, 1891.3, '4014-1---00-28-802-1zc-', { sells: 'gym' }], // 1735-1737 W Division: dark metal bay, pale stone ground floor with shops
   [-2292.9, 1894.5, '10j2-505612005-0-210c0-'], // 2005 W Division: black cornice, dark glass front, white pilasters
   [-2307.4, 1900.8, '5072-151500-08-90250c0-'], // 2011-2013 W Division: dark red awning, stone band above the ground floor
-  [-2318.4, 1899.5, '5062-1015---0--002-0c0-'], // 2015 W Division
+  [-2318.4, 1899.5, '5062-131----0--002-0c0-'], // 2015 W Division: glazed roll-up door across the ground floor
   [-2327.9, 1897.8, '5002-0025---02-00280c1-'], // 2017-2019 W Division: upper right opening is a terrace with pale stone scrolls
   [-2419.7, 1844.5, '60n3-252500-0--1-2-0c0-', { roof: 0xdcdad3, sells: 'restaurant' }], // 2048 W Division: window bands across the front in a pale frame, brick side
   [-2427.1, 1845.6, '20032042550-0--004-0c0-', { roof: 0x757371 }], // 2050 W Division: grey panel strip with windows between brick piers
@@ -201,7 +201,6 @@ export const seen = photos([
   [-2896.1, 2100.6, '20421501550-180004-1n4-'], // 2305 W Thomas: metal bay with own roof above the garage, small roof gable
   [-2903.4, 2100.7, '20421501550-120004-1n4-'], // 2307 W Thomas: metal bay with own roof above the garage, small roof gable
   [-2935.3, 2061.3, '20432012-70-0-5014-1n0-'], // 2318 W Thomas: two-storey brick porch with thick piers, pale stone diamonds
-  [-2961.6, 2108.8, '20232011040-0--004-1n0-'], // 2329 W Thomas: round raised piece in the parapet
   [-2971.1, 2114.4, '20122411500-12-004-1n0-'], // 2331 W Thomas: small balcony at the left
   [-2989.7, 2107.5, '20132012500-0-5005-1n0-', { high: 12 }], // 2337 W Thomas: two-storey brick porch, long stone frames in the parapet
   [-2998.4, 2109.2, '20132412540-0-5004-1n0-'], // 2341 W Thomas: two-storey brick porch, stone balls on the parapet
