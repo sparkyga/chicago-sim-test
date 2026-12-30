@@ -115,7 +115,7 @@ export function ways(B: Kit, st: Station) {
   for (const v of spread(X0 + 0.4, X1 - 0.1, 4.2)) for (const z of [z0 + 0.06, z1 - 0.06]) { const x = z > 5 ? Math.min(v, 74.9) : v; // the stairs begin in the corner
     D.box(x, y + 1.42, z, 0.12, 2.84, 0.12, BEAM, 0, 'tb'); B.post(x, z, 0.08, y, y + 2.8); }
   B.fine(() => { for (let x = X0 + 0.6; x < X1 - 0.2; x += 0.22) D.beam([x, y + 1.07, z0 + 0.04], [x, y + 2.3, z0 + 0.04], 0.025, BEAM); D.beam([X0, y + 2.3, z0 + 0.04], [X1, y + 2.3, z0 + 0.04], 0.06, BEAM); });
-  for (const [x, z] of [[74.2, 3.5], [74.2, 5.5], [80.4, 10.3]]) foot(B, x, z, G, z > 9 ? (G + y) / 2 - 0.5 : y - 0.4);
+  for (const [x, z] of [[74.2, 3.5], [74.2, 5.5], [80.4, 10.3]]) foot(B, x, z, G, z > 9 ? y - ((y - G) * (Math.hypot(x - 75.9, z - 5.2) - 0.8)) / Math.hypot(86.7 - 75.9, 17.5 - 5.2) - 0.3 : y - 0.4);
 }
 /** White column on a yellow foot. */
 function foot(B: Kit, x: number, z: number, y0: number, y1: number) { const D = B.draw; D.box(x, (y0 + y1) / 2, z, 0.32, y1 - y0, 0.32, 0xdfe0da, 0, 'tb'); D.box(x, y0 + 0.4, z, 0.78, 0.94, 0.78, 0xd3a553, M.CONCRETE, 'b'); B.block([[x - 0.39, z - 0.39], [x + 0.39, z - 0.39], [x + 0.39, z + 0.39], [x - 0.39, z + 0.39]], y0 - 0.2, y0 + 0.87); B.post(x, z, 0.2, y0, y1); }
