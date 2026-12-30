@@ -68,7 +68,7 @@ Every line of `open.md` that names a place in the four parts and was not struck 
 
 ## Checks, tools, what has to be made again
 
-`tsc`; suites `book` 10/10, `near` 8/8, `fronts` 9/9, `stations` 6/6, `alleys` 13/13, `green` 14/14, `rows` 4/4, `yards` 7/7, `free` 12/12. `green`, `rows`, `yards`, `alleys`, `free`, `fronts` ran before the last merge. `stations` compared the columns with the raw tiles; it runs the same rule over them now, the check itself is as strict as before.
+`tsc`; suites `book` 10/10, `near` 8/8, `fronts` 9/9, `stations` 6/6, `alleys` 13/13, `green` 14/14, `rows` 4/4, `yards` 7/7, `free` 12/12. `green`, `rows`, `yards`, `alleys`, `free`, `fronts` ran before the last merge. After it also `service` 17/17, `riders` 14/14, `walk` 9/9. `houses` 3/4, begun before the merge: `hung.ts` does not know nine places by hand (six of `edge`, two of `sph-school`, one of `lw-block10`), none of them touched here. The new fronts were looked at by night in summer and in falling snow; not measured on a phone, browser suites not run. `stations` compared the columns with the raw tiles; it runs the same rule over them now, the check itself is as strict as before.
 
 New: `tests/tools/columns.mjs` (columns in alley lanes, `--list`), `RUNS=4` and `ROWS=1` for `twins.mjs`. Pages that are not of the photo chain: `src/world/book/west-open.ts`; two lines went out of the photo files (1645 W Addison, 3942 N Oakley).
 
