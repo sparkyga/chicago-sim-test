@@ -498,10 +498,10 @@ const box = (l: number, r: number, y0: number, y1: number, d: number, col: numbe
             if (low || K.top === TOP.GABLE || K.top === TOP.CURVE || K.top === TOP.STEP) flat4(B ? B.u : L / 2, low ? hi + para - 0.6 : hi + para - (K.top === TOP.STEP ? 0.02 : 0.1), 1.05, 0.36, (B ? B.d : 0) + 0.03, trim, STUFF.YEAR, K.year);
           }
           if (K.top === TOP.MANSARD && L > 4 && !plain) {
-            const sl = SLATE[K.row % 4], y = hw + 0.05, y2 = y + 1.9, d = 0.7, A = P(0, 0.12, y), B = P(L, 0.12, y), C = P(L, -d, y2), D = P(0, -d, y2), E = P(L, -d - 1.6, y2), G = P(0, -d - 1.6, y2);
+            const sl = SLATE[K.row % 4], y = hw + 0.05, y2 = y + (K.attic === 0 ? 1.3 : 1.9), d = K.attic === 0 ? 0.48 : 0.7, A = P(0, 0.12, y), B = P(L, 0.12, y), C = P(L, -d, y2), D = P(0, -d, y2), E = P(L, -d - 1.6, y2), G = P(0, -d - 1.6, y2);
             piece(A, B, C, D, sl, STUFF.SLATE, 0, L, 2); piece(D, C, E, G, top); piece(E, C, P(L, 0.12, y - 0.3), P(L, -d - 1.6, y - 0.3), side, STUFF.BRICK, 0, 2.4, 2); piece(D, G, P(0, -d - 1.6, y - 0.3), P(0, 0.12, y - 0.3), side, STUFF.BRICK, 0, 2.4, 2); piece(P(L, -d - 1.6, y - 0.3), P(0, -d - 1.6, y - 0.3), G, E, side);
             piece(P(0, 0.2, y - 0.25), P(L, 0.2, y - 0.25), P(L, 0.2, y + 0.1), P(0, 0.2, y + 0.1), metal); piece(P(0, 0.2, y + 0.1), P(L, 0.2, y + 0.1), P(L, 0, y + 0.1), P(0, 0, y + 0.1), metal); piece(P(L, 0.2, y - 0.25), P(0, 0.2, y - 0.25), P(0, 0, y - 0.25), P(L, 0, y - 0.25), metal);
-            for (const m of L > 7 ? [L * 0.28, L * 0.72] : [L / 2]) {
+            for (const m of K.attic === 0 ? [] : K.attic === 3 && L > 6 ? [L * 0.2, L / 2, L * 0.8] : K.attic === 1 ? [L / 2] : (K.attic ? L > 4.6 : L > 7) ? [L * 0.28, L * 0.72] : [L / 2]) { // so many dormers as a photo counts
               const w = 0.6, y3 = y + 1.45, q = y + 0.15, F0 = P(m - w, 0.06, q), F1 = P(m + w, 0.06, q), F2 = P(m + w, 0.06, y3), F3 = P(m - w, 0.06, y3), T = P(m, 0.12, y3 + 0.45), Z = P(m, -1, y3 + 0.45);
               piece(F0, F1, F2, F3, trim, STUFF.WINDOW, 0, 1.2, 1.3); piece(F3, F2, T, T, trim); piece(F1, P(m + w, -1, q), P(m + w, -1, y3), F2, sl); piece(P(m - w, -1, q), F0, F3, P(m - w, -1, y3), sl);
               piece(P(m + w + 0.1, 0.12, y3 - 0.05), P(m + w + 0.1, -1, y3 - 0.05), Z, T, sl, STUFF.SLATE, 0, 1, 1); piece(P(m - w - 0.1, -1, y3 - 0.05), P(m - w - 0.1, 0.12, y3 - 0.05), T, Z, sl, STUFF.SLATE, 0, 1, 1);
