@@ -1,5 +1,5 @@
 import { M } from '../../game/art';
-import { awning, type Kit } from '../exteriors/kit';
+import { awning, SANS, write, type Kit } from '../exteriors/kit';
 import { glaze } from '../exteriors/facade';
 import type { XZ } from '../exteriors/roofs';
 import { gablet, garden, leaf, stair } from './broadway-fronts';
@@ -24,14 +24,25 @@ export function green3241(k: Kit) {
 export function round3201(k: Kit) {
   const cr = 0xcbbea2, dk = 0xa9997c; for (const [a, b, h] of [[[473.2, -2280.9], [473.7, -2257.2], 5.4], [[473.7, -2257.2], [474, -2255.4], 5.4], [[474, -2255.4], [474.6, -2254.1], 5.4], [[474.6, -2254.1], [476.4, -2252.8], 5.4], [[476.4, -2252.8], [477.7, -2252.4], 5.4], [[477.7, -2252.4], [495.2, -2253], 5.4], [[495.2, -2253], [516.6, -2253.4], 9.5]] as [XZ, XZ, number][]) {
     const p = k.wall(a[0], a[1], b[0], b[1]), D = p.draw, l = Math.hypot(b[0] - a[0], b[1] - a[1]); D.box(0.14, (2.9 + h) / 2, 0, 0.36, h - 2.9, l + 0.12, cr, CUT); D.box(0.22, h + 0.06, 0, 0.6, 0.2, l + 0.3, 0xd8ccb2, CUT); for (let y = 3.5; y < h - 0.2; y += 0.62) D.box(0.33, y, 0, 0.03, 0.05, l, dk, 0, 'k'); D.box(0.1, 2.75, 0, 0.3, 0.18, l, dk, CUT, 'k');
+    if (a[0] < 473.5) { D.box(0.14, 0.8, 0, 0.36, 1.7, l + 0.1, 0x6b4534, B, 'kb'); D.box(0.1, 2.25, 0, 0.26, 1.3, l + 0.1, cr, CUT, 'k'); glaze(D, 0.24, 1.75, 2.55, -l / 2 + 1, -l / 2 + 9.4, 6, 1, { glass: 0x33434d, bar: 0x4a4038, lit: 0.8, seed: 4 }); }
   }
+  { const p = k.at(475, -2254.6), D = p.draw; D.cyl(0, 0, 3, 6.4, 1.9, 1.9, 14, cr, CUT, false); D.cyl(0, 0, 6.4, 6.7, 2.15, 2.15, 14, 0xd8ccb2, CUT); }
 }
-/** 3212 Broadway: a glass hall over a lower one of pale stone, a brick tower with an arched door up a flight of steps, a white roof that swings up like a wave. */
+/** 3212 Broadway, after a street photo of 2023: two floors of limestone with one wide low arch of glass, on the left a tower of glass with a screen on top, set back over the right half a glass storey under a white roof
+ *  that swings like a wave, the tan house of 1910 behind. The walls of the page end at the edge of the two floors. */
 export function wave3212(k: Kit) {
-  const p = k.wall(452.9, -2262.3, 452.6, -2278.3), D = p.draw, st = 0xcfc8b8, bar = 0xe6e8e6, H = 17.7; D.box(0.15, H / 2 - 0.3, 4.2, 0.5, H + 0.4, 7.6, 0x8fa3a8, 0, 'b'); glaze(D, 0.42, 0.4, H - 0.2, 0.6, 7.8, 5, 12, { glass: 0x4f6872, bar, lit: 0.5, seed: 9 }); for (const y of [4.4, 8.6, 12.8, H]) D.box(0.45, y, 4.2, 0.16, 0.3, 7.7, bar);
-  p.box(1.4, 3.4, 4.9, 2.8, 7.4, 6.2, st, CUT, 'b'); glaze(D, 2.83, 0.5, 6.5, 2.1, 7.7, 4, 4, { glass: 0x4f6872, bar, lit: 0.6, seed: 5 }); D.box(1.4, 7.2, 4.9, 3, 0.2, 6.4, bar);
-  D.box(0.1, 1.6, -3.6, 0.3, 4, 5.4, st, CUT, 'kb'); plainArch(D, 0.26, 1.2, -3.2, 2.2, 2.9, st, { t: 0.36, glass: 0x2b363c }); for (const s of [0.55, -0.55]) leaf(D, 0.3, 1.2, -3.2 + s, 0.95, 2.1, 0x3d5a78, 0xe6e8e6, 0); stair(p, { z: -3.2, w: 3, y: 1.2, d: 1.4, stone: 0xbab4a6 }); for (const y of [8.6, 12]) win(D, 0.03, y, -5.4, 0.8, 1.7, { arch: true, cols: 1, rows: 2, frame: 0xe4e2d6, trim: st, surround: 0.16 });
-  const N = 10, f = (t: number) => H + 0.5 + Math.sin(t * Math.PI * 1.4 - 0.5) * 1.1; for (let i = 0; i < N; i++) { const z0 = 0.5 - (9 * i) / N, z1 = 0.5 - (9 * (i + 1)) / N, a = f(i / N), b = f((i + 1) / N); D.quad([0.7, a, z0], [0.7, b, z1], [-6, b + 0.3, z1], [-6, a + 0.3, z0], 0xe4e5e2, 0, true); D.quad([0.7, a - 0.28, z0], [0.7, b - 0.28, z1], [0.7, b, z1], [0.7, a, z0], 0xf0f0ec, 0, true); D.quad([0.05, H - 0.4, z0], [0.05, H - 0.4, z1], [0.05, b - 0.2, z1], [0.05, a - 0.2, z0], 0xa68f69, B); } p.bump(-6, 0.7, -8.5, 0.5, H, H + 0.6);
+  const p = k.wall(452.9, -2262.3, 452.6, -2278.3), D = p.draw, st = 0xcfc6b0, bar = 0xeceeec, G = 0x4c6d86, L = 9.1, H = 17.4, tz = 4.9, tw = 5.9, mass = (x0: number, x1: number, z0: number, z1: number, y0: number, y1: number, c: number, code: number) => { D.box((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2, x1 - x0, y1 - y0, z1 - z0, c, code, 'b'); };
+  // the arch over the ground floor: a wall of stone with the opening cut out of it, glass behind
+  D.box(0.12, 5.25, -0.1, 0.24, 1.1, 15.8, st, CUT, 'k'); for (const [z, w] of [[7.1, 1.4], [-6.75, 2.5]]) D.box(0.12, 2.35, z, 0.24, 4.7, w, st, CUT, 'kb'); D.box(0.1, 0.25, 0.45, 0.22, 0.5, 12, st, CUT, 'kb');
+  const N = 12, z0 = 6.4, z1 = -5.5, f = (i: number) => 3.7 + Math.sin((Math.PI * i) / N) * 1; for (let i = 0; i < N; i++) { const a = z0 + ((z1 - z0) * i) / N, b = z0 + ((z1 - z0) * (i + 1)) / N; D.quad([0.24, f(i), a], [0.24, f(i + 1), b], [0.24, 4.75, b], [0.24, 4.75, a], st, CUT, true); D.beam([0.26, f(i), a], [0.26, f(i + 1), b], 0.1, 0xb9ae97, CUT); } glaze(D, 0.05, 0.5, 4.7, z1, z0, 9, 3, { glass: 0x33434d, bar: 0x3c4246, lit: 0.6, seed: 5 });
+  p.board(8, 0.5, (c, w, h) => { c.clearRect(0, 0, w, h); write(c, 'LAKEVIEW ATHLETIC CLUB', w / 2, h / 2, w, h * 0.9, '#5a5650', { font: SANS, weight: 600 }); }, 0.27, 5.3, 0.4, { px: 60, cut: true }); D.box(0.16, 5.9, 0, 0.36, 0.16, 16, 0xe0d9c6, CUT);
+  // the second floor behind glass, the tower
+  glaze(D, 0.08, 6.1, 8.2, -5.6, 1.6, 6, 1, { glass: G, bar, lit: 0.4, seed: 3 }); D.box(0.1, L - 0.35, -3, 0.3, 0.8, 10, 0xe4dfd0, CUT, 'k'); D.box(0.1, 7.4, -6.9, 0.2, 3, 2.2, st, CUT, 'k');
+  mass(-9, 0.12, tz - tw / 2, tz + tw / 2, L - 0.5, H, 0xe2e2dc, 0); D.box(0.06, (6 + H) / 2, tz, 0.12, H - 6, tw, 0xe2e2dc, 0, 'k'); for (const [y, h] of [[6.2, 1.9], [8.9, 3], [12.8, 3.9]]) glaze(D, 0.14, y, y + h, tz - tw / 2 + 0.35, tz + tw / 2 - 0.35, 4, 2, { glass: G, bar, lit: 0.35, seed: y }); glaze(p.frame(-4.5, 0, tz - tw / 2, Math.PI / 2).draw, 0.02, 10.6, H - 0.7, -4, 4, 5, 3, { glass: G, bar, lit: 0.3, seed: 7 }); p.frame();
+  for (let i = 0; i < 5; i++) { const z = tz - 2.4 + i * 1.2; D.box(-1.2, H + 0.95, z, 0.06, 1.7, 1.05, 0xa99d8e, M.MESH); } D.box(-1.2, H + 1.85, tz, 0.1, 0.1, 6, 0x8b8378);
+  // set back: the glass storey, its roof, the old house
+  mass(-13, -3.4, -8, 1.95, L - 0.2, 12.2, 0xd9d3c4, CUT); glaze(p.frame(-3.4, 0, 0, 0).draw, 0.03, L + 0.5, 12, -6.2, 1.6, 7, 1, { glass: G, bar, lit: 0.4, seed: 8 }); p.frame(); for (let i = 0; i < 10; i++) { const w = (t: number): [number, number] => [12.5 + Math.sin(t * Math.PI * 1.7 + 2.2) * 0.75 + t * 0.5, 1.9 - 10.1 * t], [a, q] = w(i / 10), [b, r] = w((i + 1) / 10); D.quad([-2.2, a, q], [-2.2, b, r], [-13, b, r], [-13, a, q], 0xe8e9e6, 0, true); D.quad([-2.2, a - 0.35, q], [-2.2, b - 0.35, r], [-2.2, b, r], [-2.2, a, q], 0xf2f2ee, 0, true); D.quad([-3.4, 12.1, q], [-3.4, 12.1, r], [-3.4, b, r], [-3.4, a, q], 0xd9d3c4, 0, true); }
+  mass(-32, -13, -7.9, 7.9, L - 0.2, 16.2, 0xb09a72, B); for (const y of [10.2, 13.2]) for (const z of [-6.4, -4, -1.6, 0.8]) win(p.frame(-13, 0, 0, 0).draw, 0.03, y, z, 0.95, 1.8, { cols: 1, rows: 2, frame: 0xe4e2d6, trim: st }); p.frame(); D.box(-22.5, 16.3, 0, 19.3, 0.2, 16.1, 0xcdc4b0, CUT); p.bump(-9, 0.12, tz - tw / 2, tz + tw / 2, L, H + 0.4);
 }
 /** The low shops: awnings at 3218 and 3232, round tops of cream tile over the row at 3301. */
 export function shops3218(k: Kit) {

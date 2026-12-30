@@ -1,19 +1,15 @@
-// Pictures of the game for beside.py: node beside.cjs PREFIX W H reads PREFIX.json, [x, z, dx, dz, half width, top, low] each (slopes), and writes PREFIX-0.jpg …  SEASON, TIME, WEATHER as in look.
-const { open } = require(`${__dirname}/../../tests/browser/lib.cjs`), fs = require('fs');
+// The game's half of beside.py: node .v2/bin/beside.cjs views.json   Each view: number, x, z, direction (east, north), half width, top and low as tangents. An upright picture like the one of the photo, cut out of a larger one. Without trees, TREES=1 keeps them.
+const { open } = require('../../tests/browser/lib.cjs'), fs = require('fs');
 (async () => {
-  const [pre, w, h] = process.argv.slice(2), W = +w, H = +h, V = JSON.parse(fs.readFileSync(pre + '.json'));
-  const { b, p, errs } = await open({ w: W, h: H, settings: { viewRadius: 260, shadows: true, season: process.env.SEASON || 'summer', time: process.env.TIME || 'noon', weather: process.env.WEATHER || 'clear' } });
-  for (let i = 0; i < V.length; i++) {
-    const url = await p.evaluate(async ([v, W, H, first]) => {
-      const [x, z, dx, dz, hw, top, low] = v, wait = (ms) => new Promise((r) => setTimeout(r, ms)); if (first) { const s = document.createElement('style'); s.textContent = '.hud{display:none!important}'; document.head.append(s); }
-      await sim.teleport(x, z, Math.atan2(-dx, -dz)); const t0 = performance.now(); while ((sim.world.pending || !sim.game.settled) && performance.now() - t0 < 25000) { sim.advance(1 / 60); await wait(8); }
-      for (let k = 0; k < 12; k++) { sim.advance(1 / 30); if (k % 4 === 0) await wait(8); }
-      // Looking level with a shifted lens, so that walls stay upright as in the photo: a frame as high as twice the larger half, of which the part from top to low is drawn.
-      const cam = sim.stage.camera, y = sim.world.surface(x, z).y + 2.3, half = Math.max(top, -low), full = half * 2 / (top - low) * H;
-      const put = () => { cam.position.set(x, y, z); cam.fov = Math.atan(half) * 360 / Math.PI; cam.aspect = W / full; cam.setViewOffset(W, full, 0, (half - top) / (2 * half) * full, W, H); cam.lookAt(x + dx * 10, y, z + dz * 10); cam.updateMatrixWorld(true); };
-      if (sim.game.avatar) sim.game.avatar.root.visible = false; put(); sim.stage.ask(2.3); await wait(100); put(); sim.stage.render(0, 2.3); const u = sim.stage.renderer.domElement.toDataURL('image/jpeg', 0.88); cam.clearViewOffset(); return u;
-    }, [V[i], W, H, i === 0]);
-    fs.writeFileSync(`${pre}-${i}.jpg`, Buffer.from(url.split(',')[1], 'base64'));
+  const { W, H, V, out } = JSON.parse(fs.readFileSync(process.argv[2])), { b, p, errs } = await open({ w: W, h: H, settings: { time: 'noon', weather: 'clear', season: process.env.SEASON || 'winter', life: 0, viewRadius: 260 }, save: { tutorial: true } });
+  await p.evaluate(() => { for (const e of document.querySelectorAll('body > *:not(#app)')) e.style.visibility = 'hidden'; });
+  for (const [i, x, z, fx, fy, hw, top, low] of V) {
+    await p.evaluate(async ([x, z, fx, fy, hw, top, low, W, H, trees]) => {
+      const c = sim.stage.camera, yaw = Math.atan2(-fx, fy), at = sim.world.clampToPlay(x, z); await sim.teleport(at[0], at[1], yaw, 0); sim.game.avatar.root.visible = false; sim.advance(0.2, 1 / 10); sim.game.avatar.root.visible = false;
+      const s = Math.max(hw * 2 / W, (top - low) / H), mid = (top + low) / 2, half = Math.abs(mid) + s * H / 2, full = 2 * half / s;
+      c.position.set(x, sim.world.surface(x, z).y + 2.3, z); c.rotation.set(0, yaw, 0); c.fov = 2 * Math.atan(half) * 180 / Math.PI; c.aspect = W / full; c.setViewOffset(W, full, 0, (half - mid) / s - H / 2, W, H); c.updateProjectionMatrix(); c.updateMatrixWorld(true); if (!trees) sim.stage.scene.traverse((m) => { if (m.name === 'grove' || m.name === 'grove-shade') m.layers.set(30); }); sim.stage.render(0, 2.3);
+    }, [x, z, fx, fy, hw, top, low, W, H, !!process.env.TREES]);
+    fs.writeFileSync(`${out}/g${i}.jpg`, await p.screenshot({ type: 'jpeg', quality: 88 })); await p.evaluate(() => { sim.stage.camera.clearViewOffset(); });
   }
   if (errs.length) console.log(errs.slice(0, 5).join('\n')); await b.close();
 })();

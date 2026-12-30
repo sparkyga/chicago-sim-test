@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""measure: metres on a wall out of a photo of beside.py.   .v2/bin/measure.py sheet.frames.json N ax,az,bx,bz px,py [px,py …]
+"""measure: metres on a wall out of a photo of twin.py.   .v2/bin/measure.py sheet.frames.json N ax,az,bx,bz px,py [px,py …]
 N is the number of the building on the sheet (from 1), a and b are the ends of the wall in world metres as for k.wall (b lies to the reader's right), px,py pixels from the photo's own left upper corner.
 Prints for each: metres from the middle of the wall as z of the place (left is +), height over the street (camera 2.5 m up, H=… to change it)."""
 import json, math, os, sys
