@@ -18,7 +18,7 @@ export const seen = photos([
   [-2240.3, 1790.6, '204290000---120404-1ng-510--4'], // 1219 N Damen: iron fence, iron stair rails, arched light over the door
   [-2244.4, 1783.2, '10o224-0650-0200-4-1n00-00--1'], // 1221 N Damen: bay with its own small gable and three part window
   [-2244.4, 1776.1, '10o22203550-0--0-4-1z00-00--1'], // 1223 N Damen: bay with its own small gable, dormer behind
-  [-2246.8, 1741.7, '2012241006220--005-1n22-00--3', { high: 8.001 }], // 1235 N Damen: two white gabled dormers in black mansard, bracketed white cornice
+  [-2246.8, 1741.7, '2012241006200--005-1n22-00--3', { high: 8.001 }], // 1235 N Damen: two white gabled dormers in black mansard, bracketed white cornice
   [-2288.1, 1728.2, '205223-0030-0--004-1z2--00--2'], // 1240 N Damen: round arched ground floor window
   [-2286, 1719.6, '2082241041220--004-1z2--00--3'], // 1242 N Damen: heavy white cornice with brackets
   [-2243.8, 1694.8, '200224100----8-004-1z0-a00--2'], // 1249 N Damen: white door, iron fence
@@ -32,7 +32,7 @@ export const seen = photos([
   [-1779.8, 1405.3, '205210106002180000-1z4-000--4'], // 1378 N Dean: upper bay clad in cream siding, red door at the right
   [-1994.6, 1214.1, '204224000---0--004-1z2--00--2'], // 1440 N Elk Grove: corner house, wooden fence
   [-2088.8, 1110, '2022261355022--004-1z4--00--2'], // 1530 N Elk Grove: round window in the gable, green metal bay, dark brick base
-  [-1799.4, 968.3, '20022000021-0--005-1z2--00--3', { high: 8 }], // 1622 N Hermitage: dark cornice with ornate cream pediment in the middle
+  [-1799.4, 968.3, '2002200001200--005-1z2--00--3', { high: 8 }], // 1622 N Hermitage: dark cornice with ornate cream pediment in the middle
   [-1798.1, 961, '30c22200500-0200-4-1z2--00--3'], // 1624 N Hermitage: smooth pale front, wall lamps at the door
   [-1799.1, 924.1, '203-2000050-0--004-1z2--00--2', { gable: [5.8, 9.6, 1] }], // 1636 N Hermitage: side dormer with octagonal window, wide cream eaves, skylight
   [-1795.6, 901.9, '20722102500-0--004-1z0--00--2'], // 1644 N Hermitage: wooden fence hides the ground floor
@@ -179,7 +179,7 @@ export const seen = photos([
   [-1892.9, 968.8, '20032000000-0--104-1z2--00--3'], // 1622 N Wood: pale stone bands between the floors
   [-1850.9, 961.6, '20522410550-022004-1z01-00--4', { roof: 0xdcdad3, gable: [9.3, 13.5, 1] }], // 1625 N Wood: white porch on columns, broad white eaves
   [-1895.6, 953.7, '20012010050-020004-1z2--10--2'], // 1626 N Wood: steep gable with one tall window
-  [-1896.1, 939.1, '20032000021-18-004-1z0--00--3'], // 1632 N Wood: pale bracketed cornice with small raised gable
+  [-1896.1, 939.1, '20032000012218-004-1z0--00--3'], // 1632 N Wood: pale bracketed cornice with small raised gable
   [-1895.3, 931.9, '20022710500-086105-1z2--00--2', { high: 8 }], // 1634 N Wood: striped metal awning over the door, paler brick on top
   [-1898.2, 917.4, '30c22208521-0--0-4-1z0--00--3'], // 1638 N Wood: stone balustrade on the roof, small iron balconies
   [-1899.7, 789.2, '200-2415350-082004-1z0--00--1', { gable: [7.3, 10.8, 1] }], // 1714 N Wood: low cottage, grey roof, green fence, brick gate post

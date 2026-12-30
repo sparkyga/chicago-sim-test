@@ -42,7 +42,7 @@ export const seen = photos([
   [1378.8, 1326.1, '20a225---6000--004-3g02-00---', { high: 8.001 }], // 1410 N LaSalle Drive: dark steep roof with pointed dormer on the left
   [1375.4, 1314.6, '30g25110021-1820-4-3g03-00--4', { gable: [9.6, 13.1, 1] }], // 1414 N LaSalle Drive: steep dark roof with shingled gable, finial, triple window in gable
   [1369, 1285.7, '30c42201530-0--0-4-3g0--00--6'], // 1422 N LaSalle Drive: wide pale modern block with low garden wall
-  [1380.6, 1178.6, '40061700021212-804-3gc--00--8', { round: true }], // 1500 N LaSalle Drive: curved bays, rounded corner, pale stone ground floor
+  [1380.6, 1178.6, '40061700021-0--804-3g8--00--8', { round: true }], // 1500 N LaSalle Drive: curved bays, rounded corner, pale stone ground floor
   [1375.6, 1129.8, '20631110500-080004-3g2--00--3'], // 1520 N LaSalle Drive: plain tan front, small windows over the door
   [1371.9, 1114, '20535000050-180404-3g0--10--4'], // 1524-1526 N LaSalle Drive: pointed gable at left, round stone arch over door
   [1370.1, 1105.3, '20536000021-180404-3g0--10--4'], // 1528 N LaSalle Drive: round stone arch over the door
@@ -80,11 +80,11 @@ export const seen = photos([
   [1071, 344.2, '20737100530-1--d04-2y0--00--5'], // 1916 N Lincoln: striped brick ground floor, grey stone base
   [1097.2, 317, '200260000210120004-3802-10--4', { high: 8.501 }], // 1917 N Lincoln: round arch at entrance, pointed brick gable over bay, grey slate
   [1037.3, 318.5, '208290101120180404-2y0--00--4', { high: 9.8 }], // 1928 N Lincoln: heavy black cornice following the bay, black stairs
-  [1033, 314, '30e29000121-1204-4-2y0--10--4'], // 1930 N Lincoln: very deep dark cornice, row of like houses, black stairs
-  [1028.1, 309.1, '30e29000121-1804-4-2y0--10--4', { high: 9.8 }], // 1932 N Lincoln: very deep dark cornice, row of like houses
+  [1033, 314, '30e2900011201204-4-2y0--10--4'], // 1930 N Lincoln: very deep dark cornice, row of like houses, black stairs
+  [1028.1, 309.1, '30e2900011201804-4-2y0--10--4', { high: 9.8 }], // 1932 N Lincoln: very deep dark cornice, row of like houses
   [1063.1, 280, '20036010021-180404-2y0--10--4'], // 1933 N Lincoln: white railing round roof terrace, tall chimney
   [1056.5, 275.5, '201270100622122405-2yg2-00--4', { high: 8.701 }], // 1935 N Lincoln: white lacework porch with small roof, grey patterned roof
-  [1022.9, 304.2, '30e29000121-1824-4-2yg--00--5', { high: 9.8 }], // 1936 N Lincoln: white columns at the door, very deep dark cornice
+  [1022.9, 304.2, '30e2900011201824-4-2yg--00--5', { high: 9.8 }], // 1936 N Lincoln: white columns at the door, very deep dark cornice
   [1007, 304.4, '506--011540-05-002-2y0--00--6'], // 1938-1940 N Lincoln: top floor of ornate pale lattice, two curved parapets
   [1046.2, 259.6, '4016-011021-0--802-2y8--00--3'], // 1939 N Lincoln: stone ground floor, small windows between pairs, stone corner blocks
   [1003.7, 291.8, '60m28100500-1804-4-2w0-010--4', { high: 8.901 }], // 1942 N Lincoln: red door, plain terracotta coloured front
@@ -102,7 +102,7 @@ export const seen = photos([
   [659.6, 679.6, '10y29410650-0200-4-3620-00--3'], // 1735 N Mohawk: red brown wooden stairs, taller brick neighbor on the right
   [661.1, 672.5, '30c38200021-0200-4-362--00--3'], // 1737 N Mohawk: top floor set back, stone stairs, iron fence
   [611.2, 665.7, '204373---00-0--404-360--00---'], // 1738 N Mohawk: set back behind a driveway
-  [610.8, 658, '30c3320002131800-4-364--10--4'], // 1740 N Mohawk: bare pale side wall, black cornice, wide ground floor window
+  [610.8, 658, '30c3320001201800-4-364--10--4'], // 1740 N Mohawk: bare pale side wall, black cornice, wide ground floor window
   [659.2, 657.7, '20023010150-020004-3621-10--3'], // 1741 N Mohawk: arched pale caps over every window
   [660, 649, '20127010050-020404-3620-10--3', { sashes: '1 1 1', gable: [7.3, 9, 1] }], // 1743 N Mohawk: arched doorway in stone frame, large front window
   [661.5, 615.5, '20932412500-0--004-360--00--2'], // 1755 N Mohawk: grey painted corner block, wooden fence
@@ -113,7 +113,7 @@ export const seen = photos([
   [655.5, 326.8, '30c272005---0--4-4-362--00--3'], // 1919 N Mohawk: tall round arched ground floor windows, iron fence
   [653.9, 310.5, '200-9010070-120004-360--10--3', { high: 11.9 }], // 1923 N Mohawk: small oval window, notched parapet, straight stone stairs
   [655.3, 299.9, '30c-2200421-0510-4-362--00--3'], // 1927-1929 N Mohawk: curved caps over the windows, low top floor, clipped hedges
-  [605.5, 296.4, '20032700321-18-004-360--00--4'], // 1928 N Mohawk: grey cornice with brackets, iron fence, white flowering bushes
+  [605.5, 296.4, '20032700312218-004-360--00--4'], // 1928 N Mohawk: grey cornice with brackets, iron fence, white flowering bushes
   [604.4, 290, '30c3533052131204-4-364--10--4'], // 1930 N Mohawk: dark brown metal bay on smooth stone, deep doorway
   [605.4, 281.9, '209391025600085404-3603-00--1', { high: 12.601 }], // 1932 N Mohawk: deep loggias on two floors, pale slate roof, stone stairs
   [610, 273.7, '20339000021-020404-362--00--3'], // 1936 N Mohawk: narrow, stone frames round the windows, iron fence
@@ -157,7 +157,7 @@ export const seen = photos([
   [1302.1, 1262, '5064-010012212-002h384--00--4', { high: 15 }], // 1433 N Wells: cream bay under a bracketed cornice
   [1258.5, 1243.3, '202-2051500-0--105-2y0--00--3', { high: 11.8 }], // 1440 N Wells: pale stripes in the brick, driveway passage at left
   [1258.8, 1264.7, '202320--500-0--104-2y0--00---', { high: 11.8 }], // 1440 N Wells: pale stripes in the brick, stepped blocks
-  [1297.6, 804.3, '5043-312521216-00262y4--00--3', { high: 10.7, round: true }], // 1657 N Wells: rounded corner
+  [1297.6, 804.3, '5043-312521-05-00262y0--00--3', { high: 10.7, round: true }], // 1657 N Wells: rounded corner
   [1243.8, 687, '200255003620180004-2yg2-10--4', { high: 8.301 }], // 1730 N Wells: steep slate gable over the bay, flower boxes
   [1233.3, 597.1, '40032010000-0--004-380--00---', { high: 11.5, round: true }], // 1754-1760 N Wells: long row of tall windows, small gable at the right end, iron fence
   [1280.5, 587.4, '200370100120080504-2y0--00--6', { high: 12.5 }], // 1763-1765 N Wells: stone bands across the front, dark cornice
