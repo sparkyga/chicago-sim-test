@@ -93,12 +93,15 @@ export const seen = photos([
   [-8.1, -422.2, '20022000050-050004-1i23-10--2', { gable: [8.6, 11.6, 92] }], // 834 W Belden: arched door, metal-roofed bay at left, stone ornament on wall
   [-164.6, -1430.7, '204-1511500-080004-3e1--10--2', { roof: 0xdcdad3 }], // 910 W Diversey Parkway: dark plain front with slanted brick side walls
   [-12, -633.5, '20441012070-050004-0q0--10--3'], // 832-834 W Fullerton: battlement parapet with stone finials, pointed stone entrance arches
+  [-4.7, -582.7, '20036031----080004-0q1-410--2', { sashes: '2 1' }], // 833 W Fullerton: round arches on ground floor, stone gate post, iron fence
   [-11.5, -584.6, '20026031150-080404-0q11410--2', { gable: [8.7, 12.2, 90] }], // 835 W Fullerton: steep slate roof, green door under round arch, iron fence
   [-31.5, -582.1, '20025030150-080004-0q21710--2', { gable: [8.4, 11.9, 90] }], // 841 W Fullerton: slate roof with dormer, blue door under round arch
+  [-44, -581.7, '200320011---080004-0qh-d10--2', { sashes: '2 1' }], // 845 W Fullerton: pointed brick arches on third floor, round arches on ground floor
   [-50.9, -583.5, '200320011---280004-0qh--10--2'], // 849 W Fullerton: pointed brick arches over top windows, round arches on ground floor
   [-64.1, -581.2, '200380011---220004-0q0--10--2'], // 853 W Fullerton: pointed brick arches over top windows, round arch over door
   [-70.9, -582.9, '200390511---280004-0q0--10--2'], // 855 W Fullerton: bare ivy over the front, pointed arches on top floor
   [-84.2, -580.9, '200380011---280404-0q0--10--2'], // 859 W Fullerton: pointed brick arches on top floor, round arch over door
+  [-121.9, -580.7, '20022000350-080004-0q22d10--2', { sashes: '1 1', gable: [9.3, 12.5, 92] }], // 905 W Fullerton: stepped brick gable with two round windows, round arches below
   [-128.5, -580.5, '200-2010021-0--004-0q2--00--2'], // 907 W Fullerton: large wooden cross window on ground floor, dormer in slate roof
   [-154.7, -580.5, '20026030021-020004-0q2-f10--2', { high: 8.901 }], // 917 W Fullerton: wide gabled dormer with two windows, wooden door under round arch
   [-168.5, -580.3, '201373100---020404-0q2--10--2'], // 921 W Fullerton: large round-arched window on ground floor, bare ivy, iron fence
