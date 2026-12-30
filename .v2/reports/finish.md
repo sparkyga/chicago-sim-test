@@ -191,6 +191,7 @@ In the middle of the round on 3503dfc9, in parts on three machines, without `hou
 | headless 6 | 24 of 24 green at the first run, with the new suites `apart tight rows borders` |
 | headless 4, with `houses` | 35 of 35 green at the first run |
 | browser B | 20 of 20 green at the first run |
+| headless 2 | 32 of 34 green at once; `lakeview` green alone (a building time of 43 ms where 40 is the limit); `parade` 64/65, red alone too, green on main: the band ends 4.6 m past a car that pulls in before it; cause being looked for |
 
 ## Numbers
 
