@@ -1,7 +1,7 @@
 import type { Page } from './index';
 
 /** Colours in plain daylight. */
-const RED = 0x8b4e3f, DARK = 0x754036, COMMON = 0xa08a72, STONE = 0xc0b8a5, WHITE = 0xe2ded2;
+const RED = 0x8b4e3f, COMMON = 0xa08a72, STONE = 0xc0b8a5, WHITE = 0xe2ded2;
 type Look = Omit<Page, 'at' | 'what'>;
 /** Shop below, flats above, in brick: what most of Halsted and Armitage is. */
 const flats: Look = { kind: 'store', shop: true, floors: 3, base: 0.1, flat: true, side: COMMON, trim: 'limestone', frame: 'black', win: 'pair', head: 'stone', bay: 'none' };
@@ -75,9 +75,7 @@ export const lincolnwest: Page[] = [
   { at: [-99.6, 231.3], what: '903 W Armitage, 1886: red brick, stone bands', ...flats, wall: 0x8c4a3d, win: 'tall', top: 'metal', metal: 'black', edge: 'frieze', marks: ['belt'], ...by, roof: 0xc3c0b8 },
   // Halsted Street, west side, going north
   { at: [104.6, 392.6], what: '1910-1912 N Halsted, 1888: a pair in red brick, a wide arched window on each floor', ...home, wall: 0x89493d, head: 'arch', win: 'triple', top: 'coping', edge: 'corbel', marks: ['belt'], roof: 0xc3c0b8 },
-  { at: [107.8, 358.2], what: '1924 N Halsted, 1886: dark red brick with stone lintels (street photo of 2023)', ...flats, shop: false, wall: DARK, win: 'tall', top: 'metal', metal: 'black', edge: 'corbel', marks: ['belt'], roof: 0xdcdad3, door: 0.75, head: 'stone' },
   { at: [105.1, 352.5], what: '1926 N Halsted, 1896: two storeys of orange brick, an old wooden shop front (street photo of 2023)', ...flats, floors: 2, wall: 0x9c5040, win: 'tall', top: 'coping', edge: 'none', frame: 'white', marks: ['belt'], roof: 0x9c9a95, head: 'stone', shop: false, made: true, high: 8.3, porch: 'none' },
-  { at: [102.7, 336.9], what: '1930 N Halsted: brown brick with battlements and iron balconies (street photo of 2023)', ...home, base: 0.15, wall: 0x95604a, win: 'wide', top: 'step', edge: 'corbel', bay: 'none', roof: 0xc3c0b8, floors: 3, head: 'stone', door: 0.85 },
   { at: [100.1, 323.2], what: '1936 N Halsted: grey, plain, wide windows (street photo of 2023)', kind: 'modern', floors: 2, base: 0.4, flat: true, wall: 0x8f8378, side: 0x8c8a84, win: 'steel', top: 'coping', roof: 0xc3c0b8, porch: 'none' },
   { at: [102.6, 239.4], what: '1964 N Halsted, 1891: red brick, a pale cornice with a pediment', ...flats, wall: 0x95513e, win: 'tall', top: 'gable', metal: 'cream', edge: 'frieze', trim: 'cream', marks: ['belt'], roof: 0xdcdad3 },
   { at: [97.5, 231.3], what: '1966 N Halsted, 1889: red brick behind a low shop of yellow brick', ...flats, wall: 0x8a5a48, side: 0xa38a70, win: 'tall', top: 'metal', metal: 'brown', edge: 'corbel', marks: [], ...by, roof: 0xdcdad3 },
