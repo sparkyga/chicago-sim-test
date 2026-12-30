@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """pairs: photo and game side by side, twelve houses on a sheet, the game seen from where the photo was taken. Needs game-up.
 
-  .venv/bin/python .v2/photos/pairs.py SET [N=40 houses at random] [SEED=1] [ONLY=numbers,…] [OUT=name]      houses of a set of sheets.py whose lines were used
+  .venv/bin/python .v2/photos/pairs.py SET [N=40 houses at random] [SEED=1] [ONLY=numbers,… | ALL=1 every house of the set] [OUT=name]      houses of a set of sheets.py whose lines were used
 Writes $OUT/photos/SET/pairs-01.jpg …; under each pair what the helper read."""
 import sys
 if len(sys.argv) < 2: print(__doc__); sys.exit()
@@ -10,8 +10,8 @@ import random, tempfile, shutil
 from PIL import Image, ImageDraw, ImageFont
 X = D + '/' + sys.argv[1]; O = dict(a.split('=', 1) for a in sys.argv[2:]); J = json.load(open(X + '/sheets.json')); L = read(X); osm, H, T = city(); by = {b['id']: b for b in H}; random.seed(int(O.get('SEED', 1)))
 pages = {(round(p['at'][0], 1), round(p['at'][1], 1)) for p in book()[1] if p['file'].endswith('Photos')}
-K = [int(k) for k in O['ONLY'].split(',')] if O.get('ONLY') else [n for n in L if L[n]['see'] == 'y' and str(n) in J and tuple(J[str(n)]['at']) in pages]
-if not O.get('ONLY') and len(K) > int(O.get('N', 40)): K = sorted(random.sample(K, int(O.get('N', 40))))
+K = sorted(map(int, J)) if O.get('ALL') else [int(k) for k in O['ONLY'].split(',')] if O.get('ONLY') else [n for n in L if L[n]['see'] == 'y' and str(n) in J and tuple(J[str(n)]['at']) in pages]
+if not O.get('ONLY') and not O.get('ALL') and len(K) > int(O.get('N', 40)): K = sorted(random.sample(K, int(O.get('N', 40))))
 CW, CH, W, HH, foot, sky = 500, 510, 330, 312, 1.6, 2.2; V = []; tmp = tempfile.mkdtemp()
 for k in K:
     j = J[str(k)]; b = by[j['id']]; h = front(b); m, n, r = h['m'], h['n'], h['r']; cx, cy = j['cam'][0] + j['shift'][0], j['cam'][1] + j['shift'][1]; w = h['u1'] - h['u0']; mid = (h['u0'] + h['u1']) / 2; top = max(b['h'], 5)
