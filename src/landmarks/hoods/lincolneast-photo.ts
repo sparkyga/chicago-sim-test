@@ -101,7 +101,7 @@ export function lpw2344(k: Kit) {
   iron(k, [[1102.6, -557.6], [1102.6, -578]], [[1102.6, -567]], 1.4);
 }
 /** 2159 N Clark at Webster: the round window of white metal, two floors high, on the rounded corner of a house of orange red brick. */
-export function clark2159(k: Kit) { turret(k, 1001.0, -208.4, k.ground(998.5, -210), { r: 2.05, n: 10, y0: 4.3, y1: 10.9, sills: [4.7, 7.9], h: 2.4, body: 0xd9dbd6, trim: 0xe9eae5, panel: 0x6d8794, frame: 0xf0f0ec, to: Math.PI * 1.25, bowl: 0.5, crown: 'flat', plain: true, span: 2.4 }); }
+export function clark2159(k: Kit) { turret(k, 1001.9, -206.2, k.ground(998.5, -207), { r: 2.75, n: 12, y0: 4.3, y1: 10.9, sills: [4.7, 7.9], h: 2.4, body: 0xd9dbd6, trim: 0xe9eae5, panel: 0x6d8794, frame: 0xf0f0ec, to: Math.PI * 0.95, bowl: 0.5, crown: 'flat', plain: true, span: 2.4 }); }
 export function photo(g: Game) {
   clearWall(g, 1098.35, -558.4, 1098.35, -577.5, 3, { trees: false }); group(g, 'le-lpw2344', 1097, -568, 260, lpw2344); group(g, 'le-cl2159', 1003, -206, 230, clark2159);
   clearWall(g, 1050.15, -69.9, 1067.1, -29.6, 3.4, { trees: false }); clearWall(g, 824, -524.3, 820.3, -531.9, 1.6, { trees: false }); g.world.cut(812, -523.6);
