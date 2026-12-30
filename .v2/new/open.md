@@ -382,3 +382,6 @@ Out of the reports of the last round, read by five readers and a critic on Decem
 - (2) Lit windows of two towers stand off any grid at sunset: 1128,98; 95,-565. lincolneast, depaul [depaul]
 - (2) A green crown in a bare tree (-286,-606); round shrubs without snow in the park (1274,-377; 1312,-232). depaul, lincolneast [depaul]
 - (2) The houses of the zoo show no floor and snow indoors when one looks in. lincolneast [depaul]
+- (2) 3735 N Damen lacks the light court of the map on its north side, x -2351 to -2348.4, in to about z -3303.5: the map's ladder at -2350.3,-3304.6 stands inside the wall, and the slot behind the house is closed all round. A ladder leads out; the court is still to be built (`northcenter-ave-damen.ts`, `d3735`). [northcenter]
+- (2) The rescue out of gaps (`src/player/slot.ts`) has no suite of its own; `shows-walls` asks it for a hall only. Wanted: a gap, a room and a yard. [play]
+- (1) `parade`, once in a while: a musician touches a passer-by along Fullerton (1618.8,-708.0; 1656.3,-786.6), perhaps since people on foot step aside differently; and the band walks through a car that pulls in right before it, which it did before too. [play]
