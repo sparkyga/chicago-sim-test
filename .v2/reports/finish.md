@@ -16,12 +16,15 @@ Began on ef04fc82, December 30, 02:12 UTC. Online before the round: 7a18865c.
 | photo-factory 3 | 82a44f75 | 886 houses in the side streets of Southport, 1,186 in North Center (its own session's reading comes on top), helpers' lines of three parts in `.v2/photos/lines`; order of the word lists pinned in the data tests; `blank`, colours of door and shop front in the prompt; quieter reds | `aprons` red until its list is made |
 | walkfree 2, done | 48cc883c, tiles after it | seven more tight stretches by hand, loose paving at Oak Street and in the rail yard; `aprons.ts` made on the new tiles | canal and harbor walls and 26 things in park paths not worked on, half of the park paths never looked at; that the fronts which stepped back stand right rests on the curb alone |
 | fronts 2 | 2ab2a3c9 | storeys over shops: of 478 buildings with shops in several blocks 165 had the storeys of their page, now 411; new words for pages: colour of the door, set back, a small gable over it, dormers | 30 that were right have one storey too few now, such as -3334.3,-3812.3 and -2925.5,-1898.1 |
+| northcenter 1 | 9ba51e92 | 160 fronts on the main streets by hand after photos (Lincoln, Western, Belmont, Clybourn, Damen, Addison, Irving Park); 1,064 ordinary houses after their own photo; Bell School's wing, the hall of St. Benedict, Galilee Church | of 40 houses compared after the first round 6 looked like another house and 19 clearly different, not counted again since; 3651 N Damen has three floors, the survey 5.5 m |
 
 ## Tiles, packs and lists
 
 To be made again after the last hand-ins, in this order: scripts for tiles (viaducts, walks, trees), `hung.ts`, strips of `aprons`, `hands.json`, `fences.bin`, `street.bin`, `alleys.bin`, `houses.bin`, `trunks.json`, `ways.bin` last.
 
 After every merge that changes shops, pages or `today.ts`: `python3 -I pipeline/boards.py` (only for `today.ts`), then `WRITE=1 node tests/tools/names.mjs` (`src/world/build/spread.ts`, 10 s), then `NEAR=1 node tests/sim/run.mjs near` (`src/landmarks/near.json`, 25 s). On a conflict in `boards.ts` or `spread.ts` take either side and run both. `houses.bin` by `pipeline/build_houses.py`, never in a part.
+
+Waiting: 3651 N Damen (-2347.4,-3153.4), three floors, for `raised.json`; `houses.bin` once after the last chain; then the lists.
 
 **Again at 04:02** on 48cc883c: `build_walks rounds wider shards passages` on the tiles as they are, 12 tiles.
 
@@ -53,7 +56,8 @@ After every merge that changes shops, pages or `today.ts`: `python3 -I pipeline/
 - 82a44f75 (photo-factory 3): tsc, data 18/18, `book near` green.
 - 48cc883c with its 12 tiles: tsc, data, `book near` green.
 - 2ab2a3c9 (fronts 2): tsc, data, `book near` green.
-- f66ffd34 (fronts 1): `stoops alleys fronts free` green, `visit passages seams landings` running.
+- f66ffd34 (fronts 1): `stoops alleys fronts free` green, and `visit passages seams landings` too.
+- 9ba51e92 (northcenter 1): tsc, data, `book near` green, no building with two pages of 19,203.
 
 ## The full set
 
