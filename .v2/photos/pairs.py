@@ -24,7 +24,7 @@ from PIL import Image, ImageDraw, ImageFont
 X = D + '/' + sys.argv[1]; O = dict(a.split('=', 1) for a in sys.argv[2:]); J = json.load(open(X + '/sheets.json')); L = read(X); osm, H, T = city(); by = {b['id']: b for b in H}; random.seed(int(O.get('SEED', 1)))
 pages = {(round(p['at'][0], 1), round(p['at'][1], 1)) for p in book()[1] if p['file'].endswith('Photos')}
 AT = {tuple(q) for q in json.load(open(O['AT']))[sys.argv[1].split('-')[0]]} if O.get('AT') else None
-K = sorted(int(n) for n in J if not AT or tuple(J[n]['at']) in AT) if O.get('ALL') or AT else [int(k) for k in O['ONLY'].split(',')] if O.get('ONLY') else [n for n in L if L[n]['see'] == 'y' and str(n) in J and tuple(J[str(n)]['at']) in pages]
+K = sorted({tuple(J[n]['at']): int(n) for n in sorted(J, key=lambda n: (int(n) in L, L[int(n)]['see'] == 'y' if int(n) in L else 0, -int(n))) if not AT or tuple(J[n]['at']) in AT}.values()) if O.get('ALL') or AT else [int(k) for k in O['ONLY'].split(',')] if O.get('ONLY') else [n for n in L if L[n]['see'] == 'y' and str(n) in J and tuple(J[str(n)]['at']) in pages]
 if not (O.get('ONLY') or O.get('ALL') or AT) and len(K) > int(O.get('N', 40)): K = sorted(random.sample(K, int(O.get('N', 40))))
 CW, CH, W, HH, foot, sky = 500, 510, 330, 312, 1.6, 2.2; V = []; BARE = bool(O.get('AB') or O.get('BARE')); tmp = tempfile.mkdtemp()
 for k in K:

@@ -2,7 +2,7 @@ import { photos } from './photo';
 
 /** Fronts read off street photos, one line a house (see photo.ts). Written by .v2/photos/book.py: a house that needs more gets a page of its own in another file and leaves this one. */
 export const seen = photos([
-  [556.6, -34.6, '30c31258262-0500-4-3e0-710--5', { high: 11.801 }], // -: tall pilasters, roof balustrade, blue doors and windows, tall evergreens at both ends
+  [556.6, -34.6, '30c3125826000500-4-3e03710--5', { high: 11.401 }], // -: tall pilasters, roof balustrade, blue doors and windows, tall evergreens at both ends
   [632.5, -31, '30g--1-3000-0--0-2-3e0--00--2'], // -: low rough stone block with two narrow windows beside a larger mansion
   [829.7, -476.6, '60p3-1-5500-05-0-2-3e0--00--1'], // -: modern concrete frame, full glass, recessed balconies on the left
   [831.1, -578.4, '508--0-5500-0--002g3e0--00-0-'], // 2349-2369 N Clark: long low row of shops with red awnings before tall towers
@@ -38,7 +38,7 @@ export const seen = photos([
   [938, 6.1, '20141012330-240004-3e0--10--5'], // 2055-2059 N Sedgwick: two wings with tiled edge around a recessed middle, pale stone door frame
   [895.4, -268.5, '20632000021-020004-3e2--10--3'], // 2212-2214 N Sedgwick: round arched window on the top floor
   [891.9, -289.8, '201330100122081104-3e2--00--3'], // 2218 N Sedgwick: pale stone bands across the front
-  [889.2, -297, '207415005120050004-3e0--10--4'], // 2220-2222 N Sedgwick: round arches on the ground floor, black cornice
+  [889.2, -297, '207415015120050004-3e0--10--4'], // 2220-2222 N Sedgwick: round arches on the ground floor, black cornice
   [890.2, -308.3, '20032410000-0--004-3e0--00--4'], // 2224 N Sedgwick: long plain brick wall with few windows
   [849.3, 208.4, '2072c1101---080404-362--10--3'], // 423 W Armitage: wide black stairs, low brick wall in front, black window surrounds
   [841.5, 207.6, '5003-0101---02-0021362--00-d3', { round: true }], // 425 W Armitage: green door and green shop base, black awning, raised brick strips
@@ -59,13 +59,13 @@ export const seen = photos([
   [641.4, 2.2, '20422313500-0--004-3e0--00--1', { roof: 0x77726a, round: true }], // 529 W Dickens: nearly blank brick wall with one slit window, notch in the roof edge
   [608.3, -28.5, '10y21305500-0200-4-3e1--10--2', { roof: 0x77726a, round: true }], // 532 W Dickens: dark wood and glass front between brick side walls
   [601.8, -28.4, '2013c010100-020404-3e2-710--3'], // 534 W Dickens: blue door, broad stone stairs, cream arched caps
-  [594.5, -39.9, '60j22415550-0--0-4-3e0--00--1'], // 538 W Dickens: gabled grid window in green metal roof, high white garden wall
+  [594.5, -39.9, '60j22415550-0--0-4-3e00-00--1', { gable: [6.7, 8.7, 91] }], // 538 W Dickens: gabled grid window in green metal roof, high white garden wall
   [600.2, 6.3, '20437010000-0--404-3e2--00--3'], // 539 W Dickens: long corner apartment house with open porches at the corner
   [587.2, -32.3, '10o21410650-1250-4-3e41000--4'], // 540 W Dickens: carved white porch over red door, bracketed steep gable
-  [578.9, -35.4, '30c33200521-0500-4-3e0--10--3'], // 544 W Dickens: iron window rails, lanterns at the door, stone gate piers
+  [578.9, -35.4, '30c33208521-0500-4-3e0--10--3'], // 544 W Dickens: iron window rails, lanterns at the door, stone gate piers
   [580.3, 6.7, '200350000120181404-3eg--00--5'], // 545 W Dickens: dark bracketed cornice, corner house
-  [569.3, -35.3, '30c32210262-0--0-4-3e0--00--3', { high: 12.001 }], // 546 W Dickens: grey slate mansard with one round dormer, iron window rails, stone gate piers
-  [558.5, 9.4, '10y-2302500-0--0-4-3e0--00--1', { roof: 0x77726a, round: true }], // 549 W Dickens: glass front between brick walls, balcony rails, wooden garden fence
+  [569.3, -35.3, '30c3221826000--0-4-3e01-00--3', { high: 11.601 }], // 546 W Dickens: grey slate mansard with one round dormer, iron window rails, stone gate piers
+  [558.5, 9.4, '10y-2305500-0--0-4-3e0--00--1', { roof: 0x77726a, round: true }], // 549 W Dickens: glass front between brick walls, balcony rails, wooden garden fence
   [534.5, 12.1, '10y-2305500-0--0-4-3e0--00--2', { roof: 0x77726a, round: true }], // 557 W Dickens: glass front between brick side walls, balcony rails, wooden garden fence
   [507.1, 11.8, '201-20025---0--004-3e0--00--1', { roof: 0x77726a, round: true }], // 601 W Dickens: big glass front between brick side walls, high wooden fence
   [94.6, 14.7, '5002-7005---0--002q2x2--00-13', { roof: 0xc3c0b8 }], // 801-807 W Dickens: dark red awning round the corner, arched side door on the left

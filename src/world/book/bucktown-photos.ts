@@ -9,20 +9,20 @@ export const seen = photos([
   [-2261.9, -507.4, '504--305300-08-002-291--00--2'], // 2372 N Elston Court: plain low brick front, taller brick wall behind
   [-1761.6, 656.3, '20032000021-0--100-0q0--00--4'], // 1757-1759 N Hermitage: rounded corner, pale stone bands across the front
   [-1958.5, 687.7, '200210100---08000c-0q2-e90--3'], // 1749 N Honore: two brown doors with fan lights, glass blocks over the right door
-  [-1956.6, 675.8, '20026003021-080504-0q0--10--3'], // 1755 N Honore: broad pale stone bands, large dark windows below with iron rail, iron fence
+  [-1956.6, 675.8, '20026001021-080504-0q0--10--3'], // 1755 N Honore: broad pale stone bands, large dark windows below with iron rail, iron fence
   [-2005.5, 631.8, '205213123---020004-1z1--10--2'], // 1800 N Honore: rounded corner, cream door niche, ground floor filled with redder brick
   [-2670.5, 638.3, '20239412500-020404-0q1--10--2'], // 1803 N Leavitt: dark red ribbed metal tower, small balcony, white panels, top set back
   [-2670.6, 632.7, '20232715500228-004-0q4--00--2'], // 1805 N Leavitt: dark red ribbed metal boxes between orange brick, top floor set back
   [-1974, -198.6, '40041011-00-0-6000-370--00--8', { roof: 0xe6e4dd, round: true }], // 2211 N Lister: big old factory loft on a corner, brick tower on the roof
-  [-2894.9, -322.5, '200320020---0--104-2j0--00--1'], // 2235 N Oakley: pale stone bands, black iron fence
+  [-2894.9, -322.5, '200320000---0--104-2j0--00--1'], // 2235 N Oakley: pale stone bands, black iron fence
   [-2894.7, -392.3, '200210005---0--104-2j2--00--3'], // 2301 N Oakley: rounded corner, stone sill band on small blocks, ground windows bricked smaller
   [-1656.6, 621.9, '20032412500-0--004-0q0--00--1'], // 1801-1803 N Paulina: plain modern brick block, pale edge along the top
   [-2713.5, 603, '20621554500-080000-0qg--10--2'], // 1802 N Wilmot: modern building, large black metal box between tan brick parts
   [-2159.7, 697, '200270000---0--404-0q2--00--3'], // 1747 N Winchester: orange brick round the upper windows, four tall windows below, iron fence
-  [-2160, 688.3, '202260230---080404-0q0-f10--3'], // 1749 N Winchester: green awning over upper balcony, wooden door, dark green frames
+  [-2160, 688.3, '202260280---080404-0q0-f10--3'], // 1749 N Winchester: green awning over upper balcony, wooden door, dark green frames
   [-1857.1, 665.9, '200270020---021d04-0qh--00--1'], // 1755 N Wood: pale stone base, broad stone bands, iron fence
   [-1900.9, 629.4, '20819410050-080004-1z20-00--2'], // 1800 N Wood: painted brick, black iron stairs, wooden addition behind
-  [-1902, 598.7, '30c22200221-0--0-4-1z0--00--5'], // 1810 N Wood: row of round arched windows, small balcony in larger arch, dormers
+  [-1902, 598.7, '30c2220022100--0-4-1z03-00--5'], // 1810 N Wood: row of round arched windows, small balcony in larger arch, dormers
   [-2931.5, -394.1, '10m-3412550-2804-4-2j0--10--1'], // 2300 W Belden: row house, smooth white bay, door under overhanging upper floor
   [-2937.1, -393.8, '60j-34125---2804-4-2j0--00--1'], // 2302 W Belden: row house, white bays between tan siding, black iron stairs
   [-2942.3, -393.7, '60j-34125---2804-4-2j0--00--1'], // 2304 W Belden: row house, white bays between tan siding, black iron stairs
