@@ -7,12 +7,16 @@ Began on ef04fc82, December 30, 02:12 UTC. Online before the round: 7a18865c.
 | photo-factory 1 | 140eb13e | the chain from street photos to pages, guide `photos.md`; Lake View West: 849 houses with a page after a photo, 145 guessed pages gone; `doors: 2` | porch and edge of the roof right in three of four; gabled houses that the survey calls flat |
 | names 1 | ceef4e24 | 1,372 names of shops, none twice within 600 m (117,800 pairs to 0), 60 factories, 167 more real names from licences, light by hour and trade | fewer signs, 14,000 walls to 10,159; hours are guesses; the cost of spelled letters on a phone is not measured (with `planes`) |
 | photo-factory 2 | ad06771f | 92 gabled houses of Lake View West that the survey calls flat get their gable; pages can say more of windows and bays | |
+| lincolnnorth 1 (with broadway) | 4ffd41b4 | main streets: 550 fronts held against their street photo, 359 changed, parts on the wall for 183; the athletic club at 3212 N Broadway, 2960 N Lake Shore Drive and more by hand; `beside.py` | half a row of windows over shops (rule, `fronts`); photos of March 2024 from dusk; three new lines in `raised.json` wait for the tiles |
+| walkfree 1 | f81eeb6a | sidewalks under 1.05 m without a way round 66 to 3; paving under 1.05 m between curb and lawn or house 883 to about 295 samples; 2,028 loose gray triangles to 0; the bank off the lanes of Ashland; 65 fronts step back from the curb, at most 1.3 m (one 2.4 m) | only known narrow places measured again, not the whole map; 0.9 m beside a pier of The 606 at Wood |
 
 ## Tiles, packs and lists
 
 To be made again after the last hand-ins, in this order: scripts for tiles (viaducts, walks, trees), `hung.ts`, strips of `aprons`, `hands.json`, `fences.bin`, `street.bin`, `alleys.bin`, `houses.bin`, `trunks.json`, `ways.bin` last.
 
 After every merge that changes shops, pages or `today.ts`: `python3 -I pipeline/boards.py` (only for `today.ts`), then `WRITE=1 node tests/tools/names.mjs` (`src/world/build/spread.ts`, 10 s), then `NEAR=1 node tests/sim/run.mjs near` (`src/landmarks/near.json`, 25 s). On a conflict in `boards.ts` or `spread.ts` take either side and run both. `houses.bin` by `pipeline/build_houses.py`, never in a part.
+
+Waiting for tiles: `raised.json` (2960 N Lake Shore Drive, 1646 W Diversey, 2461 N Clybourn): `raised.py --from d0c2adcb`, `renew.py --from d0c2adcb`, then every script for finished tiles, `build_houses.py`, and look whether `roofs.bin` still has the order of `houses.bin`.
 
 ## Usage
 
@@ -23,11 +27,13 @@ After every merge that changes shops, pages or `today.ts`: `python3 -I pipeline/
 | 02:33 | 0.50 |
 | 02:46 | 0.51 |
 | 03:12 | 0.55 |
+| 03:33 | 0.57 |
 
 ## Tests on the way
 
 - 140eb13e (the chain): tsc, `book near fronts` green.
 - ceef4e24 (names): tsc, data, `book switches houses` (houses 15 minutes beside other suites), browser `shaders` green.
+- 4ffd41b4 (lincolnnorth 1): tsc, data, `book near` green.
 
 ## The full set
 

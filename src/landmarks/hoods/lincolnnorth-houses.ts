@@ -4,7 +4,7 @@ import { arcade, corbels, fill, path, ring } from '../exteriors/arches';
 import { rect } from '../exteriors/churches';
 import { each, mine } from '../exteriors/facade';
 import { awning, box, railing, SERIF, write, type Draw, type Kit, type Place } from '../exteriors/kit';
-import { arc, knob, lancet, steps } from '../exteriors/masonry';
+import { knob, lancet, steps } from '../exteriors/masonry';
 import { bar, flat, pitched, roofed, stage, walls, type XZ } from '../exteriors/roofs';
 import { sash } from './lincolnnorth-schools';
 import { inside } from './northcenter-shops';
@@ -97,11 +97,12 @@ export function galway(k: Kit) {
   each(p, r, (S, l, i) => { if (i !== 2 && i !== 4) { if (i < 2 && l > 5) for (let j = 0, n = Math.floor(l / 4); j < n; j++) for (const y of [1.4, 4.7, 7.8]) sash(S, 0, y, -l / 2 + (l * (j + 0.5)) / n, 1, 1.8, dark, { sill: cut }); return; }
     S.box(0.06, H / 2 - 0.3, 0, 0.14, H + 0.6, l, st, M.HEWN, 'kb'); for (const y of [3.5, 6.9]) S.box(0.14, y, 0, 0.3, 0.26, l + 0.1, cut, CUT, 'k'); S.box(0.3, H, 0, 0.7, 0.34, l + 0.3, cut, CUT);
     for (const z of [-1.35, 1.35]) { sash(S, 0.13, 4.1, z, 1.7, 2.2, dark, { cols: 2, lit: z > 0 }); sash(S, 0.13, 7.6, z, 1.05, 2.1, dark, { sill: cut, head: cut }); sash(S, 0.13, 0.7, z, 1.6, 2.2, dark, { lit: true }); } sash(S, 0.13, 7.6, 0, 0.8, 2.1, dark, { sill: cut, head: cut });
-    if (i === 4) { S.box(0.13, H + 0.5, 0, 0.5, 1, 4, st, CUT, 'kb'); arc(S, 0.1, H + 0.6, 0, 0, 1.7, 0.3, st, CUT); arc(S, 0.1, H + 0.6, 0, 1.7, 2.05, 0.45, cut, CUT); sash(S, 0.41, H + 0.5, 0, 1.3, 1.4, dark); } else { S.quad([0.1, H + 0.1, l / 2], [0.1, H + 0.1, -l / 2], [-1.2, H + 2.6, -l / 2], [-1.2, H + 2.6, l / 2], 0x4a4c52, M.SHINGLE, true); S.box(-0.2, H + 1.2, 0, 1.3, 1.8, 1.6, 0x3a3c40); S.box(0.47, H + 1.2, 0, 0.04, 1.3, 1.1, 0x4a5a66, M.WINDOW, 'k'); } });
+    // From the air both halves are flat. Seen from the street the left one ends in a low cornice, the right one behind dark slates (street photo of 2024).
+    if (i === 2) S.box(0.22, H + 0.35, 0, 0.6, 0.3, l + 0.2, 0x4a3a36, CUT); else { S.quad([0.42, 7.1, l / 2], [0.42, 7.1, -l / 2], [0.16, H + 0.25, -l / 2], [0.16, H + 0.25, l / 2], 0x3f3b3c, M.SHINGLE); S.box(0.2, H + 0.3, 0, 0.5, 0.16, l + 0.1, 0x2f2c2d); } });
   // Terrace: 8 metres deep, its way in at the north end.
-  const z0 = -8, z1 = 3.6, m = (z0 + z1) / 2, X = 7.2, y = p.under(X, m); p.box(X, y + 0.35, m + 0.9, 0.24, 1.5, z1 - z0 - 1.8, green, B, 'b'); p.board(7.6, 0.62, text('THE GALWAY ARMS   CLARK STREET', '#1f5c46', '#d8b45a'), X + 0.14, y + 0.62, m + 0.9, { px: 64 }); railing(p, [[X, z0 + 1.8], [X, z1]], 2, 0x1f2224); railing(p, [[0.8, z1], [X, z1]], 2, 0x1f2224); railing(p, [[0.8, z0], [X - 2, z0]], 2, 0x1f2224);
+  const z0 = -5.6, z1 = 3.6, m = (z0 + z1) / 2, X = 7.2, y = p.under(X, m); p.box(X, y + 0.35, m + 0.9, 0.24, 1.5, z1 - z0 - 1.8, green, B, 'b'); p.board(7.6, 0.62, text('THE GALWAY ARMS   CLARK STREET', '#1f5c46', '#d8b45a'), X + 0.14, y + 0.62, m + 0.9, { px: 64 }); railing(p, [[X, z0 + 1.8], [X, z1]], 2, 0x1f2224); railing(p, [[0.8, z1], [X, z1]], 2, 0x1f2224); railing(p, [[0.8, z0], [X - 2, z0]], 2, 0x1f2224);
   for (const z of [z0 + 0.1, m - 1.5, m + 2, z1 - 0.1]) for (const x of [X - 0.1]) { D.cyl(x, z, y - 0.1, y + 3.1, 0.05, 0.05, 6, 0xc9ccca); if (z !== z0 + 0.1) p.post(x, z, 0.08, y, y + 3); } const T = p.thin; T.quad([0.2, y + 3.7, z1 + 0.1], [X + 0.2, y + 3, z1 + 0.1], [X + 0.2, y + 3, z0 - 0.1], [0.2, y + 3.7, z0 - 0.1], 0x2a7a5c, M.FABRIC); T.quad([X + 0.2, y + 2.65, z1 + 0.1], [X + 0.2, y + 2.65, z0 - 0.1], [X + 0.2, y + 3, z0 - 0.1], [X + 0.2, y + 3, z1 + 0.1], 0x236a50, M.FABRIC); for (const z of [z0 - 0.1, z1 + 0.1]) T.quad([0.2, y + 3.3, z], [X + 0.2, y + 2.65, z], [X + 0.2, y + 3, z], [0.2, y + 3.7, z], 0x236a50, M.FABRIC);
-  for (const [x, z] of [[2.4, -4.6], [5, -3.4], [2.4, -0.6], [5, 0.4], [2.4, 2.2]]) { const h = p.under(x, z); D.cyl(x, z, h + 0.7, h + 0.76, 0.5, 0.5, 10, 0x1f4c3c); D.cyl(x, z, h, h + 0.7, 0.05, 0.05, 6, 0x1f2224); p.post(x, z, 0.4, h, h + 0.76); for (const s of [1, -1]) { D.box(x, h + 0.45, z + s * 0.85, 0.42, 0.05, 0.42, 0x1f4c3c); D.box(x, h + 0.72, z + s * 1.05, 0.42, 0.55, 0.04, 0x1f4c3c); } }
+  for (const [x, z] of [[2.4, -4], [5, -3.4], [2.4, -0.6], [5, 0.4], [2.4, 2.2]]) { const h = p.under(x, z); D.cyl(x, z, h + 0.7, h + 0.76, 0.5, 0.5, 10, 0x1f4c3c); D.cyl(x, z, h, h + 0.7, 0.05, 0.05, 6, 0x1f2224); p.post(x, z, 0.4, h, h + 0.76); for (const s of [1, -1]) { D.box(x, h + 0.45, z + s * 0.85, 0.42, 0.05, 0.42, 0x1f4c3c); D.box(x, h + 0.72, z + s * 1.05, 0.42, 0.55, 0.04, 0x1f4c3c); } }
   p.board(5, 0.6, text('GALWAY ARMS', '#3a3330', '#d8b45a'), 0.55, 6.75, -0.4, { px: 64 });
 }
 
