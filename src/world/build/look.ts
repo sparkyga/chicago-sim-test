@@ -265,6 +265,12 @@ export const crossOn = (a: Pack['a'], b: number) => !((a as Record<string, unkno
 
 /** Metres from the middle of a block or a far tile, to each side, within which a page may be about one of its buildings. */
 export const reach = (a: Pack['a']) => (a.bch ? 32767 * 0.02 : 128) + 60;
+/** No door to the street, and with `all` no windows either: every wall that looks the way the one with the door does. */
+function shut(a: Pack['a'], b: number, all: boolean) {
+  const { bp0, pr0, rv0, vxy, vf } = a, s = rv0[pr0[bp0[b]]], e = rv0[pr0[bp0[b]] + 1], way = (i: number) => { const j = i + 1 < e ? i + 1 : s, x = vxy[j * 2] - vxy[i * 2], z = vxy[j * 2 + 1] - vxy[i * 2 + 1], l = Math.hypot(x, z) || 1; return [x / l, z / l]; }, doors: number[][] = [];
+  for (let i = s; i < e; i++) if ((vf[i] & 7) === 6) { doors.push(way(i)); vf[i] &= ~4; }
+  if (all) for (let i = s; i < e; i++) { const [x, z] = way(i); if ((vf[i] & 3) === 2 && doors.some(([u, v]) => x * u + z * v > 0.8)) vf[i] &= ~3; }
+}
 /** Find the buildings of the book in a chunk, and change what the walls are built from: style, height, roof, shops. The rest is done in lookOf. */
 function read(a: Pack['a'], cx: number, cz: number, book: Page[]) {
   const { bp0, pr0, rv0, vxy, bstyle, bflag, bgmed, btrade, bseed, pz0, pz1, proof } = a, k = a.bch ? 0.02 : 0.01, half = reach(a); // far tiles count in steps of 2 cm
@@ -286,7 +292,7 @@ function read(a: Pack['a'], cx: number, cz: number, book: Page[]) {
       if (p.behind !== undefined && (proof[bp0[b]] >= 0 && !p.flat || p.gable || p.hip)) fill(a, b);
       if (p.gable ?? p.hip) pitch(a, b, (p.gable ?? p.hip)!, k, !p.gable);
       if (p.wing) aside(a, b, (p.door ?? 0) > 0.5);
-      if (p.blank && a.vf) for (let i = s; i < e; i++) if ((a.vf[i] & 7) === 6) a.vf[i] &= p.floors === 1 || (pz1[bp0[b]] - (bgmed?.[b] ?? pz0[bp0[b]])) * k < 5.2 ? ~7 : ~4; // no door to the street, and nothing at all where there is but one floor
+      if (p.blank && a.vf) shut(a, b, p.floors === 1 || (pz1[bp0[b]] - (bgmed?.[b] ?? pz0[bp0[b]])) * k < 5.2);
       break;
     }
   }
