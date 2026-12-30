@@ -9,6 +9,7 @@
 -1700.5,-3213.9|2024-02|0.014|y|3+b|-|flat|brick yellow|=|none|-|-|tall 4 white|none|cornice cream|home|glass blocks in the basement, corbelled brick frieze|-|-|-
 -1694.5,-3580|2024-04|0.037|p|2|-|flat|brick red|=|none|-|-|-|-|plain|home|dark chimney block above the roof, higher part at the right|-|-|-
 -1679.1,-2967.9|2024-04|0.016|y|2+b|-|flat|brick red|white|none|-|-|pair 2 white|stone|stone|home|small window high in the middle, iron fence|-|-|-
+-1627.8,-3182.5|2021-04|0.040|y|2+b|3|flat|brick tan|cream|none|C|flat|triple 3 black|none|cornice black|home|red brick quoins and red brick base, stone door frame with pediment|brown|-|-
 -1565.9,-1508.3|2019-07|0.040|y|1|0|flat|stucco darkgrey|grey|none|-|-|wide 4 black|none|step|shop burgers|raised blocks in the parapet, grey metal awnings, drive-through beside it|-|-/grey|-
 -1511.1,-1719|2019-07|0.040|y|2+a1|0|gable|boards cream|white|none|L|flat|triple 2 white|wood|eave|home|ground floor of pale brick, clipped gable|cream|-|-
 -1511,-1726.4|2019-07|0.040|y|2+a1|0|gable|boards tan|white|none|R|awning|triple 2 white|wood|eave|home|ground floor of dark red brick, clipped gable, white awning|-|-|-
@@ -28,5 +29,6 @@
 -1367.8,-2539.9|2023-09|0.002|y|1+a1|0|gable|boards darkgrey|white|none|R|flat|pair 1 white|wood|eave|home|lantern at the corner, small square window beside the door|red|-|-
 -1352.6,-1564.7|2023-07|0.013|p|3|-|flat|brick brown|cream|slant L 1-2|-|-|-|stone|plain|home|top floor set back behind the bay|-|-|-
 -1347,-1320.3|2023-07|0.016|y|2+b|9|gable|stucco pink|=|square L 1|R|recess|wide 1 white|round|eave|home|huge round window with small curved balcony, quoins, iron fence|brown|-|-
+-1169.3,-1611.2|2018-08|0.040|p|-|-|flat|brick brown|cream|none|-|-|-|stone|-|home|modern brick front with pale stone bands and tall dark windows|-|-|-
 -1166.8,-2058.4|2023-08|0.026|p|1+b|-|gable|brick darkbrown|white|none|-|-|tall 2 white|none|eave|home|low cottage on a high basement, iron fence|-|-|-
 -1164.9,-2022.8|2023-08|0.011|p|2|5|gable|boards lightgrey|white|slant L 1|R|porch|-|-|eave|home|white railings, small gable over the porch|red|-|-

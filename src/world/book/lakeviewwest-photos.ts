@@ -761,6 +761,7 @@ export const seen = photos([
   [-1869.5, -2359.1, '10r2950151202214-4-38h--00--2'], // 1735 W School St: left strip of tan brick, right part black
   [-1601.8, -3220.5, '200-3011070-080404-3d0--80--4'], // 1606 W Waveland: glass block basement windows, small gable in parapet, stone door frame
   [-1612, -3218.1, '200-3012070-020504-3d0--90--3'], // 1610 W Waveland: glass block basement windows, long wall with stone bands
+  [-1627.8, -3182.5, '206250025120050604-2f0-e00--3'], // 1615-1617 W Waveland: red brick quoins and red brick base, stone door frame with pediment
   [-1700.5, -3213.9, '2073711351230--404-3d0--80--4'], // 1638 W Waveland: glass blocks in the basement, corbelled brick frieze
   [-1749.3, -3180.9, '20027012321-28-404-3f0--00--3'], // 1653 W Waveland: projecting left part is higher, pale coping
   [-1066.6, -1816, '10o28410650-1230-4-3801-00--3', { gable: [8.4, 12.1, 92] }], // 1340 W Wellington: dark red porch and brick stair walls, small gable window
