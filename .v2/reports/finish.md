@@ -106,6 +106,7 @@ Waiting: 3651 N Damen (-2347.4,-3153.4), three floors, for `raised.json`; `house
 | 04:21 | 0.61 |
 | 04:56 | 0.62 |
 | 05:06 | 0.63 |
+| 05:28 | 0.64 |
 
 ## Tests on the way
 
@@ -144,7 +145,7 @@ Waiting: 3651 N Damen (-2347.4,-3153.4), three floors, for `raised.json`; `house
 
 ## The full set
 
-In the middle of the round on 3503dfc9, in parts on three machines, without `houses`, since 04:26. Parts 1 and 6: 53 of 53 green at the first run (45 and 13 minutes). Parts 2 and 5: 50 of 55 green at once, three more alone (`games`, `stones`, `moo`), two ours: `hawk` (a gap of 0.2 m in the fence at 3701 N Kenmore holds a runner, since b5a71613), `over-land` (a bike stays out behind a trunk at -1758,2335, probably since 3b7f0f24). Browser sets C and D on 685da75f: 38 of 41, `sidewalk` green alone, two ours: `late` (4.31 MB of program before the start, limit 4.2: four neighborhoods with artificial turf come before the start), `dryer` (8 geometries more, cause not known). Sets A and B on b6d53137: 40 of 41 green, `walls` 1/2, a weakness of the test: a run that ended on a landing passed for one on a roof, and all starts after it were left out (90 runs of 160, nobody in a wall); it reads the floor anew after every start now. Set E on 287fd6ae: 19 of 20 green, `skyline` 7/8, ours: 242 triangles over the budget at the South Pond, some reeds fewer, 8/8.
+In the middle of the round on 3503dfc9, in parts on three machines, without `houses`, since 04:26. Parts 1 and 6: 53 of 53 green at the first run (45 and 13 minutes). Parts 3 and 4: 64 of 66 green, `city` 5/6, ours: a page made a shop of the pump roof at 2366 N Damen (out again), and two gas stations in Old Town are drawn by hand now, so the check looks at one place more, its limit as it was; `animals` red in 2 of 4 runs, on main in none of 2, with play. Parts 2 and 5: 50 of 55 green at once, three more alone (`games`, `stones`, `moo`), two ours: `hawk` (a gap of 0.2 m in the fence at 3701 N Kenmore holds a runner, since b5a71613), `over-land` (a bike stays out behind a trunk at -1758,2335, probably since 3b7f0f24). Browser sets C and D on 685da75f: 38 of 41, `sidewalk` green alone, two ours: `late` (4.31 MB of program before the start, limit 4.2: four neighborhoods with artificial turf come before the start), `dryer` (8 geometries more, cause not known). Sets A and B on b6d53137: 40 of 41 green, `walls` 1/2, a weakness of the test: a run that ended on a landing passed for one on a roof, and all starts after it were left out (90 runs of 160, nobody in a wall); it reads the floor anew after every start now. Set E on 287fd6ae: 19 of 20 green, `skyline` 7/8, ours: 242 triangles over the budget at the South Pond, some reeds fewer, 8/8.
 
 ## Numbers
 
