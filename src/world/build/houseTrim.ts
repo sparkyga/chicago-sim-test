@@ -6,7 +6,7 @@ import type { HeightGrid, Laid } from './ground';
 import { Leads, type Paths } from './leads';
 import { careAt } from './yards';
 import { eaveOf, roofParams, roofY } from './roofs';
-import { pageOf, BESIDE, CELLAR, PORCH, SHOP_H, TOP, TRIMS, dice, flight, floors, frontOf, grand, lookOf, paintOf, shopDoors, twoDoors, type Look } from './look';
+import { pageOf, BESIDE, CELLAR, PORCH, SHOP_H, TOP, TRIMS, dice, driveOf, flankOf, flight, floors, frontOf, grand, lookOf, paintOf, shopDoors, twoDoors, type Look } from './look';
 import { PARAPET, PLAIN, frontLook, goesOn } from './facades';
 import { TYPE, cells, open, parking, wayIn } from './late';
 import type { Posts } from './props';
@@ -163,6 +163,7 @@ export function houseTrim(a: Pack['a'], size: number, S: Shape, H: HeightGrid, p
       if (k3 === 2 && vf[i] & 4 && !shop && st !== STYLE.GARAGE && st !== STYLE.DECK) for (const u of frontOf(KF, L, lv, shop, true).doors) {
         const X = c + ax + ux * u, Z = c + az + uz * u;
         if (X < 0 || Z < 0 || X > size || Z > size) continue;
+        if (K.drive && !plain) { const v = driveOf(L, u), GX = c + ax + ux * v.u, GZ = c + az + uz * v.u; if (v.w) { hang(GX, GZ, ang, leads.lay(GX, GZ, nx, nz, 0.02, v.w / 2 + 0.1, -1), -v.w / 2, v.w / 2); for (const o of [-0.8, 0.8]) doors.push(GX + ux * o, GZ + uz * o, ang, 0.95); } } // the drive: nothing grows or stands on it
         const high = b0 > 0.4 && !K.inside && !K.beside && !(vf[i] & COURT), wood = st === STYLE.FRAME && K.row % 5 < 3, col = st === STYLE.FRAME ? [0x8b7a66, 0x9a9284, 0x6d6f6c][K.row % 3] : K.row % 3 ? 0xa39c8d : 0x8f8a80, cheek = !wood && masonry && K.row % 4 < 2 ? face : col, skin = wood ? BOARDS : cheek === face && st !== STYLE.GREYSTONE ? BRICK : CONCRETE, twin = twoDoors(KF, L, lv, u), w = twin ? 1.15 : STOOP.width / 2, wp = twin ? 1.66 : 1.4;
         /** So far from the middle of the door toward the beginning (1) or the end (-1) of the wall a porch or roof may reach, its overhang included: not over the corner of the house, and not into a bay that begins at the ground. */
         const reach = (o: number, most: number, least = w) => Math.max(least, Math.min(most, ...[o > 0 ? u : L - u, ...frontOf(KF, L, lv, shop, true).bays.filter((q) => q.kind !== 5 && !K.oriel && (q.u < u) === o > 0).map((q) => Math.abs(q.u - u) - q.w / 2)].map((v) => v - 0.17)));
@@ -270,6 +271,10 @@ export function houseTrim(a: Pack['a'], size: number, S: Shape, H: HeightGrid, p
         // The walk from the steps to the sidewalk, or to the curb where there is none.
         if (K.beside) { const q = K.beside * (end - (twin ? 1.1 : BESIDE.landing / 2) + 0.55); hang(X + ux * q, Z + uz * q, ang, leads.lay(X + ux * q, Z + uz * q, nx, nz, 0.1, 0.5), -0.5, 0.5); continue; }
         { const h = big ? 1.1 : 0.68; hang(X, Z, ang, leads.lay(X, Z, nx, nz, high ? end - 0.04 : 0.3, h, clay(b, X, Z), high ? w : 1), -h, h); }
+      }
+      if (K.plan && k3 === 2 && !(vf[i] & 4) && !on) { // the side door of a corner house: a slab before it, and nothing grows or stands there
+        const f = flankOf(a, b, i, K, L, frontOf(KF, L, lv, shop, false).bays), u = f?.door ? ((f.door - 0.5) * L) / f.n : 0, X = c + ax + ux * u, Z = c + az + uz * u;
+        if (u && X > 0 && Z > 0 && X < size && Z < size) { let far = 0.1; while (far < 0.9 && !roadway(kind(X + nx * far, Z + nz * far)) && kind(X + nx * far, Z + nz * far) !== 6) far += 0.1; if (far > 0.6) { S.at(X, g, Z, ang); S.box(0.4, 0.06, 0, 0.8, 0.18, 1.3, 0xa39c8d, CONCRETE, 'kb'); } doors.push(X, Z, ang, 0.95); }
       }
       if (stilts && L > 4 && !plain) {
         const u = vf[i] & LOBBY ? L * (L > 9 ? [0.3, 0.5, 0.7][K.row % 3] : 0.5) : -1, X = c + ax + ux * u, Z = c + az + uz * u; S.at(c + ax, g, c + az, ang); undercroft(S, L, b0, K.row, L > 6 ? u : -1, [BARS, 21, 13]);
