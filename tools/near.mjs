@@ -26,8 +26,9 @@ export function near() {
   return { table: { ...t.grid, parts }, old };
 }
 
-/** The squares of 256 m in which every part of the book has pages: [x, z] of their corners, one after the other. Every pair of numbers counts as a place, since some pages are made from lists. */
+/** The squares of 256 m in which every part of the book has pages: [x, z] of their corners, one after the other. Every pair of numbers counts as a place, since some pages are made from lists;
+ *  only the heights of a roof do not, nor what is in the files that say how a page is written (index.ts, photo.ts). Otherwise every part would seem to have pages around (0, 0) and come before the start. */
 export function pages() {
-  const all = (f, seen = new Set()) => { if (seen.has(f)) return ''; seen.add(f); const s = text(`${book}${f}.ts`); return s + [...s.matchAll(/^import \{.*from '\.\/([\w-]+)'/gm)].map((m) => all(m[1], seen)).join(''); };
-  return Object.fromEntries([...files(`${book}shelf.ts`)].map(([n, f]) => [n, [...new Set([...all(f).matchAll(/\[(-?[\d.]+), ?(-?[\d.]+)[\],]/g)].map((m) => `${Math.floor(m[1] / 256) * 256} ${Math.floor(m[2] / 256) * 256}`))].flatMap((q) => q.split(' ').map(Number))]));
+  const all = (f, seen = new Set()) => { if (seen.has(f)) return ''; seen.add(f); const s = text(`${book}${f}.ts`); return s + [...s.matchAll(/^import \{.*from '\.\/(?!(?:index|photo)')([\w-]+)'/gm)].map((m) => all(m[1], seen)).join(''); };
+  return Object.fromEntries([...files(`${book}shelf.ts`)].map(([n, f]) => [n, [...new Set([...all(f).replace(/\b(?:gable|hip): ?\[[^\]]*\]/g, '').matchAll(/\[(-?[\d.]+), ?(-?[\d.]+)[\],]/g)].map((m) => `${Math.floor(m[1] / 256) * 256} ${Math.floor(m[2] / 256) * 256}`))].flatMap((q) => q.split(' ').map(Number))]));
 }

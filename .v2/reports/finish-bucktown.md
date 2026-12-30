@@ -32,6 +32,15 @@ The round badges and the slogan at 2701 N Western, the circle on the board of th
 
 The three `...-photos.ts` hold only what `book.py` writes; `KEPT=1` writes the same file again from `.v2/photos/lines/`. Houses that needed more (1858 N Sheffield, 1725 to 1733 N Bissell, 2312 N Ashland, the garage at (-981.8,-224.3), 1838 to 1842 N Elston, 1809 N Leavitt) have pages in `bucktown-streets.ts`. The 846 houses the helpers read did not go through the chain, so they have no line there: their pages are in the ordinary files, and `book.py` must leave them.
 
+## What loads before the start
+
+`late` was red: 4.36 MB of program in 128 files on the common branch, the limit is 4.2. Two causes, both mended, the limit is as it was. Now 4.06 MB in 114 files.
+
+- Artificial turf that is green from afar kept four parts (northcenter, lincolneast, parks, cityPlaygrounds) in the list `first`. `lay` and `repave` now tell the distance themselves (`world.greenFar`), and `near.json` keeps outline and classes of the 19 fields, as it does for `lowerFar` and `lamps`. The far map has the same 11,921 cells of turf as before, cell by cell. `near` compares them before any part has come and again at the end.
+- `tools/near.mjs` took every pair of numbers in the book for a place, so the heights in `gable: [6.5, 9.2, 90]` and numbers in `photo.ts` and `index.ts` put most parts with photos around (0, 0), and far quarters came with the first blocks. These no longer count. `near` finds the squares of all 21,844 pages.
+- Seen in the finished game in winter from 600 m, the fields at (-1580,2320) and (-2125,-2128): as before, and green also when the files of the parts are taken away.
+- `beyond` fails now and then on a busy machine ("1 not at all, of 475"), on the common branch as well: one of six runs each, alone always green. Its `settle` gives up after 4,000 rounds.
+
 ## How to go on
 
 - Pictures: `N Winchester`, `Wolcott`, `Honore`, `Wood`, `Hermitage`, `Paulina`, `Marshfield` were driven in December 2019 (no leaves), Damen, Fullerton, Medill, Greenview, Janssen, Magnolia in October 2020. No car went through Homer, Charleston, Lyndale, Leavitt, Hoyne, Oakley, Wilmot, Maud, Fremont, Dayton: about 1,900 houses there have no picture at all and stay as the records and rules draw them.
