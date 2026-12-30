@@ -317,7 +317,7 @@
 -1772.1,-1960.8|2023-09|0.004|y|2+a+b|10|gable|boards lightblue|white|slant L 1-2|RR|porch|tall 4 white|wood|eave|home|arched attic window group, white stairs, white panelled base|-|-
 -1767,-1802.5|2023-09|0.017|y|2+a|8|gable|boards cream|white|none|L|porch|tall 4 white|wood|eave|home|round window in the gable, tall ground floor windows, gabled porch|-|-
 -1766.5,-2001.6|2023-09|0.002|y|2+a+b|8|gable|boards white|white|none|L|flat|triple 2 white|wood|eave|home|plain cement base, iron stair rails|-|-
--1765.8,-2155|2019-04|0.000|p|-|0|flat|brick darkred|black|square LR 2-3|C|recess|steel 3 black|stone|-|shop insurance|recessed balconies in the middle, large grid windows|-|-
+-1765.8,-2155|2019-04|0.040|p|4|0|flat|brick red|cream|none|C|recess|triple 2 black|stone|-|shop insurance|stone ground floor with red bands, iron balconies in the middle|-|-/-
 -1763.8,-3626.4|2024-04|0.003|p|2|0|flat|stone brown|cream|slant L 2|L|flat|tall 5 white|none|cornice|shop -|corner oriel, wide old shop front of grey wood|-|-
 -1763.6,-3781.3|2024-04|0.020|y|3|0|gable|boards yellow|green|none|R|hood|french 1 white|wood|eave|garage|townhouse, green cornice over second floor, red brick ground floor|-|-
 -1763.6,-3574.5|2024-04|0.006|y|2|-|flat|stucco lightblue|blue|slant C 2|-|-|tall 4 white|none|cornice|home|corner house, blue-grey wooden oriels, pointed roof on the corner bay|-|-

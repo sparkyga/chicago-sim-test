@@ -124,7 +124,7 @@ def main():
             if b['id'] in col and b['poly'].distance(shapely.Point(h['m'])) < 40 and not (O.get('TEST') and b['id'] in Tr): lab[b['id']] = (None, col[b['id']][0], (col[b['id']][1] + ' fl') if col[b['id']][1] in '123456' else '')
         for j in M:
             num += 1; b, hj, _ = A[j]; r = record(b); st, n = streets(b); q_ = f(b); roof = {'gable': 'pitched', 'hip': 'pitched'}.get((b['roof'] or {}).get('kind'), 'flat'); ad = f'{n} {st}'.replace('North ', 'N ').replace('West ', 'W ').replace(' Avenue', '').replace(' Street', '').strip() or '-'
-            lab[b['id']] = (num, (228, 222, 160), ''); ads.append(f"{num}: {ad}, {r['year'] or '?'}, {r['walls'] or '?'}, {roof}"); info[num] = dict(id=b['id'], at=list(q_), ad=ad, pic=q, date=p[3], pano=0, cam=[p[0], p[1]], shift=[0, 0, 0], w=round(hj['u1'] - hj['u0'], 1), h=round(b['h'], 1), roof=roof, part=part, score=round(min(G[j])[0]), sheet=f's{g // 4 + 1:03d}', strip=g % 4, **r)
+            lab[b['id']] = (num, (228, 222, 160), ''); ads.append(f"{num}: {ad}, {r['year'] or '?'}, {r['walls'] or '?'}, {roof}"); info[num] = dict(id=b['id'], at=list(q_), ad=ad, pic=q, date=p[3], pano=0, cam=[p[0], p[1]], shift=[0, 0, 0], w=round(hj['u1'] - hj['u0'], 1), h=round(b['h'], 1), roof=roof, part=part, score=round(min(G[j])[0]), sheet=f's{g // 4 + 1:03d}', strip=g % 4, base=b0['id'], high=round(max(max(A[j][0]['h'] for j in M), 6), 1), **r)
         J.append((g, p, h, b0['gmed'], max(max(A[j][0]['h'] for j in M), 6), lab, f"{p[3][:7]}   " + '   |   '.join(ads)))
     with mp.Pool(4) as X: I = dict(X.imap_unordered(strip, J, 3))
     for g in range(0, len(J), 4):

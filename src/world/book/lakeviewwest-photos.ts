@@ -12,13 +12,23 @@ export const seen = photos([
   [-1882.8, -2946.1, '200-13---50-0--004-3f0-e00'], // -: low brick garage with one wide brown door
   [-1885.9, -2004.7, '30e29000050-0224-4-3800-00'], // -: rough stone front, arched porch roof, panelled box bay
   [-1892.7, -3427, '10q29412650-0214-4-3f11-00'], // -: arched white hood over the door, flower boxes, iron fence
+  [-1565.9, -1508.3, '60q--105530-0--0-2-1u0--00'], // 2834 N Ashland: raised blocks in the parapet, grey metal awnings, drive-through beside it
+  [-1503.2, -1495.7, '20622010050---2004-1u00-00'], // 2835 N Ashland: deep cornice, porch on heavy columns
   [-1506, -1515.7, '10y22412650-0210-4-1u11-00'], // 2841 N Ashland: clipped gable, hood on wooden brackets, oval door light
+  [-1501.7, -1522.9, '30c39205500-08-4-4-1u0--00'], // 2843 N Ashland: modern, glass over three floors at the left, iron fence
   [-1505.2, -1530.3, '10j2c410650-0204-4-1u21-00'], // 2845 N Ashland: big white wooden landing with stairs to the street
   [-1502.8, -1538, '60m39108512-0500-4-1u0--50'], // 2849 N Ashland: iron balconies, stone stairs with heavy balusters, roof balustrade
   [-1503.9, -1544.9, '60m391085---0--0-4-1u0--00'], // 2851 N Ashland: stone stairs with heavy balusters
   [-1503.9, -1553.4, '10j1c411650-0224-4-1u01-20'], // 2853 N Ashland: long white stairs sideways to a gabled porch, lattice
+  [-1504.7, -1596.3, '500--5---50-0--10221u0--00'], // 2901 N Ashland: small gable in the parapet, black sign band
   [-1505.3, -1607.7, '10o28310650-0224-4-1u01-00'], // 2905 N Ashland: ornate dark gable with patches, brown wooden stairs
   [-1505, -1615.1, '10n29412650-0820-4-1u11-20'], // 2907 N Ashland: small gabled porch, brown wooden stairs
+  [-1503.9, -1622.7, '202317003120220005-1u4-a00', { high: 12.301 }], // 2909 N Ashland: bay of dark brown metal with terrace on top, iron fence
+  [-1509.2, -1703.3, '10o284106---12-4-4-1u0-000'], // 2937 N Ashland: white wooden stairs
+  [-1509.1, -1711.2, '10j29410650-1250-4-1u01-00'], // 2939 N Ashland: brown wooden stairs and balcony
+  [-1511.1, -1719, '10k21412650-0200-4-1u11b00'], // 2941 N Ashland: ground floor of pale brick, clipped gable
+  [-1511, -1726.4, '10m21412650-0860-4-1u11-00'], // 2945 N Ashland: ground floor of dark red brick, clipped gable, white awning
+  [-1508, -1734.4, '10m29410650--254-4-1u01a00'], // 2947 N Ashland: wooden porch and balcony at the left, shingles in the gable
   [-1504.9, -1758, '10j2-312650-08-1-2-3801-00'], // 2953 N Ashland: brown shingled roof band over a dark red shop front
   [-1504.8, -1767.2, '60o--455500-0--0-26380--00'], // 2955 N Ashland: low wide corner shop with plain high front
   [-1560.9, -1800.8, '60m--305500-05-0-2a380--00'], // 3000 N Ashland: low corner store, glass all along the front
@@ -540,6 +550,7 @@ export const seen = photos([
   [-1896.2, -2967.9, '204310100121020104-3f2--00'], // 1739 W Addison: arched top windows, black-green cornice with posts, striped base
   [-1905.3, -3016.6, '20535010021-122504-3f0--00'], // 1742 W Addison: gabled stone porch, band courses
   [-1908.2, -2964.4, '20535012012-181404-3f0-a20'], // 1743 W Addison: very shallow bay windows, small stone gable over the white door
+  [-1923.8, -2971.3, '504--015500-0--102a1j0--00'], // 1755 W Addison: orange band over the windows, beige panels above, rounded dark sign block
   [-1199.8, -2013.7, '10j22410650-0--0-4-3821-00'], // 1414 W Barry: tall glazed middle strip rising into the gable
   [-1198.8, -1970, '10p28410650-1820-c-3801-20', { gable: [8, 12, 91] }], // 1415 W Barry: shingled gable, doors with oval glass, small pediment
   [-1208.1, -2012.4, '10j25410650-1220-4-3800-20'], // 1416 W Barry: gabled porch with turned posts and white railing
@@ -633,6 +644,7 @@ export const seen = photos([
   [-1265.7, -2169.6, '10n2c410650-0814-4-3621-00'], // 1435 W Belmont: narrow house, dark stairs along the front, arched door light
   [-1317.6, -2168.8, '10n27412650-2804-4-3801-10'], // 1453 W Belmont: round window in gable, tall transom windows, white stairs
   [-1333, -2162, '60n2-502500-08-1-27360--00'], // 1457 W Belmont: rounded corner, black bands, black awning over shop window
+  [-1765.8, -2155, '4004-0020---05-902l1r8--40'], // 1701-1703 W Belmont: stone ground floor with red bands, iron balconies in the middle
   [-1659.7, -3582.2, '10o23511550-0210-4-3f11-00'], // 1623 W Byron: half timber in gable, black shutters
   [-1693.3, -3631.5, '20027710512218-404-3f0--00'], // 1632 W Byron: long front, red cornice, white boards at the right end
   [-1703.3, -3631.2, '20627110070-12-404-3f0--00'], // 1636 W Byron
@@ -736,6 +748,7 @@ export const seen = photos([
   [-1498.7, -2311.2, '10j23412650-0820-4-3d11-20', { gable: [7.2, 10.8, 91] }], // 1544 W Melrose: white picket fence, gabled porch
   [-1303.2, -2268.3, '20127010021-020404-3dg--00', { high: 10.201 }], // 1447 W Melrose St: mansard with one dormer, stone door frame
   [-1351.8, -1861.3, '10j2a4106---1800-4-36k-010'], // 1501 W Nelson: red brick lower floor, red doors, straight brick-walled stairs
+  [-1755.1, -1909.8, '20431310500-286004-1l4--00'], // 1700 W Nelson: bay clad in white siding, green rounded awning over the door
   [-2128.3, -1896.5, '20127010000-0--404-3g2--00'], // 1852 W Nelson: pale panel between the floors
   [-2127, -1850.2, '20027400030-052404-3g2--00'], // 1853 W Nelson: wide villa, white column porch, high pale parapet
   [-1841.7, -2673.8, '200117---00-0--004-3f0--00'], // 1725 W Newport: low brick box with one wide pale door

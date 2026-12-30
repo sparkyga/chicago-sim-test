@@ -298,7 +298,6 @@ export const lakeviewwest: Page[] = [
   { at: [-1652.2, -2215.1], what: '1630 W Belmont: clothes on the ground floor, licences of December 2026', sells: 'clothes' },
   { at: [-1664, -2214.4], what: '1632 W Belmont: hair and skin on the ground floor, licences of December 2026', sells: 'hair' },
   { at: [-1767.1, -2208.2], what: '1702 W Belmont: nails on the ground floor, licences of December 2026', sells: 'nails' },
-  { at: [-1765.8, -2155], what: '1705 W Belmont: an animal clinic or pet shop on the ground floor, licences of December 2026', sells: 'pet' },
   { at: [-1785.4, -2213.1], what: '1708 W Belmont: pizza on the ground floor, licences of December 2026', sells: 'pizza' },
   { at: [-1887.8, -2155.9], what: '1741 W Belmont: furniture on the ground floor, licences of December 2026', sells: 'furniture' },
   { at: [-1632.1, -3832.5], what: '1614 W Irving Park: a restaurant on the ground floor, licences of December 2026', sells: 'restaurant' },

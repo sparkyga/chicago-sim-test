@@ -11,7 +11,7 @@ P_ = pyproj.Transformer.from_crs('EPSG:4326', '+proj=tmerc +lat_0=41.92 +lon_0=-
 HAND = 4  # requests at once, no more
 SLANT = float(os.environ.get('SLANT', 48))  # how far from the side a flat picture may look at a wall, in degrees: where only cameras rode that look ahead, 66 still shows a front, squeezed
 
-def get(u, tries=4, head=UA, t=90):
+def get(u, tries=4, head=UA, t=25):
     for k in range(tries):
         try: return urllib.request.urlopen(urllib.request.Request(u, headers=head), timeout=t).read()
         except urllib.error.HTTPError as e:
