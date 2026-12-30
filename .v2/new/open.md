@@ -81,7 +81,7 @@ Out of the reports of the last round, read by five readers and a critic on Decem
 - (2) Steps stand on the public walk. lakevieweast: -715,-1518; -801,-1403; -1309,-1493 [lakevieweast-2]
 - (2) `twins.mjs` finds 161 pairs of neighbouring houses that look the same and are no row on the whole map. [lakevieweast-2]
 - (2) In `late.ts` (`SMALL`) loggias and balconies leave one window a floor on fronts under 8 m, which looks like a box. [lakevieweast-3]
-- (2) Awnings on Belmont reach past their shop. lakevieweast: -232,-2223; -533,-2225; -665,-2213 [lakevieweast-3]
+- ~~(2) Awnings on Belmont reach past their shop. lakevieweast: -232,-2223; -533,-2225; -665,-2213 [lakevieweast-3]~~ gone, looked at.
 - (2) Porch roofs cover windows. lakevieweast: -567,-2604; -596,-2705 [lakevieweast-3]
 - (2) Houses by rule have long fronts without a door (Racine at 2450 and 2620, Orchard at 2533 and 2845) and blank walls above lower neighbors (Ashland at 2420). [broadway]
 - (2) Firs stand in the concrete wall of the ramp and green comes through its face. bucktown: -2873,-605 [bucktown]
@@ -181,7 +181,7 @@ Out of the reports of the last round, read by five readers and a critic on Decem
 - (2) St. Benedict Church has its steps shifted to the right, and its left door opens over grass. northcenter: -2802,-3801 [northcenter]
 - (2) The Lincoln Belmont library with its closed bays was not looked at again. [lakeviewwest]
 - (2) The mural on Clark at Buckingham is left out. [lakevieweast]
-- (2) Banners hang over the windows of Greeley school. lakevieweast: -48,-3627 [lakevieweast-3]
+- ~~(2) Banners hang over the windows of Greeley school. lakevieweast: -48,-3627 [lakevieweast-3]~~ No fault: from the street they hang clear.
 - (2) The same laundry sign stands on two blocks of one store. bucktown: -2314,-695 [bucktown]
 - (2) The long wall of the department store on Jones Street was not looked at on its own. [bucktown]
 - (2) Webster Place has a bare upper wall, no way in under the marquee and a long plain back on Shakespeare. gooseisland: -1190,-115 [westtown]
@@ -226,8 +226,8 @@ Out of the reports of the last round, read by five readers and a critic on Decem
 - (3) Yellow boxes stand without a door. northcenter: -2768,-2058; -2321,-1559 [northcenter]
 - (3) ~~An unidentified narrow box with a garage door, about ten metres high, stands on the sidewalk at Clybourn Avenue. lincolnnorth: -2283,-1290 [lakeviewwest]~~ gone in the picture from the air of 2025, taken out [finish-lincolnnorth]
 - (3) ~~The corners of Broadway with Aldine and Stratford are bare to the side street. wrigleyville: 441,-2425; 372,-2745 [southport]~~ both have windows and shops toward the side street now [finish-lincolnnorth]
-- (3) Boxes with hardly any opening: a dull red box on Haddon, a tan box on Bosworth, a white cube at 2111 N Clybourn, a long tan block on Webster (eye positions; some may be gone since the new pages). gooseisland: -916,65; -1109,-189 · westtown: -1408,1940; -1350,1831; -1351,1799 [westtown]
-- (3) Shops are empty: blank panels without names, first two points 1835 W Thomas. ukrainian: -1971,2054; -1945,2079; -1421,2262 · westtown: -1313,1883; -1295,1898; -1015,2139; -1174,2003; -1240,1830; -1236,1651; -1348,1232; -1073,1446; -1157,2035; -1422,2160 [westtown]
+- (3) Boxes with hardly any opening: a dull red box on Haddon, a tan box on Bosworth, a white cube at 2111 N Clybourn, a long tan block on Webster (eye positions; some may be gone since the new pages). gooseisland: -916,65; -1109,-189 · westtown: -1408,1940; -1350,1831; -1351,1799 [westtown] [wickerpark: Haddon is the long side of 1121 N Ashland, Bosworth that of 1514 W Division; both still nearly without windows]
+- (3) Shops are empty: blank panels without names, first two points 1835 W Thomas. ukrainian: -1971,2054; -1945,2079; -1421,2262 · westtown: -1313,1883; -1295,1898; -1015,2139; -1174,2003; -1240,1830; -1236,1651; -1348,1232; -1073,1446; -1157,2035; -1422,2160 [westtown] [wickerpark: no fault at -1971,2054; -1945,2079; -1236,1651; -1348,1232; -1073,1446: homes behind old shop fronts, `HOMES` in today.ts; -1157,2035 has its tile front after a photo; the others were not mended]
 - (2) New buildings of Bucktown, Wicker Park and West Town were not seen in all conditions (dusk, snow, summer), and West Town not from the sidewalk. [polish]
 - (2) 24 remarks on new houses in the northeast at sunset, in snow and at night were not mended. [polish]
 - (2) Buildings left plain or by rule: about 300 in Old Town, 348 larger houses around Broadway and Lincoln North, 800 smaller houses in Lincoln North. bucktown: -2867,-275; -2009,358; -1909,375; -3018,-11; -2167,303; -2791,-355; -2379,-206; -2007,265; -2674,105; -2689,-415; -2216,221; -2634,-248; -2165,390; -1958,500; -2983,-273 [polish] Around Broadway and Lincoln North 535 of them follow photos now; about 400 smaller ones have only far pictures of 2020 [finish-lincolnnorth]
@@ -245,10 +245,10 @@ Out of the reports of the last round, read by five readers and a critic on Decem
 - ~~(2) Arched blind windows stand at the sidewalk on Racine. wrigleyville: -774,-3344 [southport]~~ (finish-southport)
 - (2) Walgreens and the stores at 1570 N Kingsbury have large bare walls beside their doors. [rest]
 - (2) At the gas station at 1234 N Halsted only the canopy stands; the store with its two kitchens is missing. [rest]
-- (2) 3225 N Southport shows a bare narrow end to the street. [lakevieweast]
+- ~~(2) 3225 N Southport shows a bare narrow end to the street. [lakevieweast]~~ Mended after a photo of 2023.
 - (2) Buildings of the Diversey list on Wrightwood, Fullerton, Lincoln, Dayton, Greenview and Fletcher whose pages were taken out were not looked at. [lakevieweast-2]
 - (2) ~~Tents of the 2022 survey stand as buildings on Wayne and Barry though they are gone in the picture of 2025. broadway: 451,-1994 · lincolnnorth: -1020,-962; -1020,-946 [lakevieweast-3]~~ taken out [finish-lincolnnorth]
-- (2) 3524 N Clark has a low blank wall on Eddy. [lakevieweast-3]
+- ~~(2) 3524 N Clark has a low blank wall on Eddy. [lakevieweast-3]~~ Mended: windows, and a band of orange paint after a photo of 2024.
 - (2) The tower of 1920 N Milwaukee has a blank pale base, seen from Western. bucktown: -3096,317 [bucktown]
 - (2) A long white house has a blank tan block behind its roof. bucktown: -2411,-169 [bucktown]
 - (2) 2130 W Armitage has a nearly blank red front without a clear entrance. bucktown: -2611,249 [bucktown]
@@ -258,10 +258,10 @@ Out of the reports of the last round, read by five readers and a critic on Decem
 - (2) 1515 W Webster has blue bands without frames and slabs that end in long points. gooseisland: -1361,-137 [westtown]
 - (2) The same house stands two to four times in a row, worst the green gable house on Greenview (first point). gooseisland: -1316,-454 · ukrainian: -2545,2066; -2146,2185; -2168,2017; -1640,2174; -1662,1938; -1860,2170; -2935,2296 · westtown: -1334,1732; -1264,1528; -1146,1530; -1350,1385; -1367,914; -1212,2156 [westtown]
 - (2) Ground covers the lowest windows of the side wall of the grill, and on Belden the lowest windows sit on the ground with the door half sunk. gooseisland: -1982,-575; -1117,-371 [westtown]
-- (2) Blank ground floors around Clybourn and Southport and at corners in Ukrainian Village. gooseisland: -1086,-63; -1145,-145; -1163,-200; -1110,-90; -1101,-62; -1085,-131 · ukrainian: -3075,2170; -3056,2269; -2249,2052; -2038,2056; -2140,2058; -2134,2260; -2133,2278 [westtown]
+- (2) Blank ground floors around Clybourn and Southport and at corners in Ukrainian Village. gooseisland: -1086,-63; -1145,-145; -1163,-200; -1110,-90; -1101,-62; -1085,-131 · ukrainian: -3075,2170; -3056,2269; -2249,2052; -2038,2056; -2140,2058; -2134,2260; -2133,2278 [westtown] [wickerpark: -3056,2269 and -2134,2260 drawn after photos, the tavern at -2038,2056 is so in one; the others open]
 - (2) 1101 N Western has small white squares under the windows and a patch on the wall. ukrainian: -3051,2095 [westtown]
-- (2) Odd single fronts: mixed blue and red brick with a stepped edge on Noble, lintels without windows and a stone arch without a door on Cleaver, a black box with a red door on Milwaukee, blue outlines round the upper floors on Haddon. westtown: -1058,1799; -1147,1464; -1139,1795; -983,2167; -1304,1936 [westtown]
-- (2) The Ally building on Concord has blank blue bands down to the walk and no door. westtown: -767,742 [westtown]
+- (2) Odd single fronts: mixed blue and red brick with a stepped edge on Noble, lintels without windows and a stone arch without a door on Cleaver, a black box with a red door on Milwaukee, blue outlines round the upper floors on Haddon. westtown: -1058,1799; -1147,1464; -1139,1795; -983,2167; -1304,1936 [westtown] [wickerpark: Noble is so in a photo of 2019, grey green now; the blue lines on Haddon are darker; Cleaver and Milwaukee open]
+- ~~(2) The Ally building on Concord has blank blue bands down to the walk and no door. westtown: -767,742 [westtown]~~ [wickerpark: it has ways in now]
 - (2) A house on Potomac has no door and a hole in the foot of the wall. westtown: -1169,1649; -1169,1640 [westtown]
 - (2) 1155 W Armitage has no way in. gooseisland: -665,208; -636,275 [westtown]
 - (2) The bank at Southport has blank panels. gooseisland: -1097,-596 [westtown]
@@ -271,10 +271,10 @@ Out of the reports of the last round, read by five readers and a critic on Decem
 - (1) The row of shops at 1835 W Irving Park is drawn very low under a brown band. northcenter: -2107,-3806 [northcenter]
 - (1) No page finds a house of its own at 3401 N Janssen and 2211 W Roscoe. [southport]
 - (1) Rows of one build on Wellington and Nelson (1704 to 1708, 1721 to 1727, 1739 to 1743) still look alike. [rest]
-- (1) The gables of 3320 N Lakewood and 3223 N Kenmore are crooked, as the survey measured them. [lakevieweast-3]
-- (1) 1325 W School has an upstairs door without a rail. [lakevieweast-3]
-- (1) ~~524 W Briar has a red roof where only its rim should be red. [broadway]~~ mended [finish-lincolnnorth]
+- (1) The gables of 3320 N Lakewood and 3223 N Kenmore are crooked, as the survey measured them. [lakevieweast-3] (3320 is mended after a photo of 2024; no picture shows 3223.)
 - (1) ~~2726 N Ashland is the narrow end of a longer block and looks like a tower. [lincolnnorth-2]~~ it belongs to the block at 2730 and looks like it now [finish-lincolnnorth]
+- (1) ~~524 W Briar has a red roof where only its rim should be red. [broadway]~~ mended [finish-lincolnnorth]
+- ~~(1) 1325 W School has an upstairs door without a rail. [lakevieweast-3]~~ Mended after a photo of 2023: a gable, two floors, stairs with rails.
 - (1) Two green houses at 1245 and 1249 W Lill are the same. [lincolnnorth-2]
 - (1) A narrow house on Shakespeare ends in a flat spike. bucktown: -2588,-77 [bucktown]
 - (1) The same gabled house stands three times beside The 606. bucktown: -2214,670 [bucktown]
@@ -334,8 +334,8 @@ Out of the reports of the last round, read by five readers and a critic on Decem
 - (2) Door, clock and pattern of the Bell & Howell clock tower at 1801 W Larchmont are guessed. [northcenter]
 - ~~(2) Two Gothic doorways of white stone stand on two plain flats on Roscoe; their source must be checked. wrigleyville: 512,-2570 [southport]~~ (finish-southport)
 - (2) 3200 N Clark at Belmont keeps a front drawn from its permit because the camera saw a building site. [lakevieweast]
-- (2) Guessed: all of the Belray Apartments (Racine and Belmont) but the arches, glazed brick and green roofs, the backs of the hand-drawn houses on Halsted and Broadway, and brick and windows of most large flats between Halsted and Pine Grove. [lakevieweast]
-- (2) Hawthorne school shows a wall of bricked up windows on Clifton that was not checked. [lakevieweast-3]
+- (2) Guessed: the backs of the hand-drawn houses on Halsted and Broadway, and brick and windows of most large flats between Halsted and Pine Grove. [lakevieweast] (The Belray is drawn anew after photos of 2024.)
+- ~~(2) Hawthorne school shows a wall of bricked up windows on Clifton that was not checked. [lakevieweast-3]~~ No fault any more: windows stand there, as on a photo of 2022.
 - (2) 3262 N Clark stands as a new house, but it may still be the older one with a green copper bay. [lakevieweast-3]
 - (2) Guessed: all walls of the substation on Clybourn at Wrightwood, everything but the plan of Costco, Menards and Jewel, and the balconies and doors of the flats in `lincolnnorth-flats.ts`. [broadway]
 - (2) Which shop window on Clark carries which licence name is not known; the names just follow the house numbers. [lincolnnorth-2]
@@ -354,7 +354,7 @@ Out of the reports of the last round, read by five readers and a critic on Decem
 - (1) The height of tunnel floors and ceilings below the road is worked out from the ground at both ends, not measured. [passa]
 - (1) Second and third shops of a building without a licence in the list keep made-up names. [northcenter]
 - (1) Fronts of the grocer and pet store at 3745 to 3757 N Lincoln, and the places of doors on eight town house rows and 14 long blocks, are guessed. [northcenter]
-- (1) 3554 N Clark has a wrecking permit of July 2026; whether it still stands was not checked. lakevieweast: -538,-2993 [southport]
+- ~~(1) 3554 N Clark has a wrecking permit of July 2026; whether it still stands was not checked. lakevieweast: -538,-2993 [southport]~~ The lot stands fenced and empty.
 - (1) How far the building site at 3600 N Southport has come is a guess. [southport]
 - (1) The side of 1101 W Waveland to Waveland rests on common brickwork, not on a photo. [southport]
 - (1) Shops whose trade is not on record get an invented one, such as the bakery at 1817 W Wellington. [rest]
