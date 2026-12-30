@@ -4,14 +4,14 @@ Picture: [before and after](finish-lincolnnorth.jpg), twelve places, before on t
 
 | What | How many | Where it stands |
 |---|---|---|
-| Fronts on the main streets held against a street photo: Broadway, Clark, Halsted, Diversey, Belmont, Clybourn, Sheridan, Lake Shore Drive, Pine Grove, Southport, Ashland, Fullerton | about 550 | `.v2/bin/beside.py` makes the sheets |
-| of these changed | 359, 80 of them had no page | the book files, new ones in `book/lincolnnorth-main.ts` |
-| Parts on the wall: bays, turrets, mansards, cornices, gables, awnings, boards | 183 fronts | table `hoods/lincolnnorth-main.ts`, drawn by `hoods/lincolnnorth-dress.ts` |
-| Drawn anew or brought in line by hand | 3212, 3174, 3030, 3000, 2904, 2873 Broadway, 508 Diversey, 2401 and 2442 Clark, 2710 Clark, 3531 Broadway, 2816 Pine Grove, 2960 Lake Shore Drive | their old files |
-| Ordinary houses by the chain of `photos.md` | 176 pages, 35 guessed ones gone | `book/lincolnnorth-photos.ts` (150), `book/broadway-photos.ts` (26) |
+| Fronts on the main streets held against a street photo: Broadway, Clark, Halsted, Diversey, Belmont, Clybourn, Sheridan, Lake Shore Drive, Pine Grove, Southport, Ashland, Fullerton, Lakeview Avenue | about 570 | `.v2/bin/beside.py` makes the sheets |
+| of these changed | 386, some 90 of them had no page | the book files, new ones in `book/lincolnnorth-main.ts` |
+| Parts on the wall: bays, turrets, mansards, cornices, gables, awnings, boards | 192 fronts | table `hoods/lincolnnorth-main.ts`, drawn by `hoods/lincolnnorth-dress.ts` |
+| Drawn anew or brought in line by hand | 3212, 3174, 3030, 3000, 2904, 2873 Broadway, 508 Diversey, 2401 and 2442 Clark, 2710 Clark, 3531 Broadway, 2816 Pine Grove, 2960 Lake Shore Drive, 2500 Lakeview, 614 Fullerton | their old files |
+| Ordinary houses by the chain of `photos.md` | 172 pages, some 20 guessed ones gone; three went over to pages by hand, one to another part | `book/lincolnnorth-photos.ts` (147), `book/broadway-photos.ts` (25) |
 | Gone in the picture from the air of 2025 | a roof on Clybourn, a hut at Wolcott, two tents on Wayne | `hoods/lincolnnorth-rest.ts` |
 
-Every change on the main streets was looked at a second time by helpers, which led to 171 corrections. After those I looked at two sheets of twenty houses myself, not at all of them.
+Every change on the main streets was looked at a second time by helpers, which led to 171 corrections. After those I looked at two sheets of twenty houses myself, not at all of them. Fullerton and Lakeview Avenue had one look by a helper; I saw all 27 changes there in the game, except the glass bands at the foot of 2500 Lakeview and the corner house at Wrightwood, which were changed last.
 
 ## Tools that stay
 
@@ -25,7 +25,7 @@ Every change on the main streets was looked at a second time by helpers, which l
 
 ## Checks
 
-tsc, `book` 10/10, `near` 8/8, `fronts` 9/9, `papers` 33/33. HOUSES Triangles in six views of these parts: 1,132 k before, 1,127 k after, three to five draw calls more. `visit` and `free` were not run to the end.
+tsc, `book` 10/10, `near` 8/8, `fronts` 9/9, `papers` 33/33. `visit` 12/12, `free` 12/12 before the last fixes on Fullerton. `houses`: see the end. Triangles in six views of these parts: 1,132 k before, 1,127 k after, three to five draw calls more.
 
 ## Weak
 

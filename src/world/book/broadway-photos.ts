@@ -25,7 +25,6 @@ export const seen = photos([
   [472.4, -2834.6, '206-3405500-050104-3d0-'], // 558 W Stratford Place: orange wood band under long window strip, low stone garden wall
   [492.5, -2791.8, '20551215500-020004-3d0-'], // 561 W Stratford Place: beige panels between dark brick piers, blue grey ground floor
   [473.7, -2782.7, '408-1315500-050004-3d0-'], // 567 W Stratford Place: brown panels under some windows
-  [866.5, -1613.5, '60p22505500-0--0-4-3e0-'], // 400 W Surf: dark glass front beside blank concrete panel, rough stone garden wall
   [388.7, -1625.3, '200480080---080404-3e0-'], // 627 W Surf: wide recessed balconies with brick posts, top floor set back, iron fence
   [898.4, -1824.9, '20b-2405500-0--104-3e0-'], // 357 W Wellington: long dark window band upstairs, low rough stone wall
 ]);
