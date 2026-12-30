@@ -30,7 +30,6 @@ export const seen = photos([
   [-132.8, -1076.9, '200-20---50-0--004-2y0-'], // 2620 N Mildred: tall arched window with small balcony in the gable
   [-85.9, -1078.7, '20927001021-081105-2y1-', { high: 8.801 }], // 2621 N Mildred: pale stone bands, slate roof edge above the front
   [-89.7, -1092.8, '10s29410650-1224-4-2y01'], // 2625 N Mildred: blue wooden porch and stairs, scalloped shingles between bay floors
-  [-133.6, -1098.5, '201-20000---020804-2y2-'], // 2626 N Mildred: stone base, small iron balcony at middle window
   [-92.4, -1100.2, '209270410620220405-2yh-', { high: 10.201 }], // 2627 N Mildred: slate mansard with rounded dormers
   [-84.5, -1116.6, '20039000200-080404-2y2-'], // 2633 N Mildred: all windows and door under pale round arches
   [-88.5, -1124.7, '10y22330650-0260-4-2y21', { gable: [9.4, 13, 1] }], // 2635 N Mildred: siding looks like rough brown brick
