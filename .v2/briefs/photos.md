@@ -50,9 +50,11 @@ With opus steps and roof are right in more than 95 of 100, the porch in 77, the 
 
 - **The wrong house.** Rides are up to 5 m off. `register.py` lays the line of roofs against the sky in the picture over the one of the survey and moves the picture; the red marks on the sheets are where the survey has the house. On streets with leaves on the trees that is less sure. If the pairs show neighbors swapped in a whole street, tell me the street.
 - Leaves. Of the pictures of April 2024 one in eleven showed too little, of February 2024 one in five, of September 2023 one in seven, of July 2023 two of three. The second round finds something better for some.
-- The survey calls some gabled houses flat, because a dormer or an addition spoils the fit. The page gives them a small gable on a level edge. I am working on that.
+- The survey calls one gabled wooden house in four flat, because a dormer or an addition spoils its fit. `book.py` gives them their gable back (`gable`), if the house is narrow and in one piece.
 - Low sun makes brick orange, shade makes it brown. The words of the palette are in `prompt.md`, their colours in `src/world/book/photo.ts`.
 - Brick below and boards above, or a front of two materials: the page has one colour. The note at the end of the line says so.
 - `sheets.py` says "not read": Mapillary did not answer, run it again, what is there is kept.
+
+**New words for pages** (`src/world/book/index.ts`), for pages by hand too: `gable: [eave, ridge, way]` a pitched roof where the survey has a flat one, `over: 'one'` a single window over the door beside wide groups, `over: 'even'`, `oriel: true` a bay from the second floor on, `attic: 0 to 3` windows in the gable, `doors: 2`, `foot: 'stone'`.
 
 Tell me (session of `photo-factory`) what goes wrong more than twice, with places. I change the tools for all.
