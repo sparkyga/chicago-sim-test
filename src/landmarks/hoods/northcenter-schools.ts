@@ -33,7 +33,7 @@ function rooms(S: Shape, l: number, i: number, o: { n?: number; w?: number; top?
   if (l > 3) for (const s of [1, -1]) S.box(0.09, 7.2, s * (l / 2 - 0.5), 0.18, 12.4, 1, RED, B, 'ktb');
 }
 const BELL: XZ[] = [[-3063.09, -3292.46], [-3062.56, -3259.63], [-3051.01, -3259.82], [-3050.33, -3217.92], [-3029.12, -3219.05], [-3029.2, -3260.61], [-3023.08, -3260.7], [-3023.16, -3266.93], [-3007.21, -3267.15], [-3007.4, -3286.2], [-3023.79, -3285.96], [-3023.89, -3292.37], [-3030.44, -3292.28], [-3031.02, -3329.35], [-3052.95, -3329.01], [-3052.36, -3292.63]];
-/** The wing of 2014 at its south end, after pictures of the building commission: glass along the yard, two floors behind grey ribbed metal, a strip of windows under the roof, dark brick toward Waveland Avenue. */
+/** The wing of 2014 at its south end, after pictures of the building commission and street photos of April 2024: glass along the yard, two floors behind grey ribbed metal, a strip of windows under the roof, mauve brown brick toward Claremont and Waveland Avenue. */
 const WING: XZ[] = [[-3057.07, -3217.81], [-3056.62, -3189.8], [-3028.53, -3190.26], [-3028.6, -3194.9], [-3021.62, -3195.01], [-3022.01, -3219.15]];
 const PORCH: XZ[] = [[-3007.23, -3269.02], [-3002.62, -3269.09], [-3002.85, -3284.96], [-3007.4, -3284.88]];
 function bell(k: Kit) {
@@ -64,14 +64,21 @@ function bell(k: Kit) {
   const s = k.wall(-3002.62, -3269.09, -3002.85, -3284.96, y0); for (let i = 0; i < 2; i++) s.floor(0, -3.6 - 0.4 * (1 - i), 2.4 - i * 0.8, 3.6 + 0.4 * (1 - i), 0.17 * (i + 1), 0xbfb6a5, CUT, 0.5); path(s, 2.3, 16, -1.9, 1.9, 0xc9c1b1); const f = k.at(-2990.5, -3262, 0); pole(f, 0, 0, 10.5);
 }
 function wing(k: Kit, y0: number) {
-  const H = 11.2, metal = 0xb4b9bb, brick = 0x6e413b, bar = 0x4b5256;
-  const { p } = mass(k, WING, y0, H, brick, (S, l, i) => {
-    S.box(-0.1, H, 0, 0.5, 0.18, l, 0x8d9396, 0, 'k'); if (i === 1 || i === 0) { // brick with few windows
-      const n = i ? 5 : 4; for (let j = 0; j < n; j++) { const z = -l / 2 + (l * (j + 0.5)) / n; for (const [y, h] of i ? [[1.4, 2.0], [7.4, 1.9]] : [[1.4, 2.0], [4.6, 1.9], [7.9, 1.9]]) if ((j + y * 10) % 3 < 2) sashes(S, y, z, 2.2, h, 2, bar, i * 5 + j + y); } return; }
+  const H = 11.2, metal = 0xb4b9bb, brick = 0x85695f, bar = 0x4b5256;
+  const corner = (S: Shape, side: number) => { const l = 28.03, z = (side * l) / 2 - side * 1.5; sheet(S, 0.02, 6.2, 9.4, z - 1.5, z + 1.5, 0xd9dcd6); for (let c = 0; c < 2; c++) for (const [y, h] of [[6.28, 0.95], [7.31, 2.0]]) sheet(S, 0.04, y, y + h, z - 1.42 + c * 1.45, z - 0.05 + c * 1.45, 0x7fa39a, M.WINDOW); };
+  mass(k, WING, y0, H, brick, (S, l, i) => {
+    S.box(-0.1, H, 0, 0.5, 0.18, l, 0x8d9396, 0, 'k');
+    if (i === 0) { // toward Claremont Avenue: nine tall windows high up, pale green glass round the corner
+      for (let j = 0; j < 9; j++) { const z = l / 2 - 1.6 - j * 2.45 - (j > 4 ? 0.7 : 0); sheet(S, 0.02, 6.6, 9.2, z - 0.62, z + 0.62, 0xd9dcd6); sheet(S, 0.04, 6.68, 9.12, z - 0.54, z + 0.54, j % 3 ? 0x5a7a78 : 0x3d4c55, M.WINDOW); S.box(0.06, 7.3, z, 0.06, 0.08, 1.2, 0xd9dcd6, 0, 'k'); S.box(0.1, 6.5, z, 0.2, 0.14, 1.4, 0xa79f94, CUT, 'k'); }
+      for (const z of [l * 0.3, 0, -l * 0.28]) for (let q = 0; q < 4; q++) S.box(0.05, 2.4 + q * 0.16, z, 0.1, 0.09, 1.3, 0x6f6a66, 0, 'k'); corner(S, -1); return;
+    }
+    if (i === 1) { // toward Waveland Avenue: a plain wall, a strip of glass from the ground to the roof with the door in it
+      corner(S, 1); sheet(S, 0.02, 1.7, 2.7, l / 2 - 9.6, l / 2 - 8.6, 0x3a4a52, M.GLASS); for (let q = 0; q < 5; q++) S.box(0.05, 1.8 + q * 0.18, l / 2 - 6.6, 0.1, 0.1, 1.3, 0x6f6a66, 0, 'k');
+      const z = -l * 0.12, w = 3.2; sheet(S, 0.02, 0, H - 1.3, z - w / 2, z + w / 2, bar); for (let y = 0; y < 7; y++) for (let c = 0; c < 3; c++) if (y || c !== 1) sheet(S, 0.04, y * 1.4 + 0.06, y * 1.4 + 1.34, z - w / 2 + (w * c) / 3 + 0.05, z - w / 2 + (w * (c + 1)) / 3 - 0.05, (y + c) % 3 ? 0x5f8088 : 0x46606a, M.WINDOW); S.box(0.07, 1.1, z, 0.06, 2.2, 1.0, 0x6a7478, 0, 'k'); sheet(S, 0.11, 0.3, 2.0, z - 0.36, z + 0.36, 0x46606a, M.WINDOW); S.box(0.5, 2.5, z, 1.0, 0.14, w + 0.6, 0x8d9396, 0); S.box(0.12, 6.8, z + w / 2 + 0.35, 0.24, 1.8, 0.5, 0xd8a52e, 0, 'k'); return;
+    }
     sheet(S, 0.05, 4.0, 9.7, -l / 2, l / 2, metal, M.CORRUGATED); S.box(0.06, 9.7, 0, 0.12, 0.1, l, 0x8d9396, 0, 'k'); S.box(0.12, 3.95, 0, 0.3, 0.24, l + 0.1, 0x7d8386, 0, 'k');
     for (const [y, h, c, pane] of [[0.15, 3.7, 1.5, 0x3a4a52], [9.75, 1.3, 1.5, 0x4a5a62]] as const) { const n = Math.max(1, Math.round(l / c)); for (let j = 0; j < n; j++) sheet(S, 0.06, y, y + h, -l / 2 + (l * j) / n, -l / 2 + (l * (j + 1)) / n, pane + (j % 3) * 0x040404, (j * 7) % 5 < 2 ? M.WINDOW : M.GLASS); for (let j = 0; j <= n; j++) S.box(0.1, y + h / 2, -l / 2 + (l * j) / n, 0.1, h, 0.07, bar, 0, 'ktb'); if (h > 3) S.box(0.1, 2.5, 0, 0.1, 0.08, l, bar, 0, 'k'); }
   }, { low: 0.3, roof: 0xc4c3bd });
-  p.box(p.local(-3031, 0, -3191.8)[0], 6.2, p.local(-3031, 0, -3191.8)[2], 5.2, 12.8, 3.4, brick, B, 'b');
 }
 function battlementHalf(S: Shape, _p: Place, s: number) { const a = 3.9, b = 7.7, m = (s * (a + b)) / 2, w = b - a; S.box(0.12, 10.2, m, 0.3, 0.3, w, STONE, CUT, 'k'); for (const e of [10.4, 10.8, 11.2]) sheet(S, 0.05, e, e + 0.21, Math.min(s * a, s * b), Math.max(s * a, s * b), CREAM, B); S.box(-0.1, 10.95, m, 0.3, 1.3, w, RED, B, 'b'); S.box(-0.1, 11.68, m, 0.5, 0.2, w, STONE, CUT); }
 

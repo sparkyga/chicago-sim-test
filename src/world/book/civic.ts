@@ -19,7 +19,7 @@ export const civic: Page[] = [
   { at: [-1887, -3622], what: 'The old fire house at 1732 W Byron, later the ambulances of the north side', ...whole, wall: 0x8a4f3f, side: 0x8a4f3f, roof: 0xb7b4ac },
   { at: [1736, 2188], what: 'Ogden International School, 24 W Walton, by Nagle Hartray, 2011, after two photos', ...whole, high: 15.4, wall: 0x9d6450, side: 0x9d6450, roof: 0x77806a },
   { at: [-1781, -2772], what: 'Cornelia Avenue Baptist Church, 3450 N Paulina: its roofs after pictures from the air', ...whole, wall: 0x8a5847, side: 0x8a5847, roof: 0x6f6a62 },
-  { at: [-2371, -1749], what: 'Galilee Baptist Church, 2958 N Damen: its roofs after pictures from the air', ...whole, wall: 0x9a5f4b, side: 0x9a5f4b, roof: 0x4b4f55 },
+  { at: [-2371, -1749], what: 'Galilee Baptist Church, 2958 N Damen: its roofs after pictures from the air, the corner after a street photo', ...whole, wall: 0x9a5f4b, side: 0x9a5f4b, roof: 0x6a5b4e },
   { at: [-529, -914], what: 'Seminary Avenue Community Church, 1110 W Lill, Tudor, by 1923: its roofs after pictures from the air', ...whole, wall: 0x8c5a48, side: 0x8c5a48, roof: 0x7d6f59 },
   { at: [1320, 618], what: 'Once Hermon Baptist Church, 1754 N Clark, 1870s, sold in 2018: its roof after pictures from the air', ...whole, wall: 0x96503f, side: 0x96503f, roof: 0x7c4038 },
   { at: [-71, -2441], what: 'North Side Baptist Church, 836 W Aldine: one low floor under a flat roof', kind: 'brick', floors: 1, base: 0.15, flat: true, wall: 0xb39a78, side: 0xb39a78, roof: 0xe6e5df, trim: 'limestone', frame: 'bronze', win: 'wide', head: 'none', top: 'coping', bay: 'none', porch: 'none', marks: [], made: true },

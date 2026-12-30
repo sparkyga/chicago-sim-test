@@ -43,21 +43,23 @@ export function cornelia(k: Kit) {
   p.frame(); S.box(-9.6, 9.4, a + 1.3, 0.9, 3.4, 0.9, brick, B, 'b');
 }
 
-/** Galilee Baptist Church, 2958 N Damen Avenue. From the pictures from the air: a gable toward Damen, five sides at the back, a small green lantern on the ridge, low flat rooms along Wellington Avenue and behind. Brick,
- *  door and windows are a guess. +x is east, +z south. */
+/** Galilee Baptist Church, 2958 N Damen Avenue. From the pictures from the air: a gable toward Damen, five sides at the back, low flat rooms along Wellington Avenue and behind; from a street photo of 2019 the brown roof, the thin green needle on
+ *  its ridge, and the way in at the corner between piers of limestone. The windows toward Damen are a guess. +x is east, +z south. */
 export function galilee(k: Kit) {
-  const p = k.at(-2362, -1745.9, 0, 4.37), S = p.draw, brick = 0x9a5f4b, st = 0xd2c6ab, roof = 0x4b4f55, e = 5.7, pk = 11.4, h = 7.6, x1 = 10.4, x0 = -10;
+  const p = k.at(-2362, -1745.9, 0, 4.37), S = p.draw, brick = 0x9a5f4b, st = 0xd2c6ab, roof = 0x6a5b4e, e = 5.7, pk = 11.4, h = 7.6, x1 = 10.4, x0 = -10;
   body(p, x0, x1, -h, h, e, brick); roofed(p, [x0, 0], [x1, 0], h, e, pk, roof, SH, { wall: brick, wallCode: B, over: 0.4 });
   { const q: XZ[] = [[x0, -h], [x0 - 3.6, -3.4], [x0 - 3.6, 3.4], [x0, h]], t = 9.6; for (let i = 0; i < 3; i++) { const a = q[i], b = q[i + 1]; S.quad([a[0], 0, a[1]], [b[0], 0, b[1]], [b[0], e, b[1]], [a[0], e, a[1]], brick, B); S.quad([a[0], e, a[1]], [b[0], e, b[1]], [x0, t, 0], [x0, t, 0], roof, SH); } p.block([...q].reverse(), 0, e); }
   volume(p, [[x0 - 17.4, -13], [x0 - 17.4, 9.7], [x0 - 7.7, 9.6], [x0 - 7.8, 8.1], [x0, 8.0], [x0, -13.3]], -0.7, 5.2, 0xa98d78, B, { roof: 0xe2e0da, parapet: 0.35 }); volume(p, [[x0, -13.6], [x0, -h], [x1 - 0.4, -h], [x1 - 0.4, -13.8]], -0.7, 4.3, brick, B, { roof: 0xe2e0da, parapet: 0.35 });
-  { const c = 0x7fa893, G = M.GLOSS, x = -4; S.box(x, pk + 0.1, 0, 1.7, 1.0, 1.7, 0xd8d2c4, M.BOARDS, 'b'); stage(S, x, 0, pk + 0.6, pk + 2.0, 0.62, 0.62, 8, 0xd8d2c4, M.LOUVER); stage(S, x, 0, pk + 2.0, pk + 2.2, 0.9, 0.9, 8, c, G); stage(S, x, 0, pk + 2.2, pk + 3.3, 0.85, 0.05, 8, c, G); cross(S, x, 0, pk + 3.2, 0.9, 0x6b9480, G); p.post(x, 0, 0.7, pk, pk + 2.4); }
+  { const c = 0x6f9a86, G = M.GLOSS, x = -4; S.box(x, pk + 0.15, 0, 1.0, 1.1, 1.0, c, G, 'b'); stage(S, x, 0, pk + 0.7, pk + 1.3, 0.62, 0.42, 8, c, G); stage(S, x, 0, pk + 1.3, pk + 7.4, 0.4, 0.02, 8, c, G); p.post(x, 0, 0.5, pk, pk + 3); }
   // Damen Avenue.
   p.frame(x1, 0, 0, 0); coping(S, h, e, pk, st); for (const s of [1, -1]) { S.box(0.2, e / 2, s * (h - 0.35), 0.4, e + 1.4, 0.8, brick, B, 'kb'); S.box(0.2, e + 0.75, s * (h - 0.35), 0.6, 0.2, 1.0, st, CUT); light(S, 0.02, 2.3, s * 4.7, 1.3, 3.2, { pointed: true, trim: st, tone: 1 }); S.box(0.16, 2.6, s * 2.9, 0.32, 5.4, 0.55, brick, B, 'kb'); S.box(0.16, 5.35, s * 2.9, 0.42, 0.16, 0.7, st, CUT); }
   light(S, 0.02, 5.2, 0, 2.9, 4.3, { pointed: true, trim: st, tone: 2 }); S.box(0.08, 5.0, 0, 0.18, 0.22, 4.6, st, CUT, 'k'); S.box(0.05, 0.4, 0, 0.12, 1.0, h * 2, st, CUT, 'k'); cross(S, 0, 0, pk + 0.1, 1.3, st, CUT, Q);
   p.board(4.6, 0.5, name('GALILEE BAPTIST CHURCH'), 0.09, 4.55, 0, { on: true, cut: true, px: 95, key: 'gb-name' }); p.frame(); portal(p, { x: x1, w: 2.0, h: 2.7, arch: 'tudor', steps: 0.15, d: 0.3, trim: st, door: 0x7a2a22 });
   // The low rooms at the corner, toward both streets.
-  p.frame(x1 - 0.4, 0, -10.7, 0); win(S, 0.02, 1.1, 1.3, 1.3, 1.6, { cols: 2, rows: 1, trim: st, lit: true }); win(S, 0.02, 1.1, -1.3, 1.3, 1.6, { cols: 2, rows: 1, trim: st }); course(S, 4.2, 6.2, 0.2, 0.1, st);
-  p.frame(0, 0, -13.7, Q); for (let i = 0; i < 6; i++) win(S, 0.02, 1.2, -8.4 + i * 3.3, 1.2, 1.5, { cols: 2, rows: 1, trim: st, lit: i % 3 === 1 }); course(S, 4.2, 20, 0.2, 0.1, st); p.frame(x0 - 8.7, 0, -13.15, Q); for (const u of [-6.2, -2.4, 1.6, 5.6]) for (const y of [0.9, 3.2]) win(S, 0.02, y, u, 1.2, 1.2, { cols: 2, rows: 1, trim: st, lit: u === 1.6 });
+  // The way in is at the corner: walls of glass between piers of rough limestone under a flat canopy.
+  { const g = 0x4a5f66, L = 0xb9ac94, X = x1 - 0.4, Z = -13.75; S.box(X - 1.6, 3.55, Z + 2.0, 6.4, 0.4, 7.4, 0x4d4a46, 0); p.block([[X - 4.8, Z - 1.7], [X + 1.6, Z - 1.7], [X + 1.6, Z + 5.7], [X - 4.8, Z + 5.7]], 3.35, 3.75); for (const [x, z, w, d] of [[X + 0.9, Z - 1.1, 0.9, 0.9], [X + 0.9, Z + 4.6, 0.8, 1.6], [X - 4.0, Z - 0.9, 1.6, 0.8]]) { S.box(x, 1.6, z, w, 3.6, d, L, M.STONE, 'tb'); p.block([[x - w / 2, z - d / 2], [x + w / 2, z - d / 2], [x + w / 2, z + d / 2], [x - w / 2, z + d / 2]], -0.3, 3.4); }
+    p.frame(X, 0, Z + 2.6, 0); for (let i = 0; i < 4; i++) S.quad([0.04, 0.1, 2.3 - i * 1.15], [0.04, 0.1, 1.22 - i * 1.15], [0.04, 3.3, 1.22 - i * 1.15], [0.04, 3.3, 2.3 - i * 1.15], i === 1 ? 0x33434a : g, M.WINDOW); p.frame(X - 2.0, 0, Z, Q); for (let i = 0; i < 3; i++) S.quad([0.04, 0.1, 1.7 - i * 1.15], [0.04, 0.1, 0.62 - i * 1.15], [0.04, 3.3, 0.62 - i * 1.15], [0.04, 3.3, 1.7 - i * 1.15], g, M.WINDOW); p.frame(); }
+  p.frame(0, 0, -13.7, Q); for (let i = 1; i < 6; i++) win(S, 0.02, 1.2, 11.4 - i * 3.3 - 3.0, 1.2, 1.5, { cols: 2, rows: 1, trim: st, lit: i % 3 === 1 }); course(S, 4.2, 20, 0.2, 0.1, st); p.frame(x0 - 8.7, 0, -13.15, Q); for (const u of [-6.2, -2.4, 1.6, 5.6]) for (const y of [0.9, 3.2]) win(S, 0.02, y, u, 1.2, 1.2, { cols: 2, rows: 1, trim: st, lit: u === 1.6 });
   p.frame(0.3, 0, h, -Q); for (const u of [-8.2, -4.9, -1.6, 1.7, 5, 8.3]) light(S, 0.02, 2.3, u, 1.1, 2.7, { pointed: true, trim: st, tone: 1 }); p.frame();
 }
 
