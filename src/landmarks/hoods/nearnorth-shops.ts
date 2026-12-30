@@ -25,7 +25,6 @@ const HALSTED: Row[] = [
 ];
 const DIVISION: Row[] = [
   { at: [1273.76, 1803.41, 1210.36, 1804.84], shops: [{ n: 'ALDI', w: 22, c: 0x2e4560, k: goods, sz: 0.62 }, { w: 10, c: COAL, k: goods, d: 'n' }, { w: 11, c: COAL, k: shut }, { w: 10, c: STONE, k: art }, { w: 10, c: STONE, k: rent }] },
-  { at: [1206.09, 1805.52, 1176.23, 1805.59], top: 4.4, shops: [{ w: 8, c: STONE, k: green, d: 'n' }, { n: 'BANFIELD PET HOSPITAL', w: 14, c: 0x35506a, k: goods }, { w: 8, c: STONE, k: shut, d: 'n' }] },
   { at: [1153.68, 1784.56, 1213.02, 1783.94], shops: [{ w: 11, c: STONE, k: art }, { w: 11, c: STONE, k: shut }, { n: 'SHRED415', w: 13, c: INK, k: shut }, { w: 11, c: STONE, k: shut }, { n: "PAPA JOHN'S", w: 12, c: 0x2e4a3c, k: cafe }] },
 ];
 const ORLEANS: Row[] = [

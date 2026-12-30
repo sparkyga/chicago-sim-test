@@ -47,12 +47,12 @@ function wells1219(k: Kit) {
 
 /** The entrance of the supermarket at 424 W Division, towards the parking lot, where its outline steps forward: a higher piece of wall with the name, glass doors under a long flat roof, windows on both sides. How it really looks is a guess, the name is from the licence. */
 function market(k: Kit) {
-  k.cast = 90; const H = new High(k), e = H.edge([850.7, 1687.5], [877, 1686.9]), T = 0xcbb999, D = 0x3a3d40, g = k.ground(864, 1690), m = e.l / 2;
-  H.bar(e, m - 8, m + 8, g - 0.2, g + 9.4, 0.4, T, M.STONE, 0, 'b'); H.bar(e, m - 8.2, m + 8.2, g + 9.4, g + 9.8, 0.6, 0x7d6a55, M.STONE, -0.3); H.bar(e, m - 9.5, m + 9.5, g + 3.5, g + 3.95, 3.2, D, M.STEEL, 0.4); for (const s of [m - 9.1, m, m + 9.1]) { H.bar(e, s - 0.14, s + 0.14, g - 0.1, g + 3.5, 3.05, D, M.STEEL, 2.77, 'tb'); }
+  k.cast = 90; const H = new High(k), e = H.edge([850.7, 1687.5], [877, 1686.9]), T = 0x96604c, D = 0x3a3d40, g = k.ground(864, 1690), m = e.l / 2;
+  H.bar(e, m - 8, m + 8, g - 0.2, g + 9.4, 0.4, T, M.BRICK, 0, 'b'); H.bar(e, m - 8.2, m + 8.2, g + 9.4, g + 9.8, 1.5, 0xe0d9c6, M.STONE, -0.3); H.bar(e, m - 9.5, m + 9.5, g + 3.5, g + 3.95, 3.2, D, M.STEEL, 0.4); for (const s of [m - 9.1, m, m + 9.1]) { H.bar(e, s - 0.14, s + 0.14, g - 0.1, g + 3.5, 3.05, D, M.STEEL, 2.77, 'tb'); }
   for (const c of [m - 4.2, m + 4.2]) { H.panel(e, c - 2.6, c + 2.6, g + 0.05, g + 3.3, 0.44, D); for (const [a, b] of [[-2.45, -1.3], [-1.2, -0.04], [0.04, 1.2], [1.3, 2.45]]) H.panel(e, c + a, c + b, g + 0.1, g + 3.1, 0.48, 0x3d4a50, M.WINDOW); } H.panel(e, m - 1.2, m + 1.2, g + 0.8, g + 2.9, 0.44, 0x8a7a66);
   for (const [a, b] of [[0.5, m - 8.4], [m + 8.4, e.l - 0.5]]) { H.panel(e, a, b, g + 0.7, g + 3.2, 0.06, D); H.panel(e, a + 0.12, b - 0.12, g + 0.82, g + 3.08, 0.1, 0x3d4a50, M.WINDOW); }
   for (const s of [m - 9.1, m, m + 9.1]) k.at(e.a[0] + e.u[0] * s + e.n[0] * 2.9, e.a[1] + e.u[1] * s + e.n[1] * 2.9, 0).block([[-0.15, -0.15], [0.15, -0.15], [0.15, 0.15], [-0.15, 0.15]], 0, 3.4); // places last: they share one frame with what is drawn
-  k.wall(850.7, 1687.5, 877, 1686.9).board(9, 1.5, (c, w, h) => { c.clearRect(0, 0, w, h); write(c, 'JEWEL-OSCO', w / 2, h / 2, w * 0.96, h * 0.92, '#a32c2c'); }, 0.44, 6.6, 0, { cut: true, key: 'ot-market' });
+  k.wall(850.7, 1687.5, 877, 1686.9).board(9, 1.5, (c, w, h) => { c.clearRect(0, 0, w, h); write(c, 'JEWEL-OSCO', w / 2, h / 2, w * 0.96, h * 0.92, '#f2ece0'); }, 0.44, 6.6, 0, { cut: true, key: 'ot-market' });
 }
 
 /** The store of boxes at 1516 N Orleans: its name on the wall, plain letters. */
