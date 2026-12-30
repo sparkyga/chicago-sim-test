@@ -555,7 +555,6 @@ export const wickerpark: Page[] = [
   { at: [-2500.9, 1022.3], what: '2100 W North: a shop on the ground floor; after a street picture of 2023', sells: 'gym', shop: true, roof: 0xdcdad3, wall: 0x78423b, trim: 'limestone', win: 'pair', head: 'none' },
   { at: [-2566.4, 1081.1], what: '2125 W North: a shop on the ground floor', sells: 'gym', shop: true, roof: 0xdcdad3 },
   { at: [-2738.4, 1038.6], what: '2212 W North: a shop on the ground floor; after a street picture of 2023', sells: 'gallery', shop: true, roof: 0xc3c0b8, wall: 0x776656, trim: 'cream', bay: 'square', head: 'round', floors: 3, marks: ['belt'] },
-  { at: [-2899.2, 1084.5], what: '2301 W North: a shop on the ground floor', sells: 'gallery', shop: true, roof: 0xc3c0b8 },
   { at: [-2921.4, 1084.9], what: '2311 W North: a shop on the ground floor', sells: 'restaurant', shop: true, roof: 0xdcdad3 },
   { at: [-2972.9, 1110.8], what: '2325 W North: a shop on the ground floor', sells: 'hair', shop: true, roof: 0xdcdad3 },
   { at: [-3008.9, 1056.0], what: '2336 W North: a shop on the ground floor; after a street picture of 2023', roof: 0xdcdad3, wall: 0x9a958a, marks: ['rough'], floors: 2, bay: 'none', head: 'none', top: 'coping', shop: true, sells: 'pet' },
