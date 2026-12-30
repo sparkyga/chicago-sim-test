@@ -247,18 +247,28 @@ function read(a: Pack['a'], cx: number, cz: number, book: Page[]) {
       if (p.made) bflag[b] |= 16;
       if (p.arch) bseed[b] = (bseed[b] & 0xff00) | (p.arch === 'pointed' ? 7 : 2); // the shader draws lots with it, see `gothic`
       if (p.high) for (let q = bp0[b], top = Math.round((bgmed?.[b] ?? pz0[q]) + p.high * 100); q < bp0[b + 1]; q++, top -= 5) if (pz1[q] > top || proof[q] >= 0 && p.flat) { pz1[q] = Math.min(pz1[q], top); pz0[q] = Math.min(pz0[q], pz1[q]); proof[q] = -1; }
-      if (p.gable) pitch(a, b, p.gable, k);
+      if (p.gable ?? p.hip) pitch(a, b, (p.gable ?? p.hip)!, k, !p.gable);
+      if (p.wing) aside(a, b, (p.door ?? 0) > 0.5);
       break;
     }
   }
 }
 /** A house whose gable a photo shows where the survey saw a flat roof, because of dormers: one ridge over all of it. */
-function pitch(a: Pack['a'], b: number, [eave, ridge, way]: [number, number, number], k: number) {
+function pitch(a: Pack['a'], b: number, [eave, ridge, way]: [number, number, number], k: number, hip = false) {
   const { bp0, pr0, rv0, vxy, bgmed, pz0, pz1, proof } = a, q = bp0[b], g = (bgmed?.[b] ?? pz0[q]) * 0.01, t = way * Math.PI / 180, ca = Math.cos(t), sa = Math.sin(t); let d0 = Infinity, d1 = -Infinity, t0 = Infinity, t1 = -Infinity;
   for (let i = rv0[pr0[q]]; i < rv0[pr0[q] + 1]; i++) { const e = vxy[i * 2] * k, n = -vxy[i * 2 + 1] * k, d = n * ca - e * sa, l = e * ca + n * sa; d0 = Math.min(d0, d); d1 = Math.max(d1, d); t0 = Math.min(t0, l); t1 = Math.max(t1, l); }
-  const w = (d1 - d0) / 2, o = a.roof?.length ?? 0, r = new Float32Array(o + 8); if (a.roof) r.set(a.roof); r.set([0, 0, t, (d0 + d1) / 2, (ridge - eave) / w, g + ridge, (t0 + t1) / 2, -1], o); a.roof = r;
+  const w = (d1 - d0) / 2, o = a.roof?.length ?? 0, r = new Float32Array(o + 8); if (a.roof) r.set(a.roof); r.set([0, 0, t, (d0 + d1) / 2, (ridge - eave) / w, g + ridge, (t0 + t1) / 2, hip ? Math.max(0, (t1 - t0) / 2 - w) : -1], o); a.roof = r;
   for (let i = q + 1; i < bp0[b + 1]; i++) { pz1[i] = pz0[i] = Math.round((g + Math.min(eave, 3) - 0.05 * (i - q)) * 100); proof[i] = -1; } // what stood on it as a block is under the roof now
   proof[q] = o / 8; pz1[q] = Math.round((g + ridge) * 100);
+}
+/** The front door goes into the part of the front that steps back, to the right of the main wall or to the left. */
+function aside(a: Pack['a'], b: number, right: boolean) {
+  const { bp0, pr0, rv0, vxy, vf } = a; if (!vf || a.bch) return; // far tiles do not know which wall is the front, and draw no doors
+  const s = rv0[pr0[bp0[b]]], e = rv0[pr0[bp0[b]] + 1], wall = (i: number) => { const j = i + 1 < e ? i + 1 : s, x = vxy[i * 2], z = vxy[i * 2 + 1], dx = vxy[j * 2] - x, dz = vxy[j * 2 + 1] - z, L = Math.hypot(dx, dz) || 1; return { x, z, ux: dx / L, uz: dz / L, L: L * 0.01 }; };
+  let m = -1, most = 0; for (let i = s; i < e; i++) if ((vf[i] & 7) === 6) { const l = wall(i).L; if (l > most) { most = l; m = i; } }
+  if (m < 0) return; const M = wall(m); let to = -1, far = 0;
+  for (let i = s; i < e; i++) { if (i === m || (vf[i] & 3) !== 2) continue; const w = wall(i), at = ((w.x - M.x) * M.ux + (w.z - M.z) * M.uz) * 0.01 + w.L / 2; if (w.L < 1.25 || w.ux * M.ux + w.uz * M.uz < 0.9 || (right ? at < M.L : at > 0)) continue; if (w.L > far) { far = w.L; to = i; } }
+  if (to >= 0) { vf[m] &= ~4; vf[to] |= 4; }
 }
 export const pageOf = (a: Pack['a'], b: number) => ((a as Record<string, unknown>).page as (Page | undefined)[] | undefined)?.[b];
 const rgb = (h: number) => [(h >> 16) & 255, (h >> 8) & 255, h & 255];

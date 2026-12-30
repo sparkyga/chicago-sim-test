@@ -17,7 +17,7 @@ windows: look at the second floor (first floor if there is no second). Kind of t
 heads: what is over the windows: `stone` (straight lintel) `arch` (flat arch) `round` `hood` (ornate cap) `brick` (only a row of bricks) `wood` (boards) `none`.
 edge: top of the front: `plain`, `cornice` (metal or wood, stands out, often with brackets), `stone` (band or cap of stone), `step` (parapet with steps), `piers` (parapet with raised ends or posts), `curve`, `gable` (small gable in the parapet), `eave` (a pitched roof ends there).
 ground: `home`, `garage`, or `shop` and what it sells in one word (`shop -` if you cannot tell). Never write the name of a shop.
-note: up to 12 words on what one would recognize this house by, only what the fields cannot say: a turret, a porch of green wood, glass blocks, a balcony, shingles in the gable, a stone ground floor under brick, a fence of iron, ivy, stairs that turn. Nothing about people, cars or signs. `-` if nothing.
+note: up to 12 words on what one would recognize this house by, only what the fields cannot say. If the front door has a strong colour, begin with it (`red door`, `blue door`). Then: a turret, a porch of green wood, glass blocks, a balcony, shingles in the gable, a stone ground floor under brick, a fence of iron, ivy, stairs that turn. Nothing about people, cars or signs. `-` if nothing.
 Write `-` in any field that you cannot see. A guess is worse than `-`.
 
 Two examples:

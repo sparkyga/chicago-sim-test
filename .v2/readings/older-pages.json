@@ -1,13 +1,67 @@
 {
 "-1229.7,-3036.5": {
-"high": 12.8
+"kind": "brick",
+"trim": "limestone",
+"frame": "black",
+"head": "stone",
+"top": "metal",
+"edge": "band",
+"marks": [
+"belt"
+],
+"bay": "slant",
+"floors": 4,
+"base": 0.3,
+"high": 12.8,
+"wall": 12034170,
+"win": "pair",
+"metal": "green"
 },
-"-1293.1,-3026.4": {},
+"-1293.1,-3026.4": {
+"kind": "brick",
+"trim": "limestone",
+"frame": "black",
+"win": "triple",
+"head": "stone",
+"top": "curve",
+"edge": "none",
+"bay": "slant",
+"porch": "none",
+"wall": 8739405,
+"floors": 3,
+"base": 1.2,
+"door": 0.2,
+"set": 0,
+"marks": [
+"garden"
+],
+"shop": false
+},
 "-1316.6,-3030.0": {},
 "-1402.2,-3024.1": {
 "flat": true
 },
-"-1223.4,-2986.4": {},
+"-1223.4,-2986.4": {
+"kind": "brick",
+"trim": "limestone",
+"frame": "cream",
+"win": "triple",
+"head": "brick",
+"top": "stone",
+"edge": "band",
+"bay": "none",
+"porch": "none",
+"wall": 9002320,
+"floors": 2,
+"base": 0.75,
+"door": 0.5,
+"set": 0,
+"marks": [
+"garden"
+],
+"shop": false,
+"high": 8.401
+},
 "-1310.3,-2968.0": {
 "kind": "modern"
 },
@@ -27,15 +81,75 @@
 },
 "-2378.6,-2453.0": {},
 "-2379.1,-2489.4": {
+"kind": "brick",
+"trim": "limestone",
+"frame": "black",
+"win": "tall",
+"head": "stone",
+"top": "gable",
+"edge": "none",
+"bay": "slant",
+"porch": "none",
+"wall": 9002062,
+"floors": 3,
+"base": 1.2,
+"door": 0.8,
+"set": 0,
+"marks": [
+"quoins",
+"garden",
+"rough"
+],
+"shop": false,
+"foot": "stone",
+"attic": 2,
 "high": 12.8
 },
 "-2381.7,-2496.8": {
+"kind": "brick",
+"trim": "limestone",
+"frame": "black",
+"win": "triple",
+"head": "stone",
+"top": "gable",
+"edge": "none",
+"bay": "none",
+"porch": "none",
+"wall": 8476232,
+"floors": 3,
+"base": 1.2,
+"door": 0.2,
+"set": 0,
+"marks": [
+"garden"
+],
+"shop": false,
+"over": "one",
+"attic": 1,
 "high": 13
 },
 "-2383.4,-2504.5": {
 "flat": true
 },
 "-2383.6,-2520.5": {
+"kind": "brick",
+"trim": "limestone",
+"frame": "black",
+"win": "pair",
+"head": "stone",
+"top": "stone",
+"edge": "band",
+"bay": "none",
+"porch": "none",
+"wall": 5720128,
+"floors": 3,
+"base": 0.44999999999999996,
+"door": 0.5,
+"set": 0,
+"marks": [
+"belt"
+],
+"shop": false,
 "high": 11.6
 },
 "-2388.5,-2721.5": {},
@@ -62,7 +176,28 @@
 "porch": "posts",
 "roof": 14473939
 },
-"-1010.9,-2580.7": {},
+"-1010.9,-2580.7": {
+"kind": "brick",
+"trim": "limestone",
+"frame": "black",
+"win": "tall",
+"head": "stone",
+"top": "stone",
+"edge": "band",
+"bay": "none",
+"porch": "none",
+"wall": 8281419,
+"floors": 3,
+"base": 1.2,
+"door": 0.2,
+"set": 0,
+"marks": [
+"belt",
+"garden"
+],
+"shop": false,
+"over": "even"
+},
 "-1019.0,-2584.0": {},
 "-1094.6,-2577.2": {},
 "-1087.2,-2577.4": {},
@@ -116,7 +251,24 @@
 "wall": 8079931,
 "roof": 14473939
 },
-"359.2,-2654.5": {},
+"359.2,-2654.5": {
+"kind": "brick",
+"floors": 3,
+"base": 0.8,
+"trim": "limestone",
+"frame": "black",
+"head": "brick",
+"top": "stone",
+"edge": "band",
+"marks": [
+"belt",
+"garden"
+],
+"bay": "none",
+"wall": 11569742,
+"win": "triple",
+"set": 1
+},
 "303.1,-2653.5": {
 "kind": "brick",
 "floors": 3,
@@ -136,7 +288,24 @@
 "porch": "none",
 "roof": 14473939
 },
-"278.2,-2655.0": {},
+"278.2,-2655.0": {
+"kind": "brick",
+"floors": 3,
+"base": 0.8,
+"trim": "limestone",
+"frame": "black",
+"head": "brick",
+"top": "step",
+"edge": "band",
+"marks": [
+"belt",
+"garden"
+],
+"bay": "none",
+"wall": 11769431,
+"win": "triple",
+"set": 1
+},
 "-995.7,-2627.9": {},
 "-1006.5,-2625.5": {
 "roof": 9194037
@@ -147,11 +316,56 @@
 "-2233.9,-2603.6": {},
 "-2278.0,-2604.6": {},
 "509.8,-2563.1": {
-"high": 13.6
+"kind": "modern",
+"trim": "dark",
+"frame": "black",
+"head": "none",
+"top": "coping",
+"edge": "none",
+"marks": [],
+"bay": "none",
+"floors": 4,
+"base": 0.6,
+"high": 13.6,
+"wall": 11773324,
+"win": "wide",
+"type": "loggias"
 },
-"316.0,-2600.8": {},
+"316.0,-2600.8": {
+"kind": "brick",
+"floors": 3,
+"base": 0.8,
+"trim": "limestone",
+"frame": "black",
+"head": "brick",
+"top": "step",
+"edge": "band",
+"marks": [
+"belt",
+"garden"
+],
+"bay": "none",
+"wall": 11310437,
+"win": "triple"
+},
 "-780.1,-3048.6": {
-"round": true
+"kind": "brick",
+"floors": 3,
+"base": 0.9,
+"trim": "limestone",
+"frame": "white",
+"head": "stone",
+"top": "metal",
+"metal": "black",
+"edge": "corbel",
+"marks": [
+"belt",
+"garden"
+],
+"bay": "slant",
+"round": true,
+"wall": 10849375,
+"win": "pair"
 },
 "-785.9,-3112.2": {
 "kind": "brick",
@@ -168,28 +382,117 @@
 "roof": 14473939
 },
 "-747.8,-3422.3": {
+"kind": "store",
+"floors": 2,
+"base": 0.15,
+"trim": "limestone",
+"frame": "black",
+"head": "brick",
+"top": "step",
+"edge": "band",
+"marks": [
+"belt",
+"garden"
+],
+"bay": "none",
 "round": true,
-"sells": "gym"
+"wall": 10188112,
+"win": "triple",
+"shop": true,
+"sells": "gym",
+"set": 1
 },
 "-1537.2,-3138.7": {
+"kind": "greystone",
+"trim": "cream",
+"frame": "black",
+"win": "french",
+"head": "none",
+"top": "curve",
+"edge": "none",
+"bay": "none",
+"porch": "hood",
+"wall": 13221541,
+"base": 0.44999999999999996,
+"door": 0.5,
+"marks": [
+"garden"
+],
+"shop": false,
 "high": 13.4
 },
 "-3130.5,-2290.7": {
-"round": true
+"kind": "industrial",
+"trim": "limestone",
+"frame": "black",
+"win": "steel",
+"head": "stone",
+"top": "coping",
+"edge": "none",
+"marks": [],
+"bay": "none",
+"round": true,
+"floors": 1,
+"base": 0,
+"wall": 9206374
 },
 "-3127.9,-2328.4": {
 "flat": true
 },
 "-3134.6,-2343.0": {
-"high": 12.8,
-"sells": "phone"
+"kind": "brick",
+"trim": "limestone",
+"frame": "black",
+"head": "stone",
+"top": "coping",
+"edge": "band",
+"marks": [
+"belt",
+"quoins"
+],
+"bay": "none",
+"floors": 4,
+"wall": 10316364,
+"win": "pair",
+"base": 0.15,
+"shop": true,
+"sells": "phone",
+"high": 12.8
 },
 "-3130.5,-2350.6": {
-"high": 12.8,
-"sells": "realty"
+"kind": "brick",
+"trim": "limestone",
+"frame": "black",
+"head": "stone",
+"top": "coping",
+"edge": "band",
+"marks": [
+"belt",
+"garden"
+],
+"bay": "none",
+"floors": 4,
+"wall": 8148037,
+"win": "french",
+"base": 0.15,
+"shop": true,
+"sells": "realty",
+"high": 12.8
 },
 "-3133.7,-2637.9": {
+"kind": "bigbox",
+"floors": 1,
+"trim": "cream",
+"frame": "black",
+"head": "none",
+"top": "coping",
+"edge": "none",
+"marks": [],
+"bay": "none",
+"shop": true,
 "round": true,
+"base": 0.15,
+"wall": 11045478,
 "sells": "furniture"
 },
 "-3137.1,-2798.2": {
@@ -197,6 +500,17 @@
 "flat": true
 },
 "-3130.1,-2886.5": {
+"kind": "modern",
+"head": "none",
+"top": "metal",
+"edge": "frieze",
+"metal": "black",
+"bay": "none",
+"wall": 14540247,
+"marks": [
+"belt"
+],
+"shop": true,
 "sells": "grocer"
 },
 "221.1,-2257.6": {
@@ -216,7 +530,22 @@
 ]
 },
 "110.5,-2254.7": {
+"kind": "brick",
+"trim": "limestone",
+"frame": "black",
+"head": "stone",
+"top": "coping",
+"edge": "band",
+"marks": [
+"belt"
+],
+"bay": "none",
+"floors": 5,
+"base": 0.2,
 "high": 14.9,
+"wall": 10846044,
+"win": "french",
+"shop": true,
 "sells": "realty"
 },
 "-2513.5,-2194.4": {
@@ -237,7 +566,20 @@
 "-2688.8,-2186.1": {},
 "-2702.5,-2189.5": {},
 "-3011.5,-2187.2": {
-"high": 11.8
+"kind": "modern",
+"trim": "grey",
+"frame": "black",
+"head": "none",
+"top": "coping",
+"edge": "none",
+"marks": [],
+"bay": "none",
+"floors": 4,
+"base": 0.6,
+"high": 11.8,
+"wall": 6248016,
+"win": "french",
+"type": "balconies"
 },
 "291.9,-2194.5": {
 "kind": "brick",
@@ -300,7 +642,24 @@
 "round": true
 },
 "-1226.8,-2578.0": {
-"kind": "modern"
+"kind": "brick",
+"trim": "limestone",
+"frame": "black",
+"win": "triple",
+"head": "none",
+"top": "coping",
+"edge": "none",
+"bay": "none",
+"porch": "stack",
+"wall": 8150090,
+"floors": 3,
+"base": 0.8999999999999999,
+"door": 0.2,
+"set": 0,
+"marks": [
+"belt"
+],
+"shop": false
 },
 "240.3,-2497.6": {
 "round": true
@@ -1055,5 +1414,1321 @@
 "bay": "none",
 "door": 0.7,
 "porch": "posts"
+},
+"-1391.9,-3029.5": {
+"kind": "greystone",
+"trim": "cream",
+"frame": "black",
+"win": "tall",
+"head": "stone",
+"top": "metal",
+"edge": "frieze",
+"metal": "black",
+"bay": "slant",
+"porch": "none",
+"wall": 14209472,
+"floors": 3,
+"base": 0.75,
+"door": 0.8,
+"marks": [
+"garden"
+],
+"shop": false,
+"wing": true
+},
+"-1410.0,-3027.6": {
+"kind": "brick",
+"trim": "limestone",
+"frame": "grey",
+"win": "pair",
+"head": "stone",
+"bay": "slant",
+"wall": 8673096,
+"base": 0.44999999999999996,
+"door": 0.2,
+"set": 0,
+"marks": [
+"garden",
+"rough"
+],
+"flat": true,
+"shop": false,
+"high": 7.701
+},
+"-1421.5,-3030.7": {
+"kind": "brick",
+"trim": "limestone",
+"frame": "black",
+"win": "triple",
+"head": "stone",
+"top": "curve",
+"edge": "none",
+"bay": "none",
+"wall": 8279369,
+"base": 0.3,
+"set": 0,
+"marks": [],
+"shop": false
+},
+"-2939.6,-3003.5": {
+"kind": "brick",
+"trim": "limestone",
+"frame": "white",
+"win": "tall",
+"head": "stone",
+"top": "metal",
+"edge": "frieze",
+"metal": "black",
+"bay": "slant",
+"porch": "piers",
+"wall": 9068112,
+"floors": 2,
+"base": 1.3499999999999999,
+"door": 0.8,
+"set": 0,
+"marks": [
+"garden"
+],
+"shop": false
+},
+"-2949.0,-3003.2": {
+"kind": "brick",
+"trim": "limestone",
+"frame": "white",
+"win": "tall",
+"head": "stone",
+"top": "metal",
+"edge": "frieze",
+"metal": "black",
+"bay": "slant",
+"porch": "posts",
+"wall": 8542025,
+"floors": 2,
+"base": 1.05,
+"door": 0.8,
+"set": 0,
+"marks": [
+"garden"
+],
+"shop": false
+},
+"-3003.7,-3003.8": {
+"kind": "brick",
+"trim": "limestone",
+"frame": "white",
+"win": "tall",
+"head": "stone",
+"bay": "slant",
+"porch": "posts",
+"wall": 8936527,
+"floors": 2,
+"base": 1.2,
+"door": 0.2,
+"set": 0,
+"marks": [
+"garden"
+],
+"shop": false
+},
+"-3030.9,-2997.6": {
+"kind": "brick",
+"trim": "limestone",
+"frame": "white",
+"win": "triple",
+"head": "brick",
+"bay": "none",
+"wall": 7424833,
+"floors": 2,
+"base": 0.3,
+"set": 0,
+"marks": [],
+"shop": false
+},
+"-1321.6,-2972.6": {
+"kind": "brick",
+"trim": "limestone",
+"frame": "white",
+"win": "french",
+"head": "stone",
+"top": "gable",
+"edge": "none",
+"bay": "none",
+"porch": "stack",
+"wall": 7359298,
+"base": 0.3,
+"set": 0,
+"marks": [],
+"shop": false
+},
+"-1332.4,-2971.0": {
+"kind": "brick",
+"trim": "limestone",
+"frame": "white",
+"win": "french",
+"head": "stone",
+"top": "gable",
+"edge": "none",
+"bay": "none",
+"porch": "stack",
+"wall": 6701883,
+"base": 0.3,
+"door": 0.5,
+"set": 0,
+"marks": [],
+"shop": false
+},
+"-2503.6,-2958.4": {
+"kind": "frame",
+"trim": "cream",
+"frame": "cream",
+"win": "tall",
+"head": "wood",
+"top": "gable",
+"edge": "none",
+"bay": "none",
+"porch": "stack",
+"wall": 10988953,
+"floors": 2,
+"base": 0.44999999999999996,
+"door": 0.2,
+"marks": [],
+"shop": false,
+"over": "even",
+"attic": 0
+},
+"-3002.5,-2948.9": {
+"kind": "brick",
+"trim": "grey",
+"frame": "black",
+"win": "triple",
+"head": "none",
+"bay": "slant",
+"wall": 12231028,
+"base": 0.3,
+"set": 0,
+"marks": [],
+"shop": false
+},
+"-3011.8,-2948.2": {
+"kind": "brick",
+"trim": "limestone",
+"frame": "white",
+"win": "triple",
+"head": "stone",
+"top": "metal",
+"edge": "frieze",
+"metal": "black",
+"bay": "none",
+"wall": 8279626,
+"floors": 2,
+"base": 0.3,
+"set": 0,
+"marks": [],
+"shop": false
+},
+"-3048.2,-2946.7": {
+"kind": "brick",
+"trim": "limestone",
+"frame": "white",
+"win": "triple",
+"head": "stone",
+"top": "gable",
+"edge": "none",
+"bay": "none",
+"wall": 9133906,
+"floors": 2,
+"base": 0.3,
+"set": 0,
+"marks": [],
+"shop": false
+},
+"-2374.7,-2361.7": {
+"kind": "store",
+"trim": "dark",
+"frame": "black",
+"win": "tall",
+"head": "hood",
+"top": "metal",
+"edge": "frieze",
+"metal": "black",
+"bay": "turret",
+"wall": 10842199,
+"floors": 2,
+"door": 0.8,
+"set": 0,
+"marks": [],
+"shop": true,
+"oriel": true
+},
+"-2378.4,-2397.5": {
+"kind": "brick",
+"trim": "limestone",
+"frame": "white",
+"win": "tall",
+"head": "stone",
+"bay": "slant",
+"porch": "posts",
+"wall": 9067340,
+"floors": 3,
+"base": 1.2,
+"door": 0.8,
+"set": 0,
+"marks": [
+"garden",
+"rough"
+],
+"shop": false
+},
+"-2376.3,-2406.2": {
+"kind": "frame",
+"trim": "white",
+"frame": "white",
+"win": "triple",
+"head": "wood",
+"top": "gable",
+"edge": "none",
+"bay": "square",
+"porch": "none",
+"wall": 10983294,
+"floors": 2,
+"base": 0.75,
+"door": 0.8,
+"marks": [],
+"shop": false,
+"doors": 2,
+"attic": 1,
+"gable": [
+7.6,
+11.1,
+1
+]
+},
+"-2378.7,-2459.5": {
+"kind": "brick",
+"trim": "limestone",
+"head": "stone",
+"top": "stone",
+"edge": "band",
+"bay": "none",
+"porch": "none",
+"wall": 5851457,
+"floors": 3,
+"base": 1.3499999999999999,
+"set": 0,
+"marks": [
+"garden"
+],
+"shop": false
+},
+"-2377.3,-2467.1": {
+"kind": "brick",
+"trim": "limestone",
+"frame": "black",
+"win": "triple",
+"head": "stone",
+"top": "stone",
+"edge": "band",
+"bay": "none",
+"porch": "none",
+"wall": 5982527,
+"floors": 3,
+"base": 1.3499999999999999,
+"door": 0.2,
+"set": 0,
+"marks": [
+"garden"
+],
+"shop": false,
+"over": "one"
+},
+"-2378.0,-2474.9": {
+"kind": "frame",
+"trim": "white",
+"frame": "white",
+"win": "small",
+"head": "wood",
+"top": "coping",
+"edge": "none",
+"bay": "none",
+"wall": 12567488,
+"floors": 3,
+"base": 0.15,
+"marks": [],
+"shop": false
+},
+"-2382.9,-2637.7": {
+"kind": "frame",
+"trim": "white",
+"frame": "white",
+"win": "tall",
+"head": "wood",
+"top": "gable",
+"edge": "none",
+"bay": "slant",
+"porch": "posts",
+"wall": 9345179,
+"floors": 2,
+"base": 1.2,
+"door": 0.8,
+"marks": [
+"garden"
+],
+"shop": false,
+"doors": 2,
+"attic": 1
+},
+"-2383.0,-2653.7": {
+"kind": "frame",
+"trim": "brown",
+"frame": "white",
+"win": "pair",
+"head": "wood",
+"top": "gable",
+"edge": "none",
+"bay": "slant",
+"porch": "posts",
+"wall": 14408920,
+"floors": 1,
+"base": 1.5,
+"door": 0.8,
+"marks": [
+"garden"
+],
+"shop": false,
+"attic": 1,
+"gable": [
+5.1,
+8.3,
+1
+]
+},
+"-2381.5,-2660.8": {
+"kind": "modern",
+"trim": "dark",
+"frame": "black",
+"win": "triple",
+"head": "none",
+"top": "gable",
+"edge": "none",
+"bay": "none",
+"porch": "none",
+"wall": 14080213,
+"floors": 2,
+"base": 1.05,
+"door": 0.8,
+"marks": [
+"garden"
+],
+"shop": false,
+"over": "one",
+"attic": 0,
+"gable": [
+7.4,
+9.5,
+1
+]
+},
+"-2382.8,-2677.6": {
+"kind": "brick",
+"trim": "limestone",
+"frame": "white",
+"win": "pair",
+"head": "stone",
+"top": "gable",
+"edge": "none",
+"bay": "none",
+"porch": "hood",
+"wall": 7228229,
+"base": 1.05,
+"door": 0.8,
+"set": 0,
+"marks": [
+"garden"
+],
+"shop": false
+},
+"-2382.9,-2684.1": {
+"kind": "brick",
+"trim": "limestone",
+"frame": "white",
+"win": "tall",
+"head": "stone",
+"top": "stone",
+"edge": "band",
+"bay": "slant",
+"porch": "posts",
+"wall": 7096642,
+"floors": 2,
+"base": 1.3499999999999999,
+"door": 0.2,
+"set": 0,
+"marks": [
+"garden"
+],
+"shop": false
+},
+"-2383.7,-2700.0": {
+"kind": "brick",
+"trim": "limestone",
+"frame": "white",
+"win": "triple",
+"head": "brick",
+"top": "step",
+"edge": "none",
+"bay": "none",
+"porch": "awning",
+"wall": 10776921,
+"floors": 2,
+"base": 0.75,
+"door": 0.2,
+"set": 0,
+"marks": [
+"garden"
+],
+"shop": false,
+"over": "one",
+"wing": true
+},
+"-2384.4,-2707.0": {
+"kind": "frame",
+"trim": "dark",
+"frame": "black",
+"win": "small",
+"head": "none",
+"top": "gable",
+"edge": "none",
+"bay": "none",
+"porch": "hood",
+"wall": 13882835,
+"base": 1.2,
+"door": 0.8,
+"marks": [
+"garden"
+],
+"shop": false
+},
+"-2382.1,-2714.7": {
+"kind": "frame",
+"trim": "white",
+"frame": "white",
+"win": "pair",
+"head": "wood",
+"top": "gable",
+"edge": "none",
+"bay": "square",
+"porch": "posts",
+"wall": 10392446,
+"base": 1.3499999999999999,
+"door": 0.8,
+"marks": [
+"garden"
+],
+"shop": false,
+"doors": 2
+},
+"-2383.5,-2738.7": {
+"kind": "brick",
+"trim": "white",
+"frame": "white",
+"win": "small",
+"head": "wood",
+"top": "gable",
+"edge": "none",
+"bay": "none",
+"porch": "wide",
+"wall": 9133648,
+"floors": 1,
+"base": 1.05,
+"door": 0.8,
+"set": 0,
+"marks": [
+"garden"
+],
+"shop": false,
+"attic": 1
+},
+"-2384.3,-2745.1": {
+"kind": "frame",
+"trim": "white",
+"frame": "white",
+"win": "tall",
+"head": "wood",
+"top": "gable",
+"edge": "none",
+"bay": "slant",
+"porch": "posts",
+"wall": 13027523,
+"floors": 2,
+"base": 1.3499999999999999,
+"door": 0.8,
+"marks": [
+"garden"
+],
+"shop": false,
+"attic": 1
+},
+"-2383.3,-2760.3": {
+"kind": "store",
+"trim": "dark",
+"frame": "black",
+"win": "tall",
+"head": "none",
+"top": "coping",
+"edge": "none",
+"bay": "none",
+"wall": 8476491,
+"door": 0.5,
+"set": 0,
+"marks": [
+"belt"
+],
+"shop": true,
+"over": "even"
+},
+"-2383.1,-2768.2": {
+"kind": "brick",
+"trim": "dark",
+"frame": "black",
+"win": "triple",
+"head": "brick",
+"top": "coping",
+"edge": "none",
+"bay": "none",
+"porch": "none",
+"wall": 6702656,
+"floors": 3,
+"base": 0.15,
+"door": 0.2,
+"set": 0,
+"marks": [
+"belt"
+],
+"shop": false,
+"over": "one"
+},
+"-2383.1,-2796.8": {
+"kind": "frame",
+"trim": "cream",
+"frame": "black",
+"win": "pair",
+"head": "wood",
+"top": "gable",
+"edge": "none",
+"bay": "slant",
+"porch": "none",
+"wall": 9739165,
+"floors": 2,
+"base": 0.15,
+"door": 0.8,
+"marks": [],
+"shop": false,
+"oriel": true,
+"attic": 0
+},
+"-2386.9,-2802.4": {
+"kind": "brick",
+"trim": "brown",
+"frame": "brown",
+"win": "tall",
+"head": "stone",
+"top": "piers",
+"edge": "none",
+"bay": "slant",
+"porch": "awning",
+"wall": 6833469,
+"floors": 2,
+"base": 0.75,
+"door": 0.8,
+"set": 1,
+"marks": [],
+"shop": false
+},
+"-2385.1,-2818.8": {
+"kind": "frame",
+"trim": "white",
+"frame": "white",
+"win": "tall",
+"head": "wood",
+"top": "coping",
+"edge": "none",
+"bay": "slant",
+"porch": "posts",
+"wall": 7045265,
+"floors": 3,
+"base": 1.2,
+"door": 0.8,
+"marks": [
+"garden"
+],
+"shop": false
+},
+"-2387.6,-2826.4": {
+"kind": "brick",
+"trim": "brown",
+"frame": "brown",
+"win": "tall",
+"head": "stone",
+"top": "step",
+"edge": "none",
+"bay": "slant",
+"porch": "awning",
+"wall": 7293763,
+"floors": 2,
+"base": 1.2,
+"door": 0.8,
+"set": 0,
+"marks": [
+"garden"
+],
+"shop": false
+},
+"-2386.8,-2834.0": {
+"kind": "frame",
+"trim": "white",
+"frame": "grey",
+"win": "triple",
+"head": "wood",
+"top": "gable",
+"edge": "none",
+"bay": "square",
+"porch": "none",
+"wall": 15066065,
+"floors": 2,
+"base": 1.05,
+"door": 0.8,
+"marks": [
+"belt",
+"garden"
+],
+"shop": false,
+"doors": 2,
+"attic": 1
+},
+"-2387.2,-2841.4": {
+"kind": "frame",
+"trim": "white",
+"frame": "white",
+"win": "pair",
+"head": "wood",
+"top": "gable",
+"edge": "none",
+"bay": "slant",
+"porch": "posts",
+"wall": 13223090,
+"floors": 1,
+"base": 0.75,
+"door": 0.8,
+"marks": [],
+"shop": false,
+"attic": 2
+},
+"-2387.2,-2849.1": {
+"kind": "frame",
+"trim": "white",
+"frame": "white",
+"win": "triple",
+"head": "wood",
+"top": "gable",
+"edge": "none",
+"bay": "square",
+"porch": "posts",
+"wall": 14671306,
+"floors": 2,
+"base": 1.2,
+"door": 0.8,
+"marks": [
+"garden"
+],
+"shop": false,
+"attic": 1,
+"gable": [
+7.6,
+11,
+1
+]
+},
+"-2386.4,-2856.9": {
+"kind": "frame",
+"trim": "white",
+"frame": "white",
+"win": "triple",
+"head": "wood",
+"top": "gable",
+"edge": "none",
+"bay": "none",
+"porch": "posts",
+"wall": 15262928,
+"floors": 2,
+"base": 1.2,
+"door": 0.8,
+"marks": [
+"garden",
+"rough"
+],
+"shop": false,
+"over": "one",
+"attic": 1
+},
+"-2333.0,-2362.5": {
+"kind": "brick",
+"trim": "limestone",
+"frame": "grey",
+"win": "pair",
+"head": "brick",
+"top": "coping",
+"edge": "none",
+"bay": "none",
+"wall": 9001804,
+"floors": 3,
+"base": 1.05,
+"set": 0,
+"marks": [
+"garden"
+],
+"shop": false
+},
+"-2344.4,-2517.7": {
+"kind": "store",
+"trim": "green",
+"frame": "green",
+"win": "triple",
+"head": "none",
+"top": "coping",
+"edge": "none",
+"bay": "none",
+"wall": 9069144,
+"door": 0.5,
+"set": 0,
+"marks": [],
+"shop": true
+},
+"-2337.9,-2539.1": {
+"kind": "store",
+"trim": "green",
+"frame": "black",
+"win": "wide",
+"head": "none",
+"top": "coping",
+"edge": "none",
+"bay": "none",
+"wall": 4215880,
+"door": 0.8,
+"set": 0,
+"marks": [],
+"shop": true
+},
+"-2337.2,-2636.0": {
+"kind": "frame",
+"trim": "white",
+"frame": "black",
+"win": "pair",
+"head": "wood",
+"top": "gable",
+"edge": "none",
+"bay": "none",
+"porch": "posts",
+"wall": 11449266,
+"floors": 2,
+"base": 0.3,
+"door": 0.2,
+"marks": [
+"garden"
+],
+"shop": false,
+"over": "one",
+"attic": 0
+},
+"-2336.8,-2644.1": {
+"kind": "brick",
+"trim": "white",
+"frame": "white",
+"win": "triple",
+"head": "none",
+"top": "gable",
+"edge": "none",
+"bay": "none",
+"porch": "none",
+"wall": 11770736,
+"base": 0.44999999999999996,
+"door": 0.8,
+"set": 0,
+"marks": [
+"garden"
+],
+"shop": false
+},
+"-2346.0,-2693.7": {
+"kind": "brick",
+"trim": "limestone",
+"frame": "black",
+"win": "triple",
+"head": "stone",
+"top": "metal",
+"edge": "frieze",
+"metal": "black",
+"bay": "none",
+"wall": 10513749,
+"floors": 3,
+"base": 1.05,
+"set": 0,
+"marks": [
+"garden"
+],
+"shop": false
+},
+"-2344.3,-2703.9": {
+"kind": "brick",
+"trim": "limestone",
+"frame": "brown",
+"win": "triple",
+"head": "stone",
+"top": "step",
+"edge": "none",
+"bay": "none",
+"porch": "hood",
+"wall": 8150092,
+"floors": 2,
+"base": 0.75,
+"door": 0.8,
+"set": 1,
+"marks": [
+"garden"
+],
+"shop": false,
+"over": "one"
+},
+"-2340.1,-2712.1": {
+"kind": "frame",
+"trim": "white",
+"frame": "white",
+"win": "pair",
+"head": "wood",
+"top": "gable",
+"edge": "none",
+"bay": "none",
+"porch": "wide",
+"wall": 14144963,
+"base": 0.8999999999999999,
+"door": 0.2,
+"marks": [],
+"shop": false
+},
+"-2340.6,-2726.3": {
+"kind": "brick",
+"trim": "limestone",
+"frame": "white",
+"win": "pair",
+"head": "brick",
+"top": "step",
+"edge": "none",
+"bay": "none",
+"porch": "none",
+"wall": 6636347,
+"floors": 2,
+"base": 0.75,
+"door": 0.2,
+"set": 0,
+"marks": [
+"garden"
+],
+"shop": false,
+"over": "one",
+"wing": true
+},
+"-2341.2,-2734.9": {
+"kind": "frame",
+"trim": "white",
+"frame": "white",
+"win": "tall",
+"head": "wood",
+"top": "gable",
+"edge": "none",
+"bay": "slant",
+"porch": "posts",
+"wall": 6186859,
+"floors": 2,
+"base": 0.8999999999999999,
+"door": 0.2,
+"marks": [
+"garden"
+],
+"shop": false,
+"attic": 1,
+"gable": [
+8,
+11.4,
+1
+]
+},
+"-2341.3,-2742.5": {
+"kind": "frame",
+"trim": "white",
+"frame": "white",
+"win": "triple",
+"head": "wood",
+"top": "gable",
+"edge": "none",
+"bay": "none",
+"porch": "posts",
+"wall": 14275529,
+"floors": 2,
+"base": 1.05,
+"door": 0.2,
+"marks": [
+"garden"
+],
+"shop": false,
+"doors": 2,
+"over": "one",
+"attic": 1
+},
+"-2342.2,-2796.2": {
+"kind": "frame",
+"trim": "white",
+"frame": "white",
+"win": "tall",
+"head": "wood",
+"top": "gable",
+"edge": "none",
+"bay": "slant",
+"wall": 14273971,
+"floors": 2,
+"base": 0.15,
+"door": 0.2,
+"marks": [],
+"shop": false,
+"oriel": true,
+"attic": 1
+},
+"-2342.7,-2804.0": {
+"kind": "brick",
+"trim": "limestone",
+"frame": "white",
+"win": "tall",
+"head": "stone",
+"top": "metal",
+"edge": "frieze",
+"metal": "black",
+"bay": "slant",
+"porch": "posts",
+"wall": 9529954,
+"floors": 2,
+"base": 1.3499999999999999,
+"door": 0.2,
+"set": 0,
+"marks": [
+"belt",
+"garden"
+],
+"shop": false
+},
+"-2342.5,-2812.7": {
+"kind": "frame",
+"trim": "white",
+"frame": "white",
+"win": "pair",
+"head": "wood",
+"top": "gable",
+"edge": "none",
+"bay": "none",
+"porch": "hood",
+"wall": 8752268,
+"floors": 2,
+"base": 2.1,
+"door": 0.2,
+"marks": [
+"garden"
+],
+"shop": false,
+"over": "one",
+"attic": 1
+},
+"-2342.0,-2828.2": {
+"kind": "brick",
+"trim": "limestone",
+"frame": "white",
+"win": "triple",
+"head": "brick",
+"top": "curve",
+"edge": "none",
+"bay": "none",
+"porch": "none",
+"wall": 8870476,
+"floors": 3,
+"base": 0.15,
+"door": 0.8,
+"set": 0,
+"marks": [],
+"shop": false,
+"over": "one",
+"wing": true
+},
+"-2340.9,-2836.3": {
+"kind": "brick",
+"trim": "limestone",
+"frame": "white",
+"win": "triple",
+"head": "brick",
+"top": "step",
+"edge": "none",
+"bay": "none",
+"porch": "none",
+"wall": 9395790,
+"floors": 2,
+"base": 0.75,
+"door": 0.2,
+"set": 0,
+"marks": [
+"garden"
+],
+"shop": false,
+"over": "one",
+"wing": true
+},
+"-2341.5,-2847.1": {
+"kind": "frame",
+"trim": "white",
+"frame": "white",
+"win": "tall",
+"head": "none",
+"top": "gable",
+"edge": "none",
+"bay": "none",
+"porch": "wide",
+"wall": 14012089,
+"floors": 2,
+"base": 1.2,
+"door": 0.2,
+"marks": [],
+"shop": false,
+"over": "even",
+"attic": 1
+},
+"-1541.1,-3126.4": {
+"kind": "greystone",
+"trim": "green",
+"frame": "white",
+"win": "triple",
+"head": "none",
+"top": "gable",
+"edge": "none",
+"bay": "none",
+"wall": 10196362,
+"floors": 2,
+"door": 0.8,
+"marks": [],
+"shop": true,
+"attic": 1
+},
+"-1540.1,-3149.6": {
+"kind": "brick",
+"trim": "red",
+"frame": "white",
+"win": "tall",
+"head": "stone",
+"top": "metal",
+"edge": "frieze",
+"metal": "black",
+"bay": "slant",
+"porch": "piers",
+"wall": 8476233,
+"floors": 2,
+"base": 1.3499999999999999,
+"door": 0.2,
+"set": 0,
+"marks": [
+"garden"
+],
+"shop": false
+},
+"-1535.4,-3156.2": {
+"kind": "frame",
+"trim": "white",
+"frame": "white",
+"win": "triple",
+"head": "none",
+"top": "coping",
+"edge": "none",
+"bay": "square",
+"wall": 12895163,
+"floors": 2,
+"door": 0.5,
+"marks": [
+"belt"
+],
+"shop": true,
+"oriel": true
+},
+"-1535.7,-3164.6": {
+"kind": "store",
+"trim": "grey",
+"win": "small",
+"head": "none",
+"top": "coping",
+"edge": "none",
+"bay": "none",
+"wall": 10258028,
+"door": 0.5,
+"set": 0,
+"marks": [
+"belt"
+],
+"shop": true
+},
+"-1538.2,-3171.2": {
+"kind": "brick",
+"trim": "limestone",
+"frame": "white",
+"win": "triple",
+"head": "stone",
+"top": "piers",
+"edge": "none",
+"bay": "square",
+"porch": "none",
+"wall": 7887177,
+"floors": 2,
+"base": 0.8999999999999999,
+"door": 0.2,
+"set": 0,
+"marks": [
+"garden"
+],
+"shop": false,
+"over": "one",
+"wing": true
+},
+"-1536.8,-3182.9": {
+"kind": "store",
+"trim": "grey",
+"frame": "black",
+"win": "wide",
+"head": "brick",
+"top": "coping",
+"edge": "none",
+"bay": "none",
+"wall": 11967857,
+"door": 0.2,
+"set": 0,
+"sells": "realty",
+"marks": [],
+"shop": true
+},
+"-3135.4,-2720.5": {
+"kind": "store",
+"trim": "grey",
+"win": "small",
+"head": "none",
+"top": "coping",
+"edge": "none",
+"bay": "none",
+"wall": 9668475,
+"door": 0.2,
+"set": 0,
+"marks": [],
+"shop": true
+},
+"-3142.6,-2748.0": {
+"kind": "store",
+"trim": "white",
+"frame": "black",
+"win": "wide",
+"head": "none",
+"top": "coping",
+"edge": "none",
+"bay": "none",
+"wall": 8150607,
+"door": 0.2,
+"set": 0,
+"marks": [],
+"shop": true
+},
+"-3144.9,-2811.7": {
+"kind": "brick",
+"trim": "limestone",
+"frame": "black",
+"win": "tall",
+"head": "stone",
+"top": "stone",
+"edge": "band",
+"bay": "slant",
+"porch": "piers",
+"wall": 8476490,
+"floors": 2,
+"base": 0.8999999999999999,
+"door": 0.2,
+"set": 0,
+"marks": [
+"garden"
+],
+"shop": false
+},
+"-3144.8,-2821.1": {
+"kind": "brick",
+"trim": "limestone",
+"frame": "white",
+"win": "tall",
+"head": "stone",
+"bay": "slant",
+"porch": "awning",
+"wall": 8673097,
+"floors": 2,
+"base": 1.2,
+"door": 0.2,
+"set": 0,
+"marks": [
+"garden"
+],
+"shop": false,
+"doors": 2
+},
+"-3145.8,-2848.3": {
+"kind": "brick",
+"trim": "limestone",
+"frame": "white",
+"win": "tall",
+"head": "stone",
+"top": "stone",
+"edge": "band",
+"bay": "slant",
+"porch": "piers",
+"wall": 9001804,
+"floors": 2,
+"base": 1.2,
+"door": 0.2,
+"set": 0,
+"marks": [
+"garden"
+],
+"shop": false
+},
+"-3142.2,-3036.3": {
+"kind": "store",
+"trim": "green",
+"top": "coping",
+"edge": "none",
+"bay": "none",
+"wall": 10841685,
+"door": 0.8,
+"set": 0,
+"sells": "phone",
+"marks": [
+"belt"
+],
+"shop": true
+},
+"-929.9,-2628.9": {
+"kind": "brick",
+"trim": "limestone",
+"frame": "white",
+"win": "triple",
+"head": "stone",
+"top": "step",
+"edge": "none",
+"wall": 11045483,
+"floors": 2,
+"base": 0.3,
+"set": 0,
+"marks": [],
+"shop": false
 }
 }
