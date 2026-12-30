@@ -117,7 +117,7 @@ can do at the moment.
 
 ## Buildings after photographs
 
-About 16,000 buildings follow photographs, landmark reports or public records, a good part of them records alone: how many storeys, which brick, which windows, how the roof ends. Several hundred schools, churches, park buildings, towers and corner houses also have their own entrances, towers and signs, and the parks their playgrounds, fields and fences. The rest of the city follows rules. [LOG.md](LOG.md) says for every part of the city what is guessed.
+About 22,000 buildings follow photographs, landmark reports or public records. About 9,400 of them follow a street picture, a good part of the others records alone: how many storeys, which brick, which windows, how the roof ends. Several hundred schools, churches, park buildings, towers and corner houses also have their own entrances, towers and signs, and the parks their playgrounds, fields and fences. The rest of the city follows rules. [LOG.md](LOG.md) says for every part of the city what is guessed.
 
 ## What there is to do
 
@@ -200,6 +200,7 @@ coordinates.
 - Wood or brick of homes: Cook County Assessor, Cook County Open Data
 - Elevation and LiDAR: U.S. Geological Survey 3D Elevation Program, Cook County 2017; heights of houses up to 2022:
   Cook County survey of 2022
+- Street photos looked at while drawing: Mapillary and KartaView contributors, CC BY-SA 4.0; none is part of the game.
 - Outlines of new houses, playgrounds and lots: looked up in the aerial photos of Cook County, 2017 to 2025. No photo is part of the game
 - Weather, air quality and waves: [Open-Meteo.com](https://open-meteo.com), CC BY 4.0, with the
   National Weather Service as a fallback

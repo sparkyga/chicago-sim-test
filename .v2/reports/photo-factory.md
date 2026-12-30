@@ -34,6 +34,8 @@ A house is left alone where picture and survey cannot both be right: floors agai
 | oldtown | 37 | 2 | 1 |
 | depaul | 28 | 3 | 7 |
 
+The same forty of North Center once more, the state of 04:42 (287fd6ae) against 05:50 (0f0ec33b), so the reading is the same and only the drawing and the rules differ: 27 closer now, 8 before, 5 no difference.
+
 What this does not say:
 - The places are drawn from houses that have a page after a photo. Houses that no picture shows are as they were.
 - The pages were read from the same kind of picture that the judge saw, mostly from the same one. So it shows that the drawing follows its photo, not that every detail is true today.
@@ -49,8 +51,11 @@ Grades from 0 to 3 turned out to be of little use: two helpers gave the same for
 - A page that somebody wrote after looking at a photo stays, even where the new picture says something else.
 - The reds of the palette are quieter than on older pages. On 22 fronts called "brick red" the photos have 1.22 times as much red as green and the game now 1.38; before the change it was 1.57, measured on seven fronts of North Center. Not all the way: the pictures are flat and often in the shade.
 - Mansards end at the height the survey measured, with as many dormers as the photo has.
+- A door has the colour the helper named. Until 05:55 the shader knew five steps of red, green and blue, and red and wood came out the same, as did brown, black, dark blue and dark green. The seventeen named colours have numbers of their own now (`doorCode` in `look.ts`).
 
 **Still open.**
 - A gable over a part of the front, two gables side by side, and a front of brick with deep balconies over its whole width cannot be said yet. Such houses come out as a plain gable, a flat roof or a small stack.
+- A house whose line says nothing of a porch or a door gets one by lot, and since porches are wide that shows: 3915 N Wolcott is a bare gable wall in the photo. Porches of houses built since about 1990 are drawn wider than they are.
+- The wide window in the middle of a bay is a single one where the helper counted a pair and two sides as four: 1907 W Waveland.
 - A picture can show the neighbour. The rides are up to 5 m off, and where trees hide the line of the roofs that is not found out. 2648 and 2627 N Seminary are such doubtful ones.
 - `pipeline/build_houses.py` has to run once after all parts are merged.

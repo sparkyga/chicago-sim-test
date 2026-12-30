@@ -1,5 +1,5 @@
 // Has a front as many openings side by side as the photo it follows? Without a browser, half a minute: node tests/tools/rows.mjs [--list 20] [--every 1]
-// --bare instead lists walls of 4 m and more toward a street that have no window over the ground floor. The suite `rows` checks both.
+// --bare instead lists walls of 4 m and more toward a street that have no window over the ground floor, and fronts with none beside the door. The suite `rows` checks both.
 // Counts them on the second floor of every home whose page says how many there are (`row`), the way the shader for walls lays them out, and prints by number and kind how often they agree. --list names places that do not.
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';

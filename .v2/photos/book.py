@@ -216,6 +216,9 @@ def main():
     for b, (how, old) in zip(S, K):
         l, j = best[b['id']]
         if how == 'hand': stat['hand stays'] += 1; continue
+        if old and LISTED.search(old.get('what', '')):  # only a front that is clearly seen, and nothing of the old page but its place
+            if l['see'] != 'y': stat['listing stays'] += 1; continue
+            old = {k: old[k] for k in ('at', 'what', 'file') if k in old}
         old = old or kept(j['at']) or None; p = page(l, b, j, old)
         if isinstance(p, str): stat['doubt'] += 1; doubt.append(f"{j['at'][0]},{j['at'][1]}  {j['ad']}  {p}  ({'|'.join(str(l[k]) for k in ('floors', 'roof', 'wall', 'note'))})"); continue
         more = {k: old[k] for k in ('high', 'roof', 'sells', 'is', 'round') if old and k in old}

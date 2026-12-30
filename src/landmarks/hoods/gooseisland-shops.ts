@@ -17,12 +17,12 @@ export function webster1515(k: Kit) {
   apron(k, OFFICE, 11); // first, because every new place moves the drawing frame
   const p = k.wall(-1419.5, -142.14, -1361.15, -56.43, 3.75), FLOORS = [4.3, 7.75, 11.2, 14.65], WHITE = 0xe8eaeb, UNDER = 0xa3a9ae, bars: [XZ[], number][] = [[ring4(-18.4, -1.5, -50.3, 50.3), 0], [ring4(-47.4, -30.4, -59.9, 40.8), 2.1]];
   const fin = (D: Shape, l: number, y: number, ph: number, long: boolean) => {
-    const n = Math.max(6, Math.round(l / 2.6)), at = (i: number): [number, number] => { const t = i / n; return [1.5 - (long ? 1.15 : 0.6) * Math.sin(Math.PI * t) ** 2 * (0.55 + 0.45 * Math.sin(t * (long ? 11 : 5) + ph)), -l / 2 + l * t + (i ? (i === n ? 1.5 : 0) : -1.5)]; };
-    for (let i = 0; i < n; i++) { const [d0, z0] = at(i), [d1, z1] = at(i + 1), e0 = i ? z0 : -l / 2, e1 = i + 1 < n ? z1 : l / 2; D.quad([d1, y - 0.12, z1], [d0, y - 0.12, z0], [d0, y + 0.22, z0], [d1, y + 0.22, z1], WHITE, G); D.quad([d1, y + 0.22, z1], [d0, y + 0.22, z0], [0, y + 0.5, e0], [0, y + 0.5, e1], WHITE, G); D.quad([0, y - 0.62, e1], [0, y - 0.62, e0], [d0, y - 0.12, z0], [d1, y - 0.12, z1], UNDER, G); }
+    const n = Math.max(6, Math.round(l / 2.6)), at = (i: number): [number, number] => { const t = i / n; return [0.5 + (long ? 0.75 : 0.35) * Math.sin(Math.PI * t) ** 2 * (0.55 + 0.45 * Math.sin(t * (long ? 11 : 5) + ph)), -l / 2 + l * t + (i ? (i === n ? 0.5 : 0) : -0.5)]; };
+    for (let i = 0; i < n; i++) { const [d0, z0] = at(i), [d1, z1] = at(i + 1), e0 = i ? z0 : -l / 2, e1 = i + 1 < n ? z1 : l / 2; D.quad([d1, y - 0.5, z1], [d0, y - 0.5, z0], [d0, y + 0.42, z0], [d1, y + 0.42, z1], WHITE, G); D.quad([d1, y + 0.42, z1], [d0, y + 0.42, z0], [0, y + 0.5, e0], [0, y + 0.5, e1], WHITE, G); D.quad([0, y - 0.62, e1], [0, y - 0.62, e0], [d0, y - 0.5, z0], [d1, y - 0.5, z1], UNDER, G); }
   };
   bars.forEach(([ring, ph], b) => {
     volume(p, ring, -1.5, 14.9, 0x38444c, M.GLASS, { parapet: 0.1, roof: WHITE }); const s = ring.map(([x, z]): XZ => [x + (x > (b ? -39 : -10) ? -2 : 2), z + (z > 0 ? -2 : 2)]); flat(p.draw, s, 14.95, 0x87904f, M.MOWN);
-    each(p, ring, (D, l, i) => { D.box(0.05, -0.2, 0, 0.12, 1.4, l, 0x83888b, CUT, 'k'); FLOORS.forEach((y, f) => { fin(D, l, y, ph + f * 1.9 + i, l > 40); glaze(D, 0.05, f ? FLOORS[f - 1] + 0.5 : 0.5, y - 0.6, -l / 2, l / 2, Math.round(l / 1.55), 1, { glass: 0x5b7079, bar: 0x8b959a, lit: 0.3, seed: b * 9 + f * 3 + i }); }); });
+    each(p, ring, (D, l, i) => { D.box(0.05, -0.2, 0, 0.12, 1.4, l, 0x83888b, CUT, 'k'); FLOORS.forEach((y, f) => { fin(D, l, y, ph + f * 1.9 + i, l > 40); glaze(D, 0.05, f ? FLOORS[f - 1] + 0.5 : 0.5, y - 0.6, -l / 2, l / 2, Math.round(l / 1.55), 1, { glass: f ? 0x5b7f96 : 0x3a474e, bar: 0x2f3b42, lit: 0.3, seed: b * 9 + f * 3 + i }); }); });
   });
   // The hall: higher than the bars, braced with crossed bars behind its glass.
   const hall = ring4(-30.4, -18.4, -47, 38.5); volume(p, hall, -1.5, 17.2, 0x46565e, M.GLASS, { parapet: 0.3, roof: 0xb9bcbc });

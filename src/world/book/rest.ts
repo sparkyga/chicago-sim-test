@@ -11,7 +11,7 @@ const wood = (at: [number, number], what: string, o: Say): Page => ({ at, what: 
 
 export const rest: Page[] = [
   // Lake View West
-  { at: [-1342.2, -1271.1], what: '2721 to 2733 N Bosworth, 1988: town houses in two long rows, three floors, plain brick; records, no photo', kind: 'modern', floors: 3, flat: true, wall: 0xa06a52, side: 0xa06a52, trim: 'cream', frame: 'white', win: 'pair', head: 'none', top: 'coping', edge: 'band', marks: ['belt'], round: true },
+  { at: [-1342.2, -1271.1], what: '2721 to 2733 N Bosworth, 1988: town houses in two long rows, red brick with bands of pale stone, two floors and a low row of small windows on top; street photo of July 2023', kind: 'brick', floors: 2, flat: true, wall: 0x93544a, side: 0x93544a, trim: 'limestone', frame: 'black', win: 'pair', head: 'none', top: 'coping', edge: 'band', marks: ['belt'], round: true },
   late([-1824, -1450.3], '1725 W Wolfram, 2003: a wide house of two floors over a cellar, buff brick, a square bay', { floors: 2, base: 1.4, flat: false, wall: 0xb99d74, side: 0xb39c7c, bay: 'square', porch: 'slab', win: 'triple' }),
   late([-1835.7, -1449.7], '1729 W Wolfram, 2005: a wide house of two floors over a cellar, limestone front, bricks behind', { floors: 2, base: 1.4, flat: false, wall: 0xd3cab6, side: 0xa3806a, porch: 'hood', win: 'tall', marks: ['quoins', 'belt'] }),
   late([-1846.4, -1451], '1731 W Wolfram, 2004: a wide house of two floors over a cellar, brown red brick', { floors: 2, base: 1.4, flat: false, wall: 0x84493a, side: 0x9c6a56, trim: 'cream', frame: 'white', bay: 'slant', porch: 'posts' }),
@@ -91,7 +91,7 @@ export const rest: Page[] = [
   wood([-2218.8, -1850.3], '1921 W Nelson, 1898: two flats, brown boards, a porch on posts', { floors: 1, base: 1.2, wall: 0xa08a6c, side: 0xa08a6c, trim: 'cream', frame: 'cream', win: 'tall', top: 'gable', porch: 'posts' }),
   wood([-2257.7, -1896.1], '1932 W Nelson, 2015: a single house, slate boards, black windows', { floors: 2, base: 1, wall: 0x6c7880, side: 0x6c7880, frame: 'black', head: 'none', win: 'triple', top: 'gable', porch: 'slab' }),
   // Drawn whole in landmarks/hoods/*-rest.ts
-  { at: [-1320.5, -1865.7], what: '3015 to 3031 N Greenview, 1988: a row of town houses around a yard, three floors', kind: 'brick', wall: 0x8a5a48, high: 8.6, flat: true, made: true },
+  { at: [-1320.5, -1865.7], what: '3015 to 3031 N Greenview, 1988: a row of town houses around a yard, three floors, garages to the street; street photo of 2023', kind: 'brick', wall: 0x7c4c40, high: 8.6, flat: true, made: true },
   { at: [-1799.5, -1439.8], what: '1717 W Wolfram, 2011: a wide house of three floors with a garage behind it, limestone at the foot', kind: 'brick', wall: 0xa99c86, high: 13.1, flat: true, made: true },
   { at: [-1833.6, -2058.9], what: '1725 W Fletcher, 2019: a wooden house of two floors over a high cellar, a small room on the roof', kind: 'frame', wall: 0xdfe0da, high: 10.2, flat: true, made: true },
   { at: [-1352.9, -1456.8], what: '2816 to 2824 N Greenview, 1991: ten town houses in two rows, two floors over a low ground floor', kind: 'brick', wall: 0x9a5f49, high: 7.5, flat: true, made: true },

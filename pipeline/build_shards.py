@@ -2,7 +2,7 @@
 
 A bank as steep as a wall is concrete on this map (build_ground.py), triangle by triangle: single grey triangles lay in lawns, walks and lanes where the ground is a little rough. A piece of
 less than LOOSE m2 with one kind of ground around nearly all of it becomes that ground. Then what shards.json names, each by its outline:
-  level   heights inside it are those of a line beside it: a bank of the survey that lay in the lanes below a bridge
+  level   heights inside it are those of a line beside it: a bank of the survey that lay in the lanes below a bridge or on an alley; a third number says from how many centimetres on
   paint   the ground inside it becomes the kind of ground named, where it is one of those named after it: stripes over stripes, a slab across a roadway
 
   .venv/bin/python pipeline/build_shards.py [--count]      five seconds; --count only counts"""
@@ -116,7 +116,7 @@ def tile(job):
             b = g.buffer(1).bounds
             curbs(a, [(b[0] - x0) / S * 65535, (b[1] - z0) / S * 65535, (b[2] - x0) / S * 65535, (b[3] - z0) / S * 65535])
             f.write_bytes(pack(a, m))
-    for ring, line in level:
+    for ring, line, *least in level:
         g, l, h = shapely.Polygon(ring), shapely.LineString(line), a["hgt"].reshape(129, 129)
         z, x = np.mgrid[0:129, 0:129] * 2.0
         r, c = np.nonzero(shapely.contains_xy(g, x + x0, z + z0))
@@ -129,6 +129,8 @@ def tile(job):
         fu, fv = u - iu, v - iv
         y = (h[iv, iu] * (1 - fu) + h[iv, iu + 1] * fu) * (1 - fv) + (h[iv + 1, iu] * (1 - fu) + h[iv + 1, iu + 1] * fu) * fv + shapely.distance(l, p) * RISE * 100
         y = np.round(y).astype(h.dtype)
+        if least:  # the line lies in the area itself: only what is off by more than this, or a second run would lift it a little more
+            y = np.where(np.abs(y - h[r, c]) > least[0], y, h[r, c])
         nodes += int((np.abs(y - h[r, c]) > 1).sum())
         h[r, c] = y
         a["hgt"] = h.ravel()

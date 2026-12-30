@@ -48,7 +48,7 @@ export class Stands {
   /** Where trunks stand already. */ private taken = new Map<number, number[]>();
   /** `plan`: the ground with the houses drawn in (plan.ts). `cars` five numbers each, `lines` fences of the map: ends in chunk metres. `shut`: a place made by hand that wants no trees. */
   private boards: Float32Array[]; private sills = new Map<number, number[]>();
-  constructor(a: Pack['a'], private size: number, private plan: Uint8Array | null, private H: HeightGrid, posts: number[], private steps: number[], private doors: number[], private pads: number[], private feet: number[], private cars: Float32Array, lines: number[][], private shut: (x: number, z: number) => boolean, laid?: Laying[], private decks: DeckGrid | null = null) {
+  constructor(a: Pack['a'], private size: number, private plan: Uint8Array | null, private H: HeightGrid, posts: number[], private steps: number[], private doors: number[], private pads: number[], private feet: number[], private cars: Float32Array, lines: number[][], private shut: (x: number, z: number) => boolean, laid?: Laying[], private decks: DeckGrid | null = null, /** Walks from the doors to the sidewalk, as Leads lays them: eight numbers each. */ private leads: number[] = []) {
     this.over = (a as unknown as { over?: number[] }).over ?? [];
     const q = size / 65535, sk = a.sk as Uint16Array | undefined;
     if (sk) for (let o = 0; o < sk.length; o += 6) if (ROAD[sk[o + 5]] && sk[o + 4] !== C.WALL) this.line(this.curbs, sk[o] * q, sk[o + 1] * q, sk[o + 2] * q, sk[o + 3] * q, 0);
@@ -129,6 +129,10 @@ export class Stands {
     for (let k = 0; k < D.length; k += 4) {
       const dx = x - D[k], dz = z - D[k + 1]; if (!D[k + 3] || Math.abs(dx) + Math.abs(dz) > 8) continue;
       const c = Math.cos(D[k + 2]), s = Math.sin(D[k + 2]), d = dx * c - dz * s; if (d > -0.3 && d < Math.min(5, Math.max(2.5, D[k + 3])) && Math.abs(dx * s + dz * c) < r + 0.55) return true;
+    }
+    for (let k = 0, W = this.leads; k < W.length; k += 8) { // the walk itself, however long and wherever it bends
+      const ax = (W[k] + W[k + 6]) / 2, az = (W[k + 1] + W[k + 7]) / 2, ex = (W[k + 2] + W[k + 4]) / 2 - ax, ez = (W[k + 3] + W[k + 5]) / 2 - az, dx = x - ax, dz = z - az; if (Math.abs(dx) + Math.abs(dz) > 30) continue;
+      const t = Math.max(0, Math.min(1, (dx * ex + dz * ez) / (ex * ex + ez * ez || 1))); if (Math.hypot(dx - ex * t, dz - ez * t) < Math.hypot(W[k] - W[k + 6], W[k + 1] - W[k + 7]) / 2 + r + 0.08) return true;
     }
     for (const [P, n] of [[this.pads, 9], [this.feet, 7], [this.over, 7]] as const) for (let k = 0; k < P.length; k += n) { const dx = x - P[k], dz = z - P[k + 1]; if (Math.abs(dx) + Math.abs(dz) > Math.max(14, 1.5 * P[k + 4] + 2)) continue; const c = Math.cos(P[k + 2]), s = Math.sin(P[k + 2]), u = dx * c - dz * s, w = dx * s + dz * c; if (u > P[k + 3] - r && u < P[k + 4] + r + (!stay && n === 9 && P[k + 6] - P[k + 5] > 1.2 ? 0.7 : 0) && w > P[k + 5] - r && w < P[k + 6] + r) return true; } // porches, front and back, and `over` in houseTrim.ts: bays, roofs over doors, canopies, balconies, the walk to the door
     for (let k = 0; k < M.length; k += 6) { const dx = x - M[k], dz = z - M[k + 1], d = dx * M[k + 2] + dz * M[k + 3]; if (d > 0 && d < M[k + 5] + 0.3 && Math.abs(dx * M[k + 3] - dz * M[k + 2]) < M[k + 4] + r) return true; }
