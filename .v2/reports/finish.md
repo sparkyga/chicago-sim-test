@@ -190,6 +190,7 @@ In the middle of the round on 3503dfc9, in parts on three machines, without `hou
 | headless 1, second half | 15 of 15 green at the first run |
 | headless 6 | 24 of 24 green at the first run, with the new suites `apart tight rows borders` |
 | headless 4, with `houses` | 35 of 35 green at the first run |
+| browser B | 20 of 20 green at the first run |
 
 ## Numbers
 
