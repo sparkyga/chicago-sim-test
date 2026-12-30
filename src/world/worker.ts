@@ -24,6 +24,7 @@ import { Stands } from './build/trunks';
 import { plantPoles } from './build/alleys';
 import { plantStreet } from './build/street';
 import { duck, flush, land } from './landings';
+import { besideLanes } from './build/legs';
 import { lift, pierce, pierceSnow, type Bore } from './bores';
 
 /** A ring in chunk metres and what to leave out inside it: 1 trees, 2 street furniture, 4 parked cars, 8 buildings, 16 decks, 32 front doors, 64 everything on a wall, 128 the look of railings on bridges, 256 painted lines and slivers of raised ground in a roadway, 512 what is drawn of slivers beside it. The last two only above `y` metres. 1024 makes lawn of bare earth, 2048 posts under canopies, 4096 yards and small plants (`PEN`), 8192 the blanket of snow, in a convex ring. */
@@ -258,6 +259,7 @@ self.onmessage = async (e: MessageEvent<Job>) => {
     }
     if (j.type === 'near') {
       const from = (f: string) => j.url.replace(/c\/[^/]*$/, f), x0 = j.at[0] - j.size / 2, z0 = j.at[1] - j.size / 2, [W, T] = await Promise.all([polesFrom(from('alleys.bin')), streetFrom(from('street.bin'))]);
+      besideLanes(a, j.size);
       if (W) plantPoles(a, W, x0, z0, j.size);
       if (T) plantStreet(a, T, x0, z0, j.size);
       Object.assign(a, { at: j.at }); // where its middle is in the world, for the shops
