@@ -12,7 +12,6 @@ export const late: Page[] = [
   { at: [109.9, -1302.3], what: '2703 N Halsted, 2020: nearly black brick, two open balconies on every floor, a band of limestone over a nail studio (street photo)', ...today, base: 0.1, floors: 4, type: 'loggias', wall: 0x3f3632, side: 0x4a403a, trim: 'limestone', sells: 'nails', roof: 0xc3c0b8 },
   { at: [106.5, -1325.9], what: '2711 N Halsted, 2002: orange red brick over a ground floor of stone, open balconies with iron rails (street photo)', ...today, base: 0.1, floors: 4, type: 'loggias', wall: 0x9c5c47, side: 0xa08a72, trim: 'limestone', sells: 'realty', roof: 0xdcdad3 },
   { at: [106, -1349.2], what: '2719 N Halsted: orange brick, open balconies, a clinic behind plain glass in a stone front (street photo)', ...today, base: 0.1, floors: 4, type: 'loggias', wall: 0xa5694e, side: 0xa08a72, trim: 'limestone', sells: 'dentist', roof: 0x757371 },
-  { at: [138.3, -462.6], what: '2317 N Halsted, 1889: rough limestone, an arched window beside the door, small windows of a basement (street photo)', kind: 'greystone', floors: 3, base: 1.3, flat: true, wall: 0xc9bda2, side: 0xa08a72, trim: 'limestone', frame: 'white', win: 'wide', head: 'round', top: 'stone', edge: 'frieze', marks: ['belt', 'rough', 'garden'], bay: 'none', porch: 'none', roof: 0xdcdad3 },
   // Lincoln Avenue.
   { at: [-98.3, -831.5], what: '2503 to 2505 N Lincoln at Altgeld, 1893: 6 flats over three shops', ...store, floors: 3, wall: 0x8a4d3f, round: true, metal: 'black', bay: 'square', shop: true, roof: 0xdcdad3 },
   { at: [-79.0, -742.5], what: '2464 to 2466 N Lincoln, 1927: flats over a hot dog restaurant', ...store, floors: 3, wall: 0xa88c5e, win: 'triple', head: 'brick', top: 'step', edge: 'band', set: 3, sells: 'restaurant', roof: 0xdcdad3 },
@@ -24,8 +23,6 @@ export const late: Page[] = [
   // Fullerton Avenue and Diversey Parkway.
   { at: [-625.3, -618.9], what: '1136 W Fullerton, 2006: 4 flats, the lowest half in the ground; of one build with 1134', ...later, floors: 3, base: 1.3, wall: 0x7c4a3c, win: 'wide', top: 'stone', bay: 'square', marks: ['belt', 'garden'], roof: 0xc3c0b8 },
   { at: [-615.8, -619.2], what: '1134 W Fullerton, 2006: 4 flats, the lowest half in the ground; of one build with 1136', ...later, floors: 3, base: 1.3, wall: 0x7c4a3c, win: 'wide', top: 'stone', bay: 'square', marks: ['belt', 'garden'], roof: 0xc3c0b8 },
-  { at: [29.9, -1381.3], what: '801 to 817 W Diversey: a low store with a parking lot beside it, no licence of today', ...store, wall: 0xb7a27e, side: 0xb7a27e, win: 'wide', head: 'none', top: 'coping', edge: 'none', marks: [], shop: true, roof: 0xdcdad3 },
-  { at: [-175.8, -1388.5], what: '915 to 917 W Diversey, 1916: 6 flats', kind: 'brick', floors: 3, base: 0.9, flat: true, wall: 0x9c7b58, trim: 'limestone', frame: 'cream', win: 'triple', head: 'brick', top: 'step', edge: 'band', set: 3, marks: ['belt', 'garden'], bay: 'square', porch: 'hood', roof: 0xdcdad3 },
   // Wrightwood Avenue.
   { at: [-541.0, -1017.2], what: '1106 W Wrightwood, 2021: a house of four floors with its garage', ...today, floors: 4, base: 0.3, type: 'piers', wall: 0x4f4b48, trim: 'limestone', roof: 0xc3c0b8 },
   { at: [-585.1, -1018.5], what: '1120 W Wrightwood, 1999: a house of red brick', ...later, floors: 3, base: 1.5, wall: 0x8a4a3b, win: 'pair', top: 'gable', bay: 'square', marks: ['belt', 'garden'], roof: 0xdcdad3 },
@@ -50,7 +47,6 @@ export const late: Page[] = [
   // Sheffield Avenue.
   { at: [-285.6, -1077.1], what: '2623 N Sheffield, 2006: 6 flats', ...later, floors: 4, base: 0.3, wall: 0x8c4f41, win: 'triple', top: 'coping', bay: 'square', roof: 0xdcdad3 },
   { at: [-291.5, -1296.5], what: '2727 to 2729 N Sheffield, 2006: 6 flats', ...later, floors: 3, base: 1.1, wall: 0xa78c68, win: 'wide', top: 'step', roof: 0xdcdad3 },
-  { at: [-293.6, -1347.8], what: '2743 N Sheffield, 2008: 8 flats with 2741', ...later, floors: 5, wall: 0x97634b, win: 'wide', head: 'brick', top: 'step', roof: 0xc3c0b8 },
   { at: [-346.2, -847.6], what: '2512 to 2520 N Sheffield: flats in the yard behind the street, wooden decks along the front (aerial photo)', kind: 'brick', floors: 3, base: 0.3, flat: true, wall: 0x9a6c55, trim: 'limestone', frame: 'white', win: 'french', head: 'none', top: 'coping', edge: 'none', marks: [], porch: 'slab', roof: 0xdcdad3 },
   { at: [-261.3, -137.1], what: '2145 N Sheffield, 2004: 3 flats', ...later, floors: 3, base: 1.1, wall: 0x85483a, win: 'triple', top: 'stone', bay: 'square', marks: ['belt', 'garden'] },
   { at: [-308.4, -58.2], what: '2118 N Sheffield, 2025: 2 flats', ...today, floors: 3, base: 1, type: 'piers', wall: 0x9a5f4b, trim: 'limestone', roof: 0xdcdad3 },
