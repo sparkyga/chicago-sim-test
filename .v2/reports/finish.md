@@ -59,6 +59,7 @@ Began on ef04fc82, December 30, 02:12 UTC. Online before the round: 7a18865c.
 | bucktown 3 | 8f90200ec | before the start 4.06 MB of program (4.36): turf seen from afar has a list of its own, and numbers in pages no longer pass for places | |
 | fronts 8 | e65cf7d9a | 18 long walls of blocks drawn whole look at a second street and are drawn so (3607 N Wilton), 9 are rightly blank; raised entrances as asked on 8,393 of 8,857 pages (7,161 of 8,600) | 229 have their stairs in a slot; 23 pages lack the bay on their second street |
 | fronts 9, done | 1ef0b8b87 | 464 homes with their door in a narrow wall beside a bay have steps and a porch, 425 of them hung over the lawn; eaves of 636 hipped roofs stand out | 259 pages with their stairs in a slot; not looked at in summer, in snow, on a phone |
+| fix-east 2, done | 277272271 | 33 stoops whose sidewalk lies in the next block of the map have a walk; 1030 W North, 610 W Surf, 1245 and 1249 W Lill after photos | 34 doors have no sidewalk within nine metres |
 
 ### Houses of the chain beside their photos
 
