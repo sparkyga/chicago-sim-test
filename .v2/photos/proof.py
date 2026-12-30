@@ -2,7 +2,7 @@
 """proof: how often lines read off strips (the set PART-test of strips.py) agree with lines of the same houses read off 360-degree pictures.   proof.py PART"""
 import sys
 from pick import *; from lines import read, kept, close
-part = sys.argv[1]; X = f'{D}/{part}-test'; J = json.load(open(X + '/sheets.json')); L = read(X); K = kept(part, False); osm, H, T = city(); by = {b['id']: b for b in H}; at = list(K); Q = shapely.STRtree([shapely.Point(x, -z) for x, z in at]); C = collections.defaultdict(lambda: [0, 0]); n = collections.Counter()
+part = sys.argv[1]; X = f'{D}/{part}-test'; J = json.load(open(X + '/sheets.json')); L = read(X); K = kept(part, True); osm, H, T = city(); by = {b['id']: b for b in H}; at = list(K); Q = shapely.STRtree([shapely.Point(x, -z) for x, z in at]); C = collections.defaultdict(lambda: [0, 0]); n = collections.Counter()
 for k, l in sorted(L.items()):
     j = J.get(str(k)); n[l['see'], l['sure']] += 1
     if not j or l['see'] not in 'yp': continue

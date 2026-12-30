@@ -85,7 +85,7 @@ def colours():
 def main():
     t0 = time.time(); os.makedirs(X_, exist_ok=True); osm, H, T = city(); S = houses(part); A0 = S; f = lambda b: (lambda q: (round(q.x, 1), round(-q.y, 1)))(b['poly'].representative_point())
     def inside(at): return set(shapely.STRtree([b['poly'] for b in S]).query(shapely.points([(x, -z) for x, z in at]), predicate='within')[1].tolist()) if at else set()
-    if O.get('TEST'): truth = kept(part); done = inside([k for k, v in truth.items() if v[1] >= 0.02 and v[2]['see'] == 'y']); S = [b for i, b in enumerate(S) if i in done]
+    if O.get('TEST'): truth = kept(part, True); done = inside([k for k, v in truth.items() if v[1] >= 0.02 and v[2]['see'] == 'y']); S = [b for i, b in enumerate(S) if i in done]
     else: done = inside(paged(part)); S = [b for i, b in enumerate(S) if i not in done]; S = [b for b, k in zip(S, known(S)) if k[0] != 'hand' and b['style'] not in (9, 10, 11, 12, 13)]
     A = []
     for b, h, L in picks(S):

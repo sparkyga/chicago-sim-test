@@ -90,7 +90,6 @@ export const seen = photos([
   [311.5, -1262.1, '10l-9410650-0240-4-3e2-'], // 2679 N Orchard: dark blue door, white porch and picket fence
   [263.1, -1268.6, '204-2002521-025005-3e0-', { high: 15 }], // 2680 N Orchard: deep balconies across the front, top floor behind terrace
   [317, -1186.8, '20238002521-020404-3e0-'], // 2653 N Orchard 1: recessed balcony on second floor, top floor behind terrace, iron fence
-  [314.4, -1255.3, '10o-9411650-0244-4-3e0-a00', { gable: [9.1, 12.6, 2] }], // 2677 N Orchard St: white wooden porch with railing, ivy tree before it
   [-1094.3, -1041.9, '10s28400650-1220-4-3701'], // 2615 N Southport: white double door, white stair railing
   [-1095.2, -1080.3, '203360020---020004-370-'], // 2629 N Southport: large black window beside the door, iron fence
   [-1090.1, -1094.9, '20022015021-0--004-370--00'], // 2633 N Southport: balcony with pale railing, high pale garden wall before it
