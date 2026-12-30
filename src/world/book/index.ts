@@ -17,6 +17,8 @@ export interface Page {
   high?: number;
   /** A flat roof, where the survey guessed a pitched one. It ends a little over the eave of the pitched one, or at `high`. */
   flat?: boolean;
+  /** `flat` also where something made by hand hangs on the house: whoever drew that drew it on a flat roof. */
+  level?: boolean;
   /** The other way round: a pitched roof whose triangle a photo shows where the survey guessed a flat one. Height of its edge and of its ridge over the ground, and which way the ridge runs, in degrees from east to north. */
   gable?: [eave: number, ridge: number, way: number];
   /** The same for a roof that falls to all four sides. */
