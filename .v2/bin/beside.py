@@ -2,6 +2,7 @@
 """beside: street photos of buildings next to the same buildings in the game, both upright and from the same standpoint. To look at while building, never to copy into the game.
 
   .venv/bin/python .v2/bin/beside.py out.jpg X,Z [X,Z …]      (the game server must run)   PER=8 (buildings a sheet; more go to out-2.jpg …)  PICK=0 (which of the three best pictures)  W=480 H=440  ONLY=1 (only the photos)  AT=ID (this picture of Mapillary for all)
+X,Z@CX,CZ[,HW[,TOP]] in place of X,Z: a view straight at the point X,Z from the picture nearest to CX,CZ (of all pictures of Mapillary there, best since 2021), HW half its width and TOP its upper edge as slopes (1 = 45 degrees).
 Under each pair: the number on the sheet, the point, date and distance of the picture, address and what the page says. The camera's place is off by up to four metres along the street."""
 import json, math, os, re, subprocess, sys, gzip
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../..')); sys.path.insert(0, 'pipeline'); sys.path.insert(0, '.v2/bin')
@@ -29,8 +30,18 @@ def photo(i, f, hw, top, low):
         else: d = np.clip(1 + p[1] * r2 + p[2] * r2 * r2, 0.5, 1.5)
         x = a * d * p[0] * max(w, h) + w / 2; y = b * d * p[0] * max(w, h) + h / 2; ok = (C[..., 2] > 0.05) & (x >= 0) & (x < w - 1) & (y >= 0) & (y < h - 1)
     o = im[np.clip(y, 0, h - 1).astype(int), np.clip(x, 0, w - 1).astype(int)].copy(); o[~ok] = 25; return Image.fromarray(o)
-L = [tuple(map(float, a.split(','))) for a in sys.argv[2:]]; J, V = [], []
-for x, z in L:
+L = [(*map(float, a.split('@')[0].split(',')), [*map(float, a.split('@')[1].split(','))] if '@' in a else None) for a in sys.argv[2:]]; J, V = [], []
+def nearest(cx, cz):
+    P = [p for f in os.listdir(f'{OUT}/photo') if f.startswith('m_') and all(-60 < c - int(i) * 150 < 210 for c, i in zip((cx, cz), f[2:-5].split('_'))) for p in json.load(open(f'{OUT}/photo/{f}'))]; return sorted((p for p in P if p[5]), key=lambda p: math.hypot(p[0] - cx, p[1] - cz) + max(0, 2021 - int(p[4][:4])) * 2)
+for x, z, at in L:
+    if at:
+        for p in nearest(at[0], at[1])[PICK:PICK + 4]:
+            f = np.array([x - p[0], p[1] - z]); d = np.hypot(*f); hw = at[2] if len(at) > 2 else 0.9; top = at[3] if len(at) > 3 else hw * 2 * H / W - 0.3; fr = (f / d, hw, top, top - hw * 2 * H / W)
+            try: im = photo(p[3], *fr)
+            except Exception as e: print('  not read', p[3], str(e)[:90]); im = None
+            if im: break
+        else: print('nothing near', at); continue
+        J.append((x, z, [p[3], p[4], round(d)], im, 'from %.0f,%.0f' % (p[0], p[1]), '')); V.append([p[0], p[1], float(fr[0][0]), float(-fr[0][1]), *fr[1:]]); continue
     k = T.query(shapely.Point(x, -z), predicate='intersects')
     if not len(k): print('no building at', x, z); continue
     b = G[int(k[0])]; q = b['poly'].representative_point(); v = [a for a in SEEN.get(f'{q.x:.1f},{-q.y:.1f}', []) if a[7]] or SEEN.get(f'{q.x:.1f},{-q.y:.1f}', [])

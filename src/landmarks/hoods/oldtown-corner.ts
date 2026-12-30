@@ -35,7 +35,7 @@ const RB = 0x96422f;
 function drug(k: Kit, w: Wall) {
   const { p, S, L } = front(k, w, { h: 6.2, wall: RB, bands: [[6.0, 0.24, 0x7c3527]] }); S.box(0.05, 0.3, 0, 0.12, 0.8, L * 2, 0x833828, B, 'kb'); return { p, S, L };
 }
-const niche = (S: Shape, z: number, w: number, y: number, h: number, c = 0x833726) => { const r = w / 2; S.box(0.0, y + (h - r) / 2, z, 0.02, h - r, w, c, B, 'kb'); lunette(S, 0.012, y + h - r, z, r, r, c, B); rib(S, 0.03, y + h - r, z, r, r, 0.14, 0xa34c37, B); };
+export const niche = (S: Shape, z: number, w: number, y: number, h: number, c = 0x833726) => { const r = w / 2; S.box(0.0, y + (h - r) / 2, z, 0.02, h - r, w, c, B, 'kb'); lunette(S, 0.012, y + h - r, z, r, r, c, B); rib(S, 0.03, y + h - r, z, r, r, 0.14, 0xa34c37, B); };
 const plate = (p: Place, t: string, y: number, z: number, w: number) => p.board(w, 0.52, (c, W, H) => { box(c, 0, 0, W, H, '#e8e6e0'); write(c, t, W / 2, H / 2, W * 0.8, H * 0.72, '#b0353a', { font: SANS, weight: 500 }); }, 0.1, y, z, { on: true, key: `pl:${t}` });
 function drugWells(k: Kit) {
   const { p, S } = drug(k, [1278.6, 938.32, 1279.1, 964.22]); for (const z of [11.05, 9.1, 7.4, 5.75, 4.05, 2.35, 0.75, -0.95]) { oval(S, 0.02, 2.75, z, 0.72, 0.42, 0x7a3323, B); oval(S, 0.04, 2.75, z, 0.58, 0.31, 0x23282b, M.WINDOW); }
@@ -140,4 +140,4 @@ export function corner() {
   houses(1278, 888, e1639); houses(1279, 951, drugWells); houses(1300, 964, drugNorth); houses(1283, 1027, e1551); houses(1256, 1014, w1560); houses(1255, 1003, foxEast); houses(1244, 997, foxNorth); houses(1281, 998, corner1563); houses(1298, 995, corner1563n);
   houses(1286, 1218, burton1447); houses(1372, 994, white145); houses(1381, 1003, white145w); houses(1430, 1003, strip121); houses(1202, 967, alley); houses(1245, 930, upstairs); houses(1253, 845, w1640);
 }
-export const garage = pipers, loftNorth = (k: Kit) => loft(k, [1177.9, 997.55, 1150.08, 998.9], 6), loftWest = (k: Kit) => loft(k, [1150.08, 998.9, 1150.62, 1033.0], 7);
+export const garage = pipers, loftNorth = (k: Kit) => loft(k, [1177.9, 997.55, 1150.08, 998.9], 6), loftEast = (k: Kit) => loft(k, [1178.47, 1032.55, 1177.9, 997.55], 7);

@@ -3,7 +3,7 @@ import type { Game } from '../../game/game';
 import { clearWall, group, quarter, write, box, type Kit } from '../exteriors/kit';
 import { decks, plain } from './goldcoast-drive';
 import { High } from './towersnorth-kit';
-import { garage, loftNorth, loftWest } from './oldtown-corner';
+import { garage, loftNorth, loftEast } from './oldtown-corner';
 
 /** 1250 N LaSalle, after the view from the Hancock tower: pale ribs from the garage to the roof, balconies in the bays between them, bare ends with joints. */
 function lasalle1250(k: Kit) {
@@ -62,7 +62,7 @@ const boxes = (ax: number, az: number, bx: number, bz: number, y: number, key: s
 
 /** Towers and blocks of Old Town that carry more than their page can say. */
 export function towers(g: Game) {
-  group(g, 'ot-lasalle1250', 1380, 1642, 420, lasalle1250); group(g, 'ot-royalton', 1024, 1236, 300, royalton); group(g, 'ot-pipers', 1148, 967, 240, garage); group(g, 'ot-loft', 1164, 1012, 300, loftNorth, loftWest);
+  group(g, 'ot-lasalle1250', 1380, 1642, 420, lasalle1250); group(g, 'ot-royalton', 1024, 1236, 300, royalton); group(g, 'ot-pipers', 1148, 967, 240, garage); group(g, 'ot-loft', 1164, 1012, 300, loftNorth, loftEast);
   clearWall(g, 850.7, 1687.5, 877, 1686.9, 4); group(g, 'ot-market', 864, 1690, 260, market);
   quarter(g, 'ot-wellsnew', 1296, 1610, [['ot-wells1325', 1293, 1498, 300, wells1325], ['ot-wells1219', 1298, 1727, 240, wells1219]]);
   quarter(g, 'ot-boxes', 1010, 1115, [['ot-boxes1', 1021, 1128, 200, boxes(1022, 1150.3, 1020.7, 1105, 9, 'ot-boxes')], ['ot-boxes2', 958, 1086, 200, boxes(958.1, 1075.8, 958.8, 1097.6, 7.4, 'ot-boxes')]]);

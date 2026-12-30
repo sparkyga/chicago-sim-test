@@ -1465,8 +1465,6 @@ const ROWS: Row[] = [
   // W Belmont, a store on its own lot
   [-3091.4, -2172.1, -3081.8, -2171.7, 4.54, 'WILD FORK FOODS', 0.045, 5.02, 1.2], // 2340
   // W North
-  [-298.8, 1028.0, -308.8, 1028.1, 4.63, 'WILD FORK'], // 1001
-  [-424.8, 1036.9, -434.8, 1037.2, 4.41, 'JIFFY LUBE'], // 1049
   // N Clark, north of Fullerton
   [630.3, -1005.8, 633.3, -998.8, 7.76, 'BRIDAL SHOES'], // 2545
   [612.5, -996.2, 609.6, -1002.9, 7.78, 'TORO JAPANESE'], // 2546

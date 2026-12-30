@@ -22,8 +22,6 @@ const HALSTED: Row[] = [
   { at: [137.94, 1258.94, 138.13, 1236.25], shops: [{ w: 7, c: BR, k: art, d: 'n' }, { n: 'ETHAN ALLEN', w: 15, c: BR, k: art }] },
   { at: [137.18, 1221.62, 136.51, 1191.29], shops: [{ w: 9, c: 0x4a4540, k: art, d: 'n' }, { n: 'LA-Z-BOY', w: 12, c: 0x4a4540, k: art }, { w: 9, c: 0x4a4540, k: art, d: 'n' }] },
   { at: [136.97, 1190.22, 136.38, 1168.12], shops: [{ w: 11, c: STONE, k: rent }, { w: 11, c: STONE, k: shut }] },
-  { at: [196.95, 1019.18, 164.36, 1019.5], shops: [{ n: 'JOYBIRD', w: 10, c: 0x35565a, k: art }, { w: 6, c: COAL, k: shut }, { n: 'DESIGN WITHIN REACH', w: 16, c: 0xd9d5ca, fg: dark, k: art }] },
-  { at: [155.33, 1031.93, 156.82, 1086.53], shops: [{ w: 14, c: 0xd9d5ca, k: art, d: 'n' }, { n: 'VETERINARY EMERGENCY', w: 16, c: 0x35506a, k: shut }, { w: 12, c: COAL, k: art, d: 'n' }, { w: 12, c: COAL, k: shut, d: 'n' }] },
 ];
 const DIVISION: Row[] = [
   { at: [1273.76, 1803.41, 1210.36, 1804.84], shops: [{ n: 'ALDI', w: 22, c: 0x2e4560, k: goods, sz: 0.62 }, { w: 10, c: COAL, k: goods, d: 'n' }, { w: 11, c: COAL, k: shut }, { w: 10, c: STONE, k: art }, { w: 10, c: STONE, k: rent }] },

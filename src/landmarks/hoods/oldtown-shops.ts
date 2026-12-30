@@ -48,7 +48,6 @@ const WEST: Row[] = [ // the west side from Schiller Street to Burton Place
   { at: [1264.1, 1349.16, 1263.56, 1321.57], shops: [{ w: 9, c: MOSS, k: shut }, { w: 9, c: 0x4a4038, k: art }, { w: 9, c: 0x4a4038, k: shut }] },
   { at: [1264.04, 1318.69, 1263.8, 1309.23], shops: [{ c: MOSS, k: rent }] },
   { at: [1263.68, 1306.49, 1262.98, 1277.98], shops: [{ w: 9, c: 0x4a4038, k: green }, { w: 10, c: 0x4a4038, k: shut }, { w: 9, c: MOSS, k: shut }] },
-  { at: [1264.9, 1362.74, 1264.79, 1357.25], top: 4.15, shops: [{ n: "WINNIE'S", c: 0xe2dfd6, fg: '#3a4a5c', k: cafe, f: SERIF }] },
   { at: [1258.46, 1137.74, 1258.37, 1131.03], shops: [{ c: MOSS, k: shut }] }, // may be torn down since May 2026, so nobody is in it
 ];
 /** Names on walls that are drawn elsewhere: the wall, the name, height and place of its middle, size, letters and board. */
@@ -56,7 +55,6 @@ const NAMES: [w: [number, number, number, number], t: string, y: number, z: numb
   [[1285.07, 1084.43, 1285.16, 1090.73], "WOODIE'S FLAT", 4.05, 0.2, 4.4, 0.55, '#f2ead4', '#2c463c', 0.2, true],
   [[1284.02, 1115.44, 1283.93, 1139.06], 'THE VIG', 4.3, 9.4, 3.2, 0.6, '#f2ead4', '#2c3a34', 0.32],
   [[1287.55, 1302.19, 1287.92, 1321.81], 'THE SCOUT', 5.72, 0, 5.2, 0.8, '#f2ead4', '#2a2c2e', 0.2],
-  [[1260.59, 1215.17, 1260.34, 1207.86], 'THE FIRE PLACE INN', 5.15, 0, 5.6, 0.5, '#f0d9a0', '#2a2c2e', 0.36, true],
   [[1272.32, 1661.73, 1272.13, 1654.45], "DECLAN'S IRISH PUB", 3.75, 0, 5.4, 0.55, '#e8d9b0', '#2a3a31', 0.3, true],
 ];
 function names(k: Kit) {
