@@ -214,4 +214,5 @@ export const nearnorth: Page[] = [
   { at: [176.3, 1042.4], what: '745-755 W North Avenue at Halsted, furniture shops (dark metal and grey concrete, street photos of 2022 and 2023)', shop: true, made: true, kind: 'store', flat: true, floors: 2, high: 10.8, wall: 0x505358, side: 0x505358, win: 'wide', frame: 'black', top: 'coping', edge: 'none' },
   { at: [764.0, 1022.7], what: '455 W North Avenue, a chophouse', shop: true, made: true },
   { at: [684.3, 1030.3], what: '511 W North Avenue, an animal clinic', shop: true, made: true },
+  { at: [585.7, 1578.6], what: '1312 N Clybourn: red-orange brick, tall windows under arched caps, a white shop floor with a blue band (street photo of October 2022)', kind: 'store', flat: true, high: 13.4, wall: 0x9c4e3c, side: 0xa07a62, shop: true, win: 'tall', head: 'arch', trim: 'limestone', frame: 'white', top: 'coping', edge: 'none', bay: 'none', marks: [] },
 ];
