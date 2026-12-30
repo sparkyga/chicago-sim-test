@@ -19,7 +19,7 @@ f = f'{OUT}/full.json'; old = os.path.getmtime(f) if os.path.exists(f) else 0
 if any(os.path.getmtime(g) > old for g in glob.glob('src/world/book/*.ts')): subprocess.run(['node', '.v2/bin/pages.mjs', f, 'full'], check=True, stdout=subprocess.DEVNULL)
 G = json.load(open(f))['full']; T = shapely.STRtree([shapely.Point(p['at'][0], -p['at'][1]) for p in G])
 def page(b): k = T.query(b['poly'], predicate='intersects'); return G[int(min(k))] if len(k) else None
-if os.environ.get('AT'): L = [min(K, key=lambda k: math.dist(eval(k), eval(a))) for a in os.environ['AT'].split()]
+if os.environ.get('AT'): xy = {k: eval(k) for k in K}; L = [min(xy, key=lambda k: math.dist(xy[k], eval(a))) for a in os.environ['AT'].split()]
 else:
     pts = [(float(m[1]), float(m[2]), os.path.basename(g)[:-3]) for g in glob.glob('.v2/hoods/*.md') if 'towers' not in g and 'parks' not in g for m in re.finditer(r'\[(-?[\d.]+), (-?[\d.]+)\]', open(g).read())]; part = lambda x, z: min(pts, key=lambda a: (a[0] - x) ** 2 + (a[1] - z) ** 2)[2]; L = []
     for i, r in enumerate(sys.argv[3:]):
@@ -79,15 +79,17 @@ if __name__ == '__main__':
         O.save(f"{D}/{os.environ['BIG']}.jpg", quality=88); sys.exit()
     os.makedirs(f'{D}/g', exist_ok=True); json.dump([dict(n=n, out=f'{D}/g/{n}.jpg', **shots[n]) for n in N], open(f'{D}/shots.json', 'w')); game = subprocess.Popen(['node', '.v2/bin/pairs.cjs', f'{D}/shots.json', str(W), str(H)])
     def load(s):  # the photos come in while the game draws
-        try: straight.get(straight.meta(s['id'])['thumb_2048_url'], f"i_{s['id']}.jpg")
+        f = f"{OUT}/photo/c_{s['id']}_{s['k']}_{W}x{H}.jpg"
+        try:
+            if not os.path.exists(f): photo(s).save(f, quality=92)
         except Exception as e: print('no photo', s['id'], str(e)[:80])
-    with ThreadPoolExecutor(3) as ex: list(ex.map(load, {s['id']: s for s in shots.values() if s}.values()))
+    with ThreadPoolExecutor(3) as ex: list(ex.map(load, [s for s in shots.values() if s]))
     if game.wait(): sys.exit('the game drew nothing')
     for s in range(0, len(N), PER):
         O = Image.new('RGB', ((W * 2 + 12) * 2, (H + 20) * ((min(PER, len(N) - s) + 1) // 2)), (20, 20, 20)); d = ImageDraw.Draw(O)
         for i, n in enumerate(N[s:s + PER]):
             x, y = (i % 2) * (W * 2 + 12), (i // 2) * (H + 20); t = K[L[n]].get('tags') or {}; d.text((x + 4, y + 3), f"#{n}  {t.get('addr:housenumber', '')} {t.get('addr:street', '')}   {L[n]}   photo {shots[n]['date']} {shots[n]['d']} m  |  right: game", fill=(255, 255, 90), font_size=14)
-            try: O.paste(photo(shots[n]), (x, y + 20))
+            try: q = f"{OUT}/photo/c_{shots[n]['id']}_{shots[n]['k']}_{W}x{H}.jpg"; O.paste(Image.open(q) if os.path.exists(q) else photo(shots[n]), (x, y + 20))
             except Exception as e: d.text((x + 4, y + 40), str(e)[:60])
             if os.path.exists(g := f'{D}/g/{n}.jpg'): O.paste(Image.open(g), (x + W + 2, y + 20))
         O.save(f"{D}/{('o' + str(NTH) + '-') if os.environ.get('ONLY') else ''}{s // PER:02d}.jpg", quality=86)

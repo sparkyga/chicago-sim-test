@@ -216,7 +216,6 @@ const fresh: Page[] = [
 ];
 
 /** Diversey, Southport, Lincoln, Sheffield and Halsted, the smaller houses between those that have a page of their own already. Drawn like the others from the records, none like its neighbor. */
-const SHOP: Look = { kind: 'store', base: 0.2, trim: 'limestone', frame: 'black', win: 'pair', head: 'stone', top: 'metal', edge: 'corbel', marks: ['belt'], bay: 'none' };
 const avenues: Page[] = [
   { at: [195, -1890.8], what: '3001-3025 N Clark at Wellington, 1985: a low bent row of eight shops behind its car park, tan brick under one pale band; licences of December 2026, shape from the air, no photo', kind: 'store', base: 0.15, wall: 0xb09a7c, trim: 'cream', frame: 'black', win: 'wide', head: 'none', top: 'coping', edge: 'band', marks: [], bay: 'none', shop: false, made: true, roof: 0xdcdad3 },
   { at: [156.3, -1445.5], what: '740 W Diversey at Burling: one drug store with its door on the cut corner, sand brick, flat; licence of December 2026, shape from the air, no photo', kind: 'store', round: true, base: 0.15, wall: 0xbda883, trim: 'cream', frame: 'black', win: 'wide', head: 'none', top: 'coping', edge: 'band', marks: ['quoins'], bay: 'none', shop: false, made: true, roof: 0xdcdad3 },

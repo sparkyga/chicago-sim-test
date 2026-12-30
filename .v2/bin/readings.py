@@ -23,8 +23,11 @@ J = json.load(open(f'{OUT}/full.json')); HUNG = shapely.STRtree([shapely.Point(x
 c = f'{OUT}/cleared.json'
 if not os.path.exists(c) or any(os.path.getmtime(g) > os.path.getmtime(c) for g in glob.glob('src/landmarks/**/*.ts', recursive=True)): import subprocess; subprocess.run(['node', 'tests/tools/cleared.mjs', c], check=True, stdout=subprocess.DEVNULL)
 WHOLE = shapely.union_all([shapely.Polygon([(x, -z) for x, z in r]).buffer(0) for r in json.load(open(c)) if len(r) > 2]); shapely.prepare(WHOLE)
+ORIELS = json.load(open('.v2/oriels-at.json')) if os.path.exists('.v2/oriels-at.json') else {}
 FIT = json.load(open('.v2/fit-lakevieweast.json')) if os.path.exists('.v2/fit-lakevieweast.json') else {}
-hexa = lambda v: int(v, 16) if isinstance(v, str) else v
+def hexa(v):
+    """A colour as read, with a sixth of its strength taken out where it is strong: the light of the game makes red and orange brick glow more than the street does."""
+    v = int(v, 16) if isinstance(v, str) else v; c = [v >> 16, v >> 8 & 255, v & 255]; g = c[0] * .3 + c[1] * .59 + c[2] * .11; k = 0.17 * min(1, max(0, (max(c) - min(c)) / max(1, max(c)) - 0.25) / 0.2); return sum(round(a + (g - a) * k) << s for a, s in zip(c, (16, 8, 0)))
 for d in sys.argv[1:]:
     L = {l.split(' | ')[0]: l.split(' | ')[1:3] for l in open(f'{d}/list.txt')}; R = {}
     shots = {str(s['n']): s for s in json.load(open(f'{d}/shots.json'))}
@@ -68,7 +71,8 @@ for d in sys.argv[1:]:
         elif r.get('roof') in ('gable', 'side', 'hip', 'mansard'): p.pop('flat', None)
         for a in ('high', 'base', 'round', 'roof', 'door', 'flat'):  # my corrections may say these too
             if a in r and a != 'roof' and a in ('high', 'base', 'round', 'flat'): p[a] = r[a]
-        if hung: p.update(made=True, bay='none', porch='none')  # the walls stay flat behind what hangs on them
+        if ORIELS.get(at): p.update(top='coping', edge='none'); p.pop('metal', None)  # its cornice is drawn by hand
+        if hung or at in ORIELS: p.update(made=True, bay='none', porch='none')  # the walls stay flat behind what hangs on them
         note = re.sub(r'\s+', ' ', r.get('note') or r.get('front') or '').strip(); note = (note if len(note) < 190 else note[:190].rsplit(' ', 1)[0]).rstrip('.;:, '); year = shots[n]['date'][:4] if n in shots else '2022'
         old_what = old.get('what', ''); m = re.search(r'\b(1[89]\d\d|20[0-2]\d)s?\b', old_what.split(':')[0]); a = re.sub(r'^(\S+) (North|South|West|East) (.*?) (Street|Avenue|Parkway|Place|Road|Boulevard|Drive|Court)\b', lambda q: f'{q[1]} {q[2][0]} {q[3]}', address).strip()
         p['what'] = f"{a}{', ' + m[1] if m else ''}: {note + '; ' if note else ''}street photo of {year}"; store[at] = dict(old={**old, 'part': None}, page=p); told['page'] += 1

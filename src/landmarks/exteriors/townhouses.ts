@@ -30,7 +30,7 @@ export function plain(S: Shape, y: number, z: number, w: number, h: number, lit:
 export const edge = (r: XZ[], i: number): [number, number, number, number] => { const a = r[i], b = r[(i + 1) % r.length]; return [a[0], a[1], b[0], b[1]]; };
 
 /** Coping on a wall round an outline, mitred at the corners: `out` metres over the wall outside, `inn` inside. */
-export function rim(S: Shape, r: XZ[], y0: number, y1: number, out: number, inn: number, color: number, code = CUT) {
+export function rim(S: Shape, r: XZ[], y0: number, y1: number, out: number, inn: number, color: number, code: number = CUT) {
   const n = r.length, side = (i: number): XZ => { const [ax, az, bx, bz] = edge(r, (i + n) % n), l = Math.hypot(bx - ax, bz - az); return [-(bz - az) / l, (bx - ax) / l]; };
   const at = (i: number, d: number, y: number) => { const [a, b] = side(i - 1), [c, e] = side(i), k = d / Math.max(0.35, 1 + a * c + b * e), v = r[i % n]; return [v[0] + (a + c) * k, y, v[1] + (b + e) * k]; };
   for (let i = 0; i < n; i++) { const j = i + 1; S.quad(at(i, out, y1), at(j, out, y1), at(j, -inn, y1), at(i, -inn, y1), color, code); S.quad(at(i, out, y0), at(j, out, y0), at(j, out, y1), at(i, out, y1), color, code); S.quad(at(j, -inn, y0), at(i, -inn, y0), at(i, -inn, y1), at(j, -inn, y1), color, code); }
