@@ -3,7 +3,7 @@ import type { Pack } from '../format';
 import { STYLE } from '../palette';
 import { capIndices } from './buildings';
 import { COURT, tight } from './court';
-import { blocky, crossOn, CUT, TURRET, METALS, SHOP_H, TOP, MARK, TRIMS, dice, flankOf, floors, frontOf, grand, lookOf, nameId, nameOf, pageOf, paintOf, partOf, placeOf, rowOf, signOf, storeysOver, tradeOf, WORKS, type Bay, type Look } from './look';
+import { blocky, crossOn, CUT, TURRET, METALS, PORCH, SHOP_H, TOP, MARK, TRIMS, dice, flankOf, floors, frontOf, grand, lookOf, nameId, nameOf, pageOf, paintOf, partOf, placeOf, rowOf, signOf, storeysOver, tradeOf, WORKS, type Bay, type Look } from './look';
 import { TYPE, boxColor, lateFront } from './late';
 import { FRONT, LEASE, OVER, names, shops, type Edge, type Stretch } from './shops';
 import { gableOf } from './gables';
@@ -274,7 +274,7 @@ export function buildFacades(p: Pack, land?: { at(x: number, z: number): number 
             }
             to = idx;
           }
-          if (kind === 2 && ground && !plain && !shop && st >= STYLE.FRAME && st <= STYLE.MODERN && L < 13.5 && vf[i] & 4 && dice(sd, 71) < 0.045) { // a flag on a pole beside the door
+          if (kind === 2 && ground && !plain && !shop && st >= STYLE.FRAME && st <= STYLE.MODERN && L < 13.5 && vf[i] & 4 && dice(sd, 71) < 0.045 && !(K.b0 > 0.4 && !K.inside && !K.beside && (K.porch === PORCH.PIERS || K.porch === PORCH.WIDE || K.porch === PORCH.CLOSED || K.porch === PORCH.POSTS && (dice(K.row, 66) < 0.6 || !!pageOf(a, b))))) { // a flag on a pole beside the door, where no broad porch has its roof (houseTrim.ts)
             // Beside the roof over the door, not in it, not in a bay and not over the flight along the wall; over a sidewalk high enough to walk under.
             const w = [1.05, 1.16, 1.16, 1.61, 9, 1.56, 1, 1.25, 1.4, 1.61][K.porch] + (twin ? 0.3 : 0) + 0.2, u = (at0 > L / 2 ? [-1, 1] : [1, -1]).filter((k) => k !== K.beside).map((k) => at0 + k * w).find((u) => u > 0.35 && u < L - 0.35 && !F.bays.some((q) => Math.abs(q.u - u) < q.w / 2 + 0.12)), g = u === undefined ? 0 : under(ax + ux * u + nx * 1.4, az + uz * u + nz * 1.4);
             if (u !== undefined) {
