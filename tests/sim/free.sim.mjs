@@ -127,6 +127,14 @@ const w = new Walker(s), T = 220, [a0, a1, b0, b1] = W.span;
     // Where there is no room beside it, whoever asks twice stands where it was.
     if (G.riding && !G.leave()) { s.run(0.4); if (!G.leave()) what(`cannot be left: ${said.at(-1)}`); else { s.run(0.5); if (G.riding || W.collision.blocked(P.x, P.z, P.y + 0.3, P.y + 1.6)) what('leaves its rider in a wall'); } }
   }
+  // Off three roofs at a slant: the edge carries the tail until it is past it. It once sank through the house, and there the bus stood for good.
+  for (const [id, x, y, z, yaw, v0] of [['bus', 579.53, 18.13, -2523.23, 0.58, 10.6], ['hover', 608.34, 17.4, -2504.31, 5.21, 1.9], ['cab', 313.59, 17.02, -2023.05, -0.04, 15]]) {
+    keys(s); G.forget(); await load(s, x, z, 130); game.settled = true;
+    for (let k = 0, ok = false; k < 900 && !ok; k++) { const u = x + Math.cos(k) * k * 0.1, w = z + Math.sin(k) * k * 0.1, g = W.surface(u, w); if (g.water || W.collision.blocked(u, w, g.y + 0.2, g.y + 1.7)) continue; game.arrive(u, w, 0); P.y = g.y; P.grounded = true; ok = G.summon(id); }
+    const v = G.current; v.age = 1; s.run(0.2); Object.assign(v, { x, y, z, yaw, vx: -Math.sin(yaw) * v0, vz: -Math.cos(yaw) * v0, vy: 0, speed: v0, grounded: true, slope: 0, spot: [x, z, yaw], idle: 0, drift: null, mark: [x, z, yaw] });
+    let deep = 0; keys(s, 'KeyW'); s.run(3.5, () => { if (!v.adrift) deep = Math.max(deep, ...v.def.off.map((o) => { const [a, b] = v.forward(o), e = W.collision.resolve(a, b, v.y, v.y + v.def.h, v.def.r, v.def.step * 0.9); return Math.hypot(e.x - a, e.z - b) - v.def.r; })); }); keys(s); s.run(2); n++;
+    if (deep > 0.05) bad.push(`${id} off the roof at ${f(x)}, ${f(z)} is ${f(deep)} m inside the house`); if (G.riding && budge(s) === null) bad.push(`${id} off the roof at ${f(x)}, ${f(z)} does not move`);
+  }
   t.ok(n > 8 && !bad.length, `on wheels and in the air: ${n} driven into something can all be moved and left${none.length ? `; no room for ${none.length}` : ''}${list(bad)}`);
 }
 

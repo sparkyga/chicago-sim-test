@@ -43,7 +43,8 @@ const t = suite('window'), LOOK = { hat: 'none', hair: 'short', glasses: 'none' 
 
 const s = await boot({ radius: 160, time: '2026-01-20T14:00:00-06:00' }), { game: G, player: P, world: W, input } = s, T = G.trains, seat = T.seat, ride = T.ride, F = T.fleet, C = s.conditions, counts = () => s.store.data.counts;
 s.store.data.camera.foot = 'first';
-const load = async () => { for (let i = 0; i < 1500 && !W.isReady(P.x, P.z, 60); i++) { W.update(P.x, P.z); await pause(); } };
+/** Until the ground is there and the stations that belong to it have been built: a train waits at the platform for that, and nothing comes while a test lets time pass without a pause. */
+const load = async () => { for (let i = 0; i < 4000 && !(W.isReady(P.x, P.z, 60) && G.sites.ready(P.x, P.z)); i++) { W.update(P.x, P.z); G.sites.update(0, P.x, P.z); await pause(); } };
 /** Aboard a train of route r at a station, in seat `no`. */
 const board = async (id, r, no = 2) => {
   const st = T.stations.find((q) => q.plan.id === id), l = T.lines[r], h = l.halts.findIndex((q) => q.id === id);
