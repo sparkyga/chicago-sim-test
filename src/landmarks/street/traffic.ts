@@ -380,7 +380,7 @@ export class Traffic {
       if (o === c || (!c.crossing && N.way[o.track] === way) || Math.abs(o.y - c.y) > 3) continue;
       if (!c.crossing && N.way[o.track] === (way ^ 1)) { // it comes towards us: wait short of the place where it is back on its side
         const l = N.length[way >> 1], g = l - o.br - c.r - c.len / 2;
-        if (l - o.r > c.r - (c.len + o.len) / 2 && N.offset(c.track, c.r) - c.hw - 0.4 < o.hw - o.bd) this.behind(g - 1, 0, 1);
+        if (l - o.r > c.r - (c.len + o.len) / 2 && (N.offset(c.track, c.r) - c.hw - 0.4 < o.hw - o.bd || this.between(o, o.aside, o.swing, c) < 0.4)) this.behind(g - 1, 0, 1);
         continue;
       }
       const dx = o.x - c.x, dz = o.z - c.z, f = dx * c.hx + dz * c.hz, w = c.hw + o.hw + 0.35;
@@ -648,12 +648,12 @@ export class Traffic {
     // Pavement: further lanes of this direction, or those of the other one.
     const r = c.r + (a + b) / 2 - c.s;
     if (N.offset(c.track, r) - out < this.leftmost(way, r, c.d) - 0.5) return false;
-    const L = N.length[way >> 1], back = this.ofWay(P, end);
+    const L = N.length[way >> 1], back = this.ofWay(P, end), first = from + c.front - 0.2, S: Car['swing'] = [Math.max(c.s + c.front, first - out * 3 - 3), first, to, end];
     for (const o of this.cars) {
       if (o === c || Math.abs(o.y - c.y) > 3 || o.parked) continue;
       if (!o.crossing && N.way[o.track] === (way ^ 1)) { // oncoming on the same street: could it still stop in time?
         const at = L - o.r;
-        if (o.d - o.hw < out - N.offset(c.track, r) + c.hw + 0.4 && at > c.r - k - o.len / 2 && at - o.len / 2 < back + 4 + o.v * 0.9 + (o.v * o.v) / 4) return false;
+        if ((o.d - o.hw < out - N.offset(c.track, r) + c.hw + 0.4 || this.between(c, out, S, o) < 0.4) && at > c.r - k - o.len / 2 && at - o.len / 2 < back + 4 + o.v * 0.9 + (o.v * o.v) / 4) return false;
         continue;
       }
       const dx = o.x - c.x, dz = o.z - c.z, f = dx * c.hx + dz * c.hz, side = dz * c.hx - dx * c.hz, same = o.hx * c.hx + o.hz * c.hz, l = k + o.len / 2;
@@ -663,12 +663,20 @@ export class Traffic {
       else if (same < 0.3) { if (Math.abs(f) < to - c.s + 10) return false; } else if (f < 0) { if (side < -0.9 && f > -l - 3 - Math.max(0, o.v - 2) * 3) return false; } // passing us
       else if (f - l < end - c.s + 2 && o.v < 5) return false;
     }
-    const S = c.swing;
-    S[1] = from + c.front - 0.2; S[0] = Math.max(c.s + c.front, S[1] - out * 3 - 3); S[2] = to; S[3] = end;
+    S.forEach((v, i) => { c.swing[i] = v; });
     at(P, end, this.p);
     c.bx = this.p[0]; c.bz = this.p[1]; c.br = back; c.bd = N.offset(c.track, r) - out;
     c.aside = out;
     return true;
+  }
+
+  /** Room between two who meet on one street where one of them swings out, at the narrowest place of it: not where they are now, for at some corners the lanes come closer together. */
+  private between(a: Car, out: number, swing: ArrayLike<number>, o: Car) {
+    const N = this.net, P = a.path, L = N.length[N.way[a.track] >> 1]; let least = 1e9, i = 0;
+    for (let s = Math.max(a.s - a.len / 2, 0); ; s += 2.5) {
+      const q = Math.min(s, swing[3]); i = piece(P, q, i); const f = Math.max(0, Math.min(1, (q - P.s[i]) / (P.s[i + 1] - P.s[i] || 1))), r = P.r[i] + (P.r[i + 1] - P.r[i]) * f;
+      least = Math.min(least, P.d[i] + (P.d[i + 1] - P.d[i]) * f - out * bump(swing, q) + N.offset(o.track, L - r)); if (q >= swing[3]) return least - a.hw - o.hw;
+    }
   }
 
   /** How far left of its line a car is at a point of its lane: around something, at the curb, or between two lanes. */

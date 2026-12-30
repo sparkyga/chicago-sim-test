@@ -18,8 +18,8 @@ export const seen = photos([
   [615.5, -2320.3, '400-17-5500-0--104-3d0--00--7', { roof: 0xdcdad3 }], // 515-519 W Melrose: green glass, green glass band across right half
   [965.2, -1714.1, '40061715500-050004-3e0--10--9'], // 331 W Oakdale: taller middle part, lower wings
   [962.6, -1760.2, '20135000030-020004-3e2--10--3'], // 338 W Oakdale: battlements, round stone door arch, tall round window, stone balcony
-  [337.6, -1751.9, '30d32010421-1260-4-3e0--00--5'], // 640 W Oakdale: dark cornice, half round window over the door
-  [326.2, -1753.2, '20032012521-0--004-3e0--00--2'], // 644-646 W Oakdale: dark overhanging cornice, raised brick rectangles, tall evergreen hedge
+  [337.6, -1751.9, '30d3201041201260-4-3e0--00--5'], // 640 W Oakdale: dark cornice, half round window over the door
+  [326.2, -1753.2, '2003201251200--004-3e0--00--2'], // 644-646 W Oakdale: dark overhanging cornice, raised brick rectangles, tall evergreen hedge
   [314.4, -1757, '200370--0---02-c04-380--00---'], // 648 W Oakdale: rough stone base, large tree before the front
   [504.9, -2798.3, '208-1015500-056004-3d0--00-54'], // 555 W Stratford Place: long dark green canopy across the ground floor
   [472.4, -2834.6, '206-3405500-050104-3d0--10--1'], // 558 W Stratford Place: orange wood band under long window strip, low stone garden wall

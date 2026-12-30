@@ -14,10 +14,10 @@ if any(a.startswith('COUNT=') for a in sys.argv):  # no map needed
     import json, math, os, re
     O = dict(a.split('=', 1) for a in sys.argv[2:]); key = json.load(open(f"{os.environ.get('OUT', '/tmp/v2out')}/ab/{sys.argv[1]}-{O.get('OUT', 'ab')}.key.json")); R = {}
     for q in open(O['COUNT']):
-        if (m := re.match(r'\W*(\d+)\s*\|\s*(left|right|same)\s*\|\s*(.*)', q)) and m[1] in key['left']: R[m[1]] = ('same' if m[2] == 'same' else ('before', 'after')[(key['left'][m[1]] == 'after') == (m[2] == 'left')], m[3].strip(' |\n'))
+        if (m := re.match(r'\W*(\d+)\s*\|\s*(left|right|same)\b\s*\|?\s*(.*)', q)) and m[1] in key['left']: R[m[1]] = ('same' if m[2] == 'same' else ('before', 'after')[(key['left'][m[1]] == 'after') == (m[2] == 'left')], m[3].strip(' |\n'))
     n = {w: sum(r[0] == w for r in R.values()) for w in ('after', 'before', 'same')}; a, t = max(n['after'], n['before']), n['after'] + n['before']; p = min(1, 2 * sum(math.comb(t, i) for i in range(a, t + 1)) / 2 ** t) if t else 1
     for w in ('before', 'after'): print(f'{w} closer:'); [print(f'  {k}  {r[1]}') for k, r in R.items() if r[0] == w]
-    print(f"{key['states'][0]} -> {key['states'][1]}: after closer {n['after']}, before closer {n['before']}, no difference {n['same']}, not answered {len(key['left']) - len(R)}. Chance alone gives a gap this wide in {p:.0%} of all cases."); sys.exit()
+    print(f"{key['states'][0]} -> {key['states'][1]}: after closer {n['after']}, before closer {n['before']}, no difference {n['same']}, not answered {len(key['left']) - len(R)}. Chance alone gives a gap this wide in {f"{p:.1%}" if p >= 0.001 else "less than 0.1%"} of all cases."); sys.exit()
 from pick import *; from lines import read, F
 import random, tempfile, shutil, time
 from PIL import Image, ImageDraw, ImageFont

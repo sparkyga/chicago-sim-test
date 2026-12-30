@@ -58,7 +58,9 @@ export function blackbay(k: Kit) {
   D.cyl(x, z, 1.1, 2, 0.5, r, N, bk, 0, false); for (const [a, b] of [[2, 2.7], [5.1, 6.2], [8.6, 9.3]]) D.cyl(x, z, a, b, r, r, N, bk, 0, false); D.cyl(x, z, 2.7, 5.1, r - 0.08, r - 0.08, N, 0x2b363c, M.GLASS, false); D.cyl(x, z, 6.2, 8.6, r - 0.08, r - 0.08, N, 0x2b363c, M.GLASS, false);
   for (const y of [2, 2.65, 5.1, 5.65, 6.15, 8.6]) D.cyl(x, z, y - 0.05, y + 0.08, r + 0.09, r + 0.09, N, lt, 0); for (let i = 0; i < N; i++) { const a = (Math.PI * 2 * i) / N; if (Math.cos(a) > -0.35) for (const y of [2.7, 6.2]) D.box(x + Math.cos(a) * (r - 0.03), y + 1.2, z + Math.sin(a) * (r - 0.03), 0.13, 2.4, 0.13, bk, 0, 'kb'); }
   D.cyl(x, z, 9.3, 9.5, r + 0.1, r + 0.34, N, lt, 0); D.cyl(x, z, 9.5, 10.4, r + 0.16, r + 0.16, N, bk, 0, false); D.cyl(x, z, 10.4, 10.65, r + 0.2, r + 0.42, N, lt, 0, true); p.bump(0, x + r, z - r, z + r, 1.6, 10.4);
-  win(D, 0, 1.5, -1.5, 1, 2.2, { trim: 0xb7ae98 }); win(D, 0, 5.4, -1.3, 1.1, 2, { trim: 0xb7ae98 });
+  { const u = -1.55, st = 0xb7ae98; D.box(0.06, 2.45, u, 0.12, 2.9, 1.5, st, CUT, 'kb'); D.box(0.1, 2.2, u, 0.08, 2.4, 1.04, 0x3a2a22, 0, 'kb'); D.box(0.15, 2.55, u, 0.02, 1.2, 0.62, 0x2b363c, M.GLASS, 'kb'); D.box(0.17, 2.05, u - 0.4, 0.05, 0.12, 0.05, 0xc0a860, M.METAL);
+    for (let i = 0; i < 5; i++) { const e = 1.75 - i * 0.24, y = 0.2 * (i + 1); D.box(e / 2, y / 2 - 0.2, u, e, y + 0.4, 1.5, st, CUT, 'b'); p.block([[0, u - 0.75], [e, u - 0.75], [e, u + 0.75], [0, u + 0.75]], -0.4, y); } }
+  win(D, 0, 5.4, -1.3, 1.1, 2, { trim: 0xb7ae98 });
 }
 /** 434 Oakdale Avenue, 1891: the round greystone bay, which goes on above the cornice. */
 export function roundbay(k: Kit) {
