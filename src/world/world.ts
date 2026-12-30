@@ -211,7 +211,7 @@ export class World {
       if (!t) tiles.set(k, (t = []));
       t.push(q - nx - 1, q - 1, q, q - nx - 1, q, q - nx);
     }));
-    const mat = farGroundMaterial(byteTexture(this.overview, w, h), res, byteTexture(outer, m.on, m.on), m.ohalf);
+    const mat = farGroundMaterial(this.far_ = byteTexture(this.overview, w, h), res, byteTexture(outer, m.on, m.on), m.ohalf);
     for (const t of [idx, ...tiles.values()]) {
       const of = new Map<number, number>(), g = new THREE.BufferGeometry(), I = t.map((q) => { let n = of.get(q); if (n === undefined) of.set(q, (n = of.size)); return n; }), P = new Float32Array(of.size * 3), N = new Float32Array(of.size * 3);
       for (const [q, n] of of) { P.set(pos.subarray(q * 3, q * 3 + 3), n * 3); N[n * 3 + 1] = 1; }
@@ -317,6 +317,7 @@ export class World {
   update(x: number, z: number) {
     this.fx = x;
     this.fz = z;
+    if (this.tinted < this.laid.length) this.tint();
     // Attach at most one finished chunk per frame so uploads do not stack up.
     const done = this.ready.shift();
     if (done) { if (this.growing.has(done.k)) this.enrich(done.k, done.r, done.want); else this.attach(done.k, done.r, done.want); }
@@ -496,6 +497,16 @@ export class World {
   level(ring: [number, number][], line: [number, number, number, number], y: [number, number][], was?: number[][], to?: number[]) { this.levels.push({ ring, line, y, was, to }); }
   /** Ground that modules make something else of (landmarks/ground.ts): a ring, its box and which class becomes which. The workers have to know, or trees and gardens would stand on it. */
   laid: { ring: [number, number][]; box: number[]; to: Record<number, number> }[] = [];
+  private tinted = 0; private far_: THREE.DataTexture | null = null; /** What the map has where the picture from afar shows something else. */ private under_ = new Map<number, number>();
+  /** Fields of artificial turf are green from afar as well, all winter. */
+  private tint() {
+    const { w, h, res } = this.man.overview, { x0, z0 } = this.man, had = this.under_.size;
+    for (; this.tinted < this.laid.length; this.tinted++) {
+      const { ring, box: b, to } = this.laid[this.tinted]; if (to[C.LAWN] !== C.TURF && to[C.PITCH] !== C.TURF) continue; const R = new Float32Array(ring.flat());
+      for (let v = Math.max(0, Math.floor((b[2] - z0) / res)); v <= Math.min(h - 1, (b[3] - z0) / res); v++) for (let u = Math.max(0, Math.floor((b[0] - x0) / res)); u <= Math.min(w - 1, (b[1] - x0) / res); u++) { const i = v * w + u; if (to[this.overview[i]] === C.TURF && inRing(R, x0 + (u + 0.5) * res, z0 + (v + 0.5) * res)) { if (!this.under_.has(i)) this.under_.set(i, this.overview[i]); this.overview[i] = C.TURF; } }
+    }
+    if (this.under_.size !== had && this.far_) this.far_.needsUpdate = true;
+  }
   private saplings: number[][] = [];
   /** A tree of a module's own, with its height and the radius of its crown. Its species follows from place and measures like that of a mapped one (`speciesAt` in
    *  render/species.ts): most broad ones under 6.5 m are crab apples. `clearing` does not touch it. Call it while the module registers. */
@@ -727,7 +738,7 @@ export class World {
   /** Class from the 2 m overview, 0 where the map has nothing. */
   private mapped(x: number, z: number): number {
     const { w, h, res } = this.man.overview, u = Math.floor((x - this.man.x0) / res), v = Math.floor((z - this.man.z0) / res);
-    return u < 0 || v < 0 || u >= w || v >= h ? C.NONE : this.overview[v * w + u];
+    const k = u < 0 || v < 0 || u >= w || v >= h ? C.NONE : this.overview[v * w + u]; return k === C.TURF ? this.under_.get(v * w + u) ?? C.PITCH : k;
   }
   /** The same of a block and EDGE cells around it, for its worker. */
   private crop(x0: number, z0: number): Uint8Array {
