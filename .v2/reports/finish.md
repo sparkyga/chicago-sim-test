@@ -14,6 +14,9 @@ To be made again after the last hand-ins, in this order: scripts for tiles (viad
 | UTC | seven days |
 | --- | --- |
 | 02:13 | 0.49 |
+| 02:25 | 0.49 |
+| 02:33 | 0.50 |
+| 02:46 | 0.51 |
 
 ## Tests on the way
 
