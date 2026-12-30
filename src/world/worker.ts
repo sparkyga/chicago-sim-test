@@ -3,7 +3,7 @@ import { loadPack, type Pack } from './format';
 import { floorIn, fronts, type Room } from './build/carve';
 import { HeightGrid, Laid, buildGround, docked, type Level } from './build/ground';
 import { pave } from './build/apron';
-import { buildBlocks, buildPlan, type BlockJob, type PlanJob } from './build/beyond';
+import { buildBlocks, buildLights, buildPlan, buildRows, type BlockJob, type LightJob, type PlanJob, type RowJob } from './build/beyond';
 import { C, isWater, RAISE } from './classes';
 import { buildFar } from './build/buildings';
 import { ballOf } from './build/mesh';
@@ -33,7 +33,7 @@ export interface Straight { ring: Float32Array; line: number[]; y: number[][]; /
 export interface FarJob { id: number; type: 'far'; url: string; /** Not for what lies beyond the map: nothing is written down about the houses there. */ looks?: string }
 /** The same tile cut from small blocks, for the model in the lantern. `coarse` for phones. */
 export interface ModelJob { id: number; type: 'model'; url: string; looks: string; coarse: boolean }
-export type Job = NearJob | FarJob | PlanJob | BlockJob | ModelJob;
+export type Job = NearJob | FarJob | PlanJob | BlockJob | RowJob | LightJob | ModelJob;
 
 const buffers = (o: unknown, out: Set<ArrayBuffer>) => {
   if (ArrayBuffer.isView(o)) out.add(o.buffer as ArrayBuffer);
@@ -242,8 +242,8 @@ class Stand extends HeightGrid {
 self.onmessage = async (e: MessageEvent<Job>) => {
   const j = e.data;
   try {
-    if (j.type === 'blocks' || j.type === 'plan') {
-      const res = j.type === 'blocks' ? await buildBlocks(j) : buildPlan(await loadPack(j.url), j.lite);
+    if (j.type === 'blocks' || j.type === 'plan' || j.type === 'rows' || j.type === 'lights') {
+      const res = j.type === 'blocks' ? await buildBlocks(j) : j.type === 'plan' ? buildPlan(await loadPack(j.url), j.lite) : j.type === 'rows' ? buildRows(await loadPack(j.url), j) : buildLights(await loadPack(j.url), j);
       (self as unknown as Worker).postMessage({ id: j.id, res, gone: trouble.is === 'gone' }, [...buffers(res, new Set())]);
       return;
     }

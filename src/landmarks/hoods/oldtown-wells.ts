@@ -96,11 +96,6 @@ function w1446(k: Kit) {
   // The tower on the corner, black from the first floor up.
   const R: [number, number][] = [[1262.4, 1218.8], [1263.6, 1217.9], [1260.9, 1215.6], [1259.7, 1217.0]]; for (let i = 0; i < 3; i++) { const q = k.wall(...R[i], ...R[i + 1], p.y), l = Math.hypot(R[i + 1][0] - R[i][0], R[i + 1][1] - R[i][1]), D = q.draw; q.frame(0.05); D.box(-0.1, 9.4, 0, 0.2, 11.4, l + 0.1, 0x26282b, 0, 'kb'); D.box(0.1, 15.2, 0, 0.7, 0.6, l + 0.5, 0x1b1c1e); for (const [n, y] of [4.6, 7.8, 11.0].entries()) { for (const z of l > 2 ? [0.8, -0.8] : [0]) { win(D, 0.02, y, z, Math.min(1.0, l * 0.6), 2.1, { cols: 1, rows: 2, frame: 0x3a3c40, trim: 0x3a3c40, sill: false, lit: n === 0 }); if (n === 2) D.box(0.07, y + 1, z, 0.06, 2, Math.min(0.95, l * 0.58), 0xc0925c, M.BOARDS, 'k'); } D.box(0.05, y - 0.55, 0, 0.12, 0.5, l + 0.06, 0x34363a, 0, 'k'); } }
 }
-/** 1448 and 1450, the old rib house, grey since it was rebuilt: a folding glass front, a small box of a room on the roof. */
-function w1448(k: Kit) {
-  const C = 0x656a70, { p, S, L } = front(k, [1260.59, 1215.17, 1260.34, 1207.86], { h: 7.8, wall: C, rows: [{ y: 5.7, h: 1.1, w: 1.8, z: [0.6], cols: 1, rows: 1, cap: 'none', frame: 0xb0834f, trim: 0x4c5056, lit: true }] }); S.box(0.1, 4.7, 0, 0.35, 0.3, L * 2, 0x45494e, 0, 'k'); pane(p, 1.55, 0.2, 5.0, 2.8, 0x1f2123, { kind: 'bar', seed: 8, rows: 4 }); S.box(0.5, 3.3, 0.2, 1.0, 0.22, 5.6, 0x3a3d41); S.box(0.03, 7.84, 0, 0.45, 0.14, L * 2, 0x45494e);
-  const q = k.wall(1261.28, 1205.73, 1261.02, 1199.47, p.y), D = q.draw, M2 = Math.hypot(0.26, 6.26) / 2; q.frame(0.06); face(q, M2, { h: 5.4, wall: C }); pane(q, 1.6, 0, 4.6, 2.6, 0x1f2123, { kind: 'table', seed: 9, rows: 2 }); D.box(0.4, 3.3, 0, 0.8, 0.22, 5.4, 0x3a3d41);
-}
 /** 1417, a drinking hall under a new name since 2025: red brick, three wide arches with grey windows, a round gable in the middle. */
 function e1419(k: Kit) {
   const { p, S } = front(k, [1287.55, 1302.19, 1287.92, 1321.81], { h: 7.7, wall: 0x98533e, bands: [[5.5, 0.35, 0xb9b2a2], [7.3, 0.2, 0x7c4131]] }); const N = 8;
@@ -165,5 +160,5 @@ export function wells() {
   houses(1283, 1010, e1561, e1559); houses(1284, 1088, e1541, e1539, e1535, e1533); houses(1284, 1120, e1531, e1529, e1525); houses(1287, 1174, e1507, e1505);
   houses(1257, 1036, w1552); houses(1255, 1088, w1538, w1534, w1532); houses(1261, 1160, w1514, w1512, w1510); houses(1261, 1192, w1500);
   houses(1266, 1440, cobbler); houses(1266, 1398, w1356); houses(1272, 1624, w1252, w1248); houses(1272, 1652, w1242, w1240); houses(1275, 1757, w1208); houses(1291, 1392, e1359); houses(1292, 1455, e1347, e1339, e1337, e1333);
-  houses(1261, 1215, w1448, w1446, w1444); houses(1288, 1312, e1419); houses(1289, 1347, e1407, e1405, e1401);
+  houses(1261, 1221, w1446, w1444); houses(1288, 1312, e1419); houses(1289, 1347, e1407, e1405, e1401);
 }
