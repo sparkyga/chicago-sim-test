@@ -167,7 +167,7 @@ Waiting: `houses.bin` once after the last chain; then the lists. `streets.bin` h
 - b8e14876e with the lists of the edges: `borders rows papers` green.
 - 7ec7908df: `city` 6/6. 35cba229b (photo-factory 6, dryer): tsc, data, `book near` green, no building with two pages of 22,174.
 - 3166af35f (windows 4, fronts 7, plain 2): tsc, data, `book near` green, no building with two pages of 22,174.
-- dc28bb729 (fronts 9): tsc, data, `book near` green; browser `shaders` green on b8e14876e and after.
+- dc28bb729 (fronts 9): tsc, data, `book near` green; browser `shaders` green on e65cf7d9a.
 
 ## The full set
 
