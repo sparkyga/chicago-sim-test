@@ -1,0 +1,76 @@
+# Fronts: houses by rule
+
+Branch `claude/v2-finish-fronts`. Picture `finish-fronts.jpg`: twelve places in winter, before above after. **`houses.bin` has to be made again** (`pipeline/build_houses.py`); it is not in the branch. Without it the new shares of brick, the rows and the colours do not show.
+
+## How the shares were counted
+
+Two samples of street photos, by lot. Helpers noted each front on a form with 18 questions; they knew neither the rules nor the records.
+
+1. 389 photos of KartaView (nearly all October 2022), mostly Halsted, Clark, Southport, Sheffield: all 149 houses by rule that were in the picture, the rest with a page. 296 could be used. One development was in it 26 times and counts as one house.
+2. 240 photos of Mapillary (2022 to 2024), by lot from the 2,946 houses by rule that a good picture shows. 199 could be used. These are side streets, but 187 of them lie north of Fullerton and none in the southwest (south of Fullerton, west of Ashland).
+
+Then 117 fronts of the game went through the same form, to see whether a helper calls a thing what the rules call it. Windows, hoods, frames, bands and steps: yes. Colours: yes, but red and orange, white and cream run into each other. A wooden house without a window head is noted as "wood", so heads of wooden houses are left out.
+
+The notes are in `tests/tools/fronts.json`, the table comes from `node tests/tools/shares.mjs` (5 seconds), `--fit` moves the factors (`STREET` in `look.ts`). The photos count as many as they are, the shares of the pages as 20 houses. So where there are few photos the rules stay between the two.
+
+## The same houses, photos beside rules
+
+Second sample only, because the first fit did not know it: of a hundred houses so many would have to change for the rules to have the shares of the photos.
+
+| | until 1945, before | after | since 1980, before | after |
+|---|---|---|---|---|
+| wall | 8 | 6 | 20 | 8 |
+| colour | 22 | 15 | 31 | 21 |
+| bay | 23 | 8 | 11 | 11 |
+| windows | 31 | 8 | 29 | 22 |
+| porch | 36 | 16 | 23 | 21 |
+| band between floors | 14 | 5 | 7 | 16 |
+| garden floor | 35 | 16 | 59 | 37 |
+| steps | 39 | 35 | 60 | 40 |
+| frames | 7 | 6 | 12 | 9 |
+
+"After" was measured when the second sample was already in the fit, so it says how well the rules can follow, not how well they would do on a third sample. Before that, with the first sample alone: windows 31 to 17, porch 36 to 24, garden 35 to 24, bays 23 to 16; bands and the colours of new houses got worse, which is why the second sample was taken in.
+
+Photos / rules now, in percent, both samples:
+
+| | brick until 1945 (109) | boards (105) | brick and stone since 1980 (139) | stone until 1945 (23) |
+|---|---|---|---|---|
+| single windows | 63/61 | 63/58 | 33/31 | 92/68 |
+| pairs, triples | 36/36 | 36/39 | 29/33 | 8/13 |
+| wide panes | 0/3 | 1/4 | 14/15 | 0/19 |
+| slanted bay | 23/26 | 43/39 | 5/7 | 68/57 |
+| nothing before the door | 70/65 | 16/22 | 52/61 | 65/48 |
+| porch along the front | 3/2 | 28/17 | 0/0 | 0/1 |
+| balconies one over the other | 4/0 | 7/5 | 17/12 | 0/0 |
+| garden floor | 69/56 | 59/49 | 63/56 | 89/58 |
+| red, orange, brown brick | 73/75 | - | 88/75 | - |
+
+What was wrong before: 27 % of the houses since 1985 had panels, on the streets of the photos nearly half (photos 6 %); a wide pane on every eighth old house (1 of 208); a small roof over 28 % of the old brick doors (4 of 84); a garden floor under every third house (two of three); one new house in four with two or three steps (seven and more are the rule); dark gray fronts; hardly any brown brick.
+
+## What changed
+
+- **Material since 1985** by decade, record of the county and roof (`kind_of`), from 1,740 pages. Where the county says wood, 20 to 50 % have a front of brick, fewer the newer they are.
+- **Rows.** Two neighbours are of one build if height, size, width and line of the front are as good as equal. Counted on 8,215 pairs with two pages: of the pairs the old rule called a row 63 % look alike, of the tight ones 7 to 9 in 10. Of the houses by rule 15 % stood in rows, now 11 %. `twins.mjs`: two pairs by rule look alike and are no row (one of them factories); the other 165 pairs have pages.
+- **New houses have a window over the door** and a wide one beside it. Fronts with one hole on every floor: 556 before, 68 now.
+- **Corner houses** have a side on their side street: uneven columns, a stair, a plain door near the back. Long walls on a street without a door: 1,186 before, 423 now: 167 have shops with doors of their own, 111 are schools, churches and the like, about 100 are homes, the rest towers and halls.
+- **Garage doors** in the front of new houses that no alley, drive or lot reaches, with a drive to the street (about 120, all of 2900 to 3000 N Wolcott). No fence, hedge or bush on the drive; trees may still stand there.
+- Higher stoops, full porches on wooden houses, attic windows that stand on their floor, no canopy to the curb before a small house, no awning over the edge of a low roof.
+
+Pages: 0 of 17,284 have another look than on the common branch, when both have made `houses.bin` again.
+Twenty streets by lot looked at last, in winter at noon: no fault of these rules seen. Dusk, snow and summer were not looked at.
+Cost on the ten streets: 1,308 k triangles before and after, the same draw calls. A phone was not measured.
+
+## From `open.md`
+
+Looked at, no fault any more: -2163,-2362; -2163,-2396; -2147,-2463; -944,-2623; -3071,-2551; -2150,-2563; 176,-2352; -2074,-2896; -2291,-3280; -2827,-1855; -1122,-3607; -1053,-3626; -2104,-2676; -1038,-3435; 437,-2701; -457,-3376; -2868,-2453; -2950,-2419; -2656,-2761; -973,-3163; -1256,-3157; -1377,-3289; -3173,-2824; -3060,-2855; -1073,-2915; -860,-3397; -567,-2604; -596,-2705; -2580,-77; -2137,39.
+Mended by a rule: -2018,-3108 (awning at the roof), -2986,-2507 (canopy).
+Not mended: -211,-2608. The row has an alley near it, so the rule leaves its garages at the back; whether that is right only a photo can say.
+Belongs to a neighborhood, it is a single building: -2697,22 (page: blank upper floor); garages of a house that is gone, before a newer front: -2093,-1353 and -2337,-2134.
+
+## Weak
+
+- The southwest (Bucktown south, Wicker Park, Ukrainian Village, West Town) cannot be counted from open photos: 174 of its 3,227 houses by rule are in a picture taken more or less square to the wall, and of 16 of those I looked at, about six showed the front. The shares there rest on the north side and on the pages; frame or brick by neighborhood on the county's record.
+- 23 photos of old stone houses are too few: the table still differs by 20 to 30 there.
+- Garden floors and stairs stay under the photos: the survey leaves no room for them on many lots.
+- In photos of June to October trees hide the ground floor of every third house, and porches more often than walls.
+- The side doors, the garages and which corner has what are rules without a count.

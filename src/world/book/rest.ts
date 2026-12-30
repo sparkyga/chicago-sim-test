@@ -43,8 +43,6 @@ export const rest: Page[] = [
   flats([-2384, -213.2], '2217 N Seeley, 1912: six flats, buff brick, a bay', { flat: false, base: 1.2, wall: 0xb8986a, side: 0xa58e76, win: 'triple', bay: 'slant', top: 'gable', porch: 'posts' }),
   flats([-2897.8, -415.1], '2309 N Oakley, 1891: three flats of yellow brick under a gable', { flat: false, wall: 0xb9995f, side: 0xa58e76, win: 'tall', head: 'arch', top: 'gable', porch: 'posts' }),
   // Southport Avenue and Roscoe Village
-  { at: [-989.3, -3079.3], what: '3614 to 3620 N Lakewood, 1994: town houses of two floors with stepped fronts; records, no photo', kind: 'modern', floors: 2, flat: true, wall: 0xa3664f, side: 0xa3836c, trim: 'cream', frame: 'white', win: 'pair', head: 'none', top: 'coping', edge: 'band', bay: 'square', marks: ['belt'], porch: 'hood' },
-  { at: [-1389.7, -3140.9], what: '3642 N Greenview, 1883: two flats in a wide old house, brick below and boards above; records, no photo', kind: 'frame', floors: 3, flat: true, wall: 0xc9c2a8, side: 0xc9c2a8, trim: 'white', frame: 'white', win: 'pair', head: 'wood', bay: 'slant', top: 'metal', metal: 'cream', porch: 'wide' },
   wood([-2833.2, -2388.8], '3301 to 3303 N Bell, corner of School, 2003: a single wooden house, blue grey boards, windows on both streets', { floors: 2, base: 1.2, flat: true, high: 8.6, wall: 0x8fa0aa, side: 0x8fa0aa, win: 'pair', head: 'none', top: 'metal', metal: 'cream', porch: 'wide', round: true }),
   late([-1337.5, -3485], '3820 N Janssen, 2004: a single house of three floors, red brick, a bay of stone', { floors: 3, wall: 0x92503e, side: 0xa07a62, win: 'triple', bay: 'square', frame: 'white', porch: 'hood' }),
   // East of Broadway
