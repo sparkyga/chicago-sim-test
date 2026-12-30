@@ -166,4 +166,21 @@ const DIVISION: Front[] = [
   { id: 'n1657w', w: [-1645.61, 1869.14, -1644.64, 1900.09], h: 11.6, wall: 0x843f33, trim: 0xb9ab90, frame: 0xe4e1d6, from: 3.8, rows: [[4.9, 1.9, '. 1 1 1 1 1 1 1 1'], [8.3, 1.9, '. 1 1 1 1 1 1 1 1']], bands: [[11.3, 0.4, 0.2, 0x5f2e26]], piers: [[0.14, 0.7, 4, 11.4, 0.18]] },
 ];
 
-export function wickerfronts(g: Game) { fronts(g, 'wf', [...MILWAUKEE, ...NORTH, ...NORTH2, ...DIVISION]); }
+/** A gable of dark timber and pale plaster with its eaves, before the roof of a wall. */
+function timber(D: Shape, w: number, u: number, b: number, y: number, h: number) {
+  const z = w / 2 - u * w, T = 0x3f2f29; D.tri([0.28, y, z + b / 2], [0.28, y, z - b / 2], [0.28, y + h, z], 0xd8cfb9, 0); D.tri([-0.4, y, z - b / 2], [-0.4, y, z + b / 2], [-0.4, y + h, z], 0x8a7a68, 0);
+  for (const s of [1, -1]) { D.beam([0.45, y - 0.25, z + s * (b / 2 + 0.35)], [0.45, y + h + 0.1, z], 0.26, T); D.quad([0.6, y - 0.25, z + s * (b / 2 + 0.45)], [-1.5, y - 0.25, z + s * (b / 2 + 0.45)], [-1.5, y + h + 0.2, z], [0.6, y + h + 0.2, z], 0x6a4a3c, M.SHINGLE, true); }
+  D.box(0.33, y + 0.1, z, 0.1, 0.22, b, T, 0, 'k'); for (let i = -3; i <= 3; i++) { const t = h * (1 - Math.abs(i) / 4) - 0.1; if (t > 0.3) D.box(0.32, y + t / 2, z + (i * b) / 8, 0.08, t, 0.14, T, 0, 'k'); }
+}
+const COURT = { h: 10.6, wall: 0x5b423b, trim: 0xcfc6b2, frame: 0xe9e6dc, from: 1.6, bands: [[1.6, 0.25, 0.14], [10.35, 0.25, 0.2, 0x3f2f29]] as Front['bands'], rows: [2.4, 5.4, 8.3].map((y): Row => [y, 1.6, '1 3*1.4 3*1.4 1', { head: 'none' }]) };
+const NORTH3: Front[] = [
+  // The Cloisters, 1909: gables of timber on both wings of the court.
+  { id: 'court1', w: [-2567.56, 1053.44, -2548.66, 1052.98], ...COURT, r: 260, more: (_, D, w) => { timber(D, w, 0.17, 5.4, 10.6, 2.6); timber(D, w, 0.83, 5.4, 10.6, 2.6); } },
+  { id: 'court2', w: [-2527.01, 1052.39, -2507.8, 1051.93], ...COURT, r: 260, more: (_, D, w) => { timber(D, w, 0.17, 5.4, 10.6, 2.6); timber(D, w, 0.83, 5.4, 10.6, 2.6); } },
+  // A pale wall of 2004 that leans back in a curve like a sail, round windows up its edge.
+  { id: 'n2052', w: [-2460.85, 1050.65, -2447.13, 1050.33], h: 14.6, wall: 0xb9b5ab, code: 0, trim: 0xa39f95, frame: 0x26282a, from: 3.6, r: 300, head: 'none', rows: [[4.6, 1.3, '1 1 1', { at: [0.02, 0.5] }], [7.8, 1.3, '1 1 1', { at: [0.02, 0.5] }], [11, 1.3, '1 1 1', { at: [0.02, 0.5] }]], bands: [[3.6, 0.3, 0.15, 0x8f8b82]], more: (_, D, w) => {
+      const N = 10, z = (y: number) => -w / 2 + 0.2 + 3.4 * Math.pow(y / 15.6, 2.2); for (let i = 0; i < N; i++) { const a = (15.6 * i) / N, b = (15.6 * (i + 1)) / N; D.quad([1.9, a, z(a)], [0.08, a, z(a)], [0.08, b, z(b)], [1.9 * (1 - (i + 1) / N) + 0.3, b, z(b)], 0xa7a49b, 0, true); D.quad([0.3, a, z(a) + 1.9], [0.3, a, z(a)], [0.3, b, z(b)], [0.3, b, z(b) + 1.9], 0xc3c0b6, 0); D.quad([0.08, a, z(a) + 1.9], [0.3, a, z(a) + 1.9], [0.3, b, z(b) + 1.9], [0.08, b, z(b) + 1.9], 0xc3c0b6, 0, true); }
+      for (const y of [5, 7.4, 9.8, 12.2]) oculus(D, 0.31, y, z(y) + 0.95, 0.42, 0x8f8b82); } },
+];
+
+export function wickerfronts(g: Game) { fronts(g, 'wf', [...MILWAUKEE, ...NORTH, ...NORTH2, ...DIVISION, ...NORTH3]); }

@@ -35,4 +35,11 @@ export const wickerparkphotos: Page[] = [
   { at: [-1375.9, 1877.6], what: '1184 N Milwaukee at Division, 1896: four floors behind a pale grey green front of iron, seven tall arched windows on each, a deep cornice; street photo of 2019', kind: 'store', floors: 4, flat: true, wall: 0x8f998f, side: 0x8f998f, round: true, trim: 'cream', frame: 'black', win: 'tall', head: 'arch', top: 'metal', metal: 'cream', edge: 'band', shop: true, bay: 'none', marks: ['belt'] },
   { at: [-1544.6, 1729], what: '1254 N Milwaukee; street photo of 2019', kind: 'store', wall: 0xe3e1da, shop: true },
   { at: [-1574.6, 1702.4], what: '1266-1268 N Milwaukee; street photo of 2019', kind: 'store', wall: 0xdad8d0, frame: 'black', top: 'coping' },
+  { at: [-901, 1000.2], what: '1308 W North; street photo of 2023', wall: 0x26305a, floors: 1, top: 'coping', bay: 'none', shop: true },
+  { at: [-1392.1, 1015.1], what: '1538 W North; street photo of 2023', wall: 0xa58b75, floors: 2, head: 'none', top: 'coping', bay: 'none', shop: false, marks: ['garden'] },
+  { at: [-1415.2, 1018.8], what: '1546 W North; street photo of 2023', kind: 'brick', wall: 0x94755f, side: 0xe6e7e4, floors: 2, top: 'gable', head: 'none', trim: 'cream', shop: false, door: 0.75 },
+  { at: [-1801.6, 1024.5], what: '1738 W North; street photo of 2023', wall: 0x5f6264, floors: 1, top: 'coping', bay: 'none', trim: 'grey', shop: true, sells: 'dentist' },
+  { at: [-1809, 1024.4], what: '1740 W North; street photo of 2019', wall: 0x8d4f49, floors: 2, win: 'tall', head: 'stone', trim: 'cream', top: 'metal', metal: 'black', bay: 'none', porch: 'awning', door: 0.7 },
+  { at: [-1816.1, 1026.9], what: '1742 W North; street photo of 2023', kind: 'frame', wall: 0x8c9a94, trim: 'white', floors: 2, shop: true, bay: 'none' },
+  { at: [-3001.2, 1050.8], what: '2334 W North; street photo of 2023', wall: 0x6f423c, trim: 'cream', head: 'hood', top: 'metal', metal: 'black', shop: true, porch: 'awning' },
 ];
