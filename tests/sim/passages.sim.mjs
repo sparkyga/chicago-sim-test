@@ -76,4 +76,15 @@ const r = ride(path); if (r) off.push(`${path[0].slice(0, 2)} to ${path[path.len
   const things = []; for (const c of S) if (!c.run.lawn) for (const f of [0.1, 0.3, 0.5, 0.7, 0.9]) for (const g of [0.25, 0.5, 0.75]) { const x = (c.q[0][0] * (1 - f) + c.q[3][0] * f) * (1 - g) + (c.q[1][0] * (1 - f) + c.q[2][0] * f) * g, z = (c.q[0][1] * (1 - f) + c.q[3][1] * f) * (1 - g) + (c.q[1][1] * (1 - f) + c.q[2][1] * f) * g, y = W.surface(x, z).y; if (W.collision.blocked(x, z, y + 0.6, y + 1.7)) things.push(`${x.toFixed(1)},${z.toFixed(1)}`); }
   t.ok(!things.length, `${w.id}: nothing stands in the way${things.length ? `: ${things.slice(0, 6).join('; ')}` : ''}`);
 }
+// The people of the streets take them too, with their dogs: from one mouth to the other, on the floor of the way and out of its walls.
+if (!only) {
+  s.game.settings.life = 2; const L = G.street, bad = []; for (let i = 0; i < 400 && !L.ready; i++) { s.frame(); await new Promise((r) => setTimeout(r, 5)); }
+  const N = L.net, F = L.walkers, C = W.collision, low = []; for (let w = 0; w < N.walks; w++) if (N.low(w)) low.push(w); let went = 0, all = 0;
+  for (const k of low.filter((w) => N.line(w).len < 40)) {
+    const l = N.line(k); await s.put(l.x[0], l.z[0], 0, W.surface(l.x[0], l.z[0]).y + 0.5); s.run(0.3, null, 1 / 30); F.clear();
+    const mine = [[1, true], [l.len - 1, false]].map(([d, forth]) => F.add(k, d, forth)).filter(Boolean), dogs = mine.map((w) => { w.since = -99; const d = G.animals.dogs.join(w); G.animals.dogs.all.push(d); return d; }); all += mine.length;
+    s.run(l.len / 0.8 + 10, () => { mine.forEach((w, i) => { if (w.through) return; if (w.walk !== k || !F.all.includes(w)) { w.through = true; went++; return; } const p = w.p, own = C.moving.splice(0), r = C.resolve(p.x, p.z, p.y, p.y + 1.7, 0.12, 0.35); C.moving.push(...own); if (Math.abs(p.y - W.surface(p.x, p.z).y) > 0.35 || Math.hypot(r.x - p.x, r.z - p.z) > 0.03 || Math.abs(dogs[i].c.y - p.y) > 0.9) bad.push(`${p.x.toFixed(1)}, ${p.z.toFixed(1)}`); }); return mine.every((w) => w.through); }, 1 / 30);
+  }
+  t.ok(low.length > 8 && all > 9 && went >= all - 1 && !bad.length, `${went} of ${all} people with dogs come through the short ones; ${low.length} tunnels have such a way${bad.length ? `; wrong at ${bad.slice(0, 5).join('; ')}` : ''}`);
+}
 t.done();

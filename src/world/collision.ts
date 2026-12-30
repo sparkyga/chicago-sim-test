@@ -219,6 +219,24 @@ export class CollisionWorld {
     return p.soft;
   }
 
+  /** Is anything solid in an oblong, such as the body of a truck: half as long as `l` says along (hx, hz), half as wide as `w`? However thin it is, a pole or the corner of a wall too. */
+  within(x: number, z: number, hx: number, hz: number, l: number, w: number, y0: number, y1: number): boolean {
+    const cut = (ax: number, az: number, bx: number, bz: number) => { // the part of a line that lies between the sides, then between the ends
+      const a = (ax - x) * hx + (az - z) * hz, b = (az - z) * hx - (ax - x) * hz, c = (bx - ax) * hx + (bz - az) * hz, d = (bz - az) * hx - (bx - ax) * hz; let t0 = 0, t1 = 1;
+      if (Math.abs(c) < 1e-9) { if (Math.abs(a) > l) return false; } else { const u = (-l - a) / c, v = (l - a) / c; t0 = Math.max(t0, Math.min(u, v)); t1 = Math.min(t1, Math.max(u, v)); }
+      if (Math.abs(d) < 1e-9) { if (Math.abs(b) > w) return false; } else { const u = (-w - b) / d, v = (w - b) / d; t0 = Math.max(t0, Math.min(u, v)); t1 = Math.min(t1, Math.max(u, v)); }
+      return t0 <= t1;
+    }, r = Math.hypot(l, w);
+    for (const p of this.near(x, z, r, this.hit)) {
+      if (p.z0 >= y1 || (p.roof ? Math.max(p.z1, p.roof.top) : p.z1) <= y0) continue;
+      if (inPrism(p, x, z)) return true;
+      for (const g of p.rings) for (let i = 0, j = g.length - 2; i < g.length; j = i, i += 2) if (cut(g[j], g[j + 1], g[i], g[i + 1])) return true;
+    }
+    for (const s of this.segs.near(x, z, r, this.hitS)) if (s.y0 < y1 && s.y1 > y0 && cut(s.ax, s.az, s.bx, s.bz)) return true;
+    for (const p of this.posts.near(x, z, r, this.hitP)) if (p.y0 < y1 && p.y1 > y0) { const a = Math.max(0, Math.abs((p.x - x) * hx + (p.z - z) * hz) - l), b = Math.max(0, Math.abs((p.z - z) * hx - (p.x - x) * hz) - w); if (a * a + b * b < p.r * p.r) return true; }
+    return false;
+  }
+
   /** Is a building closer than r to the point, between y0 and y1? For a camera, which needs a little room to all sides. */
   tight(x: number, z: number, y0: number, y1: number, r: number): boolean {
     for (const p of this.near(x, z, r, this.tmp)) {

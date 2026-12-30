@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { blockMaterial, carPoints, lampPoints, landMaterial, rowMaterial, setPlan, spanMaterial } from '../render/beyond';
 import { U } from '../render/materials';
-import { sheet, type BeyondLights, type BeyondRows, type BlockGeo, type PlanGeo, type RowGeo } from './build/beyond';
+import { sheet, type BeyondLights, type BeyondRows, type BlockGeo, type PlanGeo, type RowGeo, type Sheet } from './build/beyond';
 import type { BoxGeo } from './build/buildings';
 import type { World } from './world';
 
@@ -33,6 +33,8 @@ export class Beyond {
   walls: Float32Array[] = [];
   /** Tells whoever draws a map that there is more to draw now. */
   onReady: (() => void)[] = [];
+  /** The same for `sheets`, which get finer once. */
+  onSheets: (() => void)[] = [];
   private patches: Patch[] = [];
   /** Tall and wide buildings in large pieces. Close enough all are drawn, farther out only the higher ones, which come first in the index. */
   private blocks: (Spot & { mesh: THREE.Mesh; upTo: number[] })[] = [];
@@ -68,7 +70,7 @@ export class Beyond {
     }
     this.ready = true;
     this.eye.x = 1e9;
-    for (const f of this.onReady) f();
+    for (const f of [...this.onReady, ...this.onSheets]) f();
   }
   private abs(n: string) { return new URL(`${this.world.base}/beyond/${n}`, location.href).href; }
 
@@ -88,7 +90,7 @@ export class Beyond {
 
   private ground(p: PlanGeo) {
     const { cls } = p;
-    setPlan(p.near, p.far, (s) => { const near = s === p.near; return sheet(near ? cls.near : cls.far, s.of[0], s.of[1], s.box, s.of[2]).px; });
+    setPlan('near', p.near, (s) => sheet(cls.near, s.of[0], s.of[1], s.box, s.of[2]).px); setPlan('wide', p.far, (s) => sheet(cls.far, s.of[0], s.of[1], s.box, s.of[2]).px);
     // The ground in four quarters. It has few triangles, and one looks at two or three of the quarters at a time.
     for (const L of [0, 1, 2, 3].map((q) => p.land.filter((g) => (g.x > 0 ? 1 : 0) + (g.z > 0 ? 2 : 0) === q)).filter((l) => l.length)) {
       const n = L.reduce((s, g) => s + g.cls.length, 0), pos = new Float32Array(n * 3), nrm = new Int8Array(n * 4), cls = new Uint8Array(n), idx = new Uint32Array(L.reduce((s, g) => s + g.idx.length, 0)), q = new THREE.BufferGeometry(); let v = 0, o = 0;
@@ -107,6 +109,18 @@ export class Beyond {
     const some = new THREE.Group(), none = new THREE.BufferGeometry(), show = () => { this.root.visible = true; this.world.around(true); this.eye.x = 1e9; };
     for (const k of ['position', 'normal']) none.setAttribute(k, new THREE.BufferAttribute(new Float32Array(9), 3)); for (const m of [this.mat.land, this.mat.block, this.mat.row, this.mat.span]) some.add(new THREE.Mesh(none, m));
     if (this.world.warm) this.world.warm(some).then(show, show); else show();
+  }
+
+  private wide: 'none' | 'asked' | 'there' = 'none';
+  private coarse = 0;
+  /** The picture of the ground to the horizon in full: for whoever flies, and for the large map. From the street nobody can tell it from the coarse one. */
+  async fine() {
+    if (!this.ready || this.wide !== 'none' || this.coarse > 2) return; this.wide = 'asked';
+    try {
+      const { far, cls } = await this.job<{ far: Sheet; cls: Uint8Array }>({ type: 'wide', url: this.abs('wide.bin'), lite: this.world.lite });
+      setPlan('wide', far, (s) => sheet(cls, s.of[0], s.of[1], s.box, s.of[2]).px);
+      this.sheets[0] = { cls, ...size(cls, far.box), x: far.box[0], z: far.box[1] }; this.wide = 'there'; for (const f of this.onSheets) f();
+    } catch (e) { this.wide = 'none'; this.coarse++; console.error('beyond wide', e); }
   }
 
   /** Tall and wide buildings of a large piece of the city. */
@@ -169,6 +183,7 @@ export class Beyond {
   /** Choose what is drawn for an eye at this place. Cheap enough for every frame; it only does something after a few metres. */
   see(eye: THREE.Vector3, up: number) {
     const dark = U.uNight.value > 0.1;
+    if (up > 12) void this.fine();
     if (U.uNight.value > 0.02 && this.ready && this.lit === 'none' && this.unlit < 3) void this.light();
     if (Math.hypot(eye.x - this.eye.x, eye.z - this.eye.z) > 6 || Math.abs(up - this.up) > 3) {
       this.eye.copy(eye); this.up = up;
@@ -209,7 +224,7 @@ export class Beyond {
   }
 
   /** For tests and pictures: is everything there that an eye at this place wants to see? */
-  settled() { return this.ready && (this.lit === 'there' || this.unlit > 2 || U.uNight.value <= 0.1) && this.patches.every((p) => p.laid !== 'asked' && !(p.low && p.lost < 3 && p.laid === 'none' && this.at(p) < this.reach(this.up, 'rows'))) && this.patches.every((p) => p.state !== 'asked' && !(p.url && p.failed < 3 && p.state === 'none' && this.at(p) < this.reach(this.up))); }
+  settled() { return this.ready && (this.up <= 12 || this.wide === 'there' || this.coarse > 2) && (this.lit === 'there' || this.unlit > 2 || U.uNight.value <= 0.1) && this.patches.every((p) => p.laid !== 'asked' && !(p.low && p.lost < 3 && p.laid === 'none' && this.at(p) < this.reach(this.up, 'rows'))) && this.patches.every((p) => p.state !== 'asked' && !(p.url && p.failed < 3 && p.state === 'none' && this.at(p) < this.reach(this.up))); }
 }
 
 /** One mesh as several that share its corners, so that those out of sight are not drawn. `of` gives the piece a corner belongs to. */

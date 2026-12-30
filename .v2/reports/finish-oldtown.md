@@ -7,7 +7,7 @@ Files: new in `src/landmarks/hoods/`: `oldtown-corner.ts` (Wells Street at North
 - **`.v2/bin/twin.py`** puts a street photo beside the game from the very same standpoint, upright, and works for 360-degree and flat pictures. `X,Z@CX,CZ` gives a free view at a point from the nearest picture, which is how whole fronts and corners were found that no list has.
 - **`.v2/bin/measure.py`** turns pixels of such a photo into metres on a wall. Heights came out close to the survey (22.7 m against 21.9 at 1551 N Wells), so windows, bands and bays stand where the photo has them. The heading of single pictures is wrong now and then (Piper's Alley): check with a known corner.
 - **`.v2/bin/amend.py`** changes pages where they stand from lines of JSON.
-- 1,190 fronts with a picture on the main streets, 140 sheets; helpers named the differences, 71 buildings (the Crilly row counted once) were then drawn by hand and 236 pages changed or written. The chain gave 222 more houses (206, 6 and 10), with the second look at pictures that were hidden or wrong.
+- 1,190 fronts with a picture on the main streets, 140 sheets; helpers named the differences, 71 buildings (the Crilly row counted once) were then drawn by hand and 236 pages changed or written. The chain gave 221 more houses (206, 6 and 9), with the second look at pictures that were hidden or wrong.
 
 ## Drawn by hand after photos of 2018 to 2024
 

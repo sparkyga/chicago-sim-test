@@ -4,7 +4,6 @@
 121.3,1140.7|2022-10|0.008|y|3|0|flat|brick darkred|grey|round LR 2-3|-|-|tall 8 black|stone|step|shop bar|corner turret with dark pointed dome right, grey metal bays|-|-
 281.4,1310.3|2022-10|0.007|y|2|0|flat|brick red|cream|none|C|recess|tall 9 white|none|plain|home|large public building, grey metal upper part, tall windowless pale block on top|-|-
 557,2229.3|2024-04|0.000|p|4|-|flat|brick darkgrey|=|none|-|-|tall 3 white|none|plain|home|nearly blank dark block, narrow scattered windows, low dark wall before it|-|-
-585.7,1578.6|2022-10|0.071|y|3|0|flat|brick red|grey|none|R|flat|tall 4 white|hood|step|shop -|white ground floor with blue band, stone piers|-|-
 600.2,1578.2|2022-10|0.062|y|2|0|flat|brick darkred|cream|none|R|recess|tall 3 black|stone|cornice|shop bar|stepped stone bands join window heads, grey metal cornice|-|-
 629.2,1613.4|2022-10|0.043|y|2|0|flat|boards brown|black|none|R|recess|wide 1 black|none|plain|shop office|dark frame round wood front, one window band, small set back roof block|-|-
 732.5,1705.7|2022-10|0.038|p|5|-|flat|panels lightgrey|=|none|-|-|tall 13 black|none|plain|-|long modern block, blue glass strip in the middle, open pillars below|-|-

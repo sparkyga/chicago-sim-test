@@ -4,6 +4,7 @@ import type { Game } from '../../game/game';
 import { U } from '../../render/materials';
 import { C } from '../../world/classes';
 import { BIKE, MAIN, MINOR, SIDE, THROUGH, at, type Net } from './net';
+import { Plowed } from './plowed';
 import { AMBULANCE, ENGINE, GARBAGE, JOBS, MAIL, PLOW, POLICE, SCHOOL, SWEEPER, TOW } from './rigs';
 import { Car, CYCLE, SEDAN, VAN, type Traffic } from './traffic';
 
@@ -27,7 +28,7 @@ export class Service {
   /** The garbage truck, which no lane of the map knows, and its way. */
   readonly truck = new Car(); lane: Lane | null = null; private s = 0; private stop = 0; private wait = 0; private done = false;
   private tick = 0; private call = 40 + 110 * Math.random(); private wail = 0; private hum = 0; private spray = 0; private near: number[] = [];
-  private pulled = new Set<Car>();
+  private pulled = new Set<Car>(); private cleared: Plowed | null = null;
   constructor(private g: Game, private N: Net, private T: Traffic, private visitors: Car[], private hidden: (x: number, y: number, z: number) => boolean, private reach: () => number) {
     const c = this.truck, J = JOBS[GARBAGE]!; c.kind = VAN; c.job = GARBAGE; c.body = 5; c.track = -1; c.tint = 0xffffff; c.len = J.size[0]; c.hw = J.size[1]; [c.rear, c.front] = J.axles; c.big = true; c.id = 4711;
   }
@@ -73,6 +74,7 @@ export class Service {
       if ((this.call -= 1) < 0 && this.send(Math.random() < 0.45 ? ENGINE : Math.random() < 0.6 ? AMBULANCE : POLICE, true)) this.call = CALL[0] + (CALL[1] - CALL[0]) * Math.random();
     }
     this.alley(dt); this.sounds(dt);
+    if (!this.cleared && U.uSnow.value > 0.1 && T.cars.some((c) => c.job === PLOW)) g.stage.scene.add((this.cleared = new Plowed()).mesh); this.cleared?.update(T.cars);
     { const c = this.siren; if (c) (g as Game & { street?: { walkers?: { doings: { notice?: (x: number, y: number, z: number, far: number) => void } } | null } }).street?.walkers?.doings.notice?.(c.x, c.y + 1.5, c.z, 45); } // people look over
     this.spray -= dt; const step = this.spray < 0; if (step) this.spray = 0.04;
     if (step) for (const c of T.cars) if (c.job === PLOW && c.v > 1.5 && Math.hypot(c.x - g.player.x, c.z - g.player.z) < 85) this.plows(c);
@@ -138,11 +140,12 @@ export class Service {
     // Smooth, then drive it once in thought: does the body fit everywhere, and can somebody get by?
     const X = all.map((_, i) => { let q = 0, m = 0; for (let k = Math.max(0, i - 3); k <= Math.min(n - 1, i + 3); k++) { q += all[k][0]; m++; } return q / m; }), Z = all.map((_, i) => { let q = 0, m = 0; for (let k = Math.max(0, i - 3); k <= Math.min(n - 1, i + 3); k++) { q += all[k][1]; m++; } return q / m; });
     const W = this.g.world, c = this.truck, l = c.len / 2, on = (v: number): [number, number] => { const i = Math.max(0, Math.min(n - 2, Math.floor(v))), f = v - i; return [X[i] + (X[i + 1] - X[i]) * f, Z[i] + (Z[i + 1] - Z[i]) * f]; }, m0 = Math.ceil(l) + 1; let from = 0, to = 0, start = m0;
-    for (let v = m0; v < n - m0; v++) {
-      const [bx, bz] = on(v + c.rear), [fx, fz] = on(v + c.front), q = Math.hypot(fx - bx, fz - bz) || 1, ux = (fx - bx) / q, uz = (fz - bz) / q, mx = bx - ux * c.rear, mz = bz - uz * c.rear;
-      const free = (f: number, o: number) => { const px = mx + ux * f - uz * o, pz = mz + uz * f + ux * o, y = W.surface(px, pz).y; return !W.collision.blocked(px, pz, y + 0.35, y + 3.45); }, along = [-l - 0.1, -l * 0.66, -l * 0.33, 0, l * 0.33, l * 0.66, l + 0.1];
-      const ok = along.every((f) => [-1, -0.5, 0, 0.5, 1].every((k) => free(f, k * (c.hw + 0.12))) && [1, -1].some((e) => [0.3, 0.6, 0.85].every((o) => free(f, e * (c.hw + o)))));
-      if (!ok) { start = v + 1; continue; } if (v - start > to - from) { from = start; to = v; }
+    for (let v = m0; v < n - m0; v += 0.5) {
+      const [bx, bz] = on(v + c.rear), [fx, fz] = on(v + c.front), q = Math.hypot(fx - bx, fz - bz) || 1, ux = (fx - bx) / q, uz = (fz - bz) / q, mx = bx - ux * c.rear, mz = bz - uz * c.rear, K = W.collision;
+      // The body with a hand's breadth around it, against everything, poles and the corners of walls too; and beside it somebody has to get by, on one side or the other.
+      const free = (f: number, o: number, l: number, w: number) => { const px = mx + ux * f - uz * o, pz = mz + uz * f + ux * o, y = W.surface(px, pz).y; return !K.within(px, pz, ux, uz, l, w, y + 0.35, y + 3.45); };
+      const ok = free(0, 0, l + 0.1, c.hw + 0.12) && [-l, -l * 0.66, -l * 0.33, 0, l * 0.33, l * 0.66, l].every((f) => [1, -1].some((e) => free(f, e * (c.hw + 0.5), 0.05, 0.35)));
+      if (!ok) { start = Math.floor(v) + 1; continue; } if (v === Math.floor(v) && v - start > to - from) { from = start; to = v; }
     }
     if (to - from < 20) return null; const i0 = from - m0 + 1, i1 = to + m0; return { x: X.slice(i0, i1), z: Z.slice(i0, i1) }; // half a truck more at both ends
   }
@@ -167,7 +170,7 @@ export class Service {
   }
   leave() { this.lane = null; this.truck.live = false; const i = this.visitors.indexOf(this.truck); if (i >= 0) this.visitors.splice(i, 1); }
   /** The player is somewhere else now. */
-  jump() { this.leave(); this.pulled.clear(); this.tick = 0; const T = this.T; if (this.due(PLOW) && !T.cars.some((c) => c.job === PLOW) && Math.random() < 0.6) this.send(PLOW); }
+  jump() { this.leave(); this.cleared?.clear(); this.pulled.clear(); this.tick = 0; const T = this.T; if (this.due(PLOW) && !T.cars.some((c) => c.job === PLOW) && Math.random() < 0.6) this.send(PLOW); }
 
   // ----------------------------------------------------- what one sees and hears --
   /** Snow off the right end of the blade, and salt from the plate behind. */

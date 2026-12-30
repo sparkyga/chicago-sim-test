@@ -1,4 +1,6 @@
 import { loadPack, type Arr } from '../../world/format';
+import { PASSAGES } from '../exteriors/passages.data';
+import { through } from '../exteriors/passages.ways';
 
 /** Link classes, what a track ends at, and kinds of movement, as written by pipeline/build_streets.py. */
 export const FAST = 0, RAMP = 1, MAIN = 2, MINOR = 3, DRIVE = 4, SIDE = 5;
@@ -229,7 +231,7 @@ export class Net {
 
     this.fx = Float32Array.from(a.fx, (v) => v * 0.1 + m.ox); this.fz = Float32Array.from(a.fz, (v) => v * 0.1 - m.oz);
     this.wa = a.wa as Uint16Array; this.wb = a.wb as Uint16Array; this.wk = a.wk as Uint8Array; this.over = a.ww as Uint8Array; this.busy = this.over.map((v, i) => (this.wk[i] === WALK ? v : 0));
-    const W = (this.walks = m.walks);
+    const W = (this.walks = m.walks); this.deep = m.deep ?? W;
     this.off = new Uint8Array(W);
     this.wv = offsets(a.wv);
     this.wx = new Float32Array(this.wv[W]); this.wz = new Float32Array(this.wv[W]);
@@ -247,7 +249,10 @@ export class Net {
     for (let w = 0; w < W; w++) { this.at[fill[this.wa[w]]++] = w; this.at[fill[this.wb[w]]++] = w; }
   }
 
-  static async load(base: string) { const p = await loadPack(`${base}/streets.bin`); return new Net(p.a, p.m); }
+  static async load(base: string) { const p = await loadPack(`${base}/streets.bin`); under(p.a, p.m); return new Net(p.a, p.m); }
+  /** Walks from this one on lie below the ground, in the tunnels for walkers. */
+  private deep: number;
+  low(walk: number) { return walk >= this.deep; }
 
   private mark(grid: Map<number, number[]>, id: number, a: number, b: number, X: Float32Array, Z: Float32Array) {
     for (let v = a; v + 1 < b; v++) {
@@ -390,6 +395,26 @@ export class Net {
     this.lineOf.set(w, P);
     return P;
   }
+}
+
+/** The network of the walks ends at the mouths of the tunnels for walkers. Here the ways through are laid between its corners: the first corner that lies on the way on either side of the roof. */
+function under(a: Record<string, Arr>, m: Record<string, number>) {
+  const fx = a.fx, fz = a.fz, X = (i: number) => fx[i] * 0.1 + m.ox, Z = (i: number) => fz[i] * 0.1 - m.oz, more: { from: number; to: number; at: [number, number][] }[] = [];
+  for (const w of PASSAGES) {
+    const near: number[] = []; for (let i = 0; i < fx.length; i++) if (Math.abs(X(i) - w.at[0]) < 90 && Math.abs(Z(i) - w.at[1]) < 90) near.push(i);
+    const corner = (p: ArrayLike<number | boolean>) => { let best = -1, d = 2.7; for (const i of near) { const l = Math.hypot(X(i) - (p[0] as number), Z(i) - (p[1] as number)); if (l < d) { d = l; best = i; } } return best; };
+    const roof = w.runs.filter((r) => r.roof).flatMap((r) => [r.at[0], r.at[r.at.length - 1]]);
+    for (const l of through(w)) {
+      const mouths = l.flatMap((p, i) => (roof.some((q) => Math.hypot(q[0] - p[0], q[1] - p[1]) < 0.1) ? [i] : [])); if (mouths.length < 2) continue;
+      let i = mouths[0], j = mouths[mouths.length - 1], from = corner(l[i]), to = corner(l[j]); while (from < 0 && i > 0) from = corner(l[--i]); while (to < 0 && j < l.length - 1) to = corner(l[++j]);
+      if (from < 0 || to < 0 || from >= to || more.some((q) => q.from === from && q.to === to)) continue; // each way once
+      more.push({ from, to, at: l.slice(i, j + 1).filter((p) => [from, to].every((c) => Math.hypot(p[0] - X(c), p[1] - Z(c)) > 0.5)).map((p) => [p[0], p[1]]) });
+    }
+  }
+  const add = (k: string, v: number[]) => { const o = a[k], n = new (o.constructor as Uint16ArrayConstructor)(o.length + v.length); n.set(o as Uint16Array); n.set(v, o.length); a[k] = n as Arr; }, wx: number[] = [], wz: number[] = [];
+  for (const q of more) { let x = fx[q.from] + m.ox * 10, z = fz[q.from] - m.oz * 10; for (const p of q.at) { const u = Math.round(p[0] * 10), v = Math.round(p[1] * 10); wx.push(u - x); wz.push(v - z); x = u; z = v; } }
+  m.deep = m.walks; m.walks += more.length;
+  add('wa', more.map((q) => q.from)); add('wb', more.map((q) => q.to)); add('wk', more.map(() => WALK)); add('ww', more.map(() => 70)); add('wv', more.map((q) => q.at.length)); add('wx', wx); add('wz', wz);
 }
 
 const tmpA: [number, number] = [0, 0], tmpB: [number, number] = [0, 0];
