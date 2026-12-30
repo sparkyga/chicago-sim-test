@@ -1,0 +1,57 @@
+#!/usr/bin/env python3
+"""lines: what the helpers wrote about the houses on the sheets.   lines.py SET            checks the form, says what is missing or cannot be read
+  lines.py SET --jobs            the messages for the helpers, one for each 15 sheets that nobody has read yet
+  lines.py SET --proof truth.txt [file]                                 counts field by field how often they agree with somebody who looked closely"""
+import collections, glob, json, os, re, sys
+D = os.environ.get('OUT', '/tmp/v2out') + '/photos'; F = 'n see floors steps roof wall trim bay door entry windows heads edge ground note'.split()
+BRICK = 'red darkred orange rose brown darkbrown tan yellow cream grey black white'.split(); STONE = 'limestone greystone tan brown grey white cream'.split(); PAINT = 'white cream yellow tan beige lightgrey grey darkgrey black lightblue blue darkblue sage green darkgreen brown red pink purple orange'.split()
+OK = dict(see='[yphw]', floors=r'\d+(\+a)?(\+b)?', steps=r'\d+', roof='flat|gable|side|hip|mansard', wall=r'(brick|stone|boards|shingles|stucco|panels|concrete) \w+', trim='white|cream|grey|black|brown|green|red|=|\\w+', bay=r'none|(slant|square|round) (L|C|R|LR|LCR) \d(-\d+)?', door=r'L|C|R|LL|CC|RR|L\+R|L\+C|C\+R|L\+C\+R', entry='flat|recess|hood|porch|piers|full|stack|awning',
+    windows=r'(tall|pair|triple|wide|small|french|steel|slider) (\d+|-)( [\w-]+)?', heads='stone|arch|round|hood|brick|wood|none', edge='plain|cornice|stone|step|piers|curve|gable|eave', ground=r'home|garage|shop.*|other.*', note='.*')
+def line(s):
+    v = [a.strip() for a in s.strip().strip('`').split('|')]
+    if not v or not v[0].isdigit(): return None
+    v += ['-'] * (len(F) - len(v)); l = dict(zip(F, v)); l['bad'] = [k for k, r in OK.items() if l[k] not in ('-', '') and not re.fullmatch(r, l[k])]; l['n'] = int(l['n']); l['see'] = l['see'].lower()[:1] or 'h'
+    for k in l['bad']: l[k] = '-' if k != 'see' else 'h'
+    if l['wall'] != '-':
+        m, c = l['wall'].split()[:2]
+        if m not in ('brick', 'stone'): c = {'darkbrown': 'brown', 'darkred': 'red', 'lightgreen': 'sage', 'orange': 'orange', 'rose': 'pink', 'limestone': 'cream'}.get(c, c); l['wall'] = f'{m} {c}'
+        if c not in (BRICK if m == 'brick' else STONE if m == 'stone' else PAINT) and c not in PAINT: l['bad'].append('wall ' + l['wall']); l['wall'] = '-'
+    return l
+def read(X):
+    """All lines of a set, by number. A later file wins."""
+    out = {}
+    for f in sorted(glob.glob(X + '/read/*.txt'), key=os.path.getmtime):
+        for s in open(f):
+            if (l := line(s)): out[l['n']] = l
+    return out
+def close(a, b):
+    """Colours that nobody could tell apart in a photo."""
+    G = [{'red', 'orange'}, {'red', 'darkred'}, {'red', 'rose'}, {'darkred', 'darkbrown'}, {'darkred', 'brown'}, {'brown', 'darkbrown'}, {'tan', 'yellow'}, {'tan', 'cream'}, {'yellow', 'cream'}, {'orange', 'tan'}, {'rose', 'brown'}, {'white', 'cream'}, {'cream', 'beige'}, {'tan', 'beige'}, {'lightgrey', 'grey'}, {'grey', 'darkgrey'}, {'darkgrey', 'black'}, {'white', 'lightgrey'}, {'lightblue', 'lightgrey'}, {'lightblue', 'blue'}, {'blue', 'grey'}, {'limestone', 'cream'}, {'greystone', 'grey'}, {'greystone', 'tan'}, {'limestone', 'tan'}, {'sage', 'green'}, {'sage', 'lightgrey'}, {'yellow', 'beige'}, {'sage', 'cream'}, {'limestone', 'greystone'}]
+    (m, c), (n, d) = a.split(), b.split(); W = ('boards', 'shingles', 'stucco', 'panels'); return (m == n or m in W and n in W) and (c == d or {c, d} in G)
+if __name__ == '__main__':
+    if len(sys.argv) < 2: print(__doc__); sys.exit()
+    X = D + '/' + sys.argv[1]; J = json.load(open(X + '/sheets.json'))
+    if '--jobs' in sys.argv:
+        R = read(X); S = collections.defaultdict(list); os.makedirs(X + '/read', exist_ok=True)
+        for n in map(int, J): S[J[str(n)]['sheet']].append(n)
+        S = {s: v for s, v in S.items() if not all(n in R for n in v)}; K = sorted(S, key=lambda s: min(S[s]))
+        while K:
+            g = [s for s in K[:15] if s[0] == K[0][0]]; K = K[len(g):]; n = [a for s in g for a in S[s]]
+            print(f"First read {os.path.abspath(os.path.dirname(__file__))}/prompt.md: it is your task. Your sheets: {X}/{g[0]}.jpg to {g[-1]}.jpg, {len(g)} of them (houses {min(n)} to {max(n)}, 12 on a sheet). Read them all in one message, then write your lines to {X}/read/{g[0]}.txt. Look at nothing else.\n")
+        sys.exit()
+    if '--proof' in sys.argv:
+        t = {l['n']: l for s in open(sys.argv[3]) if (l := line(s))}; r = {l['n']: l for s in open(sys.argv[4]) if (l := line(s))} if len(sys.argv) > 4 else read(X); C = collections.defaultdict(lambda: [0, 0, 0]); W = []
+        both = [n for n in t if n in r and t[n]['see'] in 'yp' and r[n]['see'] in 'yp']; print('seen by both', len(both), 'only by the helper', [n for n in t if n in r and t[n]['see'] in 'hw' and r[n]['see'] in 'yp'], 'only in truth', [n for n in t if n in r and t[n]['see'] in 'yp' and r[n]['see'] in 'hw'])
+        for n in both:
+            for k in F[2:-1]:
+                a, b = t[n][k], r[n][k]
+                if a == '-': continue
+                if b == '-': C[k][2] += 1; continue
+                same = {'floors': lambda: a.split('+')[0] == b.split('+')[0], 'steps': lambda: abs(int(a) - int(b)) <= 3, 'wall': lambda: close(a, b), 'bay': lambda: a.split()[:2] == b.split()[:2], 'door': lambda: a[0] == b[0] and ('+' in a) == ('+' in b), 'windows': lambda: a.split()[0] == b.split()[0] and abs(int(a.split()[1]) - int(b.split()[1])) <= 1, 'ground': lambda: a.split()[0] == b.split()[0]}.get(k, lambda: a == b)()
+                C[k][0 if same else 1] += 1
+                if not same and k in ('floors', 'wall', 'bay', 'door', 'roof'): W.append(f'{n}:{k} {a} / {b}')
+        for k in F[2:-1]: g, w, m = C[k]; print(f'{k:8s} right {g:3d} wrong {w:3d} not seen {m:3d}   {100 * g / max(1, g + w):.0f} %')
+        print('; '.join(W)); sys.exit()
+    R = read(X); miss = [n for n in map(int, J) if n not in R]; print(len(J), 'houses,', len(R), 'lines,', len(miss), 'missing', miss[:40]); print(collections.Counter(l['see'] for l in R.values()))
+    for l in R.values():
+        if l['bad']: print(l['n'], l['bad'])

@@ -11,7 +11,7 @@ import { dull } from './northcenter-oakley';
 import { arc, course, mass, sheet } from './northcenter-parts';
 
 /** Buildings on Clark, Addison and Grace near the ballpark that follow street photos of October 2022 (KartaView, looked at, not copied): what stood there by rule or by guess was something else. `Block` is the kit of Lake View West,
- *  `more` draws on top what its letters do not know. Their pages are in world/book/wrigleyville-photos.ts and, where there was one before, in the older files. */
+ *  `more` draws on top what its letters do not know. Their pages are in world/book/ballpark-photos.ts and, where there was one before, in the older files. */
 type Photo = Block & { more?: (k: Kit, p: Place, b: Block) => void };
 const LIME = 0xcfc6b2, WHITE = 0xeceae2, DARK = 0x24272a;
 
