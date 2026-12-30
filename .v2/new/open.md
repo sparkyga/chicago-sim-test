@@ -81,7 +81,7 @@ Out of the reports of the last round, read by five readers and a critic on Decem
 - (2) Steps stand on the public walk. lakevieweast: -715,-1518; -801,-1403; -1309,-1493 [lakevieweast-2]
 - (2) `twins.mjs` finds 161 pairs of neighbouring houses that look the same and are no row on the whole map. [lakevieweast-2]
 - (2) In `late.ts` (`SMALL`) loggias and balconies leave one window a floor on fronts under 8 m, which looks like a box. [lakevieweast-3]
-- (2) Awnings on Belmont reach past their shop. lakevieweast: -232,-2223; -533,-2225; -665,-2213 [lakevieweast-3]
+- ~~(2) Awnings on Belmont reach past their shop. lakevieweast: -232,-2223; -533,-2225; -665,-2213 [lakevieweast-3]~~ gone, looked at.
 - (2) Porch roofs cover windows. lakevieweast: -567,-2604; -596,-2705 [lakevieweast-3]
 - (2) Houses by rule have long fronts without a door (Racine at 2450 and 2620, Orchard at 2533 and 2845) and blank walls above lower neighbors (Ashland at 2420). [broadway]
 - (2) Firs stand in the concrete wall of the ramp and green comes through its face. bucktown: -2873,-605 [bucktown]
@@ -181,7 +181,7 @@ Out of the reports of the last round, read by five readers and a critic on Decem
 - (2) St. Benedict Church has its steps shifted to the right, and its left door opens over grass. northcenter: -2802,-3801 [northcenter]
 - (2) The Lincoln Belmont library with its closed bays was not looked at again. [lakeviewwest]
 - (2) The mural on Clark at Buckingham is left out. [lakevieweast]
-- (2) Banners hang over the windows of Greeley school. lakevieweast: -48,-3627 [lakevieweast-3]
+- ~~(2) Banners hang over the windows of Greeley school. lakevieweast: -48,-3627 [lakevieweast-3]~~ No fault: from the street they hang clear.
 - (2) The same laundry sign stands on two blocks of one store. bucktown: -2314,-695 [bucktown]
 - (2) The long wall of the department store on Jones Street was not looked at on its own. [bucktown]
 - (2) Webster Place has a bare upper wall, no way in under the marquee and a long plain back on Shakespeare. gooseisland: -1190,-115 [westtown]
@@ -245,10 +245,10 @@ Out of the reports of the last round, read by five readers and a critic on Decem
 - (2) Arched blind windows stand at the sidewalk on Racine. wrigleyville: -774,-3344 [southport]
 - (2) Walgreens and the stores at 1570 N Kingsbury have large bare walls beside their doors. [rest]
 - (2) At the gas station at 1234 N Halsted only the canopy stands; the store with its two kitchens is missing. [rest]
-- (2) 3225 N Southport shows a bare narrow end to the street. [lakevieweast]
+- ~~(2) 3225 N Southport shows a bare narrow end to the street. [lakevieweast]~~ Mended after a photo of 2023.
 - (2) Buildings of the Diversey list on Wrightwood, Fullerton, Lincoln, Dayton, Greenview and Fletcher whose pages were taken out were not looked at. [lakevieweast-2]
 - (2) Tents of the 2022 survey stand as buildings on Wayne and Barry though they are gone in the picture of 2025. broadway: 451,-1994 · lincolnnorth: -1020,-962; -1020,-946 [lakevieweast-3]
-- (2) 3524 N Clark has a low blank wall on Eddy. [lakevieweast-3]
+- ~~(2) 3524 N Clark has a low blank wall on Eddy. [lakevieweast-3]~~ Mended: windows, and a band of orange paint after a photo of 2024.
 - (2) The tower of 1920 N Milwaukee has a blank pale base, seen from Western. bucktown: -3096,317 [bucktown]
 - (2) A long white house has a blank tan block behind its roof. bucktown: -2411,-169 [bucktown]
 - (2) 2130 W Armitage has a nearly blank red front without a clear entrance. bucktown: -2611,249 [bucktown]
@@ -271,8 +271,8 @@ Out of the reports of the last round, read by five readers and a critic on Decem
 - (1) The row of shops at 1835 W Irving Park is drawn very low under a brown band. northcenter: -2107,-3806 [northcenter]
 - (1) No page finds a house of its own at 3401 N Janssen and 2211 W Roscoe. [southport]
 - (1) Rows of one build on Wellington and Nelson (1704 to 1708, 1721 to 1727, 1739 to 1743) still look alike. [rest]
-- (1) The gables of 3320 N Lakewood and 3223 N Kenmore are crooked, as the survey measured them. [lakevieweast-3]
-- (1) 1325 W School has an upstairs door without a rail. [lakevieweast-3]
+- (1) The gables of 3320 N Lakewood and 3223 N Kenmore are crooked, as the survey measured them. [lakevieweast-3] (3320 is mended after a photo of 2024; no picture shows 3223.)
+- ~~(1) 1325 W School has an upstairs door without a rail. [lakevieweast-3]~~ Mended after a photo of 2023: a gable, two floors, stairs with rails.
 - (1) 524 W Briar has a red roof where only its rim should be red. [broadway]
 - (1) 2726 N Ashland is the narrow end of a longer block and looks like a tower. [lincolnnorth-2]
 - (1) Two green houses at 1245 and 1249 W Lill are the same. [lincolnnorth-2]
@@ -334,8 +334,8 @@ Out of the reports of the last round, read by five readers and a critic on Decem
 - (2) Door, clock and pattern of the Bell & Howell clock tower at 1801 W Larchmont are guessed. [northcenter]
 - (2) Two Gothic doorways of white stone stand on two plain flats on Roscoe; their source must be checked. wrigleyville: 512,-2570 [southport]
 - (2) 3200 N Clark at Belmont keeps a front drawn from its permit because the camera saw a building site. [lakevieweast]
-- (2) Guessed: all of the Belray Apartments (Racine and Belmont) but the arches, glazed brick and green roofs, the backs of the hand-drawn houses on Halsted and Broadway, and brick and windows of most large flats between Halsted and Pine Grove. [lakevieweast]
-- (2) Hawthorne school shows a wall of bricked up windows on Clifton that was not checked. [lakevieweast-3]
+- (2) Guessed: the backs of the hand-drawn houses on Halsted and Broadway, and brick and windows of most large flats between Halsted and Pine Grove. [lakevieweast] (The Belray is drawn anew after photos of 2024.)
+- ~~(2) Hawthorne school shows a wall of bricked up windows on Clifton that was not checked. [lakevieweast-3]~~ No fault any more: windows stand there, as on a photo of 2022.
 - (2) 3262 N Clark stands as a new house, but it may still be the older one with a green copper bay. [lakevieweast-3]
 - (2) Guessed: all walls of the substation on Clybourn at Wrightwood, everything but the plan of Costco, Menards and Jewel, and the balconies and doors of the flats in `lincolnnorth-flats.ts`. [broadway]
 - (2) Which shop window on Clark carries which licence name is not known; the names just follow the house numbers. [lincolnnorth-2]
@@ -354,7 +354,7 @@ Out of the reports of the last round, read by five readers and a critic on Decem
 - (1) The height of tunnel floors and ceilings below the road is worked out from the ground at both ends, not measured. [passa]
 - (1) Second and third shops of a building without a licence in the list keep made-up names. [northcenter]
 - (1) Fronts of the grocer and pet store at 3745 to 3757 N Lincoln, and the places of doors on eight town house rows and 14 long blocks, are guessed. [northcenter]
-- (1) 3554 N Clark has a wrecking permit of July 2026; whether it still stands was not checked. lakevieweast: -538,-2993 [southport]
+- ~~(1) 3554 N Clark has a wrecking permit of July 2026; whether it still stands was not checked. lakevieweast: -538,-2993 [southport]~~ The lot stands fenced and empty.
 - (1) How far the building site at 3600 N Southport has come is a guess. [southport]
 - (1) The side of 1101 W Waveland to Waveland rests on common brickwork, not on a photo. [southport]
 - (1) Shops whose trade is not on record get an invented one, such as the bakery at 1817 W Wellington. [rest]

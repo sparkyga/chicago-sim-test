@@ -922,9 +922,6 @@ const west: Page[] = [
 const shops: Page[] = [
   { at: [-397.2, -2183.4], what: '1017 W Belmont: a tattoo shop on the ground floor, licences of December 2026', shop: false, made: true, roof: 0xa39885 },
   { at: [-849.9, -2172.3], what: '1229 W Belmont: a theatre with three small stages behind an old two storey front, licences of December 2026; brick and color guessed', kind: 'store', base: 0.2, wall: 0x97745c, trim: 'limestone', frame: 'black', win: 'wide', head: 'none', top: 'coping', edge: 'band', marks: [], bay: 'none', shop: false, made: true, roof: 0xdcdad3 },
-  { at: [-514, -2239.9], what: '1056 W Belmont: furniture on the ground floor, licences of December 2026', sells: 'furniture', roof: 0xdcdad3 },
   { at: [-1219.8, -2172.1], what: '1421 W Belmont: hair and skin on the ground floor, licences of December 2026', sells: 'hair', roof: 0xc3c0b8 },
-  { at: [-763.1, -1460], what: '2819 N Lincoln: a gym on the ground floor, licences of December 2026', sells: 'gym', roof: 0xc3c0b8 },
-  { at: [-1115, -1979.1], what: '3059 N Southport: dry cleaning on the ground floor, licences of December 2026', sells: 'cleaner', roof: 0xdcdad3 },
 ];
 export const lakevieweast: Page[] = [...seen, ...streets, ...east, ...west, ...large, ...avenues, ...north, ...shops];
