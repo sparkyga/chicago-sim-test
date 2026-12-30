@@ -32,6 +32,8 @@ export class Front {
     if (door !== undefined) { const z = this.z(door); D.box(x + 0.04, 1.3, z, 0.12, 2.6, 1.14, bar, 0, 'kb'); D.quad([x + 0.11, 0.25, z + 0.42], [x + 0.11, 0.25, z - 0.42], [x + 0.11, 2.4, z - 0.42], [x + 0.11, 2.4, z + 0.42], 0x5d6b70, M.WINDOW); D.box(x + 0.14, 1.15, z + 0.3, 0.05, 0.5, 0.05, 0xc9c5b8, G); }
     return this;
   }
+  /** A sash under a heavy hood on two brackets, as on wooden houses of the 1880s. */
+  hooded(u: number, y: number, w: number, h: number, c: number) { this.wins([u], y, w, h, { trim: c, frame: c }); this.bar(u - w / 2 - 0.22, u + w / 2 + 0.22, y + h + 0.08, y + h + 0.26, 0.3, c); this.bar(u - w / 2 - 0.12, u + w / 2 + 0.12, y + h + 0.26, y + h + 0.38, 0.18, c); for (const s of [1, -1]) this.bar(u + s * (w / 2 + 0.1) - 0.06, u + s * (w / 2 + 0.1) + 0.06, y - 0.05, y + h + 0.1, 0.1, c); return this; }
   /** A closed door with a frame. */
   way(u: number, w: number, h: number, c: number, frame = DARK) { const z = this.z(u); this.D.box(0.08, h / 2, z, 0.12, h + 0.12, w + 0.24, frame, 0, 'kb'); this.D.box(0.13, h / 2 - 0.05, z, 0.06, h - 0.1, w, c, 0, 'kb'); this.D.box(0.18, 1.05, z - w * 0.36, 0.05, 0.12, 0.05, 0xc9c5b8, G); return this; }
   /** Letters on the wall, on a patch of its colour so that they stay sharp from afar, or on a board when `bg` is given. */
@@ -64,6 +66,6 @@ export class Front {
   lamps(us: number[], y: number, c = DARK) { for (const u of us) { const z = this.z(u); this.D.beam([0, y + 0.35, z], [0.6, y + 0.4, z], 0.05, c); this.D.cyl(0.62, z, y, y + 0.35, 0.2, 0.05, 8, c); this.D.box(0.62, y - 0.02, z, 0.16, 0.05, 0.16, 0xffe2a0, M.LAMP); } return this; }
   dice(n: number) { const s = Math.sin(n * 12.9898 + this.l * 3.7) * 43758.5453; return s - Math.floor(s); }
 }
-export type Drawn = [id: string, r: number, walls: Edge[], draw: (k: Kit) => void];
+export type Drawn = [id: string, r: number, walls: Edge[], draw: (k: Kit) => void, at?: Edge];
 /** Puts them up: the rules leave their walls alone, trees keep off the signs. */
-export function fronts(g: Game, list: Drawn[]) { for (const [id, r, walls, draw] of list) { for (const [a, b, c, d] of walls) { const l = Math.hypot(c - a, d - b), x = (d - b) / l, z = -(c - a) / l; strip(g, [[a, b], [c, d], [c + x * 0.8, d + z * 0.8], [a + x * 0.8, b + z * 0.8]]); } const [a, b, c, d] = walls[0]; group(g, id, (a + c) / 2, (b + d) / 2, r, draw); } }
+export function fronts(g: Game, list: Drawn[]) { for (const [id, r, walls, draw, at] of list) { for (const [a, b, c, d] of walls) { const l = Math.hypot(c - a, d - b), x = (d - b) / l, z = -(c - a) / l; strip(g, [[a, b], [c, d], [c + x * 0.8, d + z * 0.8], [a + x * 0.8, b + z * 0.8]]); } const [a, b, c, d] = walls[0] ?? at ?? [0, 0, 0, 0]; group(g, id, (a + c) / 2, (b + d) / 2, r, draw); } }
