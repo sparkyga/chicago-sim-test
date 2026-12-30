@@ -1,5 +1,8 @@
 import type { Game } from '../../game/game';
+import { C } from '../../world/classes';
 import type { Kit } from '../exteriors/kit';
+import type { XZ } from '../exteriors/roofs';
+import { repave } from '../ground';
 import { B, CUT, DARK, Front, STONE, fronts, type Drawn, type Edge } from './photo-kit';
 
 /** Walls south of Fullerton that stood blank or without a door: way in, windows, what a street picture shows of them. */
@@ -50,4 +53,9 @@ function now(k: Kit) {
 const MENDS: Drawn[] = [
   ['sm-1155n', 260, [], portal(A1155, 27.5, 5.6), A1155], ['sm-1155s', 220, [], portal(M1155, 27, 4.6), M1155], ['sm-depot', 260, [DEPOT], depot], ['sm-pub', 240, [PUB, PUBE], pub], ['sm-fire', 220, [FIRE], fireSide], ['sm-oak', 220, [], oakSide, OAK], ['sm-2030', 230, [], terraces, T2030], ['sm-2038', 230, [N2038], now],
 ];
-export function southmends(g: Game) { fronts(g, MENDS); }
+/** Two courts of flats that lie across the edge of a block of the map, where the rule for courts sees only half of them: walks from the sidewalk to the doors. */
+const COURTS: XZ[][] = [
+  [[-496.2, -38.6], [-496.2, -37], [-522.2, -36.7], [-522.2, -33.2], [-496, -32.9], [-496, -31.3], [-523.8, -31.6], [-523.8, -38.3]],
+  [[-2152.1, 1276.6], [-2153.1, 1277.8], [-2166.4, 1266.2], [-2165.4, 1265]],
+];
+export function southmends(g: Game) { fronts(g, MENDS); for (const r of COURTS) repave(g, r, { [C.LAWN]: C.PAVED }); }

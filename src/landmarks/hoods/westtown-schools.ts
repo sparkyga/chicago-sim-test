@@ -109,7 +109,7 @@ function corner(S: Shape, p: Place, z0: number, w: number, n: number, STONE: num
   const s = w / n, ew = Math.min(1.08, (s - 1.5) / 3); for (let j = 0; j < n; j++) {
     const z = z0 + w / 2 - s * (j + 0.5), way = door && j === n - 2; if (!way) { group(S, z, 0.55, 3, ew, 1.5, { trim: STONE, x: 0.08, seed: j }); group(S, z, 3.3, 3, ew, 2.5, { trim: STONE, seed: j + 9 }); }
     for (const y of [7, 10.75]) group(S, z, y, 3, ew, 2.6, { trim: STONE, rows: 3, seed: j + y }); for (const e of [-1, 0, 1]) win(S, 0.01, 15.05, z + e * (ew + 0.22), ew, 2.55, { arch: true, cols: 1, rows: 2, frame: 0x2a2a2c, trim: STONE, sill: false, surround: 0.1, lit: rnd(j + e) > 0.5 }); S.box(0.06, 14.95, z, 0.16, 0.2, ew * 3 + 0.8, STONE, CUT, 'k');
-    if (way) { S.box(0.3, 2, z, 0.6, 6.4, 4, STONE, CUT, 'kb'); arcade(S, 0.62, z - 2, z + 2, -0.6, 5.2, 0.3, [[z, 1.05]], 2.3, STONE, CUT, 0xc4b591); S.quad([0.5, -0.6, z + 1.05], [0.5, -0.6, z - 1.05], [0.5, 3.4, z - 1.05], [0.5, 3.4, z + 1.05], 0x4a3324); win(S, 0.52, 0.2, z, 1.7, 2.2, { cols: 2, rows: 3, frame: 0x7c4d2d, sill: false, lit: true }); S.box(0.7, 5.3, z, 1.1, 0.24, 4.4, STONE, CUT); p.bump(0, 0.7, z - 2, z + 2, -1, 5); }
+    if (way) { S.box(0.2, 2, z, 0.4, 6.4, 4, STONE, CUT, 'kb'); arcade(S, 0.62, z - 2, z + 2, -0.6, 5.2, 0.3, [[z, 1.05]], 2.3, STONE, CUT, 0xc4b591); S.quad([0.5, -0.6, z + 1.05], [0.5, -0.6, z - 1.05], [0.5, 3.4, z - 1.05], [0.5, 3.4, z + 1.05], 0x4a3324); win(S, 0.52, 0.2, z, 1.7, 2.2, { cols: 2, rows: 3, frame: 0x7c4d2d, sill: false, lit: true }); S.box(0.7, 5.3, z, 1.1, 0.24, 4.4, STONE, CUT); p.bump(0, 0.7, z - 2, z + 2, -1, 5); }
   }
 }
 /** The plain hall beside it: tan brick, hardly a window. */
