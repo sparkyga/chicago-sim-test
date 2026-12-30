@@ -71,6 +71,17 @@ for (const [name, x, z] of SPOTS) {
     c.aside = 1.6; tries++; const o = T.put(t, free, 1); if (o) { came++; T.remove(o); } c.aside = 0;
   }
   t.ok(tries > 2 && !came, `nobody new comes towards a car that has just swung out: ${came} of ${tries}`); }
+// Something has been left in the lane where the two lanes of a street draw closer together, north of Belmont at Clark: whoever swings out around it, and whoever comes, find room for both or wait.
+{ const all = [], line = (x, z, down) => { let best = 4, t = -1; for (let q = 0; q < N.tracks; q++) { if (N.sort[q]) continue; const l = N.way[q] >> 1; if (N.kind[l] > 3) continue; if (!all[l]) N.street(l, all[l] = []); if (!all[l].some((v, i) => i % 2 === 0 && Math.abs(v - x) < 60 && Math.abs(all[l][i + 1] - z) < 60)) continue; const P = N.path(q); for (let i = 0; i + 1 < P.n; i++) { const n = Math.max(1, Math.ceil((P.s[i + 1] - P.s[i]) / 2)); for (let e = 0; e < n; e++) { const d = Math.hypot(P.x[i] + ((P.x[i + 1] - P.x[i]) * e) / n - x, P.z[i] + ((P.z[i + 1] - P.z[i]) * e) / n - z); if (d < best && P.z[i + 1] > P.z[i] === down) { best = d; t = q; } } } } return t; };
+  const south = line(58.3, -2204, true), north = line(64.2, -2142, false), gather = L.gather.bind(L), renew = L.renew, fill = L.fill; let thing = null, met = 0, out = 0; const hit = [];
+  await s.put(20, -2215, 0); s.run(0.5, null, DT); L.renew = L.fill = () => {}; L.gather = () => { gather(); if (thing) T.obstacles.push(thing); };
+  for (const [from, there] of [3, 6].flatMap((q) => [16, 20, 24, 28, 32, 36, 44, 52].map((e) => [q, e]))) {
+    T.clear(); const a = T.put(south, from, 0), b = T.put(north, there, 0); if (!a || !b) continue; a.v = 3; b.v = 11.8;
+    const P = a.path; let i = 0; while (i < P.n - 2 && P.s[i + 1] < a.s + 17) i++; const l = P.s[i + 1] - P.s[i], hx = (P.x[i + 1] - P.x[i]) / l, hz = (P.z[i + 1] - P.z[i]) / l, e = a.s + 17 - P.s[i];
+    thing = { x: P.x[i] + hx * e - hz * 0.7, y: a.y, z: P.z[i] + hz * e + hx * 0.7, r: 0.7, vx: 0, vz: 0, you: false, left: true, gap: 0 }; let swung = false, bump = '';
+    s.run(14, () => { if (!T.cars.includes(a) || !T.cars.includes(b)) return true; swung ||= !!a.aside; if (!bump && touch(a, b)) bump = at(a); }, DT); met++; if (swung) out++; if (bump) hit.push(bump);
+  }
+  thing = null; L.gather = gather; L.renew = renew; L.fill = fill; T.clear(); t.ok(met > 12 && out > 8 && !hit.length, `${out} of ${met} swing out around something while somebody comes, and none of them touch${hit.length ? `: ${hit.length} at ${hit[0]}` : ''}`); }
 const few = (l) => { const u = [...new Set(l)]; return u.length ? `${u.length}: ${u.slice(0, 10).join(' ')}` : ''; };
 t.ok(bad.overlap.length <= SECS * SPOTS.length / 6000, `vehicles do not touch ${few(bad.overlap)}`);
 t.ok(!bad.slide.length, `nor slide sideways ${few(bad.slide)}`);
