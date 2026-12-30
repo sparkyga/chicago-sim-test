@@ -60,6 +60,13 @@ Pages: 0 of 17,284 have another look than on the common branch, when both have m
 Twenty streets by lot looked at last, in winter at noon: no fault of these rules seen. Dusk, snow and summer were not looked at.
 Cost on the ten streets: 1,308 k triangles before and after, the same draw calls. A phone was not measured.
 
+## Second hand-in
+
+- **Storeys over shops** (498,-1690; 490,-1868; 392,-1534): a higher block counted its floors from the ground, not from the top of the shop, and a strip of wall over the shops had a squeezed row of windows. Of 478 buildings with shops, several blocks and storeys from a page 165 had as many as the page says, now 411. 326 lower blocks lose the squeezed row. 30 that were right have one storey too few now (such as -3334.3,-3812.3; -2925.5,-1898.1): their blocks end between two floors.
+- **New words for pages** (`src/world/book/index.ts`): `leaf` the colour of the front door (five steps of red, green and blue each), `deep` a door that stands back in a frame of stone, `peak` a small gable over the door or the steps, `dormer` one with a gable or a hipped roof of its own. The dormer needs a roof that rises from the street, else nothing is drawn. No page has any of these words yet; they were tried on twelve houses and seen in winter at noon.
+- A porch on brick piers has no iron rail on its roof any more on houses with a page. On houses by rule two in five still may.
+- Not taken: `iron`, `block`, `paint`, `cloth`, `bayTo`, `upper`, `porch: 'closed'`. Not mended: a full porch comes out as a small roof where the outline of the survey holds the porch already (14 of 40 in North Center).
+
 ## From `open.md`
 
 Looked at, no fault any more: -2163,-2362; -2163,-2396; -2147,-2463; -944,-2623; -3071,-2551; -2150,-2563; 176,-2352; -2074,-2896; -2291,-3280; -2827,-1855; -1122,-3607; -1053,-3626; -2104,-2676; -1038,-3435; 437,-2701; -457,-3376; -2868,-2453; -2950,-2419; -2656,-2761; -973,-3163; -1256,-3157; -1377,-3289; -3173,-2824; -3060,-2855; -1073,-2915; -860,-3397; -567,-2604; -596,-2705; -2580,-77; -2137,39.

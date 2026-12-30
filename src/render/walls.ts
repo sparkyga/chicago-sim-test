@@ -231,7 +231,7 @@ vec4 shopRoom(vec2 p, vec2 eye, int tr, float r, float px) {
 ${BACKS}
 void facade(inout vec3 col, inout vec3 glow, vec3 N, vec3 V, vec4 inf, vec4 lk, vec4 F, vec3 wp, float pu, float pv) {
   float b0 = floor(inf.x / 16.0), st = inf.x - b0 * 16.0, lv = max(1.0, mod(inf.z, 64.0)), spare = mod(floor(inf.z / 64.0), 4.0) * 0.4, sd = inf.w;
-  int front = int(b0 + 0.5), plan = int(inf.z / 256.0 + 0.001); b0 *= 0.15; // plan: PLAN in look.ts, only on houses by rule until 1945 and since 1980
+  int front = int(b0 + 0.5), plan = int(inf.z / 256.0 + 0.001), entry = plan >> 8; plan &= 255; b0 *= 0.15; /* entry: doorCode in look.ts */ // plan: PLAN in look.ts, only on houses by rule until 1945 and since 1980
   int fl = int(inf.y + 0.5), kind = fl & 3, L0 = int(lk.x + 0.5), L1 = int(lk.y + 0.5), mark = st < 0.5 ? 0 : int(lk.z + 0.5), win = L0 & 7, head = (L0 >> 3) & 7, orn = L0 >> 6;
   bool ground = (fl & 16) != 0, shopH = (fl & 8) != 0, shop = shopH && kind == 2 && ground, ent = (fl & 4) != 0, bay = (fl & 32) != 0;
   float named_ = lk.w; if (shopH || bay && ent) { named_ += 256.0 * float(plan); plan = 0; } // the number of a name
@@ -934,11 +934,13 @@ void facade(inout vec3 col, inout vec3 glow, vec3 N, vec3 V, vec4 inf, vec4 lk, 
   if (door) { // stone or wood around it, set back, with a pane over it. Big houses have two leaves and more stone.
     // Where there is no room for steps before the house (look.ts, inside), the opening goes down to the ground and the steps lead up to the door within.
     bool deep = (int(lk.w + 0.5) & 1) != 0 && st > 0.5 && st < 5.5 && b0 > 0.4 && !shopH;
-    float w = big ? 1.0 : twin ? 1.02 : deep ? 0.62 : 0.56, th = big ? 2.9 : 2.62, dy = v - b0, back = deep ? 0.3 + b0 * 1.2 : 0.28, up = deep ? b0 - 0.1 : 0.0; vec2 q = vec2(du, dy) - eye * back;
+    float w = big ? 1.0 : twin ? 1.02 : deep ? 0.62 : 0.56, th = big ? 2.9 : 2.62, dy = v - b0, back = deep ? 0.3 + b0 * 1.2 : entry > 127 ? 0.95 : 0.28, up = deep ? b0 - 0.1 : 0.0; vec2 q = vec2(du, dy) - eye * back;
     float r = h11(sd * 3.7 + 9.0), k = band(du, -w, w, e) * band(dy, -up, th, g);
     vec3 dc = r < 0.24 ? vec3(0.10, 0.045, 0.02) : r < 0.44 ? vec3(0.018, 0.02, 0.022) : r < 0.60 ? vec3(0.17, 0.02, 0.016) : r < 0.74 ? vec3(0.015, 0.05, 0.035) : r < 0.88 ? vec3(0.02, 0.04, 0.085) : vec3(0.20, 0.11, 0.05);
-    vec3 sur = st < 1.5 ? trim : head == 5 ? metal : trim;
+    int leaf_ = entry & 127; if (leaf_ > 0 && leaf_ < 126) { leaf_ -= 1; dc = 0.012 + 0.75 * pow(vec3(float(leaf_ / 25), float((leaf_ / 5) % 5), float(leaf_ % 5)) * 0.25, vec3(2.2)); }
+    vec3 sur = st < 1.5 ? trim : head == 5 && entry < 128 ? metal : trim;
     float s = band(du, -w - 0.2, w + 0.2, e) * band(dy, -0.1 - up, th + 0.2, g); if (head == 4 || head == 7 || st > 2.5 && st < 3.5) s = max(s, band(du, -w - 0.32, w + 0.32, e) * band(dy, th + 0.1, th + 0.38, g));
+    if (entry > 127) s = max(s, band(du, -w - 0.36, w + 0.36, e) * band(dy, -0.1 - up, th + 0.42, g)); // a frame of stone round the opening
     if (big) { s = max(s, band(du, -w - 0.55, w + 0.55, e) * band(dy, -0.1, th + 0.8, g)); if (st > 11.5) { sur = metal * 0.7; dc = vec3(0.02); } }
     c = mix(c, sur * (1.0 - 0.25 * band(dy, th + 0.02, th + 0.1, g)) * (big ? 1.0 - 0.28 * max(band(abs(du), w + 0.24, w + 0.29, e), band(dy, th + 0.42, th + 0.48, g)) : 1.0), s);
     float side_ = clamp((abs(q.x) - w) / max(abs(eye.x) * 0.28, 0.01), 0.0, 1.0);

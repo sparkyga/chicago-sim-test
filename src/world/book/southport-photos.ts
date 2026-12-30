@@ -223,7 +223,6 @@ export const seen = photos([
   [-2547, -2899.7, '10q2a410650-022c-4-3f00'], // 3537 N Hoyne: white wooden stairs, stone base
   [-2588.5, -2905.9, '10u17413650-0824-4-3f01', { gable: [5.9, 9.3, 1] }], // 3538 N Hoyne: dark blue-black front, bare grey concrete base
   [-2544.9, -2916, '200280000120122404-3f0-'], // 3541 N Hoyne: black porch, pale stairs
-  [-2554.8, -2954.8, '500--030070-08-00213f0-'], // 3549 N Hoyne: green shopfront, round green awnings, door on cut corner
   [-2539.8, -2765.4, '10j29400550-082d-4-3f00'], // 3457 N Hoyne Ave: black door, black metal roof band over ground floor, stone base
   [-2541.3, -2860.2, '30e26000050-0204-4-3f00'], // 3523 N Hoyne Ave: rough mixed stone front, pale chimney right
   [-2540.5, -2876.5, '10q27412650-024c-4-3f10'], // 3529 N Hoyne Ave: brown door, broad white boards, stone porch base
