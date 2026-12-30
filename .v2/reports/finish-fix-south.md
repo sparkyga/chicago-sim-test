@@ -4,8 +4,8 @@ Branch `claude/v2-finish-fix-south`. Picture: `finish-fix-south.jpg`, twelve pla
 
 ## To be made again by the conductor
 
-1. Tiles, in this order: the scripts as before, then `build_shards.py` (its list has seven new rows), then **`build_stripes.py`** (new, after `build_shards.py`; also changes `street.bin`). Both give the same when run twice. In my tiles: 21 tiles by the stripes, 3 by the banks. No tile is committed.
-2. `hung.ts` and `houses.bin`: new `made` pages at (-711,1455) and (91.3,74.8), other storeys at 2030, 2032 and 2038 N Halsted and 2075 N Leavitt.
+1. Tiles, in this order: the scripts as before, then `build_shards.py` (its list has nine new rows), then **`build_stripes.py`** (new, after `build_shards.py`; also changes `street.bin`). Both give the same when run twice. In my tiles: 20 tiles by the stripes, 3 by the banks. No tile is committed.
+2. `hung.ts` and `houses.bin`: new `made` pages at (-711,1455) and (91.3,74.8), things by hand on 1155 W Armitage, 1927 N Oakley and 1728 W Potomac, other storeys at 2030, 2032 and 2038 N Halsted and 2075 N Leavitt.
 3. `boards.ts` and `near.json` are made and committed.
 
 ## Rules mended
@@ -101,8 +101,9 @@ Numbers are those of `open.md` at 05:00.
 | 275 World Market at night | -224,945 | goods in the glass at its doors; the two street sides are dark |
 | 284 Spike on Shakespeare | -2588,-77 | was gone |
 | 285 The same gabled house three times | -2214,670 | no fault: 1937 to 1941 W Bloomingdale are one row in a picture of 2016, one of them black |
-| 286, 287 | Wicker Park | left: the index has no picture of 1627 W Pierce, 1630 W Julian, 2147 or 1728 W Potomac |
-| 288 Nine houses behind trunks | Wicker Park | not looked at |
+| 286 Narrow houses with one column of windows | three houses | left: they look like such houses, the index has no picture of them |
+| 287 1728 W Potomac without a door on Hermitage | -1761,1657 | mended: a door in the middle, a guess |
+| 288 Nine houses behind trunks | 2306, 2310, 2318 W Bloomingdale, 1738 N Winchester, 1628 W Julian, 1352 N Paulina | looked at: whole fronts, nothing wrong. 1766 N Wilmot, 1300 N Wood and 1314 N Wicker Park were not found by their number |
 | 348 New blocks on Western | 1509 | brown brick after a picture of 2018 |
 | | 1667, 1741 | drawn again after pictures of 2023 |
 | | 2351 W North | charcoal after a picture of 2023 |
@@ -120,6 +121,6 @@ Numbers are those of `open.md` at 05:00.
 
 ## Checks
 
-On the merge with the common branch of 05:38: `tsc` clean, `fronts` 9/9, `book` 10/10, `papers` 33/33, `near` 8/8, `parts` 43/43, `free` 12/12. `fronts`, `book` and `papers` ran before the two fronts on Western and the wares behind `photo-kit` glass. `houses` did not finish within 15 minutes beside other work.
+On the merge with the common branch of 06:07: `tsc` clean, `fronts` 9/9, `book` 10/10, `near` 8/8; twelve of the changed places looked at again with both tile scripts run on its tiles. Before it, on the merge of 05:38: `papers` 33/33, `parts` 43/43, `free` 12/12. `houses` 3/4 (14 minutes alone, on the state of 06:00): `hung.ts` does not know 1155 W Armitage and 1927 N Oakley yet, and seventeen places of other parts; `HUNG=1` writes them. Steps and porches are clean.
 Cost on twelve views against the common branch: between 1 % less and 0.24 % more triangles.
 
