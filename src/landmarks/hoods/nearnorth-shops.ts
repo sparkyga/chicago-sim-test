@@ -22,12 +22,9 @@ const HALSTED: Row[] = [
   { at: [137.94, 1258.94, 138.13, 1236.25], shops: [{ w: 7, c: BR, k: art, d: 'n' }, { n: 'ETHAN ALLEN', w: 15, c: BR, k: art }] },
   { at: [137.18, 1221.62, 136.51, 1191.29], shops: [{ w: 9, c: 0x4a4540, k: art, d: 'n' }, { n: 'LA-Z-BOY', w: 12, c: 0x4a4540, k: art }, { w: 9, c: 0x4a4540, k: art, d: 'n' }] },
   { at: [136.97, 1190.22, 136.38, 1168.12], shops: [{ w: 11, c: STONE, k: rent }, { w: 11, c: STONE, k: shut }] },
-  { at: [196.95, 1019.18, 164.36, 1019.5], shops: [{ n: 'JOYBIRD', w: 10, c: 0x35565a, k: art }, { w: 6, c: COAL, k: shut }, { n: 'DESIGN WITHIN REACH', w: 16, c: 0xd9d5ca, fg: dark, k: art }] },
-  { at: [155.33, 1031.93, 156.82, 1086.53], shops: [{ w: 14, c: 0xd9d5ca, k: art, d: 'n' }, { n: 'VETERINARY EMERGENCY', w: 16, c: 0x35506a, k: shut }, { w: 12, c: COAL, k: art, d: 'n' }, { w: 12, c: COAL, k: shut, d: 'n' }] },
 ];
 const DIVISION: Row[] = [
   { at: [1273.76, 1803.41, 1210.36, 1804.84], shops: [{ n: 'ALDI', w: 22, c: 0x2e4560, k: goods, sz: 0.62 }, { w: 10, c: COAL, k: goods, d: 'n' }, { w: 11, c: COAL, k: shut }, { w: 10, c: STONE, k: art }, { w: 10, c: STONE, k: rent }] },
-  { at: [1206.09, 1805.52, 1176.23, 1805.59], top: 4.4, shops: [{ w: 8, c: STONE, k: green, d: 'n' }, { n: 'BANFIELD PET HOSPITAL', w: 14, c: 0x35506a, k: goods }, { w: 8, c: STONE, k: shut, d: 'n' }] },
   { at: [1153.68, 1784.56, 1213.02, 1783.94], shops: [{ w: 11, c: STONE, k: art }, { w: 11, c: STONE, k: shut }, { n: 'SHRED415', w: 13, c: INK, k: shut }, { w: 11, c: STONE, k: shut }, { n: "PAPA JOHN'S", w: 12, c: 0x2e4a3c, k: cafe }] },
 ];
 const ORLEANS: Row[] = [
@@ -57,7 +54,7 @@ function planter(k: Kit) { const p = k.at(422.42, 1826.2, 0), S = p.draw; S.box(
 const near = (k: Kit) => { k.cast = 60; };
 export function nearnorthShops(g: Game) {
   quarter(g, 'nn-641div', 422, 1826, [['nn-planter641', 422.4, 1826.2, 160, planter]]);
-  quarter(g, 'nn-shops1', 170, 1230, [part('nn-shophal', HALSTED.filter((r) => r.at[1] < 1400 && r.at[1] > 1100)), part('nn-shopnh', HALSTED.filter((r) => r.at[1] <= 1100)), part('nn-shopclyb', CLYBOURN.slice(1)), ['nn-newcity', 306, 1282, 260, near, newcity]]);
+  quarter(g, 'nn-shops1', 170, 1230, [part('nn-shophal', HALSTED.filter((r) => r.at[1] < 1400 && r.at[1] > 1100)), part('nn-shopclyb', CLYBOURN.slice(1)), ['nn-newcity', 306, 1282, 260, near, newcity]]);
   quarter(g, 'nn-shops2', 145, 1600, [part('nn-shophals', HALSTED.filter((r) => r.at[1] >= 1400))]);
   quarter(g, 'nn-shops3', 760, 1700, [part('nn-shopclye', CLYBOURN.slice(0, 1)), ['nn-panes', 750, 1740, 280, near, panes]]);
   quarter(g, 'nn-shops4', 1200, 1794, [part('nn-shopdiv', DIVISION)]); quarter(g, 'nn-shops6', 1050, 2145, [part('nn-shoporl', ORLEANS)]); quarter(g, 'nn-shops5', 600, 1010, [part('nn-shopav1', AVENUE.slice(0, 2)), part('nn-shopav2', AVENUE.slice(2))]);

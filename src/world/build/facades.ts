@@ -3,7 +3,7 @@ import type { Pack } from '../format';
 import { STYLE } from '../palette';
 import { capIndices } from './buildings';
 import { COURT, tight } from './court';
-import { blocky, crossOn, CUT, TURRET, METALS, SHOP_H, TOP, MARK, TRIMS, dice, flankOf, floors, frontOf, grand, lookOf, nameId, nameOf, pageOf, paintOf, placeOf, signOf, tradeOf, WORKS, type Look } from './look';
+import { blocky, crossOn, CUT, TURRET, METALS, SHOP_H, TOP, MARK, TRIMS, dice, flankOf, floors, frontOf, grand, lookOf, nameId, nameOf, pageOf, paintOf, placeOf, signOf, storeysOver, tradeOf, WORKS, type Look } from './look';
 import { TYPE, boxColor, lateFront } from './late';
 import { FRONT, LEASE, OVER, names, shops, type Edge, type Stretch } from './shops';
 import { gableOf } from './gables';
@@ -77,10 +77,10 @@ export function buildFacades(p: Pack, land?: { at(x: number, z: number): number 
   const own = new Uint32Array(nb + 1);
   const cm = (m: number) => (m > 327.67 ? 32767 : m < -327.67 ? -32767 : Math.round(m * 100));
   /** What the building at hand says about itself: style byte and look bytes of every vertex. */
-  let sb = 0, l0 = 0, l1 = 0, l2 = 0, l3 = 0, plan = 0;
+  let sb = 0, l0 = 0, l1 = 0, l2 = 0, l3 = 0, plan = 0, entry = 0;
   const vert = (x: number, y: number, z: number, nx: number, ny: number, nz: number, c: number[], u: number, h: number, L: number, H: number, fl: number, lv: number, sd: number, w = 0) => {
     pos.push3(x, y, z);
-    nrm.push4(nx * 127, ny * 127, nz * 127, 0);
+    nrm.push4(nx * 127, ny * 127, nz * 127, entry);
     col.push4(c[0], c[1], c[2], 255 - plan);
     uv.push4(cm(u), cm(h), cm(L), cm(H));
     inf.push4(sb, fl, lv, sd);
@@ -155,7 +155,7 @@ export function buildFacades(p: Pack, land?: { at(x: number, z: number): number 
       const eave = roof ? eaveOf(a, q, roof) : hi;
       const para = roof ? 0 : PARAPET[st] ?? 0, tall = eave - o + para, main = !ground && bfl[b] > 5 && tall > high * 0.55, // a tower over a low part has the floors that are written down
         // With a storey from the book: as many as there are up to the top of this block, less those under it.
-        over = K.unit > 0 && !ground ? Math.max(1, Math.round((eave + para - g - K.b0 - 0.8) / K.unit) - Math.round((lo - g - K.b0) / K.unit)) : 0,
+        over = K.unit > 0 && !ground ? storeysOver(K, lo - g, eave + para - g) : 0,
         Q = over ? { n: over, h: Math.max(2.2, (tall - 1.1) / over), x: 0 } : floors(ground ? K : { ...K, b0: 0.3 }, shop && ground, ground || main ? bfl[b] : Math.max(1, Math.round(tall / storey)), tall, !roof), levels = Q.n + 64 * Q.x, fh = Q.h;
       if (ground) storey = fh;
       sb = sk + 16 * Math.round((ground ? K.b0 : 0.3) / 0.15);
@@ -166,10 +166,11 @@ export function buildFacades(p: Pack, land?: { at(x: number, z: number): number 
         const dx = bx - ax, dz = bz - az, l = Math.hypot(dx, dz) || 1, nx = -dz / l, nz = dx / l, m0 = l2;
         if (st === STYLE.INDUSTRIAL && !shop && (f & 7) === 6 && !(f & (BAY | TRIM)) && L > 13 && !(l2 & MARK.GARDEN)) { if (told.some((n) => n[0] * nx + n[1] * nz > 0.7)) l2 |= MARK.GARDEN; else { told.push([nx, nz]); works ||= placeOf(next(WORKS)) + 1; } }
         plan = st === STYLE.INDUSTRIAL && works && !(f & (SHOP | TRIM)) ? works : w8 > 255 ? w8 >> 8 /* a name over a shop, see nameId */ : f & (TRIM | SHOP) ? 0 : !K.plan ? 0 : (f & 7) === 6 && !(f & BAY) ? K.plan : flank && (f & 3) === 2 && !(f & BAY) ? K.plan | 7 : K.plan & ~7;
+        entry = K.entry && (f & 7) === 6 && !(f & (BAY | TRIM)) ? (K.entry > 127 ? K.entry - 256 : K.entry) : 0;
         const w = vert(ax, yb, az, nx, 0, nz, c, u0, yb - o, L, H, f, lv, s8, w8);
         vert(bx, yb, bz, nx, 0, nz, c, u1, yb - o, L, H, f, lv, s8, w8);
         vert(bx, hb, bz, nx, 0, nz, c, u1, hb - o, L, H, f, lv, s8, w8);
-        vert(ax, ha, az, nx, 0, nz, c, u0, ha - o, L, H, f, lv, s8, w8); plan = 0; l2 = m0;
+        vert(ax, ha, az, nx, 0, nz, c, u0, ha - o, L, H, f, lv, s8, w8); plan = entry = 0; l2 = m0;
         const I = (large || w8 && !(f & 3) && st !== STYLE.GARAGE) && !(f & TRIM) ? bigs : to; // also pictures and what is on plain sides
         I.push3(w, w + 1, w + 2); I.push3(w, w + 2, w + 3);
       };

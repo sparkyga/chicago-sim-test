@@ -1,0 +1,88 @@
+-1527.1,1360.1|2019-12|0.000|y|2+a1|3|gable|brick yellow|white|none|L|hood|pair 2 white|none|eave|home|yellow front, white roof boards, iron fence|-|-
+-1501.2,801|2023-07|0.004|p|2+a1|-|gable|brick red|white|none|-|-|tall 3 black|hood|gable|home|pale ornate caps over the windows, big trees|-|-
+-1479.1,2086.8|2018-08|0.000|p|-|-|-|brick tan|black|none|-|-|-|-|-|shop -|small dark cornice over the ground floor|-|-
+-1474.5,2095.3|2018-08|0.000|p|-|0|-|brick red|grey|none|R|flat|-|-|-|shop food|large windows with stone sills on the ground floor|-|-
+-1450.6,809.1|2019-12|0.000|y|3|-|flat|brick tan|=|none|-|-|pair 3 black|brick|plain|home|corner house, iron balconies on the redder side|-|-
+-1446.3,749.7|2022-10|0.029|y|3+a1|-|flat|brick red|cream|none|-|-|tall 3 black|stone|gable|home|stands alone, top window under a small pointed gable, pale stone top|-|-
+-1445.8,928.1|2023-07|0.009|y|2+a1|3|gable|boards grey|=|none|C|awning|tall 3 grey|wood|eave|shop -|dormer on the roof, white shop front, dark awning|-|-
+-1438.6,1169.1|2018-10|0.000|p|-|0|-|brick red|cream|none|-|-|french 3 white|stone|-|shop -|ground floor of pale stone, iron balcony in the middle|-|-
+-1436.6,1372.1|2019-12|0.000|y|3|-|flat|brick tan|=|none|-|-|triple 2 black|brick|-|shop -|small stone diamonds between the windows, closed shutters below|-|-
+-1436.1,1259.2|2019-12|0.000|p|-|-|-|brick tan|cream|none|-|recess|french 2 black|stone|-|-|iron balconies, corner blocks of pale stone, recessed ground floor|-|-
+-1430.9,1885.6|2019-12|0.000|y|1|0|flat|stucco yellow|red|none|-|awning|-|-|plain|shop restaurant|red metal awning, red band at the top|-|-
+-1423.7,816.1|2019-12|0.000|p|2+a1|-|gable|boards lightblue|white|none|-|-|pair 1 white|wood|eave|home|cream scale shingles in the gable, long blue side wall|-|-
+-1421.5,1965.8|2019-12|0.000|y|2|0|flat|brick red|grey|none|R|flat|triple 1 black|none|piers|garage|old firehouse, red gate and red door, stone tablet|red|-
+-1414.5,2266.6|2019-12|0.000|y|5|0|flat|brick brown|cream|none|-|awning|pair 1 white|stone|plain|shop -|narrow tower, pale stone frames, dark red awning|-|-
+-1414.4,1882.9|2015-01|0.000|p|2|0|gable|stone tan|white|none|L|flat|pair 2 white|none|eave|shop -|rough stone facing, dark green shop front at the right|-|-
+-1407.9,1012.3|2023-07|0.070|y|4|0|flat|panels white|=|none|L|flat|wide 1 black|none|plain|shop -|white frame, deep balconies with glass rails on every floor|-|-
+-1395.2,1881.3|2019-12|0.000|y|2|0|flat|stone white|=|none|-|-|tall 4 grey|stone|cornice|shop theatre|white ornate low front with columns between the windows|-|-
+-1388.8,2074.2|2019-12|0.000|p|3|0|gable|brick darkred|cream|none|C|recess|tall 1 white|none|-|home|round arch over the door, pale stone quoins, very narrow|-|-
+-1384.8,1279.8|2019-12|0.000|y|3|3|-|brick red|white|slant L 1-3|R|hood|triple 2 white|arch|-|home|white stone bands and keystones, row of brick teeth above ground floor|-|-
+-1384.1,1019.8|2019-12|0.000|y|2+a1|-|gable|brick red|cream|none|-|-|tall 2 white|stone|eave|home|corner house, long side of pale brick, dormers in pale boards|-|-
+-1383.8,1227.3|2018-08|0.000|y|1+a1+b|-|gable|brick brown|white|none|-|-|tall 3 black|hood|eave|home|white ornate window caps, iron fence, corner house|-|-
+-1372.9,1805.9|2019-12|0.000|y|2|0|flat|stone cream|=|none|-|-|tall 3 grey|none|-|shop clothing|glazed tiles, rolling shutter, narrow windows|-|-
+-1371,1972.8|2019-12|0.000|y|4|-|flat|brick darkbrown|grey|none|-|recess|wide 1 black|none|plain|home|grey concrete frame round large panes, open terrace on third floor|-|-
+-1369.3,2027.2|2019-12|0.000|p|3|-|flat|brick black|=|none|-|-|wide 1 black|none|plain|home|modern dark box with very large window and balcony|-|-
+-1362.2,1810.9|2019-12|0.000|y|2|0|flat|stone cream|=|none|C|flat|pair 4 black|none|gable|shop sports|old bank, corner house, pediment in the parapet, red awnings|-|-
+-1342.1,1984|2019-12|0.000|y|4|-|flat|brick yellow|cream|none|-|-|pair 5 black|stone|stone|home|dark iron balconies|-|-
+-1333.6,2031|2019-12|0.000|y|3|-|flat|brick red|cream|none|R|recess|tall 3 black|stone|plain|home|tall narrow windows, pale stone bands between the floors|-|-
+-1326.8,1065|2018-12|0.000|y|-|0|flat|panels grey|=|none|-|-|wide 1 black|none|plain|shop cars|waving metal skin with slanted strips of glass|-|-
+-1318.1,1810.1|2015-01|0.000|p|2|-|flat|stone tan|=|none|-|-|wide 3 black|none|plain|-|large plain front of the thirties, small raised piece in the parapet|-|-
+-1308.8,2124.4|2019-12|0.000|y|4|-|flat|brick rose|cream|square LR 1-3|C|recess|french 3 black|stone|stone|home|roof terrace with iron rail, set back top floor, iron balconies|-|-
+-1286.1,1407.3|2019-12|0.000|y|2|-|-|boards cream|white|none|R|flat|pair 1 white|none|-|home|plain siding front, dark green door|green|-
+-1284.6,1819.9|2019-12|0.000|p|-|0|-|brick tan|red|none|R|flat|tall 2 black|arch|-|-|red brick arches over windows and door, wall lamp|-|-
+-1283.5,1107.7|2019-12|0.000|p|-|-|hip|boards grey|=|none|-|-|tall 2 white|none|eave|home|dark band below the top floor, big bare tree|-|-
+-1276.8,1521.3|2019-12|0.000|p|-|-|-|brick red|brown|none|-|-|tall 3 white|-|-|-|row of toothed bricks under the upper sills|-|-
+-1276.2,1594.7|2019-12|0.000|y|2+a1|-|gable|brick darkred|cream|none|R|flat|tall 3 white|hood|-|home|ornate pale window caps, narrow old front|-|-
+-1263.7,2072.5|2019-12|0.000|p|4|-|flat|brick darkbrown|cream|square LR 2-4|-|-|triple 4 black|stone|stone|home|bays with pale stone bands, set back top|-|-
+-1241,2062.7|2019-12|0.000|p|-|-|gable|boards lightgrey|white|none|-|-|tall 2 white|none|eave|home|black shutters|-|-
+-1237.6,2230.5|2019-12|0.000|y|2+a2+b|10|gable|brick red|cream|slant R 1-2|L|recess|tall 4 white|stone|gable|home|white double door, red wooden stairs, ornate stone bay|white|-
+-1235.1,1461.7|2019-12|0.000|y|1|0|flat|boards red|white|none|-|-|pair 2 white|none|plain|-|dark red boards below brick, recessed corner|-|-
+-1233.3,2067.7|2019-12|0.000|p|-|-|gable|boards tan|=|none|-|-|tall 2 black|none|eave|home|-|-|-
+-1222.6,2073.8|2019-12|0.000|p|-|-|flat|brick tan|=|none|-|-|pair 2 black|none|stone|home|-|-|-
+-1220.7,1460.2|2019-12|0.000|y|2+a1|-|gable|boards darkgrey|white|none|-|-|triple 2 white|wood|eave|home|-|-|-
+-1212.2,2069.6|2019-12|0.000|y|2+b|6|-|brick red|cream|none|R|recess|tall 3 white|hood|-|home|red door, pale stone caps, iron gate|red|-
+-1209.2,2169.6|2019-12|0.000|p|-|-|-|brick red|cream|none|-|-|tall 2 white|hood|-|home|pale stone caps and bands|-|-
+-1201.5,2169|2019-12|0.000|y|2|5|-|stone grey|white|none|R|porch|triple 2 black|none|-|home|metal awnings over the windows, thin layered stone facing|-|-
+-1194.6,2024.5|2019-12|0.000|p|2|-|-|stone tan|=|none|-|-|tall 3 black|stone|-|-|tall half columns between the windows, like an old bank|-|-
+-1190,2213.9|2019-12|0.000|y|4|0|flat|brick red|cream|none|R|recess|tall 8 black|stone|cornice|-|old school, pale stone base and tall stone portal with round arch|-|-
+-1186.6,1964.4|2019-12|0.000|p|2|-|hip|stucco white|=|none|-|-|tall 1 white|none|eave|home|terrace with wooden rail on a brick wall|-|-
+-1185.9,2069.8|2019-12|0.000|y|4|0|flat|panels lightgrey|grey|none|L|recess|triple 2 grey|none|-|home|bands of glass and grey panels, door in a pale brick frame|-|-
+-1184.5,1458.7|2019-12|0.000|y|1+a2|-|gable|brick red|lightblue|none|C|flat|tall 2 white|arch|eave|home|ground floor in light blue boards, iron window bars|-|-
+-1175.4,2068.3|2019-12|0.000|y|2|0|gable|boards darkblue|=|none|L+R|flat|tall 3 white|none|gable|home|glass block shop front, blue doors, shaped gable|blue|-
+-1166.6,2121.1|2019-12|0.000|y|3|-|gable|brick orange|cream|none|C|recess|triple 3 white|round|eave|home|corner blocks of pale stone, round arched stair windows, arched door|-|-
+-1149.8,681.6|2019-12|0.000|p|1|0|-|stucco black|=|none|-|-|-|-|plain|shop restaurant|low black front, white tent roof behind|-|-
+-1142.5,1397.7|2019-12|0.000|y|3|6|-|boards grey|white|none|R|hood|triple 2 white|wood|-|garage|left part tan brick, right part grey siding, black stair rail|-|-
+-1142.4,1408.9|2019-12|0.000|y|3|5|-|shingles grey|=|square R 1-2|C|hood|triple 2 white|none|-|home|orange brick bay below grey shingles, white door, glass block strip|white|-
+-1136.6,2003|2019-12|0.000|p|2|-|hip|brick darkbrown|white|none|-|-|small 1 white|none|eave|home|one side in white stucco, iron fence, chimney|-|-
+-1121,2169.5|2019-12|0.000|y|2|-|flat|brick darkred|cream|none|R|flat|tall 3 white|hood|plain|home|ornate pale window caps, white door frame, wooden stairs at left|white|-
+-1082.8,712.4|2019-12|0.000|p|2|-|flat|brick darkred|=|none|-|-|wide 3 black|none|plain|-|low long brick building with chimney|-|-
+-1079.6,2127.6|2019-12|0.000|y|2|0|flat|brick red|grey|none|C|flat|small 4 black|none|plain|shop food|two joined low fronts, right one clad in reddish panels|-|-
+-1078.5,2058.1|2019-12|0.000|p|2|-|hip|brick darkbrown|white|none|-|-|small 1 white|none|eave|home|wide roof overhang, almost blind wall, iron fence|-|-
+-1076.9,1652.6|2019-12|0.000|p|3|-|-|brick red|brown|none|-|-|tall 4 white|stone|-|-|ground floor closed with pale panels|-|-
+-1075.1,1664.4|2019-12|0.000|p|-|-|-|brick red|=|none|C|recess|tall 6 white|none|-|shop -|small cornice over the ground floor, pale stone bands on the piers|-|-
+-1072.4,692.4|2019-12|0.000|y|1|0|flat|brick darkred|=|none|-|-|-|-|plain|garage|one large painted gate, thin iron fence on the roof|-|-
+-1072.1,977.7|2023-07|0.022|p|1|0|flat|panels lightgrey|white|none|-|-|-|-|plain|-|low box on a base of pale stone|-|-
+-1063.6,1991.6|2019-12|0.000|y|3|-|flat|brick orange|cream|none|-|-|tall 4 white|none|stone|home|pale panels between the windows of the floors, large block|-|-
+-1040.3,1515.3|2019-12|0.000|y|3|1|flat|brick red|cream|none|C|flat|tall 3 white|hood|-|shop -|corner shop with cream boards and small terrace, dark red double door|red|-
+-1037.1,1496|2019-12|0.000|p|-|-|-|brick darkbrown|white|none|-|-|triple 2 black|none|-|home|white panels between floors, dark balconies|-|-
+-1032.4,1517.7|2019-12|0.000|y|2|0|-|brick red|cream|none|C|flat|tall 3 white|hood|-|shop -|cream boards over a boarded shop front, darkred double door, iron fence|-|-
+-1032,1464.6|2019-12|0.000|p|-|-|-|brick darkred|cream|none|-|-|tall 4 white|stone|-|home|band of pale stone over a plain brick ground floor with piers|-|-
+-1031.8,1453.3|2019-12|0.000|y|4|1|-|brick darkred|brown|none|L|recess|tall 2 white|stone|-|home|corner house, brick chimney with small arch on the front|-|-
+-1024.9,2159.8|2019-12|0.000|p|3|0|flat|brick darkred|=|square C 2-3|-|-|-|round|plain|shop -|corner building, dark metal bay on the corner, round arches on top floor|-|-
+-1023.9,2043.6|2019-12|0.000|p|-|-|side|brick darkbrown|white|none|-|-|triple 1 white|none|eave|home|long low wall, wide roof overhang|-|-
+-1021.4,666.5|2019-12|0.000|y|1|-|flat|brick darkred|=|none|-|-|wide 3 -|none|plain|-|work hall with windows of glass blocks, wooden fence in front|-|-
+-1008.7,2001.2|2019-12|0.000|y|2|-|hip|stucco cream|brown|none|-|-|triple 1 black|none|eave|home|pale front with brick sides, wide roof overhang, iron fence|-|-
+-1001.8,2124.2|2019-12|0.000|p|2|-|hip|brick darkbrown|white|none|-|-|triple 1 white|none|eave|home|wide roof overhang, plain wall, iron fence|-|-
+-991.2,1644.4|2019-12|0.000|p|-|0|flat|brick yellow|grey|none|-|-|-|-|-|-|school, blind pale wall beside a tall glass strip|-|-
+-989.2,1751.2|2019-12|0.000|y|2+a1|-|gable|brick red|cream|none|R|-|tall 3 black|hood|eave|home|pale ornate window caps, wooden stairs at the right|-|-
+-985.7,1137.8|2019-08|0.000|p|1+a1|8|gable|brick red|cream|none|L|-|tall 2 -|arch|eave|home|side wall covered with ivy, trees all around|-|-
+-981.4,2079.6|2019-12|0.000|y|2+b|-|hip|stucco white|white|none|-|-|triple 1 white|none|eave|home|white upper box over a dark brick base, iron fence|-|-
+-976.9,2145.4|2019-12|0.000|p|2|-|hip|brick darkbrown|white|none|-|-|triple 1 white|none|eave|home|wide roof overhang, plain wall, iron fence|-|-
+-973.3,1750.9|2019-12|0.000|y|2+b|8|-|boards lightgrey|white|none|R|recess|tall 3 white|wood|-|home|white fan ornaments over windows and door, white stairs, vines|-|-
+-969.5,1055.3|2019-08|0.000|p|1|0|flat|stucco white|red|none|-|-|-|-|plain|shop restaurant|white with broad red stripes|-|-
+-964.1,1558|2018-12|0.000|y|2+a2|-|gable|brick tan|=|none|-|-|small 4 black|none|gable|home|several stepped gables, tall chimney|-|-
+-956.4,2158.3|2019-12|0.000|p|2|-|hip|brick darkbrown|white|none|-|-|triple 1 white|none|eave|home|wide roof overhang, plain wall, iron fence|-|-
+-883.7,1058.1|2019-12|0.000|y|1|0|flat|brick darkred|black|none|-|-|-|-|plain|shop tires|black band across the top, garage gates|-|-
+-817.1,2134.3|2018-12|0.000|y|1|0|flat|brick tan|=|none|-|awning|-|-|plain|shop flooring|dark blue awnings, nearly blind wall|-|-
+-736,1195.9|2019-12|0.000|p|2|-|flat|brick brown|=|none|-|-|-|-|plain|-|bricked up windows, almost blind wall, factory corner|-|-
+-638.2,1861.4|2016-10|0.000|y|1|-|flat|boards white|white|none|-|-|pair 1 white|wood|eave|home|bridge keeper's cabin on a concrete pier, outside steel stairs|-|-
