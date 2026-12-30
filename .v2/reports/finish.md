@@ -185,6 +185,7 @@ In the middle of the round on 3503dfc9, in parts on three machines, without `hou
 
 | Part | Result |
 | --- | --- |
+| browser A | 21 of 21 green at the first run |
 
 ## Numbers
 
