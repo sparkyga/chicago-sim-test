@@ -434,6 +434,8 @@ def main():
         if s == MODERN and dice(key, "block") < (0.75 if born < 2009 else 0.5) and (area[g] > 420 and h[g] > 9 or h[g] > 14.5):
             k = "brick"
         w_ = np.array(next(v for v in seen[k]["era"] if born < v[0])[1:], float) * (np.array(seen[k]["part"][part]) + 1) / (np.sum(seen[k]["part"], 0) + 4)
+        if k in ("brick", "frame"):  # how much more or less often street photos show it than the pages say, see "street" in colors.json
+            w_ = w_ * np.array(seen[k]["street"][born >= 1946 and k == "brick"])
         by = [done[j] for j in sorted((j for j in beside_[g] if j in done), key=lambda j: ((mid[j] - mid[g]) ** 2).sum())]
         # Of ten colours and forty lots the pair that is least like what stands beside it. Two colours are alike under 12, two lots under 0.3.
         best = None
