@@ -199,6 +199,7 @@ In the middle of the round on 3503dfc9, in parts on three machines, without `hou
 | headless 5 | 20 of 21 green; `over-land` 2/3, green alone: a cab at -3096,932 stayed out at 58 m when the 45 seconds of the check were over (it is fetched at about 60); 160 more drives of that trip never got outside |
 | headless 1, first half | 15 of 16 green at once, `papers` at its repeat and in four runs more: once five metres of road were not free at 1041,690, probably a passing car |
 | browser D | 20 of 20 green at the first run |
+| trains again, after the columns were mended (602cb169) | 9 of 9 green at the first run: `trains-clear`, `trains-brown`, `trains-way`, `trains-ride`, `trains`, `stations`, `alleys`, `riders`, `rides` |
 
 ## Numbers
 
