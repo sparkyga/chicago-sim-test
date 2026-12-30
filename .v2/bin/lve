@@ -1,0 +1,3 @@
+#!/bin/bash
+# lve   Makes the pages, oriels and balcony houses of Lake View East again from what was read (the folders in $OUT/s, $OUT/op) and checks them
+cd "$(git rev-parse --show-toplevel)"; .venv/bin/python .v2/bin/oriels.py > $OUT/oriels.log && .venv/bin/python .v2/bin/decks.py > $OUT/decks.log && .v2/bin/readings-fit $OUT/s/{lincoln,halsted,clark,belmont,diversey,southport,roscoe,wellington,racine} $OUT/op $(ls -d $OUT/s/more* 2>/dev/null) | tail -3; node_modules/.bin/tsc --noEmit -p . | head -5

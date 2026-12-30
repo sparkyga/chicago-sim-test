@@ -2,7 +2,7 @@
 """oriels: .v2/oriels-lakevieweast.txt, one house a line, becomes src/landmarks/hoods/lakevieweast-oriels.data.ts.
 
 A line: x,z | top | text | o f w y0 y1 colour sills… key=value … ; g … ; …      `f` and `w` are shares of the front from its left end, heights are as measured on the photo, `top` is the roof edge there: everything is
-scaled to the height the survey gives (0: no scaling). Pieces: o oriel (keys b h d n at foot top up tc trim code), g gable f w y h colour, a arch f width height colour, r rail f w sills (d door), p panel f w y0 y1 colour, c climb f width y out colour, k crown y h d colour."""
+scaled to the height the survey gives (0: no scaling). Pieces: o oriel (keys b h d n at foot top up tc trim code), g gable f w y h colour, a arch f width height colour, r rail f w sills (d door), p panel f w y0 y1 colour, c climb f width y out colour, k crown y h d colour, e a round window in a square of stone f y radius."""
 import json, math, os, re, sys, gzip
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../..')); sys.path[:0] = ['pipeline']
 import shapely, look
@@ -42,7 +42,7 @@ for l in open('.v2/oriels-lakevieweast.txt'):
                 if near in used and abs(mid0(near) - z['t']) < 2.5: continue  # two bays on the photo, one broad one in the survey
                 mid, wide, d = (near[0] + near[1]) / 2, near[1] - near[0], near[2]
                 if 'at' not in kv and abs(mid - z['t']) < min(2.6, 0.3 * L) and near not in used:
-                    used.add(near); z.update(t=round(mid, 2), w=round(wide + .24, 2), d=round(max(float(kv.get('d', 0)), d + .12), 2))
+                    used.add(near); z.update(t=round(mid, 2), w=round(wide + .24, 2), snap=1, d=round(max(float(kv.get('d', 0)), d + .12), 2))
                 elif 'at' in kv and abs(mid - (0 if kv['at'] == '1' else L)) < 0.45 * L: used.add(near); r = max(float(v[2]), wide + .3, d + .5) / 2; z.update(t=round(mid, 2), w=round(2 * r, 2), cx=round(d + .12 - r * .94, 2))
             for a in ('h', 'up'):
                 if a in kv: z[a] = y(kv[a])
@@ -64,7 +64,11 @@ for l in open('.v2/oriels-lakevieweast.txt'):
         elif v[0] == 'r': z = dict(t=m(v[1]), w=m(v[2]), ys=[y(q) for q in v[3:]], **({'door': 'true'} if 'door' in kv else {}), **({'d': kv['d']} if 'd' in kv else {}), **({'c': kv['c']} if 'c' in kv else {})); R.setdefault('rails', []).append(z)
         elif v[0] == 'p': z = dict(t=m(v[1]), w=m(v[2]), y=[y(v[3]), y(v[4])], c=v[5], **({'code': CODE[kv['code']]} if 'code' in kv else {})); R.setdefault('panels', []).append(z)
         elif v[0] == 'c': z = dict(t=m(v[1]), w=float(v[2]), y=y(v[3]), out=float(v[4]), c=v[5]); R.setdefault('climbs', []).append(z)
+        elif v[0] == 'e': R.setdefault('eyes', []).append([m(v[1]), y(v[2]), float(v[3])])
         elif v[0] == 'k': R['crown'] = [y(v[1]), y(v[2]), float(v[3]), v[4]]
+    for q in R.get('oriels', []) + R.get('gables', []) + R.get('rails', []):
+        if 'at' in q or q.pop('snap', 0): continue
+        lo, hi = max(.3 if 'y' in q and isinstance(q['y'], list) else .12, q['t'] - q['w'] / 2), min(L - (.3 if 'y' in q and isinstance(q['y'], list) else .12), q['t'] + q['w'] / 2); q['t'], q['w'] = round((lo + hi) / 2, 2), round(hi - lo, 2)
     js = lambda v: '[' + ', '.join(map(js, v)) + ']' if isinstance(v, list) else '{ ' + ', '.join(f'{a}: {js(c)}' for a, c in v.items()) + ' }' if isinstance(v, dict) else str(v)
     out.append(mute(f"  // {what}\n  {{ a: [{e0[0]:.2f}, {-e0[1]:.2f}], b: [{e1[0]:.2f}, {-e1[1]:.2f}], y: {b['gmed']:.2f}, " + ', '.join(f'{a}: {js(v)}' for a, v in R.items()) + ' },')); at[k] = 'crown' in R; print(what[:46], f'front {L:.1f} m, bays in the outline {[(round(q[0], 1), round(q[1], 1), round(q[2], 1)) for q in bumps]}, scale {sc:.2f}')
 open('src/landmarks/hoods/lakevieweast-oriels.data.ts', 'w').write("import { M } from '../../game/art';\nimport type { House } from './lakevieweast-oriels';\n\n/** Oriels, towers, gables, stone doors and balconies in Lake View East, after street photos of 2022 to 2024. Made by .v2/bin/oriels.py from what was measured on them. */\nexport const ORIELS: House[] = [\n" + '\n'.join(out) + '\n];\n')

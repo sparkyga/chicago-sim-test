@@ -2,9 +2,9 @@ import { M } from '../../game/art';
 import type { Game } from '../../game/game';
 import { vacate } from '../exteriors/house';
 import { group, type Kit } from '../exteriors/kit';
-import { win } from '../exteriors/facade';
+import { each, mine, win } from '../exteriors/facade';
 import { bay, house, iron, pave, pierced, shop, stoop, type Hole } from '../exteriors/townhouses';
-import type { XZ } from '../exteriors/roofs';
+import { flat, walls, type XZ } from '../exteriors/roofs';
 import { ledge, lot, sheet } from './northcenter-parts';
 import { DECKS } from './lakevieweast-decks.data';
 
@@ -14,9 +14,9 @@ const B = M.BRICK, CUT = M.CONCRETE, BLACK = 0x24262a, LIME = 0xcfc5ae;
 /** A strip of a front from its foot to its parapet, `w` as a share of the whole width. */
 export interface Col { w: number; /** Open balconies side by side: how many, or how wide each is as a share. */ n?: number | number[]; /** Rise of the arch over the top one, or over all of them; `one` arch over the whole strip. */ arch?: number; all?: boolean; one?: true;
   /** The first floor with openings, 0 being the one over the shop, and how many floors have them; below and above is wall. */ from?: number; floors?: number; /** Two floors behind one tall opening, a deck between them. */ tall?: true; /** A shallow niche with windows in it in place of balconies. */ niche?: true;
-  /** Windows instead: metres wide, metres high, panes. */ win?: [number, number, number]; /** A slanted bay with windows. */ bay?: true; /** Parapet of this strip: metres it is higher than the wall, straight or in steps. */ up?: number; step?: true; /** A closed parapet of this colour in place of the rail. */ board?: number; color?: number; pier?: number }
+  /** Windows instead, or on the floors over the balconies: metres wide, metres high, panes. */ win?: [number, number, number]; /** A slanted bay with windows. */ bay?: true; /** Parapet of this strip: metres it is higher than the wall, straight or in steps. */ up?: number; step?: true; /** A closed parapet of this colour in place of the rail. */ board?: number; color?: number; pier?: number }
 export interface Pane { /** From the left end, as shares of the front. */ a: number; b: number; name?: string; bg?: string; fg?: string; cloth?: number; door?: number }
-export interface Deck { id: string; ring: XZ[]; y: number; h: number; to: XZ[]; wall: number; side?: number; line?: number; /** The ground floor: its colour, whether it is stone. */ foot?: number; stone?: true; /** Floors over the shop, metres over the ground. */ ys: number[]; cols: Col[]; /** The front on the second street. */ round?: Col[]; panes?: Pane[]; /** A house without a shop: where its door is, a share of the front. */ door?: number; rail?: number; frame?: number; /** Small stones set into the piers. */ dots?: true; cope?: number; roof?: number }
+export interface Deck { id: string; ring: XZ[]; y: number; h: number; to: XZ[]; wall: number; side?: number; line?: number; /** The ground floor: its colour, whether it is stone. */ foot?: number; stone?: true; /** Floors over the shop, metres over the ground. */ ys: number[]; cols: Col[]; /** The front on the second street. */ round?: Col[]; panes?: Pane[]; /** A house without a shop: where its door is, a share of the front. */ door?: number; rail?: number; frame?: number; /** Small stones set into the piers. */ dots?: true; cope?: number; roof?: number; /** A last storey set back from the front: its outline and height. */ loft?: { ring: XZ[]; h: number } }
 
 export function deck(k: Kit, o: Deck) {
   const { ys, wall, line = LIME, foot = wall, rail = BLACK, frame = BLACK } = o, F = ys[0] - 0.42, seed = Math.abs(Math.round(o.ring[0][0] * 7 + o.ring[0][1])) % 97, step = ys.length > 1 ? ys[1] - ys[0] : 3;
@@ -43,6 +43,7 @@ export function deck(k: Kit, o: Deck) {
           });
         }
         if (o.dots) after.push(() => { let e = z1 - pier / 2; for (const v of [...N, 0]) { S.box(0.03, o.h - 0.85, e, 0.08, 0.55, 0.36, line, CUT, 'k'); e -= (free * v) / sumN + pier; } });
+        if (c.win && f1 < ys.length) after.push(() => { const [ww, wh, pn] = c.win!; for (const y of ys.slice(f1)) win(S, 0.01, y + 0.35, m, Math.min(ww, w - 0.6), wh, { cols: pn, rows: 1, frame, trim: line, head: 0.2, lit: lot(seed + y) < 0.4 }); });
       } else if (c.bay) bays.push([i, h - z1, w, c]);
       else if (c.win) { const [ww, wh, n] = c.win, m2 = Math.max(1, Math.round(w / 3.6)); after.push(() => { for (const y of fl) for (let j = 0; j < m2; j++) win(S, 0.01, y + Math.max(0.1, 2.35 - wh), z1 - (w * (j + 0.5)) / m2, Math.min(ww, w / m2 - 0.4), wh, { cols: n, rows: 2, frame, trim: line, head: 0.22, lit: lot(seed + y + j) < 0.4 }); }); }
     }
@@ -56,6 +57,7 @@ export function deck(k: Kit, o: Deck) {
     else { const m = Math.max(1, Math.round(l / 4.4)); for (let j = 0; j < m; j++) win(S, 0.01, 0.9, h - (l * (j + 0.5)) / m, 1.9, Math.max(1.2, F - 2), { cols: 2, rows: 1, frame, trim: line, lit: lot(seed + j) < 0.5 }); }
   });
   for (const [i, left, w, c] of bays) { const a = o.ring[i], b = o.ring[(i + 1) % o.ring.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]), t = 1 - (left + w - 0.35) / l, u = 1 - (left + 0.35) / l; bay(p, a, b, Math.min(t, u), Math.max(t, u), 0.8, F, o.h - 0.5, c.color ?? wall, (S, e) => { for (const y of ys) if (e > 0.8) win(S, 0, y + 0.55, 0, Math.min(1.9, e - 0.3), 1.75, { cols: e > 1.5 ? 2 : 1, rows: 2, frame, trim: line, head: 0.2, lit: lot(seed + y + e) < 0.4 }); }); }
+  if (o.loft) { const q = mine(p, o.loft.ring), T = o.loft.h; walls(p.draw, q, o.h - 1, T, o.side ?? 0x9b8f80, CUT); flat(p.draw, q, T, 0xa9a59b, CUT); each(p, q, (S, l) => { if (l < 3) return; S.box(0.06, T - 0.1, 0, 0.2, 0.22, l + 0.1, line, CUT, 'k'); if (T - o.h > 1.6) { const m = Math.max(1, Math.round(l / 4)); for (let j = 0; j < m; j++) win(S, 0.01, o.h - 0.4, l / 2 - (l * (j + 0.5)) / m, 2, Math.min(2.1, T - o.h - 0.4), { cols: 2, rows: 1, frame, sill: false, lit: lot(seed + j) < 0.3 }); } }); p.frame().block(q, o.h - 1, T); }
   // Up to the sidewalk there is paving before the shops, where the map has a strip of grass.
   if (o.panes?.length) o.ring.forEach((a, i) => { const b = o.ring[(i + 1) % o.ring.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l > 3 && (-(b[1] - a[1]) * o.to[0][0] + (b[0] - a[0]) * o.to[0][1]) / l > 0.9) pave(k, p, a, b); });
 }

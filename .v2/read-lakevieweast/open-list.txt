@@ -1,0 +1,26 @@
+0 | -1116.7,-2281.8 | 3225 North Southport Avenue  | 10.3 m, 2.0 fl, 1896 | {"what": "3225 N Southport: tan stone look siding; dark zigzag gable edge with a small peak over the left; one window on top, a low bow window left and one window right on the second floor; painted cream ground floor; street photo of 2022", "kind": "store", "floors": 3, "base": 0.15, "wall": "0xb8ae9c", "round": true, "trim": "dark", "frame": "white", "win": "tall", "head": "none", "top": "gable", "edge": "none", "marks": [], "set": 0, "bay": "slant", "door": 0.35, "porch": "none"}
+1 | -973.1,-2473.6 | 3320 North Lakewood Avenue  | 13.2 m, 3.0 fl, 1881 | {"what": "3320 N Lakewood, 1878: three flats, cream brick; records, and the roof from the air in 2025; no photo", "kind": "brick", "floors": 3, "base": 1.05, "wall": "0xc0ab84", "trim": "limestone", "frame": "brown", "win": "pair", "head": "hood", "top": "gable", "metal": "brown", "edge": "corbel", "marks": ["garden"], "bay": "none", "porch": "posts", "roof": "0xc3c0b8"}
+2 | -1037.9,-2377.8 | 1325 West School Street  | 12.4 m, 3.0 fl, 1891 | {"what": "1325 W School, white grey boards, bays in white, long grey stairs", "kind": "frame", "floors": 2, "base": 1.35, "wall": "0xdde0e2", "trim": "white", "frame": "white", "metal": "cream", "win": "tall", "head": "none", "top": "metal", "edge": "none", "marks": ["garden"], "set": 0, "bay": "slant", "door": 0.75, "porch": "posts"}
+3 | -762.1,-2175.0 | 3150 North Racine Avenue Belray Apartments | 13.6 m, 4.0 fl, ---- | MADE {"what": "Belray Apartments, 3150 N Racine at Belmont, 1920s: four floors of cream glazed brick, arches under small roofs of green tiles, after the words of its owners and architects", "kind": "store", "floors": 4, "base": 0.2, "wall": "0xc3b38e", "round": true, "trim": "cream", "frame": "green", "win": "pair", "head": "stone", "top": "step", "edge": "band", "marks": ["belt", "quoins"], "bay": "none", "shop": false, "roof": "0xdcdad3"}
+4 | -622.3,-2476.6 | 3319 North Clifton Avenue  | 16.6 m, 3.0 fl, ---- | MADE {"what": "Hawthorne Scholastic Academy, 3319 N Clifton: the assembly hall of the old school and long wings of 1930 to 1961", "kind": "civic", "is": "school", "floors": 3, "base": 1, "wall": "0x9d5343", "round": true, "trim": "limestone", "frame": "black", "win": "triple", "head": "none", "top": "stone", "edge": "band", "marks": ["belt"], "roof": "0xdcdad3"}
+5 | -65.9,-3702.3 | 832 West Sheridan Road  | 11.7 m, - fl, ---- | MADE {"what": "Greeley Elementary School, 832 W Sheridan, 1978: plain red brick, small windows of many sizes", "kind": "modern", "floors": 3, "base": 0.3, "wall": "0x9c6757", "side": "0x9c6757", "round": true, "trim": "dark", "frame": "bronze", "win": "wide", "head": "none", "top": "coping", "edge": "none", "marks": [], "bay": "none", "porch": "none", "shop": false, "roof": "0x9c9a95"}
+6 | -498.4,-2908.6 | 3524-3530 North Clark Street  | 11.0 m, 2.0 fl, 1935 | {"what": "3524-3530 N Clark, 1935: cream white terra cotta: slim flat piers rising above the parapet, wide dark windows on the 2nd floor, an orange band across over the ground floor, a large orange flower ornament near the; street photo of 2024", "kind": "store", "floors": 2, "base": 0.2, "wall": "0xd8d0be", "roof": "0xdcdad3", "round": true, "trim": "cream", "frame": "black", "win": "wide", "head": "none", "top": "piers", "edge": "band", "marks": [], "bay": "none", "shop": true}
+7 | -475.0,-2393.9 | 3252 North Kenmore Avenue  | 14.5 m, 2.0 fl, ---- | {"what": "3252 N Kenmore at School, 1904: a church with corner towers under pointed roofs, fourteen flats since 1993; no photo: records and the view from the air", "kind": "brick", "floors": 3, "base": 1.05, "wall": "0x93553f", "round": true, "trim": "limestone", "frame": "white", "win": "tall", "head": "round", "top": "gable", "edge": "band", "marks": ["belt", "rough"], "bay": "none", "roof": "0xc3c0b8"}
+8 | -236.8,-1957.2 | 3042 N Wilton Ave  | 36.0 m, 8.0 fl, 2025 | NO PAGE
+9 | -236.4,-1861.1 |   Wellington Garage | 24.0 m, - fl, ---- | NO PAGE
+10 | 237.7,-1775.8 | 2947 Clark P11  | 15.2 m, 4.0 fl, 2019 | NO PAGE
+11 | -339.4,-3066.6 | 3609-3611 North Sheffield Avenue  | 21.8 m, 3.0 fl, 1901 | NO PAGE
+12 | -332.1,-3095.2 | 3619 North Sheffield Avenue  | 19.5 m, - fl, ---- | NO PAGE
+13 | -331.9,-3085.4 | 3617 North Sheffield Avenue  | 19.5 m, - fl, ---- | NO PAGE
+14 | -314.5,-2333.6 | 3233-3235 North Sheffield Avenue  | 9.1 m, 2.0 fl, 1927 | NO PAGE
+15 | -338.5,-3045.9 | 952-956 West Addison Street  | 12.4 m, - fl, ---- | NO PAGE
+16 | 37.0,-2176.6 | 801 W Belmont Ave  | 9.2 m, 2.0 fl, 2022 | NO PAGE
+17 | -408.8,-1916.2 | 3033 N Kenmore Ave  | 9.2 m, 2.0 fl, 2023 | NO PAGE
+18 | 124.5,-3461.0 | 715-727 West Grace Street  | 9.1 m, - fl, ---- | NO PAGE
+19 | -1055.4,-1612.9 | 1336 West George Street  | 12.5 m, 3.0 fl, 1889 | NO PAGE
+20 | -546.4,-1725.8 | 1100 West Oakdale Avenue  | 11.1 m, 3.0 fl, 1896 | NO PAGE
+21 | -617.3,-2048.7 | 3111 North Clifton Avenue  | 12.1 m, 3.0 fl, 1886 | NO PAGE
+22 | -622.3,-1575.1 | 1127 West George Street  | 11.3 m, 2.0 fl, 1901 | NO PAGE
+23 | -1016.4,-1568.6 | 1325 West George Street  | 12.2 m, 3.0 fl, 1891 | NO PAGE
+24 | -286.5,-3274.1 | 3710 North Wilton Avenue  | 11.8 m, 2.0 fl, 1891 | NO PAGE
+25 | -550.1,-2992.6 | 1059 West Addison Street Cubby Bear | 9.0 m, 2.0 fl, ---- | NO PAGE

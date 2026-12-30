@@ -1322,6 +1322,7 @@
 "door":0.2,
 "porch":"none",
 "shop":false,
+"made":true,
 "what":"2830 N Lincoln, 1892: 2830: ground floor of cream stone with a dark door recess at left and a broad white window; second floor a deep loggia with black rail; third floor a loggia with a wide dark window wall; street photo of 2024"
 }
 },
@@ -2179,11 +2180,12 @@
 "belt",
 "quoins"
 ],
-"bay":"square",
+"bay":"none",
 "type":"loggias",
 "door":0.45,
 "porch":"none",
 "shop":false,
+"made":true,
 "what":"2934 N Lincoln, 2007: one wide mauve grey brick house (with 2938): two outer towers standing forward and rising above, with paired windows, three small ones on the top floor; middle set back with stacked; street photo of 2024"
 }
 },
@@ -4403,6 +4405,8 @@
 "shop":true,
 "roof":12828856,
 "door":0.8,
+"made":true,
+"porch":"none",
 "what":"3116-3118 N Halsted, 2007: dark brown brick: three upper floors each with one wide balcony under a shallow curved arch, black rails bowing out; stepped parapet with stone coping and a date stone in the raised middle; street photo of 2024"
 }
 },
@@ -4918,6 +4922,8 @@
 "bay":"none",
 "shop":true,
 "roof":14473939,
+"made":true,
+"porch":"none",
 "what":"3342 N Halsted, 2006: brown brick: floors 2 and 3 each one wide recessed balcony under a flat arch with black rails; tall parapet above with a 2002 date stone and stepped stone coping; a street pylon with; street photo of 2024"
 }
 },
@@ -4968,6 +4974,8 @@
 "shop":true,
 "roof":10263189,
 "door":0.5,
+"made":true,
+"porch":"none",
 "what":"3344-3348 N Halsted, 2006: brown brick: ground shops; floors 2 and 3 deep balconies with black rails each side of a narrow middle shaft with small paired windows, the top balconies under round arches; stepped parapet; street photo of 2024"
 }
 },
@@ -5208,6 +5216,8 @@
 "shop":true,
 "roof":14473939,
 "door":0.15,
+"made":true,
+"porch":"none",
 "what":"3410 N Halsted: rose brick: floors 2 to 4 are open deep balconies between brick piers, two or three across, black rails and plants; parapet raised with stone coping; street photo of 2022"
 }
 },
@@ -5449,6 +5459,8 @@
 "bay":"none",
 "shop":true,
 "door":0.85,
+"made":true,
+"porch":"none",
 "what":"3444 N Halsted: dark grey brick over a pale stone ground floor: upper floors deep open balconies with black rails between slim brick piers, three across, pale bands between floors; a set back roof deck; street photo of 2022"
 }
 },
@@ -5587,6 +5599,8 @@
 "shop":true,
 "roof":12828856,
 "door":0.15,
+"made":true,
+"porch":"none",
 "what":"3526 N Halsted: dark blue grey glazed brick; floors 2 to 4 deep open balconies with rails in the wide middle between slim piers, the top one under a flat arch; piers rise above the roof with pale stone; street photo of 2024"
 }
 },
@@ -6706,6 +6720,8 @@
 "type":"balconies",
 "sells":"grocer",
 "door":0.4,
+"made":true,
+"porch":"none",
 "what":"3353-3355 N Clark, 2008: tan red brick. Left and right thirds each have stacked deep wooden deck balconies with thin rails on floors 2 to 5; a narrow brick bay with one window a floor between them; stepped crenel; street photo of 2022"
 }
 },
@@ -8749,6 +8765,8 @@
 "door":0.5,
 "shop":true,
 "base":0.2,
+"made":true,
+"porch":"none",
 "what":"1039 - 1041 West Belmont Avenue: dark grey brick; a red panel strip up the middle with one small window a storey, rising above the roof between two thin posts; three storeys of deep open balconies with black rails each; street photo of 2023"
 }
 },
@@ -8915,6 +8933,8 @@
 "sells":"dentist",
 "roof":14473939,
 "type":"loggias",
+"made":true,
+"porch":"none",
 "what":"1101 W Belmont, 2007: orange brown brick: two columns of open balconies with black rails (far left and centre right), between and right of them groups of three narrow tall windows on each upper floor; parapet; street photo of 2023"
 }
 },
@@ -9889,9 +9909,10 @@
 "belt"
 ],
 "bay":"none",
-"porch":"canopy",
+"porch":"none",
 "roof":14473939,
 "shop":true,
+"made":true,
 "what":"1351 W Belmont, 2011: dark red brick with three storeys of deep wide balconies cut into the wall in two columns; a pale set-back top storey above the cornice; street photo of 2023"
 }
 },
@@ -10568,6 +10589,8 @@
 "shop":true,
 "roof":14473939,
 "type":"loggias",
+"made":true,
+"porch":"none",
 "what":"1120 W Belmont, 1925: dark purple brown brick: three upper storeys of deep square open balconies at left corner and two columns at right, a tan section with narrow windows between; flag on the roof; street photo of 2023"
 }
 },
@@ -11305,10 +11328,11 @@
 "belt"
 ],
 "bay":"none",
-"porch":"canopy",
+"porch":"none",
 "sells":"hair",
 "box":11121334,
 "shop":true,
+"made":true,
 "what":"1338 W Belmont, 2015: very narrow: a pale grey metal frame stands out on the left two thirds, holding two open balconies with glass rails and a top window; dark brick strip with stacked small windows on the; street photo of 2023"
 }
 },
@@ -11334,6 +11358,8 @@
 "floors":3,
 "shop":true,
 "base":0.2,
+"made":true,
+"porch":"none",
 "what":"1340 W Belmont: pale rose tan brick; open balconies set into the two upper storeys, plants on the upper one; a toothed cornice, a dark roof deck above; street photo of 2023"
 }
 },
@@ -11368,6 +11394,8 @@
 "floors":4,
 "shop":true,
 "base":0.2,
+"made":true,
+"porch":"none",
 "what":"1342 W Belmont: dark grey brown brick frame with three storeys of wide deep balconies, wooden board railings; a pale grey brick part at right; street photo of 2023"
 }
 },
@@ -11719,6 +11747,7 @@
 "type":"loggias",
 "floors":4,
 "base":0.2,
+"made":true,
 "what":"1416 W Belmont: long red brown brick row seen at an angle: deep square open balconies in columns on the upper floors, piers rising over the parapet, pale stone band and base; street photo of 2023"
 }
 },
@@ -11771,6 +11800,7 @@
 "type":"loggias",
 "floors":4,
 "base":0.2,
+"made":true,
 "what":"1420 W Belmont: same row: cream stone shop floor, a brick storey with windows, above it rows of deep square dark balconies between brick piers; street photo of 2023"
 }
 },
@@ -12036,6 +12066,7 @@
 "porch":"none",
 "roof":12828856,
 "door":0.5,
+"made":true,
 "what":"723 W Diversey, 2004: dark brick front in shade: tall brick piers with small pale stone blocks, deep balconies with black rails between them one over the other on each side, parapet with pale toothed bands; street photo of 2024"
 }
 },
@@ -12722,11 +12753,12 @@
 "marks":[
 "belt"
 ],
-"bay":"square",
+"bay":"none",
 "porch":"none",
 "roof":14473939,
 "type":"loggias",
 "door":0.55,
+"made":true,
 "what":"834-838 W Diversey, 1998: red brown brick: two projecting square bays with balconies and dark awnings on each floor, narrow single windows between them, small brick gable over each bay with stone coping, stone foot; street photo of 2024"
 }
 },
@@ -12776,11 +12808,12 @@
 "marks":[
 "belt"
 ],
-"bay":"square",
+"bay":"none",
 "porch":"none",
 "roof":12828856,
 "type":"loggias",
 "door":0.5,
+"made":true,
 "what":"840 W Diversey, 1999: red brick: two square bays with stacked balconies and black rails, arched wide window at the top of each under a small gable, two narrow windows per floor between them, stone foot, iron; street photo of 2024"
 }
 },
@@ -12953,6 +12986,7 @@
 "sells":"hair",
 "door":0.2,
 "shop":true,
+"made":true,
 "what":"932 W Diversey, 2009: purple brown brick: on each upper floor two deep open balconies inside the wall, side by side, with black rails and pale stone lintels; stone ground floor; street photo of 2024"
 }
 },
@@ -13141,6 +13175,7 @@
 "roof":14473939,
 "door":0.85,
 "shop":false,
+"made":true,
 "what":"1154 W Diversey, 2005: red brown brick: column of inset balconies at the left, two triple windows per floor to the right, arched top windows, wide stone band over a tall ground floor with broad dark windows and a; street photo of 2024"
 }
 },
@@ -16042,8 +16077,8 @@
 ],
 "kind":"store",
 "floors":3,
-"wall":12103324,
-"trim":"dark",
+"wall":11904655,
+"trim":"cream",
 "frame":"white",
 "win":"tall",
 "head":"none",
@@ -16051,12 +16086,13 @@
 "edge":"none",
 "marks":[],
 "set":0,
-"bay":"slant",
-"door":0.35,
+"bay":"none",
+"door":0.2,
 "porch":"none",
 "round":true,
-"base":0.15,
-"what":"3225 N Southport: tan stone look siding; dark zigzag gable edge with a small peak over the left; one window on top, a low bow window left and one window right on the second floor; painted cream ground floor; street photo of 2022"
+"shop":true,
+"base":0.2,
+"what":"3225 N Southport: tan stone siding, a low zigzag gable, a pale shop floor; street photo of 2023"
 }
 },
 "-1125.6,-2324.0":{
@@ -19391,8 +19427,9 @@
 "edge":"none",
 "marks":[],
 "bay":"none",
-"porch":"stack",
+"porch":"none",
 "roof":14473939,
+"made":true,
 "what":"864 W Roscoe: read at the left of the photo: rose brown brick, left two thirds deep open balconies with brick parapets one over the other (ground to top, the top one under a stone beam), right third; street photo of 2022"
 }
 },
@@ -19663,6 +19700,7 @@
 "porch":"none",
 "roof":14473939,
 "floors":4,
+"made":true,
 "what":"912 W Roscoe: dark grey brick, pale stone bands. Floor 4 a wide three part window in a stone frame; floors 3 and 2 full width deep dark balconies with black rails; ground: two dark windows and door; sign; street photo of 2022"
 }
 },
@@ -27718,7 +27756,7 @@
 "top":"coping",
 "edge":"band",
 "bay":"none",
-"porch":"stack",
+"porch":"none",
 "wall":5588287,
 "floors":3,
 "door":0.25,
@@ -27727,6 +27765,7 @@
 "garden"
 ],
 "base":1.44,
+"made":true,
 "what":"3044 N Racine: dark brown brick three-flat over a raised basement: deep porches one over another with black rails and pale stone bands on floors 1 and 2, wide glass on floor 3 with a small balcony at its; street photo of 2024"
 }
 },
@@ -29765,6 +29804,7 @@
 ],
 "base":0.9,
 "flat":true,
+"made":true,
 "what":"3221 N Racine: narrow orange red brick, parapet gable with cream coping and arched opening; each floor a deep recessed balcony with iron rail left, small window right; wide glazing on first floor; street photo of 2024"
 }
 },
@@ -29795,6 +29835,7 @@
 ],
 "base":1.08,
 "flat":true,
+"made":true,
 "what":"3223 N Racine: rose brick, parapet gable with arched top; recessed balconies with patterned iron rails on floors 2 and 3, small window right; first floor wide glazing and door; street photo of 2024"
 }
 },
@@ -29847,6 +29888,7 @@
 "roof":14473939,
 "type":"balconies",
 "door":0.82,
+"made":true,
 "what":"3227 N Racine, 2021: brown red brick with stone top; deep recessed balconies with dark rails on floors 2 and 3 across left three quarters; paired window on first floor; street photo of 2024"
 }
 },
@@ -29876,6 +29918,7 @@
 "garden"
 ],
 "base":1.08,
+"made":true,
 "what":"3229 N Racine: brown brick; deep recessed balconies on floors 2 and 3 with dark rails; two tall windows on first floor, door right; street photo of 2024"
 }
 },
@@ -31225,6 +31268,187 @@
 "door":0.3,
 "base":1.26,
 "what":"2822 N Racine: dark olive green cottage, big round-arched window in the gable, full porch with white posts and railing, small pediment over steps; white picket fence; street photo of 2024"
+}
+},
+"-973.1,-2473.6":{
+"old":{
+"part":null,
+"at":[
+-973.1,
+-2473.6
+],
+"what":"3320 N Lakewood, 1878: three flats, cream brick; records, and the roof from the air in 2025; no photo",
+"kind":"brick",
+"floors":3,
+"base":1.05,
+"wall":12626820,
+"trim":"limestone",
+"frame":"brown",
+"win":"pair",
+"head":"hood",
+"top":"gable",
+"metal":"brown",
+"edge":"corbel",
+"marks":[
+"garden"
+],
+"bay":"none",
+"porch":"posts",
+"roof":12828856
+},
+"page":{
+"at":[
+-973.1,
+-2473.6
+],
+"kind":"frame",
+"floors":3,
+"base":1.08,
+"wall":7568520,
+"trim":"white",
+"frame":"white",
+"win":"tall",
+"head":"wood",
+"top":"coping",
+"metal":"brown",
+"edge":"none",
+"marks":[],
+"bay":"none",
+"porch":"none",
+"roof":12828856,
+"flat":true,
+"high":9.4,
+"made":true,
+"what":"3320 N Lakewood, 1878: grey shingles, two gables, a dark porch; street photo of 2024"
+}
+},
+"-617.3,-2048.7":{
+"old":{
+"part":null
+},
+"page":{
+"at":[
+-617.3,
+-2048.7
+],
+"kind":"frame",
+"trim":"white",
+"frame":"white",
+"win":"tall",
+"head":"wood",
+"top":"coping",
+"edge":"none",
+"wall":14672094,
+"floors":2,
+"door":0.25,
+"marks":[
+"garden"
+],
+"base":1.62,
+"high":8.4,
+"made":true,
+"bay":"none",
+"porch":"none",
+"what":"3111 N Clifton: white boards, blue grey gable, wooden stairs to a small porch; street photo of 2022"
+}
+},
+"-622.3,-1575.1":{
+"old":{
+"part":null
+},
+"page":{
+"at":[
+-622.3,
+-1575.1
+],
+"kind":"frame",
+"trim":"white",
+"frame":"white",
+"win":"tall",
+"head":"wood",
+"top":"coping",
+"edge":"none",
+"wall":14605266,
+"floors":2,
+"door":0.8,
+"marks":[],
+"base":1.44,
+"high":8.2,
+"made":true,
+"bay":"none",
+"porch":"none",
+"what":"1127 W George: white frame house, a bay on two floors, a broad porch, a gable; street photo of 2024"
+}
+},
+"-475.0,-2393.9":{
+"old":{
+"part":null,
+"at":[
+-475,
+-2393.9
+],
+"what":"3252 N Kenmore at School, 1904: a church with corner towers under pointed roofs, fourteen flats since 1993; no photo: records and the view from the air",
+"kind":"brick",
+"floors":3,
+"base":1.05,
+"wall":9655615,
+"round":true,
+"trim":"limestone",
+"frame":"white",
+"win":"tall",
+"head":"round",
+"top":"gable",
+"edge":"band",
+"marks":[
+"belt",
+"rough"
+],
+"bay":"none",
+"roof":12828856
+},
+"page":{
+"at":[
+-475.0,
+-2393.9
+],
+"kind":"brick",
+"floors":3,
+"base":1.05,
+"wall":9198415,
+"round":true,
+"trim":"limestone",
+"frame":"white",
+"win":"tall",
+"head":"round",
+"top":"coping",
+"edge":"band",
+"marks":[
+"belt",
+"rough"
+],
+"bay":"none",
+"roof":12828856,
+"high":11.5,
+"made":true,
+"porch":"none",
+"what":"3252 N Kenmore, 1904: once a church, dark brick, a steep spire over the corner, white gables; wrapped for repairs on the photo; street photo of 2023"
+}
+},
+"-236.4,-1861.1":{
+"old":{
+"part":null
+},
+"page":{
+"at":[
+-236.4,
+-1861.1
+],
+"kind":"deck",
+"wall":9856854,
+"made":true,
+"bay":"none",
+"porch":"none",
+"what":"Wellington Garage: orange brown brick over open bays, a round window in a square of stone; street photo of 2022"
 }
 }
 }

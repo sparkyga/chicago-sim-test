@@ -18,7 +18,7 @@ export interface Arch { t: number; w: number; h: number; c: number; leaf?: numbe
 export interface Rail { t: number; w: number; ys: number[]; d?: number; c?: number; /** A door behind each. */ door?: true }
 export interface Panel { t: number; w: number; y: [number, number]; c: number; code?: number; x?: number }
 export interface Climb { t: number; w: number; y: number; out: number; c: number }
-export interface House { a: XZ; b: XZ; y: number; oriels?: Oriel[]; gables?: Gable[]; arches?: Arch[]; rails?: Rail[]; panels?: Panel[]; climbs?: Climb[]; /** A band along the whole edge of the roof: foot, height, how far out. */ crown?: [y: number, h: number, d: number, c: number] }
+export interface House { a: XZ; b: XZ; y: number; oriels?: Oriel[]; gables?: Gable[]; arches?: Arch[]; rails?: Rail[]; panels?: Panel[]; climbs?: Climb[]; /** Round windows in a square of stone: from the left end, height, radius. */ eyes?: [t: number, y: number, r: number][]; /** A band along the whole edge of the roof: foot, height, how far out. */ crown?: [y: number, h: number, d: number, c: number] }
 
 function oriel(p: Place, L: number, o: Oriel, seed: number) {
   const { w, d = 0.85, y: [y0, y1], ys, h = 1.85, c, b, trim = STONE, frame = DARK, code = 0, n = 3, up = 0, tc = 0x4a4c50 } = o, z = L / 2 - o.t; let r: XZ[];
@@ -42,7 +42,8 @@ function oriel(p: Place, L: number, o: Oriel, seed: number) {
 }
 export function front(k: Kit, o: House) {
   const p = k.wall(...o.a, ...o.b, o.y), L = Math.hypot(o.b[0] - o.a[0], o.b[1] - o.a[1]), H = L / 2, seed = Math.abs(Math.round(o.a[0] * 3 + o.a[1])) % 89, S: Shape = p.draw;
-  if (o.crown) { const [y, h, d, c] = o.crown; S.box(d / 2, y + h * 0.7, 0, d, h * 0.6, L + 0.1, c, 0, 'k'); S.box(d * 0.3, y + h * 0.2, 0, d * 0.6, h * 0.4, L, c, 0, 'k'); const n = Math.round(L / 0.7); for (let i = 0; i < n; i++) S.box(d * 0.42, y + h * 0.26, H - (L * (i + 0.5)) / n, d * 0.7, h * 0.34, 0.16, c, 0, 'kt'); }
+  if (o.crown) { const [y, h, d, c] = o.crown; S.box(d / 2, y + h * 0.7, 0, d, h * 0.6, L - 0.06, c, 0, 'k'); S.box(d * 0.3, y + h * 0.2, 0, d * 0.6, h * 0.4, L - 0.06, c, 0, 'k'); const n = Math.round(L / 0.7); for (let i = 0; i < n; i++) S.box(d * 0.42, y + h * 0.26, H - (L * (i + 0.5)) / n, d * 0.7, h * 0.34, 0.16, c, 0, 'kt'); }
+  for (const [t, y, r] of o.eyes ?? []) { sheet(S, 0.09, y - r * 1.6, y + r * 1.6, H - t - r * 1.6, H - t + r * 1.6, STONE, CUT); S.disc(0.11, y, H - t, r, 18, DARK); S.disc(0.13, y, H - t, r * 0.9, 18, 0x39434a, M.GLASS); for (const s of [0, 1]) S.box(0.15, y, H - t, 0.03, s ? r * 1.8 : 0.08, s ? 0.08 : r * 1.8, DARK); }
   for (const g of o.panels ?? []) sheet(S, g.x ?? 0.03, g.y[0], g.y[1], H - g.t - g.w / 2, H - g.t + g.w / 2, g.c, g.code ?? 0);
   for (const g of o.gables ?? []) { const z = H - g.t; pitched(S, [0.16, z], [-(g.deep ?? 2.2), z], g.w / 2, g.y, g.y + g.h, g.roof ?? g.c, g.roof === undefined ? 0 : M.SHINGLE, { wall: g.c, wallCode: g.code ?? B, over: 0.14 }); if (g.eye === 'round') { S.disc(0.2, g.y + g.h * 0.4, z, Math.min(0.42, g.h * 0.24) + 0.1, 12, STONE); S.disc(0.23, g.y + g.h * 0.4, z, Math.min(0.42, g.h * 0.24), 12, 0x39434a, M.GLASS); } else if (g.eye === 'pair') for (const s of [0.42, -0.42]) win(S, 0.17, g.y + g.h * 0.16, z + s, 0.62, g.h * 0.44, { cols: 1, rows: 2, trim: STONE, frame: DARK }); }
   for (const g of o.arches ?? []) {

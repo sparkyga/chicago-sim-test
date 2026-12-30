@@ -36,3 +36,9 @@
 -180.1,-2641.7 | 10.4 | 904 W Roscoe, 1911: tan brick, a three sided bay with a pointed gable roof | o .34 .6 0 10.6 0xa37a5c 1.7 4.9 7.9 h=1.9 foot=1 code=brick trim=0xcabf9f top=cone up=2.4 tc=0x7c5a50; k 10 .6 .4 0x5a4a40
 -187.7,-2641.5 | 10.4 | 908 W Roscoe, 1911: buff brick, a three sided bay with a pointed gable roof | o .66 .6 0 10.6 0xb5986c 1.7 4.9 7.9 h=1.9 foot=1 code=brick trim=0xd2c8ad top=cone up=2.4 tc=0x5e6a66; k 10 .6 .4 0x5a4a40
 -1165.9,-2108.8 | 11 | 3134 N Southport: red brick, a white many sided bay at the left corner under its own cornice | o 0 3 4 11.4 0xe2dfd6 5 8.2 h=1.9 at=1 b=0xefece4 trim=0xf2f0ea; k 10.3 .7 .4 0xe2dfd6
+-973.1,-2473.6 | 0 | 3320 N Lakewood: a grey frame house under two gables | g .31 .6 9.4 3.3 0x737c88 eye=pair code=boards roof=0x5a5a5c deep=8; g .8 .38 9.4 2.3 0x737c88 code=boards roof=0x5a5a5c deep=5
+-1037.9,-2377.8 | 0 | 1325 W School: a white frame house under a gable, a three sided bay beside the stairs | g .5 .98 8.7 3.4 0xe2e3e1 eye=pair code=boards roof=0x77797b deep=11; o .28 .46 4.6 7.9 0xe2e3e1 5.6 h=1.6 trim=0xeff0ee code=boards
+-617.3,-2048.7 | 0 | 3111 N Clifton: white boards, a tall gable of blue grey shingles | g .5 .98 8.4 3.9 0x8b9ba8 eye=pair code=boards roof=0x6d6f72 deep=11
+-622.3,-1575.1 | 0 | 1127 W George, 1901: a white frame house under a gable, a bay on two floors, a broad porch | g .5 .98 8.2 3.1 0xdedbd2 eye=pair code=boards roof=0x6d6a66 deep=11; o .28 .5 0 8 0xe0ddd4 2.2 5.4 h=1.9 foot=1 trim=0xeeece5 code=boards b=0xc9ccc8
+-475,-2393.9 | 0 | 3252 N Kenmore, 1904: once a church, a steep spire over the corner, white gables | o 0 4.6 0 15.5 0x93584a 4 8.4 12.4 h=1.9 at=1 foot=1 code=brick trim=0xd8d0bd top=cone up=13 tc=0x5b5450; g .45 .4 11.5 5 0xdedbd2 roof=0x5b5450 deep=6 eye=pair
+-236.4,-1861.1 | 0 | Wellington Garage: a wall of orange brown brick over open bays, a round window in a square of stone | p .5 .99 4.4 23.5 0x9d6450 code=brick; e .5 13.5 2

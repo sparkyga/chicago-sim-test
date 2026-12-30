@@ -9,7 +9,7 @@ import { doors, house, iron, pierced, words, type Hole } from '../exteriors/town
 import { arc, lot, sheet } from './northcenter-parts';
 import { inside } from './northcenter-shops';
 
-/** Large buildings on Broadway, Halsted, Clark and at Racine and Belmont that have a face of their own, drawn whole after pictures of a street camera of October 2022; the Belray after what its owners and architects say of it. */
+/** Large buildings on Broadway, Halsted, Clark and at Racine and Belmont that have a face of their own, drawn whole after pictures of a street camera of October 2022. */
 const EAST: XZ = [1, 0], WEST: XZ = [-1, 0], SOUTH: XZ = [0, 1], NORTH: XZ = [0, -1], B = M.BRICK, CUT = M.CONCRETE, G = M.GLASS, BLK = 0x26282b;
 /** Loggias dug into a front, a door of glass at the back of each. */
 const dug = (S: Shape, z: number, w: number, ys: number[], h: number, d: number, inner: number, n: number): Hole[] => ys.map((y, i) => ({ z: [z - w / 2, z + w / 2], y: [y, y + h], d, inner, back: doors(S, z, w - 0.5, y, h - 0.35, n, BLK, lot(z + i * 2.3) < 0.6) }));
@@ -115,21 +115,18 @@ function hall3046(k: Kit) {
   }); tops(tophall3046.p, tophall3046.T, [[-14, -1986, 5, 1.6, 3], [-8, -1978, 4, 1.4, 3], [-16, -1958, 4, 1.4, 3], [4, -1950, 5, 1.6, 3], [2, -1974, 3, 1.2, 3]]);
 }
 
-/** Belray Apartments, 1920s: cream glazed brick, a wide arch at both ends of the long front and in the middle of the short one, and over them small roofs of green tiles on brackets. */
+/** Belray Apartments, 1920s, after street photos of 2024: tan grey brick, on every upper floor a narrow window and a broad one by turns, broad pale windows all along the ground floor, and at the top piers that rise over strips of green tile. */
 const BELRAY: XZ[] = [[-769.6, -2192.6], [-769.4, -2155.2], [-755, -2155.6], [-756, -2193.1]];
 function belray(k: Kit) {
-  const y = k.ground(-752, -2175), CR = 0xd2c5a2, LT = 0xe6dcc0, GN = 0x4c7f66, FR = 0x35493f, H = 13.6, ys = [4.6, 7.55, 10.3];
-  const topbelray = house(k, { ring: BELRAY, y, h: H, wall: CR, side: 0xa58f74, to: [EAST, NORTH], coping: LT }, (S, l, i, p) => {
-    const h = l / 2; sheet(S, 0, -1, H, -h, h, CR, B); S.box(0.08, 0.3, 0, 0.18, 1.1, l, LT, CUT, 'k'); S.box(0.1, 4.0, 0, 0.24, 0.36, l, LT, CUT, 'k'); S.box(0.06, 13.0, 0, 0.14, 0.2, l, LT, CUT, 'k');
-    const gate = i === 3 ? [0] : [h - 4.2, -h + 4.2], n = Math.round(l / 2.9), w = l / n;
-    for (const z of gate) { // an end bay stands forward and carries its little roof
-      S.box(0.18, H / 2 + 2.3, z, 0.36, H - 4.4, 6, CR, B, 'kb'); sheet(S, 0.05, 0, 2.3, z - 1.5, z + 1.5, 0x27302c); arc(S, 0.08, 2.3, z, 1.55, 0.45, LT, CUT, 9); for (let j = 0; j < 8; j++) { const a = (Math.PI * j) / 8, b = (Math.PI * (j + 1)) / 8; S.quad([0.05, 2.3, z], [0.05, 2.3 + Math.sin(a) * 1.5, z + Math.cos(a) * 1.5], [0.05, 2.3 + Math.sin(b) * 1.5, z + Math.cos(b) * 1.5], [0.05, 2.3, z], 0x3a4a50, M.WINDOW); } win(S, 0.07, 0.05, z, 1.9, 2.2, { cols: 2, rows: 1, frame: FR, sill: false, lit: true });
-      for (const e of [1.65, -1.65]) S.box(0.16, 1.4, z + e, 0.34, 2.8, 0.3, LT, CUT, 'b'); arc(S, 0.38, ys[2] + 1.4, z, 1.9, 0.28, LT, CUT, 9);
-      S.quad([1.15, H - 0.55, z + 3.5], [1.15, H - 0.55, z - 3.5], [0.05, H + 0.85, z - 3.1], [0.05, H + 0.85, z + 3.1], GN, M.TILE); for (const e of [1, -1]) S.quad([1.15, H - 0.55, z + e * 3.5], [0.05, H - 0.55, z + e * 3.5], [0.05, H + 0.85, z + e * 3.1], [0.05, H + 0.85, z + e * 3.1], GN, M.TILE); S.box(0.6, H - 0.62, z, 1.1, 0.14, 7, LT, CUT); for (const e of [2.6, 0.9, -0.9, -2.6]) S.box(0.55, H - 0.9, z + e, 0.75, 0.42, 0.2, LT, CUT);
-      for (const v of ys) for (const e of [1.05, -1.05]) win(S, 0.38, v, z + e, 1.3, 1.75, { cols: 1, rows: 2, frame: FR, trim: LT, lit: lot(v + z + e) < 0.45 });
-    }
-    for (let j = 0; j < n; j++) { const z = h - w * (j + 0.5); if (gate.some((q) => Math.abs(q - z) < 4.1)) continue; for (const v of ys) win(S, 0.02, v, z, 1.4, 1.75, { cols: 1, rows: 2, frame: FR, trim: LT, head: 0.2, lit: lot(v * 2 + j) < 0.45 }); win(S, 0.02, 1.2, z, 1.6, 2, { cols: 2, rows: 1, frame: FR, trim: LT, lit: lot(j) < 0.5 }); for (const v of [7.05, 9.9]) S.box(0.04, v, z, 0.08, 0.24, 1.1, GN, M.TILE, 'k'); }
-    if (i === 2) { const z = -h + 4.2; words(p, 'BELRAY', 0.14, 4.0, z, 3, 0.34, '#4a5a4e', '#e6dcc0'); S.box(0.9, 0.06, z, 1.7, 0.14, 3, 0xb5afa2, CUT); }
+  const y = k.ground(-752, -2175), W = 0xb0a48f, LT = 0xc9bfa9, GN = 0x557a55, FR = 0x33322f, H = 13.6, ys = [4.75, 7.6, 10.45];
+  const topbelray = house(k, { ring: BELRAY, y, h: H - 1.1, wall: W, side: 0x9b7f6c, to: [EAST, NORTH], coping: LT, parapet: 0.3 }, (S, l, i, p) => {
+    const h = l / 2, n = Math.round(l / 4.7), w = l / n; sheet(S, 0, -1, H - 1.1, -h, h, W, B); S.box(0.05, 0.35, 0, 0.12, 1.2, l, 0x8d8576, CUT, 'k'); S.box(0.06, 3.85, 0, 0.14, 0.2, l, LT, CUT, 'k'); S.box(0.04, H - 2.1, 0, 0.1, 0.16, l, LT, CUT, 'k');
+    // The top: a stretch of tile that leans back between piers of brick, those at the corners and in the middle higher and stepped.
+    for (let j = 0; j < n; j++) { const z = h - w * (j + 0.5); S.quad([0.12, H - 1.15, z + w / 2], [0.12, H - 1.15, z - w / 2], [-0.35, H + 0.15, z - w / 2], [-0.35, H + 0.15, z + w / 2], GN, M.TILE, true); S.box(-0.35, H + 0.2, z, 0.3, 0.12, w, LT, CUT); }
+    for (let j = 0; j <= n; j++) { const end = j === 0 || j === n, big = end || j % 2 === 0, z = h - w * j + (j === 0 ? -0.75 : j === n ? 0.75 : 0), t = big ? 1.5 : 0.9; S.box(-0.05, H - 0.35, z, 0.55, 1.8, t, W, B, 'b'); S.box(-0.05, H + 0.6, z, 0.7, 0.14, t + 0.12, LT, CUT); if (big) { S.box(-0.05, H + 0.95, z, 0.5, 0.6, t * 0.55, W, B, 'b'); S.box(-0.05, H + 1.3, z, 0.62, 0.12, t * 0.62, LT, CUT); } }
+    for (let j = 0; j < n; j++) { const z = h - w * (j + 0.5); for (const v of ys) { win(S, 0.02, v, z + w * 0.3, 0.95, 1.45, { cols: 1, rows: 2, frame: FR, trim: LT, lit: lot(v + j) < 0.4 }); win(S, 0.02, v, z - w * 0.16, 2.35, 1.45, { cols: 3, rows: 2, frame: FR, trim: LT, lit: lot(v * 2 + j) < 0.45 }); }
+      if (i === 2 && j === 1) { win(S, 0.05, 0.05, z, 1.9, 2.5, { cols: 2, rows: 1, frame: FR, sill: false, lit: true, trim: LT, head: 0.3 }); words(p, 'BELRAY', 0.14, 3.1, z, 2.4, 0.34, '#4a463c', '#c9bfa9'); S.box(0.9, 0.06, z, 1.7, 0.14, 3, 0xb5afa2, CUT); }
+      else { sheet(S, 0.03, 0.95, 3.45, z - w * 0.43, z + w * 0.43, FR); for (let q = 0; q < 4; q++) { const e = z + w * 0.43 * ((q * 2 - 3) / 4); sheet(S, 0.05, 1.02, 2.6, e - w * 0.1, e + w * 0.1, 0x9fb0ae, M.GLASS); sheet(S, 0.05, 2.68, 3.38, e - w * 0.1, e + w * 0.1, 0xaebcb8, M.GLASS); } } }
   }); tops(topbelray.p, topbelray.T, [[-762, -2182, 1.6, 1, 1.6], [-762, -2166, 3, 2.5, 4, 's'], [-761, -2174, 1.6, 1, 1.6]]);
 }
 
