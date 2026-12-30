@@ -4,14 +4,14 @@ Out of the reports of the last round, read by five readers and a critic on Decem
 
 ## Rules
 
-- (3) Blank walls remain: eight corner houses since 1945, long side walls at corners without a door, long back walls of schools and stores. northcenter: -2163,-2362; -2163,-2396; -2147,-2463 · southport: -944,-2623; -3071,-2551; -2150,-2563 · wrigleyville: 176,-2352 [polish]
+- (3) Blank walls remain: eight corner houses since 1945, long side walls at corners without a door, long back walls of schools and stores. ~~northcenter: -2163,-2362; -2163,-2396; -2147,-2463~~ · southport: -944,-2623; -3071,-2551; -2150,-2563 · wrigleyville: 176,-2352 [polish]
 - ~~(3) 243 places on sidewalks are still under 1.05 m wide, 78 of them (57 spots) without a way round on the paving; about half stand by houses, posts and fences made by hand, the rest between a surveyed house and the curb, often with a trunk, lamp or parked car (narrow.mjs lists them). broadway: 328,-1562; 454,-2268; 454,-2265; 454,-2262; 841,-1852; 844,-1852; 847,-1852; 961,-2281; 964,-2282; 969,-2286; 974,-2289; 695,-1439; 698,-1439; 431,-1660; 434,-1660; 554,-3125; 553,-3127; 561,-2109; 1004,-1580; 1004,-1577; 1037,-1427; 1476,-1381; 1479,-1381; 1482,-1381; 1485,-1381; 1488,-1381; 1491,-1381; 1494,-1381; 1497,-1381; 1500,-1381; 1503,-1380; 1506,-1380; 1509,-1380; 396,-2217; 455,-2201 · bucktown: -2598,-544; -2035,453; -1566,111; -2862,550; -3069,392; -2798,-290; -1573,105; -1571,107; -1569,109; -2298,-319; -2298,-316; -2029,-214; -1889,643; -1889,646; -1583,71 · depaul: -677,-598; -674,-598; 86,-886; 99,-1074; 112,-1291; 121,-253; 121,-250 · goldcoast: 1691,1349; 1694,1349; 1697,1349; 1820,1348 · gooseisland: 177,2027; 177,2030; 177,2033 · lakevieweast: 45,-2067; 423,-3857; 426,-3857; 429,-3857; 432,-3857; 438,-3858; 441,-3858; 453,-3858; 425,-3841; 431,-3841; 434,-3841; 437,-3841; 443,-3841; 446,-3841; 449,-3841; -779,-2010; -557,-1509; -452,-2219; -433,-2219; -323,-2641 · lakeviewwest: -1949,-3004; -1946,-3004; -1943,-3004; -1940,-3004; -1937,-3004; -1934,-3004; -1931,-3004; -1928,-3004; -1925,-3004; -1922,-3004; -1916,-3004; -1913,-3004; -1702,-2279; -1699,-2279; -1591,-3713; -1591,-3710; -1591,-3707; -1591,-3704; -1591,-3701; -1949,-3009; -2036,-3507; -2033,-3507; -2030,-3507; -2027,-3507; -2024,-3507; -2021,-3507; -2018,-3507; -2015,-3508; -2012,-3508; -2009,-3508; -1698,-2397 · lincolneast: 1013,146; 1012,143; 1048,174; 1051,174; 1054,174; 632,-20; 876,-312; 66,194; 69,194 · lincolnnorth: -1910,-719; -1908,-713; -1906,-707; -1905,-704; -1903,-699; -1902,-693; -1901,-690; 649,-761; 652,-762; 658,-764; 660,-765; 97,-1152; 123,-1278; -2219,-1057; -2220,-1084; -2220,-1081 · lincolnwest: -205,684; -202,684; -199,684; -456,224 · nearnorth: 483,2125; 486,2130; 488,2133; 491,2138; 493,2140; 496,2146; 497,2148; 499,2151; 501,2153; 543,2184; 146,1630; 165,1690; 165,1723; 449,1938 · northcenter: -2550,-1602; -2550,-1599; -2756,-1803; -2756,-1806; -1949,-3012; -1949,-3015; -1949,-3018; -1949,-3021; -1949,-3024; -1949,-3027; -1949,-3030; -3165,-1846; -2764,-2178; -2347,-3741; -2330,-3709; -3019,-2042; -2879,-1909; -2877,-1907; -2857,-2176; -2509,-1979; -2506,-1979; -2270,-3603; -2189,-3668; -1994,-3002 · oldtown: 953,653; 959,653; 962,652; 965,652; 968,652; 1064,576; 1134,645; 1132,656; 749,846; 750,861; 749,831; 1055,649; 1058,649; 1070,649; 1073,649; 1076,649; 1079,649; 1090,652; 856,380; 1267,563; 641,481; 717,170; 929,640; 1492,1058 · southport: -2370,-2613; -3050,-2780; -1989,-2631; -1970,-2577; -1967,-2577; -2043,-2594; -1176,-3115; -1176,-3112 · ukrainian: -2489,2267; -2486,2266; -2483,2266; -2477,2266; -2474,2266; -2471,2266; -2466,2256; -2466,2259; -2271,1893; -1620,1965 · westtown: -1163,1043; -1160,1043; -1157,1043; -1154,1043; -1271,1943; -1048,2166 · wickerpark: -2965,1454; -2725,1261; -2722,1261; -2719,1261; -2286,1196; -1990,1599; -1543,1525; -1540,1525; -1537,1525; -1534,1525; -1531,1525; -1528,1525; -3009,1871; -2676,1047; -1678,1105; -1657,1675 · wrigleyville: 66,-2365; -839,-3025 [eyes-sw]~~ [walkfree]
-- (3) An awning hangs at the roof edge of a low yellow house, far above its door. northcenter: -2018,-3108 [northcenter]
-- (3) A paving slab is tilted over the road at the curb. northcenter: -2049,-3118 [northcenter]
-- (3) A tall pointed fin of wall rises over a roof. northcenter: -2827,-1855 [northcenter]
+- ~~(3) An awning hangs at the roof edge of a low yellow house, far above its door. northcenter: -2018,-3108 [northcenter]~~
+- ~~(3) A paving slab is tilted over the road at the curb. northcenter: -2049,-3118 [northcenter]~~
+- ~~(3) A tall pointed fin of wall rises over a roof. northcenter: -2827,-1855 [northcenter]~~
 - (3) The upper half of a red house is blank. northcenter: -2074,-2896 [northcenter]
 - (3) A house looks like a garage with a blank red panel. northcenter: -2291,-3280 [northcenter]
-- (3) The door of HALF INCH BOLT CO. is half in the ground, and the same sign hangs across the avenue. northcenter: -3149,-1875; -3156,-1977 [northcenter]
+- ~~(3) The door of HALF INCH BOLT CO. is half in the ground, and the same sign hangs across the avenue. northcenter: -3149,-1875; -3156,-1977 [northcenter]~~
 - (3) A tree trunk goes through the deck of the L. lakevieweast: -280,-2098 [lakevieweast-2]
 - (3) Invented shop names repeat because each trade has only two or three: "Noodle Counter" five times on Belmont, a hairdresser seven times in Lakeview East and Lincoln Park north, also restaurants. bucktown: -3050,389; -2954,471 · nearnorth: -323.9,996.2 · wickerpark: -2020,1845; -1850,1890; -1645,1820; -2055,1248; -1561,1494 [lakevieweast-3.md, polish-broadway.md, polish-lincolnnorth-2.md, polish-northcenter]
 - ~~(3) The path comes through the bank in loose triangles. gooseisland: -531,1907 [westtown]~~ [walkfree]
@@ -59,9 +59,9 @@ Out of the reports of the last round, read by five readers and a critic on Decem
 - (2) Parked cars or posts narrow the sidewalk to under a metre. lincolneast: 746,-309; 876,-312 [eyes-lincoln]
 - (2) About 55 things still narrow a sidewalk below 1.5 m or stand on a front walk or before a door. [wa]
 - (2) Invented names of workshops repeat on one front or close by: WOODEN CRATE CO., ICE & COLD STORAGE, PRAIRIE PATTERN & DIE, SECOND SHIFT PRINTERS. northcenter: -3158,-2046; -2931,-1770; -3106,-1850; -3036,-1851; -3041,-1866 [northcenter]
-- (2) A fence hides the ground floor of the ICE & COLD STORAGE building. northcenter: -2931,-1770 [northcenter]
-- (2) A plank fence stands right against a brick block on Berenice. northcenter: -2516,-3500 [northcenter]
-- (2) Firs stand inside or against a house front. northcenter: -2460,-1500; -2151,-3096 [northcenter]
+- ~~(2) A fence hides the ground floor of the ICE & COLD STORAGE building. northcenter: -2931,-1770 [northcenter]~~
+- ~~(2) A plank fence stands right against a brick block on Berenice. northcenter: -2516,-3500 [northcenter]~~
+- ~~(2) Firs stand inside or against a house front. northcenter: -2460,-1500; -2151,-3096 [northcenter]~~
 - (2) A brick box stands alone on a roof. northcenter: -2659,-1782 [northcenter]
 - (2) Rule-made houses in North Center have about 40 broken gables, the same house two to six times, and too saturated walls; they were to be looked at again after the merge. [northcenter]
 - (2) Balconies of the new page word `type` sometimes hang before ordinary windows with sills. [northcenter]
@@ -178,7 +178,7 @@ Out of the reports of the last round, read by five readers and a critic on Decem
 - (2) A pier of The 606 stands on the sidewalk. bucktown: -1889,642 [eyes-sw]
 - (2) Helpers named about 120 places with suspected faults below bridges and viaducts (26 along the lake, 30 at roads, 31 at walks, 34 at railroads); only about 30 were checked at full size. [eyes-se]
 - ~~(2) Ashland under the railroad: the curb lane still has a hump of 0.7 m from the survey. bucktown: -1485,345 [viadu]~~ [walkfree]
-- (2) St. Benedict Church has its steps shifted to the right, and its left door opens over grass. northcenter: -2802,-3801 [northcenter]
+- ~~(2) St. Benedict Church has its steps shifted to the right, and its left door opens over grass. northcenter: -2802,-3801 [northcenter]~~
 - (2) The Lincoln Belmont library with its closed bays was not looked at again. [lakeviewwest]
 - (2) The mural on Clark at Buckingham is left out. [lakevieweast]
 - ~~(2) Banners hang over the windows of Greeley school. lakevieweast: -48,-3627 [lakevieweast-3]~~ No fault: from the street they hang clear.
@@ -212,18 +212,18 @@ Out of the reports of the last round, read by five readers and a critic on Decem
 ## Pages and buildings
 
 - (3) The southeast (Lincoln Park, DePaul, Old Town, Gold Coast) was looked at from the sidewalk in only every third view, and its new houses were not seen at dusk, in snow or at night. [polish]
-- (3) The parish hall of St. Benedict is labelled PUBLIC SCHOOL and its roof slab sticks out past the wall. northcenter: -2865,-3790; -2863,-3750 [northcenter]
+- ~~(3) The parish hall of St. Benedict is labelled PUBLIC SCHOOL and its roof slab sticks out past the wall. northcenter: -2865,-3790; -2863,-3750 [northcenter]~~
 - (3) Pale blocks at the roof of the bank at Lincoln and Irving Park seem to float. northcenter: -2349,-3710 [northcenter]
-- (3) Garages stand before shop fronts and cover their signs. northcenter: -2359,-2128 [northcenter]
-- (3) A slanted beam of stone lies on a red wall. northcenter: -2389,-3621 [northcenter]
-- (3) A long green wall has only one row of slits. lakeviewwest: -2004,-2097 [northcenter]
-- (3) The large store of 1932 m2 is a huge tan wall with a blank ground floor. northcenter: -2532,-1633; -2594,-1605; -2570,-1632 [northcenter]
-- (3) A long blank tan wall has only one window. northcenter: -2978,-3740 [northcenter]
-- (3) A large white side wall is blank. northcenter: -1976,-2400 [northcenter]
-- (3) A red wall has five tiny windows and no door. northcenter: -2531,-1961 [northcenter]
+- ~~(3) Garages stand before shop fronts and cover their signs. northcenter: -2359,-2128 [northcenter]~~
+- ~~(3) A slanted beam of stone lies on a red wall. northcenter: -2389,-3621 [northcenter]~~
+- ~~(3) A long green wall has only one row of slits. lakeviewwest: -2004,-2097 [northcenter]~~
+- ~~(3) The large store of 1932 m2 is a huge tan wall with a blank ground floor. northcenter: -2532,-1633; -2594,-1605; -2570,-1632 [northcenter]~~
+- ~~(3) A long blank tan wall has only one window. northcenter: -2978,-3740 [northcenter]~~
+- ~~(3) A large white side wall is blank. northcenter: -1976,-2400 [northcenter]~~
+- ~~(3) A red wall has five tiny windows and no door. northcenter: -2531,-1961 [northcenter]~~
 - (3) A long flat box is a saturated blue. northcenter: -2455,-1557 [northcenter]
-- (3) A red barn at Addison has a lopsided roof and no door. northcenter: -2786,-2969 [northcenter]
-- (3) Yellow boxes stand without a door. northcenter: -2768,-2058; -2321,-1559 [northcenter]
+- ~~(3) A red barn at Addison has a lopsided roof and no door. northcenter: -2786,-2969 [northcenter]~~
+- ~~(3) Yellow boxes stand without a door. northcenter: -2768,-2058; -2321,-1559 [northcenter]~~
 - (3) ~~An unidentified narrow box with a garage door, about ten metres high, stands on the sidewalk at Clybourn Avenue. lincolnnorth: -2283,-1290 [lakeviewwest]~~ gone in the picture from the air of 2025, taken out [finish-lincolnnorth]
 - (3) ~~The corners of Broadway with Aldine and Stratford are bare to the side street. wrigleyville: 441,-2425; 372,-2745 [southport]~~ both have windows and shops toward the side street now [finish-lincolnnorth]
 - (3) Boxes with hardly any opening: a dull red box on Haddon, a tan box on Bosworth, a white cube at 2111 N Clybourn, a long tan block on Webster (eye positions; some may be gone since the new pages). gooseisland: -916,65; -1109,-189 · westtown: -1408,1940; -1350,1831; -1351,1799 [westtown] [wickerpark: Haddon is the long side of 1121 N Ashland, Bosworth that of 1514 W Division; both still nearly without windows]
@@ -324,7 +324,7 @@ Out of the reports of the last round, read by five readers and a critic on Decem
 ## Guesses a photo could settle
 
 - (3) Nearly all of the thousands of new pages, in every neighborhood, were drawn without a photo of the front: bays, windows, doors and colors are guesses. [polish]
-- (3) The north wing of Bell School toward Claremont and Waveland is a dark red box with few windows and no door; it is guessed, no photo of that side was found. northcenter: -3085,-3192; -3055,-3166 [northcenter]
+- ~~(3) The north wing of Bell School toward Claremont and Waveland is a dark red box with few windows and no door; it is guessed, no photo of that side was found. northcenter: -3085,-3192; -3055,-3166 [northcenter]~~
 - (2) The shares of building types by decade were set by eye from few pictures. [polish]
 - (2) The canopy of Park West is a guess. [polish]
 - (2) 750 W North is drawn as finished on the strength of a permit alone. [polish]
