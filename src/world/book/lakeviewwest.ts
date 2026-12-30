@@ -266,7 +266,6 @@ export const lakeviewwest: Page[] = [
   { at: [-2257, -1306], what: 'Bank at 2785 N Clybourn, one floor beside its parking lot. Map, outline; the front is guessed', kind: 'brick', wall: 0x9a7058, high: 5.0, flat: true, made: true },
   { at: [-2360, -1417], what: 'Clybourn Market, 2807 N Clybourn, 1942: a corner store of one floor. Licences, outline; the front is guessed', kind: 'brick', wall: 0x8a4a3c, high: 5.0, flat: true, made: true },
   { at: [-2411, -1397], what: '2826 to 2838 N Clybourn, the low stores of the Lathrop Homes, a coffee roaster in them. Licences, outline; the front is guessed', kind: 'brick', wall: 0xb99f78, high: 4.4, flat: true, made: true },
-  { at: [-2456, -1524], what: '2857 N Clybourn, a workshop of one floor. Outline; the front is guessed', kind: 'brick', wall: 0x74584a, high: 4.4, flat: true, made: true },
   { at: [-2473, -1523], what: 'Rockwell Barbell, 2861 N Clybourn, a workshop made into a gym. Licences, outline; the front is guessed', kind: 'brick', wall: 0x6f3d35, high: 4.5, flat: true, made: true },
   { at: [-1816, -2143], what: '1723 W Belmont: six town houses in a row, with bays. Records, outline; the front is guessed', kind: 'brick', wall: 0x99604c, high: 12.6, flat: true, made: true },
   { at: [-1844, -1589], what: '2901 N Hermitage, corner of Surf, 2006: town houses of brick. Outline; the front is guessed', kind: 'brick', wall: 0xa88d6c, high: 12.4, flat: true, made: true },
