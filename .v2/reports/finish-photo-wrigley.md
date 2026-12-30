@@ -41,6 +41,11 @@ Worst mistakes that are gone: Graceland's gate houses were red boxes with flat r
 - The light in the pictures of 2022 is the low sun of the evening: colors are a judgement, taken darker and greyer than they look.
 - Milwaukee and Division rest on pictures ten years old. Walls and windows last, paint and signs may not; signs there follow licences or the rules.
 - The second floor of a corner house toward the street that was not driven is a guess that goes with the front that was seen.
-- Looked at in winter at noon only. Not looked at: dusk, snow, a phone.
+- Looked at in winter at noon; at dusk and in snow only four places. Not looked at: summer, a phone.
 - Kincade's: the photo of 2022 shows another bar behind that front, the licence in force says Kincade's. The name stays, the house over it follows the photo.
 
+## Checks
+
+After the last merge: `near` 8/8, `book` 10/10, `ballpark` 18/18, `fronts` 9/9. Before it: `papers` 33/33, `walk` 9/9, `free` 12/12, `visit` 12/12, `stoops` 5/5, `yards` 7/7, `green` 14/14. `houses` 3/4: the new buildings by hand that `hung.ts` does not know yet; it was started before the last twenty were drawn.
+Five views on Clark, Addison, Milwaukee and Halsted with `cost.mjs --near 320`: 684 k triangles on average before and after, two to five calls more a view (measured before the twenty corner houses of `grace-photos.ts`).
+To be made again: `hung.ts`, `houses.bin`, `fences.bin`; `ways.bin` near (-877,-3547), where a drive is open now, (-1017,-3862), (-326,-3043) and (10,-3280).
