@@ -204,6 +204,7 @@ In the middle of the round on 3503dfc9, in parts on three machines, without `hou
 | browser E | 19 of 20 green at the first run; `fishing-gear` 15/16, a time of 3.74 ms a frame on a busy machine, green at the repeat, and on fd180e9e8 with nothing beside it 16/16 (1.21 ms, 1.12 without the fishing) |
 | play, on 15d74b8c6 | `gap` 40/40, `shows-walls` 5/5, `walk` 7/7 in the browser, `free` seed 52 12/12, seed 51 11/12: the closed slot at 3735 N Damen, new since main, answered by a ladder; 795 random gaps between roofs, nobody caught |
 | wickerpark, on fd180e9e8 | all green at the first run: `stations` 6/6, `alleys` 13/13, `riders` 14/14; in the browser `trains` 7/7, `trains-clear` 3/3, `walk` 7/7, `shows-walls` 5/5 |
+| southport, on fd180e9e8 | 12 of 13 green at the first run: `falls walk walkaway tight tinker over-land over-gates over-wet steps window papers traffic`; `lakeview` green alone, twice (a building time of 53 ms beside two other suites, limit 40, the Lathrop Homes both times) |
 
 ## Numbers
 
