@@ -391,7 +391,7 @@ function flatten(a: Pack['a']) {
   for (let b = 0; b < bstyle.length; b++) {
     leanTo(a, b, k);
     if (roof && !pageOf(a, b) && !(a.bflag[b] & 20) && bstyle[b] >= STYLE.FRAME && bstyle[b] <= STYLE.STORE) for (let q = bp0[b]; q < bp0[b + 1]; q++) { const c = clipped(a, q, k); if (c > 0 && c < 0.75) roof[proof[q] * 8 + 7] = -1; }
-    const st = bstyle[b], asked = !!pageOf(a, b)?.flat && !(a.bflag[b] & 16) || !pageOf(a, b) && !(a.bflag[b] & 20) && st >= STYLE.FRAME && st <= STYLE.MODERN && aslant(a, b, k); // a page that says so, and houses by rule whose front would end aslant
+    const st = bstyle[b], asked = !!pageOf(a, b)?.flat && (!(a.bflag[b] & 16) || !!pageOf(a, b)?.level) || !pageOf(a, b) && !(a.bflag[b] & 20) && st >= STYLE.FRAME && st <= STYLE.MODERN && aslant(a, b, k); // a page that says so, and houses by rule whose front would end aslant
     if (!asked && (st === STYLE.GARAGE || st === STYLE.FRAME || st === STYLE.CHURCH || st === STYLE.CANOPY || a.bflag[b] & 16)) continue; // 16: carries hand-made things
     for (let q = bp0[b]; q < bp0[b + 1]; q++) {
       const o = proof[q] * 8, slope = roof?.[o + 4];
