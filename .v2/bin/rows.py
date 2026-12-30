@@ -9,7 +9,7 @@ sys.path.insert(0, 'pipeline'); a = sys.argv[1:]
 if not a: print(__doc__); sys.exit()
 def photo():
     sys.argv = ['photo', '--none']; os.environ['SRC'] = 'karta'
-    src = open('.v2/bin/photo').read().split("import shapely.ops\nif sys.argv[1] == '--cover'")[0]; m = {'__file__': os.path.abspath('.v2/bin/photo'), '__name__': 'photo'}; exec(compile(src + '\nimport shapely.ops\n', 'photo', 'exec'), m); return m
+    src = re.split(r"\nimport shapely.ops\n", open('.v2/bin/photo').read())[0]; m = {'__file__': os.path.abspath('.v2/bin/photo'), '__name__': 'photo'}; exec(compile(src + '\nimport shapely.ops\n', 'photo', 'exec'), m); return m
 SH = {'North': 'N', 'West': 'W', 'Avenue': 'Ave', 'Street': 'St', 'Road': 'Rd', 'Drive': 'Dr'}
 if a[0] == 'list':
     m = photo(); import shapely; out = []; pages = json.load(open(os.environ['OUT'] + '/pages.json')); Q = shapely.STRtree([shapely.Point(p[0], -p[1]) for p in pages['pages']]); HQ = shapely.STRtree([shapely.Point(p[0], -p[1]) for p in pages['hung']])

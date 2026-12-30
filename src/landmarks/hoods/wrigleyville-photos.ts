@@ -16,12 +16,12 @@ type Photo = Block & { more?: (k: Kit, p: Place, b: Block) => void };
 const LIME = 0xcfc6b2, WHITE = 0xeceae2, DARK = 0x24272a;
 
 /** A gable over a front: a triangle of the wall with a coping, `d` metres deep, its foot at `y`, between z0 and z1. */
-function gable(S: Shape, z0: number, z1: number, y: number, top: number, wall: number, cap: number, d = 0.5, code: number = BR) {
+export function gable(S: Shape, z0: number, z1: number, y: number, top: number, wall: number, cap: number, d = 0.5, code: number = BR) {
   const m = (z0 + z1) / 2; S.tri([0.02, y, z1], [0.02, y, z0], [0.02, top, m], wall, code); S.tri([-d, y, z0], [-d, y, z1], [-d, top, m], wall, code);
   for (const z of [z0, z1]) S.beam([-d / 2, y, z], [-d / 2, top + 0.1, m], 0.2, cap); for (const [a, b] of [[z1, m], [m, z0]]) { const ya = a === m ? top : y, yb = b === m ? top : y; S.quad([0.14, ya, a], [0.14, yb, b], [-d - 0.1, yb, b], [-d - 0.1, ya, a], cap); }
 }
 /** A roof of tiles round a building: from the eaves up to where it is `inn` metres in, flat above. */
-function tiles(p: Place, ring: XZ[], y0: number, y1: number, out: number, inn: number, color: number, cap: number) {
+export function tiles(p: Place, ring: XZ[], y0: number, y1: number, out: number, inn: number, color: number, cap: number) {
   const S = p.frame().draw, r = mine(p, ring), n = r.length, off = (d: number) => r.map((q, i): XZ => {
     const a = r[(i + n - 1) % n], b = r[(i + 1) % n], u = Math.hypot(q[0] - a[0], q[1] - a[1]), v = Math.hypot(b[0] - q[0], b[1] - q[1]), n0: XZ = [-(q[1] - a[1]) / u, (q[0] - a[0]) / u], n1: XZ = [-(b[1] - q[1]) / v, (b[0] - q[0]) / v], k = d / Math.max(0.35, 1 + n0[0] * n1[0] + n0[1] * n1[1]); return [q[0] + (n0[0] + n1[0]) * k, q[1] + (n0[1] + n1[1]) * k];
   }), e = off(out), t = off(-inn);
