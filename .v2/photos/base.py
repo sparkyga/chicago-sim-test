@@ -44,6 +44,15 @@ class Pics:
         s.all = [p for l in {p[2]: p for l in L for p in l}.values() for p in [l]]; s.tree = shapely.STRtree(shapely.points([(p[0], p[1]) for p in s.all]))
     def near(s, g, r): return [s.all[i] for i in s.tree.query(g, predicate='dwithin', distance=r)]
 
+def lay(p, X, Y, Z, wide, high):
+    """Where a flat picture of this size shows points given from the camera (east, north, up), counted from its middle, and which lie behind it."""
+    R = upright(p); vx, vy, vz = np.asarray(X, float), np.asarray(Y, float), np.asarray(Z, float); X, Y, Z = (R[k, 0] * vx + R[k, 1] * vy + R[k, 2] * vz for k in range(3)); bad = Z <= 0.01; Z = np.where(bad, 1, Z); xn, yn = X / Z, Y / Z; k = (list(p[6]) + [0, 0, 0])[:3]
+    if p[7] == 'fisheye': q = np.hypot(xn, yn) + 1e-9; th = np.arctan(q); t = th * th; f = th / q
+    else: t = xn * xn + yn * yn; f = 1
+    g = 1 + k[1] * t + k[2] * t * t; bad = bad | (1 + 3 * k[1] * t + 5 * k[2] * t * t <= 0.1); f = k[0] * f * g * max(wide, high); return xn * f, yn * f, bad  # far outside the picture the lens formula turns back on itself
+def upright(p):
+    """World to camera. Flat pictures that were taken upside down come turned round already."""
+    R = rot(p[5]); return np.diag([-1, -1, 1]) @ R if not p[4] and R[1, 2] > 0.3 else R
 def rot(r):
     r = np.array(r, float); a = np.linalg.norm(r)
     if a < 1e-9: return np.eye(3)
@@ -79,40 +88,39 @@ def sight(p, h, b, H, T):
     slant = math.degrees(math.atan2(abs(along), out))
     if slant > (48 if p[4] else SLANT): return None
     if not p[4]:  # a flat picture has to hold the front
-        R = rot(p[5]); q = R @ np.array([m[0] + r[0] * mid - p[0], m[1] + r[1] * mid - p[1], 0.0]); f = (p[6] or [0.7])[0]
-        if q[2] <= 0 or abs(q[0] / q[2]) * f > (0.42 if SLANT < 50 else 0.46) or p[7] not in ('perspective', 'fisheye', 'brown'): return None
-        half = min(math.hypot(out, along), 60); need = math.atan2(w / 2, half); have = 0.5 / f if p[7] != 'fisheye' else 0.5 / f
-        if need > have * 0.8: return None
+        if p[7] not in ('perspective', 'fisheye', 'brown') or not p[6]: return None
+        U, Y = np.meshgrid(np.linspace(h['u0'], h['u1'], 5), np.linspace(-1.5, max(b['h'], 5) - 2.5, 5)); x, y, bad = lay(p, m[0] + r[0] * U - p[0], m[1] + r[1] * U - p[1], Y, 1, p[9] / p[8]); see = ~bad & (x > -0.5) & (y > -0.5) & (x < 0.5) & (y < 0.5 * p[9] / p[8])
+        if see[:4].mean() < 0.9 or see[4].mean() < 0.4: return None  # all of the wall, and some of its top
     clear = 0
     for t in (0.12, 0.5, 0.88):
         e = (m[0] + r[0] * (h['u0'] + w * t) + n[0] * 0.4, m[1] + r[1] * (h['u0'] + w * t) + n[1] * 0.4); l = shapely.LineString([p[:2], e]); clear += not any(H[int(i)] is not b and H[int(i)]['poly'].area > 25 for i in T.query(l, predicate='intersects'))
     if clear < 2: return None
-    y, mo = int(p[3][:4]), int(p[3][5:7]); px = p[8] / 360 if p[4] else p[8] * (p[6] or [0.7])[0] * math.pi / 180
+    y, mo = int(p[3][:4]), int(p[3][5:7]); px = p[8] / 360 if p[4] else max(p[8], p[9]) * p[6][0] * math.pi / 180 * math.cos(math.radians(slant))
     fine = math.degrees(w / math.hypot(out, along)) * px  # pixels the front is wide
-    return (0 if p[4] else 18) + LEAF.get(mo, 9) * 1.6 + max(0, 2024 - y) * 2.2 + slant * 0.4 + max(0, slant - 26) * 1.5 + max(0, 230 - fine) * 0.05 + (3 - clear) * 8 + max(0, 9 - out) * 1.5
+    return (0 if p[4] else 18 if p[3] != '2019-07-15' else 60) + LEAF.get(mo, 9) * 1.6 + max(0, 2024 - y) * 2.2 + slant * 0.4 + max(0, slant - 26) * 1.5 + max(0, 230 - fine) * 0.05 + (3 - clear) * 8 + max(0, 9 - out) * 1.5
 
+def coarse(p, h):
+    """Is the picture of 2048 pixels too coarse for this front? It should have 45 pixels a metre along the wall."""
+    d = math.hypot(p[0] - h['m'][0], p[1] - h['m'][1]); out = (p[0] - h['m'][0]) * h['n'][0] + (p[1] - h['m'][1]) * h['n'][1]; return bool(p[4]) or 2048 * p[6][0] / d * max(0.2, out / d) < 45
+def fetched(p, big=True):
+    """The file of a picture, fetched if it is not there: the original, or 2048 pixels wide."""
+    f = f'{D}/raw/{p[2]}.jpg'; s = f if big else f'{D}/raw/{p[2]}-2k.jpg'
+    for q in (f, s):
+        if os.path.exists(q) and os.path.getsize(q): return q
+    k = 'thumb_original_url' if big else 'thumb_2048_url'; u = json.loads(get(f'https://graph.mapillary.com/{p[2]}?fields={k}'))[k]; d = get(u, head={'User-Agent': UA['User-Agent']}); open(s + '.part', 'wb').write(d); os.replace(s + '.part', s); return s
 def raw(p):
     from PIL import Image
-    f = f'{D}/raw/{p[2]}.jpg'
-    if not os.path.exists(f) or not os.path.getsize(f):
-        u = json.loads(get(f'https://graph.mapillary.com/{p[2]}?fields=thumb_original_url'))['thumb_original_url']; d = get(u, head={'User-Agent': UA['User-Agent']}); open(f + '.part', 'wb').write(d); os.replace(f + '.part', f)
-    return np.asarray(Image.open(f).convert('RGB'))
+    f = f'{D}/raw/{p[2]}'; return np.asarray(Image.open(next((q for q in (f + '.jpg', f + '-2k.jpg') if os.path.exists(q) and os.path.getsize(q)), None) or fetched(p)).convert('RGB'))
 
 def straight(a, p, h, ground, top, size, side=0.3, eye=2.4, foot=1.6, sky=2.2, shift=0.0):
     """The front as an elevation: made straight on the plane of the wall. Returns the picture, pixels a metre, and where its middle and the ground are."""
     W, Hh = size; m, n, r = h['m'], h['n'], h['r']; w = h['u1'] - h['u0']; mid = (h['u0'] + h['u1']) / 2; wide = max(w * (1 + 2 * side), 10); tall = top + foot + sky; s = min(W / wide, Hh / tall); wide, tall = W / s, Hh / s
     U = mid - shift + (np.arange(W) + 0.5) / s - wide / 2; Y = -foot + tall - (np.arange(Hh) + 0.5) / s
     UU, YY = np.meshgrid(U, Y); vx = m[0] + r[0] * UU - p[0]; vy = m[1] + r[1] * UU - p[1]; vz = YY - eye
-    R = rot(p[5]); X = R[0, 0] * vx + R[0, 1] * vy + R[0, 2] * vz; Yc = R[1, 0] * vx + R[1, 1] * vy + R[1, 2] * vz; Z = R[2, 0] * vx + R[2, 1] * vy + R[2, 2] * vz
+    R = upright(p); X = R[0, 0] * vx + R[0, 1] * vy + R[0, 2] * vz; Yc = R[1, 0] * vx + R[1, 1] * vy + R[1, 2] * vz; Z = R[2, 0] * vx + R[2, 1] * vy + R[2, 2] * vz
     ih, iw = a.shape[:2]
     if p[4]: x = (0.5 + np.arctan2(X, Z) / (2 * math.pi)) * iw - 0.5; y = (0.5 + np.arctan2(Yc, np.hypot(X, Z)) / math.pi) * ih - 0.5; bad = None
-    else:
-        k = (list(p[6]) + [0, 0, 0])[:3]; bad = Z <= 0.01; Z = np.where(bad, 1, Z); xn, yn = X / Z, Yc / Z
-        if p[7] == 'fisheye': q = np.hypot(xn, yn) + 1e-9; th = np.arctan(q); t2 = th * th; f = k[0] * th * (1 + k[1] * t2 + k[2] * t2 * t2) / q
-        else: q = xn * xn + yn * yn; f = k[0] * (1 + k[1] * q + k[2] * q * q)
-        L = max(iw, ih); x = xn * f * L + iw / 2 - 0.5; y = yn * f * L + ih / 2 - 0.5
-        if R[1, 2] > 0.5: x, y = iw - 1 - x, ih - 1 - y  # a camera hung upside down: its pictures are kept turned upright, its rotation is not
-        bad = bad | (x < 0) | (y < 0) | (x > iw - 1) | (y > ih - 1)
+    else: x, y, bad = lay(p, vx, vy, vz, iw, ih); x = x + iw / 2 - 0.5; y = y + ih / 2 - 0.5; bad = bad | (x < 0) | (y < 0) | (x > iw - 1) | (y > ih - 1)
     x0 = np.floor(x).astype(int); y0 = np.floor(y).astype(int); fx = (x - x0)[..., None]; fy = (y - y0)[..., None]; g = lambda yy, xx: a[np.clip(yy, 0, ih - 1), xx % iw if p[4] else np.clip(xx, 0, iw - 1)].astype(np.float32)
     o = (g(y0, x0) * (1 - fx) + g(y0, x0 + 1) * fx) * (1 - fy) + (g(y0 + 1, x0) * (1 - fx) + g(y0 + 1, x0 + 1) * fx) * fy
     if bad is not None: o[bad] = 40

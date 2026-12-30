@@ -3,20 +3,21 @@
 
   .venv/bin/python .v2/photos/sheets.py PART [ONLY=regex of streets] [MAX=n houses] [NAME=name of the set]
   .venv/bin/python .v2/photos/sheets.py PART AGAIN=1 NAME=...        the second best picture of every house of that set whose lines say that it is hidden, wrong or not seen well
+  .venv/bin/python .v2/photos/sheets.py PART REST=1   (the set PART-rest) the houses without a page after a photo in any branch: up to five other pictures of each, ordinary ones up to 64 degrees from the side too, but not the one or two that were read before (SEEN=0, 1 or 2 of them, by default 2); the one with the least leaves is taken. No picture from before a permit for a new building.
   HAND=1 also the houses that have a page after a photo.   AT=file with lines x,z: these houses and no others.
 
 Writes $OUT/photos/PART[-NAME]/s01.jpg … and sheets.json with what stands on them. The pictures are fetched four at a time and stay in $OUT."""
 import sys
 if len(sys.argv) < 2: print(__doc__); sys.exit()
+if any(a.startswith('REST=') for a in sys.argv): import os; os.environ.setdefault('SLANT', '64')
 from pick import *; from register import place, around, settle
 import multiprocessing as mp
 from PIL import Image, ImageDraw, ImageFont
-part = sys.argv[1]; O = dict(a.split('=', 1) for a in sys.argv[2:] if '=' in a); name = part + ('-' + O['NAME'] if O.get('NAME') else ''); X_ = D + '/' + name; os.makedirs(X_, exist_ok=True); CW, CH, CAP, COLS, ROWS = 500, 470, 40, 4, 3
+part = sys.argv[1]; O = dict(a.split('=', 1) for a in sys.argv[2:] if '=' in a); REST = O.get('REST'); name = part + ('-' + O['NAME'] if O.get('NAME') else '-rest' if REST else ''); X_ = D + '/' + name; os.makedirs(X_, exist_ok=True); CW, CH, CAP, COLS, ROWS = 500, 470, 40, 4, 3
 FONT = ImageFont.load_default(15); BIG = ImageFont.load_default(26)
-def fetch(p):
-    f = f'{D}/raw/{p[2]}.jpg'
-    if os.path.exists(f): return True
-    try: u = json.loads(get(f'https://graph.mapillary.com/{p[2]}?fields=thumb_original_url'))['thumb_original_url']; d = get(u, head={'User-Agent': UA['User-Agent']}); open(f + '.part', 'wb').write(d); os.replace(f + '.part', f); return True
+def fetch(a):
+    p, big = a
+    try: fetched(p, big); return True
     except Exception as e: print('not read', p[2], str(e)[:60], file=sys.stderr); return False
 def spot(a):
     p, ground = a
@@ -24,7 +25,7 @@ def spot(a):
     except Exception: return p[2], None
 def moved(C):
     """The shift of every picture, from the line of roofs against the sky in it and in its neighbors on the same ride."""
-    C = {p[2]: (p, g) for p, g in C if p[4]}; f = f'{D}/grids.npz'; M = dict(np.load(f)) if os.path.exists(f) else {}; todo = [v for k, v in C.items() if k not in M]
+    C = {p[2]: (p, g) for p, g in C}; f = f'{D}/grids.npz'; M = dict(np.load(f)) if os.path.exists(f) else {}; todo = [v for k, v in C.items() if k not in M]
     if todo:
         around(0, 0)
         with mp.Pool(4) as X: M.update({i: r for i, r in X.imap_unordered(spot, todo, 8) if r is not None})
@@ -41,7 +42,9 @@ def leafy(a):
     except Exception: return i, 999, l
     w = h['u1'] - h['u0']; x0, x1 = int((wide - w) / 2 * s), int((wide + w) / 2 * s); y0, y1 = int((tall - foot - high) * s), int((tall - foot - 2) * s); c = o[max(0, y0):y1, x0:x1].astype(int); r, g, b = c[..., 0], c[..., 1], c[..., 2]
     if not c.size: return i, 999, l
+    if not l[1][4]: return i, l[0] + 60 * float((((g > r + 4) & (g > b + 8)) | (c.max(2) < 26)).mean()) + 80 * float((c == 40).all(2).mean()), l
     return i, l[0] + 60 * float((((g > r + 4) & (g > b + 8)) | (c.max(2) < 26)).mean()), l
+def lean(p, h): dx, dy = p[0] - h['m'][0], p[1] - h['m'][1]; return math.degrees(math.atan2(abs(dx * h['r'][0] + dy * h['r'][1] - (h['u0'] + h['u1']) / 2), dx * h['n'][0] + dy * h['n'][1]))
 def cell(a):
     k, b, h, p, sh, cap = a
     try: im = raw(p)
@@ -52,12 +55,22 @@ def cell(a):
     d = ImageDraw.Draw(im); w = h['u1'] - h['u0']
     for u in (-w / 2, w / 2): x = (u + wide / 2) * s; d.line([(x, CH - 22), (x, CH)], fill=(255, 0, 0), width=4); d.line([(x, 0), (x, 12)], fill=(255, 0, 0), width=4)
     S = Image.new('RGB', (CW, CH + CAP), (0, 0, 0)); S.paste(im, (0, CAP)); d = ImageDraw.Draw(S); d.text((4, 4), str(k), fill=(255, 230, 0), font=BIG); d.text((52, 2), cap[0], fill=(255, 255, 255), font=FONT); d.text((52, 20), cap[1], fill=(170, 210, 255), font=FONT); return k, S
+def other(L):
+    """What the first two rounds did not look at: the picture with the best score, and the next one from another place. Of the others up to five, each from a place or a year of its own."""
+    used = []
+    for l in L:
+        if l[1][4] and len(used) < int(O.get('SEEN', 2)) and all(math.dist(l[1][:2], u[1][:2]) > 4 for u in used): used.append(l)
+    out = []
+    for l in L:
+        if len(out) < 5 and l[0] < L[0][0] + 75 and not any(l[1][2] == u[1][2] for u in used) and all(math.dist(l[1][:2], c[1][:2]) > (4 if l[1][4] else 2.5) or l[1][3][:7] != c[1][3][:7] for c in out + used): out.append(l)
+    return out
 def main():
     t0 = time.time(); osm, H, T = city()
     if O.get('AT'): pt = shapely.points([(float(m[1]), -float(m[2])) for l in open(O['AT']) if (m := re.match(r'\s*(-?[\d.]+),\s*(-?[\d.]+)', l))]); S = [H[i] for i in dict.fromkeys(T.query(pt, predicate='within')[1].tolist())]
     else: S = houses(part, O.get('ONLY'))
+    if REST: at = paged(part); Q = shapely.STRtree([b['poly'] for b in S]); done = set(Q.query(shapely.points([(x, -z) for x, z in at]), predicate='within')[1].tolist()) if at else set(); S = [b for i, b in enumerate(S) if i not in done and b['style'] not in (9, 10, 11, 12, 13)]
     K = known(S); S = [b for b, k in zip(S, K) if O.get('HAND') or k[0] != 'hand']
-    A = [a for a in picks(S) if a[2]]; num = lambda b: int((re.match(r'\d+', streets(b)[1]) or [0])[0]); A.sort(key=lambda a: (streets(a[0])[0], num(a[0]) % 2, num(a[0]))); start = 1; tag = 's'
+    A = [(b, h, [l for l in L if shows(l[1], b, yr, nw)]) for b, h, L in picks(S) for yr, nw in [(record(b)['year'], rebuilt(b))]]; A = [a for a in A if a[2]]; num = lambda b: int((re.match(r'\d+', streets(b)[1]) or [0])[0]); A.sort(key=lambda a: (streets(a[0])[0], num(a[0]) % 2, num(a[0]))); start = 1; tag = 's'
     if O.get('AGAIN'):
         from lines import read; old = json.load(open(X_ + '/sheets.json')); bad = {}
         for n, l in read(X_).items():
@@ -67,13 +80,17 @@ def main():
             if b['id'] in bad: used = [q['pic'] for q in bad[b['id']]]; was = [q['cam'] for q in bad[b['id']]]; L = [l for l in L if l[1][2] not in used and all(math.dist(l[1][:2], c) > 4 for c in was)][:1]; B += [(b, h, L)] if L else []
         A = B; start = max(map(int, old)) + 1; tag = 'r'
     if O.get('MAX'): import random; random.seed(int(O.get('SEED', 1))); random.shuffle(A); A = A[:int(O['MAX'])]
+    if REST: A = [(b, h, other(L)) for b, h, L in A]; A = [a for a in A if a[2]]
     few = []  # in months with leaves up to three pictures from other places are held against each other, and the one that shows most of the house is taken
     for b, h, L in A:
+        if REST: few.append((b, h, L)); continue
         C = [L[0]]
         for l in L[1:]:
             if len(C) < (3 if LEAF.get(int(L[0][1][3][5:7]), 9) > 1 or not L[0][1][4] else 1) and l[0] < L[0][0] + 22 and all(math.dist(l[1][:2], c[1][:2]) > 3 or l[1][3] != c[1][3] for c in C): C.append(l)
         few.append((b, h, C))
-    P = {l[1][2]: l[1] for a in few for l in a[2]}
+    P = {}
+    for b, h, L in few:
+        for l in L: P[l[1][2]] = l[1], coarse(l[1], h) or P.get(l[1][2], (0, False))[1]
     with cf.ThreadPoolExecutor(HAND) as X: ok = dict(zip(P, X.map(fetch, P.values())))
     A = [(b, h, C) for b, h, L in few if (C := [l for l in L if ok[l[1][2]]])]; print(len(S), 'houses without a page of their own,', len(A), 'with a picture,', len(P), 'pictures,', round(time.time() - t0), 's', flush=True)
     M = moved([(l[1], b['gmed']) for b, h, L in A for l in L]); zero = (0, 0, 0, 0); many = [(i, b['h'], h, l, M.get(l[1][2], zero)) for i, (b, h, L) in enumerate(A) if len(L) > 1 for l in L]
@@ -85,7 +102,7 @@ def main():
     for i, (b, h, L) in enumerate(A):
         k = start + i; s, p = L[0]; sh = M.get(p[2], zero); r = record(b); st, n = streets(b); q = b['poly'].representative_point(); w = h['u1'] - h['u0']; roof = {'gable': 'pitched', 'hip': 'pitched'}.get((b['roof'] or {}).get('kind'), 'flat')
         ad = f'{n} {st}'.replace('North ', 'N ').replace('West ', 'W ').replace(' Avenue', '').replace(' Street', '').strip() or '-'
-        cap = (f"{ad}   photo {p[3][:7]}", f"{r['year'] or '?'}, {r['walls'] or '?'}, {str(r['levels']) + ' fl' if r['levels'] else '? fl'}, {w:.0f} m wide, {b['h']:.0f} m high, {roof}")
+        cap = (f"{ad}   photo {p[3][:7]}" + (f'  slant {lean(p, h):.0f}' if not p[4] else ''), f"{r['year'] or '?'}, {r['walls'] or '?'}, {str(r['levels']) + ' fl' if r['levels'] else '? fl'}, {w:.0f} m wide, {b['h']:.0f} m high, {roof}")
         info[k] = dict(id=b['id'], at=[round(q.x, 1), round(-q.y, 1)], ad=ad, pic=p[2], date=p[3], pano=p[4], cam=[p[0], p[1]], shift=sh, w=round(w, 1), h=round(b['h'], 1), roof=roof, part=part, score=round(s), **r); J.append((k, b, h, p, sh, cap))
     per = COLS * ROWS
     with mp.Pool(4) as X: C = dict(X.imap_unordered(cell, J, 6))
