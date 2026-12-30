@@ -772,22 +772,38 @@ export const driveOf = (L: number, u: number) => { const room = Math.max(L - u, 
 /** Are there two doors side by side at u, one for each flat? Only where the front has room for them. */
 export const twoDoors = (k: Look, L: number, lv: number, u: number) => { if (!k.twin || u <= 1.3 || L - u <= 1.3) return false; const F = frontOf(k, L, lv, false, true); return F.n === 1 && !F.bays.some((q) => Math.abs(q.u - u) < q.w / 2 + 1.25); };
 
+/** How much of the front of a house the wall from corner i on is, if the front steps back: of all walls that look the same way to a street. 1 for one in one piece, and for the long side of a corner house. */
+export function partOf(a: Pack['a'], b: number, i: number): number {
+  const { bp0, pr0, rv0, vxy, vf } = a, s = rv0[pr0[bp0[b]]], e = rv0[pr0[bp0[b]] + 1]; if (i < s || i >= e) return 1;
+  const w = (q: number) => { const j = q + 1 < e ? q + 1 : s, x = (vxy[j * 2] - vxy[q * 2]) * 0.01, z = (vxy[j * 2 + 1] - vxy[q * 2 + 1]) * 0.01, l = Math.hypot(x, z) || 1; return { x: x / l, z: z / l, l }; }, me = w(i); let all = 0, door = false;
+  for (let q = s; q < e; q++) if ((vf[q] & 3) === 2) { const o = w(q); if (o.l > 1 && o.x * me.x + o.z * me.z > 0.95) { all += o.l; door ||= !!(vf[q] & 4); } }
+  return door && me.l < all * 0.88 ? me.l / all : 1;
+}
 /** Of a hundred fronts without a bay so many have 1, 2, 3 and 4 openings side by side: old and since 1980, single sashes, pairs, wider groups, under 6.5 m, 8 m and 9.5 m wide. Counted on 1,900 photos. */
 const ROWS = [[[[5, 30, 57, 8], [3, 34, 55, 8], [0, 31, 56, 13]], [[10, 75, 12, 3], [14, 73, 8, 5], [11, 44, 30, 15]], [[17, 78, 5], [19, 71, 10], [29, 47, 14, 10]]], [[[4, 8, 72, 16], [1, 10, 66, 23], [3, 0, 39, 58]], [[20, 42, 38], [9, 39, 47, 5], [0, 25, 62, 13]], [[48, 42, 10], [39, 42, 19], [5, 70, 20, 5]]]];
 /** The openings of a front as a photo counts them, in one byte for the shader in place of the plan. Bits 1 and 2 say what is over the door: nothing of its own (0: so many windows in even steps, wherever the door is), ONE narrow window beside
  *  wider ones, one like the others (EVEN), or two small ones (3). Bits 4, 8 and 64 say how many there are besides, with a door in the middle on each side of it; over the door 0 it is all of them. With a window over the door 64 means one wide
  *  group on the ground floor in place of single windows. Of two groups beside ONE the outer one is a single window. `L` is as long as the wall at hand, beside a bay what the bay leaves, `u` where its door is, `bays` those of the whole front, `lv` its floors.
+ *  `part`: how much of a front that steps this wall is (`partOf`); then the one with the door has a single window over it, and the other groups are on the wall beside it, which has no door (u < 0). 0: a long front that repeats.
  *  Measured on 123 fronts: a window stands over the door to the centimetre, `triple 2` is a group and a single window in 26 of 33, `pair 3` are three pairs in 6 of 9, `tall 3` three in even steps in 17 of 22; new houses have the same row on the ground floor in 42 of 53, old ones in 26 of 50. */
-export function rowOf(k: Look, L: number, u: number, bays: Bay[], lv: number): number {
-  if (k.count === undefined || L < 1.9 || !k.count && (bays.length || L > 9.5 || lv < 2 || k.plan! & (PLAN.LOW | PLAN.CAPS))) return 0;
+export function rowOf(k: Look, L: number, u: number, bays: Bay[], lv: number, part = 1): number {
+  if (k.count === undefined || k.count > 7 || !part || L < (part < 1 ? 1.1 : 1.9) || !k.count && (L > 9.5 || lv < 2 || k.plan! & (PLAN.LOW | PLAN.CAPS))) return 0;
   const group = k.win !== WIN.TALL && k.win !== WIN.SMALL, three = k.win === WIN.TRIPLE || k.win === WIN.WIDE, mid = Math.abs(u - L / 2) < 0.7, v = dice(k.row, 65), { ONE, EVEN } = PLAN;
   const say = (over: number, n: number) => PLAN.TOLD | over | (n & 3) << 2 | (n & 4) << 4;
-  if (bays.length) { const c = lv < 2 && k.attic ? 0 : group ? k.count - 1 : bays[0].kind === 2 ? (k.count > 4 ? 2 : Math.min(1, k.count - 1)) : k.count - 3; return c > 1 && L > 3 ? say(0, 2) : c > 0 ? say(group ? ONE : EVEN, 0) : say(0, 0); }
+  if (bays.length || part < 1 && k.bay && k.bay < 3) { // a bay has three of them, a square one or one with a group in it one: this is the wall beside it. Where the survey has the bay in the outline, the wall without the door is the bay
+    const c = !k.count ? (k.court ? -1 : 1) : lv < 2 && k.attic ? 0 : group ? k.count! - 1 : k.bay === 2 ? (k.count! > 4 ? 2 : Math.min(1, k.count! - 1)) : k.count! - 3;
+    if (!bays.length && u < 0 || c < 0 && !k.count) return L < 4 && k.count ? say(0, 1) : 0;
+    return c > 1 && L > 3 ? say(0, 2) : c > 0 ? (u < 0 ? say(0, 1) : say(group ? ONE : EVEN, 0)) : say(0, 0);
+  }
+  if (part < 1) { // one of two walls of a front that steps back
+    if (u >= 0 && (group && part < 0.6 || L < 3)) return say(ONE, 0);
+    const c = group ? (part < 0.2 ? 0 : k.count! - (part < 0.4 ? k.count! - 1 : 1)) : Math.round(k.count! * part), m = Math.max(u < 0 ? 0 : 1, Math.min(c, Math.floor((L - 0.3) / (three ? 1.7 : group ? 1.55 : 1.2)))); return u < 0 || m < 2 ? say(0, m) : say(group ? ONE : EVEN, m - 1);
+  }
   if (lv < 2 && k.attic) return v < 0.75 ? say(ONE, 5) : say(0, 1); // what was counted are the windows in the gable
   const n = Math.min(k.count || 1 + draw(ROWS[k.era >= 1980 ? 1 : 0][three || k.win === WIN.FRENCH ? 2 : group ? 1 : 0][L < 6.5 ? 0 : L < 8 ? 1 : 2], dice(k.row, 66)), Math.max(1, Math.floor((L - 0.4) / (three ? 1.7 : group ? 1.55 : 1.25))));
   if (n === 1) return say(0, 1);
-  if (!group) return mid ? (n & 1 ? say(EVEN, n >> 1) : say(0, n)) : n < 5 ? say(EVEN, n - 1 + (n > 2 && v < 0.2 ? 4 : 0)) : say(0, n);
-  if (n === 2) return mid || v > 0.82 ? say(0, 2) : say(ONE, 1);
+  if (!group) return mid ? (n & 1 ? say(EVEN, n >> 1) : say(0, n)) : n < 5 ? say(EVEN, n - 1 + (!k.count && n > 2 && v < (k.era >= 1980 ? 0.08 : 0.25) ? 4 : 0)) : say(0, n);
+  if (n === 2) return mid || !k.count && v > 0.82 ? say(0, 2) : say(ONE, 1);
   if (n === 3) return three ? say(ONE, mid ? 1 : 2) : say(EVEN, mid ? 1 : 2);
   if (n < 6 && mid) return say(ONE, 2); // a group and a single window on each side, and between them those of the stair
   return n === 4 ? say(three ? 0 : EVEN, three ? 4 : 3) : say(0, Math.min(n, 7));

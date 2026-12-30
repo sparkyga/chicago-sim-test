@@ -3,7 +3,7 @@
 
   .venv/bin/python .v2/photos/sheets.py PART [ONLY=regex of streets] [MAX=n houses] [NAME=name of the set]
   .venv/bin/python .v2/photos/sheets.py PART AGAIN=1 NAME=...        the second best picture of every house of that set whose lines say that it is hidden, wrong or not seen well
-  HAND=1 also the houses that have a page after a photo.   AT=file with lines x,z: these houses and no others.
+  HAND=1 also the houses that have a page after a photo.   AT=file with lines x,z: these houses and no others. AT=.v2/photos/judged.json NAME=judged HAND=1: the forty fixed places of judge.md.
 
 Writes $OUT/photos/PART[-NAME]/s01.jpg … and sheets.json with what stands on them. The pictures are fetched four at a time and stay in $OUT."""
 import sys
@@ -54,7 +54,7 @@ def cell(a):
     S = Image.new('RGB', (CW, CH + CAP), (0, 0, 0)); S.paste(im, (0, CAP)); d = ImageDraw.Draw(S); d.text((4, 4), str(k), fill=(255, 230, 0), font=BIG); d.text((52, 2), cap[0], fill=(255, 255, 255), font=FONT); d.text((52, 20), cap[1], fill=(170, 210, 255), font=FONT); return k, S
 def main():
     t0 = time.time(); osm, H, T = city()
-    if O.get('AT'): pt = shapely.points([(float(m[1]), -float(m[2])) for l in open(O['AT']) if (m := re.match(r'\s*(-?[\d.]+),\s*(-?[\d.]+)', l))]); S = [H[i] for i in dict.fromkeys(T.query(pt, predicate='within')[1].tolist())]
+    if O.get('AT'): pt = shapely.points([(float(m[1]), -float(m[2])) for l in ([f'{x},{z}' for x, z in json.load(open(O['AT']))[part]] if O['AT'].endswith('.json') else open(O['AT'])) if (m := re.match(r'\s*(-?[\d.]+),\s*(-?[\d.]+)', l))]); S = [H[i] for i in dict.fromkeys(T.query(pt, predicate='within')[1].tolist())]
     else: S = houses(part, O.get('ONLY'))
     K = known(S); S = [b for b, k in zip(S, K) if O.get('HAND') or k[0] != 'hand']
     A = [a for a in picks(S) if a[2]]; num = lambda b: int((re.match(r'\d+', streets(b)[1]) or [0])[0]); A.sort(key=lambda a: (streets(a[0])[0], num(a[0]) % 2, num(a[0]))); start = 1; tag = 's'
