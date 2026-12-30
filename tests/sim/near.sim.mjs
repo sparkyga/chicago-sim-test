@@ -8,6 +8,7 @@ import { OUTSIDE } from '../../src/landmarks/exteriors';
 import { HOODS } from '../../src/landmarks/hoods';
 import { PARTS as SHELF } from '../../src/world/book/shelf';
 import { World } from '../../src/world/world';
+import { C } from '../../src/world/classes';
 
 const { marks, pages } = await import(`file://${process.env.SIM_ROOT}/tools/near.mjs`), file = `${process.env.SIM_ROOT}/src/landmarks/near.json`, PARTS = { ...HOODS, ...OUTSIDE };
 /** What the game says about lamps, whose glow lies on the ground of the whole map. */
@@ -22,7 +23,7 @@ const round = (W, k, sites) => { const [i, j] = at(k), x = man.x0 + (i + 0.5) * 
 const say = (s, k) => `${sum(s.world.job(...at(k), 3)).digest('hex')} ${heard(s.world, k)} ${round(s.world, k, s.game.sites.list)}`;
 
 // Every part on its own, on a map nobody has asked anything of.
-const W = a.world, lists = [...W.asked, a.game.sites.list], MINE = ['clearing', 'cut', 'hang', 'noPorch', 'face', 'regrade', 'lower', 'raise', 'level', 'plant', 'float', 'abut', 'onChunk', 'lowerFar', 'lamps', 'lamp', 'surface', 'classAt', 'roughHeight'];
+const W = a.world, lists = [...W.asked, a.game.sites.list], MINE = ['clearing', 'cut', 'hang', 'noPorch', 'face', 'regrade', 'lower', 'raise', 'level', 'plant', 'float', 'abut', 'onChunk', 'lowerFar', 'lamps', 'lamp', 'surface', 'classAt', 'roughHeight', 'laid', 'enclose'];
 /** What some may do besides: `each` for frames in which somebody is right there, and what these look at. */
 const ALSO = { oakStreet: ['each', 'player'] };
 const alone = {}, first = [], why = [];
@@ -31,9 +32,10 @@ const alone = {}, first = [], why = [];
   for (const [n, p] of Object.entries(PARTS)) {
     const far = [], odd = new Set(), see = (o, ok, own = {}) => new Proxy(o, { get: (q, k) => { if (k in own) return own[k]; if (!ok.includes(k)) odd.add(String(k)); const v = q[k]; return typeof v === 'function' ? v.bind(q) : v; } });
     p.it(see(a.game, ['world', 'sites', ...(ALSO[n] ?? [])], { world: see(W, MINE, Object.fromEntries(['lowerFar', 'lamps', 'lamp'].map((k) => [k, (...q) => { far.push([k, ...q]); }]))) }));
-    const of = blocks.filter((k) => { const j = W.job(...at(k), 3); return ['clear', 'cut', 'grade', 'level', 'float', 'face', 'plant'].some((q) => j[q].length) || j.cap || j.lift || heard(W, k) || round(W, k, a.game.sites.list); });
+    const of = blocks.filter((k) => { const j = W.job(...at(k), 3); return ['clear', 'cut', 'grade', 'level', 'float', 'face', 'plant'].some((q) => j[q].length) || j.cap || j.lift || j.laid?.length || heard(W, k) || round(W, k, a.game.sites.list); });
     const off = a.game.sites.list.filter((s) => !blocks.some((k) => { const [i, j] = at(k); return s.x >= man.x0 + i * man.chunk && s.x < man.x0 + (i + 1) * man.chunk && s.z >= man.z0 + j * man.chunk && s.z < man.z0 + (j + 1) * man.chunk; }));
     if (off.length) odd.add(`${off[0].id} stands on no block`);
+    if (W.laid.some(({ to }) => Object.values(to).includes(C.TURF))) odd.add('turf that is green from afar');
     for (const l of lists) l.length = 0;
     if (odd.size) { first.push(n); why.push(`${n} (${[...odd].join(', ')})`); } else alone[n] = { at: of, far };
   }

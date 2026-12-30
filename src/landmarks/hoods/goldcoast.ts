@@ -1,4 +1,5 @@
 import type { Game } from '../../game/game';
+import { corners } from './goldcoast-corners';
 import { clear, group, quarter } from '../exteriors/kit';
 import * as A from './goldcoast-astor';
 import * as E from './goldcoast-astor2';
@@ -139,5 +140,5 @@ export function goldcoast(g: Game) {
     ['gc-elm51', 1985, 1877, 240, ...O.elmEast],
     ['gc-elm38', 1950, 1850, 250, ...O.elmNorth],
   ]);
-  shops(g);
+  shops(g); corners(g);
 }

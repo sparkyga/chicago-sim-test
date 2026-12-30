@@ -14,7 +14,7 @@ export const LEASE = 58;
 
 /** One shop: the stretch of the wall from u0 to u1, its front, the end at which the door to the flats is (-1 where the stretch begins, 1 where it ends, 0 there is none), the number of its name, what it sells (0 if it
  *  is empty), what hangs over it, and whether a name of today hangs there. */
-export interface Stretch { u0: number; u1: number; front: number; way: -1 | 0 | 1; name: number; trade: number; over: number; board: boolean }
+export interface Stretch { u0: number; u1: number; front: number; way: -1 | 0 | 1; name: number; trade: number; over: number; board: boolean; /** No shop: people live here, on the side street behind the shop at the corner. */ home?: boolean }
 /** A wall with shops: which one, its middle, its direction and its length. `flank`: no front on the map, only the house has one face all round: the first shop goes on there, with its name once on each side. */
 export interface Edge { i: number; x: number; z: number; ux: number; uz: number; L: number; main: boolean; flank?: boolean }
 
@@ -74,6 +74,12 @@ export function shops(at?: [number, number], next = names(at)) {
         const way = end < 0 && !k ? -1 : end > 0 && k === m - 1 ? 1 : 0, p = q(107), sign = [0, 0.4, 0.38, 0.28, 0.48, 0.2, 0.1, 0.1][front];
         const over = none || home ? OVER.NONE : board ? (p < 0.24 ? OVER.AWNING : front === FRONT.NEW && p < 0.32 ? OVER.SLAB : OVER.NONE) : p < sign ? OVER.NAMED : p < sign + 0.1 ? OVER.AWNING : front === FRONT.NEW && p < 0.42 ? OVER.SLAB : OVER.NONE;
         list.push({ u0: k * w, u1: (k + 1) * w, front, way: way as -1 | 0 | 1, name, trade: none || home ? 0 : trade, over, board: !!board });
+      }
+      // The shops stand on the main street. Round the corner the first one has a window more, and behind it people live, but for the places where a name of today hangs.
+      const side = !made && !e.flank && e !== M && st >= STYLE.FRAME && st <= STYLE.MODERN && high > 6.6 && m > 1 && Math.abs(e.ux * M.ux + e.uz * M.uz) < 0.6;
+      if (side) {
+        const near_ = (t: number) => Math.hypot(e.x + e.ux * t - M.x, e.z + e.uz * t - M.z), first = near_(-e.L / 2) < near_(e.L / 2) ? 0 : m - 1, seen = !turned;
+        for (let k = m - 1; k >= 0; k--) if (!list[k].board && (k !== first || seen)) { const n = list[k + 1]; if (n?.home) { n.u0 = list[k].u0; list.splice(k, 1); } else Object.assign(list[k], { home: true, way: 0, over: OVER.NONE, trade: 0, front: FRONT.MADE, name: out.get(M.i)![0].name }); }
       }
       out.set(e.i, list);
     }

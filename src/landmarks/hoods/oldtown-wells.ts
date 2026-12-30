@@ -42,10 +42,10 @@ function e1531(k: Kit) { const { p, S, L } = front(k, [1283.75, 1099.74, 1283.9,
 function e1529(k: Kit) { const { p, S, L } = front(k, [1283.9, 1108.12, 1284.02, 1115.44], { h: 11.8, wall: 0xaa5636, from: 4.2, rows: [{ y: 5.1, h: 2.1, w: 1.15, z: [2.3, 0, -2.3] }, { y: 8.6, h: 2.0, w: 1.15, z: [2.3, 0, -2.3] }], bands: [[4.85, 0.18], [7.2, 0.26], [8.35, 0.18], [10.6, 0.26]] }); crown(S, 11.7, L, BLACK, { h: 1.05, d: 0.6 }); store(p, { z: [-L, L], frame: 0x2e2420, top: 4.3, door: 2.6, seed: 13, kind: 'goods' }); }
 /** 1525: shops in a low hall of red-brown brick under a green metal roof, a brick gable over the middle. */
 function e1525(k: Kit) {
-  const BR = 0x8f4a34, GR = 0x7ea48c, { p, S, L } = front(k, [1284.02, 1115.44, 1283.93, 1139.06], { h: 4.7, wall: BR }); S.quad([0.35, 4.6, L], [0.35, 4.6, -L], [-3.2, 6.6, -L], [-3.2, 6.6, L], GR, M.CORRUGATED); S.box(0.18, 4.56, 0, 0.4, 0.18, L * 2, GR);
+  const BR = 0x74402f, GR = 0x5f9a80, { p, S, L } = front(k, [1284.02, 1115.44, 1283.93, 1139.06], { h: 4.7, wall: BR }); for (let i = 0; i < 6; i++) { const q = (j: number, z: number) => [-1.2 - 9 * (1 - Math.cos((Math.PI / 2) * (j / 6))), 4.7 + 3.9 * Math.sin((Math.PI / 2) * (j / 6)), z]; S.quad(q(i, L - 1.5), q(i, -L + 3), q(i + 1, -L + 3), q(i + 1, L - 1.5), GR, M.CORRUGATED); for (const z of [L - 1.5, -L + 3]) S.quad(q(i, z), q(i + 1, z), [-10.2, 4.7, z], [-1.2, 4.7, z], BR, B, true); } S.box(0.18, 4.56, 0, 0.4, 0.18, L * 2, GR);
   S.box(0.1, 3.1, 0, 0.6, 6.4, 3.6, BR, B, 'b'); for (let i = 0; i < 6; i++) { const a = (Math.PI * i) / 6, b = (Math.PI * (i + 1)) / 6, q = (t: number) => [0.41, 6.3 + Math.sin(t) * 0.9, Math.cos(t) * 1.4]; S.quad([0.41, 6.3, 0], [0.41, 6.3, 0], q(b), q(a), BR, B); } for (const z of [L - 1, -L + 1]) S.disc(0.1, 4.0, z, 0.32, 12, 0xb98a5c);
   win(S, 0.42, 0.05, 0, 1.9, 2.9, { arch: true, cols: 2, rows: 2, frame: 0x2a3135, trim: 0xcfc4ac, sill: false, lit: true }); S.box(0.42, 5.1, 0, 0.12, 0.2, 3.0, 0xcfc4ac, CUT, 'k'); // the way in under it
-  const bays: [number, number, number][] = [[2.1, 6.9, 0x24507a], [7.3, L - 0.3, 0x2d6a4c], [-6.9, -2.1, 0x24507a], [-L + 0.3, -7.3, 0x24507a]]; bays.forEach(([a, b, c], i) => { store(p, { z: [a, b], frame: 0x2a3135, top: 3.6, seed: 17 + i * 2, kind: i === 1 ? 'table' : 'goods', door: i % 2 ? a + 0.9 : b - 0.9 }); cloth(p, a, b, 2.75, 1.0, c); });
+  const bays: [number, number, number][] = [[2.1, 6.9, 0x3a2b25], [7.3, L - 0.3, 0x3a2b25], [-6.9, -2.1, 0x3a2b25], [-L + 0.3, -7.3, 0x3a2b25]]; bays.forEach(([a, b, c], i) => { store(p, { z: [a, b], frame: 0x2a3135, top: 3.6, seed: 17 + i * 2, kind: i === 1 ? 'table' : 'goods', door: i % 2 ? a + 0.9 : b - 0.9 }); cloth(p, a, b, 2.75, 1.0, c); });
 }
 /** 1507, once a cottage of brown brick, a picture framer's for decades: small windows under a deep corbelled cornice, a sunken yard behind an iron fence. */
 function e1507(k: Kit) {
@@ -95,11 +95,6 @@ function w1446(k: Kit) {
   store(p, { name: 'CACHE', bg: '#3c5a80', z: [-L, L], frame: 0x3c62a0, top: 3.7, door: 1.7, seed: 53, kind: 'goods' }); cloth(p, -L, L, 2.75, 1.0, 0x1f6a4c, { rise: 0.75, skirt: 0.4 });
   // The tower on the corner, black from the first floor up.
   const R: [number, number][] = [[1262.4, 1218.8], [1263.6, 1217.9], [1260.9, 1215.6], [1259.7, 1217.0]]; for (let i = 0; i < 3; i++) { const q = k.wall(...R[i], ...R[i + 1], p.y), l = Math.hypot(R[i + 1][0] - R[i][0], R[i + 1][1] - R[i][1]), D = q.draw; q.frame(0.05); D.box(-0.1, 9.4, 0, 0.2, 11.4, l + 0.1, 0x26282b, 0, 'kb'); D.box(0.1, 15.2, 0, 0.7, 0.6, l + 0.5, 0x1b1c1e); for (const [n, y] of [4.6, 7.8, 11.0].entries()) { for (const z of l > 2 ? [0.8, -0.8] : [0]) { win(D, 0.02, y, z, Math.min(1.0, l * 0.6), 2.1, { cols: 1, rows: 2, frame: 0x3a3c40, trim: 0x3a3c40, sill: false, lit: n === 0 }); if (n === 2) D.box(0.07, y + 1, z, 0.06, 2, Math.min(0.95, l * 0.58), 0xc0925c, M.BOARDS, 'k'); } D.box(0.05, y - 0.55, 0, 0.12, 0.5, l + 0.06, 0x34363a, 0, 'k'); } }
-}
-/** 1448 and 1450, the old rib house, grey since it was rebuilt: a folding glass front, a small box of a room on the roof. */
-function w1448(k: Kit) {
-  const C = 0x656a70, { p, S, L } = front(k, [1260.59, 1215.17, 1260.34, 1207.86], { h: 7.8, wall: C, rows: [{ y: 5.7, h: 1.1, w: 1.8, z: [0.6], cols: 1, rows: 1, cap: 'none', frame: 0xb0834f, trim: 0x4c5056, lit: true }] }); S.box(0.1, 4.7, 0, 0.35, 0.3, L * 2, 0x45494e, 0, 'k'); pane(p, 1.55, 0.2, 5.0, 2.8, 0x1f2123, { kind: 'bar', seed: 8, rows: 4 }); S.box(0.5, 3.3, 0.2, 1.0, 0.22, 5.6, 0x3a3d41); S.box(0.03, 7.84, 0, 0.45, 0.14, L * 2, 0x45494e);
-  const q = k.wall(1261.28, 1205.73, 1261.02, 1199.47, p.y), D = q.draw, M2 = Math.hypot(0.26, 6.26) / 2; q.frame(0.06); face(q, M2, { h: 5.4, wall: C }); pane(q, 1.6, 0, 4.6, 2.6, 0x1f2123, { kind: 'table', seed: 9, rows: 2 }); D.box(0.4, 3.3, 0, 0.8, 0.22, 5.4, 0x3a3d41);
 }
 /** 1417, a drinking hall under a new name since 2025: red brick, three wide arches with grey windows, a round gable in the middle. */
 function e1419(k: Kit) {
@@ -165,5 +160,5 @@ export function wells() {
   houses(1283, 1010, e1561, e1559); houses(1284, 1088, e1541, e1539, e1535, e1533); houses(1284, 1120, e1531, e1529, e1525); houses(1287, 1174, e1507, e1505);
   houses(1257, 1036, w1552); houses(1255, 1088, w1538, w1534, w1532); houses(1261, 1160, w1514, w1512, w1510); houses(1261, 1192, w1500);
   houses(1266, 1440, cobbler); houses(1266, 1398, w1356); houses(1272, 1624, w1252, w1248); houses(1272, 1652, w1242, w1240); houses(1275, 1757, w1208); houses(1291, 1392, e1359); houses(1292, 1455, e1347, e1339, e1337, e1333);
-  houses(1261, 1215, w1448, w1446, w1444); houses(1288, 1312, e1419); houses(1289, 1347, e1407, e1405, e1401);
+  houses(1261, 1221, w1446, w1444); houses(1288, 1312, e1419); houses(1289, 1347, e1407, e1405, e1401);
 }

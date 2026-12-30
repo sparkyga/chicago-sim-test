@@ -9,10 +9,10 @@ import { hung } from './westtown-new';
 /** More of the new houses of Noble Square: Noble, Cleaver and Thomas Street, after photographs of 2020 to 2026. +x points out of a wall, the reader's left is +z. */
 const B = M.BRICK, CUT = M.CONCRETE, DARK = 0x24272a, LIME = 0xcfc8b8, WOOD = 0x9a6a42, E: XZ = [1, 0], W: XZ = [-1, 0], N: XZ = [0, -1], SOUTH: XZ = [0, 1];
 
-/** 1213 N Noble at Division: a dark shop floor under a long awning, red brick with white windows, and on top and round the corner blue sheet metal. */
+/** 1213 N Noble at Division: a dark shop floor under a long awning, red brick with white windows, and on top and round the corner grey green sheet metal (street photo of 2019). */
 export const BLUETOP: XZ[] = [[-1038.13, 1780.0], [-1038.01, 1801.11], [-1014.93, 1800.98], [-1014.97, 1793.4], [-1021.47, 1793.44], [-1021.54, 1779.92]];
 function blueTop(k: Kit) {
-  const RED = 0x8e4a40, BLUE = 0x2f6d92, GREY = 0x4a4d50, WH = 0xe6e6e0, H = 11.6; house(k, { ring: BLUETOP, y: 5.2, h: H, wall: BLUE, side: 0xa58a78, to: [W, SOUTH, N], parapet: 0.6, coping: 0x6f8c9c }, (S, l, i, p) => {
+  const RED = 0x8e4a40, BLUE = 0x54776a, GREY = 0x4a4d50, WH = 0xe6e6e0, H = 11.6; house(k, { ring: BLUETOP, y: 5.2, h: H, wall: BLUE, side: 0xa58a78, to: [W, SOUTH, N], parapet: 0.6, coping: 0x6f8c9c }, (S, l, i, p) => {
     const long = i === 0, red = long ? -l / 2 + 7 : l; wall(S, l, 3.9, H, BLUE, M.CORRUGATED); wall(S, l, -1, 3.9, GREY, 0); if (long) S.quad([0.03, 3.9, l / 2], [0.03, 3.9, red], [0.03, 7.5, red], [0.03, 7.5, l / 2], RED, B);
     const n = long ? 6 : Math.max(1, Math.round(l / 4)), s = (long ? l / 2 - red : l) / n; for (let j = 0; j < n; j++) { const z = l / 2 - s * (j + 0.5); win(S, 0.05, 4.8, z, 0.95, 1.9, { cols: 1, rows: 2, frame: WH, trim: LIME, head: long ? 0.2 : 0, lit: rnd(j + i) > 0.5 }); }
     for (let j = 0; j < (long ? 4 : n); j++) win(S, 0.04, 8.8, l / 2 - (long ? 2.4 + j * 5 : s * (j + 0.5)), 2, 1.1, { cols: 2, rows: 1, frame: WH, sill: false, lit: rnd(j * 3 + i) > 0.5 }); if (!long) return;

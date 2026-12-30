@@ -6,7 +6,7 @@ const by: Omit<Page, 'at' | 'what'> = { made: true, base: 0, top: 'coping', edge
 /** Town houses that were built in one go: Sutton Place, the gardens at 55 W Goethe, the row on the garage at 1000 N State. */
 const SUTTON = { kind: 'brick', floors: 4, high: 12.4, base: 0.3, flat: true, shop: false, wall: 0x7d6152, side: 0x7d6152, trim: 'dark', win: 'wide', head: 'none', frame: 'bronze', top: 'coping', edge: 'none', marks: [], bay: 'none', porch: 'none' } satisfies Partial<Page>;
 const GOETHE = { kind: 'brick', floors: 3, base: 0.6, flat: true, shop: false, wall: 0x98604b, side: 0x98604b, trim: 'limestone', win: 'triple', head: 'stone', frame: 'white', top: 'coping', edge: 'band', marks: ['belt'], bay: 'none', porch: 'hood' } satisfies Partial<Page>;
-const STATE = { kind: 'brick', floors: 6, base: 0.3, flat: true, shop: false, wall: 0x8d6350, side: 0x8d6350, trim: 'limestone', win: 'pair', head: 'none', frame: 'black', top: 'coping', edge: 'band', marks: ['belt'], bay: 'none', porch: 'none' } satisfies Partial<Page>;
+const STATE = { made: true, kind: 'brick', floors: 6, base: 0.3, flat: true, shop: false, wall: 0x8d6350, side: 0x8d6350, trim: 'limestone', win: 'pair', head: 'none', frame: 'black', top: 'coping', edge: 'band', marks: ['belt'], bay: 'none', porch: 'none' } satisfies Partial<Page>;
 
 /** Gold Coast. */
 export const goldcoast: Page[] = [
@@ -267,7 +267,7 @@ export const goldcoast: Page[] = [
   { at: [1735, 1689], what: '1230 N State, the State Tower: white ribs from the street to the roof', kind: 'towerConcrete', floors: 28, wall: 0xe1e1db, side: 0xe1e1db, round: true, win: 'wide', frame: 'black' },
   { at: [1689, 1606], what: '11 W Goethe, 1960: grey brown with balconies', kind: 'towerConcrete', floors: 17, wall: 0x91877c, side: 0x91877c, round: true, win: 'slider', frame: 'black' },
   { at: [1689, 1537], what: '1301 N Dearborn, the Whitney, 1997: brown grey brick with pale corners', kind: 'towerConcrete', floors: 15, wall: 0x8f7b6c, side: 0x8f7b6c, round: true, win: 'pair', frame: 'white' },
-  { at: [1733, 1552], what: '1300 N State: tan brick, a pale top floor under a heavy cornice', kind: 'towerOld', wall: 0xb69d76, side: 0xb69d76, round: true, trim: 'cream' },
+  { at: [1733, 1552], what: '1300 N State: tan brick, a pale top floor under a heavy cornice (street photo of 2019)', kind: 'towerOld', wall: 0xa8684a, side: 0xb69d76, round: true, trim: 'limestone', marks: ['quoins', 'belt'] },
   { at: [1741, 1500], what: '1320 N State, 1926: red brown brick', kind: 'towerOld', floors: 15, wall: 0x986e5f, side: 0x986e5f, round: true, trim: 'cream' },
   { at: [1796, 1508], what: '1325 N State, 1966: red brown brick', kind: 'towerConcrete', floors: 23, wall: 0x98715f, side: 0x98715f, round: true, win: 'pair', frame: 'white' },
   { at: [1786, 1602], what: '1255 N State, the Churchill, 1925: dark brown brick', kind: 'towerOld', floors: 10, wall: 0x7f6352, side: 0x7f6352, round: true, trim: 'cream' },
@@ -285,14 +285,14 @@ export const goldcoast: Page[] = [
   { at: [1728, 1337], what: '1400 N State, 1960: brown grey frames and balconies', kind: 'towerConcrete', floors: 17, wall: 0x9a8e80, side: 0x9a8e80, round: true, win: 'slider', frame: 'black' },
   { at: [1810, 1445], what: '1340 N Astor, Astor House, 1969: brown brick with stacks of white balconies', kind: 'towerConcrete', wall: 0x8f6f5e, side: 0x8f6f5e, round: true, win: 'slider', frame: 'black' },
   { at: [1808, 1372], what: '1 E Schiller, 1963: brown walls between pale edges', kind: 'towerConcrete', floors: 21, wall: 0xa49584, side: 0xa49584, round: true, win: 'slider', frame: 'black' },
-  { at: [1721, 1113], what: '1516 N State, 1974: pale concrete', kind: 'towerConcrete', floors: 19, wall: 0xd5d0c6, side: 0xd5d0c6, round: true, win: 'slider', frame: 'black' },
-  { at: [1788, 1140], what: '1501 N State, the Warvick, 1974: light grey concrete', kind: 'towerConcrete', floors: 24, wall: 0xbdb9b1, side: 0xbdb9b1, round: true, win: 'slider', frame: 'black' },
+  { at: [1721, 1113], what: '1516 N State, 1974: pale concrete (street photo of 2023)', kind: 'towerGlass', floors: 19, wall: 0xd2c4b4, side: 0xd5d0c6, round: true, win: 'french', frame: 'black', type: 'balconies', made: true },
+  { at: [1788, 1140], what: '1501 N State, the Warvick, 1974: light grey concrete (street photo of 2023)', kind: 'towerConcrete', floors: 24, wall: 0xd0ccc4, side: 0xbdb9b1, round: true, win: 'wide', frame: 'black', type: 'balconies' },
   { at: [1792, 1209], what: '1445 N State, 1961: light grey, balconies on all sides', kind: 'towerConcrete', floors: 27, wall: 0xb9b5ae, side: 0xb9b5ae, round: true, win: 'slider', frame: 'black' },
   { at: [1830, 1269], what: '1430 N Astor, 1974: white, with a blank wall to the south', kind: 'towerConcrete', floors: 19, wall: 0xeeebe5, side: 0xeeebe5, round: true, win: 'slider', frame: 'black' },
   { at: [1829, 1190], what: '1450 N Astor, 1972: off-white concrete', kind: 'towerConcrete', wall: 0xe1dbcd, side: 0xe1dbcd, round: true, win: 'slider', frame: 'black' },
   { at: [1919, 1511], what: '1310 N Ritchie, the Ritchie Tower, 1964: white piers and dark glass', kind: 'towerConcrete', floors: 29, wall: 0xe9e5d7, side: 0xe9e5d7, round: true, win: 'wide', frame: 'black' },
   { at: [1824, 1401], what: '1350 N Astor, 1953: tan brick', kind: 'towerConcrete', wall: 0xb9a17c, side: 0xb9a17c, round: true, win: 'pair', frame: 'white' },
-  { at: [1972, 1603], what: '5 E Goethe, 2002: pale stone', kind: 'towerOld', floors: 8, wall: 0xc2ac8a, side: 0xc2ac8a, round: true, trim: 'cream' },
+  { at: [1972, 1603], what: '5 E Goethe, 2002: pale stone (street photo of 2019)', kind: 'towerOld', floors: 8, wall: 0xd0c6b4, side: 0xc2ac8a, round: true, trim: 'limestone', bay: 'slant', win: 'pair', head: 'stone', marks: ['belt', 'rough'], frame: 'black' },
   { at: [1934, 1728], what: '1209 N Astor, 1926: tan brick', kind: 'towerOld', floors: 14, wall: 0xb3906d, side: 0xb3906d, round: true, trim: 'cream' },
   { at: [1975, 1717], what: '65 E Scott, 1970: a pale grid, dark roof', kind: 'towerConcrete', floors: 17, wall: 0xe4e0d4, side: 0xe4e0d4, round: true, win: 'wide', frame: 'black' },
   { at: [1988, 1656], what: '70 E Scott: dark brown', kind: 'towerOld', floors: 9, wall: 0x70675f, side: 0x70675f, round: true, trim: 'cream' },
@@ -412,7 +412,7 @@ export const goldcoast: Page[] = [
   { at: [1678, 1245], what: '1435 N Dearborn: cream brick flats with panels of slate', kind: 'modern', floors: 4, flat: true, wall: 0xc1ab80, side: 0xb39c74, ...by },
   { at: [1676, 1237.5], what: '1437 N Dearborn, 1889: brown stone and brick, a green pediment', kind: 'brick', floors: 3, high: 9.9, flat: true, wall: 0x86705f, side: 0x80604f, ...by },
   { at: [1688, 1630], what: '1247 N Dearborn: brown brick, a tower of windows framed in wood', kind: 'modern', floors: 4, flat: true, wall: 0x76614f, side: 0x76614f, ...by },
-  { at: [1616, 1328], what: '50 W Schiller: brown brick and stone, three tall arched windows', kind: 'brick', floors: 4, high: 15.4, flat: true, wall: 0x7b5c4c, side: 0x7b5c4c, ...by },
+  { at: [1616, 1328], what: '50 W Schiller: brown brick and stone, three tall arched windows (street photo of 2019)', kind: 'brick', floors: 3, high: 13.4, flat: true, wall: 0x8f5442, side: 0x7b5c4c, ...by, made: true, top: 'coping', edge: 'none' },
   { at: [1986.7, 1488], what: '61 E Banks, 2018, by Booth Hansen: pale cast stone, bays of blue glass in dark metal', kind: 'towerConcrete', floors: 8, wall: 0xd6d4cc, side: 0xd6d4cc, round: true, win: 'wide', frame: 'black', marks: [], made: true },
   { at: [2198, 2246], what: 'The Palmolive Building, 919 N Michigan, 1929, by Holabird and Root: limestone in steps, a beacon on the roof', kind: 'towerOld', wall: 0xc7c0b0, side: 0xc7c0b0, round: true, trim: 'limestone', win: 'pair', marks: [], made: true },
   { at: [2485, 2148], what: '999 N Lake Shore Drive, 1912, by Benjamin Marshall: red brown brick and stone under a dark mansard', kind: 'towerOld', floors: 10, wall: 0x86604f, side: 0x86604f, round: true, trim: 'limestone', top: 'mansard' },
@@ -581,7 +581,7 @@ export const goldcoast: Page[] = [
   { at: [1580.5, 2059.7], what: '1025 N Clark, a car dealer', shop: true, made: true },
   { at: [1581.4, 2106.6], what: '1015 N Clark, shops', shop: true, made: true },
   { at: [1559.1, 1103.1], what: '1525 N Clark, a market and shops of one storey', shop: true, made: true },
-  { at: [1450, 1631.3], what: '1235 N LaSalle, two storeys of pale stone without shops', kind: 'modern', floors: 2, flat: true, wall: 0xc4beb0, side: 0xb3ac9d, win: 'wide', frame: 'black', bay: 'none', shop: false },
+  { at: [1450, 1631.3], what: '1235 N LaSalle, two storeys of pale stone without shops (street photo of 2024)', kind: 'brick', floors: 2, flat: true, wall: 0x4a3a34, side: 0xb3ac9d, win: 'wide', frame: 'black', bay: 'none', shop: false, trim: 'dark', top: 'coping' },
 
   // The large ones that had no page, and the town houses. V: seen from the Hancock tower on photos of 2016 on Commons, the map printed onto them. Where only a year, a permit or the survey is named, windows and colours are drawn as such a building of that time has them.
   { at: [1701.3, 2039.7], what: '1035 N Dearborn, Maple Tower, 2006, by Epstein: twenty storeys of pale stone colour over a broad foot, balconies at the corners (V, its west side only)', kind: 'towerConcrete', floors: 3, round: true, wall: 0xcbbfa6, side: 0xcbbfa6, trim: 'cream', win: 'wide', frame: 'black', marks: ['garden'] },
@@ -618,19 +618,19 @@ export const goldcoast: Page[] = [
   { at: [1917.4, 1886.5], what: '45 E Elm, 1889: three storeys, dark red brick, stone lintels', kind: 'brick', floors: 3, base: 1.2, flat: true, shop: false, wall: 0x733f37, side: 0x92705c, trim: 'limestone', win: 'tall', head: 'stone', frame: 'black', top: 'metal', metal: 'brown', edge: 'corbel', marks: ['belt', 'garden'], bay: 'none', porch: 'hood' },
   { at: [1968.2, 1885.6], what: '65 E Elm, 1891: three storeys of orange brick, a bay of dark metal', kind: 'brick', floors: 3, base: 1.2, flat: true, shop: false, wall: 0x9e5c44, side: 0x92705c, trim: 'limestone', win: 'tall', head: 'round', frame: 'black', top: 'metal', metal: 'black', edge: 'frieze', marks: ['garden'], bay: 'square', porch: 'hood' },
   { at: [1771.3, 2134.7], what: '1000 N State: one of the brick town houses on the roof of the garage, a bare foot below (permits)', ...STATE },
-  { at: [1776.9, 2099.4], what: '1000 N State: one of the brick town houses on the roof of the garage, a bare foot below (permits)', ...STATE },
-  { at: [1776.8, 2078.0], what: '1000 N State: one of the brick town houses on the roof of the garage, a bare foot below (permits)', ...STATE },
-  { at: [1777.0, 2113.9], what: '1000 N State: one of the brick town houses on the roof of the garage, a bare foot below (permits)', ...STATE },
+  { at: [1776.9, 2099.4], what: '1000 N State: one of the brick town houses on the roof of the garage, a bare foot below (permits) (street photo of 2019)', ...STATE, wall: 0x6f4a3c },
+  { at: [1776.8, 2078.0], what: '1000 N State: one of the brick town houses on the roof of the garage, a bare foot below (permits)', ...STATE, level: true },
+  { at: [1777.0, 2113.9], what: '1000 N State: one of the brick town houses on the roof of the garage, a bare foot below (permits) (street photo of 2019)', ...STATE, wall: 0x6f4a3c },
   { at: [1741.9, 2134.4], what: '1000 N State: one of the brick town houses on the roof of the garage, a bare foot below (permits)', ...STATE },
   { at: [1734.9, 2134.6], what: '1000 N State: one of the brick town houses on the roof of the garage, a bare foot below (permits)', ...STATE },
-  { at: [1776.9, 2106.8], what: '1000 N State: one of the brick town houses on the roof of the garage, a bare foot below (permits)', ...STATE },
+  { at: [1776.9, 2106.8], what: '1000 N State: one of the brick town houses on the roof of the garage, a bare foot below (permits) (street photo of 2019)', ...STATE, wall: 0x6f4a3c },
   { at: [1762.8, 2135.0], what: '1000 N State: one of the brick town houses on the roof of the garage, a bare foot below (permits)', ...STATE },
-  { at: [1776.9, 2092.0], what: '1000 N State: one of the brick town houses on the roof of the garage, a bare foot below (permits)', ...STATE },
+  { at: [1776.9, 2092.0], what: '1000 N State: one of the brick town houses on the roof of the garage, a bare foot below (permits) (street photo of 2019)', ...STATE, wall: 0x6f4a3c },
   { at: [1748.7, 2134.4], what: '1000 N State: one of the brick town houses on the roof of the garage, a bare foot below (permits)', ...STATE },
-  { at: [1776.8, 2085.2], what: '1000 N State: one of the brick town houses on the roof of the garage, a bare foot below (permits)', ...STATE },
+  { at: [1776.8, 2085.2], what: '1000 N State: one of the brick town houses on the roof of the garage, a bare foot below (permits) (street photo of 2019)', ...STATE, level: true, wall: 0x6f4a3c },
   { at: [1755.6, 2135.0], what: '1000 N State: one of the brick town houses on the roof of the garage, a bare foot below (permits)', ...STATE },
   { at: [1742.1, 2112.5], what: '1000 N State: one of the brick town houses on the roof of the garage, a bare foot below (permits)', ...STATE },
-  { at: [1778.2, 2121.0], what: '1000 N State: one of the brick town houses on the roof of the garage, a bare foot below (permits)', ...STATE },
+  { at: [1778.2, 2121.0], what: '1000 N State: one of the brick town houses on the roof of the garage, a bare foot below (permits) (street photo of 2019)', ...STATE, wall: 0x6f4a3c },
   { at: [1745.4, 2105.2], what: '1000 N State: one of the brick town houses on the roof of the garage, a bare foot below (permits)', ...STATE },
   { at: [1582.4, 1469.5], what: '1325 N Sutton Place, 1978: one of the fifty town houses of Sutton Place, four storeys of brown brick', ...SUTTON },
   { at: [1580.2, 1433.5], what: '1333 N Sutton Place, 1978: one of the fifty town houses of Sutton Place, four storeys of brown brick', ...SUTTON },

@@ -64,8 +64,20 @@ Cost on the ten streets: 1,308 k triangles before and after, the same draw calls
 
 - **Storeys over shops** (498,-1690; 490,-1868; 392,-1534): a higher block counted its floors from the ground, not from the top of the shop, and a strip of wall over the shops had a squeezed row of windows. Of 478 buildings with shops, several blocks and storeys from a page 165 had as many as the page says, now 411. 326 lower blocks lose the squeezed row. 30 that were right have one storey too few now (such as -3334.3,-3812.3; -2925.5,-1898.1): their blocks end between two floors.
 - **New words for pages** (`src/world/book/index.ts`): `leaf` the colour of the front door (five steps of red, green and blue each), `deep` a door that stands back in a frame of stone, `peak` a small gable over the door or the steps, `dormer` one with a gable or a hipped roof of its own. The dormer needs a roof that rises from the street, else nothing is drawn. No page has any of these words yet; they were tried on twelve houses and seen in winter at noon.
+- **Colours of shops**: `paint` for the frames and the panels under the panes, `cloth` for the awnings; with `cloth` every shop of the house gets an awning. One colour for all shops of a building. Tried on eight houses, winter at noon.
 - A porch on brick piers has no iron rail on its roof any more on houses with a page. On houses by rule two in five still may.
-- Not taken: `iron`, `block`, `paint`, `cloth`, `bayTo`, `upper`, `porch: 'closed'`. Not mended: a full porch comes out as a small roof where the outline of the survey holds the porch already (14 of 40 in North Center).
+- Not taken: `iron`, `bayTo`. Not mended: a full porch comes out as a small roof where the outline of the survey holds the porch already (14 of 40 in North Center).
+
+## Third hand-in
+
+Four faults that twelve houses beside their photos had shown:
+
+- **Bays under a gable.** The survey has the slanted bay of about 330 houses with a pitched roof in the outline, so its walls ran up into the roof. `unbay` in `look.ts` takes it out of the outline, and it is drawn like other bays, with a small roof under the eave (1922 W Cornelia). Nine odd outlines are left. Where the page says `bay: 'none'` the front is flat now. A page with `bay: 'turret'` under a pitched roof gets the round tower.
+- **Corner shops.** On the side street stands one shop at the corner, more only where a name of today hangs; behind it a home with uneven windows and a side door. 492 walls, 10.5 km. Not for shops made by hand, not under 6.6 m of height. `spread.ts` counts the names of shops that are no longer there, so there may be gaps, no doubles.
+- **Porches over a low floor.** A page with a porch and a base under 45 cm gets 45 cm, and its porch.
+- The small gable (`peak`) and the rail were in the second hand-in already.
+
+New words for pages: `upper` (colour of boards over a ground floor of brick), `block` (glass block in the basement windows, where the ground floor is 1.05 m up or more), and `closed` at the end of ENTRY (a porch closed in with windows, its way in stands open). Each was tried on two to six houses in winter at noon. Still not drawn: `iron`, `bayTo`.
 
 ## From `open.md`
 

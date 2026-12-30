@@ -28,12 +28,9 @@ export const rest: Page[] = [
   late([-1899.6, -1600.9], '1750 W Surf, 2004: a town house beside it in buff brick', { floors: 3, high: 11.6, wall: 0xbda27c, side: 0xb39c7c, bay: 'square', frame: 'white', round: true, porch: 'slab' }),
   late([-1887.3, -1552.7], '1749 W Surf, 2005: a town house of limestone', { floors: 3, high: 11.6, wall: 0xcfc5b0, side: 0xa58e76, bay: 'slant', win: 'tall', porch: 'hood' }),
   // Wrigleyville
-  flats([-941.3, -3411], '3759 to 3761 N Lakewood, 1913: nine flats of red brick, sun rooms in front', { wall: 0x8c4b3b, side: 0xa07a62, bay: 'square', win: 'triple', set: 3, porch: 'piers', door: 0.5 }),
   flats([-451.5, -3696.6], '1021 to 1023 W Dakin, 1910: six flats of brown brick', { wall: 0x7a5040, side: 0xa07a62, bay: 'slant', win: 'pair', head: 'arch', porch: 'hood', door: 0.5 }),
   flats([-466.6, -3700.1], '1025 to 1027 W Dakin, 1908: six flats of yellow brick', { wall: 0xbb9b66, side: 0xa58e76, bay: 'square', win: 'triple', top: 'step', edge: 'none', porch: 'posts', door: 0.5 }),
   flats([-435.7, -3696.9], '1015 to 1017 W Dakin, 1908: seven flats, a front of limestone', { kind: 'greystone', wall: 0xc4bba6, side: 0xa07a62, bay: 'slant', win: 'tall', marks: ['rough', 'garden'], porch: 'wide', door: 0.5 }),
-  late([187.1, -2398.1], '717 W Aldine, 2011: four flats of masonry; permit of 2011', { kind: 'modern', type: 'boxes', floors: 4, wall: 0x6f6660, box: 0xb08a63, side: 0x9c8b78, head: 'none', top: 'coping', edge: 'none', marks: [] }),
-  late([166.9, -2397.6], '723 to 727 W Aldine, 2005: a wide house of limestone', { floors: 3, wall: 0xd0c6b2, side: 0xa58e76, win: 'triple', bay: 'square', porch: 'slab' }),
   // Bucktown
   wood([-2379.3, -205.6], '2213 N Seeley, 1892: four flats in a wooden house of three floors, green boards', { flat: true, wall: 0x7c8f7a, side: 0x7c8f7a, win: 'pair', bay: 'slant', top: 'metal', metal: 'green', porch: 'hood' }),
   late([-2006.8, 366.4], '1922 N Honore, 1998: three flats, buff brick, a balcony on every floor', { kind: 'modern', type: 'balconies', floors: 4, high: 13.2, wall: 0xb99a70, side: 0xa89070, head: 'none', marks: [] }),
@@ -45,8 +42,6 @@ export const rest: Page[] = [
   // Southport Avenue and Roscoe Village
   late([-1337.5, -3485], '3820 N Janssen, 2004: a single house of three floors, red brick, a bay of stone', { floors: 3, wall: 0x92503e, side: 0xa07a62, win: 'triple', bay: 'square', frame: 'white', porch: 'hood' }),
   // East of Broadway
-  flats([326.2, -1753.2], '644 to 646 W Oakdale, 1915: six flats of brown brick, sun rooms in front', { wall: 0x84563f, side: 0xa07a62, bay: 'square', win: 'triple', set: 3, porch: 'piers' }),
-  flats([256.3, -1535.7], '2834 N Orchard, 1908: three flats of red brick under a gable, a bay', { flat: false, wall: 0x93513e, side: 0xa07a62, bay: 'slant', win: 'tall', head: 'stone', top: 'gable', porch: 'posts' }),
   { at: [793.9, -2429.6], what: 'low wing behind the towers of Lake Shore Drive at Hawthorne and Melrose, of brick; survey, no photo', kind: 'brick', floors: 1, flat: true, wall: 0xa9886c, side: 0xa9886c, trim: 'limestone', frame: 'black', win: 'triple', head: 'none', top: 'coping', edge: 'none', bay: 'none', marks: [], round: true },
   { at: [803.2, -2401.7], what: 'low wing behind the towers of Lake Shore Drive, its neighbor, in darker brick; survey, no photo', kind: 'brick', floors: 2, flat: true, wall: 0x8a6450, side: 0x8a6450, trim: 'limestone', frame: 'black', win: 'pair', head: 'none', top: 'coping', edge: 'none', bay: 'none', marks: [], round: true },
   // Near North Side
@@ -85,15 +80,12 @@ export const rest: Page[] = [
   wood([-2256.8, -1852.9], '1933 W Nelson, 2010: a single house, grey boards, windows in threes; permit of 2010', { floors: 2, base: 1, wall: 0x9aa09f, side: 0x9aa09f, head: 'none', win: 'triple', top: 'gable', porch: 'hood' }),
   wood([-2180.1, -1848.9], '1909 W Nelson, 1995: a single house, cream boards under a plain gable', { floors: 2, base: 1, wall: 0xddd6bf, side: 0xddd6bf, head: 'none', win: 'pair', top: 'gable', porch: 'posts' }),
   { at: [-3092.1, -2135.6], what: 'store of the gas station at Western, Belmont and Clybourn, 2019: one floor, glass in front; permit of 2019', kind: 'store', flat: true, round: true, wall: 0xb9b2a4, side: 0xb9b2a4, trim: 'grey', frame: 'black', win: 'wide', head: 'none', top: 'coping', edge: 'none', marks: [], sells: 'grocer' },
-  { at: [-3016.3, -2067], what: '3131 N Clybourn, 1952: a brick shop with flats over it; records, no photo', kind: 'store', floors: 2, flat: true, wall: 0xb08a62, side: 0xa58a72, trim: 'limestone', frame: 'white', win: 'wide', head: 'none', bay: 'none', top: 'coping', edge: 'none', marks: [], shop: true },
   { at: [-2071, -1105.1], what: 'laundromat at 2649 N Clybourn, a store of 1919 with a long front; records, no photo', kind: 'store', flat: true, wall: 0xa9704f, side: 0xa3836c, trim: 'limestone', frame: 'black', win: 'wide', head: 'stone', top: 'step', edge: 'band', marks: [], sells: 'laundry' },
   late([-2531.8, -2359.5], '3259 N Hoyne, corner of School, 2007: four flats of dark brick and wide windows', { kind: 'modern', type: 'piers', wall: 0x6a5a52, side: 0x9a8a7c, trim: 'grey', head: 'none', top: 'coping', edge: 'none', marks: [] }),
   late([-2114.3, -1994.5], '1846 W Barry, 2014: a single house of three low floors, grey brick', { floors: 2, base: 1.5, wall: 0x8c8780, side: 0xa39a8e, trim: 'grey', head: 'none', win: 'triple', top: 'coping', edge: 'none', marks: [], porch: 'slab' }),
-  late([-2238.9, -1747.8], '1929 W Wellington, 2017: a single house, pale brick, large windows', { floors: 3, base: 0.5, wall: 0xc2b8a4, side: 0xa89880, trim: 'grey', head: 'none', win: 'triple', top: 'coping', edge: 'none', marks: [], porch: 'slab' }),
   late([-2202.7, -1848.6], '1917 W Nelson, 2006: a single house of tan brick, stone bands; permit of 2006', { floors: 2, base: 1, wall: 0xb0906a, side: 0xa89070, win: 'triple', porch: 'hood', door: 0.82 }),
   wood([-2530.1, -2097.3], '3139 N Hoyne, 2018: a narrow single house, charcoal boards under a gable', { floors: 2, base: 0.9, wall: 0x50575c, side: 0x50575c, frame: 'black', trim: 'dark', head: 'none', win: 'triple', top: 'gable', porch: 'slab' }),
   wood([-2264.1, -1848.2], '1937 W Nelson, 2022: a single house, white boards, black windows; permit of 2022', { floors: 2, base: 0.9, wall: 0xe8e7e1, side: 0xe8e7e1, frame: 'black', head: 'none', win: 'triple', flat: true, high: 8.9, top: 'metal', metal: 'black', edge: 'none', porch: 'slab' }),
-  late([-2164.9, -1849.9], '1903 W Nelson, 1995: a single house of tan brick under a gable', { floors: 2, base: 1, flat: false, wall: 0xb3946e, side: 0xa89070, frame: 'white', head: 'none', win: 'pair', top: 'gable', edge: 'none', porch: 'hood' }),
   late([-2525.5, -2228.8], '3215 N Hoyne, 2004: a single house, limestone in front', { floors: 2, base: 1, wall: 0xcdc3ae, side: 0xa3806a, win: 'triple', porch: 'posts' }),
   { at: [-2835.6, -1812.9], what: 'warehouse at 3024 N Clybourn, 1979: one floor of brick, a door for trucks; records, no photo', kind: 'industrial', floors: 1, flat: true, wall: 0xa3745a, side: 0xa3836c, trim: 'grey', frame: 'grey', win: 'steel', head: 'none', top: 'coping', edge: 'none', marks: [], shop: false },
   late([-2265.4, -1892.2], '1936 W Nelson, 2009: a wide single house of red brick; permit of 2008', { floors: 2, base: 1.1, wall: 0x94503e, side: 0xa3806a, frame: 'white', win: 'triple', bay: 'square', porch: 'hood' }),
