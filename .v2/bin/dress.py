@@ -117,9 +117,12 @@ for at, d in A.items():
     if any(k == 'bay' for k, _ in keep): pg['bay'] = 'none'
     if keep: pg['made'] = True
     if d.get('what'): pg['what'] = d['what'].rstrip('.') + (f'; street photo of {year}' if year and 'photo' not in d['what'] else '')
+    if pg.get('floors') == 1 and (pg.get('shop') or pg.get('kind') == 'store' or old and old.get('shop')): pg['floors'] = None  # one storey of shops: the rules know its height
+    if pg.get('top') == 'gable' and (b.get('h') or 9) < 11: pg['floors'] = None  # nor can the eave of a low gabled house be told from a photo
     ch = {}
     for k, v in pg.items():
         if k not in ORDER or k == 'at': bad.append(f'{at} field {k}'); continue
+        if v is None: ch[k] = None; continue
         t = ts(k, v)
         if t is None: bad.append(f'{at} {k}: {v}'); continue
         ch[k] = t
@@ -127,8 +130,8 @@ for at, d in A.items():
         w = WHERE.get(tuple(old['at']))
         if not w: lists.append(f"{at} {old.get('what', '')[:70]} | {json.dumps(ch)}"); full = {**old, **{k: v for k, v in pg.items() if k in ORDER}}
         else:
-            g, n, _ = w; l = TXT[g][n]; i = next(m.start() for m in re.finditer(r'\{ at: \[(-?[\d.]+), (-?[\d.]+)\]', l) if [float(m[1]), float(m[2])] == [float(v) for v in old['at']]); TXT[g][n] = edit(l, i, ch); full = {**old, **pg}; done += 1
-    else: new.append((at, '  { ' + ', '.join([f'at: [{x:g}, {z:g}]'] + [f'{k}: {ch[k]}' for k in ORDER if k in ch]) + ' },')); full = pg
+            g, n, _ = w; l = TXT[g][n]; i = next(m.start() for m in re.finditer(r'\{ at: \[(-?[\d.]+), (-?[\d.]+)\]', l) if [float(m[1]), float(m[2])] == [float(v) for v in old['at']]); TXT[g][n] = edit(l, i, ch); full = {k: v for k, v in {**old, **pg}.items() if v is not None}; done += 1
+    else: new.append((at, '  { ' + ', '.join([f'at: [{x:g}, {z:g}]'] + [f'{k}: {ch[k]}' for k in ORDER if ch.get(k)]) + ' },')); full = pg
     if keep and (q := parts(b, full, d)): (w, l, st), H, y, u = q; keep = fit(b, w, keep, u and y == 4.2, at); rows.append((at, st, w, H, y, u, keep, d.get('what', '')))
 # parts: what is there already stays unless the answers have the same place
 P = 'src/landmarks/hoods/lincolnnorth-main.ts'; have = collections.OrderedDict()

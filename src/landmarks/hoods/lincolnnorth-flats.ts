@@ -14,7 +14,7 @@ export interface Front {
   /** Bays: metres from the middle, width. */ bays?: number[]; bw?: number; bay?: number; code?: number;
   /** Flat piers over the whole height, how many spaces between them, colour. */ piers?: number; pier?: number; top?: number;
   /** The way in: metres from the middle, and what is over it. */ door?: number; over?: 'steel' | 'cloth' | 'stone'; tint?: number;
-  /** A row of houses: how many, and the colours that take turns. */ houses?: number; cols?: number[]; trim?: number; /** Sashes of this colour in bays and houses, each window in two halves; without it plain panes in dark frames. */ frame?: number;
+  /** A row of houses: how many, and the colours that take turns. */ houses?: number; /** Without the boxes of metal on every second house. */ flush?: boolean; cols?: number[]; trim?: number; /** Sashes of this colour in bays and houses, each window in two halves; without it plain panes in dark frames. */ frame?: number;
 }
 
 const chance = (a: number, b: number) => { const v = Math.sin(a * 12.99 + b * 78.23) * 43758.55; return v - Math.floor(v); };
@@ -57,7 +57,7 @@ export function front(k: Kit, f: Front) {
     const n = f.houses, u = l / n, cs = f.cols ?? [0x8b4b3c], st = f.trim ?? 0xc9c0ad; for (let i = 0; i < n; i++) { const c = cs[i % cs.length], z = -l / 2 + u * (i + 0.5), m = i % 2 ? 1 : -1, dz = z + m * u * 0.28, wz = z - m * u * 0.16;
       D.box(0.03, H / 2, z, 0.1, H + 0.9, u - 0.08, c, B, 'kbt'); D.box(0.06, 0.35, z, 0.16, 1.5, u - 0.08, st, CUT, 'kb'); D.box(-0.02, H + 0.45 + (i % 3) * 0.22, z, 0.5, 0.9 + (i % 3) * 0.44, u - 0.1, c, B, 'b'); D.box(0, H + 0.95 + (i % 3) * 0.44, z, 0.62, 0.16, u, st, CUT);
       p.box(0.5, 0, dz, 0.9, 0.7, 1.5, 0xb4aea1, CUT, 'kb'); D.box(0.1, 1.55, dz, 0.08, 2.4, 1.05, [0x2f3c36, 0x5a2a26, 0x27313f, 0x3b2c22][(i * 3) % 4], 0, 'k'); D.box(0.45, 2.95, dz, 0.8, 0.16, 1.6, IRON, 0, 'k'); D.box(0.13, 2.2, dz - m * 0.8, 0.14, 0.3, 0.14, 0xffe2a6, M.LAMP, 'k');
-      for (let j = 0; j < f.n; j++) { const y = f.y + f.u * j, W = Math.min(u * 0.5, 2.7); if (j && j < 3 && i % 2 === 0) { D.box(0.4, y + f.u / 2 - 0.1, wz, 0.72, f.u, W + 0.5, j ? 0x4d5355 : c, M.CORRUGATED, 'k'); lights(D, 0.76, y + 0.45, wz, W, f.u - 1.2, 3, { trim: 0x4d5355, f: f.frame }); } else lights(D, 0.09, y + 0.6, wz, W, f.u - 1.3, 2, { trim: st, head: 0.2, f: f.frame }); if (j) win(D, 0.09, y + 0.6, dz, 1, f.u - 1.3, { cols: 1, rows: 2, trim: st, head: 0.2, f: f.frame }); } } }
+      for (let j = 0; j < f.n; j++) { const y = f.y + f.u * j, W = Math.min(u * 0.5, 2.7); if (j && j < 3 && i % 2 === 0 && !f.flush) { D.box(0.4, y + f.u / 2 - 0.1, wz, 0.72, f.u, W + 0.5, j ? 0x4d5355 : c, M.CORRUGATED, 'k'); lights(D, 0.76, y + 0.45, wz, W, f.u - 1.2, 3, { trim: 0x4d5355, f: f.frame }); } else lights(D, 0.09, y + 0.6, wz, W, f.u - 1.3, 2, { trim: st, head: 0.2, f: f.frame }); if (j) win(D, 0.09, y + 0.6, dz, 1, f.u - 1.3, { cols: 1, rows: 2, trim: st, head: 0.2, f: f.frame }); } } }
 }
 /** A garage: fins before the open floors, a glazed stair at one end, a way in with its bar and its word. */
 function deck(k: Kit, [bx, bz, ax, az]: Wall, H: number, n: number, o: { at?: number; stair?: 1 | -1; fin?: number } = {}) {
@@ -69,18 +69,20 @@ function deck(k: Kit, [bx, bz, ax, az]: Wall, H: number, n: number, o: { at?: nu
 /** 2401 to 2447 Clark Street, one long outline on the map: eight fronts over the shops, each with its own brick, windows and edge of the roof. */
 function clark2401(k: Kit) {
   const p = k.wall(742.24, -750.53, 794.17, -631.7), D = p.draw, l = 129.7, T = 4.65; let z = l / 2;
-  const F: [w: number, c: number, code: number, H: number, top: 'step' | 'flat' | 'curve' | 'gable', n: number][] = [[15, 0x8a6353, B, 8.9, 'step', 4], [20, 0xb7a88f, CUT, 8.6, 'flat', 3], [12, 0x7a5a4e, B, 9.2, 'gable', 3], [23, 0xa38e70, B, 8.8, 'curve', 6], [16, 0xcfc8b9, CUT, 9.4, 'step', 4], [11, 0x6d5c52, B, 8.7, 'flat', 2], [18, 0x93705c, B, 9, 'step', 5], [14.7, 0xb09b7c, B, 8.8, 'curve', 3]];
+  const F: [w: number, c: number, code: number, H: number, top: 'step' | 'flat' | 'curve' | 'gable' | 'gothic', n: number][] = [[15, 0x8a6353, B, 8.9, 'step', 4], [20, 0xb7a88f, CUT, 8.6, 'flat', 3], [12, 0x7a5a4e, B, 9.2, 'gable', 3], [29, 0x72493c, B, 8.9, 'gothic', 9], [10, 0xcfc8b9, CUT, 9.4, 'step', 2], [11, 0x6d5c52, B, 8.7, 'flat', 2], [18, 0x93705c, B, 9, 'step', 5], [14.7, 0xb09b7c, B, 8.8, 'curve', 3]];
   for (const [w, c, code, H, top, n] of F) { const m = z - w / 2, st = c > 0xb00000 ? 0x8f887b : 0xcbc1ad; z -= w; D.box(0.07, (T + H) / 2, m, 0.16, H - T, w - 0.06, c, code, 'kb'); D.box(-0.12, H + 0.25, m, 0.5, 0.5, w - 0.06, c, code, 'b'); D.box(-0.1, H + 0.55, m, 0.62, 0.14, w, st, CUT);
     for (const s of [1, -1]) D.box(0.12, H / 2, m + s * (w / 2 - 0.3), 0.26, H, 0.54, c, code, 'kbt'); D.box(0.14, T + 0.1, m, 0.24, 0.24, w - 0.1, st, CUT, 'k'); if (top !== 'flat') D.box(0.12, H - 0.45, m, 0.16, 0.22, w - 1.1, st, CUT, 'k');
     if (top === 'step') for (const [e, h] of [[0.5, 1], [0.26, 1.7]]) { D.box(-0.12, H + h / 2 + 0.2, m, 0.46, h + 0.3, w * e, c, code, 'b'); D.box(-0.1, H + h + 0.4, m, 0.58, 0.14, w * e + 0.1, st, CUT); }
     if (top === 'gable') { D.tri([0.14, H + 0.5, m + w * 0.3], [0.14, H + 0.5, m - w * 0.3], [0.14, H + 2.4, m], c, code); D.tri([-0.3, H + 0.5, m - w * 0.3], [-0.3, H + 0.5, m + w * 0.3], [-0.3, H + 2.4, m], c, code); for (const s of [1, -1]) D.beam([-0.08, H + 0.5, m + s * w * 0.31], [-0.08, H + 2.45, m], 0.3, st, CUT); }
     if (top === 'curve') { const N = 8, r = w * 0.24, P = (i: number, x: number) => { const a = (Math.PI * i) / N; return [x, H + 0.5 + Math.sin(a) * 1.5, m + Math.cos(a) * r]; }; for (let i = 0; i < N; i++) { D.tri([0.14, H + 0.5, m], P(i + 1, 0.14), P(i, 0.14), c, code); D.tri([-0.3, H + 0.5, m], P(i, -0.3), P(i + 1, -0.3), c, code); D.quad(P(i, 0.2), P(i + 1, 0.2), P(i + 1, -0.36), P(i, -0.36), st, CUT, true); } }
-    const u = (w - 1.6) / n; for (let i = 0; i < n; i++) win(D, 0.16, T + 0.95, m - (w - 1.6) / 2 + u * (i + 0.5), Math.min(u - 0.7, 3.4), 1.9, { cols: u > 3.4 ? 3 : 2, rows: 1, trim: st, head: 0.2 }); }
+    if (top === 'gothic') { // red brown brick with blocks of cream stone, in the middle a narrow pavilion with a niche and small points (street photo of 2024)
+      for (const z0 of [-1, 1]) for (let i = 0; i < 9; i++) for (const y of [T + 0.75, H - 0.95]) D.box(0.16, y, m + z0 * (2.6 + i * 1.33), 0.06, 0.34, 0.34, st, CUT, 'k'); D.box(0.1, (T + H + 1) / 2, m, 0.36, H + 1 - T, 3.6, st, CUT, 'k'); D.box(-0.1, H + 0.85, m, 0.7, 0.7, 3.6, st, CUT, 'b'); for (const [e, h] of [[-1.7, 1.7], [-0.75, 2.1], [0.75, 2.1], [1.7, 1.7]]) D.box(0.05, H + h / 2 + 0.4, m + e, 0.36, h, 0.32, 0xdcd4c2, CUT, 'b'); D.box(0.02, H + 1.6, m, 0.3, 1.1, 1.2, st, CUT, 'b'); D.box(0.26, H + 0.75, m, 0.06, 1.5, 0.7, 0x5a5348, 0, 'k'); }
+    const u = (w - 1.6) / n; for (let i = 0; i < n; i++) win(D, top === 'gothic' && i === 4 ? 0.29 : 0.16, T + 0.95, m - (w - 1.6) / 2 + u * (i + 0.5), Math.min(u - 0.7, 3.4), 1.9, { cols: u > 3.4 ? 3 : 2, rows: 1, trim: st, head: 0.2 }); }
 }
 /** Sunrise on Clark Street and Schubert Avenue: a cornice and a low tiled cone on the round corner that the map shows, a canopy on posts at the door. */
 function sunrise(k: Kit) {
   const c = k.at(439.4, -1298.6), D = c.draw, y = 15.9; D.cyl(0, 0, y, y + 1.6, 5.4, 5.4, 16, 0x8d6352, B, false); D.cyl(0, 0, y - 0.35, y, 5.45, 5.75, 16, 0xd6cdb8, CUT); D.cyl(0, 0, y + 1.6, y + 1.95, 5.6, 6, 16, 0xd6cdb8, CUT); D.cyl(0, 0, y + 1.95, y + 4.6, 5.9, 0.15, 16, 0x5c4a42, M.SHINGLE, false); D.cyl(0, 0, y + 4.5, y + 5.6, 0.12, 0.03, 6, 0x8d9692, M.METAL);
-  front(k, { q: [447.1, -1291.7, 454.2, -1276.9], y: 3.6, u: 3, n: 4, bays: [-4.6, 4.6], bw: 3.6, bay: 0xcfc4ad, code: CUT, trim: 0xdcd4c2, door: 0, over: 'stone', tint: 0xd2c8b4 }); front(k, { q: [414.8, -1293.6, 431.8, -1300.6], y: 3.6, u: 3, n: 4, bays: [-4.4, 4.4], bw: 3.6, bay: 0xcfc4ad, code: CUT, trim: 0xdcd4c2 });
+  front(k, { q: [447.1, -1291.7, 454.2, -1276.9], y: 3.6, u: 3, n: 4, door: -5.6, over: 'cloth', tint: 0x2f4a3c })
 }
 const draw = (F: Front[]) => (k: Kit) => { for (const f of F) front(k, f); };
 /** One group for a few fronts. What the map and the rules put before their doors goes: other steps, hedges, a trunk at the wall. */
@@ -109,7 +111,7 @@ export function flats(g: Game) {
   ]);
   put(g, 'ln:flats-ashland', -1510, -1090, [
     { q: [-1538.9, -1291.2, -1538.5, -1267.8], y: 3.8, u: 3.8, n: 3, balc: [-7.6, 7.6], w: 3.4, d: 1.3, rail: 'bars', slab: 0x6b625b, bays: [-3, 3], bw: 3.2, bay: 0x7f5147, door: 0, over: 'stone', tint: 0xcbc1ac }, // 2730 N Ashland
-    { q: [-1497.1, -878.4, -1497.4, -890], y: 4.4, u: 3.5, n: 3, bays: [0], bw: 4.6, bay: 0xb1a087, trim: 0xd2c8b2, door: 0, over: 'stone', tint: 0xcbc1ac }, { q: [-1498.1, -899.7, -1498.4, -910.3], y: 4.4, u: 3.5, n: 3, bays: [0], bw: 4.6, bay: 0xb1a087, trim: 0xd2c8b2 }, // 2531 N Ashland
+    { q: [-1497.1, -878.4, -1497.4, -890], y: 4.4, u: 3.5, n: 3, door: 0, over: 'stone', tint: 0xcbc1ac }, // 2531 N Ashland
   ]);
   put(g, 'ln:flats-bosworth', -1422, -840, [
     { q: [-1422.6, -855.1, -1421.9, -825.5], y: 0.9, u: 3.05, n: 5, balc: [-11, -3.7, 3.7, 11], w: 3, d: 1.4, rail: 'bars', slab: 0xb7aa95, from: 1, door: 0, over: 'stone', tint: 0xcbc1ac }, // 2512 N Bosworth
@@ -121,8 +123,8 @@ export function flats(g: Game) {
   put(g, 'ln:flats-wayne', -997, -825, [{ q: [-994.9, -806.4, -996.3, -855.7], y: 0.9, u: 3.5, n: 3, houses: 8, cols: [0x784e44, 0x83584b, 0x6f4941] }]);
   put(g, 'ln:flats-greenview', -1254, -994, [{ q: [-1204.4, -995.9, -1303.5, -993.6], y: 0.4, u: 2.8, n: 3, houses: 14, cols: [0x7d6051, 0x8a6b5a, 0x725748] }]);
   put(g, 'ln:flats-ashland2', -1500, -1150, [
-    { q: [-1503.4, -1171, -1503.6, -1189.1], y: 0.9, u: 3.8, n: 4, balc: [0], w: 3.6, d: 1.3, rail: 'bars', slab: 0x6b625b, from: 1, bays: [-5.6, 5.6], bw: 3.4, bay: 0xa99c88, trim: 0xcbc1ad, door: 0, over: 'steel' }, // 2663
-    { q: [-1501.7, -1117.3, -1503.1, -1168.5], y: 0.6, u: 3, n: 3, houses: 8, cols: [0x6b5a50, 0x77655a, 0x625249] }, // 2659
+    { q: [-1503.4, -1171, -1503.6, -1189.1], y: 0.9, u: 3.8, n: 4, piers: 4, pier: 0x7a4d42, door: 0, over: 'steel' }, // 2663
+    { q: [-1501.7, -1117.3, -1503.1, -1168.5], y: 0.6, u: 3, n: 3, houses: 8, cols: [0x7b5147, 0x75493f, 0x80544a], flush: true }, // 2659
     { q: [-1535.7, -1148.9, -1534.4, -1119.2], y: 0.6, u: 3.2, n: 3, piers: 6, pier: 0x9c8b6e, top: 0xcbc1ad, door: 0, over: 'cloth', tint: 0x2f6b8a }, // 2644
   ]);
   put(g, 'ln:flats-wayne2', -1000, -1355, [{ q: [-1013.9, -1366.1, -971.6, -1367.1], y: 0.4, u: 3, n: 3, houses: 7, cols: [0x9b7257, 0xa67f63, 0x8c664d] }]);

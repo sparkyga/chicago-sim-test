@@ -121,7 +121,7 @@ export const gooseisland: Page[] = [
   { at: [-1174.7, -211.2], what: '2201 N Clybourn', sells: 'tavern' },
   { at: [-1238.4, -196.9], what: '2206 N Clybourn', sells: 'restaurant' },
   { at: [-1270.0, -201.9], what: '2218 N Clybourn', sells: 'clothes' },
-  { at: [-1606.3, -601.0], what: '2401-2409 N Clybourn: four storeys of grey-tan brown brick with rounded three-sided bays on the upper floors, thin stone lines, a pizza shop with a long red awning at the corner; the block beside it is new, grey and white with glass balconies; street photo of 2019', sells: 'pizza', kind: 'store', floors: 4, wall: 0x8c7c69, side: 0x877765, trim: 'limestone', frame: 'black', win: 'pair', head: 'stone', bay: 'slant', top: 'stone', edge: 'band', shop: true },
+  { at: [-1606.3, -601.0], what: '2401-2409 N Clybourn: four storeys of grey-tan brown brick with rounded three-sided bays on the upper floors, thin stone lines, a pizza shop with a long red awning at the corner; the block beside it is new, grey and white with glass balconies; street photo of 2019', sells: 'pizza', kind: 'store', floors: 4, wall: 0x7d7268, side: 0x7a7067, trim: 'limestone', frame: 'black', win: 'pair', head: 'stone', bay: 'slant', top: 'stone', edge: 'band', shop: true },
   // Car dealers on North Avenue and Clybourn: one showroom each, no row of shops
   { at: [-1355, 954], what: 'Mercedes-Benz of Chicago, 1520 W North', kind: 'bigbox', shop: false },
   { at: [-1327, 1065], what: 'Fletcher Jones Audi, 1523 W North', kind: 'bigbox', shop: false },

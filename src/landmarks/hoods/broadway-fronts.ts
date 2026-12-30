@@ -90,6 +90,8 @@ export function longstore(k: Kit) {
   for (const [ax, az, bx, bz, pier] of [[468.1, -1641.4, 469.1, -1602, 1], [469.1, -1602, 457.5, -1569, 0], [457.5, -1569, 431.7, -1515, 0]] as const) {
     const p = k.wall(bx, bz, ax, az), D = p.draw, l = Math.hypot(bx - ax, bz - az), sd = 0xc9b08a, dk = 0x3a3632, rd = 0x9c5440;
     D.box(0.1, 8.15, 0, 0.26, 4.1, l + 0.2, sd, CUT, 'kb'); for (const y of [7, 8.2, 9.4]) D.box(0.24, y, 0, 0.03, 0.07, l, dk, 0, 'k'); D.box(0.12, 10.25, 0, 0.4, 0.18, l + 0.3, 0xd8ccb2, CUT); D.box(0.08, 5, 0, 0.24, 2.2, l + 0.1, rd, B, 'kb'); D.box(0.16, 3.85, 0, 0.2, 0.18, l, 0xcfc5ae, CUT, 'k');
+    // Where the street bends: a long dark window in the panels round the corner, a brick pier at each end, one front of dark glass below (street photo of 2024).
+    const e = bx === 469.1 ? 1 : ax === 469.1 ? -1 : 0; if (e) { const m = e * (l / 2 - 4); D.box(0.2, 7.7, m, 0.12, 1.9, 8, 0x23272b, 0, 'k'); for (let i = 0; i < 5; i++) D.quad([0.27, 6.85, m - 3.9 + i * 1.6 + 1.45], [0.27, 6.85, m - 3.9 + i * 1.6], [0.27, 8.55, m - 3.9 + i * 1.6], [0.27, 8.55, m - 3.9 + i * 1.6 + 1.45], 0x36424b, M.GLASS); const q = e * (l / 2 - 11.4); D.box(0.2, 5.6, q, 0.5, 11.4, 1.8, 0x8f5444, B, 'b'); D.box(0.2, 11.35, q, 0.62, 0.16, 1.94, 0xcfc5ae, CUT); }
     if (pier) { const z = 8.5; D.box(0.35, 5.7, z, 0.9, 11.8, 3.1, rd, B, 'b'); D.box(0.36, 11.7, z, 1.1, 0.2, 3.3, 0xcfc5ae, CUT); for (const s of [1, -1]) D.beam([0.83, 6.4, z + s * 1.2], [0.83, 10.4, z - s * 1.2], 0.09, 0xd9c8ad); for (const y of [6.3, 10.5]) D.box(0.82, y, z, 0.06, 0.12, 2.6, 0xd9c8ad, 0, 'k'); p.bump(0, 0.8, z - 1.55, z + 1.55, -0.4, 11.7); }
   }
 }

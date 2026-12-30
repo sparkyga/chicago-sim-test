@@ -56,7 +56,6 @@ export function sides(g: Game) {
   put(g, 'ln:sides-drummond', -700, -1060, [{ q: [-703.2, -1045.3, -704, -1074.3], y: 0.6, u: 3.6, n: 3, bays: [-9, 8], bw: 4, frame: 0x55595a, bay: 0xc9c0ac, code: CUT, trim: 0xd8d1c0, top: 0xcbc1ad }, { q: [-704, -1074.3, -695.8, -1074.5], y: 0.6, u: 3.6, n: 3, door: 0, over: 'stone', tint: 0xcbc1ad }]); // 1157 W Drummond
   put(g, 'ln:sides-schubert', -1045, -1200, [{ q: [-1034.4, -1198.1, -1058.3, -1197.7], y: 0.6, u: 3.3, n: 3, balc: [-8.4, 8.4], w: 3.4, d: 1.4, rail: 'bars', slab: 0xb9b2a5, from: 1, bays: [-3.4, 3.4], bw: 2.8, frame: 0xd9d5cb, bay: 0x8a5a48, trim: 0xcbc1ad, door: 0, over: 'steel' }]); // 1334 to 1340 W Schubert
   put(g, 'ln:sides-southport', -1134, -1230, [
-    { q: [-1135.1, -1183.4, -1134.1, -1154.7], y: 0.5, u: 3.2, n: 3, houses: 5, frame: 0xd9d5cb, cols: [0x935842, 0x9c6450, 0x875040] }, // 2660 to 2668 N Southport
     { q: [-1136, -1303.6, -1135.8, -1291.6], y: 0.5, u: 3.3, n: 3, houses: 2, frame: 0x55595a, cols: [0xb7a88c, 0xaa9b80] }, // 2734 N Southport
   ]);
   put(g, 'ln:sides-greenview', -1335, -786, [{ q: [-1320.7, -787.4, -1357, -786.6], y: 0.5, u: 3.6, n: 2, houses: 6, frame: 0xd9d5cb, cols: [0x9d654b, 0xa87058, 0x925c45] }]); // Altgeld at Greenview
