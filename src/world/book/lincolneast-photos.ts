@@ -5,8 +5,10 @@ export const seen = photos([
   [556.6, -34.6, '30c3125826000500-4-3e03710--5', { high: 11.401 }], // -: tall pilasters, roof balustrade, blue doors and windows, tall evergreens at both ends
   [632.5, -31, '30g--1-3000-0--0-2-3e0--00--2'], // -: low rough stone block with two narrow windows beside a larger mansion
   [829.7, -476.6, '60p3-1-5500-05-0-2-3e0--00--1'], // -: modern concrete frame, full glass, recessed balconies on the left
+  [855.8, -441.1, '5004-7-001221--002-3e4--00--e', { sashes: 'B 1 1 1 B 1 B 1' }], // 2300-2310 N Clark: round-arched top windows, arched doorways, ornate bays, deep corbelled cornice
   [831.1, -578.4, '508--0-5500-0--002g3e0--00-0-'], // 2349-2369 N Clark: long low row of shops with red awnings before tall towers
   [693.3, 34.3, '404-20--540-0--804-2y0--00---', { kind: 'courtyard' }], // 2048 N Cleveland: wide apartment block, stone arches on the ground floor, curved gable
+  [699.3, 17.3, '200320-04---125104-2y0--00--3', { sashes: 'B' }], // 2052 N Cleveland: black iron balconies beside the bay, cream bands across the bay
   [700.2, 5.7, '5014-0100--212-10223e4--00--8', { round: true }], // 2056-2058 N Cleveland: cream metal bays with dark bands, arched ornament in the middle
   [704, -48, '20521302500-0--004-2y0--00--2'], // 2104-2110 N Cleveland: plain modern brick box with slanted corner, one tall window strip
   [1005.1, -596.6, '40937002300-0--404-3e0--00--4', { round: true, kind: 'courtyard' }], // 2355 N Commonwealth: big chimney in the middle of the front, small iron balconies, pale stone corners
@@ -14,6 +16,7 @@ export const seen = photos([
   [12.9, 701.4, '200320-00---050000-362--00--3'], // 1732 N Dayton: grey ground floor under a heavy cornice, corner house, long side wall
   [17.9, 662.5, '201-23---00-0--004-360--00---'], // 1800-1808 N Dayton: almost windowless brick wall behind iron fence and trees
   [49.3, 663.4, '200-1710500-0--004-372--00--2'], // 1801 N Dayton: set-in balconies at the left corner, plain modern brick
+  [530.8, -469.7, '5002-001030-0--102-0q0--00d-4', { sashes: '2 2 2 2' }], // 2317 N Geneva Terrace: wide band of black windows, small raised crest in the parapet
   [539.7, -478.4, '200-20015---0--104-0q0--00--4'], // 2321 N Geneva Terrace: loft-like front, black metal posts, frosted ground floor windows, stone bands
   [170.3, 714.1, '50a--5---00-05-00222x0--00---'], // 1727 N Halsted St: set far back behind a patio, black brick walls, ivy, iron gate
   [848.9, -44, '2043251101200--004-3e0--00--2'], // 2105 N Hudson: black cornice below a plain brick parapet

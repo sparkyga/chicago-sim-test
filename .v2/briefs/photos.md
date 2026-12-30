@@ -16,6 +16,7 @@ game-up; $PY .v2/photos/pairs.py $P N=24                                  # 5. p
 node tests/sim/run.mjs book near; node_modules/.bin/tsc --noEmit -p .
 ```
 
+- **Houses that are still left** after both rounds: `sheets.py PART REST=1` (other 360-degree pictures) and `strips.py PART` (ordinary ones, with the row of the survey under the photo), then `lines.py PART-rest --keep`. See `.v2/reports/finish-photo-rest.md`.
 - `sheets.py PART ONLY='Damen|Hoyne'` takes some streets only, `NAME=x` makes a set of its own, `HAND=1` takes houses with a page after a photo too (to check them), `AT=file` a list of `x,z`.
 - **Helpers: tool `Agent`, type `general-purpose`, model `opus`, effort `low`, up to six at once, all in one message.** They answer "done"; their lines stay in files, so nothing of it lands in your context. Do not look at the sheets yourself. What they get wrong you see in the pairs.
 - **Commit `.v2/photos/lines/$P.txt` too.** `book.py` keeps the helpers' lines there as text, so that it can run again for every part when the book learns a new word: `KEPT=1 $PY .v2/photos/book.py $P` needs no sheet and no picture.

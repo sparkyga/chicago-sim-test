@@ -226,7 +226,7 @@ export const seen = photos([
   [-820.8, -3039.5, '20035010530-180004-3dg-a00--4'], // 1216 W Addison: round clipped shrubs, iron fence
   [-833.3, -2986.3, '30d29010521-1224-4-3d0--60--4'], // 1221 W Addison: pointed stone gablet on the bay, balustrade over the porch
   [-840.3, -2986.1, '30d27010521-1824-4-3d0-f40--4'], // 1223 W Addison: half of twin house, stone balcony over porch
-  [-849.5, -2987, '30d3900006201824-4-3f0-d00--5', { sashes: 'B 1 1' }], // 1225 W Addison: black mansard floor with three pointed dormers, black balcony over door
+  [-849.5, -2987, '30d3900006201824-4-3f00d00--5', { sashes: 'B 1 1', high: 10.301 }], // 1225 W Addison: black mansard floor with three pointed dormers, black balcony over door
   [-858.6, -2986.9, '30d27000550-1220-4-3dg-e60--4'], // 1229 W Addison: half of twin house, pointed gable over bay, balustrade over porch
   [-867.7, -2986.7, '30d29010500--820-4-3dg-g00---'], // 1231 W Addison: stone porch with columns, broad stone stairs
   [-876.8, -2986.6, '30d27410521-1814-4-3d0-d20--4'], // 1235 W Addison: black gabled hood over the door

@@ -3,7 +3,6 @@
 -1117.2,-2014.9|2023-09|0.028|p|2|-|gable|boards lightgrey|white|-|-|-|-|wood|eave|home|front room with own low roof and wide window group, high hedge|-|-|-
 -1075.2,-2375|2023-09|0.027|y|2+a3+b|-|side|brick darkred|cream|none|R|recess|tall 5 black|stone|cornice cream|home|three round topped dormers, arched french windows below, stone base|black|-|1 1 1 1 1
 -928.1,-2254.9|2024-02|0.074|y|1|0|flat|brick darkred|=|none|-|-|-|-|plain|blank|garage, low band of pale stone, garage doors on the alley side|-|-|-
--921.8,-1971.5|2023-09|0.007|p|3|-|gable|brick red|white|-|-|-|-|-|eave|home|tall white framed window strip near the corner, small gable over side window|-|-|-
 -873.2,-1975.1|2023-09|0.004|p|2+b|-|gable|boards cream|white|none|R|hood|-|wood|eave|home|-|-|-|-
 -772.4,-2360.8|2019-12|0.040|p|3|-|flat|brick red|cream|none|-|-|triple 1 black|stone|stone|home|pale stone bands, roof terrace, set back top floor in grey shingles|-|-|3
 -771.2,-2345|2019-12|0.040|p|3|-|flat|brick yellow|=|-|-|-|tall 2 grey|stone|cornice brown|home|darker brick bands|-|-|-
@@ -26,5 +25,4 @@
 -185.3,-3086.9|2024-04|0.051|p|3+b|8|flat|stone greystone|=|-|R|porch|-|-|-|home|big arched window on the first floor, iron fence|-|-|-
 -144,-3661|2024-04|0.000|p|-|0|flat|brick darkred|cream|none|R|recess|-|-|-|home|pale stone door surround with curved top|black|-|-
 -79.6,-2907.8|2019-12|0.040|p|4|-|flat|brick rose|cream|-|-|-|triple 2 black|stone|-|home|tall stacked windows with dark frames|-|-|-
-12.4,-2184.6|2023-09|0.039|p|3|0|flat|brick darkgrey|black|none|C|recess|-|none|-|shop -|bare brick panels between toothed brick piers, large glass wall at right|glass|black/-|-
 237.7,-1775.8|2019-12|0.040|y|4|0|flat|brick grey|=|none|-|-|wide 2 black|none|plain|-|deep open balconies between brick piers, top floor set back in metal|-|-|-
