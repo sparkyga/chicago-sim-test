@@ -7,6 +7,7 @@ import { Laid, buildGround, type HeightGrid } from './ground';
 import { POLE, drawPole, dressBacks, hangWires, tall, type Poles } from './alleys';
 import { houseTrim } from './houseTrim';
 import type { Paths } from './leads';
+import { ARM } from './legs';
 import { Shape, type ShapeGeo } from './shape';
 import { THINGS, drawThing, type Worded } from './street';
 
@@ -202,6 +203,7 @@ function tracks(a: Pack['a'], size: number, S: Shape, H: HeightGrid) {
   const top = (i: number, l: number) => { const y = tz[i] * 0.01; return tf[i] & 1 || (i > t0[l] && tf[i - 1] & 1) ? y : Math.max(y, H.at(size / 2 + txy[i * 2] * 0.01, size / 2 + txy[i * 2 + 1] * 0.01) + CURB_H + 0.17); };
   S.at(size / 2, 0, size / 2);
   for (let i = 0; i < (a.pt?.length ?? 0); i++) if (a.pt[i] === P.COLUMN) legs.push((a.px[i] / 65535 - 0.5) * size, (a.py[i] / 65535 - 0.5) * size);
+  const near = new Map<number, number>(), own = (k: number) => { let d = near.get(k); if (d !== undefined) return d; d = 99; for (let l = 0; l + 1 < t0.length; l++) for (let i = t0[l]; i + 1 < t0[l + 1]; i++) if (tf[i] & 1) { const px = txy[i * 2] * 0.01, pz = txy[i * 2 + 1] * 0.01, ex = txy[i * 2 + 2] * 0.01 - px, ez = txy[i * 2 + 3] * 0.01 - pz, s = Math.max(0, Math.min(1, ((legs[k] - px) * ex + (legs[k + 1] - pz) * ez) / (ex * ex + ez * ez || 1))); d = Math.min(d, Math.hypot(legs[k] - px - ex * s, legs[k + 1] - pz - ez * s)); } near.set(k, d); return d; };
   // Walls of the banks beside the tracks, where the ties end: they would look through.
   const walls: number[][] = []; for (let i = 0; i < (a.dek?.length ?? 0); i++) if (a.dek[i] === 5) walls.push([0, 1, 2, 3].map((n) => (a.dex[i * 4 + n] / 65535 - 0.5) * size));
   const room = (x: number, z: number, nx: number, nz: number, W: number[][]) => { let d = 1.32; for (const [ax, az, bx, bz] of W) { const ex = bx - ax, ez = bz - az, q = nx * ez - nz * ex; if (Math.abs(q) < 1e-6) continue; const t = ((ax - x) * ez - (az - z) * ex) / q, s = ((ax - x) * nz - (az - z) * nx) / q; const e = 0.4 / Math.hypot(ex, ez); if (t > 0 && t < d + 0.3 && s >= -e && s <= 1 + e) d = t - 0.3; } return Math.max(0.8, d); }; // as far as the wall is thick, and not shorter than the rails need
@@ -248,13 +250,14 @@ function tracks(a: Pack['a'], size: number, S: Shape, H: HeightGrid) {
           S.quad(at(0, o - 0.17, y0), at(L, o - 0.17, y0), at(L, o + 0.17, y0), at(0, o + 0.17, y0), GIRDER);
         }
         // Cross-beams lie on the columns. Where there are none, over streets, one every 12 m.
-        const cross = (t: number) => {
+        const cross = (t: number, w = 0) => {
           const x = ax + ux * t, z = az + uz * t;
           if (laid.some((q, k) => k % 2 === 0 && Math.hypot(q - x, laid[k + 1] - z) < 1.5)) return;
           laid.push(x, z);
-          S.beam(at(t, -2.15, -1.35), at(t, 2.15, -1.35), 0.5, GIRDER);
+          S.beam(at(t, Math.min(-2.15, w - 0.25), -1.35), at(t, Math.max(2.15, w + 0.25), -1.35), 0.5, GIRDER);
         };
-        for (let k = 0; k < legs.length; k += 2) { const u = legs[k] - ax, v = legs[k + 1] - az, t = u * ux + v * uz; if (t > -0.3 && t < L + 0.3 && Math.abs(u * nx + v * nz) < 2.6) cross(t); }
+        // One that stands beside the lane of an alley (legs.ts) is met by a longer beam, that of the track next to it.
+        for (let k = 0; k < legs.length; k += 2) { const u = legs[k] - ax, v = legs[k + 1] - az, t = u * ux + v * uz, w = u * nx + v * nz, far = Math.abs(w); if (t < -0.3 || t > L + 0.3 || far > ARM + 0.1) continue; if (far < 2.6) cross(t); else if (own(k) > far - 0.05) cross(t, w); }
         for (; beam < L; beam += 12) { const x = ax + ux * beam, z = az + uz * beam; if (!legs.some((q, k) => k % 2 === 0 && Math.hypot(q - x, legs[k + 1] - z) < 7)) cross(beam); }
         beam -= L;
       }

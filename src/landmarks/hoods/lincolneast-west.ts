@@ -21,12 +21,11 @@ export function n1960(k: Kit) {
   q.win(1.35, 4.9, 1.6, 2.3, { ...o, cols: 1 }).win(4.6, 5.1, 2.9, 1.7, { ...o, cols: 3 }).win(3.6, 8.3, 1.3, 1.5, { ...o, head: 0.25 }).win(5.6, 8.3, 1.3, 1.5, { ...o, head: 0.25 }).win(1.35, 7.95, 2.0, 2.4, { rows: [], frame: 0x97543f, glass: 0x5b6a70, sill: false }); q.balcony(0.35, 2.35, 7.95, 0.12, 0x8a8a86, { h: 1.0 });
   shop(f, 0.2, L - 0.2, 4.4, { n: 3, doors: [2], frame: 0x24407a, board: 0x3a5fa8, sign: 0.9, in: 'cafe' }); says(q, L / 2, 3.95, 5.4, 0.55, 'CRAB & OYSTER', 0x3a5fa8, '#f0f0ea', 0.2); f.course(7.4, 7.6, 0.05, 0xb07a62); f.cornice(10.9, 0.5, 0.2, 0x7a4334); f.done();
 }
-/** 2030 and 2032: one long shop front of pale stone with black awnings, brown brick floors with a deep terrace over it. */
+/** 2030 and 2032: one long shop front of pale stone with black awnings; the floors set back behind the terrace are in south-mends.ts. */
 export function n2030(k: Kit) {
-  const st = 0xcfc3ad, br = 0x6f5448, f = front(k, [[107.33, 101.07], [107.06, 86.45]], 11.9, [[5.3, st, CUT], [11.9, br, B]]), q = f.panels[0], L = q.l, o: Win = { cols: 3, rows: [], frame: DARK, sill: false };
+  const st = 0xcfc3ad, f = front(k, [[107.33, 101.07], [107.06, 86.45]], 5.45, [[5.45, st, CUT]]), q = f.panels[0], L = q.l;
   for (const [u0, u1, kind] of [[0.5, 5.2, 'office'], [5.7, 9.1, 'salon'], [9.6, L - 0.5, 'clothes']] as const) { shop(f, u0, u1, 3.5, { n: 3, doors: [u0 > 5 && u0 < 9 ? 1 : 0], frame: DARK, sign: 0.3, in: kind }); awning(f, u0, u1, 3.35, 0x1e2022, { d: 0.9, h: 0.75 }); }
-  for (const u of [0.25, 5.45, 9.35, L - 0.25]) q.box(u, 0, 0.42, 4.4, 0.14, st); f.course(5.05, 5.4, 0.22, st); q.win(L / 2, 5.7, L - 3.4, 2.4, { ...o, cols: 7, on: false }); q.balcony(0.6, L - 0.6, 5.55, 0.16, st, { h: 0.95 });
-  q.wins(1.0, L - 1.0, 4, 9.0, 1.7, 1.6, { ...o, cols: 2 }); f.course(8.4, 8.65, 0.08, st); f.course(10.9, 11.1, 0.05, st); f.cornice(11.45, 0.45, 0.35, 0xe2dccd); f.done();
+  for (const u of [0.25, 5.45, 9.35, L - 0.25]) q.box(u, 0, 0.42, 4.4, 0.14, st); f.course(5.05, 5.4, 0.22, st); f.done();
 }
 /** 2132, 2021: brown brick with a stripe of pale stone at every sill and lintel, four windows side by side, a white wooden shop front. */
 export function n2132(k: Kit) {

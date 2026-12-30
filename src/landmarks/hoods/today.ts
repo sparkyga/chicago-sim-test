@@ -7,7 +7,6 @@ import { SANS, SERIF, box, group, write, type Draw, type Kit } from '../exterior
 type Row = [ax: number, az: number, bx: number, bz: number, y: number, name: string, out?: number, mid?: number, high?: number];
 const ROWS: Row[] = [
   [126.0, 704.9, 125.9, 698.4, 5.22, 'VINCI'], // 1732
-  [110.0, 77.9, 109.9, 71.1, 5.99, 'THE NOW MASSAGE'], // 2038
   [109.2, 41.6, 108.9, 32.8, 6.02, 'FOUND BY STEPH'], // 2050
   [-286.5, -963.8, -291.5, -968.5, 6.24, 'BEATNIK'], // 2576
   [998.2, 168.7, 1001.2, 168.5, 7.26, 'SAIMAI THAI'], // 338
@@ -1567,7 +1566,6 @@ const ROWS: Row[] = [
   [-2593.6, -2157.8, -2600.3, -2157.6, 5.09, 'HAIR PARTY'], // 2111 W BELMONT AVE
   [-2662.0, -2157.1, -2668.4, -2157.1, 4.95, 'ZEN SCALP & FOOT SPA'], // 2135 W BELMONT AVE
   [-3063.2, -2173.7, -3057.0, -2173.8, 4.58, 'CAPELI HAIR DESIGN'], // 2330 W BELMONT AVE
-  [-707.2, 1439.8, -714.7, 1440.0, 4.32, 'GOOSE ISLAND BEER COMPANY'], // 1221 W BLACKHAWK ST
   [-1600.1, 445.3, -1608.7, 445.4, 4.66, 'MY VET ANIMAL HOSPITAL'], // 1643 W CORTLAND ST
   [-1664.0, 425.3, -1656.8, 425.2, 4.62, 'FRINGE A HAIR SALON'], // 1656 W CORTLAND ST
   [-1671.1, 425.5, -1665.0, 425.4, 4.69, 'DYSFUNCTIONAL PUB'], // 1658 W CORTLAND ST

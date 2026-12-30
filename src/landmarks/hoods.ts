@@ -18,6 +18,7 @@ export const HOODS: Parts = {
   spires: part(() => import('./hoods/ukrainian-spires'), (m) => m.spires),
   ukrainian: part(() => import('./hoods/ukrainian'), (m) => m.ukrainian),
   westtown: part(() => import('./hoods/westtown'), (m) => m.westtown),
+  southmends: part(() => import('./hoods/south-mends'), (m) => m.southmends),
   gooseisland: part(() => import('./hoods/gooseisland'), (m) => m.gooseisland),
   depaul: part(() => import('./hoods/depaul'), (m) => m.depaul),
   depaulfronts: part(() => import('./hoods/depaul-fronts'), (m) => m.fronts),
