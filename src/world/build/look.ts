@@ -690,13 +690,16 @@ export function lookOf(a: Pack['a'], b: number): Look {
   return L;
 }
 
+/** How many storeys a block has that stands on another one, if a page has said how many the whole has: those up to its top less those under it. They are counted from the ground floor, over shops from the top of the shop. */
+export const storeysOver = (L: Look, lo: number, hi: number) => { const foot = L.open ? SHOP_H : L.b0, n = Math.round((lo - foot) / L.unit), under = !L.open ? n : lo - foot < L.unit * 0.6 + 0.2 ? 0 : Math.max(1, n); /* the same strip as in `floors` */ return Math.max(1, Math.round((hi - foot - 0.8) / L.unit) - under); };
+
 /** The floors as they are drawn: how many, how high each, and how many steps of 0.4 m of wall are left over them for the cornice. H goes from
  *  the ground to the top of the wall. The recorded number counts unless it makes floors implausibly tall or low. Walls, steps, porches and the
  *  shader all follow this, or a flight of stairs would lead to a window. */
 export function floors(L: Look, shop: boolean, rec: number, H: number, flat = true): { n: number; h: number; x: number } {
   const st = L.style, top = st === STYLE.FRAME ? 0.4 : 0.8, tall = st === STYLE.INDUSTRIAL || st === STYLE.CIVIC || st === STYLE.BIGBOX ? 5.4 : 4.3;
   if (st === STYLE.CHURCH) return { n: 1, h: Math.max(4, H - L.b0 - 1.4), x: 0 };
-  if (L.unit > 0) { const w = Math.max(2, shop ? H - SHOP_H - top : H - L.b0 - top), m = Math.min(60, Math.max(shop && w < 2.3 ? 0 : 1, Math.round(w / L.unit))); return { n: m + (shop ? 1 : 0), h: Math.max(2.2, w / Math.max(1, m)), x: 0 }; }
+  if (L.unit > 0) { const w = Math.max(2, shop ? H - SHOP_H - top : H - L.b0 - top), m = shop && H - SHOP_H - top < L.unit * 0.6 ? 0 : Math.min(60, Math.max(shop && w < 2.3 ? 0 : 1, Math.round(w / L.unit))); /* a strip of wall over the shops under a higher block has no windows */ return { n: m + (shop ? 1 : 0), h: Math.max(2.2, w / Math.max(1, m)), x: 0 }; }
   const h = shop ? H - SHOP_H - top : Math.max(2, H - L.b0 - top), n = Math.max(1, rec) - (shop ? 1 : 0);
   let u = h / Math.max(1, n) > tall ? Math.max(1, Math.round(h / (tall - 0.9))) : h / Math.max(1, n) < 2.45 ? Math.max(1, Math.floor(h / 2.7)) : Math.max(1, n);
   if (shop && h < 2.3) u = 0;
