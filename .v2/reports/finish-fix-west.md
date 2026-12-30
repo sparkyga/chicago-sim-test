@@ -11,8 +11,8 @@ Every line of `open.md` that names a place in the four parts and was not struck 
 | The upper half of a red house is blank | -2074,-2896 | was gone |
 | A house looks like a garage with a blank red panel | -2291,-3280 (the house is -2308,-3311) | mended: its own page. Photos show only trees before it, so the look is an ordinary one |
 | Invented shop names repeat | all | was gone (`names`) |
-| Less than a metre between trunk and wall | -3026,-2049; -2164,-2403; -1994,-3002; -1989,-2631 | @T |
-| Trees stand in the walk to a door | -546,-3329; 465,-2798 | was gone |
+| Less than a metre between trunk and wall | -3026,-2049; -2164,-2403; -1994,-3002; -1989,-2631 | three have room (0.6 m and more). -1989,-2631: a trunk stands in the factory at Roscoe; 13 such trunks on the whole map go when `trunks.json` is made again |
+| Trees stand in the walk to a door | -546,-3329; 465,-2798 | mended as a rule: trunks keep off the whole walk as it is laid, not only off its first 5.5 m (`before` in `trunks.ts`). Counted by `joints.mjs` on a sixth of the map: 18 before, 0 after; on the whole map 93 before, 0 after; trunks below a porch over the ground 32 before, 41 after |
 | Single tree faults | -2609,-1540 | mended: the tree in the broad walk of the Lathrop Homes is out |
 | Tree pits on the asphalt of alleys | -1165,-1891 | was gone |
 | Loose pieces near bridges | -1967,-2190 | left: only from above, on the bank |
@@ -30,12 +30,12 @@ Every line of `open.md` that names a place in the four parts and was not struck 
 | Two-floor fronts without a window upstairs | six places | was gone |
 | Same house four to six times | -3173,-2824; -3060,-2855; -1073,-2915; -860,-3397 | was gone |
 | Black canopy on two posts, piece of fire stair | -2986,-2507; -1362,-3602; -1038,-2898 | was gone; the fire stair at the first place hangs before windows |
-| A trunk on a narrow walk | six places | @N |
+| A trunk on a narrow walk | six places | was gone: all six stand on the strip at the curb with the walk free |
 | Fences through a hedge, on pavement, free end | five places | was gone: `fences.mjs` finds nothing at four of the five, at -2293,-2691 one rail of 0.6 m alone, left |
 | Torn edge, wedge of lawn, walk to a car park | -1160,-3431; -770,-3422 | was gone |
 | | -3139,-2960 | left: a small wedge of lawn in a parking lot, in the map itself |
 | Banks higher than the fence, long track walls | -1972,-2074 | left (1): a plain retaining wall along an alley |
-| Steps of a back porch end in the lane | -2609,-2505 | @J |
+| Steps of a back porch end in the lane | -2609,-2505 | was gone: `joints.mjs` finds no steps in a lane there, three on the whole map |
 | Odd fences | -1876.7,-3313.4; -1919,-2071.5; -2198,-1983.9; -2159,-3041; -2136,-1925; -2422,-3177 | was gone; the board fence at the last place closes a yard |
 | Paths end at a blank wall | -2254,-2605 | left: a gangway to a back yard, as there are thousands |
 | Lamps, signs at doors or steps | -2024,-1563 | mended: a stop sign stood before the steps. Of all lamps, signs, racks and hydrants 20 on the whole map stand within 0.6 m of a wall, nine of them stop signs in these streets, which have no strip to stand on |
