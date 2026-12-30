@@ -11,6 +11,7 @@ export const PARTS: Record<string, Part<Page[]>> = {
   wrigleyville: part(() => import('./wrigleyville'), (m) => m.wrigleyville),
   southport: part(() => import('./southport'), (m) => m.southport),
   southportflats: part(() => import('./southport-flats'), (m) => m.southportFlats),
+  northcenterphotos: part(() => import('./northcenter-photos'), (m) => m.northcenterPhotos),
   northcenter: part(() => import('./northcenter'), (m) => m.northcenter),
   bucktown: part(() => import('./bucktown'), (m) => m.bucktown),
   wickerpark: part(() => import('./wickerpark'), (m) => m.wickerpark),
