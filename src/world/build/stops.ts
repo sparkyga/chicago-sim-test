@@ -22,7 +22,7 @@ export class Stops {
       const q = Math.min(t, L), list = this.cells.get(Math.floor((A[1] + uz * q) / 4) * 4096 + Math.floor((A[0] + ux * q) / 4)); if (!list) continue;
       for (const s of list) {
         if (s.mark === me) continue; s.mark = me;
-        if (!s.rings) { const d = (s.x - A[0]) * ux + (s.z - A[1]) * uz, o = Math.abs((s.z - A[1]) * ux - (s.x - A[0]) * uz); if (o < s.r + half) { const r = s.r + half, h = Math.sqrt(r * r - o * o); cut.push([d - h, d + h]); } continue; }
+        if (!s.rings) { if (this.built) continue; const d = (s.x - A[0]) * ux + (s.z - A[1]) * uz, o = Math.abs((s.z - A[1]) * ux - (s.x - A[0]) * uz); if (o < s.r + half) { const r = s.r + half, h = Math.sqrt(r * r - o * o); cut.push([d - h, d + h]); } continue; }
         X.length = 0;
         for (const r of s.rings) for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) { const p = (r[j + 1] - A[1]) * ux - (r[j] - A[0]) * uz, q = (r[i + 1] - A[1]) * ux - (r[i] - A[0]) * uz; if (p > 0 === q > 0) continue; const f = p / (p - q); X.push((r[j] + (r[i] - r[j]) * f - A[0]) * ux + (r[j + 1] + (r[i + 1] - r[j + 1]) * f - A[1]) * uz); }
         X.sort((a, b) => a - b); for (let i = 0; i + 1 < X.length; i += 2) if (X[i + 1] - X[i] > 0.02) cut.push([X[i] - s.off, X[i + 1] + s.off]);
@@ -32,6 +32,9 @@ export class Stops {
     const out: P2[] = []; let from = 0; for (const [a, b] of cut) { if (a > from && from < L) out.push([from, Math.min(a, L)]); from = Math.max(from, b); } if (from < L) out.push([from, L]);
     return out;
   }
+  /** Is there a wall, steps or a porch within r metres? Trunks and poles hold no fence. */
+  held(x: number, z: number, r: number) { for (let q = 0; q < 8; q++) { const X = x + r * Math.cos(q * 0.7854), Z = z + r * Math.sin(q * 0.7854); this.built = true; const f = this.free([x, z], [X, Z]); this.built = false; if (f.length !== 1 || f[0][0] > 0 || f[0][1] < r - 1e-6) return true; } return false; }
+  private built = false;
   clear(A: P2, B: P2) { const f = this.free(A, B); return f.length === 1 && f[0][0] === 0 && f[0][1] > Math.hypot(B[0] - A[0], B[1] - A[1]) - 1e-6; }
   /** The free stretch along (ux, uz) around a point, at most `max` to either side: how far to the left and to the right, or null if the point itself is taken. */
   around(M: P2, ux: number, uz: number, max: number): P2 | null { for (const [a, b] of this.free([M[0] - ux * max, M[1] - uz * max], [M[0] + ux * max, M[1] + uz * max])) if (a <= max && b >= max) return [max - a, b - max]; return null; }
