@@ -1,6 +1,6 @@
 import { M } from '../../game/art';
 import { cornice, shellTop, win } from '../exteriors/facade';
-import { blade, box, write, type Kit } from '../exteriors/kit';
+import { write, type Kit } from '../exteriors/kit';
 import { bar, flat, roofed, skirt, type XZ } from '../exteriors/roofs';
 import { mine } from '../exteriors/facade';
 import { walk } from '../exteriors/houses';
@@ -99,13 +99,7 @@ export function halsted(k: Kit) {
   // 2002: a cornice that is deeper than any other, with a small pediment.
   for (const [a, b] of [[[89.9, 192.8], [113.4, 192.3]], [[113.4, 192.3], [112.7, 177.4]]] as [XZ, XZ][]) { const p = k.wall(...a, ...b, 5.71); if (b[0] < 113.3) { cornice(p.draw, 0, 13.3, 0, long(a, b), 0.95, 1.15, 0xe0d8c2, { step: 0.75, ends: 0.8 }); } else cornice(p.draw, 0, 13.6, -9, 5.5, 0.7, 0.85, 0xe0d8c2, { step: 0.75 }); }
   pediment(k, [113.4, 192.3], [112.7, 177.4], 5.71 + 14.4, 7.4, 4.6, 1.15, 0xd6cdb6, 0xe6dfcb);
-  turret(k, 111.4, 152, 5.79, { r: 2.4, n: 8, y0: 4.7, y1: 15, sills: [5.4, 8.8, 12.2], h: 2, body: 0x67483b, trim: 0x7b594a, panel: 0x5c4034, frame: 0x332822, to: 0, span: 1.4, bowl: 0.6, roof: 0x4f382e });
-  bays(k, [111.8, 139.2], [111.6, 125.8], 5.89, { w: 3.1, y0: 4.7, y1: 11.3, sills: [5.4, 8.5], h: 2, body: 0xdfddd3, trim: 0xefede4, frame: 0xf0eee6, panel: 0xd2d0c6 }, [2.4, 11]);
-  // 2010: blue shutters.
-  const p = k.wall(112.2, 162.6, 112, 154.9, 5.82); for (const z of [2.4, 0, -2.4]) { win(p.draw, 0.05, 4.7, z, 1.15, 1.7, { cols: 2, rows: 2, frame: 0x5b7f9f, trim: 0xe6e3da }); for (const s of [1, -1]) p.draw.box(0.09, 5.55, z + s * 0.82, 0.07, 1.75, 0.45, 0x7fa0bf, M.LOUVER, 'k'); }
 }
-/** 2024 N Halsted: an upright red sign and a green one under it, both of glass tubes. */
-export function tapas(k: Kit) { const p = k.wall(111.4, 116.5, 111, 109.6, 6.06); blade(p, 'TAPAS', { z: 3, y: 6.6, h: 3.4, d: 0.85, body: 0x7c1d1a, css: '#8d1f1b', color: '#ff8a70', gap: 0.5, wide: 0.28 }); const D = p.draw; D.box(1, 5.95, 3, 1.35, 0.75, 0.28, 0x14351f); for (const s of [1, -1]) p.board(1.3, 0.7, (c, w, h) => { box(c, 0, 0, w, h, '#14351f'); write(c, 'BAR', w / 2, h / 2, w * 0.8, h * 0.66, '#5dff8a', { lit: true }); }, 1, 5.95, 3 + s * 0.17, { a: (-s * Math.PI) / 2, px: 64, key: 'bar' }); }
 export function dickens(k: Kit) {
   turret(k, 105.8, -11.2, 6.04, { r: 2.45, y0: 4.8, y1: 16.6, sills: [5.5, 9, 12.7], h: 2.1, body: 0x34363b, trim: 0x474a50, panel: 0x2d2f34, frame: 0x5c5f66, to: Q / 2, bowl: 0.6, roof: 0x2d2f33 });
 }

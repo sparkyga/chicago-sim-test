@@ -1,8 +1,12 @@
-import { SANS, SERIF, box, write, type Kit } from '../exteriors/kit';
+import type { Game } from '../../game/game';
+import { SANS, SERIF, box, clearWall, quarter, write, type Kit } from '../exteriors/kit';
 import type { XZ } from '../exteriors/roofs';
-import { front, mute, type Front, type Panel, type W as Win } from './goldcoast-kit';
-import { B, CUT, H, W, awning, shop } from './lincolneast-kit';
+import { bars, front, mute, type Front, type Panel, type W as Win } from './goldcoast-kit';
+import { B, CUT, G, H, W, awning, shop } from './lincolneast-kit';
 import type { Room } from './lincolneast-indoors';
+import { FRONTS as READ } from './depaul-fronts.data';
+import { MORE } from './depaul-fronts.more';
+import { mass } from './northcenter-parts';
 
 /** Fronts of the main streets as street photos show them, written down as facts: how many storeys, where the windows, bays and doors are, what is on the sign. One row is one house, the drawing is the same for all.
  *  Places along a front are shares of its length from the reader's left, heights are shares of the height of its wall, so a row can be read off a picture. */
@@ -20,6 +24,7 @@ export interface Row {
   /** What is over a window, and the colour of a cloth there. */ o?: 'stone' | 'arch' | 'round' | 'hood' | 'brick' | 'none' | 'awning'; oc?: number;
   /** Bays: left, right, foot, top, shape, colour, whether a cone sits on it. */ bay?: [number, number, number, number, 'slant' | 'square' | 'round', number, boolean?][];
   /** Balconies: left, right, floors, kind. */ bal?: [number, number, number[], 'iron' | 'glass' | 'recess'][];
+  /** Depth of the roof behind a gable; outline of a house the survey has too low, which is then drawn whole. */ back?: number; ring?: XZ[];
   belt?: number[]; /** Edge of the roof: kind, colour, height. */ top?: ['cornice' | 'brackets' | 'corbel' | 'coping' | 'pediment' | 'step' | 'battlement' | 'gable' | 'tile', number, number];
   shop?: Shop[]; /** A door of a home: middle, width in metres, threshold in metres, colour, what is over it. */ door?: [number, number, number, number, ('hood' | 'posts' | 'awning' | 'arch')?][];
   /** The ground floor of a home in another material: its top, colour, material. */ foot?: [number, number, Mat?];
@@ -43,11 +48,12 @@ function board(q: Panel, u: number, y: number, w: number, h: number, t: string, 
 
 export const draw = (r: Row) => (k: Kit) => {
   const Y = r.y, wall = CODE[r.m ?? 'brick'], solid: [number, number, number][] = r.foot ? [[r.foot[0] * Y, r.foot[1], CODE[r.foot[2] ?? 'stone']]] : [], one = r.shop?.length === 1 && r.shop[0].u[1] - r.shop[0].u[0] > 0.85 ? r.shop[0] : null;
+  if (r.ring) mass(k, r.ring, k.ground(r.p[0][0], r.p[0][1]), Y, mute(0x9a8468), () => {}, { low: 0.4 });
   if (one) solid.push([one.t * Y, one.c, CODE[one.m ?? 'plain']]);
   const f = front(k, r.p, Y, [...solid, [Y, r.w, wall]]), L = f.panels.reduce((s, q) => s + q.l, 0), single = f.panels.length === 1, frame = r.f ?? DARK, h0 = r.o ?? 'stone';
   const top: Win = { frame, trim: r.s, sill: r.m !== 'boards', ...(h0 === 'stone' ? { head: 0.24 } : h0 === 'arch' ? { arch: 'seg', ring: 0.13 } : h0 === 'round' ? { arch: 'round', ring: 0.15 } : h0 === 'hood' ? { head: 0.2, hood: true } : h0 === 'brick' ? { arch: 'seg' } : {}), ...(r.m === 'boards' ? { ring: 0.11, head: undefined } : {}) };
   // Windows of the flat wall. Where a bay or a recess is, there are none.
-  const taken = (u: number, y: number) => (r.bay ?? []).some((b) => single && u > b[0] - 0.01 && u < b[1] + 0.01 && y > b[2] - 0.05 && y < b[3]);
+  const taken = (u: number, y: number) => (r.bay ?? []).some((b) => single && u > b[0] - 0.01 && u < b[1] + 0.01 && y > b[2] - 0.05 && y < b[3]) || (r.bal ?? []).some((b) => b[3] === 'recess' && u > b[0] && u < b[1] && b[2].some((v) => y > v - 0.03 && y < v + 0.14));
   for (const [j, [a, b]] of r.n.entries()) for (const [i, [u, w, n = 1]] of r.v.entries()) if (!taken(u, a)) {
     const [q, s] = spot(f, u), l = Math.min(w * L, Math.max(0.5, Math.min(s, q.l - s) * 2 - 0.12)); if (l < 0.45) continue; const wide = l / n > 1.5;
     q.win(s, a * Y, l, (b - a) * Y, { ...top, cols: wide ? Math.max(2, Math.round(l / 1.1)) : n, rows: wide ? [] : [0.52], on: (i * 5 + j * 3 + r.v.length + Math.round(Y * 7)) % 6 === 1 });
@@ -73,7 +79,9 @@ export const draw = (r: Row) => (k: Kit) => {
     q.oriel(a * L, b * L, g ? 0.02 : y0 * Y, y1 * Y, d, c, c === r.w ? wall : 0, (p, i) => { for (const [j, [e, t]] of r.n.entries()) if (e > y0 - 0.02 && t < y1 + 0.04 && p.l > 0.5) { const n = p.l > 2.3 ? 3 : p.l > 1.5 ? 2 : 1; p.win(p.l / 2, e * Y, p.l * (p.l > 1.2 ? 0.8 : 0.66), (t - e) * Y, { frame, trim: r.s, cols: n, sill: c === r.w, head: c === r.w && h0 === 'stone' ? 0.2 : undefined, on: (i + j * 2) % 5 === 1 }); if (c !== r.w && p.l > 1) p.box(p.l / 2, e * Y - 0.62, p.l * 0.8, 0.4, 0.04, c, 0); } }, { round: shape === 'round', foot: g ? 0 : 0.55, capColor: c, slant: shape === 'square' ? 0.02 : undefined, cone: cone ? 1.8 : 0 });
   }
   for (const [a, b, ys, kind] of r.bal ?? []) for (const y of ys) {
-    const [q, m] = spot(f, (a + b) / 2), w = Math.min((b - a) * L, q.l - 0.1), u0 = m - w / 2, u1 = m + w / 2; if (kind === 'recess') { q.win(m, y * Y, w, Math.min(2.7, Y * 0.2), { cols: Math.max(2, Math.round(w / 1.2)), rows: [], frame, sill: false, glass: 0x1d242a }); q.balcony(u0, u1, y * Y, 0.2, r.s, { h: 1 }); } else q.balcony(u0, u1, y * Y, kind === 'glass' ? 1.2 : 1.1, kind === 'glass' ? 0xc9ccca : 0x34373a, { h: 1, iron: kind === 'glass' ? 0x9aa3a6 : undefined });
+    const [q, m] = spot(f, (a + b) / 2), w = Math.min((b - a) * L, q.l - 0.1), h = kind === 'glass' ? 0.95 : 0.9, c = kind === 'glass' ? 0x9fb4b8 : 0x26292b, rail = (S: ReturnType<Panel['go']>, x: number, v: number) => { if (kind === 'glass') { S.quad([x, v + 0.05, w / 2], [x, v + 0.05, -w / 2], [x, v + h, -w / 2], [x, v + h, w / 2], 0x8fb0b4, G, true); S.box(x, v + h, 0, 0.05, 0.05, w, c); } else bars(S, x, w / 2, -w / 2, v, h, c); };
+    if (kind === 'recess') { const t = r.n.find((e) => e[1] > y + 0.08 && e[0] < y + 0.16)?.[1] ?? y + 0.2; q.win(m, y * Y, w, Math.max(1.9, (t - y) * Y), { rows: [], frame: 0x1b1e20, sill: false, glass: 0x14171a, arch: h0 === 'arch' ? 'seg' : undefined }); rail(q.go(m), 0.03, y * Y); f.p.frame(); continue; }
+    const S = q.go(m), d = w > 3.2 ? 1.3 : w > 2 ? 0.9 : 0.4; S.box(d / 2, y * Y - 0.06, 0, d, 0.12, w, d < 0.5 ? c : 0x4a4d4f, CUT); rail(S, d - 0.04, y * Y); for (const e of [1, -1]) if (d > 0.5) { S.beam([0, y * Y + h, (e * w) / 2], [d, y * Y + h, (e * w) / 2], 0.045, c); S.quad([0, y * Y, (e * w) / 2], [d, y * Y, (e * w) / 2], [d, y * Y + 0.06, (e * w) / 2], [0, y * Y + 0.06, (e * w) / 2], c, 0, true); S.beam([0, y * Y + h / 2, (e * w) / 2], [d, y * Y + h / 2, (e * w) / 2], 0.03, c); } f.p.frame();
   }
   for (const y of r.belt ?? []) f.course(y * Y, y * Y + 0.16, 0.06, r.s);
   if (r.top) {
@@ -82,7 +90,7 @@ export const draw = (r: Row) => (k: Kit) => {
     else if (kind === 'pediment') { f.cornice(Y - e * 0.7, e * 0.7, 0.45, c, 0.55); if (single) { const S = f.panels[0].go(), a = Math.min(1.6, L * 0.2); S.tri([0.42, Y, a], [0.42, Y, -a], [0.42, Y + a * 0.5, 0], mute(c), CUT); S.quad([0.45, Y, a], [0.45, Y + a * 0.5, 0], [-0.3, Y + a * 0.5, 0], [-0.3, Y, a], mute(c), CUT, true); S.quad([0.45, Y + a * 0.5, 0], [0.45, Y, -a], [-0.3, Y, -a], [-0.3, Y + a * 0.5, 0], mute(c), CUT, true); f.p.frame(); } }
     else if (kind === 'step' && single) { const q = f.panels[0]; q.box(L / 2, Y, L * 0.44, 0.7, 0.3, r.w, wall, -0.3); q.box(L / 2, Y + 0.7, L * 0.46, 0.12, 0.4, c, CUT, -0.34); f.course(Y - 0.12, Y, 0.06, c); }
     else if (kind === 'battlement' && single) { const n = Math.max(3, Math.round(L / 1.6)), q = f.panels[0]; for (let i = 0; i < n; i++) if (i % 2 === 0 || n < 4) { q.box((L * (i + 0.5)) / n, Y, L / n, 0.45, 0.3, r.w, wall, -0.3); q.box((L * (i + 0.5)) / n, Y + 0.45, L / n + 0.08, 0.1, 0.36, c, CUT, -0.33); } f.course(Y - 0.12, Y, 0.06, c); }
-    else if (kind === 'gable' && single) f.panels[0].gable(0, L, Y, Y + Math.max(1.4, e), r.w, wall, { trim: c, roof: 0x4a4d50, back: 9, over: 0.35 }); else f.course(Y - 0.2, Y, 0.07, c);
+    else if (kind === 'gable' && single) f.panels[0].gable(0, L, Y, Y + Math.max(1.4, e), r.w, wall, { trim: c, roof: 0x4a4d50, back: r.back ?? 9, over: 0.35 }); else f.course(Y - 0.2, Y, 0.07, c);
   }
   f.done();
   for (const [u, y0, y1, t, c, ink] of r.hang ?? []) {
@@ -91,3 +99,12 @@ export const draw = (r: Row) => (k: Kit) => {
     for (const e of [1, -1]) f.p.board(w - 0.06, h - 0.06, paint, 0.35 + w / 2, a + h / 2, e * 0.09, { on: true, a: (-e * Math.PI) / 2, px: 60, key: `fb:${t}:${h.toFixed(1)}:${hex}` }); f.p.frame();
   }
 };
+
+const FRONTS = [...READ, ...MORE];
+/** All of them. Neighbours share a group, and what stands within some 130 m of each other shares its signs. */
+export function fronts(g: Game) {
+  const quarters = new Map<string, Map<string, typeof FRONTS>>();
+  for (const f of FRONTS) { const [x, z, r] = f, a = r.p[0], b = r.p[r.p.length - 1], q = `${Math.floor(x / 140)}.${Math.floor(z / 140)}`, c = `${Math.floor(x / 60)}.${Math.floor(z / 36)}`; if (r.ring) g.world.cut(x, z); clearWall(g, ...a, ...b, r.door?.some((d) => d[2] > 0.3) ? 3 : 1.8, { trees: false }); const Q = quarters.get(q) ?? quarters.set(q, new Map()).get(q)!, l = Q.get(c); if (l) l.push(f); else Q.set(c, [f]); }
+  const mid = (l: typeof FRONTS, i: 0 | 1) => l.reduce((s, f) => s + f[i], 0) / l.length;
+  for (const [q, cells] of quarters) { const all = [...cells.values()]; quarter(g, `df-${q}-`, mid(all.flat(), 0), mid(all.flat(), 1), all.map((l) => [`df-${Math.round(l[0][0])}.${Math.round(l[0][1])}`, mid(l, 0), mid(l, 1), 220, ...l.map((f) => draw(f[2]))])); }
+}
