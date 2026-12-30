@@ -35,7 +35,7 @@ m = mended, g = was gone or never a fault, l = left.
 | Steps stand on the public walk | -715,-1518; -801,-1403; -1309,-1493 | g |
 | Porch roofs cover windows | -567,-2604; -596,-2705 | g |
 | Narrow sidewalks in Old Town and the Gold Coast | 341.6,-1540 m; 749,846 m (two trees); 1693,1349; 1133,645; 957,652; 1830,2063 g | counted in all eight parts, a point every two metres: 75 places under 1.05 m in the line of the map, two of them without a way round. The one on Clark is mended, 86,-882 keeps its 0.9 m beside a lamp |
-| Courts of apartment houses without a walk | 1000,-479 m; 1113,-371 m, with a portal; 815,-416 g | the ones without a coordinate in the list were not looked for |
+| Courts of apartment houses without a walk | 1000,-479 m; 1113,-371 m, with a portal; 815,-416 g | the others: see below, walks across the edge of a map block |
 | Artificial turf turns green when one comes near | | g, by `green` |
 | 26 things stand in park paths | the script names them, all 26 looked at | never a fault: 24 lamps and two racks on the paved strip at the curb, which the map calls a path |
 | Trunks stand in a fence | -319,-926; -952,-1806; -941,-2423; 823,-310; -1108,-1037; -1409,-1072; -1606,-921; -1112,-1206; 1536,1256 | g |
@@ -57,12 +57,14 @@ m = mended, g = was gone or never a fault, l = left.
 
 A rule found on the way: **speed humps on streets that sag in the middle** lay half under the road, a brown hourglass (1138,652 on Willow Street). The hump now spans from curb to curb as the road does (`street.ts`). There are 89 on mapped streets and more in alleys; how many showed it was not counted.
 
+A second one: **front walks across the edge of a map block**. Where the sidewalk lies in the next block the rule laid nothing, and the steps ended in the lawn, seven in a row on Dayton (3,-46). `walks.mjs` finds 78 such doors on the whole map (one more, -4,-326, is in its list as "no walk"). `tests/tools/making/edgewalks.py` lays a walk to the nearest sidewalk for 33 of them (`edgewalks.data.ts`), 12 had one, 34 have no sidewalk within nine metres: coach houses and deep courts, left. The finder counts the walks of the rule only, so its number stays 78. Its other lines in my parts ("no walk" 16, "gap" 4, "over the sidewalk" 12, single things before doors) were looked at, 46 places: houses in back yards and inner courts, nothing one sees from a street.
+
 ## Made by hand
 
 | line | places | |
 |---|---|---|
 | 3252 N Kenmore lacks its corner towers | -475,-2394 | g, a tower with its spire stands there |
-| Hand-made gables break over a recess | -519,-915; 423,1827 g; 398,-2214 l | the last was not seen from the front |
+| Hand-made gables break over a recess | -519,-915; 423,1827; 398,-2214 | g |
 | Tunnels not looked at from inside, seven at night | all twelve | looked at by night from inside: nothing found |
 | A moved park lamp checked on the map only | 900,-3329 | g |
 | On Belden the stairs do not reach the sidewalk | fifteen gates from 92 to -77,-392 | m: a walk from every gate to its stairs, the rule's own walks beside them are gone, and with them the flowers there |
@@ -76,7 +78,9 @@ A rule found on the way: **speed humps on streets that sag in the middle** lay h
 |---|---|
 | The southeast was looked at in only every third view | 200 more seen, noon, dusk and snow, see above |
 | Long blocks that do not look like their photos | m, by `plain` at the same time and better than mine, so theirs stays: 2020 to 2068 and 2246 N Lincoln, 2145 and 2349 N Clark, 550 W Webster. 2247 N Halsted l: a photo of 2022 shows it in cream stone below and red brick above, as ours is |
-| 2030 to 2038 N Halsted, 2343 N Clark | m: 2030 and 2032 step back behind a terrace; a slope of shingles at 2343. 2034 to 2038 were not looked at |
+| 2030 to 2038 N Halsted, 2343 N Clark | m: 2030 and 2032 step back behind a terrace; a slope of shingles at 2343 |
+| 1030 W North, 610 W Surf, two green houses on Lill | m, after street photos: green awnings over a dark foot and one bay all of glass (2023); bays black, not blue (2024); 1249 blue-grey boards with a white gable, 1245 brick (2020, half behind a tree) |
+| 1845 N Clybourn, 1000 N Orleans, 2024 and 2028 N Halsted | g: they fit their photos |
 | At the gas station at 1234 N Halsted the store is missing | m: store and two counters in the wall beside the canopy; how it looks is a guess |
 | 360 W Wendell | m: red brick after a street photo of 2019 |
 | 3262 N Clark | l: the photo of 2022 shows the green bay, the house of 2025 rests on its permit |
@@ -84,9 +88,9 @@ A rule found on the way: **speed humps on streets that sag in the middle** lay h
 | 750 W North | l: an empty lot in 2023, the permit is newer |
 | 3245 N Halsted, 1712 N Mohawk, 1433 N Dayton | l: the pictures show a neighbor, trees, or the street from too far |
 | 343 W Schiller, 1561 N Fremont, 1570 N Kingsbury, 1535 N Dayton, 940 W Weed, 1160 N Halsted, 3223 N Kenmore | l: no street photo in any open source |
-| 170 large plain houses; two green houses on Lill; licensed shops without a building; 1845 N Clybourn, 1764 N Kingsbury; 610 W Surf, 1000 N Orleans, 1030 W North; the substation on Clybourn | l: not looked at |
+| 170 large plain houses; licensed shops without a building; 1764 N Kingsbury; the substation on Clybourn at Wrightwood; how old the shares of building types are, and other lines that name no place | l: not looked at |
 
 ## Files
 
-`src/landmarks/exteriors/mends.ts` (lists `AWAY`, `PAVE`, `RELAY`: most of the above is a line there), `src/landmarks/hoods/lincolneast-stores.ts` (new), `lincolneast-west.ts`, `depaul-lill.ts`, `nearnorth-works.ts`, pages in `lincolneast-plain.ts` and `nearnorth`, `street.ts`, `meadow.ts`. No tile and no `.bin` has to be made again for this. `near.json` as after every change of the program.
+`src/landmarks/exteriors/mends.ts` (lists `AWAY`, `PAVE`, `RELAY`: most of the above is a line there), `edgewalks.data.ts`, `src/landmarks/hoods/lincolneast-stores.ts` (new), `lincolneast-west.ts`, `depaul-lill.ts`, `nearnorth-works.ts`, pages in `lincolneast-plain.ts` and `nearnorth`, `street.ts`, `meadow.ts`. No tile and no `.bin` has to be made again for this. `near.json` as after every change of the program.
 

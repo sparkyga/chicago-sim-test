@@ -3,6 +3,7 @@ import type { Game } from '../../game/game';
 import { C } from '../../world/classes';
 import { repave } from '../ground';
 import { paving } from './crossings';
+import { EDGEWALKS } from './edgewalks.data';
 import { ironFence } from '../hoods/parts';
 import { portal } from '../hoods/parts/schools';
 import { group, type Kit } from './kit';
@@ -114,6 +115,7 @@ export function mends(g: Game) {
   group(g, 'mouthfence', 1492, -1391, 260, (k) => { for (const r of [[[1462, -1399.9], [1524.3, -1399.9]], [[1476.8, -1382.2], [1494.8, -1382.2]], [[1498.6, -1382.2], [1516.3, -1382.2]], [[1458.2, -1382.2], [1469.3, -1382.2]]] as XZ[][]) ironFence(k, r, { h: 1.15 }); }); // the railing at the mouth of Diversey Harbor goes on below the Drive
   group(g, 'clarkcourt', 1092, -372.4, 170, (k) => { const p = k.wall(1092.16, -369.63, 1092.05, -375.27); portal(p, { doors: 1, w: 1.5, h: 2.4, steps: 0.45, lamps: true, trim: 0xd8c9a4, door: 0x4a3020 }); });
   for (const [x, z, a, b, what] of AWAY) g.world.clearing([[x - a, z - b], [x + a, z - b], [x + a, z + b], [x - a, z + b]], { trees: false, furniture: false, cars: false, [what]: true });
+  for (const [a, b, c, d] of EDGEWALKS) { const l = Math.hypot(c - a, d - b), u = (0.62 * (b - d)) / l, v = (0.62 * (c - a)) / l; repave(g, [[a + u, b + v], [c + u, d + v], [c - u, d - v], [a - u, b - v]], { [C.LAWN]: C.SIDEWALK, [C.GRASS]: C.SIDEWALK, [C.FLOWERS]: C.SIDEWALK }); }
   for (const r of PAVE) repave(g, r, { [C.LAWN]: C.SIDEWALK, [C.GRASS]: C.SIDEWALK });
   for (const [a, b, n, w] of AROUND) repave(g, [a, b, [b[0] + n[0] * w, b[1] + n[1] * w], [a[0] + n[0] * w, a[1] + n[1] * w]], { [C.LAWN]: C.SIDEWALK, [C.GRASS]: C.SIDEWALK });
   const W = g.world;
