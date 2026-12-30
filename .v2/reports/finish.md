@@ -188,6 +188,7 @@ On 08c8c2cc, those of the version online (7a18865c) in brackets, the same tools 
 - Photo pages in the worker, a line a house, about 45 bytes; the main script has 2.83 MB packed (2.80).
 - The folder `dist`: 149.3 MB (163.0), of it 74.0 music.
 - To start, until nothing loads any more: phone 12.9 MB by day, 13.4 by night (18.5), computer 13.6 and 14.1 (19.3). Until the button about 9 on a phone and 10 on a computer (11 to 15). The 15.8 of the last round left out what is fetched after the button.
+- Routes: 612,648 squares one can stand on (612,637), 131,406 closed ways (133,384); `finder` 30/30, `route` 12/12.
 - Ten streets, mean: 1,307 k triangles (1,308 k) in 148 draw calls (144); phone 788 k (786 k) in 103 (98). The calls went up by 3.6 and 5.0 a view, most on Roscoe in Lakeview East and on Wells.
 
 ## For the end
