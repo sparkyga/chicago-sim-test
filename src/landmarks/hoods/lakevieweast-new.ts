@@ -76,10 +76,10 @@ export function clark2941(k: Kit) {
   });
   const l = 30.18, D = p.draw; const q = k.wall(214.2, -1788.34, 229.93, -1762.58, 7.1); for (let j = 0; j < 4; j++) { const z = l / 2 - (l * (j + 0.5)) / 4, a = l / 8 - 0.15, x0 = -2.6, x1 = -13, M2 = 0x5d6369; for (const [x, s] of [[x0, 1], [x1, -1]]) D.quad([x, 10.4, z + s * a], [x, 10.4, z - s * a], [x, s > 0 ? 13.1 : 15.4, z - s * a], [x, s > 0 ? 15.4 : 13.1, z + s * a], M2, M.CORRUGATED); D.quad([x0, 15.4, z + a], [x0, 13.1, z - a], [x1, 13.1, z - a], [x1, 15.4, z + a], 0x6a7075, M.CORRUGATED); D.quad([x1, 10.4, z + a], [x0, 10.4, z + a], [x0, 15.4, z + a], [x1, 15.4, z + a], M2, M.CORRUGATED); D.quad([x0, 10.4, z - a], [x1, 10.4, z - a], [x1, 13.1, z - a], [x0, 13.1, z - a], M2, M.CORRUGATED); win(D, x0 + 0.02, 10.6, z - 0.2, a * 2 - 1.2, 2.3, { cols: 3, rows: 1, frame: BLK, sill: false, lit: j % 2 > 0 }); q.block([[x1, z - a], [x0, z - a], [x0, z + a], [x1, z + a]], 10.4, 14.6); }
 }
-/** 1039 West Belmont, 2023: grey brick piers, balconies with glass rails across the whole house, an upright of warm wood in the middle that stands up over the roof. */
+/** 1039 West Belmont, 2023: grey brick piers, balconies with glass rails across the whole house, an upright of red panels in the middle that stands up over the roof (red on the street photo of 2023). */
 export const BELMONT1039: XZ[] = [[-483.08, -2199.18], [-482.49, -2166.74], [-466.57, -2166.98], [-467.13, -2199.51]];
 export function belmont1039(k: Kit) {
-  const W = 0x6a6769, WOOD = 0x9a6b42, ys = [4, 6.95, 9.9]; house(k, { ring: BELMONT1039, y: 7.05, h: 13.2, wall: W, side: 0x9a958c, to: NORTH, coping: 0x4a484a }, (S, l) => {
+  const W = 0x6a6769, WOOD = 0xa3352f, ys = [4, 6.95, 9.9]; house(k, { ring: BELMONT1039, y: 7.05, h: 13.2, wall: W, side: 0x9a958c, to: NORTH, coping: 0x4a484a }, (S, l) => {
     const w = 6.1, zs = [4.5, -4.5]; pierced(S, l, 3.6, 13.2, W, B, zs.flatMap((z) => dug(S, z, w, ys, 2.65, 1.7, WOOD, 5))); sheet(S, 0, -1, 3.6, -l / 2, l / 2, W, B); for (const z of zs) { for (const y of ys) rail(S, z, w, y, 0x9fb7bf); win(S, 0.02, 0.15, z, w - 0.4, 3, { cols: 4, rows: 1, frame: BLK, sill: false, lit: true }); S.box(0.1, 3.35, z, 0.22, 0.6, w, 0x7e2a2c, 0, 'k'); }
     S.box(0.12, 7.2, 0, 0.5, 14.6, 1.9, WOOD, M.BOARDS, 'b'); for (const y of [4.6, 7.5, 10.5]) sheet(S, 0.38, y, y + 0.5, -0.7, 0.7, 0x202224, G); win(S, 0.38, 0.05, 0, 1.1, 2.5, { cols: 1, rows: 1, frame: BLK, sill: false, lit: true });
   });

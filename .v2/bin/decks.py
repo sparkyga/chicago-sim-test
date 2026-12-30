@@ -14,7 +14,7 @@ A line:   x,z | roof | text | look | floors | columns | shops
              tall=1      two floors behind one tall opening with a deck between;  niche=1  a shallow recess with windows
              win=1.4,1.6,2     no balcony but windows: metres wide, high, panes across
              bay=1       a three sided bay with windows
-             up=.9 step=1      the parapet of this strip is .9 m higher, in steps;  board=0x…  closed parapets of this colour instead of rails;  color=0x…  another brick;  pier=.5  metres of brick between and beside the openings
+             up=.9 step=1      the parapet of this strip is .9 m higher, in steps;  gable=1.4  a small gable on it;  board=0x…  closed parapets of this colour instead of rails;  color=0x…  another brick;  pier=.5  metres of brick between and beside the openings
   shops    `;` between them: left end, right end as shares, then name=… cloth=0x… (awning) bg=#… (board).  A house without a shop: `win door=.8` (where its front door is, as a share of the front)."""
 import gzip, json, math, os, re, sys
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../..')); sys.path[:0] = ['pipeline', '.v2/bin']

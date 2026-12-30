@@ -4,7 +4,7 @@ import { vacate } from '../exteriors/house';
 import { group, type Kit } from '../exteriors/kit';
 import { each, mine, win } from '../exteriors/facade';
 import { bay, house, iron, pave, pierced, shop, stoop, type Hole } from '../exteriors/townhouses';
-import { flat, walls, type XZ } from '../exteriors/roofs';
+import { flat, pitched, walls, type XZ } from '../exteriors/roofs';
 import { ledge, lot, sheet } from './northcenter-parts';
 import { DECKS } from './lakevieweast-decks.data';
 
@@ -14,7 +14,7 @@ const B = M.BRICK, CUT = M.CONCRETE, BLACK = 0x24262a, LIME = 0xcfc5ae;
 /** A strip of a front from its foot to its parapet, `w` as a share of the whole width. */
 export interface Col { w: number; /** Open balconies side by side: how many, or how wide each is as a share. */ n?: number | number[]; /** Rise of the arch over the top one, or over all of them; `one` arch over the whole strip. */ arch?: number; all?: boolean; one?: true;
   /** The first floor with openings, 0 being the one over the shop, and how many floors have them; below and above is wall. */ from?: number; floors?: number; /** Two floors behind one tall opening, a deck between them. */ tall?: true; /** A shallow niche with windows in it in place of balconies. */ niche?: true;
-  /** Windows instead, or on the floors over the balconies: metres wide, metres high, panes. */ win?: [number, number, number]; /** A slanted bay with windows. */ bay?: true; /** Parapet of this strip: metres it is higher than the wall, straight or in steps. */ up?: number; step?: true; /** A closed parapet of this colour in place of the rail. */ board?: number; color?: number; pier?: number }
+  /** Windows instead, or on the floors over the balconies: metres wide, metres high, panes. */ win?: [number, number, number]; /** A slanted bay with windows. */ bay?: true; /** Parapet of this strip: metres it is higher than the wall, straight or in steps. */ up?: number; step?: true; /** A gable of this height on the parapet. */ gable?: number; /** A closed parapet of this colour in place of the rail. */ board?: number; color?: number; pier?: number }
 export interface Pane { /** From the left end, as shares of the front. */ a: number; b: number; name?: string; bg?: string; fg?: string; cloth?: number; door?: number }
 export interface Deck { id: string; ring: XZ[]; y: number; h: number; to: XZ[]; wall: number; side?: number; line?: number; /** The ground floor: its colour, whether it is stone. */ foot?: number; stone?: true; /** Floors over the shop, metres over the ground. */ ys: number[]; cols: Col[]; /** The front on the second street. */ round?: Col[]; panes?: Pane[]; /** A house without a shop: where its door is, a share of the front. */ door?: number; rail?: number; frame?: number; /** Small stones set into the piers. */ dots?: true; cope?: number; roof?: number; /** A last storey set back from the front: its outline and height. */ loft?: { ring: XZ[]; h: number } }
 
@@ -27,6 +27,7 @@ export function deck(k: Kit, o: Deck) {
     const cols = first ? o.cols : o.round ?? [{ w: 1, win: [1.5, 1.5, 2] as [number, number, number] }], sum = cols.reduce((s, c) => s + c.w, 0); let z = h;
     for (const c of cols) {
       const w = (l * c.w) / sum, z1 = z, z0 = z - w, m = (z0 + z1) / 2, fl = ys.slice(c.from ?? 0, (c.from ?? 0) + (c.floors ?? 9)); z = z0;
+      if (c.gable) after.push(() => pitched(S, [0.06, m], [-2.4, m], w / 2, o.h, o.h + c.gable!, 0x6d6862, M.SHINGLE, { wall: c.color ?? wall, wallCode: B, over: 0.12 }));
       if (c.up) { S.box(-0.14, o.h + c.up / 2, m, 0.3, c.up, c.step ? w * 0.92 : w, c.color ?? wall, B, 'b'); S.box(-0.14, o.h + c.up + 0.05, m, 0.42, 0.1, c.step ? w * 0.94 : w + 0.06, line, CUT); if (c.step) { S.box(-0.14, o.h + c.up + 0.4, m, 0.3, 0.8, w * 0.5, wall, B, 'b'); S.box(-0.14, o.h + c.up + 0.83, m, 0.42, 0.1, w * 0.53, line, CUT); } }
       if (c.color !== undefined) after.push(() => sheet(S, 0.012, F, o.h, z0, z1, c.color!, B));
       if (c.n) {
@@ -52,7 +53,7 @@ export function deck(k: Kit, o: Deck) {
     sheet(S, 0, -1, F, -h, h, foot, o.stone ? CUT : B); if (o.stone) for (let y = 0.55; y < F - 0.3; y += 0.6) sheet(S, 0.008, y, y + 0.035, -h, h, 0x8f8574); S.box(0.1, F - 0.05, 0, 0.2, 0.24, l, line, CUT, 'k');
     if (first && !o.panes?.length) {
       const z = h - (o.door ?? 0.85) * l, y = ys[0] < 2.3 ? ys[0] : 0.36; sheet(S, 0.02, y - 0.1, y + 2.75, z - 0.72, z + 0.72, line, CUT); win(S, 0.04, y, z, 1.05, 2.45, { cols: 1, rows: 2, frame: 0x3a2c24, sill: false, lit: true }); stoop(p, S, z, 1.5, y);
-      const m = Math.max(1, Math.round(l / 3.4)); if (F > 2.7) for (let j = 0; j < m; j++) { const e = h - (l * (j + 0.5)) / m; if (Math.abs(e - z) > 1.7) win(S, 0.01, 0.95, e, 1.6, F - 1.5, { cols: 2, rows: 2, frame, trim: line, head: 0.2, lit: lot(seed + j) < 0.4 }); }
+      const m = Math.max(1, Math.round(l / 3.4)); if (F > 2.7) for (let j = 0; j < m; j++) { const e = h - (l * (j + 0.5)) / m; if (Math.abs(e - z) > 1.7) win(S, 0.01, F > 3.8 ? 1.5 : 0.95, e, 1.6, Math.min(2, F - 1.5), { cols: 2, rows: 2, frame, trim: line, head: 0.2, lit: lot(seed + j) < 0.4 }); }
     } else if (first) for (const [j, q] of (o.panes ?? []).entries()) shop(p, S, { goods: true, z: [h - q.b * l, h - q.a * l], name: q.name, bg: q.bg, fg: q.fg, cloth: q.cloth, frame, top: Math.min(4, F - 0.3), seed: seed + j, door: q.door === undefined ? undefined : h - q.door * l });
     else { const m = Math.max(1, Math.round(l / 4.4)); for (let j = 0; j < m; j++) win(S, 0.01, 0.9, h - (l * (j + 0.5)) / m, 1.9, Math.max(1.2, F - 2), { cols: 2, rows: 1, frame, trim: line, lit: lot(seed + j) < 0.5 }); }
   });

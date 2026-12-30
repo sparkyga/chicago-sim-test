@@ -2238,11 +2238,12 @@
 "belt",
 "quoins"
 ],
-"bay":"square",
+"bay":"none",
 "type":"loggias",
 "door":0.53,
 "porch":"none",
 "shop":false,
+"made":true,
 "what":"2938 N Lincoln, 2007: same house as 43: mauve grey brick, two forward towers with window pairs on floors 2 to 4 and three small windows on floor 5, between them two columns of black railed balconies around a; street photo of 2024"
 }
 },
@@ -4405,8 +4406,6 @@
 "shop":true,
 "roof":12828856,
 "door":0.8,
-"made":true,
-"porch":"none",
 "what":"3116-3118 N Halsted, 2007: dark brown brick: three upper floors each with one wide balcony under a shallow curved arch, black rails bowing out; stepped parapet with stone coping and a date stone in the raised middle; street photo of 2024"
 }
 },
@@ -4922,8 +4921,6 @@
 "bay":"none",
 "shop":true,
 "roof":14473939,
-"made":true,
-"porch":"none",
 "what":"3342 N Halsted, 2006: brown brick: floors 2 and 3 each one wide recessed balcony under a flat arch with black rails; tall parapet above with a 2002 date stone and stepped stone coping; a street pylon with; street photo of 2024"
 }
 },
@@ -4974,8 +4971,6 @@
 "shop":true,
 "roof":10263189,
 "door":0.5,
-"made":true,
-"porch":"none",
 "what":"3344-3348 N Halsted, 2006: brown brick: ground shops; floors 2 and 3 deep balconies with black rails each side of a narrow middle shaft with small paired windows, the top balconies under round arches; stepped parapet; street photo of 2024"
 }
 },
@@ -8765,8 +8760,6 @@
 "door":0.5,
 "shop":true,
 "base":0.2,
-"made":true,
-"porch":"none",
 "what":"1039 - 1041 West Belmont Avenue: dark grey brick; a red panel strip up the middle with one small window a storey, rising above the roof between two thin posts; three storeys of deep open balconies with black rails each; street photo of 2023"
 }
 },
@@ -11747,7 +11740,6 @@
 "type":"loggias",
 "floors":4,
 "base":0.2,
-"made":true,
 "what":"1416 W Belmont: long red brown brick row seen at an angle: deep square open balconies in columns on the upper floors, piers rising over the parapet, pale stone band and base; street photo of 2023"
 }
 },
@@ -11800,7 +11792,6 @@
 "type":"loggias",
 "floors":4,
 "base":0.2,
-"made":true,
 "what":"1420 W Belmont: same row: cream stone shop floor, a brick storey with windows, above it rows of deep square dark balconies between brick piers; street photo of 2023"
 }
 },
@@ -19427,9 +19418,8 @@
 "edge":"none",
 "marks":[],
 "bay":"none",
-"porch":"none",
+"porch":"stack",
 "roof":14473939,
-"made":true,
 "what":"864 W Roscoe: read at the left of the photo: rose brown brick, left two thirds deep open balconies with brick parapets one over the other (ground to top, the top one under a stone beam), right third; street photo of 2022"
 }
 },
