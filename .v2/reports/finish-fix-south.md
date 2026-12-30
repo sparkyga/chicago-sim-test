@@ -4,8 +4,8 @@ Branch `claude/v2-finish-fix-south`. Picture: `finish-fix-south.jpg`, twelve pla
 
 ## To be made again by the conductor
 
-1. Tiles, in this order: the scripts as before, then `build_shards.py` (its list has seven new rows), then **`build_stripes.py`** (new, after `build_shards.py`; also changes `street.bin`). Both give the same when run twice. In my tiles: 21 tiles by the stripes, 3 by the banks. No tile is committed.
-2. `hung.ts` and `houses.bin`: new `made` pages at (-711,1455) and (91.3,74.8), other storeys at 2030, 2032 and 2038 N Halsted and 2075 N Leavitt.
+1. Tiles, in this order: the scripts as before, then `build_shards.py` (its list has nine new rows), then **`build_stripes.py`** (new, after `build_shards.py`; also changes `street.bin`). Both give the same when run twice. In my tiles: 20 tiles by the stripes, 3 by the banks. No tile is committed.
+2. `hung.ts` and `houses.bin`: new `made` pages at (-711,1455) and (91.3,74.8), things by hand on 1155 W Armitage, 1927 N Oakley and 1728 W Potomac, other storeys at 2030, 2032 and 2038 N Halsted and 2075 N Leavitt.
 3. `boards.ts` and `near.json` are made and committed.
 
 ## Rules mended
@@ -121,6 +121,6 @@ Numbers are those of `open.md` at 05:00.
 
 ## Checks
 
-On the merge with the common branch of 05:38: `tsc` clean, `fronts` 9/9, `book` 10/10, `papers` 33/33, `near` 8/8, `parts` 43/43, `free` 12/12. `fronts`, `book` and `papers` ran before the two fronts on Western and the wares behind `photo-kit` glass. `houses` did not finish within 15 minutes beside other work.
+On the merge with the common branch of 06:07: `tsc` clean, `fronts` 9/9, `book` 10/10, `near` 8/8; twelve of the changed places looked at again with both tile scripts run on its tiles. Before it, on the merge of 05:38: `papers` 33/33, `parts` 43/43, `free` 12/12. `houses` 3/4 (14 minutes alone, on the state of 06:00): `hung.ts` does not know 1155 W Armitage and 1927 N Oakley yet, and seventeen places of other parts; `HUNG=1` writes them. Steps and porches are clean.
 Cost on twelve views against the common branch: between 1 % less and 0.24 % more triangles.
 
