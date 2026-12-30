@@ -36,7 +36,7 @@ Numbers are those of `open.md` at 05:00.
 | 36 Triangles in banks | -3150,-994 | mended: one green slope |
 | | -1469,430 | left: seen from the roof of the bridge only |
 | 37 Short column under the station stair | -3115,388 | mended |
-| 42 Columns in the alley lane | both | no fault: the L stands over its alley, a lane is free between the rows |
+| 42 Columns in the alley lane | -227,323; -221,395 | not touched: fix-west mends it as a rule for the whole map. In my pictures the columns stand over the alley with a lane free between the rows |
 | 45 Balcony rails and distance | both | was gone at up to 40 m; not tried farther away |
 | 46 Fences across windows | three places | was gone |
 | 49 Gravel over ballast | -676,2218 | left: seen only from the track bed, where nobody gets |
