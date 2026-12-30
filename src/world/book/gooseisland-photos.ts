@@ -2,10 +2,10 @@ import { photos } from './photo';
 
 /** Fronts read off street photos, one line a house (see photo.ts). Written by .v2/photos/book.py: a house that needs more gets a page of its own in another file and leaves this one. */
 export const seen = photos([
-  [-981.8, -224.3, '30e-10---21-0--0-5-0q0-', { high: 7.4 }], // -: wide garage door, wooden pergola on the roof terrace
+  [-981.8, -224.3, '30e-10---21-0--0-5-0q0-', { kind: 'garage', high: 4.6, floors: 1, flat: true }], // -: wide garage door, wooden pergola on the roof terrace
   [-939.1, -206, '200380-00120050404-372-'], // -: recessed balconies on both sides of a central entrance, iron fence
   [-1284.3, -631.2, '201-30000---0--504-362-'], // -: pale stone bands between floors, iron rail at tall lower windows
-  [-1549.5, -416.6, '60r--5--500-0--0-2-360-'], // 2312 N Ashland: red slab tower through a low dark glass box
+  [-1549.5, -416.6, '60r--5--500-0--0-2-360-', { made: true, shop: false }], // 2312 N Ashland: red slab tower through a low dark glass box
   [-1486.2, -601.9, '30c--2-5521-08-1-2g360-'], // 2401-2411 N Ashland: pale stone shopfront under a band of red brick
   [-604.9, 338.9, '80j--405500-0--0-2-290-'], // 1935-1965 N Clybourn: long low white row with square dark openings
   [-696.3, 282.3, '506--105500-0--1022360-'], // 1983-1989 N Clybourn: low corner building with dark cornice band and red window lights

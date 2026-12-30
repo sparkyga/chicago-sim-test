@@ -12,15 +12,15 @@ export const seen = photos([
   [-118.1, 762.6, '201210000120020004-372-'], // 1722 N Bissell: row house, low iron fence
   [-95.7, 738.1, '20131005012028-804-37c-'], // 1723 N Bissell: pale stone bay with iron balcony, pale stone ground floor with garage
   [-121.7, 759.2, '2013100001200--004-372-'], // 1724 N Bissell: row house, pale top floor set back, low iron fence
-  [-99.4, 734.6, '200310055120220004-374-'], // 1725 N Bissell: pale stone bay over the garage, iron balcony rail
+  [-99.4, 734.6, '200310055120220004-374-', { made: true }], // 1725 N Bissell: pale stone bay over the garage, iron balcony rail
   [-125.2, 755.7, '201310000120020005-372-', { high: 9.8 }], // 1726 N Bissell: row house, pale top floor set back, red door, low iron fence
-  [-103.2, 731, '2003100551202--004-374-'], // 1727 N Bissell: pale stone bay over the garage, iron balcony rail
+  [-103.2, 731, '2003100551202--004-374-', { made: true }], // 1727 N Bissell: pale stone bay over the garage, iron balcony rail
   [-128.6, 752.5, '201310000120020004-372-'], // 1728 N Bissell: row house, pale top floor set back, spiral stair on the terrace
-  [-106.9, 727.2, '200310055---2--004-374-'], // 1729 N Bissell: pale stone bay over the garage, iron balcony rail
+  [-106.9, 727.2, '200310055---2--004-374-', { made: true }], // 1729 N Bissell: pale stone bay over the garage, iron balcony rail
   [-132.2, 749.1, '20032000021-020004-372-'], // 1730 N Bissell: pale top floor set back, white terrace rail, black spiral stair
-  [-110.3, 723.9, '200310055---2--004-374-'], // 1731 N Bissell: pale stone bay over the garage, iron balcony rail
+  [-110.3, 723.9, '200310055---2--004-374-', { made: true }], // 1731 N Bissell: pale stone bay over the garage, iron balcony rail
   [-135.9, 745.5, '201310000120080004-372-'], // 1732 N Bissell: row house, pale top floor set back, small pale squares under the cornice
-  [-113.7, 721.1, '200310055---220004-374-'], // 1733 N Bissell: pale stone bay over the garage, end of row
+  [-113.7, 721.1, '200310055---220004-374-', { made: true }], // 1733 N Bissell: pale stone bay over the garage, end of row
   [-139.8, 741.7, '200310000120080004-372-'], // 1734 N Bissell: row house, low iron fence, pale top floor set back
   [-146, 733, '20031050012008000c-372-'], // 1738 N Bissell: ivy up the front, green double doors
   [-152.6, 728.9, '204-6102521-280005-370-', { high: 12.1 }], // 1740 N Bissell: dark blue-grey wooden bay, plants on the roof terrace
@@ -49,7 +49,7 @@ export const seen = photos([
   [-244.7, 547.5, '201-20---00-080004-370-'], // 1845 N Sheffield: very dark, trees before the front
   [-292.5, 514.9, '20622411150-0--004-3701', { gable: [7, 9.1, 1] }], // 1852 N Sheffield: round window in the gable, white eaves, iron fence, stands at an alley
   [-288.2, 502.2, '209350025120080404-371-', { roof: 0xdcdad3 }], // 1856 N Sheffield: modern, pale stone frames round all windows
-  [-289.9, 495.9, '10j27405650-2804-4-3701', { roof: 0x9c9a95 }], // 1858 N Sheffield: modern farmhouse look, steep gable, large black windows
+  [-289.9, 495.9, '10j27405650-2804-4-3701', { roof: 0x9c9a95, flat: false, gable: [8.8, 13.6, 0] }], // 1858 N Sheffield: modern farmhouse look, steep gable, large black windows
   [-290.9, 480.4, '200350100---082504-372-'], // 1864 N Sheffield: white columned doorway, stone bands
   [-248.8, 479.5, '2002e010412002040c-372-'], // 1867 N Sheffield: long stairs to cream double doors, blue-grey cornice, full garden floor
   [-295.9, 465, '200330000---020105-372-', { high: 14.1 }], // 1868 N Sheffield: pale stone bands, low iron fence
