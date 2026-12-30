@@ -2,14 +2,15 @@
 """book: turns the lines of the helpers into pages, checked against the survey, src/world/book/PART-photos.ts. See .v2/briefs/photos.md.
 
   .venv/bin/python .v2/photos/book.py PART [SET …]     takes the lines of the sets PART and PART-… (or the named ones); a later set wins
+  KEPT=1 takes only the lines in .v2/photos/lines/PART.txt, where every run keeps them. That needs neither pictures nor $OUT.
   DRY=1 only says what it would do.   Writes $OUT/photos/PART/doubt.txt: houses it did not dare to change, with the reason.
 
 A page after a photo that somebody wrote by hand stays, a page guessed from records goes out of its file, and what it knew that a photo cannot show (a shop, the height of the walls, the roof from the air) goes along."""
 import sys
 if len(sys.argv) < 2: print(__doc__); sys.exit()
 from pick import *
-from lines import read
-part = sys.argv[1]; SETS = sys.argv[2:] or [os.path.basename(p) for p in sorted(glob.glob(f'{D}/{part}*'), key=os.path.getmtime) if re.fullmatch(part + r'(-.*)?', os.path.basename(p)) and os.path.exists(p + '/sheets.json') and '-proof' not in p]
+from lines import F, kept as kept_lines, read
+part = sys.argv[1]; SETS = [] if os.environ.get('KEPT') else sys.argv[2:] or [os.path.basename(p) for p in sorted(glob.glob(f'{D}/{part}*'), key=os.path.getmtime) if re.fullmatch(part + r'(-.*)?', os.path.basename(p)) and os.path.exists(p + '/sheets.json') and '-proof' not in p]
 src = lambda n: re.findall(r"'(\w+)'", n) if "'" in n else re.findall(r'(\w+):', n)
 IX = open('src/world/book/index.ts').read(); lst = lambda n: src(re.search(rf'export const {n} = ([\[{{].*?[\]}}]) as const', IX, re.S)[1])
 KIND, TRIM, FRAME, WIN, OVER, CREST, EDGE, METAL, BAY, ENTRY, TRADES = map(lst, 'KIND TRIM FRAME WINDOW OVER CREST EDGE METAL BAY ENTRY TRADES'.split())
@@ -26,7 +27,7 @@ def eave(b):
 def page(l, b, j, old):
     """One line as a page, or a reason why not."""
     if l['wall'] == '-' or l['floors'] == '-': return 'no wall or floors'
-    m, c = l['wall'].split(); n = int(l['floors'].split('+')[0]); year = j['year'] or 1905; note = l['note'].lower(); shop = l['ground'].startswith('shop') or l['ground'] == '-' and bool(b['shop']) or bool((old or {}).get('sells')) and not (l['see'] == 'y' and l['ground'] in ('home', 'garage')); p = {}; flat = l['roof'] in ('flat', 'mansard', '-'); sure = (j['shift'][2] if len(j['shift']) > 2 else 0)
+    m, c = l['wall'].split(); n = int(l['floors'].split('+')[0]); year = j['year'] or 1905; note = l['note'].lower(); shop = l['ground'].startswith('shop') or l['ground'] == '-' and bool(b['shop']) or bool((old or {}).get('sells')) and not (l['see'] == 'y' and l['ground'] in ('home', 'garage', 'blank')); p = {}; flat = l['roof'] in ('flat', 'mansard', '-'); sure = (j['shift'][2] if len(j['shift']) > 2 else 0)
     level = flat and (l['see'] == 'y' or not b['roof'] or b['roof']['top'] - b['gmed'] - eave(b) < 1.6); tops = [(sum(g.area for g in q[0]), q[2] - b['gmed']) for q in b['parts']]; H = max(v for a, v in tops if a > 0.35 * max(q[0] for q in tops)) if level and not b['roof'] else b['h'] if level else eave(b)  # what the survey says the front is high
     pitched = bool(b['roof']) and b['roof']['top'] - b['gmed'] - eave(b) > 1.6
     # Is it this house at all? The survey knows the height and the roof, the picture the floors.
@@ -79,7 +80,7 @@ def page(l, b, j, old):
     p['porch'] = {'flat': 'none', 'recess': 'none', 'hood': 'hood', 'porch': 'posts', 'piers': 'piers', 'full': 'wide', 'stack': 'stack', 'awning': 'awning'}.get(l['entry']) if not shop else None
     marks = 0 if not re.search(r'\bbands?\b|stripe|belt', note) else 1; marks |= 2 if re.search(r'quoin|corner ?stones|cut stone at the corners', note) else 0; marks |= 4 if '+b' in l['floors'] else 0; marks |= 8 if re.search(r'(stone|rubble|rough)[a-z ]* (base|foot|ground|basement|foundation)', note) else 0; p['marks'] = marks
     p['set'] = 1 if re.search('lozenge|diamond|shield', note) else 2 if 'sunk' in note else 0 if m == 'brick' else None
-    p['more'] = (1 if level and b['roof'] else 0) | (2 if shop else 4 if l['ground'] in ('home', 'garage') else 0) | (8 if d in ('LL', 'CC', 'RR') else 0)
+    p['more'] = (1 if level and b['roof'] else 0) | (2 if shop else 4 if l['ground'] in ('home', 'garage', 'blank') else 0) | (8 if d in ('LL', 'CC', 'RR') else 0)
     s = l['ground'].split()[1:] if shop else []; p['sells'] = next((TRADES.index(k) for k, v in SELL.items() if s and s[0].strip('.,').lower() in v.split() + [k]), 0) or None
     k, q = k, int(l['windows'].split()[1]) if re.match(r'\w+ \d', l['windows']) else 0; b0 = l['bay'].split()  # how the windows stand to the door
     if l['entry'] == 'full' and p['bay'] not in (None, 'none') and n > 1: b0 = b0[:2] + ['2']  # the porch goes across under the bay
@@ -143,13 +144,20 @@ def without(text, at):
     return None
 def main():
     osm, H, T = city(); by = {b['id']: b for b in H}; best = {}; stat = collections.Counter()
+    # The lines that are kept in the repository, then those of the sheets on this machine: they win.
+    for at, (month, sure, l) in kept_lines(part).items():
+        k = T.query(shapely.Point(at[0], -at[1]), predicate='within')
+        if not len(k): continue
+        b = H[int(k[0])]; h = front(b); r = record(b); st, n = streets(b); stat['kept lines'] += 1
+        if h: best[b['id']] = (l, dict(id=b['id'], at=list(at), ad=f'{n} {st}'.replace('North ', 'N ').replace('West ', 'W ').replace(' Avenue', '').replace(' Street', '').strip() or '-', date=month, shift=[0, 0, sure], w=round(h['u1'] - h['u0'], 1), **r))
+    new = set()
     for s in SETS:
         X = D + '/' + s; J = json.load(open(X + '/sheets.json')); L = read(X)
         for n, l in L.items():
             j = J.get(str(n)); stat['lines'] += 1
             if not j: continue
             if l['see'] in 'hw': stat['hidden' if l['see'] == 'h' else 'wrong']  += 1; continue
-            if j['id'] not in best or best[j['id']][0]['see'] == 'p' or l['see'] == 'y': best[j['id']] = (l, j)
+            if j['id'] not in new or best[j['id']][0]['see'] == 'p' or l['see'] == 'y': best[j['id']] = (l, j); new.add(j['id'])
     # What an earlier run has written stays, unless these lines know better: also what it took over from pages that are gone by now.
     f = f'src/world/book/{part}-photos.ts'; had = {}
     for q in (open(f).read().split('\n') if os.path.exists(f) else []):
@@ -159,6 +167,9 @@ def main():
         for k, v in re.findall(r"(\w+): ('[^']*'|\[[^\]]*\]|[^,]+)", (had.get(tuple(at)) or ('', '', ''))[1] or ''): out[k] = v[1:-1] if v[0] == "'" else json.loads(v) if v[0] == '[' else v == 'true' if v in ('true', 'false') else int(v, 16) if v.startswith('0x') else float(v)
         if 'high' in out and abs(out['high'] * 10 - round(out['high'] * 10)) > 1e-4: del out['high']
         return out
+    os.makedirs('.v2/photos/lines', exist_ok=True)
+    with open(f'.v2/photos/lines/{part}.txt', 'w') as o:  # so that this can run again on any machine when the book learns a new word
+        for l, j in sorted(best.values(), key=lambda a: a[1]['at']): o.write(f"{j['at'][0]:g},{j['at'][1]:g}|{j['date'][:7]}|{(j['shift'][2] if len(j['shift']) > 2 else 0):.3f}|" + '|'.join(str(l[k]) for k in F[1:]) + '\n')
     S = [by[i] for i in best]; K = known(S); rows, gone, doubt = [], [], []
     for b, (how, old) in zip(S, K):
         l, j = best[b['id']]
@@ -167,7 +178,7 @@ def main():
         if isinstance(p, str): stat['doubt'] += 1; doubt.append(f"{j['at'][0]},{j['at'][1]}  {j['ad']}  {p}  ({'|'.join(str(l[k]) for k in ('floors', 'roof', 'wall', 'note'))})"); continue
         more = {k: old[k] for k in ('high', 'roof', 'sells', 'is', 'round') if old and k in old}
         if old and old.get('kind') in ('industrial', 'courtyard', 'bigbox'): more['kind'] = old['kind']
-        if l['see'] == 'y' and l['ground'] in ('home', 'garage'): more.pop('sells', None)  # a licence can be for a flat upstairs
+        if l['see'] == 'y' and l['ground'] in ('home', 'garage', 'blank'): more.pop('sells', None)  # a licence can be for a flat upstairs
         if p['sells']: more.pop('sells', None)
         if more.get('sells'): p['more'] = p['more'] & ~4 | 2
         if old and 'at' in old: gone.append(old); stat['guess replaced'] += 1
@@ -183,7 +194,7 @@ def main():
     clean = lambda s: re.sub(r'\s+', ' ', re.sub(r'[^\x20-\x7e]', '', s)).strip(' -')
     text = {tuple(r[2]): f"  [{r[2][0]:g}, {r[2][1]:g}, '{r[3]}'{js(r[4])}], // {r[5]}{': ' + clean(r[6]) if clean(r[6]) else ''}" for r in rows}
     tried = {tuple(best[i][1]['at']) for i in best}; text |= {k: v[0] for k, v in had.items() if k not in text and k not in tried}
-    street = lambda q: (lambda a: (re.sub(r'^[\d-]+ ', '', a), int((re.match(r'\d+', a) or [0])[0])))(q.split('], // ')[1].split(':')[0]); body = ''.join(q + '\n' for q in sorted(text.values(), key=street))
+    street = lambda q: (lambda a: (re.sub(r'^[\d-]+ ', '', a), int((re.match(r'\d+', a) or [0])[0])))(q.split('], // ')[1].split(':')[0]); body = ''.join(q + '\n' for q in sorted(text.values(), key=lambda q: (street(q), q)))
     open(f, 'w').write(f"import {{ photos }} from './photo';\n\n/** Fronts read off street photos, one line a house (see photo.ts). Written by .v2/photos/book.py: a house that needs more gets a page of its own in another file and leaves this one. */\nexport const seen = photos([\n{body}]);\n")
     name = re.sub(r'\W', '', part) + 'Photos'; sh = open('src/world/book/shelf.ts').read()
     if f"'./{part}-photos'" not in sh: sh = sh.replace('Record<string, Part<Page[]>> = {\n', f"Record<string, Part<Page[]>> = {{\n  {name}: part(() => import('./{part}-photos'), (m) => m.seen),\n"); open('src/world/book/shelf.ts', 'w').write(sh)

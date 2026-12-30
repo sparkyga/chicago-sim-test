@@ -2,20 +2,20 @@ import { photos } from './photo';
 
 /** Fronts read off street photos, one line a house (see photo.ts). Written by .v2/photos/book.py: a house that needs more gets a page of its own in another file and leaves this one. */
 export const seen = photos([
-  [-2801, -3248.5, '201234--250-084004-3f00'], // -: small gable over the entry, white porch posts, large arched upper window
-  [-2788.2, -3023.8, '20111153021-0--004-3f0-'], // -: plain low brick box beside the alley, two tiny windows
-  [-2767.6, -3746.5, '20011040021-0--004-3f0-'], // -: long low building, wide cream garage door at right
-  [-2138.5, -2238, '60j-14--500-0--0-4-3g0-'], // -: long low white garage block
-  [-2165.4, -2134.1, '60j-13--500-0--0-4-3g0-'], // -: metal flower relief in a long panel above two garage doors
-  [-2140.1, -2335.8, '60k31453500-0--0-4-3g0-'], // -: yellow brick ground floor with glass blocks, scattered small windows above
-  [-2599.2, -3428.8, '204-2300350-0--004-3f0-'], // -: low cottage with bare vines on the wall, iron fence
-  [-3156.7, -3622.7, '5024-003021-05-802c1n8-'], // -: pale stone ground floor, black iron balconies, red brick balcony towers
-  [-3158.1, -3677.4, '5004-008021-05-802i1n8-'], // -: pale stone ground floor, stacked balconies between red brick piers
   [-2134, -3262.5, '5004-002062-05-002-3d0-', { sells: 'hair' }], // -: central brick stair tower, stacked balconies, two gabled dormers, blue awnings
+  [-2138.5, -2238, '60j-14--500-0--0-4-3g0-'], // -: long low white garage block
+  [-2140.1, -2335.8, '60k31453500-0--0-4-3g0-'], // -: yellow brick ground floor with glass blocks, scattered small windows above
+  [-2165.4, -2134.1, '60j-13--500-0--0-4-3g0-'], // -: metal flower relief in a long panel above two garage doors
   [-2290.3, -3565.6, '30c4-208500-0--0-2-3d0-', { sells: 'tailor' }], // -: narrow tall building, recessed balconies between stone piers, top floor set back
+  [-2599.2, -3428.8, '204-2300350-0--004-3f0-'], // -: low cottage with bare vines on the wall, iron fence
   [-2614.3, -3748, '20538012040-055404-3f0-'], // -: deep stacked balconies both sides, two curved parapets, narrow recessed centre
   [-2614.8, -3760.2, '20538012040-055404-3f0-'], // -: deep stacked balconies both sides, two curved parapets, narrow recessed centre
   [-2617.2, -3771.8, '5062-001521-08-00213f0-'], // -: cut corner, black painted ground floor
+  [-2767.6, -3746.5, '20011040021-0--004-3f0-'], // -: long low building, wide cream garage door at right
+  [-2788.2, -3023.8, '20111153021-0--004-3f0-'], // -: plain low brick box beside the alley, two tiny windows
+  [-2801, -3248.5, '201234--250-084004-3f00'], // -: small gable over the entry, white porch posts, large arched upper window
+  [-3156.7, -3622.7, '5024-003021-05-802c1n8-'], // -: pale stone ground floor, black iron balconies, red brick balcony towers
+  [-3158.1, -3677.4, '5004-008021-05-802i1n8-'], // -: pale stone ground floor, stacked balconies between red brick piers
   [-2641.7, -2955.7, '200370100---0--404-1n2-'], // 2121 Addison Unit 3: glass block basement windows, pale stone blocks at window corners
   [-2761.3, -1808.4, '20132001300-0--004-380-'], // 3014 Leavitt 1: roof garden, corner balconies at right, wooden fence
   [-2846.2, -2834.4, '20029002050-022404-3f12'], // 3517 N Bell: dark slate gables and dormer, pointed porch roof on pale columns

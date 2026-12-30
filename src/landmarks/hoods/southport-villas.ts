@@ -72,7 +72,10 @@ function brown(k: Kit) {
     win(D, 0.02, y + 0.02, c + 0.35, 1.1, 2.35, { cols: 1, rows: 1, frame: 0x3a2622, sill: false, lit: true, bar: 0.14 }); p.stairs(d + 1.5, down, c + 0.5, d, y, c + 0.5, 1.9, 0x6b423b, M.PLANKS); for (const v of [1.5, -0.5]) { D.beam([d + 1.45, down + 0.95, c + v], [d, y + 0.95, c + v], 0.07, W); D.box(d + 1.45, down + 0.5, c + v, 0.12, 1.1, 0.12, W); } p.rail(d - 0.1, y, c - 0.55, d - 0.1, y, c - 1.65, 0.95, W); }
 }
 
+/** 1450 W Addison: no house any more, a garden behind a wall of brown brick with stone on its pillars (street photo of 2024). */
+function garden(k: Kit) { const p = k.wall(-1336.2, -3020.4, -1328.8, -3020.4), l = 7.4, S = p.draw, c = 0x7d5244; for (const [a, b] of [[-l / 2, -0.75], [0.75, l / 2]]) { p.box(0, 0.85, (a + b) / 2, 0.3, 2.1, b - a, c, B); S.box(0, 1.95, (a + b) / 2, 0.42, 0.1, b - a, 0xbdb29b, M.CONCRETE); } for (const z of [-l / 2, -0.75, 0.75, l / 2]) { p.box(0, 0.95, z, 0.5, 2.5, 0.5, c, B); S.box(0, 2.25, z, 0.62, 0.14, 0.62, 0xbdb29b, M.CONCRETE); } p.box(0, 0.95, 0, 0.06, 1.9, 1.1, 0x3a2f28, M.PLANKS); }
 export function villas(g: Game) {
+  g.world.clearing(rectangle(-1336.6, -3042, -1328.4, -3019.6), { trees: false, cars: false, buildings: true, doors: true }); group(g, 'sp:1450addison', -1332.5, -3020.4, 160, garden);
   const clear = (x0: number, z0: number, x1: number, z1: number) => { g.world.clearing(rectangle(x0, z0, x1, z1), { cars: false, buildings: true, doors: true }); g.world.clearing(rectangle(x0, z1 - 0.5, x1, z1 + 4.2), { cars: false, furniture: false, bare: true, doors: true }); };
   clear(-1235, -3050, -1222.3, -3021.5); clear(-1284.7, -3045.2, -1276.4, -3020.6);
   group(g, 'sp:1418addison', -1228.6, -3032, 'chunk', mint); group(g, 'sp:1434addison', -1280.5, -3032, 'chunk', brown);

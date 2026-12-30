@@ -189,7 +189,7 @@ Out of the reports of the last round, read by five readers and a critic on Decem
 - (2) At The Home Depot only the entrance is made, the rest is plain. westtown: -697,941 [westtown]
 - (2) The tall bank hall on Milwaukee is bare over empty shop panels. westtown: -1384,1796 [westtown]
 - (2) The pub of the Salt Shed is a box without an opening. westtown: -711,1449 [westtown]
-- (2) The Montessori hall at the corner of Division is a large bare tan wall with a tiny sign; the one photo shows the Division side blank. westtown: -1233,1849 [westtown]
+- ~~(2) The Montessori hall at the corner of Division is a large bare tan wall with a tiny sign; the one photo shows the Division side blank. westtown: -1233,1849 [westtown]~~ mended after a street photo of 2016: brown brick, a pale roof over a strip of glass, three lower blocks [photo-wrigley]
 - (2) The Theatre School on Racine has scattered windows and blank panels. gooseisland: -692,-538 [westtown]
 - (1) Eight gables made by hand still break over a recess. broadway: 398,-2214 · depaul: -519,-915 · lincolnwest: 8,16 · nearnorth: 423,1827 · southport: -2949,-2582; -3005,-2585; -3032,-2584 · westtown: -1378,1184 [polish]
 - (1) Walkers' tunnels not looked at from inside: Clybourn's east tunnel by day, and seven of the twelve tunnels at night. [eyes-se]
@@ -225,7 +225,7 @@ Out of the reports of the last round, read by five readers and a critic on Decem
 - (3) A red barn at Addison has a lopsided roof and no door. northcenter: -2786,-2969 [northcenter]
 - (3) Yellow boxes stand without a door. northcenter: -2768,-2058; -2321,-1559 [northcenter]
 - (3) An unidentified narrow box with a garage door, about ten metres high, stands on the sidewalk at Clybourn Avenue. lincolnnorth: -2283,-1290 [lakeviewwest]
-- (3) The corners of Broadway with Aldine and Stratford are bare to the side street. wrigleyville: 441,-2425; 372,-2745 [southport]
+- (3) The corners of Broadway with Aldine and Stratford are bare to the side street. wrigleyville: 372,-2745 [southport] Aldine is mended (Nettelhorst, finish-southport).
 - (3) Boxes with hardly any opening: a dull red box on Haddon, a tan box on Bosworth, a white cube at 2111 N Clybourn, a long tan block on Webster (eye positions; some may be gone since the new pages). gooseisland: -916,65; -1109,-189 · westtown: -1408,1940; -1350,1831; -1351,1799 [westtown]
 - (3) Shops are empty: blank panels without names, first two points 1835 W Thomas. ukrainian: -1971,2054; -1945,2079; -1421,2262 · westtown: -1313,1883; -1295,1898; -1015,2139; -1174,2003; -1240,1830; -1236,1651; -1348,1232; -1073,1446; -1157,2035; -1422,2160 [westtown]
 - (2) New buildings of Bucktown, Wicker Park and West Town were not seen in all conditions (dusk, snow, summer), and West Town not from the sidewalk. [polish]
@@ -237,12 +237,12 @@ Out of the reports of the last round, read by five readers and a critic on Decem
 - (2) The long sides of Ashland Wellington Plaza and of Jewel-Osco are still plain, as are backs seen across parking lots. [lakeviewwest]
 - (2) Left undone: town houses at 2721 to 2733 N Bosworth, 3015 to 3031 and 2816 to 2824 N Greenview, single houses on Wolfram Street, and 1645 W Addison. [lakeviewwest]
 - (2) 2901 N Clybourn has a long wall on Hoyne Avenue with no door and very small windows. [lakeviewwest.md, polish-rest]
-- (2) Long walls to Cornelia are bare and must be looked at again after the rule for corner houses. southport: -1330,-2783; -1280,-2770 [southport]
+- ~~(2) Long walls to Cornelia are bare and must be looked at again after the rule for corner houses. southport: -1330,-2783; -1280,-2770 [southport]~~ (finish-southport)
 - (2) A long brown wall on Clark (offices of 1968) has only high slits. wrigleyville: -694,-3270 [southport]
-- (2) A small white tower stands on the roof of a three-flat on Cornelia. southport: -2872,-2760 [southport]
-- (2) A cream house on Kenmore has slabs and rods between its windows. wrigleyville: -455,-3275 [southport]
-- (2) The backs of Alta Vista Terrace on Seminary are one flat brown wall with garages against it. wrigleyville: -574,-3504 [southport]
-- (2) Arched blind windows stand at the sidewalk on Racine. wrigleyville: -774,-3344 [southport]
+- ~~(2) A small white tower stands on the roof of a three-flat on Cornelia. southport: -2872,-2760 [southport]~~ (finish-southport)
+- ~~(2) A cream house on Kenmore has slabs and rods between its windows. wrigleyville: -455,-3275 [southport]~~ (finish-southport)
+- ~~(2) The backs of Alta Vista Terrace on Seminary are one flat brown wall with garages against it. wrigleyville: -574,-3504 [southport]~~ (finish-southport)
+- ~~(2) Arched blind windows stand at the sidewalk on Racine. wrigleyville: -774,-3344 [southport]~~ (finish-southport)
 - (2) Walgreens and the stores at 1570 N Kingsbury have large bare walls beside their doors. [rest]
 - (2) At the gas station at 1234 N Halsted only the canopy stands; the store with its two kitchens is missing. [rest]
 - (2) 3225 N Southport shows a bare narrow end to the street. [lakevieweast]
@@ -332,7 +332,7 @@ Out of the reports of the last round, read by five readers and a critic on Decem
 - (2) The undersides of the viaducts and bridges are not drawn after photos. [polish]
 - (2) Three entrances were changed to free the sidewalk without looking at a photo: the clinic's glass box at 3245 N Halsted, the round glass corner at 2633 N Halsted, and the door of 610 W Surf without its steps and columns. [eyes-northeast]
 - (2) Door, clock and pattern of the Bell & Howell clock tower at 1801 W Larchmont are guessed. [northcenter]
-- (2) Two Gothic doorways of white stone stand on two plain flats on Roscoe; their source must be checked. wrigleyville: 512,-2570 [southport]
+- ~~(2) Two Gothic doorways of white stone stand on two plain flats on Roscoe; their source must be checked. wrigleyville: 512,-2570 [southport]~~ (finish-southport)
 - (2) 3200 N Clark at Belmont keeps a front drawn from its permit because the camera saw a building site. [lakevieweast]
 - (2) Guessed: all of the Belray Apartments (Racine and Belmont) but the arches, glazed brick and green roofs, the backs of the hand-drawn houses on Halsted and Broadway, and brick and windows of most large flats between Halsted and Pine Grove. [lakevieweast]
 - (2) Hawthorne school shows a wall of bricked up windows on Clifton that was not checked. [lakevieweast-3]
@@ -363,3 +363,11 @@ Out of the reports of the last round, read by five readers and a critic on Decem
 - (1) 1410 N Elk Grove and 1757 W Le Moyne are so new that their look is a guess. [wickerpark-2]
 - (1) 1000 N Orleans, 1570 N Kingsbury and 1433 N Dayton: nothing was found beyond outline and height, so they are left plain. [lincolneast]
 - (1) Five old works drawn by hand without a photo: 1030 W North, 1535 N Dayton, 940 W Weed, 1160 N Halsted, 360 W Wendell; the West Town report saw blank bays on 1160 N Halsted. [lincolneast.md, polish-westtown]
+
+## Found in this round
+
+- (2) The page of the house at -2697,22 leaves its upper floor blank. bucktown [fronts]
+- (2) A garage stands before a newer front: -2337,-2134. northcenter [fronts]
+- (2) The laundry at -3080,460 has shop fronts toward the gravel yard of Western station, behind the chain link. bucktown [green]
+- (2) Wide courts of flats have lawn and no walk: 1113,-371; 1000,-479. lincolneast [green]
+- (2) A subway portal (-207,684) and Halsted bridge (177,2025) are no fault; a pier of The 606 at Wood (-1889,642) leaves 0.9 m of the walk. wickerpark [walkfree]
