@@ -189,7 +189,7 @@ Out of the reports of the last round, read by five readers and a critic on Decem
 - (2) At The Home Depot only the entrance is made, the rest is plain. westtown: -697,941 [westtown]
 - (2) The tall bank hall on Milwaukee is bare over empty shop panels. westtown: -1384,1796 [westtown]
 - (2) The pub of the Salt Shed is a box without an opening. westtown: -711,1449 [westtown]
-- (2) The Montessori hall at the corner of Division is a large bare tan wall with a tiny sign; the one photo shows the Division side blank. westtown: -1233,1849 [westtown]
+- ~~(2) The Montessori hall at the corner of Division is a large bare tan wall with a tiny sign; the one photo shows the Division side blank. westtown: -1233,1849 [westtown]~~ mended after a street photo of 2016: brown brick, a pale roof over a strip of glass, three lower blocks [photo-wrigley]
 - (2) The Theatre School on Racine has scattered windows and blank panels. gooseisland: -692,-538 [westtown]
 - (1) Eight gables made by hand still break over a recess. broadway: 398,-2214 · depaul: -519,-915 · lincolnwest: 8,16 · nearnorth: 423,1827 · southport: -2949,-2582; -3005,-2585; -3032,-2584 · westtown: -1378,1184 [polish]
 - (1) Walkers' tunnels not looked at from inside: Clybourn's east tunnel by day, and seven of the twelve tunnels at night. [eyes-se]
@@ -363,3 +363,11 @@ Out of the reports of the last round, read by five readers and a critic on Decem
 - (1) 1410 N Elk Grove and 1757 W Le Moyne are so new that their look is a guess. [wickerpark-2]
 - (1) 1000 N Orleans, 1570 N Kingsbury and 1433 N Dayton: nothing was found beyond outline and height, so they are left plain. [lincolneast]
 - (1) Five old works drawn by hand without a photo: 1030 W North, 1535 N Dayton, 940 W Weed, 1160 N Halsted, 360 W Wendell; the West Town report saw blank bays on 1160 N Halsted. [lincolneast.md, polish-westtown]
+
+## Found in this round
+
+- (2) The page of the house at -2697,22 leaves its upper floor blank. bucktown [fronts]
+- (2) A garage stands before a newer front: -2337,-2134. northcenter [fronts]
+- (2) The laundry at -3080,460 has shop fronts toward the gravel yard of Western station, behind the chain link. bucktown [green]
+- (2) Wide courts of flats have lawn and no walk: 1113,-371; 1000,-479. lincolneast [green]
+- (2) A subway portal (-207,684) and Halsted bridge (177,2025) are no fault; a pier of The 606 at Wood (-1889,642) leaves 0.9 m of the walk. wickerpark [walkfree]

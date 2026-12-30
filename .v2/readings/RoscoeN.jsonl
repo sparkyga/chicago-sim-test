@@ -1,0 +1,128 @@
+{"at":"494.4,-2624.4","see":2,"fit":1,"kind":"brick","fl":4,"gable":false,"wall":"#b0835a","trim":"limestone","frame":"white","win":"triple","head":"stone","top":"gable","bay":"none","door":0.5,"note":"buff-orange brick with stone diamond panels; central raised bay ending in a small stone gable, lower battlemented parts beside it"}
+{"at":"480.9,-2621.7","see":2,"fit":1,"kind":"courtyard","fl":4,"gable":false,"wall":"#9c5640","trim":"limestone","frame":"white","win":"pair","head":"stone","top":"step","marks":["belt","quoins","garden"],"bay":"turret","side":"lr","door":0.5,"porch":"hood","note":"red brick with many thin stone stripes; two three-sided bays with battlemented tops either side of a centre entrance"}
+{"at":"465.6,-2620.9","see":2,"fit":2,"wall":"#84483a","win":"triple","top":"step","note":"battlemented parapet, raised at the ends and middle; wide groups of windows"}
+{"at":"452.5,-2620.6","see":2,"fit":2,"wall":"#7e4636","win":"triple","top":"step","note":"battlemented parapet"}
+{"at":"359.2,-2654.5","see":1,"fit":1,"kind":"brick","fl":3,"gable":false,"wall":"#6a3f35","trim":"limestone"}
+{"at":"345.5,-2653.8","see":1,"fit":2,"wall":"#a5825a"}
+{"at":"317.9,-2656.0","see":2,"fit":1,"kind":"brick","fl":3,"gable":false,"wall":"#6f4034","trim":"limestone","frame":"white","win":"pair","head":"stone","top":"step","marks":["garden"],"bay":"slant","side":"lr","door":0.5,"note":"dark red brick, two three-sided bays with battlemented tops"}
+{"at":"303.1,-2653.5","see":2,"fit":1,"kind":"brick","fl":4,"gable":true,"wall":"#5e3d33","trim":"dark","frame":"black","win":"triple","head":"wood","marks":["garden"],"bay":"none","door":1,"note":"steep front gable with black boards and white half-timbering with diamond lattice; wide window bands across each floor with arched brick panels under them"}
+{"at":"289.1,-2659.6","see":2,"fit":2,"wall":"#a8905f","frame":"black","top":"step","note":"buff brick; battlemented top, the three-sided bay on the right rises a little higher as a tower"}
+{"at":"278.2,-2655.0","see":2,"fit":1,"kind":"greystone","fl":3,"gable":false,"wall":"#b3ab9a","trim":"limestone","frame":"white","win":"pair","head":"stone","top":"stone","marks":["garden"],"bay":"slant","side":"lr","door":0.5,"porch":"none","steps":4,"note":"carved stone front with a tall arched entrance in the middle and columns above it"}
+{"at":"263.2,-2651.1","see":2,"fit":2,"wall":"#83573f","top":"stone","note":"brown brick with stone stripes; two round corner bays with dark domed cornice caps; small stone balcony over an arched wooden door"}
+{"at":"185.0,-2649.7","see":1,"fit":2,"note":"dark pointed gable top over the bay on the right"}
+{"at":"175.8,-2660.1","see":1,"fit":3}
+{"at":"161.9,-2651.5","see":2,"fit":2,"wall":"#a8a190","note":"ivy over the front; one round corner bay on the right, stone balustrade along the roof"}
+{"at":"145.1,-2652.2","see":2,"fit":2,"wall":"#aaa392","note":"round bay on the left, stone balustrade along the roof, small pedimented door"}
+{"at":"105.1,-2651.4","see":2,"fit":2,"wall":"#94704c","top":"step","note":"courtyard wings of tan-brown brick with small stepped gables on the parapet"}
+{"at":"-920.6,-2628.6","see":0}
+{"at":"-929.9,-2628.9","see":1,"fit":1,"kind":"brick","fl":2,"gable":false,"wall":"#6f3f35"}
+{"at":"-940.0,-2629.3","see":1,"fit":2,"note":"stepped parapet; open front porch"}
+{"at":"-967.5,-2628.7","see":1,"fit":2,"wall":"#6f3f36"}
+{"at":"-977.6,-2628.4","see":2,"fit":3}
+{"at":"-986.4,-2627.3","see":1,"fit":2,"wall":"#a5786a"}
+{"at":"-995.7,-2627.9","see":1,"fit":1,"kind":"modern","gable":false,"wall":"#d2d1cb","frame":"black"}
+{"at":"-1006.5,-2625.5","see":2,"fit":1,"kind":"brick","fl":1,"gable":true,"wall":"#a58c5e","trim":"dark","frame":"dark","bay":"none","note":"low buff brick cottage with a plain tan front gable, small paired windows in the gable and a dark roof band over the ground floor"}
+{"at":"-1013.9,-2627.3","see":2,"fit":2,"wall":"#959a8e","note":"porch with white balustrade balcony on the left half; bright red double doors"}
+{"at":"-1021.9,-2626.4","see":2,"fit":2,"wall":"#9c7558","top":"coping","edge":"corbel","porch":"stack","note":"broad two-level wooden porch in red-brown across the front; small brick arches under the parapet"}
+{"at":"-1031.3,-2630.8","see":0}
+{"at":"-1040.3,-2631.6","see":0}
+{"at":"-1049.4,-2632.2","see":1,"fit":3}
+{"at":"-1058.6,-2627.9","see":2,"fit":2,"porch":"posts","note":"flat porch roof on white posts"}
+{"at":"-1067.8,-2627.4","see":2,"fit":2,"wall":"#6e4440","note":"wide dark flat porch roof"}
+{"at":"-1077.6,-2627.3","see":2,"fit":2,"note":"white flat porch roof on columns"}
+{"at":"-1087.4,-2627.2","see":0}
+{"at":"-1098.3,-2630.6","see":0}
+{"at":"-1191.4,-2616.2","see":1,"fit":1,"kind":"brick","fl":3,"gable":false,"wall":"#bcad8c","note":"green awning at street level"}
+{"at":"-1935.8,-2606.1","see":2,"fit":0,"kind":"brick","fl":2,"gable":false,"wall":"#80534a","trim":"limestone","frame":"white","win":"pair","marks":["garden","rough"],"bay":"none","door":0.2,"porch":"none","steps":10,"note":"raised two-flat with grey stone lower storey and a high stone stair to a dark door at the left; no tall tower"}
+{"at":"-1943.2,-2609.9","see":1,"fit":2,"wall":"#a5533d","marks":["quoins","garden"],"door":0.8,"steps":12,"note":"high dark stair to a white door on the right; small round-headed window in the gable"}
+{"at":"-2062.4,-2612.4","see":1,"fit":2,"kind":"industrial","wall":"#8c4a3a","trim":"cream","frame":"green","win":"steel","note":"large green-framed steel windows between red brick bands and cream piers"}
+{"at":"-2173.4,-2606.5","see":0}
+{"at":"-2180.5,-2606.3","see":2,"fit":3}
+{"at":"-2188.4,-2604.2","see":2,"fit":2,"wall":"#c2beb0","porch":"hood","note":"reddish-brown shingles in the front gable; small wooden gable hood over the door"}
+{"at":"-2195.7,-2604.2","see":1,"fit":2,"wall":"#a87466","bay":"slant","side":"r","porch":"wide"}
+{"at":"-2203.8,-2608.9","see":0}
+{"at":"-2211.0,-2608.0","see":1,"fit":2,"wall":"#d6d6d0","porch":"posts","note":"grey metal porch roof"}
+{"at":"-2218.6,-2603.4","see":2,"fit":3}
+{"at":"-2225.5,-2600.8","see":2,"fit":2,"win":"triple","wall":"#a88c60"}
+{"at":"-2233.9,-2603.6","see":2,"fit":1,"kind":"frame","fl":2,"gable":true,"wall":"#474d58","trim":"white","frame":"white","win":"tall","head":"wood","bay":"slant","side":"r","door":0.25,"porch":"posts","steps":7,"note":"dark slate-blue siding with white trim"}
+{"at":"-2245.4,-2608.9","see":2,"fit":2,"wall":"#8a4536","note":"courtyard block of red brick with stacked black iron balconies on the court wings"}
+{"at":"-2263.4,-2602.3","see":0}
+{"at":"-2270.5,-2602.7","see":2,"fit":2,"wall":"#c3c4be","bay":"square","side":"r","door":0.2,"note":"round-headed window in the gable; red door at the left"}
+{"at":"-2278.0,-2604.6","see":2,"fit":1,"kind":"brick","fl":4,"gable":false,"wall":"#a8976f","trim":"limestone","frame":"black","win":"pair","head":"stone","top":"curve","bay":"none","door":0.85,"porch":"none","steps":0,"note":"narrow tall buff brick block with a round raised middle in the parapet"}
+{"at":"-2286.5,-2600.7","see":1,"fit":2,"wall":"#4d524c","porch":"wide","note":"ornate dark Victorian frame house with decorated front gable and columned porch"}
+{"at":"-2294.5,-2601.7","see":2,"fit":2,"wall":"#7c7866","note":"round-headed window in the gable; small dark gable hood over the door"}
+{"at":"-2302.1,-2605.5","see":2,"fit":3}
+{"at":"-2310.2,-2601.7","see":2,"fit":2,"wall":"#454c4f","note":"dark grey siding, white porch with its own small roof at the left"}
+{"at":"-2323.2,-2600.3","see":0}
+{"at":"-2331.5,-2599.9","see":0}
+{"at":"-2339.2,-2607.5","see":2,"fit":2,"wall":"#c6c1ac","note":"flat triple window, no box bay; dark restaurant front with outdoor seating"}
+{"at":"-2346.3,-2594.4","see":2,"fit":2,"sells":"tavern","note":"corner turret with a tall pointed cone and weathervane; black restaurant front with planters"}
+{"at":"-2381.0,-2600.2","see":2,"fit":3,"wall":"#9c9284"}
+{"at":"-2388.6,-2601.3","see":1,"fit":3}
+{"at":"-2395.4,-2600.3","see":2,"fit":3}
+{"at":"-2402.8,-2601.9","see":2,"fit":3}
+{"at":"-2410.4,-2604.0","see":1,"fit":2,"wall":"#a39e94","trim":"grey","note":"grey stone front and pale grey bay, not yellow and blue; small gable shaped parapet"}
+{"at":"-2417.7,-2601.0","see":1,"fit":3}
+{"at":"-2424.7,-2599.4","see":2,"fit":3}
+{"at":"-2432.4,-2599.6","see":2,"fit":3}
+{"at":"-2439.3,-2600.4","see":1,"fit":3}
+{"at":"-2447.3,-2603.7","see":2,"fit":2,"wall":"#9d9284","trim":"brown","note":"grey-tan brick above a red brick ground floor; two-floor box oriel with a little hip roof at the left corner"}
+{"at":"-2474.0,-2601.0","see":2,"fit":0,"kind":"store","fl":1,"gable":false,"wall":"#5a453e","frame":"cream","win":"wide","top":"coping","bay":"none","shop":true,"sells":"restaurant","door":0.3,"steps":0,"note":"low one-storey corner restaurant with a wide band of windows; not a gabled house"}
+{"at":"-2481.7,-2600.2","see":1,"fit":3}
+{"at":"-2489.1,-2614.0","see":2,"fit":3}
+{"at":"-2496.5,-2601.1","see":1,"fit":2,"note":"blue shop front, no red awning"}
+{"at":"-2511.0,-2601.3","see":2,"fit":3}
+{"at":"-2525.0,-2601.8","see":0}
+{"at":"-2532.2,-2598.5","see":2,"fit":3}
+{"at":"-2540.0,-2599.1","see":2,"fit":2,"wall":"#7e4638","top":"curve","note":"bright blue painted shop front with outdoor dining shed on yellow posts; raised curved parapet"}
+{"at":"-2548.3,-2607.2","see":2,"fit":2,"wall":"#a89d8a","note":"grey cut stone front with white sided corner bay; multicoloured painted shop front"}
+{"at":"-2582.1,-2601.6","see":2,"fit":3}
+{"at":"-2589.6,-2597.5","see":2,"fit":2,"wall":"#7d4535"}
+{"at":"-2601.0,-2602.3","see":1,"fit":2,"wall":"#6e463a"}
+{"at":"-2611.6,-2618.3","see":0}
+{"at":"-2610.4,-2596.8","see":2,"fit":3,"wall":"#6c3f34"}
+{"at":"-2619.3,-2612.3","see":2,"fit":2,"wall":"#603c34"}
+{"at":"-2626.2,-2598.9","see":2,"fit":3,"wall":"#74483a"}
+{"at":"-2632.9,-2596.4","see":2,"fit":3}
+{"at":"-2639.4,-2615.8","see":2,"fit":3}
+{"at":"-2648.1,-2600.4","see":2,"fit":2,"wall":"#7c4535","sells":"cleaner","note":"white shop canopy with red lettering wrapping the corner"}
+{"at":"-2675.0,-2592.5","see":2,"fit":3,"wall":"#76443a"}
+{"at":"-2682.6,-2598.6","see":2,"fit":2,"porch":"posts","bay":"none","note":"white sided front gable over a brown brick ground floor; columned porch on high stairs"}
+{"at":"-2690.3,-2602.3","see":1,"fit":2,"wall":"#94685a","note":"pinkish brown brick with a flat stone parapet"}
+{"at":"-2715.3,-2605.2","see":2,"fit":3,"wall":"#8a5a4a"}
+{"at":"-2726.7,-2598.7","see":2,"fit":3,"wall":"#855a4e"}
+{"at":"-2736.5,-2600.3","see":2,"fit":3}
+{"at":"-2748.6,-2594.1","see":2,"fit":3,"wall":"#80463a"}
+{"at":"-2775.6,-2594.5","see":2,"fit":3}
+{"at":"-2788.1,-2595.4","see":2,"fit":2,"wall":"#76453a","sells":"tavern"}
+{"at":"-2796.6,-2595.4","see":2,"fit":1,"kind":"brick","fl":4,"gable":false,"wall":"#9c7a58","trim":"limestone","frame":"white","win":"triple","head":"stone","top":"coping","bay":"none","door":0.8,"steps":0,"note":"four rows of grouped windows; arched door surrounds at both ends of the ground floor"}
+{"at":"-2805.2,-2596.6","see":2,"fit":0,"kind":"brick","fl":1,"gable":true,"wall":"#9a6444","trim":"limestone","frame":"dark","win":"pair","bay":"slant","side":"r","door":0.3,"porch":"posts","steps":12,"note":"raised orange-brown brick cottage with front gable, pale round porch columns at the left and a tall stair"}
+{"at":"-2812.0,-2597.3","see":2,"fit":1,"kind":"store","fl":4,"gable":false,"wall":"#94603f","trim":"limestone","frame":"white","win":"triple","head":"stone","top":"curve","bay":"none","door":0.85,"shop":true,"sells":"realty","note":"raised curved parapet; small black iron balconies on the upper floors at the right; shop front with white sign"}
+{"at":"-2820.0,-2596.7","see":2,"fit":3}
+{"at":"-2827.1,-2594.6","see":2,"fit":1,"kind":"frame","fl":2,"gable":true,"wall":"#bcb9a8","trim":"white","frame":"white","win":"pair","head":"wood","bay":"none","door":0.3,"porch":"hood","steps":10,"note":"gambrel shaped front gable; red-brown wooden stair; rough stone base"}
+{"at":"-2834.4,-2593.5","see":1,"fit":3}
+{"at":"-2842.0,-2592.6","see":1,"fit":3}
+{"at":"-2910.1,-2594.0","see":2,"fit":2,"wall":"#665952"}
+{"at":"-2920.3,-2592.0","see":2,"fit":3}
+{"at":"-2927.7,-2591.8","see":1,"fit":2,"wall":"#7e4638"}
+{"at":"-2934.7,-2596.9","see":2,"fit":3}
+{"at":"-2941.8,-2598.9","see":2,"fit":2,"wall":"#7a7a78","win":"triple","note":"grey brick"}
+{"at":"-2950.3,-2594.3","see":2,"fit":2,"bay":"turret","side":"l","low":true,"note":"corner turret with a tall pointed slate cone over the shop front; grey awning"}
+{"at":"-2976.4,-2591.5","see":2,"fit":3}
+{"at":"-2984.8,-2590.8","see":2,"fit":3,"porch":"wide"}
+{"at":"-2994.1,-2592.9","see":2,"fit":3}
+{"at":"-3005.5,-2595.9","see":2,"fit":3}
+{"at":"-3013.0,-2594.7","see":2,"fit":2,"wall":"#5f504a","note":"dark brown brick with deep open balconies"}
+{"at":"-3021.2,-2594.9","see":2,"fit":2,"wall":"#968b7e"}
+{"at":"-3032.0,-2599.0","see":2,"fit":3,"note":"white sided church with a square tower, small wooden gable hood over a dark red door"}
+{"at":"-3050.3,-2593.5","see":0}
+{"at":"-3097.0,-2593.5","see":2,"fit":3}
+{"at":"-3114.7,-2595.4","see":1,"fit":3}
+{"at":"-3126.5,-2593.7","see":2,"fit":3}
+{"at":"538.0,-2562.2","see":2,"fit":2,"wall":"#ab8a58","note":"sloping red tile strips along the roof edge with white stone gable ornaments; pointed white stone entrances"}
+{"at":"509.8,-2563.1","see":2,"fit":0,"kind":"brick","fl":5,"gable":false,"wall":"#584440","trim":"limestone","frame":"black","win":"wide","head":"round","top":"stone","marks":["belt","garden"],"bay":"none","door":0.1,"porch":"none","steps":0,"note":"dark brown brick with arched open balconies on every floor, one wide arch in the middle and narrow arches at the sides, outlined in pale stone; white stone base"}
+{"at":"499.5,-2559.0","see":2,"fit":3,"wall":"#6c3a31"}
+{"at":"488.0,-2557.7","see":1,"fit":2,"wall":"#64382f","top":"step","note":"battlemented parapet"}
+{"at":"474.7,-2567.6","see":2,"fit":2,"wall":"#604439","top":"step","note":"wide dark brown brick block with a garage door at the left of the ground floor; dry vines on the front"}
+{"at":"344.3,-2599.5","see":2,"fit":2,"wall":"#aa9d82","top":"step","note":"buff brick with small stone points along the parapet"}
+{"at":"316.0,-2600.8","see":2,"fit":1,"kind":"brick","fl":4,"gable":false,"wall":"#65433a","trim":"limestone","frame":"black","win":"pair","head":"stone","bay":"none","porch":"none","note":"dark red-brown brick with a stack of dark iron balconies, one per upper floor, right of the middle"}
