@@ -41,6 +41,7 @@ Began on ef04fc82, December 30, 02:12 UTC. Online before the round: 7a18865c.
 | windows 1 | e139e8a69 | the row of openings of a front follows the number in the photo; homes without a photo by lot from 1,900 counted fronts | bays in the outline of the survey |
 | photo-rest 1 | e37b83b75 | 108 houses after ordinary or second pictures; the turn of ordinary cameras is found from the edges of the houses, their place cannot be, so only readings that are sure become a page (13 of 13 right in a test on known houses) | one house in four at best can be told on an ordinary picture |
 | windows 2 | 33ed42889 | walls toward a street (4 m and more, homes, floors above the ground) without an opening up there: 0 of 27,269 on c04e2c71, 91 with windows 1, 0 of 27,159 now; as many openings on the second floor as in the photo on 73 of 100 homes with a photo (58 before windows 1, counted with the same tool); bays in the survey's outline with sashes; two pages after the neighbor's photo out; suite `rows` | big stores, towers and houses since 1945 with a type of their own are not in the count; a blank wall behind stairs at 917 W Fullerton (-154.7,-580.5) |
+| photo-factory 5 | with the lists after 9ceab4845 | all nineteen parts built again from their lines; mansards at the height of the survey with as many dormers as the photo has, gable windows arched and in groups, brick with half of the surplus red out (26 fronts measured beside their photos); `pairs.py AB=` lays before and after side by side | `papers` red since fronts 4: the tavern at 1655 N Sedgwick lost a side door to the rule for corner shops |
 
 ### Houses of the chain beside their photos
 
@@ -127,7 +128,7 @@ Waiting: 3651 N Damen (-2347.4,-3153.4), three floors, for `raised.json`; `house
 
 ## The full set
 
-In the middle of the round on 3503dfc9, in parts on three machines, without `houses`, since 04:26. Part 1: 31 of 31 green. Browser sets A to D on f44985aa or later, on two machines: since 04:30. Set E on 287fd6ae: 19 of 20 green, `skyline` 7/8, ours: 242 triangles over the budget at the South Pond, some reeds fewer, 8/8.
+In the middle of the round on 3503dfc9, in parts on three machines, without `houses`, since 04:26. Parts 1 and 6: 53 of 53 green at the first run (45 and 13 minutes). Browser sets C and D since 04:30. Sets A and B on b6d53137: 40 of 41 green, `walls` 1/2, a weakness of the test: a run that ended on a landing passed for one on a roof, and all starts after it were left out (90 runs of 160, nobody in a wall); it reads the floor anew after every start now. Set E on 287fd6ae: 19 of 20 green, `skyline` 7/8, ours: 242 triangles over the budget at the South Pond, some reeds fewer, 8/8.
 
 ## Numbers
 
