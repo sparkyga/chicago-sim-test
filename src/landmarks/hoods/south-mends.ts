@@ -50,8 +50,12 @@ function now(k: Kit) {
   f.mass(0.9, l, 5.2, 9.2, 30, BR, B, { out: -3 }); f.D.box(-2.85, 9.15, f.z((l + 0.9) / 2), 0.5, 0.25, l - 0.8, STONE, CUT); f.glass(2.6, 5.2, 5.6, 8.2, 3, { x: -2.94, lit: 0.3 }); for (const u of [1.75, 6.05]) f.glass(u - 0.4, u + 0.4, 6.2, 8.1, 1, { x: -2.94, rows: 2, lit: 0.3 }); for (const y of [5.9, 6.6]) f.D.box(-2.6, y, f.z(3.9), 0.05, 0.05, 2.8, DARK); for (let u = 2.5; u < 5.4; u += 0.18) f.D.box(-2.6, 6.25, f.z(u), 0.03, 0.7, 0.03, DARK);
 }
 
+/** 1728 W Potomac: a door on its long side on Hermitage, under a slab of steel. A guess. */
+const HERM: Edge = [-1758.2, 1671, -1758.4, 1650.1];
+function herm(k: Kit) { const f = new Front(k, HERM), u = f.l / 2; f.way(u, 1.15, 2.4, 0xa9794c); f.D.box(0.55, 2.75, f.z(u), 1.1, 0.14, 2.2, DARK); f.D.box(0.4, 0.02, f.z(u), 0.8, 0.2, 1.6, 0x9a948a, CUT); }
+
 const MENDS: Drawn[] = [
-  ['sm-1155n', 260, [], portal(A1155, 27.5, 5.6), A1155], ['sm-1155s', 220, [], portal(M1155, 27, 4.6), M1155], ['sm-depot', 260, [DEPOT], depot], ['sm-pub', 240, [PUB, PUBE], pub], ['sm-fire', 220, [FIRE], fireSide], ['sm-oak', 220, [], oakSide, OAK], ['sm-2030', 230, [], terraces, T2030], ['sm-2038', 230, [N2038], now],
+  ['sm-1155n', 260, [], portal(A1155, 27.5, 5.6), A1155], ['sm-1155s', 220, [], portal(M1155, 27, 4.6), M1155], ['sm-depot', 260, [DEPOT], depot], ['sm-pub', 240, [PUB, PUBE], pub], ['sm-fire', 220, [FIRE], fireSide], ['sm-oak', 220, [], oakSide, OAK], ['sm-2030', 230, [], terraces, T2030], ['sm-2038', 230, [N2038], now], ['sm-herm', 170, [], herm, HERM],
 ];
 /** Two courts of flats that lie across the edge of a block of the map, where the rule for courts sees only half of them: walks from the sidewalk to the doors. */
 const COURTS: XZ[][] = [

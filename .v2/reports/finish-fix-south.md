@@ -101,8 +101,9 @@ Numbers are those of `open.md` at 05:00.
 | 275 World Market at night | -224,945 | goods in the glass at its doors; the two street sides are dark |
 | 284 Spike on Shakespeare | -2588,-77 | was gone |
 | 285 The same gabled house three times | -2214,670 | no fault: 1937 to 1941 W Bloomingdale are one row in a picture of 2016, one of them black |
-| 286, 287 | Wicker Park | left: the index has no picture of 1627 W Pierce, 1630 W Julian, 2147 or 1728 W Potomac |
-| 288 Nine houses behind trunks | Wicker Park | not looked at |
+| 286 Narrow houses with one column of windows | three houses | left: they look like such houses, the index has no picture of them |
+| 287 1728 W Potomac without a door on Hermitage | -1761,1657 | mended: a door in the middle, a guess |
+| 288 Nine houses behind trunks | 2306, 2310, 2318 W Bloomingdale, 1738 N Winchester, 1628 W Julian, 1352 N Paulina | looked at: whole fronts, nothing wrong. 1766 N Wilmot, 1300 N Wood and 1314 N Wicker Park were not found by their number |
 | 348 New blocks on Western | 1509 | brown brick after a picture of 2018 |
 | | 1667, 1741 | drawn again after pictures of 2023 |
 | | 2351 W North | charcoal after a picture of 2023 |
