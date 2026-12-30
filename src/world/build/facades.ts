@@ -161,11 +161,18 @@ export function buildFacades(p: Pack, land?: { at(x: number, z: number): number 
       sb = sk + 16 * Math.round((ground ? K.b0 : 0.3) / 0.15);
       const flat: number[] = [], holes: number[] = [];
       let to = idx, flank: ReturnType<typeof flankOf> = null, homely = false;
-      /** One wall quad with its own coordinates. */
+      /** The same, but where a page has boards over a ground floor of brick a front is drawn in two pieces, the upper one like a wooden house with its floors at the same height. */
       const wall = (ax: number, az: number, bx: number, bz: number, u0: number, u1: number, L: number, yb: number, ha: number, hb: number, H: number, f: number, c: number[], w8 = 0, lv = levels) => {
+        const cut = o + K.b0 + fh - 0.12; if (K.upper === undefined || shop || large || !ground || (f & 3) !== 2 || f & (TRIM | SHOP) || Math.min(ha, hb) < cut + 0.5) return wall_(ax, az, bx, bz, u0, u1, L, yb, ha, hb, H, f, c, w8, lv);
+        if (yb < cut - 0.1) wall_(ax, az, bx, bz, u0, u1, L, yb, cut, cut, H, f, c, w8, lv);
+        const s0 = sb; sb = STYLE.FRAME + 16 * Math.round(K.b0 / 0.15); wall_(ax, az, bx, bz, u0, u1, L, Math.max(yb, cut), ha, hb, H - 0.4, f, rgb(K.upper), w8, lv); sb = s0;
+      };
+      /** One wall quad with its own coordinates. */
+      const wall_ = (ax: number, az: number, bx: number, bz: number, u0: number, u1: number, L: number, yb: number, ha: number, hb: number, H: number, f: number, c: number[], w8 = 0, lv = levels) => {
         const dx = bx - ax, dz = bz - az, l = Math.hypot(dx, dz) || 1, nx = -dz / l, nz = dx / l, m0 = l2;
         if (st === STYLE.INDUSTRIAL && !shop && (f & 7) === 6 && !(f & (BAY | TRIM)) && L > 13 && !(l2 & MARK.GARDEN)) { if (told.some((n) => n[0] * nx + n[1] * nz > 0.7)) l2 |= MARK.GARDEN; else { told.push([nx, nz]); works ||= placeOf(next(WORKS)) + 1; } }
         plan = st === STYLE.INDUSTRIAL && works && !(f & (SHOP | TRIM)) ? works : w8 > 255 ? w8 >> 8 /* a name over a shop, see nameId */ : f & (TRIM | SHOP) ? 0 : homely ? 15 : !K.plan ? 0 : (f & 7) === 6 && !(f & BAY) ? K.plan : flank && (f & 3) === 2 && !(f & BAY) ? K.plan | 7 : K.plan & ~7;
+        if (K.block && w8 < 256 && !(f & (TRIM | SHOP))) plan |= 128;
         entry = K.paint && f & SHOP && !(f & (BAY | TRIM)) ? K.paint : K.entry && !(f & SHOP) && (f & 7) === 6 && !(f & (BAY | TRIM)) ? (K.entry > 127 ? K.entry - 256 : K.entry) : 0;
         const w = vert(ax, yb, az, nx, 0, nz, c, u0, yb - o, L, H, f, lv, s8, w8);
         vert(bx, yb, bz, nx, 0, nz, c, u1, yb - o, L, H, f, lv, s8, w8);
@@ -266,7 +273,7 @@ export function buildFacades(p: Pack, land?: { at(x: number, z: number): number 
           }
           if (kind === 2 && ground && !plain && !shop && st >= STYLE.FRAME && st <= STYLE.MODERN && L < 13.5 && vf[i] & 4 && dice(sd, 71) < 0.045) { // a flag on a pole beside the door
             // Beside the roof over the door, not in it, not in a bay and not over the flight along the wall; over a sidewalk high enough to walk under.
-            const w = [1.05, 1.16, 1.16, 1.61, 9, 1.56, 1, 1.25, 1.4][K.porch] + (twin ? 0.3 : 0) + 0.2, u = (at0 > L / 2 ? [-1, 1] : [1, -1]).filter((k) => k !== K.beside).map((k) => at0 + k * w).find((u) => u > 0.35 && u < L - 0.35 && !F.bays.some((q) => Math.abs(q.u - u) < q.w / 2 + 0.12)), g = u === undefined ? 0 : under(ax + ux * u + nx * 1.4, az + uz * u + nz * 1.4);
+            const w = [1.05, 1.16, 1.16, 1.61, 9, 1.56, 1, 1.25, 1.4, 1.61][K.porch] + (twin ? 0.3 : 0) + 0.2, u = (at0 > L / 2 ? [-1, 1] : [1, -1]).filter((k) => k !== K.beside).map((k) => at0 + k * w).find((u) => u > 0.35 && u < L - 0.35 && !F.bays.some((q) => Math.abs(q.u - u) < q.w / 2 + 0.12)), g = u === undefined ? 0 : under(ax + ux * u + nx * 1.4, az + uz * u + nz * 1.4);
             if (u !== undefined) {
               const y = o + (g > 0 && g < 8 ? Math.max(3.4, K.b0 + 2.35) : K.b0 + 2.35), A = P(u, 0.5, y + 0.3), B = P(u, 1.42, y + 0.86), C = P(u + 0.05, 1.42, y - 0.5), D = P(u + 0.05, 0.5, y - 1.0), q = dice(sd, 72) < 0.55 ? 0 : 1;
               to = fine; piece(D, C, B, A, [255, 255, 255], STUFF.FLAG, q, 1.08, 1.36); piece(C, D, A, B, [255, 255, 255], STUFF.FLAG, q, 1.08, 1.36); piece(P(u, 0, y), P(u, 0, y + 0.05), P(u, 1.46, y + 0.94), P(u, 1.46, y + 0.89), [180, 150, 96]); piece(P(u, 0, y + 0.05), P(u, 0, y), P(u, 1.46, y + 0.89), P(u, 1.46, y + 0.94), [180, 150, 96]); to = idx;

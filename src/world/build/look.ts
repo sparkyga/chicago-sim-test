@@ -65,6 +65,8 @@ export interface Look {
   attic?: number;
   /** What a page says of the door: its colour, and that it stands back in the wall. One number for the shader, see `doorCode`. */
   entry?: number;
+  /** Boards over a ground floor of brick, and glass block in the basement. */
+  upper?: number; block?: boolean;
   /** The same for the frames of its shops, and the colour of their awnings. */
   paint?: number; cloth?: number;
   /** A page has seen a small gable over the door, and a dormer on the roof: 1 with a gable, 2 with a hipped roof. */
@@ -95,7 +97,7 @@ export const HEAD = { STONE: 0, ARCH: 1, ROUND: 2, BRICK: 3, HOOD: 4, NONE: 5, W
 export const TOP = { COPING: 0, METAL: 1, STONE: 2, STEP: 3, CURVE: 4, GABLE: 5, MANSARD: 6, PIERS: 7 } as const;
 /** Before the door: nothing but steps, a small roof on brackets, one on two posts, a porch on brick piers, a wooden one along the whole front, one
  *  over the other in front of every flat, a cloth awning, a long canopy to the curb, a thin slab. */
-export const PORCH = { NONE: 0, HOOD: 1, POSTS: 2, PIERS: 3, WIDE: 4, STACK: 5, AWNING: 6, CANOPY: 7, SLAB: 8 } as const;
+export const PORCH = { NONE: 0, HOOD: 1, POSTS: 2, PIERS: 3, WIDE: 4, STACK: 5, AWNING: 6, CANOPY: 7, SLAB: 8, /** closed in with windows, only on pages */ CLOSED: 9 } as const;
 /** Bits 0 and 1: 0 nothing, 1 stone band, 2 painted frieze with brackets, 3 corbelled brick under the edge of the roof. Then: bands between the floors,
  *  corners of cut stone, windows of a basement flat, a base of rough stone, a painted advertisement on the side, small air conditioners. */
 /** OPEN is for high-rises, which have no garden floor: open balconies, one over the other. */
@@ -322,11 +324,11 @@ export const doorCode = (leaf: number | undefined, deep: boolean) => { const q =
 function bookish(L: Look, p: Page, a: Pack['a'], b: number) {
   L.told = p.wall !== undefined;
   if (p.base !== undefined && !L.open) L.b0 = Math.round(p.base / 0.15) * 0.15;
-  if (!L.open && L.b0 < 0.45 && p.porch && /piers|wide|posts|stack/.test(p.porch)) L.b0 = 0.45; // nobody can see from the street whether a porch stands one step up or two, but it has a floor
+  if (!L.open && L.b0 < 0.45 && p.porch && /piers|wide|posts|stack|closed/.test(p.porch)) L.b0 = 0.45; // nobody can see from the street whether a porch stands one step up or two, but it has a floor
   if (p.win) L.win = WINDOW[p.win]; if (p.head) L.head = p.head === 'none' && L.style >= STYLE.BRICK && L.style <= STYLE.STORE && !(L.year >= 1946 && L.year < 1980) ? HEAD.BRICK : OVER[p.head]; if (p.trim) L.trim = TRIM[p.trim]; if (p.frame) L.frame = FRAME[p.frame]; if (p.metal) L.metal = METAL[p.metal];
   if (p.top) L.top = CREST[p.top]; if (p.edge) L.mark = (L.mark & ~3) | EDGE[p.edge]; if (p.marks) L.mark = p.marks.reduce((m, k) => m | MARKS[k], L.mark & 131);
   if (p.set !== undefined) L.orn = p.set; if (p.bay) { L.bay = BAY[p.bay]; L.seen = L.bay > 0; } if (p.door !== undefined) L.door = p.door; if (p.porch) L.porch = ENTRY[p.porch]; if (p.doors) L.twin = true;
-  if (p.oriel && L.bay) L.oriel = true; if (p.attic !== undefined) L.attic = p.attic; if (p.leaf !== undefined || p.deep) L.entry = doorCode(p.leaf, !!p.deep); if (p.paint !== undefined) L.paint = doorCode(p.paint, false); if (p.cloth !== undefined) L.cloth = p.cloth; if (p.peak) L.peak = true; if (p.dormer) L.dormer = p.dormer === 'hip' ? 2 : 1;
+  if (p.oriel && L.bay) L.oriel = true; if (p.attic !== undefined) L.attic = p.attic; if (p.leaf !== undefined || p.deep) L.entry = doorCode(p.leaf, !!p.deep); if (p.upper !== undefined && L.style > STYLE.FRAME && L.style <= STYLE.MODERN) L.upper = p.upper; if (p.block) { L.block = true; if (L.b0 >= 1.05) L.mark |= MARK.GARDEN; } if (p.paint !== undefined) L.paint = doorCode(p.paint, false); if (p.cloth !== undefined) L.cloth = p.cloth; if (p.peak) L.peak = true; if (p.dormer) L.dormer = p.dormer === 'hip' ? 2 : 1;
   if (p.over || p.foot) L.plan = (p.over === 'one' ? PLAN.ONE : p.over ? PLAN.EVEN : 0) | (L.year && L.year < 1940 ? PLAN.PANE : 0) | (p.foot ? PLAN.FOOT * (L.style === STYLE.FRAME ? 2 : 1) : 0);
   if (p.round !== undefined) L.round = p.round; if (p.type) L.type = TYPE[p.type]; L.box = p.box;
   if (p.floors) storey(L, p.floors, a, b);
