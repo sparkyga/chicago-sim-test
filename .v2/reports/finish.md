@@ -49,6 +49,9 @@ Began on ef04fc82, December 30, 02:12 UTC. Online before the round: 7a18865c.
 | plain, done | 7ec7908df | 291 large buildings without a look of their own have a page, 23 after street photos, 268 from records only; five long blocks of Lincoln, Clark and Webster after photos; 13 houses in doubt mended | plausible guesses, not facts, where no photo is named; rows of town houses with one or two doors in place of one each |
 | photo-factory 6 | 35cba229b | a dark or bracketed cornice on stone stays one, a rounded corner is no bay, blank ground floors stay blank; 6,488 houses with a line, 5,642 pages, 449 drawn by hand stay, 397 left alone | |
 | photo-factory 7 | a088d8eee | doors and shop fronts in the 17 colours the pages name: to the shader red and wood were one color, and so were all dark ones, about 900 lines name one | |
+| windows 4, done | 7a0aa2e66 | on a front that steps the widest wall has the group; as many openings as the photo on 74 of 100 homes (58 before) | side by side windows alone: 120 fixed places 13 closer, 7 less, 95 no difference; 72 fresh ones 11, 7, 48: the direction is right, chance is not ruled out |
+| fronts 7 | 358515276 | brick porches on piers with a closed parapet, stone cap and low piers at the steps (seven of ten also walls beside the steps); 70 of 77 dormers; no flag in a porch roof | a bus on the deck by the river (-577,868) does not move with seed 426622 of `free`, on its branch only, cause not found |
+| plain 2, done | 3166af35f | 14 of the pages after listings drawn again from street photos | the others stay, see below |
 
 ### Houses of the chain beside their photos
 
@@ -66,6 +69,9 @@ Forty pairs of a part, judged by a fresh helper with one prompt (`.v2/photos/jud
 | | after | 3 | 17 | 16 | 4 |
 | depaul | before windows 1 | 1 | 14 | 20 | 5 |
 | | after | 1 | 15 | 20 | 4 |
+| northcenter, `judged.json` | 05:40, all together | 4 | 21 | 12 | 3 |
+| oldtown | 05:40 | 6 | 15 | 15 | 4 |
+| depaul | 05:40 | 1 | 17 | 19 | 3 |
 
 Forty other houses in the first three counts, the forty of the third in the fourth; one helper each, a difference of five or so in a column is chance. The same forty of northcenter got 0, 11, 20, 9 from one helper and 2, 17, 17, 4 from another within ten minutes: the helpers differ more than the houses. For oldtown and depaul houses that the picture hides were left out. Named most in the fourth: wide porch missing or a small hood 24, colour 18, door or stairs 11, parapet or cornice 10.
 
@@ -149,6 +155,7 @@ Waiting: `houses.bin` once after the last chain; then the lists. `streets.bin` h
 - b8e14876e (windows 3, photo-rest 2, play 2): tsc, data, `book near` green, no building with two pages of 21,877.
 - b8e14876e with the lists of the edges: `borders rows papers` green.
 - 7ec7908df: `city` 6/6. 35cba229b (photo-factory 6, dryer): tsc, data, `book near` green, no building with two pages of 22,174.
+- 3166af35f (windows 4, fronts 7, plain 2): tsc, data, `book near` green, no building with two pages of 22,174.
 
 ## The full set
 
@@ -164,5 +171,5 @@ Photo pages, on 140eb13e: a line a house, 849 of them 36 KB, 11 KB packed; at th
 
 ## What is left
 
-- **418 pages, 415 of them in `lincolneast.ts` and 3 in `gooseisland.ts`, rest on a photo in a real estate listing**, 25 more on the text or record of one. They are from an earlier round, before such sites were closed to us, and are online. They carry over facts of a front (storeys, color, bay, door), no picture and no text. Where a street photo is sure the page is drawn again after it; the others stay, with their source named as it is, until the owner decides. Drawn again: to be counted. Stay: to be counted.
+- **418 pages, 415 of them in `lincolneast.ts` and 3 in `gooseisland.ts`, rest on a photo in a real estate listing**, 25 more on the text or record of one. They are from an earlier round, before such sites were closed to us, and are online. They carry over facts of a front (storeys, color, bay, door), no picture and no text. Where a street photo is sure the page is drawn again after it; the others stay, with their source named as it is, until the owner decides. All were looked up twice in every open street picture. Drawn again: 14, and 404 stay (`plain` counts 405, one page is worded differently); of the 25 none is drawn again. 8 of those that stay have a clear street photo too: 7 carry something made by hand, 2242 N Orchard does not fit the survey.
 - 3651 N Damen (three floors since 2022, permit of 2021) is right near by, drawn by hand; the far view still has the 5.5 m of the survey: `today.json` holds the house as changed, so `raised.json` cannot take it. Five more houses that two photos show taller than the survey have no permit and may be neighbors: 3406 and 3939 N Ashland, 1446 W Barry, 1651 and 2033 W North.
