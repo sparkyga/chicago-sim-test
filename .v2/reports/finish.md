@@ -25,6 +25,7 @@ Began on ef04fc82, December 30, 02:12 UTC. Online before the round: 7a18865c.
 | lakevieweast, done | b8fc7216 | the chain: 1,047 houses; nine main streets read beside the game: 739 pages, 103 fronts by hand, the Belray drawn again | of 40 houses of the chain 31 right, 9 not; side streets not walked |
 | depaul 1 (with lincolneast) | 7beb44fa | main streets (Halsted, Lincoln, Clark, Armitage, Webster, Diversey, Sheffield): 239 fronts read off photos, 24 rows by hand; the round Steppenwolf theater, Park West, the Silsbee row; the chain: 136 and 78 pages | of 44 ordinary houses 16 fit, 21 have one thing wrong, 6 look like another house; Lincoln north of Fullerton, Racine and most of Fullerton from old photos; about 170 large plain houses without a photo |
 | fronts 3 | ce007de2 | pages can say the colour of shop fronts and awnings | porches, hip roofs, bays through the eave, shops along side streets are being mended |
+| bucktown 1 (with gooseisland, lincolnwest) | d977163e | 1,058 houses after a street photo, 846 of them read from car-camera pictures along all main streets, 212 by the chain; 86 fronts by hand, Webster Place and the backs of Clybourn Commons | two thirds of the lines of the side streets are likely, not certain; about 1,900 houses have no picture |
 
 ## Tiles, packs and lists
 
@@ -71,6 +72,8 @@ Waiting: 3651 N Damen (-2347.4,-3153.4), three floors, for `raised.json`; `house
 - 6e7f7c3d (planes 1, southport 2, oldtown 1): tsc, data, `book near` green, no building with two pages of 19,936.
 - 7beb44fa (lakevieweast, depaul 1): tsc, data, `book near` green, no building with two pages of 20,949.
 - ce007de2 (fronts 3): tsc, data, `book near` green.
+- 9ba51e92: `walk street papers crossing curbs yards people` green.
+- d977163e (bucktown 1): tsc, data, `book near` green, no building with two pages of 21,540.
 
 ## The full set
 
