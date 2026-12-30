@@ -174,8 +174,8 @@ export class Walkers {
     const N = this.net, line = N.line(walk), W = this.world;
     at(line, s, p);
     for (const o of this.all) if (Math.hypot(o.p.x - p[0], o.p.z - p[1]) < 4) return null;
-    const y = W.top(p[0], p[1]).y;
-    if (W.floor(p[0], p[1], y + 8).y > y + 0.6) return null; // below a bridge, or in a hole that is covered
+    const y = N.low(walk) ? W.floor(p[0], p[1], W.surface(p[0], p[1]).y + 0.6).y : W.top(p[0], p[1]).y;
+    if (!N.low(walk) && W.floor(p[0], p[1], y + 8).y > y + 0.6) return null; // below a bridge, or in a hole that is covered
     const w = this.make(p[0], y, p[1], walk, forth, line, s);
     w.run = w.pace; this.ahead(w, 0.8, q);
     w.p.yaw = Math.atan2(p[0] - q[0], p[1] - q[1]);
@@ -228,7 +228,7 @@ export class Walkers {
     const N = this.net;
     let best = 12, walk = -1, s = 0;
     for (const w of walks) {
-      if (N.wk[w] !== WALK) continue;
+      if (N.wk[w] !== WALK || N.low(w)) continue;
       const L = N.line(w);
       for (let i = 0; i + 1 < L.n; i++) {
         const dx = L.x[i + 1] - L.x[i], dz = L.z[i + 1] - L.z[i], l = L.s[i + 1] - L.s[i] || 1, t = Math.max(0, Math.min(1, ((x - L.x[i]) * dx + (z - L.z[i]) * dz) / (l * l))), d = Math.hypot(L.x[i] + dx * t - x, L.z[i] + dz * t - z);
@@ -408,7 +408,7 @@ export class Walkers {
         if (how === 'stays') { if (w.mate && w.own.stop!.what === 'chat') this.facing(w, dt); else if (w.mate) this.beside(w, dt); continue; }
         if (how === 'back') { w.forth = !w.forth; w.next = -1; }
       }
-      if (w.since > 14 && N.wk[w.walk] === WALK && w.next < 0 && this.rnd() < 0.16 * dt) { this.stray(w, you); if (w.way) { this.off(w, dt, you, T); if (w.mate) this.beside(w, dt); continue; } } // off at once, without standing still for a moment
+      if (w.since > 14 && N.wk[w.walk] === WALK && !N.low(w.walk) && w.next < 0 && this.rnd() < 0.16 * dt) { this.stray(w, you); if (w.way) { this.off(w, dt, you, T); if (w.mate) this.beside(w, dt); continue; } } // off at once, without standing still for a moment
       const left = w.forth ? w.line.len - w.s : w.s;
       if (w.next < 0 && left < 3) this.choose(w);
       // At a kerb: wait for the light and for gaps.

@@ -139,7 +139,7 @@ export class Router {
         yield;
         for (let q = 0; q < net.links; q++) { if (net.kind[q] > RAMP) { net.street(q, flat); this.sit(flat, S.street, near); } if (q % 60 === 59) yield; }
         near.fill(0); yield;
-        for (let q = 0; q < net.walks; q++) { net.trace(q, flat); this.sit(flat, S.walk, near); if (q % 70 === 69) yield; }
+        for (let q = 0; q < net.walks; q++) { if (net.low(q)) continue; /* the survey has its own links there */ net.trace(q, flat); this.sit(flat, S.walk, near); if (q % 70 === 69) yield; }
         // On a trail everybody keeps to the asphalt: beside it are the bank of The 606 or the stones of the lake.
         for (const w of ['walk', 'street'] as const) { near.fill(0); for (const l of this.atlas.lines) if (/Trail|606/.test(this.atlas.names[l[0]])) this.sit(l.slice(1), S[w], near); yield; }
         this.seats = S;
@@ -157,7 +157,7 @@ export class Router {
         }
         yield;
       }
-      if (net && (way === 'foot' || way === 'bike')) for (let q = 0; q < net.walks; q++) { net.trace(q, flat); lay(flat, way === 'foot' ? 10 : 13); if (q % 400 === 399) yield; }
+      if (net && (way === 'foot' || way === 'bike')) for (let q = 0; q < net.walks; q++) { if (net.low(q)) continue; net.trace(q, flat); lay(flat, way === 'foot' ? 10 : 13); if (q % 400 === 399) yield; }
     }
     // Nobody can leave the playable area.
     const P = this.world.play;
