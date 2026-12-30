@@ -2,7 +2,7 @@ import type { Game } from '../../game/game';
 import { SANS, SERIF, box, clearWall, quarter, write, type Kit } from '../exteriors/kit';
 import type { XZ } from '../exteriors/roofs';
 import { bars, front, mute, shade, type Front, type Panel, type W as Win } from './goldcoast-kit';
-import { B, CUT, G, H, W, awning, shop } from './lincolneast-kit';
+import { B, CUT, G, H, W, awning, ivy, shop } from './lincolneast-kit';
 import type { Room } from './lincolneast-indoors';
 import { FRONTS as READ } from './depaul-fronts.data';
 import { MORE } from './depaul-fronts.more';
@@ -27,8 +27,9 @@ export interface Row {
   /** Stretches of the wall in a colour of their own, such as a bay that is in the outline. */ tint?: [number, number, number][];
   /** A steep roof over the wall: colour, metres, dormers and their top. */ man?: [number, number, number, ('gable' | 'round' | 'flat')?]; /** A round turret at a corner: 0 at the left end or 1 at the right, radius in metres, foot, top, colour, and whether a cone or a dome sits on it. */ tur?: [0 | 1, number, number, number, number, ('cone' | 'dome')?];
   /** Balconies: left, right, floors, kind. */ bal?: [number, number, number[], 'iron' | 'glass' | 'recess'][];
-  /** Depth of the roof behind a gable; outline of a house the survey has too low, which is then drawn whole. */ back?: number; ring?: XZ[];
+  /** Depth of the roof behind a gable; outline of a house the survey has too low, which is then drawn whole. */ back?: number; ring?: XZ[]; side?: number;
   /** More cloth: left, right, bottom, top, colour. */ cloth?: [number, number, number, number, number][]; /** A stretch of the wall that stands higher: left, right, metres. */ step?: [number, number, number]; /** Wide flat arches at the ground: middle and width. */ porch?: [number, number][];
+  /** Shutters in this colour; garage doors at the ground, middle and metres; ivy: left, right, bottom, top. */ sh?: number; gar?: [number, number][]; ivy?: [number, number, number, number][]; /** Small gables on the parapet with a round stone in them. */ peaks?: number[];
   belt?: number[]; /** Edge of the roof: kind, colour, height. */ top?: ['cornice' | 'brackets' | 'corbel' | 'coping' | 'pediment' | 'step' | 'battlement' | 'gable' | 'tile', number, number];
   shop?: Shop[]; /** A door of a home: middle, width in metres, threshold in metres, colour, what is over it. */ door?: [number, number, number, number, ('hood' | 'posts' | 'awning' | 'arch')?][];
   /** The ground floor of a home in another material: its top, colour, material. */ foot?: [number, number, Mat?];
@@ -52,7 +53,7 @@ function board(q: Panel, u: number, y: number, w: number, h: number, t: string, 
 
 export const draw = (r: Row) => (k: Kit) => {
   const Y = r.y, wall = CODE[r.m ?? 'brick'], solid: [number, number, number][] = r.foot ? [[r.foot[0] * Y, r.foot[1], CODE[r.foot[2] ?? 'stone']]] : [], one = r.shop?.length === 1 && r.shop[0].u[1] - r.shop[0].u[0] > 0.85 ? r.shop[0] : null;
-  if (r.ring) mass(k, r.ring, k.ground(r.p[0][0], r.p[0][1]), Y, mute(0x9a8468), () => {}, { low: 0.4 });
+  if (r.ring) mass(k, r.ring, k.ground(r.p[0][0], r.p[0][1]), Y, mute(r.side ?? 0x9a8468), () => {}, { low: 0.4 });
   if (one) solid.push([one.t * Y, one.c, CODE[one.m ?? 'plain']]);
   const f = front(k, r.p, Y, [...solid, [Y, r.w, wall]]), L = f.panels.reduce((s, q) => s + q.l, 0), single = f.panels.length === 1, frame = r.f ?? DARK, h0 = r.o ?? 'stone';
   const top: Win = { frame, trim: r.s, sill: r.m !== 'boards', ...(h0 === 'stone' ? { head: 0.24 } : h0 === 'arch' ? { arch: 'seg', ring: 0.13 } : h0 === 'round' ? { arch: 'round', ring: 0.15 } : h0 === 'hood' ? { head: 0.2, hood: true } : h0 === 'brick' ? { arch: 'seg' } : {}), ...(r.m === 'boards' ? { ring: 0.11, head: undefined } : {}) };
@@ -62,6 +63,7 @@ export const draw = (r: Row) => (k: Kit) => {
   for (const [j, [a, b]] of r.n.entries()) for (const [i, [u, w, n = 1]] of r.v.entries()) if (!taken(u, a)) {
     const [q, s] = spot(f, u), l = Math.min(w * L, Math.max(0.5, Math.min(s, q.l - s) * 2 - 0.12)); if (l < 0.45) continue; const wide = l / n > 1.5;
     q.win(s, a * Y, l, (b - a) * Y, { ...top, cols: wide ? Math.max(2, Math.round(l / 1.1)) : n, rows: wide ? [] : [0.52], on: (i * 5 + j * 3 + r.v.length + Math.round(Y * 7)) % 6 === 1 });
+    if (r.sh !== undefined) for (const e of [-1, 1]) q.box(s + e * (l / 2 + 0.24), a * Y - 0.05, 0.36, (b - a) * Y + 0.1, 0.07, r.sh, 0);
     if (h0 === 'awning') barrel(q, s, l + 0.24, a * Y + (b - a) * Y * 0.72, (b - a) * Y * 0.38, 0.8, r.oc ?? DARK);
   }
   for (const [u, w, y, c, over] of r.door ?? []) {
@@ -69,7 +71,7 @@ export const draw = (r: Row) => (k: Kit) => {
     if (over === 'hood') { const S = q.go(s); S.box(0.5, y + hi + 0.35, 0, 1, 0.16, w + 0.7, r.s, CUT); for (const e of [1, -1]) S.box(0.3, y + hi + 0.05, e * (w / 2 + 0.2), 0.6, 0.45, 0.12, r.s, CUT); f.p.frame(); } else if (over === 'posts') q.portico(s, w + 0.9, 1, y, y + hi + 0.2, r.s, { top: 'flat' }); else if (over === 'awning') barrel(q, s, w + 0.5, y + hi - 0.1, 0.75, 0.95, r.oc ?? DARK);
   }
   for (const s of r.shop ?? []) {
-    const t = s.t * Y, [q0] = spot(f, (s.u[0] + s.u[1]) / 2), foot = (s.f ?? 0.05) * Y, sign = s.b === undefined ? 0 : Math.min(0.75, t * 0.2), glass = Math.min(t - sign - 0.12, 3.3);
+    const t = s.t * Y, [q0] = spot(f, (s.u[0] + s.u[1]) / 2), foot = (s.f ?? 0.05) * Y, sign = s.b === undefined ? 0 : Math.min(0.75, t * 0.2), glass = Math.min(t - sign - 0.12, s.t > 0.7 && t > 4 ? 5.4 : 3.3);
     if (!one) { const [q, m] = spot(f, (s.u[0] + s.u[1]) / 2), w = Math.min(q.l, (s.u[1] - s.u[0]) * L); q.box(m, -0.3, w, t + 0.3, 0.03, s.c, CODE[s.m ?? 'plain']); }
     for (const [a, b] of s.g) {
       const [q, m] = spot(f, (a + b) / 2), w = Math.min((b - a) * L, q.l - 0.1); if (w < 0.5) continue; const doors = (s.d ?? []).filter((d) => d > a && d < b), N = Math.max(1, Math.round(w / 1.45)), at = doors.map((d) => Math.min(N - 1, Math.floor(((d - a) / (b - a)) * N)));
@@ -90,6 +92,8 @@ export const draw = (r: Row) => (k: Kit) => {
   }
   for (const [a, b, y0, y1, c] of r.cloth ?? []) { const [q, m] = spot(f, (a + b) / 2), w = (b - a) * L; awning(f, m - w / 2, m + w / 2, y0 * Y, c, { d: 0.9, h: (y1 - y0) * Y, i: f.panels.indexOf(q) }); }
   for (const [u, w] of r.porch ?? []) { const [q, m] = spot(f, u); q.win(m, 0.05, w * L, Y * 0.44, { arch: 'seg', cols: 3, rows: [], frame: DARK, glass: 0x1c2124, sill: false }); }
+  for (const [u, w] of r.gar ?? []) { const [q, m] = spot(f, u); q.win(m, 0.04, w, 2.35, { cols: 1, rows: [0.25, 0.5, 0.75], frame: 0x6d6a64, glass: 0x8a8780, sill: false, on_: true }); q.box(m, 2.4, w + 0.3, 0.22, 0.06, r.s); }
+  for (const u of r.peaks ?? []) { const [q, m] = spot(f, u), S = q.go(m); S.tri([0.02, Y, 1.7], [0.02, Y, -1.7], [0.02, Y + 1.2, 0], mute(r.w), wall); S.quad([0.06, Y, 1.8], [0.06, Y + 1.28, 0], [-0.3, Y + 1.28, 0], [-0.3, Y, 1.8], mute(r.s), CUT, true); S.quad([0.06, Y + 1.28, 0], [0.06, Y, -1.8], [-0.3, Y, -1.8], [-0.3, Y + 1.28, 0], mute(r.s), CUT, true); S.tri([-0.3, Y, -1.7], [-0.3, Y, 1.7], [-0.3, Y + 1.2, 0], mute(r.w), wall); for (let i = 0; i < 8; i++) { const a = (i * Math.PI) / 4, b = a + Math.PI / 4; S.tri([0.05, Y + 0.2, 0], [0.05, Y + 0.2 + Math.sin(b) * 0.4, Math.cos(b) * 0.4], [0.05, Y + 0.2 + Math.sin(a) * 0.4, Math.cos(a) * 0.4], mute(r.s), CUT); } f.p.frame(); }
   if (r.step) { const [a, b, h] = r.step, q = f.panels[0]; q.box(((a + b) / 2) * L, Y - 0.02, (b - a) * L, h, 0.3, r.w, wall, -0.3); q.box(((a + b) / 2) * L, Y + h, (b - a) * L + 0.2, 0.14, 0.5, r.top?.[1] ?? r.s, CUT, -0.4); }
   for (const y of r.belt ?? []) f.course(y * Y, y * Y + 0.16, 0.06, r.s);
   if (r.top) {
@@ -104,6 +108,7 @@ export const draw = (r: Row) => (k: Kit) => {
     const [c, h, n, t] = r.man, back = r.back ?? 9; for (const q of f.panels) if (q.l > 1) q.mansard(0, q.l, Y, Y + h, h * 0.35, c, { back, edge: DARK }); const [q] = spot(f, 0.5); for (let i = 0; i < n; i++) q.dormer((q.l * (i + 0.5)) / n, Y + 0.35, Math.min(1.1, (q.l / n) * 0.5), h * 0.52, { x: -0.12, back: h * 0.5, wall: r.s, trim: r.s, roof: c, top: t ?? 'gable', frame, on: i % 3 === 1 });
   }
   f.done();
+  for (const [a, b, y0, y1] of r.ivy ?? []) { const [q, m] = spot(f, (a + b) / 2), w = (b - a) * L; ivy(q.go(m), -w / 2, w / 2, y0 * Y, y1 * Y, Math.min(60, Math.round(w * (y1 - y0) * Y * 0.8)), 0.07, [0x4a5a34, 0x3f4d2e, 0x5a6a3c]); f.p.frame(); }
   if (r.tur) {
     const [e, R, y0, y1, c, cap] = r.tur, i = e ? r.p.length - 1 : 0, o = r.p[e ? i - 1 : 1], q = r.p[i], l = Math.hypot(q[0] - o[0], q[1] - o[1]), ax = (q[0] - o[0]) / l, az = (q[1] - o[1]) / l, s = e ? 1 : -1, nx = -az * s, nz = ax * s; // along the wall to its end, and out of the wall
     turret(k, q[0] - ax * 0.5 - nx * 0.4, q[1] - az * 0.5 - nz * 0.4, k.ground(q[0] + nx, q[1] + nz), { r: R, y0: Math.max(0, y0 * Y), y1: y1 * Y, sills: r.n.filter((v) => v[0] > y0 - 0.02 && v[1] < y1).map((v) => v[0] * Y), h: r.n.length ? (r.n[0][1] - r.n[0][0]) * Y : 1.9, body: c, trim: r.s, panel: shade(c, 0.82), frame, to: Math.atan2(nz + az, nx + ax), bowl: y0 * Y > 1.5 ? 0.7 : 0, crown: cap ?? 'flat', top: 2.6, roof: cap ? 0x565c60 : shade(c, 0.8) });
@@ -119,7 +124,7 @@ const FRONTS = [...READ, ...MORE];
 /** All of them. Neighbours share a group, and what stands within some 130 m of each other shares its signs. */
 export function fronts(g: Game) {
   const quarters = new Map<string, Map<string, typeof FRONTS>>();
-  for (const f of FRONTS) { const [x, z, r] = f, a = r.p[0], b = r.p[r.p.length - 1], q = `${Math.floor(x / 140)}.${Math.floor(z / 140)}`, c = `${Math.floor(x / 60)}.${Math.floor(z / 36)}`; if (r.ring) g.world.cut(x, z); clearWall(g, ...a, ...b, r.door?.some((d) => d[2] > 0.3) ? 3 : 1.8, { trees: false }); const Q = quarters.get(q) ?? quarters.set(q, new Map()).get(q)!, l = Q.get(c); if (l) l.push(f); else Q.set(c, [f]); }
+  for (const f of FRONTS) { const [x, z, r] = f, a = r.p[0], b = r.p[r.p.length - 1], q = `${Math.floor(x / 140)}.${Math.floor(z / 140)}`, c = `${Math.floor(x / 60)}.${Math.floor(z / 36)}`; if (r.ring) g.world.cut(x, z); clearWall(g, ...a, ...b, r.door?.some((d) => d[2] > 0.3) ? 3 : 1.8, { trees: false, fences: !!r.gar }); const Q = quarters.get(q) ?? quarters.set(q, new Map()).get(q)!, l = Q.get(c); if (l) l.push(f); else Q.set(c, [f]); }
   const mid = (l: typeof FRONTS, i: 0 | 1) => l.reduce((s, f) => s + f[i], 0) / l.length;
   for (const [q, cells] of quarters) { const all = [...cells.values()]; quarter(g, `df-${q}-`, mid(all.flat(), 0), mid(all.flat(), 1), all.map((l) => [`df-${Math.round(l[0][0])}.${Math.round(l[0][1])}`, mid(l, 0), mid(l, 1), 220, ...l.map((f) => draw(f[2]))])); }
 }
