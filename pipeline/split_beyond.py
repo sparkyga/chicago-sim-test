@@ -2,6 +2,7 @@
 
   far.bin     tall and wide buildings, one pack per tile, end to end: seen from everywhere, so fetched at once
   rI_J.bin    rows of houses and clumps of trees of one square of 1, 2 x 2 or 4 x 4 tiles, whose first tile is I, J: fetched when somebody comes close enough to see them
+  wide.bin    the coarse picture of the ground to the horizon in full: fetched when somebody flies or opens the map
   lights.bin  street lamps and the ways of cars: fetched when it gets dark
 
 build_beyond.py writes them through `write`. By itself this script takes a far.bin apart that still has everything in it, and does nothing if it has not.
@@ -29,6 +30,16 @@ def hollow(coarse, box, res, fine_box, rim=1024):
     coarse = coarse.copy()
     coarse[int(z0): int(z1), int(x0): int(x1)] = LAWN
     return coarse
+
+
+def plan(dst, a, m):
+    """Writes the ground: with every fourth cell of the coarse picture to begin with, and all of it in a file of its own, for whoever flies or opens the map."""
+    b = a["b"].reshape(m["bh"], m["bw"])
+    wide = pack({"b": b.ravel()}, {k: m[k] for k in ("bw", "bh", "bx", "bz", "br")})
+    (dst / "wide.bin").write_bytes(wide)
+    blob = pack({**a, "b": b[::4, ::4].ravel()}, {**m, "bw": m["bw"] // 4, "bh": m["bh"] // 4, "br": m["br"] * 4})
+    (dst / "plan.bin").write_bytes(blob)
+    return f"plan.bin {len(blob) / 1e6:.2f} MB, wide.bin {len(wide) / 1e6:.2f} MB"
 
 
 def together(tiles, keys, groups):
@@ -90,10 +101,9 @@ if __name__ == "__main__":
     h = struct.unpack("<I", b[4:8])[0]
     head = json.loads(b[8: 8 + h])
     m, a = head["m"], {k: np.frombuffer(b, ND[t], c, 8 + h + at) for k, (t, at, c) in head["a"].items()}
-    a["b"] = hollow(a["b"].reshape(m["bh"], m["bw"]), (m["bx"], m["bz"]), m["br"], (m["ax"], m["az"], m["ax"] + m["aw"] * m["ar"], m["az"] + m["ah"] * m["ar"])).ravel()
-    b = pack(a, m)
-    (dst / "plan.bin").write_bytes(b)
-    print(f"plan.bin {len(b) / 1e6:.2f} MB")
+    if m["bw"] == 2048:
+        a["b"] = hollow(a["b"].reshape(m["bh"], m["bw"]), (m["bx"], m["bz"]), m["br"], (m["ax"], m["az"], m["ax"] + m["aw"] * m["ar"], m["az"] + m["ah"] * m["ar"])).ravel()
+        print(plan(dst, a, m))
     index = json.loads((dst / "index.json").read_text())
     if "rows" in index:
         sys.exit("already apart")

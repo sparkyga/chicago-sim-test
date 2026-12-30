@@ -25,7 +25,7 @@ from binfmt import pack
 from common import BEYOND, BEYOND_NEAR, CHUNK, CX0, CY1, HAND, HORIZON, LAKE_Z, NCX, NCY, NEAR_BOX, OUT, PLAN_BOX, PLAN_RES, WORK, Grid, content_polygon, ll_to_local, log
 from scipy import ndimage as ndi
 from shapely.ops import linemerge
-from split_beyond import hollow, write
+from split_beyond import hollow, plan as write_plan, write
 
 T0 = time.time()
 DST = OUT / "beyond"
@@ -388,12 +388,11 @@ def plan():
     shapely.prepare(river)
     dp, dk, di = decks(osm, river)
     B = hollow(B, (PB[0], -PB[3]), RB, (PA[0], -PA[3], PA[2], -PA[1]))
-    blob = pack({"a": A.ravel(), "b": B.ravel(), "lx": np.concatenate(M.x).ravel(), "ly": np.concatenate(M.y), "ln": np.array(M.n, np.uint16), "lk": np.array(M.k, np.uint8),
+    said = write_plan(DST, {"a": A.ravel(), "b": B.ravel(), "lx": np.concatenate(M.x).ravel(), "ly": np.concatenate(M.y), "ln": np.array(M.n, np.uint16), "lk": np.array(M.k, np.uint8),
                  "wx": np.concatenate(W.x).ravel(), "wn": np.array(W.n, np.uint16), "wk": np.array(W.k, np.uint8), "dp": dp.ravel(), "dk": dk, "di": di},
                 {"aw": A.shape[1], "ah": A.shape[0], "ax": PA[0], "az": -PA[3], "ar": RA, "bw": B.shape[1], "bh": B.shape[0], "bx": PB[0], "bz": -PB[3], "br": RB, "unit": UNIT})
-    (DST / "plan.bin").write_bytes(blob)
     np.save(WORK / "beyond_plan_a.npy", A)
-    log(f"plan.bin {len(blob) / 1e6:.2f} MB, {len(M.n)} pieces, {sum(M.n)} corners, {time.time() - T0:.0f}s")
+    log(f"{said}, {len(M.n)} pieces, {sum(M.n)} corners, {time.time() - T0:.0f}s")
 
 
 # ------------------------------------------------------------------- tiles --
