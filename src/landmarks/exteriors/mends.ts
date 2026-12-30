@@ -85,6 +85,7 @@ const AWAY: [number, number, number, number, 'trees' | 'cars' | 'fences' | 'furn
 ];
 /** Pieces of lawn that ought to be paving. */
 const PAVE: XZ[][] = [
+  [[1009.82, -157.10], [1009.29, -158.29], [1014.79, -160.70], [1015.31, -159.51]], [[1004.92, -168.27], [1004.40, -169.47], [1009.90, -171.87], [1010.42, -170.68]], // behind the gates of 2145 N Clark
   [[573.3, 1793.6], [598.9, 1792.9], [599, 1797], [572, 1797.3]], // the drive of Engine Company 4
   [[998.9, -480.3], [1024.2, -480.3], [1024.2, -478.7], [998.9, -478.7]], // into a court on Commonwealth Avenue, whose other half lies in the next block
   [[1092.1, -373.3], [1108.2, -373.3], [1108.2, -371.5], [1092.1, -371.5]], // into the court on Clark Street
@@ -98,10 +99,10 @@ const PAVE: XZ[][] = [
 const RELAY: [XZ[], Record<number, number>][] = [
   [[[843, -3252], [849.4, -3252], [849.4, -3247.9], [843, -3247]], { [C.STEPS]: C.PATH }], // the end of a slab across the path at the bird sanctuary
   [[[624.9, 1859], [629.8, 1859], [629.8, 1866.4], [624.9, 1866.4]], { [C.PLAYGROUND]: C.PATH }], // rubber outside the fence of a playground near Larrabee
-  [[[2417.5, 2130.75], [2441, 2130.75], [2441, 2132.4], [2417.5, 2132.4]], { [C.SERVICE]: C.SIDEWALK, [C.PARKING]: C.SIDEWALK, [C.LAWN]: C.SIDEWALK }], // the sidewalk goes on across two drives on the Drive
-  [[[2417.5, 2122], [2441, 2122], [2441, 2130.75], [2417.5, 2130.75]], { [C.PARKING]: C.SERVICE }],
+  [[[2391, 2122], [2460, 2122], [2460, 2136.2], [2391, 2136.2]], { [C.PARKING]: C.SERVICE }], // two drives on the Drive, each of one kind of paving
+  [[[2394, 2131.4], [2466, 2129.7], [2466, 2131.5], [2394, 2133.3]], { [C.SERVICE]: C.SIDEWALK, [C.LAWN]: C.SIDEWALK }], // and the sidewalk goes on across them
   [[[1717.6, 838.3], [1720.8, 838.3], [1720.8, 841.4], [1717.6, 841.4]], { [C.PLAZA]: C.LAWN }], // a flake of paving on edge beside the tunnel at LaSalle Drive
-  [[...[[18.4, -4], [32.6, -5], [32.6, 5], [18.4, 4]].map(([s, t]): XZ => [TUNNEL.x + TUNNEL.u[0] * s + TUNNEL.v[0] * t, TUNNEL.z + TUNNEL.u[1] * s + TUNNEL.v[1] * t])], { [C.PATH]: C.TRAIL, [C.GRASS]: C.TRAIL, [C.LAWN]: C.TRAIL }], // before the tunnel to the harbor: one paving instead of two paths with a wedge of lawn between them
+  [[...[[18.4, -4], [32.6, -5], [32.6, 5], [18.4, 4]].map(([s, t]): XZ => [TUNNEL.x + TUNNEL.u[0] * s + TUNNEL.v[0] * t, TUNNEL.z + TUNNEL.u[1] * s + TUNNEL.v[1] * t])], { [C.PATH]: C.TRAIL, [C.GRASS]: C.TRAIL, [C.LAWN]: C.TRAIL, [C.SIDEWALK]: C.TRAIL }], // before the tunnel to the harbor: one paving instead of two paths with a wedge of lawn between them
 ];
 
 export function mends(g: Game) {

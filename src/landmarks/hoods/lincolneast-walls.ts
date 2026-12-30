@@ -1,0 +1,20 @@
+import type { Kit } from '../exteriors/kit';
+import { M } from '../../game/art';
+import { gardenWall, hedge } from './lincolneast-kit';
+
+/** Town houses of the 1970s that hide behind brick garden walls right at the sidewalk, after street photos of 2022 and 2024. */
+const RED = 0x8a4b38, CAP = 0x9c6a55;
+/** 2020 to 2068 N Lincoln, on the southwest side of the avenue. */
+export function lincolnWalls(k: Kit) {
+  gardenWall(k, [853.6, 129.3], [798.6, 76.3], { h: 1.7, c: RED, cap: CAP, gates: [[9.5, 1.4], [28.6, 1.4], [47.7, 1.4], [66.8, 1.4]] });
+  gardenWall(k, [793.2, 71.1], [744.6, 24.2], { h: 1.7, c: RED, cap: CAP, gates: [[14, 1.4], [32, 1.4], [50, 1.4]] });
+  for (const [a, b] of [[[797, 73.9], [788, 65.2]], [[776, 53.7], [768, 46]]] as [[number, number], [number, number]][]) hedge(k, a, b, 0.7, 0.5);
+}
+/** 2145 N Clark. */
+export function clarkWall(k: Kit) { gardenWall(k, [1012.9, -151.3], [1001.9, -176.4], { h: 1.8, c: 0xa9694c, cap: 0x8d5a45, gates: [[7.2, 1.3], [19.4, 1.3]] }); }
+/** 2343 N Clark: a slope of shingles over the windows of the store, as steep as a mansard. */
+export function shingles(k: Kit) {
+  const p = k.wall(831.06, -556.43, 836.91, -542.17), S = p.draw, L = Math.hypot(5.85, 14.26) / 2 - 0.9, a = 3.35, b = 5.85, d = 0.95, c = 0x7a6c5a;
+  S.quad([d, a, L], [d, a, -L], [0.3, b, -L], [0.3, b, L], c, M.SHINGLE); S.quad([0.02, a, -L], [d, a, -L], [d, a, L], [0.02, a, L], 0x5d5144); S.quad([0.3, b, L], [0.3, b, -L], [-0.1, b, -L], [-0.1, b, L], 0x5d5144);
+  for (const s of [1, -1]) { S.quad(...(s > 0 ? [[0.02, a, L], [d, a, L], [0.3, b, L], [0.02, b, L]] : [[d, a, -L], [0.02, a, -L], [0.02, b, -L], [0.3, b, -L]]) as [number[], number[], number[], number[]], c, M.SHINGLE); S.box(0.1, b / 2 + 0.25, s * (L + 0.45), 0.3, b + 0.5, 0.9, 0xc9b795, M.BRICK, 'b'); }
+}
