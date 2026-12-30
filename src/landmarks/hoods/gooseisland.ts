@@ -1,4 +1,5 @@
 import { CLYBOURN } from './clybourn-fronts';
+import { CLYBOURN_NORTH } from './clybourn-north';
 import { fronts } from './photo-kit';
 import type { Game } from '../../game/game';
 import { clear, clearWall, group, quarter } from '../exteriors/kit';
@@ -70,7 +71,7 @@ export function gooseisland(g: Game) {
   quarter(g, 'clybournsouth', -830, 170, [['clybourncenter', -855, 105, 240, center], ['furniture', -775, 205, 220, furniture], ['clybourncommons', -812, 268, 220, commons]]);
   // Clybourn north of Webster: the row with the pizza house, and the flats of 2022.
   for (const [ax, az, bx, bz] of [[-1255.77, -252.85, -1250.78, -247.94], [-1245.04, -242.26, -1239.44, -237.04], [-1238.38, -236.2, -1228.54, -226.7], [-1228.45, -226.5, -1223.55, -221.9], [-1222.96, -221.65, -1218.27, -216.74], [-1217.97, -215.98, -1212.22, -210.14]]) { const l = Math.hypot(bx - ax, bz - az), nx = -(bz - az) / l, nz = (bx - ax) / l; clearWall(g, ax, az, bx, bz, 3, { furniture: false }); paint([[ax + nx, az + nz], [bx + nx, bz + nz], [bx - nx, bz - nz], [ax - nx, az - nz]]); }
-  fronts(g, CLYBOURN);
+  fronts(g, [...CLYBOURN, ...CLYBOURN_NORTH]);
   group(g, 'clybournrow', -1225, -225, 260, clybournRow);
   // Southport up to Belden: fronts that carry something of their own.
   for (const [ax, az, bx, bz] of [[-1088.42, -311.87, -1088.62, -305.32], [-1088.67, -351, -1088.81, -320.26], [-1109.51, -362.34, -1109.6, -370.27], [-1112.67, -347.58, -1112.77, -354.44], [-1112.42, -340.27, -1112.52, -346.96], [-1108.19, -317.67, -1108.28, -324.53], [-1112.36, -309.63, -1112.77, -316.34]]) paint([[ax - 1.2, az], [ax + 1.2, az], [bx + 1.2, bz], [bx - 1.2, bz]]);
