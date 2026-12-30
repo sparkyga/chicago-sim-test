@@ -302,7 +302,6 @@ export const depaul: Page[] = [
   { at: [-524.3, -720.8], what: '1100 to 1112 W Montana, 1934: 22 flats round a court', ...court, floors: 3, wall: 0x834638, roof: 0xdcdad3 },
   { at: [-540.6, -168.3], what: '1111 to 1115 W Webster: houses of 1891, a shop turned into a home', ...old, floors: 3, wall: 0x844838, head: 'stone', metal: 'cream', frame: 'black', roof: 0xdcdad3 },
   { at: [-658.8, -157.9], what: '1151 to 1153 W Webster: 14 flats over a barber', ...store, floors: 4, wall: 0x6d3a2e, head: 'hood', metal: 'black', sells: 'hair', roof: 0xdcdad3 },
-  { at: [-71.7, -167.0], what: '2147 to 2151 N Fremont, 1932: 20 flats at the corner of Webster', ...walkup, floors: 3, wall: 0x9b8061, win: 'triple', top: 'coping', set: 2, frame: 'cream', bay: 'square', roof: 0xdcdad3 },
   { at: [-271.8, -167.2], what: '2151 to 2153 N Sheffield, 1910: 21 flats over two cafes', ...store, floors: 4, wall: 0xa59e92, head: 'arch', metal: 'brown', sells: 'cafe', roof: 0xdcdad3 },
   { at: [-172.6, -232.1], what: '2209 to 2211 N Bissell, 1914: 12 flats', ...grey, floors: 3, wall: 0xa29b8f, head: 'stone', roof: 0xdcdad3 },
   { at: [-714.2, -228.6], what: '2210 to 2212 N Racine, 1885: flats', ...old, floors: 4, wall: 0x6e392e, head: 'stone', metal: 'green', frame: 'black', bay: 'slant', roof: 0xdcdad3 },

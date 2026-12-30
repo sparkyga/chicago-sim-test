@@ -56,6 +56,7 @@ export const PARTS: Record<string, Part<Page[]>> = {
   towerssouth: part(() => import('./towerssouth'), (m) => m.towerssouth),
   streetsnorth: part(() => import('./streetsnorth'), (m) => m.streetsnorth),
   streetssouth: part(() => import('./streetssouth'), (m) => m.streetssouth),
+  bucktownStreets: part(() => import('./bucktown-streets'), (m) => m.bucktownStreets),
   western: part(() => import('./western'), (m) => m.western),
   racine: part(() => import('./racine'), (m) => m.racine),
   civic: part(() => import('./civic'), (m) => m.civic),
