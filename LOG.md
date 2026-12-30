@@ -806,7 +806,7 @@ The map brought from 2017 to the end of 2026, fences, better movement, and thous
 
 ### Fronts after street pictures
 
-- About 9,400 of the 22,000 buildings that have a page of their own say that they rest on a street picture, most of them from 2023 and 2024, some from 2016 to 2020. 5,700 of these are houses in rows: somebody read storeys, wall, bay, door, porch, windows and roof off a picture, line by line, and a script made pages of the lines.
+- About 9,500 of the 22,000 buildings that have a page of their own say that they rest on a street picture, most of them from 2023 and 2024, some from 2016 to 2020. 5,700 of these are houses in rows: somebody read storeys, wall, bay, door, porch, windows and roof off a picture, line by line, and a script made pages of the lines.
 - How true they are was counted. Photo, the game before this round and the game after it lay side by side, the last two in an order drawn by lot, for 118 such houses in North Center, Old Town and DePaul: the new one followed the photo more closely 105 times, the old one 5 times, 8 times there was no difference. That is a count of houses with a picture, not of the city, and closer is not right: a strict eye still calls 15 to 22 of 40 of them clearly different or another house. Most often the porch, the color of the wall or the roof is off.
 - A camera's place is off by up to half a lot, on some drives by a whole one. Where that was not certain the house was left alone, but some pages will stand one door too far.
 - The southwest has fewer pictures, many of them from 2018 and 2019 and seen at a slant. About 1,900 houses in Bucktown, on Goose Island and west of Halsted have none.

@@ -181,7 +181,13 @@ In the middle of the round on 3503dfc9, in parts on three machines, without `hou
 
 ## Numbers
 
-Photo pages, on 140eb13e: a line a house, 849 of them 36 KB, 11 KB packed; at that rate 16,000 would be 215 KB packed, in files by part that the worker loads, none of it in the main script (2.80 MB packed, as before the round). Buildings with two pages: 0 of 17,066 pages (`.v2/bin/doubles.py` lists them; the suite `book` is red then). The time to start is not measured yet.
+On 08c8c2cc, those of the version online (7a18865c) in brackets, the same tools for both.
+
+- Pages: 22,179 (16,366), 9,465 of them name a street picture, 5,699 come from the chain. No building has two.
+- Photo pages in the worker, a line a house, about 45 bytes; the main script has 2.83 MB packed (2.80).
+- The folder `dist`: 149.3 MB (163.0), of it 74.0 music.
+- To start, until nothing loads any more: phone 12.9 MB by day, 13.4 by night (18.5), computer 13.6 and 14.1 (19.3). Until the button about 9 on a phone and 10 on a computer (11 to 15). The 15.8 of the last round left out what is fetched after the button.
+- Ten streets, mean: 1,307 k triangles (1,308 k) in 148 draw calls (144); phone 788 k (786 k) in 103 (98). The calls went up by 3.6 and 5.0 a view, most on Roscoe in Lakeview East and on Wells.
 
 ## For the end
 
@@ -189,5 +195,12 @@ Photo pages, on 140eb13e: a line a house, 849 of them 36 KB, 11 KB packed; at th
 
 ## What is left
 
+- Photo houses: a strict eye calls 15 to 22 of 40 clearly different or another house; under 10 was the aim. First porches without room for their stairs (259 pages have them in a slot), roofs the survey has flat, colors.
+- The southwest: hardly an open picture that is not slanting or old; about 1,900 houses in Bucktown, on Goose Island and west of Halsted have none.
+- About 170 large plain houses of side streets in DePaul and Lincoln Park have a page after records or none.
+- Open banks along the tracks (list in `finish-planes.md`), canal and harbor walls, 26 bicycle crossings that cannot be read, eleven courts at the edge of a block of the map without a walk, eleven front doors one does not walk straight out of.
+- `free`: the one red run on dbabf26c; a bus on the deck by the river, -577,868, seed 426622 on a branch of its own.
+- Not looked at by anybody: a real phone. Summer, dusk and snow only here and there.
+- What each part left stands in `finish-<part>.md`, places in `.v2/new/open.md`.
 - **418 pages, 415 of them in `lincolneast.ts` and 3 in `gooseisland.ts`, rest on a photo in a real estate listing**, 25 more on the text or record of one. They are from an earlier round, before such sites were closed to us, and are online. They carry over facts of a front (storeys, color, bay, door), no picture and no text. Where a street photo is sure the page is drawn again after it; the others stay, with their source named as it is, until the owner decides. All were looked up twice in every open street picture. Drawn again: 14, and 404 stay (`plain` counts 405, one page is worded differently); of the 25 none is drawn again. 8 of those that stay have a clear street photo too: 7 carry something made by hand, 2242 N Orchard does not fit the survey.
 - 3651 N Damen (three floors since 2022, permit of 2021) is right near by, drawn by hand; the far view still has the 5.5 m of the survey: `today.json` holds the house as changed, so `raised.json` cannot take it. Five more houses that two photos show taller than the survey have no permit and may be neighbors: 3406 and 3939 N Ashland, 1446 W Barry, 1651 and 2033 W North.
