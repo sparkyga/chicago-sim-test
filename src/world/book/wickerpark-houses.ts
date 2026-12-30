@@ -94,7 +94,6 @@ export const wickerparkhouses: Page[] = [
   { at: [-2023.4, 1443.9], what: '1837 W Evergreen, 1888: four storeys, four flats, red brick (county, survey)', ...BAYED, floors: 4, flat: true, wall: 0x9a4f3f, side: 0x9b7d66, metal: 'green', frame: 'white', door: 0.82, roof: 0xdcdad3 },
   { at: [-2521.9, 1585.2], what: '2115 W Evergreen, 1894: drawn by hand up close, this is for the view from afar', ...FROMFAR, wall: 0xcac2b3, side: 0xcac2b3 },
   // Beach.
-  { at: [-1719.3, 1398.8], what: '1715 W Beach, 1882: four storeys, three flats, brown brick (county, survey)', ...ITALIAN, floors: 4, flat: true, high: 15.3, wall: 0x84604c, side: 0x9b7d66, metal: 'green', frame: 'bronze', door: 0.82, roof: 0xc3c0b8 },
   { at: [-1818.5, 1357.1], what: '1746 W Beach, 1883: three storeys, six flats, grey stone front (county, survey)', ...GREYSTONE, floors: 3, flat: true, wall: 0xb9b09c, side: 0x9a7565, metal: 'brown', door: 0.82, roof: 0x9c9a95 },
   // Bell.
   { at: [-2756.3, 1213.3], what: '1515 N Bell, 1888: three storeys, four flats, brown brick (county, survey)', ...ROMAN, floors: 3, flat: true, wall: 0x735043, side: 0x9b7d66, frame: 'white', door: 0.18, roof: 0xdcdad3 },
@@ -142,7 +141,6 @@ export const wickerparkhouses: Page[] = [
   { at: [-2592, 1794.3], what: '2139 W Crystal, 1997: three storeys, three flats, tan brick (county, survey)', ...BLOCKFOOT, floors: 3, flat: true, high: 12.9, wall: 0xa88a6c, side: 0xa88a70, frame: 'white', door: 0.82, roof: 0xdcdad3 },
   // Dean.
   { at: [-1681.3, 1435.7], what: '1349 N Dean, 1879: three storeys, six flats, its yard cut out of the back (county, survey)', ...CORNICED, floors: 3, flat: true, wall: 0xa9684c, side: 0x9a7565 },
-  { at: [-1693.2, 1434.9], what: '1351 N Dean, year unknown: three storeys, bent round the corner of the lot (county, survey)', ...BAYED, floors: 3, flat: true, wall: 0x7f4336, side: 0x9a7565, top: 'coping', edge: 'none', roof: 0xc3c0b8 },
   // Elk Grove.
   { at: [-1926.2, 1275.4], what: '1410 N Elk Grove, 2025: three storeys, new in 2025, a building site in the photo of that spring (air) (county, survey)', ...DEEP, floors: 3, flat: true, wall: 0xbdb9ae, side: 0x9b978e, round: true, roof: 0xc3c0b8 },
   { at: [-1969.9, 1174.5], what: '1443 N Elk Grove, 2007: three storeys, one family, pale stone front (county, permit, survey)', ...MANSE, floors: 3, flat: true, wall: 0xc3b69d, side: 0xc3b69d, round: true, frame: 'black', door: 0.82, roof: 0x9c9a95 },
@@ -174,7 +172,6 @@ export const wickerparkhouses: Page[] = [
   // N.
   { at: [-1497.6, 1019], what: '1606 W N, 2002: four storeys, three flats, over a shop, red brick (county, survey); after a street picture of 2023', ...BALCONIED, floors: 4, flat: true, side: 0xa88a70, frame: 'bronze', door: 0.27, shop: true, sells: 'gallery', base: 0.15, roof: 0xdcdad3, wall: 0x9e785c, trim: 'limestone', win: 'triple', head: 'none', edge: 'band', top: 'coping' },
   { at: [-1824.3, 1066.4], what: '1747 W North, 2008: three flats over a shop, a frame of white steel with large panes before dark brick; after a street picture of 2023', ...BLOCKFOOT, flat: true, door: 0.82, shop: true, sells: 'clothes', base: 0.15, roof: 0xdcdad3, kind: 'modern', type: 'grid', floors: 4, wall: 0x4b4d50, side: 0x4b4d50, frame: 'white', win: 'wide', top: 'coping', marks: [], bay: 'none', made: true },
-  { at: [-1853.2, 1025.7], what: '1754 W N, 1888: three storeys, eight flats, over shops, orange-red brick (county, survey)', ...CORNICED, floors: 3, flat: true, wall: 0xb5724f, side: 0x9b7d66, metal: 'cream', frame: 'brown', door: 0.18, kind: 'store', shop: true, sells: 'tailor', base: 0.15, roof: 0xdcdad3 },
   // N Wilmot.
   { at: [-2575, 671.8], what: 'N Wilmot, 2015: three storeys, one family, pale stone front (county, survey)', ...MANSE, floors: 3, flat: true, high: 12.8, wall: 0xd3c9b7, side: 0x8f7b6c, frame: 'bronze', door: 0.82, roof: 0xdcdad3 },
   // Oakley.
@@ -229,9 +226,7 @@ export const wickerparkhouses: Page[] = [
   { at: [-1852.3, 800.9], what: 'Wicker Park, 2008: two high storeys, a third set back, one family, red brick (county, permit, survey)', ...FAMILY, floors: 2, flat: true, wall: 0x94523f, side: 0xa79c8c, door: 0.82 },
   { at: [-2047.8, 976.8], what: 'Wicker Park, 2014: three storeys, two flats, dark brick (county, permit, survey)', ...DEEP, floors: 3, flat: true, wall: 0x4d4a48, side: 0xa79c8c, door: 0.73, roof: 0xdcdad3 },
   { at: [-2588.5, 1086.3], what: 'Wicker Park, year unknown: two storeys, the JCYS Lutz Family Center, a day nursery: slate shingles, cast stone and tiles that look like wood, says the web page of its architects (permit, architizer.com by search)', ...LATE, floors: 2, wall: 0x565a5e, side: 0x8d8a84, round: true, win: 'wide', type: 'boxes', box: 0xa9794c, made: true, roof: 0xdcdad3 },
-  { at: [-1894.5, 1558.7], what: '1314 N Wicker Park, 2009: four storeys, four flats, tan brick (county, survey)', ...BALCONIED, floors: 4, flat: true, wall: 0xb49a7a, side: 0xa79c8c, door: 0.27, roof: 0xdcdad3 },
   { at: [-1899.7, 1554.3], what: '1316 N Wicker Park, 2007: four storeys, four flats, pale stone front (county, survey)', ...LIMEFRONT, floors: 4, flat: true, wall: 0xc3b69d, side: 0xa88a70, frame: 'brown', door: 0.82, roof: 0xc3c0b8 },
-  { at: [-1905.2, 1548.9], what: '1320 N Wicker Park, 1907: three storeys, flats (county, survey)', ...LOZENGE, floors: 3, flat: true, wall: 0xb18f6c, side: 0x9a7565, win: 'pair', roof: 0xdcdad3 },
   { at: [-1919.8, 1475.2], what: '1339 N Wicker Park, 1883: four storeys, four flats, red brick (county, survey)', ...ITALIAN, floors: 4, flat: true, wall: 0x7f4336, side: 0x7f4336, round: true, metal: 'black', door: 0.18, roof: 0xc3c0b8 },
   // Wilmont.
   { at: [-2594.7, 706.6], what: '1760 N Wilmont, 2017: three storeys, one family, dark brick (county, survey)', ...PLAINWIDE, floors: 3, flat: true, wall: 0x5f5650, side: 0x9b978e, door: 0.73, roof: 0xc3c0b8 },
@@ -245,17 +240,14 @@ export const wickerparkhouses: Page[] = [
   { at: [-2153.9, 951.3], what: '1629 N Winchester, 2002: three storeys, two flats, pale stone front, pitched roof (air) (county, survey)', ...LIMEFRONT, floors: 3, wall: 0xcfc4ae, side: 0x9a7565, door: 0.18 },
   { at: [-2156.6, 805.8], what: '1711 N Winchester, 1896: three storeys, six flats, red brick, pitched roof (air) (county, survey)', ...CORNICED, floors: 3, wall: 0xa3553f, side: 0xa88a70, frame: 'white', door: 0.18, roof: 0xc3c0b8 },
   { at: [-2208.6, 788.8], what: '1716 N Winchester, 2016: two high storeys, a third set back, one family, pale stone front (county, permit, survey)', ...MANSE, floors: 2, flat: true, wall: 0xc3b69d, side: 0x9b978e, frame: 'brown', door: 0.82 },
-  { at: [-2155.9, 774.2], what: '1721 N Winchester, 2017: three storeys, two flats, pale stone front (county, survey)', ...LIMEFRONT, floors: 3, flat: true, wall: 0xd3c9b7, side: 0x8f7b6c, frame: 'brown', door: 0.82, roof: 0xdcdad3 },
   { at: [-2221.6, 722], what: '1738 N Winchester, 2005: four storeys, one family, pale stone front (county, survey)', ...MANSE, floors: 4, flat: true, wall: 0xc3b69d, side: 0xa88a70, frame: 'green', door: 0.18 },
   { at: [-2211.5, 704.8], what: '1742 N Winchester, 1909: two storeys, six flats, an old workshop, lofts now, terraces all over its roof (air) (county, survey)', ...WORKS, floors: 2, flat: true, wall: 0xa98a66, side: 0x9a7565, roof: 0xc3c0b8 },
   { at: [-2212, 693.8], what: '1748 N Winchester, 2006: four storeys, one family, tan brick (county, survey)', ...FAMILY, floors: 4, flat: true, wall: 0xbda585, side: 0x9b7d66, frame: 'bronze', door: 0.82, roof: 0x757371 },
   // Winnebago.
   { at: [-2825.1, 733.9], what: '1742-1744 N Winnebago, 1996: two storeys, four flats, a row of town houses in the bend of the street (county, survey)', ...ROWS, floors: 2, flat: true, wall: 0x9a6f59, side: 0x9a6f59, roof: 0xdcdad3 },
   // Wolcott.
-  { at: [-2084.7, 1805.6], what: '1214 N Wolcott, 1925: three storeys, three flats, tan brick (county, survey)', ...LOZENGE, floors: 3, flat: true, wall: 0xb99c74, side: 0xa88a70, frame: 'green', door: 0.18, roof: 0xdcdad3 },
   { at: [-2035.7, 1805], what: '1215 N Wolcott, 1892: three storeys, six flats, tan brick (county, survey)', ...ROMAN, floors: 3, flat: true, wall: 0xa98a66, side: 0x9b7d66, frame: 'white', door: 0.18, roof: 0xdcdad3 },
   { at: [-2042, 1695], what: '1249 N Wolcott, 2003: three storeys, four flats, red brick (county, survey)', ...BALCONIED, floors: 3, flat: true, wall: 0x8a4b3d, side: 0xa88a70, frame: 'green', door: 0.27, roof: 0xdcdad3 },
-  { at: [-2040.7, 1637.4], what: '1269 N Wolcott, 1891: three storeys, six flats, red brick (county, survey)', ...BAYED, floors: 3, flat: true, wall: 0xa3553f, side: 0x9a7565, metal: 'green', door: 0.82, roof: 0x757371 },
   { at: [-2038.2, 1623.9], what: '1271 N Wolcott, 2014: two high storeys, a third set back, one family, dark brick (county, permit, survey)', ...PLAINWIDE, floors: 2, flat: true, wall: 0x5f5650, side: 0x5f5650, round: true, door: 0.73, roof: 0x9c9a95 },
   { at: [-2062.7, 1584], what: '1320 N Wolcott, 1999: four storeys, three flats, red brick (county, survey)', ...LINTELS, floors: 4, flat: true, wall: 0x9e5b45, side: 0x9b7d66, frame: 'bronze', door: 0.82, roof: 0xdcdad3 },
   { at: [-2006.8, 1593.9], what: '1327 N Wolcott, 2014: three storeys, three flats, dark brick (county, survey)', ...PLAINWIDE, floors: 3, flat: true, wall: 0x55524f, side: 0x55524f, round: true, door: 0.27, roof: 0xdcdad3 },
@@ -265,12 +257,9 @@ export const wickerparkhouses: Page[] = [
   { at: [-2104.2, 893.4], what: '1646-1648 N Wolcott, 2022: two high storeys, a third set back, one family, pale brick (county, permit, survey)', ...MANSE, floors: 2, flat: true, wall: 0xc9c5bb, side: 0xa79c8c, door: 0.18, roof: 0xdcdad3 },
   { at: [-2104.7, 802.8], what: '1710-1712 N Wolcott, 2006: three storeys, one family, pale stone front (county, permit, survey)', ...MANSE, floors: 3, flat: true, wall: 0xc3b69d, side: 0xa88a70, frame: 'black', door: 0.18, roof: 0x9c9a95 },
   // Wood.
-  { at: [-1890.6, 1589.7], what: '1300 N Wood, 2006: four storeys, four flats, tan brick (county, survey)', ...BALCONIED, floors: 4, flat: true, wall: 0xb49a7a, side: 0x9a7565, door: 0.73, roof: 0xdcdad3 },
   { at: [-1821.8, 1584], what: '1311-1313 N Wood, 1893: three storeys, three flats, wide, at the bend of Ellen Street (county, survey)', ...ROMAN, floors: 3, flat: true, wall: 0x84513f, side: 0x84513f, round: true, bay: 'slant', roof: 0xdcdad3, made: true },
   { at: [-1843.3, 1341.8], what: '1425 N Wood, 1898: three storeys, six flats, grey stone front (county, survey)', ...GREYSTONE, floors: 3, flat: true, wall: 0xb9b09c, side: 0xa88a70, frame: 'brown', door: 0.82 },
   { at: [-1891.4, 1300.2], what: '1438 N Wood, 2008: three storeys, three flats, pale stone front (county, permit, survey)', ...LIMEFRONT, floors: 3, flat: true, high: 12.9, wall: 0xc3b69d, side: 0x9b978e, frame: 'black', door: 0.18, roof: 0x9c9a95 },
-  { at: [-1894.6, 1293.7], what: '1440 N Wood, 2006: three storeys, six flats, brown brick (county, survey)', ...LINTELS, floors: 3, flat: true, wall: 0x84604f, side: 0x9b7d66, frame: 'black', door: 0.18, roof: 0xdcdad3 },
-  { at: [-1842.6, 1283.7], what: '1441 N Wood, 1992: two storeys, six flats, six lofts with a wide front (county, survey)', ...WORKS, floors: 2, flat: true, wall: 0x9e5b45, side: 0x9b7d66, roof: 0xdcdad3 },
   { at: [-1893.7, 1270.1], what: '1448 N Wood, 1880: three storeys, six flats, orange-red brick, pitched roof (air) (county, survey)', ...ARCHED, floors: 3, wall: 0xa9684c, side: 0xa88a70, frame: 'green', door: 0.18, roof: 0x9c9a95 },
   { at: [-1896, 1227.3], what: '1502 N Wood, 1999: three storeys, three flats, brown brick, pitched roof (air) (county, survey)', ...LINTELS, floors: 3, wall: 0x7a5a4a, side: 0xa88a70, frame: 'black', door: 0.18, roof: 0x9c9a95 },
   { at: [-1894.5, 1135.6], what: '1532 N Wood, 2002: three storeys, three flats, pale stone front (county, permit, survey)', ...LIMEFRONT, floors: 3, flat: true, wall: 0xcfc4ae, side: 0x9a7565, door: 0.82, roof: 0x9c9a95 },
@@ -278,6 +267,5 @@ export const wickerparkhouses: Page[] = [
   { at: [-1850.7, 1112.1], what: '1541 N Wood, 2017: four storeys, two flats, pale stone front (county, permit, survey)', ...LIMEFRONT, floors: 4, flat: true, wall: 0xd3c9b7, side: 0x8f7b6c, frame: 'black', door: 0.18, roof: 0xc3c0b8 },
   { at: [-1902.5, 1106], what: '1542 N Wood, 1898: three storeys, four flats, brown brick (county, survey)', ...ROMAN, floors: 3, flat: true, wall: 0x735043, side: 0x9b7d66, frame: 'green', door: 0.18, roof: 0xc3c0b8 },
   { at: [-1848.6, 989.9], what: '1615 N Wood, 1894: three storeys, six flats, orange-red brick (county, permit, survey)', ...CORNICED, floors: 3, flat: true, wall: 0xb0654a, side: 0x9a7565, metal: 'cream', door: 0.18, roof: 0xdcdad3 },
-  { at: [-1850.9, 961.6], what: '1625 N Wood, 1890: three storeys, five flats, grey stone front, pitched roof (air) (county, survey)', ...GREYSTONE, floors: 3, wall: 0xb0a792, side: 0xa88a70, frame: 'bronze', door: 0.82, roof: 0xdcdad3 },
   { at: [-1890.5, 866.4], what: '1652 N Wood, 1873: three storeys, three flats, a long side on Wabansia, a corner house (county, permit, survey)', ...ITALIAN, floors: 3, flat: true, wall: 0x8c4a3a, side: 0x8c4a3a, round: true, roof: 0xc3c0b8, made: true },
 ];

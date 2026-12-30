@@ -922,7 +922,6 @@ export const bucktown: Page[] = [
   { at: [-1917.4, -127.3], what: '1809 W Webster', sells: 'pet', roof: 0xdcdad3 },
   // Large stores, by the name on the map and a license of December 2026
   { at: [-1805, -54], what: 'Kohl’s, 2140 N Elston: one large store, no row of shops', kind: 'bigbox', shop: false, sells: 'clothes', roof: 0xc3c0b8 },
-  { at: [-2737, 699], what: 'Northwestern Medicine Bucktown, a low clinic at Milwaukee and the trail', kind: 'bigbox', shop: false, roof: 0xdcdad3 },
   // Shops on Fullerton and Ashland, after the licenses of December 2026
   { at: [-2191.8, -523.3], what: '1917 W Fullerton, picture from the air of October 2024: low shops in tan plaster round a parking corner, a green front, a grey roof', kind: 'store', shop: true, sells: 'florist', flat: true, wall: 0xc0ab88, side: 0xb39f80, roof: 0xa3a19b, round: true, trim: 'cream', frame: 'black', win: 'wide', head: 'none', top: 'coping', edge: 'none', marks: [], bay: 'none' },
   { at: [-2284.5, -538.0], what: '1949 W Fullerton, 1987, picture from the air of October 2024: a drive-in with orange walls and a steep red awning', kind: 'store', shop: true, sells: 'restaurant', flat: true, wall: 0xc67a40, side: 0xc67a40, round: true, trim: 'red', frame: 'black', win: 'wide', head: 'none', top: 'coping', edge: 'band', marks: [], bay: 'none' },
