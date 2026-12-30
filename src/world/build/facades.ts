@@ -112,9 +112,11 @@ export function buildFacades(p: Pack, land?: { at(x: number, z: number): number 
       for (let r = pr0[p]; r < pr0[p + 1]; r++) for (let s = rv0[r], e = rv0[r + 1], i = s; i < e; i++) {
         if (door && !(vf[i] & 4)) continue;
         const j = i + 1 < e ? i + 1 : s, cx = vxy[i * 2] * 0.01 - ax, cz = vxy[i * 2 + 1] * 0.01 - az, ex = vxy[j * 2] * 0.01 - ax, ez = vxy[j * 2 + 1] * 0.01 - az;
-        if (Math.abs(cx * dz - cz * dx) > 0.03 * L || Math.abs(ex * dz - ez * dx) > 0.03 * L) continue;
-        const t0 = Math.max(0, (cx * dx + cz * dz) / (L * L)), t1 = Math.min(1, (ex * dx + ez * dz) / (L * L)); // the same way round, or they look away from each other
-        if (t1 - t0 > 0.05 / L) out.push([t0, t1]);
+        const u0 = (cx * dx + cz * dz) / (L * L), u1 = (ex * dx + ez * dz) / (L * L), t0 = Math.max(0, u0), t1 = Math.min(1, u1); // the same way round, or they look away from each other
+        if (t1 - t0 <= 0.05 / L) continue;
+        // How far apart they are where both stand: a long wall may lie flush here and be a hand's breadth off at its other end.
+        const c = (cx * dz - cz * dx) / L, f = ((ex * dz - ez * dx) / L - c) / (u1 - u0); if (Math.abs(c + (t0 - u0) * f) > 0.03 || Math.abs(c + (t1 - u0) * f) > 0.03) continue;
+        out.push([t0, t1]);
       }
     }
     out.sort((m, n) => m[0] - n[0]);
@@ -164,7 +166,7 @@ export function buildFacades(p: Pack, land?: { at(x: number, z: number): number 
         const dx = bx - ax, dz = bz - az, l = Math.hypot(dx, dz) || 1, nx = -dz / l, nz = dx / l, m0 = l2;
         if (st === STYLE.INDUSTRIAL && !shop && (f & 7) === 6 && !(f & (BAY | TRIM)) && L > 13 && !(l2 & MARK.GARDEN)) { if (told.some((n) => n[0] * nx + n[1] * nz > 0.7)) l2 |= MARK.GARDEN; else { told.push([nx, nz]); works ||= placeOf(next(WORKS)) + 1; } }
         plan = st === STYLE.INDUSTRIAL && works && !(f & (SHOP | TRIM)) ? works : w8 > 255 ? w8 >> 8 /* a name over a shop, see nameId */ : f & (TRIM | SHOP) ? 0 : !K.plan ? 0 : (f & 7) === 6 && !(f & BAY) ? K.plan : flank && (f & 3) === 2 && !(f & BAY) ? K.plan | 7 : K.plan & ~7;
-        entry = K.entry && (f & 7) === 6 && !(f & (BAY | TRIM)) ? (K.entry > 127 ? K.entry - 256 : K.entry) : 0;
+        entry = K.paint && f & SHOP && !(f & (BAY | TRIM)) ? K.paint : K.entry && !(f & SHOP) && (f & 7) === 6 && !(f & (BAY | TRIM)) ? (K.entry > 127 ? K.entry - 256 : K.entry) : 0;
         const w = vert(ax, yb, az, nx, 0, nz, c, u0, yb - o, L, H, f, lv, s8, w8);
         vert(bx, yb, bz, nx, 0, nz, c, u1, yb - o, L, H, f, lv, s8, w8);
         vert(bx, hb, bz, nx, 0, nz, c, u1, hb - o, L, H, f, lv, s8, w8);
@@ -504,10 +506,10 @@ export function buildFacades(p: Pack, land?: { at(x: number, z: number): number 
               // Not into the house next door, whose wall may stand before this one, and over the heads of those who pass, also where the street rises along the front.
               const open = (u: number) => [0.3, 1.15].every((d) => { const c = P(u, d, 0); return Math.abs(c[0]) > 127 || Math.abs(c[2]) > 127 || free(c[0], c[2]); }); if (!open(mid)) return;
               let u0 = t.u0 + 0.32 + (t.way < 0 ? 1.22 : 0), u1 = t.u1 - 0.32 - (t.way > 0 ? 1.22 : 0); while (u0 < mid && !open(u0)) u0 += 0.25; while (u1 > mid && !open(u1)) u1 -= 0.25;
-              const W = u1 - u0, over = W < 1.2 ? OVER.NONE : old ? (roll < 0.42 && t.trade ? OVER.AWNING : OVER.NONE) : t.over, rise = land ? Math.max(...[u0, mid, u1].map((u) => { const c = P(u, 1.1, 0); return land.at(c[0] + 128, c[2] + 128); })) - o : 0;
+              const W = u1 - u0, over = W < 1.2 ? OVER.NONE : K.cloth !== undefined ? (t.over === OVER.NAMED ? OVER.NAMED : OVER.AWNING) : old ? (roll < 0.42 && t.trade ? OVER.AWNING : OVER.NONE) : t.over, rise = land ? Math.max(...[u0, mid, u1].map((u) => { const c = P(u, 1.1, 0); return land.at(c[0] + 128, c[2] + 128); })) - o : 0;
               if (over === OVER.AWNING || over === OVER.NAMED) {
                 // The one with the name on it covers the sign and hangs lower and steeper.
-                const by = over === OVER.NAMED, cc = by ? NAMED[Math.floor(dice(sd, 50 + k) * NAMED.length)] : CLOTH[Math.floor(dice(sd, 50 + k) * CLOTH.length)], d = by ? 1.0 : 1.15, lift = Math.min(0.42, Math.max(0, rise + 2.25 - (by ? 2.68 : 2.26))) /* flatter, so that the sign over it stays free */, y = o + (by ? 3.94 : 3.12), z = y - (by ? 1.02 : 0.62) + lift, stuff = !by && dice(sd, 60 + k) < 0.35 ? STUFF.STRIPES : STUFF.CLOTH;
+                const by = over === OVER.NAMED, cc = K.cloth !== undefined ? rgb(K.cloth) : by ? NAMED[Math.floor(dice(sd, 50 + k) * NAMED.length)] : CLOTH[Math.floor(dice(sd, 50 + k) * CLOTH.length)], d = by ? 1.0 : 1.15, lift = Math.min(0.42, Math.max(0, rise + 2.25 - (by ? 2.68 : 2.26))) /* flatter, so that the sign over it stays free */, y = o + (by ? 3.94 : 3.12), z = y - (by ? 1.02 : 0.62) + lift, stuff = !by && dice(sd, 60 + k) < 0.35 ? STUFF.STRIPES : STUFF.CLOTH;
                 piece(P(u0, d, z), P(u1, d, z), P(u1, 0.02, y), P(u0, 0.02, y), cc, by ? STUFF.NAMED : stuff, by ? t.name : 0, W, by ? 1.42 : 1); piece(P(u0, d, z - 0.24), P(u1, d, z - 0.24), P(u1, d, z), P(u0, d, z), cc, stuff, 0, W, 0.24);
                 piece(P(u1, d, z), P(u0, d, z), P(u0, 0.02, y - 0.05), P(u1, 0.02, y - 0.05), cc.map((q) => 40 + q * 0.75), STUFF.CLOTH); const A = P(u0, 0.02, y), B = P(u1, 0.02, y);
                 piece(P(u0, 0.02, z), P(u0, d, z), A, A, cc, STUFF.CLOTH); piece(P(u1, d, z), P(u1, 0.02, z), B, B, cc, STUFF.CLOTH);

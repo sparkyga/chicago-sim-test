@@ -46,6 +46,8 @@ export interface Page {
   attic?: 0 | 1 | 2 | 3;
   /** The colour of the front door, as in 0x8a1f1a. */
   leaf?: number;
+  /** Shops: the colour of the frames and the panels under the panes, and that of the awnings. With `cloth` every shop of the house has an awning. */
+  paint?: number; cloth?: number;
   /** The door stands a step back in the wall, in a frame of stone. */
   deep?: true;
   /** The roof over the door or the porch has a small gable to the street. */

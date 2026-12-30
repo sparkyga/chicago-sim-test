@@ -64,8 +64,9 @@ Cost on the ten streets: 1,308 k triangles before and after, the same draw calls
 
 - **Storeys over shops** (498,-1690; 490,-1868; 392,-1534): a higher block counted its floors from the ground, not from the top of the shop, and a strip of wall over the shops had a squeezed row of windows. Of 478 buildings with shops, several blocks and storeys from a page 165 had as many as the page says, now 411. 326 lower blocks lose the squeezed row. 30 that were right have one storey too few now (such as -3334.3,-3812.3; -2925.5,-1898.1): their blocks end between two floors.
 - **New words for pages** (`src/world/book/index.ts`): `leaf` the colour of the front door (five steps of red, green and blue each), `deep` a door that stands back in a frame of stone, `peak` a small gable over the door or the steps, `dormer` one with a gable or a hipped roof of its own. The dormer needs a roof that rises from the street, else nothing is drawn. No page has any of these words yet; they were tried on twelve houses and seen in winter at noon.
+- **Colours of shops**: `paint` for the frames and the panels under the panes, `cloth` for the awnings; with `cloth` every shop of the house gets an awning. One colour for all shops of a building. Tried on eight houses, winter at noon.
 - A porch on brick piers has no iron rail on its roof any more on houses with a page. On houses by rule two in five still may.
-- Not taken: `iron`, `block`, `paint`, `cloth`, `bayTo`, `upper`, `porch: 'closed'`. Not mended: a full porch comes out as a small roof where the outline of the survey holds the porch already (14 of 40 in North Center).
+- Not taken: `iron`, `block`, `bayTo`, `upper`, `porch: 'closed'`. Not mended: a full porch comes out as a small roof where the outline of the survey holds the porch already (14 of 40 in North Center).
 
 ## From `open.md`
 

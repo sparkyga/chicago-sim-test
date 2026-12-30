@@ -25,6 +25,7 @@ export const PARTS: Record<string, Part<Page[]>> = {
   wickerparkPhotos: part(() => import('./wickerpark-photos'), (m) => m.seen),
   wrigleyvillePhotos: part(() => import('./wrigleyville-photos'), (m) => m.seen),
   rest: part(() => import('./rest'), (m) => m.rest),
+  depaulfronts: part(() => import('./depaul-fronts'), (m) => m.depaulfronts),
   lakeviewwest: part(() => import('./lakeviewwest'), (m) => m.lakeviewwest),
   lakevieweast: part(() => import('./lakevieweast'), (m) => m.lakevieweast),
   lakevieweast2: part(() => import('./lakevieweast-south'), (m) => m.sides),

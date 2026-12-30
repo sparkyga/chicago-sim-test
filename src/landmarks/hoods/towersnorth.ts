@@ -297,6 +297,8 @@ function n2500(H: High) {
   for (const i of [1, 3, 5, 7, 9, 10]) {
     const e = E[i], n = Math.max(1, Math.round(e.l / 6.4)), w = e.l / n;
     for (let j = 0; j <= n; j++) H.bar(e, Math.max(0, j * w - 0.9), Math.min(e.l, j * w + 0.9), y0, y1 - 2, 0.4, C, M.CONCRETE, 0, 'tb');
+    // Toward Lakeview Avenue the glass is only divided by a dark strip at every floor, with one stack of cream balconies near the south corner (street photo of 2023).
+    if (i < 9) { for (let j = 0; j < n; j++) for (let f = -3; f < 31; f++) { const y = 17.4 + f * 2.72; if (i === 7 && j === n - 1) H.balcony(e, j * w + 1, (j + 1) * w - 1, y, 0.9, C, 0x3a3f42); else H.bar(e, j * w + 0.9, (j + 1) * w - 0.9, y - 0.35, y + 0.35, 0.16, 0x3d464c, 0, 0, 'k'); } continue; }
     for (let j = 0; j < n; j++) for (let f = 0; f < 31; f++) H.balcony(e, j * w + 1, (j + 1) * w - 1, 17.4 + f * 2.72, 1.3, 0x8a5b4a, 0x4a3f3a);
   }
 }

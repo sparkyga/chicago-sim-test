@@ -49,6 +49,7 @@ The side streets were walked once, 988 views from the opposite sidewalk, 840 of 
 
 ## Checks
 
-On the merge with the common branch of 04:03: `tsc` clean, `book` 10/10, `near` 8/8 (made again), `fronts` 9/9, `papers` 33/33. `free` 11/12 while other things ran (somebody on foot got in with the polar bears at 1374,-434, 3 km from here), alone 12/12. `houses` was not run.
-Cost of five views on North, Milwaukee, Division and Ashland: 1,323 k triangles, 1,330 k on the common branch, at most four calls more.
+On the merge with the common branch of 04:24: `tsc` clean, `book` 10/10, `near` 8/8, `fronts` 9/9, `papers` 33/33. `free` was run on the merge before (04:03): 11/12 while other things ran (somebody on foot got in with the polar bears at 1374,-434, 3 km from here), alone 12/12. `houses` was not run.
+Cost of five views on North, Milwaukee, Division and Ashland, on the merge of 04:03: 1,323 k triangles, 1,330 k on the common branch, at most four calls more.
+`KEPT=1 book.py` makes the same pages from `.v2/photos/lines/` alone.
 To be made again: `hung.ts` and `houses.bin` (about forty-five new pages with `made`, new colours and storeys).
