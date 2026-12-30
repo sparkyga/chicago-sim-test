@@ -48,6 +48,7 @@ Began on ef04fc82, December 30, 02:12 UTC. Online before the round: 7a18865c.
 | play 2, done | b8e14876e | cars that swing out judge the narrowest place (6 of 16 scenes touched, now 0); every front door with steps walked out of: 23 of 16,283 not straight, 10 of them beyond the map, 11 left, nobody shut in | the 11 in its report |
 | plain, done | 7ec7908df | 291 large buildings without a look of their own have a page, 23 after street photos, 268 from records only; five long blocks of Lincoln, Clark and Webster after photos; 13 houses in doubt mended | plausible guesses, not facts, where no photo is named; rows of town houses with one or two doors in place of one each |
 | photo-factory 6 | 35cba229b | a dark or bracketed cornice on stone stays one, a rounded corner is no bay, blank ground floors stay blank; 6,488 houses with a line, 5,642 pages, 449 drawn by hand stay, 397 left alone | |
+| photo-factory 7 | a088d8eee | doors and shop fronts in the 17 colours the pages name: to the shader red and wood were one color, and so were all dark ones, about 900 lines name one | |
 
 ### Houses of the chain beside their photos
 
@@ -76,6 +77,8 @@ Forty other houses in the first three counts, the forty of the third in the four
 | oldtown, 40 | 37 | 2 | 1 |
 | depaul, 38 (two have no usable photo) | 28 | 3 | 7, all but one the McCormick row, by hand in both |
 | together, 118 | 105 | 5 | 8 |
+
+What the drawing of the night brought apart from the reading: northcenter, the same forty, 287fd6ae (04:42) against 0f0ec33b (05:50): now closer 27, before closer 8, no difference 5; chance alone gives that in 2 of 1,000 cases. About fifteen of the 27 for wider porches. Of the eight one led to a fault for all (colours of doors, mended in photo-factory 7), two went to `fronts`, one to `windows`.
 
 All these houses have a page after a photo now, mostly after the very picture that the helper sees. So the number says that the drawing follows its photo. It says nothing about houses that no picture shows, and "closer" is not "right": see the grades above.
 
