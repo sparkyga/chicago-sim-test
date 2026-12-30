@@ -49,11 +49,12 @@ t.ok(T.faults.red === 0, `nobody else runs a red light (${T.faults.red})`);
     found.push(S.lane.x.length); const c = S.truck, w = c.hw, from = [c.x, c.z]; let last = [c.x, c.z], most = 0;
     s.run(SECS, () => {
       if (!S.lane) return true; const l = c.len / 2, y = W.surface(c.x, c.z).y, K = W.collision, own = K.moving.slice(); K.moving.length = 0;
+      if (K.within(c.x, c.z, c.hx, c.hz, l, w, y + 0.5, y + 3.2)) bad.push(`${c.x.toFixed(0)},${c.z.toFixed(0)}`); // a pole or a corner between the points as well
       for (const f of [-l, -l / 2, 0, l / 2, l]) { for (const o of [-w, 0, w]) if (K.blocked(c.x + c.hx * f - c.hz * o, c.z + c.hz * f + c.hx * o, y + 0.5, y + 3.2)) bad.push(`${c.x.toFixed(0)},${c.z.toFixed(0)}`); if (![1, -1].some((e) => [0.3, 0.6, 0.8].every((g) => { const o = e * (w + g); return !K.blocked(c.x + c.hx * f - c.hz * o, c.z + c.hz * f + c.hx * o, y + 0.4, y + 1.8); }))) tight.push(`${c.x.toFixed(0)},${c.z.toFixed(0)}`); }
       K.moving.push(...own); drove += Math.hypot(c.x - last[0], c.z - last[1]); ran += DT; if (Math.hypot(c.x - last[0], c.z - last[1]) > 0.3) bad.push('jump'); last = [c.x, c.z]; most = Math.max(most, Math.hypot(c.x - from[0], c.z - from[1]));
     }, DT); if (most > 8) end++;
     if (S.lane) { // somebody steps before it: it stops
-      const o = 1.2; P.x = c.x + c.hx * (c.len / 2 + 2 + o); P.z = c.z + c.hz * (c.len / 2 + 2 + o); P.y = W.surface(P.x, P.z).y; const p = [P.x, P.z]; S.done = false; S.wait = 0; S.stop = S.lane.x.length - 1 - c.len / 2; s.run(4, () => { P.x = p[0]; P.z = p[1]; P.y = W.surface(P.x, P.z).y; }, DT); const f = (P.x - c.x) * c.hx + (P.z - c.z) * c.hz - c.len / 2; if (f < 0.6) bad.push(`over the player ${f.toFixed(1)}`);
+      const o = 1.2; P.x = c.x + c.hx * (c.len / 2 + 2 + o); P.z = c.z + c.hz * (c.len / 2 + 2 + o); P.y = W.surface(P.x, P.z).y; const p = [P.x, P.z]; L.last = [...p]; /* not somewhere else, or the truck is taken away */ S.done = false; S.wait = 0; S.stop = S.lane.x.length - 1 - c.len / 2; s.run(4, () => { P.x = p[0]; P.z = p[1]; P.y = W.surface(P.x, P.z).y; }, DT); const f = (P.x - c.x) * c.hx + (P.z - c.z) * c.hz - c.len / 2; if (f < 0.6) bad.push(`over the player ${f.toFixed(1)}`); if (!S.lane) bad.push('gone before the player');
     }
   }
   delete L.hidden; t.ok(found.length >= 4, `alleys for the garbage truck at ${found.length} of 6 places, ${found.join(', ')} m long, ${tries} tries`); t.ok(!bad.length, `it runs into nothing on ${drove.toFixed(0)} m ${few(bad)}`); t.ok(!tight.length, `and there is always room to get by ${few(tight)}`); t.ok(end >= found.length - 1, `it gets on: ${(drove / ran).toFixed(1)} m/s with its stops`); }

@@ -138,11 +138,12 @@ export class Service {
     // Smooth, then drive it once in thought: does the body fit everywhere, and can somebody get by?
     const X = all.map((_, i) => { let q = 0, m = 0; for (let k = Math.max(0, i - 3); k <= Math.min(n - 1, i + 3); k++) { q += all[k][0]; m++; } return q / m; }), Z = all.map((_, i) => { let q = 0, m = 0; for (let k = Math.max(0, i - 3); k <= Math.min(n - 1, i + 3); k++) { q += all[k][1]; m++; } return q / m; });
     const W = this.g.world, c = this.truck, l = c.len / 2, on = (v: number): [number, number] => { const i = Math.max(0, Math.min(n - 2, Math.floor(v))), f = v - i; return [X[i] + (X[i + 1] - X[i]) * f, Z[i] + (Z[i + 1] - Z[i]) * f]; }, m0 = Math.ceil(l) + 1; let from = 0, to = 0, start = m0;
-    for (let v = m0; v < n - m0; v++) {
-      const [bx, bz] = on(v + c.rear), [fx, fz] = on(v + c.front), q = Math.hypot(fx - bx, fz - bz) || 1, ux = (fx - bx) / q, uz = (fz - bz) / q, mx = bx - ux * c.rear, mz = bz - uz * c.rear;
-      const free = (f: number, o: number) => { const px = mx + ux * f - uz * o, pz = mz + uz * f + ux * o, y = W.surface(px, pz).y; return !W.collision.blocked(px, pz, y + 0.35, y + 3.45); }, along = [-l - 0.1, -l * 0.66, -l * 0.33, 0, l * 0.33, l * 0.66, l + 0.1];
-      const ok = along.every((f) => [-1, -0.5, 0, 0.5, 1].every((k) => free(f, k * (c.hw + 0.12))) && [1, -1].some((e) => [0.3, 0.6, 0.85].every((o) => free(f, e * (c.hw + o)))));
-      if (!ok) { start = v + 1; continue; } if (v - start > to - from) { from = start; to = v; }
+    for (let v = m0; v < n - m0; v += 0.5) {
+      const [bx, bz] = on(v + c.rear), [fx, fz] = on(v + c.front), q = Math.hypot(fx - bx, fz - bz) || 1, ux = (fx - bx) / q, uz = (fz - bz) / q, mx = bx - ux * c.rear, mz = bz - uz * c.rear, K = W.collision;
+      // The body with a hand's breadth around it, against everything, poles and the corners of walls too; and beside it somebody has to get by, on one side or the other.
+      const free = (f: number, o: number, l: number, w: number) => { const px = mx + ux * f - uz * o, pz = mz + uz * f + ux * o, y = W.surface(px, pz).y; return !K.within(px, pz, ux, uz, l, w, y + 0.35, y + 3.45); };
+      const ok = free(0, 0, l + 0.1, c.hw + 0.12) && [-l, -l * 0.66, -l * 0.33, 0, l * 0.33, l * 0.66, l].every((f) => [1, -1].some((e) => free(f, e * (c.hw + 0.5), 0.05, 0.35)));
+      if (!ok) { start = Math.floor(v) + 1; continue; } if (v === Math.floor(v) && v - start > to - from) { from = start; to = v; }
     }
     if (to - from < 20) return null; const i0 = from - m0 + 1, i1 = to + m0; return { x: X.slice(i0, i1), z: Z.slice(i0, i1) }; // half a truck more at both ends
   }
