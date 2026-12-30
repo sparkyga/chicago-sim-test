@@ -101,7 +101,7 @@ Waiting: `houses.bin` once after the last chain; then the lists. `streets.bin` h
 
 **Made at 04:48**: `hung.ts` on 1fd954e9 (4,900 lines), `houses.bin` after it. A page with `flat` counts for nothing once `hung.ts` knows the house: 80 fronts drawn this round on a flat roof have `level: true` now, which counts always (`.v2/bin/level.py COMMIT` right after `hung.ts`, COMMIT is the one of the `hung.ts` before). Both once more after the last drawing.
 
-**Again at 06:12** on 832824bd5: `walks rounds wider shards stripes passages`, 23 tiles or so for crossings and alleys.
+**Again at 06:08** on 832824bd5: `walks rounds wider shards stripes passages`, 23 tiles or so for crossings and alleys.
 
 **Again at 04:02** on 48cc883c: `build_walks rounds wider shards passages` on the tiles as they are, 12 tiles.
 
