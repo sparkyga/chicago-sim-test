@@ -3,7 +3,7 @@ import { BAY, CREST, EDGE, ENTRY, FRAME, KIND, METAL, OVER, TRADES, TRIM, WINDOW
 /** Fronts read off street photos by the thousand, in files `…-photos.ts` that .v2/photos/book.py writes. A house is `[x, z, 'letters', what else a page can say]`. Every letter stands in its place for one word, 0 to 9 and a to z for the
  *  first and the later ones of a list in index.ts, `-` for what the photo does not show: kind, wall (two letters, WALL below), floors, base in steps of 15 cm, trim, frame, win, head, top, edge, metal, bay, door in tenths, porch,
  *  marks (1 belt, 2 quoins, 4 garden, 8 rough), set, more (1 flat, 2 a shop, 4 no shop, 8 two doors), what it sells, the month of the photo (from January 2014, two letters), then, where somebody has looked for it,
- *  more again (1 over: one, 2 over: even, 4 oriel, 8 foot of stone, 16 wing) and attic, the colour of the front door (LEAF below), more once again (1 deep, 2 peak, 4 terrace, 8 block), dormer (1 with a gable, 2 hipped), then the paint of a shop front and its awnings (LEAF), and how many openings the second floor has side by side. New letters go to the end. */
+ *  more again (1 over: one, 2 over: even, 4 oriel, 8 foot of stone, 16 wing) and attic, the colour of the front door (LEAF below), more once again (1 deep, 2 peak, 4 terrace, 8 block, 16 blank), dormer (1 with a gable, 2 hipped), then the paint of a shop front and its awnings (LEAF), and how many openings the second floor has side by side. New letters go to the end. */
 export type Seen = [x: number, z: number, is: string, more?: Partial<Page>];
 
 /** What people call the colours of a front: brick, stone, then paint and boards. The words are in .v2/photos/book.py in the same order. New ones go to the end. */
@@ -28,7 +28,7 @@ export const photos = (list: Seen[]): Page[] => list.map(([x, z, is, more]) => {
   if (v.marks >= 0) p.marks = ['belt', 'quoins', 'garden', 'rough'].filter((_, i) => v.marks & (1 << i));
   if (v.more > 0) { if (v.more & 1) p.flat = true; if (v.more & 6) p.shop = !!(v.more & 2); if (v.more & 8) p.doors = 2; }
   if (v.more2 > 0) { if (v.more2 & 3) p.over = v.more2 & 1 ? 'one' : 'even'; if (v.more2 & 4) p.oriel = true; if (v.more2 & 8) p.foot = 'stone'; if (v.more2 & 16) p.wing = true; } if (v.attic >= 0) p.attic = v.attic; if (v.leaf >= 0) p.leaf = LEAF[v.leaf];
-  if (v.more3 > 0) for (const [i, k] of ['deep', 'peak', 'terrace', 'block'].entries()) if (v.more3 & (1 << i)) p[k] = true; if (v.paint >= 0) p.paint = LEAF[v.paint]; if (v.cloth >= 0) p.cloth = LEAF[v.cloth]; if (v.row > 0) p.row = v.row; if (v.dormer > 0) p.dormer = v.dormer === 2 ? 'hip' : 'gable';
+  if (v.more3 > 0) for (const [i, k] of ['deep', 'peak', 'terrace', 'block', 'blank'].entries()) if (v.more3 & (1 << i)) p[k] = true; if (p.blank && p.side === undefined) p.side = p.wall; if (v.paint >= 0) p.paint = LEAF[v.paint]; if (v.cloth >= 0) p.cloth = LEAF[v.cloth]; if (v.row > 0) p.row = v.row; if (v.dormer > 0) p.dormer = v.dormer === 2 ? 'hip' : 'gable';
   p.behind = p.porch === 'wide' || p.porch === 'posts' || p.porch === 'piers';
   return { ...p, ...more } as unknown as Page;
 });

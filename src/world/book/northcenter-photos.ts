@@ -879,7 +879,6 @@ export const seen = photos([
   [-2727.3, -3356.6, '20b29100050-082404-3f00-00--4', { gable: [7.6, 9.2, 91] }], // 2147 W Grace St: white painted brick, very tall ground floor windows
   [-2135.3, -2512.9, '20022001200-0--004-3g0--00--3'], // 1844-1848 W Henderson: round arched upper windows with pale stone surrounds
   [-2967.9, -3745.4, '500--705530-0--002-360--00-d-'], // 2257 W Irving Park Rd 301: tall narrow windows at the left, black awning
-  [-2211.4, -3768.6, '206221-3500-0--100-360--00--3'], // 1907 W Irving Park Road: red brick upper floor set back, stone band below it
   [-2280.3, -3768, '200360100122182504-360-000--4'], // 1929 W Irving Park Road: red doors, pale stone bands
   [-2287.8, -3770.4, '30c42202521-0-50-0-360--00--1'], // 1933 W Irving Park Road: balconies between tall stone columns
   [-2539.7, -3761.2, '30d2d010021-1824-4-3f0--00--4'], // 2047 W Irving Park Road: long stairs with white iron rails, porch on iron posts

@@ -7,16 +7,20 @@ export const seen = photos([
   [-288.1, -3288.5, '20535002030-080514-3f0--00--3', { roof: 0xc3c0b8 }], // -: carved stone door surround, stone bands, small diamond ornaments
   [-312.7, -3258, '200330100122140c05-3e0--00--4', { high: 9.5 }], // -: carved stone door frame with curved pediment, stone base, barred basement windows
   [-321, -3593, '20651010000-0--804-3ea--00--2', { roof: 0xc3c0b8 }], // -: pale stone ground floor, windows stacked in two upright strips
+  [-381.1, -2029.5, '10q-14--600-0800-4-380-a00---'], // -: garage with a skirt of grey shingles along the top
   [-39.7, -3761, '60o--2--500-08-1-2-380--00---'], // -: orange stripe along roof, open drive-through door framed orange
   [-426.1, -2230, '5063-000012236-0022384--00-46', { roof: 0xdcdad3 }], // -: dark metal corner turret, arched windows on second floor, green awning
   [-548.3, -1744.5, '60n2141351230--0-5-3g0--00--2', { high: 6.3 }], // -: two garage doors with pale frames, plain box
   [-570.5, -2320.1, '20139002030-020004-3g0--10--3'], // -: arched top window group, iron balconies, raised middle of the parapet
+  [-691, -2892.3, '204460--021----c04-3g0--00---'], // -: pale stone base, row of small squares under the top
   [-691.4, -2421, '10q11411650-0--0-4-2y04a00--1', { gable: [4, 7.3, 91] }], // -: steep white centre gable with half-round window, two white garage doors
   [-74, -2087.6, '205450--000-050c04-3f0--10---', { roof: 0x9c9a95 }], // -: recessed corner balconies, pale stone base, iron fence
   [-764.1, -2036.6, '20537052050-080404-3d04-10--3', { gable: [10.4, 13.2, 2] }], // -: arched window in gable, iron balconies, tall stone framed window strip
   [-770.9, -2590.1, '5072-710312214-102-384--00--8'], // -: bays clad in red shingles, red brick bands and corner stripes
+  [-928.1, -2254.9, '201-13---00-0--104-3d0--00---'], // -: garage, low band of pale stone, garage doors on the alley side
   [-722.9, -2992.1, '20545005000-080004-3d1--10--2', { roof: 0xc3c0b8 }], // 1143 Addison 2: recessed balconies at right, open frame in the parapet
   [-54.7, -2040.6, '20039005021-280004-380--10--2', { roof: 0xc3c0b8 }], // 836 Barry 3: black metal framed bay, top floor set back
+  [237.7, -1775.8, '20941105500-0--000-1z0--00--2'], // 2947 Clark P11: deep open balconies between brick piers, top floor set back in metal
   [-922.3, -2316.3, '20236001021-050404-3d0--10--4', { roof: 0x9c9a95, round: true }], // 3235 Lakewood 1: symmetrical, blind centre panels, heavy pale lintels
   [250.8, -3018.7, '20737052030-22-404-3d0--00--2', { roof: 0xdcdad3, round: true }], // 3559 N Broadway: pointed gable and battlements, dark red brick base
   [225.6, -3079.2, '30i--205500-0--0-2-3d0--00--1'], // 3601-3619 N Broadway: low corner building with cut corner
@@ -143,22 +147,25 @@ export const seen = photos([
   [-182.5, -2938.3, '200450--000-020804-3f8--10---', { roof: 0xc3c0b8 }], // 3532 N Fremont: pale stone ground floor
   [-182.6, -2945.1, '20047002000-020804-3f9--10--2', { roof: 0xdcdad3 }], // 3534 N Fremont: pale stone ground floor, iron balconies, large grid windows
   [-131.7, -2980.3, '20041002021-24-104-3f0--00--3', { roof: 0xdcdad3 }], // 3545-3547 N Fremont: broad limestone bands and piers, brick gate posts, iron fence
+  [-185.3, -3086.9, '30d390-------824-4-3fg--00---'], // 3614 N Fremont: big arched window on the first floor, iron fence
   [-187.6, -3094.9, '30d39005030-2824-4-3f0--40--2', { roof: 0xdcdad3 }], // 3618 N Fremont: big round-arched ground window, stone balcony over porch, small battlements
   [-187, -3104.5, '30c4220056001820-4-3f00-00--4', { roof: 0x9c9a95, high: 13.701 }], // 3620 N Fremont: dark slate mansard with dormers, small iron balconies on the right
-  [-186.4, -3113.6, '30d3900006201824-4-3f01-00--4', { roof: 0xa39885, high: 12.601 }], // 3622 N Fremont: dark mansard roof with dormer, ornate frieze under the cornice
+  [-186.4, -3113.6, '30d3900002101824-4-3f01-00--4', { roof: 0xa39885, high: 12.601 }], // 3622 N Fremont: dark mansard roof with dormer, ornate frieze under the cornice
   [-186.7, -3121.6, '20448002000-020304-3f1--10--2', { roof: 0xa39885 }], // 3624 N Fremont: striped stone quoins at both corners, iron balconies
   [-187.6, -3128.7, '204260510120286104-3fh--00--2'], // 3628 N Fremont: striped cloth awning over door, dark bracketed cornice, iron fence
   [-188.2, -3144.7, '20447001000-0--e04-3f0--00--1', { roof: 0x9c9a95 }], // 3634 N Fremont: brick quoins at the corners, pale stone base
   [-185, -3159.9, '2053a0100---182504-3f0--00--4'], // 3638 N Fremont: dark red wooden stairs and porch, pale stone bands
   [-186.3, -3168.3, '203420102---020c04-3f0--10--4'], // 3640 N Fremont: all windows round arched with stone frames, pale stone base
+  [-188.3, -3185.3, '30d4900006001224-4-3fg0d40--4', { sashes: '1 B', high: 13.301 }], // 3646 N Fremont: top floor in grey shingles, stone balustrade on the porch
   [-188.5, -3194.5, '30c37210021-1824-4-3f0--00--4', { roof: 0xdcdad3 }], // 3650 N Fremont: smooth pale stone, wide stone stairs
   [-187.3, -3204.3, '30d390110---0200-4-3f0--10--1', { roof: 0xdcdad3 }], // 3652 N Fremont: rough stone blocks, stairs with railing
   [-185.9, -3252.6, '400350--000-085404-3fg--00---', { roof: 0xdcdad3, round: true }], // 3700-3706 N Fremont: three brick porch towers with gabled wooden roofs, cream panels
   [-189.3, -3269.2, '30d38000021-1804-4-3f0--10--4'], // 3708 N Fremont: very rough rock-faced stone, broad stone stairs with iron rail
   [-190.8, -3317.6, '30d32000521-1410-4-1z0--20--8', { roof: 0xdcdad3 }], // 3722-3724 N Fremont: stone pediment over middle door
-  [-143.9, -3323.4, '200310100120140104-1z0--00--9', { roof: 0xdcdad3, round: true }], // 3725-3727 N Fremont: pale stone bands, dark cornice, small stone door frame
+  [-143.9, -3323.4, '20031010021-140104-1z0--00--9', { roof: 0xdcdad3, round: true }], // 3725-3727 N Fremont: pale stone bands, dark cornice, small stone door frame
   [-192.1, -3329.4, '30d32000521-1810-4-1z0--20--4'], // 3728 N Fremont: carved stone pediment on columns over door
   [-190.2, -3335.8, '30d-2000521-1210-4-1z0--20--4'], // 3730 N Fremont: carved stone pediment on columns over door
+  [-191.3, -3396.9, '202224100123-82004-1jg--00--3', { sashes: '1 1 1' }], // 3750 N Fremont: wooden porch on thick white columns
   [-193.4, -3518.4, '20032011000-12-004-3f0--00--2', { roof: 0xdcdad3 }], // 3814 N Fremont: tall blank beige stucco panel between the two brick bays, iron fence
   [-141.6, -3519.4, '20237150000-1--404-3f0--00--4', { roof: 0xdcdad3 }], // 3815 N Fremont: shallow metal-framed bays, blind brick panel on the right
   [-140.7, -3529.6, '20237100000-12-404-3f0--00--5', { roof: 0xdcdad3 }], // 3817 N Fremont: long flat brick front with shallow metal-framed bay, iron fence
@@ -211,7 +218,7 @@ export const seen = photos([
   [-970.2, -2372.1, '10m28412650-0824-4-3d11-00--2'], // 3252 N Lakewood: dark shingles in the gable, stairs at the side
   [-924.8, -2372.8, '20426211650-2-04-4-3d40-00--3', { upper: 0xa8b5bd }], // 3253 N Lakewood: brick ground floor, tiny gable over middle window, small round vent
   [-925, -2380.4, '20425211650-0-00-4-3d00-00--3', { upper: 0xe0dfd9 }], // 3255 N Lakewood: brick ground floor with large middle window, small square gable vent
-  [-972.6, -2378.7, '204390101120183504-3d0--00--4'], // 3256 N Lakewood: wide black cornice, striped stone and brick lintels
+  [-972.6, -2378.7, '20439010121-183504-3d0--00--4'], // 3256 N Lakewood: wide black cornice, striped stone and brick lintels
   [-925.3, -2388.1, '204-2102500-280404-3d0--10--2'], // 3257 N Lakewood: large black window groups with grey panels between, pale stone right part
   [-971.2, -2388.3, '10k--411650-05-0-2-3d0--00a-2'], // 3258 N Lakewood: old white wooden shopfront with a side door
   [-974.9, -2415.1, '20037011550-0--404-3d01-00--1', { roof: 0xc3c0b8, round: true, gable: [11.5, 14.6, 2] }], // 3300 N Lakewood: oval window in gable, narrow set-back part at left
@@ -282,13 +289,17 @@ export const seen = photos([
   [-716.2, -2104.4, '201370120---081404-1i0-a20--3', { roof: 0xdcdad3, round: true }], // 3131 N Racine: white pedimented door at the side, small balcony in the middle
   [-722.4, -2317.4, '20038012050-080c05-3d0--10--3', { roof: 0xc3c0b8, high: 12.501 }], // 3233 N Racine: wide middle windows, pale stone base, narrow side windows
   [-721.4, -2332.8, '20232000221-0--004-3d0--00--4'], // 3239 N Racine: arched windows, curved stone balcony at right
+  [-771.2, -2345, '207321500122---104-1z0--00--2'], // 3242 N Racine: darker brick bands
+  [-772.4, -2360.8, '200-2002021-0--104-1z0--00--1', { upper: 0x8f9190, sashes: '3' }], // 3248 N Racine: pale stone bands, roof terrace, set back top floor in grey shingles
   [-770.5, -2391.5, '10k2e330650-2214-c-2y01e00--2'], // 3258 N Racine: corner house, two orange-brown doors, brick garden floor
   [-752.7, -1506.5, '10s22512650-0810-4-3d11-00--2', { roof: 0xdcdad3, gable: [8.9, 12.6, 1] }], // 2832 N Racine Ave: white picket fence, dark carved window caps
   [-753, -1514.1, '10p294--550-0810-c-3d01-00---', { roof: 0xdcdad3, gable: [8.9, 12.6, 1] }], // 2834 N Racine Ave: boarded windows, burnt roof edge, concrete stairs
   [-733.7, -2933.3, '204370---21-0-5504-3d0--00---', { roof: 0xc3c0b8 }], // 3537 N Racine Ave Unit 1: deep loggias with brick posts, pale stone bands
+  [-79.6, -2907.8, '203420020------004-1z0--00--2'], // 3520 N Reta: tall stacked windows with dark frames
   [-543.8, -1571.7, '401353100122120404-3e0--10--8', { roof: 0xdcdad3, round: true }], // 2848-2852 N Seminary: third bay in the middle, two arched entrances, corner building
   [-506.8, -1629.1, '40735101300-050404-3e0--00--5', { roof: 0xdcdad3, round: true }], // 2901-2911 N Seminary: arched stair windows over the door, small gable in parapet
   [-544.9, -1630.7, '40735002030-050404-3e0--00--7', { roof: 0xc3c0b8, kind: 'courtyard' }], // 2904-2910 N Seminary: recessed middle under green tiles, projecting wings, stone panels in parapet
+  [-545.6, -1661, '205-2013550-0--004-3g0--00--2', { hip: [5.8, 7.2, 2] }], // 2914 N Seminary: high wooden fence in front
   [-553.2, -1682.7, '20412011550-0--004-3g0--00--2'], // 2926 N Seminary: row house, reddish roof, chimney, wooden fence and hedge
   [-546, -1682.9, '204-2011550-081004-3g1--00--2'], // 2928 N Seminary: row house, reddish roof, small white hood, hedge
   [-555.5, -1869.4, '10r274005---0810-5-3g2-a00--2', { high: 8.301 }], // 3016 N Seminary: right part white around the door, black metal hood, iron fence
@@ -298,6 +309,7 @@ export const seen = photos([
   [-556.8, -1931.1, '10o31410650-0800-4-3g20a00--2'], // 3036 N Seminary: dark blue ground floor, white door
   [-511.7, -1977, '60k231185---0210-5-3g0--00--2', { high: 8.201 }], // 3053 N Seminary: arched hood over the door, tall window group with balcony railing
   [-510.3, -1989.2, '402414101122360804-3gc--10--8', { roof: 0xdcdad3, round: true }], // 3055-3057 N Seminary: corner turret, slanted bay at right, white stone ground floor
+  [-514.5, -2046.4, '207214120600050004-3g04a00--3', { sashes: '3 2 3', high: 7.801 }], // 3111 N Seminary: paired white dormers on both sides, stair windows between floors, iron fence
   [-515.4, -2058.1, '10j2c412650-2204-c-3g01-10--2'], // 3113 N Seminary: white stairs, bay with own small roof, garden flat
   [-560.8, -2062.2, '10v2c410650-1824-4-3g03-00--4'], // 3114 N Seminary: tan shingles in gable, white porch stairs, garden door below
   [-563.3, -2088.3, '20035018030-050504-3g0--10--6', { roof: 0xdcdad3 }], // 3122-3124 N Seminary: symmetric twin, small iron balconies, recessed middle, stone bands
@@ -305,7 +317,8 @@ export const seen = photos([
   [-517.9, -2180.6, '5063-014500-0--1022380--00--6', { roof: 0xdcdad3, round: true, kind: 'industrial' }], // 3157-3159 N Seminary: carved ornaments under roof, wide window bands
   [-514, -2239.9, '4063-014521-0--102-380--00--6', { roof: 0xdcdad3, sells: 'furniture' }], // 3201 N Seminary: wide window bands between brick pillars
   [-566.4, -2244.1, '10o23410650-0800-c-3g20000--3'], // 3208 N Seminary: two red doors with fanlights, small gabled entry to basement
-  [-565.4, -2266.3, '30d3850001201824-4-3g0--00--4'], // 3216 N Seminary: heavy dark cornice, twin of the right neighbor
+  [-570.1, -2251.7, '2002b6------08-404-3g0-100---'], // 3210 N Seminary: long wooden stairs, green and cream panels under the bay
+  [-565.4, -2266.3, '30d38500021-1824-4-3g0--00--4'], // 3216 N Seminary: heavy dark cornice, twin of the right neighbor
   [-520.4, -2269.5, '200330000122020004-3g2--10--3'], // 3217 N Seminary: tall windows, stone sills, clipped hedges in front
   [-565.9, -2274.4, '30d39000021-1205-4-3g0--00--4'], // 3218 N Seminary: rough stone bands, wide stone stairs
   [-566.7, -2283.1, '20038002021-080d05-3g8--10--3', { high: 11.7 }], // 3220 N Seminary: stone ground floor bands, small balconies in middle
@@ -343,6 +356,7 @@ export const seen = photos([
   [-577.2, -2649.3, '20039010050-120404-3g02-00--4', { high: 12, roof: 0xa39885 }], // 3406 N Seminary: stone surround at the door, elevated tracks beside
   [-526.1, -2650.1, '20139015540-020405-3g1--00--2', { high: 10.6 }], // 3409 N Seminary: oval windows over door, grey left part, arch at top
   [-574.9, -2671.5, '20a35405521-020004-3g0--10--1'], // 3414 N Seminary: loggias on every floor, white stone sills, roof terrace
+  [-530.8, -2672.2, '10j384005---12-4-4-3g0--00--4', { sashes: '1 B' }], // 3415 N Seminary: dark wooden stairs
   [-529.9, -2678.1, '203380000---020404-3g2-f10--3'], // 3417 N Seminary: wooden door, tall black windows, iron fence
   [-574.6, -2678.5, '10k21411650-0808-4-3g90a00--2'], // 3418 N Seminary: pale stone ground floor, white door
   [-575.5, -2686.8, '10r1a501550-0824-4-3g02-00--1'], // 3420 N Seminary: upright black boards, red brown wooden stairs
@@ -355,12 +369,14 @@ export const seen = photos([
   [-568.3, -2773.3, '10o2540066231815-4-3g02d20--5', { high: 8.301 }], // 3448 N Seminary: slate mansard, white pediment over black door, patterned bands
   [-540.8, -2777.3, '20235012021-080404-3g0--10--3'], // 3449 N Seminary: wooden porches on the left side, stair windows over door
   [-526.7, -2832.6, '404410110502180004-3f4--10--5', { roof: 0xdcdad3, round: true, kind: 'courtyard' }], // 3501 N Seminary: corner block, stone keyed windows, reddish ground floor
+  [-573.6, -2867.1, '209-1103500-080004-3g0--10--2'], // 3504-3522 N Seminary: long low block, middle part stands out, box on the roof
   [-530.6, -2844.7, '20837015500-0-5404-3g0--00--1', { roof: 0xc3c0b8 }], // 3505 N Seminary: modern stacked brick balconies like boxes, chimney at the left
   [-534, -2851.7, '20728110521-122404-3g0--00--4'], // 3507 N Seminary: unpainted wooden porch and stairs with lattice
   [-531.4, -2858.6, '20a3a5025---080c04-3gh-a00--1'], // 3511 N Seminary: open iron stairs, pale stone base with white garden door
   [-535.7, -2872.9, '20039012050-020c04-3g12710--2', { roof: 0xdcdad3 }], // 3515 N Seminary: pale stone base, blue door, stone stairs
   [-534.7, -2882.7, '10j29410650-1224-4-3g01-00--4'], // 3519 N Seminary: shingled porch roof, pink railing, lattice under porch
   [-538.8, -2898.7, '10k28410650-0240-4-3gg4-00--3'], // 3525 N Seminary: half round attic window, side wing at left, white stairs
+  [-527.6, -2735.7, '200120---21-0--804-3d0--00---'], // 3435 N Seminary Ave: flat brick panels in the wall, pale stone base
   [-569.3, -2396.4, '20537005021-020404-3g0--10--1', { roof: 0xdcdad3, round: true }], // 3258 N Seminary Ave 2: top floor set back, open balcony on second floor
   [-342.5, -1518.1, '10o3150061200800-5-372-000--3', { high: 11.2, round: true }], // 2834 N Sheffield: grey board wall on ground floor, red door
   [-343.7, -1526.6, '30d350100---1804-4-370-e10--4', { roof: 0xdcdad3 }], // 2836 N Sheffield: lattice windows, heavy brown double door
@@ -401,7 +417,8 @@ export const seen = photos([
   [-341.4, -3658.4, '400360000122120c04-3f0--10--8', { roof: 0xdcdad3, round: true }], // 3901-3909 N Sheridan Road: two equal blocks with gap, stone base, arched entrances
   [-404.7, -3695.3, '60j5-415500-22-0-2-374--00---', { roof: 0xdcdad3, round: true }], // 3920 N Sheridan Road: white boxes stand out over glass shops, yellow set-back walls, roof canopies
   [-340.7, -3776.2, '5022-505500-02-012-3f1--00--2', { roof: 0xdcdad3 }], // 3945 N Sheridan Road: very wide panes, white diamond in the brick
-  [-1154.8, -1501, '30d3-0000---02-0-2-370--00---', { roof: 0xdcdad3, sells: 'restaurant' }], // 2832 N Southport: rounded corner over a cafe with terrace
+  [-1154.8, -1501, '30d3-0000--312-0-2-374--00---', { roof: 0xdcdad3, sells: 'restaurant' }], // 2832 N Southport: rounded corner over a cafe with terrace
+  [-1117.2, -2014.9, '10o224--650----0-4-3800-00---'], // 3103 N Southport: front room with own low roof and wide window group, high hedge
   [-1172.9, -2137.3, '10s29410650-0804-4-3722-00--3', { roof: 0xa39885, gable: [7.6, 11.1, 1] }], // 3142 N Southport: small balcony over the raised door
   [-1115.6, -2168.8, '5062-5---00-08-0022370--00---'], // 3157 N Southport: upper wall a screen of open brickwork, glazed ground floor
   [-1116.3, -2312.6, '10k27410250-3424-4-3d0--00--3', { roof: 0xc3c0b8, hip: [7.4, 10.1, 1] }], // 3233 N Southport: corner tower with pointed roof, red middle part, balcony
@@ -420,7 +437,7 @@ export const seen = photos([
   [-235.8, -3093.8, '30d32000021-1820-4-3f0--40--4'], // 3617 N Wilton: stone balustrade over the porch
   [-230.9, -3103.2, '20438300030-122404-3f0--00--4', { roof: 0xdcdad3 }], // 3619-3621 N Wilton: carved ornaments, keyed window frame, white columns
   [-283.6, -3101.5, '10o27511650-2224-4-3f0--00--3', { hip: [8.2, 11, 2] }], // 3620 N Wilton: gable over the bay, dark window frames, wooden stairs
-  [-236.3, -3113.7, '204390000120122404-3f0--00--4'], // 3625 N Wilton: black cornice, green porch roof, stone stairs
+  [-236.3, -3113.7, '20439000021-122404-3f0--00--4'], // 3625 N Wilton: black cornice, green porch roof, stone stairs
   [-283.6, -3119.1, '30d380000---1824-4-3f0--00--4', { roof: 0xc3c0b8 }], // 3626 N Wilton: rough stone, arched ground window, balustrade over the door
   [-236.1, -3120.7, '30d27000021-1424-4-3f0--00--6'], // 3627 N Wilton: three narrow windows with stone posts, green porch roof, stone balustrade
   [-283.7, -3129.4, '10v26411650-2804-4-3f0--01--2', { hip: [7.4, 11.1, 1] }], // 3628 N Wilton: gable with attic window over left part
@@ -433,6 +450,7 @@ export const seen = photos([
   [-238.7, -3167.2, '2043c0200122122104-3f0--00--4'], // 3641 N Wilton: green wood porch, lattice under stairs, pale stone bands
   [-285.1, -3171.8, '200290152122082c04-3f1--00--2'], // 3642 N Wilton: big arched window, stone base, white columns
   [-235.4, -3178.4, '20235010030-122004-3f0--00--4', { roof: 0xdcdad3 }], // 3645-3647 N Wilton: bright painted brick, grey stone parapet, lacy wood porch
+  [-284.4, -3180.9, '30d2700006221824-5-3f00-00--4', { sashes: 'B 1', high: 8.701 }], // 3646 N Wilton: dark slate roof over the bay, white porch column
   [-237.1, -3196.5, '20735010050-143404-3f0--20--8', { roof: 0xdcdad3 }], // 3651 N Wilton: wide symmetrical front, central stone portico, small pediment on top
   [-286.6, -3303.1, '20435002530-050414-3f0--10--3', { roof: 0xc3c0b8, high: 11.801 }], // 3718-3720 N Wilton: stone door frame, stone diamonds in brick
   [-238.9, -3314.2, '20431001040-020014-3f0--00--3', { roof: 0xc3c0b8, high: 11.201 }], // 3723 N Wilton: part of a long block, ivy round the door, stone diamonds
@@ -454,7 +472,7 @@ export const seen = photos([
   [-247.3, -3527.4, '200350100---180c04-3f0--10--5'], // 3817 N Wilton: pale stone base, thin stone string courses
   [-288.1, -3532.9, '30d28510221-1824-5-3f0--00--4', { high: 10.4 }], // 3818 N Wilton: row house, arched upper window, ivy on porch
   [-246.8, -3538, '30d370000---1824-4-3f0--00--4', { roof: 0xdcdad3 }], // 3821 N Wilton: stone balustrade over the entry, rough stone
-  [-287.2, -3539.6, '30d2851021201824-5-3fg--00--4', { high: 9.7 }], // 3822 N Wilton: row house, black cornice, arched upper window, brick gate posts
+  [-287.2, -3539.6, '30d28510221-1824-5-3fg--00--4', { high: 9.7 }], // 3822 N Wilton: row house, black cornice, arched upper window, brick gate posts
   [-289.1, -3551, '10j13410650-1820-4-3f0--20--4', { hip: [4.8, 8.5, 4] }], // 3824-3826 N Wilton: bay with tall pointed shingle gable, grey porch roof
   [-246.6, -3548.7, '30e360000---1404-4-3f0--00--8', { roof: 0xdcdad3 }], // 3825 N Wilton: carved pediment over the central door, wide stone stairs, iron fence
   [-248, -3557.2, '30d37000021-1224-4-3f0--00--4'], // 3827 N Wilton: dark porch roof, leaded transom in the ground floor window
@@ -491,12 +509,13 @@ export const seen = photos([
   [-78.7, -2044.2, '30d38001021-1224-4-380--00--4', { roof: 0xdcdad3 }], // 842 W Barry: wide stone porch with columns, iron balcony above
   [-85.5, -2038.9, '30d39010021-1824-4-380--40--4', { roof: 0xdcdad3 }], // 846 W Barry: rough stone, stone balustrade over porch columns
   [-93, -2038.9, '30d39000021-1224-4-380--00--4', { roof: 0xdcdad3 }], // 848 W Barry: rough stone, stone balustrade over thick porch columns
-  [-238.1, -2034.4, '20032000012018-104-380--00--4'], // 930 W Barry: dark red cornice, pale stone bands, iron fence
+  [-238.1, -2034.4, '20032000021-18-104-380--00--4'], // 930 W Barry: dark red cornice, pale stone bands, iron fence
   [-245.9, -2036.4, '20342008500-0--204-380--00--1', { roof: 0xa39885 }], // 932 W Barry: narrow tower, pale quoins, round windows on cut corner
   [-299.8, -2035.6, '200420--000----104-380--00---', { roof: 0xc3c0b8 }], // 950 W Barry: pale stone bands, iron fence
   [-307.4, -2035.3, '20842028550-0-0004-3804-10--3', { gable: [13, 16.2, 92] }], // 952 W Barry: half round window in gable, green frames and balconies
   [-557.4, -1990.5, '20741112530-020104-3g0--00--3', { roof: 0x9c9a95, round: true }], // 1101-1103 W Barry: coloured tile band in parapet, small iron balconies
   [-573, -2026.9, '10y27410650-1854-4-3801-00--3', { gable: [8.7, 12.2, 92] }], // 1108 W Barry: sage shingles between bay floors and in gable, white picket fence
+  [-584.2, -2034.5, '10k274--6---02-0-4-380--00---'], // 1110 W Barry: white wooden stairs, small metal roof over the bay
   [-591.8, -2026.3, '10s2c4--650-08-4-4-3801-00---'], // 1114 W Barry: brown wooden stairs, brick basement, white picket fence
   [-593.7, -1985.3, '201314000--2280804-384--10--3'], // 1115 W Barry: white wooden oriel, grey stone base
   [-601.9, -2027.5, '10k19411650-0244-4-3802-00--1', { gable: [6.4, 11, 92] }], // 1116 W Barry: metal porch roof, brackets under eaves, white picket fence
@@ -524,6 +543,7 @@ export const seen = photos([
   [-867, -2019.7, '10k264--6---0224-4-380-300---'], // 1236 W Barry: yellow front door, triple window beside it, iron fence
   [-866.1, -1974.5, '10q29410650-022c-4-3820-20--2'], // 1237 W Barry: gabled porch, large leaded window, pale stone base
   [-874.8, -2019.2, '20421400650-1220-4-3801-20--4', { upper: 0xdfd8c2 }], // 1240 W Barry: brick ground floor under boards, small gable over door
+  [-873.2, -1975.1, '10k274--650-0814-4-3800-00---'], // 1241 W Barry
   [-882, -2018.5, '10s29412650-0244-4-3800-20--3'], // 1242 W Barry: brick porch base, small gable over stairs, white railing
   [-881.2, -1975.4, '10k28412650-2804-4-3801-10--2', { gable: [8.8, 12.1, 90] }], // 1243 W Barry: red shingles in gable, arched entry, brick base
   [-890, -2021.9, '10p294--6---0244-4-380--00---'], // 1244 W Barry: white porch railing, wide window group with transoms
@@ -657,8 +677,8 @@ export const seen = photos([
   [-907, -2780.3, '30d29000021-1824-4-3f0--00--4'], // 1247 W Cornelia: pale round porch column, stone stairs
   [-916.4, -2829.4, '20029002021-123c04-3fh--40--2'], // 1248 W Cornelia: black porch roof with balcony above, brick piers, stone arch in base
   [-924.5, -2834.9, '206410013---18-004-3f0--00---', { roof: 0xdcdad3 }], // 1250-1252 W Cornelia: stone string courses, slim bay front, iron fence
-  [-924.5, -2779.9, '201290000120182414-3f0--00--4'], // 1251 W Cornelia: black cornice, white porch columns with iron balcony above, stone diamonds
-  [-933.4, -2779.5, '201280000120182404-3fg--00--4'], // 1255 W Cornelia: white porch columns, iron balcony above, dark overhanging cornice
+  [-924.5, -2779.9, '20129000021-182414-3f0--00--4'], // 1251 W Cornelia: black cornice, white porch columns with iron balcony above, stone diamonds
+  [-933.4, -2779.5, '20128000021-182404-3fg--00--4'], // 1255 W Cornelia: white porch columns, iron balcony above, dark overhanging cornice
   [-497.5, -2839, '20a41505500-050004-3f0--10--3'], // 1050 W Cornelia Ave: cut corner with stacked metal balconies on the right
   [-861.8, -2784.1, '30c2220052100800-4-3f03-10--4', { roof: 0xdcdad3, high: 8.001 }], // 1231 W Cornelia Ave: three round stone dormers, large arched entry
   [-915.1, -2782.6, '30d29000030-0534-5-3f2--00--3', { roof: 0xc3c0b8, high: 9.101 }], // 1249 W Cornelia Ave: broad stone porch, twin stone stairs, stepped parapet
@@ -666,6 +686,7 @@ export const seen = photos([
   [-995.8, -1409.1, '20332410050-086004-290--00--4'], // 1320 W Diversey Parkway: wide arched strip window in gable, round arched ground windows
   [-1173.1, -1408.4, '10p22110650-12-0-4-3g40-00---', { gable: [7, 9, 91] }], // 1410 W Diversey Parkway
   [-1231.6, -1409.4, '20132002021-0--004-3g0--00--1', { high: 12.6 }], // 1430 W Diversey Parkway: iron balconets, stone-topped brick pier at right
+  [-1253.3, -1405.2, '10j224--650-18-0-4-3g02-00---'], // 1438 W Diversey Parkway
   [-570.1, -2943.9, '20121310300-080004-3g0-000--4'], // 1124 W Eddy: roll-up red door in the middle, blue door at right
   [-633.9, -2886.1, '60p32700500-0--0-4-3g0--00--5', { roof: 0xdcdad3, round: true }], // 1151 W Eddy: grey panels framed in red brick, raised brick corner at right
   [-662.8, -2892.6, '200450020---280404-3g0--10--2'], // 1155 W Eddy: stone framed bay with huge black windows, balconets
@@ -699,7 +720,7 @@ export const seen = photos([
   [-917.1, -2886.1, '30c282000---1224-4-3g0--00--4', { high: 8.901 }], // 1249 W Eddy: low porch roof on stone columns, iron fence
   [-925.8, -2884.6, '30d28000021-1224-4-3g0--00--4', { roof: 0xdcdad3, high: 8.901 }], // 1251 W Eddy: green porch roof edge, wooden stairs
   [-889.7, -2885.4, '20a18511650-024004-3g02-00--1', { gable: [5.7, 9.8, 92] }], // 1241 W Eddy St: dark bungalow, broad low gable, heavy porch piers, red-brown stairs
-  [-86.1, -2130.4, '207350000120050404-3f0--00--8', { roof: 0xdcdad3 }], // 842-846 W Fletcher: round corner bays, stone framed door, black cornice
+  [-86.1, -2130.4, '207350000120140404-3f0--00--8', { roof: 0xdcdad3 }], // 842-846 W Fletcher: round corner bays, stone framed door, black cornice
   [-124.1, -2132.5, '204370103---0--604-3f2--00--2', { roof: 0xc3c0b8 }], // 854-858 W Fletcher: cream brick quoins round all windows
   [-140.4, -2087.2, '20337002000-020404-3f0--10--3', { roof: 0xdcdad3 }], // 863 W Fletcher: stone keyed window frames, pale stairs
   [-149.3, -2085.6, '204450000---020504-3f0--00---', { roof: 0xc3c0b8 }], // 901 W Fletcher: ground door at the left, pale stone bands, planted terrace
@@ -745,7 +766,7 @@ export const seen = photos([
   [-413.1, -1578.4, '20037001050-020104-3e10-10--2'], // 1025 W George: striped stone gable, stone bands, iron balcony on top
   [-420.5, -1627.4, '206355000120121004-3e0--00--4'], // 1026 W George: dark cornice, iron fence
   [-421.1, -1580.5, '10k27410650-1220-4-3e04-00--4'], // 1029 W George: grey shingles in the gable, arched attic window, lacy porch
-  [-428.2, -1627.4, '30d3801001201204-4-3e0--00--4'], // 1030 W George: dark glazed door, bracketed cornice, iron fence
+  [-428.2, -1627.4, '30d38010021-1204-4-3e0--00--4'], // 1030 W George: dark glazed door, bracketed cornice, iron fence
   [-428.5, -1580.3, '10j29310650-0824-4-3e24-00--3'], // 1031 W George: arched attic window, wide porch, brown window frames, wooden stairs
   [-435.7, -1624.5, '30d29000021-1814-4-3e0--00--4'], // 1032 W George: wide flat dark hood, wooden stair rails, rough stone
   [-443.5, -1626.3, '30d27011021-1204-4-3e01-00--4'], // 1034 W George: steep slate roof with gabled dormer over the bay, arched door
@@ -928,11 +949,12 @@ export const seen = photos([
   [-645, -2688.6, '20022013500-0--004-3d0--00--1', { roof: 0xdcdad3 }], // 1125 W Newport: end wall with tall pale stone strips, one oriel window
   [-664.5, -2688.9, '20022013500-0--004-3d0--00--2', { roof: 0xdcdad3 }], // 1129 W Newport: end wall with tall pale stone strips, one oriel window
   [-682.8, -2688.1, '20022013500-0--004-3d0--00--2', { roof: 0xdcdad3 }], // 1135 W Newport: end wall with tall pale stone strips, one oriel window
+  [-682.6, -2740.2, '202-2715500-0--004-3d0--00--1', { sashes: 'w' }], // 1140 W Newport: plain brick box, large wooden deck on the left
   [-708.3, -2680.7, '20931010021-0--004-3d2--80--3', { roof: 0xdcdad3 }], // 1141 W Newport: top floor set back with pergola, glass block middle, pointed evergreens
   [-701.6, -2742.5, '10q-6412650-1200-4-3d0--00--1', { roof: 0xdcdad3 }], // 1144 W Newport: raised terrace before the house, thick white trim
   [-737.6, -2674.9, '40931118000-0-0004-3d0--00--5', { roof: 0xdcdad3 }], // 1145-1157 W Newport: row of townhouses with garage doors and chimneys
   [-726.6, -2736.6, '20138002021-085404-3d0--00--1', { roof: 0xa39885 }], // 1152 W Newport: deep recessed balconies, top floor set back
-  [-732.9, -2732.6, '30d3661001211824-4-3d0-f00--4'], // 1154 W Newport: green metal cornice, wooden door
+  [-732.9, -2732.6, '30d36610021-1824-4-3d0-f00--4'], // 1154 W Newport: green metal cornice, wooden door
   [-789.1, -2682.2, '30d27410030-1824-4-3d0--00--4'], // 1207 W Newport: white wooden porch, stepped crest over bay
   [-790.1, -2737, '202270000---12-404-3d0--00--4'], // 1208 W Newport: stone frames round windows, white side of stairs, stone fence
   [-798.6, -2733.4, '60m274005---1224-4-3d0-f00--4'], // 1210 W Newport: white porch posts and cornice, double wooden door
@@ -941,7 +963,7 @@ export const seen = photos([
   [-807.4, -2736.6, '30d275000---1204-4-3d0--00--4'], // 1214 W Newport: open terrace at door with white lattice
   [-814.5, -2681.7, '30d28410040-1814-4-3d0--00--4'], // 1217 W Newport: half round shell crest over the bay, iron fence
   [-823.3, -2681.2, '30d27410030-1824-4-3d0--00--4'], // 1219 W Newport: white porch with iron railed balcony on top
-  [-827, -2730, '30d2850001201224-4-3d0--00--4', { roof: 0x9c9a95, high: 8.901 }], // 1220 W Newport: pergola on the roof, dark cornice, white steps
+  [-827, -2730, '30d28500021-1224-4-3d0--00--4', { roof: 0x9c9a95, high: 8.901 }], // 1220 W Newport: pergola on the roof, dark cornice, white steps
   [-832.2, -2681.3, '30d27510040-1814-4-3d0--00--4'], // 1221 W Newport: small crest over bay, dark flat hood
   [-836.3, -2737.1, '30d274000---1224-4-3d0--00--4'], // 1222 W Newport: white porch posts, red brown wooden stairs
   [-841, -2681.4, '30d28500050-1814-4-3d0--00--4'], // 1225 W Newport: pointed crest with stone balls over the bay
@@ -1018,6 +1040,7 @@ export const seen = photos([
   [-1054.1, -2424.5, '20227000021-080405-382--00--3', { roof: 0x9c9a95, high: 8.801 }], // 1330 W School: iron rail openings in parapet, stone window frames
   [-1060.6, -2375.9, '30c33201450-0--4-4-380--00--3', { hip: [9.2, 12.4, 92] }], // 1333 W School: tiled roof with deep edge, small top windows, pediments
   [-1076.6, -2420.9, '20229010121-080c05-38a--00--3', { high: 9.101 }], // 1336 W School: balustrade on roof edge, stone ground floor, brick gate piers
+  [-1075.2, -2375, '20127000050-080c04-380-d10--5', { sashes: '1 1 1 1 1' }], // 1337 W School: three round topped dormers, arched french windows below, stone base
   [-892.9, -2427, '20927000021-081404-380--00--4', { roof: 0xc3c0b8, high: 8.801 }], // 1242 W School St 1: unfinished, stone framed windows, lower wing over the door
   [326.6, -3695.2, '20761115500-086004-3dh--00-d5', { high: 19.4 }], // 628-630 W Sheridan Road: plain postwar block, black canopy at entrance
   [328.4, -3627, '40437012321-28-404-3d0--00--2', { roof: 0xdcdad3, kind: 'courtyard' }], // 629-631 W Sheridan Road: sunroom tower, ivy on the wall, alley at right
@@ -1038,15 +1061,18 @@ export const seen = photos([
   [-92.8, -3259.6, '202-30100---180404-3d0-300--5'], // 838 W Waveland: ornate curved stone pediment over yellow double door
   [-103, -3256.9, '202350100122121c04-3d0--20--4', { roof: 0xc3c0b8 }], // 842 W Waveland: ornate stone doorway with curved pediment, pale stone base
   [-136, -3247.4, '400370100---0-5404-3d0--00--1', { roof: 0xc3c0b8, round: true, kind: 'courtyard' }], // 848-854 W Waveland: stacked porches with pale balustrades and brick piers
+  [-232.1, -3211.2, '207331000122142004-3f0--60--8', { sashes: 'B 1 1 B' }], // 915-923 W Waveland: small gable in the middle, balcony on the porch, iron fence
   [283.9, -1846.2, '2002341255022--404-384--00--1', { gable: [7.1, 10, 90] }], // 658 W Wellington: white boards with dark timber in the gable
   [-8.1, -1784.6, '40431311550-080004-1z1--00--2', { roof: 0xdcdad3 }], // 825 W Wellington: two low gables in the parapet, plain recent brick front
   [-661.6, -1823, '10q26410650-1204-c-3801a10--4'], // 1138 W Wellington: white bay beside dark shingles, two white doors
   [-691.9, -1784.1, '204-13---00-0--004-380-c00---'], // 1149 W Wellington: row of four grey garage doors
-  [-850.6, -1770.5, '2092a5003120020404-382--10--3'], // 1235 W Wellington Ave: black cornice, tall narrow window left, black frames, iron fence
+  [-850.6, -1770.5, '2092a500321-020404-382--10--3'], // 1235 W Wellington Ave: black cornice, tall narrow window left, black frames, iron fence
   [-777.4, -1824.5, '20425012330-286404-380--00-42', { roof: 0xdcdad3, high: 8.401 }], // 1208 W Wellington Ave 1F: stepped parapet with stone caps, small green awning
   [250.2, -1849.2, '20937405500-0--405-380--00--2', { roof: 0xdcdad3, high: 12.101 }], // 702 W Wellington Ave 2S: white panel fields between grey brick piers, slit window on top
   [-493.7, -1477.4, '20125412021-050104-3g0--00--1'], // 1053 W Wolfram: broad pale band between the floors, three dark openings below
   [-505.7, -1474.9, '20032002000-0--004-3g0--00--2', { roof: 0xc3c0b8, round: true }], // 1055 W Wolfram: wide block with large dark windows on the ground floor
+  [-537.6, -1518.5, '201214------080004-3g0-a00---'], // 1100 W Wolfram: old corner shop made a home, white window groups, black iron posts
   [-537.1, -1477.2, '10j29410650-1824-4-3g01-00--4'], // 1101 W Wolfram: corner house, decorated gable, iron fence
   [-953.8, -1467, '20122412030-0--004-3e0--00--1'], // 1305 W Wolfram
+  [-1314.5, -1454.6, '205223---00-080004-360--10---'], // 1457 W Wolfram: corner house, pale side wall
 ]);

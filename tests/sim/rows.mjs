@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { PAGES, abreast, bare, homes, windows } from './openings.mjs';
 
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i < 0 ? d : process.argv[i + 1]; }, LIST = Number(arg('--list', 0)), every = Number(arg('--every', 1)), COUNTS = arg('--counts') ? JSON.parse(readFileSync(arg('--counts'), 'utf8')) : null; // for a version whose pages have no `row` yet
-if (process.argv.includes('--bare')) { const { all, out } = await bare(every); console.log(`${out.length} of ${all} walls of 4 m and more toward a street have no opening over the ground floor`); for (const o of out.slice(0, LIST || 12)) console.log('   ', o); process.exit(0); }
+if (process.argv.includes('--bare')) { const { all, out, doors, low } = await bare(every); console.log(`${out.length} of ${all} walls of 4 m and more toward a street have no opening over the ground floor`); for (const o of out.slice(0, LIST || 12)) console.log('   ', o); console.log(`${low.length} of ${doors} fronts of 5 to 13 m have no window beside their door`); for (const o of low.slice(0, LIST || 12)) console.log('   ', o); process.exit(0); }
 const rowOf = (p) => (COUNTS ? COUNTS[p.at.join()] : p.row), T = {}, bad = [], edge = [], show = process.env.SHOW?.split(' '); let all = 0, same = 0, near = 0;
 await homes((a, b, K, Q, D) => {
   const p = a.page[b]; if (!D || D.L > 26 || D.lv < 2) return; // of one floor the photo's number is that of the gable

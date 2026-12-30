@@ -56,6 +56,8 @@ export interface Page {
   upper?: number;
   /** The basement windows are glass block. They show where the ground floor is a metre up or more. */
   block?: true;
+  /** No door to the street. A house of one floor has no windows there either: a bare wall. */
+  blank?: true;
   /** The door stands a step back in the wall, in a frame of stone. */
   deep?: true;
   /** The roof over the door or the porch has a small gable to the street. */
