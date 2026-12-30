@@ -11,14 +11,13 @@ OUT = os.environ.get('OUT', '/tmp/v2out'); out, name, head, files = sys.argv[1],
 osm, B = look.load(); T = shapely.STRtree([b['poly'] for b in B])
 def house(x, z): k = T.query(shapely.Point(x, -z), predicate='intersects'); return int(k[0]) if len(k) else None
 # every page as it comes out, without those of this file
-f = f'{OUT}/full.json'; src = open('.v2/bin/pages.mjs').read(); src = re.sub(r"P\.push\(\[g\.at.*", "P.push(g);", src); src = re.sub(r"writeFileSync\(process.argv\[2\], JSON.*?rmSync", "writeFileSync(process.argv[2], JSON.stringify({ P, hung: HUNG })); rmSync", src, flags=re.S)
+f = f'{OUT}/full.json'
 keep = open(out).read() if os.path.exists(out) else None
 if True: open(out, 'w').write(f"import type {{ Page }} from './index';\nexport const {name}: Page[] = [];\n")
-tmp = '.v2/bin/_full.mjs'; open(tmp, 'w').write(src)
-try: subprocess.run(['node', tmp, f], check=True, stdout=subprocess.DEVNULL)
-finally: os.remove(tmp)
+subprocess.run(['node', '.v2/bin/pages.mjs', f, 'full'], check=True, stdout=subprocess.DEVNULL)
 J = json.load(open(f)); old = {}
-for p in J['P']:
+for p in J['pages']:
+    p.pop('file', None)
     k = house(*p['at'])
     if k is not None: old.setdefault(k, p)
 MEM = os.path.join(os.path.dirname(files[0]), 'older-pages.json'); mem = json.load(open(MEM)) if os.path.exists(MEM) else {}  # what the pages said that this file has replaced
