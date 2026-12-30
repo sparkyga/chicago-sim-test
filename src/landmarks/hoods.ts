@@ -36,6 +36,7 @@ export const HOODS: Parts = {
   racine: part(() => import('./hoods/racine'), (m) => m.racine),
   civicSpires: part(() => import('./hoods/civic-spires'), (m) => m.civicSpires),
   civic: part(() => import('./hoods/civic'), (m) => m.civic),
+  milwaukeePhotos: part(() => import('./hoods/milwaukee-photos'), (m) => m.milwaukeePhotos),
   diversey: part(() => import('./hoods/diversey'), (m) => m.diversey),
   cityPlaygrounds: part(() => import('./hoods/playgrounds'), (m) => m.cityPlaygrounds),
 };

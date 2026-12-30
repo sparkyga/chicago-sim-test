@@ -36,7 +36,7 @@ export function lay(row: string, l: number): [string, number, number][] {
   const k = l / sum(); let z = l / 2; return T.map((t) => { const w = (WIDE[t] ?? 1) * k; z -= w; return [t, z + w / 2, w]; });
 }
 /** Glass in a wall that stands aslant, from a to b as the reader sees them. */
-function pane(S: Shape, a: XZ, b: XZ, y: number, h: number, f: number, seed: number, sash = true) {
+export function pane(S: Shape, a: XZ, b: XZ, y: number, h: number, f: number, seed: number, sash = true) {
   const l = Math.hypot(b[0] - a[0], b[1] - a[1]), nx = -(b[1] - a[1]) / l, nz = (b[0] - a[0]) / l, q = (t: number, d: number, Y: number) => [a[0] + (b[0] - a[0]) * t + nx * d, Y, a[1] + (b[1] - a[1]) * t + nz * d], face = (t0: number, t1: number, y0: number, y1: number, d: number, c: number, m = 0) => S.quad(q(t0, d, y0), q(t1, d, y0), q(t1, d, y1), q(t0, d, y1), c, m);
   const e = 0.12, i = 0.06 / l, g = lot(seed) < 0.4 ? M.WINDOW : M.GLASS; face(e, 1 - e, y, y + h, 0.02, f); if (sash) { face(e + i, 1 - e - i, y + 0.06, y + h * 0.48, 0.035, 0x34424b, g); face(e + i, 1 - e - i, y + h * 0.52, y + h - 0.06, 0.035, 0x3d4c55, g); } else face(e + i, 1 - e - i, y + 0.06, y + h - 0.06, 0.035, 0x3a4850, g);
 }

@@ -304,7 +304,7 @@ export const lakeviewwest: Page[] = [
   { at: [-1598.2, -3141.8], what: '3642 N Ashland: liquor on the ground floor, licences of December 2026', sells: 'liquor' },
   { at: [-1609.8, -3734.1], what: '3938 N Ashland: a bar on the ground floor, licences of December 2026', sells: 'tavern' },
   { at: [-1538.7, -3739.3], what: '3941 N Ashland: an animal clinic or pet shop on the ground floor, licences of December 2026', sells: 'pet' },
-  { at: [-1556.8, -3776.7], what: '3953 N Ashland: a cafe on the ground floor, licences of December 2026', sells: 'cafe' },
+  { at: [-1556.8, -3776.7], what: 'Corner of Ashland and Irving Park, 3951 N Ashland, 1927: three floors of dull rose brown brick, a flat wall with white windows single and in pairs, a parapet in notches like a castle, a row of small shops, a cafe by the licences of December 2026 (street photo of 2017)', kind: 'store', shop: true, sells: 'cafe', floors: 3, flat: true, round: true, wall: 0x7b5b4e, side: 0x7b5b4e, trim: 'limestone', frame: 'white', win: 'pair', head: 'none', top: 'piers', edge: 'band', marks: [], bay: 'none' },
   { at: [-1333, -2162], what: '1457 W Belmont: hair and skin on the ground floor, licences of December 2026', sells: 'hair' },
   { at: [-1605.8, -2209], what: '1614 W Belmont: nails on the ground floor, licences of December 2026', sells: 'nails' },
   { at: [-1613, -2135], what: '1617 W Belmont: hair and skin on the ground floor, licences of December 2026', sells: 'hair' },

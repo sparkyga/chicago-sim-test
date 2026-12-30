@@ -8,6 +8,7 @@ export const PARTS: Record<string, Part<Page[]>> = {
   lakevieweast: part(() => import('./lakevieweast'), (m) => m.lakevieweast),
   lakevieweast2: part(() => import('./lakevieweast-south'), (m) => m.sides),
   broadway: part(() => import('./broadway'), (m) => m.broadway),
+  milwaukeephotos: part(() => import('./milwaukee-photos'), (m) => m.milwaukeePhotos),
   wrigleyvillephotos: part(() => import('./wrigleyville-photos'), (m) => m.wrigleyvillePhotos),
   wrigleyville: part(() => import('./wrigleyville'), (m) => m.wrigleyville),
   southport: part(() => import('./southport'), (m) => m.southport),
