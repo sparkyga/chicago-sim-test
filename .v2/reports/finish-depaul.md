@@ -17,7 +17,7 @@ Names: what the city's licences of December 2026 say hangs on the new fronts; wh
 | 2103-2115 N Clark, the row by Silsbee: shared gables, round dormers, the corner tower with its dome | brown gables on every house, wrong brick, no shared porches |
 | 2338 N Clark | a shop of one floor stands before the house |
 | 2344 N Lincoln Park West | plain brown brick; now stone strips, round bay, the glass drum on the roof |
-| 2136-2154 N Lincoln | brick boxes; they are houses with leaning glass fronts |
+| 2136-2154 N Lincoln, 2119 N Larrabee | brick boxes; they are houses with leaning glass fronts |
 | 2114 N Lincoln | a red house with a gable; it is a villa with a mansard and a stepped tower |
 | 2741 N Sheffield, 1157 W Diversey, 339 W Webster | round glass towers and a round corner were missing |
 | 356 W Armitage | the bank had no lantern at its corner |
@@ -34,9 +34,10 @@ Names: what the city's licences of December 2026 say hangs on the new fronts; wh
 
 ## Numbers
 
-- 247 fronts by facts, 21 by hand rows, 30 pages from the same facts, 136 and 79 pages of ordinary houses from the chain. 243 older pages of the same houses are gone; the colour of their roofs, read from the air, went along.
+- 239 fronts by facts, 24 rows by hand, 38 ordinary pages from the same facts, 136 and 78 pages of ordinary houses from the chain. About 245 older pages of the same houses are gone; the colour of their roofs, read from the air, went along.
+- Looked at by helpers beside the photos: all fronts twice (88 complaints among 277, then 39 among 247; most of them mended after that, not looked at a third time). Of 44 ordinary houses picked at random 16 fit, 21 have one thing wrong (most often the side of the door or a porch), 6 look like another house; two of those six are mended.
 - Seven views on Halsted, Clark, Lincoln, Diversey: 1,261 k triangles on average, 1,266 k before; 6 to 13 draw calls more (231 against 218 at Lincoln and Webster).
-- Suites: `book`, `near`, `fronts`, `papers`, `visit`, `free` green; `houses` 4/4 after `HUNG=1`.
+- Suites: `book`, `near` on the last state; `fronts`, `papers`, `parts`, `stoops` before the last mending; `visit`, `free` and `houses` (with `HUNG=1`) before the ordinary houses came in.
 
 ## Weak
 

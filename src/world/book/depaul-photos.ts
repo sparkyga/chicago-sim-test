@@ -79,7 +79,7 @@ export const seen = photos([
   [-542.1, -1425.1, '20028502500-180504-3g0-'], // 2804 N Seminary: row house, black metal bay, striped brick garden walls
   [-542.4, -1431.6, '200285---------504-3g0-'], // 2806 N Seminary: row house, striped brick garden walls
   [-542.6, -1438.1, '200-80005120180505-3g0-', { high: 13.4 }], // 2808 N Seminary: row house, dark metal bay, striped brick garden walls
-  [-542.8, -1443.9, '200-80005120180405-3g0-', { high: 13.2 }], // 2810 N Seminary: end of row, dark metal bay, square stone ornament over door
+  [-542.8, -1443.9, '200-80005120180405-3g0-'], // 2810 N Seminary: end of row, dark metal bay, square stone ornament over door
   [-327.4, -754.5, '206220100---020004-372-'], // 2448 N Sheffield: red door
   [-288.8, -824.1, '201424020---0--004-370-', { roof: 0xdcdad3 }], // 2501-2511 N Sheffield: broad white stone frames round all windows
   [-283.7, -902.7, '403-10--000-050805-378-', { roof: 0xc3c0b8, high: 19.9 }], // 2527-2531 N Sheffield: deep open balconies across the front, pale stone ground floor

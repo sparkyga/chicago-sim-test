@@ -18,7 +18,6 @@ export const seen = photos([
   [170.3, 714.1, '50a--5---00-05-00222x0-'], // 1727 N Halsted St: set far back behind a patio, black brick walls, ivy, iron gate
   [848.9, -44, '2043251101200--004-3e0-'], // 2105 N Hudson: black cornice below a plain brick parapet
   [533.3, -39.8, '200287---00-021004-3e0-', { roof: 0x77726a, round: true }], // 2105 N Larrabee: nearly blank brick wall, sloping side edge, outside stair to upper door
-  [537.7, -81.8, '200-2012500-020005-3e0-', { roof: 0x77726a, round: true, high: 7.6 }], // 2119-2121 N Larrabee: modern row, slanted brick side walls frame big glass front, outside stairs
   [548.6, -107.7, '200-23--500-0-5004-3e0-', { roof: 0x77726a, round: true }], // 2127-2135 N Larrabee: wooden balconies set between plain brick blocks
   [772.9, 65.9, '40132418030-0--004-2y0-', { round: true }], // 2056-2068 N Lincoln: stepped row houses above a high brick garden wall, arched windows, small balconies
   [622.9, -77, '200-2703500-051004-2y0-', { roof: 0x77726a, round: true }], // 2122-2134 N Lincoln: nearly blank brick wall, outside iron stair, green metal roof edge

@@ -8,7 +8,7 @@ import { BLACK, BR, CUT, H, IRON, SH, WHITE, door, pitched, rail, sheet, stage, 
 import { DARK, LIME, SASH, dull, hedge } from './northcenter-oakley';
 import { arched, mass } from './northcenter-parts';
 import { inside, type Inside } from './northcenter-shops';
-import { lintel, north, r2017, r2032, r2050, r2052, r2057, shop, south } from './northcenter-village';
+import { lintel, north, r2017, r2050, r2052, r2057, shop, south } from './northcenter-village';
 
 /** Roscoe Street from Damen to Hoyne Avenue, both sides, after photographs of 2008 to 2025 and the county's aerial of 2025. Even numbers look south, odd ones north. */
 type XZ = [number, number];
@@ -174,5 +174,5 @@ export function seeley(g: Game) {
   for (const [a, b, n, s] of L) g.world.clearing([[a, n], [b, n], [b, s], [a, s]], { buildings: true, doors: true, cars: false });
   const walk = { [C.LAWN]: C.SIDEWALK, [C.GRASS]: C.SIDEWALK, [C.MEADOW]: C.SIDEWALK }, pave = (a: number, b: number, n: number, s: number) => repave(g, [[a, n], [b, n], [b, s], [a, s]], walk); pave(-2554, -2535.8, -2590, -2582); pave(-2521.8, -2478, -2590.5, -2583); pave(-2452, -2420.9, -2591, -2584); pave(-2420.9, -2413.7, -2589.4, -2584); pave(-2413.7, -2376, -2591.6, -2584); pave(-2543, -2469, -2572, -2563); pave(-2452, -2384, -2574, -2566);
   const mid = (x: number, z: number): [number, number, 'chunk'] => [x, z, 'chunk'];
-  quarter(g, 'nc-seeley', -2460, -2577, [['nc-seeley1', ...mid(-2512, -2577), r2058, r2054, r2052, r2050, r2042, r2040, r2038, r2036, r2032, r2033, r2037, r2049, r2055, r2057], ['nc-seeley2', ...mid(-2414, -2578), r2024, r2022, r2020, r2016, r2014, r2012, r2010, r2008, r2004, r2002, r2005, r2009, r2011, r2013, r2015, r2017, r2021, r2023]]);
+  quarter(g, 'nc-seeley', -2460, -2577, [['nc-seeley1', ...mid(-2512, -2577), r2058, r2054, r2052, r2050, r2042, r2040, r2038, r2036, r2033, r2037, r2049, r2055, r2057], ['nc-seeley2', ...mid(-2414, -2578), r2024, r2022, r2020, r2016, r2014, r2012, r2010, r2008, r2004, r2002, r2005, r2009, r2011, r2013, r2015, r2017, r2021, r2023]]);
 }

@@ -26,6 +26,7 @@ export function glass(k: Kit) {
   leaning(k, [618.4, -91.3], [614.8, -94.55], 7.4, { seed: 1 }); leaning(k, [613.7, -95.55], [610.1, -98.8], 7.4, { seed: 2 });
   leaning(k, [580.7, -126.4], [577.4, -129.6], 6.4, { seed: 3 }); leaning(k, [578.2, -130.5], [574.6, -133.7], 7.7, { seed: 4, high: true });
   leaning(k, [563.7, -144], [559.9, -147.9], 7.6, { seed: 5 });
+  leaning(k, [531.9, -83.9], [532.35, -78.7], 7.4, { seed: 6 }); // 2119-2121 N Larrabee, the middle part
   hedge(k, [583.2, -128.9], [577.4, -136.6], 1.3, 0.8); hedge(k, [567.2, -146.6], [563.2, -150.6], 1.2, 0.7);
 }
 /** 2114: a brick villa with a mansard of slate, its bay under a tower that steps up between stone caps, black iron and painted stone all over it. */
@@ -120,7 +121,7 @@ export function photo(g: Game) {
   clearWall(g, 1098.35, -558.4, 1098.35, -577.5, 3, { trees: false }); group(g, 'le-lpw2344', 1097, -568, 260, lpw2344); group(g, 'le-cl2159', 994, -207, 230, clark2159);
   clearWall(g, 1050.15, -69.9, 1067.1, -29.6, 3.4, { trees: false }); clearWall(g, 824, -524.3, 820.3, -531.9, 1.6, { trees: false }); g.world.cut(812, -523.6);
   quarter(g, 'le-clark21', 1059, -50, [['le-cl2105', 1056, -55, 240, clark2105], ['le-cl2103', 1066, -34, 260, clark2103]]); group(g, 'le-cl2338', 815, -524, 'chunk', clark2338);
-  for (const [a, b, c, d] of [[618.4, -91.3, 610.1, -98.8], [580.7, -126.4, 574.6, -133.7], [563.7, -144, 559.9, -147.9]]) clearWall(g, a, b, c, d, 3, { plants: true });
+  for (const [a, b, c, d] of [[618.4, -91.3, 610.1, -98.8], [580.7, -126.4, 574.6, -133.7], [563.7, -144, 559.9, -147.9], [531.9, -83.9, 532.9, -72.5]]) clearWall(g, a, b, c, d, 3, { plants: true });
   clearWall(g, 662.2, -45.7, 653.6, -53.5, 2.6); clearWall(g, 121.1, 620, 120.4, 589.5, 4.5);
   quarter(g, 'le-glass', 588, -118, [['le-glasshouses', 590, -115, 220, glass]]); group(g, 'le-l2114', 658, -50, 230, n2114); group(g, 'le-hw1818', 121, 605, 240, n1818);
 }

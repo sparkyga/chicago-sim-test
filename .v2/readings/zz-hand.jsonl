@@ -1,0 +1,36 @@
+{"at": "-2374.7,-2361.7", "see": 2, "fit": 0, "kind": "store", "set": {"made": true, "bay": "none", "porch": "none", "wall": "0x9a5740", "shop": false, "floors": 2, "base": 0.2}}
+{"at": "-2333.0,-2362.5", "see": 2, "set": {"made": true, "bay": "none", "porch": "none"}}
+{"at": "-2380.4,-2390.4", "see": 2, "fit": 1, "kind": "brick", "set": {"made": true, "bay": "none", "porch": "none", "floors": 4, "high": 13.6, "flat": true, "wall": "0x91503f", "trim": "limestone", "frame": "white", "win": "triple", "head": "stone", "top": "coping", "marks": [], "round": true, "edge": "none", "set": 0}}
+{"at": "-2377.6,-2414.9", "see": 2, "fit": 1, "kind": "brick", "set": {"made": true, "bay": "none", "porch": "none", "floors": 4, "high": 13.3, "flat": true, "wall": "0x8a5043", "top": "coping", "edge": "none", "marks": [], "set": 0}}
+{"at": "-2381.7,-2496.8", "see": 2, "set": {"made": true, "bay": "none", "porch": "none", "high": 12.9, "flat": true, "floors": 4, "top": "coping", "edge": "none", "marks": [], "set": 0}}
+{"at": "-2377.5,-2421.7", "see": 2, "set": {"made": true, "bay": "none", "porch": "none", "high": 11.1, "flat": true, "floors": 3, "top": "coping", "edge": "none", "marks": [], "set": 0}}
+{"at": "-2377.9,-2429.5", "see": 2, "set": {"made": true, "bay": "none", "porch": "none", "high": 11.2, "flat": true, "floors": 3, "top": "coping", "edge": "none", "marks": [], "set": 0}}
+{"at": "-2378.6,-2453.0", "see": 2, "set": {"made": true, "bay": "none", "porch": "none", "high": 12.4, "flat": true, "floors": 4, "top": "coping", "edge": "none", "marks": [], "set": 0}}
+{"at": "-2378.7,-2459.5", "see": 2, "set": {"made": true, "bay": "none", "porch": "none", "top": "coping", "edge": "none", "marks": [], "set": 0}}
+{"at": "-2377.3,-2467.1", "see": 2, "set": {"made": true, "bay": "none", "porch": "none", "top": "coping", "edge": "none", "marks": [], "set": 0}}
+{"at": "-2388.5,-2721.5", "see": 2, "set": {"made": true, "bay": "none", "porch": "none", "high": 9.1, "flat": true, "floors": 3, "top": "coping", "edge": "none", "marks": [], "set": 0}}
+{"at": "-2383.1,-2796.8", "see": 2, "set": {"made": true, "bay": "none", "porch": "none"}}
+{"at": "-2342.2,-2796.2", "see": 2, "set": {"made": true, "bay": "none", "porch": "none"}}
+{"at": "-785.9,-3112.2", "see": 2, "fit": 0, "kind": "frame", "set": {"made": true, "bay": "none", "porch": "none", "high": 8.3, "wall": "0x5b4438", "top": "coping", "edge": "none", "marks": [], "set": 0}}
+{"at": "-1541.1,-3126.4", "see": 2, "set": {"made": true, "bay": "none", "porch": "none", "high": 7.2, "flat": true, "floors": 2, "shop": null, "top": "coping", "edge": "none", "marks": [], "set": 0}}
+{"at": "303.1,-2653.5", "see": 2, "fit": 1, "kind": "brick", "set": {"made": true, "bay": "none", "porch": "none", "high": 11, "flat": true, "top": "coping", "edge": "none", "marks": [], "set": 0}}
+{"at": "263.2,-2651.1", "see": 2, "fit": 1, "kind": "brick", "set": {"made": true, "bay": "none", "porch": "none", "high": 11.5}}
+{"at": "278.2,-2655.0", "see": 2, "fit": 1, "kind": "greystone", "set": {"made": true, "bay": null, "porch": "none"}}
+{"at": "509.8,-2563.1", "see": 2, "set": {"made": true, "bay": "none", "porch": "none", "top": "coping", "edge": "none", "marks": [], "set": 0}}
+{"at": "146.7,-2596.8", "see": 2, "fit": 1, "kind": "greystone", "set": {"made": true, "bay": "none", "porch": "none", "high": 9.2, "top": "coping", "edge": "none", "marks": [], "set": 0}}
+{"at": "-2805.2,-2596.6", "see": 2, "set": {"made": true, "bay": "none", "porch": "none", "high": 4.8, "flat": true, "floors": 1, "top": "coping", "edge": "none", "marks": [], "set": 0}}
+{"at": "-1316.6,-3030.0", "see": 2, "set": {"made": true, "bay": "none", "porch": "none", "high": 8.4, "flat": true, "top": "coping", "edge": "none", "marks": [], "set": 0}}
+{"at": "-1340.4,-3036.2", "see": 2, "set": {"made": true, "bay": "none", "porch": "none", "high": 11.5, "top": "coping", "edge": "none", "marks": [], "set": 0}}
+{"at": "-1321.6,-2972.6", "see": 2, "set": {"made": true, "bay": "none", "porch": "none", "top": "coping", "edge": "none", "marks": [], "set": 0}}
+{"at": "-1332.4,-2971.0", "see": 2, "set": {"made": true, "bay": "none", "porch": "none", "high": 10.9, "top": "coping", "edge": "none", "marks": [], "set": 0}}
+{"at": "-1223.4,-2986.4", "see": 2, "set": {"made": true, "bay": "slant", "porch": "none"}}
+{"at": "-1935.8,-2606.1", "see": 2, "set": {"high": 8.2, "flat": true, "floors": 2, "top": "gable"}}
+{"at": "-2017.9,-2568.2", "see": 2, "set": {"made": true, "bay": "none", "porch": "none", "high": 6, "flat": true, "floors": 2, "round": true, "top": "coping", "marks": [], "edge": "none"}}
+{"at": "271.4,-2270.1", "see": 2, "fit": 0, "kind": "civic", "set": {"made": true, "kind": "brick", "floors": 2, "high": 8, "flat": true, "round": true, "wall": "0xc0b5a1", "bay": "none", "porch": "none", "shop": null, "top": "coping", "edge": "none", "marks": []}}
+{"at": "-1219.3,-2575.5", "skip": true}
+{"at": "-1191.4,-2616.2", "skip": true}
+{"at": "-1211.1,-2576.8", "skip": true}
+{"at": "-1226.8,-2578.0", "see": 2, "fit": 0, "kind": "brick", "note": "dark brown brick with deep wide balconies on three floors between piers with small stone crosses, a smooth top floor behind them", "year": "2023", "set": {"made": true, "bay": "none", "porch": "none", "top": "coping", "edge": "none", "marks": [], "set": 0, "shop": null, "high": 11.9, "flat": true, "floors": 3, "wall": "0x5f4540"}}
+{"at": "240.3,-2497.6", "see": 2, "fit": 0, "kind": "brick", "year": "2024", "note": "once a church, now flats: purplish brown brick between two corner blocks, a doorway under a pediment in each, a great round window in the middle over a floor of pale stone", "set": {"made": true, "bay": "none", "porch": "none", "top": "coping", "edge": "none", "marks": [], "set": 0, "shop": null, "floors": 4, "high": 15, "wall": "0x6e5450", "win": "small"}}
+{"at": "-399.5,-3480.2", "see": 2, "fit": 1, "kind": "industrial", "year": "2024", "note": "a low hall of dark red brick, wide panels of cream plaster between its piers", "set": {"made": true, "bay": "none", "porch": "none", "top": "coping", "edge": "none", "marks": [], "set": 0, "shop": null, "floors": 1, "high": 5.2, "flat": true, "wall": "0x7a3b31"}}
+{"at": "163.4,-2261.1", "see": 2, "set": {"made": true, "bay": "none", "porch": "none", "wall": "0xb7ac9b", "win": "pair", "frame": "grey"}}

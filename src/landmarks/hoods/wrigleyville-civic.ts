@@ -1,11 +1,10 @@
 import { M } from '../../game/art';
 import { volume, win } from '../exteriors/facade';
 import { box, SANS, SERIF, write, type Kit, type Place } from '../exteriors/kit';
-import { pitched, square, type XZ } from '../exteriors/roofs';
-import { light } from '../exteriors/windows';
-import { railing, steps } from './wrigleyville-churches';
+import { type XZ } from '../exteriors/roofs';
+import { railing } from './wrigleyville-churches';
 
-const B = M.BRICK, ST = M.STONE, CUT = M.CONCRETE, Q = Math.PI / 2;
+const B = M.BRICK, CUT = M.CONCRETE, Q = Math.PI / 2;
 const rect = (x0: number, x1: number, z0: number, z1: number): XZ[] => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
 
 /** Flagpole with the flags of the country and the city. */
@@ -38,17 +37,9 @@ export function merlo(k: Kit) {
   pole(p, 4.6, L(11.6), 9, 0);
 }
 
-/** Mount Carmel Academy, 720 W Belmont, 1926: grey limestone, large steel windows, a tall Gothic bay with niches in the middle; the fence with its flags in yellow and maroon. The walls are a page of the book. */
+/** Mount Carmel Academy, 720 W Belmont, 1926: the fence with its flags in yellow and maroon. The front is in southport-civic.ts. */
 export function academy(k: Kit) {
-  const st = 0xc4c0b6, pale = 0xd2cec4, dark = 0x98948b, p = k.wall(178.28, -2236.37, 210.56, -2237.24, 5.05), D = p.draw, H = 10.3;
-  // The middle bay, taller than the rest, with a door, a tall window and saints in niches.
-  D.box(0.35, H / 2 + 0.2, 0, 0.7, H + 1.6, 7, st, ST, 'kb'); p.bump(0, 0.7, -3.5, 3.5, -0.5, H + 0.5); D.box(0.35, H + 1.05, 0, 0.9, 0.24, 7.2, pale, CUT); for (const y of [4.7, H - 0.5]) D.box(0.45, y, 0, 0.8, 0.26, 7.2, pale, CUT, 'k');
-  for (const z of [-3.35, -1.65, 1.65, 3.35]) { D.box(0.75, 5, z, 0.9, 11, 0.7, st, ST, 'b'); D.box(0.75, H + 1.1, z, 0.75, 1.6, 0.6, pale, CUT, 'b'); pitched(D, [1.16, z], [0.3, z], 0.36, H + 1.9, H + 2.5, pale, CUT); square(D, 0.75, z, H + 1.9, H + (Math.abs(z) < 2 ? 4.4 : 3.6), 0.3, 0.03, pale, CUT); p.bump(0, 1.2, z - 0.35, z + 0.35, -0.5, H); for (const y of [4.8, 8]) D.box(0.8, y, z, 0.98, 0.22, 0.8, pale, CUT, 'k'); }
-  for (const z of [-1.65, 1.65]) for (const y of [5.4, 8.5]) { D.box(1.22, y, z, 0.06, 1.7, 0.5, dark, CUT, 'k'); D.cyl(1.32, z, y - 0.75, y + 0.35, 0.17, 0.13, 7, pale, CUT); D.ball(1.32, y + 0.5, z, 0.12, 0.14, 0.12, 6, pale, CUT); D.box(1.34, y - 0.85, z, 0.34, 0.16, 0.5, pale, CUT); square(D, 1.32, z, y + 0.8, y + 1.3, 0.26, 0.03, pale, CUT); }
-  p.frame(0.7); light(D, 0, 5.4, 0, 2.3, 4.2, { pointed: true, trim: pale, tone: 1 }); for (const s of [1, -1]) light(D, 0, 5.6, s * 2.5, 0.7, 2.6, { pointed: true, trim: pale, plain: 0x2b343b }); light(D, 0, 0.9, 0, 2.2, 3.6, { pointed: true, trim: pale, plain: 0x2b343b }); D.box(0.1, 1.95, 0, 0.1, 2.2, 2, 0x5a2f24, M.BOARDS, 'k'); D.box(0.16, 1.95, 0, 0.04, 2.2, 0.06, 0x2b1a14, 0, 'k'); p.frame(); steps(p, 0.7, 0, 2.6, 0.85, 0.9);
-  p.board(4.4, 0.5, (c, w, h) => { box(c, 0, 0, w, h, '#d9d2c2'); write(c, 'MOUNT CARMEL ACADEMY', w / 2, h / 2, w * 0.92, h * 0.66, '#4d473c', { font: SERIF, weight: 700 }); }, 0.74, 4.98, 0, { px: 60 });
-  // Banners between the windows.
-  for (const z of [-9.6, 9.6]) p.board(0.85, 4.4, (c, w, h) => { box(c, 0, 0, w, h, '#2b4a9c'); box(c, w * 0.08, h * 0.02, w * 0.84, h * 0.14, '#f2efe6'); write(c, '1888', w / 2, h * 0.09, w * 0.7, h * 0.08, '#2b4a9c'); c.save(); c.translate(w / 2, h * 0.57); c.rotate(Math.PI / 2); write(c, 'BLUE RIBBON SCHOOL', 0, 0, h * 0.74, w * 0.42, '#f2efe6'); c.restore(); }, 0.24, 6.3, z, { px: 50, key: 'banner' });
+  const p = k.wall(178.28, -2236.37, 210.56, -2237.24, 5.05), D = p.draw;
   // Fence along the sidewalk, open at the walk to the door, with flags on it.
   const X = 1.7; for (const [a, b] of [[-15.5, -1.9], [1.9, 15.5]]) { railing(p, X, a, X, b, 1.35); for (let i = 0; i < 3; i++) { const z = a + ((b - a) * (i + 0.5)) / 3, y = p.under(X, z); D.cyl(X, z, y, y + 3.4, 0.035, 0.03, 6, 0xb9bdbf, M.METAL); const n = Math.abs(Math.round(z)) + i; p.board(1.1, 0.8, (c, w, h) => { box(c, 0, 0, w, h, n % 2 ? '#e8b52c' : '#6e1f36'); write(c, 'MCA'[i % 3], w / 2, h / 2, w * 0.6, h * 0.72, n % 2 ? '#6e1f36' : '#e8b52c'); }, X + 0.02, y + 2.9, z + 0.6, { both: true, key: `f${n % 2}${i}`, px: 44 }); D.ball(X, y + 1.42, z, 0.16, 0.14, 0.16, 6, 0xd98a2c); } }
 }
