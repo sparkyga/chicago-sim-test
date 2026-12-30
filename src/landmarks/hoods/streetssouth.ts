@@ -3,9 +3,10 @@ import type { Game } from '../../game/game';
 import type { Shape } from '../../world/build/shape';
 import { dentils } from '../exteriors/facades';
 import { cornice, glaze, shellTop, win } from '../exteriors/facade';
-import { blade, box, group, quarter, SERIF, write, type Draw, type Kit, type Place } from '../exteriors/kit';
+import { clearWall, blade, box, group, quarter, SERIF, write, type Draw, type Kit, type Place } from '../exteriors/kit';
 import { arc, fan, knob, run, strip, type ZY } from '../exteriors/masonry';
 import type { XZ } from '../exteriors/roofs';
+import { stoop } from './oldtown-fronts';
 import { paintedWall } from './parts';
 
 /** Main streets south of Fullerton Avenue: bays, gables and terra cotta on the rows of shops, after the pictures in the city's landmark reports. The walls themselves are in
@@ -536,7 +537,10 @@ function silsbee(k: Kit) {
     gable(D, z, 3.4, H - 0.4, 3.3, -0.5, 0.2, body, B, trim); win(D, 0.2, H + 0.1, z, 0.95, 1.35, { trim, frame: 0x26282a, cols: 1, head: 0.18 }); knob(D, -0.1, H + 3.15, z, 0.13, 0.22, trim);
     D.quad([0.05, H - 0.05, W / 2], [0.05, H - 0.05, -W / 2], [-2.0, H + 1.9, -W / 2], [-2.0, H + 1.9, W / 2], slate, M.SHINGLE); D.quad([-2.0, H - 0.2, -W / 2], [-2.0, H - 0.2, W / 2], [-2.0, H + 1.9, W / 2], [-2.0, H + 1.9, -W / 2], 0x6b5a50); for (const e of [W / 2, -W / 2]) D.tri([0.05, H - 0.05, e], [-2.0, H - 0.05, e], [-2.0, H + 1.9, e], body, B), D.tri([-2.0, H - 0.05, e], [0.05, H - 0.05, e], [-2.0, H + 1.9, e], body, B);
     oriel(p, slant(z, 2.9, 0.8), -0.3, 7.7, { body, trim, rows: [[1.6, 2.2], [4.9, 2.0]], frame: 0x26282a, panel: body, teeth: false, tail: 0, roof: slate, panes: 1.2 });
-    const d = -z + s * 0.1; if (Math.abs(d) < W / 2) { arc(D, 0.03, 3.0, -s * (W / 2 - 0.95), 0.62, 0.95, 0.16, trim, CUT, 0, Math.PI, 8); }
+    const d = -z + s * 0.1; if (Math.abs(d) < W / 2) { // the front door under its arch, up some steps
+      const v = -s * (W / 2 - 0.95); arc(D, 0.03, 3.0, v, 0.62, 0.95, 0.16, trim, CUT, 0, Math.PI, 8); arc(D, 0.05, 3.0, v, 0, 0.62, 0.02, GLASS, M.WINDOW, 0, Math.PI, 8); strip(D, 0.05, v - 0.62, v + 0.62, 0.9, 3.0, 0x2a201c);
+      D.box(0.08, 2.05, v, 0.08, 2.0, 0.94, i % 2 ? 0x4a2c22 : 0x2f2622, M.BOARDS, 'kb'); D.box(0.11, 2.4, v, 0.05, 0.95, 0.5, 0x46525a, M.WINDOW, 'k'); D.box(0.14, 2.0, v + s * 0.36, 0.05, 0.12, 0.05, 0xb9964e, M.GLOSS, 'k'); stoop(p, v, 1.0, 1.3, trim, { land: 0.3, run: 1.2, rail: null });
+    }
   });
 }
 /** 1908 to 1914 N Clark, cream stone of the 1870s: a slate mansard with iron cresting, pointed gables at both ends and in the middle. 1918 beside it in red. */
@@ -611,6 +615,7 @@ const OPEN = [[-2404.07, 1068.64, -2420.47, 1069.05], [-2214.98, 1136.45, -2220.
 export function streetssouth(g: Game) {
   // The map has a tree before every second house. The fronts one comes to see stay in sight.
   for (const [ax, az, bx, bz] of OPEN) { const l = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / l, uz = (bz - az) / l, q = (x: number, z: number, d: number, e: number): [number, number] => [x - uz * d + ux * e, z + ux * d + uz * e]; g.world.clearing([q(ax, az, 0.5, -2.5), q(bx, bz, 0.5, 2.5), q(bx, bz, 8, 2.5), q(ax, az, 8, -2.5)], { furniture: false, cars: false }); }
+  clearWall(g, 1050.61, -69.73, 1067.51, -29.51, 4, { trees: false, furniture: false, doors: true }); // the row by Silsbee has doors and steps of its own
   quarter(g, 'ss:milwaukeeave', -1980, 1330, [
     ['ss:northbaths', -2412, 1068, 230, baths], ['ss:damen1623', -2267, 973, 190, n1623], ['ss:damen1560', -2288, 1110, 200, n1560d], ['ss:damen1542', -2287, 1156, 200, schulz], ['ss:avenuewalls', -1966, 1362, 200, signs],
     ['ss:milwaukee1560', -2218, 1133, 200, n1560],
