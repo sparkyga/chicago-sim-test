@@ -248,7 +248,7 @@ const LISTED: Listed[] = [
   [1062, -514, 'The Brighton, 2322-2330 N Lincoln Park West, 1927: red brown brick on a limestone ground floor, a long court with a balustrade', { kind: 'courtyard', floors: 4, base: 0.9, high: 13.2, wall: 0x95644f, side: 0x95644f, trim: 'limestone', frame: 'black', win: 'pair', head: 'stone', top: 'stone', edge: 'band', marks: ['belt'] }],
 ];
 /** Whole blocks, house by house, from the pictures of a street camera of October 2022 unless the line says otherwise. */
-const SEEN: Listed[] = [
+const SEEN = '(street camera, 2022)';
   // The east side of N Halsted from Webster to the college, from the same drive.
   [133.6, -347.1, '2245 N Halsted, one house with 2243: pale limestone, arched openings below, brick between the windows', { kind: 'greystone', floors: 3, base: 1.2, high: 11.6, wall: 0xe3d9c6, side: 0xa87866, flat: true, bay: 'none', marks: [], porch: 'none', edge: 'none', top: 'coping', head: 'stone', frame: 'black', trim: 'limestone', win: 'tall', made: true }],
   [133.7, -341.0, '2243 N Halsted, see 2245', { kind: 'greystone', floors: 3, base: 1.2, high: 11.6, wall: 0xe3d9c6, side: 0xa87866, flat: true, bay: 'none', marks: [], porch: 'none', edge: 'none', top: 'coping', head: 'stone', frame: 'black', trim: 'limestone', win: 'tall', made: true }],
