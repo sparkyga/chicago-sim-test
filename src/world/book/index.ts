@@ -17,6 +17,8 @@ export interface Page {
   high?: number;
   /** A flat roof, where the survey guessed a pitched one. It ends a little over the eave of the pitched one, or at `high`. */
   flat?: boolean;
+  /** The other way round: a pitched roof whose triangle a photo shows where the survey guessed a flat one. Height of its edge and of its ridge over the ground, and which way the ridge runs, in degrees from east to north. */
+  gable?: [eave: number, ridge: number, way: number];
   /** Colours as in 0x8c5244: of the front, of the other walls, of the roof. */
   wall?: number; side?: number; roof?: number;
   /** It stands free, so every wall is a front, with windows, cornice and colour like the one on the street. */
@@ -34,6 +36,14 @@ export interface Page {
   /** Set in the brick: 1 stone lozenges under the parapet, 2 sunk panels under the windows, 3 both. */
   set?: 0 | 1 | 2 | 3;
   bay?: 'none' | 'slant' | 'square' | 'turret';
+  /** The bay begins on the second floor and hangs over the first. */
+  oriel?: boolean;
+  /** The window over the front door: `one` narrow sash beside the wider ones that `win` says, or `even`, like the others. Without it the windows of each floor share the wall evenly. */
+  over?: 'one' | 'even';
+  /** How many windows are in the triangle of a pitched roof: none, one, two, or three with a higher one in the middle. */
+  attic?: 0 | 1 | 2 | 3;
+  /** The ground floor under brick, or what a wooden house stands on, is of stone. */
+  foot?: 'stone';
   /** For kind `modern`, `courtyard`, `towerConcrete` and `towerGlass`, since about 1950: how it is put together, see `TYPE` in build/late.ts. `loggias` open balconies within the wall, `balconies` some that stand out,
    *  `piers` from the ground to the roof with wide windows between them, `boxes` of another colour before a plain wall, `slabs` floors of concrete that show, `ribbon` windows in bands from end to end, `grid` a frame with glass from floor to ceiling. */
   type?: 'loggias' | 'balconies' | 'piers' | 'boxes' | 'slabs' | 'ribbon' | 'grid';

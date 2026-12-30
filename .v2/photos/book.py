@@ -36,6 +36,11 @@ def page(l, b, j, old):
     if top < lo or eave(b) > hi: return f"{l['floors']} floors in a picture, but {eave(b):.1f} to {top:.1f} m high"
     if flat and pitched and l['wall'].startswith('brick') is False and l['edge'] == 'plain' and sure < 0.02: return 'flat in the picture, pitched on the map'
     if l['roof'] == 'gable' and not b['roof'] and sure < 0.02 and b['h'] < 9: return 'a gable in the picture, flat on the map'
+    up = max((q[2] - b['gmed'] for q in b['parts']), default=top); big = max((sum(g.area for g in q[0]) for q in b['parts'] if q[2] - b['gmed'] > up - 0.5), default=0) / b['poly'].area
+    peak = None
+    if l['roof'] == 'gable' and not b['roof'] and not shop and big > 0.7 and 4.5 < j['w'] < 11 and b['poly'].area < 260:  # dormers and additions spoil the fit of the survey: the photo knows better
+        h95 = (b.get('lidar') or {}).get('h95', 0) - b['gmed']; ridge = top + min(1.3, max(0.3, h95 - top)); st_ = 1.0 if '+b' in l['floors'] else 0.6; e_ = min(max(st_ + n * 3.0 + 0.4, ridge - 1.05 * j['w'] / 2), ridge - 0.55 * j['w'] / 2); m_ = front(b)['n']; peak = [round(e_, 1), round(ridge, 1), round(math.degrees(math.atan2(m_[1], m_[0])) % 180)]; H = e_
+    p['gable'] = peak
     p['kind'] = {'brick': 'store' if shop else 'brick', 'stone': 'greystone', 'boards': 'frame', 'shingles': 'frame', 'stucco': 'modern' if year > 1945 or flat else 'frame', 'panels': 'modern', 'concrete': 'modern'}[m]
     if b['style'] in (4, 7, 8): p['kind'] = KIND[b['style']]
     w = f"{m if m in ('brick', 'stone') else 'paint'} {c}"; p['wall'] = WALL.index(w if w in WALL else 'paint ' + c if 'paint ' + c in WALL else 'brick brown'); col = rgb(HEX[p['wall']])
@@ -66,10 +71,14 @@ def page(l, b, j, old):
     p['set'] = 1 if re.search('lozenge|diamond|shield', note) else 2 if 'sunk' in note else 0 if m == 'brick' else None
     p['more'] = (1 if level and b['roof'] else 0) | (2 if shop else 4 if l['ground'] in ('home', 'garage') else 0) | (8 if d in ('LL', 'CC', 'RR') else 0)
     s = l['ground'].split()[1:] if shop else []; p['sells'] = next((TRADES.index(k) for k, v in SELL.items() if s and s[0].strip('.,').lower() in v.split() + [k]), 0) or None
+    k, q = k, int(l['windows'].split()[1]) if re.match(r'\w+ \d', l['windows']) else 0; b0 = l['bay'].split()  # how the windows stand to the door
+    p['more2'] = (1 if k in ('triple', 'pair', 'wide') and q == 2 and l['bay'] == 'none' and d in ('L', 'R', 'LL', 'RR') else 2 if k == 'tall' and q in (2, 3) and l['bay'] == 'none' else 0) | (4 if len(b0) > 2 and b0[2][0] == '2' and n > 1 and p['bay'] not in (None, 'none') else 0) | (8 if re.search(r'stone[a-z ,]* (ground|first|lower) floor|(ground|first|lower) floor (of|in)[a-z ]* stone|stone (round|around|facing|base) [a-z ]*(ground|first) floor', note) else 0)
+    p['attic'] = (int(re.search(r'\+a(\d)?', l['floors'])[1] or 1) if '+a' in l['floors'] else 0) if l['roof'] == 'gable' and fl and fl == n else None
+    if p['attic'] and p['attic'] > 3: p['attic'] = 3
     return p
 def letters(p, month):
     i = lambda L, v: '-' if v is None or v not in L else B36[L.index(v)]; num = lambda v: '-' if v is None else B36[v]
-    return ''.join([i(KIND, p['kind']), B36[p['wall'] // 36], B36[p['wall'] % 36], num(p['floors']), num(p['base']), i(TRIM, p['trim']), i(FRAME, p['frame']), i(WIN, p['win']), i(OVER, p['head']), i(CREST, p['top']), i(EDGE, p['edge']), i(METAL, p.get('metal')), i(BAY, p['bay']), num(p['door']), i(ENTRY, p['porch']), num(p['marks']), num(p['set']), num(p['more']), num(p['sells'])]) + np.base_repr((int(month[:4]) - 2014) * 12 + int(month[5:7]) - 1, 36).lower()
+    return ''.join([i(KIND, p['kind']), B36[p['wall'] // 36], B36[p['wall'] % 36], num(p['floors']), num(p['base']), i(TRIM, p['trim']), i(FRAME, p['frame']), i(WIN, p['win']), i(OVER, p['head']), i(CREST, p['top']), i(EDGE, p['edge']), i(METAL, p.get('metal')), i(BAY, p['bay']), num(p['door']), i(ENTRY, p['porch']), num(p['marks']), num(p['set']), num(p['more']), num(p['sells'])]) + (lambda m: B36[m // 36] + B36[m % 36])((int(month[:4]) - 2014) * 12 + int(month[5:7]) - 1) + B36[p['more2']] + num(p['attic'])
 def without(text, at):
     """The text of a file of the book without the entry for this place: a page in braces, or one line of a list."""
     for m in re.finditer(r'\[\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*(?=[\],])', text):
@@ -122,7 +131,7 @@ def main():
         if (m := re.match(r"  \[(-?[\d.]+), (-?[\d.]+), '[^']*'(?:, \{ (.*) \})?\], // ([^:]*)", q)): had[float(m[1]), float(m[2])] = (q, m[3], m[4])
     def kept(at):
         out = {}
-        for k, v in re.findall(r"(\w+): ('[^']*'|[^,]+)", (had.get(tuple(at)) or ('', '', ''))[1] or ''): out[k] = v[1:-1] if v[0] == "'" else v == 'true' if v in ('true', 'false') else int(v, 16) if v.startswith('0x') else float(v)
+        for k, v in re.findall(r"(\w+): ('[^']*'|\[[^\]]*\]|[^,]+)", (had.get(tuple(at)) or ('', '', ''))[1] or ''): out[k] = v[1:-1] if v[0] == "'" else json.loads(v) if v[0] == '[' else v == 'true' if v in ('true', 'false') else int(v, 16) if v.startswith('0x') else float(v)
         return out
     S = [by[i] for i in best]; K = known(S); rows, gone, doubt = [], [], []
     for b, (how, old) in zip(S, K):
@@ -136,11 +145,12 @@ def main():
         if p['sells']: more.pop('sells', None)
         if more.get('sells'): p['more'] = p['more'] & ~4 | 2
         if old and 'at' in old: gone.append(old); stat['guess replaced'] += 1
+        if p['gable']: more['gable'] = p['gable']; more.pop('high', None)
         if p['more'] & 1 and 'high' not in more: more['high'] = round(b['h'] - 0.2, 1)  # the front goes up as high as the highest that was measured
         rows.append((streets(b)[0], int((re.match(r'\d+', streets(b)[1]) or [0])[0]), j['at'], letters(p, j['date']), more, j['ad'], l['note'])); stat['pages'] += 1; stat[p['kind']] += 1
     rows.sort(key=lambda r: r[:2]); print(dict(stat)); open(f'{D}/{part}/doubt.txt', 'w').write('\n'.join(doubt) + '\n')
     if os.environ.get('DRY'): return
-    js = lambda m: ', { ' + ', '.join(f"{k}: " + (f"0x{v:06x}" if k == 'roof' else f"'{v}'" if isinstance(v, str) else str(v).lower() if isinstance(v, bool) else f'{v:g}') for k, v in m.items()) + ' }' if m else ''
+    js = lambda m: ', { ' + ', '.join(f"{k}: " + (f"0x{v:06x}" if k == 'roof' else f"'{v}'" if isinstance(v, str) else str(v).lower() if isinstance(v, bool) else '[' + ', '.join(f'{q:g}' for q in v) + ']' if isinstance(v, list) else f'{v:g}') for k, v in m.items()) + ' }' if m else ''
     clean = lambda s: re.sub(r'\s+', ' ', re.sub(r'[^\x20-\x7e]', '', s)).strip(' -')
     text = {tuple(r[2]): f"  [{r[2][0]:g}, {r[2][1]:g}, '{r[3]}'{js(r[4])}], // {r[5]}{': ' + clean(r[6]) if clean(r[6]) else ''}" for r in rows}
     tried = {tuple(best[i][1]['at']) for i in best}; text |= {k: v[0] for k, v in had.items() if k not in text and k not in tried}
