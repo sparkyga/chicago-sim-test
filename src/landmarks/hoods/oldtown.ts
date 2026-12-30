@@ -23,6 +23,7 @@ import { upperSedgwick } from './oldtown-upper';
 import { lincolnAvenue } from './oldtown-lincoln';
 import { settled } from './oldtown-fronts';
 import { avenue } from './oldtown-avenue';
+import { lasalleClark } from './oldtown-lasalle2';
 import { corner } from './oldtown-corner';
 import { lasalleSchool, lasalleSide } from './oldtown-moody';
 import { northAvenue } from './oldtown-north';
@@ -85,7 +86,7 @@ export function oldtown(g: Game) {
   lincolnAvenue(g);
   { const strip: [number, number][] = [[1410.6, 845], [1412.9, 845], [1414.6, 941.4], [1412.3, 941.4]]; g.world.clearing(strip, { plants: true }); repave(g, strip, { [C.LAWN]: C.PAVED, [C.GRASS]: C.PAVED }); }
   group(g, 'moodyside', 1414, 911, 300, lasalleSide); group(g, 'moodyschool', 1414, 861, 300, lasalleSchool);
-  northAvenue(); corner(); avenue(g);
+  northAvenue(); corner(); avenue(g); lasalleClark(g);
   lincolnParkWest(g);
   oldtownShops(g); drives(g); settled(g); // the last word: what comes after it is not built
 }
