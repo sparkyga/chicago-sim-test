@@ -25,7 +25,7 @@ Every change on the main streets was looked at a second time by helpers, which l
 
 ## Checks
 
-tsc, `book` 10/10, `near` 8/8, `fronts` 9/9, `papers` 33/33. `visit` 12/12, `free` 12/12 before the last fixes on Fullerton. `houses`: see the end. Triangles in six views of these parts: 1,132 k before, 1,127 k after, three to five draw calls more.
+tsc, `book` 10/10, `near` 8/8, `fronts` 9/9, `papers` 33/33. `visit` 12/12, `free` 12/12 before the last fixes on Fullerton. `houses` 3/4: `hung.ts` lacks 42 spots, two of them from here (241.4,-1390.1; 655.6,-873.1), `HUNG=1` adds them. Triangles in six views of these parts: 1,132 k before, 1,127 k after, three to five draw calls more.
 
 ## Weak
 

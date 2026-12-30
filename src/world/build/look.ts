@@ -63,6 +63,10 @@ export interface Look {
   drive?: boolean;
   /** Windows in the gable, if a page has counted them. */
   attic?: number;
+  /** What a page says of the door: its colour, and that it stands back in the wall. One number for the shader, see `doorCode`. */
+  entry?: number;
+  /** A page has seen a small gable over the door, and a dormer on the roof: 1 with a gable, 2 with a hipped roof. */
+  peak?: boolean; dormer?: number;
   /** The bay begins on the second floor. */
   oriel?: boolean;
   /** Over the middle of a metal cornice: 1 a gable, 2 a low arch. */
@@ -267,18 +271,28 @@ function read(a: Pack['a'], cx: number, cz: number, book: Page[]) {
       if (p.made) bflag[b] |= 16;
       if (p.arch) bseed[b] = (bseed[b] & 0xff00) | (p.arch === 'pointed' ? 7 : 2); // the shader draws lots with it, see `gothic`
       if (p.high) for (let q = bp0[b], top = Math.round((bgmed?.[b] ?? pz0[q]) + p.high * 100); q < bp0[b + 1]; q++, top -= 5) if (pz1[q] > top || proof[q] >= 0 && p.flat) { pz1[q] = Math.min(pz1[q], top); pz0[q] = Math.min(pz0[q], pz1[q]); proof[q] = -1; }
-      if (p.gable) pitch(a, b, p.gable, k);
+      if (p.gable ?? p.hip) pitch(a, b, (p.gable ?? p.hip)!, k, !p.gable);
+      if (p.wing) aside(a, b, (p.door ?? 0) > 0.5);
       break;
     }
   }
 }
 /** A house whose gable a photo shows where the survey saw a flat roof, because of dormers: one ridge over all of it. */
-function pitch(a: Pack['a'], b: number, [eave, ridge, way]: [number, number, number], k: number) {
+function pitch(a: Pack['a'], b: number, [eave, ridge, way]: [number, number, number], k: number, hip = false) {
   const { bp0, pr0, rv0, vxy, bgmed, pz0, pz1, proof } = a, q = bp0[b], g = (bgmed?.[b] ?? pz0[q]) * 0.01, t = way * Math.PI / 180, ca = Math.cos(t), sa = Math.sin(t); let d0 = Infinity, d1 = -Infinity, t0 = Infinity, t1 = -Infinity;
   for (let i = rv0[pr0[q]]; i < rv0[pr0[q] + 1]; i++) { const e = vxy[i * 2] * k, n = -vxy[i * 2 + 1] * k, d = n * ca - e * sa, l = e * ca + n * sa; d0 = Math.min(d0, d); d1 = Math.max(d1, d); t0 = Math.min(t0, l); t1 = Math.max(t1, l); }
-  const w = (d1 - d0) / 2, o = a.roof?.length ?? 0, r = new Float32Array(o + 8); if (a.roof) r.set(a.roof); r.set([0, 0, t, (d0 + d1) / 2, (ridge - eave) / w, g + ridge, (t0 + t1) / 2, -1], o); a.roof = r;
+  const w = (d1 - d0) / 2, o = a.roof?.length ?? 0, r = new Float32Array(o + 8); if (a.roof) r.set(a.roof); r.set([0, 0, t, (d0 + d1) / 2, (ridge - eave) / w, g + ridge, (t0 + t1) / 2, hip ? Math.max(0, (t1 - t0) / 2 - w) : -1], o); a.roof = r;
   for (let i = q + 1; i < bp0[b + 1]; i++) { pz1[i] = pz0[i] = Math.round((g + Math.min(eave, 3) - 0.05 * (i - q)) * 100); proof[i] = -1; } // what stood on it as a block is under the roof now
   proof[q] = o / 8; pz1[q] = Math.round((g + ridge) * 100);
+}
+/** The front door goes into the part of the front that steps back, to the right of the main wall or to the left. */
+function aside(a: Pack['a'], b: number, right: boolean) {
+  const { bp0, pr0, rv0, vxy, vf } = a; if (!vf || a.bch) return; // far tiles do not know which wall is the front, and draw no doors
+  const s = rv0[pr0[bp0[b]]], e = rv0[pr0[bp0[b]] + 1], wall = (i: number) => { const j = i + 1 < e ? i + 1 : s, x = vxy[i * 2], z = vxy[i * 2 + 1], dx = vxy[j * 2] - x, dz = vxy[j * 2 + 1] - z, L = Math.hypot(dx, dz) || 1; return { x, z, ux: dx / L, uz: dz / L, L: L * 0.01 }; };
+  let m = -1, most = 0; for (let i = s; i < e; i++) if ((vf[i] & 7) === 6) { const l = wall(i).L; if (l > most) { most = l; m = i; } }
+  if (m < 0) return; const M = wall(m); let to = -1, far = 0;
+  for (let i = s; i < e; i++) { if (i === m || (vf[i] & 3) !== 2) continue; const w = wall(i), at = ((w.x - M.x) * M.ux + (w.z - M.z) * M.uz) * 0.01 + w.L / 2; if (w.L < 1.25 || w.ux * M.ux + w.uz * M.uz < 0.9 || (right ? at < M.L : at > 0)) continue; if (w.L > far) { far = w.L; to = i; } }
+  if (to >= 0) { vf[m] &= ~4; vf[to] |= 4; }
 }
 export const pageOf = (a: Pack['a'], b: number) => ((a as Record<string, unknown>).page as (Page | undefined)[] | undefined)?.[b];
 const rgb = (h: number) => [(h >> 16) & 255, (h >> 8) & 255, h & 255];
@@ -298,6 +312,8 @@ export function paintOf(a: Pack['a'], b: number, pitched = false): { front: numb
   const st = a.bstyle[b], sd = a.bseed[b], p = pageOf(a, b), front = p?.wall !== undefined ? rgb(p.wall) : own(a, b, st, sd, !!p, buildingColor(st, a.btone?.[b] ?? sd, a.brow?.[b] ?? 0, sd));
   return { front, side: p?.side !== undefined ? rgb(p.side) : p?.round ? front : blocky(a, b) ? BLOCK[sd % 7] : !p && !(a.bflag[b] & 16) && a.byear?.[b] >= 185 && st >= STYLE.BRICK && st <= STYLE.MODERN && st !== STYLE.COURTYARD ? front : sideColor(st, sd, front), roof: p?.roof !== undefined ? rgb(p.roof) : a.tint && (a.broof?.[b] ?? 0) & 31 ? rgb(a.tint[(a.broof[b] & 31) - 1]).map((v) => (pitched ? 0.84 * Math.min(v, 140 + (v - 140) * 0.4) : v)) : roofColor(st, sd, pitched) }; // measured from the air, see pipeline/build_roofs.py. A slope catches more sun than a flat roof
 }
+/** Colour of the door in five steps of red, green and blue, 1 to 125, and 128 if it stands back in the wall. It goes to the shader in the fourth byte of the normal, which is -127 to 127: a door that only stands back is 255. */
+export const doorCode = (leaf: number | undefined, deep: boolean) => { const q = leaf === undefined ? 0 : 1 + rgb(leaf).reduce((n, v) => n * 5 + Math.round(v / 63.75), 0); return deep ? 128 + (q || 127) : q; };
 /** Put into a look what the book says. */
 function bookish(L: Look, p: Page, a: Pack['a'], b: number) {
   L.told = p.wall !== undefined;
@@ -305,7 +321,7 @@ function bookish(L: Look, p: Page, a: Pack['a'], b: number) {
   if (p.win) L.win = WINDOW[p.win]; if (p.head) L.head = p.head === 'none' && L.style >= STYLE.BRICK && L.style <= STYLE.STORE && !(L.year >= 1946 && L.year < 1980) ? HEAD.BRICK : OVER[p.head]; if (p.trim) L.trim = TRIM[p.trim]; if (p.frame) L.frame = FRAME[p.frame]; if (p.metal) L.metal = METAL[p.metal];
   if (p.top) L.top = CREST[p.top]; if (p.edge) L.mark = (L.mark & ~3) | EDGE[p.edge]; if (p.marks) L.mark = p.marks.reduce((m, k) => m | MARKS[k], L.mark & 131);
   if (p.set !== undefined) L.orn = p.set; if (p.bay) { L.bay = BAY[p.bay]; L.seen = L.bay > 0; } if (p.door !== undefined) L.door = p.door; if (p.porch) L.porch = ENTRY[p.porch]; if (p.doors) L.twin = true;
-  if (p.oriel && L.bay) L.oriel = true; if (p.attic !== undefined) L.attic = p.attic;
+  if (p.oriel && L.bay) L.oriel = true; if (p.attic !== undefined) L.attic = p.attic; if (p.leaf !== undefined || p.deep) L.entry = doorCode(p.leaf, !!p.deep); if (p.peak) L.peak = true; if (p.dormer) L.dormer = p.dormer === 'hip' ? 2 : 1;
   if (p.over || p.foot) L.plan = (p.over === 'one' ? PLAN.ONE : p.over ? PLAN.EVEN : 0) | (L.year && L.year < 1940 ? PLAN.PANE : 0) | (p.foot ? PLAN.FOOT * (L.style === STYLE.FRAME ? 2 : 1) : 0);
   if (p.round !== undefined) L.round = p.round; if (p.type) L.type = TYPE[p.type]; L.box = p.box;
   if (p.floors) storey(L, p.floors, a, b);
@@ -680,13 +696,16 @@ export function lookOf(a: Pack['a'], b: number): Look {
   return L;
 }
 
+/** How many storeys a block has that stands on another one, if a page has said how many the whole has: those up to its top less those under it. They are counted from the ground floor, over shops from the top of the shop. */
+export const storeysOver = (L: Look, lo: number, hi: number) => { const foot = L.open ? SHOP_H : L.b0, n = Math.round((lo - foot) / L.unit), under = !L.open ? n : lo - foot < L.unit * 0.6 + 0.2 ? 0 : Math.max(1, n); /* the same strip as in `floors` */ return Math.max(1, Math.round((hi - foot - 0.8) / L.unit) - under); };
+
 /** The floors as they are drawn: how many, how high each, and how many steps of 0.4 m of wall are left over them for the cornice. H goes from
  *  the ground to the top of the wall. The recorded number counts unless it makes floors implausibly tall or low. Walls, steps, porches and the
  *  shader all follow this, or a flight of stairs would lead to a window. */
 export function floors(L: Look, shop: boolean, rec: number, H: number, flat = true): { n: number; h: number; x: number } {
   const st = L.style, top = st === STYLE.FRAME ? 0.4 : 0.8, tall = st === STYLE.INDUSTRIAL || st === STYLE.CIVIC || st === STYLE.BIGBOX ? 5.4 : 4.3;
   if (st === STYLE.CHURCH) return { n: 1, h: Math.max(4, H - L.b0 - 1.4), x: 0 };
-  if (L.unit > 0) { const w = Math.max(2, shop ? H - SHOP_H - top : H - L.b0 - top), m = Math.min(60, Math.max(shop && w < 2.3 ? 0 : 1, Math.round(w / L.unit))); return { n: m + (shop ? 1 : 0), h: Math.max(2.2, w / Math.max(1, m)), x: 0 }; }
+  if (L.unit > 0) { const w = Math.max(2, shop ? H - SHOP_H - top : H - L.b0 - top), m = shop && H - SHOP_H - top < L.unit * 0.6 ? 0 : Math.min(60, Math.max(shop && w < 2.3 ? 0 : 1, Math.round(w / L.unit))); /* a strip of wall over the shops under a higher block has no windows */ return { n: m + (shop ? 1 : 0), h: Math.max(2.2, w / Math.max(1, m)), x: 0 }; }
   const h = shop ? H - SHOP_H - top : Math.max(2, H - L.b0 - top), n = Math.max(1, rec) - (shop ? 1 : 0);
   let u = h / Math.max(1, n) > tall ? Math.max(1, Math.round(h / (tall - 0.9))) : h / Math.max(1, n) < 2.45 ? Math.max(1, Math.floor(h / 2.7)) : Math.max(1, n);
   if (shop && h < 2.3) u = 0;

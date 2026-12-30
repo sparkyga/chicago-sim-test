@@ -16,7 +16,7 @@ CW, CH, W, HH, foot, sky = 500, 510, 330, 312, 1.6, 2.2; V = []; tmp = tempfile.
 for k in K:
     j = J[str(k)]; b = by[j['id']]; h = front(b); m, n, r = h['m'], h['n'], h['r']; cx, cy = j['cam'][0] + j['shift'][0], j['cam'][1] + j['shift'][1]; w = h['u1'] - h['u0']; mid = (h['u0'] + h['u1']) / 2; top = max(b['h'], 5)
     wide, tall = max(w * 1.6, 10), top + foot + sky; s = min(496 / wide, 470 / tall); wide, tall = 496 / s, 470 / s; d = (cx - m[0]) * n[0] + (cy - m[1]) * n[1]; al = (cx - m[0]) * r[0] + (cy - m[1]) * r[1]
-    V.append(dict(k=k, x=round(cx, 2), z=round(-cy, 2), y=round(b['gmed'] + 2.4, 2), yaw=round(math.atan2(n[0], -n[1]), 4), d=round(d, 2), l=round(mid - wide / 2 - al, 2), r=round(mid + wide / 2 - al, 2), b=round(-foot - 2.4, 2), t=round(tall - foot - 2.4, 2), size=[W, HH]))
+    V.append(dict(k=k, x=round(cx, 2), z=round(-cy, 2), y=round(b['gmed'] + 2.4, 2), yaw=round(math.atan2(n[0], -n[1]), 4), d=round(d, 2), l=round(mid - wide / 2 - al, 2), r=round(mid + wide / 2 - al, 2), b=round(-foot - 2.4, 2), t=round(tall - foot - 2.4, 2), size=[W, HH], box=[k, *(int(v) for v in ((wide / 2 - w * 0.4) / wide * W, (wide / 2 + w * 0.4) / wide * W, max(0, (tall - foot - top * 0.8) / tall * HH), (tall - foot - top * 0.4) / tall * HH))]))
 parts = [V[i::3] for i in range(3)]; ps = []
 for i, q in enumerate(parts):
     if q: json.dump(q, open(f'{tmp}/v{i}.json', 'w')); ps.append(subprocess.Popen(['node', '.v2/photos/pairs.cjs', f'{tmp}/v{i}.json', tmp]))
@@ -29,5 +29,5 @@ for i in range(0, len(K), per):
         if os.path.exists(f'{tmp}/{k}.jpg'): S.paste(Image.open(f'{tmp}/{k}.jpg').resize((W, HH)), (x + W, y + 30))
         l = L.get(k); d.text((x + 3, y), f"{k}  {j['ad']}  {j['year']}", fill=(255, 230, 0), font=FONT)
         if l: d.text((x + 3, y + 14), ' | '.join(l[c] for c in F[2:14]), fill=(255, 255, 255), font=FONT)
-    f = f"{X}/{O.get('OUT', 'pairs')}-{i // per + 1:02d}.jpg"; S.save(f, quality=86); out.append(f)
+    f = f"{X}/{O.get('OUT', 'pairs')}-{i // per + 1:02d}.jpg"; S.save(f, quality=86); out.append(f); json.dump([v['box'] for v in V if v['k'] in K[i:i + per]], open(f[:-4] + '.json', 'w'))
 shutil.rmtree(tmp); print('\n'.join(out))

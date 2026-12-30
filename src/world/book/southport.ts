@@ -38,11 +38,6 @@ export const southport: Page[] = [
   // The shops north of Cornelia, which a plan of the street lists house by house; brick after a photo of 2026.
   { at: [-1191, -2971], what: '3550 N Southport, two storeys of brown red brick with toothed stone round the windows, over a ground floor of grey stone', kind: 'store', floors: 2, flat: true, wall: 0x92634f, trim: 'cream', frame: 'white', win: 'pair', head: 'stone', top: 'coping', edge: 'corbel', marks: ['belt'], set: 0, bay: 'none', shop: true, made: true },
   { at: [-1190, -2957], what: '3544 N Southport, three storeys of tan orange brick with strips of cream terra cotta between the windows', kind: 'store', floors: 3, flat: true, wall: 0xac7c5a, trim: 'cream', frame: 'white', win: 'pair', head: 'stone', top: 'stone', edge: 'frieze', marks: ['belt', 'quoins'], bay: 'none', shop: true, made: true },
-  { at: [-1140, -2923], what: '3533 N Southport, flats over shops', kind: 'store', shop: true, round: true },
-  { at: [-1135, -2939], what: '3539 N Southport, flats over shops', kind: 'store', shop: true },
-  { at: [-1136, -2955], what: '3541 N Southport, flats over shops', kind: 'store', shop: true },
-  { at: [-1139, -2967], what: '3549 N Southport, flats over a shop', kind: 'store', shop: true },
-  { at: [-1139, -2976], what: '3553 N Southport, flats over a shop', kind: 'store', shop: true },
   // Clark Street.
   { at: [-997, -3683], what: 'Mary Hartwell Catherwood Apartments of 1969, nine storeys of brown brick with small white windows in rows', kind: 'modern', flat: true, wall: 0x8c654c, side: 0x8c654c, round: true, trim: 'grey', frame: 'white', win: 'slider', head: 'none', top: 'coping', edge: 'none', marks: [], set: 0, bay: 'none' },
   // The factory on Roscoe and houses near it.
@@ -93,9 +88,7 @@ export const southport: Page[] = [
   { at: [-1188, -2945], what: '3542 N Southport, pale stone with a steel balcony', kind: 'store', floors: 2, flat: true, wall: 0xdad7ce, trim: 'white', frame: 'black', win: 'wide', head: 'none', top: 'coping', edge: 'none', marks: [], set: 0, bay: 'none', shop: true, made: true },
   { at: [-1119, -2885], what: '3521 to 3527 N Southport, yellow brick with white windows and small teeth along the roof, four shops under cloths', kind: 'store', floors: 3, flat: true, wall: 0xb39768, trim: 'cream', frame: 'white', win: 'tall', head: 'none', top: 'coping', edge: 'none', marks: [], set: 0, bay: 'none', shop: true, made: true },
   { at: [-1125, -2625], what: '3401 to 3409 N Southport, charcoal brick, four storeys, newer than the map and drawn whole in landmarks/hoods/southport-shops.ts', kind: 'store', flat: true, wall: 0x4b4e53, trim: 'grey', frame: 'black', shop: true, made: true },
-  { at: [-1190, -2879], what: '3518 N Southport, one storey of shops, listed on a plan of the street; its brick is a guess', kind: 'store', flat: true, wall: 0xb09a74, trim: 'cream', frame: 'black', top: 'coping', shop: true },
   // Addison to the 3700s, after the same blog, 2014 to 2026.
-  { at: [-1132, -2989], what: '3555 N Southport, a corner with a tavern and shops', kind: 'store', wall: 0x8a6350, shop: true, round: true },
   { at: [-1185, -2986], what: '3554 N Southport, two storeys of red brown brick with bands and window frames of cream stone at the corner of Addison', kind: 'store', floors: 2, flat: true, wall: 0x8a5048, round: true, trim: 'cream', frame: 'white', win: 'pair', head: 'stone', top: 'stone', edge: 'band', marks: ['belt'], set: 0, bay: 'none', shop: true },
   { at: [-1138, -3032], what: '3601 N Southport, four storeys of orange brick with towers of dark red at Addison', kind: 'store', floors: 4, flat: true, wall: 0x99654e, round: true, trim: 'dark', frame: 'black', win: 'wide', head: 'none', top: 'coping', edge: 'none', marks: [], set: 0, bay: 'none', shop: true, made: true },
   { at: [-1184, -3050], what: '3608 N Southport, two storeys of tan brick, a row of brown windows upstairs', kind: 'store', floors: 2, flat: true, wall: 0xa88663, trim: 'cream', frame: 'brown', win: 'triple', head: 'none', top: 'coping', edge: 'band', marks: ['belt'], set: 0, bay: 'none', shop: true },
@@ -1156,7 +1149,6 @@ const more: Page[] = [
   { at: [-2297, -2702], what: '1940 W Newport, the end of a row, red brown brick with bays and small white porches', kind: 'brick', flat: true, wall: 0x965e4d, trim: 'cream', frame: 'white', win: 'tall', head: 'stone', top: 'coping', edge: 'band', marks: ['belt', 'garden'], bay: 'slant', porch: 'posts' },
   { at: [-2297, -2658], what: '1941 W Newport, a frame house in pale yellow boards with a wooden porch', kind: 'frame', wall: 0xdfe0bc, trim: 'white', frame: 'white', win: 'tall', head: 'none', top: 'gable', edge: 'none', marks: [], bay: 'none', porch: 'posts' },
   // Shops the city licenses today in houses that stood without one. The house itself stays with the rules.
-  { at: [-948.1, -3037.2], what: '1256 W Addison: dry cleaning on the ground floor, licences of December 2026', sells: 'cleaner', round: true },
   { at: [-2505, -2149.6], what: '2047 W Belmont: hair and skin on the ground floor, licences of December 2026', sells: 'hair' },
   { at: [-2513.7, -2150.2], what: '2049 W Belmont: an animal clinic or pet shop on the ground floor, licences of December 2026', sells: 'pet' },
   { at: [-2578.8, -2200.3], what: '2104 W Belmont: nails on the ground floor, licences of December 2026', sells: 'nails' },
@@ -1164,8 +1156,6 @@ const more: Page[] = [
   { at: [-2638.7, -2146.1], what: '2127 W Belmont: nails on the ground floor, licences of December 2026', sells: 'nails' },
   { at: [-2665.1, -2147], what: '2135 W Belmont: hair and skin on the ground floor, licences of December 2026', sells: 'hair' },
   { at: [-1272.5, -3836.9], what: '1426 W Irving Park, 2006: grey brown brick, four floors, balconies of the whole width with black rails between slim piers, a bar by the licences of December 2026', kind: 'modern', sells: 'tavern', floors: 4, high: 14.2, flat: true, wall: 0x7d6659, side: 0x8a7262, trim: 'limestone', frame: 'black', win: 'french', head: 'none', top: 'coping', edge: 'none', marks: ['belt'], bay: 'none', made: true },
-  { at: [-1389.8, -3792.9], what: '1465 W Irving Park, 1923: low shops of brown brick with a stepped parapet, a cafe by the licences of December 2026', kind: 'store', sells: 'cafe', flat: true, wall: 0x7d5c4c, side: 0x8f755f, trim: 'limestone', frame: 'black', win: 'wide', head: 'none', top: 'step', edge: 'none', marks: [], bay: 'none' },
-  { at: [-1176, -2516.1], what: '3334 N Southport: baked goods on the ground floor, licences of December 2026', sells: 'bakery', round: true },
   { at: [-1180.9, -3037.3], what: '3608 N Southport: an animal clinic or pet shop on the ground floor, licences of December 2026', sells: 'pet', round: true },
 ];
 southport.push(...more, ...blocks);
