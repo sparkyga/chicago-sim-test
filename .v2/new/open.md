@@ -237,12 +237,12 @@ Out of the reports of the last round, read by five readers and a critic on Decem
 - (2) The long sides of Ashland Wellington Plaza and of Jewel-Osco are still plain, as are backs seen across parking lots. [lakeviewwest]
 - (2) Left undone: town houses at 2721 to 2733 N Bosworth, 3015 to 3031 and 2816 to 2824 N Greenview, single houses on Wolfram Street, and 1645 W Addison. [lakeviewwest]
 - (2) 2901 N Clybourn has a long wall on Hoyne Avenue with no door and very small windows. [lakeviewwest.md, polish-rest]
-- (2) Long walls to Cornelia are bare and must be looked at again after the rule for corner houses. southport: -1330,-2783; -1280,-2770 [southport]
+- ~~(2) Long walls to Cornelia are bare and must be looked at again after the rule for corner houses. southport: -1330,-2783; -1280,-2770 [southport]~~ (finish-southport)
 - (2) A long brown wall on Clark (offices of 1968) has only high slits. wrigleyville: -694,-3270 [southport]
-- (2) A small white tower stands on the roof of a three-flat on Cornelia. southport: -2872,-2760 [southport]
-- (2) A cream house on Kenmore has slabs and rods between its windows. wrigleyville: -455,-3275 [southport]
-- (2) The backs of Alta Vista Terrace on Seminary are one flat brown wall with garages against it. wrigleyville: -574,-3504 [southport]
-- (2) Arched blind windows stand at the sidewalk on Racine. wrigleyville: -774,-3344 [southport]
+- ~~(2) A small white tower stands on the roof of a three-flat on Cornelia. southport: -2872,-2760 [southport]~~ (finish-southport)
+- ~~(2) A cream house on Kenmore has slabs and rods between its windows. wrigleyville: -455,-3275 [southport]~~ (finish-southport)
+- ~~(2) The backs of Alta Vista Terrace on Seminary are one flat brown wall with garages against it. wrigleyville: -574,-3504 [southport]~~ (finish-southport)
+- ~~(2) Arched blind windows stand at the sidewalk on Racine. wrigleyville: -774,-3344 [southport]~~ (finish-southport)
 - (2) Walgreens and the stores at 1570 N Kingsbury have large bare walls beside their doors. [rest]
 - (2) At the gas station at 1234 N Halsted only the canopy stands; the store with its two kitchens is missing. [rest]
 - (2) 3225 N Southport shows a bare narrow end to the street. [lakevieweast]
@@ -332,7 +332,7 @@ Out of the reports of the last round, read by five readers and a critic on Decem
 - (2) The undersides of the viaducts and bridges are not drawn after photos. [polish]
 - (2) Three entrances were changed to free the sidewalk without looking at a photo: the clinic's glass box at 3245 N Halsted, the round glass corner at 2633 N Halsted, and the door of 610 W Surf without its steps and columns. [eyes-northeast]
 - (2) Door, clock and pattern of the Bell & Howell clock tower at 1801 W Larchmont are guessed. [northcenter]
-- (2) Two Gothic doorways of white stone stand on two plain flats on Roscoe; their source must be checked. wrigleyville: 512,-2570 [southport]
+- ~~(2) Two Gothic doorways of white stone stand on two plain flats on Roscoe; their source must be checked. wrigleyville: 512,-2570 [southport]~~ (finish-southport)
 - (2) 3200 N Clark at Belmont keeps a front drawn from its permit because the camera saw a building site. [lakevieweast]
 - (2) Guessed: all of the Belray Apartments (Racine and Belmont) but the arches, glazed brick and green roofs, the backs of the hand-drawn houses on Halsted and Broadway, and brick and windows of most large flats between Halsted and Pine Grove. [lakevieweast]
 - (2) Hawthorne school shows a wall of bricked up windows on Clifton that was not checked. [lakevieweast-3]
