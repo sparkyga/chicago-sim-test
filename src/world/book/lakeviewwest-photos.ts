@@ -53,7 +53,6 @@ export const seen = photos([
   [-1597.5, -3104.5, '10j--415650-0--0-2-380--00--1'], // 3630 N Ashland: shopfront with blue-green frames, high single window in gable
   [-1541.3, -3102.3, '10j27410650-1220-4-3841-00--4'], // 3631 N Ashland: shingled roof on the bay, big shrub, iron fence
   [-1594.4, -3119.4, '10j21701650-0200-4-3810a00--2', { gable: [6, 7.8, 1] }], // 3634 N Ashland: dark red window frames, arched light in white door
-  [-1541.9, -3119, '10j2-4-1650-02-0-2-3810-00--2'], // 3635 N Ashland: beige shopfront with small panes above, white door
   [-1598.1, -3127.2, '30d--010550-0--0-2-380--007-2'], // 3636 N Ashland: bright blue side door, pale blue shopfront
   [-1598.1, -3133.8, '20027010021----504-380--00---'], // 3640 N Ashland: high brick parapet over a pale stone band
   [-1598.2, -3141.8, '60t--102500-08-1-22380--00--1'], // 3642 N Ashland: blue sign band, pictures over the whole window
