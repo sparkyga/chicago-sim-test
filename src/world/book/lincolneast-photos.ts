@@ -19,11 +19,11 @@ export const seen = photos([
   [539.7, -478.4, '200-20015---0--104-0q0--00--4'], // 2321 N Geneva Terrace: loft-like front, black metal posts, frosted ground floor windows, stone bands
   [170.3, 714.1, '50a--5---00-05-00222x0--00---'], // 1727 N Halsted St: set far back behind a patio, black brick walls, ivy, iron gate
   [848.9, -44, '2043251101200--004-3e0--00--2'], // 2105 N Hudson: black cornice below a plain brick parapet
-  [537, -24.1, '60n-115051200200-4-3e2-c10--2', { roof: 0x77726a, sashes: '1 1' }], // 2101 N Larrabee: overhanging beige upper floor over red brick, wooden garden fence
+  [537, -24.1, '60n-115051200200-4-3e2-c10--2', { sashes: '1 1' }], // 2101 N Larrabee: overhanging beige upper floor over red brick, wooden garden fence
   [533.3, -39.8, '200287---00-021004-3e0--00---', { roof: 0x77726a, round: true }], // 2105 N Larrabee: nearly blank brick wall, sloping side edge, outside stair to upper door
   [548.6, -107.7, '200-23--500-0-5004-3e0--00---', { roof: 0x77726a, round: true }], // 2127-2135 N Larrabee: wooden balconies set between plain brick blocks
-  [532, -166.6, '60n-125051210800-4-3e2-c10--2', { roof: 0x77726a, sashes: '1 1' }], // 2145 N Larrabee: overhanging upper floor, brick side pier, high wooden fence
-  [531.3, -175.8, '60n-125051210800-4-3e2-a10--2', { roof: 0x77726a, sashes: '1 1' }], // 2151 N Larrabee: overhanging upper floor, brick side piers, wooden fence, low stone wall
+  [532, -166.6, '60n-125051210800-4-3e2-c10--2', { sashes: '1 1' }], // 2145 N Larrabee: overhanging upper floor, brick side pier, high wooden fence
+  [531.3, -175.8, '60n-125051210800-4-3e2-a10--2', { sashes: '1 1' }], // 2151 N Larrabee: overhanging upper floor, brick side piers, wooden fence, low stone wall
   [622.9, -77, '200-2703500-051004-2y0--00--1', { roof: 0x77726a, round: true }], // 2122-2134 N Lincoln: nearly blank brick wall, outside iron stair, green metal roof edge
   [633.4, -129.9, '200-37---00-051004-2y0--00---', { roof: 0x77726a, round: true }], // 2139-2149 N Lincoln: nearly blank brick wall with sloping edge, lower wing on the right
   [586.2, -103.6, '200-27--500-055004-2y0--00---', { roof: 0x77726a, round: true }], // 2140-2148 N Lincoln: two blank brick blocks with balconies set in between, ivy
@@ -33,8 +33,8 @@ export const seen = photos([
   [301.5, 234.8, '200330-00---052004-362--00--3'], // 1964 N Orchard: pale columns at the door, low brick piers and iron fence
   [298.2, 227.4, '200-10000---080004-36o--00--4'], // 1968 N Orchard: ground floor of pale stone, brick fence posts, iron fence
   [296.9, 219.9, '200-10100---020004-368--00--4'], // 1970 N Orchard: ground floor of pale stone, flower boxes, brick fence posts
-  [282.4, -363.2, '30c2621006230204-4-3e22-10--3', { roof: 0x7e8690, sashes: '1 1 1', high: 10.6 }], // 2248 N Orchard: curved stone dormer, iron balcony at middle window, arched french windows below
-  [282.8, -354.4, '30c2820006230204-4-3e21-10--3', { roof: 0x8d949a, sashes: '1 1 1', high: 10.6 }], // 2248 N Orchard: curved stone dormer, wide arched ground floor window, small iron window grilles
+  [282.4, -363.2, '30c2621006230204-4-3e22-10--3', { sashes: '1 1 1', high: 10.6 }], // 2248 N Orchard: curved stone dormer, iron balcony at middle window, arched french windows below
+  [282.8, -354.4, '30c2820006230204-4-3e21-10--3', { sashes: '1 1 1', high: 10.6 }], // 2248 N Orchard: curved stone dormer, wide arched ground floor window, small iron window grilles
   [331.2, -466.1, '30e37000050-2204-4-3eg--10--2'], // 2317 N Orchard: small pointed gable over the right half, round ornament over the door
   [333, -477.9, '20522500100-12-004-3e0--00--4'], // 2319 N Orchard: black metal bay, large round window on the left, high black fence, worn paint
   [334.2, -486.5, '20029501550-020104-3e1--10--2'], // 2323 N Orchard: heavy black cornice with parapet above, toothed brick band
@@ -79,7 +79,7 @@ export const seen = photos([
   [580.3, 6.7, '200350000120181404-3eg--00--5'], // 545 W Dickens: dark bracketed cornice, corner house
   [569.3, -35.3, '30c3221826000--0-4-3e01-00--3', { high: 11.601 }], // 546 W Dickens: grey slate mansard with one round dormer, iron window rails, stone gate piers
   [558.5, 9.4, '10y-2305500-0--0-4-3e0--00--1', { roof: 0x77726a, round: true }], // 549 W Dickens: glass front between brick walls, balcony rails, wooden garden fence
-  [540, 9.8, '60n-115051210800-4-3e2--10--2', { roof: 0x77726a, sashes: '1 1' }], // 555 W Dickens: upper floor juts over red brick ground floor, brick side walls
+  [540, 9.8, '60n-115051210800-4-3e2--10--2', { sashes: '1 1' }], // 555 W Dickens: upper floor juts over red brick ground floor, brick side walls
   [534.5, 12.1, '10y-2305500-0--0-4-3e0--00--2', { roof: 0x77726a, round: true }], // 557 W Dickens: glass front between brick side walls, balcony rails, wooden garden fence
   [507.1, 11.8, '201-20025---0--004-3e0--00--1', { roof: 0x77726a, round: true }], // 601 W Dickens: big glass front between brick side walls, high wooden fence
   [94.6, 14.7, '5002-7005---0--002q2x2--00-13', { roof: 0xc3c0b8 }], // 801-807 W Dickens: dark red awning round the corner, arched side door on the left
