@@ -158,7 +158,7 @@ function porch(p: Place, [x, z]: XZ, d: number, r: number, e: number, t: number,
 // ------------------------------------------------------ Holy Trinity Lutheran ----
 /** Addison and Magnolia, 1923, by William C. Jones: red brick that rises in steps to a cross, one great window, two pointed doors in a porch of light stone. */
 export function trinity(k: Kit) {
-  const p = k.at(-841.05, -3027.2, -Q - 0.015, 7.42), D = p.draw, br = 0x96584a, st = 0xd3c3a4, cap = 0x4f3f3a, slate = 0x59605f, Y = 0.75;
+  const p = k.at(-841.05, -3027.2, -Q - 0.015, 7.42), D = p.draw, br = 0x75453a, st = 0xb5a78d, cap = 0x4f3f3a, slate = 0x59605f, Y = 0.75;
   volume(p, rect(-25.8, -1.8, -6.75, 6.75), -0.6, 6.3, br, B, { parapet: 0.2 }); volume(p, rect(-36.4, -18.1, -14.2, 9.7), -0.6, 6.6, br, B);
   roofed(p, [-1, 0], [-36, 0], 5.6, 6.2, 10.6, slate, TILE, { wall: br, wallCode: B });
   // The front goes up in steps, each with a dark coping.
@@ -169,7 +169,7 @@ export function trinity(k: Kit) {
     const tint = [0xb8764a, 0x7a5a3a, 0x9c5640, 0xa88848]; for (let i = 0; i < 4; i++) { const z = (i - 1.5) * R / 2; D.quad([0.09, F + 0.15, z + 0.42], [0.09, F + 0.15, z - 0.42], [0.09, sp - 0.35, z - 0.42], [0.09, sp - 0.35, z + 0.42], tint[i], M.TAIL); arch(D, z, sp - 0.35, 0.96, 0.95, 0.16, 0.1, 0x2b2a2c); } D.disc(0.13, sp + 1.55, 0, 0.42, 10, 0x4a86a8, M.TAIL); }
   // The porch: two arches with cream doors, three stubby piers under little gables, steps.
   D.box(0.35, 2.55, 0, 0.7, 4.9, 5.4, st, CUT, 'b'); D.box(0.4, 5.05, 0, 0.9, 0.2, 5.6, st, CUT); p.bump(0, 0.7, -2.7, 2.7, -0.5, 5); for (const z of [-2.65, 0, 2.65]) { D.box(0.55, 2.4, z, 1, 5, 0.62, st, CUT, 'b'); pitched(D, [1.08, z], [0, z], 0.42, 4.9, 5.5, st, CUT); p.bump(0, 1.05, z - 0.31, z + 0.31, -0.5, 5); }
-  steps(p, 0.7, 0, 5.4, Y, 1.1); p.frame(0.7); for (const s of [1, -1]) { const z = s * 1.32, w = 1.62, h = 3.75; arch(D, z, Y, w + 0.3, h + 0.15, 0.12, 0.15, 0xe2d5ba); arch(D, z, Y, w, h, 0.05, 0, 0x2b2a2c); D.box(0.08, Y + 1.15, z, 0.07, 2.3, w, 0xe0cf9e, 0, 'k'); D.box(0.13, Y + 1.15, z, 0.03, 2.3, 0.04, 0x6d5f42, 0, 'k'); for (const e of [-0.55, -0.27, 0.27, 0.55]) D.box(0.13, Y + 1.7, z + e, 0.03, 0.8, 0.15, 0x2b2a2c, M.GLASS, 'k'); for (const e of [-0.4, 0, 0.4]) arch(D, z + e, Y + 2.35, 0.36, 0.7 + (e ? 0 : 0.35), 0.1, 0.06, 0xe0cf9e); } p.frame();
+  steps(p, 0.7, 0, 5.4, Y, 1.1); p.frame(0.7); for (const s of [1, -1]) { const z = s * 1.32, w = 1.62, h = 3.75; arch(D, z, Y, w + 0.3, h + 0.15, 0.12, 0.15, 0xb5a78d); arch(D, z, Y, w, h, 0.05, 0, 0x2b2a2c); D.box(0.08, Y + 1.15, z, 0.07, 2.3, w, 0x9c8a68, 0, 'k'); D.box(0.13, Y + 1.15, z, 0.03, 2.3, 0.04, 0x6d5f42, 0, 'k'); for (const e of [-0.55, -0.27, 0.27, 0.55]) D.box(0.13, Y + 1.7, z + e, 0.03, 0.8, 0.15, 0x2b2a2c, M.GLASS, 'k'); for (const e of [-0.4, 0, 0.4]) arch(D, z + e, Y + 2.35, 0.36, 0.7 + (e ? 0 : 0.35), 0.1, 0.06, 0x9c8a68); } p.frame();
   for (const s of [1, -1]) { light(D, -0.2, 2.1, s * 5.55, 0.95, 4.1, { pointed: true, trim: st, tone: s + 2 }); D.box(-0.1, 1.55, s * 5, 0.24, 0.26, 3.6, st, CUT, 'k'); D.box(0.25, 3.0, s * 3.35, 0.2, 0.45, 0.24, 0x23262a); D.box(-0.05, 0.1, s * 4.9, 0.36, 0.8, 3.9, 0xb9ad96, CUT, 'kb'); }
   // Bays down each side, with a buttress between two.
   for (const s of [1, -1]) { for (let i = 0; i < 5; i++) { p.frame(-4.6 - i * 3.35, 0, s * 6.75, -s * Q); if (i < 4) for (const e of [-0.5, 0.5]) light(D, 0, 2, e, 0.8, 3.2, { pointed: true, trim: st, tone: i }); D.box(0.25, 2.5, 1.68, 0.5, 6.2, 0.55, br, B, 'b'); D.box(0.27, 5.65, 1.68, 0.58, 0.2, 0.66, st, CUT); } p.frame(-10, 6.35, s * 6.75, -s * Q); D.box(0.06, 0, 0, 0.3, 0.24, 16, cap, 0, 'k'); }
@@ -215,27 +215,25 @@ function flowers(c: CanvasRenderingContext2D, w: number, h: number) {
 }
 
 // ------------------------------------------------------ Broadway United Methodist ----
-/** Broadway and Buckingham, 1980s: long courses of pale stone, a slim tower with a slanted top and a bell in it, a round window beside it. */
+/** Broadway and Buckingham, 1980s: long courses of dark brown brick, a slim tower with a slanted top and a round hole, a round window beside it. */
 export function methodist(k: Kit) {
-  const st = 0xd6cbb2, lime = 0xe4dcc8, H = 7.4, ring: XZ[] = [[404.54, -2551.58], [404.75, -2539.38], [441.18, -2539.85], [442.25, -2541.22], [435.8, -2554.22], [433.82, -2554.23], [411, -2554.1]];
+  const st = 0x6a463b, lime = 0x8c7a6a, H = 7.4, ring: XZ[] = [[404.54, -2551.58], [404.75, -2539.38], [441.18, -2539.85], [442.25, -2541.22], [435.8, -2554.22], [433.82, -2554.23], [411, -2554.1]];
   const p = k.at(422, -2546, 0, 5.17), m = (r: XZ[]) => r.map(([x, z]): XZ => [x - 422, z + 2546]), D = p.draw;
-  volume(p, m(ring), -0.6, H, st, ST, { roof: 0x8f8a80 }); volume(p, m([[411, -2558.5], [411, -2554.1], [433.9, -2554.2], [434, -2558.6]]), -0.6, 3.6, st, ST);
+  volume(p, m(ring), -0.6, H, st, B, { roof: 0x8f8a80 }); volume(p, m([[411, -2558.5], [411, -2554.1], [433.9, -2554.2], [434, -2558.6]]), -0.6, 3.6, st, B);
   const R = m(ring); R.forEach((q, i) => { const r = R[(i + 1) % R.length], l = Math.hypot(r[0] - q[0], r[1] - q[1]); p.frame((q[0] + r[0]) / 2, 0, (q[1] + r[1]) / 2, Math.atan2(-(r[0] - q[0]), -(r[1] - q[1])));
-    for (const y of [1.2, 2.3, 3.4, 4.5, 5.6, 6.7]) D.box(0.02, y, 0, 0.05, 0.06, l, 0xaea48b, 0, 'k'); D.box(-0.1, H + 0.06, 0, 0.5, 0.16, l + 0.1, lime, CUT);
+    for (const y of [1.2, 2.3, 3.4, 4.5, 5.6, 6.7]) D.box(0.02, y, 0, 0.05, 0.06, l, 0x573a31, 0, 'k'); D.box(-0.1, H + 0.06, 0, 0.5, 0.16, l + 0.1, lime, CUT);
     if (i === 3) { // toward Broadway: left of it the tower
       rosette(D, 4.0, 4.7, 1.55); D.box(0.04, 2.0, -1.5, 0.14, 1.5, 7, lime, CUT, 'k'); for (let j = 0; j < 9; j++) win(D, 0.1, 1.35, -4.6 + j * 0.76, 0.56, 1.25, { cols: 1, rows: 1, sill: false, lit: j % 3 === 0 });
-      p.board(7.4, 0.55, (c, w, h) => { c.clearRect(0, 0, w, h); write(c, 'BROADWAY UNITED METHODIST CHURCH', w / 2, h / 2, w, h * 0.95, '#3f372d'); }, 0.05, 3.75, -2.2, { on: true, cut: true, px: 60 });
     } else if (i === 1) { for (let j = 0; j < 7; j++) { win(D, 0, 1, -12 + j * 3.6, 1.1, 4.6, { cols: 1, rows: 3, trim: lime, surround: 0.14, lit: j % 2 === 0, frame: 0x4a4038 }); } D.box(0.06, 1.5, 15.2, 0.1, 2.9, 2.2, 0x4a3527, M.BOARDS, 'kb'); D.box(0.6, 3.15, 15.2, 1.3, 0.18, 3, lime, CUT); }
     else if (i === 0) for (const z of [-3, 0, 3]) win(D, 0, 1.2, z, 1.3, 1.8, { cols: 2, trim: lime });
   }); p.frame();
   p.frame(12.45, 0, -12.6, Q); for (const z of [-5, -2, 1]) win(D, 0, 1.1, z, 1.5, 1.5, { cols: 2, trim: lime }); p.frame();
   // The tower at the corner, its slanted top open for the bell.
-  p.frame(18.7, 0, 5.1, 0.46); { const T = 13.6, r = 1.05; p.bump(-r, r, -r, r, -0.6, T); D.box(0, 4.9, 0, r * 2, 11, r * 2, st, ST, 'b'); for (const s of [1, -1]) { const z = s * (r - 0.16); D.quad([r, 10.3, z + 0.16], [r, 10.3, z - 0.16], [r, T - 0.5, z - 0.16], [r, T - 0.5, z + 0.16], st, ST, true); D.quad([-r, 10.3, s * r], [r, 10.3, s * r], [r, T - 1.9, s * r], [-r, T + 0.8, s * r], st, ST, true); D.quad([-r, 10.3, s * (r - 0.32)], [r, 10.3, s * (r - 0.32)], [r, T - 1.9, s * (r - 0.32)], [-r, T + 0.8, s * (r - 0.32)], st, ST, true); }
-    D.quad([-r, 10.3, -r], [-r, 10.3, r], [-r, T + 0.8, r], [-r, T + 0.8, -r], st, ST, true); D.quad([r + 0.06, T - 1.95, r], [r + 0.06, T - 1.95, -r], [-r, T + 0.85, -r], [-r, T + 0.85, r], lime, CUT, true); D.box(r - 0.05, T - 2.2, 0, 0.1, 0.5, r * 2, st, ST);
-    D.cyl(0, 0, 10.9, 11.35, 0.46, 0.4, 12, 0x6b5a34, M.METAL); D.cyl(0, 0, 11.35, 11.8, 0.4, 0.16, 12, 0x6b5a34, M.METAL); D.beam([0, 11.9, -r + 0.3], [0, 11.9, r - 0.3], 0.12, IRON); } p.frame();
+  p.frame(19.5, 0, 5.5, 0.46); { const T = 13.4, U = 15.6, r = 1.25, d = 0.6; p.bump(-d, d, -r, r, -0.6, T); D.box(0, T / 2 - 0.3, 0, d * 2, T + 0.6, r * 2, st, B, 'b'); for (const s of [1, -1]) D.tri([s * d, T, s * r], [s * d, T, -s * r], [s * d, U, r], st, B); D.quad([-d, T, r], [d, T, r], [d, U, r], [-d, U, r], st, B, true); D.quad([d, T, -r], [-d, T, -r], [-d, U, r], [d, U, r], lime, CUT, true);
+    for (const e of [1, -1]) D.disc(e * (d + 0.02), 11.6, 0.25, 0.55, 16, 0xcfe0ee, 0, e); p.board(1.9, 5.6, (c, w, h) => { box(c, 0, 0, w, h, '#c9ccc9'); ['Broadway', 'United', 'Methodist', 'Church'].forEach((s, i) => write(c, s, w / 2, h * (0.62 + i * 0.075), w * 0.86, h * 0.055, '#3a3f44')); }, d + 0.04, 6.6, 0, { on: true, px: 44 }); } p.frame();
 }
 /** Round window with spokes in a ring of stone. */
 function rosette(D: Shape, z: number, y: number, r: number) {
-  D.tube([[0, y, z], [0.2, y, z]], [r + 0.2, r + 0.2], 24, 0xe4dcc8, CUT); D.disc(0.21, y, z, r, 24, 0x2f4454, M.TAIL); for (let i = 0; i < 4; i++) { const a = (i / 4) * Math.PI, c = Math.cos(a) * r, s = Math.sin(a) * r; D.beam([0.24, y - s, z - c], [0.24, y + s, z + c], 0.09, 0x4a4038); }
-  D.disc(0.27, y, z, r * 0.36, 14, 0xa8562e, M.TAIL);
+  D.tube([[0, y, z], [0.2, y, z]], [r + 0.2, r + 0.2], 24, 0x3a2a24, CUT); D.disc(0.21, y, z, r, 24, 0x2f3b44, M.GLASS); for (let i = 0; i < 4; i++) { const a = (i / 4) * Math.PI, c = Math.cos(a) * r, s = Math.sin(a) * r; D.beam([0.24, y - s, z - c], [0.24, y + s, z + c], 0.12, 0x1f1c1a); }
+  D.tube([[0.2, y, z], [0.27, y, z]], [r * 0.4, r * 0.4], 14, 0x1f1c1a);
 }

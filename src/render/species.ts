@@ -381,6 +381,8 @@ const HARD = new Set<number>([C.PAVED, C.PLAZA, C.PARKING, C.SERVICE, C.SIDEWALK
 const WAYS = new Set<number>([C.PATH, C.TRAIL, C.STEPS, C.PAVED, C.PLAZA, C.ALLEY, C.SERVICE, C.PARKING, C.BOARDWALK]);
 const RING = Array.from({ length: 8 }, (_, i) => [Math.cos(i * 0.785), Math.sin(i * 0.785)]);
 
+/** So many cells of the 2 m map around a block have a say in what a tree in it is: nobody looks farther than 17 metres. */
+export const EDGE = 9;
 /** Three numbers of its own for every tree, from 0 to 1. The distant list keeps places to 2 cm and the detailed one to 4 mm, so only the square
  *  of 4 m counts, together with the measures of the tree, which both know exactly. Few trees stand on whole metres, so the lines run there. */
 export function own(x: number, z: number, h: number, r: number): [number, number, number] {

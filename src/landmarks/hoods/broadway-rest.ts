@@ -19,7 +19,7 @@ const BLOCKS: Block[] = [
   // 632 W Briar, 1999: four flats, a bay of limestone. Records, outline; the front is guessed
   { r: [[350.9, -2162.7], [351.5, -2138.7], [357.7, -2138.9], [357.3, -2162.7]], e: 'afap', o: [354, -2160, 3.2], h: 14.3, porch: true, n: 4, g: 3.7, wall: 0xb0936e, stone: 0xe0d8c6, frame: 0xe9e5da, up: 'S', low: 'd1', top: 'stone', belt: [1], base: 0.8, acc: 0xe0d8c6, side: 0xa89070, sash: true },
   // 643 W Belmont, 1999: four flats in a narrow house. Records, outline; the front is guessed
-  { r: [[319.7, -2209.1], [320.1, -2185.0], [326.6, -2185.0], [325.5, -2209.0]], e: 'apnf', o: [323, -2188, 3.2], h: 15, porch: true, n: 4, g: 3.8, wall: 0x7a4a3c, stone: 0xd9d0bd, frame: 0x26292d, up: 'b1', low: 'd1', top: 'cope', belt: [1], acc: 0xcfc6b4, side: 0xa0806a },
+  { r: [[319.7, -2209.1], [320.1, -2185.0], [326.6, -2185.0], [325.5, -2209.0]], e: 'apnf', o: [323, -2188, 3.2], h: 15, porch: true, n: 4, g: 3.8, wall: 0x8c5a50, stone: 0xbab6ac, frame: 0xe4e2dc, up: 'w1', low: 'd1', top: 'cope', belt: [1], acc: 0xcfc6b4, side: 0xa0806a },
   // 334 W Barry, 1977: six flats of plain brown brick, balconies in the wall. Records, outline; the front is guessed
   { r: [[947.1, -2019.0], [948.2, -1984.9], [959.6, -1985.2], [958.6, -2021.5], [954.8, -2021.4], [954.9, -2019.3]], e: 'pfappp', o: [953, -2012, 5.7], h: 9.6, porch: true, n: 3, g: 3.3, wall: 0x86624c, stone: 0xc9c0ae, frame: 0x4a4038, up: 'o2o', low: '2d2', top: 'cope', acc: 0x4a4038, side: 0xa0846c },
   // 332 W Oakdale, 2005: a single house of three floors in limestone. Records, outline; the front is guessed

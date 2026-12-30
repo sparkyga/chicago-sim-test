@@ -1,6 +1,6 @@
 import { M } from '../../game/art';
 import type { Game } from '../../game/game';
-import { clearWall, quarter } from '../exteriors/kit';
+import { clearWall, group, quarter, type Kit } from '../exteriors/kit';
 import { Shape } from '../../world/build/shape';
 import { Standins } from '../exteriors/standins';
 import { awning, court3550 } from './towersnorth-doors';
@@ -244,14 +244,22 @@ function wrightwood(H: High) {
   for (const i of [0, 1, 6]) { const e = H.edges(R)[i], { n, w } = High.cells(e.l, 2.5); for (let j = 0; j <= n; j++) { const s = Math.min(e.l - 0.2, Math.max(0.2, j * w)); H.bar(e, s - 0.2, s + 0.2, 13, 43.2, 0.3, C, M.BRICK, 0, 'tb'); } }
 }
 
-/** The Hallmark: the half that the survey tore open, bands of white and dark blue in the rose brick, grey top floors. */
+/** The Hallmark: bands of white and dark blue in the rose brick, grey top floors. The tower stands on the south half of the lot only; north of it is a wing of three storeys with a round window over the way in and an
+ *  open frame of beams on its roof (street photo of 2024, picture from the air of 2025). pipeline/raised.json took the survey's slab off the wing. */
 function n2960(H: High) {
-  const R: P2[] = [[1023.8, -1768.7], [1024.2, -1750.2], [1025, -1748.5], [1031.5, -1747.4], [1039.3, -1747.5], [1047.1, -1747.7], [1054.7, -1747.8], [1062, -1747.9], [1067.7, -1749.1], [1069.4, -1750.9], [1068.8, -1802.8], [1067.1, -1804.4], [1029.9, -1803.7], [1030.1, -1791.6], [1038.6, -1791.6], [1038.8, -1768.9]];
-  // The survey has holes in the northern half.
-  const N: P2[] = [[1039, -1768.4], [1069.4, -1768.4], [1068.8, -1802.8], [1067.1, -1804.4], [1029.9, -1803.7], [1030.1, -1791.6], [1038.6, -1791.6]];
-  H.tower(N, 17.4, 108.4, 33, { wall: 0xa8705e, m: M.BRICK, step: 3.4, w: 2.6, sill: 0.6, head: 0.4, lid: 0x9c8478 }); H.solid(N, 17.4, 108.4);
+  const R: P2[] = [[1016, -1750.1], [1025, -1748.6], [1031.5, -1747.4], [1039.3, -1747.5], [1047.1, -1747.7], [1054.7, -1747.8], [1062, -1747.9], [1067.7, -1749.1], [1069.4, -1750.9], [1069, -1768.9], [1015.9, -1768.7]];
+  const N: P2[] = [[1038.9, -1768.9], [1069, -1768.9], [1068.6, -1802.6], [1067, -1804.2], [1030.1, -1803.5], [1030.2, -1791.7], [1038.7, -1791.7]];
+  H.tower(N, -0.6, 9.6, 3, { wall: 0x8c6a5e, m: M.BRICK, step: 3.4, w: 2.6, sill: 0.7, head: 0.5, lid: 0xc9c4b8 }); H.solid(N, -0.6, 9.6);
+  for (const y of [3.1, 6.3, 9.2]) H.band(N, y, y + 0.35, 0.12, 0xd8cfbe, M.CONCRETE);
   for (const y of [20.4, 40.1, 62.6, 85.2]) { H.band(R, y, y + 0.9, 0.3, 0xe6e0d4); H.band(R, y + 5.6, y + 6.3, 0.2, 0x3d4c80, M.TILE); }
   H.band(R, 100.4, 109, 0.12, 0x8d918c, M.CONCRETE); H.band(R, 108, 109.4, 0.5, 0x7d827e, M.CONCRETE);
+}
+/** What of it one sees from the sidewalk of the Drive: the round window, the door under it, the beams on the roof. */
+function wing2960(k: Kit) {
+  const p = k.wall(1069, -1768.9, 1068.6, -1802.6), D = p.draw, st = 0xd8cfbe, z = -4, N = 18; D.box(0.2, 5, z, 0.4, 10.6, 8, 0x94705f, M.BRICK, 'kb'); D.box(0.25, 10.4, z, 0.6, 0.3, 8.4, st, M.CONCRETE);
+  D.disc(0.43, 6.8, z, 1.9, N, 0x3b4852, M.WINDOW); for (let i = 0; i < N; i++) { const a = (Math.PI * 2 * i) / N, b = (Math.PI * 2 * (i + 1)) / N, P = (t: number, r: number) => [0.46, 6.8 + Math.sin(t) * r, z + Math.cos(t) * r]; D.quad(P(a, 1.85), P(a, 2.3), P(b, 2.3), P(b, 1.85), st, M.CONCRETE, true); } D.box(0.47, 6.8, z, 0.05, 3.7, 0.1, 0x2b2f32, 0, 'k'); D.box(0.47, 6.8, z, 0.05, 0.1, 3.7, 0x2b2f32, 0, 'k');
+  D.box(1.3, 3.5, z, 2.4, 0.3, 6.4, st, M.CONCRETE); D.box(0.44, 1.6, z, 0.1, 3.3, 4.6, 0x26292b, 0, 'kb'); for (const e of [-1.6, -0.55, 0.55, 1.6]) D.box(0.5, 1.5, z + e, 0.03, 2.8, 0.9, 0x49565e, M.WINDOW, 'k'); for (const e of [-3, 3]) { D.cyl(2.2, z + e, -0.4, 3.4, 0.2, 0.2, 10, st, M.CONCRETE, false); p.post(2.2, z + e, 0.2, -0.4, 3.4); }
+  for (let i = 0; i < 6; i++) { const e = -12 + i * 4.4; for (const x of [-1.2, -5]) D.box(x, 11.2, e, 0.24, 3.2, 0.24, 0xb9c4c0, 0, 'b'); } for (const x of [-1.2, -5]) D.box(x, 12.9, -1, 0.26, 0.26, 23.4, 0xb9c4c0); for (let i = 0; i < 16; i++) D.box(-3.1, 13.12, -12.2 + i * 1.5, 5.2, 0.18, 0.16, 0xb9c4c0);
 }
 
 /** 320 W Oakdale: twenty white slabs that reach out all around, with thin rails, over black columns. */
@@ -331,7 +339,7 @@ export function towersnorth(g: Game) {
   put('tn451', 739, -1164, wrightwood);
   put('tn443', 753, -1192, front443);
   put('tn629', 391, -853, front629);
-  put('tn2960', 1046, -1768, n2960);
+  put('tn2960', 1046, -1768, n2960); group(g, 'tn2960wing', 1069, -1786, 300, wing2960);
   put('tn320', 994, -1760, oakdale);
   put('tn2800', 1078, -1460, n2800);
   put('tn2700', 666, -1200, hampden);

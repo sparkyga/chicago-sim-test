@@ -276,6 +276,17 @@ test('ladders and doors of closed courts are on the map and of a size one can cl
   for (let i = 0; i < a.door.length; i += 4) { const [x, z, u, v] = [0, 1, 2, 3].map((k) => a.door[i + k] / 100); assert.ok(inside(x, z) && inside(u, v) && Math.hypot(u - x, v - z) < 160, `door at ${x}, ${z} leads ${Math.hypot(u - x, v - z).toFixed(0)} m away`); }
 });
 
+test('the word lists of the book keep their order, and new words stand at the end', () => {
+  // Thousands of fronts in src/world/book/*-photos.ts are rows of letters, and every letter is a place in one of these lists. A word in the middle would change them all without an error.
+  const s = readFileSync(new URL('../src/world/book/index.ts', import.meta.url), 'utf8'), src = readFileSync(new URL('../src/world/book/photo.ts', import.meta.url), 'utf8');
+  const words = (n) => { const t = s.match(new RegExp(`export const ${n} = ([\\[{][\\s\\S]*?[\\]}]) as const`))[1]; return t[0] === '[' ? [...t.matchAll(/'(\w+)'/g)].map((m) => m[1]) : [...t.matchAll(/(\w+):/g)].map((m) => m[1]); };
+  const was = { KIND: 'garage frame brick greystone courtyard store modern industrial bigbox civic towerOld towerConcrete towerGlass church deck canopy', TRIM: 'limestone grey cream brown white dark green red', FRAME: 'black white green brown cream grey oxblood bronze', METAL: 'black green brown cream', WINDOW: 'tall pair triple small steel wide class slider french',
+    OVER: 'stone arch round brick hood none wood full fifties', CREST: 'coping metal stone step curve gable mansard piers', ENTRY: 'none hood posts piers wide stack awning canopy slab', EDGE: 'none band frieze corbel', BAY: 'none slant square turret',
+    TRADES: 'none tavern restaurant taqueria pizza cafe cleaner hair clothes grocer bakery bank dentist books hardware florist liquor nails optician phone furniture realty tailor pet bike laundry gym noodles jeweler gallery' };
+  for (const [n, w] of Object.entries(was)) assert.deepEqual(words(n).slice(0, w.split(' ').length), w.split(' '), `${n} in src/world/book/index.ts: new words go to the end`);
+  assert.ok(src.match(/const ORDER = '([^']*)'/)[1].startsWith('kind wall wall2 floors base trim frame win head top edge metal bay door porch marks set more sells month month2 more2 attic'), 'new letters go to the end');
+  assert.ok(src.match(/WALL = \[([\s\S]*?)\];/)[1].match(/0x[0-9a-f]{6}/g).length >= 39, 'no colour of the palette may go');
+});
 test('houses.bin knows every house of the chunks, and its colours are the ones of the palette', () => {
   const h = read('houses.bin').a, man = JSON.parse(readFileSync(new URL('manifest.json', D), 'utf8')), n = h.seed.length;
   assert.equal(h.at.length, man.nx * man.nz + 1);

@@ -105,7 +105,7 @@ export function lincolneast(g: Game) {
     ['le-b442', 750, -434, 230, Bd.n442, Bd.n452], ['le-b419', 841, -405, 230, Bd.n419, Bd.n421, Bd.n423], ['le-b451', 753, -400, 230, Bd.n451], ['le-b441', 777, -401, 230, Bd.n441], ['le-byards', 900, -415, 170, Bd.yards],
   ]);
   // The row on Sedgwick Street, the flatiron at Dickens, the winged head on Clark Street.
-  clearWall(g, 935.3, -117.5, 936.5, -90.6, 5); clearWall(g, 779.6, -3.4, 751.2, -2.7, 2.6); clearWall(g, 750.3, 0.1, 761.2, 10.9, 2); clearWall(g, 836.9, -542.2, 845.4, -523.4, 2);
+  clearWall(g, 935.3, -117.5, 936.5, -90.6, 5); clearWall(g, 779.6, -3.4, 751.2, -2.7, 2.6); clearWall(g, 750.3, 0.1, 761.2, 10.9, 2); clearWall(g, 836.9, -542.2, 845.9, -523.63, 2);
   group(g, 'le-sedgwick', 935, -104, 230, sedgwickRow); group(g, 'le-flatiron', 761, 0, 250, flatiron); group(g, 'le-wings', 842, -533, 200, wings);
   // Oz Park: room for the castle, the swings and the signs.
   ground(g); clear(g, 369.5, -176.5, 10); clear(g, 374, -173, 9); clear(g, 350, -180.5, 6.5); for (const [x, z] of [[481, -196.6], [405, -190.6], [508.4, -70], [316, -193.6], [376.2, -189.8]]) clear(g, x, z, 2.4);

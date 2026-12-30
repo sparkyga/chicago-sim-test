@@ -78,11 +78,11 @@ export function oriel(p: Place, a: XZ, b: XZ, at: number, w: number, y0: number,
 
 /** 2904 Broadway at Surf Street: a round tower of brown metal on the corner and slanted bays of the same along both streets, on white walls. */
 export function surfcorner(k: Kit) {
-  const br = 0x6f4a3a, lt = 0x86604b, wh = 0xe2dfd5, p = k.wall(443.2, -1662.2, 466.3, -1662.8), D = p.draw, H = 14.9, A: XZ = [443.2, -1662.2], C: XZ = [466.3, -1662.8], N: XZ = [468.6, -1685.4], O: XZ = [469.3, -1665.5];
+  const br = 0x4a342b, lt = 0x6a4c3d, wh = 0xe2dfd5, p = k.wall(443.2, -1662.2, 466.3, -1662.8), D = p.draw, H = 14.9, A: XZ = [443.2, -1662.2], C: XZ = [466.3, -1662.8];
   const [x, , z] = p.local(467.6, 0, -1664), r = 2.15, n = 14, st = (H - 4.6) / 3;
   D.cyl(x, z, 4.1, 4.7, r - 0.5, r + 0.1, n, wh, CUT, false); for (let f = 0; f < 3; f++) { const y = 4.7 + f * st; D.cyl(x, z, y, y + 0.95, r, r, n, br, 0, false); D.cyl(x, z, y + 0.95, y + 2.75, r - 0.07, r - 0.07, n, 0x2c353b, M.GLASS, false); D.cyl(x, z, y + 2.75, y + st, r, r, n, br, 0, false); for (const v of [0.05, 0.95, 2.75]) D.cyl(x, z, y + v - 0.05, y + v + 0.07, r + 0.08, r + 0.08, n, lt, 0); for (let i = 0; i < 8; i++) { const a = (Math.PI * 2 * i) / 8 + 0.2; D.box(x + Math.cos(a) * (r - 0.02), y + 1.85, z + Math.sin(a) * (r - 0.02), 0.2, 1.85, 0.2, br, 0, 'tb'); } }
   D.cyl(x, z, H, H + 0.55, r + 0.05, r + 0.5, n, wh, CUT, false); D.cyl(x, z, H + 0.55, H + 0.8, r + 0.55, r + 0.55, n, wh, CUT, true); D.cyl(x, z, H + 0.8, H + 1.5, r - 0.1, r - 0.1, n, br, 0, true); p.bump(x - r, x + r, z - r, z + r, 4.2, H + 0.8);
-  for (const at of [5.2, 12.4]) oriel(p, A, C, at, 3, 4.8, H - 0.6, 3, br, { cap: lt }); const q = k.wall(O[0], O[1], N[0], N[1]); for (const at of [10.4, 15.6]) oriel(q, O, N, at, 3.2, 4.8, H - 0.6, 3, br, { cap: lt });
+  for (const at of [5.2, 12.4]) oriel(p, A, C, at, 3, 4.8, H - 0.6, 3, br, { cap: lt });
 }
 
 /** The long store on Broadway south of Surf Street: sand-colored panels with dark joints over red brick, a pier with crossed lines near its middle. */
@@ -90,6 +90,8 @@ export function longstore(k: Kit) {
   for (const [ax, az, bx, bz, pier] of [[468.1, -1641.4, 469.1, -1602, 1], [469.1, -1602, 457.5, -1569, 0], [457.5, -1569, 431.7, -1515, 0]] as const) {
     const p = k.wall(bx, bz, ax, az), D = p.draw, l = Math.hypot(bx - ax, bz - az), sd = 0xc9b08a, dk = 0x3a3632, rd = 0x9c5440;
     D.box(0.1, 8.15, 0, 0.26, 4.1, l + 0.2, sd, CUT, 'kb'); for (const y of [7, 8.2, 9.4]) D.box(0.24, y, 0, 0.03, 0.07, l, dk, 0, 'k'); D.box(0.12, 10.25, 0, 0.4, 0.18, l + 0.3, 0xd8ccb2, CUT); D.box(0.08, 5, 0, 0.24, 2.2, l + 0.1, rd, B, 'kb'); D.box(0.16, 3.85, 0, 0.2, 0.18, l, 0xcfc5ae, CUT, 'k');
+    // Where the street bends: a long dark window in the panels round the corner, a brick pier at each end, one front of dark glass below (street photo of 2024).
+    const e = bx === 469.1 ? 1 : ax === 469.1 ? -1 : 0; if (e) { const m = e * (l / 2 - 4); D.box(0.2, 7.7, m, 0.12, 1.9, 8, 0x23272b, 0, 'k'); for (let i = 0; i < 5; i++) D.quad([0.27, 6.85, m - 3.9 + i * 1.6 + 1.45], [0.27, 6.85, m - 3.9 + i * 1.6], [0.27, 8.55, m - 3.9 + i * 1.6], [0.27, 8.55, m - 3.9 + i * 1.6 + 1.45], 0x36424b, M.GLASS); const q = e * (l / 2 - 11.4); D.box(0.2, 5.6, q, 0.5, 11.4, 1.8, 0x8f5444, B, 'b'); D.box(0.2, 11.35, q, 0.62, 0.16, 1.94, 0xcfc5ae, CUT); }
     if (pier) { const z = 8.5; D.box(0.35, 5.7, z, 0.9, 11.8, 3.1, rd, B, 'b'); D.box(0.36, 11.7, z, 1.1, 0.2, 3.3, 0xcfc5ae, CUT); for (const s of [1, -1]) D.beam([0.83, 6.4, z + s * 1.2], [0.83, 10.4, z - s * 1.2], 0.09, 0xd9c8ad); for (const y of [6.3, 10.5]) D.box(0.82, y, z, 0.06, 0.12, 2.6, 0xd9c8ad, 0, 'k'); p.bump(0, 0.8, z - 1.55, z + 1.55, -0.4, 11.7); }
   }
 }

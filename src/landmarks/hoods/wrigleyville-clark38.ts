@@ -1,3 +1,5 @@
+import { M } from '../../game/art';
+import { pane } from './lakeviewwest-flats';
 import type { Game } from '../../game/game';
 import { canopy } from '../exteriors/facade';
 import { box, clearWall, group, write, type Kit } from '../exteriors/kit';
@@ -17,7 +19,11 @@ function grocery(k: Kit) {
 }
 function cleaners(k: Kit) {
   const p = k.wall(-792.23, -3421.62, -800.36, -3435.28), D = p.draw; D.box(0.1, 3.4, 2.4, 0.2, 0.95, 10.4, 0xe9ecf0, 0, 'k'); words(p, 'WRIGLEYVIEW CLEANERS', 0.21, 3.5, 2.4, 9.4, 0.56, '#24489a', '#e9ecf0'); words(p, 'LEATHER   COMFORTERS   WEDDING GOWNS   ALTERATIONS', 0.21, 3.06, 2.4, 9, 0.2, '#24489a', '#e9ecf0', { weight: 700 }); D.box(0.06, 0.35, 2.4, 0.14, 0.9, 10.4, 0xe3cf8f, 0, 'k');
-  canopy(p, 0.05, -5.4, 4.6, 2.75, 0.85, 0.95, 0x1f5a3c, 0.3); words(p, 'SANDWICHES', 1.02, 2.6, -5.4, 2.8, 0.24, '#f2d23c', '#1f5a3c');
+  // The shop for shirts at the corner: dark glass with blue posters, an oval sign; over it the round corner with three windows a floor between strips of stone (street photo of 2022).
+  D.box(0.08, 1.75, -5.4, 0.16, 3.4, 4.9, 0x1b1d20, 0, 'k'); for (const [z, w] of [[-3.8, 1.5], [-5.4, 1.5], [-7, 1.5]]) D.quad([0.18, 0.35, z + w / 2], [0.18, 0.35, z - w / 2], [0.18, 2.9, z - w / 2], [0.18, 2.9, z + w / 2], 0x3a4850, M.WINDOW); p.board(1.4, 2.1, (c, w, h) => { box(c, 0, 0, w, h, '#2f8fc8'); ['YOUR', 'NEIGHBOR’S', 'FAVORITE', 'SHIRT', 'SHOP'].forEach((t, i) => write(c, t, w / 2, h * (0.14 + i * 0.18), w * 0.84, h * 0.13, '#f2f6f8', { weight: 800 })); }, 0.2, 1.65, -3.8, { px: 80 });
+  p.board(1.7, 1.05, (c, w, h) => { c.clearRect(0, 0, w, h); for (const [k, q] of [[1, '#23468c'], [0.88, '#eef1f2']] as const) { c.fillStyle = q; c.beginPath(); c.ellipse(w / 2, h / 2, (w / 2 - 1) * k, (h / 2 - 1) * k, 0, 0, 7); c.fill(); } write(c, 'SHIRTS', w / 2, h * 0.42, w * 0.6, h * 0.3, '#23468c', { weight: 800 }); write(c, 'THAT SAY IT', w / 2, h * 0.68, w * 0.5, h * 0.15, '#23468c', { weight: 700 }); }, 0.5, 3.95, -7, { cut: true, px: 100 });
+  const q = p.local(-799.7, 0, -3434.5), S = p.frame(q[0], 0, q[2]).draw, N = 9, R = 1.75, at = (i: number, e = 0): [number, number] => { const t = 0.35 * Math.PI - (i / N) * Math.PI * 1.05; return [Math.cos(t) * (R + e), Math.sin(t) * (R + e)]; };
+  for (let i = 0; i < N; i++) { const a = at(i), b = at(i + 1), side = (y0: number, y1: number, e: number, c: number, m = 0) => { const u = at(i, e), v = at(i + 1, e); S.quad([u[0], y0, u[1]], [v[0], y0, v[1]], [v[0], y1, v[1]], [u[0], y1, u[1]], c, m); }; side(3.9, 10.75, 0, 0xab6146, M.BRICK); side(3.7, 4.1, 0.1, 0xd8cdb4); side(7.0, 7.25, 0.06, 0xd8cdb4); side(10.4, 10.85, 0.14, 0xd8cdb4); if (i % 3 === 1) for (const y of [4.9, 8]) pane(S, a, b, y, 1.7, 0xe9e6dc, i + y); S.tri([0, 3.7, 0], [b[0], 3.7, b[1]], [a[0], 3.7, a[1]], 0xd8cdb4); S.tri([0, 10.8, 0], [a[0], 10.8, a[1]], [b[0], 10.8, b[1]], 0x8d8880); } p.frame();
 }
 export function clark38(g: Game) {
   for (const w of [[-860.62, -3536.9, -868.3, -3549.9], [-837.16, -3497.69, -840.77, -3503.82], [-792.23, -3421.62, -800.36, -3435.28]] as const) clearWall(g, w[0], w[1], w[2], w[3], 6, { furniture: false });

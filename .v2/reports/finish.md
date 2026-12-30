@@ -1,0 +1,68 @@
+# The finishing round: hand-ins
+
+Began on ef04fc82, December 30, 02:12 UTC. Online before the round: 7a18865c.
+
+| Job | Commit | What | Open |
+| --- | --- | --- | --- |
+| photo-factory 1 | 140eb13e | the chain from street photos to pages, guide `photos.md`; Lake View West: 849 houses with a page after a photo, 145 guessed pages gone; `doors: 2` | porch and edge of the roof right in three of four; gabled houses that the survey calls flat |
+| names 1 | ceef4e24 | 1,372 names of shops, none twice within 600 m (117,800 pairs to 0), 60 factories, 167 more real names from licences, light by hour and trade | fewer signs, 14,000 walls to 10,159; hours are guesses; the cost of spelled letters on a phone is not measured (with `planes`) |
+| photo-factory 2 | ad06771f | 92 gabled houses of Lake View West that the survey calls flat get their gable; pages can say more of windows and bays | |
+| lincolnnorth 1 (with broadway) | 4ffd41b4 | main streets: 550 fronts held against their street photo, 359 changed, parts on the wall for 183; the athletic club at 3212 N Broadway, 2960 N Lake Shore Drive and more by hand; `beside.py` | half a row of windows over shops (rule, `fronts`); photos of March 2024 from dusk; three new lines in `raised.json` wait for the tiles |
+| walkfree 1 | f81eeb6a | sidewalks under 1.05 m without a way round 66 to 3; paving under 1.05 m between curb and lawn or house 883 to about 295 samples; 2,028 loose gray triangles to 0; the bank off the lanes of Ashland; 65 fronts step back from the curb, at most 1.3 m (one 2.4 m) | only known narrow places measured again, not the whole map; 0.9 m beside a pier of The 606 at Wood |
+| green 1, done | 0475dc60 | trunks within 0.3 m of a path or paving 5,606 to 2,539, through a bridge or the L 37 to 0, shutting a walk 160 to 16; firs over paths 34 to 3; crowns far in houses 3,697 to 1,938; the railing at Belmont Harbor whole; ivy on the trail drawn again | 273 short pieces of fence in one circle of 1,100 m; about 15 of 144 named places not really seen; wide courts of flats have lawn and no walk |
+| photo-wrigley, done | 86a0a18c | four drives along Clark, Addison, Grace, Halsted, Irving Park, Sheridan, Milwaukee, Division: 293 buildings in a picture, about 120 pages, 53 drawn from their outline | colors from evening light, Milwaukee and Division from 2016; shop fronts not compared with the pictures of 2023 and 2024 |
+| southport 1 | b8531aef, merged with the lists after it | main streets west and north (Roscoe, Damen, Belmont, Addison, Racine, Ashland, Western): 460 houses read from photos turned square, 258 pages after them, about 30 fronts and eight schools and churches by hand | Belmont west and Western only from oblique photos of 2018 and 2019; a ride can be off by a whole lot, a sample was looked at |
+| fronts 1 | 41af7289, `houses.bin` after it | shares of ordinary houses after 493 fronts on street photos (of a hundred old houses, windows that would have to change 31 to 8, bays 23 to 8, porches 36 to 16; walls of new ones 20 to 8); rows only where the houses really fit; long street walls at corners without a door 1,186 to 423; fronts with one hole a floor 556 to 68; 120 garages with a drive on streets without an alley | the southwest has hardly an open photo, its shares rest on the north side; dusk, snow and summer not looked at |
+| photo-factory 3 | 82a44f75 | 886 houses in the side streets of Southport, 1,186 in North Center (its own session's reading comes on top), helpers' lines of three parts in `.v2/photos/lines`; order of the word lists pinned in the data tests; `blank`, colours of door and shop front in the prompt; quieter reds | `aprons` red until its list is made |
+| walkfree 2, done | 48cc883c, tiles after it | seven more tight stretches by hand, loose paving at Oak Street and in the rail yard; `aprons.ts` made on the new tiles | canal and harbor walls and 26 things in park paths not worked on, half of the park paths never looked at; that the fronts which stepped back stand right rests on the curb alone |
+| fronts 2 | 2ab2a3c9 | storeys over shops: of 478 buildings with shops in several blocks 165 had the storeys of their page, now 411; new words for pages: colour of the door, set back, a small gable over it, dormers | 30 that were right have one storey too few now, such as -3334.3,-3812.3 and -2925.5,-1898.1 |
+
+## Tiles, packs and lists
+
+To be made again after the last hand-ins, in this order: scripts for tiles (viaducts, walks, trees), `hung.ts`, strips of `aprons`, `hands.json`, `fences.bin`, `street.bin`, `alleys.bin`, `houses.bin`, `trunks.json`, `ways.bin` last.
+
+After every merge that changes shops, pages or `today.ts`: `python3 -I pipeline/boards.py` (only for `today.ts`), then `WRITE=1 node tests/tools/names.mjs` (`src/world/build/spread.ts`, 10 s), then `NEAR=1 node tests/sim/run.mjs near` (`src/landmarks/near.json`, 25 s). On a conflict in `boards.ts` or `spread.ts` take either side and run both. `houses.bin` by `pipeline/build_houses.py`, never in a part.
+
+**Again at 04:02** on 48cc883c: `build_walks rounds wider shards passages` on the tiles as they are, 12 tiles.
+
+**Done at 03:43**, on f81eeb6a: `build_walks paths quays rounds wider shards passages` on the tiles as they were (172 files). Then `raised.py` and `renew.py --from d0c2adcb` and all of these again in a second tree: beside the four tiles of the three new houses 34 others came out a little different along the lake and the river, because the scripts of the last round were made on tiles already worked on. So only the four tiles, three far ones, `manifest.json` and `overview.bin` were taken from there. d0c2adcb is not in a short clone: `git clone --filter=blob:none`, then `git fetch origin <full sha>`. The scripts need `opencv-python-headless` and run without `-I`. After it `houses.bin`, and `roofs.bin` put in the new order by `.v2/bin/reroof.py` (207 houses had moved).
+
+## Usage
+
+| UTC | seven days |
+| --- | --- |
+| 02:13 | 0.49 |
+| 02:25 | 0.49 |
+| 02:33 | 0.50 |
+| 02:46 | 0.51 |
+| 03:12 | 0.55 |
+| 03:33 | 0.57 |
+| 03:41 | 0.58 |
+
+## Tests on the way
+
+- 140eb13e (the chain): tsc, `book near fronts` green.
+- ceef4e24 (names): tsc, data, `book switches houses` (houses 15 minutes beside other suites), browser `shaders` green.
+- 4ffd41b4 (lincolnnorth 1): tsc, data, `book near` green.
+- 4ffd41b4: `fronts free visit papers` green.
+- the tiles of 03:43: tsc, data, `book near` green.
+- 86a0a18c (green, photo-wrigley): tsc, data, `book near` green.
+- southport 1 joined with photo-wrigley: tsc, data, `book near` green; five houses that both had drawn keep the page after the newer photo.
+- d62c176c (tiles, green, photo-wrigley): `walk green stoops ballpark` green, `free fronts yards` running.
+- fronts 1 with its houses.bin: tsc, data, `book near` green.
+- 82a44f75 (photo-factory 3): tsc, data 18/18, `book near` green.
+- 48cc883c with its 12 tiles: tsc, data, `book near` green.
+- 2ab2a3c9 (fronts 2): tsc, data, `book near` green.
+- f66ffd34 (fronts 1): `stoops alleys fronts free` green, `visit passages seams landings` running.
+
+## The full set
+
+## Numbers
+
+Photo pages, on 140eb13e: a line a house, 849 of them 36 KB, 11 KB packed; at that rate 16,000 would be 215 KB packed, in files by part that the worker loads, none of it in the main script (2.80 MB packed, as before the round). Buildings with two pages: 0 of 17,066 pages (`.v2/bin/doubles.py` lists them; the suite `book` is red then). The time to start is not measured yet.
+
+## For the end
+
+- README.md, credits: "Street photos looked at while drawing: Mapillary and KartaView contributors, CC BY-SA 4.0; none is part of the game."
+
+## What is left

@@ -8,6 +8,8 @@ import { dressLand } from './turf';
 import { Clouds } from './clouds';
 import { NOISE, NOISE_GLSL, noise } from './noise';
 
+/** How many windows of homes are lit at every full hour, from midnight on. In between one after the other goes on or out. */
+const LIT = [0.20, 0.12, 0.08, 0.06, 0.07, 0.13, 0.26, 0.35, 0.32, 0.30, 0.30, 0.30, 0.30, 0.30, 0.30, 0.33, 0.40, 0.48, 0.54, 0.56, 0.56, 0.52, 0.43, 0.30];
 /** What the sky needs to know. Filled from live data or from settings. */
 export interface Conditions {
   time: Date;
@@ -306,9 +308,10 @@ export class Atmosphere {
     tone.x += 0.05 * dusk - 0.045 * lid - 0.03 * night; tone.y += -0.02 * dusk - 0.005 * lid; tone.z += 0.08 * dusk + 0.035 * lid + 0.05 * night + 0.03 * snowy * day * (1 - gold);
 
     U.uNight.value = Math.max(night, smooth(0.6, 1, cloud) * smooth(16, 2, el) * 0.7);
+    U.uDusk.value = Math.max(U.uNight.value, 0.7 * (1 - smooth(1, 10, el)));
     const hour = Number(HOUR.format(q.time));
     U.uHour.value = hour + new Date(q.time).getUTCMinutes() / 60;
-    U.uLitP.value = hour >= 17 && hour < 22 ? 0.52 : hour === 22 ? 0.38 : hour === 23 ? 0.24 : hour < 5 ? 0.10 : hour < 8 ? 0.30 : 0.35;
+    { const t = U.uHour.value, i = Math.floor(t) % 24; U.uLitP.value = LIT[i] + (LIT[(i + 1) % 24] - LIT[i]) * (t - Math.floor(t)); }
     U.uWet.value += (q.wet - U.uWet.value) * Math.min(1, dt * 0.5 + (dt === 0 && !still ? 1 : 0));
     U.uSnow.value = q.snowCover; U.uFall.value = Math.min(1, q.snow * 1.3);
     U.uDeep.value = Math.min(0.24, Math.max(0.03, q.snowDepth ?? q.snowCover * 0.11)) * smooth(0.28, 0.6, q.snowCover);
