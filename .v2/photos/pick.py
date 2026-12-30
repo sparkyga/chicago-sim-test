@@ -17,7 +17,7 @@ def picks(S, pics=None):
         h = front(b); A.append((b, h, sorted(((s, p) for p in P.near(b['poly'], 42) if (s := sight(p, h, b, H, T)) is not None), key=lambda a: a[0]) if h else []))
     return A
 # ------------------------------------------------------------------ what is known already
-GUESS = re.compile(r"guess|record|census|permit|licen[cs]e|^New brick house|no photo|\((?:[^()]*\b(?:county|survey|air|year)\b[^()]*)\)\s*$|street photo of", re.I)  # the last one: our own pages
+GUESS = re.compile(r"guess|record|census|permit|licen[cs]e|^New brick house|no photo|\((?:[^()]*\b(?:county|survey|air|year)\b[^()]*)\)\s*$", re.I)
 SEEN = re.compile(r"\b(?:red|brown|tan|yellow|gold|golden|cream|white|grey|gray|black|blue|green|pale|dark|orange|rose|buff|pink|limestone|copper|violet)\b|\bbays?\b|window|sash|gable[ds]?\b|porch|cornice|door|stair|steps|boards|shingle|siding|arch|parapet|balcon|panel|trim|lintel|awning|frames|glass|canopy|painted|corner tower|turret|column|pier|band|brackets|after (?:a|the) (?:photo|picture|street)|seen from|street (?:camera|photo|picture)", re.I)
 def guessed(p):
     """Was this page of the book written from records, without anybody seeing the front? Such a page gives way to a photo."""

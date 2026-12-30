@@ -23,6 +23,7 @@ node tests/sim/run.mjs book near; node_modules/.bin/tsc --noEmit -p .
 - **`doubt.txt`** (`$OUT/photos/PART/doubt.txt`) lists the houses it left alone because the picture does not fit the survey: floors and height, or a church, a school, a tower. Many are houses with something of their own. Look at those with `photo` and write a page by hand.
 - A house that people recognize gets a page of its own in your usual file, and its line goes out of `…-photos.ts`. The end of each line there says what the helper noticed: search it for `turret`, `balcony`, `glass block`, `mural` to find the houses worth drawing.
 - The lines have 17 fields now: the last two are the colour of the front door and the colours of a shop front. Older lines with 15 fields stay valid, and a door colour in their note is found.
+- **Merge the common branch before you run `book.py`**, so that it sees the pages others have written by hand: they win, and the houses leave your file. If a merge ends in a conflict in a file of the book, take the version of the common branch (`git checkout --theirs FILE`) and run `KEPT=1 book.py` again: it takes the guessed pages out once more. `.venv/bin/python .v2/bin/doubles.py` has to say 0.
 - Never run `build_houses.py` in a part: it writes one binary file for the whole city. The conductor does it once at the end.
 - No picture goes into the repository. In `$OUT/photos/raw` they stay until the machine is gone; delete the folder if the disk gets full (about 1 MB a house).
 

@@ -2,22 +2,15 @@ import { photos } from './photo';
 
 /** Fronts read off street photos, one line a house (see photo.ts). Written by .v2/photos/book.py: a house that needs more gets a page of its own in another file and leaves this one. */
 export const seen = photos([
-  [-3044.7, -2520.8, '200-20---21-0--004-380-'], // -: blank brick garage wall without windows
-  [-3014.8, -2382.8, '10o12401600-0--8-4-380-'], // -: low garage with stone base, beside tall dark gate
-  [-2977.4, -2613.2, '200117---30-0--004-3f0-'], // -: three dark garage doors side by side
-  [-2508.3, -2766.5, '200111---00-0--005-3f0-', { high: 4.501 }], // -: wide brown garage door, dark slatted screen on the roof
-  [-2318.6, -2796.1, '10k11503550-0--0-4-3f01'], // -: wide white garage door, dark ground floor, bare vines on gable
   [-1291.2, -3078.9, '20625100350-020004-382-'], // -: wide dormer of dark metal, black window frames, iron fence
-  [-940.8, -3154, '30c2800006200204-5-3d0-', { high: 10.301 }], // -: red brick between upper windows, four dormers, two brick chimneys
+  [-2318.6, -2796.1, '10k11503550-0--0-4-3f01'], // -: wide white garage door, dark ground floor, bare vines on gable
+  [-2508.3, -2766.5, '200111---00-0--005-3f0-', { high: 4.501 }], // -: wide brown garage door, dark slatted screen on the roof
+  [-2977.4, -2613.2, '200117---30-0--004-3f0-'], // -: three dark garage doors side by side
+  [-3014.8, -2382.8, '10o12401600-0--8-4-380-'], // -: low garage with stone base, beside tall dark gate
+  [-3044.7, -2520.8, '200-20---21-0--004-380-'], // -: blank brick garage wall without windows
   [-940.6, -3163.8, '30c2620006200204-5-3d0-', { high: 10.001 }], // -: arched entrance with lanterns, four round dormers
+  [-940.8, -3154, '30c2800006200204-5-3d0-', { high: 10.301 }], // -: red brick between upper windows, four dormers, two brick chimneys
   [-1338.5, -3439.4, '20638000021-020404-3g2-', { high: 12.4 }], // 1450 Grace Unit 2: row of evergreens on the roof, brick piers between windows
-  [-1541.1, -3126.4, '30g2-612550-08-0-2-3801'], // 3639 N Ashland: grey blue shopfront, green bracketed gable, green shutters
-  [-1537.2, -3138.7, '30i-3208540-0514-4-380-', { high: 13.4 }], // 3643 N Ashland: small red brick squares, two red arched roof canopies, iron balconettes
-  [-1540.1, -3149.6, '200297100120123404-380-'], // 3645 N Ashland: wooden balcony rail over porch
-  [-1535.4, -3156.2, '10o2-412500-25-1-2-384-'], // 3649 N Ashland: cream brick ground floor with rounded corner, red brick band
-  [-1535.7, -3164.6, '506--1-3500-05-102-380-'], // 3651 N Ashland: large glass block window, black tiled upper band
-  [-1538.2, -3171.2, '20426012070-220404-38h-'], // 3653 N Ashland: arched basement window, ivy beside entrance, taller right part
-  [-1536.8, -3182.9, '507--105300-02-002l380-'], // 3655 N Ashland: low corner building
   [-2833.2, -2388.8, '10v25410650-0240-4-3f01', { high: 8.6, round: true }], // 3301-3303 N Bell: porch wraps the corner, stone chimney, stone fence piers
   [-2835.9, -2398.6, '10n21410650-0200-4-3f21'], // 3307 N Bell: recessed upper balcony left, white panelled ground floor
   [-2879.3, -2405.5, '10j1a401550-0824-4-3f01', { gable: [5.5, 9, 2] }], // 3308 N Bell: black porch roof, white stairs, vertical boards
@@ -133,53 +126,7 @@ export const seen = photos([
   [-3090.5, -2694.7, '10j27400550-021c-4-3f00'], // 3436 N Claremont Ave: black door, small black hood roof, low stone base
   [-3091.1, -2755.3, '10p1c411650-0544-4-3f01', { gable: [5.9, 9.5, 1] }], // 3456 N Claremont Ave Hse: white picket fence, brown porch rail, wooden stairs
   [-2373.9, -2355.3, '10m2-412650-08-0-273801'], // 3256 N Damen: pale green awning over shopfront
-  [-2333, -2362.5, '20037051300-0--404-3f0-'], // 3257 N Damen: scattered pale stones set in brick, stone corners
-  [-2374.7, -2361.7, '5022-500412038-002-384-'], // 3258 N Damen: black corner turret with pointed grey roof, black shopfront
-  [-2378.4, -2397.5, '200380100---182c04-3f0-'], // 3302 N Damen: white wooden porch with small gable, stone base
-  [-2376.3, -2406.2, '10m25412650-2800-c-3f01', { gable: [7.6, 11.1, 1] }], // 3304 N Damen: red doors side by side in white frame
-  [-2378.7, -2459.5, '205390--021-0-0404-3f0-'], // 3322 N Damen: half of a double building, deep balconies, pale stone middle, roof terrace
-  [-2377.3, -2467.1, '20539002021-020404-3f1-'], // 3326 N Damen: deep balconies, pale stone stair part, roof terrace
-  [-2378, -2474.9, '10o31413600-0--0-4-3f0-'], // 3328 N Damen: strip of brown shingles between floors, no front door visible
-  [-2379.1, -2489.4, '20038000050-180e04-3f82', { high: 12.8 }], // 3332 N Damen: green door, stone quoins, stone ground floor
-  [-2381.7, -2496.8, '20038002050-020404-3f11', { high: 13 }], // 3336 N Damen: large half-round window in gable, three arched ground floor windows
-  [-2383.6, -2520.5, '20533001021-050104-3f0-', { high: 11.6 }], // 3342 N Damen: pale stone bands at every floor
-  [-2344.4, -2517.7, '503--622500-05-002-3f0-'], // 3343 N Damen: green door, green lattice fence on roof
-  [-2337.9, -2539.1, '50x--605500-08-002-380-'], // 3349 N Damen: low dark green building, red chimney
-  [-2382.9, -2637.7, '10p28410650-1824-c-3f01'], // 3414 N Damen: dark shingled strip between floors, brown wooden stairs, beside alley
-  [-2337.2, -2636, '10o22401650-0224-4-3f10'], // 3415 N Damen: black door, shingles in gable, porch roof across front, white stairs
-  [-2336.8, -2644.1, '207-3412550-080404-3f0-'], // 3417 N Damen: white door, glass blocks above door, stone strip between floors
-  [-2383, -2653.7, '10j1a311650-1824-4-3f01', { gable: [5.1, 8.3, 1] }], // 3418 N Damen: red-brown wooden stairs and porch, ornament in porch gable, side dormer
-  [-2381.5, -2660.8, '60j27502550-0804-4-3f10', { gable: [7.4, 9.5, 1] }], // 3422 N Damen: smooth white front, black window frames, black railing
-  [-2382.8, -2677.6, '201-7011050-081404-3f0-'], // 3426 N Damen: brown wooden door, entrance built forward, brick stair walls
-  [-2382.9, -2684.1, '20129010021-122404-3f0-'], // 3428 N Damen: white porch gable with round ornament, white stairs
-  [-2383.7, -2700, '20225012330-026404-3fh-'], // 3434 N Damen: front half stands forward, entrance part set back
-  [-2346, -2693.7, '2023700201200--404-3f0-'], // 3435 N Damen: dark red brick base, corner building
-  [-2384.4, -2707, '10j-8503550-0814-4-3f0-'], // 3436 N Damen: black window frames, white stairs, iron fence
-  [-2344.3, -2703.9, '20425032030-081414-3f1-'], // 3437 N Damen: stone diamond above right window, stone door hood
-  [-2382.1, -2714.7, '10m-9411650-2824-c-3f0-'], // 3438 N Damen: dark red double door, white shingles in gable, white stairs
-  [-2340.1, -2712.1, '10k-6411650-0240-4-3f0-'], // 3441 N Damen: dark red door, half-round vent in gable, white porch railing
   [-2340.7, -2719.7, '10n234--650-0220-c-3f00'], // 3443 N Damen: flowering tree in front, iron fence
-  [-2340.6, -2726.3, '20125011330-020404-3fh-'], // 3445 N Damen: green door, glass block basement window, entrance part set back
-  [-2383.5, -2738.7, '20017413650-084404-3f01'], // 3446 N Damen: white door, white porch columns, grey boards in gable
-  [-2341.2, -2734.9, '10q26410650-1224-4-3f01', { gable: [8, 11.4, 1] }], // 3447 N Damen: brown wooden door, shingles in gable, white cornice under gable
-  [-2384.3, -2745.1, '10o29410650-1824-4-3f01'], // 3448 N Damen: white wooden stairs, small porch gable, upper balcony door
-  [-2341.3, -2742.5, '10j27412650-0224-c-3f11'], // 3451 N Damen: brown wooden doors and stairs
-  [-2383.3, -2760.3, '500--500500-05-102-3f2-'], // 3454 N Damen: black shopfront, flower boxes, stone band above windows
-  [-2383.1, -2768.2, '20131502300-020104-3f1-'], // 3456 N Damen: wide band of black windows on ground floor
-  [-2383.1, -2796.8, '10p21201650-1800-4-3f40'], // 3500 N Damen: white door, corner turret with pointed roof over corner entrance
-  [-2342.2, -2796.2, '10k21410650-12-0-4-3f41'], // 3501 N Damen: corner turret with brown pointed roof, dark grey ground floor
-  [-2386.9, -2802.4, '20125330070-186014-3f0-'], // 3502 N Damen: dark red awning, shield ornament in parapet
-  [-2342.7, -2804, '203290100120122504-3f0-'], // 3505 N Damen: white round porch columns, pale stone bands, brown stairs
-  [-2342.5, -2812.7, '10p2e411650-0214-4-3f11'], // 3507 N Damen: lilac door and long lilac stairs, brick base
-  [-2385.1, -2818.8, '10t38410600-1824-4-3f0-'], // 3508 N Damen: white wooden stairs
-  [-2387.6, -2826.4, '20128330030-186404-3f0-'], // 3510 N Damen: glass block basement windows
-  [-2342, -2828.2, '20031012340-080004-3fh-'], // 3511 N Damen: green door, middle part stands forward
-  [-2386.8, -2834, '10k27452650-2805-c-3f01'], // 3512 N Damen: purple doors, turquoise window trim and bands
-  [-2340.9, -2836.3, '20025012330-020404-3fh-'], // 3515 N Damen: green door, four windows in a row, entrance part set back
-  [-2387.2, -2841.4, '10n15411650-1820-4-3f02'], // 3516 N Damen: white door, round vent in gable, green wooden railing
-  [-2341.5, -2847.1, '10k28410550-0240-4-3f21'], // 3517 N Damen: orange wooden door, white porch with lattice below
-  [-2387.2, -2849.1, '10k28412650-2824-4-3f01', { gable: [7.6, 11, 1] }], // 3518 N Damen: brown wooden door, dark shingled strip, red-brown porch
-  [-2386.4, -2856.9, '10k28412650-082c-4-3f11'], // 3520 N Damen: tall narrow gable house, stone base
   [-2333.5, -2820.4, '202280000620020404-3f2-'], // 3509 N Damen Ave: two arched dormers, tall brick chimney, stone stairs
   [-1381.2, -2682.2, '20427012050-022404-3810', { gable: [8, 12, 1] }], // 3424 N Greenview
   [-1328.8, -2725.7, '203380050---020004-380-'], // 3439 N Greenview: orange wooden door, tall stone window grid over several floors
@@ -251,8 +198,8 @@ export const seen = photos([
   [-2574.9, -2345.1, '10j22410650-1820-4-3f41', { gable: [7.7, 11.1, 2] }], // 3252 N Hoyne: brown strip below porch roof
   [-2534.8, -2344.7, '201224100---0--004-382-'], // 3253 N Hoyne
   [-2579.2, -2359.7, '20022----00----004-3f0-'], // 3258 N Hoyne: long low corner building
-  [-2536.2, -2396.4, '20328001050-080404-3f0-', { round: true, hip: [8.1, 9.7, 2] }], // 3303 N Hoyne: brown wooden door, stone-framed windows
   [-2515.2, -2396.4, '201-23---00-0--004-3f0-'], // 3303 N Hoyne: wooden pergola and terrace on the garage roof, beside alley
+  [-2536.2, -2396.4, '20328001050-080404-3f0-', { round: true, hip: [8.1, 9.7, 2] }], // 3303 N Hoyne: brown wooden door, stone-framed windows
   [-2578.7, -2448.7, '201280010620080404-3f0-', { high: 10.301 }], // 3320 N Hoyne: dark mansard with three small dormers
   [-2581.9, -2457.2, '20227001050-081404-3f10', { gable: [7.4, 10, 1] }], // 3322 N Hoyne: black door, black gabled hood, stone window frames
   [-2538.3, -2465.8, '10p28242650-0224-4-3f10', { gable: [7.4, 10.6, 1] }], // 3327 N Hoyne: cream gable, black metal porch roof
@@ -654,13 +601,6 @@ export const seen = photos([
   [-1053.2, -3588.2, '10v1d410650-1224-4-3d03'], // 3843 N Wayne: glazed white entry porch with gable, wide stairs
   [-1089.5, -3156.3, '20428000050-080404-3d2-', { hip: [7.9, 9.7, 0] }], // 3644 N Wayne Ave: yellow brown door, slate roof
   [-1041.5, -3174.6, '20227000070-080504-3d2-'], // 3649 N Wayne Ave: broad pale stone bands, iron rail in parapet
-  [-3135.4, -2720.5, '509--1-3500-02-002-1r0-'], // 3445 N Western: white garage door with blue frame, glass blocks
-  [-3142.6, -2748, '504--405500-02-002-1r0-'], // 3455 N Western: wide shop window under large sign boards
-  [-3144.9, -2811.7, '20026000021-123404-1r0-'], // 3511 N Western: brick porch with gable
-  [-3144.8, -2821.1, '200280100---12640c-1n0-'], // 3513 N Western: two white doors, black awning, glass blocks
-  [-3145.8, -2848.3, '20028010021-123404-1n0-'], // 3521 N Western: porch wider than the front to the left
-  [-3130.1, -2886.5, '60j-----51200--1-2-1r0-', { sells: 'grocer' }], // 3523-3545 N Western: white metal roof band
-  [-3142.2, -3036.3, '502--6---00-08-102j1r0-'], // 3615-3629 N Western: green door, green metal band on top, glass corner at left
   [-2170.1, -2505.7, '20137010----0-5404-3g2-'], // 3338-3340 N Wolcott: corner house, open porches in the front
   [-2144.4, -2554.7, '60m3-4--5---12-0-2-3g4-'], // 3351 N Wolcott: corner house, white bay with balconies over the corner
   [-2147.7, -2724.2, '200250110120020404-3g0-'], // 3445 N Wolcott: stone frame round the door
@@ -692,27 +632,12 @@ export const seen = photos([
   [-1100.6, -3032.1, '10t17411650-1220-4-3d02'], // 1340 W Addison: white door, grey wooden stairs, shingled porch roof across the front
   [-1106.3, -3032.3, '200270100120122004-3d0-'], // 1342 W Addison: small window beside a dark door, grey porch roof
   [-1122.2, -3033, '20231705300-080004-3d1-'], // 1348 W Addison: wide brick arches with balconies behind, terrace on top, iron fence
-  [-1223.4, -2986.4, '20025042321-050404-3d0-', { high: 8.401 }], // 1415-1417 W Addison: arched stone door frame, mural on the left
-  [-1293.1, -3026.4, '20038002040-120404-3f0-'], // 1436-1438 W Addison: closed brick sun porches at left with tiled edge
-  [-1321.6, -2972.6, '201-2018050-0-5004-3d0-'], // 1449 W Addison: iron balconies, projecting blocks with small gables
-  [-1332.4, -2971, '201-2018050-055004-3d0-'], // 1453 W Addison: iron balconies, projecting blocks with small gables, arched door
-  [-1391.9, -3029.5, '30c3520001201804-4-3dg-'], // 1506 W Addison: nearly white front, brown brick side wall at the corner
-  [-1410, -3027.6, '200-30510---12-c05-3d0-', { high: 7.701 }], // 1510 W Addison: stone base
-  [-1421.5, -3030.7, '200-2002040-0--004-3d0-'], // 1514-1516 W Addison: two wings around a narrow court, stone ornament on top
   [-2445.4, -2957.3, '205220120---18-004-1n0-'], // 2021 W Addison: brick panel with stone corners under the windows
-  [-2503.6, -2958.4, '10v23240650-0250-4-1n20'], // 2041 W Addison: ornate wooden porch, carved brackets, orange posts, balcony above
   [-2538.9, -2957.6, '5002-040012015-402-3f0-'], // 2053 W Addison: dark green shop front built before the right half
   [-2921.5, -3004.5, '201220100---182004-1j0-'], // 2244 W Addison: low pediment on the porch roof
   [-2930.8, -3004.1, '200280100---182004-1j0-'], // 2248 W Addison: porch with dark flat roof, stone stairs with iron rail
-  [-2939.6, -3003.5, '200290100120183404-3f0-'], // 2250 W Addison: brick porch with grey hipped roof, glass blocks
-  [-2949, -3003.2, '200270100120182404-3f0-'], // 2254 W Addison
-  [-3003.7, -3003.8, '200280100---122404-1j0-'], // 2306 W Addison: white door, iron fence
-  [-3002.5, -2948.9, '207-21025---1--004-1n0-'], // 2307 W Addison: shrubs before the ground floor
-  [-3011.8, -2948.2, '2002201201200--004-1n0-'], // 2309 W Addison
   [-3020.9, -2947.9, '20121012000-180004-1nh-'], // 2313 W Addison: low iron fence
-  [-3030.9, -2997.6, '201220123---0--004-1n0-'], // 2314 W Addison
   [-3030, -2943.3, '2012201201200--004-1n0-'], // 2317 W Addison
-  [-3048.2, -2946.7, '20022012050-0--004-1n0-'], // 2323 W Addison: hedge along the front
   [-927.8, -3595.2, '20035011030-0-0404-3f0-', { round: true }], // 1245-1255 W Byron: wings around a shallow court
   [-943.2, -3603.6, '20035011050-050404-3f0-'], // 1257-1259 W Byron: wooden door in stone frame, stair windows, glass blocks
   [-991.2, -3643.9, '2062c010021-18240c-3d0-'], // 1302 W Byron: two dark doors, black stairs, full garden flat
@@ -917,11 +842,8 @@ export const seen = photos([
   [-1099.6, -2728.8, '30d29000050-1814-4-3d01'], // 1342 W Newport: gabled attic set back behind the parapet with railing
   [-1098.4, -2679.4, '204280100---122404-3d0-'], // 1343 W Newport: dark red door, dark porch and stairs
   [-2143.3, -2699.8, '200250100120020404-3g0-'], // 1848-1850 W Newport: white door, long side with some blind windows
-  [-929.9, -2628.9, '20622012030----004-3d0-'], // 1252 W Roscoe
   [-940, -2629.3, '20622012030-080004-3d1-'], // 1256 W Roscoe: deep arched porch opening, battlements at the top
-  [-1010.9, -2580.7, '20438000021-020504-382-'], // 1315 W Roscoe: stone bands, planted wall in front, alley at left
   [-1191.4, -2616.2, '506--111500-0--002-380-', { sells: 'clothes', round: true }], // 1412 W Roscoe: dark tile strip along the roof edge, green awnings
-  [-1226.8, -2578, '20436002500-025104-380-'], // 1419 W Roscoe: deep brick balconies on every floor, stone stripes at corners
   [-2187, -2555.2, '10n224106---1820-4-380-'], // 1905 W Roscoe: small pediment on the porch
   [-2639.4, -2615.8, '10o-2211650-12-0-4-380-'], // 2120 W Roscoe: brick base, dark roof on the bay, house set back
   [-1295, -2572.1, '10v25411650-0804-4-3811', { gable: [8.9, 12.6, 91] }], // 1443 W Roscoe St: dark red door at street level, small roof below the gable
