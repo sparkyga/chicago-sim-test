@@ -3,7 +3,7 @@
 
 A line:   x,z | top | text | pieces | options
   top      height of the roof edge of the main wall as read on the grid of the photo. All heights are scaled to the height the survey gives (0: no scaling, heights are real metres).
-  options  h=… the real height of that roof edge, if the survey measured something else (a tower, a chimney).  cam=x,z a standpoint that says which wall is meant.
+  options  h=… the real height of that roof edge, if the survey measured something else (a tower, a chimney).  high=… the walls of the page end there.  cam=x,z a standpoint that says which wall is meant.
 Pieces, `;` between them. f is the MIDDLE of the piece and w its width, both as shares of the whole front from its left end; y are heights; colours 0x…:
   o f w y0 y1 colour sill sill …   a bay that stands out before the wall from y0 to y1, with a window at every sill. h= height of its windows; b= colour of the panels under them; trim=; frame= of the windows;
         n=6 a round one (without n: three sides); d=.9 how far it stands out in metres; foot=1 it stands on the ground (y0 0); code=brick|stone|boards what it is made of (without: painted metal);
@@ -90,6 +90,6 @@ for l in open('.v2/oriels-lakevieweast.txt'):
         if 'at' in q or q.pop('snap', 0): continue
         lo, hi = max(.3 if 'y' in q and isinstance(q['y'], list) else .12, q['t'] - q['w'] / 2), min(L - (.3 if 'y' in q and isinstance(q['y'], list) else .12), q['t'] + q['w'] / 2); q['t'], q['w'] = round((lo + hi) / 2, 2), round(hi - lo, 2)
     js = lambda v: '[' + ', '.join(map(js, v)) + ']' if isinstance(v, list) else '{ ' + ', '.join(f'{a}: {js(c)}' for a, c in v.items()) + ' }' if isinstance(v, dict) else str(v)
-    out.append(mute(f"  // {what}\n  {{ a: [{e0[0]:.2f}, {-e0[1]:.2f}], b: [{e1[0]:.2f}, {-e1[1]:.2f}], y: {b['gmed']:.2f}, " + ', '.join(f'{a}: {js(v)}' for a, v in R.items()) + ' },')); at[k] = 'crown' in R; print(what[:46], f'front {L:.1f} m, bays in the outline {[(round(q[0], 1), round(q[1], 1), round(q[2], 1)) for q in bumps]}, scale {sc:.2f}')
+    out.append(mute(f"  // {what}\n  {{ a: [{e0[0]:.2f}, {-e0[1]:.2f}], b: [{e1[0]:.2f}, {-e1[1]:.2f}], y: {b['gmed']:.2f}, " + ', '.join(f'{a}: {js(v)}' for a, v in R.items()) + ' },')); at[k] = {**({'top': 'coping', 'edge': 'none'} if 'crown' in R or 'steeps' in R or any(q.get('w', 0) > 1.9 for q in R.get('gables', [])) else {}), **({'high': float(opt['high'])} if 'high' in opt else {})}; print(what[:46], f'front {L:.1f} m, bays in the outline {[(round(q[0], 1), round(q[1], 1), round(q[2], 1)) for q in bumps]}, scale {sc:.2f}')
 open('src/landmarks/hoods/lakevieweast-oriels.data.ts', 'w').write("import { M } from '../../game/art';\nimport type { House } from './lakevieweast-oriels';\n\n/** Oriels, towers, gables, stone doors and balconies in Lake View East, after street photos of 2022 to 2024. Made by .v2/bin/oriels.py from what was measured on them. */\nexport const ORIELS: House[] = [\n" + '\n'.join(out) + '\n];\n')
 json.dump(at, open('.v2/oriels-at.json', 'w'))

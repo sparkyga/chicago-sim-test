@@ -87,4 +87,62 @@ export const ORIELS: House[] = [
   { a: [-455.67, -2381.40], b: [-456.11, -2402.47], y: 7.30, oriels: [{ t: 0.0, w: 4.0, y: [0.0, 15.5], ys: [4.0, 8.4, 12.4], c: 0x7f584f, h: 1.9, up: 14.0, tc: 0x56504d, trim: 0xcbc6b9, at: -1, code: M.BRICK, foot: true, top: 'cone' }], gables: [{ t: 9.48, w: 8.43, y: 11.5, h: 5.0, c: 0xd3d0c8, eye: 'pair', roof: 0x56504d, deep: 6 }] },
   // Wellington Garage: a wall of orange brown brick over open bays, a round window in a square of stone
   { a: [-262.35, -1821.05], b: [-216.22, -1822.00], y: 7.18, panels: [{ t: 23.07, w: 45.68, y: [4.4, 15.0], c: 0x896356, code: M.BRICK }], eyes: [[23.07, 9.9, 1.5]] },
+  // 3219 N Halsted: brown brick and brownstone, a three sided bay from the ground to the roof under a dark carved edge, a red door up a few steps
+  { a: [71.91, -2292.25], b: [72.01, -2285.69], y: 5.42, oriels: [{ t: 4.53, w: 3.44, y: [0.0, 12.19], ys: [1.7, 5.3, 8.79], c: 0x71584e, h: 2.2, trim: 0x7d6b61, code: M.BRICK, foot: true }], crown: [11.09, 1.1, 0.35, 0x473c37], panels: [{ t: 1.31, w: 0.85, y: [1.5, 3.7], c: 0x7f3f3d }], climbs: [{ t: 1.31, w: 1.3, y: 1.4, out: 1.5, c: 0x928d84 }] },
+  // 2804 N Halsted, 1916: the corner at Diversey in dark brown brick, a round bay at the left corner, a pale stone cornice, black cloth over the shop
+  { a: [71.89, -1422.70], b: [71.58, -1432.92], y: 6.79, oriels: [{ t: 0.0, w: 2.8, y: [3.72, 11.25], ys: [4.52, 7.63], c: 0x5e4941, h: 1.91, trim: 0xa8a396, n: 12, at: 1, code: M.BRICK }], crown: [10.34, 0.8, 0.35, 0xa8a396], cloths: [{ t: 5.62, w: 8.69, y: 3.51, drop: 1.0, out: 1.0, c: 0x242528 }] },
+  // 2834-2836 N Halsted: rose red brick, an arched door in a tall field of pale stone, iron rails before wide glass doors left and right
+  { a: [65.65, -1526.98], b: [65.43, -1542.12], y: 7.03, panels: [{ t: 7.57, w: 5.75, y: [0.1, 5.42], c: 0xbcb4a2, code: M.CONCRETE }], arches: [{ t: 7.57, w: 1.9, h: 3.65, c: 0xc9c2b2, leaf: 0x2a2826 }] },
+  // 2904 N Halsted: dark red brick, a shallow three sided bay with pale stone round its windows, beside it an arched door in carved stone
+  { a: [65.44, -1641.16], b: [64.86, -1646.99], y: 7.06, oriels: [{ t: 2.07, w: 2.69, y: [0.0, 11.87], ys: [2.01, 5.23, 8.15], c: 0x693e36, d: 0.62, h: 1.71, trim: 0xb9ae98, code: M.BRICK, foot: true }], arches: [{ t: 4.97, w: 1.0, h: 4.03, c: 0xb9ae98, leaf: 0x2a2826 }] },
+  // 3208-3210 N Halsted, 1920: dark brown brick, two low round peaks on the roof edge, an arched stone door in the middle
+  { a: [49.49, -2251.88], b: [49.61, -2266.98], y: 6.40, arches: [{ t: 7.7, w: 1.3, h: 2.7, c: 0xa8a396, leaf: 0x2a2826 }] },
+  // 3218-3220 N Halsted, 1894: rose red brick, a three sided bay on the left, on the right an arched door in a tall white stone frame
+  { a: [48.16, -2288.95], b: [47.86, -2295.79], y: 6.14, oriels: [{ t: 1.97, w: 3.31, y: [0.0, 11.37], ys: [3.01, 5.69, 8.36], c: 0x855c4d, d: 1.04, h: 1.9, trim: 0xbdb7a9, code: M.BRICK, foot: true }], panels: [{ t: 5.54, w: 2.33, y: [0.11, 5.24], c: 0xc2bdb1, code: M.CONCRETE }], arches: [{ t: 5.54, w: 1.2, h: 4.24, c: 0xd0cabc, leaf: 0x838683 }] },
+  // 3434-3438 N Halsted: the corner at Newport in yellow tan brick, brown bays at the left corner and along the front, a heavy brown cornice
+  { a: [39.19, -2734.05], b: [38.89, -2757.18], y: 4.84, oriels: [{ t: 0.0, w: 2.9, y: [4.49, 10.87], ys: [5.18, 8.08], c: 0x795949, h: 1.5, b: 0x6a4c3e, trim: 0x957763, n: 8, at: 1 }, { t: 8.33, w: 3.24, y: [4.49, 10.87], ys: [5.18, 8.08], c: 0x795949, h: 1.5, b: 0x6a4c3e, trim: 0x957763 }, { t: 19.89, w: 3.7, y: [4.49, 10.87], ys: [5.18, 8.08], c: 0x795949, h: 1.5, b: 0x6a4c3e, trim: 0x957763 }], crown: [10.37, 1.1, 0.7, 0x503f34] },
+  // 3542 N Halsted, 1901: grey tan stone, a big three sided bay all in black, black round arched doors below
+  { a: [34.61, -2964.36], b: [34.35, -2971.65], y: 4.50, oriels: [{ t: 2.06, w: 3.42, y: [4.49, 12.68], ys: [5.79, 9.29], c: 0x2a2c2e, d: 1.0, h: 1.9, b: 0x35383b, trim: 0x414448, frame: 0xd3d0c8 }], crown: [10.99, 0.8, 0.45, 0x2a2c2e], arches: [{ t: 1.46, w: 1.1, h: 3.3, c: 0x9d9587, leaf: 0x242628 }, { t: 3.8, w: 1.1, h: 3.3, c: 0x9d9587, leaf: 0x242628 }, { t: 6.06, w: 1.1, h: 3.3, c: 0x9d9587, leaf: 0x242628 }] },
+  // 3219 N Clark, 1925: buff brick, on each half a shallow white bay of three windows, panels of woven brick between the floors
+  { a: [-82.60, -2279.52], b: [-78.96, -2273.49], y: 8.69, oriels: [{ t: 1.83, w: 2.4, y: [4.19, 9.48], ys: [4.59, 7.43], c: 0xd3d0c8, h: 1.75, b: 0xa79479, trim: 0xdad7cc, frame: 0xdad9d2, d: 0.4 }, { t: 5.07, w: 2.4, y: [4.19, 9.48], ys: [4.59, 7.43], c: 0xd3d0c8, h: 1.75, b: 0xa79479, trim: 0xdad7cc, frame: 0xdad9d2, d: 0.4 }] },
+  // 3326 N Clark, 1913: grey cream stone, the left half stands forward with wide windows, a stone cornice and a balustrade over it
+  { a: [-231.48, -2486.45], b: [-234.63, -2491.97], y: 8.17, oriels: [{ t: 2.16, w: 3.31, y: [4.19, 11.32], ys: [4.61, 7.75], c: 0xa8a396, h: 1.62, trim: 0xb8b2a4, frame: 0xdad9d2, d: 0.45, code: M.STONE }], crown: [10.69, 0.73, 0.5, 0xa8a396], rails: [{ t: 2.16, w: 3.18, ys: [11.53], d: .15, c: 0xa8a396 }] },
+  // 3452 N Clark, 2005: a narrow front of red brick like a tower, iron rails before a stack of glass doors, a pointed gable on top
+  { a: [-394.45, -2757.47], b: [-398.05, -2763.95], y: 8.65, rails: [{ t: 3.71, w: 2.67, ys: [4.34, 7.09, 10.08], d: .3 }], gables: [{ t: 3.78, w: 3.26, y: 13.67, h: 1.3, c: 0x85584d, roof: 0xb9ae98, deep: 1, code: M.BRICK }] },
+  // 845-847 W Belmont: red brick between two three sided bays of pale rose grey metal, three floors high over the shops
+  { a: [-83.01, -2206.84], b: [-95.82, -2206.63], y: 8.48, oriels: [{ t: 1.68, w: 3.15, y: [3.7, 14.92], ys: [4.61, 7.91, 11.21], c: 0xaca29c, d: 1.17, h: 2.2, b: 0x806c67, trim: 0xbfb4ab, frame: 0x2d2e2f }, { t: 10.71, w: 2.76, y: [3.7, 14.92], ys: [4.61, 7.91, 11.21], c: 0xaca29c, d: 0.93, h: 2.2, b: 0x806c67, trim: 0xbfb4ab, frame: 0x2d2e2f }], crown: [14.12, 0.8, 0.5, 0x6c504a] },
+  // 1113-1115 W Belmont, 1922: white terra cotta, a toothed cornice, a small round crest in the middle of the roof edge
+  { a: [-588.75, -2196.47], b: [-603.08, -2195.97], y: 7.05, crown: [6.82, 0.55, 0.45, 0xd3d0c8], oriels: [{ t: 6.88, w: 1.58, y: [7.62, 8.32], ys: [], c: 0xd3d0c8, up: 0.8, trim: 0xdad8d0, d: 0.12, top: 'crest' }] },
+  // 1117 W Belmont: weathered limestone, a three sided bay of stone through both upper floors
+  { a: [-603.24, -2195.97], b: [-610.41, -2195.88], y: 7.08, oriels: [{ t: 2.15, w: 3.44, y: [4.0, 10.9], ys: [4.5, 8.1], c: 0xa8a396, h: 2.0, trim: 0xb8b2a4, frame: 0x51443c, code: M.STONE }] },
+  // 1224 W Belmont, 1901: buff brick, a white three sided bay with carved panels, a deep cream cornice
+  { a: [-837.70, -2212.21], b: [-829.93, -2212.46], y: 6.99, oriels: [{ t: 2.95, w: 3.34, y: [3.99, 9.89], ys: [4.84, 7.79], c: 0xcacdc3, h: 1.5, b: 0xbcc1b5, trim: 0xdadad2, frame: 0xd3d0c8 }], crown: [10.39, 0.7, 0.6, 0xbdb8ab] },
+  // 1232-1236 W Belmont, 1901: a narrow front of orange brick, on the right a big bay in white boards that rises over the roof, red cloth over the shop
+  { a: [-860.53, -2212.57], b: [-849.93, -2213.08], y: 7.12, oriels: [{ t: 7.64, w: 5.31, y: [3.7, 11.89], ys: [4.5, 7.79], c: 0xd6d4cc, h: 2.0, trim: 0xe3e0d9, frame: 0xdad9d2, code: M.BOARDS }], cloths: [{ t: 6.69, w: 7.43, y: 3.6, drop: 0.9, out: 1.2, c: 0x7e3634 }] },
+  // 1410 W Belmont, 2006: dark grey brick, a wide stack of glass doors behind black rails, a pointed gable with a pale edge
+  { a: [-1192.56, -2205.52], b: [-1185.96, -2205.59], y: 6.43, gables: [{ t: 3.3, w: 5.29, y: 13.4, h: 1.24, c: 0x5a5654, roof: 0xbdb5a0, deep: 1, code: M.BRICK }] },
+  // 711 W Diversey: grey stone, a three sided bay from the ground to over the roof edge, an arched door on the left
+  { a: [244.98, -1405.25], b: [237.52, -1405.33], y: 6.87, oriels: [{ t: 5.23, w: 4.33, y: [0.0, 12.11], ys: [2.1, 5.1, 8.05], c: 0xa8a396, d: 1.49, h: 2.0, trim: 0xb8b2a4, frame: 0xd3d0c8, code: M.STONE, foot: true }], arches: [{ t: 1.42, w: 1.1, h: 3.4, c: 0xb8b2a4, leaf: 0x2a2826 }] },
+  // 814-818 W Diversey, 1927: dark red brick with cream terra cotta, carved panels under the roof edge, a moulding below them, a pale band over the shop
+  { a: [12.39, -1421.59], b: [27.18, -1422.08], y: 7.04, crown: [9.25, 0.35, 0.4, 0xd0cabc], panels: [{ t: 3.11, w: 1.48, y: [9.85, 10.35], c: 0xd0cabc, code: M.CONCRETE }, { t: 6.36, w: 1.48, y: [9.85, 10.35], c: 0xd0cabc, code: M.CONCRETE }, { t: 9.69, w: 1.48, y: [9.85, 10.35], c: 0xd0cabc, code: M.CONCRETE }, { t: 13.02, w: 1.48, y: [9.85, 10.35], c: 0xd0cabc, code: M.CONCRETE }, { t: 7.4, w: 14.5, y: [3.8, 4.6], c: 0xd0cabc, code: M.CONCRETE }] },
+  // 824 W Diversey, 1923: one tall storey of cream terra cotta, a carved band along the top, at the right an arched door under a small gable
+  { a: [-10.68, -1421.25], b: [4.16, -1421.65], y: 7.15, panels: [{ t: 4.9, w: 9.65, y: [3.84, 4.94], c: 0xaca491, code: M.CONCRETE }], arches: [{ t: 12.18, w: 1.6, h: 2.67, c: 0xd0cabc, leaf: 0x2a2c2d }], gables: [{ t: 12.18, w: 1.78, y: 4.94, h: 0.71, c: 0xd0cabc, deep: .4, code: M.CONCRETE }] },
+  // 930 W Diversey, 1906: red brown brick, a broad three sided bay of brick over the shop
+  { a: [-227.86, -1416.74], b: [-220.11, -1417.18], y: 6.62, oriels: [{ t: 5.44, w: 3.42, y: [4.39, 11.97], ys: [5.64, 8.98], c: 0x755043, h: 1.5, trim: 0xa8a396, frame: 0xdad9d2, code: M.BRICK }] },
+  // 1210 W Diversey: red brick, a white three sided bay over the two upper floors with a dark band between them
+  { a: [-788.78, -1403.44], b: [-781.92, -1403.69], y: 6.44, oriels: [{ t: 1.99, w: 2.95, y: [4.7, 11.59], ys: [5.5, 8.8], c: 0xd3d0c8, h: 1.85, b: 0x464646, trim: 0xdad8d0, frame: 0xd3d0c8 }] },
+  // 1416 W Diversey, 1883: a small red brick cottage under a steep gable, a low stoop on the left
+  { a: [-1191.02, -1398.42], b: [-1184.61, -1398.52], y: 5.93, gables: [{ t: 3.2, w: 6.16, y: 4.5, h: 4.39, c: 0x77483d, roof: 0x5a5651, deep: 12, code: M.BRICK }], climbs: [{ t: 1.09, w: 1.6, y: 0.59, out: 1.0, c: 0xafa99b }] },
+  // 2814 N Southport: salmon red walls under a low wide gable of glass, iron rails before two wide glass doors
+  { a: [-1138.25, -1439.44], b: [-1138.40, -1446.14], y: 6.06, gables: [{ t: 3.35, w: 6.46, y: 6.19, h: 1.57, c: 0x4d565e, roof: 0xbdb5a0, deep: 10, code: M.CONCRETE }] },
+  // 2852 N Southport, 1881: dark timber on white plaster under a low gable, red cloth over the whole shop
+  { a: [-1140.84, -1555.75], b: [-1141.03, -1562.73], y: 6.03, gables: [{ t: 3.49, w: 6.74, y: 10.72, h: 1.19, c: 0xcdcdc8, roof: 0x6f6d6c, deep: 12, code: M.CONCRETE }], timbers: [{ t: 3.49, w: 6.84, y: [5.2, 10.61], c: 0x555e65 }], cloths: [{ t: 3.35, w: 6.63, y: 4.93, drop: 1.3, out: 1.2, c: 0x713539 }] },
+  // 2854 N Southport, 1893: a long corner house, dark timber on pale plaster, a pointed gable toward each end
+  { a: [-1141.03, -1562.73], b: [-1141.42, -1577.86], y: 6.05, gables: [{ t: 3.48, w: 6.36, y: 7.3, h: 2.1, c: 0xbabab3, roof: 0x5a5b5b, deep: 8, code: M.CONCRETE }, { t: 11.65, w: 6.36, y: 7.3, h: 2.1, c: 0xbabab3, roof: 0x5a5b5b, deep: 8, code: M.CONCRETE }], timbers: [{ t: 7.57, w: 14.83, y: [4.1, 7.2], c: 0x474c53 }] },
+  // 2967-2971 N Lincoln, 1914: a long low diner of brown brick under a sloping roof in broad stripes of brown and cream
+  { a: [-1107.28, -1778.03], b: [-1083.32, -1755.10], y: 6.53, cloths: [{ t: 16.58, w: 32.84, y: 5.4, drop: 2.5, out: 1.2, c: 0x554842, c2: 0xc9bea6 }] },
+  // 2834 N Lincoln, 2000: dark red brick under a steep green roof with one big arched dormer
+  { a: [-820.56, -1474.72], b: [-824.45, -1478.40], y: 6.50, steeps: [{ t: 2.68, w: 5.26, y: 12.1, h: 1.85, c: 0x355145, n: 1, round: true }] },
+  // 2840 N Lincoln, 1998: a long front of salmon red brick, three pointed gables with pale edges on the roof
+  { a: [-826.39, -1479.55], b: [-851.75, -1503.92], y: 6.49, gables: [{ t: 8.26, w: 5.63, y: 15.34, h: 1.93, c: 0x916156, roof: 0xa8a396, deep: 1.2, code: M.BRICK }, { t: 17.58, w: 5.63, y: 15.34, h: 1.93, c: 0x916156, roof: 0xa8a396, deep: 1.2, code: M.BRICK }, { t: 27.08, w: 5.63, y: 15.34, h: 1.93, c: 0x916156, roof: 0xa8a396, deep: 1.2, code: M.BRICK }] },
 ];

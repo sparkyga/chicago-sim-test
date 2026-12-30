@@ -949,6 +949,9 @@
 "bay":"none",
 "shop":true,
 "sells":"restaurant",
+"high":5.4,
+"made":true,
+"porch":"none",
 "what":"2967-2971 N Lincoln, 1914: long one-floor diner: over the whole length a sloping canopy roof striped brown and cream in broad vertical stripes, brick wall and windows below; a tall red and yellow restaurant sign at; photo of 2024"
 }
 },
@@ -1365,15 +1368,17 @@
 "frame":"white",
 "win":"tall",
 "head":"stone",
-"top":"mansard",
-"edge":"band",
+"top":"coping",
+"edge":"none",
 "marks":[
 "belt"
 ],
 "bay":"none",
 "door":0.85,
-"porch":"hood",
+"porch":"none",
 "shop":true,
+"high":12.1,
+"made":true,
 "what":"2834 N Lincoln, 2000: dark red brick; second floor three white windows, the middle one arched; third floor three windows; above, a green mansard roof with one big arched dormer in the middle (a fourth floor); photo of 2024"
 }
 },
@@ -1416,13 +1421,15 @@
 "frame":"green",
 "win":"pair",
 "head":"stone",
-"top":"gable",
-"edge":"band",
+"top":"coping",
+"edge":"none",
 "marks":[
 "belt"
 ],
 "bay":"none",
 "shop":true,
+"made":true,
+"porch":"none",
 "what":"2840 N Lincoln, 1998: long salmon red brick house: shop floor and three upper floors of paired windows with small square windows between; three pointed gables rising from the parapet, each with a stone diamond; photo of 2024"
 }
 },
@@ -3583,9 +3590,9 @@
 "frame":"black",
 "win":"tall",
 "head":"stone",
-"top":"stone",
-"edge":"corbel",
-"bay":"slant",
+"top":"coping",
+"edge":"none",
+"bay":"none",
 "porch":"none",
 "roof":14473939,
 "side":8544849,
@@ -3595,6 +3602,7 @@
 "garden",
 "rough"
 ],
+"made":true,
 "what":"3219 N Halsted: narrow tall brown brick and brownstone flats on a raised cellar: red door at left with one sash window over it on floors 2 and 3; three sided bay right from ground to roof; carved bands; photo of 2023"
 }
 },
@@ -3677,12 +3685,14 @@
 "frame":"black",
 "win":"pair",
 "head":"stone",
-"top":"stone",
-"edge":"frieze",
-"bay":"turret",
+"top":"coping",
+"edge":"none",
+"bay":"none",
 "shop":true,
 "roof":10263189,
 "sells":"cafe",
+"made":true,
+"porch":"none",
 "what":"2804 N Halsted, 1916: corner house at Diversey: dark brown brick; a rounded bay on the left corner through floors 2 and 3; two paired windows per floor to its right; pale stone cornice; photo of 2023"
 }
 },
@@ -3861,6 +3871,8 @@
 "roof":14473939,
 "sells":"realty",
 "door":0.47,
+"made":true,
+"porch":"none",
 "what":"2834-2836 N Halsted: rose red brick; ground: stone front, shop windows either side of a tall stone surround with an arched door and two hanging signs; floors 2 and 3: two wide triple glass doors each with black; photo of 2022"
 }
 },
@@ -4102,10 +4114,11 @@
 "garden",
 "belt"
 ],
-"bay":"turret",
+"bay":"none",
 "porch":"none",
 "roof":14473939,
 "door":0.68,
+"made":true,
 "what":"2904 N Halsted: long dark red brick flats: flat wall at left with small windows, a shallow three sided oriel framed in stone near the middle, a big round bay at the right; round-arched carved stone doorway; photo of 2024"
 }
 },
@@ -4455,6 +4468,7 @@
 "belt",
 "garden"
 ],
+"made":true,
 "what":"3208-3210 N Halsted, 1920: dark brown brick flats on a raised cellar with glass blocks; open porches cut into both end corners on floors 2 and 3 with pale stone panel rails; between them per floor a triple window at; photo of 2023"
 }
 },
@@ -4600,10 +4614,11 @@
 "marks":[
 "garden"
 ],
-"bay":"slant",
+"bay":"none",
 "porch":"none",
 "roof":14473939,
 "door":0.75,
+"made":true,
 "what":"3218-3220 N Halsted, 1894: rose red brick narrow house on a pale stone foot: three sided bay left, at right an arched entrance in a tall carved white stone frame; a big tree hides the top left; photo of 2022"
 }
 },
@@ -5353,12 +5368,13 @@
 "frame":"black",
 "win":"pair",
 "head":"stone",
-"top":"metal",
-"metal":"brown",
-"edge":"corbel",
-"bay":"slant",
+"top":"coping",
+"edge":"none",
+"bay":"none",
 "shop":true,
 "roof":14473939,
+"made":true,
+"porch":"none",
 "what":"3434-3438 N Halsted: corner house at Newport: yellow tan brick, floors 2 and 3; a brown painted bay at the left corner and a wide three sided oriel right of middle, sash windows between; heavy brown cornice; photo of 2022"
 }
 },
@@ -5723,14 +5739,15 @@
 "frame":"black",
 "win":"tall",
 "head":"none",
-"top":"metal",
-"metal":"black",
-"bay":"slant",
+"top":"coping",
+"bay":"none",
 "shop":true,
 "roof":14473939,
-"edge":"corbel",
+"edge":"none",
 "sells":"tavern",
 "door":0.45,
+"made":true,
+"porch":"none",
 "what":"3542 N Halsted, 1901: grey tan front; a big three sided oriel wholly black runs up floors 2 and 3 on the left part, plain windows to its right, black cornice; the neighbour repeats the black oriel; photo of 2022"
 }
 },
@@ -7250,10 +7267,12 @@
 "frame":"white",
 "win":"triple",
 "head":"stone",
-"top":"stone",
-"edge":"frieze",
+"top":"coping",
+"edge":"none",
 "bay":"none",
 "shop":true,
+"made":true,
+"porch":"none",
 "what":"3326 N Clark, 1913: grey cream stone; floors 2 and 3 each a wide three part window at left and a single window at right; heavy stone cornice with an open stone balustrade on top; photo of 2024"
 }
 },
@@ -7335,8 +7354,8 @@
 "frame":"green",
 "win":"french",
 "head":"stone",
-"top":"gable",
-"edge":"band",
+"top":"coping",
+"edge":"none",
 "marks":[
 "quoins",
 "belt"
@@ -7346,6 +7365,8 @@
 "roof":10721413,
 "sells":"hair",
 "door":0.85,
+"made":true,
+"porch":"none",
 "what":"3452 N Clark, 2005: narrow red brick tower like front: in the middle a wide stack of glass doors with iron rails on floors 2 to 4, one small window each side; above, a pointed brick gable with a triangular; photo of 2022"
 }
 },
@@ -8432,13 +8453,14 @@
 "frame":"black",
 "win":"tall",
 "head":"stone",
-"top":"metal",
-"metal":"cream",
-"edge":"corbel",
-"bay":"slant",
+"top":"coping",
+"edge":"none",
+"bay":"none",
 "shop":true,
 "roof":14473939,
 "sells":"cafe",
+"made":true,
+"porch":"none",
 "what":"845-847 W Belmont: two slanted bays in pale rose-grey stone, three storeys over the shops, flat red brick between them with three single windows a floor; photo of 2023"
 }
 },
@@ -8801,11 +8823,10 @@
 "wall":10132118,
 "trim":"white",
 "frame":"white",
-"metal":"green",
 "win":"tall",
 "head":"wood",
-"top":"gable",
-"edge":"band",
+"top":"coping",
+"edge":"none",
 "marks":[
 "belt",
 "rough"
@@ -9050,8 +9071,8 @@
 "frame":"black",
 "win":"triple",
 "head":"stone",
-"top":"curve",
-"edge":"corbel",
+"top":"coping",
+"edge":"none",
 "marks":[
 "belt"
 ],
@@ -9060,6 +9081,8 @@
 "set":1,
 "sells":"liquor",
 "roof":14473939,
+"made":true,
+"porch":"none",
 "what":"1113-1115 W Belmont, 1922: white glazed terra cotta: parapet with a round medallion in a curved crest at the middle and small curves at the ends, toothed cornice under it; upper floor four groups of dark windows; photo of 2023"
 }
 },
@@ -9079,7 +9102,7 @@
 "head":"round",
 "top":"step",
 "edge":"corbel",
-"bay":"slant",
+"bay":"none",
 "wall":11774872,
 "floors":3,
 "marks":[
@@ -9087,6 +9110,8 @@
 ],
 "shop":true,
 "base":0.2,
+"made":true,
+"porch":"none",
 "what":"1117 W Belmont: weathered limestone: slanted bay through both upper floors at left; at right a window each floor, the top one under a round blind arch; small battlements along the parapet; photo of 2023"
 }
 },
@@ -10829,17 +10854,17 @@
 "frame":"white",
 "win":"tall",
 "head":"stone",
-"top":"metal",
-"edge":"corbel",
+"top":"coping",
+"edge":"none",
 "marks":[
 "belt",
 "rough"
 ],
-"bay":"slant",
-"porch":"hood",
+"bay":"none",
+"porch":"none",
 "roof":14473939,
-"metal":"cream",
 "shop":true,
+"made":true,
 "what":"1224 W Belmont, 1901: buff brick; a white slanted bay through both upper floors left of centre, one narrow window a floor at right; cream cornice over a row of little brick arches; photo of 2024"
 }
 },
@@ -10911,10 +10936,12 @@
 "marks":[
 "belt"
 ],
-"bay":"slant",
+"bay":"none",
 "shop":true,
 "sells":"tavern",
 "roof":14473939,
+"made":true,
+"porch":"none",
 "what":"1232-1236 W Belmont, 1901: narrow orange brick: two round headed windows on top at left, two plain below; at right a big white sided slanted bay through both upper floors, sticking out over the shop; photo of 2024"
 }
 },
@@ -11579,7 +11606,7 @@
 "shop":true,
 "bay":"none",
 "edge":"corbel",
-"floors":3,
+"floors":1,
 "base":0.2,
 "flat":true,
 "what":"1360 W Belmont: pale green clapboard: heavy bracketed green cornice with a pointed gable in the middle; top floor an arched pointed window between two narrow ones; second floor three windows with little; photo of 2023"
@@ -11675,8 +11702,8 @@
 "frame":"white",
 "win":"french",
 "head":"stone",
-"top":"gable",
-"edge":"band",
+"top":"coping",
+"edge":"none",
 "marks":[
 "belt"
 ],
@@ -11686,6 +11713,7 @@
 "type":"piers",
 "floors":4,
 "base":0.2,
+"made":true,
 "what":"1410 W Belmont: dark grey brick with pale stripes in the piers; middle column of wide glass doors with black rails on three upper floors, a big round arched window at the top under a pointed gable; photo of 2023"
 }
 },
@@ -11858,10 +11886,11 @@
 "garden",
 "rough"
 ],
-"bay":"turret",
+"bay":"none",
 "porch":"none",
 "roof":14473939,
 "door":0.5,
+"made":true,
 "what":"711 W Diversey: grey stone front of two halves over a raised cellar. Left third: round/polygonal bay three storeys high, big round arch window on the ground floor, green copper cornice and cap. Middle; photo of 2024"
 }
 },
@@ -12592,8 +12621,8 @@
 "frame":"black",
 "win":"pair",
 "head":"stone",
-"top":"stone",
-"edge":"frieze",
+"top":"coping",
+"edge":"none",
 "bay":"none",
 "shop":true,
 "roof":14473939,
@@ -12601,6 +12630,8 @@
 "belt",
 "quoins"
 ],
+"made":true,
+"porch":"none",
 "what":"814-818 W Diversey, 1927: dark red brick with much cream terra cotta: top frieze with carved panels and a figure finial at the right corner, four windows across each of two upper floors, ornate surrounds; wide terra; photo of 2024"
 }
 },
@@ -12646,6 +12677,8 @@
 "bay":"none",
 "shop":true,
 "roof":14473939,
+"made":true,
+"porch":"none",
 "what":"824 W Diversey, 1923: one tall storey of cream white terra cotta: a carved lattice frieze all along the top with small pinnacles, at the right a raised Gothic entrance bay with pointed arch door and a carved; photo of 2024"
 }
 },
@@ -12916,13 +12949,15 @@
 "frame":"white",
 "win":"tall",
 "head":"round",
-"bay":"slant",
+"bay":"none",
 "wall":8409666,
 "marks":[
 "belt"
 ],
 "shop":true,
 "base":0.2,
+"made":true,
+"porch":"none",
 "what":"930 W Diversey: red brown brick with a broad three sided bay above the shop, pale stone bands, round arched windows on the upper floor left of and above the bay; top out of picture; photo of 2024"
 }
 },
@@ -13247,14 +13282,15 @@
 "marks":[
 "belt"
 ],
-"porch":"hood",
+"porch":"none",
 "floors":3,
 "wall":8603964,
 "win":"tall",
-"bay":"slant",
+"bay":"none",
 "metal":"black",
 "roof":14473939,
 "shop":true,
+"made":true,
 "what":"1210 W Diversey: red brick with stepped parapet and short brick piers; the white three sided bay on the left two thirds of the upper floors, pairs of dark windows to the right; neighbour left is a red stone; photo of 2024"
 }
 },
@@ -13893,7 +13929,7 @@
 "trim":"limestone",
 "frame":"white",
 "head":"stone",
-"top":"gable",
+"top":"coping",
 "edge":"none",
 "marks":[],
 "porch":"none",
@@ -13901,9 +13937,10 @@
 "wall":8603964,
 "win":"tall",
 "bay":"none",
-"metal":"green",
 "roof":8220513,
 "door":0.2,
+"high":4.5,
+"made":true,
 "what":"1416 W Diversey, 1883: small one storey red brick cottage with a steep front gable: dark bargeboards with white teeth, one window in the gable; door with transom at left and two tall windows with stone lintels; photo of 2024"
 }
 },
@@ -16273,17 +16310,18 @@
 "frame":"brown",
 "win":"french",
 "head":"wood",
-"top":"metal",
+"top":"coping",
 "edge":"none",
 "marks":[
 "belt"
 ],
 "bay":"none",
 "wall":10378827,
-"metal":"green",
 "sells":"restaurant",
 "roof":10721413,
 "shop":true,
+"made":true,
+"porch":"none",
 "what":"2814 N Southport Que Rico, 1996: ground floor: dark red restaurant front behind three red umbrellas. Second floor: salmon red wall with two wide groups of glass doors behind black rails. Top: a low wide gable filled almost; photo of 2022"
 }
 },
@@ -16831,10 +16869,9 @@
 "wall":14211282,
 "trim":"dark",
 "frame":"white",
-"metal":"brown",
 "win":"triple",
 "head":"wood",
-"top":"gable",
+"top":"coping",
 "edge":"none",
 "marks":[
 "belt"
@@ -16843,6 +16880,8 @@
 "shop":true,
 "sells":"restaurant",
 "roof":7697265,
+"made":true,
+"porch":"none",
 "what":"2852 N Southport, 1881: mock Tudor: ground floor dark restaurant front under a full width red awning; second floor white stucco with dark timber frame and a wide window group in the middle; third floor more timber; photo of 2022"
 }
 },
@@ -16882,17 +16921,18 @@
 "wall":12895420,
 "trim":"dark",
 "frame":"white",
-"metal":"green",
 "win":"tall",
 "head":"none",
-"top":"metal",
-"edge":"band",
+"top":"coping",
+"edge":"none",
 "marks":[
 "garden"
 ],
 "bay":"none",
-"porch":"hood",
+"porch":"none",
 "shop":true,
+"high":7.3,
+"made":true,
 "what":"2854 N Southport, 1893: long mock Tudor corner building: ground floor shop windows; upper floor pale stucco with dark timber strips; pointed gables, one toward the left and one at the right corner; two young trees; photo of 2023"
 }
 },
@@ -29622,6 +29662,8 @@
 "wall":12236964,
 "floors":3,
 "base":1.9,
+"top":"coping",
+"edge":"none",
 "made":true,
 "what":"3332 N Racine: Victorian style townhouse row, far off behind a bare tree: ground floor white garage doors; long white stairs to floor 2; many sided window towers over floors 2 and 3 with pointed grey cone; photo of 2022"
 }
@@ -29645,6 +29687,8 @@
 "wall":12236964,
 "floors":3,
 "base":1.9,
+"top":"coping",
+"edge":"none",
 "made":true,
 "what":"3334 N Racine: same row: garage doors at street level, white stairs up to the doors, many sided towers with windows all round on floors 2 and 3 and cone roofs, small gabled balconies between, cream band; photo of 2022"
 }
@@ -29668,6 +29712,8 @@
 "wall":12236964,
 "floors":3,
 "base":1.9,
+"top":"coping",
+"edge":"none",
 "made":true,
 "what":"3336 N Racine: same row: garages below, stairs, towers with glazed floors 2 and 3 and pointed cone roofs; a big dark tree trunk before the middle; photo of 2022"
 }
@@ -29692,6 +29738,8 @@
 "floors":3,
 "door":0.62,
 "base":1.9,
+"top":"coping",
+"edge":"none",
 "made":true,
 "what":"3338 N Racine: left to right: tower with cone roof; narrow recessed porch bay with small gable, railed balcony on floor 3, door on floor 2 up a white stair; central blue grey tower with cone; porch bay; photo of 2022"
 }
@@ -30756,7 +30804,7 @@
 "frame":"white",
 "win":"tall",
 "head":"stone",
-"top":"gable",
+"top":"coping",
 "edge":"none",
 "marks":[
 "belt",
@@ -31300,7 +31348,6 @@
 "win":"tall",
 "head":"wood",
 "top":"coping",
-"metal":"brown",
 "edge":"none",
 "marks":[],
 "bay":"none",
@@ -31411,7 +31458,7 @@
 "win":"tall",
 "head":"round",
 "top":"coping",
-"edge":"band",
+"edge":"none",
 "marks":[
 "belt",
 "rough"

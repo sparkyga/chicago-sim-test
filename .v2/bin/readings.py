@@ -72,7 +72,7 @@ for d in sys.argv[1:]:
         elif r.get('roof') in ('gable', 'side', 'hip', 'mansard'): p.pop('flat', None)
         for a in ('high', 'base', 'round', 'roof', 'door', 'flat'):  # my corrections may say these too
             if a in r and a != 'roof' and a in ('high', 'base', 'round', 'flat'): p[a] = r[a]
-        if ORIELS.get(at): p.update(top='coping', edge='none'); p.pop('metal', None)  # its cornice is drawn by hand
+        if ORIELS.get(at): p.update(ORIELS[at]); 'top' in ORIELS[at] and p.pop('metal', None)  # its cornice is drawn by hand
         if hung or at in ORIELS or at in DECKS: p.update(made=True, bay='none', porch='none')  # the walls stay flat behind what hangs on them
         note = re.sub(r'\s+', ' ', r.get('note') or r.get('front') or '').strip(); note = (note if len(note) < 190 else note[:190].rsplit(' ', 1)[0]).rstrip('.;:, '); year = shots[n]['date'][:4] if n in shots else '2022'
         old_what = old.get('what', ''); m = re.search(r'\b(1[89]\d\d|20[0-2]\d)s?\b', old_what.split(':')[0]); a = re.sub(r'^(\S+) (North|South|West|East) (.*?) (Street|Avenue|Parkway|Place|Road|Boulevard|Drive|Court)\b', lambda q: f'{q[1]} {q[2][0]} {q[3]}', address).strip()
