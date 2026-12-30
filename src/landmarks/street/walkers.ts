@@ -372,7 +372,7 @@ export class Walkers {
     for (const c of T.cars) if (c.kind === 4 && c.parked && c.errand!.stop && c.doors > 0.5) this.ride(c, T.time);
     for (const w of [...this.all]) {
       const P = w.p;
-      w.since += dt;
+      w.since += dt; if (!w.ghost && !w.spot && !w.vx && !w.vz) this.unpost(P, dt);
       if (w.way) { this.off(w, dt, you, T); if (w.mate && !(w.doing === 'sit' && w.spot2 && !w.way?.length)) this.beside(w, dt); continue; }
       let go = w.pace * this.doings.pace(w);
       { // the leash is at its end, or the dog has found something: they slow down within a step, and set off again as gently
@@ -488,6 +488,13 @@ export class Walkers {
 
   }
 
+  /** Whoever stands gets out of a post that has been put up right there since, as when a block or a place built by hand has just come. Those who walk go round it anyway. */
+  private unpost(P: Person, dt: number) {
+    for (const q of this.world.collision.columns(P.x, P.z, 0.2)) {
+      const dx = P.x - q.x, dz = P.z - q.z, d = Math.hypot(dx, dz) || 0.01, deep = q.r + 0.16 - d; if (deep <= 0.02 || q.soft || q.y1 < P.y + 0.35 || q.y0 > P.y + 1.7) continue;
+      const k = Math.min(deep, 0.7 * dt) / d; P.x += dx * k; P.z += dz * k;
+    }
+  }
   /** Nobody sits there any more. */
   private free(w: Walker) { if (w.spot) w.spot.who = null; if (w.spot2) w.spot2.who = null; w.spot = w.spot2 = null; }
 
