@@ -13,6 +13,7 @@ Began on ef04fc82, December 30, 02:12 UTC. Online before the round: 7a18865c.
 | photo-wrigley, done | 86a0a18c | four drives along Clark, Addison, Grace, Halsted, Irving Park, Sheridan, Milwaukee, Division: 293 buildings in a picture, about 120 pages, 53 drawn from their outline | colors from evening light, Milwaukee and Division from 2016; shop fronts not compared with the pictures of 2023 and 2024 |
 | southport 1 | b8531aef, merged with the lists after it | main streets west and north (Roscoe, Damen, Belmont, Addison, Racine, Ashland, Western): 460 houses read from photos turned square, 258 pages after them, about 30 fronts and eight schools and churches by hand | Belmont west and Western only from oblique photos of 2018 and 2019; a ride can be off by a whole lot, a sample was looked at |
 | fronts 1 | 41af7289, `houses.bin` after it | shares of ordinary houses after 493 fronts on street photos (of a hundred old houses, windows that would have to change 31 to 8, bays 23 to 8, porches 36 to 16; walls of new ones 20 to 8); rows only where the houses really fit; long street walls at corners without a door 1,186 to 423; fronts with one hole a floor 556 to 68; 120 garages with a drive on streets without an alley | the southwest has hardly an open photo, its shares rest on the north side; dusk, snow and summer not looked at |
+| photo-factory 3 | 82a44f75 | 886 houses in the side streets of Southport, 1,186 in North Center (its own session's reading comes on top), helpers' lines of three parts in `.v2/photos/lines`; order of the word lists pinned in the data tests; `blank`, colours of door and shop front in the prompt; quieter reds | `aprons` red until its list is made |
 
 ## Tiles, packs and lists
 
@@ -45,6 +46,7 @@ After every merge that changes shops, pages or `today.ts`: `python3 -I pipeline/
 - southport 1 joined with photo-wrigley: tsc, data, `book near` green; five houses that both had drawn keep the page after the newer photo.
 - d62c176c (tiles, green, photo-wrigley): `walk green stoops ballpark` green, `free fronts yards` running.
 - fronts 1 with its houses.bin: tsc, data, `book near` green.
+- 82a44f75 (photo-factory 3): tsc, data 18/18, `book near` green.
 
 ## The full set
 
