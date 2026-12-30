@@ -92,5 +92,9 @@ A second one: **front walks across the edge of a map block**. Where the sidewalk
 
 ## Files
 
-`src/landmarks/exteriors/mends.ts` (lists `AWAY`, `PAVE`, `RELAY`: most of the above is a line there), `edgewalks.data.ts`, `src/landmarks/hoods/lincolneast-stores.ts` (new), `lincolneast-west.ts`, `depaul-lill.ts`, `nearnorth-works.ts`, pages in `lincolneast-plain.ts` and `nearnorth`, `street.ts`, `meadow.ts`. No tile and no `.bin` has to be made again for this. `near.json` as after every change of the program.
+`src/landmarks/exteriors/mends.ts` (lists `AWAY`, `PAVE`, `RELAY`: most of the above is a line there), `edgewalks.data.ts`, `src/landmarks/hoods/lincolneast-stores.ts` (new), `lincolneast-west.ts`, `depaul-lill.ts`, `nearnorth-works.ts`, pages in `lincolneast-plain.ts` and `nearnorth`, `street.ts`, `meadow.ts`. No tile and no `.bin` has to be made again for this. `near.json` and `hung.ts` as after every change of what is built by hand.
+
+## Checked
+
+Suites on the last state: near 8, curbs 6, book 10, fronts 9, city 6; free 12 and visit 12 as the hand-in says. On earlier states of this branch: passages 103, apart 11, street 10, green 14, parks 30, lanes 12, aprons 4, seams 15, zoogrounds 15, grounds 13, fishing 18, shores 14. `houses` 3 of 4 while `hung.ts` was older than the places built by hand. The ten streets cost 1,307 thousand triangles on average, 1,308 before the round. Not run: browser suites, a phone.
 
