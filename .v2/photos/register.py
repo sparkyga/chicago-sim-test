@@ -34,7 +34,11 @@ def place(a, p, ground):
     """How well the two lines of roofs fit when the picture is moved by so many metres east and north: a grid of 15 by 15."""
     S = skyness(a, p); C = np.vstack([np.zeros((1, AZ)), np.cumsum(S, 0)]); q = around(p[0], p[1])
     if len(q) < 400: return None
-    eye = ground + 2.5; band = 14; n = np.arange(AZ); out = np.zeros((len(GRID), len(GRID)), np.float32)
+    keep = np.zeros(len(q), bool); eye = ground + 2.5  # only roofs that ever stand against the sky count: that leaves a quarter of the points
+    for dx in (-7, -3.5, 0, 3.5, 7):
+        for dy in (-7, -3.5, 0, 3.5, 7):
+            x, y = q[:, 0] - p[0] - dx, q[:, 1] - p[1] - dy; d = np.maximum(np.hypot(x, y), 0.1); az = ((np.arctan2(x, y) / (2 * math.pi) % 1) * 240).astype(int) % 240; el = np.degrees(np.arctan2(q[:, 2] - eye, d)); el[d < 4] = 0; top = np.zeros(240); np.maximum.at(top, az, el); keep |= (el > top[az] - 1.5) & (d > 3)
+    q = q[keep]; band = 14; n = np.arange(AZ); out = np.zeros((len(GRID), len(GRID)), np.float32)
     for i_, dx in enumerate(GRID):
         for j_, dy in enumerate(GRID):
             x, y = q[:, 0] - p[0] - dx, q[:, 1] - p[1] - dy; d = np.hypot(x, y); k = d > 4; az = ((np.arctan2(x[k], y[k]) / (2 * math.pi) % 1) * AZ).astype(int) % AZ; el = np.degrees(np.arctan2(q[k, 2] - eye, d[k])); top = np.zeros(AZ); np.maximum.at(top, az, el); top = np.maximum(top, np.maximum(np.roll(top, 1), np.roll(top, -1)))

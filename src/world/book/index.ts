@@ -19,6 +19,8 @@ export interface Page {
   flat?: boolean;
   /** The other way round: a pitched roof whose triangle a photo shows where the survey guessed a flat one. Height of its edge and of its ridge over the ground, and which way the ridge runs, in degrees from east to north. */
   gable?: [eave: number, ridge: number, way: number];
+  /** The same for a roof that falls to all four sides. */
+  hip?: [eave: number, ridge: number, way: number];
   /** Colours as in 0x8c5244: of the front, of the other walls, of the roof. */
   wall?: number; side?: number; roof?: number;
   /** It stands free, so every wall is a front, with windows, cornice and colour like the one on the street. */
@@ -42,6 +44,14 @@ export interface Page {
   over?: 'one' | 'even';
   /** How many windows are in the triangle of a pitched roof: none, one, two, or three with a higher one in the middle. */
   attic?: 0 | 1 | 2 | 3;
+  /** The colour of the front door, as in 0x8a1f1a. */
+  leaf?: number;
+  /** The door stands a step back in the wall, in a frame of stone. */
+  deep?: true;
+  /** The roof over the door or the porch has a small gable to the street. */
+  peak?: true;
+  /** One dormer in the middle of the roof to the street, with a gable or a hipped roof of its own, as bungalows have it. Only on a roof that slopes to the street, so mostly together with `hip`. */
+  dormer?: 'gable' | 'hip';
   /** The ground floor under brick, or what a wooden house stands on, is of stone. */
   foot?: 'stone';
   /** For kind `modern`, `courtyard`, `towerConcrete` and `towerGlass`, since about 1950: how it is put together, see `TYPE` in build/late.ts. `loggias` open balconies within the wall, `balconies` some that stand out,
@@ -51,6 +61,8 @@ export interface Page {
   box?: number;
   /** Where the front door is, from 0 at the left end of the front to 1, and what is before it. */
   door?: number; porch?: keyof typeof ENTRY;
+  /** The front steps back at one side, and the door is in that part of it, on the side that `door` says. */
+  wing?: boolean;
   /** Two front doors side by side, one for each flat. */
   doors?: 2;
   /** Shops on the ground floor. */

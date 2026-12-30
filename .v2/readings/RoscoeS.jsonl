@@ -1,0 +1,129 @@
+{"at":"298.1,-2603.9","see":2,"fit":2,"porch":"piers","note":"stone porch on columns with carved balustrade over the door, right"}
+{"at":"288.0,-2603.5","see":2,"fit":3}
+{"at":"278.5,-2600.1","see":2,"fit":2,"head":"round","note":"cream stone ground floor, buff brick above; round arched windows on the top floor"}
+{"at":"270.6,-2606.4","see":2,"fit":2,"note":"rounded bow bay left, big round stone arch entrance right, white balustrade along the roof"}
+{"at":"259.2,-2600.9","see":2,"fit":2,"wall":"#6a3f37","note":"darker brown-red brick; arched central entrance with small arched windows beside it"}
+{"at":"247.7,-2601.8","see":2,"fit":2,"wall":"#aaa393","note":"black iron fire escape down the right half of the front"}
+{"at":"221.1,-2600.3","see":1,"fit":2,"note":"wide arched stone entrance in the middle with carved surround"}
+{"at":"208.4,-2596.2","see":1,"fit":2}
+{"at":"196.6,-2601.2","see":2,"fit":2,"wall":"#7a806a","trim":"cream","note":"sage green frame house with cream trim, front gable"}
+{"at":"186.8,-2601.3","see":2,"fit":2,"note":"one bay left with an arched window upstairs, black cornice; balcony over the door, right"}
+{"at":"177.8,-2597.5","see":1,"fit":2,"note":"iron balcony over the door, left; bay right"}
+{"at":"167.4,-2599.0","see":1,"fit":3}
+{"at":"156.8,-2601.7","see":1,"fit":2,"note":"arched window at the top of the bay, left"}
+{"at":"146.7,-2596.8","see":2,"fit":1,"kind":"greystone","fl":2,"gable":false,"wall":"#aca598","trim":"limestone","frame":"black","head":"stone","top":"gable","bay":"slant","side":"l","low":true,"door":0.75,"porch":"none","steps":8,"note":"black three sided oriel on the upper floor left, big arched window below it, pointed gable in the parapet above it, iron balcony over the door on the right"}
+{"at":"136.2,-2594.3","see":2,"fit":2,"porch":"posts","note":"dark wooden porch on posts at the door, right"}
+{"at":"126.7,-2595.9","see":1,"fit":2}
+{"at":"117.0,-2603.4","see":2,"fit":3}
+{"at":"105.7,-2601.2","see":2,"fit":2,"bay":"turret","side":"lr","top":"curve","wall":"#a8603f","note":"two rounded bow bays with curved parapets, stone pediment over the middle door and a gable ornament above"}
+{"at":"-1010.9,-2580.7","see":2,"fit":0,"kind":"brick","fl":3,"gable":false,"wall":"#6f4e4a","trim":"limestone","frame":"black","win":"pair","head":"stone","top":"coping","marks":["belt","garden"],"bay":"none","door":0.3,"porch":"none","steps":10,"note":"purplish brown brick with stone bands, high stone front stairs, side wall along the alley"}
+{"at":"-1019.0,-2584.0","see":2,"fit":1,"kind":"brick","fl":4,"gable":false,"bay":"none","door":0.3,"porch":"posts","steps":7,"wall":"#56684a","note":"whole front covered in green ivy; porch with white columns at the door left of middle"}
+{"at":"-1026.7,-2577.0","see":1,"fit":3}
+{"at":"-1041.8,-2582.8","see":2,"fit":3,"note":"light blue door at the right"}
+{"at":"-1049.4,-2578.6","see":1,"fit":3}
+{"at":"-1057.0,-2577.4","see":1,"fit":2,"head":"arch","note":"iron balcony across the second floor, french doors, arched windows below, roof terrace"}
+{"at":"-1064.4,-2580.2","see":1,"fit":2,"wall":"#b7b3a8"}
+{"at":"-1072.4,-2579.6","see":0}
+{"at":"-1080.0,-2580.9","see":1,"fit":3}
+{"at":"-1211.1,-2576.8","see":2,"fit":2,"wall":"#cfc9b6","porch":"none","steps":12,"note":"cream sided house with gable, bay on the lower two floors left, long high stairs on the right; no stacked porches"}
+{"at":"-1219.3,-2575.5","see":2,"fit":0,"kind":"brick","fl":4,"gable":false,"wall":"#5f4540","trim":"limestone","frame":"black","win":"french","head":"stone","top":"coping","bay":"none","door":0.2,"porch":"stack","steps":8,"note":"dark brown brick with deep wide balconies on three upper floors, iron railings, small stone bands on the corner piers"}
+{"at":"-1226.8,-2578.0","see":1,"fit":2,"wall":"#6a4a42"}
+{"at":"-1094.6,-2577.2","see":2,"fit":1,"kind":"brick","fl":3,"gable":true,"wall":"#94503f","trim":"limestone","frame":"white","win":"triple","head":"stone","marks":["belt","garden","rough"],"bay":"none","porch":"none","note":"red brick front with grey stone strip and stone bands, rows of three many-paned windows, checkered brick band above the first floor; one of a pair of matching houses"}
+{"at":"-1087.2,-2577.4","see":2,"fit":1,"kind":"brick","fl":3,"gable":true,"wall":"#94503f","trim":"limestone","frame":"white","win":"triple","head":"stone","marks":["belt","garden"],"bay":"none","door":0.2,"porch":"none","steps":10,"note":"left third grey stone with small windows and stone stairs; right two thirds red brick with brick piers around three many-paned windows per floor; shaped gable with a small window on top"}
+{"at":"-1238.4,-2576.3","see":1,"fit":3}
+{"at":"-1254.9,-2576.3","see":2,"fit":2,"wall":"#c3c2ba","note":"weathered white sided house with two sharp gables and a small dormer, double red doors, high stairs"}
+{"at":"-1263.6,-2575.9","see":1,"fit":3}
+{"at":"-1273.5,-2574.5","see":1,"fit":2,"top":"step"}
+{"at":"-1318.2,-2573.4","see":2,"fit":3,"note":"two small round windows in the gable"}
+{"at":"-1332.4,-2567.6","see":1,"fit":1,"kind":"modern","fl":3,"gable":false,"wall":"#c6c2b8","frame":"black","bay":"square","side":"r","door":0.2,"porch":"slab","steps":8,"note":"whitish painted brick with a dark box bay of wide windows right; tall recessed dark entrance left above stone stairs"}
+{"at":"-2017.9,-2568.2","see":2,"fit":0,"kind":"frame","fl":2,"gable":true,"wall":"#6f7568","trim":"cream","frame":"white","win":"wide","head":"wood","bay":"none","porch":"hood","note":"row of townhouses in grey green siding with four front gables, an arched window under each, brick chimneys, small reddish roofs over the doors"}
+{"at":"-2044.7,-2558.8","see":2,"fit":2,"wall":"#8a634a","note":"slant bay left covered in patterned terracotta ornament, heavy bracketed cornice, ivy on the lower left"}
+{"at":"-2052.4,-2565.9","see":2,"fit":2,"win":"triple","note":"dark grey house, white trim; three windows side by side under a front gable, small arched entrance porch with gable left"}
+{"at":"-2060.5,-2565.3","see":0}
+{"at":"-2068.3,-2561.5","see":2,"fit":2,"wall":"#6e6a62","note":"at photo date a burnt, boarded up frame house: plywood over the upper windows, charred gable, wooden balcony right"}
+{"at":"-2075.7,-2559.8","see":1,"fit":2,"win":"wide","wall":"#7a6252"}
+{"at":"-2083.5,-2562.9","see":0}
+{"at":"-2091.4,-2564.5","see":0}
+{"at":"-2099.0,-2563.3","see":2,"fit":1,"kind":"brick","fl":3,"gable":false,"wall":"#7d5f50","trim":"brown","frame":"brown","win":"triple","head":"brick","top":"coping","bay":"none","door":0.7,"porch":"hood","steps":1,"note":"brown brick two floors with four windows in a row; set back top floor in grey metal with a curved overhanging roof and a railed balcony"}
+{"at":"-2107.0,-2562.1","see":2,"fit":3,"note":"green frame cottage with carved ornament in the gable"}
+{"at":"-2114.2,-2560.8","see":0}
+{"at":"-2121.7,-2562.8","see":0}
+{"at":"-2129.2,-2562.4","see":0}
+{"at":"-2136.4,-2563.0","see":0}
+{"at":"-2136.3,-2541.0","see":0}
+{"at":"-2172.3,-2560.4","see":1,"fit":3}
+{"at":"-2179.7,-2560.2","see":1,"fit":3}
+{"at":"-2187.0,-2555.2","see":2,"kind":"frame","fl":2,"gable":true,"wall":"#55605a","trim":"white","frame":"white","win":"pair","head":"wood","bay":"none","door":0.6,"porch":"hood","note":"dark green grey sided house, white trim, double front gable, arched entrance under a small pointed porch roof (game picture blocked by a wall, fit not judged)"}
+{"at":"-2194.5,-2560.4","see":1,"fit":3}
+{"at":"-2202.0,-2562.8","see":0}
+{"at":"-2209.0,-2557.6","see":2,"fit":0,"kind":"modern","fl":2,"gable":false,"wall":"#5e342c","trim":"dark","frame":"grey","win":"wide","head":"none","top":"mansard","bay":"none","door":0.75,"porch":"none","steps":0,"note":"dark red brown box with a flat front, sloped standing seam metal roof strip on top, one wide window upstairs and a narrow slit window right"}
+{"at":"-2216.6,-2562.6","see":2,"fit":1,"kind":"frame","fl":2,"gable":true,"wall":"#cfd1d0","trim":"white","frame":"white","win":"tall","head":"wood","bay":"slant","side":"l","door":0.75,"porch":"none","note":"white sided house with a big overhanging front gable with board panels and paired attic windows; slant bay left on both floors; no stacked porches"}
+{"at":"-2224.1,-2564.4","see":2,"fit":3,"note":"dark shutters beside the upstairs windows"}
+{"at":"-2231.6,-2561.3","see":1,"fit":2}
+{"at":"-2239.4,-2562.0","see":1,"fit":2,"top":"step","wall":"#b0804c"}
+{"at":"-2246.8,-2560.6","see":1,"fit":3}
+{"at":"-2254.1,-2559.2","see":1,"fit":2,"note":"wide dark door like a garage in a pale stone frame on the ground floor, right"}
+{"at":"-2262.1,-2559.0","see":0}
+{"at":"-2269.6,-2558.8","see":2,"fit":2,"wall":"#8d8e7e","note":"half round window in the gable above a triple window"}
+{"at":"-2277.2,-2558.2","see":1,"fit":2,"wall":"#90928f"}
+{"at":"-2285.2,-2561.0","see":2,"fit":1,"kind":"frame","fl":2,"gable":true,"wall":"#6f8068","trim":"cream","frame":"white","win":"pair","head":"wood","bay":"slant","side":"l","low":true,"door":0.7,"porch":"wide","note":"green sided two floor house with attic gable; bay on the second floor left above a porch roof"}
+{"at":"-2293.1,-2562.6","see":2,"fit":1,"kind":"frame","fl":2,"gable":true,"wall":"#bfc1c0","trim":"white","frame":"white","win":"pair","head":"wood","bay":"none","door":0.25,"porch":"posts","note":"light grey house; two round windows in the gable beside a small middle window; small gabled porch left and small gabled bay right on the ground floor"}
+{"at":"-2300.0,-2557.0","see":1,"fit":3}
+{"at":"-2307.9,-2559.4","see":2,"fit":1,"kind":"frame","fl":2,"gable":true,"wall":"#4a617c","trim":"white","frame":"white","win":"tall","head":"wood","bay":"slant","side":"r","door":0.25,"porch":"hood","note":"blue sided house with white trim, two diamond windows in the gable, bay right"}
+{"at":"-2318.4,-2561.9","see":0}
+{"at":"-2315.5,-2538.7","see":0}
+{"at":"-2329.9,-2556.9","see":0}
+{"at":"-2387.8,-2555.5","see":1,"fit":2,"note":"orange and red patterned awning; slant bay upstairs right; low greenhouse like front room with metal roof on the pavement; filling station next to it"}
+{"at":"-2394.7,-2547.5","see":2,"fit":3}
+{"at":"-2401.8,-2547.7","see":1,"fit":2,"note":"roof deck with red tent on top of the low front, brick second floor set back behind; red umbrellas in front"}
+{"at":"-2409.5,-2559.3","see":2,"fit":3,"sells":"books"}
+{"at":"-2416.7,-2557.3","see":1,"fit":3}
+{"at":"-2424.2,-2554.4","see":1,"fit":2,"wall":"#66493c"}
+{"at":"-2431.3,-2557.3","see":2,"fit":2,"sells":"hair","note":"ground floor faced in rough brown stone; bay upstairs with a dark hood roof; barber pole"}
+{"at":"-2442.8,-2552.9","see":2,"fit":3}
+{"at":"-2473.0,-2550.5","see":2,"fit":2,"note":"ground floor shop front is plain and rectangular, no arched windows"}
+{"at":"-2480.1,-2549.7","see":2,"fit":3}
+{"at":"-2487.2,-2554.1","see":0}
+{"at":"-2494.4,-2551.4","see":1,"fit":3}
+{"at":"-2505.9,-2545.7","see":2,"fit":3}
+{"at":"-2524.1,-2545.5","see":2,"fit":3}
+{"at":"-2538.4,-2545.2","see":2,"fit":3,"sells":"tavern"}
+{"at":"-2546.5,-2551.3","see":2,"fit":3,"sells":"restaurant"}
+{"at":"-2602.2,-2552.5","see":2,"fit":3}
+{"at":"-2609.5,-2557.3","see":2,"fit":2,"sells":"gallery","note":"top of the green front is cut nearly flat rather than a sharp gable"}
+{"at":"-2616.8,-2549.1","see":1,"fit":3,"sells":"restaurant"}
+{"at":"-2624.5,-2558.0","see":1,"fit":3}
+{"at":"-2631.9,-2549.4","see":2,"fit":3}
+{"at":"-2643.4,-2555.4","see":2,"fit":2,"note":"red brick; at the right end a taller part with wide strip windows, a balcony and a dentist sign below"}
+{"at":"-2676.7,-2545.9","see":1,"fit":3}
+{"at":"-2691.8,-2545.3","see":1,"fit":3}
+{"at":"-2705.2,-2545.2","see":1,"fit":3}
+{"at":"-2717.6,-2544.9","see":1,"fit":2,"note":"rough grey stone strip with the iron balconies in front of it"}
+{"at":"-2728.8,-2544.6","see":2,"fit":3}
+{"at":"-2743.7,-2544.5","see":2,"fit":3}
+{"at":"-2774.5,-2545.4","see":2,"fit":3}
+{"at":"-2781.9,-2547.4","see":2,"fit":3}
+{"at":"-2789.2,-2547.6","see":2,"fit":2,"wall":"#8f6a64"}
+{"at":"-2796.8,-2545.0","see":2,"fit":2,"wall":"#86645f"}
+{"at":"-2803.8,-2550.1","see":1,"fit":2,"wall":"#86645f"}
+{"at":"-2811.1,-2549.7","see":2,"fit":2,"fl":3,"note":"big round arch on the ground floor, a second arched window on a top floor above the wide middle window"}
+{"at":"-2818.5,-2549.7","see":1,"fit":3}
+{"at":"-2826.1,-2544.5","see":1,"fit":3}
+{"at":"-2833.4,-2551.1","see":2,"fit":3,"note":"light blue house with round windows up the right side"}
+{"at":"-2839.6,-2549.6","see":2,"fit":3,"top":"step"}
+{"at":"-2897.0,-2547.0","see":1,"fit":0,"kind":"modern","fl":5,"gable":false,"wall":"#5f463f","frame":"black","win":"wide","head":"none","top":"coping","bay":"none","porch":"none","note":"tall narrow dark brown brick block of about five floors with balconies; empty lot to its left at photo date"}
+{"at":"-2904.2,-2545.7","see":0}
+{"at":"-2911.6,-2545.6","see":1,"fit":3}
+{"at":"-2918.6,-2546.7","see":2,"fit":2,"porch":"wide"}
+{"at":"-2926.4,-2545.7","see":2,"fit":2,"porch":"wide","bay":"none","note":"porch on posts across the front with white railing, no bay"}
+{"at":"-2933.9,-2546.3","see":1,"fit":3}
+{"at":"-2944.6,-2546.3","see":2,"fit":1,"kind":"brick","fl":4,"gable":false,"wall":"#a5825f","trim":"cream","frame":"white","win":"wide","head":"none","top":"stone","bay":"none","shop":true,"note":"tan brick with cream top floor band, three round arched windows at the top, black iron window railings on every upper floor, rough quoin strips at both corners; no roof railing"}
+{"at":"-2975.8,-2539.1","see":2,"fit":3,"sells":"restaurant"}
+{"at":"-2983.3,-2544.3","see":1,"fit":3,"sells":"dentist"}
+{"at":"-2994.3,-2543.3","see":2,"fit":3}
+{"at":"-3006.1,-2533.3","see":2,"fit":1,"kind":"brick","fl":3,"gable":false,"wall":"#8a5445","trim":"limestone","frame":"black","win":"tall","head":"stone","top":"coping","marks":["belt","garden"],"bay":"slant","side":"l","door":0.75,"porch":"none","steps":10,"note":"one slant bay on the left only; on the right the door up high stairs with an iron balcony above; many stone bands"}
+{"at":"-3015.5,-2535.3","see":2,"fit":3}
+{"at":"-3026.2,-2548.5","see":2,"fit":2,"note":"round bay with a corbelled brick cornice, not battlements; rough stone ground floor"}
+{"at":"-3034.6,-2547.3","see":2,"fit":3}
+{"at":"-3046.0,-2540.0","see":2,"fit":1,"kind":"brick","fl":4,"gable":false,"wall":"#a9604a","trim":"limestone","frame":"white","win":"small","head":"stone","top":"coping","bay":"none","note":"plain red brick side wall with small windows, flat roof edge (no dark sloped roof), balconies round the right end"}
+{"at":"-3135.9,-2540.4","see":0}

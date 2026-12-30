@@ -3,6 +3,7 @@ import type { Page } from './index';
 
 /** Every part of the book. If two pages are about one building, the first counts. A new part is one line. */
 export const PARTS: Record<string, Part<Page[]>> = {
+  southportseen: part(() => import('./southport-seen'), (m) => m.southportSeen),
   // Fronts read off street photos. They stand first: where a page further down was only a guess, they count.
   broadwayPhotos: part(() => import('./broadway-photos'), (m) => m.seen),
   bucktownPhotos: part(() => import('./bucktown-photos'), (m) => m.seen),
@@ -27,6 +28,8 @@ export const PARTS: Record<string, Part<Page[]>> = {
   lakevieweast: part(() => import('./lakevieweast'), (m) => m.lakevieweast),
   lakevieweast2: part(() => import('./lakevieweast-south'), (m) => m.sides),
   broadway: part(() => import('./broadway'), (m) => m.broadway),
+  milwaukeephotos: part(() => import('./milwaukee-photos'), (m) => m.milwaukeePhotos),
+  ballparkphotos: part(() => import('./ballpark-photos'), (m) => m.ballparkPhotos),
   wrigleyville: part(() => import('./wrigleyville'), (m) => m.wrigleyville),
   southport: part(() => import('./southport'), (m) => m.southport),
   southportflats: part(() => import('./southport-flats'), (m) => m.southportFlats),

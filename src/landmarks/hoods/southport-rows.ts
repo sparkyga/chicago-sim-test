@@ -73,14 +73,7 @@ function market(k: Kit) {
     if (i === 1) p.board(8, 1.7, (c, W2, h) => { c.clearRect(0, 0, W2, h); write(c, 'GROCERY', W2 / 2, h / 2, W2 * 0.95, h * 0.84, '#c4303a', { outline: '#f0e6d2' }); }, 0.1, 8.5, 0, { on: true, cut: true, px: 40 }); }
   p.frame();
 }
-/** 3341 N Western: a tavern with a front of mixed boards and stone, golden letters on a wooden sign, one small window with an anchor of neon in it. After a description. */
-function liberty(k: Kit) {
-  const p = k.wall(-3147.4, -2503.4, -3147.2, -2496.5), S = p.draw, l = 6.9, woods = [0x6b4a30, 0x7d5a3a, 0x5a3d28, 0x8a6847]; S.box(0.05, 0.6, 0, 0.24, 2.6, l, 0x9a9084, M.ROCK, 'kb'); for (let i = 0; i < 9; i++) for (let j = 0; j < 4; j++) S.box(0.06, 2.02 + i * 0.22, -l / 2 + (l * (j + 0.5)) / 4 + (i % 2 ? 0.02 : -0.02), 0.2, 0.2, l / 4 - 0.02, woods[(i * 3 + j) % 4], M.BOARDS, 'k');
-  win(S, 0.2, 1.35, -1.3, 1.3, 0.95, { cols: 1, rows: 1, frame: 0x2a1d14, trim: 0x5a3d28, lit: true }); win(S, 0.2, 0.05, 1.7, 1, 2.3, { cols: 1, rows: 1, frame: 0x2a1d14, glass: 0x3a2618, sill: false }); S.box(0.14, 4.02, 0, 0.4, 0.14, l + 0.1, 0x3d2a1c);
-  p.board(1.1, 0.8, (c, w, h) => { c.clearRect(0, 0, w, h); const g = (f: () => void) => { c.strokeStyle = '#ff6a5a'; c.lineWidth = h * 0.05; c.lineCap = 'round'; f(); c.stroke(); }; write(c, 'LIBERTY', w / 2, h * 0.2, w * 0.7, h * 0.22, '#8fd0ff', { lit: true }); c.beginPath(); g(() => { c.moveTo(w / 2, h * 0.42); c.lineTo(w / 2, h * 0.88); c.moveTo(w * 0.42, h * 0.52); c.lineTo(w * 0.58, h * 0.52); c.moveTo(w * 0.34, h * 0.68); c.quadraticCurveTo(w * 0.36, h * 0.9, w / 2, h * 0.9); c.quadraticCurveTo(w * 0.64, h * 0.9, w * 0.66, h * 0.68); }); }, 0.27, 1.83, -1.3, { px: 90 });
-  S.box(0.24, 3.25, 0, 0.12, 0.8, 4.6, 0x4a3020, M.BOARDS); p.board(4.4, 0.7, (c, w, h) => { box(c, 0, 0, w, h, '#4a3020'); write(c, 'LIBERTY LOUNGE', w / 2, h / 2, w * 0.92, h * 0.62, '#dcb552', { font: 'Georgia, serif', lit: true }); }, 0.315, 3.25, 0, { px: 80 });
-}
-const rows: [string, number, number, number | 'chunk', (k: Kit) => void][] = [['spgables', -1181, -3287, 'chunk', gables], ['spbayou', -1181, -3329, 170, bayou]], more: typeof rows = [['spgrocery', -1172, -2971, 170, grocery], ['spmoon', -2137, -2572, 150, moon], ['sptap', -2539, -2566, 150, tap], ['spliberty', -3147, -2500, 150, liberty], ['spmarket', -1178, -3131, 'chunk', market]];
+const rows: [string, number, number, number | 'chunk', (k: Kit) => void][] = [['spgables', -1181, -3287, 'chunk', gables], ['spbayou', -1181, -3329, 170, bayou]], more: typeof rows = [['spgrocery', -1172, -2971, 170, grocery], ['spmoon', -2137, -2572, 150, moon], ['sptap', -2539, -2566, 150, tap], ['spmarket', -1178, -3131, 'chunk', market]];
 
 export function streets(g: Game) {
   g.world.clearing([[-1175.2, -3063.4], [-1177.4, -3063.4], [-1180.4, -3199.2], [-1178.2, -3199.2]], { trees: false, furniture: false, cars: false, bare: true, doors: true });

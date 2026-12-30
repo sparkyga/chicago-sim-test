@@ -8,7 +8,7 @@ import type { Game } from '../../game/game';
 /** Reebie Storage Warehouse, 2325-2333 North Clark Street, 1922, after photos: a cream front like a temple by the Nile, with six columns that open like lotus
  *  flowers, winged suns on a fluted band and a pharaoh on each side of the door; above it a blind wall with four files of small windows. The drawings are our own. */
 const CUT = M.CONCRETE, G = M.GLOSS, CREAM = 0xe4d8ba, PALE = 0xefe6cd, GOLD = 0xc9a03c, GREEN = 0x3f8f6b, BLUE = 0x3a6ba5, RED = 0xb04a4e, TEAL = 0x1f5a55, DARK = 0x23282b, ROW = 6.6, TOP = 25.7;
-export const FRONT = [845.36, -523.4, 857.52, -496.45] as const;
+export const FRONT = [845.86, -523.63, 858.02, -496.68] as const;
 
 const SUN: Draw = (c, W, H) => { // a sun with two wings
   c.clearRect(0, 0, W, H); const m = W / 2, y = H * 0.5;
@@ -38,7 +38,7 @@ export function reebie(k: Kit) {
   ['FIREPROOF', 'STORAGE', 'MOVING', 'PACKING'].forEach((t, i) => words(p, t, 0.27, 4.05, [8.4, 4.07, -4.07, -8.4][i], 2.6, 0.5, '#d9b75a', '#1f5a55', { weight: 700 }));
   for (const s of [1, -1]) { const c = s * (L / 2 - 2.3), w = 1.6; S.quad([0.16, 0.4, c + w / 2], [0.16, 0.4, c - w / 2], [0.16, 4.5, c - w / 2], [0.16, 4.5, c + w / 2], DARK, M.GLASS); words(p, 'REEBIE', 0.24, 4.05, c, w, 0.5, '#d9b75a', '#1f5a55', { weight: 700 }); p.board(w, 0.95, LOTUS, 0.22, 0.85, c, { key: 'lotus1', px: 48 }); }
   for (const z of cols) {
-    const x = 0.75; S.cyl(x, z, -0.3, 3.7, 0.5, 0.47, 16, PALE, G, false); for (const [a, b, r, c] of [[0.12, 0.3, 0.53, BLUE], [1.25, 1.35, 0.52, GOLD], [3.3, 3.42, 0.5, GOLD], [3.48, 3.6, 0.5, BLUE]] as const) S.cyl(x, z, a, b, r, r, 16, c, G, false);
+    const x = 0.45; S.cyl(x, z, -0.3, 3.7, 0.5, 0.47, 16, PALE, G, false); for (const [a, b, r, c] of [[0.12, 0.3, 0.53, BLUE], [1.25, 1.35, 0.52, GOLD], [3.3, 3.42, 0.5, GOLD], [3.48, 3.6, 0.5, BLUE]] as const) S.cyl(x, z, a, b, r, r, 16, c, G, false);
     S.cyl(x, z, 3.62, 4.1, 0.49, 0.56, 16, GREEN, G, false); S.cyl(x, z, 4.1, 4.42, 0.56, 0.68, 16, RED, G, false); S.cyl(x, z, 4.42, 4.7, 0.68, 0.84, 16, BLUE, G, false); S.cyl(x, z, 4.7, 4.86, 0.84, 0.88, 16, GOLD, G); S.box(x, 4.95, z, 1.1, 0.2, 1.1, PALE, CUT);
     for (let i = 0; i < 9; i++) { const a = -1.5 + (i * 3) / 8, c = Math.cos(a), s = Math.sin(a), q = (r: number, y: number, e: number) => [x + c * r - s * e, y, z + s * r + c * e]; S.quad(q(0.53, 0.4, 0.05), q(0.53, 0.4, -0.05), q(0.53, 1.1, -0.11), q(0.53, 1.1, 0.11), i % 2 ? RED : GREEN, G); S.quad(q(0.51, 3.7, 0.03), q(0.51, 3.7, -0.03), q(0.86, 4.66, -0.07), q(0.86, 4.66, 0.07), GOLD, G); }
     p.post(x, z, 0.52, -1, 5);

@@ -416,8 +416,8 @@ export function facadeMaterial(big = false) {
   const m = lambert({
     name: big ? 'facade-big' : 'facade',
     uniforms: { uSigns: { value: signs() }, uNoise: { value: noise() } },
-    vHead: 'attribute vec4 wuv;\nattribute vec4 inf;\nattribute vec4 lk;\nuniform vec4 uPast;\nvarying vec2 vF;\nflat varying vec2 vLH;\nflat varying vec4 vInf;\nflat varying vec4 vLk;',
-    vBegin: 'vF = wuv.xy * 0.01;\nvLH = wuv.zw * 0.01;\nvInf = inf;\n#ifdef USE_COLOR_ALPHA\nvInf.z += 256.0 * floor(255.5 - color.a * 255.0);\n#endif\nvLk = lk;\n' + LOWER, // PLAN of look.ts, in what is missing from full cover
+    vHead: 'attribute vec4 wuv;\nattribute vec4 inf;\nattribute vec4 lk;\nattribute vec4 entry;\nuniform vec4 uPast;\nvarying vec2 vF;\nflat varying vec2 vLH;\nflat varying vec4 vInf;\nflat varying vec4 vLk;',
+    vBegin: 'vF = wuv.xy * 0.01;\nvLH = wuv.zw * 0.01;\nvInf = inf;\n#ifdef USE_COLOR_ALPHA\nvInf.z += 256.0 * floor(255.5 - color.a * 255.0);\nfloat door_ = floor(entry.w * 127.0 + 0.5);\nif (door_ < 126.5) vInf.z += 65536.0 * (door_ < 0.0 ? door_ + 256.0 : door_);\n#endif\nvLk = lk;\n' + LOWER, // PLAN of look.ts, in what is missing from full cover
     fHead: `varying vec2 vF;\nflat varying vec2 vLH;\nflat varying vec4 vInf;\nflat varying vec4 vLk;\n${FACADE}`,
     color: `vec3 c = pow(diffuseColor.rgb, vec3(2.2));
       facade(c, glow, n, V, vInf, vLk, vec4(vF, vLH), vWP, max(fwidth(vF.x), 1e-4), max(fwidth(vF.y), 1e-4));
@@ -669,7 +669,8 @@ export function farGroundMaterial(classes: THREE.DataTexture, res: number, outer
         && min(min(texelFetch(uCls, max(q - ivec2(1, 0), 0), 0).r, texelFetch(uCls, min(q + ivec2(1, 0), sz - 1), 0).r), min(texelFetch(uCls, max(q - ivec2(0, 1), 0), 0).r, texelFetch(uCls, min(q + ivec2(0, 1), sz - 1), 0).r)) > 0.0) discard;
       if (k == 0 && uAround > 0.5) discard;
       if (k == 0) k = int(texture(uOuter, w / (2.0 * uRes.y) + 0.5).r * 255.0 + 0.5);
-      vec3 c = uPal[k];
+      bool rug = k == ${C.TURF}; if (rug) k = ${C.PITCH};
+      vec3 c = rug ? vec3(0.072, 0.180, 0.074) : uPal[k];
       if (k >= 27 && k <= 29) water(c, glow, k, w, V, length(cameraPosition - vWP));
       else {
         if (k == 36) c = sprawl(w, max(fwidth(w.x), fwidth(w.y)));

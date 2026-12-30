@@ -23,7 +23,7 @@ const NORTH: Row[] = [ // from North Avenue to Eugenie Street
 ];
 const AVENUE: Row[] = [ // the south side of North Avenue
   { at: [1444.5, 991.53, 1416.25, 991.62], top: 4.15, shops: [{ w: 9, c: 0x5b5247, k: shut }, { n: 'PEKING CHINESE FOOD', w: 10, c: 0x6a2f2a, fg: '#f0d9a0', k: cafe }, { w: 9, c: 0x5b5247, k: rent }] },
-  { at: [1341.5, 993.75, 1318.67, 994.31], shops: [{ w: 8, c: COAL, k: shut }, { n: 'ALOHA POKE', w: 9, c: 0x35626a, k: cafe }, { w: 6, c: COAL, k: shut }] },
+  { at: [1341.51, 994.41, 1318.68, 994.72], shops: [{ w: 8, c: COAL, k: shut }, { n: 'ALOHA POKE', w: 9, c: 0x35626a, k: cafe }, { w: 6, c: COAL, k: shut }] },
   { at: [1315.49, 994.69, 1280.44, 995.38], shops: [{ w: 9, c: BRICK, k: shut }, { w: 9, c: BRICK, k: cafe, d: 'n' }, { n: "McDONALD'S", w: 17, c: 0x3a3230, fg: '#e8b83a', k: cafe }] },
 ];
 const EAST: Row[] = [ // the 1500 and 1400 block, east side
