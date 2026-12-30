@@ -3,7 +3,7 @@ import type { Pack } from '../format';
 import { STYLE } from '../palette';
 import { capIndices } from './buildings';
 import { COURT, tight } from './court';
-import { blocky, crossOn, CUT, TURRET, METALS, SHOP_H, TOP, MARK, TRIMS, dice, flankOf, floors, frontOf, grand, lookOf, nameId, nameOf, pageOf, paintOf, partOf, placeOf, rowOf, signOf, storeysOver, tradeOf, WORKS, type Bay, type Look } from './look';
+import { blocky, crossOn, CUT, TURRET, METALS, PORCH, SHOP_H, TOP, MARK, TRIMS, dice, flankOf, floors, frontOf, grand, lookOf, nameId, nameOf, pageOf, paintOf, partOf, placeOf, rowOf, signOf, storeysOver, tradeOf, WORKS, type Bay, type Look } from './look';
 import { TYPE, boxColor, lateFront } from './late';
 import { FRONT, LEASE, OVER, names, shops, type Edge, type Stretch } from './shops';
 import { gableOf } from './gables';
@@ -233,7 +233,7 @@ export function buildFacades(p: Pack, land?: { at(x: number, z: number): number 
           // The cut corner of a corner shop: its door is there, and over it a turret or just the next floors. The walls beside it end at the turret.
           const nook = (q: number) => { const n = e - s, w = s + ((q - s + n) % n), x = s + ((w - s + 1) % n), l = Math.hypot(vxy[x * 2] - vxy[w * 2], vxy[x * 2 + 1] - vxy[w * 2 + 1]) * 0.01; return shop && ground && !roof && kind === 2 && !plain && vf[w] === 2 && Math.abs(l - CUT * 1.4142) < 0.22 && (vf[s + ((w - s - 1 + n) % n)] & 3) === 2 && (vf[x] & 3) === 2; };
           const here = nook(i), towered = Q.n > 1 && !on && (K.seen === undefined || K.seen && K.bay !== 3 ? K.era < 1932 && dice(K.row, 82) < 0.62 : K.seen), /* a page knows whether there is one */ lim0 = towered && nook(i - 1) ? TURRET : 0, lim1 = L - (towered && nook(i + 1) ? TURRET : 0);
-          const F = frontOf(frontLook(a, b, q, K, plain || tight(vf[i]), !!roof, on), L, Q.n, shop, home && !!(vf[i] & 4) && !shop), at0 = F.doors[0] ?? 0, at1 = (v: number) => (kind === 2 && !shop && st >= STYLE.FRAME && st < STYLE.MODERN ? 2 * Math.min(127, Math.round(v * 127.5)) + (K.inside || vf[i] & COURT ? 1 : 0) : Math.round(v * 255)), /* odd: the steps are inside */ door = st === STYLE.GARAGE ? a.bnum?.[b] >> 8 : (flank = K.round ? null : flankOf(a, b, i, K, L, F.bays)) ? (ground ? flank.door : 0) : at1(at0 / L), row = shop && ground && kind === 2 ? (fronts?.get(i) ?? [{ u0: 0, u1: L, front: plain ? FRONT.MADE : face, way: 0, name: here || first < 256 ? first : nameId(tradeOf(first), -1), trade: tradeOf(first), over: OVER.NONE, board: false } as Stretch]) : null, sign = row?.[0].name ?? first;
+          const F = frontOf(frontLook(a, b, q, K, plain || tight(vf[i]), !!roof, on), L, Q.n, shop, home && !!(vf[i] & 4) && !shop), there = K.towerOn === i && !on && !!roof && F.bays.splice(0, 9, { u: (K.door ?? 0.2) < 0.5 ? L - 1.95 : 1.95, w: 3.5, d: 1.2, kind: 1 }).length >= 0, at0 = F.doors[0] ?? 0, at1 = (v: number) => (kind === 2 && !shop && st >= STYLE.FRAME && st < STYLE.MODERN ? 2 * Math.min(127, Math.round(v * 127.5)) + (K.inside || vf[i] & COURT ? 1 : 0) : Math.round(v * 255)), /* odd: the steps are inside */ door = st === STYLE.GARAGE ? a.bnum?.[b] >> 8 : (flank = K.round ? null : flankOf(a, b, i, K, L, F.bays)) ? (ground ? flank.door : 0) : at1(at0 / L), row = shop && ground && kind === 2 ? (fronts?.get(i) ?? [{ u0: 0, u1: L, front: plain ? FRONT.MADE : face, way: 0, name: here || first < 256 ? first : nameId(tradeOf(first), -1), trade: tradeOf(first), over: OVER.NONE, board: false } as Stretch]) : null, sign = row?.[0].name ?? first;
           /** A wall with shops, one piece for each of them: what its front is like stands where homes have the height of their ground floor. */
           const shopWall = (yt: number, L: number, H: number) => {
             const s0 = sb, m0 = l2;
@@ -274,7 +274,7 @@ export function buildFacades(p: Pack, land?: { at(x: number, z: number): number 
             }
             to = idx;
           }
-          if (kind === 2 && ground && !plain && !shop && st >= STYLE.FRAME && st <= STYLE.MODERN && L < 13.5 && vf[i] & 4 && dice(sd, 71) < 0.045) { // a flag on a pole beside the door
+          if (kind === 2 && ground && !plain && !shop && st >= STYLE.FRAME && st <= STYLE.MODERN && L < 13.5 && vf[i] & 4 && dice(sd, 71) < 0.045 && !(K.b0 > 0.4 && !K.inside && !K.beside && (K.porch === PORCH.PIERS || K.porch === PORCH.WIDE || K.porch === PORCH.CLOSED || K.porch === PORCH.POSTS && (dice(K.row, 66) < 0.6 || !!pageOf(a, b))))) { // a flag on a pole beside the door, where no broad porch has its roof (houseTrim.ts)
             // Beside the roof over the door, not in it, not in a bay and not over the flight along the wall; over a sidewalk high enough to walk under.
             const w = [1.05, 1.16, 1.16, 1.61, 9, 1.56, 1, 1.25, 1.4, 1.61][K.porch] + (twin ? 0.3 : 0) + 0.2, u = (at0 > L / 2 ? [-1, 1] : [1, -1]).filter((k) => k !== K.beside).map((k) => at0 + k * w).find((u) => u > 0.35 && u < L - 0.35 && !F.bays.some((q) => Math.abs(q.u - u) < q.w / 2 + 0.12)), g = u === undefined ? 0 : under(ax + ux * u + nx * 1.4, az + uz * u + nz * 1.4);
             if (u !== undefined) {
@@ -309,7 +309,7 @@ export function buildFacades(p: Pack, land?: { at(x: number, z: number): number 
           if (roof) {
             const cuts = bays.flatMap((q) => [q.u - q.w / 2, q.u + q.w / 2]), ts = [...wallCuts(roof, ax, az, bx, bz), ...hid, ...cuts.map((u) => u / L), ...(row ?? []).slice(1).map((t) => t.u0 / L)].sort((m, n) => m - n), H = eave - o, over = lifted(), y2 = over ? o + over : y0;
             if (over) { if (row) shopWall(y2, L, H); else wall(ax, az, bx, bz, 0, L, L, y0, y2, y2, H, f, c, door); }
-            for (const q of bays) if (K.tower && !on && vf[i] & 4) spire(q.u, y2, H, !!over); else oriel(q.u, q.w, q.d, y2, eave - 0.55, H, !!over);
+            for (const q of bays) if (K.tower && !on && (there || vf[i] & 4)) spire(q.u, y2, H, !!over); else oriel(q.u, q.w, q.d, y2, eave - 0.55, H, !!over);
             for (let k = 0; k + 1 < ts.length; k++) {
               if (ts[k + 1] - ts[k] < 1e-4) continue;
               const x0 = ax + dx * ts[k], z0 = az + dz * ts[k], x1 = ax + dx * ts[k + 1], z1 = az + dz * ts[k + 1];
