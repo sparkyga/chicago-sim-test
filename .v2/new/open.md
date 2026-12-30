@@ -106,6 +106,8 @@ Out of the reports of the last round, read by five readers and a critic on Decem
 - (1) An awning goes into a house of the next tile (first place), and two hang low at 2.0 m. lakevieweast: 0.1,-3663.6; 265.6,-1460.1 · oldtown: 150.6,917.1 [faults]
 - (1) 72 buildings have rails on only one or two floors of a lower block; one of them was looked at. [faults]
 - (1) A door 0.9 m above the lawn without steps, an awning post in the front stairs, a brick path that ends at a closed wall. depaul: -492,-729; -7,-820; -117,-918 [faults]
+- (1) Eleven front doors one cannot walk straight out of; to the side one gets to the paving. Another building a step away: -2799,-2287; -2294,1991; -1920,-1819; -982,-3055; -1397,-1017. A garden wall: -1046,-996. The terrace at Irving Park: -1340,-3826. High fences of an estate and a school: 710,-1982; 485,-2684. The wall of their own house: -2241,-3403; -434,415. [play]
+- (1) 3326 N Damen: the block of the map stands 2.4 m before the front made by hand and hides its southern half. southport: -2369,-2467 [play]
 - (1) Steps of a back porch end in the alley lane. southport: -2609,-2505 [polish]
 - (1) 634 larger back porches have no door, and 443 garage doors still open into a yard. [polish]
 - (1) The paint of the trail lies on top of the low walls. broadway: 1512,-1405 [faults]
