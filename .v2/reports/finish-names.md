@@ -36,4 +36,4 @@ The count before was made with the same tool on the common branch as it was at 0
 - 678 licensed shops found no building and 514 a building without a shop front; they have no name on the map.
 
 ## Checked
-`tsc`, data tests 17/17, `book` 10/10 (four new checks on the names), `switches` 79/79, `fronts` 9/9, `zoo-walls` 17/17, `shaders` 3/3. Seen at noon, at sunset and at night. Speed on a real phone was not measured: the wall shader now looks up letters one by one, only on the pixels of a sign.
+`tsc`, data tests 17/17, `book` 10/10 (four new checks on the names), `switches` 79/79, `fronts` 9/9, `houses` 4/4 (both before the last merge, the others after it, but `switches` and `zoo-walls` before the last changes to walls), `zoo-walls` 17/17, `shaders` 3/3. Seen at noon, at sunset and at night. Speed on a real phone was not measured: the wall shader now looks up letters one by one, only on the pixels of a sign.
