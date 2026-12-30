@@ -35,7 +35,7 @@ export const seen = photos([
   [-2999.8, -524.4, '20632110500-0-2104-290--00--2'], // 2323 W Fullerton: striped brick bands at the top floor, row of brick teeth above
   [-3007, -524.3, '20132310500-0-2104-290--00--2'], // 2325 W Fullerton: patterned brick band below the top, white porch roof
   [-2963, -274.1, '30d260105---1820-4-2j0-e00--4'], // 2313 W Lyndale: white porch roof, dark double door
-  [-2971.1, -276.1, '30c232105---1820-5-2j0-000--4', { high: 8.6 }], // 2315 W Lyndale: rough pale stone, thin white metal porch, dark red wooden door
+  [-2971.1, -276.1, '20015710550-024004-2j22000--2', { sashes: '1 1' }], // 2315 W Lyndale: porch across the front with a brown roof and white railing
   [-3095.9, -1550, '400-2013521-0--004-1r0--00--3', { roof: 0xe9e8e3, round: true }], // 2336-2358 W River Loft Court: almost blank wall, small square windows staggered, top set back
   [-1714.2, -141.3, '20671501500-0--000-370--00--c', { roof: 0xdcdad3 }], // 1701 W Webster Ave 610: huge apartment block, two wings, balconies and dark blue glass between
 ]);
