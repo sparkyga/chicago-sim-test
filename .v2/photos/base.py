@@ -9,7 +9,7 @@ from common import PLAY
 D = os.environ.get('OUT', '/tmp/v2out') + '/photos'; os.makedirs(D + '/tiles', exist_ok=True); os.makedirs(D + '/raw', exist_ok=True)
 UA = {'User-Agent': 'Claude-User/1.0 (reads reference photos)', 'Authorization': 'Bearer added-on-the-way'}
 P_ = pyproj.Transformer.from_crs('EPSG:4326', '+proj=tmerc +lat_0=41.92 +lon_0=-87.65 +k=1 +x_0=0 +y_0=0 +ellps=GRS80 +units=m +no_defs', always_xy=True)
-HAND = 4  # requests at once, no more
+HAND = int(os.environ.get('HAND', 4))  # requests at once, no more than four in all: HAND=2 for two runs side by side
 SLANT = float(os.environ.get('SLANT', 48))  # how far from the side a flat picture may look at a wall, in degrees: where only cameras rode that look ahead, 66 still shows a front, squeezed
 
 def get(u, tries=4, head=UA, t=25):
@@ -128,3 +128,8 @@ def straight(a, p, h, ground, top, size, side=0.3, eye=2.4, foot=1.6, sky=2.2, s
     o = (g(y0, x0) * (1 - fx) + g(y0, x0 + 1) * fx) * (1 - fy) + (g(y0 + 1, x0) * (1 - fx) + g(y0 + 1, x0 + 1) * fx) * fy
     if bad is not None: o[bad] = 40
     return np.clip(o, 0, 255).astype(np.uint8), s, wide, tall, foot
+def walls(o, fine=1.5):
+    """How much of a flat view is walls and not branches: the share of its points on a straight edge that is level or upright. Of 276 strips read by helpers 4 of 69 with less than 0.033 could be told, 23 of 70 with more than 0.083."""
+    from scipy.ndimage import gaussian_filter as gf
+    ok = ~((np.abs(o.astype(int) - 40) < 4).all(2)); g = gf(o.astype(np.float32).mean(2), fine); gy, gx = np.gradient(g); X, Y, Q = (gf(v, fine * 2.7) for v in (gx * gx, gy * gy, gx * gy)); t = np.degrees(np.arctan2(2 * Q, X - Y) / 2)
+    m = ok & (np.hypot(gx, gy) > 3) & (np.hypot(X - Y, 2 * Q) / (X + Y + 0.5) > 0.75) & (np.minimum(np.abs(t), 90 - np.abs(t)) < 5); m[:3] = 0; m[-len(m) // 7:] = 0; return m.sum() / max(1, ok.sum())

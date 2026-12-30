@@ -21,6 +21,13 @@ def line(s):
         if m == 'stone' and c not in STONE: c = {'lightgrey': 'grey', 'darkgrey': 'grey', 'beige': 'cream', 'yellow': 'tan'}.get(c, c); l['wall'] = f'{m} {c}'
         if c not in (BRICK if m == 'brick' else STONE if m == 'stone' else PAINT) and c not in PAINT: l['bad'].append('wall ' + l['wall']); l['wall'] = '-'
     return l
+def fits(l, j):
+    """Can this line belong to this house? Stricter than book.py: these are the houses whose first picture was hidden or showed a neighbor. Height and roof of the survey against floors and roof of the photo."""
+    if l['floors'] == '-': return True  # no page comes of it
+    n = int(l['floors'].split('+')[0]); h = j['h']; low = 1.0 if '+b' in l['floors'] else 0; up = '+a' in l['floors']; pitched = j['roof'] == 'pitched'
+    if l['roof'] == 'flat': return (not pitched or h < n * 3.6 + low + 2.2) and n * 2.7 + low * 0.6 <= h <= n * (4.3 if n > 1 else 6.5) + low * 1.4 + 0.6
+    if l['roof'] in ('gable', 'hip', 'side', 'mansard'): return n * 2.6 + 0.8 <= h <= n * 3.6 + low * 1.4 + (6.5 if up else 5.2) and (pitched or l['roof'] == 'mansard' or l['roof'] == 'gable' and j['w'] < 9.5)
+    return n * 2.6 <= h <= n * 4.3 + low + 3
 def kept(part, rest=True):
     """The lines of a part that are kept as text in the repository, by place: {(x, z): (month, how sure the place of the camera is, line)}."""
     f = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lines', part); out = {}
@@ -61,6 +68,7 @@ if __name__ == '__main__':
             for k, l in read(Y).items():
                 j = J.get(str(k)); n[e, l['see']] += 1
                 if not j or l['see'] not in 'yp' or e == 'strip' and l["sure"] < 3: continue
+                if not fits(l, j): n[e, 'other height or roof'] += 1; T.pop(f"{j['at'][0]:g},{j['at'][1]:g}", None); continue
                 if e == 'strip': l['note'] = l['note'] if l['note'] != '-' else ''; sure = 0.04
                 else: sure = j['shift'][2] if len(j['shift']) > 2 else 0
                 T[f"{j['at'][0]:g},{j['at'][1]:g}"] = f"{j['date'][:7]}|{sure:.3f}|" + '|'.join(str(l[q]) or '-' for q in F[1:]) + '\n'

@@ -1,14 +1,16 @@
+-1817.6,-813.9|2019-01|0.040|p|1|0|flat|brick yellow|grey|none|-|hood|pair 2 grey|none|plain|home|long low building, flat overhang over the entrance|-|-
 -1348.1,-1178.6|2023-07|0.012|y|1+a1+b|9|gable|boards white|white|none|R|flat|triple 1 white|wood|eave|home|brick basement, dark red wooden stairs, dormers on both roof sides|darkred|-
 -1341.9,-1096.9|2023-07|0.003|p|2+b|10|flat|stone limestone|=|none|L|recess|pair 1 white|none|-|home|red brick strips beside pale front, second door at garden level|-|-
--1102,-1405.7|2024-05|0.020|y|3|0|flat|brick brown|cream|none|L|recess|tall 2 black|stone|step|home|new building, set-back penthouse on the roof, wide windows right|-|-
 -1096.2,-1306.6|2023-08|0.013|p|3|-|flat|brick red|cream|slant C 1-2|-|-|tall 3 black|stone|-|home|arched window between two small ones on top floor|-|-
 -1096,-1221.6|2023-08|0.010|p|2+a1|5|-|stucco cream|=|none|L|flat|-|-|-|home|round window in a small gable on the roof, iron fence|black|-
 -1090.1,-1094.9|2023-08|0.011|p|2|-|flat|brick red|cream|none|-|-|wide 1 white|stone|stone|home|balcony with pale railing, high pale garden wall before it|-|-
+-962.8,-1169|2020-10|0.040|p|2+a1|5|gable|boards grey|white|none|-|full|pair 2 white|wood|eave|home|porch with low gabled roof on a stone base, side wall white|-|-
 -938.2,-1039.9|2022-10|0.010|y|1|0|flat|brick tan|=|none|R|-|-|-|plain|blank|bare brick wall, wooden gate at the right|-|-
 -897.6,-1161.7|2022-10|0.043|p|3|-|flat|brick darkred|cream|slant R 1-3|C|porch|tall 7 black|stone|stone|home|left half only two floors, pale stone bands, white columns at door|white|-
-314.4,-1255.3|2024-03|0.012|y|1+a2+b|8|gable|boards lightgrey|white|none|L|full|pair 1 white|wood|eave|home|white wooden porch with railing, ivy tree before it|white|-
-398.1,-982.1|2023-08|0.027|p|2|-|flat|stucco beige|=|none|-|-|wide 1 grey|none|plain|blank|modern plain wall, upper floor set back, iron fence|-|-
+10.4,-1186.6|2020-10|0.040|y|2+a3|6|mansard|brick red|cream|-|R|porch|tall 3 black|arch|stone|home|pale arched window surrounds, dormers behind the parapet|black|-
+13.5,-1193.9|2020-10|0.040|y|2+a3|6|mansard|stone limestone|=|none|R|recess|tall 3 black|stone|cornice cream|home|three dormers in the roof, iron fence|-|-
 505.3,-1240.9|2024-05|0.034|y|3|0|flat|brick brown|tan|none|-|-|tall 7 black|stone|piers|shop -|long corner block, stone band over the shops|-|black/-
+510.6,-639.3|2016-03|0.040|p|2+a2+b|8|mansard|stone greystone|=|none|R|flat|pair 2 black|stone|eave|home|steep pointed tower roof at the corner|red|-
 807.4,-886.3|2023-08|0.015|p|2+b|6|-|stone brown|=|slant C 2|R|porch|tall 4 white|stone|-|home|rough red-brown sandstone, wide window under the bay|-|-
 822.7,-847.1|2023-08|0.015|p|2+a1|6|mansard|brick darkred|=|none|L|recess|tall 1 white|stone|-|home|arched doorway, slate roof with dormer|-|-
 851.9,-855.3|2023-08|0.020|y|3+b|6|flat|stone greystone|=|none|L|recess|triple 1 brown|stone|-|home|flower box under second floor window, rough stone blocks|-|-

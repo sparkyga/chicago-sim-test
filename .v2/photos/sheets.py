@@ -41,13 +41,15 @@ def moved(C):
         if p[2] in M: Q[p[10]].append((p, M[p[2]]))
     for L in Q.values(): out.update(settle(L))
     return out
+REST_LEAST = 0.028  # of 98 second pictures with less walls than that seven could be read, of 146 others 60
 def leafy(a):
     """The score of a picture with what leaves hide of the front in it."""
     i, high, h, l, sh = a; p = list(l[1]); p[0] += sh[0]; p[1] += sh[1]
-    try: o, s, wide, tall, foot = straight(raw(l[1]), p, h, 0, max(high, 5), (124, 118))
+    try: o, s, wide, tall, foot = straight(raw(l[1]), p, h, 0, max(high, 5), (250, 236) if REST else (124, 118))
     except Exception: return i, 999, l
     w = h['u1'] - h['u0']; x0, x1 = int((wide - w) / 2 * s), int((wide + w) / 2 * s); y0, y1 = int((tall - foot - high) * s), int((tall - foot - 2) * s); c = o[max(0, y0):y1, x0:x1].astype(int); r, g, b = c[..., 0], c[..., 1], c[..., 2]
     if not c.size: return i, 999, l
+    if REST: return i, l[0] + 60 * float((((g > r + 4) & (g > b + 8)) | (c.max(2) < 26)).mean()) - 260 * min(0.1, float(walls(o, 0.8))), l
     if not l[1][4]: return i, l[0] + 60 * float((((g > r + 4) & (g > b + 8)) | (c.max(2) < 26)).mean()) + 80 * float((c == 40).all(2).mean()), l
     return i, l[0] + 60 * float((((g > r + 4) & (g > b + 8)) | (c.max(2) < 26)).mean()), l
 def lean(p, h): dx, dy = p[0] - h['m'][0], p[1] - h['m'][1]; return math.degrees(math.atan2(abs(dx * h['r'][0] + dy * h['r'][1] - (h['u0'] + h['u1']) / 2), dx * h['n'][0] + dy * h['n'][1]))
@@ -55,7 +57,8 @@ def cell(a):
     k, b, h, p, sh, cap = a
     try: im = raw(p)
     except Exception: return k, None
-    q = list(p); q[0] += sh[0]; q[1] += sh[1]; o, s, wide, tall, foot = straight(im, q, h, 0, max(b['h'], 5), (CW - 4, CH)); im = Image.fromarray(o)
+    q = list(p); q[0] += sh[0]; q[1] += sh[1]; o, s, wide, tall, foot = straight(im, q, h, 0, max(b['h'], 5), (CW - 4, CH)); wl = walls(o[:, 90:-90]) if REST else 1; im = Image.fromarray(o)
+    if wl < REST_LEAST: return k, None
     c = np.sort(o.reshape(-1, 3).mean(1)); lo, hi = c[len(c) // 50], c[-len(c) // 50]
     if hi - lo < 190 or lo > 60: im = Image.fromarray(np.clip((o.astype(np.float32) - lo * 0.7) * (235 / max(60, hi - lo * 0.7)), 0, 255).astype(np.uint8))
     d = ImageDraw.Draw(im); w = h['u1'] - h['u0']
@@ -112,6 +115,7 @@ def main():
         info[k] = dict(id=b['id'], at=[round(q.x, 1), round(-q.y, 1)], ad=ad, pic=p[2], date=p[3], pano=p[4], cam=[p[0], p[1]], shift=sh, w=round(w, 1), h=round(b['h'], 1), roof=roof, part=part, score=round(s), **r); J.append((k, b, h, p, sh, cap))
     per = COLS * ROWS
     with mp.Pool(4) as X: C = dict(X.imap_unordered(cell, J, 6))
+    if REST: J = [j for j in J if C.get(j[0])]; info = {k: v for k, v in info.items() if C.get(k)}
     N = 0
     for j in range(0, len(J), per):
         Sh = Image.new('RGB', (CW * COLS, (CH + CAP) * ROWS), (30, 30, 30)); N += 1

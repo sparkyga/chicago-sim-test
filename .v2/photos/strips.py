@@ -24,10 +24,10 @@ def mend(a):
 def rate(a):
     """The score of a picture with what is missing of the front and what leaves hide."""
     i, high, h, s, p = a
-    try: o, k, wide, tall, foot = straight(raw(p), p, h, 0, max(high, 5), (220, 100), side=max(0.4, 11 / max(3, h['u1'] - h['u0'])), eye=EYE)
+    try: o, k, wide, tall, foot = straight(raw(p), p, h, 0, max(high, 5), (440, 200), side=max(0.4, 11 / max(3, h['u1'] - h['u0'])), eye=EYE)
     except Exception: return i, 999, p
-    c = o[20:].astype(int); r, g, b = c[..., 0], c[..., 1], c[..., 2]; gone = (c == 40).all(2).mean(); blur = np.abs(np.diff(c.sum(2), axis=1)).mean()
-    return i, s + 70 * float(((g > r + 6) & (g > b + 10)).mean()) + 110 * float(gone) + (15 if blur < 12 else 0), p
+    c = o[40:].astype(int); r, g, b = c[..., 0], c[..., 1], c[..., 2]; gone = (c == 40).all(2).mean(); blur = np.abs(np.diff(c.sum(2), axis=1)).mean()
+    return i, s + 70 * float(((g > r + 6) & (g > b + 10)).mean()) + 110 * float(gone) + (15 if blur < 6 else 0) - 260 * min(0.1, float(walls(o, 1.0))), p
 def drawing(p, h, ground, u0, s, foot, label):
     """The survey's houses round there, drawn on the same wall from the same spot."""
     osm, H, T = city(); S = 2; im = Image.new('RGB', (W * S, HD * S), (214, 226, 236)); d = ImageDraw.Draw(im); m, n, r = h['m'], h['n'], h['r']; C = np.array(p[:2], float); out = (C[0] - m[0]) * n[0] + (C[1] - m[1]) * n[1]; al = (C[0] - m[0]) * r[0] + (C[1] - m[1]) * r[1]; k = HD / HP
@@ -74,6 +74,7 @@ def strip(a):
     o = straight(im, p, hh, 0, HP / s - foot - 2.2, (W, HP), side=(wide / 2 - 1) / 2, eye=EYE)[0]; c = o[(o != 40).any(2)].mean(1)
     if len(c) > 100:
         lo, hi = np.percentile(c, [2, 95]); v = np.clip((o.astype(np.float32) - lo * 0.6) * (225 / max(70, hi - lo * 0.6)), 0, 255); g = v.mean(); v = 255 * (v / 255) ** (0.8 if g < 95 else 1); v[(o == 40).all(2)] = 40; o = v.astype(np.uint8)
+    if walls(o) < float(O.get('LEAST', 0.09)): return k, None
     S = Image.new('RGB', (W, CAP + HP + HD), (0, 0, 0)); S.paste(Image.fromarray(o), (0, CAP)); S.paste(drawing(p, h, ground, mid - wide / 2, s, foot, label), (0, CAP + HP)); ImageDraw.Draw(S).text((4, 3), cap, fill=(255, 255, 255), font=F1); return k, S
 def colours():
     """What pages after photos say about walls, for the neighbors."""
@@ -105,7 +106,7 @@ def main():
     with mp.Pool(4) as X:
         for i, v, p in X.imap_unordered(rate, [(i, b['h'], h, s, p) for i, (b, h, L) in enumerate(A) for s, p in L if ok[p[2]] and p[2] in Z], 8): G[i].append((v, p))
     print('turned and rated', round(time.time() - t0), 's', flush=True); R = {}  # the pictures that show most houses first
-    for i in G: b = min(G[i])[0]; R[i] = {p[2]: v for v, p in G[i] if v < b + 14 and v < float(O.get('WORST', 145))}  # beyond that hardly one in ten could be read
+    for i in G: b = min(G[i])[0]; R[i] = {p[2]: v for v, p in G[i] if v < b + 14 and v < float(O.get('WORST', 125))}  # beyond that hardly one in ten could be read
     groups = []; free = {i for i in R if R[i]}
     while free:
         by = collections.defaultdict(list)
@@ -129,6 +130,7 @@ def main():
             lab[b['id']] = (num, (228, 222, 160), ''); ads.append(f"{num}: {ad}, {r['year'] or '?'}, {r['walls'] or '?'}, {roof}"); info[num] = dict(id=b['id'], at=list(q_), ad=ad, pic=q, date=p[3], pano=0, cam=[p[0], p[1]], shift=[0, 0, 0], w=round(hj['u1'] - hj['u0'], 1), h=round(b['h'], 1), roof=roof, part=part, score=round(min(G[j])[0]), sheet=f's{g // 4 + 1:03d}', strip=g % 4, base=b0['id'], high=round(max(max(A[j][0]['h'] for j in M), 6), 1), **r)
         J.append((g, p, h, b0['gmed'], max(max(A[j][0]['h'] for j in M), 6), lab, f"{p[3][:7]}   " + '   |   '.join(ads)))
     with mp.Pool(4) as X: I = dict(X.imap_unordered(strip, J, 3))
+    J = [j for j in J if I.get(j[0])]; at_ = {j[0]: n for n, j in enumerate(J)}; I = {n: I[g] for g, n in at_.items()}; at_ = {f's{g // 4 + 1:03d}{g % 4}': n for g, n in at_.items()}; info = {k: {**v, 'sheet': f"s{at_[v['sheet'] + str(v['strip'])] // 4 + 1:03d}", 'strip': at_[v['sheet'] + str(v['strip'])] % 4} for k, v in info.items() if v['sheet'] + str(v['strip']) in at_}; num = len(info)
     for g in range(0, len(J), 4):
         Sh = Image.new('RGB', (W * 2 + 8, (CAP + HP + HD + 6) * 2), (60, 60, 60))
         for i in range(4):
