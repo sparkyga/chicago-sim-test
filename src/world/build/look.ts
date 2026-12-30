@@ -167,10 +167,10 @@ SHARES[STYLE.COURTYARD] = [
  *  the pages as 20 houses. Houses of brick and of stone until 1945, of boards, and of brick and stone since 1980. */
 interface Seen { win: number[]; head: number[]; bay: number[]; porch: number[]; frame: number[]; edge: number[]; marks: number[] }
 const STREET: Record<'brick' | 'stone' | 'boards' | 'late', Seen> = {
-  brick: { win: [1.22, 0.87, 1.13, 1.22, 1.22, 0.21, 0.21, 1], head: [0.82, 0.61, 0.49, 2.27, 0.45, 2.27, 1, 0.79], bay: [0.86, 0.71, 0.09, 1.38], porch: [2.51, 0.05, 0.31, 1.35, 9, 1, 2.48, 2.48, 0.05], frame: [1.12, 0.87, 1.45, 1.45, 0.87, 1.45, 1.45, 1.12], edge: [1.52, 1.26, 0.58, 0.54, 0.49], marks: [0.84, 2.68] },
-  stone: { win: [1.33, 0.64, 0.9, 1.33, 1.33, 0.65, 0.65, 1], head: [0.87, 0.43, 0.85, 2.13, 1, 2.13, 1, 1], bay: [0.58, 0.84, 0.57, 1.3], porch: [1.29, 0.6, 0.99, 0.65, 1.36, 0.19, 0.58, 0.58, 0.6], frame: [0.91, 1.21, 0.88, 0.88, 1.21, 0.88, 0.88, 0.91], edge: [0.74, 1.03, 0.89, 2.39, 0.64], marks: [1.45, 1.48] },
-  boards: { win: [1.52, 0.68, 1.07, 1.52, 1.52, 0.31, 0.31, 1], head: [1, 1, 1, 1, 1, 1, 1, 1], bay: [0.7, 2.13, 0.37, 1], porch: [0.17, 1.51, 0.37, 1, 9, 9, 0.22, 0.22, 1.51], frame: [0.93, 1.01, 0.72, 0.72, 1.01, 0.72, 0.72, 0.93], edge: [0.99, 0.31, 1, 1, 0.54], marks: [0.24, 3] },
-  late: { win: [1.17, 0.57, 0.88, 1.17, 1.17, 0.85, 0.85, 1.84], head: [0.74, 1.67, 0.46, 1.56, 0.41, 1.56, 1, 1.08], bay: [0.61, 0.47, 1.75, 1], porch: [0.17, 0.15, 1.05, 0.76, 1, 9, 0.11, 0.11, 0.15], frame: [0.82, 1.17, 1.79, 1.79, 1.17, 1.79, 1.79, 0.82], edge: [1.39, 0.67, 0.9, 0.93, 0.24], marks: [0.83, 1.22] },
+  brick: { win: [1.22, 0.88, 1.13, 1.22, 1.22, 0.21, 0.21, 1], head: [0.74, 0.56, 0.44, 2.06, 0.41, 2.06, 1, 0.72], bay: [0.52, 0.43, 0.05, 0.84], porch: [1.57, 0.49, 1.35, 1.51, 9, 1, 1.71, 1.71, 0.49], frame: [1.12, 0.87, 1.45, 1.45, 0.87, 1.45, 1.45, 1.12], edge: [1.53, 1.26, 0.58, 0.53, 0.49], marks: [0.84, 3] },
+  stone: { win: [1.33, 0.63, 0.88, 1.33, 1.33, 0.65, 0.65, 1], head: [0.87, 0.43, 0.91, 2.12, 1, 2.12, 1, 1], bay: [0.51, 0.76, 0.53, 1.13], porch: [1.14, 0.86, 1.04, 0.69, 0.68, 0.19, 0.64, 0.64, 0.86], frame: [0.91, 1.21, 0.88, 0.88, 1.21, 0.88, 0.88, 0.91], edge: [0.75, 1.05, 0.89, 2.4, 0.56], marks: [1.45, 1.42] },
+  boards: { win: [1.52, 0.67, 1.07, 1.52, 1.52, 0.31, 0.31, 1], head: [1, 1, 1, 1, 1, 1, 1, 1], bay: [0.63, 1.97, 0.35, 1], porch: [0.05, 1.25, 0.25, 1, 9, 9, 0.08, 0.08, 1.25], frame: [0.93, 1.01, 0.72, 0.72, 1.01, 0.72, 0.72, 0.93], edge: [0.75, 0.23, 1, 1, 0.46], marks: [0.24, 2.45] },
+  late: { win: [1.17, 0.57, 0.88, 1.17, 1.17, 0.85, 0.85, 1.84], head: [0.67, 1.51, 0.42, 1.41, 0.19, 1.41, 1, 0.98], bay: [0.53, 0.41, 1.52, 1], porch: [0.17, 0.15, 1.05, 0.76, 1, 9, 0.11, 0.11, 0.15], frame: [0.82, 1.17, 1.78, 1.78, 1.17, 1.78, 1.78, 0.82], edge: [1.39, 0.67, 0.9, 0.93, 0.24], marks: [0.83, 1.15] },
 };
 /** What the edge of a roof looks like from the street: four times TOP and the lower bits of MARK make one of the five of `edge`. */
 const edgeOf = (c: number) => (c >> 2 === TOP.METAL || (c & 3) === 2 ? 1 : c >> 2 === TOP.MANSARD ? 4 : c >> 2 === TOP.STONE || c >> 2 === TOP.COPING && (c & 3) === 1 ? 2 : c >> 2 === TOP.COPING ? 0 : 3);
@@ -210,7 +210,7 @@ function decade(L: Look, r: (k: number) => number, pitched: boolean, shop: boole
     if (L.bay === 1 && era > 1882 && era < 1916 && r(48) < 0.16) L.oriel = true;
     if (pitched && st <= STYLE.BRICK && era > 1885 && era < 1908 && !L.oriel && r(50) < (L.bay === 1 ? 0.3 : 0.05) && L.porch !== W.WIDE && L.porch !== W.STACK) { L.tower = L.seen = true; L.bay = 1; }
     if (row !== seed && row !== (mix(seed) & 0xffff)) { // one of a row: its own window frames, and now and then another edge of the roof or porch
-      const S = SHARES[st].find(([y]) => era < y)![1], u = (k: number) => dice(L.seed, k); if (u(112) < 0.6) L.frame = draw(by(S.frame, 'frame'), u(113)); if (u(114) < 0.35) L.orn = 0; if (u(115) < 0.4 && L.porch !== W.WIDE && L.porch !== W.STACK && L.porch !== W.PIERS) L.porch = u(116) < 0.5 ? W.HOOD : W.POSTS; if (brick && u(117) < 0.3) L.mark ^= MARK.BELT;
+      const S = SHARES[st].find(([y]) => era < y)![1], u = (k: number) => dice(L.seed, k); if (u(112) < 0.6) L.frame = draw(by(S.frame, 'frame'), u(113)); if (u(114) < 0.35) L.orn = 0; if (u(115) < 0.4 && L.porch !== W.WIDE && L.porch !== W.STACK && L.porch !== W.PIERS) { const q = draw(by(S.porch, 'porch').map((v, i) => (i === W.WIDE || i === W.STACK || i === W.PIERS || i === W.CANOPY ? 0 : v)), u(116)); if (q !== W.POSTS || L.yard > 2.4) L.porch = q; } if (brick && u(117) < 0.3) L.mark ^= MARK.BELT;
       if (u(118) < 0.45 && !pitched && brick && L.top !== TOP.METAL && L.top !== TOP.MANSARD) L.top = [TOP.COPING, TOP.STONE, TOP.STEP, TOP.PIERS, TOP.GABLE][Math.floor(u(119) * 5)];
     }
     L.back = pitched && r(51) < (st === STYLE.FRAME ? 0.4 : 0.2);
@@ -632,7 +632,7 @@ export function lookOf(a: Pack['a'], b: number): Look {
     }
   }
   const rises = !made && !shop && !!risesOf(st, era) && !(page && st === STYLE.FRAME && era >= 1980); // pages of new wooden houses were written before those had a share
-  if (rises) { const n = a.bfl?.[b] ?? 0, H = heightOf(a, b) - 0.8; while (n > 0 && L.b0 > 0.6 && (H - L.b0) / n < 2.75) L.b0 -= 0.15; } // every storey keeps its height
+  if (rises) { const n = a.bfl?.[b] ?? 0, H = heightOf(a, b) - (page || st !== STYLE.FRAME ? 0.8 : 0.4), least = page ? 2.75 : 2.55; while (n > 0 && L.b0 > 0.6 && (H - L.b0) / n < least) L.b0 -= 0.15; } // every storey keeps its height
   if (!page && !made && !pitched && !L.court && !stands(a, b) && era > 1945 && (tower || st === STYLE.MODERN || st === STYLE.COURTYARD || (st === STYLE.BRICK || st === STYLE.STORE) && era < 1985)) {
     let front = 0; for (let s = a.rv0[a.pr0[a.bp0[b]]], e = a.rv0[a.pr0[a.bp0[b]] + 1], i = s; i < e; i++) if ((a.vf[i] & 3) === 2 && !(a.vf[i] & 8)) { const j = i + 1 < e ? i + 1 : s; front = Math.max(front, Math.hypot(a.vxy[j * 2] - a.vxy[i * 2], a.vxy[j * 2 + 1] - a.vxy[i * 2 + 1]) * 0.01); }
     L.type = typeOf({ modern: st === STYLE.MODERN, tower, flats: st === STYLE.COURTYARD || st === STYLE.BRICK, era, front, floors: floors(L, L.open, a.bfl?.[b] ?? 0, heightOf(a, b)).n, shop }, r(50));
