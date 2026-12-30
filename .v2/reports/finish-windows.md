@@ -37,8 +37,9 @@ Measured, in metres: single sash 0.90 to 0.95 wide, pair 1.6 old and 1.4 new, gr
 |---|---|---|---|---|
 | hand-in 2 | 10 | 12 | 92 | 6 |
 | hand-in 3, repaired after the 12 | 13 | 7 | 95 | 5 |
+| the same on 72 houses not used before, fronts without a bay, by lot from Lakeview East, Lake View West and Southport | 11 | 7 | 48 | 6 |
 
-No proof of a gain: 13 against 7 can be chance (p = 0.26), and I had repaired after these same houses. Two of the 120 are pages I took out. On four houses in five nobody sees a difference, because the chain had already chosen the kind of window that gave the right number.
+No proof of a gain: 13 against 7 can be chance (p = 0.26), and I had repaired after these same houses; 11 against 7 on the fresh ones can be chance as well (p = 0.48). Two of the 120 are pages I took out. After the seven losses of the fresh houses I changed two rules once more: on a front that steps the widest wall has the group, whether the door is in it or not, and a number too small for a wide front gives way earlier, because trees hide half of many. On 24 stepping fronts looked at after that five came closer to the photo and none got worse; that was my own eye, not a blind one. On four houses in five nobody sees a difference, because the chain had already chosen the kind of window that gave the right number.
 
 **Grades of `judge.md`** (same, small, clearly different, another house), before and after hand-in 1 alone: North Center 2, 17, 17, 4 and 3, 17, 17, 3; Old Town 4, 17, 14, 5 and 3, 17, 16, 4; DePaul 1, 14, 20, 5 and 1, 15, 20, 4. No gain.
 Of the whole common branch at 05:40, with the porches of "fronts" and new lines: North Center 4, 21, 12, 3; Old Town 6, 15, 15, 4; DePaul 1, 17, 19, 3. That is everybody's work, not mine alone. Windows are still named as wrong on 9, 8 and 16 of the 40; in North Center it was 9 before, in Old Town 11. In DePaul the lines of the first table that mention a window were 13, now 18; about six of the 18 are the row on Fullerton that is drawn by hand.
