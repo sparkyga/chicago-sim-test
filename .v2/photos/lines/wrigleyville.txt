@@ -138,7 +138,6 @@
 -708.6,-3095.6|2024-04|0.004|y|3|8|flat|panels blue|black|none|R|hood|small 9 white|none|plain|home|blue tower with grids of small square windows, dark curved roof beside|white
 -704.6,-3336.3|2022-10|0.044|y|1|0|flat|boards red|yellow|none|C|full|-|none|plain|shop food|hot dog stand, huge red sign with bulbs, parasols on terrace|-|red/red
 -703.8,-3253|2022-10|0.030|y|3|0|flat|brick red|cream|none|C|flat|triple 4 white|stone|curve|shop bar|round gable in the middle, raised ends, stone door arch|-|brown/black
--702.5,-3244|2022-10|0.038|y|1|0|gable|-|-|none|C|awning|-|-|eave|shop bar|low pavilion under a black tent roof between taller houses|-|-/black
 -695.5,-3318|2022-10|0.030|y|3|0|flat|brick rose|cream|none|C|flat|triple 3 black|stone|step|shop food|ornate brick piers, stone door frame|black|black/black
 -693.3,-3099.2|2024-04|0.009|y|2+a1|5|gable|boards white|=|slant L 1-2|RR|porch|tall 4 white|none|eave|home|shingles in the gable, wooden balcony over doors|white
 -685.9,-3099.8|2024-04|0.010|y|2+a1|8|gable|boards yellow|white|none|RR|full|triple 2 white|none|eave|home|unpainted wooden porch, white balcony over the doors|darkred

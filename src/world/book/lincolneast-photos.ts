@@ -6,7 +6,6 @@ export const seen = photos([
   [632.5, -31, '30g--1-3000-0--0-2-3e0--00--2'], // -: low rough stone block with two narrow windows beside a larger mansion
   [829.7, -476.6, '60p3-1-5500-05-0-2-3e0--00--1'], // -: modern concrete frame, full glass, recessed balconies on the left
   [855.8, -441.1, '5004-7-001221--002-3e4--00--e', { sashes: 'B 1 1 1 B 1 B 1' }], // 2300-2310 N Clark: round-arched top windows, arched doorways, ornate bays, deep corbelled cornice
-  [831.1, -578.4, '508--0-5500-0--002g3e0--00-0-'], // 2349-2369 N Clark: long low row of shops with red awnings before tall towers
   [693.3, 34.3, '404-20--540-0--804-2y0--00---', { kind: 'courtyard' }], // 2048 N Cleveland: wide apartment block, stone arches on the ground floor, curved gable
   [699.3, 17.3, '200320-04---125104-2y0--00--3', { sashes: 'B' }], // 2052 N Cleveland: black iron balconies beside the bay, cream bands across the bay
   [700.2, 5.7, '5014-0100--212-10223e4--00--8', { round: true }], // 2056-2058 N Cleveland: cream metal bays with dark bands, arched ornament in the middle
@@ -22,12 +21,10 @@ export const seen = photos([
   [848.9, -44, '2043251101200--004-3e0--00--2'], // 2105 N Hudson: black cornice below a plain brick parapet
   [533.3, -39.8, '200287---00-021004-3e0--00---', { roof: 0x77726a, round: true }], // 2105 N Larrabee: nearly blank brick wall, sloping side edge, outside stair to upper door
   [548.6, -107.7, '200-23--500-0-5004-3e0--00---', { roof: 0x77726a, round: true }], // 2127-2135 N Larrabee: wooden balconies set between plain brick blocks
-  [772.9, 65.9, '40132418030-0--004-2y0--00--2', { round: true }], // 2056-2068 N Lincoln: stepped row houses above a high brick garden wall, arched windows, small balconies
   [622.9, -77, '200-2703500-051004-2y0--00--1', { roof: 0x77726a, round: true }], // 2122-2134 N Lincoln: nearly blank brick wall, outside iron stair, green metal roof edge
   [633.4, -129.9, '200-37---00-051004-2y0--00---', { roof: 0x77726a, round: true }], // 2139-2149 N Lincoln: nearly blank brick wall with sloping edge, lower wing on the right
   [586.2, -103.6, '200-27--500-055004-2y0--00---', { roof: 0x77726a, round: true }], // 2140-2148 N Lincoln: two blank brick blocks with balconies set in between, ivy
   [542.8, -163.9, '200297---00-020004-2y0--10---', { roof: 0x77726a, round: true }], // 2170 N Lincoln: nearly blank brick wall, outside iron stair, metal roof edge
-  [373.6, -317, '509--011500-05-002-380--00--8', { high: 13.4, sells: 'realty' }], // 2246-2252 N Lincoln: tan panels between grey brick piers, terrace floor on top
   [351.3, -493.1, '20022700100-0--001-0q2--00--2', { high: 7.4 }], // N Orchard: blank ground floor, roof terrace with iron railing, iron fence, coach house
   [301.5, 234.8, '200330-00---052004-362--00--3'], // 1964 N Orchard: pale columns at the door, low brick piers and iron fence
   [298.2, 227.4, '200-10000---080004-36o--00--4'], // 1968 N Orchard: ground floor of pale stone, brick fence posts, iron fence
@@ -77,7 +74,6 @@ export const seen = photos([
   [380.9, -639.5, '200224125502180004-1u4--10--2', { hip: [7, 10.1, 95] }], // 636 W Fullerton Parkway: slate roof, white round bay, two arched windows, stone arch over door
   [361.8, -643.5, '20022412150-021004-1u10-00--2', { gable: [7, 10.4, 90] }], // 642 W Fullerton Parkway: bright red paint, white wood in the gable
   [348.5, -638.7, '20632002321318-005-1u4--00--3', { high: 12.6 }], // 646 W Fullerton Parkway: small metal bay window on the left, shallow brick arches
-  [533.5, -274.2, '4066-1-5500-0--102-2y0--00--3', { roof: 0xa9a294, round: true }], // 550 W Webster: office block with window bands, small set-back top, low wing on the right
   [164.1, 666.4, '20321010200-020005-360--10--4', { high: 7.9 }], // 752 W Willow: tall windows in arched brick fields, ornate metal gate, wide old utility building
   [70.2, 662.8, '200-1713500-0--004-370--00--2'], // 818 W Willow: plain brick wall with chimney block and round vents, balconies at the side
   [57.5, 664.9, '201383100122122404-370--00--4'], // 820 W Willow: broad pale stairs between brick piers, dark flat porch roof

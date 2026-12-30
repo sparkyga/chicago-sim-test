@@ -2,10 +2,10 @@ import { photos } from './photo';
 
 /** Fronts read off street photos, one line a house (see photo.ts). Written by .v2/photos/book.py: a house that needs more gets a page of its own in another file and leaves this one. */
 export const seen = photos([
-  [-313.7, -2839.2, '201-1003521-0--004-3d0--80--1'], // -: one glass block window, pale stone corners
+  [-313.7, -2839.2, '201-1003521-0--004-3d0--o0--1'], // -: one glass block window, pale stone corners
   [-332.4, -2957.2, '20046105500-020404-3e1--10--2'], // -: deep balconies between two tall brick piers, roof terrace
   [-586.9, -3389.2, '10q22410650-0--0-0-3f21-00--3', { gable: [7, 9.2, 1] }], // -: white gable rises behind a flat grey front, finial on top
-  [-656.7, -3412.3, '10y-13--550-0--0-4-3f0--00---'], // -: low garage on an alley, shallow shingled roof
+  [-656.7, -3412.3, '10y-13--550-0--0-4-3f0--g0---'], // -: low garage on an alley, shallow shingled roof
   [-656.9, -3163.5, '60u--4--500-05-0-2-3f0--007--'], // -: small blue pavilion with raised sign box, flags on roof
   [-702.5, -3244, '500--5---50-05-00212x0--00dd-'], // -: low pavilion under a black tent roof between taller houses
   [178.1, -2399.6, '20039000021-080404-3d2-e00--3'], // -: top floor set back behind stone balustrade, garage under the house
@@ -52,15 +52,15 @@ export const seen = photos([
   [-601.1, -3413.2, '20044010050-180c04-3f00g00--4', { gable: [12.3, 13.9, 3] }], // 3759 N Clifton: pair of small windows in gable, stone base
   [-599.4, -3352.8, '10j-97--650-02-4-4-3f0--00---', { gable: [8.9, 12.6, 1] }], // 3739 N Clifton Ave: small old cottage behind a tree with ivy
   [198.5, -2648.4, '20737000021-0--404-3f2--00--3'], // 3400-3404 N Elaine Place: dark painted base, open porches at the right corner
-  [246.8, -2653.4, '40437000500-160404-3f0--10--4'], // 3407-3409 N Elaine Place: courtyard building with rounded corners, arched stone entrance
+  [246.8, -2653.4, '40437000500-050404-3f0--10--4'], // 3407-3409 N Elaine Place: courtyard building with rounded corners, arched stone entrance
   [230.8, -2685.5, '40735010530-120404-3f0-e80--a'], // 3411-3415 N Elaine Place: glass block windows over the doors, three slanted bays
   [147.6, -2693.8, '4043700001201--504-3f0--00--5', { kind: 'courtyard' }], // 3414-3424 N Elaine Place: striped brick ground floor, round bay under black cornice
   [283, -2712.7, '70437002000-28-404-3f0--00--2', { kind: 'courtyard' }], // 3419-3431 N Elaine Place: front part higher than the right part, stony slope
   [162.4, -2752.1, '2064100201230--005-3f0--00--1', { high: 14.4 }], // 3438 N Elaine Place: dark arched garage gate, iron balcony over it
   [215.1, -2781.4, '40741011070-0-0004-3f0-d00--4'], // 3445-3449 N Elaine Place: small round arched windows along the ground floor
-  [144.4, -2809.5, '40535000021-140c04-3f8-e00--8', { round: true }], // 3456 N Elaine Place: stone ground floor under brick, round corner bays, stone door frame
+  [144.4, -2809.5, '40535000021-050c04-3f8-e00--8', { round: true }], // 3456 N Elaine Place: stone ground floor under brick, round corner bays, stone door frame
   [88.5, -2398.6, '50b2-500512008-002-380--00d-5'], // 3255 N Halsted: cornice only at left, low gable at right, french windows below
-  [87.1, -2652.3, '204113--500-0--004-3f0--00---'], // 3407 N Halsted: bare long wall behind an iron fence
+  [87.1, -2652.3, '204113--500-0--004-3f0--g0---'], // 3407 N Halsted: bare long wall behind an iron fence
   [70.4, -2789, '30d38000021-1224-4-3dg-e00--4'], // 3451 N Halsted: stone porch with thick columns and balustrade
   [-440.5, -3241.7, '10k29410650-0224-4-3f21-20--2'], // 3701 N Kenmore: small dark gabled porch, iron fence
   [-439.4, -3250.1, '20235700221-020404-3f2-f10--2'], // 3703 N Kenmore: round brick arches over door and windows
@@ -295,9 +295,9 @@ export const seen = photos([
   [200.2, -2319.7, '20139002000-080404-3dh-e10--2', { high: 13.2 }], // 717 W Melrose: stone framed tall window strip, top floor set back
   [122.4, -2362.7, '2013c001000-020405-3dh-e00--2', { high: 14 }], // 740 W Melrose: high stone stairs, taller part over the door
   [101, -2364.2, '20737012530-0--404-3d0--00--4'], // 742-748 W Melrose: row of six windows on top floor, wooden pergola on roof
-  [89, -2323.1, '20422202500-2--004-3d0--00--1'], // 759 W Melrose: modern row, beige box bays with gridded windows above brick wall
-  [83.5, -2322.9, '20422202500-28-004-3d0--00--1'], // 761 W Melrose: modern row, beige box bays with gridded windows above brick wall
-  [77.9, -2322.6, '20422202500-28-004-3d0--00--1'], // 763 W Melrose: modern row, beige box bays with gridded windows above brick wall
+  [89, -2323.1, '20422202500-2--004-3d0--g0--1'], // 759 W Melrose: modern row, beige box bays with gridded windows above brick wall
+  [83.5, -2322.9, '20422202500-28-004-3d0--g0--1'], // 761 W Melrose: modern row, beige box bays with gridded windows above brick wall
+  [77.9, -2322.6, '20422202500-28-004-3d0--g0--1'], // 763 W Melrose: modern row, beige box bays with gridded windows above brick wall
   [137.4, -2363.3, '20145011000-050404-3d0-g10--4', { high: 13.4 }], // 736 W Melrose St 3W: stone panels between windows, stair windows in the middle
   [147.4, -2314.1, '203460---21-025404-3d0--00---', { high: 13.6 }], // 733 W Melrose St Unit 3: arched brick loggias on two floors, top floor set back
   [-392.1, -2699.6, '204350105122140504-3d0-f90--7'], // 1009-1011 W Newport: pale band under the top, glass blocks in basement
@@ -318,7 +318,6 @@ export const seen = photos([
   [-344.5, -3600.1, '5055-010070-0--002-3e0--00a-7', { high: 21.6, round: true, kind: 'industrial' }], // 957 W Sheridan Road: white ornaments hanging from the parapet, glass ground floor
   [456.8, -2773.8, '208-1015500-056004-3d0--00-d4'], // 603 W Stratford Place: plain low block set back behind a yard, black awning
   [396.5, -2760.3, '200410103120050004-3d0-d00--6', { high: 14.6 }], // 623-625 W Stratford Place: white portico with pediment round the door, garage opening at left
-  [153.2, -3271.7, '20037012050-0--404-3d0--00---'], // 734-736 W Waveland: corner house, pointed parapet, pale stone round front windows
   [-478.7, -3243.4, '20435012521-029404-3e1-d80--2', { high: 11.801 }], // 1032 W Waveland: enclosed porches with red panels at the right end, glass blocks
   [-485.9, -3240.4, '20435012540-059404-3e0-d00--3', { high: 11.801 }], // 1034 W Waveland: curved stone ornament on parapet, enclosed porches with red panels
   [-504.9, -3249.2, '20435012540-089404-3e0-d00--4'], // 1040-1042 W Waveland: enclosed porches at left under green tiles, curved ornament on parapet
