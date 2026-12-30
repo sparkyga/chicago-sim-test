@@ -65,6 +65,8 @@ export interface Page {
   door?: number; porch?: keyof typeof ENTRY;
   /** The front steps back at one side, and the door is in that part of it, on the side that `door` says. */
   wing?: boolean;
+  /** A balcony with a rail on the flat roof of the porch (`posts`, `piers`). */
+  terrace?: true;
   /** Two front doors side by side, one for each flat. */
   doors?: 2;
   /** Shops on the ground floor. */

@@ -58,7 +58,9 @@ def page(l, b, j, old):
         while base > 0.45 and (wall - base - edge) / fl < 2.7: base -= 0.15
         if (wall - base - edge) / fl < 2.6 and l['roof'] in ('gable', 'side', 'hip') and fl > 1: fl -= 1  # the upper row stands in the triangle of the roof
         u_ = (wall - base - edge) / fl
-        if u_ > 4.3 and flat and b['h'] < 17 and j['w'] < 16 and l['see'] == 'y':  # the survey measured a top floor that stands back from the street, and the front ends lower
+        if l['roof'] == 'mansard' and not b['roof'] and l['see'] == 'y' and n < 5 and b['h'] - 1.9 > base + n * 2.75 + edge:  # what the survey measured is the top of the steep roof, and the game puts that on top of the wall
+            p['cut'] = round(min(b['h'] - 1.9, base + n * 3.6 + edge), 1); u_ = (p['cut'] - base - edge) / fl
+        elif u_ > 4.3 and flat and b['h'] < 17 and j['w'] < 16 and l['see'] == 'y':  # the survey measured a top floor that stands back from the street, and the front ends lower
             p['cut'] = round(base + n * 3.35 + edge + (1.6 if l['roof'] == 'mansard' else 0.2), 1); u_ = 3.3
         if u_ > 4.4 and l['roof'] == 'gable' and b['roof'] and fl < 3 and j['w'] < 11 and b['poly'].area < 260:  # a storey and a half: the windows upstairs begin in the wall and end in the triangle, so the edge of the roof hangs lower than the survey guessed
             e_ = max(base + fl * 3.3 + edge, b['h'] - 1.25 * j['w'] / 2); m_ = front(b)['n']; u_ = (e_ - base - edge) / fl
@@ -78,7 +80,8 @@ def page(l, b, j, old):
     if e == 'cornice' and not tin and m in ('brick', 'stone') and (year >= 1915 or m == 'stone'): p['top'], p['edge'] = 'stone', 'band'; e = 'stone'  # by then the edge that stands out is of stone, or of the brick itself
     if tin and e == 'cornice' and not peak: p['metal'] = {'green': 'green', 'darkgreen': 'green', 'turquoise': 'green', 'brown': 'brown', 'red': 'brown', 'darkred': 'brown', 'white': 'cream', 'cream': 'cream', 'tan': 'cream', 'beige': 'cream', 'lightgrey': 'cream', 'yellow': 'cream'}.get(tin, 'black')
     elif e == 'cornice' and not peak: p['metal'] = 'green' if 'green cornice' in note else 'black' if t == 'black' or re.search(r'(dark|black)[a-z ]* cornice', note) else {'green': 'green', 'brown': 'brown', 'red': 'brown'}.get(t, 'cream' if m not in ('brick', 'stone') and t in ('white', 'cream', 'tan') else None)  # else the dice of the house decide, as they do for all
-    bay = l['bay'].split(); p['bay'] = None if l['bay'] == '-' else {'none': 'none', 'slant': 'slant', 'square': 'square', 'round': 'turret' if re.search('turret|cone|tower', note) else 'slant'}[bay[0]]
+    bay = l['bay'].split(); p['bay'] = None if l['bay'] == '-' else {'none': 'none', 'slant': 'slant', 'square': 'square', 'round': 'slant'}[bay[0]]
+    if len(bay) > 2 and re.search(r'turret|cone roof|conical|witch|(pointed|spire)[a-z ]* roof (on|over) (the )?(corner )?bay|corner tower', note): p['bay'] = 'turret'
     if len(bay) > 2 and (bay[2][-1] == '1' and (n > 1 or l['entry'] == 'full')): p['bay'] = 'none'  # a bow window in the garden floor is none that goes up the house
     d = l['door']; p['door'] = {'L': 2, 'C': 5, 'R': 8}.get(d[0]) if d != '-' and '+' not in d else None
     if p['door'] is None and len(bay) > 1 and bay[1] in 'LR' and p['bay'] not in (None, 'none'): p['door'] = 8 if bay[1] == 'L' else 2  # beside the bay
@@ -94,8 +97,19 @@ def page(l, b, j, old):
     if p['more2'] & 16: p['more2'] = p['more2'] & ~3 | (k in ('triple', 'pair', 'wide'))  # one window over the door in the wing, and the others have the main wall for themselves
     p['attic'] = (int(re.search(r'\+a(\d)?', l['floors'])[1] or 1) if '+a' in l['floors'] else 0) if l['roof'] == 'gable' and fl and fl == n else None
     if p['attic'] and p['attic'] > 3: p['attic'] = 3
+    if p['bay'] in (None, 'none') and not p['more2'] & 3 and q and p['win'] and p['kind'] in ('brick', 'frame', 'greystone', 'store', 'modern'):
+        # The game puts as many windows side by side as the kind of window has room for. Where that is another number than in the photo, take the kind that gives the right one: the number is what one sees first.
+        f_ = (b.get('flags') or {}).get((0, 0, 0)); C_ = list(b['parts'][0][0][0].exterior.coords); L_ = max((math.dist(C_[i], C_[i + 1]) for i in range(len(C_) - 1) if f_ is not None and i < len(f_) and int(f_[i]) & 7 == 6), default=0)
+        many = {w: max(1, int((L_ - 0.35) / s)) for w, s in dict(tall=2.45, pair=3.0, triple=3.5, wide=3.3, small=2.3, french=2.9).items()}
+        if 3 < L_ < 13 and p['win'] in many and many[p['win']] != q:
+            for w in (('pair', 'tall', 'small') if q > many[p['win']] else ('pair', 'wide', 'triple')):
+                if many[w] == q: p['win'] = w; break
     p['leaf'] = LEAF.index(l['leaf']) if l['leaf'] in LEAF and not shop else None
-    p['more3'] = (1 if l['entry'] == 'recess' and not shop else 0) | (2 if l['entry'] in ('hood', 'porch', 'piers', 'full') and re.search(r'pediment|(small|little|gabled|pointed)[a-z ]*(gable|roof|hood|porch)[a-z ,]* (over|at|above|on)?[a-z ]*(door|entrance|entry|porch|steps|stairs)|gabled (entry |front )?(porch|hood)|gable (over|on|above|at) (the )?(porch|door|entry|steps|stairs)', note) else 0) | (4 if re.search(r'(iron|juliet|french|small|shallow|narrow)[a-z ]* balcon|balcon[a-z]* (rail|before|at)', note) and 'wood' not in note else 0) | (8 if 'glass block' in note or 'glass-block' in note else 0)
+    p['more3'] = (1 if l['entry'] == 'recess' and not shop else 0) | (2 if l['entry'] in ('hood', 'porch', 'piers', 'full') and re.search(r'pediment|(small|little|gabled|pointed)[a-z ]*(gable|roof|hood|porch)[a-z ,]* (over|at|above|on)?[a-z ]*(door|entrance|entry|porch|steps|stairs)|gabled (entry |front )?(porch|hood)|gable (over|on|above|at) (the )?(porch|door|entry|steps|stairs)', note) else 0) | (4 if l['entry'] in ('porch', 'piers') and re.search(r'(balcony|terrace|balustrade|rail|railing)[a-z ]* (over|on|above|on top of) (the )?(front |entry )?porch|porch[a-z ]* with (a )?(balcony|terrace)', note) else 0) | (8 if 'glass block' in note or 'glass-block' in note else 0)
+    hue = lambda c: LEAF.index(c) if c in LEAF and c not in ('wood', 'glass') else None; paint, _, cloth = l['front'].partition('/')
+    if cloth in ('', '-') and (q := re.search(r'\b(red|green|blue|black|brown|white|yellow|orange|grey|cream|purple)\b(?: (?!and|with|over)\w+){0,2} (awnings?|canopy|cloth)\b', note)): cloth = ('dark' if re.search('dark ' + q[1], note) and q[1] in ('red', 'green', 'blue') else '') + q[1]
+    if paint in ('', '-') and (q := re.search(r'\b(red|green|blue|black|brown|white|yellow|orange|grey|cream|purple)\b(?: (?!and|with|over)\w+){0,2} (shop ?fronts?|store ?fronts?|shop windows?|shop frames?)\b', note)): paint = q[1]
+    p['paint'] = hue(paint) if shop else None; p['cloth'] = hue(cloth) if shop or p['porch'] == 'awning' else None
     p['dormer'] = (2 if re.search(r'hip[a-z]*[a-z ]* dormer', note) else 1) if l['roof'] == 'hip' and ('+a' in l['floors'] or 'dormer' in note) else 0
     return p
 def wing(b, h, right):
@@ -112,7 +126,7 @@ def wing(b, h, right):
     return False
 def letters(p, month):
     i = lambda L, v: '-' if v is None or v not in L else B36[L.index(v)]; num = lambda v: '-' if v is None else B36[v]
-    return ''.join([i(KIND, p['kind']), B36[p['wall'] // 36], B36[p['wall'] % 36], num(p['floors']), num(p['base']), i(TRIM, p['trim']), i(FRAME, p['frame']), i(WIN, p['win']), i(OVER, p['head']), i(CREST, p['top']), i(EDGE, p['edge']), i(METAL, p.get('metal')), i(BAY, p['bay']), num(p['door']), i(ENTRY, p['porch']), num(p['marks']), num(p['set']), num(p['more']), num(p['sells'])]) + (lambda m: B36[m // 36] + B36[m % 36])((int(month[:4]) - 2014) * 12 + int(month[5:7]) - 1) + B36[p['more2']] + num(p['attic']) + num(p['leaf']) + B36[p['more3']] + B36[p['dormer']]
+    return ''.join([i(KIND, p['kind']), B36[p['wall'] // 36], B36[p['wall'] % 36], num(p['floors']), num(p['base']), i(TRIM, p['trim']), i(FRAME, p['frame']), i(WIN, p['win']), i(OVER, p['head']), i(CREST, p['top']), i(EDGE, p['edge']), i(METAL, p.get('metal')), i(BAY, p['bay']), num(p['door']), i(ENTRY, p['porch']), num(p['marks']), num(p['set']), num(p['more']), num(p['sells'])]) + (lambda m: B36[m // 36] + B36[m % 36])((int(month[:4]) - 2014) * 12 + int(month[5:7]) - 1) + B36[p['more2']] + num(p['attic']) + num(p['leaf']) + B36[p['more3']] + B36[p['dormer']] + num(p['paint']) + num(p['cloth'])
 def without(text, at):
     """The text of a file of the book without the entry for this place: a page in braces, or one line of a list."""
     for m in re.finditer(r'\[\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*(?=[\],])', text):
@@ -195,7 +209,7 @@ def main():
         if p.get('cut'): more['high'] = p['cut'] + 0.001  # a millimetre more marks a height that was worked out here: the next run works it out again
         if p['more'] & 1 and 'high' not in more: more['high'] = round(b['h'] - 0.2, 1) + 0.001  # the front goes up as high as the highest that was measured
         if p.get('cut'): stat['ends lower'] += 1
-        rows.append((streets(b)[0], int((re.match(r'\d+', streets(b)[1]) or [0])[0]), j['at'], letters(p, j['date']), more, j['ad'], l['note'], old if old and 'at' in old else None)); stat['pages'] += 1; stat[p['kind']] += 1; stat['wings'] += p['more2'] // 16; stat['hips'] += bool(p['hip']); stat['gables'] += bool(p['gable']); stat['floors unsure'] += p['floors'] is None and not p['more'] & 2
+        rows.append((streets(b)[0], int((re.match(r'\d+', streets(b)[1]) or [0])[0]), j['at'], letters(p, j['date']), more, j['ad'], l['note'], old if old and 'at' in old else None)); stat['pages'] += 1; stat[p['kind']] += 1; stat['mansards'] += l['roof'] == 'mansard'; stat['wings'] += p['more2'] // 16; stat['hips'] += bool(p['hip']); stat['gables'] += bool(p['gable']); stat['floors unsure'] += p['floors'] is None and not p['more'] & 2
     os.makedirs(f'{D}/{part}', exist_ok=True); rows.sort(key=lambda r: r[:2]); print(dict(stat)); open(f'{D}/{part}/doubt.txt', 'w').write('\n'.join(doubt) + '\n')
     if os.environ.get('DRY'): return
     js = lambda m: ', { ' + ', '.join(f"{k}: " + (f"0x{v:06x}" if k == 'roof' else f"'{v}'" if isinstance(v, str) else str(v).lower() if isinstance(v, bool) else '[' + ', '.join(f'{q:g}' for q in v) + ']' if isinstance(v, list) else f'{v:.7g}') for k, v in m.items()) + ' }' if m else ''
