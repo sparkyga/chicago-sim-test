@@ -11,7 +11,6 @@
 -1604.7,-599.2|2020-10|0.000|y|4|0|flat|brick brown|=|round C 2-4|C|awning|tall 6 white|brick|plain|shop pizza|rounded corner bay on a sharp street corner, red awning
 -1491.1,-1109.7|2019-07|0.000|y|3|3|flat|brick rose|cream|none|C|recess|pair 5 black|stone|stone|home|arched windows on top floor, pale stone bands
 -1429.3,-794|2020-10|0.000|p|2|-|flat|brick grey|cream|none|-|-|-|-|-|home|corner house, pale stone band between floors
--1348.1,-1178.6|2023-07|0.017|y|1+a1+b|8|gable|boards white|white|none|R|flat|wide 1 white|wood|eave|home|brick basement, red stairs with white railing, dormer at side
 -1347.1,-1163.2|2023-07|0.013|y|2|-|flat|brick red|cream|none|-|-|pair 3 black|stone|stone|home|three french doors between pale columns, black railing on roof
 -1347,-1155.5|2023-07|0.002|y|2+b|9|flat|brick rose|cream|none|R|flat|pair 2 black|stone|stone|home|tall framed chimney shaft on left side, wide stone stairs
 -1346.5,-1202.5|2023-07|0.007|y|3|1|flat|brick red|cream|none|R|recess|tall 4 white|stone|piers|home|door in a set back part, brick gate posts, iron fence
@@ -192,12 +191,9 @@
 798.6,-878.3|2023-08|0.009|y|2+a1|6|mansard|stone brown|=|slant L 1-2|R|recess|tall 4 black|stone|cornice|home|rough reddish stone, pointed stone gable over the bay
 803.5,-905.8|2023-08|0.051|y|3+b|5|flat|stone greystone|=|slant L 1-3|R|recess|tall 4 black|stone|-|home|arched wooden door|wood
 805.1,-876.8|2023-08|0.009|y|2|6|mansard|stone brown|=|slant L 2|R|recess|tall 4 black|stone|cornice|home|rough reddish stone, big round arches over door and window
-807.4,-886.3|2023-08|0.011|p|2|7|mansard|stone brown|=|slant L 2|R|recess|tall 4 black|stone|cornice|home|rough reddish stone, bay over a wide window
 812.1,-889.9|2023-08|0.011|y|2+a1+b|5|mansard|stone limestone|cream|round C 2|L|porch|tall 3 black|none|cornice|home|curved oriel with garlands, railing above, dark dormer, pedimented porch
 812.2,-909.1|2023-08|0.053|y|2|6|side|brick darkred|=|none|L|recess|wide 1 black|round|gable|home|one big arched window, tall gabled wall rising before slate roof
 820.4,-840.2|2023-08|0.006|p|2+a1+b|7|mansard|brick darkred|=|none|L|recess|triple 1 black|stone|cornice|home|tall dormer in slate roof, windows with stone crosses
 820.6,-886.1|2023-08|0.008|y|2+a2|5|mansard|brick cream|cream|round R 1-2|L|flat|tall 5 white|stone|cornice|home|round corner tower, green copper dormer with spire
-822.7,-847.1|2023-08|0.009|p|2|-|side|brick darkred|=|none|L|recess|wide 1 black|stone|eave|home|arched entry, slate roof
 828.3,-849.4|2023-08|0.012|p|2|8|side|stone greystone|=|none|L|porch|tall 2 -|stone|-|home|arched stone porch, front covered by ivy
 845.8,-857|2023-08|0.006|y|2+a2+b|7|mansard|stone greystone|green|slant R 1-3|L|flat|tall 4 black|stone|cornice|home|green copper bay and cornice, slate mansard
-851.9,-855.3|2023-08|0.008|p|3|-|flat|stone greystone|=|none|L|flat|triple 1 black|none|plain|home|flower box under second floor window
