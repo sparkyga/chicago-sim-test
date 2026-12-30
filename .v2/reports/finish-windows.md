@@ -50,7 +50,7 @@ Of the whole common branch at 05:40, with the porches of "fronts" and new lines:
 
 After the first hand-in (04f5cf1f) 91 of 27,127 walls of 4 m and more toward a street had lost every window over the ground floor, such as 3933-3943 N Janssen: the number was dealt out over the walls of a front that steps back, and some got none. The lead saw it; neither the pairs nor the judges had shown one. Now 0 of 27,159, as in c04e2c71, and the suite `rows` watches it. It counts homes without shops only.
 
-With the first two hand-ins 167 of 18,236 fronts of 5 to 13 m had no window beside their front door, nearly all under a bay that hangs from the second floor; it was 22 before. The blind comparison led to it. Now 23, watched by the same suite.
+With the first two hand-ins 167 of 18,236 fronts of 5 to 13 m had no window beside their front door, nearly all under a bay that hangs from the second floor; it was 22 before. The blind comparison led to it. Now 24, 23 of them by the older rule. The same suite watches it and turns red at 2 in 1,000.
 
 ## Wrong house or wrong drawing
 

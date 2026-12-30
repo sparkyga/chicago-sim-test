@@ -884,7 +884,7 @@ export function rowOf(k: Look, L: number, u: number, bays: Bay[], lv: number, pa
   }
   if (part < 1) { // one of two walls of a front that steps back
     if (k.bay && u < 0 && L < 2.2) return say(0, 0);
-    if (group && !widest) return u >= 0 ? say(ONE, 0) : say(0, L < 2.2 && (part < 0.2 || k.count! < 2) ? 0 : 1);
+    if (group && !widest) return u >= 0 ? say(ONE, L > 4.6 ? 1 : 0) : say(0, L < 2.2 && (part < 0.2 || k.count! < 2) ? 0 : 1);
     if (group && u >= 0 && L > 3 && L < 5.4) return say(0, 1);
     if (u >= 0 && L < 3) return say(ONE, 0);
     const c = group ? Math.max(1, k.count! - 1) + (u >= 0 && part > 0.7 ? 1 : 0) : Math.round(k.count! * part), m = Math.max(u < 0 && L < 2.2 ? 0 : 1, Math.min(c, Math.floor((L - 0.3) / (three ? 1.7 : group ? 1.55 : 1.2))));
