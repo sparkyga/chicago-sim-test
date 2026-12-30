@@ -31,12 +31,16 @@ const { devices } = require('playwright');
     t.ok(r.tri <= 60000 && r.calls <= 25, `row and room: ${r.tri} triangles in ${r.calls} pieces; with shadows ${r.street} seen from the street, ${r.inside} from inside`);
     r = await run(async () => {
       const R = sim.stage.renderer, out = {}, mem = () => { sim.draw(); return [R.info.memory.geometries, R.info.memory.textures]; };
-      const again = async (id) => { const ms = []; for (let i = 0; i < 7; i++) { const s = G.sites.list.find((q) => q.id === id), build = s.build; s.build = () => { const t0 = performance.now(), n = build.call(s); ms.push(performance.now() - t0); return n; }; G.sites.drop(id); await ready(); s.build = build; await tick(); } return ms.sort((a, c) => a - c); };
+      const again = async (id) => { const ms = []; for (let i = 0; i < 7; i++) { const s = G.sites.list.find((q) => q.id === id), build = s.build; s.build = () => { const t0 = performance.now(), n = build.call(s); ms.push(performance.now() - t0); return n; }; G.sites.drop(id); await ready(); s.build = build; sim.draw(); /* what is never drawn is never counted */ await tick(); } return ms.sort((a, c) => a - c); };
       for (const id of ['dryer-row', 'dryer-room']) { const ms = await again(id); out[id] = [ms[0], ms[3], ms[6]]; }
-      // By now whatever else is near has been drawn once and stays. From here on only a leak would grow, by seven at least.
-      const m0 = mem(); for (const id of ['dryer-row', 'dryer-room']) await again(id); return { ...out, m0, m1: mem() };
+      // The city around the map comes in the background, the lamps and cars of its night last of all (eight geometries). The count begins when nothing is on its way and the number has stood still for half a second.
+      const Y = sim.world.beyond, coming = () => !Y.ready || Y.busy > 0 || Y.lit === 'asked' || Y.wide === 'asked' || sim.world.pending > 0 || Y.patches.some((q) => q.state === 'asked' || q.laid === 'asked');
+      let still = 0, n = mem()[0]; for (let i = 0; i < 1500 && still < 25; i++) { sim.advance(1 / 30, 1 / 30); await new Promise((r) => setTimeout(r, 20)); const k = mem()[0]; still = k === n && !coming() ? still + 1 : 0; n = k; }
+      // Whatever else is near has been drawn once and stays. From here on only a leak would grow, by seven at least, because every round is drawn.
+      const m0 = mem(); for (const id of ['dryer-row', 'dryer-room']) await again(id); return { ...out, still, m0, m1: mem() };
     });
     t.ok(r['dryer-row'][0] < 25 && r['dryer-room'][0] < 25, `built in ${r['dryer-row'].map((v) => v.toFixed(0))} ms (row) and ${r['dryer-room'].map((v) => v.toFixed(0))} ms (room): quickest, median and worst of seven`); // the quickest counts, because another program may be busy meanwhile
+    t.ok(r.still >= 25, 'before that everything around has arrived');
     t.ok(r.m1[0] <= r.m0[0] + 3 && r.m1[1] <= r.m0[1] + 1, `another seven times built and dropped, nothing is left: ${r.m0} geometries and textures before, ${r.m1} after`);
 
     // A picture of the film: what the game waits for, and what the canvas still owes when it returns.
