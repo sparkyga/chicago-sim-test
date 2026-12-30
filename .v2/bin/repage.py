@@ -55,12 +55,12 @@ for raw in open(sys.argv[2]):
             if key not in KEYS: raise ValueError(a)
             kv.append((key, ts(key, v) if v else None))
         q = [IDX[i] for i in PT.query(b['poly'].buffer(0.05), predicate='intersects')]; q.sort(key=lambda a: list(F).index(a[2]))
-        note = f'street photo of {photo}' if photo else None
+        note = f'after a street picture of {photo}' if photo else None
         if q:
             f, i = q[0][2:]; l = change(F[f][i], kv); m = re.search(r"what: ('(?:[^'\\]|\\.)*'|\"[^\"]*\")", l)
             if m:
                 w = what or m[1][1:-1]
-                if note: w = re.sub(r'(, |; |\()?(records?, )?no photo( of (a|the) front)?\)?', '', w); w = re.sub(r',? ?(after|by) records?$|[;,] records$', '', w).rstrip(' ,;'); w = re.sub(r'; street photo of \d{4}$', '', w) + '; ' + note
+                if note: w = re.sub(r'(, |; |\()?(records?, )?no photo( of (a|the) front)?\)?', '', w); w = re.sub(r',? ?(after|by) records?$|[;,] records$', '', w).rstrip(' ,;'); w = re.sub(r'; after a street picture of \d{4}$', '', w) + '; ' + note
                 w = w.replace("\\'", "'"); w = ('"' + w + '"') if "'" in w else f"'{w}'"; l = l[:m.start(1)] + w + l[m.end(1):]
             if l != F[f][i]: F[f][i] = l; n[0] += 1
         else:
