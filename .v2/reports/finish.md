@@ -27,6 +27,8 @@ Began on ef04fc82, December 30, 02:12 UTC. Online before the round: 7a18865c.
 | fronts 3 | ce007de2 | pages can say the colour of shop fronts and awnings | porches, hip roofs, bays through the eave, shops along side streets are being mended |
 | bucktown 1 (with gooseisland, lincolnwest) | d977163e | 1,058 houses after a street photo, 846 of them read from car-camera pictures along all main streets, 212 by the chain; 86 fronts by hand, Webster Place and the backs of Clybourn Commons | two thirds of the lines of the side streets are likely, not certain; about 1,900 houses have no picture |
 | northcenter 2, done | a5f02377 | five houses that the chain left in doubt, 3651 N Damen as the new house it is, a walk through the side streets | folded gables on wooden houses with a bay, eleven on 360 views, such as -3095,-3673.9; strips of glass block like a teal plate, seven places; blank upper fronts at three |
+| wickerpark 2, done | 59ded07a | lines of three parts as text; the papered shops on Thomas, Greenview, Bosworth and Noble are homes behind old fronts and stay | in the second round of the chain several lines of Wicker Park and West Town were read off a neighbor, one more was taken out, some more are likely |
+| bucktown 2, done | f44985aa | forty chain houses compared, the clear faults mended; eleven pages are drawn by hand again after a script had lost their mark | 2439 N Greenview has three floors for two high ones |
 
 ### Houses of the chain beside their photos
 
@@ -88,7 +90,7 @@ Waiting: 3651 N Damen (-2347.4,-3153.4), three floors, for `raised.json`; `house
 
 ## The full set
 
-In the middle of the round on 3503dfc9, in parts on three machines, without `houses`: running since 04:26.
+In the middle of the round on 3503dfc9, in parts on three machines, without `houses`: running since 04:26. Browser sets A to D on f44985aa or later, on two machines: since 04:30.
 
 ## Numbers
 
