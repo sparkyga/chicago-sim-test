@@ -15,7 +15,7 @@ Branch `claude/v2-finish-play`. Picture: `finish-play.jpg`. For each fault a sce
 | The road behind a plow | Nothing was drawn | `street/plowed.ts`: a cleared lane that snow closes again in three minutes. One draw call, only while a plow drives | see the picture. Side streets stay unplowed, as in the city, where the main streets come first |
 | Snow banks across crossings | They ended only at painted crosswalks | They end at every corner | |
 | Nobody in the tunnels for walkers | The walking network ends at their mouths | `Net.load` lays the ways through between its corners; the router leaves them out, it has its own links | People and 18 dogs went through ten tunnels, on the floor and out of the walls. Checked in `passages` from now on |
-| Front doors one cannot get out of | Hand-made fences and hedges with the gate beside the front walk, and steps of the rules left standing where a front has its own | Every one of the 17,231 front doors with steps was walked out of, straight to the sidewalk (the sweep is described below). 39 were blocked, 13 of them beyond the edge of the map. Gates moved or added at 16 doors, second stairs taken away at five fronts (the row by Louis Sullivan at 1826 N Lincoln Park West had them under its windows), and the row by Silsbee at 2105 N Clark has doors under its arches now instead of stairs to its bay windows | 9 are left, see below |
+| Front doors one cannot get out of | Hand-made fences and hedges with the gate beside the front walk, and steps of the rules left standing where a front has its own | Every one of the 17,231 front doors with steps was walked out of, straight to the sidewalk (the sweep is described below). 39 were blocked, 10 of them beyond the edge of the map. Gates or gaps at 14 doors, second stairs taken away where a front has its own (the row by Louis Sullivan at 1826 N Lincoln Park West had them under its windows), and the row by Silsbee at 2105 N Clark has doors under its arches now instead of stairs to its bay windows | 12 are left, see below |
 | A foot that slides after a dive (volleyball) | The key poses pulled the left foot half a meter flat over the sand while the body came up | The toes hold, then the foot steps forward (`volley/keys.ts`) | 65 slides over 6 cm in eight minutes of play, now 23. Those left are the body sliding in the sand |
 
 ## Checks that were red by chance
@@ -29,7 +29,7 @@ Branch `claude/v2-finish-play`. Picture: `finish-play.jpg`. For each fault a sce
 | `bystanders` | people who went to a door, a bus or back to the sidewalk lost a frame on the way, companions turned corners sideways, somebody at a light was turned two ways at once. The line about the siren counted six people | they keep walking, and go round before they go on. Dead stops 0.8 a minute before, 0.1 now (limit 1); looking elsewhere up to 3.3 %, now 0.8 to 2.2 % (limit 3). The siren is counted until 16 people were there. 13 seeds green with the last version, limits as they were |
 | `street` | a post can be put up where somebody stands, when a block or a place by hand arrives; only those who walked went round it | whoever stands steps out of it. 12 of 12 stayed in it, now 0 |
 | `green` | not chance: the fences on Lincoln Park West | see above |
-| `traffic` | one touch in 310 minutes of traffic at Belmont and Clark showed it: a car swings out around something in its lane while another comes, and both judge the room where they are at that moment, though the two lanes draw closer together 45 m on | the room at the narrowest place counts (`Traffic.between`). The scene stands in the suite: 6 of 16 touched, now 0, and 12 still swing out |
+| `traffic` | none in 180 minutes at ten corners, then one after 130 minutes at Belmont and Clark alone, and that showed it: a car swings out around something in its lane while another comes, and both judge the room where they are at that moment, though the two lanes draw closer together 45 m on | the room at the narrowest place counts (`Traffic.between`). The scene stands in the suite: 6 of 16 touched, now 0, and 12 still swing out |
 
 ## No fault
 
@@ -40,8 +40,8 @@ Branch `claude/v2-finish-play`. Picture: `finish-play.jpg`. For each fault a sce
 ## Left
 
 - People go through ten of the twelve tunnels. The one at Oak Street has no corner of the walking network near its south mouth, nor have two at Clybourn a second one.
-- Nine front doors still lead against something: five look at another building a step away (-2799,-2287 · -2294,1991 · -1920,-1819 · -982,-3055 · -1397,-1017), 1308 W Wrightwood has a garden wall before it (-1046,-996), 419.8,-1661.8 a fence of the rules, -1340,-3826 the terrace at Irving Park, 710,-1982 and 485,-2684 stand behind the high fences of an estate and a school. Two more have a parked car before them (-2082,-1616 · -2049,-1617).
-- `riding` measures milliseconds; with three suites beside it that line is red. Once in ten runs the hips rose at 8.6 m/s for one frame as one climbs back into the boat; not looked into.
+- Ten front doors still lead against something: five look at another building a step away (-2799,-2287 · -2294,1991 · -1920,-1819 · -982,-3055 · -1397,-1017), 1308 W Wrightwood has a garden wall before it (-1046,-996), 419.8,-1661.8 a fence of the rules, -1340,-3826 the terrace at Irving Park, 710,-1982 and 485,-2684 stand behind the high fences of an estate and a school. Two more have a parked car before them (-2082,-1616 · -2049,-1617).
+- `riding` measures milliseconds; with three suites beside it that line is red. Once in nine runs the hips rose at 8.6 m/s for one frame as one climbs back into the boat; not looked into.
 - A real Safari, Firefox or phone was not at hand here.
 
 ## For whoever goes on
