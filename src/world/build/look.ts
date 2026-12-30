@@ -63,6 +63,8 @@ export interface Look {
   drive?: boolean;
   /** Windows in the gable, if a page has counted them. */
   attic?: number;
+  /** Openings side by side on the second floor, the sides of a bay among them, if a photo shows how many, 0 for a home by rule, where the lot decides: see `rowOf`. */
+  count?: number;
   /** What a page says of the door: its colour, and that it stands back in the wall. One number for the shader, see `doorCode`. */
   entry?: number;
   /** The same for the frames of its shops, and the colour of their awnings. */
@@ -86,8 +88,8 @@ export interface Look {
 }
 /** Bits for the shader. An old front has a window over its door, and the others share what is left beside it: ONE is narrower than those beside it, EVEN is like them. Two and more flats over each other have
  *  their stair behind the door, and its windows lie LOWer than the floors. PANE: a wide window is a big pane under a low one, as in a parlor of 1900. FOOT: wooden houses stand on common brick, rough stone or
- *  red brick (16, 32, 48). On houses since 1980 CAPS is a garage door instead. Of brick houses 16 have a ground floor of stone, 32 one with every sixth row of bricks set back. CAPS: boards that stand out over the windows, with a point in the middle. */
-export const PLAN = { ONE: 1, EVEN: 2, LOW: 4, PANE: 8, FOOT: 16, CAPS: 64 } as const;
+ *  red brick (16, 32, 48). TOLD: the row is as a photo shows it, and says something else with the bits 4, 8 and 64, see `rowOf`. On houses since 1980 CAPS is a garage door instead. Of brick houses 16 have a ground floor of stone, 32 one with every sixth row of bricks set back. CAPS: boards that stand out over the windows, with a point in the middle. */
+export const PLAN = { ONE: 1, EVEN: 2, LOW: 4, PANE: 8, FOOT: 16, CAPS: 64, TOLD: 128 } as const;
 export const WIN = { TALL: 0, PAIR: 1, TRIPLE: 2, SMALL: 3, STEEL: 4, WIDE: 5, SLIDER: 6, FRENCH: 7 } as const;
 export const HEAD = { STONE: 0, ARCH: 1, ROUND: 2, BRICK: 3, HOOD: 4, NONE: 5, WOOD: 6, FULL: 7 } as const;
 export const TOP = { COPING: 0, METAL: 1, STONE: 2, STEP: 3, CURVE: 4, GABLE: 5, MANSARD: 6, PIERS: 7 } as const;
@@ -210,9 +212,10 @@ function decade(L: Look, r: (k: number) => number, pitched: boolean, shop: boole
   if ((p === W.WIDE || p === W.STACK) && L.bay || (p === W.WIDE || p === W.STACK && era < 1992 || p === W.PIERS) && L.yard <= 4.6) p = st === STYLE.FRAME ? (r(43) < 0.6 ? W.POSTS : W.NONE) : r(43) < 0.25 ? W.HOOD : W.NONE;
   L.porch = p;
   // New houses have a window over their door, too, and a wide one beside it. Before that a narrow front had a single hole on every floor. Some of brick stand on a ground floor of stone.
-  if (era >= 1946 && !shop && st >= STYLE.FRAME && st <= STYLE.MODERN && st !== STYLE.COURTYARD && L.win !== WIN.SMALL) L.plan = PLAN.PANE | (L.win === WIN.TALL ? PLAN.EVEN : PLAN.ONE) | (st === STYLE.FRAME ? PLAN.FOOT * (r(46) < 0.6 ? 1 : 2) : st === STYLE.BRICK && era >= 1980 && r(46) < 0.16 ? PLAN.FOOT : 0);
+  if (era >= 1946 && !shop && st >= STYLE.FRAME && st <= STYLE.MODERN && st !== STYLE.COURTYARD && L.win !== WIN.SMALL) L.count = 0, L.plan = PLAN.PANE | (L.win === WIN.TALL ? PLAN.EVEN : PLAN.ONE) | (st === STYLE.FRAME ? PLAN.FOOT * (r(46) < 0.6 ? 1 : 2) : st === STYLE.BRICK && era >= 1980 && r(46) < 0.16 ? PLAN.FOOT : 0);
   if (era < 1946 && !shop && st >= STYLE.FRAME && st <= STYLE.COURTYARD) {
     const q = r(44), tall = L.win === WIN.TALL || L.win === WIN.SMALL, block = st === STYLE.COURTYARD;
+    if (!block) L.count = 0;
     L.plan = (tall ? (q < 0.8 ? PLAN.EVEN : PLAN.ONE) : PLAN.ONE) | (block || flats > 2 && r(45) < 0.5 ? PLAN.LOW : 0) | PLAN.PANE;
     if (st === STYLE.FRAME) L.plan |= PLAN.FOOT * (r(46) < 0.42 ? 1 : r(46) < 0.72 ? 2 : 3) | (era < 1906 && r(47) < 0.45 ? PLAN.CAPS : 0);
     if (st === STYLE.BRICK && era > 1887 && era < 1922) L.plan |= era < 1911 && r(46) < 0.09 ? PLAN.FOOT : era > 1904 && r(46) > 0.86 ? PLAN.FOOT * 2 : 0;
@@ -323,7 +326,7 @@ function bookish(L: Look, p: Page, a: Pack['a'], b: number) {
   if (p.win) L.win = WINDOW[p.win]; if (p.head) L.head = p.head === 'none' && L.style >= STYLE.BRICK && L.style <= STYLE.STORE && !(L.year >= 1946 && L.year < 1980) ? HEAD.BRICK : OVER[p.head]; if (p.trim) L.trim = TRIM[p.trim]; if (p.frame) L.frame = FRAME[p.frame]; if (p.metal) L.metal = METAL[p.metal];
   if (p.top) L.top = CREST[p.top]; if (p.edge) L.mark = (L.mark & ~3) | EDGE[p.edge]; if (p.marks) L.mark = p.marks.reduce((m, k) => m | MARKS[k], L.mark & 131);
   if (p.set !== undefined) L.orn = p.set; if (p.bay) { L.bay = BAY[p.bay]; L.seen = L.bay > 0; } if (p.door !== undefined) L.door = p.door; if (p.porch) L.porch = ENTRY[p.porch]; if (p.doors) L.twin = true;
-  if (p.oriel && L.bay) L.oriel = true; if (p.attic !== undefined) L.attic = p.attic; if (p.leaf !== undefined || p.deep) L.entry = doorCode(p.leaf, !!p.deep); if (p.paint !== undefined) L.paint = doorCode(p.paint, false); if (p.cloth !== undefined) L.cloth = p.cloth; if (p.peak) L.peak = true; if (p.dormer) L.dormer = p.dormer === 'hip' ? 2 : 1;
+  if (p.oriel && L.bay) L.oriel = true; if (p.attic !== undefined) L.attic = p.attic; if (p.row) L.count = p.row; if (p.leaf !== undefined || p.deep) L.entry = doorCode(p.leaf, !!p.deep); if (p.paint !== undefined) L.paint = doorCode(p.paint, false); if (p.cloth !== undefined) L.cloth = p.cloth; if (p.peak) L.peak = true; if (p.dormer) L.dormer = p.dormer === 'hip' ? 2 : 1;
   if (p.over || p.foot) L.plan = (p.over === 'one' ? PLAN.ONE : p.over ? PLAN.EVEN : 0) | (L.year && L.year < 1940 ? PLAN.PANE : 0) | (p.foot ? PLAN.FOOT * (L.style === STYLE.FRAME ? 2 : 1) : 0);
   if (p.round !== undefined) L.round = p.round; if (p.type) L.type = TYPE[p.type]; L.box = p.box;
   if (p.floors) storey(L, p.floors, a, b);
@@ -768,6 +771,27 @@ export const driveOf = (L: number, u: number) => { const room = Math.max(L - u, 
 
 /** Are there two doors side by side at u, one for each flat? Only where the front has room for them. */
 export const twoDoors = (k: Look, L: number, lv: number, u: number) => { if (!k.twin || u <= 1.3 || L - u <= 1.3) return false; const F = frontOf(k, L, lv, false, true); return F.n === 1 && !F.bays.some((q) => Math.abs(q.u - u) < q.w / 2 + 1.25); };
+
+/** Of a hundred fronts without a bay so many have 1, 2, 3 and 4 openings side by side: old and since 1980, single sashes, pairs, wider groups, under 6.5 m, 8 m and 9.5 m wide. Counted on 1,900 photos. */
+const ROWS = [[[[5, 30, 57, 8], [3, 34, 55, 8], [0, 31, 56, 13]], [[10, 75, 12, 3], [14, 73, 8, 5], [11, 44, 30, 15]], [[17, 78, 5], [19, 71, 10], [29, 47, 14, 10]]], [[[4, 8, 72, 16], [1, 10, 66, 23], [3, 0, 39, 58]], [[20, 42, 38], [9, 39, 47, 5], [0, 25, 62, 13]], [[48, 42, 10], [39, 42, 19], [5, 70, 20, 5]]]];
+/** The openings of a front as a photo counts them, in one byte for the shader in place of the plan. Bits 1 and 2 say what is over the door: nothing of its own (0: so many windows in even steps, wherever the door is), ONE narrow window beside
+ *  wider ones, one like the others (EVEN), or two small ones (3). Bits 4, 8 and 64 say how many there are besides, with a door in the middle on each side of it; over the door 0 it is all of them. With a window over the door 64 means one wide
+ *  group on the ground floor in place of single windows. Of two groups beside ONE the outer one is a single window. `L` is as long as the wall at hand, beside a bay what the bay leaves, `u` where its door is, `bays` those of the whole front, `lv` its floors.
+ *  Measured on 123 fronts: a window stands over the door to the centimetre, `triple 2` is a group and a single window in 26 of 33, `pair 3` are three pairs in 6 of 9, `tall 3` three in even steps in 17 of 22; new houses have the same row on the ground floor in 42 of 53, old ones in 26 of 50. */
+export function rowOf(k: Look, L: number, u: number, bays: Bay[], lv: number): number {
+  if (k.count === undefined || L < 1.9 || !k.count && (bays.length || L > 9.5 || lv < 2 || k.plan! & (PLAN.LOW | PLAN.CAPS))) return 0;
+  const group = k.win !== WIN.TALL && k.win !== WIN.SMALL, three = k.win === WIN.TRIPLE || k.win === WIN.WIDE, mid = Math.abs(u - L / 2) < 0.7, v = dice(k.row, 65), { ONE, EVEN } = PLAN;
+  const say = (over: number, n: number) => PLAN.TOLD | over | (n & 3) << 2 | (n & 4) << 4;
+  if (bays.length) { const c = lv < 2 && k.attic ? 0 : group ? k.count - 1 : bays[0].kind === 2 ? (k.count > 4 ? 2 : Math.min(1, k.count - 1)) : k.count - 3; return c > 1 && L > 3 ? say(0, 2) : c > 0 ? say(group ? ONE : EVEN, 0) : say(0, 0); }
+  if (lv < 2 && k.attic) return v < 0.75 ? say(ONE, 5) : say(0, 1); // what was counted are the windows in the gable
+  const n = Math.min(k.count || 1 + draw(ROWS[k.era >= 1980 ? 1 : 0][three || k.win === WIN.FRENCH ? 2 : group ? 1 : 0][L < 6.5 ? 0 : L < 8 ? 1 : 2], dice(k.row, 66)), Math.max(1, Math.floor((L - 0.4) / (three ? 1.7 : group ? 1.55 : 1.25))));
+  if (n === 1) return say(0, 1);
+  if (!group) return mid ? (n & 1 ? say(EVEN, n >> 1) : say(0, n)) : n < 5 ? say(EVEN, n - 1 + (n > 2 && v < 0.2 ? 4 : 0)) : say(0, n);
+  if (n === 2) return mid || v > 0.82 ? say(0, 2) : say(ONE, 1);
+  if (n === 3) return three ? say(ONE, mid ? 1 : 2) : say(EVEN, mid ? 1 : 2);
+  if (n < 6 && mid) return say(ONE, 2); // a group and a single window on each side, and between them those of the stair
+  return n === 4 ? say(three ? 0 : EVEN, three ? 4 : 3) : say(0, Math.min(n, 7));
+}
 
 /** Where the doors of the shops along a front stand, in metres from its left end. The shader for walls draws them there, by the same lot (h21). */
 export function shopDoors(L: number, seed: number): number[] {

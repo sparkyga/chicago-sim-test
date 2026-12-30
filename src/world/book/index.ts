@@ -44,6 +44,8 @@ export interface Page {
   over?: 'one' | 'even';
   /** How many windows are in the triangle of a pitched roof: none, one, two, or three with a higher one in the middle. */
   attic?: 0 | 1 | 2 | 3;
+  /** Openings side by side on the second floor, the sides of a bay included. */
+  row?: number;
   /** The colour of the front door, as in 0x8a1f1a. */
   leaf?: number;
   /** Shops: the colour of the frames and the panels under the panes, and that of the awnings. With `cloth` every shop of the house has an awning. */

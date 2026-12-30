@@ -238,6 +238,10 @@ void facade(inout vec3 col, inout vec3 glow, vec3 N, vec3 V, vec4 inf, vec4 lk, 
   bool ground = (fl & 16) != 0, shopH = (fl & 8) != 0, shop = shopH && kind == 2 && ground, ent = (fl & 4) != 0, bay = (fl & 32) != 0;
   float named_ = lk.w; if (shopH || bay && ent) { named_ += 256.0 * float(plan); plan = 0; } // the number of a name
   int works = 0; if (st > 6.5 && st < 7.5) { works = plan; plan = 0; } // or of a factory
+  int told = 0; bool row_ = false;
+  #ifndef BIG
+  if (plan > 127) { row_ = true; told = ((plan >> 2) & 3) + ((plan >> 4) & 4); plan = (plan & 51) + ((mark & 128) != 0 ? 8 : 0); } // the row of openings as a photo shows it, rowOf in look.ts: how many beside the one over the door, plus 4 for one wide group instead on the ground floor
+  #endif
   if (shopH) b0 = 0.0; // a shop is on a level with the sidewalk, and the number says what its front is like
   vec3 trim = TRIM[L1 & 7], frameC = FRAME[(L1 >> 3) & 7], metal = METAL[L1 >> 6], Tn = vec3(N.z, 0.0, -N.x);
   float px = max(pu, pv), u = F.x, v = F.y, L = F.z, H = F.w, e = max(pu, 0.001), g = max(pv, 0.001);
@@ -367,18 +371,27 @@ void facade(inout vec3 col, inout vec3 glow, vec3 N, vec3 V, vec4 inf, vec4 lk, 
     if (abs(iu + 1.0 - lk.w) < 0.5) { win = 0; ww = 0.85; m2 = 1.0; low = 0.45; } // over the side door the windows of the stair
     else if (r < 0.28) { win = 0; ww = 0.8; m2 = 1.0; s0 += 0.4; } else if (r > 0.9 && n > 4.5) skip = 1.0; else if (win != 1 && r < 0.62) { win = 0; ww = 1.05; m2 = 1.0; }
   }
-  if (lay > 0) { // one window over the door, the others in what is left beside it
+  if (row_ && lay == 0 && !(gate && v < base + fh)) { if (told < 1) skip = 1.0; n = float(max(told, 1)); cw = L / n; iu = min(floor(u / cw), n - 1.0); fu = u - (iu + 0.5) * cw; } // so many in even steps, wherever the door is
+  else if (lay > 0 || row_) { // one window over the door, the others in what is left beside it
     float dx = lk.w / 255.0 * L, near = min(dx, L - dx), cd = abs(dx - L * 0.5) < 0.7 ? min(L * 0.36, 2.5) : 2.0 * min(near, 1.3), s = u > dx ? 1.0 : -1.0, room = (s > 0.0 ? L - dx : dx) - cd * 0.5;
-    if (abs(u - dx) < cd * 0.5 || room < 1.3) { iu = 0.0; fu = u - dx; cw = cd; ww = min(lay == 2 ? 1.0 : 0.88, 2.0 * near - 0.4); m2 = 1.0; if (win == 1 || win == 2 || win == 5 || win == 7) { if (win == 7) s0 = 0.72; win = 0; } if ((plan & 4) != 0) low = 0.22; }
-    else {
-      float m = max(1.0, floor((room - 0.02) / (win == 0 || win == 3 ? (lay == 2 ? 1.85 : 2.3) : sp - 0.2))); cw = room / m; float t = (abs(u - dx) - cd * 0.5) / cw; iu = min(floor(t), m - 1.0); fu = (t - iu - 0.5) * cw * s; iu += s > 0.0 ? 1.0 : 9.0;
-      if (win == 0 && m < 1.5 && cw > 2.7) { win = 1; ww = 1.9; m2 = 2.0; } else if (win == 1 && cw < 1.9 || win == 2 && cw < 2.0 || win == 5 && cw < 1.9) { win = 0; ww = 1.05; m2 = 1.0; } else if (win == 2 && cw < 2.6) { win = 1; m2 = 2.0; }
+    if (abs(u - dx) < cd * 0.5 || room < 1.3) {
+      iu = 0.0; fu = u - dx; cw = cd; if (row_ && lay == 2 && win != 0) ww = min(ww, 2.0 * near - 0.6); else { ww = min(lay == 2 ? 1.0 : 0.88, 2.0 * near - 0.4); m2 = 1.0; if (win == 1 || win == 2 || win == 5 || win == 7) { if (win == 7) s0 = 0.72; win = 0; } } if ((plan & 4) != 0) low = 0.22;
+      if (lay == 3 && near > 1.0) { iu = fu > 0.0 ? 0.0 : 20.0; fu -= fu > 0.0 ? 0.46 : -0.46; ww = 0.62; s0 += 0.25; }
+    } else {
+      bool below = gate && v < base + fh; float m = row_ ? float(lay > 0 ? told & 3 : near > L * 0.5 - 0.7 ? (told + 1) / 2 : told < 2 ? told : told - 1) : max(1.0, floor((room - 0.02) / (win == 0 || win == 3 ? (lay == 2 ? 1.85 : 2.3) : sp - 0.2)));
+      if (row_ && below && lay > 0 && told > 3) { m = 1.0; win = 2; ww = 2.5; m2 = 3.0; s0 = 0.62; } if (m < 0.5) { skip = 1.0; m = 1.0; }
+      cw = room / m; float t = (abs(u - dx) - cd * 0.5) / cw; iu = min(floor(t), m - 1.0); fu = (t - iu - 0.5) * cw * s;
+      if (row_ && lay == 1 && m > 1.5) { float o = t * cw, k = room - 1.9; if (o > k) { iu = 1.0; fu = (o - k - 0.95) * s; cw = 1.9; win = 0; ww = 0.95; m2 = 1.0; } else { iu = 0.0; fu = (o - k * 0.5) * s; cw = k; } } // the outer one is a single window
+      else if (row_ && lay == 2 && m < 1.5 && win == 0) fu = (t * cw - max(room * 0.5, room - max(near, 1.15))) * s; // two single ones stand as far from both ends
+      iu += s > 0.0 ? 1.0 : 9.0;
+      if (row_) ; else if (win == 0 && m < 1.5 && cw > 2.7) { win = 1; ww = 1.9; m2 = 2.0; } else if (win == 1 && cw < 1.9 || win == 2 && cw < 2.0 || win == 5 && cw < 1.9) { win = 0; ww = 1.05; m2 = 1.0; } else if (win == 2 && cw < 2.6) { win = 1; m2 = 2.0; }
       if (v < base + fh) { ww = min(min(ww, cw - 0.36), 2.0 * (abs(u - fu - dx) - (big ? 1.52 : twin ? 1.43 : 0.97))); if (ww < 1.2) { m2 = 1.0; if (win != 3) win = 0; } } // it keeps clear of the door
     }
   }
+  if (row_) { ww = min(ww, cw - 0.3); if (win == 2 && ww < 1.6) { win = 1; m2 = 2.0; } if (ww < 1.15 && win != 3) { win = 0; m2 = 1.0; } if (win == 0) ww = min(ww, 1.05); } // a group stays one as long as its sashes are wide enough
   #endif
   ww = min(ww, cw - (tower ? 0.12 : 0.36));
-  if (lay == 0 && gate && !big && !bay && !tower && n < 2.5 && floor((v - base) / fh) * fh < 2.4) { // beside the door of a narrow front, where every window would be too close to it: one moves aside and is as wide as fits
+  if (lay == 0 && !row_ && gate && !big && !bay && !tower && n < 2.5 && floor((v - base) / fh) * fh < 2.4) { // beside the door of a narrow front, where every window would be too close to it: one moves aside and is as wide as fits
     float dx = lk.w / 255.0 * L, m = twin ? 1.42 : 0.96, r = ww * 0.5 + m - 0.01;
     if (abs(0.5 * cw - dx) < r && (n < 1.5 || abs(1.5 * cw - dx) < r)) {
       float s = dx > L * 0.5 ? -1.0 : 1.0, room = (s > 0.0 ? L - dx : dx) - m - 0.29;
@@ -388,7 +401,7 @@ void facade(inout vec3 col, inout vec3 glow, vec3 N, vec3 V, vec4 inf, vec4 lk, 
       }
     }
   }
-  if (lay == 0 && n > 3.5 && kind == 2 && make == 0 && (st > 1.5 && st < 6.5 && win < 4 || st > 9.5 && st < 10.5) && mod(min(iu, n - 1.0 - iu), 2.0) > 0.5 && fract(sd * 0.31) < 0.62) { ww *= win == 1 || win == 2 ? 0.5 : 0.62; m2 = 1.0; if (win == 2) win = 0; } // kitchens and baths have narrow ones
+  if (lay == 0 && !row_ && n > 3.5 && kind == 2 && make == 0 && (st > 1.5 && st < 6.5 && win < 4 || st > 9.5 && st < 10.5) && mod(min(iu, n - 1.0 - iu), 2.0) > 0.5 && fract(sd * 0.31) < 0.62) { ww *= win == 1 || win == 2 ? 0.5 : 0.62; m2 = 1.0; if (win == 2) win = 0; } // kitchens and baths have narrow ones
   if (side && st > 0.5 && st < 6.5 && !bay && n > 1.5) { float r = h21(vec2(iu * 1.7 + 3.0, sd + floor(L))); if (r < 0.27) { ww *= 0.62; s0 += 0.5; m2 = 1.0; } else if (r > 0.87) skip = 1.0; } // backs and sides: baths and stairs lie over each other, with narrow windows or none
   float ib = floor((v - base) / fh), fb = v - base - ib * fh, iv = low > 0.0 ? floor((v - base) / fh + low) : ib, fv = low > 0.0 ? v - base - (iv - low) * fh : fb; // the floor itself, and the row of windows
   float lo = min(s0, fh * 0.32), hi = fh - min(s1, fh * 0.2), a = ww * 0.5;
