@@ -4,7 +4,7 @@
   .venv/bin/python .v2/bin/beside.py list part [part …]          every building of these parts with a photo and everything over 55 m2 without one, street by street, both sides in the order of the numbers:
                                                                 x,z | address | m2, height, storeys, year | photo date, metres | the page: file:line, or `drawn whole`, or `by rule`      STREET='Broadway|Clark'
   .venv/bin/python .v2/bin/beside.py sheet outdir x,z [x,z …]    sheets of ten (or a file with lines that begin with x,z)      PICK=1 the second best photo instead of the best      GAME=0 only the photos
-                                                                URL as for the browser tests; put `slot web` in front. About two seconds a building
+                                                                Besides the sheets p<number>.jpg is the photo alone in twice the size. URL as for the browser tests; put `slot web` in front. About two seconds a building
 Written for flat pictures and 360-degree ones alike; one without an exact turn of the camera is left out and named."""
 import glob, gzip, json, math, os, re, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
@@ -74,8 +74,8 @@ def one(a):
     v = photos(b)
     for p in v[pick:] + v[:pick]:
         try:
-            F = frame(b, p); im = upright(p, F, W, HH)
-            if im: return a, b, F[:7], im, f'{p[1]} {p[2]}m'
+            F = frame(b, p); im = upright(p, F, W * 2, HH * 2)
+            if im: im.save(f'{o}/p{A.index(a)}.jpg', quality=88); im = im.resize((W, HH), Image.LANCZOS); return a, b, F[:7], im, f'{p[1]} {p[2]}m'
         except Exception as e: err = str(e)[:60]
     return a, b, None, None, 'no photo with an exact turn' if v else 'no photo'
 with ThreadPoolExecutor(6) as X: V = list(X.map(one, A))
