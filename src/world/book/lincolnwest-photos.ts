@@ -33,7 +33,7 @@ export const seen = photos([
   [-285.8, 640.4, '10p26411650-0-00-4-3700-00--1'], // 1810 N Sheffield: white window boards, lattice at the foot of the front
   [-286.9, 634.7, '10q23410650-0800-4-3720-00--3'], // 1814 N Sheffield: dark narrow boards, white window frames, low iron fence
   [-285.1, 621.5, '20021000012208000c-37g-400--3'], // 1818 N Sheffield: large cream bracketed cornice, green double doors, right part set back
-  [-246.3, 627.2, '5003-000012212-002-374--00--4'], // 1819 N Sheffield: dark blue-black metal bay with ornament, pointed peak in cornice
+  [-246.3, 627.2, '5003-000012012-002-374--00--4'], // 1819 N Sheffield: dark blue-black metal bay with ornament, pointed peak in cornice
   [-248.9, 619.8, '200380100---020404-372--10--3'], // 1821 N Sheffield: dark double door, iron fence
   [-291.7, 601.6, '20035018000-052404-370--00--5', { roof: 0xdcdad3 }], // 1822-1828 N Sheffield: white columned entry, iron rails at French windows, wide block
   [-242.6, 612.7, '20436008021-085004-370--00--2', { roof: 0xc3c0b8 }], // 1823 N Sheffield: deep brick balconies, top floor set back
@@ -98,17 +98,17 @@ export const seen = photos([
   [-259.4, 77.4, '200350000122020404-372--10--3'], // 2039 N Sheffield: stone cap over a wide doorway, right part stands out
   [-313.4, 68.3, '200270001---180c04-37g--00--4'], // 2040 N Sheffield: rough stone basement, iron fence
   [-256.4, 69.1, '200380100122020404-37g--10--3', { roof: 0xdcdad3 }], // 2043 N Sheffield: stone stair walls, orange-brown cornice, wide ground window
-  [-305.9, 61.2, '30d28010021-1814-4-37g--00--4', { roof: 0xdcdad3 }], // 2044 N Sheffield: dark cornice, heavy dark cap over the door
+  [-305.9, 61.2, '30d2801001201814-4-37g--00--4', { roof: 0xdcdad3 }], // 2044 N Sheffield: dark cornice, heavy dark cap over the door
   [-260.3, 59.7, '200370220122222404-37h--20--2'], // 2047 N Sheffield: pyramid roof on the bay, ornate gabled porch, large stone arch
   [-306.4, 53.8, '20032002030-0--004-370--00--3'], // 2048 N Sheffield: modern, small panes, shallow stepped-out middle
   [-261.3, 48.2, '200387200122120504-37g--10--4'], // 2049 N Sheffield: wooden stair rails, brown stone bands
   [-306, 44.6, '200380000122022404-37g--00--3'], // 2050 N Sheffield: white columned porch and white wooden stairs
   [-259.2, 38.7, '5004-010012228-002-374--00--3', { roof: 0xdcdad3 }], // 2053 N Sheffield: dark grey ornate metal bay with three arched top windows
-  [-260.5, 30.4, '30d37010021-1224-4-37g--00--4'], // 2055-2057 N Sheffield: stone porch with balustrade, black cornice
+  [-260.5, 30.4, '30d3701001201224-4-37g--00--4'], // 2055-2057 N Sheffield: stone porch with balustrade, black cornice
   [-260, 21.3, '5003-001021-0--002-370--00--2', { roof: 0xdcdad3 }], // 2059 N Sheffield: corner building, dark red metal bay on the side
   [-311.4, -12.5, '2002a5025502182404-374--00--3', { roof: 0xdcdad3 }], // 2102 N Sheffield: black metal bay, two tiny arched windows, long pale stairs
   [-308.7, -20.3, '200310125---020004-371--10--2'], // 2106 N Sheffield: banded brick ground floor, barred window, second door with grille
-  [-304.6, -29.2, '30d27010021-1865-4-370--00--4', { high: 8.801 }], // 2108 N Sheffield: heavy black cornice, striped metal awning
+  [-304.6, -29.2, '30d2701001201865-4-370--00--4', { high: 8.801 }], // 2108 N Sheffield: heavy black cornice, striped metal awning
   [-307.5, -34.1, '200260--2---080004-37g--10---'], // 2110 N Sheffield: wide arched window on the ground floor
   [-263.3, -36.2, '30d39010021-1204-4-370--10--4'], // 2111 N Sheffield: long black iron stairs, banded stone top
   [-309.8, -42.8, '30d270--0---0--4-4-370--00---'], // 2112 N Sheffield: one very wide window below, ivy on the neighboring wall
@@ -119,7 +119,7 @@ export const seen = photos([
   [-262.5, -82, '200380122122220404-37h--10--2', { roof: 0xdcdad3 }], // 2127 N Sheffield: two arched windows one over the other, carved stone panels
   [-260.5, -89.7, '30d37015030-2204-4-37h--10--2', { roof: 0xdcdad3 }], // 2129 N Sheffield: rough stone, large arched ground window
   [-315.9, -96.3, '209-20080122085004-370--00--1'], // 2130 N Sheffield: deep brick balconies, stone posts, top floor set back
-  [-263.2, -97.3, '30d36001021-2220-4-37h--00--2'], // 2131 N Sheffield: stone entry with balustrade, black cornice, red maple
+  [-263.2, -97.3, '30d3600101202220-4-37h--00--2'], // 2131 N Sheffield: stone entry with balustrade, black cornice, red maple
   [-309.1, -104.4, '20235000021-126504-370--00--4', { roof: 0xdcdad3 }], // 2132 N Sheffield: striped awning over the door, stone stairs
   [-261, -104.9, '200330100122120104-37g--10--4', { roof: 0xdcdad3 }], // 2133 N Sheffield: brown-red bracketed cornice, stone bands
   [-310.1, -111, '200270104122180404-370--10--4', { high: 8.801 }], // 2136 N Sheffield: white stone caps over tall windows

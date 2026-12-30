@@ -50,13 +50,13 @@ export const seen = photos([
   [-601.1, -3413.2, '20044010050-180c04-3f00g00--4', { gable: [12.3, 13.9, 3] }], // 3759 N Clifton: pair of small windows in gable, stone base
   [-599.4, -3352.8, '10j-97--650-02-4-4-3f0--00---', { gable: [8.9, 12.6, 1] }], // 3739 N Clifton Ave: small old cottage behind a tree with ivy
   [198.5, -2648.4, '20737000021-0--404-3f2--00--3'], // 3400-3404 N Elaine Place: dark painted base, open porches at the right corner
-  [246.8, -2653.4, '40437000500-160404-3f0--10--4'], // 3407-3409 N Elaine Place: courtyard building with rounded corners, arched stone entrance
+  [246.8, -2653.4, '40437000500-050404-3f0--10--4'], // 3407-3409 N Elaine Place: courtyard building with rounded corners, arched stone entrance
   [230.8, -2685.5, '40735010530-120404-3f0-e80--a'], // 3411-3415 N Elaine Place: glass block windows over the doors, three slanted bays
   [147.6, -2693.8, '4043700001201--504-3f0--00--5', { kind: 'courtyard' }], // 3414-3424 N Elaine Place: striped brick ground floor, round bay under black cornice
   [283, -2712.7, '70437002000-28-404-3f0--00--2', { kind: 'courtyard' }], // 3419-3431 N Elaine Place: front part higher than the right part, stony slope
   [162.4, -2752.1, '2064100201230--005-3f0--00--1', { high: 14.4 }], // 3438 N Elaine Place: dark arched garage gate, iron balcony over it
   [215.1, -2781.4, '40741011070-0-0004-3f0-d00--4'], // 3445-3449 N Elaine Place: small round arched windows along the ground floor
-  [144.4, -2809.5, '40535000021-140c04-3f8-e00--8', { round: true }], // 3456 N Elaine Place: stone ground floor under brick, round corner bays, stone door frame
+  [144.4, -2809.5, '40535000021-050c04-3f8-e00--8', { round: true }], // 3456 N Elaine Place: stone ground floor under brick, round corner bays, stone door frame
   [88.5, -2398.6, '50b2-500512008-002-380--00d-5'], // 3255 N Halsted: cornice only at left, low gable at right, french windows below
   [87.1, -2652.3, '204113--500-0--004-3f0--00---'], // 3407 N Halsted: bare long wall behind an iron fence
   [70.4, -2789, '30d38000021-1224-4-3dg-e00--4'], // 3451 N Halsted: stone porch with thick columns and balustrade
