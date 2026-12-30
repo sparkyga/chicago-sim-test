@@ -40,7 +40,7 @@ def share(line, v):
         s += l
     return v
 import gzip; DATE = {k: v[0][1] for k, v in json.load(gzip.open('.v2/seen.json.gz'))['p'].items() if v}
-rows, pages, moved, seen = [], [], [], set()
+rows, pages, moved, seen, plain = [], [], [], set(), []
 def lit(v):
     if isinstance(v, bool): return 'true' if v else 'false'
     if isinstance(v, str): return v if v.startswith('0x') else "'" + v.replace('\\', '').replace("'", '’') + "'"
@@ -59,6 +59,11 @@ for f in sys.argv[1:]:
         if not b: print(at, 'no outline'); continue
         h = [hand[int(i)] for i in HT.query(b['poly'], predicate='contains')]
         if h and not d.get('draw') and not os.environ.get('ALL'): print(f"{at} {d['no'][:24]} fit {d.get('fit')}: by hand already: {h[0][3][:60]} | {d.get('diff', '')[:170]}"); continue
+        if d.get('page'):
+            near_ = lambda c, L: min(L, key=lambda k: sum((((c or 0) >> i & 255) - (L[k] >> i & 255)) ** 2 for i in (0, 8, 16))); g0 = [g for g in (d.get('ground') if isinstance(d.get('ground'), list) else [d.get('ground') or {}])]; shp = any(g.get('kind') == 'shop' for g in g0); t0 = (d.get('top') or {}).get('kind', 'coping'); w0 = d.get('wins') or [[0, 0.1]]; big = max(len(e) > 2 and e[2] or 1 for e in w0); q = dict(kind='store' if shp else {'boards': 'frame', 'stone': 'greystone'}.get(d.get('mat'), 'brick'), floors=(lambda e: 0 if shp and (d['floors'] < 2 or (e - 5.2) / (d['floors'] - 1) < 2.75) or not shp and (e - 1.4) / d['floors'] < 2.8 else d['floors'])((b.get('h') or 9) * (0.72 if d.get('roof') == 'gable' or t0 == 'gable' else 0.78 if d.get('roof') == 'mansard' else 1)), wall=H(hexa(d['wall'])), side=H(hexa(d.get('side'), 0x9a8468 if d.get('mat') == 'brick' else hexa(d['wall']))), trim=near_(hexa(d.get('trim'), 0xcfc6b2), dict(limestone=0xcfc3a6, grey=0x8f959b, white=0xeeeeea, cream=0xe0d6b8, brown=0x6b4a38, dark=0x2a2c2e, green=0x3f5a48, red=0x8a3a30)), frame=near_(hexa(d.get('frame'), 0x26282b), dict(black=0x26282b, white=0xe8e8e4, green=0x3f5a48, brown=0x5a4232, cream=0xd8cfb4, grey=0x8f959b)), win={3: 'triple', 2: 'pair'}.get(min(3, big), 'tall'), head={'stone': 'stone', 'arch': 'arch', 'round': 'round', 'hood': 'hood', 'brick': 'brick'}.get(d.get('head'), 'none'), top={'cornice': 'metal', 'brackets': 'metal', 'corbel': 'coping', 'step': 'step', 'pediment': 'metal', 'gable': 'gable'}.get(t0, 'coping') if d.get('roof') != 'mansard' else 'mansard', bay={'slant': 'slant', 'square': 'square', 'round': 'turret', 'turret': 'turret'}[d['bays'][0]['shape']] if d.get('bays') else 'none', roof='ROOF')
+            if d.get('roof') == 'gable' or t0 == 'gable': c_ = chain(b, d['no'])[0]; q['gable'] = [round((b.get('h') or 9) * 0.72, 1), round((b.get('h') or 9), 1), round((math.degrees(math.atan2(c_[-1][1] - c_[0][1], c_[-1][0] - c_[0][0])) + 90) % 180)]
+            if (d.get('door') or {}).get('u') is not None: q['door'] = round(min(0.95, max(0.05, d['door']['u'])), 2)
+            q = {k: v for k, v in q.items() if v}; seen.add(at); plain.append(f"  {{ at: [{x}, {z}], what: {lit(d['no'].strip() + ', front by facts from a street photo: ' + d.get('diff', '')[:110].replace('game', 'map'))}, {lit(q)[2:-2]} }},"); continue
         ln = chain(b, d['no']); 
         if not ln: print(at, 'no street'); continue
         seen.add(at); pts, _ = ln; S = lambda v: r2(min(1, max(0, share(ln, v)))); n = d.get('floors', 2); hi = b.get('h') or 9; gable = d.get('roof') == 'gable'; G = d.get('ground') or {}; G = G if isinstance(G, list) else [G]
@@ -74,6 +79,7 @@ for f in sys.argv[1:]:
             if lo[0] > 0.06: rw.insert(0, lo)
             elif rw[-1][1] + st < 0.97: rw.append((rw[-1][0] + st, rw[-1][1] + st))
             else: rw.insert(0, (0.09, max(0.2, rw[0][0] - 0.1)))
+        if rw and not man and not gable and not d.get('keep') and len(rw) > 1 and 1 - rw[-1][1] > 1.35 * (rw[1][0] - rw[0][0]): rw.append((rw[-1][0] + rw[1][0] - rw[0][0], min(0.93, rw[-1][1] + rw[1][0] - rw[0][0])))
         d['rows'] = rw
         r = dict(p=[[round(p[0], 2), round(-p[1], 2)] for p in pts], y=round(Y, 2), w=H(hexa(d['wall'])), s=H(hexa(d.get('trim'), 0xcfc6b2)))
         m = MAT.get(d.get('mat'), 'brick')
@@ -89,6 +95,20 @@ for f in sys.argv[1:]:
                     l = math.dist(pts[i], pts[i + 1]); mid = (ln[1][i] + ln[1][i + 1]) / 2; e = (mid - ln[1][0]) / wide
                     if q['u'][0] - 0.04 < e < q['u'][1] + 0.04 and l > 0.75 and not any(abs(w[0] - (s + l / 2) / W) * W < l / 2 for w in v): v.append([r2((s + l / 2) / W), r2(l * 0.72 / W), *([2] if l > 1.7 else [])])
                     s += l
+            v.sort()
+        if rw and v and not d.get('keep'):
+            wd = sorted(e[1] for e in v)[len(v) // 2]; wd = min(wd, 1.5 / W) if wd * W > 2.4 else wd; blocks = [(e[0] - e[1] / 2, e[0] + e[1] / 2) for e in v] + [(S(q['u'][0]), S(q['u'][1])) for q in d.get('bays', []) + d.get('balconies', [])]; blocks.sort(); edge = 0; more = []
+            for a_, b_ in blocks + [(1, 1)]:
+                gap = (a_ - edge) * W
+                if gap > 3.7: k_ = max(1, round(gap / 3.4) - (1 if gap > 6 else 0)); more += [[r2(edge + (a_ - edge) * (i + 0.5) / k_), r2(wd)] for i in range(k_)]
+                edge = max(edge, b_)
+            v = sorted(v + more)
+        if multi and rw:
+            s = 0
+            for i in range(len(pts) - 1):
+                l = math.dist(pts[i], pts[i + 1])
+                if l > 1.15 and not any(s / W < e[0] < (s + l) / W for e in v): v.append([r2((s + l / 2) / W), r2(min(l * 0.62, 1.7) / W)])
+                s += l
             v.sort()
         r['v'] = v; o = d.get('head', 'none'); r['o'] = o if o in ('stone', 'arch', 'round', 'hood', 'brick', 'none', 'awning') else 'none'
         if hexa(d.get('cloth')) is not None: r['oc'] = H(hexa(d['cloth']))
@@ -131,6 +151,6 @@ for x, z, no, n, y, w, sd, m, sh in json.load(open('.v2/new/fronts-more.json')):
 if not rows: sys.exit('nothing')
 rows.sort(key=lambda r: (round(r[0] / 90), r[1]))
 open('src/landmarks/hoods/depaul-fronts.data.ts', 'w').write("import type { Row } from './depaul-fronts';\n\n/** Houses of Halsted, Lincoln, Clark and the streets between them, read off street photos of 2020 to 2024 (Mapillary, KartaView), house by house. Made by .v2/bin/facts.fronts.py, then mended by hand. The names are those of the city's licences of December 2026. */\nexport const FRONTS: [x: number, z: number, row: Row][] = [\n" + '\n'.join(f"  [{x}, {z}, {lit(r)}], // {d['no'].strip()}" for x, z, at, d, r in rows) + '\n];\n')
-open('src/world/book/depaul-fronts.ts', 'w').write("import type { Page } from './index';\n\n/** Main streets of Lincoln Park and DePaul: what stands behind the fronts of landmarks/hoods/depaul-fronts.data.ts, read off street photos of 2020 to 2024. */\nconst ROWS: [x: number, z: number, no: string, floors: number, high: number, wall: number, side: number, kind: string, shop: number][] = [\n" + '\n'.join(pages) + "\n];\nexport const depaulfronts: Page[] = ROWS.map(([x, z, no, floors, high, wall, side, m, shop]) => ({ at: [x, z], what: `${no}: front by facts from a street photo`, kind: shop ? 'store' : m === 'boards' ? 'frame' : 'brick', floors: floors || undefined, base: 0.2, high, flat: true, wall, side, made: true, bay: 'none', porch: 'none', marks: [], edge: 'none', top: 'coping', head: 'none' }));\n")
-json.dump(moved, open(OUT + '/facts/moved.json', 'w')); RF = json.load(open('.v2/new/fronts-roof.json')) if os.path.exists('.v2/new/fronts-roof.json') else {}; b_ = open('src/world/book/depaul-fronts.ts').read(); b_ = re.sub(r'^  \[(-?[\d.]+), (-?[\d.]+), (.*)\],$', lambda m: f"  [{m[1]}, {m[2]}, {m[3]}, {RF.get(f'{float(m[1]):g},{float(m[2]):g}', '0xdcdad3')}],", b_, flags=re.M).replace('shop: number][]', 'shop: number, roof: number][]').replace('m, shop]) =>', 'm, shop, roof]) =>').replace('wall, side, made', 'wall, side, roof, made'); open('src/world/book/depaul-fronts.ts', 'w').write(b_)
+open('src/world/book/depaul-fronts.ts', 'w').write("import type { Page } from './index';\n\n/** Main streets of Lincoln Park and DePaul: what stands behind the fronts of landmarks/hoods/depaul-fronts.data.ts, read off street photos of 2020 to 2024. */\nconst ROWS: [x: number, z: number, no: string, floors: number, high: number, wall: number, side: number, kind: string, shop: number][] = [\n" + '\n'.join(pages) + "\n];\nexport const depaulfronts: Page[] = ROWS.map(([x, z, no, floors, high, wall, side, m, shop]) => ({ at: [x, z], what: `${no}: front by facts from a street photo`, kind: shop ? 'store' : m === 'boards' ? 'frame' : 'brick', floors: floors || undefined, base: 0.2, high, flat: true, wall, side, made: true, bay: 'none', porch: 'none', marks: [], edge: 'none', top: 'coping', head: 'none' }));\n\n/** Houses whose shape is more than such a front can say: the facts as an ordinary page. */\nconst PLAIN: Page[] = [\n" + '\n'.join(plain) + "\n];\ndepaulfronts.push(...PLAIN);\n")
+json.dump(moved, open(OUT + '/facts/moved.json', 'w')); RF = json.load(open('.v2/new/fronts-roof.json')) if os.path.exists('.v2/new/fronts-roof.json') else {}; b_ = open('src/world/book/depaul-fronts.ts').read(); b_ = re.sub(r'^  \[(-?[\d.]+), (-?[\d.]+), (.*)\],$', lambda m: f"  [{m[1]}, {m[2]}, {m[3]}, {RF.get(f'{float(m[1]):g},{float(m[2]):g}', '0xdcdad3')}],", b_, flags=re.M).replace('shop: number][]', 'shop: number, roof: number][]').replace('m, shop]) =>', 'm, shop, roof]) =>').replace('wall, side, made', 'wall, side, roof, made'); b_ = re.sub(r"at: \[(-?[\d.]+), (-?[\d.]+)\](.*)roof: 'ROOF'", lambda m: f"at: [{m[1]}, {m[2]}]{m[3]}roof: {RF.get(f'{float(m[1]):g},{float(m[2]):g}', '0xdcdad3')}", b_); open('src/world/book/depaul-fronts.ts', 'w').write(b_)
 print(len(rows), 'fronts,', len(moved), 'names of today.ts are on them now')

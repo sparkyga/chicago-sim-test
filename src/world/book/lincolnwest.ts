@@ -868,7 +868,6 @@ export const lincolnwest: Page[] = [
   { at: [-351.4, 232.0], what: '1021 W Armitage: what the shop sells is from the licence, the house by rule', sells: 'restaurant', roof: 0xdcdad3 },
   { at: [-527.3, 239.8], what: '1123 W Armitage: what the shop sells is from the licence, the house by rule', sells: 'gym', roof: 0xc3c0b8 },
   { at: [-539.4, 182.7], what: '1128 W Armitage: what the shop sells is from the licence, the house by rule', sells: 'liquor', roof: 0xdcdad3 },
-  { at: [94.6, 14.7], what: '801-807 W Dickens: what the shop sells is from the licence, the house by rule', sells: 'gym', roof: 0xc3c0b8 },
   // The large stores, drawn whole by hand; the pages colour them in the distance.
   { at: [-181.7, 1047.9], what: '939 W North: shops, five decks of cars over them, offices on top', kind: 'deck', wall: 0x8a5647, round: true, flat: true, made: true, roof: 0xc3c0b8 },
   { at: [-394, 876], what: '1000 W North, North and Sheffield Commons, 1993: red brown brick with stone bands', kind: 'store', wall: 0x8b5746, round: true, flat: true, made: true, roof: 0x9c9a95 },

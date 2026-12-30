@@ -13,3 +13,10 @@ for f in ('data', 'more'):
         if m:
             for i in at(float(m[1]), float(m[2])):
                 if i in D: print(m[1], m[2], m[3], '|', D[i])
+import glob, json
+mine = {i: (m[0], m[1]) for f in ('src/landmarks/hoods/depaul-fronts.data.ts', 'src/world/book/depaul-fronts.ts') for m in re.findall(r'(?:at: |^  )\[(-?[\d.]+), (-?[\d.]+)', open(f).read(), re.M) for i in at(float(m[0]), float(m[1]))}
+for f in glob.glob('src/landmarks/**/*.ts', recursive=True):
+    if 'depaul-fronts' in f: continue
+    for m in re.findall(r'world\.cut\((-?[\d.]+), (-?[\d.]+)', open(f).read()):
+        for i in at(float(m[0]), float(m[1])):
+            if i in mine: print('drawn whole:', *mine[i], f.split('/')[-1])

@@ -6,6 +6,17 @@ import { SANS, SERIF, box, group, write, type Draw, type Kit } from '../exterior
  *  One stretch of a front each: from its left end to its right, seen from the street, the height of its ground, the name, and how far it hangs off the wall where something is before it, and for large stores the middle and the height of the board. The house number stands behind. */
 type Row = [ax: number, az: number, bx: number, bz: number, y: number, name: string, out?: number, mid?: number, high?: number];
 const ROWS: Row[] = [
+  [998.2, 168.7, 1001.2, 168.5, 7.26, 'SAIMAI THAI'], // 338
+  [1045.7, -30.6, 1043.9, -34.9, 7.84, 'WAXING STUDIO'], // 2102
+  [1042.3, -38.2, 1039.4, -44.4, 7.84, 'GIVANNE'], // 2104
+  [1038.1, -47.6, 1036.0, -52.5, 7.84, 'VANILLE PATTISSERIE'], // 2108
+  [-297.5, -1376.8, -303.3, -1376.7, 6.60, 'ROSATI’S PIZZA'], // 953
+  [-297.3, -1376.8, -301.5, -1376.7, 6.62, 'ROSATI’S PIZZA'], // 953
+  [-303.6, -1376.7, -309.5, -1376.6, 6.60, 'POTBELLY SANDWICHES'], // 959
+  [-301.5, -1376.7, -305.6, -1376.7, 6.62, 'QDOBA'], // 957
+  [-305.6, -1376.7, -309.7, -1376.6, 6.62, 'POTBELLY SANDWICHES'], // 959
+  [429.4, -306.3, 435.3, -300.9, 6.85, 'SMOKES & KICKS'], // 2233
+  [435.3, -300.9, 441.3, -295.4, 6.85, 'DOMINO’S PIZZA'], // 2231
   [1022.1, 193.9, 1011.8, 193.9, 7.07, 'ECO CLEANERS', 0.44], // 333
   [358.0, 207.0, 350.9, 207.2, 5.86, 'TRIANON', 0.44], // 651
   [-395.6, -1068.0, -401.0, -1073.1, 6.30, 'HERON AGENCY'], // 2626

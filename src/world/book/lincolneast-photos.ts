@@ -2,4 +2,83 @@ import { photos } from './photo';
 
 /** Fronts read off street photos, one line a house (see photo.ts). Written by .v2/photos/book.py: a house that needs more gets a page of its own in another file and leaves this one. */
 export const seen = photos([
+  [556.6, -34.6, '30c-1258262-0500-4-3e0-'], // -: tall pilasters, roof balustrade, blue doors and windows, tall evergreens at both ends
+  [632.5, -31, '30g--1-3000-0--0-2-3e0-'], // -: low rough stone block with two narrow windows beside a larger mansion
+  [829.7, -476.6, '60p3-1-5500-05-0-2-3e0-'], // -: modern concrete frame, full glass, recessed balconies on the left
+  [831.1, -578.4, '508--0-5500-0--002g3e0-'], // 2349-2369 N Clark: long low row of shops with red awnings before tall towers
+  [693.3, 34.3, '404420--540-0--804-2y8-', { kind: 'courtyard' }], // 2048 N Cleveland: wide apartment block, stone arches on the ground floor, curved gable
+  [700.2, 5.7, '5014-0100---12-10223e4-', { round: true }], // 2056-2058 N Cleveland: cream metal bays with dark bands, arched ornament in the middle
+  [704, -48, '20521302500-0--004-2y0-'], // 2104-2110 N Cleveland: plain modern brick box with slanted corner, one tall window strip
+  [1005.1, -596.6, '40937002300-0--404-3e0-', { round: true, kind: 'courtyard' }], // 2355 N Commonwealth: big chimney in the middle of the front, small iron balconies, pale stone corners
+  [56, 715.7, '20028000000-020004-362-'], // 1727 N Dayton: double wooden door, stairs with black iron rail
+  [12.9, 701.4, '200320-00---050000-362-'], // 1732 N Dayton: grey ground floor under a heavy cornice, corner house, long side wall
+  [17.9, 662.5, '201-23---00-0--004-360-'], // 1800-1808 N Dayton: almost windowless brick wall behind iron fence and trees
+  [49.3, 663.4, '200-1710500-0--004-372-'], // 1801 N Dayton: set-in balconies at the left corner, plain modern brick
+  [539.7, -478.4, '200-20015---0--104-0q0-'], // 2321 N Geneva Terrace: loft-like front, black metal posts, frosted ground floor windows, stone bands
+  [170.3, 714.1, '50a--5---00-05-00222x0-'], // 1727 N Halsted St: set far back behind a patio, black brick walls, ivy, iron gate
+  [848.9, -44, '2043251101200--004-3e0-'], // 2105 N Hudson: black cornice below a plain brick parapet
+  [533.3, -39.8, '200287---00-021004-3e0-', { roof: 0x77726a, round: true }], // 2105 N Larrabee: nearly blank brick wall, sloping side edge, outside stair to upper door
+  [537.7, -81.8, '200-2012500-020005-3e0-', { roof: 0x77726a, round: true, high: 7.6 }], // 2119-2121 N Larrabee: modern row, slanted brick side walls frame big glass front, outside stairs
+  [548.6, -107.7, '200-23--500-0-5004-3e0-', { roof: 0x77726a, round: true }], // 2127-2135 N Larrabee: wooden balconies set between plain brick blocks
+  [772.9, 65.9, '40132418030-0--004-2y0-', { round: true }], // 2056-2068 N Lincoln: stepped row houses above a high brick garden wall, arched windows, small balconies
+  [622.9, -77, '200-2703500-051004-2y0-', { roof: 0x77726a, round: true }], // 2122-2134 N Lincoln: nearly blank brick wall, outside iron stair, green metal roof edge
+  [633.4, -129.9, '200-37---00-051004-2y0-', { roof: 0x77726a, round: true }], // 2139-2149 N Lincoln: nearly blank brick wall with sloping edge, lower wing on the right
+  [586.2, -103.6, '200-27--500-055004-2y0-', { roof: 0x77726a, round: true }], // 2140-2148 N Lincoln: two blank brick blocks with balconies set in between, ivy
+  [542.8, -163.9, '200297---00-020004-2y0-', { roof: 0x77726a, round: true }], // 2170 N Lincoln: nearly blank brick wall, outside iron stair, metal roof edge
+  [373.6, -317, '509--011500-05-002-380-', { high: 13.4, sells: 'realty' }], // 2246-2252 N Lincoln: tan panels between grey brick piers, terrace floor on top
+  [351.3, -493.1, '20022700100-0--001-0q2-', { high: 7.4 }], // N Orchard: blank ground floor, roof terrace with iron railing, iron fence, coach house
+  [301.5, 234.8, '200330-00---052004-362-'], // 1964 N Orchard: pale columns at the door, low brick piers and iron fence
+  [298.2, 227.4, '200-10000---080004-368-'], // 1968 N Orchard: ground floor of pale stone, brick fence posts, iron fence
+  [296.9, 219.9, '200410100---020004-368-'], // 1970 N Orchard: ground floor of pale stone, flower boxes, brick fence posts
+  [331.2, -466.1, '30e37000050-2204-4-3e0-'], // 2317 N Orchard: small pointed gable over the right half, round ornament over the door
+  [333, -477.9, '20522500100-12-004-3e0-'], // 2319 N Orchard: black metal bay, large round window on the left, high black fence, worn paint
+  [334.2, -486.5, '20029501550-020104-3e1-'], // 2323 N Orchard: heavy black cornice with parapet above, toothed brick band
+  [335.8, -495.9, '20025000150-051404-3e0-'], // 2325 N Orchard: two small gables with white wooden trusses, iron fence
+  [996.7, 0.6, '20027010050-18-504-3e02', { gable: [9.5, 14.9, 91] }], // 2052 N Orleans: pointed corner turret, big chimney, pale stone bands, steep gable
+  [1029.5, 4.3, '20141002500-22-004-3e4-'], // 2057 N Orleans: large glass and black metal bays, pale lower wall
+  [938, 6.1, '20141012330-250004-3e0-'], // 2055-2059 N Sedgwick: two wings with tiled edge around a recessed middle, pale stone door frame
+  [895.4, -268.5, '206320000120020004-3e2-'], // 2212-2214 N Sedgwick: round arched window on the top floor
+  [891.9, -289.8, '201330100120081104-3e2-'], // 2218 N Sedgwick: pale stone bands across the front
+  [889.2, -297, '207415015120050004-3e0-'], // 2220-2222 N Sedgwick: round arches on the ground floor, black cornice
+  [890.2, -308.3, '20032410000-0--004-3e0-'], // 2224 N Sedgwick: long plain brick wall with few windows
+  [849.3, 208.4, '2072c1101---080404-362-'], // 423 W Armitage: wide black stairs, low brick wall in front, black window surrounds
+  [841.5, 207.6, '5003-0101---02-0021362-', { round: true }], // 425 W Armitage: green door and green shop base, black awning, raised brick strips
+  [753.7, 171.9, '200390101---080404-1s2-'], // 452 W Armitage: row house, cream arched caps, black iron stairs and fence
+  [379.5, 220.2, '30e310125---2800-4-360-'], // 645 W Armitage: large white grid windows, brick gate piers, iron fence
+  [373.2, 220.3, '204320125---0--004-360-'], // 647 W Armitage: large white grid window at top, brick gate posts
+  [366.3, 220.5, '206310125---080004-360-'], // 649 W Armitage: white grid windows, brick gate posts
+  [144.6, -428.6, '20b324-0000-180004-2x0-'], // 750 W Belden: pointed turret roof over the bay, arched entrance
+  [1080, -35.7, '30f35700050-1220-4-3e0-'], // 310 W Dickens: right half of a double house, rough brownstone, red brick top, balcony on bay
+  [987.2, 4.8, '20541012540-222004-3e0-'], // 343 W Dickens: raised brick parapet, narrow recessed stair part on the left
+  [979.4, 6.5, '209294001120180404-3e0-'], // 345 W Dickens: grey painted, white bracketed cornice, white keystones, arched light over double door
+  [950.6, -36.7, '202416005121120004-3e4-'], // 354 W Dickens: full-height bay of green copper with ornament, heavy dark green cornice
+  [939.6, -35.8, '204450000120350c05-3e4-', { round: true, high: 15.8 }], // 358 W Dickens: round corner turret, second pointed bay on the right, green copper cornice, stone base
+  [680.4, 8.9, '206-1105530-0--004-2y0-'], // 509 W Dickens: round window and small tower piece at the middle
+  [642.2, 19.8, '20322711500-0--004-3e0-', { roof: 0x77726a, round: true }], // 523 W Dickens: black box balconies over a brick garden wall
+  [641, 13.5, '206-2411530-0--004-3e0-', { roof: 0x77726a, round: true }], // 525 W Dickens: row house, dark box balcony, raised chimney block, brick garden wall
+  [641.2, 7.6, '206-2411530-0--004-3e0-', { roof: 0x77726a, round: true }], // 527 W Dickens: row house, dark box balcony, raised chimney block, brick garden wall
+  [641.4, 2.2, '20422313500-0--004-3e0-', { roof: 0x77726a, round: true }], // 529 W Dickens: nearly blank brick wall with one slit window, notch in the roof edge
+  [608.3, -28.5, '10y21305500-0200-4-3e1-', { roof: 0x77726a, round: true }], // 532 W Dickens: dark wood and glass front between brick side walls
+  [601.8, -28.4, '2013c010100-020404-3e2-'], // 534 W Dickens: blue door, broad stone stairs, cream arched caps
+  [594.5, -39.9, '60j22415550-0--0-4-3e0-'], // 538 W Dickens: gabled grid window in green metal roof, high white garden wall
+  [600.2, 6.3, '20437010000-0--404-3e2-'], // 539 W Dickens: long corner apartment house with open porches at the corner
+  [587.2, -32.3, '10o21410650-1250-4-3e41'], // 540 W Dickens: carved white porch over red door, bracketed steep gable
+  [578.9, -35.4, '30c3320851200500-4-3e0-'], // 544 W Dickens: iron window rails, lanterns at the door, stone gate piers
+  [580.3, 6.7, '200350000120181404-3e0-'], // 545 W Dickens: dark bracketed cornice, corner house
+  [569.3, -35.3, '30c-2218262-0--0-4-3e0-'], // 546 W Dickens: grey slate mansard with one round dormer, iron window rails, stone gate piers
+  [558.5, 9.4, '10y-2305500-0--0-4-3e0-', { roof: 0x77726a, round: true }], // 549 W Dickens: glass front between brick walls, balcony rails, wooden garden fence
+  [534.5, 12.1, '10y-2305500-0--0-4-3e0-', { roof: 0x77726a, round: true }], // 557 W Dickens: glass front between brick side walls, balcony rails, wooden garden fence
+  [507.1, 11.8, '201-20025---0--004-3e0-', { roof: 0x77726a, round: true }], // 601 W Dickens: big glass front between brick side walls, high wooden fence
+  [94.6, 14.7, '5002-7005---0--002q2x2-', { roof: 0xc3c0b8 }], // 801-807 W Dickens: dark red awning round the corner, arched side door on the left
+  [1031.4, -588.6, '40271002040-156004-3e4-', { round: true, kind: 'courtyard' }], // 325 W Fullerton Parkway: zigzag front, pale stone corners and two lowest floors, black entrance awning
+  [388.5, -637, '20432018000-0--004-1u0-'], // 634 W Fullerton Parkway: small black iron balconies in the middle, stone frames
+  [380.9, -639.5, '20022412550-180004-1u4-'], // 636 W Fullerton Parkway: slate roof, white round bay, two arched windows, stone arch over door
+  [361.8, -643.5, '20022412150-021004-1u10', { gable: [7, 10.4, 90] }], // 642 W Fullerton Parkway: bright red paint, white wood in the gable
+  [348.5, -638.7, '20632002321-18-005-1u4-', { high: 12.6 }], // 646 W Fullerton Parkway: small metal bay window on the left, shallow brick arches
+  [533.5, -274.2, '4066-1-5500-0--102-2y0-', { roof: 0xa9a294, round: true }], // 550 W Webster: office block with window bands, small set-back top, low wing on the right
+  [164.1, 666.4, '20321010200-020005-360-', { high: 7.9 }], // 752 W Willow: tall windows in arched brick fields, ornate metal gate, wide old utility building
+  [70.2, 662.8, '200-1713500-0--004-370-'], // 818 W Willow: plain brick wall with chimney block and round vents, balconies at the side
+  [57.5, 664.9, '201383100120122404-370-'], // 820 W Willow: broad pale stairs between brick piers, dark flat porch roof
+  [-1.7, 671, '20025412500-120404-374-'], // 838-844 W Willow: row of four townhouses, each a small white bay window, iron fence
+  [-21.3, 665.9, '30e21022021-0510-4-360-'], // 848 W Willow: temple-like front with small columns, round pediment over green door, brick sides
 ]);
