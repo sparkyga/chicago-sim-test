@@ -153,11 +153,6 @@ const NORTH2: Front[] = [
 
 /** Division Street after pictures of 2018 and 2019. */
 const DIVISION: Front[] = [
-  // Mustard walls, a red band and red cloths: the chicken shop at Ashland.
-  { id: 'n1553n', w: [-1426.57, 1864.49, -1432.05, 1864.6], h: 4.4, wall: 0xc48c3e, code: 0, trim: 0xb23327, frame: 0x26282a, from: 3, bands: [[3.7, 0.75, 0.12, 0xb23327]], cloth: [[0.5, 5, 2.5, 0.9, 0xb23327]] },
-  { id: 'n1553c', w: [-1432.05, 1864.6, -1435.9, 1868.53], h: 4.4, wall: 0xc48c3e, code: 0, trim: 0xb23327, from: 3, bands: [[3.7, 0.75, 0.12, 0xb23327]], cloth: [[0.5, 5, 2.5, 0.9, 0xb23327]], signs: [['FRIED CHICKEN', 0.5, 4.2, 3.75, 0.6, '#f4efe2', '#b23327', 0.18]] },
-  { id: 'n1553w', w: [-1435.9, 1868.53, -1435.4, 1902.68], h: 4.4, wall: 0xc48c3e, code: 0, trim: 0xb23327, from: 3, bands: [[3.7, 0.75, 0.12, 0xb23327]], cloth: [[0.12, 5, 2.5, 0.9, 0xb23327], [0.32, 5, 2.5, 0.9, 0xb23327]] },
-  { id: 'n1551', w: [-1418.94, 1864.39, -1426.26, 1864.49], h: 7.5, wall: 0x5f5750, trim: 0x3a3b3c, frame: 0x7a7f82, from: 3.2, head: 'none', rows: [[3.9, 3, 'g']], bands: [[7.1, 0.4, 0.2, 0x3a3b3c]], signs: [['OLIVE BAR', 0.5, 4, 3.1, 0.6, '#d8c83e', '#1d1e20']] },
   // White boards under a gable, a green cloth along the shop.
   { id: 'n1649', w: [-1606.13, 1868.09, -1614.97, 1868.33], h: 5.6, wall: 0xdfddd5, code: M.BOARDS, trim: 0xe9e7df, frame: 0x26282a, from: 2.9, rows: [[3.7, 1.5, '1 1', { at: [0.2, 0.8] }]], cap: 0xe9e7df, gables: [[0.5, 8.8, 2.4]], cloth: [[0.5, 7.8, 2.6, 1.1, 0x1c4a34]], signs: [['LIQUORS  COCKTAIL LOUNGE', 0.5, 6.4, 2.38, 0.3, '#e6c84a', '#1c4a34', 1.16]] },
   // The corner of Paulina: a round bay over a black wooden shop front.

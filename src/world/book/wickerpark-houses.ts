@@ -40,7 +40,7 @@ export const wickerparkhouses: Page[] = [
   // Milwaukee.
   { at: [-2350.4, 979.6], what: '1631 N Milwaukee, 2007: four storeys, two flats, over an office, red brick (county, permit, survey)', ...BLOCKFOOT, floors: 4, flat: true, wall: 0x9e5b45, side: 0x9b7d66, frame: 'white', door: 0.18, shop: true, sells: 'realty', base: 0.15, roof: 0x757371 },
   // Damen.
-  { at: [-2250.4, 1495.2], what: '1351 N Damen, 2019: three storeys, three flats, dark brick (county, survey)', ...DEEP, floors: 3, flat: true, high: 12.9, wall: 0x55524f, side: 0xa79c8c, door: 0.27, roof: 0xdcdad3 },
+  { at: [-2250.4, 1495.2], what: '1351 N Damen, 2019: three storeys, three flats, dark brick (county, survey); street photo of 2019', ...DEEP, floors: 3, flat: true, high: 12.9, door: 0.27, roof: 0xdcdad3, wall: 0x714940, side: 0x967769, trim: 'limestone', frame: 'black', head: 'stone', top: 'metal', metal: 'black' },
   // Division.
   { at: [-2495, 1842.5], what: '2104 W Division, 1999: four storeys, three flats, brown brick (county, survey)', ...LINTELS, floors: 4, flat: true, wall: 0x7a5a4a, side: 0x9b7d66, frame: 'brown', door: 0.18, roof: 0xa39885 },
   // Ashland.

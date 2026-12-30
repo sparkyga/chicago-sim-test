@@ -46,7 +46,8 @@ def rays(l, M_, step=1):
     k = M_.get('camera_parameters') or [0.85, 0, 0]; zz = np.where(C[..., 2] > 0.05, C[..., 2], np.nan); xn, yn = C[..., 0] / zz, C[..., 1] / zz; M = max(w, h)
     if M_.get('camera_type') == 'fisheye': rr = np.hypot(xn, yn) + 1e-9; th = np.arctan(rr); q = th * (1 + k[1] * th ** 2 + k[2] * th ** 4) / rr
     else: rr = xn ** 2 + yn ** 2; q = np.where(rr < 2.5, 1 + k[1] * rr + k[2] * rr ** 2, np.nan)
-    px, py = 0.5 + xn * q * k[0] * M / w, 0.5 + yn * q * k[0] * M / h; bad = ~((px >= 0) & (px < 1) & (py >= 0) & (py < 1)); return np.where(bad, np.nan, px), np.where(bad, np.nan, py)
+    px, py = 0.5 + xn * q * k[0] * M / w, 0.5 + yn * q * k[0] * M / h; bad = ~((px >= 0) & (px < 1) & (py >= 0) & (py < 1)); px, py = np.where(bad, np.nan, px), np.where(bad, np.nan, py)
+    return (1 - px, 1 - py) if R[1][2] > 0.5 else (px, py)  # a camera hung upside down: its pictures are kept turned upright, its rotation is not
 def pick(l):
     """The picture that has most of the house, new ones first where it is even."""
     best = None
