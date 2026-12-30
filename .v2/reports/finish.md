@@ -170,6 +170,8 @@ Waiting: `houses.bin` once after the last chain; then the lists. `streets.bin` h
 - 7ec7908df: `city` 6/6. 35cba229b (photo-factory 6, dryer): tsc, data, `book near` green, no building with two pages of 22,174.
 - 3166af35f (windows 4, fronts 7, plain 2): tsc, data, `book near` green, no building with two pages of 22,174.
 - dc28bb729 (fronts 9): tsc, data, `book near` green; browser `shaders` green on e65cf7d9a.
+- 6331ca1aa: browser `walls` 2/2 with 160 runs, `late` 15/15 (4.08 MB), `skyline` 8/8, `dryer` 15/16 beside another suite (a step of 31 ms where under 30 is asked), alone 16/16 twice.
+- `free` was red once on dbabf26c, caught in the gaps at -266,-3811 and -2326,2395, seed not known; since then eight runs green on 603a87747 and 4fa70dcf2, and the three gaps alone 22 times.
 
 ## The full set
 
