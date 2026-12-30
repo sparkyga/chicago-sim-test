@@ -61,7 +61,7 @@ export const CORNER: XZ[] = [[-712.7, -3233.7], [-711.3, -3231.4], [-698.4, -323
 const BODY: XZ[] = [CORNER[0], CORNER[1], ...CORNER.slice(6)];
 /** 3700 N Clark, on the corner of Waveland, 1910, after photographs of 2008 and 2021: pale yellow brick, a small tower with a slate cap on the corner, yellow teeth under the parapet, red awnings all around. */
 export function wavelandCorner(k: Kit) {
-  const y = 8.25, p = k.at(-693, -3238, 0, y), D = p.draw, gold = 0xcfb98c, tooth = 0xd6b877, H = 8.4, red = 0xc9242c, dark = 0x2b2826, R = mine(p, BODY);
+  const y = 8.25, p = k.at(-693, -3238, 0, y), D = p.draw, gold = 0xb59f7a, tooth = 0xbfa36c, H = 8.4, red = 0xc9242c, dark = 0x2b2826, R = mine(p, BODY);
   volume(p, R, -0.8, H, gold, B, { parapet: 0.7, roof: 0x8d8980 });
   /** Window with a flat pointed head of brick. */
   const pane = (S: Shape, z: number, w: number, blind = false) => { const v = 4.95, h = 2; if (blind) S.box(0.03, v + h / 2, z, 0.05, h, w, 0x96794f, B, 'k'); else win(S, 0.01, v, z, w, h, { cols: w > 1.2 ? 2 : 1, rows: w > 1.2 ? 1 : 2, frame: dark, trim: 0xb9ab90 }); for (const s of [1, -1]) S.quad([0.1, v + h, z + (s > 0 ? w / 2 + 0.12 : 0)], [0.1, v + h, z - (s > 0 ? 0 : w / 2 + 0.12)], [0.1, v + h + (s > 0 ? 0.34 : 0.14), z - (s > 0 ? 0 : w / 2 + 0.12)], [0.1, v + h + (s > 0 ? 0.14 : 0.34), z + (s > 0 ? w / 2 + 0.12 : 0)], tooth, 0); };
