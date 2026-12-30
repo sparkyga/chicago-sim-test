@@ -15,6 +15,7 @@ const SHOPS: Kind = { kind: 'store', trim: 'cream', frame: 'black', head: 'none'
 const STORE: Kind = { kind: 'bigbox', floors: 1, trim: 'cream', frame: 'black', head: 'none', top: 'coping', edge: 'none', marks: [], bay: 'none', shop: true, round: true };
 
 export const southportFlats: Page[] = [
+  { at: [-1191.4, -2616.2], what: '3400 N Southport at Roscoe, 1929: 13 flats over shops (records)', ...TWENTY, floors: 3, kind: 'store', round: true, base: 0.15, wall: 0x9a6a4a, win: 'pair', shop: true, sells: 'clothes', set: 1 },
   { at: [-1091.0, -3777.8], what: '3951 N Wayne, 2025: 31 flats in four floors of masonry over a garage, after its permits. Colors guessed', ...NOW, floors: 4, base: 0.3, high: 13.2, wall: 0x6a625c, side: 0x8f8780, round: true, win: 'french', type: 'balconies' },
   { at: [-1536.7, -3241.4], what: '3711-3715 N Ashland, 2008: twelve flats behind one front of masonry, balconies on every floor (records, permits). Colors guessed', ...LATE, floors: 4, base: 0.6, high: 13.4, wall: 0x8c5a48, win: 'french', marks: ['belt', 'garden'] },
   { at: [-3119.9, -3002.9], what: '3600 N Claremont and 2334 W Addison, 1928: 42 flats, red brick (records)', ...TWENTY, kind: 'brick', round: true, wall: 0x8a4d3d, win: 'pair', set: 1 },

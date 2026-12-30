@@ -12,7 +12,7 @@ def sky(im, game):
 def line(m):  # for each column the row that parts sky above from things below best
     s = np.where(m, 1, -1); c = np.vstack([np.zeros((1, m.shape[1])), np.cumsum(s, 0)]); return np.argmax(2 * c - c[-1], 0)
 if __name__ == '__main__':
-    S = json.load(gzip.open('.v2/seen.json.gz'))['p']; osm, B = look.load(); T = shapely.STRtree([b['poly'] for b in B]); C = collections.defaultdict(list); K = np.arange(-7, 7.01, 0.25)
+    S = json.load(gzip.open('.v2/seen.json.gz'))['p']; osm, B = look.load(); T = shapely.STRtree([b['poly'] for b in B]); C = collections.defaultdict(list); K = np.arange(-5.5, 5.51, 0.25)  # not a whole lot (7.6 m), or the neighbour fits as well
     for o in sys.argv[1:]:
         for g in json.load(open(f'{o}/all.json'))['L']:
             f = f"{o}/g_{g['a']}.jpg"
@@ -32,6 +32,6 @@ if __name__ == '__main__':
     for q, L in sorted(C.items(), key=lambda a: -len(a[1])):
         out = []
         for i, x, y, ax, e, d in L:
-            w = [(math.exp(-((x - a[1]) ** 2 + (y - a[2]) ** 2) / 2 / 40 ** 2), a[4]) for a in L if a[3] == ax]; m = sum(k * v for k, v in w) / sum(k for k, _ in w); k = int(np.argmin(m)); D[i] = [ax, float(K[k]), round(sum(k for k, _ in w), 1), round(float(m[28] - m[k]), 2)]; out.append((round(y if ax else x), float(K[k]), round(float(m[28] - m[k]), 2)))
+            w = [(math.exp(-((x - a[1]) ** 2 + (y - a[2]) ** 2) / 2 / 40 ** 2), a[4]) for a in L if a[3] == ax]; m = sum(k * v for k, v in w) / sum(k for k, _ in w); k = int(np.argmin(m)); D[i] = [ax, float(K[k]), round(sum(k for k, _ in w), 1), round(float(m[22] - m[k]), 2)]; out.append((round(y if ax else x), float(K[k]), round(float(m[22] - m[k]), 2)))
         print(q, len(L), 'pictures; place along the street, metres north or east that the houses are off, how much better:', ' '.join(f'{a}:{b:+.1f}({c})' for a, b, c in sorted(set(out))))
     json.dump(D, open(F, 'w'), indent=0)
