@@ -2,16 +2,17 @@
 No picture ever goes into the repository: everything that is fetched stays in $OUT/photos."""
 import collections, concurrent.futures as cf, glob, json, math, os, re, subprocess, sys, threading, time, urllib.error, urllib.parse, urllib.request
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../..'); os.chdir(ROOT); sys.path.insert(0, 'pipeline')
+for k in ('OMP_NUM_THREADS', 'OPENBLAS_NUM_THREADS'): os.environ.setdefault(k, '1')  # four processes at once are enough threads
 import numpy as np, pyproj, shapely
 import look
 from common import PLAY
 D = os.environ.get('OUT', '/tmp/v2out') + '/photos'; os.makedirs(D + '/tiles', exist_ok=True); os.makedirs(D + '/raw', exist_ok=True)
 UA = {'User-Agent': 'Claude-User/1.0 (reads reference photos)', 'Authorization': 'Bearer added-on-the-way'}
 P_ = pyproj.Transformer.from_crs('EPSG:4326', '+proj=tmerc +lat_0=41.92 +lon_0=-87.65 +k=1 +x_0=0 +y_0=0 +ellps=GRS80 +units=m +no_defs', always_xy=True)
-HAND = 4  # requests at once, no more
+HAND = int(os.environ.get('HAND', 4))  # requests at once, no more than four in all: HAND=2 for two runs side by side
 SLANT = float(os.environ.get('SLANT', 48))  # how far from the side a flat picture may look at a wall, in degrees: where only cameras rode that look ahead, 66 still shows a front, squeezed
 
-def get(u, tries=4, head=UA, t=90):
+def get(u, tries=4, head=UA, t=25):
     for k in range(tries):
         try: return urllib.request.urlopen(urllib.request.Request(u, headers=head), timeout=t).read()
         except urllib.error.HTTPError as e:
@@ -50,8 +51,10 @@ def lay(p, X, Y, Z, wide, high):
     if p[7] == 'fisheye': q = np.hypot(xn, yn) + 1e-9; th = np.arctan(q); t = th * th; f = th / q
     else: t = xn * xn + yn * yn; f = 1
     g = 1 + k[1] * t + k[2] * t * t; bad = bad | (1 + 3 * k[1] * t + 5 * k[2] * t * t <= 0.1); f = k[0] * f * g * max(wide, high); return xn * f, yn * f, bad  # far outside the picture the lens formula turns back on itself
+TURN = {}  # turns of ordinary pictures that turn.py has mended
 def upright(p):
     """World to camera. Flat pictures that were taken upside down come turned round already."""
+    if p[2] in TURN: return TURN[p[2]]
     R = rot(p[5]); return np.diag([-1, -1, 1]) @ R if not p[4] and R[1, 2] > 0.3 else R
 def rot(r):
     r = np.array(r, float); a = np.linalg.norm(r)
@@ -90,7 +93,7 @@ def sight(p, h, b, H, T):
     if not p[4]:  # a flat picture has to hold the front
         if p[7] not in ('perspective', 'fisheye', 'brown') or not p[6]: return None
         U, Y = np.meshgrid(np.linspace(h['u0'], h['u1'], 5), np.linspace(-1.5, max(b['h'], 5) - 2.5, 5)); x, y, bad = lay(p, m[0] + r[0] * U - p[0], m[1] + r[1] * U - p[1], Y, 1, p[9] / p[8]); see = ~bad & (x > -0.5) & (y > -0.5) & (x < 0.5) & (y < 0.5 * p[9] / p[8])
-        if see[:4].mean() < 0.9 or see[4].mean() < 0.4: return None  # all of the wall, and some of its top
+        if see[:4].mean() < 0.6 or see[4].mean() < 0.2: return None  # most of the wall; the turn of such pictures is off by some degrees, turn.py mends it later
     clear = 0
     for t in (0.12, 0.5, 0.88):
         e = (m[0] + r[0] * (h['u0'] + w * t) + n[0] * 0.4, m[1] + r[1] * (h['u0'] + w * t) + n[1] * 0.4); l = shapely.LineString([p[:2], e]); clear += not any(H[int(i)] is not b and H[int(i)]['poly'].area > 25 for i in T.query(l, predicate='intersects'))
@@ -125,3 +128,15 @@ def straight(a, p, h, ground, top, size, side=0.3, eye=2.4, foot=1.6, sky=2.2, s
     o = (g(y0, x0) * (1 - fx) + g(y0, x0 + 1) * fx) * (1 - fy) + (g(y0 + 1, x0) * (1 - fx) + g(y0 + 1, x0 + 1) * fx) * fy
     if bad is not None: o[bad] = 40
     return np.clip(o, 0, 255).astype(np.uint8), s, wide, tall, foot
+def walls(o, fine=1.5):
+    """How much of a flat view is walls and not branches: the share of its points on a straight edge that is level or upright. Of 276 strips read by helpers 4 of 69 with less than 0.033 could be told, 23 of 70 with more than 0.083."""
+    from scipy.ndimage import gaussian_filter as gf
+    ok = ~((np.abs(o.astype(int) - 40) < 4).all(2)); g = gf(o.astype(np.float32).mean(2), fine); gy, gx = np.gradient(g); X, Y, Q = (gf(v, fine * 2.7) for v in (gx * gx, gy * gy, gx * gy)); t = np.degrees(np.arctan2(2 * Q, X - Y) / 2)
+    m = ok & (np.hypot(gx, gy) > 3) & (np.hypot(X - Y, 2 * Q) / (X + Y + 0.5) > 0.75) & (np.minimum(np.abs(t), 90 - np.abs(t)) < 5); m[:3] = 0; m[-len(m) // 7:] = 0; return m.sum() / max(1, ok.sum())
+def stored(f):
+    """A file of arrays by name, {} if there is none."""
+    try: return dict(np.load(f))
+    except Exception: return {}
+def store(f, new):
+    """Adds to it, in one step, so that two runs side by side do not trip over each other."""
+    t = f'{f[:-4]}-{os.getpid()}.npz'; np.savez(t, **{**stored(f), **new}); os.replace(t, f)

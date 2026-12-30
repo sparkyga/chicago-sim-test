@@ -1,0 +1,18 @@
+-2404.7,875.9|2019-12|0.040|y|2|0|flat|brick tan|=|none|C|recess|triple 1 black|none|plain|home|large factory-like window over a wide double door|black|-|-
+-2240.3,1790.6|2018-12|0.040|y|2+b|8|flat|brick brown|cream|slant R 1-2|L|recess|tall 4 black|stone|-|home|iron fence, iron stair rails, arched light over the door|darkgreen|-|-
+-2123.1,869.9|2019-12|0.040|p|2|-|flat|brick orange|=|none|R|recess|wide 2 black|none|plain|home|modern front, dark flat canopy over the entry|-|-|-
+-2115,870.4|2019-12|0.040|y|3|-|flat|boards black|black|none|-|-|wide 1 black|none|plain|home|plain black box, light concrete wall at the ground floor|-|-|-
+-2013.9,869.2|2019-12|0.040|y|2|-|gable|boards lightgrey|grey|none|L|hood|pair 1 white|wood|eave|home|steep gabled roof over the entry|-|-|-
+-1881.1,1692.1|2019-12|0.040|y|3|4|flat|brick red|cream|none|R|recess|triple 2 white|stone|-|home|bands of rough stone, ornamental brick squares under the windows, double door|white|-|-
+-1853.6,1090|2019-12|0.040|p|3|6|flat|panels lightgrey|grey|none|-|-|wide 1 grey|none|-|home|tall glass front over all floors, dark strip beside it|-|-|-
+-1804.7,1318.2|2019-12|0.040|y|2|-|flat|brick red|cream|none|R|flat|tall 3 white|stone|cornice cream|home|bands of pale stone, dark brackets in the cornice|white|-|-
+-1800.8,1783.9|2019-12|0.040|y|2+a1|-|gable|brick darkred|white|square L 1|R|porch|tall 2 white|round|eave|home|white arched porch roof, small white bay window|wood|-|-
+-1792.6,824.9|2019-12|0.040|p|3|-|flat|stone limestone|cream|-|-|-|triple 2 black|none|stone|home|panels of red brick between windows, iron fence, wall lantern|-|-|-
+-1783.8,1234.5|2019-12|0.040|p|3|-|flat|stone limestone|=|none|-|stack|wide 2 black|none|plain|home|rough pale stone pier, dark steel balconies, brown brick inside|-|-|-
+-1777,1235.9|2019-12|0.040|y|2|-|gable|brick red|cream|none|-|-|tall 3 black|stone|eave|home|-|-|-|-
+-1774.2,1360.8|2019-12|0.040|y|1+a1|5|gable|brick darkblue|white|none|L|flat|tall 2 white|hood|eave|home|painted dark blue with white window caps, wooden stairs|white|-|-
+-1759.3,1359.1|2019-12|0.040|y|3|8|flat|brick orange|cream|slant L 1-3|R|recess|wide 3 black|stone|-|home|dark brick entrance part with orange arch, black iron stairs and fence|-|-|-
+-1688.2,821.7|2019-12|0.040|y|2|5|flat|brick white|black|none|R|recess|tall 3 black|none|gable|home|black timbered gable, black shutters, flower boxes, round-headed middle window|black|-|-
+-1681.3,1435.7|2019-12|0.040|y|3|0|flat|brick red|cream|none|L+R|flat|tall 3 white|stone|-|home|cream stone bands and diamonds, brick pilasters between the windows|black|-|-
+-1560.9,1147.1|2019-12|0.040|p|3|-|flat|brick darkbrown|black|none|-|-|wide 2 black|none|plain|home|wooden pergola on the roof terrace|-|-|-
+-1560.2,817|2019-12|0.040|y|2|-|flat|stucco grey|=|none|L|hood|french 1 white|none|plain|home|small balcony with iron rail, grey garden wall|-|-|-
