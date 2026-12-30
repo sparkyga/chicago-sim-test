@@ -256,7 +256,7 @@ export function row2149(k: Kit) {
 
 /** 939 W Armitage: pale stone, four storeys high and hardly six metres wide, with a stepped tower of bays right beside the platform of the L. */
 export function n939(k: Kit) {
-  const a: XZ = [-203.7, 218.1], b: XZ = [-208.9, 218], o = { body: 0xb9bdbe, trim: 0xd3d6d4, panel: 0xc6c9c8, frame: 0x6a6d6e, code: M.CONCRETE, square: true }, p = bays(k, a, b, 5.46, { ...o, w: 2.5, d: 1.5, y0: 4.7, y1: 15.6, sills: [5.5, 8.9, 12.4], h: 2 }, [3.95]), D = p.frame().draw, z = 2.6 - 3.95;
+  const a: XZ = [-203.7, 218.1], b: XZ = [-208.9, 218.3], o = { body: 0xb9bdbe, trim: 0xd3d6d4, panel: 0xc6c9c8, frame: 0x6a6d6e, code: M.CONCRETE, square: true }, p = bays(k, a, b, 5.46, { ...o, w: 2.5, d: 1.5, y0: 4.7, y1: 15.6, sills: [5.5, 8.9, 12.4], h: 2 }, [3.95]), D = p.frame().draw, z = 2.6 - 3.95;
   D.box(0.4, 16.4, z, 1.9, 1.5, 2.1, o.body, M.CONCRETE, 'b'); cornice(D, 1.35, 16.7, z, 2.1, 0.45, 0.6, o.trim, { step: 0.4, ends: 0.3 }); D.box(1.37, 16.3, z, 0.06, 0.5, 1.4, o.trim); for (const y of [5.2, 8.6, 12.1]) for (const s of [1, -1]) D.cyl(1.5, z + s * 1.12, y, y + 2.6, 0.11, 0.09, 8, o.trim);
   cornice(D, 0, 14.6, 1.2, 2.9, 0.5, 0.7, o.trim, { step: 0.4, ends: 0.1 }); D.box(0.06, 15.6, 1.2, 0.14, 0.7, 2.9, o.body);
 }
