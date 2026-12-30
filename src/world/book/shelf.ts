@@ -38,6 +38,7 @@ export const PARTS: Record<string, Part<Page[]>> = {
   bucktown: part(() => import('./bucktown'), (m) => m.bucktown),
   wickerpark: part(() => import('./wickerpark'), (m) => m.wickerpark),
   wickerparkhouses: part(() => import('./wickerpark-houses'), (m) => m.wickerparkhouses),
+  wickerparkmain: part(() => import('./wickerpark-main'), (m) => m.wickerparkmain),
   ukrainian: part(() => import('./ukrainian'), (m) => m.ukrainian),
   westtown: part(() => import('./westtown'), (m) => m.westtown),
   gooseisland: part(() => import('./gooseisland'), (m) => m.gooseisland),

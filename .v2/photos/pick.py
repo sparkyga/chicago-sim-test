@@ -22,6 +22,7 @@ SEEN = re.compile(r"\b(?:red|brown|tan|yellow|gold|golden|cream|white|grey|gray|
 def guessed(p):
     """Was this page of the book written from records, without anybody seeing the front? Such a page gives way to a photo."""
     if str(p.get('file')).endswith('Streets'): return False  # main streets looked at one by one
+    if re.search(r'after a street picture of 20', p['what']): return False  # read by hand off a picture, whatever else the page rests on
     if p.get('file') == 'rest': return not p.get('made') and not re.search(r'(?<!no )(?<!air )(photo|picture)', p['what'])  # that file says of itself that nobody has seen these fronts
     if re.search(r'street photo of 20\d\d', p['what']): return False  # written after a photo, whatever else the sentence says
     if re.search(r'Streets$|streets', p.get('file', '')) and not re.search(r'guess|no photo', p['what']): return False  # main streets were looked at one by one
