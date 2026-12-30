@@ -46,6 +46,8 @@ export interface Walker {
   slot: Spot | null; early: number; /** Seconds since the light has changed for them. */ react: number;
   /** Seconds that others have been in the way. */
   hemmed: number;
+  /** Metres a second to the side, left of the way ahead, while they stand and make room. */
+  aside: number;
   /** The dog is caught behind something: by how much the leash is too short, and for how long they have waited for it. */
   tug: number; tugged: number; /** The dog has found something to read: seconds they still wait for it, see animals/dogs.ts. */ heed: number; /** How much of their pace they walk at because of it. */ brisk: number;
   /** What they do besides, see doings.ts. */
@@ -144,7 +146,7 @@ export class Walkers {
   private make(x: number, y: number, z: number, walk: number, forth: boolean, line: Path, s: number): Walker {
     const scale = 0.885 + 0.11 * (this.rnd() + this.rnd()), who = this.somebody(x, z);
     const P = this.people.add({ x, y, z, mode: 'walk', speed: 1.3, scale, folk: who }), pace = (P.speed = this.doings.gait(P, GRAY.has(who.hair) && this.rnd() < 0.7));
-    const w: Walker = { p: P, own: this.doings.own(P), scale, walk, forth, line, s, pace, run: 0, still: 0, file: 0, slip: 0, next: -1, nextForth: true, keep: 0.12 + 0.3 * this.rnd(), dodge: 0, wait: 0, wave: 0, barred: 0, stuck: 0, hemmed: 0, tug: 0, tugged: 0, heed: 0, brisk: 1, slot: null, early: 0, react: 0, vx: 0, vz: 0,
+    const w: Walker = { p: P, own: this.doings.own(P), scale, walk, forth, line, s, pace, run: 0, still: 0, file: 0, slip: 0, next: -1, nextForth: true, keep: 0.12 + 0.3 * this.rnd(), dodge: 0, wait: 0, wave: 0, barred: 0, stuck: 0, hemmed: 0, aside: 0, tug: 0, tugged: 0, heed: 0, brisk: 1, slot: null, early: 0, react: 0, vx: 0, vz: 0,
       mate: null, mateScale: 1, apart: 0, third: null, thirdScale: 1, way: null, doing: 'join', rest: 0, ghost: false, spot: null, spot2: null, stop: null, idle: 'stand', since: 20 * this.rnd() };
     this.all.push(w);
     return w;
@@ -172,8 +174,8 @@ export class Walkers {
     const N = this.net, line = N.line(walk), W = this.world;
     at(line, s, p);
     for (const o of this.all) if (Math.hypot(o.p.x - p[0], o.p.z - p[1]) < 4) return null;
-    const y = W.top(p[0], p[1]).y;
-    if (W.floor(p[0], p[1], y + 8).y > y + 0.6) return null; // below a bridge, or in a hole that is covered
+    const y = N.low(walk) ? W.floor(p[0], p[1], W.surface(p[0], p[1]).y + 0.6).y : W.top(p[0], p[1]).y;
+    if (!N.low(walk) && W.floor(p[0], p[1], y + 8).y > y + 0.6) return null; // below a bridge, or in a hole that is covered
     const w = this.make(p[0], y, p[1], walk, forth, line, s);
     w.run = w.pace; this.ahead(w, 0.8, q);
     w.p.yaw = Math.atan2(p[0] - q[0], p[1] - q[1]);
@@ -226,7 +228,7 @@ export class Walkers {
     const N = this.net;
     let best = 12, walk = -1, s = 0;
     for (const w of walks) {
-      if (N.wk[w] !== WALK) continue;
+      if (N.wk[w] !== WALK || N.low(w)) continue;
       const L = N.line(w);
       for (let i = 0; i + 1 < L.n; i++) {
         const dx = L.x[i + 1] - L.x[i], dz = L.z[i + 1] - L.z[i], l = L.s[i + 1] - L.s[i] || 1, t = Math.max(0, Math.min(1, ((x - L.x[i]) * dx + (z - L.z[i]) * dz) / (l * l))), d = Math.hypot(L.x[i] + dx * t - x, L.z[i] + dz * t - z);
@@ -370,7 +372,7 @@ export class Walkers {
     for (const c of T.cars) if (c.kind === 4 && c.parked && c.errand!.stop && c.doors > 0.5) this.ride(c, T.time);
     for (const w of [...this.all]) {
       const P = w.p;
-      w.since += dt;
+      w.since += dt; if (!w.ghost && !w.spot && !w.vx && !w.vz) this.unpost(P, dt);
       if (w.way) { this.off(w, dt, you, T); if (w.mate && !(w.doing === 'sit' && w.spot2 && !w.way?.length)) this.beside(w, dt); continue; }
       let go = w.pace * this.doings.pace(w);
       { // the leash is at its end, or the dog has found something: they slow down within a step, and set off again as gently
@@ -406,7 +408,7 @@ export class Walkers {
         if (how === 'stays') { if (w.mate && w.own.stop!.what === 'chat') this.facing(w, dt); else if (w.mate) this.beside(w, dt); continue; }
         if (how === 'back') { w.forth = !w.forth; w.next = -1; }
       }
-      if (w.since > 14 && N.wk[w.walk] === WALK && w.next < 0 && this.rnd() < 0.16 * dt) { this.stray(w, you); if (w.way) continue; }
+      if (w.since > 14 && N.wk[w.walk] === WALK && !N.low(w.walk) && w.next < 0 && this.rnd() < 0.16 * dt) { this.stray(w, you); if (w.way) { this.off(w, dt, you, T); if (w.mate) this.beside(w, dt); continue; } } // off at once, without standing still for a moment
       const left = w.forth ? w.line.len - w.s : w.s;
       if (w.next < 0 && left < 3) this.choose(w);
       // At a kerb: wait for the light and for gaps.
@@ -462,12 +464,13 @@ export class Walkers {
       // Follow the line with the eyes a step ahead, so corners come out round.
       const off = Math.min(1.35, w.keep + w.dodge + wide * 0.4), tx = q[0] - hz * off - P.x, tz = q[1] + hx * off - P.z, tl = Math.hypot(tx, tz) || 1;
       let nx = P.x, nz = P.z;
-      const want = go, wry = Math.abs(turnBy(P.yaw, Math.atan2(-tx, -tz))); if (go && wry > 0.5) go *= Math.max(0.2, 1.35 - 0.7 * wry); // round first, then on
+      const want = go, wry = Math.abs(turnBy(P.yaw, Math.atan2(-tx, -tz))); if (go && wry > 0.5) go *= Math.max(0.2, 1.45 - 0.9 * wry); // round first, then on
       go = w.run = ramp(w.run, go, P.led ? 3 * dt : dt); /* a leash does not wait */ if (go < 0.05) go = w.run = 0;
-      if (go) { nx += (tx / tl) * go * dt; nz += (tz / tl) * go * dt; } else if (Math.abs(w.dodge) > 0.08 && side) { const k = Math.sign(w.dodge) * Math.min(1, 2.4 * (Math.abs(w.dodge) - 0.08)); this.ahead(w, 0, p); const ax = P.x - hz * k * 0.9 * dt, az = P.z + hx * k * 0.9 * dt, far = Math.hypot(ax - p[0], az - p[1]); if (far < 1.25 || far < Math.hypot(P.x - p[0], P.z - p[1])) { nx = ax; nz = az; } } // aside, but not off the walk
+      { const k = !go && Math.abs(w.dodge) > 0.08 && side ? Math.sign(w.dodge) * Math.min(1, 2.4 * (Math.abs(w.dodge) - 0.08)) * 0.7 : 0; w.aside += Math.max(-2.4 * dt, Math.min(2.4 * dt, k - w.aside)); }
+      if (go) { nx += (tx / tl) * go * dt; nz += (tz / tl) * go * dt; } if (Math.abs(w.aside) > 0.02) { this.ahead(w, 0, p); const ax = nx - hz * w.aside * dt, az = nz + hx * w.aside * dt, far = Math.hypot(ax - p[0], az - p[1]); if (far < 1.25 || far < Math.hypot(P.x - p[0], P.z - p[1])) { nx = ax; nz = az; } else w.aside = 0; } // aside, but not off the walk
       const real = this.step(w, nx, nz, dt, you), moving = go > 0 || real > 0.3 * dt || want > 0; w.still = moving ? 0 : w.still + dt;
       P.mode = w.still < 0.25 && (moving || P.mode === 'walk') ? 'walk' : 'stand'; P.speed = go || w.pace;
-      if (moving) face(P, Math.atan2(-tx, -tz), 7, dt);
+      if (moving && (go || !(w.wait > 0))) face(P, Math.atan2(-tx, -tz), 7, dt); // whoever waits has been turned already, to the other side of the street
       if (w.mate) this.beside(w, dt);
       // Progress along the line is what they covered in its direction.
       if (go) {
@@ -485,6 +488,13 @@ export class Walkers {
 
   }
 
+  /** Whoever stands gets out of a post that has been put up right there since, as when a block or a place built by hand has just come. Those who walk go round it anyway. */
+  private unpost(P: Person, dt: number) {
+    for (const q of this.world.collision.columns(P.x, P.z, 0.2)) {
+      const dx = P.x - q.x, dz = P.z - q.z, d = Math.hypot(dx, dz) || 0.01, deep = q.r + 0.16 - d; if (deep <= 0.02 || q.soft || q.y1 < P.y + 0.35 || q.y0 > P.y + 1.7) continue;
+      const k = Math.min(deep, 0.7 * dt) / d; P.x += dx * k; P.z += dz * k;
+    }
+  }
   /** Nobody sits there any more. */
   private free(w: Walker) { if (w.spot) w.spot.who = null; if (w.spot2) w.spot2.who = null; w.spot = w.spot2 = null; }
 
@@ -590,7 +600,7 @@ export class Walkers {
       return;
     }
     const dx = way[0] - P.x, dz = way[1] - P.z, d = Math.hypot(dx, dz);
-    if (d < (way.length === 2 && w.doing !== 'join' ? 0.12 : 0.3)) { way.splice(0, 2); w.ghost = (w.doing === 'in' || w.doing === 'board') && way.length <= 2; if (way.length) this.off(w, dt, you, T); return; }
+    if (d < (way.length === 2 && w.doing !== 'join' ? 0.12 : 0.3)) { way.splice(0, 2); w.ghost = (w.doing === 'in' || w.doing === 'board') && way.length <= 2; if (way.length) { this.off(w, dt, you, T); return; } if (w.doing === 'join') this.step(w, P.x + (dx / d) * Math.min(w.run * dt, d), P.z + (dz / d) * Math.min(w.run * dt, d), dt, you); if (w.doing !== 'sit') this.off(w, 0, you, T); return; } // the last stride too, and on without standing still for a moment
     let go = w.pace * (w.ghost ? 0.8 : 1);
     const hx = dx / d, hz = dz / d, block = (x: number, z: number, r: number) => { const ex = x - P.x, ez = z - P.z, f = ex * hx + ez * hz; return f > 0 && f < r + 0.75 && Math.abs(ez * hx - ex * hz) < r + BODY; };
     if (Math.abs(you.y - P.y) < 2 && block(you.x, you.z, you.r)) go = 0;
@@ -644,13 +654,14 @@ export class Walkers {
         const nx = M.x + (x - M.x) * k, nz = M.z + (z - M.z) * k; for (const o of this.all) if (o !== w && !o.ghost && k && Math.abs(o.p.x - nx) < 1.2 && Math.abs(o.p.z - nz) < 1.2) for (const q of [o.p, o.mate, o.third]) if (q) { const e = Math.hypot(q.x - nx, q.z - nz); if (e < 0.47 && e < Math.hypot(q.x - M.x, q.z - M.z)) k = 0; }
       }
     }
-    const ox = M.x, oz = M.z, far = Math.hypot(x - M.x, z - M.z), most = now ? 1 : Math.min(1, ((far > 1 ? 3 : 2) * dt) / (far * k || 1)); k *= most;
+    const ox = M.x, oz = M.z, far = Math.hypot(x - M.x, z - M.z), to = Math.atan2(M.x - x, M.z - z), wry = Math.abs(turnBy(M.yaw, to)); if (!now && far > 0.3 && wry > 0.6) k *= Math.max(0.12, 1.35 - 0.75 * wry); // round first, then on
+    const most = now ? 1 : Math.min(1, ((far > 1 ? 3 : 2) * dt) / (far * k || 1)); k *= most;
     M.x += (x - M.x) * k; M.z += (z - M.z) * k; if (!now) this.off2(w, M, dt);
     if (now) M.y = P.y; else M.y += (W.floor(M.x, M.z, M.y + 0.55).y - M.y) * (1 - Math.exp(-16 * dt));
     const v = dt > 0 ? Math.hypot(M.x - ox, M.z - oz) / dt : 0;
     M.mode = P.mode === 'walk' || v > 0.35 ? 'walk' : 'stand'; M.speed = Math.max(0.7, w.pace, v > 1.8 ? v : 0) / Math.sqrt(w.mateScale);
     // They look where both are going, and only when they have to catch up or go round, where that leads them.
-    { const way = v > 0.5 ? turnBy(P.yaw, Math.atan2(ox - M.x, oz - M.z)) : 0, yaw = P.yaw + (far > 0.6 || P.mode !== 'walk' ? way : Math.max(-0.35, Math.min(0.35, way))); if (now) M.yaw = yaw; else face(M, yaw, 6, dt); }
+    { const way = v > 0.5 || (far > 0.6 && wry > 0.6) ? turnBy(P.yaw, far > 0.6 ? to : Math.atan2(ox - M.x, oz - M.z)) : 0, yaw = P.yaw + (far > 0.6 || P.mode !== 'walk' ? way : Math.max(-0.35, Math.min(0.35, way))); if (now) M.yaw = yaw; else face(M, yaw, 6, dt); }
     if (w.third) this.last(w, dt, now);
   }
 

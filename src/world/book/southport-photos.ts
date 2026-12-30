@@ -223,7 +223,6 @@ export const seen = photos([
   [-2547, -2899.7, '10q2a410650-022c-4-3f00'], // 3537 N Hoyne: white wooden stairs, stone base
   [-2588.5, -2905.9, '10u17413650-0824-4-3f01', { gable: [5.9, 9.3, 1] }], // 3538 N Hoyne: dark blue-black front, bare grey concrete base
   [-2544.9, -2916, '200280000120122404-3f0-'], // 3541 N Hoyne: black porch, pale stairs
-  [-2554.8, -2954.8, '500--030070-08-00213f0-'], // 3549 N Hoyne: green shopfront, round green awnings, door on cut corner
   [-2539.8, -2765.4, '10j29400550-082d-4-3f00'], // 3457 N Hoyne Ave: black door, black metal roof band over ground floor, stone base
   [-2541.3, -2860.2, '30e26000050-0204-4-3f00'], // 3523 N Hoyne Ave: rough mixed stone front, pale chimney right
   [-2540.5, -2876.5, '10q27412650-024c-4-3f10'], // 3529 N Hoyne Ave: brown door, broad white boards, stone porch base
@@ -257,7 +256,6 @@ export const seen = photos([
   [-1246.4, -3297.2, '10k-9411650-1220-4-380-'], // 3727 N Janssen: brown shingled porch roof, white wooden stairs, narrow evergreens
   [-1247.3, -3311.4, '20741112300-020204-381-'], // 3731 N Janssen: projecting brick quoins, small second door right
   [-1244.9, -3320.2, '20039110021-120c05-380-', { high: 11.601 }], // 3733 N Janssen: white door, grey stone base, small stone ornaments
-  [-1247.7, -3336.4, '10j27410650-1240-4-3840'], // 3739 N Janssen: balcony with white railing over the porch
   [-1290.2, -3342, '10o28410650-1801-4-3802'], // 3740 N Janssen: band of green shingles between floors, brown wooden stairs
   [-1291.2, -3350, '204274100---0-2004-382-'], // 3742 N Janssen: white wooden porch on the right half
   [-1246.8, -3350.5, '20632010021-0--004-382-'], // 3743 N Janssen
@@ -379,7 +377,6 @@ export const seen = photos([
   [-955.2, -3602.4, '20035011330-050404-3d0-'], // 3849 N Lakewood: glass blocks in basement, wooden entrance door, lower wing right
   [-996.4, -3535.6, '60j2750051200214-4-3d0-', { high: 8.801 }], // 3824 N Lakewood Ave: plain smooth front, dark metal cornice, grey door
   [-2779.8, -2341.4, '20023002050-080004-3810'], // 3252 N Leavitt: small pale stone squares in gable
-  [-2738.3, -2350.2, '10n22411650-0--0-4-3f0-'], // 3255 N Leavitt: very tall white framed window group in the middle
   [-2781.5, -2356.7, '20127010521-0--504-382-'], // 3258 N Leavitt: corner house, pale bands
   [-2729, -2357.9, '10j-1450650-1801-4-3f4-'], // 3259 N Leavitt: blue barred door, blue band over ground floor, former shop at corner
   [-2734.5, -2384.2, '20327000000-0--404-3f2-'], // 3301 N Leavitt: pale stone window frames, roof structure set back
@@ -559,7 +556,6 @@ export const seen = photos([
   [-1044.8, -3341.5, '202283300120122404-3d0-'], // 3739 N Wayne: red door, dark red porch roof, red brown cornice
   [-1091.5, -3349.6, '20228002050-080404-3d01', { gable: [8.6, 12.5, 2] }], // 3740 N Wayne: steep black gable over right half, arched stone door
   [-1040.9, -3351.3, '20629030021-122404-3d0-'], // 3741 N Wayne: white porch with gable and columns, wooden double door
-  [-1092.6, -3360.1, '209270104120080404-3d2-'], // 3744 N Wayne: ornate pale stone frames, curved hood over door, bluish brick
   [-1045.7, -3361.3, '30c2920151200204-5-3d0-', { high: 9.101 }], // 3745 N Wayne: grey door, tall french windows on first floor
   [-1092.9, -3367.7, '20735001030-180404-3fh-'], // 3746 N Wayne: red door, green tile roof edge at right, octagonal bay
   [-1045.6, -3369.7, '30d2800001201224-4-3d0-'], // 3747 N Wayne: white wooden porch, wooden door

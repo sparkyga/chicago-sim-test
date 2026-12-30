@@ -1,0 +1,80 @@
+59|w
+60|y|1|0|flat|brick tan|=|none|R|flat|wide 2 grey|none|plain|shop -|stone ornament in middle of parapet, grey gabled house behind
+61|h
+62|p|3+b|-|flat|brick red|cream|none|-|-|-|stone|step|home|small stone diamonds in the parapet
+63|y|3|-|flat|brick darkred|=|none|-|-|tall 2 white|brick|step|home|wide window group in the middle, single windows at both sides
+64|p|-|-|flat|panels green|=|none|-|-|-|none|plain|-|slim high tower with greenish glass front, lower part at left
+65|h
+66|w
+67|y|3|-|flat|brick darkred|cream|slant LR 1-3|-|-|-|-|plain|home|deep courtyard between two wings with bays
+68|w
+69|w
+70|p|3|-|flat|brick red|grey|none|-|-|pair 2 white|stone|plain|home|plain grey band at the top, stone bands across the front
+71|h
+72|y|5|0|flat|brick cream|=|none|-|-|-|none|plain|garage|dark red brick recessed parts between pale brick piers
+73|w
+74|y|4|0|-|brick rose|cream|none|R|recess|tall 1 black|stone|-|garage|balconies set into the left side, pale stone ground floor, iron fence
+75|p|3+b|-|flat|brick red|cream|none|L|-|-|stone|-|home|rough stone base, large tree before the front
+76|p|2|-|flat|concrete grey|black|none|-|-|wide 1 black|none|plain|home|dark glass front beside blank concrete panel, rough stone garden wall
+77|y|4+b|7|flat|brick red|cream|none|R|recess|french 3 black|stone|-|home|wide recessed balconies with brick posts, top floor set back, iron fence
+78|w
+79|p|2|-|flat|brick white|=|none|-|-|wide 1 black|none|plain|home|long dark window band upstairs, low rough stone wall
+80|h
+1|p|1|0|flat|concrete grey|=|none|-|-|-|none|plain|garage|open parking deck, high wire fence on its roof
+2|y|7|0|flat|brick red|cream|none|C|recess|triple 5 white|stone|stone|garage|cream stone base and two cream top floors, recessed balconies both sides
+3|h
+4|y|1|0|flat|brick darkbrown|=|none|-|flat|-|-|plain|shop -|low row of dark shopfronts, dark red panel on parapet
+5|p|1|0|flat|brick orange|cream|none|R|flat|wide 1 black|stone|plain|shop wine|pale band over wide shop windows
+6|h
+7|p|3+b|-|flat|brick darkred|cream|none|-|-|tall 3 white|brick|step|home|raised middle of parapet, pale stone sills
+8|y|5|0|flat|brick tan|brown|none|L|recess|wide 4 white|none|plain|home|four tall dark brick arches framing the window columns
+9|w
+10|p|-|-|flat|panels grey|=|none|-|-|-|none|plain|home|glass and panel tower in two heights, taller part right
+11|p|3|-|flat|concrete grey|black|none|-|-|wide 2 black|none|plain|home|blank concrete box overhanging a dark ground floor, slanted corner
+12|y|10|-|flat|brick cream|cream|none|-|-|pair 2 black|stone|stone|home|narrow tower, pale stone base, ornate stone top, brown brick strips
+13|y|-|-|flat|concrete grey|=|none|-|-|small 1 black|none|plain|home|tower with blank concrete wall, one column of windows right
+14|y|-|0|flat|concrete grey|=|none|-|-|wide 9 black|none|cornice|home|tower with tall concrete ribs flaring into a wide overhanging top
+15|y|3+b|7|flat|stone tan|=|slant L 1-3|R|porch|tall 4 black|stone|plain|home|porch and stairs of pale green wood
+16|y|3+b|6|flat|brick yellow|=|slant R 1-3|L|awning|tall 4 black|stone|plain|home|corbelled brick band under third floor, red brick base
+17|y|3+b|7|flat|brick yellow|=|slant L 1-3|R|porch|tall 4 black|stone|plain|home|corbelled brick band under third floor, black porch
+18|y|2+a1|7|gable|brick red|white|none|R|flat|tall 3 black|arch|eave|home|wide white eaves, brick stairs
+19|y|2+a1|-|gable|boards brown|red|none|R|full|tall 3 white|none|eave|home|weathered upright boards, dark red balcony, cream brick ground floor
+20|w
+21|y|8|0|flat|stone brown|=|round R 2-8|-|awning|tall 5 black|stone|cornice|shop -|rough dark stone, rounded corner, wavy bays, dark top floor
+22|p|3+b|-|flat|brick darkred|cream|slant LR 1-3|-|-|-|stone|stone|home|two wings round a narrow courtyard
+23|y|4|0|flat|brick black|white|none|C|flat|wide 8 black|none|plain|home|dark front with broad white upright panels, small lights along base
+24|y|3+b|7|flat|brick darkred|cream|square LR 1-3|C|recess|triple 2 white|stone|cornice|home|two dark overhanging roofs, narrow recess with small balcony between
+25|y|2|0|flat|brick red|=|none|R|recess|pair 2 black|none|plain|home|blank brick walls, garden wall in front, covered passage right
+26|w
+27|y|18|0|flat|brick darkbrown|grey|slant LR 2-18|C|awning|tall 14 white|stone|stone|home|gothic tower, three grey stone bay columns with turrets, stone base
+28|y|19|-|flat|brick darkbrown|=|none|-|-|small 3 white|none|plain|home|slim plain brick tower, three columns of small windows
+29|h
+30|y|4|1|flat|brick darkred|cream|round R 1-4|R|recess|triple 4 black|stone|stone|home|stone balustrade on roof, stone stripes, curved stone balconies
+31|p|-|0|flat|concrete cream|=|none|C|awning|wide 6 black|none|-|home|pale upright ribs, air conditioners under windows, dark ground floor
+32|p|3|-|flat|brick red|cream|square L 1-3|-|-|tall 2 white|stone|stone|home|attached to pale stone twin on the right, iron fence
+33|y|3|2|flat|stone greystone|=|slant LR 1-3|C|porch|tall 8 white|stone|gable|home|curved stone porch with balustrade, iron arch gate
+34|y|3+b|5|flat|brick red|brown|square L 1-3|R|flat|pair 2 white|stone|stone|home|painted red, white glass door
+35|y|2+b|10|mansard|brick red|cream|square L 1-2|R|hood|pair 2 black|stone|cornice|home|purple door, black stairs, pale stone basement, black shingled top
+36|p|2|-|mansard|brick red|cream|-|R|full|pair 1 black|stone|cornice|home|dark porch with iron lattice posts and a balcony on top
+37|p|4|-|flat|brick cream|brown|none|-|-|wide 6 white|none|plain|home|broad cream brick piers alternating with dark brown brick
+38|y|2|-|flat|brick tan|black|none|C|flat|wide 1 black|none|plain|home|red door, black band under long window strip, brick chimney right
+39|y|2|5|flat|brick tan|darkgrey|none|C|recess|wide 1 black|none|plain|home|dark band under long window strip, chimney left, hedges, iron gate
+40|p|1|0|flat|brick brown|=|none|-|-|-|-|plain|shop -|long low shop row, pale closed panels
+41|y|-|0|flat|brick brown|grey|-|C|awning|-|none|-|home|very tall tower, brown brick ribs, dark peaked entrance canopy
+42|p|4+b|2|flat|brick brown|cream|none|R|recess|tall 1 black|stone|-|garage|deep recessed balconies left, pale stone base
+43|y|5|0|flat|brick red|=|none|-|-|wide 7 -|none|plain|home|green glass, green glass band across right half
+44|y|3|4|flat|brick darkred|cream|none|L|recess|tall 3 black|stone|step|home|battlements, round stone door arch, tall round window, stone balcony
+45|y|3|2|flat|stone greystone|=|slant R 1-3|L|awning|tall 5 white|hood|cornice|home|dark cornice, half round window over the door
+46|y|3|-|flat|brick red|cream|none|-|-|triple 2 white|none|cornice|home|dark overhanging cornice, raised brick rectangles, tall evergreen hedge
+47|p|3+b|6|flat|brick darkred|cream|slant R 1-3|L|flat|tall 4 -|stone|-|home|pale stone bands and stone basement
+48|y|6|0|flat|brick red|=|none|C|recess|wide 9 white|none|plain|home|taller middle part, lower wings
+49|y|2|4|flat|brick tan|white|none|C|recess|wide 1 black|none|plain|home|orange wood band under long window strip, low stone garden wall
+50|y|5|0|flat|brick cream|=|none|C|awning|wide 4 white|none|plain|garage|long dark green canopy across the ground floor
+51|y|5|0|flat|brick darkbrown|beige|none|L|recess|wide 4 white|none|plain|garage|beige panels between dark brick piers, blue grey ground floor
+52|y|5|0|flat|brick cream|brown|none|C|recess|wide 7 white|none|plain|garage|brown panels under some windows
+53|p|2|-|flat|-|=|none|C|recess|-|none|plain|home|blank grey block over black double door, low stone garden wall
+54|w
+55|p|4+b|7|flat|brick red|cream|none|R|recess|triple 1 black|none|-|home|recessed balconies on every floor, pale stone base
+56|w
+57|p|2|-|flat|brick white|=|none|R|flat|wide 1 black|none|plain|home|long dark window strip on the upper floor
+58|h

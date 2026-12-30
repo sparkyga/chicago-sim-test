@@ -1,7 +1,7 @@
 import { M } from '../../game/art';
 import type { Shape } from '../../world/build/shape';
 import { glaze, win } from '../exteriors/facade';
-import { awning, box, write, type Draw, type Kit, type Place } from '../exteriors/kit';
+import { awning, box, write, type Draw, type Kit } from '../exteriors/kit';
 
 /** Clybourn between Webster and the bend at Greenview, the northeast side: a row where everybody knows the pizza. After a picture taken from the air in 2025. */
 const CUT = M.CONCRETE, G = M.GLOSS, B = M.BRICK, DARK = 0x25272a, STONE = 0xcfc4a6;
@@ -9,9 +9,6 @@ const text = (t: string, ink: string, bg: string, font?: string): Draw => (c, w,
 const sheet = (D: Shape, z0: number, z1: number, y0: number, y1: number, c: number, m = 0, x = 0.03) => D.quad([x, y0, z1], [x, y0, z0], [x, y1, z0], [x, y1, z1], c, m);
 const pane = (D: Shape, z0: number, z1: number, y0: number, y1: number, n: number, seed: number, bar = DARK, x = 0.06, lit = 0.6) => glaze(D, x, y0, y1, z0, z1, n, 1, { glass: 0x4d5a60, bar, lit, seed, wide: 0.1 });
 const way = (D: Shape, z: number, w: number, c: number, x = 0.06, h = 2.5) => { D.box(x, h / 2, z, 0.1, h, w, c, 0, 'kb'); sheet(D, z - w * 0.32, z + w * 0.32, 0.5, h - 0.2, 0x59676c, M.WINDOW, x + 0.07); };
-/** Board that hangs out over the walk, painted on both sides. */
-function hung(p: Place, z: number, y: number, w: number, h: number, draw: Draw, key: string, c = DARK) { p.draw.box(0.35 + w / 2, y, z, w, h, 0.22, c); for (const s of [1, -1]) p.board(w - 0.1, h - 0.1, draw, 0.35 + w / 2, y, z + s * 0.13, { a: (-s * Math.PI) / 2, key, px: 70 }); }
-
 export function clybournRow(k: Kit) {
   // 2231: red brick, belts of stone, one round arch; at its right a tower of pressed metal, blue as steel, with a roof like a pyramid.
   { const p = k.wall(-1255.77, -252.85, -1250.78, -247.94), D = p.draw, l = 7, BLUE = 0x6d7a88, PALE = 0x8593a0; sheet(D, -l / 2, l / 2, -0.4, 10.6, 0x9c4a35, B); for (const y of [3.9, 5.2, 7.4, 8.6]) D.box(0.06, y, 1.2, 0.14, 0.2, l - 2.4, STONE, CUT, 'k'); D.box(-0.05, 10.65, 0, 0.4, 0.16, l, 0xb9b0a0, 0, 'k');
@@ -32,8 +29,6 @@ export function clybournRow(k: Kit) {
   { const p = k.wall(-1217.97, -215.98, -1212.22, -210.14), D = p.draw, l = 8.2, ROSE = 0xb4695f; sheet(D, -l / 2, l / 2, -0.4, 10.4, 0x8f4636, B); for (const [z, y] of [[-2.9, 4.6], [-2.9, 7.7]]) win(D, 0.05, y, z, 1, 1.9, { cols: 1, rows: 2, frame: 0xdcd7cb, trim: 0x9a5546 }); D.quad([0.1, 10.4, l / 2], [0.1, 10.4, -l / 2], [-1.7, 13.6, -l / 2], [-1.7, 13.6, l / 2], 0x6d6c6c, M.SHINGLE); D.box(0.15, 10.4, 0, 0.5, 0.26, l + 0.1, 0x8a5148, 0, 'k'); D.box(-0.5, 11.9, -1.6, 1.5, 1.7, 1.5, 0xc9c6bd, 0, 'kb'); win(D, 0.26, 11.3, -1.6, 0.9, 1.1, { cols: 1, rows: 2, frame: 0xdcd7cb, trim: 0xe4e0d5, sill: false });
     const O: [number, number][] = [[0, 3], [1.1, 2], [1.1, 0.4], [0, -0.6]]; for (let i = 0; i < 3; i++) { const [a, b] = [O[i], O[i + 1]], m = (t: number, y: number, e = 0) => [a[0] + (b[0] - a[0]) * t + e, y, a[1] + (b[1] - a[1]) * t]; D.quad(m(0, 3.7), m(1, 3.7), m(1, 10), m(0, 10), ROSE, M.BOARDS); for (const y of [4.7, 7.8]) { D.quad(m(0.14, y, 0.03), m(0.86, y, 0.03), m(0.86, y + 1.9, 0.03), m(0.14, y + 1.9, 0.03), 0xdcd7cb, 0, true); D.quad(m(0.2, y + 0.1, 0.06), m(0.8, y + 0.1, 0.06), m(0.8, y + 1.8, 0.06), m(0.2, y + 1.8, 0.06), 0x46535a, i % 2 ? M.WINDOW : G, true); } } D.quad([0, 10, -0.6], [1.1, 10, 0.4], [1.1, 10, 2], [0, 10, 3], 0x8a5148); D.quad([0, 3.7, 3], [1.1, 3.7, 2], [1.1, 3.7, 0.4], [0, 3.7, -0.6], 0x8a5148); p.block([[0, 3], [0, -0.6], [1.1, 0.4], [1.1, 2]], 3.7, 10);
     pane(D, -3.4, 0.9, 0.5, 2.7, 4, 7, DARK, 0.06, 1); way(D, 2.2, 1.1, DARK); awning(p, 0, 7.8, 2.6, 1.6, 0x24479a); p.board(4, 0.4, text('WHALE TALE', '#eee9dc', '#24479a'), 1.65, 2.46, 0); }
-  // 2203: a low bar of pale plaster under a wide gable, its board black.
-  { const p = k.wall(-1200.87, -199.96, -1195.09, -194.55), D = p.draw, l = 7.9; sheet(D, -l / 2, l / 2, -0.4, 5, 0xc9b28d, CUT); D.quad([0.04, 5, l / 2], [0.04, 5, -l / 2], [0.04, 7.2, 0], [0.04, 7.2, 0], 0xc9b28d, CUT); D.beam([0.1, 5, l / 2 + 0.1], [0.1, 7.3, 0], 0.18, 0x6b4a35); D.beam([0.1, 5, -l / 2 - 0.1], [0.1, 7.3, 0], 0.18, 0x6b4a35); pane(D, -3, 0.6, 1, 2.6, 3, 9, 0x4a3427, 0.06, 1); way(D, 2, 1.1, 0x4a3427); awning(p, 2, 1.8, 2.6, 1.2, 0xe4dfd0); hung(p, -0.6, 4.4, 1.9, 1.1, text("BECK'S", '#f0ece0', '#1f2124', 'Georgia, serif'), 'becks'); }
 }
 
 /** 2219, finished in 2022: five storeys of dark brick, two strips of windows with light grey panels between them, balconies of steel in the corners, the walls to the neighbors painted black. */

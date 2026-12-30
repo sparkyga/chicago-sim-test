@@ -204,9 +204,9 @@ export function buildGround(p: Pack, size: number, D: DeckGrid | null = null, le
       put(2, bx, yb, bz, nx, 0, nz, C.CURB); put(3, ax, ya, az, nx, 0, nz, C.CURB);
       quad();
       if (cap) continue;
-      const w = 0.16, e = 0.006;
+      const w = 0.16, e = 0.008, back = (x: number, z: number, y: number, k: number) => { const h = up(x - nx * w, z - nz * w, k); return (Math.abs(h - y) < 0.05 ? h : y) + e; }; // the stone follows the paving behind it, or one of them would show through the other
       put(0, ax, ya + e, az, 0, 1, 0, C.CURB); put(1, bx, yb + e, bz, 0, 1, 0, C.CURB);
-      put(2, bx - nx * w, yb + e + dip(bx, bz) - dip(bx - nx * w, bz - nz * w), bz - nz * w, 0, 1, 0, C.CURB); put(3, ax - nx * w, ya + e + dip(ax, az) - dip(ax - nx * w, az - nz * w), az - nz * w, 0, 1, 0, C.CURB);
+      put(2, bx - nx * w, back(bx, bz, yb, 2), bz - nz * w, 0, 1, 0, C.CURB); put(3, ax - nx * w, back(ax, az, ya, 0), az - nz * w, 0, 1, 0, C.CURB);
       quad();
     }
   }
@@ -242,8 +242,11 @@ export function buildGround(p: Pack, size: number, D: DeckGrid | null = null, le
       const [ax, az, bx, bz] = [dkbx[i * 4] * q, dkbx[i * 4 + 1] * q, dkbx[i * 4 + 2] * q, dkbx[i * 4 + 3] * q], ya = dkbz[i * 2] * 0.01, yb = dkbz[i * 2 + 1] * 0.01;
       face(ax, az, bx, bz, ya - 0.04, yb - 0.04, ya + CURB_H, yb + CURB_H, 1, C.CURB);
     }
+    /** The map leaves out pieces of a wall shorter than a hand or two where a block ends, and one could look through the slit: the end of a wall from a to b that close to the edge of the block goes on up to it. */
+    const seam = (ax: number, az: number, x: number, z: number): [number, number] => { const l = Math.hypot(x - ax, z - az) || 1, u = (x - ax) / l, v = (z - az) / l; let t = 0.4; for (const [p, d] of [[x, u], [z, v]]) if (Math.abs(d) > 0.3) t = Math.min(t, (d > 0 ? size - p : -p) / d); return t < 0.4 && t > 0.002 ? [x + u * t, z + v * t] : [x, z]; };
     for (let i = 0; i < de; i++) {
-      const [ax, az, bx, bz] = [dex[i * 4] * q, dex[i * 4 + 1] * q, dex[i * 4 + 2] * q, dex[i * 4 + 3] * q], ya = dez[i * 2] * 0.01, yb = dez[i * 2 + 1] * 0.01;
+      let [ax, az, bx, bz] = [dex[i * 4] * q, dex[i * 4 + 1] * q, dex[i * 4 + 2] * q, dex[i * 4 + 3] * q]; const ya = dez[i * 2] * 0.01, yb = dez[i * 2 + 1] * 0.01;
+      if (dek[i] === 5) { [ax, az] = seam(bx, bz, ax, az); [bx, bz] = seam(ax, az, bx, bz); }
       if (dek[i] === 0 && ((ax === bx && (ax < 0.01 || ax > size - 0.01)) || (az === bz && (az < 0.01 || az > size - 0.01)))) continue; // the slab goes on in the next chunk
       const wall = dek[i] === 2 || dek[i] === 5, l = Math.hypot(bx - ax, bz - az) || 1, th = dek[i] ? det[i] * 0.1 : 0.35, up = wall ? 0.86 : CURB_H; // 5 is the wall of a bank, 6 its side
       face(ax, az, bx, bz, ya - th, yb - th, ya + up, yb + up, 1, dek[i] === 4 ? C.DECK : C.WALL);

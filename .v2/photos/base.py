@@ -9,6 +9,7 @@ D = os.environ.get('OUT', '/tmp/v2out') + '/photos'; os.makedirs(D + '/tiles', e
 UA = {'User-Agent': 'Claude-User/1.0 (reads reference photos)', 'Authorization': 'Bearer added-on-the-way'}
 P_ = pyproj.Transformer.from_crs('EPSG:4326', '+proj=tmerc +lat_0=41.92 +lon_0=-87.65 +k=1 +x_0=0 +y_0=0 +ellps=GRS80 +units=m +no_defs', always_xy=True)
 HAND = 4  # requests at once, no more
+SLANT = float(os.environ.get('SLANT', 48))  # how far from the side a flat picture may look at a wall, in degrees: where only cameras rode that look ahead, 66 still shows a front, squeezed
 
 def get(u, tries=4, head=UA, t=90):
     for k in range(tries):
@@ -76,10 +77,10 @@ def sight(p, h, b, H, T):
     m, n, r = h['m'], h['n'], h['r']; dx, dy = p[0] - m[0], p[1] - m[1]; out = dx * n[0] + dy * n[1]; along = dx * r[0] + dy * r[1]; w = h['u1'] - h['u0']; mid = (h['u0'] + h['u1']) / 2; along -= mid
     if out < 5 or out > 42: return None
     slant = math.degrees(math.atan2(abs(along), out))
-    if slant > 48: return None
+    if slant > (48 if p[4] else SLANT): return None
     if not p[4]:  # a flat picture has to hold the front
         R = rot(p[5]); q = R @ np.array([m[0] + r[0] * mid - p[0], m[1] + r[1] * mid - p[1], 0.0]); f = (p[6] or [0.7])[0]
-        if q[2] <= 0 or abs(q[0] / q[2]) * f > 0.42 or p[7] not in ('perspective', 'fisheye', 'brown'): return None
+        if q[2] <= 0 or abs(q[0] / q[2]) * f > (0.42 if SLANT < 50 else 0.46) or p[7] not in ('perspective', 'fisheye', 'brown'): return None
         half = min(math.hypot(out, along), 60); need = math.atan2(w / 2, half); have = 0.5 / f if p[7] != 'fisheye' else 0.5 / f
         if need > have * 0.8: return None
     clear = 0
@@ -109,7 +110,9 @@ def straight(a, p, h, ground, top, size, side=0.3, eye=2.4, foot=1.6, sky=2.2, s
         k = (list(p[6]) + [0, 0, 0])[:3]; bad = Z <= 0.01; Z = np.where(bad, 1, Z); xn, yn = X / Z, Yc / Z
         if p[7] == 'fisheye': q = np.hypot(xn, yn) + 1e-9; th = np.arctan(q); t2 = th * th; f = k[0] * th * (1 + k[1] * t2 + k[2] * t2 * t2) / q
         else: q = xn * xn + yn * yn; f = k[0] * (1 + k[1] * q + k[2] * q * q)
-        L = max(iw, ih); x = xn * f * L + iw / 2 - 0.5; y = yn * f * L + ih / 2 - 0.5; bad = bad | (x < 0) | (y < 0) | (x > iw - 1) | (y > ih - 1)
+        L = max(iw, ih); x = xn * f * L + iw / 2 - 0.5; y = yn * f * L + ih / 2 - 0.5
+        if R[1, 2] > 0.5: x, y = iw - 1 - x, ih - 1 - y  # a camera hung upside down: its pictures are kept turned upright, its rotation is not
+        bad = bad | (x < 0) | (y < 0) | (x > iw - 1) | (y > ih - 1)
     x0 = np.floor(x).astype(int); y0 = np.floor(y).astype(int); fx = (x - x0)[..., None]; fy = (y - y0)[..., None]; g = lambda yy, xx: a[np.clip(yy, 0, ih - 1), xx % iw if p[4] else np.clip(xx, 0, iw - 1)].astype(np.float32)
     o = (g(y0, x0) * (1 - fx) + g(y0, x0 + 1) * fx) * (1 - fy) + (g(y0 + 1, x0) * (1 - fx) + g(y0 + 1, x0 + 1) * fx) * fy
     if bad is not None: o[bad] = 40

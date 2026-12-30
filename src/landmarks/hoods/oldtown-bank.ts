@@ -15,7 +15,7 @@ export function northfederal(k: Kit) {
   S.box(-D / 2 + 1, 8.75, 9.5, 2.3, 1.1, 14, 0xdadcdb, M.LOUVER, 'b'); // the long cooler on the roof
   for (let i = 0; i <= 7; i++) for (const x of [-0.18, -D + 0.18]) p.box(x, 3.66, L - 0.18 - ((L * 2 - 0.36) * i) / 7, 0.3, 7.3, 0.3, FRAME, 0, 'tb');
   const side = (x: number, z: number, a: number, l: number, cols: number, name: number) => {
-    p.frame(x, 0.12, z, a); curtain(S, 0, 0, TOP - 0.1, -l, l, cols, 2, { glass: 0x62838a, bar: FIN, lit: 0.72, seed: cols, frost: 0x7d989b });
+    p.frame(x, 0.12, z, a); curtain(S, 0, 0, TOP - 0.1, -l, l, cols, 2, { glass: 0x3d625f, bar: FIN, lit: 0.45, seed: cols, frost: 0x4a706c });
     S.box(0.09, 3.52, 0, 0.18, 0.5, l * 2, PALE); S.box(0.06, 0.12, 0, 0.16, 0.24, l * 2, FRAME);
     for (const z0 of [-0.95, 0.95]) S.box(0.1, 1.2, z0, 0.12, 2.4, 0.1, FRAME); S.box(0.1, 2.4, 0, 0.14, 0.12, 2, FRAME); S.box(0.1, 1.2, 0, 0.1, 2.4, 0.06, FRAME); for (const z0 of [-0.16, 0.16]) S.box(0.2, 1.15, z0, 0.05, 1, 0.04, 0xc9cdce);
     p.board(6.2, 0.5, (c, w, h) => write(c, 'WINTRUST BANK', w / 2, h * 0.54, w * 0.98, h * 0.94, '#f3f4f2', { font: SANS, weight: 700, lit: true }), (a ? END : IN) + 0.02, 7.56, name, { cut: true, on: true });
