@@ -102,6 +102,6 @@ export const towersnorth: Page[] = [
   { at: [232.6, -569.6], what: 'The Apartments at Lincoln Common, 2345 N Lincoln, 2019, by Skidmore, Owings and Merrill: twenty storeys of glass in a frame of bone-white metal', kind: 'towerGlass', floors: 20, high: 76, wall: 0xeef0ee, roof: 0xc9cac6, round: true, marks: [] },
   { at: [964.4, -475.9], what: '2300 N Commonwealth, 1961: rose brick and rows of windows between thin concrete edges', kind: 'towerConcrete', floors: 7, wall: 0xb98570, roof: 0xb0a898, round: true, marks: [] },
   { at: [1105.4, -55.5], what: 'The Pierre, 2100 N Lincoln Park West, 1919: cream brick over two floors of stone with arches, a plain cornice', kind: 'towerOld', floors: 12, wall: 0xd9c8a4, roof: 0xa9a294, round: true, trim: 'cream', win: 'pair', top: 'stone' },
-  { at: [1073.5, 947.3], what: '300 North Park Tower, 300 W North, 1974: a grid of pale concrete with dark windows', kind: 'towerConcrete', floors: 16, wall: 0xc9c5b9, roof: 0xa9a294, round: true, win: 'wide', frame: 'black', marks: [] },
+  { at: [1073.5, 947.3], what: '300 North Park Tower, 300 W North, 1974: a grid of pale concrete with dark windows (street photo of 2023)', kind: 'towerGlass', floors: 16, wall: 0xb4b4ac, roof: 0xa9a294, round: true, win: 'wide', frame: 'grey', marks: [], type: 'grid' },
   { at: [533.5, -273], what: '550 W Webster, 1975: colour guessed, storeys fitted to the height', kind: 'towerConcrete', floors: 8, wall: 0xb98f74, roof: 0xa9a294, round: true, marks: [] },
 ];
