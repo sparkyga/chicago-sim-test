@@ -1,49 +1,48 @@
--3119.5,-1316.6|2018-11|0.000|y|2|0|flat|brick tan|green|none|R|awning|tall 2 black|stone|cornice|shop cafe|corner building, green cornice with brackets, raised brick corner, black awnings|-|-
--3115.5,-1211.8|2019-04|0.000|p|2|-|gable|boards cream|white|slant R 1|-|-|tall 1 white|none|eave|home|yellow brick below, long side of grey boards over dark brick|-|-
--3115.3,-1242.2|2019-04|0.000|y|2|5|flat|stone limestone|brown|none|L|porch|pair 2 brown|none|cornice|home|orange scalloped band under cornice, thin iron porch posts, wooden door|wood|-
--3095.9,-1550|2019-04|0.000|p|4|-|flat|brick red|cream|none|-|-|small 3 white|none|stone|home|almost blank wall, small square windows staggered, top set back|-|-
--3064.6,-480.1|2020-10|0.000|y|1+a1|-|gable|brick darkbrown|white|none|-|-|triple 1 white|stone|eave|home|bungalow, brackets under wide roof edge, pale stone diamonds|-|-
--3012.6,-481.3|2020-10|0.000|y|1+a1+b|7|gable|brick darkbrown|white|none|R|recess|triple 1 white|stone|eave|home|bungalow, pale stone diamonds in the brick, white roof boards|-|-
--2993,-275.6|2021-08|0.000|p|-|-|flat|brick red|cream|none|-|-|french 1 white|none|-|home|modern, big window with white balcony rail, pale stone base|-|-
--2992.2,-524.7|2020-10|0.000|y|3|-|flat|brick darkbrown|grey|none|L|porch|triple 2 white|stone|cornice|home|white porches at both ends, stone bands, high iron fence|-|-
--2983.1,-272.8|2021-08|0.000|p|1+a1|-|gable|brick red|white|none|-|full|tall 2 black|stone|eave|home|orange-red painted cottage, porch with white rail|-|-
--2971.1,-276.1|2021-08|0.000|y|2|3|flat|stone limestone|=|slant L 1-2|R|porch|tall 4 white|none|-|home|rough pale stone, thin white metal porch, dark red wooden door|red|-
--2942.3,-393.7|2021-08|0.000|p|3+b|6|-|stucco white|=|square L 1-2|R|flat|triple 1 white|none|-|home|row house, white bays between tan siding, black iron stairs|-|-
--2937.1,-393.8|2021-08|0.000|p|3+b|6|-|stucco white|=|square L 1-2|R|flat|triple 1 white|none|-|home|row house, white bays between tan siding, black iron stairs|-|-
--2931.5,-394.1|2021-08|0.000|y|2+b|6|side|boards tan|white|square L 1-2|R|recess|triple 1 white|none|eave|home|row house, smooth white bay, door under overhanging upper floor|-|-
--2894.9,-322.5|2021-08|0.000|p|3|-|flat|brick red|cream|none|-|-|tall 1 black|stone|-|home|pale stone bands, black iron fence|-|-
--2894.7,-392.3|2021-08|0.000|y|2|0|flat|brick red|cream|none|-|-|tall 3 black|none|-|home|rounded corner, stone sill band on small blocks, ground windows bricked smaller|-|-
--2893.6,-315.3|2021-08|0.000|p|2|-|-|boards white|white|none|L|-|triple 1 white|none|-|home|red door, grey shutters, black iron fence|red|-
--2820,-1393.3|2018-08|0.000|y|4|0|flat|brick red|cream|none|-|-|triple 3 white|brick|plain|shop -|corner loft block, balconies at left, wide low arches on ground floor|-|-
--2713.5,603|2016-03|0.000|p|2|0|flat|brick tan|black|none|R|recess|steel 2 grey|none|plain|-|modern building, large black metal box between tan brick parts|-|-
--2671.3,621.1|2016-03|0.000|p|3|-|flat|brick orange|red|square R 2-3|R|recess|french 1 white|none|-|home|dark red ribbed metal box, small steel balcony, long steel stair rails|-|-
--2670.6,632.7|2016-03|0.000|p|3|-|flat|brick orange|red|square L 2-3|-|-|wide 2 white|none|plain|home|dark red ribbed metal boxes between orange brick, top floor set back|-|-
--2670.5,638.3|2016-03|0.000|y|3+b|8|flat|brick orange|white|none|L|recess|triple 2 white|none|plain|home|dark red ribbed metal tower, small balcony, white panels, top set back|-|-
--2261.9,-507.4|2020-10|0.000|y|1|0|flat|brick brown|=|none|R|flat|wide 2 black|brick|plain|shop -|plain low brick front, taller brick wall behind|-|-
--2252.2,467.8|2019-12|0.000|p|-|0|flat|brick red|cream|none|R|recess|french 2 black|-|-|home|deep balconies with black rails, pale stone base, glass double door|-|-
--2160,688.3|2016-03|0.000|y|2+b|5|flat|brick orange|cream|none|R|recess|french 3 green|stone|-|home|green awning over upper balcony, wooden door, dark green frames|wood|-
--2159.7,697|2016-03|0.000|y|2+b|-|flat|brick red|cream|none|-|-|tall 3 black|stone|-|home|orange brick round the upper windows, four tall windows below, iron fence|-|-
--2145,-537.4|2020-10|0.000|y|2|0|flat|brick red|=|none|-|-|triple 1 white|none|plain|shop -|ground floor painted dark red, upper paint worn off|-|-
--2005.5,631.8|2019-12|0.000|y|2|1|flat|brick darkbrown|=|none|L|recess|triple 2 white|brick|-|home|rounded corner, cream door niche, ground floor filled with redder brick|-|-
--1974,-198.6|2023-08|0.015|y|4|0|flat|brick red|cream|none|-|awning|pair 8 white|-|plain|-|big old factory loft on a corner, brick tower on the roof|-|-
--1971.6,-225.8|2019-08|0.000|p|1|0|flat|brick brown|=|none|-|-|wide 3 white|none|plain|shop -|low long building behind a parking lot, taller parts behind|-|-
--1969.3,184.6|2020-10|0.000|y|1+a2|4|gable|brick yellow|white|none|L|recess|triple 1 white|none|eave|home|bungalow with clipped gable, dark roof, brown brick side, iron fence|-|-
--1958.5,687.7|2016-03|0.000|y|2|0|flat|brick red|cream|none|RR|recess|tall 3 white|stone|-|home|two brown doors with fan lights, glass blocks over the right door|brown|-
--1956.6,675.8|2016-03|0.000|y|2+b|5|flat|brick red|cream|none|R|recess|pair 3 black|stone|cornice|home|broad pale stone bands, large dark windows below with iron rail, iron fence|-|-
--1923,-192.3|2019-08|0.000|y|1|0|flat|panels tan|brown|none|L|recess|wide 3 black|none|plain|shop -|ribbed metal band above dark stone, heavy door frame, planters|-|-
--1902,598.7|2019-12|0.000|p|2+a3|-|mansard|stone limestone|=|none|-|-|tall 5 black|round|cornice|home|row of round arched windows, small balcony in larger arch, dormers|-|-
--1900.9,629.4|2019-12|0.000|p|1|8|gable|brick cream|white|none|R|flat|tall 2 white|stone|eave|home|painted brick, black iron stairs, wooden addition behind|-|-
--1857.3,672.9|2016-03|0.000|y|-|5|flat|brick red|cream|slant L 1-2|R|hood|triple 2 black|stone|-|home|pale stone base with basement window, black door, blue-black iron rails|black|-
--1857.1,665.9|2016-03|0.000|p|2+b|-|flat|brick red|cream|none|L|hood|triple 1 black|stone|-|home|pale stone base, broad stone bands, iron fence|-|-
--1854.1,-139.7|2023-08|0.007|p|1|0|flat|brick red|white|none|-|-|wide 1 black|none|plain|shop bank|low corner building with a broad white band on top|-|-
--1761.6,656.3|2016-03|0.000|p|3|-|flat|brick red|cream|none|-|-|tall 4 black|stone|stone|-|rounded corner, pale stone bands across the front|-|-
--1714.2,-141.3|2023-08|0.007|y|7|0|flat|brick tan|black|none|-|-|pair 12 black|none|plain|-|huge apartment block, two wings, balconies and dark blue glass between|-|-
--1669.1,415.6|2019-12|0.000|p|2|0|flat|brick red|cream|none|R|-|wide 1 white|stone|cornice|shop -|cut-off corner, side of old tan brick, small brick teeth under cornice|-|-
--1656.6,621.9|2016-03|0.000|p|3|-|flat|brick red|white|none|-|-|triple 1 white|none|plain|home|plain modern brick block, pale edge along the top|-|-
--1591.7,597.8|2022-10|0.018|p|3|0|side|boards beige|white|none|R|flat|small 2 white|none|eave|home|long plain house, skylight in roof, wooden stairs at left side|-|-
--1540.7,145.7|2023-07|0.025|y|2|0|flat|brick red|white|none|-|-|tall 7 white|stone|plain|-|long low building, ground floor painted darker red|-|-
--1414.6,445.9|2022-10|0.005|p|4|-|flat|brick brown|=|none|-|-|pair 5 -|-|plain|-|big old factory block, iron fire stairs on the left side|-|-
--1350.8,468.6|2023-07|0.021|y|1|0|flat|stone white|black|none|R|flat|pair 5 white|none|plain|shop wine|low long building, dark grey band above white rough stone, green door|green|-
--1337.3,480.1|2023-07|0.032|y|1|1|flat|brick tan|=|none|C|flat|small 3 black|none|stone|-|grey steel door in stone frame, flat pillars, three slots above|grey|-
--1335.5,399.4|2022-10|0.068|y|2|0|flat|panels grey|=|none|-|-|wide 2 black|none|plain|shop -|modern block, large slanting glass corner window, orange stripe between floors|-|-
--1312.4,234.3|2023-07|0.046|y|-|-|flat|concrete lightgrey|=|none|-|-|-|-|plain|-|tall round silo with hoops and a rail on top, no windows|-|-
+-3119.5,-1316.6|2018-11|0.000|y|2|0|flat|brick tan|green|none|R|awning|tall 2 black|stone|cornice|shop cafe|corner building, green cornice with brackets, raised brick corner, black awnings
+-3115.5,-1211.8|2019-04|0.000|p|2|-|gable|boards cream|white|slant R 1|-|-|tall 1 white|none|eave|home|yellow brick below, long side of grey boards over dark brick
+-3115.3,-1242.2|2019-04|0.000|y|2|5|flat|stone limestone|brown|none|L|porch|pair 2 brown|none|cornice|home|orange scalloped band under cornice, thin iron porch posts, wooden door|wood
+-3095.9,-1550|2019-04|0.000|p|4|-|flat|brick red|cream|none|-|-|small 3 white|none|stone|home|almost blank wall, small square windows staggered, top set back
+-3064.6,-480.1|2020-10|0.000|y|1+a1|-|gable|brick darkbrown|white|none|-|-|triple 1 white|stone|eave|home|bungalow, brackets under wide roof edge, pale stone diamonds
+-3012.6,-481.3|2020-10|0.000|y|1+a1+b|7|gable|brick darkbrown|white|none|R|recess|triple 1 white|stone|eave|home|bungalow, pale stone diamonds in the brick, white roof boards
+-2993,-275.6|2021-08|0.000|p|-|-|flat|brick red|cream|none|-|-|french 1 white|none|-|home|modern, big window with white balcony rail, pale stone base
+-2992.2,-524.7|2020-10|0.000|y|3|-|flat|brick darkbrown|grey|none|L|porch|triple 2 white|stone|cornice|home|white porches at both ends, stone bands, high iron fence
+-2983.1,-272.8|2021-08|0.000|p|1+a1|-|gable|brick red|white|none|-|full|tall 2 black|stone|eave|home|orange-red painted cottage, porch with white rail
+-2942.3,-393.7|2021-08|0.000|p|3+b|6|-|stucco white|=|square L 1-2|R|flat|triple 1 white|none|-|home|row house, white bays between tan siding, black iron stairs
+-2937.1,-393.8|2021-08|0.000|p|3+b|6|-|stucco white|=|square L 1-2|R|flat|triple 1 white|none|-|home|row house, white bays between tan siding, black iron stairs
+-2931.5,-394.1|2021-08|0.000|y|2+b|6|side|boards tan|white|square L 1-2|R|recess|triple 1 white|none|eave|home|row house, smooth white bay, door under overhanging upper floor
+-2894.9,-322.5|2021-08|0.000|p|3|-|flat|brick red|cream|none|-|-|tall 1 black|stone|-|home|pale stone bands, black iron fence
+-2894.7,-392.3|2021-08|0.000|y|2|0|flat|brick red|cream|none|-|-|tall 3 black|none|-|home|rounded corner, stone sill band on small blocks, ground windows bricked smaller
+-2893.6,-315.3|2021-08|0.000|p|2|-|-|boards white|white|none|L|-|triple 1 white|none|-|home|red door, grey shutters, black iron fence|red
+-2820,-1393.3|2018-08|0.000|y|4|0|flat|brick red|cream|none|-|-|triple 3 white|brick|plain|shop -|corner loft block, balconies at left, wide low arches on ground floor
+-2713.5,603|2016-03|0.000|p|2|0|flat|brick tan|black|none|R|recess|steel 2 grey|none|plain|-|modern building, large black metal box between tan brick parts
+-2671.3,621.1|2016-03|0.000|p|3|-|flat|brick orange|red|square R 2-3|R|recess|french 1 white|none|-|home|dark red ribbed metal box, small steel balcony, long steel stair rails
+-2670.6,632.7|2016-03|0.000|p|3|-|flat|brick orange|red|square L 2-3|-|-|wide 2 white|none|plain|home|dark red ribbed metal boxes between orange brick, top floor set back
+-2670.5,638.3|2016-03|0.000|y|3+b|8|flat|brick orange|white|none|L|recess|triple 2 white|none|plain|home|dark red ribbed metal tower, small balcony, white panels, top set back
+-2261.9,-507.4|2020-10|0.000|y|1|0|flat|brick brown|=|none|R|flat|wide 2 black|brick|plain|shop -|plain low brick front, taller brick wall behind
+-2252.2,467.8|2019-12|0.000|p|-|0|flat|brick red|cream|none|R|recess|french 2 black|-|-|home|deep balconies with black rails, pale stone base, glass double door
+-2160,688.3|2016-03|0.000|y|2+b|5|flat|brick orange|cream|none|R|recess|french 3 green|stone|-|home|green awning over upper balcony, wooden door, dark green frames|wood
+-2159.7,697|2016-03|0.000|y|2+b|-|flat|brick red|cream|none|-|-|tall 3 black|stone|-|home|orange brick round the upper windows, four tall windows below, iron fence
+-2145,-537.4|2020-10|0.000|y|2|0|flat|brick red|=|none|-|-|triple 1 white|none|plain|shop -|ground floor painted dark red, upper paint worn off
+-2005.5,631.8|2019-12|0.000|y|2|1|flat|brick darkbrown|=|none|L|recess|triple 2 white|brick|-|home|rounded corner, cream door niche, ground floor filled with redder brick
+-1974,-198.6|2023-08|0.015|y|4|0|flat|brick red|cream|none|-|awning|pair 8 white|-|plain|-|big old factory loft on a corner, brick tower on the roof
+-1971.6,-225.8|2019-08|0.000|p|1|0|flat|brick brown|=|none|-|-|wide 3 white|none|plain|shop -|low long building behind a parking lot, taller parts behind
+-1969.3,184.6|2020-10|0.000|y|1+a2|4|gable|brick yellow|white|none|L|recess|triple 1 white|none|eave|home|bungalow with clipped gable, dark roof, brown brick side, iron fence
+-1958.5,687.7|2016-03|0.000|y|2|0|flat|brick red|cream|none|RR|recess|tall 3 white|stone|-|home|two brown doors with fan lights, glass blocks over the right door|brown
+-1956.6,675.8|2016-03|0.000|y|2+b|5|flat|brick red|cream|none|R|recess|pair 3 black|stone|cornice|home|broad pale stone bands, large dark windows below with iron rail, iron fence
+-1923,-192.3|2019-08|0.000|y|1|0|flat|panels tan|brown|none|L|recess|wide 3 black|none|plain|shop -|ribbed metal band above dark stone, heavy door frame, planters
+-1902,598.7|2019-12|0.000|p|2+a3|-|mansard|stone limestone|=|none|-|-|tall 5 black|round|cornice|home|row of round arched windows, small balcony in larger arch, dormers
+-1900.9,629.4|2019-12|0.000|p|1|8|gable|brick cream|white|none|R|flat|tall 2 white|stone|eave|home|painted brick, black iron stairs, wooden addition behind
+-1857.3,672.9|2016-03|0.000|y|-|5|flat|brick red|cream|slant L 1-2|R|hood|triple 2 black|stone|-|home|pale stone base with basement window, black door, blue-black iron rails|black
+-1857.1,665.9|2016-03|0.000|p|2+b|-|flat|brick red|cream|none|L|hood|triple 1 black|stone|-|home|pale stone base, broad stone bands, iron fence
+-1854.1,-139.7|2023-08|0.007|p|1|0|flat|brick red|white|none|-|-|wide 1 black|none|plain|shop bank|low corner building with a broad white band on top
+-1761.6,656.3|2016-03|0.000|p|3|-|flat|brick red|cream|none|-|-|tall 4 black|stone|stone|-|rounded corner, pale stone bands across the front
+-1714.2,-141.3|2023-08|0.007|y|7|0|flat|brick tan|black|none|-|-|pair 12 black|none|plain|-|huge apartment block, two wings, balconies and dark blue glass between
+-1669.1,415.6|2019-12|0.000|p|2|0|flat|brick red|cream|none|R|-|wide 1 white|stone|cornice|shop -|cut-off corner, side of old tan brick, small brick teeth under cornice
+-1656.6,621.9|2016-03|0.000|p|3|-|flat|brick red|white|none|-|-|triple 1 white|none|plain|home|plain modern brick block, pale edge along the top
+-1591.7,597.8|2022-10|0.018|p|3|0|side|boards beige|white|none|R|flat|small 2 white|none|eave|home|long plain house, skylight in roof, wooden stairs at left side
+-1540.7,145.7|2023-07|0.025|y|2|0|flat|brick red|white|none|-|-|tall 7 white|stone|plain|-|long low building, ground floor painted darker red
+-1414.6,445.9|2022-10|0.005|p|4|-|flat|brick brown|=|none|-|-|pair 5 -|-|plain|-|big old factory block, iron fire stairs on the left side
+-1350.8,468.6|2023-07|0.021|y|1|0|flat|stone white|black|none|R|flat|pair 5 white|none|plain|shop wine|low long building, dark grey band above white rough stone, green door|green
+-1337.3,480.1|2023-07|0.032|y|1|1|flat|brick tan|=|none|C|flat|small 3 black|none|stone|-|grey steel door in stone frame, flat pillars, three slots above|grey
+-1335.5,399.4|2022-10|0.068|y|2|0|flat|panels grey|=|none|-|-|wide 2 black|none|plain|shop -|modern block, large slanting glass corner window, orange stripe between floors
+-1312.4,234.3|2023-07|0.046|y|-|-|flat|concrete lightgrey|=|none|-|-|-|-|plain|-|tall round silo with hoops and a rail on top, no windows

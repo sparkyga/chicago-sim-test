@@ -90,7 +90,6 @@ const AWAY: [number, number, number, number, 'trees' | 'cars' | 'fences' | 'furn
 /** Pieces of lawn that ought to be paving. */
 const PAVE: XZ[][] = [
   ...[92.36, 84.1, 76.1, 67.9, 49.9, 43.4, 32.6, 23.8, -18.1, -23.5, -31.2, -39.5, -53.6, -70.4, -77.2].map((x): XZ[] => [[x - 0.65, x > 0 ? -394.6 : -393.2], [x + 0.65, x > 0 ? -394.6 : -393.2], [x + 0.65, -387.6], [x - 0.65, -387.6]]), // from the gates on Belden to the stairs
-  [[1009.82, -157.10], [1009.29, -158.29], [1014.79, -160.70], [1015.31, -159.51]], [[1004.92, -168.27], [1004.40, -169.47], [1009.90, -171.87], [1010.42, -170.68]], // behind the gates of 2145 N Clark
   [[573.3, 1793.6], [598.9, 1792.9], [599, 1797], [572, 1797.3]], // the drive of Engine Company 4
   [[998.9, -480.3], [1024.2, -480.3], [1024.2, -478.7], [998.9, -478.7]], // into a court on Commonwealth Avenue, whose other half lies in the next block
   [[1092.1, -373.3], [1108.2, -373.3], [1108.2, -371.5], [1092.1, -371.5]], // into the court on Clark Street

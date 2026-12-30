@@ -119,7 +119,6 @@ export const gooseisland: Page[] = [
   { at: [-1174.7, -211.2], what: '2201 N Clybourn; front after a street picture of 2019', sells: 'tavern', kind: 'frame', floors: 2, base: 0.2, wall: 0xd6c28f, side: 0xd6c28f, trim: 'cream', frame: 'black', win: 'wide', head: 'none', top: 'gable', bay: 'none', porch: 'none', shop: false, made: true },
   { at: [-1238.4, -196.9], what: '2206 N Clybourn; front after a street picture of 2020', sells: 'cafe', floors: 3, base: 0.1, flat: true, wall: 0x8f6f5c, side: 0x8f6f5c, trim: 'green', frame: 'white', win: 'tall', head: 'none', top: 'metal', bay: 'none', shop: true },
   { at: [-1270.0, -201.9], what: '2218 N Clybourn; front after a street picture of 2020', sells: 'tavern', kind: 'store', flat: true, wall: 0x948370, side: 0x948370, top: 'coping', edge: 'none', bay: 'none', shop: true, base: 0.1, trim: 'dark', frame: 'black', win: 'wide', head: 'none' },
-  { at: [-1606.3, -601.0], what: '2405 N Clybourn', sells: 'hair' },
   // Car dealers on North Avenue and Clybourn: one showroom each, no row of shops
   { at: [-1355, 954], what: 'Mercedes-Benz of Chicago, 1520 W North', kind: 'bigbox', shop: false },
   { at: [-1327, 1065], what: 'Fletcher Jones Audi, 1523 W North', kind: 'bigbox', shop: false },

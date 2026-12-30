@@ -33,7 +33,7 @@ node tests/sim/run.mjs over-land moo lanes hawk swing booth playgrounds meetfish
 ## Part 6
 
 ```
-node tests/sim/run.mjs plates freed benches airraces grounds oldsaves yards lens aprons thirteen seams postcards bags atbat fourteen guests rackets route wardrobe curbs apart tight
+node tests/sim/run.mjs plates freed benches airraces grounds oldsaves yards lens aprons thirteen seams postcards bags atbat fourteen guests rackets route wardrobe curbs apart tight rows
 ```
 
 # The browser suites in five sets, two at a time

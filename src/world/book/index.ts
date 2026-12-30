@@ -46,8 +46,8 @@ export interface Page {
   over?: 'one' | 'even';
   /** Openings side by side on the second floor (the first, if there is no other), the sides of a bay included, and, where somebody has looked, each of them from left to right with its number of sashes: B is the bay, w one wide pane, as in `3 1` or `1 B`. */
   row?: number; sashes?: string;
-  /** How many windows are in the triangle of a pitched roof: none, one, two, or three with a higher one in the middle. */
-  attic?: 0 | 1 | 2 | 3;
+  /** How many windows are in the triangle of a pitched roof: none, one, two, three side by side, or 4 for a wide one with a round top. */
+  attic?: 0 | 1 | 2 | 3 | 4;
   /** The colour of the front door, as in 0x8a1f1a. */
   leaf?: number;
   /** Shops: the colour of the frames and the panels under the panes, and that of the awnings. With `cloth` every shop of the house has an awning. */
@@ -56,6 +56,8 @@ export interface Page {
   upper?: number;
   /** The basement windows are glass block. They show where the ground floor is a metre up or more. */
   block?: true;
+  /** No door to the street. A house of one floor has no windows there either: a bare wall. */
+  blank?: true;
   /** The door stands a step back in the wall, in a frame of stone. */
   deep?: true;
   /** The roof over the door or the porch has a small gable to the street. */

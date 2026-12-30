@@ -75,7 +75,7 @@ A rule found on the way: **speed humps on streets that sag in the middle** lay h
 | line | |
 |---|---|
 | The southeast was looked at in only every third view | 200 more seen, noon, dusk and snow, see above |
-| Long blocks that do not look like their photos | m: 2020 to 2068 N Lincoln and 2145 N Clark stand behind brick garden walls, dark brick and white windows; 550 W Webster has seven floors with bands of windows. l: 2246 N Lincoln, 2247 N Halsted, 2349 N Clark are near enough |
+| Long blocks that do not look like their photos | m, by `plain` at the same time and better than mine, so theirs stays: 2020 to 2068 and 2246 N Lincoln, 2145 and 2349 N Clark, 550 W Webster. 2247 N Halsted l: a photo of 2022 shows it in cream stone below and red brick above, as ours is |
 | 2030 to 2038 N Halsted, 2343 N Clark | m: 2030 and 2032 step back behind a terrace; a slope of shingles at 2343. 2034 to 2038 were not looked at |
 | At the gas station at 1234 N Halsted the store is missing | m: store and two counters in the wall beside the canopy; how it looks is a guess |
 | 360 W Wendell | m: red brick after a street photo of 2019 |
@@ -88,5 +88,5 @@ A rule found on the way: **speed humps on streets that sag in the middle** lay h
 
 ## Files
 
-`src/landmarks/exteriors/mends.ts` (lists `AWAY`, `PAVE`, `RELAY`: most of the above is a line there), `src/landmarks/hoods/lincolneast-walls.ts` (new), `lincolneast-west.ts`, `depaul-lill.ts`, `nearnorth-works.ts`, pages in `lincolneast-plain.ts` and `nearnorth`, `street.ts`, `meadow.ts`. Two houses left `lincolneast-photos.ts` and their lines in `.v2/photos/lines`. No tile and no `.bin` has to be made again for this. `near.json` as after every change of the program.
+`src/landmarks/exteriors/mends.ts` (lists `AWAY`, `PAVE`, `RELAY`: most of the above is a line there), `src/landmarks/hoods/lincolneast-stores.ts` (new), `lincolneast-west.ts`, `depaul-lill.ts`, `nearnorth-works.ts`, pages in `lincolneast-plain.ts` and `nearnorth`, `street.ts`, `meadow.ts`. No tile and no `.bin` has to be made again for this. `near.json` as after every change of the program.
 
