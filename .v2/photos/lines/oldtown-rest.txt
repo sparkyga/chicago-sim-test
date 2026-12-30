@@ -2,6 +2,11 @@
 658,737.3|2023-07|0.012|y|2|7|gable|boards white|white|square L 1|R|flat|tall 3 white|wood|eave|home|white frame cottage, wooden stairs with railing|red|-|1 1 1
 660,649|2023-07|0.002|y|2+b|6|gable|brick darkred|cream|none|L|recess|tall 3 white|stone|eave|home|arched doorway in stone frame, large front window|-|-|1 1 1
 689.3,213.5|2023-07|0.023|y|2+b|9|flat|brick red|white|slant R 1-2|L|flat|tall 4 white|hood|cornice white|home|double door, open stairs, iron fence|wood|-|1 B
+973.9,1261.8|2019-12|0.040|p|3|0|flat|boards white|white|slant C 2-3|-|-|pair 2 white|wood|-|shop food|brick part with round arch set back at right|-|-/green|-
+1035.9,1460|2019-12|0.040|p|2|-|flat|brick red|=|none|L|flat|tall 2 white|brick|-|home|pointed brick triangles over door and windows, iron fence|white|-|1 1
 1054.4,1609.7|2022-10|0.034|y|2|-|gable|brick red|cream|none|-|-|tall 3 white|stone|eave|home|three tall windows on each floor, small front gable|-|-|1 1 1
+1121.8,857.5|2016-03|0.040|y|3|0|flat|boards blue|white|none|L|flat|tall 3 white|wood|-|home|white cornice band over the ground floor, white carved door frame|black|-|1 1 1
+1168.6,1045|2019-12|0.040|y|4|0|flat|brick black|grey|none|R|recess|triple 1 black|stone|-|home|grey stone bands between the floors|-|-|4
+1249.7,1767.8|2019-12|0.040|y|2|0|flat|brick white|=|none|R|flat|tall 3 black|none|plain|shop dentist|-|glass|-|1 1 1
 1368.2,375.3|2024-03|0.017|p|1|-|gable|boards red|white|none|-|-|-|-|eave|home|low red farm house behind white fence, small raised roof|-|-|-
 1375.6,1129.8|2024-05|0.046|p|3|0|flat|brick tan|=|none|R|flat|tall 3 white|none|plain|home|plain tan front, small windows over the door|-|-|-
