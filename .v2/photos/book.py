@@ -35,7 +35,7 @@ def page(l, b, j, old):
     if n < 1 or n > 12: return f'{n} floors'
     if top < lo or eave(b) > hi: return f"{l['floors']} floors in a picture, but {eave(b):.1f} to {top:.1f} m high"
     if flat and pitched and l['wall'].startswith('brick') is False and l['edge'] == 'plain' and sure < 0.02: return 'flat in the picture, pitched on the map'
-    if l['roof'] == 'gable' and not b['roof'] and sure < 0.02 and b['h'] < 9: return 'a gable in the picture, flat on the map'
+    if l['roof'] == 'gable' and not b['roof'] and sure < 0.02 and b['h'] < 9 and not ('wood' in j['walls'] and m in ('boards', 'shingles')): return 'a gable in the picture, flat on the map'
     up = max((q[2] - b['gmed'] for q in b['parts']), default=top); big = max((sum(g.area for g in q[0]) for q in b['parts'] if q[2] - b['gmed'] > up - 0.5), default=0) / b['poly'].area
     peak = None
     if l['roof'] == 'gable' and not b['roof'] and not shop and big > 0.7 and 4.5 < j['w'] < 11 and b['poly'].area < 260:  # dormers and additions spoil the fit of the survey: the photo knows better
