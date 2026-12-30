@@ -104,6 +104,8 @@ export function buildDrift(p: Pack, size: number, H: HeightGrid, G: GroundGeo, w
   /** Height of a bank at a spot: lumpy, and gone where people cross. */
   const high = (x: number, z: number, nx: number, nz: number) => {
     for (const d of [0.6, 1.4, 2.4]) for (const e of [-1.2, 0, 1.2]) { const c = kind(x + nx * d - nz * e, z + nz * d + nx * e); if (c === C.PAINT_WHITE && d < 2) return 0; }
+    // At a corner, too, where most crossings have no paint: there the curb turns away, and the street lies on two sides.
+    for (const e of [-3.4, 3.4]) if (ROAD[Math.max(0, kind(x - nx * 1.1 - nz * e, z - nz * 1.1 + nx * e))]) return 0.02;
     for (const e of [-1.6, 1.6]) if (OPEN[Math.max(0, kind(x - nx * 0.4 - nz * e, z - nz * 0.4 + nx * e))]) return 0.03;
     return 0.10 + 0.20 * dice(Math.round(x / 3.1), Math.round(z / 2.9)) + 0.09 * dice(x, z);
   };

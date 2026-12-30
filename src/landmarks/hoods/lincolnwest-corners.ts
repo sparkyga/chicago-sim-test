@@ -25,15 +25,15 @@ function pediment(k: Kit, a: XZ, b: XZ, y: number, u: number, w: number, h: numb
 const eaves = (k: Kit, a: XZ, b: XZ, y: number, h: number, color: number, d = 0.55) => { const p = k.wall(...a, ...b, y); cornice(p.draw, 0, h - 0.55, 0, long(a, b), d, 0.75, color, { step: 0.55, ends: 0.1 }); };
 /** Armitage and Kenmore: grey-green metal, two bays down the side, a dome that one sees from the L. */
 export function n1024(k: Kit) {
-  const y = 5.14, body = 0x98997f, trim = 0xb4b39b, frame = 0xe4e2d8;
-  turret(k, -370.4, 200.9, y, { r: 2.5, y0: 5, y1: 16.7, sills: [5.6, 8.9, 12.6], h: 2, body, trim, panel: 0xa6a68d, frame, to: Q * 1.5, bowl: 1.35, crown: 'dome', roof: 0xb9b9a6 });
+  const y = 5.14, body = 0xcfcec6, trim = 0xe2e0d8, frame = 0xeceae2;
+  turret(k, -370.4, 200.9, y, { r: 2.5, y0: 5, y1: 16.7, sills: [5.6, 8.9, 12.6], h: 2, body, trim, panel: 0xbfbdb3, frame, to: Q * 1.5, bowl: 1.35, crown: 'cone', top: 3, roof: 0xb9b9ae });
   bays(k, [-372, 173.9], [-370.9, 199.5], y, { w: 3.3, y0: 5, y1: 11.7, sills: [5.7, 8.9], body, trim, frame }, [17.5, 8.5]);
   eaves(k, [-368.7, 201.9], [-363, 201.7], y, 15.3, trim); eaves(k, [-372, 173.9], [-370.9, 199.5], y, 15.3, trim);
   const p = k.wall(-368.7, 201.9, -363, 201.7, y), D = p.draw; for (const z of [1, -1.6]) { D.box(0.12, 7.95, z, 0.26, 0.16, 2, LIME); for (const s of [1, -1]) D.beam([0.2, 8.02, z + s], [0.2, 8.55, z], 0.13, LIME); D.quad([0.1, 8, z + 1], [0.1, 8, z - 1], [0.1, 8.5, z], [0.1, 8.5, z], LIME); }
 }
-/** Armitage and Racine: cream, dark green and red, diamonds between the windows. */
+/** Armitage and Racine: turret and bay all cream white, thin diamonds and grids of small squares between the windows (street picture of 2020). */
 export function n1170(k: Kit) {
-  const y = 5.07, o = { y0: 4.9, y1: 16.4, sills: [5.7, 9.1, 12.5], h: 1.95, body: 0xe2dbc5, trim: 0x3d4c44, panel: 0xe9e3d1, gems: 0x9b3a31, frame: 0xf0ece0, lines: 0x9b3a31, bowl: 0.5 };
+  const y = 5.07, o = { y0: 4.9, y1: 16.4, sills: [5.7, 9.1, 12.5], h: 1.95, body: 0xdad5c8, trim: 0xe9e5da, panel: 0xcfc9ba, gems: 0x8f897b, frame: 0xf0ece0, lines: 0xa8a294, bowl: 0.5 };
   turret(k, -672.1, 206.5, y, { ...o, r: 2.25, to: Q * 1.5 }); turret(k, -660, 206.4, y, { ...o, r: 2.35, n: 8, to: Q, span: 1.6 });
 }
 /** Seminary and Wisconsin: a wide brown turret over an old corner shop, with a rail on top. */
