@@ -8,6 +8,7 @@ Began on ef04fc82, December 30, 02:12 UTC. Online before the round: 7a18865c.
 | names 1 | ceef4e24 | 1,372 names of shops, none twice within 600 m (117,800 pairs to 0), 60 factories, 167 more real names from licences, light by hour and trade | fewer signs, 14,000 walls to 10,159; hours are guesses; the cost of spelled letters on a phone is not measured (with `planes`) |
 | photo-factory 2 | ad06771f | 92 gabled houses of Lake View West that the survey calls flat get their gable; pages can say more of windows and bays | |
 | lincolnnorth 1 (with broadway) | 4ffd41b4 | main streets: 550 fronts held against their street photo, 359 changed, parts on the wall for 183; the athletic club at 3212 N Broadway, 2960 N Lake Shore Drive and more by hand; `beside.py` | half a row of windows over shops (rule, `fronts`); photos of March 2024 from dusk; three new lines in `raised.json` wait for the tiles |
+| walkfree 1 | f81eeb6a | sidewalks under 1.05 m without a way round 66 to 3; paving under 1.05 m between curb and lawn or house 883 to about 295 samples; 2,028 loose gray triangles to 0; the bank off the lanes of Ashland; 65 fronts step back from the curb, at most 1.3 m (one 2.4 m) | only known narrow places measured again, not the whole map; 0.9 m beside a pier of The 606 at Wood |
 
 ## Tiles, packs and lists
 
@@ -26,6 +27,7 @@ Waiting for tiles: `raised.json` (2960 N Lake Shore Drive, 1646 W Diversey, 2461
 | 02:33 | 0.50 |
 | 02:46 | 0.51 |
 | 03:12 | 0.55 |
+| 03:33 | 0.57 |
 
 ## Tests on the way
 
