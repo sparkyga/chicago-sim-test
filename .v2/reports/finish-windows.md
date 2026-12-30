@@ -40,7 +40,8 @@ Measured, in metres: single sash 0.90 to 0.95 wide, pair 1.6 old and 1.4 new, gr
 
 No proof of a gain: 13 against 7 can be chance (p = 0.26), and I had repaired after these same houses. Two of the 120 are pages I took out. On four houses in five nobody sees a difference, because the chain had already chosen the kind of window that gave the right number.
 
-**Grades of `judge.md`** (same, small, clearly different, another house), before and after hand-in 1 alone: North Center 2, 17, 17, 4 and 3, 17, 17, 3; Old Town 4, 17, 14, 5 and 3, 17, 16, 4; DePaul 1, 14, 20, 5 and 1, 15, 20, 4. No gain. @@LAST@@
+**Grades of `judge.md`** (same, small, clearly different, another house), before and after hand-in 1 alone: North Center 2, 17, 17, 4 and 3, 17, 17, 3; Old Town 4, 17, 14, 5 and 3, 17, 16, 4; DePaul 1, 14, 20, 5 and 1, 15, 20, 4. No gain.
+Of the whole common branch at 05:40, with the porches of "fronts" and new lines: North Center 4, 21, 12, 3; Old Town 6, 15, 15, 4; DePaul 1, 17, 19, 3. That is everybody's work, not mine alone. Windows are still named as wrong on 9, 8 and 16 of the 40; in North Center it was 9 before, in Old Town 11. In DePaul the lines of the first table that mention a window were 13, now 18; about six of the 18 are the row on Fullerton that is drawn by hand.
 
 **Cost**: no new attribute, the same bytes a corner, 1,260 k triangles in five street views before and after. A picture full of fronts, drawn in software: 260 and 262 ms before, 262 and 263 after; with the settings of a phone 251 and 260, then 251 and 258. No real phone was tried.
 
