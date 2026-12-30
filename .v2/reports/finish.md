@@ -205,6 +205,7 @@ In the middle of the round on 3503dfc9, in parts on three machines, without `hou
 | play, on 15d74b8c6 | `gap` 40/40, `shows-walls` 5/5, `walk` 7/7 in the browser, `free` seed 52 12/12, seed 51 11/12: the closed slot at 3735 N Damen, new since main, answered by a ladder; 795 random gaps between roofs, nobody caught |
 | wickerpark, on fd180e9e8 | all green at the first run: `stations` 6/6, `alleys` 13/13, `riders` 14/14; in the browser `trains` 7/7, `trains-clear` 3/3, `walk` 7/7, `shows-walls` 5/5 |
 | southport, on fd180e9e8 | 12 of 13 green at the first run: `falls walk walkaway tight tinker over-land over-gates over-wet steps window papers traffic`; `lakeview` green alone, twice (a building time of 53 ms beside two other suites, limit 40, the Lathrop Homes both times) |
+| bucktown, on fd180e9e8 | all green at the first run: `free` 12/12 with the seeds 206166, 961985 and 73511, `freed` 3/3, `hall` 21/21, `halls` 36/36, `passages` 103/103, `yards` 7/7, `stoops` 5/5, `batting` 25/25, `crates` 3/3; two places where the old rescue went into walls, 13 directions each: no longer |
 
 ## Numbers
 
@@ -224,6 +225,7 @@ On 08c8c2cc, those of the version online (7a18865c) in brackets, the same tools 
 ## What is left
 
 - 3735 N Damen, built by hand, lacks the light court the map has on its north side (x -2351 to -2348.4): the map's ladder there stands inside the wall, and the slot behind it is closed all round. A new ladder in `ladders.bin` leads out; the court is still to be built.
+- The rescue out of gaps (`src/player/slot.ts`) has no suite of its own; `shows-walls` asks it for a hall only. One with a gap, a room and a yard is to be written.
 - Photo houses: a strict eye calls 15 to 22 of 40 clearly different or another house; under 10 was the aim. First porches without room for their stairs (259 pages have them in a slot), roofs the survey has flat, colors.
 - The southwest: hardly an open picture that is not slanting or old; about 1,900 houses in Bucktown, on Goose Island and west of Halsted have none.
 - About 170 large plain houses of side streets in DePaul and Lincoln Park have a page after records or none.
