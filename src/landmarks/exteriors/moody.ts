@@ -1,7 +1,6 @@
 import { M } from '../../game/art';
 import type { Shape } from '../../world/build/shape';
-import { portal } from './churches';
-import { box, lamplight, SERIF, write, type Draw, type Kit, type Place } from './kit';
+import { box, lamplight, write, type Draw, type Kit, type Place } from './kit';
 import { flat, pitched, roofed, stage, walls, type XZ } from './roofs';
 import { light, sash } from './windows';
 
@@ -94,7 +93,7 @@ export function moody(k: Kit) {
   }
   // The long side to the south goes on with the same rhythm. It has no passage, only a plain wall.
   for (const [x, t] of [[-4, 2], [-9.5, 0], [-15, 1], [-20.5, 2], [-26, 0]]) { if (t === 2) buttress(p, x, R, -Q, 5.5); else windowBay(p, x, R, -Q, 5.5, t === 0 ? 1 : -1); } groupHead(p, -12.25, R, -Q, 0.14); p.frame(-15, 0, R, -Q); D.box(0.1, 8.2, 0, 0.2, 0.2, 30, PALE, 0, 'k'); D.box(0.07, 0.1, 0, 0.14, 1.4, 30, PALE, 0, 'k'); p.frame();
-  dark(-43.4, 0, R - 0.6, 13.8); dark(-29.6, -0.4, R - 0.6, 18.8);
+  dark(-43.4, 0, R - 0.6, 9.4); dark(-29.6, -0.4, R - 0.6, 18.8);
 
   // The doors open on a terrace toward the corner, between two piers with lanterns. The name hangs over them.
   const F = -2 * SEG; porch(p, F - SEG, true); porch(p, F + SEG, true); porch(p, 0, false); porch(p, SEG * 3, false); porch(p, -SEG * 5, false);
@@ -104,16 +103,14 @@ export function moody(k: Kit) {
     for (const m of [-3.5, 0, 3.5]) { const u = (o: number, h: number): P3 => { const [vx, vz] = q(o, m); return [vx, (o > 27 ? lo : SILL) + h, vz]; }; D.tube([u(28.1, 0.62), u(27.9, 0.9), u(24.8, 0.92), u(24.2, 0.92)], [0.04, 0.045, 0.045, 0.04], 6, MAROON); for (const o of [27.8, 24.7]) D.beam(u(o, -0.1), u(o, 0.9), 0.06, MAROON); const [x0, , z0] = u(27.9, 0), [x1, , z1] = u(24.3, 0); p.fence(x0, z0, x1, z1, lo, SILL + 0.95); } }
 
   // The LaSalle Street front, and the school wing to the north.
-  p.box(-37, 6.9, 0, 14, 15.2, 43, BR, B, 'tb'); flat(D, rect(-43.7, -30, -21.2, 21.2).reverse(), 14.67, 0x77766f); D.box(-37, 14.3, 0, 14.6, 0.7, 43.6, TRIM, 0, 'b'); D.box(-37, 0.3, 0, 14.3, 1.4, 43.3, PALE, 0, 'tb');
-  p.frame(-44, 0, 0, Math.PI); D.box(0.35, 5.2, 0, 0.7, 11.4, 15, TRIM, B, 'kb'); D.box(0.4, 11, 0, 1.2, 0.5, 15.6, PALE); for (const z of [-4.8, 0, 4.8]) { portal(p, 0.7, z, 2.6, 5.6, TRIM, { d: 0.3 }); hood(D, 4.4, z, 1.55, 0.3, 0.7, 1.16, PALE); } for (const z of [-18, -13.5, 13.5, 18]) { light(D, 0, 2, z, 1.8, 3.4, { trim: TRIM }); light(D, 0, 7.4, z, 1.8, 5, { trim: TRIM, tone: 2 }); } corbels(D, 13.2, 43, 40, 0.16);
-  p.frame(); p.board(13.4, 1.5, (c, w, h) => { box(c, 0, 0, w, h, '#ac7864'); write(c, 'THE MOODY CHURCH', w / 2, h / 2, w * 0.92, h * 0.8, '#f0dcc0', { font: SERIF, weight: 700 }); }, -44.715, 8.8, 0, { a: Math.PI, px: 80 });
-  const foot = (x0: number, x1: number, z0: number, z1: number, o: number) => p.block(rect(x0 - o, x1 + o, z0 - o, z1 + o), -0.5, 2); foot(-44, -30, -21.5, 21.5, 0.15); p.bump(-44.7, -44, -7.5, 7.5, -0.4, 10.9); foot(-30, 0, -R, R, 0.25);
-  const wing = ([[1412.9, 845.5], [1413.9, 898.5], [1461.6, 899.5], [1461.4, 886.4], [1464.2, 884.7], [1441.3, 836.2], [1425.5, 843.1], [1425.6, 845.5]] as XZ[]).map(([x, z]): XZ => { const [u, , v] = p.local(x, 0, z); return [u, v]; });
+  p.box(-36.6, 4.6, -8.8, 13.2, 10.6, 58.6, BR, B, 'tb'); flat(D, rect(-43.6, -30, -38, 21).reverse(), 9.9, 0x77766f); // its front is in hoods/oldtown-moody.ts
+  const foot = (x0: number, x1: number, z0: number, z1: number, o: number) => p.block(rect(x0 - o, x1 + o, z0 - o, z1 + o), -0.5, 2); foot(-44, -30, -37.9, 21.5, 0.15); foot(-30, 0, -R, R, 0.25);
+  const wing = ([[1412.9, 845.5], [1413.7, 876.4], [1419.9, 876.1], [1420, 881.2], [1427, 881.2], [1427.4, 899], [1461.6, 899.5], [1461.4, 886.4], [1464.2, 884.7], [1441.3, 836.2], [1425.5, 843.1], [1425.6, 845.5]] as XZ[]).map(([x, z]): XZ => { const [u, , v] = p.local(x, 0, z); return [u, v]; });
   walls(D, wing, -0.7, 14.6, BR, B); flat(D, wing, 14.6, 0x77766f); p.block(wing, -0.6, 14.6);
   wing.forEach((q, i) => {
-    const r = wing[(i + 1) % wing.length], l = Math.hypot(r[0] - q[0], r[1] - q[1]); if (l < 9 || i === 1 || i === 2) return; const px = (q[0] + r[0]) / 2, pz = (q[1] + r[1]) / 2, t = Math.atan2(-(r[0] - q[0]), -(r[1] - q[1])), n = Math.round(l / 3.4), out = i === 0 ? 31 : l; p.frame(px, 0, pz, t);
+    const r = wing[(i + 1) % wing.length], l = Math.hypot(r[0] - q[0], r[1] - q[1]); if (l < 9 || i < 6) return; const px = (q[0] + r[0]) / 2, pz = (q[1] + r[1]) / 2, t = Math.atan2(-(r[0] - q[0]), -(r[1] - q[1])), n = Math.round(l / 3.4); p.frame(px, 0, pz, t);
     corbels(D, 13.5, l, Math.round(l / 0.95), 0.2); D.box(0.16, 14.38, 0, 0.66, 0.5, l + 0.3, TILE, M.TILE); D.box(0.07, 0.3, 0, 0.14, 1.4, l, PALE, 0, 'kb'); D.box(0.08, 8.45, 0, 0.16, 0.2, l, TRIM, 0, 'k');
-    for (let j = 0; j < n; j++) { const z = -l / 2 + (l * (j + 0.5)) / n; if (i === 0 && l / 2 - z > out) continue; for (const y of [2, 5.6]) sash(D, 0, y, z, 1.5, 2.2, TRIM, (j * 3 + y) % 4 < 1); const [X, , Z] = [px + Math.cos(t) * 0.04 + Math.sin(t) * z, 0, pz - Math.sin(t) * 0.04 + Math.cos(t) * z]; p.board(1.5, 3, stained, X, 10.7, Z, { a: t, px: 46, key: 'stained' }); hood(D, 11.45, z, 0.75, 0.24, 0, 0.12, TRIM, 0, Math.PI, 6); D.box(0.1, 9.12, z, 0.22, 0.16, 2, PALE, 0, 'k'); D.box(0.07, 7.3, z + l / n / 2, 0.14, 12, 0.3, BR, B, 'kbt'); }
+    for (let j = 0; j < n; j++) { const z = -l / 2 + (l * (j + 0.5)) / n; for (const y of [2, 5.6]) sash(D, 0, y, z, 1.5, 2.2, TRIM, (j * 3 + y) % 4 < 1); const [X, , Z] = [px + Math.cos(t) * 0.04 + Math.sin(t) * z, 0, pz - Math.sin(t) * 0.04 + Math.cos(t) * z]; p.board(1.5, 3, stained, X, 10.7, Z, { a: t, px: 46, key: 'stained' }); hood(D, 11.45, z, 0.75, 0.24, 0, 0.12, TRIM, 0, Math.PI, 6); D.box(0.1, 9.12, z, 0.22, 0.16, 2, PALE, 0, 'k'); D.box(0.07, 7.3, z + l / n / 2, 0.14, 12, 0.3, BR, B, 'kbt'); }
   }); p.frame();
   p.frame(-20.8, 0, -53, 0.42); D.box(0, 17.4, 0, 14, 6.6, 20, BR, B, 'b'); D.box(0, 20.6, 0, 14.6, 0.6, 20.6, TILE, M.TILE); for (const z of [-7.5, -4.5, -1.5, 1.5, 4.5, 7.5]) light(D, 7, 15.6, z, 1.4, 3.6, { trim: TRIM, tone: 1 }); p.frame();
 

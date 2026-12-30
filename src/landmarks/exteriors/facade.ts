@@ -25,10 +25,18 @@ export function volume(p: Place, ring: XZ[], y0: number, y1: number, color: numb
 
 export interface Win { trim?: number; frame?: number; cols?: number; rows?: number; lit?: boolean; sill?: boolean; head?: number; surround?: number; arch?: boolean; glass?: number; bar?: number }
 /** A window with its sill at y: panes behind bars in a dark frame, a sill, a head, or a surround all round. */
+/** What stands in the window of a shop: without it a pane of three metres is a blank dark panel by day. */
+const WARES = [0x8a4a3c, 0x4f6470, 0xa58a56, 0x5f6b4c, 0xb7ab95, 0x6e4a5c, 0x3f4a55, 0xa8683c];
+export function goods(z: number, y: number, w: number, h: number, sheet: (a: number, b: number, c: number, d: number, e: number, color: number, code: number) => void) {
+  const r = w / 2 - 0.08, n = Math.round(w / 0.62), s = (2 * r) / n, dice = (i: number) => { const v = Math.sin(i * 12.9898 + w * 41.7 + z * 7.3) * 43758.5453; return v - Math.floor(v); };
+  sheet(z - r, z + r, y + 0.04, y + 0.34, 0.026, 0x5d5346, 0); sheet(z - r, z + r, y + h * 0.56, y + h * 0.56 + 0.05, 0.026, 0x4c443a, 0);
+  for (let i = 0; i < n; i++) { const u = z - r + s * (i + 0.5), a = dice(i), b = dice(i + 20), c = WARES[Math.floor(dice(i + 40) * 8)]; if (a > 0.18) sheet(u - s * (0.2 + b * 0.2), u + s * (0.2 + a * 0.2), y + 0.34, y + 0.34 + h * (0.09 + b * 0.24), 0.028, c, 0); if (b > 0.35) sheet(u - s * 0.24, u + s * (0.1 + a * 0.24), y + h * 0.56 + 0.05, y + h * (0.64 + a * 0.12), 0.028, WARES[Math.floor(b * 8)], 0); }
+}
 export function win(D: Shape, x: number, y: number, z: number, w: number, h: number, o: Win = {}) {
   const { trim = 0xd9cdb0, frame = 0x2c2a27, cols = 2, rows = 2, lit = false, sill = true, head = 0, surround = 0, arch = false, glass = 0x2c353b, bar = 0.055 } = o, m = lit ? M.WINDOW : G, r = w / 2, foot = arch ? h - r : h;
   const sheet = (a: number, b: number, c: number, d: number, e: number, color: number, code: number) => D.quad([x + e, c, b], [x + e, c, a], [x + e, d, a], [x + e, d, b], color, code);
   sheet(z - r, z + r, y, y + foot, 0.02, glass, m);
+  if (lit && !arch && y < 1.3 && w >= 2.5 && h >= 1.9 && cols > 1) goods(z, y, w, h, sheet);
   // Upstairs nobody sees how deep a frame is: flat strips. The pane stays when they are too thin to be drawn.
   const high = y > 3.5 && !arch, t2 = bar * 0.8;
   if (high) { for (let i = 0; i <= cols; i++) { const u = z - r + (w * i) / cols, e = i % cols ? bar / 2 : t2; sheet(u - e, u + e, y, y + h, 0.045, frame, 0); } for (let i = 0; i <= rows; i++) { const v = y + (h * i) / rows, e = i % rows ? bar / 2 : t2; sheet(z - r - t2, z + r + t2, v - e, v + e, 0.05, frame, 0); } }

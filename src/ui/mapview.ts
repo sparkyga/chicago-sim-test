@@ -328,6 +328,7 @@ export class MapView {
     const s = this.s, X = (x: number) => (x - this.cx) * s + W / 2, Z = (z: number) => (z - this.cz) * s + H / 2;
     let c = this.c;
     c.setTransform(1, 0, 0, 1, 0, 0);
+    void this.base.world.beyond.fine();
     this.base.draw(c, W * k, H * k, this.cx, this.cz, s * k, k);
     c.setTransform(k, 0, 0, k, 0, 0);
     const ring = (r: ArrayLike<number>) => { for (let i = 0; i < r.length; i += 2) if (i) c.lineTo(X(r[i]), Z(r[i + 1])); else c.moveTo(X(r[0]), Z(r[1])); c.closePath(); };

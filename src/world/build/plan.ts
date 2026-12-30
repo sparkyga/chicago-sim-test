@@ -3,12 +3,24 @@ import { C } from '../classes';
 import { inRing } from '../collision';
 import { STYLE } from '../palette';
 
+/** What a module makes of the ground inside a ring (landmarks/ground.ts), in chunk metres. */
+export interface Laying { ring: Float32Array; to: Record<number, number> }
+/** Draws it into the raster of a block. */
+function paint(out: Uint8Array, N: number, k: number, { ring: R, to }: Laying) {
+  let lo = 1e9, hi = -1e9; for (let i = 1; i < R.length; i += 2) { lo = Math.min(lo, R[i]); hi = Math.max(hi, R[i]); }
+  for (let j = Math.max(0, Math.ceil(lo * k - 0.5)); j <= Math.min(N - 1, hi * k - 0.5); j++) {
+    const z = (j + 0.5) / k, X: number[] = []; for (let i = 0, h = R.length - 2; i < R.length; h = i, i += 2) if (R[i + 1] > z !== R[h + 1] > z) X.push(((R[h] - R[i]) * (z - R[i + 1])) / (R[h + 1] - R[i + 1]) + R[i]); X.sort((p, q) => p - q);
+    for (let c = 0; c + 1 < X.length; c += 2) for (let i = Math.max(0, Math.ceil(X[c] * k - 0.5)); i < Math.min(N, X[c + 1] * k - 0.5); i++) out[j * N + i] = to[out[j * N + i]] ?? out[j * N + i];
+  }
+}
+
 /** The ground of a chunk with the houses drawn in, half a metre to a cell. The raster of the map only says what the ground under a house is.
  *  `pads`: the floors of front porches (see houseTrim.ts), which are drawn in as well: gardens begin before them. */
-export function withHouses(p: Pack, size: number, pads: number[] = []): Uint8Array | null {
+export function withHouses(p: Pack, size: number, pads: number[] = [], laid?: Laying[]): Uint8Array | null {
   const a = p.a, cls = a.cls as Uint8Array | undefined;
   if (!cls) return null;
   const out = cls.slice(), N = Math.round(Math.sqrt(cls.length)), k = N / size, mid = size / 2, { bp0, pr0, rv0, vxy, pz0, bgmed, bstyle } = a, X = new Float64Array(256);
+  for (const l of laid ?? []) paint(out, N, k, l);
   for (let b = 0; b < (bstyle?.length ?? 0); b++) {
     if (bstyle[b] === STYLE.CANOPY) continue;
     for (let q = bp0[b]; q < bp0[b + 1]; q++) {

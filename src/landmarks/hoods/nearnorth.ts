@@ -1,4 +1,5 @@
 import type { Game } from '../../game/game';
+import { corners } from './nearnorth-corners';
 import { clear, clearWall, group, quarter, scenery, type Kit } from '../exteriors/kit';
 import { C as C2 } from '../../world/classes';
 import { repave } from '../ground';
@@ -100,7 +101,7 @@ export function nearnorth(g: Game) {
     ['nnlotlarrabee', 604, 2212, 260, (k) => W.lot(k, [[584.6, 2185], [585.5, 2236], [622, 2235], [621, 2184]], 4.95, [584.9, 2208], { heaps: 5, seed: 3 })]]);
   quarter(g, 'nnclyb', 690, 1620, [['nncleast', 725, 1650, 'chunk', Y.east], ['nncl1290', 629, 1613, 'chunk', Y.office], ['nncl1320', 574, 1546, 'chunk', Y.corner],
     ['nnclhall', 670, 1592, 200, (k) => Y.hedge(k, [[[679.3, 1607.6], [672.6, 1601]], [[670.6, 1598], [669, 1589], [666.5, 1580], [664.8, 1571]]], { piers: true })]]);
-  quarter(g, 'nnrowsclyb', 270, 1200, [['nnhedge1', 245, 1190, 200, (k) => Y.hedge(k, [[[219, 1164], [238, 1182]], [[240.5, 1184.5], [262, 1205]]])], ['nnhedge2', 318, 1262, 200, (k) => Y.hedge(k, [[[275, 1217.6], [296, 1238]], [[298.5, 1240.5], [318, 1259.5]], [[321, 1262.5], [345, 1286]]])], ['nn1565', 180, 1126, 200, Y.parking]]);
+  quarter(g, 'nnrowsclyb', 270, 1200, [['nnhedge1', 245, 1190, 200, (k) => Y.hedge(k, [[[219, 1164], [238, 1182]], [[240.5, 1184.5], [262, 1205]]])], ['nnhedge2', 318, 1262, 200, (k) => Y.hedge(k, [[[275, 1217.6], [277.9, 1220.4]], [[279.1, 1221.6], [296, 1238]], [[298.5, 1240.5], [301.7, 1243.6]], [[302.9, 1244.8], [318, 1259.5]], [[321, 1262.5], [327.8, 1269.2]], [[329.05, 1270.4], [345, 1286]]] /* open before the three front doors */)], ['nn1565', 180, 1126, 200, Y.parking]]);
   // Old works with a new use, west of Halsted Street and on Wendell.
   clearWall(g, -357, 1009, -457, 1011.3, 2.4); quarter(g, 'nnworks', -100, 1100, [['nnwk1030', -407, 1010, 300, Wk.storage1030], ['nnwk940', -174, 1121, 230, Wk.bar940], ['nnwk1535', 55, 1185, 260, Wk.club1535]]);
   group(g, 'nnwk1160', 148, 1846, 230, Wk.empty1160); group(g, 'nnwk360', 992, 2068, 230, Wk.power360);
@@ -116,4 +117,5 @@ export function nearnorth(g: Game) {
   group(g, 'nnpolice', 535, 1870, 'chunk', S.police);
   nearnorthShops(g);
   nearnorthRest(g);
+  corners(g);
 }

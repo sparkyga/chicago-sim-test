@@ -1,7 +1,7 @@
 import { M } from '../../game/art';
 import type { Shape } from '../../world/build/shape';
 import { cornice, shellTop, win, type Win } from '../exteriors/facade';
-import type { Kit, Place } from '../exteriors/kit';
+import { write, type Kit, type Place } from '../exteriors/kit';
 import type { XZ } from '../exteriors/roofs';
 import { house, rnd } from '../exteriors/townhouses';
 import { inside } from './northcenter-shops';
@@ -16,12 +16,12 @@ const pane = (S: Shape, x: number, y: number, z: number, w: number, h: number, s
  *  band over the shop and a long green awning. Its other sides are bare brick. */
 export const CORNER: XZ[] = [[-1383.42, 1862.7], [-1383.01, 1887.55], [-1379.38, 1890.47], [-1360.15, 1867.62], [-1366.04, 1862.23]];
 export function whiteCorner(k: Kit) {
-  const WHITE = 0xd9e2dc, SHADE = 0xbccac2, GREEN = 0x2f6350, RED = 0x24483c, H = 15.5;
+  const WHITE = 0xa1aba2, SHADE = 0xbdc5ba, GREEN = 0x2c4a3f, RED = 0x8a302e, H = 15.5; // grey green iron with a red cloth: street photo of 2019
   house(k, { ring: CORNER, y: 5.45, h: H, wall: WHITE, side: 0x9a7860, code: 0, to: [[0, -1], [0.7, -0.7]], parapet: 0.7, coping: SHADE }, (S, l, _i, p) => {
     wall(S, l, -1, H, WHITE, 0); const main = l > 12, n = main ? 7 : 3, s = (l - 0.6) / n;
-    for (let j = 0; j < n; j++) { const z = l / 2 - 0.3 - s * (j + 0.5); for (const [f, y] of [4.75, 8.1, 11.35].entries()) { win(S, 0.02, y, z, 1.05, f ? 2.2 : 2.35, { arch: true, cols: 1, rows: 2, frame: DARK, trim: SHADE, surround: 0.12, lit: rnd(j * 3 + f) > 0.6 }); S.box(0.1, y + 2.5, z, 0.2, 0.2, 0.3, SHADE); } }
+    for (let j = 0; j < n; j++) { const z = l / 2 - 0.3 - s * (j + 0.5); for (const [f, y] of [4.75, 8.1, 11.35].entries()) { win(S, 0.02, y, z, 1.05, f ? 2.2 : 2.35, { arch: true, cols: 1, rows: 2, frame: DARK, trim: 0x3f4945, surround: 0.2, lit: rnd(j * 3 + f) > 0.6 }); S.box(0.14, y + (f ? 2.42 : 2.57), z, 0.28, 0.24, 0.5, 0x3f4945); } }
     for (let j = 0; j <= n; j++) S.box(0.07, 9.1, l / 2 - 0.3 - s * j, 0.14, 9.6, 0.3, WHITE, 0, 'kb'); for (const y of [7.75, 11.05]) band(S, l, y, 0.16, 0.12, SHADE, 0);
-    cornice(S, 0, H - 1.2, 0, l, 0.75, 1.25, WHITE, { step: s / 2, ends: 0.2 }); for (let j = 0; j <= n; j++) S.box(0.2, H - 1.45, l / 2 - 0.3 - s * j, 0.4, 0.6, 0.24, 0x4a5a54);
+    cornice(S, 0, H - 1.2, 0, l, 0.8, 1.25, 0x89948b, { step: s / 2, ends: 0.2 }); for (let j = 0; j <= n; j++) S.box(0.2, H - 1.45, l / 2 - 0.3 - s * j, 0.4, 0.7, 0.26, 0x6f7a72);
     S.box(0.12, 4.05, 0, 0.24, 0.62, l, GREEN, 0, 'k'); S.box(0.06, 1.8, 0, 0.12, 3.9, l, WHITE, 0, 'k'); const m = main ? 5 : 1, t = (l - 1) / m; for (let j = 0; j < m; j++) { const z = l / 2 - 0.5 - t * (j + 0.5); if (j === 2 && main) win(S, 0.13, 0.05, z, 1.5, 2.7, { cols: 2, rows: 1, frame: DARK, sill: false, lit: true }); else { S.box(0.14, 0.35, z, 0.1, 0.7, t - 0.5, RED, 0, 'k'); win(S, 0.13, 0.75, z, t - 0.5, 2.1, { cols: 3, rows: 1, frame: DARK, sill: false, lit: true }); } }
     const T = p.thin, a = -l / 2 + 0.5, b = l / 2 - 0.5, y = 2.75; T.quad([0.2, y + 1.1, b], [1.5, y, b], [1.5, y, a], [0.2, y + 1.1, a], RED, M.FABRIC); T.quad([1.5, y - 0.3, b], [1.5, y - 0.3, a], [1.5, y, a], [1.5, y, b], RED, M.FABRIC); for (const e of [a, b]) T.quad([0.2, y + 1.1, e], [0.2, y, e], [1.5, y, e], [1.5, y, e], RED, M.FABRIC);
   });
@@ -44,7 +44,7 @@ export function glazed(k: Kit) {
   });
 }
 
-/** Two between the theater and Ashland Avenue: brown brick over a red shop, a grey gabled one with a tavern below; then, past the barber's (landmarks/pinball), the low white corner with its red stripe. */
+/** Two between the theater and Ashland Avenue: brown brick over a red shop, a grey gabled one with a tavern below; then, past the barber's (landmarks/pinball), the low corner in mustard yellow under a red band (street photo of 2019). */
 export const BROWNONE: XZ[] = [[-1410.71, 1863.85], [-1410.29, 1887.33], [-1403.12, 1887.23], [-1403.7, 1863.75]], GABLED: XZ[] = [[-1418.18, 1863.8], [-1417.27, 1902.2], [-1410.71, 1901.96], [-1411.62, 1863.54]], STRIPED: XZ[] = [[-1435.9, 1868.53], [-1435.4, 1902.68], [-1425.95, 1902.6], [-1426.57, 1864.49], [-1432.05, 1864.6]];
 export function divisionRow(k: Kit) {
   const N: XZ = [0, -1]; house(k, { ring: BROWNONE, y: 5.3, h: 11.6, wall: 0x8d5546, side: 0xa48c70, to: N, parapet: 0.8, coping: 0xd2c7ae }, (S, l) => {
@@ -54,8 +54,8 @@ export function divisionRow(k: Kit) {
     wall(S, l, -1, 6.3, 0x9a968c, M.STONE); S.quad([0, 6.3, l / 2], [0, 6.3, -l / 2], [0, 9.3, 0], [0, 9.3, 0], 0x9a968c, M.STONE); const D = 36; for (const s of [1, -1]) S.quad([0.35, 6.1, s * (l / 2 + 0.25)], [-D, 6.1, s * (l / 2 + 0.25)], [-D, 9.45, 0], [0.35, 9.45, 0], 0x5d6466, M.SHINGLE, true); S.quad([-D, 6.3, -l / 2], [-D, 6.3, l / 2], [-D, 9.3, 0], [-D, 9.3, 0], 0x8d897f, B); for (const s of [1, -1]) S.beam([0.3, 6.1, s * (l / 2 + 0.2)], [0.3, 9.4, 0], 0.2, 0xd8d4c8);
     for (const z of [1.6, -1.6]) pane(S, 0.02, 4.3, z, 1.5, 1.5, z, { cols: 2, rows: 2, frame: 0xe9e6dc, trim: 0xd8d4c8, surround: 0.1 }); S.box(0.06, 1.6, 0, 0.12, 3.6, l, 0x232526, 0, 'k'); for (const z of [2.1, -2.1]) win(S, 0.13, 1.2, z, 1.5, 1.2, { cols: 1, rows: 1, frame: 0xe9e6dc, trim: 0xe9e6dc, surround: 0.12, lit: true }); win(S, 0.13, 0.05, 0, 1.1, 2.4, { cols: 1, rows: 2, frame: 0x4a3a30, sill: false, lit: true }); S.box(0.16, 3.05, 0, 0.08, 0.4, 2, 0xd9d3c0, 0, 'k'); p.slopes([0, -19], [0, 19], l / 2, 6.3, 9.3);
   });
-  house(k, { ring: STRIPED, y: 5.3, h: 4.8, wall: 0xdedcd3, side: 0xb8b0a2, code: 0, to: [[0, -1], [-1, 0], [-0.7, -0.7]], parapet: 0.8, coping: 0xa82c37 }, (S, l, i, p) => {
-    wall(S, l, -1, 4.8, 0xdedcd3, 0); band(S, l, 3.85, 0.5, 0.12, 0xa82c37, 0); band(S, l, -0.2, 0.65, 0.12, 0xa82c37, 0); if (i === 4) { win(S, 0.02, 0.1, 0, 2, 2.6, { cols: 2, rows: 1, frame: 0xc7cbce, sill: false, lit: true }); return; } const n = Math.max(1, Math.round(l / 4.2)); for (let j = 0; j < Math.min(n, 5); j++) { const z = l / 2 - (l / n) * (j + 0.5); win(S, 0.02, 0.75, z, 2.8, 1.9, { cols: 2, rows: 1, frame: 0x8f9799, trim: 0xdedcd3, lit: true }); inside(p, 'cafe', 0.055, 0.78, 2.62, z - 1.36, z + 1.36, j % 3); }
+  house(k, { ring: STRIPED, y: 5.3, h: 4.8, wall: 0xbf8f48, side: 0xa58a62, code: 0, to: [[0, -1], [-1, 0], [-0.7, -0.7]], parapet: 0.8, coping: 0xa82c37 }, (S, l, i, p) => {
+    wall(S, l, -1, 4.8, 0xbf8f48, 0); band(S, l, 3.6, 0.95, 0.12, 0xa82c37, 0); band(S, l, -0.2, 0.5, 0.12, 0x8a6a3a, 0); if (i === 4) { win(S, 0.02, 0.1, 0, 2, 2.6, { cols: 2, rows: 1, frame: 0xc7cbce, sill: false, lit: true }); return; } const n = Math.max(1, Math.round(l / 4.2)); for (let j = 0; j < Math.min(n, 5); j++) { const z = l / 2 - (l / n) * (j + 0.5); win(S, 0.02, 0.75, z, 2.8, 1.9, { cols: 2, rows: 1, frame: 0x8f9799, trim: 0xbf8f48, lit: true }); inside(p, 'cafe', 0.055, 0.78, 2.62, z - 1.36, z + 1.36, j % 3); }
   });
 }
 
@@ -68,8 +68,11 @@ export function squareEnds(k: Kit) {
   }
 }
 
-/** The tall bank hall next to them, once a theater: nothing but smooth cream plates over a row of shop glass. */
+/** The tall bank hall next to them, once a theater, after a street picture of 2019: a field of dark grey plates in a broad frame of pale stone, a band of glass at the sidewalk with the bank's board over it. */
 export function bankFront(k: Kit) {
-  const p: Place = k.wall(-1404.74, 1803.1, -1387.83, 1817.21, 5.34), S = p.draw, l = 22; wall(S, l, 4.4, 16, 0xddd5c1, CUT, 0.1); for (const y of [7.3, 10.2, 13.1]) S.quad([0.12, y - 0.025, l / 2], [0.12, y - 0.025, -l / 2], [0.12, y + 0.025, -l / 2], [0.12, y + 0.025, l / 2], 0xb9b09a); for (let j = 1; j < 5; j++) { const z = -l / 2 + (l * j) / 5; S.quad([0.12, 4.4, z + 0.025], [0.12, 4.4, z - 0.025], [0.12, 16, z - 0.025], [0.12, 16, z + 0.025], 0xb9b09a); }
-  S.box(0.08, 2, 0, 0.16, 4.8, l, 0x8f8f8a, CUT, 'k'); for (let j = 0; j < 5; j++) win(S, 0.17, 0.5, -l / 2 + (l * (j + 0.5)) / 5, 3.5, 2.9, { cols: 3, rows: 1, frame: DARK, sill: false, lit: true }); S.box(0.7, 4.2, 0, 1.4, 0.3, l, 0xddd5c1, CUT); S.box(0.1, 16.05, 0, 0.5, 0.2, l + 0.2, 0xb9b09a, CUT);
+  const p: Place = k.wall(-1404.74, 1803.1, -1387.83, 1817.21, 5.34), S = p.draw, l = 22, L = l / 2, FIELD = 0x5a5d5e, LINE = 0x474a4b, STONE = 0xd6d1c4, q = (a: number, b: number, y0: number, y1: number, x: number, c: number) => S.quad([x, y0, b], [x, y0, a], [x, y1, a], [x, y1, b], c); wall(S, l, 3.9, 16, FIELD, 0, 0.1);
+  for (let y = 5.9; y < 15.5; y += 1.95) q(-L, L, y - 0.03, y + 0.03, 0.12, LINE); for (let j = 1; j < 14; j++) { const z = -L + (l * j) / 14; q(z - 0.03, z + 0.03, 3.9, 16, 0.12, LINE); }
+  for (const s of [1, -1]) S.box(0.3, 7.7, s * (L - 0.45), 0.6, 16.6, 0.9, STONE, CUT, 'kb'); S.box(0.3, 15.75, 0, 0.6, 0.7, l, STONE, CUT); S.box(0.1, 16.15, 0, 0.7, 0.14, l + 0.2, 0xb9b09a, CUT);
+  q(-L, L, -0.4, 3.9, 0.1, 0x2c2f31); for (let j = 0; j < 6; j++) { const z = -L + 0.9 + ((l - 1.8) * (j + 0.5)) / 6; if (j === 2) { win(S, 0.12, 0.05, z, 2, 3, { cols: 2, rows: 1, frame: 0xaab0b2, sill: false, lit: true }); for (const e of [0.1, -0.1]) S.box(0.22, 1.2, z + e, 0.05, 0.7, 0.05, 0xc9cdce, 0, 'k'); } else win(S, 0.12, 0.45, z, 3.1, 2.55, { cols: 2, rows: 1, frame: 0xaab0b2, sill: false, lit: j !== 4 }); }
+  S.box(0.22, 3.7, 0, 0.44, 0.95, l - 1.8, 0x2c3f63, 0, 'k'); p.board(7.6, 0.72, (c, w, h) => { c.fillStyle = '#2c3f63'; c.fillRect(0, 0, w, h); write(c, 'FIFTH THIRD BANK', w / 2, h / 2, w * 0.94, h * 0.8, '#eef1f4', { lit: true, weight: 700 }); }, 0.45, 3.7, 4.2, { on: true, px: 60 });
 }

@@ -3,7 +3,7 @@ import { loadPack, type Pack } from './format';
 import { floorIn, fronts, type Room } from './build/carve';
 import { HeightGrid, Laid, buildGround, docked, type Level } from './build/ground';
 import { pave } from './build/apron';
-import { buildBlocks, buildPlan, type BlockJob, type PlanJob } from './build/beyond';
+import { buildBlocks, buildLights, buildPlan, buildRows, buildWide, type BlockJob, type LightJob, type PlanJob, type RowJob, type WideJob } from './build/beyond';
 import { C, isWater, RAISE } from './classes';
 import { buildFar } from './build/buildings';
 import { ballOf } from './build/mesh';
@@ -19,21 +19,22 @@ import { buildCars, buildTrees } from './build/plants';
 import { buildDecks, DeckGrid } from './decks';
 import { BANKS, FENCES, ROOFS, TURF, WANT, fencesFrom, grow } from './build/grow';
 import { fencesOf } from './build/fences';
-import { withHouses } from './build/plan';
+import { withHouses, type Laying } from './build/plan';
 import { Stands } from './build/trunks';
 import { plantPoles } from './build/alleys';
 import { plantStreet } from './build/street';
 import { duck, flush, land } from './landings';
+import { besideLanes } from './build/legs';
 import { lift, pierce, pierceSnow, type Bore } from './bores';
 
 /** A ring in chunk metres and what to leave out inside it: 1 trees, 2 street furniture, 4 parked cars, 8 buildings, 16 decks, 32 front doors, 64 everything on a wall, 128 the look of railings on bridges, 256 painted lines and slivers of raised ground in a roadway, 512 what is drawn of slivers beside it. The last two only above `y` metres. 1024 makes lawn of bare earth, 2048 posts under canopies, 4096 yards and small plants (`PEN`), 8192 the blanket of snow, in a convex ring. */
 export interface Clearing { ring: Float32Array; what: number; y?: number }
-export interface NearJob { /** Upright cuts in the ground, see build/carve.ts. */ rooms?: Room[]; id: number; type: 'near'; url: string; size: number; /** The middle of the chunk in the world. */ at: [number, number]; /** Bits of WANT in build/grow.ts, everything if nothing is said. */ want?: number; /** What lies on the ground, when it is known already, see build/cover.ts. */ cover?: Uint8Array; /** Number of the chunk, and the file that says how its houses are dressed. */ chunk: number; looks: string; clear?: Clearing[]; /** Spots in chunk metres and the height the building there may have, 0 for none. */ cut?: number[][]; /** Spots in chunk metres in buildings that carry hand-made things (see hung.ts). */ hung?: number[][]; /** Corrected rails: points in chunk metres with height, 1 where raised, and the way to move them. */ grade?: { path: number[][]; under: number }[]; /** Bridges to straighten: a ring, a line and the heights along it. */ level?: Straight[]; /** Greatest height of the ground at each point of its grid, in centimetres. */ cap?: Int16Array; /** And its least height. */ lift?: Int16Array; /** Benches to turn: x, z, yaw. */ face?: number[][]; /** Ends of bridges to put right, in chunk metres. */ land?: number[][]; /** Docks that lie on the water: a line in chunk metres, how far around it, and their height. */ float?: number[][]; /** Trees of modules: place in chunk metres, height, radius of the crown. */ plant?: number[][]; /** Convex rings in chunk metres where the ground is cut open, see bores.ts. */ pierce?: Float32Array[]; /** What runs below ground that stays whole. */ lids?: Bore[] }
+export interface NearJob { /** Upright cuts in the ground, see build/carve.ts. */ rooms?: Room[]; id: number; type: 'near'; url: string; size: number; /** The middle of the chunk in the world. */ at: [number, number]; /** Bits of WANT in build/grow.ts, everything if nothing is said. */ want?: number; /** What lies on the ground, when it is known already, see build/cover.ts. */ cover?: Uint8Array; /** Number of the chunk, and the file that says how its houses are dressed. */ chunk: number; looks: string; clear?: Clearing[]; /** Spots in chunk metres and the height the building there may have, 0 for none. */ cut?: number[][]; /** Spots in chunk metres in buildings that carry hand-made things (see hung.ts). */ hung?: number[][]; /** Corrected rails: points in chunk metres with height, 1 where raised, and the way to move them. */ grade?: { path: number[][]; under: number }[]; /** Bridges to straighten: a ring, a line and the heights along it. */ level?: Straight[]; /** Greatest height of the ground at each point of its grid, in centimetres. */ cap?: Int16Array; /** And its least height. */ lift?: Int16Array; /** Benches to turn: x, z, yaw. */ face?: number[][]; /** Ends of bridges to put right, in chunk metres. */ land?: number[][]; /** Docks that lie on the water: a line in chunk metres, how far around it, and their height. */ float?: number[][]; /** Trees of modules: place in chunk metres, height, radius of the crown. */ plant?: number[][]; /** The 2 m map of the block and EDGE cells around it, by which everybody tells what kind of tree stands where. */ wide?: Uint8Array; /** Ground that modules make something else of: a ring in chunk metres, and which class becomes which. */ laid?: Laying[]; /** Convex rings in chunk metres where the ground is cut open, see bores.ts. */ pierce?: Float32Array[]; /** What runs below ground that stays whole. */ lids?: Bore[] }
 export interface Straight { ring: Float32Array; line: number[]; y: number[][]; /** Two cross-sections of the mapped slab, [along, outer left, left curb, right curb, outer right], and where these four lines belong. */ was?: number[][]; to?: number[] }
 export interface FarJob { id: number; type: 'far'; url: string; /** Not for what lies beyond the map: nothing is written down about the houses there. */ looks?: string }
 /** The same tile cut from small blocks, for the model in the lantern. `coarse` for phones. */
 export interface ModelJob { id: number; type: 'model'; url: string; looks: string; coarse: boolean }
-export type Job = NearJob | FarJob | PlanJob | BlockJob | ModelJob;
+export type Job = NearJob | FarJob | PlanJob | BlockJob | RowJob | LightJob | WideJob | ModelJob;
 
 const buffers = (o: unknown, out: Set<ArrayBuffer>) => {
   if (ArrayBuffer.isView(o)) out.add(o.buffer as ArrayBuffer);
@@ -242,8 +243,8 @@ class Stand extends HeightGrid {
 self.onmessage = async (e: MessageEvent<Job>) => {
   const j = e.data;
   try {
-    if (j.type === 'blocks' || j.type === 'plan') {
-      const res = j.type === 'blocks' ? await buildBlocks(j) : buildPlan(await loadPack(j.url), j.lite);
+    if (j.type === 'blocks' || j.type === 'plan' || j.type === 'rows' || j.type === 'lights' || j.type === 'wide') {
+      const res = j.type === 'blocks' ? await buildBlocks(j) : j.type === 'plan' ? buildPlan(await loadPack(j.url), j.lite) : j.type === 'wide' ? buildWide(await loadPack(j.url), j.lite) : j.type === 'rows' ? buildRows(await loadPack(j.url), j) : buildLights(await loadPack(j.url), j);
       (self as unknown as Worker).postMessage({ id: j.id, res, gone: trouble.is === 'gone' }, [...buffers(res, new Set())]);
       return;
     }
@@ -258,6 +259,7 @@ self.onmessage = async (e: MessageEvent<Job>) => {
     }
     if (j.type === 'near') {
       const from = (f: string) => j.url.replace(/c\/[^/]*$/, f), x0 = j.at[0] - j.size / 2, z0 = j.at[1] - j.size / 2, [W, T] = await Promise.all([polesFrom(from('alleys.bin')), streetFrom(from('street.bin'))]);
+      besideLanes(a, j.size);
       if (W) plantPoles(a, W, x0, z0, j.size);
       if (T) plantStreet(a, T, x0, z0, j.size);
       Object.assign(a, { at: j.at }); // where its middle is in the world, for the shops
@@ -285,8 +287,8 @@ self.onmessage = async (e: MessageEvent<Job>) => {
       const made = (a as { made?: Float32Array[] }).made ?? [], low = a.sk && a.gi && !docks ? mouths(a, j.size, (x, z) => made.some((r) => inRing(r, x, z))) : new Float32Array(0); carve(a, low, j.size); knit(a, whole); // the curb is let down before alleys, drives and crossings
       const decks = buildDecks(p, j.size), ground = buildGround(p, j.size, decks && new DeckGrid(decks, 0, 0), docks, dips(low), j.rooms); if (j.pierce?.length) pierce(ground, j.pierce, new HeightGrid(a.hgt as Int16Array)); if (j.lids?.length) lift(ground, j.lids);
       const facades = base && a.bstyle ? buildFacades(p, H) : null, laid = new Laid(ground, ground.flat, H), paths: number[] = [], props = buildProps(p, j.size, H, posts, steps, doors, pads, feet, laid, paths);
-      const bare = (j.clear ?? []).filter((c) => c.what & 1), plan = withHouses(p, j.size, pads), cars = buildCars(p, j.size, H), lines = fencesOf(await fencesFrom(from('fences.bin')), j.size, x0, z0, (j.clear ?? []).filter((c) => c.what & FENCES).map((c) => c.ring));
-      const stands = new Stands(a, j.size, plan, H, posts, steps, doors, pads, feet, cars.box, lines.flatMap(({ line }) => line.slice(1).map((b, i) => [...line[i], ...b])), (x, z) => bare.some((c) => inRing(c.ring, x, z))), trees = buildTrees(p, j.size, H, posts, stands, j.plant?.length); let had = posts.length;
+      const bare = (j.clear ?? []).filter((c) => c.what & 1), plan = withHouses(p, j.size, pads, j.laid), cars = buildCars(p, j.size, H), lines = fencesOf(await fencesFrom(from('fences.bin')), j.size, x0, z0, (j.clear ?? []).filter((c) => c.what & FENCES).map((c) => c.ring));
+      const stands = new Stands(a, j.size, plan, H, posts, steps, doors, pads, feet, cars.box, lines.flatMap(({ line }) => line.slice(1).map((b, i) => [...line[i], ...b])), (x, z) => bare.some((c) => inRing(c.ring, x, z)), j.laid, decks && new DeckGrid(decks, 0, 0), paths), trees = buildTrees(p, j.size, H, posts, stands, j.plant?.length, j.wide); let had = posts.length;
       const green = await grow(p, j, H, ground, trees, posts, steps, doors, pads, feet, laid, paths, decks?.tri, facades, plan, lines); if (j.pierce?.length && green.drift) pierceSnow(green.drift, j.pierce, H); if (j.lids?.length && green.drift) lift(green.drift, j.lids, 0.02);
       // before the posts are packed: sheds and grills are solid
       if (!base) { // the rest is there already

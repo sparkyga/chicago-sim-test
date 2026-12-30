@@ -7,7 +7,7 @@ export type Parts = Record<string, Part<(g: Game) => void>>;
 /** The blocks each of them touches, and what it changes in the distance, as `NEAR=1 node tests/sim/run.mjs near` has written it into `near.json`. The build leaves out those whose code is newer than that: they are loaded before
  *  the start, as all of them are while somebody works on the game and in the tests. So is what shows from far beyond the blocks, such as towers with a stand-in (`Standins`). */
 interface Near { x0: number; z0: number; size: number; nx: number; parts: Record<string, { at: number[]; far: Far[] }> }
-type Far = { [K in 'lowerFar' | 'lamps' | 'lamp']: [K, ...Parameters<Game['world'][K]>] }['lowerFar' | 'lamps' | 'lamp'];
+type Far = { [K in 'lowerFar' | 'greenFar' | 'lamps' | 'lamp']: [K, ...Parameters<Game['world'][K]>] }['lowerFar' | 'greenFar' | 'lamps' | 'lamp'];
 declare const __NEAR__: Near | undefined;
 /** Null: everything is there from the start. The suite `near` puts another one in. */
 export const now: { near: Near | null } = { near: typeof __NEAR__ === 'undefined' ? null : __NEAR__ };

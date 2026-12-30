@@ -201,7 +201,7 @@ async function boot() {
       } else if (!link && !game.settled && !started && world.isReady(player.x, player.z) && game.sites.ready(player.x, player.z)) {
         const wet = world.surface(player.x, player.z).water, ride = back && !(store.data.ride === 'plane' && !wet) ? store.data.ride : '', stand = back ? game.perchNear(player.x, player.z, was!.y) : null, up = stand ? stand[2] : null, spot = back && up === null && !(ride && wet) ? game.openSpot(player.x, player.z) : null;
         game.settled = true;
-        // The city around the map waits until the first picture and the blocks around the player are there, ten seconds at most: it is five megabytes, and one sees them first.
+        // The city around the map waits until the first picture and the blocks around the player are there, ten seconds at most: it is two or three megabytes, and one sees them first.
         const t0 = performance.now(), later = () => { if (performance.now() - t0 < 10000 && !(painted && world.isReady(player.x, player.z, world.radius) && !world.pending)) { setTimeout(later, 200); return; } world.beyond.load().catch((e) => console.error('The city around the map did not load', e)); };
         later();
         game.arrive(spot?.[0] ?? stand?.[0] ?? player.x, spot?.[1] ?? stand?.[1] ?? player.z, player.yaw, back ? 0 : -0.04, up);

@@ -229,17 +229,20 @@ const middles = ({ a, m }) => Array.from(a.bstyle ?? [], (_, b) => { const s = a
 const onMap = (() => { const { a } = read('overview.bin'), { w, h, res } = man.overview; return (x, z) => { const u = Math.floor((x - man.x0) / res), v = Math.floor((z - man.z0) / res); return u >= 0 && v >= 0 && u < w && v < h ? a.cls[v * w + u] : 0; }; })();
 
 test('around the map: the index lists what is there, and every tile is well formed', () => {
-  assert.deepEqual(readdirSync(new URL('beyond/', D)).filter((f) => /_/.test(f)).sort(), around.near.map(([i, j]) => `${i}_${j}.bin`).sort());
+  assert.deepEqual(readdirSync(new URL('beyond/', D)).filter((f) => /_/.test(f)).sort(), [...around.near.map(([i, j]) => `${i}_${j}.bin`), ...around.rows.filter((r) => r[3]).map(([i, j]) => `r${i}_${j}.bin`)].sort());
   assert.equal(around.far.at(-1)[2] + around.far.at(-1)[3], farBin.length);
   assert.equal(around.x0 + around.around * around.tile, man.x0, 'its tiles carry on the far tiles of the map');
   assert.equal(around.z0 + around.around * around.tile, man.z0);
   assert.equal(around.tile, man.far * man.chunk);
-  let rows = 0, lamps = 0;
-  around.far.forEach((f, i) => {
-    const { a } = tileOf(f, i);
-    for (const [x, ...rest] of [['rx', 'rz', 'rl', 'rw', 'ra', 'ry', 'rh', 'rs', 'rd', 'rp'], ['kx', 'ky', 'kg', 'kh', 'kr'], ['mx', 'mz', 'my', 'mk'], ['vx', 'vz', 'vu', 'vw', 'vy', 'vs']]) if (a[x]) for (const k of rest) assert.equal(a[k].length, a[x].length, `tile ${i} ${k}`);
-    rows += a.rx?.length ?? 0; lamps += a.mx?.length ?? 0;
-  });
+  // Every tile lies in one square of rows at most, and in the files each tile has as many of everything as the counts say.
+  const own = new Set(); let rows = 0, lamps = 0;
+  for (const [i, j, n] of around.rows) for (let q = 0; q < n * n; q++) { const k = `${i + (q % n)} ${j + Math.floor(q / n)}`; assert.ok(!own.has(k), k); own.add(k); }
+  const whole = (a, f, groups) => { for (const [c, ...names] of groups) { const n = a[c].reduce((s, v) => s + v, 0); assert.equal(a[c].length, a.ti.length); for (const k of names) assert.equal(a[k]?.length ?? 0, n, `${f} ${k}`); } };
+  for (const [i, j, n, has] of around.rows) if (has) {
+    const { a } = read(`beyond/r${i}_${j}.bin`); whole(a, `r${i}_${j}`, [['rn', 'rx', 'rz', 'rl', 'rw', 'ra', 'ry', 'rh', 'rs', 'rd', 'rp'], ['kn', 'kx', 'ky', 'kg', 'kh', 'kr']]);
+    assert.ok(a.ti.every((v) => v >= i && v < i + n) && a.tj.every((v) => v >= j && v < j + n), `r${i}_${j}`); rows += a.rx?.length ?? 0;
+  }
+  { const { a } = read('beyond/lights.bin'); whole(a, 'lights', [['mn', 'mx', 'mz', 'my', 'mk'], ['vn', 'vx', 'vz', 'vu', 'vw', 'vy', 'vs']]); lamps = a.mx.length; }
   assert.ok(rows > 50000 && lamps > 50000, `${rows} rows, ${lamps} lamps`);
   const { a, m } = read('beyond/plan.bin');
   assert.equal(a.a.length, m.aw * m.ah); assert.equal(a.b.length, m.bw * m.bh);
@@ -250,7 +253,7 @@ test('around the map: the index lists what is there, and every tile is well form
 test('no building stands both on the map and around it, or in the skyline as well', () => {
   const all = [...around.far.map((f, i) => tileOf(f, i)), ...around.near.map(([i, j]) => read(`beyond/${i}_${j}.bin`))].flatMap(middles);
   const twice = all.filter(([x, z]) => [[0, 0], [5, 0], [-5, 0], [0, 5], [0, -5]].every(([u, v]) => onMap(x + u, z + v)));
-  assert.ok(all.length > 30000, `${all.length} buildings`);
+  assert.ok(all.length > 30000 && all.every(([x, z]) => Number.isFinite(x + z)), `${all.length} buildings`);
   assert.deepEqual(twice, []);
   // Towers: outlines that begin at the ground, against the middles of the others.
   const { a, m } = read('skyline.bin'), T = [];
@@ -263,7 +266,10 @@ test('no building stands both on the map and around it, or in the skyline as wel
 test('the download stays small', () => {
   const size = (p) => readFileSync(new URL(p, D)).length, MB = 1e6;
   assert.ok(size('overview.bin') < 3.2 * MB && size('skyline.bin') < 0.4 * MB, 'what the first picture needs');
-  assert.ok(size('beyond/plan.bin') + size('beyond/far.bin') < 7 * MB, 'what is loaded after it');
+  assert.ok(size('beyond/plan.bin') + size('beyond/far.bin') < 2.6 * MB, 'what is loaded after it');
+  assert.ok(size('beyond/lights.bin') < 0.8 * MB, 'and when it gets dark');
+  assert.ok(size('beyond/wide.bin') < 0.7 * MB, 'and in the air');
+  for (const [i, j, , has] of around.rows) if (has) assert.ok(size(`beyond/r${i}_${j}.bin`) < 0.16 * MB, `r${i}_${j}`);
   for (const [i, j] of around.near) assert.ok(size(`beyond/${i}_${j}.bin`) < 0.15 * MB, `${i}_${j}`);
 });
 
@@ -276,6 +282,17 @@ test('ladders and doors of closed courts are on the map and of a size one can cl
   for (let i = 0; i < a.door.length; i += 4) { const [x, z, u, v] = [0, 1, 2, 3].map((k) => a.door[i + k] / 100); assert.ok(inside(x, z) && inside(u, v) && Math.hypot(u - x, v - z) < 160, `door at ${x}, ${z} leads ${Math.hypot(u - x, v - z).toFixed(0)} m away`); }
 });
 
+test('the word lists of the book keep their order, and new words stand at the end', () => {
+  // Thousands of fronts in src/world/book/*-photos.ts are rows of letters, and every letter is a place in one of these lists. A word in the middle would change them all without an error.
+  const s = readFileSync(new URL('../src/world/book/index.ts', import.meta.url), 'utf8'), src = readFileSync(new URL('../src/world/book/photo.ts', import.meta.url), 'utf8');
+  const words = (n) => { const t = s.match(new RegExp(`export const ${n} = ([\\[{][\\s\\S]*?[\\]}]) as const`))[1]; return t[0] === '[' ? [...t.matchAll(/'(\w+)'/g)].map((m) => m[1]) : [...t.matchAll(/(\w+):/g)].map((m) => m[1]); };
+  const was = { KIND: 'garage frame brick greystone courtyard store modern industrial bigbox civic towerOld towerConcrete towerGlass church deck canopy', TRIM: 'limestone grey cream brown white dark green red', FRAME: 'black white green brown cream grey oxblood bronze', METAL: 'black green brown cream', WINDOW: 'tall pair triple small steel wide class slider french',
+    OVER: 'stone arch round brick hood none wood full fifties', CREST: 'coping metal stone step curve gable mansard piers', ENTRY: 'none hood posts piers wide stack awning canopy slab', EDGE: 'none band frieze corbel', BAY: 'none slant square turret',
+    TRADES: 'none tavern restaurant taqueria pizza cafe cleaner hair clothes grocer bakery bank dentist books hardware florist liquor nails optician phone furniture realty tailor pet bike laundry gym noodles jeweler gallery' };
+  for (const [n, w] of Object.entries(was)) assert.deepEqual(words(n).slice(0, w.split(' ').length), w.split(' '), `${n} in src/world/book/index.ts: new words go to the end`);
+  assert.ok(src.match(/const ORDER = '([^']*)'/)[1].startsWith('kind wall wall2 floors base trim frame win head top edge metal bay door porch marks set more sells month month2 more2 attic leaf more3 dormer paint cloth row'), 'new letters go to the end');
+  assert.ok(src.match(/WALL = \[([\s\S]*?)\];/)[1].match(/0x[0-9a-f]{6}/g).length >= 39, 'no colour of the palette may go');
+});
 test('houses.bin knows every house of the chunks, and its colours are the ones of the palette', () => {
   const h = read('houses.bin').a, man = JSON.parse(readFileSync(new URL('manifest.json', D), 'utf8')), n = h.seed.length;
   assert.equal(h.at.length, man.nx * man.nz + 1);

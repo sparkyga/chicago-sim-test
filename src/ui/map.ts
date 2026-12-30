@@ -87,7 +87,7 @@ export class MapBase {
   constructor(readonly world: World) {
     const { x0, z0, overview: { w, h, res } } = world.man;
     this.map = new Sheet(world.overview, w, h, x0, z0, res);
-    world.beyond.onReady.push(() => { this.around = world.beyond.sheets.map((q) => new Sheet(q.cls, q.w, q.h, q.x, q.z, q.res)); });
+    world.beyond.onSheets.push(() => { this.around = world.beyond.sheets.map((q) => new Sheet(q.cls, q.w, q.h, q.x, q.z, q.res)); });
   }
 
   /** Lake and land outside the mapped area, until more is known. */

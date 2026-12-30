@@ -1,6 +1,6 @@
 import { M } from '../../game/art';
 import { cornice, shellTop, win } from '../exteriors/facade';
-import { blade, box, write, type Kit } from '../exteriors/kit';
+import { write, type Kit } from '../exteriors/kit';
 import { bar, flat, roofed, skirt, type XZ } from '../exteriors/roofs';
 import { mine } from '../exteriors/facade';
 import { walk } from '../exteriors/houses';
@@ -25,15 +25,15 @@ function pediment(k: Kit, a: XZ, b: XZ, y: number, u: number, w: number, h: numb
 const eaves = (k: Kit, a: XZ, b: XZ, y: number, h: number, color: number, d = 0.55) => { const p = k.wall(...a, ...b, y); cornice(p.draw, 0, h - 0.55, 0, long(a, b), d, 0.75, color, { step: 0.55, ends: 0.1 }); };
 /** Armitage and Kenmore: grey-green metal, two bays down the side, a dome that one sees from the L. */
 export function n1024(k: Kit) {
-  const y = 5.14, body = 0x98997f, trim = 0xb4b39b, frame = 0xe4e2d8;
-  turret(k, -370.4, 200.9, y, { r: 2.5, y0: 5, y1: 16.7, sills: [5.6, 8.9, 12.6], h: 2, body, trim, panel: 0xa6a68d, frame, to: Q * 1.5, bowl: 1.35, crown: 'dome', roof: 0xb9b9a6 });
+  const y = 5.14, body = 0xcfcec6, trim = 0xe2e0d8, frame = 0xeceae2;
+  turret(k, -370.4, 200.9, y, { r: 2.5, y0: 5, y1: 16.7, sills: [5.6, 8.9, 12.6], h: 2, body, trim, panel: 0xbfbdb3, frame, to: Q * 1.5, bowl: 1.35, crown: 'cone', top: 3, roof: 0xb9b9ae });
   bays(k, [-372, 173.9], [-370.9, 199.5], y, { w: 3.3, y0: 5, y1: 11.7, sills: [5.7, 8.9], body, trim, frame }, [17.5, 8.5]);
   eaves(k, [-368.7, 201.9], [-363, 201.7], y, 15.3, trim); eaves(k, [-372, 173.9], [-370.9, 199.5], y, 15.3, trim);
   const p = k.wall(-368.7, 201.9, -363, 201.7, y), D = p.draw; for (const z of [1, -1.6]) { D.box(0.12, 7.95, z, 0.26, 0.16, 2, LIME); for (const s of [1, -1]) D.beam([0.2, 8.02, z + s], [0.2, 8.55, z], 0.13, LIME); D.quad([0.1, 8, z + 1], [0.1, 8, z - 1], [0.1, 8.5, z], [0.1, 8.5, z], LIME); }
 }
-/** Armitage and Racine: cream, dark green and red, diamonds between the windows. */
+/** Armitage and Racine: turret and bay all cream white, thin diamonds and grids of small squares between the windows (street picture of 2020). */
 export function n1170(k: Kit) {
-  const y = 5.07, o = { y0: 4.9, y1: 16.4, sills: [5.7, 9.1, 12.5], h: 1.95, body: 0xe2dbc5, trim: 0x3d4c44, panel: 0xe9e3d1, gems: 0x9b3a31, frame: 0xf0ece0, lines: 0x9b3a31, bowl: 0.5 };
+  const y = 5.07, o = { y0: 4.9, y1: 16.4, sills: [5.7, 9.1, 12.5], h: 1.95, body: 0xdad5c8, trim: 0xe9e5da, panel: 0xcfc9ba, gems: 0x8f897b, frame: 0xf0ece0, lines: 0xa8a294, bowl: 0.5 };
   turret(k, -672.1, 206.5, y, { ...o, r: 2.25, to: Q * 1.5 }); turret(k, -660, 206.4, y, { ...o, r: 2.35, n: 8, to: Q, span: 1.6 });
 }
 /** Seminary and Wisconsin: a wide brown turret over an old corner shop, with a rail on top. */
@@ -99,13 +99,7 @@ export function halsted(k: Kit) {
   // 2002: a cornice that is deeper than any other, with a small pediment.
   for (const [a, b] of [[[89.9, 192.8], [113.4, 192.3]], [[113.4, 192.3], [112.7, 177.4]]] as [XZ, XZ][]) { const p = k.wall(...a, ...b, 5.71); if (b[0] < 113.3) { cornice(p.draw, 0, 13.3, 0, long(a, b), 0.95, 1.15, 0xe0d8c2, { step: 0.75, ends: 0.8 }); } else cornice(p.draw, 0, 13.6, -9, 5.5, 0.7, 0.85, 0xe0d8c2, { step: 0.75 }); }
   pediment(k, [113.4, 192.3], [112.7, 177.4], 5.71 + 14.4, 7.4, 4.6, 1.15, 0xd6cdb6, 0xe6dfcb);
-  turret(k, 111.4, 152, 5.79, { r: 2.4, n: 8, y0: 4.7, y1: 15, sills: [5.4, 8.8, 12.2], h: 2, body: 0x67483b, trim: 0x7b594a, panel: 0x5c4034, frame: 0x332822, to: 0, span: 1.4, bowl: 0.6, roof: 0x4f382e });
-  bays(k, [111.8, 139.2], [111.6, 125.8], 5.89, { w: 3.1, y0: 4.7, y1: 11.3, sills: [5.4, 8.5], h: 2, body: 0xdfddd3, trim: 0xefede4, frame: 0xf0eee6, panel: 0xd2d0c6 }, [2.4, 11]);
-  // 2010: blue shutters.
-  const p = k.wall(112.2, 162.6, 112, 154.9, 5.82); for (const z of [2.4, 0, -2.4]) { win(p.draw, 0.05, 4.7, z, 1.15, 1.7, { cols: 2, rows: 2, frame: 0x5b7f9f, trim: 0xe6e3da }); for (const s of [1, -1]) p.draw.box(0.09, 5.55, z + s * 0.82, 0.07, 1.75, 0.45, 0x7fa0bf, M.LOUVER, 'k'); }
 }
-/** 2024 N Halsted: an upright red sign and a green one under it, both of glass tubes. */
-export function tapas(k: Kit) { const p = k.wall(111.4, 116.5, 111, 109.6, 6.06); blade(p, 'TAPAS', { z: 3, y: 6.6, h: 3.4, d: 0.85, body: 0x7c1d1a, css: '#8d1f1b', color: '#ff8a70', gap: 0.5, wide: 0.28 }); const D = p.draw; D.box(1, 5.95, 3, 1.35, 0.75, 0.28, 0x14351f); for (const s of [1, -1]) p.board(1.3, 0.7, (c, w, h) => { box(c, 0, 0, w, h, '#14351f'); write(c, 'BAR', w / 2, h / 2, w * 0.8, h * 0.66, '#5dff8a', { lit: true }); }, 1, 5.95, 3 + s * 0.17, { a: (-s * Math.PI) / 2, px: 64, key: 'bar' }); }
 export function dickens(k: Kit) {
   turret(k, 105.8, -11.2, 6.04, { r: 2.45, y0: 4.8, y1: 16.6, sills: [5.5, 9, 12.7], h: 2.1, body: 0x34363b, trim: 0x474a50, panel: 0x2d2f34, frame: 0x5c5f66, to: Q / 2, bowl: 0.6, roof: 0x2d2f33 });
 }
@@ -256,7 +250,7 @@ export function row2149(k: Kit) {
 
 /** 939 W Armitage: pale stone, four storeys high and hardly six metres wide, with a stepped tower of bays right beside the platform of the L. */
 export function n939(k: Kit) {
-  const a: XZ = [-203.7, 218.1], b: XZ = [-208.9, 218], o = { body: 0xb9bdbe, trim: 0xd3d6d4, panel: 0xc6c9c8, frame: 0x6a6d6e, code: M.CONCRETE, square: true }, p = bays(k, a, b, 5.46, { ...o, w: 2.5, d: 1.5, y0: 4.7, y1: 15.6, sills: [5.5, 8.9, 12.4], h: 2 }, [3.95]), D = p.frame().draw, z = 2.6 - 3.95;
+  const a: XZ = [-203.7, 218.1], b: XZ = [-208.9, 218.3], o = { body: 0xb9bdbe, trim: 0xd3d6d4, panel: 0xc6c9c8, frame: 0x6a6d6e, code: M.CONCRETE, square: true }, p = bays(k, a, b, 5.46, { ...o, w: 2.5, d: 1.5, y0: 4.7, y1: 15.6, sills: [5.5, 8.9, 12.4], h: 2 }, [3.95]), D = p.frame().draw, z = 2.6 - 3.95;
   D.box(0.4, 16.4, z, 1.9, 1.5, 2.1, o.body, M.CONCRETE, 'b'); cornice(D, 1.35, 16.7, z, 2.1, 0.45, 0.6, o.trim, { step: 0.4, ends: 0.3 }); D.box(1.37, 16.3, z, 0.06, 0.5, 1.4, o.trim); for (const y of [5.2, 8.6, 12.1]) for (const s of [1, -1]) D.cyl(1.5, z + s * 1.12, y, y + 2.6, 0.11, 0.09, 8, o.trim);
   cornice(D, 0, 14.6, 1.2, 2.9, 0.5, 0.7, o.trim, { step: 0.4, ends: 0.1 }); D.box(0.06, 15.6, 1.2, 0.14, 0.7, 2.9, o.body);
 }

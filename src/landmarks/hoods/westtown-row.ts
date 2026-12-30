@@ -76,12 +76,12 @@ export function clayFront(k: Kit) {
 /** 1003 N Ashland at Augusta: four storeys of red brick over a shop, lines of pale stone, two oriels on the long side. */
 export const ANGLE: XZ[] = [[-1428.67, 2228.76], [-1428.52, 2236.34], [-1402.3, 2235.8], [-1402.44, 2228.87], [-1415.3, 2229.13], [-1416.51, 2228.51]];
 export function augustaCorner(k: Kit) {
-  const RED = 0xa24b36, STONE = 0xd2c5a8, H = 14.4; house(k, { ring: ANGLE, y: 5.4, h: H, wall: RED, side: 0x9c6a54, to: [[-1, 0], [0, 1]], parapet: 0.8, coping: 0x7f3a2c }, (S, l, i) => {
+  const RED = 0x8a4b3d, STONE = 0xd2c5a8, H = 14.4; house(k, { ring: ANGLE, y: 5.4, h: H, wall: RED, side: 0x91705f, to: [[-1, 0], [0, 1]], parapet: 0.8, coping: 0x7f3a2c }, (S, l, i) => {
     wall(S, l, -1, H, RED); for (const f of [0, 1, 2]) { band(S, l, 4.55 + f * 3.3, 0.14, 0.08, STONE); band(S, l, 6.75 + f * 3.3, 0.24, 0.08, STONE); } band(S, l, 3.7, 0.3, 0.2, STONE); cornice(S, 0, H - 0.9, 0, l, 0.4, 0.7, 0x8a3f30, { step: 0.4, code: B, ends: 0 });
     const xs: [number, number][] = i === 0 ? [[2.2, 1.7], [-2, 1.7]] : [[11.6, 1], [9, 1], [3, 1], [0.8, 0.8], [-6.6, 1], [-9, 1], [-11.6, 1]]; for (const f of [0, 1, 2]) xs.forEach(([z, w], j) => pane(S, 0.02, 4.7 + f * 3.3, z, w, 2.05, j + f * 7, { trim: STONE, frame: 0xd9d6cc }));
     if (i === 1) for (const z of [5.8, -3.4]) { S.box(0.4, 9.2, z, 0.8, 8.2, 2.5, RED, B, 'k'); S.box(0.42, 13.4, z, 0.95, 0.24, 2.7, STONE, CUT); S.box(0.42, 5, z, 0.95, 0.24, 2.7, STONE, CUT); for (const f of [0, 1, 2]) win(S, 0.81, 5.4 + f * 2.75, z, 1.5, 1.7, { cols: 2, rows: 2, frame: 0xd9d6cc, trim: STONE, lit: f === 1 }); }
     for (let j = 0, m = Math.floor(l / 5); j < m; j++) S.box(-0.05, H + 0.35, -l / 2 + (l * (j + 0.5)) / m, 0.4, 0.7, 0.7, RED, B, 'b');
-    if (i === 0) { S.box(0.05, 1.7, 0, 0.1, 3.8, l, 0x2a2522, 0, 'k'); win(S, 0.11, 0.6, 1.5, 3.2, 2.3, { cols: 2, rows: 1, frame: DARK, sill: false, lit: true }); win(S, 0.11, 0.1, -1.9, 1.3, 2.7, { cols: 1, rows: 2, frame: DARK, sill: false, lit: true }); } else { S.box(0.04, 1.3, -1, 0.08, 1.6, l - 7, 0xe0b53a, 0, 'k'); win(S, 0.02, 0.6, l / 2 - 2, 2.6, 2.3, { cols: 2, rows: 1, frame: DARK, sill: false, lit: true }); for (const z of [-3, -8]) win(S, 0.09, 0.1, z, 1.1, 2.4, { cols: 1, rows: 2, frame: DARK, sill: false }); }
+    if (i === 0) { S.box(0.05, 1.7, 0, 0.1, 3.8, l, 0x2a2522, 0, 'k'); win(S, 0.11, 0.6, 1.5, 3.2, 2.3, { cols: 2, rows: 1, frame: DARK, sill: false, lit: true }); win(S, 0.11, 0.1, -1.9, 1.3, 2.7, { cols: 1, rows: 2, frame: DARK, sill: false, lit: true }); } else { S.box(0.04, 1.3, -1, 0.08, 1.6, l - 7, 0xc9a653, 0, 'k'); win(S, 0.02, 0.6, l / 2 - 2, 2.6, 2.3, { cols: 2, rows: 1, frame: DARK, sill: false, lit: true }); for (const z of [-3, -8]) win(S, 0.09, 0.1, z, 1.1, 2.4, { cols: 1, rows: 2, frame: DARK, sill: false }); }
   });
 }
 

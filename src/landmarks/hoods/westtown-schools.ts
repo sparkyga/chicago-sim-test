@@ -109,15 +109,16 @@ function corner(S: Shape, p: Place, z0: number, w: number, n: number, STONE: num
   const s = w / n, ew = Math.min(1.08, (s - 1.5) / 3); for (let j = 0; j < n; j++) {
     const z = z0 + w / 2 - s * (j + 0.5), way = door && j === n - 2; if (!way) { group(S, z, 0.55, 3, ew, 1.5, { trim: STONE, x: 0.08, seed: j }); group(S, z, 3.3, 3, ew, 2.5, { trim: STONE, seed: j + 9 }); }
     for (const y of [7, 10.75]) group(S, z, y, 3, ew, 2.6, { trim: STONE, rows: 3, seed: j + y }); for (const e of [-1, 0, 1]) win(S, 0.01, 15.05, z + e * (ew + 0.22), ew, 2.55, { arch: true, cols: 1, rows: 2, frame: 0x2a2a2c, trim: STONE, sill: false, surround: 0.1, lit: rnd(j + e) > 0.5 }); S.box(0.06, 14.95, z, 0.16, 0.2, ew * 3 + 0.8, STONE, CUT, 'k');
-    if (way) { S.box(0.3, 2, z, 0.6, 6.4, 4, STONE, CUT, 'kb'); arcade(S, 0.62, z - 2, z + 2, -0.6, 5.2, 0.3, [[z, 1.05]], 2.3, STONE, CUT, 0xc4b591); S.quad([0.5, -0.6, z + 1.05], [0.5, -0.6, z - 1.05], [0.5, 3.4, z - 1.05], [0.5, 3.4, z + 1.05], 0x4a3324); win(S, 0.52, 0.2, z, 1.7, 2.2, { cols: 2, rows: 3, frame: 0x7c4d2d, sill: false, lit: true }); S.box(0.7, 5.3, z, 1.1, 0.24, 4.4, STONE, CUT); p.bump(0, 0.7, z - 2, z + 2, -1, 5); }
+    if (way) { S.box(0.2, 2, z, 0.4, 6.4, 4, STONE, CUT, 'kb'); arcade(S, 0.62, z - 2, z + 2, -0.6, 5.2, 0.3, [[z, 1.05]], 2.3, STONE, CUT, 0xc4b591); S.quad([0.5, -0.6, z + 1.05], [0.5, -0.6, z - 1.05], [0.5, 3.4, z - 1.05], [0.5, 3.4, z + 1.05], 0x4a3324); win(S, 0.52, 0.2, z, 1.7, 2.2, { cols: 2, rows: 3, frame: 0x7c4d2d, sill: false, lit: true }); S.box(0.7, 5.3, z, 1.1, 0.24, 4.4, STONE, CUT); p.bump(0, 0.7, z - 2, z + 2, -1, 5); }
   }
 }
 /** The plain hall beside it: tan brick, hardly a window. */
 export function montessoriGym(k: Kit) {
-  house(k, { ring: GYM, y: 5.1, h: 12.6, wall: 0xc59f70, side: 0xc59f70, to: ALL, parapet: 0.8, coping: 0xd8cdb2 }, (S, l, i, p) => {
-    wall(S, l, -1, 12.6, 0xc59f70); band(S, l, 12.2, 0.2, 0.08, 0xae7f4c, 0); band(S, l, -0.3, 0.9, 0.08, 0xb9ad95); if (l < 10) return;
+  house(k, { ring: GYM, y: 5.1, h: 12.6, wall: 0x7a604f, side: 0x7a604f, to: ALL, parapet: 0.2, coping: 0xe6e5de }, (S, l, i, p) => {
+    wall(S, l, -1, 12.6, 0x7a604f); band(S, l, 12.2, 0.2, 0.08, 0x64503f, 0); band(S, l, -0.3, 0.9, 0.08, 0xb9ad95); S.box(0.6, 12.85, 0, 1.9, 0.34, l + 2.6, 0xe6e5de, 0); // the pale roof stands out on ribs over a strip of glass, before the wall blocks of brick, each lower than the last (street camera, 2016)
+    if (l < 10) return; { const m = Math.round(l / 1.6); S.box(0.04, 11.7, 0, 0.06, 1.05, l - 0.8, 0x46555c, M.GLASS, 'k'); for (let j = 0; j <= m; j++) S.box(0.5, 12.2, -l / 2 + 0.4 + ((l - 0.8) * j) / m, 0.9, 0.9, 0.12, 0xb9bcb8, 0, 'k'); }
+    if (i === 3) { for (const [a, b, h] of [[0.02, 0.32, 9.2], [0.36, 0.62, 7.6], [0.66, 0.97, 6.2]] as const) { const z = l / 2 - (l * (a + b)) / 2, w = l * (b - a); S.box(0.25, h / 2 - 0.4, z, 0.5, h + 0.8, w, 0x8a705d, B, 'b'); S.box(0.28, h + 0.06, z, 0.64, 0.14, w + 0.12, 0xe6e5de, 0); } p.board(9.6, 0.7, (c, W, H) => { c.clearRect(0, 0, W, H); write(c, 'NEAR NORTH MONTESSORI SCHOOL', W / 2, H / 2, W * 0.95, H * 0.72, '#f2eee2', { weight: 700 }); }, 0.52, 5.2, l / 2 - l * 0.17, { on: true, cut: true, px: 48 }); return; }
     const n = Math.floor(l / 6); for (let j = 0; j < n; j++) { const z = -l / 2 + (l * (j + 0.5)) / n; if (i !== 3 || j < 1) group(S, z, 8.6, 3, 1.1, 2, { trim: 0xd8cdb2, seed: j + i }); if (i !== 3) group(S, z, 1.6, 3, 1.1, 2, { trim: 0xd8cdb2, seed: j }); }
-    if (i === 3) { S.box(0.08, 4.4, 0, 0.12, 0.9, 12, 0x3d5a63, 0, 'k'); p.board(11.6, 0.8, (c, W, H) => { c.clearRect(0, 0, W, H); write(c, 'NEAR NORTH MONTESSORI SCHOOL', W / 2, H / 2, W * 0.95, H * 0.72, '#f2eee2', { weight: 700 }); }, 0.17, 4.4, 0, { on: true, cut: true, px: 48 }); }
   });
 }
 

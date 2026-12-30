@@ -1,3 +1,4 @@
+import { fuelStore, shingles } from './lincolneast-stores';
 import type { Game } from '../../game/game';
 import { clear, clearWall, group, quarter } from '../exteriors/kit';
 import { burlingPlace, palace } from './lincolneast-burling';
@@ -21,8 +22,11 @@ import * as Ws from './lincolneast-west';
 import { parkWest, porch2340 } from './lincolneast-doors';
 import { ground, playground, signs } from './lincolneast-park';
 import { brighton, shakespeare } from './lincolneast-parkside';
+import { ensemble, mosaic } from './lincolneast-ensemble';
+import { photo } from './lincolneast-photo';
 import { flatiron, sedgwickRow, wings } from './lincolneast-sedgwick';
 import { reebie, reebieGround } from './lincolneast-reebie';
+import { clark2145, dickens401, doorSchool, doorsCleveland, doorsDayton, rowsNorth, rowsWest } from './lincolneast-walls';
 import { waller } from './lincolneast-school';
 import { belden, lincoln, parker } from './lincolneast-schools';
 
@@ -42,9 +46,14 @@ export function lincolneast(g: Game) {
   g.world.cut(848, -90.7); clear(g, 836, -91.5, 5.5); group(g, 'bellinger', 846, -91, 'chunk', bellinger);
   g.world.cut(199.6, 327); clear(g, 216, 323, 8); group(g, 'burlingpalace', 200, 327, 'chunk', palace); group(g, 'burlingplace', 253, 703, 200, burlingPlace);
   g.world.cut(844.4, -431); clear(g, 868, -427, 5); clear(g, 844, -423.5, 5); group(g, 'cobden', 848, -435, 'chunk', cobden); group(g, 'beldencentre', 911, -455, 260, beldenCentre); group(g, 'belden609', 499, -400, 170, belden609); group(g, 'cleveland2348', 697, -607, 170, cleveland2348);
+  group(g, 'le-fuelstore', 131, 1705, 200, fuelStore); group(g, 'le-shingles', 834, -549, 200, shingles);
   g.world.cut(138.6, -371.4); clear(g, 122, -391, 6); group(g, 'education', 138, -371, 'chunk', education);
   group(g, 'shakespearehouse', 1088, -369, 260, shakespeare); clear(g, 1099.6, -513.6, 3.2); group(g, 'brighton', 1099, -513, 140, brighton);
   lots(g);
+  clearWall(g, 796.3, 74.7, 861.3, 137, 1.6); clearWall(g, 757.3, 37.3, 781.8, 60.9, 1.6); clearWall(g, 1004.9, -173.3, 1017.4, -149.9, 1);
+  group(g, 'le-lincolnwest', 829, 106, 200, rowsWest); group(g, 'le-lincolnnorth', 766, 46, 200, rowsNorth); group(g, 'le-clark2145', 1011, -162, 160, clark2145);
+  clearWall(g, 909.37, 1.69, 906.19, -1.39, 5); clearWall(g, 724.1, -444.35, 724.23, -441.76, 3); clearWall(g, 727.1, -194.5, 727.3, -191, 3);
+  group(g, 'le-dickens401', 908, 0, 200, dickens401); group(g, 'le-cleveland2307', 724, -443, 170, doorsCleveland); group(g, 'le-cleveland2155', 727, -193, 170, doorSchool); group(g, 'le-dayton1864', 15, 467, 170, doorsDayton);
   // The 2200 block of Orchard Street.
   clearWall(g, 297.2, -230.1, 296.9, -249.6, 7.5); clearWall(g, 296.8, -270.6, 296.4, -280.5, 4); clearWall(g, 298, -288.6, 297.6, -300.4, 5); clearWall(g, 320.75, -343, 320.95, -324.85, 3); clearWall(g, 324.4, -320.2, 324.9, -289.3, 2.4); clearWall(g, 325.5, -287.6, 325.8, -267.2, 2.6);
   quarter(g, 'le-orchard', 312, -280, [
@@ -59,7 +68,7 @@ export function lincolneast(g: Game) {
   // Halsted Street, the east side from Armitage to Wisconsin.
   g.world.cut(159.2, 445.6); clearWall(g, 133.34, 211.6, 135.2, 266, 2.6); clearWall(g, 136.6, 266.3, 138.5, 292, 4.5); clearWall(g, 135.86, 294.6, 138.5, 368.6, 2.4); clearWall(g, 139, 371.8, 141.3, 480.2, 5.5); clearWall(g, 145.32, 395.4, 145.58, 401.2, 8);
   quarter(g, 'le-halsted19', 134, 345, [
-    ['le-h1973', 134, 222, 230, H19.n1973, H19.n1971, H19.n1969, H19.n1967], ['le-h1963', 135, 253, 230, H19.n1963, H19.n1961, H19.n1959], ['le-h1951', 136, 280, 230, H19.n1957, H19.n1951, H19.n1949], ['le-h1945', 137, 324, 250, H19.n1945],
+    ['le-h1973', 134, 222, 230, H19.n1973, H19.n1971, H19.n1969], ['le-h1963', 135, 253, 230, H19.n1963, H19.n1961, H19.n1959], ['le-h1951', 136, 280, 230, H19.n1957, H19.n1951, H19.n1949], ['le-h1945', 137, 324, 250, H19.n1945],
     ['le-h1923', 139, 367, 230, H19.n1923, H19.n1921], ['le-h1913', 142, 409, 230, H19.n1913, H19.n1911, H19.n1905], ['le-h1901', 141, 446, 260, H19.n1901], ['le-h1865', 141, 473, 230, H19.n1865], ['le-h19yards', 137, 400, 130, H19.yards],
   ]);
   // Halsted Street, the east side from Wisconsin to the old theatre.
@@ -82,7 +91,8 @@ export function lincolneast(g: Game) {
   quarter(g, 'le-halstedw', 112, 300, [
     ['le-hw1900', 119, 430, 230, Ws.n1900], ['le-hw1960', 114, 247, 230, Ws.n1960], ['le-hw2030', 107, 94, 230, Ws.n2030], ['le-hw2132', 105, -113, 230, Ws.n2132], ['le-hw1700', 127, 792, 260, Ws.n1700], ['le-hw1624', 130, 907, 260, Ws.garage1624],
   ]);
-  clear(g, 1102.5, -537.8, 3.2); group(g, 'le-porch2340', 1100, -538, 200, porch2340); clearWall(g, 1028.2, 173.8, 1046, 173.2, 3.4); group(g, 'le-parkwest', 1037, 172, 230, parkWest);
+  photo(g); g.world.cut(110.4, 859.2); clearWall(g, 128.5, 877, 128.5, 837, 1.5); group(g, 'le-ensemble', 118, 858, 'chunk', ensemble, mosaic);
+  clear(g, 1102.5, -537.8, 3.2); group(g, 'le-porch2340', 1100, -538, 200, porch2340); clearWall(g, 1028.2, 176.5, 1057, 176.3, 3); g.world.cut(1042.1, 158.6); group(g, 'le-parkwest', 1042, 165, 'chunk', parkWest);
   quarter(g, 'le-beldenorchard', 325, -400, [['le-b656', 320, -430, 260, Ws.belden656], ['le-l2270', 325, -368, 260, Ws.lincoln2270], ['le-b754', 119, -428, 150, Ws.rails]]);
   // New since 2018.
   g.world.cut(886, -493); clearWall(g, 859.88, -492.96, 868.88, -473.39, 3); clearWall(g, 611.3, -21.4, 618.4, -20.6, 5); clearWall(g, 323.87, -242.7, 324.38, -220.1, 4.5); clearWall(g, 324.4, -220.1, 333, -220.3, 3); clearWall(g, 296.96, -368.4, 296.72, -380.3, 4); clearWall(g, 608.4, -298.6, 543, -298.6, 4);
@@ -105,7 +115,7 @@ export function lincolneast(g: Game) {
     ['le-b442', 750, -434, 230, Bd.n442, Bd.n452], ['le-b419', 841, -405, 230, Bd.n419, Bd.n421, Bd.n423], ['le-b451', 753, -400, 230, Bd.n451], ['le-b441', 777, -401, 230, Bd.n441], ['le-byards', 900, -415, 170, Bd.yards],
   ]);
   // The row on Sedgwick Street, the flatiron at Dickens, the winged head on Clark Street.
-  clearWall(g, 935.3, -117.5, 936.5, -90.6, 5); clearWall(g, 779.6, -3.4, 751.2, -2.7, 2.6); clearWall(g, 750.3, 0.1, 761.2, 10.9, 2); clearWall(g, 836.9, -542.2, 845.4, -523.4, 2);
+  clearWall(g, 935.3, -117.5, 936.5, -90.6, 5); clearWall(g, 779.6, -3.4, 751.2, -2.7, 2.6); clearWall(g, 750.3, 0.1, 761.2, 10.9, 2); clearWall(g, 836.9, -542.2, 845.9, -523.63, 2);
   group(g, 'le-sedgwick', 935, -104, 230, sedgwickRow); group(g, 'le-flatiron', 761, 0, 250, flatiron); group(g, 'le-wings', 842, -533, 200, wings);
   // Oz Park: room for the castle, the swings and the signs.
   ground(g); clear(g, 369.5, -176.5, 10); clear(g, 374, -173, 9); clear(g, 350, -180.5, 6.5); for (const [x, z] of [[481, -196.6], [405, -190.6], [508.4, -70], [316, -193.6], [376.2, -189.8]]) clear(g, x, z, 2.4);
