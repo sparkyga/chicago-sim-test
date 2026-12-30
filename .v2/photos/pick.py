@@ -57,3 +57,26 @@ def record(b):
     if _r is None: L = json.load(open('pipeline/homes.json')); _r = L, shapely.STRtree([shapely.Point(r[0], -r[1]) for r in L])
     k = _r[1].query(b['poly'], predicate='intersects'); r = _r[0][int(k[0])] if len(k) else None
     return dict(walls=['', 'wood', 'brick', 'wood+brick', 'stucco'][r[2]] if r else '', year=(r[3] if r and r[3] else b.get('year')) or 0, flats=r[5] if r else 0, levels=int(b.get('levels') or 0))
+_n = None
+def rebuilt(b):
+    """The day of the last permit for a new building at this address, or ''. A picture from before shows what stood there earlier, one from the next ten months a building site."""
+    global _n
+    if _n is None:
+        _n = collections.defaultdict(list)
+        for f in glob.glob('.v2/permits/*.md'):
+            for m in re.finditer(r'^- new (\S+) (\d+) [NSEW] (.+?) \[(-?\d+), (-?\d+)\] (.*)$', open(f).read().split('## Garages')[0], re.M):
+                if re.search(r'stor(?:y|ies|ey)|residen|famil|building|dwelling|home|house|unit', m[6]) and not re.search(r'\btent|canop|temporar|stage|addition|trailer|sign\b', m[6]): _n[int(m[2])].append((m[1], re.sub(r'\W', '', m[3].lower().rsplit(' ', 1)[0]), int(m[4]), int(m[5])))
+    s, n = streets(b); v = [int(a) for a in re.findall(r'\d+', n)][:2]; q = b['poly'].centroid; s = re.sub(r'\W', '', re.sub(r'^(north|south|east|west) ', '', s.lower()).rsplit(' ', 1)[0])
+    if not v: return ''
+    lo, hi = min(v), max(v) if len(v) > 1 and 0 <= v[-1] - v[0] < 60 else min(v)
+    return max((d for k in range(lo, hi + 1, 2) for d, t, x, z in _n.get(k, []) if t == s and math.hypot(x - q.x, z + q.y) < 60), default='')
+def shows(p, b, year, new):
+    """Can this picture show the house that stands there now? Not if a permit for a new building or the year of the house is later."""
+    if year and int(p[3][:4]) < year: return False
+    if new: a = int(p[3][:4]) * 12 + int(p[3][5:7]) - int(new[:4]) * 12 - int(new[5:7]); return a >= 10
+    return True
+def paged(part):
+    """Places that have a page after a photo, here or in any branch that is fetched."""
+    out = set(); f = f'src/world/book/{part}-photos.ts'; B = [b.strip() for b in subprocess.run(['git', 'branch', '-r', '--format=%(refname:short)', '--list', 'origin/claude/v2-finish-*'], capture_output=True, text=True).stdout.split() if 'photo-rest' not in b]
+    for s in [open(f).read() if os.path.exists(f) else ''] + [subprocess.run(['git', 'show', f'{b}:{f}'], capture_output=True, text=True).stdout for b in B]: out |= {(float(m[1]), float(m[2])) for m in re.finditer(r"^  \[(-?[\d.]+), (-?[\d.]+), '", s, re.M)}
+    return out

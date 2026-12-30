@@ -25,14 +25,18 @@ def around(x, y, r=62):
     i, j = np.searchsorted(_c[:, 0], [x - r, x + r]); q = _c[i:j]; return q[np.abs(q[:, 1] - y) < r]
 def skyness(a, p):
     """How much each direction looks like sky, by azimuth (720) and height over the horizon (0 to 80 degrees in half degrees)."""
-    az = (np.arange(AZ) + 0.5) / AZ * 2 * math.pi; el = np.radians(np.arange(0, 80, 0.5) + 0.25); A, E = np.meshgrid(az, el); vx, vy, vz = np.sin(A) * np.cos(E), np.cos(A) * np.cos(E), np.sin(E); R = rot(p[5])
-    X, Y, Z = (R[k, 0] * vx + R[k, 1] * vy + R[k, 2] * vz for k in range(3)); h, w = a.shape[:2]; x = ((0.5 + np.arctan2(X, Z) / (2 * math.pi)) * w).astype(int) % w; y = np.clip((0.5 + np.arctan2(Y, np.hypot(X, Z)) / math.pi) * h, 0, h - 1).astype(int)
-    c = a[y, x].astype(np.float32); r, g, b = c[..., 0], c[..., 1], c[..., 2]; hi = np.percentile(b[60:], 85); lum = b / max(hi, 60)
-    s = np.clip((lum - 0.55) / 0.35, 0, 1) * np.clip((b - r + 14) / 14, 0, 1) * np.clip((b - g + 12) / 12, 0, 1); return s
+    az = (np.arange(AZ) + 0.5) / AZ * 2 * math.pi; el = np.radians(np.arange(0, 80, 0.5) + 0.25); A, E = np.meshgrid(az, el); vx, vy, vz = np.sin(A) * np.cos(E), np.cos(A) * np.cos(E), np.sin(E)
+    if not p[4]:
+        h, w = a.shape[:2]; x, y, bad = lay(p, vx, vy, vz, w, h); x, y = (x + w / 2).astype(int), (y + h / 2).astype(int); bad |= (x < 0) | (y < 0) | (x >= w) | (y >= h); return sky(a[np.where(bad, 0, y), np.where(bad, 0, x)], ~bad)
+    R = rot(p[5]); X, Y, Z = (R[k, 0] * vx + R[k, 1] * vy + R[k, 2] * vz for k in range(3)); h, w = a.shape[:2]; x = ((0.5 + np.arctan2(X, Z) / (2 * math.pi)) * w).astype(int) % w; y = np.clip((0.5 + np.arctan2(Y, np.hypot(X, Z)) / math.pi) * h, 0, h - 1).astype(int)
+    return sky(a[y, x], np.ones(x.shape, bool))
+def sky(c, see):
+    c = c.astype(np.float32); r, g, b = c[..., 0], c[..., 1], c[..., 2]; low = b[60:][see[60:]]; hi = np.percentile(low if len(low) else b, 85); lum = b / max(hi, 60)
+    s = np.clip((lum - 0.55) / 0.35, 0, 1) * np.clip((b - r + 14) / 14, 0, 1) * np.clip((b - g + 12) / 12, 0, 1); return s * see, see
 GRID = np.arange(-7, 7.1, 1.0)
 def place(a, p, ground):
     """How well the two lines of roofs fit when the picture is moved by so many metres east and north: a grid of 15 by 15."""
-    S = skyness(a, p); C = np.vstack([np.zeros((1, AZ)), np.cumsum(S, 0)]); q = around(p[0], p[1])
+    S, see = skyness(a, p); C, N = (np.vstack([np.zeros((1, AZ)), np.cumsum(v, 0)]) for v in (S, see)); few = 150 if p[4] else 45; q = around(p[0], p[1])
     if len(q) < 400: return None
     keep = np.zeros(len(q), bool); eye = ground + 2.5  # only roofs that ever stand against the sky count: that leaves a quarter of the points
     for dx in (-7, -3.5, 0, 3.5, 7):
@@ -42,7 +46,7 @@ def place(a, p, ground):
     for i_, dx in enumerate(GRID):
         for j_, dy in enumerate(GRID):
             x, y = q[:, 0] - p[0] - dx, q[:, 1] - p[1] - dy; d = np.hypot(x, y); k = d > 4; az = ((np.arctan2(x[k], y[k]) / (2 * math.pi) % 1) * AZ).astype(int) % AZ; el = np.degrees(np.arctan2(q[k, 2] - eye, d[k])); top = np.zeros(AZ); np.maximum.at(top, az, el); top = np.maximum(top, np.maximum(np.roll(top, 1), np.roll(top, -1)))
-            i = np.clip((top * 2).astype(int), 0, 158); u = np.minimum(i + band, 160); l = np.maximum(i - band, 0); up = (C[u, n] - C[i, n]) / np.maximum(1, u - i); dn = (C[i, n] - C[l, n]) / np.maximum(1, i - l); out[i_, j_] = float((up - dn)[top > 4].mean()) if (top > 4).sum() > 150 else 0
+            i = np.clip((top * 2).astype(int), 0, 158); u = np.minimum(i + band, 160); l = np.maximum(i - band, 0); up = (C[u, n] - C[i, n]) / np.maximum(1, N[u, n] - N[i, n]); dn = (C[i, n] - C[l, n]) / np.maximum(1, N[i, n] - N[l, n]); k = (top > 4) & (N[u, n] - N[i, n] > 0.6 * (u - i)) & (N[i, n] - N[l, n] > 0.6 * (i - l)); out[i_, j_] = float((up - dn)[k].mean()) if k.sum() > few else 0
     return out
 DIST = np.hypot(*np.meshgrid(GRID, GRID, indexing='ij'))
 def settle(L):

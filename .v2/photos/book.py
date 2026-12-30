@@ -206,7 +206,7 @@ def main():
     for i, (l, j) in best.items():
         if i in new: extra.discard(tuple(j['at']))
     with open(f'.v2/photos/lines/{part}.txt', 'w') as o:  # so that this can run again on any machine when the book learns a new word
-        for l, j in sorted((v for v in best.values() if tuple(v[1]['at']) not in extra), key=lambda a: a[1]['at']): o.write(f"{j['at'][0]:g},{j['at'][1]:g}|{j['date'][:7]}|{(j['shift'][2] if len(j['shift']) > 2 else 0):.3f}|" + '|'.join(str(l[k]) for k in F[1:]) + '\n')
+        for l, j in sorted((v for v in best.values() if tuple(v[1]['at']) not in extra), key=lambda a: a[1]['at']): o.write(f"{j['at'][0]:g},{j['at'][1]:g}|{j['date'][:7]}|{(j['shift'][2] if len(j['shift']) > 2 else 0):.3f}|" + re.sub(r'(\|-)+$', '', '|'.join(str(l[k]) for k in F[1:])) + '\n')
     S = [by[i] for i in best]; K = known(S); rows, gone, doubt = [], [], []
     for b, (how, old) in zip(S, K):
         l, j = best[b['id']]
