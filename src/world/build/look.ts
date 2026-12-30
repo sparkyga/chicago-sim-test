@@ -5,6 +5,7 @@ import { PARAPET, PLAIN, frontLook, goesOn } from './facades'; // only used insi
 import { BAY, CREST, EDGE, ENTRY, FRAME, IS, KIND, MARKS, METAL, OVER, NO_CROSS, TRIM, WINDOW, type Page, TRADES } from '../book';
 import { STYLE, buildingColor, roofColor, sideColor } from '../palette';
 import { courtOf, openCourts, stands } from './court';
+import { COUNTS } from './spread';
 import { LOBBY_FROM, TYPE, based, lateFront, paired, typeOf } from './late';
 
 /** How a building is dressed. Decided here once, from its style, year, storeys and row; walls, steps, roof and shader all follow it. */
@@ -694,5 +695,14 @@ export function shopDoors(L: number, seed: number): number[] {
 
 /** Which line of the painted signs a public building, a church or a factory gets. */
 export const nameOf = (k: Look) => (k.style === STYLE.CIVIC ? 87 + (k.trade || 6) : k.style === STYLE.CHURCH ? 94 + (k.row & 1) : 80 + (k.row % 8));
-/** Which of the painted signs a shop gets: two for every trade. */
-export const signOf = (trade: number, seed: number) => (Math.max(1, trade || 1 + (seed % (TRADES.length - 1))) - 1) * 2 + ((seed >> 5) & 1);
+/** The number of a name over a shop: which trade, and which in its list (render/shopnames.ts). Numbers under 256 are the lines of render/signs.ts. The lower byte is never 0, that is a wall without a name. */
+const FIRST = COUNTS.reduce<number[]>((l, n) => [...l, l[l.length - 1] + n], [0]);
+export const nameId = (trade: number, k: number) => { const n = k < 0 ? FIRST[COUNTS.length] + trade : FIRST[trade] + k; /* behind the names one for each trade that says nothing: a name of today hangs there */ return 256 * (1 + Math.floor(n / 255)) + 1 + (n % 255); };
+/** What is sold under a name, and which it is in the list of that trade. */
+export const tradeOf = (name: number) => { const n = nth(name), all = FIRST[COUNTS.length]; return name < 256 ? 0 : n >= all ? n - all : FIRST.findIndex((f) => f > n) - 1; };
+const nth = (name: number) => ((name >> 8) - 1) * 255 + (name & 255) - 1;
+/** The place of factories and workshops, behind the last trade. */
+export const WORKS = TRADES.length;
+export const placeOf = (name: number) => (nth(name) >= FIRST[COUNTS.length] ? -1 : nth(name) - FIRST[tradeOf(name)]);
+/** A name for a shop that stands in no row. */
+export const signOf = (trade: number, seed: number) => { const t = Math.max(1, trade || 1 + (seed % (TRADES.length - 1))); return nameId(t, (seed >> 3) % COUNTS[t]); };
