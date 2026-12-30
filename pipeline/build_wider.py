@@ -5,7 +5,7 @@ The curbs are drawn from the width of a street, the lawns and houses are surveye
   back   where a house stands closer to the curb than FRONT, its corners step back to that line, never more than STEP: the survey of roofs and the curbs are both good to about a metre
   out    where neither is possible, the curb steps out into the parking lane, and no car parks there
 
-  .venv/bin/python pipeline/build_wider.py [--find] [--dry]      15 seconds; --find makes the first two parts of wider.json anew (one minute, needs data/work); what is under `by hand` stays"""
+  .venv/bin/python pipeline/build_wider.py [--find] [--dry]      15 seconds; --find makes the first two parts of wider.json anew (one minute, needs data/work, and the tiles as build_rounds.py leaves them); what is under `by hand` stays"""
 from __future__ import annotations
 
 import json
@@ -132,7 +132,7 @@ def find():
             e = far
             while 0 < e < size and abs(e - curb) < (WIDE + 0.6) * FINE and g[e - (s < 0)] == 3:
                 e += s
-            pave[n] = (o(curb) - s * 0.05, o(e if abs(e - curb) < (WIDE + 0.6) * FINE else end))
+            pave[n] = (o(curb) - s * 0.05, o(e if abs(e - curb) < (WIDE + 0.6) * FINE else end), o(far))
         elif (hi if s > 0 else lo) == 4 and FRONT - (v - u) / FINE <= STEP:
             back[n] = (o(curb), o(curb) + s * FRONT)
     out = {}
@@ -144,7 +144,14 @@ def find():
                     e = {m: D[m] for m in run}
                     ends = 2 if name == "pave" else 1
                     first, last = [m for m in range(run[0] - ends, run[0]) if m >= 0 and P[m][0] == P[run[0]][0]], [m for m in range(run[-1] + 1, run[-1] + 1 + ends) if m < len(P) and P[m][0] == P[run[0]][0]]
-                    L = [*((m, D[run[0]]) for m in first), *e.items(), *((m, D[run[-1]]) for m in last)]
+                    if name == "pave":  # one calm line, not a tooth at every metre, and at both ends back to how wide the walk was
+                        w = np.array([D[m][1] - D[m][0] for m in run])
+                        w = np.abs(np.pad(w, 4, mode="edge"))
+                        w = np.lib.stride_tricks.sliding_window_view(np.lib.stride_tricks.sliding_window_view(w, 5).max(1), 5).mean(1)
+                        t = np.sign(D[run[0]][1] - D[run[0]][0])
+                        e = {m: (D[m][0], D[m][0] + t * float(v)) for m, v in zip(run, w)}
+                    head, tail = ((D[run[q]][0], D[run[q]][2] if name == "pave" else D[run[q]][1]) for q in (0, -1))
+                    L = [*((m, head) for m in first[:1]), *e.items(), *((m, tail) for m in last[-1:])]
                     side = [shapely.LineString([P[m][1:3] + P[m][3:] * w[q] for m, w in L]).simplify(0.06) for q in (0, 1)]
                     rows.append([[[round(float(c), 2) for c in p] for p in l.coords] for l in side])
                 run = []

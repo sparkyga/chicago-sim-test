@@ -72,6 +72,7 @@ run build_paths    # gravel off asphalt and stone in the parks: paths.json
 run build_quays    # paths and lawn at the river and the harbors, level
 run build_rounds   # paving where a house stands on the walk: rounds.json
 run build_wider    # sidewalks at least a metre and a half wide beside lawns and houses: wider.json
+run build_shards   # loose grey triangles in lawns and lanes, stripes over stripes, a bank in the lanes at Ashland: shards.json
 run build_passages # points of the ground beside the tunnels
 run fetch_roofs    # the county's picture from the air, five minutes
 run build_roofs    # the color of every roof, in the order of houses.bin
