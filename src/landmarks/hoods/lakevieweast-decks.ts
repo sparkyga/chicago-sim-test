@@ -1,7 +1,7 @@
 import { M } from '../../game/art';
 import type { Game } from '../../game/game';
 import { vacate } from '../exteriors/house';
-import { group, type Kit } from '../exteriors/kit';
+import type { Kit } from '../exteriors/kit';
 import { each, mine, win } from '../exteriors/facade';
 import { bay, house, iron, pave, pierced, shop, stoop, type Hole } from '../exteriors/townhouses';
 import { flat, pitched, walls, type XZ } from '../exteriors/roofs';
@@ -64,9 +64,7 @@ export function deck(k: Kit, o: Deck) {
 }
 const shade = (c: number) => ((c >> 16) * 0.62 << 16) | (((c >> 8) & 255) * 0.62 << 8) | (c & 255) * 0.62;
 
-/** All of them, a group for every hundred metres of street. */
-export function decks(g: Game) {
-  const G = new Map<string, Deck[]>();
-  for (const d of DECKS) { const c: XZ = [d.ring.reduce((s, q) => s + q[0], 0) / d.ring.length, d.ring.reduce((s, q) => s + q[1], 0) / d.ring.length]; vacate(g, d.ring, c, 2.4); const n = `lve-deck${Math.round(c[0] / 100)}:${Math.round(c[1] / 100)}`; (G.get(n) ?? G.set(n, []).get(n)!).push(d); }
-  for (const [n, l] of G) { const r = l.flatMap((d) => d.ring); group(g, n, Math.round(r.reduce((s, q) => s + q[0], 0) / r.length), Math.round(r.reduce((s, q) => s + q[1], 0) / r.length), 'chunk', ...l.map((d) => (k: Kit) => deck(k, d))); }
+/** All of them, each with a place: the houses of the map give way to them. */
+export function decks(g: Game): [at: XZ, part: (k: Kit) => void][] {
+  return DECKS.map((d) => { const c: XZ = [d.ring.reduce((s, q) => s + q[0], 0) / d.ring.length, d.ring.reduce((s, q) => s + q[1], 0) / d.ring.length]; vacate(g, d.ring, c, 2.4); return [c, (k: Kit) => deck(k, d)]; });
 }

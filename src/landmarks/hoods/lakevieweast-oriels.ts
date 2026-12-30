@@ -7,6 +7,7 @@ import { flat, pitched, type XZ } from '../exteriors/roofs';
 import { doors, iron, rim } from '../exteriors/townhouses';
 import { arc, lot, sheet } from './northcenter-parts';
 import { ORIELS } from './lakevieweast-oriels.data';
+import { decks } from './lakevieweast-decks';
 
 /** What people know the corners and flats of Lake View by: oriels of painted metal or stone over the shops, round towers at the corner with a cone, small gables, arched doors of stone, iron balconies. They stand
  *  on the walls that a page of the book gives (`made`), each house is a line of data after a street photo. In the frame of a front z runs to the reader's left; `t` is metres from its left end. */
@@ -56,8 +57,9 @@ export function front(k: Kit, o: House) {
   (o.oriels ?? []).forEach((q, i) => oriel(p, L, q, seed + i * 5));
 }
 
-/** A group for every hundred metres of street. */
+/** These and the houses with open balconies, one group for a square of 128 m. */
 export function oriels(g: Game) {
-  const G = new Map<string, House[]>(); for (const d of ORIELS) { const n = `lve-oriel${Math.round(d.a[0] / 100)}:${Math.round(d.a[1] / 100)}`; (G.get(n) ?? G.set(n, []).get(n)!).push(d); }
-  for (const [n, l] of G) group(g, n, Math.round(l.reduce((s, q) => s + q.a[0], 0) / l.length), Math.round(l.reduce((s, q) => s + q.a[1], 0) / l.length), 'chunk', ...l.map((d) => (k: Kit) => front(k, d)));
+  const G = new Map<string, [XZ, (k: Kit) => void][]>(), all: [XZ, (k: Kit) => void][] = [...ORIELS.map((d): [XZ, (k: Kit) => void] => [d.a, (k) => front(k, d)]), ...decks(g)];
+  for (const d of all) { const n = `lve-fronts${Math.floor(d[0][0] / 128)}:${Math.floor(d[0][1] / 128)}`; (G.get(n) ?? G.set(n, []).get(n)!).push(d); }
+  for (const [n, l] of G) group(g, n, Math.round(l.reduce((s, q) => s + q[0][0], 0) / l.length), Math.round(l.reduce((s, q) => s + q[0][1], 0) / l.length), 'chunk', ...l.map((d) => d[1]));
 }

@@ -79,14 +79,12 @@ export const ORIELS: House[] = [
   { a: [-1155.97, -2103.40], b: [-1156.14, -2112.22], y: 6.39, oriels: [{ t: 2.15, w: 3.0, y: [4.05, 11.55], ys: [5.07, 8.31], c: 0xd6d4cc, cx: -0.25, h: 1.93, b: 0xe3e0d9, trim: 0xe6e4df, at: 1 }], crown: [10.44, 0.71, 0.4, 0xd6d4cc] },
   // 3320 N Lakewood: a grey frame house under two gables
   { a: [-964.04, -2471.49], b: [-964.31, -2478.11], y: 6.87, gables: [{ t: 2.08, w: 3.93, y: 9.4, h: 3.3, c: 0x6e7680, eye: 'pair', roof: 0x565657, deep: 8, code: M.BOARDS }, { t: 5.28, w: 2.46, y: 9.4, h: 2.3, c: 0x6e7680, roof: 0x565657, deep: 5, code: M.BOARDS }] },
-  // 1325 W School: a white frame house under a gable, a three sided bay beside the stairs
-  { a: [-1034.56, -2384.59], b: [-1041.42, -2384.49], y: 6.67, gables: [{ t: 3.43, w: 6.62, y: 8.7, h: 3.4, c: 0xd7d8d6, eye: 'pair', roof: 0x717375, deep: 11, code: M.BOARDS }], oriels: [{ t: 1.92, w: 3.16, y: [4.6, 7.9], ys: [5.6], c: 0xd7d8d6, h: 1.6, trim: 0xe3e4e2, code: M.BOARDS }] },
   // 3111 N Clifton: white boards, a tall gable of blue grey shingles
   { a: [-627.25, -2051.85], b: [-626.85, -2044.67], y: 6.69, gables: [{ t: 3.59, w: 6.95, y: 8.4, h: 3.9, c: 0x88929b, eye: 'pair', roof: 0x68696c, deep: 11, code: M.BOARDS }] },
   // 1127 W George, 1901: a white frame house under a gable, a bay on two floors, a broad porch
   { a: [-619.40, -1585.84], b: [-626.39, -1585.48], y: 6.66, gables: [{ t: 3.5, w: 6.76, y: 8.2, h: 3.1, c: 0xd3d0c8, eye: 'pair', roof: 0x676561, deep: 11, code: M.BOARDS }], oriels: [{ t: 2.35, w: 3.95, y: [0.0, 8.0], ys: [2.2, 5.4], c: 0xd5d2ca, d: 1.48, h: 1.9, b: 0xbfc2be, trim: 0xe2e0da, code: M.BOARDS, foot: true }] },
   // 3252 N Kenmore, 1904: once a church, a steep spire over the corner, white gables
-  { a: [-455.67, -2381.40], b: [-456.11, -2402.47], y: 7.30, oriels: [{ t: 0.0, w: 4.6, y: [0.0, 15.5], ys: [4.0, 8.4, 12.4], c: 0x7f584f, h: 1.9, up: 13.0, tc: 0x56504d, trim: 0xcbc6b9, at: 1, code: M.BRICK, foot: true, top: 'cone' }], gables: [{ t: 9.48, w: 8.43, y: 11.5, h: 5.0, c: 0xd3d0c8, eye: 'pair', roof: 0x56504d, deep: 6 }] },
+  { a: [-455.67, -2381.40], b: [-456.11, -2402.47], y: 7.30, oriels: [{ t: 0.0, w: 4.0, y: [0.0, 15.5], ys: [4.0, 8.4, 12.4], c: 0x7f584f, h: 1.9, up: 14.0, tc: 0x56504d, trim: 0xcbc6b9, at: -1, code: M.BRICK, foot: true, top: 'cone' }], gables: [{ t: 9.48, w: 8.43, y: 11.5, h: 5.0, c: 0xd3d0c8, eye: 'pair', roof: 0x56504d, deep: 6 }] },
   // Wellington Garage: a wall of orange brown brick over open bays, a round window in a square of stone
-  { a: [-262.35, -1821.05], b: [-216.22, -1822.00], y: 7.18, panels: [{ t: 23.07, w: 45.68, y: [4.4, 23.5], c: 0x896356, code: M.BRICK }], eyes: [[23.07, 13.5, 2.0]] },
+  { a: [-262.35, -1821.05], b: [-216.22, -1822.00], y: 7.18, panels: [{ t: 23.07, w: 45.68, y: [4.4, 15.0], c: 0x896356, code: M.BRICK }], eyes: [[23.07, 9.9, 1.5]] },
 ];
