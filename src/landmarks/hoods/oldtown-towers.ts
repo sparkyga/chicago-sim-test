@@ -3,6 +3,7 @@ import type { Game } from '../../game/game';
 import { clearWall, group, quarter, write, box, type Kit } from '../exteriors/kit';
 import { decks, plain } from './goldcoast-drive';
 import { High } from './towersnorth-kit';
+import { garage, loftNorth, loftWest } from './oldtown-corner';
 
 /** 1250 N LaSalle, after the view from the Hancock tower: pale ribs from the garage to the roof, balconies in the bays between them, bare ends with joints. */
 function lasalle1250(k: Kit) {
@@ -44,14 +45,6 @@ function wells1219(k: Kit) {
   H.panel(e, 0.5, 3.1, g, 8.6, 0.1, 0x55585a, M.CONCRETE); H.panel(e, 0.9, 2.3, g + 0.05, 8, 0.14, 0x8c8f8f, M.STEEL); for (const y of [6.3, 6.9, 7.5]) H.panel(e, 1.35, 1.85, y - 0.14, y + 0.14, 0.17, 0x2c2f31); H.panel(e, 4.95, w - 0.55, g + 0.35, 8.5, 0.14, 0x37434a, M.WINDOW);
 }
 
-/** The south side of the garage at 230 W North: piers and walls of face brick before the decks, glass fronts below. */
-function pipers(k: Kit) {
-  k.cast = 90; const H = new High(k), e = H.edge([1116.1, 968.17], [1179.36, 967.04]), B = 0x82594b, L = 0xc9c0ad, g = 6, n = 10, u = e.l / n;
-  for (let i = 0; i <= n; i++) { const s = Math.min(e.l - 0.6, Math.max(0.6, i * u)); H.bar(e, s - 0.6, s + 0.6, g - 0.2, 19.2, 0.4, B, M.BRICK, 0, 'b'); H.bar(e, s - 0.7, s + 0.7, 19.2, 19.5, 0.5, L, M.STONE); }
-  for (const [a, b] of [[9.2, 10.4], [12, 13.3], [15, 16.3], [17.9, 19.1]]) H.bar(e, 0, e.l, a, b, 0.24, B, M.BRICK); H.bar(e, 0, e.l, 10.4, 10.65, 0.34, L, M.STONE);
-  for (let i = 0; i < n; i++) { H.panel(e, i * u + 0.6, (i + 1) * u - 0.6, g, 9.2, 0.1, 0x25292b); H.panel(e, i * u + 0.8, (i + 1) * u - 0.8, g + 0.45, 8.8, 0.14, 0x3a464c, M.WINDOW); H.panel(e, (i + 0.5) * u - 0.05, (i + 0.5) * u + 0.05, g + 0.45, 8.8, 0.17, 0x25292b); }
-}
-
 /** The entrance of the supermarket at 424 W Division, towards the parking lot, where its outline steps forward: a higher piece of wall with the name, glass doors under a long flat roof, windows on both sides. How it really looks is a guess, the name is from the licence. */
 function market(k: Kit) {
   k.cast = 90; const H = new High(k), e = H.edge([850.7, 1687.5], [877, 1686.9]), T = 0xcbb999, D = 0x3a3d40, g = k.ground(864, 1690), m = e.l / 2;
@@ -69,7 +62,7 @@ const boxes = (ax: number, az: number, bx: number, bz: number, y: number, key: s
 
 /** Towers and blocks of Old Town that carry more than their page can say. */
 export function towers(g: Game) {
-  group(g, 'ot-lasalle1250', 1380, 1642, 420, lasalle1250); group(g, 'ot-royalton', 1024, 1236, 300, royalton); group(g, 'ot-pipers', 1148, 967, 240, pipers);
+  group(g, 'ot-lasalle1250', 1380, 1642, 420, lasalle1250); group(g, 'ot-royalton', 1024, 1236, 300, royalton); group(g, 'ot-pipers', 1148, 967, 240, garage); group(g, 'ot-loft', 1164, 1012, 300, loftNorth, loftWest);
   clearWall(g, 850.7, 1687.5, 877, 1686.9, 4); group(g, 'ot-market', 864, 1690, 260, market);
   quarter(g, 'ot-wellsnew', 1296, 1610, [['ot-wells1325', 1293, 1498, 300, wells1325], ['ot-wells1219', 1298, 1727, 240, wells1219]]);
   quarter(g, 'ot-boxes', 1010, 1115, [['ot-boxes1', 1021, 1128, 200, boxes(1022, 1150.3, 1020.7, 1105, 9, 'ot-boxes')], ['ot-boxes2', 958, 1086, 200, boxes(958.1, 1075.8, 958.8, 1097.6, 7.4, 'ot-boxes')]]);
