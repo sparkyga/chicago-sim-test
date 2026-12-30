@@ -85,4 +85,3 @@
 -883.7,1058.1|2019-12|0.000|y|1|0|flat|brick darkred|black|none|-|-|-|-|plain|shop tires|black band across the top, garage gates|-|-
 -817.1,2134.3|2018-12|0.000|y|1|0|flat|brick tan|=|none|-|awning|-|-|plain|shop flooring|dark blue awnings, nearly blind wall|-|-
 -736,1195.9|2019-12|0.000|p|2|-|flat|brick brown|=|none|-|-|-|-|plain|-|bricked up windows, almost blind wall, factory corner|-|-
--638.2,1861.4|2016-10|0.000|y|1|-|flat|boards white|white|none|-|-|pair 1 white|wood|eave|home|bridge keeper's cabin on a concrete pier, outside steel stairs|-|-

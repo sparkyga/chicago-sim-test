@@ -16,7 +16,6 @@ export const seen = photos([
   [-1384.1, 1019.8, '20022010050-0--004-1z21'], // 1602 N Bosworth: corner house, long side of pale brick, dormers in pale boards
   [-1142.4, 1408.9, '10p351125---2510-4-1z0-'], // 1405 N Cleaver: orange brick bay below grey shingles, white door, glass block strip
   [-1142.5, 1397.7, '10p354126---0810-4-1z1-'], // 1409 N Cleaver: left part tan brick, right part grey siding, black stair rail
-  [-638.2, 1861.4, '10j-2411600-0--0-4-0x0-'], // 1177 N Elston: bridge keeper's cabin on a concrete pier, outside steel stairs
   [-985.7, 1137.8, '200190-0150-02-004-1v21'], // 1526 N Elston: side wall covered with ivy, trees all around
   [-1072.1, 977.7, '60o--4--500-0--0-2-360-'], // 1600 N Elston: low box on a base of pale stone
   [-1276.2, 1594.7, '201-2010450-080004-1z2-', { gable: [10.9, 13.9, 2] }], // 1314 N Greenview Ave 2: ornate pale window caps, narrow old front

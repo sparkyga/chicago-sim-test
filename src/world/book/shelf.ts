@@ -16,6 +16,7 @@ export const PARTS: Record<string, Part<Page[]>> = {
   lincolnnorthPhotos: part(() => import('./lincolnnorth-photos'), (m) => m.seen),
   lincolnwestPhotos: part(() => import('./lincolnwest-photos'), (m) => m.seen),
   nearnorthPhotos: part(() => import('./nearnorth-photos'), (m) => m.seen),
+  northcenterStreets: part(() => import('./northcenter-streets'), (m) => m.northcenterStreets),
   northcenterPhotos: part(() => import('./northcenter-photos'), (m) => m.seen),
   oldtownPhotos: part(() => import('./oldtown-photos'), (m) => m.seen),
   southportPhotos: part(() => import('./southport-photos'), (m) => m.seen),

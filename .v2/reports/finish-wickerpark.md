@@ -18,17 +18,19 @@ Older drawings that the pictures contradict and that are changed: Wieboldt's (gr
 |---|---|---|---|---|
 | wickerpark | 63 + 26 | 1,068 | 303 | 83 |
 | ukrainian | 45 + 15 | 718 | 202 | 30 |
-| westtown | 18 + 10 | 321 | 57 | 29 |
+| westtown | 18 + 10 | 321 | 56 | 29 |
 
 - Hardly any 360-degree ride went here. The cameras of 2019 look ahead, and `base.py` threw away what they see at more than 48 degrees: 193 houses in Wicker Park. **`SLANT=66`** gives 756.
 - Four in ten cells show the neighbour or a side wall: the ride's place is several metres off, mostly where the car turned. I tried to lay the line of roofs over flat pictures as `register.py` does for the others: it moves houses that were right by up to 7 m, so I left it out.
 - **Pictures that stood on their heads** (December 2018) are read now: Mapillary keeps them turned upright, their rotation is that of the camera. Mended in `base.py`.
 - A page whose `what` says "after a street picture of 20.." counts as looked at (`pick.py`).
-- Thirty-six pairs looked at after the first round: 31 show the right house and are like it, 3 have a floor too few (two floors under a gable that the survey measured low), 1 was the neighbour (taken out), 1 cannot be told.
+- Thirty-six pairs looked at after the first round: 31 show the right house and are like it, 3 have a floor too few (two floors under a gable that the survey measured low), 1 was the neighbour (taken out), 1 cannot be told. Of the second round another thirty-six: houses in Ukrainian Village fit nearly all, in the two other parts several lines had been read off a neighbour; most of those had been set aside by the survey's heights, one was still in (a bridge keeper's cabin on 1177 N Elston) and is taken out. Expect some more of these among the 561.
 
 ## From the open list
 
-Gone: papered shop windows at 1835 and 1839 W Thomas, 1301 N Greenview, 1459 N Bosworth, 1400 N Noble (homes now, the county says so); blank fronts at 1431 W Thomas, 1000 to 1008 N Western; 1229 W Concord has ways in (where they are is a guess); the red box beside the firehouse on Haddon is its side wall and has windows on Ashland.
+Mended: the fronts of 1431 W Thomas and of 1000 to 1008 N Western; 1229 W Concord has ways in (where they are is a guess).
+No fault: the curtained shop windows at 1835 and 1839 W Thomas, 1301 N Greenview, 1459 N Bosworth and 1400 N Noble. They are homes behind old shop fronts, drawn on purpose (`HOMES` in `today.ts`). My first hand-in called them mended; nothing had changed there.
+Not mended: the red box on Haddon is the long side of 1121 N Ashland and still has hardly a window; 1400 N Noble is a long yellow brick house of two floors in a picture of 2019, here it is red.
 Still open: the tan box at 1514 W Division (its entrance is Art Deco stone, only half of it to be seen in a picture), the pub of the Salt Shed, The Home Depot, the long side of 1100 N Damen. Not looked at: dusk, snow, summer, a phone.
 
 The side streets were walked once, 988 views from the opposite sidewalk, 840 of them read by helpers: sixty remarks, most of them the metal showroom on Bosworth, long sides of corner houses and houses whose loud colour is that of a picture (1227 to 1231 N Bosworth). Mended: the corner at 1003 N Ashland, the blue lines of 1504 W Haddon, five houses on Wolcott, Winchester and Augusta.
@@ -37,7 +39,7 @@ The side streets were walked once, 988 views from the opposite sidewalk, 840 of 
 
 - `beside.py outdir "West North Avenue" S`: a street in walking order, photo above, the game below, same place and same frame, ten on a sheet with the record of each house. It takes the picture that holds the whole front (`frames.py`), not the nearest.
 - `repage.py file changes.txt`: `x,z | set | key=value …` changes pages where they stand.
-- `walls.py x,z`: corners of the walls that look at a street, ready for `k.wall`.
+- `corners.py x,z`: corners of the walls that look at a street, ready for `k.wall`.
 
 ## Weak
 
