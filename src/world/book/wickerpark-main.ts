@@ -115,4 +115,9 @@ export const wickerparkmain: Page[] = [
   { at: [-3111.2, 1264.7], what: '1500 N Western; after a street picture of 2018', kind: 'brick', floors: 3, wall: 0xa58b70, win: 'pair', shop: true },
   { at: [-3112.3, 930.8], what: '1642 N Western; after a street picture of 2018', kind: 'frame', wall: 0xc0c8cc, trim: 'white', frame: 'white', win: 'triple', head: 'none', top: 'gable' },
   { at: [-3114.6, 923.5], what: '1644 N Western; after a street picture of 2018', kind: 'frame', floors: 2, wall: 0xaab3b8, trim: 'white', frame: 'white', head: 'none', top: 'gable' },
+  { at: [-965.9, 1170.3], what: '1512 N Elston; after a street picture of 2019', kind: 'frame', floors: 2, wall: 0xe6e7e4, trim: 'white', win: 'tall', head: 'none', top: 'gable' },
+  { at: [-920.6, 1162.7], what: '1513-1517 N Elston; after a street picture of 2019', kind: 'store', shop: true, wall: 0x8d4f49, trim: 'cream', win: 'pair', head: 'stone', top: 'step', marks: ['belt'] },
+  { at: [-916.6, 1143.5], what: '1519 N Elston; after a street picture of 2019', kind: 'brick', floors: 1, wall: 0x7d6953, side: 0x7d6953, trim: 'grey', top: 'gable' },
+  { at: [-932.8, 1150.4], what: '1519 N Elston; after a street picture of 2019', kind: 'brick', floors: 3, wall: 0x9c6c58, side: 0x7d6b55, trim: 'limestone', win: 'tall', head: 'stone', top: 'gable', marks: ['belt'] },
+  { at: [-944.3, 1108.1], what: '1535 N Elston; after a street picture of 2019', kind: 'store', shop: true, wall: 0x6c6e70, frame: 'black', win: 'wide', head: 'none', top: 'coping' },
 ];
