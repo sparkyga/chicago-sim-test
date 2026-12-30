@@ -2,6 +2,8 @@
 
 Began on ef04fc82, December 30, 02:12 UTC. Online before the round: 7a18865c.
 
+**Online since December 30, 09:22 UTC:** `main` 3b1ffd632, which is a4a06af65 without `.v2` (built from the second final commit fd180e9e8 and the ladders). 146 MB in 1,280 files. What stays open is at the end, places in `.v2/new/open.md`.
+
 | Job | Commit | What | Open |
 | --- | --- | --- | --- |
 | photo-factory 1 | 140eb13e | the chain from street photos to pages, guide `photos.md`; Lake View West: 849 houses with a page after a photo, 145 guessed pages gone; `doors: 2` | porch and edge of the roof right in three of four; gabled houses that the survey calls flat |
@@ -136,6 +138,7 @@ Waiting: `houses.bin` once after the last chain; then the lists. `streets.bin` h
 | 05:06 | 0.63 |
 | 05:28 | 0.64 |
 | 07:14 | 0.65 |
+| 09:05 | 0.66 |
 
 ## Tests on the way
 
@@ -184,7 +187,7 @@ Waiting: `houses.bin` once after the last chain; then the lists. `streets.bin` h
 
 In the middle of the round on 3503dfc9, in parts on three machines, without `houses`, since 04:26. Parts 1 and 6: 53 of 53 green at the first run (45 and 13 minutes). Parts 3 and 4: 64 of 66 green, `city` 5/6, ours: a page made a shop of the pump roof at 2366 N Damen (out again), and two gas stations in Old Town are drawn by hand now, so the check looks at one place more, its limit as it was; `animals` red in 2 of 4 runs, on main in none of 2, with play. Parts 2 and 5: 50 of 55 green at once, three more alone (`games`, `stones`, `moo`), two ours, both green with the last fences and trunks: `hawk` (a gap of 0.2 m in the fence at 3701 N Kenmore holds a runner, since b5a71613), `over-land` (a bike stays out behind a trunk at -1758,2335, probably since 3b7f0f24). Browser sets C and D on 685da75f: 38 of 41, `sidewalk` green alone, two ours, both mended: `late` (4.31 MB of program before the start, limit 4.2: four neighborhoods with artificial turf come before the start), `dryer` (8 geometries more: lamps and cars of the city around the map that arrive while it counts, no leak; the suite waits for them now and draws every round, so that it sees a real leak, which it did not before; 16/16 twice in three runs, once one step of 30 ms where under 30 is asked). Sets A and B on b6d53137: 40 of 41 green, `walls` 1/2, a weakness of the test: a run that ended on a landing passed for one on a roof, and all starts after it were left out (90 runs of 160, nobody in a wall); it reads the floor anew after every start now. Set E on 287fd6ae: 19 of 20 green, `skyline` 7/8, ours: 242 triangles over the budget at the South Pond, some reeds fewer, 8/8.
 
-**At the end**, on the final commit 1d9e9a066, on eight machines, since 07:31.
+**At the end**, on the final commit 1d9e9a066, on eight machines, since 07:31. It did not go online: `trains-clear` and `shows-walls` were rightly red. Both were mended, and the rows that name fd180e9e8 or a4a06af65 are of the version that is online; the full set was not run on it a second time.
 
 | Part | Result |
 | --- | --- |
@@ -207,7 +210,7 @@ In the middle of the round on 3503dfc9, in parts on three machines, without `hou
 | southport, on fd180e9e8 | 12 of 13 green at the first run: `falls walk walkaway tight tinker over-land over-gates over-wet steps window papers traffic`; `lakeview` green alone, twice (a building time of 53 ms beside two other suites, limit 40, the Lathrop Homes both times) |
 | bucktown, on fd180e9e8 | all green at the first run: `free` 12/12 with the seeds 206166, 961985 and 73511, `freed` 3/3, `hall` 21/21, `halls` 36/36, `passages` 103/103, `yards` 7/7, `stoops` 5/5, `batting` 25/25, `crates` 3/3; two places where the old rescue went into walls, 13 directions each: no longer |
 | here, on fd180e9e8 | `houses` 4/4, `bagsladder` 8/8, `gap` 40/40, tsc |
-| browser C again, on fd180e9e8 | 20 of 21 green in the set, `trains-clear` 3/3 and `shows-walls` 5/5 among them (5/5 in four runs on three machines); `dryer` 15/16 beside another suite, one step of 61 ms where 30 is the limit, green alone with 29 ms |
+| browser C again, on fd180e9e8 | 20 of 21 green in the set, `trains-clear` 3/3 and `shows-walls` 5/5 among them (5/5 in four runs on three machines); `dryer` 15/16 beside another suite, one step of 61 ms where 30 is the limit, green alone with 29 ms; three runs on another machine 18 to 20 ms, on main 20 |
 | the last commit with the ladders, a4a06af65 | the lead's search for traps clean on fd180e9e8 with the seven new ladders; `free` seed 51 12/12; out of the slot at 3735 N Damen from 16 of 16 spots by the new ladder; data 18/18, `tight` 3/3, tsc |
 
 ## Numbers
@@ -229,6 +232,8 @@ On 08c8c2cc, those of the version online (7a18865c) in brackets, the same tools 
 
 - 3735 N Damen, built by hand, lacks the light court the map has on its north side (x -2351 to -2348.4): the map's ladder there stands inside the wall, and the slot behind it is closed all round. A new ladder in `ladders.bin` leads out; the court is still to be built.
 - The rescue out of gaps (`src/player/slot.ts`) has no suite of its own; `shows-walls` asks it for a hall only. One with a gap, a room and a yard is to be written.
+- `parade`, red by chance: a musician touches a passer-by (perhaps ours), the band walks through a car that pulls in right before it (before the round too).
+- `lakeview`: a building time of 43 and 53 ms at the Lathrop Homes beside other suites, limit 40; alone it is green.
 - Photo houses: a strict eye calls 15 to 22 of 40 clearly different or another house; under 10 was the aim. First porches without room for their stairs (259 pages have them in a slot), roofs the survey has flat, colors.
 - The southwest: hardly an open picture that is not slanting or old; about 1,900 houses in Bucktown, on Goose Island and west of Halsted have none.
 - About 170 large plain houses of side streets in DePaul and Lincoln Park have a page after records or none.
