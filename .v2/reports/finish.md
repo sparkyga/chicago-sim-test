@@ -62,6 +62,9 @@ Began on ef04fc82, December 30, 02:12 UTC. Online before the round: 7a18865c.
 | fix-east 2, done | 277272271 | 33 stoops whose sidewalk lies in the next block of the map have a walk; 1030 W North, 610 W Surf, 1245 and 1249 W Lill after photos | 34 doors have no sidewalk within nine metres |
 | play 3 | with the merge after 067585c8 | `animals`: the goose was a real fault, 11 of 87 arrivals found an empty lawn because places built by hand came later than the ground; flocks look at the whole first and last three seconds of their way, 228 frames in a wall to 65 on the same 1,494 flights | the case of 318 frames did not come up again in 12 starts |
 | from the search for traps | 164afc55d | the round theater at 1646 N Halsted has a roof beside its drum; behind the glass was ground nobody got out of | small roofs get ladders after the final commit |
+| after the full set | 654466644 | columns of the L keep clear of a lower track too: nine on the ramp of the Red Line stay where the survey has them, 300 stand beside the lane, 173 went; `trains-clear` 3/3 | |
+| | 3265141f6 | 2531 N Burling with a canopy in place of a porch whose end nobody gets out of | |
+| | ddba1821 | `papers` asks for what stands in the road without what moves; a wall put there is found | |
 
 ### Houses of the chain beside their photos
 

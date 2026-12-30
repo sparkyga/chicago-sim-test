@@ -820,7 +820,7 @@ The map brought from 2017 to the end of 2026, fences, better movement, and thous
 - Porches are as wide as they are built here, those of brick have a closed parapet. Some have no room for their stairs and stay small.
 - Shops have 1,372 invented names, none twice within 600 metres. None of them is in the city's list of active licences. The hours of light in shops, homes and schools are guesses.
 - One sidewalk is known to be narrower than a metre without a way round, at the pier of The 606 on Wood Street. 65 fronts step back from the curb, by a metre at most places; no picture proves that the front was wrong and not the curb.
-- The columns of the L no longer stand in the lanes of alleys: 309 were set beside them, 173 are left out.
+- The columns of the L hardly stand in the lanes of alleys any more: 300 were set beside them, 173 are left out, and nine at the ramp of the Red Line stay, because a train runs where they would go.
 
 ### Loading
 
