@@ -7,7 +7,10 @@ export const seen = photos([
   [-1429.3, -794, '209220------0--104-290-'], // 2502 N Bosworth: corner house, pale stone band between floors
   [710.2, -841.8, '60p--1--500-02-0-2s370-'], // 2471-2479 N Clark: colourful mural on the front wall
   [508.5, -1127.7, '60r--5--500-05-0-223g0-'], // 2622 N Clark: low hut set back, tall yellow sign pylon
-  [505.3, -1240.9, '4043-000070-0--102-3g0--00'], // 2653-2665 N Clark: long corner block, stone band over the shops
+  [505.3, -1240.9, '4043-000070-0--102-3g0--00d-7'], // 2653-2665 N Clark: long corner block, stone band over the shops
+  [-1817.6, -813.9, '20711151500-0-1004-1o0--00--2'], // 2511 N Clybourn: long low building, flat overhang over the entrance
+  [10.4, -1186.6, '20027003162--82005-290-d00--3', { high: 10.201 }], // 2655 N Dayton: pale arched window surrounds, dormers behind the parapet
+  [13.5, -1193.9, '30c2720006230800-5-292--10--3', { high: 10.201 }], // 2659 N Dayton St: three dormers in the roof, iron fence
   [-1291.9, -756.5, '60k21502550-0-00-4-3603'], // 2455 N Greenview: old corner shop front, dark cornice over ground floor
   [-1336.2, -807.4, '20027412550-22-c04-3681', { gable: [9, 12.6, 1] }], // 2506 N Greenview: stone ground floor, copper panels on bay, small balcony in gable
   [-1335.7, -826.6, '20029012250-020414-3610'], // 2512 N Greenview: small arched window, diamond stones, iron fence
@@ -24,7 +27,7 @@ export const seen = photos([
   [-1342.6, -1079.9, '203320115---0--004-360-'], // 2630 N Greenview: pale stucco between tall windows, paned ground floor windows
   [-1300, -1066.8, '20032012021-3--104-360-'], // 2631 N Greenview: round tower bay with stone stripes, arched top windows
   [-1344.2, -1088.3, '60n312115---1800-4-364-'], // 2632 N Greenview: orange brick strips between pale stucco
-  [-1341.9, -1096.9, '30c2c2115---0204-4-360--10'], // 2636 N Greenview: red brick strips beside pale front, second door at garden level
+  [-1341.9, -1096.9, '30c2c2115---0204-4-360--10--1'], // 2636 N Greenview: red brick strips beside pale front, second door at garden level
   [-1344.5, -1105.2, '200320100---1--804-36c-'], // 2638 N Greenview: stone ground floor, large pale stone bay above
   [-1342.1, -1113.7, '60k294115---0804-4-360-'], // 2640 N Greenview: orange wood door, stone stairs, red brick edge
   [-1299.8, -1136.6, '20032711500-0--004-360-'], // 2647 N Greenview: garden wall of brick before ground floor
@@ -44,7 +47,7 @@ export const seen = photos([
   [-1347, -1155.5, '203-a001021-080404-361-'], // 2654 N Greenview Ave: tall framed chimney shaft on left side, wide stone stairs
   [-1346.5, -1202.5, '20031010070-080004-360-'], // 2702 N Greenview Ave 1: door in a set back part, brick gate posts, iron fence
   [-1902.1, -1055.3, '20432002021-152004-290-'], // 2632 N Hartland Court: row with long pale porch, rounded corner, dark railing on roof
-  [-938.2, -1039.9, '206111---00-08-004-2xg--00'], // 2616 N Lakewood: bare brick wall, wooden gate at the right
+  [-938.2, -1039.9, '206111---00-08-004-2xg--00---'], // 2616 N Lakewood: bare brick wall, wooden gate at the right
   [-893.1, -1054.1, '201370055120080404-2x0-'], // 2619 N Lakewood: recessed balcony on second floor, top floor behind terrace
   [328.2, -664.1, '10k2a400650-0824-4-3e21', { gable: [8.3, 12.3, 2] }], // 2413 N Orchard: dark red door, carved gable boards
   [327.3, -672.2, '10p2c405650-022c-4-3e12'], // 2417 N Orchard: pale stone base, white stairs, carved gable boards
@@ -92,15 +95,15 @@ export const seen = photos([
   [317, -1186.8, '20238002521-020404-3e0-'], // 2653 N Orchard 1: recessed balcony on second floor, top floor behind terrace, iron fence
   [-1094.3, -1041.9, '10s28400650-1220-4-3701'], // 2615 N Southport: white double door, white stair railing
   [-1095.2, -1080.3, '203360020---020004-370-'], // 2629 N Southport: large black window beside the door, iron fence
-  [-1090.1, -1094.9, '20022015021-0--004-370--00'], // 2633 N Southport: balcony with pale railing, high pale garden wall before it
+  [-1090.1, -1094.9, '20022015021-0--004-370--00--1'], // 2633 N Southport: balcony with pale railing, high pale garden wall before it
   [-1095.5, -1153.8, '50b2-410500-0--0036370-', { high: 8.9 }], // 2653 N Southport: wide dark blue awning across the front
-  [-1096, -1221.6, '60k264--5---0200-4-370-d00'], // 2709 N Southport: round window in a small gable on the roof, iron fence
+  [-1096, -1221.6, '60k264--5---0200-4-370-d00---'], // 2709 N Southport: round window in a small gable on the roof, iron fence
   [-1099.1, -1267.8, '10o-14-56---0200-4-371-'], // 2723 N Southport: transom windows over door and window, iron fence
   [-1091.2, -1275.5, '200320200120122004-370-'], // 2727 N Southport: stone porch with columns, green window frames, brick corbels on top
   [-1096.3, -1290.9, '20339008021-085404-370-', { roof: 0xc3c0b8 }], // 2731 N Southport: deep balconies with brick posts, top floor set back
   [-1102, -1298.4, '20539002021-080c04-370-'], // 2733 N Southport: pale stone base, iron balcony rails before the wide middle windows
   [-1148.7, -1309.7, '60n36212500-0800-4-370-', { roof: 0xdcdad3 }], // 2736 N Southport: glass balconies on two floors, concrete terrace wall
-  [-1096.2, -1306.6, '200320000---1--004-370--00', { roof: 0xa39885 }], // 2737 N Southport: arched window between two small ones on top floor
+  [-1096.2, -1306.6, '200320000---1--004-370--00--3', { roof: 0xa39885 }], // 2737 N Southport: arched window between two small ones on top floor
   [-1149.1, -1317.2, '20a38112500-080004-370-', { roof: 0xdcdad3 }], // 2738 N Southport: bluish glass balconies on every floor, modern
   [-1145.8, -1323.8, '20427310000-122004-370-', { roof: 0xdcdad3 }], // 2742 N Southport: wooden porch and stair railing
   [-2147.9, -1431.9, '10q-2410650-0--0-4-3g2-'], // 2814 N Wolcott: round vent in the gable, dark shutters, fenced yard beside it
@@ -113,13 +116,14 @@ export const seen = photos([
   [-1077.8, -1408.5, '10j26310650-1210-4-3g03', { roof: 0xc3c0b8, gable: [7.7, 11.5, 91] }], // 1346 W Diversey Parkway: brown shingled skirt over bay, gabled hood, wooden steps
   [-1085.5, -1412.7, '60j324555---0800-4-3g0-', { roof: 0xdcdad3 }], // 1350 W Diversey Parkway: white panel strip between brown brick sides, brick ground floor
   [184.2, -633.7, '5002-7-5250-0--002-1u00'], // 734 W Fullerton: red painted front, arched window in small gable, dark roof behind
-  [851.9, -855.3, '30d370320---0204-5-370--10', { high: 12.401 }], // 417 W Roslyn Place: flower box under second floor window, rough stone blocks
+  [510.6, -639.3, '30d-9001062-0804-4-0q1-000--2'], // 560 W Fullerton Parkway: steep pointed tower roof at the corner
+  [851.9, -855.3, '30d370320---0204-5-370--10--1', { high: 12.401 }], // 417 W Roslyn Place: flower box under second floor window, rough stone blocks
   [845.8, -857, '30d-860006201204-5-370-', { high: 12.6 }], // 419 W Roslyn Place: green copper bay and cornice, slate mansard
   [820.6, -886.1, '208-60100620320004-370-'], // 420 W Roslyn Place: round corner tower, green copper dormer with spire
   [812.1, -889.9, '30c2600056201224-4-374-'], // 422 W Roslyn Place: curved oriel with garlands, railing above, dark dormer, pedimented porch
   [828.3, -849.4, '30d290-0050-0220-4-372-'], // 425 W Roslyn Place: arched stone porch, front covered by ivy
-  [807.4, -886.3, '30f277100---1824-4-374--00'], // 426 W Roslyn Place: rough red-brown sandstone, wide window under the bay
-  [822.7, -847.1, '201-7310062-020004-370--10'], // 427 W Roslyn Place: arched doorway, slate roof with dormer
+  [807.4, -886.3, '30f277100--31824-4-374--00--4'], // 426 W Roslyn Place: rough red-brown sandstone, wide window under the bay
+  [822.7, -847.1, '201-7310062-020004-370--10--1'], // 427 W Roslyn Place: arched doorway, slate roof with dormer
   [805.1, -876.8, '30f-770006201800-5-374-', { high: 11.4 }], // 428 W Roslyn Place: rough reddish stone, big round arches over door and window
   [820.4, -840.2, '201-83020620020404-370-'], // 429 W Roslyn Place: tall dormer in slate roof, windows with stone crosses
   [798.6, -878.3, '30f-770006201800-5-370-', { high: 11.4 }], // 430 W Roslyn Place: rough reddish stone, pointed stone gable over the bay
@@ -136,7 +140,8 @@ export const seen = photos([
   [711.4, -897.7, '20612113521-0--000-370-'], // 458-460 W Saint James Place: long blank wall, few narrow windows, rounded brick arch at the left
   [266.1, -1311, '60k-2412562-02-0-4-3e0-'], // 702 W Schubert: dark metal roof with large dormer, birches before it
   [259.1, -1315.2, '204-200101200--005-3e0-', { high: 14.9 }], // 706 W Schubert: brick garden wall in front
-  [-897.6, -1161.7, '20132000021-152104-2x0-a00'], // 1257 W Schubert: left half only two floors, pale stone bands, white columns at door
+  [-897.6, -1161.7, '20132000021-152104-2x0-a00--7'], // 1257 W Schubert: left half only two floors, pale stone bands, white columns at door
+  [-962.8, -1169, '10p26411650-0-48-4-2901-00--2', { gable: [7, 10.3, 91] }], // 1311 W Schubert: porch with low gabled roof on a stone base, side wall white
   [67.2, -1137.6, '10j2-412650-08-1-2-3811'], // 2638 W Superior St: sign band over the shop, small gable window, deep eaves
   [523.9, -1078.4, '30e2900006200260-4-372-'], // 616 W Wrightwood: two cream dormers, black awning, iron fence, small trees
   [516.1, -1076.5, '30e-a010062-1804-4-374-'], // 618 W Wrightwood: black wooden oriel, pointed gable with slate tip, round arches

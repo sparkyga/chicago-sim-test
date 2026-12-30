@@ -12,13 +12,23 @@ export const seen = photos([
   [-1882.8, -2946.1, '200-13---50-0--004-3f0-e00---'], // -: low brick garage with one wide brown door
   [-1885.9, -2004.7, '30e29000050-0224-4-3800-00--3'], // -: rough stone front, arched porch roof, panelled box bay
   [-1892.7, -3427, '10q29412650-0214-4-3f11-00--2'], // -: arched white hood over the door, flower boxes, iron fence
+  [-1565.9, -1508.3, '60q--100530-0--0-2-1u0--00-c4'], // 2834 N Ashland: raised blocks in the parapet, grey metal awnings, drive-through beside it
+  [-1503.2, -1495.7, '20622010050---2004-1u00-00--1'], // 2835 N Ashland: deep cornice, porch on heavy columns
   [-1506, -1515.7, '10y22412650-0210-4-1u11-00--2'], // 2841 N Ashland: clipped gable, hood on wooden brackets, oval door light
+  [-1501.7, -1522.9, '30c39205500-08-4-4-1u0--00--1'], // 2843 N Ashland: modern, glass over three floors at the left, iron fence
   [-1505.2, -1530.3, '10j2c410650-0204-4-1u21-00--2'], // 2845 N Ashland: big white wooden landing with stairs to the street
   [-1502.8, -1538, '60m39108512-0500-4-1u0--10--3'], // 2849 N Ashland: iron balconies, stone stairs with heavy balusters, roof balustrade
   [-1503.9, -1544.9, '60m391085---0--0-4-1u0--00---'], // 2851 N Ashland: stone stairs with heavy balusters
   [-1503.9, -1553.4, '10j1c415650-0224-4-1u01-20--1'], // 2853 N Ashland: long white stairs sideways to a gabled porch, lattice
+  [-1504.7, -1596.3, '500--5---50-0--10221u0--00d--'], // 2901 N Ashland: small gable in the parapet, black sign band
   [-1505.3, -1607.7, '10o28310650-0224-4-1u01-00--2'], // 2905 N Ashland: ornate dark gable with patches, brown wooden stairs
   [-1505, -1615.1, '10n29412650-0820-4-1u11-20--2'], // 2907 N Ashland: small gabled porch, brown wooden stairs
+  [-1503.9, -1622.7, '202317003120220005-1u4-a00--3', { high: 12.301 }], // 2909 N Ashland: bay of dark brown metal with terrace on top, iron fence
+  [-1509.2, -1703.3, '10o284106---12-4-4-1u0-000--3'], // 2937 N Ashland: white wooden stairs
+  [-1509.1, -1711.2, '10j29410650-1250-4-1u01-00--3'], // 2939 N Ashland: brown wooden stairs and balcony
+  [-1511.1, -1719, '20421412650-0200-4-1u11b00--2', { upper: 0xdfd8c2 }], // 2941 N Ashland: ground floor of pale brick, clipped gable
+  [-1511, -1726.4, '20021412650-0860-4-1u11-00-a2', { upper: 0xab9b82 }], // 2945 N Ashland: ground floor of dark red brick, clipped gable, white awning
+  [-1508, -1734.4, '10m29410650--254-4-1u01a00--2'], // 2947 N Ashland: wooden porch and balcony at the left, shingles in the gable
   [-1504.9, -1758, '10j2-312650-08-1-2-3801-000-1'], // 2953 N Ashland: brown shingled roof band over a dark red shop front
   [-1504.8, -1767.2, '60o--450500-0--0-26380--00--4'], // 2955 N Ashland: low wide corner shop with plain high front
   [-1560.9, -1800.8, '60m--305500-05-0-2a380--00---'], // 3000 N Ashland: low corner store, glass all along the front
@@ -53,7 +63,6 @@ export const seen = photos([
   [-1597.5, -3104.5, '10j--415650-0--0-2-380--00--1'], // 3630 N Ashland: shopfront with blue-green frames, high single window in gable
   [-1541.3, -3102.3, '10j27410650-1220-4-38k1-00--4'], // 3631 N Ashland: shingled roof on the bay, big shrub, iron fence
   [-1594.4, -3119.4, '10j21701650-0200-4-3810a00--2', { gable: [6, 7.8, 1] }], // 3634 N Ashland: dark red window frames, arched light in white door
-  [-1541.9, -3119, '10j2-4-1650-02-0-2-3810-00--2'], // 3635 N Ashland: beige shopfront with small panes above, white door
   [-1598.1, -3127.2, '30d--010550-0--0-2-380--007-2'], // 3636 N Ashland: bright blue side door, pale blue shopfront
   [-1598.1, -3133.8, '20027010021----504-380--00---'], // 3640 N Ashland: high brick parapet over a pale stone band
   [-1598.2, -3141.8, '60t--102500-08-1-22380--00--1'], // 3642 N Ashland: blue sign band, pictures over the whole window
@@ -94,6 +103,7 @@ export const seen = photos([
   [-1346.7, -1297.5, '30c282---21---00-4-360--00---'], // 2734 N Greenview: rounded dormers in the mansard, stone stairs with iron gate
   [-1348.9, -1305.4, '10j-c412650-0204-4-360-710--1', { gable: [8.7, 11.9, 1] }], // 2738 N Greenview: grey shingles in the gable, round-topped recess, blue double door
   [-1347.4, -1312.6, '10j19410650--224-4-3601-00--3', { gable: [6.2, 9.7, 1] }], // 2740 N Greenview: small cottage, porch under a side sweep of the roof
+  [-1347, -1320.3, '11023015250-0806-4-3600e10--1', { gable: [6.2, 7.9, 1] }], // 2742 N Greenview: huge round window with small curved balcony, quoins, iron fence
   [-1340.8, -1345.4, '20127012021-0--404-360--00--2'], // 2748-2750 N Greenview: dark bracketed cornice, plain wide front
   [-1351.5, -1438.1, '20326000021-080004-362-210--3'], // 2814 N Greenview: three stone-framed openings below, orange wooden door
   [-1345.3, -1615.1, '200350020122050404-360--00--4', { round: true }], // 2906 N Greenview: wide block of flats, wooden balconies at the right end
@@ -102,8 +112,10 @@ export const seen = photos([
   [-1331.4, -2118.8, '204270-----238-404-364--00---'], // 3141 N Greenview: corner turret with pointed roof, huge arched window of rough stone
   [-1335.6, -2319.3, '10j22412650-0810-4-3d11-00--2'], // 3241 N Greenview: iron fence, flared eaves
   [-1363.5, -2331.9, '204353023122080404-381--10--2'], // 3244 N Greenview: dark porches at the left side
+  [-1367.8, -2539.9, '10q11411650-0800-4-3801000--1'], // 3344 N Greenview: lantern at the corner, small square window beside the door
   [-1386.2, -2861.1, '20137012521-020404-38h--00--2'], // 3516 N Greenview: entrance in set back left part with stone frame
   [-1385.8, -2870.6, '200297002122082c04-382--00--2'], // 3518 N Greenview: great round arched window, rough stone base, dark porch
+  [-1383.8, -2882.7, '10j26501650-02-0-4-3801-00--1', { gable: [7, 9.8, 2] }], // 3522 N Greenview: tall red brick chimney at the left, dark gable boards
   [-1386, -2894.9, '10j224--650-0--0-4-3801-00---', { gable: [7, 9.3, 1] }], // 3526 N Greenview
   [-1387, -2914.7, '200290100---182404-380--00--4'], // 3534 N Greenview: white porch with hipped roof, wide wooden stairs
   [-1389.5, -2927.9, '206251------020004-38g--10---'], // 3538 N Greenview: arched entrance, wide row of dark windows
@@ -203,6 +215,7 @@ export const seen = photos([
   [-1854.4, -3681, '10n18411650-1224-4-3f01200--1'], // 3923 N Hermitage: bright orange door, dark red stairs
   [-1897.4, -3696.5, '10y17411650-0800-4-3f01010--1', { gable: [5.4, 8.6, 2] }], // 3926 N Hermitage: red wooden door, white picket skirt
   [-1901.2, -3702.7, '20425012550-052004-3f00-00--1'], // 3928 N Hermitage: half-round fan window above, white lattice below porch
+  [-1853.3, -3704.2, '10j26410550-0220-4-3f00e00--3'], // 3931 N Hermitage: shingled roof over porch and bay, white picket fence
   [-1897.3, -3710.8, '10n27410650-1824-4-3f01-20--4'], // 3932 N Hermitage: small gable on the porch, round vent in gable
   [-1855.2, -3711.5, '10k27410650-3824-4-3f01-60--3'], // 3933 N Hermitage: pointed roof on the bay, balcony over porch, arched gable window
   [-1896.1, -3718.2, '10q29410650-1854-4-3f01-00--4'], // 3934 N Hermitage: shingled gable, recessed balcony over small gabled porch
@@ -282,6 +295,7 @@ export const seen = photos([
   [-1682.1, -2906.8, '10m17415650-0540-4-3f01400--1'], // 3532 N Marshfield: brown wooden stairs, dark green door
   [-1644.3, -2906.3, '10j27410650-3220-4-3f0--00--3'], // 3533 N Marshfield: red roof, corner turret, half round dormer
   [-1685.1, -2929.4, '10m17412650-0240-4-3f01-00--1', { gable: [5.4, 8.9, 1] }], // 3540 N Marshfield: white porch rails and lattice, small bay in gable
+  [-1679.1, -2967.9, '20027411021-0--404-3f0--00--2'], // 3548-3554 N Marshfield: small window high in the middle, iron fence
   [-1636.8, -2980.2, '200210305002150004-3f4--00---'], // 3557 N Marshfield: corner house, wooden oriel over the corner door
   [-1680.1, -3044, '10s22410650-0--0-4-3f21-00--2'], // 3610 N Marshfield: corner at the alley, no door seen
   [-1643.2, -3055.7, '10v22412650-0220-4-3f11-00--2'], // 3615 N Marshfield: cream gable over pale green walls
@@ -327,6 +341,7 @@ export const seen = photos([
   [-1653.6, -3533.8, '20329010021-180404-3f0-300--4'], // 3839 N Marshfield: yellow wooden door, tan panels round bay windows
   [-1697.7, -3548.7, '10v27412650-0220-4-3f11-00--2', { gable: [7, 10.3, 1] }], // 3844 N Marshfield: small gabled dormer, brick gate posts with iron fence
   [-1653.6, -3549.9, '200294100122182404-3f8-f20--4'], // 3845 N Marshfield: stone lower floor, white pedimented porch, wooden door
+  [-1694.5, -3580, '200227---00-0--004-3f0--00---'], // 3858 N Marshfield: dark chimney block above the roof, higher part at the right
   [-1655.6, -3648.2, '10k18415650-0804-4-3f01-90--1'], // 3911 N Marshfield: corner porch cut into the front, glass block basement
   [-1701.4, -3657.2, '30e27500521-1820-4-3f0--00--4'], // 3914 N Marshfield: dark cornice, dark porch roof, smooth stone front
   [-1655.3, -3662.9, '10p25410650-0220-4-3f21-20--3'], // 3915 N Marshfield: white gabled porch on the left
@@ -449,6 +464,7 @@ export const seen = photos([
   [-1795.2, -3623, '30g17413550-0864-4-3f01-00--1', { gable: [4.6, 7.8, 180] }], // 3902 N Paulina: thin layered stone facing, side stairs with lattice
   [-1763.8, -3626.4, '30f2-010521312-0-2-3f4--00--5'], // 3911 N Paulina: corner oriel, wide old shop front of grey wood
   [-1801.8, -3658.9, '10p28412650-0844-4-3f0--00--3'], // 3914 N Paulina: gabled dormer with fan window, glass porch rail
+  [-1818, -3666.5, '10p26411650-0840-4-3f11d00--2'], // 3916 N Paulina: white square porch posts, dark shingled porch roof
   [-1756.9, -3668.8, '10o27410650-1224-4-3f00-00--4', { gable: [6.9, 10.1, 180] }], // 3919 N Paulina: white wooden porch, corner at an alley
   [-1753.4, -3683.8, '20026042250-022404-3f10-00--2'], // 3923 N Paulina: arched window over a group of three, dark porch roof
   [-1758.2, -3690.5, '10j28310650-1224-4-3f01-20--4'], // 3925 N Paulina: brown window boards, small gabled porch
@@ -504,10 +520,12 @@ export const seen = photos([
   [-1161.4, -1971.2, '60j21500550-0200-4-3721-10--2'], // 3054 N Southport: modern, black-brown left strip and base, white upper right
   [-1162.6, -1979.5, '10m--410650-0--0-2c372--00-d3'], // 3056 N Southport: corner house, black awning over the whole ground floor
   [-1166.4, -2005.9, '10n21410650-0-00-4-3721-10--3'], // 3100 N Southport: false front with central gable, corner entry cut away
+  [-1164.9, -2022.8, '10o264--650-0820-4-3700020---'], // 3104 N Southport: white railings, small gable over the porch
   [-1163.9, -2028.1, '20122300000-12-004-370--00--4'], // 3108 N Southport
   [-1167, -2037.8, '10t22412600-0--0-4-370--00--2'], // 3110 N Southport: large white window groups, chimney on the right
   [-1166, -2043.6, '10v274126---08-c-4-370--00---'], // 3112 N Southport: rough pale stone base, stone gate posts
   [-1169.9, -2050.9, '10t21412650-0810-c-3711a00--2', { gable: [7.3, 11.3, 1] }], // 3114 N Southport: pale grey upper gable, white double doors
+  [-1166.8, -2058.4, '20517410550-0--404-3720-00--2'], // 3116 N Southport: low cottage on a high basement, iron fence
   [-1168.3, -2065.5, '10l273-0650-0800-4-3721-00--2'], // 3120 N Southport: dark brown window boards on a pale yellow front
   [-1164.8, -2080.7, '10u23412650-0800-4-3711-10--2'], // 3124 N Southport: corner house, false front with central gable, row of small transoms
   [-1379.7, -2969, '200270------0--404-380--00---'], // 1501 W Addison: wide low block behind trees
@@ -524,6 +542,7 @@ export const seen = photos([
   [-1896.2, -2967.9, '204310100121020104-3f2--00--3'], // 1739 W Addison: arched top windows, black-green cornice with posts, striped base
   [-1905.3, -3016.6, '20535010021-122504-3f0--00--4'], // 1742 W Addison: gabled stone porch, band courses
   [-1908.2, -2964.4, '20535012021-181404-3f0-a20--2'], // 1743 W Addison: very shallow bay windows, small stone gable over the white door
+  [-1923.8, -2971.3, '504--010500-0--102a1j0--00-24'], // 1755 W Addison: orange band over the windows, beige panels above, rounded dark sign block
   [-1199.8, -2013.7, '10j22410650-0--0-4-3821-00--3'], // 1414 W Barry: tall glazed middle strip rising into the gable
   [-1198.8, -1970, '10p28410650-1820-c-3801-20--4', { gable: [8, 12, 91] }], // 1415 W Barry: shingled gable, doors with oval glass, small pediment
   [-1208.1, -2012.4, '10j25410650-1220-4-3800-20--4'], // 1416 W Barry: gabled porch with turned posts and white railing
@@ -601,6 +620,7 @@ export const seen = photos([
   [-1904.2, -1994.7, '20011315500-020005-380--90--3', { high: 4.501 }], // 1748 W Barry: large panels of glass blocks under narrow windows
   [-1900, -1957.8, '10k2c411650-2824-c-3801-00--2'], // 1749 W Barry: new wooden stairs, basement of tan brick
   [-1907.8, -1957.7, '10x26412650-2220-4-3800-00--2'], // 1751 W Barry: arched small porch, green gable, white panelled corner boards
+  [-1922.7, -1955.9, '10p27411650-081c-4-381-d00--2'], // 1757 W Barry: front gable with round window and battens, pale stone base
   [-1930.4, -1953.4, '204-3413500-0--404-380--00--2'], // 1759 W Barry: low house, row of wide basement windows
   [-2029.3, -1954.7, '10o2d410650-1824-c-3801-00--4'], // 1821 W Barry: lacy wooden porch arches, ivy at right corner
   [-2036.3, -1948.5, '20027005021-320404-380--10--3'], // 1823 W Barry: cone roof on turret, circular door opening under brick gable
@@ -615,6 +635,7 @@ export const seen = photos([
   [-1265.7, -2169.6, '10n2c410650-0814-4-3621-00--2'], // 1435 W Belmont: narrow house, dark stairs along the front, arched door light
   [-1317.6, -2168.8, '10n27412650-2804-4-3801-10--2'], // 1453 W Belmont: round window in gable, tall transom windows, white stairs
   [-1333, -2162, '60n2-502500-08-1-27360--00-d1'], // 1457 W Belmont: rounded corner, black bands, black awning over shop window
+  [-1765.8, -2155, '4004-0020---05-902l1r8--00--2'], // 1701-1703 W Belmont: stone ground floor with red bands, iron balconies in the middle
   [-1659.7, -3582.2, '10o23511550-0210-4-3f11-00--2'], // 1623 W Byron: half timber in gable, black shutters
   [-1693.3, -3631.5, '20027710512218-404-3f0--00--5'], // 1632 W Byron: long front, red cornice, white boards at the right end
   [-1703.3, -3631.2, '20627110070-12-404-3f0--00--4'], // 1636 W Byron
@@ -649,6 +670,7 @@ export const seen = photos([
   [-1303.3, -1604.5, '10j2c4--6---2524-4-360--00---'], // 1452 W George: long white stairs to the right, brown brick base
   [-1318.5, -1606.7, '5062-505500-0--0022360--00--2'], // 1456 W George: dark green shop floor, red doors
   [-1344.2, -1560.9, '205221110---0--004-360--00--2'], // 1501 W George
+  [-1352.6, -1564.7, '204320--000-18-004-360--00---'], // 1503 W George: top floor set back behind the bay
   [-1160.3, -1608.3, '10o26410650-1220-4-3701-00--4', { gable: [9.7, 12.6, 92] }], // 1404 W George St
   [-1492.2, -3382.4, '20128008021-080d04-3f0-f10--2'], // 1537 W Grace: stone balcony band over ground floor, wide wooden door
   [-1503.7, -3428, '20129001021-080404-3f0--10--3', { high: 9.101 }], // 1540 W Grace: stone balustrade on roof, arched ground floor openings, set-back top
@@ -717,9 +739,13 @@ export const seen = photos([
   [-1498.7, -2311.2, '10j23412650-0820-4-3d11-20--2', { gable: [7.2, 10.8, 91] }], // 1544 W Melrose: white picket fence, gabled porch
   [-1303.2, -2268.3, '20127010021-020404-3dg--00--3', { high: 9.101 }], // 1447 W Melrose St: mansard with one dormer, stone door frame
   [-1351.8, -1861.3, '2002a4106---1800-4-36k-010--3', { upper: 0xe0dfd9 }], // 1501 W Nelson: red brick lower floor, red doors, straight brick-walled stairs
+  [-1755.1, -1909.8, '204313105002286004-1l4--00-45'], // 1700 W Nelson: bay clad in white siding, green rounded awning over the door
   [-2128.3, -1896.5, '20127010000-0--404-3g2--00--3'], // 1852 W Nelson: pale panel between the floors
   [-2127, -1850.2, '20027400030-052404-3g2--00--3'], // 1853 W Nelson: wide villa, white column porch, high pale parapet
+  [-1841.7, -2673.8, '200117---00-0--004-3f0--00---'], // 1725 W Newport: low brick box with one wide pale door
   [-1347, -1663.2, '60j324005---1860-4-360--00--4'], // 1501 W Oakdale: ivy climbing up the white front
+  [-1368.7, -2571.1, '20027005050-0--404-3800-00--1'], // 1501 W Roscoe: one tall window through two floors in stone frame
+  [-1498.7, -2572.7, '10q29412650-02-4-4-3800-00--1'], // 1545 W Roscoe: wooden stairs at the left side
   [-1229.7, -2371, '20128005030-080c04-389--00--2'], // 1423 W School: pale stone ground floor, blind stone arches over upper windows, brick gateposts
   [-1254, -2422.2, '20027002021-020404-380--10--1'], // 1428 W School: stone surround joins door and wide window
   [-1261.1, -2422.4, '201280000212180404-384--00--3'], // 1432 W School: stone balustrade on the roof edge, stone window frames
@@ -735,6 +761,7 @@ export const seen = photos([
   [-1869.5, -2359.1, '10r2950151202214-4-38h--00--2'], // 1735 W School St: left strip of tan brick, right part black
   [-1601.8, -3220.5, '200-3011070-080404-3d0--80--4'], // 1606 W Waveland: glass block basement windows, small gable in parapet, stone door frame
   [-1612, -3218.1, '200-3012070-020504-3d0--90--3'], // 1610 W Waveland: glass block basement windows, long wall with stone bands
+  [-1700.5, -3213.9, '2073711351230--404-3d0--80--4'], // 1638 W Waveland: glass blocks in the basement, corbelled brick frieze
   [-1749.3, -3180.9, '20027012321-28-404-3f0--00--3'], // 1653 W Waveland: projecting left part is higher, pale coping
   [-1066.6, -1816, '10o28410650-1230-4-3801-00--3', { gable: [8.4, 12.1, 92] }], // 1340 W Wellington: dark red porch and brick stair walls, small gable window
   [-1083.2, -1817.1, '201310120402280014-38l--10--3'], // 1344 W Wellington: stone diamonds in the brick, raised curved parapet in the middle
@@ -782,6 +809,7 @@ export const seen = photos([
   [-1464.8, -1761.5, '20417330250-080504-3821-10--2'], // 1539 W Wellington: two arched windows in the gable, worn stone band
   [-1473, -1805.2, '10j294106---1220-4-380--00--3'], // 1540 W Wellington: blue-green stairs, white picket fence
   [-1472.3, -1762.9, '10t29710650-1855-4-3801-00--4'], // 1541 W Wellington: dark red bands, ornate small gable over the entry, blue columns
+  [-1480.6, -1802.4, '10r223--650-0-21-4-3801-00---'], // 1542 W Wellington: brown shingles in the gable, band of windows on the side
   [-1480.1, -1762.8, '10l28210650-1854-c-3801-00--4'], // 1543 W Wellington: two pale doors, open upper porch, beside an alley
   [-1762.4, -1760.2, '60j31415500-0--0-4-380--00--2'], // 1701 W Wellington: red brick ground floor, glazed corner, white steel rails
   [-1759.7, -1802.7, '200270120---022005-380--00--1', { high: 9.601 }], // 1704 W Wellington: small porch on pale columns
@@ -800,6 +828,7 @@ export const seen = photos([
   [-1820.5, -1797.9, '10o12412600-0240-4-380--00--1', { high: 4.301 }], // 1722 W Wellington: door of orange wood, white iron fence
   [-1826, -1753.2, '201280--021-280404-38g--10---'], // 1725 W Wellington: large window in stone frame, brick gateposts
   [-1828.4, -1795.9, '10k18410650-0--4-4-3821-00--2', { gable: [4.9, 8, 91] }], // 1726 W Wellington: raised wooden deck with lattice in front
+  [-1833.8, -1752.9, '20022000021-0--104-382--00--2'], // 1727 W Wellington: broad limestone bands and window frames, iron fence
   [-1835.9, -1802, '20027000021-022405-382--00--3', { high: 8.901 }], // 1728 W Wellington: small hipped porch roof on white columns
   [-1843.7, -1797.7, '10j15415650-0200-4-3801a00--1', { gable: [4, 7.2, 91] }], // 1730 W Wellington: white door, evergreen beside it, side dormers
   [-1851.2, -1801.6, '20529000050-084404-3820-00--3', { gable: [7.6, 8.9, 91] }], // 1734 W Wellington: pale stone corner blocks, stairs at the right side

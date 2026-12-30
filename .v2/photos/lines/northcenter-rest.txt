@@ -1,9 +1,9 @@
--3099.3,-3196.1|2024-04|0.019|p|2|3|flat|brick darkred|=|none|R|porch|triple 1 -|-|plain|home|porch with pale square posts|-|-
--2969.6,-1819.4|2023-09|0.030|p|1+a1+b|7|gable|boards brown|=|none|-|stack|tall - white|-|eave|home|red wooden porch and balcony with outside stairs, iron fence|-|-
--2969.3,-1837|2023-09|0.060|p|2+b|0|gable|boards white|white|none|R|awning|-|none|eave|home|ledge with small roof over the lower windows|white|-
--2925.2,-1981.1|2023-09|0.040|p|2|-|hip|brick brown|white|none|-|-|pair - -|none|eave|home|white gutter and downpipe, iron fence round the lawn|-|-
--2707.6,-3622|2024-04|0.040|p|2+b|8|flat|brick tan|white|none|RR|porch|tall - white|stone|-|home|pale concrete stairs, big spruce before the front|-|-
--2631.3,-1987.7|2023-09|0.006|y|2+a1|3|gable|boards beige|white|none|L|hood|triple 2 white|wood|eave|home|sage shingles in the gable, small gabled hood, hedge|black|-
--2211.4,-3768.6|2023-07|0.024|p|2|-|flat|brick tan|=|none|-|-|small 3 -|none|plain|-|red brick upper floor set back, stone band below it|-|-
--2148.8,-1525.1|2024-05|0.016|p|2+b|-|gable|boards brown|white|none|-|-|tall - white|none|eave|home|high white base with glass block window|-|-
--2114.3,-1994.5|2023-09|0.037|p|2+a1|8|gable|-|cream|none|-|-|pair - white|stone|eave|home|small dormer beside the gable|-|-
+-3099.3,-3196.1|2024-04|0.019|p|2|3|flat|brick darkred|=|none|R|porch|triple 1 -|-|plain|home|porch with pale square posts|-|-|-
+-2969.6,-1819.4|2023-09|0.030|p|1+a1+b|7|gable|boards brown|=|none|-|stack|tall - white|-|eave|home|red wooden porch and balcony with outside stairs, iron fence|-|-|-
+-2969.3,-1837|2023-09|0.060|p|2+b|0|gable|boards white|white|none|R|awning|-|none|eave|home|ledge with small roof over the lower windows|white|-|-
+-2925.2,-1981.1|2023-09|0.040|p|2|-|hip|brick brown|white|none|-|-|pair - -|none|eave|home|white gutter and downpipe, iron fence round the lawn|-|-|-
+-2707.6,-3622|2024-04|0.040|p|2+b|8|flat|brick tan|white|none|RR|porch|tall - white|stone|-|home|pale concrete stairs, big spruce before the front|-|-|-
+-2631.3,-1987.7|2023-09|0.006|y|2+a1|3|gable|boards beige|white|none|L|hood|triple 2 white|wood|eave|home|sage shingles in the gable, small gabled hood, hedge|black|-|-
+-2211.4,-3768.6|2023-07|0.024|p|2|-|flat|brick tan|=|none|-|-|small 3 -|none|plain|-|red brick upper floor set back, stone band below it|-|-|-
+-2148.8,-1525.1|2024-05|0.016|p|2+b|-|gable|boards brown|white|none|-|-|tall - white|none|eave|home|high white base with glass block window|-|-|-
+-2114.3,-1994.5|2023-09|0.037|p|2+a1|8|gable|-|cream|none|-|-|pair - white|stone|eave|home|small dormer beside the gable|-|-|-

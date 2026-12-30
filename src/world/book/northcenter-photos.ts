@@ -143,6 +143,7 @@ export const seen = photos([
   [-3097.7, -3149.3, '20127305350-08-404-3fh--00--2'], // 3654 N Claremont: very wide windows at left, small gable in the parapet
   [-3053.5, -3152.4, '20b28400500-052404-3f2--00--3'], // 3655 N Claremont: painted front, wide dark porch roof on four white posts
   [-3098.8, -3161.2, '20527312350-02-404-3fh--00--1'], // 3656 N Claremont: corner house, raised gable and piers on the parapet
+  [-3099.3, -3196.1, '201233-2-00-082004-3fh--00--1'], // 3702 N Claremont: porch with pale square posts
   [-3099.7, -3206.3, '20122410-00-0--004-3f2--00--2'], // 3706 N Claremont
   [-3055.1, -3391.3, '20727012070-025404-3fh--00--1'], // 3801 N Claremont: corner house, small balconies at left, long side with same brick
   [-3103.8, -3399.9, '20128310500-182004-3f0--00--4'], // 3804 N Claremont: porch with round metal roof
@@ -242,6 +243,7 @@ export const seen = photos([
   [-2705.4, -3602.1, '10j22410650-1540-4-3f4--01--4', { hip: [7, 8.8, 1] }], // 3902 N Hamilton: oval window in the middle, dormer, gridded upper windows
   [-2706.6, -3613.1, '10q22600650-1820-4-3f01-00--4'], // 3904 N Hamilton: white shingled gable with carved ornament, porch gable
   [-2656.3, -3615, '30d29000021-1224-4-3f0--00--4'], // 3905 N Hamilton: curved stone balcony over the door
+  [-2707.6, -3622, '206294100---08240c-3f0--00---'], // 3908 N Hamilton: pale concrete stairs, big spruce before the front
   [-2705.1, -3631.1, '10m18411650-182c-4-3f01-00--1'], // 3910 N Hamilton: stone base, brown wooden stairs
   [-2659.9, -3635.1, '10j29401650-0840-4-3f11-00--2'], // 3911 N Hamilton: red brick porch piers, metal porch roof
   [-2707.7, -3640.4, '20022010000-182104-3f0--00--4'], // 3912 N Hamilton: pale stone bands
@@ -479,9 +481,11 @@ export const seen = photos([
   [-2922.8, -1789.4, '10k274--550-0220-4-3800-00---'], // 3005 N Oakley: two-storey window of many panes, white side stairs
   [-2970.9, -1811.1, '10y18415650-0800-4-3801-00--1', { gable: [5.6, 9.6, 1] }], // 3012 N Oakley: entry box at right, blue stairs, green metal awning over basement
   [-2927.8, -1805.3, '20b224--50031--004-384--00---'], // 3013 N Oakley: bowed steel and glass bay in a white front
+  [-2969.6, -1819.4, '10y18310650-0-54-4-3801-00---', { gable: [4.9, 8.3, 1] }], // 3016 N Oakley: red wooden porch and balcony with outside stairs, iron fence
   [-2927.3, -1820.3, '10n38411650-0214-4-3811-00--2', { gable: [9.8, 12.4, 1] }], // 3017 N Oakley: tall plain front with small windows, white stairs
   [-2972.3, -1828.9, '10j18505650-1824-4-3801000--1', { gable: [5.3, 9.5, 1] }], // 3018 N Oakley: large arched gable window, red door, iron fence
   [-2924.8, -1835.4, '10q18415650-0224-4-3801-20--1', { gable: [6, 9.7, 1] }], // 3021 N Oakley: steep small gable over the door, white strips in the gable
+  [-2969.3, -1837, '10j254--550-0864-4-3800a00---', { gable: [6.9, 8.8, 179] }], // 3022 N Oakley: ledge with small roof over the lower windows
   [-2929.4, -1843.3, '10q27210650-1205-c-3801010--4'], // 3023 N Oakley: arched gable window, two red doors, tan shingle band
   [-2971, -1847.3, '10j18402550-0540-4-3801-00--1', { gable: [4.7, 8.6, 1] }], // 3024 N Oakley: white porch on posts, low iron fence
   [-2929.1, -1851.5, '10p18411650-1224-4-3801-00--1'], // 3025 N Oakley: cottage with shutters at the gable window, iron fence
@@ -491,6 +495,7 @@ export const seen = photos([
   [-2972.3, -1927, '10n16411650-1810-4-3801-00--1', { gable: [4.7, 8.9, 180] }], // 3050 N Oakley: white scalloped shingles in the gable top, porch roof across
   [-2975.9, -1934.7, '20232715500-0-5004-380--00--1'], // 3052 N Oakley: deep brick balconies with iron rails, jutting top
   [-2976, -1944.5, '204420---00-0-5104-380--00---'], // 3054-3056 N Oakley: corner balconies, striped brick at base
+  [-2925.2, -1981.1, '204124-1550-0--004-380--00---', { hip: [5.5, 6.8, 1] }], // 3103 N Oakley: white gutter and downpipe, iron fence round the lawn
   [-2927.3, -1990.6, '30g13412550-0220-4-3800-20--1'], // 3105 N Oakley: rough pale stone front, red gable over the porch
   [-2949.6, -3052.1, '20128010000-123404-3f0--00--4'], // 3621 N Oakley: hipped white porch roof, wooden stairs
   [-2951, -3061.3, '20128010000-12340c-3f0--00--4'], // 3625 N Oakley: two doors, brown wooden stairs
@@ -615,6 +620,7 @@ export const seen = photos([
   [-1949.3, -3739.9, '10j28410650-0820-4-3f20-20--2'], // 3941 N Ravenswood: gabled porch, stairs along the front, lattice below
   [-2461.6, -1739.1, '40135011370-050404-380--10--6', { round: true }], // 2948-2958 N Seeley: wide apartment house with raised parapet ends
   [-3140, -3453.7, '60p--6-5550-0--0-2-1n0--00--1'], // 3819 N Western Ave: low building with green trimmed gable and piers
+  [-2148.8, -1525.1, '10y25410550-0--4-4-3g00-80---'], // 2846 N Wolcott: high white base with glass block window
   [-2121.3, -1631, '10n25410650-0500-4-3g0--00--4'], // 2919 N Wolcott: wide house with a small middle gable, white stairs
   [-2158.3, -1917.1, '10n18411650-020c-4-3g11-90--2', { gable: [4.4, 8.5, 1] }], // 3042 N Wolcott: corner porch with stairs inside, glass blocks in stone base
   [-2158.9, -1941.4, '10j17412630-0--4-4-3g0--00--3'], // 3050 N Wolcott: long low front, dark green shutters
@@ -748,6 +754,7 @@ export const seen = photos([
   [-2608.3, -1993.2, '30c38202500-0254-4-380--00--1', { high: 12.3 }], // 2116 W Barry: modern stacked balconies with glass rails and flower pots
   [-2611.3, -1942.4, '20026105021-020004-381-200--2'], // 2117 W Barry: huge stone framed windows, stone pediment over orange door
   [-2615.8, -1992.6, '10q294--550-0824-4-3800-00---'], // 2118 W Barry: large white grid window
+  [-2631.3, -1987.7, '10n23412650-0210-4-3811d20--2'], // 2122 W Barry: sage shingles in the gable, small gabled hood, hedge
   [-2627.1, -1941.2, '10q27412650-0240-4-3810-00--2'], // 2123 W Barry: double gable, white porch on pale stone
   [-2634.5, -1941, '10o27412650-0240-4-3810-20--2'], // 2125 W Barry: gabled porch, posts on tan stone piers
   [-2639.1, -1988.1, '10n22412650-0210-4-3811-20--2', { gable: [7.3, 10.7, 92] }], // 2126 W Barry: sage green gable, timber gabled hood over door
@@ -864,6 +871,7 @@ export const seen = photos([
   [-2727.3, -3356.6, '20b29100050-082404-3f00-00--4', { gable: [7.6, 9.2, 91] }], // 2147 W Grace St: white painted brick, very tall ground floor windows
   [-2135.3, -2512.9, '20022001200-0--004-3g0--00--3'], // 1844-1848 W Henderson: round arched upper windows with pale stone surrounds
   [-2967.9, -3745.4, '500--705530-0--002-360--00-d-'], // 2257 W Irving Park Rd 301: tall narrow windows at the left, black awning
+  [-2211.4, -3768.6, '206221-3500-0--100-360--00--3'], // 1907 W Irving Park Road: red brick upper floor set back, stone band below it
   [-2280.3, -3768, '200360100122182504-360-000--4'], // 1929 W Irving Park Road: red doors, pale stone bands
   [-2287.8, -3770.4, '30c42202521-0-50-0-360--00--1'], // 1933 W Irving Park Road: balconies between tall stone columns
   [-2539.7, -3761.2, '30d2d010021-1824-4-3f0--00--4'], // 2047 W Irving Park Road: long stairs with white iron rails, porch on iron posts
