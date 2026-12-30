@@ -2,15 +2,15 @@
 """pairs: streets on sheets, every building as a pair: left the street photo, right the game from the same spot with the same lens. To look at while building, never to copy into the game.
 
   .venv/bin/python .v2/bin/pairs.py DIR part "STREET RE" …      sheets DIR/01.jpg … of eight pairs, both sides of each street in the order of the numbers (odd, then even), and DIR/list.txt: n | x,z | address | height, storeys, year | page
-  AT="x,z x,z"  only these buildings, in this order.   NTH=1 the second best picture, 2 the third.   ONLY=n,n…  only these numbers of the list (sheets are named o01.jpg …)
-  OLD=1 keeps list and photos and takes new pictures of the game only.  PER=8, W=470 H=420 size of a picture, SEASON=winter"""
+  AT="x,z x,z"  only these buildings, in this order.   NTH=1 the second best picture, 2 the third.   ONLY=n,n…  only these numbers of the list (sheets are named o0-00.jpg …, the 0 is NTH)
+  BIG=name  only the photos, large, three in a row, as DIR/name.jpg, GRID=1 with metres over the street and tenths of the front on them.  PER=8, W=470 H=420 size of a picture, SEASON=winter"""
 import gzip, json, math, os, re, subprocess, sys, glob
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../..')); sys.path[:0] = ['pipeline', '.v2/bin']
 if len(sys.argv) < 2: print(__doc__); sys.exit()
 import numpy as np, shapely, look; from PIL import Image, ImageDraw; from common import PLAY
 from concurrent.futures import ThreadPoolExecutor
 import straight
-D = sys.argv[1]; os.makedirs(D, exist_ok=True); W, H, PER, NTH = (int(os.environ.get(k, v)) for k, v in (('W', 470), ('H', 420), ('PER', 8), ('NTH', 0))); OUT = os.environ.get('OUT', '/tmp/v2out')
+D = sys.argv[1]; os.makedirs(D, exist_ok=True); W, H, PER, NTH = (int(os.environ.get(k, v)) for k, v in (('W', 470), ('H', 420), ('PER', 8), ('NTH', 0))); OUT = os.environ.get('OUT', '/tmp/v2out'); W0 = W
 S = json.load(gzip.open('.v2/seen.json.gz'))['p']; osm, B = look.load(); play = shapely.Polygon(PLAY); K = {}
 for b in B:
     if b['poly'].area < 55 or not play.contains(b['poly'].centroid): continue
@@ -40,13 +40,28 @@ def shot(k):
     a, z_ = (min(u), max(u)) if u else (-.5, .5); m = max(-.6, min(.6, (a + z_) / 2)); hw = max(3.2 / d, min(1.35, (z_ - a) / 2 + 2.2 / d)); turn = math.atan(m); cx, cy = fx * math.cos(turn) + fy * math.sin(turn), fy * math.cos(turn) - fx * math.sin(turn)
     top = min(1.75, ((b.get('h') or 8) + 3.6 - 2.2) / d); low = -min(0.6, 2.6 / d); s = max(hw * 2 / W, (top - low) / H); return dict(k=k, id=p[0], date=p[1], pano=p[5], off=p[4], fov=p[6], x=p[8], z=p[9], fx=cx, fz=-cy, s=s, mid=(top + low) / 2, d=round(d))
 import shapely.ops
+def wall_of(b, s):
+    """The side of the outline that looks at the camera, left end first: the longest of those square to it."""
+    g = b['poly'].simplify(.3).exterior; g = g if g.is_ccw else shapely.LinearRing(g.coords[::-1]); c = g.coords; best = None
+    for (ax, ay), (bx, by) in zip(c[:-1], c[1:]):
+        l = math.hypot(bx - ax, by - ay); nx, ny = (by - ay) / l, -(bx - ax) / l; mx, my = (ax + bx) / 2 - s['x'], (ay + by) / 2 + s['z']; f = -(nx * mx + ny * my); face = -(nx * s['fx'] - ny * s['fz'])
+        if f > 1 and face > 0.5 and (best is None or l * face - 0.35 * f > best[0]): best = (l * face - 0.35 * f, (ax, ay), (bx, by))
+    return best and best[1:]
+def grid(im, s, b, w, h):
+    """Metres over the street and tenths of the front drawn on the photo, for measuring."""
+    e = wall_of(b, s)
+    if not e: return
+    d = ImageDraw.Draw(im); k = s['s'] * W0 / w; g0 = b.get('gmed') or 0
+    def px(t, y): X, Y = e[0][0] + (e[1][0] - e[0][0]) * t - s['x'], e[0][1] + (e[1][1] - e[0][1]) * t + s['z']; f = X * s['fx'] - Y * s['fz']; r = -X * s['fz'] - Y * s['fx']; return (w / 2 + r / max(.5, f) / k, h / 2 - ((y - 2.2) / max(.5, f) - s['mid']) / k)
+    for y in range(0, int(b.get('h') or 8) + 4): d.line([px(0, y), px(1, y)], fill=(255, 255, 0) if y % 3 == 0 else (90, 200, 255), width=1); d.text(px(0, y), str(y), fill=(255, 255, 255), font_size=11); d.text(px(.97, y), str(y), fill=(255, 255, 255), font_size=11)
+    for t in range(11): d.line([px(t / 10, 0), px(t / 10, (b.get('h') or 8) + 3)], fill=(255, 80, 80) if t % 5 == 0 else (255, 170, 170), width=1); d.text(px(t / 10, 0), f'.{t}', fill=(255, 120, 120), font_size=12)
 def photo(s, w=None, h=None):
     if not s: return None
     w, h = w or W, h or H; m = straight.meta(s['id'])
     if not m.get('computed_rotation') or m.get('camera_type') not in ('spherical', 'equirectangular'):
         im = Image.open(straight.get(m['thumb_2048_url'], f"i_{s['id']}.jpg")).convert('RGB'); iw, ih = im.size; off, fov = s['off'], s['fov']; c = iw / 2 + (off / (fov / 2) if fov > 100 else math.tan(math.radians(off)) / math.tan(math.radians(fov / 2))) * iw / 2
         q = iw * 0.55; x0 = min(max(0, c - q / 2), iw - q); im = im.crop((int(x0), int(ih * .05), int(x0 + q), int(ih * .92))); ImageDraw.Draw(im).line([(c - x0, 0), (c - x0, 30)], fill=(255, 0, 0), width=6); im.thumbnail((w, h)); O = Image.new('RGB', (w, h)); O.paste(im, (0, 0)); return O
-    im = np.asarray(Image.open(straight.get(m['thumb_2048_url'], f"i_{s['id']}.jpg")).convert('RGB')); ih, iw = im.shape[:2]; f = np.array([s['fx'], -s['fz'], 0.0]); r = np.array([f[1], -f[0], 0.0]); k = s['s'] * W / w; u = (np.arange(w) - w / 2) * k; v = s['mid'] + (h / 2 - np.arange(h)) * k
+    im = np.asarray(Image.open(straight.get(m['thumb_2048_url'], f"i_{s['id']}.jpg")).convert('RGB')); ih, iw = im.shape[:2]; f = np.array([s['fx'], -s['fz'], 0.0]); r = np.array([f[1], -f[0], 0.0]); k = s['s'] * W0 / w; u = (np.arange(w) - w / 2) * k; v = s['mid'] + (h / 2 - np.arange(h)) * k
     C = (f[None, None, :] + u[None, :, None] * r + v[:, None, None] * np.array([0, 0, 1.0])) @ straight.rot(m['computed_rotation']).T; lo = np.arctan2(C[..., 0], C[..., 2]); la = np.arctan2(-C[..., 1], np.hypot(C[..., 0], C[..., 2])); px = ((lo / (2 * math.pi) + 0.5) * iw) % iw; py = np.clip((0.5 - la / math.pi) * ih, 0, ih - 1.001)
     x0 = px.astype(int) % iw; y0 = py.astype(int); a = (px - np.floor(px))[..., None]; b = (py - y0)[..., None]; x1 = (x0 + 1) % iw; y1 = np.minimum(y0 + 1, ih - 1); return Image.fromarray(((im[y0, x0] * (1 - a) + im[y0, x1] * a) * (1 - b) + (im[y1, x0] * (1 - a) + im[y1, x1] * a) * b).astype('uint8'))
 if __name__ == '__main__':
@@ -58,6 +73,10 @@ if __name__ == '__main__':
         for i, k in enumerate(L):
             b = K[k]; t = b.get('tags') or {}; f.write(f"{i} | {k} | {t.get('addr:housenumber', '')} {t.get('addr:street', '')} {t.get('name', '')} | {b.get('h') or 0:.1f} m, {b.get('levels') or '-'} fl, {b.get('year') or '----'} | {told(b)}\n")
     N = [int(a) for a in os.environ['ONLY'].split(',')] if os.environ.get('ONLY') else range(len(L)); N = [n for n in N if S.get(L[n])]; shots = {n: shot(L[n]) for n in N}; N = [n for n in N if shots[n]]
+    if os.environ.get('BIG'):  # photos alone, large, three in a row, for drawing by hand: BIG=name writes DIR/name.jpg
+        c = min(3, len(N)); O = Image.new('RGB', (c * (W + 4), -(-len(N) // c) * (H + 18)), (20, 20, 20)); d = ImageDraw.Draw(O)
+        for i, n in enumerate(N): x, y = i % c * (W + 4), i // c * (H + 18); im = photo(shots[n]); os.environ.get('GRID') and grid(im, shots[n], K[L[n]], W, H); O.paste(im, (x, y + 18)); d.text((x + 4, y + 2), f"#{n} {(K[L[n]].get('tags') or {}).get('addr:housenumber', '')}  {L[n]}  {shots[n]['date']}", fill=(255, 255, 90), font_size=13)
+        O.save(f"{D}/{os.environ['BIG']}.jpg", quality=88); sys.exit()
     os.makedirs(f'{D}/g', exist_ok=True); json.dump([dict(n=n, out=f'{D}/g/{n}.jpg', **shots[n]) for n in N], open(f'{D}/shots.json', 'w')); game = subprocess.Popen(['node', '.v2/bin/pairs.cjs', f'{D}/shots.json', str(W), str(H)])
     def load(s):  # the photos come in while the game draws
         try: straight.get(straight.meta(s['id'])['thumb_2048_url'], f"i_{s['id']}.jpg")
@@ -71,5 +90,5 @@ if __name__ == '__main__':
             try: O.paste(photo(shots[n]), (x, y + 20))
             except Exception as e: d.text((x + 4, y + 40), str(e)[:60])
             if os.path.exists(g := f'{D}/g/{n}.jpg'): O.paste(Image.open(g), (x + W + 2, y + 20))
-        O.save(f"{D}/{'o' if os.environ.get('ONLY') else ''}{s // PER:02d}.jpg", quality=86)
+        O.save(f"{D}/{('o' + str(NTH) + '-') if os.environ.get('ONLY') else ''}{s // PER:02d}.jpg", quality=86)
     print(len(L), 'buildings,', len(N), 'pairs in', D)

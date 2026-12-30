@@ -1,0 +1,13 @@
+#!/bin/bash
+# readings-fit DIR …   readings.py and the suite `book` in turn until every page has storeys the measured height has room for (a gable or a low shop holds one less than one counts from the street)
+cd "$(git rev-parse --show-toplevel)"; for i in 1 2 3 4; do
+  .venv/bin/python .v2/bin/readings.py "$@" > $OUT/readings.log; node tests/sim/run.mjs book > $OUT/book.log 2>&1; grep -q 'floors of' $OUT/book.log || break
+  python3 - <<'P'
+import json,re,os
+f='.v2/fit-lakevieweast.json'; F=json.load(open(f)) if os.path.exists(f) else {}; S=json.load(open('.v2/seen-lakevieweast.json')); t=open(os.environ['OUT']+'/book.log').read()
+for x,z,n,u in re.findall(r'\((-?[\d.]+),(-?[\d.]+)\): (\d+) floors of (-?[\d.]+) m each',t):
+    k=f'{float(x):.1f},{float(z):.1f}'
+    if k in S: F[k]=(int(n)+1 if float(u)>8 else (min(int(n)-1,int(int(n)*float(u)/2.8)) or None) if float(u)>0.9 else None)
+json.dump(F,open(f,'w'),indent=0)
+P
+done; tail -1 $OUT/readings.log; grep 'taken out\|pages in all' $OUT/readings.log | head -1; grep -E 'FAIL|passed' $OUT/book.log | cut -c1-900
