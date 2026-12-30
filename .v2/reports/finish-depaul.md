@@ -54,7 +54,7 @@ Picture: `finish-depaul.jpg`, twelve places in the game, before above after.
 338 views from the opposite sidewalk, every 300 m of the streets of both parts, looked at by a helper: 34 lines.
 - Mended: black fronts that read as holes (Park West, 2350 N Clark, 1111 W Diversey are a dark grey now), thin frames of the glass houses, 715 to 723 W Armitage (three licensed shops hung on a house without shop windows). Not looked at again at sunset.
 - For others: lit windows of the towers at Clark and Lincoln Park West are bright patches off any grid at sunset, 1128,98 and 95,-565 (`names` or `planes`); narrow bright strips on fronts at 1010,-228, 719,-497, 209,-398; a green crown in a bare tree at -286,-606 (`green`); round shrubs without snow in the park, 1274,-377 and 1312,-232 (`green`); openings of the garage at -589,-480 are plain black.
-- Views from inside the zoo's houses (1313,-380; 1389,-314; 1297,-58; 1325,-328) show no floor and snow falling indoors. Nobody can walk in, so it was left.
+- Views from inside the zoo's houses (1313,-380; 1389,-314; 1297,-58; 1325,-328) show no floor and snow falling indoors. Whether one can walk in there was not checked.
 - Not looked at: the streets between these points, night, a phone.
 
 ## Next
