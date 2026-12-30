@@ -537,7 +537,6 @@ export const seen = photos([
   [-1679.6, -3021.2, '20226010000-182405-3d0-000--4', { high: 8.601 }], // 1634 W Addison: bright red door, flat dark porch roof
   [-1689.1, -2965.6, '30d28012540-0224-4-3f1--00--2'], // 1637 W Addison: smooth grey front with low curved parapet, tree in front
   [-1714.7, -3020.9, '204350025---020404-3f1--80--2'], // 1644 W Addison: round stone arch at the door, glass blocks, open porches at right
-  [-1710.7, -2965.2, '200-7010500-0--405-3d2--00--3', { high: 15.4 }], // 1645 W Addison: plain blank wall, small middle window, no door seen
   [-1895.4, -3016.9, '20631002330-080014-3fh--10--2'], // 1738 W Addison: raised parapet left with stone shield, stone door frame, lower stair part
   [-1896.2, -2967.9, '204310100121020104-3f2--00--3'], // 1739 W Addison: arched top windows, black-green cornice with posts, striped base
   [-1905.3, -3016.6, '20535010021-122504-3f0--00--4'], // 1742 W Addison: gabled stone porch, band courses

@@ -1,4 +1,4 @@
-// Houses side by side that look the same and are no row: node tests/tools/twins.mjs      BOX=x0,z0,x1,z1 for a part of the map, LOOSE=1 also those that differ in their windows
+// Houses side by side that look the same and are no row: node tests/tools/twins.mjs      BOX=x0,z0,x1,z1 for a part of the map, LOOSE=1 also those that differ in their windows      ROWS=1 real rows of one build too      RUNS=4 lists where so many or more stand side by side and all look alike
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { build } from 'vite';

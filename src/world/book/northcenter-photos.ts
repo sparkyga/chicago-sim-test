@@ -601,7 +601,6 @@ export const seen = photos([
   [-3008.6, -3712.8, '10u18410650-0520-4-3f01000--1'], // 3938 N Oakley: white ornament in the porch gable, red door, white stairs
   [-2963.1, -3710.6, '20628010000-182404-3f0-400--4'], // 3939 N Oakley: dark green door, white porch roof, concrete stairs
   [-2965, -3723.2, '10z2a410650-1224-4-3f01-00--4', { gable: [7.9, 11.9, 179] }], // 3941 N Oakley: red house with long white wooden stairs
-  [-3010.9, -3722.7, '10j27502550-2844-4-3f40-00--2'], // 3942 N Oakley: white house with black roofs, two stepped gables
   [-2924.7, -1812.2, '20q27102500-080404-380--10--1'], // 3013 N Oakley Ave: grey panels between windows of both floors
   [-2923.7, -1827.6, '60j27502550-0814-4-3800-00--2', { gable: [7.3, 9.2, 1] }], // 3019 N Oakley Ave: two stepped gables with black edges, dark brick base
   [-2997.9, -3060, '204290010600081404-3f00-00--3', { high: 7.901 }], // 3624 N Oakley Ave: dark steep roof, brick stair wall turned sideways
