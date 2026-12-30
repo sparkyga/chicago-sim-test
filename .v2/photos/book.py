@@ -90,6 +90,7 @@ def page(l, b, j, old):
     if len(bay) > 2 and (bay[2][-1] == '1' and (n > 1 or l['entry'] == 'full')): p['bay'] = 'none'  # a bow window in the garden floor is none that goes up the house
     d = l['door']; p['door'] = {'L': 2, 'C': 5, 'R': 8}.get(d[0]) if d != '-' and '+' not in d else None
     if p['door'] is None and len(bay) > 1 and bay[1] in 'LR' and p['bay'] not in (None, 'none'): p['door'] = 8 if bay[1] == 'L' else 2  # beside the bay
+    if p['door'] == 5 and len(bay) > 1 and bay[1] in 'LR' and p['bay'] not in (None, 'none'): p['door'] = 6 if bay[1] == 'L' else 4  # the game puts the bay on the side where the door is not
     p['porch'] = {'flat': 'none', 'recess': 'none', 'hood': 'hood', 'porch': 'posts', 'piers': 'piers', 'full': 'wide', 'stack': 'stack', 'awning': 'awning'}.get(l['entry']) if not shop else None
     marks = 0 if not re.search(r'\bbands?\b|stripe|belt', note) else 1; marks |= 2 if re.search(r'quoin|corner ?stones|cut stone at the corners', note) else 0; marks |= 4 if '+b' in l['floors'] else 0; marks |= 8 if re.search(r'(stone|rubble|rough)[a-z ]* (base|foot|ground|basement|foundation)', note) else 0; p['marks'] = marks
     p['set'] = 1 if re.search('lozenge|diamond|shield', note) else 2 if 'sunk' in note else 0 if m == 'brick' else None
@@ -98,7 +99,7 @@ def page(l, b, j, old):
     k, q = k, int(l['windows'].split()[1]) if re.match(r'\w+ \d', l['windows']) else 0; b0 = l['bay'].split()  # how the windows stand to the door
     if l['entry'] == 'full' and p['bay'] not in (None, 'none') and n > 1: b0 = b0[:2] + ['2']  # the porch goes across under the bay
     p['more2'] = (1 if k in ('triple', 'pair', 'wide') and q == 2 and l['bay'] == 'none' and d in ('L', 'R', 'LL', 'RR') else 2 if k == 'tall' and q in (2, 3) and l['bay'] == 'none' else 0) | (4 if len(b0) > 2 and b0[2][0] == '2' and n > 1 and p['bay'] not in (None, 'none') else 0) | (8 if re.search(r'stone (facing )?(on |over |around |round )?(the )?(ground|first|lower) floor(?! (window|arch|frame))|(ground|first|lower) floor (of|in) [a-z ]*stone', note) else 0)
-    p['more2'] |= 16 if d in ('L', 'R', 'LL', 'RR') and not shop and wing(b, front(b), d[0] == 'R') else 0
+    p['more2'] |= 16 if d in ('L', 'R', 'LL', 'RR') and not shop and not p['gable'] and not p['hip'] and (not b['roof'] or p['more'] & 1) and wing(b, front(b), d[0] == 'R') else 0
     if p['more2'] & 16: p['more2'] = p['more2'] & ~3 | (k in ('triple', 'pair', 'wide'))  # one window over the door in the wing, and the others have the main wall for themselves
     p['attic'] = (int(re.search(r'\+a(\d)?', l['floors'])[1] or 1) if '+a' in l['floors'] else 0) if l['roof'] == 'gable' and fl and fl == n else None
     if p['attic'] and p['attic'] > 3: p['attic'] = 3

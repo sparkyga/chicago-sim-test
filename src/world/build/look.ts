@@ -277,6 +277,7 @@ function read(a: Pack['a'], cx: number, cz: number, book: Page[]) {
       if (p.made) bflag[b] |= 16;
       if (p.arch) bseed[b] = (bseed[b] & 0xff00) | (p.arch === 'pointed' ? 7 : 2); // the shader draws lots with it, see `gothic`
       if (p.high) for (let q = bp0[b], top = Math.round((bgmed?.[b] ?? pz0[q]) + p.high * 100); q < bp0[b + 1]; q++, top -= 5) if (pz1[q] > top || proof[q] >= 0 && p.flat) { pz1[q] = Math.min(pz1[q], top); pz0[q] = Math.min(pz0[q], pz1[q]); proof[q] = -1; }
+      if (p.behind !== undefined && (proof[bp0[b]] >= 0 && !p.flat || p.gable || p.hip)) fill(a, b);
       if (p.gable ?? p.hip) pitch(a, b, (p.gable ?? p.hip)!, k, !p.gable);
       if (p.wing) aside(a, b, (p.door ?? 0) > 0.5);
       break;
@@ -290,6 +291,22 @@ function pitch(a: Pack['a'], b: number, [eave, ridge, way]: [number, number, num
   const w = (d1 - d0) / 2, o = a.roof?.length ?? 0, r = new Float32Array(o + 8); if (a.roof) r.set(a.roof); r.set([0, 0, t, (d0 + d1) / 2, (ridge - eave) / w, g + ridge, (t0 + t1) / 2, hip ? Math.max(0, (t1 - t0) / 2 - w) : -1], o); a.roof = r;
   for (let i = q + 1; i < bp0[b + 1]; i++) { pz1[i] = pz0[i] = Math.round((g + Math.min(eave, 3) - 0.05 * (i - q)) * 100); proof[i] = -1; } // what stood on it as a block is under the roof now
   proof[q] = o / 8; pz1[q] = Math.round((g + ridge) * 100);
+}
+/** The outline of many a house with a gable steps back at one side, because the porch there is open below. The gable goes over all of it, and broke in two at the step. A photo has seen the front, so the step is filled. */
+function fill(a: Pack['a'], b: number) {
+  const { bp0, pr0, rv0, vxy, vf } = a; if (!vf || a.bch) return;
+  const s = rv0[pr0[bp0[b]]], n = rv0[pr0[bp0[b]] + 1] - s, at = (i: number) => s + (((i % n) + n) % n), X = (i: number) => vxy[at(i) * 2] * 0.01, Z = (i: number) => vxy[at(i) * 2 + 1] * 0.01, len = (i: number) => Math.hypot(X(i + 1) - X(i), Z(i + 1) - Z(i));
+  let m = -1; for (let i = 0; i < n; i++) if ((vf[at(i)] & 7) === 6 && (m < 0 || len(i) > len(m))) m = i;
+  if (m < 0 || n < 6) return;
+  const put = (i: number, x: number, z: number) => { vxy[at(i) * 2] = Math.round(x * 100); vxy[at(i) * 2 + 1] = Math.round(z * 100); };
+  for (const right of [true, false]) {
+    const l = len(m), x = X(m), z = Z(m), ux = (X(m + 1) - x) / l, uz = (Z(m + 1) - z) / l, on = (i: number) => (X(i) - x) * ux + (Z(i) - z) * uz, back = (i: number) => (X(i) - x) * uz - (Z(i) - z) * ux;
+    const p = right ? m + 1 : m, q = right ? p + 1 : p - 1, r = right ? p + 2 : p - 2, o = right ? m : m + 1, step = back(q), u = on(r); // the corner of the main wall, the corner beside it, the far end of the other part, and that of the main wall
+    if (Math.abs(step) < 0.3 || step > 3.4 || step < -2.6 || Math.abs(on(q) - on(p)) > 0.35 || Math.abs(back(r) - step) > 0.35 || Math.abs(u - on(q)) < 0.7 || Math.abs(u - on(o)) > 10 || (vf[at(right ? q : r)] & 3) !== 2 || (right ? u < on(q) : u > on(q))) continue;
+    if (step < 0) { put(o, X(o) + uz * step, Z(o) - ux * step); const ex = X(r), ez = Z(r); put(p, ex, ez); put(q, ex, ez); } // the other part stands before the main wall, which comes forward
+    else { const ex = x + ux * u, ez = z + uz * u; put(p, ex, ez); put(q, ex, ez); put(r, ex, ez); }
+    vf[at(right ? p : q)] = 0; vf[at(right ? q : r)] = 0;
+  }
 }
 /** The front door goes into the part of the front that steps back, to the right of the main wall or to the left. */
 function aside(a: Pack['a'], b: number, right: boolean) {
