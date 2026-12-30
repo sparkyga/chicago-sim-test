@@ -75,7 +75,6 @@ export const seen = photos([
   [-1597.6, -3508.4, '5073-010330-02-00a-382--00--'], // 3830 N Ashland: dark glass shopfront at the right, two doors side by side
   [-1602.9, -3532.6, '5002-0110---05-002-380--00d-'], // 3838 N Ashland: black shop front, second door on the right in carved stone frame
   [-1603.1, -3539.6, '5002-010350-05-012-382--00d-'], // 3840 N Ashland: small pale diamonds in the parapet, black shopfront
-  [-1599.1, -3589.8, '504--505262-02-1021380--00--'], // 3856 N Ashland: low corner house, deep dark shingle roof band, arched windows
   [-1599.5, -3635.3, '5073-112330-02-002-381--00--'], // 3906 N Ashland: high blank parapet, second white door at the right
   [-1550.5, -3637.4, '10p21411650-0220-4-3811-00--'], // 3907 N Ashland: small hipped porch at the left, white fence
   [-1603.3, -3657.4, '5003-001350-0--022-380--00--'], // 3912 N Ashland: row of brick zigzags under the parapet, sunk brick panels

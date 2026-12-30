@@ -3,7 +3,7 @@ import { photos } from './photo';
 /** Fronts read off street photos, one line a house (see photo.ts). Written by .v2/photos/book.py: a house that needs more gets a page of its own in another file and leaves this one. */
 export const seen = photos([
   [-2276.9, 2253.5, '60p4-115500-02-0-221z0--00--'], // -: corner block, shifted concrete frames around red brick panels
-  [-1474.7, 2206.3, '20032011012-0--000-1z0--00--'], // 1012 N Ashland: small stone balls on the parapet, rows of patterned brick
+  [-1474.7, 2206.3, '2003201101220--000-1z0--00--'], // 1012 N Ashland: small stone balls on the parapet, rows of patterned brick
   [-1480.5, 1995.1, '20422011300-0--110-1j0--00--'], // 1114 N Ashland: pale stone diamonds in a band of patterned brick
   [-2279.1, 2285.4, '5043-010000218-00221z4--00-7'], // 958 N Damen: corner house, blue awning, blue door, stone caps with keystones
   [-2275.8, 2235.6, '20029012050228-004-1zl--00--'], // 1008 N Damen: pointed brick gable, stone framed bay, black iron stairs
@@ -14,7 +14,7 @@ export const seen = photos([
   [-1774.2, 2170.7, '20432008021-0--004-1z0--00--'], // 1026 N Hermitage: iron balconies
   [-1774.7, 2155.2, '20a32412500-0--004-1z0--00--'], // 1030 N Hermitage: whole front is a glass grid between dark brick walls
   [-1774.6, 2139.9, '20023010050-02000c-1z21a00--', { gable: [9.4, 12.9, 2] }], // 1036 N Hermitage: ivy on the wall, white double doors, iron fence
-  [-1772.4, 2132.6, '20132010012--20004-1z0--00--'], // 1038 N Hermitage: curved pale hoods over door and windows of the ground floor
+  [-1772.4, 2132.6, '201320100122-20004-1z0--00--'], // 1038 N Hermitage: curved pale hoods over door and windows of the ground floor
   [-1773.2, 2123.6, '200350104---02050c-1z2--00--'], // 1040 N Hermitage: corner house, stone bands, one ornate cap over two doors
   [-1775.2, 2086.7, '20032001121-080004-1z1--10--'], // 1054 N Hermitage: stone balcony with two figures over the door, iron fence
   [-1731.3, 2069.7, '20132300050-0--004-1z21-00--'], // 1059 N Hermitage: tall narrow gable front, white eaves
@@ -35,22 +35,22 @@ export const seen = photos([
   [-2480.1, 2138.5, '2011c045250-024004-1z01-00--'], // 1040 N Hoyne: white iron lattice porch posts, carved boards in the gable
   [-2436.2, 2134.3, '30d32610021-0200-4-1ng--10--'], // 1043 N Hoyne: big green copper cornice, arched ground floor window and entry
   [-2481.4, 2131.7, '20722045262-080005-1z0--10--', { high: 8.2 }], // 1044 N Hoyne: ornate gable, round arched entry, small balcony over the door
-  [-2436.6, 2110.4, '201-3411012-082004-1n0--20--'], // 1051 N Hoyne: white columned porch, white cornice with pediment, arched windows
+  [-2436.6, 2110.4, '201-34110122082004-1n0--20--'], // 1051 N Hoyne: white columned porch, white cornice with pediment, arched windows
   [-2432.8, 2088.1, '30d22000221-38-0-4-1n0--00--'], // 1057 N Hoyne: corner turret with pointed metal roof, red brick side
   [-2482.3, 2043.5, '30d-2005030-0-08-4-1n0--10--'], // 1106 N Hoyne: round stone arches on the ground floor
   [-2483.8, 2021.6, '20022010000-0--004-1n2--00--'], // 1114 N Hoyne
   [-2440.5, 1997.7, '20122410200-022004-1ng--00--'], // 1123 N Hoyne: large arched windows, carved brick arches, square porch posts
-  [-2438.9, 1988.2, '20122402512-0--004-1n0--00--'], // 1125 N Hoyne: white triangular pediment on a heavy white cornice
+  [-2438.9, 1988.2, '2012240251220--004-1n0--00--'], // 1125 N Hoyne: white triangular pediment on a heavy white cornice
   [-2439.4, 1954.9, '20122620250-0-2004-1n20-00--', { gable: [7, 9.8, 2] }], // 1137 N Hoyne: slate turret, blue gable with cream flowers, horseshoe window, green porch
-  [-2440.9, 1788.2, '20122310012-0--004-1n2--00--'], // 1221 N Hoyne
+  [-2440.9, 1788.2, '2012231001220--004-1n2--00--'], // 1221 N Hoyne
   [-2441, 1752.6, '30e320105---12-1-4-1n0--00--'], // 1233 N Hoyne: carved stone band between the floors, orange brick side wall
-  [-2679.4, 2294.7, '20131001012-120004-1n0--00--'], // 958 N Leavitt: rounded corner, cream toothed parapet, stone framed door
+  [-2679.4, 2294.7, '20131001021-120004-1n0--00--'], // 958 N Leavitt: rounded corner, cream toothed parapet, stone framed door
   [-2645.3, 2203.8, '20432010000-1--104-1n0--00--'], // 1021-1023 N Leavitt: corner house, stone sills and bands
-  [-2685.4, 2103.2, '200220100122124004-1n4--00--'], // 1054 N Leavitt: white wooden porch with a low triangular gable
+  [-2685.4, 2103.2, '200220100212124004-1n4--00--'], // 1054 N Leavitt: white wooden porch with a low triangular gable
   [-2644.2, 2100.4, '207-20000303122004-1n4--20--'], // 1057 N Leavitt: porch with pediment, dark cornice under the parapet
   [-2643.7, 2091.7, '205310103--21--004-1n4--00--'], // 1059 N Leavitt: corner house, closed shop front filled with brown panels
   [-1569.4, 2119.4, '20031010450-020004-1z21a00--'], // 1040 N Marshfield: stone corner blocks, white door, iron fence
-  [-1572, 2096.6, '5004-030012-05-002-1z2--00c-'], // 1048 N Marshfield: grey painted old shopfront, iron fire escape on the side
+  [-1572, 2096.6, '5004-030012205-002-1z2--00c-'], // 1048 N Marshfield: grey painted old shopfront, iron fire escape on the side
   [-1573.5, 2082.1, '20222000450-0--004-1z21-00--'], // 1054 N Marshfield: round arched window in the gable, iron fence
   [-1573.2, 2074.6, '203327085---0--004-1z0--00--'], // 1056 N Marshfield: iron balcony in the middle, iron fence
   [-1572.8, 2050.8, '200320155---0--005-1z0--00--', { high: 11.8 }], // 1064 N Marshfield: pale stone blocks up the corner, arched top window
@@ -62,7 +62,7 @@ export const seen = photos([
   [-2835.5, 2269.1, '20237010030-12-404-1n0--00--'], // 1001 N Oakley Boulevard: corner house, row of brick teeth under the parapet
   [-2839.9, 2241.6, '206320300------004-1n0--00--'], // 1011 N Oakley Boulevard
   [-2890.4, 2171.7, '201270---21-0-4404-1n0--00--'], // 1034 N Oakley Boulevard: green copper cornice, brick porch, iron fence
-  [-2887.4, 2134, '20022000012-182004-1n0--00--'], // 1046 N Oakley Boulevard: white porch roof beside the bay
+  [-2887.4, 2134, '20022000021-182004-1n0--00--'], // 1046 N Oakley Boulevard: white porch roof beside the bay
   [-2842.4, 2125.5, '201220100---122004-1n0--00--'], // 1049 N Oakley Boulevard: white wooden porch roof beside the bay
   [-2846.3, 2102.4, '40135002050-180404-1n0--00--'], // 1057-1059 N Oakley Boulevard: corner block, stone arch round the door, stone blocks round windows
   [-2891.7, 2066.3, '200370--030----404-1n0--00--'], // 1100-1102 N Oakley Boulevard: wide corner building with raised parapet pieces
@@ -100,7 +100,7 @@ export const seen = photos([
   [-2075.9, 2123.4, '20032012021-0--004-1n0--00--'], // 1044 N Wolcott: brick fence posts with iron fence, tall spruce before it
   [-2075.6, 2086.4, '20632105500-0--004-1n0--00--'], // 1056 N Wolcott: top floor set back, roof terrace with railing
   [-1825.4, 2208.8, '20a33512500-050004-1z0--10--'], // 1015 N Wood: large bare dark wall, deep entry with lamps
-  [-1873.2, 2172.8, '20022010012-280104-1z0--10--'], // 1026 N Wood: rough stone bands, stone cornice
+  [-1873.2, 2172.8, '200220100122280104-1z0--10--'], // 1026 N Wood: rough stone bands, stone cornice
   [-1831.8, 2161.4, '201320100------104-1n0--00--'], // 1029 N Wood: bands of yellow brick
   [-1874.1, 2157.7, '200-27121---020404-1z1-a00--'], // 1030 N Wood: white round arched door, iron stairs and fence
   [-1870, 2150, '200-27121---026004-1z1--00-0'], // 1032 N Wood: red awning, red wooden stairs, brick tower with round windows beside
@@ -139,15 +139,15 @@ export const seen = photos([
   [-2375.3, 2195.2, '200220-0000----004-1z0--00--'], // 2037 W Cortez: parapet of paler brick
   [-2385.3, 2197.5, '20022000000-026004-1z2--00-4'], // 2039 W Cortez: green awning over the stairs, iron fence
   [-2397.5, 2145.1, '20022000021-0--004-1n0--00--'], // 2042 W Cortez
-  [-2400.6, 2194.5, '20422000012----004-1n0--00--'], // 2045 W Cortez: ornate rounded piece in the cornice
+  [-2400.6, 2194.5, '204220000122---004-1n0--00--'], // 2045 W Cortez: ornate rounded piece in the cornice
   [-2509.1, 2151.5, '20022042350-0--004-1n0--00--'], // 2112 W Cortez: corner of a row, four joined windows on each floor
   [-2522.4, 2151.9, '20022042330-0--004-1n0--00--'], // 2116 W Cortez: four joined windows on each floor, windows on the side too
-  [-2520.9, 2199.9, '20522000012----004-1n0--00--'], // 2117 W Cortez: small pediment in the cornice, large fir in front
+  [-2520.9, 2199.9, '205220000122---004-1n0--00--'], // 2117 W Cortez: small pediment in the cornice, large fir in front
   [-2534.1, 2151.3, '20022010050-122104-1n0--00--'], // 2120 W Cortez: ground floor striped with pale stone
   [-2544.1, 2151.9, '20022010000-122004-1n0--00--'], // 2124 W Cortez: hipped porch roof with white posts
-  [-2543, 2195.8, '20132010012----004-1n0--00--'], // 2125 W Cortez: pale stone strips up the front, arched ornament on top
+  [-2543, 2195.8, '201320100122---004-1n0--00--'], // 2125 W Cortez: pale stone strips up the front, arched ornament on top
   [-2556.1, 2150.9, '202270000---122004-1n0--00--'], // 2128 W Cortez: round white porch columns, dark brick base
-  [-2566.1, 2151.8, '20422010012-020104-1n2--00--'], // 2130 W Cortez: birch with ivy before it, stone band between floors
+  [-2566.1, 2151.8, '20422010021-020104-1n2--00--'], // 2130 W Cortez: birch with ivy before it, stone band between floors
   [-2574.8, 2155.5, '20616340050-084004-1n22-00--'], // 2134 W Cortez: dark wooden porch with flat roof, wide brown eaves
   [-2589.5, 2154.5, '20012415050-022004-1n01-00--'], // 2138 W Cortez: new porch of raw wood, arched window in the gable
   [-2604.1, 2157.8, '20216410550-282004-1n02-00--'], // 2144 W Cortez: lacy iron porch posts, iron fence
@@ -159,7 +159,7 @@ export const seen = photos([
   [-2767.9, 2206.4, '20022010-------104-1n0--00--'], // 2231 W Cortez: pale stone bands
   [-2913.7, 2213.6, '20132010021-12-004-1n0--00--'], // 2315 W Cortez: white cornice, wide stone stairs at the left
   [-2935.7, 2161.4, '20132000040-122004-1ng--00--'], // 2320 W Cortez: rounded piece in the parapet, porch on brick piers
-  [-2955.5, 2162.8, '20022010012-0-4004-1n2--00--'], // 2326 W Cortez: pale iron fence
+  [-2955.5, 2162.8, '20022010021-0-4004-1n2--00--'], // 2326 W Cortez: pale iron fence
   [-2965.7, 2164.1, '200-2010050-0-4004-1n2--00--', { hip: [6.4, 7.7, 90] }], // 2330 W Cortez: red tiled roof edge, porch on brick piers
   [-2975.5, 2160.3, '20022010000----004-1n0--00--'], // 2332 W Cortez
   [-3005.6, 2164.6, '20222010-------004-1n0--00--'], // 2342 W Cortez
@@ -185,15 +185,15 @@ export const seen = photos([
   [-2541.8, 1958.1, '20032052070-0-5004-1z0--00--'], // 2122 W Haddon: brick balconies with iron rails, top floor set back
   [-2604.4, 1950, '60q324105---28-0-4-1z0--00--', { high: 11.4 }], // 2140-2142 W Haddon: metal boxes jut out, brown frame round the windows
   [-2170.4, 2040.3, '20537000000-0--404-1z0--00--'], // 1934 W Thomas: iron fence
-  [-2169.4, 2087.3, '5012-012212-0--002-1z0--00--'], // 1935 W Thomas: heavy grey bracketed cornice, two slits between arched windows
-  [-2185.1, 2090.3, '20122300012-08-004-1n2--00--'], // 1939 W Thomas
+  [-2169.4, 2087.3, '5012-01221220--002-1z0--00--'], // 1935 W Thomas: heavy grey bracketed cornice, two slits between arched windows
+  [-2185.1, 2090.3, '20122300012208-004-1n2--00--'], // 1939 W Thomas
   [-2308.7, 2038.4, '20222000021----104-1n0--00--'], // 2012 W Thomas: corner house, pale stone frames and bands
   [-2337.6, 2047.7, '20012602150-022004-1z02-00--'], // 2022 W Thomas: half-round window in the gable, green porch posts
   [-2344.7, 2050.3, '20612040650-054004-1z22-00--', { gable: [4.7, 8.7, 91] }], // 2024 W Thomas: cream porch, brown shingle roof
   [-2359.6, 2049.7, '30e16015550-0261-4-1z02-00--'], // 2028 W Thomas: small striped awning, iron stair rail
   [-2358.7, 2094.1, '20112005350-081014-1n02-00--', { gable: [4.8, 8.9, 91] }], // 2029 W Thomas: clipped gable, small stone diamonds in the brick
   [-2366.1, 2091.8, '20112115150-080004-1n02-00--', { gable: [4.5, 8.6, 92] }], // 2033 W Thomas: deep eaves, skylight in the roof
-  [-2533.3, 2052.2, '20622010012----004-1n0--00--'], // 2120 W Thomas
+  [-2533.3, 2052.2, '206220100122---004-1n0--00--'], // 2120 W Thomas
   [-2539.6, 2097.3, '20012415550-0-4004-1n01-00--', { gable: [4.6, 8.8, 92] }], // 2123 W Thomas: grey closed porch, broad white gable boards
   [-2598.3, 2099.8, '20412410-50---4004-1n02-00--', { gable: [4.6, 8.6, 91] }], // 2143 W Thomas: white porch posts
   [-2606.5, 2047.9, '20122500-30----004-1n0--00--'], // 2144 W Thomas
