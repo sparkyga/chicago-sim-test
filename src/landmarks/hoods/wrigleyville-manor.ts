@@ -59,9 +59,9 @@ export function manor(k: Kit) {
 }
 
 export const MUMFORD: XZ[] = [[145.33, -2957.2], [146.4, -2957.2], [146.49, -2948.21], [214.01, -2949.19], [214.02, -2950.41], [220.72, -2950.51], [220.63, -2958.13], [214.69, -2958.03], [214.6, -2965.49], [208.04, -2965.39], [208.07, -2969.51], [203.96, -2969.55], [204.07, -2965.43], [156.68, -2964.89], [156.56, -2969.16], [152.75, -2969.03], [152.71, -2964.77], [146.62, -2964.81], [146.73, -2959.03], [145.35, -2958.88]];
-/** Mumford Hall, opened up in 2009 by Harding Partners: a long low house of grey brick whose ground floor is all glass toward the lawns, with a hall under a thin white roof in front of it. */
+/** Mumford Hall, opened up in 2009 by Harding Partners: a long low house of buff brick whose ground floor is all glass toward the lawns, with a hall under a thin white roof in front of it. */
 export function mumford(k: Kit) {
-  const y = 4.66, p = k.at(180, -2957, 0, y), wall = 0x817d76, white = 0xe9e7e0, H = 6.9, pane = 0x5d6f70;
+  const y = 4.66, p = k.at(180, -2957, 0, y), wall = 0xbba883, white = 0xe9e7e0, H = 6.9, pane = 0x5d6f70;
   volume(p, mine(p, MUMFORD), -0.6, H, wall, B, { roof: 0x7f9a5f, parapet: 0.35 }); // grass grows on its roof
   for (const [ax, az, bx, bz, hall] of [[204.07, -2965.43, 156.68, -2964.89, 1], [146.49, -2948.21, 214.01, -2949.19, 0]]) {
     const q = k.wall(ax, az, bx, bz, y), D = q.draw, l = Math.hypot(bx - ax, bz - az), n = Math.round(l / 1.5); D.box(0.04, 1.75, 0, 0.08, 3.3, l - 1, white, 0, 'k');
