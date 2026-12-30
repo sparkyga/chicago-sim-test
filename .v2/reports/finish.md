@@ -43,6 +43,9 @@ Began on ef04fc82, December 30, 02:12 UTC. Online before the round: 7a18865c.
 | windows 2 | 33ed42889 | walls toward a street (4 m and more, homes, floors above the ground) without an opening up there: 0 of 27,269 on c04e2c71, 91 with windows 1, 0 of 27,159 now; as many openings on the second floor as in the photo on 73 of 100 homes with a photo (58 before windows 1, counted with the same tool); bays in the survey's outline with sashes; two pages after the neighbor's photo out; suite `rows` | big stores, towers and houses since 1945 with a type of their own are not in the count; a blank wall behind stairs at 917 W Fullerton (-154.7,-580.5) |
 | photo-factory 5 | with the lists after 9ceab4845 | all nineteen parts built again from their lines; mansards at the height of the survey with as many dormers as the photo has, gable windows arched and in groups, brick with half of the surplus red out (26 fronts measured beside their photos); `pairs.py AB=` lays before and after side by side | `papers` red since fronts 4: the tavern at 1655 N Sedgwick lost a side door to the rule for corner shops |
 | fronts 6 | abc6dd1ae | houses at the edge of a block of the map get steps, porches and front walks: of 1,193 whose front lies beyond an edge 843 had their steps in the wall, now 8.8 % of all 2,454 that look over an edge, of the others 7.3 %; new suite `borders`; the list of the paper round follows the door as drawn at 1655 N Sedgwick | a closed parapet on brick porches is next |
+| windows 3 | 3d5915c51 | ground floors without a window beside the door, fronts of 5 to 13 m: 20 on c04e2c71, 167 after windows 1 and 2, 23 now; wider groups | side by side windows 1 alone brought nothing one sees: 10 closer, 12 less close, 92 no difference |
+| photo-rest 2, done | 1ab19ec14 | 157 houses in all after second or ordinary pictures; of 42 looked at all are the right house | the drive of December 2019 in West Town and Bucktown left out; five buildings taller than the survey says |
+| play 2, done | b8e14876e | cars that swing out judge the narrowest place (6 of 16 scenes touched, now 0); every front door with steps walked out of: 23 of 16,283 not straight, 10 of them beyond the map, 11 left, nobody shut in | the 11 in its report |
 
 ### Houses of the chain beside their photos
 
@@ -68,6 +71,9 @@ Forty other houses in the first three counts, the forty of the third in the four
 | Part | now closer | before closer | no difference |
 | --- | --- | --- | --- |
 | northcenter, 40 houses | 40 | 0 | 0 |
+| oldtown, 40 | 37 | 2 | 1 |
+| depaul, 38 (two have no usable photo) | 28 | 3 | 7, all but one the McCormick row, by hand in both |
+| together, 118 | 105 | 5 | 8 |
 
 All these houses have a page after a photo now, mostly after the very picture that the helper sees. So the number says that the drawing follows its photo. It says nothing about houses that no picture shows, and "closer" is not "right": see the grades above.
 
@@ -134,10 +140,11 @@ Waiting: 3651 N Damen (-2347.4,-3153.4), three floors, for `raised.json`; `house
 - e139e8a69 (windows 1): tsc, data, `book near`, browser `shaders` green.
 - e37b83b75 (photo-rest 1, reeds): tsc, data, `book near`, browser `skyline` green, no building with two pages of 21,848. Between e139e8a69 and 33ed42889 91 walls toward a street had no windows.
 - 33ed42889 (windows 2): tsc, data, `book near rows` green, no building with two pages of 21,846.
+- b8e14876e (windows 3, photo-rest 2, play 2): tsc, data, `book near` green, no building with two pages of 21,877.
 
 ## The full set
 
-In the middle of the round on 3503dfc9, in parts on three machines, without `houses`, since 04:26. Parts 1 and 6: 53 of 53 green at the first run (45 and 13 minutes). Browser sets C and D since 04:30. Sets A and B on b6d53137: 40 of 41 green, `walls` 1/2, a weakness of the test: a run that ended on a landing passed for one on a roof, and all starts after it were left out (90 runs of 160, nobody in a wall); it reads the floor anew after every start now. Set E on 287fd6ae: 19 of 20 green, `skyline` 7/8, ours: 242 triangles over the budget at the South Pond, some reeds fewer, 8/8.
+In the middle of the round on 3503dfc9, in parts on three machines, without `houses`, since 04:26. Parts 1 and 6: 53 of 53 green at the first run (45 and 13 minutes). Parts 2 and 5: 50 of 55 green at once, three more alone (`games`, `stones`, `moo`), two ours: `hawk` (a gap of 0.2 m in the fence at 3701 N Kenmore holds a runner, since b5a71613), `over-land` (a bike stays out behind a trunk at -1758,2335, probably since 3b7f0f24). Browser sets C and D on 685da75f: 38 of 41, `sidewalk` green alone, two ours: `late` (4.31 MB of program before the start, limit 4.2: four neighborhoods with artificial turf come before the start), `dryer` (8 geometries more, cause not known). Sets A and B on b6d53137: 40 of 41 green, `walls` 1/2, a weakness of the test: a run that ended on a landing passed for one on a roof, and all starts after it were left out (90 runs of 160, nobody in a wall); it reads the floor anew after every start now. Set E on 287fd6ae: 19 of 20 green, `skyline` 7/8, ours: 242 triangles over the budget at the South Pond, some reeds fewer, 8/8.
 
 ## Numbers
 
