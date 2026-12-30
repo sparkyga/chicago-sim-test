@@ -11,9 +11,15 @@ for (let n = 0, k = 0, i = 0; i < 4000 && k < 150; i++) { s.frame(); await pause
 
 // ---------------------------------------------------------------- the way and the doors
 {
-  const hit = [], real = doorsNear(G), l = pick(real), moved = l.map((d, i) => [i, Math.hypot(d.x - DOORS[i]?.x, d.z - DOORS[i]?.z)]).filter(([, m]) => !(m < 1.5));
-  for (let q = 0; q < WAY.length; q++) { const [x, z] = WAY.at(q), y = W.surface(x, z).y, r = W.collision.resolve(x, z, y, y + 1.7, 0.45, 0.4); if (r.hx || r.hz) hit.push(`${q} m: ${x.toFixed(0)}, ${z.toFixed(0)}`); }
+  const real = doorsNear(G), l = pick(real), moved = l.map((d, i) => [i, Math.hypot(d.x - DOORS[i]?.x, d.z - DOORS[i]?.z)]).filter(([, m]) => !(m < 1.5));
+  /** Where something of the map stands on the way. What moves is put aside meanwhile: a car that happens to pass is no fault of the way, and how far the traffic has come depends on how long the blocks took to load. */
+  const inTheWay = () => { const out = [], M = W.collision.moving, cars = M.splice(0); for (let q = 0; q < WAY.length; q++) { const [x, z] = WAY.at(q), y = W.surface(x, z).y, r = W.collision.resolve(x, z, y, y + 1.7, 0.45, 0.4); if (r.hx || r.hz) out.push(`${q} m: ${x.toFixed(0)}, ${z.toFixed(0)}`); } M.push(...cars); return out; }, hit = inTheWay();
   t.ok(!hit.length, `${WAY.length.toFixed(0)} m down the middle of the road, ${CORNERS.length} corners, nothing in the way${some(hit)}`);
+  { // the same with something put on the road at 205 m, where it crosses Orleans Street: as a wall it is found, as a car it is not
+    const [x, z] = WAY.at(205), y = W.surface(x, z).y, wall = { minX: x - 1, maxX: x + 1, minZ: z - 1, maxZ: z + 1, z0: y - 1, z1: y + 2, rings: [new Float32Array([x - 1, z - 1, x + 1, z - 1, x + 1, z + 1, x - 1, z + 1])], style: 0 }, of = { prisms: [wall], segs: [], posts: [] }, M = W.collision.moving, before = M.length;
+    W.collision.add(of); const asWall = inTheWay(); W.collision.remove(of); M.push(wall); const asCar = inTheWay(), kept = M.length === before + 1 && M.includes(wall); M.splice(M.indexOf(wall), 1);
+    t.ok(asWall.length > hit.length && asWall.some((l) => l.startsWith('205 m')) && asCar.length === hit.length && kept && M.length === before, `a wall put on that road is found${some(asWall)}; a car in the same place is not, and it is still there afterwards`);
+  }
   t.ok(l.length === HOUSES && !moved.length, `${l.length} of ${real.length} doors, and they are still where the round looks for them${some(moved.map(([i, m]) => `${i} by ${m.toFixed(1)} m`))}`);
   t.ok(DOORS.every((d, i) => !i || d.s - DOORS[i - 1].s >= 11), `never two within 11 m (${Math.min(...DOORS.slice(1).map((d, i) => d.s - DOORS[i].s)).toFixed(0)})`);
   t.ok(OPEN.length * PAY.hall + (HOUSES - OPEN.length) * PAY.mat + 100 === 775 && !OPEN.includes(DOG), 'the most there is: $7.75');
