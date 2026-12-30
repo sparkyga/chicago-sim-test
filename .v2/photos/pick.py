@@ -27,10 +27,11 @@ def guessed(p):
     if re.search(r'street photo of 20\d\d', p['what']): return False  # written after a photo, whatever else the sentence says
     if re.search(r'Streets$|streets', p.get('file', '')) and not re.search(r'guess|no photo', p['what']): return False  # main streets were looked at one by one
     return not p.get('made') and (bool(GUESS.search(p['what'])) or not SEEN.search(p['what']))
+OWN = [(0, 0, os.path.basename(f)[:-3]) for f in glob.glob('.v2/hoods/*.md')]  # the files book.py writes itself: what stands in them is never held against new lines
 def book():
     """What the book says of buildings: a tree over their places, and the pages. Made anew when a file of the book has changed."""
     f = D + '/book.json'; old = os.path.getmtime(f) if os.path.exists(f) else 0
-    if any(os.path.getmtime(g) > old for g in glob.glob('src/world/book/**/*.ts', recursive=True) + ['src/world/hung.ts']): subprocess.run(['node', '.v2/bin/pages.mjs', f], check=True, stdout=subprocess.DEVNULL, env={**os.environ, 'FULL': '1'})
+    if any(os.path.getmtime(g) > old for g in glob.glob('src/world/book/*.ts') + ['src/world/hung.ts'] if os.path.basename(g) != 'photo.ts' and not any(os.path.basename(g) == h[2] + '-photos.ts' for h in OWN)): subprocess.run(['node', '.v2/bin/pages.mjs', f], check=True, stdout=subprocess.DEVNULL, env={**os.environ, 'FULL': '1'})
     J = json.load(open(f)); P = J['pages']; return shapely.points([(p['at'][0], -p['at'][1]) for p in P]), P, shapely.points([(a, -b) for a, b in J['hung']])
 def known(S):
     """For every house: 'hand' (drawn or looked at by somebody, stays as it is), 'guess' or '' and its page."""
@@ -41,8 +42,13 @@ def known(S):
     W = shapely.union_all([shapely.Polygon([(x, -z) for x, z in r]).buffer(0) for r in json.load(open(c)) if len(r) > 2]); shapely.prepare(W)
     for k in set(T.query(W, predicate='intersects').tolist()):
         if W.intersection(S[k]['poly']).area > 0.6 * S[k]['poly'].area: out[k] = ('hand', None)
-    for i, k in sorted(zip(*[a.tolist() for a in T.query(Q, predicate='within')])):
-        if out[k][1] is None and not P[i]['file'].endswith('Photos'): out[k] = ('hand' if out[k][0] == 'hand' or not guessed(P[i]) else 'guess', P[i])
+    inside = sorted(zip(*[a.tolist() for a in T.query(Q, predicate='within')])); got = {i for i, _ in inside}; HT = city()[2]
+    for i, k in zip(*[a.tolist() for a in T.query(Q, predicate='dwithin', distance=2.5)]):  # a page just beside a house and in no other one: the outlines of the game differ a little from these
+        if i not in got and not len(HT.query(Q[i], predicate='within')): inside.append((i, k)); got.add(i)
+    for i, k in inside:
+        if P[i]['file'].endswith('Photos'): continue
+        if out[k][1] is not None and not guessed(P[i]): out[k] = ('hand', P[i]); continue  # two pages for one house: the one somebody has seen counts
+        if out[k][1] is None: out[k] = ('hand' if out[k][0] == 'hand' or not guessed(P[i]) else 'guess', P[i])
     return out
 _r = None
 def record(b):
@@ -51,3 +57,26 @@ def record(b):
     if _r is None: L = json.load(open('pipeline/homes.json')); _r = L, shapely.STRtree([shapely.Point(r[0], -r[1]) for r in L])
     k = _r[1].query(b['poly'], predicate='intersects'); r = _r[0][int(k[0])] if len(k) else None
     return dict(walls=['', 'wood', 'brick', 'wood+brick', 'stucco'][r[2]] if r else '', year=(r[3] if r and r[3] else b.get('year')) or 0, flats=r[5] if r else 0, levels=int(b.get('levels') or 0))
+_n = None
+def rebuilt(b):
+    """The day of the last permit for a new building at this address, or ''. A picture from before shows what stood there earlier, one from the next ten months a building site."""
+    global _n
+    if _n is None:
+        _n = collections.defaultdict(list)
+        for f in glob.glob('.v2/permits/*.md'):
+            for m in re.finditer(r'^- new (\S+) (\d+) [NSEW] (.+?) \[(-?\d+), (-?\d+)\] (.*)$', open(f).read().split('## Garages')[0], re.M):
+                if re.search(r'stor(?:y|ies|ey)|residen|famil|building|dwelling|home|house|unit', m[6]) and not re.search(r'\btent|canop|temporar|stage|addition|trailer|sign\b', m[6]): _n[int(m[2])].append((m[1], re.sub(r'\W', '', m[3].lower().rsplit(' ', 1)[0]), int(m[4]), int(m[5])))
+    s, n = streets(b); v = [int(a) for a in re.findall(r'\d+', n)][:2]; q = b['poly'].centroid; s = re.sub(r'\W', '', re.sub(r'^(north|south|east|west) ', '', s.lower()).rsplit(' ', 1)[0])
+    if not v: return ''
+    lo, hi = min(v), max(v) if len(v) > 1 and 0 <= v[-1] - v[0] < 60 else min(v)
+    return max((d for k in range(lo, hi + 1, 2) for d, t, x, z in _n.get(k, []) if t == s and math.hypot(x - q.x, z + q.y) < 60), default='')
+def shows(p, b, year, new):
+    """Can this picture show the house that stands there now? Not if a permit for a new building or the year of the house is later."""
+    if year and int(p[3][:4]) < year: return False
+    if new: a = int(p[3][:4]) * 12 + int(p[3][5:7]) - int(new[:4]) * 12 - int(new[5:7]); return a >= 10
+    return True
+def paged(part):
+    """Places that have a page after a photo, here or in any branch that is fetched."""
+    out = set(); f = f'src/world/book/{part}-photos.ts'; B = [b.strip() for b in subprocess.run(['git', 'branch', '-r', '--format=%(refname:short)', '--list', 'origin/claude/v2-finish-*'], capture_output=True, text=True).stdout.split() if 'photo-rest' not in b]
+    for s in [open(f).read() if os.path.exists(f) else ''] + [subprocess.run(['git', 'show', f'{b}:{f}'], capture_output=True, text=True).stdout for b in B]: out |= {(float(m[1]), float(m[2])) for m in re.finditer(r"^  \[(-?[\d.]+), (-?[\d.]+), '", s, re.M)}
+    return out
