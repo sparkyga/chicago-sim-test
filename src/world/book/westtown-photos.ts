@@ -5,16 +5,16 @@ export const seen = photos([
   [-1072.4, 692.4, '701113---00-0--004-1z0--00---', { high: 4.5 }], // -: one large painted gate, thin iron fence on the roof
   [-1082.8, 712.4, '70122305500-0--000-1z0--00--3'], // -: low long brick building with chimney
   [-1263.7, 2072.5, '20542002021222-104-1z4--00--4'], // -: bays with pale stone bands, set back top
-  [-1407.9, 1012.3, '60j4-402500-02-0-2-360--00--1'], // -: white frame, deep balconies with glass rails on every floor
+  [-1407.9, 1012.3, '60j4-405500-02-0-2-360--00--1'], // -: white frame, deep balconies with glass rails on every floor
   [-1414.5, 2266.6, '504--011000-0--003-1z0--00-11', { high: 14 }], // 957 N Ashland: narrow tower, pale stone frames, dark red awning
-  [-1436.6, 1372.1, '5063-1003---0--012-1z0--00--2'], // 1421 N Ashland: small stone diamonds between the windows, closed shutters below
+  [-1436.6, 1372.1, '5063-1023---0--012-1z0--00--2'], // 1421 N Ashland: small stone diamonds between the windows, closed shutters below
   [-1445.8, 928.1, '10p--150650-05-0-2-362--00a-3', { sells: 'nails' }], // 1635 N Ashland: dormer on the roof, white shop front, dark awning
   [-1450.6, 809.1, '20632101300-0--004-1z0--00--3'], // 1701-1713 N Ashland: corner house, iron balconies on the redder side
   [-1501.2, 801, '500--400450-0--002-362--00--3', { sells: 'gym' }], // 1708 N Ashland: pale ornate caps over the windows, big trees
   [-1446.3, 749.7, '20032000050-0--005-2x2--00--3', { high: 11.4 }], // 1725 N Ashland: stands alone, top window under a small pointed gable, pale stone top
   [-1384.8, 1279.8, '200334121---181104-1z0--00--2'], // 1450 N Bosworth: white stone bands and keystones, row of brick teeth above ground floor
   [-1384.1, 1019.8, '20022010050-0--004-1z21-00--2'], // 1602 N Bosworth: corner house, long side of pale brick, dormers in pale boards
-  [-1142.4, 1408.9, '10p351125---2510-4-1z0-a80--2'], // 1405 N Cleaver: orange brick bay below grey shingles, white door, glass block strip
+  [-1142.4, 1408.9, '10p351125---2410-4-1z0-a80--2'], // 1405 N Cleaver: orange brick bay below grey shingles, white door, glass block strip
   [-1142.5, 1397.7, '10p354126---0810-4-1z1--00--2'], // 1409 N Cleaver: left part tan brick, right part grey siding, black stair rail
   [-985.7, 1137.8, '200190-0150-02-004-1v21-00--2'], // 1526 N Elston: side wall covered with ivy, trees all around
   [-1072.1, 977.7, '60o--4--500-0--0-2-360--00---'], // 1600 N Elston: low box on a base of pale stone
@@ -23,10 +23,10 @@ export const seen = photos([
   [-956.4, 2158.3, '20522412550-0--004-1z0--00--1', { roof: 0x6a5849, round: true }], // 1019-1025 N Milwaukee: wide roof overhang, plain wall, iron fence
   [-976.9, 2145.4, '20522412550-0--004-1z0--00--1', { roof: 0x6a5849, round: true }], // 1027-1033 N Milwaukee: wide roof overhang, plain wall, iron fence
   [-1001.8, 2124.2, '20522412550-0--004-1z0--00--1', { roof: 0x6a5849, round: true }], // 1035-1041 N Milwaukee: wide roof overhang, plain wall, iron fence
-  [-1078.5, 2058.1, '20522415550-0--004-1z0--00--1', { roof: 0x6a5849, round: true }], // 1059-1075 N Milwaukee: wide roof overhang, almost blind wall, iron fence
-  [-1136.6, 2003, '20512412550-0--004-1z0--00--1', { roof: 0x6a5849, round: true, hip: [5.5, 6.8, 0] }], // 1091-1095 N Milwaukee: one side in white stucco, iron fence, chimney
+  [-1078.5, 2058.1, '20522413550-0--004-1z0--00--1', { roof: 0x6a5849, round: true }], // 1059-1075 N Milwaukee: wide roof overhang, almost blind wall, iron fence
+  [-1136.6, 2003, '20512413550-0--004-1z0--00--1', { roof: 0x6a5849, round: true, hip: [5.5, 6.8, 0] }], // 1091-1095 N Milwaukee: one side in white stucco, iron fence, chimney
   [-1194.6, 2024.5, '30e220000---0--0-0-1z2--00--3'], // 1110 N Milwaukee: tall half columns between the windows, like an old bank
-  [-1186.6, 1964.4, '10j-2415550-0--0-4-1z0--00--1', { roof: 0x6a5849, round: true, hip: [5.8, 7.1, 180] }], // 1113-1125 N Milwaukee: terrace with wooden rail on a brick wall
+  [-1186.6, 1964.4, '10j-2410550-0--0-4-1z0--00--1', { roof: 0x6a5849, round: true, hip: [5.8, 7.1, 180] }], // 1113-1125 N Milwaukee: terrace with wooden rail on a brick wall
   [-1372.9, 1805.9, '30i2-2505---0--0-281z2--00--3'], // 1205 N Milwaukee: glazed tiles, rolling shutter, narrow windows
   [-1008.7, 2001.2, '10k22302550-0--0-4-1z0--00--1', { roof: 0x6a5849, round: true }], // 1113-1121 N Noble: pale front with brick sides, wide roof overhang, iron fence
   [-1063.6, 1991.6, '20232010521-0--004-1z0--00--4', { high: 11.4 }], // 1118 N Noble: pale panels between the windows of the floors, large block
@@ -35,12 +35,12 @@ export const seen = photos([
   [-1021.4, 666.5, '701123-5500-0--000-1z0--80--3'], // 1700 N Throop: work hall with windows of glass blocks, wooden fence in front
   [-1237.6, 2230.5, '2002c010050-120404-1z02a10--4'], // 1460 W Augusta Boulevard: white double door, red wooden stairs, ornate stone bay
   [-1527.1, 1360.1, '20723411550-021004-1z11-00--2'], // 1618 W Beach: yellow front, white roof boards, iron fence
-  [-1220.7, 1460.2, '10q22411650-0--0-4-1z01-00--2'], // 1451 W Blackhawk
-  [-1235.1, 1461.7, '10z11410500-0--0-0-1z0--00--2'], // 1457 W Blackhawk: dark red boards below brick, recessed corner
+  [-1220.7, 1460.2, '10q22412650-0--0-4-1z01-00--2'], // 1451 W Blackhawk
+  [-1235.1, 1461.7, '10z11411500-0--0-0-1z0--00--2'], // 1457 W Blackhawk: dark red boards below brick, recessed corner
   [-981.4, 2079.6, '10j-3412550-0--4-4-1z0--00--1', { roof: 0x6a5849, round: true, hip: [5.7, 7, 1] }], // 1345-1347 W Cortez: white upper box over a dark brick base, iron fence
   [-1166.6, 2121.1, '20232012250-050004-1z00-10--3', { gable: [9.3, 10.6, 92] }], // 1436 W Cortez: corner blocks of pale stone, round arched stair windows, arched door
   [-1201.5, 2169, '30g264025---0820-5-1z1--00--2', { high: 8.6 }], // 1451 W Cortez: metal awnings over the windows, thin layered stone facing
-  [-1308.8, 2124.4, '20342008021-250004-1z0--10--3'], // 1518-1520 W Cortez: roof terrace with iron rail, set back top floor, iron balconies
+  [-1308.8, 2124.4, '20342008021-240004-1z0--10--3'], // 1518-1520 W Cortez: roof terrace with iron rail, set back top floor, iron balconies
   [-973.3, 1750.9, '10o294106---0804-5-1z2--10--3', { high: 8 }], // 1363 W Crystal: white fan ornaments over windows and door, white stairs, vines
   [-989.2, 1751.2, '20022000450-08-004-1z21-00--3', { gable: [9.7, 14, 90] }], // 1367 W Crystal: pale ornate window caps, wooden stairs at the right
   [-1395.2, 1881.3, '30h2-450021-0--0-2-1z0--00--4'], // 1541-1543 W Division: white ornate low front with columns between the windows
@@ -55,7 +55,7 @@ export const seen = photos([
   [-1185.9, 2069.8, '60o411525---0201-4-1z1--10--2'], // 1443 W Thomas: bands of glass and grey panels, door in a pale brick frame
   [-1212.2, 2069.6, '200270104---080404-1z2-010--3', { high: 8.8 }], // 1453 W Thomas: red door, pale stone caps, iron gate
   [-1333.6, 2031, '20032000000-080105-1z2--10--3', { high: 13.2 }], // 1526 W Thomas: tall narrow windows, pale stone bands between the floors
-  [-1388.8, 2074.2, '20131015550-050204-1z00-10--1', { gable: [10, 12.6, 91] }], // 1545 W Thomas St 1: round arch over the door, pale stone quoins, very narrow
+  [-1388.8, 2074.2, '20131010550-050204-1z00-10--1', { gable: [10, 12.6, 91] }], // 1545 W Thomas St 1: round arch over the door, pale stone quoins, very narrow
   [-1369.3, 2027.2, '20a32505500-0--004-1z0--00--1'], // 1538 W Thomas St 3: modern dark box with very large window and balcony
-  [-1423.7, 816.1, '10s22412650-0--0-4-1z01-00--1'], // 1544 W Wabansia: cream scale shingles in the gable, long blue side wall
+  [-1423.7, 816.1, '10s22411650-0--0-4-1z01-00--1'], // 1544 W Wabansia: cream scale shingles in the gable, long blue side wall
 ]);

@@ -205,7 +205,7 @@ function plants(k: Kit, x0: number, z0: number, fine: boolean) {
     const d = shore(x, z); if (d < -9 || d > 26) continue;
     const a = drift(x, z, 13, 1), b = drift(x, z, 9, 2), c = rnd(i, j, 3), g = W.surface(x, z), y = d < 0 ? WATER : g.y;
     if (d < -1.7) { if (d < -2 && drift(x, z, 16, 4) > 0.62 && c < 0.42 && free(x, z, 2.2)) P.pad(x, WATER + 0.03 + c * 0.02, z, 0.2 + rnd(i, j, 4) * 0.16, rnd(i, j, 5) < 0.14); continue; }
-    if (d < 1.15) { if (!free(x, z, 2.5) || !open(x, z, 0.5)) continue; if (a > 0.33) P.reeds(x, y, z, 0.78 + b * 0.34); else if (fine && d > 0 && c < 0.8) P.sedge(x, y, z, 1 + c * 0.5); continue; }
+    if (d < 1.15) { if (!free(x, z, 2.5) || !open(x, z, 0.5)) continue; if (a > 0.355) P.reeds(x, y, z, 0.78 + b * 0.34); else if (fine && d > 0 && c < 0.8) P.sedge(x, y, z, 1 + c * 0.5); continue; }
     if (!open(x, z, 0.6) || !free(x, z, 2.35)) continue;
     // Prairie: thick near the water, thinner uphill, flowers in drifts.
     const thick = d < 6 ? 0.8 : d < 12 ? 0.46 : 0.16; if (c > thick || (!fine && c > thick * 0.55)) continue;

@@ -1,0 +1,16 @@
+-3128.7,-2385.9|2019-04|0.040|y|4|-|flat|brick red|=|none|-|-|-|none|-|-|long ribbon of dark framed windows at the ground, fine horizontal grooves|-|-|-
+-3125.3,-2335.4|2019-04|0.040|y|1|0|flat|concrete cream|=|none|-|-|-|-|plain|garage|low, set far back behind a wire gate, wide pale door|cream|-|-
+-2934.3,-2354|2023-09|0.036|y|2+b|-|side|boards darkblue|white|none|-|-|small 4 white|wood|eave|home|two tall panels of glass blocks in the middle|-|-|-
+-2839.8,-2789.2|2024-04|0.009|y|2+b|-|flat|brick red|cream|none|-|-|pair 5 white|stone|plain|home|long low block, pale stone band along the top|-|-|-
+-2827.2,-2330.8|2024-04|0.035|y|2|6|-|brick brown|cream|slant R 1-2|L|-|tall 4 white|brick|-|home|white stairs with lattice, white downspouts|-|-|1 B
+-2781.5,-2382.5|2023-09|0.038|y|3|0|flat|brick red|cream|none|L|flat|tall 3 white|stone|plain|home|carved pale stone surround at door, stacked porches in a recess|brown|-|-
+-2632,-2401.3|2023-09|0.032|p|2|8|-|boards white|white|none|-|porch|pair 2 black|wood|-|home|white porch with railing, wide stairs|-|-|-
+-2485,-2794.8|2024-04|0.034|y|2+b|-|side|brick red|cream|none|-|-|small 4 black|stone|eave|home|two tall strips of glass blocks, iron fence|-|-|-
+-2186.5,-2703.7|2024-05|0.003|p|2|-|mansard|brick red|white|slant R 2|-|porch|tall 4 white|-|cornice white|home|small shingled gable over the bay, dark roof|-|-|1 B
+-2185.2,-2870.3|2024-05|0.019|y|2+b|-|flat|brick tan|cream|slant L 1-2|-|-|tall 6 white|stone|plain|home|long side on the corner, paler front bay, small glass block windows|-|-|-
+-1388.7,-3086.4|2023-09|0.049|p|2|8|gable|brick red|white|none|R|full|triple 1 white|stone|gable|home|orange edged gable, deep dark porch, iron fence|-|-|3
+-1353.7,-3431|2023-09|0.035|p|2+b|8|-|brick brown|cream|none|L|recess|-|stone|-|home|pale stone stairs, iron fence|-|-|-
+-1335.5,-2908.6|2023-09|0.022|p|2|-|flat|-|-|none|L|flat|tall 4 black|-|-|home|-|-|-|1 1 1 1
+-1028.1,-2883.9|2024-05|0.017|p|3+b|-|flat|stone greystone|=|slant L 1-3|-|-|tall 4 white|stone|-|home|rough grey stone, brick side wall|-|-|B 1
+-1025.4,-3068.7|2024-02|0.085|y|1+a1+b|-|gable|boards white|white|none|-|-|wide 1 white|wood|eave|home|small white balcony under the gable window, beside an alley|-|-|-
+-990.5,-3600|2024-04|0.023|y|2+b|-|gable|boards white|white|none|-|-|tall 1 white|wood|eave|home|plain high gable with small vent, dormer on right slope|-|-|1
