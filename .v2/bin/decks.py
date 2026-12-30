@@ -23,6 +23,8 @@ import shapely, look
 S = json.load(gzip.open('.v2/seen.json.gz'))['p']; osm, B = look.load(); K = {}
 for b in B: q = b['poly'].representative_point(); K[f'{q.x:.1f},{-q.y:.1f}'] = b
 src = open('.v2/bin/oriels.py').read(); exec(src[src.index('def line_of'):src.index('out, at = ')]); exec(src[src.index('def mute'):src.index("for l in open('.v2/oriels")])
+import subprocess, tempfile
+T_ = tempfile.mkdtemp(); keys = ['%.1f,%.1f' % eval(l.split('|')[0]) for l in open('.v2/decks-lakevieweast.txt') if '|' in l and l[0] != '#']; json.dump({k: eval(k) for k in keys}, open(T_ + '/a.json', 'w')); subprocess.run(['node', '.v2/bin/middles.mjs', T_ + '/a.json', T_ + '/b.json'], check=True, stdout=subprocess.DEVNULL, env={**os.environ, 'OUT': T_}); MID = json.load(open(T_ + '/b.json'))
 out, at = [], {}; num = lambda v: v if v.startswith('0x') else f'{float(v):g}'
 for l in open('.v2/decks-lakevieweast.txt'):
     l = l.strip()
@@ -52,5 +54,5 @@ for l in open('.v2/decks-lakevieweast.txt'):
     door = re.search(r'door=([\d.]+)', rest[0]) if rest and not R else None; door = f', door: {door[1]}' if door else ''
     js = lambda v: '[' + ', '.join(map(js, v)) + ']' if isinstance(v, list) else '{ ' + ', '.join(f'{m}: {js(c)}' for m, c in v.items()) + ' }' if isinstance(v, dict) else f'{v:g}' if isinstance(v, float) else str(v)
     look_ = ''.join(f', {m}: {o[m]}' for m in ('side', 'line', 'foot', 'rail', 'frame', 'cope') if m in o) + ''.join(f', {m}: true' for m in ('stone', 'dots') if m in o)
-    out.append(mute(f"  // {what}\n  {{ id: '{k}', ring: {js(ring)}, y: {b['gmed']:.2f}, h: {h:.2f}, to: [[{n[0]:.3f}, {-n[1]:.3f}]], wall: {o['wall']}{look_}, ys: {js([y(v) for v in fl.split()])}, cols: {js(C)}, panes: {js(R)}{door}{loft} }},", .08)); at[k] = 1; print(what[:50], f'front {L:.1f} m, {h:.1f} m high, scale {sc:.2f}')
+    out.append(mute(f"  // {what}\n  {{ id: '{k}', at: {js(MID[k])}, ring: {js(ring)}, y: {b['gmed']:.2f}, h: {h:.2f}, to: [[{n[0]:.3f}, {-n[1]:.3f}]], wall: {o['wall']}{look_}, ys: {js([y(v) for v in fl.split()])}, cols: {js(C)}, panes: {js(R)}{door}{loft} }},", .08)); at[k] = 1; print(what[:50], f'front {L:.1f} m, {h:.1f} m high, scale {sc:.2f}')
 open('src/landmarks/hoods/lakevieweast-decks.data.ts', 'w').write("import type { Deck } from './lakevieweast-decks';\n\n/** Flats with open balconies in Lake View East, after street photos of 2022 to 2024. Made by .v2/bin/decks.py from what was measured on them. */\nexport const DECKS: Deck[] = [\n" + '\n'.join(out) + '\n];\n'); json.dump(at, open('.v2/decks-at.json', 'w'))

@@ -16,7 +16,7 @@ export interface Col { w: number; /** Open balconies side by side: how many, or 
   /** The first floor with openings, 0 being the one over the shop, and how many floors have them; below and above is wall. */ from?: number; floors?: number; /** Two floors behind one tall opening, a deck between them. */ tall?: true; /** A shallow niche with windows in it in place of balconies. */ niche?: true;
   /** Windows instead, or on the floors over the balconies: metres wide, metres high, panes. */ win?: [number, number, number]; /** A slanted bay with windows. */ bay?: true; /** Parapet of this strip: metres it is higher than the wall, straight or in steps. */ up?: number; step?: true; /** A gable of this height on the parapet. */ gable?: number; /** A closed parapet of this colour in place of the rail. */ board?: number; color?: number; pier?: number }
 export interface Pane { /** From the left end, as shares of the front. */ a: number; b: number; name?: string; bg?: string; fg?: string; cloth?: number; door?: number }
-export interface Deck { id: string; ring: XZ[]; y: number; h: number; to: XZ[]; wall: number; side?: number; line?: number; /** The ground floor: its colour, whether it is stone. */ foot?: number; stone?: true; /** Floors over the shop, metres over the ground. */ ys: number[]; cols: Col[]; /** The front on the second street. */ round?: Col[]; panes?: Pane[]; /** A house without a shop: where its door is, a share of the front. */ door?: number; rail?: number; frame?: number; /** Small stones set into the piers. */ dots?: true; cope?: number; roof?: number; /** A last storey set back from the front: its outline and height. */ loft?: { ring: XZ[]; h: number } }
+export interface Deck { id: string; /** The mean of the corners of the mapped house, which goes. */ at: XZ; ring: XZ[]; y: number; h: number; to: XZ[]; wall: number; side?: number; line?: number; /** The ground floor: its colour, whether it is stone. */ foot?: number; stone?: true; /** Floors over the shop, metres over the ground. */ ys: number[]; cols: Col[]; /** The front on the second street. */ round?: Col[]; panes?: Pane[]; /** A house without a shop: where its door is, a share of the front. */ door?: number; rail?: number; frame?: number; /** Small stones set into the piers. */ dots?: true; cope?: number; roof?: number; /** A last storey set back from the front: its outline and height. */ loft?: { ring: XZ[]; h: number } }
 
 export function deck(k: Kit, o: Deck) {
   const { ys, wall, line = LIME, foot = wall, rail = BLACK, frame = BLACK } = o, F = ys[0] - 0.42, seed = Math.abs(Math.round(o.ring[0][0] * 7 + o.ring[0][1])) % 97, step = ys.length > 1 ? ys[1] - ys[0] : 3;
@@ -29,7 +29,10 @@ export function deck(k: Kit, o: Deck) {
       const w = (l * c.w) / sum, z1 = z, z0 = z - w, m = (z0 + z1) / 2, fl = ys.slice(c.from ?? 0, (c.from ?? 0) + (c.floors ?? 9)); z = z0;
       if (c.gable) after.push(() => pitched(S, [0.06, m], [-2.4, m], w / 2, o.h, o.h + c.gable!, 0x6d6862, M.SHINGLE, { wall: c.color ?? wall, wallCode: B, over: 0.12 }));
       if (c.up) { S.box(-0.14, o.h + c.up / 2, m, 0.3, c.up, c.step ? w * 0.92 : w, c.color ?? wall, B, 'b'); S.box(-0.14, o.h + c.up + 0.05, m, 0.42, 0.1, c.step ? w * 0.94 : w + 0.06, line, CUT); if (c.step) { S.box(-0.14, o.h + c.up + 0.4, m, 0.3, 0.8, w * 0.5, wall, B, 'b'); S.box(-0.14, o.h + c.up + 0.83, m, 0.42, 0.1, w * 0.53, line, CUT); } }
-      if (c.color !== undefined) after.push(() => sheet(S, 0.012, F, o.h, z0, z1, c.color!, B));
+      const before = H.length; if (c.color !== undefined) after.push(() => { // its own brick, round what is open in it
+        const mine = H.slice(before).filter((q) => q.z[0] >= z0 - 0.01 && q.z[1] <= z1 + 0.01), rows = [...new Set(mine.map((q) => q.y[0]))].sort((a, b) => a - b); let low = F; const put = (y0: number, y1: number, e0: number, e1: number) => { if (y1 - y0 > 0.02 && e1 - e0 > 0.02) sheet(S, 0.012, y0, y1, e0, e1, c.color!, B); };
+        for (const v of rows) { const R = mine.filter((q) => q.y[0] === v).sort((a, b) => a.z[0] - b.z[0]), top = R[0].y[1]; put(low, v, z0, z1); let e = z0; for (const q of R) { put(v, top, e, q.z[0]); e = q.z[1]; } put(v, top, e, z1); low = top; } put(low, o.h, z0, z1);
+      });
       if (c.n) {
         const N = typeof c.n === 'number' ? Array<number>(c.n).fill(1) : c.n, pier = c.pier ?? 0.5, free = w - pier * (N.length + 1), sumN = N.reduce((s, v) => s + v, 0), f0 = c.from ?? 0, f1 = Math.min(ys.length, f0 + (c.floors ?? 9)), jump = c.tall ? 2 : 1;
         for (let f = f0; f < f1; f += jump) {
@@ -66,5 +69,5 @@ const shade = (c: number) => ((c >> 16) * 0.62 << 16) | (((c >> 8) & 255) * 0.62
 
 /** All of them, each with a place: the houses of the map give way to them. */
 export function decks(g: Game): [at: XZ, part: (k: Kit) => void][] {
-  return DECKS.map((d) => { const c: XZ = [d.ring.reduce((s, q) => s + q[0], 0) / d.ring.length, d.ring.reduce((s, q) => s + q[1], 0) / d.ring.length]; vacate(g, d.ring, c, 2.4); return [c, (k: Kit) => deck(k, d)]; });
+  return DECKS.map((d) => { const c: XZ = [d.ring.reduce((s, q) => s + q[0], 0) / d.ring.length, d.ring.reduce((s, q) => s + q[1], 0) / d.ring.length]; vacate(g, d.ring, d.at, 2.4); return [c, (k: Kit) => deck(k, d)]; });
 }

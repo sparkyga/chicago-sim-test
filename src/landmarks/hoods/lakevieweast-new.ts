@@ -80,7 +80,7 @@ export function clark2941(k: Kit) {
 export const BELMONT1039: XZ[] = [[-483.08, -2199.18], [-482.49, -2166.74], [-466.57, -2166.98], [-467.13, -2199.51]];
 export function belmont1039(k: Kit) {
   const W = 0x6a6769, WOOD = 0xa3352f, ys = [4, 6.95, 9.9]; house(k, { ring: BELMONT1039, y: 7.05, h: 13.2, wall: W, side: 0x9a958c, to: NORTH, coping: 0x4a484a }, (S, l) => {
-    const w = 6.1, zs = [4.5, -4.5]; pierced(S, l, 3.6, 13.2, W, B, zs.flatMap((z) => dug(S, z, w, ys, 2.65, 1.7, WOOD, 5))); sheet(S, 0, -1, 3.6, -l / 2, l / 2, W, B); for (const z of zs) { for (const y of ys) rail(S, z, w, y, 0x9fb7bf); win(S, 0.02, 0.15, z, w - 0.4, 3, { cols: 4, rows: 1, frame: BLK, sill: false, lit: true }); S.box(0.1, 3.35, z, 0.22, 0.6, w, 0x7e2a2c, 0, 'k'); }
+    const w = 6.1, zs = [4.5, -4.5]; pierced(S, l, 3.6, 13.2, W, B, zs.flatMap((z) => dug(S, z, w, ys, 2.65, 1.7, 0x55504e, 5))); sheet(S, 0, -1, 3.6, -l / 2, l / 2, W, B); for (const z of zs) { for (const y of ys) rail(S, z, w, y, 0x9fb7bf); win(S, 0.02, 0.15, z, w - 0.4, 3, { cols: 4, rows: 1, frame: BLK, sill: false, lit: true }); S.box(0.1, 3.35, z, 0.22, 0.6, w, 0x7e2a2c, 0, 'k'); }
     S.box(0.12, 7.2, 0, 0.5, 14.6, 1.9, WOOD, M.BOARDS, 'b'); for (const y of [4.6, 7.5, 10.5]) sheet(S, 0.38, y, y + 0.5, -0.7, 0.7, 0x202224, G); win(S, 0.38, 0.05, 0, 1.1, 2.5, { cols: 1, rows: 1, frame: BLK, sill: false, lit: true });
   });
 }

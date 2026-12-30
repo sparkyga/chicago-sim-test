@@ -1,9 +1,26 @@
 #!/usr/bin/env python3
 """oriels: .v2/oriels-lakevieweast.txt, one house a line, becomes src/landmarks/hoods/lakevieweast-oriels.data.ts.
 
-A line: x,z | top | text | o f w y0 y1 colour sills… key=value … ; g … ; …      `f` and `w` are shares of the front from its left end, heights are as measured on the photo, `top` is the roof edge there: everything is
-scaled to the height the survey gives (0: no scaling). Pieces: o oriel (keys b h d n at foot top up tc trim code), g gable f w y h colour, a arch f width height colour, r rail f w sills (d door), p panel f w y0 y1 colour, c climb f width y out colour, k crown y h d colour, e a round window in a square of stone f y radius."""
+A line:   x,z | top | text | pieces | options
+  top      height of the roof edge of the main wall as read on the grid of the photo. All heights are scaled to the height the survey gives (0: no scaling, heights are real metres).
+  options  h=… the real height of that roof edge, if the survey measured something else (a tower, a chimney).  cam=x,z a standpoint that says which wall is meant.
+Pieces, `;` between them. f is the MIDDLE of the piece and w its width, both as shares of the whole front from its left end; y are heights; colours 0x…:
+  o f w y0 y1 colour sill sill …   a bay that stands out before the wall from y0 to y1, with a window at every sill. h= height of its windows; b= colour of the panels under them; trim=; frame= of the windows;
+        n=6 a round one (without n: three sides); d=.9 how far it stands out in metres; foot=1 it stands on the ground (y0 0); code=brick|stone|boards what it is made of (without: painted metal);
+        at=1 round the LEFT corner of the front, at=-1 the right one: then f is 0 and w its width in METRES, n=8 or 12;
+        top=cone|dome|gable|crest with up= its height and tc= its colour (cone: a pointed roof; crest: a low arch)
+  g f w y h colour       a gable on the wall: y its foot, h its height.  eye=round|pair a window in it, code=brick|boards|shingle, roof= colour of its roof, deep= metres it goes back
+  a f width height colour    an arched door of stone, width in METRES.  leaf= colour of the door, porch=1 two columns and a beam before it
+  r f w y y …            iron balconies that stand out, one at each height (their floor).  d= metres deep, c= colour, door=1 a glass door behind each
+  p f w y0 y1 colour     a flat panel of another colour or stuff.  code=brick|stone|hewn (rough blocks)|boards|cut (smooth stone)
+  t f w y0 y1 colour     dark timber framing over plaster (the plaster is the wall or a panel p)
+  m f w y h colour       a steep strip of roof on top of the wall (mansard).  n=2 dormers, round=1 with arched windows
+  s f w y drop out colour colour2   cloth over a shop: height at the wall, metres it drops, metres it stands out; with a second colour striped
+  k y h d colour         a cornice along the whole front: foot, height, metres it stands out
+  c f width y out colour     a straight stair to a door at height y, width and out in METRES
+  e f y radius           a round window in a square of pale stone"""
 import json, math, os, re, sys, gzip
+if '-h' in sys.argv: print(__doc__); sys.exit()
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../..')); sys.path[:0] = ['pipeline']
 import shapely, look
 S = json.load(gzip.open('.v2/seen.json.gz'))['p']; osm, B = look.load(); K = {}
@@ -64,6 +81,9 @@ for l in open('.v2/oriels-lakevieweast.txt'):
         elif v[0] == 'r': z = dict(t=m(v[1]), w=m(v[2]), ys=[y(q) for q in v[3:]], **({'door': 'true'} if 'door' in kv else {}), **({'d': kv['d']} if 'd' in kv else {}), **({'c': kv['c']} if 'c' in kv else {})); R.setdefault('rails', []).append(z)
         elif v[0] == 'p': z = dict(t=m(v[1]), w=m(v[2]), y=[y(v[3]), y(v[4])], c=v[5], **({'code': CODE[kv['code']]} if 'code' in kv else {})); R.setdefault('panels', []).append(z)
         elif v[0] == 'c': z = dict(t=m(v[1]), w=float(v[2]), y=y(v[3]), out=float(v[4]), c=v[5]); R.setdefault('climbs', []).append(z)
+        elif v[0] == 's': z = dict(t=m(v[1]), w=m(v[2]), y=y(v[3]), drop=float(v[4]), out=float(v[5]), c=v[6], **({'c2': v[7]} if len(v) > 7 else {})); R.setdefault('cloths', []).append(z)
+        elif v[0] == 'm': z = dict(t=m(v[1]), w=m(v[2]), y=y(v[3]), h=y(v[4]), c=v[5], **({'n': int(kv['n'])} if 'n' in kv else {}), **({'round': 'true'} if 'round' in kv else {})); R.setdefault('steeps', []).append(z)
+        elif v[0] == 't': z = dict(t=m(v[1]), w=m(v[2]), y=[y(v[3]), y(v[4])], c=v[5]); R.setdefault('timbers', []).append(z)
         elif v[0] == 'e': R.setdefault('eyes', []).append([m(v[1]), y(v[2]), float(v[3])])
         elif v[0] == 'k': R['crown'] = [y(v[1]), y(v[2]), float(v[3]), v[4]]
     for q in R.get('oriels', []) + R.get('gables', []) + R.get('rails', []):
