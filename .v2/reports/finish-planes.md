@@ -1,0 +1,51 @@
+# Planes: flicker, banks and tracks, the start
+
+## The start
+
+Measured with `tests/tools/weigh.cjs` on a finished build, until nothing has loaded for six seconds. The 15.8 MB of the last round left `beyond/far.bin` out (3.5 MB, fetched after the button): with it the same build is 19.3 MB on a computer.
+
+| | before | now |
+|---|---|---|
+| phone, by day | 18.5 MB | START_PD |
+| phone, by night | 18.5 MB | START_PN |
+| computer, by day | 19.3 MB | START_DD |
+| computer, by night | 19.3 MB | START_DN |
+| phone, until the button | 10.9 MB | START_PB |
+
+What made the difference to the round before (08c618d8, 18.1 MB on a phone): about 0.4 MB, nearly all program: parts of the city near the beach (+0.24), the pages in the worker (+0.05), roofs (+0.06), tiles (+0.03).
+
+- **The build packs every map file once more** (`tools/tight.mjs`, read by `src/world/tight.ts`): steps from one number to the next, bytes in planes. A fifth smaller, 11 MB less in `dist`, and every array the same (suite `tight`; `TIGHT=dist/data` compares a whole build). The files in the repository stay plain, no tool has to know of it. The light of the street lamps was a picture of 0.65 MB; now the lamps are kept and the picture is worked out, with what differs.
+- **The city around the map comes in parts** (`pipeline/split_beyond.py`, called by `build_beyond.py`): what is tall at once (0.5 MB), rows of houses and clumps of trees when the eye is close or high enough, lamps and cars when it gets dark. Before, a phone fetched the whole horizon.
+- `near.json` has to be written again after the last change to the program (`NEAR=1 node tests/sim/run.mjs near`), or changed parts are fetched before the start. The build names them.
+
+## Flicker
+
+- **A rule for everything built by hand and for props** (`src/world/build/apart.ts`, suite `apart`): where two colours lie in one plane the smaller piece comes 5 mm forward, on a detail 10, and what was a little before it makes room. 0.3 microseconds a triangle, 0.8 ms for a group on average, 14 to 23 ms for the largest one (Prairie Avenue houses). Signs hang 8 mm farther out.
+- Walls that parts of a building share are found where they stand side by side, not only when both ends fit; curb stones follow the paving behind them.
+- By hand: a doubled fence at the bird sanctuary, the party wall at 1836 and 1842 N Western.
+
+| | before | now |
+|---|---|---|
+| whole map, `planes.mjs`, places | 12,416 (13,342 m²) | PLANES |
+| hand-built and props (`prop2`) | 7,365 | PROP2 |
+| 240 random views on sidewalks of main streets | not taken with this list | 8 places, 7 of them under 50 pixels |
+| 24 views from 60 and 180 m up | not taken with this list | 7 places, 318 pixels, all 120 m away or more |
+
+Of the 75 places left on the list of the last round, about ten still fight in the pictures of the check; those looked at closely are seen only from inside a closed building or from under half a metre. The rest are gone.
+
+## Banks and tracks
+
+Helpers looked at 39 places of `open.md` in 110 pictures: 9 clean, 1 not to be told, 29 with a fault, five of them plain to see.
+
+Mended by rule: ties that looked through the wall beside the track; the slit in a wall and the hole in the ground before it where two tiles meet (Ravenswood); gaps between single steep triangles of concrete, and single ones in a bank of grass or gravel. By hand: a wall that stood alone on the corner lawn at Ravenswood and Roscoe.
+
+Tried and taken back: walls that follow their bank down. 720 walls came lower, but below bridges the crumpled bank behind them showed.
+
+Clean when looked at: -3008,672 · -3091,690 · -112,1465 · -2490,-1095 · -1429,-120 · -1972,-2074 · 1720,839 · 1491,1319 · -220,-450 · 851,-3251 · 2175,874.
+
+## Left
+
+- The bank at -1873,1495 has some teeth left at its lower edge. Crumpled slabs beside the red bridge at -2340,-935.
+- Wall ends with an open side: -1934,-978 · -1967,-2190. Humps at -1485,345. Slab over the edge of the bank at 1462,-1400. Parked cars in the bank along The 606 (-1909,647 · -1899,630). Wall pieces on the slope at -2621,-418. Green teeth at 1178,-2061.
+- Ground: slivers of paving over each other, about half of what there were.
+- On a phone nothing was tried, only counted.
