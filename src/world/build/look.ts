@@ -57,8 +57,10 @@ export interface Look {
   closed?: boolean;
   /** From the book (world/book): how high one storey is, 0 if the rules settle it, and whether every wall is a front. */
   unit: number; round: boolean;
-  /** Houses by rule until 1945, see PLAN: how the windows go with the door, and what the house stands on. A page has one only if it says something about that. */
+  /** Homes by rule, see PLAN: how the windows go with the door, and what the house stands on. A page has one only if it says something about that. */
   plan?: number;
+  /** A new house without an alley: its garage door is in the front, beside the entrance (driveOf). Never on a page. */
+  drive?: boolean;
   /** Windows in the gable, if a page has counted them. */
   attic?: number;
   /** The bay begins on the second floor. */
@@ -78,7 +80,7 @@ export interface Look {
 }
 /** Bits for the shader. An old front has a window over its door, and the others share what is left beside it: ONE is narrower than those beside it, EVEN is like them. Two and more flats over each other have
  *  their stair behind the door, and its windows lie LOWer than the floors. PANE: a wide window is a big pane under a low one, as in a parlor of 1900. FOOT: wooden houses stand on common brick, rough stone or
- *  red brick (16, 32, 48). Of brick houses 16 have a ground floor of stone, 32 one with every sixth row of bricks set back. CAPS: boards that stand out over the windows, with a point in the middle. */
+ *  red brick (16, 32, 48). On houses since 1980 CAPS is a garage door instead. Of brick houses 16 have a ground floor of stone, 32 one with every sixth row of bricks set back. CAPS: boards that stand out over the windows, with a point in the middle. */
 export const PLAN = { ONE: 1, EVEN: 2, LOW: 4, PANE: 8, FOOT: 16, CAPS: 64 } as const;
 export const WIN = { TALL: 0, PAIR: 1, TRIPLE: 2, SMALL: 3, STEEL: 4, WIDE: 5, SLIDER: 6, FRENCH: 7 } as const;
 export const HEAD = { STONE: 0, ARCH: 1, ROUND: 2, BRICK: 3, HOOD: 4, NONE: 5, WOOD: 6, FULL: 7 } as const;
@@ -163,37 +165,55 @@ SHARES[STYLE.COURTYARD] = [
   [1980, { win: [0,3,0,8,0,50,39], head: [0,0,0,0,0,100], crown: [0,86,4,14], bay: [100], porch: [20,0,0,0,0,0,25,0,55], trim: [10,50,10,0,20,10], frame: [20,30,0,0,0,30,0,20], marks: [2,0,0,6] }],// guessed
   ...SHARES[STYLE.BRICK].filter(([y]) => y > 1985),
 ];
+/** The pages often leave out what their writers did not see, and got what the rules gave them, so their shares repeat the rules. 495 fronts by lot on street photos of 2022 to 2024, noted without knowing what stands here, say how much
+ *  more or less often each thing is: factors for the weights above, in the same order (`edge`: plain, metal, stone, stepped or curved, mansard; `marks`: bands, windows of a garden floor). The photos count as many as they are,
+ *  the pages as 20 houses. Houses of brick and of stone until 1945, of boards, and of brick and stone since 1980. */
+interface Seen { win: number[]; head: number[]; bay: number[]; porch: number[]; frame: number[]; edge: number[]; marks: number[] }
+const STREET: Record<'brick' | 'stone' | 'boards' | 'late', Seen> = {
+  brick: { win: [1.22, 0.88, 1.13, 1.22, 1.22, 0.21, 0.21, 1], head: [0.74, 0.56, 0.44, 2.06, 0.41, 2.06, 1, 0.72], bay: [0.52, 0.43, 0.05, 0.84], porch: [1.57, 0.49, 1.35, 1.51, 9, 1, 1.71, 1.71, 0.49], frame: [1.12, 0.87, 1.45, 1.45, 0.87, 1.45, 1.45, 1.12], edge: [1.53, 1.26, 0.58, 0.53, 0.49], marks: [0.84, 3] },
+  stone: { win: [1.33, 0.63, 0.88, 1.33, 1.33, 0.65, 0.65, 1], head: [0.87, 0.43, 0.91, 2.12, 1, 2.12, 1, 1], bay: [0.51, 0.76, 0.53, 1.13], porch: [1.14, 0.86, 1.04, 0.69, 0.68, 0.19, 0.64, 0.64, 0.86], frame: [0.91, 1.21, 0.88, 0.88, 1.21, 0.88, 0.88, 0.91], edge: [0.75, 1.05, 0.89, 2.4, 0.56], marks: [1.45, 1.42] },
+  boards: { win: [1.52, 0.67, 1.07, 1.52, 1.52, 0.31, 0.31, 1], head: [1, 1, 1, 1, 1, 1, 1, 1], bay: [0.63, 1.97, 0.35, 1], porch: [0.05, 1.25, 0.25, 1, 9, 9, 0.08, 0.08, 1.25], frame: [0.93, 1.01, 0.72, 0.72, 1.01, 0.72, 0.72, 0.93], edge: [0.75, 0.23, 1, 1, 0.46], marks: [0.24, 2.45] },
+  late: { win: [1.17, 0.57, 0.88, 1.17, 1.17, 0.85, 0.85, 1.84], head: [0.67, 1.51, 0.42, 1.41, 0.19, 1.41, 1, 0.98], bay: [0.53, 0.41, 1.52, 1], porch: [0.17, 0.15, 1.05, 0.76, 1, 9, 0.11, 0.11, 0.15], frame: [0.82, 1.17, 1.78, 1.78, 1.17, 1.78, 1.78, 0.82], edge: [1.39, 0.67, 0.9, 0.93, 0.24], marks: [0.83, 1.15] },
+};
+/** What the edge of a roof looks like from the street: four times TOP and the lower bits of MARK make one of the five of `edge`. */
+const edgeOf = (c: number) => (c >> 2 === TOP.METAL || (c & 3) === 2 ? 1 : c >> 2 === TOP.MANSARD ? 4 : c >> 2 === TOP.STONE || c >> 2 === TOP.COPING && (c & 3) === 1 ? 2 : c >> 2 === TOP.COPING ? 0 : 3);
 const draw = (w: number[], v: number) => { let t = v * w.reduce((m, n) => m + n, 0); for (let i = 0; i < w.length; i++) { t -= w[i]; if (t < 0) return i; } return 0; };
 
 /** Dress a home without a page like those of its decade. The lots 4, 5, 7, 9 and 40 are the ones that build_houses.py keeps apart from house to house. */
-function decade(L: Look, r: (k: number) => number, pitched: boolean, shop: boolean) {
+function decade(L: Look, r: (k: number) => number, pitched: boolean, shop: boolean, /** Is its colour one of face brick? */ faced: boolean) {
   const { style: st, era, year, cellar, flats, seed, row } = L, S = SHARES[st === STYLE.STORE ? STYLE.BRICK : st].find(([y]) => era < y)![1], W = PORCH, brick = st >= STYLE.BRICK && st <= STYLE.STORE;
-  L.win = draw(S.win, r(4)); L.head = draw(S.head, r(5)); L.trim = draw(S.trim, r(16)); L.frame = draw(S.frame, r(17));
+  const seen = st === STYLE.COURTYARD || st === STYLE.MODERN ? null : era < 1946 ? (st === STYLE.FRAME ? STREET.boards : st === STYLE.GREYSTONE ? STREET.stone : STREET.brick) : era >= 1980 ? (st === STYLE.FRAME ? STREET.boards : STREET.late) : null, by = (w: number[], k: 'win' | 'head' | 'bay' | 'porch' | 'frame') => (seen ? w.map((v, i) => v * (seen[k][i] ?? 1)) : w);
+  L.win = draw(by(S.win, 'win'), r(4)); L.head = draw(by(S.head, 'head'), r(5)); L.trim = draw(S.trim, r(16)); L.frame = draw(by(S.frame, 'frame'), r(17));
   if (brick && L.head === HEAD.NONE && !(year >= 1946 && year < 1980)) L.head = HEAD.BRICK;
+  if (st === STYLE.MODERN) L.head = !faced ? HEAD.NONE : L.head === HEAD.NONE ? (r(5) < 0.55 ? HEAD.STONE : HEAD.BRICK) : L.head; // NONE makes panels of the wall, so only those of a colour that is none of face brick have it
   if (era < 1946 && L.win === WIN.WIDE && (L.head === HEAD.ROUND || L.head === HEAD.ARCH && r(52) < 0.5)) L.head = brick ? (r(53) < 0.5 ? HEAD.STONE : HEAD.BRICK) : HEAD.NONE; // under a half circle a wide pane looks like a gate
   // The pages of houses with a gable say nothing about the edge of the roof, and were counted as a plain one. Old wooden houses with a flat roof have a cornice of boards or metal.
-  const crown = st === STYLE.FRAME && era < 1946 ? [6, 58, 4, 22, 0, 20] : S.crown, c = pitched ? 0 : crown[2 * draw(crown.filter((_, i) => i & 1).map((w, i) => (era < 1912 && brick && !crown[2 * i] ? w * 0.4 : w)), r(7))]; L.top = c >> 2;
-  L.mark = (L.mark & (MARK.OLD | MARK.AD)) | (c & 3) | (r(18) * 100 < S.marks[0] ? MARK.BELT : 0) | (r(19) * 100 < S.marks[1] ? MARK.QUOINS : 0) | (r(12) * 100 < Math.max(S.marks[3], st === STYLE.FRAME || st === STYLE.MODERN ? 0 : 12) ? MARK.ROUGH : 0);
+  const crown = st === STYLE.FRAME && era < 1946 ? [6, 58, 4, 22, 0, 20] : S.crown, c = pitched ? 0 : crown[2 * draw(crown.filter((_, i) => i & 1).map((w, i) => (era < 1912 && brick && !crown[2 * i] ? w * 0.4 : w) * (seen?.edge[edgeOf(crown[2 * i])] ?? 1)), r(7))]; L.top = c >> 2;
+  L.mark = (L.mark & (MARK.OLD | MARK.AD)) | (c & 3) | (r(18) * 100 < S.marks[0] * (seen?.marks[0] ?? 1) ? MARK.BELT : 0) | (r(19) * 100 < S.marks[1] ? MARK.QUOINS : 0) | (r(12) * 100 < Math.max(S.marks[3], st === STYLE.FRAME || st === STYLE.MODERN ? 0 : 12) ? MARK.ROUGH : 0);
   L.orn = brick && era > 1911 && era < 1940 && r(14) < 0.45 ? 1 + Math.floor((r(14) / 0.45) * 3) : 0;
-  L.bay = draw(S.bay, r(9)); L.seen = pitched && L.bay > 0 ? true : undefined;
+  L.bay = draw(by(S.bay, 'bay'), r(9)); L.seen = pitched && L.bay > 0 ? true : undefined;
   if (st === STYLE.BRICK && L.closed && era >= 1912 && era < 1935 && !pitched && r(9) < 0.5) { L.bay = 2; L.win = WIN.TRIPLE; } // the sun parlor of those years
   // How high the ground floor lies: as on the pages, more over a flat, less over a slab.
   const v = r(3), of = (...h: number[]) => h[Math.floor(v * h.length)], low = era >= 1945 && era < 1985, rises = risesOf(st, era), share = cellar === CELLAR.NONE ? v * 0.4 : cellar === CELLAR.FLAT ? 0.5 + v * 0.5 : cellar === CELLAR.ROOMS ? 0.25 + v * 0.75 : cellar === CELLAR.PLAIN ? v * 0.94 : v;
-  L.b0 = shop ? 0 : rises ? parseInt(rises[L.yard < 1.4 ? 1 : 0][Math.floor(share * 16)], 16) * 0.15 : low ? of(0.3, 0.3, 0.6, 0.6) : st === STYLE.MODERN ? of(0.45, 0.6, 0.9, 1.05) : of(0.75, 0.9, 1.05, 1.2);
-  if (L.b0 >= 0.9 && cellar !== CELLAR.NONE && (cellar === CELLAR.FLAT || r(13) * 100 < S.marks[2] * (cellar === CELLAR.ROOMS ? 1.3 : 1))) L.mark |= MARK.GARDEN;
-  let p = shop ? W.NONE : draw(S.porch, r(40));
-  if (!shop && flats > 2 && era >= 1992 && st !== STYLE.MODERN && L.yard > 4.6 && r(41) < 0.3) p = W.STACK; // a balcony for every flat, one over the other, in front of three-flats of the nineties and later
-  if ((p === W.WIDE || p === W.STACK) && L.bay || (p === W.WIDE || p === W.STACK || p === W.PIERS) && L.yard <= 4.6) p = st === STYLE.FRAME ? W.POSTS : r(43) < 0.5 ? W.HOOD : W.NONE;
+  L.b0 = shop ? 0 : rises ? parseInt(rises[L.yard < 1.4 ? 1 : 0][Math.floor(share * 16)], 16) * 0.15 : low ? of(0.3, 0.3, 0.6, 0.6) : st === STYLE.MODERN ? of(0.3, 0.6, 0.9, 1.05, 1.2) : of(0.75, 0.9, 1.05, 1.2);
+  if (L.b0 >= 0.9 && cellar !== CELLAR.NONE && (cellar === CELLAR.FLAT || r(13) * 100 < S.marks[2] * (seen?.marks[1] ?? 1) * (cellar === CELLAR.ROOMS ? 1.3 : 1))) L.mark |= MARK.GARDEN;
+  let p = shop ? W.NONE : draw(by(S.porch, 'porch'), r(40));
+  if (!shop && (flats > 2 || !flats && brick) && era >= 1992 && era < 2016 && st !== STYLE.MODERN && L.yard > 3.4 && r(41) < (flats ? 0.45 : 0.25)) { p = W.STACK; L.bay = 0; L.seen = undefined; } // a balcony for every flat, one over the other, in front of three-flats of the nineties and later
+  if (p === W.CANOPY && st !== STYLE.COURTYARD) p = W.AWNING; // a canopy as far as the curb is for large blocks
+  if (p === W.WIDE && L.bay && st === STYLE.FRAME && L.yard > 4.6) { L.bay = 0; L.seen = undefined; } // a porch along the whole front leaves no room for a bay
+  if ((p === W.WIDE || p === W.STACK) && L.bay || (p === W.WIDE || p === W.STACK && era < 1992 || p === W.PIERS) && L.yard <= 4.6) p = st === STYLE.FRAME ? (r(43) < 0.6 ? W.POSTS : W.NONE) : r(43) < 0.25 ? W.HOOD : W.NONE;
   L.porch = p;
+  // New houses have a window over their door, too, and a wide one beside it. Before that a narrow front had a single hole on every floor. Some of brick stand on a ground floor of stone.
+  if (era >= 1946 && !shop && st >= STYLE.FRAME && st <= STYLE.MODERN && st !== STYLE.COURTYARD && L.win !== WIN.SMALL) L.plan = PLAN.PANE | (L.win === WIN.TALL ? PLAN.EVEN : PLAN.ONE) | (st === STYLE.FRAME ? PLAN.FOOT * (r(46) < 0.6 ? 1 : 2) : st === STYLE.BRICK && era >= 1980 && r(46) < 0.16 ? PLAN.FOOT : 0);
   if (era < 1946 && !shop && st >= STYLE.FRAME && st <= STYLE.COURTYARD) {
     const q = r(44), tall = L.win === WIN.TALL || L.win === WIN.SMALL, block = st === STYLE.COURTYARD;
-    L.plan = (tall ? (q < 0.8 ? PLAN.EVEN : PLAN.ONE) : q < 0.86 ? PLAN.ONE : 0) | (block || flats > 2 && r(45) < 0.5 ? PLAN.LOW : 0) | PLAN.PANE;
+    L.plan = (tall ? (q < 0.8 ? PLAN.EVEN : PLAN.ONE) : PLAN.ONE) | (block || flats > 2 && r(45) < 0.5 ? PLAN.LOW : 0) | PLAN.PANE;
     if (st === STYLE.FRAME) L.plan |= PLAN.FOOT * (r(46) < 0.42 ? 1 : r(46) < 0.72 ? 2 : 3) | (era < 1906 && r(47) < 0.45 ? PLAN.CAPS : 0);
     if (st === STYLE.BRICK && era > 1887 && era < 1922) L.plan |= era < 1911 && r(46) < 0.09 ? PLAN.FOOT : era > 1904 && r(46) > 0.86 ? PLAN.FOOT * 2 : 0;
     if (L.bay === 1 && era > 1882 && era < 1916 && r(48) < 0.16) L.oriel = true;
     if (pitched && st <= STYLE.BRICK && era > 1885 && era < 1908 && !L.oriel && r(50) < (L.bay === 1 ? 0.3 : 0.05) && L.porch !== W.WIDE && L.porch !== W.STACK) { L.tower = L.seen = true; L.bay = 1; }
     if (row !== seed && row !== (mix(seed) & 0xffff)) { // one of a row: its own window frames, and now and then another edge of the roof or porch
-      const S = SHARES[st].find(([y]) => era < y)![1], u = (k: number) => dice(L.seed, k); if (u(112) < 0.6) L.frame = draw(S.frame, u(113)); if (u(114) < 0.35) L.orn = 0; if (u(115) < 0.4 && L.porch !== W.WIDE && L.porch !== W.STACK && L.porch !== W.PIERS) L.porch = u(116) < 0.5 ? W.HOOD : W.POSTS; if (u(117) < 0.3) L.mark ^= MARK.BELT;
+      const S = SHARES[st].find(([y]) => era < y)![1], u = (k: number) => dice(L.seed, k); if (u(112) < 0.6) L.frame = draw(by(S.frame, 'frame'), u(113)); if (u(114) < 0.35) L.orn = 0; if (u(115) < 0.4 && L.porch !== W.WIDE && L.porch !== W.STACK && L.porch !== W.PIERS) { const q = draw(by(S.porch, 'porch').map((v, i) => (i === W.WIDE || i === W.STACK || i === W.PIERS || i === W.CANOPY ? 0 : v)), u(116)); if (q !== W.POSTS || L.yard > 2.4) L.porch = q; } if (brick && u(117) < 0.3) L.mark ^= MARK.BELT;
       if (u(118) < 0.45 && !pitched && brick && L.top !== TOP.METAL && L.top !== TOP.MANSARD) L.top = [TOP.COPING, TOP.STONE, TOP.STEP, TOP.PIERS, TOP.GABLE][Math.floor(u(119) * 5)];
     }
     L.back = pitched && r(51) < (st === STYLE.FRAME ? 0.4 : 0.2);
@@ -247,18 +267,28 @@ function read(a: Pack['a'], cx: number, cz: number, book: Page[]) {
       if (p.made) bflag[b] |= 16;
       if (p.arch) bseed[b] = (bseed[b] & 0xff00) | (p.arch === 'pointed' ? 7 : 2); // the shader draws lots with it, see `gothic`
       if (p.high) for (let q = bp0[b], top = Math.round((bgmed?.[b] ?? pz0[q]) + p.high * 100); q < bp0[b + 1]; q++, top -= 5) if (pz1[q] > top || proof[q] >= 0 && p.flat) { pz1[q] = Math.min(pz1[q], top); pz0[q] = Math.min(pz0[q], pz1[q]); proof[q] = -1; }
-      if (p.gable) pitch(a, b, p.gable, k);
+      if (p.gable ?? p.hip) pitch(a, b, (p.gable ?? p.hip)!, k, !p.gable);
+      if (p.wing) aside(a, b, (p.door ?? 0) > 0.5);
       break;
     }
   }
 }
 /** A house whose gable a photo shows where the survey saw a flat roof, because of dormers: one ridge over all of it. */
-function pitch(a: Pack['a'], b: number, [eave, ridge, way]: [number, number, number], k: number) {
+function pitch(a: Pack['a'], b: number, [eave, ridge, way]: [number, number, number], k: number, hip = false) {
   const { bp0, pr0, rv0, vxy, bgmed, pz0, pz1, proof } = a, q = bp0[b], g = (bgmed?.[b] ?? pz0[q]) * 0.01, t = way * Math.PI / 180, ca = Math.cos(t), sa = Math.sin(t); let d0 = Infinity, d1 = -Infinity, t0 = Infinity, t1 = -Infinity;
   for (let i = rv0[pr0[q]]; i < rv0[pr0[q] + 1]; i++) { const e = vxy[i * 2] * k, n = -vxy[i * 2 + 1] * k, d = n * ca - e * sa, l = e * ca + n * sa; d0 = Math.min(d0, d); d1 = Math.max(d1, d); t0 = Math.min(t0, l); t1 = Math.max(t1, l); }
-  const w = (d1 - d0) / 2, o = a.roof?.length ?? 0, r = new Float32Array(o + 8); if (a.roof) r.set(a.roof); r.set([0, 0, t, (d0 + d1) / 2, (ridge - eave) / w, g + ridge, (t0 + t1) / 2, -1], o); a.roof = r;
+  const w = (d1 - d0) / 2, o = a.roof?.length ?? 0, r = new Float32Array(o + 8); if (a.roof) r.set(a.roof); r.set([0, 0, t, (d0 + d1) / 2, (ridge - eave) / w, g + ridge, (t0 + t1) / 2, hip ? Math.max(0, (t1 - t0) / 2 - w) : -1], o); a.roof = r;
   for (let i = q + 1; i < bp0[b + 1]; i++) { pz1[i] = pz0[i] = Math.round((g + Math.min(eave, 3) - 0.05 * (i - q)) * 100); proof[i] = -1; } // what stood on it as a block is under the roof now
   proof[q] = o / 8; pz1[q] = Math.round((g + ridge) * 100);
+}
+/** The front door goes into the part of the front that steps back, to the right of the main wall or to the left. */
+function aside(a: Pack['a'], b: number, right: boolean) {
+  const { bp0, pr0, rv0, vxy, vf } = a; if (!vf || a.bch) return; // far tiles do not know which wall is the front, and draw no doors
+  const s = rv0[pr0[bp0[b]]], e = rv0[pr0[bp0[b]] + 1], wall = (i: number) => { const j = i + 1 < e ? i + 1 : s, x = vxy[i * 2], z = vxy[i * 2 + 1], dx = vxy[j * 2] - x, dz = vxy[j * 2 + 1] - z, L = Math.hypot(dx, dz) || 1; return { x, z, ux: dx / L, uz: dz / L, L: L * 0.01 }; };
+  let m = -1, most = 0; for (let i = s; i < e; i++) if ((vf[i] & 7) === 6) { const l = wall(i).L; if (l > most) { most = l; m = i; } }
+  if (m < 0) return; const M = wall(m); let to = -1, far = 0;
+  for (let i = s; i < e; i++) { if (i === m || (vf[i] & 3) !== 2) continue; const w = wall(i), at = ((w.x - M.x) * M.ux + (w.z - M.z) * M.uz) * 0.01 + w.L / 2; if (w.L < 1.25 || w.ux * M.ux + w.uz * M.uz < 0.9 || (right ? at < M.L : at > 0)) continue; if (w.L > far) { far = w.L; to = i; } }
+  if (to >= 0) { vf[m] &= ~4; vf[to] |= 4; }
 }
 export const pageOf = (a: Pack['a'], b: number) => ((a as Record<string, unknown>).page as (Page | undefined)[] | undefined)?.[b];
 const rgb = (h: number) => [(h >> 16) & 255, (h >> 8) & 255, h & 255];
@@ -448,9 +478,9 @@ function along(a: Pack['a'], b: number, K: Look): number {
 }
 /** How high the ground floor stands, in steps of 0.15 m: sixteen equal shares of all houses, from the lowest to the highest, counted from 1,500 pages whose photos show it. First
  *  those with a front yard, then those at the sidewalk. */
-const RISES = { old: ['34556667778999bc', '112333445667789b'], twenties: ['124677778889999b', '112234567778889b'], grey: ['356677888999aaab', '111335557777789a'], wood: ['2355677778999abb', '111112344567899b'], court: ['124555666777788a', '146666667777789a'], late: ['3445567778889999', '12334566677788ac'] };
+const RISES = { old: ['34556667778999bc', '112333445667789b'], twenties: ['124677778889999b', '112234567778889b'], grey: ['356677888999aaab', '111335557777789a'], wood: ['2456777889aaabbc', '111112344567899b'], court: ['124555666777788a', '146666667777789a'], late: ['2566778899aabbbc', '12344566778899ac'] };
 /** Which of them a house follows. New ones of glass and panels stay low, and so do those of the fifties. */
-const risesOf = (st: number, era: number) => (st === STYLE.GREYSTONE ? RISES.grey : st === STYLE.FRAME ? (era < 1935 ? RISES.wood : null) : st === STYLE.COURTYARD ? (era <= 1945 ? RISES.court : null) : st === STYLE.BRICK ? (era < 1903 ? RISES.old : era < 1935 ? RISES.twenties : era >= 1980 ? RISES.late : null) : null);
+const risesOf = (st: number, era: number) => (st === STYLE.GREYSTONE ? RISES.grey : st === STYLE.FRAME ? (era < 1935 ? RISES.wood : era >= 1980 ? RISES.late : null) : st === STYLE.COURTYARD ? (era <= 1945 ? RISES.court : null) : st === STYLE.BRICK ? (era < 1903 ? RISES.old : era < 1935 ? RISES.twenties : era >= 1980 ? RISES.late : null) : null);
 
 /** The map gives a house one front door wall. A block of flats on a corner has a stair for every few flats, and so entrances on its long side as well, a dozen metres and more apart. */
 function roundCorner(a: Pack['a']) {
@@ -518,6 +548,18 @@ export function settle(a: Pack['a'], size: number) {
       if (x < 0 || z < 0 || x >= size || z >= size) break;
       const k = cls[Math.floor(z * 2) * 512 + Math.floor(x * 2)];
       if (k >= C.STREET && k <= C.SIDEWALK || k === C.TRAIL) { yard[b] = Math.min(yard[b], d * 10); break; }
+    }
+  }
+  if (cls) { // new houses that no alley, drive or lot reaches from behind or beside keep their car in the front. What lies across the edge of the block nobody knows, and those have none
+    const drive = new Uint8Array(n); (a as Record<string, unknown>).bdrive = drive;
+    for (let b = 0; b < n; b++) {
+      if (!(a.byear?.[b] >= 178) || a.bstyle[b] < STYLE.FRAME || a.bstyle[b] > STYLE.MODERN || a.bflag[b] & 21 || pageOf(a, b)) continue;
+      const s = rv0[pr0[bp0[b]]], e = rv0[pr0[bp0[b]] + 1]; let k = -1; for (let i = s; i < e; i++) if ((vf[i] & 7) === 6) k = k < 0 ? i : -2; if (k < 0) continue;
+      const j = k + 1 < e ? k + 1 : s, dx = (vxy[j * 2] - vxy[k * 2]) * 0.01, dz = (vxy[j * 2 + 1] - vxy[k * 2 + 1]) * 0.01, l = Math.hypot(dx, dz), x = vxy[k * 2] * 0.01 + dx / 2 + c, z = vxy[k * 2 + 1] * 0.01 + dz / 2 + c, nx = -dz / l, nz = dx / l; if (l < 5 || l > 9.2) continue;
+      const at = (d: number, t: number) => { const X = Math.floor((x + nx * d + nz * t) * 2), Z = Math.floor((z + nz * d - nx * t) * 2); return X < 0 || Z < 0 || X > 511 || Z > 511 ? C.ALLEY : cls[Z * 512 + X]; }; let way = false;
+      for (let d = 2; d < 48 && !way; d++) for (let t = -26; t < 27 && !way; t += 2) { const q = at(-d, t); way = q === C.ALLEY || q === C.SERVICE || q === C.PARKING; }
+      let far = 0; for (let d = 0.5; d < 12.5 && !far; d += 0.5) { const q = at(d, 0); if (q === C.STREET || q === C.PARKING || q === C.SERVICE || q === C.ALLEY) far = d; }
+      if (!way && far > 2) drive[b] = 1;
     }
   }
   openCourts(a, size, (b) => { const p = pageOf(a, b); return !p ? 0 : p.door !== undefined || p.porch && p.porch !== 'none' ? 2 : 1; }, (b) => { const p = pageOf(a, b); return !!p && (p.base !== undefined || !!p.shop || !!p.type); });
@@ -597,7 +639,7 @@ export function lookOf(a: Pack['a'], b: number): Look {
   }
   L.court = !!courtOf(a, b); if (L.court) L.door = 0.5;
   const page = pageOf(a, b), tower = st === STYLE.TOWER_CONCRETE;
-  if (!page && !made && SHARES[st === STYLE.STORE ? STYLE.BRICK : st]) decade(L, r, pitched, shop);
+  if (!page && !made && SHARES[st === STYLE.STORE ? STYLE.BRICK : st]) decade(L, r, pitched, shop, tone > 255 && tone < 296);
   if (!page && !made && st === STYLE.INDUSTRIAL && era < 1946) { L.mill = true; if (L.top === TOP.COPING) L.top = TOP.PIERS; }
   if (stands(a, b)) { L.b0 = 2.25; L.bay = L.porch = L.orn = 0; L.mark = (L.mark & 3) | MARK.ROUGH; if (L.trim === 3 || L.trim > 4) L.trim = 1; storey(L, 4, a, b); } // over the cars, see court.ts
   // Two flats, two doors side by side, or one door for all of them. A page has seen its door.
@@ -613,17 +655,20 @@ export function lookOf(a: Pack['a'], b: number): Look {
       if (high > 3) storey(L, n > 0 && high / n > 3.2 && high / n < 5.8 ? n : Math.max(1, Math.round(high / 4.3)), a, b);
     }
   }
-  const rises = !made && !shop && !!risesOf(st, era);
-  if (rises) { const n = a.bfl?.[b] ?? 0, H = heightOf(a, b) - 0.8; while (n > 0 && L.b0 > 0.6 && (H - L.b0) / n < 2.75) L.b0 -= 0.15; } // every storey keeps its height
+  const rises = !made && !shop && !!risesOf(st, era) && !(page && st === STYLE.FRAME && era >= 1980); // pages of new wooden houses were written before those had a share
+  if (rises) { const n = a.bfl?.[b] ?? 0, H = heightOf(a, b) - (page || st !== STYLE.FRAME ? 0.8 : 0.4), least = page ? 2.75 : 2.55; while (n > 0 && L.b0 > 0.6 && (H - L.b0) / n < least) L.b0 -= 0.15; } // every storey keeps its height
   if (!page && !made && !pitched && !L.court && !stands(a, b) && era > 1945 && (tower || st === STYLE.MODERN || st === STYLE.COURTYARD || (st === STYLE.BRICK || st === STYLE.STORE) && era < 1985)) {
     let front = 0; for (let s = a.rv0[a.pr0[a.bp0[b]]], e = a.rv0[a.pr0[a.bp0[b]] + 1], i = s; i < e; i++) if ((a.vf[i] & 3) === 2 && !(a.vf[i] & 8)) { const j = i + 1 < e ? i + 1 : s; front = Math.max(front, Math.hypot(a.vxy[j * 2] - a.vxy[i * 2], a.vxy[j * 2 + 1] - a.vxy[i * 2 + 1]) * 0.01); }
     L.type = typeOf({ modern: st === STYLE.MODERN, tower, flats: st === STYLE.COURTYARD || st === STYLE.BRICK, era, front, floors: floors(L, L.open, a.bfl?.[b] ?? 0, heightOf(a, b)).n, shop }, r(50));
     if (era < 1985 && st !== STYLE.MODERN && !tower) { // plain walls: nobody built arches, cornices and quoins then
       L.win = r(4) < 0.38 ? WIN.WIDE : r(4) < 0.7 ? WIN.SLIDER : WIN.PAIR; if (L.head !== HEAD.NONE) L.head = HEAD.BRICK; L.top = TOP.COPING; L.mark &= ~(MARK.FRIEZE | MARK.BAND | MARK.QUOINS | MARK.BELT); L.bay = 0; L.orn = 0; if (L.trim !== 1 && L.trim !== 4) L.trim = 0;
     }
-    if (L.type) { L.bay = 0; if (st < STYLE.MODERN) L.head = HEAD.BRICK; if (front > 13) L.porch = L.porch === W.AWNING ? W.AWNING : W.SLAB; }
+    if (L.type) { L.bay = 0; L.plan = undefined; if (st < STYLE.MODERN) L.head = HEAD.BRICK; if (front > 13) L.porch = L.porch === W.AWNING ? W.AWNING : W.SLAB; }
   }
   if (!page && !made && !shop && era >= 1978 && st <= STYLE.MODERN && st !== STYLE.COURTYARD) { const p = paired(a, b); if (p) { L.door = p > 0 ? 0.84 : 0.16; L.twin = false; } }
+  if ((a as Record<string, unknown>).bdrive && ((a as Record<string, unknown>).bdrive as Uint8Array)[b] && !shop && !made && era >= 1978 && L.plan && !L.type && heightOf(a, b) > 5.6) {
+    L.drive = true; L.plan |= PLAN.CAPS; L.twin = false; L.bay = 0; L.seen = undefined; L.b0 = Math.min(L.b0, 0.6); L.mark &= ~MARK.GARDEN; if (L.door === 0.5) L.door = row & 1 ? 0.84 : 0.16; if (L.porch !== W.AWNING && L.porch !== W.HOOD) L.porch = W.NONE;
+  }
   if (!page && !made && era >= 2009 && L.top === TOP.MANSARD) L.top = TOP.STONE;
   if (page) bookish(L, page, a, b);
   L.type = based(a, b, L.type);
@@ -695,6 +740,20 @@ export function frontOf(k: Look, L: number, lv: number, shop: boolean, door: boo
   if (door && !shop) for (let s = 0; s < n; s++) doors.push((s + 0.5) * S);
   return { bays, doors, n };
 }
+
+/** The long wall of a corner house on its side street is no front: its windows stand in columns some three metres apart, one narrow, one missing, and near the back a plain door on the level of the ground leads to the stair.
+ *  Which column that is, counted from 1, 0 for none; null for a wall that is no such side. Only houses by rule that have a plan. The shader draws it (`flank`), houseTrim.ts lays a slab before it. */
+export function flankOf(a: Pack['a'], b: number, i: number, K: Look, L: number, bays: Bay[]): { n: number; door: number } | null {
+  const { bp0, pr0, rv0, vxy, vf } = a; if (!K.plan || pageOf(a, b) || K.open || K.style === STYLE.COURTYARD || (vf[i] & 15) !== 2 || L < 9 || L > 40) return null;
+  const n = Math.max(2, Math.floor(L / 3.1)), s = rv0[pr0[bp0[b]]], e = rv0[pr0[bp0[b]] + 1]; let k = -1; for (let q = s; q < e; q++) if ((vf[q] & 7) === 6) k = q;
+  if (i < s || i >= e || k < 0) return { n, door: 0 };
+  const j = i + 1 < e ? i + 1 : s, m = k + 1 < e ? k + 1 : s, x = (vxy[k * 2] + vxy[m * 2]) / 2, z = (vxy[k * 2 + 1] + vxy[m * 2 + 1]) / 2, far = Math.hypot(vxy[j * 2] - x, vxy[j * 2 + 1] - z) > Math.hypot(vxy[i * 2] - x, vxy[i * 2 + 1] - z); // is its end the one at the back?
+  for (const c of n > 3 && dice(K.row, 64) < 0.6 ? [1, 0, 2, 3] : [0, 1, 2]) { const q = far ? n - 1 - c : c; if (q >= 0 && q < n && (K.oriel || !bays.some((v) => Math.abs(v.u - ((q + 0.5) * L) / n) < v.w / 2 + 0.65))) return { n, door: q + 1 }; }
+  return { n, door: 0 };
+}
+
+/** Where a garage door in a front L long is, whose entrance is at u: its middle and width, 0 wide if there is no room. The shader has the same (`car`). */
+export const driveOf = (L: number, u: number) => { const room = Math.max(L - u, u) - 0.85, w = Math.min(2.7, room - 0.3); return { u: u + (L - u > u ? 1 : -1) * (0.85 + room / 2), w: w < 2.1 ? 0 : w }; };
 
 /** Are there two doors side by side at u, one for each flat? Only where the front has room for them. */
 export const twoDoors = (k: Look, L: number, lv: number, u: number) => { if (!k.twin || u <= 1.3 || L - u <= 1.3) return false; const F = frontOf(k, L, lv, false, true); return F.n === 1 && !F.bays.some((q) => Math.abs(q.u - u) < q.w / 2 + 1.25); };

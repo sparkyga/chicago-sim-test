@@ -1,5 +1,7 @@
 # Wicker Park, Ukrainian Village and West Town after street pictures
 
+Picture: `finish-wickerpark.jpg`, eleven places before and after.
+
 Files: `src/world/book/wickerpark-main.ts` (pages of the main streets), `wickerpark-photos.ts`, `ukrainian-photos.ts`, `westtown-photos.ts` (written by the chain), `src/landmarks/hoods/wickerpark-fronts.ts` (fronts by hand, one line of data each) with `streets-kit.ts` (pieces taken out of `streetssouth.ts`), corrections in `westtown-triangle.ts`, `westtown-more.ts`, `halls-elston.ts`, `halls-stores.ts`, `gooseisland-concord.ts`, `streetssouth.ts`.
 
 ## Main streets, corner to corner
@@ -14,8 +16,8 @@ Older drawings that the pictures contradict and that are changed: Wieboldt's (gr
 
 | part | sheets | houses read | pages | set aside (`doubt.txt`) |
 |---|---|---|---|---|
-| wickerpark | 63 + 26 | 1,068 | 303 | 88 |
-| ukrainian | 45 + 15 | 718 | 202 | 31 |
+| wickerpark | 63 + 26 | 1,068 | 303 | 83 |
+| ukrainian | 45 + 15 | 718 | 202 | 30 |
 | westtown | 18 + 10 | 321 | 57 | 29 |
 
 - Hardly any 360-degree ride went here. The cameras of 2019 look ahead, and `base.py` threw away what they see at more than 48 degrees: 193 houses in Wicker Park. **`SLANT=66`** gives 756.
@@ -28,6 +30,8 @@ Older drawings that the pictures contradict and that are changed: Wieboldt's (gr
 
 Gone: papered shop windows at 1835 and 1839 W Thomas, 1301 N Greenview, 1459 N Bosworth, 1400 N Noble (homes now, the county says so); blank fronts at 1431 W Thomas, 1000 to 1008 N Western; 1229 W Concord has ways in (where they are is a guess); the red box beside the firehouse on Haddon is its side wall and has windows on Ashland.
 Still open: the tan box at 1514 W Division (its entrance is Art Deco stone, only half of it to be seen in a picture), the pub of the Salt Shed, The Home Depot, the long side of 1100 N Damen. Not looked at: dusk, snow, summer, a phone.
+
+The side streets were walked once, 988 views from the opposite sidewalk, 840 of them read by helpers: sixty remarks, most of them the metal showroom on Bosworth, long sides of corner houses and houses whose loud colour is that of a picture (1227 to 1231 N Bosworth). Mended: the corner at 1003 N Ashland, the blue lines of 1504 W Haddon, five houses on Wolcott, Winchester and Augusta.
 
 ## Tools
 

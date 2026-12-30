@@ -119,4 +119,8 @@ export const wickerparkmain: Page[] = [
   { at: [-916.6, 1143.5], what: '1519 N Elston; after a street picture of 2019', kind: 'brick', floors: 1, wall: 0x7d6953, side: 0x7d6953, trim: 'grey', top: 'gable' },
   { at: [-932.8, 1150.4], what: '1519 N Elston; after a street picture of 2019', kind: 'brick', floors: 3, wall: 0x9c6c58, side: 0x7d6b55, trim: 'limestone', win: 'tall', head: 'stone', top: 'gable', marks: ['belt'] },
   { at: [-944.3, 1108.1], what: '1535 N Elston; after a street picture of 2019', kind: 'store', shop: true, wall: 0x6c6e70, frame: 'black', win: 'wide', head: 'none', top: 'coping' },
+  { at: [-2133.8, 2079.6], what: '1059 N Winchester; after a street picture of 2018', kind: 'frame', wall: 0xd2cdb6, side: 0xd2cdb6, trim: 'dark', frame: 'white', win: 'tall', head: 'wood', bay: 'none' },
+  { at: [-2131.6, 2282.5], what: '959 N Winchester; after a street picture of 2018', kind: 'frame', wall: 0xd6d0b4, side: 0xd6d0b4, trim: 'white', frame: 'white', win: 'pair', head: 'none', top: 'coping', bay: 'none' },
+  { at: [-1828.6, 2289.4], what: '1759 W Augusta; after a street picture of 2019', kind: 'brick', wall: 0x67483c, side: 0x67483c, trim: 'limestone', frame: 'white', head: 'arch', win: 'tall', bay: 'none' },
+  { at: [-1835.9, 2282.1], what: '1761 W Augusta; after a street picture of 2018', kind: 'brick', wall: 0x6b423a, side: 0x6b423a, trim: 'cream', frame: 'black', marks: ['belt'], win: 'pair' },
 ];
