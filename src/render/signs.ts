@@ -28,7 +28,7 @@ const STYLES: [font: string, apart: number, small: boolean, add?: Add][] = [
 export const LETTER = [...Array.from({ length: 14 * 32 }, (_, i) => i), ...Array.from({ length: 32 }, (_, i) => 25 * 32 + i)].slice(1);
 /** The style of a name and what is painted for it. In a style with small letters, or with `caps`, where they stand for lower capitals, only the first of a word is a large one. */
 export function lettered(name: string, trade: number, k: number): [style: number, run: string] {
-  const i = trade > 29 ? [0, 4, 1][k % 3] /* factories keep to plain letters */ : (k * 5 + trade * 3) % STYLES.length, [, , small, add] = STYLES[i], run = small || add === 'caps' ? name.toLowerCase().replace(/(^|[ (&.-])(\p{L})/gu, (t) => t.toUpperCase()) : name;
+  const i = trade === SHOPS.length - 1 ? [0, 4, 1][k % 3] /* factories keep to plain letters */ : (k * 5 + trade * 3) % STYLES.length, [, , small, add] = STYLES[i], run = small || add === 'caps' ? name.toLowerCase().replace(/(^|[ (&.-])(\p{L})/gu, (t) => t.toUpperCase()) : name;
   return [i, add === 'ends' ? `– ${run} –` : add === 'stars' ? `* ${run} *` : run];
 }
 /** Paints the letters that the names of the shops need, and gives the lines that say how they are spelled: how many letters, what is sold, how long, then for each letter its cell and where it ends, in 32nds of a pixel. */

@@ -701,8 +701,8 @@ export const nameId = (trade: number, k: number) => { const n = k < 0 ? FIRST[CO
 /** What is sold under a name, and which it is in the list of that trade. */
 export const tradeOf = (name: number) => { const n = nth(name), all = FIRST[COUNTS.length]; return name < 256 ? 0 : n >= all ? n - all : FIRST.findIndex((f) => f > n) - 1; };
 const nth = (name: number) => ((name >> 8) - 1) * 255 + (name & 255) - 1;
-/** The place of factories and workshops behind the trades. */
-export const WORKS = 30;
+/** The place of factories and workshops, behind the last trade. */
+export const WORKS = TRADES.length;
 export const placeOf = (name: number) => (nth(name) >= FIRST[COUNTS.length] ? -1 : nth(name) - FIRST[tradeOf(name)]);
 /** A name for a shop that stands in no row. */
 export const signOf = (trade: number, seed: number) => { const t = Math.max(1, trade || 1 + (seed % (TRADES.length - 1))); return nameId(t, (seed >> 3) % COUNTS[t]); };
