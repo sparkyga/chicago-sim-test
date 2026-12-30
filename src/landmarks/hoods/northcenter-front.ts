@@ -3,6 +3,7 @@ import type { Game } from '../../game/game';
 import type { Shape } from '../../world/build/shape';
 import { awning, box, group, SANS, write, type Kit, type Place } from '../exteriors/kit';
 import { door, rail, win, type Win } from './northcenter-homes';
+import { pitched } from '../exteriors/roofs';
 import { arc, arched, CUT, mass, sheet } from './northcenter-parts';
 import { inside, type Inside } from './northcenter-shops';
 
@@ -34,6 +35,10 @@ export interface Front {
   holes?: [at: number, w: number, y: number, h: number, rail?: number][];
   /** The outline from the left end of the front on, for a house whose mapped walls bulge or end too low: then the mapped one goes and a plain body stands there. And the colour of its other walls. */
   body?: [number, number][]; side?: number;
+  /** A pitched roof on a `body` of four corners, its gable to the street: height of the ridge, colour. */
+  ridge?: [number, number];
+  /** The gable of the mapped house stays over it: `high` is the eave. */
+  gable?: boolean;
   more?: (p: Place, D: Shape, at: (u: number) => number, L: number) => void;
 }
 const X = 0.06, DARK = 0x23272a;
@@ -66,13 +71,14 @@ export function draw(f: Front) {
   if ((f.code ?? M.BRICK) === M.BRICK) { const w = f.wall, o = f.shop; f = { ...f, wall: calm(w), piers: f.piers?.map((q) => (q[2] === w ? [q[0], q[1], calm(w), q[3], q[4], q[5]] : q)), shop: o && { ...o, wall: o.wall === undefined ? undefined : (o.code ?? M.BRICK) === M.BRICK ? calm(o.wall) : o.wall } }; }
   return (k: Kit) => {
     const p = k.wall(...f.w, f.y), D = p.draw, L = Math.hypot(f.w[2] - f.w[0], f.w[3] - f.w[1]), code = f.code ?? M.BRICK, at = (u: number) => L / 2 - (L * u) / 100, seed = [...f.id].reduce((s, c) => s + c.charCodeAt(0), 0), line = f.shop ? (f.shop.line ?? 3.95) : -0.6;
-    if (f.body) mass(k, f.body, p.y, f.high, f.side ?? f.wall, () => {}, { low: 0.4 }); p.frame();
+    if (f.body) mass(k, f.body, p.y, f.high, f.side ?? f.wall, () => {}, { low: f.ridge ? 0 : 0.4, ...(f.ridge ? { roof: f.ridge[1] } : {}) }); p.frame();
+    if (f.body && f.ridge) { const d = Math.hypot(f.body[2][0] - f.body[1][0], f.body[2][1] - f.body[1][1]), [top, c] = f.ridge, over = 0.3, drop = (over * (top - f.high)) / (L / 2); pitched(D, [X, 0], [-d, 0], L / 2, f.high, top, c, M.SHINGLE, { wall: f.wall, wallCode: code, over }); p.slopes([0, 0], [-d, 0], L / 2, f.high, top); for (const s of [1, -1]) D.beam([X + over, f.high - drop, s * (L / 2 + over)], [X + over, top, 0], 0.18, f.cope ?? 0xe8e5dc); }
     D.box(X / 2, (line + f.high) / 2, 0, X, f.high - line, L, f.wall, code, 'b'); if (f.shop) ground(p, D, L, f, seed);
     for (const [y, h, s, o = {}] of f.up ?? []) for (const e of s.split(' ')) { const [u, r] = e.split(':'), [w, n] = r.split('*').map(Number), z = at(+u); if (o.round) { arched(D, X, y, z, w, h, 0.14, o.head ?? f.wall, 0x3a4850, !!o.low); continue; } if (o.blocks) blocks(D, X + 0.02, y, z, w, h); else win(D, y, z, w, h, { c: 0, ...o, n: n || o.n || 1 }, X); if (o.head) D.box(X + 0.03, y + h + 0.11, z, 0.06, 0.22, w + 0.3, o.head, CUT, 'k'); if (o.low) D.box(X + 0.06, y - 0.07, z, 0.12, 0.13, w + 0.24, o.low, CUT, 'k'); }
     for (const [y, h, c, out = 0.08, a = 0, b = 100] of f.bands ?? []) D.box(X + out / 2, y + h / 2, (at(a) + at(b)) / 2, out, h, at(a) - at(b), c, CUT, 'k');
     for (const [u, w, c, out = 0.12, y0 = line, y1 = f.high] of f.piers ?? []) D.box(X + out / 2, (y0 + y1) / 2, at(u), out, y1 - y0, w, c, c === f.wall ? code : CUT, 'k');
     if (f.crown) for (let i = 1; i < f.crown.length; i++) { const [[u, a], [v, b]] = [f.crown[i - 1], f.crown[i]], z = at(u), t = at(v); if (Math.abs(z - t) > 0.02 && a + b > 0.01) { D.quad([X, f.high, z], [X, f.high, t], [X, f.high + b, t], [X, f.high + a, z], f.wall, code); D.quad([-0.22, f.high - 0.3, t], [-0.22, f.high - 0.3, z], [-0.22, f.high + a, z], [-0.22, f.high + b, t], f.wall, code); } for (const [q, g, s] of [[z, a, 1], [t, b, -1]] as const) if (g > 0.05 && (f.crown[i + (s > 0 ? -2 : 1)]?.[1] ?? 0) < g - 0.05) D.quad([-0.22, f.high, q], [X, f.high, q], [X, f.high + g, q], [-0.22, f.high + g, q], f.wall, code, true); }
-    if (f.cope !== undefined) { const C: [number, number][] = f.crown ?? [[0, 0], [100, 0]]; for (let i = 1; i < C.length; i++) { const [[u, a], [v, b]] = [C[i - 1], C[i]], z = at(u) + (i === 1 ? 0.04 : 0), t = at(v) - (i === C.length - 1 ? 0.04 : 0), y = f.high; if (Math.abs(z - t) < 0.1) { D.box(-0.1, y + (a + b) / 2 + 0.05, z, 0.44, Math.abs(a - b) + 0.14, 0.14, f.cope, CUT); continue; } D.quad([X + 0.06, y + a - 0.02, z], [X + 0.06, y + b - 0.02, t], [X + 0.06, y + b + 0.12, t], [X + 0.06, y + a + 0.12, z], f.cope, CUT); D.quad([X + 0.06, y + a + 0.12, z], [X + 0.06, y + b + 0.12, t], [-0.3, y + b + 0.12, t], [-0.3, y + a + 0.12, z], f.cope, CUT); D.quad([-0.3, y + b - 0.02, t], [-0.3, y + a - 0.02, z], [-0.3, y + a + 0.12, z], [-0.3, y + b + 0.12, t], f.cope, CUT); } }
+    if (f.cope !== undefined && !f.ridge) { const C: [number, number][] = f.crown ?? [[0, 0], [100, 0]]; for (let i = 1; i < C.length; i++) { const [[u, a], [v, b]] = [C[i - 1], C[i]], z = at(u) + (i === 1 ? 0.04 : 0), t = at(v) - (i === C.length - 1 ? 0.04 : 0), y = f.high; if (Math.abs(z - t) < 0.1) { D.box(-0.1, y + (a + b) / 2 + 0.05, z, 0.44, Math.abs(a - b) + 0.14, 0.14, f.cope, CUT); continue; } D.quad([X + 0.06, y + a - 0.02, z], [X + 0.06, y + b - 0.02, t], [X + 0.06, y + b + 0.12, t], [X + 0.06, y + a + 0.12, z], f.cope, CUT); D.quad([X + 0.06, y + a + 0.12, z], [X + 0.06, y + b + 0.12, t], [-0.3, y + b + 0.12, t], [-0.3, y + a + 0.12, z], f.cope, CUT); D.quad([-0.3, y + b - 0.02, t], [-0.3, y + a - 0.02, z], [-0.3, y + a + 0.12, z], [-0.3, y + b + 0.12, t], f.cope, CUT); } }
     if (f.corn) { const [y, h, out, c, e] = f.corn; D.box(X + out / 2, y + h * 0.75, 0, out, h * 0.5, L + 0.1, c, 0, 'k'); D.box(X + out * 0.3, y + h * 0.25, 0, out * 0.6, h * 0.5, L, c, 0, 'k'); if (e) { const n = Math.round(L / e); for (let i = 0; i <= n; i++) D.box(X + out * 0.42, y + h * 0.2, (L / 2 - 0.12) * (1 - (2 * i) / n), out * 0.84, h * 0.7, 0.18, c, 0, 'k'); } }
     for (const [u, y, r, c] of f.gems ?? []) D.quad([X + 0.02, y - r, at(u)], [X + 0.02, y, at(u) - r], [X + 0.02, y + r, at(u)], [X + 0.02, y, at(u) + r], c, CUT);
     for (const b of f.bays ?? []) bay(p, at(b[0]), b);
