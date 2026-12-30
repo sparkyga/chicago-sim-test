@@ -3,6 +3,7 @@
 The camera's turn is mended by the edges of the houses (turn.py). Its place cannot be: it is off by up to a lot. So the helper finds the house himself, by the drawing: heights, widths, gables, gaps, colours of neighbors that are known.
 
   .venv/bin/python .v2/photos/strips.py PART [MAX=n]             houses without a page after a photo in any branch: the set PART-strip
+  .venv/bin/python .v2/photos/strips.py PART NOT=2019-12-12       leaves out a drive by its day: on this one in Wicker Park and Bucktown only one house in nine could be told from its neighbor
   .venv/bin/python .v2/photos/strips.py PART TEST=1 MAX=n        houses that were read off 360-degree pictures: the set PART-test, to see how good this is
 Then lines.py PART-strip --jobs, lines.py PART-strip, and lines.py PART-strip --keep."""
 import os, sys
@@ -88,6 +89,7 @@ def main():
     A = []
     for b, h, L in picks(S):
         yr, nw = record(b)['year'], rebuilt(b); L = [l for l in L if shows(l[1], b, yr, nw)]; C = []
+        if O.get('NOT'): L = [l for l in L if l[1][3] not in O['NOT'].split(',')]
         if any(l[1][4] for l in L) and not O.get('TEST') and not O.get('ALL'): continue  # those go through sheets.py REST=1 first
         for l in L:
             if not l[1][4] and len(C) < 5 and l[0] < L[0][0] + 60 and all(math.dist(l[1][:2], c[1][:2]) > 2.5 or l[1][10] != c[1][10] for c in C): C.append(l)

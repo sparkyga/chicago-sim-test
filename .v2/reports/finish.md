@@ -16,12 +16,35 @@ Began on ef04fc82, December 30, 02:12 UTC. Online before the round: 7a18865c.
 | photo-factory 3 | 82a44f75 | 886 houses in the side streets of Southport, 1,186 in North Center (its own session's reading comes on top), helpers' lines of three parts in `.v2/photos/lines`; order of the word lists pinned in the data tests; `blank`, colours of door and shop front in the prompt; quieter reds | `aprons` red until its list is made |
 | walkfree 2, done | 48cc883c, tiles after it | seven more tight stretches by hand, loose paving at Oak Street and in the rail yard; `aprons.ts` made on the new tiles | canal and harbor walls and 26 things in park paths not worked on, half of the park paths never looked at; that the fronts which stepped back stand right rests on the curb alone |
 | fronts 2 | 2ab2a3c9 | storeys over shops: of 478 buildings with shops in several blocks 165 had the storeys of their page, now 411; new words for pages: colour of the door, set back, a small gable over it, dormers | 30 that were right have one storey too few now, such as -3334.3,-3812.3 and -2925.5,-1898.1 |
-| northcenter 1 | 9ba51e92 | 160 fronts on the main streets by hand after photos (Lincoln, Western, Belmont, Clybourn, Damen, Addison, Irving Park); 1,064 ordinary houses after their own photo; Bell School's wing, the hall of St. Benedict, Galilee Church | of 40 houses compared after the first round 6 looked like another house and 19 clearly different, not counted again since; 3651 N Damen has three floors, the survey 5.5 m |
+| northcenter 1 | 9ba51e92 | 160 fronts on the main streets by hand after photos (Lincoln, Western, Belmont, Clybourn, Damen, Addison, Irving Park); 1,064 ordinary houses after their own photo; Bell School's wing, the hall of St. Benedict, Galilee Church | see below: of 40 houses of the chain none was without fault (porch missing or too small 17, windows grouped wrongly 8, raised entrance lost 6, hip roofs 5 of 5); 3651 N Damen has three floors, the survey 5.5 m |
 | lincolnnorth 2, done (with broadway) | 5111e8af | the chain: 147 and 25 pages; Fullerton, Lakeview and Commonwealth after photos, 27 fronts; parts on the wall of 192 fronts in all | about 400 houses have only flat pictures of 2020 from 30 m and stay by rule; side streets not walked |
 | wickerpark 1 (with ukrainian, westtown) | 46ba7c7e | main streets (Milwaukee, North, Division, Damen, Ashland, Western, Elston): 1,020 buildings beside their photo, 380 pages, 45 fronts by hand; the chain: 303, 202 and 57 pages | many photos are slanting ones of 2018 and 2019; of 36 pairs 31 right, 3 a floor too few; dusk, snow, summer not looked at |
 | planes 1 | 03bf363e | to start on a phone 18.5 MB to 13.4 (computer 19.3 to 14.05): the build packs map files once more, the city around the map comes in parts, 27 parts no longer load before the start; two surfaces in one plane 12,416 places to 3,980, of what is built by hand 7,365 to 959; walls and ties at tile seams | most open banks along the tracks; cost on a real phone not tried |
 | southport 2, done | 6ef45023 | photo-factory's reading of the side streets, 460 fronts of the main streets compared, 35 fronts and 9 schools and churches by hand; of 40 pairs 38 show the house, 31 fit, 3 were wrong and are mended | side streets not walked; five houses on Roscoe still differ; Belmont west and Western from slanting photos |
 | oldtown 1 (with goldcoast, nearnorth) | 6e7f7c3d | 66 buildings by hand after photos (Wells, Piper's Alley, Crilly, Moody Church, LaSalle, Clybourn, Halsted), 236 pages after photos, 225 houses by the chain | of 36 houses of the chain 10 right, 19 small differences, 7 wrong |
+| lakevieweast, done | b8fc7216 | the chain: 1,047 houses; nine main streets read beside the game: 739 pages, 103 fronts by hand, the Belray drawn again | of 40 houses of the chain 31 right, 9 not; side streets not walked |
+| depaul 1 (with lincolneast) | 7beb44fa | main streets (Halsted, Lincoln, Clark, Armitage, Webster, Diversey, Sheffield): 239 fronts read off photos, 24 rows by hand; the round Steppenwolf theater, Park West, the Silsbee row; the chain: 136 and 78 pages | of 44 ordinary houses 16 fit, 21 have one thing wrong, 6 look like another house; Lincoln north of Fullerton, Racine and most of Fullerton from old photos; about 170 large plain houses without a photo |
+| fronts 3 | ce007de2 | pages can say the colour of shop fronts and awnings | porches, hip roofs, bays through the eave, shops along side streets are being mended |
+| bucktown 1 (with gooseisland, lincolnwest) | d977163e | 1,058 houses after a street photo, 846 of them read from car-camera pictures along all main streets, 212 by the chain; 86 fronts by hand, Webster Place and the backs of Clybourn Commons | two thirds of the lines of the side streets are likely, not certain; about 1,900 houses have no picture |
+| northcenter 2, done | a5f02377 | five houses that the chain left in doubt, 3651 N Damen as the new house it is, a walk through the side streets | folded gables on wooden houses with a bay, eleven on 360 views, such as -3095,-3673.9; strips of glass block like a teal plate, seven places; blank upper fronts at three |
+| wickerpark 2, done | 59ded07a | lines of three parts as text; the papered shops on Thomas, Greenview, Bosworth and Noble are homes behind old fronts and stay | in the second round of the chain several lines of Wicker Park and West Town were read off a neighbor, one more was taken out, some more are likely |
+| bucktown 2, done | f44985aa | forty chain houses compared, the clear faults mended; eleven pages are drawn by hand again after a script had lost their mark | 2439 N Greenview has three floors for two high ones |
+| play 1 | 034d9248 | causes, not limits, for what was red by chance (`service`, `free`, `window`, `bystanders`, `street`, `green`): the garbage truck keeps clear of poles, nobody is caught in a gap between roofs, a vehicle that slides off a roof goes free (8 of 617 drives ended for good, now 0 of 787), people walk to the bench, buses are lit, cars use the tunnel at Oak Street, people and dogs ten of the twelve others, a plow leaves a lane | two vehicles touch near Belmont and Clark |
+| depaul 2, done | bef3c2a9 | dark fronts that read as holes at dusk and in snow are gray, shop fronts at 715 to 723 W Armitage; 338 views at sunset and in snow looked at | lit windows off the grid on two towers (1128,98; 95,-565), a green crown on a bare tree (-286,-606), shrubs without snow (1274,-377; 1312,-232), snow inside the zoo's houses; 170 large plain houses, 38 in doubt, six long blocks, listed in its report |
+| oldtown 2, done | 4043627b | Kennelly Square, 1717 and 1720 N Wells, 1920 N Clark, the round roof of 1525 N Wells; in all 71 buildings by hand, 236 pages, 220 houses by the chain | about a dozen buildings that photos show differently (the Warwick, Hemingway House, Eugenie Terrace, St. Joseph), Astor Street and Lake Shore Drive thinly checked |
+| planes 2 | c48c8d39 | the fine picture of the horizon comes only in the air or on the large map: to start on a phone 13.0 MB by day (before the round 18.5), on a computer 13.7 (19.3); a natural bank at Wrightwood, one piece below the red bridge | iron fences over the water and the cost of spelled signs still to do |
+
+### Houses of the chain beside their photos
+
+Forty pairs of a part, judged by a fresh helper with one prompt (`.v2/photos/judge.md`). Good is: clearly different and another house together under 10 of 40.
+
+| Part | when | same house | small differences | clearly different | another house |
+| --- | --- | --- | --- | --- | --- |
+| northcenter | 03:30, first rules | 1 | 13 | 20 | 6 |
+| northcenter | 04:12, before porches and windows | 0 | 9 | 22 | 9 |
+| northcenter | 04:30, hips, gables and wings, f722afb6 | 0 | 16 | 19 | 5 |
+
+Forty other houses each time; a difference of five or so in a column is chance.
 
 ## Tiles, packs and lists
 
@@ -29,7 +52,7 @@ To be made again after the last hand-ins, in this order: scripts for tiles (viad
 
 After every merge that changes shops, pages or `today.ts`: `python3 -I pipeline/boards.py` (only for `today.ts`), then `WRITE=1 node tests/tools/names.mjs` (`src/world/build/spread.ts`, 10 s), then `NEAR=1 node tests/sim/run.mjs near` (`src/landmarks/near.json`, 25 s). On a conflict in `boards.ts` or `spread.ts` take either side and run both. `houses.bin` by `pipeline/build_houses.py`, never in a part.
 
-Waiting: 3651 N Damen (-2347.4,-3153.4), three floors, for `raised.json`; `houses.bin` once after the last chain; then the lists.
+Waiting: 3651 N Damen (-2347.4,-3153.4), three floors, for `raised.json`; `houses.bin` once after the last chain; then the lists. `streets.bin` has the tunnel at Oak Street from `pipeline/build_oakramp.py`, again after `build_streets.py`. `hands.json` because of gates on Lincoln Park West.
 
 **Again at 04:02** on 48cc883c: `build_walks rounds wider shards passages` on the tiles as they are, 12 tiles.
 
@@ -46,6 +69,8 @@ Waiting: 3651 N Damen (-2347.4,-3153.4), three floors, for `raised.json`; `house
 | 03:12 | 0.55 |
 | 03:33 | 0.57 |
 | 03:41 | 0.58 |
+| 04:03 | 0.60 |
+| 04:21 | 0.61 |
 
 ## Tests on the way
 
@@ -65,8 +90,18 @@ Waiting: 3651 N Damen (-2347.4,-3153.4), three floors, for `raised.json`; `house
 - 9ba51e92 (northcenter 1): tsc, data, `book near` green, no building with two pages of 19,203.
 - 46ba7c7e (lincolnnorth 2, wickerpark 1): tsc, data, `book near` green, no building with two pages of 19,782.
 - 6e7f7c3d (planes 1, southport 2, oldtown 1): tsc, data, `book near` green, no building with two pages of 19,936.
+- 7beb44fa (lakevieweast, depaul 1): tsc, data, `book near` green, no building with two pages of 20,949.
+- ce007de2 (fronts 3): tsc, data, `book near` green.
+- 9ba51e92: `walk street papers crossing curbs yards people` green.
+- d977163e (bucktown 1): tsc, data, `book near` green, no building with two pages of 21,540.
+- a5f02377 (northcenter 2): tsc, data, `book near` green. `free` was red once in two runs there: somebody did not get back to the street from 430.6,-1268.6, height 14.1; seed lost.
+- 034d9248 (play 1): tsc, data, `book near` green.
+- bef3c2a9 (depaul 2), ff29f574 (oldtown 2, lines of bucktown): tsc, data, `book near` green, no building with two pages of 21,539.
+- c48c8d39 (planes 2): tsc, data, `book near` green.
 
 ## The full set
+
+In the middle of the round on 3503dfc9, in parts on three machines, without `houses`: running since 04:26. Browser sets A to D on f44985aa or later, on two machines: since 04:30.
 
 ## Numbers
 

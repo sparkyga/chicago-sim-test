@@ -40,9 +40,9 @@ export function lincolnHall(k: Kit) {
   D.box(0.2, 1.05, bm, 0.1, 2.9, 2.2, black, 0, 'kb'); D.box(0.26, 1.02, z(12.62), 0.04, 2.1, 0.72, 0x1c2226, M.WINDOW, 'kb'); for (const y of [0.12, 1.0, 2.02]) D.box(0.285, y, z(12.62), 0.02, 0.1, 0.72, black, 0, 'k'); D.box(0.29, 1.0, z(12.4), 0.04, 0.5, 0.04, 0xc9ccce, G); p.box(0.3, 1.05, z(13.72), 0.2, 1.25, 0.52, 0x9aa0a4, G); p.board(0.42, 1.0, (c, w, h) => { box(c, 0, 0, w, h, '#9aa0a4'); box(c, 0, 0, w, h * 0.13, '#23508a'); write(c, 'CASH', w / 2, h * 0.065, w * 0.7, h * 0.09, '#ffffff', { lit: true }); glow(c, w * 0.16, h * 0.2, w * 0.68, h * 0.26, '#3f7fd0'); box(c, w * 0.2, h * 0.54, w * 0.6, h * 0.16, '#2b2f33'); box(c, w * 0.2, h * 0.8, w * 0.6, h * 0.05, '#17191d'); }, 0.415, 1.08, z(13.72), { px: 160 });
 }
 
-/** Kingston Mines: three old houses behind one wall, beige above and orange below, two boards with loose letters and a red sign between them. Measured from a photo of 2026. */
+/** Kingston Mines: three old houses behind one wall, beige above and orange below, two boards with loose letters and a red sign between them. Measured from a photo of 2026; street photos show the wall blue until October 2022 and orange since November. */
 export function kingston(k: Kit) {
-  const p = k.wall(83.06, -956.66, 82.73, -977.23), D = p.draw, L = 10.29, H = 8.72, tan = 0xcdbda6, or = 0x2b3f92, deep = 0x18245c, cap = 0x4a5159;
+  const p = k.wall(83.06, -956.66, 82.73, -977.23), D = p.draw, L = 10.29, H = 8.72, tan = 0xcdbda6, or = 0xe2702c, deep = 0x9a4218, cap = 0x4a5159;
   // Every house has its own brick under the paint, the last one is of concrete blocks.
   for (const [a, b, c, m] of [[3.72, L, tan, B], [-3.62, 3.72, 0xc6b59e, B], [-L, -3.62, 0xd1c2ad, CUT]]) { skin(p, a, b, 3.45, H, c, m); skin(p, a, b, -0.4, 3.5, or, B, 0.17); }
   for (const z of [3.72, -3.62]) D.box(0.15, 6.1, z, 0.03, 5.2, 0.05, 0xa89a88, 0, 'k');

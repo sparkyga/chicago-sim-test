@@ -204,7 +204,7 @@ export function buildGround(p: Pack, size: number, D: DeckGrid | null = null, le
       put(2, bx, yb, bz, nx, 0, nz, C.CURB); put(3, ax, ya, az, nx, 0, nz, C.CURB);
       quad();
       if (cap) continue;
-      const w = 0.16, e = 0.008, back = (x: number, z: number, y: number, k: number) => { const h = up(x - nx * w, z - nz * w, k); return (Math.abs(h - y) < 0.05 ? h : y) + e; }; // the stone follows the paving behind it, or one of them would show through the other
+      const w = 0.16, e = 0.012, back = (x: number, z: number, y: number, k: number) => { const h = up(x - nx * w, z - nz * w, k); return (Math.abs(h - y) < 0.05 ? h : y) + e; }; // the stone follows the paving behind it, or one of them would show through the other
       put(0, ax, ya + e, az, 0, 1, 0, C.CURB); put(1, bx, yb + e, bz, 0, 1, 0, C.CURB);
       put(2, bx - nx * w, back(bx, bz, yb, 2), bz - nz * w, 0, 1, 0, C.CURB); put(3, ax - nx * w, back(ax, az, ya, 0), az - nz * w, 0, 1, 0, C.CURB);
       quad();
