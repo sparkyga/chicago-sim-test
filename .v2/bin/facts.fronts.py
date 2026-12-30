@@ -75,9 +75,11 @@ for f in sys.argv[1:]:
         d['rows'] = rw
         r = dict(p=[[round(p[0], 2), round(-p[1], 2)] for p in pts], y=round(Y, 2), w=H(hexa(d['wall'])), s=H(hexa(d.get('trim'), 0xcfc6b2)))
         m = MAT.get(d.get('mat'), 'brick')
+        if m == 'stone' and d.get('mat') == 'stone' and re.search(r'rough|rock', d.get('diff', '') + d.get('note', '')): m = 'rough'
         if m != 'brick': r['m'] = m
         if hexa(d.get('frame')) is not None: r['f'] = H(hexa(d['frame']))
         r['n'] = [[r2(a), r2(c)] for a, c in pairs(d.get('rows'))]; v = [[S(e[0]), r2(e[1] * wide / W), *([int(e[2])] if len(e) > 2 and e[2] > 1 else [])] for e in d.get('wins', [])]
+        if multi and any(hexa(q.get('color')) not in (None, hexa(d['wall'])) for q in d.get('bays', [])): r['tint'] = [[S(q['u'][0]) - 0.02, S(q['u'][1]) + 0.02, H(hexa(q.get('color'), hexa(d['wall'])))] for q in d['bays']]
         if multi:  # the bay is in the outline: a window on every side of it that is wide enough
             for q in d.get('bays', []):
                 s = 0
@@ -104,7 +106,7 @@ for f in sys.argv[1:]:
                 if hexa(g.get('board')) is not None: s['b'] = H(hexa(g['board']))
                 if hexa(g.get('ink')) is not None: s['i'] = g['ink'].lower()
                 a, z2 = [shapely.line_interpolate_point(shapely.LineString(pts), s['u'][i] * W) for i in (0, 1)]; seg = shapely.LineString([a, z2]); here = [q for q in NAMES if seg.distance(shapely.Point((q[0] + q[2]) / 2, -(q[1] + q[3]) / 2)) < 1.0]
-                sells = str(g.get('sells', '')).lower(); s['in'] = next((r_ for p, r_ in ROOM if re.search(p, sells)), 'shelves')
+                sells = str(g.get('sells', '')).lower(); s['in'] = next((r_ for p, r_ in ROOM if re.search(p, sells)), ['shelves', 'art', 'clothes', 'art'][int(abs(x * 7 + z * 3)) % 4])
                 if here: s['say'] = here[0][4]; moved += [q[5] for q in here if q[5] not in moved]
                 elif g.get('keep'): s['say'] = g['say']
                 elif g.get('board') or g.get('say'): s['say'] = WORD.get(sells) or sells.upper()[:22] or 'OPEN'
@@ -119,6 +121,7 @@ for f in sys.argv[1:]:
         r = {k: v for k, v in r.items() if v not in ([], None) or k in 'nv'}
         if low: r['ring'] = [[round(p[0], 2), round(-p[1], 2)] for p in shapely.geometry.polygon.orient(b['poly'].simplify(0.2), 1).exterior.coords[:-1]]
         rows.append((x, z, at, d, r)); side = hexa(d.get('side')); pages.append(f"  [{x}, {z}, {lit(d['no'].strip())}, {n}, {round(Y, 1)}, {H(hexa(d['wall']))}, {H(side) if side else H(0x9a8468 if m == 'brick' else hexa(d['wall']))}, {lit(m)}, {1 if shops else 0}],")
+for x, z, no, n, y, w, sd, m, sh in json.load(open('.v2/new/fronts-more.json')): pages.append(f"  [{x}, {z}, {lit(no)}, {n}, {y}, {w}, {sd}, {lit(m)}, {sh}],")
 if not rows: sys.exit('nothing')
 rows.sort(key=lambda r: (round(r[0] / 90), r[1]))
 open('src/landmarks/hoods/depaul-fronts.data.ts', 'w').write("import type { Row } from './depaul-fronts';\n\n/** Houses of Halsted, Lincoln, Clark and the streets between them, read off street photos of 2020 to 2024 (Mapillary, KartaView), house by house. Made by .v2/bin/facts.fronts.py, then mended by hand. The names are those of the city's licences of December 2026. */\nexport const FRONTS: [x: number, z: number, row: Row][] = [\n" + '\n'.join(f"  [{x}, {z}, {lit(r)}], // {d['no'].strip()}" for x, z, at, d, r in rows) + '\n];\n')

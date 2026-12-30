@@ -22,6 +22,7 @@ import { parkWest, porch2340 } from './lincolneast-doors';
 import { ground, playground, signs } from './lincolneast-park';
 import { brighton, shakespeare } from './lincolneast-parkside';
 import { ensemble, mosaic } from './lincolneast-ensemble';
+import { photo } from './lincolneast-photo';
 import { flatiron, sedgwickRow, wings } from './lincolneast-sedgwick';
 import { reebie, reebieGround } from './lincolneast-reebie';
 import { waller } from './lincolneast-school';
@@ -83,7 +84,7 @@ export function lincolneast(g: Game) {
   quarter(g, 'le-halstedw', 112, 300, [
     ['le-hw1900', 119, 430, 230, Ws.n1900], ['le-hw1960', 114, 247, 230, Ws.n1960], ['le-hw2030', 107, 94, 230, Ws.n2030], ['le-hw2132', 105, -113, 230, Ws.n2132], ['le-hw1700', 127, 792, 260, Ws.n1700], ['le-hw1624', 130, 907, 260, Ws.garage1624],
   ]);
-  g.world.cut(110.4, 859.2); clearWall(g, 128.5, 877, 128.5, 837, 1.5); group(g, 'le-ensemble', 118, 858, 'chunk', ensemble, mosaic);
+  photo(g); g.world.cut(110.4, 859.2); clearWall(g, 128.5, 877, 128.5, 837, 1.5); group(g, 'le-ensemble', 118, 858, 'chunk', ensemble, mosaic);
   clear(g, 1102.5, -537.8, 3.2); group(g, 'le-porch2340', 1100, -538, 200, porch2340); clearWall(g, 1028.2, 173.8, 1046, 173.2, 3.4); group(g, 'le-parkwest', 1037, 172, 230, parkWest);
   quarter(g, 'le-beldenorchard', 325, -400, [['le-b656', 320, -430, 260, Ws.belden656], ['le-l2270', 325, -368, 260, Ws.lincoln2270], ['le-b754', 119, -428, 150, Ws.rails]]);
   // New since 2018.

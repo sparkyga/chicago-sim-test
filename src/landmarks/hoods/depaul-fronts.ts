@@ -23,8 +23,10 @@ export interface Row {
   /** Windows of one storey: middle, width, sashes side by side. */ v: [number, number, number?][];
   /** What is over a window, and the colour of a cloth there. */ o?: 'stone' | 'arch' | 'round' | 'hood' | 'brick' | 'none' | 'awning'; oc?: number;
   /** Bays: left, right, foot, top, shape, colour, whether a cone sits on it. */ bay?: [number, number, number, number, 'slant' | 'square' | 'round', number, boolean?][];
+  /** Stretches of the wall in a colour of their own, such as a bay that is in the outline. */ tint?: [number, number, number][];
   /** Balconies: left, right, floors, kind. */ bal?: [number, number, number[], 'iron' | 'glass' | 'recess'][];
   /** Depth of the roof behind a gable; outline of a house the survey has too low, which is then drawn whole. */ back?: number; ring?: XZ[];
+  /** More cloth: left, right, bottom, top, colour. */ cloth?: [number, number, number, number, number][]; /** A stretch of the wall that stands higher: left, right, metres. */ step?: [number, number, number]; /** Wide flat arches at the ground: middle and width. */ porch?: [number, number][];
   belt?: number[]; /** Edge of the roof: kind, colour, height. */ top?: ['cornice' | 'brackets' | 'corbel' | 'coping' | 'pediment' | 'step' | 'battlement' | 'gable' | 'tile', number, number];
   shop?: Shop[]; /** A door of a home: middle, width in metres, threshold in metres, colour, what is over it. */ door?: [number, number, number, number, ('hood' | 'posts' | 'awning' | 'arch')?][];
   /** The ground floor of a home in another material: its top, colour, material. */ foot?: [number, number, Mat?];
@@ -52,12 +54,13 @@ export const draw = (r: Row) => (k: Kit) => {
   if (one) solid.push([one.t * Y, one.c, CODE[one.m ?? 'plain']]);
   const f = front(k, r.p, Y, [...solid, [Y, r.w, wall]]), L = f.panels.reduce((s, q) => s + q.l, 0), single = f.panels.length === 1, frame = r.f ?? DARK, h0 = r.o ?? 'stone';
   const top: Win = { frame, trim: r.s, sill: r.m !== 'boards', ...(h0 === 'stone' ? { head: 0.24 } : h0 === 'arch' ? { arch: 'seg', ring: 0.13 } : h0 === 'round' ? { arch: 'round', ring: 0.15 } : h0 === 'hood' ? { head: 0.2, hood: true } : h0 === 'brick' ? { arch: 'seg' } : {}), ...(r.m === 'boards' ? { ring: 0.11, head: undefined } : {}) };
+  for (const [a, b, c] of r.tint ?? []) { let s = 0; for (const q of f.panels) { const m = (s + q.l / 2) / L; s += q.l; if (m > a && m < b) q.paint(...solid, [Y, c, 0]); } }
   // Windows of the flat wall. Where a bay or a recess is, there are none.
   const taken = (u: number, y: number) => (r.bay ?? []).some((b) => single && u > b[0] - 0.01 && u < b[1] + 0.01 && y > b[2] - 0.05 && y < b[3]) || (r.bal ?? []).some((b) => b[3] === 'recess' && u > b[0] && u < b[1] && b[2].some((v) => y > v - 0.03 && y < v + 0.14));
   for (const [j, [a, b]] of r.n.entries()) for (const [i, [u, w, n = 1]] of r.v.entries()) if (!taken(u, a)) {
     const [q, s] = spot(f, u), l = Math.min(w * L, Math.max(0.5, Math.min(s, q.l - s) * 2 - 0.12)); if (l < 0.45) continue; const wide = l / n > 1.5;
     q.win(s, a * Y, l, (b - a) * Y, { ...top, cols: wide ? Math.max(2, Math.round(l / 1.1)) : n, rows: wide ? [] : [0.52], on: (i * 5 + j * 3 + r.v.length + Math.round(Y * 7)) % 6 === 1 });
-    if (h0 === 'awning') barrel(q, s, l + 0.24, a * Y + (b - a) * Y * 0.72, (b - a) * Y * 0.34, 0.55, r.oc ?? DARK);
+    if (h0 === 'awning') barrel(q, s, l + 0.24, a * Y + (b - a) * Y * 0.72, (b - a) * Y * 0.38, 0.8, r.oc ?? DARK);
   }
   for (const [u, w, y, c, over] of r.door ?? []) {
     const [q, s] = spot(f, u), hi = 2.35; q.door(s, y, w, over === 'arch' ? hi + 0.35 : hi, c, { ...top, sill: false, head: over ? undefined : top.head, hood: false, ...(over === 'arch' ? { arch: 'round', ring: 0.3 } : {}) }); if (y > 0.3) q.stoop(s, w + 0.5, y, { color: r.s });
@@ -76,21 +79,24 @@ export const draw = (r: Row) => (k: Kit) => {
   }
   for (const [a, b, y0, y1, shape, c, cone] of r.bay ?? []) if (single) {
     const q = f.panels[0], w = (b - a) * L, d = shape === 'square' ? 0.6 : Math.min(0.95, w * 0.32), g = y0 * Y < 1.6;
-    q.oriel(a * L, b * L, g ? 0.02 : y0 * Y, y1 * Y, d, c, c === r.w ? wall : 0, (p, i) => { for (const [j, [e, t]] of r.n.entries()) if (e > y0 - 0.02 && t < y1 + 0.04 && p.l > 0.5) { const n = p.l > 2.3 ? 3 : p.l > 1.5 ? 2 : 1; p.win(p.l / 2, e * Y, p.l * (p.l > 1.2 ? 0.8 : 0.66), (t - e) * Y, { frame, trim: r.s, cols: n, sill: c === r.w, head: c === r.w && h0 === 'stone' ? 0.2 : undefined, on: (i + j * 2) % 5 === 1 }); if (c !== r.w && p.l > 1) p.box(p.l / 2, e * Y - 0.62, p.l * 0.8, 0.4, 0.04, c, 0); } }, { round: shape === 'round', foot: g ? 0 : 0.55, capColor: c, slant: shape === 'square' ? 0.02 : undefined, cone: cone ? 1.8 : 0 });
+    q.oriel(a * L, b * L, g ? 0.02 : y0 * Y, y1 * Y, d, c, c === r.w ? wall : 0, (p, i) => { for (const [j, [e, t]] of r.n.entries()) if (e > y0 - 0.02 && t < y1 + 0.04 && p.l > 0.5) { const n = p.l > 2.3 ? 3 : p.l > 1.5 ? 2 : 1; p.win(p.l / 2, e * Y, p.l * (p.l > 1.2 ? 0.8 : 0.66), (t - e) * Y, { frame, trim: r.s, cols: n, sill: c === r.w, head: c === r.w && h0 === 'stone' ? 0.2 : undefined, on: (i + j * 2) % 5 === 1 }); if (c !== r.w && p.l > 1) p.box(p.l / 2, e * Y - 0.62, p.l * 0.8, 0.4, 0.04, c, 0); } }, { round: shape === 'round', foot: g ? 0 : Math.max(0.08, Math.min(0.55, r.shop ? y0 * Y - r.shop[0].t * Y : 0.55)), capColor: c, slant: shape === 'square' ? 0.02 : undefined, cone: cone ? 1.8 : 0 });
   }
   for (const [a, b, ys, kind] of r.bal ?? []) for (const y of ys) {
     const [q, m] = spot(f, (a + b) / 2), w = Math.min((b - a) * L, q.l - 0.1), h = kind === 'glass' ? 0.95 : 0.9, c = kind === 'glass' ? 0x9fb4b8 : 0x26292b, rail = (S: ReturnType<Panel['go']>, x: number, v: number) => { if (kind === 'glass') { S.quad([x, v + 0.05, w / 2], [x, v + 0.05, -w / 2], [x, v + h, -w / 2], [x, v + h, w / 2], 0x8fb0b4, G, true); S.box(x, v + h, 0, 0.05, 0.05, w, c); } else bars(S, x, w / 2, -w / 2, v, h, c); };
-    if (kind === 'recess') { const t = r.n.find((e) => e[1] > y + 0.08 && e[0] < y + 0.16)?.[1] ?? y + 0.2; q.win(m, y * Y, w, Math.max(1.9, (t - y) * Y), { rows: [], frame: 0x1b1e20, sill: false, glass: 0x14171a, arch: h0 === 'arch' ? 'seg' : undefined }); rail(q.go(m), 0.03, y * Y); f.p.frame(); continue; }
-    const S = q.go(m), d = w > 3.2 ? 1.3 : w > 2 ? 0.9 : 0.4; S.box(d / 2, y * Y - 0.06, 0, d, 0.12, w, d < 0.5 ? c : 0x4a4d4f, CUT); rail(S, d - 0.04, y * Y); for (const e of [1, -1]) if (d > 0.5) { S.beam([0, y * Y + h, (e * w) / 2], [d, y * Y + h, (e * w) / 2], 0.045, c); S.quad([0, y * Y, (e * w) / 2], [d, y * Y, (e * w) / 2], [d, y * Y + 0.06, (e * w) / 2], [0, y * Y + 0.06, (e * w) / 2], c, 0, true); S.beam([0, y * Y + h / 2, (e * w) / 2], [d, y * Y + h / 2, (e * w) / 2], 0.03, c); } f.p.frame();
+    if (kind === 'recess') { const t = r.n.find((e) => e[1] > y + 0.08 && e[0] < y + 0.16)?.[1] ?? y + 0.2; q.win(m, y * Y, w, Math.max(1.9, (t - y) * Y), { rows: [], frame: 0x1b1e20, sill: false, glass: 0x14171a, arch: h0 === 'arch' ? 'seg' : undefined }); const S = q.go(m), H1 = Math.max(1.9, (t - y) * Y); S.quad([-0.12, y * Y, w / 2 - 0.04], [-0.12, y * Y, -w / 2 + 0.04], [-0.12, y * Y + H1 * 0.86, -w / 2 + 0.04], [-0.12, y * Y + H1 * 0.86, w / 2 - 0.04], 0x2b2624); S.quad([-0.1, y * Y, w * 0.32], [-0.1, y * Y, -w * 0.2], [-0.1, y * Y + H1 * 0.72, -w * 0.2], [-0.1, y * Y + H1 * 0.72, w * 0.32], 0x35434b, G); for (const z of [0.32, 0.06, -0.2]) S.box(-0.09, y * Y + H1 * 0.36, z * w, 0.03, H1 * 0.72, 0.06, 0x17191b, 0, 'ktb'); rail(S, 0.03, y * Y); f.p.frame(); continue; }
+    const S = q.go(m), d = w > 3.2 ? 1.3 : w > 2 ? 0.9 : 0.4; S.box(d / 2, y * Y - 0.06, 0, d, kind === 'iron' ? 0.06 : 0.12, w, kind === 'iron' ? c : 0x4a4d4f, CUT); rail(S, d - 0.04, y * Y); for (const e of [1, -1]) if (d > 0.5) { S.beam([0, y * Y + h, (e * w) / 2], [d, y * Y + h, (e * w) / 2], 0.045, c); S.quad([0, y * Y, (e * w) / 2], [d, y * Y, (e * w) / 2], [d, y * Y + 0.06, (e * w) / 2], [0, y * Y + 0.06, (e * w) / 2], c, 0, true); S.beam([0, y * Y + h / 2, (e * w) / 2], [d, y * Y + h / 2, (e * w) / 2], 0.03, c); } f.p.frame();
   }
+  for (const [a, b, y0, y1, c] of r.cloth ?? []) { const [q, m] = spot(f, (a + b) / 2), w = (b - a) * L; awning(f, m - w / 2, m + w / 2, y0 * Y, c, { d: 0.9, h: (y1 - y0) * Y, i: f.panels.indexOf(q) }); }
+  for (const [u, w] of r.porch ?? []) { const [q, m] = spot(f, u); q.win(m, 0.05, w * L, Y * 0.44, { arch: 'seg', cols: 3, rows: [], frame: DARK, glass: 0x1c2124, sill: false }); }
+  if (r.step) { const [a, b, h] = r.step, q = f.panels[0]; q.box(((a + b) / 2) * L, Y - 0.02, (b - a) * L, h, 0.3, r.w, wall, -0.3); q.box(((a + b) / 2) * L, Y + h, (b - a) * L + 0.2, 0.14, 0.5, r.top?.[1] ?? r.s, CUT, -0.4); }
   for (const y of r.belt ?? []) f.course(y * Y, y * Y + 0.16, 0.06, r.s);
   if (r.top) {
-    const [kind, c, h] = r.top, e = Math.max(0.25, h * Y); // under a gable the wall itself goes on
+    const [kind, c, h] = r.top, e = Math.min(1.15, Math.max(0.25, h * Y)); // under a gable the wall itself goes on
     if (kind === 'cornice') f.cornice(Y - e, e, Math.min(0.5, 0.2 + e * 0.3), c); else if (kind === 'brackets') f.cornice(Y - e, e, Math.min(0.55, 0.25 + e * 0.35), c, 0.55); else if (kind === 'corbel') { f.cornice(Y - e, e * 0.8, 0.16, c, 0.4); f.course(Y - 0.16, Y, 0.1, r.s); } else if (kind === 'coping') f.course(Y - Math.min(0.35, e), Y, 0.07, c); else if (kind === 'tile') { f.course(Y - e, Y, 0.45, c, 0, f.panels.length, 0.02); }
     else if (kind === 'pediment') { f.cornice(Y - e * 0.7, e * 0.7, 0.45, c, 0.55); if (single) { const S = f.panels[0].go(), a = Math.min(1.6, L * 0.2); S.tri([0.42, Y, a], [0.42, Y, -a], [0.42, Y + a * 0.5, 0], mute(c), CUT); S.quad([0.45, Y, a], [0.45, Y + a * 0.5, 0], [-0.3, Y + a * 0.5, 0], [-0.3, Y, a], mute(c), CUT, true); S.quad([0.45, Y + a * 0.5, 0], [0.45, Y, -a], [-0.3, Y, -a], [-0.3, Y + a * 0.5, 0], mute(c), CUT, true); f.p.frame(); } }
     else if (kind === 'step' && single) { const q = f.panels[0]; q.box(L / 2, Y, L * 0.44, 0.7, 0.3, r.w, wall, -0.3); q.box(L / 2, Y + 0.7, L * 0.46, 0.12, 0.4, c, CUT, -0.34); f.course(Y - 0.12, Y, 0.06, c); }
     else if (kind === 'battlement' && single) { const n = Math.max(3, Math.round(L / 1.6)), q = f.panels[0]; for (let i = 0; i < n; i++) if (i % 2 === 0 || n < 4) { q.box((L * (i + 0.5)) / n, Y, L / n, 0.45, 0.3, r.w, wall, -0.3); q.box((L * (i + 0.5)) / n, Y + 0.45, L / n + 0.08, 0.1, 0.36, c, CUT, -0.33); } f.course(Y - 0.12, Y, 0.06, c); }
-    else if (kind === 'gable' && single) f.panels[0].gable(0, L, Y, Y + Math.max(1.4, e), r.w, wall, { trim: c, roof: 0x4a4d50, back: r.back ?? 9, over: 0.35 }); else f.course(Y - 0.2, Y, 0.07, c);
+    else if (kind === 'gable' && single) f.panels[0].gable(0, L, Y, Y + Math.max(1.4, h * Y), r.w, wall, { trim: c, roof: 0x4a4d50, back: r.back ?? 9, over: 0.35 }); else f.course(Y - 0.2, Y, 0.07, c);
   }
   f.done();
   for (const [u, y0, y1, t, c, ink] of r.hang ?? []) {
