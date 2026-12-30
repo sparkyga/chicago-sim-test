@@ -131,6 +131,7 @@ Waiting: `houses.bin` once after the last chain; then the lists. `streets.bin` h
 | 04:56 | 0.62 |
 | 05:06 | 0.63 |
 | 05:28 | 0.64 |
+| 07:14 | 0.65 |
 
 ## Tests on the way
 
