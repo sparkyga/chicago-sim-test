@@ -19,8 +19,10 @@ def picks(S, pics=None):
 # ------------------------------------------------------------------ what is known already
 GUESS = re.compile(r"guess|record|census|permit|licen[cs]e|^New brick house|no photo|\((?:[^()]*\b(?:county|survey|air|year)\b[^()]*)\)\s*$", re.I)
 SEEN = re.compile(r"\b(?:red|brown|tan|yellow|gold|golden|cream|white|grey|gray|black|blue|green|pale|dark|orange|rose|buff|pink|limestone|copper|violet)\b|\bbays?\b|window|sash|gable[ds]?\b|porch|cornice|door|stair|steps|boards|shingle|siding|arch|parapet|balcon|panel|trim|lintel|awning|frames|glass|canopy|painted|corner tower|turret|column|pier|band|brackets|after (?:a|the) (?:photo|picture|street)|seen from|street (?:camera|photo|picture)", re.I)
+LISTED = re.compile(r'photos? in (?:a )?listings?\b|listing photo|picture its listing', re.I)  # rests on a photo of a listing: a sure street photo takes its place
 def guessed(p):
     """Was this page of the book written from records, without anybody seeing the front? Such a page gives way to a photo."""
+    if LISTED.search(p['what']) and not re.search(r'after a street picture of 20|street photo of 20', p['what']): return not p.get('made')
     if str(p.get('file')).endswith('Streets'): return False  # main streets looked at one by one
     if re.search(r'after a street picture of 20', p['what']): return False  # read by hand off a picture, whatever else the page rests on
     if p.get('file') == 'rest': return not p.get('made') and not re.search(r'(?<!no )(?<!air )(photo|picture)', p['what'])  # that file says of itself that nobody has seen these fronts
