@@ -58,7 +58,7 @@ if __name__ == '__main__':
             if st.meta(p[0]).get('sequence') in TILTED: continue
             cam = (p[8], -p[9]); fr = frame(b['poly'], b.get('h') or 8, cam, faces(b.get('tags')), not p[5]); f, r, d, u0, s, v0 = fr
             if d < 2: continue
-            o = DRIFT.get(p[0]); off = o[1] * (1 if r[o[0]] > 0 else -1) if o and p[5] and o[2] > 2 and o[3] > 0.07 and abs(o[1]) < 6.5 else 0
+            o = DRIFT.get(p[0]); off = o[1] * (1 if r[o[0]] > 0 else -1) if o and p[5] and o[2] > 2 and o[3] > (0.03 if o[2] > 7 else 0.07) and abs(o[1]) < 6.5 else 0
             try: im = photo(p[0], f, r, u0 + (SHIFT + off) / d, s, v0)
             except Exception as e: print(a, 'photo not read', str(e)[:80]); im = None
             if im is None: continue
@@ -69,7 +69,7 @@ if __name__ == '__main__':
         return a, b, ims, g
     with cf.ThreadPoolExecutor(3) as ex: R = list(ex.map(one, L))
     if E.get('GAME') != '0':
-        J = [g for *_, g in R if g and not (E.get('KEEP') and os.path.exists(f"{out}/g_{g['a']}.jpg"))]; json.dump(dict(W=W, H=H, up=UP, out=out, L=J), open(f'{out}/jobs.json', 'w'))
+        json.dump(dict(L=[g for *_, g in R if g]), open(f'{out}/all.json', 'w')); J = [g for *_, g in R if g and not (E.get('KEEP') and os.path.exists(f"{out}/g_{g['a']}.jpg"))]; json.dump(dict(W=W, H=H, up=UP, out=out, L=J), open(f'{out}/jobs.json', 'w'))
         if J: # two browsers, half the list each
             P = [subprocess.Popen(['slot', 'web', 'node', '.v2/bin/pairs.cjs', f'{out}/jobs.json', str(k)]) for k in range(2 if len(J) > 8 else 1)]; [p.wait() for p in P]
     n = ROWS * COLS; cw = (N + 1) * (W + 4) + 8; ch = H + 20

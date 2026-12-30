@@ -1,0 +1,84 @@
+#!/usr/bin/env python3
+"""readings: pages of the book out of what helpers read from street photos (one JSON object a house, see .v2/briefs/reading.md).
+
+  .venv/bin/python .v2/bin/readings.py src/world/book/southport-seen.ts southportSeen "Heading of the file" a.jsonl [b.jsonl …]
+Writes the whole file again each time. A house gets a page if it was clearly another one (fit 0 or 1), or has no page and small faults (fit 2, clearly seen). Houses drawn by hand (`made`) are left and listed.
+Single-line pages that stand for the same house in other files of the part are taken out; what they know of the outline (flat, high, round, roof) goes along."""
+import glob, gzip, json, math, os, re, subprocess, sys
+os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../..')); sys.path[:0] = ['pipeline']
+import shapely, look
+OUT = os.environ.get('OUT', '/tmp/v2out'); out, name, head, files = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4:]; PRE = os.environ.get('OLD', 'southport,wrigleyville').split(',')
+osm, B = look.load(); T = shapely.STRtree([b['poly'] for b in B])
+def house(x, z): k = T.query(shapely.Point(x, -z), predicate='intersects'); return int(k[0]) if len(k) else None
+# every page as it comes out, without those of this file
+f = f'{OUT}/full.json'; src = open('.v2/bin/pages.mjs').read(); src = re.sub(r"P\.push\(\[g\.at.*", "P.push(g);", src); src = re.sub(r"writeFileSync\(process.argv\[2\], JSON.*?rmSync", "writeFileSync(process.argv[2], JSON.stringify({ P, hung: HUNG })); rmSync", src, flags=re.S)
+keep = open(out).read() if os.path.exists(out) else None
+if True: open(out, 'w').write(f"import type {{ Page }} from './index';\nexport const {name}: Page[] = [];\n")
+tmp = '.v2/bin/_full.mjs'; open(tmp, 'w').write(src)
+try: subprocess.run(['node', tmp, f], check=True, stdout=subprocess.DEVNULL)
+finally: os.remove(tmp)
+J = json.load(open(f)); old = {}
+for p in J['P']:
+    k = house(*p['at'])
+    if k is not None: old.setdefault(k, p)
+MEM = os.path.join(os.path.dirname(files[0]), 'older-pages.json'); mem = json.load(open(MEM)) if os.path.exists(MEM) else {}  # what the pages said that this file has replaced
+for at, p in mem.items(): k = house(*map(float, at.split(','))); old.setdefault(k, p)
+hung = {house(h[0], h[1]) for h in J['hung'] if len(h) < 3 or not h[2]}
+SAY = dict(kind='frame brick greystone courtyard store modern industrial bigbox'.split(), trim='limestone grey cream brown white dark green red'.split(), frame='black white green brown cream grey oxblood bronze'.split(), metal='black green brown cream'.split(), win='tall pair triple small steel wide slider french'.split(), head='stone arch round brick hood none wood full'.split(), top='coping metal stone step curve gable mansard piers'.split(), edge='none band frieze corbel'.split(), bay='none slant square turret'.split(), porch='none hood posts piers wide stack awning canopy slab'.split())
+SEEN = json.load(gzip.open('.v2/seen.json.gz'))['p']
+rows, left, seen = [], [], {}
+for q in files:
+    for l in open(q):
+        d = json.loads(l) if l.strip() else None
+        if d: seen[d['at']] = {**seen.get(d['at'], {}), **d}
+for at, d in seen.items():
+    x, z = map(float, at.split(',')); k = house(x, z); o = old.get(k); b = B[k]; t = b.get('tags') or {}; addr = f"{t.get('addr:housenumber', '')} {t.get('addr:street', '').replace('North ', 'N ').replace('West ', 'W ').replace(' Street', '').replace(' Avenue', '').replace(' Place', ' Pl')}".strip()
+    if d.get('skip') or not d.get('see') or d.get('fit') is None or not d.get('kind') or d['fit'] == 3: continue
+    if (o and o.get('made')) or k in hung: 
+        if d['fit'] <= 1 or d.get('note'): left.append(f"{at} {addr} fit {d['fit']}: {d.get('note', '')[:300]}")
+        continue
+    if d['fit'] == 2 and (o or d['see'] < 2 or 'wall' not in d): continue
+    v = {}; P = o or {}; pitched = b.get('roof') is not None
+    for a, w in SAY.items():
+        if d.get(a) in w: v[a] = d[a]
+    if d.get('fl'): v['floors'] = int(d['fl'])
+    for a in ('high', 'round', 'roof'):
+        if a in P: v[a] = P[a]
+    if d.get('round'): v['round'] = True
+    if d.get('gable') is False and (pitched or P.get('flat')): v['flat'] = True
+    if d.get('gable') and not pitched and v.get('top') in (None, 'coping'): v['top'] = 'gable'
+    if d.get('gable') and pitched and v.get('kind') == 'frame': v.pop('top', None)
+    if 'top' not in v and not d.get('gable'): v['top'] = 'coping'
+    if v.get('top') == 'metal' and 'metal' not in v: v['metal'] = 'brown'
+    if d.get('wall'): v['wall'] = '0x' + d['wall'][1:].lower()
+    if d.get('side_wall'): v['side'] = '0x' + d['side_wall'][1:].lower()
+    if 'marks' in d: v['marks'] = [m for m in d['marks'] if m in ('belt', 'quoins', 'garden', 'rough')]
+    if d.get('steps') is not None and not d.get('shop'): v['base'] = round(max(0.15, min(1.65, d['steps'] * 0.17)) / 0.15) * 0.15; v['base'] = round(v['base'], 2)
+    if d.get('door') is not None: v['door'] = round(min(0.9, max(0.1, float(d['door']))), 2)
+    if d.get('shop') or d.get('sells') or v.get('kind') == 'store': v['shop'] = True
+    if d.get('sells'): v['sells'] = d['sells'] if isinstance(d['sells'], str) else d['sells'][0]
+    if P.get('sells') and v.get('shop') and 'sells' not in v: v['sells'] = P['sells']
+    if d.get('type'): v['type'] = d['type']
+    n = re.sub(r"\s+", ' ', d.get('note') or '').replace("'", '’'); n = re.split(r'(?<=[.;]) ', n); s = ''
+    for part in n:
+        if len(s) + len(part) > 170 and s: break
+        s += (' ' if s else '') + part
+    s = re.sub(r'\b(Metres|WALL)\b.*$|\(records[^)]*\)', '', s).strip(); s = s[:1].lower() + s[1:]; S_ = sorted(SEEN.get(at, []), key=lambda p: (-p[7], -p[5])); year = S_[0][1][:4] if S_ else '2024'
+    word = {'frame': 'boards', 'brick': 'brick', 'greystone': 'grey stone', 'store': 'a shop with floors above' if v.get('floors', 1) > 1 else 'a shop', 'courtyard': 'a block of flats', 'modern': 'a newer building', 'industrial': 'a workshop', 'bigbox': 'a store'}[v['kind']]
+    v['what'] = f"{addr}: {s.rstrip('.; ') if s and re.search('brick|board|stone|shingle|flat|house|shop|box', s[:60]) else word + (', ' + s.rstrip('.; ') if s else '')}; street photo of {d.get('year', year)}" + (', only partly seen' if d['see'] < 2 else ''); rows.append((k, x, z, v, o))
+    if o: mem[at] = {a: o[a] for a in ('high', 'round', 'roof', 'flat', 'sells') if a in o}
+order = 'what kind floors base high flat round wall side roof trim frame metal win head top edge marks set bay door porch shop sells type'.split()
+def lit(a, v): return v if a in ('wall', 'side', 'roof') and isinstance(v, str) else hex(v) if a in ('wall', 'side', 'roof') else 'true' if v is True else 'false' if v is False else str(v) if isinstance(v, (int, float)) else '[' + ', '.join(f"'{m}'" for m in v) + ']' if isinstance(v, list) else "'" + v + "'"
+T_ = "import type { Page } from './index';\n\n/** " + head + " */\nexport const " + name + ': Page[] = [\n' + ''.join('  { at: [%s, %s], %s },\n' % (x, z, ', '.join(f'{a}: {lit(a, v[a])}' for a in order if a in v)) for _, x, z, v, _ in rows) + '];\n'
+open(out, 'w').write(T_)
+gone = {r[0] for r in rows}; n = 0
+for g in glob.glob('src/world/book/*.ts'):
+    if g == out or not any(os.path.basename(g).startswith(p) for p in PRE): continue
+    L = open(g).read().split('\n'); K = []
+    for l in L:
+        m = re.match(r'\s*\{ at: \[(-?[\d.]+), (-?[\d.]+)\].*\},\s*$', l)
+        if m and house(float(m[1]), float(m[2])) in gone: n += 1; continue
+        K.append(l)
+    if len(K) != len(L): open(g, 'w').write('\n'.join(K))
+json.dump(mem, open(MEM, 'w'), indent=0)
+print(len(rows), 'pages,', n, 'older single lines taken out,', len(left), 'drawn by hand and left:'); print('\n'.join(left))

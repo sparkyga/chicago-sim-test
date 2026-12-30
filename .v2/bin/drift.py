@@ -14,7 +14,7 @@ def line(m):  # for each column the row that parts sky above from things below b
 if __name__ == '__main__':
     S = json.load(gzip.open('.v2/seen.json.gz'))['p']; osm, B = look.load(); T = shapely.STRtree([b['poly'] for b in B]); C = collections.defaultdict(list); K = np.arange(-7, 7.01, 0.25)
     for o in sys.argv[1:]:
-        for g in json.load(open(f'{o}/jobs.json'))['L']:
+        for g in json.load(open(f'{o}/all.json'))['L']:
             f = f"{o}/g_{g['a']}.jpg"
             if not os.path.exists(f): continue
             x, z = map(float, g['a'].split(',')); G = np.asarray(Image.open(f)); H, W = G.shape[:2]; pairs.W, pairs.H = W, H
@@ -26,7 +26,7 @@ if __name__ == '__main__':
                 if im is None: continue
                 q = line(sky(np.asarray(im), False)) * s * d; t = line(sky(G, True)) * s * d; ok = (t > 0.5) & (t < (H - 3) * s * d); e = []
                 for k in K: o_ = pad + int(round(k / d / s)); v = q[o_:o_ + W]; e.append(float(np.minimum(np.abs(v - t), 4)[ok].mean()) if ok.sum() > 50 else 0)
-                ax = 0 if abs(r[0]) > abs(r[1]) else 1; e = np.array(e); C[st.meta(p[0]).get('sequence')].append((p[0], p[8], -p[9], ax, e if r[ax] > 0 else e[::-1], abs(d))); break
+                ax = 0 if abs(r[0]) > abs(r[1]) else 1; e = np.array(e); go = (st.rot(st.meta(p[0])['computed_rotation']).T @ np.array([0, 0, 1.0]))[ax]; C[st.meta(p[0]).get('sequence') + (' up' if go > 0 else ' down')].append((p[0], p[8], -p[9], ax, e if r[ax] > 0 else e[::-1], abs(d))); break
     F = os.environ.get('OUT', '/tmp/v2out') + '/drift.json'; D = json.load(open(F)) if os.path.exists(F) else {}
     # One picture alone may err (trees, wires), its neighbours on the same drive have about the same fault: every picture takes the mean of those within some 40 m, both sides of the street together.
     for q, L in sorted(C.items(), key=lambda a: -len(a[1])):
