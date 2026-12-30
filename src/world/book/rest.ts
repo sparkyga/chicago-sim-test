@@ -11,7 +11,7 @@ const wood = (at: [number, number], what: string, o: Say): Page => ({ at, what: 
 
 export const rest: Page[] = [
   // Lake View West
-  { at: [-1342.2, -1271.1], what: '2721 to 2733 N Bosworth, 1988: town houses in two long rows, three floors, plain brick; records, no photo', kind: 'modern', floors: 3, flat: true, wall: 0xa06a52, side: 0xa06a52, trim: 'cream', frame: 'white', win: 'pair', head: 'none', top: 'coping', edge: 'band', marks: ['belt'], round: true },
+  { at: [-1342.2, -1271.1], what: '2721 to 2733 N Bosworth, 1988: town houses in two long rows, red brick with bands of pale stone, two floors and a low row of small windows on top; street photo of July 2023', kind: 'brick', floors: 2, flat: true, wall: 0x93544a, side: 0x93544a, trim: 'limestone', frame: 'black', win: 'pair', head: 'none', top: 'coping', edge: 'band', marks: ['belt'], round: true },
   late([-1824, -1450.3], '1725 W Wolfram, 2003: a wide house of two floors over a cellar, buff brick, a square bay', { floors: 2, base: 1.4, flat: false, wall: 0xb99d74, side: 0xb39c7c, bay: 'square', porch: 'slab', win: 'triple' }),
   late([-1835.7, -1449.7], '1729 W Wolfram, 2005: a wide house of two floors over a cellar, limestone front, bricks behind', { floors: 2, base: 1.4, flat: false, wall: 0xd3cab6, side: 0xa3806a, porch: 'hood', win: 'tall', marks: ['quoins', 'belt'] }),
   late([-1846.4, -1451], '1731 W Wolfram, 2004: a wide house of two floors over a cellar, brown red brick', { floors: 2, base: 1.4, flat: false, wall: 0x84493a, side: 0x9c6a56, trim: 'cream', frame: 'white', bay: 'slant', porch: 'posts' }),

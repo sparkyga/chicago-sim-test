@@ -61,5 +61,6 @@ export function wedge(k: Kit) {
 }
 /** The mapped building goes; the group itself is registered with the houses beside it. */
 export function clybourn(g: Game) {
+  g.world.clearing([[-2611.5, -1543], [-2605.5, -1543], [-2605.5, -1537], [-2611.5, -1537]], { furniture: false, cars: false }); // a tree in the middle of the broad walk of the Lathrop Homes
   g.world.clearing([[-2604, -1641], [-2588, -1657], [-2551.6, -1657], [-2549.8, -1591.5], [-2554, -1591.5]], { buildings: true, doors: true, cars: false, trees: false }); pavedTo(g, [-2553.58, -1592.74], [-2550.54, -1594.04], 1.8);
 }
