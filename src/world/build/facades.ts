@@ -160,18 +160,18 @@ export function buildFacades(p: Pack, land?: { at(x: number, z: number): number 
       if (ground) storey = fh;
       sb = sk + 16 * Math.round((ground ? K.b0 : 0.3) / 0.15);
       const flat: number[] = [], holes: number[] = [];
-      let to = idx, flank: ReturnType<typeof flankOf> = null;
+      let to = idx, flank: ReturnType<typeof flankOf> = null, homely = false;
       /** One wall quad with its own coordinates. */
       const wall = (ax: number, az: number, bx: number, bz: number, u0: number, u1: number, L: number, yb: number, ha: number, hb: number, H: number, f: number, c: number[], w8 = 0, lv = levels) => {
         const dx = bx - ax, dz = bz - az, l = Math.hypot(dx, dz) || 1, nx = -dz / l, nz = dx / l, m0 = l2;
         if (st === STYLE.INDUSTRIAL && !shop && (f & 7) === 6 && !(f & (BAY | TRIM)) && L > 13 && !(l2 & MARK.GARDEN)) { if (told.some((n) => n[0] * nx + n[1] * nz > 0.7)) l2 |= MARK.GARDEN; else { told.push([nx, nz]); works ||= placeOf(next(WORKS)) + 1; } }
-        plan = st === STYLE.INDUSTRIAL && works && !(f & (SHOP | TRIM)) ? works : w8 > 255 ? w8 >> 8 /* a name over a shop, see nameId */ : f & (TRIM | SHOP) ? 0 : !K.plan ? 0 : (f & 7) === 6 && !(f & BAY) ? K.plan : flank && (f & 3) === 2 && !(f & BAY) ? K.plan | 7 : K.plan & ~7;
+        plan = st === STYLE.INDUSTRIAL && works && !(f & (SHOP | TRIM)) ? works : w8 > 255 ? w8 >> 8 /* a name over a shop, see nameId */ : f & (TRIM | SHOP) ? 0 : homely ? 15 : !K.plan ? 0 : (f & 7) === 6 && !(f & BAY) ? K.plan : flank && (f & 3) === 2 && !(f & BAY) ? K.plan | 7 : K.plan & ~7;
         entry = K.paint && f & SHOP && !(f & (BAY | TRIM)) ? K.paint : K.entry && !(f & SHOP) && (f & 7) === 6 && !(f & (BAY | TRIM)) ? (K.entry > 127 ? K.entry - 256 : K.entry) : 0;
         const w = vert(ax, yb, az, nx, 0, nz, c, u0, yb - o, L, H, f, lv, s8, w8);
         vert(bx, yb, bz, nx, 0, nz, c, u1, yb - o, L, H, f, lv, s8, w8);
         vert(bx, hb, bz, nx, 0, nz, c, u1, hb - o, L, H, f, lv, s8, w8);
         vert(ax, ha, az, nx, 0, nz, c, u0, ha - o, L, H, f, lv, s8, w8); plan = entry = 0; l2 = m0;
-        const I = (large || w8 && !(f & 3) && st !== STYLE.GARAGE) && !(f & TRIM) ? bigs : to; // also pictures and what is on plain sides
+        const I = (large && !homely || w8 && !(f & 3) && st !== STYLE.GARAGE) && !(f & TRIM) ? bigs : to; // also pictures and what is on plain sides
         I.push3(w, w + 1, w + 2); I.push3(w, w + 2, w + 3);
       };
       /** A piece of trim: four corners counter-clockwise from outside, with coordinates from 0 to its own width and height. */
@@ -228,7 +228,12 @@ export function buildFacades(p: Pack, land?: { at(x: number, z: number): number 
           /** A wall with shops, one piece for each of them: what its front is like stands where homes have the height of their ground floor. */
           const shopWall = (yt: number, L: number, H: number) => {
             const s0 = sb, m0 = l2;
-            for (const t of row!) { const k = plain ? FRONT.MADE : t.front; sb = sk + 16 * (k + (t.way && !plain ? 8 : 0)); l2 = (m0 & ~MARK.GARDEN) | (t.way > 0 ? MARK.GARDEN : 0); wall(ax + ux * t.u0, az + uz * t.u0, ax + ux * t.u1, az + uz * t.u1, t.u0, t.u1, L, y0, yt, yt, H, f, c, t.name); }
+            for (const t of row!) if (t.home) { // windows and a door like those on the side of a corner house; the floors over it are drawn with those over the shops
+              const l = t.u1 - t.u0, n = Math.max(2, Math.floor(l / 3.1)), back = t.u0 > L - t.u1 ? n - 2 : 1, y = Math.min(yt, o + SHOP_H + 0.05), at = (u: number): [number, number] => [ax + ux * u, az + uz * u], [px, pz] = at(t.u0), [qx, qz] = at(t.u1);
+              homely = true; sb = sk + 16 * 5; l2 = K.mark & (MARK.OLD | MARK.ROUGH); wall(px, pz, qx, qz, 0, l, l, y0, y, y, SHOP_H + 0.8, (f & ~(SHOP | 4)) | GROUND, c, Math.max(0, back) + 1, 1); homely = false;
+              { const w = a as unknown as { homes?: Map<number, [number, number, number]> }; (w.homes ??= new Map()).set(i, [t.u0, t.u1, t.u0 + ((Math.max(0, back) + 0.5) * l) / n]); }
+              if (yt > y) { sb = sk; l2 = m0 & ~MARK.GARDEN; wall(px, pz, qx, qz, t.u0, t.u1, L, y, yt, yt, H, f, c, t.name); }
+            } else { const k = plain ? FRONT.MADE : t.front; sb = sk + 16 * (k + (t.way && !plain ? 8 : 0)); l2 = (m0 & ~MARK.GARDEN) | (t.way > 0 ? MARK.GARDEN : 0); wall(ax + ux * t.u0, az + uz * t.u0, ax + ux * t.u1, az + uz * t.u1, t.u0, t.u1, L, y0, yt, yt, H, f, c, t.name); }
             sb = s0; l2 = m0;
           };
           /** The same for a wall that is drawn in other pieces, under a gable or at a cut corner. */
@@ -496,6 +501,7 @@ export function buildFacades(p: Pack, land?: { at(x: number, z: number): number 
               piece(P(u - t, d1, y0), P(u + t, d1, y0), P(u + t, d1, y1), P(u - t, d1, y1), rim); piece(P(u + t, 0.02, y0), P(u - t, 0.02, y0), P(u - t, d1, y0), P(u + t, d1, y0), rim);
             };
             row.forEach((t, k) => {
+              if (t.home) return;
               const mid = (t.u0 + t.u1) / 2, p0 = P(mid, 1.5, 0), w = under(p0[0], p0[2]), roll = dice(sd, 40 + k), old = t.front === FRONT.MADE, word = (t.trade - 1) * 2, number = a.bnum?.[b] ?? 0;
               const flatU = t.way < 0 ? t.u0 + 0.92 : t.u1 - 0.92;
               if (t.way) { // the number over the door to the flats, and their bells

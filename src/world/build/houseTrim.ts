@@ -284,8 +284,9 @@ export function houseTrim(a: Pack['a'], size: number, S: Shape, H: HeightGrid, p
       if ((st === STYLE.COURTYARD || st === STYLE.BRICK && K.plan && dice(K.row, 62) < 0.5) && k3 === 2 && !(vf[i] & COURT) && !plain && !pitched && !on && !shop && L > 4.5 && K.top === TOP.COPING && K.era > 1912 && K.era < 1936 && dice(K.row, 61) < 0.32) { S.at(c + ax, g, c + az, ang); tiles(S, L, lv <= 7 ? frontOf(KF, L, lv, shop, !!(vf[i] & 4)).bays : [], H0, K.row, tc, SHINGLE); }
       // The doors of shops and of big buildings, for people who come out of them.
       if (k3 === 2 && !plain) {
-        const F = shop ? null : frontOf(KF, L, lv, shop, !!(vf[i] & 4)), at = shop && L > 2.2 ? shopDoors(L, sd) : F?.bays[0]?.kind === 4 ? [F.bays[0].u] : [], o = F ? 0.5 : 0;
+        const F = shop ? null : frontOf(KF, L, lv, shop, !!(vf[i] & 4)), live = shop ? ((a as Record<string, unknown>).homes as Map<number, [number, number, number]> | undefined)?.get(i) : undefined, at = shop && L > 2.2 ? shopDoors(L, sd).filter((u) => !live || u < live[0] || u > live[1]) : F?.bays[0]?.kind === 4 ? [F.bays[0].u] : [], o = F ? 0.5 : 0;
         for (const u of at) { const X = c + ax + ux * u + nx * o, Z = c + az + uz * u + nz * o, k = kind(X + nx * 0.9, Z + nz * 0.9); if (k === 6 || k === 7 || k === 25 || F && k > 4) doors.push(X, Z, ang, F ? 0.95 : 0.9); }
+        if (live) { const X = c + ax + ux * live[2], Z = c + az + uz * live[2]; if (X > 0 && Z > 0 && X < size && Z < size) doors.push(X, Z, ang, 0.95); } // the side door of the home behind a corner shop
       }
       if (st === STYLE.DECK && k3 === 2 && vf[i] & 4 && !plain && !shop && H0 > 6) { const { u, w } = wayIn(L); S.at(c + ax + ux * (u + w / 2), g, c + az + uz * (u + w / 2), ang); parking(S); }
       // The balconies of a building that has them everywhere (late.ts): before the glass doors that the shader draws.
