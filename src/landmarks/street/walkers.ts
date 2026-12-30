@@ -470,7 +470,7 @@ export class Walkers {
       if (go) { nx += (tx / tl) * go * dt; nz += (tz / tl) * go * dt; } if (Math.abs(w.aside) > 0.02) { this.ahead(w, 0, p); const ax = nx - hz * w.aside * dt, az = nz + hx * w.aside * dt, far = Math.hypot(ax - p[0], az - p[1]); if (far < 1.25 || far < Math.hypot(P.x - p[0], P.z - p[1])) { nx = ax; nz = az; } else w.aside = 0; } // aside, but not off the walk
       const real = this.step(w, nx, nz, dt, you), moving = go > 0 || real > 0.3 * dt || want > 0; w.still = moving ? 0 : w.still + dt;
       P.mode = w.still < 0.25 && (moving || P.mode === 'walk') ? 'walk' : 'stand'; P.speed = go || w.pace;
-      if (moving) face(P, Math.atan2(-tx, -tz), 7, dt);
+      if (moving && (go || !(w.wait > 0))) face(P, Math.atan2(-tx, -tz), 7, dt); // whoever waits has been turned already, to the other side of the street
       if (w.mate) this.beside(w, dt);
       // Progress along the line is what they covered in its direction.
       if (go) {
