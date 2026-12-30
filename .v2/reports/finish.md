@@ -42,6 +42,7 @@ Began on ef04fc82, December 30, 02:12 UTC. Online before the round: 7a18865c.
 | photo-rest 1 | e37b83b75 | 108 houses after ordinary or second pictures; the turn of ordinary cameras is found from the edges of the houses, their place cannot be, so only readings that are sure become a page (13 of 13 right in a test on known houses) | one house in four at best can be told on an ordinary picture |
 | windows 2 | 33ed42889 | walls toward a street (4 m and more, homes, floors above the ground) without an opening up there: 0 of 27,269 on c04e2c71, 91 with windows 1, 0 of 27,159 now; as many openings on the second floor as in the photo on 73 of 100 homes with a photo (58 before windows 1, counted with the same tool); bays in the survey's outline with sashes; two pages after the neighbor's photo out; suite `rows` | big stores, towers and houses since 1945 with a type of their own are not in the count; a blank wall behind stairs at 917 W Fullerton (-154.7,-580.5) |
 | photo-factory 5 | with the lists after 9ceab4845 | all nineteen parts built again from their lines; mansards at the height of the survey with as many dormers as the photo has, gable windows arched and in groups, brick with half of the surplus red out (26 fronts measured beside their photos); `pairs.py AB=` lays before and after side by side | `papers` red since fronts 4: the tavern at 1655 N Sedgwick lost a side door to the rule for corner shops |
+| fronts 6 | abc6dd1ae | houses at the edge of a block of the map get steps, porches and front walks: of 1,193 whose front lies beyond an edge 843 had their steps in the wall, now 8.8 % of all 2,454 that look over an edge, of the others 7.3 %; new suite `borders`; the list of the paper round follows the door as drawn at 1655 N Sedgwick | a closed parapet on brick porches is next |
 
 ### Houses of the chain beside their photos
 
@@ -62,11 +63,19 @@ Forty pairs of a part, judged by a fresh helper with one prompt (`.v2/photos/jud
 
 Forty other houses in the first three counts, the forty of the third in the fourth; one helper each, a difference of five or so in a column is chance. The same forty of northcenter got 0, 11, 20, 9 from one helper and 2, 17, 17, 4 from another within ten minutes: the helpers differ more than the houses. For oldtown and depaul houses that the picture hides were left out. Named most in the fourth: wide porch missing or a small hood 24, colour 18, door or stairs 11, parapet or cornice 10.
 
+**Side by side**: the photo, the game before this round (c04e2c71) and now, before and after swapped by lot, trees left out, one fresh helper for each part who does not see which is which: which of the two follows the photo more closely?
+
+| Part | now closer | before closer | no difference |
+| --- | --- | --- | --- |
+| northcenter, 40 houses | 40 | 0 | 0 |
+
+All these houses have a page after a photo now, mostly after the very picture that the helper sees. So the number says that the drawing follows its photo. It says nothing about houses that no picture shows, and "closer" is not "right": see the grades above.
+
 ## Tiles, packs and lists
 
 To be made again after the last hand-ins, in this order: scripts for tiles (viaducts, walks, trees), `hung.ts`, strips of `aprons`, `hands.json`, `fences.bin`, `street.bin`, `alleys.bin`, `houses.bin`, `trunks.json`, `ways.bin` last.
 
-After every merge that changes shops, pages or `today.ts`: `python3 -I pipeline/boards.py` (only for `today.ts`), then `WRITE=1 node tests/tools/names.mjs` (`src/world/build/spread.ts`, 10 s), then `NEAR=1 node tests/sim/run.mjs near` (`src/landmarks/near.json`, 25 s). On a conflict in `boards.ts` or `spread.ts` take either side and run both. `houses.bin` by `pipeline/build_houses.py`, never in a part.
+After every merge that changes shops, pages or `today.ts`: `python3 -I pipeline/boards.py` (only for `today.ts`), then `WRITE=1 node tests/tools/names.mjs` (`src/world/build/spread.ts`, 10 s), then `NEAR=1 node tests/sim/run.mjs near` (`src/landmarks/near.json`, 25 s), then `BORDERS=1 node tests/sim/run.mjs borders` and `node tests/tools/walks.mjs --edges --fresh` (2 min). On a conflict in `boards.ts` or `spread.ts` take either side and run both. `houses.bin` by `pipeline/build_houses.py`, never in a part.
 
 Waiting: 3651 N Damen (-2347.4,-3153.4), three floors, for `raised.json`; `houses.bin` once after the last chain; then the lists. `streets.bin` has the tunnel at Oak Street from `pipeline/build_oakramp.py`, again after `build_streets.py`. `hands.json` because of gates on Lincoln Park West.
 
