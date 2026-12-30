@@ -17,6 +17,8 @@ Began on ef04fc82, December 30, 02:12 UTC. Online before the round: 7a18865c.
 | walkfree 2, done | 48cc883c, tiles after it | seven more tight stretches by hand, loose paving at Oak Street and in the rail yard; `aprons.ts` made on the new tiles | canal and harbor walls and 26 things in park paths not worked on, half of the park paths never looked at; that the fronts which stepped back stand right rests on the curb alone |
 | fronts 2 | 2ab2a3c9 | storeys over shops: of 478 buildings with shops in several blocks 165 had the storeys of their page, now 411; new words for pages: colour of the door, set back, a small gable over it, dormers | 30 that were right have one storey too few now, such as -3334.3,-3812.3 and -2925.5,-1898.1 |
 | northcenter 1 | 9ba51e92 | 160 fronts on the main streets by hand after photos (Lincoln, Western, Belmont, Clybourn, Damen, Addison, Irving Park); 1,064 ordinary houses after their own photo; Bell School's wing, the hall of St. Benedict, Galilee Church | of 40 houses compared after the first round 6 looked like another house and 19 clearly different, not counted again since; 3651 N Damen has three floors, the survey 5.5 m |
+| lincolnnorth 2, done (with broadway) | 5111e8af | the chain: 147 and 25 pages; Fullerton, Lakeview and Commonwealth after photos, 27 fronts; parts on the wall of 192 fronts in all | about 400 houses have only flat pictures of 2020 from 30 m and stay by rule; side streets not walked |
+| wickerpark 1 (with ukrainian, westtown) | 46ba7c7e | main streets (Milwaukee, North, Division, Damen, Ashland, Western, Elston): 1,020 buildings beside their photo, 380 pages, 45 fronts by hand; the chain: 303, 202 and 57 pages | many photos are slanting ones of 2018 and 2019; of 36 pairs 31 right, 3 a floor too few; dusk, snow, summer not looked at |
 
 ## Tiles, packs and lists
 
@@ -58,6 +60,7 @@ Waiting: 3651 N Damen (-2347.4,-3153.4), three floors, for `raised.json`; `house
 - 2ab2a3c9 (fronts 2): tsc, data, `book near` green.
 - f66ffd34 (fronts 1): `stoops alleys fronts free` green, and `visit passages seams landings` too.
 - 9ba51e92 (northcenter 1): tsc, data, `book near` green, no building with two pages of 19,203.
+- 46ba7c7e (lincolnnorth 2, wickerpark 1): tsc, data, `book near` green, no building with two pages of 19,782.
 
 ## The full set
 
