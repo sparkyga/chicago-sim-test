@@ -3,6 +3,25 @@ import type { Page } from './index';
 
 /** Every part of the book. If two pages are about one building, the first counts. A new part is one line. */
 export const PARTS: Record<string, Part<Page[]>> = {
+  // Fronts read off street photos. They stand first: where a page further down was only a guess, they count.
+  broadwayPhotos: part(() => import('./broadway-photos'), (m) => m.seen),
+  bucktownPhotos: part(() => import('./bucktown-photos'), (m) => m.seen),
+  depaulPhotos: part(() => import('./depaul-photos'), (m) => m.seen),
+  goldcoastPhotos: part(() => import('./goldcoast-photos'), (m) => m.seen),
+  gooseislandPhotos: part(() => import('./gooseisland-photos'), (m) => m.seen),
+  lakevieweastPhotos: part(() => import('./lakevieweast-photos'), (m) => m.seen),
+  lakeviewwestPhotos: part(() => import('./lakeviewwest-photos'), (m) => m.seen),
+  lincolneastPhotos: part(() => import('./lincolneast-photos'), (m) => m.seen),
+  lincolnnorthPhotos: part(() => import('./lincolnnorth-photos'), (m) => m.seen),
+  lincolnwestPhotos: part(() => import('./lincolnwest-photos'), (m) => m.seen),
+  nearnorthPhotos: part(() => import('./nearnorth-photos'), (m) => m.seen),
+  northcenterPhotos: part(() => import('./northcenter-photos'), (m) => m.seen),
+  oldtownPhotos: part(() => import('./oldtown-photos'), (m) => m.seen),
+  southportPhotos: part(() => import('./southport-photos'), (m) => m.seen),
+  ukrainianPhotos: part(() => import('./ukrainian-photos'), (m) => m.seen),
+  westtownPhotos: part(() => import('./westtown-photos'), (m) => m.seen),
+  wickerparkPhotos: part(() => import('./wickerpark-photos'), (m) => m.seen),
+  wrigleyvillePhotos: part(() => import('./wrigleyville-photos'), (m) => m.seen),
   rest: part(() => import('./rest'), (m) => m.rest),
   depaulfronts: part(() => import('./depaul-fronts'), (m) => m.depaulfronts),
   lakeviewwest: part(() => import('./lakeviewwest'), (m) => m.lakeviewwest),
@@ -37,6 +56,7 @@ export const PARTS: Record<string, Part<Page[]>> = {
   civic: part(() => import('./civic'), (m) => m.civic),
   diversey: part(() => import('./diversey'), (m) => m.diversey),
   lincolnnorthSides: part(() => import('./lincolnnorth-sides'), (m) => m.lincolnnorthSides),
+  lincolnnorthMain: part(() => import('./lincolnnorth-main'), (m) => m.lincolnnorthMain),
 };
 
 /** The squares of 256 m in which each part has pages, as [x, z] of their corners one after the other. The build writes them down (vite.config.ts); without them every part is loaded at once. */
