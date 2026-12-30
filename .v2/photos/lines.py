@@ -11,7 +11,7 @@ LEAF = 'red darkred orange yellow green darkgreen turquoise blue darkblue purple
 def line(s):
     v = [a.strip() for a in s.strip().strip('`').split('|')]
     if not v or not v[0].isdigit(): return None
-    v += ['-'] * (len(F) - len(v)); l = dict(zip(F, v)); l['bad'] = [k for k, r in OK.items() if l[k] not in ('-', '') and not re.fullmatch(r, l[k])]; l['n'] = int(l['n']); l['see'] = l['see'].lower()[:1] or 'h'
+    more = v[len(F):]; v += ['-'] * (len(F) - len(v)); l = dict(zip(F, v)); l['sure'] = int(more[0]) if more and more[0].isdigit() else -1; l['why'] = more[1] if len(more) > 1 else ''; l['bad'] = [k for k, r in OK.items() if l[k] not in ('-', '') and not re.fullmatch(r, l[k])]; l['n'] = int(l['n']); l['see'] = l['see'].lower()[:1] or 'h'
     for k in l['bad']: l[k] = '-' if k != 'see' else 'h'
     if l['leaf'] == '-' and (q := re.search(r'\b(red|blue|green|teal|turquoise|yellow|orange|black|white|brown|wooden|grey|purple)\b(?: (?!and|with|over|beside)\w+){0,2} doors?\b', l['note'].lower())): l['leaf'] = {'teal': 'turquoise', 'wooden': 'wood'}.get(q[1], q[1])  # lines from before there was a field for it
     if l['leaf'] not in LEAF: l['leaf'] = '-'
@@ -21,11 +21,13 @@ def line(s):
         if m == 'stone' and c not in STONE: c = {'lightgrey': 'grey', 'darkgrey': 'grey', 'beige': 'cream', 'yellow': 'tan'}.get(c, c); l['wall'] = f'{m} {c}'
         if c not in (BRICK if m == 'brick' else STONE if m == 'stone' else PAINT) and c not in PAINT: l['bad'].append('wall ' + l['wall']); l['wall'] = '-'
     return l
-def kept(part):
+def kept(part, rest=True):
     """The lines of a part that are kept as text in the repository, by place: {(x, z): (month, how sure the place of the camera is, line)}."""
-    f = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lines', part + '.txt'); out = {}
-    for s in (open(f) if os.path.exists(f) else []):
-        if (m := re.match(r'(-?[\d.]+),(-?[\d.]+)\|([\d-]+)\|([\d.-]+)\|(.*)', s)) and (l := line('0|' + m[5])): out[float(m[1]), float(m[2])] = (m[3], float(m[4]), l)
+    f = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lines', part); out = {}
+    for s in [s for e in (['-rest', ''] if rest else ['']) if os.path.exists(f + e + '.txt') for s in open(f + e + '.txt')]:  # PART-rest.txt: what was read later off other pictures, by sheets.py REST=1 and strips.py. PART.txt wins, unless it could not tell the wall or the floors
+        if (m := re.match(r'(-?[\d.]+),(-?[\d.]+)\|([\d-]+)\|([\d.-]+)\|(.*)', s)) and (l := line('0|' + m[5])):
+            if (o := out.get((float(m[1]), float(m[2])))) and '-' in (l['wall'], l['floors']) and '-' not in (o[2]['wall'], o[2]['floors']): continue
+            out[float(m[1]), float(m[2])] = (m[3], float(m[4]), l)
     return out
 def read(X):
     """All lines of a set, by number. A later file wins."""
@@ -47,8 +49,22 @@ if __name__ == '__main__':
         S = {s: v for s, v in S.items() if not all(n in R for n in v)}; K = sorted(S, key=lambda s: min(S[s]))
         while K:
             g = [s for s in K[:15] if s[0] == K[0][0]]; K = K[len(g):]; n = [a for s in g for a in S[s]]
-            print(f"First read {os.path.abspath(os.path.dirname(__file__))}/prompt.md: it is your task. Your sheets: {X}/{g[0]}.jpg to {g[-1]}.jpg, {len(g)} of them (houses {min(n)} to {max(n)}, 12 on a sheet). Read them all in one message, then write your lines to {X}/read/{g[0]}.txt. Look at nothing else.\n")
+            print(f"First read {os.path.abspath(os.path.dirname(__file__))}/{'strip' if re.search('-(strip|test)$', sys.argv[1]) else 'prompt'}.md: it is your task. Your sheets: {X}/{g[0]}.jpg to {g[-1]}.jpg, {len(g)} of them (houses {min(n)} to {max(n)}, {'about 4' if re.search('-(strip|test)$', sys.argv[1]) else 12} on a sheet). Read them all in one message, then write your lines to {X}/read/{g[0]}.txt. Look at nothing else.\n")
         sys.exit()
+    if '--keep' in sys.argv:  # the lines of PART-rest and PART-strip as text into lines/PART-rest.txt, where book.py finds them
+        part = sys.argv[1].rsplit('-', 1)[0]; f = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lines', part + '-rest.txt'); T = {}; n = collections.Counter()
+        for s in (open(f) if os.path.exists(f) else []): a, b = s.split('|', 1); T[a] = b
+        for e in ('strip', 'rest'):
+            Y = f'{D}/{part}-{e}'
+            if not os.path.exists(Y + '/sheets.json'): continue
+            J = json.load(open(Y + '/sheets.json'))
+            for k, l in read(Y).items():
+                j = J.get(str(k)); n[e, l['see']] += 1
+                if not j or l['see'] not in 'yp' or e == 'strip' and l["sure"] < 3: continue
+                if e == 'strip': l['note'] = l['note'] if l['note'] != '-' else ''; sure = 0.04
+                else: sure = j['shift'][2] if len(j['shift']) > 2 else 0
+                T[f"{j['at'][0]:g},{j['at'][1]:g}"] = f"{j['date'][:7]}|{sure:.3f}|" + '|'.join(str(l[q]) or '-' for q in F[1:]) + '\n'
+        open(f, 'w').writelines(f'{a}|{b}' for a, b in sorted(T.items(), key=lambda t: [float(v) for v in t[0].split(',')])); print(len(T), 'lines in', f, dict(n)); sys.exit()
     if '--proof' in sys.argv:
         t = {l['n']: l for s in open(sys.argv[3]) if (l := line(s))}; r = {l['n']: l for s in open(sys.argv[4]) if (l := line(s))} if len(sys.argv) > 4 else read(X); C = collections.defaultdict(lambda: [0, 0, 0]); W = []
         both = [n for n in t if n in r and t[n]['see'] in 'yp' and r[n]['see'] in 'yp']; print('seen by both', len(both), 'only by the helper', [n for n in t if n in r and t[n]['see'] in 'hw' and r[n]['see'] in 'yp'], 'only in truth', [n for n in t if n in r and t[n]['see'] in 'yp' and r[n]['see'] in 'hw'])

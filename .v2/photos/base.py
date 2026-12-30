@@ -50,8 +50,10 @@ def lay(p, X, Y, Z, wide, high):
     if p[7] == 'fisheye': q = np.hypot(xn, yn) + 1e-9; th = np.arctan(q); t = th * th; f = th / q
     else: t = xn * xn + yn * yn; f = 1
     g = 1 + k[1] * t + k[2] * t * t; bad = bad | (1 + 3 * k[1] * t + 5 * k[2] * t * t <= 0.1); f = k[0] * f * g * max(wide, high); return xn * f, yn * f, bad  # far outside the picture the lens formula turns back on itself
+TURN = {}  # turns of ordinary pictures that turn.py has mended
 def upright(p):
     """World to camera. Flat pictures that were taken upside down come turned round already."""
+    if p[2] in TURN: return TURN[p[2]]
     R = rot(p[5]); return np.diag([-1, -1, 1]) @ R if not p[4] and R[1, 2] > 0.3 else R
 def rot(r):
     r = np.array(r, float); a = np.linalg.norm(r)
@@ -90,7 +92,7 @@ def sight(p, h, b, H, T):
     if not p[4]:  # a flat picture has to hold the front
         if p[7] not in ('perspective', 'fisheye', 'brown') or not p[6]: return None
         U, Y = np.meshgrid(np.linspace(h['u0'], h['u1'], 5), np.linspace(-1.5, max(b['h'], 5) - 2.5, 5)); x, y, bad = lay(p, m[0] + r[0] * U - p[0], m[1] + r[1] * U - p[1], Y, 1, p[9] / p[8]); see = ~bad & (x > -0.5) & (y > -0.5) & (x < 0.5) & (y < 0.5 * p[9] / p[8])
-        if see[:4].mean() < 0.9 or see[4].mean() < 0.4: return None  # all of the wall, and some of its top
+        if see[:4].mean() < 0.6 or see[4].mean() < 0.2: return None  # most of the wall; the turn of such pictures is off by some degrees, turn.py mends it later
     clear = 0
     for t in (0.12, 0.5, 0.88):
         e = (m[0] + r[0] * (h['u0'] + w * t) + n[0] * 0.4, m[1] + r[1] * (h['u0'] + w * t) + n[1] * 0.4); l = shapely.LineString([p[:2], e]); clear += not any(H[int(i)] is not b and H[int(i)]['poly'].area > 25 for i in T.query(l, predicate='intersects'))

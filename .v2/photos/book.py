@@ -153,6 +153,7 @@ def without(text, at):
 def main():
     osm, H, T = city(); by = {b['id']: b for b in H}; best = {}; stat = collections.Counter()
     # The lines that are kept in the repository, then those of the sheets on this machine: they win.
+    early = set(kept_lines(part, False)); later = set(kept_lines(part)) - early  # lines/PART-rest.txt has a writer of its own (lines.py --keep)
     for at, (month, sure, l) in kept_lines(part).items():
         k = T.query(shapely.Point(at[0], -at[1]), predicate='within')
         if not len(k): continue
@@ -177,7 +178,8 @@ def main():
         return out
     os.makedirs('.v2/photos/lines', exist_ok=True)
     with open(f'.v2/photos/lines/{part}.txt', 'w') as o:  # so that this can run again on any machine when the book learns a new word
-        for l, j in sorted(best.values(), key=lambda a: a[1]['at']): o.write(f"{j['at'][0]:g},{j['at'][1]:g}|{j['date'][:7]}|{(j['shift'][2] if len(j['shift']) > 2 else 0):.3f}|" + '|'.join(str(l[k]) for k in F[1:]) + '\n')
+        for l, j in sorted(best.values(), key=lambda a: a[1]['at']):
+            if tuple(j['at']) not in later or 'sheet' in j: o.write(f"{j['at'][0]:g},{j['at'][1]:g}|{j['date'][:7]}|{(j['shift'][2] if len(j['shift']) > 2 else 0):.3f}|" + '|'.join(str(l[k]) for k in F[1:]) + '\n')
     S = [by[i] for i in best]; K = known(S); rows, gone, doubt = [], [], []
     for b, (how, old) in zip(S, K):
         l, j = best[b['id']]

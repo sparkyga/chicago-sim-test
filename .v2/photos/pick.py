@@ -75,7 +75,10 @@ def shows(p, b, year, new):
     if new: a = int(p[3][:4]) * 12 + int(p[3][5:7]) - int(new[:4]) * 12 - int(new[5:7]); return a >= 10
     return True
 def paged(part):
-    """Places that have a page after a photo, here or in any branch that is fetched."""
+    """Places that have a page after a photo, or a line with floors and a wall that the survey contradicts, here or in any branch that is fetched."""
     out = set(); f = f'src/world/book/{part}-photos.ts'; B = [b.strip() for b in subprocess.run(['git', 'branch', '-r', '--format=%(refname:short)', '--list', 'origin/claude/v2-finish-*'], capture_output=True, text=True).stdout.split() if 'photo-rest' not in b]
+    for e in ('', '-rest'):
+        g = f'.v2/photos/lines/{part}{e}.txt'
+        for s in [open(g).read() if os.path.exists(g) else ''] + [subprocess.run(['git', 'show', f'{b}:{g}'], capture_output=True, text=True).stdout for b in B]: out |= {(float(m[1]), float(m[2])) for m in re.finditer(r'^(-?[\d.]+),(-?[\d.]+)\|[^|]*\|[^|]*\|[yp]\|\d[^|]*\|[^|]*\|[^|]*\|\w+ \w+\|', s, re.M)}
     for s in [open(f).read() if os.path.exists(f) else ''] + [subprocess.run(['git', 'show', f'{b}:{f}'], capture_output=True, text=True).stdout for b in B]: out |= {(float(m[1]), float(m[2])) for m in re.finditer(r"^  \[(-?[\d.]+), (-?[\d.]+), '", s, re.M)}
     return out
