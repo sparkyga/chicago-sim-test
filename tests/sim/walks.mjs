@@ -53,7 +53,7 @@ for (const [url, job] of jobs) {
   for (let k = 0; k < steps.length; k += STOOP.n) { const [x, z, w, , , n, D, T, W, turn] = steps.slice(k, k + STOOP.n), c = Math.cos(w), e = -Math.sin(w), f = D + (n - 1) * T; if (!turn) F.push([x + c * f, z + e * f, c, e, W / 2, 1]); else F.push([x + c * (f + 0.55) - turn * 0 , z + e * (f + 0.55), turn * -e * -1 * -1, 0, 0.5, 2]); }
   for (let k = 0; k < doors.length; k += 4) if (Math.abs(doors[k + 3] - 0.95) < 1e-3) F.push([doors[k] + Math.cos(doors[k + 2]) * 0.6, doors[k + 1] - Math.sin(doors[k + 2]) * 0.6, Math.cos(doors[k + 2]), -Math.sin(doors[k + 2]), 0.6, 0]);
   for (const [x, z, c, e, w, what] of F) {
-    if (what === 2) continue; if (x < 0 || z < 0 || x >= size || z >= size || job.clear?.some((q) => q.what & 40 && inRing(q.ring, x, z))) continue;
+    if (what === 2) continue; if (!what && (x < 0 || z < 0 || x >= size || z >= size) || job.clear?.some((q) => q.what & 40 && inRing(q.ring, x, z))) continue;
     count.doors++; if (what) count.steps++;
     const p = (d, t) => [x + c * d - e * t, z + e * d + c * t], hard = (d, t) => { const q = p(d, t); return HARD.has(at(...q)); }, X = X0 + x, Z = Z0 + z;
     if (spot && Math.hypot(X - spot[0], Z - spot[1]) < 4) { console.log(X.toFixed(1), Z.toFixed(1), what ? 'steps' : 'level', c.toFixed(2), e.toFixed(2)); for (let t = -2.4; t <= 2.41; t += 0.2) { let l = ''; for (let d = -1; d < 12; d += 0.3) { const q = p(d, t), k = at(...q), b = rast(...q) === C.BUILDING; l += walk(...q) ? (HARD.has(k) ? '%' : 'w') : b ? 'H' : k < 0 ? '|' : ROAD.has(k) ? '=' : k === C.SIDEWALK ? '#' : HARD.has(k) ? '+' : '.'; } console.log(l); } }
