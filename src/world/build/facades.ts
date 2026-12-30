@@ -322,7 +322,7 @@ export function buildFacades(p: Pack, land?: { at(x: number, z: number): number 
             }
             // A window or two of its own in the gable, where there is room for it.
             const near = (t: number) => roofY(roof, ax + dx * t, az + dz * t);
-            const mine = !G || G.at >= 0 && G.at < L, peak = G ? G.at / L : ts.reduce((m, t) => (roofY(roof, ax + dx * t, az + dz * t) > roofY(roof, ax + dx * m, az + dz * m) ? t : m), 0), y1 = roofY(roof, ax + dx * peak, az + dz * peak), over_ = K.plan || !(a as unknown as { page?: unknown[] }).page?.[b] ? G : null, left = peak * L - (over_?.from ?? 0), right = (over_?.to ?? L) - peak * L; // a gable over several walls has its point and its windows once; one of a page gets no windows that it did not have
+            const mine = !G || G.at >= 0 && G.at < L, peak = G ? G.at / L : ts.reduce((m, t) => (roofY(roof, ax + dx * t, az + dz * t) > roofY(roof, ax + dx * m, az + dz * m) ? t : m), 0), y1 = roofY(roof, ax + dx * peak, az + dz * peak), over_ = K.plan || K.attic !== undefined || !(a as unknown as { page?: unknown[] }).page?.[b] ? G : null, left = peak * L - (over_?.from ?? 0), right = (over_?.to ?? L) - peak * L; // a gable over several walls has its point and its windows once; one of a page gets no windows that it did not have
             if (mine && kind === 2 && !plain && left > 1.2 && right > 1.2) {
               to = fine;
               const h = y1 - near(peak - 0.9 / L), m = peak * L;
