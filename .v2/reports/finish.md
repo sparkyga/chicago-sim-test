@@ -47,8 +47,9 @@ Forty pairs of a part, judged by a fresh helper with one prompt (`.v2/photos/jud
 | northcenter | 03:30, first rules | 1 | 13 | 20 | 6 |
 | northcenter | 04:12, before porches and windows | 0 | 9 | 22 | 9 |
 | northcenter | 04:30, hips, gables and wings, f722afb6 | 0 | 16 | 19 | 5 |
+| northcenter, the same forty | 04:51, after photo-factory 4, before full porches and windows | 0 | 11 | 20 | 9 |
 
-Forty other houses each time; a difference of five or so in a column is chance.
+Forty other houses in the first three counts, the forty of the third in the fourth; one helper each, a difference of five or so in a column is chance. Named most in the fourth: wide porch missing or a small hood 24, colour 18, door or stairs 11, parapet or cornice 10.
 
 ## Tiles, packs and lists
 
