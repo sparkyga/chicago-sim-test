@@ -117,7 +117,8 @@ t.ok(tris.max < 25000, `at most ${tris.max} triangles (${tris.where})`);
 await go(-1430, 1816, NOON);
 {
   let flew = 0, back = 0, tried = 0, clipped = 0, air = 0; const far = [];
-  for (const b of of('pigeon').filter((q) => !q.perched).slice(0, 6)) {
+  // Now and then all but one sit on a ledge or are up already: then others are looked for, until two at least were walked into.
+  for (let k = 0; k < 6 && tried < 2; k++) { if (k) { step(-1430, 1816); fresh(); } for (const b of of('pigeon').filter((q) => !q.perched).slice(0, 6)) {
     if (!F.bands.includes(b) || b.flying || !beside(middle(b), 10)) continue;
     tried++;
     s.run(2); // time to look round for a place to go
@@ -128,7 +129,7 @@ await go(-1430, 1816, NOON);
     const c1 = middle(b), d = Math.hypot(c1.x - c0.x, c1.z - c0.z);
     if (!b.flying && !b.gone && d < 70) back++;
     far.push(d.toFixed(0));
-  }
+  } }
   t.ok(tried > 1 && flew === tried && back === tried, `${tried} flocks walked into: ${flew} go up, ${back} settle again nearby (${far.join(', ')} m away)`);
   t.ok(clipped <= air * 0.01, `they fly round the houses (${clipped} of ${air})`);
 }
