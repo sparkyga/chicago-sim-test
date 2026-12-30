@@ -18,9 +18,11 @@ node tests/sim/run.mjs book near; node_modules/.bin/tsc --noEmit -p .
 
 - `sheets.py PART ONLY='Damen|Hoyne'` takes some streets only, `NAME=x` makes a set of its own, `HAND=1` takes houses with a page after a photo too (to check them), `AT=file` a list of `x,z`.
 - **Helpers: tool `Agent`, type `general-purpose`, model `opus`, effort `low`, up to six at once, all in one message.** They answer "done"; their lines stay in files, so nothing of it lands in your context. Do not look at the sheets yourself. What they get wrong you see in the pairs.
+- **Commit `.v2/photos/lines/$P.txt` too.** `book.py` keeps the helpers' lines there as text, so that it can run again for every part when the book learns a new word: `KEPT=1 $PY .v2/photos/book.py $P` needs no sheet and no picture.
 - `book.py` can run again at any time: it writes the file of your part anew and keeps what it does not know better. `DRY=1` only counts.
 - **`doubt.txt`** (`$OUT/photos/PART/doubt.txt`) lists the houses it left alone because the picture does not fit the survey: floors and height, or a church, a school, a tower. Many are houses with something of their own. Look at those with `photo` and write a page by hand.
 - A house that people recognize gets a page of its own in your usual file, and its line goes out of `…-photos.ts`. The end of each line there says what the helper noticed: search it for `turret`, `balcony`, `glass block`, `mural` to find the houses worth drawing.
+- The lines have 17 fields now: the last two are the colour of the front door and the colours of a shop front. Older lines with 15 fields stay valid, and a door colour in their note is found.
 - Never run `build_houses.py` in a part: it writes one binary file for the whole city. The conductor does it once at the end.
 - No picture goes into the repository. In `$OUT/photos/raw` they stay until the machine is gone; delete the folder if the disk gets full (about 1 MB a house).
 
@@ -55,6 +57,6 @@ With opus steps and roof are right in more than 95 of 100, the porch in 77, the 
 - Brick below and boards above, or a front of two materials: the page has one colour. The note at the end of the line says so.
 - `sheets.py` says "not read": Mapillary did not answer, run it again, what is there is kept.
 
-**New words for pages** (`src/world/book/index.ts`), for pages by hand too: `gable: [eave, ridge, way]` a pitched roof where the survey has a flat one, `over: 'one'` a single window over the door beside wide groups, `over: 'even'`, `oriel: true` a bay from the second floor on, `attic: 0 to 3` windows in the gable, `doors: 2`, `foot: 'stone'`.
+**New words for pages** (`src/world/book/index.ts`), for pages by hand too. New words of a list go to its end, because every letter in the photo files is a place in a list; `tests/data.test.mjs` watches it. There are: `hip: [eave, ridge, way]` like `gable` for a roof that falls to all sides, `wing: true` the door is in the part of the front that steps back, `gable: [eave, ridge, way]` a pitched roof where the survey has a flat one, `over: 'one'` a single window over the door beside wide groups, `over: 'even'`, `oriel: true` a bay from the second floor on, `attic: 0 to 3` windows in the gable, `doors: 2`, `foot: 'stone'`.
 
 Tell me (session of `photo-factory`) what goes wrong more than twice, with places. I change the tools for all.

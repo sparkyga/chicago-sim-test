@@ -1,0 +1,898 @@
+-2128.3,-1896.5|2024-05|0.018|p|2+b|-|flat|brick darkred|cream|none|-|-|tall 3 white|stone|plain|home|pale panel between the floors|-|-
+-2127,-1850.2|2024-05|0.033|y|2+b|6|flat|brick red|white|none|C|porch|tall 3 black|stone|step|home|wide villa, white column porch, high pale parapet|-|-
+-2126.3,-1796.7|2023-09|0.050|y|2|6|flat|brick red|cream|-|R|recess|triple 1 black|round|curve|home|tall glazed centre over two floors, stone base|-|-
+-2117,-1798.8|2023-09|0.030|y|2+b|7|gable|brick orange|cream|none|R|piers|french 2 white|stone|eave|home|terrace on the porch roof with iron rail|-|-
+-2115.9,-1752.3|2023-09|0.046|y|2|5|-|boards beige|white|slant L 1-2|RR|flat|tall 4 white|wood|-|home|small iron balcony over the doors|-|-
+-2109.5,-1797.1|2023-09|0.035|p|2+b|10|gable|boards red|=|-|L|stack|tall 2 black|none|eave|home|brown wooden stairs and balcony|-|-
+-2108.4,-1751.1|2023-09|0.028|y|2+b|7|flat|brick red|cream|slant L 1-2|R|stack|wide 2 cream|none|cornice|home|balcony over the door, oval door glass, small bay windows|-|-
+-2102,-1797.2|2023-09|0.026|p|2|7|gable|boards white|white|none|L|full|-|-|eave|home|white rails with lattice under the porch|-|-
+-2100.5,-1746.4|2023-09|0.026|y|2+b|9|hip|boards white|white|none|L|recess|triple 1 black|wood|eave|home|new, white panelling round black windows, dark grey base|-|-
+-2092.8,-1748.5|2023-09|0.023|y|2|6|gable|brick brown|white|none|R|recess|pair 2 white|brick|eave|home|large arched ground floor window, flower boxes, hedge|-|-
+-2086.7,-1798.8|2023-09|0.021|y|2|8|gable|stone white|white|none|R|porch|triple 2 white|stone|eave|home|rough pale stone front, small round vent in the gable|-|-
+-2085.5,-1754.2|2023-09|0.021|p|1+a|4|gable|shingles sage|brown|none|L|full|pair 1 white|wood|eave|home|brown wooden porch with lattice, shingled gable|-|-
+-2078.8,-1796.4|2023-09|0.017|p|2+b|9|gable|boards lightgrey|white|slant R 1-2|L|full|tall 3 white|wood|eave|home|wooden stairs, white pickets under the porch|-|-
+-2077.8,-1752.9|2023-09|0.017|y|1+a+b|0|gable|boards yellow|white|slant L 1|C|flat|tall 2 white|wood|eave|home|second smaller gable at the right, white door|white|-
+-2071.2,-1796.1|2023-09|0.013|y|2+b|7|flat|stucco tan|=|none|R|recess|wide 2 white|none|plain|home|blue glass windows, overhanging top with iron rail, roof terrace|-|-
+-2070.3,-1752|2023-09|0.017|p|2|7|gable|boards lightgrey|white|-|R|porch|-|wood|eave|home|white stairs, grey porch roof|-|-
+-2063.6,-1799.7|2023-09|0.012|y|2+b|4|flat|brick cream|=|square L 1-2|R|recess|wide 2 brown|none|plain|home|very plain, red maple before the front|-|-
+-2062.8,-1750.8|2023-09|0.011|p|2|-|flat|brick red|=|none|R|stack|wide 2 black|round|stone|home|tall arched window over two floors, brick pier porch with balcony|-|-
+-2056,-1795.6|2023-09|0.009|p|2|7|gable|boards beige|white|none|L|full|triple 1 white|wood|eave|home|white corner boards, chimney at the side|-|-
+-2055.2,-1746.5|2023-09|0.010|p|2|-|flat|stucco lightgrey|white|none|R|porch|pair 2 black|hood|cornice|home|balcony with iron rail over the entry, moulded window frames|-|-
+-2048.4,-1798.4|2023-09|0.009|p|2|7|gable|boards lightblue|white|none|L|full|-|-|eave|home|white porch rails, brick red porch roof|-|-
+-2047.2,-1747.8|2023-09|0.009|p|2|8|flat|stone limestone|=|square R 1-2|R|-|pair 2 black|none|stone|home|horizontal joints in pale stone, tooth band, wide stone stairs|-|-
+-2039.6,-1750.7|2023-09|0.009|p|2|7|flat|brick darkred|cream|square L 1-2|R|recess|triple 3 black|stone|piers|home|metal rails in the stone parapet, stone stairs|-|-
+-2036.3,-1948.5|2023-09|0.091|y|2+b|6|flat|brick red|cream|round R 1-2|L|recess|wide 3 black|stone|stone|home|cone roof on turret, circular door opening under brick gable|-|-
+-2032.1,-1749.3|2023-09|0.009|p|2+b|-|flat|brick red|cream|none|-|-|tall 4 black|stone|gable|home|half round stone in the parapet gable, stone bands|-|-
+-2029.3,-1954.7|2023-09|0.087|y|2+a+b|11|gable|boards lightgrey|white|slant L 1-2|RR|porch|tall 4 white|wood|eave|home|lacy wooden porch arches, ivy at right corner|-|-
+-2028.5,-1799.6|2023-09|0.011|y|2+b|7|flat|brick brown|cream|none|R|recess|tall 4 black|stone|stone|home|arched ground floor windows in stone frames, large stone entry, double door|-|-
+-2024.6,-1751.1|2023-09|0.011|y|2+a|9|gable|boards grey|white|none|R|full|pair 2 white|wood|eave|home|small gable window, shingled porch roof, white stairs|-|-
+-2020.8,-1947.5|2023-09|0.080|y|2+b|6|flat|brick yellow|green|none|R|flat|pair 2 black|none|plain|home|dark wooden landing and stairs, dark green window frames|-|-
+-2017.7,-1804.1|2023-09|0.013|p|3|0|flat|brick darkred|=|none|L|recess|-|-|cornice|home|corner house, brick patterned cornice, green door|green|-
+-2017.2,-1759.5|2023-09|0.012|y|2|0|flat|brick orange|cream|none|L+R|recess|tall 3 white|stone|plain|shop -|blue wooden shopfront, half columns between upper windows, pale parapet|-|-
+-1989.9,-1993.2|2023-09|0.082|p|1|2|hip|brick brown|white|none|R|recess|wide 1 white|none|eave|home|low bungalow with grey roof, wire fence|-|-
+-1983.2,-1804.5|2023-09|0.012|y|2|8|flat|brick brown|cream|none|R|recess|pair 2 black|stone|stone|home|dark metal stairs|-|-
+-1983.1,-1796.5|2023-09|0.010|p|2|-|-|brick orange|cream|none|-|-|tall 2 black|stone|-|home|-|-|-
+-1982.6,-1789|2023-09|0.011|y|2+b|-|flat|brick brown|cream|none|L|recess|pair 2 black|stone|stone|home|roof terrace behind parapet, stone on the side wall|-|-
+-1962.7,-1393.7|2024-05|0.020|p|2+b|-|hip|stucco tan|white|none|-|-|triple 1 white|none|eave|home|two large white window groups, white side wing|-|-
+-1955.1,-3628.4|2024-04|0.047|y|2|0|flat|brick red|grey|none|-|-|small 4 black|stone|piers|garage|old firehouse look, large glazed garage door, stone bands|-|-
+-1951.4,-3671.7|2024-04|0.058|y|2+a|4|gable|boards cream|white|none|LL|porch|pair 2 white|wood|eave|home|white double doors, wide gabled porch at left|white|-
+-1949.9,-3524.8|2024-04|0.029|y|3|3|gable|boards beige|white|slant C 2-3|R|full|tall 2 white|wood|eave|home|blue door, narrow angular oriel under small gable|blue|-
+-1949.6,-3664.1|2024-04|0.045|y|1+a+b|7|side|boards cream|white|none|L|porch|pair 1 white|wood|eave|home|large barn-shaped dormer, porch with small gable, brick base|-|-
+-1949.5,-3656.1|2024-04|0.045|y|2+a|3|gable|boards white|=|none|L|full|tall 2 -|wood|eave|home|porch across the front, lattice below, brown door|brown|-
+-1948.5,-3694.3|2024-04|0.029|y|2+a|5|gable|boards darkgrey|white|none|R|full|tall 3 black|wood|eave|home|full porch with white railing, small gable over stairs|-|-
+-1947.1,-3517.5|2024-04|0.027|y|2+b|6|flat|brick red|cream|none|RR|porch|tall 3 white|stone|plain|home|green doors and stairs, white gabled porch on iron posts|green|-
+-1947.1,-3509.9|2024-04|0.025|y|2+b|6|flat|brick red|cream|none|R|porch|tall 3 white|stone|step|home|gabled porch, bands of ornamental brick at the top|-|-
+-1946.6,-3465.7|2024-04|0.032|y|2+a|4|gable|boards tan|cream|none|R|porch|pair 2 cream|wood|eave|home|weathered siding, deep plain gable, small corner porch|-|-
+-1946.5,-3543.7|2024-04|0.041|y|2|2|flat|brick red|cream|none|L|flat|pair 6 black|none|plain|home|wide building, pale band between floors, door at far left|-|-
+-1944.2,-3586|2024-04|0.043|y|2+a|1|gable|brick rose|white|none|RR|hood|wide 2 white|none|eave|home|two white doors under small pediment, large square windows|white|-
+-1944.1,-3501.7|2024-04|0.024|y|2+b|7|gable|boards yellow|white|none|R|full|triple 2 white|wood|eave|home|two stepped gables, white porch with small gable over stairs|-|-
+-1940.6,-2808.5|2024-04|0.051|y|1+a+b|10|gable|boards lightgrey|white|slant R 1|L|porch|tall 1 white|wood|eave|home|long unpainted wooden stairs, low brown plank fence|-|-
+-1939.9,-3449.4|2024-04|0.026|y|1|0|flat|brick darkred|=|none|C|flat|wide 3 white|none|plain|home|long low building, green door|green|-
+-1936.6,-1753.9|2023-09|0.014|p|2+b|9|flat|brick red|white|none|-|flat|wide 1 white|none|plain|home|white steel stairs that turn, white gate|-|-
+-1934.5,-3416.7|2024-05|0.042|y|1+a|8|gable|boards cream|white|slant R 1|C|full|pair 1 white|wood|eave|home|broad white wooden stairs, porch across the front|-|-
+-1930.5,-1754|2023-09|0.006|y|2+b|10|flat|brick red|white|none|R|flat|pair 1 white|none|plain|home|white steel stairs that turn, white framed glass ground floor|-|-
+-1930.4,-1953.4|2023-09|0.037|p|1+b|-|flat|brick brown|white|none|-|-|small 2 white|none|eave|home|low house, row of wide basement windows|-|-
+-1929.6,-2000.2|2023-09|0.036|y|1|0|flat|brick darkred|=|none|C|flat|wide 4 black|brick|piers|garage|red door, black garage door at right, roof deck with railing|red|-
+-1927.6,-1804.4|2023-09|0.006|y|2|0|flat|brick white|black|none|R|flat|wide 3 black|none|cornice|home|white painted brick with black band and blue door|blue|-
+-1926.1,-3415.7|2024-05|0.042|y|3|0|flat|brick brown|cream|none|L|hood|triple 2 white|stone|-|home|stair window between floors, stone blocks at windows|-|-
+-1924.3,-1754.1|2023-09|0.010|y|2+b|10|flat|stucco white|white|none|R|flat|pair 1 white|none|plain|home|white steel stairs that turn, brick strips below|-|-
+-1919.2,-2860.1|2024-02|0.003|y|1|0|flat|stucco darkblue|=|none|L|flat|-|-|plain|shop office|one wide window in a plain dark blue front|-|-
+-1918.8,-1754.2|2023-09|0.017|y|2+b|9|flat|stucco lightgrey|white|none|R|flat|wide 1 white|none|plain|home|red brick below, white steel stairs that turn|-|-
+-1916.6,-2852.6|2024-02|0.007|y|2+b|6|flat|boards lightgrey|white|slant L 1-2|RR|hood|tall 4 white|wood|cornice|home|two bright red doors, dark stairs with white rails|red|-
+-1916,-1999.8|2023-09|0.033|y|2|10|flat|brick darkred|cream|none|L|recess|pair 2 black|stone|step|home|new, right part stands forward, concrete stairs|-|-
+-1915,-1952.9|2023-09|0.031|y|1+a+b|12|gable|boards sage|white|slant L 1|R|porch|wide 1 white|wood|eave|home|high porch in the corner, long red-railed stairs|-|-
+-1913.6,-1754.3|2023-09|0.018|p|2+b|10|flat|stucco white|white|none|R|flat|pair 1 white|none|plain|home|white steel stairs that turn, brick strips below|-|-
+-1912.6,-2841.7|2024-04|0.027|y|1|0|flat|brick white|grey|none|C|flat|-|-|step|shop dentist|grey stepped brick pattern above the door|-|-
+-1908.6,-1754.4|2023-09|0.018|p|2+b|10|flat|stucco white|white|none|R|flat|-|none|plain|home|white steel stairs that turn, brick strips below|-|-
+-1908.2,-2964.4|2024-04|0.078|y|3+b|0|flat|brick darkbrown|cream|slant L 1-3|R|hood|triple 2 white|stone|cornice|home|very shallow bay windows, small stone gable over the white door|white|-
+-1908.2,-2765.2|2024-04|0.021|y|2+b|-|gable|brick tan|=|none|-|full|triple 1 black|none|eave|home|porch on brick piers with hipped roof, balcony above it|-|-
+-1907.8,-1957.7|2023-09|0.030|y|2|5|gable|boards darkgreen|white|square R 1-2|L|porch|triple 2 white|wood|eave|home|arched small porch, green gable, white panelled corner boards|-|-
+-1907.7,-2917|2024-04|0.060|y|1|0|flat|brick brown|cream|none|L|recess|-|-|step|shop garage|orange red and yellow painted panels|-|-
+-1906.7,-2832.4|2024-02|0.002|y|2+a|3|flat|boards lightgrey|white|slant L 1-2|R|stack|tall 4 white|wood|gable|home|dark red balcony, brick base, dark red door|red|-
+-1906.5,-2808.5|2024-04|0.033|y|1|0|flat|brick brown|cream|none|-|-|-|-|stone|garage|single wide brown garage door, two pale stone bands|brown|-
+-1905.3,-3016.6|2024-04|0.069|y|3+b|4|flat|brick darkbrown|tan|slant R 1-3|L|porch|tall 4 white|stone|cornice|home|gabled stone porch, band courses|-|-
+-1904.7,-2824.7|2024-02|0.018|y|2|0|flat|brick tan|cream|none|L|recess|pair 3 white|stone|curve|shop bar|curved parapet with stone shield, black awning|-|-
+-1904.5,-1795.7|2023-09|0.021|y|1+a+b|7|gable|boards beige|white|none|C|hood|pair 1 white|wood|eave|home|dark steep gable over the red door, wide window with own roof|red|-
+-1904.2,-1994.7|2023-09|0.021|y|1|0|flat|brick red|brown|none|L|recess|wide 3 white|none|plain|home|large panels of glass blocks under narrow windows|-|-
+-1903.4,-1754.5|2023-09|0.022|p|2+b|10|flat|stucco white|white|none|R|flat|pair 1 white|none|plain|home|white steel stairs that turn, brick gateposts|-|-
+-1901.2,-3702.7|2024-04|0.106|y|2|4|gable|brick brown|cream|none|C|porch|triple 1 white|none|eave|home|half-round fan window above, white lattice below porch|-|-
+-1900.6,-3732.4|2024-04|0.100|y|2+a|4|gable|boards lightgrey|white|slant L 1-2|RR|porch|tall 2 white|wood|eave|home|purple red doors, low wooden fence|purple|-
+-1900.3,-3410.9|2024-04|0.030|y|2+b|-|flat|brick darkred|cream|none|-|-|tall 1 white|stone|gable|home|corner house, nearly blank wall with one column of windows|-|-
+-1900.3,-2751.3|2024-04|0.021|y|2|4|flat|boards yellow|brown|none|R|stack|triple 2 black|wood|gable|home|dark brown wooden porches, brick piers below|-|-
+-1900,-1957.8|2023-09|0.020|y|2+a+b|10|gable|boards cream|white|square L 1-2|RR|porch|pair 2 white|wood|eave|home|new wooden stairs, basement of tan brick|-|-
+-1898.8,-3726.9|2024-04|0.104|y|2+a|4|gable|boards beige|white|none|R|full|pair 2 white|wood|eave|home|white porch rails, small gable over the steps|-|-
+-1898.1,-3680|2024-04|0.109|y|2+b|7|gable|boards lightgrey|white|none|R|recess|tall 3 white|wood|eave|home|purple door, tall ground floor windows|purple|-
+-1898,-3578.9|2024-04|0.071|y|2+b|6|gable|boards tan|white|square R 1|L|porch|triple 1 white|wood|eave|home|half-round fan window over upper window|-|-
+-1898,-1754.6|2023-09|0.022|p|2+b|10|flat|stucco white|white|none|R|flat|pair 1 white|none|plain|home|white steel stairs that turn, brick gateposts|-|-
+-1897.4,-3741.5|2024-04|0.097|y|2+a|-|gable|boards tan|white|none|L|full|pair 2 white|wood|eave|home|porch with lattice band, dark screened fence|-|-
+-1897.4,-3696.5|2024-04|0.109|y|1+a|6|gable|shingles brown|white|none|R|recess|pair 1 white|wood|eave|home|red wooden door, white picket skirt|red|-
+-1897.3,-3710.8|2024-04|0.106|y|2+a+b|6|gable|boards beige|white|slant L 1-2|R|porch|tall 4 white|wood|eave|home|small gable on the porch, round vent in gable|-|-
+-1896.9,-1801.7|2023-09|0.024|y|2+b|7|flat|brick red|cream|none|L|flat|tall 4 black|stone|stone|home|stone tooth band under the parapet, stone stairs|-|-
+-1896.2,-3556.6|2024-04|0.076|y|3|5|flat|boards white|black|slant L 1-3|R|porch|tall 4 black|none|cornice|home|dark cornice on white front|-|-
+-1896.2,-3487.6|2024-04|0.094|y|1+a|5|gable|boards beige|white|slant L 1|R|flat|triple 1 white|wood|eave|home|small shingled roof across the front, wooden arch beside|-|-
+-1896.2,-2967.9|2024-04|0.069|y|3|1|flat|brick brown|cream|none|L|flat|tall 3 white|stone|cornice|home|arched top windows, black-green cornice with posts, striped base|-|-
+-1896.1,-3718.2|2024-04|0.105|y|2+a+b|8|gable|boards darkgrey|white|slant L 1-2|R|stack|tall 4 white|wood|eave|home|shingled gable, recessed balcony over small gabled porch|-|-
+-1895.6,-3671.7|2024-04|0.108|y|2+b|0|flat|brick red|cream|square L 1-2|R|flat|pair 2 black|stone|plain|home|door at ground level in set back wing|-|-
+-1895.4,-3016.9|2024-04|0.047|y|3|1|flat|brick tan|cream|none|R|recess|triple 2 black|brick|step|home|raised parapet left with stone shield, stone door frame, lower stair part|-|-
+-1894.6,-3571.9|2024-04|0.074|y|2+a|-|gable|boards cream|black|slant L 2|L|full|tall 4 black|wood|eave|home|tall steep gable, dark trim, wide porch roof|-|-
+-1894.2,-3664.8|2024-04|0.107|y|2+a+b|7|hip|brick rose|cream|none|R|porch|pair 3 black|stone|eave|home|two small dormers, brick fence posts|-|-
+-1894.2,-3504.1|2024-04|0.071|y|1+a+b|7|hip|brick brown|cream|none|R|recess|triple 1 white|stone|eave|home|bungalow, tan boards in the clipped gable, small stone diamonds|-|-
+-1894,-3548.7|2024-04|0.074|y|2+a|-|gable|boards tan|white|none|-|porch|tall 3 white|wood|eave|home|small attic window in the gable, corner boards|-|-
+-1893.6,-3385.5|2024-04|0.050|y|2+b|-|flat|brick red|cream|none|-|-|tall 2 white|none|stone|home|corner house, broad pale band at the top, no door|-|-
+-1893.5,-3472.7|2024-04|0.103|y|1+a+b|6|gable|boards lightgrey|white|none|R|porch|triple 1 white|wood|eave|home|white stairs, side dormer|-|-
+-1893.4,-3449.6|2024-04|0.088|y|2+a|5|gable|boards white|white|slant L 1-2|RR|porch|tall 4 white|wood|eave|home|small gable over porch, white stairs|-|-
+-1893.4,-2808.6|2024-04|0.029|y|4|0|flat|brick brown|cream|none|C|recess|tall 5 white|stone|cornice|shop -|recessed balconies in the middle, stone bands|-|-
+-1893.3,-1999.5|2023-09|0.022|p|2+b|8|-|stone limestone|white|slant L 1|R|porch|tall 3 white|stone|-|home|glazed porch bay with white columns, wide stairs|-|-
+-1892.8,-3442.2|2024-04|0.085|y|2+a+b|9|gable|boards darkblue|white|square L 1-2|RR|hood|wide 2 white|wood|eave|home|round-topped gable window, brick basement, dark red stairs|-|-
+-1892.8,-3419.3|2024-04|0.048|y|2+a+b|7|gable|boards lightgrey|white|none|R|porch|pair 2 white|wood|eave|home|dark red stairs|-|-
+-1892.7,-3564.2|2024-04|0.075|y|1+a|7|gable|boards lightgrey|white|slant R 1|L|full|pair 1 white|wood|eave|home|white porch rail and lattice|-|-
+-1892.7,-3427|2024-04|0.059|y|2+a+b|8|gable|boards darkgrey|white|none|L|hood|triple 2 white|wood|eave|home|arched white hood over the door, flower boxes, iron fence|-|-
+-1892.6,-1754.6|2023-09|0.025|p|2+b|10|flat|stucco white|white|none|R|flat|-|none|plain|home|white steel stairs that turn, brick strips below|-|-
+-1892.5,-3510.8|2024-04|0.069|y|1+a|5|gable|boards white|white|none|R|recess|tall 1 white|wood|eave|home|flower boxes, red door, chimney on left|red|-
+-1892.3,-3525.9|2024-04|0.058|y|2+b|-|flat|brick darkbrown|cream|none|R|-|triple 2 black|hood|cornice|home|arched windows with pale stone caps, brick gate posts|-|-
+-1892.1,-1954.6|2023-09|0.020|y|2+b|6|flat|brick red|cream|none|R|flat|tall 2 black|stone|stone|home|stone keystone on parapet, flower boxes, arched stone door surround|-|-
+-1890.9,-3330.2|2024-04|0.094|y|3+b|3|flat|brick brown|=|slant L 1-3|R|porch|tall 4 black|stone|plain|home|small porch roof with tiles|-|-
+-1890.7,-3368.2|2024-04|0.041|y|2+b|7|flat|stone greystone|=|slant L 1-2|R|porch|tall 4 white|stone|gable|home|pointed peak over the bay, stone porch|-|-
+-1890.5,-3377.8|2024-04|0.060|p|2+b|7|side|boards darkgrey|white|none|L|porch|triple 2 white|wood|eave|home|white posts and rails, gabled dormer, huge tree in front|-|-
+-1889.2,-3354.8|2024-04|0.054|y|1+a+b|5|gable|boards beige|white|slant L 1|R|hood|pair 1 white|wood|eave|home|white half-round fan over the upper window|-|-
+-1889,-1801|2023-09|0.026|y|2+b|9|flat|brick red|cream|none|L|flat|tall 4 black|stone|piers|home|iron rails between brick piers on the parapet, stone tooth band|-|-
+-1887.8,-3128|2024-04|0.046|y|2+a+b|9|gable|boards lightgrey|white|slant L 1-2|RR|porch|tall 4 white|wood|eave|home|small pointed roof on bay, grey stairs, iron fence|-|-
+-1886.8,-3059.4|2024-04|0.049|y|3+b|0|flat|brick yellow|cream|slant R 1-3|R|flat|tall 4 white|brick|piers|home|raised parapet over bay, stone base, door in the base|-|-
+-1886.4,-3135.5|2024-04|0.039|y|2+b|6|flat|brick brown|cream|slant L 1-2|R|awning|tall 4 white|stone|cornice|home|dark red awning over the door|-|-
+-1886,-3082|2024-04|0.048|y|2+b|8|flat|brick darkbrown|cream|slant R 1-2|L|porch|tall 4 white|stone|step|home|brick porch with balcony on top, stone urn, glass block basement|-|-
+-1886,-2878.4|2024-02|0.000|y|2+a|0|flat|boards beige|=|slant R 2|R|recess|tall 4 white|wood|step|shop -|false front of siding, dark brown shopfront|-|-
+-1885.9,-2004.7|2023-09|0.023|y|2+b|8|gable|stone tan|cream|square R 1|L|porch|tall 3 black|stone|eave|home|rough stone front, arched porch roof, panelled box bay|-|-
+-1885.5,-3066.3|2024-04|0.048|y|3|8|flat|brick darkred|cream|slant R 1-3|L|hood|tall 4 black|arch|cornice|home|dark heavy cornice, pale keystones over windows|-|-
+-1885.1,-3051.4|2024-04|0.047|y|2+a|6|gable|boards tan|white|slant L 1-2|R|porch|tall 4 white|wood|eave|home|corner house at the alley|-|-
+-1884.9,-3105.9|2024-04|0.051|y|2+b|9|flat|brick darkbrown|cream|square R 1-2|L|recess|triple 2 white|brick|step|home|battlement parapet with small stone diamonds|-|-
+-1884.8,-3074.5|2024-04|0.048|y|2+b|8|flat|stone greystone|=|slant R 1-2|L|flat|tall 4 white|stone|curve|home|small round crown over the bay|-|-
+-1884.8,-2973.3|2024-04|0.020|y|3+b|2|flat|brick darkred|cream|none|C|recess|triple 4 white|none|plain|home|round stone arch at the door, round arches top middle|-|-
+-1884.8,-2919.5|2024-04|0.029|y|2|3|side|boards darkblue|white|slant L 1-2|R|porch|tall 4 white|wood|eave|home|pointed turret roof over the bay, small dormer|-|-
+-1884.7,-1960.6|2023-09|0.023|y|2+a|7|gable|boards darkblue|white|none|RR|porch|pair 2 white|wood|eave|home|red doors, white gabled porch, horizontal slat fence|red|-
+-1884.1,-3097.5|2024-04|0.082|y|2+a+b|10|gable|boards cream|white|slant L 1-2|R|stack|tall 4 white|wood|eave|home|brown wooden stairs, porch with balcony above|-|-
+-1884.1,-2912.1|2024-04|0.030|y|2|5|side|boards lightblue|white|slant L 1-2|C|porch|tall 4 white|wood|eave|home|pointed gable over bay, white porch rails|-|-
+-1882.8,-2946.1|2024-04|0.017|y|1|0|hip|brick red|brown|none|-|-|-|-|eave|garage|low brick garage with one wide brown door|brown|-
+-1881.7,-1804.1|2023-09|0.028|p|2+b|8|side|brick darkbrown|cream|square L 1-2|R|flat|tall 3 black|stone|gable|home|stone door frame, stone bands|-|-
+-1880.7,-2857.2|2024-04|0.027|y|2|0|flat|brick cream|=|none|-|-|triple 7 black|none|cornice|shop -|long low block, large window grids, dark green shop fronts|-|-
+-1880.4,-2899.4|2024-04|0.026|y|1|0|flat|concrete tan|brown|none|-|-|-|-|piers|garage|rough block wall with garage doors, brown brick band, terrace above|-|-
+-1878.6,-3013|2024-04|0.015|y|3+b|-|flat|brick red|white|none|-|-|triple 2 white|none|cornice|home|corner block of flats, wide white cornice, cut corner with windows|-|-
+-1878,-2001|2023-09|0.035|y|1+a|8|gable|boards darkgrey|black|none|R|full|triple 1 black|none|eave|home|metal porch roof on wooden posts, one large attic window|-|-
+-1876.8,-1953.5|2023-09|0.035|y|2|6|gable|brick darkred|cream|none|R|porch|triple 2 black|brick|eave|home|round arched ground window, balcony over porch, metal porch roof|-|-
+-1875.4,-1754.9|2023-09|0.028|y|2+b|10|flat|stucco white|white|none|R|flat|pair 1 white|none|plain|home|white steel stairs that turn, brick below, roof block|-|-
+-1874.2,-1804.1|2023-09|0.028|y|2|8|gable|brick darkbrown|cream|none|L|flat|triple 1 black|stone|eave|home|raised arch in the middle window, small stone gable over the door|-|-
+-1870.7,-1999.6|2023-09|0.043|y|2+b|6|flat|brick red|cream|none|R|recess|tall 3 black|arch|stone|home|stone ground floor with arches, stone balustrade on the roof|-|-
+-1869.5,-2359.1|2023-09|0.029|y|2+b|8|flat|boards black|black|square R 1-2|L|hood|pair 2 black|none|cornice|home|left strip of tan brick, right part black|-|-
+-1868.8,-1755|2023-09|0.026|y|3|0|flat|brick red|=|none|L|flat|wide 1 white|none|plain|home|one tall window through two floors, white steel fence|-|-
+-1867.7,-2759|2024-04|0.047|y|3|0|flat|brick brown|green|square L 2|R|awning|tall 3 white|none|step|shop -|dark green wooden bay, small dark awning at the door|-|-
+-1866.6,-1802.4|2023-09|0.023|y|2+b|8|gable|brick red|white|none|L|full|triple 1 black|stone|eave|home|red wooden porch and stairs, hanging flower baskets|-|-
+-1865.4,-1953.9|2023-09|0.050|p|2+b|3|flat|brick red|=|slant LR 1-2|C|recess|tall 8 black|stone|cornice|home|wide twin front, pale round arch over the door|-|-
+-1863.5,-2705.2|2024-02|0.008|y|1|0|flat|panels blue|=|none|C|flat|-|-|plain|shop clinic|low glass front behind parking|-|-
+-1862.8,-2001.1|2023-09|0.054|y|1+a|8|gable|boards lightblue|white|none|L|full|triple 1 white|wood|eave|home|porch with small gable over stairs, white railing|-|-
+-1862,-1755.2|2023-09|0.024|y|3|0|flat|brick red|white|none|R|flat|steel 2 white|none|plain|home|white panel corner with tall window grid, glass blocks, roof terrace|-|-
+-1859.1,-2565.2|2023-09|0.009|y|3+b|5|flat|brick darkgrey|cream|none|R|recess|french 1 black|stone|stone|home|deep covered balcony on second floor, set-back top with terrace|-|-
+-1858.9,-1801.5|2023-09|0.022|y|2+b|6|gable|brick red|cream|none|R|recess|tall 3 black|stone|eave|home|gabled front part, entrance set back beside it|-|-
+-1856.2,-3646.9|2024-04|0.099|y|1+a+b|6|gable|boards sage|white|none|L|full|pair 1 white|wood|eave|home|orange wooden door, white porch and wide white stairs|orange|-
+-1855.2,-3711.5|2024-04|0.106|y|2+a+b|-|gable|boards cream|white|slant L 1-2|R|porch|tall 3 white|wood|eave|home|pointed roof on the bay, balcony over porch, arched gable window|-|-
+-1855.2,-2001.4|2023-09|0.060|y|2+a+b|8|mansard|boards lightgrey|white|square C 2|R|flat|tall 4 black|wood|cornice|home|panelled second floor, wide curved dormer|-|-
+-1854.9,-3727.9|2024-04|0.104|y|2+b|7|gable|boards white|white|none|C|recess|tall 2 white|wood|eave|home|recessed porch, orange wooden door, grey stairs|orange|-
+-1854.5,-1962|2023-09|0.062|y|2+a+b|7|gable|boards grey|white|none|RR|flat|triple 1 white|wood|eave|home|red doors, dark green base, glass block basement window|red|-
+-1854.4,-3742.5|2024-04|0.096|y|1+a+b|7|gable|boards cream|white|slant R 1|L|porch|small 1 -|wood|eave|home|dark red door, iron fence|red|-
+-1854.4,-3681|2024-04|0.109|y|1+a+b|7|gable|boards beige|white|slant R 1|L|porch|pair 1 white|wood|eave|home|bright orange door, dark red stairs|orange|-
+-1854.3,-3734.6|2024-04|0.100|y|2+a+b|7|gable|boards blue|white|slant R 1-2|L|porch|tall 4 white|wood|eave|home|red carved wood arch in the gable|-|-
+-1854.3,-3579|2024-04|0.071|y|2|6|gable|boards white|white|none|L|-|tall 1 white|wood|eave|home|low front addition on the right with dark roof|-|-
+-1853.4,-3673.6|2024-04|0.108|y|1+a|7|gable|stucco cream|white|none|L|hood|tall 1 white|none|eave|home|pale blue stairs, round bushes|-|-
+-1853.3,-3704.2|2024-04|0.106|y|1|4|gable|boards white|white|slant R 1|L|porch|-|-|eave|home|bay with brown shingle roof, plain high gable|-|-
+-1853.1,-3666.1|2024-04|0.107|y|1|4|gable|boards white|white|none|L|awning|-|-|eave|home|plain front, metal awnings|-|-
+-1852.4,-3496.3|2024-04|0.087|y|2+b|5|gable|boards white|black|square R 1-2|L|porch|tall 2 black|none|eave|home|modern black frames, flat black porch roof|-|-
+-1851.7,-3519.2|2024-04|0.063|y|1+a|5|gable|boards white|white|none|L|recess|pair 1 white|wood|eave|home|narrow evergreen before the front, glazed front room|-|-
+-1851.5,-3549.9|2024-04|0.074|y|2+a|8|gable|boards cream|white|square R 1-2|L|hood|tall 3 white|wood|eave|home|brown wooden stairs, closed white front part|-|-
+-1851.2,-1801.6|2023-09|0.024|y|2+b|8|gable|brick darkbrown|cream|none|R|full|tall 3 black|stone|eave|home|pale stone corner blocks, stairs at the right side|-|-
+-1851.1,-3532.8|2024-04|0.057|y|2|6|gable|boards cream|white|none|L|porch|triple 2 white|wood|eave|home|white gable, grey stairs, chimney on right|-|-
+-1850.9,-3458.3|2024-04|0.104|y|1+a|4|gable|boards cream|white|none|L|recess|pair 1 white|wood|eave|home|broad low gabled front porch, wide row of windows|-|-
+-1849.6,-3479.9|2024-04|0.100|y|2+b|8|gable|brick tan|black|none|R|porch|triple 2 black|brick|eave|home|two gables, tall arched window, dark timber porch, wide stairs|-|-
+-1849.4,-3443.2|2024-04|0.085|y|1+a+b|7|gable|boards white|white|none|L|porch|pair 1 white|wood|eave|home|steep gable porch, side dormer, white chimney|-|-
+-1849.3,-2971.3|2024-04|0.005|y|2+b|-|flat|brick rose|cream|none|-|-|tall 5 black|round|cornice|home|large institutional block, tall arched upper windows|-|-
+-1848.4,-3385.3|2024-04|0.050|y|2+b|6|flat|stone limestone|=|none|R|recess|pair 3 white|stone|piers|home|round arches on ground floor, stone balustrade on the roof|-|-
+-1848.2,-3429.2|2024-04|0.059|y|1+a+b|5|gable|shingles brown|green|slant R 1|L|porch|pair 1 white|wood|eave|home|carved wood in the gable, green trim, gabled porch|-|-
+-1848.1,-2407.2|2023-09|0.019|y|2+b|6|gable|boards white|white|none|L|porch|tall 3 black|none|eave|home|black windows, metal porch roof, upright boards in the gable|-|-
+-1848,-3370|2024-04|0.041|y|1+a+b|7|gable|boards tan|white|none|L|recess|pair 1 white|wood|eave|home|weathered boards, wooden stairs|-|-
+-1847.4,-2003.7|2023-09|0.064|y|2+b|10|gable|brick brown|white|slant L 1-2|R|flat|tall 4 white|round|eave|home|arched window over door, black iron stairs|-|-
+-1847.2,-3354.7|2024-04|0.054|y|2+a|9|gable|boards cream|white|slant R 1-2|L|-|tall 3 white|wood|eave|home|long straight white stairs to upper door, copper bay roof|-|-
+-1846.6,-3317.7|2024-04|0.106|y|1+a|6|gable|boards lightgrey|white|none|L|recess|-|-|eave|home|closed glazed front porch, lattice below|-|-
+-1846.6,-1960.2|2023-09|0.064|y|2+a+b|7|gable|boards cream|white|none|R|recess|triple 2 white|wood|eave|home|two small windows in grey gable, porch cut into the corner|-|-
+-1846.1,-3332.1|2024-04|0.094|y|1+a|5|gable|brick white|white|none|L|recess|tall 1 white|round|eave|home|low broad gabled front porch, row of windows, side dormers|-|-
+-1845.7,-3310.2|2024-04|0.119|y|1+a+b|6|gable|stucco cream|white|none|C|porch|pair 1 white|none|eave|home|flat square porch, ivy on the right|-|-
+-1845.6,-3324.3|2024-04|0.099|y|2+a+b|7|gable|boards tan|white|none|LL|porch|pair 2 white|wood|eave|home|white doors with red panels, white stairs|white|-
+-1845.6,-3231.7|2024-04|0.106|y|2+a+b|6|gable|boards sage|white|slant R 1|L|porch|pair 2 white|wood|eave|home|small gabled porch|-|-
+-1845.5,-2934.8|2024-04|0.028|y|2+a|5|gable|boards lightgrey|white|slant L 2|R|full|tall 3 white|wood|eave|home|pale green door, white porch rail|green|-
+-1845.1,-2873.5|2024-04|0.041|y|2+a+b|9|gable|boards white|white|none|R|porch|tall 2 white|wood|eave|home|arched upper window, white stairs that turn|-|-
+-1844.8,-3278.1|2024-04|0.123|y|1+b|-|hip|brick yellow|white|none|R|-|triple 1 white|none|eave|home|low bungalow, bow window, white iron fence|-|-
+-1844.5,-2920.8|2024-04|0.029|y|2|5|gable|boards white|white|none|L|porch|pair 2 white|wood|eave|home|brick posts at the stairs, chimney right|-|-
+-1844.4,-2903.9|2024-04|0.028|y|2|4|gable|shingles brown|red|none|L|full|tall 2 white|wood|eave|home|yellow gable, dark red roof and door|-|-
+-1843.7,-1797.7|2023-09|0.022|y|1+a|4|gable|boards white|white|none|L|flat|pair 1 white|wood|eave|home|white door, evergreen beside it, side dormers|white|-
+-1843.5,-3152.2|2024-04|0.035|y|2+b|7|flat|brick orange|cream|slant R 1-2|L|porch|tall 4 white|stone|plain|home|white porch columns and white stairs|-|-
+-1843.5,-3106.2|2024-04|0.051|y|2|-|flat|brick red|cream|none|R|flat|triple 1 white|stone|cornice|home|two round arched windows on ground floor|-|-
+-1843.2,-2836.6|2024-02|0.015|p|2|-|side|boards cream|=|none|R|full|tall - white|wood|eave|home|dark roof with a broad gabled front, white porch with trim|-|-
+-1843.1,-3121.1|2024-04|0.048|y|1+a|5|gable|boards cream|white|slant R 1|L|recess|pair 1 white|wood|eave|home|black shutters, broad low gable, iron gate|-|-
+-1842.9,-3218.6|2024-04|0.101|y|2+b|-|flat|brick tan|cream|none|-|-|pair 2 -|stone|plain|home|plain high parapet, iron fence|-|-
+-1842.9,-3144.1|2024-04|0.038|y|2+a+b|7|gable|boards white|white|slant R 1-2|LL|recess|tall 4 black|wood|eave|home|recessed balcony over the doors, wooden stairs|-|-
+-1842.7,-3293.7|2024-04|0.124|y|1+a+b|6|gable|boards beige|white|slant R 1|L|porch|wide 1 white|round|eave|home|oval topped gable window, carved wooden door|wood|-
+-1842.5,-3167.8|2024-04|0.038|y|1+a+b|5|gable|boards white|white|slant L 1|R|porch|small 1 white|wood|eave|home|barrel arched porch roof, wooden door|wood|-
+-1842.4,-3135.6|2024-04|0.039|y|3+b|0|flat|brick tan|cream|none|R|flat|triple 2 white|none|plain|home|iron balconies, round bushes at the door|-|-
+-1842.2,-3090.4|2024-04|0.050|y|2+b|6|gable|boards grey|white|slant R 1|L|porch|triple 1 white|wood|eave|home|half-round fan window in the gable, white stairs|-|-
+-1842.2,-2888.9|2024-04|0.034|y|2+b|5|flat|brick red|cream|none|L|hood|tall 3 white|round|cornice|home|round arched upper windows, wooden picket fence|-|-
+-1842,-2864.6|2024-04|0.039|y|2+b|4|flat|brick red|cream|none|L|porch|pair 2 white|stone|-|home|white gable on porch, pale stone base|-|-
+-1841.8,-3052.7|2024-04|0.047|y|3|3|flat|brick red|=|none|L|flat|french 2 black|none|plain|home|taller stair tower on the left, steel balconies on the right|-|-
+-1841.7,-3098.2|2024-04|0.051|y|2+a|1|gable|boards cream|white|slant R 2|L|full|tall 4 white|wood|eave|home|white porch rail, dark porch roof|-|-
+-1841.6,-2841.7|2024-04|0.047|y|2|6|flat|brick red|cream|none|L|porch|pair 2 white|stone|stone|home|pale bands, white gable on porch, wooden double doors|wood|-
+-1839.8,-2004.1|2023-09|0.063|y|2+b|8|gable|brick red|white|slant R 1-2|LL|awning|pair 3 white|none|eave|home|black round awning, pale corner quoins|-|-
+-1839.2,-3060.9|2024-04|0.049|y|2+b|8|mansard|brick grey|cream|none|L|recess|pair 3 black|stone|eave|home|pale slate roof, wide stone stairs|-|-
+-1839.1,-2654.9|2024-04|0.026|p|2+b|-|flat|boards white|=|square L 1|R|recess|tall 2 white|none|plain|home|brown wooden door under a small roof ledge|brown|-
+-1838.8,-1954.5|2023-09|0.063|y|2|7|side|boards grey|white|square R 2|L|full|triple 2 white|wood|eave|home|small gables over bay and porch, white railing, stone porch base|-|-
+-1838.7,-3272|2024-04|0.120|y|1+a+b|9|gable|boards lightgrey|white|slant R 1|L|porch|pair 1 white|wood|eave|home|carved ornament at the gable peak, bay also in basement|-|-
+-1835.9,-1802|2023-09|0.020|y|2+b|6|flat|brick red|cream|none|L|porch|tall 3 black|stone|stone|home|small hipped porch roof on white columns|-|-
+-1835.4,-2769|2024-04|0.010|y|3|0|flat|brick brown|cream|none|L|flat|tall 3 black|stone|cornice|shop -|stone quoins, rounded corner, small arched window|-|-
+-1835.2,-2819.1|2024-02|0.053|y|1|0|flat|brick orange|=|none|-|-|-|-|plain|shop butcher|long blank front, black awning|-|-
+-1833,-2410.8|2023-09|0.012|y|2|3|flat|brick rose|cream|slant R 1-2|L|porch|tall 4 white|stone|cornice|home|cream wooden bay, ivy beside the porch|-|-
+-1832.5,-2000.2|2023-09|0.057|y|3|0|gable|boards tan|white|slant R 1-2|L|hood|wide 2 white|none|eave|home|white shutters, boxed bay windows with small roofs, blue door|blue|-
+-1832.4,-2362.6|2023-09|0.016|y|2+a+b|8|gable|brick red|white|none|R|flat|triple 3 white|stone|eave|home|half round window in the gable, small panes|-|-
+-1831.5,-1954.8|2023-09|0.057|y|1+a|7|gable|boards cream|white|slant L 1|C|porch|pair 1 white|wood|eave|home|brick-pattern siding, wide gabled porch, brown roof edge|-|-
+-1828.4,-1795.9|2023-09|0.013|p|1+a+b|7|gable|boards cream|white|none|-|-|tall 2 white|wood|eave|home|raised wooden deck with lattice in front|-|-
+-1826,-1753.2|2023-09|0.017|p|2+b|7|flat|brick darkred|cream|square L 1-2|R|recess|-|stone|stone|home|large window in stone frame, brick gateposts|-|-
+-1825.2,-2001.3|2023-09|0.012|y|3|0|-|boards tan|white|slant R 1-2|L|hood|triple 2 white|wood|-|home|white shutters, narrow skirt roof under the top floor|-|-
+-1823.9,-1960.3|2023-09|0.032|y|2+a+b|9|gable|boards beige|white|square L 1|R|porch|pair 1 white|wood|eave|home|large half-round attic window, high pointed porch|-|-
+-1821.3,-2012.2|2023-09|0.012|y|2+a|7|gable|boards lightblue|white|none|R|full|tall 2 white|wood|eave|home|wide porch on tapered white posts with stone bases|-|-
+-1820.5,-1797.9|2023-09|0.013|y|1|2|-|boards lightgrey|white|none|L|full|triple 1 white|wood|eave|home|door of orange wood, white iron fence|-|-
+-1818.2,-1753.3|2023-09|0.016|p|2+b|7|flat|brick orange|cream|square L 1-2|R|recess|-|stone|-|home|stone framed windows, brick gateposts|-|-
+-1817.2,-2675.1|2024-02|0.028|y|3|0|flat|brick darkred|=|slant L 2-3|C|recess|triple 3 black|none|plain|shop -|corner house, iron balconies, wooden pergola on roof|-|-
+-1817.1,-2659.2|2024-02|0.018|y|2+a|0|flat|brick red|cream|none|L|flat|triple 2 white|stone|step|shop -|high stepped parapet with small window, glazed shopfront|-|-
+-1816.9,-3780.6|2024-04|0.029|y|2+a|4|gable|boards yellow|red|slant L 1-2|R|recess|tall 4 white|wood|eave|home|dark red roof edges, open upper porch at right|-|-
+-1816.3,-1960.9|2023-09|0.028|y|2+a|6|gable|boards lightgrey|white|none|RR|porch|french 2 white|wood|eave|home|two wooden doors, small balconies before left windows|wood|-
+-1813.1,-1795.2|2023-09|0.012|y|2+b|8|flat|brick red|cream|none|L|recess|tall 3 white|round|stone|home|three round arched windows, flower box, stone bands|-|-
+-1810.7,-2002.1|2023-09|0.010|y|1+a+b|7|gable|boards beige|white|none|L|full|pair 1 white|wood|eave|home|deep porch with white posts, black slatted base|-|-
+-1810.6,-1753.4|2023-09|0.012|p|2+b|-|flat|brick orange|cream|none|-|-|triple 1 white|stone|-|home|wide stone frame round the window, iron fence|-|-
+-1810.5,-2972.1|2024-04|0.044|y|1|8|gable|brick rose|cream|none|CC|recess|small 2 -|round|curve|home|church with twin towers, rose window, green tower eaves|-|-
+-1808.8,-1957.3|2023-09|0.016|y|2+a+b|10|gable|boards white|white|none|R|stack|triple 1 white|wood|eave|home|black iron balcony and stairs, square transoms over windows|-|-
+-1803.2,-3719.9|2024-04|0.090|y|2+b|9|gable|stone tan|cream|none|L|hood|tall 2 black|stone|eave|home|arched window in steep gable, dark metal porch roof, balcony|-|-
+-1803,-2001.5|2023-09|0.006|p|2+b|7|-|boards lightgrey|white|slant R 1|LL|stack|-|round|-|home|round-headed bay windows, dark double doors|-|-
+-1803,-1753.4|2023-09|0.012|p|2+b|6|flat|brick red|cream|slant L 1-2|R|recess|triple 1 black|stone|-|home|iron fence with brick posts|-|-
+-1802.6,-2765.1|2024-04|0.021|y|3+b|6|flat|brick red|tan|slant L 1-3|R|flat|tall 4 brown|stone|cornice|home|stone bands, stone base, dark cornice|-|-
+-1802.5,-3727.9|2024-04|0.091|y|2|4|gable|brick darkred|cream|none|L|recess|tall 4 white|stone|eave|home|stone quoins, set back entry wing, spruce in front|-|-
+-1802.3,-3736.3|2024-04|0.075|y|2+b|8|gable|boards beige|white|none|R|full|tall 3 black|wood|eave|home|white diamond in the gable, dark porch rail|-|-
+-1802.2,-3744.5|2024-04|0.058|y|1+a+b|10|gable|boards yellow|white|slant L 1|R|porch|pair 1 white|wood|eave|home|pedimented porch, blue door, long white stairs|blue|-
+-1802.1,-3701.6|2024-04|0.080|y|2+a|6|gable|boards white|white|slant L 1-2|R|porch|tall 4 white|wood|eave|home|red door and red stairs, green porch edge|red|-
+-1802,-3777.2|2024-04|0.012|y|2+a|6|gable|boards grey|white|slant L 1-2|RR|porch|tall 4 white|wood|eave|home|white porch railing, brown steps|-|-
+-1801.8,-3658.9|2024-04|0.045|y|2+b|7|side|boards grey|white|none|R|full|triple 3 white|wood|eave|home|gabled dormer with fan window, glass porch rail|-|-
+-1801.1,-3710.6|2024-04|0.090|y|3+b|7|flat|brick brown|cream|slant L 1-3|R|porch|tall 4 white|stone|cornice|home|red painted porch and stairs, stone bands|-|-
+-1801.1,-1960.1|2023-09|0.002|y|1+a|8|gable|boards white|white|none|R|porch|pair 1 white|wood|eave|home|low cottage, flower boxes, white stairs|-|-
+-1800.5,-3588.4|2024-04|0.032|y|2|-|gable|boards blue|white|square L 1-2|-|-|triple 2 white|round|eave|home|black shutters, arched window top, dark blue side|-|-
+-1800.3,-3580.7|2024-04|0.013|y|2|4|gable|stucco cream|white|none|L|porch|triple 1 white|none|eave|home|double gable, dark panel between windows|-|-
+-1799.8,-3573.3|2024-04|0.018|y|2+b|7|flat|stone limestone|=|square L 1-2|R|recess|triple 2 black|stone|cornice|home|red brick side wing with iron balcony|-|-
+-1799.3,-3565.7|2024-04|0.063|y|2+a+b|8|gable|boards beige|white|slant L 1-2|R|flat|tall 4 white|wood|eave|home|gable over wide bay, set back entry wing|-|-
+-1799.3,-3473.2|2024-04|0.098|y|2+a+b|7|gable|stucco white|=|none|R|recess|wide 2 black|none|eave|home|small oval window in the gable, arched entrance, chimney on the left|-|-
+-1798.8,-3558.4|2024-04|0.059|y|2+b|8|mansard|brick rose|cream|none|R|recess|pair 3 black|arch|cornice|home|brick panels between pale piers, slate roof|-|-
+-1798.6,-3526.8|2024-04|0.078|y|2+a|3|gable|boards beige|white|none|R|porch|tall 2 white|wood|eave|home|small gabled porch with two doors|-|-
+-1798.6,-1799.3|2023-09|0.014|p|2+b|6|flat|panels white|white|none|L|flat|-|-|-|home|black windows, stone base|-|-
+-1798.3,-3543.1|2024-04|0.076|y|1+a+b|-|gable|boards white|white|slant L 1|R|-|triple 1 white|wood|eave|home|large bay with dark roof, basement bay windows|-|-
+-1797.7,-3458.4|2024-04|0.068|y|2|7|flat|brick darkred|black|slant L 1-2|R|porch|tall 4 black|stone|plain|home|dark brick, iron gate, square porch posts|-|-
+-1797.4,-3550.8|2024-04|0.047|y|2+b|8|flat|brick brown|cream|none|R|recess|pair 3 black|stone|piers|home|arched ground floor openings, flower boxes, open parapet|-|-
+-1797.3,-3443.9|2024-04|0.060|y|2+a|6|gable|boards darkgrey|white|slant L 1-2|C|porch|triple 5 white|wood|eave|home|wide side wing with long porch, gabled entry|-|-
+-1797.1,-3436.8|2024-04|0.048|y|2+b|2|flat|brick orange|cream|none|R|flat|triple 2 black|none|step|home|stone diamonds, lower right entry wing|-|-
+-1797,-3332.2|2024-04|0.068|y|2+b|7|gable|boards darkgrey|cream|none|R|hood|tall 3 black|wood|eave|home|broad pale frames on a dark front, wide stone stairs|-|-
+-1796.8,-3428.6|2024-04|0.049|y|2+a|4|gable|boards beige|white|slant L 1-2|RR|stack|tall 4 white|wood|eave|home|recessed upper balcony on right, wreathed white doors|white|-
+-1796.7,-3309.5|2024-04|0.073|p|2+b|6|gable|boards white|=|none|L|porch|tall - -|wood|eave|home|small gabled porch with white stairs|-|-
+-1796.6,-3512.9|2024-04|0.057|y|2+b|7|flat|brick rose|black|none|R|recess|pair 3 black|none|piers|home|dark metal band over ground floor|-|-
+-1796.5,-3520.2|2024-04|0.056|y|2+a+b|8|gable|shingles grey|white|slant L 1-2|R|stack|tall 4 black|wood|eave|home|ornate gable boards, shingled skirt, upper balcony|-|-
+-1795.7,-2012.6|2023-09|0.001|y|3+b|7|flat|boards grey|white|slant R 1-3|LL|stack|tall 4 black|round|-|home|recessed balconies at left, round-headed bay windows|-|-
+-1795.6,-3377.9|2024-04|0.047|y|3+b|7|flat|brick red|tan|slant R 1-3|L|porch|tall 4 white|stone|plain|home|white wooden stairs and porch posts, stone bands|-|-
+-1795.6,-3357|2024-04|0.064|y|3+b|7|flat|brick grey|tan|slant L 1-3|R|flat|tall 4 black|stone|plain|home|dark grey brick with red brick top band, pale base|-|-
+-1795.3,-1753.6|2023-09|0.014|p|2+b|7|flat|brick red|cream|square L 1-2|R|flat|triple 1 white|stone|stone|home|wide stone bands, brick gateposts with iron fence|-|-
+-1795.2,-3623|2024-04|0.006|y|1+a+b|6|gable|stone grey|white|none|R|awning|small 1 white|none|eave|home|thin layered stone facing, side stairs with lattice|-|-
+-1794.8,-3369.8|2024-04|0.060|y|2+a+b|7|gable|boards darkgreen|white|none|R|porch|tall 2 white|wood|eave|home|new pale wooden stairs, corner porch|-|-
+-1794.4,-3420.4|2024-04|0.039|y|2+b|6|flat|brick darkred|cream|slant L 1-2|R|flat|tall 4 white|none|cornice|home|brick dentils under cornice, stone base and door frame|-|-
+-1793.9,-3339.5|2024-04|0.067|y|2+b|6|flat|brick red|yellow|slant L 1-2|R|piers|tall 4 black|none|plain|home|yellow brick bands under parapet, red stairs|-|-
+-1793.9,-3302|2024-04|0.052|y|2+a|5|gable|stucco cream|black|none|L|flat|triple 3 black|none|eave|home|dark window frames, dark band under gable|-|-
+-1793.7,-3769.2|2024-04|0.003|y|2+b|7|flat|brick brown|cream|slant L 1-2|R|porch|tall 4 black|stone|-|home|white porch columns, red porch roof|-|-
+-1793.7,-3294.6|2024-04|0.049|y|2+b|6|flat|brick darkred|=|slant L 1-2|R|piers|tall 4 white|stone|plain|home|brick porch piers rise above porch roof, porch swing|-|-
+-1793.6,-1955.9|2023-09|0.022|y|1+a|7|gable|boards white|white|none|R|hood|triple 1 white|wood|eave|home|flower box under the window, white wooden stairs|-|-
+-1793.4,-3233.6|2024-04|0.064|y|2+a+b|8|gable|boards pink|cream|slant L 1-3|R|hood|tall 4 cream|wood|eave|home|three storey turret with pointed roof, dark stairs|-|-
+-1793.3,-3386.3|2024-04|0.041|y|2+a|1|gable|boards sage|white|slant R 2|L|recess|tall 4 white|wood|eave|shop -|old corner store front, bracketed overhanging gable|-|-
+-1793.1,-3271.1|2024-04|0.060|y|2|-|flat|brick darkred|cream|slant L 1-2|R|porch|tall 4 white|stone|plain|home|purple brown painted brick, cream keystone lintels|-|-
+-1792.8,-3083.5|2024-04|0.043|y|2+b|7|gable|brick red|cream|none|L|recess|triple 1 black|arch|step|home|stone balustrade balcony across the front, stone ground floor|-|-
+-1792.6,-3174.4|2024-04|0.022|y|2+b|-|flat|brick darkred|cream|none|L|-|triple 2 white|none|step|home|set back left part, small stone crosses in the parapet|-|-
+-1792.6,-3128.9|2024-04|0.043|y|2|7|flat|brick red|=|slant L 1-2|R|porch|tall 4 black|stone|plain|home|dark porch roof, stone bands|-|-
+-1792.5,-3317.3|2024-04|0.064|y|1+a+b|6|gable|boards white|brown|slant L 1|R|full|pair 1 white|wood|eave|home|brown roof skirt over the ground floor|-|-
+-1792.2,-3226.3|2024-04|0.064|y|2+a|4|gable|boards red|white|none|R|hood|pair 2 white|wood|eave|home|metal roof ledge across the front on white brackets|-|-
+-1792.1,-3255.7|2024-04|0.065|y|3+b|8|flat|brick brown|cream|slant L 1-3|R|porch|tall 4 black|stone|plain|home|cream pedimented porch, stone quoins, brown stairs|-|-
+-1792.1,-3075.9|2024-04|0.035|p|2+b|6|flat|brick red|cream|none|R|-|triple - black|stone|cornice|home|large black window grids, pale stone base, iron fence|-|-
+-1791.8,-3144.9|2024-04|0.034|y|1+a|5|side|brick brown|white|round L 1|R|porch|small 1 white|none|cornice|home|round bay, roof dormer, white pedimented porch|-|-
+-1790.9,-3121|2024-04|0.040|y|2+b|6|flat|brick red|white|slant L 1-2|R|piers|tall 4 white|stone|plain|home|enclosed white porch front with glazed doors|-|-
+-1790.9,-3091.8|2024-04|0.036|y|3+b|2|flat|brick darkbrown|white|slant L 1-3|R|flat|tall 4 white|stone|-|home|blooming tree in front|-|-
+-1790.2,-3138.9|2024-04|0.040|y|1+a|6|gable|boards white|tan|slant L 1|R|full|pair 1 black|wood|eave|home|tan window frames, wide green stairs|-|-
+-1790.2,-1806.8|2023-09|0.018|y|2|2|flat|brick red|cream|none|R|flat|wide 1 black|none|curve|home|two small square windows over the door, pale round gable|-|-
+-1788.8,-2003.5|2023-09|0.005|y|2|9|flat|panels darkgrey|black|square L 2|R|recess|wide 1 black|none|plain|home|modern cubes, wooden strip, high concrete wall before entry|-|-
+-1788.6,-3056.9|2024-04|0.041|y|3+b|2|flat|brick darkbrown|cream|square LR 1-3|C|hood|pair 7 black|none|plain|home|two gabled projecting ends, pedimented stone entry|-|-
+-1788.4,-3070.2|2024-04|0.041|y|2+a|7|gable|boards white|black|none|RR|awning|tall 2 white|none|eave|home|black shutters, rubble stone base, two white doors|white|-
+-1788.3,-2935.6|2024-04|0.081|y|2|1|flat|brick red|white|none|L+R|hood|pair 2 white|stone|cornice|home|two gabled white hoods, stone bands|-|-
+-1787.6,-1753.9|2023-09|0.016|p|2+b|7|flat|brick darkred|cream|square L 1-2|R|flat|tall 3 black|stone|stone|home|brick gateposts with iron fence|-|-
+-1786.6,-2875.9|2024-04|0.052|y|2+a|4|hip|boards white|white|none|R|full|tall 2 black|wood|eave|home|enclosed front porch, hipped roof dormer|-|-
+-1786.4,-2851.7|2024-04|0.021|y|1+a+b|8|gable|boards beige|white|slant L 1|R|hood|pair 1 white|wood|eave|home|fan ornament in gable peak, white stairs|-|-
+-1786.4,-1961.4|2023-09|0.010|y|2+b|5|gable|boards sage|cream|none|R|full|tall 3 white|wood|eave|home|porch on square posts, iron fence|-|-
+-1786.3,-2844.1|2024-04|0.019|y|2+b|5|flat|brick tan|cream|none|R|porch|wide 2 black|stone|plain|home|stone portico with paired columns, large gridded windows|-|-
+-1785.9,-2859.3|2024-04|0.026|y|2+b|7|flat|brick darkred|cream|none|R|recess|triple 2 white|stone|plain|home|plain modern front with large gridded windows|-|-
+-1785.7,-2920|2024-04|0.085|y|2+b|8|gable|boards darkgrey|white|none|R|full|pair 2 white|wood|eave|home|white porch rail and stairs, dark porch roof|-|-
+-1785.6,-2901.5|2024-04|0.067|y|1+a|6|gable|boards lightblue|yellow|none|R|full|pair 1 grey|wood|eave|home|yellow gable and yellow porch, lattice base|-|-
+-1784.7,-2883.8|2024-04|0.057|y|2+a|5|gable|boards lightgrey|white|none|R|full|tall 2 white|wood|eave|home|added upper storey behind gable, white picket fence|-|-
+-1782.5,-1797.9|2023-09|0.018|p|2+b|5|gable|boards cream|white|-|LL|flat|-|-|eave|home|-|-|-
+-1782.3,-2680.1|2024-02|0.018|y|1|0|side|stucco red|white|none|C|recess|-|-|piers|shop -|green tile roof strip between dark brick piers|-|-
+-1781.1,-2002|2023-09|0.005|y|2+a+b|7|gable|boards darkgrey|white|slant L 1-2|R|stack|tall 4 white|wood|eave|home|balcony with black iron railing, dark double door|-|-
+-1780,-1754|2023-09|0.018|p|2+b|-|flat|brick red|cream|none|-|-|-|-|stone|home|-|-|-
+-1779.7,-2671.1|2024-02|0.016|y|1|0|flat|panels white|yellow|none|C|recess|-|-|plain|shop liquor|black and white striped entrance|-|-
+-1778.6,-2718.7|2024-04|0.043|y|2|4|side|boards yellow|white|slant L 2|R|full|tall 4 white|wood|eave|home|pointed gable over the bay, green porch roof, concrete terrace|-|-
+-1778.5,-2705|2024-04|0.042|y|2|4|gable|boards yellow|white|slant L 1-2|R|porch|tall 4 white|wood|eave|home|pointed gable over bay, pedimented porch, blue door|blue|-
+-1774.4,-2651.7|2024-04|0.038|y|2|0|flat|brick red|cream|none|-|-|tall 6 white|stone|plain|shop -|long low front beside the elevated tracks|-|-
+-1774.3,-1802.3|2023-09|0.017|y|2+a|8|gable|boards beige|white|none|L|porch|triple 1 white|wood|eave|home|arched window above the middle upper windows, blue door|blue|-
+-1773.9,-2002|2023-09|0.005|p|2|8|-|brick red|cream|-|L|porch|-|-|-|home|small stone pediment porch, stone stairs|-|-
+-1772.6,-1759|2023-09|0.018|p|3|-|flat|stucco lightgrey|=|none|-|-|wide 1 white|none|plain|home|red brick ground floor, small balcony, white steel fence|-|-
+-1772.1,-1960.8|2023-09|0.004|y|2+a+b|10|gable|boards lightblue|white|slant L 1-2|RR|porch|tall 4 white|wood|eave|home|arched attic window group, white stairs, white panelled base|-|-
+-1767,-1802.5|2023-09|0.017|y|2+a|8|gable|boards cream|white|none|L|porch|tall 4 white|wood|eave|home|round window in the gable, tall ground floor windows, gabled porch|-|-
+-1766.5,-2001.6|2023-09|0.002|y|2+a+b|8|gable|boards white|white|none|L|flat|triple 2 white|wood|eave|home|plain cement base, iron stair rails|-|-
+-1765.8,-2155|2019-04|0.000|p|-|0|flat|brick darkred|black|square LR 2-3|C|recess|steel 3 black|stone|-|shop insurance|recessed balconies in the middle, large grid windows|-|-
+-1763.8,-3626.4|2024-04|0.003|p|2|0|flat|stone brown|cream|slant L 2|L|flat|tall 5 white|none|cornice|shop -|corner oriel, wide old shop front of grey wood|-|-
+-1763.6,-3781.3|2024-04|0.020|y|3|0|gable|boards yellow|green|none|R|hood|french 1 white|wood|eave|garage|townhouse, green cornice over second floor, red brick ground floor|-|-
+-1763.6,-3574.5|2024-04|0.006|y|2|-|flat|stucco lightblue|blue|slant C 2|-|-|tall 4 white|none|cornice|home|corner house, blue-grey wooden oriels, pointed roof on the corner bay|-|-
+-1763.5,-3777.3|2024-04|0.016|p|3|0|gable|boards yellow|green|none|L|hood|french 1 white|wood|eave|garage|townhouse, flower box balcony, green cornice, red brick ground floor|-|-
+-1763.4,-3770.8|2024-04|0.025|p|3|0|gable|boards yellow|green|none|L|hood|french 1 white|wood|eave|garage|townhouse, flower box balcony, green cornice, red brick ground floor|-|-
+-1763.3,-3767|2024-04|0.028|y|3|0|gable|boards yellow|green|none|R|hood|french 1 white|wood|eave|garage|townhouse, green cornice over second floor, red brick ground floor|-|-
+-1763.3,-3760.5|2024-04|0.031|y|3|0|gable|boards cream|green|square R 2-3|L|flat|pair 1 white|wood|eave|home|end of a row, narrow gabled front over a red brick ground floor|-|-
+-1762.4,-1760.2|2023-09|0.014|p|3|0|flat|stucco white|=|none|-|-|wide 2 white|none|plain|home|red brick ground floor, glazed corner, white steel rails|-|-
+-1759.8,-3712.2|2024-04|0.092|y|4|0|flat|brick yellow|=|none|L|recess|pair 2 white|none|curve|home|curved raised parapet right, small corner merlons, door at ground|-|-
+-1759.7,-1802.7|2023-09|0.014|y|2|6|-|brick red|cream|none|L|porch|triple 1 white|stone|-|home|small porch on pale columns|-|-
+-1758.9,-3369.5|2024-04|0.065|y|2|0|flat|brick red|cream|none|L|flat|wide 2 black|stone|cornice|home|old corner store, rounded glass block corner, heavy dark cornice|-|-
+-1758.3,-3729.1|2024-04|0.061|y|2|0|flat|brick red|cream|square R 1-2|L|flat|triple 2 white|none|step|home|small tiled roof edge over the left part, bushes at the door|-|-
+-1758.2,-3690.5|2024-04|0.075|y|2+a+b|7|gable|boards white|brown|slant R 1-2|L|porch|tall 4 white|wood|eave|home|brown window boards, small gabled porch|-|-
+-1757.2,-3524.8|2024-04|0.077|y|2+b|7|gable|brick red|cream|slant R 1-2|L|flat|tall 3 cream|stone|eave|home|set far back, pale stone base, low gable|-|-
+-1756.9,-3668.8|2024-04|0.032|p|2+b|6|gable|boards lightgrey|white|slant R 1-2|L|porch|tall 4 white|wood|eave|home|white wooden porch, corner at an alley|-|-
+-1756.1,-3509.5|2024-04|0.070|y|2+a+b|9|gable|boards lightblue|white|slant R 1-2|L|recess|tall 4 white|wood|eave|home|white panels in the bay, shingled band between floors|-|-
+-1755.9,-3517.2|2024-04|0.073|y|3+b|6|flat|brick yellow|=|slant R 1-3|L|porch|tall 4 black|stone|cornice|home|red wooden stairs and porch rail|-|-
+-1755.6,-3719.5|2024-04|0.059|p|2+b|6|mansard|brick rose|cream|none|R|-|pair 2 black|stone|cornice|home|slate roof band over a wide pale cornice|-|-
+-1755,-3706.6|2024-04|0.084|y|2+b|7|hip|brick cream|=|none|R|hood|pair 3 black|stone|eave|home|steep shingled hip roof, tall white chimney, iron fence|-|-
+-1754.9,-3743.8|2024-04|0.062|y|2+a+b|7|gable|boards white|=|slant R 2|-|full|tall 3 black|wood|eave|home|porch wraps round the corner, white rails|-|-
+-1754.7,-3464.8|2024-04|0.068|y|2+a|5|gable|shingles red|green|none|R|full|tall 2 white|wood|eave|home|green porch posts and green gable edge|-|-
+-1754.6,-3535.4|2024-04|0.079|y|2+b|8|gable|brick red|cream|slant R 1-2|L|porch|triple 2 cream|stone|eave|home|cream stucco upper floor, wide bracketed eaves, open balcony over porch|-|-
+-1754.2,-3501.6|2024-04|0.067|y|2+b|8|flat|brick red|cream|slant R 1-2|L|piers|tall 4 white|stone|step|home|glass block basement, wide stone stairs|-|-
+-1754.2,-3472.2|2024-04|0.070|y|1+a|6|gable|boards white|white|none|R|full|pair 1 black|wood|eave|home|clipped gable, awning on upper window|-|-
+-1753.5,-3493.5|2024-04|0.062|y|2+b|1|flat|brick orange|cream|none|L|hood|triple 2 white|none|step|home|small gabled hood over door, plain front|-|-
+-1753.4,-3683.8|2024-04|0.058|y|2+b|5|gable|brick red|cream|none|L|porch|triple 2 cream|round|eave|home|arched window over a group of three, dark porch roof|-|-
+-1753.3,-3424.8|2024-04|0.065|y|2+b|7|gable|boards grey|white|none|R|full|triple 2 white|wood|eave|home|small gable on porch roof, white railing|-|-
+-1753,-3455.6|2024-04|0.066|y|2+a|6|gable|boards white|white|slant R 2|L|full|tall 4 black|wood|eave|home|porch with solid white front, wooden door, chimney|wood|-
+-1752.4,-3486.5|2024-04|0.063|y|2+a|6|gable|boards grey|white|slant R 1-2|L|porch|tall 4 white|wood|eave|home|white panels round the bay, white stairs|-|-
+-1750.9,-3299|2024-04|0.048|y|2+b|6|flat|brick darkred|cream|none|R|hood|wide 1 white|stone|plain|home|tall pale stone panel round the left windows|-|-
+-1749.7,-3675.5|2024-04|0.043|p|2+b|-|mansard|brick tan|cream|none|-|-|pair 3 white|stone|stone|home|low brick garden wall with piers in front|-|-
+-1749.5,-3345.1|2024-04|0.067|y|1+a|-|gable|boards cream|white|slant L 1|R|porch|pair 1 white|wood|eave|home|cottage beside an alley, shutters in the bay|-|-
+-1749.3,-3276.8|2024-04|0.058|y|1+a|7|gable|boards tan|white|slant L 1|R|porch|pair 1 white|wood|eave|home|pedimented porch, lattice base, white stairs|-|-
+-1749.3,-3180.9|2024-04|0.007|y|2+b|-|flat|brick red|cream|square L 1-2|-|-|triple 3 white|brick|stone|home|projecting left part is higher, pale coping|-|-
+-1749.2,-3323|2024-04|0.075|y|2+a|8|gable|boards white|=|slant L 1|R|porch|triple 1 white|wood|eave|home|steep gable, white porch with its own gable, wide white stairs|-|-
+-1748.9,-3126.6|2024-04|0.044|y|3+b|5|flat|brick orange|cream|slant LR 1-3|C|recess|tall 10 white|stone|cornice|home|arched stone entry in the center, pale stone base|-|-
+-1748.3,-3268.6|2024-04|0.061|y|2|6|gable|boards lightblue|white|none|C|porch|pair 1 white|wood|eave|home|center porch with tall columns, stone base|-|-
+-1747.9,-3253.8|2024-04|0.067|y|2+b|7|gable|boards cream|white|slant R 1|L|porch|wide 1 black|none|eave|home|brown shingled roof across the porch, wooden double door|wood|-
+-1747.4,-3138.3|2024-04|0.040|y|2+a+b|7|gable|boards cream|white|none|L|full|triple 1 white|wood|eave|home|green metal porch roof, wooden door|wood|-
+-1747.1,-3261.2|2024-04|0.064|y|2+a+b|4|gable|boards white|white|none|L|porch|triple 2 white|wood|eave|home|white columned porch, small gable window|-|-
+-1746.8,-3337.8|2024-04|0.068|y|2+b|7|gable|boards cream|white|none|L|full|triple 2 white|wood|eave|home|steep gable, white porch, chimney at the side|-|-
+-1746.7,-3168.7|2024-04|0.005|y|2+b|5|flat|brick orange|cream|slant R 1-2|L|porch|tall 4 white|stone|plain|home|dark porch roof, stone bands|-|-
+-1746.2,-3146.8|2024-04|0.034|y|2|1|flat|brick red|cream|none|R|hood|triple 2 white|none|step|home|battlement parapet with stone caps, lower right wing|-|-
+-1746.1,-3424.2|2024-04|0.061|y|2+a+b|6|gable|boards beige|white|none|L|porch|triple 2 white|wood|eave|home|small gabled porch, white stairs|-|-
+-1745.8,-3091.6|2024-04|0.036|y|2+b|7|flat|brick orange|cream|slant R 1-2|LL|porch|tall 4 white|stone|cornice|home|two green doors, wooden stairs|green|-
+-1745.2,-3061.9|2024-04|0.041|y|3+b|7|flat|brick orange|cream|slant R 1-3|L|porch|tall 4 white|stone|cornice|home|dark bracketed cornice, dark porch roof|-|-
+-1743.7,-2771.9|2024-04|0.045|y|3+b|3|flat|stucco cream|white|round L 1|R|recess|pair 2 white|none|cornice|home|curved ground floor front, grey base, glass blocks|-|-
+-1743.6,-3108|2024-04|0.030|y|1+a+b|8|gable|boards white|white|none|L|recess|pair 1 white|wood|eave|home|yellow wooden stairs, corner entry|-|-
+-1743.4,-3077|2024-04|0.035|p|1|3|side|brick orange|white|none|C|recess|wide 1 white|none|eave|home|white garden wall with round scoops edged in red|-|-
+-1743.1,-3069.4|2024-04|0.035|p|1|3|gable|brick yellow|=|none|C|piers|-|-|eave|home|low house, gabled porch on brick piers, brick and iron fence|-|-
+-1742.2,-2898.1|2024-04|0.066|y|2|6|gable|boards grey|white|slant R 2|L|full|tall 4 white|wood|eave|home|small gable over upper bay, red door, white porch|red|-
+-1741.8,-2929|2024-04|0.084|y|2|6|flat|brick orange|cream|slant R 1-2|L|awning|tall 4 white|stone|cornice|home|pointed turret roof over bay, striped awning, stone lower front|-|-
+-1741.7,-2779.3|2024-04|0.042|y|3+b|0|flat|brick darkred|cream|none|R|flat|triple 2 white|none|-|home|plain corner block, recessed entry part|-|-
+-1741.4,-2763.8|2024-04|0.048|y|1+a|6|gable|boards white|white|none|R|full|tall 2 white|wood|eave|home|white porch with lattice base|-|-
+-1741.3,-2734.4|2024-04|0.045|y|1+a|3|gable|boards white|white|slant C 2|R|full|tall 3 white|wood|eave|home|shingled porch roof, bay in the gable|-|-
+-1740.7,-2937.9|2024-04|0.081|y|2+a|3|gable|boards white|white|none|R|-|tall 2 white|wood|eave|home|gable on left, hipped part behind, pink magnolia|-|-
+-1740.5,-2678.3|2024-04|0.042|y|2+a|7|gable|boards white|black|square R 1-2|L|awning|pair 2 black|wood|eave|home|red door, wide flat projection on right|red|-
+-1740.4,-3086|2024-04|0.043|y|2+b|8|gable|boards white|=|none|L|porch|pair 2 black|wood|eave|home|double gable, all white, white stairs|-|-
+-1740.2,-2921.1|2024-04|0.085|y|2+b|5|gable|boards white|white|none|R|hood|wide 2 black|none|eave|home|modern white front, set back entry wing|-|-
+-1740,-2649|2024-04|0.020|y|2+a|0|gable|boards white|brown|none|L|flat|-|none|eave|shop lawyer|black sign band round the ground floor, blue door|blue|-
+-1739.8,-2725.6|2024-04|0.043|y|1+a|4|gable|boards white|brown|slant L 1|R|full|tall 2 brown|wood|eave|home|metal awnings on gable windows, brown porch|-|-
+-1739.4,-2703.8|2024-04|0.042|y|2+a|0|gable|boards white|white|none|L|porch|tall 2 white|wood|eave|home|plain front, clipped shingled gable, door near ground level|-|-
+-1739.4,-2670.3|2024-04|0.037|y|2+a+b|7|gable|boards yellow|white|none|L|awning|tall 2 white|wood|eave|home|brown stairs, scalloped awning|-|-
+-1739.3,-2642.6|2024-04|0.013|y|1|0|flat|brick white|black|none|R|recess|wide 1 black|none|plain|shop realtor|black sign band, grey painted base, beside elevated tracks|-|-
+-1739.3,-2619.1|2024-04|0.024|y|2|0|flat|brick tan|cream|none|R|recess|triple 1 black|none|curve|shop -|terracotta arch in parapet, beside elevated tracks|-|-
+-1739.2,-2757.6|2024-04|0.046|y|1+a|5|gable|boards beige|white|none|R|porch|pair 1 white|wood|eave|home|gabled white entry porch, brackets under eave|-|-
+-1737.9,-2912.7|2024-04|0.086|y|2+b|7|gable|brick orange|black|none|C|recess|wide 2 black|none|eave|home|wide modern house, low flat wing on left, dark canopy|-|-
+-1737.8,-3026.5|2024-04|0.036|y|1|0|flat|brick darkred|cream|none|-|-|-|-|stone|home|long hall, high strip windows, green metal roof, taller ends|-|-
+-1737.8,-2710.5|2024-04|0.042|y|3+b|7|flat|brick orange|cream|slant R 1-3|L|porch|tall 4 white|stone|cornice|home|grey stairs, red door to the garden flat|red|-
+-1736.1,-3054.4|2024-04|0.040|y|3+b|0|flat|brick yellow|=|none|L|flat|pair 2 white|none|curve|home|green tiled strip at the roof line|-|-
+-1735.8,-2625.4|2024-02|0.004|y|2|0|flat|brick tan|cream|none|R|recess|triple 1 brown|none|curve|shop -|round parapet with diamond ornament, thin brick piers at the edges|-|-
+-1734.1,-2967.6|2024-02|0.008|y|2+b|7|flat|stone greystone|=|slant R 1-2|L|porch|tall 4 white|stone|piers|home|corner merlons, dark green porch roof|-|-
+-1731.4,-2003.6|2023-09|0.035|y|3|0|gable|boards white|green|square L 2-3|L+R|flat|pair 3 green|wood|eave|shop bar|corner oriel with own pointed roof, grey panel ground floor|-|-
+-1731.1,-3422.1|2024-04|0.040|y|2|6|gable|boards beige|white|slant R 1-2|L|porch|tall 4 white|wood|eave|home|gable over the wide bay, white steps|-|-
+-1730.2,-2507.4|2024-02|0.065|y|3|0|flat|brick red|cream|none|C|recess|triple 5 white|none|gable|shop -|wide front, small pale stone door frame|-|-
+-1729.9,-2606.9|2024-02|0.048|y|6|0|flat|brick tan|=|none|C|flat|pair 4 white|brick|step|shop phones|former hotel, patterned parapet, terracotta balcony on top floor|-|-
+-1727.5,-2405.3|2023-09|0.069|y|3+b|0|flat|brick red|cream|slant R 2-3|L|recess|pair 3 white|stone|piers|home|corner bay clad in red boards, brick piers above the parapet|-|-
+-1724.6,-2489|2024-02|0.038|y|1|0|flat|brick white|black|none|-|-|-|-|plain|shop cleaner|white tiles with a black checkered band|-|-
+-1724.2,-2000.5|2023-09|0.048|y|1|0|flat|boards white|black|none|-|-|triple 3 white|wood|cornice|shop -|dark green base, roof terrace with green railing|-|-
+-1717.1,-2001.3|2023-09|0.056|y|1+a|2|gable|boards brown|white|none|L|hood|pair 1 black|wood|eave|home|dark red and cream gable panels, light wooden door, stone terrace wall|wood|-
+-1716.1,-2368.4|2023-09|0.073|y|2+a+b|7|gable|boards beige|white|slant L 1-2|RR|stack|tall 4 white|wood|eave|home|open upper porch with columns beside the bay|-|-
+-1714.7,-3020.9|2024-04|0.034|y|3+b|2|flat|brick brown|cream|none|L|flat|triple 2 black|none|-|home|round stone arch at the door, glass blocks, open porches at right|-|-
+-1713.9,-2466|2024-02|0.060|y|2|0|flat|brick black|=|none|C|recess|pair 2 white|none|plain|shop -|band of weathered grey boards above the shop|-|-
+-1712.5,-2831.5|2024-04|0.016|y|3+b|3|flat|brick yellow|cream|none|C|recess|tall 12 white|stone|gable|home|school, tall curved centre gable with stone and stair window|-|-
+-1712.1,-1959.4|2023-09|0.049|p|2|3|-|boards lightgrey|white|none|R|recess|tall 2 black|wood|-|home|upright boards, recessed porch at the corner|-|-
+-1711.5,-3378|2024-04|0.023|y|2+b|7|flat|stone greystone|=|slant L 1-2|R|porch|tall 4 black|stone|cornice|home|stone porch columns with balustrade and urns above|-|-
+-1710.7,-2965.2|2024-02|0.004|y|2+b|-|flat|brick red|cream|none|-|-|tall 3 white|none|plain|home|plain blank wall, small middle window, no door seen|-|-
+-1709.4,-2002.7|2023-09|0.055|p|2+b|8|-|boards beige|white|slant R 1-2|L|-|tall 3 white|wood|-|home|red-brown stairs, wire fence|-|-
+-1706.2,-3428.2|2024-04|0.024|p|2|-|side|shingles darkgrey|black|round R 2|R|full|tall 3 white|wood|eave|home|corner turret with pointed roof, wide porch|-|-
+-1704.8,-3684.6|2024-04|0.070|y|2+b|8|gable|boards grey|white|none|L|full|triple 2 white|wood|eave|home|white porch and stairs, dark panels by windows|-|-
+-1704.1,-3185.5|2024-02|0.022|p|2|0|flat|brick red|cream|none|L|flat|pair 4 white|stone|plain|home|long low building, second entrance with stone frame at the right|-|-
+-1703.7,-3699|2024-04|0.069|y|2+b|6|flat|brick rose|cream|none|L|hood|tall 3 black|round|cornice|home|arched black windows on both floors|-|-
+-1703.6,-1958.6|2023-09|0.071|y|1+a|4|gable|boards tan|brown|slant L 1|R|hood|triple 1 white|wood|eave|home|shingle siding, brown pointed roofs over door and bay|-|-
+-1703.3,-3631.2|2024-04|0.043|p|2+b|-|flat|brick tan|=|slant R 1-2|-|-|tall 4 white|stone|piers|home|-|-|-
+-1703.1,-3737.2|2024-04|0.060|y|2+b|7|flat|brick darkbrown|tan|slant L 1-2|R|flat|tall 4 white|none|plain|home|round arched wooden door, wide concrete stairs|wood|-
+-1703,-3706.8|2024-04|0.069|p|2+b|6|gable|brick brown|cream|none|R|recess|tall 3 white|stone|step|home|gable parapet, pale stone lower floor|-|-
+-1702.2,-3720.9|2024-04|0.064|y|2+b|7|flat|brick red|cream|slant L 1-2|R|piers|tall 4 black|stone|plain|home|pale stone porch piers, dark porch roof|-|-
+-1702,-2433.9|2024-02|0.047|y|1|0|flat|panels brown|=|none|-|awning|-|-|plain|shop rugs|dark brown awning along the whole front|-|-
+-1701.9,-3715.2|2024-04|0.069|y|2+a|5|gable|boards darkblue|white|none|R|porch|triple 2 white|wood|eave|home|open truss gable over porch, shed dormers at the sides|-|-
+-1701.9,-2002.4|2023-09|0.052|p|2+a+b|9|gable|boards grey|white|none|LL|flat|pair 2 white|wood|eave|home|round-topped window in the gable, dark wooden stairs|-|-
+-1701.8,-3378.1|2024-04|0.023|y|2+b|7|flat|stone greystone|=|slant L 1-2|R|porch|tall 4 black|stone|cornice|home|stone porch with flat roof, red door|red|-
+-1701.4,-3657.2|2024-04|0.062|y|2|6|flat|stone tan|black|slant L 1-2|R|porch|tall 4 black|none|cornice|home|dark cornice, dark porch roof, smooth stone front|-|-
+-1700.9,-3691.6|2024-04|0.070|y|2+b|8|gable|boards grey|white|none|L|full|triple 2 white|wood|eave|home|small gable over porch entry, double front gable|-|-
+-1700,-3728.8|2024-04|0.061|y|3+b|1|flat|brick darkred|cream|none|R|flat|triple 2 white|stone|plain|home|tall left block, lower stair wing on right|-|-
+-1698.9,-3745.8|2024-04|0.061|y|2|7|gable|boards tan|white|none|L|full|tall 2 white|wood|eave|home|full front porch with white railing, brick base|-|-
+-1698.6,-3676.3|2024-04|0.070|y|1+a+b|8|gable|boards beige|white|none|L|flat|pair 1 white|wood|eave|home|gabled entry vestibule, flower boxes, round window by the door|-|-
+-1698.4,-3787.3|2024-04|0.034|p|1|0|flat|panels white|=|none|-|-|-|-|plain|shop diner|low white box|-|-
+-1697.7,-3548.7|2024-04|0.033|y|2+a|8|gable|boards sage|white|none|L|porch|triple 2 white|wood|eave|home|small gabled dormer, brick gate posts with iron fence|-|-
+-1697.3,-3517.9|2024-04|0.051|y|2|8|gable|brick darkred|cream|square L 1-2|R|recess|tall 4 black|stone|plain|home|steep half gable beside flat parapet, stone panels under windows|-|-
+-1696.9,-3464.9|2024-04|0.064|y|1+a+b|6|gable|boards beige|white|slant L 1|R|porch|pair 1 white|wood|eave|home|dark roof on the bay, white stairs|-|-
+-1696.9,-3456.3|2024-04|0.068|y|2+a+b|7|gable|boards cream|red|slant L 1-2|RR|stack|tall 4 white|wood|eave|home|recessed balcony with iron rail, dark red trim|-|-
+-1696.8,-2518.4|2024-02|0.061|y|3|0|flat|brick red|tan|slant R 2-3|L|recess|tall 4 black|stone|cornice|shop office|raised crown over the bay, dark blue awning|-|-
+-1696.4,-3526|2024-04|0.049|p|2|7|gable|boards lightgrey|white|none|R|porch|tall - white|wood|eave|home|white stair rails, lattice under the porch, tall fir in front|-|-
+-1695.9,-3487.7|2024-04|0.076|y|1+b|8|gable|boards white|white|square L 1|R|flat|-|wood|eave|home|brick basement, long white stairs, no gable window|-|-
+-1695.2,-2527.2|2024-02|0.065|y|3|0|flat|brick red|cream|none|R|flat|triple 2 white|none|cornice|shop food|toothed brick cornice, rough stone ground floor|-|-
+-1694.2,-2001.6|2023-09|0.075|p|3+a+b|10|gable|boards cream|white|none|L|-|triple 2 white|wood|eave|home|long brown wooden stairs, dark brick base|-|-
+-1693.7,-2511.5|2024-02|0.056|y|1|0|flat|boards lightblue|cream|none|C|flat|-|-|plain|shop -|slanted awning frame, low front between tall houses|-|-
+-1693.6,-3276.3|2024-04|0.078|y|2+a|3|gable|boards white|white|none|R|porch|triple 2 white|wood|eave|home|dark shingles in gable, half round lights over windows|-|-
+-1693.5,-3269.7|2024-04|0.073|y|2|5|gable|brick rose|cream|none|R|recess|triple 1 black|arch|eave|home|large arched upper window, brick quoins, arched entry|-|-
+-1693.3,-3631.5|2024-04|0.036|y|2+b|-|flat|brick red|red|slant L 1-2|-|-|tall 5 white|none|cornice|home|long front, red cornice, white boards at the right end|-|-
+-1692.6,-1961.2|2023-09|0.051|p|2|-|-|brick darkbrown|=|slant R 2|-|full|tall 4 black|none|eave|home|small gable over the bay|-|-
+-1692.3,-3108.2|2024-04|0.077|y|2|6|gable|brick brown|cream|square R 1-2|L|porch|triple 2 white|stone|eave|home|shallow arched window frames of stone, tall chimney, stone base|-|-
+-1692.2,-3299.8|2024-04|0.062|y|2+b|1|flat|brick darkred|cream|none|L|flat|triple 3 white|stone|step|home|battlement parapet, entry in recessed left wing|-|-
+-1691.9,-3255.6|2024-04|0.056|y|2|5|gable|boards white|white|round L 1-2|R|full|pair 2 white|wood|eave|home|corner turret with pointed roof, red door|red|-
+-1691.9,-3146.4|2024-04|0.091|y|3|0|flat|brick darkred|cream|slant R 1-3|C|flat|tall 4 white|stone|step|home|pale stone entrance base, second white door at the left|white|-
+-1691.3,-3346.2|2024-04|0.077|y|2+a|4|gable|boards darkgrey|white|none|LL|porch|triple 2 white|wood|eave|home|tan gable over dark walls, arched gabled porch|-|-
+-1690.8,-3162|2024-04|0.069|y|2+a|4|gable|boards blue|white|slant L 1-2|R|porch|tall 4 white|wood|eave|home|arched gable window group, white porch gable|-|-
+-1690.2,-3124.3|2024-04|0.087|y|2+b|7|flat|stucco tan|=|slant L 1-2|R|flat|tall 4 black|none|plain|home|smooth modern front, black door|black|-
+-1690.2,-3101.4|2024-04|0.072|y|2|4|flat|stone greystone|black|none|R|hood|pair 2 white|none|cornice|home|lattice railing on the roof edge, black hood|-|-
+-1689.7,-3086.4|2024-04|0.065|y|1+a+b|7|gable|boards darkgrey|white|none|R|porch|-|wood|eave|home|white stairs, triple window|-|-
+-1689.2,-3358|2024-04|0.071|y|2|2|hip|brick red|cream|none|C|porch|pair 2 black|stone|eave|home|wide symmetric house, center gable, pale stone base, red door|red|-
+-1689.2,-3215.2|2024-02|0.016|y|3+b|6|flat|brick yellow|=|none|R|recess|triple 3 white|none|cornice|home|corner block, brick pattern under the cornice, glass block basement windows|-|-
+-1689.1,-2965.6|2024-04|0.028|y|2+b|7|flat|stone greystone|=|none|L|porch|triple 2 white|none|curve|home|smooth grey front with low curved parapet, tree in front|-|-
+-1688.7,-3093.4|2024-04|0.066|y|2+a+b|7|gable|boards brown|white|slant L 1-2|RR|flat|tall 4 white|wood|eave|home|white double doors on dark front|white|-
+-1687.7,-3372.9|2024-04|0.075|y|2|-|gable|brick red|cream|none|L|porch|pair 2 black|stone|eave|home|wide low gable, gabled porch on the left|-|-
+-1687,-3176.8|2024-04|0.063|y|2+b|1|flat|brick red|cream|none|R|recess|pair 2 white|none|stone|home|white stone door frame, pale bands|white|-
+-1686.6,-2005.3|2023-09|0.073|y|1+a+b|9|gable|boards lightblue|white|slant R 1|L|full|pair 1 white|wood|eave|home|white shingles in gable, blue stairs, white railing|-|-
+-1686.4,-3077.3|2024-04|0.068|y|2+b|-|flat|brick red|white|none|-|-|triple 2 white|stone|cornice|home|white cornice below brick parapet, brick quoins, no door seen|-|-
+-1686,-2421.5|2024-02|0.013|y|2|0|flat|brick brown|cream|none|L|recess|tall 6 white|stone|stone|shop toys|stone pilasters, carved stone door frame, patterned panel|-|-
+-1685.2,-2688.4|2024-04|0.025|y|2+a+b|8|gable|boards lightgrey|white|square L 1|R|hood|triple 2 black|wood|eave|home|white panelled lower box with black roof, gabled hood|-|-
+-1685.1,-2929.4|2024-04|0.069|y|1+a|6|gable|boards tan|white|none|L|full|triple 1 white|wood|eave|home|white porch rails and lattice, small bay in gable|-|-
+-1684.9,-2891.5|2024-04|0.069|y|2|0|side|stone tan|white|none|R|flat|pair 1 white|none|eave|home|patchwork stone, half-timbered gable, round arched door|-|-
+-1684.7,-3185.2|2024-04|0.048|y|2+a|0|gable|boards lightgrey|black|none|L+R|flat|tall 3 white|hood|eave|home|white stucco ground floor, two white doors at the ends|white|-
+-1684.7,-2680.3|2024-04|0.020|y|2+a+b|8|gable|boards grey|white|square L 1|R|hood|triple 2 black|wood|eave|home|white panelled lower box with black roof, gabled hood|-|-
+-1683.7,-1959.2|2023-09|0.049|p|2+b|7|-|brick red|cream|none|-|full|-|-|-|home|porch with brick parapet|-|-
+-1682.6,-2772.4|2024-04|0.029|y|2+b|7|flat|brick rose|cream|none|R|recess|tall 3 black|round|stone|home|three tall round arches on both floors|-|-
+-1682.1,-2906.8|2024-04|0.071|y|1+a|6|gable|boards tan|white|none|C|full|tall 1 white|wood|eave|home|brown wooden stairs, dark green door|green|-
+-1680.5,-2719.3|2024-04|0.040|y|2|5|side|boards grey|white|slant LR 2|L|full|tall 3 white|wood|eave|home|big shingled gable over the upper floor, white porch posts|-|-
+-1680.1,-3044|2024-04|0.099|y|2+a|-|gable|boards lightblue|white|none|-|-|tall 2 white|wood|eave|home|corner at the alley, no door seen|-|-
+-1679.6,-3021.2|2024-02|0.003|y|2+b|5|flat|brick orange|cream|slant L 1-2|R|porch|tall 4 white|stone|plain|home|bright red door, flat dark porch roof|red|-
+-1679,-2696.3|2024-04|0.034|y|2|6|side|brick brown|cream|slant R 2|L|recess|tall 4 white|none|eave|home|big gabled dormer with bay on the roof|-|-
+-1675.9,-2527|2024-04|0.019|y|3+b|2|flat|brick red|cream|slant LR 1-3|C|recess|tall 7 white|stone|step|home|stone base, two bays with raised parapets|-|-
+-1675.4,-2576.6|2024-04|0.038|y|4+b|0|flat|brick red|cream|none|L|flat|triple 1 black|stone|plain|home|recessed balconies with iron rails, top floor set back|-|-
+-1675.4,-2561.6|2024-04|0.043|y|2|0|flat|brick orange|grey|none|R|hood|small 3 white|none|plain|home|upper floor set back, metal canopy over the door|-|-
+-1675.3,-1960.2|2023-09|0.036|p|1+b|-|gable|boards white|white|none|-|-|tall 2 white|wood|eave|home|white picket fence|-|-
+-1675,-2499.6|2024-04|0.016|y|2+b|-|flat|brick red|cream|none|R|flat|small 2 black|none|plain|shop bakery|strips of glass blocks with small windows, high blank wall|-|-
+-1673.1,-2492.5|2024-04|0.010|y|2+b|-|flat|brick brown|cream|none|-|-|small 5 white|none|eave|shop -|long strips of glass blocks with small windows|-|-
+-1670.8,-2457.7|2024-04|0.033|y|4|0|flat|stone limestone|=|none|L|flat|small 11 black|none|stone|shop -|six tall round arches, top floor above a cornice|-|-
+-1667.9,-1963.4|2023-09|0.062|y|2+a|3|gable|boards lightgrey|white|none|RR|hood|triple 2 white|wood|eave|home|white band at second floor, pointed hood, grey double doors|grey|-
+-1661.7,-3745.7|2024-04|0.061|y|2+a|5|gable|boards cream|white|slant L 1-2|R|flat|tall 4 white|wood|eave|home|brick base, stands beside a lot|-|-
+-1659.7,-3582.2|2024-04|0.041|y|2+a|5|gable|stucco lightgrey|black|none|L|hood|pair 2 white|none|eave|home|half timber in gable, black shutters|-|-
+-1659.6,-3738.9|2024-04|0.060|y|2+b|-|flat|stone limestone|=|none|-|-|triple 2 black|none|piers|home|raised end piers, iron balcony rails before windows|-|-
+-1659,-3700|2024-04|0.069|y|1+a|5|gable|boards cream|white|slant R 1|L|porch|pair 1 white|wood|eave|home|low cottage, white corner porch|-|-
+-1658.6,-3692.2|2024-04|0.003|p|2|7|gable|boards white|=|-|C|porch|pair - white|wood|eave|home|white wooden stairs and flat-roofed porch|-|-
+-1658.2,-1960.4|2023-09|0.057|y|2+a+b|6|gable|boards beige|grey|slant L 1-2|RR|porch|tall 4 white|wood|eave|home|blue doors and stairs, white railing and lattice|blue|-
+-1657.1,-3707.5|2024-04|0.069|y|2+a|7|gable|boards tan|cream|none|L|porch|tall 2 white|wood|eave|home|overhanging gable, enclosed corner porch, wide stairs|-|-
+-1656.8,-3730.4|2024-04|0.061|y|2+b|8|gable|boards white|white|none|L|hood|tall 3 white|wood|eave|home|pale stone terrace, side stairs, iron fence|-|-
+-1655.7,-3677.6|2024-04|0.071|y|2+b|8|gable|brick white|white|square R 1-2|L|recess|triple 1 black|none|eave|home|dark framed two storey window bay, no other windows|-|-
+-1655.6,-3648.2|2024-04|0.051|y|1+a+b|7|gable|boards cream|white|none|R|recess|pair 1 white|wood|eave|home|corner porch cut into the front, glass block basement|-|-
+-1655.5,-3511.5|2024-04|0.061|y|1+a+b|5|gable|boards white|white|none|R|porch|small 1 white|wood|eave|home|flat front addition, white picket fence|-|-
+-1655.3,-3662.9|2024-04|0.067|y|2+a|4|gable|boards grey|white|none|L|porch|tall 3 white|wood|eave|home|white gabled porch on the left|-|-
+-1654.7,-3518.7|2024-04|0.052|y|2+b|8|gable|boards cream|green|slant R 1-2|C|porch|tall 4 white|wood|eave|home|pink edges and oval ornament in the gable, green band|-|-
+-1653.8,-3632.4|2024-04|0.043|y|1|5|flat|brick rose|=|none|R|recess|wide 1 black|none|plain|home|modern church hall with tall brick bell frame|-|-
+-1653.6,-3549.9|2024-04|0.033|y|2+b|8|flat|brick red|white|slant L 1-2|R|porch|tall 4 white|stone|cornice|home|stone lower floor, white pedimented porch, wooden door|wood|-
+-1653.6,-3533.8|2024-04|0.041|y|2+b|8|flat|brick rose|cream|slant L 1-2|R|flat|tall 4 white|stone|cornice|home|yellow wooden door, tan panels round bay windows|yellow|-
+-1653.5,-3621.5|2024-04|0.040|y|1|1|gable|boards white|white|none|R|recess|wide 1 white|hood|eave|home|church with square bell tower, pointed windows, red doors|red|-
+-1653.4,-3465.5|2024-04|0.064|y|2+a+b|7|gable|boards darkgrey|white|none|L|full|triple 2 white|wood|eave|home|arched gable window, white porch|-|-
+-1652,-3496|2024-04|0.074|y|2+a+b|8|gable|boards sage|white|none|L|porch|tall 2 white|wood|eave|home|gabled white porch and wide white stairs|-|-
+-1651.9,-3021.3|2024-04|0.062|y|2+b|-|flat|brick yellow|=|slant C 1-2|-|-|tall 5 black|none|plain|home|long plain side to the street, no door seen|-|-
+-1650.1,-3480.9|2024-04|0.077|y|2+b|8|flat|brick tan|cream|none|L|recess|pair 3 black|stone|stone|home|pale mottled brick, iron fence and stair rails|-|-
+-1649.1,-1962.1|2023-09|0.045|y|2+a+b|6|gable|boards cream|white|slant L 1-2|RR|porch|tall 4 white|wood|eave|home|dark red double doors, corner porch|red|-
+-1648.4,-3182.4|2024-04|0.059|y|3+b|0|flat|brick orange|cream|none|C|flat|triple 4 white|none|step|home|dark brick base, tall arched stone frame at left|-|-
+-1647.7,-3301.2|2024-04|0.062|y|2+b|7|flat|brick brown|cream|none|L|recess|tall 3 white|stone|stone|home|pale stone frames, white upper parapet|-|-
+-1647.5,-3286|2024-04|0.072|y|2+a|4|gable|boards cream|brown|slant R 1-2|LL|flat|tall 4 white|wood|eave|home|two red doors, brown gable edge|red|-
+-1646.8,-3109.8|2024-04|0.080|y|2+b|1|flat|brick red|cream|none|L|hood|triple 2 white|none|step|home|recessed left entry wing, small stone diamonds|-|-
+-1646.6,-3225.3|2024-04|0.031|y|2+b|8|flat|stone greystone|=|slant R 1-2|L|porch|tall 4 black|stone|cornice|home|white porch posts, wide stairs with iron rails|-|-
+-1646.4,-3132|2024-04|0.090|y|2|6|gable|brick darkgrey|black|none|L|hood|tall 4 white|none|eave|home|painted brick, flat hood, double gable|-|-
+-1646.4,-3123.1|2024-04|0.086|y|2+b|7|gable|brick white|white|none|R|porch|tall 2 black|none|eave|home|open truss gable on tall porch|-|-
+-1645.9,-3154.6|2024-04|0.076|y|2+b|-|flat|brick red|cream|none|-|-|triple 1 white|stone|step|home|tall stepped parapet, stone blocks in brick|-|-
+-1645.2,-3078.5|2024-04|0.066|y|2+b|8|gable|boards sage|white|slant R 1-2|L|awning|tall 4 white|wood|eave|home|pale green front, small awning over door|-|-
+-1645.2,-2013.5|2023-09|0.045|y|4+b|-|flat|brick red|cream|none|C|-|tall 7 white|round|cornice|home|large institution, taller middle, green copper cornice, arched top windows|-|-
+-1645,-3252.4|2024-04|0.056|y|2|7|gable|boards tan|white|none|L|full|tall 4 white|wood|eave|home|wide house, double gable, yellow door, white porch|yellow|-
+-1644.4,-3101.7|2024-04|0.072|y|2|6|gable|boards cream|white|slant L 1-2|R|porch|tall 4 white|wood|eave|home|gabled corner porch with white stairs|-|-
+-1644.3,-2906.3|2024-04|0.070|y|2|6|side|boards white|white|slant R 1-2|L|porch|tall 3 white|wood|eave|home|red roof, corner turret, half round dormer|-|-
+-1644,-3071.2|2024-04|0.073|y|2+a+b|6|gable|boards beige|white|slant L 1-2|R|porch|tall 4 white|wood|eave|home|brown stairs, glass block basement|-|-
+-1643.7,-3141.9|2024-04|0.087|y|2+b|1|hip|brick orange|white|none|R|porch|triple 2 white|none|eave|home|glass block stair window, thin flat canopy on iron posts|-|-
+-1643.2,-3055.7|2024-04|0.089|y|2+a|-|gable|boards sage|white|none|L|porch|triple 2 white|wood|eave|home|cream gable over pale green walls|-|-
+-1642.5,-2875.7|2024-04|0.048|y|1+a|5|gable|boards white|white|slant C 2|L|full|tall 3 white|wood|eave|home|steep gable, brown porch posts and lattice|-|-
+-1642.5,-2828.4|2024-04|0.018|y|2+a|6|hip|boards white|white|none|L|full|pair 1 white|wood|eave|home|red roof with hipped dormer, white porch|-|-
+-1642.4,-2821|2024-04|0.015|y|2+a|5|hip|boards lightblue|white|none|L|full|triple 1 white|wood|eave|home|roof dormer, lattice under white porch|-|-
+-1641.8,-2882.1|2024-04|0.060|y|2|7|side|boards white|white|slant L 1-2|R|full|tall 4 white|wood|eave|home|pointed turret, wide white porch with columns|-|-
+-1641.5,-2860.2|2024-04|0.033|y|2|6|side|boards white|white|slant R 1-2|L|porch|tall 3 white|wood|eave|home|corner turret, tan roof with eyebrow dormer|-|-
+-1641.4,-3377.4|2024-04|0.058|y|2+a|6|hip|boards grey|white|slant C 2|C|flat|tall 4 white|wood|eave|home|closed front porch, large gabled dormer with window row|-|-
+-1640.7,-2897.3|2024-04|0.070|y|1+a|5|flat|brick yellow|cream|none|L|porch|tall 2 white|round|curve|home|raised curved gable parapet with two arched windows|-|-
+-1640.7,-2610.4|2024-04|0.032|y|3+b|2|flat|brick red|cream|none|C|hood|triple 6 white|none|step|home|wide corner block, center entry and stair windows|-|-
+-1640.5,-3426.1|2024-04|0.059|y|2+b|6|flat|brick darkbrown|cream|none|R|recess|french 3 black|stone|step|home|three round stone arches on the first floor, small balconies|-|-
+-1639.1,-2845|2024-04|0.030|p|2|2|flat|brick darkred|cream|slant R 1-2|L|hood|tall 4 white|stone|-|home|small gabled wooden hood on braces over the door|-|-
+-1639,-1957.8|2023-09|0.046|y|2+a|7|gable|boards lightgrey|white|slant L 1-2|RR|porch|tall 4 white|wood|eave|home|two wooden doors, small flat porch roof|wood|-
+-1638.9,-2724|2024-04|0.040|y|2+a|-|gable|brick yellow|cream|slant R 1-2|L|porch|tall 4 black|stone|eave|home|red metal porch roof on the left|-|-
+-1637.8,-2836.6|2024-04|0.018|y|2+b|1|flat|brick darkbrown|cream|slant R 1-2|L|hood|pair 4 white|none|step|home|glass block basement, small stone diamonds, yellow door|yellow|-
+-1636.8,-2980.2|2024-04|0.029|y|2|0|flat|brick red|cream|slant C 2|C|flat|tall - brown|none|plain|home|corner house, wooden oriel over the corner door|-|-
+-1636.4,-3020.4|2024-02|0.002|y|1+a+b|7|gable|boards white|white|none|L|porch|pair 1 black|wood|eave|home|alley at right, sloping porch roof|-|-
+-1630.8,-3425.9|2024-04|0.061|y|2|6|gable|brick darkbrown|cream|none|L|porch|pair 2 black|stone|eave|home|gabled porch on pale posts, brick fence piers|-|-
+-1629,-1956.7|2023-09|0.021|p|3|-|flat|stone limestone|=|none|R|flat|triple 1 white|none|plain|home|rough stone, terrace with pale rail in front|-|-
+-1628,-3380|2024-04|0.062|y|2+a+b|7|gable|boards beige|white|slant L 1-2|R|recess|tall 4 white|wood|eave|home|iron fence, porch cut in at the right|-|-
+-1622.1,-1961.3|2023-09|0.070|y|2+a|4|gable|boards white|white|square L 1-2|R|hood|triple 2 black|none|eave|home|black windows, dark metal hood|-|-
+-1620.5,-3021.2|2024-04|0.022|y|1+a|4|gable|boards cream|=|none|L|recess|pair 1 white|wood|eave|home|corner porch cut into the house, small dormer at the left|-|-
+-1615.4,-2772.4|2024-04|0.049|y|3|2|flat|brick darkred|=|square LR 1-3|CC|hood|tall 6 black|stone|cornice|home|symmetrical double house, dark hood over middle doors|-|-
+-1612,-3218.1|2024-02|0.004|y|3+b|0|flat|brick red|cream|none|L|recess|triple 3 white|stone|piers|home|glass block basement windows, long wall with stone bands|-|-
+-1609.8,-3734.1|2023-09|0.006|y|3|0|mansard|brick red|cream|none|L|recess|wide 2 white|none|eave|shop office|short dark roof band between brick piers, pale stone corner blocks|-|-
+-1604.3,-2811.2|2024-04|0.067|y|1|-|flat|brick darkbrown|=|none|-|-|-|-|plain|home|long blank brick wall without windows|-|-
+-1603.6,-3665.4|2023-09|0.039|y|2+a|0|gable|boards darkblue|white|slant L 2|R|flat|tall 4 white|wood|eave|shop pub|yellow brick ground floor, wide red door|red|-
+-1603.3,-3657.4|2023-09|0.047|y|3|0|flat|brick red|cream|none|L+C|recess|triple 2 black|brick|gable|shop -|row of brick zigzags under the parapet, sunk brick panels|-|-
+-1603.1,-3539.6|2023-09|0.028|y|2|0|flat|brick red|cream|none|C|recess|tall 3 white|brick|gable|shop plumbing|small pale diamonds in the parapet, black shopfront|-|-
+-1602.9,-3532.6|2023-09|0.016|y|2|0|flat|brick red|cream|none|C|recess|triple 2 white|stone|-|shop -|black shop front, second door on the right in carved stone frame|-|-
+-1602.6,-3388.1|2024-04|0.067|y|2|0|flat|brick red|=|none|-|-|tall 4 black|brick|plain|shop -|long low corner house, glass shopfront|-|-
+-1602.2,-3688.5|2023-09|0.021|y|3|6|gable|brick red|cream|slant R 1-3|L|flat|tall 4 white|stone|eave|home|low gable, pale stone base, big shrub|-|-
+-1601.8,-3220.5|2024-02|0.003|y|3+b|0|flat|brick red|cream|none|R|flat|pair 4 white|stone|piers|home|glass block basement windows, small gable in parapet, stone door frame|-|-
+-1601.7,-3696.1|2023-09|0.011|y|2|0|side|brick orange|cream|none|L+R|flat|triple 2 white|none|eave|shop -|green tile roof edge, large glass shopfront with round lamps|-|-
+-1599.5,-3635.3|2023-09|0.030|y|3|0|flat|brick yellow|=|none|L|flat|triple 2 white|brick|step|shop -|high blank parapet, second white door at the right|white|-
+-1599.2,-3454.6|2023-09|0.044|p|3|-|flat|stone greystone|=|-|-|-|-|-|cornice|home|pale cornice with small brackets following the bay|-|-
+-1599.1,-3589.8|2023-09|0.012|y|1|0|mansard|brick brown|black|none|L|flat|wide 4 black|round|eave|shop bar|low corner house, deep dark shingle roof band, arched windows|-|-
+-1598.2,-3141.8|2023-09|0.045|y|1|0|flat|panels blue|=|none|R|recess|wide 1 black|none|plain|shop food|blue sign band, pictures over the whole window|-|-
+-1598.2,-1962.3|2023-09|0.089|y|2|7|flat|brick red|cream|none|RR|flat|triple 2 white|stone|cornice|home|black cornice, two white doors|white|-
+-1598.1,-3133.8|2023-09|0.050|p|2+b|-|flat|brick red|cream|-|-|-|tall - white|stone|stone|home|high brick parapet over a pale stone band|-|-
+-1598.1,-3127.2|2023-09|0.059|y|2|0|flat|stone greystone|=|none|C+R|recess|pair 2 white|none|gable|shop -|bright blue side door, pale blue shopfront|blue|-
+-1598,-3492.5|2023-09|0.029|y|3|0|flat|brick yellow|=|none|L|flat|pair 2 brown|stone|step|shop -|small arched door left and arched window right of the shop|-|-
+-1597.6,-3508.4|2023-09|0.031|y|3|0|flat|brick yellow|cream|none|LL|flat|tall 3 white|brick|step|shop -|dark glass shopfront at the right, two doors side by side|-|-
+-1597.5,-3447|2023-07|0.017|p|3+b|-|flat|panels white|black|none|-|stack|french 1 black|none|plain|home|white frame round deep balconies, black pergola on the roof terrace|-|-
+-1597.5,-3104.5|2023-09|0.059|y|2+a|0|gable|boards white|=|none|L+R|flat|pair 1 white|wood|eave|shop -|shopfront with blue-green frames, high single window in gable|-|-
+-1597.4,-3500.8|2023-09|0.031|y|3|0|flat|brick yellow|cream|none|L|flat|pair 3 white|brick|step|shop -|grey stone ground floor with small wide window|-|-
+-1597.1,-3087.9|2023-09|0.062|y|2|0|side|brick red|white|none|CC|recess|triple 2 white|brick|eave|home|dark tile roof between end walls, yellow brick ground floor|-|-
+-1596.5,-2245|2024-02|0.035|y|1|0|flat|concrete lightgrey|=|none|L|recess|-|-|plain|shop gym|low plain front, three large panes|-|-
+-1596.4,-3329.7|2023-09|0.055|p|1+a+b|6|gable|brick brown|white|none|R|flat|pair - white|none|eave|home|steep gable, white window frames, wire fence|-|-
+-1596.2,-3320.7|2023-09|0.056|p|2+a|0|gable|boards white|=|none|R|recess|tall - white|none|eave|home|ground floor of tan brick, blue double doors, large white window grid|blue|-
+-1596.1,-2228.2|2024-02|0.036|y|2|0|flat|brick tan|=|none|R|flat|triple 3 black|none|plain|shop clinic|plain front with a wide group of windows|-|-
+-1596,-3313.5|2023-09|0.056|p|2|1|-|boards lightblue|white|none|R|hood|triple - white|none|-|home|red door under a small dark hood, white shutters|red|-
+-1595.9,-3374.9|2023-09|0.031|y|3|0|flat|brick tan|=|none|R|recess|pair 2 grey|brick|step|shop -|patterned brick, coloured tiles under shop window, set-back top|-|-
+-1595.3,-1406.4|2024-05|0.009|p|2|-|hip|boards white|brown|round L 1-2|-|full|tall 2 white|wood|eave|shop vet|turret with pointed roof, small pointed dormer|-|-
+-1594.4,-3119.4|2023-09|0.059|p|2|0|gable|boards white|red|none|L|flat|pair 2 black|wood|eave|home|dark red window frames, arched light in white door|white|-
+-1594,-3153.6|2023-09|0.055|y|1|0|flat|brick yellow|blue|none|L|recess|wide 2 black|none|plain|shop -|long low front, brown patches of paint, hedge below windows|-|-
+-1594,-3057.5|2023-09|0.047|y|2|0|flat|boards lightblue|white|none|C+R|flat|triple 2 white|wood|step|shop -|wide plain front, yellow board above the shop window|-|-
+-1592.9,-3306|2023-09|0.068|y|3+b|0|flat|brick yellow|brown|none|R|flat|triple 2 black|none|plain|home|brown shutters, pale stone base|-|-
+-1591.6,-3073.6|2023-09|0.053|y|2+b|6|flat|brick darkred|cream|slant L 1-2|R|porch|tall 4 white|stone|plain|home|flat white porch roof, stone sills|-|-
+-1590.8,-2890.1|2023-09|0.006|p|1|0|flat|brick brown|=|none|L|flat|-|-|-|shop -|green cloth awning over a wide shop window, banded brick pier|-|-
+-1590.3,-3096.5|2023-09|0.050|y|2|0|gable|boards lightgrey|blue|none|L|flat|tall - white|wood|eave|home|old wooden shop front with blue posts and white panels|-|-
+-1590.3,-3081.8|2023-09|0.060|y|1|0|flat|brick red|=|none|C|flat|pair 1 white|none|plain|garage|yellow brick below, broad red brick band above, brown garage door|brown|-
+-1590,-2913.4|2023-09|0.044|y|1+a|7|side|boards tan|white|slant C 2|R|full|tall 3 white|wood|eave|home|pointed roof on dormer bay, white porch posts|-|-
+-1589.1,-2976.7|2024-04|0.023|y|1|0|hip|brick darkred|grey|none|C|recess|wide 1 black|none|eave|shop bank|glass pavilion with metal roof between low brick wings|-|-
+-1589,-2874.9|2023-09|0.006|p|3+b|8|flat|brick darkred|cream|-|L|-|tall - white|stone|stone|home|curving parapet with small pale stone diamonds|-|-
+-1588.3,-2828.8|2023-09|0.063|y|2+b|4|flat|brick darkred|=|slant R 1-2|L|stack|tall 4 white|brick|step|home|white wooden balcony over the porch, small pale stones above|-|-
+-1587.3,-2905.8|2023-09|0.005|p|1+a+b|10|gable|boards brown|=|none|R|full|tall 2 -|wood|eave|home|dark old cottage, porch across the front, straight wooden stairs|-|-
+-1586.3,-2659.1|2023-07|0.017|y|4|0|flat|brick brown|cream|square C 1-3|R|recess|triple 4 white|stone|plain|home|yellow brick middle and top floor, stone base, small balcony|-|-
+-1583.1,-1398.9|2024-05|0.018|y|2+a|5|gable|boards darkblue|white|none|R|full|tall 2 white|wood|eave|home|arched window in shingled gable, white porch posts|-|-
+-1582.9,-2625.8|2023-07|0.006|y|4|0|flat|brick darkred|cream|none|-|awning|tall 4 black|stone|plain|shop clinic|yellow brick bays beside red, stone base, blue awning|-|-
+-1582.1,-2532.4|2023-07|0.074|y|1|0|flat|stone tan|=|none|L|flat|wide 1 black|none|plain|shop -|rough pale stone blocks, papered shop windows|-|-
+-1582,-2525.7|2023-07|0.074|y|1|0|flat|brick orange|cream|none|C|awning|wide 2 black|none|plain|shop dresses|broad dark red awning, low brick base|-|-
+-1581.9,-2518|2023-07|0.073|y|1|0|flat|brick red|grey|none|L|flat|wide 1 black|none|plain|shop clinic|pale stone frame, wide grey sign band|-|-
+-1581.5,-2572.5|2023-07|0.034|y|2|0|flat|brick darkred|cream|none|L+R|recess|tall 3 white|stone|cornice|shop -|white cornice, ground floor faced with pinkish stone slabs|-|-
+-1580.3,-2578.9|2023-07|0.022|y|3|0|flat|brick red|cream|none|C|recess|tall 3 black|stone|cornice|shop -|white cornice, green shopfront, corner house|-|-
+-1579.6,-2467.5|2024-02|0.028|y|3|-|flat|brick darkred|brown|slant L 1-3|R|hood|tall 4 white|stone|cornice|home|dark front with gabled hood at the door|-|-
+-1560.9,-1800.8|2023-09|0.039|y|1|0|flat|stucco tan|brown|none|C|flat|wide - black|none|plain|shop donuts|low corner store, glass all along the front|-|-
+-1552.6,-3765.1|2023-07|0.014|y|3|0|flat|brick darkred|cream|none|L|flat|pair - white|none|step|shop -|corner end of long block, toothed stone round windows|-|-
+-1552.6,-3711.7|2023-09|0.008|y|1|0|flat|brick yellow|=|none|L|awning|wide 1 black|none|piers|shop vet|dark shingled skirt roof, purple awning, black base|-|-
+-1551.2,-3679.6|2023-07|0.017|p|1|0|flat|brick yellow|white|none|-|-|wide 2 black|none|plain|shop -|low yellow-painted wall with large shop windows|-|-
+-1550.5,-3757.2|2023-07|0.014|y|3|0|flat|brick darkred|cream|none|C|recess|pair 5 white|none|step|shop -|part of long block, toothed stone round windows, stone portal between shops|-|-
+-1550.5,-3637.4|2023-09|0.052|y|2+a|1|gable|boards grey|white|none|L|porch|pair 2 white|wood|eave|home|small hipped porch at the left, white fence|-|-
+-1549.6,-3671.1|2023-09|0.017|y|2|0|flat|brick red|cream|slant LR 2|L|flat|tall 6 black|none|cornice|shop -|black shallow bays, stone brackets at the corners, black shop front|-|-
+-1545.9,-3291.1|2023-09|0.047|p|-|1|gable|boards sage|=|-|L|flat|tall - white|none|eave|home|red door with white posts, pale stone ground floor|red|-
+-1545.8,-3352.2|2023-09|0.049|p|4|3|flat|brick grey|cream|none|R|recess|pair 3 black|none|-|home|red brick strip over the entrance, bands of pale stone|-|-
+-1545.6,-3298.7|2023-09|0.065|y|2+a|0|gable|boards tan|white|none|L+R|flat|triple 2 white|wood|eave|shop -|red metal skirt roof over shop, red side door, brown timber|red|-
+-1541.9,-3283.8|2023-09|0.048|p|2+b|4|flat|brick brown|=|slant R 1-2|L|piers|tall - -|stone|-|home|wooden balcony on the porch, brick piers with iron fence|-|-
+-1541.9,-3119|2023-09|0.059|p|2|0|gable|boards white|=|none|L|flat|pair 2 -|wood|eave|shop -|beige shopfront with small panes above, white door|white|-
+-1541.7,-3276.1|2023-09|0.047|p|2+b|8|flat|brick darkred|cream|-|C|porch|tall - white|stone|-|home|wide concrete stairs, iron balcony on top of the dark porch|-|-
+-1541.3,-3102.3|2023-09|0.059|y|2+a|6|gable|boards white|=|slant R 2|L|porch|tall 4 white|wood|eave|home|shingled roof on the bay, big shrub, iron fence|-|-
+-1540.9,-3034|2023-09|0.086|y|2+a|0|gable|brick tan|brown|square R 1-2|L|flat|triple 2 white|none|eave|home|flat-roofed brick box in front of the gable, iron gate|-|-
+-1540.7,-3028.3|2023-09|0.090|y|1|0|flat|brick red|=|none|R|recess|triple 1 black|none|plain|shop restaurant|low shop, wide black awning, old steel sign frame on the roof|-|-
+-1540.2,-3016.5|2023-07|0.046|y|3|0|flat|brick darkred|cream|none|C|flat|tall 4 white|none|plain|shop -|rounded corner, green awnings|-|-
+-1539.7,-3096.2|2023-09|0.062|y|2+b|7|flat|brick red|white|slant R 1-2|L|porch|tall 4 white|stone|cornice|home|white gabled porch on brick piers, iron fence|-|-
+-1539.2,-3073.1|2023-09|0.048|y|2+b|6|flat|brick orange|=|slant R 1-2|L|porch|tall 4 black|stone|step|home|dark porch with small tiled roof, iron fence|-|-
+-1538.7,-3739.3|2023-07|0.004|y|3|0|flat|brick darkred|cream|none|-|-|pair 8 white|none|step|shop -|long corner block, windows framed by toothed pale stone|-|-
+-1538.3,-3325.1|2023-09|0.072|y|1|0|flat|brick red|cream|none|R|flat|wide 2 black|none|curve|shop cars|arched middle over glass garage door, brick piers|-|-
+-1538,-3309.9|2023-09|0.072|y|1|0|flat|brick red|cream|none|L|flat|wide 2 black|none|curve|shop cars|arched middle over glass garage door, brick piers|-|-
+-1537.6,-3042.2|2023-09|0.056|y|2|0|flat|brick tan|cream|none|L+C|recess|triple 2 white|stone|plain|shop -|grey shopfront in stone frame, broad stone lintels|-|-
+-1536.1,-2975.9|2024-04|0.025|y|2+a|0|flat|stucco lightgrey|white|none|C|awning|triple 2 white|wood|plain|shop dentist|blue awning, one window high in tall front|-|-
+-1534.6,-3064.8|2023-09|0.057|p|2|0|flat|brick darkred|=|none|L|flat|-|-|piers|shop gym|large green awning over shop, small green awnings above|-|-
+-1534.3,-3474|2023-09|0.030|y|5|0|flat|brick grey|cream|none|L|recess|pair 5 black|stone|plain|home|balconies at both ends, top floor set back, dark metal strips|-|-
+-1529.4,-2443|2024-02|0.040|y|1|0|flat|panels darkgrey|=|none|-|-|-|-|plain|shop vitamins|low modern box, orange panel and white upper band|-|-
+-1526.8,-3375.4|2024-05|0.058|y|1|-|gable|brick red|white|none|-|-|-|-|eave|garage|blank brick gable wall of a garage, no openings|-|-
+-1526.5,-3427|2024-04|0.059|y|2+b|7|flat|brick darkred|cream|slant L 1-2|R|recess|tall 4 white|stone|cornice|home|roof terrace with railing and pergola|-|-
+-1521.9,-2365.1|2023-09|0.022|p|4|0|flat|brick red|cream|none|-|-|pair - white|stone|stone|shop -|large corner block with pale stone bands|-|-
+-1521.7,-2321|2024-02|0.029|y|4|0|flat|brick red|cream|square L 2-4|L+C|recess|pair 5 black|stone|plain|shop hair|grey metal and glass corner bay, rough pale stone base|-|-
+-1518.5,-3427|2024-04|0.064|y|2+b|6|flat|stone limestone|=|none|R|hood|triple 2 black|none|stone|home|balustrade on the roof edge, grooved stone front|-|-
+-1514.8,-3379.9|2024-04|0.064|y|3+a|7|gable|brick red|cream|slant R 1-3|L|flat|tall 4 white|stone|gable|home|stone quoins, two small gable windows, stone base|-|-
+-1508.6,-1958.6|2023-09|0.037|y|1|0|flat|brick tan|=|none|-|-|wide 1 black|none|plain|shop food|low corner shop, dark glass along the front|-|-
+-1507.1,-3382.3|2024-04|0.064|y|2+b|8|gable|boards grey|white|none|L|full|pair 2 white|wood|eave|home|white porch with double posts, small gable over stairs|-|-
+-1506,-1515.7|2019-07|0.000|y|2+a|2|gable|boards brown|white|none|L|hood|triple 2 white|wood|eave|home|clipped gable, hood on wooden brackets, oval door light|-|-
+-1505.6,-1797.2|2023-09|0.032|y|2|0|flat|stucco cream|black|slant R 2|C|recess|pair 2 white|wood|cornice|shop restaurant|corner house, black timbers and heavy black cornice, corner bay, black awning|-|-
+-1505.3,-1607.7|2019-07|0.000|p|2+a+b|7|gable|boards lightgrey|brown|slant R 1|L|porch|tall 2 white|wood|eave|home|ornate dark gable with patches, brown wooden stairs|-|-
+-1505.2,-1530.3|2019-07|0.000|y|2+a+b|10|gable|boards white|=|none|L|flat|tall 2 white|wood|eave|home|big white wooden landing with stairs to the street|-|-
+-1505,-1615.1|2019-07|0.000|y|2+a|8|gable|boards beige|white|none|R|porch|triple 2 white|wood|eave|home|small gabled porch, brown wooden stairs|-|-
+-1504.9,-1758|2023-09|0.032|y|2+a|0|gable|boards white|brown|none|R|recess|triple 1 white|wood|eave|shop locksmith|brown shingled roof band over a dark red shop front|-|-
+-1504.8,-1767.2|2023-09|0.024|y|1|0|flat|panels lightgrey|white|none|-|flat|wide 4 blue|none|plain|shop cleaners|low wide corner shop with plain high front|-|-
+-1503.9,-1553.4|2019-07|0.000|p|1+a+b|10|gable|boards white|=|none|L|porch|pair 1 white|wood|eave|home|long white stairs sideways to a gabled porch, lattice|-|-
+-1503.9,-1544.9|2019-07|0.000|p|3|8|flat|stucco tan|=|none|-|-|french - black|-|-|home|stone stairs with heavy balusters|-|-
+-1503.7,-3428|2024-04|0.065|y|2+b|8|flat|brick darkred|cream|none|R|recess|pair 3 black|stone|stone|home|stone balustrade on roof, arched ground floor openings, set-back top|-|-
+-1502.8,-1538|2019-07|0.000|y|3|8|flat|stucco tan|=|none|C|recess|french 3 black|stone|cornice|home|iron balconies, stone stairs with heavy balusters, roof balustrade|-|-
+-1498.7,-2311.2|2024-02|0.025|y|2+a|3|gable|boards white|white|none|R|porch|triple 2 white|wood|eave|home|white picket fence, gabled porch|-|-
+-1498.1,-2518.7|2024-02|0.029|y|3+b|7|flat|panels brown|black|square LR 2-3|R|piers|wide 2 black|none|plain|home|brown box above glass ground floor, brick piers, white top band|-|-
+-1496.8,-1967.3|2023-09|0.038|y|2+a|6|gable|boards white|white|square R 1-2|L|recess|triple 1 white|wood|eave|home|small octagonal window, black skirt roofs, spindle work at entry|-|-
+-1492.2,-3382.4|2024-04|0.066|y|2+b|7|flat|brick darkred|cream|none|R|recess|french 2 black|stone|cornice|home|stone balcony band over ground floor, wide wooden door|wood|-
+-1490.9,-2313.9|2024-02|0.034|y|2+b|8|flat|brick orange|cream|none|R|recess|pair 2 white|stone|stone|home|stone quoins beside the door, pale stone base|-|-
+-1490,-2513.8|2024-02|0.028|y|2+a+b|7|mansard|brick darkred|cream|none|R|flat|pair 3 black|stone|stone|home|black mansard with wide dormer, stone frames|-|-
+-1486.8,-3786.4|2023-09|0.019|p|1|-|flat|brick red|cream|none|-|-|-|-|curve|-|low blank wall, high round arch in the middle of the parapet|-|-
+-1485.3,-1962.7|2023-09|0.031|p|2|6|-|boards white|=|-|L|-|tall 3 white|wood|-|home|door of brown wood|-|-
+-1484.9,-2078.4|2024-02|0.011|y|3|0|flat|brick red|brown|slant L 2-3|C|recess|tall 4 black|stone|plain|shop beauty|black shopfront|-|-
+-1483.5,-2311.3|2024-02|0.032|y|2+b|8|flat|brick red|cream|none|L|recess|tall 3 white|stone|stone|home|pale stone base|-|-
+-1482.7,-2514.7|2024-02|0.027|y|2+a+b|8|gable|brick brown|white|none|R|flat|wide 2 white|wood|eave|home|red door in white classical frame, white basement door|red|-
+-1480.1,-1762.8|2023-09|0.052|y|2+a+b|7|gable|boards yellow|cream|slant L 1-2|RR|stack|tall 4 white|wood|eave|home|two pale doors, open upper porch, beside an alley|-|-
+-1479.1,-3705.7|2024-04|0.017|y|3|0|flat|brick darkred|cream|none|-|-|french 3 white|stone|gable|home|narrow, pale stone ground floor, iron balconies at the middle windows|-|-
+-1477.2,-3721|2024-04|0.029|y|3+b|0|flat|brick brown|cream|none|C|flat|french 1 white|stone|stone|home|pale stone bands, shallow iron balconies, stone ground floor|-|-
+-1477,-3698.5|2024-04|0.030|y|2+a|-|mansard|brick darkred|cream|none|R|flat|tall 3 black|arch|cornice|home|stone balustrade over bracketed cornice, dark mansard behind|-|-
+-1476.9,-3713.1|2024-04|0.029|y|3+b|8|flat|brick darkgrey|cream|none|R|stack|triple 1 black|stone|plain|home|deep brick balconies, top floor set back, stone base|-|-
+-1476.5,-3738.1|2024-04|0.028|y|3|6|mansard|stone limestone|=|none|R|recess|tall 4 black|stone|stone|home|slate mansard with wide dormer, stone bands between floors|-|-
+-1474.9,-3690.8|2024-04|0.032|y|2+a+b|8|gable|brick red|cream|slant L 1|R|recess|tall 4 black|stone|gable|home|steep stone-capped gable, dormer, stone bay with dark roof|-|-
+-1474.2,-3745.8|2024-04|0.027|y|2+b|8|flat|stone greystone|=|slant L 1-2|R|porch|tall 4 black|stone|gable|home|balcony with iron rail on the porch, small peak over bay|-|-
+-1473.2,-3728.5|2024-04|0.029|y|3|6|flat|stone limestone|=|none|R|flat|tall 3 black|none|stone|home|top floor set back behind stone balustrade, lanterns at door|-|-
+-1473,-1805.2|2023-09|0.042|p|2|8|-|boards white|=|slant R 1-2|L|porch|tall 3 white|wood|-|home|blue-green stairs, white picket fence|-|-
+-1472.6,-3768.7|2024-04|0.023|y|2+b|7|flat|stone greystone|=|none|C|hood|tall 3 white|none|stone|home|green copper gable hood over the entrance|-|-
+-1472.3,-1762.9|2023-09|0.057|y|2+a+b|8|gable|boards blue|red|slant L 1-2|R|stack|tall 4 white|wood|eave|home|dark red bands, ornate small gable over the entry, blue columns|-|-
+-1472.1,-3758.8|2024-04|0.023|y|2+b|6|flat|stone greystone|=|slant R 1-2|L|porch|tall 4 black|stone|-|home|flat-roofed porch on slim posts, hedge in front|-|-
+-1470.3,-1402.5|2024-05|0.040|y|2+a+b|9|gable|boards darkgrey|white|slant L 1-2|R|recess|tall 4 white|wood|eave|home|stairs that turn, iron fence, overhanging gable|-|-
+-1469.5,-3594|2024-04|0.029|y|2+a+b|10|gable|boards darkblue|white|none|R|hood|triple 2 white|wood|eave|garage|stone ground floor with white garage door, arched gable window|white|-
+-1468.9,-3556.5|2024-04|0.097|y|2+a+b|10|gable|boards beige|white|none|R|porch|triple 1 white|wood|eave|home|stone-faced ground floor, white porch at the side, row of attic windows|-|-
+-1467.4,-1358.3|2024-05|0.040|y|3+b|7|flat|brick darkgrey|grey|none|L|recess|wide 1 black|stone|plain|home|recessed balconies at right lined with brown wood|-|-
+-1467,-1965.5|2023-09|0.035|p|2|5|gable|boards blue|white|none|RR|porch|-|wood|eave|home|dark shutters, glazed double doors|-|-
+-1465.9,-2065.5|2024-02|0.002|y|2|0|flat|stone limestone|=|none|R|awning|triple 1 white|none|plain|shop dentist|smooth pale front, one wide window|-|-
+-1465.6,-1808.9|2023-09|0.054|y|2+b|9|gable|boards grey|white|none|R|porch|triple 2 black|wood|eave|home|shingles in the gable, gabled porch, stone base|-|-
+-1464.8,-1761.5|2023-09|0.054|y|1+a+b|6|gable|brick brown|=|none|R|recess|tall 2 brown|round|eave|home|two arched windows in the gable, worn stone band|-|-
+-1462.3,-1403|2024-05|0.040|p|4|-|flat|brick red|cream|none|-|-|wide 1 white|stone|-|home|pale stone lowest floor|-|-
+-1461.4,-2315.1|2024-02|0.019|y|2+b|7|flat|brick orange|cream|none|R|recess|pair 3 black|round|stone|home|arched upper windows, chimney at left, set-back top|-|-
+-1459.5,-2518.3|2024-02|0.021|y|2|8|flat|brick red|cream|none|L|recess|pair 3 white|stone|plain|home|two round arched ground windows, brick garden wall|-|-
+-1459.4,-1965.7|2023-09|0.040|y|2+a+b|7|gable|boards white|white|none|R|flat|triple 2 white|wood|cornice|home|brown wooden landing, glass block round the door|-|-
+-1458.7,-2060.6|2024-02|0.003|y|2|0|flat|brick tan|white|none|C|recess|tall 4 white|none|cornice|shop glasses|diamond pattern in the brick, green awning, white base|-|-
+-1458.2,-1808.6|2023-09|0.065|y|2+a+b|8|mansard|brick darkred|cream|none|L|flat|pair 3 black|stone|piers|home|roof terrace behind brick crenels, dark roof with dormers|-|-
+-1457.7,-1356.6|2024-05|0.041|y|2+a+b|12|gable|brick darkred|white|slant L 1-2|R|porch|tall 4 white|stone|eave|home|red wooden stairs, white gabled porch, stone band under gable|-|-
+-1457.1,-1762.9|2023-09|0.065|y|2+a|8|gable|boards grey|white|slant L 1-2|R|porch|tall 4 white|wood|eave|home|blue panels in the bay, oval door glass, white iron stairs|-|-
+-1455.1,-1401.8|2024-05|0.041|y|2+b|7|gable|boards darkgrey|white|none|L|flat|triple 2 white|wood|eave|home|white wooden stairs, white framed basement windows|-|-
+-1454.1,-2315.1|2024-02|0.024|y|2+b|7|flat|brick red|cream|none|R|recess|tall 3 black|stone|stone|home|stepped brickwork under the parapet, stone base|-|-
+-1452.1,-2515.2|2024-02|0.027|y|2+b|6|flat|brick darkbrown|cream|none|L|flat|triple 2 black|stone|cornice|home|two-storey window with stone mullions, stone quoins, set-back top|-|-
+-1451.8,-1962.2|2023-09|0.043|y|2+a+b|7|gable|boards yellow|white|slant L 1-2|R|stack|tall 4 white|wood|eave|home|roof strip under gable, balcony with white railing|-|-
+-1450.4,-1804|2023-09|0.064|y|3|3|flat|brick brown|=|square R 1-2|L|recess|wide 2 black|none|plain|home|big box of warm wood boards, brick frame round top terrace|-|-
+-1449.4,-1763.1|2023-09|0.065|y|2+b|8|gable|boards blue|white|none|L|full|triple 1 white|wood|eave|home|wood shingle porch roof with small gable, white rails|-|-
+-1449,-3030.8|2024-04|0.011|y|3+b|0|flat|brick yellow|cream|none|L+R|flat|triple 4 white|none|gable|home|two equal wings with narrow court between, small gables in battlements|-|-
+-1448.2,-2050.8|2024-02|0.008|y|1|0|flat|brick black|=|none|C|flat|-|-|plain|shop auto|peeling black paint, wide glass front|-|-
+-1448,-1358.1|2024-05|0.041|y|3+b|7|flat|brick darkred|=|slant L 1-3|R|stack|tall 4 white|stone|cornice|home|brick porches with stone posts on two floors|-|-
+-1447.2,-1398.1|2024-05|0.029|p|2+a|-|gable|boards lightgrey|white|none|-|-|triple 2 white|wood|eave|home|-|-|-
+-1446.8,-2311.7|2024-02|0.024|y|2+a|6|gable|brick red|cream|slant R 1-2|LL|porch|tall 4 white|stone|eave|home|orange wooden porch posts, stairs and doors|-|-
+-1444.2,-1962.1|2023-09|0.041|y|3+b|7|flat|brick darkbrown|black|none|R|recess|triple 1 black|none|plain|home|new, large black window groups at left|-|-
+-1444.1,-2518.8|2024-02|0.033|y|3+b|5|gable|brick red|cream|square L 1-3|R|porch|triple 2 white|stone|gable|home|white gabled porch, small iron balcony, stone base|-|-
+-1442.9,-1804.2|2023-09|0.062|y|2+a|8|mansard|brick darkred|cream|none|L|flat|pair 3 black|stone|stone|home|curved dormer in grey roof between brick chimneys|-|-
+-1441.9,-1763.4|2023-09|0.063|y|2+b|6|flat|brick red|cream|none|R|hood|tall 3 black|stone|cornice|home|heavy dark cornice, stone window frames, dark door canopy|-|-
+-1439.7,-1404|2024-05|0.041|y|2+b|10|flat|boards cream|white|none|L|porch|tall 3 white|wood|cornice|home|wooden stairs along the front, dark picket fence|-|-
+-1439.2,-2049.3|2024-02|0.023|y|3|0|gable|boards cream|white|slant L 2-3|R|flat|tall 4 white|wood|eave|shop restaurant|low wide gable, black shop sign band, doors at both ends|-|-
+-1436.5,-2519.2|2024-02|0.044|y|3+b|5|gable|brick red|cream|square R 1-3|L|porch|triple 2 white|stone|gable|home|white gabled porch, stone base|-|-
+-1436.5,-1964.6|2023-09|0.042|p|2+a|6|gable|boards grey|white|slant L 1-2|C|stack|tall 3 white|wood|eave|home|white wooden stairs|-|-
+-1435.7,-2041.8|2024-02|0.011|y|1|0|flat|concrete grey|=|none|R|recess|-|-|plain|shop office|black round awning over the door|-|-
+-1435.3,-1804.7|2023-09|0.060|y|2+a+b|9|gable|boards white|white|slant R 1-2|LL|porch|tall 4 white|wood|eave|home|two red doors, large arched window in the gable|red|-
+-1434.3,-1763.5|2023-09|0.061|p|2+a|9|gable|boards grey|white|-|R|stack|-|-|eave|home|turquoise shingled balcony, turned porch posts|-|-
+-1433.5,-3763.4|2024-04|0.015|y|3+b|2|flat|brick yellow|black|slant LR 2-3|C|flat|tall 6 white|stone|cornice|home|dark metal corner bays, stone ground floor|-|-
+-1432.2,-1402.3|2024-05|0.044|y|2+a|0|gable|boards beige|red|slant R 1-2|L|porch|tall 4 brown|wood|eave|home|brown brick ground floor, porch with gable, pink door frames|-|-
+-1428.6,-1959.2|2023-09|0.047|p|2+a+b|-|gable|brick tan|cream|none|-|-|triple 1 white|stone|eave|home|keystone over the window|-|-
+-1428.4,-3714.2|2024-04|0.029|y|2+a+b|7|gable|boards cream|white|none|L|porch|tall 3 white|wood|eave|home|white iron fence, arched porch|-|-
+-1427.7,-1804.5|2023-09|0.028|p|2|5|-|boards beige|white|slant R 1-2|LL|recess|tall 4 white|wood|-|home|blue doors|blue|-
+-1426.4,-1762.3|2023-09|0.028|p|2+a|5|gable|boards grey|white|-|-|full|tall 2 white|wood|eave|home|white porch rails|-|-
+-1424.5,-3683.5|2024-04|0.035|y|3|-|flat|brick rose|cream|none|R|-|triple 1 black|stone|piers|home|narrow front, iron balconies, entrance on right side set back|-|-
+-1424.4,-1399.2|2024-05|0.045|p|2+b|9|gable|boards white|white|none|L|hood|-|-|eave|home|steep dark stairs at left, white basement wall|-|-
+-1421.5,-2965.9|2024-02|0.007|p|2|-|flat|brick darkred|white|none|L|recess|triple 2 white|none|-|home|two wide groups of four white windows|-|-
+-1420.9,-3721.7|2024-04|0.029|y|3|4|flat|brick red|cream|none|R|flat|triple 1 black|stone|plain|home|narrow side lights, iron balconies, stone bands|-|-
+-1420.2,-1817.7|2023-09|0.057|y|2+b|8|flat|brick brown|cream|none|L|flat|pair 3 green|stone|cornice|home|stone window frames, stone stairs, brick gateposts|-|-
+-1420.1,-2780.9|2024-04|0.038|y|3+b|2|flat|brick darkred|=|round LR 1-3|C|flat|tall 9 white|stone|step|home|wide flats with round corner bays, small stair windows|-|-
+-1418.9,-1762.3|2023-09|0.057|y|2+a+b|8|gable|boards cream|white|slant L 1-2|R|stack|tall 4 white|wood|eave|home|white wooden stairs, brick base, open upper porch|-|-
+-1417,-1401.1|2024-05|0.047|y|2|5|gable|boards lightblue|white|none|RR|porch|triple 2 white|wood|eave|home|half round vent in gable, long window rows, stone porch piers|-|-
+-1415,-3728.6|2024-04|0.029|y|3+b|-|flat|brick orange|cream|none|-|-|triple 1 white|stone|gable|home|pale stone quoins at the corners, slim side windows|-|-
+-1413.1,-1963.7|2023-09|0.037|p|2+b|7|gable|boards lightgrey|white|none|R|hood|tall 2 white|wood|eave|home|brick base, gabled hood over the door|-|-
+-1412.5,-1807.3|2023-09|0.055|y|2+a+b|10|gable|boards beige|white|slant R 1-2|LL|porch|tall 4 white|wood|eave|home|two red doors, blue grey shingle porch roof|red|-
+-1412.1,-2475.6|2024-02|0.061|y|2+a|5|gable|boards beige|white|square L 1-2|R|porch|pair 2 white|wood|eave|home|carved gable tip with brackets, balcony over the porch|-|-
+-1411.4,-1763.4|2023-09|0.055|y|1+a+b|7|gable|boards beige|white|slant L 1|R|porch|pair 1 white|wood|eave|home|oval window beside the door, glass block basement|-|-
+-1410.4,-2013.4|2024-02|0.022|y|2|0|flat|brick red|cream|none|C|flat|wide 2 black|stone|step|shop bar|silver duct up the middle of the front|-|-
+-1409.5,-1402.5|2024-05|0.047|y|2+a|0|gable|boards lightblue|white|square R 1-2|L|porch|tall 2 white|wood|eave|home|second gable over bay, small iron balconies at windows|-|-
+-1409.2,-2312.6|2024-02|0.035|y|2+b|5|flat|brick orange|cream|none|L|recess|pair 3 black|round|stone|home|arched upper windows, tall ground windows with iron rails|-|-
+-1406.5,-2518.7|2024-02|0.066|y|3+b|6|flat|brick brown|cream|none|L|hood|wide 2 black|none|plain|home|roofed top terrace, tall pale pillars, grey panels|-|-
+-1404.8,-1810.7|2023-09|0.031|p|3|-|flat|stucco tan|=|none|-|-|triple 1 black|none|plain|home|slatted panels between windows, top floor set back in part|-|-
+-1403.1,-1763.3|2023-09|0.054|y|1+a+b|9|gable|boards cream|white|none|L|recess|pair 1 white|wood|eave|home|straight stairs to a recessed corner entry|-|-
+-1401.8,-1404.1|2024-05|0.044|p|3+b|6|flat|brick brown|cream|none|L|recess|french 1 black|stone|-|home|stone quoins, balconies with iron rails at large windows|-|-
+-1401.2,-2966.3|2024-04|0.043|y|2+b|6|flat|stone greystone|=|round L 1-2|R|flat|tall 4 black|stone|cornice|home|rough stone blocks, heavy black cornice|-|-
+-1398.6,-2515.6|2024-02|0.073|y|1+a+b|10|gable|boards cream|white|none|L|flat|small 1 white|none|eave|home|brown wooden stairs along the front|-|-
+-1397.1,-2470.2|2024-02|0.079|y|2+b|6|gable|brick darkred|cream|none|L|recess|tall 3 black|arch|gable|home|round stone plate in the gable, tall glazed windows below|-|-
+-1397,-1810.4|2023-09|0.032|p|2|-|gable|boards blue|white|none|-|-|triple 1 white|wood|eave|home|-|-|-
+-1395.5,-1764.6|2023-09|0.052|p|2|7|gable|boards cream|white|none|LL|awning|tall 2 white|wood|-|home|yellow awning and doors, round evergreen, white picket fence|-|-
+-1394.2,-2312.3|2024-02|0.038|y|2+b|6|flat|brick red|cream|none|L|recess|pair 3 black|round|plain|home|arched upper windows, openings in parapet, stone bands|-|-
+-1389.6,-1813.1|2023-09|0.051|y|2+b|9|gable|boards darkgrey|white|none|L|full|triple 2 white|wood|eave|home|two gables, black shutters, small gable over the stairs|-|-
+-1389.5,-2927.9|2023-09|0.033|p|2|4|flat|brick tan|=|none|L|recess|-|-|-|home|arched entrance, wide row of dark windows|-|-
+-1387.9,-1761.1|2023-09|0.051|y|2+b|9|flat|brick red|cream|none|L|hood|tall 3 black|stone|cornice|home|heavy black cornice, black stairs and door canopy|-|-
+-1387,-2914.7|2023-09|0.027|y|2+b|8|flat|brick red|cream|slant L 1-2|R|porch|tall 4 white|stone|-|home|white porch with hipped roof, wide wooden stairs|-|-
+-1386.4,-2904.1|2023-09|0.022|p|-|7|-|brick orange|cream|slant L 1|R|recess|-|-|-|home|pale stone base, large dark double door, wide stone stairs|-|-
+-1386.4,-2314.1|2024-02|0.040|y|2+a|7|gable|boards cream|white|none|L|porch|triple 2 white|wood|eave|home|white fan pattern in porch gable, tall gable windows|-|-
+-1386.3,-2939.6|2023-09|0.031|p|2|4|-|boards lightgrey|white|none|R|full|tall - white|wood|eave|home|white wooden porch with balusters, black iron fence|-|-
+-1386.2,-2861.1|2023-09|0.009|y|3+b|-|flat|brick darkred|cream|none|L|flat|triple 2 white|none|cornice|home|entrance in set back left part with stone frame|-|-
+-1386,-2894.9|2023-09|0.021|p|2+a|-|gable|boards white|=|none|-|-|-|-|eave|home|-|-|-
+-1386,-1967.8|2023-09|0.041|p|2|0|-|boards white|black|none|C|recess|wide 1 black|none|-|home|black brick ground floor, large black windows|-|-
+-1385.8,-2870.6|2023-09|0.011|y|2+b|8|flat|brick red|=|none|R|porch|tall 2 black|round|cornice|home|great round arched window, rough stone base, dark porch|-|-
+-1384.7,-2058|2024-02|0.024|y|1|0|flat|panels black|=|none|C|recess|-|-|plain|shop sports|wide glass on both sides of the door|-|-
+-1383.8,-2882.7|2023-09|0.007|p|-|-|gable|stucco white|black|none|L|-|-|wood|eave|home|dark timber edges on the gable, brick chimney on the left|-|-
+-1383.4,-2520.7|2024-02|0.080|y|2+b|5|flat|brick red|cream|slant R 1-2|L|piers|tall 4 white|stone|cornice|home|brown metal cornice, brick porch|-|-
+-1382.2,-2474.7|2024-02|0.080|y|2+a+b|11|gable|boards cream|green|slant L 1-2|R|porch|tall 4 white|wood|eave|home|ornament in gable tip, green shingle band on bay|-|-
+-1381.8,-1805.8|2023-09|0.052|y|2+a+b|9|gable|boards blue|white|slant R 1-2|L|stack|tall 4 white|wood|eave|home|white balcony over the entry, bracketed gable window|-|-
+-1380.9,-2416.6|2023-09|0.032|y|3|3|flat|brick brown|grey|none|L|hood|wide 2 white|none|plain|home|top floor terrace behind brick frame, grey metal panels between windows|-|-
+-1380.3,-1762|2023-09|0.033|y|3+b|6|flat|brick red|cream|slant R 1-3|L|hood|tall 3 white|stone|-|home|pale stone base|-|-
+-1379.7,-2969|2023-09|0.022|p|2+b|-|flat|brick red|cream|none|-|-|-|-|-|home|wide low block behind trees|-|-
+-1378.7,-1407.5|2024-05|0.035|y|3|0|flat|brick darkbrown|cream|none|-|-|small 2 white|none|plain|garage|blank brick front, white top windows, stone panel, wide garage|-|-
+-1376.1,-2517.2|2024-02|0.077|y|2+a|7|gable|boards white|white|slant R 1-2|LL|recess|tall 4 white|wood|eave|home|dark blue doors, open upper porch at left|blue|-
+-1374.5,-2473.5|2024-02|0.077|y|2+a|4|gable|boards cream|red|slant L 1-2|R|awning|tall 4 white|wood|eave|home|dark red shutters and roof edges, brown door|brown|-
+-1373.9,-1806|2023-09|0.036|y|2+a|0|gable|boards sage|white|none|L|porch|tall 2 white|wood|eave|home|white balcony over the door, white fence|-|-
+-1373.3,-1765.9|2023-09|0.052|y|2+a+b|8|gable|boards white|white|square L 1-2|R|hood|triple 2 white|wood|eave|home|black iron balcony over the white double door|white|-
+-1366.5,-1808.7|2023-09|0.036|p|1+a|6|gable|boards cream|white|none|R|full|triple 1 white|wood|eave|home|sloping porch roof across the front, tall chimney|-|-
+-1366.3,-1929.8|2023-07|0.041|p|2+b|-|-|brick red|cream|none|-|-|pair - white|stone|-|home|pale stone base under red brick|-|-
+-1366.1,-2084.1|2023-07|0.026|y|2|0|flat|brick red|=|none|R|flat|small 2 -|brick|plain|garage|workshop, tall red gate, glass block windows|-|-
+-1366,-2472.1|2024-02|0.079|y|3|0|gable|boards grey|white|none|RR|flat|triple 2 white|wood|eave|home|plain front, grey doors at street level|grey|-
+-1365.6,-1765.5|2023-09|0.036|p|2+b|6|-|boards cream|white|-|R|hood|-|-|-|home|white rails, dark stairs|-|-
+-1363.7,-1403.4|2024-05|0.031|y|1+a+b|8|gable|boards darkgrey|white|none|L|flat|tall 1 white|none|eave|home|oval windows at right, large grouped windows, flared gable|-|-
+-1363.5,-2331.9|2023-09|0.024|y|3+b|1|flat|brick brown|=|none|R|recess|triple 2 black|brick|cornice|home|dark porches at the left side|-|-
+-1362.8,-2314.3|2024-02|0.046|y|2+a|0|gable|boards white|white|none|L|flat|triple 2 white|wood|eave|home|blank ground floor, three small gable windows|-|-
+-1358.7,-1809.3|2023-09|0.049|y|2+a|0|gable|boards yellow|white|none|L|hood|pair 2 white|wood|cornice|home|round window in small roof gable, bright blue door|blue|-
+-1357.8,-1763.4|2023-09|0.049|y|2+b|7|gable|boards white|white|square L 1-2|R|porch|triple 2 white|wood|eave|home|blue boards in gables and corners, stone base|-|-
+-1355.2,-1405.3|2024-05|0.039|y|2+b|5|flat|brick red|=|slant L 1-2|R|porch|tall 4 brown|stone|step|home|battlements on the parapet, red tile porch roof|-|-
+-1352.9,-1727.8|2023-07|0.006|y|1|-|flat|brick brown|cream|none|-|-|-|-|stone|home|low brick box, two blocked windows, wooden enclosure on the roof|-|-
+-1352.2,-1707.2|2023-07|0.037|y|2|5|flat|brick red|cream|none|L|recess|tall 3 green|round|step|home|stone columns between the ground floor openings|-|-
+-1351.8,-1861.3|2023-07|0.009|p|2|9|-|boards white|white|slant L 2|R|recess|tall 3 white|wood|-|home|red brick lower floor, red doors, straight brick-walled stairs|red|-
+-1351.5,-1503.1|2023-07|0.004|p|2+b|-|-|brick red|cream|none|-|-|tall 3 black|stone|-|home|pale stone base|-|-
+-1351.5,-1438.1|2023-07|0.033|y|2|5|flat|brick rose|cream|none|R|recess|tall 3 black|stone|stone|home|three stone-framed openings below, orange wooden door|orange|-
+-1350.5,-1808.2|2023-09|0.047|y|2+a+b|9|gable|boards beige|white|slant R 1-2|L|stack|tall 4 white|wood|eave|home|red door, open upper porch, bay at the corner|red|-
+-1349.7,-1762.1|2023-09|0.047|y|2+a|6|hip|brick brown|=|slant L 2|R|piers|tall 3 white|stone|eave|home|dormer with gable, balcony on the porch roof, hedge|-|-
+-1348.9,-1305.4|2023-07|0.007|y|1+a+b|10|gable|boards white|=|none|L|recess|triple 1 white|wood|eave|home|grey shingles in the gable, round-topped recess, blue double door|blue|-
+-1347.4,-1312.6|2023-07|0.003|y|1+a+b|8|gable|boards white|=|-|L|porch|tall 3 white|wood|eave|home|small cottage, porch under a side sweep of the roof|-|-
+-1347,-1663.2|2023-07|0.003|p|3|-|flat|stucco white|white|slant L 1-3|R|awning|tall 4 black|none|-|home|ivy climbing up the white front|-|-
+-1346.7,-1297.5|2023-07|0.008|p|2+a|7|mansard|stone limestone|=|-|-|flat|-|-|cornice|home|rounded dormers in the mansard, stone stairs with iron gate|-|-
+-1346.4,-1209|2023-07|0.005|p|3|-|flat|brick red|cream|-|-|-|tall - white|stone|-|home|pale stone lintels and stone base, iron fence|-|-
+-1345.4,-1240.5|2023-07|0.007|p|2|0|flat|brick red|cream|none|-|-|-|stone|stone|home|broad pale stone bands on red brick|-|-
+-1345.3,-1615.1|2023-07|0.026|y|3+b|1|flat|brick red|cream|none|C|flat|triple 4 black|stone|cornice|home|wide block of flats, wooden balconies at the right end|-|-
+-1344.9,-1221.6|2023-07|0.000|p|3+b|6|flat|brick red|cream|none|R|flat|tall 2 black|round|-|home|narrow high house, arched windows and door|-|-
+-1344.2,-1560.9|2023-07|0.031|p|2|-|flat|brick darkbrown|grey|none|-|-|wide 2 white|stone|-|home|-|-|-
+-1342.6,-1502.8|2023-07|0.009|p|2+b|-|-|brick red|cream|none|-|-|tall 3 black|stone|-|home|pale stone base, corner house|-|-
+-1340.8,-1345.4|2023-07|0.014|p|2+b|-|flat|brick darkred|cream|none|-|-|triple 2 white|stone|cornice|home|dark bracketed cornice, plain wide front|-|-
+-1339.2,-2474.6|2024-02|0.080|y|3|0|gable|boards beige|white|slant R 2-3|R|recess|tall 3 white|wood|eave|shop -|corner turret with pointed roof over corner entry|-|-
+-1335.6,-2319.3|2024-02|0.053|y|2+a|2|gable|boards white|white|none|R|hood|triple 2 white|wood|eave|home|iron fence, flared eaves|-|-
+-1333,-2162|2023-07|0.040|y|2|0|flat|stucco beige|black|none|R|recess|triple 1 black|none|plain|shop beauty|rounded corner, black bands, black awning over shop window|-|-
+-1331.4,-2118.8|2023-07|0.023|p|2+b|-|-|brick brown|cream|round L 2|-|-|-|-|-|home|corner turret with pointed roof, huge arched window of rough stone|-|-
+-1328.9,-2376.6|2023-09|0.036|y|2+b|6|flat|brick tan|cream|none|L|flat|pair 3 white|stone|stone|home|small diamonds in the parapet, stone bands|-|-
+-1328,-2318.6|2024-02|0.046|y|2+a|1|gable|boards tan|green|square R 1-2|LL|hood|triple 2 green|wood|eave|home|red doors, dark green gabled hood and window frames|red|-
+-1324.9,-2172|2023-07|0.039|y|3|0|flat|brick darkred|tan|slant LR 2-3|L+R|recess|wide 2 black|stone|stone|shop -|pale stone ground floor, stone bands across the brick|-|-
+-1324.6,-2520.9|2024-02|0.087|y|2+a|8|mansard|brick orange|cream|none|L|recess|tall 3 black|stone|stone|home|three pale ornate dormers, grey slate mansard|-|-
+-1324.3,-2470.4|2024-02|0.087|y|2+a+b|8|mansard|brick darkbrown|cream|none|R|recess|tall 3 black|stone|cornice|home|dark mansard with small pointed dormers|-|-
+-1321.7,-2047.2|2023-07|0.019|y|1|-|flat|brick darkred|=|none|-|-|-|-|plain|garage|low blank brick garage by the alley|-|-
+-1318.5,-1606.7|2023-07|0.010|y|2|0|flat|brick tan|black|none|C+R|flat|wide 2 black|none|plain|shop food|dark green shop floor, red doors|red|-
+-1317.6,-2168.8|2023-09|0.089|y|2+a+b|6|gable|boards beige|white|square L 1-2|R|recess|triple 2 white|wood|eave|home|round window in gable, tall transom windows, white stairs|-|-
+-1316.1,-2473.8|2024-02|0.087|y|1+a|7|gable|boards yellow|brown|none|R|full|tall 1 white|wood|eave|home|brown roof edges, gabled porch in yellow wood|-|-
+-1315.9,-1812.4|2023-09|0.029|y|2+b|8|gable|boards darkgrey|white|none|L|full|triple 2 white|wood|eave|home|two gables one behind the other, small gable over the stairs|-|-
+-1314.9,-2419.8|2023-09|0.030|y|2+a+b|7|gable|boards tan|white|slant R 1-2|LL|stack|tall 4 white|wood|eave|home|recessed balcony, two dark doors, lattice under porch|-|-
+-1313.6,-2371.6|2023-09|0.030|p|2+b|8|flat|brick darkred|cream|none|R|recess|pair 3 black|round|stone|home|stone arches over windows and door, stone stairs|-|-
+-1313.6,-2018.8|2024-02|0.016|p|3|-|flat|stone greystone|=|slant R 1-3|-|-|tall 4 white|stone|step|home|merlons on the parapet, high bay top|-|-
+-1312.4,-2318.5|2024-02|0.046|y|3+b|8|flat|stone limestone|brown|none|L|recess|wide 3 black|none|step|home|orange brick piers, set-back top with curved metal roof|-|-
+-1311.8,-2270.4|2024-02|0.046|y|2+b|7|flat|brick darkred|cream|none|R|recess|tall 4 black|stone|stone|home|stone window frames|-|-
+-1308.6,-2477.2|2024-02|0.085|y|2+a|7|gable|boards sage|white|slant L 1-2|RR|awning|tall 4 white|wood|eave|home|concrete stairs that turn, white metal awning|-|-
+-1308,-1811.3|2023-09|0.019|y|2+b|7|gable|boards white|=|none|L|full|triple 2 black|none|eave|home|dark shingled porch roof, black window frames|-|-
+-1305.1,-2008|2023-09|0.027|y|2+a|0|gable|boards lightgrey|white|none|L|recess|pair 2 white|none|eave|shop -|one-storey tan brick shop front with roof terrace, house behind|-|-
+-1303.4,-1920.5|2024-02|0.052|y|3|0|flat|stucco cream|=|slant R 2-3|L|flat|tall 5 black|none|cornice|shop -|pale blue metal bay, round arched top windows, dark shopfront|-|-
+-1303.3,-1604.5|2023-07|0.008|p|2+b|10|-|boards white|white|square L 1-2|C|porch|-|wood|-|home|long white stairs to the right, brown brick base|-|-
+-1303.2,-2268.3|2024-02|0.046|y|2+a+b|6|mansard|brick darkred|cream|none|L|flat|tall 3 white|stone|cornice|home|mansard with one dormer, stone door frame|-|-
+-1300.1,-1810.9|2023-09|0.027|p|2+b|9|flat|brick darkred|cream|none|R|recess|pair 3 white|stone|step|home|stone stairs with side walls|-|-
+-1297.9,-2026.5|2023-09|0.029|y|3|0|mansard|panels white|white|none|L+R|flat|pair 2 black|none|eave|shop -|new, black doors, metal roof, shop base standing forward|black|-
+-1297.1,-2318.6|2024-02|0.048|y|3|8|gable|brick red|cream|slant R 1-3|L|flat|tall 4 white|stone|gable|home|white door, concrete stairs, stone band|white|-
+-1295.8,-1963.9|2023-09|0.033|y|2|0|flat|brick grey|=|none|C|flat|pair 7 black|none|plain|shop -|black-painted ground floor, stone framed door, arched window at the corner|-|-
+-1292.5,-1810.9|2023-09|0.024|p|2+b|9|flat|brick darkred|cream|square R 1-2|L|recess|tall 4 black|stone|-|home|round stone arch at the door, stone stairs|-|-
+-1289.4,-2318.7|2024-02|0.052|y|3|8|gable|brick red|cream|slant R 1-3|L|flat|tall 4 white|stone|gable|home|white trim on top of the bay, concrete stairs|-|-
+-1287.5,-1748.2|2023-07|0.043|y|3+b|3|flat|brick darkred|cream|square C 1-3|C|recess|triple 3 black|stone|stone|home|school with large stone arches over the middle windows|-|-
+-1285.5,-1812.7|2023-09|0.025|p|3|0|flat|boards lightgrey|white|none|L|porch|french 2 white|wood|-|home|gabled white balcony over the door|-|-
+-1285.1,-1895.2|2024-02|0.033|y|2|0|flat|brick red|cream|none|L|flat|steel 3 black|stone|gable|shop -|huge slanted studio window, green glass strip, raised ends|-|-
+-1284.8,-1963.9|2024-02|0.043|y|2|0|flat|brick beige|black|none|-|-|wide 3 black|none|stone|shop carpets|black shopfront below pale upper floor|-|-
+-1283.8,-2013.9|2023-09|0.029|y|2+a+b|7|gable|boards tan|white|slant R 1-2|LL|stack|tall 4 white|wood|eave|home|arched attic window, red doors, vine on the balcony|red|-
+-1282.1,-2318.7|2024-02|0.058|y|2+a+b|5|gable|boards white|white|square R 1-2|LL|recess|triple 2 white|wood|eave|home|grey shingle band over ground floor, glass block basement|-|-
+-1281.3,-2270.6|2024-02|0.058|y|2+b|7|hip|brick brown|cream|none|L|recess|pair 3 black|stone|eave|home|pale stone frame round the right window group|-|-
+-1278.1,-1886.1|2024-02|0.025|y|1|0|flat|brick darkbrown|cream|none|C|recess|-|-|step|shop -|long low shopfront of glass|-|-
+-1277.2,-1812.6|2023-09|0.034|p|2+b|5|flat|brick red|cream|none|R|recess|tall 2 white|stone|plain|home|wide window with small panes on the ground floor|-|-
+-1276.7,-2422|2023-09|0.042|p|1+b|12|gable|brick darkred|white|none|L|flat|tall 3 white|stone|eave|home|long straight white wooden stairs, white boards on the basement|-|-
+-1276.5,-1962.3|2023-09|0.067|p|-|0|flat|brick black|=|none|L|flat|-|-|plain|shop -|black-painted wall, white gate, yellow posts|-|-
+-1276.3,-2013.2|2023-09|0.042|y|2+a+b|8|gable|boards lightgrey|white|slant R 1-2|LL|recess|tall 3 white|wood|eave|home|corner balconies cut in at left, upper one closed, vines on stairs|-|-
+-1274.2,-2318.3|2024-02|0.061|y|3+b|7|flat|brick grey|grey|none|L|hood|wide 2 black|none|plain|home|roofed top terrace, pale grey panels between windows|-|-
+-1273.4,-2272|2024-02|0.061|y|3+b|7|flat|brick red|cream|none|L|flat|pair 3 black|stone|piers|home|brick piers, pale stone panels, set-back dark top floor|-|-
+-1271.3,-1957.5|2024-02|0.052|y|1|0|flat|panels black|cream|none|L|recess|wide 1 black|none|plain|shop carpets|pale frame round a wide shop window, black band above|-|-
+-1270.7,-1813.4|2023-09|0.036|y|2+b|8|flat|brick red|cream|none|R|recess|tall 3 black|stone|stone|home|stone balustrade on the parapet, stone door frame and stairs|-|-
+-1268.5,-2013.7|2023-09|0.047|y|2+a|3|gable|boards green|white|slant C 2|LL|porch|tall 3 white|wood|eave|home|bright teal, half-round attic window, ornate pediment|-|-
+-1266.6,-2317.4|2024-02|0.059|y|1+a+b|10|gable|boards green|cream|slant R 1|L|porch|pair 1 brown|wood|eave|home|patterned shingles, carved gable boards, green stairs, wooden door|wood|-
+-1265.8,-2271.1|2024-02|0.059|y|2|3|gable|boards white|green|slant L 1-2|R|porch|tall 4 black|wood|eave|home|turquoise trim, brown shingle band between floors|-|-
+-1265.7,-2169.6|2023-07|0.093|y|2+a+b|10|gable|boards beige|white|none|R|hood|tall 2 white|wood|eave|home|narrow house, dark stairs along the front, arched door light|-|-
+-1262.7,-1808.8|2023-09|0.036|y|2+a+b|5|gable|boards grey|white|none|L|hood|triple 2 white|wood|eave|home|gabled hood, dark stairs|-|-
+-1261.3,-2010.8|2023-09|0.058|p|2+a|3|gable|boards grey|black|none|L|porch|tall 2 black|wood|eave|home|pointed porch with arched opening, white posts|-|-
+-1261.1,-2422.4|2023-09|0.034|y|2+b|7|flat|brick darkred|cream|slant R 2|R|flat|tall 3 black|stone|cornice|home|stone balustrade on the roof edge, stone window frames|-|-
+-1259.3,-2318.6|2024-02|0.058|y|2+a+b|6|mansard|brick white|black|none|L|flat|tall 3 black|brick|cornice|home|black shingled top floor with wide window, black band|-|-
+-1258.3,-2272.8|2024-02|0.058|y|2+b|7|flat|brick darkred|cream|none|L|recess|wide 3 black|arch|step|home|battlements, three round arches with stone rings on ground floor|-|-
+-1255.3,-1810.8|2023-09|0.048|y|1+a+b|10|gable|boards lightblue|white|slant R 1|C|-|tall 3 white|wood|eave|home|wide blue stairs, white rails|-|-
+-1254,-2422.2|2023-09|0.033|y|2+b|6|flat|brick red|cream|none|L|recess|triple 1 black|stone|cornice|home|stone surround joins door and wide window|-|-
+-1253.5,-2011.4|2023-09|0.072|y|2+a+b|8|gable|boards yellow|grey|none|LL|porch|pair 2 grey|wood|eave|home|two blue doors, white gabled porch, brick base|blue|-
+-1251.4,-2318.4|2024-02|0.057|y|2+b|6|flat|brick red|cream|none|L|recess|pair 4 black|stone|cornice|home|stone door surround and window frames|-|-
+-1250.9,-2271.7|2024-02|0.057|y|1+a+b|10|gable|boards beige|white|square L 1|R|porch|tall 1 white|none|eave|home|white wooden stairs, gabled porch, shallow bay window|-|-
+-1247.6,-1975.3|2023-09|0.075|y|2+a|-|side|boards darkgrey|white|none|-|-|triple 2 white|wood|eave|home|long side to street, small pointed cross gable, no door seen|-|-
+-1247,-1808.5|2023-09|0.051|y|2+a+b|-|gable|brick red|cream|none|-|-|pair 2 white|stone|eave|home|white gable boards, tall evergreen before the front|-|-
+-1246.1,-2011.2|2023-09|0.078|p|2|1|-|boards grey|white|none|L|porch|tall 2 white|wood|-|home|small glazed porch of wood at the left|-|-
+-1240.2,-2319.8|2024-02|0.056|y|3+b|8|gable|brick red|cream|slant L 1-2|R|porch|wide 4 white|stone|gable|home|three arched top windows, brick gable, balustrade over porch|-|-
+-1238.8,-1972.8|2023-09|0.085|y|2+a|5|gable|boards darkgrey|white|slant L 1-2|R|porch|tall 4 white|wood|eave|home|arched attic window group, white pediment porch|-|-
+-1238.2,-2010.2|2023-09|0.086|y|2+a+b|8|gable|boards yellow|white|square R 1-2|LL|hood|triple 2 white|wood|eave|home|metal skirt roofs over door and bay, brick base|-|-
+-1231.1,-1969.6|2023-09|0.087|y|2+a+b|0|gable|boards white|white|none|R|hood|small 4 black|wood|eave|home|glazed triangle gable, regular grid of square windows|-|-
+-1230.5,-2015.1|2023-09|0.087|y|2+b|6|flat|brick darkbrown|cream|none|L|recess|pair 3 black|stone|step|home|parapet with three open slots, stone base|-|-
+-1229.7,-2371|2023-09|0.029|y|2+b|7|flat|brick darkred|cream|none|R|flat|wide 2 black|stone|step|home|pale stone ground floor, blind stone arches over upper windows, brick gateposts|-|-
+-1223.3,-2013.3|2023-09|0.095|p|2|8|-|stucco beige|white|none|L|stack|-|-|-|home|balcony with iron rail over the door, white stairs|-|-
+-1223.1,-1907.8|2024-02|0.037|y|3|0|flat|brick red|cream|slant L 2-3|C|flat|tall 4 white|stone|step|shop office|raised brick crown over the bay, black awning|-|-
+-1222.5,-1969.6|2023-09|0.086|y|2+a|0|gable|boards white|white|none|R|hood|tall 3 white|hood|eave|home|low red door, shrubs in front|red|-
+-1215.6,-2015|2023-09|0.092|y|2|8|flat|brick red|cream|none|-|-|tall 3 black|stone|stone|home|tall glazed doors on both floors, iron fence|-|-
+-1215.1,-1972.2|2023-09|0.083|y|2+a|5|gable|boards white|white|square L 1-2|R|hood|triple 2 white|wood|eave|home|arched attic window, carved wooden door, metal skirt roofs|wood|-
+-1208.1,-2012.4|2023-09|0.077|y|2|4|gable|boards white|white|slant R 1-2|L|porch|tall 4 white|wood|eave|home|gabled porch with turned posts and white railing|-|-
+-1207.3,-1973.6|2023-09|0.082|p|2+b|8|flat|stone limestone|=|none|L|-|french 3 black|none|piers|home|iron balconies, balustrade with iron panels on the roof|-|-
+-1199.8,-2013.7|2023-09|0.077|p|2+a|-|gable|boards white|white|none|-|-|tall 3 white|wood|eave|home|tall glazed middle strip rising into the gable|-|-
+-1198.8,-1970|2023-09|0.077|p|2+a|7|gable|boards grey|white|slant L 1-2|RR|porch|tall 4 white|wood|eave|home|shingled gable, doors with oval glass, small pediment|-|-
+-1191.1,-1762.9|2024-02|0.035|y|2|8|gable|stone greystone|=|none|C|recess|tall 2 black|round|gable|home|church, tall central clock tower, green copper spire and pinnacles|-|-
+-1186.1,-1719.2|2023-08|0.023|y|3|2|flat|brick darkred|cream|none|C|flat|triple 4 white|none|stone|home|old school, two wings and lower middle with chimney|-|-
+-1169.9,-2050.9|2023-08|0.017|y|2+a|1|gable|boards blue|white|none|RR|hood|triple 2 white|wood|eave|home|pale grey upper gable, white double doors|white|-
+-1168.3,-2065.5|2023-08|0.018|y|2+a|6|gable|boards yellow|brown|none|R|flat|tall 2 -|wood|eave|home|dark brown window boards on a pale yellow front|-|-
+-1167,-2037.8|2023-08|0.010|y|2|-|flat|boards blue|white|none|-|-|triple 2 white|wood|plain|home|large white window groups, chimney on the right|-|-
+-1166.4,-2005.9|2023-08|0.015|y|2+a|0|gable|boards beige|white|none|L+R|recess|tall 3 white|wood|gable|home|false front with central gable, corner entry cut away|-|-
+-1166.4,-1909.6|2023-08|0.021|y|2+a|5|gable|boards darkblue|white|none|RR|flat|tall 3 white|wood|eave|home|white oval window, stone-faced base, wide white frames|-|-
+-1166,-2043.6|2023-08|0.010|p|2+b|6|-|boards sage|white|none|R|-|triple - white|wood|-|home|rough pale stone base, stone gate posts|-|-
+-1164.9,-2022.8|2023-08|0.010|p|-|6|-|boards tan|white|slant L 1|R|porch|-|-|-|home|small gabled porch with white rails and stairs|-|-
+-1164.8,-2080.7|2023-08|0.026|y|2+a|3|gable|boards darkblue|white|none|R|recess|triple 2 white|wood|cornice|home|corner house, false front with central gable, row of small transoms|-|-
+-1163.9,-2028.1|2023-08|0.014|p|2|-|flat|brick darkred|=|slant R 1-2|-|-|tall 4 black|stone|plain|home|-|-|-
+-1163.8,-1918.1|2023-08|0.022|y|2+a|2|gable|boards lightgrey|white|none|R|flat|triple 1 white|wood|eave|home|outside wooden stair to a second floor door|-|-
+-1162.6,-1979.5|2023-08|0.023|y|2+a|0|gable|boards tan|white|none|L+R|awning|tall 3 white|wood|eave|shop dentist|corner house, black awning over the whole ground floor|-|-
+-1162.6,-1962.5|2023-08|0.032|p|2+a|2|gable|brick tan|white|none|R|porch|tall 2 white|none|eave|home|leaded casement group, arched pediment over dark door|-|-
+-1162.5,-1902.7|2023-08|0.021|p|2|0|flat|boards cream|=|none|-|-|-|-|-|shop -|darkred brick ground floor with two large white window grids|-|-
+-1162.4,-1941.3|2023-08|0.023|y|2+a+b|10|gable|boards cream|white|square L 1-2|RR|porch|triple 2 white|wood|eave|home|tall narrow house, long white stairs, dark brick base|-|-
+-1161.9,-1955.9|2023-08|0.030|y|1+a+b|7|gable|boards grey|white|slant L 1|R|hood|tall 1 white|wood|eave|home|black shutters at gable window, glass door, pointed hood|-|-
+-1161.5,-1949.1|2023-08|0.020|y|2+a|-|gable|boards grey|white|slant L 2|R|porch|tall 4 white|wood|eave|home|brown double door, thin white porch posts|brown|-
+-1161.4,-1971.2|2023-08|0.030|y|2+a|1|gable|stucco white|black|none|L|recess|tall 2 black|none|eave|home|modern, black-brown left strip and base, white upper right|-|-
+-1160.3,-1608.3|2023-08|0.033|p|2+a|5|gable|boards lightgrey|white|slant C 1-2|L|porch|tall 4 white|wood|eave|home|-|-|-
+-1159.6,-1926.2|2023-08|0.032|y|2+a|8|gable|boards lightgrey|white|slant L 1-2|R|-|tall - white|wood|eave|home|white wooden stairs at the right|-|-
+-1154,-1607.4|2023-08|0.022|y|2+a|5|gable|boards lightgrey|white|slant R 1-2|L|hood|tall 4 white|wood|eave|home|-|-|-
+-1118,-1943.3|2023-08|0.023|p|2+a|4|gable|boards white|=|-|LL|porch|-|wood|eave|home|two white doors under a flat porch roof|white|-
+-1116.8,-1957.8|2023-08|0.033|y|2+a|4|gable|stucco cream|black|slant R 2|L|flat|tall 2 black|none|eave|home|curved small oriel, arched ground window, brick stairs, bracketed eaves|-|-
+-1116.1,-1950.3|2023-08|0.025|p|2|6|gable|brick darkred|cream|none|R|recess|-|stone|-|home|arched stone doorway with fanlight, black wide window|-|-
+-1115.3,-1935.9|2023-08|0.022|p|2+a+b|10|gable|boards white|white|square R 1-2|L|porch|triple 2 black|wood|eave|home|arched attic window, brown stairs, yellow brick base|-|-
+-1114.9,-1922.4|2023-08|0.022|y|2+a|1|gable|brick orange|cream|none|L|hood|wide 2 black|stone|eave|home|black door, chimney pipe, red maple before it|black|-
+-1114.3,-1928.4|2023-08|0.022|y|2+a|3|gable|boards white|white|none|LL|flat|triple 2 white|wood|eave|home|two dark red doors with transoms, iron fence|red|-
+-1113.4,-1914.4|2023-08|0.021|y|2+a+b|10|gable|boards cream|white|square R 1-2|L|porch|pair 2 black|wood|eave|home|blue shutters, long wooden stairs, recessed gable window|-|-
+-1112.8,-1965|2023-08|0.033|y|2|-|gable|brick red|cream|none|R|recess|triple 1 white|round|gable|home|large arched window with lower side lights|-|-
+-1112.6,-1906.4|2023-08|0.020|y|2+a|0|gable|shingles darkgrey|white|round R 2-3|R|flat|pair 2 white|none|eave|shop -|white corner turret, black cone roof with green copper finial|-|-
+-1093.7,-1818.4|2023-09|0.040|p|3|7|flat|stone greystone|=|-|C|full|tall 3 white|stone|-|home|stone porch columns with balustrade above|-|-
+-1083.2,-1817.1|2023-09|0.048|y|3|0|flat|brick darkred|cream|square C 2-3|R|recess|triple 3 white|stone|curve|home|stone diamonds in the brick, raised curved parapet in the middle|-|-
+-1075,-1817.9|2023-09|0.048|p|2|-|gable|brick darkred|white|none|L|-|pair 1 white|hood|eave|home|ornate white window cap, white balcony railing, ivy|-|-
+-1066.6,-1816|2023-09|0.048|p|2+a|7|gable|boards lightgrey|white|slant R 1-2|L|piers|tall 3 white|wood|eave|home|dark red porch and brick stair walls, small gable window|-|-

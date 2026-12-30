@@ -2,16 +2,16 @@ import { photos } from './photo';
 
 /** Fronts read off street photos, one line a house (see photo.ts). Written by .v2/photos/book.py: a house that needs more gets a page of its own in another file and leaves this one. */
 export const seen = photos([
-  [-1882.8, -2946.1, '200-13---50-0--004-3f0-'], // -: low brick garage with one wide brown door
   [-1271.3, -1957.5, '60r--205500-02-1-2-3d0-'], // -: pale frame round a wide shop window, black band above
-  [-1892.7, -3427, '10q29412650-0214-4-3f11'], // -: arched white hood over the door, flower boxes, iron fence
-  [-1713.9, -2466, '50a2-511500-05-102-3d0-'], // -: band of weathered grey boards above the shop
-  [-1885.9, -2004.7, '30e29000050-0224-4-3800'], // -: rough stone front, arched porch roof, panelled box bay
   [-1352.9, -1727.8, '204-20---21-0--004-360-'], // -: low brick box, two blocked windows, wooden enclosure on the roof
-  [-1604.3, -2811.2, '205-23---00-0--004-3f0-'], // -: long blank brick wall without windows
-  [-1545.8, -3352.2, '209430015---080104-380-'], // -: red brick strip over the entrance, bands of pale stone
-  [-1526.8, -3375.4, '200-24---50-0--004-3g0-'], // -: blank brick gable wall of a garage, no openings
   [-1486.8, -3786.4, '200-20---40-0--000-380-'], // -: low blank wall, high round arch in the middle of the parapet
+  [-1526.8, -3375.4, '200-24---50-0--004-3g0-'], // -: blank brick gable wall of a garage, no openings
+  [-1545.8, -3352.2, '209430015---080104-380-'], // -: red brick strip over the entrance, bands of pale stone
+  [-1604.3, -2811.2, '205-23---00-0--004-3f0-'], // -: long blank brick wall without windows
+  [-1713.9, -2466, '50a2-511500-05-102-3d0-'], // -: band of weathered grey boards above the shop
+  [-1882.8, -2946.1, '200-13---50-0--004-3f0-'], // -: low brick garage with one wide brown door
+  [-1885.9, -2004.7, '30e29000050-0224-4-3800'], // -: rough stone front, arched porch roof, panelled box bay
+  [-1892.7, -3427, '10q29412650-0214-4-3f11'], // -: arched white hood over the door, flower boxes, iron fence
   [-1506, -1515.7, '10y22412650-0210-4-1u11'], // 2841 N Ashland: clipped gable, hood on wooden brackets, oval door light
   [-1505.2, -1530.3, '10j2c410650-0204-4-1u21'], // 2845 N Ashland: big white wooden landing with stairs to the street
   [-1502.8, -1538, '60m3910851200500-4-1u0-'], // 2849 N Ashland: iron balconies, stone stairs with heavy balusters, roof balustrade

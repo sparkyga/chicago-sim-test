@@ -2,14 +2,14 @@ import { photos } from './photo';
 
 /** Fronts read off street photos, one line a house (see photo.ts). Written by .v2/photos/book.py: a house that needs more gets a page of its own in another file and leaves this one. */
 export const seen = photos([
+  [-3044.7, -2520.8, '200-20---21-0--004-380-'], // -: blank brick garage wall without windows
+  [-3014.8, -2382.8, '10o12401600-0--8-4-380-'], // -: low garage with stone base, beside tall dark gate
   [-2977.4, -2613.2, '200117---30-0--004-3f0-'], // -: three dark garage doors side by side
-  [-2318.6, -2796.1, '10k11503550-0--0-4-3f01'], // -: wide white garage door, dark ground floor, bare vines on gable
   [-2508.3, -2766.5, '200111---00-0--005-3f0-', { high: 4.501 }], // -: wide brown garage door, dark slatted screen on the roof
+  [-2318.6, -2796.1, '10k11503550-0--0-4-3f01'], // -: wide white garage door, dark ground floor, bare vines on gable
   [-1291.2, -3078.9, '20625100350-020004-382-'], // -: wide dormer of dark metal, black window frames, iron fence
   [-940.8, -3154, '30c2800006200204-5-3d0-', { high: 10.301 }], // -: red brick between upper windows, four dormers, two brick chimneys
   [-940.6, -3163.8, '30c2620006200204-5-3d0-', { high: 10.001 }], // -: arched entrance with lanterns, four round dormers
-  [-3014.8, -2382.8, '10o12401600-0--8-4-380-'], // -: low garage with stone base, beside tall dark gate
-  [-3044.7, -2520.8, '200-20---21-0--004-380-'], // -: blank brick garage wall without windows
   [-1338.5, -3439.4, '20638000021-020404-3g2-', { high: 12.4 }], // 1450 Grace Unit 2: row of evergreens on the roof, brick piers between windows
   [-1541.1, -3126.4, '30g2-612550-08-0-2-3801'], // 3639 N Ashland: grey blue shopfront, green bracketed gable, green shutters
   [-1537.2, -3138.7, '30i-3208540-0514-4-380-', { high: 13.4 }], // 3643 N Ashland: small red brick squares, two red arched roof canopies, iron balconettes
@@ -132,11 +132,6 @@ export const seen = photos([
   [-3058.8, -3008.4, '207323323------004-1n0-'], // 3605 N Claremont: large courtyard apartment building
   [-3090.5, -2694.7, '10j27400550-021c-4-3f00'], // 3436 N Claremont Ave: black door, small black hood roof, low stone base
   [-3091.1, -2755.3, '10p1c411650-0544-4-3f01', { gable: [5.9, 9.5, 1] }], // 3456 N Claremont Ave Hse: white picket fence, brown porch rail, wooden stairs
-  [-907.8, -3579.3, '500--4---00-05-002-2x0-'], // 3848-3850 N Clark: white piers between three shopfronts
-  [-902.5, -3599.5, '20037011330-0--404-3f0-'], // 3852-3856 N Clark: corner apartment building, small stone ornaments
-  [-940.4, -3651.9, '504--012070-02-10212x0-'], // 3912 N Clark: arched middle bay with small iron balconies, slate band at top
-  [-946.3, -3659.3, '30e3-051070-02-0-222x0-'], // 3914 N Clark: green tile roof strip, middle balconies, arched side door, ornate centre gable
-  [-988, -3801.3, '207213103120020004-3g2-'], // 3963 N Clark: lone old house beside cemetery, chimneys, stone wall
   [-2373.9, -2355.3, '10m2-412650-08-0-273801'], // 3256 N Damen: pale green awning over shopfront
   [-2333, -2362.5, '20037051300-0--404-3f0-'], // 3257 N Damen: scattered pale stones set in brick, stone corners
   [-2374.7, -2361.7, '5022-500412038-002-384-'], // 3258 N Damen: black corner turret with pointed grey roof, black shopfront
@@ -718,7 +713,6 @@ export const seen = photos([
   [-3030.9, -2997.6, '201220123---0--004-1n0-'], // 2314 W Addison
   [-3030, -2943.3, '2012201201200--004-1n0-'], // 2317 W Addison
   [-3048.2, -2946.7, '20022012050-0--004-1n0-'], // 2323 W Addison: hedge along the front
-  [-917.3, -3604.2, '20035011040-083404-3f0-'], // 1239-1243 W Byron: long flats, brick door frame, stair windows
   [-927.8, -3595.2, '20035011030-0-0404-3f0-', { round: true }], // 1245-1255 W Byron: wings around a shallow court
   [-943.2, -3603.6, '20035011050-050404-3f0-'], // 1257-1259 W Byron: wooden door in stone frame, stair windows, glass blocks
   [-991.2, -3643.9, '2062c010021-18240c-3d0-'], // 1302 W Byron: two dark doors, black stairs, full garden flat
