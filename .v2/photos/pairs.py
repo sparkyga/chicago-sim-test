@@ -26,7 +26,7 @@ pages = {(round(p['at'][0], 1), round(p['at'][1], 1)) for p in book()[1] if p['f
 AT = {tuple(q) for q in json.load(open(O['AT']))[sys.argv[1].split('-')[0]]} if O.get('AT') else None
 K = sorted(int(n) for n in J if not AT or tuple(J[n]['at']) in AT) if O.get('ALL') or AT else [int(k) for k in O['ONLY'].split(',')] if O.get('ONLY') else [n for n in L if L[n]['see'] == 'y' and str(n) in J and tuple(J[str(n)]['at']) in pages]
 if not (O.get('ONLY') or O.get('ALL') or AT) and len(K) > int(O.get('N', 40)): K = sorted(random.sample(K, int(O.get('N', 40))))
-Writes $OUT/photos/SET/pairs-01.jpg …; under each pair what the helper read."""
+CW, CH, W, HH, foot, sky = 500, 510, 330, 312, 1.6, 2.2; V = []; BARE = bool(O.get('AB') or O.get('BARE')); tmp = tempfile.mkdtemp()
 for k in K:
     j = J[str(k)]; b = by[j['id']]; h = front(b); m, n, r = h['m'], h['n'], h['r']; cx, cy = j['cam'][0] + j['shift'][0], j['cam'][1] + j['shift'][1]; w = h['u1'] - h['u0']; mid = (h['u0'] + h['u1']) / 2; top = max(b['h'], 5)
     wide, tall = max(w * 1.6, 10), top + foot + sky; s = min(496 / wide, 470 / tall); wide, tall = 496 / s, 470 / s; d = (cx - m[0]) * n[0] + (cy - m[1]) * n[1]; al = (cx - m[0]) * r[0] + (cy - m[1]) * r[1]
