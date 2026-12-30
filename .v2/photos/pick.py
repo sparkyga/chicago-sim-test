@@ -39,7 +39,9 @@ def known(S):
     for k in set(T.query(W, predicate='intersects').tolist()):
         if W.intersection(S[k]['poly']).area > 0.6 * S[k]['poly'].area: out[k] = ('hand', None)
     for i, k in sorted(zip(*[a.tolist() for a in T.query(Q, predicate='within')])):
-        if out[k][1] is None and not P[i]['file'].endswith('Photos'): out[k] = ('hand' if out[k][0] == 'hand' or not guessed(P[i]) else 'guess', P[i])
+        if P[i]['file'].endswith('Photos'): continue
+        if out[k][1] is not None and not guessed(P[i]): out[k] = ('hand', P[i]); continue  # two pages for one house: the one somebody has seen counts
+        if out[k][1] is None: out[k] = ('hand' if out[k][0] == 'hand' or not guessed(P[i]) else 'guess', P[i])
     return out
 _r = None
 def record(b):

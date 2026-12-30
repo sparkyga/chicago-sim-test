@@ -284,7 +284,7 @@ test('the word lists of the book keep their order, and new words stand at the en
     OVER: 'stone arch round brick hood none wood full fifties', CREST: 'coping metal stone step curve gable mansard piers', ENTRY: 'none hood posts piers wide stack awning canopy slab', EDGE: 'none band frieze corbel', BAY: 'none slant square turret',
     TRADES: 'none tavern restaurant taqueria pizza cafe cleaner hair clothes grocer bakery bank dentist books hardware florist liquor nails optician phone furniture realty tailor pet bike laundry gym noodles jeweler gallery' };
   for (const [n, w] of Object.entries(was)) assert.deepEqual(words(n).slice(0, w.split(' ').length), w.split(' '), `${n} in src/world/book/index.ts: new words go to the end`);
-  assert.ok(src.match(/const ORDER = '([^']*)'/)[1].startsWith('kind wall wall2 floors base trim frame win head top edge metal bay door porch marks set more sells month month2 more2 attic'), 'new letters go to the end');
+  assert.ok(src.match(/const ORDER = '([^']*)'/)[1].startsWith('kind wall wall2 floors base trim frame win head top edge metal bay door porch marks set more sells month month2 more2 attic leaf more3 dormer'), 'new letters go to the end');
   assert.ok(src.match(/WALL = \[([\s\S]*?)\];/)[1].match(/0x[0-9a-f]{6}/g).length >= 39, 'no colour of the palette may go');
 });
 test('houses.bin knows every house of the chunks, and its colours are the ones of the palette', () => {

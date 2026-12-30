@@ -28,12 +28,9 @@ export const rest: Page[] = [
   late([-1899.6, -1600.9], '1750 W Surf, 2004: a town house beside it in buff brick', { floors: 3, high: 11.6, wall: 0xbda27c, side: 0xb39c7c, bay: 'square', frame: 'white', round: true, porch: 'slab' }),
   late([-1887.3, -1552.7], '1749 W Surf, 2005: a town house of limestone', { floors: 3, high: 11.6, wall: 0xcfc5b0, side: 0xa58e76, bay: 'slant', win: 'tall', porch: 'hood' }),
   // Wrigleyville
-  flats([-941.3, -3411], '3759 to 3761 N Lakewood, 1913: nine flats of red brick, sun rooms in front', { wall: 0x8c4b3b, side: 0xa07a62, bay: 'square', win: 'triple', set: 3, porch: 'piers', door: 0.5 }),
   flats([-451.5, -3696.6], '1021 to 1023 W Dakin, 1910: six flats of brown brick', { wall: 0x7a5040, side: 0xa07a62, bay: 'slant', win: 'pair', head: 'arch', porch: 'hood', door: 0.5 }),
   flats([-466.6, -3700.1], '1025 to 1027 W Dakin, 1908: six flats of yellow brick', { wall: 0xbb9b66, side: 0xa58e76, bay: 'square', win: 'triple', top: 'step', edge: 'none', porch: 'posts', door: 0.5 }),
   flats([-435.7, -3696.9], '1015 to 1017 W Dakin, 1908: seven flats, a front of limestone', { kind: 'greystone', wall: 0xc4bba6, side: 0xa07a62, bay: 'slant', win: 'tall', marks: ['rough', 'garden'], porch: 'wide', door: 0.5 }),
-  late([187.1, -2398.1], '717 W Aldine, 2011: four flats of masonry; permit of 2011', { kind: 'modern', type: 'boxes', floors: 4, wall: 0x6f6660, box: 0xb08a63, side: 0x9c8b78, head: 'none', top: 'coping', edge: 'none', marks: [] }),
-  late([166.9, -2397.6], '723 to 727 W Aldine, 2005: a wide house of limestone', { floors: 3, wall: 0xd0c6b2, side: 0xa58e76, win: 'triple', bay: 'square', porch: 'slab' }),
   // Bucktown
   wood([-2379.3, -205.6], '2213 N Seeley, 1892: four flats in a wooden house of three floors, green boards', { flat: true, wall: 0x7c8f7a, side: 0x7c8f7a, win: 'pair', bay: 'slant', top: 'metal', metal: 'green', porch: 'hood' }),
   late([-2006.8, 366.4], '1922 N Honore, 1998: three flats, buff brick, a balcony on every floor', { kind: 'modern', type: 'balconies', floors: 4, high: 13.2, wall: 0xb99a70, side: 0xa89070, head: 'none', marks: [] }),

@@ -9,7 +9,7 @@ A page after a photo that somebody wrote by hand stays, a page guessed from reco
 import sys
 if len(sys.argv) < 2: print(__doc__); sys.exit()
 from pick import *
-from lines import F, kept as kept_lines, read
+from lines import F, LEAF, kept as kept_lines, read
 part = sys.argv[1]; SETS = [] if os.environ.get('KEPT') else sys.argv[2:] or [os.path.basename(p) for p in sorted(glob.glob(f'{D}/{part}*'), key=os.path.getmtime) if re.fullmatch(part + r'(-.*)?', os.path.basename(p)) and os.path.exists(p + '/sheets.json') and '-proof' not in p]
 src = lambda n: re.findall(r"'(\w+)'", n) if "'" in n else re.findall(r'(\w+):', n)
 IX = open('src/world/book/index.ts').read(); lst = lambda n: src(re.search(rf'export const {n} = ([\[{{].*?[\]}}]) as const', IX, re.S)[1])
@@ -94,6 +94,9 @@ def page(l, b, j, old):
     if p['more2'] & 16: p['more2'] = p['more2'] & ~3 | (k in ('triple', 'pair', 'wide'))  # one window over the door in the wing, and the others have the main wall for themselves
     p['attic'] = (int(re.search(r'\+a(\d)?', l['floors'])[1] or 1) if '+a' in l['floors'] else 0) if l['roof'] == 'gable' and fl and fl == n else None
     if p['attic'] and p['attic'] > 3: p['attic'] = 3
+    p['leaf'] = LEAF.index(l['leaf']) if l['leaf'] in LEAF and not shop else None
+    p['more3'] = (1 if l['entry'] == 'recess' and not shop else 0) | (2 if l['entry'] in ('hood', 'porch', 'piers', 'full') and re.search(r'pediment|(small|little|gabled|pointed)[a-z ]*(gable|roof|hood|porch)[a-z ,]* (over|at|above|on)?[a-z ]*(door|entrance|entry|porch|steps|stairs)|gabled (entry |front )?(porch|hood)|gable (over|on|above|at) (the )?(porch|door|entry|steps|stairs)', note) else 0) | (4 if re.search(r'(iron|juliet|french|small|shallow|narrow)[a-z ]* balcon|balcon[a-z]* (rail|before|at)', note) and 'wood' not in note else 0) | (8 if 'glass block' in note or 'glass-block' in note else 0)
+    p['dormer'] = (2 if re.search(r'hip[a-z]*[a-z ]* dormer', note) else 1) if l['roof'] == 'hip' and ('+a' in l['floors'] or 'dormer' in note) else 0
     return p
 def wing(b, h, right):
     """Does the front step back on the side of the door, with room for one there?"""
@@ -109,7 +112,7 @@ def wing(b, h, right):
     return False
 def letters(p, month):
     i = lambda L, v: '-' if v is None or v not in L else B36[L.index(v)]; num = lambda v: '-' if v is None else B36[v]
-    return ''.join([i(KIND, p['kind']), B36[p['wall'] // 36], B36[p['wall'] % 36], num(p['floors']), num(p['base']), i(TRIM, p['trim']), i(FRAME, p['frame']), i(WIN, p['win']), i(OVER, p['head']), i(CREST, p['top']), i(EDGE, p['edge']), i(METAL, p.get('metal')), i(BAY, p['bay']), num(p['door']), i(ENTRY, p['porch']), num(p['marks']), num(p['set']), num(p['more']), num(p['sells'])]) + (lambda m: B36[m // 36] + B36[m % 36])((int(month[:4]) - 2014) * 12 + int(month[5:7]) - 1) + B36[p['more2']] + num(p['attic'])
+    return ''.join([i(KIND, p['kind']), B36[p['wall'] // 36], B36[p['wall'] % 36], num(p['floors']), num(p['base']), i(TRIM, p['trim']), i(FRAME, p['frame']), i(WIN, p['win']), i(OVER, p['head']), i(CREST, p['top']), i(EDGE, p['edge']), i(METAL, p.get('metal')), i(BAY, p['bay']), num(p['door']), i(ENTRY, p['porch']), num(p['marks']), num(p['set']), num(p['more']), num(p['sells'])]) + (lambda m: B36[m // 36] + B36[m % 36])((int(month[:4]) - 2014) * 12 + int(month[5:7]) - 1) + B36[p['more2']] + num(p['attic']) + num(p['leaf']) + B36[p['more3']] + B36[p['dormer']]
 def without(text, at):
     """The text of a file of the book without the entry for this place: a page in braces, or one line of a list."""
     for m in re.finditer(r'\[\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*(?=[\],])', text):
