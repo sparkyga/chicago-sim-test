@@ -6,7 +6,7 @@ import { flat, type XZ } from '../exteriors/roofs';
 import { rnd } from '../exteriors/townhouses';
 import { apron } from './gooseisland-river';
 import { ring4 } from './gooseisland-theatre';
-import { ironFence, parkSign, theatreMarquee } from './parts';
+import { ironFence, parkSign } from './parts';
 
 /** Offices and shops between Fullerton and the canal that people know by one thing: white fins that wave along the river, a marquee, a painted wall, a bar with glass blocks. */
 const CUT = M.CONCRETE, B = M.BRICK, G = M.GLOSS, IRON = 0x2a2c2e;
@@ -69,21 +69,32 @@ export function halstedStore(k: Kit) {
   p.board(9, 2.4, (c, w, h) => { box(c, 0, 0, w, h, '#2a2d33'); box(c, 0, h * 0.84, w, h * 0.16, '#e3b02f'); write(c, 'Self storage', w / 2, h * 0.45, w * 0.84, h * 0.6, '#f3f1ea', { font: 'Arial, sans-serif', weight: 700 }); }, 0.12, 18.2, 0, { px: 40 });
 }
 
-/** Webster Place on Clybourn: a low floor of mauve panels with a glass corner, over it a tall storey of cream panels that is cut off at the tip, windows in dark frames, and
- *  iron pyramids on the corners of the roof; the way into the cinema is on Webster Avenue. Since 2025 most of the house is a clinic (permits of 2023 to 2025): its name stands on
+/** Webster Place on Clybourn, after street photos of 2023: a low floor with a glass corner, over it a tall storey, tan with windows in dark frames toward Clybourn, brown panels toward the
+ *  parking lot, bands of brown and tan round the cinema, whose block stands on posts over a parking level; iron pyramids on the corners of the roof. Since 2025 most of the house is a clinic (permits of 2023 to 2025): its name stands on
  *  Clybourn Avenue and over the parking lot, with the main entrance and the immediate care below it. The cinema plays on. */
 const PLACE: XZ[] = [[-1298.9, -158.8], [-1266.3, -111.6], [-1276.2, -104.6], [-1270.3, -95.9], [-1263.9, -95.9], [-1263.9, -91], [-1163.5, -91.7], [-1119.5, -92.9], [-1162.6, -134.9], [-1265.2, -134], [-1265.1, -135.5], [-1263.4, -137.3], [-1263.6, -157.8], [-1252, -158], [-1252, -164.3], [-1248.2, -164.2], [-1248.1, -169.2], [-1297.8, -169.1], [-1297.5, -159.8]];
 export function websterPlace(k: Kit) {
-  const p = k.at(-1131, -96, 0, 4.5), D0 = p.draw, CREAM = 0xcdbf9c, PILE = 0xb9a988, MAUVE = 0x6b5047, low = mine(p, PLACE), up = mine(p, [...PLACE.slice(0, 7), [-1136.5, -92.4], [-1131.7, -104.8], ...PLACE.slice(8)] as XZ[]), y0 = 5.4, y1 = 13.2;
-  volume(p, up, y0, y1, CREAM, CUT, { parapet: 0.7, roof: 0xb5b1a8 });
+  const p = k.at(-1131, -96, 0, 4.5), D0 = p.draw, CREAM = 0xa3937a, PILE = 0x8f7f69, MAUVE = 0x6b5047, BROWN = 0x7b6961, TAN = 0x978a7a, SEAM = 0x5d4f49, low = mine(p, PLACE), up = mine(p, [...PLACE.slice(0, 7), [-1136.5, -92.4], [-1131.7, -104.8], ...PLACE.slice(8)] as XZ[]), y0 = 5.4, y1 = 13.2;
+  volume(p, up, y0, y1, BROWN, CUT, { parapet: 0.7, roof: 0xb5b1a8 });
   each(p, up, (D, l, i) => {
+    const strip = (a: number, b: number, c: number, x: number, z0 = -l / 2, z1 = l / 2) => D.quad([x, a, z1], [x, a, z0], [x, b, z0], [x, b, z1], c, CUT);
+    if (i > 9 || i < 5) { for (let j = 0; j < 3; j++) strip(5.6 + j * 2.6, 6.9 + j * 2.6, TAN, 0.03); for (let j = 0; j < 7; j++) strip(5.58 + j * 1.3, 5.62 + j * 1.3, SEAM, 0.035); } // the cinema and the back of the deck
+    if (i === 5 || i === 9) { for (let j = 0; j < 6; j++) strip(6.4 + j * 1.2, 6.44 + j * 1.2, SEAM, 0.03); D.box(0.06, y1 - 0.12, 0, 0.26, 0.24, l + 0.1, SEAM, CUT, 'k'); }
+    if (i === 5) for (let j = 0; j < 7; j++) D.box(0.06, (y0 + y1) / 2, -l / 2 + 8 + j * 14, 0.12, y1 - y0, 0.5, TAN, CUT, 'ktb');
+    if (i === 9) { // toward the parking lot: steel lattice over a band of windows, a tower of glass, the bare wall, windows at the corner with the cinema
+      const at = (u: number) => l / 2 - u; strip(6.2, y1, 0x9aa3a6, 0.04, at(19), at(0)); glaze(D, 0.07, 6.6, 8.5, at(18.6), at(0.4), 12, 1, { glass: 0x55676d, bar: IRON, lit: 0.5, seed: 3 }); for (let j = 0; j <= 18; j++) D.box(0.12, 11, at(0.4 + j), 0.08, 3.9, 0.1, 0x6f787b, M.STEEL, 'k'); for (let j = 0; j < 4; j++) D.box(0.12, 9.3 + j * 1.15, at(9.5), 0.07, 0.09, 18.6, 0x6f787b, M.STEEL, 'k');
+      D.box(0.3, 9.4, at(21.5), 0.6, 7.8, 4.6, IRON, 0, 'k'); glaze(D, 0.62, 5.9, 13, at(23.6), at(19.4), 4, 6, { glass: 0x4f646c, bar: IRON, lit: 0.5, seed: 8 }); glaze(D, 0.06, 8.5, 11, at(l - 1), at(l - 13.5), 9, 2, { glass: 0x5b7078, bar: 0xd7dadb, lit: 0.6, seed: 5 }); return;
+    }
+    if (i === 12) { p.board(12, 2.1, (c, w, h) => { c.clearRect(0, 0, w, h); write(c, 'CINEMA 11', w / 2, h / 2, w * 0.96, h * 0.9, '#f0513f', { lit: true, weight: 800 }); }, 0.09, 10.4, 0, { on: true, cut: true }); p.board(9.5, 0.8, (c, w, h) => { c.clearRect(0, 0, w, h); write(c, 'WEBSTER PLACE', w / 2, h / 2, w * 0.96, h * 0.86, '#8fb4ee', { lit: true, weight: 800 }); }, 0.09, 8.8, 0, { on: true, cut: true }); }
+    if (i > 9 || i < 6) return; strip(y0, y1, CREAM, 0.03);
     if (l < 3) return; D.box(0.08, y1 - 0.2, 0, 0.3, 0.4, l + 0.1, PILE, CUT, 'k'); D.box(0.05, 11.1, 0, 0.1, 0.18, l, PILE, 0, 'k'); const n = Math.max(1, Math.round(l / 6.2)), w = l / n; for (let j = 0; j <= n; j++) D.box(0.07, (y0 + y1) / 2, -l / 2 + j * w, 0.14, y1 - y0, 0.55, PILE, CUT, 'ktb');
     if (i === 7) { // the cut corner, with the name
       for (const s of [1, -1]) { win(D, 0.06, 6.6, s * 4.6, 2.2, 3.8, { cols: 3, rows: 4, frame: IRON, trim: PILE, lit: true }); D.box(0.1, 12, s * 4.6, 0.12, 1.5, 1.5, 0x6f6b5e, 0, 'k'); for (const e of [1, -1]) D.beam([0.18, 11.4, s * 4.6 - e * 0.6], [0.18, 12.6, s * 4.6 + e * 0.6], 0.07, IRON); } win(D, 0.06, 6.6, 0, 4.6, 2.6, { cols: 5, rows: 2, frame: IRON, trim: PILE, lit: true }); D.quad([0.75, 9.1, 2.5], [0.75, 9.1, -2.5], [0.06, 9.9, -2.5], [0.06, 9.9, 2.5], 0x2f7a55, M.FABRIC, true);
       p.board(6.2, 0.95, (c, w, h) => { c.clearRect(0, 0, w, h); write(c, 'WEBSTER PLACE', w / 2, h / 2, w * 0.96, h * 0.8, '#2f5a48', { font: 'Georgia, serif', weight: 700 }); }, 0.14, 12.05, 0, { on: true, cut: true });
     } else if (i === 8 || (i === 6 && l > 20)) for (let j = 0; j < (i === 8 ? n : 1); j++) { const z = i === 8 ? l / 2 - (j + 0.5) * w : -l / 2 + w / 2; win(D, 0.06, 6.5, z, w - 1.9, 3.7, { cols: 4, rows: 3, frame: IRON, trim: PILE, lit: j % 2 === 0 }); }
-    if (i === 8 || i === 9) p.board(15, 1.7, (c, w, h) => { box(c, 0, 0, w, h, '#efece2'); write(c, 'ADVOCATE HEALTH CARE', w / 2, h / 2, w * 0.94, h * 0.66, '#4b2a6b', { lit: true, weight: 800 }); }, 0.17, i === 8 ? 11.95 : 9.4, i === 8 ? l / 2 - 26 : l / 2 - 30, { on: true, px: 40, key: 'advocate' });
+    if (i === 8) p.board(15, 1.7, (c, w, h) => { box(c, 0, 0, w, h, '#efece2'); write(c, 'ADVOCATE HEALTH CARE', w / 2, h / 2, w * 0.94, h * 0.66, '#4b2a6b', { lit: true, weight: 800 }); }, 0.17, 11.95, l / 2 - 26, { on: true, px: 40, key: 'advocate' });
   });
+  each(p, up, (_, l, i) => { if (i === 9) p.board(15, 1.7, (c, w, h) => { box(c, 0, 0, w, h, '#efece2'); write(c, 'ADVOCATE HEALTH CARE', w / 2, h / 2, w * 0.94, h * 0.66, '#4b2a6b', { lit: true, weight: 800 }); }, 0.12, 9.6, l / 2 - 42, { on: true, px: 40, key: 'advocate' }); });
   // The clinic's doors toward the parking lot: glass under a flat canopy, and what is behind which.
   each(p, low, (D, l, i) => { if (i !== 8) return; for (const [z, w, t] of [[l / 2 - 30, 9, 'MAIN ENTRANCE'], [l / 2 - 55, 7, 'IMMEDIATE CARE']] as [number, number, string][]) { D.box(0.05, 1.7, z, 0.12, 4, w, IRON, 0, 'kb'); glaze(D, 0.13, 0.15, 3.3, z - w / 2 + 0.2, z + w / 2 - 0.2, Math.round(w / 1.4), 1, { glass: 0x5d6d72, bar: 0x8b8f90, lit: 1, seed: w }); D.box(1.0, 3.75, z, 2.0, 0.3, w + 0.6, 0xe6e4de, G, 'k');
     p.board(w - 1, 0.62, (c, W, H) => { box(c, 0, 0, W, H, '#4b2a6b'); write(c, t, W / 2, H / 2, W * 0.9, H * 0.6, '#f4f1f8', { lit: true, font: 'Overpass, Arial, sans-serif', weight: 700 }); }, 0.2, 4.42, z, { on: true, px: 60, key: t }); } });
@@ -92,7 +103,18 @@ export function websterPlace(k: Kit) {
     for (let j = 0; j < (i === 7 ? 9 : 3); j++) { const a = z(0.6 + j * 6), b = z(5.6 + j * 6); if (i === 7 || j < 2) glaze(D, 0.08, 0.35, 3.3, Math.min(a, b), Math.max(a, b), 4, 2, { glass: 0x5d6d72, bar: IRON, lit: 0.7, seed: j + i }); D.box(0.12, 1.6, z(0.2 + j * 6), 0.24, 3.5, 0.45, IRON, 0, 'k'); } } });
   for (const [x, z] of [[-1137.8, -93.6], [-1133.2, -105.2]]) { const [u, , v] = p.local(x, 0, z), t = [u, y1 + 2, v]; for (const [a, b] of [[-1.3, -1.3], [1.3, -1.3], [1.3, 1.3], [-1.3, 1.3]]) { D0.beam([u + a, y1, v + b], t, 0.09, 0xd9d6cc, G); D0.beam([u + a, y1 + 0.05, v + b], [u - b, y1 + 0.05, v + a], 0.08, 0xd9d6cc, G); D0.beam([u + a / 2, y1 + 1, v + b / 2], [u - b / 2, y1 + 1, v + a / 2], 0.06, 0xd9d6cc, G); } D0.ball(u, y1 + 2.1, v, 0.14, 0.2, 0.14, 5, 0xd9d6cc); }
 }
-export function websterCinema(k: Kit) { const p = k.wall(-1248.1, -169.2, -1297.8, -169.1); p.draw.box(0.08, 1.8, 8, 0.16, 3.4, 9, IRON, 0, 'kb'); glaze(p.draw, 0.17, 0.1, 3.4, 3.7, 12.3, 6, 1, { glass: 0x5d6d72, bar: 0x8b8f90, lit: 1, seed: 2 }); theatreMarquee(p, { z: 8, w: 9, name: 'WEBSTER PLACE', lines: ['ELEVEN SCREENS', 'MATINEE AT NOON'], body: 0x3b4a5a, css: '#3b4a5a' }); }
+/** The cinema on Webster Avenue: brown and tan bands over an open parking level on grey posts, a tower of pale panels with the stairs, white doors in a white frame; at the crossing the high board on two posts. */
+export function websterCinema(k: Kit) {
+  const p = k.wall(-1252.3, -169.6, -1297.8, -169.1), D = p.draw, l = 45.5, at = (u: number) => l / 2 + 4.2 - u, plain = (a: number, b: number, y0: number, y1: number, c: number, x: number, m = 0) => D.quad([x, y0, at(a)], [x, y0, at(b)], [x, y1, at(b)], [x, y1, at(a)], c, m);
+  plain(4.2, 49.7, -0.4, 5.6, 0x7b6961, 0.04, CUT); D.box(0.07, 3.95, 0, 0.14, 0.12, l, 0x5d4f49, 0, 'k'); D.box(-0.3, 5.6, 0, 0.9, 0.1, l, 0x5d4f49, 0, 'k');
+  for (const [a, b] of [[5, 16.6], [28, 32.5], [35, 49.2]]) { plain(a, b, -0.3, 3.8, 0x1d2022, 0.06); plain(a, b, 3.3, 3.75, 0x3a3e40, 0.065); for (let u = a + 2; u < b; u += 4) plain(u, u + 0.9, 3.4, 3.5, 0xfff1cc, 0.07, M.LAMP); for (let u = a + 0.4; u <= b; u += (b - a - 0.8) / Math.max(1, Math.round((b - a) / 5.6))) { D.box(0.22, 2.4, at(u), 0.4, 3.1, 0.55, 0xa9b0b4, CUT, 'k'); D.box(0.26, 0.45, at(u), 0.5, 1.3, 0.75, 0x8d8877, CUT, 'k'); } }
+  plain(18.6, 23.6, 0, 3.3, 0xd9dcdd, 0.07); for (const u of [18.7, 20.2, 22, 23.5]) D.box(0.1, 1.65, at(u), 0.06, 3.3, 0.09, 0xaeb4b7, G, 'k'); for (const y of [1.7, 2.5]) D.box(0.1, y, at(21.1), 0.06, 0.08, 4.9, 0xaeb4b7, G, 'k'); D.box(0.12, 1.2, at(21.1), 0.05, 2.4, 1.75, 0xf0f1f0, 0, 'k'); D.box(0.16, 1.1, at(21.1), 0.03, 2.3, 0.03, 0x8b9194);
+  D.box(-0.1, 6.8, at(2.3), 1.3, 13.8, 4.6, 0xb7bcbf, CUT, 'k'); for (let y = 1.7; y < 13; y += 1.7) plain(0, 4.6, y, y + 0.04, 0x8f9699, 0.56); plain(2.3, 2.34, 0, 13.6, 0x8f9699, 0.56); plain(3.1, 4.2, 0, 2.3, 0x9aa1a5, 0.57);
+  for (let u = 6; u < 49; u += 1.5) if (u < 18 || (u > 24 && u < 35)) { const h = 0.35 + rnd(u) * 0.35; D.ball(0.75, h * 0.5, at(u), 0.5, h, 0.5, 5, 0x5a6b41); }
+  const s = k.at(-1201.2, -169.6, 0), E = s.draw, WHITE = 0xe9eaeb; for (const z of [1.15, -1.15]) E.box(0, 3.2, z, 0.34, 6.4, 0.34, WHITE, G, 'b'); E.box(0, 8, 0, 0.6, 3, 3.6, WHITE, G); E.box(0, 5.5, 0, 0.5, 1.3, 3.4, 0x26282b, G); E.box(0, 4, 0, 0.2, 0.9, 1.9, 0x24508c, G); s.block([[-0.3, -1.4], [0.3, -1.4], [0.3, 1.4], [-0.3, 1.4]], 0, 9);
+  for (const a of [0, Math.PI]) { const o = (x: number) => (a ? -x : x); s.board(3.3, 2.7, (c, w, h) => { box(c, 0, 0, w, h, '#eceded'); write(c, 'CINEMA', w / 2, h * 0.36, w * 0.88, h * 0.3, '#c8392e', { lit: true, weight: 800 }); write(c, 'WEBSTER PLACE', w / 2, h * 0.76, w * 0.88, h * 0.18, '#2b5aa0', { lit: true, weight: 800 }); }, o(0.31), 8, 0, { a, on: true, key: 'wpc' });
+    s.board(3.1, 1.1, (c, w, h) => { box(c, 0, 0, w, h, '#1b1d1f'); write(c, 'ELEVEN SCREENS', w / 2, h * 0.3, w * 0.9, h * 0.3, '#e8a13a', { lit: true, weight: 700 }); write(c, 'MATINEE AT NOON', w / 2, h * 0.7, w * 0.9, h * 0.3, '#e8a13a', { lit: true, weight: 700 }); }, o(0.26), 5.5, 0, { a, on: true, key: 'wpm' }); s.board(1.8, 0.8, (c, w, h) => { box(c, 0, 0, w, h, '#24508c'); write(c, 'THEATRE PARKING', w / 2, h * 0.34, w * 0.9, h * 0.3, '#f2f4f6', { weight: 700 }); write(c, 'IN GARAGE', w / 2, h * 0.7, w * 0.8, h * 0.28, '#f2f4f6', { weight: 700 }); }, o(0.11), 4, 0, { a, key: 'wpg' }); }
+}
 
 /** Clover Park: a play frame in green, blue and yellow with flat fir trees on its poles, on wood chips; a pit for gaga ball; two baskets on a slab; an iron fence to the street. */
 export function cloverPark(k: Kit) {
