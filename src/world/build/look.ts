@@ -56,8 +56,10 @@ export interface Look {
   closed?: boolean;
   /** From the book (world/book): how high one storey is, 0 if the rules settle it, and whether every wall is a front. */
   unit: number; round: boolean;
-  /** Only houses by rule until 1945, see PLAN: how the windows go with the door, and what the house stands on. A page never has one. */
+  /** Houses by rule until 1945, see PLAN: how the windows go with the door, and what the house stands on. A page has one only if it says something about that. */
   plan?: number;
+  /** Windows in the gable, if a page has counted them. */
+  attic?: number;
   /** The bay begins on the second floor. */
   oriel?: boolean;
   /** Over the middle of a metal cornice: 1 a gable, 2 a low arch. */
@@ -244,9 +246,18 @@ function read(a: Pack['a'], cx: number, cz: number, book: Page[]) {
       if (p.made) bflag[b] |= 16;
       if (p.arch) bseed[b] = (bseed[b] & 0xff00) | (p.arch === 'pointed' ? 7 : 2); // the shader draws lots with it, see `gothic`
       if (p.high) for (let q = bp0[b], top = Math.round((bgmed?.[b] ?? pz0[q]) + p.high * 100); q < bp0[b + 1]; q++, top -= 5) if (pz1[q] > top || proof[q] >= 0 && p.flat) { pz1[q] = Math.min(pz1[q], top); pz0[q] = Math.min(pz0[q], pz1[q]); proof[q] = -1; }
+      if (p.gable) pitch(a, b, p.gable, k);
       break;
     }
   }
+}
+/** A house whose gable a photo shows where the survey saw a flat roof, because of dormers: one ridge over all of it. */
+function pitch(a: Pack['a'], b: number, [eave, ridge, way]: [number, number, number], k: number) {
+  const { bp0, pr0, rv0, vxy, bgmed, pz0, pz1, proof } = a, q = bp0[b], g = (bgmed?.[b] ?? pz0[q]) * 0.01, t = way * Math.PI / 180, ca = Math.cos(t), sa = Math.sin(t); let d0 = Infinity, d1 = -Infinity, t0 = Infinity, t1 = -Infinity;
+  for (let i = rv0[pr0[q]]; i < rv0[pr0[q] + 1]; i++) { const e = vxy[i * 2] * k, n = -vxy[i * 2 + 1] * k, d = n * ca - e * sa, l = e * ca + n * sa; d0 = Math.min(d0, d); d1 = Math.max(d1, d); t0 = Math.min(t0, l); t1 = Math.max(t1, l); }
+  const w = (d1 - d0) / 2, o = a.roof?.length ?? 0, r = new Float32Array(o + 8); if (a.roof) r.set(a.roof); r.set([0, 0, t, (d0 + d1) / 2, (ridge - eave) / w, g + ridge, (t0 + t1) / 2, -1], o); a.roof = r;
+  for (let i = q + 1; i < bp0[b + 1]; i++) { pz1[i] = pz0[i] = Math.round((g + Math.min(eave, 3) - 0.05 * (i - q)) * 100); proof[i] = -1; } // what stood on it as a block is under the roof now
+  proof[q] = o / 8; pz1[q] = Math.round((g + ridge) * 100);
 }
 export const pageOf = (a: Pack['a'], b: number) => ((a as Record<string, unknown>).page as (Page | undefined)[] | undefined)?.[b];
 const rgb = (h: number) => [(h >> 16) & 255, (h >> 8) & 255, h & 255];
@@ -273,6 +284,8 @@ function bookish(L: Look, p: Page, a: Pack['a'], b: number) {
   if (p.win) L.win = WINDOW[p.win]; if (p.head) L.head = p.head === 'none' && L.style >= STYLE.BRICK && L.style <= STYLE.STORE && !(L.year >= 1946 && L.year < 1980) ? HEAD.BRICK : OVER[p.head]; if (p.trim) L.trim = TRIM[p.trim]; if (p.frame) L.frame = FRAME[p.frame]; if (p.metal) L.metal = METAL[p.metal];
   if (p.top) L.top = CREST[p.top]; if (p.edge) L.mark = (L.mark & ~3) | EDGE[p.edge]; if (p.marks) L.mark = p.marks.reduce((m, k) => m | MARKS[k], L.mark & 131);
   if (p.set !== undefined) L.orn = p.set; if (p.bay) { L.bay = BAY[p.bay]; L.seen = L.bay > 0; } if (p.door !== undefined) L.door = p.door; if (p.porch) L.porch = ENTRY[p.porch]; if (p.doors) L.twin = true;
+  if (p.oriel && L.bay) L.oriel = true; if (p.attic !== undefined) L.attic = p.attic;
+  if (p.over || p.foot) L.plan = (p.over === 'one' ? PLAN.ONE : p.over ? PLAN.EVEN : 0) | (L.year && L.year < 1940 ? PLAN.PANE : 0) | (p.foot ? PLAN.FOOT * (L.style === STYLE.FRAME ? 2 : 1) : 0);
   if (p.round !== undefined) L.round = p.round; if (p.type) L.type = TYPE[p.type]; L.box = p.box;
   if (p.floors) storey(L, p.floors, a, b);
 }
