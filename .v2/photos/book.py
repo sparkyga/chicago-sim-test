@@ -49,7 +49,10 @@ def page(l, b, j, old):
     if not shop:
         while base > 0.45 and (wall - base - edge) / fl < 2.65: base -= 0.15
         if (wall - base - edge) / fl < 2.6 and l['roof'] in ('gable', 'side', 'hip') and fl > 1: fl -= 1  # the upper row stands in the triangle of the roof
-        if not 2.55 < (wall - base - edge) / fl < 4.6: fl = None
+        u_ = (wall - base - edge) / fl
+        if u_ > 4.3 and flat and b['h'] < 17 and j['w'] < 16 and l['see'] == 'y':  # the survey measured a top floor that stands back from the street, and the front ends lower
+            p['cut'] = round(base + n * 3.35 + edge + (1.6 if l['roof'] == 'mansard' else 0.2), 1); u_ = 3.3
+        if not 2.55 < u_ < 4.6: fl = None
     elif n == 1: fl = None
     elif not 2.5 < (wall - 4.2 - edge) / (n - 1) < 4.8: fl = None
     p['floors'] = fl; p['base'] = None if shop else min(15, round(base / 0.15))
@@ -63,7 +66,7 @@ def page(l, b, j, old):
     p['top'], p['edge'] = ('gable', 'none') if peak or e == 'eave' and pitched else ('mansard', 'frieze') if l['roof'] == 'mansard' else {'plain': ('coping', 'none'), 'cornice': ('metal', 'frieze'), 'stone': ('stone', 'band'), 'step': ('step', 'none'), 'piers': ('piers', 'none'), 'curve': ('curve', 'none'), 'gable': ('gable', 'none'), 'eave': ('coping', 'none')}.get(e, (None, None))
     if e == 'cornice' and not peak: p['metal'] = {'green': 'green', 'brown': 'brown', 'red': 'brown', 'white': 'cream', 'cream': 'cream', 'tan': 'cream'}.get('green' if 'green cornice' in note else 'black' if t in ('=', '-', 'cream') and re.search(r'(dark|black)[a-z ]* cornice', note) else t if m not in ('brick', 'stone') else 'black', 'black')
     bay = l['bay'].split(); p['bay'] = None if l['bay'] == '-' else {'none': 'none', 'slant': 'slant', 'square': 'square', 'round': 'turret' if re.search('turret|cone|tower', note) else 'slant'}[bay[0]]
-    if len(bay) > 2 and (bay[2][-1] == '1' and n > 1): p['bay'] = 'none'  # a bow window in the garden floor is none that goes up the house
+    if len(bay) > 2 and (bay[2][-1] == '1' and (n > 1 or l['entry'] == 'full')): p['bay'] = 'none'  # a bow window in the garden floor is none that goes up the house
     d = l['door']; p['door'] = {'L': 2, 'C': 5, 'R': 8}.get(d[0]) if d != '-' and '+' not in d else None
     if p['door'] is None and len(bay) > 1 and bay[1] in 'LR' and p['bay'] not in (None, 'none'): p['door'] = 8 if bay[1] == 'L' else 2  # beside the bay
     p['porch'] = {'flat': 'none', 'recess': 'none', 'hood': 'hood', 'porch': 'posts', 'piers': 'piers', 'full': 'wide', 'stack': 'stack', 'awning': 'awning'}.get(l['entry']) if not shop else None
@@ -72,7 +75,8 @@ def page(l, b, j, old):
     p['more'] = (1 if level and b['roof'] else 0) | (2 if shop else 4 if l['ground'] in ('home', 'garage') else 0) | (8 if d in ('LL', 'CC', 'RR') else 0)
     s = l['ground'].split()[1:] if shop else []; p['sells'] = next((TRADES.index(k) for k, v in SELL.items() if s and s[0].strip('.,').lower() in v.split() + [k]), 0) or None
     k, q = k, int(l['windows'].split()[1]) if re.match(r'\w+ \d', l['windows']) else 0; b0 = l['bay'].split()  # how the windows stand to the door
-    p['more2'] = (1 if k in ('triple', 'pair', 'wide') and q == 2 and l['bay'] == 'none' and d in ('L', 'R', 'LL', 'RR') else 2 if k == 'tall' and q in (2, 3) and l['bay'] == 'none' else 0) | (4 if len(b0) > 2 and b0[2][0] == '2' and n > 1 and p['bay'] not in (None, 'none') else 0) | (8 if re.search(r'stone[a-z ,]* (ground|first|lower) floor|(ground|first|lower) floor (of|in)[a-z ]* stone|stone (round|around|facing|base) [a-z ]*(ground|first) floor', note) else 0)
+    if l['entry'] == 'full' and p['bay'] not in (None, 'none') and n > 1: b0 = b0[:2] + ['2']  # the porch goes across under the bay
+    p['more2'] = (1 if k in ('triple', 'pair', 'wide') and q == 2 and l['bay'] == 'none' and d in ('L', 'R', 'LL', 'RR') else 2 if k == 'tall' and q in (2, 3) and l['bay'] == 'none' else 0) | (4 if len(b0) > 2 and b0[2][0] == '2' and n > 1 and p['bay'] not in (None, 'none') else 0) | (8 if re.search(r'stone (facing )?(on |over |around |round )?(the )?(ground|first|lower) floor(?! (window|arch|frame))|(ground|first|lower) floor (of|in) [a-z ]*stone', note) else 0)
     p['attic'] = (int(re.search(r'\+a(\d)?', l['floors'])[1] or 1) if '+a' in l['floors'] else 0) if l['roof'] == 'gable' and fl and fl == n else None
     if p['attic'] and p['attic'] > 3: p['attic'] = 3
     return p
@@ -146,8 +150,10 @@ def main():
         if more.get('sells'): p['more'] = p['more'] & ~4 | 2
         if old and 'at' in old: gone.append(old); stat['guess replaced'] += 1
         if p['gable']: more['gable'] = p['gable']; more.pop('high', None)
+        if p.get('cut'): more['high'] = p['cut']
         if p['more'] & 1 and 'high' not in more: more['high'] = round(b['h'] - 0.2, 1)  # the front goes up as high as the highest that was measured
-        rows.append((streets(b)[0], int((re.match(r'\d+', streets(b)[1]) or [0])[0]), j['at'], letters(p, j['date']), more, j['ad'], l['note'])); stat['pages'] += 1; stat[p['kind']] += 1
+        if p.get('cut'): stat['ends lower'] += 1
+        rows.append((streets(b)[0], int((re.match(r'\d+', streets(b)[1]) or [0])[0]), j['at'], letters(p, j['date']), more, j['ad'], l['note'])); stat['pages'] += 1; stat[p['kind']] += 1; stat['floors unsure'] += p['floors'] is None and not p['more'] & 2
     rows.sort(key=lambda r: r[:2]); print(dict(stat)); open(f'{D}/{part}/doubt.txt', 'w').write('\n'.join(doubt) + '\n')
     if os.environ.get('DRY'): return
     js = lambda m: ', { ' + ', '.join(f"{k}: " + (f"0x{v:06x}" if k == 'roof' else f"'{v}'" if isinstance(v, str) else str(v).lower() if isinstance(v, bool) else '[' + ', '.join(f'{q:g}' for q in v) + ']' if isinstance(v, list) else f'{v:g}') for k, v in m.items()) + ' }' if m else ''
