@@ -1,6 +1,7 @@
 import type { Input } from '../core/input';
 import type { Floor, World } from '../world/world';
 import { follow, OUT, REACH, scout, type Climb, type Ladder } from './climb';
+import { beside, caught } from './slot';
 
 export const RADIUS = 0.34, HEIGHT = 1.8, EYE = 1.66;
 /** Size of the player's own body in first person: the eyes of the figure are lower than the camera. */
@@ -32,6 +33,8 @@ export class Player {
   private trail: [number, number, number][] = [];
   private pushing = 0;
   private urged = 0;
+  /** Asked already whether this is a slot that holds one, and it is not. */
+  private free = false;
   /** Wedged in with no place to step back to. Whoever says so on the screen takes it down again. */
   stuck = false;
   private was = { x: 0, y: 0, z: 0 };
@@ -201,9 +204,10 @@ export class Player {
   /** Keep the last places in mind, and step back to one if there is no way on, back or up from here. */
   private remember(dt: number, pushes: boolean) {
     const T = this.trail, l = T[T.length - 1];
-    if (!l || Math.hypot(this.x - l[0], this.z - l[1]) > 0.5) { this.pushing = this.urged = 0; if (this.grounded) { T.push([this.x, this.z, this.y]); if (T.length > 16) T.shift(); } return; }
+    if (!l || Math.hypot(this.x - l[0], this.z - l[1]) > 0.5) { this.pushing = this.urged = 0; this.free = false; if (this.grounded) { T.push([this.x, this.z, this.y]); if (T.length > 16) T.shift(); } return; }
     if (!pushes || this.swimming || (this.pushing += dt) < 1.2) return;
     this.pushing = 0.4;
+    if (this.release()) return;
     for (const jump of [false, true]) for (let k = 0; k < 8; k++) if (this.leads(Math.cos((k * Math.PI) / 4), Math.sin((k * Math.PI) / 4), jump)) return;
     // Held by something one can climb: then Space is the way on, and for whoever does not see that, a step back a little later.
     if (this.ahead && (this.urged += 0.8) < 2.5) return;
@@ -220,6 +224,15 @@ export class Player {
     for (let k = 0; k < 8; k++) { const c = scout(W, x, y, z, Math.cos((k * Math.PI) / 4), Math.sin((k * Math.PI) / 4), 0.5, REACH, s.water && y < s.y - 0.9); if (c) { this.start(c, 0); return; } }
     this.pushing = -8;
     this.stuck = true;
+  }
+  /** Out of a slot between houses that holds one: back to where one stood before, or to the nearest place with room. */
+  private release(): boolean {
+    const W = this.world, { x, y, z } = this; if (!this.grounded || this.free || !caught(W, x, y, z, this.ladders)) { this.free = this.grounded; return false; }
+    const stands = ([u, h, v]: [number, number, number]) => { Object.assign(this, { x: u, y: h, z: v, vx: 0, vy: 0, vz: 0, grounded: true }); return [0, 2, 4, 6].filter((k) => this.leads(Math.cos((k * Math.PI) / 4), Math.sin((k * Math.PI) / 4), false)).length > 1; };
+    while (this.trail.length) { const [u, v, h] = this.trail.pop()!; if (Math.abs(h - y) < 14 && !W.collision.narrow(u, v, h, h + HEIGHT, 0.5, STEP) && stands([u, h, v])) return true; }
+    if (beside(W, x, y, z, stands)) return true;
+    Object.assign(this, { x, y, z });
+    return false;
   }
   /** Would one get anywhere in this direction? */
   private leads(dx: number, dz: number, jump: boolean): boolean {

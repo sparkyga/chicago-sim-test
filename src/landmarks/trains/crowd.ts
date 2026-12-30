@@ -243,14 +243,23 @@ export class Crowd {
   /** Whether the trains of a route come from where x is high. */
   private comesFrom(st: Station, route: number) { const l = this.fleet.lines[route], h = l?.halts.find((q) => q.id === st.plan.id); if (!h) return true; const p = l.at(Math.max(0, h.s - 40), { x: 0, y: 0, z: 0 }); return st.local(p.x, p.z)[0] > 0; }
 
-  /** The benches of this station have appeared: some of those who wait have been sitting there, if nobody can have seen otherwise. */
+  /** The benches of this station have appeared: some of those who wait have been sitting there, if nobody can have seen otherwise. A few of the others go there and sit down. */
   private stood: Station | null = null;
   private benched(st: Station) {
-    this.stood = st; const cam = this.g.stage.camera.position;
-    for (const w of this.walkers) if (w.state === 'wait' && !w.mate && !w.bench && hash(w.who, 5, 8) < 0.6 && Math.hypot(w.x - cam.x, w.z - cam.z) > 14) {
-      const b = (st.benches[w.plat] ?? []).filter((q) => this.facesOwn(st, w.plat, w.route, q) && !this.walkers.some((o) => o.bench && Math.hypot(o.bench[0] - q[0], o.bench[2] - q[2]) < 0.6)).sort((a, c) => Math.hypot(a[0] - w.x, a[2] - w.z) - Math.hypot(c[0] - w.x, c[2] - w.z))[0];
-      if (b && Math.hypot(b[0] - w.x, b[2] - w.z) < 24) { w.bench = b; w.spot = st.local(b[0], b[2])[0]; this.settle(st, w, true); }
+    this.stood = st;
+    for (const w of this.walkers) {
+      if (w.state !== 'wait' || w.mate || w.bench || hash(w.who, 5, 8) > 0.6) continue;
+      const b = (st.benches[w.plat] ?? []).filter((q) => this.facesOwn(st, w.plat, w.route, q) && !this.walkers.some((o) => o.bench && Math.hypot(o.bench[0] - q[0], o.bench[2] - q[2]) < 0.6)).sort((a, c) => Math.hypot(a[0] - w.x, a[2] - w.z) - Math.hypot(c[0] - w.x, c[2] - w.z))[0], far = b ? Math.hypot(b[0] - w.x, b[2] - w.z) : 1e9;
+      if (far > 24) continue;
+      const seen = this.inView(w.x, w.y, w.z) || this.inView(b[0], b[1], b[2]); if (seen && (far > 12 || hash(w.who, 5, 9) > 0.35)) continue;
+      const x = st.local(b[0], b[2])[0], [fx, fz] = ahead(b[3]); w.bench = b; w.spot = x;
+      if (seen) { w.state = 'walk'; w.over = null; w.path = [this.place(st, w.plat, w.route, x, LANE), [b[0] + fx * 0.62, b[1], b[2] + fz * 0.62]]; } else this.settle(st, w, true);
     }
+  }
+  /** Can whoever plays see somebody at this place? Not behind the camera, nor so far off that a figure is a few pixels. */
+  private inView(x: number, y: number, z: number) {
+    const cam = this.g.stage.camera, p = cam.position, e = cam.matrixWorld.elements, dx = x - p.x, dy = y + 1 - p.y, dz = z - p.z, d = Math.hypot(dx, dy, dz), half = Math.atan(Math.hypot(1, cam.aspect) * Math.tan((cam.fov * Math.PI) / 360));
+    return d < 3 || d < 90 && -(dx * e[8] + dy * e[9] + dz * e[10]) > (d - 1.5) * Math.cos(Math.min(1.5, half + 0.05));
   }
   /** Off the bench: from now on they stand in front of it. */
   private forward(w: Walker) { const [fx, fz] = ahead(w.bench![3]); w.mode = 'stand'; w.x = w.bench![0] + fx * FRONT; w.z = w.bench![2] + fz * FRONT; }

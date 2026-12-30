@@ -95,7 +95,9 @@ vec4 cabin(int b, float dist) {
 /** The same for a bus: the driver behind the wheel, rows of seats, and some of them taken. */
 export const COACH = /* glsl */ `
 vec4 coach(float dist) {
-  float near = 1.0 - smoothstep(${f(SEEN[0] + 6)}, ${f(SEEN[1] + 6)}, dist), seed = vWho.x, light = mix(0.9, 0.5, uNight); if (near <= 0.0) return vec4(0.0);
+  float near = 1.0 - smoothstep(${f(SEEN[0] + 6)}, ${f(SEEN[1] + 6)}, dist), seed = vWho.x, light = mix(0.9, 1.75, uNight), on = smoothstep(0.05, 0.4, uNight);
+  // The lamps along the ceiling are on in the dark, and light up every window as far as one sees it: from afar only the light, darker below, with the posts between.
+  vec3 lamps = vec3(0.98, 1.0, 0.95) * mix(0.24, 0.78, smoothstep(1.35, 2.35, vIn.y)) * (abs(vIn.z) > 1.0 && fract((vIn.x + 5.6) / 1.6) > 0.925 ? 0.35 : 1.0) * (0.88 + 0.12 * sin(vIn.x * 2.7 + seed * 40.0)) * on; if (near <= 0.0) return vec4(lamps, on);
   rO = vIn; rD = normalize(vIn - vEye); hT = 1e4; hN = vec3(0.0); hC = vec3(0.0); vec3 blue = vec3(0.03, 0.095, 0.29);
   slab(vec3(4.75, 1.62, -0.62), vec3(0.05, 0.36, 0.23), vec3(0.03)); slab(vec3(5.75, 1.15, -0.62), vec3(0.2, 0.3, 0.56), vec3(0.02)); sitter(vec3(4.99, 1.3, -0.62), seed, clamp(vWho.y * 0.5, -0.8, 0.8), vWho.y * 2.2, vWho.z);
   // Seats in pairs on both sides. Where the look crosses the row of heads they are met one after another.
@@ -105,8 +107,8 @@ vec4 coach(float dist) {
   }
   vec3 hi = vec3(5.95, 2.86, 1.19), lo = vec3(-5.95, 0.5, -1.19), t3 = (mix(lo, hi, step(0.0, rD)) - rO) / rD, c; float t = min(min(t3.x, t3.y), t3.z);
   if (hT < t) c = hC * (0.5 + 0.4 * max(hN.y, 0.0) + 0.2 * max(dot(hN, -rD), 0.0)) * light;
-  else { vec3 p = rO + rD * t; if (t3.y < t3.x && t3.y < t3.z) c = (rD.y > 0.0 ? vec3(0.55, 0.54, 0.5) : vec3(0.06)) * light; else if (p.y < 1.25 || p.y > 2.35 || (t3.z < t3.x && fract((p.x + 5.6) / 1.6) > 0.925)) c = vec3(0.3) * light; else { vec3 v = normalize(vWP - cameraPosition); c = mix(vec3(0.115, 0.12, 0.11) * mix(1.0, 0.12, uNight), skyAt(v) * 0.8, smoothstep(-0.02, 0.16, v.y)) * 0.62; } }
-  return vec4(c, near);
+  else { vec3 p = rO + rD * t; if (t3.y < t3.x && t3.y < t3.z) c = (rD.y > 0.0 ? mix(vec3(0.55, 0.54, 0.5), vec3(1.0, 1.02, 0.98), on * step(0.45, abs(p.z)) * step(abs(p.z), 0.72)) : vec3(0.06)) * light; else if (p.y < 1.25 || p.y > 2.35 || (t3.z < t3.x && fract((p.x + 5.6) / 1.6) > 0.925)) c = vec3(0.3) * light; else { vec3 v = normalize(vWP - cameraPosition); c = mix(vec3(0.115, 0.12, 0.11) * mix(1.0, 0.12, uNight), skyAt(v) * 0.8, smoothstep(-0.02, 0.16, v.y)) * 0.62 + vec3(0.09, 0.1, 0.1) * on; } }
+  return vec4(mix(lamps, c, near), max(near, on));
 }
 `;
 
