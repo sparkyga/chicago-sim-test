@@ -25,7 +25,7 @@ import { ensemble, mosaic } from './lincolneast-ensemble';
 import { photo } from './lincolneast-photo';
 import { flatiron, sedgwickRow, wings } from './lincolneast-sedgwick';
 import { reebie, reebieGround } from './lincolneast-reebie';
-import { clark2145, rowsNorth, rowsWest } from './lincolneast-walls';
+import { clark2145, dickens401, doorSchool, doorsCleveland, doorsDayton, rowsNorth, rowsWest } from './lincolneast-walls';
 import { waller } from './lincolneast-school';
 import { belden, lincoln, parker } from './lincolneast-schools';
 
@@ -48,8 +48,10 @@ export function lincolneast(g: Game) {
   g.world.cut(138.6, -371.4); clear(g, 122, -391, 6); group(g, 'education', 138, -371, 'chunk', education);
   group(g, 'shakespearehouse', 1088, -369, 260, shakespeare); clear(g, 1099.6, -513.6, 3.2); group(g, 'brighton', 1099, -513, 140, brighton);
   lots(g);
-  clearWall(g, 796.3, 74.7, 861.3, 137, 1.6); clearWall(g, 750.1, 30.4, 781.8, 60.9, 1.6); clearWall(g, 1004.9, -173.3, 1017.4, -149.9, 1);
+  clearWall(g, 796.3, 74.7, 861.3, 137, 1.6); clearWall(g, 757.3, 37.3, 781.8, 60.9, 1.6); clearWall(g, 1004.9, -173.3, 1017.4, -149.9, 1);
   group(g, 'le-lincolnwest', 829, 106, 200, rowsWest); group(g, 'le-lincolnnorth', 766, 46, 200, rowsNorth); group(g, 'le-clark2145', 1011, -162, 160, clark2145);
+  clearWall(g, 909.37, 1.69, 906.19, -1.39, 5); clearWall(g, 724.1, -444.35, 724.23, -441.76, 3); clearWall(g, 727.1, -194.5, 727.3, -191, 3);
+  group(g, 'le-dickens401', 908, 0, 200, dickens401); group(g, 'le-cleveland2307', 724, -443, 170, doorsCleveland); group(g, 'le-cleveland2155', 727, -193, 170, doorSchool); group(g, 'le-dayton1864', 15, 467, 170, doorsDayton);
   // The 2200 block of Orchard Street.
   clearWall(g, 297.2, -230.1, 296.9, -249.6, 7.5); clearWall(g, 296.8, -270.6, 296.4, -280.5, 4); clearWall(g, 298, -288.6, 297.6, -300.4, 5); clearWall(g, 320.75, -343, 320.95, -324.85, 3); clearWall(g, 324.4, -320.2, 324.9, -289.3, 2.4); clearWall(g, 325.5, -287.6, 325.8, -267.2, 2.6);
   quarter(g, 'le-orchard', 312, -280, [
