@@ -211,7 +211,7 @@ Out of the reports of the last round, read by five readers and a critic on Decem
 
 ## Pages and buildings
 
-- (3) The southeast (Lincoln Park, DePaul, Old Town, Gold Coast) was looked at from the sidewalk in only every third view, and its new houses were not seen at dusk, in snow or at night. [polish]
+- (3) The southeast (Lincoln Park, DePaul, Old Town, Gold Coast) was looked at from the sidewalk in only every third view, and its new houses were not seen at dusk, in snow or at night. [polish] Old Town and Gold Coast since then: twelve places in snow and at dusk, nothing found. [oldtown]
 - (3) The parish hall of St. Benedict is labelled PUBLIC SCHOOL and its roof slab sticks out past the wall. northcenter: -2865,-3790; -2863,-3750 [northcenter]
 - (3) Pale blocks at the roof of the bank at Lincoln and Irving Park seem to float. northcenter: -2349,-3710 [northcenter]
 - (3) Garages stand before shop fronts and cover their signs. northcenter: -2359,-2128 [northcenter]
@@ -344,9 +344,9 @@ Out of the reports of the last round, read by five readers and a critic on Decem
 - (2) The Hirsch Street side of De Diego, the Le Moyne and Oakley walls of St. Aloysius and the Paulina side of the store at 1360 N Ashland are guessed. wickerpark: -2961,1480; -2932,1250; -1549,1494 [wickerpark-2]
 - (2) The shape of the neon sign of Club Lucky (1822-1824 W Wabansia) and which part is where on the JCYS nursery (2129 W North) are guessed from short web descriptions. [wickerpark-2]
 - (2) 1237 W Division: height (22 m) and walls of the two-floor warehouse of 2024 are guessed. [westtown]
-- (2) 343 W Schiller, 1552 N North Park and the entrance of the supermarket at 424 W Division are guessed; a second search found nothing new for the last two. [oldtown.md, polish-oldtown-2]
-- (2) The LaSalle side of Moody Church has 20 m of bare brick between the windows and the front; no photo shows that part. [oldtown.md, polish-oldtown-2]
-- (2) The panes and doors of the bank at 100 W North Avenue toward the two streets are a guess; only the west side has a photo. [oldtown-2]
+- (2) 343 W Schiller is a guess, no street photo shows it; the entrance of the supermarket at 424 W Division is seen from 60 m only. ~~1552 N North Park; its brick~~ [oldtown.md, finish-oldtown]
+- ~~(2) The LaSalle side of Moody Church has 20 m of bare brick between the windows and the front; no photo shows that part. [oldtown.md, polish-oldtown-2]~~ [oldtown]
+- ~~(2) The panes and doors of the bank at 100 W North Avenue toward the two streets are a guess; only the west side has a photo. [oldtown-2]~~ [oldtown]
 - (2) The dealer of cars at 1561 N Fremont / 1530 N Dayton has guessed walls, and what stands in its windows and in those of Elevate and The Porter is invented. [depaul-2]
 - (1) Which roofs have a deck is a guess. [polish]
 - (1) The inside of the road tunnel at Oak Street under the Drive is drawn without a photo. [eyes-se]
