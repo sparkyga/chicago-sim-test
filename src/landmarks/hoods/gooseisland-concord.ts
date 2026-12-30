@@ -36,6 +36,13 @@ export function concord(k: Kit) {
   const box = rounded(-35.8, -19.2, -58.2, -44, [3.2, 0, 0, 2.2], 6); volume(p, box, FL[2] - 0.5, 39, 0x33536a, M.GLASS, { parapet: 0.4, roof: 0xb9bcbc });
   each(p, box, (D, l, i) => { if (Math.abs(l - 16.6) < 0.05) return; for (let f = 2; f < 8; f++) { const y0 = FL[f], y1 = FL[f + 1]; if (l > 6) glaze(D, 0.05, y0 + 0.2, y1 - 0.2, -l / 2, l / 2, Math.round(l / 1.6), 1, { glass: BLUE, bar: 0x9fb0b8, lit: 0.3, seed: 90 + f * 3 + i, wide: 0.07 }); else wall(D, 0.05, l, y0 + 0.2, y1 - 0.2, BLUE, G); wall(D, 0.07, l, y0 + 1.15, y0 + 1.22, 0x9fb0b8); D.box(0.08, y1, 0, 0.2, 0.34, l + 0.03, WHITE, 0, 'k'); } D.box(0.1, FL[2] - 0.25, 0, 0.3, 0.7, l + 0.05, WHITE, 0, 'k'); });
   under(p, box, FL[2] - 0.52); for (const [x, z] of [[-34, -55.8], [-21.2, -55.8], [-21.2, -45.6]]) { p.box(x, FL[2] / 2 - 1, z, 1.15, FL[2] + 1, 1.7, 0xd9dbda, G, 'tb'); p.draw.box(x, 4.6, z, 1.17, 0.06, 1.72, 0x9ea3a4, 0, 'tb'); }
+  // Ways in from both streets: a portal of white metal set into the glass, a dark lobby behind double doors, a foot of stone beside it. Where they are is a guess.
+  for (const [x, z, a] of [[-35.8, -8, Math.PI], [0, 22, 0]] as const) {
+    p.frame(x, 0, z, a); const D = p.draw; D.box(0.5, 4.3, 0, 1.6, 0.45, 9, WHITE, 0); for (const e of [1, -1]) D.box(0.5, 1.6, e * 4.3, 1.6, 5.2, 0.4, WHITE, 0, 'b'); p.bump(0, 1.3, 4.1, 4.5, -1, 4.5); p.bump(0, 1.3, -4.5, -4.1, -1, 4.5); wall(D, 0.12, 8.2, -1, 4.1, 0x23282b, G);
+    glaze(D, 0.14, 0.05, 4, -4, 4, 6, 2, { glass: 0x55656b, bar: 0x1f2325, lit: 1, seed: 7, wide: 0.07 }); for (const e of [0.62, -0.62]) { D.box(0.2, 1.2, e, 0.08, 2.4, 1.14, 0x1f2325, 0, 'kb'); D.quad([0.25, 0.15, e + 0.45], [0.25, 0.15, e - 0.45], [0.25, 2.25, e - 0.45], [0.25, 2.25, e + 0.45], 0x6f7f84, M.WINDOW); D.box(0.29, 1.15, e * 0.2, 0.05, 0.9, 0.05, 0xc9cccc, G); }
+    for (const e of [1, -1]) D.box(0.12, 0.2, e * 12, 0.26, 1.1, 14.6, 0x6f7274, CUT, 'kb');
+  }
+  p.frame();
   // Balconies: slabs with a tall rounded edge of white metal, a rail of glass on it. The lowest one is longer.
   for (let f = 1; f < 9; f++) {
     const roof = f === 8, r = rounded(-19.3, 0.5, f === 1 ? -50 : -46.6, EAST + 0.1, [0, 0, 0, f === 1 ? 6 : 4.2], 7), y = FL[f]; slab(p, r, y - 0.75, y + 0.18); if (roof) continue;

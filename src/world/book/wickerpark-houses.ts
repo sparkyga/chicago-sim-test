@@ -199,7 +199,6 @@ export const wickerparkhouses: Page[] = [
   { at: [-1697.8, 966.9], what: '1622 N Paulina, 2009: three storeys, one family, pale stone front (county, permit, survey)', ...MANSE, floors: 3, flat: true, high: 12.1, wall: 0xc3b69d, side: 0x9b978e, frame: 'brown', door: 0.82, roof: 0xc3c0b8 },
   { at: [-1650.5, 938.2], what: '1631 N Paulina, 1883: three storeys, three flats, red brick, pitched roof (air) (county, survey)', ...BAYED, floors: 3, wall: 0x8c4a3a, side: 0x9b7d66, frame: 'brown', door: 0.82, roof: 0xc3c0b8 },
   { at: [-1698.6, 929.8], what: '1634 N Paulina, 1889: three storeys, six flats, orange-red brick, pitched roof (air) (county, survey)', ...CORNICED, floors: 3, wall: 0xa9684c, side: 0xa88a70, frame: 'bronze', door: 0.18, roof: 0xa39885 },
-  { at: [-1649.2, 915.1], what: '1639 N Paulina, 1889: four storeys, five flats, grey stone front (county, survey)', ...GREYSTONE, floors: 4, flat: true, wall: 0xb0a792, side: 0x9b7d66, metal: 'green', frame: 'black', door: 0.82, roof: 0xdcdad3 },
   { at: [-1649.4, 893.9], what: '1647 N Paulina, 2017: two storeys, two flats, dark brick (county, permit, survey)', ...PLAINWIDE, floors: 2, flat: true, wall: 0x4d4a48, side: 0x9b978e, door: 0.73, roof: 0xdcdad3 },
   { at: [-1649, 884.9], what: '1649 N Paulina, 1888: three storeys, six flats, brown brick, pitched roof (air) (county, survey)', ...BAYED, floors: 3, wall: 0x7a5244, side: 0x9a7565, door: 0.82, roof: 0xa39885 },
   // Potomac.
@@ -226,7 +225,6 @@ export const wickerparkhouses: Page[] = [
   { at: [-1852.3, 800.9], what: 'Wicker Park, 2008: two high storeys, a third set back, one family, red brick (county, permit, survey)', ...FAMILY, floors: 2, flat: true, wall: 0x94523f, side: 0xa79c8c, door: 0.82 },
   { at: [-2047.8, 976.8], what: 'Wicker Park, 2014: three storeys, two flats, dark brick (county, permit, survey)', ...DEEP, floors: 3, flat: true, wall: 0x4d4a48, side: 0xa79c8c, door: 0.73, roof: 0xdcdad3 },
   { at: [-2588.5, 1086.3], what: 'Wicker Park, year unknown: two storeys, the JCYS Lutz Family Center, a day nursery: slate shingles, cast stone and tiles that look like wood, says the web page of its architects (permit, architizer.com by search)', ...LATE, floors: 2, wall: 0x565a5e, side: 0x8d8a84, round: true, win: 'wide', type: 'boxes', box: 0xa9794c, made: true, roof: 0xdcdad3 },
-  { at: [-1899.7, 1554.3], what: '1316 N Wicker Park, 2007: four storeys, four flats, pale stone front (county, survey)', ...LIMEFRONT, floors: 4, flat: true, wall: 0xc3b69d, side: 0xa88a70, frame: 'brown', door: 0.82, roof: 0xc3c0b8 },
   { at: [-1919.8, 1475.2], what: '1339 N Wicker Park, 1883: four storeys, four flats, red brick (county, survey)', ...ITALIAN, floors: 4, flat: true, wall: 0x7f4336, side: 0x7f4336, round: true, metal: 'black', door: 0.18, roof: 0xc3c0b8 },
   // Wilmont.
   { at: [-2594.7, 706.6], what: '1760 N Wilmont, 2017: three storeys, one family, dark brick (county, survey)', ...PLAINWIDE, floors: 3, flat: true, wall: 0x5f5650, side: 0x9b978e, door: 0.73, roof: 0xc3c0b8 },
@@ -249,7 +247,6 @@ export const wickerparkhouses: Page[] = [
   { at: [-2035.7, 1805], what: '1215 N Wolcott, 1892: three storeys, six flats, tan brick (county, survey)', ...ROMAN, floors: 3, flat: true, wall: 0xa98a66, side: 0x9b7d66, frame: 'white', door: 0.18, roof: 0xdcdad3 },
   { at: [-2042, 1695], what: '1249 N Wolcott, 2003: three storeys, four flats, red brick (county, survey)', ...BALCONIED, floors: 3, flat: true, wall: 0x8a4b3d, side: 0xa88a70, frame: 'green', door: 0.27, roof: 0xdcdad3 },
   { at: [-2038.2, 1623.9], what: '1271 N Wolcott, 2014: two high storeys, a third set back, one family, dark brick (county, permit, survey)', ...PLAINWIDE, floors: 2, flat: true, wall: 0x5f5650, side: 0x5f5650, round: true, door: 0.73, roof: 0x9c9a95 },
-  { at: [-2062.7, 1584], what: '1320 N Wolcott, 1999: four storeys, three flats, red brick (county, survey)', ...LINTELS, floors: 4, flat: true, wall: 0x9e5b45, side: 0x9b7d66, frame: 'bronze', door: 0.82, roof: 0xdcdad3 },
   { at: [-2006.8, 1593.9], what: '1327 N Wolcott, 2014: three storeys, three flats, dark brick (county, survey)', ...PLAINWIDE, floors: 3, flat: true, wall: 0x55524f, side: 0x55524f, round: true, door: 0.27, roof: 0xdcdad3 },
   { at: [-2018.3, 1531.7], what: '1342 N Wolcott, 1996: three storeys, three flats, tan brick, pitched roof (air) (county, survey)', ...BLOCKFOOT, floors: 3, wall: 0xb49a7a, side: 0x9a7565, door: 0.82, roof: 0xc3c0b8 },
   { at: [-2012.2, 1526.5], what: '1344 N Wolcott, 2002: three storeys, three flats, red brick, pitched roof (air) (county, survey)', ...BLOCKFOOT, floors: 3, wall: 0x9e5b45, side: 0x9b7d66, frame: 'bronze', door: 0.82, roof: 0xc3c0b8 },
@@ -259,7 +256,6 @@ export const wickerparkhouses: Page[] = [
   // Wood.
   { at: [-1821.8, 1584], what: '1311-1313 N Wood, 1893: three storeys, three flats, wide, at the bend of Ellen Street (county, survey)', ...ROMAN, floors: 3, flat: true, wall: 0x84513f, side: 0x84513f, round: true, bay: 'slant', roof: 0xdcdad3, made: true },
   { at: [-1843.3, 1341.8], what: '1425 N Wood, 1898: three storeys, six flats, grey stone front (county, survey)', ...GREYSTONE, floors: 3, flat: true, wall: 0xb9b09c, side: 0xa88a70, frame: 'brown', door: 0.82 },
-  { at: [-1891.4, 1300.2], what: '1438 N Wood, 2008: three storeys, three flats, pale stone front (county, permit, survey)', ...LIMEFRONT, floors: 3, flat: true, high: 12.9, wall: 0xc3b69d, side: 0x9b978e, frame: 'black', door: 0.18, roof: 0x9c9a95 },
   { at: [-1893.7, 1270.1], what: '1448 N Wood, 1880: three storeys, six flats, orange-red brick, pitched roof (air) (county, survey)', ...ARCHED, floors: 3, wall: 0xa9684c, side: 0xa88a70, frame: 'green', door: 0.18, roof: 0x9c9a95 },
   { at: [-1896, 1227.3], what: '1502 N Wood, 1999: three storeys, three flats, brown brick, pitched roof (air) (county, survey)', ...LINTELS, floors: 3, wall: 0x7a5a4a, side: 0xa88a70, frame: 'black', door: 0.18, roof: 0x9c9a95 },
   { at: [-1894.5, 1135.6], what: '1532 N Wood, 2002: three storeys, three flats, pale stone front (county, permit, survey)', ...LIMEFRONT, floors: 3, flat: true, wall: 0xcfc4ae, side: 0x9a7565, door: 0.82, roof: 0x9c9a95 },

@@ -63,7 +63,7 @@ for raw in open(sys.argv[2]):
                 if note: w = re.sub(r'(, |; |\()?(records?, )?no photo( of (a|the) front)?\)?', '', w); w = re.sub(r',? ?(after|by) records?$|[;,] records$', '', w).rstrip(' ,;'); w = re.sub(r'; after a street picture of \d{4}$', '', w) + '; ' + note
                 w = w.replace("\\'", "'"); w = ('"' + w + '"') if "'" in w else f"'{w}'"; l = l[:m.start(1)] + w + l[m.end(1):]
             if l != F[f][i]: F[f][i] = l; n[0] += 1
-        else:
+        elif any(v is not None for _, v in kv) or what:
             t = b['tags'] or {}; w = what or f"{t.get('addr:housenumber', '')} {re.sub(r'^(North|West|South|East) ', lambda m: m[1][0] + ' ', re.sub(r' (Street|Avenue|Boulevard|Court|Road|Place)$', '', t.get('addr:street', '')))}".strip() or 'A house without an address'; w += ('; ' + note) if note and note not in w else ''
             w = ('"' + w + '"') if "'" in w else f"'{w}'"; add.append(f"  {{ at: [{x:g}, {z:g}], what: {w}" + ''.join(f', {k}: {v}' for k, v in kv if v is not None) + ' },'); n[1] += 1
     except Exception as e: bad.append(f'{raw.strip()[:110]}  <- {e}')
