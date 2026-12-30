@@ -203,6 +203,7 @@ In the middle of the round on 3503dfc9, in parts on three machines, without `hou
 | the rescue mended (15d74b8c6, play), merged as fd180e9e8 | only under open sky and between two buildings, and the way out has to be free of walls, decks and fences; here `gap` 40/40, `near` 8/8, `book` 10/10, `rows` 6/6, `borders` 3/3, `tight` 3/3, data 18/18 |
 | browser E | 19 of 20 green at the first run; `fishing-gear` 15/16, a time of 3.74 ms a frame on a busy machine, green at the repeat, and on fd180e9e8 with nothing beside it 16/16 (1.21 ms, 1.12 without the fishing) |
 | play, on 15d74b8c6 | `gap` 40/40, `shows-walls` 5/5, `walk` 7/7 in the browser, `free` seed 52 12/12, seed 51 11/12: the closed slot at 3735 N Damen, new since main, answered by a ladder; 795 random gaps between roofs, nobody caught |
+| wickerpark, on fd180e9e8 | all green at the first run: `stations` 6/6, `alleys` 13/13, `riders` 14/14; in the browser `trains` 7/7, `trains-clear` 3/3, `walk` 7/7, `shows-walls` 5/5 |
 
 ## Numbers
 
