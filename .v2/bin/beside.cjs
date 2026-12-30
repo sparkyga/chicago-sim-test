@@ -1,17 +1,15 @@
-// Used by beside.py: views from the standpoints of street photos, upright, cut like the photos.   node beside.cjs list.json outdir      list: [{ f, x, z, up, tx, tz, hw, top, low }] tangents from the middle
-const { open } = require(`${process.env.V2}/../tests/browser/lib.cjs`), fs = require('fs');
+// The game's half of beside.py: node .v2/bin/beside.cjs views.json   Each view: number, x, z, direction (east, north), half width, top and low as tangents. An upright picture like the one of the photo, cut out of a larger one. Without trees, TREES=1 keeps them.
+const { open } = require('../../tests/browser/lib.cjs'), fs = require('fs');
 (async () => {
-  const [list, out] = process.argv.slice(2), L = JSON.parse(fs.readFileSync(list, 'utf8')), [W, H] = (process.env.SIZE || '480x426').split('x').map(Number);
-  const { b, p, errs } = await open({ w: W, h: H, settings: { viewRadius: 200, shadows: true, season: process.env.SEASON || 'winter', time: 'noon', weather: 'clear', life: 0 }, save: { tutorial: true } });
+  const { W, H, V, out } = JSON.parse(fs.readFileSync(process.argv[2])), { b, p, errs } = await open({ w: W, h: H, settings: { time: 'noon', weather: 'clear', season: process.env.SEASON || 'winter', life: 0, viewRadius: 260 }, save: { tutorial: true } });
   await p.evaluate(() => { for (const e of document.querySelectorAll('body > *:not(#app)')) e.style.visibility = 'hidden'; });
-  for (const v of L) {
-    const u = await p.evaluate(async ([v, W, H]) => {
-      const wait = (ms) => new Promise((r) => setTimeout(r, ms)), yaw = Math.atan2(v.x - v.tx, v.z - v.tz), at = sim.world.clampToPlay(v.x, v.z); await sim.teleport(at[0], at[1], yaw, 0); const t0 = performance.now(); while ((sim.world.pending || !sim.game.settled) && performance.now() - t0 < 20000) { sim.advance(1 / 60); await wait(10); }
-      sim.advance(0.2, 1 / 10); sim.game.avatar.root.visible = false;
-      const c = sim.stage.camera, T = Math.max(v.top, -v.low), full = H * 2 * T / (v.top - v.low); c.position.set(v.x, sim.world.surface(v.x, v.z).y + v.up, v.z); c.rotation.set(0, yaw, 0); c.fov = Math.atan(T) * 360 / Math.PI; c.aspect = W / full;
-      c.setViewOffset(W, full, 0, (T - v.top) / (2 * T) * full, W, H); c.updateProjectionMatrix(); c.updateMatrixWorld(true); sim.stage.render(0, v.up); const u = sim.stage.renderer.domElement.toDataURL('image/jpeg', 0.86); c.clearViewOffset(); return u;
-    }, [v, W, H]);
-    fs.writeFileSync(`${out}/${v.f}`, Buffer.from(u.split(',')[1], 'base64'));
+  for (const [i, x, z, fx, fy, hw, top, low] of V) {
+    await p.evaluate(async ([x, z, fx, fy, hw, top, low, W, H, trees]) => {
+      const c = sim.stage.camera, yaw = Math.atan2(-fx, fy), at = sim.world.clampToPlay(x, z); await sim.teleport(at[0], at[1], yaw, 0); sim.game.avatar.root.visible = false; sim.advance(0.2, 1 / 10); sim.game.avatar.root.visible = false;
+      const s = Math.max(hw * 2 / W, (top - low) / H), mid = (top + low) / 2, half = Math.abs(mid) + s * H / 2, full = 2 * half / s;
+      c.position.set(x, sim.world.surface(x, z).y + 2.3, z); c.rotation.set(0, yaw, 0); c.fov = 2 * Math.atan(half) * 180 / Math.PI; c.aspect = W / full; c.setViewOffset(W, full, 0, (half - mid) / s - H / 2, W, H); c.updateProjectionMatrix(); c.updateMatrixWorld(true); if (!trees) sim.stage.scene.traverse((m) => { if (m.name === 'grove' || m.name === 'grove-shade') m.visible = false; }); sim.stage.render(0, 2.3);
+    }, [x, z, fx, fy, hw, top, low, W, H, !!process.env.TREES]);
+    fs.writeFileSync(`${out}/g${i}.jpg`, await p.screenshot({ type: 'jpeg', quality: 88 })); await p.evaluate(() => { sim.stage.camera.clearViewOffset(); });
   }
   if (errs.length) console.log(errs.slice(0, 5).join('\n')); await b.close();
 })();

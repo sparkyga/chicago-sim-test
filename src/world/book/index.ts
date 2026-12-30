@@ -41,6 +41,8 @@ export interface Page {
   box?: number;
   /** Where the front door is, from 0 at the left end of the front to 1, and what is before it. */
   door?: number; porch?: keyof typeof ENTRY;
+  /** Two front doors side by side, one for each flat. */
+  doors?: 2;
   /** Shops on the ground floor. */
   shop?: boolean;
   /** What the shop sells, or the first one of several: its sign and what stands in its window. Then there is a shop, `shop` need not say so. */
