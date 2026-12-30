@@ -125,12 +125,6 @@ export function liquor(k: Kit) {
   });
   units(at, 6.9, [[-465, 750, 3], [-455, 765, 3], [-440, 765, 4], [-450, 785, 3], [-432, 785, 3], [-425, 795, 3]]);
 }
-/** 1930 North Clybourn, a factory of 1918 that stores what people have no room for: its name on both streets, and upright at the corner. */
-function lockup(k: Kit) {
-  const p = k.wall(-541.08, 465.17, -608.99, 400.01, 4.85), S = p.draw, g = 0x2f4a3c; words(p, 'THE LOCK UP', 0.34, 6.3, 20, 9, 1.3, pale, '#2f4a3c'); words(p, 'SELF STORAGE', 0.34, 6.3, -22, 9, 1.0, pale, '#2f4a3c');
-  { const z = 44.6; S.box(0.95, 9.2, z, 1.4, 8.6, 0.4, g, M.GLOSS); for (const y of [6, 9, 12]) S.box(0.2, y, z, 0.4, 0.12, 0.12, INK); for (const s of [1, -1]) p.board(1.2, 8.2, (c, W, H) => { c.fillStyle = '#2f4a3c'; c.fillRect(0, 0, W, H); c.fillStyle = pale; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `700 ${H / 11}px Overpass, Arial, sans-serif`; [...'LOCK UP'].forEach((t, i) => c.fillText(t, W / 2, (H * (i + 0.7)) / 7.4)); }, 0.95, 9.2, z + s * 0.21, { a: s > 0 ? -Math.PI / 2 : Math.PI / 2, px: 40, key: 'lu' }); }
-}
 export function stores(g: Game) {
   for (const [id, x, z, f] of [['north939', -176.9, 1059.3, north939], ['north1000', -358, 920.3, north1000], ['container', -170.6, 990.2, container], ['market', -223.8, 944.7, market], ['wedge', -67.6, 937.8, wedge], ['drugstore', -287.9, 828.4, drugstore], ['liquor', -436, 778.3, liquor]] as [string, number, number, (k: Kit) => void][]) { g.world.clearing(RINGS[id], { cars: false, ...GONE }); group(g, `lw:${id}`, x, z, 'chunk', f); }
-  group(g, 'lw:lockup', -575, 432, 320, lockup);
 }
