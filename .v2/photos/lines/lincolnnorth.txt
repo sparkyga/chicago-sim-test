@@ -1,0 +1,485 @@
+329|p|3|-|flat|brick red|=|none|-|-|pair 3 white|none|plain|home|garden wall of brick and wooden fence before ground floor
+330|w
+331|y|1|0|flat|brick grey|=|none|L|flat|small 2 black|none|plain|-|low plain building, wooden pergola on the roof, wooden fence
+332|h
+333|w
+334|w
+335|w
+336|w
+337|h
+338|w
+339|w
+340|w
+341|w
+342|h
+343|h
+344|y|1|0|flat|panels black|=|none|C|flat|-|-|plain|shop food|low hut set back, tall yellow sign pylon
+345|w
+346|p|2|-|flat|stone limestone|=|none|C|recess|tall 7 black|none|plain|-|long civic block, tall windows between flat stone piers
+347|w
+348|w
+349|w
+350|h
+351|h
+352|y|2|4|flat|brick rose|cream|square C 1-2|C|recess|triple 3 cream|stone|stone|home|stone entrance bay with balustrade on top, black double door
+353|w
+354|h
+355|h
+356|p|3|-|-|brick red|cream|slant C 2|-|-|tall 3 white|stone|-|home|stone ground floor, large pale stone bay above
+357|w
+358|h
+359|h
+360|h
+361|h
+362|p|2|5|flat|brick darkred|cream|none|-|-|pair 2 black|stone|stone|home|corner house, stone gate piers, iron fence
+363|p|3|-|flat|brick red|cream|round R 1-3|-|-|triple 2 white|stone|stone|home|round bay with stone stripes, striped ground floor
+364|h
+365|h
+366|y|3|-|flat|brick red|cream|round C 1-3|-|-|triple 2 white|stone|stone|home|round tower bay with stone stripes, arched top windows
+367|w
+368|w
+369|h
+370|h
+371|h
+372|p|3|-|flat|brick red|=|none|-|-|pair 4 white|none|plain|home|garden wall of brick before ground floor
+373|p|3|-|flat|brick red|=|none|-|-|pair 4 white|none|plain|home|wooden fence and brick garden wall before ground floor
+374|p|3|-|flat|brick red|=|none|-|-|pair 4 white|none|plain|home|wooden fence, brick garden wall, green panel between upper windows
+375|p|3|-|flat|brick red|=|none|-|-|pair 4 white|none|plain|home|wooden fence and brick garden wall before ground floor
+376|p|3|-|flat|brick red|=|none|-|-|pair 3 white|none|plain|home|brick garden wall and hedge before ground floor
+377|p|3|-|flat|brick red|=|none|-|-|pair 4 white|none|plain|home|brick garden wall and hedge before ground floor
+378|p|3|-|flat|brick red|=|none|-|-|pair 4 white|none|plain|home|new pale wooden fence and brick garden wall
+379|h
+380|w
+381|p|3|-|flat|brick red|=|none|-|-|pair 4 white|none|plain|home|wooden fence and brick garden wall before ground floor
+382|p|3|-|flat|brick red|=|none|-|-|pair 4 white|none|plain|home|high brick garden wall, wooden fence
+383|y|3|-|flat|brick red|=|none|-|-|pair 4 white|none|plain|home|high brick garden wall, green panel between upper windows
+384|p|3|-|flat|brick red|=|none|-|-|pair 3 white|none|plain|home|green vertical panel by upper windows, brick garden wall
+385|w
+386|h
+387|w
+388|w
+389|w
+390|w
+391|w
+392|w
+393|w
+394|h
+395|h
+396|h
+397|h
+398|y|2+a3|5|mansard|brick red|cream|none|L|recess|pair 3 brown|stone|cornice|home|slate mansard with three dormers, brick chimneys both sides
+399|h
+400|w
+401|p|3+a1|-|mansard|brick darkred|cream|none|-|-|triple 1 white|stone|cornice|home|stone ground floor, small iron balcony, slate mansard, toothed cornice
+402|h
+403|p|3+a1|-|mansard|brick darkred|cream|none|-|-|triple 1 white|stone|cornice|home|stone ground floor, small iron balcony, slate mansard, toothed cornice
+404|p|3+a1|-|mansard|brick darkred|cream|none|-|-|triple 1 white|stone|cornice|home|stone ground floor, small iron balcony, slate mansard, toothed cornice
+405|p|3+a1|-|mansard|brick darkred|cream|none|-|-|triple 1 white|stone|cornice|home|stone ground floor, small iron balcony, slate mansard, toothed cornice
+406|p|3+a1|-|mansard|brick darkred|cream|none|-|-|triple 1 white|stone|cornice|home|stone ground floor, small iron balcony, slate mansard, toothed cornice
+407|p|3+a1|-|mansard|brick darkred|cream|none|-|-|triple 1 white|stone|cornice|home|stone ground floor, small iron balcony, slate mansard, toothed cornice
+408|p|3+a1|-|mansard|brick darkred|cream|none|-|-|triple 1 white|stone|cornice|home|stone ground floor, small iron balcony, slate mansard, toothed cornice
+409|p|3+a1|-|mansard|brick darkred|cream|none|-|-|triple 1 white|stone|cornice|home|stone ground floor, small iron balcony, slate mansard, toothed cornice
+410|p|3+a1|-|mansard|brick darkred|cream|none|-|-|triple 1 white|stone|cornice|home|stone ground floor, small iron balcony, slate mansard, toothed cornice
+411|w
+412|h
+413|h
+414|w
+415|h
+416|p|4|-|flat|brick rose|cream|none|-|-|-|-|-|home|tall narrow block, iron fence
+417|h
+418|h
+419|y|3|0|-|boards grey|white|none|C|flat|pair 2 white|wood|-|home|orange brick ground floor under grey boards, iron fence
+420|w
+421|p|3|7|flat|brick darkbrown|grey|none|R|stack|-|-|stone|home|deep balconies with iron rails, stone stairs
+422|p|1|0|-|boards lightgrey|white|none|L|flat|wide 2 -|wood|-|home|transom windows over door and window, iron fence
+423|h
+424|h
+425|w
+426|w
+427|h
+428|p|3+b|7|flat|brick red|=|none|C|porch|tall 2 -|arch|cornice|home|pale cornice, chimney at the end, dark porch roof
+429|p|4|0|flat|brick darkred|cream|none|C|recess|tall 4 black|stone|stone|home|pale stone bands across the front, hedge and iron fence
+430|p|2+b|7|-|boards tan|white|slant R 1-2|L|hood|tall 3 white|wood|-|home|wide stairs, dark canopy over door, iron rail
+431|p|3|7|flat|brick red|white|none|L|-|triple 2 white|none|plain|home|stairs with brick side walls, narrow vertical wall offsets
+432|p|2+a1|5|gable|boards lightblue|white|none|R|porch|tall 2 -|wood|eave|home|corner house, small balcony above porch, big spruce before it
+433|y|1|0|flat|brick tan|=|none|-|-|-|-|plain|garage|white roll door, deep paved yard before it
+434|h
+435|h
+436|h
+437|h
+438|h
+439|h
+440|w
+441|h
+442|y|2+b|8|flat|brick red|white|none|L|recess|tall 3 black|hood|cornice|home|row house, dark bracketed cornice, white window caps, iron stairs
+443|h
+444|p|2|-|hip|brick red|=|square C 2|-|-|tall 3 -|none|eave|home|wooden bay with pointed gable, slate roof
+445|w
+446|w
+447|h
+448|p|2|-|-|brick darkred|white|none|-|-|triple 2 white|round|-|home|broad arched windows with small panes, iron fence
+449|w
+450|h
+451|w
+452|h
+453|h
+454|p|3|-|flat|stone greystone|=|none|L|flat|triple 1 black|none|plain|home|flower box under second floor window
+455|y|2+a2+b|7|mansard|stone greystone|green|slant R 1-3|L|flat|tall 4 black|stone|cornice|home|green copper bay and cornice, slate mansard
+456|h
+457|h
+458|h
+459|h
+460|p|2+a1+b|7|mansard|brick darkred|=|none|L|recess|triple 1 black|stone|cornice|home|tall dormer in slate roof, windows with stone crosses
+461|y|3+b|7|flat|stone greystone|=|round C 2-3|R|porch|tall 3 black|none|cornice|home|curved upper front, stone porch on columns
+462|h
+463|y|3+b|4|flat|stone brown|=|none|R|recess|tall 3 black|stone|cornice|home|rough brownstone blocks, iron fence
+464|y|3|7|flat|brick darkred|=|none|L|flat|pair 1 black|none|plain|home|very plain front, iron stair rail
+465|p|2+a1+b|6|mansard|stone greystone|=|slant L 1-2|C|-|-|stone|cornice|home|blue stair rails, slate mansard
+466|h
+467|w
+468|w
+469|w
+470|h
+471|h
+472|w
+473|h
+474|p|3|-|flat|brick brown|brown|none|-|-|wide 2 black|none|plain|home|modern row, glass between dark posts, top terrace, garden wall
+475|p|3|-|flat|brick brown|brown|none|-|-|wide 2 black|none|plain|home|modern row, top terrace, high brick garden wall
+476|h
+477|p|2|6|flat|brick red|cream|none|-|full|triple 2 -|stone|-|home|broad porch, stone stairs at the side
+478|w
+479|y|4|0|flat|brick red|cream|none|L|flat|triple 2 black|none|gable|home|stone framed windows low, stone door frame, shield in gable
+480|p|2|0|flat|brick white|black|none|-|flat|tall 4 black|none|plain|shop -|black shop front under white wall
+481|w
+482|w
+483|w
+484|w
+485|p|4|-|flat|panels lightgrey|=|none|-|-|wide 1 white|none|plain|home|pale bands between wide windows on every floor
+1|p|3|-|flat|brick red|grey|none|-|-|pair 4 white|none|plain|home|long brick row behind a garden wall
+2|w
+3|w
+4|w
+5|w
+6|w
+7|w
+8|y|3|7|flat|brick brown|cream|none|L|recess|triple 1 black|stone|stone|home|deep balcony on second floor, top floor behind terrace, iron fence
+9|w
+10|y|2+b|9|flat|brick rose|cream|none|R|flat|pair 2 black|stone|stone|home|tall framed chimney shaft on left side, wide stone stairs
+11|y|3|1|flat|brick red|cream|none|R|recess|tall 4 white|stone|piers|home|door in a set back part, brick gate posts, iron fence
+12|y|2|-|flat|brick red|cream|none|-|-|pair 3 black|stone|stone|home|three french doors between pale columns, black railing on roof
+13|y|3+b|7|flat|brick orange|cream|none|L|recess|triple 1 black|none|stone|home|recessed balcony on second floor, top floor behind terrace, iron fence
+14|y|1+a2|7|gable|boards cream|white|none|L|full|wide 1 white|wood|eave|home|white porch railing, deep porch under the gable
+15|h
+16|h
+17|h
+18|h
+19|h
+20|w
+21|w
+22|w
+23|y|3|3|flat|brick rose|cream|none|C|recess|pair 5 black|stone|stone|home|arched windows on top floor, pale stone bands
+24|h
+25|p|2|-|flat|brick grey|cream|none|-|-|-|-|-|home|corner house, pale stone band between floors
+26|w
+27|w
+28|w
+29|w
+30|w
+31|w
+32|h
+33|h
+34|w
+35|p|1|0|flat|panels grey|=|none|L|awning|-|-|plain|shop jewelry|colourful mural on the front wall
+36|y|3|0|flat|brick yellow|=|slant R 2-3|C|flat|tall 4 white|brick|-|shop -|glass shop front across the ground floor
+37|y|1|0|flat|stone limestone|=|none|C|recess|-|-|plain|shop -|long low building, glass block like shop windows
+38|p|2|-|flat|brick tan|=|none|-|-|tall 6 -|none|plain|-|long low front with a row of windows under the parapet
+39|w
+40|w
+41|w
+42|y|4|0|flat|brick brown|=|round C 2-4|C|awning|tall 6 white|brick|plain|shop pizza|rounded corner bay on a sharp street corner, red awning
+43|w
+44|h
+45|w
+46|h
+47|w
+48|y|2+a1+b|-|gable|brick red|white|square R 1-2|-|-|triple 2 white|none|eave|home|stone ground floor, copper panels on bay, small balcony in gable
+49|y|2+b|8|gable|brick red|cream|none|L|recess|triple 2 white|round|gable|home|small arched window, diamond stones, iron fence
+50|y|2+b|8|gable|brick red|cream|none|C|recess|triple 1 white|round|gable|home|arched doorway in the middle, stone quoins, diamond stones
+51|y|2+b|8|gable|brick red|cream|none|R|recess|triple 2 white|round|gable|home|small arched window over door, diamond stones, iron fence
+52|y|2+b|8|gable|brick red|cream|none|R|recess|triple 1 white|round|gable|home|large arched windows on both floors, stone quoins
+53|w
+54|y|2|6|hip|boards grey|white|slant L 1-2|R|porch|tall 4 white|wood|eave|home|white porch with lattice below, wide eaves
+55|y|2+a1+b|9|gable|boards cream|white|none|LL|porch|triple 2 white|wood|eave|home|brick basement, double white doors with oval glass
+56|h
+57|h
+58|p|3|-|flat|brick rose|cream|none|-|-|pair 3 white|none|-|home|pale stucco between tall windows, paned ground floor windows
+59|p|3|0|flat|stucco beige|=|slant L 2|R|recess|pair 2 white|none|-|home|orange brick strips between pale stucco
+60|w
+61|h
+62|p|2+b|8|flat|stucco cream|=|none|R|flat|pair 3 white|none|-|home|orange wood door, stone stairs, red brick edge
+63|w
+64|y|3|6|flat|stone limestone|=|none|R|recess|tall 3 black|none|stone|home|balustrade panels in parapet, arched ground floor openings, terrace on roof
+65|y|1+a1+b|8|gable|boards white|white|none|R|flat|wide 1 white|wood|eave|home|brick basement, red stairs with white railing, dormer at side
+66|p|3|-|flat|brick red|cream|none|-|-|tall 3 white|stone|-|home|stone base, iron fence
+67|y|2+a3|0|gable|stucco cream|black|none|L+R|flat|triple 2 black|wood|eave|home|old corner shop front, dark cornice over ground floor
+68|h
+69|p|2|6|flat|stone greystone|=|none|L|flat|tall 2 black|none|stone|home|open stone railing on roof, brick gate posts
+70|h
+71|p|3|-|flat|brick red|cream|round C 1-3|-|-|triple 3 white|stone|stone|home|striped stone and brick ground floor, round stone bay
+72|h
+73|h
+74|y|3|-|flat|brick darkred|cream|round L 1-3|-|-|triple 3 white|stone|stone|home|striped round turret bay, arched top windows, striped ground floor
+75|h
+76|w
+77|w
+78|h
+79|h
+80|h
+81|h
+82|h
+83|p|3|-|flat|brick red|grey|none|-|-|pair 4 white|none|plain|home|long brick row behind a wooden fence
+84|p|3|-|flat|brick red|grey|none|-|-|pair 3 white|none|plain|home|long brick row behind brick and wooden garden walls
+85|p|3|-|flat|brick red|grey|none|-|-|pair 4 white|none|plain|home|brick garden wall with wooden gates
+86|p|3|-|flat|brick red|grey|none|-|-|pair 3 white|none|plain|home|brick garden wall with pale wooden gates
+87|p|3|-|flat|brick red|grey|none|-|-|pair 3 white|none|plain|home|hedge and garden wall before the ground floor
+88|h
+89|w
+90|p|3|-|flat|brick red|grey|none|-|-|pair 4 white|none|plain|home|wooden fence and brick garden wall
+91|p|3|-|flat|brick red|grey|none|-|-|pair 4 white|none|plain|home|brick garden wall and wooden fence
+92|p|3|-|flat|brick red|grey|none|-|-|pair 3 white|none|plain|home|wooden fence and brick garden wall, green panel at top
+93|p|3|-|flat|brick red|grey|none|-|-|pair 3 white|none|plain|home|green panels at top floor, wooden fence
+94|p|3|-|flat|brick red|grey|none|-|-|pair 3 white|none|plain|home|green panels at top floor, wooden fence
+95|h
+96|y|2+a1|5|gable|boards cream|white|none|R|hood|triple 2 white|wood|eave|home|white stairs along the front
+97|p|3|-|flat|brick brown|cream|round L 1-3|C|porch|triple 3 black|stone|stone|home|row with long pale porch, rounded corner, dark railing on roof
+98|w
+99|w
+100|h
+101|w
+102|w
+103|h
+104|w
+105|h
+106|h
+107|h
+108|h
+109|y|3+b|6|flat|brick darkred|cream|none|R|recess|wide 1 black|none|cornice|home|recessed balcony on second floor, top floor behind terrace
+110|h
+111|h
+112|h
+113|w
+114|y|3|0|gable|brick darkred|cream|none|CC|recess|small 5 black|stone|cornice|home|church with two open towers, pediment, three arched wooden doors
+115|y|4|0|flat|brick yellow|cream|square C 2-4|L|recess|triple 3 black|stone|step|home|pale stone ground floor, dark small roof under parapet, iron arch
+116|y|2+a2+b|6|hip|stone brown|=|round L 1-2|C|full|tall 4 black|stone|eave|home|red sandstone, pointed stone dormer, stone balcony over porch
+117|y|2+a2+b|7|hip|stone tan|=|round L 1-2|C|full|tall 4 white|stone|eave|home|pointed stone dormer, green copper dormer, stone balcony over porch
+118|y|2+a2|7|hip|stone brown|=|round L 1-2|C|full|tall 4 white|stone|eave|home|pointed stone dormer, green copper dormer, stone balcony over porch
+119|y|2+a1|6|gable|boards grey|white|none|R|porch|tall 3 white|hood|eave|home|white closed porch across ground floor, carved gable boards
+120|y|3|7|side|brick darkbrown|cream|slant L 1-3|R|porch|tall 4 black|stone|gable|home|dark metal bay, stone balcony over door, steep brick gable
+121|y|2+b|7|-|stone greystone|=|slant L 1-2|R|piers|tall 4 black|stone|stone|home|carved stone balcony over deep porch
+122|y|3+b|7|mansard|brick orange|cream|slant L 1-3|R|piers|tall 4 white|stone|cornice|home|pointed dormer, green cornice below top floor, stone base
+123|y|3+b|-|flat|brick yellow|=|slant L 1-3|-|-|pair 4 white|stone|step|home|corner turret bay with battlements, green tile roof strip
+124|y|3|6|flat|stone limestone|=|slant L 1-3|R|piers|tall 4 black|stone|cornice|home|small paned dark windows, curved stone porch
+125|y|2+a1|6|gable|boards grey|white|none|R|hood|tall 3 white|wood|eave|home|carved white gable boards
+126|y|2+a2|0|gable|boards beige|white|square R 1-2|L|recess|tall 2 white|wood|eave|home|pointed corner turret on left, porch with carved white screen
+127|y|1+a2+b|9|mansard|boards white|white|none|R|full|tall 2 white|wood|eave|home|white tower dormer with pointed roof, blue shutters, white porch
+128|y|3|5|flat|stone greystone|=|slant R 1-3|L|piers|tall 4 black|stone|cornice|home|curved stone porch with balcony
+129|y|3|5|mansard|stone greystone|green|slant L 1-3|R|piers|tall 4 white|hood|cornice|home|turret with green copper roof, ornate green dormer, stone balcony
+130|y|2+a1+b|7|gable|boards lightblue|white|none|R|porch|tall 3 white|wood|eave|home|carved white gable boards
+131|y|2+a3+b|7|gable|boards grey|white|square R 1-2|L|flat|triple 2 white|wood|eave|home|red brick around the door, white stairs and railing
+132|y|3|6|flat|brick darkred|=|slant L 1-3|R|stack|tall 4 white|stone|piers|home|two storey porch on brick columns, balcony on top
+133|y|3+a1|0|gable|boards tan|white|slant L 1-3|RR|flat|tall 4 white|wood|eave|home|white painted ground floor, pale green doors
+134|y|2+a1|-|gable|brick red|cream|none|R|hood|tall 3 black|hood|eave|home|pale stone band, yellow brick garden wall
+135|y|2|6|flat|brick red|cream|none|L|flat|pair 2 black|stone|stone|home|stone balustrade on roof, french doors, brick garden wall
+136|y|2|-|mansard|brick brown|=|none|-|-|wide 2 black|none|plain|home|brown metal upper floor, small iron balcony, long brick garden wall
+137|y|3|5|flat|brick red|=|slant L 1-3|R|stack|tall 3 white|stone|plain|home|three storey brick porch with balconies
+138|y|3+b|1|flat|brick brown|cream|slant R 1-3|L|recess|pair 4 cream|stone|step|home|arched stone doorway, diamond stones, arched basement window
+139|y|2+a1+b|6|gable|boards cream|white|square L 1-2|RR|hood|triple 2 white|wood|eave|home|green doors and green base, green caps over windows
+140|y|2|-|flat|stone limestone|=|none|-|-|steel 2 black|none|stone|home|large windows of small panes, slots in parapet
+141|y|2+b|4|flat|brick rose|cream|square L 1-2|R|recess|pair 2 white|stone|stone|home|arched ground floor window, wooden pergola on roof
+142|y|2+b|6|flat|brick red|green|square L 1-2|R|porch|pair 2 white|arch|cornice|home|green cornice, blue green door
+143|y|3|-|flat|brick brown|cream|none|L|stack|triple 1 black|none|stone|home|deep balconies across the front, top floor behind terrace
+144|y|2+a1+b|9|gable|boards cream|white|none|R|porch|tall 2 black|wood|eave|home|dark red door, carved gable boards
+145|y|2+a2+b|10|gable|boards grey|white|none|L|porch|wide 2 black|wood|eave|home|pale stone base, white stairs, carved gable boards
+146|y|3|0|flat|brick red|white|slant LR 1-3|C|recess|triple 7 white|none|eave|home|dark grey bays at both ends, glass block window at base
+147|y|3+b|6|-|boards tan|=|square R 1-3|L|recess|pair 2 brown|wood|eave|home|brown brick under tan boards, arched doorway
+148|y|3+a1|6|gable|brick red|cream|none|L|recess|triple 1 black|stone|gable|home|narrow tall house, round window in gable, pale stone bands
+149|p|2+a2|6|mansard|brick orange|cream|none|C|-|pair 2 black|stone|cornice|home|round dormer, stone gate posts, large fir tree
+150|y|3|0|flat|stucco cream|=|none|C|recess|french 1 black|none|gable|home|arched top window, iron balcony, dark beams over balcony
+151|y|2|8|flat|boards white|white|slant R 1-2|LL|flat|tall 3 black|none|eave|home|grey double doors, shingled roof edge
+152|y|3+b|-|flat|brick orange|cream|none|-|stack|triple 1 black|none|stone|home|deep balconies across full front, stone base, top floor behind terrace
+153|y|2|5|flat|boards white|white|slant R 1-2|L|flat|tall 3 white|wood|eave|home|shingled roof edge, white picket fence
+154|y|3+b|6|flat|brick orange|cream|none|L|hood|triple 3 white|stone|gable|home|small arched windows at both sides, white small panes
+155|y|3|5|flat|brick red|cream|none|L|recess|triple 3 black|stone|-|home|large dark windows, pale stone bands, iron fence
+156|y|2+b|7|flat|boards brown|=|slant R 1-2|L|porch|tall 3 white|none|eave|home|bare weathered wood, pointed porch roof, red door
+157|y|1+a2|8|gable|boards yellow|white|none|L|full|tall 2 white|wood|eave|home|dark blue door, white porch and picket fence
+158|h
+159|h
+160|y|12|0|flat|brick tan|cream|round R 2-12|-|-|pair 6 black|none|stone|shop -|high apartment house with rounded corner and ornate top
+161|w
+162|h
+163|p|3+a1|-|mansard|brick red|cream|none|-|-|french 1 white|stone|cornice|home|stone ground floor, small iron balcony, row house
+164|p|3+a1|-|mansard|brick red|cream|none|-|-|french 1 white|stone|cornice|home|stone ground floor, small iron balcony, row house
+165|p|3+a1|-|mansard|brick red|cream|none|-|-|french 1 white|stone|cornice|home|stone ground floor, small iron balcony, row house
+166|p|3+a1|-|mansard|brick red|cream|none|-|-|french 1 white|stone|cornice|home|stone ground floor, small iron balcony, row house
+167|p|3+a1|-|mansard|brick red|cream|none|-|-|french 1 white|stone|cornice|home|stone ground floor, small iron balcony, row house
+168|p|3+a1|-|mansard|brick red|cream|none|-|-|french 1 white|stone|cornice|home|stone ground floor, small iron balcony, row house
+169|p|3+a1|-|mansard|brick red|cream|none|-|-|french 1 white|stone|cornice|home|stone ground floor, small iron balcony, row house
+170|p|3+a1|-|mansard|brick red|cream|none|-|-|french 1 white|stone|cornice|home|stone ground floor, small iron balcony, row house
+171|w
+172|y|3|5|flat|concrete beige|=|none|R|flat|triple 1 white|none|plain|home|glass balconies on two floors, concrete terrace wall
+173|y|3|7|flat|brick black|grey|none|R|flat|triple 1 white|none|plain|home|bluish glass balconies on every floor, modern
+174|y|2|6|flat|brick brown|=|slant R 1-2|L|porch|tall 4 white|stone|plain|home|wooden porch and stair railing
+175|w
+176|p|2+a1|7|gable|boards lightblue|white|slant R 1-2|L|porch|tall 4 black|wood|eave|home|white double door, white stair railing
+177|y|2+a2+b|7|gable|boards white|white|slant R 1-2|LL|flat|tall 4 white|wood|eave|home|brown bracketed cornice on bay, wooden stair railing, brick base
+178|y|3+b|7|flat|brick orange|cream|none|R|stack|wide 1 black|none|stone|home|deep balconies with flower boxes, top floor behind terrace
+179|y|2+a1|5|gable|boards cream|white|none|LL|hood|triple 2 white|wood|eave|home|small pointed hood over double doors
+180|p|3|5|flat|brick rose|cream|none|L|recess|triple 1 black|stone|-|home|large black window beside the door, iron fence
+181|p|2+a1+b|-|gable|boards tan|=|none|L|-|tall 2 white|wood|eave|home|upper gable juts out over the front, iron fence
+182|w
+183|h
+184|y|2+b|8|flat|boards white|white|slant R 1-2|L|flat|tall 4 white|wood|cornice|home|plain white front, black door, pale steps, iron fence
+185|h
+186|w
+187|p|3|0|flat|brick orange|white|none|R|flat|pair 2 white|stone|stone|home|recessed balconies on the left side, tall hedge in front
+188|y|2|0|flat|brick white|white|none|L+R|awning|tall 4 white|none|plain|shop cleaners|wide dark blue awning across the front
+189|y|2|-|gable|brick red|=|none|R|hood|pair 1 white|brick|eave|home|arched dark hood over the door, broad gable
+190|h
+191|y|2+a1+b|9|gable|brick tan|white|none|L|flat|pair 2 white|brick|eave|home|dark open stairs, white eaves
+192|w
+193|h
+194|y|3|2|flat|brick red|cream|slant R 1-3|L|porch|tall 4 green|stone|cornice|home|stone porch with columns, green window frames, brick corbels on top
+195|y|3+b|8|flat|brick rose|cream|none|R|stack|french 3 black|stone|stone|home|deep balconies with brick posts, top floor set back
+196|y|3+b|8|flat|brick rose|cream|none|R|stack|french 3 black|stone|stone|home|deep balconies with brick posts, top floor set back
+197|y|3+b|8|flat|brick darkbrown|cream|none|R|recess|triple 3 black|stone|stone|home|pale stone base, iron balcony rails before the wide middle windows
+198|h
+199|h
+200|y|2|-|gable|boards darkgrey|white|none|-|-|tall 3 white|wood|eave|home|round vent in the gable, dark shutters, fenced yard beside it
+201|h
+202|w
+203|y|3|-|flat|brick grey|cream|none|L|recess|triple 2 black|stone|step|home|set back top above the parapet, broad stone lintels
+204|w
+205|y|2+a1|0|gable|boards white|white|none|R|flat|triple 2 white|wood|eave|shop -|sign band over the shop, small gable window, deep eaves
+206|h
+207|h
+208|h
+209|w
+210|w
+211|h
+212|h
+213|w
+214|h
+215|y|1|-|gable|brick cream|=|none|C|recess|-|round|gable|-|church, two square towers with tiled pyramid roofs, arched belfry openings
+216|y|2|0|flat|brick yellow|black|none|-|-|wide 3 black|stone|cornice|shop bar|rough yellow blocks, dark heavy cornice, fenced terrace with string lights
+217|h
+218|p|3|0|flat|brick darkbrown|cream|none|R|recess|tall 4 black|stone|stone|home|pale stone bands, right part steps forward
+219|p|2|6|-|boards tan|white|none|L|recess|tall 2 white|wood|-|home|wide front steps, dark door with side lights
+220|y|2+a1+b|6|gable|boards grey|white|none|R|hood|triple 2 white|wood|eave|home|small gabled hood over the door, wire fence
+221|y|3|9|flat|brick darkred|cream|none|R|recess|triple 2 black|stone|-|home|iron balcony rails before wide windows, ornate stone lintels
+222|y|2+a1+b|6|gable|brick brown|=|slant L 1-2|R|stack|tall 4 white|stone|eave|home|pale sided gable with arched window, carved boards below it, blue door
+223|y|2+a3|5|gable|boards white|brown|slant R 1-2|L|hood|tall 4 white|wood|eave|home|brown shingled skirt over bay, gabled hood, wooden steps
+224|y|3|-|flat|panels white|=|none|R|flat|wide 1 grey|none|-|home|white panel strip between brown brick sides, brick ground floor
+225|y|3+b|-|flat|brick darkbrown|cream|none|-|-|triple 2 white|brick|step|home|glass block basement windows, lower wing set back on the right
+226|y|3|8|flat|brick red|cream|none|C|flat|triple 4 white|stone|stone|home|skylights in low roof, brick stair walls, two narrow middle windows
+227|p|3|8|flat|brick red|cream|none|C|flat|triple 4 white|stone|stone|home|skylights in low roof, brick stair walls, two narrow middle windows
+228|y|3+b|8|flat|brick red|cream|none|C|flat|triple 4 white|stone|stone|home|skylights in low roof, brick stair walls, two narrow middle windows
+229|y|3|6|flat|brick brown|cream|none|C|recess|french 2 black|stone|stone|home|recessed balconies both sides, top floor set back, stone steps
+230|p|2|6|gable|boards lightblue|white|none|R|full|-|-|eave|home|white porch rails, huge spruce in front
+231|y|2|-|flat|brick brown|white|none|C|recess|wide 1 white|none|plain|home|shingled mansard piece over the entry, low and wide
+232|w
+233|h
+234|h
+235|h
+236|p|2|-|gable|brick red|=|none|-|-|wide 1 -|round|gable|shop -|red painted front, arched window in small gable, dark roof behind
+237|p|1|-|flat|brick cream|cream|none|-|awning|-|-|stone|shop design|wide purple awning, carved stone ornament on the parapet
+238|p|-|-|flat|panels grey|grey|-|-|-|triple 2 grey|none|-|shop -|recessed balconies with glass rails between red brick and grey panels
+239|h
+240|w
+241|w
+242|h
+243|h
+244|y|2|-|side|brick red|=|none|-|-|tall 4 black|round|curve|home|square corner turret with red pyramid roof, swooping gable, brick lattice
+245|p|2|-|hip|brick red|=|square C 2|R|-|tall 3 black|arch|eave|home|dark wooden oriel with pointed top, slate roof
+246|w
+247|p|2|-|side|brick darkred|=|none|L|hood|triple 2 black|stone|eave|home|pointed gable hood over the door, slate roof edge
+248|h
+249|y|2|-|hip|boards darkgrey|white|square L 1|-|-|pair 2 white|wood|eave|home|white corner boards, shingled skirt roof over the lower bay
+250|h
+251|h
+252|h
+253|h
+254|w
+255|w
+256|y|2+a2|5|mansard|brick cream|cream|round R 1-2|L|flat|tall 5 white|stone|cornice|home|round corner tower, green copper dormer with spire
+257|y|2+a1+b|5|mansard|stone limestone|cream|round C 2|L|porch|tall 3 black|none|cornice|home|curved oriel with garlands, railing above, dark dormer, pedimented porch
+258|p|2|7|mansard|stone brown|=|slant L 2|R|recess|tall 4 black|stone|cornice|home|rough reddish stone, bay over a wide window
+259|y|2|6|mansard|stone brown|=|slant L 2|R|recess|tall 4 black|stone|cornice|home|rough reddish stone, big round arches over door and window
+260|y|2+a1|6|mansard|stone brown|=|slant L 1-2|R|recess|tall 4 black|stone|cornice|home|rough reddish stone, pointed stone gable over the bay
+261|h
+262|p|3|-|flat|stone greystone|=|none|L|-|triple 1 black|stone|plain|home|flower box under the second floor window
+263|p|2+a2+b|8|mansard|stone greystone|green|slant R 1-3|L|recess|tall 4 black|stone|cornice|home|green copper bay above stone base, slate roof
+264|h
+265|h
+266|p|2|8|side|stone greystone|=|none|L|porch|tall 2 -|stone|-|home|arched stone porch, front covered by ivy
+267|p|2|-|side|brick darkred|=|none|L|recess|wide 1 black|stone|eave|home|arched entry, slate roof
+268|p|2|7|side|brick darkred|=|none|L|recess|-|stone|eave|home|slate roof, many small panes over wide windows
+269|p|-|7|-|stone greystone|=|slant L 1-2|R|porch|tall 4 -|stone|-|home|stone entry porch with columns
+270|p|2|7|-|stone greystone|=|none|L|recess|-|round|-|home|pointed stone arch over the entry, small arched windows above
+271|p|2+b|5|-|stone brown|=|slant L 1-2|R|porch|tall 4 black|stone|-|home|rough brown stone, stone porch with balcony
+272|h
+273|h
+274|p|2|4|-|stone greystone|=|slant L 1-2|R|recess|tall 4 -|stone|-|home|pointed slate turret roof on the right corner
+275|w
+276|y|2+a3|-|mansard|brick orange|tan|slant L 1-2|R|flat|tall 4 black|stone|cornice|home|rough tan stone ground floor, triple dormer with brick gable, green door
+277|y|1|-|flat|brick tan|=|none|-|-|small 2 white|none|stone|-|long blank wall, few narrow windows, rounded brick arch at the left
+278|y|2|6|side|brick darkred|=|none|L|recess|wide 1 black|round|gable|home|one big arched window, tall gabled wall rising before slate roof
+279|y|3+b|5|flat|stone greystone|=|slant L 1-3|R|recess|tall 4 black|stone|-|home|arched wooden door
+280|p|2+a2+b|6|mansard|brick red|white|none|L|awning|tall 3 black|stone|cornice|home|bright red paint, pale bracketed cornice, gable with arched window
+281|w
+282|y|2+a1|-|mansard|stucco cream|white|none|L|-|triple 1 white|none|eave|home|dark metal roof with large dormer, birches before it
+283|y|3|-|flat|brick brown|tan|none|-|-|pair 2 black|stone|cornice|home|brick garden wall in front
+284|h
+285|w
+286|w
+287|w
+288|h
+289|h
+290|w
+291|w
+292|p|2+a2|8|mansard|stone tan|=|none|L|awning|tall 2 black|stone|cornice|home|two cream dormers, black awning, iron fence, small trees
+293|y|2+a1+b|9|mansard|stone tan|=|slant L 2|R|recess|tall 4 white|stone|gable|home|black wooden oriel, pointed gable with slate tip, round arches
+294|y|3|-|mansard|brick brown|brown|none|-|-|wide 2 black|none|eave|home|metal roof strip, top balcony with rail, brick garden wall
+295|y|3|-|mansard|brick brown|brown|none|-|-|wide 2 black|none|eave|home|metal roof strip, long top balcony, brick garden wall
+296|y|3|-|mansard|brick brown|brown|none|-|-|wide 2 black|none|eave|home|metal roof strip, long top balcony, brick garden wall
+297|p|3|-|mansard|brick brown|brown|none|-|-|wide 2 black|none|eave|home|metal roof strip, long top balcony, brick garden wall
+298|p|3|0|mansard|brick brown|brown|none|C|recess|wide 2 black|none|eave|home|one floor brick wing with roof terrace on the left
+299|y|3+b|6|flat|brick red|cream|none|L|recess|pair 2 black|stone|cornice|home|pale stone bands, arched stone over door and window, lattice panes
+300|y|3+b|6|flat|brick red|cream|-|L|flat|wide 2 black|stone|-|home|pale stone bands, broad stone arch over ground floor window
+301|y|1+a1+b|7|gable|boards white|white|square L 1|R|recess|tall 1 black|wood|eave|home|new wooden steps and rail, grey block base
+302|y|2|0|flat|stucco cream|=|none|R|flat|wide 2 black|none|plain|shop -|red and white striped awnings, cut corner
+303|y|2|2|hip|boards white|white|none|C|flat|tall 5 white|wood|cornice|home|five windows wide, brackets in pairs, old farmhouse look, large garden
+304|w
+305|h
+306|p|-|8|flat|brick red|cream|none|L|recess|tall 3 black|stone|-|home|tall ground floor windows, pale stone side stairs
+307|w
+308|p|4|0|flat|brick red|cream|none|L|porch|triple 4 white|stone|plain|home|cream panels between lower middle windows, pedimented stone entry, end towers
+309|y|2|-|flat|stucco beige|=|none|R|recess|wide 1 black|none|plain|home|plain modern blank wall, one long window, upper floor set back
+310|p|2|0|flat|brick white|black|none|-|-|tall 4 black|stone|cornice|shop -|dark shop front below white upper floor
+311|y|3|0|flat|brick tan|cream|slant R 2-3|L|flat|tall 4 white|stone|cornice|shop food|cream panelled oriel, rounded grey awning
+312|y|3+b|-|flat|brick darkbrown|cream|none|-|-|triple 1 white|brick|-|home|four joined sashes on each floor, small stone diamond
+313|w
+314|w
+315|h
+316|h
+317|p|2+a1|-|gable|brick red|=|none|-|-|tall 3 white|brick|eave|home|-
+318|h
+319|h
+320|w
+321|y|2|0|flat|boards cream|black|none|R|flat|pair 2 black|wood|eave|home|ragged wood shingle skirt roof round the top, red door
+322|h
+323|y|3+a4+b|4|gable|brick red|cream|slant LR 1-3|C|recess|tall 6 black|stone|gable|home|twin gables, stone base, iron fence
+324|w
+325|w
+326|w
+327|w
+328|p|4|-|flat|concrete lightgrey|=|none|-|stack|french 1 black|none|plain|home|glass balcony rails across every floor

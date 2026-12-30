@@ -48,8 +48,6 @@ export const rest: Page[] = [
   wood([-2833.2, -2388.8], '3301 to 3303 N Bell, corner of School, 2003: a single wooden house, blue grey boards, windows on both streets', { floors: 2, base: 1.2, flat: true, high: 8.6, wall: 0x8fa0aa, side: 0x8fa0aa, win: 'pair', head: 'none', top: 'metal', metal: 'cream', porch: 'wide', round: true }),
   late([-1337.5, -3485], '3820 N Janssen, 2004: a single house of three floors, red brick, a bay of stone', { floors: 3, wall: 0x92503e, side: 0xa07a62, win: 'triple', bay: 'square', frame: 'white', porch: 'hood' }),
   // East of Broadway
-  flats([326.2, -1753.2], '644 to 646 W Oakdale, 1915: six flats of brown brick, sun rooms in front', { wall: 0x84563f, side: 0xa07a62, bay: 'square', win: 'triple', set: 3, porch: 'piers' }),
-  flats([256.3, -1535.7], '2834 N Orchard, 1908: three flats of red brick under a gable, a bay', { flat: false, wall: 0x93513e, side: 0xa07a62, bay: 'slant', win: 'tall', head: 'stone', top: 'gable', porch: 'posts' }),
   { at: [793.9, -2429.6], what: 'low wing behind the towers of Lake Shore Drive at Hawthorne and Melrose, of brick; survey, no photo', kind: 'brick', floors: 1, flat: true, wall: 0xa9886c, side: 0xa9886c, trim: 'limestone', frame: 'black', win: 'triple', head: 'none', top: 'coping', edge: 'none', bay: 'none', marks: [], round: true },
   { at: [803.2, -2401.7], what: 'low wing behind the towers of Lake Shore Drive, its neighbor, in darker brick; survey, no photo', kind: 'brick', floors: 2, flat: true, wall: 0x8a6450, side: 0x8a6450, trim: 'limestone', frame: 'black', win: 'pair', head: 'none', top: 'coping', edge: 'none', bay: 'none', marks: [], round: true },
   // Near North Side
