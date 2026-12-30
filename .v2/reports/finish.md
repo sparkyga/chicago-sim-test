@@ -15,6 +15,7 @@ Began on ef04fc82, December 30, 02:12 UTC. Online before the round: 7a18865c.
 | fronts 1 | 41af7289, `houses.bin` after it | shares of ordinary houses after 493 fronts on street photos (of a hundred old houses, windows that would have to change 31 to 8, bays 23 to 8, porches 36 to 16; walls of new ones 20 to 8); rows only where the houses really fit; long street walls at corners without a door 1,186 to 423; fronts with one hole a floor 556 to 68; 120 garages with a drive on streets without an alley | the southwest has hardly an open photo, its shares rest on the north side; dusk, snow and summer not looked at |
 | photo-factory 3 | 82a44f75 | 886 houses in the side streets of Southport, 1,186 in North Center (its own session's reading comes on top), helpers' lines of three parts in `.v2/photos/lines`; order of the word lists pinned in the data tests; `blank`, colours of door and shop front in the prompt; quieter reds | `aprons` red until its list is made |
 | walkfree 2, done | 48cc883c, tiles after it | seven more tight stretches by hand, loose paving at Oak Street and in the rail yard; `aprons.ts` made on the new tiles | canal and harbor walls and 26 things in park paths not worked on, half of the park paths never looked at; that the fronts which stepped back stand right rests on the curb alone |
+| fronts 2 | 2ab2a3c9 | storeys over shops: of 478 buildings with shops in several blocks 165 had the storeys of their page, now 411; new words for pages: colour of the door, set back, a small gable over it, dormers | 30 that were right have one storey too few now, such as -3334.3,-3812.3 and -2925.5,-1898.1 |
 
 ## Tiles, packs and lists
 
@@ -51,6 +52,8 @@ After every merge that changes shops, pages or `today.ts`: `python3 -I pipeline/
 - fronts 1 with its houses.bin: tsc, data, `book near` green.
 - 82a44f75 (photo-factory 3): tsc, data 18/18, `book near` green.
 - 48cc883c with its 12 tiles: tsc, data, `book near` green.
+- 2ab2a3c9 (fronts 2): tsc, data, `book near` green.
+- f66ffd34 (fronts 1): `stoops alleys fronts free` green, `visit passages seams landings` running.
 
 ## The full set
 
