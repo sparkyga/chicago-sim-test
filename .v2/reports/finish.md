@@ -208,6 +208,7 @@ In the middle of the round on 3503dfc9, in parts on three machines, without `hou
 | bucktown, on fd180e9e8 | all green at the first run: `free` 12/12 with the seeds 206166, 961985 and 73511, `freed` 3/3, `hall` 21/21, `halls` 36/36, `passages` 103/103, `yards` 7/7, `stoops` 5/5, `batting` 25/25, `crates` 3/3; two places where the old rescue went into walls, 13 directions each: no longer |
 | here, on fd180e9e8 | `houses` 4/4, `bagsladder` 8/8, `gap` 40/40, tsc |
 | browser C again, on fd180e9e8 | 20 of 21 green in the set, `trains-clear` 3/3 and `shows-walls` 5/5 among them (5/5 in four runs on three machines); `dryer` 15/16 beside another suite, one step of 61 ms where 30 is the limit, green alone with 29 ms |
+| the last commit with the ladders, a4a06af65 | the lead's search for traps clean on fd180e9e8 with the seven new ladders; `free` seed 51 12/12; out of the slot at 3735 N Damen from 16 of 16 spots by the new ladder; data 18/18, `tight` 3/3, tsc |
 
 ## Numbers
 
