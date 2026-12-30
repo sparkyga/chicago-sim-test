@@ -11,6 +11,7 @@ import type { Solids } from '../../world/collision';
 import { Floors } from '../../world/walk';
 import { SEAT, seat } from '../benches/seats';
 import { Bulk } from './bulk';
+import { apart } from '../../world/build/apart';
 import { Layered, SIGN_PX, Sized, sortBySize, type Closed } from './layers';
 
 export type Draw = (c: CanvasRenderingContext2D, w: number, h: number) => void;
@@ -89,7 +90,7 @@ BOTH.shadowSide = THREE.BackSide;
 BOTH.customProgramCacheKey = () => 'prop2x';
 BOTH.onBeforeCompile = (s, r) => { patch.call(BOTH, s, r); s.fragmentShader = s.fragmentShader.replaceAll('normalize(vON)', '(gl_FrontFacing ? 1.0 : -1.0) * normalize(vON)'); };
 function hull(g: ShapeGeo) { const m = new THREE.Mesh(geometry(g), BOTH); m.castShadow = m.receiveShadow = true; return m; }
-export const shell = (S: Shape) => hull(S.done());
+export const shell = (S: Shape) => { const g = S.done(); apart(g); return hull(g); };
 
 /** A builder that shares its buffers with the other places of the group. Finish one place before starting the next. */
 export class Place extends Builder {
@@ -225,7 +226,7 @@ export class Kit {
     const focal = (high = view.height || 1080) => (camera.projectionMatrix.elements[5] * high) / 2;
     let body: Layered | null = null, signs: Layered | null = null; const bulks = new Set<Bulk>(), bulk = (m: THREE.Mesh, spare = false) => { m.userData.still = true; const b = Bulk.of(this.g, m.material as THREE.Material); if (b) { b.take(m, root, spare); bulks.add(b); } };
     if (this.T.v) { fold(this.S, this.T); this.T.let(); }
-    if (this.S.v) { const g = this.S.done(), sizes = sortBySize(g, this.S.whole, this.closed), m = hull(g), far = this.cast; this.S.let(); root.add(m); bulk(m, true); body = new Layered(m, sizes.from); if (far <= 0) m.castShadow = false; else if (far < Infinity) this.each.push((_, d) => { m.castShadow = d < far; }); }
+    if (this.S.v) { const g = this.S.done(); apart(g); const sizes = sortBySize(g, this.S.whole, this.closed), m = hull(g), far = this.cast; this.S.let(); root.add(m); bulk(m, true); body = new Layered(m, sizes.from); if (far <= 0) m.castShadow = false; else if (far < Infinity) this.each.push((_, d) => { m.castShadow = d < far; }); }
     // Signs are painted a little at a time while the player is still on the way, and at once when he is near one of them or on a jump.
     const P = this.g.player, close = () => this.boards.near(P.x - this.x, P.z - this.z, 90);
     if (b) { let done = false; root.add(b.mesh); signs = new Layered(b.mesh, b.from, SIGN_PX); this.each.unshift((dt) => { if (!done) done = b.paint(!this.g.settled || close() ? Infinity : Math.max(3, dt * 250)); if (done) b.mesh.visible = signs!.see(eye, focal()); }); }

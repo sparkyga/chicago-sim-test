@@ -1,3 +1,4 @@
+import { apart } from './apart';
 import type { Pack } from '../format';
 import { CURB_H } from '../classes';
 import { inRing } from '../collision';
@@ -30,7 +31,8 @@ export function buildProps(p: Pack, size: number, H: HeightGrid, posts: Posts, s
   if (a.bstyle) houseTrim(a, size, S, H, posts, steps, doors, pads, laid, paths, houses, feet, L.near, L.words);
   hangWires(a, size, S, H, L); dressBacks(a, size, S, H, posts, L);
   const idx = new Uint32Array(L.far.n + L.main.n + L.near.n + L.tiny.n + L.words.n); let n = 0; for (const l of [L.far, L.main, L.near, L.tiny, L.words]) { idx.set(l.done(), n); n += l.n; }
-  return { ...S.done(), idx: packIndex(idx, S.v), items, houses, far: L.far.n, near: L.near.n, tiny: L.tiny.n, words: L.words.n };
+  const g = { ...S.done(), idx: packIndex(idx, S.v) }; apart(g);
+  return { ...g, items, houses, far: L.far.n, near: L.near.n, tiny: L.tiny.n, words: L.words.n };
 }
 
 /** The four letters on a stop sign as bars: middle to the right and up, half width and half height. */
