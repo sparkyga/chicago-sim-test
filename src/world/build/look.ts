@@ -83,7 +83,7 @@ export interface Look {
   /** Over the middle of a metal cornice: 1 a gable, 2 a low arch. */
   crest?: number;
   /** A round tower with a pointed roof in place of the bay, as houses of the nineties with a gable have it. */
-  tower?: boolean;
+  tower?: boolean; /** Another wall of the front that has it, when the door is in the shorter one: its corner in the record. */ towerOn?: number;
   /** The gable goes round the corner a little at its feet. */
   back?: boolean;
   /** An old factory by rule: few doors, and piers over the edge of the roof. */
@@ -565,6 +565,14 @@ function carDoors(a: Pack['a'], size: number, house: (x: number, z: number, me: 
   a.gates = Float32Array.from(gates);
 }
 
+/** The wall of the front beside the one with the door, if it is the longer one and hardly further back: the round tower stands there. Or -1. */
+function beside(a: Pack['a'], b: number): number {
+  const { pr0, rv0, bp0, vxy, vf } = a, s = rv0[pr0[bp0[b]]], e = rv0[pr0[bp0[b]] + 1], to = (i: number) => (i + 1 < e ? i + 1 : s), way = (i: number) => { const j = to(i), x = (vxy[j * 2] - vxy[i * 2]) * 0.01, z = (vxy[j * 2 + 1] - vxy[i * 2 + 1]) * 0.01, l = Math.hypot(x, z) || 1; return [x / l, z / l, l]; };
+  let d = -1; for (let i = s; i < e; i++) if ((vf[i] & 7) === 6) { if (d >= 0) return -1; d = i; } if (d < 0) return -1;
+  const [ux, uz, l] = way(d); let at = -1, most = Math.max(l, 3.9);
+  for (let i = s; i < e; i++) { const [x, z, m] = way(i), out = ((vxy[i * 2] - vxy[d * 2]) * -uz + (vxy[i * 2 + 1] - vxy[d * 2 + 1]) * ux) * 0.01; if (i !== d && (vf[i] & 3) === 2 && x * ux + z * uz > 0.95 && m > most && Math.abs(out) < 2) { at = i; most = m; } }
+  return at;
+}
 /** Measure the ground before every front door, in decimetres. Houses at the edge of the sidewalk have their door at its level, and steps end before it. */
 /** Many outlines hold the porch as well: then the front wall of the game stands where the posts are, and the stairs would have to go into it. A page that has seen such a porch moves the wall back, as far as porch and stairs need, if the house stands free. */
 function withdraw(a: Pack['a'], size: number, cls: Uint8Array, border: (x: number, z: number) => number) {
@@ -735,7 +743,7 @@ export function lookOf(a: Pack['a'], b: number): Look {
   if (!page && !made && era >= 2009 && L.top === TOP.MANSARD) L.top = TOP.STONE;
   if (page) bookish(L, page, a, b);
   const nook = ((a as Record<string, unknown>).bnook as Int8Array | undefined)?.[b]; if (nook && !shop && !made && page?.bay !== 'none') { L.nook = L.seen = true; if (!L.bay) L.bay = 1; if (nook < 2) L.door = nook > 0 ? 0.16 : 0.84; if (L.porch === W.WIDE || L.porch === W.STACK) L.porch = W.POSTS; if (L.drive) { L.drive = undefined; L.plan! &= ~PLAN.CAPS; } }
-  if (page?.bay === 'turret' && pitched && !made) L.tower = true; // under a gable stands a round tower with a pointed roof
+  if (page?.bay === 'turret' && pitched && !made) { L.tower = true; const o = beside(a, b); if (o >= 0) { L.towerOn = o; L.bay = 0; L.nook = false; L.seen = true; } } // under a gable stands a round tower with a pointed roof
   if (L.top === TOP.METAL && (L.mark & 3) === MARK.FRIEZE && era >= 1903 && !made && st <= STYLE.COURTYARD) L.mark = (L.mark & ~3) | (st === STYLE.FRAME ? 0 : MARK.CORBEL); // the broad painted frieze under it was over by then
   L.type = based(a, b, L.type);
   if (page?.floors && !L.open && L.unit < 2.6) while (L.b0 > 0.3 && L.unit < 2.6) { L.b0 -= 0.15; storey(L, page.floors, a, b); } // the survey leaves no room for such a high ground floor
