@@ -830,4 +830,5 @@ export const oldtown: Page[] = [
   { at: [443.2, 214.8], what: '623 West Armitage Avenue: Narrow black two storey house (street photo of 2023)', kind: 'modern', type: 'slabs', wall: 0x2b2c2f, frame: 'oxblood', trim: 'dark', floors: 2, high: 8.6, flat: true, made: true, side: 0x2b2c2f, top: 'coping', edge: 'none', bay: 'none', porch: 'none', win: 'small' },
   { at: [670.7, 210.0], what: '515 West Armitage Avenue: Red brick three storey house with dark cornice at the alley (street photo of 2023)', floors: 3, wall: 0x8a4a3c, top: 'metal', metal: 'black', win: 'tall', door: 0.9, base: 1.8, marks: ['garden'] },
   { at: [569.6, 207.8], what: 'No number on the map: dark red brick (street photo of 2023)', flat: true, wall: 0x7d4a42 },
+  { at: [1241.7, 721.2], what: '1720 N Wells Street at St. Paul Avenue, the end of the Crilly row: red-brown brick, bays of cream metal, a black shop front (street photo of 2022)', kind: 'brick', flat: true, floors: 3, high: 11.6, wall: 0x7c483b, side: 0x7c483b, shop: false, made: true, bay: 'none', top: 'coping', edge: 'none', porch: 'none', win: 'tall', frame: 'black' },
 ];

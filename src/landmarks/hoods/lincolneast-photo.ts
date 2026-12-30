@@ -12,7 +12,7 @@ const DARK = 0x26282b, SLATE = 0x4c5258;
 
 /** One of the narrow houses of the 1970s along the south side of Lincoln Avenue: its whole front is glass that leans back between two walls of brown brick, over a low foot of boards. */
 function leaning(k: Kit, a: XZ, b: XZ, h: number, o: { rail?: boolean; high?: boolean; seed?: number } = {}) {
-  const p = k.wall(...a, ...b), S = p.draw, r = Math.hypot(b[0] - a[0], b[1] - a[1]) / 2, br = mute(0x7c5240), x = (y: number) => 1.45 - (y / h) * 1.3, X = (y: number, d = 0) => x(y) - 0.22 + d, mid = h * 0.52, foot = 1.15, metal = 0x7d817c;
+  const p = k.wall(...a, ...b), S = p.draw, r = Math.hypot(b[0] - a[0], b[1] - a[1]) / 2, br = mute(0x7c5240), x = (y: number) => 1.45 - (y / h) * 1.3, X = (y: number, d = 0) => x(y) - 0.22 + d, mid = h * 0.52, foot = 1.15, metal = 0x5f645f;
   for (const s of [1, -1]) { const z0 = s * r, z1 = s * (r - 0.3); S.quad([-0.02, -0.5, z0], [x(0), -0.5, z0], [x(h), h, z0], [-0.02, h, z0], br, B, true); S.quad([x(0), -0.5, z1], [-0.02, -0.5, z1], [-0.02, h, z1], [x(h), h, z1], br, B, true); S.quad([x(0), -0.5, Math.max(z0, z1)], [x(0), -0.5, Math.min(z0, z1)], [x(h), h, Math.min(z0, z1)], [x(h), h, Math.max(z0, z1)], br, B); }
   const w = r - 0.3, sheet = (y0: number, y1: number, za: number, zb: number, c: number, code: number, d = 0) => S.quad([X(y0, d), y0, za], [X(y0, d), y0, zb], [X(y1, d), y1, zb], [X(y1, d), y1, za], c, code);
   sheet(-0.5, foot, w, -w, 0x6e6a60, M.BOARDS, 0.04); sheet(foot, mid - 0.2, w, -w, 0x3f5257, M.GLASS); sheet(mid - 0.2, mid + 0.25, w, -w, metal, 0, 0.03); sheet(mid + 0.25, h - 0.45, w, -w, 0x4a5f62, (o.seed ?? 0) % 2 ? M.WINDOW : M.GLASS); sheet(h - 0.45, h, w, -w, metal, 0, 0.05);

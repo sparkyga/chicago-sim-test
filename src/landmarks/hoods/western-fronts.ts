@@ -10,11 +10,11 @@ const checks = (a: string, b: string, n = 0.24): Draw => (c, w, h) => { box(c, 0
 /** 2701: a drive-in, cream walls, a tower of dark blue boards on red tiles at the corner, a second dark slab over the door. */
 const B1: Edge = [-3123.4, -1191.1, -3122.7, -1178.0], B2: Edge = [-3122.7, -1178.0, -3103.0, -1179.0];
 function burgers(k: Kit) {
-  const C = 0xc9b994, NV = 0x262c3a, RD = 0xb0262c, badge = (f: Front, u: number, y: number, x: number) => { f.D.ball(x, y, f.z(u), 0.06, 0.95, 0.95, 16, 0x2f5fa8); f.D.ball(x + 0.04, y, f.z(u), 0.05, 0.84, 0.84, 16, 0xe8a03a); f.D.box(x + 0.09, y, f.z(u), 0.05, 0.62, 1.5, RD, 0); };
+  const C = 0xc9b994, NV = 0x262c3a, RD = 0xb0262c, badge = (f: Front, u: number, y: number, x: number) => { f.sign(u, y, 3.6, 0.9, 'BURGER KING', 0xf0ede4, NV, { x }); };
   for (const e of [B1, B2]) { const f = new Front(k, e), l = f.l; f.sheet(0, l, -0.4, 4.3, C, CUT); f.sheet(0, l, -0.4, 0.9, 0x7d766c, CUT, 0.06); f.crest(0, l, 4.1, 4.6, C, CUT, RD); f.sheet(0, l, 3.9, 4.5, RD, 0, 0.07); }
   const f = new Front(k, B1), s = new Front(k, B2); for (const u of [2, 4.4, 6.8]) { f.glass(u - 0.9, u + 0.9, 1.1, 2.8, 2, { bar: 0xb9bcbe, lit: 1 }); f.bar(u - 1.1, u + 1.1, 3.05, 3.2, 1, 0xb9bcbe); }
   f.D.box(-2.1, 3, f.z(f.l - 2.2), 4.7, 6.2, 4.9, NV, M.BOARDS, 'b'); f.D.box(-2.1, 1.45, f.z(f.l - 2.2), 4.84, 3.2, 5.04, RD, M.TILE, 'b'); f.D.box(-2.1, 3.15, f.z(f.l - 2.2), 5.6, 0.24, 5.8, 0xc3c6c8); f.glass(f.l - 3.6, f.l - 0.9, 0.9, 2.7, 2, { x: 0.38, bar: 0xb9bcbe, lit: 1 }); badge(f, f.l - 2.2, 4.7, 0.32); s.glass(0.9, 3.4, 0.9, 2.7, 2, { x: 0.4, bar: 0xb9bcbe, lit: 1 }); badge(s, 2.2, 4.7, 0.36);
-  s.D.box(-1.4, 2.95, s.z(12), 3.2, 6, 4, NV, M.BOARDS, 'b'); badge(s, 12, 4.7, 0.24); s.glass(10.6, 13.4, 0.1, 2.6, 3, { x: 0.24, door: 12, lit: 1 }); s.bar(9.6, 15.4, 2.85, 3.02, 1.5, 0xc3c6c8); s.wins([7], 1.2, 1.4, 1.5, { rows: 1, trim: C }); s.bar(5.8, 8.2, 3, 3.15, 1, 0xc3c6c8); s.sign(16.6, 3.45, 5, 0.42, 'HOME OF THE BIG ONE', 0xc9ccce, undefined, { x: 0.09 });
+  s.D.box(-1.4, 2.95, s.z(12), 3.2, 6, 4, NV, M.BOARDS, 'b'); badge(s, 12, 4.7, 0.24); s.glass(10.6, 13.4, 0.1, 2.6, 3, { x: 0.24, door: 12, lit: 1 }); s.bar(9.6, 15.4, 2.85, 3.02, 1.5, 0xc3c6c8); s.wins([7], 1.2, 1.4, 1.5, { rows: 1, trim: C }); s.bar(5.8, 8.2, 3, 3.15, 1, 0xc3c6c8); 
 }
 /** 2247: makers of neon signs, a low front of pale green glazed tiles with a balustrade, and the most splendid sign of the avenue over the walk. */
 const E2247: Edge = [-3102.3, -344.5, -3102.2, -338.9];

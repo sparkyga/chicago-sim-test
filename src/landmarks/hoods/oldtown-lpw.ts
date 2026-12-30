@@ -44,7 +44,7 @@ function halsted(k: Kit) {
 const L0 = (a: number, b: number) => Math.abs(a - b) / 2;
 function ivyAt(k: Kit) { const p = k.at(1124.4, 468.2, 0); p.draw.cyl(0, 0, 0, 2.6, 0.06, 0.04, 5, 0x5a4636); p.draw.ball(0, 3.2, 0, 1.0, 1.5, 1.0, 8, 0x5d7a3c, M.FOLIAGE); }
 /** 1842 to 1846, three houses of a brickmaker, 1873: shutters are gone, but the arched caps and the brackets are all there; gardens behind iron. */
-function w1842(k: Kit) { const p = k.wall(1119.73, 447.31, 1119.33, 428.72), L = 9.3; yard(k, p, L, 5.2, 3.0, 1.3); garden(p, [[3.6, 7.5, 0.7, 0.9], [3.6, 5.6, 0.7, 0.9], [3.6, 0.6, 0.7, 0.9], [3.4, -1.6, 0.8, 1.9, 0x3a5a34], [3.6, -5.0, 0.7, 0.9], [3.6, -7.4, 0.7, 0.9]]); }
+function w1842(k: Kit) { const p = k.wall(1119.73, 447.31, 1119.33, 428.72), L = 9.3; yard(k, p, L, 5.2, [4.7, -4.65], 1.3); garden(p, [[3.6, 7.5, 0.7, 0.9], [3.6, 6.4, 0.6, 0.8], [3.6, 0.6, 0.7, 0.9], [3.4, -1.6, 0.8, 1.9, 0x3a5a34], [3.6, -2.9, 0.6, 0.8], [3.6, -7.4, 0.7, 0.9]]); }
 
 // The east side, from the south. The reader looks east, so +z is north.
 function e1803(k: Kit) { const C = 0xe2d7b4, { p, S } = front(k, [1153.8, 558.99, 1154.05, 566.31], { h: 10.2, wall: C, code: CUT, trim: 0xcfc4a2, frame: 0x4c5458, rows: [{ y: 7.0, h: 1.7, w: 0.95, z: [2.3, 0, -2.3] }, { y: 3.4, h: 2.3, w: 1.15, z: [0, -2.3] }, { y: 0.5, h: 1.3, w: 1.15, z: [0, -2.3] }], bands: [[9.9, 0.2, 0xcfc4a2], [6.4, 0.14, 0xcfc4a2]] }); door(S, 2.8, 2.3, 0x4d5b46, { trim: 0xcfc4a2, h: 2.5 }); stoop(p, 2.3, 2.8, 1.3, 0x6d7478, { land: 1.0, run: 3.0 }); garden(p, [[0.9, -0.5, 0.6, 1.0], [0.9, -2.4, 0.6, 1.4, 0x3a5a34]]); }
@@ -83,6 +83,8 @@ function e1835(k: Kit) { const C = 0xd3d5d2, { p, S, L } = cottage(k, [1147.88, 
 
 export function lincolnParkWest(g: Game) {
   for (const w of [[1125.2, 560.4, 1122.4, 533.6], [1126.2, 515.8, 1119.3, 428.7], [1147.9, 460.6, 1148.2, 481], [1152.1, 481.4, 1154, 535.1], [1150.6, 536.5, 1154, 566.3]] as const) clearWall(g, w[0], w[1], w[2], w[3], 4.6, { trees: false, plants: true, furniture: false, doors: false });
+  // Where a front has steps of its own, those that the rules put up go.
+  for (const w of [[1125.2, 560.4, 1122.4, 533.6], [1121.6, 494.5, 1120.3, 464.9], [1152.1, 481.4, 1152.9, 502.8]] as const) clearWall(g, w[0], w[1], w[2], w[3], 4.6, { trees: false, furniture: false, doors: true });
   houses(1124, 549, w1806, w1808, w1810); houses(1125, 505, w1824); houses(1121, 479, halsted); houses(1120, 438, w1842);
   houses(1152, 551, e1803, e1807, e1811); houses(1153, 520, e1813, e1817, whites); houses(1152, 492, e1823, e1827, e1829); houses(1148, 470, e1831, e1835);
 }
