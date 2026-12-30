@@ -33,7 +33,12 @@ Rides are off along the street, by up to five metres, and not by the same amount
 - 1433 W Addison and 2313 W Addison: no usable photo. 1450 W Addison is a garden behind a wall since 2024 at the latest: the house is taken out.
 - 2241 W Roscoe, 2208, 2212, 2216 and 2311 W Roscoe differ from their photos in details and are still as an earlier round drew them.
 - Loggias and deep balconies are dark fields with a railing, nobody can stand in them.
-- The side streets were not walked. Dusk, snow and a phone were not looked at. Triangles and draw calls were not measured.
+- The side streets were not walked. Dusk, snow and a phone were not looked at.
+
+## Checks
+
+`tsc`, `book` 10/10, `near` 8/8, `papers` 33/33, `free` 12/12, `fronts` 9/9. `houses` 3/4: `hung.ts` does not know the new places by hand yet. Not run: `walk`, `walkfree`, `green` and the full set.
+Six views on Damen, Addison, Roscoe and Belmont with `cost.mjs --near 320`, against the commit this round began with: 640 k triangles on average before and after, two to six draw calls more in a view (part of that comes from other jobs).
 
 ## To be made again
 
