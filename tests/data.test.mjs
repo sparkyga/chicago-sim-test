@@ -229,17 +229,20 @@ const middles = ({ a, m }) => Array.from(a.bstyle ?? [], (_, b) => { const s = a
 const onMap = (() => { const { a } = read('overview.bin'), { w, h, res } = man.overview; return (x, z) => { const u = Math.floor((x - man.x0) / res), v = Math.floor((z - man.z0) / res); return u >= 0 && v >= 0 && u < w && v < h ? a.cls[v * w + u] : 0; }; })();
 
 test('around the map: the index lists what is there, and every tile is well formed', () => {
-  assert.deepEqual(readdirSync(new URL('beyond/', D)).filter((f) => /_/.test(f)).sort(), around.near.map(([i, j]) => `${i}_${j}.bin`).sort());
+  assert.deepEqual(readdirSync(new URL('beyond/', D)).filter((f) => /_/.test(f)).sort(), [...around.near.map(([i, j]) => `${i}_${j}.bin`), ...around.rows.filter((r) => r[3]).map(([i, j]) => `r${i}_${j}.bin`)].sort());
   assert.equal(around.far.at(-1)[2] + around.far.at(-1)[3], farBin.length);
   assert.equal(around.x0 + around.around * around.tile, man.x0, 'its tiles carry on the far tiles of the map');
   assert.equal(around.z0 + around.around * around.tile, man.z0);
   assert.equal(around.tile, man.far * man.chunk);
-  let rows = 0, lamps = 0;
-  around.far.forEach((f, i) => {
-    const { a } = tileOf(f, i);
-    for (const [x, ...rest] of [['rx', 'rz', 'rl', 'rw', 'ra', 'ry', 'rh', 'rs', 'rd', 'rp'], ['kx', 'ky', 'kg', 'kh', 'kr'], ['mx', 'mz', 'my', 'mk'], ['vx', 'vz', 'vu', 'vw', 'vy', 'vs']]) if (a[x]) for (const k of rest) assert.equal(a[k].length, a[x].length, `tile ${i} ${k}`);
-    rows += a.rx?.length ?? 0; lamps += a.mx?.length ?? 0;
-  });
+  // Every tile lies in one square of rows at most, and in the files each tile has as many of everything as the counts say.
+  const own = new Set(); let rows = 0, lamps = 0;
+  for (const [i, j, n] of around.rows) for (let q = 0; q < n * n; q++) { const k = `${i + (q % n)} ${j + Math.floor(q / n)}`; assert.ok(!own.has(k), k); own.add(k); }
+  const whole = (a, f, groups) => { for (const [c, ...names] of groups) { const n = a[c].reduce((s, v) => s + v, 0); assert.equal(a[c].length, a.ti.length); for (const k of names) assert.equal(a[k]?.length ?? 0, n, `${f} ${k}`); } };
+  for (const [i, j, n, has] of around.rows) if (has) {
+    const { a } = read(`beyond/r${i}_${j}.bin`); whole(a, `r${i}_${j}`, [['rn', 'rx', 'rz', 'rl', 'rw', 'ra', 'ry', 'rh', 'rs', 'rd', 'rp'], ['kn', 'kx', 'ky', 'kg', 'kh', 'kr']]);
+    assert.ok(a.ti.every((v) => v >= i && v < i + n) && a.tj.every((v) => v >= j && v < j + n), `r${i}_${j}`); rows += a.rx?.length ?? 0;
+  }
+  { const { a } = read('beyond/lights.bin'); whole(a, 'lights', [['mn', 'mx', 'mz', 'my', 'mk'], ['vn', 'vx', 'vz', 'vu', 'vw', 'vy', 'vs']]); lamps = a.mx.length; }
   assert.ok(rows > 50000 && lamps > 50000, `${rows} rows, ${lamps} lamps`);
   const { a, m } = read('beyond/plan.bin');
   assert.equal(a.a.length, m.aw * m.ah); assert.equal(a.b.length, m.bw * m.bh);
@@ -250,7 +253,7 @@ test('around the map: the index lists what is there, and every tile is well form
 test('no building stands both on the map and around it, or in the skyline as well', () => {
   const all = [...around.far.map((f, i) => tileOf(f, i)), ...around.near.map(([i, j]) => read(`beyond/${i}_${j}.bin`))].flatMap(middles);
   const twice = all.filter(([x, z]) => [[0, 0], [5, 0], [-5, 0], [0, 5], [0, -5]].every(([u, v]) => onMap(x + u, z + v)));
-  assert.ok(all.length > 30000, `${all.length} buildings`);
+  assert.ok(all.length > 30000 && all.every(([x, z]) => Number.isFinite(x + z)), `${all.length} buildings`);
   assert.deepEqual(twice, []);
   // Towers: outlines that begin at the ground, against the middles of the others.
   const { a, m } = read('skyline.bin'), T = [];
@@ -263,7 +266,9 @@ test('no building stands both on the map and around it, or in the skyline as wel
 test('the download stays small', () => {
   const size = (p) => readFileSync(new URL(p, D)).length, MB = 1e6;
   assert.ok(size('overview.bin') < 3.2 * MB && size('skyline.bin') < 0.4 * MB, 'what the first picture needs');
-  assert.ok(size('beyond/plan.bin') + size('beyond/far.bin') < 7 * MB, 'what is loaded after it');
+  assert.ok(size('beyond/plan.bin') + size('beyond/far.bin') < 2.6 * MB, 'what is loaded after it');
+  assert.ok(size('beyond/lights.bin') < 0.8 * MB, 'and when it gets dark');
+  for (const [i, j, , has] of around.rows) if (has) assert.ok(size(`beyond/r${i}_${j}.bin`) < 0.16 * MB, `r${i}_${j}`);
   for (const [i, j] of around.near) assert.ok(size(`beyond/${i}_${j}.bin`) < 0.15 * MB, `${i}_${j}`);
 });
 

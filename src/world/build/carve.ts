@@ -18,17 +18,37 @@ const level = (r: Room, i: number, x: number, z: number) => {
   return (q[o] * (1 - f) + q[o + 1] * f) * (1 - t) + (q[o + N] * (1 - f) + q[o + N + 1] * f) * t;
 };
 
-/** Roadway that is steeper than one in two is no road but the slope below the end of a bridge: concrete. */
+const PAVED = new Set<number>([C.ALLEY, C.SERVICE, C.PARKING, C.PAVED, C.SIDEWALK, C.PLAZA]), SOIL = new Set<number>([C.LAWN, C.GRASS, C.MEADOW, C.WOODS, C.DIRT, C.BALLAST]);
+/** Roadway that is steeper than one in two is no road but the slope below the end of a bridge: concrete. The map has made concrete of single triangles of a bank, those as steep as a wall, and a bank came out in
+ *  teeth: steep paving between them is concrete too, and a few square metres of concrete in a steep bank of grass or gravel are the same as the rest of it. */
 export function slopes(g: { pos: Float32Array; nrm: Int8Array; cls: Uint8Array; idx: Uint32Array }, soil: number) {
-  const { pos: p, nrm, cls, idx } = g, twin = new Map<number, number>(), more: number[] = [];
+  const { pos: p, nrm, cls, idx } = g, as = new Map<number, number>(), twin = new Map<number, number>(), more: number[] = [], kind: number[] = [], corner = new Map<number, number[]>(), key = (i: number) => Math.round(p[i * 3] * 50) * 40000 + Math.round(p[i * 3 + 2] * 50), walls: number[] = [];
+  /** Area on the ground if it is steeper than that, or 0. */
+  const steep = (t: number, k = 0.5) => { const A = idx[t] * 3, B = idx[t + 1] * 3, D = idx[t + 2] * 3, ux = p[B] - p[A], uy = p[B + 1] - p[A + 1], uz = p[B + 2] - p[A + 2], vx = p[D] - p[A], vy = p[D + 1] - p[A + 1], vz = p[D + 2] - p[A + 2], x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx; return Math.hypot(x, z) < k * Math.abs(y) ? 0 : Math.abs(y) / 2; };
   for (let t = 0; t < soil; t += 3) {
-    const [i, j, k] = [idx[t], idx[t + 1], idx[t + 2]]; if (cls[i] !== C.STREET && cls[i] !== C.HIGHWAY || Math.max(p[i * 3 + 1], p[j * 3 + 1], p[k * 3 + 1]) - Math.min(p[i * 3 + 1], p[j * 3 + 1], p[k * 3 + 1]) < 0.7) continue;
-    const u = [0, 1, 2].map((c) => p[j * 3 + c] - p[i * 3 + c]), v = [0, 1, 2].map((c) => p[k * 3 + c] - p[i * 3 + c]), n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; if (Math.hypot(n[0], n[2]) < 0.5 * Math.abs(n[1])) continue;
-    for (const c of [0, 1, 2]) { const o = idx[t + c]; let w = twin.get(o); if (w === undefined) { twin.set(o, (w = cls.length + more.length)); more.push(o); } idx[t + c] = w; }
+    const [i, j, k] = [idx[t], idx[t + 1], idx[t + 2]]; if (cls[i] === C.WALL && steep(t)) walls.push(t);
+    if (cls[i] !== C.STREET && cls[i] !== C.HIGHWAY || Math.max(p[i * 3 + 1], p[j * 3 + 1], p[k * 3 + 1]) - Math.min(p[i * 3 + 1], p[j * 3 + 1], p[k * 3 + 1]) < 0.7) continue;
+    if (steep(t)) as.set(t, C.WALL);
   }
+  if (walls.length) {
+    for (const t of walls) for (let c = 0; c < 3; c++) corner.set(key(idx[t + c]), []);
+    const near = (t: number) => { let n = 0; for (let c = 0; c < 3; c++) if (corner.has(key(idx[t + c]))) n++; return n; };
+    // The gaps between the teeth, with all corners on concrete. Whatever only touches it stays, or the teeth would grow downhill.
+    const gaps: number[] = []; for (let t = 0; t < soil; t += 3) if (PAVED.has(cls[idx[t]]) && near(t) === 3 && steep(t)) gaps.push(t); for (const t of gaps) { as.set(t, C.WALL); walls.push(t); }
+    for (const t of walls) for (let c = 0; c < 3; c++) corner.get(key(idx[t + c]))!.push(t);
+    // What lies around each piece of concrete.
+    const by = new Map<number, Map<number, number>>(); for (let t = 0; t < soil; t += 3) if (SOIL.has(cls[idx[t]]) && near(t) && steep(t, 0.35)) for (let c = 0; c < 3; c++) { const k = key(idx[t + c]); if (!corner.has(k)) continue; let m = by.get(k); if (!m) by.set(k, (m = new Map())); m.set(cls[idx[t]], (m.get(cls[idx[t]]) ?? 0) + steep(t, 0)); }
+    const seen = new Set<number>();
+    for (const w of walls) if (!seen.has(w)) {
+      const L = [w], sum = new Map<number, number>(), K = new Set<number>(); let area = 0; seen.add(w);
+      for (const t of L) { area += steep(t, 0); for (let c = 0; c < 3; c++) { const k = key(idx[t + c]); if (K.has(k)) continue; K.add(k); for (const o of corner.get(k)!) if (!seen.has(o)) { seen.add(o); L.push(o); } for (const [c2, a] of by.get(k) ?? []) sum.set(c2, (sum.get(c2) ?? 0) + a); } }
+      const [best] = [...sum].sort((p, q) => q[1] - p[1]); if (best && area < 8 && best[1] > area * 1.5) for (const t of L) as.set(t, best[0]);
+    }
+  }
+  for (const [t, to] of as) for (const c of [0, 1, 2]) { const o = idx[t + c], k = o * 64 + to; let w = twin.get(k); if (w === undefined) { twin.set(k, (w = cls.length + more.length)); more.push(o); kind.push(to); } idx[t + c] = w; }
   if (!more.length) return g;
   const pos = new Float32Array(p.length + more.length * 3), N2 = new Int8Array(nrm.length + more.length * 4), K = new Uint8Array(cls.length + more.length); pos.set(p); N2.set(nrm); K.set(cls);
-  more.forEach((o, q) => { pos.set(p.subarray(o * 3, o * 3 + 3), p.length + q * 3); N2.set(nrm.subarray(o * 4, o * 4 + 4), nrm.length + q * 4); K[cls.length + q] = C.WALL; });
+  more.forEach((o, q) => { pos.set(p.subarray(o * 3, o * 3 + 3), p.length + q * 3); N2.set(nrm.subarray(o * 4, o * 4 + 4), nrm.length + q * 4); K[cls.length + q] = kind[q]; });
   return { pos, nrm: N2, cls: K, idx };
 }
 
@@ -104,7 +124,8 @@ export function fronts(a: Record<string, any>, q: number, wide = 4.6): Room[] {
   const at = (i: number) => { const [ax, az, bx, bz] = [0, 1, 2, 3].map((n) => dex[i * 4 + n] * q), l = Math.hypot(bx - ax, bz - az) || 1; return { ax, az, bx, bz, l, nx: -(bz - az) / l, nz: (bx - ax) / l }; }, I: number[] = [];
   for (let i = 0; i < dek.length; i++) if (dek[i] === 5) { const e = at(i); if (e.l < 0.05) continue; I.push(i); for (const n of [0, 2]) { const k = key(dex[i * 4 + n], dex[i * 4 + n + 1]), v = N_.get(k) ?? [0, 0, -1e9, 0]; N_.set(k, [v[0] + e.nx, v[1] + e.nz, Math.max(v[2], dez[i * 2 + n / 2] * 0.01 - det[i] * 0.1 + 0.42), v[3] + 1]); } } // a wall is as thick as its higher end needs, so the true foot is the highest of those found at a corner
   // The nearest roadway in front of every corner of a wall, two metres of it: beyond may lie another one, lower.
-  const h = a.hgt as Int16Array, road = (x: number, z: number, u: number, v: number) => { let y = Infinity, n = 0; for (let d = 1.5; d < 9.5 && n < 4; d += 0.5) { const X = x + u * d, Z = z + v * d; if (X < 0 || Z < 0 || X > 255.9 || Z > 255.9) break; const c = a.cls[Math.floor(Z * 2) * 512 + Math.floor(X * 2)]; if (c === C.STREET || c === C.HIGHWAY) { n++; const i = Math.min(127, X / 2 | 0), j = Math.min(127, Z / 2 | 0); y = Math.min(y, Math.min(h[j * 129 + i], h[j * 129 + i + 1], h[j * 129 + i + 129], h[j * 129 + i + 130]) * 0.01); } } return y; };
+  // A corner on the edge of the block is asked again by the next one, and both have to say the same: there only the heights they share count.
+  const edge = (v: number) => (v < 0.02 ? 0 : v > 255.98 ? 128 : -1), h = a.hgt as Int16Array, road = (x: number, z: number, u: number, v: number) => { let y = Infinity, n = 0; const ex = edge(x), ez = edge(z); for (let d = 1.5; d < 9.5 && n < 4; d += 0.5) { const X_ = x + u * d, Z_ = z + v * d, m = ex < 0 && ez < 0 ? 0 : 0.8, X = Math.min(255.9, Math.max(0, X_)), Z = Math.min(255.9, Math.max(0, Z_)); if (Math.abs(X_ - X) > m + 0.1 || Math.abs(Z_ - Z) > m + 0.1 || !m && (X_ !== X || Z_ !== Z)) break; const c = a.cls[Math.floor(Z * 2) * 512 + Math.floor(X * 2)]; if (c === C.STREET || c === C.HIGHWAY) { n++; const i = Math.min(127, X / 2 | 0), j = Math.min(127, Z / 2 | 0), [i0, i1] = ex < 0 ? [i, i + 1] : [ex, ex], [j0, j1] = ez < 0 ? [j, j + 1] : [ez, ez]; y = Math.min(y, Math.min(h[j0 * 129 + i0], h[j0 * 129 + i1], h[j1 * 129 + i0], h[j1 * 129 + i1]) * 0.01); } } return y; };
   for (const [k, v] of N_) { const [x, z] = k.split(',').map((n) => +n * q), l = Math.hypot(v[0], v[1]) || 1, y = road(x, z, v[0] / l, v[1] / l); if (Math.abs(y - v[2]) < 3) v[2] = y + 0.04; } // farther below lies another road, at the foot of a terrace
   // The walls themselves reach down to it.
   const D = (a.det = det.slice()); for (const i of I) D[i] = Math.min(255, Math.max(D[i], Math.ceil((Math.max(...[0, 1].map((n) => dez[i * 2 + n] * 0.01 - N_.get(key(dex[i * 4 + n * 2], dex[i * 4 + n * 2 + 1]))![2])) + 0.4) * 10)));
