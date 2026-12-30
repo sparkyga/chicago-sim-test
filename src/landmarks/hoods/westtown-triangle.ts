@@ -1,7 +1,7 @@
 import { M } from '../../game/art';
 import type { Shape } from '../../world/build/shape';
 import { cornice, shellTop, win, type Win } from '../exteriors/facade';
-import type { Kit, Place } from '../exteriors/kit';
+import { write, type Kit, type Place } from '../exteriors/kit';
 import type { XZ } from '../exteriors/roofs';
 import { house, rnd } from '../exteriors/townhouses';
 import { inside } from './northcenter-shops';
@@ -68,8 +68,11 @@ export function squareEnds(k: Kit) {
   }
 }
 
-/** The tall bank hall next to them, once a theater: nothing but smooth cream plates over a row of shop glass. */
+/** The tall bank hall next to them, once a theater, after a street picture of 2019: a field of dark grey plates in a broad frame of pale stone, a band of glass at the sidewalk with the bank's board over it. */
 export function bankFront(k: Kit) {
-  const p: Place = k.wall(-1404.74, 1803.1, -1387.83, 1817.21, 5.34), S = p.draw, l = 22; wall(S, l, 4.4, 16, 0xddd5c1, CUT, 0.1); for (const y of [7.3, 10.2, 13.1]) S.quad([0.12, y - 0.025, l / 2], [0.12, y - 0.025, -l / 2], [0.12, y + 0.025, -l / 2], [0.12, y + 0.025, l / 2], 0xb9b09a); for (let j = 1; j < 5; j++) { const z = -l / 2 + (l * j) / 5; S.quad([0.12, 4.4, z + 0.025], [0.12, 4.4, z - 0.025], [0.12, 16, z - 0.025], [0.12, 16, z + 0.025], 0xb9b09a); }
-  S.box(0.08, 2, 0, 0.16, 4.8, l, 0x8f8f8a, CUT, 'k'); for (let j = 0; j < 5; j++) win(S, 0.17, 0.5, -l / 2 + (l * (j + 0.5)) / 5, 3.5, 2.9, { cols: 3, rows: 1, frame: DARK, sill: false, lit: true }); S.box(0.7, 4.2, 0, 1.4, 0.3, l, 0xddd5c1, CUT); S.box(0.1, 16.05, 0, 0.5, 0.2, l + 0.2, 0xb9b09a, CUT);
+  const p: Place = k.wall(-1404.74, 1803.1, -1387.83, 1817.21, 5.34), S = p.draw, l = 22, L = l / 2, FIELD = 0x5a5d5e, LINE = 0x474a4b, STONE = 0xd6d1c4, q = (a: number, b: number, y0: number, y1: number, x: number, c: number) => S.quad([x, y0, b], [x, y0, a], [x, y1, a], [x, y1, b], c); wall(S, l, 3.9, 16, FIELD, 0, 0.1);
+  for (let y = 5.9; y < 15.5; y += 1.95) q(-L, L, y - 0.03, y + 0.03, 0.12, LINE); for (let j = 1; j < 14; j++) { const z = -L + (l * j) / 14; q(z - 0.03, z + 0.03, 3.9, 16, 0.12, LINE); }
+  for (const s of [1, -1]) S.box(0.3, 7.7, s * (L - 0.45), 0.6, 16.6, 0.9, STONE, CUT, 'kb'); S.box(0.3, 15.75, 0, 0.6, 0.7, l, STONE, CUT); S.box(0.1, 16.15, 0, 0.7, 0.14, l + 0.2, 0xb9b09a, CUT);
+  q(-L, L, -0.4, 3.9, 0.1, 0x2c2f31); for (let j = 0; j < 6; j++) { const z = -L + 0.9 + ((l - 1.8) * (j + 0.5)) / 6; if (j === 2) { win(S, 0.12, 0.05, z, 2, 3, { cols: 2, rows: 1, frame: 0xaab0b2, sill: false, lit: true }); for (const e of [0.1, -0.1]) S.box(0.22, 1.2, z + e, 0.05, 0.7, 0.05, 0xc9cdce, 0, 'k'); } else win(S, 0.12, 0.45, z, 3.1, 2.55, { cols: 2, rows: 1, frame: 0xaab0b2, sill: false, lit: j !== 4 }); }
+  S.box(0.22, 3.7, 0, 0.44, 0.95, l - 1.8, 0x2c3f63, 0, 'k'); p.board(7.6, 0.72, (c, w, h) => { c.fillStyle = '#2c3f63'; c.fillRect(0, 0, w, h); write(c, 'FIFTH THIRD BANK', w / 2, h / 2, w * 0.94, h * 0.8, '#eef1f4', { lit: true, weight: 700 }); }, 0.45, 3.7, 4.2, { on: true, px: 60 });
 }

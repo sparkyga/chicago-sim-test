@@ -1,6 +1,7 @@
 import { M } from '../../game/art';
 import { win } from '../exteriors/facade';
 import { SANS, box, write, type Kit, type Place } from '../exteriors/kit';
+import { DARK, Front } from './photo-kit';
 
 /** The large new buildings of the last twenty years, and the large old ones that were turned into something else. No photo of them may be used, so these are the parts that such buildings have here,
  *  at the places that the permits give: metal bays, balconies with a glass rail, a shop, a lobby and a garage door below. */
@@ -69,13 +70,23 @@ export function twins(k: Kit) {
 export const n1355 = (k: Kit) => { mid(k, -3064.63, 1498.31, -3064.49, 1510.45, { h: 15.3, floors: 4, bays: [3.7], w: 3.4, bal: [-0.6], bw: 3.6, metal: 0x3a3d41, wall: 0xc8c2b4, brick: 0x3f4144, ground: [['shop', 8], ['lobby', 4]], no: '1355' }); };
 /** 1523 N Western stands behind its shops, which reach a metre farther to the street. */
 export const n1523 = (k: Kit) => { mid(k, -3070.61, 1187.42, -3070.05, 1209.19, { h: 18, floors: 5, bays: [7.6, -7.6], w: 3.6, bal: [2.6, -2.6], bw: 3.2, metal: 0x2f3236, wall: 0x7d4d3f }); };
-export const n1509 = (k: Kit) => { mid(k, -3069.94, 1228.55, -3069.49, 1248.47, { h: 16.4, floors: 4, bays: [6.4, -6.4], w: 4, bal: [0], bw: 3.8, metal: 0xc7c8c4, wall: 0x73706c, brick: 0x5b5956, ground: [['panes', 8], ['lobby', 4], ['garage', 6.5]], no: '1509' }); };
-/** 1667 N Western at Wabansia: a front to each street, a day nursery at the corner. */
-export function n1667(k: Kit) {
-  mid(k, -3078.41, 833.89, -3077.18, 871.1, { h: 16.2, floors: 4, bays: [15, 5, -5, -15], w: 3.8, bal: [10, 0, -10], bw: 3.2, metal: 0x44484c, wall: 0x7b5345, ground: [['panes', 12, ''], ['shop', 8, 'SCHOONER LEARNING ACADEMY'], ['lobby', 4], ['panes', 8]], no: '1667' });
-  mid(k, -3046.69, 832.85, -3078.41, 833.89, { h: 16.2, floors: 4, bays: [10.5, 0, -10.5], w: 3.8, bal: [5.2, -5.2], bw: 3.2, metal: 0x44484c, wall: 0x7b5345, ground: [['garage', 7], ['panes', 8], ['panes', 8], ['panes', 8]] });
+export const n1509 = (k: Kit) => { mid(k, -3069.94, 1228.55, -3069.49, 1248.47, { h: 16.4, floors: 4, bays: [6.4, -6.4], w: 4, bal: [0], bw: 3.8, metal: 0x3a3d40, wall: 0x6f5747, brick: 0x6f5747, ground: [['panes', 8], ['lobby', 4], ['garage', 6.5]], no: '1509' }); };
+/** 1667 N Western at Wabansia, after street pictures of 2023: red brown brick, windows flush with it and crossed by pale bars, balconies as dark holes behind a grey plate, shops in grey stone below. */
+const W1667 = 0x744c3c, HOLES: [u: number, w: number, hole: boolean][] = [[1.7, 2.1, true], [3.9, 1, true], [6.5, 2.3, false], [8.9, 1, false], [11.3, 2.3, false], [13.8, 1, true], [16, 2.1, true]];
+function holed(f: Front, halves: [number, number][]) {
+  f.sheet(0, f.l, 4.1, 16, W1667, M.BRICK); f.sheet(0, f.l, -0.4, 4.1, 0x918c81, CUT); f.bar(0, f.l, 4, 4.25, 0.12, 0x8c877d, CUT); f.bar(0, f.l, 15.7, 16.2, 0.16, 0x8c877d, CUT);
+  for (const [u0, s] of halves) for (const y of [5.2, 8.9, 12.6]) for (const [d, w, hole] of HOLES) { const u = u0 + s * d; if (hole) { f.sheet(u - w / 2, u + w / 2, y, y + 2.4, 0x1f1c1a, 0, 0.06); f.bar(u - w / 2 - 0.05, u + w / 2 + 0.05, y, y + 0.85, 0.12, 0x8a8c8c, 0); } else f.wins([u], y, w, 2.3, { cols: w > 2 ? 2 : 1, rows: 2, frame: 0xc9c6bd, trim: 0x8c877d }); }
 }
-export const n1741 = (k: Kit) => { mid(k, -3079.21, 733.3, -3078.64, 753.73, { h: 14.6, floors: 4, base: 3.6, bays: [6.8, -6.8], w: 3.8, bal: [2.4, -2.4], bw: 3, metal: 0x2f3236, wall: 0x8a5a48 }); };
+export function n1667(k: Kit) {
+  { const f = new Front(k, [-3078.41, 833.89, -3077.18, 871.1]); holed(f, [[0.4, 1], [f.l - 0.4, -1]]); for (const u of [5, 13, 24, 32.5]) f.glass(u - 2.8, u + 2.8, 0.45, 3.1, 4, { lit: 0.8, door: u - 1.9 }); f.glass(17.6, 20, 0.05, 3, 2, { door: 18.8, lit: 1 }); f.sign(13, 3.5, 5.4, 0.55, 'SCHOONER LEARNING', 0xf4f1ea, 0xa83a50); f.lamps([1, 9, 16.6, 21, 28.2, 36.2], 2.5); }
+  { const f = new Front(k, [-3046.69, 832.85, -3078.41, 833.89]); holed(f, [[0, 1], [f.l, -1]].map(([a, b]) => [a ? a - 0.2 : 0.2, b]) as [number, number][]); for (const u of [12, 19, 27]) f.glass(u - 2.6, u + 2.6, 0.45, 3.1, 4, { lit: 0.8 }); f.D.box(0.08, 1.5, f.z(4.6), 0.1, 3, 5.4, 0x8a8c8c, M.CORRUGATED, 'kb'); }
+}
+/** 1741, after a street picture of 2023: dark grey plates at the left, orange brown brick with tall dark windows at the right, one dark band over a floor of glass. */
+export function n1741(k: Kit) {
+  const f = new Front(k, [-3079.21, 733.3, -3078.64, 753.73]), l = f.l, D = 0x3c434b, m = 8.2; f.sheet(m, l, 4, 14.4, 0xa0714f, M.BRICK); f.sheet(0, m, 4, 14.4, D, 0, 0.12); f.bar(0, l, 3.3, 4.7, 0.2, D); f.sheet(0, l, -0.4, 3.3, 0x2b2f33, 0); f.bar(0, l, 14.2, 14.6, 0.16, D);
+  for (let y = 5.6; y < 14; y += 1.1) f.sheet(0, m, y, y + 0.03, 0x333940, 0, 0.13); for (const y of [5.4, 8.5, 11.6]) { for (const [u, w] of [[2, 2.2], [5.6, 2.2]]) f.glass(u - w / 2, u + w / 2, y, y + 2, 2, { x: 0.14, lit: 0.4 }); f.wins([9.8, 12, 15.4, 17.6, 19.4], y - 0.2, 1, 2.3, { rows: 1, frame: DARK, trim: 0xb58a68 }); }
+  for (const [a, b] of [[0.6, 6.4], [6.8, 9], [9.6, 14.6], [15, l - 0.6]]) f.glass(a, b, 0.25, 2.9, Math.round((b - a) / 1.3), { lit: 0.8, ...(b - a < 3 ? { door: (a + b) / 2 } : {}) });
+}
 
 /** The store at 1360 N Ashland: brick piers under a dark band all round, the entrance block toward the parking lot, a loading end, and a yard for plants behind a high fence. */
 export function lowes(k: Kit) {
@@ -154,7 +165,7 @@ export function n2154(k: Kit) {
 /** 1940 W North, 2018, after its page: a dark ground floor with two shops and the door between them. */
 export function n1940(k: Kit) { const p = k.wall(-2224.58, 1043.9, -2209.51, 1043.7); floor(p, 15.1, SHOP, [['shop', 6], ['lobby', 3], ['shop', 6]], 0x3a3b3d, '1940'); p.draw.box(0.2, 14.1, 0, 0.5, 0.24, 15.3, 0x26282a); }
 /** 2351 W North, 2021: six flats over a shop. The long side to the west has an alley. */
-export const n2351 = (k: Kit) => { mid(k, -3052.71, 1083.54, -3064.68, 1083.59, { h: 14.8, floors: 4, bays: [3.6], w: 3.8, bal: [-2.2], bw: 5.4, metal: 0x8a6242, wall: 0x6f6a64, brick: 0x3f4144, ground: [['lobby', 3.4], ['shop', 8]], no: '2351' }); };
+export const n2351 = (k: Kit) => { mid(k, -3052.71, 1083.54, -3064.68, 1083.59, { h: 14.8, floors: 4, bays: [3.6], w: 3.8, bal: [-2.2], bw: 5.4, metal: 0x38383b, wall: 0x434346, brick: 0x3f4144, ground: [['lobby', 3.4], ['shop', 8]], no: '2351' }); };
 /** The top floor of 1759 W Division on Wood Street: the survey saw a roof deck behind it and left the wall out. */
 export function wood1759(k: Kit) {
   const p = k.wall(-1847.72, 1896.9, -1847.55, 1905.8, 5.59), D = p.draw; D.box(-0.12, 9.7, 0, 0.34, 5.2, 9, 0x814c40, M.BRICK, 'b'); p.bump(-0.3, 0.05, -4.5, 4.5, 7.1, 12.3);
@@ -167,10 +178,10 @@ export function hotel(k: Kit) {
   }
 }
 
-/** Club Lucky at Wabansia and Honore: its name in pink neon over the corner, on a dark board that looks at both streets. The board itself is a guess. */
+/** Club Lucky at Wabansia and Honore, after a street picture of 2019: a board that hangs out at the corner, the first word across, the second going down, and one dark band over the windows of both streets. */
 export function lucky(k: Kit) {
-  const p = k.at(-1969.2, 837.6, -3 * Math.PI / 4), D = p.draw; D.box(0.1, 4.7, 0, 0.5, 1.9, 4.6, 0x1c1d22, 0); D.box(0.1, 5.72, 0, 0.6, 0.14, 4.8, 0xb23a5c); D.box(0.1, 3.68, 0, 0.6, 0.14, 4.8, 0xb23a5c); p.bump(-0.2, 0.4, -2.4, 2.4, 3.6, 5.8);
-  letters(p, 'CLUB', 2.5, 0.85, 0.38, 5.1, 0, '#ff9dbd'); letters(p, 'LUCKY', 3.4, 0.85, 0.38, 4.2, 0, '#ff9dbd');
+  const p = k.at(-1969.2, 837.6, -3 * Math.PI / 4), D = p.draw, K = 0x1c1d22, P = 0xb23a5c; D.box(1.15, 6.3, 0, 1.9, 0.8, 0.24, K); D.box(1.45, 4.75, 0, 0.8, 2.4, 0.24, K); D.box(1.15, 6.74, 0, 2, 0.08, 0.3, P); D.box(1.45, 3.52, 0, 0.9, 0.08, 0.3, P); for (const y of [6.5, 5]) D.box(0.4, y, 0, 1.1, 0.07, 0.07, K); p.bump(0.2, 2.1, -0.15, 0.15, 3.5, 6.8);
+  for (const s of [1, -1]) { p.frame(0, 0, s * 0.13, -s * Q); const x = -s * 1.15, x2 = -s * 1.45; letters(p, 'CLUB', 1.6, 0.6, 0.02, 6.3, x, '#ffd9e4'); [...'LUCKY'].forEach((c, i) => letters(p, c, 0.62, 0.5, 0.02, 5.66 - i * 0.46, x2, '#ffd9e4')); p.frame(); }
   // One dark band over the windows of both streets, in place of the made-up shop names.
   for (const [a, b, c, d] of [[-1968.9, 837.3, -1954.4, 836.9], [-1969.5, 812.7, -1968.9, 837.3]]) { const q = k.wall(a, b, c, d), l = Math.hypot(c - a, d - b); q.draw.box(0.16, 3.42, 0, 0.34, 1.05, l, 0x1c1d22, 0, 'k'); q.draw.box(0.2, 3.97, 0, 0.42, 0.08, l + 0.1, 0xb23a5c); if (l < 20) letters(q, 'RESTAURANT', 4.6, 0.55, 0.36, 3.42, -1.5, '#f2efe6'); }
 }
