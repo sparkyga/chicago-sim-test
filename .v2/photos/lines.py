@@ -26,7 +26,7 @@ def kept(part, own=False):
     here = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lines'); out = {}
     for f in [f'{here}/{part}.txt'] if own else sorted(f for f in glob.glob(f'{here}/{part}*.txt') if re.fullmatch(re.escape(part) + r'([^a-z].*)?\.txt', os.path.basename(f))):
       for s in (open(f) if os.path.exists(f) else []):
-        if (m := re.match(r'(-?[\d.]+),(-?[\d.]+)\|([\d-]+)\|([\d.-]+)\|(.*)', s)) and (l := line('0|' + m[5])):
+        if (m := re.match(r'(-?[\d.]+),(-?[\d.]+)\|([\d-]+)\|([\d.-]+)\|(.*)', s)) and (l := line('0|' + m[5])) and l['see'] in 'yp':
             at = (float(m[1]), float(m[2])); was = out.get(at)  # of two lines for a house one in PART-own.txt counts, then the clearer one, then the newer picture
             if not was or (f.endswith('-own.txt'), l['see'] == 'y', m[3]) > (out[at][3], was[2]['see'] == 'y', was[0]): out[at] = (m[3], float(m[4]), l, f.endswith('-own.txt'))
     return {k: v[:3] for k, v in out.items()}

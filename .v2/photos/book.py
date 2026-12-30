@@ -113,7 +113,7 @@ def page(l, b, j, old):
     if not shop and re.search(r'(enclosed|closed|glazed|glassed|screened)[- a-z]* porch|sun ?porch|porch[a-z ]* (closed|enclosed|glazed)', note): p['porch'] = 'closed'
     p['upper'] = None; tone = r'(white|cream|yellow|tan|beige|light ?gr[ae]y|dark ?gr[ae]y|gr[ae]y|black|light ?blue|dark ?blue|blue|green|brown|red)'
     if not shop and n > 1 and m == 'brick' and (u := re.search(tone + r'[a-z ]* (boards|siding|shingles|panels)[a-z ,]* (above|upstairs|over the (ground|first|lower)|on (the )?(upper|second|top)|on top)|(?:upper|second|top) (?:floors?|part|storey)[a-z ]* (?:of|in|with) ' + tone + r'[a-z ]* (boards|siding|shingles)', note)): p['upper'] = HEX[WALL.index('paint ' + (u[1] or u[6]).replace(' ', '').replace('gray', 'grey'))]
-    elif not shop and n > 1 and m in ('boards', 'shingles') and p['kind'] == 'frame' and re.search(r'brick[a-z ,]* (below|ground floor|first floor|lower floor)|(ground|first|lower) floor (of|in) [a-z ]*brick', note):
+    elif not shop and n > 1 and m in ('boards', 'shingles') and p['kind'] == 'frame' and re.search(r'brick (below|ground floor|first floor|lower floor)|(ground|first|lower) floor (of|in) [a-z ]*brick', note):
         u = re.search(tone.replace('light ?gr[ae]y|', '') + r'[a-z ]*brick', note); p['upper'] = HEX[p['wall']]; p['kind'] = 'brick'; p['wall'] = WALL.index('brick ' + {'light grey': 'grey', 'dark grey': 'grey', 'beige': 'tan', 'gray': 'grey', 'green': 'brown', 'blue': 'grey'}.get(u[1], u[1]) if u and 'brick ' + u[1] in WALL else 'brick brown')
     p['row'] = min(q, 35) or None; p['sashes'] = l['sashes'] if re.fullmatch(r'([1-9Bw] ?)+', l['sashes']) else None
     p['leaf'] = LEAF.index(l['leaf']) if l['leaf'] in LEAF and not shop else None

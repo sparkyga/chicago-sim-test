@@ -623,7 +623,7 @@ export const seen = photos([
   [-1615.4, -2772.4, '20132300012225100c-3f0--00--6'], // 1615-1617 W Cornelia: symmetrical double house, dark hood over middle doors
   [-1802.6, -2765.1, '200370300120180d04-3f0--00--4'], // 1711 W Cornelia: stone bands, stone base, dark cornice
   [-1906.5, -2808.5, '204110---21-0--104-3f0-e00---'], // 1742-1744 W Cornelia: single wide brown garage door, two pale stone bands
-  [-1900.3, -2751.3, '20425302650-0850-4-3f1--00--2', { upper: 0xd8cb98 }], // 1743 W Cornelia: dark brown wooden porches, brick piers below
+  [-1900.3, -2751.3, '10l25302650-0850-4-3f1--00--2'], // 1743 W Cornelia: dark brown wooden porches, brick piers below
   [-1908.2, -2765.2, '206-7102550-0-4404-3f0--00--1'], // 1745 W Cornelia: porch on brick piers with hipped roof, balcony above it
   [-1940.6, -2808.5, '10o1c410650-1224-4-3f01-00--1', { gable: [5.7, 9.2, 91] }], // 1754 W Cornelia: long unpainted wooden stairs, low brown plank fence
   [-1962.7, -1393.7, '60m27412550-0--4-4-3g0--00--1', { hip: [7.4, 9.9, 1] }], // 1800 W Diversey: two large white window groups, white side wing
