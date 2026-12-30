@@ -268,6 +268,7 @@ test('the download stays small', () => {
   assert.ok(size('overview.bin') < 3.2 * MB && size('skyline.bin') < 0.4 * MB, 'what the first picture needs');
   assert.ok(size('beyond/plan.bin') + size('beyond/far.bin') < 2.6 * MB, 'what is loaded after it');
   assert.ok(size('beyond/lights.bin') < 0.8 * MB, 'and when it gets dark');
+  assert.ok(size('beyond/wide.bin') < 0.7 * MB, 'and in the air');
   for (const [i, j, , has] of around.rows) if (has) assert.ok(size(`beyond/r${i}_${j}.bin`) < 0.16 * MB, `r${i}_${j}`);
   for (const [i, j] of around.near) assert.ok(size(`beyond/${i}_${j}.bin`) < 0.15 * MB, `${i}_${j}`);
 });
