@@ -48,6 +48,11 @@ No fault for a player: parked cars in the bank of The 606 (-1909,647 · -1899,63
 
 Clean when looked at: -3008,672 · -3091,690 · -112,1465 · -2490,-1095 · -1429,-120 · -1972,-2074 · 1720,839 · 1491,1319 · -220,-450 · 851,-3251 · 2175,874.
 
+## Asked for at the end
+
+- **Signs spelled letter by letter** (`spell` in `walls.ts`) with the phone setting, 390 x 780, against the same build without that one branch, both in turn: 0.5 and 0.7 % on two streets, 0.2 and 0.8 % on the two fullest of 16 views straight at shop fronts (4,105 and 3,680 pixels of lettering, 234 and 183 ms a frame). Runs of one view differ by up to 8 %, so all this is within the noise. Drawn in software: that counts the work of the shader, but the cost of reading a texture on the chip of a phone may be another one. Nothing changed.
+- **Iron fences as pale sheets over the water** (761,-2949; 693,-3025; 956,-2460): not seen. Summer, noon at 1280 x 800 and 480 x 270, sunset at 1280 x 800 for two of them, from 25 to 50 m: bars everywhere, fewer from afar. Perhaps mended with the railing at Belmont Harbor. Nothing changed. If somebody sees it again, the window size is needed: the rule is code 40 in `glsl.ts`, by metres to a pixel.
+
 ## Left
 
 - The bank at -1873,1495 has some teeth left at its lower edge.

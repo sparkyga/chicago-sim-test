@@ -273,7 +273,7 @@ const ROWS: [x: number, z: number, no: string, floors: number, high: number, wal
   [-293.6, -1347.8, '2743 North Sheffield Avenue, the back of 2741', 4, 14.6, 0xa06050, 0xa06050, 'brick', 0, 0xc3c0b8],
   [537.7, -81.8, '2119-2121 North Larrabee Street', 2, 6.6, 0xd2c8b4, 0x94583f, 'plain', 0, 0xdcdad3],
 ];
-export const depaulfronts: Page[] = ROWS.map(([x, z, no, floors, high, wall, side, m, shop, roof]) => ({ at: [x, z], what: `${no}: front by facts from a street photo`, kind: shop ? 'store' : m === 'boards' ? 'frame' : 'brick', floors: floors || undefined, base: 0.2, high, flat: true, wall, side, roof, made: true, bay: 'none', porch: 'none', marks: [], edge: 'none', top: 'coping', head: 'none' }));
+export const depaulfronts: Page[] = ROWS.map(([x, z, no, floors, high, wall, side, m, shop, roof]) => ({ at: [x, z], what: `${no}: front by facts from a street photo`, kind: shop ? 'store' : m === 'boards' ? 'frame' : 'brick', floors: floors || undefined, base: 0.2, high, flat: true, level: true, wall, side, roof, made: true, bay: 'none', porch: 'none', marks: [], edge: 'none', top: 'coping', head: 'none' }));
 
 /** Houses whose shape is more than such a front can say: the facts as an ordinary page. */
 const PLAIN: Page[] = [
