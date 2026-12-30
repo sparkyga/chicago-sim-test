@@ -13,6 +13,7 @@ export const HOODS: Parts = {
   northcenter: part(() => import('./hoods/northcenter'), (m) => m.northcenter),
   bucktown: part(() => import('./hoods/bucktown'), (m) => m.bucktown),
   wickerpark: part(() => import('./hoods/wickerpark'), (m) => m.wickerpark),
+  wickerfronts: part(() => import('./hoods/wickerpark-fronts'), (m) => m.wickerfronts),
   today: part(() => import('./hoods/today'), (m) => m.today),
   spires: part(() => import('./hoods/ukrainian-spires'), (m) => m.spires),
   ukrainian: part(() => import('./hoods/ukrainian'), (m) => m.ukrainian),
