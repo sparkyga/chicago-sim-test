@@ -26,6 +26,18 @@ Began on ef04fc82, December 30, 02:12 UTC. Online before the round: 7a18865c.
 | depaul 1 (with lincolneast) | 7beb44fa | main streets (Halsted, Lincoln, Clark, Armitage, Webster, Diversey, Sheffield): 239 fronts read off photos, 24 rows by hand; the round Steppenwolf theater, Park West, the Silsbee row; the chain: 136 and 78 pages | of 44 ordinary houses 16 fit, 21 have one thing wrong, 6 look like another house; Lincoln north of Fullerton, Racine and most of Fullerton from old photos; about 170 large plain houses without a photo |
 | fronts 3 | ce007de2 | pages can say the colour of shop fronts and awnings | porches, hip roofs, bays through the eave, shops along side streets are being mended |
 | bucktown 1 (with gooseisland, lincolnwest) | d977163e | 1,058 houses after a street photo, 846 of them read from car-camera pictures along all main streets, 212 by the chain; 86 fronts by hand, Webster Place and the backs of Clybourn Commons | two thirds of the lines of the side streets are likely, not certain; about 1,900 houses have no picture |
+| northcenter 2, done | a5f02377 | five houses that the chain left in doubt, 3651 N Damen as the new house it is, a walk through the side streets | folded gables on wooden houses with a bay, eleven on 360 views, such as -3095,-3673.9; strips of glass block like a teal plate, seven places; blank upper fronts at three |
+| wickerpark 2, done | 59ded07a | lines of three parts as text; the papered shops on Thomas, Greenview, Bosworth and Noble are homes behind old fronts and stay | in the second round of the chain several lines of Wicker Park and West Town were read off a neighbor, one more was taken out, some more are likely |
+| bucktown 2, done | f44985aa | forty chain houses compared, the clear faults mended; eleven pages are drawn by hand again after a script had lost their mark | 2439 N Greenview has three floors for two high ones |
+
+### Houses of the chain beside their photos
+
+Forty pairs of a part, judged by a fresh helper with one prompt (`.v2/photos/judge.md`). Good is: clearly different and another house together under 10 of 40.
+
+| Part | when | same house | small differences | clearly different | another house |
+| --- | --- | --- | --- | --- | --- |
+| northcenter, first forty | 03:50, first rules | 1 | 14 | 19 | 6 |
+| northcenter, other forty | 04:16, before porches and windows | 0 | 9 | 22 | 9 |
 
 ## Tiles, packs and lists
 
@@ -74,8 +86,11 @@ Waiting: 3651 N Damen (-2347.4,-3153.4), three floors, for `raised.json`; `house
 - ce007de2 (fronts 3): tsc, data, `book near` green.
 - 9ba51e92: `walk street papers crossing curbs yards people` green.
 - d977163e (bucktown 1): tsc, data, `book near` green, no building with two pages of 21,540.
+- a5f02377 (northcenter 2): tsc, data, `book near` green. `free` was red once in two runs there: somebody did not get back to the street from 430.6,-1268.6, height 14.1; seed lost.
 
 ## The full set
+
+In the middle of the round on 3503dfc9, in parts on three machines, without `houses`: running since 04:26. Browser sets A to D on f44985aa or later, on two machines: since 04:30.
 
 ## Numbers
 

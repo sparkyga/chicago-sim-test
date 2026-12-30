@@ -110,6 +110,11 @@ def page(l, b, j, old):
             for w in (('pair', 'tall', 'small') if q > many[p['win']] else ('pair', 'wide', 'triple')):
                 if many[w] == q: p['win'] = w; break
     if p['more2'] & 4 and p.get('metal') is None and m in ('brick', 'stone'): p['metal'] = 'cream' if m == 'stone' or c in ('white', 'cream', 'grey', 'yellow', 'tan') else 'brown'  # a bay that hangs over the first floor is of pressed metal in the game
+    if not shop and re.search(r'(enclosed|closed|glazed|glassed|screened)[- a-z]* porch|sun ?porch|porch[a-z ]* (closed|enclosed|glazed)', note): p['porch'] = 'closed'
+    p['upper'] = None; tone = r'(white|cream|yellow|tan|beige|light ?gr[ae]y|dark ?gr[ae]y|gr[ae]y|black|light ?blue|dark ?blue|blue|green|brown|red)'
+    if not shop and n > 1 and m == 'brick' and (u := re.search(tone + r'[a-z ]* (boards|siding|shingles|panels)[a-z ,]* (above|upstairs|over the (ground|first|lower)|on (the )?(upper|second|top)|on top)|(?:upper|second|top) (?:floors?|part|storey)[a-z ]* (?:of|in|with) ' + tone + r'[a-z ]* (boards|siding|shingles)', note)): p['upper'] = HEX[WALL.index('paint ' + (u[1] or u[6]).replace(' ', '').replace('gray', 'grey'))]
+    elif not shop and n > 1 and m in ('boards', 'shingles') and p['kind'] == 'frame' and re.search(r'brick[a-z ,]* (below|ground floor|first floor|lower floor)|(ground|first|lower) floor (of|in) [a-z ]*brick', note):
+        u = re.search(tone.replace('light ?gr[ae]y|', '') + r'[a-z ]*brick', note); p['upper'] = HEX[p['wall']]; p['kind'] = 'brick'; p['wall'] = WALL.index('brick ' + {'light grey': 'grey', 'dark grey': 'grey', 'beige': 'tan', 'gray': 'grey', 'green': 'brown', 'blue': 'grey'}.get(u[1], u[1]) if u and 'brick ' + u[1] in WALL else 'brick brown')
     p['row'] = min(q, 35) or None; p['sashes'] = l['sashes'] if re.fullmatch(r'([1-9Bw] ?)+', l['sashes']) else None
     p['leaf'] = LEAF.index(l['leaf']) if l['leaf'] in LEAF and not shop else None
     p['more3'] = (1 if l['entry'] == 'recess' and not shop else 0) | (2 if l['entry'] in ('hood', 'porch', 'piers', 'full') and re.search(r'pediment|(small|little|gabled|pointed)[a-z ]*(gable|roof|hood|porch)[a-z ,]* (over|at|above|on)?[a-z ]*(door|entrance|entry|porch|steps|stairs)|gabled (entry |front )?(porch|hood)|gable (over|on|above|at) (the )?(porch|door|entry|steps|stairs)', note) else 0) | (4 if l['entry'] in ('porch', 'piers') and re.search(r'(balcony|terrace|balustrade|rail|railing)[a-z ]* (over|on|above|on top of) (the )?(front |entry )?porch|porch[a-z ]* with (a )?(balcony|terrace)', note) else 0) | (8 if 'glass block' in note or 'glass-block' in note else 0)
@@ -214,6 +219,7 @@ def main():
         if p['sells']: more.pop('sells', None)
         if more.get('sells'): p['more'] = p['more'] & ~4 | 2
         if old and 'at' in old: gone.append(old); stat['guess replaced'] += 1
+        if p['upper'] is not None: more['upper'] = p['upper']
         if p['sashes']: more['sashes'] = p['sashes'].strip()
         if p['hip']: more['hip'] = p['hip']; more.pop('high', None)
         if p['gable']: more['gable'] = p['gable']; more.pop('high', None)
@@ -223,7 +229,7 @@ def main():
         rows.append((streets(b)[0], int((re.match(r'\d+', streets(b)[1]) or [0])[0]), j['at'], letters(p, j['date']), more, j['ad'], l['note'], old if old and 'at' in old else None)); stat['pages'] += 1; stat[p['kind']] += 1; stat['mansards'] += l['roof'] == 'mansard'; stat['wings'] += p['more2'] // 16; stat['hips'] += bool(p['hip']); stat['gables'] += bool(p['gable']); stat['floors unsure'] += p['floors'] is None and not p['more'] & 2
     os.makedirs(f'{D}/{part}', exist_ok=True); rows.sort(key=lambda r: r[:2]); print(dict(stat)); open(f'{D}/{part}/doubt.txt', 'w').write('\n'.join(doubt) + '\n')
     if os.environ.get('DRY'): return
-    js = lambda m: ', { ' + ', '.join(f"{k}: " + (f"0x{v:06x}" if k == 'roof' else f"'{v}'" if isinstance(v, str) else str(v).lower() if isinstance(v, bool) else '[' + ', '.join(f'{q:g}' for q in v) + ']' if isinstance(v, list) else f'{v:.7g}') for k, v in m.items()) + ' }' if m else ''
+    js = lambda m: ', { ' + ', '.join(f"{k}: " + (f"0x{v:06x}" if k in ('roof', 'upper') else f"'{v}'" if isinstance(v, str) else str(v).lower() if isinstance(v, bool) else '[' + ', '.join(f'{q:g}' for q in v) + ']' if isinstance(v, list) else f'{v:.7g}') for k, v in m.items()) + ' }' if m else ''
     clean = lambda s: re.sub(r'\s+', ' ', re.sub(r'[^\x20-\x7e]', '', s)).strip(' -')
     files = {g: open(g).read() for g in glob.glob('src/world/book/*.ts') if not g.endswith(('-photos.ts', 'photo.ts', 'index.ts', 'shelf.ts'))}; first = dict(files); stuck = set()
     for o in gone:

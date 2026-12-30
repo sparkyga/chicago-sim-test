@@ -3,7 +3,7 @@ import { photos } from './photo';
 /** Fronts read off street photos, one line a house (see photo.ts). Written by .v2/photos/book.py: a house that needs more gets a page of its own in another file and leaves this one. */
 export const seen = photos([
   [-1414.6, 445.9, '704423-1-00-0--000-2x0-', { roof: 0xcfccc4, round: true }], // 1854 N Besly Court: big old factory block, iron fire stairs on the left side
-  [-1350.8, 468.6, '70h--511500-08-1-2g360-'], // 1838-1842 N Elston: low long building, dark grey band above white rough stone, green door
+  [-1350.8, 468.6, '70h--511500-08-1-2g360-', { made: true }], // 1838-1842 N Elston: low long building, dark grey band above white rough stone, green door
   [-1335.5, 399.4, '70p2-105500-0--1-2-2x0-'], // 1855-1859 N Elston: modern block, large slanting glass corner window, orange stripe between floors
   [-1854.1, -139.7, '500--405500-0--102b370-'], // 2196 N Elston: low corner building with a broad white band on top
   [-1971.6, -225.8, '504--315500-0--002-1v0-'], // 2230-2234 N Elston: low long building behind a parking lot, taller parts behind

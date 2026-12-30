@@ -50,6 +50,10 @@ export interface Page {
   leaf?: number;
   /** Shops: the colour of the frames and the panels under the panes, and that of the awnings. With `cloth` every shop of the house has an awning. */
   paint?: number; cloth?: number;
+  /** The floors over the ground floor have boards, or shingles or plaster, of this colour, over a ground floor of brick. Not on a shop and not for kind `frame`. */
+  upper?: number;
+  /** The basement windows are glass block. They show where the ground floor is a metre up or more. */
+  block?: true;
   /** The door stands a step back in the wall, in a frame of stone. */
   deep?: true;
   /** The roof over the door or the porch has a small gable to the street. */
@@ -93,7 +97,7 @@ export const WINDOW = { tall: 0, pair: 1, triple: 2, small: 3, steel: 4, wide: 5
 export const TRADES = ['none', 'tavern', 'restaurant', 'taqueria', 'pizza', 'cafe', 'cleaner', 'hair', 'clothes', 'grocer', 'bakery', 'bank', 'dentist', 'books', 'hardware', 'florist', 'liquor', 'nails', 'optician', 'phone', 'furniture', 'realty', 'tailor', 'pet', 'bike', 'laundry', 'gym', 'noodles', 'jeweler', 'gallery'] as const;
 export const OVER = { stone: 0, arch: 1, round: 2, brick: 3, hood: 4, none: 5, wood: 6, full: 7, fifties: 5 } as const;
 export const CREST = { coping: 0, metal: 1, stone: 2, step: 3, curve: 4, gable: 5, mansard: 6, piers: 7 } as const;
-export const ENTRY = { none: 0, hood: 1, posts: 2, piers: 3, wide: 4, stack: 5, awning: 6, canopy: 7, slab: 8 } as const;
+export const ENTRY = { none: 0, hood: 1, posts: 2, piers: 3, wide: 4, stack: 5, awning: 6, canopy: 7, slab: 8, closed: 9 } as const;
 export const EDGE = { none: 0, band: 1, frieze: 2, corbel: 3 } as const;
 export const MARKS = { belt: 4, quoins: 8, garden: 16, rough: 32, ad: 64 } as const;
 export const BAY = { none: 0, slant: 1, square: 2, turret: 3 } as const;
