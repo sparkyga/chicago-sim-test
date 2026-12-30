@@ -21,6 +21,8 @@ export const U = {
   uLitP: { value: 0.4 },
   /** The hour of the day in Chicago with its part, 0 to 24: when a shop is open. */
   uHour: { value: 12 },
+  /** How far the rooms have their lamps on: before the street does, from the last hour of the sun on. */
+  uDusk: { value: 0 },
   uWet: { value: 0 },
   uSnow: { value: 0 },
   /** Whether people have hung up wreaths and lights on their houses. -1 as long as nobody knows what day it is. The lights in the gardens have `uFest`, see leaves.ts. */
@@ -667,7 +669,8 @@ export function farGroundMaterial(classes: THREE.DataTexture, res: number, outer
         && min(min(texelFetch(uCls, max(q - ivec2(1, 0), 0), 0).r, texelFetch(uCls, min(q + ivec2(1, 0), sz - 1), 0).r), min(texelFetch(uCls, max(q - ivec2(0, 1), 0), 0).r, texelFetch(uCls, min(q + ivec2(0, 1), sz - 1), 0).r)) > 0.0) discard;
       if (k == 0 && uAround > 0.5) discard;
       if (k == 0) k = int(texture(uOuter, w / (2.0 * uRes.y) + 0.5).r * 255.0 + 0.5);
-      vec3 c = uPal[k];
+      bool rug = k == ${C.TURF}; if (rug) k = ${C.PITCH};
+      vec3 c = rug ? vec3(0.072, 0.180, 0.074) : uPal[k];
       if (k >= 27 && k <= 29) water(c, glow, k, w, V, length(cameraPosition - vWP));
       else {
         if (k == 36) c = sprawl(w, max(fwidth(w.x), fwidth(w.y)));
