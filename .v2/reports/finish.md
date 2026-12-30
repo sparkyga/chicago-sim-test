@@ -105,7 +105,7 @@ After every merge that changes shops, pages or `today.ts`: `python3 -I pipeline/
 
 Waiting: `houses.bin` once after the last chain; then the lists. `streets.bin` has the tunnel at Oak Street from `pipeline/build_oakramp.py`, again after `build_streets.py`. `hands.json` because of gates on Lincoln Park West.
 
-**Made again at 06:27**: `hung.ts` on d21cada9 (4,929 spots), `houses.bin` after it.
+**The last time, 06:36 to 07:10**: `hands.json`, `fences.bin` (23,115 pieces, 186.2 km) on dc28bb729; `trunks.json` again and again until little came: 141, 60, 31 new places; `hung.ts` on 603a87747 (4,931 spots), `houses.bin` after it; then `aprons.ts`, `borders.ts`, `leadends.ts`, `spread.ts`, `near.json`; `ways.bin` last.
 
 **Made at 04:48**: `hung.ts` on 1fd954e9 (4,900 lines), `houses.bin` after it. A page with `flat` counts for nothing once `hung.ts` knows the house: 80 fronts drawn this round on a flat roof have `level: true` now, which counts always (`.v2/bin/level.py COMMIT` right after `hung.ts`, COMMIT is the one of the `hung.ts` before). Both once more after the last drawing.
 
@@ -172,6 +172,7 @@ Waiting: `houses.bin` once after the last chain; then the lists. `streets.bin` h
 - dc28bb729 (fronts 9): tsc, data, `book near` green; browser `shaders` green on e65cf7d9a.
 - 6331ca1aa: browser `walls` 2/2 with 160 runs, `late` 15/15 (4.08 MB), `skyline` 8/8, `dryer` 15/16 beside another suite (a step of 31 ms where under 30 is asked), alone 16/16 twice.
 - `free` was red once on dbabf26c, caught in the gaps at -266,-3811 and -2326,2395, seed not known; since then three whole runs green (seeds 41 and 42 on 603a87747, 785686 on 4fa70dcf2), and the three gaps alone 22 times on four states.
+- 2f07874da: `animals stoops papers fronts visit alleys seams green` green.
 
 ## The full set
 
