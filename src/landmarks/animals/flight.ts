@@ -138,13 +138,24 @@ export class Trip {
 
   constructor(readonly route: Route, delay: number, private off: V3, private from: Spot, private to: Spot | null, bird: Bird) { this.t = -delay; this.last = [from.x, from.y, from.z]; this.yaw = bird.yaw; }
 
-  /** Birds that start or land beside a wall keep to the middle of the road for longer. */
+  /** Birds that start or land beside a wall keep to the middle of the road for longer, and closer to the others if that is not enough.
+   *  Looked at are the seconds in which Route.open has not left room for everybody. */
   thread(land: Land) {
-    const T = this.route.time, clear = (a: number, b: number) => { for (let t = a; t < b; t += 0.14) { const p = this.where(t); if (land.solid(p[0], p[1], p[2])) return false; } return true; };
-    // No faster than a bird can go sideways, however little time there is.
-    const { p: R, n } = this.route, o = this.off, f = this.from, e = n * 3 - 3, far = Math.hypot(o[0] - f.x + R[0], o[1] - f.y + R[1], o[2] - f.z + R[2]) / 7, last = this.to ? Math.hypot(this.to.x - R[e] - o[0], this.to.y - R[e + 1] - o[1], this.to.z - R[e + 2] - o[2]) / 7 : 0;
-    for (const j of [1.5, 0.8, 0.4]) { this.join = Math.max(j, far); if (clear(0.12, 1.7)) break; }
-    if (this.route.lands) for (const j of [1.7, 0.9, 0.45]) { this.part = Math.max(j, last); if (clear(T - 1.9, T - 0.1)) break; }
+    const T = this.route.time, { p: R, n } = this.route, f = this.from, e = n * 3 - 3, whole = this.off;
+    let least = 1e9, best: [V3, number, number] = [whole, 1.5, 1.7];
+    const hits = (a: number, b: number) => { let k = 0; for (let t = Math.max(0.12, a); t < b && k < least; t += 0.08) { const p = this.where(t); if (land.solid(p[0], p[1], p[2])) k++; } return k; };
+    for (const k of [1, 0.55, 0.2, 0]) {
+      const o: V3 = [whole[0] * k, whole[1] * k, whole[2] * k]; this.off = o;
+      // No faster than a bird can go sideways, however little time there is.
+      const far = Math.hypot(o[0] - f.x + R[0], o[1] - f.y + R[1], o[2] - f.z + R[2]) / 7, last = this.to ? Math.hypot(this.to.x - R[e] - o[0], this.to.y - R[e + 1] - o[1], this.to.z - R[e + 2] - o[2]) / 7 : 0;
+      let a = 1e9, b = 0, join = 1.5, part = 1.7;
+      for (const j of [1.5, 0.8, 0.4, 2.6]) { this.join = Math.max(j, far); const h = hits(0, Math.min(3.2, T / 2)); if (h < a) { a = h; join = this.join; } if (!h) break; }
+      this.join = join;
+      if (this.route.lands) { b = 1e9; for (const j of [1.7, 0.9, 0.45, 2.7]) { this.part = Math.max(j, last); const h = hits(Math.max(T / 2, T - 3.4), T - 0.05); if (h < b) { b = h; part = this.part; } if (!h) break; } }
+      if (a + b < least) { least = a + b; best = [o, join, part]; }
+      if (!least) break;
+    }
+    [this.off, this.join, this.part] = best;
     this.i = 0;
     return this;
   }

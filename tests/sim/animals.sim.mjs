@@ -9,7 +9,7 @@ const go = async (x, z, time, o = {}) => {
   if (time) sky.time = new Date(time);
   Object.assign(sky, { rain: 0, snow: 0, snowCover: 0, ...o });
   await s.go(x, z);
-  for (let i = 0; i < 900 && !W.isReady(P.x, P.z, 260); i++) { s.frame(); await pause(2); }
+  for (let i = 0; i < 900 && !(W.isReady(P.x, P.z, 260) && game.sites.ready(P.x, P.z, 200)); i++) { s.frame(); await pause(2); } // nobody comes before the places made by hand stand
   fresh();
 };
 const fresh = () => { F.fresh = true; s.run(0.5); };
@@ -100,11 +100,25 @@ t.ok(tris.max < 25000, `at most ${tris.max} triangles (${tris.where})`);
   t.ok(n > 10000 && !Object.keys(odd).length, `${n} steps, nobody jumps, spins or slides${Object.entries(odd).map(([k, w]) => `\n     ${k} ${w}`).join('')}`);
 }
 
+// ----------------------------------------------------------------- arrival --
+{
+  // The ground is there at once, the places made by hand come half a second later. Whoever is always at a place has to be there all the same, in full view.
+  const gone = [], ready = game.sites.ready;
+  for (const [kind, x, z] of [['goose', 1575, 340], ['pigeon', -307, -2215], ['mallard', 1056, -851], ['squirrel', 1265, 290], ['pigeon', -1430, 1816]]) {
+    await go(x, z, NOON);
+    let late = 30; game.sites.ready = function (...a) { return late <= 0 && ready.apply(this, a); };
+    F.fresh = true; s.run(1.5, () => { late--; return false; }); game.sites.ready = ready;
+    if (!of(kind).some((b) => Math.hypot(b.x - x, b.z - z) < 30)) gone.push(`${kind} at ${x}, ${z}`);
+  }
+  t.ok(!gone.length, `whoever arrives before the places made by hand finds the animals there too${gone.length ? `: not the ${gone.join('; ')}` : ''}`);
+}
+
 // ----------------------------------------------------------------- pigeons --
 await go(-1430, 1816, NOON);
 {
   let flew = 0, back = 0, tried = 0, clipped = 0, air = 0; const far = [];
-  for (const b of of('pigeon').filter((q) => !q.perched).slice(0, 6)) {
+  // Now and then all but one sit on a ledge or are up already: then others are looked for, until two at least were walked into.
+  for (let k = 0; k < 6 && tried < 2; k++) { if (k) { step(-1430, 1816); fresh(); } for (const b of of('pigeon').filter((q) => !q.perched).slice(0, 6)) {
     if (!F.bands.includes(b) || b.flying || !beside(middle(b), 10)) continue;
     tried++;
     s.run(2); // time to look round for a place to go
@@ -115,7 +129,7 @@ await go(-1430, 1816, NOON);
     const c1 = middle(b), d = Math.hypot(c1.x - c0.x, c1.z - c0.z);
     if (!b.flying && !b.gone && d < 70) back++;
     far.push(d.toFixed(0));
-  }
+  } }
   t.ok(tried > 1 && flew === tried && back === tried, `${tried} flocks walked into: ${flew} go up, ${back} settle again nearby (${far.join(', ')} m away)`);
   t.ok(clipped <= air * 0.01, `they fly round the houses (${clipped} of ${air})`);
 }

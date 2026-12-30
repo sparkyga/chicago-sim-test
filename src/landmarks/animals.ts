@@ -78,11 +78,11 @@ export class Fauna implements Draw {
   clear() { this.dogs.clear(); this.bands.length = 0; this.plots.clear(); this.todo.length = 0; }
 
   update(dt: number) {
-    const { g, scene: s } = this, P = g.player, t0 = performance.now(), life = g.settings.life;
+    const { g, scene: s } = this, P = g.player, t0 = performance.now(), life = g.settings.life, here = g.sites.ready(P.x, P.z, AWAIT);
     this.root.visible = life > 0 || this.dogs.all.length + this.guests.length > 0;
     // The carts in the alleys belong to the city, not to the animals.
-    if (g.settled) this.land.survey(P.x, P.z, this.fresh || this.arriving ? 1e5 : 700);
-    if (g.settled && g.sites.ready(P.x, P.z, AWAIT)) this.land.carts.update(P.x, P.z, this.few ? 90 : 150, this.fresh || this.arriving ? 4 : 0.4);
+    if (g.settled) this.land.survey(P.x, P.z, this.fresh || (this.arriving && here) ? 1e5 : 700);
+    if (g.settled && here) this.land.carts.update(P.x, P.z, this.few ? 90 : 150, this.fresh || this.arriving ? 4 : 0.4);
     if (!life) { // nobody is about but a dog that belongs to somebody
       if (this.level) this.clear(); this.level = 0;
       if (this.dogs.all.length + this.guests.length) { this.see(dt); this.dogs.update(s, none, 0, () => null); this.tick++; this.draw(); }
@@ -94,7 +94,8 @@ export class Fauna implements Draw {
     this.look(dt);
     if (this.fresh) { this.clear(); this.prowl = 3 + Math.random() * 8; this.arriving = true; }
     this.fresh = false;
-    this.settle();
+    // Whoever arrives finds everybody there. That waits for the places made by hand: afterwards nobody new may come in sight, and the well known places would stay empty.
+    if (here || !this.arriving) this.settle();
 
     this.see(dt); const S = this.land.g.street;
     this.voices.tick(dt);
