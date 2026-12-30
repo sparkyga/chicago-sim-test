@@ -29,11 +29,26 @@ Measured, in metres: single sash 0.90 to 0.95 wide, pair 1.6 old and 1.4 new, gr
 
 ## Measured
 
-@@MEASURED@@
+**Openings side by side on the second floor, as many as in the photo** (`node tests/tools/rows.mjs`, which copies the arithmetic of the shader): 58 % of 1,898 homes just before my first hand-in, 79 % when every wall followed the number, 73 to 74 % now, because walls no longer stay bare for the sake of a number. Fronts without a bay gained most: single sashes 46 to 81 %, pairs 54 to 78 %, groups of three 67 to 82 % (the pages changed in between, so these are not the very same houses).
 
-## A fault of mine, mended
+**Side by side, blind**: photo and both states in an order drawn by lot, only my change between them, the 120 places of `judged.json`, a new helper each time.
+
+| | mine better | before better | no difference | cannot tell |
+|---|---|---|---|---|
+| hand-in 2 | 10 | 12 | 92 | 6 |
+| hand-in 3, repaired after the 12 | 13 | 7 | 95 | 5 |
+
+No proof of a gain: 13 against 7 can be chance (p = 0.26), and I had repaired after these same houses. Two of the 120 are pages I took out. On four houses in five nobody sees a difference, because the chain had already chosen the kind of window that gave the right number.
+
+**Grades of `judge.md`** (same, small, clearly different, another house), before and after hand-in 1 alone: North Center 2, 17, 17, 4 and 3, 17, 17, 3; Old Town 4, 17, 14, 5 and 3, 17, 16, 4; DePaul 1, 14, 20, 5 and 1, 15, 20, 4. No gain. @@LAST@@
+
+**Cost**: no new attribute, the same bytes a corner, 1,260 k triangles in five street views before and after. A picture full of fronts, drawn in software: 260 and 262 ms before, 262 and 263 after; with the settings of a phone 251 and 260, then 251 and 258. No real phone was tried.
+
+## Two faults of mine, mended
 
 After the first hand-in (04f5cf1f) 91 of 27,127 walls of 4 m and more toward a street had lost every window over the ground floor, such as 3933-3943 N Janssen: the number was dealt out over the walls of a front that steps back, and some got none. The lead saw it; neither the pairs nor the judges had shown one. Now 0 of 27,159, as in c04e2c71, and the suite `rows` watches it. It counts homes without shops only.
+
+With the first two hand-ins 167 of 18,236 fronts of 5 to 13 m had no window beside their front door, nearly all under a bay that hangs from the second floor; it was 22 before. The blind comparison led to it. Now 23, watched by the same suite.
 
 ## Wrong house or wrong drawing
 
@@ -49,4 +64,7 @@ The eleven of 120 that a judge called "another house":
 - Whether the ground floor differs from the floor above is not read for single houses. Homes by rule have one wide group there in 8 (new) or 25 (old) of a hundred with three and more single windows.
 - Fronts with shops, courts, big buildings and rows of more than seven are laid out by width as before.
 - The places of Old Town and DePaul in `judged.json` leave out houses that their picture does not show, so they are no pure sample.
-- @@OPEN@@
+- A house of one floor with its door in the middle and a bay that the page knows and the game does not draw gets a group on both sides of the door (-2274.1,-1950.9).
+- Pages where the chain had bent the kind of window to get the number right (464 of 5,342) show the wrong kind until `book.py` has run again without that rule.
+- Homes by rule were never held against a photo one by one, only their shares.
+- `houses` is red for two places with hand-made things that `hung.ts` does not know: -2923.3,-3803.9 and -2719.6,-3807.6.
