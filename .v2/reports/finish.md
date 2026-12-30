@@ -39,6 +39,7 @@ Began on ef04fc82, December 30, 02:12 UTC. Online before the round: 7a18865c.
 | planes 3, done | 6e5cd2ccf | signs spelled by letters cost 0.2 to 0.8 % of the frame time on the phone setting, within the noise; iron fences over the harbor show their bars at all three places | measured in software, not on a phone; the pale sheets were not seen again |
 | fronts 5 | bcdb7cb83 | porches of pages at the width people build them: on posts 1.9 m to half of them over 3.5 m, on piers 2.4 to 3.5 m in the middle, across the front 482 to 585, shrunk or missing 163 to 63; lighter cornices since 1903; `porches.mjs` counts them | some have no room for stairs; fronts at the edge of a block of the map |
 | windows 1 | e139e8a69 | the row of openings of a front follows the number in the photo: on the second floor as many as there on 77 of 100 of 1,105 homes, 54 before; homes without a photo by lot from 1,900 counted fronts | bays in the outline of the survey |
+| photo-rest 1 | e37b83b75 | 108 houses after ordinary or second pictures; the turn of ordinary cameras is found from the edges of the houses, their place cannot be, so only readings that are sure become a page (13 of 13 right in a test on known houses) | one house in four at best can be told on an ordinary picture |
 
 ### Houses of the chain beside their photos
 
@@ -87,6 +88,7 @@ Waiting: 3651 N Damen (-2347.4,-3153.4), three floors, for `raised.json`; `house
 | 04:03 | 0.60 |
 | 04:21 | 0.61 |
 | 04:56 | 0.62 |
+| 05:06 | 0.63 |
 
 ## Tests on the way
 
@@ -119,10 +121,11 @@ Waiting: 3651 N Damen (-2347.4,-3153.4), three floors, for `raised.json`; `house
 - acafb8eb4 (`hung.ts` new): `stoops yards fronts alleys free papers` green, `visit houses` running.
 - bcdb7cb83 (fronts 5): tsc, data, `book near` green.
 - e139e8a69 (windows 1): tsc, data, `book near`, browser `shaders` green.
+- e37b83b75 (photo-rest 1, reeds): tsc, data, `book near`, browser `skyline` green, no building with two pages of 21,848. **Fault on e139e8a69 and after: walls toward the street without windows (-1252.9,-3736.9; -3055.1,-3391.3), with fronts and windows.**
 
 ## The full set
 
-In the middle of the round on 3503dfc9, in parts on three machines, without `houses`: running since 04:26. Browser sets A to D on f44985aa or later, on two machines: since 04:30.
+In the middle of the round on 3503dfc9, in parts on three machines, without `houses`: running since 04:26. Browser sets A to D on f44985aa or later, on two machines: since 04:30. Set E on 287fd6ae: 19 of 20 green, `skyline` 7/8, ours: 242 triangles over the budget at the South Pond, some reeds fewer, 8/8.
 
 ## Numbers
 
