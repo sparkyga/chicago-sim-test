@@ -9,7 +9,7 @@ const go = async (x, z, time, o = {}) => {
   if (time) sky.time = new Date(time);
   Object.assign(sky, { rain: 0, snow: 0, snowCover: 0, ...o });
   await s.go(x, z);
-  for (let i = 0; i < 900 && !W.isReady(P.x, P.z, 260); i++) { s.frame(); await pause(2); }
+  for (let i = 0; i < 900 && !(W.isReady(P.x, P.z, 260) && game.sites.ready(P.x, P.z, 200)); i++) { s.frame(); await pause(2); } // nobody comes before the places made by hand stand
   fresh();
 };
 const fresh = () => { F.fresh = true; s.run(0.5); };
@@ -98,6 +98,19 @@ t.ok(tris.max < 25000, `at most ${tris.max} triangles (${tris.where})`);
     }); }
   }
   t.ok(n > 10000 && !Object.keys(odd).length, `${n} steps, nobody jumps, spins or slides${Object.entries(odd).map(([k, w]) => `\n     ${k} ${w}`).join('')}`);
+}
+
+// ----------------------------------------------------------------- arrival --
+{
+  // The ground is there at once, the places made by hand come half a second later. Whoever is always at a place has to be there all the same, in full view.
+  const gone = [], ready = game.sites.ready;
+  for (const [kind, x, z] of [['goose', 1575, 340], ['pigeon', -307, -2215], ['mallard', 1056, -851], ['squirrel', 1265, 290], ['pigeon', -1430, 1816]]) {
+    await go(x, z, NOON);
+    let late = 30; game.sites.ready = function (...a) { return late <= 0 && ready.apply(this, a); };
+    F.fresh = true; s.run(1.5, () => { late--; return false; }); game.sites.ready = ready;
+    if (!of(kind).some((b) => Math.hypot(b.x - x, b.z - z) < 30)) gone.push(`${kind} at ${x}, ${z}`);
+  }
+  t.ok(!gone.length, `whoever arrives before the places made by hand finds the animals there too${gone.length ? `: not the ${gone.join('; ')}` : ''}`);
 }
 
 // ----------------------------------------------------------------- pigeons --
