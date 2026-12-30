@@ -19,9 +19,9 @@ export interface Front {
 
 const chance = (a: number, b: number) => { const v = Math.sin(a * 12.99 + b * 78.23) * 43758.55; return v - Math.floor(v); };
 /** Panes as the painted walls beside them have them: most are dark, some have a blind or a curtain, some a light at night. Glass that mirrors the sky would stand out as a pale plate. */
-function win(D: Shape, x: number, y: number, z: number, w: number, h: number, o: { cols: number; rows: number; trim: number; head?: number; sill?: boolean; f?: number }) {
+export function win(D: Shape, x: number, y: number, z: number, w: number, h: number, o: { cols: number; rows: number; trim: number; head?: number; sill?: boolean; f?: number; /** Colour of the dark panes. */ g?: number }) {
   const q = (e: number, a: number, b: number, c: number, d: number, color: number, m = 0) => D.quad([x + e, c, b], [x + e, c, a], [x + e, d, a], [x + e, d, b], color, m), a = z - w / 2, b = z + w / 2, r = chance(y, z), s = chance(z, y + w), F = o.f ?? IRON;
-  q(0.02, a - 0.1, b + 0.1, y - 0.1, y + h + 0.1, F); q(0.035, a, b, y, y + h, 0x262e34, r > 0.62 ? M.WINDOW : 0); if (s < 0.3) q(0.045, a, b, y + h * (0.35 + s), y + h, 0xa39d8e); else if (s < 0.5) { q(0.045, a, a + w * 0.2, y, y + h, 0x8d887c); q(0.045, b - w * 0.2, b, y, y + h, 0x8d887c); }
+  q(0.02, a - 0.1, b + 0.1, y - 0.1, y + h + 0.1, F); q(0.035, a, b, y, y + h, o.g ?? 0x262e34, r > 0.62 ? M.WINDOW : 0); if (s < 0.3) q(0.045, a, b, y + h * (0.35 + s), y + h, 0xa39d8e); else if (s < 0.5) { q(0.045, a, a + w * 0.2, y, y + h, 0x8d887c); q(0.045, b - w * 0.2, b, y, y + h, 0x8d887c); }
   for (let i = 1; i < o.cols; i++) q(0.055, a + (w * i) / o.cols - 0.04, a + (w * i) / o.cols + 0.04, y, y + h, F); for (let i = 1; i < o.rows; i++) q(0.055, a, b, y + (h * i) / o.rows - 0.04, y + (h * i) / o.rows + 0.04, F);
   D.box(x + 0.08, y - 0.18, z, 0.18, 0.16, w + 0.3, o.trim, CUT, 'klr'); if (o.head) D.box(x + 0.05, y + h + 0.2, z, 0.12, o.head, w + 0.3, o.trim, CUT, 'klr');
 }
@@ -30,7 +30,7 @@ function lights(D: Shape, x: number, y: number, z: number, w: number, h: number,
   if (o.f === undefined) return win(D, x, y, z, w, h, { ...o, cols: n, rows: 1 }); const u = (w + 0.3) / n; for (let i = 0; i < n; i++) win(D, x, y, z - (w + 0.3) / 2 + u * (i + 0.5), u - 0.3, h, { ...o, cols: 1, rows: 2 });
 }
 /** A balcony with its door behind it. The sheet of glass or metal costs a sixth of the bars. */
-function balcony(D: Shape, y: number, z: number, w: number, d: number, rail: Front['rail'], slab: number) {
+export function balcony(D: Shape, y: number, z: number, w: number, d: number, rail: Front['rail'], slab: number) {
   D.box(d / 2, y - 0.1, z, d, 0.2, w, slab, CUT, 'k'); win(D, 0.02, y + 0.12, z, w * 0.72, 2.05, { cols: 2, rows: 1, trim: slab });
   const a = z - w / 2 + 0.04, b = z + w / 2 - 0.04, x = d - 0.05, T = y + 1.02;
   if (rail === 'bars') { const n = Math.round(w / 0.3); for (let i = 0; i <= n; i++) D.box(x, y + 0.5, a + ((b - a) * i) / n, 0.03, 1, 0.03, IRON, 0, 'tbk'); for (const e of [a, b]) for (let i = 1; i < 4; i++) D.box((x * i) / 4, y + 0.5, e, 0.03, 1, 0.03, IRON, 0, 'tb'); }
@@ -38,7 +38,7 @@ function balcony(D: Shape, y: number, z: number, w: number, d: number, rail: Fro
   D.box(x, T, z, 0.06, 0.05, w, IRON, 0); for (const e of [a, b]) D.box(x / 2, T, e, x, 0.05, 0.05, IRON, 0, 'k');
 }
 /** The way in: a pair of glass doors in a dark frame under a roof of steel, of cloth or in a frame of stone. */
-function entry(p: Place, z: number, over: Front['over'], tint: number) {
+export function entry(p: Place, z: number, over: Front['over'], tint: number) {
   const D = p.draw; D.box(0.06, 1.35, z, 0.12, 2.75, 2.5, IRON, 0, 'kb'); for (const s of [1, -1]) D.box(0.13, 1.22, z + s * 0.55, 0.03, 2.2, 0.92, 0x49565e, M.WINDOW, 'k');
   if (over === 'stone') { for (const s of [1, -1]) D.box(0.2, 1.7, z + s * 1.55, 0.44, 3.6, 0.55, tint, CUT, 'kb'); D.box(0.26, 3.55, z, 0.6, 0.6, 4, tint, CUT, 'k'); D.box(0.3, 3.92, z, 0.76, 0.16, 4.3, tint, CUT, 'k'); }
   else if (over === 'cloth') { D.quad([1.9, 2.7, z + 1.5], [1.9, 2.7, z - 1.5], [0.05, 3.7, z - 1.5], [0.05, 3.7, z + 1.5], tint, M.FABRIC, true); D.quad([1.9, 2.4, z + 1.5], [1.9, 2.4, z - 1.5], [1.9, 2.7, z - 1.5], [1.9, 2.7, z + 1.5], tint, M.FABRIC, true); }

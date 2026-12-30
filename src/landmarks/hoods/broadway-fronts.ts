@@ -78,11 +78,11 @@ export function oriel(p: Place, a: XZ, b: XZ, at: number, w: number, y0: number,
 
 /** 2904 Broadway at Surf Street: a round tower of brown metal on the corner and slanted bays of the same along both streets, on white walls. */
 export function surfcorner(k: Kit) {
-  const br = 0x6f4a3a, lt = 0x86604b, wh = 0xe2dfd5, p = k.wall(443.2, -1662.2, 466.3, -1662.8), D = p.draw, H = 14.9, A: XZ = [443.2, -1662.2], C: XZ = [466.3, -1662.8], N: XZ = [468.6, -1685.4], O: XZ = [469.3, -1665.5];
+  const br = 0x4a342b, lt = 0x6a4c3d, wh = 0xe2dfd5, p = k.wall(443.2, -1662.2, 466.3, -1662.8), D = p.draw, H = 14.9, A: XZ = [443.2, -1662.2], C: XZ = [466.3, -1662.8];
   const [x, , z] = p.local(467.6, 0, -1664), r = 2.15, n = 14, st = (H - 4.6) / 3;
   D.cyl(x, z, 4.1, 4.7, r - 0.5, r + 0.1, n, wh, CUT, false); for (let f = 0; f < 3; f++) { const y = 4.7 + f * st; D.cyl(x, z, y, y + 0.95, r, r, n, br, 0, false); D.cyl(x, z, y + 0.95, y + 2.75, r - 0.07, r - 0.07, n, 0x2c353b, M.GLASS, false); D.cyl(x, z, y + 2.75, y + st, r, r, n, br, 0, false); for (const v of [0.05, 0.95, 2.75]) D.cyl(x, z, y + v - 0.05, y + v + 0.07, r + 0.08, r + 0.08, n, lt, 0); for (let i = 0; i < 8; i++) { const a = (Math.PI * 2 * i) / 8 + 0.2; D.box(x + Math.cos(a) * (r - 0.02), y + 1.85, z + Math.sin(a) * (r - 0.02), 0.2, 1.85, 0.2, br, 0, 'tb'); } }
   D.cyl(x, z, H, H + 0.55, r + 0.05, r + 0.5, n, wh, CUT, false); D.cyl(x, z, H + 0.55, H + 0.8, r + 0.55, r + 0.55, n, wh, CUT, true); D.cyl(x, z, H + 0.8, H + 1.5, r - 0.1, r - 0.1, n, br, 0, true); p.bump(x - r, x + r, z - r, z + r, 4.2, H + 0.8);
-  for (const at of [5.2, 12.4]) oriel(p, A, C, at, 3, 4.8, H - 0.6, 3, br, { cap: lt }); const q = k.wall(O[0], O[1], N[0], N[1]); for (const at of [10.4, 15.6]) oriel(q, O, N, at, 3.2, 4.8, H - 0.6, 3, br, { cap: lt });
+  for (const at of [5.2, 12.4]) oriel(p, A, C, at, 3, 4.8, H - 0.6, 3, br, { cap: lt });
 }
 
 /** The long store on Broadway south of Surf Street: sand-colored panels with dark joints over red brick, a pier with crossed lines near its middle. */
