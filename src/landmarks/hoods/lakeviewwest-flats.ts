@@ -20,9 +20,10 @@ export interface Block {
   /** Top of the walls, floors, height of the ground floor. */
   h: number; n: number; g?: number;
   wall: number; side?: number; stone?: number; frame?: number; /** Bays, strips, balconies. */ acc?: number; code?: number; acode?: number;
-  up: string; low: string; /** The same on the shorter fronts. */ up2?: string; low2?: string;
+  up: string; low: string; /** The same on the shorter fronts. */ up2?: string; low2?: string; /** What stands in the sides of a bay that are wide enough, instead of one narrow window. */ bit?: string;
   /** Two sashes over each other. */ sash?: boolean;
   top?: 'stone' | 'metal' | 'tile' | 'step' | 'cope'; /** Floors with a course of stone under them, counted from the first one up. */ belt?: number[]; /** Foot of stone, metres. */ base?: number;
+  /** The ground floor of another material than the rest: its color, stone unless `cladding` says something else. */ clad?: number; cladding?: number;
   porch?: boolean; roof?: 'deck' | 'green'; /** The last floor stands back by so many metres on the street. */ milk?: boolean;
   /** Signs over the shops from the left, text, letters, ground; what stands behind the glass; cloth. */ signs?: [string, string, string][]; /** Letters as large as on a row of stores with a parking lot. */ big?: boolean; goods?: Inside[]; cloth?: number;
 }
@@ -60,8 +61,9 @@ function path(p: Place, z: number, w: number) {
 function front(p: Place, b: Block, l: number, i: number, main: boolean, count: { shop: number }) {
   const S = p.draw, { h, n, wall, stone = 0xcdc5b3, frame = 0x2a2d31, acc = 0x4a4e54, acode = 0, sash = false } = b, old = b.top !== undefined && b.top !== 'cope', par = old ? 1.05 : 0.75, g = b.g ?? (h - par) / n, s = n > 1 ? (h - par - g) / (n - 1) : g, W: Win = old ? { c: 0, f: frame, sill: false } : { c: 0, f: frame, sill: false, one: !sash }, wh = Math.min(old ? 1.75 : 1.85, s - 1.05), lintel = (y: number, z: number, w: number, H: number, x = 0) => { if (!old) { S.box(x + 0.05, y - 0.06, z, 0.1, 0.11, w + 0.14, stone, CUT, 'k'); sheet(S, x + 0.02, y + H, y + H + 0.22, z - w / 2 - 0.1, z + w / 2 + 0.1, x || b.code ? stone : shade(wall, 0.8), x ? CUT : 0); return; } sheet(S, x + 0.03, y + H, y + H + 0.2, z - w / 2 - 0.12, z + w / 2 + 0.12, stone, CUT); S.box(x + 0.06, y - 0.07, z, 0.12, 0.13, w + 0.24, stone, CUT, 'k'); };
   const sashes = (t: string, y: number, z: number, x = 0) => { const N = Number(t), w = [0, 1.0, 1.85, 2.75][N]; win(S, y, z, w, wh, { ...W, n: N }, x); lintel(y, z, w, wh, x); };
+  if (b.clad !== undefined) { sheet(S, 0.012, -0.7, g - 0.25, -l / 2, l / 2, b.clad, b.cladding ?? M.STONE); if (n > 1) course(S, g - 0.2, l, 0.2, 0.09, b.clad); }
   if (b.base) S.box(0.06, b.base / 2 - 0.4, 0, 0.12, b.base + 0.8, l + 0.24, shade(stone, 0.9), old ? M.STONE : CUT, 'kb'); for (const f of b.belt ?? []) course(S, g + (f - 1) * s - (f === 1 ? 0.12 : -0.35), l, 0.26, 0.1, stone);
-  const bit = l < 3.4 ? '1' : '*2', few = !main && l < 8; if (n > 1) for (const [t, z, w] of lay(few ? bit : main ? b.up : b.up2 ?? b.up, l)) {
+  const bit = l < 3.4 ? (b.bit && l > 2.3 ? b.bit : '1') : '*2', few = !main && l < 8; if (n > 1) for (const [t, z, w] of lay(few ? bit : main ? b.up : b.up2 ?? b.up, l)) {
     if (t === '.') continue; if (t === '|') { S.box(0.09, (g + h) / 2 - 0.4, z, 0.18, h - g - 0.8, Math.min(0.55, w), wall, b.code ?? BR, 'kb'); continue; }
     const seed = z * 7.3 + i * 3.1, bw = Math.min(3.5, w - 0.35); if (t === 'B') S.box(0.4, (g + h) / 2 - 0.5, z, 0.8, h - g - 0.7, bw, acc, acode, 'k'); if (t === '#') sheet(S, 0.04, g, h - 0.35, z - Math.min(2.4, w) / 2, z + Math.min(2.4, w) / 2, acc, acode);
     if (t === 'S') { const e = bw / 2, m = e * 0.5, d = 0.85, c = b.acc ?? wall, cc = b.acc ? acode : b.code ?? BR, y0 = g - 0.35, y1 = h - (old ? 0.9 : 0.4), P: XZ[] = [[0, z + e], [d, z + m], [d, z - m], [0, z - e]]; for (let j = 0; j < 3; j++) { const [q, r] = [P[j], P[j + 1]]; S.quad([q[0], y0, q[1]], [r[0], y0, r[1]], [r[0], y1, r[1]], [q[0], y1, q[1]], c, cc); for (let f = 1; f < n; f++) pane(S, q, r, g + (f - 1) * s + 0.75, wh, frame, seed + f + j * 0.7); } for (const Y of [y0, y1]) { const f = (o: XZ) => [o[0], Y, o[1]]; if (Y === y1) S.quad(f(P[0]), f(P[1]), f(P[2]), f(P[3]), c); else S.quad(f(P[3]), f(P[2]), f(P[1]), f(P[0]), c); S.box(d / 2, Y, z, d + 0.16, 0.2, m * 2 + 0.3, old ? stone : acc, 0); } continue; }

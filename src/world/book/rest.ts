@@ -218,7 +218,7 @@ export const rest: Page[] = [
   { at: [-738.7, -3233.5], what: '1148 to 1150 W Waveland, corner of Clifton, 1907: six flats of red brick', kind: 'brick', wall: 0x8c4636, high: 11.4, flat: true, made: true },
   { at: [142.2, -3328.4], what: '3721 N Broadway, 1913: a long store of one high floor with several shops; records', kind: 'brick', wall: 0xb39a6c, high: 5.5, flat: true, made: true },
   { at: [126.9, -3304.2], what: '3717 to 3719 N Broadway, 1907: twelve flats, two round bays', kind: 'brick', wall: 0x874a3b, high: 11.5, flat: true, made: true },
-  { at: [-846.3, -3564.7], what: '3839 N Clark, 2022: nine flats with balconies over a garage and a gym; dark brick at the edge of the picture of October 2022, permit of 2020', kind: 'brick', wall: 0x3f3d3e, high: 17.9, flat: true, made: true },
+  { at: [-846.3, -3564.7], what: '3839 N Clark, 2022: nine flats over a garage and a gym, charcoal brick with pale sills, four floors to the street and one set back (street photo of October 2022, permit of 2020)', kind: 'brick', wall: 0x504e50, high: 15.4, flat: true, made: true },
   { at: [440.8, -2823.6], what: '600 W Stratford, 2013: a single house of three floors, limestone; permit of 2013', kind: 'brick', wall: 0xd6cdb8, high: 11.7, flat: true, made: true },
   { at: [371, -2445.4], what: '624 to 626 W Aldine, 1976: eight flats of plain brown brick between two flat bays', kind: 'brick', wall: 0x7a5a48, high: 10.8, flat: true, made: true },
   { at: [-2273.9, 476.1], what: '1869 to 1871 N Damen, corner of Cortland, 1899: a store on the corner, flats above', kind: 'brick', wall: 0x8a4a3a, high: 11.1, flat: true, made: true },

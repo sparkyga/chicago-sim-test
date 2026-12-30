@@ -35,7 +35,7 @@ const seen: Page[] = [
 ];
 /** Addison Street on both sides of the L, after pictures of a street camera of October 2022. */
 const addison: Page[] = [
-  { at: [-326.2, -3047.4], what: '950 W Addison, 1902: dark red brown brick and rough stone, round arches, a gable over a bay, a high red stair to the tavern', kind: 'brick', floors: 4, base: 1.5, wall: 0x6e4236, side: 0x8a5c49, trim: 'brown', frame: 'black', win: 'tall', head: 'arch', top: 'gable', edge: 'corbel', marks: ['belt', 'rough'], bay: 'slant', porch: 'none', sells: 'tavern', roof: 0xc3c0b8 },
+  { at: [-326.2, -3047.4], what: '950 W Addison, 1902: dark red brown brick and rough stone, round arches, a gable over a bay, a high red stair to the tavern', kind: 'brick', floors: 3, high: 11.6, flat: true, wall: 0x6e4236, side: 0x8a5c49, trim: 'brown', frame: 'black', win: 'tall', head: 'arch', top: 'gable', edge: 'corbel', marks: ['belt', 'rough'], bay: 'slant', porch: 'none', made: true, roof: 0xc3c0b8 },
   { at: [-318.3, -3053.2], what: '948 W Addison, 1900: grey tan stone, a broad round bay up to a plain cornice, a shop in the cellar floor', kind: 'greystone', floors: 3, base: 1.05, wall: 0xa3947c, side: 0x8a6f5a, trim: 'limestone', frame: 'white', win: 'pair', head: 'stone', top: 'stone', edge: 'band', marks: ['belt', 'rough'], bay: 'turret', porch: 'none' },
   { at: [-278.5, -3046.5], what: '932 to 936 W Addison, 1921: two floors of brown tan brick, wide windows under dark heads, slanted bays, a taqueria and a liquor shop', kind: 'store', floors: 2, base: 0.2, wall: 0x8f7358, side: 0x8a6f5a, trim: 'brown', frame: 'white', win: 'pair', head: 'stone', top: 'stone', edge: 'none', marks: ['belt'], bay: 'slant', shop: true, sells: 'taqueria', roof: 0xdcdad3 },
 ];
