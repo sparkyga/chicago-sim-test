@@ -71,7 +71,6 @@ export const depaul: Page[] = [
   { at: [-676, -497], what: '2333 to 2335 N Racine: yellow brick', kind: 'brick', floors: 2, wall: 0x937a55, made: true, roof: 0xdcdad3 },
   // From the National Register: what they were built for and when. No pictures, so colours stay those of the rules.
   { at: [-473, -632], what: 'Factory at 2401 N Seminary, about 1909', kind: 'industrial', floors: 2, round: true, flat: true, roof: 0xdcdad3 },
-  { at: [-272, -735], what: 'Common Sense Novelty Company, 2435 N Sheffield, 1909, flats today', kind: 'industrial', flat: true, roof: 0xdcdad3 },
   // Lincoln Avenue around Elevate, seen in the pictures of its architects.
   { at: [-153, -827], what: '2506 to 2516 N Lincoln: three storeys of yellow brown brick, shops under black awnings', kind: 'store', floors: 3, wall: 0x86684a, trim: 'limestone', frame: 'white', win: 'pair', head: 'none', top: 'coping', set: 1, bay: 'none', shop: true, made: true, roof: 0xc3c0b8 },
   { at: [-144, -868], what: '2519 N Lincoln: tan plaster in steps with terraces over a floor of brick', kind: 'modern', floors: 4, wall: 0xbba98a, round: true, trim: 'brown', frame: 'brown', win: 'wide', head: 'none', top: 'coping', shop: true, roof: 0xdcdad3 },
