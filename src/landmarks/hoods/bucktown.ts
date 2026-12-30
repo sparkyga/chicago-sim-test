@@ -12,6 +12,7 @@ import { DAMEN, damen } from './bucktown-damen';
 import { DAMEN_FRONTS } from './damen-fronts';
 import { FULLERTON } from './fullerton-fronts';
 import { fronts } from './photo-kit';
+import { WESTERN } from './western-fronts';
 import { DAMEN2, damen2 } from './bucktown-damen2';
 import { HOYNE } from './bucktown-hoyne';
 import { MILWAUKEE, milwaukee } from './bucktown-milwaukee';
@@ -40,5 +41,5 @@ export function bucktown(g: Game) {
   for (const q of STORAGE) group(g, ...q); group(g, 'bk-glue', -2868, -560, 200, glue); group(g, 'bk-tees', -2367, -403, 160, tees);
   for (const [id, x, z, r, part] of cells()) group(g, id, x, z, r, part);
   bucktownRest(g);
-  fronts(g, [...DAMEN_FRONTS, ...FULLERTON]);
+  fronts(g, [...DAMEN_FRONTS, ...FULLERTON, ...WESTERN]);
 }
