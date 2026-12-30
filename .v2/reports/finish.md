@@ -60,6 +60,7 @@ Began on ef04fc82, December 30, 02:12 UTC. Online before the round: 7a18865c.
 | fronts 8 | e65cf7d9a | 18 long walls of blocks drawn whole look at a second street and are drawn so (3607 N Wilton), 9 are rightly blank; raised entrances as asked on 8,393 of 8,857 pages (7,161 of 8,600) | 229 have their stairs in a slot; 23 pages lack the bay on their second street |
 | fronts 9, done | 1ef0b8b87 | 464 homes with their door in a narrow wall beside a bay have steps and a porch, 425 of them hung over the lawn; eaves of 636 hipped roofs stand out | 259 pages with their stairs in a slot; not looked at in summer, in snow, on a phone |
 | fix-east 2, done | 277272271 | 33 stoops whose sidewalk lies in the next block of the map have a walk; 1030 W North, 610 W Surf, 1245 and 1249 W Lill after photos | 34 doors have no sidewalk within nine metres |
+| play 3 | with the merge after 067585c8 | `animals`: the goose was a real fault, 11 of 87 arrivals found an empty lawn because places built by hand came later than the ground; flocks look at the whole first and last three seconds of their way, 228 frames in a wall to 65 on the same 1,494 flights | the case of 318 frames did not come up again in 12 starts |
 
 ### Houses of the chain beside their photos
 
