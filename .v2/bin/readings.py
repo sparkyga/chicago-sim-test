@@ -23,6 +23,12 @@ for p in J['pages']:
 MEM = os.path.join(os.path.dirname(files[0]), 'older-pages.json'); mem = json.load(open(MEM)) if os.path.exists(MEM) else {}  # what the pages said that this file has replaced
 for at, p in mem.items(): k = house(*map(float, at.split(','))); old.setdefault(k, p)
 hung = {house(h[0], h[1]) for h in J['hung'] if len(h) < 3 or not h[2]}
+import numpy as np
+def eave(b):
+    """Height of the front wall: to the edge of the roof."""
+    r = b['roof']
+    if not r: return b['h']
+    c = b['poly'].centroid; X = shapely.get_coordinates(b['poly'].exterior) - [c.x, c.y]; u = X[:, 0] * math.cos(b['th']) + X[:, 1] * math.sin(b['th']); v = -X[:, 0] * math.sin(b['th']) + X[:, 1] * math.cos(b['th']); d = abs((v if r['axis'] == 0 else u) - r['off']); t = u if r['axis'] == 0 else v; k = max(0, (np.ptp(t) - np.ptp(v if r['axis'] == 0 else u)) / 2); d = np.maximum(d, abs(t - r['t0']) - k) if r['kind'] == 'hip' else d; return max(2.5, r['top'] - r['slope'] * d.max() - b['gmed'])
 SAY = dict(kind='frame brick greystone courtyard store modern industrial bigbox'.split(), trim='limestone grey cream brown white dark green red'.split(), frame='black white green brown cream grey oxblood bronze'.split(), metal='black green brown cream'.split(), win='tall pair triple small steel wide slider french'.split(), head='stone arch round brick hood none wood full'.split(), top='coping metal stone step curve gable mansard piers'.split(), edge='none band frieze corbel'.split(), bay='none slant square turret'.split(), porch='none hood posts piers wide stack awning canopy slab'.split())
 SEEN = json.load(gzip.open('.v2/seen.json.gz'))['p']
 rows, left, seen = [], [], {}
@@ -73,6 +79,12 @@ for at, d in seen.items():
         s += (' ' if s else '') + part
     s = re.sub(r'\b(Metres|WALL)\b.*$|\(records[^)]*\)', '', s).strip(); s = s[:1].lower() + s[1:]; S_ = sorted(SEEN.get(at, []), key=lambda p: (-p[7], -p[5])); year = S_[0][1][:4] if S_ else '2024'
     v.update({a: w for a, w in (d.get('set') or {}).items()})
+    if v.get('floors') and not v.get('made'):  # as many storeys as the survey has room for (suite book)
+        H_ = (v.get('gable') or [None])[0] or v.get('high') or eave(b) or 8; n_ = v['floors']; kd = v.get('kind') or ''; bs = v.get('base', {'frame': 0.75, 'greystone': 1.35, 'modern': 0.15}.get(kd, 1.05)); ed = 0.4 if kd == 'frame' else 0.8
+        room = lambda n: (H_ - 5.0) / max(1, n - 1) if v.get('shop') or kd == 'store' else (H_ - bs - ed) / n
+        while n_ > 1 and room(n_) < 2.65: n_ -= 1
+        v['floors'] = n_ if 2.65 <= room(n_) <= 7.5 and (n_ > 1 or H_ > 6) else None
+    if v.get('floors') == 1 and (v.get('shop') or v.get('kind') == 'store'): v['floors'] = None  # a shop of one floor has no floors over it to count
     for a in [a for a, w in v.items() if w is None]: v.pop(a)
     word = {'frame': 'boards', 'brick': 'brick', 'greystone': 'grey stone', 'store': 'a shop with floors above' if v.get('floors', 1) > 1 else 'a shop', 'courtyard': 'a block of flats', 'modern': 'a newer building', 'industrial': 'a workshop', 'bigbox': 'a store', 'civic': 'a public building', 'church': 'a church'}.get(v.get('kind'), 'a house')
     v['what'] = f"{addr}: {s.rstrip('.; ') if s and re.search('brick|board|stone|shingle|flat|house|shop|box', s[:60]) else word + (', ' + s.rstrip('.; ') if s else '')}; street photo of {d.get('year', year)}" + (', only partly seen' if d['see'] < 2 else ''); rows.append((k, x, z, v, o))
