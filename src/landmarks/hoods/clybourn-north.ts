@@ -1,5 +1,5 @@
 import { M } from '../../game/art';
-import type { Kit } from '../exteriors/kit';
+import { box, write, type Kit } from '../exteriors/kit';
 import { glaze } from '../exteriors/facade';
 import { B, CUT, DARK, Front, G, STONE, W, type Drawn, type Edge } from './photo-kit';
 
@@ -63,8 +63,8 @@ function nursery(k: Kit) {
 }
 /** The bank at Fullerton and Southport: a tower of dark framed glass at the corner with a bright green top under a flat black roof. */
 export function bankTower(k: Kit) {
-  const p = k.at(-1119.6, -593.3, 0), D = p.draw, h = 3.25; for (let i = 0; i < 4; i++) { p.frame(0, 0, 0, (i * Math.PI) / 2); D.quad([h, -0.3, h], [h, -0.3, -h], [h, 13.1, -h], [h, 13.1, h], 0x2a2f32); glaze(D, h + 0.02, 0.2, 9.9, -h + 0.15, h - 0.15, 4, 8, { glass: 0x4f7a80, bar: 0x25292b, lit: 0.45, seed: 40 + i, wide: 0.12 }); D.quad([h + 0.05, 10, h], [h + 0.05, 10, -h], [h + 0.05, 12.9, -h], [h + 0.05, 12.9, h], 0xa3c433, G); D.box(h + 0.07, 11.45, 0, 0.06, 1.5, 1.3, 0xeef2e4, G, 'k'); D.box(h + 0.11, 11.45, 0, 0.06, 1.2, 0.24, 0x8fb02c, 0, 'k'); D.box(h + 0.11, 11.45, 0.4, 0.06, 1.2, 0.14, 0x8fb02c, 0, 'k'); D.box(h + 0.11, 11.45, -0.4, 0.06, 1.2, 0.14, 0x8fb02c, 0, 'k'); D.box(h + 0.6, 3.7, 0, 1.2, 0.14, h * 2 + 1.2, DARK, G); }
-  p.frame(); D.box(0, 13.2, 0, h * 2 + 1.7, 0.3, h * 2 + 1.7, 0x24272a); p.block([[-h, -h], [h, -h], [h, h], [-h, h]], -0.3, 13.3); for (const a of [0, -Math.PI / 2]) { p.frame(0, 0, 0, a); D.box(h + 0.12, 1.35, 0, 0.12, 2.6, 2.1, 0x2a2f32, 0, 'kb'); D.quad([h + 0.2, 0.2, 0.85], [h + 0.2, 0.2, -0.85], [h + 0.2, 2.4, -0.85], [h + 0.2, 2.4, 0.85], 0x6d8a88, M.WINDOW); }
+  const p = k.at(-1119.6, -593.3, 0), D = p.draw, h = 3.25; for (let i = 0; i < 4; i++) { p.frame(0, 0, 0, (i * Math.PI) / 2); D.quad([h, -0.3, h], [h, -0.3, -h], [h, 13.1, -h], [h, 13.1, h], 0x2a2f32); glaze(D, h + 0.02, 0.2, 9.9, -h + 0.15, h - 0.15, 4, 8, { glass: 0x4f7a80, bar: 0x25292b, lit: 0.45, seed: 40 + i, wide: 0.12 }); D.quad([h + 0.05, 10, h], [h + 0.05, 10, -h], [h + 0.05, 12.9, -h], [h + 0.05, 12.9, h], 0xa3c433, G); D.box(h + 0.6, 3.7, 0, 1.2, 0.14, h * 2 + 1.2, DARK, G); }
+  p.frame(); for (const a of [0, -Math.PI / 2]) p.board(5, 1.3, (c, w, q) => { box(c, 0, 0, w, q, '#a3c433'); write(c, 'BANK', w / 2, q / 2, w * 0.7, q * 0.8, '#f4f6ee', { lit: true, weight: 800 }); }, a ? 0 : h + 0.09, 11.45, a ? h + 0.09 : 0, { a, on: true, key: 'bk1400' }); D.box(0, 13.2, 0, h * 2 + 1.7, 0.3, h * 2 + 1.7, 0x24272a); p.block([[-h, -h], [h, -h], [h, h], [-h, h]], -0.3, 13.3); for (const a of [0, -Math.PI / 2]) { p.frame(0, 0, 0, a); D.box(h + 0.12, 1.35, 0, 0.12, 2.6, 2.1, 0x2a2f32, 0, 'kb'); D.quad([h + 0.2, 0.2, 0.85], [h + 0.2, 0.2, -0.85], [h + 0.2, 2.4, -0.85], [h + 0.2, 2.4, 0.85], 0x6d8a88, M.WINDOW); }
 }
 /** 1520 W Fullerton: a drugstore, brown brick with a low strip of windows under a band of pale panels, a glass box at the corner. */
 const E1520: Edge = [-1390.0, -585.2, -1360.0, -585.9], E1520C: Edge = [-1360.0, -585.9, -1357.2, -588.7], E1520E: Edge = [-1357.2, -588.7, -1357.8, -624.0];
