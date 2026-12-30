@@ -21,6 +21,8 @@ export const U = {
   uLitP: { value: 0.4 },
   /** The hour of the day in Chicago with its part, 0 to 24: when a shop is open. */
   uHour: { value: 12 },
+  /** How far the rooms have their lamps on: before the street does, from the last hour of the sun on. */
+  uDusk: { value: 0 },
   uWet: { value: 0 },
   uSnow: { value: 0 },
   /** Whether people have hung up wreaths and lights on their houses. -1 as long as nobody knows what day it is. The lights in the gardens have `uFest`, see leaves.ts. */

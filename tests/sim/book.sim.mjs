@@ -2,10 +2,12 @@
 import { suite } from './boot.mjs';
 import { readFileSync } from 'node:fs';
 import { buildFacades } from '../../src/world/build/facades';
-import { cutCorners, dress, lookOf, settle } from '../../src/world/build/look';
+import { cutCorners, dress, lookOf, nameId, placeOf, settle, tradeOf } from '../../src/world/build/look';
 import { TRADES } from '../../src/world/book';
 import { pages } from '../../src/world/book/shelf';
-import { NAMES, THIRD } from '../../src/render/signs';
+import { LETTER, NAMES, lettered } from '../../src/render/signs';
+import { SHOPS } from '../../src/render/shopnames';
+import { COUNTS, FROM } from '../../src/world/build/spread';
 import { BOARDS } from '../../src/world/build/boards';
 import { LEASE, OVER, shops } from '../../src/world/build/shops';
 import { loadPack } from '../../src/world/format';
@@ -28,8 +30,13 @@ for (const key of [...chunks.keys()].filter((k) => have.has(k))) {
   const t0 = performance.now(), f = buildFacades(pack); times.push(performance.now() - t0); if (f.pos.some((v) => !Number.isFinite(v))) odd.push(`walls of ${key} are not numbers`);
 }
 t.ok(!left.size, `${PAGES.length} pages, each finds a house of its own${[...left].slice(0, 8).map((p) => `; not ${p.what} (${p.at})`).join('')}`);
-{ const none = TRADES.slice(1).filter((_, i) => !NAMES[i * 2] || !NAMES[i * 2 + 1] || i * 2 + 1 >= 60); t.ok(!none.length, `every trade has two names over its shops${none.length ? `, but not ${none.join(', ')}` : ''}`); } // from 60 on they are advertisements
-t.ok(THIRD.length === TRADES.length - 2 && THIRD.every(Boolean) && NAMES[LEASE] === 'FOR LEASE', 'and all but the last a third one, and an empty shop has its sheet');
+{ // The names over the shops: enough for every trade, each once, on the wall by the same count as in the picture, and a cell for each of their letters.
+  const all = SHOPS.flat(), few = TRADES.slice(1).filter((_, i) => !(SHOPS[i + 1]?.length >= 20)), used = new Set(), long = []; SHOPS.forEach((l, t) => l.forEach((n, k) => { const [i, run] = lettered(n, t, k); if (run.length > 31) long.push(n); for (const c of run) used.add(i + c); }));
+  t.ok(!few.length && new Set(all).size === all.length && all.every(Boolean), `${all.length} names over shops and works, none twice, at least twenty for every trade${few.length ? `, but not ${few.join(', ')}` : ''}`);
+  t.ok(COUNTS.join() === SHOPS.map((l) => l.length).join() && FROM.length > 1000, 'the walls count them as the picture does (WRITE=1 node tests/tools/names.mjs)');
+  t.ok(used.size <= LETTER.length && !long.length && all.length + SHOPS.length <= 2048, `their ${used.size} letters have room in the picture${long.map((n) => `; too long: ${n}`).join('')}`);
+  t.ok(all.every((_, i) => { const t = SHOPS.findIndex((l, t) => i < SHOPS.slice(0, t + 1).flat().length), k = i - SHOPS.slice(0, t).flat().length, n = nameId(t, k); return i % 7 || tradeOf(n) === t && placeOf(n) === k && (n & 255) > 0; }) && NAMES[LEASE] === 'FOR LEASE', 'every number leads back to its name, and an empty shop has its sheet');
+}
 { // The list of the names of today that the walls go by, against the names themselves.
   const s = readFileSync(`${process.env.SIM_ROOT ?? '.'}/src/landmarks/hoods/today.ts`, 'utf8'), have = new Set(BOARDS.split(' ').map((q) => q.split(',').slice(0, 2).join())), gone = [];
   const rows = [...s.matchAll(/^  \[(-?[\d.]+), (-?[\d.]+), (-?[\d.]+), (-?[\d.]+), -?[\d.]+, ('(?:[^'\\]|\\.)*'|\d+)/gm)], near = (x, z) => [-1, 0, 1].some((i) => [-1, 0, 1].some((j) => have.has(`${Math.round(x) + i},${Math.round(z) + j}`)));

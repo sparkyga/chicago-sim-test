@@ -11,5 +11,8 @@
 {"at":[-575,2252],"h":15.8,"floors":4,"year":2019,"what":"1203 W Augusta, permit 2017"},
 {"at":[-131.1,-220.9],"h":13,"floors":3,"year":2020,"what":"910 W Webster"},
 {"at":[-138.2,-221.7],"h":13,"floors":3,"year":2020,"what":"912 W Webster"},
-{"at":[-2852,-2196],"h":15.3,"floors":4,"year":2022,"what":"2228 W Belmont, permit 2021","ring":[[-2855.3,-2203.5],[-2848.6,-2203.5],[-2848.4,-2177.6],[-2855.1,-2177.6]]}
+{"at":[-2852,-2196],"h":15.3,"floors":4,"year":2022,"what":"2228 W Belmont, permit 2021","ring":[[-2855.3,-2203.5],[-2848.6,-2203.5],[-2848.4,-2177.6],[-2855.1,-2177.6]]},
+{"at":[1046,-1780],"h":109.5,"floors":38,"year":1990,"what":"2960 N Lake Shore Drive: only the south half is the tower (picture from the air of 2025, street photo of 2024); the low wing north of it is drawn in hoods/towersnorth.ts","ring":[[1015.9,-1768.7],[1016,-1750.1],[1028.2,-1748],[1068,-1749.5],[1069.3,-1750.9],[1069,-1768.9],[1015.9,-1768.7]]},
+{"at":[-1675.6,-1402.2],"h":11.4,"floors":3,"year":2022,"what":"1646 W Diversey: flats, seen on a street photo of 2024 and from the air in 2025"},
+{"at":[-1735.6,-739.7],"h":10.8,"floors":3,"year":2023,"what":"2461 N Clybourn: two new storeys on an old low house, seen on a street photo"}
 ]

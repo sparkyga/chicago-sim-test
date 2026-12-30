@@ -7,6 +7,7 @@ import { clement } from './lincolnnorth-clement';
 import { burwood, deming, galway, hotel, rectory } from './lincolnnorth-houses';
 import { alcottPark, hartland, oval, parkWest, schaefer, supera, wrightwood, wrightwoodPark } from './lincolnnorth-parks';
 import { alcott, bonaventureSchool, clementSchool, prescott, theurer } from './lincolnnorth-schools';
+import { rest } from './lincolnnorth-rest';
 import { covent, demingSouth, postOffice } from './lincolnnorth-street';
 import { n2436, n2440, n2444, n2446, n2450, n2454, n2456 } from './lincolnnorth-orchard';
 import { n2422, n2474, n2476, n2478, n2480, sisters } from './lincolnnorth-orchard2';
@@ -27,6 +28,7 @@ import { commonNorth, costco, HOUSE, jewel, menards, storage, substation, trader
 
 /** Lincoln Park north of Fullerton Avenue: what is added by hand to schools, churches, parks and houses, see world/book/lincolnnorth.ts for the walls themselves. */
 export function lincolnnorth(g: Game) {
+  rest(g);
   // St. Clement is drawn whole. From far away its mapped box ends at the eaves.
   clear(g, 320.5, -918, 9, { trees: false, furniture: false, buildings: true, doors: true }); g.world.clearing([[310, -896], [331, -897], [332, -881.5], [310, -881.5]], { cars: false, doors: true }); g.world.clearing([[306, -941], [336, -941], [336, -894], [306, -894]], { cars: false }); g.world.lowerFar([[307, -940], [340, -940], [340, -894], [307, -894]], 17, 20);
   group(g, 'clement', 321, -915, 'chunk', clement);

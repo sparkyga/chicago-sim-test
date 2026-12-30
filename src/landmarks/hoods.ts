@@ -20,6 +20,7 @@ export const HOODS: Parts = {
   gooseisland: part(() => import('./hoods/gooseisland'), (m) => m.gooseisland),
   depaul: part(() => import('./hoods/depaul'), (m) => m.depaul),
   lincolnnorth: part(() => import('./hoods/lincolnnorth'), (m) => m.lincolnnorth),
+  mainstreets: part(() => import('./hoods/lincolnnorth-main'), (m) => m.mainstreets),
   lincolnwest: part(() => import('./hoods/lincolnwest'), (m) => m.lincolnwest),
   lincolneast: part(() => import('./hoods/lincolneast'), (m) => m.lincolneast),
   parks: part(() => import('./hoods/parks'), (m) => m.parks),
