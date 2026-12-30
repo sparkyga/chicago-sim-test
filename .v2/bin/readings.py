@@ -54,6 +54,10 @@ for at, d in seen.items():
     if d.get('gable') and pitched and v.get('kind') == 'frame': v.pop('top', None)
     if 'top' not in v and d.get('gable') is False and not o: v['top'] = 'coping'
     if v.get('top') == 'metal' and 'metal' not in v: v['metal'] = 'brown'
+    if d.get('low') and v.get('bay') not in (None, 'none') and not (small and o): v['oriel'] = True
+    if d.get('gable') and not pitched and v.get('kind') in ('frame', 'brick') and v.get('fl' if 0 else 'floors') and not (small and o) and not (d.get('set') or {}).get('flat'):  # as .v2/photos/book.py does it: a dormer spoils the fit of the survey, the photo knows better
+        import numpy as np; g = b['poly'].minimum_rotated_rectangle.exterior.coords; e1, e2 = np.subtract(g[1], g[0]), np.subtract(g[2], g[1]); w_, way = (np.hypot(*e1), e2) if np.hypot(*e1) < np.hypot(*e2) else (np.hypot(*e2), e1)
+        if 4.5 < w_ < 11 and b['poly'].area < 260: top_ = b.get('h') or 8; ridge = top_ + 0.6; ev = min(max(0.8 + v['floors'] * 3.0 + 0.4, ridge - 1.05 * w_ / 2), ridge - 0.55 * w_ / 2); v['gable'] = [round(ev, 1), round(ridge, 1), round(math.degrees(math.atan2(way[1], way[0])) % 180)]; v.pop('top', None); v.pop('high', None); v.pop('flat', None)
     if d.get('wall'): v['wall'] = '0x' + d['wall'][1:].lower()
     if d.get('side_wall'): v['side'] = '0x' + d['side_wall'][1:].lower()
     if 'marks' in d: v['marks'] = [m for m in d['marks'] if m in ('belt', 'quoins', 'garden', 'rough')]
@@ -73,8 +77,8 @@ for at, d in seen.items():
     word = {'frame': 'boards', 'brick': 'brick', 'greystone': 'grey stone', 'store': 'a shop with floors above' if v.get('floors', 1) > 1 else 'a shop', 'courtyard': 'a block of flats', 'modern': 'a newer building', 'industrial': 'a workshop', 'bigbox': 'a store', 'civic': 'a public building', 'church': 'a church'}.get(v.get('kind'), 'a house')
     v['what'] = f"{addr}: {s.rstrip('.; ') if s and re.search('brick|board|stone|shingle|flat|house|shop|box', s[:60]) else word + (', ' + s.rstrip('.; ') if s else '')}; street photo of {d.get('year', year)}" + (', only partly seen' if d['see'] < 2 else ''); rows.append((k, x, z, v, o))
     if o: mem[at] = {a: o[a] for a in o if a not in ('at', 'what')}
-order = 'what kind is floors base high flat round wall side roof trim frame metal win head top edge marks set bay door porch shop sells type box arch made'.split()
-def lit(a, v): return v if a in ('wall', 'side', 'roof', 'box') and isinstance(v, str) else f'0x{v:06x}' if a in ('wall', 'side', 'roof', 'box') else 'true' if v is True else 'false' if v is False else str(v) if isinstance(v, (int, float)) else '[' + ', '.join(f"'{m}'" for m in v) + ']' if isinstance(v, list) else "'" + v + "'"
+order = 'what kind is floors base high flat gable round wall side roof trim frame metal win head top edge marks set bay oriel over attic foot doors door porch shop sells type box arch made'.split()
+def lit(a, v): return v if a in ('wall', 'side', 'roof', 'box') and isinstance(v, str) else f'0x{v:06x}' if a in ('wall', 'side', 'roof', 'box') else 'true' if v is True else 'false' if v is False else str(v) if isinstance(v, (int, float)) else '[' + ', '.join(str(m) if isinstance(m, (int, float)) else f"'{m}'" for m in v) + ']' if isinstance(v, list) else "'" + v + "'"
 T_ = "import type { Page } from './index';\n\n/** " + head + " */\nexport const " + name + ': Page[] = [\n' + ''.join('  { at: [%s, %s], %s },\n' % (x, z, ', '.join(f'{a}: {lit(a, v[a])}' for a in order if a in v)) for _, x, z, v, _ in rows) + '];\n'
 open(out, 'w').write(T_)
 gone = {r[0] for r in rows}; n = 0
