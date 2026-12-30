@@ -5,9 +5,9 @@
 Writes $OUT/photos/SET/pairs-01.jpg …; under each pair what the helper read.
 
 Did a change help? Photo, game before, game after, the two games in an order drawn by lot (prompt: judge.md):
-  .venv/bin/python .v2/photos/pairs.py SET AB=before,after [ONLY=…|N=…] [OUT=ab]      each a commit, or . for the game that runs at $URL; needs no game-up for commits
+  .venv/bin/python .v2/photos/pairs.py SET AB=before,after [ONLY=…|N=…|AT=file with lines x,z] [OUT=ab]      each a commit, or . for the game that runs at $URL; needs no game-up for commits
   .venv/bin/python .v2/photos/pairs.py SET COUNT=answers.txt [OUT=ab]                 the helper's lines against the lot
-Writes $OUT/photos/SET/ab-01.jpg … and the lot to $OUT/ab/SET-ab.key.json: the helper must not see that file. A commit is drawn once a house, the pictures stay in $OUT/ab."""
+Writes $OUT/photos/SET/ab-01.jpg … and the lot to $OUT/ab/SET-ab.key.json: the helper must not see that file. A commit is drawn once a house, the pictures stay in $OUT/ab. The trees of the game are left out in both. The places used so far: .v2/photos/forty."""
 import sys
 if len(sys.argv) < 2: print(__doc__); sys.exit()
 if any(a.startswith('COUNT=') for a in sys.argv):  # no map needed
@@ -23,13 +23,14 @@ import random, tempfile, shutil, time
 from PIL import Image, ImageDraw, ImageFont
 X = D + '/' + sys.argv[1]; O = dict(a.split('=', 1) for a in sys.argv[2:]); J = json.load(open(X + '/sheets.json')); L = read(X); osm, H, T = city(); by = {b['id']: b for b in H}; random.seed(int(O.get('SEED', 1)))
 pages = {(round(p['at'][0], 1), round(p['at'][1], 1)) for p in book()[1] if p['file'].endswith('Photos')}
-K = [int(k) for k in O['ONLY'].split(',')] if O.get('ONLY') else [n for n in L if L[n]['see'] == 'y' and str(n) in J and tuple(J[str(n)]['at']) in pages]
-if not O.get('ONLY') and len(K) > int(O.get('N', 40)): K = sorted(random.sample(K, int(O.get('N', 40))))
-CW, CH, W, HH, foot, sky = 500, 510, 330, 312, 1.6, 2.2; V = []; tmp = tempfile.mkdtemp()
+AT = {tuple(map(float, q.split(','))) for q in open(O['AT'])} if O.get('AT') else None
+K = [int(k) for k in O['ONLY'].split(',')] if O.get('ONLY') else sorted(int(n) for n in J if tuple(J[n]['at']) in AT) if AT else [n for n in L if L[n]['see'] == 'y' and str(n) in J and tuple(J[str(n)]['at']) in pages]
+if not O.get('ONLY') and not AT and len(K) > int(O.get('N', 40)): K = sorted(random.sample(K, int(O.get('N', 40))))
+CW, CH, W, HH, foot, sky = 500, 510, 330, 312, 1.6, 2.2; V = []; BARE = bool(O.get('AB') or O.get('BARE')); tmp = tempfile.mkdtemp()
 for k in K:
     j = J[str(k)]; b = by[j['id']]; h = front(b); m, n, r = h['m'], h['n'], h['r']; cx, cy = j['cam'][0] + j['shift'][0], j['cam'][1] + j['shift'][1]; w = h['u1'] - h['u0']; mid = (h['u0'] + h['u1']) / 2; top = max(b['h'], 5)
     wide, tall = max(w * 1.6, 10), top + foot + sky; s = min(496 / wide, 470 / tall); wide, tall = 496 / s, 470 / s; d = (cx - m[0]) * n[0] + (cy - m[1]) * n[1]; al = (cx - m[0]) * r[0] + (cy - m[1]) * r[1]
-    V.append(dict(k=k, x=round(cx, 2), z=round(-cy, 2), y=round(b['gmed'] + 2.4, 2), yaw=round(math.atan2(n[0], -n[1]), 4), d=round(d, 2), l=round(mid - wide / 2 - al, 2), r=round(mid + wide / 2 - al, 2), b=round(-foot - 2.4, 2), t=round(tall - foot - 2.4, 2), size=[W, HH], box=[k, *(int(v) for v in ((wide / 2 - w * 0.4) / wide * W, (wide / 2 + w * 0.4) / wide * W, max(0, (tall - foot - top * 0.8) / tall * HH), (tall - foot - top * 0.4) / tall * HH))]))
+    V.append(dict(k=k, bare=BARE, x=round(cx, 2), z=round(-cy, 2), y=round(b['gmed'] + 2.4, 2), yaw=round(math.atan2(n[0], -n[1]), 4), d=round(d, 2), l=round(mid - wide / 2 - al, 2), r=round(mid + wide / 2 - al, 2), b=round(-foot - 2.4, 2), t=round(tall - foot - 2.4, 2), size=[W, HH], box=[k, *(int(v) for v in ((wide / 2 - w * 0.4) / wide * W, (wide / 2 + w * 0.4) / wide * W, max(0, (tall - foot - top * 0.8) / tall * HH), (tall - foot - top * 0.4) / tall * HH))]))
 def draw(V, to, url=None):
     ps = []
     for i, q in enumerate(V[i::3] for i in range(3)):
@@ -38,7 +39,7 @@ def draw(V, to, url=None):
 def state(name, port):
     """The game of a commit, drawn from every place of V: the folder with the pictures."""
     if name == '.': os.makedirs(tmp + '/now', exist_ok=True); draw(V, tmp + '/now'); return tmp + '/now'
-    sha = subprocess.run(['git', 'rev-parse', '--short=10', name + '^{commit}'], check=True, capture_output=True, text=True).stdout.strip(); to = f"{os.path.dirname(D)}/ab/{sha}/{sys.argv[1]}"; os.makedirs(to, exist_ok=True)
+    sha = subprocess.run(['git', 'rev-parse', '--short=10', name + '^{commit}'], check=True, capture_output=True, text=True).stdout.strip(); to = f"{os.path.dirname(D)}/ab/{sha}/{sys.argv[1]}-bare"; os.makedirs(to, exist_ok=True)
     todo = [v for v in V if not os.path.exists(f"{to}/{v['k']}.jpg")]
     if todo:
         t = tempfile.mkdtemp(); subprocess.run(f'git archive {sha} | tar -x -C {t}', shell=True, check=True); R = os.getcwd(); os.symlink(R + '/node_modules', t + '/node_modules')
