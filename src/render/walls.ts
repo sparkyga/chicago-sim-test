@@ -1,6 +1,6 @@
 import { FRAMES, METALS, TRIMS } from '../world/build/look';
 import { LOBBY_FROM, MAKES } from '../world/build/late';
-import { ROWS } from './signs';
+import { ROWS, SPELLED } from './signs';
 import { BACKS } from './backs';
 
 const table = (name: string, c: number[]) => `const vec3 ${name}[${c.length}] = vec3[${c.length}](${c.map((h) => `vec3(${[16, 8, 0].map((s) => (((h >> s) & 255) / 255) ** 2.2).map((v) => v.toFixed(4)).join(', ')})`).join(', ')});`;
@@ -42,6 +42,29 @@ float letters(float k, vec2 q, vec2 d) {
   if (q.x <= 0.0 || q.x >= 1.0 || q.y <= 0.0 || q.y >= 1.0) return 0.0;
   return textureGrad(uSigns, (vec2(mod(k, 4.0), floor(k / 4.0)) + vec2(q.x, 1.0 - q.y)) / vec2(4.0, ${ROWS}.0), vec2(d.x / 4.0, 0.0), vec2(0.0, d.y / ${ROWS}.0)).r;
 }
+/** The name of a shop, put together from single letters: k is the number that nameId in world/build/look.ts gives it, less 256. Its line in the picture (signs.ts) says how many letters it has, what is sold, how long it is, and
+ *  for every letter its cell and where it ends. */
+int spelt(int k, int j) { int n = (k >> 8) * 255 + (k & 255) - 1; return int(texelFetch(uSigns, ivec2((n & 15) * 128 + j, ${SPELLED} + (n >> 4)), 0).r * 255.0 + 0.5); }
+float glyph(int k, int i, float x, float y, float from_, float to_, vec2 g) {
+  float c = float(spelt(k, 4 + i * 4) * 256 + spelt(k, 5 + i * 4)); x += 32.0 - 0.5 * (from_ + to_); if (c < 0.5 || x < 1.0 || x > 63.0) return 0.0;
+  return textureGrad(uSigns, (vec2(mod(c, 32.0), floor(c / 32.0)) * 64.0 + vec2(x, y)) / vec2(2048.0, ${ROWS * 64}.0), vec2(g.x / 2048.0, 0.0), vec2(0.0, g.y / ${ROWS * 64}.0)).r;
+}
+float ends(int k, int i) { return i < 0 ? 0.0 : float(spelt(k, 6 + i * 4) * 256 + spelt(k, 7 + i * 4)) / 32.0; }
+float spell(float k_, vec2 q, vec2 d) {
+  if (q.x <= 0.0 || q.x >= 1.0 || q.y <= 0.0 || q.y >= 1.0) return 0.0;
+  int k = int(k_ + 0.5) - 256, n = spelt(k, 0); if (n < 1) return 0.0;
+  float W = float(spelt(k, 2) * 256 + spelt(k, 3)) / 32.0, s = max(1.0, W / 486.0), x = (q.x - 0.5) * 512.0 * s + 0.5 * W, y = (0.5 - q.y) * 64.0 * s + 32.0;
+  if (x < -8.0 || x > W + 8.0 || y < 1.0 || y > 63.0) return 0.0;
+  vec2 g = d * vec2(512.0, 64.0) * s; float far = smoothstep(12.0, 26.0, max(g.x, g.y)), a = 0.0;
+  if (far < 1.0) {
+    int i = 0, j = n - 1; for (int m = 0; m < 5; m++) if (i < j) { int h = (i + j) >> 1; if (ends(k, h) <= x) i = h + 1; else j = h; }
+    float x0 = ends(k, i - 1), x1 = ends(k, i); bool left = x - x0 < x1 - x; g = min(g, vec2(14.0));
+    a = glyph(k, i, x, y, x0, x1, g); // and what the next letter lets hang over
+    if (left && i > 0) a = max(a, glyph(k, i - 1, x, y, ends(k, i - 2), x0, g)); else if (!left && i < n - 1) a = max(a, glyph(k, i + 1, x, y, x1, ends(k, i + 1), g));
+  }
+  return mix(a, 0.38 * band(y, 12.0, 52.0, max(g.y, 1.0)), far);
+}
+float written(float k, vec2 q, vec2 d) { return k > 255.5 ? spell(k, q, d) : letters(k, q, d); }
 /** The short word for trade k, for signs that hang out over the sidewalk. Cells are 256 by 64. */
 float word(float k, vec2 q, vec2 d) {
   if (q.x <= 0.0 || q.x >= 1.0 || q.y <= 0.0 || q.y >= 1.0) return 0.0;
@@ -210,6 +233,7 @@ void facade(inout vec3 col, inout vec3 glow, vec3 N, vec3 V, vec4 inf, vec4 lk, 
   int front = int(b0 + 0.5), plan = int(inf.z / 256.0 + 0.001); b0 *= 0.15; // plan: PLAN in look.ts, only on houses by rule until 1945
   int fl = int(inf.y + 0.5), kind = fl & 3, L0 = int(lk.x + 0.5), L1 = int(lk.y + 0.5), mark = st < 0.5 ? 0 : int(lk.z + 0.5), win = L0 & 7, head = (L0 >> 3) & 7, orn = L0 >> 6;
   bool ground = (fl & 16) != 0, shopH = (fl & 8) != 0, shop = shopH && kind == 2 && ground, ent = (fl & 4) != 0, bay = (fl & 32) != 0;
+  float named_ = lk.w; if (shopH || bay && ent) { named_ += 256.0 * float(plan); plan = 0; } // the number of a name
   if (shopH) b0 = 0.0; // a shop is on a level with the sidewalk, and the number says what its front is like
   vec3 trim = TRIM[L1 & 7], frameC = FRAME[(L1 >> 3) & 7], metal = METAL[L1 >> 6], Tn = vec3(N.z, 0.0, -N.x);
   float px = max(pu, pv), u = F.x, v = F.y, L = F.z, H = F.w, e = max(pu, 0.001), g = max(pv, 0.001);
@@ -219,7 +243,7 @@ void facade(inout vec3 col, inout vec3 glow, vec3 N, vec3 V, vec4 inf, vec4 lk, 
   #else
   bool raw = false;
   if ((fl & 64) != 0) { // trim, by what it is made of
-    int k = int(inf.z + 0.5);
+    int k = int(mod(inf.z, 256.0) + 0.5);
     if (k == 1) col = mix(col, vec3(0.62, 0.58, 0.49), step(0.5, fract(u / 0.5)) * (1.0 - smoothstep(0.2, 0.5, pu)));
     else if (k == 2) { float r = floor(v / 0.16), m = 1.0 - smoothstep(0.05, 0.16, px); col *= 0.92 + m * 0.26 * (h21(vec2(floor(u / 0.24 + r * 0.5), r)) - 0.5) - m * 0.22 * band(fract(v / 0.16), 0.0, 0.16, pv / 0.16) + 0.1 * nz(vec2(u, v) * 1.3 + sd); }
     else if (k == 3) raw = true; // what the wall is made of: see there
@@ -246,7 +270,7 @@ void facade(inout vec3 col, inout vec3 glow, vec3 N, vec3 V, vec4 inf, vec4 lk, 
       }
       col *= 0.86 + 0.2 * sin(q.x * 9.0 + q.y * 3.0);
     } else if (k == 9 || k == 11) { // a notice before a church, a sign on a lawn, a name on an awning
-      float w = k == 9 ? L * 0.9 : min(L * 0.88, 5.2), a = letters(lk.w, vec2((u - L * 0.5) / w + 0.5, (v - H * (k == 9 ? 0.5 : 0.46)) / (w * 0.125) + 0.5), vec2(e, g * 8.0) / w), rim = k == 9 ? 1.0 - band(u, 0.05, L - 0.05, e) * band(v, 0.05, H - 0.05, g) : 0.0;
+      float w = k == 9 ? L * 0.9 : min(L * 0.88, 5.2), a = written(lk.w + 256.0 * float(plan), vec2((u - L * 0.5) / w + 0.5, (v - H * (k == 9 ? 0.5 : 0.46)) / (w * 0.125) + 0.5), vec2(e, g * 8.0) / w), rim = k == 9 ? 1.0 - band(u, 0.05, L - 0.05, e) * band(v, 0.05, H - 0.05, g) : 0.0;
       col = mix(col, vec3(0.78, 0.74, 0.62), max(a, rim)); glow += uNight * col * (k == 9 ? 0.2 + 0.8 * a : 0.10 + 0.25 * a);
     } else if (k == 7 || k == 8) { // a house number on a plate, a year in stone
       float n = inf.w + 256.0 * floor(lk.w + 0.5), len = n > 999.5 ? 4.0 : n > 99.5 ? 3.0 : n > 9.5 ? 2.0 : 1.0, tall = k == 7 ? 0.8 : 0.66;
@@ -507,19 +531,19 @@ void facade(inout vec3 col, inout vec3 glow, vec3 N, vec3 V, vec4 inf, vec4 lk, 
   #ifdef BIG
   // What one sees through the window of a shop, or of a big store that has the building to itself: drawn once, whichever it is.
   float sw = L / max(1.0, floor(L / 6.5)), iS = floor(u / sw), us = u - iS * sw; vec2 sid = vec2(iS + sd, floor(L));
-  float r1 = h21(sid), r2 = h21(sid + 2.0), name = lk.w, empty_ = name == 58.0 ? 1.0 : 0.0, kindS = fract(sd * 0.61);
-  int sells = name > 99.0 ? int(name) - 99 : int(floor(name * 0.5)) + 1; vec4 goods = vec4(vec3(0.30, 0.27, 0.22), 0.0);
+  float r1 = h21(sid), r2 = h21(sid + 2.0), name = named_, empty_ = name == 58.0 ? 1.0 : 0.0, kindS = fract(sd * 0.61);
+  int sells = shop && name > 255.5 ? spelt(int(name + 0.5) - 256, 1) : 0; vec4 goods = vec4(vec3(0.30, 0.27, 0.22), 0.0);
   bool atShop = shop && v < 4.2;
   if (atShop && empty_ < 0.5 || store && !side && box > 0.0) goods = shopRoom(vec2(atShop ? us : u - eye.x * dep + 40.0, atShop ? v - 0.05 : fv), eye, atShop ? sells : kindS < 0.4 ? 9 : kindS < 0.6 ? 20 : kindS < 0.8 ? 14 : 8, atShop ? r1 + 0.13 * r2 : h11(sd + 6.0), px);
   // And whatever is written on this wall, in one go: the sign of a shop, the name of a factory, a store or a school, an old advertisement.
   float ink = 0.0, line = -1.0; bool old_ad = (mark & 64) != 0 && side && ground && L > 8.0 && H > 6.5 && (lk.w < 0.5 || lk.w > 253.5), named = st > 6.5 && st < 7.5 && ent && !side && !bay && L > 13.0 && !shopH && (mark & 16) == 0;
   vec2 lp = vec2(u - L * 0.5, v), ls = vec2(1.0); // where in the line, and how wide and high it is
-  if (atShop) { line = name; ls = min((sw - 0.6) * 0.92, 4.6) * vec2(1.0, 0.125); lp = vec2(us - sw * 0.5, v - 3.52); if (empty_ > 0.5) { ls = vec2(2.4, 0.3); lp = vec2(us - sw * (r1 < 0.5 ? 0.34 : 0.66), v - 1.78); } }
-  else if (hall) { float w = st < 8.5 ? min(L - 0.8, 9.0) : min(L - 0.9, 5.4); line = lk.w; ls = vec2(w, st < 8.5 ? min(w * 0.125, H - 3.7) : w * 0.125); lp.y -= st < 8.5 ? 0.5 * (H + 2.8) : 3.95; }
+  if (atShop) { line = name > 0.5 ? name : -1.0; ls = min((sw - 0.6) * 0.92, 4.6) * vec2(1.0, 0.125); lp = vec2(us - sw * 0.5, v - 3.52); if (empty_ > 0.5) { ls = vec2(2.4, 0.3); lp = vec2(us - sw * (r1 < 0.5 ? 0.34 : 0.66), v - 1.78); } }
+  else if (hall) { float w = st < 8.5 ? min(L - 0.8, 9.0) : min(L - 0.9, 5.4); line = named_; ls = vec2(w, st < 8.5 ? min(w * 0.125, H - 3.7) : w * 0.125); lp.y -= st < 8.5 ? 0.5 * (H + 2.8) : 3.95; }
   else if (engines) { line = 92.0; ls = min(L * 0.7, 6.0) * vec2(1.0, 0.125); lp.y -= 4.75; }
   else if (named) { line = 80.0 + mod(sd, 8.0); ls = min(L * 0.62, 13.0) * vec2(1.0, 0.125); lp.y -= lvw > 1.5 ? base + fh - 0.04 : H - 0.62; }
   else if (old_ad) { float w = min(L * 0.6, 11.0), h = w * 0.19; lp.y -= H - 1.0 - h * 2.2; if (lp.y > 0.8 * h) { line = 60.0 + mod(sd, 4.0); lp.y -= 1.4 * h; ls = vec2(w, 1.1 * h); } else { line = 96.0 + mod(floor(sd / 4.0), 4.0); lp.y -= 0.325 * h; ls = vec2(0.8 * w, 0.75 * h); } }
-  if (line > -0.5) ink = letters(line, lp / ls + 0.5, vec2(e, g) / ls);
+  if (line > -0.5) ink = written(line, lp / ls + 0.5, vec2(e, g) / ls);
   vec3 lead = tall_ && box > 0.0 ? stained(vec2(fu, fv) - eye * dep, px, sd) : vec3(0.0); // coloured glass
   #endif
   if (detail > 0.0 && abs(fu) < a + 0.5 && fv > lo - 0.7 && fv < hi + 0.7) {
