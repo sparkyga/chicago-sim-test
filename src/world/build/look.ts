@@ -5,6 +5,7 @@ import { PARAPET, PLAIN, frontLook, goesOn } from './facades'; // only used insi
 import { BAY, CREST, EDGE, ENTRY, FRAME, IS, KIND, MARKS, METAL, OVER, NO_CROSS, TRIM, WINDOW, type Page, TRADES } from '../book';
 import { STYLE, buildingColor, roofColor, sideColor } from '../palette';
 import { courtOf, openCourts, stands } from './court';
+import { COUNTS } from './spread';
 import { LOBBY_FROM, TYPE, based, lateFront, paired, typeOf } from './late';
 
 /** How a building is dressed. Decided here once, from its style, year, storeys and row; walls, steps, roof and shader all follow it. */
@@ -56,10 +57,12 @@ export interface Look {
   closed?: boolean;
   /** From the book (world/book): how high one storey is, 0 if the rules settle it, and whether every wall is a front. */
   unit: number; round: boolean;
-  /** Only homes by rule, see PLAN: how the windows go with the door, and what the house stands on. A page never has one. */
+  /** Homes by rule, see PLAN: how the windows go with the door, and what the house stands on. A page has one only if it says something about that. */
   plan?: number;
-  /** A new house without an alley: its garage door is in the front, beside the entrance (driveOf). */
+  /** A new house without an alley: its garage door is in the front, beside the entrance (driveOf). Never on a page. */
   drive?: boolean;
+  /** Windows in the gable, if a page has counted them. */
+  attic?: number;
   /** The bay begins on the second floor. */
   oriel?: boolean;
   /** Over the middle of a metal cornice: 1 a gable, 2 a low arch. */
@@ -264,9 +267,18 @@ function read(a: Pack['a'], cx: number, cz: number, book: Page[]) {
       if (p.made) bflag[b] |= 16;
       if (p.arch) bseed[b] = (bseed[b] & 0xff00) | (p.arch === 'pointed' ? 7 : 2); // the shader draws lots with it, see `gothic`
       if (p.high) for (let q = bp0[b], top = Math.round((bgmed?.[b] ?? pz0[q]) + p.high * 100); q < bp0[b + 1]; q++, top -= 5) if (pz1[q] > top || proof[q] >= 0 && p.flat) { pz1[q] = Math.min(pz1[q], top); pz0[q] = Math.min(pz0[q], pz1[q]); proof[q] = -1; }
+      if (p.gable) pitch(a, b, p.gable, k);
       break;
     }
   }
+}
+/** A house whose gable a photo shows where the survey saw a flat roof, because of dormers: one ridge over all of it. */
+function pitch(a: Pack['a'], b: number, [eave, ridge, way]: [number, number, number], k: number) {
+  const { bp0, pr0, rv0, vxy, bgmed, pz0, pz1, proof } = a, q = bp0[b], g = (bgmed?.[b] ?? pz0[q]) * 0.01, t = way * Math.PI / 180, ca = Math.cos(t), sa = Math.sin(t); let d0 = Infinity, d1 = -Infinity, t0 = Infinity, t1 = -Infinity;
+  for (let i = rv0[pr0[q]]; i < rv0[pr0[q] + 1]; i++) { const e = vxy[i * 2] * k, n = -vxy[i * 2 + 1] * k, d = n * ca - e * sa, l = e * ca + n * sa; d0 = Math.min(d0, d); d1 = Math.max(d1, d); t0 = Math.min(t0, l); t1 = Math.max(t1, l); }
+  const w = (d1 - d0) / 2, o = a.roof?.length ?? 0, r = new Float32Array(o + 8); if (a.roof) r.set(a.roof); r.set([0, 0, t, (d0 + d1) / 2, (ridge - eave) / w, g + ridge, (t0 + t1) / 2, -1], o); a.roof = r;
+  for (let i = q + 1; i < bp0[b + 1]; i++) { pz1[i] = pz0[i] = Math.round((g + Math.min(eave, 3) - 0.05 * (i - q)) * 100); proof[i] = -1; } // what stood on it as a block is under the roof now
+  proof[q] = o / 8; pz1[q] = Math.round((g + ridge) * 100);
 }
 export const pageOf = (a: Pack['a'], b: number) => ((a as Record<string, unknown>).page as (Page | undefined)[] | undefined)?.[b];
 const rgb = (h: number) => [(h >> 16) & 255, (h >> 8) & 255, h & 255];
@@ -292,7 +304,9 @@ function bookish(L: Look, p: Page, a: Pack['a'], b: number) {
   if (p.base !== undefined && !L.open) L.b0 = Math.round(p.base / 0.15) * 0.15;
   if (p.win) L.win = WINDOW[p.win]; if (p.head) L.head = p.head === 'none' && L.style >= STYLE.BRICK && L.style <= STYLE.STORE && !(L.year >= 1946 && L.year < 1980) ? HEAD.BRICK : OVER[p.head]; if (p.trim) L.trim = TRIM[p.trim]; if (p.frame) L.frame = FRAME[p.frame]; if (p.metal) L.metal = METAL[p.metal];
   if (p.top) L.top = CREST[p.top]; if (p.edge) L.mark = (L.mark & ~3) | EDGE[p.edge]; if (p.marks) L.mark = p.marks.reduce((m, k) => m | MARKS[k], L.mark & 131);
-  if (p.set !== undefined) L.orn = p.set; if (p.bay) { L.bay = BAY[p.bay]; L.seen = L.bay > 0; } if (p.door !== undefined) L.door = p.door; if (p.porch) L.porch = ENTRY[p.porch];
+  if (p.set !== undefined) L.orn = p.set; if (p.bay) { L.bay = BAY[p.bay]; L.seen = L.bay > 0; } if (p.door !== undefined) L.door = p.door; if (p.porch) L.porch = ENTRY[p.porch]; if (p.doors) L.twin = true;
+  if (p.oriel && L.bay) L.oriel = true; if (p.attic !== undefined) L.attic = p.attic;
+  if (p.over || p.foot) L.plan = (p.over === 'one' ? PLAN.ONE : p.over ? PLAN.EVEN : 0) | (L.year && L.year < 1940 ? PLAN.PANE : 0) | (p.foot ? PLAN.FOOT * (L.style === STYLE.FRAME ? 2 : 1) : 0);
   if (p.round !== undefined) L.round = p.round; if (p.type) L.type = TYPE[p.type]; L.box = p.box;
   if (p.floors) storey(L, p.floors, a, b);
 }
@@ -720,7 +734,7 @@ export function frontOf(k: Look, L: number, lv: number, shop: boolean, door: boo
 /** The long wall of a corner house on its side street is no front: its windows stand in columns some three metres apart, one narrow, one missing, and near the back a plain door on the level of the ground leads to the stair.
  *  Which column that is, counted from 1, 0 for none; null for a wall that is no such side. Only houses by rule that have a plan. The shader draws it (`flank`), houseTrim.ts lays a slab before it. */
 export function flankOf(a: Pack['a'], b: number, i: number, K: Look, L: number, bays: Bay[]): { n: number; door: number } | null {
-  const { bp0, pr0, rv0, vxy, vf } = a; if (!K.plan || K.open || K.style === STYLE.COURTYARD || (vf[i] & 15) !== 2 || L < 9 || L > 40) return null;
+  const { bp0, pr0, rv0, vxy, vf } = a; if (!K.plan || pageOf(a, b) || K.open || K.style === STYLE.COURTYARD || (vf[i] & 15) !== 2 || L < 9 || L > 40) return null;
   const n = Math.max(2, Math.floor(L / 3.1)), s = rv0[pr0[bp0[b]]], e = rv0[pr0[bp0[b]] + 1]; let k = -1; for (let q = s; q < e; q++) if ((vf[q] & 7) === 6) k = q;
   if (i < s || i >= e || k < 0) return { n, door: 0 };
   const j = i + 1 < e ? i + 1 : s, m = k + 1 < e ? k + 1 : s, x = (vxy[k * 2] + vxy[m * 2]) / 2, z = (vxy[k * 2 + 1] + vxy[m * 2 + 1]) / 2, far = Math.hypot(vxy[j * 2] - x, vxy[j * 2 + 1] - z) > Math.hypot(vxy[i * 2] - x, vxy[i * 2 + 1] - z); // is its end the one at the back?
@@ -743,5 +757,14 @@ export function shopDoors(L: number, seed: number): number[] {
 
 /** Which line of the painted signs a public building, a church or a factory gets. */
 export const nameOf = (k: Look) => (k.style === STYLE.CIVIC ? 87 + (k.trade || 6) : k.style === STYLE.CHURCH ? 94 + (k.row & 1) : 80 + (k.row % 8));
-/** Which of the painted signs a shop gets: two for every trade. */
-export const signOf = (trade: number, seed: number) => (Math.max(1, trade || 1 + (seed % (TRADES.length - 1))) - 1) * 2 + ((seed >> 5) & 1);
+/** The number of a name over a shop: which trade, and which in its list (render/shopnames.ts). Numbers under 256 are the lines of render/signs.ts. The lower byte is never 0, that is a wall without a name. */
+const FIRST = COUNTS.reduce<number[]>((l, n) => [...l, l[l.length - 1] + n], [0]);
+export const nameId = (trade: number, k: number) => { const n = k < 0 ? FIRST[COUNTS.length] + trade : FIRST[trade] + k; /* behind the names one for each trade that says nothing: a name of today hangs there */ return 256 * (1 + Math.floor(n / 255)) + 1 + (n % 255); };
+/** What is sold under a name, and which it is in the list of that trade. */
+export const tradeOf = (name: number) => { const n = nth(name), all = FIRST[COUNTS.length]; return name < 256 ? 0 : n >= all ? n - all : FIRST.findIndex((f) => f > n) - 1; };
+const nth = (name: number) => ((name >> 8) - 1) * 255 + (name & 255) - 1;
+/** The place of factories and workshops, behind the last trade. */
+export const WORKS = TRADES.length;
+export const placeOf = (name: number) => (nth(name) >= FIRST[COUNTS.length] ? -1 : nth(name) - FIRST[tradeOf(name)]);
+/** A name for a shop that stands in no row. */
+export const signOf = (trade: number, seed: number) => { const t = Math.max(1, trade || 1 + (seed % (TRADES.length - 1))); return nameId(t, (seed >> 3) % COUNTS[t]); };
