@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """beside: street photos of buildings next to the same buildings in the game, both upright and from the same standpoint. To look at while building, never to copy into the game.
 
-  .venv/bin/python .v2/bin/beside.py out.jpg X,Z [X,Z …]      (the game server must run)   PER=8 (buildings a sheet; more go to out-2.jpg …)  PICK=0 (which of the three best pictures)  W=480 H=440
+  .venv/bin/python .v2/bin/beside.py out.jpg X,Z [X,Z …]      (the game server must run)   PER=8 (buildings a sheet; more go to out-2.jpg …)  PICK=0 (which of the three best pictures)  W=480 H=440  ONLY=1 (only the photos)  AT=ID (this picture of Mapillary for all)
 Under each pair: the number on the sheet, the point, date and distance of the picture, address and what the page says. The camera's place is off by up to four metres along the street."""
 import json, math, os, re, subprocess, sys, gzip
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../..')); sys.path.insert(0, 'pipeline'); sys.path.insert(0, '.v2/bin')
@@ -20,6 +20,7 @@ def frame(px, pz, b):
 def photo(i, f, hw, top, low):
     m = S.meta(i); u = m.get('thumb_original_url') if not m['is_pano'] else None; im = np.asarray(Image.open(S.get(m['thumb_2048_url'], f'i_{i}.jpg')).convert('RGB')); h, w = im.shape[:2]
     if not m.get('computed_rotation'): return None
+    if S.rot(m['computed_rotation'])[1, 2] > 0.3: im = im[::-1, ::-1]  # the camera hung upside down and its picture has been turned since
     s = hw * 2 / W; u = (np.arange(W) - W / 2) * s; v = top - np.arange(H) * s; F = np.array([*f, 0.0]); R = np.array([f[1], -f[0], 0.0]); D = F + u[None, :, None] * R + v[:, None, None] * np.array([0, 0, 1.0]); C = D @ S.rot(m['computed_rotation']).T
     if m['is_pano']: x = ((np.arctan2(C[..., 0], C[..., 2]) / (2 * math.pi) + 0.5) * w) % w; y = (0.5 - np.arctan2(-C[..., 1], np.hypot(C[..., 0], C[..., 2])) / math.pi) * h; ok = np.ones_like(x, bool)
     else:
@@ -34,6 +35,7 @@ for x, z in L:
     if not len(k): print('no building at', x, z); continue
     b = G[int(k[0])]; q = b['poly'].representative_point(); v = [a for a in SEEN.get(f'{q.x:.1f},{-q.y:.1f}', []) if a[7]] or SEEN.get(f'{q.x:.1f},{-q.y:.1f}', [])
     if not v: print('no picture of', x, z); continue
+    if os.environ.get('AT'): v = [a for l in SEEN.values() for a in l if a[0] == os.environ['AT']][:1]
     for p in v[PICK:] + v[:PICK]:
         try: fr = frame(p[8], p[9], b); im = photo(p[0], *fr)
         except Exception as e: print('  not read', p[0], str(e)[:90]); im = None
@@ -42,6 +44,11 @@ for x, z in L:
     t = b.get('tags') or {}; g = [PAGES[i] for i in PT.query(b['poly'].buffer(0.3), predicate='intersects')]
     J.append((x, z, p, im, f"{t.get('addr:housenumber', '')} {t.get('addr:street', '')} {t.get('name', '')}".strip(), g[0][2] if g else '(no page)')); V.append([p[8], p[9], float(fr[0][0]), float(-fr[0][1]), fr[1], fr[2], fr[3]])
 if not J: sys.exit()
+json.dump([[*V[i], J[i][2][0], W, H] for i in range(len(J))], open(sys.argv[1].replace('.jpg', '.frames.json'), 'w'))
+if os.environ.get('ONLY'):  # only the photos, large
+    n = min(2, len(J)); O = Image.new('RGB', (n * (W + 6), math.ceil(len(J) / n) * (H + 18)), (20, 20, 20)); d = ImageDraw.Draw(O)
+    for i, j in enumerate(J): X, Y = (i % n) * (W + 6), (i // n) * (H + 18); O.paste(j[3], (X, Y + 16)); d.text((X + 3, Y + 2), f'#{i + 1}  {j[0]},{j[1]}  photo {j[2][1]} {j[2][2]} m   {j[4]}', fill=(255, 230, 120))
+    O.save(sys.argv[1], quality=86); print(sys.argv[1], O.size); sys.exit()
 g = f'{OUT}/beside-{os.getpid()}'; json.dump(V, open(g + '.json', 'w')); subprocess.run(['node', '.v2/bin/beside.cjs', g, str(W), str(H)], check=True)
 for s in range(0, len(J), PER):
     K = J[s:s + PER]; n = 2 if len(K) > 1 else 1; O = Image.new('RGB', (n * (2 * W + 10), math.ceil(len(K) / n) * (H + 34)), (20, 20, 20)); d = ImageDraw.Draw(O)

@@ -581,7 +581,7 @@ export const goldcoast: Page[] = [
   { at: [1580.5, 2059.7], what: '1025 N Clark, a car dealer', shop: true, made: true },
   { at: [1581.4, 2106.6], what: '1015 N Clark, shops', shop: true, made: true },
   { at: [1559.1, 1103.1], what: '1525 N Clark, a market and shops of one storey', shop: true, made: true },
-  { at: [1450, 1631.3], what: '1235 N LaSalle, two storeys of pale stone without shops', kind: 'modern', floors: 2, flat: true, wall: 0xc4beb0, side: 0xb3ac9d, win: 'wide', frame: 'black', bay: 'none', shop: false },
+  { at: [1450, 1631.3], what: '1235 N LaSalle, two storeys of pale stone without shops (street photo of 2024)', kind: 'brick', floors: 2, flat: true, wall: 0x4a3a34, side: 0xb3ac9d, win: 'wide', frame: 'black', bay: 'none', shop: false, trim: 'dark', top: 'coping' },
 
   // The large ones that had no page, and the town houses. V: seen from the Hancock tower on photos of 2016 on Commons, the map printed onto them. Where only a year, a permit or the survey is named, windows and colours are drawn as such a building of that time has them.
   { at: [1701.3, 2039.7], what: '1035 N Dearborn, Maple Tower, 2006, by Epstein: twenty storeys of pale stone colour over a broad foot, balconies at the corners (V, its west side only)', kind: 'towerConcrete', floors: 3, round: true, wall: 0xcbbfa6, side: 0xcbbfa6, trim: 'cream', win: 'wide', frame: 'black', marks: ['garden'] },
