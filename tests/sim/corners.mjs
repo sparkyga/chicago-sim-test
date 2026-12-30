@@ -5,7 +5,7 @@ import { loadPack } from '../../src/world/format';
 /** Walls that look at a street and are rightly blank, by a point near their middle. */
 const BLANK = [
   [-381.5, -3481.1, 'a low blind wall, says the note of the block'], [866.7, -1609, 'the blank end of a row, says the note'], [-1184.5, 2028.5, 'a box of concrete block'], [-1178.5, 2029.3, 'the same'],
-  [-1712, -1707.4, 'side of a supermarket'], [-1712.3, -1622.5, 'side of a store'], [-1720.3, -1603.3, 'the same'], [-1721.5, -1840.3, 'side of a low store'], [-1724.4, -1653, 'side of a low store'],
+  [-1712, -1707.4, 'side of a supermarket'], [-1679.1, -1770.9, 'the same, blind toward Wellington, says its note'], [-1712.3, -1622.5, 'side of a store'], [-1720.3, -1603.3, 'the same'], [-1721.5, -1840.3, 'side of a low store'], [-1724.4, -1653, 'side of a low store'],
 ];
 export async function corners() {
   const root = process.env.SIM_ROOT ?? '.', man = JSON.parse(readFileSync(`${root}/public/data/manifest.json`, 'utf8')), S = man.chunk, P = new Map(), dir = `${root}/src/landmarks/hoods/`, out = []; let blocks = 0, long = 0;

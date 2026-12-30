@@ -124,6 +124,23 @@ Ten streets: 1,307 k triangles on average, 1,303 k before.
 
 `free` had one fault in two runs of the same seed (426622): a bus on a deck beside the river at -577,868 did not move. No house, step or porch is within 9 m, and the floor there is the same as on the common branch. A bus put there by hand drives off on both. The cause is not found.
 
+## Seventh hand-in: the second street of a corner
+
+3607 N Wilton showed 26 m of bare wall to Wilton. The cause was not `made` or `hung.ts`: the house is one of 314 blocks that a neighborhood draws whole from an outline (`Block` in `lakeviewwest-flats.ts`), with a letter for what each wall looks at, and that wall said "yard".
+
+| walls of 6 m and more within 25 m of a street, not drawn as a front | |
+|---|---|
+| found over the whole map | 37 |
+| long sides at a street, now with the new letter `r` | 18, and 3 short pieces between them |
+| rightly blank (supermarkets, stores, ends of rows, a box of block) | 9 |
+| at a drive inside a court (0.8 m), or more than 20 m off | 10 |
+
+`r` draws windows, heads, courses and the stone of the front, a door from 12 m on, two bays on old houses of three floors from 18 m on. `rows` looks at every one of these walls within 20 m and names those that are no front; with the old letters it names 3607 and 3551 N Wilton and 3914 N Clark.
+
+Second street walls that the rules draw, on homes with something made by hand: 939 of 6 m and more. They have the windows, heads and belts of their page, 13 of 13 looked at, and `rows` finds none of 26,934 walls toward a street without an opening over the ground floor. What they do not have is a bay, because nothing may stick out of a wall of such a house: 23 of them have a page with a bay. No window count was made against c04e2c71.
+
+Porches after two notes of photo-factory: a page that names no porch gets none across the front; houses since 1990 without a bay have one just over the door and its steps, unless the page names it.
+
 ## From `open.md`
 
 Looked at, no fault any more: -2163,-2362; -2163,-2396; -2147,-2463; -944,-2623; -3071,-2551; -2150,-2563; 176,-2352; -2074,-2896; -2291,-3280; -2827,-1855; -1122,-3607; -1053,-3626; -2104,-2676; -1038,-3435; 437,-2701; -457,-3376; -2868,-2453; -2950,-2419; -2656,-2761; -973,-3163; -1256,-3157; -1377,-3289; -3173,-2824; -3060,-2855; -1073,-2915; -860,-3397; -567,-2604; -596,-2705; -2580,-77; -2137,39.
