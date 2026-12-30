@@ -3,6 +3,7 @@ import { C } from '../classes';
 import { STOOP, inRing, roofY } from '../collision';
 import { PARAPET, PLAIN, frontLook, goesOn } from './facades'; // only used inside of functions: that file needs this one first
 import { BAY, CREST, EDGE, ENTRY, FRAME, IS, KIND, MARKS, METAL, OVER, NO_CROSS, TRIM, WINDOW, type Page, TRADES } from '../book';
+import { LEAF } from '../book/leaf';
 import { STYLE, buildingColor, roofColor, sideColor } from '../palette';
 import { courtOf, openCourts, stands } from './court';
 import { LIES, borderOf } from './border';
@@ -348,8 +349,16 @@ export function paintOf(a: Pack['a'], b: number, pitched = false): { front: numb
   const st = a.bstyle[b], sd = a.bseed[b], p = pageOf(a, b), front = p?.wall !== undefined ? rgb(p.wall) : own(a, b, st, sd, !!p, buildingColor(st, a.btone?.[b] ?? sd, a.brow?.[b] ?? 0, sd));
   return { front, side: p?.side !== undefined ? rgb(p.side) : p?.round ? front : blocky(a, b) ? BLOCK[sd % 7] : !p && !(a.bflag[b] & 16) && a.byear?.[b] >= 185 && st >= STYLE.BRICK && st <= STYLE.MODERN && st !== STYLE.COURTYARD ? front : sideColor(st, sd, front), roof: p?.roof !== undefined ? rgb(p.roof) : a.tint && (a.broof?.[b] ?? 0) & 31 ? rgb(a.tint[(a.broof[b] & 31) - 1]).map((v) => (pitched ? 0.84 * Math.min(v, 140 + (v - 140) * 0.4) : v)) : roofColor(st, sd, pitched) }; // measured from the air, see pipeline/build_roofs.py. A slope catches more sun than a flat roof
 }
-/** Colour of the door in five steps of red, green and blue, 1 to 125, and 128 if it stands back in the wall. It goes to the shader in the fourth byte of the normal, which is -127 to 127: a door that only stands back is 255. */
-export const doorCode = (leaf: number | undefined, deep: boolean) => { const q = leaf === undefined ? 0 : 1 + rgb(leaf).reduce((n, v) => n * 5 + Math.round(v / 63.75), 0); return deep ? 128 + (q || 127) : q; };
+/** Colour of a door as a number: from 1 on those of LEAF, from 26 on five steps of red and of green and four of blue for any other, up to 125, whichever comes nearest, and 128 more if it stands back in the wall. `dye` in render/walls.ts reads it.
+ *  It goes to the shader in the fourth byte of the normal, which is -127 to 127: a door that only stands back is 255. */
+export const doorCode = (leaf: number | undefined, deep: boolean) => {
+  let q = 0;
+  if (leaf !== undefined) {
+    const c = rgb(leaf), off = (d: number[]) => d.reduce((n, v, i) => n + (v - c[i]) ** 2, 0), g = [Math.round(c[0] / 63.75), Math.round(c[1] / 63.75), Math.round(c[2] / 85)]; let near = off([g[0] * 63.75, g[1] * 63.75, g[2] * 85]); q = 26 + g[0] * 20 + g[1] * 4 + g[2];
+    LEAF.forEach((l, i) => { const d = off(rgb(l)); if (d <= near) { near = d; q = i + 1; } });
+  }
+  return deep ? 128 + (q || 127) : q;
+};
 /** Put into a look what the book says. */
 function bookish(L: Look, p: Page, a: Pack['a'], b: number) {
   L.told = p.wall !== undefined;

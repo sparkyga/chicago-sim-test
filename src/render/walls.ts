@@ -1,4 +1,5 @@
 import { FRAMES, METALS, TRIMS } from '../world/build/look';
+import { LEAF } from '../world/book/leaf';
 import { LOBBY_FROM, MAKES } from '../world/build/late';
 import { ROWS, SPELLED } from './signs';
 import { WORKSHOPS } from './shopnames';
@@ -27,6 +28,7 @@ const vec3 PORCH = vec3(1.0, 0.72, 0.42);
 ${table('TRIM', TRIMS)}
 ${table('FRAME', FRAMES)}
 ${table('METAL', METALS)}
+${table('LEAF', LEAF)}
 #ifdef BIG
 const vec4 MAKE[${MAKES.length}] = vec4[${MAKES.length}](${MAKES.map((m) => `vec4(${m.map((v) => v.toFixed(3)).join(', ')})`).join(', ')});
 #endif
@@ -36,7 +38,7 @@ float from(float x, float a, float w) { return clamp((x - a) / w + 0.5, 0.0, 1.0
 /** Soft noise as in vnoise, but read from a picture of random numbers: walls ask for it in thirty places. It repeats after 256. */
 float nz(vec2 p) { vec2 i = floor(p), f = p - i; return textureLod(uNoise, (i + f * f * (3.0 - 2.0 * f) + 0.5) / 256.0, 0.0).r; }
 /** The colour of a door or a shop front that a page has seen, 1 to 125: doorCode in look.ts. */
-vec3 dye(int q) { q -= 1; return 0.012 + 0.75 * pow(vec3(float(q / 25), float((q / 5) % 5), float(q % 5)) * 0.25, vec3(2.2)); }
+vec3 dye(int q) { if (q < 26) return 0.012 + 0.75 * LEAF[min(q, ${LEAF.length}) - 1]; q -= 26; return 0.012 + 0.75 * pow(vec3(float(q / 20) * 0.25, float((q / 4) % 5) * 0.25, float(q % 4) / 3.0), vec3(2.2)); } // doorCode in look.ts
 vec3 pick(float s, vec3 a, vec3 b, vec3 c, vec3 d) { return s < 0.25 ? a : s < 0.5 ? b : s < 0.75 ? c : d; }
 vec3 warmth(float s) { return s < 0.42 ? vec3(1.0, 0.66, 0.32) : s < 0.74 ? vec3(1.0, 0.78, 0.48) : s < 0.93 ? vec3(0.98, 0.88, 0.72) : vec3(0.72, 0.82, 1.0); }
 /** Letters of sign number k: 0 to 1 across and up. Cells are 512 by 64. d: how much of q one pixel covers. It is said outright, because a graphics
