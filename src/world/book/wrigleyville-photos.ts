@@ -2,10 +2,10 @@ import { photos } from './photo';
 
 /** Fronts read off street photos, one line a house (see photo.ts). Written by .v2/photos/book.py: a house that needs more gets a page of its own in another file and leaves this one. */
 export const seen = photos([
-  [-313.7, -2839.2, '201-1003521-0--004-3d0--80--1'], // -: one glass block window, pale stone corners
+  [-313.7, -2839.2, '201-1003521-0--004-3d0--o0--1'], // -: one glass block window, pale stone corners
   [-332.4, -2957.2, '20046105500-020404-3e1--10--2'], // -: deep balconies between two tall brick piers, roof terrace
   [-586.9, -3389.2, '10q22410650-0--0-0-3f21-00--3', { gable: [7, 9.2, 1] }], // -: white gable rises behind a flat grey front, finial on top
-  [-656.7, -3412.3, '10y-13--550-0--0-4-3f0--00---'], // -: low garage on an alley, shallow shingled roof
+  [-656.7, -3412.3, '10y-13--550-0--0-4-3f0--g0---'], // -: low garage on an alley, shallow shingled roof
   [-656.9, -3163.5, '60u--4--500-05-0-2-3f0--007--'], // -: small blue pavilion with raised sign box, flags on roof
   [-702.5, -3244, '500--5---50-05-00212x0--00dd-'], // -: low pavilion under a black tent roof between taller houses
   [178.1, -2399.6, '20039000021-080404-3d2-e00--3'], // -: top floor set back behind stone balustrade, garage under the house
@@ -60,7 +60,7 @@ export const seen = photos([
   [215.1, -2781.4, '40741011070-0-0004-3f0-d00--4'], // 3445-3449 N Elaine Place: small round arched windows along the ground floor
   [144.4, -2809.5, '40535000021-050c04-3f8-e00--8', { round: true }], // 3456 N Elaine Place: stone ground floor under brick, round corner bays, stone door frame
   [88.5, -2398.6, '50b2-500512008-002-380--00d-5'], // 3255 N Halsted: cornice only at left, low gable at right, french windows below
-  [87.1, -2652.3, '204113--500-0--004-3f0--00---'], // 3407 N Halsted: bare long wall behind an iron fence
+  [87.1, -2652.3, '204113--500-0--004-3f0--g0---'], // 3407 N Halsted: bare long wall behind an iron fence
   [70.4, -2789, '30d38000021-1224-4-3dg-e00--4'], // 3451 N Halsted: stone porch with thick columns and balustrade
   [-440.5, -3241.7, '10k29410650-0224-4-3f21-20--2'], // 3701 N Kenmore: small dark gabled porch, iron fence
   [-439.4, -3250.1, '20235700221-020404-3f2-f10--2'], // 3703 N Kenmore: round brick arches over door and windows
@@ -295,9 +295,9 @@ export const seen = photos([
   [200.2, -2319.7, '20139002000-080404-3dh-e10--2', { high: 13.2 }], // 717 W Melrose: stone framed tall window strip, top floor set back
   [122.4, -2362.7, '2013c001000-020405-3dh-e00--2', { high: 14 }], // 740 W Melrose: high stone stairs, taller part over the door
   [101, -2364.2, '20737012530-0--404-3d0--00--4'], // 742-748 W Melrose: row of six windows on top floor, wooden pergola on roof
-  [89, -2323.1, '20422202500-2--004-3d0--00--1'], // 759 W Melrose: modern row, beige box bays with gridded windows above brick wall
-  [83.5, -2322.9, '20422202500-28-004-3d0--00--1'], // 761 W Melrose: modern row, beige box bays with gridded windows above brick wall
-  [77.9, -2322.6, '20422202500-28-004-3d0--00--1'], // 763 W Melrose: modern row, beige box bays with gridded windows above brick wall
+  [89, -2323.1, '20422202500-2--004-3d0--g0--1'], // 759 W Melrose: modern row, beige box bays with gridded windows above brick wall
+  [83.5, -2322.9, '20422202500-28-004-3d0--g0--1'], // 761 W Melrose: modern row, beige box bays with gridded windows above brick wall
+  [77.9, -2322.6, '20422202500-28-004-3d0--g0--1'], // 763 W Melrose: modern row, beige box bays with gridded windows above brick wall
   [137.4, -2363.3, '20145011000-050404-3d0-g10--4', { high: 13.4 }], // 736 W Melrose St 3W: stone panels between windows, stair windows in the middle
   [147.4, -2314.1, '203460---21-025404-3d0--00---', { high: 13.6 }], // 733 W Melrose St Unit 3: arched brick loggias on two floors, top floor set back
   [-392.1, -2699.6, '204350105122140504-3d0-f90--7'], // 1009-1011 W Newport: pale band under the top, glass blocks in basement

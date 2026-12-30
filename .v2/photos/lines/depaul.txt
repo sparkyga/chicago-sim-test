@@ -23,11 +23,10 @@
 -542.1,-1425.1|2024-05|0.029|p|2+b|7|flat|brick red|black|slant L 1-2|R|flat|triple 2 black|none|plain|home|row house, black metal bay, striped brick garden walls
 -541.8,-1418.8|2024-03|0.044|p|2+b|-|flat|brick darkred|black|none|-|-|pair 1 black|none|plain|home|row house, dark windows
 -541.6,-1413.1|2024-05|0.025|p|2+b|7|flat|brick red|black|none|-|-|-|-|plain|home|row house, garden walls of brick in two colours
--539.9,-1153.5|2020-10|0.000|y|2+a1|-|gable|boards tan|white|square L 1-2|R|porch|triple 1 white|wood|eave|home|oval window in the gable, rich white woodwork
 -539.4,-1160.2|2020-10|0.000|y|2+a1|-|gable|boards tan|white|square L 1-2|R|porch|triple 1 white|wood|eave|home|small round window in gable, white carved wood on bay and porch
 -536.2,-1245.9|2019-07|0.000|y|3|-|flat|brick red|cream|slant C 2|-|-|tall 3 green|stone|step|home|green metal bay, narrow raised centre with two small windows
 -524.9,-1231.7|2019-07|0.000|p|3|-|flat|brick red|cream|square C 2|-|-|tall 3 green|none|step|home|small raised top floor in the middle, green bay window
--490.6,-1091.2|2020-10|0.000|y|2|4|gable|boards white|white|none|R|flat|tall 2 black|wood|eave|home|red-brown door, white picket fence|brown
+-490.6,-1091.2|2020-10|0.000|y|2|4|flat|boards white|white|none|R|flat|tall 2 black|wood|-|home|red-brown door, white picket fence|brown
 -489.6,-1083.9|2020-10|0.000|p|2+b|-|flat|brick brown|cream|none|-|-|triple 2 black|none|stone|home|very tall black windows on the first floor
 -464.2,-1378.2|2024-03|0.058|y|1|0|flat|brick brown|cream|none|R|recess|triple 1 black|stone|curve|shop church|broad gabled centre, three tall windows, lower wings
 -456.5,-1167.7|2019-07|0.000|y|4|0|flat|brick red|cream|none|L|recess|tall 4 white|brick|stone|shop -|balconies in deep recesses at left, pale stone ground floor

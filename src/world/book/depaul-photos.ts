@@ -72,8 +72,7 @@ export const seen = photos([
   [-714.3, -161.6, '200320--02121--004-294--00---'], // 2156 N Racine: roof terrace with small trees, row of windows in the bay
   [-675.4, -682.4, '10j21402650-0200-4-2900-10--1', { gable: [6.4, 8.3, 1] }], // 2427 N Racine: row of dark windows upstairs
   [-489.6, -1083.9, '20427002521-0--404-290--00--2'], // 2625 N Seminary: very tall black windows on the first floor
-  [-490.6, -1091.2, '10j25400650-0800-4-2920e00--2', { gable: [7, 10.1, 2] }], // 2627 N Seminary: red-brown door, white picket fence
-  [-539.9, -1153.5, '10m22412650-2820-4-2901-00--1', { gable: [9.1, 13, 5] }], // 2648 N Seminary: oval window in the gable, rich white woodwork
+  [-490.6, -1091.2, '10j254006---0800-4-292-e00--2', { high: 8.001 }], // 2627 N Seminary: red-brown door, white picket fence
   [-539.4, -1160.2, '10m22412650-2820-4-2904-20--1', { gable: [9.6, 12.9, 1] }], // 2650 N Seminary: small round window in gable, white carved wood on bay and porch
   [-541.6, -1413.1, '200285---00-0--404-3g0--00---'], // 2800 N Seminary: row house, garden walls of brick in two colours
   [-541.8, -1418.8, '20127501500-0--404-3e0--00--1'], // 2802 N Seminary: row house, dark windows
