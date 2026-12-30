@@ -150,6 +150,7 @@ export const seen = photos([
   [-3102.8, -3409.1, '20122000000-182004-3f0--00--3'], // 3806 N Claremont: wide light porch roof
   [-2844.7, -1897, '20a32005500-020004-1o0--10--1'], // 3045 N Clybourn: glazed black brick, pale balconies at the right
   [-2363.1, -1705.3, '20132012021-0--004-1v0--00--1'], // 2940 N Damen: round arched window groups on first and third floor, iron fence
+  [-2315.2, -1736, '200320100---0--004-1v0--00--2'], // 2953 N Damen: iron balconies before the wide windows, iron fence
   [-2319.9, -1744.1, '10j22412650-0-90-4-3801-00--1'], // 2955 N Damen: closed front porch on two floors, rows of small windows
   [-2312.6, -1755.1, '40641010530-050004-380--00--4', { round: true }], // 2959 N Damen: corner block, stone door frame, strip of roof tiles on parapet
   [-2317.7, -1784.1, '20032702550-020004-38h--10--2'], // 3001 N Damen: corner house with broad pointed gable parapet
@@ -619,6 +620,7 @@ export const seen = photos([
   [-1949.4, -3732.6, '10k18432650-0204-4-3f01-00--1'], // 3939 N Ravenswood: cottage with white wooden stairs, iron fence
   [-1949.3, -3739.9, '10j28410650-0820-4-3f20-20--2'], // 3941 N Ravenswood: gabled porch, stairs along the front, lattice below
   [-2461.6, -1739.1, '40135011370-050404-380--10--6', { round: true }], // 2948-2958 N Seeley: wide apartment house with raised parapet ends
+  [-2484.2, -3020.4, '207370023---0--504-1n0--00--3', { round: true }], // 3602-3610 N Seeley: big corner apartment house, pale stone bands
   [-3140, -3453.7, '60p--6-5550-0--0-2-1n0--00--1'], // 3819 N Western Ave: low building with green trimmed gable and piers
   [-2148.8, -1525.1, '10y25410550-0--4-4-3g00-80---'], // 2846 N Wolcott: high white base with glass block window
   [-2121.3, -1631, '10n25410650-0500-4-3g0--00--4'], // 2919 N Wolcott: wide house with a small middle gable, white stairs
@@ -664,14 +666,18 @@ export const seen = photos([
   [-2323.5, -2962.2, '10p18415650-0840-4-3f01-00--1'], // 1949 W Addison: white railing and lattice under porch
   [-2394.8, -2958.3, '205323---00----004-3f0--00---'], // 2007 W Addison
   [-2402.7, -2957, '200390020---022405-1n0--00--1', { high: 14.3 }], // 2009 W Addison: stone balustrades, iron balconies, round arched windows on top, stone corners
+  [-2415, -3009, '20627000030-122404-1n0-d80--3'], // 2010 W Addison: white columns on the porch, glass block basement window
   [-2410.4, -2959.7, '10p28410650-1824-4-1n00-00--3'], // 2011 W Addison: two storey bay covers most of front, white stairs
   [-2417.7, -2959, '10j284126---0810-5-1n0--20--1', { high: 8.7 }], // 2013 W Addison: gabled hood on brackets, dark wooden landing
+  [-2422.4, -3008, '20037008021-280004-1j0--00--1'], // 2014 W Addison: iron balconies, pale stone frame round the wide windows
   [-2424.9, -2958.8, '10n-2411650-28-0-4-1n0--00--1', { gable: [5.9, 9.5, 91] }], // 2015 W Addison: projecting ground floor with its own roof
+  [-2429.6, -3007.4, '20022000012212-004-1n0--00--3'], // 2016 W Addison
   [-2435.1, -2957.9, '10l22410650-28-0-4-1n01-00--2'], // 2019 W Addison: dark red trim, upper balcony, shingled skirt between floors
   [-2541.6, -3011.7, '10o28410650-0520-4-3f2--01--3', { hip: [7.6, 11.3, 91] }], // 2052 W Addison: red wooden stairs, small dormer on the roof
   [-2547.3, -2962.1, '501--0---70-05-002l3f0--00-5-'], // 2055 W Addison: low storefront, long dark green awning, raised parapet ends
   [-2633.8, -2954.8, '10o25410650-1820-4-1n01-20--3'], // 2117 W Addison: gabled porch, deep eaves
   [-2638.3, -3010.3, '30d220100---1220-4-1n0--00--4'], // 2118 W Addison: dark blue porch posts
+  [-2647.6, -3011.2, '10j25410650-1820-4-1n40-20--2', { gable: [6.6, 8.6, 90] }], // 2122 W Addison: gabled porch roof, wide white wooden stairs
   [-2689.9, -2952.1, '200314110---056004-1n0--00--1'], // 2137 W Addison: small dark awning, stone blocks round door
   [-2740.8, -2952.3, '20122312300-0--004-3f0--00--1'], // 2153 W Addison
   [-2788.2, -2995.7, '20127302200-080c05-3f1--10--2', { high: 8.8 }], // 2200 W Addison: row of brick townhouses, round heads above, pale stone base
@@ -791,6 +797,8 @@ export const seen = photos([
   [-2624.1, -1993.6, '20027410450-0--404-3820-00--2', { upper: 0xdfd8c2, gable: [7.4, 9.5, 91] }], // 2120 W Barry Ave: cream boards on the top floor over brick, green window caps
   [-2653.8, -1991.4, '20925100500-080004-380--10--4'], // 2130 W Barry Ave: ivy column at the left edge, iron fence
   [-2129.6, -1949.4, '10v224--650--5-0-4-3g02-00---', { gable: [6.9, 9.5, 91] }], // 1853 W Barry Ave 1: white picket fence, vine-covered right side
+  [-2195.5, -2198.9, '30s22410500-1260-4-1l0--00-d3'], // 1910 W Belmont: pale blue rough stone facing, black awning over the stairs
+  [-2318.1, -2153.2, '20532105----0--000-1v0--00--3'], // 1951-1953 W Belmont: deep recessed balconies between brick piers
   [-2328.8, -2145.7, '5053-411570-0--002-1v0--00--2'], // 1955 W Belmont: white stone caps on parapet, stone shop front
   [-2783, -2187.3, '10l224106---1220-4-1r0--00--4'], // 2206 W Belmont: grey hipped porch roof on wooden posts
   [-2352.5, -3504.6, '20037010000-0--404-3f2--00--2', { round: true }], // 1938-1940 W Berenice: plain front on corner, pale corner blocks at windows
@@ -938,6 +946,7 @@ export const seen = photos([
   [-2229.6, -3063.8, '10j27502550-022c-4-3f10-00--2', { gable: [7.2, 9.5, 91] }], // 1917 W Patterson Ave: smooth white gable, black metal porch roof, stone base
   [-2285.3, -3112.3, '20829502050-022404-3f10-00--2', { gable: [7.6, 9.2, 91] }], // 1934 W Patterson Ave: speckled pale brick, steep gable, black porch roof
   [-1871.2, -2411.9, '20329001021-020404-380--10--4'], // 1736 W School: thick limestone window frames, iron fence with brick posts
+  [-1999.7, -2420.2, '10r11415600-0--0-4-020--00--2'], // 1800 W School: low garage, white roof edge, garage door on the side at the alley
   [-1889.8, -3182.6, '20037010021-0--404-3f2--80--2', { round: true }], // 1735-1737 W Waveland: open corner porches at right on all floors, glass block basement
   [-1934.3, -3177.3, '10j19411650-2214-4-3d01-20--1', { gable: [5.4, 9.2, 91] }], // 1751 W Waveland: small shed roof over the door, white stair rails
   [-2105.7, -3210.9, '20611001550-080000-3f0--00--3'], // 1830-1836 W Waveland: low utility building, small vents under the eave, stone door frame

@@ -3,7 +3,15 @@
 -2969.3,-1837|2023-09|0.060|p|2+b|0|gable|boards white|white|none|R|awning|-|none|eave|home|ledge with small roof over the lower windows|white|-|-
 -2925.2,-1981.1|2023-09|0.040|p|2|-|hip|brick brown|white|none|-|-|pair - -|none|eave|home|white gutter and downpipe, iron fence round the lawn|-|-|-
 -2707.6,-3622|2024-04|0.040|p|2+b|8|flat|brick tan|white|none|RR|porch|tall - white|stone|-|home|pale concrete stairs, big spruce before the front|-|-|-
+-2647.6,-3011.2|2018-12|0.040|y|2|9|gable|boards white|white|slant L 2|R|porch|tall 2 white|wood|eave|home|gabled porch roof, wide white wooden stairs|-|-|-
 -2631.3,-1987.7|2023-09|0.006|y|2+a1|3|gable|boards beige|white|none|L|hood|triple 2 white|wood|eave|home|sage shingles in the gable, small gabled hood, hedge|black|-|-
--2211.4,-3768.6|2023-07|0.024|p|2|-|flat|brick tan|=|none|-|-|small 3 -|none|plain|-|red brick upper floor set back, stone band below it|-|-|-
+-2484.2,-3020.4|2018-12|0.040|y|3+b|-|flat|brick yellow|cream|none|-|-|triple 3 black|brick|-|home|big corner apartment house, pale stone bands|-|-|-
+-2429.6,-3007.4|2018-12|0.040|p|2|-|flat|brick red|cream|slant R 1-2|L|-|tall 3 black|stone|cornice red|home|-|-|-|-
+-2422.4,-3008|2018-08|0.040|y|3|6|flat|brick red|cream|square L 1-3|R|flat|french 1 black|stone|stone|home|iron balconies, pale stone frame round the wide windows|-|-|-
+-2415,-3009|2018-12|0.040|y|2+b|6|flat|brick tan|cream|slant R 1-2|L|porch|tall 3 black|stone|step|home|white columns on the porch, glass block basement window|black|-|-
+-2318.1,-2153.2|2019-08|0.040|p|3|-|flat|brick darkbrown|grey|none|-|-|french 3 black|-|-|-|deep recessed balconies between brick piers|-|-|-
+-2315.2,-1736|2019-08|0.040|p|3|-|flat|brick red|cream|none|-|-|french 2 white|stone|-|home|iron balconies before the wide windows, iron fence|-|-|-
+-2195.5,-2198.9|2018-10|0.040|y|2|-|flat|stone lightblue|white|slant R 1-2|L|awning|tall 3 white|none|plain|home|pale blue rough stone facing, black awning over the stairs|-|-|-
 -2148.8,-1525.1|2024-05|0.016|p|2+b|-|gable|boards brown|white|none|-|-|tall - white|none|eave|home|high white base with glass block window|-|-|-
 -2114.3,-1994.5|2023-09|0.037|p|2+a1|8|gable|-|cream|none|-|-|pair - white|stone|eave|home|small dormer beside the gable|-|-|-
+-1999.7,-2420.2|2014-03|0.040|p|1|0|flat|boards black|white|none|-|-|small 2 white|wood|plain|garage|low garage, white roof edge, garage door on the side at the alley|-|-|-

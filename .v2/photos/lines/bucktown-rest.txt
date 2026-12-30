@@ -1,0 +1,7 @@
+-3007,-524.3|2020-10|0.040|y|3|-|flat|brick darkred|=|none|-|porch|triple 2 white|none|plain|home|patterned brick band below the top, white porch roof|-|-|-
+-2999.8,-524.4|2020-10|0.040|y|3|-|flat|brick tan|=|none|-|porch|triple 2 white|none|plain|home|striped brick bands at the top floor, row of brick teeth above|-|-|-
+-2963,-274.1|2021-08|0.040|p|2|5|flat|stone greystone|=|slant L 1-2|R|porch|tall 4 white|none|-|home|white porch roof, dark double door|brown|-|-
+-2896.8,-400|2021-08|0.040|p|2+b|7|gable|brick red|white|none|R|awning|-|-|eave|home|red cloth awning over the stairs, iron railing|white|-|-
+-2763.7,560.8|2016-03|0.040|y|2+a1+b|8|gable|stucco beige|red|none|L|hood|triple 1 brown|wood|eave|home|dull red half-timber boards, half-round window in gable, yellow siding on side|white|-|-
+-1960.5,695|2016-03|0.040|p|-|-|flat|brick darkred|=|slant L 1-2|-|-|-|-|-|home|stone sills, barred basement windows|-|-|-
+-1857.3,672.9|2016-03|0.040|p|-|5|flat|brick darkred|cream|-|R|flat|tall 5 grey|none|-|home|tall cream stone piers between the middle windows, sage iron fence|green|-|-

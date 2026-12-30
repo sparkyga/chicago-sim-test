@@ -133,3 +133,10 @@ def walls(o, fine=1.5):
     from scipy.ndimage import gaussian_filter as gf
     ok = ~((np.abs(o.astype(int) - 40) < 4).all(2)); g = gf(o.astype(np.float32).mean(2), fine); gy, gx = np.gradient(g); X, Y, Q = (gf(v, fine * 2.7) for v in (gx * gx, gy * gy, gx * gy)); t = np.degrees(np.arctan2(2 * Q, X - Y) / 2)
     m = ok & (np.hypot(gx, gy) > 3) & (np.hypot(X - Y, 2 * Q) / (X + Y + 0.5) > 0.75) & (np.minimum(np.abs(t), 90 - np.abs(t)) < 5); m[:3] = 0; m[-len(m) // 7:] = 0; return m.sum() / max(1, ok.sum())
+def stored(f):
+    """A file of arrays by name, {} if there is none."""
+    try: return dict(np.load(f))
+    except Exception: return {}
+def store(f, new):
+    """Adds to it, in one step, so that two runs side by side do not trip over each other."""
+    t = f'{f[:-4]}-{os.getpid()}.npz'; np.savez(t, **{**stored(f), **new}); os.replace(t, f)

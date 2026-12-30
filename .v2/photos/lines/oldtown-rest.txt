@@ -1,0 +1,7 @@
+303.8,524|2023-07|0.027|y|3+b|8|flat|stone limestone|=|none|R|porch|tall 3 black|none|stone|home|two-storey round columns, top floor set back, garage below|wood|-|1 1 1
+658,737.3|2023-07|0.012|y|2|7|gable|boards white|white|square L 1|R|flat|tall 3 white|wood|eave|home|white frame cottage, wooden stairs with railing|red|-|1 1 1
+660,649|2023-07|0.002|y|2+b|6|gable|brick darkred|cream|none|L|recess|tall 3 white|stone|eave|home|arched doorway in stone frame, large front window|-|-|1 1 1
+689.3,213.5|2023-07|0.023|y|2+b|9|flat|brick red|white|slant R 1-2|L|flat|tall 4 white|hood|cornice white|home|double door, open stairs, iron fence|wood|-|1 B
+1054.4,1609.7|2022-10|0.034|y|2|-|gable|brick red|cream|none|-|-|tall 3 white|stone|eave|home|three tall windows on each floor, small front gable|-|-|1 1 1
+1368.2,375.3|2024-03|0.017|p|1|-|gable|boards red|white|none|-|-|-|-|eave|home|low red farm house behind white fence, small raised roof|-|-|-
+1375.6,1129.8|2024-05|0.046|p|3|0|flat|brick tan|=|none|R|flat|tall 3 white|none|plain|home|plain tan front, small windows over the door|-|-|-

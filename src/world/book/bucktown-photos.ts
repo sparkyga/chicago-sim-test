@@ -16,8 +16,10 @@ export const seen = photos([
   [-1974, -198.6, '40041011-00-0-6000-370--00--8', { roof: 0xe6e4dd, round: true }], // 2211 N Lister: big old factory loft on a corner, brick tower on the roof
   [-2894.9, -322.5, '200320020---0--104-2j0--00--1'], // 2235 N Oakley: pale stone bands, black iron fence
   [-2894.7, -392.3, '200210005---0--104-2j2--00--3'], // 2301 N Oakley: rounded corner, stone sill band on small blocks, ground windows bricked smaller
+  [-2896.8, -400, '200284---50-086404-2j00a00-0-', { gable: [7.5, 10.1, 2] }], // 2303 N Oakley: red cloth awning over the stairs, iron railing
   [-1656.6, 621.9, '20032412500-0--004-0q0--00--1'], // 1801-1803 N Paulina: plain modern brick block, pale edge along the top
   [-2713.5, 603, '20621554500-080000-0qg--10--2'], // 1802 N Wilmot: modern building, large black metal box between tan brick parts
+  [-2763.7, 560.8, '60n29732550-0214-4-0q01a00--1', { gable: [7.6, 9.2, 48] }], // 1822 N Wilmot: dull red half-timber boards, half-round window in gable, yellow siding on side
   [-2159.7, 697, '200270000---0--404-0q2--00--3'], // 1747 N Winchester: orange brick round the upper windows, four tall windows below, iron fence
   [-2160, 688.3, '202260230---080404-0q0-f10--3'], // 1749 N Winchester: green awning over upper balcony, wooden door, dark green frames
   [-1857.1, 665.9, '200270020---021d04-0qh--00--1'], // 1755 N Wood: pale stone base, broad stone bands, iron fence
@@ -30,6 +32,9 @@ export const seen = photos([
   [-1669.1, 415.6, '5002-015021-08-002-1z0--00--1'], // 1658 W Cortland: cut-off corner, side of old tan brick, small brick teeth under cornice
   [-2820, -1393.3, '4004-012300-0--002-1j0--00--3', { high: 15.6, roof: 0xc9c7c0, round: true }], // 2222 W Diversey Parkway: corner loft block, balconies at left, wide low arches on ground floor
   [-2992.2, -524.7, '205321120122022104-291--00--2'], // 2321 W Fullerton: white porches at both ends, stone bands, high iron fence
+  [-2999.8, -524.4, '20632110500-0-2104-290--00--2'], // 2323 W Fullerton: striped brick bands at the top floor, row of brick teeth above
+  [-3007, -524.3, '20132310500-0-2104-290--00--2'], // 2325 W Fullerton: patterned brick band below the top, white porch roof
+  [-2963, -274.1, '30d260105---1820-4-2j0-e00--4'], // 2313 W Lyndale: white porch roof, dark double door
   [-2971.1, -276.1, '30c232105---1820-5-2j0-000--4', { high: 8.6 }], // 2315 W Lyndale: rough pale stone, thin white metal porch, dark red wooden door
   [-3095.9, -1550, '400-2013521-0--004-1r0--00--3', { roof: 0xe9e8e3, round: true }], // 2336-2358 W River Loft Court: almost blank wall, small square windows staggered, top set back
   [-1714.2, -141.3, '20671501500-0--000-370--00--c', { roof: 0xdcdad3 }], // 1701 W Webster Ave 610: huge apartment block, two wings, balconies and dark blue glass between

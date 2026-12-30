@@ -11,7 +11,7 @@ LEAF = 'red darkred orange yellow green darkgreen turquoise blue darkblue purple
 def line(s):
     v = [a.strip() for a in s.strip().strip('`').split('|')]
     if not v or not v[0].isdigit(): return None
-    more = v[len(F):]; v += ['-'] * (len(F) - len(v)); l = dict(zip(F, v)); l['sure'] = int(more[0]) if more and more[0].isdigit() else -1; l['why'] = more[1] if len(more) > 1 else ''; l['bad'] = [k for k, r in OK.items() if l[k] not in ('-', '') and not re.fullmatch(r, l[k])]; l['n'] = int(l['n']); l['see'] = l['see'].lower()[:1] or 'h'
+    more = v[-2:] if len(v) > 18 and re.fullmatch('[0-3]', v[-2]) else []; v = v[:-2] if more else v; v += ['-'] * (len(F) - len(v)); l = dict(zip(F, v)); l['sure'] = int(more[0]) if more else -1; l['why'] = more[1] if more else ''; l['bad'] = [k for k, r in OK.items() if l[k] not in ('-', '') and not re.fullmatch(r, l[k])]; l['n'] = int(l['n']); l['see'] = l['see'].lower()[:1] or 'h'
     for k in l['bad']: l[k] = '-' if k != 'see' else 'h'
     if l['leaf'] == '-' and (q := re.search(r'\b(red|blue|green|teal|turquoise|yellow|orange|black|white|brown|wooden|grey|purple)\b(?: (?!and|with|over|beside)\w+){0,2} doors?\b', l['note'].lower())): l['leaf'] = {'teal': 'turquoise', 'wooden': 'wood'}.get(q[1], q[1])  # lines from before there was a field for it
     if l['leaf'] not in LEAF: l['leaf'] = '-'
@@ -24,7 +24,7 @@ def line(s):
 def fits(l, j):
     """Can this line belong to this house? Stricter than book.py: these are the houses whose first picture was hidden or showed a neighbor. Height and roof of the survey against floors and roof of the photo."""
     if l['floors'] == '-': return True  # no page comes of it
-    n = int(l['floors'].split('+')[0]); h = j['h']; low = 1.0 if '+b' in l['floors'] else 0; up = '+a' in l['floors']; pitched = j['roof'] == 'pitched'
+    n = int(l['floors'].split('+')[0]); h = j['h']; low = 1.0 if '+b' in l['floors'] else 0; up = '+a' in l['floors']; pitched = j['roof'] == 'pitched'; h -= 3.2 if re.search(r'set back|terrace', l['note']) and h > n * 4 else 0
     if l['roof'] == 'flat': return (not pitched or h < n * 3.6 + low + 2.2) and n * 2.7 + low * 0.6 <= h <= n * (4.3 if n > 1 else 6.5) + low * 1.4 + 0.6
     if l['roof'] in ('gable', 'hip', 'side', 'mansard'): return n * 2.6 + 0.8 <= h <= n * 3.6 + low * 1.4 + (6.5 if up else 5.2) and (pitched or l['roof'] == 'mansard' or l['roof'] == 'gable' and j['w'] < 9.5)
     return n * 2.6 <= h <= n * 4.3 + low + 3

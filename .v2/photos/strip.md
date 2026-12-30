@@ -4,7 +4,7 @@ A sheet has four strips. Each strip is a row of houses along a street, made flat
 
 **The place of the camera is wrong by up to 9 metres, a whole lot or more, and the size by up to a third.** The number does not stand under its house. Find the house by laying the row of the drawing over the row of the photo: order of heights, gables against flat roofs, wide against narrow, a gap or a corner, the known colours of neighbors, a house number on a door or awning, and the year (a building of 2006 has no carved lintels of 1890). Look at the whole strip for each number before you decide.
 
-One line for every red number, in the form of `prompt.md` (17 fields) and then two more:
+One line for every red number, in the form of `prompt.md` (18 fields) and then two more:
 `|sure|why`
 sure: `3` two or more things fit that cannot be a coincidence (a number on the door; a gable, a low house and a tall one in the right order; known colours on both sides). `2` one strong thing fits and nothing speaks against it. `1` it could as well be the house beside it. `0` it does not fit at all.
 why: up to 15 words: what in the row told you.
@@ -14,6 +14,6 @@ The pictures are seen at a slant: what stands out hides what is behind it, and t
 Dark areas lie outside the picture.
 
 Example:
-12|y|3+b|8|flat|brick red|cream|slant L 1-3|R|recess|tall 4 white|stone|cornice|home|iron fence, stone steps|black|-|3|tall flat one between the gabled house and the gap, tan neighbor right
+12|y|3+b|8|flat|brick red|cream|slant L 1-3|R|recess|tall 4 white|stone|cornice|home|iron fence, stone steps|black|-|B 1|3|tall flat one between the gabled house and the gap, tan neighbor right
 
 When the file is written, answer with the single word done.

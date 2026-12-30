@@ -100,9 +100,9 @@ def main():
     for b, h, L in A:
         for s, p in L: P[p[2]] = p, coarse(p, h) or P.get(p[2], (0, False))[1], h['r']
     with cf.ThreadPoolExecutor(HAND) as X: ok = dict(X.map(pull, [v[:2] for v in P.values()]))
-    print(len(S), 'houses,', len(A), 'with an ordinary picture,', len(P), 'pictures', round(time.time() - t0), 's', flush=True); t = f'{D}/turns.npz'; Z = dict(np.load(t)) if os.path.exists(t) else {}
+    print(len(S), 'houses,', len(A), 'with an ordinary picture,', len(P), 'pictures', round(time.time() - t0), 's', flush=True); t = f'{D}/turns.npz'; Z = stored(t)
     with mp.Pool(4) as X: Z.update({i: v for i, v in X.imap_unordered(mend, [(P[i][0], P[i][2]) for i in P if ok[i] and i not in Z], 4) if v is not None})
-    np.savez(t, **Z); base.TURN.update({k: v[:9].reshape(3, 3) for k, v in Z.items()}); G = collections.defaultdict(list)
+    store(t, Z); base.TURN.update({k: v[:9].reshape(3, 3) for k, v in Z.items()}); G = collections.defaultdict(list)
     with mp.Pool(4) as X:
         for i, v, p in X.imap_unordered(rate, [(i, b['h'], h, s, p) for i, (b, h, L) in enumerate(A) for s, p in L if ok[p[2]] and p[2] in Z], 8): G[i].append((v, p))
     print('turned and rated', round(time.time() - t0), 's', flush=True); R = {}  # the pictures that show most houses first

@@ -27,14 +27,14 @@ def spot(a):
     except Exception: return p[2], None, None
 def moved(C):
     """The shift of every picture, from the line of roofs against the sky in it and in its neighbors on the same ride."""
-    C = {a[0][2]: a for a in C}; f = f'{D}/grids.npz'; M = dict(np.load(f)) if os.path.exists(f) else {}; t = f'{D}/turns.npz'; Z = dict(np.load(t)) if os.path.exists(t) else {}; todo = [v for k, v in C.items() if k not in M or not v[0][4] and k not in Z]
+    C = {a[0][2]: a for a in C}; f = f'{D}/grids.npz'; M = stored(f); t = f'{D}/turns.npz'; Z = stored(t); todo = [v for k, v in C.items() if k not in M or not v[0][4] and k not in Z]
     if todo:
         around(0, 0)
         with mp.Pool(4) as X:
             for i, r, R in X.imap_unordered(spot, todo, 8):
                 if r is not None: M[i] = r
                 if R is not None: Z[i] = R
-        np.savez(f, **M); np.savez(t, **Z)
+        store(f, M); store(t, Z)
     base.TURN.update({k: v[:9].reshape(3, 3) for k, v in Z.items()})
     Q = collections.defaultdict(list); out = {}
     for p, *_ in C.values():
