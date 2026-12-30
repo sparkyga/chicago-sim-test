@@ -107,9 +107,6 @@ export const seen = photos([
   [-1077.8, -1408.5, '10j26310650-1210-4-3g03', { roof: 0xc3c0b8, gable: [7.7, 11.5, 91] }], // 1346 W Diversey Parkway: brown shingled skirt over bay, gabled hood, wooden steps
   [-1085.5, -1412.7, '60j324555---0800-4-3g0-', { roof: 0xdcdad3 }], // 1350 W Diversey Parkway: white panel strip between brown brick sides, brick ground floor
   [184.2, -633.7, '5002-7-5250-0--002-1u00'], // 734 W Fullerton: red painted front, arched window in small gable, dark roof behind
-  [418.7, -640.9, '20122302050-021004-1u1-'], // 624 W Fullerton Parkway: pointed gable hood over the door, slate roof edge
-  [398, -642.1, '10q22411650-0--0-4-1u0-'], // 630 W Fullerton Parkway: white corner boards, shingled skirt roof over the lower bay
-  [233.6, -631.6, '201-24122---0--004-1u0-'], // 718 W Fullerton Parkway: broad arched windows with small panes, iron fence
   [845.8, -857, '30d-860006201204-5-370-', { high: 12.6 }], // 419 W Roslyn Place: green copper bay and cornice, slate mansard
   [820.6, -886.1, '208-60100620320004-370-'], // 420 W Roslyn Place: round corner tower, green copper dormer with spire
   [812.1, -889.9, '30c2600056201224-4-374-'], // 422 W Roslyn Place: curved oriel with garlands, railing above, dark dormer, pedimented porch
