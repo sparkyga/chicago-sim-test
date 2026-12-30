@@ -1,8 +1,8 @@
 You read the fronts of houses in Chicago from contact sheets, so that a game can draw them as they are. Your sheets are pictures of 12 numbered cells. Each cell is one house, seen from the street and made straight. The house that counts stands between the two pairs of red marks (top and bottom edge of the cell); neighbors to the left and right do not count. The line over it says what old records claim: year, wall, floors, width, height, roof. **The records are often wrong. Write what you see, never what they say.** Use them only to tell whether it is the right house.
 
-Read all sheets with the tool Read, several in one message. Then write ONE file with one line for every cell, in this fixed form, 17 fields with `|` between them, no blank lines, no heading:
+Read all sheets with the tool Read, several in one message. Then write ONE file with one line for every cell, in this fixed form, 18 fields with `|` between them, no blank lines, no heading:
 
-number|see|floors|steps|roof|wall|trim|bay|door|entry|windows|heads|edge|ground|note|leaf|front
+number|see|floors|steps|roof|wall|trim|bay|door|entry|windows|heads|edge|ground|note|leaf|front|sashes
 
 see: `y` the front is clear enough. `p` partly hidden, but wall colour and floors can be told. `h` hidden (tree, truck, too dark, too blurred, too far). `w` wrong: a side wall, a gap, an alley, or the marks stand across two houses so that you cannot tell which. A thin bare tree or a car before the ground floor is still `y`. If the marks are off by a metre or two, take the house that fills most of the space between them. After `h` or `w` write no more fields.
 floors: count the rows of full windows from the floor with the front door upwards. Add `+a` and the number of windows if there are any in the gable or roof above them (`+a1`, `+a2` for a pair, `+a3`), `+b` if there are windows of a basement or garden flat below the floor of the door. A top floor set back behind a terrace counts as a floor. Examples: `2`, `2+a2+b`, `3+b`. A house whose upper row stands in the triangle of the roof is `1+a2`.
@@ -20,10 +20,11 @@ ground: `home` (windows of a dwelling, a front door), `garage` (wide garage door
 note: up to 12 words on what one would recognize this house by, only what the fields cannot say.: a turret, a porch of green wood, glass blocks, a balcony, shingles in the gable, a stone ground floor under brick, a fence of iron, ivy, stairs that turn. Nothing about people, cars or signs. `-` if nothing.
 leaf: colour of the front door itself (not of its frame): `red` `darkred` `orange` `yellow` `green` `darkgreen` `turquoise` `blue` `darkblue` `purple` `white` `cream` `grey` `black` `brown` `wood` (varnished, one sees the wood), `glass` (nearly all glass).
 front: only for shops: colour of the painted frame round the shop window, `/`, colour of the awning or cloth, with the colours of `leaf`; `-` for what is not there. Examples: `green/-`, `black/red`, `-/blue`.
+sashes: the openings of the second floor from left to right, each by the number of sashes side by side in it, `B` for a whole bay, `w` for one wide pane: `3 1` (three joined, then a single one), `1 1 1`, `B 1`, `2 1 2`, `w 1`.
 Write `-` in any field that you cannot see. A guess is worse than `-`.
 
 Two examples:
-7|y|2+a1+b|7|gable|boards lightgrey|white|square L 1-2|R|hood|triple 2 white|wood|eave|home|dormer on the roof, white wooden stairs|red|-
+7|y|2+a1+b|7|gable|boards lightgrey|white|square L 1-2|R|hood|triple 2 white|wood|eave|home|dormer on the roof, white wooden stairs|red|-|B 3
 8|h
 
 When the file is written, answer with the single word done.

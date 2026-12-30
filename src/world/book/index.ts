@@ -42,6 +42,8 @@ export interface Page {
   oriel?: boolean;
   /** The window over the front door: `one` narrow sash beside the wider ones that `win` says, or `even`, like the others. Without it the windows of each floor share the wall evenly. */
   over?: 'one' | 'even';
+  /** Openings side by side on the second floor (the first, if there is no other), the sides of a bay included, and, where somebody has looked, each of them from left to right with its number of sashes: B is the bay, w one wide pane, as in `3 1` or `1 B`. */
+  row?: number; sashes?: string;
   /** How many windows are in the triangle of a pitched roof: none, one, two, or three with a higher one in the middle. */
   attic?: 0 | 1 | 2 | 3;
   /** The colour of the front door, as in 0x8a1f1a. */
@@ -66,7 +68,7 @@ export interface Page {
   /** The front steps back at one side, and the door is in that part of it, on the side that `door` says. */
   wing?: boolean;
   /** The outline that the survey drew may hold the porch too. Where the one of `porch` finds no room before the front wall, the wall steps back behind it. */
-  behind?: true;
+  behind?: boolean;
   /** A balcony with a rail on the flat roof of the porch (`posts`, `piers`). */
   terrace?: true;
   /** Two front doors side by side, one for each flat. */

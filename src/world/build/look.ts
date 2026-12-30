@@ -273,6 +273,7 @@ function read(a: Pack['a'], cx: number, cz: number, book: Page[]) {
       if (p.made) bflag[b] |= 16;
       if (p.arch) bseed[b] = (bseed[b] & 0xff00) | (p.arch === 'pointed' ? 7 : 2); // the shader draws lots with it, see `gothic`
       if (p.high) for (let q = bp0[b], top = Math.round((bgmed?.[b] ?? pz0[q]) + p.high * 100); q < bp0[b + 1]; q++, top -= 5) if (pz1[q] > top || proof[q] >= 0 && p.flat) { pz1[q] = Math.min(pz1[q], top); pz0[q] = Math.min(pz0[q], pz1[q]); proof[q] = -1; }
+      if (p.behind !== undefined && (proof[bp0[b]] >= 0 && !p.flat || p.gable || p.hip)) straighten(a, b);
       if (p.gable ?? p.hip) pitch(a, b, (p.gable ?? p.hip)!, k, !p.gable);
       if (p.wing) aside(a, b, (p.door ?? 0) > 0.5);
       break;
@@ -286,6 +287,20 @@ function pitch(a: Pack['a'], b: number, [eave, ridge, way]: [number, number, num
   const w = (d1 - d0) / 2, o = a.roof?.length ?? 0, r = new Float32Array(o + 8); if (a.roof) r.set(a.roof); r.set([0, 0, t, (d0 + d1) / 2, (ridge - eave) / w, g + ridge, (t0 + t1) / 2, hip ? Math.max(0, (t1 - t0) / 2 - w) : -1], o); a.roof = r;
   for (let i = q + 1; i < bp0[b + 1]; i++) { pz1[i] = pz0[i] = Math.round((g + Math.min(eave, 3) - 0.05 * (i - q)) * 100); proof[i] = -1; } // what stood on it as a block is under the roof now
   proof[q] = o / 8; pz1[q] = Math.round((g + ridge) * 100);
+}
+/** Where the outline has the bay in it as well, a gable over the front breaks at every corner of the bay. Under a pitched roof the front goes straight, and the bay of the page stands before it. */
+function straighten(a: Pack['a'], b: number) {
+  const { bp0, pr0, rv0, vxy, vf } = a; if (!vf || a.bch) return;
+  const s = rv0[pr0[bp0[b]]], e = rv0[pr0[bp0[b]] + 1], n = e - s, at = (i: number) => s + ((((i - s) % n) + n) % n), X = (i: number) => vxy[at(i) * 2] * 0.01, Z = (i: number) => vxy[at(i) * 2 + 1] * 0.01, len = (i: number) => Math.hypot(X(i + 1) - X(i), Z(i + 1) - Z(i));
+  let m = -1; for (let i = s; i < e; i++) if ((vf[i] & 7) === 6 && (m < 0 || len(i) > len(m))) m = i;
+  if (m < 0) return; const l = len(m) || 1, ux = (X(m + 1) - X(m)) / l, uz = (Z(m + 1) - Z(m)) / l, back = (i: number) => (X(i) - X(m)) * uz - (Z(i) - Z(m)) * ux; // metres behind the main wall
+  let from = m, to = m; while (m - from < 5 && (vf[at(from - 1)] & 3) === 2 && Math.abs(back(from - 1)) < 2) from--; while (to - m < 5 && (vf[at(to + 1)] & 3) === 2 && Math.abs(back(to + 2)) < 2) to++;
+  if (to - from < 2 || to - from > n - 4) return; const w = Math.hypot(X(to + 1) - X(from), Z(to + 1) - Z(from)), tilt = Math.abs(back(from) - back(to + 1));
+  if (w < 4.4 || w > 12 || tilt > 0.5) return;
+  let by = 0; for (let i = from + 1; i <= to; i++) by = Math.max(by, (back(from) + back(to + 1)) / 2 - back(i)); // a roof of four slopes ends as much earlier
+  const o = a.proof[bp0[b]] * 8; if (by > 0.2 && o >= 0 && a.roof && a.roof[o + 7] >= 0) { const along = -uz * Math.cos(a.roof[o + 2]) - ux * Math.sin(a.roof[o + 2]); if (Math.abs(along) > 0.8) { a.roof[o + 7] = Math.max(0, a.roof[o + 7] - by / 2); a.roof[o + 6] -= Math.sign(along) * by / 2; } }
+  const ex = vxy[at(to + 1) * 2], ez = vxy[at(to + 1) * 2 + 1]; for (let i = from + 1; i <= to; i++) { vxy[at(i) * 2] = ex; vxy[at(i) * 2 + 1] = ez; vf[at(i)] = 0; }
+  vf[at(from)] = (vf[at(from)] & ~7) | 6;
 }
 /** The front door goes into the part of the front that steps back, to the right of the main wall or to the left. */
 function aside(a: Pack['a'], b: number, right: boolean) {
@@ -323,7 +338,7 @@ function bookish(L: Look, p: Page, a: Pack['a'], b: number) {
   if (p.win) L.win = WINDOW[p.win]; if (p.head) L.head = p.head === 'none' && L.style >= STYLE.BRICK && L.style <= STYLE.STORE && !(L.year >= 1946 && L.year < 1980) ? HEAD.BRICK : OVER[p.head]; if (p.trim) L.trim = TRIM[p.trim]; if (p.frame) L.frame = FRAME[p.frame]; if (p.metal) L.metal = METAL[p.metal];
   if (p.top) L.top = CREST[p.top]; if (p.edge) L.mark = (L.mark & ~3) | EDGE[p.edge]; if (p.marks) L.mark = p.marks.reduce((m, k) => m | MARKS[k], L.mark & 131);
   if (p.set !== undefined) L.orn = p.set; if (p.bay) { L.bay = BAY[p.bay]; L.seen = L.bay > 0; } if (p.door !== undefined) L.door = p.door; if (p.porch) L.porch = ENTRY[p.porch]; if (p.doors) L.twin = true;
-  if (p.oriel && L.bay) L.oriel = true; if (p.attic !== undefined) L.attic = p.attic; if (p.leaf !== undefined || p.deep) L.entry = doorCode(p.leaf, !!p.deep); if (p.paint !== undefined) L.paint = doorCode(p.paint, false); if (p.cloth !== undefined) L.cloth = p.cloth; if (p.peak) L.peak = true; if (p.terrace) L.terrace = true; if (p.dormer) L.dormer = p.dormer === 'hip' ? 2 : 1;
+  if (p.oriel && L.bay) L.oriel = true; if (p.behind !== undefined && p.bay === 'turret' && a.proof[a.bp0[b]] >= 0 && L.style <= STYLE.BRICK) { L.tower = L.seen = true; L.bay = 1; } if (p.attic !== undefined) L.attic = p.attic; if (p.leaf !== undefined || p.deep) L.entry = doorCode(p.leaf, !!p.deep); if (p.paint !== undefined) L.paint = doorCode(p.paint, false); if (p.cloth !== undefined) L.cloth = p.cloth; if (p.peak) L.peak = true; if (p.terrace) L.terrace = true; if (p.dormer) L.dormer = p.dormer === 'hip' ? 2 : 1;
   if (p.over || p.foot) L.plan = (p.over === 'one' ? PLAN.ONE : p.over ? PLAN.EVEN : 0) | (L.year && L.year < 1940 ? PLAN.PANE : 0) | (p.foot ? PLAN.FOOT * (L.style === STYLE.FRAME ? 2 : 1) : 0);
   if (p.round !== undefined) L.round = p.round; if (p.type) L.type = TYPE[p.type]; L.box = p.box;
   if (p.floors) storey(L, p.floors, a, b);

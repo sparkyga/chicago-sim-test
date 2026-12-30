@@ -110,6 +110,7 @@ def page(l, b, j, old):
             for w in (('pair', 'tall', 'small') if q > many[p['win']] else ('pair', 'wide', 'triple')):
                 if many[w] == q: p['win'] = w; break
     if p['more2'] & 4 and p.get('metal') is None and m in ('brick', 'stone'): p['metal'] = 'cream' if m == 'stone' or c in ('white', 'cream', 'grey', 'yellow', 'tan') else 'brown'  # a bay that hangs over the first floor is of pressed metal in the game
+    p['row'] = min(q, 35) or None; p['sashes'] = l['sashes'] if re.fullmatch(r'([1-9Bw] ?)+', l['sashes']) else None
     p['leaf'] = LEAF.index(l['leaf']) if l['leaf'] in LEAF and not shop else None
     p['more3'] = (1 if l['entry'] == 'recess' and not shop else 0) | (2 if l['entry'] in ('hood', 'porch', 'piers', 'full') and re.search(r'pediment|(small|little|gabled|pointed)[a-z ]*(gable|roof|hood|porch)[a-z ,]* (over|at|above|on)?[a-z ]*(door|entrance|entry|porch|steps|stairs)|gabled (entry |front )?(porch|hood)|gable (over|on|above|at) (the )?(porch|door|entry|steps|stairs)', note) else 0) | (4 if l['entry'] in ('porch', 'piers') and re.search(r'(balcony|terrace|balustrade|rail|railing)[a-z ]* (over|on|above|on top of) (the )?(front |entry )?porch|porch[a-z ]* with (a )?(balcony|terrace)', note) else 0) | (8 if 'glass block' in note or 'glass-block' in note else 0)
     hue = lambda c: LEAF.index(c) if c in LEAF and c not in ('wood', 'glass') else None; paint, _, cloth = l['front'].partition('/')
@@ -132,7 +133,7 @@ def wing(b, h, right):
     return False
 def letters(p, month):
     i = lambda L, v: '-' if v is None or v not in L else B36[L.index(v)]; num = lambda v: '-' if v is None else B36[v]
-    return ''.join([i(KIND, p['kind']), B36[p['wall'] // 36], B36[p['wall'] % 36], num(p['floors']), num(p['base']), i(TRIM, p['trim']), i(FRAME, p['frame']), i(WIN, p['win']), i(OVER, p['head']), i(CREST, p['top']), i(EDGE, p['edge']), i(METAL, p.get('metal')), i(BAY, p['bay']), num(p['door']), i(ENTRY, p['porch']), num(p['marks']), num(p['set']), num(p['more']), num(p['sells'])]) + (lambda m: B36[m // 36] + B36[m % 36])((int(month[:4]) - 2014) * 12 + int(month[5:7]) - 1) + B36[p['more2']] + num(p['attic']) + num(p['leaf']) + B36[p['more3']] + B36[p['dormer']] + num(p['paint']) + num(p['cloth'])
+    return ''.join([i(KIND, p['kind']), B36[p['wall'] // 36], B36[p['wall'] % 36], num(p['floors']), num(p['base']), i(TRIM, p['trim']), i(FRAME, p['frame']), i(WIN, p['win']), i(OVER, p['head']), i(CREST, p['top']), i(EDGE, p['edge']), i(METAL, p.get('metal')), i(BAY, p['bay']), num(p['door']), i(ENTRY, p['porch']), num(p['marks']), num(p['set']), num(p['more']), num(p['sells'])]) + (lambda m: B36[m // 36] + B36[m % 36])((int(month[:4]) - 2014) * 12 + int(month[5:7]) - 1) + B36[p['more2']] + num(p['attic']) + num(p['leaf']) + B36[p['more3']] + B36[p['dormer']] + num(p['paint']) + num(p['cloth']) + num(p['row'])
 def without(text, at):
     """The text of a file of the book without the entry for this place: a page in braces, or one line of a list."""
     for m in re.finditer(r'\[\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*(?=[\],])', text):
@@ -213,6 +214,7 @@ def main():
         if p['sells']: more.pop('sells', None)
         if more.get('sells'): p['more'] = p['more'] & ~4 | 2
         if old and 'at' in old: gone.append(old); stat['guess replaced'] += 1
+        if p['sashes']: more['sashes'] = p['sashes'].strip()
         if p['hip']: more['hip'] = p['hip']; more.pop('high', None)
         if p['gable']: more['gable'] = p['gable']; more.pop('high', None)
         if p.get('cut'): more['high'] = p['cut'] + 0.001  # a millimetre more marks a height that was worked out here: the next run works it out again

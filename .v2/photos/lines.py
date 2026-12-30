@@ -3,10 +3,10 @@
   lines.py SET --jobs            the messages for the helpers, one for each 15 sheets that nobody has read yet
   lines.py SET --proof truth.txt [file]                                 counts field by field how often they agree with somebody who looked closely"""
 import collections, glob, json, os, re, sys
-D = os.environ.get('OUT', '/tmp/v2out') + '/photos'; F = 'n see floors steps roof wall trim bay door entry windows heads edge ground note leaf front'.split()
+D = os.environ.get('OUT', '/tmp/v2out') + '/photos'; F = 'n see floors steps roof wall trim bay door entry windows heads edge ground note leaf front sashes'.split()
 BRICK = 'red darkred orange rose brown darkbrown tan yellow cream grey black white'.split(); STONE = 'limestone greystone tan brown grey white cream'.split(); PAINT = 'white cream yellow tan beige lightgrey grey darkgrey black lightblue blue darkblue sage green darkgreen brown red pink purple orange'.split()
 OK = dict(see='[yphw]', floors=r'\d+(\+a[\d-]?)?(\+b)?', steps=r'\d+', roof='flat|gable|side|hip|mansard', wall=r'(brick|stone|boards|shingles|stucco|panels|concrete) \w+', trim='white|cream|grey|black|brown|green|red|=|\\w+', bay=r'none|(slant|square|round) (L|C|R|LR|LCR) \d(-\d+)?', door=r'L|C|R|LL|CC|RR|L\+R|L\+C|C\+R|L\+C\+R', entry='flat|recess|hood|porch|piers|full|stack|awning',
-    windows=r'(tall|pair|triple|wide|small|french|steel|slider) (\d+|-)( [\w-]+)?', heads='stone|arch|round|hood|brick|wood|none', edge=r'plain|cornice( \w+)?|stone|step|piers|curve|gable|eave', ground=r'home|garage|blank|shop.*|other.*', note='.*', leaf=r'\w+', front=r'(\w+|-)/(\w+|-)')
+    windows=r'(tall|pair|triple|wide|small|french|steel|slider) (\d+|-)( [\w-]+)?', heads='stone|arch|round|hood|brick|wood|none', edge=r'plain|cornice( \w+)?|stone|step|piers|curve|gable|eave', ground=r'home|garage|blank|shop.*|other.*', note='.*', leaf=r'\w+', front=r'(\w+|-)/(\w+|-)', sashes=r'([1-9Bw] ?)+')
 LEAF = 'red darkred orange yellow green darkgreen turquoise blue darkblue purple white cream grey black brown wood glass'.split()
 def line(s):
     v = [a.strip() for a in s.strip().strip('`').split('|')]
@@ -27,9 +27,9 @@ def kept(part, own=False):
     for f in [f'{here}/{part}.txt'] if own else sorted(f for f in glob.glob(f'{here}/{part}*.txt') if re.fullmatch(re.escape(part) + r'([^a-z].*)?\.txt', os.path.basename(f))):
       for s in (open(f) if os.path.exists(f) else []):
         if (m := re.match(r'(-?[\d.]+),(-?[\d.]+)\|([\d-]+)\|([\d.-]+)\|(.*)', s)) and (l := line('0|' + m[5])):
-            at = (float(m[1]), float(m[2])); was = out.get(at)  # of two lines for a house the clearer one counts, then the newer picture
-            if not was or (l['see'] == 'y', m[3]) > (was[2]['see'] == 'y', was[0]): out[at] = (m[3], float(m[4]), l)
-    return out
+            at = (float(m[1]), float(m[2])); was = out.get(at)  # of two lines for a house one in PART-own.txt counts, then the clearer one, then the newer picture
+            if not was or (f.endswith('-own.txt'), l['see'] == 'y', m[3]) > (out[at][3], was[2]['see'] == 'y', was[0]): out[at] = (m[3], float(m[4]), l, f.endswith('-own.txt'))
+    return {k: v[:3] for k, v in out.items()}
 def read(X):
     """All lines of a set, by number. A later file wins."""
     out = {}
@@ -56,7 +56,7 @@ if __name__ == '__main__':
         t = {l['n']: l for s in open(sys.argv[3]) if (l := line(s))}; r = {l['n']: l for s in open(sys.argv[4]) if (l := line(s))} if len(sys.argv) > 4 else read(X); C = collections.defaultdict(lambda: [0, 0, 0]); W = []
         both = [n for n in t if n in r and t[n]['see'] in 'yp' and r[n]['see'] in 'yp']; print('seen by both', len(both), 'only by the helper', [n for n in t if n in r and t[n]['see'] in 'hw' and r[n]['see'] in 'yp'], 'only in truth', [n for n in t if n in r and t[n]['see'] in 'yp' and r[n]['see'] in 'hw'])
         for n in both:
-            for k in F[2:-3]:
+            for k in F[2:-4]:
                 a, b = t[n][k], r[n][k]
                 if a == '-': continue
                 if b == '-': C[k][2] += 1; continue
