@@ -3,7 +3,7 @@ import type { Pack } from '../format';
 import { STYLE } from '../palette';
 import { capIndices } from './buildings';
 import { COURT, tight } from './court';
-import { blocky, crossOn, CUT, TURRET, METALS, SHOP_H, TOP, MARK, TRIMS, dice, flankOf, floors, frontOf, grand, lookOf, nameId, nameOf, pageOf, paintOf, placeOf, signOf, storeysOver, tradeOf, WORKS, type Look } from './look';
+import { blocky, crossOn, CUT, TURRET, METALS, SHOP_H, TOP, MARK, TRIMS, dice, flankOf, floors, frontOf, grand, lookOf, nameId, nameOf, pageOf, paintOf, partOf, placeOf, rowOf, signOf, storeysOver, tradeOf, WORKS, type Bay, type Look } from './look';
 import { TYPE, boxColor, lateFront } from './late';
 import { FRONT, LEASE, OVER, names, shops, type Edge, type Stretch } from './shops';
 import { gableOf } from './gables';
@@ -160,7 +160,7 @@ export function buildFacades(p: Pack, land?: { at(x: number, z: number): number 
       if (ground) storey = fh;
       sb = sk + 16 * Math.round((ground ? K.b0 : 0.3) / 0.15);
       const flat: number[] = [], holes: number[] = [];
-      let to = idx, flank: ReturnType<typeof flankOf> = null, homely = false;
+      let to = idx, flank: ReturnType<typeof flankOf> = null, homely = false, sides: Bay[] = [], part = 1;
       /** The same, but where a page has boards over a ground floor of brick a front is drawn in two pieces, the upper one like a wooden house with its floors at the same height. */
       const wall = (ax: number, az: number, bx: number, bz: number, u0: number, u1: number, L: number, yb: number, ha: number, hb: number, H: number, f: number, c: number[], w8 = 0, lv = levels) => {
         const cut = o + K.b0 + fh - 0.12; if (K.upper === undefined || shop || large || !ground || (f & 3) !== 2 || f & (TRIM | SHOP) || Math.min(ha, hb) < cut + 0.5) return wall_(ax, az, bx, bz, u0, u1, L, yb, ha, hb, H, f, c, w8, lv);
@@ -171,13 +171,14 @@ export function buildFacades(p: Pack, land?: { at(x: number, z: number): number 
       const wall_ = (ax: number, az: number, bx: number, bz: number, u0: number, u1: number, L: number, yb: number, ha: number, hb: number, H: number, f: number, c: number[], w8 = 0, lv = levels) => {
         const dx = bx - ax, dz = bz - az, l = Math.hypot(dx, dz) || 1, nx = -dz / l, nz = dx / l, m0 = l2;
         if (st === STYLE.INDUSTRIAL && !shop && (f & 7) === 6 && !(f & (BAY | TRIM)) && L > 13 && !(l2 & MARK.GARDEN)) { if (told.some((n) => n[0] * nx + n[1] * nz > 0.7)) l2 |= MARK.GARDEN; else { told.push([nx, nz]); works ||= placeOf(next(WORKS)) + 1; } }
-        plan = st === STYLE.INDUSTRIAL && works && !(f & (SHOP | TRIM)) ? works : w8 > 255 ? w8 >> 8 /* a name over a shop, see nameId */ : f & (TRIM | SHOP) ? 0 : homely ? 15 : !K.plan ? 0 : (f & 7) === 6 && !(f & BAY) ? K.plan : flank && (f & 3) === 2 && !(f & BAY) ? K.plan | 7 : K.plan & ~7;
-        if (K.block && w8 < 256 && !(f & (TRIM | SHOP))) plan |= 128;
+        const rowed = K.count !== undefined && !large && !(f & (TRIM | SHOP | BAY)) && ((f & 7) === 6 || (f & 3) === 2 && K.count && (part < 1 || sides.length)) ? rowOf(K, L, f & 4 ? (w8 / 255) * L : -1, sides, Q.n, part) : 0; // the row of openings from a page
+        plan = st === STYLE.INDUSTRIAL && works && !(f & (SHOP | TRIM)) ? works : w8 > 255 ? w8 >> 8 /* a name over a shop, see nameId */ : f & (TRIM | SHOP) ? 0 : homely ? 15 : rowed ? rowed | (K.plan ?? 0) & 48 : !K.plan ? 0 : (f & 7) === 6 && !(f & BAY) ? K.plan : flank && (f & 3) === 2 && !(f & BAY) ? K.plan | 7 : K.plan & ~7;
+        const len = K.block && w8 < 256 && !(f & (TRIM | SHOP)) ? -L : L; // below zero: glass block in the basement
         entry = K.paint && f & SHOP && !(f & (BAY | TRIM)) ? K.paint : K.entry && !(f & SHOP) && (f & 7) === 6 && !(f & (BAY | TRIM)) ? (K.entry > 127 ? K.entry - 256 : K.entry) : 0;
-        const w = vert(ax, yb, az, nx, 0, nz, c, u0, yb - o, L, H, f, lv, s8, w8);
-        vert(bx, yb, bz, nx, 0, nz, c, u1, yb - o, L, H, f, lv, s8, w8);
-        vert(bx, hb, bz, nx, 0, nz, c, u1, hb - o, L, H, f, lv, s8, w8);
-        vert(ax, ha, az, nx, 0, nz, c, u0, ha - o, L, H, f, lv, s8, w8); plan = entry = 0; l2 = m0;
+        const w = vert(ax, yb, az, nx, 0, nz, c, u0, yb - o, len, H, f, lv, s8, w8);
+        vert(bx, yb, bz, nx, 0, nz, c, u1, yb - o, len, H, f, lv, s8, w8);
+        vert(bx, hb, bz, nx, 0, nz, c, u1, hb - o, len, H, f, lv, s8, w8);
+        vert(ax, ha, az, nx, 0, nz, c, u0, ha - o, len, H, f, lv, s8, w8); plan = entry = 0; l2 = m0;
         const I = (large && !homely || w8 && !(f & 3) && st !== STYLE.GARAGE) && !(f & TRIM) ? bigs : to; // also pictures and what is on plain sides
         I.push3(w, w + 1, w + 2); I.push3(w, w + 2, w + 3);
       };
@@ -246,6 +247,7 @@ export function buildFacades(p: Pack, land?: { at(x: number, z: number): number 
           /** The same for a wall that is drawn in other pieces, under a gable or at a cut corner. */
           const asShop = (draw: () => void, t = row?.[0]) => { if (!row || !t) return draw(); const s0 = sb, m0 = l2, way = row.length < 2 && !plain ? t.way : 0; sb = sk + 16 * ((plain ? FRONT.MADE : t.front) + (way ? 8 : 0)); l2 = (m0 & ~MARK.GARDEN) | (way > 0 ? MARK.GARDEN : 0); draw(); sb = s0; l2 = m0; };
           const bays = home && ground && !plain && !here && !(roof && hid.length) ? F.bays.filter((q) => (!roof && !on || q.kind !== 4) && q.u - q.w / 2 > lim0 + (lim0 && 0.3) - 0.01 && q.u + q.w / 2 < lim1 - (lim1 < L ? 0.3 : 0) + 0.01 && [-0.5, -0.22, 0.22, 0.5].every((t) => { const d = Math.abs(t) > 0.4 ? 0.3 : q.d + 0.05, x = ax + ux * (q.u + q.w * t) + nx * d, z = az + uz * (q.u + q.w * t) + nz * d; return Math.abs(x) > 127 || Math.abs(z) > 127 || free(x, z); })) : [], /* not into the house next door */ square = bays[0]?.kind === 2 || bays[0]?.kind === 5, inset = (w: number) => (square ? 0.02 : Math.min(0.85, w * 0.28));
+          sides = bays; part = F.n > 1 || L > 13.5 && bays.length ? 0 : K.count && kind === 2 ? partOf(a, b, i) : 1;
           // No edge where the wall goes on above or ends under a pitched roof. On other sides than the front, 1 says so.
           l2 = on || roof ? (K.mark & ~3) | (kind === 2 ? 0 : 1) : kind === 2 ? K.mark : K.mark & ~3;
           if (kind !== 2) l2 = blocks ? l2 | MARK.QUOINS : l2 & ~MARK.QUOINS; // on the sides this says that they are of concrete blocks
@@ -352,10 +354,13 @@ export function buildFacades(p: Pack, land?: { at(x: number, z: number): number 
             // One window, two apart, two side by side, or two with a third between them that is higher.
             // Under a steep roof lies a whole floor: its windows stand on it, not under the ridge. A page keeps them where it saw them.
             const foot0 = Math.max(eave - 0.35, K.plan && kind === 2 && !pageOf(a, b) ? Math.min(y1 - 3.4, eave + 0.45) : y1 - 3.4);
-            const lot = K.attic ? [0, 0.1, 0.7, 0.95][K.attic] : K.plan && kind === 2 ? dice(K.row, 91) : 0.5, attic = (two: boolean): [number, number][] => (K.attic === 0 && kind === 2 ? [] : !two || lot < 0.3 ? [[0, 0]] : lot < 0.62 ? [[-0.68, 0], [0.68, 0]] : lot < 0.84 || Math.min(roofY(roof, ax + dx * (peak - 1.8 / L), az + dz * (peak - 1.8 / L)), roofY(roof, ax + dx * (peak + 1.8 / L), az + dz * (peak + 1.8 / L))) - 0.2 < foot0 + 1.35 ? [[-0.56, 0], [0.56, 0]] : [[-1.12, -0.1], [0, 0.1], [1.12, -0.1]]);
+            const lot = K.attic ? [0, 0.1, 0.7, 0.95, 0.1][K.attic] : K.plan && kind === 2 ? dice(K.row, 91) : 0.5, attic = (two: boolean): [number, number][] => (K.attic === 0 && kind === 2 ? [] : !two || lot < 0.3 ? [[0, 0]] : lot < 0.62 ? [[-0.68, 0], [0.68, 0]] : lot < 0.84 || Math.min(roofY(roof, ax + dx * (peak - 1.45 / L), az + dz * (peak - 1.45 / L)), roofY(roof, ax + dx * (peak + 1.45 / L), az + dz * (peak + 1.45 / L))) - 0.2 < foot0 + 1.35 ? [[-0.47, 0], [0.47, 0]] : [[-0.92, 0], [0, 0], [0.92, 0]]); // joined ones are narrower than one alone
             if (mine && kind >= 2 && st !== STYLE.GARAGE && st !== STYLE.CHURCH && left > 1.6 && right > 1.6) {
-              const w = 0.46, h = 1.35, under = (t: number) => roofY(roof, ax + dx * t, az + dz * t), low0 = foot0, two = under(peak - 1.35 / L) - 0.45 > low0 + h && under(peak + 1.35 / L) - 0.45 > low0 + h;
-              if (Math.min(under(peak - (w + 0.15) / L), under(peak + (w + 0.15) / L)) - 0.3 > low0 + h) for (const [m, up] of attic(two)) {
+              const h = 1.35, under = (t: number) => roofY(roof, ax + dx * t, az + dz * t), low0 = foot0, far = K.attic ? 0.95 : 1.35, two = under(peak - far / L) - (K.attic ? 0.2 : 0.45) > low0 + h && under(peak + far / L) - (K.attic ? 0.2 : 0.45) > low0 + h, set = attic(two), w = set.length > 1 && Math.abs(set[0][0]) < 0.6 || set.length > 2 ? 0.37 : 0.46;
+              if (K.attic === 4 && Math.min(under(peak - 0.66 / L), under(peak + 0.66 / L)) - 0.15 > low0 + 1.25) { // a wide window with a round top: a square one, and over it half a circle of trim with a dark one in it
+                const u = peak * L, y = low0 + 0.72, round = (r: number, d: number, col: number[]) => { const q = [0, 1, 2, 3].map((k) => (k * Math.PI) / 6), at = (k: number, s: number) => P(u + s * r * Math.cos(q[k]), jut + d, y + r * Math.sin(q[k])); for (let k = 0; k < 3; k++) piece(at(k, -1), at(k, 1), at(k + 1, 1), k < 2 ? at(k + 1, -1) : at(k + 1, 1), col); };
+                round(0.74, 0.05, trim); round(0.56, 0.06, [30, 37, 44]); piece(P(u - 0.74, jut + 0.05, low0 - 0.12), P(u + 0.74, jut + 0.05, low0 - 0.12), P(u + 0.74, jut + 0.05, y), P(u - 0.74, jut + 0.05, y), trim, STUFF.WINDOW, 0, 1.48, 0.84); piece(P(u - 0.04, jut + 0.07, y - 0.1), P(u + 0.04, jut + 0.07, y - 0.1), P(u + 0.04, jut + 0.07, y + 0.56), P(u - 0.04, jut + 0.07, y + 0.56), trim);
+              } else if (Math.min(under(peak - (w + 0.15) / L), under(peak + (w + 0.15) / L)) - 0.3 > low0 + h) for (const [m, up] of set) {
                 const mid = peak * L + m, low = low0 + up;
                 piece(P(mid - w - 0.1, jut + 0.05, low - 0.12), P(mid + w + 0.1, jut + 0.05, low - 0.12), P(mid + w + 0.1, jut + 0.05, low + h + 0.14), P(mid - w - 0.1, jut + 0.05, low + h + 0.14), trim, STUFF.WINDOW, 0, 2 * w + 0.2, h + 0.26);
               }

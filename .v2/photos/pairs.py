@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """pairs: photo and game side by side, twelve houses on a sheet, the game seen from where the photo was taken. Needs game-up.
 
-  .venv/bin/python .v2/photos/pairs.py SET [N=40 houses at random] [SEED=1] [ONLY=numbers,…] [OUT=name]      houses of a set of sheets.py whose lines were used
+  .venv/bin/python .v2/photos/pairs.py SET [N=40 houses at random] [SEED=1] [ONLY=numbers,… | ALL=1 every house of the set | AT=.v2/photos/judged.json the fixed forty] [OUT=name]      houses of a set of sheets.py whose lines were used
 Writes $OUT/photos/SET/pairs-01.jpg …; under each pair what the helper read.
 
 Did a change help? Photo, game before, game after, the two games in an order drawn by lot (prompt: judge.md):
-  .venv/bin/python .v2/photos/pairs.py SET AB=before,after [ONLY=…|N=…|AT=file with lines x,z] [OUT=ab]      each a commit, or . for the game that runs at $URL; needs no game-up for commits
+  .venv/bin/python .v2/photos/pairs.py SET AB=before,after [ALL=1|AT=…|ONLY=…|N=…] [OUT=ab]      each a commit, or . for the game that runs at $URL; needs no game-up for commits
   .venv/bin/python .v2/photos/pairs.py SET COUNT=answers.txt [OUT=ab]                 the helper's lines against the lot
-Writes $OUT/photos/SET/ab-01.jpg … and the lot to $OUT/ab/SET-ab.key.json: the helper must not see that file. A commit is drawn once a house, the pictures stay in $OUT/ab. The trees of the game are left out in both. The places used so far: .v2/photos/forty."""
+Writes $OUT/photos/SET/ab-01.jpg … and the lot to $OUT/ab/SET-ab.key.json: the helper must not see that file. A commit is drawn once a house, the pictures stay in $OUT/ab. The trees of the game are left out in both."""
 import sys
 if len(sys.argv) < 2: print(__doc__); sys.exit()
 if any(a.startswith('COUNT=') for a in sys.argv):  # no map needed
@@ -23,10 +23,10 @@ import random, tempfile, shutil, time
 from PIL import Image, ImageDraw, ImageFont
 X = D + '/' + sys.argv[1]; O = dict(a.split('=', 1) for a in sys.argv[2:]); J = json.load(open(X + '/sheets.json')); L = read(X); osm, H, T = city(); by = {b['id']: b for b in H}; random.seed(int(O.get('SEED', 1)))
 pages = {(round(p['at'][0], 1), round(p['at'][1], 1)) for p in book()[1] if p['file'].endswith('Photos')}
-AT = {tuple(map(float, q.split(','))) for q in open(O['AT'])} if O.get('AT') else None
-K = [int(k) for k in O['ONLY'].split(',')] if O.get('ONLY') else sorted(int(n) for n in J if tuple(J[n]['at']) in AT) if AT else [n for n in L if L[n]['see'] == 'y' and str(n) in J and tuple(J[str(n)]['at']) in pages]
-if not O.get('ONLY') and not AT and len(K) > int(O.get('N', 40)): K = sorted(random.sample(K, int(O.get('N', 40))))
-CW, CH, W, HH, foot, sky = 500, 510, 330, 312, 1.6, 2.2; V = []; BARE = bool(O.get('AB') or O.get('BARE')); tmp = tempfile.mkdtemp()
+AT = {tuple(q) for q in json.load(open(O['AT']))[sys.argv[1].split('-')[0]]} if O.get('AT') else None
+K = sorted(int(n) for n in J if not AT or tuple(J[n]['at']) in AT) if O.get('ALL') or AT else [int(k) for k in O['ONLY'].split(',')] if O.get('ONLY') else [n for n in L if L[n]['see'] == 'y' and str(n) in J and tuple(J[str(n)]['at']) in pages]
+if not (O.get('ONLY') or O.get('ALL') or AT) and len(K) > int(O.get('N', 40)): K = sorted(random.sample(K, int(O.get('N', 40))))
+Writes $OUT/photos/SET/pairs-01.jpg …; under each pair what the helper read."""
 for k in K:
     j = J[str(k)]; b = by[j['id']]; h = front(b); m, n, r = h['m'], h['n'], h['r']; cx, cy = j['cam'][0] + j['shift'][0], j['cam'][1] + j['shift'][1]; w = h['u1'] - h['u0']; mid = (h['u0'] + h['u1']) / 2; top = max(b['h'], 5)
     wide, tall = max(w * 1.6, 10), top + foot + sky; s = min(496 / wide, 470 / tall); wide, tall = 496 / s, 470 / s; d = (cx - m[0]) * n[0] + (cy - m[1]) * n[1]; al = (cx - m[0]) * r[0] + (cy - m[1]) * r[1]
