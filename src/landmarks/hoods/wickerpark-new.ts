@@ -181,7 +181,7 @@ export function hotel(k: Kit) {
 /** Club Lucky at Wabansia and Honore, after a street picture of 2019: a board that hangs out at the corner, the first word across, the second going down, and one dark band over the windows of both streets. */
 export function lucky(k: Kit) {
   const p = k.at(-1969.2, 837.6, -3 * Math.PI / 4), D = p.draw, K = 0x1c1d22, P = 0xb23a5c; D.box(1.15, 6.3, 0, 1.9, 0.8, 0.24, K); D.box(1.45, 4.75, 0, 0.8, 2.4, 0.24, K); D.box(1.15, 6.74, 0, 2, 0.08, 0.3, P); D.box(1.45, 3.52, 0, 0.9, 0.08, 0.3, P); for (const y of [6.5, 5]) D.box(0.4, y, 0, 1.1, 0.07, 0.07, K); p.bump(0.2, 2.1, -0.15, 0.15, 3.5, 6.8);
-  for (const s of [1, -1]) { p.frame(0, 0, s * 0.13, -s * Q); const x = -s * 1.15, x2 = -s * 1.45; letters(p, 'CLUB', 1.6, 0.6, 0.02, 6.3, x, '#ffd9e4'); [...'LUCKY'].forEach((c, i) => letters(p, c, 0.4, 0.42, 0.02, 5.68 - i * 0.46, x2, '#ffd9e4')); p.frame(); }
+  for (const s of [1, -1]) { p.frame(0, 0, s * 0.13, -s * Q); const x = -s * 1.15, x2 = -s * 1.45; letters(p, 'CLUB', 1.6, 0.6, 0.02, 6.3, x, '#ffd9e4'); [...'LUCKY'].forEach((c, i) => letters(p, c, 0.62, 0.5, 0.02, 5.66 - i * 0.46, x2, '#ffd9e4')); p.frame(); }
   // One dark band over the windows of both streets, in place of the made-up shop names.
   for (const [a, b, c, d] of [[-1968.9, 837.3, -1954.4, 836.9], [-1969.5, 812.7, -1968.9, 837.3]]) { const q = k.wall(a, b, c, d), l = Math.hypot(c - a, d - b); q.draw.box(0.16, 3.42, 0, 0.34, 1.05, l, 0x1c1d22, 0, 'k'); q.draw.box(0.2, 3.97, 0, 0.42, 0.08, l + 0.1, 0xb23a5c); if (l < 20) letters(q, 'RESTAURANT', 4.6, 0.55, 0.36, 3.42, -1.5, '#f2efe6'); }
 }

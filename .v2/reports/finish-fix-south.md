@@ -116,5 +116,10 @@ Numbers are those of `open.md` at 05:00.
 
 - Guesses are named as such in the pages and in the comments.
 - Where two crosswalks and a bicycle crossing meet in one point (Milwaukee and Division) a few short bars remain.
-- Not looked at: dusk, snow, a phone, the browser suites.
+- Looked at in summer (trees, trail) and at sunset in snow (eight of the new fronts). Not looked at: a phone, the browser suites.
+
+## Checks
+
+On the merge with the common branch of 05:38: `tsc` clean, `fronts` 9/9, `book` 10/10, `papers` 33/33, `near` 8/8, `parts` 43/43, `free` 12/12. `fronts`, `book` and `papers` ran before the two fronts on Western and the wares behind `photo-kit` glass. `houses` did not finish within 15 minutes beside other work.
+Cost on twelve views against the common branch: between 1 % less and 0.24 % more triangles.
 
