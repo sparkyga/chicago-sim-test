@@ -20,7 +20,7 @@ if __name__ == '__main__':
             x, z = map(float, g['a'].split(',')); G = np.asarray(Image.open(f)); H, W = G.shape[:2]; pairs.W, pairs.H = W, H
             for p in S.get(g['a'], []):
                 if abs(p[8] - g['x']) > 0.01 or abs(p[9] - g['z']) > 0.01: continue
-                b = B[int(T.query(shapely.Point(x, -z), predicate='intersects')[0])]; fr = pairs.frame(b['poly'], b.get('h') or 8, (p[8], -p[9])); f_, r, d, u0, s, v0 = fr; pad = int(7.5 / d / s) + 1
+                b = B[int(T.query(shapely.Point(x, -z), predicate='intersects')[0])]; fr = pairs.frame(b['poly'], b.get('h') or 8, (p[8], -p[9]), pairs.faces(b.get('tags')), not p[5]); f_, r, d, u0, s, v0 = fr; pad = int(7.5 / d / s) + 1
                 try: im = pairs.photo(p[0], f_, r, u0 - pad * s, s, v0, W + 2 * pad, H)
                 except Exception: continue
                 if im is None: continue

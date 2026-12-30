@@ -9,23 +9,28 @@ import json, math, os, re, subprocess, sys, gzip, concurrent.futures as cf
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../..')); sys.path[:0] = ['pipeline', '.v2/bin']
 import numpy as np, shapely, shapely.ops; from PIL import Image, ImageDraw
 import straight as st, look
-Image.MAX_IMAGE_PIXELS = None; E = os.environ; N, ROWS, COLS, W, H = (int(E.get(k, d)) for k, d in (('N', 2), ('ROWS', 4), ('COLS', 2), ('W', 380), ('H', 430))); SHIFT = float(E.get('SHIFT', 0)); UP = 2.3
+Image.MAX_IMAGE_PIXELS = None; E = os.environ; N, ROWS, COLS, W, H = (int(E.get(k, d)) for k, d in (('N', 2), ('ROWS', 4), ('COLS', 2), ('W', 380), ('H', 430))); SHIFT = float(E.get('SHIFT', 0)); UP = 2.3; TILTED = {'AD4VJX7QIhGKHPYNStpZrU'}  # drives whose recorded turn is wrong
 # DRIFT: see drift.py
-def frame(poly, h, cam, shift=0):
-    """The wall that faces the camera (x, north): forward direction, right direction, depth, and the window in tangents."""
-    q = shapely.Point(cam); e = shapely.ops.nearest_points(q, poly.exterior)[1]; best = None
+def faces(tags):
+    """Does the front look north or south (1), east or west (0), or nobody knows (None)? After the street of the address."""
+    s = (tags or {}).get('addr:street', ''); return None if re.search('Clark|Broadway|Lincoln|Clybourn|Milwaukee|Elston|Ogden', s) else 1 if s.startswith('West') else 0 if s.startswith('North') else None
+def frame(poly, h, cam, axis=None, flat=False):
+    """The wall that faces the camera (x, north): forward direction, right direction, depth, and the window in tangents. `flat`: an ordinary camera, looking at the middle of that wall instead of square to it."""
+    q = shapely.Point(cam); best = None; cam = np.array(cam)
     for a, b in zip(poly.exterior.coords[:-1], poly.exterior.coords[1:]):
         l = math.dist(a, b); s = shapely.LineString([a, b])
         if l < 1.2: continue
-        n = np.array([b[1] - a[1], a[0] - b[0]]) / l; m = np.array([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]); 
-        if n @ (np.array(cam) - m) < 0: n = -n
-        c = (np.array(cam) - m) / math.dist(cam, m) @ n; v = l * max(0, c) ** 2 / (4 + shapely.distance(s, q))
+        n = np.array([b[1] - a[1], a[0] - b[0]]) / l; m = np.array([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2])
+        if n @ (cam - m) < 0: n = -n
+        c = (cam - m) / math.dist(cam, m) @ n; v = l * max(0.02, c) ** 2 / (4 + shapely.distance(s, q)) * (1 if axis is None or abs(n[axis]) > 0.8 else 0.02)
         if shapely.LineString([m + n * 0.05, cam]).crosses(poly): v *= 0.1
-        if best is None or v > best[0]: best = (v, n, m)
-    _, n, m = best; f = -n; r = np.array([f[1], -f[0]]); d = float((m - cam) @ f)
-    P = [np.array(p) - cam for p in poly.exterior.coords]; X = [float(p @ r) for p in P if p @ f < d + 5]; x0, x1 = min(X) - 3.2, max(X) + 3.2
+        if best is None or v > best[0]: best = (v, n, m, a, b)
+    _, n, m, a, b = best; f = -n; r = np.array([f[1], -f[0]]); d = float((m - cam) @ f)
+    if flat or d < 2: f = (m - cam) / math.dist(m, cam); r = np.array([f[1], -f[0]]); d = float((m - cam) @ f); X = [float((np.array(p) - cam) @ r / max(1.5, (np.array(p) - cam) @ f)) * d for p in (a, b)]
+    else: P = [np.array(p) - cam for p in poly.exterior.coords]; X = [float(p @ r) for p in P if p @ f < d + 5]
+    x0, x1 = min(X) - 3.2, max(X) + 3.2
     if x1 - x0 > 34: c = min(max(0, x0 + 17), x1 - 17); x0, x1 = c - 17, c + 17
-    x0 += shift; x1 += shift; top, low = h + 1.6 - UP, -UP - 0.4; s = max((x1 - x0) / W, (top - low) / H); cx = (x0 + x1) / 2; return f, r, d, (cx - s * W / 2) / d, s / d, (low + s * H) / d
+    top, low = h + 1.6 - UP, -UP - 0.4; s = max((x1 - x0) / W, (top - low) / H); cx = (x0 + x1) / 2; return f, r, d, (cx - s * W / 2) / d, s / d, (low + s * H) / d
 def photo(i, f, r, u0, s, v0, W=W, H=H):
     m = st.meta(i); 
     if not m.get('computed_rotation') or not (m.get('thumb_original_url')): return None
@@ -48,11 +53,12 @@ if __name__ == '__main__':
     S = json.load(gzip.open('.v2/seen.json.gz'))['p']; osm, B = look.load(); T = shapely.STRtree([b['poly'] for b in B]); J = []; F = E.get('OUT', '/tmp/v2out') + '/drift.json'; DRIFT = json.load(open(F)) if os.path.exists(F) and E.get('DRIFT') != '0' else {}
     def one(a):
         x, z = map(float, a.split(',')); k = T.query(shapely.Point(x, -z), predicate='intersects'); b = B[int(k[0])]; q = b['poly'].representative_point(); ims = []; g = None
-        for p in sorted(S.get(f'{q.x:.1f},{-q.y:.1f}', []), key=lambda p: -p[7]):
+        for p in sorted(S.get(f'{q.x:.1f},{-q.y:.1f}', []), key=lambda p: (-p[7], -p[5])):
             if len(ims) == N: break
-            cam = (p[8], -p[9]); fr = frame(b['poly'], b.get('h') or 8, cam, 0); f, r, d, u0, s, v0 = fr
+            if st.meta(p[0]).get('sequence') in TILTED: continue
+            cam = (p[8], -p[9]); fr = frame(b['poly'], b.get('h') or 8, cam, faces(b.get('tags')), not p[5]); f, r, d, u0, s, v0 = fr
             if d < 2: continue
-            o = DRIFT.get(p[0]); off = o[1] * (1 if r[o[0]] > 0 else -1) if o and o[2] > 2 and o[3] > 0.05 else 0
+            o = DRIFT.get(p[0]); off = o[1] * (1 if r[o[0]] > 0 else -1) if o and p[5] and o[2] > 2 and o[3] > 0.07 and abs(o[1]) < 6.5 else 0
             try: im = photo(p[0], f, r, u0 + (SHIFT + off) / d, s, v0)
             except Exception as e: print(a, 'photo not read', str(e)[:80]); im = None
             if im is None: continue
