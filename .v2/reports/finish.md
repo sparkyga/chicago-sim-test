@@ -21,4 +21,10 @@ To be made again after the last hand-ins, in this order: scripts for tiles (viad
 
 ## Numbers
 
+To look at when `photo-factory` hands in (compact pages in the thousands): size of the main script, time and MB to start, pages that exist twice.
+
+## For the end
+
+- README.md, credits: "Street photos looked at while drawing: Mapillary and KartaView contributors, CC BY-SA 4.0; none is part of the game."
+
 ## What is left
