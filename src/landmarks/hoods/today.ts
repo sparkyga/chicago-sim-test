@@ -7,7 +7,6 @@ import { SANS, SERIF, box, group, write, type Draw, type Kit } from '../exterior
 type Row = [ax: number, az: number, bx: number, bz: number, y: number, name: string, out?: number, mid?: number, high?: number];
 const ROWS: Row[] = [
   [126.0, 704.9, 125.9, 698.4, 5.22, 'VINCI'], // 1732
-  [110.0, 77.9, 109.9, 71.1, 5.99, 'THE NOW MASSAGE'], // 2038
   [109.2, 41.6, 108.9, 32.8, 6.02, 'FOUND BY STEPH'], // 2050
   [-286.5, -963.8, -291.5, -968.5, 6.24, 'BEATNIK'], // 2576
   [998.2, 168.7, 1001.2, 168.5, 7.26, 'SAIMAI THAI'], // 338

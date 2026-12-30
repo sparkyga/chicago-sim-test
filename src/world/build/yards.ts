@@ -652,10 +652,12 @@ export function buildYards(p: Pack, plan: Uint8Array | null, size: number, L: La
       const low = (h: number) => { if (!pass || back < r + 0.12 || long < full) return; S.fine = false; S.at(x, z, turn); const q = [...ends, ends[0]].map(([u, v]) => S.world(u, v)); if (![-1, 0, 1].some((v) => { const c = on_(front - 0.4, v * long); if (KERB.has(c) || on_(front, v * long) === C.ALLEY) return true; const [X, Z] = S.world(front, v * long); return KERB.has(at(X, Z)) && [[0.4, 0], [-0.4, 0], [0, 0.4], [0, -0.4]].every(([a, b]) => KERB.has(at(X + a, Z + b))); }) && q.every(([u, v], j) => { const c = j === 2 || j === 3 ? at(u, v) : on_(0, j === 1 ? -long : long); return c > 0 && !KERB.has(c) && (paved || SOFT.has(c)) && c !== C.BUILDING && !doorway(u, v, 0) && !trunk(u, v, 0.3); })) S.fence(q, h, K.IRON, IRON, own); };
       const grows = (u: number, v: number) => { const [X, Z] = S.world(u, v), c = at(X, Z); return paved ? Math.abs(v) < long && u < front && u > -back && c === k : SOFT.has(c); };
       if (paved) {
-        if (!fits || [[0, long], [0, -long], [-back, long], [-back, -long]].some(([u, v]) => { const c = on_(u * 0.9, v * 0.9); return c > 0 && !WALK.has(c) && !SOFT.has(c); })) continue;
-        S.fine = false; S.slab(-back, front, -long, long, 0.025, 0x4a3626, K.GRAVEL);
+        // Away from a street all four corners count: beside an alley or a drive the pit gets smaller, or it would lie on the asphalt.
+        const lies = (f: number) => (road < 3 ? [[0, long], [0, -long], [-back, long], [-back, -long]] : [[front, long], [front, -long], [-back, long], [-back, -long], [front, 0], [-back, 0], [0, long], [0, -long]]).every(([u, v]) => { const c = on_(u * f, v * f); return !(c > 0 && !WALK.has(c) && !SOFT.has(c)); }), f = lies(road < 3 ? 0.9 : 1) ? 1 : road < 3 ? 0 : [0.8, 0.62, 0.46].find((v) => lies(v) && v * long > r + 0.06) ?? 0;
+        if (!fits || !f) continue;
+        S.fine = false; S.slab(-back * f, front * f, -long * f, long * f, 0.025, 0x4a3626, K.GRAVEL);
         if (empty) continue;
-        if (own < 0.35 + 0.3 * care) low(0.40);
+        if (f === 1 && own < 0.35 + 0.3 * care) low(0.40);
         S.at(x, z, turn); S.fine = true;
         if (own < 0.45 * care + 0.1) for (let q = 0; q < 6; q++) { const a = q * 1.047 + own * 9, d = r + 0.32, u = Math.cos(a) * d, v = Math.sin(a) * d; if (grows(u, v)) S.sow(u, v, q % 2 ? Q.HOSTA : Q.BED, q % 2 ? 0.22 : 0.30, 36, (own + q * 0.17) % 1); }
       } else if (k === C.LAWN && road < 3 && !empty) {

@@ -28,7 +28,26 @@ function pub(k: Kit) {
 const FIRE: Edge = [-1412.13, 1960.82, -1434.04, 1961.22];
 function fireSide(k: Kit) { const f = new Front(k, FIRE), l = f.l, C = 0x80634c; f.sheet(0, l, -0.4, 9, C, B); f.bar(0, l, 8.8, 9.15, 0.14, 0x9a8a74, CUT); f.bar(0, l, 4.05, 4.2, 0.08, 0x8f745c, B); const us = [2, 5, 8, 11, 14, 17, 20]; f.wins(us, 5.1, 0.95, 2.4, { arch: true, trim: 0x8f745c, sill: true }); f.wins([5, 8, 14, 17], 1, 0.95, 2.2, { arch: true, trim: 0x8f745c }); f.way(11, 1.05, 2.3, 0x7a2f2a); f.lamps([11], 2.75); }
 
+/** 1927 N Oakley toward Homer Street: two rows of windows in a wall of twenty metres that had none. No picture; a guess after its front. */
+const OAK: Edge = [-2885.7, 332.1, -2865.2, 331.6];
+function oakSide(k: Kit) { const f = new Front(k, OAK), l = f.l; for (const y of [1.5, 5]) { f.wins([2.2, 6.4, 14.1, 18.3], y, 1.5, 1.9, { cols: 2, rows: 1 }); f.wins([10.2], y + 0.5, 0.8, 1.2, { cols: 1, rows: 1 }); f.bar(0, l, y - 0.75, y - 0.6, 0.07, STONE, CUT); } }
+
+/** 2030 to 2032 N Halsted: over the shops a deep terrace, a floor of glass in dark brown brick behind it, and one more behind a second one (street picture of 2023). */
+const T2030: Edge = [107.33, 101.07, 107.06, 86.45];
+function terraces(k: Kit) {
+  const f = new Front(k, T2030), l = f.l, BR = 0x6f5448, rail = (x: number, y: number) => { for (const h of [0.35, 0.7, 1.05]) f.D.box(x, y + h, 0, 0.05, 0.05, l - 0.6, DARK); for (let u = 0.3; u < l; u += 1.4) f.D.box(x, y + 0.52, f.z(u), 0.05, 1.05, 0.05, DARK); };
+  f.mass(0, l, 5.2, 8.9, 24, BR, B, { out: -4.4 }); f.glass(1.2, l - 1.2, 5.6, 8, 8, { x: -4.34, lit: 0.4 }); f.D.box(-4.1, 8.75, 0, 0.9, 0.3, l + 0.1, 0xb9b0a0, CUT); rail(-0.5, 5.45);
+  f.mass(0, l, 8.9, 11.9, 20, BR, B, { out: -7.2 }); f.glass(1.8, l - 1.8, 9.2, 11.3, 6, { x: -7.14, lit: 0.4 }); f.D.box(-7, 11.8, 0, 0.7, 0.25, l + 0.1, 0xb9b0a0, CUT); rail(-4.7, 8.9);
+}
+/** 2038 N Halsted: one tall storey of red brown brick with a stone cap, the name in its parapet, a door in the shade at the left; a narrower floor set back over it (street picture of 2023). */
+const N2038: Edge = [110, 77.9, 109.9, 71.1];
+function now(k: Kit) {
+  const f = new Front(k, N2038), l = f.l, BR = 0x7d4a3c; f.sheet(0, l, -0.4, 5.3, BR, B); f.bar(0, l, 5.15, 5.45, 0.24, STONE, CUT); f.bar(0, l, 3.35, 3.5, 0.08, 0x8f5b4b, B); for (const u of [1.5, l - 0.35]) f.bar(u - 0.35, u + 0.35, -0.3, 0.75, 0.16, STONE, CUT);
+  f.sheet(0.2, 1.1, 0, 3.2, 0x1d1c1b, 0, 0.06); f.way(0.65, 0.85, 2.3, 0x2b2724); f.glass(1.9, 4.6, 0.55, 3.2, 2, { lit: 0.9 }); f.glass(4.7, 6, 0.05, 3.2, 1, { door: 5.35, lit: 1 }); f.bar(1.9, 4.6, -0.3, 0.5, 0.12, STONE, CUT); f.sign(3.6, 4.3, 3.2, 0.8, 'THE NOW', 0xf2efe6);
+  f.mass(0.9, l, 5.2, 9.2, 30, BR, B, { out: -3 }); f.D.box(-2.85, 9.15, f.z((l + 0.9) / 2), 0.5, 0.25, l - 0.8, STONE, CUT); f.glass(2.6, 5.2, 5.6, 8.2, 3, { x: -2.94, lit: 0.3 }); for (const u of [1.75, 6.05]) f.glass(u - 0.4, u + 0.4, 6.2, 8.1, 1, { x: -2.94, rows: 2, lit: 0.3 }); for (const y of [5.9, 6.6]) f.D.box(-2.6, y, f.z(3.9), 0.05, 0.05, 2.8, DARK); for (let u = 2.5; u < 5.4; u += 0.18) f.D.box(-2.6, 6.25, f.z(u), 0.03, 0.7, 0.03, DARK);
+}
+
 const MENDS: Drawn[] = [
-  ['sm-1155n', 260, [], portal(A1155, 27.5, 5.6), A1155], ['sm-1155s', 220, [], portal(M1155, 27, 4.6), M1155], ['sm-depot', 260, [DEPOT], depot], ['sm-pub', 240, [PUB, PUBE], pub], ['sm-fire', 220, [FIRE], fireSide],
+  ['sm-1155n', 260, [], portal(A1155, 27.5, 5.6), A1155], ['sm-1155s', 220, [], portal(M1155, 27, 4.6), M1155], ['sm-depot', 260, [DEPOT], depot], ['sm-pub', 240, [PUB, PUBE], pub], ['sm-fire', 220, [FIRE], fireSide], ['sm-oak', 220, [], oakSide, OAK], ['sm-2030', 230, [], terraces, T2030], ['sm-2038', 230, [N2038], now],
 ];
 export function southmends(g: Game) { fronts(g, MENDS); }
