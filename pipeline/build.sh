@@ -67,6 +67,7 @@ run build_fences # knows where hand-built places have fences from hands.json, wh
 run build_alleys # knows from alleys.json where the finished game has something in the way of a pole, which tests/tools/poles.mjs writes
 run build_street # the same for what stands along the streets: street.json, which tests/tools/things.mjs writes
 # On the finished tiles, in this order; each leaves a mark and changes nothing the second time.
+run build_oakramp  # traffic through the road tunnel at Oak Street, which the network leaves out: streets.bin
 run build_walks    # paths without a gray rim, things out of the way on sidewalks: walks.json
 run build_paths    # gravel off asphalt and stone in the parks: paths.json
 run build_quays    # paths and lawn at the river and the harbors, level

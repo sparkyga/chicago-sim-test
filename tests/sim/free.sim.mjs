@@ -32,6 +32,7 @@ const w = new Walker(s), T = 220, [a0, a1, b0, b1] = W.span;
     const open = []; for (let a = 0; a < F.N; a++) for (const p of F.all(a)) { const g = F.flags(p), i = a % F.nx, j = Math.floor(a / F.nx); if ((g & (REAL | PLAY)) === (REAL | PLAY)) { places++; if (!F.state(p) && !(g & (PEN | WET)) && i > 60 && j > 60 && i < F.nx - 60 && j < F.nz - 60) open.push(p); } }
     for (let k = 0; k < 9 && open.length; k++) {
       const p = pick(open); if (F.state(p)) continue;
+      for (let q = 0; q < 80; q++) game.ladders.update(F.x(F.at(p)), F.z(F.at(p))); // some ladders wait until the player is within 90 m, and the middle of the block is farther off than that
       const r = search(F, w, p, 700); tried++;
       if (r.path) { const h = r.path.at(-1).how || 'on foot'; how[h] = (how[h] ?? 0) + 1; F.mark(p, 1); F.spread([p]); } else if (r.all && !(p >= F.N && !entered(F, w, [p]))) shut.push(`${f(F.x(F.at(p)))}, ${f(F.z(F.at(p)))}, ${f(F.height(p))}`);
     }
