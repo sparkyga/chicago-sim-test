@@ -95,6 +95,57 @@ Metal cornices since 1903 on homes are half as heavy, and the broad dark frieze 
 
 Looked at beside their photos: twenty houses whose porch a judge had named, in winter at noon, by me and not by somebody who knew nothing. Ten of them have the right kind of porch now, six are wrong because the page says something else than the photo shows (-2254.5,-2960.9, -2555.4,-3563, -2558.1,-3727.3, -2438.3,-3215.5, -2521.1,-3209 have none or a hood in the page; -2745.2,-2880.4 lacks the gable), on the rest a car or a tree stands before it or the photo shows another place.
 
+## Fifth hand-in: houses at the edge of a map block
+
+A worker knows only the ground of its own block of 256 m. For a house whose front looks over that edge it took "nobody knows" for a sidewalk, and drew neither steps nor porch. Whole rows were like that: Wellington, Paulina, Hoyne, Patterson.
+
+`src/world/build/borders.ts` (46,000 letters, 18 KB packed) now says how the ground goes on across the edge: how far to the first paving, how far a house of the next block reaches. `border.ts` reads it; `settle`, `withdraw` and `houseTrim` ask it.
+
+| | before | now |
+|---|---|---|
+| front beyond the edge, steps in a slot of the wall | 843 of 1,193 | 113 |
+| front beyond the edge or less than 4 m before it, the same | not counted | 8.8 % of 2,454 |
+| all other houses, the same | | 7.3 % |
+| front walks that go on in the next block | 252 | 1,305 |
+
+`node tests/sim/run.mjs borders` checks both. When tiles, `houses.bin` or front walls change: `BORDERS=1 node tests/sim/run.mjs borders`, then `node tests/tools/walks.mjs --edges --fresh`.
+
+Pages whose door stands 0.75 m up or more step back when their stairs have no room, the whole front with its bay, up to 1.9 m (`withdraw`). Raised entrances of 8,600 pages: as asked 7,161, then 7,798; stairs in a slot 1,077, then 589. That was counted before the houses at the edges were mended.
+
+The paper round's first door follows the drawn one at 1655 N Sedgwick.
+
+## Sixth hand-in: parapets, dormers, a tower
+
+- **Porches on brick piers** have a closed brick parapet with a stone cap, a low pier at each side of the steps, a brick base, and in seven of ten cases walls beside the steps. On 15 porches in photos where one can see it, 7 of 7 with piers have such a parapet and 7 of 8 wooden ones an open railing. So the wooden ones keep the railing.
+- **Dormers** on the roof to the street: 70 of the 77 that pages ask for are drawn, 60 before. A low roof gets a smaller one further down. The rest have a roof that does not rise from the street.
+- **1323 W Byron:** the round tower stands on the longer part of the front beside the porch, not over the porch. The rule touches pages with `turret` whose door is in the shorter part.
+
+Ten streets: 1,307 k triangles on average, 1,303 k before.
+
+`free` had one fault in two runs of the same seed (426622): a bus on a deck beside the river at -577,868 did not move. No house, step or porch is within 9 m, and the floor there is the same as on the common branch. A bus put there by hand drives off on both. The cause is not found.
+
+## Seventh hand-in: the second street of a corner
+
+3607 N Wilton showed 26 m of bare wall to Wilton. The cause was not `made` or `hung.ts`: the house is one of 314 blocks that a neighborhood draws whole from an outline (`Block` in `lakeviewwest-flats.ts`), with a letter for what each wall looks at, and that wall said "yard".
+
+| walls of 6 m and more within 25 m of a street, not drawn as a front | |
+|---|---|
+| found over the whole map | 37 |
+| long sides at a street, now with the new letter `r` | 18, and 3 short pieces between them |
+| rightly blank (supermarkets, stores, ends of rows, a box of block) | 9 |
+| at a drive inside a court (0.8 m), or more than 20 m off | 10 |
+
+`r` draws windows, heads, courses and the stone of the front, a door from 12 m on, two bays on old houses of three floors from 18 m on. `rows` looks at every one of these walls within 20 m and names those that are no front; with the old letters it names 3607 and 3551 N Wilton and 3914 N Clark.
+
+Second street walls that the rules draw, on homes with something made by hand: 939 of 6 m and more. They have the windows, heads and belts of their page, 13 of 13 looked at, and `rows` finds none of 26,934 walls toward a street without an opening over the ground floor. What they do not have is a bay, because nothing may stick out of a wall of such a house: 23 of them have a page with a bay. No window count was made against c04e2c71.
+
+Porches after two notes of photo-factory: a page that names no porch gets none across the front; houses since 1990 without a bay have one just over the door and its steps, unless the page names it.
+
+## Eighth hand-in: steps at short walls, eaves of hipped roofs
+
+- **Doors that hung over the lawn.** `houseTrim` passed over every wall under 2.2 m. 464 homes have their front door in such a wall, beside a bay that the survey has in the outline; at 425 the ground floor is raised, and the door had no steps (seen at -484,-722 on Clifton). They have steps and porch now, the steps no wider than the wall (`stepsOf`); 53 have no room and get their steps inside. Eleven picked by chance looked at, all with steps.
+- **Hipped roofs**, 636 homes, 260 of them pages: the eave stands out half a metre, slants on with the roof and goes round the corners. Where a neighbor stands closer than 0.9 m there is none on that side. Looked at beside seven photos (1913 W Waveland, 3835 N Hamilton, 1619 W Grace among them).
+
 ## From `open.md`
 
 Looked at, no fault any more: -2163,-2362; -2163,-2396; -2147,-2463; -944,-2623; -3071,-2551; -2150,-2563; 176,-2352; -2074,-2896; -2291,-3280; -2827,-1855; -1122,-3607; -1053,-3626; -2104,-2676; -1038,-3435; 437,-2701; -457,-3376; -2868,-2453; -2950,-2419; -2656,-2761; -973,-3163; -1256,-3157; -1377,-3289; -3173,-2824; -3060,-2855; -1073,-2915; -860,-3397; -567,-2604; -596,-2705; -2580,-77; -2137,39.

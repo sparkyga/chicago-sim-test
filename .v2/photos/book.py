@@ -85,11 +85,13 @@ def page(l, b, j, old):
     if p['kind'] == 'frame' and p['head'] in ('stone', 'brick', None): p['head'] = 'wood' if old_ else 'none'
     e, _, tin = l['edge'].partition(' '); peak = l['roof'] in ('gable', 'side', 'hip')
     p['top'], p['edge'] = ('gable', 'none') if peak or e == 'eave' and pitched else ('mansard', 'frieze' if e == 'cornice' else 'none') if l['roof'] == 'mansard' else {'plain': ('coping', 'none'), 'cornice': ('metal', 'frieze'), 'stone': ('stone', 'band'), 'step': ('step', 'none'), 'piers': ('piers', 'none'), 'curve': ('curve', 'none'), 'gable': ('gable', 'none'), 'eave': ('coping', 'none')}.get(e, (None, None))
-    if e == 'cornice' and not tin and m in ('brick', 'stone') and (year >= 1908 or m == 'stone'): p['top'], p['edge'] = 'stone', 'band'; e = 'stone'  # by then the edge that stands out is of stone, or of the brick itself
+    tin_ = re.search(r'\b(dark|black|green|brown|metal|tin|copper|bracket(ed|s)?|wooden|projecting)\b[a-z ,]* cornice|cornice[a-z ,]* (brackets?|of (metal|tin|wood))', note)  # what the helper calls so is no edge of stone
+    if e == 'cornice' and not tin and not tin_ and m in ('brick', 'stone') and (year >= 1908 or m == 'stone'): p['top'], p['edge'] = 'stone', 'band'; e = 'stone'  # by then the edge that stands out is of stone, or of the brick itself
     if tin and e == 'cornice' and not peak: p['metal'] = {'green': 'green', 'darkgreen': 'green', 'turquoise': 'green', 'brown': 'brown', 'red': 'brown', 'darkred': 'brown', 'white': 'cream', 'cream': 'cream', 'tan': 'cream', 'beige': 'cream', 'lightgrey': 'cream', 'yellow': 'cream'}.get(tin, 'black')
-    elif e == 'cornice' and not peak: p['metal'] = 'green' if 'green cornice' in note else 'black' if t == 'black' or re.search(r'(dark|black)[a-z ]* cornice', note) else {'green': 'green', 'brown': 'brown', 'red': 'brown'}.get(t, 'cream' if m not in ('brick', 'stone') and t in ('white', 'cream', 'tan') else 'brown' if m == 'brick' else None)  # else the dice of the house decide, as they do for all
+    elif e == 'cornice' and not peak: p['metal'] = 'green' if 'green cornice' in note else 'black' if t == 'black' or re.search(r'(dark|black)[a-z ,]* cornice', note) else {'green': 'green', 'brown': 'brown', 'red': 'brown'}.get(t, 'cream' if m not in ('brick', 'stone') and t in ('white', 'cream', 'tan') else 'brown' if m == 'brick' else None)  # else the dice of the house decide, as they do for all
     if l['roof'] == 'mansard' and not p.get('metal'): p['metal'] = 'cream' if t in ('white', 'cream') and e == 'cornice' else 'black'  # the gutter at its foot
     bay = l['bay'].split(); p['bay'] = None if l['bay'] == '-' else {'none': 'none', 'slant': 'slant', 'square': 'square', 'round': 'slant'}[bay[0]]
+    if bay[0] == 'round' and re.search(r'round(ed)?[a-z ]* corner|corner[a-z ]* round', note): p['bay'] = 'none'  # the corner of the house is round, that is no bay
     if len(bay) > 2 and re.search(r'turret|cone roof|conical|witch|(pointed|spire)[a-z ]* roof (on|over) (the )?(corner )?bay|corner tower', note): p['bay'] = 'turret'
     if len(bay) > 2 and (bay[2][-1] == '1' and (n > 1 or l['entry'] == 'full')): p['bay'] = 'none'  # a bow window in the garden floor is none that goes up the house
     d = l['door']; p['door'] = {'L': 2, 'C': 5, 'R': 8}.get(d[0]) if d != '-' and '+' not in d else None
@@ -120,7 +122,7 @@ def page(l, b, j, old):
     if p['upper'] is not None and p['floors'] and (wall - base - 0.8) / p['floors'] < 2.65: p['floors'] = None  # a frame house that became brick below has the higher edge of brick houses
     p['row'] = min(q, 35) or None; p['sashes'] = l['sashes'] if re.fullmatch(r'([1-9Bw] ?)+', l['sashes']) else None
     p['leaf'] = LEAF.index(l['leaf']) if l['leaf'] in LEAF and not shop else None
-    p['more3'] = (1 if l['entry'] == 'recess' and not shop else 0) | (2 if l['entry'] in ('hood', 'porch', 'piers', 'full') and re.search(r'pediment|(small|little|gabled|pointed)[a-z ]*(gable|roof|hood|porch)[a-z ,]* (over|at|above|on)?[a-z ]*(door|entrance|entry|porch|steps|stairs)|gabled (entry |front )?(porch|hood)|gable (over|on|above|at) (the )?(porch|door|entry|steps|stairs)', note) else 0) | (4 if l['entry'] in ('porch', 'piers') and re.search(r'(balcony|terrace|balustrade|rail|railing)[a-z ]* (over|on|above|on top of) (the )?(front |entry )?porch|porch[a-z ]* with (a )?(balcony|terrace)', note) else 0) | (8 if 'glass block' in note or 'glass-block' in note else 0)
+    p['more3'] = (1 if l['entry'] == 'recess' and not shop else 0) | (2 if l['entry'] in ('hood', 'porch', 'piers', 'full') and re.search(r'pediment|(small|little|gabled|pointed)[a-z ]*(gable|roof|hood|porch)[a-z ,]* (over|at|above|on)?[a-z ]*(door|entrance|entry|porch|steps|stairs)|gabled (entry |front )?(porch|hood)|gable (over|on|above|at) (the )?(porch|door|entry|steps|stairs)', note) else 0) | (4 if l['entry'] in ('porch', 'piers') and re.search(r'(balcony|terrace|balustrade|rail|railing)[a-z ]* (over|on|above|on top of) (the )?(front |entry )?porch|porch[a-z ]* with (a )?(balcony|terrace)', note) else 0) | (8 if 'glass block' in note or 'glass-block' in note else 0) | (16 if l['ground'] == 'blank' and d == '-' and l['entry'] in ('-', 'flat') else 0)
     hue = lambda c: LEAF.index(c) if c in LEAF and c not in ('wood', 'glass') else None; paint, _, cloth = l['front'].partition('/')
     if cloth in ('', '-') and (q := re.search(r'\b(red|green|blue|black|brown|white|yellow|orange|grey|cream|purple)\b(?: (?!and|with|over)\w+){0,2} (awnings?|canopy|cloth)\b', note)): cloth = ('dark' if re.search('dark ' + q[1], note) and q[1] in ('red', 'green', 'blue') else '') + q[1]
     if paint in ('', '-') and (q := re.search(r'\b(red|green|blue|black|brown|white|yellow|orange|grey|cream|purple)\b(?: (?!and|with|over)\w+){0,2} (shop ?fronts?|store ?fronts?|shop windows?|shop frames?)\b', note)): paint = q[1]
@@ -214,6 +216,9 @@ def main():
     for b, (how, old) in zip(S, K):
         l, j = best[b['id']]
         if how == 'hand': stat['hand stays'] += 1; continue
+        if old and LISTED.search(old.get('what', '')):  # only a front that is clearly seen, and nothing of the old page but its place
+            if l['see'] != 'y': stat['listing stays'] += 1; continue
+            old = {k: old[k] for k in ('at', 'what', 'file') if k in old}
         old = old or kept(j['at']) or None; p = page(l, b, j, old)
         if isinstance(p, str): stat['doubt'] += 1; doubt.append(f"{j['at'][0]},{j['at'][1]}  {j['ad']}  {p}  ({'|'.join(str(l[k]) for k in ('floors', 'roof', 'wall', 'note'))})"); continue
         more = {k: old[k] for k in ('high', 'roof', 'sells', 'is', 'round') if old and k in old}

@@ -317,7 +317,7 @@ export class World {
   update(x: number, z: number) {
     this.fx = x;
     this.fz = z;
-    if (this.tinted < this.laid.length) this.tint();
+    if (this.tinted < this.greens.length) this.tint();
     // Attach at most one finished chunk per frame so uploads do not stack up.
     const done = this.ready.shift();
     if (done) { if (this.growing.has(done.k)) this.enrich(done.k, done.r, done.want); else this.attach(done.k, done.r, done.want); }
@@ -497,13 +497,15 @@ export class World {
   level(ring: [number, number][], line: [number, number, number, number], y: [number, number][], was?: number[][], to?: number[]) { this.levels.push({ ring, line, y, was, to }); }
   /** Ground that modules make something else of (landmarks/ground.ts): a ring, its box and which class becomes which. The workers have to know, or trees and gardens would stand on it. */
   laid: { ring: [number, number][]; box: number[]; to: Record<number, number> }[] = [];
+  /** Fields of artificial turf: a ring, and the classes of the map that are turf inside it. */ private greens: [[number, number][], number[]][] = [];
   private tinted = 0; private far_: THREE.DataTexture | null = null; /** What the map has where the picture from afar shows something else. */ private under_ = new Map<number, number>();
-  /** Fields of artificial turf are green from afar as well, all winter. */
+  /** Fields of artificial turf are green from afar as well, all winter. `lay` and `repave` (landmarks/ground.ts) say so themselves; a part that comes late has it in `near.json`. */
+  greenFar(ring: [number, number][], from: number[]) { if (!this.late) this.greens.push([ring, from]); }
   private tint() {
     const { w, h, res } = this.man.overview, { x0, z0 } = this.man, had = this.under_.size;
-    for (; this.tinted < this.laid.length; this.tinted++) {
-      const { ring, box: b, to } = this.laid[this.tinted]; if (to[C.LAWN] !== C.TURF && to[C.PITCH] !== C.TURF) continue; const R = new Float32Array(ring.flat());
-      for (let v = Math.max(0, Math.floor((b[2] - z0) / res)); v <= Math.min(h - 1, (b[3] - z0) / res); v++) for (let u = Math.max(0, Math.floor((b[0] - x0) / res)); u <= Math.min(w - 1, (b[1] - x0) / res); u++) { const i = v * w + u; if (to[this.overview[i]] === C.TURF && inRing(R, x0 + (u + 0.5) * res, z0 + (v + 0.5) * res)) { if (!this.under_.has(i)) this.under_.set(i, this.overview[i]); this.overview[i] = C.TURF; } }
+    for (; this.tinted < this.greens.length; this.tinted++) {
+      const [ring, from] = this.greens[this.tinted], R = new Float32Array(ring.flat()), X = ring.map((q) => q[0]), Z = ring.map((q) => q[1]), b = [Math.min(...X), Math.max(...X), Math.min(...Z), Math.max(...Z)];
+      for (let v = Math.max(0, Math.floor((b[2] - z0) / res)); v <= Math.min(h - 1, (b[3] - z0) / res); v++) for (let u = Math.max(0, Math.floor((b[0] - x0) / res)); u <= Math.min(w - 1, (b[1] - x0) / res); u++) { const i = v * w + u; if (from.includes(this.overview[i]) && inRing(R, x0 + (u + 0.5) * res, z0 + (v + 0.5) * res)) { if (!this.under_.has(i)) this.under_.set(i, this.overview[i]); this.overview[i] = C.TURF; } }
     }
     if (this.under_.size !== had && this.far_) this.far_.needsUpdate = true;
   }

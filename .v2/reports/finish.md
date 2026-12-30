@@ -46,6 +46,20 @@ Began on ef04fc82, December 30, 02:12 UTC. Online before the round: 7a18865c.
 | windows 3 | 3d5915c51 | ground floors without a window beside the door, fronts of 5 to 13 m: 20 on c04e2c71, 167 after windows 1 and 2, 23 now; wider groups | side by side windows 1 alone brought nothing one sees: 10 closer, 12 less close, 92 no difference |
 | photo-rest 2, done | 1ab19ec14 | 157 houses in all after second or ordinary pictures; of 42 looked at all are the right house | the drive of December 2019 in West Town and Bucktown left out; five buildings taller than the survey says |
 | play 2, done | b8e14876e | cars that swing out judge the narrowest place (6 of 16 scenes touched, now 0); every front door with steps walked out of: 23 of 16,283 not straight, 10 of them beyond the map, 11 left, nobody shut in | the 11 in its report |
+| plain, done | 7ec7908df | 291 large buildings without a look of their own have a page, 23 after street photos, 268 from records only; five long blocks of Lincoln, Clark and Webster after photos; 13 houses in doubt mended | plausible guesses, not facts, where no photo is named; rows of town houses with one or two doors in place of one each |
+| photo-factory 6 | 35cba229b | a dark or bracketed cornice on stone stays one, a rounded corner is no bay, blank ground floors stay blank; 6,488 houses with a line, 5,642 pages, 449 drawn by hand stay, 397 left alone | |
+| photo-factory 7 | a088d8eee | doors and shop fronts in the 17 colours the pages name: to the shader red and wood were one color, and so were all dark ones, about 900 lines name one | |
+| windows 4, done | 7a0aa2e66 | on a front that steps the widest wall has the group; as many openings as the photo on 74 of 100 homes (58 before) | side by side windows alone: 120 fixed places 13 closer, 7 less, 95 no difference; 72 fresh ones 11, 7, 48: the direction is right, chance is not ruled out |
+| fronts 7 | 358515276 | brick porches on piers with a closed parapet, stone cap and low piers at the steps (seven of ten also walls beside the steps); 70 of 77 dormers; no flag in a porch roof | a bus on the deck by the river (-577,868) does not move with seed 426622 of `free`, on its branch only, cause not found |
+| plain 2, done | 3166af35f | 14 of the pages after listings drawn again from street photos | the others stay, see below |
+| fix-west 1 | ef3cd53c0 | every open line of the northwest gone through, two thirds were gone already; columns of the L in alley lanes 482 of 3,011 to 0, trunks in the walk to a front door 93 to 0; Jewel-Osco with its front on the right side, 2323 W Roscoe, Ashland Wellington Plaza and more by hand | nine corner flats without a door; the Hoyne side of 2901 N Clybourn is inferred |
+| fix-south 1 | 237027eb7 | every open line of the southwest but one; bicycle crossings lying over crosswalks 84, 58 mended (new script `build_stripes.py`), goods in shop windows drawn by hand, 1155 W Armitage, bank hall and firehouse, 1515 W Webster, Halsted 2030 to 2038 | 26 crossings not readable, 20 of them on Augusta; nine houses behind trunks not looked at |
+| fix-east 1 | eb2675249 | all 129 places of the east from three sides; the drive of Engine Company 4, walks into courts, the harbor tunnel, speed humps that no longer sink, shrubs with snow | the flake at LaSalle Drive is only recolored |
+| fix-west 2, fix-south 2, done | 8e1eb358b, a94daba88 | reports; a door for 1728 W Potomac on Hermitage | 26 crossings not readable, eleven courts at the edge of a block of the map without a walk |
+| bucktown 3 | 8f90200ec | before the start 4.06 MB of program (4.36): turf seen from afar has a list of its own, and numbers in pages no longer pass for places | |
+| fronts 8 | e65cf7d9a | 18 long walls of blocks drawn whole look at a second street and are drawn so (3607 N Wilton), 9 are rightly blank; raised entrances as asked on 8,393 of 8,857 pages (7,161 of 8,600) | 229 have their stairs in a slot; 23 pages lack the bay on their second street |
+| fronts 9, done | 1ef0b8b87 | 464 homes with their door in a narrow wall beside a bay have steps and a porch, 425 of them hung over the lawn; eaves of 636 hipped roofs stand out | 259 pages with their stairs in a slot; not looked at in summer, in snow, on a phone |
+| fix-east 2, done | 277272271 | 33 stoops whose sidewalk lies in the next block of the map have a walk; 1030 W North, 610 W Surf, 1245 and 1249 W Lill after photos | 34 doors have no sidewalk within nine metres |
 
 ### Houses of the chain beside their photos
 
@@ -63,6 +77,9 @@ Forty pairs of a part, judged by a fresh helper with one prompt (`.v2/photos/jud
 | | after | 3 | 17 | 16 | 4 |
 | depaul | before windows 1 | 1 | 14 | 20 | 5 |
 | | after | 1 | 15 | 20 | 4 |
+| northcenter, `judged.json` | 05:40, all together | 4 | 21 | 12 | 3 |
+| oldtown | 05:40 | 6 | 15 | 15 | 4 |
+| depaul | 05:40 | 1 | 17 | 19 | 3 |
 
 Forty other houses in the first three counts, the forty of the third in the fourth; one helper each, a difference of five or so in a column is chance. The same forty of northcenter got 0, 11, 20, 9 from one helper and 2, 17, 17, 4 from another within ten minutes: the helpers differ more than the houses. For oldtown and depaul houses that the picture hides were left out. Named most in the fourth: wide porch missing or a small hood 24, colour 18, door or stairs 11, parapet or cornice 10.
 
@@ -75,6 +92,8 @@ Forty other houses in the first three counts, the forty of the third in the four
 | depaul, 38 (two have no usable photo) | 28 | 3 | 7, all but one the McCormick row, by hand in both |
 | together, 118 | 105 | 5 | 8 |
 
+What the drawing of the night brought apart from the reading: northcenter, the same forty, 287fd6ae (04:42) against 0f0ec33b (05:50): now closer 27, before closer 8, no difference 5; chance alone gives that in 2 of 1,000 cases. About fifteen of the 27 for wider porches. Of the eight one led to a fault for all (colours of doors, mended in photo-factory 7), two went to `fronts`, one to `windows`.
+
 All these houses have a page after a photo now, mostly after the very picture that the helper sees. So the number says that the drawing follows its photo. It says nothing about houses that no picture shows, and "closer" is not "right": see the grades above.
 
 ## Tiles, packs and lists
@@ -83,9 +102,13 @@ To be made again after the last hand-ins, in this order: scripts for tiles (viad
 
 After every merge that changes shops, pages or `today.ts`: `python3 -I pipeline/boards.py` (only for `today.ts`), then `WRITE=1 node tests/tools/names.mjs` (`src/world/build/spread.ts`, 10 s), then `NEAR=1 node tests/sim/run.mjs near` (`src/landmarks/near.json`, 25 s), then `BORDERS=1 node tests/sim/run.mjs borders` and `node tests/tools/walks.mjs --edges --fresh` (2 min). On a conflict in `boards.ts` or `spread.ts` take either side and run both. `houses.bin` by `pipeline/build_houses.py`, never in a part.
 
-Waiting: 3651 N Damen (-2347.4,-3153.4), three floors, for `raised.json`; `houses.bin` once after the last chain; then the lists. `streets.bin` has the tunnel at Oak Street from `pipeline/build_oakramp.py`, again after `build_streets.py`. `hands.json` because of gates on Lincoln Park West.
+Waiting: `houses.bin` once after the last chain; then the lists. `streets.bin` has the tunnel at Oak Street from `pipeline/build_oakramp.py`, again after `build_streets.py`. `hands.json` because of gates on Lincoln Park West.
+
+**Made again at 06:27**: `hung.ts` on d21cada9 (4,929 spots), `houses.bin` after it.
 
 **Made at 04:48**: `hung.ts` on 1fd954e9 (4,900 lines), `houses.bin` after it. A page with `flat` counts for nothing once `hung.ts` knows the house: 80 fronts drawn this round on a flat roof have `level: true` now, which counts always (`.v2/bin/level.py COMMIT` right after `hung.ts`, COMMIT is the one of the `hung.ts` before). Both once more after the last drawing.
+
+**Again at 06:08** on 832824bd5: `walks rounds wider shards stripes passages`, 23 tiles or so for crossings and alleys.
 
 **Again at 04:02** on 48cc883c: `build_walks rounds wider shards passages` on the tiles as they are, 12 tiles.
 
@@ -106,6 +129,7 @@ Waiting: 3651 N Damen (-2347.4,-3153.4), three floors, for `raised.json`; `house
 | 04:21 | 0.61 |
 | 04:56 | 0.62 |
 | 05:06 | 0.63 |
+| 05:28 | 0.64 |
 
 ## Tests on the way
 
@@ -141,10 +165,14 @@ Waiting: 3651 N Damen (-2347.4,-3153.4), three floors, for `raised.json`; `house
 - e37b83b75 (photo-rest 1, reeds): tsc, data, `book near`, browser `skyline` green, no building with two pages of 21,848. Between e139e8a69 and 33ed42889 91 walls toward a street had no windows.
 - 33ed42889 (windows 2): tsc, data, `book near rows` green, no building with two pages of 21,846.
 - b8e14876e (windows 3, photo-rest 2, play 2): tsc, data, `book near` green, no building with two pages of 21,877.
+- b8e14876e with the lists of the edges: `borders rows papers` green.
+- 7ec7908df: `city` 6/6. 35cba229b (photo-factory 6, dryer): tsc, data, `book near` green, no building with two pages of 22,174.
+- 3166af35f (windows 4, fronts 7, plain 2): tsc, data, `book near` green, no building with two pages of 22,174.
+- dc28bb729 (fronts 9): tsc, data, `book near` green; browser `shaders` green on e65cf7d9a.
 
 ## The full set
 
-In the middle of the round on 3503dfc9, in parts on three machines, without `houses`, since 04:26. Parts 1 and 6: 53 of 53 green at the first run (45 and 13 minutes). Parts 2 and 5: 50 of 55 green at once, three more alone (`games`, `stones`, `moo`), two ours: `hawk` (a gap of 0.2 m in the fence at 3701 N Kenmore holds a runner, since b5a71613), `over-land` (a bike stays out behind a trunk at -1758,2335, probably since 3b7f0f24). Browser sets C and D on 685da75f: 38 of 41, `sidewalk` green alone, two ours: `late` (4.31 MB of program before the start, limit 4.2: four neighborhoods with artificial turf come before the start), `dryer` (8 geometries more, cause not known). Sets A and B on b6d53137: 40 of 41 green, `walls` 1/2, a weakness of the test: a run that ended on a landing passed for one on a roof, and all starts after it were left out (90 runs of 160, nobody in a wall); it reads the floor anew after every start now. Set E on 287fd6ae: 19 of 20 green, `skyline` 7/8, ours: 242 triangles over the budget at the South Pond, some reeds fewer, 8/8.
+In the middle of the round on 3503dfc9, in parts on three machines, without `houses`, since 04:26. Parts 1 and 6: 53 of 53 green at the first run (45 and 13 minutes). Parts 3 and 4: 64 of 66 green, `city` 5/6, ours: a page made a shop of the pump roof at 2366 N Damen (out again), and two gas stations in Old Town are drawn by hand now, so the check looks at one place more, its limit as it was; `animals` red in 2 of 4 runs, on main in none of 2, with play. Parts 2 and 5: 50 of 55 green at once, three more alone (`games`, `stones`, `moo`), two ours: `hawk` (a gap of 0.2 m in the fence at 3701 N Kenmore holds a runner, since b5a71613), `over-land` (a bike stays out behind a trunk at -1758,2335, probably since 3b7f0f24). Browser sets C and D on 685da75f: 38 of 41, `sidewalk` green alone, two ours, both mended: `late` (4.31 MB of program before the start, limit 4.2: four neighborhoods with artificial turf come before the start), `dryer` (8 geometries more: lamps and cars of the city around the map that arrive while it counts, no leak; the suite waits for them now and draws every round, so that it sees a real leak, which it did not before; 16/16 twice in three runs, once one step of 30 ms where under 30 is asked). Sets A and B on b6d53137: 40 of 41 green, `walls` 1/2, a weakness of the test: a run that ended on a landing passed for one on a roof, and all starts after it were left out (90 runs of 160, nobody in a wall); it reads the floor anew after every start now. Set E on 287fd6ae: 19 of 20 green, `skyline` 7/8, ours: 242 triangles over the budget at the South Pond, some reeds fewer, 8/8.
 
 ## Numbers
 
@@ -155,3 +183,6 @@ Photo pages, on 140eb13e: a line a house, 849 of them 36 KB, 11 KB packed; at th
 - README.md, credits: "Street photos looked at while drawing: Mapillary and KartaView contributors, CC BY-SA 4.0; none is part of the game."
 
 ## What is left
+
+- **418 pages, 415 of them in `lincolneast.ts` and 3 in `gooseisland.ts`, rest on a photo in a real estate listing**, 25 more on the text or record of one. They are from an earlier round, before such sites were closed to us, and are online. They carry over facts of a front (storeys, color, bay, door), no picture and no text. Where a street photo is sure the page is drawn again after it; the others stay, with their source named as it is, until the owner decides. All were looked up twice in every open street picture. Drawn again: 14, and 404 stay (`plain` counts 405, one page is worded differently); of the 25 none is drawn again. 8 of those that stay have a clear street photo too: 7 carry something made by hand, 2242 N Orchard does not fit the survey.
+- 3651 N Damen (three floors since 2022, permit of 2021) is right near by, drawn by hand; the far view still has the 5.5 m of the survey: `today.json` holds the house as changed, so `raised.json` cannot take it. Five more houses that two photos show taller than the survey have no permit and may be neighbors: 3406 and 3939 N Ashland, 1446 W Barry, 1651 and 2033 W North.

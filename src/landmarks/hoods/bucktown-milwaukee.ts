@@ -18,7 +18,7 @@ function n1829(k: Kit) {
 }
 /** 1850: the tower on the point of the corner and a bay beside it, both of dark blue metal. */
 function n1850(k: Kit) {
-  const BL = 0x31435a, y = k.ground(-2895, 540), t = k.at(-2898.2, 544.8, 1.45, y); P.cornerTurret(t, { r: 2.0, y0: 4, y1: 10.4, floors: 1, top: 'flat', rise: 0.3, wall: BL, code: 0, trim: 0x3e5470 });
+  const BL = 0x31435a, y = k.ground(-2895, 540), t = k.at(-2898.2, 544.8, 1.45, y); P.cornerTurret(t, { r: 1.5, y0: 4.2, y1: 9.3, floors: 1, top: 'cone', rise: 0.9, roof: 0x2a3646, wall: BL, code: 0, trim: 0x3e5470 });
   const h = onto(k, [-2889.4, 552.2, -2897.1, 545.5], 20, 3), S = h.S; h.bay(2.9, 2.5, 0.8, 0.7, 4, 8.2, BL, 0, (D, l, i) => win(D, 5, 0, i === 1 ? 0.9 : l * 0.5, 2, { c: 0, f: 0x1f2a38, sill: false }), { edge: 0x3e5470 }); sheet(S, 0.05, 0, 3.7, -5, 5, 0x1f2124); S.box(0.14, 3.75, 0, 0.28, 0.3, 10.2, 0x2a2d30, 0, 'k'); for (const z of [3.2, 0.2, -2.8]) glass(S, z, 2.2, 0.6, 2.5, 2, { x: 0.06 });
 }
 export function milwaukee(g: Game) { bare(g, W1827); }

@@ -73,7 +73,7 @@ export function l852(k: Kit) {
 /** 856 and 860, of 1972: long and low, speckled brown brick, windows under flat arches, a garden wall of the same brick on the sidewalk. */
 export function l856(k: Kit) {
   const br = 0x97735c; for (const [a, b] of [[[-97.69, -918.62], [-84.88, -918.52]], [[-112.63, -918.43], [-100.28, -918.49]]] as [XZ, XZ][]) {
-    const f = front(k, [a, b], 5.6, [[5.6, br, B]]), q = f.panels[0], t = { frame: INK, trim: 0x7d5f4c }; for (const u of [2.3, 6.4, 10.4]) q.win(u, 3.4, 1.5, 1.5, { ...t, arch: 'seg', cols: 2, rows: [], on: u === 6.4 }).win(u, 1.2, 1.5, 0.8, { ...t, cols: 2, rows: [] }); f.course(5.4, 5.6, 0.06, 0x6a5143); f.done();
+    const f = front(k, [a, b], 5.6, [[5.6, br, B]]), q = f.panels[0], t = { frame: INK, trim: 0x7d5f4c }; for (const u of [2.3, 6.4, 10.4]) q.win(u, 3.4, 1.5, 1.5, { ...t, arch: 'seg', cols: 2, rows: [], on: u === 6.4 }).win(u, 1.2, 1.5, 0.8, { ...t, cols: 2, rows: [] }); q.door(8.35, 0.1, 1.05, 2.15, 0x4a3226); f.course(5.4, 5.6, 0.06, 0x6a5143); f.done();
     const p = k.wall(a[0], -915.7, b[0], -915.7), S = p.draw, l = (b[0] - a[0]) / 2; for (const [z0, z1] of [[-l, -l + 3.4], [-l + 4.6, l - 1.6], [l - 0.4, l]]) { S.box(0, 0.95, (z0 + z1) / 2, 0.26, 2.1, z1 - z0, br, B, 'b'); S.box(0, 2.03, (z0 + z1) / 2, 0.34, 0.09, z1 - z0 + 0.06, 0x7d5f4c, B); p.block([[-0.13, z0], [0.13, z0], [0.13, z1], [-0.13, z1]], -0.3, 2.05); } for (let i = 0; i < 8; i++) S.ball(0.45, 0.4, -l + 5 + i * 0.75, 0.32, 0.5, 0.42, 6, i % 3 ? 0x3d5c33 : 0x4a6f3a, M.FOLIAGE); }
 }
 export function l868(k: Kit) {

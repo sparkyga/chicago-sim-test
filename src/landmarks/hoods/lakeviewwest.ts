@@ -21,6 +21,7 @@ export function lakeviewwest(g: Game) {
   g.world.clearing([[-1682, -1993.5], [-1604, -1993.5], [-1604, -2018], [-1682, -2018]], { cars: false }); group(g, 'burley', -1643, -2012, 'chunk', burley);
   clear(g, -1396, -2225, 6, { trees: false, furniture: false, buildings: true });
   g.world.clearing([[-1424, -2196], [-1359, -2196], [-1359, -2262], [-1424, -2212]], { cars: false }); group(g, 'stluke', -1390, -2222, 'chunk', luke);
+  g.world.clearing([[-2025.2, -1564.2], [-2023.6, -1564.2], [-2023.6, -1562.8], [-2025.2, -1562.8]], { trees: false, cars: false }); // a stop sign before the steps of a corner house, where the street has no walk
   // Smaller ones along the main streets, drawn whole as well.
   for (const [x, z] of [[-1671.6, -2466.2], [-1929.5, -2152], [-1698, -3787], [-1835, -2815], [-1723, -2258]]) clear(g, x, z, 5.5, { trees: false, furniture: false, buildings: true });
   g.world.clearing([[-1692, -2476], [-1671, -2436], [-1662, -2422], [-1659, -2424], [-1660, -2483], [-1664, -2483], [-1667, -2437], [-1686, -2476]], { cars: false }); group(g, 'uffendell', -1672, -2456, 'chunk', bank);

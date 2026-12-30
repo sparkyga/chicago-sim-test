@@ -1,7 +1,7 @@
 import { M } from '../../game/art';
 import type { Game } from '../../game/game';
 import type { Shape } from '../../world/build/shape';
-import { glaze, volume, win } from '../exteriors/facade';
+import { glaze, goods, volume, win } from '../exteriors/facade';
 import { awning, box, column, group, write, type Kit, type Place } from '../exteriors/kit';
 import type { XZ } from '../exteriors/roofs';
 import { strip } from './bucktown-walls';
@@ -29,6 +29,7 @@ export class Front {
   /** Large panes between u0 and u1, with a door at `door`. */
   glass(u0: number, u1: number, y0: number, y1: number, n: number, o: Pane = {}) {
     const { bar = DARK, lit = 0.8, rows = 1, x = 0.06, glass = 0x4d5a60, door } = o, D = this.D; glaze(D, x, y0, y1, this.z(u1), this.z(u0), n, rows, { glass, bar, lit, seed: Math.round(u0 * 7 + y0), wide: 0.1 });
+    if (rows === 1 && lit >= 0.6 && y0 < 1.3 && y1 - y0 >= 1.9 && u1 - u0 >= 2.5 && x > 0) goods(this.z((u0 + u1) / 2), y0, u1 - u0, y1 - y0, (a, b, c, d, e, color, code) => D.quad([x + e - 0.015, c, b], [x + e - 0.015, c, a], [x + e - 0.015, d, a], [x + e - 0.015, d, b], color, code));
     if (door !== undefined) { const z = this.z(door); D.box(x + 0.04, 1.3, z, 0.12, 2.6, 1.14, bar, 0, 'kb'); D.quad([x + 0.11, 0.25, z + 0.42], [x + 0.11, 0.25, z - 0.42], [x + 0.11, 2.4, z - 0.42], [x + 0.11, 2.4, z + 0.42], 0x5d6b70, M.WINDOW); D.box(x + 0.14, 1.15, z + 0.3, 0.05, 0.5, 0.05, 0xc9c5b8, G); }
     return this;
   }

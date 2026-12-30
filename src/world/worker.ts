@@ -24,6 +24,7 @@ import { Stands } from './build/trunks';
 import { plantPoles } from './build/alleys';
 import { plantStreet } from './build/street';
 import { duck, flush, land } from './landings';
+import { besideLanes } from './build/legs';
 import { lift, pierce, pierceSnow, type Bore } from './bores';
 
 /** A ring in chunk metres and what to leave out inside it: 1 trees, 2 street furniture, 4 parked cars, 8 buildings, 16 decks, 32 front doors, 64 everything on a wall, 128 the look of railings on bridges, 256 painted lines and slivers of raised ground in a roadway, 512 what is drawn of slivers beside it. The last two only above `y` metres. 1024 makes lawn of bare earth, 2048 posts under canopies, 4096 yards and small plants (`PEN`), 8192 the blanket of snow, in a convex ring. */
@@ -258,6 +259,7 @@ self.onmessage = async (e: MessageEvent<Job>) => {
     }
     if (j.type === 'near') {
       const from = (f: string) => j.url.replace(/c\/[^/]*$/, f), x0 = j.at[0] - j.size / 2, z0 = j.at[1] - j.size / 2, [W, T] = await Promise.all([polesFrom(from('alleys.bin')), streetFrom(from('street.bin'))]);
+      besideLanes(a, j.size);
       if (W) plantPoles(a, W, x0, z0, j.size);
       if (T) plantStreet(a, T, x0, z0, j.size);
       Object.assign(a, { at: j.at }); // where its middle is in the world, for the shops
@@ -286,7 +288,7 @@ self.onmessage = async (e: MessageEvent<Job>) => {
       const decks = buildDecks(p, j.size), ground = buildGround(p, j.size, decks && new DeckGrid(decks, 0, 0), docks, dips(low), j.rooms); if (j.pierce?.length) pierce(ground, j.pierce, new HeightGrid(a.hgt as Int16Array)); if (j.lids?.length) lift(ground, j.lids);
       const facades = base && a.bstyle ? buildFacades(p, H) : null, laid = new Laid(ground, ground.flat, H), paths: number[] = [], props = buildProps(p, j.size, H, posts, steps, doors, pads, feet, laid, paths);
       const bare = (j.clear ?? []).filter((c) => c.what & 1), plan = withHouses(p, j.size, pads, j.laid), cars = buildCars(p, j.size, H), lines = fencesOf(await fencesFrom(from('fences.bin')), j.size, x0, z0, (j.clear ?? []).filter((c) => c.what & FENCES).map((c) => c.ring));
-      const stands = new Stands(a, j.size, plan, H, posts, steps, doors, pads, feet, cars.box, lines.flatMap(({ line }) => line.slice(1).map((b, i) => [...line[i], ...b])), (x, z) => bare.some((c) => inRing(c.ring, x, z)), j.laid, decks && new DeckGrid(decks, 0, 0)), trees = buildTrees(p, j.size, H, posts, stands, j.plant?.length, j.wide); let had = posts.length;
+      const stands = new Stands(a, j.size, plan, H, posts, steps, doors, pads, feet, cars.box, lines.flatMap(({ line }) => line.slice(1).map((b, i) => [...line[i], ...b])), (x, z) => bare.some((c) => inRing(c.ring, x, z)), j.laid, decks && new DeckGrid(decks, 0, 0), paths), trees = buildTrees(p, j.size, H, posts, stands, j.plant?.length, j.wide); let had = posts.length;
       const green = await grow(p, j, H, ground, trees, posts, steps, doors, pads, feet, laid, paths, decks?.tri, facades, plan, lines); if (j.pierce?.length && green.drift) pierceSnow(green.drift, j.pierce, H); if (j.lids?.length && green.drift) lift(green.drift, j.lids, 0.02);
       // before the posts are packed: sheds and grills are solid
       if (!base) { // the rest is there already
