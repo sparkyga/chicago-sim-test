@@ -40,15 +40,17 @@ Of the 75 places left on the list of the last round, about ten still fight in th
 
 Helpers looked at 39 places of `open.md` in 110 pictures: 9 clean, 1 not to be told, 29 with a fault, five of them plain to see.
 
-Mended by rule: ties that looked through the wall beside the track; the slit in a wall and the hole in the ground before it where two tiles meet (Ravenswood); gaps between single steep triangles of concrete, and single ones in a bank of grass or gravel. By hand: a wall that stood alone on the corner lawn at Ravenswood and Roscoe.
+Mended by rule: ties that looked through the wall beside the track; the slit in a wall and the hole in the ground before it where two tiles meet (Ravenswood); gaps between single steep triangles of concrete, and single ones in a bank of grass or gravel. By hand: a wall that stood alone on the corner lawn at Ravenswood and Roscoe; an open box of gravel beside the walk at Wrightwood (-1924,-979), now the natural bank; scraps of lawn between concrete beside the red bridge (-2350,-942).
 
 Tried and taken back: walls that follow their bank down. 720 walls came lower, but below bridges the crumpled bank behind them showed.
+
+No fault for a player: parked cars in the bank of The 606 (-1909,647 · -1899,630) are seen only from inside the bank; Ashland (-1485,345) is smooth in the heights, 0.4 m over ten metres.
 
 Clean when looked at: -3008,672 · -3091,690 · -112,1465 · -2490,-1095 · -1429,-120 · -1972,-2074 · 1720,839 · 1491,1319 · -220,-450 · 851,-3251 · 2175,874.
 
 ## Left
 
-- The bank at -1873,1495 has some teeth left at its lower edge. Crumpled slabs beside the red bridge at -2340,-935.
-- Wall ends with an open side: -1934,-978 · -1967,-2190. Humps at -1485,345. Slab over the edge of the bank at 1462,-1400. Parked cars in the bank along The 606 (-1909,647 · -1899,630). Wall pieces on the slope at -2621,-418. Green teeth at 1178,-2061.
+- The bank at -1873,1495 has some teeth left at its lower edge.
+- Wall end with an open side: -1967,-2190. Slab over the edge of the bank at 1462,-1400. Wall pieces on the slope at -2621,-418. Green teeth at 1178,-2061.
 - Ground: slivers of paving over each other, about half of what there were.
 - On a phone nothing was tried, only counted.
