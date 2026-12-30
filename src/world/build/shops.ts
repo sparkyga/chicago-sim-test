@@ -1,6 +1,6 @@
 import { STYLE } from '../palette';
 import { BOARDS } from './boards';
-import { dice, nameId, shopDoors, type Look } from './look';
+import { dice, nameId, placeOf, shopDoors, type Look } from './look';
 import { COUNTS, FROM } from './spread';
 
 /** What a shop front is built like, a number for the shader (GLASS and PANES in render/walls.ts): as the modules that hang things on it know it; painted wood or iron with a panelled foot and a row of small panes; tile
@@ -15,8 +15,8 @@ export const LEASE = 58;
 /** One shop: the stretch of the wall from u0 to u1, its front, the end at which the door to the flats is (-1 where the stretch begins, 1 where it ends, 0 there is none), the number of its name, what it sells (0 if it
  *  is empty), what hangs over it, and whether a name of today hangs there. */
 export interface Stretch { u0: number; u1: number; front: number; way: -1 | 0 | 1; name: number; trade: number; over: number; board: boolean }
-/** A wall with shops: which one, its middle, its direction and its length. */
-export interface Edge { i: number; x: number; z: number; ux: number; uz: number; L: number; main: boolean }
+/** A wall with shops: which one, its middle, its direction and its length. `flank`: no front on the map, only the house has one face all round: the first shop goes on there, with its name once on each side. */
+export interface Edge { i: number; x: number; z: number; ux: number; uz: number; L: number; main: boolean; flank?: boolean }
 
 /** How many shops of every trade there are among a hundred, in the order of TRADES: after the city's licenses for the names on boards. */
 const MANY = [0, 11, 15, 3, 3, 9, 4, 14, 8, 5, 4, 2, 3, 2, 1, 2, 3, 5, 2, 1, 2, 3, 1, 3, 1, 1, 5, 6, 1, 3];
@@ -56,6 +56,13 @@ export function shops(at?: [number, number], next = names(at)) {
       const turned = out.size > 0 && !E.some((o) => out.has(o.i) && o.ux * e.ux + o.uz * e.uz > 0.7); // round the corner it is the same shop
       // The way up to the flats, beside the shop: at the end where the door of the shop leaves room for it.
       const up = !made && high > 6.6 && e.L > 4.9 && (e.main || !E.some((o) => o.main)) && st >= STYLE.FRAME && st <= STYLE.MODERN && d(101) < 0.8, at0 = doors[0] / w, at1 = (doors[m - 1] - (m - 1) * w) / w, end = !up ? 0 : d(102) < 0.5 ? (at0 > 0.4 ? -1 : at1 < 0.6 ? 1 : 0) : at1 < 0.6 ? 1 : at0 > 0.4 ? -1 : 0;
+      if (e.flank && e !== M && out.size) {
+        const t = out.get(M.i)![0], told = e.L < 3 || E.some((o) => out.has(o.i) && o.ux * e.ux + o.uz * e.uz > 0.7);
+        out.set(e.i, Array.from({ length: m }, (_, k) => {
+          const u = (k + 0.5) * w - e.L / 2, b = near.find((b) => Math.hypot(b[0] - e.x - e.ux * u, b[1] - e.z - e.uz * u) < 1.6), trade = b?.[2] === 31 ? 0 : b?.[2] || t.trade || (b ? 2 : 0); // a name of today may hang here too
+          return { ...t, u0: k * w, u1: (k + 1) * w, way: 0, board: !!b, over: OVER.NONE, trade, front: b?.[2] === 31 ? FRONT.MADE : t.front, name: b ? nameId(trade, -1) : t.name === LEASE || placeOf(t.name) < 0 ? t.name : k || told ? nameId(t.trade, -1) : t.name };
+        })); continue;
+      }
       for (let k = 0; k < m; k++) {
         const u = (k + 0.5) * w, x = e.x + e.ux * (u - e.L / 2), z = e.z + e.uz * (u - e.L / 2), q = (n: number) => d(n + 17 * k + (e === M ? 0 : 400 + (Math.round(Math.abs(e.x * 3 + e.z)) % 97))), first = e === M && !k;
         const board = near.find((b) => Math.hypot(b[0] - x, b[1] - z) < 1.6), home = board?.[2] === 31, said = home ? 0 : board?.[2] ?? 0;

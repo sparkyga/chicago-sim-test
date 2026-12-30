@@ -28,6 +28,7 @@ export async function fronts() {
       while (had[b + 1] <= v) b++;
       const works = 255 - f.col[v * 4 + 3], plant = (f.inf[v * 4] & 15) === 7 && (f.inf[v * 4 + 1] & 0x7f) === 22 && works && f.uv[v * 4 + 2] > 1300 && !(f.lk[v * 4 + 2] & MARK.GARDEN); // the front of a factory with its name
       if (!plant && (f.inf[v * 4 + 1] & 0x7b) !== 26 || (f.inf[v * 4 + 1] & 128) || f.nrm[v * 4 + 1] > 60) continue; // a front with shops on the ground, no bay, no trim
+      if (!plant && f.uv[v * 4 + 1] > 390) continue; // the floors over the shops
       const w = [0, 1, 2, 3].map((k) => v + k); if (w.some((k) => f.inf[k * 4 + 1] !== f.inf[v * 4 + 1])) continue;
       const x = w.reduce((s, k) => s + f.pos[k * 3], 0) / 4, z = w.reduce((s, k) => s + f.pos[k * 3 + 2], 0) / 4, k = `${x.toFixed(1)},${z.toFixed(1)}`; v += 3; if (seen.has(k)) continue; seen.add(k);
       const name = plant ? nameId(WORKS, works - 1) : f.lk[(v - 3) * 4 + 3] + 256 * (255 - f.col[(v - 3) * 4 + 3]);
