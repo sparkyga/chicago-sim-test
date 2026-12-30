@@ -231,7 +231,7 @@ vec4 shopRoom(vec2 p, vec2 eye, int tr, float r, float px) {
 ${BACKS}
 void facade(inout vec3 col, inout vec3 glow, vec3 N, vec3 V, vec4 inf, vec4 lk, vec4 F, vec3 wp, float pu, float pv) {
   float b0 = floor(inf.x / 16.0), st = inf.x - b0 * 16.0, lv = max(1.0, mod(inf.z, 64.0)), spare = mod(floor(inf.z / 64.0), 4.0) * 0.4, sd = inf.w;
-  int front = int(b0 + 0.5), plan = int(inf.z / 256.0 + 0.001); b0 *= 0.15; // plan: PLAN in look.ts, only on houses by rule until 1945
+  int front = int(b0 + 0.5), plan = int(inf.z / 256.0 + 0.001); b0 *= 0.15; // plan: PLAN in look.ts, only on houses by rule until 1945 and since 1980
   int fl = int(inf.y + 0.5), kind = fl & 3, L0 = int(lk.x + 0.5), L1 = int(lk.y + 0.5), mark = st < 0.5 ? 0 : int(lk.z + 0.5), win = L0 & 7, head = (L0 >> 3) & 7, orn = L0 >> 6;
   bool ground = (fl & 16) != 0, shopH = (fl & 8) != 0, shop = shopH && kind == 2 && ground, ent = (fl & 4) != 0, bay = (fl & 32) != 0;
   float named_ = lk.w; if (shopH || bay && ent) { named_ += 256.0 * float(plan); plan = 0; } // the number of a name
@@ -351,13 +351,23 @@ void facade(inout vec3 col, inout vec3 glow, vec3 N, vec3 V, vec4 inf, vec4 lk, 
   float base = shopH ? 4.2 : b0, lvw = shopH ? lv - 1.0 : store ? 1.0 : lv, fh = max(2.2, (H - base - topH) / max(1.0, lvw));
   if (tall_) fh = max(4.0, H - b0 - topH);
   float n = max(1.0, floor((L - 0.35) / sp)), cw = L / n;
+  #ifndef BIG
+  bool flank = (plan & 7) == 7 && kind == 2 && !bay; if (flank) { n = max(2.0, floor(L / 3.1)); cw = L / n; } // a side street, see flankOf in look.ts
+  #endif
   bool big = st > 3.5 && st < 4.5 && L > 3.0 || make > 0 && L > ${LOBBY_FROM.toFixed(1)} || st > 8.5 && st < 12.5, gate = ent && kind == 2 && !shop && ground && L > 1.9 && st > 0.5 && st < 13.5 && !hall && !engines, twin = gate && st < 3.5 && (mark & 64) != 0; // twin: two doors side by side, one for each flat
   float iu = floor(u / cw), fu = u - (iu + 0.5) * cw, low = 0.0; int lay = 0;
   #ifndef BIG
-  lay = kind == 2 && !bay ? plan & 3 : 0;
+  lay = kind == 2 && !bay && !flank ? plan & 3 : 0;
+  bool car = gate && (plan & 64) != 0 && (mark & 128) == 0; float gx = 0.0, gw = 0.0;
+  if (car) { float dx = lk.w / 255.0 * L, room = max(L - dx, dx) - 0.85; gx = u - dx - (L - dx > dx ? 1.0 : -1.0) * (0.85 + room * 0.5); gw = min(2.7, room - 0.3); car = gw > 2.1; } // driveOf in look.ts
+  if (flank) {
+    float r = h21(vec2(iu * 1.7 + 5.0, sd + floor(L)));
+    if (abs(iu + 1.0 - lk.w) < 0.5) { win = 0; ww = 0.85; m2 = 1.0; low = 0.45; } // over the side door the windows of the stair
+    else if (r < 0.28) { win = 0; ww = 0.8; m2 = 1.0; s0 += 0.4; } else if (r > 0.9 && n > 4.5) skip = 1.0; else if (win != 1 && r < 0.62) { win = 0; ww = 1.05; m2 = 1.0; }
+  }
   if (lay > 0) { // one window over the door, the others in what is left beside it
     float dx = lk.w / 255.0 * L, near = min(dx, L - dx), cd = abs(dx - L * 0.5) < 0.7 ? min(L * 0.36, 2.5) : 2.0 * min(near, 1.3), s = u > dx ? 1.0 : -1.0, room = (s > 0.0 ? L - dx : dx) - cd * 0.5;
-    if (abs(u - dx) < cd * 0.5 || room < 1.3) { iu = 0.0; fu = u - dx; cw = cd; ww = min(lay == 2 ? 1.0 : 0.88, 2.0 * near - 0.4); m2 = 1.0; if (win == 1 || win == 2 || win == 5) win = 0; if ((plan & 4) != 0) low = 0.22; }
+    if (abs(u - dx) < cd * 0.5 || room < 1.3) { iu = 0.0; fu = u - dx; cw = cd; ww = min(lay == 2 ? 1.0 : 0.88, 2.0 * near - 0.4); m2 = 1.0; if (win == 1 || win == 2 || win == 5 || win == 7) { if (win == 7) s0 = 0.72; win = 0; } if ((plan & 4) != 0) low = 0.22; }
     else {
       float m = max(1.0, floor((room - 0.02) / (win == 0 || win == 3 ? (lay == 2 ? 1.85 : 2.3) : sp - 0.2))); cw = room / m; float t = (abs(u - dx) - cd * 0.5) / cw; iu = min(floor(t), m - 1.0); fu = (t - iu - 0.5) * cw * s; iu += s > 0.0 ? 1.0 : 9.0;
       if (win == 0 && m < 1.5 && cw > 2.7) { win = 1; ww = 1.9; m2 = 2.0; } else if (win == 1 && cw < 1.9 || win == 2 && cw < 2.0 || win == 5 && cw < 1.9) { win = 0; ww = 1.05; m2 = 1.0; } else if (win == 2 && cw < 2.6) { win = 1; m2 = 2.0; }
@@ -382,6 +392,9 @@ void facade(inout vec3 col, inout vec3 glow, vec3 N, vec3 V, vec4 inf, vec4 lk, 
   float lo = min(s0, fh * 0.32), hi = fh - min(s1, fh * 0.2), a = ww * 0.5;
   if (!tower && !tall_ && st < 6.5 && make != 2 && make != 6) hi = min(hi, lo + 2.25); else if (store) hi = min(hi, side ? lo + 1.4 : 3.2);
   float on = blank || iv < 0.0 || iv >= lvw ? 0.0 : step(skip, h21(vec2(iu * 3.1 + sd, floor(L * 7.0))));
+  #ifndef BIG
+  if (car && iv < 0.5 && gx * (L - lk.w / 255.0 * L > lk.w / 255.0 * L ? 1.0 : -1.0) > -gw * 0.5 - 0.4) on = 0.0;
+  #endif
   #ifdef BIG
   bool loggia = (mark & 16) != 0 && (st > 10.5 && st < 11.5 || flats) && kind != 0 && mod(iu + floor(sd * 0.1), fract(sd * 0.73) < 0.5 ? 2.0 : 3.0) < 0.5 && L > 9.0 && iv > 0.5; // open balconies, one over the other
   bool lobby = st > 10.5 && st < 12.5 && ground && !shopH && !hall && kind == 2 && iv < 0.5 && fh > 2.6;
@@ -567,7 +580,7 @@ void facade(inout vec3 col, inout vec3 glow, vec3 N, vec3 V, vec4 inf, vec4 lk, 
     } else if (head == 6) {
       c = mix(c, trim, detail * max(band(fu, -a - 0.12, a + 0.12, e) * band(fv, lo - 0.06, hi + 0.16, g), band(fu, -a - 0.18, a + 0.18, e) * max(band(fv, lo - 0.13, lo - 0.05, g), band(fv, hi + 0.16, hi + 0.23, g))));
       #ifndef BIG
-      if ((plan & 64) != 0 && !side) { float y = hi + 0.23 + 0.17 * (1.0 - abs(fu) / (a + 0.22)); c = mix(c, trim, detail * band(fu, -a - 0.22, a + 0.22, e) * band(fv, hi + 0.14, y, g)); c *= 1.0 - 0.3 * detail * band(fu, -a - 0.2, a + 0.2, e) * band(fv, hi + 0.09, hi + 0.14, g); }
+      if ((plan & 64) != 0 && !side && (mark & 128) != 0) { float y = hi + 0.23 + 0.17 * (1.0 - abs(fu) / (a + 0.22)); c = mix(c, trim, detail * band(fu, -a - 0.22, a + 0.22, e) * band(fv, hi + 0.14, y, g)); c *= 1.0 - 0.3 * detail * band(fu, -a - 0.2, a + 0.2, e) * band(fv, hi + 0.09, hi + 0.14, g); }
       #endif
     }
     // Behind the opening.
@@ -900,6 +913,22 @@ void facade(inout vec3 col, inout vec3 glow, vec3 N, vec3 V, vec4 inf, vec4 lk, 
       vec2 up = vec2(x, v) - eye * 1.1; float flightUp = up.y > 1.72 + 0.1 * h || abs(up.x) > 0.52 ? 0.5 - 0.10 * step(abs(up.x), 0.52) : mix(0.27, (0.17 + 0.11 * up.y) * mix(1.0, 0.55, step(0.72, fract(up.y / 0.185))), fine); // the steps behind it, lit from the landing
       glow += uNight * upto(abs(x), 0.48, e) * upto(v, 2.66, g) * max(pn, over) * vec3(0.95, 0.62, 0.3) * flightUp * step(0.25, fract(h * 9.0)) + uNight * PORCH * 0.26 * exp(-(x * x * 2.2 + (v - 2.6) * (v - 2.6) * 1.1)) * step(fract(h * 13.0), 0.6) * step(v, 3.2);
     }
+  }
+  #endif
+  #ifndef BIG
+  if (car && ground) { // a garage door in panels, a row of panes at its top, under a lintel
+    float w = gw * 0.5, r = h11(sd * 1.9 + 2.0), k = band(gx, -w, w, e) * band(v, 0.06, 2.25, g); vec2 z = vec2((gx + w) / gw * 4.0, (v - 0.06) / 0.548), f = fract(z);
+    vec3 leaf = r < 0.4 ? vec3(0.52, 0.50, 0.46) : r < 0.65 ? vec3(0.10, 0.055, 0.03) : r < 0.85 ? vec3(0.035, 0.037, 0.04) : trim * 0.8;
+    c = mix(c, mix(col, trim, 0.7), band(gx, -w - 0.12, w + 0.12, e) * band(v, 0.0, 2.52, g));
+    leaf *= 1.0 - 0.35 * band(f.y, 0.0, 0.05, g / 0.55) - 0.18 * (1.0 - band(f.x, 0.08, 0.92, e * 4.0 / gw) * band(f.y, 0.16, 0.86, g / 0.55)); if (r > 0.3 && z.y > 3.0) leaf = mix(leaf, mix(dark, refl, fres), band(f.x, 0.1, 0.9, e * 4.0 / gw) * band(f.y, 0.2, 0.82, g / 0.55));
+    c = mix(c, leaf, k); c *= 1.0 - 0.3 * band(gx, -w, w, e) * band(v, 2.05, 2.25, g);
+  }
+  if (flank && ground && lk.w > 0.5) { // the side door of a corner house
+    float x = u - (lk.w - 0.5) * cw, r = h11(sd * 2.9 + 4.0), k = band(x, -0.46, 0.46, e) * band(v, 0.12, 2.18, g); vec3 leaf = r < 0.35 ? vec3(0.10, 0.045, 0.02) : r < 0.6 ? vec3(0.018, 0.02, 0.022) : r < 0.8 ? vec3(0.02, 0.05, 0.04) : vec3(0.42, 0.40, 0.36);
+    c = mix(c, (st < 1.5 ? trim : mix(trim, col, 0.35)), band(x, -0.58, 0.58, e) * band(v, 0.05, 2.34, g));
+    c = mix(c, leaf * (1.0 - 0.3 * band(abs(x), 0.30, 0.33, e) * band(v, 0.3, 1.0, g)), k);
+    c = mix(c, mix(dark, refl, fres), band(x, -0.27, 0.27, e) * band(v, 1.25, 1.95, g)); c = mix(c, vec3(0.45, 0.32, 0.12), band(x, 0.35, 0.41, e) * band(v, 1.02, 1.16, g));
+    float l = band(x, -0.09, 0.09, e) * band(v, 2.46, 2.70, g); vec2 z = vec2(x, (v - 2.5) * (v > 2.5 ? 2.2 : 0.75)); c = mix(c, vec3(0.62, 0.60, 0.52), l); glow += uNight * PORCH * (l + 0.35 * c * exp(-dot(z, z) * 1.6));
   }
   #endif
   if (door) { // stone or wood around it, set back, with a pane over it. Big houses have two leaves and more stone.
