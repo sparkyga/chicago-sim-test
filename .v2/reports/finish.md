@@ -16,7 +16,7 @@ To be made again after the last hand-ins, in this order: scripts for tiles (viad
 
 After every merge that changes shops, pages or `today.ts`: `python3 -I pipeline/boards.py` (only for `today.ts`), then `WRITE=1 node tests/tools/names.mjs` (`src/world/build/spread.ts`, 10 s), then `NEAR=1 node tests/sim/run.mjs near` (`src/landmarks/near.json`, 25 s). On a conflict in `boards.ts` or `spread.ts` take either side and run both. `houses.bin` by `pipeline/build_houses.py`, never in a part.
 
-Waiting for tiles: `raised.json` (2960 N Lake Shore Drive, 1646 W Diversey, 2461 N Clybourn): `raised.py --from d0c2adcb`, `renew.py --from d0c2adcb`, then every script for finished tiles, `build_houses.py`, and look whether `roofs.bin` still has the order of `houses.bin`.
+**Done at 03:50**, on f81eeb6a: `build_walks paths quays rounds wider shards passages` on the tiles as they were (172 files). Then `raised.py` and `renew.py --from d0c2adcb` and all of these again in a second tree: beside the four tiles of the three new houses 34 others came out a little different along the lake and the river, because the scripts of the last round were made on tiles already worked on. So only the four tiles, three far ones, `manifest.json` and `overview.bin` were taken from there. d0c2adcb is not in a short clone: `git clone --filter=blob:none`, then `git fetch origin <full sha>`. The scripts need `opencv-python-headless` and run without `-I`. After it `houses.bin`, and `roofs.bin` put in the new order by `.v2/bin/reroof.py` (207 houses had moved).
 
 ## Usage
 
@@ -34,6 +34,8 @@ Waiting for tiles: `raised.json` (2960 N Lake Shore Drive, 1646 W Diversey, 2461
 - 140eb13e (the chain): tsc, `book near fronts` green.
 - ceef4e24 (names): tsc, data, `book switches houses` (houses 15 minutes beside other suites), browser `shaders` green.
 - 4ffd41b4 (lincolnnorth 1): tsc, data, `book near` green.
+- 4ffd41b4: `fronts free visit papers` green.
+- the tiles of 03:50: tsc, data, `book near` green.
 
 ## The full set
 
