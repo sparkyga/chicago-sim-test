@@ -248,6 +248,8 @@ export function viaducts(g: Game) {
   group(g, 'belmont-corner', 977, -2290, 'chunk', corner); repave(g, [[974, -2293], [979.5, -2293], [979, -2316], [964, -2316]], { [C.WALL]: C.HIGHWAY }, true);
   const mouth = { at: [1493, -1390], dir: [1, 0], span: 'beams', rail: 0xbdb5a2 } as unknown as Under; group(g, 'viaduct-diversey', 1474, -1390, 'chunk', (k) => { edge(k, mouth, [-18.5, -9.5, 0.6], [-18.5, 10.5, 0.6], -1); lay(k, HARBOR_PATH, 1, 2.6, C.SIDEWALK); });
   g.world.clearing([[1474, -1381.8], [1488, -1381.8], [1488, -1380.4], [1474, -1380.4]], { trees: false, cars: false });
+  // Ravenswood and Roscoe: a mapped wall on the corner lawn before the wall that holds the bank, with nothing behind it.
+  g.world.clearing([[-1975.4, -2391.6], [-1960.6, -2390.2], [-1960.6, -2388.4], [-1972.6, -2388.2], [-1975.4, -2389.8]], { trees: false, furniture: false, cars: false, banks: true });
   // Augusta Boulevard below the railroad: the survey let the bank run out over the west lane and the walk.
   g.world.lower([-635, 2249, -631, 2261], (_x, z) => 3.63 + max(0, z - 2250) * 0.05);
   for (const u of UNDER_DRIVE) {
