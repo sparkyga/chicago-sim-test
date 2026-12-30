@@ -6,6 +6,8 @@ import { SANS, SERIF, box, group, write, type Draw, type Kit } from '../exterior
  *  One stretch of a front each: from its left end to its right, seen from the street, the height of its ground, the name, and how far it hangs off the wall where something is before it, and for large stores the middle and the height of the board. The house number stands behind. */
 type Row = [ax: number, az: number, bx: number, bz: number, y: number, name: string, out?: number, mid?: number, high?: number];
 const ROWS: Row[] = [
+  [1022.1, 193.9, 1011.8, 193.9, 7.07, 'ECO CLEANERS'], // 333
+  [358.0, 207.0, 350.9, 207.2, 5.86, 'TRIANON'], // 651
   [-395.6, -1068.0, -401.0, -1073.1, 6.30, 'HERON AGENCY'], // 2626
   [-420.8, -1092.0, -423.8, -1095.2, 6.41, 'JUNO'], // 2638
   [-673.0, -1333.9, -675.0, -1335.8, 6.50, 'SHEN SHEN MASSAGE'], // 2764
@@ -511,7 +513,6 @@ const ROWS: Row[] = [
   [-306.5, -183.1, -313.6, -183.0, 5.82, 'AMAZON PICKUP'], // 1001
   [-657.0, -160.3, -661.2, -160.2, 5.51, 'STATE STREET BARBERS'], // 1151
   [-719.0, -194.6, -711.8, -194.7, 5.38, 'OLD PUEBLO CANTINA'], // 1200
-  [-752.5, -193.9, -744.9, -194.1, 5.44, 'REALTY GROUP'], // 1214
   [-1253.0, -189.0, -1246.4, -189.1, 4.75, 'KOHINOOR BAR AND GRILL'], // 1450
   [-1354.7, -188.0, -1347.6, -188.1, 4.53, 'THE ALBION MANOR'], // 1480
   [-1908.4, -154.1, -1921.3, -153.8, 4.54, 'BARKS N’ REC'], // 1809
@@ -913,19 +914,11 @@ const ROWS: Row[] = [
   // W Diversey
   [-592.6, -1409.8, -585.6, -1409.9, 6.66, 'ISAAC CRAWFORD SALON'], // 1130
   [-607.9, -1409.8, -600.4, -1410.0, 6.65, 'SAPPE SIN TATTOO'], // 1134
-  [-637.4, -1407.8, -630.9, -1408.0, 6.48, 'NEW LIFE SPA'], // 1144
   [-182.0, -1417.8, -174.6, -1418.1, 6.68, 'TIAN YU SALON'], // 918
   [-220.1, -1417.2, -210.1, -1417.4, 6.62, 'FRUNZE'], // 926
   [-249.8, -1415.6, -242.2, -1415.9, 6.63, 'BEER WINE & SPIRITS'], // 936
-  [-297.5, -1376.8, -303.3, -1376.7, 6.60, 'ROSATI’S PIZZA'], // 953
-  [-303.6, -1376.7, -309.5, -1376.6, 6.60, 'POTBELLY SANDWICHES'], // 959
   [-10.7, -1421.3, 4.2, -1421.7, 6.70, 'CASSIDY TIRE', 0.5, 5.4, 0.9], // 824
   [-685.9, -1386.1, -694.6, -1385.9, 6.39, 'CHICAGO LOCKSMITHS'], // 1159
-  [-50.1, -1399.8, -57.6, -1399.6, 6.55, 'SHOE HOSPITAL'], // 841
-  [-368.2, -1414.6, -361.5, -1414.9, 6.72, 'ECLIPSE HAIR'], // 1010
-  [-337.1, -1378.5, -344.4, -1378.3, 6.57, 'F45 TRAINING'], // 1001
-  [-360.8, -1413.3, -353.2, -1413.5, 6.64, 'RUSH PHYSICAL THERAPY'], // 1001
-  [-345.7, -1413.7, -338.2, -1413.9, 6.60, 'STARBUCKS'], // 1000
   [-635.9, -1385.4, -643.2, -1385.2, 6.62, 'SARPINO’S PIZZERIA'], // 1149
   [226.1, -1427.0, 233.7, -1427.2, 6.87, 'MILD 2 SPICY'], // 714
   [203.6, -1426.3, 211.0, -1426.5, 6.79, 'CORNELIO’S MASTER TAILOR'], // 722
@@ -1167,8 +1160,6 @@ const ROWS: Row[] = [
   [-279.9, -203.8, -272.2, -204.0, 5.87, 'JAM ’N HONEY'], // 958
   [-508.2, -199.6, -503.6, -199.4, 5.52, 'LOCAL OPTION'], // 1102
   [-726.1, -194.5, -719.0, -194.6, 5.41, 'SWEET MANDY B’S'], // 1208
-  [-766.9, -193.6, -760.0, -193.8, 5.53, 'FLORIOLE'], // 1220
-  [-781.1, -193.8, -774.6, -194.0, 5.32, 'OSTERIA GILBERTO'], // 1224
   [93.8, -191.3, 86.6, -191.2, 6.10, 'ATHENIAN ROOM'], // 807
   [-198.8, -185.2, -206.3, -185.1, 6.03, 'FOXTROT MARKET'], // 935
   [-213.8, -185.0, -221.3, -184.8, 6.03, 'SUSHI TAKU ROTARY'], // 939
@@ -1350,9 +1341,6 @@ const ROWS: Row[] = [
   // W DIVERSEY
   [235.6, -1427.2, 241.3, -1427.4, 6.87, 'MVS HAIR SALON'], // 708
   [-7.3, -1421.3, 0.7, -1421.6, 7.15, 'CASSIDY TIRE & AUTO'], // 824
-  [-297.3, -1376.8, -301.5, -1376.7, 6.62, 'ROSATI’S PIZZA'], // 953
-  [-301.5, -1376.7, -305.6, -1376.7, 6.62, 'QDOBA'], // 957
-  [-305.6, -1376.7, -309.7, -1376.6, 6.62, 'POTBELLY SANDWICHES'], // 959
   [-375.8, -1412.9, -369.2, -1413.1, 6.65, 'SMOKE STUDIO'], // 1012
   [-1153.0, -1395.8, -1147.8, -1395.9, 6.16, 'TUFFY TIRE & AUTO'], // 1400
   [-1237.1, -1373.9, -1242.7, -1373.7, 5.71, 'CHICAGO’S TAILOR & CLEANERS'], // 1435

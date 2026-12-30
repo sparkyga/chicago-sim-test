@@ -53,7 +53,7 @@ for f in sys.argv[1:]:
         d = json.loads(line); at = d['at']; d.update(FIX.get(at, {}))
         if os.environ.get('ONLY') and at not in os.environ['ONLY'].split('/'): continue
         if d['seen'] == 'no' or d.get('skip') or not d.get('wall') or at in seen: continue
-        if d.get('fit', 0) > 2 and not d.get('draw'): continue
+        if d.get('fit', 0) > 2 and not d.get('draw') or d.get('floors', 1) > 7: continue
         if DATE.get(at, '9') < '2020' and not d.get('ok'): print(at, d['no'][:24], 'photo of', DATE[at], 'too poor to go by'); continue
         x, z = map(float, at.split(',')); k = [B[int(i)] for i in T.query(shapely.Point(x, -z), predicate='intersects')]; b = max(k, key=lambda b: b['poly'].area, default=None)
         if not b: print(at, 'no outline'); continue
