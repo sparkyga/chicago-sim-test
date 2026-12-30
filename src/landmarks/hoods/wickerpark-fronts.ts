@@ -206,4 +206,12 @@ const ASHLAND: Front[] = [
       p.board(w - 1.6, 3.4, (c, W, H) => { c.fillStyle = '#e9e7df'; c.fillRect(0, 0, W, H); c.fillStyle = '#1f2022'; for (let i = 0; i < 18; i++) { const a = (i * Math.PI) / 9, b = a + Math.PI / 18; c.beginPath(); c.moveTo(W / 2, H * 0.6); c.lineTo(W / 2 + Math.cos(a) * W, H * 0.6 + Math.sin(a) * W); c.lineTo(W / 2 + Math.cos(b) * W, H * 0.6 + Math.sin(b) * W); c.fill(); } }, 0.1, 2.1, 0, { px: 32 }); D.box(0.15, 1.15, -w * 0.28, 0.12, 2.3, 1.1, 0x26282a, 0, 'kb'); win(D, 0.12, 1, w * 0.16, 2, 1.6, { cols: 2, rows: 1, frame: 0x26282a, trim: 0x1f2022 }); for (const s of [1, -1]) { D.box(0.15, 10, s * w * 0.43, 0.5, 0.3, 0.8, 0xc3b598, CUT); D.box(0.15, 10.4, s * w * 0.43, 0.24, 0.6, 0.3, 0xc3b598, CUT, 'b'); } } },
 ];
 
-export function wickerfronts(g: Game) { fronts(g, 'wf', [...MILWAUKEE, ...NORTH, ...NORTH2, ...DIVISION, ...NORTH3, ...CORNERS, ...ASHLAND]); }
+/** Western Avenue after pictures of 2018. */
+const WESTERN: Front[] = [
+  // An old bank of grey clay: tall dark panes between thin pilasters, an arch in the middle, a gable with a wreath over it.
+  { id: 'w1402', w: [-3095.94, 1462.6, -3096.03, 1447.71], h: 6.1, wall: 0xb9b5a8, code: 0, trim: 0xcbc4b0, frame: 0x26282a, from: -0.4, r: 260, bands: [[5, 0.25, 0.2], [5.8, 0.35, 0.4]], piers: [0.02, 0.2, 0.385, 0.615, 0.8, 0.98].map((u): [number, number, number, number, number, number] => [u, 0.5, 0, 5.1, 0.24, 0xcbc4b0]), crown: [[0, 0.7], [0.18, 0.7], [0.5, 2.9], [0.82, 0.7], [1, 0.7]], cap: 0xcbc4b0, more: (p, D, w) => {
+      for (const u of [0.11, 0.29, 0.71, 0.89]) win(D, 0.09, 0.5, w / 2 - u * w, 1.95, 4.2, { cols: 2, rows: 2, frame: 0x26282a, trim: 0x8f8b80 }); win(D, 0.09, 0.05, 0, 1.9, 4, { cols: 2, rows: 3, frame: 0x26282a, trim: 0xcbc4b0, arch: true, surround: 0.35, sill: false, lit: true });
+      for (const s of [1, -1]) D.beam([0.3, 6.35, s * w * 0.34], [0.3, 8.75, 0], 0.26, 0xcbc4b0, CUT); D.box(0.25, 6.3, 0, 0.35, 0.22, w * 0.7, 0xcbc4b0, CUT, 'k'); oculus(D, 0.1, 7.25, 0, 0.45, 0x8f9a8f); p.bump(0, 0.3, -w / 2, w / 2, 0, 0.4); } },
+];
+
+export function wickerfronts(g: Game) { fronts(g, 'wf', [...MILWAUKEE, ...NORTH, ...NORTH2, ...DIVISION, ...NORTH3, ...CORNERS, ...ASHLAND, ...WESTERN]); }

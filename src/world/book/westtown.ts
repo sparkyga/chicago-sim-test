@@ -474,7 +474,7 @@ export const westtown: Page[] = [
   // Shops the map did not know. Only the shop front is certain, the rest follows the rules.
   { at: [-1431.6, 1404.3], what: 'Furniture studio at 1409 N Ashland, after the business licenses of December 2026; after a street picture of 2019', shop: true, kind: 'modern', type: 'grid', floors: 5, wall: 0x2a2b2d, frame: 'black', win: 'wide', top: 'coping' },
   { at: [-1444.5, 1149.3], what: 'Gallery at 1527 N Ashland, after the business licenses of December 2026; after a street picture of 2018', shop: true, wall: 0x563d35, frame: 'black', top: 'step' },
-  { at: [-1444.2, 1088.8], what: 'Sandwich shop at 1547 N Ashland, after the business licenses of December 2026; after a street picture of 2019', kind: 'frame', floors: 2, wall: 0xc9c2b0, side: 0xc9c2b0, shop: true, sells: 'restaurant', top: 'gable' },
+  { at: [-1444.2, 1088.8], what: 'Sandwich shop at 1547 N Ashland, after the business licenses of December 2026; after a street picture of 2019', kind: 'frame', wall: 0xc9c2b0, side: 0xc9c2b0, shop: true, sells: 'restaurant', top: 'gable' },
   { at: [-1447.1, 896.0], what: 'Hair salon at 1645 N Ashland, after the business licenses of December 2026, no photo', shop: true },
   { at: [-882.4, 1147.4], what: 'Tavern at 1518 N Throop, after the business licenses of December 2026, no photo', shop: true },
   { at: [-891.1, 1125.1], what: 'Day care for dogs at 1526 N Throop, after the business licenses of December 2026, no photo', shop: true },
