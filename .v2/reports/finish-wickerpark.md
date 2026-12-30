@@ -44,3 +44,9 @@ The side streets were walked once, 988 views from the opposite sidewalk, 840 of 
 - Colours of the main streets are a helper's reading of a dark winter picture, made a quarter duller because the game shows brick brighter than a photo does.
 - Oblique pictures: which of two equal neighbours is meant is sometimes a matter of counting.
 - Trees on Milwaukee are three times as thick as the real ones there and hide the fronts (owner: green).
+
+## Checks
+
+On the merge with the common branch of 04:03: `tsc` clean, `book` 10/10, `near` 8/8 (made again), `fronts` 9/9, `papers` 33/33. `free` 11/12 while other things ran (somebody on foot got in with the polar bears at 1374,-434, 3 km from here), alone 12/12. `houses` was not run.
+Cost of five views on North, Milwaukee, Division and Ashland: 1,323 k triangles, 1,330 k on the common branch, at most four calls more.
+To be made again: `hung.ts` and `houses.bin` (about forty-five new pages with `made`, new colours and storeys).
