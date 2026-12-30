@@ -142,6 +142,7 @@ Waiting: 3651 N Damen (-2347.4,-3153.4), three floors, for `raised.json`; `house
 - e37b83b75 (photo-rest 1, reeds): tsc, data, `book near`, browser `skyline` green, no building with two pages of 21,848. Between e139e8a69 and 33ed42889 91 walls toward a street had no windows.
 - 33ed42889 (windows 2): tsc, data, `book near rows` green, no building with two pages of 21,846.
 - b8e14876e (windows 3, photo-rest 2, play 2): tsc, data, `book near` green, no building with two pages of 21,877.
+- b8e14876e with the lists of the edges: `borders rows papers` green.
 
 ## The full set
 
