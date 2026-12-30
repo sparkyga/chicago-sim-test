@@ -19,14 +19,15 @@ export function windows(q, floor) {
   if (bay) return [[L / 2, L > 2.4 ? Math.min(L - 0.6, 3.5) : L > 1.3 ? Math.min(1.3, L - 0.28) : Math.min(0.72, L - 0.36)]];
   const gate = ent && L > 1.9 && q.ground, lay = plan & 3, below = gate && floor === 0, dx = q.w / 255 * L, twin = st < 4 && (mark & 64) !== 0, out = new Map(); let n = Math.max(1, Math.floor((L - 0.35) / sp));
   if ((plan & 7) === 7 && !row) return [[L / 2, 1]]; // the side of a corner house, where the lot decides
+  if (lay === 0 && !row && below && !(st === 4 && L > 3) && n < 2.5) { const m = twin ? 1.42 : 0.96, r = Math.min(ww, L / n - 0.36) / 2 + m - 0.01, s = dx > L / 2 ? -1 : 1, room = (s > 0 ? L - dx : dx) - m - 0.29; if (Math.abs(L / n / 2 - dx) < r && (n < 1.5 || Math.abs((1.5 * L) / n - dx) < r) && room > 0.7) return [[dx + s * (m + room / 2), Math.min(ww, room)]]; } // one moves aside from the door
   for (let u = 0.01; u < L; u += 0.02) {
     let W = ww, k = win, cw = L / n, iu = Math.floor(u / cw), fu = u - (iu + 0.5) * cw, on = true;
-    if (row && lay === 0 && !below) { if (told < 1) on = false; const m = Math.max(told, 1); cw = L / m; iu = Math.min(Math.floor(u / cw), m - 1); fu = u - (iu + 0.5) * cw; }
+    if (row && lay === 0 && !below) { if (told < 1) on = false; const m = Math.max(told, 1); cw = L / m; iu = Math.min(Math.floor(u / cw), m - 1); fu = u - (iu + 0.5) * cw; if (told === 4 && win !== 0 && win !== 3 && Math.abs(iu - 1.5) < 1) W = 0.95; }
     else if (lay > 0 || row) {
       const near = Math.min(dx, L - dx), cd = Math.abs(dx - L / 2) < 0.7 ? Math.min(L * 0.36, 2.5) : 2 * Math.min(near, 1.3), s = u > dx ? 1 : -1, alone = row && lay > 0 && !(told & 3), room = alone ? 0 : (s > 0 ? L - dx : dx) - cd / 2;
       if (Math.abs(u - dx) < cd / 2 || room < 1.3) { iu = 0; fu = u - dx; cw = alone ? Math.min(2 * near, 2.6) : cd; if (!(row && lay === 2 && win !== 0)) { W = Math.min(lay === 2 ? 1 : 0.88, 2 * near - 0.4); k = 0; } if (lay === 3 && near > 1) { iu = fu > 0 ? 0 : 20; fu -= fu > 0 ? 0.46 : -0.46; W = 0.62; } }
       else {
-        let m = row ? (lay > 0 ? told & 3 : near > L / 2 - 0.7 ? (told + 1) >> 1 : told < 2 ? told : told - 1) : Math.max(1, Math.floor((room - 0.02) / (win === 0 || win === 3 ? (lay === 2 ? 1.85 : 2.3) : sp - 0.2)));
+        let m = row ? (lay > 0 ? told & 3 : near > L / 2 - 0.7 ? (told === 4 && win !== 0 && win !== 3 ? 1 : (told + 1) >> 1) : told < 2 ? told : told - 1) : Math.max(1, Math.floor((room - 0.02) / (win === 0 || win === 3 ? (lay === 2 ? 1.85 : 2.3) : sp - 0.2)));
         if (row && below && lay > 0 && told > 3) { m = 1; k = 2; W = 2.5; } if (m < 0.5) { on = false; m = 1; }
         cw = room / m; const t = (Math.abs(u - dx) - cd / 2) / cw; iu = Math.min(Math.floor(t), m - 1); fu = (t - iu - 0.5) * cw * s;
         if (row && lay === 1 && m > 1.5) { const o = t * cw, r = room - 1.9; if (o > r) { iu = 1; fu = (o - r - 0.95) * s; cw = 1.9; k = 0; W = 0.95; } else { iu = 0; fu = (o - r / 2) * s; cw = r; } } else if (row && lay === 2 && m < 1.5 && k === 0) fu = (t * cw - Math.max(room / 2, room - Math.max(near, 1.15))) * s;
@@ -63,11 +64,15 @@ export function street(a, q) {
   }
   return false;
 }
-/** Walls of 4 m and more toward a street without one opening on any floor over the ground floor. */
+/** Walls of 4 m and more toward a street without one opening on any floor over the ground floor, and of 5 m and more with a front door and no window beside it. */
 export async function bare(every = 1) {
-  const out = []; let all = 0;
-  await homes((a, b, K, Q, D, [cx, cz]) => { for (const q of Q) { if (q.f & 32 || q.L < 4 || q.lv < 2 || q.y1 - q.y0 < 3 || !street(a, q)) continue; all++; if (Array.from({ length: q.lv - (q.ground ? 1 : 0) }, (_, k) => k + (q.ground ? 1 : 0)).every((k) => !windows(q, k).length)) out.push(`${(cx + (q.A[0] + q.B[0]) / 2).toFixed(1)},${(cz + (q.A[1] + q.B[1]) / 2).toFixed(1)} ${q.L.toFixed(1)} m${a.page?.[b] ? ' page' : ''}`); } }, { every });
-  return { all, out };
+  const out = [], low = []; let all = 0, doors = 0;
+  const at = (a, b, q, cx, cz) => `${(cx + (q.A[0] + q.B[0]) / 2).toFixed(1)},${(cz + (q.A[1] + q.B[1]) / 2).toFixed(1)} ${q.L.toFixed(1)} m${a.page?.[b] ? ' page' : ''}`;
+  await homes((a, b, K, Q, D, [cx, cz]) => {
+    if (D && D.L >= 5 && D.L < 13 && !Q.some((q) => q.f & 32 && q.y0 < 1)) { doors++; if (!windows(D, 0).length) low.push(`${at(a, b, D, cx, cz)} plan ${D.plan} bay ${K.bay}${K.oriel ? ' oriel' : ''} count ${K.count} win ${D.win} door ${(D.w / 255 * D.L).toFixed(1)}`); }
+    for (const q of Q) { if (q.f & 32 || q.L < 4 || q.lv < 2 || q.y1 - q.y0 < 3 || !street(a, q)) continue; all++; if (Array.from({ length: q.lv - (q.ground ? 1 : 0) }, (_, k) => k + (q.ground ? 1 : 0)).every((k) => !windows(q, k).length)) out.push(at(a, b, q, cx, cz)); }
+  }, { every });
+  return { all, out, doors, low };
 }
 /** How many openings side by side the second floor of a front has. */
 export function abreast(K, Q, D) {

@@ -14,6 +14,7 @@ import { COURT, LOBBY, courtOf, noteDoor, stands, surround, tight, tiles, underc
 import type { Shape } from './shape';
 import { backPorch, tally } from './backs';
 import { aerial, deckOn, solar, stairUp } from './rooftop';
+import { LIES, borderOf } from './border';
 
 /** Surface codes of railings made of thin bars, brick, boards, concrete, cloth, louvers, shingles and open stairs. */
 const BARS = 40, BRICK = 20, BOARDS = 22, CONCRETE = 23, CLOTH = 26, LOUVER = 30, SHINGLE = 35, TREADS = 61;
@@ -42,13 +43,15 @@ export function houseTrim(a: Pack['a'], size: number, S: Shape, H: HeightGrid, p
   /** Which buildings reach into a square of 8 m, so that a question about a point need not ask all of them. */
   const N = Math.ceil(size / 8) + 4, near: (typeof rings)[] = [];
   for (const q of rings) for (let j = Math.max(0, Math.floor((q.z0 + c) / 8) + 2); j <= Math.min(N - 1, Math.floor((q.z1 + c) / 8) + 2); j++) for (let i = Math.max(0, Math.floor((q.x0 + c) / 8) + 2); i <= Math.min(N - 1, Math.floor((q.x1 + c) / 8) + 2); i++) (near[j * N + i] ??= []).push(q);
+  const border = borderOf(a, size), outside = (X: number, Z: number) => X < 0 || Z < 0 || X > size || Z > size;
   const taken = (x: number, z: number) => {
+    if (outside(x + c, z + c) && border(x + c, z + c) === LIES.HOUSE) return true;
     const i = Math.floor((x + c) / 8) + 2, j = Math.floor((z + c) / 8) + 2, l = i < 0 || j < 0 || i >= N || j >= N ? rings : near[j * N + i];
     if (l) for (const q of l) if (x > q.x0 && x < q.x1 && z > q.z0 && z < q.z1 && inRing(q.r, x, z)) return true;
     return false;
   };
   /** Kind of ground at a point in chunk metres. */
-  const kind = (X: number, Z: number) => (a.cls as Uint8Array | undefined)?.[Math.min(511, Math.max(0, Math.floor(Z * 2))) * 512 + Math.min(511, Math.max(0, Math.floor(X * 2)))] ?? 0;
+  const kind = (X: number, Z: number) => outside(X, Z) && border(X, Z) >= 0 ? (border(X, Z) === LIES.PAVED ? C.SIDEWALK : C.LAWN) : (a.cls as Uint8Array | undefined)?.[Math.min(511, Math.max(0, Math.floor(Z * 2))) * 512 + Math.min(511, Math.max(0, Math.floor(X * 2)))] ?? 0;
   const roadway = (k: number) => k >= 1 && k <= 4;
   /** The walk to a front door, and whether it is of brick: here and there at a house, more often where people care for their gardens. */
   const [wx, wz] = (a as unknown as { at?: number[] }).at ?? [1e9, 1e9], leads = new Leads(S, laid, size, (x, z) => taken(x - c, z - c), paths, wx - c, wz - c);
@@ -162,7 +165,7 @@ export function houseTrim(a: Pack['a'], size: number, S: Shape, H: HeightGrid, p
       if (k3 === 2 && !plain && !shop) for (const q of frontOf(KF, L, lv, shop, !!(vf[i] & 4)).bays) hang(c + ax + ux * q.u, c + az + uz * q.u, ang, q.d, -q.w / 2, q.w / 2);
       if (k3 === 2 && vf[i] & 4 && !shop && st !== STYLE.GARAGE && st !== STYLE.DECK) for (const u of frontOf(KF, L, lv, shop, true).doors) {
         const X = c + ax + ux * u, Z = c + az + uz * u;
-        if (X < 0 || Z < 0 || X > size || Z > size) continue;
+        if (outside(X, Z) && border(X + nx * 0.1, Z + nz * 0.1) < 0) continue; // nobody knows the ground there
         if (K.drive && !plain) { const v = driveOf(L, u), GX = c + ax + ux * v.u, GZ = c + az + uz * v.u; if (v.w) { hang(GX, GZ, ang, leads.lay(GX, GZ, nx, nz, 0.02, v.w / 2 + 0.1, -1), -v.w / 2, v.w / 2); for (const o of [-0.8, 0.8]) doors.push(GX + ux * o, GZ + uz * o, ang, 0.95); } } // the drive: nothing grows or stands on it
         const high = b0 > 0.4 && !K.inside && !K.beside && !(vf[i] & COURT), wood = st === STYLE.FRAME && K.row % 5 < 3, col = st === STYLE.FRAME ? [0x8b7a66, 0x9a9284, 0x6d6f6c][K.row % 3] : K.row % 3 ? 0xa39c8d : 0x8f8a80, cheek = !wood && masonry && K.row % 4 < 2 ? face : col, skin = wood ? BOARDS : cheek === face && st !== STYLE.GREYSTONE ? BRICK : CONCRETE, twin = twoDoors(KF, L, lv, u), w = twin ? 1.15 : STOOP.width / 2, wp = twin ? 1.66 : 1.4;
         /** So far from the middle of the door toward the beginning (1) or the end (-1) of the wall a porch or roof may reach, its overhang included: not over the corner of the house, and not into a bay that begins at the ground. */
@@ -194,7 +197,7 @@ export function houseTrim(a: Pack['a'], size: number, S: Shape, H: HeightGrid, p
           let { D, T, n } = way(b0);
           if (n < 2) continue; // no room for steps: the house stands right at the roadway, or before another one
           // Down to the ground where the steps end: on a slope that is not where the house stands.
-          for (let k = 0; k < 2; k++) { const d = D + n * T, fx = X + nx * d, fz = Z + nz * d; if (fx < 0 || fz < 0 || fx > size || fz > size) break; y = Math.min(g + b0 - 0.3, H.at(fx, fz) + 0.12); const q = way(g + b0 - y); if (wide && q.D < D || q.n < 2) break; ({ D, T, n } = q); }
+          for (let k = 0; k < 2; k++) { const d = D + n * T, fx = X + nx * d, fz = Z + nz * d; if (outside(fx, fz) && border(fx, fz) < 0) break; y = Math.min(g + b0 - 0.3, H.at(fx, fz) + 0.12); const q = way(g + b0 - y); if (wide && q.D < D || q.n < 2) break; ({ D, T, n } = q); }
           h0 = g + b0 - y; end = D + (n - 1) * T;
           S.at(X, y, Z, ang);
           for (let k = 1; k <= n; k++) { const x = D + (k - 1) * T, h = h0 * (1 - k / n), hp = h0 * (1 - (k - 1) / n); S.quad([x, h - 0.02, w], [x, h - 0.02, -w], [x, hp, -w], [x, hp, w], col); if (k < n) S.quad([x, h, w], [x + T, h, w], [x + T, h, -w], [x, h, -w], col); }

@@ -3,6 +3,7 @@
 // built within a frame.
 import { loadPack } from '../../src/world/format';
 import { P as PROP } from '../../src/world/build/props';
+import { besideLanes } from '../../src/world/build/legs';
 import { boot, suite, work } from './boot.mjs';
 
 const t = suite('stations'), s = await boot({ settings: { life: 0 } }), { player: P, world: W, game: g, input } = s, T = g.trains, C = W.collision, f = (v) => +v.toFixed(2);
@@ -81,7 +82,7 @@ for (const [id, side] of [['diversey', 8.6], ['wellington', -24.4], ['wellington
   for (let i = 0; i < 800 && !L.ready; i++) { s.frame(); await new Promise((r) => setTimeout(r, 5)); }
   // Every leg that the map has under the tracks, wherever a new map puts it.
   for (const c of W.chunks.values()) {
-    const { a } = await loadPack(`data/c/${c.i ?? Math.round((c.x0 - W.man.x0) / W.man.chunk)}_${c.j ?? Math.round((c.z0 - W.man.z0) / W.man.chunk)}.bin`), k = W.man.chunk / 65535;
+    const { a } = await loadPack(`data/c/${c.i ?? Math.round((c.x0 - W.man.x0) / W.man.chunk)}_${c.j ?? Math.round((c.z0 - W.man.z0) / W.man.chunk)}.bin`), k = W.man.chunk / 65535; besideLanes(a, W.man.chunk); // beside the alleys, as the worker puts them
     for (let i = 0; i < (a.pt?.length ?? 0); i++) { if (a.pt[i] !== PROP.COLUMN) continue; const X = c.x0 + a.px[i] * k, Z = c.z0 + a.py[i] * k, [x, z] = st.local(X, Z); if (Math.abs(x) > 45 || Math.abs(z) > 12) continue; legs++; if (!c.solids.posts.some((p) => Math.hypot(p.x - X, p.z - Z) < 0.1)) gone.push(`${id} ${f(x)}, ${f(z)}`); }
   }
   const N = L.net, at = (l, u) => { let i = 0, a = 0; for (;;) { const d = Math.hypot(l.x[i + 1] - l.x[i], l.z[i + 1] - l.z[i]) || 1e-6; if (a + d >= u || i + 2 >= l.n) { const k = Math.min(1, (u - a) / d); return st.local(l.x[i] + (l.x[i + 1] - l.x[i]) * k, l.z[i] + (l.z[i + 1] - l.z[i]) * k); } a += d; i++; } };

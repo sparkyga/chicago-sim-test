@@ -8,7 +8,7 @@ export const seen = photos([
   [710.2, -841.8, '60p--1--500-02-0-2s370--00---'], // 2471-2479 N Clark: colourful mural on the front wall
   [508.5, -1127.7, '60r--5--500-05-0-223g0--00---'], // 2622 N Clark: low hut set back, tall yellow sign pylon
   [505.3, -1240.9, '4043-000070-0--102-3g0--00d-7'], // 2653-2665 N Clark: long corner block, stone band over the shops
-  [-1604.7, -599.2, '5044-310300215-0024294--00-06'], // 2401-2409 N Clybourn: rounded corner bay on a sharp street corner, red awning
+  [-1604.7, -599.2, '5044-310300-05-0024290--00-06'], // 2401-2409 N Clybourn: rounded corner bay on a sharp street corner, red awning
   [-1817.6, -813.9, '20711151500-0-1004-1o0--00--2'], // 2511 N Clybourn: long low building, flat overhang over the entrance
   [10.4, -1186.6, '200270001600-82005-2903d00--3', { high: 8.701 }], // 2655 N Dayton: pale arched window surrounds, dormers behind the parapet
   [13.5, -1193.9, '30c2720006230800-5-2923-10--3', { high: 8.701 }], // 2659 N Dayton St: three dormers in the roof, iron fence
@@ -47,7 +47,7 @@ export const seen = photos([
   [-1302.3, -1248.7, '20032111500-0--004-360--00--3'], // 2719 N Greenview: green panels at top floor, wooden fence
   [-1347, -1155.5, '2032a001021-080404-361--00--2', { high: 9.301 }], // 2654 N Greenview Ave: tall framed chimney shaft on left side, wide stone stairs
   [-1346.5, -1202.5, '20031010070-080004-360--10--4'], // 2702 N Greenview Ave 1: door in a set back part, brick gate posts, iron fence
-  [-1902.1, -1055.3, '20432002021-162004-290--00--3'], // 2632 N Hartland Court: row with long pale porch, rounded corner, dark railing on roof
+  [-1902.1, -1055.3, '20432002021-052004-290--00--3'], // 2632 N Hartland Court: row with long pale porch, rounded corner, dark railing on roof
   [-938.2, -1039.9, '206111---00-08-004-2xg--00---'], // 2616 N Lakewood: bare brick wall, wooden gate at the right
   [-893.1, -1054.1, '20137005521-080404-2x0--10--1'], // 2619 N Lakewood: recessed balcony on second floor, top floor behind terrace
   [328.2, -664.1, '10k2a400650-0824-4-3e21000--2', { gable: [8.3, 12.3, 2] }], // 2413 N Orchard: dark red door, carved gable boards
@@ -118,7 +118,7 @@ export const seen = photos([
   [-1085.5, -1412.7, '60j324555---0800-4-3g0--00--1', { roof: 0xdcdad3 }], // 1350 W Diversey Parkway: white panel strip between brown brick sides, brick ground floor
   [184.2, -633.7, '5002-7-5250-0--002-1u00-00--1'], // 734 W Fullerton: red painted front, arched window in small gable, dark roof behind
   [851.9, -855.3, '30d370320---0204-5-370--10--1', { high: 12.401 }], // 417 W Roslyn Place: flower box under second floor window, rough stone blocks
-  [845.8, -857, '30d2860002101204-5-3702-00--4', { high: 8.801 }], // 419 W Roslyn Place: green copper bay and cornice, slate mansard
+  [845.8, -857, '30d2860006211204-5-3702-00--4', { high: 8.801 }], // 419 W Roslyn Place: green copper bay and cornice, slate mansard
   [820.6, -886.1, '208260100622320004-37g2-00--5', { high: 8.501 }], // 420 W Roslyn Place: round corner tower, green copper dormer with spire
   [812.1, -889.9, '30c2600052101224-4-3741-20--3', { high: 8.501 }], // 422 W Roslyn Place: curved oriel with garlands, railing above, dark dormer, pedimented porch
   [828.3, -849.4, '30d290-0050-0220-4-372--00--2'], // 425 W Roslyn Place: arched stone porch, front covered by ivy

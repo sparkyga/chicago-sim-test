@@ -6,10 +6,10 @@ export const seen = photos([
   [-771.6, -214.4, '10y--3--540-08-0-3-370--00---', { high: 4.2 }], // -: round barn-like front of raw wooden planks
   [6.5, -1034.6, '20741101370-161004-2y0--20--4', { roof: 0xdcdad3 }], // 2609-2611 N Dayton: corner block, bay with battlement top, stone pediment over door
   [9.8, -1261.5, '10j274126---0214-4-291--00--2'], // 2713 N Dayton
-  [0.3, -1389.7, '40635010021-140404-3e0--10--8', { roof: 0xdcdad3 }], // 2751-2759 N Dayton: dark cornice follows two wide bays, arched entrance
+  [0.3, -1389.7, '406350100120140404-3e0--10--8', { roof: 0xdcdad3 }], // 2751-2759 N Dayton: dark cornice follows two wide bays, arched entrance
   [12.5, -1253.6, '10y22410650-1220-4-2941-00--3', { gable: [9, 12.6, 1] }], // 2711 N Dayton St: narrow wood house with flat-topped bay under the gable
   [11.5, -1268.8, '10j224--650-0--0-4-2901-00---', { gable: [8.9, 12.6, 1] }], // 2717 N Dayton St
-  [128.9, -456, '30c2c000521002-4-5-2x22-00--3', { high: 9.301 }], // 2315 N Halsted: steep mansard with arched double dormer, heavy dark bracket cornice
+  [128.9, -456, '30c2c000562002-4-5-2x22-00--3', { high: 9.301 }], // 2315 N Halsted: steep mansard with arched double dormer, heavy dark bracket cornice
   [-442.7, -1371, '406310000120140004-3e0--10--8', { roof: 0xdcdad3 }], // 2780 N Kenmore: black painted ground floor base, heavy black cornice
   [-30.2, -759.9, '5004-0--5--212-102-1u4--00---'], // 2457 N Lincoln: green metal bay, balconies set into the front, pale stone band
   [-36.1, -770.6, '5004-011500215-002-1u4--00--3', { roof: 0xc3c0b8 }], // 2461 N Lincoln: green metal bay, stone door frame, balconies at the right
@@ -59,6 +59,7 @@ export const seen = photos([
   [-141.9, -1292.1, '20436002021-080004-2y1--10--2'], // 2724 N Mildred: balconies set in at left, wide arched window on the ground floor
   [-92.7, -1292.3, '20426000050-080405-2y2--10--3', { high: 8.601 }], // 2725 N Mildred: small roof gable over the cornice, arched gate, iron window balcony
   [-140.6, -1301.1, '20033000021-080004-2y0--10--4'], // 2726 N Mildred: open brick parapet over roof terrace, stone-framed second floor
+  [-90.9, -1300.8, '10o28412550-2204-4-2y40000--2', { sashes: '1 B', gable: [8.3, 11.6, 1] }], // 2727 N Mildred: turquoise frame round the upper bay, pale stairs, green iron fence
   [-91.2, -1307.2, '20029011000-020404-2y0--00--3', { high: 9.101 }], // 2729 N Mildred: two arched windows beside the door, keystones, many small panes
   [-141.3, -1320.1, '20135000021-020604-2y2--00--3'], // 2734 N Mildred: pale stone quoins at the corners, white trellis on roof
   [-141.5, -1332.9, '20432012021-0--004-2y0--00--2'], // 2736 N Mildred: two broad window groups on every floor
@@ -71,8 +72,7 @@ export const seen = photos([
   [-714.3, -161.6, '200320--02121--004-294--00---'], // 2156 N Racine: roof terrace with small trees, row of windows in the bay
   [-675.4, -682.4, '10j21402650-0200-4-2900-10--1', { gable: [6.4, 8.3, 1] }], // 2427 N Racine: row of dark windows upstairs
   [-489.6, -1083.9, '20427002521-0--404-290--00--2'], // 2625 N Seminary: very tall black windows on the first floor
-  [-490.6, -1091.2, '10j25400650-0800-4-2920e00--2', { gable: [7, 10.1, 2] }], // 2627 N Seminary: red-brown door, white picket fence
-  [-539.9, -1153.5, '10m22412650-2820-4-2901-00--1', { gable: [9.1, 13, 5] }], // 2648 N Seminary: oval window in the gable, rich white woodwork
+  [-490.6, -1091.2, '10j254006---0800-4-292-e00--2', { high: 8.001 }], // 2627 N Seminary: red-brown door, white picket fence
   [-539.4, -1160.2, '10m22412650-2820-4-2904-20--1', { gable: [9.6, 12.9, 1] }], // 2650 N Seminary: small round window in gable, white carved wood on bay and porch
   [-541.6, -1413.1, '200285---00-0--404-3g0--00---'], // 2800 N Seminary: row house, garden walls of brick in two colours
   [-541.8, -1418.8, '20127501500-0--404-3e0--00--1'], // 2802 N Seminary: row house, dark windows
@@ -91,12 +91,15 @@ export const seen = photos([
   [-8.1, -422.2, '20022000050-050004-1i23-10--2', { gable: [8.6, 11.6, 92] }], // 834 W Belden: arched door, metal-roofed bay at left, stone ornament on wall
   [-164.6, -1430.7, '204-1511500-080004-3e1--10--2', { roof: 0xdcdad3 }], // 910 W Diversey Parkway: dark plain front with slanted brick side walls
   [-12, -633.5, '20441012070-050004-0q0--10--3'], // 832-834 W Fullerton: battlement parapet with stone finials, pointed stone entrance arches
+  [-4.7, -582.7, '20036031----080004-0q1-410--2', { sashes: '2 1' }], // 833 W Fullerton: round arches on ground floor, stone gate post, iron fence
   [-11.5, -584.6, '20026031150-080404-0q11410--2', { gable: [8.7, 12.2, 90] }], // 835 W Fullerton: steep slate roof, green door under round arch, iron fence
   [-31.5, -582.1, '20025030150-080004-0q21710--2', { gable: [8.4, 11.9, 90] }], // 841 W Fullerton: slate roof with dormer, blue door under round arch
+  [-44, -581.7, '200320011---080004-0qh-d10--2', { sashes: '2 1' }], // 845 W Fullerton: pointed brick arches on third floor, round arches on ground floor
   [-50.9, -583.5, '200320011---280004-0qh--10--2'], // 849 W Fullerton: pointed brick arches over top windows, round arches on ground floor
   [-64.1, -581.2, '200380011---220004-0q0--10--2'], // 853 W Fullerton: pointed brick arches over top windows, round arch over door
   [-70.9, -582.9, '200390511---280004-0q0--10--2'], // 855 W Fullerton: bare ivy over the front, pointed arches on top floor
   [-84.2, -580.9, '200380011---280404-0q0--10--2'], // 859 W Fullerton: pointed brick arches on top floor, round arch over door
+  [-121.9, -580.7, '20022000350-080004-0q24d10--2', { sashes: '1 1', gable: [9.3, 12.5, 92] }], // 905 W Fullerton: stepped brick gable with two round windows, round arches below
   [-128.5, -580.5, '2002201002100--004-0q21-00--2', { high: 8.001 }], // 907 W Fullerton: large wooden cross window on ground floor, dormer in slate roof
   [-154.7, -580.5, '200260300210020004-0q22f10--2', { high: 8.501 }], // 917 W Fullerton: wide gabled dormer with two windows, wooden door under round arch
   [-168.5, -580.3, '201373100---020404-0q2--10--2'], // 921 W Fullerton: large round-arched window on ground floor, bare ivy, iron fence
@@ -125,7 +128,7 @@ export const seen = photos([
   [-50.5, -979.1, '20429502521-220404-2y0--10--2'], // 843 W Wrightwood: modern, tall glass bay under a dark flat overhanging roof
   [-64.4, -1036.4, '20722010450-021004-2y21000--3'], // 846 W Wrightwood: carved pale window caps, dark red door, iron fence
   [-69.9, -981.6, '200420--040-0--204-2y0--00---'], // 849-853 W Wrightwood: stone quoins and stone window frames, curved gable
-  [-73.3, -1028.9, '20036011021-220504-2y0--10--2'], // 850 W Wrightwood: dark cornice with brackets, pale stone bands
+  [-73.3, -1028.9, '200360110120220504-2y0--10--2'], // 850 W Wrightwood: dark cornice with brackets, pale stone bands
   [-84, -1033.8, '200370120122281c04-2y0--00--2'], // 854 W Wrightwood: dark wooden hood, stone base, iron fence
   [-81.1, -979.5, '20039012050-181c04-2y00-20--2'], // 857 W Wrightwood: curved brick balcony over bay, stone pediment at door, stone base
   [-95.4, -1028.6, '200370120---281c04-2yh--00--2'], // 858 W Wrightwood: corner house, green metal bay on the side wall, stone base

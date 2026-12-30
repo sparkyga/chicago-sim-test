@@ -157,6 +157,7 @@ function blueBay(f: Front) {
 const at = (a: XZ, b: XZ, f: (q: Front) => void, down = 0) => (k: Kit) => f(new Front(k, a, b, down));
 export function fronts(g: Game) {
   g.world.clearing([[-3146, -2487], [-3133, -2487], [-3133, -2475.8], [-3146, -2475.8]], { cars: false, buildings: true, doors: true });
+  g.world.clearing([[-2371.4, -2456.2], [-2367.2, -2456.2], [-2367.2, -2470.8], [-2371.4, -2470.8]], { cars: false, trees: false, furniture: false, doors: true }); // 3322 and 3326 have stairs of their own under the balconies
   quarter(g, 'sp:damen-school', -2368, -2410, [
     ['sp:3258damen', -2366, -2363, 'chunk', school], ['sp:3257damen', -2342, -2362, 160, at([-2343.5, -2366.1], [-2343.3, -2357.4], stones)],
     ['sp:3300damen', -2371, -2390, 'chunk', at([-2370.3, -2386.9], [-2370.3, -2393.9], (f) => nineties(f, redA, { eave: 13.9, top: 15.8, two: 5.3, three: 8.5, attic: 11.8 }, 'r', 2))], ['sp:3308damen', -2370, -2414, 'chunk', at([-2368.8, -2411.1], [-2368.9, -2417.2], (f) => nineties(f, redB, { eave: 13.4, top: 15.3, two: 5, three: 8.1, attic: 11.4 }, 'l'))],

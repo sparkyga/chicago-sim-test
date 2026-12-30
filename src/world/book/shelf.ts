@@ -61,6 +61,8 @@ export const PARTS: Record<string, Part<Page[]>> = {
   western: part(() => import('./western'), (m) => m.western),
   racine: part(() => import('./racine'), (m) => m.racine),
   civic: part(() => import('./civic'), (m) => m.civic),
+  large: part(() => import('./large'), (m) => m.large),
+  largeRest: part(() => import('./large-rest'), (m) => m.largeRest),
   diversey: part(() => import('./diversey'), (m) => m.diversey),
   lincolnnorthSides: part(() => import('./lincolnnorth-sides'), (m) => m.lincolnnorthSides),
   lincolnnorthMain: part(() => import('./lincolnnorth-main'), (m) => m.lincolnnorthMain),
