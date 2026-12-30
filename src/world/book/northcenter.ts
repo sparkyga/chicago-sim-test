@@ -150,7 +150,6 @@ export const northcenter: Page[] = [
   { at: [-2827.1, -2594.6], what: '2216 W Roscoe, 1906: a small gabled house in cream boards under a red brown roof, a new wooden porch', kind: 'frame', wall: 0xe6dfcd, roof: 0x8a6149, made: true },
   { at: [-2819.9, -2596.5], what: '2214 W Roscoe, 1901: three floors in grey beige boards, a slanted bay with white edges', kind: 'frame', floors: 3, wall: 0xc4bfb1, flat: true, made: true },
   { at: [-2812.2, -2593], what: '2212 W Roscoe, 1931: orange brown brick, pairs of white windows, a shop between two doors', kind: 'store', floors: 3, wall: 0x95765f, flat: true, made: true },
-  { at: [-2805.2, -2596.6], what: '2210 W Roscoe, 1911: a two-flat in buff brick set back behind a wooden stair', kind: 'brick', floors: 2, wall: 0xb0a48e, flat: true, made: true },
   { at: [-2797.4, -2600], what: '2208 W Roscoe, 1931: yellow tan brick, white windows in threes, the door under a round arch', kind: 'brick', floors: 3, wall: 0xb09b7a, flat: true, made: true },
   { at: [-2787.8, -2594], what: '2204 to 2206 W Roscoe, 1914: orange brown brick with a round raised middle over a black tavern front', kind: 'store', floors: 3, wall: 0x99765d, flat: true, made: true },
   { at: [-2782, -2547.4], what: '2203 W Roscoe, 2009: a front of black steel and glass, three floors in panes of many sizes', kind: 'modern', floors: 3, wall: 0x3a3d42, flat: true, made: true },

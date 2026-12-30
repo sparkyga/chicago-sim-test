@@ -173,7 +173,6 @@ export const rest: Page[] = [
   { at: [-1459.2, -3428.8], what: '3800 to 3806 N Greenview, corner of Grace, 1909: six flats of brown brick', kind: 'brick', wall: 0x7d5140, high: 11.2, flat: true, made: true },
   { at: [-939.4, -3071.1], what: '3615 N Lakewood, 2013: a single house of three floors in limestone; permit of 2012', kind: 'brick', wall: 0xd2c8b2, high: 11.4, flat: true, made: true },
   { at: [-1284.1, -3663.7], what: '3913 to 3915 N Janssen, 2019: two flats; permit of 2018', kind: 'brick', wall: 0x54504d, high: 12.2, flat: true, made: true },
-  { at: [-2380.4, -2390.4], what: '3300 N Damen, corner of School, 2000: three flats of brick', kind: 'brick', wall: 0x9c5a45, high: 13.7, flat: true, made: true },
   { at: [-1040.1, -3141.3], what: '3639 N Wayne, 2013: a single house of three floors; permit of 2012', kind: 'brick', wall: 0xb8ab94, high: 12.4, flat: true, made: true },
   { at: [-1149.3, -3570.8], what: 'Flats of 2016 west of Southport Avenue, four floors', kind: 'brick', wall: 0x6e7276, high: 15.6, flat: true, made: true },
   { at: [248.9, -1615.5], what: '2860 N Orchard, 1998: fifteen flats, five floors with balconies', kind: 'brick', wall: 0x9a5a45, high: 16.8, flat: true, made: true },
