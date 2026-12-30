@@ -211,6 +211,10 @@ Out of the reports of the last round, read by five readers and a critic on Decem
 
 ## Pages and buildings
 
+- (3) Lincoln Avenue north of Fullerton, Racine and most of Fullerton: the street pictures are of 2018 to 2020, a lot or two off or dark, so the fronts there rest on records. [finish-depaul]
+- (2) About 60 large plain houses in depaul and 110 in lincolneast, most in side streets and without a photo (plain.py lists them), follow the rules only. [finish-depaul]
+- (2) Long blocks that do not look like their photos yet: 2020 to 2068 and 2246 N Lincoln, 2247 N Halsted, 2145 and 2349 N Clark, 550 W Webster (six floors with bands of windows, not eight). lincolneast: 821.7,114.8; 772.9,65.9; 373.6,-317; 138.6,-370.7; 1041.6,-169.5; 831.1,-578.4; 533.5,-274.2 [finish-depaul]
+- (1) The upper floors of 2030 to 2038 N Halsted stand flush with the street instead of set back; 2343 N Clark lacks its shingled slope. lincolnwest: 94.2,97.4; 91.3,74.8 · lincolneast: 869.4,-550.2 [finish-depaul]
 - (3) The southeast (Lincoln Park, DePaul, Old Town, Gold Coast) was looked at from the sidewalk in only every third view, and its new houses were not seen at dusk, in snow or at night. [polish]
 - ~~(3) The parish hall of St. Benedict is labelled PUBLIC SCHOOL and its roof slab sticks out past the wall. northcenter: -2865,-3790; -2863,-3750 [northcenter]~~
 - (3) Pale blocks at the roof of the bank at Lincoln and Irving Park seem to float. northcenter: -2349,-3710 [northcenter]
@@ -282,7 +286,7 @@ Out of the reports of the last round, read by five readers and a critic on Decem
 - (1) 1728 W Potomac has no door on its long side on Hermitage. [wickerpark-2]
 - (1) Nine houses behind trunks or walls were not seen well: 2306, 2310, 2318 W Bloomingdale, 1766 N Wilmot, 1738 N Winchester, 1300 N Wood, 1628 W Julian, 1314 N Wicker Park, 1352 N Paulina. [wickerpark-2]
 - (1) 1712 N Mohawk: the outline on the map does not fit the 2025 photo; the house is wider and stands farther east. [oldtown-2]
-- (1) 801 W Diversey is a low store with empty panes, tenant unknown; 1111 W Diversey, 1845 N Clybourn and 1764 N Kingsbury have only a page and are not drawn by hand. [depaul-2]
+- (1) 801 W Diversey is a low store with empty panes, tenant unknown; 1111 W Diversey, 1845 N Clybourn and 1764 N Kingsbury have only a page and are not drawn by hand. [depaul-2] Drawn since: 801 (empty, no licence) and 1111 W Diversey after photos of March 2024. Open: 1845 N Clybourn and 1764 N Kingsbury. [finish-depaul]
 - (1) Licensed shops without a name because no building or front was found for the address: 1222 W Webster, 1751, 1755, 2235 and 2537 N Sheffield, 1231 and 1249 W Fullerton, 2739 N Racine. [depaul-2]
 
 ## Play, routes, traffic, animals
@@ -326,11 +330,11 @@ Out of the reports of the last round, read by five readers and a critic on Decem
 - (3) Nearly all of the thousands of new pages, in every neighborhood, were drawn without a photo of the front: bays, windows, doors and colors are guesses. [polish]
 - ~~(3) The north wing of Bell School toward Claremont and Waveland is a dark red box with few windows and no door; it is guessed, no photo of that side was found. northcenter: -3085,-3192; -3055,-3166 [northcenter]~~
 - (2) The shares of building types by decade were set by eye from few pictures. [polish]
-- (2) The canopy of Park West is a guess. [polish]
-- (2) 750 W North is drawn as finished on the strength of a permit alone. [polish]
+- ~~(2) The canopy of Park West is a guess. [polish]~~ Mended after a street photo of July 2023. [finish-depaul]
+- (2) 750 W North is drawn as finished on the strength of a permit alone. [polish] No street photo found, still a guess. [finish-depaul]
 - (2) All twelve walkers' tunnels look alike inside after one photo, and their heights are worked out, not known. [polish]
 - (2) The undersides of the viaducts and bridges are not drawn after photos. [polish]
-- (2) Three entrances were changed to free the sidewalk without looking at a photo: the clinic's glass box at 3245 N Halsted, the round glass corner at 2633 N Halsted, and the door of 610 W Surf without its steps and columns. [eyes-northeast]
+- (2) Three entrances were changed to free the sidewalk without looking at a photo: the clinic's glass box at 3245 N Halsted, the round glass corner at 2633 N Halsted, and the door of 610 W Surf without its steps and columns. [eyes-northeast] 2633: wall, posts, cloths and sign fit a photo of September 2023, the door in the corner is not in it. [finish-depaul]
 - (2) Door, clock and pattern of the Bell & Howell clock tower at 1801 W Larchmont are guessed. [northcenter]
 - ~~(2) Two Gothic doorways of white stone stand on two plain flats on Roscoe; their source must be checked. wrigleyville: 512,-2570 [southport]~~ (finish-southport)
 - (2) 3200 N Clark at Belmont keeps a front drawn from its permit because the camera saw a building site. [lakevieweast]
@@ -347,7 +351,7 @@ Out of the reports of the last round, read by five readers and a critic on Decem
 - (2) 343 W Schiller, 1552 N North Park and the entrance of the supermarket at 424 W Division are guessed; a second search found nothing new for the last two. [oldtown.md, polish-oldtown-2]
 - (2) The LaSalle side of Moody Church has 20 m of bare brick between the windows and the front; no photo shows that part. [oldtown.md, polish-oldtown-2]
 - (2) The panes and doors of the bank at 100 W North Avenue toward the two streets are a guess; only the west side has a photo. [oldtown-2]
-- (2) The dealer of cars at 1561 N Fremont / 1530 N Dayton has guessed walls, and what stands in its windows and in those of Elevate and The Porter is invented. [depaul-2]
+- (2) The dealer of cars at 1561 N Fremont / 1530 N Dayton has guessed walls, and what stands in its windows and in those of Elevate and The Porter is invented. [depaul-2] No street photo found, still a guess. [finish-depaul]
 - (1) Which roofs have a deck is a guess. [polish]
 - (1) The inside of the road tunnel at Oak Street under the Drive is drawn without a photo. [eyes-se]
 - (1) Which of the two LaSalle Drive tunnels has the day and night murals is a guess, and the murals are our own drawings. [passa]
