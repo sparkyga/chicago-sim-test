@@ -183,4 +183,15 @@ const NORTH3: Front[] = [
       for (const y of [5, 7.4, 9.8, 12.2]) oculus(D, 0.31, y, z(y) + 0.95, 0.42, 0x8f8b82); } },
 ];
 
-export function wickerfronts(g: Game) { fronts(g, 'wf', [...MILWAUKEE, ...NORTH, ...NORTH2, ...DIVISION, ...NORTH3]); }
+/** Corners in the side streets that people know. */
+const TILE = { h: 8.3, wall: 0x86858c, code: 0, trim: 0xa3a2a8, frame: 0xe6e5e0, from: 3.6, head: 'none' as Head };
+const spires = (n: number) => (_: Place, D: Shape, w: number) => { for (let i = 0; i <= n; i++) { const z = w / 2 - 0.2 - ((w - 0.4) * i) / n; D.box(0.17, 6, z, 0.18, 4.9, 0.34, 0x9b9aa1, 0, 'k'); D.box(0.12, 8.65, z, 0.4, 0.7, 0.42, 0xa9a8ae, 0, 'b'); D.box(0.12, 9.1, z, 0.24, 0.3, 0.24, 0xa9a8ae, 0, 'b'); } for (let i = 0; i < n * 5; i++) D.disc(0.2, 7.85, w / 2 - ((i + 0.5) * w) / (n * 5), 0.16, 8, 0xb8a765, 0); };
+const CORNERS: Front[] = [
+  // Grey glazed tiles of the twenties with little spires over every pier, screens before the glass.
+  { id: 'thomas1431', w: [-1143.34, 2054.31, -1159.58, 2054.76], ...TILE, rows: [[4.6, 2, '3 3 2 3']], bands: [[3.6, 0.3, 0.2, 0x9b9aa1], [7.5, 0.7, 0.1, 0x7a7980], [8.2, 0.3, 0.25, 0xa3a2a8]], more: spires(4) },
+  { id: 'thomas1431b', w: [-1159.21, 2073.21, -1142.8, 2054.72], ...TILE, rows: [[4.6, 2, '3 2 3 2 3 2']], bands: [[3.6, 0.3, 0.2, 0x9b9aa1], [7.5, 0.7, 0.1, 0x7a7980], [8.2, 0.3, 0.25, 0xa3a2a8]], more: spires(6) },
+  // Western and Augusta: red brick set with blocks of cream clay, thickest at the cut corner.
+  ...([[[-3080.39, 2277.62, -3080.47, 2272.08], '2 2'], [[-3082.54, 2279.13, -3080.39, 2277.62], '1'], [[-3113.03, 2279.65, -3082.54, 2279.13], '1 2 . 1 1 . 2 1 . 1 2']] as [Corners, string][]).map(([w, s], i): Front => ({ id: `augusta${i}`, w, h: 10.4, wall: i === 1 ? 0xcfc2a2 : 0x7e4438, code: i === 1 ? CUT : B, trim: 0xd6cbae, frame: 0xeeece4, from: 3.6, r: 260, head: i === 1 ? 'none' : 'sur', rows: [[4.5, 1.9, s], [7.7, 1.9, s]], bands: [[3.6, 0.4, 0.2], [6.95, 0.22, 0.12], [9.95, 0.5, 0.2]], piers: i === 2 ? [[0.985, 0.8, 3.6, 10.4, 0.14, 0xd6cbae]] : i ? [] : [[0.06, 0.7, 3.6, 10.4, 0.14, 0xd6cbae], [0.94, 0.7, 3.6, 10.4, 0.14, 0xd6cbae]], more: (_, D, w2) => { const n = Math.max(1, Math.round(w2 / 1.6)); for (let j = 0; j < n; j++) D.box(-0.05, 10.75, w2 / 2 - (w2 * (j + 0.5)) / n, 0.4, 0.6, 0.75, j % 2 ? 0x8a4c3e : 0xd6cbae, j % 2 ? B : CUT, 'b'); } })),
+];
+
+export function wickerfronts(g: Game) { fronts(g, 'wf', [...MILWAUKEE, ...NORTH, ...NORTH2, ...DIVISION, ...NORTH3, ...CORNERS]); }

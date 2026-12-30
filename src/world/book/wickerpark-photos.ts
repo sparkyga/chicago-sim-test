@@ -42,4 +42,9 @@ export const wickerparkphotos: Page[] = [
   { at: [-1809, 1024.4], what: '1740 W North; street photo of 2019', wall: 0x8d4f49, floors: 2, win: 'tall', head: 'stone', trim: 'cream', top: 'metal', metal: 'black', bay: 'none', porch: 'awning', door: 0.7 },
   { at: [-1816.1, 1026.9], what: '1742 W North; street photo of 2023', kind: 'frame', wall: 0x8c9a94, trim: 'white', floors: 2, shop: true, bay: 'none' },
   { at: [-3001.2, 1050.8], what: '2334 W North; street photo of 2023', wall: 0x6f423c, trim: 'cream', head: 'hood', top: 'metal', metal: 'black', shop: true, porch: 'awning' },
+  { at: [-1105.1, 1812.3], what: '1414 W Division; street photo of 2019', kind: 'modern', type: 'grid', floors: 4, wall: 0x4b4d50, marks: [] },
+  { at: [-2517.3, 1843.3], what: '2112 W Division; street photo of 2026', kind: 'store', wall: 0xa58476, trim: 'cream', head: 'stone', top: 'step', shop: true, bay: 'none', porch: 'none' },
+  { at: [-2524.9, 1850.6], what: '2114 W Division; street photo of 2026', kind: 'store', wall: 0x8d4f49, shop: true, porch: 'none' },
+  { at: [-2532, 1848], what: '2116 W Division; street photo of 2026', kind: 'store', floors: 2, wall: 0x9a5f55, shop: true, top: 'coping', bay: 'none', porch: 'none' },
+  { at: [-3090.6, 2253.2], what: '1008 N Western; street photo of 2026', wall: 0xb39c74, trim: 'limestone' },
 ];

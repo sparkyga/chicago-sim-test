@@ -36,7 +36,7 @@ if new not in F: F[new] = open(new).read().split('\n')
 PT = shapely.STRtree([shapely.Point(p[0], -p[1]) for p in IDX]); n = [0, 0]; add = []; bad = []
 def change(l, kv):
     for k, v in kv:
-        pat = r", " + k + r": (\[[^\]]*\]|'(?:[^'\\]|\\.)*'|\"[^\"]*\"|[^,}]+?)(?=, \w+: | \})"
+        pat = r", " + k + r": (\[[^\]]*\]|'(?:[^'\\]|\\.)*'|\"[^\"]*\"|[^,}]+?)(?=, \w+: |, \.\.\.| \})"
         l = re.sub(pat, '', l)
         if v is not None: l = re.sub(r' \}(,?)(\s*(//.*)?)$', lambda m: f', {k}: {v} }}{m[1]}{m[2]}', l)
     return l
