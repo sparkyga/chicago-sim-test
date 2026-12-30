@@ -290,7 +290,7 @@ Out of the reports of the last round, read by five readers and a critic on Decem
 - ~~(3) A gap between two roofs catches the player (3436 and 3438 N Hamilton, and a second place); suite free finds it only with some seeds. lakevieweast: -266.6,-3810.8 · southport: -2677.25,-2705.85 [polish]~~ [play]
 - ~~(3) One slot between two houses still keeps somebody in who falls from the roof, because it is too narrow for a ladder. ukrainian: -2326,2395 [polish]~~ [play]
 - ~~(2) Traffic does not use the new two-lane road tunnel at Oak Street. goldcoast: 2181,2008; 2186,1934 [polish]~~ [play]
-- (2) The game's own walkers do not use the walkers' tunnels, routes leave out the one to the east platform at Clybourn, and two bus stops at Division were left out. [polish]
+- ~~(2) The game's own walkers do not use the walkers' tunnels, routes leave out the one to the east platform at Clybourn, and two bus stops at Division were left out. [polish]~~ [play]
 - ~~(2) In suite free a hover driven into something on Broadway stays stuck (seed 222), and a moped does not move (seed 51234). broadway: 610.3,-2498.8 · lakevieweast: 309.69,-1998.1 [polish]~~ [play]
 - ~~(2) Buses drive with dark windows at dusk, while real ones are lit inside. [polish]~~ [play]
 - ~~(2) The friend is sometimes not called to the platform at Belmont (about 3 of 48 arrivals), and the cause was not found; it is a fault in play and not only a red check. [polish]~~ [play]

@@ -14,6 +14,7 @@ Branch `claude/v2-finish-play`. Picture: `finish-play.jpg`. For each fault a sce
 | Traffic and the road tunnel at Oak Street | The network leaves tunnels out | `pipeline/build_oakramp.py` adds the ramp to `streets.bin`, with its heights, from the light at Oak Street onto the Drive. In `build.sh`, after `build_streets` | 38 cars went through in 13 minutes: none touched anything, none left the road or stopped dead, all got onto the Drive |
 | The road behind a plow | Nothing was drawn | `street/plowed.ts`: a cleared lane that snow closes again in three minutes. One draw call, only while a plow drives | see the picture. Side streets stay unplowed, as in the city, where the main streets come first |
 | Snow banks across crossings | They ended only at painted crosswalks | They end at every corner | |
+| Nobody in the tunnels for walkers | The walking network ends at their mouths | `Net.load` lays the ways through between its corners; the router leaves them out, it has its own links | People and 18 dogs went through ten tunnels, on the floor and out of the walls. Checked in `passages` from now on |
 | Front doors onto a fence without a gate, 1826 to 1846 N Lincoln Park West | Gates beside the doors, and the steps of the rules still stood under the windows of the row by Louis Sullivan | Gates at the doors, the second stairs gone | 6 blocked doors, now 0 of 32 there |
 
 ## Checks that were red by chance
@@ -33,9 +34,9 @@ Branch `claude/v2-finish-play`. Picture: `finish-play.jpg`. For each fault a sce
 
 - Routes through the tunnels for walkers: all twelve are used, on foot and by bicycle. `Router.now` without `load()` knows nothing of them; a test has to load the survey.
 - The bus stops at Division Street are left out on purpose, the stairs of the tunnel are there.
-- Dogs go only with people, and those keep to sidewalks; balls are only on the beach.
+- Balls in the tunnels: the only ones are on the beach.
 
 ## Left
 
-- Walkers of the game do not use the tunnels: their lines run on the ground above. That needs walks with a height, as the ramp has.
+- People go through ten of the twelve tunnels. The one at Oak Street has no corner of the walking network near its south mouth, nor have two at Clybourn a second one.
 - A real Safari, Firefox or phone was not at hand here.
