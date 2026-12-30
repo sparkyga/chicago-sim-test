@@ -78,13 +78,17 @@ const AWAY: [number, number, number, number, 'trees' | 'cars' | 'fences' | 'furn
   [1030.5, 729.5, 0.8, 0.8, 'trees'], // a trunk in the fence of the school yard on North Park
   [141.5, 1448.5, 0.8, 0.8, 'trees'], // one against the wall of a shop on Halsted
   [576.5, 1796.5, 1.5, 1.5, 'trees'], [587.8, 1796.9, 1.5, 1.5, 'trees'], // before the doors of Engine Company 4
+  [131, 1706.5, 11, 3, 'trees'], // before the store of the gas station on Halsted
+  [341.6, -1540, 2.2, 3, 'trees'], [747.6, 838.8, 1, 1, 'trees'], [748.1, 852.8, 1, 1, 'trees'], // where the walk is barely a metre wide: at the garage on Clark, beside St. Michael's
   [-979.7, -1561.3, 1.5, 1.5, 'trees'], // on the paving of an alley south of Diversey
   [-100.3, -1919.9, 0.6, 0.6, 'furniture'], // a lamp through the canopy of the tower on Nelson
   [1011.5, -479.5, 12.5, 1.6, 'trees'], [1100, -372.4, 8, 1.8, 'trees'], // where the walks into two courts go
+  [7, -388.6, 92, 2, 'doors'], // and those beside the stairs on Belden, east of Fremont
   [-108.9, -918.5, 3, 1.5, 'doors'], [-94, -918.5, 4, 1.5, 'doors'], // the rule's walks to 856 and 860 W Lill, which ended at the garden wall
 ];
 /** Pieces of lawn that ought to be paving. */
 const PAVE: XZ[][] = [
+  ...[92.36, 84.1, 76.1, 67.9, 49.9, 43.4, 32.6, 23.8, -18.1, -23.5, -31.2, -39.5, -53.6, -70.4, -77.2].map((x): XZ[] => [[x - 0.65, x > 0 ? -394.6 : -393.2], [x + 0.65, x > 0 ? -394.6 : -393.2], [x + 0.65, -387.6], [x - 0.65, -387.6]]), // from the gates on Belden to the stairs
   [[1009.82, -157.10], [1009.29, -158.29], [1014.79, -160.70], [1015.31, -159.51]], [[1004.92, -168.27], [1004.40, -169.47], [1009.90, -171.87], [1010.42, -170.68]], // behind the gates of 2145 N Clark
   [[573.3, 1793.6], [598.9, 1792.9], [599, 1797], [572, 1797.3]], // the drive of Engine Company 4
   [[998.9, -480.3], [1024.2, -480.3], [1024.2, -478.7], [998.9, -478.7]], // into a court on Commonwealth Avenue, whose other half lies in the next block
