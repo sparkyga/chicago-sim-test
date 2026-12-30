@@ -141,6 +141,11 @@ Second street walls that the rules draw, on homes with something made by hand: 9
 
 Porches after two notes of photo-factory: a page that names no porch gets none across the front; houses since 1990 without a bay have one just over the door and its steps, unless the page names it.
 
+## Eighth hand-in: steps at short walls, eaves of hipped roofs
+
+- **Doors that hung over the lawn.** `houseTrim` passed over every wall under 2.2 m. 464 homes have their front door in such a wall, beside a bay that the survey has in the outline; at 425 the ground floor is raised, and the door had no steps (seen at -484,-722 on Clifton). They have steps and porch now, the steps no wider than the wall (`stepsOf`); 62 have no room and get their steps inside.
+- **Hipped roofs**, 636 homes, 260 of them pages: the eave stands out half a metre, slants on with the roof and goes round the corners. Where a neighbor stands closer than 0.9 m there is none on that side. Looked at beside seven photos (1913 W Waveland, 3835 N Hamilton, 1619 W Grace among them).
+
 ## From `open.md`
 
 Looked at, no fault any more: -2163,-2362; -2163,-2396; -2147,-2463; -944,-2623; -3071,-2551; -2150,-2563; 176,-2352; -2074,-2896; -2291,-3280; -2827,-1855; -1122,-3607; -1053,-3626; -2104,-2676; -1038,-3435; 437,-2701; -457,-3376; -2868,-2453; -2950,-2419; -2656,-2761; -973,-3163; -1256,-3157; -1377,-3289; -3173,-2824; -3060,-2855; -1073,-2915; -860,-3397; -567,-2604; -596,-2705; -2580,-77; -2137,39.

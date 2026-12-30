@@ -310,6 +310,16 @@ export function buildFacades(p: Pack, land?: { at(x: number, z: number): number 
             const cuts = bays.flatMap((q) => [q.u - q.w / 2, q.u + q.w / 2]), ts = [...wallCuts(roof, ax, az, bx, bz), ...hid, ...cuts.map((u) => u / L), ...(row ?? []).slice(1).map((t) => t.u0 / L)].sort((m, n) => m - n), H = eave - o, over = lifted(), y2 = over ? o + over : y0;
             if (over) { if (row) shopWall(y2, L, H); else wall(ax, az, bx, bz, 0, L, L, y0, y2, y2, H, f, c, door); }
             for (const q of bays) if (K.tower && !on && (there || vf[i] & 4)) spire(q.u, y2, H, !!over); else oriel(q.u, q.w, q.d, y2, eave - 0.55, H, !!over);
+            // A hipped roof stands out all round, half a metre, where there is room beside the house.
+            const ya = roofY(roof, ax, az), yz = roofY(roof, bx, bz), clear = (x: number, z: number) => kind === 2 && (Math.abs(x) > 127 || Math.abs(z) > 127) || free(x, z) /* across the edge of the block a front has its yard */, hip = roof.hipk >= 0 && r === pr0[q] && !on && !plain && st >= STYLE.FRAME && st <= STYLE.MODERN && L > 1.6 && Math.max(ya, yz) < eave + 0.12 && [0.1, 0.5, 0.9].every((t) => clear(ax + dx * t + nx * 0.9, az + dz * t + nz * 0.9));
+            if (hip) {
+              const D = 0.5, low = Math.min(0.26, roof.slope * D), n = e - s, w = i - s, turn = (p: number, o: number) => { // how much longer the edge is at a corner: by D round it, shorter in an inner one
+                const A = s + p, B = s + ((p + 1) % n), vx = vxy[B * 2] - vxy[A * 2], vz = vxy[B * 2 + 1] - vxy[A * 2 + 1], l = Math.hypot(vx, vz) || 1, cr = ((ux * vz - uz * vx) / l) * o, co = (ux * vx + uz * vz) / l; return Math.max(-L / 3, Math.min(D, (D * cr) / (1 + Math.max(-0.2, co)))); };
+              let a0 = turn((w + n - 1) % n, 1), a1 = turn((w + 1) % n, -1); const at = (t: number) => clear(ax + ux * t + nx * 0.4, az + uz * t + nz * 0.4), open0 = a0 > 0 && !at(-0.5), open1 = a1 > 0 && !at(L + 0.5); if (open0) a0 = 0; if (open1) a1 = 0;
+              const y = eave + 0.05, O = (t: number, h: number) => P(t, D, h), tc = st === STYLE.FRAME ? trim : metal; to = kind === 2 ? idx : fine;
+              piece(O(-a0, y - low - 0.2), O(L + a1, y - low - 0.2), O(L + a1, y - low), O(-a0, y - low), tc); piece(O(-a0, y - low), O(L + a1, y - low), P(L, 0, y), P(0, 0, y), top, STUFF.SLATE, 0, L, D); piece(O(L + a1, y - low - 0.2), O(-a0, y - low - 0.2), P(0, 0, y - low - 0.2), P(L, 0, y - low - 0.2), tc);
+              if (open0) piece(P(0, 0, y - low - 0.2), O(0, y - low - 0.2), O(0, y - low), P(0, 0, y), tc); if (open1) piece(O(L, y - low - 0.2), P(L, 0, y - low - 0.2), P(L, 0, y), O(L, y - low), tc); to = idx;
+            }
             for (let k = 0; k + 1 < ts.length; k++) {
               if (ts[k + 1] - ts[k] < 1e-4) continue;
               const x0 = ax + dx * ts[k], z0 = az + dz * ts[k], x1 = ax + dx * ts[k + 1], z1 = az + dz * ts[k + 1];
@@ -327,7 +337,7 @@ export function buildFacades(p: Pack, land?: { at(x: number, z: number): number 
                 }
               }
               // The roof reaches a little way over the front, with a board along its edge.
-              if (kind === 2 && !plain && st !== STYLE.GARAGE && L > 3) {
+              if (kind === 2 && !plain && st !== STYLE.GARAGE && L > 3 && !hip) {
                 to = fine;
                 const m = L * ts[k], n = L * ts[k + 1], d = jut + 0.3, t = 0.05, w = 0.24, tc = st === STYLE.FRAME || K.plan && st === STYLE.GREYSTONE ? trim : metal;
                 piece(P(m, d, y0_ - w), P(n, d, y1_ - w), P(n, d, y1_ + t), P(m, d, y0_ + t), tc);
@@ -336,7 +346,7 @@ export function buildFacades(p: Pack, land?: { at(x: number, z: number): number 
                 to = idx;
               }
             }
-            if (K.back && !G && kind === 2 && !plain && L > 5) for (const [m, k] of [[0, 1], [L, -1]] as const) { // the eave comes round the corner a little
+            if (K.back && !G && kind === 2 && !plain && L > 5 && !hip) for (const [m, k] of [[0, 1], [L, -1]] as const) { // the eave comes round the corner a little
               const y = roofY(roof, ax + ux * m, az + uz * m), w = 0.62 * k, d = 0.34, q = Math.abs(y - eave) < 0.4 && Math.abs(roofY(roof, ax + ux * (m + 2 * k), az + uz * (m + 2 * k)) - y) > 0.5; if (!q) continue;
               const [u0, u1] = k > 0 ? [m, m + w] : [m + w, m]; to = fine;
               piece(P(u0, d, y - 0.26), P(u1, d, y - 0.26), P(u1, d, y - 0.02), P(u0, d, y - 0.02), trim); piece(P(u0, d, y - 0.02), P(u1, d, y - 0.02), P(u1, 0, y + 0.2), P(u0, 0, y + 0.2), top); piece(P(u1, d, y - 0.26), P(u0, d, y - 0.26), P(u0, 0, y - 0.26), P(u1, 0, y - 0.26), trim);
