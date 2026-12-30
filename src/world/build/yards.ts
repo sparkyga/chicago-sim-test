@@ -514,7 +514,12 @@ export function buildYards(p: Pack, plan: Uint8Array | null, size: number, L: La
     const near_ = (x: number, z: number, o: Line) => { const dx = o.B[0] - o.A[0], dz = o.B[1] - o.A[1], t = clamp(((x - o.A[0]) * dx + (z - o.A[1]) * dz) / (dx * dx + dz * dz || 1)); return Math.hypot(o.A[0] + dx * t - x, o.A[1] + dz * t - z) < 0.35; };
     const fence_ = (f: Line, [x, z]: P2) => x < 1.5 || z < 1.5 || x > size - 1.5 || z > size - 1.5 || [0, 1, -1, 4096, -4096].some((d) => (near.get(key(x, z) + d) ?? []).some((g) => kept[g] !== f && near_(x, z, kept[g]))), wall_ = ([x, z]: P2) => !stops.clear([x - 0.4, z], [x + 0.4, z]) || !stops.clear([x, z - 0.4], [x, z + 0.4]);
     const holds = (f: Line) => { const l = Math.hypot(f.B[0] - f.A[0], f.B[1] - f.A[1]); if (l > 1.7 || fence_(f, f.A) || fence_(f, f.B)) return true; /* a leaf that stands open hangs on a fence too */ const a = wall_(f.A), b = wall_(f.B); return l > 1.5 ? a || b : a && (b || !!f.gate?.[1]) || b && !!f.gate?.[0]; };
-    up.length = 0; up.push(...kept.filter(holds));
+    // Neither is a scrap of five metres that touches nothing at all: no wall, no fence by hand, no other fence.
+    const good = kept.map(holds), up_ = kept.map((_, i) => i), root = (i: number) => { while (up_[i] !== i) i = up_[i] = up_[up_[i]]; return i; }, long = new Map<number, number>(), tied = new Set<number>();
+    kept.forEach((f, i) => { if (good[i]) for (const [x, z] of [f.A, f.B]) for (const d of [0, 1, -1, 4096, -4096]) for (const g of near.get(key(x, z) + d) ?? []) if (g !== i && good[g] && near_(x, z, kept[g])) up_[root(i)] = root(g); });
+    const edge_ = ([x, z]: P2) => x < 1.5 || z < 1.5 || x > size - 1.5 || z > size - 1.5, wide = ([x, z]: P2) => stops.held(x, z, 0.8), front = (k: number) => k === FENCE.IRON || k === FENCE.PLAIN || k === FENCE.PICKET || k === FENCE.BRICKIRON;
+    kept.forEach((f, i) => { if (!good[i]) return; const r = root(i); long.set(r, (long.get(r) ?? 0) + Math.hypot(f.B[0] - f.A[0], f.B[1] - f.A[1])); if (edge_(f.A) || edge_(f.B) || made(...f.A) || made(...f.B) || wide(f.A) || wide(f.B) || front(f.kind) && (f.leaf || f.gate?.[0] || f.gate?.[1])) tied.add(r); });
+    up.length = 0; up.push(...kept.filter((_, i) => good[i] && (tied.has(root(i)) || long.get(root(i))! > 5)));
   }
 
   /** Puts up the fences, but nobody gets locked in: people a metre wide spread from every street, walk and alley over the block, and where they come to a
