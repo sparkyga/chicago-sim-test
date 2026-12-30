@@ -619,8 +619,9 @@
 ],
 "bay":"none",
 "type":"loggias",
-"porch":"hood",
+"porch":"none",
 "shop":true,
+"made":true,
 "what":"2927 N Lincoln: red brown brick tower: ground floor with blue awning, three floors of deep loggias, two openings wide, black rails, the top pair arched; stepped parapet with cream stone crosses and caps; street photo of 2024"
 }
 },
@@ -672,8 +673,9 @@
 ],
 "bay":"none",
 "type":"loggias",
-"porch":"hood",
+"porch":"none",
 "shop":true,
+"made":true,
 "what":"2929 N Lincoln, 2007: narrow rose tan brick house with flat top: glass shop, then three floors each with one wide deep loggia and black rail; street photo of 2024"
 }
 },
@@ -2748,6 +2750,8 @@
 "shop":true,
 "roof":14473939,
 "door":0.5,
+"made":true,
+"porch":"none",
 "what":"2847 N Halsted: ground: brick piers, black awnings left and right, door in middle; above: tall brick piers with deep balconies with black iron rails between them left and right (one gold patterned rail at; street photo of 2022"
 }
 },
@@ -2798,6 +2802,8 @@
 "shop":true,
 "roof":14473939,
 "door":0.6,
+"made":true,
+"porch":"none",
 "what":"2905 N Halsted, 2006: ground: tall glass between stone piers; floor 2 plain brick with stone bands; floors 3-4: deep balconies with rails between tall brick piers, narrow middle bay with windows and a round arch; street photo of 2024"
 }
 },

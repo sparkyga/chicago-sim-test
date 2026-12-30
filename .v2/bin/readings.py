@@ -24,6 +24,7 @@ c = f'{OUT}/cleared.json'
 if not os.path.exists(c) or any(os.path.getmtime(g) > os.path.getmtime(c) for g in glob.glob('src/landmarks/**/*.ts', recursive=True)): import subprocess; subprocess.run(['node', 'tests/tools/cleared.mjs', c], check=True, stdout=subprocess.DEVNULL)
 WHOLE = shapely.union_all([shapely.Polygon([(x, -z) for x, z in r]).buffer(0) for r in json.load(open(c)) if len(r) > 2]); shapely.prepare(WHOLE)
 ORIELS = json.load(open('.v2/oriels-at.json')) if os.path.exists('.v2/oriels-at.json') else {}
+DECKS = json.load(open('.v2/decks-at.json')) if os.path.exists('.v2/decks-at.json') else {}
 FIT = json.load(open('.v2/fit-lakevieweast.json')) if os.path.exists('.v2/fit-lakevieweast.json') else {}
 def hexa(v):
     """A colour as read, with a sixth of its strength taken out where it is strong: the light of the game makes red and orange brick glow more than the street does."""
@@ -46,7 +47,7 @@ for d in sys.argv[1:]:
         k = [int(i) for i in T.query(b['poly'], predicate='intersects')]; old = dict(full[min(k)]) if k else {}
         if at in store: old = dict(store[at]['old'])
         whole, hung = WHOLE.intersection(b['poly']).area > 0.6 * b['poly'].area, len(HUNG.query(b['poly'], predicate='intersects')) > 0
-        if old.get('made') or whole:  # drawn by hand, or something hangs on it: only a look with one's own eyes changes that
+        if old.get('made') or whole and at not in DECKS:  # drawn by hand, or something hangs on it: only a look with one's own eyes changes that
             told['kept'] += 1; store.pop(at, None); print('by hand:', d.split('/')[-1], n, at, address, 'whole' if whole else 'made', '|', r.get('why')); continue
         if r.get('seen') == 'hidden' and len(r) < 6: told['hidden'] += 1; continue
         p = {a: c for a, c in old.items() if a not in ('part', 'what')}; x, z = map(float, at.split(',')); p['at'] = [x, z]
@@ -72,7 +73,7 @@ for d in sys.argv[1:]:
         for a in ('high', 'base', 'round', 'roof', 'door', 'flat'):  # my corrections may say these too
             if a in r and a != 'roof' and a in ('high', 'base', 'round', 'flat'): p[a] = r[a]
         if ORIELS.get(at): p.update(top='coping', edge='none'); p.pop('metal', None)  # its cornice is drawn by hand
-        if hung or at in ORIELS: p.update(made=True, bay='none', porch='none')  # the walls stay flat behind what hangs on them
+        if hung or at in ORIELS or at in DECKS: p.update(made=True, bay='none', porch='none')  # the walls stay flat behind what hangs on them
         note = re.sub(r'\s+', ' ', r.get('note') or r.get('front') or '').strip(); note = (note if len(note) < 190 else note[:190].rsplit(' ', 1)[0]).rstrip('.;:, '); year = shots[n]['date'][:4] if n in shots else '2022'
         old_what = old.get('what', ''); m = re.search(r'\b(1[89]\d\d|20[0-2]\d)s?\b', old_what.split(':')[0]); a = re.sub(r'^(\S+) (North|South|West|East) (.*?) (Street|Avenue|Parkway|Place|Road|Boulevard|Drive|Court)\b', lambda q: f'{q[1]} {q[2][0]} {q[3]}', address).strip()
         p['what'] = f"{a}{', ' + m[1] if m else ''}: {note + '; ' if note else ''}street photo of {year}"; store[at] = dict(old={**old, 'part': None}, page=p); told['page'] += 1

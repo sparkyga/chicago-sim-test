@@ -23,8 +23,8 @@ def line_of(b, cam):
         T = [(x - a[0]) * u[0] + (y - a[1]) * u[1] - lo for x, y in q.exterior.coords]; bumps.append((min(T), max(T), max((x - a[0]) * n[0] + (y - a[1]) * n[1] for x, y in q.exterior.coords)))
     return (a[0] + u[0] * lo, a[1] + u[1] * lo), (a[0] + u[0] * hi, a[1] + u[1] * hi), bumps
 out, at = [], {}; mid0 = lambda q: (q[0] + q[1]) / 2
-def mute(t):  # paint and metal glow in the light of the game: a third less colour, a little darker
-    def f(m): v = int(m[0], 16); c = [v >> 16, v >> 8 & 255, v & 255]; g = c[0] * .3 + c[1] * .59 + c[2] * .11; k = .3 if max(c) - min(c) > 24 else .1; return '0x%06x' % sum(round((a + (g - a) * k) * .95) << q for a, q in zip(c, (16, 8, 0)))
+def mute(t, much=.3):  # paint and metal glow in the light of the game: a third less colour, a little darker
+    def f(m): v = int(m[0], 16); c = [v >> 16, v >> 8 & 255, v & 255]; g = c[0] * .3 + c[1] * .59 + c[2] * .11; k = much if max(c) - min(c) > 24 else .1; return '0x%06x' % sum(round((a + (g - a) * k) * .95) << q for a, q in zip(c, (16, 8, 0)))
     return re.sub(r'0x[0-9a-f]{6}', f, t)
 for l in open('.v2/oriels-lakevieweast.txt'):
     l = l.split('#')[0].strip()

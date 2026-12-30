@@ -44,13 +44,13 @@ export function shrub(S: Shape, x: number, y: number, z: number, r: number, h: n
 }
 
 /** An opening in a front: from z0 to z1 and from y0 to y1, `d` deep. `back` draws what is at its end, in the plane x = -d. */
-export interface Hole { z: [number, number]; y: [number, number]; d: number; floor?: number; inner?: number; back?: (x: number) => void }
+export interface Hole { z: [number, number]; y: [number, number]; d: number; floor?: number; inner?: number; ceil?: number; back?: (x: number) => void }
 /** Front wall with openings one can look into. */
 export function pierced(S: Shape, l: number, y0: number, y1: number, color: number, code: number, holes: Hole[], x = 0) {
   const ys = [...new Set([y0, y1, ...holes.flatMap((h) => h.y)])].filter((v) => v >= y0 && v <= y1).sort((a, b) => a - b), face = (a: number, b: number, lo: number, hi: number) => { if (b - a > 0.005) S.quad([x, lo, b], [x, lo, a], [x, hi, a], [x, hi, b], color, code); };
   for (let i = 0; i + 1 < ys.length; i++) { const m = (ys[i] + ys[i + 1]) / 2; let at = -l / 2; for (const h of holes.filter((e) => e.y[0] < m && e.y[1] > m).sort((a, b) => a.z[0] - b.z[0])) { face(at, h.z[0], ys[i], ys[i + 1]); at = h.z[1]; } face(at, l / 2, ys[i], ys[i + 1]); }
-  for (const { z: [a, b], y: [lo, hi], d, floor = 0x8d867a, inner = color, back } of holes) {
-    const e = x - d; S.quad([e, lo, b], [x, lo, b], [x, lo, a], [e, lo, a], floor, CUT); S.quad([e, hi, a], [x, hi, a], [x, hi, b], [e, hi, b], 0xbdb5a4);
+  for (const { z: [a, b], y: [lo, hi], d, floor = 0x8d867a, inner = color, ceil = 0xbdb5a4, back } of holes) {
+    const e = x - d; S.quad([e, lo, b], [x, lo, b], [x, lo, a], [e, lo, a], floor, CUT); S.quad([e, hi, a], [x, hi, a], [x, hi, b], [e, hi, b], ceil);
     S.quad([x, lo, a], [e, lo, a], [e, hi, a], [x, hi, a], inner, code); S.quad([e, lo, b], [x, lo, b], [x, hi, b], [e, hi, b], inner, code); S.quad([e, lo, b], [e, lo, a], [e, hi, a], [e, hi, b], inner, code);
     back?.(e);
   }
