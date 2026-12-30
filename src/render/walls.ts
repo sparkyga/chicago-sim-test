@@ -1,6 +1,7 @@
 import { FRAMES, METALS, TRIMS } from '../world/build/look';
 import { LOBBY_FROM, MAKES } from '../world/build/late';
 import { ROWS, SPELLED } from './signs';
+import { WORKSHOPS } from './shopnames';
 import { BACKS } from './backs';
 
 const table = (name: string, c: number[]) => `const vec3 ${name}[${c.length}] = vec3[${c.length}](${c.map((h) => `vec3(${[16, 8, 0].map((s) => (((h >> s) & 255) / 255) ** 2.2).map((v) => v.toFixed(4)).join(', ')})`).join(', ')});`;
@@ -14,7 +15,7 @@ const table = (name: string, c: number[]) => `const vec3 ${name}[${c.length}] = 
  *  people hang up in the weeks around Christmas. */
 export const FACADE = /* glsl */ `
 uniform sampler2D uSigns, uNoise;
-uniform float uLeaf, uDeco, uHour;
+uniform float uLeaf, uDeco, uHour, uDusk;
 #ifdef LITE
 #define FINE 0.22
 #else
@@ -234,6 +235,7 @@ void facade(inout vec3 col, inout vec3 glow, vec3 N, vec3 V, vec4 inf, vec4 lk, 
   int fl = int(inf.y + 0.5), kind = fl & 3, L0 = int(lk.x + 0.5), L1 = int(lk.y + 0.5), mark = st < 0.5 ? 0 : int(lk.z + 0.5), win = L0 & 7, head = (L0 >> 3) & 7, orn = L0 >> 6;
   bool ground = (fl & 16) != 0, shopH = (fl & 8) != 0, shop = shopH && kind == 2 && ground, ent = (fl & 4) != 0, bay = (fl & 32) != 0;
   float named_ = lk.w; if (shopH || bay && ent) { named_ += 256.0 * float(plan); plan = 0; } // the number of a name
+  int works = 0; if (st > 6.5 && st < 7.5) { works = plan; plan = 0; } // or of a factory
   if (shopH) b0 = 0.0; // a shop is on a level with the sidewalk, and the number says what its front is like
   vec3 trim = TRIM[L1 & 7], frameC = FRAME[(L1 >> 3) & 7], metal = METAL[L1 >> 6], Tn = vec3(N.z, 0.0, -N.x);
   float px = max(pu, pv), u = F.x, v = F.y, L = F.z, H = F.w, e = max(pu, 0.001), g = max(pv, 0.001);
@@ -290,6 +292,8 @@ void facade(inout vec3 col, inout vec3 glow, vec3 N, vec3 V, vec4 inf, vec4 lk, 
   #endif
   // ---- the grid of windows ----
   bool side = kind != 2, face = !side && st > 2.5 && st < 3.5;
+  // Lamps go on in the rooms while there is still light outside. In homes as many as the hour says, in schools, offices of the city and workshops nearly all of them end with the working day.
+  float dusk = uDusk, some = st > 6.5 && st < 7.5 || st > 8.5 && st < 9.5 ? mix(0.05, 0.62, smoothstep(6.0, 7.5, uHour) * (1.0 - smoothstep(16.5, 19.5, uHour))) : uLitP;
   float topH = (st > 0.5 && st < 1.5 ? 0.4 : 0.8) + spare, sp = 2.45, ww = 1.0, s0 = 0.72, s1 = 0.42, skip = 0.0, dep = 0.13, m2 = 1.0;
   int band_ = mark & 3;
   #ifdef BIG
@@ -541,7 +545,7 @@ void facade(inout vec3 col, inout vec3 glow, vec3 N, vec3 V, vec4 inf, vec4 lk, 
   if (atShop) { line = name > 0.5 ? name : -1.0; ls = min((sw - 0.6) * 0.92, 4.6) * vec2(1.0, 0.125); lp = vec2(us - sw * 0.5, v - 3.52); if (empty_ > 0.5) { ls = vec2(2.4, 0.3); lp = vec2(us - sw * (r1 < 0.5 ? 0.34 : 0.66), v - 1.78); } }
   else if (hall) { float w = st < 8.5 ? min(L - 0.8, 9.0) : min(L - 0.9, 5.4); line = named_; ls = vec2(w, st < 8.5 ? min(w * 0.125, H - 3.7) : w * 0.125); lp.y -= st < 8.5 ? 0.5 * (H + 2.8) : 3.95; }
   else if (engines) { line = 92.0; ls = min(L * 0.7, 6.0) * vec2(1.0, 0.125); lp.y -= 4.75; }
-  else if (named) { line = 80.0 + mod(sd, 8.0); ls = min(L * 0.62, 13.0) * vec2(1.0, 0.125); lp.y -= lvw > 1.5 ? base + fh - 0.04 : H - 0.62; }
+  else if (named) { int n = ${WORKSHOPS} + max(works, 1) - 1; line = float(256 * (1 + n / 255) + 1 + n % 255); ls = min(L * 0.62, 13.0) * vec2(1.0, 0.125); lp.y -= lvw > 1.5 ? base + fh - 0.04 : H - 0.62; }
   else if (old_ad) { float w = min(L * 0.6, 11.0), h = w * 0.19; lp.y -= H - 1.0 - h * 2.2; if (lp.y > 0.8 * h) { line = 60.0 + mod(sd, 4.0); lp.y -= 1.4 * h; ls = vec2(w, 1.1 * h); } else { line = 96.0 + mod(floor(sd / 4.0), 4.0); lp.y -= 0.325 * h; ls = vec2(0.8 * w, 0.75 * h); } }
   if (line > -0.5) ink = written(line, lp / ls + 0.5, vec2(e, g) / ls);
   vec3 lead = tall_ && box > 0.0 ? stained(vec2(fu, fv) - eye * dep, px, sd) : vec3(0.0); // coloured glass
@@ -620,8 +624,8 @@ void facade(inout vec3 col, inout vec3 glow, vec3 N, vec3 V, vec4 inf, vec4 lk, 
     #ifdef BIG
     if (loggia || make == 2 && iv > 0.5) { float bar = band(fv, 1.0, 1.08, g) + step(fv, 1.04) * mix(0.32, 1.0 - band(fract(fu / 0.12), 0.0, 0.76, e / 0.12), 1.0 - smoothstep(0.02, 0.06, px)); c = mix(c, frameC * 1.3 + 0.01, clamp(bar, 0.0, 1.0) * box * (1.0 - far)); box *= 1.0 - 0.5 * step(fv, 1.04); }
     #endif
-    if (uNight > 0.0) {
-      float lit = lobby ? 1.0 : step(1.0 - uLitP, h21(id + 3.3)), tv = lobby ? 0.0 : step(0.94, h21(id + 13.0));
+    if (dusk > 0.0) {
+      float lit = lobby ? 1.0 : step(1.0 - some, h21(id + 3.3)), tv = lobby ? 0.0 : step(0.94, h21(id + 13.0));
       vec3 lamp = lobby ? room * vec3(3.4, 3.0, 2.4) : warmth(h21(id + 5.1)) * (0.42 + 0.42 * h21(id + 1.7)) * (0.62 + 0.55 * y);
       lamp = mix(lamp, vec3(0.30, 0.42, 0.75) * (0.35 + 0.4 * h11(floor(uTime * 3.0) + rnd * 91.0)), tv);
       #ifndef LITE
@@ -635,10 +639,10 @@ void facade(inout vec3 col, inout vec3 glow, vec3 N, vec3 V, vec4 inf, vec4 lk, 
       }
       #endif
       #ifdef BIG
-      if (store && !side) { lamp = room * vec3(3.0, 2.8, 2.4); lit = step(0.2, h11(sd + 8.0)); tv = 0.0; }
+      if (store && !side) { lamp = room * vec3(3.0, 2.8, 2.4); lit = step(uHour > 7.0 && uHour < 22.5 ? 0.2 : 0.75, h11(sd + 8.0)); tv = 0.0; }
       if (tall_) { lamp = lead * 2.4; lit = step(0.45, h11(sd + 2.0)); cur = 0.0; }
       #endif
-      glow += lamp * lit * uNight * box * in_ * gl * (1.0 - far) * mix(1.0, 0.62, cur) * mix(vec3(1.0), cloth * 1.9, cur * 0.6);
+      glow += lamp * lit * dusk * box * in_ * gl * (1.0 - far) * mix(1.0, 0.62, cur) * mix(vec3(1.0), cloth * 1.9, cur * 0.6);
     }
   }
   if (uSnow > 0.05 && st > 0.5 && st < 13.5) { // snow lies on sills, bands and the tops of doors
@@ -649,9 +653,9 @@ void facade(inout vec3 col, inout vec3 glow, vec3 N, vec3 V, vec4 inf, vec4 lk, 
   // Too small to draw: fall back to the average so far walls do not shimmer.
   float cov = blank ? 0.0 : (1.0 - skip) * ww * (hi - lo) / (cw * fh) * step(base, v) * step(v, base + lvw * fh);
   c = mix(c, mix(wall, mix(dark * 2.5, refl, fres * 0.8), cov), far);
-  if (uNight > 0.0 && far > 0.0) { // at night some windows stay lit: single ones first, small groups far away, fewer and brighter than close up
+  if (dusk > 0.0 && far > 0.0) { // at night some windows stay lit: single ones first, small groups far away, fewer and brighter than close up
     vec2 many = floor(vec2(iu, iv) / exp2(ceil(log2(max(px * 0.42, 1.0))))) + vec2(sd * 1.7, floor(L * 3.0));
-    glow = mix(glow, warmth(h21(many + 5.1)) * cov * uNight * mix(uLitP * 0.5, 2.0 * step(1.0 - uLitP * 0.42, h21(many + 3.3)), 0.8), far);
+    glow = mix(glow, warmth(h21(many + 5.1)) * cov * dusk * mix(some * 0.5, 2.0 * step(1.0 - some * 0.42, h21(many + 3.3)), 0.8), far);
   }
   #ifndef BIG
   // A flat half under the ground floor.
@@ -871,9 +875,9 @@ void facade(inout vec3 col, inout vec3 glow, vec3 N, vec3 V, vec4 inf, vec4 lk, 
     if (k != 3 && k != 6 && k != 4 || k == 4 && r4 < 0.4) { c = mix(c, k == 5 ? paintC * 1.25 + 0.004 : trim, band(v, 3.94, 4.14, g)); c *= 1.0 - 0.35 * band(v, 3.86, 3.94, g); } else c *= 1.0 - 0.3 * band(v, 4.08, 4.14, g);
     bool cosy = sells < 6 || sells == 27; vec3 lamp = cosy ? vec3(1.0, 0.68, 0.36) : mix(vec3(1.0, 0.82, 0.56), vec3(1.0, 0.95, 0.86), step(0.5, h21(sid + 5.0)));
     float seen = (gl * (1.0 - dk) * (1.0 - hides) + tr * (k == 2 ? 0.6 : 1.0) + 0.7 * dk * step(abs(r.x), 0.36) * band(r.y, 0.28, 2.5, g)) * (1.0 - 0.85 * shut);
-    glow += uNight * ins * seen * (lamp * room * (sells == 1 ? 1.1 : cosy ? 1.5 : 2.0) * max(0.05 * (1.0 - empty_), max(open, stay * 0.42)) + goods.w * lamp * 0.8 * open) + (1.0 - uNight) * ins * seen * goods.w * room * 0.25 * (1.0 - empty_);
+    glow += uDusk * ins * seen * (lamp * room * (sells == 1 ? 1.1 : cosy ? 1.5 : 2.0) * max(0.05 * (1.0 - empty_), max(open, stay * 0.42)) + goods.w * lamp * 0.8 * open) + (1.0 - uDusk) * ins * seen * goods.w * room * 0.25 * (1.0 - empty_);
     float shine = open + (1.0 - open) * (1.0 - empty_) * step(now, 23.6) * step(12.0, now) * step(h21(sid + 12.0), 0.55); // signs stay on for longer than the shop
-    glow += uNight * sg * shine * (how == 2 ? mix(sign, inkC, ink) * 1.15 : pale ? sign * 0.8 * (1.0 - 0.96 * ink) : inkC * ink * 1.5 + (how == 1 ? vec3(0.0) : sign * 0.5));
+    glow += uDusk * sg * shine * (how == 2 ? mix(sign, inkC, ink) * 1.15 : pale ? sign * 0.8 * (1.0 - 0.96 * ink) : inkC * ink * 1.5 + (how == 1 ? vec3(0.0) : sign * 0.5));
     float neon = h21(sid + 11.0);
     if (neon < (cosy || sells == 16 || sells == 7 || sells == 17 || sells == 25 ? 0.62 : 0.22) && empty_ < 0.5) { // a tube of light in the window that says OPEN, or what there is
       bool own = neon < 0.2 && cosy; float xo = dm < 0.5 ? 0.78 : 0.22, at = clamp(0.3 + wide * xo, x0 + 0.5, x1 - 0.5);

@@ -3,16 +3,16 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { parsePack } from '../../src/world/format';
-import { cutCorners, dress, placeOf, settle, tradeOf } from '../../src/world/build/look';
+import { MARK, WORKS, cutCorners, dress, nameId, placeOf, settle, tradeOf } from '../../src/world/build/look';
 import { buildFacades } from '../../src/world/build/facades';
 import { BOARDS } from '../../src/world/build/boards';
 import { LEASE } from '../../src/world/build/shops';
 import { COUNTS, FROM } from '../../src/world/build/spread';
 import { SHOPS } from '../../src/render/shopnames';
-import { TRADES } from '../../src/world/book';
+import { TRADES as SOLD } from '../../src/world/book';
 import { PARTS } from '../../src/world/book/shelf';
 
-const D = `${process.env.SIM_ROOT}/public/data`, pack = (f) => { const b = readFileSync(`${D}/${f}`), q = b[0] === 31 ? gunzipSync(b) : b; return parsePack(q.buffer.slice(q.byteOffset, q.byteOffset + q.byteLength)); };
+const TRADES = [...SOLD, 'factory'], D = `${process.env.SIM_ROOT}/public/data`, pack = (f) => { const b = readFileSync(`${D}/${f}`), q = b[0] === 31 ? gunzipSync(b) : b; return parsePack(q.buffer.slice(q.byteOffset, q.byteOffset + q.byteLength)); };
 const man = JSON.parse(readFileSync(`${D}/manifest.json`)), S = man.chunk, real = new Map(), cell = (x, z) => `${Math.floor(x / 4)},${Math.floor(z / 4)}`;
 for (const t of BOARDS.split(' ')) { const [x, z] = t.split(',').map((v) => +v / 10), k = cell(x, z); (real.get(k) ?? real.set(k, []).get(k)).push([x, z]); }
 const inside = (x, z) => { const P = man.play; let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if (P[i][1] > z !== P[j][1] > z && x < ((P[j][0] - P[i][0]) * (z - P[i][1])) / (P[j][1] - P[i][1]) + P[i][0]) c = !c; return c; };
@@ -26,11 +26,12 @@ export async function fronts() {
     const f = buildFacades(p), seen = new Set(), n = f.lk.length / 4, had = f.own; let b = 0;
     for (let v = 0; v + 3 < n; v++) {
       while (had[b + 1] <= v) b++;
-      if ((f.inf[v * 4 + 1] & 0x7b) !== 26 || (f.inf[v * 4 + 1] & 128) || f.nrm[v * 4 + 1] > 60) continue; // a front with shops on the ground, no bay, no trim
+      const works = 255 - f.col[v * 4 + 3], plant = (f.inf[v * 4] & 15) === 7 && (f.inf[v * 4 + 1] & 0x7f) === 22 && works && f.uv[v * 4 + 2] > 1300 && !(f.lk[v * 4 + 2] & MARK.GARDEN); // the front of a factory with its name
+      if (!plant && (f.inf[v * 4 + 1] & 0x7b) !== 26 || (f.inf[v * 4 + 1] & 128) || f.nrm[v * 4 + 1] > 60) continue; // a front with shops on the ground, no bay, no trim
       const w = [0, 1, 2, 3].map((k) => v + k); if (w.some((k) => f.inf[k * 4 + 1] !== f.inf[v * 4 + 1])) continue;
       const x = w.reduce((s, k) => s + f.pos[k * 3], 0) / 4, z = w.reduce((s, k) => s + f.pos[k * 3 + 2], 0) / 4, k = `${x.toFixed(1)},${z.toFixed(1)}`; v += 3; if (seen.has(k)) continue; seen.add(k);
-      const name = f.lk[(v - 3) * 4 + 3] + 256 * (255 - f.col[(v - 3) * 4 + 3]);
-      out.push({ x: cx + x, z: cz + z, name, trade: name === LEASE ? 0 : tradeOf(name), board: known(cx + x, cz + z), made: !!(a.bflag[b] & 16), house: `${i},${j},${b}`, page: a.page?.[b]?.what });
+      const name = plant ? nameId(WORKS, works - 1) : f.lk[(v - 3) * 4 + 3] + 256 * (255 - f.col[(v - 3) * 4 + 3]);
+      out.push({ x: cx + x, z: cz + z, nx: f.nrm[(v - 3) * 4] / 127, nz: f.nrm[(v - 3) * 4 + 2] / 127, name, trade: name === LEASE ? 0 : tradeOf(name), board: known(cx + x, cz + z), made: !!(a.bflag[b] & 16), house: `${i},${j},${b}`, page: a.page?.[b]?.what });
     }
   });
   return out.filter((s) => inside(s.x, s.z));
@@ -46,7 +47,7 @@ if (process.env.WRITE) {
     const L = [...by].map(([k, l]) => { const c = ((at.get(k) ?? '').charCodeAt(t - 1) || 32) - 35, o = Math.max(0, c) * Math.ceil(was / 90); return { k, l, many: Math.max(0, ...l.map((s) => (placeOf(s.name) - o + 2 * was) % was).filter((v) => v < 60)) + 2 }; }).sort((a, b) => b.many - a.many); // one to spare
     const near = L.map((a, i) => L.slice(0, i).map((b) => a.l.some((p) => b.l.some((q) => Math.hypot(p.x - q.x, p.z - q.z) < 640)))), spread = (n) => { const step = Math.ceil(n / 90), got = []; for (const [i, a] of L.entries()) { let o = 0; for (; o < n; o += step) if (a.many <= n && !got.some((g, j) => near[i][j] && ((g - o + n) % n < a.many || (o - g + n) % n < L[j].many))) break; if (o >= n) return null; got.push(o); } return got; };
     let least = 8; while (!spread(least)) least++; want.push(least); const got = spread(n); if (!got) { console.log(`${TRADES[t]}: ${n} names do not do, it takes ${least}`); continue; }
-    L.forEach((a, i) => { const r = rows.get(a.k) ?? rows.set(a.k, Array(29).fill(' ')).get(a.k); r[t - 1] = String.fromCharCode(35 + got[i] / Math.ceil(n / 90)); });
+    L.forEach((a, i) => { const r = rows.get(a.k) ?? rows.set(a.k, Array(30).fill(' ')).get(a.k); r[t - 1] = String.fromCharCode(35 + got[i] / Math.ceil(n / 90)); });
   }
   console.log(`names needed: ${want.slice(1).map((w, i) => `${TRADES[i + 1]} ${w}`).join(', ')}; ${want.reduce((m, n) => m + n, 0)} in all`);
   writeFileSync(`${process.env.SIM_ROOT}/src/world/build/spread.ts`, `// Made by WRITE=1 node tests/tools/names.mjs from the shops of the map and the names in render/shopnames.ts. Run it again when names come or go, or when many shops do.

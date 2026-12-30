@@ -29,15 +29,18 @@ const draw = (w: number[], v: number) => { let t = v * w.reduce((m, n) => m + n,
 /** Where the names of a block of the map begin, for every trade: blocks within 600 m of each other never take the same ones (spread.ts). */
 let from: Map<string, string> | null = null;
 
-let boards: Float32Array | null = null;
-/** The shops of one block of the map. `at`: where its middle is in the world. */
-export function shops(at?: [number, number]) {
-  if (!boards) { const l = BOARDS.split(' '); boards = new Float32Array(l.length * 3); l.forEach((t, i) => { const [x, z, k] = t.split(','); boards!.set([+x / 10, +z / 10, k ? +k : 0], i * 3); }); }
-  const near: [number, number, number][] = []; if (at) for (let i = 0; i < boards.length; i += 3) { const x = boards[i] - at[0], z = boards[i + 1] - at[1]; if (Math.abs(x) < 150 && Math.abs(z) < 150) near.push([x, z, boards[i + 2]]); }
+/** Hands out the names of one block of the map: the next of a trade that nobody has yet. */
+export function names(at?: [number, number]) {
   from ??= new Map(FROM.split('!').map((l) => { const [k, t = ''] = l.split('"'); return [k, t]; }));
   const mine = from.get(at ? `${Math.floor(at[0] / 256)},${Math.floor(at[1] / 256)}` : '') ?? '', took: number[] = [];
-  /** The next name of a trade that nobody has yet. */
-  const next = (t: number) => { const n = COUNTS[t], c = (mine.charCodeAt(t - 1) || 32) - 35; took[t] = (took[t] ?? -1) + 1; return nameId(t, ((c < 0 ? 0 : c) * Math.ceil(n / 90) + took[t]) % n); };
+  return (t: number) => { const n = COUNTS[t], c = (mine.charCodeAt(t - 1) || 32) - 35; took[t] = (took[t] ?? -1) + 1; return nameId(t, ((c < 0 ? 0 : c) * Math.ceil(n / 90) + took[t]) % n); };
+}
+
+let boards: Float32Array | null = null;
+/** The shops of one block of the map. `at`: where its middle is in the world. */
+export function shops(at?: [number, number], next = names(at)) {
+  if (!boards) { const l = BOARDS.split(' '); boards = new Float32Array(l.length * 3); l.forEach((t, i) => { const [x, z, k] = t.split(','); boards!.set([+x / 10, +z / 10, k ? +k : 0], i * 3); }); }
+  const near: [number, number, number][] = []; if (at) for (let i = 0; i < boards.length; i += 3) { const x = boards[i] - at[0], z = boards[i + 1] - at[1]; if (Math.abs(x) < 150 && Math.abs(z) < 150) near.push([x, z, boards[i + 2]]); }
   /** The shops so far: where, and what they sell. */
   const named: [number, number, number][] = [];
   /** The fronts of a building. `high`: metres to the top of its walls, `made`: something hangs on it that knows its front as it was. */

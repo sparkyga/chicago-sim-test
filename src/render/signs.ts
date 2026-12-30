@@ -3,9 +3,9 @@ import { SHOPS } from './shopnames';
 
 /** What hangs in the window of an empty shop, a place that stays free, and the large lines of advertisements painted on brick: numbers 58 to 63. The names over the shops are in shopnames.ts. */
 export const NAMES = [...Array(58).fill(''), 'FOR LEASE', '', 'LAKE ICE & COAL', 'PRAIRIE FLOUR', 'DRY GOODS', 'STORAGE & VANS'];
-/** Names of factories, public buildings and churches, below the words. */
+/** Names of public buildings and churches, below the words. */
 const MORE = [
-  'NORTH BRANCH MACHINE WORKS', 'PRAIRIE PATTERN & DIE', 'HALF INCH BOLT CO.', 'LAKE ICE & COLD STORAGE', 'SECOND SHIFT PRINTERS', 'CROOKED NAIL LUMBER', 'THE WOODEN CRATE CO.', 'TANNERY NO. 3',
+  '', '', '', '', '', '', '', '',
   'PUBLIC SCHOOL', 'CLINIC', 'LECTURE HALL', 'BRANCH LIBRARY', 'ENGINE COMPANY', 'FIELD HOUSE', 'ALL ARE WELCOME', 'FISH FRY ON FRIDAY',
 ];
 /** The small lines of those advertisements, on the lowest row. */
@@ -25,14 +25,18 @@ const STYLES: [font: string, apart: number, small: boolean, add?: Add][] = [
 ];
 
 /** The rows of the picture that are free for letters: cells of 64 by 64, 32 in a row. The first cell stays empty, for the space. */
-const LETTER = [...Array.from({ length: 14 * 32 }, (_, i) => i), ...Array.from({ length: 32 }, (_, i) => 25 * 32 + i)].slice(1);
+export const LETTER = [...Array.from({ length: 14 * 32 }, (_, i) => i), ...Array.from({ length: 32 }, (_, i) => 25 * 32 + i)].slice(1);
+/** The style of a name and what is painted for it. In a style with small letters, or with `caps`, where they stand for lower capitals, only the first of a word is a large one. */
+export function lettered(name: string, trade: number, k: number): [style: number, run: string] {
+  const i = trade > 29 ? [0, 4, 1][k % 3] /* factories keep to plain letters */ : (k * 5 + trade * 3) % STYLES.length, [, , small, add] = STYLES[i], run = small || add === 'caps' ? name.toLowerCase().replace(/(^|[ (&.-])(\p{L})/gu, (t) => t.toUpperCase()) : name;
+  return [i, add === 'ends' ? `– ${run} –` : add === 'stars' ? `* ${run} *` : run];
+}
 /** Paints the letters that the names of the shops need, and gives the lines that say how they are spelled: how many letters, what is sold, how long, then for each letter its cell and where it ends, in 32nds of a pixel. */
 function spell(c: CanvasRenderingContext2D) {
   const out = new Uint8Array(2048 * (ROWS * 64 - SPELLED)), cells = new Map<string, [cell: number, wide: number]>(); let n = 0, used = 0;
   c.textAlign = 'left'; c.textBaseline = 'alphabetic';
   SHOPS.forEach((list, trade) => list.forEach((name, k) => {
-    const i = (k * 5 + trade * 3) % STYLES.length, [font, apart, small, add] = STYLES[i], base = small ? 54 : 50, o = (n >> 4) * 2048 + (n++ & 15) * 128; let x = 0, m = 0;
-    let run = small || add === 'caps' ? name.toLowerCase().replace(/(^|[ (&.-])(\p{L})/gu, (t) => t.toUpperCase()) : name; if (add === 'ends') run = `– ${run} –`; else if (add === 'stars') run = `* ${run} *`; // with `caps` a small letter stands for a lower capital
+    const [i, run] = lettered(name, trade, k), [font, apart, small, add] = STYLES[i], base = small ? 54 : 50, o = (n >> 4) * 2048 + (n++ & 15) * 128; let x = 0, m = 0;
     for (const ch of run.slice(0, 31)) {
       let l = cells.get(i + ch);
       if (!l) {
@@ -82,7 +86,7 @@ export function signs() {
   };
   [...NAMES, ...Array(16).fill(''), ...MORE, ...SMALL].forEach((t, i) => {
     if (!t) return;
-    paint(t, (i % 4) * 512 + 256, Math.floor(i / 4) * 64 + 32, i >= 80 && i < 88 ? STYLES[[0, 4, 1][i % 3]] : i >= 88 && i < 96 ? STYLES[1] : STYLES[4]); // plain letters
+    paint(t, (i % 4) * 512 + 256, Math.floor(i / 4) * 64 + 32, i >= 88 && i < 96 ? STYLES[1] : STYLES[4]); // plain letters
   });
   WORDS.forEach((t, i) => {
     if (!t) return;
