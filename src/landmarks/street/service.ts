@@ -4,6 +4,7 @@ import type { Game } from '../../game/game';
 import { U } from '../../render/materials';
 import { C } from '../../world/classes';
 import { BIKE, MAIN, MINOR, SIDE, THROUGH, at, type Net } from './net';
+import { Plowed } from './plowed';
 import { AMBULANCE, ENGINE, GARBAGE, JOBS, MAIL, PLOW, POLICE, SCHOOL, SWEEPER, TOW } from './rigs';
 import { Car, CYCLE, SEDAN, VAN, type Traffic } from './traffic';
 
@@ -27,7 +28,7 @@ export class Service {
   /** The garbage truck, which no lane of the map knows, and its way. */
   readonly truck = new Car(); lane: Lane | null = null; private s = 0; private stop = 0; private wait = 0; private done = false;
   private tick = 0; private call = 40 + 110 * Math.random(); private wail = 0; private hum = 0; private spray = 0; private near: number[] = [];
-  private pulled = new Set<Car>();
+  private pulled = new Set<Car>(); private cleared: Plowed | null = null;
   constructor(private g: Game, private N: Net, private T: Traffic, private visitors: Car[], private hidden: (x: number, y: number, z: number) => boolean, private reach: () => number) {
     const c = this.truck, J = JOBS[GARBAGE]!; c.kind = VAN; c.job = GARBAGE; c.body = 5; c.track = -1; c.tint = 0xffffff; c.len = J.size[0]; c.hw = J.size[1]; [c.rear, c.front] = J.axles; c.big = true; c.id = 4711;
   }
@@ -73,6 +74,7 @@ export class Service {
       if ((this.call -= 1) < 0 && this.send(Math.random() < 0.45 ? ENGINE : Math.random() < 0.6 ? AMBULANCE : POLICE, true)) this.call = CALL[0] + (CALL[1] - CALL[0]) * Math.random();
     }
     this.alley(dt); this.sounds(dt);
+    if (!this.cleared && U.uSnow.value > 0.1 && T.cars.some((c) => c.job === PLOW)) g.stage.scene.add((this.cleared = new Plowed()).mesh); this.cleared?.update(T.cars);
     { const c = this.siren; if (c) (g as Game & { street?: { walkers?: { doings: { notice?: (x: number, y: number, z: number, far: number) => void } } | null } }).street?.walkers?.doings.notice?.(c.x, c.y + 1.5, c.z, 45); } // people look over
     this.spray -= dt; const step = this.spray < 0; if (step) this.spray = 0.04;
     if (step) for (const c of T.cars) if (c.job === PLOW && c.v > 1.5 && Math.hypot(c.x - g.player.x, c.z - g.player.z) < 85) this.plows(c);
@@ -168,7 +170,7 @@ export class Service {
   }
   leave() { this.lane = null; this.truck.live = false; const i = this.visitors.indexOf(this.truck); if (i >= 0) this.visitors.splice(i, 1); }
   /** The player is somewhere else now. */
-  jump() { this.leave(); this.pulled.clear(); this.tick = 0; const T = this.T; if (this.due(PLOW) && !T.cars.some((c) => c.job === PLOW) && Math.random() < 0.6) this.send(PLOW); }
+  jump() { this.leave(); this.cleared?.clear(); this.pulled.clear(); this.tick = 0; const T = this.T; if (this.due(PLOW) && !T.cars.some((c) => c.job === PLOW) && Math.random() < 0.6) this.send(PLOW); }
 
   // ----------------------------------------------------- what one sees and hears --
   /** Snow off the right end of the blade, and salt from the plate behind. */
