@@ -1,7 +1,7 @@
 import type { Input } from '../core/input';
 import type { Floor, World } from '../world/world';
 import { follow, OUT, REACH, scout, type Climb, type Ladder } from './climb';
-import { beside, caught } from './slot';
+import { beside, caught, open } from './slot';
 
 export const RADIUS = 0.34, HEIGHT = 1.8, EYE = 1.66;
 /** Size of the player's own body in first person: the eyes of the figure are lower than the camera. */
@@ -229,7 +229,7 @@ export class Player {
   private release(): boolean {
     const W = this.world, { x, y, z } = this; if (!this.grounded || this.free || !caught(W, x, y, z, this.ladders)) { this.free = this.grounded; return false; }
     const stands = ([u, h, v]: [number, number, number]) => { Object.assign(this, { x: u, y: h, z: v, vx: 0, vy: 0, vz: 0, grounded: true }); return [0, 2, 4, 6].filter((k) => this.leads(Math.cos((k * Math.PI) / 4), Math.sin((k * Math.PI) / 4), false)).length > 1; };
-    while (this.trail.length) { const [u, v, h] = this.trail.pop()!; if (Math.abs(h - y) < 14 && !W.collision.narrow(u, v, h, h + HEIGHT, 0.5, STEP) && stands([u, h, v])) return true; }
+    while (this.trail.length) { const [u, v, h] = this.trail.pop()!; if (Math.abs(h - y) < 14 && !W.collision.narrow(u, v, h, h + HEIGHT, 0.5, STEP) && open(W, x, y, z, [u, h, v]) && stands([u, h, v])) return true; }
     if (beside(W, x, y, z, stands)) return true;
     Object.assign(this, { x, y, z });
     return false;
