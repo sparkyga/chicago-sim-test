@@ -19,6 +19,7 @@ const PLANTS = (() => {
     color: `vec3 c = pow(vCol.rgb, vec3(2.2)); float k = vCol.a * 255.0, fall = clamp((uLeafTint.r - 1.0) / 2.1, 0.0, 1.0), green = uLeaf * (1.0 - 0.85 * fall), lum = dot(c, vec3(0.35, 0.5, 0.15));
       if (k < 0.5) c = mix(mix(vec3(0.50, 0.385, 0.215), vec3(0.58, 0.36, 0.12), fall) * (0.6 + 2.0 * lum), c, green); else if (k < 1.5 || k > 2.5) c = mix(vec3(0.20, 0.13, 0.075), c, green);
       c *= 0.7 + 0.45 * smoothstep(0.0, 0.9, vUp);
+      if (k > 1.5 && k < 2.5) c = mix(c, vec3(0.80, 0.85, 0.92), 0.85 * smoothstep(0.1, 0.7, uSnow) * smoothstep(0.35, 0.95, vUp + 0.3 * (vnoise(w * 5.0) - 0.5))); // snow on what stays green
       diffuseColor.rgb = weathered(c, n, w, 0.22);`,
   }, { side: THREE.DoubleSide }), patch = m.onBeforeCompile;
   // Both sides of a blade are lit alike, from above.

@@ -80,7 +80,7 @@ export function drawThing(S: Shape, t: number, v: number, id: number, L: Worded,
     }
     case THINGS.SIGN: sign(S, v, L); break;
     case THINGS.HUMP: {
-      const W = v / 20, at = (u: number, w: number, y: number) => [u, rel(u, w) + y, w], N = W > 4 ? 4 : 2, tar = 0x6e6c6a;
+      const W = v / 20, at = (u: number, w: number, y: number) => [u, Math.max(rel(u, w), rel(u, -W) + ((rel(u, W) - rel(u, -W)) * (w + W)) / (2 * W)) + y, w], /* the road is drawn in pieces as wide as itself: where the survey sags in the middle, the hump would lie under it */ N = W > 4 ? 4 : 2, tar = 0x6e6c6a;
       for (let i = 0; i < 4; i++) for (let k = 0; k < N; k++) {
         const [a, ya] = RISE[i], [b, yb] = RISE[i + 1], w0 = -W + (k * 2 * W) / N, w1 = w0 + (2 * W) / N;
         S.quad(at(a, w1, ya), at(b, w1, yb), at(b, w0, yb), at(a, w0, ya), tar, ROAD);
