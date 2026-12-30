@@ -4,7 +4,7 @@ Reads what beyond_houses.py, raster_beyond.py and extract_beyond.py left in data
   index.json  the grid of tiles, which is the grid of the map's own far tiles (write_chunks.py) carried on
   plan.bin    the ground: classes every 4 m around the map and every 16 m to the horizon, land and water as outlines cut
               into cells, breakwaters, bridges and raised tracks
-  far.bin     one pack per tile, end to end: tall and wide buildings, rows of houses as blocks, trees in clumps, street lamps
+  far.bin, rI_J.bin, lights.bin   tall and wide buildings; rows of houses as blocks and trees in clumps; street lamps and cars: see split_beyond.py
   I_J.bin     the single houses and trees of a tile near the map, fetched only when the player comes close to it
 
 usage: build_beyond.py [plan] [tiles]     (default: both)
@@ -25,6 +25,7 @@ from binfmt import pack
 from common import BEYOND, BEYOND_NEAR, CHUNK, CX0, CY1, HAND, HORIZON, LAKE_Z, NCX, NCY, NEAR_BOX, OUT, PLAN_BOX, PLAN_RES, WORK, Grid, content_polygon, ll_to_local, log
 from scipy import ndimage as ndi
 from shapely.ops import linemerge
+from split_beyond import hollow, write
 
 T0 = time.time()
 DST = OUT / "beyond"
@@ -386,6 +387,7 @@ def plan():
     M, W = terrain(frame, lake, river, thin, wide)
     shapely.prepare(river)
     dp, dk, di = decks(osm, river)
+    B = hollow(B, (PB[0], -PB[3]), RB, (PA[0], -PA[3], PA[2], -PA[1]))
     blob = pack({"a": A.ravel(), "b": B.ravel(), "lx": np.concatenate(M.x).ravel(), "ly": np.concatenate(M.y), "ln": np.array(M.n, np.uint16), "lk": np.array(M.k, np.uint8),
                  "wx": np.concatenate(W.x).ravel(), "wn": np.array(W.n, np.uint16), "wk": np.array(W.k, np.uint8), "dp": dp.ravel(), "dk": dk, "di": di},
                 {"aw": A.shape[1], "ah": A.shape[0], "ax": PA[0], "az": -PA[3], "ar": RA, "bw": B.shape[1], "bh": B.shape[0], "bx": PB[0], "bz": -PB[3], "br": RB, "unit": UNIT})
@@ -615,7 +617,7 @@ def tiles():
     log("lamps", len(lit), "red ones", len(red))
     one, many, lit, cars = split(one), split(many), split(np.vstack([lit, red])), split(traffic(osm))
     index = dict(tile=T, x0=TX0, z0=-TY1, nx=NTX, nz=NTY, around=AROUND, far=[], near=[])
-    blob, at, tot = [], 0, Counter()
+    packs, tot = {}, Counter()
     for J in range(NTY):
         for I in range(NTX):
             k, cx, cy = (I, J), TX0 + (I + 0.5) * T, TY1 - (J + 0.5) * T
@@ -636,10 +638,7 @@ def tiles():
                 A.update(vx=np.round((v[:, 0] - cx) * 20).astype(np.int16), vz=np.round(-(v[:, 1] - cy) * 20).astype(np.int16), vu=np.round((v[:, 2] - v[:, 0]) * 20).astype(np.int16), vw=np.round(-(v[:, 3] - v[:, 1]) * 20).astype(np.int16),
                          vy=np.round(v[:, 4] * 50).astype(np.int16), vs=v[:, 5].astype(np.uint8))
             if A:
-                b = pack(A, {"I": I, "J": J, "cx": cx, "cz": -cy})
-                index["far"].append([I, J, at, len(b)])
-                blob.append(b)
-                at += len(b)
+                packs[k] = A
                 tot.update(rows=len(R), wide=len(wide[k]), clumps=len(many.get(k, ())), lamps=len(lit.get(k, ())), cars=len(cars.get(k, ())))
             if near[k] or k in one:
                 N = pack_buildings(near[k], cx, cy, False, far=True)
@@ -652,11 +651,10 @@ def tiles():
                 tot.update(houses=len(near[k]), trees=len(one.get(k, ())), near=len(b))
     keep = {f"{i}_{j}.bin" for i, j, *_ in index["near"]}
     for p in DST.glob("*_*.bin"):
-        if p.name not in keep:
+        if p.name not in keep and not p.name.startswith("r"):
             p.unlink()
-    (DST / "far.bin").write_bytes(b"".join(blob))
-    (DST / "index.json").write_text(json.dumps(index, separators=(",", ":")))
-    log("tiles", len(index["far"]), "near", len(index["near"]), dict(tot), f"far.bin {at / 1e6:.2f} MB, near tiles {tot['near'] / 1e6:.2f} MB, {time.time() - T0:.0f}s")
+    said = write(DST, packs, index)
+    log("tiles", len(index["far"]), "near", len(index["near"]), dict(tot), f"{said}, near tiles {tot['near'] / 1e6:.2f} MB, {time.time() - T0:.0f}s")
 
 
 if __name__ == "__main__":

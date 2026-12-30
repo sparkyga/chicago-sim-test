@@ -56,8 +56,13 @@ export async function tightenAll(dir) {
   const files = (d) => readdirSync(d).filter((f) => f.endsWith('.bin') && readFileSync(join(d, f)).subarray(0, 2).equals(Buffer.from([0x1f, 0x8b])));
   const lit = [];
   for (const d of ['c', 'far', 'beyond']) {
-    const known = new Map(), L = files(join(dir, d)).filter((f) => !['far.bin', 'low.bin', 'night.bin', 'high.bin'].includes(f)), one = async () => { for (let f = L.shift(); f; f = L.shift()) { const p = open(readFileSync(join(dir, d, f))); if (d === 'c') lit.push(p); await put(join(dir, d, f), p, /^\d/.test(f) ? known : new Map()); } };
+    const known = new Map(), L = files(join(dir, d)).filter((f) => !(d === 'beyond' && f === 'far.bin')), one = async () => { for (let f = L.shift(); f; f = L.shift()) { const p = open(readFileSync(join(dir, d, f))); if (d === 'c') lit.push(p); await put(join(dir, d, f), p, /^r?\d/.test(f) ? known : new Map()); } };
     await Promise.all([one(), one(), one(), one()]);
+  }
+  { // tiles end to end in one file, and a list of where each begins
+    const f = join(dir, 'beyond/far.bin'), l = join(dir, 'beyond/index.json'), b = readFileSync(f), q = JSON.parse(readFileSync(l, 'utf8')), known = new Map(), out = []; let at = 0;
+    for (const e of q.far) { const p = await shut(open(b.subarray(e[2], e[2] + e[3])), known); e[2] = at; e[3] = p.length; at += p.length; out.push(p); }
+    writeFileSync(f, Buffer.concat(out)); writeFileSync(l, JSON.stringify(q)); sum[0] += b.length; sum[1] += at;
   }
   const lamps = lampsOf(lit.sort((p, q) => p.m.j - q.m.j || p.m.i - q.m.i));
   for (const f of files(dir)) { const p = open(readFileSync(join(dir, f))); await put(join(dir, f), f === 'overview.bin' ? unlight(p, lamps) : p); }

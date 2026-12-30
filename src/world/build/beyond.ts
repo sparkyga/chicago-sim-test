@@ -9,15 +9,21 @@ import { f32, i8, packIndex, u8, u32 } from './mesh';
 export interface BlockGeo { pos: Float32Array; nrm: Int8Array; pcol: Uint8Array; fst: Uint8Array; idx: Uint16Array | Uint32Array; upTo: number[] }
 /** Rows of houses, one box each, the largest first. at: x, foot, z, turn. size: half length, half width, height, number of lots. wall and roof: colour, then seed and share of pitched roofs. */
 export interface RowGeo { at: Float32Array; size: Float32Array; wall: Uint8Array; roof: Uint8Array; kind: Uint8Array; n: number }
-export interface BeyondTile {
-  solid: BlockGeo | null; rows: RowGeo | null; crowns: { pos: Float32Array; dat: Float32Array } | null;
+export interface BeyondRows { rows: RowGeo | null; crowns: { pos: Float32Array; dat: Float32Array } | null }
+/** Lights of a large piece of the city, by the column and row of its first tile. */
+export interface BeyondLights {
+  i: number; j: number;
   /** x, y, z and kind of each lamp: 0 street, 1 red. */
   lamps: Float32Array | null;
   /** Lights of cars: where a stretch of road starts, the way along it, and its length, metres per second and how far along the car is. */
   cars: { from: Float32Array; way: Float32Array; run: Float32Array } | null;
 }
-/** `high`: tall and wide buildings and lights. Otherwise rows of houses and clumps of trees. `x`, `z`: how far the middle of a tile lies from the middle of the mesh. */
-export interface BlockJob { id: number; type: 'blocks'; high: boolean; parts: { data: ArrayBuffer; x: number; z: number }[] }
+/** Tall and wide buildings. `x`, `z`: how far the middle of a tile lies from the middle of the mesh. */
+export interface BlockJob { id: number; type: 'blocks'; parts: { data: ArrayBuffer; x: number; z: number }[] }
+/** Rows of houses and clumps of trees of a square whose middle is the tile corner or middle i, j, for tiles of so many metres. */
+export interface RowJob { id: number; type: 'rows'; url: string; i: number; j: number; tile: number }
+/** Street lamps and cars, in pieces of `big` tiles along each side. */
+export interface LightJob { id: number; type: 'lights'; url: string; big: number; tile: number }
 export interface PlanJob { id: number; type: 'plan'; url: string; /** Half the detail, for phones. */ lite: boolean }
 export interface LandGeo { x: number; z: number; pos: Float32Array; nrm: Int8Array; cls: Uint8Array; idx: Uint16Array | Uint32Array }
 export interface PlanGeo { near: Sheet; far: Sheet; land: LandGeo[]; decks: { pos: Float32Array; cls: Uint8Array; idx: Uint32Array }; /** Outlines of the walls in the lake. */ walls: Float32Array[]; cls: { near: Uint8Array; far: Uint8Array } }
@@ -30,36 +36,44 @@ export const ROAD = 170, WET = 100;
 /** Species of the clumps, as common as they are in the streets, by the numbers of render/species.ts: elm, maple, oak, honey locust, pear, cottonwood. 16 more says "a clump". */
 const CROWNS = [1, 3, 0, 1, 3, 4, 2, 1, 6, 0, 3];
 
-export async function buildBlocks(j: BlockJob): Promise<BeyondTile> {
-  const pos = f32(1 << 16), nrm = i8(1 << 16), col = u8(1 << 16), fst = u8(1 << 15), sorts = [15, 15, 15, 14].map((n) => u32(1 << n));
-  const tp: number[] = [], td: number[] = [], lamps: number[] = [], from: number[] = [], way: number[] = [], run: number[] = [], long: { a: Pack['a']; i: number; x: number; z: number; size: number }[] = [];
-  let v = 0;
+export async function buildBlocks(j: BlockJob): Promise<BlockGeo> {
+  const pos = f32(1 << 16), nrm = i8(1 << 16), col = u8(1 << 16), fst = u8(1 << 15), sorts = [15, 15, 15, 14].map((n) => u32(1 << n)); let v = 0;
   for (const part of j.parts) {
-    const p = parsePack(await unzip(part.data), 'tile'), a = p.a;
-    if (j.high && a.bstyle) {
-      const b = buildFar(withChunks(p)), n = b.pos.length / 3;
-      for (let i = 0; i < n; i++) {
-        pos.push(b.pos[i * 3] + part.x, b.pos[i * 3 + 1], b.pos[i * 3 + 2] + part.z); nrm.push(b.nrm[i * 4], b.nrm[i * 4 + 1], b.nrm[i * 4 + 2], 0);
-        col.push(b.col[i * 4], b.col[i * 4 + 1], b.col[i * 4 + 2], 255); fst.push(b.fst[i * 2], b.fst[i * 2 + 1]);
-      }
-      const cuts = [0, ...b.steps, b.tall, b.idx.length];
-      sorts.forEach((s, k) => { for (let i = cuts[k]; i < cuts[k + 1]; i++) s.push(b.idx[i] + v); });
-      v += n;
+    const b = buildFar(withChunks(parsePack(await unzip(part.data), 'tile'))), n = b.pos.length / 3;
+    for (let i = 0; i < n; i++) {
+      pos.push(b.pos[i * 3] + part.x, b.pos[i * 3 + 1], b.pos[i * 3 + 2] + part.z); nrm.push(b.nrm[i * 4], b.nrm[i * 4 + 1], b.nrm[i * 4 + 2], 0);
+      col.push(b.col[i * 4], b.col[i * 4 + 1], b.col[i * 4 + 2], 255); fst.push(b.fst[i * 2], b.fst[i * 2 + 1]);
     }
-    if (j.high) {
-      if (a.mx) for (let i = 0; i < a.mx.length; i++) lamps.push(a.mx[i] * 0.02 + part.x, a.my[i] * 0.02, a.mz[i] * 0.02 + part.z, a.mk[i]);
-      if (a.vx) for (let i = 0; i < a.vx.length; i++) {
-        const u = a.vu[i] * 0.05, w = a.vw[i] * 0.05, l = Math.hypot(u, w), n = Math.max(1, Math.round(l / (a.vs[i] > 15 ? 42 : 95)));
-        for (let k = 0; k < n; k++) { from.push(a.vx[i] * 0.05 + part.x, a.vy[i] * 0.02, a.vz[i] * 0.05 + part.z); way.push(u / l, w / l); run.push(l, a.vs[i], ((k + 0.5 * (((i * 7919 + k * 104729) % 97) / 97)) / n) * l); }
-      }
-      continue;
-    }
-    if (a.rx) for (let i = 0; i < a.rx.length; i++) long.push({ a, i, x: part.x, z: part.z, size: a.rl[i] * a.rw[i] * (20 + a.rh[i]) });
-    if (a.kx) for (let i = 0; i < a.kx.length; i++) { tp.push(a.kx[i] * 0.02 + part.x, a.kg[i] * 0.01, a.ky[i] * 0.02 + part.z, NOWHERE); td.push(a.kh[i] * 0.2, a.kr[i] * 0.05, 16 + CROWNS[(i * 7919 + a.kx[i]) % CROWNS.length] + 0.9 * (((a.kx[i] * 31 + a.ky[i] * 17) % 97) / 97)); }
+    const cuts = [0, ...b.steps, b.tall, b.idx.length];
+    sorts.forEach((s, k) => { for (let i = cuts[k]; i < cuts[k + 1]; i++) s.push(b.idx[i] + v); });
+    v += n;
   }
   const idx = u32(sorts.reduce((n, s) => n + s.n, 0)), upTo = sorts.map((s) => { for (let i = 0; i < s.n; i++) idx.push(s.a[i]); return idx.n; });
-  const solid = v ? { pos: pos.done() as Float32Array, nrm: nrm.done() as Int8Array, pcol: col.done() as Uint8Array, fst: fst.done() as Uint8Array, idx: packIndex(idx.done() as Uint32Array, v), upTo } : null;
-  return { solid, rows: long.length ? rows(long.sort((p, q) => q.size - p.size)) : null, crowns: tp.length ? mixed(tp, td) : null, lamps: lamps.length ? new Float32Array(lamps) : null, cars: run.length ? { from: new Float32Array(from), way: new Float32Array(way), run: new Float32Array(run) } : null };
+  return { pos: pos.done() as Float32Array, nrm: nrm.done() as Int8Array, pcol: col.done() as Uint8Array, fst: fst.done() as Uint8Array, idx: packIndex(idx.done() as Uint32Array, v), upTo };
+}
+
+export function buildRows({ a }: Pack, j: RowJob): BeyondRows {
+  const tp: number[] = [], td: number[] = [], long: { a: Pack['a']; i: number; x: number; z: number; size: number }[] = [];
+  for (let k = 0, r = 0, c = 0; k < a.ti.length; k++) {
+    const x = (a.ti[k] + 0.5 - j.i) * j.tile, z = (a.tj[k] + 0.5 - j.j) * j.tile;
+    for (const e = r + a.rn[k]; r < e; r++) long.push({ a, i: r, x, z, size: a.rl[r] * a.rw[r] * (20 + a.rh[r]) });
+    for (let i = 0; i < a.kn[k]; i++, c++) { tp.push(a.kx[c] * 0.02 + x, a.kg[c] * 0.01, a.ky[c] * 0.02 + z, NOWHERE); td.push(a.kh[c] * 0.2, a.kr[c] * 0.05, 16 + CROWNS[(i * 7919 + a.kx[c]) % CROWNS.length] + 0.9 * (((a.kx[c] * 31 + a.ky[c] * 17) % 97) / 97)); }
+  }
+  return { rows: long.length ? rows(long.sort((p, q) => q.size - p.size)) : null, crowns: tp.length ? mixed(tp, td) : null };
+}
+
+export function buildLights({ a }: Pack, { big, tile }: LightJob): BeyondLights[] {
+  const G = new Map<number, { i: number; j: number; lamps: number[]; from: number[]; way: number[]; run: number[] }>();
+  for (let t = 0, m = 0, v = 0; t < a.ti.length; t++) {
+    const i = Math.floor(a.ti[t] / big) * big, j = Math.floor(a.tj[t] / big) * big, x = (a.ti[t] + 0.5 - i - big / 2) * tile, z = (a.tj[t] + 0.5 - j - big / 2) * tile;
+    let g = G.get(j * 256 + i); if (!g) G.set(j * 256 + i, (g = { i, j, lamps: [], from: [], way: [], run: [] }));
+    for (const e = m + a.mn[t]; m < e; m++) g.lamps.push(a.mx[m] * 0.02 + x, a.my[m] * 0.02, a.mz[m] * 0.02 + z, a.mk[m]);
+    for (let q = 0; q < a.vn[t]; q++, v++) {
+      const u = a.vu[v] * 0.05, w = a.vw[v] * 0.05, l = Math.hypot(u, w), n = Math.max(1, Math.round(l / (a.vs[v] > 15 ? 42 : 95)));
+      for (let k = 0; k < n; k++) { g.from.push(a.vx[v] * 0.05 + x, a.vy[v] * 0.02, a.vz[v] * 0.05 + z); g.way.push(u / l, w / l); g.run.push(l, a.vs[v], ((k + 0.5 * (((q * 7919 + k * 104729) % 97) / 97)) / n) * l); }
+    }
+  }
+  return [...G.values()].map((g) => ({ i: g.i, j: g.j, lamps: g.lamps.length ? new Float32Array(g.lamps) : null, cars: g.run.length ? { from: new Float32Array(g.from), way: new Float32Array(g.way), run: new Float32Array(g.run) } : null }));
 }
 
 /** Number of a chunk that never loads: nothing hides what carries it. World leaves it a place in the mask. */
