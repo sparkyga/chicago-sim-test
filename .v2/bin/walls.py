@@ -17,4 +17,4 @@ for a in sys.argv[1:]:
         nx, ny = (q[1] - p[1]) / l, -(q[0] - p[0]) / l; m = ((p[0] + q[0]) / 2, (p[1] + q[1]) / 2); r = shapely.LineString([(m[0] + nx * 0.4, m[1] + ny * 0.4), (m[0] + nx * 9, m[1] + ny * 9)])
         if any(G[int(i)] is not b for i in T.query(r, predicate='intersects')): continue
         # k.wall: outward normal is (-(bz - az), bx - ax) in x, z
-        print(f"   {q[0]:.2f}, {-q[1]:.2f}, {p[0]:.2f}, {-p[1]:.2f}   {l:.1f} m  {'NE E SE S SW W NW N'.split()[int(((math.degrees(math.atan2(nx, ny)) - 22.5) % 360) // 45)]}")
+        print(f"   {p[0]:.2f}, {-p[1]:.2f}, {q[0]:.2f}, {-q[1]:.2f}   {l:.1f} m  {'NE E SE S SW W NW N'.split()[int(((math.degrees(math.atan2(nx, ny)) - 22.5) % 360) // 45)]}")
