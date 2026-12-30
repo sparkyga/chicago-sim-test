@@ -2730,5 +2730,61 @@
 "set": 0,
 "marks": [],
 "shop": false
+},
+"-1092.6,-3360.1": {
+"kind": "brick",
+"trim": "limestone",
+"frame": "white",
+"win": "tall",
+"head": "hood",
+"top": "metal",
+"edge": "frieze",
+"metal": "black",
+"bay": "none",
+"porch": "none",
+"wall": 9406076,
+"floors": 2,
+"base": 1.05,
+"door": 0.8,
+"set": 0,
+"marks": [
+"garden"
+],
+"shop": false,
+"over": "even"
+},
+"-2738.3,-2350.2": {
+"kind": "frame",
+"trim": "white",
+"frame": "white",
+"win": "pair",
+"head": "wood",
+"top": "gable",
+"edge": "none",
+"bay": "none",
+"wall": 12630182,
+"floors": 2,
+"base": 0.3,
+"marks": [],
+"shop": false
+},
+"-1247.7,-3336.4": {
+"kind": "frame",
+"trim": "white",
+"frame": "white",
+"win": "tall",
+"head": "wood",
+"top": "gable",
+"edge": "none",
+"bay": "slant",
+"porch": "wide",
+"wall": 15000025,
+"floors": 2,
+"base": 1.05,
+"door": 0.2,
+"marks": [],
+"shop": false,
+"oriel": true,
+"attic": 0
 }
 }
