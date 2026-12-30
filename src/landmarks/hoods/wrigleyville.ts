@@ -12,6 +12,9 @@ import { clark38 } from './wrigleyville-clark38';
 import { CURBS, posts } from './wrigleyville-gate';
 import { academy, merlo, terrace } from './wrigleyville-civic';
 import { wrigleyvilleRest } from './wrigleyville-rest';
+import { gracePhotos } from './grace-photos';
+import { halstedPhotos } from './halsted-photos';
+import { wrigleyvillePhotos } from './wrigleyville-photos';
 
 /** Wrigleyville and Northalsted: what is added by hand to schools, churches, parks and houses, see world/book/wrigleyville.ts for the walls themselves. */
 export function wrigleyville(g: Game) {
@@ -43,5 +46,5 @@ export function wrigleyville(g: Game) {
   clear(g, -580, -3726, 8, { furniture: false }); clear(g, -580, -3717, 7, { furniture: false });
   group(g, 'w:kellyplay', -579, -3720, 200, play); group(g, 'w:kellynorth', -576, -3790, 200, ends, (k) => walk(k, -3820, -3735), (k) => wallOf(k, -3816, -3762), (k) => wallOf(k, -3757, -3735)); group(g, 'w:kellymid', -576, -3680, 200, (k) => walk(k, -3712, -3630), (k) => wallOf(k, -3735, -3696), (k) => wallOf(k, -3691, -3631)); group(g, 'w:kellysouth', -576, -3545, 200, (k) => walk(k, -3625, -3466));
   g.world.lamps(LAMPS, 0.8);
-  wrigleyvilleRest(g);
+  wrigleyvilleRest(g); wrigleyvillePhotos(g); halstedPhotos(g); gracePhotos(g);
 }

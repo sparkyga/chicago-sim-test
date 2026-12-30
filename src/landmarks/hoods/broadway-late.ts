@@ -37,7 +37,7 @@ export function wedge(k: Kit) {
   D.cyl(x, z, -0.4, 4, r + 0.08, r + 0.08, 12, st, CUT, false); D.cyl(x, z, 4, H, r, r, 12, br, B, false); for (const y of [4, 7.9, 11.5]) D.cyl(x, z, y - 0.15, y + 0.2, r + 0.16, r + 0.16, 12, st, CUT);
   D.cyl(x, z, H, H + 1.2, r + 0.05, r + 0.15, 12, br, B, false); D.cyl(x, z, H + 1.2, H + 1.55, r + 0.3, r + 0.75, 12, 0x5a554c, CUT, true); D.cyl(x, z, H + 1.55, H + 1.75, r + 0.75, r + 0.75, 12, 0x5a554c, CUT, true); D.cyl(x, z, H - 0.35, H, r + 0.12, r + 0.25, 12, st, CUT);
   for (const a of [-0.55, 0.35, 1.25, 2.1]) { p.frame(x, 0, z, a); const S = p.draw; for (const y of [4.9, 8.6, 12.2]) win(S, r - 0.02, y, 0, 1.05, 2.2, { cols: 1, rows: 2, trim: st, head: 0.25 }); win(S, r + 0.06, 0.9, 0, 1.15, 2.5, { cols: 1, rows: 1, trim: st, arch: true }); } p.frame();
-  D.box(0.3, H + 0.1, -0.8, 0.9, 0.3, L - 2, 0x5a554c, CUT); D.box(0.16, H - 0.5, -0.8, 0.44, 0.8, L - 2, st, CUT, 'k'); for (let i = 0; i < 16; i++) D.box(0.45, H - 0.25, -11.4 + i * 1.42, 0.5, 0.3, 0.25, 0x5a554c); p.bump(-0.5, r, z - r, z + r, -0.4, H);
+  D.box(0.3, H + 0.1, -0.8, 0.9, 0.3, L - 2, 0x5a554c, CUT); D.box(0.16, H - 0.5, -0.8, 0.44, 0.8, L - 2, st, CUT, 'k'); for (let i = 0; i < 16; i++) D.box(0.45, H - 0.25, -11.4 + i * 1.42, 0.5, 0.3, 0.25, 0x5a554c); p.bump(-0.5, x + r, z - r, z + r, -0.4, H);
 }
 
 /** 3153 Broadway: a brick shop front of the twenties with the gable of an older cottage above it. */

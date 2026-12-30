@@ -22,9 +22,15 @@ export function bush(D: Shape, x: number, y: number, z: number, h: number, r: Rn
   const n = h > 1.1 ? 3 : h > 0.7 ? 2 : 1, a = r() * 6.3, c = tint ?? LEAF[Math.floor(r() * LEAF.length)];
   for (let i = 0; i < n; i++) { const b = a + (i / n) * 6.3, q = n > 1 ? h * (0.2 + r() * 0.12) : 0, s = h * (n > 2 ? 0.3 : 0.38) * (0.9 + r() * 0.3); lump(D, x + Math.cos(b) * q, y - 0.05, z + Math.sin(b) * q, s, h * (i ? 0.6 + r() * 0.3 : 1), r, c + (i % 2 ? 0 : 0x080a04), code); }
 }
-/** A strand of ivy that hangs down from a point on a wall, leaf by leaf. `P` places it: sideways, down, and out from the wall. */
+/** A strand of ivy that hangs down from a point on a wall: a dark band of shade and stems that sways and gets thinner, and over it pointed leaves, by turns to the left and to the right. `P` places it: sideways, down, and out from the wall. */
 export function strand(D: Shape, P: (u: number, y: number, o: number) => number[], h: number, r: Rnd) {
-  let u = 0; for (let y = 0; y < h; y += 0.14 + r() * 0.05) { u += (r() - 0.5) * 0.11; const s = (0.14 + r() * 0.08) * (1 - (0.45 * y) / h), o = 0.02 + r() * 0.07, c = [0x66753a, 0x55682f, 0x748443, 0x4f652f][Math.floor(r() * 4)], t = (r() - 0.5) * 0.08; D.quad(P(u - t, -y + s * 0.5, o * 0.6), P(u + s, -y - s * 0.3 - t, o), P(u + t, -y - s * 1.35, o * 0.4), P(u - s, -y - s * 0.3 + t, o), c, M.IVY); }
+  const n = Math.max(2, Math.round(h / 0.45)), U = [0], W = (y: number) => 0.13 * (1 - 0.8 * (y / h)), at = (y: number) => { const t = Math.min(n - 1e-6, (y / h) * n), i = Math.floor(t); return U[i] + (U[i + 1] - U[i]) * (t - i); };
+  for (let i = 1; i <= n; i++) U.push(U[i - 1] + (r() - 0.5) * 0.16);
+  for (let i = 0; i < n; i++) { const a = (h * i) / n, b = (h * (i + 1)) / n; D.quad(P(U[i] - W(a), -a, 0.015), P(U[i] + W(a), -a, 0.015), P(U[i + 1] + W(b), -b, 0.015), P(U[i + 1] - W(b), -b, 0.015), 0x3b4a26, M.IVY); }
+  for (let y = 0, i = 0; y < h; y += 0.075 + r() * 0.04, i++) {
+    const k = i % 2 ? 1 : -1, l = (0.17 + r() * 0.07) * (1 - (0.35 * y) / h), w = l * 0.36, a = k * (0.35 + r() * 0.6), c = Math.cos(a), s = Math.sin(a), u = at(y) + k * W(y) * 0.45, o = 0.03 + r() * 0.05, q = (d: number, e: number, out: number) => P(u + s * d + c * e, -y - c * d + s * e, out);
+    D.quad(q(0, 0, 0.02), q(l * 0.38, w, o), q(l, 0, o * 0.7), q(l * 0.38, -w, o), [0x66753a, 0x55682f, 0x748443, 0x4f652f][Math.floor(r() * 4)], M.IVY);
+  }
 }
 /** The same bush without its leaves: twigs that fan out from the ground. */
 export function twigs(D: Shape, x: number, y: number, z: number, h: number, r: Rnd) {
@@ -85,7 +91,10 @@ export const walls = (x0: number, x1: number) => (k: Kit) => {
       const lo = (lowAt(side, x) || pathY(x) - 3) - 0.4, hi = pathY(x) - 0.3, a = turn(x), r = dice(x * 3 + side); if (hi - lo < 1.5) continue;
       p.frame(x - k.x, 0, z(x) - k.z, a);
       if (Math.round(x / 8) % 2 === 0) { D.box(0.05, (lo + hi) / 2 - k.y, 0, 0.1, hi - lo, 0.42, COPE, M.CONCRETE, 'k'); D.quad([0.03, lo - k.y, 0.75], [0.03, lo - k.y, 0.5], [0.03, hi - k.y, 0.42], [0.03, hi - k.y, 0.95], 0x8b8174, M.CONCRETE); }
-      if (r() < 0.42) for (let j = 0; j < 7; j++) { const u = (r() - 0.5) * 4.2; strand(D, (a, y, o) => [0.08 + o, hi + 0.62 - k.y + y, u + a], 0.5 + r() * 1.5, r); }
+      if (r() < 0.42) { // it has grown over the cap in one place, longest in the middle
+        const n = 9 + Math.floor(r() * 5), wide = 0.17 * n, long = 0.9 + r() * 1.1;
+        for (let j = 0; j < n; j++) { const v = (j + 0.5) / n - 0.5, u = v * 2 * wide * (0.8 + r() * 0.3); strand(D, (a, y, o) => [0.08 + o, hi + 0.66 - k.y + y, u + a], Math.max(0.3, long * (1 - 2.6 * v * v) * (0.55 + r() * 0.6)), r); }
+      }
       p.frame();
     }
     // Paintings on the side of Bloomingdale Avenue, near the corners, each in a bay of its own between two of the upright joints that stand every 16 m. The six change their order, or every corner would show the same one.
