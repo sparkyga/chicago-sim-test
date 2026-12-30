@@ -38,6 +38,8 @@ const w = new Walker(s), T = 220, [a0, a1, b0, b1] = W.span;
     // Gaps between houses into which nobody fits, from above.
     for (let i = 0, k = 0; i < 4000 && k < 4; i++) { const c = crack(W, F.x0 + 30 + rnd() * (T - 60), F.z0 + 30 + rnd() * (T - 60)); if (!c) continue; k++; gaps++; const e = drop(w, c); if (c.fell) fell++; if (e) jam.push(e); }
   }
+  // Three that once held somebody: between a tower and its neighbor, beside a back stair, and between two houses at the southern edge.
+  for (const [x, z] of [[-266.6, -3810.8], [-2677.25, -2705.85], [-2326.25, 2395.5]]) { await load(s, x, z, 90); for (let k = 0; k < 9; k++) { const c = crack(W, x + ((k % 3) - 1) * 0.25, z + (Math.floor(k / 3) - 1) * 0.25); if (!c) continue; gaps++; const e = drop(w, c); if (c.fell) fell++; if (e) jam.push(e); } }
   t.ok(places > 5e5 && !shut.length, `on foot: ${blocks} blocks with ${places} places; ${tried} players from the doubtful ones all get back to the street (${Object.entries(how).map(([k, v]) => `${v} ${k}`).join(', ')})${list(shut)}`);
   t.ok(gaps > 3 && !jam.length, `on the roofs: nobody gets caught in the ${gaps} gaps that are narrower than a person (${gaps - fell} walk across, ${fell} come out below)${list(jam)}`);
 }

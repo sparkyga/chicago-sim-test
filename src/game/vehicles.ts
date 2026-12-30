@@ -183,8 +183,8 @@ export class Vehicle {
         if (f.kind === 'water' && d.kind !== 'hover' || Math.abs(f.y - y) > Math.max(0.5, d.step * 0.8) && !(f.kind === 'water')) return null;
         if (W.ceiling(px, pz, y + 0.5) < y + d.h + 0.1) return null;
       }
-      const p = W.collision.resolve(px, pz, y - (water ? 0.5 : 0), y + d.h, d.r, water ? 0 : 0.35);
-      if (p.hx || p.hz) return null;
+      const p = W.collision.resolve(px, pz, y - (water ? 0.5 : 0), y + d.h, d.r, water ? 0 : Math.min(0.35, d.step * 0.85));
+      if (p.n) return null; // not the sum of the pushes: between two walls that is nothing
     }
     return y;
   }
@@ -265,7 +265,7 @@ export class Vehicle {
   private helm = 0;
   private idle = 0;
   private mark: [number, number, number] = [0, 0, 0];
-  private drift: { to: [number, number, number]; t: number; way: number } | null = null;
+  private drift: { to: [number, number, number]; t: number; way: number; /** The height it goes to: over a gap it does not sink on the way. */ y: number } | null = null;
 
   /** Is there water under the whole hull, and room for it? */
   private floats(x: number, z: number, yaw: number) { const s = Math.sin(yaw), c = Math.cos(yaw); return this.def.off.every((o) => this.afloat(x - s * o, z - c * o)); }
@@ -308,17 +308,21 @@ export class Vehicle {
     if (this.idle < 2) return;
     this.idle = 0;
     const to = this.wayOff(boat ? 14 : 8, Math.sign(q.fwd) || 1, Math.abs(q.fwd) > 0.3 ? 0 : this.helm);
-    if (to) this.drift = { to, t: 0, way: Math.sign(q.fwd) };
+    if (to) this.drift = { to, t: 0, way: Math.sign(q.fwd), y: boat ? 0 : this.world.floor(to[0], to[1], this.y + this.def.step + 0.1).y };
+    else if (!boat) { // a bus that has come down in a back yard: no room for it far and wide. Then it is taken away and comes again where there is some.
+      const far = this.wayOff(45, Math.sign(q.fwd) || 1, 0, true, 14); if (!far) return;
+      [this.x, this.z, this.yaw] = far; this.y = this.world.floor(this.x, this.z, this.y + 1).y; this.vx = this.vz = this.vy = this.speed = 0; this.grounded = true; this.age = 0; this.spot = [...far]; this.mark = [...far];
+    }
   }
   /** Nearest pose with a clear run the way one wants to go, preferring little turning. Land vehicles may also back out. With `turn`, for a boat that only wants to turn (1 left, -1 right), the nearest one that far round. */
-  private wayOff(far: number, way: number, turn = 0, fall = false): [number, number, number] | null {
+  private wayOff(far: number, way: number, turn = 0, fall = false, near = 0): [number, number, number] | null {
     if (turn) for (let r = 0; r < far; r += 0.75) for (let i = 0; i < (r ? 12 : 1); i++) { const x = this.x + Math.cos(i * 0.5236) * r, z = this.z + Math.sin(i * 0.5236) * r, a = this.yaw + turn * 0.9; if (!this.world.enclosed(x, z) && this.fits(x, z, a) !== null) return [x, z, a]; }
     const boat = this.def.kind === 'water', len = Math.max(...this.def.off) + (boat ? 14 : 5), clear = (x: number, z: number, a: number, d: number, y: number) => {
-      for (let k = boat ? 2 : 1.5; k < len; k += 1.5) { const u = x - Math.sin(a) * k * d, v = z - Math.cos(a) * k * d; if (boat) { if (!this.afloat(u, v)) return false; } else { const e = this.fits(u, v, a, this.world.floor(u, v, y + this.def.step).y); if (e === null) return false; y = e; } }
+      for (let k = boat ? 2 : 0.6; k < len; k += boat ? 1.5 : 0.8) { const u = x - Math.sin(a) * k * d, v = z - Math.cos(a) * k * d; if (boat) { if (!this.afloat(u, v)) return false; } else { const e = this.fits(u, v, a, this.world.floor(u, v, y + this.def.step).y); if (e === null) return false; y = e; } }
       return true;
     };
     let best: [number, number, number] | null = null, cost = 1e9;
-    for (let r = 0; r < far && r < cost; r += boat ? 1 : 0.75) for (let i = 0; i < (r ? 12 : 1); i++) {
+    for (let r = near; r < far && r < cost; r += near ? 3 : boat ? 1 : 0.75) for (let i = 0; i < (r ? 12 : 1); i++) {
       const x = this.x + Math.cos(i * 0.5236) * r, z = this.z + Math.sin(i * 0.5236) * r, y = boat ? undefined : this.world.floor(x, z, this.y + this.def.step + 0.1).y;
       if (this.world.enclosed(x, z) || (boat ? !this.world.surface(x, z).water : fall ? y! > this.y + 1 : Math.abs(y! - this.y) > 1)) continue;
       const shut = r && this.shut(x, z) ? 7 : 0; // the far side of a wall or a dock is for those who have nothing else
@@ -353,7 +357,7 @@ export class Vehicle {
 
   private step(h: number, q: Drive) {
     const k = this.def.kind;
-    if (this.drift) { this.ease(h, q); const f = this.world.floor(this.x, this.z, this.y + 1.2); if (f.kind !== 'water') this.y += (f.y - this.y) * (1 - Math.exp(-10 * h)); this.vy = 0; return; }
+    if (this.drift) { this.ease(h, q); const f = this.world.floor(this.x, this.z, this.y + 1.2); if (f.kind !== 'water') this.y += (Math.max(f.y, this.drift?.y ?? f.y) - this.y) * (1 - Math.exp(-10 * h)); this.vy = 0; return; }
     if (k === 'ground' || k === 'hover') { if (k === 'ground') this.stepGround(h, q); else this.stepSlide(h, q); if (this.live) this.wedged(h, q); return; }
     this.stepAir(h, q);
   }
@@ -373,6 +377,12 @@ export class Vehicle {
   private carried(from: number): boolean {
     const C = this.world.collision, { h, off } = this.def, r = Math.max(this.def.r, 0.4), low = this.y - 0.26; // no less than what its rider needs to get off
     return off.some((o) => { const [x, z] = this.forward(o); return C.narrow(x, z, low, low + h, r, 0.25) && !C.narrow(x, z, from, from + h, r, 0.25); });
+  }
+
+  /** How low it may sink while a part of it is still over a roof or a wall: the edge carries it until that part is past, or the tail would go down through the house. */
+  private edges(up: number): number {
+    let y = -1e9; for (const o of this.def.off) { const f = this.world.floor(...this.forward(o), up); if (f.prism) y = Math.max(y, f.y - 0.6 * this.def.step); }
+    return y;
   }
 
   private stepGround(h: number, q: Drive) {
@@ -396,7 +406,7 @@ export class Vehicle {
     this.cls = m.cls;
     let y = (f.y + b.y) / 2, pitch = Math.atan2(f.y - b.y, d.base);
     if (Math.abs(pitch) > 0.75) { y = Math.max(m.y, Math.min(f.y, b.y)); pitch = Math.max(-0.75, Math.min(0.75, pitch)); }
-    y = Math.max(y, m.y - 0.12);
+    y = Math.max(y, m.y - 0.12, this.edges(up));
     this.vy -= G * h;
     if (this.grounded && q.jump && d.jump) { this.vy = d.jump; this.grounded = false; this.y += 0.02; }
     const from = this.y;
@@ -434,7 +444,8 @@ export class Vehicle {
     this.cls = surf.cls;
     this.speed = -this.vx * s - this.vz * c;
     const [fx, fz] = this.forward(1.3), [bx, bz] = this.forward(-1.3), at = (x: number, z: number) => { const f = W.floor(x, z, this.y + d.step + 0.05), w = W.surface(x, z); return f.kind === 'water' ? Math.max(f.y, w.y) : f.y; };
-    const a = at(fx, fz), b = at(bx, bz), m = at(this.x, this.z), y = Math.max(m, (a + b) / 2) + 0.12 + (surf.water ? Math.sin(this.t * 1.4) * 0.05 : 0);
+    const a = at(fx, fz), b = at(bx, bz), m = at(this.x, this.z), rim = this.edges(this.y + d.step + 0.05), y = Math.max(rim, Math.max(m, (a + b) / 2) + 0.12 + (surf.water ? Math.sin(this.t * 1.4) * 0.05 : 0));
+    if (rim > m + d.step && Math.abs(a - b) > d.step) { const k = Math.sign(b - a) * 3 * h; this.vx -= s * k; this.vz -= c * k; } // it hangs on an edge, and slides off it
     this.vy -= 14 * h;
     const from = this.y;
     this.y += this.vy * h;
@@ -483,12 +494,13 @@ export class Vehicle {
   /** Push the body circles out of walls, turning the body when one end is hit. */
   private walls(h: number, y: number, step: number) {
     const W = this.world, d = this.def;
-    let sx = 0, sz = 0, tq = 0;
+    let sx = 0, sz = 0, tq = 0, far = 0;
     for (const o of d.off) {
       const [px, pz] = this.forward(o), p = W.collision.resolve(px, pz, y, y + d.h, d.r, step), dx = p.x - px, dz = p.z - pz;
-      if (!p.hx && !p.hz) continue;
-      // Far inside something all at once: rising ground has lifted the roof of the bus into a low canopy. Back to where it last fitted.
-      if (Math.hypot(dx, dz) > d.r + 0.5 && Math.hypot(this.x - this.spot[0], this.z - this.spot[1]) < 3) { [this.x, this.z, this.yaw] = this.spot; this.hit(this.speed, 1); this.speed = this.vx = this.vz = 0; return; }
+      if (!p.n) continue;
+      // Far inside something all at once: rising ground has lifted the roof of the bus into a low canopy. Back to where it last fitted; once, for if that place is no better it has to be pushed out.
+      far = Math.max(far, Math.hypot(dx, dz));
+      if (Math.hypot(dx, dz) > d.r + 0.5 && Math.hypot(this.x - this.spot[0], this.z - this.spot[1]) < 3 && this.clear) { this.clear = false; [this.x, this.z, this.yaw] = this.spot; this.hit(this.speed, 1); this.speed = this.vx = this.vz = 0; return; }
       this.x += dx; this.z += dz; sx += dx; sz += dz;
       if (o) tq += (-dx * Math.cos(this.yaw) + dz * Math.sin(this.yaw)) / o;
     }
@@ -498,10 +510,11 @@ export class Vehicle {
       if (d.kind !== 'water' || tq * this.helm >= 0) this.yaw += Math.max(-1.6 * h, Math.min(1.6 * h, tq * 0.6));
     }
     [this.x, this.z] = W.fence(this.x, this.z);
-    this.spot = [this.x, this.z, this.yaw];
+    if (far < d.r * 0.7) { this.spot = [this.x, this.z, this.yaw]; this.clear = true; }
   }
-  /** Where it stood when nothing was in the way: x, z and yaw. */
+  /** Where it stood when nothing much was in the way: x, z and yaw. */
   private spot: [number, number, number] = [NaN, NaN, 0];
+  private clear = false;
   /** Set to 1 by a craft that turns back at the edge of the map by itself, and counts down: then `game/edge.ts` does not turn it as well. */
   edge = 0;
 
