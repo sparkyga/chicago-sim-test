@@ -7,7 +7,7 @@ Files: new in `src/landmarks/hoods/`: `oldtown-corner.ts` (Wells Street at North
 - **`.v2/bin/twin.py`** puts a street photo beside the game from the very same standpoint, upright, and works for 360-degree and flat pictures. `X,Z@CX,CZ` gives a free view at a point from the nearest picture, which is how whole fronts and corners were found that no list has.
 - **`.v2/bin/measure.py`** turns pixels of such a photo into metres on a wall. Heights came out close to the survey (22.7 m against 21.9 at 1551 N Wells), so windows, bands and bays stand where the photo has them. The heading of single pictures is wrong now and then (Piper's Alley): check with a known corner.
 - **`.v2/bin/amend.py`** changes pages where they stand from lines of JSON.
-- 1,190 fronts with a picture on the main streets, 140 sheets; helpers named the differences, 71 buildings (the Crilly row counted once) were then drawn by hand and 236 pages changed or written. The chain gave 225 more houses.
+- 1,190 fronts with a picture on the main streets, 140 sheets; helpers named the differences, 71 buildings (the Crilly row counted once) were then drawn by hand and 236 pages changed or written. The chain gave 221 more houses (206, 6 and 9), with the second look at pictures that were hidden or wrong.
 
 ## Drawn by hand after photos of 2018 to 2024
 
@@ -40,8 +40,10 @@ Triangles against the common branch dfa6ac57 in six views (Wells, North, LaSalle
 
 - Photos show these differ, and nobody has drawn them yet: the Warwick at 1501 N State (round balconies, bands of glass), the stepped low wing of Hemingway House at 1840 N Clark, the white foot of Eugenie Terrace, the tower over 1636 N Wells (strips of glass between white piers), 151 W Schiller (half-round towers of small panes), 41 and 43 E Elm, 79 E Cedar, 1949 N Lincoln, 1332 N Halsted, St. Joseph on Orleans (a pointed arch of glass three storeys high), 1429 N Wells.
 - Astor Street and Lake Shore Drive: 13 of 20 and 8 of 14 pictures were unusable (against the sun, cut off, turned away). What was readable mostly fits. Commons was not searched again for single houses.
-- `$OUT/photos/*/doubt.txt` had 66 houses whose picture does not fit the survey; most are churches, towers and what is drawn by hand.
+- `$OUT/photos/*/doubt.txt` had 49 houses whose picture does not fit the survey; most are churches, towers and what is drawn by hand.
 - Two narrow walks by hand, 1058,576 (Menomonee) and 146,1628 (Halsted): not looked at after the rule for walks changed.
 - Side streets in snow and at dusk: twelve places looked at, not every street.
 
 Checks of the second part: `book` 10/10, `papers` 33/33, `fronts` 9/9, `visit` 12/12, `free` 12/12. `houses` 3/4: the red one is the list of buildings with things made by hand, red all over the city until `hung.ts` is made again.
+
+The helpers' lines are in `.v2/photos/lines/`; `KEPT=1 book.py` writes the same three files again, compared byte by byte. The two barns of the zoo's farm and 1831 N Larrabee are out of the lines on purpose.

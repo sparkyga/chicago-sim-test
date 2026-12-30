@@ -140,7 +140,6 @@ export const wickerparkhouses: Page[] = [
   { at: [-2593, 1747.5], what: '2136 W Crystal, 1997: three storeys, three flats, red brick (county, survey)', ...LINTELS, floors: 3, flat: true, high: 12.9, wall: 0x94523f, side: 0x9a7565, door: 0.82, roof: 0xdcdad3 },
   { at: [-2592, 1794.3], what: '2139 W Crystal, 1997: three storeys, three flats, tan brick (county, survey)', ...BLOCKFOOT, floors: 3, flat: true, high: 12.9, wall: 0xa88a6c, side: 0xa88a70, frame: 'white', door: 0.82, roof: 0xdcdad3 },
   // Dean.
-  { at: [-1681.3, 1435.7], what: '1349 N Dean, 1879: three storeys, six flats, its yard cut out of the back (county, survey)', ...CORNICED, floors: 3, flat: true, wall: 0xa9684c, side: 0x9a7565 },
   // Elk Grove.
   { at: [-1926.2, 1275.4], what: '1410 N Elk Grove, 2025: three storeys, new in 2025, a building site in the photo of that spring (air) (county, survey)', ...DEEP, floors: 3, flat: true, wall: 0xbdb9ae, side: 0x9b978e, round: true, roof: 0xc3c0b8 },
   { at: [-1969.9, 1174.5], what: '1443 N Elk Grove, 2007: three storeys, one family, pale stone front (county, permit, survey)', ...MANSE, floors: 3, flat: true, wall: 0xc3b69d, side: 0xc3b69d, round: true, frame: 'black', door: 0.82, roof: 0x9c9a95 },

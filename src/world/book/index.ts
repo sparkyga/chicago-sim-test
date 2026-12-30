@@ -17,6 +17,8 @@ export interface Page {
   high?: number;
   /** A flat roof, where the survey guessed a pitched one. It ends a little over the eave of the pitched one, or at `high`. */
   flat?: boolean;
+  /** `flat` also where something made by hand hangs on the house: whoever drew that drew it on a flat roof. */
+  level?: boolean;
   /** The other way round: a pitched roof whose triangle a photo shows where the survey guessed a flat one. Height of its edge and of its ridge over the ground, and which way the ridge runs, in degrees from east to north. */
   gable?: [eave: number, ridge: number, way: number];
   /** The same for a roof that falls to all four sides. */
@@ -44,8 +46,8 @@ export interface Page {
   over?: 'one' | 'even';
   /** Openings side by side on the second floor (the first, if there is no other), the sides of a bay included, and, where somebody has looked, each of them from left to right with its number of sashes: B is the bay, w one wide pane, as in `3 1` or `1 B`. */
   row?: number; sashes?: string;
-  /** How many windows are in the triangle of a pitched roof: none, one, two, or three with a higher one in the middle. */
-  attic?: 0 | 1 | 2 | 3;
+  /** How many windows are in the triangle of a pitched roof: none, one, two, three side by side, or 4 for a wide one with a round top. */
+  attic?: 0 | 1 | 2 | 3 | 4;
   /** The colour of the front door, as in 0x8a1f1a. */
   leaf?: number;
   /** Shops: the colour of the frames and the panels under the panes, and that of the awnings. With `cloth` every shop of the house has an awning. */

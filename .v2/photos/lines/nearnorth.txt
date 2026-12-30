@@ -1,0 +1,26 @@
+-383,1042.6|2023-07|0.057|y|1|0|flat|brick red|cream|none|C|flat|wide 5 white|none|curve|shop clothes|brick piers between tall glass, low curved top in the middle|-|-
+6.9,1371.6|2018-07|0.000|p|-|-|flat|concrete white|=|none|-|-|tall 4 black|none|-|home|old factory loft, at least three floors, large windows, low basement windows|-|-
+88.5,1091.4|2022-10|0.001|p|3|0|flat|brick darkred|grey|none|-|-|tall 8 white|hood|cornice|shop -|long row, windows in pairs, small gable in the middle, dark shopfronts|-|-
+121.3,1140.7|2022-10|0.008|y|3|0|flat|brick darkred|grey|round LR 2-3|-|-|tall 8 black|stone|step|shop bar|corner turret with dark pointed dome right, grey metal bays|-|-
+281.4,1310.3|2022-10|0.007|y|2|0|flat|brick red|cream|none|C|recess|tall 9 white|none|plain|home|large public building, grey metal upper part, tall windowless pale block on top|-|-
+557,2229.3|2024-04|0.000|p|4|-|flat|brick darkgrey|=|none|-|-|tall 3 white|none|plain|home|nearly blank dark block, narrow scattered windows, low dark wall before it|-|-
+600.2,1578.2|2022-10|0.062|y|2|0|flat|brick darkred|cream|none|R|recess|tall 3 black|stone|cornice|shop bar|stepped stone bands join window heads, grey metal cornice|-|-
+629.2,1613.4|2022-10|0.043|y|2|0|flat|boards brown|black|none|R|recess|wide 1 black|none|plain|shop office|dark frame round wood front, one window band, small set back roof block|-|-
+732.5,1705.7|2022-10|0.038|p|5|-|flat|panels lightgrey|=|none|-|-|tall 13 black|none|plain|-|long modern block, blue glass strip in the middle, open pillars below|-|-
+876.1,1871|2022-10|0.047|p|9|0|flat|brick red|cream|none|-|-|pair 8 black|none|plain|home|pale top floor, glazed corners, balconies set in the front|-|-
+1085.2,1968.9|2019-07|0.000|y|1|0|gable|stone limestone|=|none|C|recess|wide 1 black|stone|eave|home|church, pale middle slab, tall pointed glass door, green metal strips|-|-
+1235.9,2035.2|2022-11|0.091|y|-|-|flat|brick tan|grey|none|-|-|-|-|plain|home|blank brick block with thin grey bands, glass link and lower wing left|-|-
+1316.9,1846.4|2022-11|0.014|y|3|0|flat|brick brown|=|none|C|recess|wide 2 white|none|plain|shop -|two blocks with tall recessed entrance between, striped awning right|-|-
+1322.4,2117|2022-11|0.112|y|18|-|flat|concrete cream|=|none|-|-|wide 2 black|none|plain|home|tall slab, two vertical window strips on blank narrow side|-|-
+1338.3,2048.4|2022-11|0.112|y|3+b|-|flat|brick red|cream|none|-|-|triple 3 white|stone|cornice|home|school, pale stone base, big white cornice, stone corner blocks, playground before|-|-
+1387.7,1893.5|2024-05|0.010|y|1+a3|3|gable|stone limestone|=|none|C|recess|wide 1 black|stone|eave|home|church, huge pointed window, green tiled gable, bell tower right|-|-
+1393.1,2099.2|2024-05|0.008|p|9|-|flat|concrete cream|=|none|-|-|tall 5 black|none|plain|home|tower with full height pale ribs, dark window strips, brick garden wall|-|-
+1396.3,1832.9|2024-05|0.064|y|3|0|flat|stucco brown|=|none|-|-|tall 5 black|none|plain|home|two tall window bands left, blank wall right, nearly closed ground floor|-|-
+1397,2037.7|2024-05|0.022|p|3|-|-|brick red|=|none|R|recess|-|-|-|home|ivy, stone ground floor, round arches over door and window|black|-
+1397,2043.3|2024-05|0.021|p|-|-|-|brick red|=|none|R|recess|tall 2 white|-|-|home|ivy over the front, stone ground floor, round arches over door and window|-|-
+1441,2041.6|2024-05|0.061|y|3|-|flat|brick darkred|black|slant LR 2-3|-|-|tall 12 white|none|cornice|home|long corner block, dark metal bays, dark cornice|-|-
+1447,2144|2024-05|0.033|y|4|0|flat|brick tan|=|none|L|recess|tall 3 black|none|-|home|pale stone frame round the door, thin ledge over ground floor, ivy right|black|-
+1449,2117.2|2024-05|0.015|y|4|0|flat|brick brown|black|none|-|-|tall 3 black|none|plain|home|windows in three vertical strips with dark panels, stone ornaments between|-|-
+1449.6,2105.2|2024-05|0.012|p|2+b|2|flat|brick tan|=|slant R 1-2|L|awning|tall 4 black|none|plain|home|round green awning, iron fence, front painted tan|-|-
+1456.8,1896.8|2024-05|0.010|y|1|0|gable|stone tan|grey|none|R|recess|wide 1 grey|stone|eave|home|church, steep gable with cross, pointed window, low grey stone wing right|-|-
+1464,2091|2024-05|0.012|y|2|9|gable|brick orange|cream|none|C|recess|-|round|gable|home|church with two square towers, three arched doors, cross, wide stairs|-|-

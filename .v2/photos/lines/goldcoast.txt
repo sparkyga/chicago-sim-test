@@ -1,0 +1,11 @@
+1544.9,1369.5|2019-12|0.000|p|3|-|flat|brick tan|black|none|-|-|pair 2 black|none|plain|-|corner house, blank windowless side wall, bare vines on brick|-|-
+1557.3,1027.6|2023-07|0.042|y|5|0|flat|brick darkred|=|none|R|porch|tall - grey|none|plain|-|glazed top floor, overhanging blind brick band, row of narrow windows|-|-
+1563.5,1187.4|2023-07|0.022|p|2|5|flat|stone tan|black|square R 1-2|L|flat|tall 3 black|none|cornice|home|heavy black cornice, iron stair rails, planted window boxes|-|-
+1569.1,1187.2|2023-07|0.021|p|2|-|flat|stone tan|=|-|L|-|tall 3 black|none|-|home|small iron balconies at the tall ground floor windows|-|-
+1574.8,1187.1|2023-07|0.022|y|2+b|5|flat|stone tan|black|square R 1-2|L|flat|tall 3 black|none|cornice|home|heavy black cornice, flower boxes with iron rails, tall black door|black|-
+1580.6,1187.1|2023-07|0.022|y|2+b|5|flat|stone tan|black|square L 1-2|R|flat|tall 3 black|none|cornice|home|corner house, broad black ground floor window, flower box, iron rails|-|-
+1608.2,1010.9|2023-07|0.026|y|4|0|flat|brick orange|cream|none|C|-|pair 8 -|none|stone|-|raised middle part, pale stone bands, long institutional block|-|-
+1812.3,1067|2023-07|0.003|p|1|-|hip|brick red|cream|none|C|-|tall 2 black|none|eave|home|low coach house, broad pale band under the eaves, lawn in front|-|-
+1919.9,1799.9|2019-12|0.000|p|3|-|flat|stone tan|black|slant R 2-3|L|-|tall 4 black|-|gable|home|dark metal oriel with pointed pyramid gable, iron fence|-|-
+1941.4,1804|2019-12|0.000|y|3|-|flat|stone tan|black|slant C 2|L|recess|tall 3 black|none|cornice|home|round arched door and window, dark oriel, arched top window, iron fence|-|-
+1949.3,1376|2026-06|0.013|y|20|-|flat|brick red|white|none|-|-|triple 2 white|none|plain|home|tall slab tower, two columns of ribbon windows, blank brick band on top|-|-
