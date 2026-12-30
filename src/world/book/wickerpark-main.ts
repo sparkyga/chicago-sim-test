@@ -23,7 +23,6 @@ export const wickerparkmain: Page[] = [
   { at: [-2210.4, 1898.8], what: '1947 W Division; after a street picture of 2018', wall: 0xa07c6d, win: 'small', head: 'none', top: 'coping', bay: 'none' },
   { at: [-2542.3, 1907], what: '2123 W Division; after a street picture of 2026', kind: 'store', wall: 0x3c4143, frame: 'black', win: 'pair', head: 'none', top: 'coping', bay: 'none', shop: true, sells: 'restaurant' },
   { at: [-931.5, 2272.3], what: '984 N Milwaukee at Augusta: four floors of dark red brick round the corner, bands of stone, shops all along; after a street picture of 2019', kind: 'store', floors: 4, flat: true, wall: 0x70443e, side: 0x70443e, trim: 'limestone', head: 'stone', win: 'pair', top: 'coping', edge: 'band', marks: ['belt'], round: true, shop: true, bay: 'none' },
-  { at: [-1015.1, 2175.9], what: '1030 N Milwaukee; after a street picture of 2019', kind: 'frame', wall: 0xdcddda, trim: 'white', frame: 'black', top: 'gable', bay: 'slant', shop: true, sells: 'gym' },
   { at: [-1098.1, 2127], what: '1058 N Milwaukee; after a street picture of 2019', kind: 'brick', wall: 0x835046, flat: true, top: 'coping', shop: false },
   { at: [-1204.2, 2020.9], what: '1112 N Milwaukee; after a street picture of 2019', wall: 0x7e483f, side: 0x7e483f, trim: 'limestone', marks: ['belt'] },
   { at: [-1264.9, 1969.1], what: '1138 N Milwaukee; after a street picture of 2019', wall: 0x714940, trim: 'limestone' },

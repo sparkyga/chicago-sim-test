@@ -27,6 +27,8 @@ export const PARTS: Record<string, Part<Page[]>> = {
   lakevieweast: part(() => import('./lakevieweast'), (m) => m.lakevieweast),
   lakevieweast2: part(() => import('./lakevieweast-south'), (m) => m.sides),
   broadway: part(() => import('./broadway'), (m) => m.broadway),
+  milwaukeephotos: part(() => import('./milwaukee-photos'), (m) => m.milwaukeePhotos),
+  ballparkphotos: part(() => import('./ballpark-photos'), (m) => m.ballparkPhotos),
   wrigleyville: part(() => import('./wrigleyville'), (m) => m.wrigleyville),
   southport: part(() => import('./southport'), (m) => m.southport),
   southportflats: part(() => import('./southport-flats'), (m) => m.southportFlats),
@@ -56,6 +58,7 @@ export const PARTS: Record<string, Part<Page[]>> = {
   civic: part(() => import('./civic'), (m) => m.civic),
   diversey: part(() => import('./diversey'), (m) => m.diversey),
   lincolnnorthSides: part(() => import('./lincolnnorth-sides'), (m) => m.lincolnnorthSides),
+  lincolnnorthMain: part(() => import('./lincolnnorth-main'), (m) => m.lincolnnorthMain),
 };
 
 /** The squares of 256 m in which each part has pages, as [x, z] of their corners one after the other. The build writes them down (vite.config.ts); without them every part is loaded at once. */

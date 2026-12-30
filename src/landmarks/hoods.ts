@@ -21,6 +21,7 @@ export const HOODS: Parts = {
   gooseisland: part(() => import('./hoods/gooseisland'), (m) => m.gooseisland),
   depaul: part(() => import('./hoods/depaul'), (m) => m.depaul),
   lincolnnorth: part(() => import('./hoods/lincolnnorth'), (m) => m.lincolnnorth),
+  mainstreets: part(() => import('./hoods/lincolnnorth-main'), (m) => m.mainstreets),
   lincolnwest: part(() => import('./hoods/lincolnwest'), (m) => m.lincolnwest),
   lincolneast: part(() => import('./hoods/lincolneast'), (m) => m.lincolneast),
   parks: part(() => import('./hoods/parks'), (m) => m.parks),
@@ -37,6 +38,7 @@ export const HOODS: Parts = {
   racine: part(() => import('./hoods/racine'), (m) => m.racine),
   civicSpires: part(() => import('./hoods/civic-spires'), (m) => m.civicSpires),
   civic: part(() => import('./hoods/civic'), (m) => m.civic),
+  milwaukeePhotos: part(() => import('./hoods/milwaukee-photos'), (m) => m.milwaukeePhotos),
   diversey: part(() => import('./hoods/diversey'), (m) => m.diversey),
   cityPlaygrounds: part(() => import('./hoods/playgrounds'), (m) => m.cityPlaygrounds),
 };

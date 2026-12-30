@@ -1,86 +1,82 @@
 #!/usr/bin/env python3
-"""rows: houses of a street in walking order, each with its street photo above the same house in the game, seen from the same place through the same frame.
+"""rows: the buildings that drives with an ordinary camera saw, street by street, house after house, each with its photo above the game from the same standpoint.
 
-  .venv/bin/python .v2/bin/rows.py outdir "West North Avenue" [S|N|E|W]      sheets of ten; a side is the side of the street the houses stand on
-  .venv/bin/python .v2/bin/rows.py outdir X,Z [X,Z …]                        these houses only
-  FROM=0 TO=40 (a piece)   BOX=x0,x1,z0,z1 (only inside)   K=1 (the second best picture instead of the best)   YEAR=2019   GAME=1 (only the game's half again, photos from the last run)   SEASON=winter
-Needs `game-up`. Writes outdir/NN.jpg, and outdir/index.txt: number | x,z | address | year of the photo | page of the book. The camera of a photo may be off by some metres: check with the neighbours."""
-import concurrent.futures as F, glob, gzip, json, math, os, re, subprocess, sys
-if len(sys.argv) < 3: print(__doc__); sys.exit()
-ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../..'); os.chdir(ROOT); sys.path[:0] = ['pipeline', '.v2/bin']
-import numpy as np, shapely; from PIL import Image, ImageDraw
-import look, straight, frames
-O, K, W, H = sys.argv[1], int(os.environ.get('K', 0)), 384, 344; os.makedirs(O + '/g', exist_ok=True)
-G, T, L = frames.G, frames.T, []
-def at(x, z): k = T.query(shapely.Point(x, -z), predicate='intersects'); return G[int(k[0])] if len(k) else None
-if re.match(r'-?[\d.]+,-?[\d.]+$', sys.argv[2]): P = [tuple(map(float, a.split(','))) for a in sys.argv[2:]]
-else:
-    P = []; side = sys.argv[3] if len(sys.argv) > 3 else ''
-    for b in G:
-        if (b['tags'] or {}).get('addr:street') != sys.argv[2]: continue
-        q = b['poly'].representative_point()
-        if b['poly'].area < 55 or (b['tags'] or {}).get('building') in ('garage', 'garages', 'shed'): continue
-        n = int((re.match(r'\d+', b['tags'].get('addr:housenumber', '0')) or [0])[0]); odd = {'S': 1, 'N': 0, 'E': 1, 'W': 0}.get(side)
-        if odd is None or n % 2 == odd: P.append((q.x, -q.y, n))
-    P.sort(key=lambda p: (p[2] % 2, p[2]))
-    if any(p for p in P): xs = os.environ.get('BOX'); P = [p for p in P if not xs or (lambda b: b[0] <= p[0] <= b[1] and b[2] <= p[1] <= b[3])(list(map(float, xs.split(','))))]
-P = P[int(os.environ.get('FROM', 0)):int(os.environ.get('TO', 9999))]
-subprocess.run(['node', '.v2/bin/pages.mjs', O + '/pages.json'], check=True, stdout=subprocess.DEVNULL); PG = json.load(open(O + '/pages.json'))['pages']; PT = shapely.STRtree([shapely.Point(p[0], -p[1]) for p in PG])
-for p in P:
-    b = at(p[0], p[1])
-    if not b: continue
-    q = b['poly'].representative_point(); v = frames.best(b, since=os.environ.get('YEAR', '2017'))
-    if not v: continue
-    i = PT.query(b['poly'].buffer(0.3), predicate='intersects')
-    t = b['tags'] or {}; L.append(dict(b=b, v=v, x=round(q.x, 1), z=round(-q.y, 1), who=f"{t.get('addr:housenumber', '')} {t.get('addr:street', '')}".strip(), page=(PG[int(min(i))][3] if len(i) else '')))
-def frame(b, a):
-    """How the house stands in the frame of one picture: the same rays are used for the game."""
-    g = b['poly']; cx, cz = a[8], a[9]; pts = a[10]; c = g.centroid; b0 = math.atan2(c.x - cx, c.y + cz); A = [(math.atan2(x - cx, y + cz) - b0 + math.pi * 3) % (2 * math.pi) - math.pi for x, y in pts]; t0 = b0 + (min(A) + max(A)) / 2; f = (math.sin(t0), math.cos(t0))
-    near = max(4, min(math.hypot(x - cx, y + cz) for x, y in pts)); m = 0; hw = min(1.25, max(math.tan(min(1.2, (max(A) - min(A)) / 2)) * 1.25, 5.5 / near)); high = b.get('h') or 8
-    top = min(1.7, (high + 1.8 - 2.2) / near); low = -min(0.5, 2.8 / near); return dict(pic=a, cx=cx, cz=cz, yaw=math.atan2(-f[0], f[1]), f=f, m=m, s=max(hw * 2 / W, (top - low) / H), mid=(top + low) / 2)
-def rays(l, M_, step=1):
-    """Where each ray of the frame meets the picture, in parts of its width and height; nan outside."""
-    a = l['pic']; w, h = M_.get('width') or 2048, M_.get('height') or 1536; R = straight.rot(M_['computed_rotation']); x = np.arange(0, W, step); y = np.arange(0, H, step)
-    u = l['m'] + (x - W / 2) * l['s']; v = l['mid'] + (H / 2 - y) * l['s']; f = np.array([*l['f'], 0.0]); r = np.array([f[1], -f[0], 0.0]); C = (f[None, None, :] + u[None, :, None] * r + v[:, None, None] * np.array([0, 0, 1.0])) @ R.T
-    if a[5]: return ((np.arctan2(C[..., 0], C[..., 2]) / (2 * math.pi) + 0.5) % 1), 0.5 + np.arctan2(C[..., 1], np.hypot(C[..., 0], C[..., 2])) / math.pi
-    k = M_.get('camera_parameters') or [0.85, 0, 0]; zz = np.where(C[..., 2] > 0.05, C[..., 2], np.nan); xn, yn = C[..., 0] / zz, C[..., 1] / zz; M = max(w, h)
-    if M_.get('camera_type') == 'fisheye': rr = np.hypot(xn, yn) + 1e-9; th = np.arctan(rr); q = th * (1 + k[1] * th ** 2 + k[2] * th ** 4) / rr
-    else: rr = xn ** 2 + yn ** 2; q = np.where(rr < 2.5, 1 + k[1] * rr + k[2] * rr ** 2, np.nan)
-    px, py = 0.5 + xn * q * k[0] * M / w, 0.5 + yn * q * k[0] * M / h; bad = ~((px >= 0) & (px < 1) & (py >= 0) & (py < 1)); px, py = np.where(bad, np.nan, px), np.where(bad, np.nan, py)
-    return (1 - px, 1 - py) if R[1][2] > 0.5 else (px, py)  # a camera hung upside down: its pictures are kept turned upright, its rotation is not
-def pick(l):
-    """The picture that has most of the house, new ones first where it is even."""
-    best = None
-    for n, a in enumerate(l['v'][K:]):
-        q = {**l, **frame(l['b'], a)}
-        try:
-            m_ = straight.meta(a[0]); 
-            if not m_.get('computed_rotation'): continue
-            px, _ = rays(q, m_, 16); sc = float(np.mean(~np.isnan(px[:, 5:-5]))) - n * 0.06
-        except Exception as e: print('pick', a[0], str(e)[:80], file=sys.stderr); continue
-        if not best or sc > best[0]: best = (sc, q, m_)
-    return best
-def photo(l):
-    a = l['pic']
-    try:
-        im = np.asarray(Image.open(straight.get(l['meta']['thumb_2048_url'], f'i_{a[0]}.jpg')).convert('RGB')); h, w = im.shape[:2]; px, py = rays(l, l['meta']); bad = np.isnan(px) | np.isnan(py)
-        o = im[np.clip(np.nan_to_num(py) * h, 0, h - 1).astype(int), np.clip(np.nan_to_num(px) * w, 0, w - 1).astype(int)]; o[bad] = (40, 40, 60); return Image.fromarray(o)
-    except Exception as e: print('photo', l['x'], l['z'], str(e)[:90], file=sys.stderr); return None
-with F.ThreadPoolExecutor(4) as X: Z = list(X.map(pick, L))
-L = [{**z[1], 'meta': z[2], 'cover': z[0]} for z in Z if z]
-if not os.environ.get('GAME'):
-    with F.ThreadPoolExecutor(4) as X:
-        for n, im in enumerate(X.map(photo, L)): (im or Image.new('RGB', (W, H), (70, 0, 0))).save(f'{O}/g/p{n}.png')
-json.dump([[l['cx'], l['cz'], l['yaw'], l['m'], l['mid'], l['s']] for l in L], open(O + '/g/spots.json', 'w'))
-subprocess.run(['node', '.v2/bin/rows.cjs', O + '/g', str(W), str(H)], check=True)
-FACT = {}
-for f in glob.glob(os.environ.get('OUT', '/tmp/v2out') + '/w/facts.txt'):
-    for l in open(f): FACT[l.split(' | ')[0]] = l
-with open(O + '/index.txt', 'w') as f:
-    for n, l in enumerate(L): f.write(f"{n} | {l['x']},{l['z']} | {l['who']} | {l['pic'][1]} | {l['page'][:140]} | {' | '.join(FACT.get(str(l['x']).removesuffix('.0') + ',' + str(l['z']).removesuffix('.0'), '').strip().split(' | ')[2:6])[:420]}\n")
-for k in range(0, len(L), 10):
-    A = Image.new('RGB', ((W + 4) * 5, (H * 2 + 24) * 2), (15, 15, 15)); d = ImageDraw.Draw(A)
-    for j, l in enumerate(L[k:k + 10]):
-        x, y = (j % 5) * (W + 4), (j // 5) * (H * 2 + 24); d.text((x + 3, y + 3), f"{k + j}  {l['who']}  {l['pic'][1][:7]}  {l['x']},{l['z']}", fill=(255, 255, 120)); A.paste(Image.open(f'{O}/g/p{k + j}.png'), (x, y + 16)); A.paste(Image.open(f'{O}/g/g{k + j}.jpg'), (x, y + 18 + H))
-    A.save(f'{O}/{k // 10:02d}.jpg', quality=82)
-print(len(L), 'houses', O)
+  .venv/bin/python .v2/bin/rows.py list > $OUT/rows.json        every building of .v2/flat.json with a picture (needs `photo` once for the pages)
+  .venv/bin/python .v2/bin/rows.py spots rows.json "W Addison" > spots.json     the standpoints of a street, `.` for all, for tour.cjs (--cols 1 --rows 1 --size 840x630 --near 140)
+  .venv/bin/python .v2/bin/rows.py sheet rows.json "W Addison" tourdir outdir [per]     sheets, photo above, game below, to one scale; tourdir is the tour of ALL rows. Red: the ends of the building and its measured height, yellow: its neighbors"""
+import json, math, os, re, sys, collections, importlib.machinery, importlib.util
+sys.path.insert(0, 'pipeline'); a = sys.argv[1:]
+if not a: print(__doc__); sys.exit()
+def photo():
+    sys.argv = ['photo', '--none']; os.environ['SRC'] = 'karta'
+    src = re.split(r"\nimport shapely.ops\n", open('.v2/bin/photo').read())[0]; m = {'__file__': os.path.abspath('.v2/bin/photo'), '__name__': 'photo'}; exec(compile(src + '\nimport shapely.ops\n', 'photo', 'exec'), m); return m
+SH = {'North': 'N', 'West': 'W', 'Avenue': 'Ave', 'Street': 'St', 'Road': 'Rd', 'Drive': 'Dr'}
+if a[0] == 'list':
+    m = photo(); import shapely; out = []; pages = json.load(open(os.environ['OUT'] + '/pages.json')); Q = shapely.STRtree([shapely.Point(p[0], -p[1]) for p in pages['pages']]); HQ = shapely.STRtree([shapely.Point(p[0], -p[1]) for p in pages['hung']])
+    cam = [p for v in m['FLAT'].values() for p in v['p']]; CT = shapely.STRtree([shapely.Point(p[0], -p[1]) for p in cam])
+    roads = [l for l in m['osm']['lines'] if l[3].get('highway') in ('primary', 'secondary', 'tertiary', 'residential', 'unclassified', 'living_street', 'trunk') and l[3].get('name')]; RT = shapely.STRtree([l[1] for l in roads])
+    for b in m['H']:
+        P = b['poly']
+        if P.area < 40 or not len(CT.query(P, predicate='dwithin', distance=45)): continue
+        r = P.representative_point(); L = m['best'](r.x, -r.y); L = [p for p in L if p[4] < 42]
+        if not L: continue
+        p = L[0]; q = shapely.Point(p[9], -p[10]); rd = roads[RT.nearest(q)]; st = rd[3]['name']; ln = rd[1]; t = b.get('tags') or {}; s = ln.project(r); A, B = ln.interpolate(max(0, s - 2)), ln.interpolate(min(ln.length, s + 2)); side = 1 if (B.x - A.x) * (r.y - A.y) - (B.y - A.y) * (r.x - A.x) > 0 else -1
+        e = shapely.ops.nearest_points(q, P)[1]; ns = abs(B.y - A.y) > abs(B.x - A.x); sd = ('E' if r.x > ln.interpolate(s).x else 'W') if ns else ('N' if r.y > ln.interpolate(s).y else 'S')
+        pg = [pages['pages'][i] for i in Q.query(P.buffer(0.2), predicate='intersects')]; hu = len(HQ.query(P.buffer(0.2), predicate='intersects'))
+        c = P.centroid; out.append(dict(x=round(r.x, 1), z=round(-r.y, 1), st=st, side=sd, k=round(-c.y if ns else c.x, 1), adr=f"{t.get('addr:housenumber', '')} {t.get('addr:street', '')}".strip(), name=t.get('name', ''), h=round(b.get('h') or 0, 1), area=round(P.area), year=b.get('year'), fl=b.get('levels'), page=[g[3] for g in pg][:2], made=bool(hu or any(g[2] for g in pg)), pic=[list(q) for q in L[:4]], c=[round(c.x, 1), round(-c.y, 1)], e=[round(e.x, 1), round(-e.y, 1)]))
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import flat; two = []
+    for o in out:
+        for w in range(max(1, len(flat.walls(m, o)))): two.append({**o, 'w': w})
+    out = two; out.sort(key=lambda o: (o['st'], o['side'], o['k'], o['w']))
+    for i, o in enumerate(out): o['i'] = i
+    json.dump(out, sys.stdout); C = collections.Counter((o['st'], o['side']) for o in out)
+    print(len(out), *[f'{k[0]} {k[1]}: {v}, {sum(1 for o in out if (o["st"], o["side"]) == k and not o["page"])} without a page' for k, v in sorted(C.items())], sep='\n', file=sys.stderr); sys.exit()
+R = json.load(open(a[1]))
+R = [o for o in R if re.search(a[2], o['st'] + ' ' + o['side'])]
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import flat, shapely; m = photo(); FT = math.tan(math.radians(30)); SIZE = (840, 630); PPM = 28
+def geo(o):
+    """The front as a line, its ends seen from the street, and how far off the eye stands: never in a house across."""
+    w = flat.wall(m, o)
+    if not w: ex, ez = o['e']; cx, cz = o['c']; l = math.hypot(ex - cx, ez - cz) or 1; nx, nz = (ex - cx) / l, (ez - cz) / l; ax, az = ex, ez; t0, t1 = -5, 5; ux, uz = nz, -nx
+    else:
+        ax, az, bx, bz, nx, nz = w; ux, uz = nz, -nx
+        if (bx - ax) * ux + (bz - az) * uz < 0: ax, az, bx, bz = bx, bz, ax, az
+        t = [(x - ax) * ux + (-y - az) * uz for x, y in m['front'](o['x'], o['z'])['poly'].exterior.coords]; t0, t1 = min(t), max(t)
+        if t1 - t0 > 34: t0, t1 = max(t0, (t0 + t1) / 2 - 17), min(t1, (t0 + t1) / 2 + 17)
+    s = (t0 + t1) / 2; d = max(21 if o['h'] < 15 else 27, (t1 - t0 + 10) / 2 / FT * 0.75); p = (ax + ux * s, az + uz * s); r = shapely.LineString([(p[0] + nx * 1.5, -(p[1] + nz * 1.5)), (p[0] + nx * d, -(p[1] + nz * d))]); q = shapely.Point(p[0], -p[1])
+    for i in m['T'].query(r, predicate='intersects'):
+        if m['H'][int(i)] is not m['front'](o['x'], o['z']): d = min(d, max(9, m['H'][int(i)]['poly'].distance(q) - 1.5))
+    return ax, az, nx, nz, ux, uz, t0, t1, d
+if a[0] == 'spots':
+    S = []
+    for o in R:
+        ax, az, nx, nz, ux, uz, t0, t1, d = geo(o); s = (t0 + t1) / 2; x, z = ax + ux * s + nx * d, az + uz * s + nz * d
+        S.append([round(x, 1), round(z, 1), 2.4, round(math.atan2(nx, nz), 4), 0.0, o['adr'][:24]])
+    json.dump(S, sys.stdout); print(len(S), file=sys.stderr); sys.exit()
+from PIL import Image, ImageDraw
+per = int(a[5]) if len(a) > 5 else 5; os.makedirs(a[4], exist_ok=True); W = 500
+for n in range(0, len(R), per):
+    cells = []
+    for o in R[n:n + per]:
+        ax, az, nx, nz, ux, uz, t0, t1, far = geo(o); hi = min(o['h'] + 3, 20); wide = t1 - t0 + 10; sc = min(27, (W - 6) / wide); size = (int(wide * sc), int((hi + 1.2) * sc)); ims = []
+        for im, dist, i, _ in (flat.flat(m, o, 2, pad=5, ppm=40, up=hi) if flat.wall(m, o) else []):
+            im = im.resize(size); d = ImageDraw.Draw(im)
+            for q in m['T'].query(shapely.Point(o['c'][0], -o['c'][1]), predicate='dwithin', distance=45):
+                P = m['H'][int(q)]['poly']; v = [((x - ax) * nx + (-y - az) * nz, (x - ax) * ux + (-y - az) * uz) for x, y in P.exterior.coords]; near = max(p[0] for p in v)
+                if abs(near) > 5: continue
+                g = [p[1] for p in v if p[0] > near - 3]; own = m['H'][int(q)] is m['front'](o['x'], o['z'])
+                for e in (min(g), max(g)):
+                    if t0 - 5 < e < t1 + 5: x = (e - t0 + 5) * sc; d.line([(x, 0), (x, 14 if own else 8)], fill=(255, 0, 0) if own else (255, 200, 0), width=3)
+            y = (hi - o['h']) * sc; d.line([(0, y), (12, y)], fill=(255, 0, 0), width=3); ims.append((im, f'2022 {dist:.0f} m'))
+        if not ims:
+            for p in [tuple(p) for p in o['pic']][:2]:
+                try: im = m['picture'](p); im.thumbnail((W - 6, 420)); ims.append((im, f'{p[3]} {p[4]} m {p[5]} deg')); break
+                except Exception as e: print('not read', o['adr'], str(e)[:60])
+        g = Image.open(f"{a[3]}/{o['i']:02d}.jpg"); k = SIZE[1] / 2 / (far * FT); w = wide * k; y0, y1 = SIZE[1] / 2 - (hi - 2.4) * k, SIZE[1] / 2 + 3.6 * k
+        g = g.crop((int(SIZE[0] / 2 - w / 2), int(y0), int(SIZE[0] / 2 + w / 2), int(y1))).resize((size[0], size[1])); ims.append((g, 'game')); cells.append((o, ims))
+    HP = max(sum(i[0].height + 3 for i in c[1]) for c in cells); O = Image.new('RGB', (W * per, HP + 28), (18, 18, 18)); d = ImageDraw.Draw(O)
+    for c, (o, ims) in enumerate(cells):
+        y = 28; d.text((c * W + 3, 2), f"{o['x']},{o['z']} {o['adr']} {o['name'][:20]} h{o['h']} {o['year'] or ''}{' other side' if o.get('w') else ''}", fill=(255, 255, 160)); d.text((c * W + 3, 14), f"{'MADE ' if o['made'] else ''}{(o['page'] or ['NO PAGE'])[0][:80]}", fill=(160, 220, 255))
+        for im, t in ims: O.paste(im, (c * W, y)); d.text((c * W + 16, y + 2), t, fill=(255, 0, 255)); y += im.height + 3
+    O.save(f'{a[4]}/{n // per:02d}.jpg', quality=88)
+print(len(R), 'views')

@@ -241,7 +241,7 @@ function metalBay(k: Kit, pts: number[][], y: number, o: { y0: number; floors: n
 function rosettes(k: Kit) {
   const panel: Draw = (c, W, H) => { box(c, 0, 0, W, H, '#d8c79d'); c.fillStyle = '#9b4036'; const n = Math.max(1, Math.round(W / H / 0.85)); for (let i = 0; i < n; i++) { const x = (W * (i + 0.5)) / n; c.beginPath(); c.arc(x, H * 0.5, H * 0.24, 0, 7); c.fill(); c.fillStyle = '#ead9b0'; c.beginPath(); c.arc(x, H * 0.5, H * 0.1, 0, 7); c.fill(); c.fillStyle = '#9b4036'; } c.fillRect(0, H * 0.06, W, H * 0.07); c.fillRect(0, H * 0.87, W, H * 0.07); };
   const o = { y0: 4.7, floors: 3, unit: 3.6, skin: 0xcdb98c, trim: 0xe0d2ab, panel, key: 'ros' };
-  for (const q of [[[-171.5, -2387.6], [-171.3, -2389.3], [-172.1, -2390.8], [-173.4, -2391.1]], [[-173.7, -2391.6], [-173.4, -2393], [-174, -2394.2], [-175.7, -2394.7]], [[-178.8, -2400.2], [-178.4, -2401.5], [-179.3, -2403.1], [-180.8, -2403.2]], [[-182.3, -2405.8], [-182.1, -2407.2], [-182.4, -2408.3], [-183.7, -2408.7], [-184.4, -2408.4], [-185, -2407.5]], [[-189, -2407.4], [-189.9, -2408.5], [-191.6, -2408.3], [-192.4, -2407.3]], [[-196.3, -2407.3], [-197.2, -2408.2], [-198.7, -2408.3], [-199.5, -2407.2]]]) metalBay(k, q, 8.47, o);
+  for (const q of [[[-171.5, -2387.6], [-171.39, -2389.25], [-172.32, -2390.67], [-173.4, -2391.1]], [[-173.7, -2391.6], [-173.56, -2392.9], [-174.27, -2394.04], [-175.7, -2394.7]], [[-178.8, -2400.2], [-178.7, -2401.32], [-179.63, -2402.89], [-180.8, -2403.2]], [[-182.3, -2405.8], [-182.18, -2407.16], [-182.7, -2408.14], [-183.7, -2408.7], [-184.4, -2408.4], [-185, -2407.5]], [[-189, -2407.4], [-189.9, -2408.5], [-191.6, -2408.3], [-192.4, -2407.3]], [[-196.3, -2407.3], [-197.2, -2408.2], [-198.7, -2408.3], [-199.5, -2407.2]]]) metalBay(k, q, 8.47, o);
 }
 
 /** The corner of Halsted and Roscoe: pressed metal in dark blue with gold and red. */
@@ -363,20 +363,19 @@ function roundBay(k: Kit, x: number, z: number, y: number, o: { r: number; y0: n
 
 /** Broadway and Belmont, about 1890: three pointed bays of dark metal, a slate roof, a gable with round windows on Broadway, and a stone arch at the west end. */
 function turrets(k: Kit) {
-  const Y = 5.06, SK = 0x3b4148, TR = 0x59616a, SLATE = 0x585c60, RED_ = 0x86452f, LIME = 0xb9a78c;
+  const Y = 5.06, SK = 0x3c3b3c, TR = 0x59616a, SLATE = 0x585c60, RED_ = 0x9a4a32, LIME = 0xb9a78c;
   roundBay(k, 454, -2215.5, Y, { r: 1.75, y0: 4.7, floors: 2, unit: 3.15, skin: SK, trim: TR, at: [-0.5, 0.2, 0.9, 1.6, 2.3], cone: 4.7, roof: 0x8b8378 });
   const E: AB = [455, -2193.7, 454.7, -2214.1], N: AB = [452.3, -2216.4, 435.6, -2216.4];
   for (const [q, e] of [[E, true], [N, false]] as [AB, boolean][]) {
     const [p, l] = face(k, q, Y), S = p.draw; S.box(0.12, 11.2, 0, 0.34, 0.4, l, SK, 0, 'k');
     S.quad([0.3, 11.4, l / 2], [0.3, 11.4, -l / 2], [-1.5, 13.6, -l / 2 + 0.6], [-1.5, 13.6, l / 2 - 0.6], SLATE, M.SHINGLE, true); S.quad([-1.5, 13.6, l / 2 - 0.6], [-1.5, 13.6, 0.6 - l / 2], [-5, 13.7, 0.6 - l / 2], [-5, 13.7, l / 2 - 0.6], SLATE, M.CONCRETE, true); for (const s of [1, -1]) S.quad([0.3, 11.4, (s * l) / 2], [-1.5, 13.6, s * (l / 2 - 0.6)], [-5, 13.7, s * (l / 2 - 0.6)], [-5, 11.4, (s * l) / 2], SLATE, M.SHINGLE, true);
     // A bay with a pyramid of its own.
-    const b = e ? l / 2 - 3.4 : -1.2, w = 1.15, side = (D: Shape) => { for (const v of [4.9, 8.05]) { win(D, 0.02, v + 0.75, 0, 1, 1.95, { cols: 1, rows: 2, frame: 0xd8d4c8, sill: false, trim: TR, lit: lit(v + b) }); D.box(0.03, v + 0.4, 0, 0.08, 0.4, 1, TR, 0, 'k'); } };
-    const pts: [number, number][] = [[0, b + w + 0.65], [1, b + w], [1, b - w], [0, b - w - 0.65]];
+    const b = e ? l / 2 - 7.1 : -1.2, w = e ? 1.4 : 1.15, deep = e ? 1.5 : 1, side = (D: Shape) => { for (const v of [4.9, 8.05]) { win(D, 0.02, v + 0.75, 0, 1, 1.95, { cols: 1, rows: 2, frame: 0xd8d4c8, sill: false, trim: TR, lit: lit(v + b) }); D.box(0.03, v + 0.4, 0, 0.08, 0.4, 1, TR, 0, 'k'); } };
+    const pts: [number, number][] = [[0, b + w + 0.75], [deep, b + w], [deep, b - w], [0, b - w - 0.75]];
     for (let i = 0; i < 3; i++) { const [xa, za] = pts[i], [xb, zb] = pts[i + 1], m = Math.hypot(xb - xa, zb - za); p.frame((xa + xb) / 2, 0, (za + zb) / 2, Math.atan2(xa - xb, za - zb)); const D = p.draw; D.quad([0, 4.6, m / 2], [0, 4.6, -m / 2], [0, 11.4, -m / 2], [0, 11.4, m / 2], SK); for (const v of [4.7, 7.95, 11.1]) D.box(0.06, v, 0, 0.16, 0.2, m + 0.1, TR); side(D); p.frame(); const top = [0.1, 14.6, b]; S.quad([xa * 1.12, 11.4, b + (za - b) * 1.12], [xb * 1.12, 11.4, b + (zb - b) * 1.12], top, top, 0x4c5054, M.SHINGLE, true); }
-    S.quad([0, 4.6, pts[3][1]], [1, 4.6, pts[2][1]], [1, 4.6, pts[1][1]], [0, 4.6, pts[0][1]], SK, 0, true);
+    S.quad([0, 4.6, pts[3][1]], [deep, 4.6, pts[2][1]], [deep, 4.6, pts[1][1]], [0, 4.6, pts[0][1]], SK, 0, true);
     if (e) { // the brick gable with two round windows
-      const z = l / 2 - 8.6, h = 1.9; S.box(0.12, 11.3, z, 0.3, 3, h * 2, RED_, M.BRICK, 'k'); S.box(0.12, 12.95, z, 0.4, 0.2, h * 2 + 0.2, LIME, CUT); for (const s of [0.75, -0.75]) win(S, 0.28, 9.2, z + s, 0.95, 2.1, { cols: 1, rows: 2, arch: true, surround: 0.16, trim: 0x9c5a44, frame: 0xd8d4c8, lit: lit(s) }); S.box(0.2, 12.1, z, 0.2, 0.5, 2.2, 0x9c5a44, CUT, 'k');
-      S.box(0.1, 13.2, -l / 2 + 4.4, 0.7, 4.4, 0.8, RED_, M.BRICK); S.box(0.1, 15.4, -l / 2 + 4.4, 0.9, 0.2, 1, LIME, CUT);
+      const z = l / 2 - 14.1, h = 2.1; S.box(0.12, 10.4, z, 0.3, 4.8, h * 2, RED_, M.BRICK, 'k'); S.box(0.12, 12.95, z, 0.4, 0.2, h * 2 + 0.2, LIME, CUT); for (const s of [0.75, -0.75]) win(S, 0.28, 9.2, z + s, 0.95, 2.1, { cols: 1, rows: 2, arch: true, surround: 0.16, trim: 0x9c5a44, frame: 0xd8d4c8, lit: lit(s) }); S.box(0.2, 12.1, z, 0.2, 0.5, 2.2, 0x9c5a44, CUT, 'k');
     } else { // chimneys, and the gable over the stone arch
       for (const z of [l / 2 - 3, 1.5]) { S.box(0.1, 13, z, 0.7, 4, 0.8, RED_, M.BRICK); S.box(0.1, 15.1, z, 0.9, 0.2, 1, LIME, CUT); }
       const z = -l / 2 + 1.7; S.box(0.14, 6.2, z, 0.3, 12.4, 2.9, RED_, M.BRICK, 'k'); S.quad([0.3, 12.4, z + 1.45], [0.3, 12.4, z - 1.45], [0.3, 15, z], [0.3, 15, z], RED_, M.BRICK); S.quad([0.34, 12.35, z + 1.6], [-0.6, 12.35, z + 1.6], [-0.6, 15.2, z], [0.34, 15.2, z], LIME, CUT, true); S.quad([0.34, 12.35, z - 1.6], [-0.6, 12.35, z - 1.6], [-0.6, 15.2, z], [0.34, 15.2, z], LIME, CUT, true); S.box(0.1, 15.5, z, 0.3, 0.7, 0.3, LIME, CUT);
