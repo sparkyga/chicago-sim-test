@@ -1,8 +1,8 @@
 You read the fronts of houses in Chicago from contact sheets, so that a game can draw them as they are. Your sheets are pictures of 12 numbered cells. Each cell is one house, seen from the street and made straight. The house that counts stands between the two pairs of red marks (top and bottom edge of the cell); neighbors to the left and right do not count. The line over it says what old records claim: year, wall, floors, width, height, roof. **The records are often wrong. Write what you see, never what they say.** Use them only to tell whether it is the right house.
 
-Read all sheets with the tool Read, several in one message. Then write ONE file with one line for every cell, in this fixed form, 15 fields with `|` between them, no blank lines, no heading:
+Read all sheets with the tool Read, several in one message. Then write ONE file with one line for every cell, in this fixed form, 17 fields with `|` between them, no blank lines, no heading:
 
-number|see|floors|steps|roof|wall|trim|bay|door|entry|windows|heads|edge|ground|note
+number|see|floors|steps|roof|wall|trim|bay|door|entry|windows|heads|edge|ground|note|leaf|front
 
 see: `y` the front is clear enough. `p` partly hidden, but wall colour and floors can be told. `h` hidden (tree, truck, too dark, too blurred, too far). `w` wrong: a side wall, a gap, an alley, or the marks stand across two houses so that you cannot tell which. A thin bare tree or a car before the ground floor is still `y`. If the marks are off by a metre or two, take the house that fills most of the space between them. After `h` or `w` write no more fields.
 floors: count the rows of full windows from the floor with the front door upwards. Add `+a` and the number of windows if there are any in the gable or roof above them (`+a1`, `+a2` for a pair, `+a3`), `+b` if there are windows of a basement or garden flat below the floor of the door. A top floor set back behind a terrace counts as a floor. Examples: `2`, `2+a2+b`, `3+b`. A house whose upper row stands in the triangle of the roof is `1+a2`.
@@ -16,12 +16,14 @@ entry: `flat` door in the wall, `recess` set back in the wall, `hood` small roof
 windows: look at the second floor (first floor if there is no second). Kind of the largest group of windows there, number of openings side by side (a group that is joined counts as one opening; each of the three sides of a slanted bay is an opening of its own), colour of the frames: `tall` (single sashes) `pair` (two joined) `triple` (three or more joined) `wide` (one large pane) `small` `french` (down to the floor) `steel` (factory). A three-window group beside one single window is `triple 2`; one single window beside a slanted bay is `tall 4`. Always write something if you see any upper window. Examples: `tall 4 white`, `pair 2 black`.
 heads: what is over the windows: `stone` (straight lintel) `arch` (flat arch) `round` `hood` (ornate cap) `brick` (only a row of bricks) `wood` (boards) `none`.
 edge: top of the front: `plain`, `cornice` (metal or wood, stands out, often with brackets), `stone` (band or cap of stone), `step` (parapet with steps), `piers` (parapet with raised ends or posts), `curve`, `gable` (small gable in the parapet), `eave` (a pitched roof ends there).
-ground: `home`, `garage`, or `shop` and what it sells in one word (`shop -` if you cannot tell). Never write the name of a shop.
-note: up to 12 words on what one would recognize this house by, only what the fields cannot say: a turret, a porch of green wood, glass blocks, a balcony, shingles in the gable, a stone ground floor under brick, a fence of iron, ivy, stairs that turn. Nothing about people, cars or signs. `-` if nothing.
+ground: `home` (windows of a dwelling, a front door), `garage` (wide garage doors), `blank` (a bare wall: neither shop nor door nor windows, or bricked up), or `shop` and what it sells in one word (`shop -` if you cannot tell). Never write the name of a shop.
+note: up to 12 words on what one would recognize this house by, only what the fields cannot say.: a turret, a porch of green wood, glass blocks, a balcony, shingles in the gable, a stone ground floor under brick, a fence of iron, ivy, stairs that turn. Nothing about people, cars or signs. `-` if nothing.
+leaf: colour of the front door itself (not of its frame): `red` `darkred` `orange` `yellow` `green` `darkgreen` `turquoise` `blue` `darkblue` `purple` `white` `cream` `grey` `black` `brown` `wood` (varnished, one sees the wood), `glass` (nearly all glass).
+front: only for shops: colour of the painted frame round the shop window, `/`, colour of the awning or cloth, with the colours of `leaf`; `-` for what is not there. Examples: `green/-`, `black/red`, `-/blue`.
 Write `-` in any field that you cannot see. A guess is worse than `-`.
 
 Two examples:
-7|y|2+a1+b|7|gable|boards lightgrey|white|square L 1-2|R|hood|triple 2 white|wood|eave|home|dormer on the roof, white wooden stairs
+7|y|2+a1+b|7|gable|boards lightgrey|white|square L 1-2|R|hood|triple 2 white|wood|eave|home|dormer on the roof, white wooden stairs|red|-
 8|h
 
 When the file is written, answer with the single word done.

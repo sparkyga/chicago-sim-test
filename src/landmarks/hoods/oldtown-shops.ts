@@ -21,7 +21,7 @@ const AVENUE: Row[] = [ // the south side of North Avenue
   { at: [1145.33, 998.18, 1138.67, 998.29], shops: [{ c: INK, k: cafe, aw: 0x2a4fa0 }] },
   { at: [1138.67, 998.29, 1126.83, 998.62], shops: [{ w: 6, c: INK, k: art, aw: 0x2a4fa0, d: 'n' }, { w: 6, n: 'EYECARE', c: INK, k: shut, aw: 0x2a4fa0 }] },
   { at: [1126.83, 998.62, 1118.23, 998.8], shops: [{ c: INK, k: shut, d: 'l' }] },
-  { at: [1341.5, 993.75, 1318.67, 994.31], shops: [{ w: 8, c: COAL, k: shut }, { n: 'ALOHA POKE', w: 9, c: 0x35626a, k: cafe }, { w: 6, c: COAL, k: shut }] },
+  { at: [1341.51, 994.41, 1318.68, 994.72], shops: [{ w: 8, c: COAL, k: shut }, { n: 'ALOHA POKE', w: 9, c: 0x35626a, k: cafe }, { w: 6, c: COAL, k: shut }] },
 ];
 const EAST: Row[] = [ // the 1500 and 1400 block, east side
   { at: [1282.64, 1037.84, 1282.84, 1050.19], shops: [{ n: 'KANELA', w: 7, c: 0x3c4a50, k: cafe }, { n: 'LA FOURNETTE', w: 6, c: 0x6a4a34, k: goods, f: SERIF }] },
