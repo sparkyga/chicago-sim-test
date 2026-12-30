@@ -96,5 +96,5 @@ A second one: **front walks across the edge of a map block**. Where the sidewalk
 
 ## Checked
 
-Suites on the last state: near 8, curbs 6, book 10, fronts 9, city 6; free 12 and visit 12 as the hand-in says. On earlier states of this branch: passages 103, apart 11, street 10, green 14, parks 30, lanes 12, aprons 4, seams 15, zoogrounds 15, grounds 13, fishing 18, shores 14. `houses` 3 of 4 while `hung.ts` was older than the places built by hand. The ten streets cost 1,307 thousand triangles on average, 1,308 before the round. Not run: browser suites, a phone.
+Suites on the last state: near 8, curbs 6, book 10, fronts 9, city 6, visit 12. `free` 11 of 12: somebody gets caught in roof gaps at -266,-3811 and -2326,2395. Nothing of this job stands there, and it was 12 of 12 at b5db4b04, before the common branch of 06:22 came in. On earlier states of this branch: passages 103, apart 11, street 10, green 14, parks 30, lanes 12, aprons 4, seams 15, zoogrounds 15, grounds 13, fishing 18, shores 14. `houses` 3 of 4 while `hung.ts` was older than the places built by hand. The ten streets cost 1,307 thousand triangles on average, 1,308 before the round. Not run: browser suites, a phone.
 
