@@ -1,0 +1,30 @@
+-1314.5,-1454.6|2023-07|0.021|p|2|-|flat|brick darkbrown|=|none|R|recess|-|-|plain|home|corner house, pale side wall|-|-|-
+-1253.3,-1405.2|2024-05|0.024|p|2+a2|-|gable|boards white|=|slant L 1-2|-|-|-|wood|gable|home|-|-|-|-
+-1117.2,-2014.9|2023-09|0.028|p|2|-|gable|boards lightgrey|white|-|-|-|-|wood|eave|home|front room with own low roof and wide window group, high hedge|-|-|-
+-1075.2,-2375|2023-09|0.027|y|2+a3+b|-|side|brick darkred|cream|none|R|recess|tall 5 black|stone|cornice cream|home|three round topped dormers, arched french windows below, stone base|black|-|1 1 1 1 1
+-928.1,-2254.9|2024-02|0.074|y|1|0|flat|brick darkred|=|none|-|-|-|-|plain|blank|garage, low band of pale stone, garage doors on the alley side|-|-|-
+-921.8,-1971.5|2023-09|0.007|p|3|-|gable|brick red|white|-|-|-|-|-|eave|home|tall white framed window strip near the corner, small gable over side window|-|-|-
+-873.2,-1975.1|2023-09|0.004|p|2+b|-|gable|boards cream|white|none|R|hood|-|wood|eave|home|-|-|-|-
+-772.4,-2360.8|2019-12|0.040|p|3|-|flat|brick red|cream|none|-|-|triple 1 black|stone|stone|home|pale stone bands, roof terrace, set back top floor in grey shingles|-|-|3
+-771.2,-2345|2019-12|0.040|p|3|-|flat|brick yellow|=|-|-|-|tall 2 grey|stone|cornice brown|home|darker brick bands|-|-|-
+-691,-2892.3|2024-05|0.040|p|4+b|-|flat|brick brown|cream|-|-|-|-|stone|stone|home|pale stone base, row of small squares under the top|-|-|-
+-682.6,-2740.2|2024-02|0.037|y|3|-|flat|brick orange|=|none|-|-|wide 1 white|none|plain|home|plain brick box, large wooden deck on the left|-|-|w
+-584.2,-2034.5|2023-09|0.035|p|2|10|-|boards cream|white|slant R 1|L|-|-|wood|-|home|white wooden stairs, small metal roof over the bay|-|-|-
+-573.6,-2867.1|2024-05|0.012|y|2|0|flat|brick grey|=|none|R|recess|small 2 black|none|plain|home|long low block, middle part stands out, box on the roof|-|-|-
+-570.1,-2251.7|2024-05|0.004|p|2+b|12|-|brick red|green|slant L 1|R|-|-|-|-|home|long wooden stairs, green and cream panels under the bay|darkred|-|-
+-545.6,-1661|2024-05|0.030|y|2|-|hip|brick darkbrown|cream|none|-|-|small 2 white|none|eave|home|high wooden fence in front|-|-|-
+-537.6,-1518.5|2024-05|0.038|p|2|1|flat|brick darkred|white|none|R|flat|-|-|-|home|old corner shop made a home, white window groups, black iron posts|white|-|-
+-530.8,-2672.2|2024-05|0.015|y|3+b|7|flat|boards white|=|slant R 1-3|L|-|tall 4 black|none|-|home|dark wooden stairs|-|-|1 B
+-527.6,-2735.7|2024-02|0.000|y|1|-|flat|brick red|cream|none|-|-|-|-|stone|blank|flat brick panels in the wall, pale stone base|-|-|-
+-514.5,-2046.4|2024-05|0.059|y|2+a4|0|mansard|brick yellow|white|none|C|flat|triple 3 white|stone|piers|home|paired white dormers on both sides, stair windows between floors, iron fence|white|-|3 2 3
+-381.1,-2029.5|2023-09|0.048|y|1|0|flat|boards darkgrey|white|none|R|flat|-|-|plain|blank|garage with a skirt of grey shingles along the top|white|-|-
+-284.4,-3180.9|2024-04|0.008|y|2+b|-|mansard|stone greystone|=|slant L 1-2|R|porch|tall 4 black|stone|cornice brown|home|dark slate roof over the bay, white porch column|-|-|B 1
+-243.5,-3761.3|2019-12|0.040|p|-|0|flat|brick yellow|grey|none|-|awning|tall 4 white|brick|-|home|grey stone quoin strips beside the entrance, carved garlands, glass blocks|-|-|-
+-232.1,-3211.2|2024-04|0.002|y|3|3|flat|brick yellow|=|slant LR 1-3|C|porch|tall 8 black|stone|cornice brown|home|small gable in the middle, balcony on the porch, iron fence|-|-|B 1 1 B
+-191.3,-3396.9|2018-08|0.040|p|2|-|flat|brick orange|white|-|R|porch|tall 3 white|stone|cornice white|home|wooden porch on thick white columns|-|-|1 1 1
+-188.3,-3185.3|2024-04|0.004|y|4+b|8|mansard|stone greystone|=|slant R 1-4|L|porch|tall 4 black|stone|plain|home|top floor in grey shingles, stone balustrade on the porch|black|-|1 B
+-185.3,-3086.9|2024-04|0.051|p|3+b|8|flat|stone greystone|=|-|R|porch|-|-|-|home|big arched window on the first floor, iron fence|-|-|-
+-144,-3661|2024-04|0.000|p|-|0|flat|brick darkred|cream|none|R|recess|-|-|-|home|pale stone door surround with curved top|black|-|-
+-79.6,-2907.8|2019-12|0.040|p|4|-|flat|brick rose|cream|-|-|-|triple 2 black|stone|-|home|tall stacked windows with dark frames|-|-|-
+12.4,-2184.6|2023-09|0.039|p|3|0|flat|brick darkgrey|black|none|C|recess|-|none|-|shop -|bare brick panels between toothed brick piers, large glass wall at right|glass|black/-|-
+237.7,-1775.8|2019-12|0.040|y|4|0|flat|brick grey|=|none|-|-|wide 2 black|none|plain|-|deep open balconies between brick piers, top floor set back in metal|-|-|-

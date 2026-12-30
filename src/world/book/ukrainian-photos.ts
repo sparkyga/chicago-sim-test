@@ -49,6 +49,7 @@ export const seen = photos([
   [-2685.4, 2103.2, '200220100212124004-1n4--00--3'], // 1054 N Leavitt: white wooden porch with a low triangular gable
   [-2644.2, 2100.4, '207-20000303122004-1n4--20--2'], // 1057 N Leavitt: porch with pediment, dark cornice under the parapet
   [-2643.7, 2091.7, '205310103--21--004-1n4--00--4'], // 1059 N Leavitt: corner house, closed shop front filled with brown panels
+  [-2637.6, 2064.2, '204310125---080004-1n0-e10---'], // 1101 N Leavitt: old corner shop closed with white siding, door cut into the corner
   [-1569.4, 2119.4, '20031010450-020004-1z21a00--3'], // 1040 N Marshfield: stone corner blocks, white door, iron fence
   [-1572, 2096.6, '5004-030012205-002-1z2--00c-3'], // 1048 N Marshfield: grey painted old shopfront, iron fire escape on the side
   [-1573.5, 2082.1, '20222000450-0--004-1z21-00--2'], // 1054 N Marshfield: round arched window in the gable, iron fence
@@ -122,6 +123,7 @@ export const seen = photos([
   [-1877, 1979.4, '20622000021-182004-1z0--00--3'], // 1122 N Wood: white porch posts, iron fence
   [-1760.6, 2239.2, '20b32402500322-000-1z4--00--2'], // 1734 W Augusta Boulevard: new white building, metal framed box window
   [-1768.9, 2240, '20b324025--322-000-1z4--00--2'], // 1736 W Augusta Boulevard: new white building, metal framed box window
+  [-1837.3, 2241.7, '209323055---0--104-1n0--00---'], // 1760 W Augusta Boulevard: modern, very large panes, brown bands between the floors
   [-1994.5, 2244.6, '200380404---226404-1n0--00-03'], // 1844 W Augusta Boulevard: red awning, carved stone caps, iron gate
   [-1990.9, 2279.6, '10k31411512-22-0-0-1z4--00--2'], // 1845 W Augusta Boulevard: red brick at ground floor and left edge, corner house
   [-2090.7, 2254.3, '20021731550-050004-1z0--00--3', { hip: [8.1, 10.6, 91] }], // 1908-1910 W Augusta Boulevard: plain block with wide flat eaves
