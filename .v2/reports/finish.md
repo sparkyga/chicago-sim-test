@@ -118,7 +118,7 @@ Waiting: 3651 N Damen (-2347.4,-3153.4), three floors, for `raised.json`; `house
 - c48c8d39 (planes 2): tsc, data, `book near` green.
 - 5928d2465 (photo-factory 4): tsc, data, `book near` green, no building with two pages of 21,757.
 - c8dabee82 (hand-drawn fronts keep their flat roof), 6e5cd2ccf (oldtown 3, planes 3): tsc, data, `book near` green, no building with two pages of 21,755.
-- acafb8eb4 (`hung.ts` new): `stoops yards fronts alleys free papers` green, `visit houses` running.
+- 1fd954e9 with the new `hung.ts`: `stoops yards fronts alleys free papers visit houses` green. (Noted before as acafb8eb4: the second tree had not moved on. The corner shops, porches and windows of fronts 4, 5 and windows 1 are not in it.)
 - bcdb7cb83 (fronts 5): tsc, data, `book near` green.
 - e139e8a69 (windows 1): tsc, data, `book near`, browser `shaders` green.
 - e37b83b75 (photo-rest 1, reeds): tsc, data, `book near`, browser `skyline` green, no building with two pages of 21,848. **Fault on e139e8a69 and after: walls toward the street without windows (-1252.9,-3736.9; -3055.1,-3391.3), with fronts and windows.**
