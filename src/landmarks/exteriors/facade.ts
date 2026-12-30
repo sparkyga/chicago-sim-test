@@ -27,7 +27,7 @@ export interface Win { trim?: number; frame?: number; cols?: number; rows?: numb
 /** A window with its sill at y: panes behind bars in a dark frame, a sill, a head, or a surround all round. */
 /** What stands in the window of a shop: without it a pane of three metres is a blank dark panel by day. */
 const WARES = [0x8a4a3c, 0x4f6470, 0xa58a56, 0x5f6b4c, 0xb7ab95, 0x6e4a5c, 0x3f4a55, 0xa8683c];
-function goods(z: number, y: number, w: number, h: number, sheet: (a: number, b: number, c: number, d: number, e: number, color: number, code: number) => void) {
+export function goods(z: number, y: number, w: number, h: number, sheet: (a: number, b: number, c: number, d: number, e: number, color: number, code: number) => void) {
   const r = w / 2 - 0.08, n = Math.round(w / 0.62), s = (2 * r) / n, dice = (i: number) => { const v = Math.sin(i * 12.9898 + w * 41.7 + z * 7.3) * 43758.5453; return v - Math.floor(v); };
   sheet(z - r, z + r, y + 0.04, y + 0.34, 0.026, 0x5d5346, 0); sheet(z - r, z + r, y + h * 0.56, y + h * 0.56 + 0.05, 0.026, 0x4c443a, 0);
   for (let i = 0; i < n; i++) { const u = z - r + s * (i + 0.5), a = dice(i), b = dice(i + 20), c = WARES[Math.floor(dice(i + 40) * 8)]; if (a > 0.18) sheet(u - s * (0.2 + b * 0.2), u + s * (0.2 + a * 0.2), y + 0.34, y + 0.34 + h * (0.09 + b * 0.24), 0.028, c, 0); if (b > 0.35) sheet(u - s * 0.24, u + s * (0.1 + a * 0.24), y + h * 0.56 + 0.05, y + h * (0.64 + a * 0.12), 0.028, WARES[Math.floor(b * 8)], 0); }

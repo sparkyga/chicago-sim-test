@@ -1,6 +1,7 @@
 import { M } from '../../game/art';
 import { win } from '../exteriors/facade';
 import { SANS, box, write, type Kit, type Place } from '../exteriors/kit';
+import { DARK, Front } from './photo-kit';
 
 /** The large new buildings of the last twenty years, and the large old ones that were turned into something else. No photo of them may be used, so these are the parts that such buildings have here,
  *  at the places that the permits give: metal bays, balconies with a glass rail, a shop, a lobby and a garage door below. */
@@ -70,12 +71,22 @@ export const n1355 = (k: Kit) => { mid(k, -3064.63, 1498.31, -3064.49, 1510.45, 
 /** 1523 N Western stands behind its shops, which reach a metre farther to the street. */
 export const n1523 = (k: Kit) => { mid(k, -3070.61, 1187.42, -3070.05, 1209.19, { h: 18, floors: 5, bays: [7.6, -7.6], w: 3.6, bal: [2.6, -2.6], bw: 3.2, metal: 0x2f3236, wall: 0x7d4d3f }); };
 export const n1509 = (k: Kit) => { mid(k, -3069.94, 1228.55, -3069.49, 1248.47, { h: 16.4, floors: 4, bays: [6.4, -6.4], w: 4, bal: [0], bw: 3.8, metal: 0x3a3d40, wall: 0x6f5747, brick: 0x6f5747, ground: [['panes', 8], ['lobby', 4], ['garage', 6.5]], no: '1509' }); };
-/** 1667 N Western at Wabansia: a front to each street, a day nursery at the corner. */
-export function n1667(k: Kit) {
-  mid(k, -3078.41, 833.89, -3077.18, 871.1, { h: 16.2, floors: 4, bays: [15, 5, -5, -15], w: 3.8, bal: [10, 0, -10], bw: 3.2, metal: 0x44484c, wall: 0x7b5345, ground: [['panes', 12, ''], ['shop', 8, 'SCHOONER LEARNING ACADEMY'], ['lobby', 4], ['panes', 8]], no: '1667' });
-  mid(k, -3046.69, 832.85, -3078.41, 833.89, { h: 16.2, floors: 4, bays: [10.5, 0, -10.5], w: 3.8, bal: [5.2, -5.2], bw: 3.2, metal: 0x44484c, wall: 0x7b5345, ground: [['garage', 7], ['panes', 8], ['panes', 8], ['panes', 8]] });
+/** 1667 N Western at Wabansia, after street pictures of 2023: red brown brick, windows flush with it and crossed by pale bars, balconies as dark holes behind a grey plate, shops in grey stone below. */
+const W1667 = 0x744c3c, HOLES: [u: number, w: number, hole: boolean][] = [[1.7, 2.1, true], [3.9, 1, true], [6.5, 2.3, false], [8.9, 1, false], [11.3, 2.3, false], [13.8, 1, true], [16, 2.1, true]];
+function holed(f: Front, halves: [number, number][]) {
+  f.sheet(0, f.l, 4.1, 16, W1667, M.BRICK); f.sheet(0, f.l, -0.4, 4.1, 0x918c81, CUT); f.bar(0, f.l, 4, 4.25, 0.12, 0x8c877d, CUT); f.bar(0, f.l, 15.7, 16.2, 0.16, 0x8c877d, CUT);
+  for (const [u0, s] of halves) for (const y of [5.2, 8.9, 12.6]) for (const [d, w, hole] of HOLES) { const u = u0 + s * d; if (hole) { f.sheet(u - w / 2, u + w / 2, y, y + 2.4, 0x1f1c1a, 0, 0.06); f.bar(u - w / 2 - 0.05, u + w / 2 + 0.05, y, y + 0.85, 0.12, 0x8a8c8c, 0); } else f.wins([u], y, w, 2.3, { cols: w > 2 ? 2 : 1, rows: 2, frame: 0xc9c6bd, trim: 0x8c877d }); }
 }
-export const n1741 = (k: Kit) => { mid(k, -3079.21, 733.3, -3078.64, 753.73, { h: 14.6, floors: 4, base: 3.6, bays: [6.8, -6.8], w: 3.8, bal: [2.4, -2.4], bw: 3, metal: 0x2f3236, wall: 0x8a5a48 }); };
+export function n1667(k: Kit) {
+  { const f = new Front(k, [-3078.41, 833.89, -3077.18, 871.1]); holed(f, [[0.4, 1], [f.l - 0.4, -1]]); for (const u of [5, 13, 24, 32.5]) f.glass(u - 2.8, u + 2.8, 0.45, 3.1, 4, { lit: 0.8, door: u - 1.9 }); f.glass(17.6, 20, 0.05, 3, 2, { door: 18.8, lit: 1 }); f.sign(13, 3.5, 5.4, 0.55, 'SCHOONER LEARNING', 0xf4f1ea, 0xa83a50); f.lamps([1, 9, 16.6, 21, 28.2, 36.2], 2.5); }
+  { const f = new Front(k, [-3046.69, 832.85, -3078.41, 833.89]); holed(f, [[0, 1], [f.l, -1]].map(([a, b]) => [a ? a - 0.2 : 0.2, b]) as [number, number][]); for (const u of [12, 19, 27]) f.glass(u - 2.6, u + 2.6, 0.45, 3.1, 4, { lit: 0.8 }); f.D.box(0.08, 1.5, f.z(4.6), 0.1, 3, 5.4, 0x8a8c8c, M.CORRUGATED, 'kb'); }
+}
+/** 1741, after a street picture of 2023: dark grey plates at the left, orange brown brick with tall dark windows at the right, one dark band over a floor of glass. */
+export function n1741(k: Kit) {
+  const f = new Front(k, [-3079.21, 733.3, -3078.64, 753.73]), l = f.l, D = 0x3c434b, m = 8.2; f.sheet(m, l, 4, 14.4, 0xa0714f, M.BRICK); f.sheet(0, m, 4, 14.4, D, 0, 0.12); f.bar(0, l, 3.3, 4.7, 0.2, D); f.sheet(0, l, -0.4, 3.3, 0x2b2f33, 0); f.bar(0, l, 14.2, 14.6, 0.16, D);
+  for (let y = 5.6; y < 14; y += 1.1) f.sheet(0, m, y, y + 0.03, 0x333940, 0, 0.13); for (const y of [5.4, 8.5, 11.6]) { for (const [u, w] of [[2, 2.2], [5.6, 2.2]]) f.glass(u - w / 2, u + w / 2, y, y + 2, 2, { x: 0.14, lit: 0.4 }); f.wins([9.8, 12, 15.4, 17.6, 19.4], y - 0.2, 1, 2.3, { rows: 1, frame: DARK, trim: 0xb58a68 }); }
+  for (const [a, b] of [[0.6, 6.4], [6.8, 9], [9.6, 14.6], [15, l - 0.6]]) f.glass(a, b, 0.25, 2.9, Math.round((b - a) / 1.3), { lit: 0.8, ...(b - a < 3 ? { door: (a + b) / 2 } : {}) });
+}
 
 /** The store at 1360 N Ashland: brick piers under a dark band all round, the entrance block toward the parking lot, a loading end, and a yard for plants behind a high fence. */
 export function lowes(k: Kit) {
