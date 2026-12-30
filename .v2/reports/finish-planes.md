@@ -6,16 +6,17 @@ Measured with `tests/tools/weigh.cjs` on a finished build, until nothing has loa
 
 | | before | now |
 |---|---|---|
-| phone, by day | 18.5 MB | START_PD |
-| phone, by night | 18.5 MB | START_PN |
-| computer, by day | 19.3 MB | START_DD |
-| computer, by night | 19.3 MB | START_DN |
-| phone, until the button | 10.9 MB | START_PB |
+| phone, by day | 18.5 MB | 13.4 MB |
+| phone, by night | 18.5 MB | 13.9 MB |
+| computer, by day | 19.3 MB | 14.05 MB |
+| computer, by night | 19.3 MB | 14.5 MB |
+| phone, until the button | 10.9 MB | 9.2 to 10.1 MB |
 
 What made the difference to the round before (08c618d8, 18.1 MB on a phone): about 0.4 MB, nearly all program: parts of the city near the beach (+0.24), the pages in the worker (+0.05), roofs (+0.06), tiles (+0.03).
 
 - **The build packs every map file once more** (`tools/tight.mjs`, read by `src/world/tight.ts`): steps from one number to the next, bytes in planes. A fifth smaller, 11 MB less in `dist`, and every array the same (suite `tight`; `TIGHT=dist/data` compares a whole build). The files in the repository stay plain, no tool has to know of it. The light of the street lamps was a picture of 0.65 MB; now the lamps are kept and the picture is worked out, with what differs.
 - **The city around the map comes in parts** (`pipeline/split_beyond.py`, called by `build_beyond.py`): what is tall at once (0.5 MB), rows of houses and clumps of trees when the eye is close or high enough, lamps and cars when it gets dark. Before, a phone fetched the whole horizon.
+- **Neighborhoods that count as seen from afar** are fetched whole before the start. A new list of the map (`laid`, for what modules have paved) was unknown to the suite `near`, so 27 more of them counted: 0.9 MB. Now only those with artificial turf do, which is green from afar.
 - `near.json` has to be written again after the last change to the program (`NEAR=1 node tests/sim/run.mjs near`), or changed parts are fetched before the start. The build names them.
 
 ## Flicker
@@ -26,14 +27,16 @@ What made the difference to the round before (08c618d8, 18.1 MB on a phone): abo
 
 | | before | now |
 |---|---|---|
-| whole map, `planes.mjs`, places | 12,416 (13,342 m²) | PLANES |
-| hand-built and props (`prop2`) | 7,365 | PROP2 |
+| whole map, `planes.mjs`, places | 12,416 (13,342 m²) | 3,980 (8,769 m², of which 5,500 are the stand-in of Wrigley Field, which is never drawn together with the park) |
+| hand-built and props (`prop2`) | 7,365 | 959 |
 | 240 random views on sidewalks of main streets | not taken with this list | 8 places, 7 of them under 50 pixels |
 | 24 views from 60 and 180 m up | not taken with this list | 7 places, 318 pixels, all 120 m away or more |
 
 Of the 75 places left on the list of the last round, about ten still fight in the pictures of the check; those looked at closely are seen only from inside a closed building or from under half a metre. The rest are gone.
 
 ## Banks and tracks
+
+`finish-planes.jpg`: ties, seam, corner at Roscoe, bank at -1873,1495; above before, below now.
 
 Helpers looked at 39 places of `open.md` in 110 pictures: 9 clean, 1 not to be told, 29 with a fault, five of them plain to see.
 
