@@ -3,7 +3,7 @@ import type { Game } from '../../game/game';
 import type { Shape } from '../../world/build/shape';
 import { awning, box, group, SANS, write, type Kit, type Place } from '../exteriors/kit';
 import { door, rail, win, type Win } from './northcenter-homes';
-import { pitched } from '../exteriors/roofs';
+import { pitched, stage } from '../exteriors/roofs';
 import { arc, arched, CUT, mass, sheet } from './northcenter-parts';
 import { inside, type Inside } from './northcenter-shops';
 
@@ -87,6 +87,12 @@ export function draw(f: Front) {
     for (const [a, b, y, out, c, d] of f.awn ?? []) awning(p, (at(a) + at(b)) / 2, at(a) - at(b), y, out, c, d);
     f.more?.(p, D, at, L);
   };
+}
+/** An oriel of eight sides hung over a corner at (x, z): it looks along `a` (0 east, a quarter turn north), foot, top, colour, rows of windows, and a pointed roof if there is one. */
+export function oriel(p: Place, x: number, z: number, a: number, r: number, y0: number, y1: number, c: number, rows: [number, number][], o: { trim?: number; frame?: number; roof?: [number, number]; code?: number; panel?: number } = {}) {
+  const { trim = c, frame = 0x26282a, roof, code = 0, panel } = o, q = p.kit.at(x, z, a, p.y), D = q.draw, t = Math.PI / 8, f = r * Math.cos(t), w = 2 * r * Math.sin(t); stage(D, 0, 0, y0, y1, r, r, 8, c, code, { turn: t }); stage(D, 0, 0, y0 - 0.5, y0, r * 0.55, r, 8, trim, 0, { turn: t }); stage(D, 0, 0, y0, y0 + 0.2, r + 0.08, r + 0.08, 8, trim, 0, { turn: t, cap: true }); stage(D, 0, 0, y1 - 0.35, y1, r + 0.06, r + 0.22, 8, trim, 0, { turn: t, cap: true });
+  if (roof) stage(D, 0, 0, y1, y1 + roof[0], r + 0.22, 0.02, 8, roof[1], M.SHINGLE, { turn: t }); q.block(Array.from({ length: 8 }, (_, i) => [r * Math.cos(t + (i * Math.PI) / 4), r * Math.sin(t + (i * Math.PI) / 4)] as [number, number]), y0, y1);
+  for (const i of [-2, -1, 0, 1, 2]) { const S = q.frame(0, 0, 0, (i * Math.PI) / 4).draw; for (const [y, h] of rows) { win(S, y, 0, w - 0.34, h, { c: 0, f: frame }, f); if (panel) { S.box(f + 0.03, y - 0.45, 0, 0.06, 0.5, w - 0.4, panel, 0, 'k'); S.ball(f + 0.05, y - 0.45, 0, 0.05, 0.16, 0.16, 6, trim, 0); } } } q.frame(); p.frame();
 }
 /** Fronts of a street in groups of a few houses, so that a block away none of them is worked out. */
 export function fronts(g: Game, id: string, F: Front[]) { const C = new Map<string, Front[]>(); for (const f of F) { const c = `${Math.floor(f.w[0] / 90)}.${Math.floor(f.w[1] / 90)}`; C.get(c)?.push(f) ?? C.set(c, [f]); } for (const f of F) if (f.body) g.world.clearing(f.body, { buildings: true, doors: true, cars: false }); for (const [c, l] of C) group(g, `${id}-${c}`, l[0].w[0], l[0].w[1], 'chunk', ...l.map(draw)); }
