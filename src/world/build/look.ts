@@ -732,6 +732,7 @@ export function lookOf(a: Pack['a'], b: number): Look {
   if (page) bookish(L, page, a, b);
   const nook = ((a as Record<string, unknown>).bnook as Int8Array | undefined)?.[b]; if (nook && !shop && !made && page?.bay !== 'none') { L.nook = L.seen = true; if (!L.bay) L.bay = 1; if (nook < 2) L.door = nook > 0 ? 0.16 : 0.84; if (L.porch === W.WIDE || L.porch === W.STACK) L.porch = W.POSTS; if (L.drive) { L.drive = undefined; L.plan! &= ~PLAN.CAPS; } }
   if (page?.bay === 'turret' && pitched && !made) L.tower = true; // under a gable stands a round tower with a pointed roof
+  if (L.top === TOP.METAL && (L.mark & 3) === MARK.FRIEZE && era >= 1903 && !made && st <= STYLE.COURTYARD) L.mark = (L.mark & ~3) | (st === STYLE.FRAME ? 0 : MARK.CORBEL); // the broad painted frieze under it was over by then
   L.type = based(a, b, L.type);
   if (page?.floors && !L.open && L.unit < 2.6) while (L.b0 > 0.3 && L.unit < 2.6) { L.b0 -= 0.15; storey(L, page.floors, a, b); } // the survey leaves no room for such a high ground floor
   L.b0 = Math.min(L.b0, 2.25); // more does not fit into the numbers a wall carries

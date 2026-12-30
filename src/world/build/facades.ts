@@ -443,7 +443,7 @@ const box = (l: number, r: number, y0: number, y1: number, d: number, col: numbe
           const prev = i > s ? i - 1 : e - 1, next = j + 1 < e ? j + 1 : s, t0 = turn(prev, i, -1), t1 = turn(j, next, 1), c0 = t0 ?? 0, c1 = t1 ?? 0, corner = Math.abs(c0) > 0.3 || Math.abs(c1) > 0.3;
           if (L > (t0 === null && t1 === null ? 2.2 : 0.3) && K.top !== TOP.MANSARD && !(here && towered)) {
             // What runs along the edge of the roof and around the bays: a metal cornice, a stone one, or only the coping.
-            const big = st === STYLE.TOWER_OLD || st === STYLE.CIVIC, tin = K.top === TOP.METAL, stone = K.top === TOP.STONE, d = big ? 0.75 : tin ? 0.46 : stone ? 0.3 : 0.07, t = hw + (tin ? 0.12 : 0.06), m = t - (big ? 0.5 : tin || stone ? 0.26 : 0.16), n = m - (tin ? 0.3 : 0.14), cc = tin ? metal : trim;
+            const big = st === STYLE.TOWER_OLD || st === STYLE.CIVIC, tin = K.top === TOP.METAL, stone = K.top === TOP.STONE, slim = tin && K.era >= 1903 && st <= STYLE.COURTYARD, /* later ones are half as heavy */ d = big ? 0.75 : slim ? 0.28 : tin ? 0.46 : stone ? 0.3 : 0.07, t = hw + (tin && !slim ? 0.12 : 0.06), m = t - (big ? 0.5 : slim ? 0.16 : tin || stone ? 0.26 : 0.16), n = m - (slim ? 0.14 : tin ? 0.3 : 0.14), cc = tin ? metal : trim;
             const line: [number, number, number][] = [[lim0 || -c0 * d, 0, 0]];
             if (high || tin || stone) for (const { u, w, d: D } of bays) { const e = inset(w); line.push([u - w / 2, 0, -0.3 * d], [u - w / 2 + e, D, -0.3 * d], [u + w / 2 - e, D, 0.3 * d], [u + w / 2, 0, 0.3 * d]); }
             line.push([lim1 < L ? lim1 : L + c1 * d, 0, 0]);
