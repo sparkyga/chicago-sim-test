@@ -57,6 +57,7 @@ What was wrong before: 27 % of the houses since 1985 had panels, on the streets 
 - Higher stoops, full porches on wooden houses, attic windows that stand on their floor, no canopy to the curb before a small house, no awning over the edge of a low roof.
 
 Pages: 0 of 17,284 have another look than on the common branch, when both have made `houses.bin` again.
+Twenty streets by lot looked at last, in winter at noon: no fault of these rules seen. Dusk, snow and summer were not looked at.
 Cost on the ten streets: 1,308 k triangles before and after, the same draw calls. A phone was not measured.
 
 ## From `open.md`
@@ -68,7 +69,7 @@ Belongs to a neighborhood, it is a single building: -2697,22 (page: blank upper 
 
 ## Weak
 
-- The southwest (Bucktown south, Wicker Park, Ukrainian Village, West Town) is hardly in the samples. The shares there rest on the north side and on the pages.
+- The southwest (Bucktown south, Wicker Park, Ukrainian Village, West Town) cannot be counted from open photos: 174 of its 3,227 houses by rule are in a picture taken more or less square to the wall, and of 16 of those I looked at, about six showed the front. The shares there rest on the north side and on the pages; frame or brick by neighborhood on the county's record.
 - 23 photos of old stone houses are too few: the table still differs by 20 to 30 there.
 - Garden floors and stairs stay under the photos: the survey leaves no room for them on many lots.
 - In photos of June to October trees hide the ground floor of every third house, and porches more often than walls.
