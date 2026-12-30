@@ -125,7 +125,7 @@ Waiting: 3651 N Damen (-2347.4,-3153.4), three floors, for `raised.json`; `house
 
 ## The full set
 
-In the middle of the round on 3503dfc9, in parts on three machines, without `houses`: running since 04:26. Browser sets A to D on f44985aa or later, on two machines: since 04:30. Set E on 287fd6ae: 19 of 20 green, `skyline` 7/8, ours: 242 triangles over the budget at the South Pond, some reeds fewer, 8/8.
+In the middle of the round on 3503dfc9, in parts on three machines, without `houses`, since 04:26. Part 1: 31 of 31 green. Browser sets A to D on f44985aa or later, on two machines: since 04:30. Set E on 287fd6ae: 19 of 20 green, `skyline` 7/8, ours: 242 triangles over the budget at the South Pond, some reeds fewer, 8/8.
 
 ## Numbers
 
