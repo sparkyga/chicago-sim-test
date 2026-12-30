@@ -871,8 +871,6 @@ export const wickerpark: Page[] = [
   { at: [-1494.6, 1076.3], what: '1552 N Ashland, 1879: a shop below by its license of December 2026', kind: 'store', shop: true, sells: 'furniture', floors: 2, flat: true, bay: 'none' },
   { at: [-3121.6, 1012.2], what: '1614 N Western: a shop below by its license of December 2026', kind: 'store', shop: true, sells: 'nails', floors: 4, flat: true, bay: 'none' },
   { at: [-3122.8, 1002.9], what: '1616 N Western: a shop below by its license of December 2026', kind: 'store', shop: true, sells: 'hair', floors: 4, flat: true, bay: 'none' },
-  { at: [-1445.8, 928.1], what: '1635 N Ashland, 1891: a shop below by its license of December 2026', kind: 'store', shop: true, sells: 'nails', floors: 4, flat: true, bay: 'none' },
-  { at: [-1501.2, 801.0], what: '1708 N Ashland, 1889: a shop below by its license of December 2026', kind: 'store', shop: true, sells: 'gym', floors: 3, flat: true, bay: 'none' },
   { at: [-1910.7, 1026.5], what: '1800 W North, 1996: a shop below by its license of December 2026', kind: 'modern', shop: true, sells: 'books', flat: true, bay: 'none' },
   { at: [-1894.2, 1067.6], what: '1803 W North, 1896: a shop below by its license of December 2026; after a street picture of 2023', kind: 'store', flat: true, floors: 3, wall: 0xa58b70, bay: 'none', win: 'tall', frame: 'black', top: 'coping', shop: true, sells: 'laundry' },
   { at: [-3015.3, 1091.7], what: '2339 W North, 1889: a shop below by its license of December 2026; after a street picture of 2023', kind: 'store', sells: 'tailor', floors: 2, flat: true, wall: 0x44603a, win: 'tall', head: 'none', top: 'coping', bay: 'none', shop: true },

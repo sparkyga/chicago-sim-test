@@ -120,4 +120,5 @@ export const wickerparkmain: Page[] = [
   { at: [-916.6, 1143.5], what: '1519 N Elston; after a street picture of 2019', kind: 'brick', floors: 1, wall: 0x7d6953, side: 0x7d6953, trim: 'grey', top: 'gable' },
   { at: [-932.8, 1150.4], what: '1519 N Elston; after a street picture of 2019', kind: 'brick', floors: 3, wall: 0x9c6c58, side: 0x7d6b55, trim: 'limestone', win: 'tall', head: 'stone', top: 'gable', marks: ['belt'] },
   { at: [-944.3, 1108.1], what: '1535 N Elston; after a street picture of 2019', kind: 'store', shop: true, wall: 0x6c6e70, frame: 'black', win: 'wide', head: 'none', top: 'coping' },
+  { at: [-1278, 1427.5], what: '1400 N Greenview' },
 ];
