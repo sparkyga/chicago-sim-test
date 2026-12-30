@@ -200,6 +200,7 @@ In the middle of the round on 3503dfc9, in parts on three machines, without `hou
 | headless 1, first half | 15 of 16 green at once, `papers` at its repeat and in four runs more: once five metres of road were not free at 1041,690, probably a passing car |
 | browser D | 20 of 20 green at the first run |
 | trains again, after the columns were mended (602cb169) | 9 of 9 green at the first run: `trains-clear`, `trains-brown`, `trains-way`, `trains-ride`, `trains`, `stations`, `alleys`, `riders`, `rides` |
+| the rescue mended (15d74b8c6, play), merged as fd180e9e8 | only under open sky and between two buildings, and the way out has to be free of walls, decks and fences; here `near` 8/8, `book` 10/10, `rows` 6/6, `borders` 3/3, `tight` 3/3, data 18/18 |
 
 ## Numbers
 
