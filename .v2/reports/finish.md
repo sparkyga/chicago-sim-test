@@ -9,6 +9,8 @@ Began on ef04fc82, December 30, 02:12 UTC. Online before the round: 7a18865c.
 | photo-factory 2 | ad06771f | 92 gabled houses of Lake View West that the survey calls flat get their gable; pages can say more of windows and bays | |
 | lincolnnorth 1 (with broadway) | 4ffd41b4 | main streets: 550 fronts held against their street photo, 359 changed, parts on the wall for 183; the athletic club at 3212 N Broadway, 2960 N Lake Shore Drive and more by hand; `beside.py` | half a row of windows over shops (rule, `fronts`); photos of March 2024 from dusk; three new lines in `raised.json` wait for the tiles |
 | walkfree 1 | f81eeb6a | sidewalks under 1.05 m without a way round 66 to 3; paving under 1.05 m between curb and lawn or house 883 to about 295 samples; 2,028 loose gray triangles to 0; the bank off the lanes of Ashland; 65 fronts step back from the curb, at most 1.3 m (one 2.4 m) | only known narrow places measured again, not the whole map; 0.9 m beside a pier of The 606 at Wood |
+| green 1, done | 0475dc60 | trunks within 0.3 m of a path or paving 5,606 to 2,539, through a bridge or the L 37 to 0, shutting a walk 160 to 16; firs over paths 34 to 3; crowns far in houses 3,697 to 1,938; the railing at Belmont Harbor whole; ivy on the trail drawn again | 273 short pieces of fence in one circle of 1,100 m; about 15 of 144 named places not really seen; wide courts of flats have lawn and no walk |
+| photo-wrigley, done | 86a0a18c | four drives along Clark, Addison, Grace, Halsted, Irving Park, Sheridan, Milwaukee, Division: 293 buildings in a picture, about 120 pages, 53 drawn from their outline | colors from evening light, Milwaukee and Division from 2016; shop fronts not compared with the pictures of 2023 and 2024 |
 
 ## Tiles, packs and lists
 
@@ -28,6 +30,7 @@ After every merge that changes shops, pages or `today.ts`: `python3 -I pipeline/
 | 02:46 | 0.51 |
 | 03:12 | 0.55 |
 | 03:33 | 0.57 |
+| 03:41 | 0.58 |
 
 ## Tests on the way
 
@@ -36,6 +39,7 @@ After every merge that changes shops, pages or `today.ts`: `python3 -I pipeline/
 - 4ffd41b4 (lincolnnorth 1): tsc, data, `book near` green.
 - 4ffd41b4: `fronts free visit papers` green.
 - the tiles of 03:43: tsc, data, `book near` green.
+- 86a0a18c (green, photo-wrigley): tsc, data, `book near` green.
 
 ## The full set
 
