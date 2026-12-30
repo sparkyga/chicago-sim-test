@@ -374,8 +374,8 @@ export const HUNG: number[][] = [
   [-3066, 743.2], // ext:wp:western1741
   [-3064.4, -1107.7], // ext:bk-cube
   [-3062.9, 1000.7], // ext:civ-moral
-  [-3061.9, 855.2], // ext:wp:western1667
   [-3061.9, 852], // ext:wp:western1667
+  [-3061.9, 855.2], // ext:wp:western1667
   [-3059.4, 1198], // ext:wp:western1523
   [-3059.2, 1198], // ext:wp:western1523
   [-3058.2, 1102.4], // ext:wp:north2351
@@ -424,7 +424,7 @@ export const HUNG: number[][] = [
   [-2926.6, -3810, 1], // edge:57
   [-2925.3, -3810.5, 1], // edge:57
   [-2925, 2117.4], // ext:uv-tho2325
-  [-2921.9, -3803.6, 1], // edge:57
+  [-2923.3, -3803.9, 1], // edge:57
   [-2921.9, 1298.2], // ext:wp:linden
   [-2919.7, -3804.4, 1], // edge:57
   [-2918.8, -3757.6], // ext:nc-irv--33.-42
@@ -445,10 +445,12 @@ export const HUNG: number[][] = [
   [-2881.7, 2267.9], // ext:uv-sylva
   [-2877.6, -3805.3, 1], // edge:57
   [-2877.5, -1438.3], // ext:nc-door1
+  [-2874.8, 328.8], // ext:sm-oak
   [-2870.5, -3807, 1], // edge:57
   [-2869.6, -3811.9, 1], // edge:57, edge:58
   [-2868.9, -1176], // ext:bk-pets
   [-2863.5, -3812, 1], // edge:57, edge:58
+  [-2862.8, 328.7], // ext:sm-oak
   [-2862.6, -3812.7, 1], // edge:58
   [-2862, -3609.7], // ext:nc-stbenhigh
   [-2861.2, 790.4], // ext:wp:kling
@@ -505,12 +507,11 @@ export const HUNG: number[][] = [
   [-2784.9, -2501.4, 1], // ext:sph-leavitt33-1
   [-2782.3, -778.7], // ext:bk-hardware
   [-2782, -2147.1], // ext:nc-belm--31.-24
-  [-2781.7, -2455.8, 1], // ext:sph-leavitt33-1
   [-2779.8, -2417.6, 1], // ext:sph-leavitt33-0
   [-2779.5, 2308.2, 1], // edge:139
   [-2778, 2214], // ext:uv-cortez2241
   [-2777.9, 2305, 1], // edge:139
-  [-2777.3, -3811.7, 1], // edge:58
+  [-2777.4, -3812.7, 1], // edge:58
   [-2777.1, 2100.6], // ext:uv-tho2235
   [-2777.1, 2161.4], // ext:uv-cortez2234
   [-2772.4, -2387.7, 1], // ext:sph-leavitt33-0
@@ -522,7 +523,7 @@ export const HUNG: number[][] = [
   [-2767.1, 2161], // ext:uv-cortez2234
   [-2763.3, -3421.3], // ext:nc-door17
   [-2762.9, -3304.5], // ext:nc-door13
-  [-2762.5, -3805.4, 1], // edge:58
+  [-2762.6, -3806.4, 1], // edge:58
   [-2761.1, 2307, 1], // edge:139
   [-2759.1, 2100.9], // ext:uv-tho2235
   [-2759, 2307.4, 1], // edge:139
@@ -565,7 +566,7 @@ export const HUNG: number[][] = [
   [-2721, 77.8], // ext:bk-leavitt-towers
   [-2720.8, 245.7], // ext:ff-liquors
   [-2720.3, 2306.3, 1], // edge:139
-  [-2718.5, -3807.2, 1], // edge:59
+  [-2719.6, -3807.6, 1], // edge:59
   [-2718.3, 2299.1, 1], // edge:139
   [-2713.5, 2108.5], // ext:uv-tho2223
   [-2709.8, -3809.6, 1], // edge:59
@@ -614,7 +615,7 @@ export const HUNG: number[][] = [
   [-2628.9, -1686.2], // ext:nc-door9
   [-2628.5, -2190.8], // ext:sp:2122belmont
   [-2628.4, 2296.5, 1], // edge:138
-  [-2625.9, -3810.3, 1], // edge:60
+  [-2625.9, -3810.9, 1], // edge:60
   [-2625.8, 280.1], // ext:ff-poultry
   [-2623.9, 2296.4, 1], // edge:138
   [-2623.7, -2446.9, 1], // ext:sph-hamilton33-3
@@ -668,7 +669,7 @@ export const HUNG: number[][] = [
   [-2543.3, -2670.6, 1], // ext:sph-hoyne34-3
   [-2541.8, -3825.5, 1], // edge:60
   [-2541, -2399.1, 1], // ext:sph-hoyne33-2
-  [-2540.7, -2639.6, 1], // ext:sph-hoyne34-3
+  [-2540.4, -2639.6, 1], // ext:sph-hoyne34-3
   [-2540, -576.2], // ext:ff-strips
   [-2538.1, -2693.6, 1], // ext:sph-hoyne34-3
   [-2538, 2300.5, 1], // edge:137
@@ -683,13 +684,15 @@ export const HUNG: number[][] = [
   [-2525.7, -2711.5, 1], // ext:sph-hoyne34-4
   [-2524.9, -518], // ext:ff-wash
   [-2520.2, 2298.7, 1], // edge:137
-  [-2517.7, -3811.5, 1], // edge:61
+  [-2519.2, -3811.9, 1], // edge:61
   [-2517.2, 825.7], // ext:wp:wplibrary
   [-2517.2, 2294.4, 1], // edge:137
   [-2516.9, -1305.9], // ext:lathropfar, ext:lathropworks
+  [-2516.3, -3812.2, 1], // edge:61
   [-2516, 494.7], // ext:bk-hoyne-towers
   [-2513.5, -1514.3], // ext:lathropeast
-  [-2511.8, -3811.6, 1], // edge:61
+  [-2513.2, -3812.1, 1], // edge:61
+  [-2510.4, -3812, 1], // edge:61
   [-2509.5, 2295.9, 1], // edge:137
   [-2506.8, -3816.9, 1], // edge:61
   [-2505.9, -2545.7], // ext:nc-seeley1, ext:ropanels, ext:roscoedamensigns
@@ -704,6 +707,7 @@ export const HUNG: number[][] = [
   [-2494, 2294.6, 1], // edge:137
   [-2493.9, -845.1], // ext:dealer
   [-2490.4, -1443.8], // ext:lathropeast
+  [-2488.5, -3812.5, 1], // edge:61
   [-2487.8, -2739.6, 1], // ext:sph-seeley34-2
   [-2487.2, -2556.5], // ext:nc-seeley1, ext:ropanels, ext:roscoedamensigns
   [-2487.2, -2731.5, 1], // ext:sph-seeley34-2
@@ -848,7 +852,7 @@ export const HUNG: number[][] = [
   [-2323.5, -1856], // ext:nc-door12
   [-2323.4, 1079], // ext:wp:northnames, station:damen
   [-2323, -3629.2], // ext:nc-belfield
-  [-2322.8, -2402.2, 1], // ext:sph-school19-3
+  [-2322.8, -2402.3, 1], // ext:sph-school19-3
   [-2322.8, 15.5], // ext:bk-damen-old
   [-2321.3, 67.5], // ext:bk-damen-fronts
   [-2320, -2057.4], // ext:nc-door11
@@ -898,7 +902,7 @@ export const HUNG: number[][] = [
   [-2285.9, 2055.1], // ext:uv-dam1100
   [-2285.7, -3558.5], // ext:nc-ave--26.-40
   [-2285.3, 2031.9], // ext:uv-dam1108
-  [-2284.8, -2399.1, 1], // ext:sph-school19-2
+  [-2284.8, -2400.4, 1], // ext:sph-school19-2
   [-2284.6, -62], // ext:bk-damen-new
   [-2284.5, -537.9], // ext:ff-chicken
   [-2284.1, -3568.7], // ext:nc-ave--26.-40
@@ -908,11 +912,10 @@ export const HUNG: number[][] = [
   [-2279.7, 2008.4], // ext:uv-dam1108
   [-2279.5, 2046.6], // ext:uv-dam1100
   [-2279.4, -3652.7], // ext:nc-ave--26.-41
-  [-2279, -2388.4, 1], // ext:sph-school19-2
   [-2278.9, 2016], // ext:uv-dam1108
   [-2277.6, 229.8], // ext:ff-polonia
   [-2277.3, -3545.4], // ext:nc-ave--26.-40
-  [-2277.1, -2398.2, 1], // ext:sph-school19-2
+  [-2277.1, -2399.5, 1], // ext:sph-school19-2
   [-2276.4, -3624.6], // ext:nc-ave--26.-41
   [-2275.4, 1912.9], // booth, ext:rainbo, ext:uv-division2001
   [-2274.7, 136.2], // ext:bk-damen-stairs, ext:df-balconies
@@ -1109,6 +1112,7 @@ export const HUNG: number[][] = [
   [-2097.5, -3777.2], // ext:nc-irving1839, station:irving-park
   [-2097, 2014.9], // ext:uv-wol1122
   [-2096.3, -3171.4], // ext:nc-ave--24.-36
+  [-2094.9, 2037.7], // ext:uv-wol1108
   [-2091.9, -3839.4], // edge:64, edge:65, ext:wt-decks1822
   [-2091.9, -3836.5], // edge:64, edge:65, ext:wt-decks1822
   [-2091.3, 1999.9], // ext:uv-wol1122
@@ -1130,12 +1134,15 @@ export const HUNG: number[][] = [
   [-2081, 1438.1], // ext:wp:door:schiller1909
   [-2080.3, 1962.6], // ext:uv-wol1140
   [-2080.1, -3266.9], // ext:nc-ave--24.-37
+  [-2080.1, 2051.9], // ext:uv-wol1108
   [-2078.3, 1985], // ext:uv-wol1122
   [-2077.9, 1970.1], // ext:uv-wol1140
+  [-2077.9, 2029.2], // ext:uv-wol1108, ext:uv-wol1122
   [-2077.4, -2196.3], // ext:nc-belm--24.-25
   [-2077.3, 1977.5], // ext:uv-wol1140
   [-2076.9, 1992.2], // ext:uv-wol1122
   [-2076.4, -2617], // ext:roscoeworks
+  [-2076.2, 2044], // ext:uv-wol1108
   [-2076.2, 2178.2], // ext:uv-wol1020
   [-2075.6, 2207.5], // ext:uv-wol1020
   [-2073.2, 2022.2], // ext:uv-wol1122
@@ -1269,7 +1276,7 @@ export const HUNG: number[][] = [
   [-1910.3, -479.2], // ext:hall-officemax, ext:hall-urbanair
   [-1909.9, -3830.5, 1], // edge:66
   [-1908.4, 1064.1], // ext:wf:n1809, ext:wf:q6signs
-  [-1907.6, -1794.7, 1], // ext:lw-block45-0
+  [-1907.6, -1795.7, 1], // ext:lw-block45-0
   [-1907.5, -3768.7], // ext:wt-printing
   [-1906, -2407.8, 1], // ext:sph-school17-2
   [-1904.6, -1802.9, 1], // ext:lw-block45-0
@@ -1283,7 +1290,7 @@ export const HUNG: number[][] = [
   [-1888.1, -3822.8, 1], // edge:66
   [-1887, 2282.3, 1], // edge:131
   [-1885.4, 2279.8, 1], // edge:131
-  [-1884.5, -2907.7, 1], // ext:lw-block10-0
+  [-1884.7, -2907.7, 1], // ext:lw-block10-0
   [-1883.3, -3824.4, 1], // edge:66
   [-1879.2, 2279.7, 1], // edge:131
   [-1871.7, 1832.3], // ext:wp:phyllis
@@ -1301,6 +1308,7 @@ export const HUNG: number[][] = [
   [-1849.5, -1202.1], // ext:ln:flats-hermitage
   [-1846.9, -1093.9], // ext:ln:flats-hermitage
   [-1846.4, 1909.8], // ext:ss:divisionwood, ext:wp:wood1759
+  [-1844.7, -2407, 1], // ext:sph-school17-1
   [-1844, 1202.6], // ext:wp:greenturret
   [-1841.3, 1881.6], // ext:ss:divisionwood, ext:wp:wood1759
   [-1841.3, 1880.4], // ext:ss:divisionwood, ext:wp:wood1759
@@ -1312,9 +1320,9 @@ export const HUNG: number[][] = [
   [-1831.6, 603.6], // ext:angelsschool
   [-1831.5, -3021.9], // ext:standrew
   [-1829.2, 1876.8], // ext:ss:divisionwood
-  [-1828.5, -3836.3, 1], // edge:67
   [-1828, -2669.8, 1], // ext:lw-blocklww19-0
   [-1827.8, 1416], // ext:ss:milwaukee1380
+  [-1827.3, -3836.3, 1], // edge:67
   [-1825.8, 2285, 1], // edge:131
   [-1825.7, 2289.4, 1], // edge:131
   [-1825.6, -2679.4, 1], // ext:lw-blocklww19-0
@@ -1342,21 +1350,17 @@ export const HUNG: number[][] = [
   [-1797.3, -387.8], // ext:hall-pga
   [-1796.9, 1509.3], // ext:ss:milwaukee1360
   [-1796.6, 722], // ext:sd-gables
-  [-1795.5, 2283.8, 1], // edge:130
   [-1791.9, -1198.2], // ext:ln:flats-hermitage
   [-1790.9, -726.9], // ext:ln:main-1788,-730
   [-1789.4, -705.6], // ext:cn-nursery
   [-1778.8, -3837.4, 1], // edge:67
   [-1778.6, -2651.5, 1], // station:paulina, station:paulina:near
   [-1773.3, -4048.7, 1], // courts:40
-  [-1772.9, 2282.1, 1], // edge:130
-  [-1771.7, 2282.3, 1], // edge:130
   [-1770.8, 1474.3], // ext:wf:n1361
   [-1770.7, -2638, 1], // station:paulina, station:paulina:near
   [-1770.1, -2653.1, 1], // station:paulina, station:paulina:near
   [-1763.3, -1397.1], // ext:ln:main-1763,-1389
   [-1756.7, 1826.8], // ext:wp:division1726
-  [-1756.4, 2283.5, 1], // edge:130
   [-1749.5, -2649.2, 1], // ext:lw-block6-1
   [-1746.6, -528.2], // ext:ff-storage
   [-1744.3, -3843.5], // edge:67, edge:68, ext:wt-storage
@@ -1377,15 +1381,12 @@ export const HUNG: number[][] = [
   [-1709.7, -2211.1, 1], // ext:lw-block20-0
   [-1707.6, -702.6], // ext:cn-north
   [-1707, -2212.8, 1], // ext:lw-block20-0
-  [-1706.5, 2273.7, 1], // edge:130
   [-1703.1, -2208.9, 1], // ext:lw-block20-0
-  [-1703.1, 2278, 1], // edge:130
   [-1702.7, -2208.9, 1], // ext:lw-block20-0
   [-1701.4, -1329.2], // ext:bonaventureschool
   [-1701, -3223.8, 1], // ext:lw-block34-0
   [-1700.6, -699.7], // ext:cn-north
   [-1700.2, -1569.2, 1], // ext:lw-blocklww8-1
-  [-1699.8, 2281.8, 1], // edge:130
   [-1698, -3828.3, 1], // edge:68
   [-1694, -945.3], // ext:ln:sides-paulina
   [-1693.4, 1535.8], // ext:ss:milwaukee1330
@@ -1511,6 +1512,7 @@ export const HUNG: number[][] = [
   [-1556.2, -1340.6], // ext:ln:main-1542,-1326
   [-1552.1, -1279.4], // ext:ln:flats-ashland
   [-1551.1, -1299.4], // ext:ln:sides-ashland2
+  [-1549.6, -419.3], // ext:sd-red
   [-1549.3, -3352.1, 1], // ext:lw-block11-1, ext:lw-blocklww28-0
   [-1549.1, -1219.4], // ext:ln:sides-ashland2
   [-1547.7, 869.5], // ext:wp:burr
@@ -1659,14 +1661,13 @@ export const HUNG: number[][] = [
   [-1409.2, -1963.8, 1], // ext:lw-block9-2
   [-1408.8, 1785.7], // ext:wf:n1217
   [-1407.5, 1658.4], // ext:ash1257
-  [-1406.6, -3835.2, 1], // edge:71
   [-1404, -2076.4, 1], // ext:lw-block9-1
   [-1403.6, 1779.6], // ext:wf:n1217
   [-1403.4, 2166], // ext:wt-ace
+  [-1401.3, -3833.5], // edge:71, ext:wt-dome
   [-1400.5, 2274.1, 1], // edge:127
   [-1400.3, -2080.3, 1], // ext:lw-block9-1
   [-1395.5, 1786.9], // ext:wf:n1217
-  [-1395, -3831.4, 1], // edge:71
   [-1394.8, 2276.5, 1], // edge:127
   [-1394.5, -596.3], // ext:cn-drugstore
   [-1391.8, 476.6], // ext:bk-lights
@@ -1716,6 +1717,7 @@ export const HUNG: number[][] = [
   [-1351.4, -3832, 1], // edge:71
   [-1351.3, -194.3], // ext:wb-albion
   [-1351.2, -1965.9, 1], // ext:lw-block9-2, ext:lw-blocks9signs
+  [-1350.7, 468.9], // ext:sd-wine
   [-1350.6, -364.6], // ext:cn-boxing
   [-1349.9, 2267.3, 1], // edge:126
   [-1348.2, -793.1], // ext:ln:sides-greenview
@@ -1739,7 +1741,7 @@ export const HUNG: number[][] = [
   [-1326, 216.4], // ext:concreteyard
   [-1325.9, 2276, 1], // edge:126
   [-1325.7, -346.2], // ext:cn-wash
-  [-1325.5, -2376.7, 1], // ext:sph-school14-4
+  [-1325.5, -2376, 1], // ext:sph-school14-4
   [-1325.2, -3028.8], // ext:sp:1450addison
   [-1324, -1713.8, 1], // ext:lw-block46-0
   [-1323.8, 1597.3], // ext:wt-bosworth1301
@@ -1925,7 +1927,7 @@ export const HUNG: number[][] = [
   [-1154.1, -1616.4, 1], // ext:lw-block44-0
   [-1154, 2060.6], // ext:wf:thomas1431, ext:wf:thomas1431b
   [-1152.5, 2270.1, 1], // edge:125
-  [-1150.7, -1607.4, 1], // ext:lw-block44-0
+  [-1150.7, -1608.1, 1], // ext:lw-block44-0
   [-1148.2, -1332.3], // ext:ln:main-1137,-1333
   [-1147.5, -3457.4], // ext:spicecream
   [-1147.3, -1571.2], // ext:lve-fronts-9:-13
@@ -2112,7 +2114,8 @@ export const HUNG: number[][] = [
   [-727.6, -205.2], // ext:df--6.-2-signs, ext:df--779.-206
   [-723.4, -2271.8], // ext:lve-fronts-6:-18
   [-721.4, -2309.3], // ext:lve-fronts-6:-18
-  [-715, 937.9], // ext:wt-hardware
+  [-715, 937.9], // ext:sm-depot, ext:wt-hardware
+  [-711, 1451.4], // ext:sm-pub
   [-707.4, 341.3], // ext:cf-arhaus
   [-706.6, -1911.9], // ext:lve-fronts-6:-15
   [-705.6, -1452.2], // ext:lve-fronts-6:-12
@@ -2134,6 +2137,7 @@ export const HUNG: number[][] = [
   [-649.3, -1419.8], // ext:lve-fronts-6:-12
   [-646.6, -3265.4], // ext:w:clark37e
   [-644.1, 377.1], // ext:hall-clybourn1968
+  [-643.4, 242.5], // ext:sm-1155n, ext:sm-1155s
   [-641.7, -1418.4], // ext:df--5.-11-signs, ext:df--627.-1419
   [-639.3, -1375.9], // ext:df--639.-1376
   [-634.5, -1418.6], // ext:df--5.-11-signs, ext:df--627.-1419
@@ -2408,6 +2412,7 @@ export const HUNG: number[][] = [
   [-270.2, -376.2], // ext:dp-belden951
   [-269.9, -1426.4, 1], // station:diversey
   [-269, -222], // ext:lw:flame
+  [-265.7, -982.9], // ext:sn:lincoln2575
   [-264.7, -378.4], // ext:dp-belden951
   [-263.9, -2597.3], // ext:lve-fronts-2:-21
   [-262.2, 228.5], // ext:lw:sheffield
@@ -2543,6 +2548,8 @@ export const HUNG: number[][] = [
   [-117, -3488.5], // ext:gp:door1
   [-116.3, -3174.2], // ext:interamerican
   [-113.2, 1331.2], // ext:nnfoundry
+  [-112.3, 725.6], // ext:sd-bays
+  [-111.6, 719.3], // ext:sd-bays
   [-111, -626.3], // ext:dp-fullertonw
   [-109.7, -888.7], // ext:dp-lillw
   [-109.3, 56.6], // ext:lw:attic-fremont20
@@ -2551,17 +2558,20 @@ export const HUNG: number[][] = [
   [-107, 234.4], // ext:armitage, ext:lw:aldine
   [-106.9, 2325.2], // ext:ogdenyard
   [-106.6, -923], // ext:dp-lillw
+  [-105.1, 725.7], // ext:sd-bays
   [-104.1, 63.9], // ext:lw:attic-fremont20
   [-103.9, 396.1], // ext:lw:front-f1912
   [-103.2, 109.3], // ext:lw:attic-fremont20
   [-102.8, 388.8], // ext:lw:front-f1912
   [-101.8, -1430.5], // ext:df--83.-1432
+  [-101.2, 729.2], // ext:sd-bays
   [-99.6, 230.7], // ext:lw:aldine, ext:lw:n901
   [-99.6, 230.7], // ext:lw:aldine
   [-99.4, 359.6], // ext:lw:front-f1924
   [-99, 345.2], // ext:lw:attic-fremont19
   [-98.7, 302.3], // ext:lw:front-f1944
   [-98.2, 352.9], // ext:lw:front-f1924, ext:lw:front-f1928
+  [-97.5, 732.9], // ext:sd-bays
   [-97.1, 331.1], // ext:lw:attic-fremont19
   [-96.3, -3490], // ext:hp:grace
   [-96.3, 2335.7], // ext:ogdenyard
@@ -2689,6 +2699,7 @@ export const HUNG: number[][] = [
   [3.4, -784.4], // ext:dp-altgelde
   [4.8, -621.2], // ext:dp-fullertone
   [4.8, -931.6], // ext:dp-lille
+  [8.8, 467.7], // ext:le-dayton1864
   [9, -3328.4], // ext:gp:bradley
   [10.4, 409.3], // ext:lw:attic-dayton19b
   [10.5, -2638.7], // ext:lve-fronts0:-21
@@ -2833,6 +2844,7 @@ export const HUNG: number[][] = [
   [83, -75.1], // ext:df-0.-1-signs, ext:df-92.-105
   [83.2, -320.6], // ext:df-86.-322
   [84.3, -382.6], // ext:dp-beldene
+  [85.1, 75], // ext:sm-2038
   [86, 133.4], // ext:df-0.0-signs, ext:df-93.133
   [86.4, -234.4], // ext:df-0.-2-signs, ext:df-91.-245
   [86.6, -313.6], // ext:df-86.-322
@@ -2869,8 +2881,8 @@ export const HUNG: number[][] = [
   [92.7, -3785.7, 1], // courts:24
   [92.7, -352.4], // ext:df-79.-359
   [93, 170.4], // ext:df-0.1-signs, ext:df-98.152
-  [94.1, 90.1], // ext:df-100.83, ext:le-halstedwsigns, ext:le-hw2030
-  [94.2, 97.4], // ext:le-halstedwsigns, ext:le-hw2030
+  [94.1, 90.1], // ext:le-halstedwsigns, ext:le-hw2030, ext:sm-2030
+  [94.2, 97.4], // ext:le-halstedwsigns, ext:le-hw2030, ext:sm-2030
   [94.3, -59], // ext:df-0.-1-signs, ext:df-96.-68
   [94.6, -260.7], // ext:df-88.-267
   [94.7, -173.3], // ext:df-0.-2-signs, ext:df-93.-179
@@ -2891,7 +2903,7 @@ export const HUNG: number[][] = [
   [99.4, 246.8], // ext:le-halstedwsigns, ext:le-hw1960
   [99.5, 185.1], // ext:df-98.152, ext:lw:halsted
   [99.5, 266], // ext:df-0.1-signs, ext:df-97.271
-  [99.8, 82.9], // ext:df-0.0-signs, ext:df-100.83, ext:le-hw2030
+  [99.8, 82.9], // ext:df-0.0-signs, ext:df-100.83, ext:le-hw2030, ext:sm-2030
   [100.8, 474.4], // ext:df-101.474
   [101, 113.7], // ext:df-0.0-signs, ext:df-93.133
   [102.3, 512.6], // ext:df-110.512
@@ -2939,7 +2951,7 @@ export const HUNG: number[][] = [
   [124.8, -557.3], // ext:le-l2360, ext:le-l2376, ext:le-lincolnsigns
   [126.5, 1498.2], // ext:nn-shophals, ext:nn-shops2signs
   [127.7, -3860.7, 1], // edge:84, edge:85
-  [127.7, 1688.6], // ext:nn-shophals, ext:nn-shops2signs
+  [127.7, 1688.6], // ext:le-fuelstore, ext:nn-shophals, ext:nn-shops2signs
   [128.7, -310.3], // ext:le-h2237
   [129, -1851.3], // ext:sn:ivanhoe
   [129, -428.2], // ext:le-b754
@@ -3517,8 +3529,10 @@ export const HUNG: number[][] = [
   [721.6, -2327.4], // ext:bw:melrose445
   [723.6, -1025.5], // ext:ln:deming458
   [725.9, 1633.2], // ext:nncleast
+  [730.9, -438.2], // ext:le-cleveland2307
   [731.1, 2228.7, 1], // edge:107, edge:108
   [731.7, -1570.8], // ext:ln:main724,-1561
+  [732.2, -192.8], // ext:le-cleveland2155
   [732.5, -660.9], // ext:ln:main753,-669
   [734.6, -1511.4], // ext:ln:main733,-1493
   [735, -1701.5], // ext:tn441
@@ -3648,7 +3662,7 @@ export const HUNG: number[][] = [
   [865.4, -516.2], // ext:le-wings, ext:reebie
   [867.1, -1031.6], // ext:cabrini, ext:ln:main879,-1008, ext:tn2500
   [867.1, -1031.6], // ext:cabrini, ext:ln:main879,-1008
-  [868.3, -550.1], // ext:df-6.-4-signs, ext:df-869.-550, ext:le-wings
+  [868.3, -550.1], // ext:df-6.-4-signs, ext:df-869.-550, ext:le-shingles, ext:le-wings
   [868.9, -912.7], // ext:tn2500
   [870.1, -929.4], // ext:tn2500
   [871.3, 164.1], // ext:df-871.164
@@ -3680,6 +3694,7 @@ export const HUNG: number[][] = [
   [896.8, 808], // ext:ot-8.7
   [899.9, -2185.7], // ext:bw:doors-sheridan
   [900.9, -1818.3], // ext:ln:main892,-1818
+  [901.8, 6.3], // ext:le-dickens401
   [903.3, 129.2], // ext:df-903.129
   [903.5, -1941], // ext:ln:main891,-1933
   [906.5, -598.3], // ext:ts399
@@ -3814,7 +3829,7 @@ export const HUNG: number[][] = [
   [1023.8, 598.7], // ext:ot-9.5
   [1025.8, 201.9], // ext:df-1033.201
   [1026.7, -149.6], // ext:df-1027.-148
-  [1027.5, -170], // ext:df-1027.-148
+  [1027.5, -170], // ext:df-1027.-148, ext:le-clark2145
   [1028.3, 815.7], // ext:ot-9.7
   [1028.8, -57.6], // ext:df-1019.-61, ext:df-1023.-55, ext:df-7.-1-signs
   [1029.2, -137.5], // ext:df-1027.-148, ext:df-1035.-140
@@ -3885,7 +3900,7 @@ export const HUNG: number[][] = [
   [1083.3, 620.5], // ext:ot-9.5
   [1083.4, -1477], // ext:tn2800
   [1084, 613.6], // ext:ot-9.5
-  [1085.9, -366.4], // ext:shakespearehouse
+  [1085.9, -366.4], // ext:clarkcourt, ext:shakespearehouse
   [1088.6, -548.2], // ext:le-lpw2344, ext:le-porch2340
   [1088.7, 812.1], // ext:ot-9.7
   [1090.7, -569], // ext:le-lpw2344
@@ -3934,7 +3949,7 @@ export const HUNG: number[][] = [
   [1147.2, 939.5], // ext:ot-10.8, ext:ot-pipers
   [1152.7, 464.6], // ext:ot-10.4
   [1153.8, 781], // ext:crilly
-  [1154, 270.2], // ext:ts1920
+  [1154, 270.2], // ext:ot-clark1920, ext:ts1920
   [1155.5, 476.9], // ext:ot-10.4
   [1155.8, 593], // ext:ot-10.5
   [1156.8, 426.9], // ext:ot-10.3
@@ -3976,6 +3991,7 @@ export const HUNG: number[][] = [
   [1178, 399.5], // ext:ss:lincoln1853
   [1179.4, 1944.9], // ext:tshill
   [1182.4, 330.2], // ext:ss:clark1908, ext:ts1920
+  [1183.1, 310.8], // ext:ot-clark1920, ext:ts1920
   [1185.7, 629.4], // ext:gables
   [1185.8, 813.8], // ext:ot-10.7
   [1186.1, 409.6], // ext:ot-10.3
@@ -3986,7 +4002,7 @@ export const HUNG: number[][] = [
   [1190.2, 471.4], // ext:ot-10.4
   [1191.2, 1816.5], // ext:ot-vaults
   [1191.4, 692.3], // ext:ot-10.6
-  [1191.6, 311.4], // ext:ss:clark1908, ext:ts1920
+  [1191.6, 311.4], // ext:ot-clark1920, ext:ss:clark1908, ext:ts1920
   [1193.1, 460.7], // ext:ot-10.4
   [1193.1, 1765.3], // ext:nn-shopdiv, ext:nn-shops4signs, ext:ot-venetian
   [1193.1, 1771.7], // ext:nn-shopdiv, ext:nn-shops4signs, ext:ot-venetian
@@ -4041,6 +4057,7 @@ export const HUNG: number[][] = [
   [1238.9, 814.6], // ext:ot-shopn, ext:ot-shops1signs
   [1241.3, 1014.9], // ext:ot-11.9
   [1241.6, 1080.2], // ext:ot-11.9
+  [1241.7, 721.2], // ext:gc-crillyrow
   [1241.7, 1003.7], // ext:ot-11.9
   [1241.9, 1096.5], // ext:ot-11.9
   [1242.1, 1142.3], // ext:ot-shops2signs, ext:ot-shopw
@@ -4082,10 +4099,10 @@ export const HUNG: number[][] = [
   [1265, 1768.4], // ext:glunz, ext:ot-11.15
   [1265.1, 1779.6], // ext:ot-shops, ext:ot-shops3signs
   [1278.5, 769.4], // ext:eugenie
-  [1283.6, 706.6], // ext:ts1750
+  [1283.6, 706.6], // ext:ot-gables1717, ext:ts1750
   [1284.2, 769.3], // ext:eugenie
-  [1284.6, 640.2], // ext:ts1750
-  [1285.5, 640.2], // ext:ts1750
+  [1284.6, 640.2], // ext:ot-gables1717, ext:ot-kennelly, ext:ts1750
+  [1285.5, 640.2], // ext:ot-gables1717, ext:ot-kennelly, ext:ts1750
   [1286.3, 1053], // ext:ot-shope, ext:ot-shops1signs
   [1288.9, 1111.6], // ext:ot-11.10
   [1289.6, 769.2], // ext:eugenie
@@ -4132,7 +4149,7 @@ export const HUNG: number[][] = [
   [1309.9, 1392.9], // ext:ot-11.12
   [1312.9, 886.4], // ext:ot-11.8
   [1313.7, 950.6], // ext:ot-11.8
-  [1316.4, 644.4], // ext:ts1750
+  [1316.4, 644.4], // ext:ot-gables1717, ext:ot-kennelly, ext:ts1750
   [1316.8, 1147.8], // ext:ot-11.10
   [1320.2, 1664.4], // ext:ot-shops, ext:ot-shops3signs
   [1320.2, 1972.3], // ext:nnw1111
@@ -4760,11 +4777,27 @@ export const HUNG: number[][] = [
   [2488.2, 2144], // edge:92, ext:gc-drake179
   [2489.2, 2184.7], // ext:gc-drake179
   [2491.9, 2184.7], // ext:gc-drake179
+  [-2921.9, -3803.6, 1], // edge:57
+  [-2777.3, -3811.7, 1], // edge:58
+  [-2762.5, -3805.4, 1], // edge:58
+  [-2718.5, -3807.2, 1], // edge:59
+  [-2625.9, -3810.3, 1], // edge:60
+  [-2517.7, -3811.5, 1], // edge:61
+  [-2511.8, -3811.6, 1], // edge:61
+  [-1828.5, -3836.3, 1], // edge:67
+  [-1795.5, 2283.8, 1], // edge:130
+  [-1772.9, 2282.1, 1], // edge:130
+  [-1771.7, 2282.3, 1], // edge:130
+  [-1756.4, 2283.5, 1], // edge:130
+  [-1706.5, 2273.7, 1], // edge:130
+  [-1703.1, 2278, 1], // edge:130
+  [-1699.8, 2281.8, 1], // edge:130
+  [-1406.6, -3835.2, 1], // edge:71
+  [-1395, -3831.4, 1], // edge:71
   [-3161, -1265.5, 1], // edge:31, edge:32
   [-3156.6, -1269.5, 1], // edge:31, edge:32
   [-3112.7, 1469.8, 1], // edge:7
   [-3112.7, 1447.9, 1], // edge:7
-  [-2519.2, -3811.9, 1], // edge:61
   [-2487.1, -3812.1, 1], // edge:61
   [-2485.8, -3812.7, 1], // edge:61
   [-2344.8, -3820.4, 1], // edge:62
