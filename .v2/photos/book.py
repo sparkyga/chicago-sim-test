@@ -56,7 +56,10 @@ def page(l, b, j, old):
     edge = 0.4 if p['kind'] == 'frame' else 0.8; wall = (old or {}).get('high') or H; fl = n
     if not shop:
         while base > 0.45 and (wall - base - edge) / fl < 2.7: base -= 0.15
-        if (wall - base - edge) / fl < 2.6 and l['roof'] in ('gable', 'side', 'hip') and fl > 1: fl -= 1  # the upper row stands in the triangle of the roof
+        if (wall - base - edge) / fl < 2.6 and l['roof'] in ('gable', 'side', 'hip') and fl > 1:
+            e_ = base + fl * 2.72 + edge; m_ = front(b)['n']
+            if l['roof'] == 'gable' and j['w'] < 11 and b['poly'].area < 260 and b['h'] - e_ > 0.28 * j['w'] / 2: p['gable'] = [round(e_, 1), round(b['h'], 1), round(math.degrees(math.atan2(m_[1], m_[0])) % 180)]; wall = e_  # both floors stand under a flatter roof than the survey guessed
+            else: fl -= 1  # the upper row stands in the triangle of the roof
         u_ = (wall - base - edge) / fl
         if l['roof'] == 'mansard' and not b['roof'] and l['see'] == 'y' and n < 5 and b['h'] - 1.9 > base + n * 2.75 + edge:  # what the survey measured is the top of the steep roof, and the game puts that on top of the wall
             p['cut'] = round(min(b['h'] - 1.9, base + n * 3.6 + edge), 1); u_ = (p['cut'] - base - edge) / fl
@@ -104,6 +107,7 @@ def page(l, b, j, old):
         if 3 < L_ < 13 and p['win'] in many and many[p['win']] != q:
             for w in (('pair', 'tall', 'small') if q > many[p['win']] else ('pair', 'wide', 'triple')):
                 if many[w] == q: p['win'] = w; break
+    if p['more2'] & 4 and p.get('metal') is None and m in ('brick', 'stone'): p['metal'] = 'cream' if m == 'stone' or c in ('white', 'cream', 'grey', 'yellow', 'tan') else 'brown'  # a bay that hangs over the first floor is of pressed metal in the game
     p['leaf'] = LEAF.index(l['leaf']) if l['leaf'] in LEAF and not shop else None
     p['more3'] = (1 if l['entry'] == 'recess' and not shop else 0) | (2 if l['entry'] in ('hood', 'porch', 'piers', 'full') and re.search(r'pediment|(small|little|gabled|pointed)[a-z ]*(gable|roof|hood|porch)[a-z ,]* (over|at|above|on)?[a-z ]*(door|entrance|entry|porch|steps|stairs)|gabled (entry |front )?(porch|hood)|gable (over|on|above|at) (the )?(porch|door|entry|steps|stairs)', note) else 0) | (4 if l['entry'] in ('porch', 'piers') and re.search(r'(balcony|terrace|balustrade|rail|railing)[a-z ]* (over|on|above|on top of) (the )?(front |entry )?porch|porch[a-z ]* with (a )?(balcony|terrace)', note) else 0) | (8 if 'glass block' in note or 'glass-block' in note else 0)
     hue = lambda c: LEAF.index(c) if c in LEAF and c not in ('wood', 'glass') else None; paint, _, cloth = l['front'].partition('/')
