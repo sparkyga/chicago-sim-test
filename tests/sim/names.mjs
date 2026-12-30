@@ -31,7 +31,7 @@ export async function fronts() {
       const w = [0, 1, 2, 3].map((k) => v + k); if (w.some((k) => f.inf[k * 4 + 1] !== f.inf[v * 4 + 1])) continue;
       const x = w.reduce((s, k) => s + f.pos[k * 3], 0) / 4, z = w.reduce((s, k) => s + f.pos[k * 3 + 2], 0) / 4, k = `${x.toFixed(1)},${z.toFixed(1)}`; v += 3; if (seen.has(k)) continue; seen.add(k);
       const name = plant ? nameId(WORKS, works - 1) : f.lk[(v - 3) * 4 + 3] + 256 * (255 - f.col[(v - 3) * 4 + 3]);
-      out.push({ x: cx + x, z: cz + z, nx: f.nrm[(v - 3) * 4] / 127, nz: f.nrm[(v - 3) * 4 + 2] / 127, name, trade: name === LEASE ? 0 : tradeOf(name), board: known(cx + x, cz + z), made: !!(a.bflag[b] & 16), house: `${i},${j},${b}`, page: a.page?.[b]?.what });
+      out.push({ x: cx + x, z: cz + z, nx: f.nrm[(v - 3) * 4] / 127, nz: f.nrm[(v - 3) * 4 + 2] / 127, name, ends: [0, 1].flatMap((k) => [cx + f.pos[(v - 3 + k) * 3], cz + f.pos[(v - 3 + k) * 3 + 2]]), foot: f.pos[(v - 3) * 3 + 1] - f.uv[(v - 3) * 4 + 1] / 100, trade: name === LEASE ? 0 : tradeOf(name), board: known(cx + x, cz + z), made: !!(a.bflag[b] & 16), house: `${i},${j},${b}`, page: a.page?.[b]?.what });
     }
   });
   return out.filter((s) => inside(s.x, s.z));
