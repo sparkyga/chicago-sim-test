@@ -1,15 +1,15 @@
 import * as THREE from 'three';
 import { blockMaterial, carPoints, lampPoints, landMaterial, rowMaterial, setPlan, spanMaterial } from '../render/beyond';
 import { U } from '../render/materials';
-import { sheet, type BeyondTile, type PlanGeo, type RowGeo } from './build/beyond';
+import { sheet, type BeyondLights, type BeyondRows, type BlockGeo, type PlanGeo, type RowGeo } from './build/beyond';
 import type { BoxGeo } from './build/buildings';
 import type { World } from './world';
 
 /** public/data/beyond/index.json, written by pipeline/build_beyond.py. */
-interface Index { tile: number; x0: number; z0: number; nx: number; nz: number; /** Tiles before the map begins, west and north. */ around: number; /** Column, row, offset and length in far.bin. */ far: [number, number, number, number][]; /** Column, row, bytes, houses. */ near: [number, number, number, number][] }
+interface Index { tile: number; x0: number; z0: number; nx: number; nz: number; /** Tiles before the map begins, west and north. */ around: number; /** Column, row, offset and length in far.bin. */ far: [number, number, number, number][]; /** First column and row of a square, tiles along its side, and 1 if there is a file of rows and clumps for it. */ rows: [number, number, number, number][]; /** Column, row, bytes, houses. */ near: [number, number, number, number][] }
 interface Spot { x: number; z: number; half: number }
 /** One tile of the map or of the city around it, or four of them where it is far away: rows of houses and clumps of trees, and how many. */
-interface Patch extends Spot { rows: THREE.Mesh | null; nr: number; crowns: THREE.Mesh | null; nc: number; /** Tile of single houses, if there is one. */ url: string; own: Own | null; state: 'none' | 'asked' | 'there'; failed: number; /** The map has houses of its own here. */ mapped: boolean; /** Shows single houses now, not rows. */ single: boolean }
+interface Patch extends Spot { rows: THREE.Mesh | null; nr: number; crowns: THREE.Mesh | null; nc: number; /** Tile of single houses, if there is one. */ url: string; own: Own | null; state: 'none' | 'asked' | 'there'; failed: number; /** File of its rows and clumps, and whether it has come. */ low: string; laid: 'none' | 'asked' | 'there'; lost: number; /** Middle in tiles. */ i: number; j: number; /** The map has houses of its own here. */ mapped: boolean; /** Shows single houses now, not rows. */ single: boolean }
 interface Own { houses: THREE.Mesh; trees: THREE.Mesh | null; n: number }
 
 /** Distances in metres to the nearest side of a tile, for an eye in the street and one high up: single houses and trees to the first, rows
@@ -49,40 +49,28 @@ export class Beyond {
   /** Up to how far single houses, or rows of them, are drawn for an eye this high above the ground. */
   reach(up: number, what: 'one' | 'rows' = 'one') { const [a, b] = (this.world.lite ? LITE : FULL)[what]; return a + (b - a) * smooth(8, 150, up); }
 
-  /** Fetch it all in the background. The ground first, then the tiles, the nearest first. */
+  /** Fetch in the background what is seen from everywhere: the ground first, then all that is tall. Rows of houses, clumps of trees and the lights of the night come when they are needed, see `see`. */
   async load() {
     const base = `${this.world.base}/beyond`, get = async (n: string) => { const r = await fetch(`${base}/${n}`); if (!r.ok || (r.headers.get('content-type') ?? '').includes('html')) throw new Error(`${n}: HTTP ${r.status}`); return r; };
     const [index, far] = await Promise.all([get('index.json').then((r) => r.json() as Promise<Index>), get('far.bin').then((r) => r.arrayBuffer())]), T = index.tile;
     this.index = index;
-    const plan = this.job<PlanGeo>({ type: 'plan', url: new URL(`${base}/plan.bin`, location.href).href, lite: this.world.lite });
-    const near = new Map(index.near.map(([i, j]) => [j * index.nx + i, `${i}_${j}.bin`])), at = new Map(index.far.map((f) => [f[1] * index.nx + f[0], f]));
-    // Tiles of the map and the ones with single houses stay by themselves. Farther out four go into one, or sixteen: every piece costs a draw call for its houses and one for its trees.
-    const sets: { i: number; j: number; n: number; keys: number[] }[] = [], used = new Set<number>(), A = index.around, inner = (i: number, j: number) => i >= A && j >= A && i < A + this.world.man.nx / this.world.man.far && j < A + this.world.man.nz / this.world.man.far;
-    for (const n of [4, 2]) for (let j = 0; j < index.nz; j += n) for (let i = 0; i < index.nx; i += n) {
-      const all = Array.from({ length: n * n }, (_, q) => [i + (q % n), j + Math.floor(q / n)]).filter(([u, v]) => u < index.nx && v < index.nz), keys = all.map(([u, v]) => v * index.nx + u);
-      if (keys.some((k) => near.has(k) || used.has(k)) || all.some(([u, v]) => inner(u, v))) continue;
-      for (const k of keys) used.add(k);
-      if (keys.some((k) => at.has(k))) sets.push({ i, j, n, keys: keys.filter((k) => at.has(k)) });
+    this.ground(await this.job<PlanGeo>({ type: 'plan', url: this.abs('plan.bin'), lite: this.world.lite }));
+    const near = new Map(index.near.map(([i, j]) => [j * index.nx + i, `${i}_${j}.bin`])), A = index.around, inner = (i: number, j: number) => i >= A && j >= A && i < A + this.world.man.nx / this.world.man.far && j < A + this.world.man.nz / this.world.man.far;
+    for (const [i, j, n, has] of index.rows) {
+      const k = j * index.nx + i, p: Patch = { x: index.x0 + (i + n / 2) * T, z: index.z0 + (j + n / 2) * T, half: (T * n) / 2, rows: null, nr: 0, crowns: null, nc: 0, url: (n === 1 && near.get(k)) || '', own: null, state: 'none', failed: 0, low: has ? `r${i}_${j}.bin` : '', laid: 'none', lost: 0, i: i + n / 2, j: j + n / 2, mapped: n === 1 && inner(i, j), single: false };
+      this.patches.push(p); if (n === 1) this.byTile.set(k, p);
     }
-    for (const k of new Set([...at.keys(), ...near.keys()])) if (!used.has(k)) sets.push({ i: k % index.nx, j: Math.floor(k / index.nx), n: 1, keys: at.has(k) ? [k] : [] });
-    const mid = (s: { i: number; j: number; n: number }): [number, number] => [index.x0 + (s.i + s.n / 2) * T, index.z0 + (s.j + s.n / 2) * T], [px, pz] = [this.world.at.x, this.world.at.z];
-    sets.sort((p, q) => Math.hypot(mid(p)[0] - px, mid(p)[1] - pz) - Math.hypot(mid(q)[0] - px, mid(q)[1] - pz));
-    this.ground(await plan);
-    const parts = (keys: number[], x: number, z: number) => keys.map((k) => { const f = at.get(k)!; return { data: far.slice(f[2], f[2] + f[3]), x: index.x0 + (f[0] + 0.5) * T - x, z: index.z0 + (f[1] + 0.5) * T - z }; });
-    const big: { i: number; j: number; n: number; keys: number[] }[] = [];
-    for (let j = 0; j < index.nz; j += BIG) for (let i = 0; i < index.nx; i += BIG) { const keys = [...at.keys()].filter((k) => Math.floor((k % index.nx) / BIG) * BIG === i && Math.floor(k / index.nx / BIG) * BIG === j); if (keys.length) big.push({ i, j, n: BIG, keys }); }
-    const high = async () => { for (let s = big.shift(); s; s = big.shift()) { const [x, z] = mid(s); this.tall(x, z, await this.job<BeyondTile>({ type: 'blocks', high: true, parts: parts(s.keys, x, z) })); } };
-    const one = async () => {
-      for (let s = sets.shift(); s; s = sets.shift()) {
-        const [x, z] = mid(s), r = s.keys.length ? await this.job<BeyondTile>({ type: 'blocks', high: false, parts: parts(s.keys, x, z) }) : null;
-        this.patch(x, z, (T * s.n) / 2, r, s.n === 1 ? near.get(s.j * index.nx + s.i) ?? '' : '', s.n === 1 ? s.j * index.nx + s.i : -1, s.n === 1 && inner(s.i, s.j));
-      }
-    };
-    await Promise.all([high(), one()]);
+    this.eye.x = 1e9; // look at everything again
+    const big = new Map<number, Index['far']>(); for (const f of index.far) { const k = Math.floor(f[1] / BIG) * 256 + Math.floor(f[0] / BIG); big.set(k, [...(big.get(k) ?? []), f]); }
+    for (const [k, L] of big) {
+      const x = index.x0 + ((k % 256) + 0.5) * BIG * T, z = index.z0 + (Math.floor(k / 256) + 0.5) * BIG * T;
+      this.tall(x, z, await this.job<BlockGeo>({ type: 'blocks', parts: L.map((f) => ({ data: far.slice(f[2], f[2] + f[3]), x: index.x0 + (f[0] + 0.5) * T - x, z: index.z0 + (f[1] + 0.5) * T - z })) }));
+    }
     this.ready = true;
     this.eye.x = 1e9;
     for (const f of this.onReady) f();
   }
+  private abs(n: string) { return new URL(`${this.world.base}/beyond/${n}`, location.href).href; }
 
   /** Give a worker something to do, but leave most of them to the ground under the player's feet. */
   private async job<T>(j: Parameters<World['pool']['run']>[0]): Promise<T> {
@@ -121,40 +109,58 @@ export class Beyond {
     if (this.world.warm) this.world.warm(some).then(show, show); else show();
   }
 
-  /** Tall and wide buildings and lights of a large piece of the city. */
-  private tall(x: number, z: number, r: BeyondTile) {
-    const half = (BIG / 2) * this.index!.tile;
-    if (r.solid) {
-      const { solid: b } = r, g = new THREE.BufferGeometry();
-      g.setAttribute('position', new THREE.BufferAttribute(b.pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(b.nrm, 4, true)); g.setAttribute('pcol', new THREE.BufferAttribute(b.pcol, 4, true)); g.setAttribute('fst', new THREE.BufferAttribute(b.fst, 2));
-      g.setIndex(new THREE.BufferAttribute(b.idx, 1));
-      this.blocks.push({ x, z, half, mesh: this.add(new THREE.Mesh(g, this.mat.block), x, 0, z), upTo: b.upTo });
-    }
-    const points = (mat: THREE.ShaderMaterial, attrs: Record<string, [Float32Array, number]>) => {
+  /** Tall and wide buildings of a large piece of the city. */
+  private tall(x: number, z: number, b: BlockGeo) {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(b.pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(b.nrm, 4, true)); g.setAttribute('pcol', new THREE.BufferAttribute(b.pcol, 4, true)); g.setAttribute('fst', new THREE.BufferAttribute(b.fst, 2));
+    g.setIndex(new THREE.BufferAttribute(b.idx, 1));
+    this.blocks.push({ x, z, half: (BIG / 2) * this.index!.tile, mesh: this.add(new THREE.Mesh(g, this.mat.block), x, 0, z), upTo: b.upTo });
+  }
+
+  private lit: 'none' | 'asked' | 'there' = 'none';
+  private unlit = 0;
+  /** Lamps and cars, asked for when it gets dark. */
+  private async light() {
+    this.lit = 'asked'; const q = this.index!, half = (BIG / 2) * q.tile;
+    const points = (l: BeyondLights, mat: THREE.ShaderMaterial, attrs: Record<string, [Float32Array, number]>) => {
       const g = new THREE.BufferGeometry(), o = new THREE.Points(g, mat);
       for (const [n, [v, k]] of Object.entries(attrs)) g.setAttribute(n, new THREE.BufferAttribute(v, k));
       g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 10, 0), half * 1.5);
       o.onBeforeRender = (q, _s, c) => { mat.uniforms.uScale.value = (q.getDrawingBufferSize(SIZE).y / 2) * c.projectionMatrix.elements[5]; };
       o.renderOrder = 4; o.visible = false;
-      this.lights.push(this.add(o, x, 0, z));
+      this.lights.push(this.add(o, q.x0 + l.i * q.tile + half, 0, q.z0 + l.j * q.tile + half));
     };
-    if (r.lamps) points(this.mat.lamp, { position: [r.lamps.filter((_, i) => i % 4 < 3), 3], kind: [r.lamps.filter((_, i) => i % 4 === 3), 1] });
-    if (r.cars) points(this.mat.car, { position: [r.cars.from, 3], way: [r.cars.way, 2], run: [r.cars.run, 3] });
+    try {
+      for (const l of await this.job<BeyondLights[]>({ type: 'lights', url: this.abs('lights.bin'), big: BIG, tile: q.tile })) {
+        if (l.lamps) points(l, this.mat.lamp, { position: [l.lamps.filter((_, i) => i % 4 < 3), 3], kind: [l.lamps.filter((_, i) => i % 4 === 3), 1] });
+        if (l.cars) points(l, this.mat.car, { position: [l.cars.from, 3], way: [l.cars.way, 2], run: [l.cars.run, 3] });
+      }
+      this.lit = 'there';
+    } catch (e) { this.lit = 'none'; this.unlit++; console.error('beyond lights', e); }
   }
 
-  private patch(x: number, z: number, half: number, r: BeyondTile | null, url: string, key: number, mapped: boolean) {
-    const p: Patch = { x, z, half, rows: null, nr: 0, crowns: null, nc: 0, url, own: null, state: 'none', failed: 0, mapped, single: false };
-    if (r?.rows) { p.rows = this.add(new THREE.Mesh(rowGeometry(r.rows, half), this.mat.row), x, 0, z); p.nr = r.rows.n; }
-    if (r?.crowns) { p.crowns = this.add(this.world.farTreeMesh(r.crowns.pos, r.crowns.dat, half), x, 0, z); p.nc = r.crowns.pos.length / 4; }
-    this.patches.push(p);
-    if (key >= 0) this.byTile.set(key, p);
-    this.eye.x = 1e9; // look at everything again
+  /** Patches whose rows are wanted now, the nearest first, one after the other. */
+  private wanted: Patch[] = [];
+  private laying = false;
+  private async lay() {
+    if (this.laying) return; this.laying = true; const q = this.index!;
+    for (let p = this.wanted.shift(); p; p = this.wanted.shift()) {
+      if (p.laid !== 'none') continue; p.laid = 'asked';
+      try {
+        const r = await this.job<BeyondRows>({ type: 'rows', url: this.abs(p.low), i: p.i, j: p.j, tile: q.tile });
+        if (r.rows) { p.rows = this.add(new THREE.Mesh(rowGeometry(r.rows, p.half), this.mat.row), p.x, 0, p.z); p.nr = r.rows.n; }
+        if (r.crowns) { p.crowns = this.add(this.world.farTreeMesh(r.crowns.pos, r.crowns.dat, p.half), p.x, 0, p.z); p.nc = r.crowns.pos.length / 4; }
+        p.laid = 'there';
+      } catch (e) { p.laid = 'none'; p.lost++; console.error('beyond', p.low, e); }
+      this.eye.x = 1e9; // look at everything again
+    }
+    this.laying = false;
   }
 
   /** Whether the far tile of the map with this column and row is to show its single houses. Undefined while nothing else could stand in for them. */
   single(I: number, J: number): boolean | undefined {
     const q = this.index, p = q && this.byTile.get((J + q.around) * q.nx + I + q.around);
-    return p ? p.single : undefined;
+    return p && (p.single || p.laid === 'there') ? p.single : undefined;
   }
 
   private up = 0;
@@ -163,9 +169,11 @@ export class Beyond {
   /** Choose what is drawn for an eye at this place. Cheap enough for every frame; it only does something after a few metres. */
   see(eye: THREE.Vector3, up: number) {
     const dark = U.uNight.value > 0.1;
+    if (U.uNight.value > 0.02 && this.ready && this.lit === 'none' && this.unlit < 3) void this.light();
     if (Math.hypot(eye.x - this.eye.x, eye.z - this.eye.z) > 6 || Math.abs(up - this.up) > 3) {
       this.eye.copy(eye); this.up = up;
-      const D = up > HIGH ? 0 : this.reach(up), F = this.reach(up, 'rows');
+      const D = up > HIGH ? 0 : this.reach(up), F = this.reach(up, 'rows'), ask = F + (up > 5 ? 1500 : 400); // whoever leaves the ground will soon see farther
+      this.wanted = this.patches.filter((p) => p.low && p.laid === 'none' && p.lost < 3 && this.at(p) < ask).sort((p, q) => this.at(p) - this.at(q)); if (this.wanted.length) void this.lay();
       for (const p of this.patches) {
         const d = this.at(p), r = up > HIGH ? Math.hypot(d, up) : d, here = d < D + (p.single ? 90 : 0), own = p.own;
         if (p.url && d < D + 250 && p.state === 'none' && p.failed < 3) void this.fetch(p); else if (own && d > this.reach(up) + 900) this.drop(p);
@@ -201,7 +209,7 @@ export class Beyond {
   }
 
   /** For tests and pictures: is everything there that an eye at this place wants to see? */
-  settled() { return this.ready && this.patches.every((p) => p.state !== 'asked' && !(p.url && p.failed < 3 && p.state === 'none' && this.at(p) < this.reach(this.up))); }
+  settled() { return this.ready && (this.lit === 'there' || this.unlit > 2 || U.uNight.value <= 0.1) && this.patches.every((p) => p.laid !== 'asked' && !(p.low && p.lost < 3 && p.laid === 'none' && this.at(p) < this.reach(this.up, 'rows'))) && this.patches.every((p) => p.state !== 'asked' && !(p.url && p.failed < 3 && p.state === 'none' && this.at(p) < this.reach(this.up))); }
 }
 
 /** One mesh as several that share its corners, so that those out of sight are not drawn. `of` gives the piece a corner belongs to. */
