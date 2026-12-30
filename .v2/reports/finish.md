@@ -84,7 +84,7 @@ To be made again after the last hand-ins, in this order: scripts for tiles (viad
 
 After every merge that changes shops, pages or `today.ts`: `python3 -I pipeline/boards.py` (only for `today.ts`), then `WRITE=1 node tests/tools/names.mjs` (`src/world/build/spread.ts`, 10 s), then `NEAR=1 node tests/sim/run.mjs near` (`src/landmarks/near.json`, 25 s), then `BORDERS=1 node tests/sim/run.mjs borders` and `node tests/tools/walks.mjs --edges --fresh` (2 min). On a conflict in `boards.ts` or `spread.ts` take either side and run both. `houses.bin` by `pipeline/build_houses.py`, never in a part.
 
-Waiting: 3651 N Damen (-2347.4,-3153.4), three floors, for `raised.json`; `houses.bin` once after the last chain; then the lists. `streets.bin` has the tunnel at Oak Street from `pipeline/build_oakramp.py`, again after `build_streets.py`. `hands.json` because of gates on Lincoln Park West.
+Waiting: `houses.bin` once after the last chain; then the lists. `streets.bin` has the tunnel at Oak Street from `pipeline/build_oakramp.py`, again after `build_streets.py`. `hands.json` because of gates on Lincoln Park West.
 
 **Made at 04:48**: `hung.ts` on 1fd954e9 (4,900 lines), `houses.bin` after it. A page with `flat` counts for nothing once `hung.ts` knows the house: 80 fronts drawn this round on a flat roof have `level: true` now, which counts always (`.v2/bin/level.py COMMIT` right after `hung.ts`, COMMIT is the one of the `hung.ts` before). Both once more after the last drawing.
 
@@ -159,4 +159,5 @@ Photo pages, on 140eb13e: a line a house, 849 of them 36 KB, 11 KB packed; at th
 
 ## What is left
 
-- **418 pages, 415 of them in `lincolneast.ts`, say that they rest on a photo in a listing**, 25 more on the text of a listing. They are from an earlier round and online. Such sites are closed to us, so these pages are being drawn again from street photos and records.
+- **418 pages, 415 of them in `lincolneast.ts` and 3 in `gooseisland.ts`, rest on a photo in a real estate listing**, 25 more on the text or record of one. They are from an earlier round, before such sites were closed to us, and are online. They carry over facts of a front (storeys, color, bay, door), no picture and no text. Where a street photo is sure the page is drawn again after it; the others stay, with their source named as it is, until the owner decides. Drawn again: to be counted. Stay: to be counted.
+- 3651 N Damen (three floors since 2022, permit of 2021) is right near by, drawn by hand; the far view still has the 5.5 m of the survey: `today.json` holds the house as changed, so `raised.json` cannot take it. Five more houses that two photos show taller than the survey have no permit and may be neighbors: 3406 and 3939 N Ashland, 1446 W Barry, 1651 and 2033 W North.
