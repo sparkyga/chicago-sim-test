@@ -222,7 +222,7 @@ export const seen = photos([
   [-970.5, -2437.3, '205370000122182504-3d0--00--4'], // 3308 N Lakewood: stone bands, dark wooden porch
   [-926.5, -2437.5, '209280010210026505-3d03-00--3', { roof: 0xdcdad3, high: 8.801 }], // 3309 N Lakewood: slate mansard with stone cap, stone band, side fir tree
   [-970.7, -2443.2, '10k2a600650-1814-c-3d0-021--4', { hip: [7.4, 11.6, 180] }], // 3310 N Lakewood: tower-like dormer, green and red gabled door hood, white stairs
-  [-924.5, -2445.4, '200310000210050805-3da2-10--3', { high: 10.501, roof: 0xdcdad3 }], // 3311 N Lakewood: limestone ground floor, round dormer windows in slate mansard, iron gates
+  [-924.5, -2445.4, '200310000210050805-3da2-10--3', { roof: 0xdcdad3, high: 10.501 }], // 3311 N Lakewood: limestone ground floor, round dormer windows in slate mansard, iron gates
   [-926.7, -2452.8, '20227010121-080404-3d2--10--3'], // 3313 N Lakewood: arched openings with keystones, iron balconettes, brick gate posts
   [-926.9, -2460.4, '20326000121-080404-3d2--00--3', { high: 8.601 }], // 3315 N Lakewood: roof terrace with wooden screen, flower boxes
   [-975.7, -2458.3, '20037052050-085404-3dh--00--2'], // 3316 N Lakewood: pointed brick gable at left, recessed balconies at right
@@ -582,7 +582,7 @@ export const seen = photos([
   [-2.6, -2547.7, '20148008000-020c04-3f0--10--2', { roof: 0xdcdad3 }], // 814 W Buckingham Place: iron balconies one over the other at right, stone base
   [-10.1, -2547.5, '20048002000-080c04-3f0--10---', { roof: 0x9c9a95 }], // 816 W Buckingham Place: stone balustrade at an upper window, stone base
   [-9.5, -2499.2, '30d37010021-1824-4-3f0--80--4'], // 817 W Buckingham Place: glass block basement windows, wide porch
-  [-18.5, -2546.5, '204380120210280405-3f03-00--2', { high: 12.401, roof: 0xc3c0b8 }], // 820 W Buckingham Place: dark mansard with three dormers, iron balconets, white muntins
+  [-18.5, -2546.5, '204380120210280405-3f03-00--2', { roof: 0xc3c0b8, high: 12.401 }], // 820 W Buckingham Place: dark mansard with three dormers, iron balconets, white muntins
   [-17.7, -2497.9, '10v26412650-0240-4-3f12-00--2'], // 821 W Buckingham Place: balcony over white wooden porch, balconet in gable
   [-26.3, -2545.8, '20256000021-080504-3f2--00--3', { roof: 0x9c9a95 }], // 822 W Buckingham Place: stone bands at each floor, stone stair walls
   [-24.2, -2493.9, '20048010000-020404-3f2--00--3'], // 823 W Buckingham Place: iron balconets in the middle, tan brick top
@@ -874,7 +874,7 @@ export const seen = photos([
   [-1021.6, -2319.9, '10n29410650-1220-4-3d01-20--4'], // 1320 W Melrose: open timber gable over the porch, white stairs
   [-1020.5, -2275.7, '20026001070-020c04-3d8--00--3', { high: 8.601 }], // 1321 W Melrose: limestone ground floor, roof balustrade
   [-1028.9, -2320.5, '10k2a410650-1224-c-3d02e00--4'], // 1322 W Melrose: two brown doors, wooden stairs, dark porch roof
-  [-1027.7, -2272.4, '205390000600082505-3d20-20--3', { high: 10.901, roof: 0xc3c0b8 }], // 1323 W Melrose: small pediments at the roof, stone band, pale stair walls
+  [-1027.7, -2272.4, '205390000600082505-3d20-20--3', { roof: 0xc3c0b8, high: 10.901 }], // 1323 W Melrose: small pediments at the roof, stone band, pale stair walls
   [-1036.7, -2320.8, '20027001021-080c04-3d9--10--2', { high: 8.801 }], // 1324 W Melrose: limestone ground floor under brick
   [-1035.3, -2270.8, '20027000070-020405-3d2--10--3', { high: 10.4, roof: 0xdcdad3 }], // 1325 W Melrose: roof balustrade, set-back dark top floor
   [-1044.4, -2320.7, '10m26410650-0820-c-3d21620--3', { gable: [7, 10.7, 92] }], // 1326 W Melrose: two turquoise doors, pedimented porch, white stairs
@@ -891,7 +891,7 @@ export const seen = photos([
   [-1090.3, -2317.4, '20026000050-080404-3d20-10--3', { gable: [8.3, 12.5, 91] }], // 1342 W Melrose: pointed stone heads over windows, half-round vent in the gable
   [-1088.8, -2270.7, '20327000021-0--504-3d2--00--3'], // 1343 W Melrose: wide pale stone bands across the brick, tall ground floor windows
   [-1205.1, -2317.4, '10p25412650-2810-4-3d01a00--2', { gable: [7, 10.5, 92] }], // 1414 W Melrose: boxed bay windows with shingle roofs, white double door
-  [-1203.7, -2270.2, '201380001600080405-3d20-00--3', { high: 11.201, roof: 0xc3c0b8 }], // 1415 W Melrose: stone upper front, dark top floor set back, brick fence piers
+  [-1203.7, -2270.2, '201380001600080405-3d20-00--3', { roof: 0xc3c0b8, high: 11.201 }], // 1415 W Melrose: stone upper front, dark top floor set back, brick fence piers
   [-1212.6, -2273.3, '10p19413650-0820-4-3d01-20--1', { gable: [5, 8.7, 92] }], // 1417 W Melrose: white gabled porch, two windows with flower boxes
   [-1221.4, -2323.6, '10w-8411650-1228-4-3d0--20--1', { gable: [6.7, 11, 91] }], // 1420 W Melrose: pale green cottage, stone base, gabled porch, wooden stairs
   [-1220.5, -2272.5, '60p3e115530-0504-5-3d0--10--3', { high: 11.701 }], // 1421 W Melrose: long middle stairs, grey block front, balcony over door
