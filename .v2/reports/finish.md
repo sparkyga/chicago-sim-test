@@ -38,8 +38,9 @@ Began on ef04fc82, December 30, 02:12 UTC. Online before the round: 7a18865c.
 | depaul 3, oldtown 3 | dc109f91, 478499333 | second look of the chain and the helpers' lines of depaul, lincolneast, oldtown, goldcoast, nearnorth | Astor, State and Lake Shore Drive not drawn after old photos; narrow walks at 1058,576 and 146,1628 |
 | planes 3, done | 6e5cd2ccf | signs spelled by letters cost 0.2 to 0.8 % of the frame time on the phone setting, within the noise; iron fences over the harbor show their bars at all three places | measured in software, not on a phone; the pale sheets were not seen again |
 | fronts 5 | bcdb7cb83 | porches of pages at the width people build them: on posts 1.9 m to half of them over 3.5 m, on piers 2.4 to 3.5 m in the middle, across the front 482 to 585, shrunk or missing 163 to 63; lighter cornices since 1903; `porches.mjs` counts them | some have no room for stairs; fronts at the edge of a block of the map |
-| windows 1 | e139e8a69 | the row of openings of a front follows the number in the photo: on the second floor as many as there on 77 of 100 of 1,105 homes, 54 before; homes without a photo by lot from 1,900 counted fronts | bays in the outline of the survey |
+| windows 1 | e139e8a69 | the row of openings of a front follows the number in the photo; homes without a photo by lot from 1,900 counted fronts | bays in the outline of the survey |
 | photo-rest 1 | e37b83b75 | 108 houses after ordinary or second pictures; the turn of ordinary cameras is found from the edges of the houses, their place cannot be, so only readings that are sure become a page (13 of 13 right in a test on known houses) | one house in four at best can be told on an ordinary picture |
+| windows 2 | 33ed42889 | walls toward a street (4 m and more, homes, floors above the ground) without an opening up there: 0 of 27,269 on c04e2c71, 91 with windows 1, 0 of 27,159 now; as many openings on the second floor as in the photo on 73 of 100 homes with a photo (58 before windows 1, counted with the same tool); bays in the survey's outline with sashes; two pages after the neighbor's photo out; suite `rows` | big stores, towers and houses since 1945 with a type of their own are not in the count; a blank wall behind stairs at 917 W Fullerton (-154.7,-580.5) |
 
 ### Houses of the chain beside their photos
 
@@ -121,7 +122,8 @@ Waiting: 3651 N Damen (-2347.4,-3153.4), three floors, for `raised.json`; `house
 - 1fd954e9 with the new `hung.ts`: `stoops yards fronts alleys free papers visit houses` green. (Noted before as acafb8eb4: the second tree had not moved on. The corner shops, porches and windows of fronts 4, 5 and windows 1 are not in it.)
 - bcdb7cb83 (fronts 5): tsc, data, `book near` green.
 - e139e8a69 (windows 1): tsc, data, `book near`, browser `shaders` green.
-- e37b83b75 (photo-rest 1, reeds): tsc, data, `book near`, browser `skyline` green, no building with two pages of 21,848. **Fault on e139e8a69 and after: walls toward the street without windows (-1252.9,-3736.9; -3055.1,-3391.3), with fronts and windows.**
+- e37b83b75 (photo-rest 1, reeds): tsc, data, `book near`, browser `skyline` green, no building with two pages of 21,848. Between e139e8a69 and 33ed42889 91 walls toward a street had no windows.
+- 33ed42889 (windows 2): tsc, data, `book near rows` green, no building with two pages of 21,846.
 
 ## The full set
 
