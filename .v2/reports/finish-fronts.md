@@ -7,7 +7,7 @@ Branch `claude/v2-finish-fronts`. Picture `finish-fronts.jpg`: twelve places in 
 Two samples of street photos, by lot. Helpers noted each front on a form with 18 questions; they knew neither the rules nor the records.
 
 1. 389 photos of KartaView (nearly all October 2022), mostly Halsted, Clark, Southport, Sheffield: all 149 houses by rule that were in the picture, the rest with a page. 296 could be used. One development was in it 26 times and counts as one house.
-2. 240 photos of Mapillary (2022 to 2024), by lot from the 2,946 houses by rule that a good picture shows. 199 could be used. These are side streets, but three in four stand north of about Fullerton, and only two in the southwest.
+2. 240 photos of Mapillary (2022 to 2024), by lot from the 2,946 houses by rule that a good picture shows. 199 could be used. These are side streets, but 187 of them lie north of Fullerton and none in the southwest (south of Fullerton, west of Ashland).
 
 Then 117 fronts of the game went through the same form, to see whether a helper calls a thing what the rules call it. Windows, hoods, frames, bands and steps: yes. Colours: yes, but red and orange, white and cream run into each other. A wooden house without a window head is noted as "wood", so heads of wooden houses are left out.
 
@@ -45,14 +45,14 @@ Photos / rules now, in percent, both samples:
 | garden floor | 69/56 | 59/49 | 63/56 | 89/58 |
 | red, orange, brown brick | 73/75 | - | 88/75 | - |
 
-What was wrong before, biggest first: half of the houses since 1985 had panels (photos 6 %); a wide pane on every eighth old house (1 of 213); a small roof over a third of the old brick doors (4 %); every third house a garden floor (two of three); new houses with two or three steps (seven and more); dark gray fronts; brown brick hardly at all.
+What was wrong before: 27 % of the houses since 1985 had panels, on the streets of the photos nearly half (photos 6 %); a wide pane on every eighth old house (1 of 208); a small roof over 28 % of the old brick doors (4 of 84); a garden floor under every third house (two of three); one new house in four with two or three steps (seven and more are the rule); dark gray fronts; hardly any brown brick.
 
 ## What changed
 
-- **Material since 1985** by decade, record of the county and roof (`kind_of`), from 1,740 pages. Where the county says wood, 35 to 50 % have a front of brick.
-- **Rows.** Two neighbours are of one build if height, size, width and line of the front are as good as equal. Counted on 8,215 pairs with two pages: of the pairs the old rule called a row 63 % look alike, of the tight ones 7 to 9 in 10. By rule 2,034 houses stood in rows, now 1,400. `twins.mjs`: two pairs by rule look alike and are no row (one of them factories); the other 165 pairs have pages.
+- **Material since 1985** by decade, record of the county and roof (`kind_of`), from 1,740 pages. Where the county says wood, 20 to 50 % have a front of brick, fewer the newer they are.
+- **Rows.** Two neighbours are of one build if height, size, width and line of the front are as good as equal. Counted on 8,215 pairs with two pages: of the pairs the old rule called a row 63 % look alike, of the tight ones 7 to 9 in 10. Of the houses by rule 15 % stood in rows, now 11 %. `twins.mjs`: two pairs by rule look alike and are no row (one of them factories); the other 165 pairs have pages.
 - **New houses have a window over the door** and a wide one beside it. Fronts with one hole on every floor: 556 before, 68 now.
-- **Corner houses** have a side on their side street: uneven columns, a stair, a plain door near the back. Long walls on a street without a door: 1,186 before, 423 now, of which 220 are shops with doors of their own, schools and churches.
+- **Corner houses** have a side on their side street: uneven columns, a stair, a plain door near the back. Long walls on a street without a door: 1,186 before, 423 now: 167 have shops with doors of their own, 111 are schools, churches and the like, about 100 are homes, the rest towers and halls.
 - **Garage doors** in the front of new houses that no alley, drive or lot reaches, with a drive to the street (about 120, all of 2900 to 3000 N Wolcott). No fence, hedge or bush on the drive; trees may still stand there.
 - Higher stoops, full porches on wooden houses, attic windows that stand on their floor, no canopy to the curb before a small house, no awning over the edge of a low roof.
 
@@ -61,8 +61,9 @@ Cost on the ten streets: 1,308 k triangles before and after, the same draw calls
 
 ## From `open.md`
 
-Looked at, no fault any more: -2163,-2362; -2163,-2396; -2147,-2463; -944,-2623; -3071,-2551; -2150,-2563; 176,-2352; -2074,-2896; -2291,-3280; -2827,-1855; -1122,-3607; -1053,-3626; -2104,-2676; -1038,-3435; 437,-2701; -457,-3376; -2868,-2453; -2950,-2419; -2656,-2761; -973,-3163; -1256,-3157; -1377,-3289; -3173,-2824; -3060,-2855; -860,-3397; -567,-2604; -596,-2705; -2580,-77; -2137,39.
-Mended by a rule: -211,-2608 (garage doors, where no alley is near), -2018,-3108 (awning at the roof), -2986,-2507 (canopy).
+Looked at, no fault any more: -2163,-2362; -2163,-2396; -2147,-2463; -944,-2623; -3071,-2551; -2150,-2563; 176,-2352; -2074,-2896; -2291,-3280; -2827,-1855; -1122,-3607; -1053,-3626; -2104,-2676; -1038,-3435; 437,-2701; -457,-3376; -2868,-2453; -2950,-2419; -2656,-2761; -973,-3163; -1256,-3157; -1377,-3289; -3173,-2824; -3060,-2855; -1073,-2915; -860,-3397; -567,-2604; -596,-2705; -2580,-77; -2137,39.
+Mended by a rule: -2018,-3108 (awning at the roof), -2986,-2507 (canopy).
+Not mended: -211,-2608. The row has an alley near it, so the rule leaves its garages at the back; whether that is right only a photo can say.
 Belongs to a neighborhood, it is a single building: -2697,22 (page: blank upper floor); garages of a house that is gone, before a newer front: -2093,-1353 and -2337,-2134.
 
 ## Weak
