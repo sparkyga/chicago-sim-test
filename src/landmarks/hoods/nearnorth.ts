@@ -1,4 +1,5 @@
 import type { Game } from '../../game/game';
+import { corners } from './nearnorth-corners';
 import { clear, clearWall, group, quarter, scenery, type Kit } from '../exteriors/kit';
 import { C as C2 } from '../../world/classes';
 import { repave } from '../ground';
@@ -116,4 +117,5 @@ export function nearnorth(g: Game) {
   group(g, 'nnpolice', 535, 1870, 'chunk', S.police);
   nearnorthShops(g);
   nearnorthRest(g);
+  corners(g);
 }

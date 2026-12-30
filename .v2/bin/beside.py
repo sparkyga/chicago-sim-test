@@ -57,7 +57,7 @@ for x, z, at in L:
 if not J: sys.exit()
 json.dump([[*V[i], J[i][2][0], W, H] for i in range(len(J))], open(sys.argv[1].replace('.jpg', '.frames.json'), 'w'))
 if os.environ.get('ONLY'):  # only the photos, large
-    n = min(2, len(J)); O = Image.new('RGB', (n * (W + 6), math.ceil(len(J) / n) * (H + 18)), (20, 20, 20)); d = ImageDraw.Draw(O)
+    n = min(int(os.environ.get("COLS", 2)), len(J)); O = Image.new('RGB', (n * (W + 6), math.ceil(len(J) / n) * (H + 18)), (20, 20, 20)); d = ImageDraw.Draw(O)
     for i, j in enumerate(J): X, Y = (i % n) * (W + 6), (i // n) * (H + 18); O.paste(j[3], (X, Y + 16)); d.text((X + 3, Y + 2), f'#{i + 1}  {j[0]},{j[1]}  photo {j[2][1]} {j[2][2]} m   {j[4]}', fill=(255, 230, 120))
     O.save(sys.argv[1], quality=86); print(sys.argv[1], O.size); sys.exit()
 g = f'{OUT}/beside-{os.getpid()}'; json.dump(V, open(g + '.json', 'w')); subprocess.run(['node', '.v2/bin/beside.cjs', g, str(W), str(H)], check=True)
