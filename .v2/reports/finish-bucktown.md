@@ -1,6 +1,6 @@
 # Bucktown, Goose Island, Lincoln Park West: the finishing round
 
-Branch `claude/v2-finish-bucktown`. State at 04:15 UTC, December 30.
+Branch `claude/v2-finish-bucktown`. State at 04:45 UTC, December 30.
 
 ## Done
 
@@ -18,8 +18,19 @@ Branch `claude/v2-finish-bucktown`. State at 04:15 UTC, December 30.
 
 ## Crossed out of open.md
 
-Mended: Webster Place (bare wall, no way in, plain back); Clybourn Center and Commons; blank ground floors around Clybourn and Southport; 1155 W Armitage; bank at Southport; 2130 W Armitage; the white house on Damen (-2308,-56); the same laundry sign twice; "Frames & Prints" three times; the white cube at 2111 N Clybourn (it is white in the photo of 2022: right as it is); the tan block on Webster (now after its photo).
-No fault: 2305 W Fullerton (long side of a corner house, door on Oakley); the scattered windows of the Theatre School are real; the tan wall behind (-2411,-169) is the side of a higher neighbour; 2309 to 2319 N Greenview now after photos.
+Mended: Webster Place (bare wall, no way in, plain back); Clybourn Center and Commons; blank ground floors around Clybourn and Southport; bank at Southport; 2130 W Armitage; the white house on Damen (-2308,-56); the same laundry sign twice; "Frames & Prints" three times; the white cube at 2111 N Clybourn (it is white in the photo of 2022: right as it is); the tan block on Webster (now after its photo).
+2305 W Fullerton now shows a door on its Oakley side.
+No fault: the scattered windows of the Theatre School are real; the tan wall behind (-2411,-169) is the side of a higher neighbour; 2309 to 2319 N Greenview now after photos.
+
+Still open, not mended: the pier of The 606 at (-1889,642); the store wall on Jones Street, not looked at; the pale base of 1920 N Milwaukee; the turret of 1850 N Milwaukee; 1515 W Webster; the ground against the grill and on Belden; 1155 W Armitage (seen from the street on December 30, still without an entrance); the World Market at night; the spike on Shakespeare; the gabled house three times beside The 606; the blank floor at (-2697,22); the laundry at (-3080,460).
+
+## Signs
+
+The round badges and the slogan at 2701 N Western, the circle on the board of the bank on Damen and the stripes on the bank tower at 1400 W Fullerton repeated marks of companies. They are plain letters now.
+
+## Chain files
+
+The three `...-photos.ts` hold only what `book.py` writes; `KEPT=1` writes the same file again from `.v2/photos/lines/`. Houses that needed more (1858 N Sheffield, 1725 to 1733 N Bissell, 2312 N Ashland, the garage at (-981.8,-224.3), 1838 to 1842 N Elston, 1809 N Leavitt) have pages in `bucktown-streets.ts`. The 846 houses the helpers read did not go through the chain, so they have no line there: their pages are in the ordinary files, and `book.py` must leave them.
 
 ## How to go on
 

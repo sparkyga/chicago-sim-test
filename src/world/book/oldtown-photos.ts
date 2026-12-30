@@ -155,7 +155,6 @@ export const seen = photos([
   [1258.8, 1264.7, '202327-1500-0--104-2w0-', { high: 11.8 }], // 1440 N Wells: low iron fence, horizontal bands in the brick
   [1258.5, 1243.3, '202-2051500-0--105-2y0-', { high: 11.8 }], // 1440 N Wells: pale stripes in the brick, driveway passage at left
   [1297.6, 804.3, '5043-312512015-00262y4-', { high: 10.7, round: true }], // 1657 N Wells: rounded corner
-  [1241.7, 721.2, '5013-000512012-00222y4-'], // 1715 N Wells: cream metal bays, black fire escape between them, black shop front
   [1243.8, 687, '200-55003620180004-2y0-', { high: 11.4 }], // 1730 N Wells: steep slate gable over the bay, flower boxes
   [1233.3, 597.1, '40032010000-0--004-380-', { high: 11.5, round: true }], // 1754-1760 N Wells: long row of tall windows, small gable at the right end, iron fence
   [1280.5, 587.4, '200370100120080504-2y0-', { high: 12.5 }], // 1763-1765 N Wells: stone bands across the front, dark cornice

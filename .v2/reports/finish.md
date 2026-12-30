@@ -30,6 +30,11 @@ Began on ef04fc82, December 30, 02:12 UTC. Online before the round: 7a18865c.
 | wickerpark 2, done | 59ded07a | lines of three parts as text; the papered shops on Thomas, Greenview, Bosworth and Noble are homes behind old fronts and stay | in the second round of the chain several lines of Wicker Park and West Town were read off a neighbor, one more was taken out, some more are likely |
 | bucktown 2, done | f44985aa | forty chain houses compared, the clear faults mended; eleven pages are drawn by hand again after a script had lost their mark | 2439 N Greenview has three floors for two high ones |
 | play 1 | 034d9248 | causes, not limits, for what was red by chance (`service`, `free`, `window`, `bystanders`, `street`, `green`): the garbage truck keeps clear of poles, nobody is caught in a gap between roofs, a vehicle that slides off a roof goes free (8 of 617 drives ended for good, now 0 of 787), people walk to the bench, buses are lit, cars use the tunnel at Oak Street, people and dogs ten of the twelve others, a plow leaves a lane | two vehicles touch near Belmont and Clark |
+| depaul 2, done | bef3c2a9 | dark fronts that read as holes at dusk and in snow are gray, shop fronts at 715 to 723 W Armitage; 338 views at sunset and in snow looked at | lit windows off the grid on two towers (1128,98; 95,-565), a green crown on a bare tree (-286,-606), shrubs without snow (1274,-377; 1312,-232), snow inside the zoo's houses; 170 large plain houses, 38 in doubt, six long blocks, listed in its report |
+| oldtown 2, done | 4043627b | Kennelly Square, 1717 and 1720 N Wells, 1920 N Clark, the round roof of 1525 N Wells; in all 71 buildings by hand, 236 pages, 220 houses by the chain | about a dozen buildings that photos show differently (the Warwick, Hemingway House, Eugenie Terrace, St. Joseph), Astor Street and Lake Shore Drive thinly checked |
+| planes 2 | c48c8d39 | the fine picture of the horizon comes only in the air or on the large map: to start on a phone 13.0 MB by day (before the round 18.5), on a computer 13.7 (19.3); a natural bank at Wrightwood, one piece below the red bridge | iron fences over the water and the cost of spelled signs still to do |
+| photo-factory 4 (with fronts, photo-rest) | 5928d2465 | Wrigleyville 319 houses; ten parts built again: hip roofs with their dormer, gables over porches, colours of doors, shops and awnings, porches behind the outline of the survey, high basements, cornices of stone or tin by year, neutral dark grays, turrets, mansards; boards over brick, glass block, closed porches in the rules. In 11 of 12 houses that were clearly wrong the reading was right and the drawing had lost it | about 220 of 3,859 photo houses stand at the edge of a block of the map, where neither stairs nor porch are drawn (Wellington 42, Paulina 40, Hoyne 29, Patterson 19) |
+| fronts 4 | b1c005207 | bays under a gable drawn as bays with a roof of their own, 330 houses; corner shops have a home behind them on the side street, 492 walls, 10.5 km; porches over a low floor | full width of porches and fronts at the edge of a block of the map |
 
 ### Houses of the chain beside their photos
 
@@ -51,6 +56,8 @@ After every merge that changes shops, pages or `today.ts`: `python3 -I pipeline/
 
 Waiting: 3651 N Damen (-2347.4,-3153.4), three floors, for `raised.json`; `houses.bin` once after the last chain; then the lists. `streets.bin` has the tunnel at Oak Street from `pipeline/build_oakramp.py`, again after `build_streets.py`. `hands.json` because of gates on Lincoln Park West.
 
+**Made at 04:48**: `hung.ts` on 1fd954e9 (4,900 lines), `houses.bin` after it. Both once more after the last drawing.
+
 **Again at 04:02** on 48cc883c: `build_walks rounds wider shards passages` on the tiles as they are, 12 tiles.
 
 **Done at 03:43**, on f81eeb6a: `build_walks paths quays rounds wider shards passages` on the tiles as they were (172 files). Then `raised.py` and `renew.py --from d0c2adcb` and all of these again in a second tree: beside the four tiles of the three new houses 34 others came out a little different along the lake and the river, because the scripts of the last round were made on tiles already worked on. So only the four tiles, three far ones, `manifest.json` and `overview.bin` were taken from there. d0c2adcb is not in a short clone: `git clone --filter=blob:none`, then `git fetch origin <full sha>`. The scripts need `opencv-python-headless` and run without `-I`. After it `houses.bin`, and `roofs.bin` put in the new order by `.v2/bin/reroof.py` (207 houses had moved).
@@ -67,6 +74,7 @@ Waiting: 3651 N Damen (-2347.4,-3153.4), three floors, for `raised.json`; `house
 | 03:33 | 0.57 |
 | 03:41 | 0.58 |
 | 04:03 | 0.60 |
+| 04:21 | 0.61 |
 
 ## Tests on the way
 
@@ -92,6 +100,9 @@ Waiting: 3651 N Damen (-2347.4,-3153.4), three floors, for `raised.json`; `house
 - d977163e (bucktown 1): tsc, data, `book near` green, no building with two pages of 21,540.
 - a5f02377 (northcenter 2): tsc, data, `book near` green. `free` was red once in two runs there: somebody did not get back to the street from 430.6,-1268.6, height 14.1; seed lost.
 - 034d9248 (play 1): tsc, data, `book near` green.
+- bef3c2a9 (depaul 2), ff29f574 (oldtown 2, lines of bucktown): tsc, data, `book near` green, no building with two pages of 21,539.
+- c48c8d39 (planes 2): tsc, data, `book near` green.
+- 5928d2465 (photo-factory 4): tsc, data, `book near` green, no building with two pages of 21,757.
 
 ## The full set
 
