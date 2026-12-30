@@ -371,3 +371,6 @@ Out of the reports of the last round, read by five readers and a critic on Decem
 - (2) The laundry at -3080,460 has shop fronts toward the gravel yard of Western station, behind the chain link. bucktown [green]
 - (2) Wide courts of flats have lawn and no walk: 1113,-371; 1000,-479. lincolneast [green]
 - (2) A subway portal (-207,684) and Halsted bridge (177,2025) are no fault; a pier of The 606 at Wood (-1889,642) leaves 0.9 m of the walk. wickerpark [walkfree]
+- (2) Lit windows of two towers stand off any grid at sunset: 1128,98; 95,-565. lincolneast, depaul [depaul]
+- (2) A green crown in a bare tree (-286,-606); round shrubs without snow in the park (1274,-377; 1312,-232). depaul, lincolneast [depaul]
+- (2) The houses of the zoo show no floor and snow indoors when one looks in. lincolneast [depaul]

@@ -30,6 +30,7 @@ Began on ef04fc82, December 30, 02:12 UTC. Online before the round: 7a18865c.
 | wickerpark 2, done | 59ded07a | lines of three parts as text; the papered shops on Thomas, Greenview, Bosworth and Noble are homes behind old fronts and stay | in the second round of the chain several lines of Wicker Park and West Town were read off a neighbor, one more was taken out, some more are likely |
 | bucktown 2, done | f44985aa | forty chain houses compared, the clear faults mended; eleven pages are drawn by hand again after a script had lost their mark | 2439 N Greenview has three floors for two high ones |
 | play 1 | 034d9248 | causes, not limits, for what was red by chance (`service`, `free`, `window`, `bystanders`, `street`, `green`): the garbage truck keeps clear of poles, nobody is caught in a gap between roofs, a vehicle that slides off a roof goes free (8 of 617 drives ended for good, now 0 of 787), people walk to the bench, buses are lit, cars use the tunnel at Oak Street, people and dogs ten of the twelve others, a plow leaves a lane | two vehicles touch near Belmont and Clark |
+| depaul 2, done | bef3c2a9 | dark fronts that read as holes at dusk and in snow are gray, shop fronts at 715 to 723 W Armitage; 338 views at sunset and in snow looked at | lit windows off the grid on two towers (1128,98; 95,-565), a green crown on a bare tree (-286,-606), shrubs without snow (1274,-377; 1312,-232), snow inside the zoo's houses; 170 large plain houses, 38 in doubt, six long blocks, listed in its report |
 
 ### Houses of the chain beside their photos
 
