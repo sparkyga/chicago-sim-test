@@ -6,6 +6,10 @@ import { SANS, SERIF, box, group, write, type Draw, type Kit } from '../exterior
  *  One stretch of a front each: from its left end to its right, seen from the street, the height of its ground, the name, and how far it hangs off the wall where something is before it, and for large stores the middle and the height of the board. The house number stands behind. */
 type Row = [ax: number, az: number, bx: number, bz: number, y: number, name: string, out?: number, mid?: number, high?: number];
 const ROWS: Row[] = [
+  [126.0, 704.9, 125.9, 698.4, 5.22, 'VINCI'], // 1732
+  [110.0, 77.9, 109.9, 71.1, 5.99, 'THE NOW MASSAGE'], // 2038
+  [109.2, 41.6, 108.9, 32.8, 6.02, 'FOUND BY STEPH'], // 2050
+  [-286.5, -963.8, -291.5, -968.5, 6.24, 'BEATNIK'], // 2576
   [998.2, 168.7, 1001.2, 168.5, 7.26, 'SAIMAI THAI'], // 338
   [1045.7, -30.6, 1043.9, -34.9, 7.84, 'WAXING STUDIO'], // 2102
   [1042.3, -38.2, 1039.4, -44.4, 7.84, 'GIVANNE'], // 2104

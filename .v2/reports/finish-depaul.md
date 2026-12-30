@@ -7,3 +7,41 @@ Branch `claude/v2-finish-depaul`. Main streets after street photos, house by hou
 `same.py` puts the street photo of a building beside the game from the very same standpoint with the same lens. Helpers read 650 fronts on Halsted, Lincoln, Clark, Armitage, Webster, Diversey, Sheffield, Lincoln Park West, Fullerton and Racine from such sheets and wrote down facts in shares of the front: storeys, windows, bays, cornice, doors, shops, signs (`facts.fronts.md` is what they were told). `facts.fronts.py` lays these facts on the wall of the survey and writes `depaul-fronts.data.ts`; `depaul-fronts.ts` draws them all with the same few parts. So a front with three narrow windows and a pink cloth over the shop is a line of numbers, not a drawing of its own. `facts.sh` runs it all again; what was decided by hand stands in `.v2/new/fronts-fix.json` (left out, drawn although long), `fronts-more.json` (pages of the houses in `depaul-fronts.more.ts` and `lincolneast-photo.ts`).
 
 Names: what the city's licences of December 2026 say hangs on the new fronts; where a photo shows a shop without a licence today, the board says what was sold there.
+
+## Drawn by hand after photos
+
+| where | what was wrong before |
+|---|---|
+| 1646 N Halsted, the round theater of Steppenwolf (2021): drum, climbing white band, glass, slate tower; mosaic on the garage | a block of flats of seven floors with shops |
+| 322 W Armitage, Park West: black walls, white leaning marquee, flags, pylon | a guess in grey stone; the canopy is no guess any more |
+| 2103-2115 N Clark, the row by Silsbee: shared gables, round dormers, the corner tower with its dome | brown gables on every house, wrong brick, no shared porches |
+| 2338 N Clark | a shop of one floor stands before the house |
+| 2344 N Lincoln Park West | plain brown brick; now stone strips, round bay, the glass drum on the roof |
+| 2136-2154 N Lincoln | brick boxes; they are houses with leaning glass fronts |
+| 2114 N Lincoln | a red house with a gable; it is a villa with a mansard and a stepped tower |
+| 2741 N Sheffield, 1157 W Diversey, 339 W Webster | round glass towers and a round corner were missing |
+| 356 W Armitage | the bank had no lantern at its corner |
+| 1818-1828 N Halsted, 2014 N Lincoln, 333 and 651 W Armitage, 1200, 811, 628 and 1217 W Webster, 801 and 1111 W Diversey, 2500 N Sheffield, 2200 N Lincoln, 1804, 2024, 2601 and 2700 N Halsted | rows in `depaul-fronts.more.ts` |
+| Kingston Mines | orange again: the street photos show it blue until October 2022 and orange since November 2022 |
+
+## From open.md
+
+- Canopy of Park West: done after a photo of July 2023.
+- 801 W Diversey: a market hall, empty since 2024 (no licence); 1111 W Diversey: a clinic. Both after photos of March 2024.
+- 2633 N Halsted: compared with a photo of September 2023, it fits (wall, green posts, red cloths, sign). The door in the round corner is not in that photo.
+- 1561 N Fremont and 750 W North: no ride went past them, no photo since. Left as they are, still guesses.
+- 1800 N Halsted: the card house keeps its turret; the photo of 2023 shows tan brick, stone bands and a black iron shop front and no turret.
+
+## Numbers
+
+- 247 fronts by facts, 21 by hand rows, 30 pages from the same facts, 136 and 79 pages of ordinary houses from the chain. 243 older pages of the same houses are gone; the colour of their roofs, read from the air, went along.
+- Seven views on Halsted, Clark, Lincoln, Diversey: 1,261 k triangles on average, 1,266 k before; 6 to 13 draw calls more (231 against 218 at Lincoln and Webster).
+- Suites: `book`, `near`, `fronts`, `papers`, `visit`, `free` green; `houses` 4/4 after `HUNG=1`.
+
+## Weak
+
+- Lincoln Avenue north of Fullerton, Racine and much of Fullerton: the pictures are of 2018 to 2020, a house or two off and often dark. Nothing was drawn after them.
+- Fronts are flat fields on the walls of the survey. Set-back upper floors (2030 to 2038 N Halsted) stand flush with the street.
+- Where a tree hid windows, they were set in the rhythm of the others. Heights and widths are read by eye, three in a hundred of the height.
+- `doubt.txt` of the chain: 38 houses whose floors in the photo do not fit the survey keep what they had.
+- Large houses of the side streets without a photo (about 60 in `depaul`, 110 in `lincolneast`) follow the rules, which know their year, walls and flats.
