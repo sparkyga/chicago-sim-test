@@ -6,12 +6,15 @@ import { awning, B, CUT, says, shop } from './lincolneast-kit';
 /** Old works and stores west of Halsted Street that have a new use. No photo: use and signs come from the licences and sign permits of the city, year and size from the county. */
 const DARK = 0x24272a, STONE = 0xd2c7b0;
 
-/** 1030 to 1056 West North Avenue, 1959: storage by the month in a brick warehouse. Every third bay has its windows bricked up; an office of glass and two doors for trucks at the street. */
+/** 1030 to 1056 West North Avenue, 1959, after a street photo of 2023: storage by the month in a brick warehouse. Brick piers to the roof, three wide panes in every bay, one bay all of glass between thin piers, green
+ *  awnings along the sidewalk over a dark foot, two doors for trucks. */
 export function storage1030(k: Kit) {
-  const br = 0x9a5a47, f = front(k, [[-457.19, 1011.29], [-356.44, 1009.04], [-366.21, 992.82]], 14.9, [[1.1, 0xa79f90, CUT], [14.9, br, B]]), [s, e] = f.panels, n = 18, w = s.l / n, o: Win = { cols: 5, rows: [0.3, 0.6], frame: 0xb4b8b0, trim: STONE };
+  const br = 0x8f5040, FOOT = 0x3a4542, AWN = 0x3f9a63, f = front(k, [[-457.19, 1011.29], [-356.44, 1009.04], [-366.21, 992.82]], 14.9, [[1.1, FOOT, CUT], [14.9, br, B]]), [s, e] = f.panels, n = 18, w = s.l / n, o: Win = { cols: 3, rows: [], frame: 0x4a5250, trim: STONE };
   for (let j = 0; j < n; j++) {
-    const u = w * (j + 0.5); for (const [i, y] of [4.9, 8.2, 11.5].entries()) if ((j + i) % 3 === 1) { s.box(u, y, w - 1.5, 2.1, 0.02, 0x8b4d3c, B); s.box(u, y - 0.16, w - 1.3, 0.16, 0.12, STONE); } else s.win(u, y, w - 1.5, 2.1, o);
-    if (j === 4 || j === 12) { s.win(u, 0.05, 3.9, 3.4, { rows: [0.2, 0.4, 0.6, 0.8], sill: false, frame: 0x7c8284, glass: 0xa9b0b0, head: 0.35, trim: STONE }); s.box(u, 3.6, 4.4, 0.18, 1.0, 0x6b7072, 0); } else if (j < 14) s.win(u, 1.3, w - 1.5, 2.1, o);
+    const u = w * (j + 0.5);
+    if (j === 1) { s.win(u, 1.3, w - 1.2, 12.3, { cols: 4, rows: [0.24, 0.27, 0.5, 0.53, 0.76, 0.79], frame: 0x3c3a36, sill: false }); continue; }
+    for (const y of [4.9, 8.2, 11.5]) s.win(u, y, w - 1.4, 2.2, o);
+    if (j === 4 || j === 12) { s.win(u, 0.05, 3.9, 3.4, { rows: [0.2, 0.4, 0.6, 0.8], sill: false, frame: 0x7c8284, glass: 0xa9b0b0, head: 0.35, trim: STONE }); s.box(u, 3.6, 4.4, 0.18, 1.0, 0x6b7072, 0); } else if (j < 14) { s.win(u, 1.3, w - 1.5, 2.1, { ...o, glass: 0x6f9a7c }); awning(f, u - w / 2 + 0.6, u + w / 2 - 0.6, 3.15, AWN, { d: 0.8, h: 0.8 }); }
   }
   for (let j = 0; j <= n; j++) s.box(Math.min(s.l - 0.4, Math.max(0.4, w * j)), 1.1, 0.72, 13.2, 0.16, br, B); f.course(4.1, 4.35, 0.12, STONE); f.course(14.2, 14.45, 0.1, STONE); f.cornice(14.55, 0.35, 0.14, STONE);
   shop(f, s.l - w * 4 + 0.5, s.l - 0.5, 4.0, { n: 8, doors: [4], frame: 0x2f5a8a, sign: 0.8, in: 'office' }); says(s, s.l - w * 2, 3.62, 9, 0.62, 'SELF STORAGE', 0x2f5a8a, '#f2f0e8', 0.2);
