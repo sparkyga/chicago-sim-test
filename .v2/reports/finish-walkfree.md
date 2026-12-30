@@ -7,7 +7,7 @@
 | | ef04fc82 | now |
 |---|---|---|
 | places under 1.05 m within 1.5 m of the map's line | 238 | 179 |
-| of them without a way round on the paving | 66 | 3 real ones or false alarms, see below, and 2 at 0.75 and 0.9 m that were changed after the count |
+| of them without a way round on the paving | 66 | 5 at the last count; one of them mended since, two are false alarms, see below |
 | paving under 1.05 m between curb and lawn or house (points two metres apart) | 883 | about 295, mostly single points at corners and below bridges |
 | paving under 0.7 m where only the lawn leaves room (points one metre apart) | not counted | 482, before seven stretches were mended by hand |
 | loose triangles of grey concrete in lawns, walks and lanes | 2,027 | 0 |
