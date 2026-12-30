@@ -16,7 +16,7 @@ const { open, suite } = require('./lib.cjs');
         let sx, sz, tries = 0;
         do { sx = x + (rnd() - 0.5) * 400; sz = z + (rnd() - 0.5) * 400; } while (tries++ < 50 && (W.surface(sx, sz).water || W.collision.blocked(sx, sz, W.surface(sx, sz).y + 0.1, W.surface(sx, sz).y + 1.5) || !W.inPlay(sx, sz)));
         if (tries > 50) continue;
-        P.place(sx, sz, rnd() * 7);
+        P.place(sx, sz, rnd() * 7); sim.advance(1 / 60); // what one stands on is read when time passes: else a run that ended on a landing passes for one on a roof, and all after it are left out
         if (P.on.kind === 'roof') continue;
         sim.input.set('KeyW', true); sim.input.set('ShiftLeft', true);
         const x0 = P.x, z0 = P.z;

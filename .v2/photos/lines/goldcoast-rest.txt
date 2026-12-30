@@ -1,0 +1,2 @@
+1907.5,1447.3|2019-12|0.040|y|1|0|flat|concrete tan|black|none|-|-|-|none|plain|garage|open car shelter with thin dark flat roof beside a tall building|-|-|-
+1969.8,2106.6|2019-12|0.040|p|-|-|flat|brick red|brown|slant LR 2-3|C|recess|-|-|-|shop -|two brown bays with a narrow strip of red brick between, arched entry|-|-|B B
