@@ -4,7 +4,7 @@
   .venv/bin/python .v2/photos/sheets.py PART [ONLY=regex of streets] [MAX=n houses] [NAME=name of the set]
   .venv/bin/python .v2/photos/sheets.py PART AGAIN=1 NAME=...        the second best picture of every house of that set whose lines say that it is hidden, wrong or not seen well
   .venv/bin/python .v2/photos/sheets.py PART REST=1   (the set PART-rest) the houses without a page after a photo in any branch: up to five other 360-degree pictures of each, but not the first choice of the first round (SEEN=2: nor that of the second); the one with the least leaves is taken. No picture from before a permit for a new building.
-  HAND=1 also the houses that have a page after a photo.   AT=file with lines x,z: these houses and no others.
+  HAND=1 also the houses that have a page after a photo.   AT=file with lines x,z: these houses and no others. AT=.v2/photos/judged.json NAME=judged HAND=1: the forty fixed places of judge.md.
 
 Writes $OUT/photos/PART[-NAME]/s01.jpg … and sheets.json with what stands on them. The pictures are fetched four at a time and stay in $OUT."""
 import sys
@@ -75,7 +75,7 @@ def other(L):
     return out
 def main():
     t0 = time.time(); osm, H, T = city()
-    if O.get('AT'): pt = shapely.points([(float(m[1]), -float(m[2])) for l in open(O['AT']) if (m := re.match(r'\s*(-?[\d.]+),\s*(-?[\d.]+)', l))]); S = [H[i] for i in dict.fromkeys(T.query(pt, predicate='within')[1].tolist())]
+    if O.get('AT'): pt = shapely.points([(float(m[1]), -float(m[2])) for l in ([f'{x},{z}' for x, z in json.load(open(O['AT']))[part]] if O['AT'].endswith('.json') else open(O['AT'])) if (m := re.match(r'\s*(-?[\d.]+),\s*(-?[\d.]+)', l))]); S = [H[i] for i in dict.fromkeys(T.query(pt, predicate='within')[1].tolist())]
     else: S = houses(part, O.get('ONLY'))
     if REST: at = paged(part); Q = shapely.STRtree([b['poly'] for b in S]); done = set(Q.query(shapely.points([(x, -z) for x, z in at]), predicate='within')[1].tolist()) if at else set(); S = [b for i, b in enumerate(S) if i not in done and b['style'] not in (9, 10, 11, 12, 13)]
     K = known(S); S = [b for b, k in zip(S, K) if O.get('HAND') or k[0] != 'hand']

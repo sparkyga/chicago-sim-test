@@ -37,6 +37,8 @@ Began on ef04fc82, December 30, 02:12 UTC. Online before the round: 7a18865c.
 | fronts 4 | b1c005207 | bays under a gable drawn as bays with a roof of their own, 330 houses; corner shops have a home behind them on the side street, 492 walls, 10.5 km; porches over a low floor | full width of porches and fronts at the edge of a block of the map |
 | depaul 3, oldtown 3 | dc109f91, 478499333 | second look of the chain and the helpers' lines of depaul, lincolneast, oldtown, goldcoast, nearnorth | Astor, State and Lake Shore Drive not drawn after old photos; narrow walks at 1058,576 and 146,1628 |
 | planes 3, done | 6e5cd2ccf | signs spelled by letters cost 0.2 to 0.8 % of the frame time on the phone setting, within the noise; iron fences over the harbor show their bars at all three places | measured in software, not on a phone; the pale sheets were not seen again |
+| fronts 5 | bcdb7cb83 | porches of pages at the width people build them: on posts 1.9 m to half of them over 3.5 m, on piers 2.4 to 3.5 m in the middle, across the front 482 to 585, shrunk or missing 163 to 63; lighter cornices since 1903; `porches.mjs` counts them | some have no room for stairs; fronts at the edge of a block of the map |
+| windows 1 | e139e8a69 | the row of openings of a front follows the number in the photo: on the second floor as many as there on 77 of 100 of 1,105 homes, 54 before; homes without a photo by lot from 1,900 counted fronts | bays in the outline of the survey |
 
 ### Houses of the chain beside their photos
 
@@ -48,8 +50,14 @@ Forty pairs of a part, judged by a fresh helper with one prompt (`.v2/photos/jud
 | northcenter | 04:12, before porches and windows | 0 | 9 | 22 | 9 |
 | northcenter | 04:30, hips, gables and wings, f722afb6 | 0 | 16 | 19 | 5 |
 | northcenter, the same forty | 04:51, after photo-factory 4, before full porches and windows | 0 | 11 | 20 | 9 |
+| northcenter, the forty of `judged.json` | about 04:50, before windows 1 | 2 | 17 | 17 | 4 |
+| | after windows 1 alone | 3 | 17 | 17 | 3 |
+| oldtown | before windows 1 | 4 | 17 | 14 | 5 |
+| | after | 3 | 17 | 16 | 4 |
+| depaul | before windows 1 | 1 | 14 | 20 | 5 |
+| | after | 1 | 15 | 20 | 4 |
 
-Forty other houses in the first three counts, the forty of the third in the fourth; one helper each, a difference of five or so in a column is chance. Named most in the fourth: wide porch missing or a small hood 24, colour 18, door or stairs 11, parapet or cornice 10.
+Forty other houses in the first three counts, the forty of the third in the fourth; one helper each, a difference of five or so in a column is chance. The same forty of northcenter got 0, 11, 20, 9 from one helper and 2, 17, 17, 4 from another within ten minutes: the helpers differ more than the houses. For oldtown and depaul houses that the picture hides were left out. Named most in the fourth: wide porch missing or a small hood 24, colour 18, door or stairs 11, parapet or cornice 10.
 
 ## Tiles, packs and lists
 
@@ -108,6 +116,9 @@ Waiting: 3651 N Damen (-2347.4,-3153.4), three floors, for `raised.json`; `house
 - c48c8d39 (planes 2): tsc, data, `book near` green.
 - 5928d2465 (photo-factory 4): tsc, data, `book near` green, no building with two pages of 21,757.
 - c8dabee82 (hand-drawn fronts keep their flat roof), 6e5cd2ccf (oldtown 3, planes 3): tsc, data, `book near` green, no building with two pages of 21,755.
+- acafb8eb4 (`hung.ts` new): `stoops yards fronts alleys free papers` green, `visit houses` running.
+- bcdb7cb83 (fronts 5): tsc, data, `book near` green.
+- e139e8a69 (windows 1): tsc, data, `book near`, browser `shaders` green.
 
 ## The full set
 
