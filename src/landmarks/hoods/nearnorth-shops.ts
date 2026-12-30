@@ -55,7 +55,7 @@ function planter(k: Kit) { const p = k.at(422.42, 1826.2, 0), S = p.draw; S.box(
 const near = (k: Kit) => { k.cast = 60; };
 export function nearnorthShops(g: Game) {
   quarter(g, 'nn-641div', 422, 1826, [['nn-planter641', 422.4, 1826.2, 160, planter]]);
-  quarter(g, 'nn-shops1', 170, 1230, [part('nn-shophal', HALSTED.filter((r) => r.at[1] < 1400 && r.at[1] > 1100)), part('nn-shopnh', HALSTED.filter((r) => r.at[1] <= 1100)), part('nn-shopclyb', CLYBOURN.slice(1)), ['nn-newcity', 306, 1282, 260, near, newcity]]);
+  quarter(g, 'nn-shops1', 170, 1230, [part('nn-shophal', HALSTED.filter((r) => r.at[1] < 1400 && r.at[1] > 1100)), part('nn-shopclyb', CLYBOURN.slice(1)), ['nn-newcity', 306, 1282, 260, near, newcity]]);
   quarter(g, 'nn-shops2', 145, 1600, [part('nn-shophals', HALSTED.filter((r) => r.at[1] >= 1400))]);
   quarter(g, 'nn-shops3', 760, 1700, [part('nn-shopclye', CLYBOURN.slice(0, 1)), ['nn-panes', 750, 1740, 280, near, panes]]);
   quarter(g, 'nn-shops4', 1200, 1794, [part('nn-shopdiv', DIVISION)]); quarter(g, 'nn-shops6', 1050, 2145, [part('nn-shoporl', ORLEANS)]); quarter(g, 'nn-shops5', 600, 1010, [part('nn-shopav1', AVENUE.slice(0, 2)), part('nn-shopav2', AVENUE.slice(2))]);
