@@ -21,6 +21,8 @@ import * as Ws from './lincolneast-west';
 import { parkWest, porch2340 } from './lincolneast-doors';
 import { ground, playground, signs } from './lincolneast-park';
 import { brighton, shakespeare } from './lincolneast-parkside';
+import { ensemble, mosaic } from './lincolneast-ensemble';
+import { photo } from './lincolneast-photo';
 import { flatiron, sedgwickRow, wings } from './lincolneast-sedgwick';
 import { reebie, reebieGround } from './lincolneast-reebie';
 import { waller } from './lincolneast-school';
@@ -59,7 +61,7 @@ export function lincolneast(g: Game) {
   // Halsted Street, the east side from Armitage to Wisconsin.
   g.world.cut(159.2, 445.6); clearWall(g, 133.34, 211.6, 135.2, 266, 2.6); clearWall(g, 136.6, 266.3, 138.5, 292, 4.5); clearWall(g, 135.86, 294.6, 138.5, 368.6, 2.4); clearWall(g, 139, 371.8, 141.3, 480.2, 5.5); clearWall(g, 145.32, 395.4, 145.58, 401.2, 8);
   quarter(g, 'le-halsted19', 134, 345, [
-    ['le-h1973', 134, 222, 230, H19.n1973, H19.n1971, H19.n1969, H19.n1967], ['le-h1963', 135, 253, 230, H19.n1963, H19.n1961, H19.n1959], ['le-h1951', 136, 280, 230, H19.n1957, H19.n1951, H19.n1949], ['le-h1945', 137, 324, 250, H19.n1945],
+    ['le-h1973', 134, 222, 230, H19.n1973, H19.n1971, H19.n1969], ['le-h1963', 135, 253, 230, H19.n1963, H19.n1961, H19.n1959], ['le-h1951', 136, 280, 230, H19.n1957, H19.n1951, H19.n1949], ['le-h1945', 137, 324, 250, H19.n1945],
     ['le-h1923', 139, 367, 230, H19.n1923, H19.n1921], ['le-h1913', 142, 409, 230, H19.n1913, H19.n1911, H19.n1905], ['le-h1901', 141, 446, 260, H19.n1901], ['le-h1865', 141, 473, 230, H19.n1865], ['le-h19yards', 137, 400, 130, H19.yards],
   ]);
   // Halsted Street, the east side from Wisconsin to the old theatre.
@@ -82,7 +84,8 @@ export function lincolneast(g: Game) {
   quarter(g, 'le-halstedw', 112, 300, [
     ['le-hw1900', 119, 430, 230, Ws.n1900], ['le-hw1960', 114, 247, 230, Ws.n1960], ['le-hw2030', 107, 94, 230, Ws.n2030], ['le-hw2132', 105, -113, 230, Ws.n2132], ['le-hw1700', 127, 792, 260, Ws.n1700], ['le-hw1624', 130, 907, 260, Ws.garage1624],
   ]);
-  clear(g, 1102.5, -537.8, 3.2); group(g, 'le-porch2340', 1100, -538, 200, porch2340); clearWall(g, 1028.2, 173.8, 1046, 173.2, 3.4); group(g, 'le-parkwest', 1037, 172, 230, parkWest);
+  photo(g); g.world.cut(110.4, 859.2); clearWall(g, 128.5, 877, 128.5, 837, 1.5); group(g, 'le-ensemble', 118, 858, 'chunk', ensemble, mosaic);
+  clear(g, 1102.5, -537.8, 3.2); group(g, 'le-porch2340', 1100, -538, 200, porch2340); clearWall(g, 1028.2, 176.5, 1057, 176.3, 3); g.world.cut(1042.1, 158.6); group(g, 'le-parkwest', 1042, 165, 'chunk', parkWest);
   quarter(g, 'le-beldenorchard', 325, -400, [['le-b656', 320, -430, 260, Ws.belden656], ['le-l2270', 325, -368, 260, Ws.lincoln2270], ['le-b754', 119, -428, 150, Ws.rails]]);
   // New since 2018.
   g.world.cut(886, -493); clearWall(g, 859.88, -492.96, 868.88, -473.39, 3); clearWall(g, 611.3, -21.4, 618.4, -20.6, 5); clearWall(g, 323.87, -242.7, 324.38, -220.1, 4.5); clearWall(g, 324.4, -220.1, 333, -220.3, 3); clearWall(g, 296.96, -368.4, 296.72, -380.3, 4); clearWall(g, 608.4, -298.6, 543, -298.6, 4);
