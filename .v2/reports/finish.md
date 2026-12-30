@@ -193,6 +193,7 @@ In the middle of the round on 3503dfc9, in parts on three machines, without `hou
 | browser B | 20 of 20 green at the first run |
 | headless 2 | 32 of 34 green at once; `lakeview` green alone (a building time of 43 ms where 40 is the limit); `parade` 64/65, red alone too, green on main: the band ends 4.6 m past a car that pulls in before it; cause being looked for |
 | browser C | 19 of 21 green, `late` and `dryer` at the first run; two red alone too, both ours, causes proven: `trains-clear`, six columns of the L that stepped out of alley lanes (fix-west 1) stand in the way of the Red Line to Howard at -210,372 to -209,466; `shows-walls`, the rescue out of gaps (play 1) sets somebody from the hall of the Music Box through the wall |
+| headless 5 | 20 of 21 green; `over-land` 2/3, green alone: a cab at -3096,932 stayed out at 58 m when the 45 seconds of the check were over (it is fetched at about 60); 160 more drives of that trip never got outside |
 
 ## Numbers
 
