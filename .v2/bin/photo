@@ -1,0 +1,118 @@
+#!/usr/bin/env python3
+"""photo: what street photos show of a building, from every open source we may use. To look at while building, never to copy into the game: no picture, crop or texture goes into the repository.
+
+  photo X,Z [X,Z …]                which pictures there are of these buildings (world metres, a point in the outline), best first: source, date, metres away, angle to the front
+  photo out.jpg X,Z [X,Z …]        a sheet, for each building its two best pictures, cut to the front, with a red mark where its middle should be
+  N=3 (pictures a building)  SINCE=2019 (only from that year on)  SRC=mapillary|karta  WIDE=1 (the whole picture instead of the cut)
+  photo --cover part [part …]      how many buildings of a part have a picture at all, street by street (Mapillary is asked tile by tile once and kept in $OUT/photo)
+
+Sources: Mapillary (official interface, CC BY-SA; the key is added on the way, you never see it: 401 means there is none, then only KartaView is used) and the drives of KartaView with an ordinary camera in .v2/flat.json.
+The 360-degree rides of KartaView are read by `street`. Positions are a few metres off, on some drives more: before you write a page find something that cannot repeat (a number, a corner, an alley, a roof line)."""
+import json, math, os, sys, time, urllib.request, urllib.parse, urllib.error, base64, glob, re
+HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, '../..'); V = os.path.join(ROOT, '.venv/bin/python')
+try: import numpy as np, pyproj, shapely; from PIL import Image, ImageDraw
+except ImportError: os.execv(V, [V, *sys.argv])
+os.chdir(ROOT); sys.path.insert(0, 'pipeline')
+import look
+R = os.environ.get('OUT', '/tmp/v2out') + '/photo'; os.makedirs(R, exist_ok=True); UA = {'User-Agent': 'Claude-User/1.0 (reads reference photos, one at a time)'}
+if len(sys.argv) < 2: print(__doc__); sys.exit()
+P_ = pyproj.Transformer.from_crs('EPSG:4326', '+proj=tmerc +lat_0=41.92 +lon_0=-87.65 +k=1 +x_0=0 +y_0=0 +ellps=GRS80 +units=m +no_defs', always_xy=True)
+def xz(la, lo): x, y = P_.transform(lo, la); return x, -y
+def ll(x, z): lo, la = P_.transform(x, -z, direction='INVERSE'); return la, lo
+N = int(os.environ.get('N', 2)); SINCE = os.environ.get('SINCE', '2014'); SRC = os.environ.get('SRC', ''); FOV = {'6191465': 118, '563569': 62, '3194': 62}
+def fetch(u, f, head=None):
+    f = f'{R}/{f}'
+    if not os.path.exists(f):
+        time.sleep(0.5); d = urllib.request.urlopen(urllib.request.Request(u, headers={**UA, **(head or {})}), timeout=60).read(); open(f + '.part', 'wb').write(d); os.replace(f + '.part', f)
+    return f
+NOKEY = False; TILE = 150  # metres; one question for each square, the answer is kept
+def mapillary(i, j):
+    """All pictures of one square: [x, z, compass, id, date, pano, width of the lens in degrees]."""
+    global NOKEY
+    f = f'{R}/m_{i}_{j}.json'
+    if os.path.exists(f): return json.load(open(f))
+    if NOKEY or SRC == 'karta': return []
+    la0, lo0 = ll(i * TILE, (j + 1) * TILE); la1, lo1 = ll((i + 1) * TILE, j * TILE); out = []
+    u = 'https://graph.mapillary.com/images?' + urllib.parse.urlencode({'fields': 'id,computed_geometry,geometry,computed_compass_angle,compass_angle,captured_at,is_pano,camera_parameters,camera_type', 'bbox': f'{lo0:.6f},{la0:.6f},{lo1:.6f},{la1:.6f}', 'limit': 2000})
+    for t in range(3):
+        try: d = json.load(urllib.request.urlopen(urllib.request.Request(u, headers={**UA, 'Authorization': 'Bearer added-on-the-way'}), timeout=60)); break
+        except urllib.error.HTTPError as e:
+            if e.code in (400, 401, 403): NOKEY = True; print('Mapillary: no key', e.code, file=sys.stderr); return []
+            time.sleep(3 * (t + 1))
+        except Exception: time.sleep(3 * (t + 1))
+    else: return []
+    for p in d.get('data', []):
+        g = p.get('computed_geometry') or p.get('geometry')
+        if not g: continue
+        c = p.get('computed_compass_angle'); c = p.get('compass_angle') if c is None else c
+        if c is None: continue
+        x, z = xz(g['coordinates'][1], g['coordinates'][0]); k = p.get('camera_parameters') or []; fov = 360 if p.get('is_pano') else math.degrees(2 * math.atan(0.5 / k[0])) if k and k[0] else 66
+        out.append([round(x, 1), round(z, 1), round(c, 1), p['id'], time.strftime('%Y-%m-%d', time.gmtime((p.get('captured_at') or 0) / 1000)), 1 if p.get('is_pano') else 0, round(fov)])
+    time.sleep(0.15); json.dump(out, open(f, 'w')); return out
+FLAT = json.load(open('.v2/flat.json')) if os.path.exists('.v2/flat.json') else {}
+def near(x, z, r=34):
+    L = []
+    for i in range(math.floor((x - r) / TILE), math.floor((x + r) / TILE) + 1):
+        for j in range(math.floor((z - r) / TILE), math.floor((z + r) / TILE) + 1): L += [('mapillary', *p) for p in mapillary(i, j)]
+    if SRC != 'mapillary':
+        for s, v in FLAT.items(): L += [('karta', p[0], p[1], p[2], p[3], v['date'], 0, FOV.get(s, 62)) for p in v['p'] if abs(p[0] - x) < r and abs(p[1] - z) < r]
+    return [p for p in L if math.hypot(p[1] - x, p[2] - z) < r and p[5] >= SINCE]
+osm, B = look.load(); H = [b for b in B if b['poly'].area > 25]; T = shapely.STRtree([b['poly'] for b in H])
+def front(x, z):
+    k = T.query(shapely.Point(x, -z), predicate='intersects'); return H[int(k[0])] if len(k) else None
+def best(x, z):
+    """Pictures from which the building is in the frame and nothing stands between, the best first: near, new, square to a wall."""
+    b = front(x, z); g = b['poly'] if b else shapely.Point(x, -z).buffer(5); c = g.centroid; out = []; reach = 34 + math.sqrt(g.area) / 2 + (b.get('h') or 8 if b else 8) * 0.6
+    for s, px, pz, comp, pid, date, pano, fov in near(c.x, -c.y, reach):
+        q = shapely.Point(px, -pz); d = shapely.distance(q, g)
+        if d < 3: continue
+        e = shapely.ops.nearest_points(q, g)[1] if hasattr(shapely, 'ops') else c
+        tx, ty = (c.x + e.x) / 2, (c.y + e.y) / 2; brg = math.degrees(math.atan2(tx - px, ty + pz)) % 360; off = (brg - comp + 540) % 360 - 180
+        if not pano and abs(off) > fov / 2 - 4: continue
+        sight = shapely.LineString([q, (e.x + (px - e.x) * 0.03, e.y + (-pz - e.y) * 0.03)])
+        if any(H[int(i)] is not b for i in T.query(sight, predicate='intersects')): continue
+        ed = max((shapely.LineString(s_) for s_ in zip(g.exterior.coords[:-1], g.exterior.coords[1:]) if shapely.distance(shapely.LineString(s_), e) < 0.6), key=lambda l: l.length, default=None)
+        sq = 0
+        if ed: (ax, ay), (bx, by) = ed.coords; w = math.degrees(math.atan2(bx - ax, by - ay)); sq = abs(((brg - w) % 180) - 90)  # 0: straight at the wall
+        out.append((d + sq * 0.35 + max(0, 2024 - int(date[:4])) * 0.8 + (0 if pano else abs(off) * 0.12), s, pid, date, round(d), round(sq), off, pano, fov, px, pz, comp))
+    return sorted(out, key=lambda a: a[0])
+def picture(p, wide=False):
+    _, s, pid, date, d, sq, off, pano, fov, *_ = p
+    if s == 'karta': f = fetch('https://cdn.kartaview.org/pr:sharp/' + base64.urlsafe_b64encode(('https://' + pid).encode()).decode().rstrip('='), 'k_' + re.sub(r'\W', '_', pid)[-60:] + '.jpg')
+    else:
+        u = json.load(open(fetch(f'https://graph.mapillary.com/{pid}?fields=thumb_2048_url', f'u_{pid}.json', {'Authorization': 'Bearer added-on-the-way'})))['thumb_2048_url']; f = f'{R}/i_{pid}.jpg'
+        if not os.path.exists(f): fetch(u, f'i_{pid}.jpg')
+    im = Image.open(f).convert('RGB'); W, h = im.size
+    if pano:
+        a = np.asarray(im); w = int(W * 100 / 360); x0 = int(((off / 360 + 0.5) % 1) * W - w / 2); a = np.take(a, np.arange(x0, x0 + w) % W, axis=1)[int(h * 0.22):int(h * 0.66)]; im = Image.fromarray(a); m = w / 2
+    else:
+        m = W / 2 + (off / (fov / 2)) * W / 2 if fov > 100 else W / 2 + math.tan(math.radians(off)) / math.tan(math.radians(fov / 2)) * W / 2
+        if not wide and not os.environ.get('WIDE'): w = W * 0.55; x0 = min(max(0, m - w / 2), W - w); im = im.crop((int(x0), int(h * 0.05), int(x0 + w), int(h * 0.92))); m -= x0
+    dr = ImageDraw.Draw(im); dr.line([(m, 0), (m, im.height * 0.05)], fill=(255, 0, 0), width=max(3, im.width // 200)); return im
+import shapely.ops
+if sys.argv[1] == '--cover':
+    from common import PLAY
+    pts = [(float(m[1]), float(m[2]), os.path.basename(f)[:-3]) for f in glob.glob('.v2/hoods/*.md') if 'towers' not in f and 'parks' not in f for m in re.finditer(r'\[(-?[\d.]+), (-?[\d.]+)\]', open(f).read())]; play = shapely.Polygon(PLAY)
+    part = lambda x, z: min(pts, key=lambda a: (a[0] - x) ** 2 + (a[1] - z) ** 2)[2]; tot = {}
+    for b in H:
+        c = b['poly'].centroid
+        if b['poly'].area < 55 or not play.contains(c) or part(c.x, -c.y) not in sys.argv[2:]: continue
+        s = (b.get('tags') or {}).get('addr:street') or 'no address'; t = tot.setdefault(s, [0, 0]); t[0] += 1; q = b['poly'].representative_point(); t[1] += bool(best(q.x, -q.y))
+    for s, (n, k) in sorted(tot.items(), key=lambda a: -a[1][1]): print(f'{s:34s} {k:4d} of {n:4d}')
+    print('all', sum(v[1] for v in tot.values()), 'of', sum(v[0] for v in tot.values())); sys.exit()
+out = sys.argv[1] if sys.argv[1].endswith('.jpg') else None; L = [tuple(map(float, a.split(','))) for a in sys.argv[2 if out else 1:]]; rows = []
+for x, z in L:
+    p = best(x, z); print(f'{x},{z}: {len(p)} pictures;', ' | '.join(f'{a[1]} {a[3]} {a[4]} m {a[5]}°' + (' 360' if a[7] else '') for a in p[:N + 2]))
+    if out:
+        ims = []
+        for a in p[:N + 2]:
+            if len(ims) == N: break
+            try: im = picture(a); ImageDraw.Draw(im); ims.append((a, im))
+            except Exception as e: print('  not read:', a[2], str(e)[:80])
+        rows.append((x, z, ims))
+if out:
+    w, h = 720, 540; O = Image.new('RGB', (w * N, max(1, len(rows)) * (h + 22)), (20, 20, 20)); d = ImageDraw.Draw(O)
+    for r, (x, z, ims) in enumerate(rows):
+        for c, (a, im) in enumerate(ims): im.thumbnail((w - 6, h)); O.paste(im, (c * w, r * (h + 22) + 20)); d.text((c * w + 4, r * (h + 22) + 5), f'{x},{z}  {a[1]} {a[3]}  {a[4]} m', fill=(255, 255, 255))
+        if not ims: d.text((4, r * (h + 22) + 5), f'{x},{z}  nothing', fill=(255, 160, 160))
+    O.save(out, quality=84); print(out)
