@@ -1,9 +1,11 @@
 import { M } from '../../game/art';
 import type { Game } from '../../game/game';
 import { clearWall, group, quarter, type Kit } from '../exteriors/kit';
-import type { XZ } from '../exteriors/roofs';
+import { stage, type XZ } from '../exteriors/roofs';
 import { bars, front, mute, type W as Win } from './goldcoast-kit';
-import { B, CUT, G, hedge, iron } from './lincolneast-kit';
+import { B, CUT, G, H, hedge, iron, shop } from './lincolneast-kit';
+import { turret } from './lincolnwest-parts';
+import { mass } from './northcenter-parts';
 
 /** Houses of Lincoln Avenue and Halsted Street that no rule and no table can describe, after street photos of 2022 and 2023. */
 const DARK = 0x26282b, SLATE = 0x4c5258;
@@ -49,7 +51,45 @@ export function n1818(k: Kit) {
   { const p = k.wall(...at(19.2), ...at(21.4), y), S = p.draw; S.box(0.9, 1.3, 0, 1.8, 2.7, 2.4, mute(br), B, 'b'); S.box(1.83, 1.1, 0, 0.05, 2.2, 1.3, DARK, 0, 'b'); p.block([[0, -1.2], [1.8, -1.2], [1.8, 1.2], [0, 1.2]], -0.4, 2.6); }
   hedge(k, [124.6, 617], [124.4, 607.5], 1.0, 0.9); iron(k, [[125.6, 619.8], [125.0, 590]], [[125.3, 599.6]], 1.5);
 }
+/** 2105 to 2115 N Clark, six of the row houses by Joseph Lyman Silsbee, 1898, after street photos of March 2024: rough brownstone below, red brick above, a steep roof of slate, and over every second pair of doors one wide gable that two neighbours share, each pair painted in its own colours. */
+export function clark2105(k: Kit) {
+  const a: XZ = [1050.15, -69.9], b: XZ = [1063.15, -40.1], E = 6.4, st = 0x7c6654, br = 0x8c4c40, y = k.ground(1056, -52), f = front(k, [a, b], E, [[3.25, st, H], [3.45, 0x6a5748, CUT], [E, br, B]], y), q = f.panels[0], L = q.l, hs = L / 6, S1 = 0x5c655f;
+  const paint = [[0xd8cfb2, 0xe2dac2], [0x4a372c, 0x6b4a3c], [0x8b8a80, 0xb9b6a8]], o: Win = { rows: [0.5], frame: 0xd2ccba, trim: st };
+  for (let i = 0; i < 6; i++) {
+    const [c, d] = paint[Math.floor(i / 2)], left = i % 2 === 0, u0 = i * hs, dm = left ? u0 + 1.15 : u0 + hs - 1.15, w: Win = { ...o, frame: c === 0x4a372c ? 0x5a4436 : 0xcfc8b2 };
+    q.win(dm, 1.0, 1.05, 1.9, w).win(dm, 4.0, 1.05, 1.9, { ...w, on: i % 3 === 1 });
+    if (left) { // the shared part: a deep porch with two doors, two windows, the gable
+      const m = u0 + hs, r = hs - 2.35, g0 = m - r, g1 = m + r; q.win(m, 0.75, r * 2 - 0.5, 2.2, { on_: true, cols: 1, rows: [], frame: 0x3a2e26, glass: 0x231d1a, sill: false }); for (const e of [-0.75, 0.75]) q.door(m + e, 0.8, 0.95, 2.05, e < 0 ? 0x4c5c44 : [0x8a8a84, 0x6a4a2a, 0x8c2f2a][i / 2], { on_: true, rows: [], frame: 0x3a2e26 }); for (const e of [-r + 0.75, r - 0.75]) q.win(m + e, 1.15, 0.7, 1.6, { ...w, on_: true });
+      q.box(m, 2.95, r * 2, 0.32, 0.35, c, 0); q.stoop(m, 2.6, 0.75, { color: 0x8a7868, iron: true, x: 0.5 }); for (const e of [-1.25, 1.25]) q.win(m + e, 4.0, 1.05, 1.9, { ...w, on: e > 0 && i === 2 });
+      q.box(m, E - 0.55, r * 2 + 0.2, 0.55, 0.3, c, 0); q.box(m, E - 0.05, r * 2 + 0.4, 0.2, 0.5, d, 0); q.gable(g0, g1, E + 0.1, 10.3, S1, M.SHINGLE, { trim: c, roof: S1, back: 3.6, over: 0.42 }); q.box(m, E + 0.35, 2.7, 1.75, 0.3, c, 0);
+    }
+    q.box(dm, E - 0.35, 2.3, 0.35, 0.22, d, 0); q.dormer(dm, E + 0.35, 0.95, 1.15, { x: -0.05, back: 1.6, wall: d, trim: d, roof: S1, top: 'round', frame: w.frame });
+    q.box(left ? u0 + 2.32 : u0 + hs - 2.32, 0, 0.12, E, 0.14, 0xb9b3a0, 0); if (i % 2 && i < 5) q.box(u0 + hs, 0, 0.5, E, 0.05, 0x4e3a30, 0);
+  }
+  q.mansard(0, L, E, 8.7, 1.0, S1, { back: 11, edge: 0x4a4f4a }); f.done(); for (let i = 0; i < 6; i += 2) for (const e of [-0.62, 0.62]) q.win(i * hs + hs + e, E + 0.55, 0.92, 1.35, { on_: true, rows: [0.5], frame: paint[i / 2][1], sill: false, on: i === 2 });
+  // The end at the alley: a round oriel on a stone foot under a bell of slate.
+  turret(k, a[0] + 0.45, a[1] + 0.75, y, { r: 1.15, n: 10, y0: 3.3, y1: 6.3, sills: [4], h: 1.8, body: 0x8c4c40, trim: 0xc9c0a8, panel: 0x8c4c40, frame: 0xcfc8b2, to: Math.PI * 1.05, bowl: 0.6, crown: 'cone', top: 1.5, roof: S1, plain: true });
+}
+/** 2103 N Clark at Dickens, the head of the row by Silsbee: orange red brick on brownstone, a gable with a half-round window, an open arch over the door, a tower with a swollen dome at the corner. */
+export function clark2103(k: Kit) {
+  const st = 0x86705a, br = 0xa4503a, y = k.ground(1063, -34), f = front(k, [[1063.2, -39.15], [1067.1, -29.6]], 8.1, [[4.1, st, H], [8.1, br, B]], y), q = f.panels[0], o: Win = { rows: [0.5], frame: 0x3a3230, trim: st, head: 0.22 };
+  q.win(1.6, 1.3, 1.25, 2.1, o).win(1.5, 5.0, 1.1, 2.0, o); q.door(5.0, 0.7, 1.2, 2.3, 0x9a6a30, { ...o, rows: [] }).win(6.1, 1.0, 0.6, 2.0, o); q.win(5.2, 4.7, 2.2, 2.5, { arch: 'round', ring: 0.4, trim: 0x8a4636, glass: 0x241c1a, rows: [], frame: 0x3a2a26, sill: false }); q.balcony(4.2, 6.2, 4.7, 0.3, st, {});
+  { const S = q.go(5.2), c = 0x7fa79a; S.quad([1.0, 3.35, 1.3], [1.0, 3.35, -1.3], [0.05, 4.15, -1.2], [0.05, 4.15, 1.2], c, 0, true); f.p.frame(); } q.stoop(5.0, 1.6, 0.7, { color: st, x: 0.5 }); f.course(4.05, 4.3, 0.08, st); f.done();
+  q.gable(0.1, 6.6, 8.1, 12.0, br, B, { trim: 0x7a3f30, roof: 0x5c655f, back: 7, over: 0.2 }); for (const u of [2.2, 3.35, 4.5]) q.win(u, 8.35, 0.85, 1.3, { ...o, head: 0.18 }); q.win(3.35, 9.95, 1.2, 0.75, { ...o, arch: 'round', rows: [], ring: 0.16, head: 0 }); q.box(3.35, 8.05, 6.4, 0.16, 0.1, st, CUT);
+  const p = k.at(1069.2, -31.9, -0.4, y), S = p.draw, n = 8, r = 2.55, T = Math.PI / 8; stage(S, 0, 0, -0.6, 4.1, r + 0.06, r + 0.04, n, mute(st), H, { turn: T }); stage(S, 0, 0, 4.1, 11.2, r, r, n, mute(br), B, { turn: T }); for (const v of [4.1, 7.3, 9.7]) stage(S, 0, 0, v, v + 0.22, r + 0.08, r + 0.08, n, mute(0xc09a78), CUT, { turn: T }); stage(S, 0, 0, 11.2, 11.6, r + 0.12, r + 0.32, n, mute(0x9a5140), CUT, { turn: T, cap: true });
+  stage(S, 0, 0, 11.6, 12.5, r + 0.1, r + 0.22, n, 0x77736c, M.SHINGLE, { turn: T }); stage(S, 0, 0, 12.5, 13.6, r + 0.22, r * 0.8, n, 0x7d786f, M.SHINGLE, { turn: T }); stage(S, 0, 0, 13.6, 14.2, r * 0.8, r * 0.3, n, 0x827d74, M.SHINGLE, { turn: T, cap: true });
+  for (let i = 0; i < n; i++) { p.frame(0, 0, 0, (i * Math.PI) / 4); const d = Math.cos(T) * r; for (const [v, h, w] of [[1.3, 2.1, 1.1], [5.3, 1.3, 1.05], [7.9, 1.75, 1.0]]) { S.box(d + 0.03, v + h / 2, 0, 0.08, h + 0.14, w + 0.14, mute(0xc09a78), CUT, 'k'); S.box(d + 0.06, v + h / 2, 0, 0.06, h, w, 0x4a5a64, (i + v) % 3 > 1.6 ? M.WINDOW : G, 'k'); S.box(d + 0.1, v + h / 2, 0, 0.03, 0.06, w, 0x3a3230, 0, 'k'); } } p.frame();
+  p.block(Array.from({ length: 8 }, (_, i): XZ => [Math.cos(T + (i * Math.PI) / 4) * r, Math.sin(T + (i * Math.PI) / 4) * r]), -0.5, 11.4);
+}
+/** 2338 N Clark: a black shop of one floor at the walk, and behind it the house it was built onto, red brick with broad bands of stone and a steep slate roof. */
+export function clark2338(k: Kit) {
+  const y = k.ground(823, -528); mass(k, [[813.2, -528.6], [816.9, -521], [823.9, -524.3], [820.2, -531.9]], y, 4.4, 0x2a2c2f, () => {}, { code: 0, low: 0.4 }); mass(k, [[796.4, -521.5], [799.8, -514.3], [815.4, -521.8], [812.1, -529]], y, 9.2, 0x9a7a62, () => {}, { low: 0.2 });
+  const f = front(k, [[824.1, -524.4], [820.4, -532]], 4.4, [[4.4, 0x26282b, 0]], y); shop(f, 0.9, f.panels[0].l - 0.9, 3.3, { n: 3, doors: [2], frame: 0x26282b, sign: 0.3, foot: 0.15, in: 'rent' }); f.course(4.2, 4.4, 0.12, 0x1c1e20); f.done();
+  const h = front(k, [[815.8, -521.9], [812.4, -529]], 9.2, [[9.2, 0x8c4c3e, B]], y), q = h.panels[0], o: Win = { rows: [0.5], head: 0.4, trim: 0xcbbf9f, frame: 0xc9c0a8 }; for (const v of [5.1, 7.0]) for (const u of [1.5, 3.9, 6.2]) q.win(u, v, 1.0, 1.35, { ...o, on: u === 3.9 }); for (const v of [4.8, 6.6, 8.5]) h.course(v, v + 0.3, 0.05, 0xcbbf9f); h.cornice(8.7, 0.6, 0.4, 0xcbbf9f, 0.5); q.mansard(0, q.l, 9.2, 11.8, 0.9, 0x8a8a86, { back: 10 }); for (const u of [2.2, 5.6]) q.dormer(u, 9.6, 0.95, 1.2, { x: -0.1, back: 1.3, wall: 0xcbbf9f, trim: 0xcbbf9f, roof: 0x8a8a86, top: 'round' }); h.done();
+}
 export function photo(g: Game) {
+  clearWall(g, 1050.15, -69.9, 1067.1, -29.6, 3.4, { trees: false }); clearWall(g, 824, -524.3, 820.3, -531.9, 1.6, { trees: false }); g.world.cut(812, -523.6);
+  quarter(g, 'le-clark21', 1059, -50, [['le-cl2105', 1056, -55, 240, clark2105], ['le-cl2103', 1066, -34, 260, clark2103]]); group(g, 'le-cl2338', 815, -524, 'chunk', clark2338);
   for (const [a, b, c, d] of [[618.4, -91.3, 610.1, -98.8], [580.7, -126.4, 574.6, -133.7], [563.7, -144, 559.9, -147.9]]) clearWall(g, a, b, c, d, 3, { plants: true });
   clearWall(g, 662.2, -45.7, 653.6, -53.5, 2.6); clearWall(g, 121.1, 620, 120.4, 589.5, 4.5);
   quarter(g, 'le-glass', 588, -118, [['le-glasshouses', 590, -115, 220, glass]]); group(g, 'le-l2114', 658, -50, 230, n2114); group(g, 'le-hw1818', 121, 605, 240, n1818);

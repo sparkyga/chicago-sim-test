@@ -1,12 +1,13 @@
 import type { Game } from '../../game/game';
 import { SANS, SERIF, box, clearWall, quarter, write, type Kit } from '../exteriors/kit';
 import type { XZ } from '../exteriors/roofs';
-import { bars, front, mute, type Front, type Panel, type W as Win } from './goldcoast-kit';
+import { bars, front, mute, shade, type Front, type Panel, type W as Win } from './goldcoast-kit';
 import { B, CUT, G, H, W, awning, shop } from './lincolneast-kit';
 import type { Room } from './lincolneast-indoors';
 import { FRONTS as READ } from './depaul-fronts.data';
 import { MORE } from './depaul-fronts.more';
 import { mass } from './northcenter-parts';
+import { turret } from './lincolnwest-parts';
 
 /** Fronts of the main streets as street photos show them, written down as facts: how many storeys, where the windows, bays and doors are, what is on the sign. One row is one house, the drawing is the same for all.
  *  Places along a front are shares of its length from the reader's left, heights are shares of the height of its wall, so a row can be read off a picture. */
@@ -24,6 +25,7 @@ export interface Row {
   /** What is over a window, and the colour of a cloth there. */ o?: 'stone' | 'arch' | 'round' | 'hood' | 'brick' | 'none' | 'awning'; oc?: number;
   /** Bays: left, right, foot, top, shape, colour, whether a cone sits on it. */ bay?: [number, number, number, number, 'slant' | 'square' | 'round', number, boolean?][];
   /** Stretches of the wall in a colour of their own, such as a bay that is in the outline. */ tint?: [number, number, number][];
+  /** A steep roof over the wall: colour, metres, dormers and their top. */ man?: [number, number, number, ('gable' | 'round' | 'flat')?]; /** A round turret at a corner: 0 at the left end or 1 at the right, radius in metres, foot, top, colour, and whether a cone or a dome sits on it. */ tur?: [0 | 1, number, number, number, number, ('cone' | 'dome')?];
   /** Balconies: left, right, floors, kind. */ bal?: [number, number, number[], 'iron' | 'glass' | 'recess'][];
   /** Depth of the roof behind a gable; outline of a house the survey has too low, which is then drawn whole. */ back?: number; ring?: XZ[];
   /** More cloth: left, right, bottom, top, colour. */ cloth?: [number, number, number, number, number][]; /** A stretch of the wall that stands higher: left, right, metres. */ step?: [number, number, number]; /** Wide flat arches at the ground: middle and width. */ porch?: [number, number][];
@@ -83,7 +85,7 @@ export const draw = (r: Row) => (k: Kit) => {
   }
   for (const [a, b, ys, kind] of r.bal ?? []) for (const y of ys) {
     const [q, m] = spot(f, (a + b) / 2), w = Math.min((b - a) * L, q.l - 0.1), h = kind === 'glass' ? 0.95 : 0.9, c = kind === 'glass' ? 0x9fb4b8 : 0x26292b, rail = (S: ReturnType<Panel['go']>, x: number, v: number) => { if (kind === 'glass') { S.quad([x, v + 0.05, w / 2], [x, v + 0.05, -w / 2], [x, v + h, -w / 2], [x, v + h, w / 2], 0x8fb0b4, G, true); S.box(x, v + h, 0, 0.05, 0.05, w, c); } else bars(S, x, w / 2, -w / 2, v, h, c); };
-    if (kind === 'recess') { const t = r.n.find((e) => e[1] > y + 0.08 && e[0] < y + 0.16)?.[1] ?? y + 0.2; q.win(m, y * Y, w, Math.max(1.9, (t - y) * Y), { rows: [], frame: 0x1b1e20, sill: false, glass: 0x14171a, arch: h0 === 'arch' ? 'seg' : undefined }); const S = q.go(m), H1 = Math.max(1.9, (t - y) * Y); S.quad([-0.12, y * Y, w / 2 - 0.04], [-0.12, y * Y, -w / 2 + 0.04], [-0.12, y * Y + H1 * 0.86, -w / 2 + 0.04], [-0.12, y * Y + H1 * 0.86, w / 2 - 0.04], 0x2b2624); S.quad([-0.1, y * Y, w * 0.32], [-0.1, y * Y, -w * 0.2], [-0.1, y * Y + H1 * 0.72, -w * 0.2], [-0.1, y * Y + H1 * 0.72, w * 0.32], 0x35434b, G); for (const z of [0.32, 0.06, -0.2]) S.box(-0.09, y * Y + H1 * 0.36, z * w, 0.03, H1 * 0.72, 0.06, 0x17191b, 0, 'ktb'); rail(S, 0.03, y * Y); f.p.frame(); continue; }
+    if (kind === 'recess') { const t = r.n.find((e) => e[1] > y + 0.08 && e[0] < y + 0.16)?.[1] ?? y + 0.2; q.win(m, y * Y, w, Math.max(1.9, (t - y) * Y), { rows: [], frame: 0x1b1e20, sill: false, glass: 0x14171a, arch: h0 === 'arch' ? 'seg' : undefined }); const S = q.go(m), H1 = Math.max(1.9, (t - y) * Y); S.quad([-0.12, y * Y, w / 2 - 0.04], [-0.12, y * Y, -w / 2 + 0.04], [-0.12, y * Y + H1, -w / 2 + 0.04], [-0.12, y * Y + H1, w / 2 - 0.04], 0x2b2624); S.quad([-0.1, y * Y, w * 0.32], [-0.1, y * Y, -w * 0.2], [-0.1, y * Y + H1 * 0.72, -w * 0.2], [-0.1, y * Y + H1 * 0.72, w * 0.32], 0x35434b, G); for (const z of [0.32, 0.06, -0.2]) S.box(-0.09, y * Y + H1 * 0.36, z * w, 0.03, H1 * 0.72, 0.06, 0x17191b, 0, 'ktb'); rail(S, 0.03, y * Y); f.p.frame(); continue; }
     const S = q.go(m), d = w > 3.2 ? 1.3 : w > 2 ? 0.9 : 0.4; S.box(d / 2, y * Y - 0.06, 0, d, kind === 'iron' ? 0.06 : 0.12, w, kind === 'iron' ? c : 0x4a4d4f, CUT); rail(S, d - 0.04, y * Y); for (const e of [1, -1]) if (d > 0.5) { S.beam([0, y * Y + h, (e * w) / 2], [d, y * Y + h, (e * w) / 2], 0.045, c); S.quad([0, y * Y, (e * w) / 2], [d, y * Y, (e * w) / 2], [d, y * Y + 0.06, (e * w) / 2], [0, y * Y + 0.06, (e * w) / 2], c, 0, true); S.beam([0, y * Y + h / 2, (e * w) / 2], [d, y * Y + h / 2, (e * w) / 2], 0.03, c); } f.p.frame();
   }
   for (const [a, b, y0, y1, c] of r.cloth ?? []) { const [q, m] = spot(f, (a + b) / 2), w = (b - a) * L; awning(f, m - w / 2, m + w / 2, y0 * Y, c, { d: 0.9, h: (y1 - y0) * Y, i: f.panels.indexOf(q) }); }
@@ -98,7 +100,14 @@ export const draw = (r: Row) => (k: Kit) => {
     else if (kind === 'battlement' && single) { const n = Math.max(3, Math.round(L / 1.6)), q = f.panels[0]; for (let i = 0; i < n; i++) if (i % 2 === 0 || n < 4) { q.box((L * (i + 0.5)) / n, Y, L / n, 0.45, 0.3, r.w, wall, -0.3); q.box((L * (i + 0.5)) / n, Y + 0.45, L / n + 0.08, 0.1, 0.36, c, CUT, -0.33); } f.course(Y - 0.12, Y, 0.06, c); }
     else if (kind === 'gable' && single) f.panels[0].gable(0, L, Y, Y + Math.max(1.4, h * Y), r.w, wall, { trim: c, roof: 0x4a4d50, back: r.back ?? 9, over: 0.35 }); else f.course(Y - 0.2, Y, 0.07, c);
   }
+  if (r.man) {
+    const [c, h, n, t] = r.man, back = r.back ?? 9; for (const q of f.panels) if (q.l > 1) q.mansard(0, q.l, Y, Y + h, h * 0.35, c, { back, edge: DARK }); const [q] = spot(f, 0.5); for (let i = 0; i < n; i++) q.dormer((q.l * (i + 0.5)) / n, Y + 0.35, Math.min(1.1, (q.l / n) * 0.5), h * 0.52, { x: -0.12, back: h * 0.5, wall: r.s, trim: r.s, roof: c, top: t ?? 'gable', frame, on: i % 3 === 1 });
+  }
   f.done();
+  if (r.tur) {
+    const [e, R, y0, y1, c, cap] = r.tur, i = e ? r.p.length - 1 : 0, o = r.p[e ? i - 1 : 1], q = r.p[i], l = Math.hypot(q[0] - o[0], q[1] - o[1]), ax = (q[0] - o[0]) / l, az = (q[1] - o[1]) / l, s = e ? 1 : -1, nx = -az * s, nz = ax * s; // along the wall to its end, and out of the wall
+    turret(k, q[0] - ax * 0.5 - nx * 0.4, q[1] - az * 0.5 - nz * 0.4, k.ground(q[0] + nx, q[1] + nz), { r: R, y0: Math.max(0, y0 * Y), y1: y1 * Y, sills: r.n.filter((v) => v[0] > y0 - 0.02 && v[1] < y1).map((v) => v[0] * Y), h: r.n.length ? (r.n[0][1] - r.n[0][0]) * Y : 1.9, body: c, trim: r.s, panel: shade(c, 0.82), frame, to: Math.atan2(nz + az, nx + ax), bowl: y0 * Y > 1.5 ? 0.7 : 0, crown: cap ?? 'flat', top: 2.6, roof: cap ? 0x565c60 : shade(c, 0.8) });
+  }
   for (const [u, y0, y1, t, c, ink] of r.hang ?? []) {
     const [q, s] = spot(f, u), a = Math.max(2.4, y0 * Y), h = Math.min(6, Math.max(0.6, y1 * Y - a)), tall = h > 1.6, w = tall ? 0.8 : Math.min(1.5, h * 1.5), S = q.go(s); S.box(0.35 + w / 2, a + h / 2, 0, w, h, 0.16, mute(c), 0); S.box(0.2, a + h - 0.2, 0, 0.4, 0.06, 0.06, DARK); S.box(0.2, a + 0.2, 0, 0.4, 0.06, 0.06, DARK);
     const hex = '#' + mute(c).toString(16).padStart(6, '0'), paint = (g: CanvasRenderingContext2D, A: number, C: number) => { box(g, 0, 0, A, C, hex); if (tall) { const n = [...t.replace(/ /g, '')].slice(0, 12), v = (C * 0.94) / n.length; n.forEach((e, i) => write(g, e, A / 2, C * 0.03 + v * (i + 0.5), A * 0.8, Math.min(v * 0.92, A * 0.95), ink, { font: SANS, weight: 700, lit: true })); } else write(g, t, A / 2, C * 0.52, A * 0.9, C * 0.6, ink, { font: SANS, weight: 700, lit: true }); };

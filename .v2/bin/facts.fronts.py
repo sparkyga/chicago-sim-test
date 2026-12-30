@@ -39,6 +39,7 @@ def share(line, v):
         if u[i] <= w <= u[i + 1] and u[i + 1] - u[i] > 0.05: return (s + l * (w - u[i]) / (u[i + 1] - u[i])) / sum(L)
         s += l
     return v
+import gzip; DATE = {k: v[0][1] for k, v in json.load(gzip.open('.v2/seen.json.gz'))['p'].items() if v}
 rows, pages, moved, seen = [], [], [], set()
 def lit(v):
     if isinstance(v, bool): return 'true' if v else 'false'
@@ -53,6 +54,7 @@ for f in sys.argv[1:]:
         if os.environ.get('ONLY') and at not in os.environ['ONLY'].split('/'): continue
         if d['seen'] == 'no' or d.get('skip') or not d.get('wall') or at in seen: continue
         if d.get('fit', 0) > 2 and not d.get('draw'): continue
+        if DATE.get(at, '9') < '2020' and not d.get('ok'): print(at, d['no'][:24], 'photo of', DATE[at], 'too poor to go by'); continue
         x, z = map(float, at.split(',')); k = [B[int(i)] for i in T.query(shapely.Point(x, -z), predicate='intersects')]; b = max(k, key=lambda b: b['poly'].area, default=None)
         if not b: print(at, 'no outline'); continue
         h = [hand[int(i)] for i in HT.query(b['poly'], predicate='contains')]
@@ -60,9 +62,9 @@ for f in sys.argv[1:]:
         ln = chain(b, d['no']); 
         if not ln: print(at, 'no street'); continue
         seen.add(at); pts, _ = ln; S = lambda v: r2(min(1, max(0, share(ln, v)))); n = d.get('floors', 2); hi = b.get('h') or 9; gable = d.get('roof') == 'gable'; G = d.get('ground') or {}; G = G if isinstance(G, list) else [G]
-        Y = d.get('Y') or (hi * (0.74 if gable else 0.985)); per = Y / max(1, n)
-        if per < 2.5 or per > 6.2: Y2 = n * 3.4 + 0.9 if per < 2.5 else n * 4.9; print(f'{at} {d["no"][:24]}: {n} floors in {Y:.1f} m, now {Y2:.1f}'); low = Y2 > Y * 1.12; Y = Y2
-        else: low = False
+        man = d.get('roof') == 'mansard' and n > 2; Y = d.get('Y') or (hi * (0.74 if gable or man else 0.985)); per = Y / max(1, n - (1 if man else 0)); hi = max(hi, Y)
+        if (per < 2.5 or per > 6.2) and not d.get('Y'): Y2 = n * 3.4 + 0.9 if per < 2.5 else n * 4.9; print(f'{at} {d["no"][:24]}: {n} floors in {Y:.1f} m, now {Y2:.1f}'); low = Y2 > Y * 1.12; Y = Y2
+        else: low = bool(d.get('ring'))
         W = shapely.LineString(pts).length; wide = ln[1][-1] - ln[1][0]; multi = len(pts) > 2
         if W > 30 and not d.get('draw'): print(f"{at} {d['no'][:24]}: {W:.0f} m long, by hand: {d.get('diff', '')[:150]}"); seen.discard(at); continue
         shopped = any(g.get('kind') in ('shop', 'arcade') for g in G); rw = sorted(pairs(d.get('rows'))); need = n - (1 if shopped else 0)
@@ -90,6 +92,9 @@ for f in sys.argv[1:]:
             v.sort()
         r['v'] = v; o = d.get('head', 'none'); r['o'] = o if o in ('stone', 'arch', 'round', 'hood', 'brick', 'none', 'awning') else 'none'
         if hexa(d.get('cloth')) is not None: r['oc'] = H(hexa(d['cloth']))
+        T_ = [q for q in d.get('bays', []) if q['shape'] == 'turret' and (q['u'][0] < 0.08 or q['u'][1] > 0.92)][:1]; d['bays'] = [q for q in d.get('bays', []) if q not in T_]
+        for q in T_: r['tur'] = [1 if q['u'][1] > 0.92 else 0, round(min(1.9, max(1.3, (q['u'][1] - q['u'][0]) * W * 0.45)), 2), r2(max(0, q['y'][0])), r2(min(1.2, q['y'][1])), H(hexa(q.get('color'), hexa(d['wall']))), *([d.get('cap', 'cone')] if q.get('roof') == 'cone' else [])]
+        if man: r['man'] = [H(hexa(d.get('slate'), 0x5a6066)), round(max(2.2, hi - Y), 2), max(1, round(W / 3.6)), *([d['dormer']] if d.get('dormer') else [])]
         if not multi and d.get('bays'): r['bay'] = [[r2(q['u'][0]), r2(q['u'][1]), r2(max(0, q['y'][0])), r2(min(0.985, q['y'][1])), 'round' if q['shape'] in ('round', 'turret') else q['shape'], H(hexa(q.get('color'), hexa(d['wall']))), *([True] if q.get('roof') == 'cone' else [])] for q in d['bays'] if (q['u'][1] - q['u'][0]) * W > 1.2 and q['y'][1] - q['y'][0] > 0.12]
         if d.get('balconies'): r['bal'] = [[S(q['u'][0]), S(q['u'][1]), [r2(y) for y in q['y']], q['kind']] for q in d['balconies'] if q.get('y')]
         if d.get('belts'): r['belt'] = [r2(y) for y in d['belts']]

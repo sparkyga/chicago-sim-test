@@ -522,23 +522,6 @@ function wedge(k: Kit) {
     D.box(0.35, 2.1, z, 0.7, 0.25, 2.0, 0xd8ccb0, CUT, 'k'); for (const e of [-0.8, 0.8]) D.box(0.35, 1.0, z + e, 0.5, 2.1, 0.3, 0xd8ccb0, CUT, 'kb'); strip(D, 0.05, z - 0.62, z + 0.62, 0, 2.0, 0x33291f);
   }
 }
-/** 2103 to 2117 N Clark by Joseph Lyman Silsbee, 1898: a big arch on the corner, then gable after gable, all steep, with slate between them. */
-function silsbee(k: Kit) {
-  const stone = 0x86594a, trim = 0x9c7462, slate = 0x545458;
-  {
-    const [, D, w, H] = front(k, [1063.47, -39.0, 1067.51, -29.51], 19.1), z = 1.2; arc(D, 0.04, 2.9, z, 1.5, 2.2, 0.3, trim, M.HEWN, 0, Math.PI, 14); arc(D, 0.04, 2.9, z, 0, 1.5, 0.04, 0x231f1d, 0, 0, Math.PI, 12); strip(D, 0.08, z - 1.5, z + 1.5, 0, 2.9, 0x231f1d); for (const s of [1, -1]) D.box(0.2, 1.45, z + s * 1.85, 0.4, 2.9, 0.7, trim, M.HEWN, 'kb'); strip(D, 0.1, z - 0.6, z + 0.6, 0.6, 3.1, 0x4c3426);
-    gable(D, z, 6.4, H - 0.3, 4.2, -0.4, 0.14, stone, B, trim); for (const e of [-0.65, 0.65]) { const u = z + e; strip(D, 0.17, u - 0.45, u + 0.45, H - 0.2, H + 1.2, GLASS, M.WINDOW); arc(D, 0.14, H + 1.2, u, 0, 0.45, 0.03, GLASS, M.WINDOW, 0, Math.PI, 8); arc(D, 0.14, H + 1.2, u, 0.45, 0.65, 0.1, trim, CUT, 0, Math.PI, 8); }
-    for (const e of [w / 2 - 0.35, -w / 2 + 0.35]) { D.box(-0.05, H + 0.4, e, 0.7, 1.5, 0.7, stone, B, 'b'); D.box(-0.05, H + 1.2, e, 0.84, 0.16, 0.84, trim, CUT); }
-  }
-  const R: [number, number, number, number][] = [[1061.29, -44.35, 1063.63, -39.91], [1059.44, -49.78, 1061.29, -44.35], [1056.82, -54.5, 1059.44, -49.78], [1055.19, -59.63, 1056.82, -54.5], [1052.18, -64.9, 1055.19, -59.63], [1050.61, -69.73, 1052.18, -64.9]];
-  R.forEach((w, i) => {
-    const [p, D, W, H] = front(k, w, 18.7), s = i % 2 ? 1 : -1, z = s * (W / 2 - 1.75), body = i % 2 ? 0x9a6a55 : stone; // a gable over the bay, a slope of slate beside it
-    gable(D, z, 3.4, H - 0.4, 3.3, -0.5, 0.2, body, B, trim); win(D, 0.2, H + 0.1, z, 0.95, 1.35, { trim, frame: 0x26282a, cols: 1, head: 0.18 }); knob(D, -0.1, H + 3.15, z, 0.13, 0.22, trim);
-    D.quad([0.05, H - 0.05, W / 2], [0.05, H - 0.05, -W / 2], [-2.0, H + 1.9, -W / 2], [-2.0, H + 1.9, W / 2], slate, M.SHINGLE); D.quad([-2.0, H - 0.2, -W / 2], [-2.0, H - 0.2, W / 2], [-2.0, H + 1.9, W / 2], [-2.0, H + 1.9, -W / 2], 0x6b5a50); for (const e of [W / 2, -W / 2]) D.tri([0.05, H - 0.05, e], [-2.0, H - 0.05, e], [-2.0, H + 1.9, e], body, B), D.tri([-2.0, H - 0.05, e], [0.05, H - 0.05, e], [-2.0, H + 1.9, e], body, B);
-    oriel(p, slant(z, 2.9, 0.8), -0.3, 7.7, { body, trim, rows: [[1.6, 2.2], [4.9, 2.0]], frame: 0x26282a, panel: body, teeth: false, tail: 0, roof: slate, panes: 1.2 });
-    const d = -z + s * 0.1; if (Math.abs(d) < W / 2) { arc(D, 0.03, 3.0, -s * (W / 2 - 0.95), 0.62, 0.95, 0.16, trim, CUT, 0, Math.PI, 8); }
-  });
-}
 /** 1908 to 1914 N Clark, cream stone of the 1870s: a slate mansard with iron cresting, pointed gables at both ends and in the middle. 1918 beside it in red. */
 function clark1908(k: Kit) {
   const cream = 0xcdb98f, slate = 0x4a4b50, iron = 0x26282a, trim = 0xb09a72;
@@ -625,5 +608,5 @@ export function streetssouth(g: Game) {
   group(g, 'ss:clark2350', 809, -556, 200, n2350);
   quarter(g, 'ss:polishtriangle', -1438, 1722, [['ss:ashland1229', -1437, 1735, 220, bank1229], ['ss:ashland1239', -1438, 1714, 220, n1239]]);
   quarter(g, 'ss:divisioneast', 1800, 1780, [['ss:dearborn1201', 1692, 1760, 220, dearborn], ['ss:division49e', 1929, 1791, 190, rowEast], ['ss:division29e', 1864, 1792, 200, rowStone]]);
-  quarter(g, 'ss:lincolnclark', 1140, 250, [['ss:lincoln1853', 1172, 396, 200, wedge], ['ss:clark2024', 1098, 93, 200, studios], ['ss:clark2105', 1060, -50, 200, silsbee], ['ss:clark1908', 1208, 335, 200, clark1908]]);
+  quarter(g, 'ss:lincolnclark', 1140, 250, [['ss:lincoln1853', 1172, 396, 200, wedge], ['ss:clark2024', 1098, 93, 200, studios], ['ss:clark1908', 1208, 335, 200, clark1908]]);
 }
