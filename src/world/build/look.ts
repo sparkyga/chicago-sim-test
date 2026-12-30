@@ -70,7 +70,7 @@ export interface Look {
   /** The same for the frames of its shops, and the colour of their awnings. */
   paint?: number; cloth?: number;
   /** A page has seen a small gable over the door, and a dormer on the roof: 1 with a gable, 2 with a hipped roof. */
-  peak?: boolean; dormer?: number;
+  peak?: boolean; dormer?: number; terrace?: boolean;
   /** The survey has seen the bay, see `unbay`. */
   nook?: boolean;
   /** The bay begins on the second floor. */
@@ -297,7 +297,7 @@ function aside(a: Pack['a'], b: number, right: boolean) {
   const s = rv0[pr0[bp0[b]]], e = rv0[pr0[bp0[b]] + 1], wall = (i: number) => { const j = i + 1 < e ? i + 1 : s, x = vxy[i * 2], z = vxy[i * 2 + 1], dx = vxy[j * 2] - x, dz = vxy[j * 2 + 1] - z, L = Math.hypot(dx, dz) || 1; return { x, z, ux: dx / L, uz: dz / L, L: L * 0.01 }; };
   let m = -1, most = 0; for (let i = s; i < e; i++) if ((vf[i] & 7) === 6) { const l = wall(i).L; if (l > most) { most = l; m = i; } }
   if (m < 0) return; const M = wall(m); let to = -1, far = 0;
-  for (let i = s; i < e; i++) { if (i === m || (vf[i] & 3) !== 2) continue; const w = wall(i), at = ((w.x - M.x) * M.ux + (w.z - M.z) * M.uz) * 0.01 + w.L / 2; if (w.L < 1.25 || w.ux * M.ux + w.uz * M.uz < 0.9 || (right ? at < M.L : at > 0)) continue; if (w.L > far) { far = w.L; to = i; } }
+  for (let i = s; i < e; i++) { if (i === m || (vf[i] & 3) !== 2) continue; const w = wall(i), at = ((w.x - M.x) * M.ux + (w.z - M.z) * M.uz) * 0.01 + w.L / 2, back = Math.abs((w.x - M.x) * -M.uz + (w.z - M.z) * M.ux) * 0.01; if (w.L < 1.25 || back < 0.3 || back > 7 || w.ux * M.ux + w.uz * M.uz < 0.9 || (right ? at < M.L : at > 0)) continue; if (w.L > far) { far = w.L; to = i; } }
   if (to >= 0) { vf[m] &= ~4; vf[to] |= 4; }
 }
 export const pageOf = (a: Pack['a'], b: number) => ((a as Record<string, unknown>).page as (Page | undefined)[] | undefined)?.[b];
@@ -328,7 +328,7 @@ function bookish(L: Look, p: Page, a: Pack['a'], b: number) {
   if (p.win) L.win = WINDOW[p.win]; if (p.head) L.head = p.head === 'none' && L.style >= STYLE.BRICK && L.style <= STYLE.STORE && !(L.year >= 1946 && L.year < 1980) ? HEAD.BRICK : OVER[p.head]; if (p.trim) L.trim = TRIM[p.trim]; if (p.frame) L.frame = FRAME[p.frame]; if (p.metal) L.metal = METAL[p.metal];
   if (p.top) L.top = CREST[p.top]; if (p.edge) L.mark = (L.mark & ~3) | EDGE[p.edge]; if (p.marks) L.mark = p.marks.reduce((m, k) => m | MARKS[k], L.mark & 131);
   if (p.set !== undefined) L.orn = p.set; if (p.bay) { L.bay = BAY[p.bay]; L.seen = L.bay > 0; } if (p.door !== undefined) L.door = p.door; if (p.porch) L.porch = ENTRY[p.porch]; if (p.doors) L.twin = true;
-  if (p.oriel && L.bay) L.oriel = true; if (p.attic !== undefined) L.attic = p.attic; if (p.leaf !== undefined || p.deep) L.entry = doorCode(p.leaf, !!p.deep); if (p.upper !== undefined && L.style > STYLE.FRAME && L.style <= STYLE.MODERN) L.upper = p.upper; if (p.block) { L.block = true; if (L.b0 >= 1.05) L.mark |= MARK.GARDEN; } if (p.paint !== undefined) L.paint = doorCode(p.paint, false); if (p.cloth !== undefined) L.cloth = p.cloth; if (p.peak) L.peak = true; if (p.dormer) L.dormer = p.dormer === 'hip' ? 2 : 1;
+  if (p.oriel && L.bay) L.oriel = true; if (p.attic !== undefined) L.attic = p.attic; if (p.leaf !== undefined || p.deep) L.entry = doorCode(p.leaf, !!p.deep); if (p.upper !== undefined && L.style > STYLE.FRAME && L.style <= STYLE.MODERN) L.upper = p.upper; if (p.block) { L.block = true; if (L.b0 >= 1.05) L.mark |= MARK.GARDEN; } if (p.paint !== undefined) L.paint = doorCode(p.paint, false); if (p.cloth !== undefined) L.cloth = p.cloth; if (p.peak) L.peak = true; if (p.terrace) L.terrace = true; if (p.dormer) L.dormer = p.dormer === 'hip' ? 2 : 1;
   if (p.over || p.foot) L.plan = (p.over === 'one' ? PLAN.ONE : p.over ? PLAN.EVEN : 0) | (L.year && L.year < 1940 ? PLAN.PANE : 0) | (p.foot ? PLAN.FOOT * (L.style === STYLE.FRAME ? 2 : 1) : 0);
   if (p.round !== undefined) L.round = p.round; if (p.type) L.type = TYPE[p.type]; L.box = p.box;
   if (p.floors) storey(L, p.floors, a, b);
@@ -560,9 +560,27 @@ function carDoors(a: Pack['a'], size: number, house: (x: number, z: number, me: 
 }
 
 /** Measure the ground before every front door, in decimetres. Houses at the edge of the sidewalk have their door at its level, and steps end before it. */
+/** Many outlines hold the porch as well: then the front wall of the game stands where the posts are, and the stairs would have to go into it. A page that has seen such a porch moves the wall back, as far as porch and stairs need, if the house stands free. */
+function withdraw(a: Pack['a'], size: number, cls: Uint8Array) {
+  const { bp0, pr0, rv0, vxy, vf, proof } = a, c = size / 2;
+  for (let b = 0; b < a.bstyle.length; b++) {
+    const p = pageOf(a, b); if (!p?.behind || a.bflag[b] & 21) continue;
+    const q = bp0[b], s = rv0[pr0[q]], e = rv0[pr0[q] + 1], next = (i: number) => (i + 1 < e ? i + 1 : s), prev = (i: number) => (i > s ? i - 1 : e - 1), len = (i: number) => { const j = next(i); return Math.hypot(vxy[j * 2] - vxy[i * 2], vxy[j * 2 + 1] - vxy[i * 2 + 1]) * 0.01; };
+    let m = -1; for (let i = s; i < e; i++) if ((vf[i] & 7) === 6 && (m < 0 || len(i) > len(m))) m = i;
+    if (m < 0 || len(m) < 4.4) continue;
+    let other = 0; for (let k = q + 1; k < bp0[b + 1]; k++) other = Math.max(other, a.pz1[k] - a.pz0[k]); if (other > 20) continue; // blocks on it would stay behind
+    const j = next(m), l = len(m), x = vxy[m * 2] * 0.01, z = vxy[m * 2 + 1] * 0.01, dx = (vxy[j * 2] * 0.01 - x) / l, dz = (vxy[j * 2 + 1] * 0.01 - z) / l, nx = -dz, nz = dx, sides = [prev(m), j];
+    if (sides.some((i) => { const k = next(i), w = len(i); return w < 9 || Math.abs((vxy[k * 2] - vxy[i * 2]) * nx + (vxy[k * 2 + 1] - vxy[i * 2 + 1]) * nz) * 0.01 < 0.96 * w; })) continue; // walls beside a neighbor are drawn too, without windows, so nothing gapes
+    let free = 7; for (const t of [0.15, 0.5, 0.85]) for (let d = 0.25; d < free; d += 0.25) { const X = Math.floor((c + x + dx * l * t + nx * d) * 2), Z = Math.floor((c + z + dz * l * t + nz * d) * 2); if (X < 0 || Z < 0 || X >= size * 2 || Z >= size * 2) break; const k = cls[Z * 512 + X]; if (k >= C.STREET && k <= C.SIDEWALK || k === C.TRAIL) free = d; }
+    const deep = p.porch === 'wide' ? 2 : p.porch === 'piers' ? 1.85 : 1.5, short = deep + Math.max(0, Math.ceil((p.base ?? 0.9) / 0.17) - 1) * STOOP.tread + 0.15 - free; if (short < 0.3) continue;
+    const by = Math.min(short, deep + 0.6), o = proof[q] * 8;
+    if (o >= 0 && a.roof && a.roof[o + 7] >= 0) { const along = nx * Math.cos(a.roof[o + 2]) - nz * Math.sin(a.roof[o + 2]); if (Math.abs(along) < 0.8) continue; a.roof[o + 7] = Math.max(0, a.roof[o + 7] - by / 2); a.roof[o + 6] -= Math.sign(along) * by / 2; }
+    for (const i of [m, j]) { vxy[i * 2] -= Math.round(nx * by * 100); vxy[i * 2 + 1] -= Math.round(nz * by * 100); }
+  }
+}
 export function settle(a: Pack['a'], size: number) {
   const n = a.bstyle?.length ?? 0, yard = new Uint8Array(n).fill(255), { bp0, pr0, rv0, vxy, vf } = a, cls = a.cls as Uint8Array | undefined, c = size / 2;
-  a.byard = yard;
+  a.byard = yard; if (cls && vf) withdraw(a, size, cls);
   roundCorner(a);
   if (cls) {
     // Which houses reach into a square of 8 m: another one before the door takes the room as a sidewalk does, see `taken` in houseTrim.ts.

@@ -33,6 +33,8 @@ Began on ef04fc82, December 30, 02:12 UTC. Online before the round: 7a18865c.
 | depaul 2, done | bef3c2a9 | dark fronts that read as holes at dusk and in snow are gray, shop fronts at 715 to 723 W Armitage; 338 views at sunset and in snow looked at | lit windows off the grid on two towers (1128,98; 95,-565), a green crown on a bare tree (-286,-606), shrubs without snow (1274,-377; 1312,-232), snow inside the zoo's houses; 170 large plain houses, 38 in doubt, six long blocks, listed in its report |
 | oldtown 2, done | 4043627b | Kennelly Square, 1717 and 1720 N Wells, 1920 N Clark, the round roof of 1525 N Wells; in all 71 buildings by hand, 236 pages, 220 houses by the chain | about a dozen buildings that photos show differently (the Warwick, Hemingway House, Eugenie Terrace, St. Joseph), Astor Street and Lake Shore Drive thinly checked |
 | planes 2 | c48c8d39 | the fine picture of the horizon comes only in the air or on the large map: to start on a phone 13.0 MB by day (before the round 18.5), on a computer 13.7 (19.3); a natural bank at Wrightwood, one piece below the red bridge | iron fences over the water and the cost of spelled signs still to do |
+| photo-factory 4 (with fronts, photo-rest) | 5928d2465 | Wrigleyville 319 houses; ten parts built again: hip roofs with their dormer, gables over porches, colours of doors, shops and awnings, porches behind the outline of the survey, high basements, cornices of stone or tin by year, neutral dark grays, turrets, mansards; boards over brick, glass block, closed porches in the rules. In 11 of 12 houses that were clearly wrong the reading was right and the drawing had lost it | about 220 of 3,859 photo houses stand at the edge of a block of the map, where neither stairs nor porch are drawn (Wellington 42, Paulina 40, Hoyne 29, Patterson 19) |
+| fronts 4 | b1c005207 | bays under a gable drawn as bays with a roof of their own, 330 houses; corner shops have a home behind them on the side street, 492 walls, 10.5 km; porches over a low floor | full width of porches and fronts at the edge of a block of the map |
 
 ### Houses of the chain beside their photos
 
@@ -53,6 +55,8 @@ To be made again after the last hand-ins, in this order: scripts for tiles (viad
 After every merge that changes shops, pages or `today.ts`: `python3 -I pipeline/boards.py` (only for `today.ts`), then `WRITE=1 node tests/tools/names.mjs` (`src/world/build/spread.ts`, 10 s), then `NEAR=1 node tests/sim/run.mjs near` (`src/landmarks/near.json`, 25 s). On a conflict in `boards.ts` or `spread.ts` take either side and run both. `houses.bin` by `pipeline/build_houses.py`, never in a part.
 
 Waiting: 3651 N Damen (-2347.4,-3153.4), three floors, for `raised.json`; `houses.bin` once after the last chain; then the lists. `streets.bin` has the tunnel at Oak Street from `pipeline/build_oakramp.py`, again after `build_streets.py`. `hands.json` because of gates on Lincoln Park West.
+
+**Made at 04:48**: `hung.ts` on 1fd954e9 (4,900 lines), `houses.bin` after it. Both once more after the last drawing.
 
 **Again at 04:02** on 48cc883c: `build_walks rounds wider shards passages` on the tiles as they are, 12 tiles.
 
@@ -98,6 +102,7 @@ Waiting: 3651 N Damen (-2347.4,-3153.4), three floors, for `raised.json`; `house
 - 034d9248 (play 1): tsc, data, `book near` green.
 - bef3c2a9 (depaul 2), ff29f574 (oldtown 2, lines of bucktown): tsc, data, `book near` green, no building with two pages of 21,539.
 - c48c8d39 (planes 2): tsc, data, `book near` green.
+- 5928d2465 (photo-factory 4): tsc, data, `book near` green, no building with two pages of 21,757.
 
 ## The full set
 
