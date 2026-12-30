@@ -58,6 +58,7 @@ Began on ef04fc82, December 30, 02:12 UTC. Online before the round: 7a18865c.
 | fix-west 2, fix-south 2, done | 8e1eb358b, a94daba88 | reports; a door for 1728 W Potomac on Hermitage | 26 crossings not readable, eleven courts at the edge of a block of the map without a walk |
 | bucktown 3 | 8f90200ec | before the start 4.06 MB of program (4.36): turf seen from afar has a list of its own, and numbers in pages no longer pass for places | |
 | fronts 8 | e65cf7d9a | 18 long walls of blocks drawn whole look at a second street and are drawn so (3607 N Wilton), 9 are rightly blank; raised entrances as asked on 8,393 of 8,857 pages (7,161 of 8,600) | 229 have their stairs in a slot; 23 pages lack the bay on their second street |
+| fronts 9, done | 1ef0b8b87 | 464 homes with their door in a narrow wall beside a bay have steps and a porch, 425 of them hung over the lawn; eaves of 636 hipped roofs stand out | 259 pages with their stairs in a slot; not looked at in summer, in snow, on a phone |
 
 ### Houses of the chain beside their photos
 
@@ -101,6 +102,8 @@ To be made again after the last hand-ins, in this order: scripts for tiles (viad
 After every merge that changes shops, pages or `today.ts`: `python3 -I pipeline/boards.py` (only for `today.ts`), then `WRITE=1 node tests/tools/names.mjs` (`src/world/build/spread.ts`, 10 s), then `NEAR=1 node tests/sim/run.mjs near` (`src/landmarks/near.json`, 25 s), then `BORDERS=1 node tests/sim/run.mjs borders` and `node tests/tools/walks.mjs --edges --fresh` (2 min). On a conflict in `boards.ts` or `spread.ts` take either side and run both. `houses.bin` by `pipeline/build_houses.py`, never in a part.
 
 Waiting: `houses.bin` once after the last chain; then the lists. `streets.bin` has the tunnel at Oak Street from `pipeline/build_oakramp.py`, again after `build_streets.py`. `hands.json` because of gates on Lincoln Park West.
+
+**Made again at 06:27**: `hung.ts` on d21cada9 (4,929 spots), `houses.bin` after it.
 
 **Made at 04:48**: `hung.ts` on 1fd954e9 (4,900 lines), `houses.bin` after it. A page with `flat` counts for nothing once `hung.ts` knows the house: 80 fronts drawn this round on a flat roof have `level: true` now, which counts always (`.v2/bin/level.py COMMIT` right after `hung.ts`, COMMIT is the one of the `hung.ts` before). Both once more after the last drawing.
 
@@ -164,6 +167,7 @@ Waiting: `houses.bin` once after the last chain; then the lists. `streets.bin` h
 - b8e14876e with the lists of the edges: `borders rows papers` green.
 - 7ec7908df: `city` 6/6. 35cba229b (photo-factory 6, dryer): tsc, data, `book near` green, no building with two pages of 22,174.
 - 3166af35f (windows 4, fronts 7, plain 2): tsc, data, `book near` green, no building with two pages of 22,174.
+- dc28bb729 (fronts 9): tsc, data, `book near` green; browser `shaders` green on b8e14876e and after.
 
 ## The full set
 
