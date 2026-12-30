@@ -61,6 +61,7 @@ Began on ef04fc82, December 30, 02:12 UTC. Online before the round: 7a18865c.
 | fronts 9, done | 1ef0b8b87 | 464 homes with their door in a narrow wall beside a bay have steps and a porch, 425 of them hung over the lawn; eaves of 636 hipped roofs stand out | 259 pages with their stairs in a slot; not looked at in summer, in snow, on a phone |
 | fix-east 2, done | 277272271 | 33 stoops whose sidewalk lies in the next block of the map have a walk; 1030 W North, 610 W Surf, 1245 and 1249 W Lill after photos | 34 doors have no sidewalk within nine metres |
 | play 3 | with the merge after 067585c8 | `animals`: the goose was a real fault, 11 of 87 arrivals found an empty lawn because places built by hand came later than the ground; flocks look at the whole first and last three seconds of their way, 228 frames in a wall to 65 on the same 1,494 flights | the case of 318 frames did not come up again in 12 starts |
+| from the search for traps | 164afc55d | the round theater at 1646 N Halsted has a roof beside its drum; behind the glass was ground nobody got out of | small roofs get ladders after the final commit |
 
 ### Houses of the chain beside their photos
 
@@ -99,7 +100,7 @@ All these houses have a page after a photo now, mostly after the very picture th
 
 ## Tiles, packs and lists
 
-To be made again after the last hand-ins, in this order: scripts for tiles (viaducts, walks, trees), `hung.ts`, strips of `aprons`, `hands.json`, `fences.bin`, `street.bin`, `alleys.bin`, `houses.bin`, `trunks.json`, `ways.bin` last.
+To be made again after the last hand-ins, in this order: scripts for tiles (viaducts, walks, trees), `hung.ts`, strips of `aprons`, `hands.json`, `fences.bin`, `street.bin`, `alleys.bin`, `houses.bin`, `trunks.json`, `ways.bin` last, on cad6f0cc8, and once more round the theater, where nothing changed.
 
 After every merge that changes shops, pages or `today.ts`: `python3 -I pipeline/boards.py` (only for `today.ts`), then `WRITE=1 node tests/tools/names.mjs` (`src/world/build/spread.ts`, 10 s), then `NEAR=1 node tests/sim/run.mjs near` (`src/landmarks/near.json`, 25 s), then `BORDERS=1 node tests/sim/run.mjs borders` and `node tests/tools/walks.mjs --edges --fresh` (2 min). On a conflict in `boards.ts` or `spread.ts` take either side and run both. `houses.bin` by `pipeline/build_houses.py`, never in a part.
 
