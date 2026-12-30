@@ -2,8 +2,6 @@ import { photos } from './photo';
 
 /** Fronts read off street photos, one line a house (see photo.ts). Written by .v2/photos/book.py: a house that needs more gets a page of its own in another file and leaves this one. */
 export const seen = photos([
-  [1356.8, 340.9, '40z-1413650-0--0-4-3e0-'], // -: barn with gambrel roof, lower gabled wing, tall silo, white fence
-  [1368.2, 375.3, '10z-14--650-0--0-4-3e0-'], // -: low barn behind tall spruces, white crossed fence
   [1075.1, 362.9, '20738100421-050404-2y2-', { round: true }], // -: second arched door at the right, ornate window hoods, iron fence
   [163.8, 1097.7, '508--0--521-0--002-2x0-'], // -: long low corner building, large shop windows
   [271.2, 707.3, '205521--121-0--104-360-'], // -: open arched loggias at the right corner, stone bands, slit windows
@@ -77,7 +75,6 @@ export const seen = photos([
   [561.4, 307.2, '204-2315500-0--104-360-'], // 1931-1937 N Larrabee: beige band under high ribbon windows, clipped conifers
   [547.9, 218.7, '201213---00-020004-360-'], // 1953 N Larrabee: blank modern brick cube behind brick wall with iron gate
   [542.7, 112.5, '20022300500-0--004-1u0-', { roof: 0x77726a, round: true }], // 2035 N Larrabee: nearly blank brick wall, tall glass slot, wooden balconies beside
-  [557.3, 497.4, '20149001021-020105-361-', { high: 17.8 }], // 1831 N Larrabee Apt 1: stone bands, top set back, arched window beside the door
   [1200.5, 476.7, '200-37--0620080004-2y0-', { high: 12.4 }], // 1832 N Lincoln: greenish metal dormer in the roof, brick garden wall
   [1071, 344.2, '20737100530-1--d04-2y0-'], // 1916 N Lincoln: striped brick ground floor, grey stone base
   [1097.2, 317, '200-60000620120004-380-'], // 1917 N Lincoln: round arch at entrance, pointed brick gable over bay, grey slate
