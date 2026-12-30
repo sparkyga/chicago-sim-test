@@ -22,6 +22,8 @@ Began on ef04fc82, December 30, 02:12 UTC. Online before the round: 7a18865c.
 | planes 1 | 03bf363e | to start on a phone 18.5 MB to 13.4 (computer 19.3 to 14.05): the build packs map files once more, the city around the map comes in parts, 27 parts no longer load before the start; two surfaces in one plane 12,416 places to 3,980, of what is built by hand 7,365 to 959; walls and ties at tile seams | most open banks along the tracks; cost on a real phone not tried |
 | southport 2, done | 6ef45023 | photo-factory's reading of the side streets, 460 fronts of the main streets compared, 35 fronts and 9 schools and churches by hand; of 40 pairs 38 show the house, 31 fit, 3 were wrong and are mended | side streets not walked; five houses on Roscoe still differ; Belmont west and Western from slanting photos |
 | oldtown 1 (with goldcoast, nearnorth) | 6e7f7c3d | 66 buildings by hand after photos (Wells, Piper's Alley, Crilly, Moody Church, LaSalle, Clybourn, Halsted), 236 pages after photos, 225 houses by the chain | of 36 houses of the chain 10 right, 19 small differences, 7 wrong |
+| lakevieweast, done | b8fc7216 | the chain: 1,047 houses; nine main streets read beside the game: 739 pages, 103 fronts by hand, the Belray drawn again | of 40 houses of the chain 31 right, 9 not; side streets not walked |
+| depaul 1 (with lincolneast) | 7beb44fa | main streets (Halsted, Lincoln, Clark, Armitage, Webster, Diversey, Sheffield): 239 fronts read off photos, 24 rows by hand; the round Steppenwolf theater, Park West, the Silsbee row; the chain: 136 and 78 pages | of 44 ordinary houses 16 fit, 21 have one thing wrong, 6 look like another house; Lincoln north of Fullerton, Racine and most of Fullerton from old photos; about 170 large plain houses without a photo |
 
 ## Tiles, packs and lists
 
@@ -46,6 +48,7 @@ Waiting: 3651 N Damen (-2347.4,-3153.4), three floors, for `raised.json`; `house
 | 03:12 | 0.55 |
 | 03:33 | 0.57 |
 | 03:41 | 0.58 |
+| 04:03 | 0.60 |
 
 ## Tests on the way
 
@@ -65,6 +68,7 @@ Waiting: 3651 N Damen (-2347.4,-3153.4), three floors, for `raised.json`; `house
 - 9ba51e92 (northcenter 1): tsc, data, `book near` green, no building with two pages of 19,203.
 - 46ba7c7e (lincolnnorth 2, wickerpark 1): tsc, data, `book near` green, no building with two pages of 19,782.
 - 6e7f7c3d (planes 1, southport 2, oldtown 1): tsc, data, `book near` green, no building with two pages of 19,936.
+- 7beb44fa (lakevieweast, depaul 1): tsc, data, `book near` green, no building with two pages of 20,949.
 
 ## The full set
 
