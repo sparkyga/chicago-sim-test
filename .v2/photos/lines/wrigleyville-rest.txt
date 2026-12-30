@@ -1,0 +1,11 @@
+-849.5,-2987|2024-04|0.024|y|3+b|8|mansard|stone greystone|=|slant L 1-2|R|porch|tall 5 black|stone|cornice black|home|black mansard floor with three pointed dormers, black balcony over door|black|-|B 1 1
+-747.5,-3136.8|2024-02|0.020|y|2+a3|12|gable|boards grey|white|none|R|hood|triple 2 white|wood|eave|home|dark green eaves, dormers on the side roof, long wooden stairs|darkgreen|-|3 1
+-702.5,-3244|2022-10|0.048|y|1|0|gable|brick red|black|none|C|awning|-|-|eave|shop bar|low pavilion under a black tent roof between taller houses|-|black/black|-
+-656.7,-3412.3|2024-04|0.039|p|1|0|hip|boards brown|=|none|-|-|-|-|eave|blank|low garage on an alley, shallow shingled roof|-|-|-
+-631.4,-3042.2|2024-04|0.008|y|2+a1|8|gable|boards white|=|none|L|stack|tall 3 -|wood|eave|home|porch and balcony cut into left corner, worn paint, wooden stairs|white|-|-
+-621.5,-3038.5|2024-04|0.007|y|2|0|gable|boards white|black|slant R 1-2|R|flat|tall 5 black|wood|eave|home|white boards with black windows, set back wing at right|black|-|-
+-548.7,-3197.3|2024-04|0.027|y|1|8|flat|brick darkred|green|none|L|awning|tall 2 green|none|plain|home|low brick house beside stadium, brick stairs along the wall, small green awning|green|-|1 1
+-503.8,-3800.3|2024-04|0.038|p|2|3|flat|brick tan|green|none|C|full|tall - -|-|cornice black|home|green shutters, dark green porch, iron fence|-|-|-
+-352.8,-3518.1|2024-04|0.034|y|3+b|3|flat|brick brown|cream|none|C|stack|triple 2 black|stone|stone|home|deep brick balconies with stone balusters in the middle, patterned brick frieze|-|-|3 3
+-228.5,-2868.3|2024-04|0.018|y|4|-|flat|brick tan|cream|none|L|hood|wide 2 black|stone|plain|home|narrow and tall, four windows in a row on top floor|-|-|1 3
+153.2,-3271.7|2024-02|0.024|p|3+b|-|flat|brick red|cream|none|-|-|triple - white|stone|gable|home|corner house, pointed parapet, pale stone round front windows|-|-|-

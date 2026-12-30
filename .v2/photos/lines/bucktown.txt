@@ -7,7 +7,6 @@
 -2993,-275.6|2021-08|0.000|p|-|-|flat|brick red|cream|none|-|-|french 1 white|none|-|home|modern, big window with white balcony rail, pale stone base
 -2992.2,-524.7|2020-10|0.000|y|3|-|flat|brick darkbrown|grey|none|L|porch|triple 2 white|stone|cornice|home|white porches at both ends, stone bands, high iron fence
 -2983.1,-272.8|2021-08|0.000|p|1+a1|-|gable|brick red|white|none|-|full|tall 2 black|stone|eave|home|orange-red painted cottage, porch with white rail
--2971.1,-276.1|2021-08|0.000|y|2|3|flat|stone limestone|=|slant L 1-2|R|porch|tall 4 white|none|-|home|rough pale stone, thin white metal porch, dark red wooden door|red
 -2942.3,-393.7|2021-08|0.000|p|3+b|6|-|stucco white|=|square L 1-2|R|flat|triple 1 white|none|-|home|row house, white bays between tan siding, black iron stairs
 -2937.1,-393.8|2021-08|0.000|p|3+b|6|-|stucco white|=|square L 1-2|R|flat|triple 1 white|none|-|home|row house, white bays between tan siding, black iron stairs
 -2931.5,-394.1|2021-08|0.000|y|2+b|6|side|boards tan|white|square L 1-2|R|recess|triple 1 white|none|eave|home|row house, smooth white bay, door under overhanging upper floor

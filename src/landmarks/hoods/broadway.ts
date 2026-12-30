@@ -46,6 +46,8 @@ export function broadway(g: Game) {
   group(g, 'bw:oakdalewest', 560, -1735, 'chunk', oakdalepair, gables549);
   // Broadway from Surf Street to Belmont Avenue.
   for (const [ax, az, bx, bz] of [[428.8, -1720.2, 386.9, -1719.3], [344.7, -1742.3, 351.6, -1742.6], [423.7, -1742.8, 435.8, -1743.4], [515.5, -2217, 523.4, -2217], [515.7, -1854.4, 530.5, -1854.4]]) clearWall(g, ax, az, bx, bz, 5, { trees: false, furniture: false, plants: false });
+  g.world.clearing([[417.6, -1662.9], [424.6, -1662.9], [424.6, -1660.2], [417.6, -1660]], { cars: false, trees: false, furniture: false, doors: true }); // the bay of 614 W Surf hangs over the stairs by rule, its own are beside it
+  for (const [ax, az, bx, bz] of [[518, -1856, 528, -1856], [728, -2333.6, 719, -2333.6], [325.5, -1815.2, 314.2, -1814.8]]) clearWall(g, ax, az, bx, bz, 5, { trees: false, furniture: false, doors: true }); // these have stairs of their own
   for (const [x, z, r] of [[470, -1738, 6], [474, -1748, 4], [474, -2012, 5], [474, -2028, 5], [671, -1431, 6]]) clear(g, x, z, r, { furniture: false });
   quarter(g, 'bw:oakdalecorner', 440, -1732, [['bw:bayrow', 408, -1725, 'chunk', bayrow, twinarches], ['bw:redcorner', 462, -1745, 'chunk', redcorner]]);
   group(g, 'bw:tavern', 484, -1909, 'chunk', tavern); group(g, 'bw:belmont545', 520, -2212, 'chunk', veranda545); group(g, 'bw:wellington544', 523, -1858, 'chunk', veranda544); group(g, 'bw:shops3000', 460, -1855, 'chunk', shops3000); group(g, 'bw:medallion', 478, -2020, 'chunk', medallion); group(g, 'bw:no508', 671, -1440, 700, no508);
