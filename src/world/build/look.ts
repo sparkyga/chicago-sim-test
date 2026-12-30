@@ -841,13 +841,14 @@ const ROWS = [[[[5, 30, 57, 8], [3, 34, 55, 8], [0, 31, 56, 13]], [[10, 75, 12, 
 /** The openings of a front as a photo counts them, in one byte for the shader in place of the plan. Bits 1 and 2 say what is over the door: nothing of its own (0: so many windows in even steps, wherever the door is), ONE narrow window beside
  *  wider ones, one like the others (EVEN), or two small ones (3). Bits 4, 8 and 64 say how many there are besides, with a door in the middle on each side of it; over the door 0 it is all of them. With a window over the door 64 means one wide
  *  group on the ground floor in place of single windows. Of two groups beside ONE the outer one is a single window. `L` is as long as the wall at hand, beside a bay what the bay leaves, `u` where its door is, `bays` those of the whole front, `lv` its floors.
- *  `part`: how much of a front that steps this wall is (`partOf`); then the one with the door has a single window over it, and the other groups are on the wall beside it, which has no door (u < 0). 0: a long front that repeats. `nook`: where a bay of the outline is, see there. No wall wider than 2.2 m is ever left without a window (suite `rows`).
+ *  `part`: how much of a front that steps this wall is (`partOf`); then the one with the door has a single window over it, and the other groups are on the wall beside it, which has no door (u < 0). 0: a long front that repeats. `nook`: where a bay of the outline is, see there. `under`: only the ground floor, under a bay that hangs from the second one. No wall wider than 2.2 m is ever left without a window (suite `rows`).
  *  Measured on 123 fronts: with one door a window stands over it, within 15 cm of its middle on 51 of 82, `triple 2` and `pair 2` with the door at one side are a group and a single window in 31 of 42, `pair 3` three pairs in 6 of 10, `tall 3` three in even steps in 17 of 21; new houses have the same row on the ground floor in 42 of 53, old ones in 26 of 50. */
-export function rowOf(k: Look, L: number, u: number, bays: Bay[], lv: number, part = 1, nook = 0): number {
+export function rowOf(k: Look, L: number, u: number, bays: Bay[], lv: number, part = 1, nook = 0, under = false): number {
   if (k.count === undefined || k.count > 7 || !part || k.court || part < 1 && k.style === STYLE.COURTYARD /* its wings were not counted */ || L < (part < 1 ? 1.1 : 1.9) || !k.count && (L > 9.5 || lv < 2 || k.plan! & (PLAN.LOW | PLAN.CAPS))) return 0;
   const group = k.win !== WIN.TALL && k.win !== WIN.SMALL, three = k.win === WIN.TRIPLE || k.win === WIN.WIDE, mid = Math.abs(u - L / 2) < 0.7, v = dice(k.row, 65), { ONE, EVEN } = PLAN;
   const say = (over: number, n: number) => PLAN.TOLD | over | (n & 3) << 2 | (n & 4) << 4;
   if (nook & 1) return k.count ? say(0, 1) : 0; // the middle or a side of a bay that the survey has in the outline
+  if (under) return say(group ? ONE : EVEN, group || L < 6.2 ? 1 : 2);
   if (bays.length || nook && k.bay) { // a bay has three of them, a square one or one with a group in it one: this is the wall beside it
     const c = !k.count ? 1 : lv < 2 && k.attic ? 0 : Math.max(1, group ? k.count - 1 : k.bay === 2 ? (k.count > 4 ? 2 : 1) : k.count - 3); // on all photos one stands beside it, also where only the bay was counted
     if (L > 6.5) return 0; if (!bays.length && u < 0) return say(0, L < 2.2 ? 0 : 1);
@@ -857,15 +858,16 @@ export function rowOf(k: Look, L: number, u: number, bays: Bay[], lv: number, pa
     if (k.bay && u < 0 && L < 2.2) return say(0, 0);
     if (u >= 0 && L < (group && part < 0.6 ? 4.4 : 3)) return say(ONE, 0);
     const c = group ? (part < 0.2 ? 0 : k.count! - (part < 0.4 ? k.count! - 1 : 1)) : Math.round(k.count! * part), m = Math.max(u < 0 && L < 2.2 ? 0 : 1, Math.min(c, Math.floor((L - 0.3) / (three ? 1.7 : group ? 1.55 : 1.2))));
-    return L > 6.5 * Math.max(m, 1) ? 0 : u < 0 || m < 2 ? say(0, m) : say(group ? ONE : EVEN, m - 1); // nobody saw so much bare wall: then the rule decides
+    return L > 6.5 * Math.max(m, 1) ? 0 : u < 0 || m < 2 ? say(0, m) : say(group ? ONE : EVEN, Math.min(3, m - 1)); // nobody saw so much bare wall: then the rule decides
   }
   if (lv < 2 && k.attic) return v < 0.75 ? say(ONE, 5) : say(0, 1); // what was counted are the windows in the gable
   const n = Math.min(k.count || 1 + draw(ROWS[k.era >= 1980 ? 1 : 0][three || k.win === WIN.FRENCH ? 2 : group ? 1 : 0][L < 6.5 ? 0 : L < 8 ? 1 : 2], dice(k.row, 66)), Math.max(1, Math.floor((L - 0.4) / (three ? 1.7 : group ? 1.55 : 1.25))));
   if (L > 9.5 * n) return 0; if (n === 1) return say(0, 1);
   if (!group) return mid ? (n & 1 ? say(EVEN, n >> 1) : say(0, n)) : n < 5 ? say(EVEN, n - 1 + (!k.count && n > 2 && v < (k.era >= 1980 ? 0.08 : 0.25) ? 4 : 0)) : say(0, n);
   if (n === 2) return k.alike || mid && k.alike === undefined || !k.count && v > 0.82 ? say(0, 2) : say(ONE, 1);
-  if (n === 3) return three && !k.alike ? say(ONE, mid ? 1 : 2) : say(EVEN, mid ? 1 : 2);
-  if (n < 6 && mid) return say(ONE, 2); // a group and a single window on each side, and between them those of the stair
+  if (n === 3) return three && !k.alike && !mid ? say(ONE, 2) : say(EVEN, mid ? 1 : 2);
+  if (n === 4 && mid) return say(0, 4); // two groups, and between them two single windows
+  if (n === 5 && mid) return say(ONE, 2); // a group and a single window on each side, and between them those of the stair
   return n === 4 ? say(three ? 0 : EVEN, three ? 4 : 3) : say(0, Math.min(n, 7));
 }
 
