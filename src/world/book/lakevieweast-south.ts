@@ -168,7 +168,6 @@ const avenues: Page[] = [
   { at: [-1117.2, -2014.9], what: '3103 N Southport, 1889: one home, brown brick, a square bay; records, no photo', ...OLD, floors: 2, wall: 0x85604c, win: 'tall', head: 'stone', bay: 'square', top: 'gable' },
   { at: [-1110.7, -1667.6], what: '2923 N Southport, 2025: one home, pale grey brick; records, no photo', ...NEW, floors: 3, wall: 0xb6b0a6, type: 'loggias', roof: 0xdcdad3 },
   { at: [-1097, -1313.8], what: '2739 N Southport, 1999: one home, sand brick; records, no photo', ...LATE, floors: 3, wall: 0xbda883, win: 'pair', bay: 'none', roof: 0x9c9a95 },
-  { at: [-1096.2, -1306.6], what: '2737 N Southport, 1998: three flats, brown brick, a bay; records, no photo', ...LATE, floors: 4, wall: 0x85604c, win: 'triple', bay: 'square', frame: 'black', top: 'curve', roof: 0xa39885 },
   { at: [-620.1, -1327.4], what: '2751 N Lincoln, 1889: two flats, grey blue boards, a gable; records, no photo', ...WOOD, floors: 2, wall: 0x8494a1, win: 'tall', bay: 'square', porch: 'stack', top: 'gable', roof: 0x7d6f61 },
   { at: [-339.3, -1491.4], what: '2824 N Sheffield, 1890: six flats, white boards, a gable; records, no photo', ...WOOD, floors: 2, wall: 0xd9d8cf, win: 'tall', bay: 'square', porch: 'hood', top: 'gable', trim: 'green' },
   { at: [108.5, -1342.2], what: '2717 N Halsted, 2006: six flats, tan brick, balconies; records, no photo', ...LATE, floors: 3, wall: 0xa98560, type: 'balconies', win: 'french', top: 'curve', roof: 0xdcdad3 },

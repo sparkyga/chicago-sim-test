@@ -25,6 +25,7 @@ def turn(a, p, along):
     if len(x) > 14000: i = np.random.default_rng(1).choice(len(x), 14000, replace=False); x, y, tx, ty, w = (v[i] for v in (x, y, tx, ty, w))
     d0, d1 = ray(p, x - 4 * tx, y - 4 * ty, W, Hh), ray(p, x + 4 * tx, y + 4 * ty, W, Hh); N = np.cross(d0, d1); N /= np.linalg.norm(N, axis=1, keepdims=True) + 1e-12  # each edge spans a plane with the camera; a line in the world along v has v in that plane
     A, B, U = np.array([along[0], along[1], 0.0]), np.array([-along[1], along[0], 0.0]), np.array([0, 0, 1.0]); s = math.radians(1.0)
+    N_, w_ = N, w; N, w = N_[::3], w_[::3]
     def fit(R, s): V = np.stack([R @ v for v in (A, B, U)]); e = np.exp(-(np.arcsin(np.clip(N @ V.T, -1, 1)) / s) ** 2); return (w * e[:, 0]).sum() * 1.0 + (w * e[:, 1]).sum() * 0.8 + (w * e[:, 2]).sum() * 0.8
     ax = R0.T @ np.array([0, 0, 1.0]); ax[2] = 0; ax /= np.linalg.norm(ax); side = np.array([ax[1], -ax[0], 0.0]); best = (-1, None); base = fit(R0, s); seen = []
     for yaw in np.radians(np.arange(-14, 14.1, 1.0)):
@@ -32,6 +33,7 @@ def turn(a, p, along):
             for roll in np.radians((-4, -2, 0, 2, 4)):
                 v = fit(R0 @ around_z(yaw) @ about(side, tilt) @ about(ax, roll), s * 1.6); seen.append((v, yaw, tilt, roll))
     seen.sort(reverse=True); v, *q = seen[0]; rival = next((t[0] for t in seen if abs(t[1] - q[0]) > math.radians(4)), 0)
+    N, w = N_, w_
     for step in (0.5, 0.25, 0.1):
         got = fit(R0 @ around_z(q[0]) @ about(side, q[1]) @ about(ax, q[2]), s); more = True
         while more:

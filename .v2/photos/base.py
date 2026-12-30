@@ -2,6 +2,7 @@
 No picture ever goes into the repository: everything that is fetched stays in $OUT/photos."""
 import collections, concurrent.futures as cf, glob, json, math, os, re, subprocess, sys, threading, time, urllib.error, urllib.parse, urllib.request
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../..'); os.chdir(ROOT); sys.path.insert(0, 'pipeline')
+for k in ('OMP_NUM_THREADS', 'OPENBLAS_NUM_THREADS'): os.environ.setdefault(k, '1')  # four processes at once are enough threads
 import numpy as np, pyproj, shapely
 import look
 from common import PLAY
