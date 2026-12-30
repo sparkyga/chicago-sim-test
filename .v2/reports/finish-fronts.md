@@ -79,6 +79,22 @@ Four faults that twelve houses beside their photos had shown:
 
 New words for pages: `upper` (colour of boards over a ground floor of brick), `block` (glass block in the basement windows, where the ground floor is 1.05 m up or more), and `closed` at the end of ENTRY (a porch closed in with windows, its way in stands open). Each was tried on two to six houses in winter at noon. Still not drawn: `iron`, `bayTo`.
 
+## Fourth hand-in: porches
+
+A judge who knew nothing had found the porch too narrow on 17 of 40 houses of North Center. `node tests/tools/porches.mjs` (new, half a minute) says what becomes of the 4,160 porches that pages ask for.
+
+| page says | before | now |
+|---|---|---|
+| `posts`, 2,377 | all 1.9 m wide, 30 % of the wall | 1.9 to 4.4 m, half of them over 3.5 m, 58 % |
+| `piers`, 639 | 493 drawn, 2.4 m in the middle; 146 none | 526 drawn, 3.5 m; 41 on posts; 72 none |
+| `wide`, 645 | 482 drawn; 105 a small roof, 58 none | 556 drawn; 51 a small roof, 38 none |
+
+A porch reaches from the corner of the house to a step in front of the bay, also where the survey has the bay in the outline; without a bay it takes 58 % of the front. A full porch goes along the whole front, bay included. Where there is little room it is 1.6 or 1.25 m deep instead of missing, then narrower. Of houses by rule with `posts` 6 in 10 have the wide one. What is still missing has no room for its stairs before the house (`withdraw` of photo-factory is about that).
+
+Metal cornices since 1903 on homes are half as heavy, and the broad dark frieze under them is corbelled brick.
+
+Looked at beside their photos: twenty houses whose porch a judge had named, in winter at noon, by me and not by somebody who knew nothing. Ten of them have the right kind of porch now, six are wrong because the page says something else than the photo shows (-2254.5,-2960.9, -2555.4,-3563, -2558.1,-3727.3, -2438.3,-3215.5, -2521.1,-3209 have none or a hood in the page; -2745.2,-2880.4 lacks the gable), on the rest a car or a tree stands before it or the photo shows another place.
+
 ## From `open.md`
 
 Looked at, no fault any more: -2163,-2362; -2163,-2396; -2147,-2463; -944,-2623; -3071,-2551; -2150,-2563; 176,-2352; -2074,-2896; -2291,-3280; -2827,-1855; -1122,-3607; -1053,-3626; -2104,-2676; -1038,-3435; 437,-2701; -457,-3376; -2868,-2453; -2950,-2419; -2656,-2761; -973,-3163; -1256,-3157; -1377,-3289; -3173,-2824; -3060,-2855; -1073,-2915; -860,-3397; -567,-2604; -596,-2705; -2580,-77; -2137,39.
