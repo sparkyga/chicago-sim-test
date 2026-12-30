@@ -118,7 +118,7 @@ export const seen = photos([
   [-2902.5, -3475.7, '20129000062-020405-3f0-', { high: 9.901 }], // 3828 N Bell: arched stone doorway, small dormers, iron balconets on tall windows
   [-2900.1, -3486.1, '20129001021-082404-3f0-'], // 3830 N Bell: slate gabled porch on pale columns, broad stone window frames
   [-2857.9, -3487.6, '20425032030-081404-3fh-'], // 3831 N Bell: arched stone hood over door, arched basement window, stone urn
-  [-2903.3, -3495.1, '10v29210650-1824-4-3f02'], // 3832 N Bell: brown skirt roof between floors, cream railing, wooden stairs
+  [-2903.3, -3495.1, '10v29210650-1824-4-3f02', { gable: [7.4, 10.9, 2] }], // 3832 N Bell: brown skirt roof between floors, cream railing, wooden stairs
   [-2858.1, -3495.9, '201280100120123c04-3f0-'], // 3835 N Bell: ochre cornice, pale stone ground bay, red stairs, white pediment
   [-2858.7, -3505.1, '10m28410650-1220-4-3f03'], // 3837 N Bell: cream shingled gable, red skirt roof, blue edges, ornate porch pediment
   [-2903.7, -3513.4, '10j27410650-1820-4-3f03'], // 3840 N Bell: steep shingled gable, porch pediment with small ornament
@@ -271,7 +271,7 @@ export const seen = photos([
   [-2654.1, -3449.7, '10p28415650-0240-4-3f11', { gable: [7, 11.1, 2] }], // 3817 N Hamilton: two nested gables, white boards in the front gable, small porch gable
   [-2704, -3458.9, '201281000120182c04-3f0-'], // 3820 N Hamilton: black cornice and porch roof, white columns, stone base
   [-2656.1, -3459.9, '10y22302650-2240-4-3f4-'], // 3821 N Hamilton: tapered posts on rough stone piers, stone porch wall
-  [-2657, -3466.3, '10q27603650-0840-4-3f00'], // 3823 N Hamilton: arched porch gable, tapered posts on pale stone piers, bracketed eaves
+  [-2657, -3466.3, '10q27603650-0840-4-3f00', { gable: [8, 11.7, 2] }], // 3823 N Hamilton: arched porch gable, tapered posts on pale stone piers, bracketed eaves
   [-2704.2, -3467.4, '201280100120123404-3f0-'], // 3824 N Hamilton: white flat porch roof
   [-2704.3, -3476.6, '20128100050-020504-3f00'], // 3826 N Hamilton: second small gable in the middle, thin stone bands
   [-2703.8, -3484.2, '201280100120183504-3f0-'], // 3828 N Hamilton: broad pale band over the second floor
@@ -653,7 +653,7 @@ export const seen = photos([
   [-2957.4, -3567.8, '20716412050-0--404-3f0-', { hip: [4.4, 7.5, 1] }], // 3859 N Oakley: bungalow, wide row of windows, white gabled dormer, hedge
   [-2952.6, -3595.9, '20122011330-0--004-3f0-', { round: true }], // 3901 N Oakley: plain brick side, small stone ornaments at the parapet
   [-3012.1, -3602.3, '10p26412650-0840-4-3f0-', { hip: [6.8, 8.7, 2] }], // 3902 N Oakley: white wooden stairs
-  [-2962.3, -3611.5, '20429300350-282404-3fg0'], // 3905 N Oakley: round vent in the brick gable, columned porch
+  [-2962.3, -3611.5, '20427300350-282404-3fg0', { gable: [7.4, 11.1, 2] }], // 3905 N Oakley: round vent in the brick gable, columned porch
   [-3005.8, -3621.5, '10t-9410650-1820-4-3f0-'], // 3908 N Oakley: dark blue shingled gable, white arched porch, white stair rails
   [-2961.1, -3621.4, '202370100120122104-3f0-'], // 3909 N Oakley: metal porch roof, pale stone bands
   [-3007.5, -3629.1, '10w28240650-1824-4-3f01'], // 3912 N Oakley: cream dentil trim, porch with gable, shingled gable
@@ -877,7 +877,7 @@ export const seen = photos([
   [-2068.1, -2002.7, '203290000120020404-380-'], // 1832 W Barry Ave: pale stone cornice and window frames, iron fence
   [-2252.2, -1998.3, '10j25505650-2220-4-3800', { gable: [7, 9.5, 91] }], // 1930 W Barry Ave: black two-storey window bay, black panel around the small window
   [-2586, -1994.2, '10o-3415650-0800-4-380-', { gable: [5.9, 9.5, 91] }], // 2108 W Barry Ave: row of five small square windows in the gable
-  [-2618.9, -1941.5, '10j22505550-2220-4-3800'], // 2119 W Barry Ave: black window bay with rust red panel, yellow door
+  [-2618.9, -1941.5, '10j22505550-2220-4-3800', { gable: [7.7, 11.6, 91] }], // 2119 W Barry Ave: black window bay with rust red panel, yellow door
   [-2624.1, -1993.6, '20122610450-0--004-3822', { gable: [7, 9.5, 91] }], // 2120 W Barry Ave: white boards in the gable over brick, iron fence
   [-2653.8, -1991.4, '20628100500-080004-380-'], // 2130 W Barry Ave: ivy column at the left corner, iron fence
   [-2129.6, -1949.4, '10v224--650--5-0-4-3g02', { gable: [6.9, 9.5, 91] }], // 1853 W Barry Ave 1: white picket fence, vine-covered right side
@@ -1032,7 +1032,7 @@ export const seen = photos([
   [-2285.3, -3112.3, '20826502350-022404-3f10', { gable: [7.2, 9.5, 91] }], // 1934 W Patterson Ave: mottled pale brick, steep gable at right, metal porch roof
   [-1871.2, -2411.9, '20328005021-020404-380-'], // 1736 W School: heavy pale stone frames round the windows, iron fence on brick posts
   [-1889.8, -3182.6, '20137010021-0--504-3f2-', { round: true }], // 1735-1737 W Waveland: pale bands, open porches at the right corner, glass block basement
-  [-1934.3, -3177.3, '10k-2411650--214-4-3d0-'], // 1751 W Waveland: white stairs
+  [-1934.3, -3177.3, '10k18411650--214-4-3d02', { gable: [5.4, 9.2, 91] }], // 1751 W Waveland: white stairs
   [-2105.7, -3210.9, '20611003550-050004-3f0-'], // 1830-1836 W Waveland: windowless utility building, low tiled roof, three vents, stone door frame
   [-2121.6, -3215.3, '20611003550-050004-3f0-'], // 1838 W Waveland: windowless utility building, low tiled roof, three vents, stone door frame
   [-2118.9, -3168.5, '10k27410650-0840-4-3f2-', { hip: [7, 10.3, 93] }], // 1839 W Waveland: gabled dormer, red door, black porch rails

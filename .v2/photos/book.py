@@ -41,6 +41,9 @@ def page(l, b, j, old):
     peak = None
     if l['roof'] == 'gable' and not b['roof'] and not shop and big > 0.7 and 4.5 < j['w'] < 11 and b['poly'].area < 260:  # dormers and additions spoil the fit of the survey: the photo knows better
         h95 = (b.get('lidar') or {}).get('h95', 0) - b['gmed']; ridge = top + min(1.3, max(0.3, h95 - top)); st_ = 1.0 if '+b' in l['floors'] else 0.6; e_ = min(max(st_ + n * 3.0 + 0.4, ridge - 1.05 * j['w'] / 2), ridge - 0.55 * j['w'] / 2); m_ = front(b)['n']; peak = [round(e_, 1), round(ridge, 1), round(math.degrees(math.atan2(m_[1], m_[0])) % 180)]; H = e_
+    if l['roof'] == 'gable' and b['roof'] and not shop and j['w'] < 11 and b['poly'].area < 260:  # the ridge of the survey runs along the street, the triangle in the photo looks at it
+        m_ = front(b)['n']; a_ = b['th'] + (0 if b['roof']['axis'] == 0 else math.pi / 2)
+        if abs(math.cos(a_) * m_[0] + math.sin(a_) * m_[1]) < 0.6: ridge = b['h']; e_ = min(max((1.0 if '+b' in l['floors'] else 0.6) + n * 3.0 + 0.4, ridge - 1.05 * j['w'] / 2), ridge - 0.55 * j['w'] / 2); peak = [round(e_, 1), round(ridge, 1), round(math.degrees(math.atan2(m_[1], m_[0])) % 180)]; H = e_
     p['gable'] = peak; p['hip'] = None
     if l['roof'] == 'hip' and not shop and b['poly'].area < 420 and (b['roof'] and b['roof']['kind'] == 'gable' or not b['roof'] and big > 0.7):
         e_ = eave(b) if b['roof'] else min((1.0 if '+b' in l['floors'] else 0.6) + n * 3.0 + 0.4, top - 1.3); m_ = front(b)['n']
