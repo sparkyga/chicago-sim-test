@@ -143,7 +143,7 @@ Porches after two notes of photo-factory: a page that names no porch gets none a
 
 ## Eighth hand-in: steps at short walls, eaves of hipped roofs
 
-- **Doors that hung over the lawn.** `houseTrim` passed over every wall under 2.2 m. 464 homes have their front door in such a wall, beside a bay that the survey has in the outline; at 425 the ground floor is raised, and the door had no steps (seen at -484,-722 on Clifton). They have steps and porch now, the steps no wider than the wall (`stepsOf`); 62 have no room and get their steps inside.
+- **Doors that hung over the lawn.** `houseTrim` passed over every wall under 2.2 m. 464 homes have their front door in such a wall, beside a bay that the survey has in the outline; at 425 the ground floor is raised, and the door had no steps (seen at -484,-722 on Clifton). They have steps and porch now, the steps no wider than the wall (`stepsOf`); 53 have no room and get their steps inside. Eleven picked by chance looked at, all with steps.
 - **Hipped roofs**, 636 homes, 260 of them pages: the eave stands out half a metre, slants on with the roof and goes round the corners. Where a neighbor stands closer than 0.9 m there is none on that side. Looked at beside seven photos (1913 W Waveland, 3835 N Hamilton, 1619 W Grace among them).
 
 ## From `open.md`
