@@ -59,7 +59,8 @@ The 144 places that `open.md` gives for trees and fences, from 17 m up in summer
 
 - From above, about fifteen of the 144 views show only a roof or a crown and prove nothing, among them (-181,-2611), (600,1008), (-1271,1943), (465,-2798), (278,-965), (286,-2116) and (-1302,-1392). For these only the counts speak: no trunk before a door, one in steps, six in a house, six in a fence on the whole map.
 - No fault seen any more, can be crossed out: pits on alleys; (950,773), a pit whose tree is missing on purpose; the green patch at alleys; the fence before the ICE & COLD STORAGE building; firs in fronts at (-2460,-1500) and (-2151,-3096); fences across steps at (-443,-1895), (-543,-1890), (-728,-1982) and (-1102,-1479); the crown in the parking sign; Christmas trees at fronts; Belmont Harbor; the trunk in the deck of the L; the plants on the trail; turf from afar.
-- Not looked at on their own: the board fences at (-3114,620) and (-3086,457), the ramp at (-2873,-605) from the street, the closed fences before docks at (-385,1922) and the two next to it, iron fences far off over the water.
+- Looked at after the first hand-in, no fault of a fence or a tree: (-3114,620); the ramp at (-2873,-605), a clean wall with trees behind it; the long fence at (-385,1922), which is open at both ends, so the docks can be reached; the railing of Belmont Harbor from the water, dark and even. The other two fences near the docks showed no closed door from the two views taken.
+- (-3086,457): the chain link stands between the sidewalk and the gravel yard of the station, as it should. What is odd is that the building has shop fronts toward that yard. That is for `fronts` or the neighborhood.
 
 ## Suites
 
@@ -68,9 +69,9 @@ On the final state: green 14/14, yards 7/7, fronts 9/9, parks 30/30, bloomingdal
 ## Weak, and left
 
 - 2,539 trunks are still close to the edge of a path or paving, nearly all in yards: the strip is too narrow, or the house is on the other side.
-- 273 scraps by rule in that circle: most are short front fences beside a gate or steps, which the finder does not see as held. Some stubs of one or two metres remain where a gate was cut out of a fence.
+- 273 scraps by rule in that circle: 203 are iron, railings or pickets, most of them front fences beside a gate or steps, which the finder does not see as held; about 60 are short pieces of chain link, boards, pipe or low wall. Leaving out short stubs beside a cut gate changed nothing in the count and was taken back.
 - A fir and four trees stand in the gravel of the two dog areas (Churchill Field, New York and the lake) as their pages have planted them.
-- Large courts of apartment houses wider than 30 m, or across the edge of a map block, still have lawn and no walk (1000,-479; 1113,-371). Not begun.
+- Apartment courts with lawn and no walk: the rule stops at 30 m of width, and only seven on the whole map are wider. Letting it go to 56 m did not change the one at (1113,-371), so I took it back; that one and (1000,-479), which lies across the edge of a block, are better drawn by hand in the neighborhood.
 - Far trees stand where the survey has them, as before.
 
 ## For LOG.md
