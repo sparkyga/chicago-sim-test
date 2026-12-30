@@ -31,6 +31,7 @@ Began on ef04fc82, December 30, 02:12 UTC. Online before the round: 7a18865c.
 | bucktown 2, done | f44985aa | forty chain houses compared, the clear faults mended; eleven pages are drawn by hand again after a script had lost their mark | 2439 N Greenview has three floors for two high ones |
 | play 1 | 034d9248 | causes, not limits, for what was red by chance (`service`, `free`, `window`, `bystanders`, `street`, `green`): the garbage truck keeps clear of poles, nobody is caught in a gap between roofs, a vehicle that slides off a roof goes free (8 of 617 drives ended for good, now 0 of 787), people walk to the bench, buses are lit, cars use the tunnel at Oak Street, people and dogs ten of the twelve others, a plow leaves a lane | two vehicles touch near Belmont and Clark |
 | depaul 2, done | bef3c2a9 | dark fronts that read as holes at dusk and in snow are gray, shop fronts at 715 to 723 W Armitage; 338 views at sunset and in snow looked at | lit windows off the grid on two towers (1128,98; 95,-565), a green crown on a bare tree (-286,-606), shrubs without snow (1274,-377; 1312,-232), snow inside the zoo's houses; 170 large plain houses, 38 in doubt, six long blocks, listed in its report |
+| oldtown 2, done | 4043627b | Kennelly Square, 1717 and 1720 N Wells, 1920 N Clark, the round roof of 1525 N Wells; in all 71 buildings by hand, 236 pages, 220 houses by the chain | about a dozen buildings that photos show differently (the Warwick, Hemingway House, Eugenie Terrace, St. Joseph), Astor Street and Lake Shore Drive thinly checked |
 
 ### Houses of the chain beside their photos
 
@@ -93,6 +94,7 @@ Waiting: 3651 N Damen (-2347.4,-3153.4), three floors, for `raised.json`; `house
 - d977163e (bucktown 1): tsc, data, `book near` green, no building with two pages of 21,540.
 - a5f02377 (northcenter 2): tsc, data, `book near` green. `free` was red once in two runs there: somebody did not get back to the street from 430.6,-1268.6, height 14.1; seed lost.
 - 034d9248 (play 1): tsc, data, `book near` green.
+- bef3c2a9 (depaul 2), ff29f574 (oldtown 2, lines of bucktown): tsc, data, `book near` green, no building with two pages of 21,539.
 
 ## The full set
 
