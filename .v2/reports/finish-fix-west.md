@@ -65,3 +65,13 @@ Every line of `open.md` that names a place in the four parts and was not struck 
 | 3600 N Southport | left: work began in 2026, no photo is that new |
 | 1101 W Waveland | left: four photos of 2024 looked at, none shows that side |
 | A garage before a newer front: -2337,-2134 | no fault: a photo of 2019 shows brick garages at the walk there |
+
+## Checks, tools, what has to be made again
+
+`tsc`; suites `book` 10/10, `near` 8/8, `fronts` 9/9, `stations` 6/6, `alleys` 13/13, `green` 14/14, `rows` 4/4, `yards` 7/7, `free` 12/12. `green`, `rows`, `yards`, `alleys`, `free`, `fronts` ran before the last merge. `stations` compared the columns with the raw tiles; it runs the same rule over them now, the check itself is as strict as before.
+
+New: `tests/tools/columns.mjs` (columns in alley lanes, `--list`), `RUNS=4` and `ROWS=1` for `twins.mjs`. Pages that are not of the photo chain: `src/world/book/west-open.ts`; two lines went out of the photo files (1645 W Addison, 3942 N Oakley).
+
+To be made again: `trunks.json` (13 trunks in houses, about 130 in things made by hand on the whole map), `houses.bin` (new pages), `hung.ts` if `houses` asks for it. No tiles.
+
+Picture: `finish-fix-west.jpg`, six places before and after, game only.
