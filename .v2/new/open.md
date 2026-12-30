@@ -298,7 +298,7 @@ Out of the reports of the last round, read by five readers and a critic on Decem
 - ~~(1) The road behind a snow plow does not get clearer and side streets are not plowed. [polish]~~ [play]
 - ~~(1) Somebody who waits at a station is put on a bench at once when the benches appear, about 14 m from the camera, so one sees the jump. [polish]~~ [play]
 - ~~(1) In winter people, and dogs that cross a street, walk through the banks of snow at the curb. [polish]~~ [play]
-- (1) In volleyball a foot still slides now and then after a dive, and the games were not looked at in snow, at night or on a phone. [polish]
+- ~~(1) In volleyball a foot still slides now and then after a dive, and the games were not looked at in snow, at night or on a phone. [polish]~~ [play]
 
 ## Checks that are red by chance
 
@@ -308,11 +308,11 @@ Out of the reports of the last round, read by five readers and a critic on Decem
 - ~~(1) Suite free with seed 104 gives up on a terrace 11.7 m up although a ladder leads down, because the check searches less far than the whole-map search. goldcoast: 2077,2009 [polish]~~ [play]
 - ~~(1) Suite bystanders is red by chance: people look elsewhere up to 3.3 % of the time, and the check that nobody stops dead was red in 2 of 10 runs. [polish]~~ [play]
 - ~~(1) Suite street is red now and then: somebody stands 0.12 m in a post. lakevieweast: -101.7,-2209.1 · southport: -1177,-3102 [polish]~~ [play]
-- (1) Suite traffic is red now and then: two vehicles touch. lakevieweast: -35,-2186 [polish]
+- ~~(1) Suite traffic is red now and then: two vehicles touch. lakevieweast: -35,-2186 [polish]~~ [play]
 - (1) Suites parade, stations, street-player and window, and the speed checks echo and zero, are red now and then and green alone or repeated. [polish]
 - (1) pipeline/build.sh was not run as a whole from the start after the new steps were added. [polish]
 - (1) The roofs, back walls and porches were not looked at on a phone and the full set of suites was not run on them. [ba]
-- (1) With the tunnels, neither the free suite, the sweep over the whole map, the full set nor a phone was run. [passa]
+- ~~(1) With the tunnels, neither the free suite, the sweep over the whole map, the full set nor a phone was run. [passa]~~ [play]
 
 ## Loading and speed
 
