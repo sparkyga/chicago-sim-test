@@ -46,3 +46,25 @@ Names: what the city's licences of December 2026 say hangs on the new fronts; wh
 - Where a tree hid windows, they were set in the rhythm of the others. Heights and widths are read by eye, three in a hundred of the height.
 - `doubt.txt` of the chain: 38 houses whose floors in the photo do not fit the survey keep what they had.
 - Large houses of the side streets without a photo (about 60 in `depaul`, 110 in `lincolneast`) follow the rules, which know their year, walls and flats.
+
+Picture: `finish-depaul.jpg`, twelve places in the game, before above after.
+
+## Side streets at sunset and in falling snow
+
+338 views from the opposite sidewalk, every 300 m of the streets of both parts, looked at by a helper: 34 lines.
+- Mended: black fronts that read as holes (Park West, 2350 N Clark, 1111 W Diversey are a dark grey now), thin frames of the glass houses, 715 to 723 W Armitage (three licensed shops hung on a house without shop windows). Not looked at again at sunset.
+- For others: lit windows of the towers at Clark and Lincoln Park West are bright patches off any grid at sunset, 1128,98 and 95,-565 (`names` or `planes`); narrow bright strips on fronts at 1010,-228, 719,-497, 209,-398; a green crown in a bare tree at -286,-606 (`green`); round shrubs without snow in the park, 1274,-377 and 1312,-232 (`green`); openings of the garage at -589,-480 are plain black.
+- Views from inside the zoo's houses (1313,-380; 1389,-314; 1297,-58; 1325,-328) show no floor and snow falling indoors. Nobody can walk in, so it was left.
+- Not looked at: the streets between these points, night, a phone.
+
+## Next
+
+1. Large plain houses of the side streets without a photo (`plain.py`), pages from the records.
+2. `doubt.txt` of the chain (make it again with `book.py depaul`, `book.py lincolneast`): 38 houses, most on Mildred Avenue.
+3. Long blocks nobody drew yet: 2020 to 2068 and 2246 N Lincoln, 2247 N Halsted, 2145 and 2349 N Clark, 550 W Webster (six floors with bands of windows, not eight).
+4. Set-back upper floors at 2030 to 2038 N Halsted, the shingled roof of the grocery at 2343 N Clark.
+
+## Lines for LOG.md
+
+- Main streets of Lincoln Park and DePaul: some 260 fronts stand after street photos of 2020 to 2024. Windows a tree hid follow the others; shops have the names of the licences of December 2026.
+- 801 W Diversey stands empty since 2024; 1561 N Fremont and 750 W North have never been seen in a photo.
