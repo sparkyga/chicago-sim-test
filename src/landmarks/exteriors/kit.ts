@@ -61,7 +61,7 @@ class Boards {
     this.faces.forEach(({ i, c, r, u, cut }, f) => {
       const b = this.list[i], N = [r[1] * u[2] - r[2] * u[1], r[2] * u[0] - r[0] * u[2], r[0] * u[1] - r[1] * u[0]], l = Math.hypot(N[0], N[1], N[2]) || 1;
       ([[-1, -1], [1, -1], [1, 1], [-1, 1]] as const).forEach(([p, q], k) => {
-        for (let e = 0; e < 3; e++) { pos[f * 12 + k * 3 + e] = c[e] + r[e] * p + u[e] * q; nrm[f * 12 + k * 3 + e] = N[e] / l; }
+        for (let e = 0; e < 3; e++) { pos[f * 12 + k * 3 + e] = c[e] + r[e] * p + u[e] * q + (N[e] / l) * 0.008; /* before what `apart` has brought forward */ nrm[f * 12 + k * 3 + e] = N[e] / l; }
         uv[f * 8 + k * 2] = (b.x + ((p + 1) / 2) * b.w) / W; uv[f * 8 + k * 2 + 1] = 1 - (b.y + ((1 - q) / 2) * b.h) / H;
       });
       if (cut) cuts.fill(1, f * 4, f * 4 + 4);

@@ -16,7 +16,7 @@ import { mural } from './parts';
 const at = (l: number, s: number) => l / 2 - s;
 
 /** 1836, corner of Moffat: four floors of cream brick. On the south side three balconies in the wall over a pane as large; on Western narrow windows in threes between plain piers. */
-const CREAM: XZ[] = [[-3138.6, 544.4], [-3138.5, 559.3], [-3113.6, 559.25], [-3113.7, 544.3]];
+const CREAM: XZ[] = [[-3138.6, 544.44], [-3138.5, 559.3], [-3113.6, 559.25], [-3113.7, 544.34]];
 function cream(k: Kit) {
   const wall = 0xdacfb0, brown = 0x9a8a72, top = 14.4, y0 = k.ground(-3110, 552);
   mass(k, CREAM, y0, top, wall, (S, l, i, p) => {

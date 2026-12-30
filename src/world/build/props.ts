@@ -202,6 +202,9 @@ function tracks(a: Pack['a'], size: number, S: Shape, H: HeightGrid) {
   const top = (i: number, l: number) => { const y = tz[i] * 0.01; return tf[i] & 1 || (i > t0[l] && tf[i - 1] & 1) ? y : Math.max(y, H.at(size / 2 + txy[i * 2] * 0.01, size / 2 + txy[i * 2 + 1] * 0.01) + CURB_H + 0.17); };
   S.at(size / 2, 0, size / 2);
   for (let i = 0; i < (a.pt?.length ?? 0); i++) if (a.pt[i] === P.COLUMN) legs.push((a.px[i] / 65535 - 0.5) * size, (a.py[i] / 65535 - 0.5) * size);
+  // Walls of the banks beside the tracks, where the ties end: they would look through.
+  const walls: number[][] = []; for (let i = 0; i < (a.dek?.length ?? 0); i++) if (a.dek[i] === 5) walls.push([0, 1, 2, 3].map((n) => (a.dex[i * 4 + n] / 65535 - 0.5) * size));
+  const room = (x: number, z: number, nx: number, nz: number, W: number[][]) => { let d = 1.32; for (const [ax, az, bx, bz] of W) { const ex = bx - ax, ez = bz - az, q = nx * ez - nz * ex; if (Math.abs(q) < 1e-6) continue; const t = ((ax - x) * ez - (az - z) * ex) / q, s = ((ax - x) * nz - (az - z) * nx) / q; const e = 0.4 / Math.hypot(ex, ez); if (t > 0 && t < d + 0.3 && s >= -e && s <= 1 + e) d = t - 0.3; } return Math.max(0.8, d); }; // as far as the wall is thick, and not shorter than the rails need
   for (let l = 0; l + 1 < t0.length; l++) {
     let run = 0.4, beam = 3, rib = 0.5;
     const laid: number[] = []; // middles of the cross-beams
@@ -217,10 +220,10 @@ function tracks(a: Pack['a'], size: number, S: Shape, H: HeightGrid) {
         S.quad(at(0, o + w, y - 0.16), at(L, o + w, y - 0.16), at(L, o + w, y), at(0, o + w, y), 0x7a5d49);
         S.quad(at(L, o - w, y - 0.16), at(0, o - w, y - 0.16), at(0, o - w, y), at(L, o - w, y), 0x7a5d49);
       }
-      const gap = up ? 0.86 : 0.8, hw = 0.2, hl = 1.32;
+      const gap = up ? 0.86 : 0.8, hw = 0.2, hl = 1.32, W = up ? [] : walls.filter(([cx, cz, ex, ez]) => Math.min(cx, ex) < Math.max(ax, bx) + 2 && Math.max(cx, ex) > Math.min(ax, bx) - 2 && Math.min(cz, ez) < Math.max(az, bz) + 2 && Math.max(cz, ez) > Math.min(az, bz) - 2);
       for (; run < L; run += gap) {
-        const y = -0.15;
-        S.quad(at(run - hw, hl, y), at(run + hw, hl, y), at(run + hw, -hl, y), at(run - hw, -hl, y), TIE);
+        const y = -0.15, [r, l] = W.length ? [room(ax + ux * run, az + uz * run, nx, nz, W), room(ax + ux * run, az + uz * run, -nx, -nz, W)] : [hl, hl];
+        S.quad(at(run - hw, r, y), at(run + hw, r, y), at(run + hw, -l, y), at(run - hw, -l, y), TIE);
         if (!up) continue;
         S.quad(at(run + hw, hl, y - 0.2), at(run + hw, -hl, y - 0.2), at(run + hw, -hl, y), at(run + hw, hl, y), TIE);
         S.quad(at(run - hw, -hl, y - 0.2), at(run - hw, hl, y - 0.2), at(run - hw, hl, y), at(run - hw, -hl, y), TIE);

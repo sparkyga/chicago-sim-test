@@ -112,9 +112,11 @@ export function buildFacades(p: Pack, land?: { at(x: number, z: number): number 
       for (let r = pr0[p]; r < pr0[p + 1]; r++) for (let s = rv0[r], e = rv0[r + 1], i = s; i < e; i++) {
         if (door && !(vf[i] & 4)) continue;
         const j = i + 1 < e ? i + 1 : s, cx = vxy[i * 2] * 0.01 - ax, cz = vxy[i * 2 + 1] * 0.01 - az, ex = vxy[j * 2] * 0.01 - ax, ez = vxy[j * 2 + 1] * 0.01 - az;
-        if (Math.abs(cx * dz - cz * dx) > 0.03 * L || Math.abs(ex * dz - ez * dx) > 0.03 * L) continue;
-        const t0 = Math.max(0, (cx * dx + cz * dz) / (L * L)), t1 = Math.min(1, (ex * dx + ez * dz) / (L * L)); // the same way round, or they look away from each other
-        if (t1 - t0 > 0.05 / L) out.push([t0, t1]);
+        const u0 = (cx * dx + cz * dz) / (L * L), u1 = (ex * dx + ez * dz) / (L * L), t0 = Math.max(0, u0), t1 = Math.min(1, u1); // the same way round, or they look away from each other
+        if (t1 - t0 <= 0.05 / L) continue;
+        // How far apart they are where both stand: a long wall may lie flush here and be a hand's breadth off at its other end.
+        const c = (cx * dz - cz * dx) / L, f = ((ex * dz - ez * dx) / L - c) / (u1 - u0); if (Math.abs(c + (t0 - u0) * f) > 0.03 || Math.abs(c + (t1 - u0) * f) > 0.03) continue;
+        out.push([t0, t1]);
       }
     }
     out.sort((m, n) => m[0] - n[0]);
