@@ -1,0 +1,4 @@
+546.3,2140.1|2018-11|0.040|p|-|-|flat|brick grey|=|none|-|-|tall 4 black|none|-|-|narrow upright windows in deep reveals, tan strip beside the grey brick|-|-|-
+550.4,2083.8|2018-11|0.040|y|1|0|flat|brick red|cream|none|-|flat|wide - white|none|stone|shop fitness|long low row, sections of red and of orange brick, pale stone base|glass|-/-|-
+903.9,2126.3|2019-12|0.040|y|1|0|flat|brick red|cream|none|C|flat|triple 4 black|none|plain|home|long low hall, high window bands, thin dark metal roof edge|grey|-|4 4 4 4
+1504.7,1811.4|2019-12|0.040|p|5|0|flat|-|white|none|-|-|-|none|-|shop -|white carved terracotta at the corner, side wall yellow brick, dark carved panels|-|-|-

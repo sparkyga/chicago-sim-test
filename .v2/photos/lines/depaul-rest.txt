@@ -1,0 +1,4 @@
+-121.9,-580.7|2016-03|0.040|y|2+a2|-|gable|brick red|cream|none|R|recess|tall 2 black|brick|step|home|stepped brick gable with two round windows, round arches below|black|-|1 1
+-90.9,-1300.8|2022-11|0.013|y|2+b|7|gable|stucco lightgrey|white|square R 2|L|flat|triple 2 white|none|eave|home|turquoise frame round the upper bay, pale stairs, green iron fence|red|-|1 B
+-44,-581.7|2016-03|0.040|y|3|-|-|brick red|cream|none|R|recess|pair 2 black|arch|-|home|pointed brick arches on third floor, round arches on ground floor|black|-|2 1
+-4.7,-582.7|2016-03|0.040|p|3|5|-|brick red|cream|none|R|recess|pair 2 brown|-|-|home|round arches on ground floor, stone gate post, iron fence|green|-|2 1
