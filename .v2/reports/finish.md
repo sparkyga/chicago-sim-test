@@ -52,6 +52,9 @@ Began on ef04fc82, December 30, 02:12 UTC. Online before the round: 7a18865c.
 | windows 4, done | 7a0aa2e66 | on a front that steps the widest wall has the group; as many openings as the photo on 74 of 100 homes (58 before) | side by side windows alone: 120 fixed places 13 closer, 7 less, 95 no difference; 72 fresh ones 11, 7, 48: the direction is right, chance is not ruled out |
 | fronts 7 | 358515276 | brick porches on piers with a closed parapet, stone cap and low piers at the steps (seven of ten also walls beside the steps); 70 of 77 dormers; no flag in a porch roof | a bus on the deck by the river (-577,868) does not move with seed 426622 of `free`, on its branch only, cause not found |
 | plain 2, done | 3166af35f | 14 of the pages after listings drawn again from street photos | the others stay, see below |
+| fix-west 1 | ef3cd53c0 | every open line of the northwest gone through, two thirds were gone already; columns of the L in alley lanes 482 of 3,011 to 0, trunks in the walk to a front door 93 to 0; Jewel-Osco with its front on the right side, 2323 W Roscoe, Ashland Wellington Plaza and more by hand | nine corner flats without a door; the Hoyne side of 2901 N Clybourn is inferred |
+| fix-south 1 | 237027eb7 | every open line of the southwest but one; bicycle crossings lying over crosswalks 84, 58 mended (new script `build_stripes.py`), goods in shop windows drawn by hand, 1155 W Armitage, bank hall and firehouse, 1515 W Webster, Halsted 2030 to 2038 | 26 crossings not readable, 20 of them on Augusta; nine houses behind trunks not looked at |
+| fix-east 1 | eb2675249 | all 129 places of the east from three sides; the drive of Engine Company 4, walks into courts, the harbor tunnel, speed humps that no longer sink, shrubs with snow | the flake at LaSalle Drive is only recolored |
 
 ### Houses of the chain beside their photos
 
@@ -97,6 +100,8 @@ After every merge that changes shops, pages or `today.ts`: `python3 -I pipeline/
 Waiting: `houses.bin` once after the last chain; then the lists. `streets.bin` has the tunnel at Oak Street from `pipeline/build_oakramp.py`, again after `build_streets.py`. `hands.json` because of gates on Lincoln Park West.
 
 **Made at 04:48**: `hung.ts` on 1fd954e9 (4,900 lines), `houses.bin` after it. A page with `flat` counts for nothing once `hung.ts` knows the house: 80 fronts drawn this round on a flat roof have `level: true` now, which counts always (`.v2/bin/level.py COMMIT` right after `hung.ts`, COMMIT is the one of the `hung.ts` before). Both once more after the last drawing.
+
+**Again at 06:12** on 832824bd5: `walks rounds wider shards stripes passages`, 23 tiles or so for crossings and alleys.
 
 **Again at 04:02** on 48cc883c: `build_walks rounds wider shards passages` on the tiles as they are, 12 tiles.
 
