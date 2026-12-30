@@ -791,7 +791,7 @@ The map brought from 2017 to the end of 2026, fences, better movement, and thous
 
 ### Below the ground and the bridges
 
-- Every crossing below the Drive that the map has is built now. Twelve paths for walkers and bikes run below the Drive, LaSalle Drive, Stockton Drive and the platforms at Clybourn, and the road tunnel at Oak Street has two lanes. Inside, the paths look alike, after a single photo; their depth is worked out from both ends. Cars do not use the road tunnel. Two bus stops at Division Street, where stairs go down, are left out.
+- Every crossing below the Drive that the map has is built now. Twelve paths for walkers and bikes run below the Drive, LaSalle Drive, Stockton Drive and the platforms at Clybourn, and the road tunnel at Oak Street has two lanes. Inside, the paths look alike, after a single photo; their depth is worked out from both ends. Cars use the road tunnel, people and dogs ten of the twelve paths. Two bus stops at Division Street, where stairs go down, are left out.
 - Walls, beams and lamps below the Drive, the Kennedy and the railroads are drawn as such bridges are built, not after pictures of each. Which of the two tunnels at LaSalle Drive has the murals is a guess, and the murals are our own drawings of the real subject.
 
 ### By rule, in every street
@@ -800,8 +800,31 @@ The map brought from 2017 to the end of 2026, fences, better movement, and thous
 - Trees come from the survey, but step aside: to the curb, out of walls, steps, doors and drives, out of back porches into the yard. About 4,000 of 131,000 found no place and are gone. From 560 m on, 320 on a phone, they stand where the survey has them.
 - Fences end at houses, steps, trunks and poles, front walks are one sheet from the last step to the sidewalk, curbs dip at alleys, drives and crossings, and 370 signs, racks, lamps and hydrants stand beside the place where the map has them.
 - Houses since 1945 are put together in seven ways and houses before it have round towers, high bays and crests, in shares judged by eye on a few dozen street pictures.
-- About sixty stretches of sidewalk are less than a metre wide without a way round, some of them really so.
 - A garage has one car door toward the lane. 276 back stairs have no room to come down beside the porch and end below it.
+
+## The finishing round, December 30
+
+### Fronts after street pictures
+
+- About 9,400 of the 22,000 buildings that have a page of their own say that they rest on a street picture, most of them from 2023 and 2024, some from 2016 to 2020. 5,700 of these are houses in rows: somebody read storeys, wall, bay, door, porch, windows and roof off a picture, line by line, and a script made pages of the lines.
+- How true they are was counted. Photo, the game before this round and the game after it lay side by side, the last two in an order drawn by lot, for 118 such houses in North Center, Old Town and DePaul: the new one followed the photo more closely 105 times, the old one 5 times, 8 times there was no difference. That is a count of houses with a picture, not of the city, and closer is not right: a strict eye still calls 15 to 22 of 40 of them clearly different or another house. Most often the porch, the color of the wall or the roof is off.
+- A camera's place is off by up to half a lot, on some drives by a whole one. Where that was not certain the house was left alone, but some pages will stand one door too far.
+- The southwest has fewer pictures, many of them from 2018 and 2019 and seen at a slant. About 1,900 houses in Bucktown, on Goose Island and west of Halsted have none.
+- 268 large buildings have a page after records alone. It is a likely front for their year and size.
+- 404 pages in Lincoln Park and on Goose Island rest on photos in listings of real estate, 25 on the text or record of one; they are from an earlier round. What they carry over are facts of the front, no picture and no text.
+
+### By rule, in every street
+
+- The shares of ordinary houses, old and new, were set after 493 fronts on street pictures, nearly all of them on the north side.
+- The number of windows side by side follows the picture on about three homes in four that have one; homes without a picture get it by lot after 1,900 counted fronts.
+- Porches are as wide as they are built here, those of brick have a closed parapet. Some have no room for their stairs and stay small.
+- Shops have 1,372 invented names, none twice within 600 metres. None of them is in the city's list of active licences. The hours of light in shops, homes and schools are guesses.
+- One sidewalk is known to be narrower than a metre without a way round, at the pier of The 606 on Wood Street. 65 fronts step back from the curb, by a metre at most places; no picture proves that the front was wrong and not the curb.
+- The columns of the L no longer stand in the lanes of alleys: 309 were set beside them, 173 are left out.
+
+### Loading
+
+- To start takes 13 MB on a phone and 14 on a computer, 18.5 and 19.3 before. The city around the map comes in parts, its lamps and cars when it gets dark.
 
 ## The trailer
 
