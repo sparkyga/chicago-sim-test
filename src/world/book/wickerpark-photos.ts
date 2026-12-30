@@ -54,4 +54,10 @@ export const wickerparkphotos: Page[] = [
   { at: [-2243.7, 1628.7], what: '1307 N Damen; street photo of 2018', wall: 0x9aa2aa, trim: 'white', porch: 'posts' },
   { at: [-2241.8, 1617.9], what: '1311 N Damen; street photo of 2018', floors: 3, wall: 0x8d4f49, trim: 'cream', head: 'stone', top: 'metal', metal: 'cream', bay: 'none' },
   { at: [-2264.5, 877.9], what: '1655 N Damen; street photo of 2019', kind: 'brick', wall: 0x835046, side: 0x967769, trim: 'limestone', frame: 'black', top: 'step', bay: 'none', shop: true },
+  { at: [-2285.4, 1806.8], what: '1214 N Damen; street photo of 2019', kind: 'brick', floors: 3, wall: 0x714940, side: 0xb29d7e, bay: 'slant', trim: 'brown', head: 'stone', marks: ['ad'] },
+  { at: [-2285.9, 1791.7], what: '1218 N Damen; street photo of 2019', kind: 'brick', floors: 2, wall: 0x94564d, trim: 'cream', head: 'arch', win: 'tall', frame: 'white', top: 'mansard', flat: true },
+  { at: [-2280.4, 1647], what: '1300 N Damen; street photo of 2019', wall: 0x8d4f49, side: 0x8d4f49, round: true, trim: 'limestone', head: 'stone', marks: ['belt'], bay: 'square', top: 'coping' },
+  { at: [-2285.6, 1633.4], what: '1306 N Damen; street photo of 2019', kind: 'brick', floors: 2, wall: 0x94564d, trim: 'limestone', frame: 'white', win: 'triple', head: 'stone', top: 'coping' },
+  { at: [-2285.7, 1627.9], what: '1308 N Damen; street photo of 2019', kind: 'brick', floors: 2, wall: 0x94564d, trim: 'limestone', frame: 'white', win: 'triple', head: 'stone', top: 'coping' },
+  { at: [-2285.8, 1622.5], what: '1310 N Damen; street photo of 2019', kind: 'brick', floors: 2, wall: 0x94564d, trim: 'limestone', frame: 'white', win: 'triple', head: 'stone', top: 'coping' },
 ];
