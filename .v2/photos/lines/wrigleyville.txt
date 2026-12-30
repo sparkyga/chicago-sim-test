@@ -159,7 +159,6 @@
 -645.5,-3331.4|2024-04|0.003|y|2+a1+b|6|gable|boards lightgrey|white|slant L 1-2|R|porch|tall 4 white|wood|eave|home|darker grey boards at right, small gabled porch|brown|-
 -641.9,-3342.6|2024-04|0.006|y|3+b|2|flat|stone tan|cream|slant LR 1-3|C|flat|tall 8 black|stone|cornice green|home|round arched stone door, pale green metal cornice|black|-
 -638.7,-3044.5|2024-04|0.006|y|3+b|8|gable|brick red|cream|slant R 1-3|L|flat|tall 4 black|stone|stone|home|stairs of pale stone, small window over the door|black|-
--616.6,-2989.1|2024-02|0.017|p|3|0|flat|panels grey|=|none|-|-|wide 2 grey|none|plain|shop bank|glass storeys shifted over one another, upright brown fins|-|-
 -616.6,-2989.1|2024-04|0.007|y|3|0|flat|panels black|=|none|C|flat|wide 3 black|none|plain|shop bank|modern shifted glass boxes with dark frames and brown fins|glass|black/-
 -605,-3078.4|2024-04|0.027|y|7|0|flat|brick rose|grey|square C 3-6|-|-|wide 4 black|none|plain|shop -|big hotel at a sharp corner, glass box over the street|-|-
 -603.2,-3405.9|2024-04|0.050|y|4|4|flat|brick red|cream|none|R|flat|french 2 white|stone|step|home|stone balustrade on the third floor, iron balconies|glass|-

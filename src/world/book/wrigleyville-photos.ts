@@ -251,7 +251,6 @@ export const seen = photos([
   [175.4, -2499.1, '2004a002000-080404-3d0-d10', { high: 13.6 }], // 723 W Buckingham  Pl 2: deep loggia on second floor, very large windows
   [136.2, -2546.2, '20245012050-080404-3d0-800', { high: 13.4 }], // 734 W Buckingham Pl 3: half round window in the gable, small arched windows at both sides
   [374.4, -2504.4, '20047000521-085104-3dg-g00', { high: 13.6 }], // 625 W Buckingham Place: striped brick and stone, deep balconies, top floor set back
-  [257.4, -2550.1, '208350105123150404-3d0-810'], // 662-664 W Buckingham Place: stone pediment over door
   [237.5, -2545.6, '201350105122350c04-3d0-810', { round: true }], // 700-702 W Buckingham Place: round towers at both ends, pale stone entry and base
   [223.7, -2502, '200450085120055c04-3d0-d00', { high: 13.6 }], // 707 W Buckingham Place: deep balconies both sides, limestone entry and base
   [214.7, -2503.3, '200450085120055c04-3d0-d00'], // 711 W Buckingham Place: deep balconies both sides, limestone entry and base

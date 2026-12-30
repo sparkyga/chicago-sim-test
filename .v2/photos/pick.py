@@ -38,7 +38,10 @@ def known(S):
     W = shapely.union_all([shapely.Polygon([(x, -z) for x, z in r]).buffer(0) for r in json.load(open(c)) if len(r) > 2]); shapely.prepare(W)
     for k in set(T.query(W, predicate='intersects').tolist()):
         if W.intersection(S[k]['poly']).area > 0.6 * S[k]['poly'].area: out[k] = ('hand', None)
-    for i, k in sorted(zip(*[a.tolist() for a in T.query(Q, predicate='within')])):
+    inside = sorted(zip(*[a.tolist() for a in T.query(Q, predicate='within')])); got = {i for i, _ in inside}; HT = city()[2]
+    for i, k in zip(*[a.tolist() for a in T.query(Q, predicate='dwithin', distance=2.5)]):  # a page just beside a house and in no other one: the outlines of the game differ a little from these
+        if i not in got and not len(HT.query(Q[i], predicate='within')): inside.append((i, k)); got.add(i)
+    for i, k in inside:
         if P[i]['file'].endswith('Photos'): continue
         if out[k][1] is not None and not guessed(P[i]): out[k] = ('hand', P[i]); continue  # two pages for one house: the one somebody has seen counts
         if out[k][1] is None: out[k] = ('hand' if out[k][0] == 'hand' or not guessed(P[i]) else 'guess', P[i])

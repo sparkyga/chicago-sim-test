@@ -9,7 +9,6 @@ const FIFTIES: Kind = { kind: 'towerOld', trim: 'grey', frame: 'white', win: 'wi
 const SIXTIES: Kind = { kind: 'brick', trim: 'grey', frame: 'white', win: 'slider', head: 'none', top: 'coping', edge: 'none', marks: [], bay: 'none', porch: 'slab', flat: true };
 /** From about 1984 to 2014: brick with bands of limestone, glass doors behind rails. */ const LATE: Kind = { kind: 'brick', trim: 'limestone', frame: 'black', head: 'stone', top: 'coping', edge: 'band', marks: ['belt'], bay: 'none' };
 /** Since about 2015: dark frames, no ornament. */ const NOW: Kind = { kind: 'modern', trim: 'dark', frame: 'black', head: 'none', top: 'coping', edge: 'none', marks: [], bay: 'none' };
-const WARE: Kind = { kind: 'industrial', trim: 'limestone', frame: 'black', win: 'small', head: 'stone', top: 'step', edge: 'corbel', marks: ['belt'], bay: 'none', round: true };
 const LOFT: Kind = { kind: 'store', trim: 'cream', frame: 'black', win: 'triple', head: 'none', top: 'stone', edge: 'band', marks: ['belt'], bay: 'none', shop: true };
 const SHOPS: Kind = { kind: 'store', trim: 'cream', frame: 'black', head: 'none', top: 'coping', edge: 'band', marks: [], bay: 'none', shop: true };
 const STORE: Kind = { kind: 'bigbox', floors: 1, trim: 'cream', frame: 'black', head: 'none', top: 'coping', edge: 'none', marks: [], bay: 'none', shop: true, round: true };
