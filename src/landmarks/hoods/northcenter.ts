@@ -1,6 +1,8 @@
 import type { Game } from '../../game/game';
 import { avenue } from './northcenter-ave';
 import { belmont } from './northcenter-ave-belmont';
+import { damen } from './northcenter-ave-damen';
+import { irving } from './northcenter-ave-irving';
 import { western } from './northcenter-ave-western';
 import { bell } from './northcenter-bell';
 import { benedict } from './northcenter-benedict';
@@ -25,5 +27,5 @@ import { stBenedict } from './northcenter-stben';
 
 /** North Center: what is added by hand to schools, churches, parks and houses, see world/book/northcenter.ts for the walls themselves. */
 export function northcenter(g: Game) {
-  benedict(g); schools(g); churches(g); firehouses(g); parks(g); corners(g); stBenedict(g); roscoe(g); hamlin(g); clybourn(g); newer(g); later(g); village(g); oakley(g); bell(g); larchmont(g); lincoln(g); doors(g); hamilton(g); seeley(g); avenue(g); western(g); belmont(g);
+  benedict(g); schools(g); churches(g); firehouses(g); parks(g); corners(g); stBenedict(g); roscoe(g); hamlin(g); clybourn(g); newer(g); later(g); village(g); oakley(g); bell(g); larchmont(g); lincoln(g); doors(g); hamilton(g); seeley(g); avenue(g); western(g); belmont(g); damen(g); irving(g);
 }

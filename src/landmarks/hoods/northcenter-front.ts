@@ -16,7 +16,7 @@ export interface Front {
   /** Up to the edge of the roof. */
   high: number; wall: number; code?: number;
   /** The ground floor from the left: `w` pane, `d` glass door, `D` plain door, `x` wall, `|` pier, `r` door that rolls up, `b` glass blocks; panes and `x` share what is left. `h` top of the glass, `foot` its sill, `line` where the floors above begin. */
-  shop?: { s: string; wall?: number; code?: number; frame?: number; foot?: number; h?: number; line?: number; goods?: Inside; leaf?: number; roll?: number; top?: boolean };
+  shop?: { s: string; wall?: number; code?: number; frame?: number; foot?: number; h?: number; line?: number; goods?: Inside | 'dark'; leaf?: number; roll?: number; top?: boolean };
   /** Rows of windows: sill, height, `middle:width` or `middle:width*sashes` with blanks between them, then what is round them. `head` and `sill` are the colours of a lintel and a sill of stone, `round` is an arch. */
   up?: [y: number, h: number, at: string, o?: Win & { head?: number; low?: number; round?: boolean; blocks?: boolean }][];
   bands?: [y: number, h: number, c: number, out?: number, from?: number, to?: number][];
@@ -27,7 +27,7 @@ export interface Front {
   corn?: [y: number, h: number, out: number, c: number, every?: number];
   /** Stones on edge. */
   gems?: [at: number, y: number, r: number, c: number][];
-  signs?: [from: number, to: number, y: number, h: number, t: string, board: string, ink: string, font?: string][];
+  signs?: [from: number, to: number, y: number, h: number, t: string, board: string, ink: string, font?: string, out?: number][];
   awn?: [from: number, to: number, y: number, out: number, a: number, b?: number][];
   /** Bays with slanted sides: middle, width, how far out, foot, top, colour, rows of windows [sill, height], frame. */
   bays?: [at: number, w: number, out: number, y0: number, y1: number, c: number, rows: [number, number][], frame?: number, code?: number][];
@@ -53,7 +53,7 @@ function ground(p: Place, D: Shape, L: number, f: Front, seed: number) {
   for (let i = 0; i < s.length; ) {
     const c = s[i]; let n = 1; while (s[i + n] === c && c !== '|' && c !== 'd' && c !== 'D') n++; const w = (fix[c] ?? u) * n, b = z - w, m = (z + b) / 2;
     if (c === 'w') {
-      sheet(D, x, foot - 0.08, h, b, z, frame); const k = Math.max(1, Math.round(w / 1.7)), y1 = top ? h - 0.55 : h - 0.06; inside(p, goods ?? (['shelves', 'cafe', 'clothes', 'art'] as Inside[])[(seed + i) % 4], x + 0.02, foot, y1, b + 0.05, z - 0.05, seed + i);
+      sheet(D, x, foot - 0.08, h, b, z, frame); const k = Math.max(1, Math.round(w / 1.7)), y1 = top ? h - 0.55 : h - 0.06; if (goods === 'dark') sheet(D, x + 0.015, foot, y1, b + 0.05, z - 0.05, 0x39464c, M.WINDOW); else inside(p, goods ?? (['shelves', 'cafe', 'clothes', 'art'] as Inside[])[(seed + i) % 4], x + 0.02, foot, y1, b + 0.05, z - 0.05, seed + i);
       for (let j = 1; j < k; j++) sheet(D, x + 0.03, foot, y1, b + (w * j) / k - 0.03, b + (w * j) / k + 0.03, frame); if (top) for (let j = 0; j < k; j++) sheet(D, x + 0.02, h - 0.47, h - 0.06, b + (w * j) / k + 0.05, b + (w * (j + 1)) / k - 0.05, 0x46555c, M.WINDOW); D.box(x + 0.05, foot - 0.04, m, 0.1, 0.08, w, frame, 0, 'k');
     } else if (c === 'd') { sheet(D, x, 0, h, b, z, frame); door(D, 0.02, m, 0.94, frame, { c: 0, g: 'full', h: 2.15, over: h - 2.25 }, x); }
     else if (c === 'D') door(D, 0.02, m, 0.92, leaf, { c: frame, t: 0.07, g: 'half', h: 2.1, over: 0.4 }, x);
@@ -68,7 +68,7 @@ function bay(p: Place, z: number, [, w, out, y0, y1, c, rows, frame = 0xe9e6dc, 
   const o: Win = { c: 0, f: frame }, side = Math.hypot(out, a - i), t = Math.atan2(a - i, out); for (const [y, h] of rows) { win(D, y, z, i * 2 - 0.25, h, o, X + out); for (const s of [1, -1]) { const S = p.frame(X + out / 2, 0, z + s * (a + i) / 2, -s * (Math.PI / 2 - t)).draw; win(S, y, 0, side - 0.28, h, o); p.frame(); } }
 }
 export function draw(f: Front) {
-  if ((f.code ?? M.BRICK) === M.BRICK) { const w = f.wall, o = f.shop; f = { ...f, wall: calm(w), piers: f.piers?.map((q) => (q[2] === w ? [q[0], q[1], calm(w), q[3], q[4], q[5]] : q)), shop: o && { ...o, wall: o.wall === undefined ? undefined : (o.code ?? M.BRICK) === M.BRICK ? calm(o.wall) : o.wall } }; }
+  if ((f.code ?? M.BRICK) === M.BRICK) { const w = f.wall, o = f.shop; f = { ...f, wall: calm(w), bays: f.bays?.map((b) => (b[8] === M.BRICK ? [...b.slice(0, 5), calm(b[5]), ...b.slice(6)] as typeof b : b)), piers: f.piers?.map((q) => (q[2] === w ? [q[0], q[1], calm(w), q[3], q[4], q[5]] : q)), shop: o && { ...o, wall: o.wall === undefined ? undefined : (o.code ?? M.BRICK) === M.BRICK ? calm(o.wall) : o.wall } }; }
   return (k: Kit) => {
     const p = k.wall(...f.w, f.y), D = p.draw, L = Math.hypot(f.w[2] - f.w[0], f.w[3] - f.w[1]), code = f.code ?? M.BRICK, at = (u: number) => L / 2 - (L * u) / 100, seed = [...f.id].reduce((s, c) => s + c.charCodeAt(0), 0), line = f.shop ? (f.shop.line ?? 3.95) : -0.6;
     if (f.body) mass(k, f.body, p.y, f.high, f.side ?? f.wall, () => {}, { low: f.ridge ? 0 : 0.4, ...(f.ridge ? { roof: f.ridge[1] } : {}) }); p.frame();
@@ -83,7 +83,7 @@ export function draw(f: Front) {
     for (const [u, y, r, c] of f.gems ?? []) D.quad([X + 0.02, y - r, at(u)], [X + 0.02, y, at(u) - r], [X + 0.02, y + r, at(u)], [X + 0.02, y, at(u) + r], c, CUT);
     for (const b of f.bays ?? []) bay(p, at(b[0]), b);
     for (const [u, w, y, h, c = 0x2a2d30] of f.holes ?? []) { const z = at(u); sheet(D, X + 0.015, y, y + h, z - w / 2, z + w / 2, 0x2b2c2e); sheet(D, X + 0.025, y + 0.05, y + h * 0.82, z - w * 0.36, z + w * 0.3, 0x3a4850, M.WINDOW); sheet(D, X + 0.03, y + h * 0.88, y + h, z - w / 2, z + w / 2, 0x17181a); D.box(X + 0.05, y - 0.06, z, 0.1, 0.12, w, 0x8d8a83, CUT, 'k'); rail(p, [X + 0.07, y, z + w / 2], [X + 0.07, y, z - w / 2], 1.05, c, { t: 0.05, posts: false, solid: false }); }
-    for (const [a, b, y, h, t, bg, ink, font = SANS] of f.signs ?? []) { const w = at(a) - at(b), bare = bg === ''; if (!bare) D.box(X + 0.06, y + h / 2, (at(a) + at(b)) / 2, 0.12, h, w, parseInt(bg.slice(1), 16), 0, 'k'); p.board(w - 0.06, h - 0.04, (c, W, H) => { if (bare) c.clearRect(0, 0, W, H); else box(c, 0, 0, W, H, bg); write(c, t, W / 2, H * 0.52, W * 0.9, H * 0.68, ink, { font, weight: 700, lit: true }); }, X + (bare ? 0.05 : 0.14), y + h / 2, (at(a) + at(b)) / 2, { px: h < 0.7 ? 96 : 56, cut: bare }); }
+    for (const [a, b, y, h, t, bg, ink, font = SANS, out = 0] of f.signs ?? []) { const w = at(a) - at(b), bare = bg === ''; if (!bare) D.box(X + 0.06, y + h / 2, (at(a) + at(b)) / 2, 0.12, h, w, parseInt(bg.slice(1), 16), 0, 'k'); p.board(w - 0.06, h - 0.04, (c, W, H) => { if (bare) c.clearRect(0, 0, W, H); else box(c, 0, 0, W, H, bg); write(c, t, W / 2, H * 0.52, W * 0.9, H * 0.68, ink, { font, weight: 700, lit: true }); }, X + out + (bare ? 0.05 : 0.14), y + h / 2, (at(a) + at(b)) / 2, { px: h < 0.7 ? 96 : 56, cut: bare }); }
     for (const [a, b, y, out, c, d] of f.awn ?? []) awning(p, (at(a) + at(b)) / 2, at(a) - at(b), y, out, c, d);
     f.more?.(p, D, at, L);
   };
