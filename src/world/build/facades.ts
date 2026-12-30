@@ -77,10 +77,10 @@ export function buildFacades(p: Pack, land?: { at(x: number, z: number): number 
   const own = new Uint32Array(nb + 1);
   const cm = (m: number) => (m > 327.67 ? 32767 : m < -327.67 ? -32767 : Math.round(m * 100));
   /** What the building at hand says about itself: style byte and look bytes of every vertex. */
-  let sb = 0, l0 = 0, l1 = 0, l2 = 0, l3 = 0, plan = 0;
+  let sb = 0, l0 = 0, l1 = 0, l2 = 0, l3 = 0, plan = 0, entry = 0;
   const vert = (x: number, y: number, z: number, nx: number, ny: number, nz: number, c: number[], u: number, h: number, L: number, H: number, fl: number, lv: number, sd: number, w = 0) => {
     pos.push3(x, y, z);
-    nrm.push4(nx * 127, ny * 127, nz * 127, 0);
+    nrm.push4(nx * 127, ny * 127, nz * 127, entry);
     col.push4(c[0], c[1], c[2], 255 - plan);
     uv.push4(cm(u), cm(h), cm(L), cm(H));
     inf.push4(sb, fl, lv, sd);
@@ -164,10 +164,11 @@ export function buildFacades(p: Pack, land?: { at(x: number, z: number): number 
         const dx = bx - ax, dz = bz - az, l = Math.hypot(dx, dz) || 1, nx = -dz / l, nz = dx / l, m0 = l2;
         if (st === STYLE.INDUSTRIAL && !shop && (f & 7) === 6 && !(f & (BAY | TRIM)) && L > 13 && !(l2 & MARK.GARDEN)) { if (told.some((n) => n[0] * nx + n[1] * nz > 0.7)) l2 |= MARK.GARDEN; else { told.push([nx, nz]); works ||= placeOf(next(WORKS)) + 1; } }
         plan = st === STYLE.INDUSTRIAL && works && !(f & (SHOP | TRIM)) ? works : w8 > 255 ? w8 >> 8 /* a name over a shop, see nameId */ : f & (TRIM | SHOP) ? 0 : !K.plan ? 0 : (f & 7) === 6 && !(f & BAY) ? K.plan : flank && (f & 3) === 2 && !(f & BAY) ? K.plan | 7 : K.plan & ~7;
+        entry = K.entry && (f & 7) === 6 && !(f & (BAY | TRIM)) ? (K.entry > 127 ? K.entry - 256 : K.entry) : 0;
         const w = vert(ax, yb, az, nx, 0, nz, c, u0, yb - o, L, H, f, lv, s8, w8);
         vert(bx, yb, bz, nx, 0, nz, c, u1, yb - o, L, H, f, lv, s8, w8);
         vert(bx, hb, bz, nx, 0, nz, c, u1, hb - o, L, H, f, lv, s8, w8);
-        vert(ax, ha, az, nx, 0, nz, c, u0, ha - o, L, H, f, lv, s8, w8); plan = 0; l2 = m0;
+        vert(ax, ha, az, nx, 0, nz, c, u0, ha - o, L, H, f, lv, s8, w8); plan = entry = 0; l2 = m0;
         const I = (large || w8 && !(f & 3) && st !== STYLE.GARAGE) && !(f & TRIM) ? bigs : to; // also pictures and what is on plain sides
         I.push3(w, w + 1, w + 2); I.push3(w, w + 2, w + 3);
       };

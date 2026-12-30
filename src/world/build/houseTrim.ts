@@ -212,7 +212,7 @@ export function houseTrim(a: Pack['a'], size: number, S: Shape, H: HeightGrid, p
           if (how === PORCH.PIERS) {
             const pc = st === STYLE.GREYSTONE ? tc : face, ps = st === STYLE.GREYSTONE ? 21 : BRICK;
             for (const z of [zr - 0.21, zl + 0.21]) { S.box(D - 0.195, (yb - 0.3) / 2, z + (z > 0 ? 0.015 : -0.015), 0.42, yb + 0.3, 0.42, pc, ps, 'tb'); /* a little before the walls of the porch */ S.box(D - 0.21, h0 + 0.98, z, 0.52, 0.13, 0.52, tc, 0); side(z + (z > 0 ? 0.11 : -0.11)); posts.push(X + nx * (D - 0.21) - ux * z, Z + nz * (D - 0.21) - uz * z, 0.26, y, y + yb); }
-            lean(zl, zr, D, yb, fh > 3.3 ? [0, 0, 1, 2, 2][K.row % 5] : 2, tc, ROOFS[K.row % 5], iron, sill);
+            lean(zl, zr, D, yb, K.peak ? 1 : pageOf(a, b) ? 0 : fh > 3.3 ? [0, 0, 1, 2, 2][K.row % 5] : 2, tc, ROOFS[K.row % 5], iron, sill);
           } else if (how === PORCH.WIDE) {
             const at = [zl + 0.1, zr - 0.1]; if (-1.05 - zl > 0.9) at.push(-1.05); if (zr - 1.05 > 0.9) at.push(1.05);
             at.sort((m, n) => m - n);
@@ -220,6 +220,7 @@ export function houseTrim(a: Pack['a'], size: number, S: Shape, H: HeightGrid, p
             for (let k = 0; k + 1 < at.length; k++) if (at[k] > -0.9 && at[k + 1] > 1 || at[k + 1] < -0.9 || at[k] > 0.9) rail([D - 0.1, h0, at[k + 1]], [D - 0.1, h0, at[k]], 0.85, tc);
             side(zl + 0.06); side(zr - 0.06);
             lean(zl, zr, D, yb, 0, tc, ROOFS[K.row % 5], iron, sill);
+            if (K.peak) { const p = 0.95, y0 = yb + 0.18, A = [D + 0.2, y0, p], B = [D + 0.2, y0, -p], T = [D + 0.2, y0 + 0.62, 0], R = [0.25, y0 + 0.62, 0]; S.quad(A, B, T, T, tc, BOARDS); S.quad([0.25, y0, p], A, T, R, ROOFS[K.row % 5], SHINGLE); S.quad(B, [0.25, y0, -p], R, T, ROOFS[K.row % 5], SHINGLE); } // a small gable over the steps
           } else if (how === PORCH.STACK) {
             const m = Math.min(lv, 4), hi = g - y + z0(m - 1) + 2.5;
             for (const z of [zr - 0.09, zl + 0.09]) { S.box(D - 0.09, hi / 2 - 0.15, z, 0.17, hi + 0.3, 0.17, tc, 0, 'tb'); posts.push(X + nx * (D - 0.09) - ux * z, Z + nz * (D - 0.09) - uz * z, 0.14, y, y + 2.6 + h0); side(z + (z > 0 ? 0.04 : -0.04)); }
@@ -227,7 +228,7 @@ export function houseTrim(a: Pack['a'], size: number, S: Shape, H: HeightGrid, p
             lean(zl, zr, D, hi, K.row % 2, tc, ROOFS[K.row % 5], iron);
           } else if (stone && !how) for (const o of [1, -1]) S.box(D / 2, h0 + 0.14, o * (w - 0.12), D, 0.32, 0.24, cheek, skin, 'bk');
           else if (h0 > 0.5) for (const o of [1, -1]) if (o * (K.row % 2 ? 1 : -1) > 0 || h0 > 1.1) side(o * (w - 0.05));
-          if (how === PORCH.POSTS) { for (const o of [1, -1]) S.box(D - 0.08, h0 + 1.36, o * (w - 0.08), 0.13, 2.72, 0.13, tc, 0, 'tb'); lean(-w, w, D, h0 + 2.72, h0 + 3.9 < b0 + fh + 0.7 ? K.row % 2 : 0, tc, ROOFS[K.row % 5], iron, sill); }
+          if (how === PORCH.POSTS) { for (const o of [1, -1]) S.box(D - 0.08, h0 + 1.36, o * (w - 0.08), 0.13, 2.72, 0.13, tc, 0, 'tb'); lean(-w, w, D, h0 + 2.72, K.peak ? 1 : h0 + 3.9 < b0 + fh + 0.7 ? K.row % 2 : 0, tc, ROOFS[K.row % 5], iron, sill); }
         }
         if (K.beside) { // along the wall: a landing before the door, and the steps down from it. Only the side to the street and the end are open
           const o = K.beside, W = BESIDE.width, l = twin ? 2.2 : BESIDE.landing, T = BESIDE.tread, on: [number, number] = [ux * o, uz * o], ox = X + nx * W / 2 - on[0] * l / 2, oz = Z + nz * W / 2 - on[1] * l / 2, way = Math.atan2(-on[1], on[0]); let n = BESIDE.n(b0);
@@ -246,7 +247,7 @@ export function houseTrim(a: Pack['a'], size: number, S: Shape, H: HeightGrid, p
         // Over the door: its top, seen from the height the rest is counted from.
         const big = grand(st, L, K.type), yt = h0 + (big ? 3.15 : 2.86), ww = big ? 1.45 : twin ? 1.35 : 0.95, r0 = -reach(-1, ww, 0.8), r1 = reach(1, ww, 0.8);
         if (how === PORCH.HOOD || how === PORCH.AWNING || how === PORCH.SLAB) hang(X, Z, ang, how === PORCH.SLAB ? 1.6 : 1.15, r0, r1);
-        if (how === PORCH.HOOD && fh > 2.6) { S.at(X, y, Z, ang); for (const z of [r1 - 0.08, r0 + 0.08]) S.quad([0.02, yt - 0.75, z], [0.85, yt, z], [0.02, yt, z], [0.02, yt, z], tc, 0, true); lean(r0, r1, 0.95, yt, yt + 1.1 < b0 + fh + 0.7 ? K.row % 2 : 0, tc, ROOFS[K.row % 5], iron); }
+        if (how === PORCH.HOOD && fh > 2.6) { S.at(X, y, Z, ang); for (const z of [r1 - 0.08, r0 + 0.08]) S.quad([0.02, yt - 0.75, z], [0.85, yt, z], [0.02, yt, z], [0.02, yt, z], tc, 0, true); lean(r0, r1, 0.95, yt, K.peak ? 1 : yt + 1.1 < b0 + fh + 0.7 ? K.row % 2 : 0, tc, ROOFS[K.row % 5], iron); }
         else if (how === PORCH.AWNING) { // a dome of cloth on a frame, the kind with the house number on it
           const cl = AWNING[Math.floor(dice(K.row, 45) * 7)], A = [0, 1, 2, 3].map((k) => [Math.sin((k * Math.PI) / 6) * 1.15, yt + 0.62 * Math.cos((k * Math.PI) / 6)]);
           for (let k = 0; k < 3; k++) { S.quad([A[k + 1][0], A[k + 1][1], r1], [A[k + 1][0], A[k + 1][1], r0], [A[k][0], A[k][1], r0], [A[k][0], A[k][1], r1], cl, CLOTH); for (const z of [r1, r0]) S.quad([0, yt, z], [A[k + 1][0], A[k + 1][1], z], [A[k][0], A[k][1], z], [A[k][0], A[k][1], z], cl, CLOTH, true); }
@@ -356,9 +357,25 @@ export function houseTrim(a: Pack['a'], size: number, S: Shape, H: HeightGrid, p
     }
     return false;
   }
+  /** The dormer that a page has seen: one, over the middle of the front, on the slope to the street, whether that is the long side of a roof or its hipped end. */
+  function bungalow(b: number, K: Look, roof: NonNullable<ReturnType<typeof roofParams>>) {
+    const q = bp0[b], { r } = rings[b]; let most = 3, X = 0, Z = 0, nx = 0, nz = 0;
+    for (let s = rv0[pr0[q]], e = rv0[pr0[q] + 1], i = s; i < e; i++) { const j = i + 1 < e ? i + 1 : s, x = vxy[i * 2] * 0.01, z = vxy[i * 2 + 1] * 0.01, dx = vxy[j * 2] * 0.01 - x, dz = vxy[j * 2 + 1] * 0.01 - z, L = Math.hypot(dx, dz) + ((vf[i] & 7) === 6 ? 2 : 0); if ((vf[i] & 3) === 2 && L > most) { most = L; const l = Math.hypot(dx, dz); X = x + dx / 2; Z = z + dz / 2; nx = -dz / l; nz = dx / l; } }
+    if (!nx && !nz) return; const at = (d: number, t = 0) => roofY(roof, X - nx * d + nz * t, Z - nz * d - nx * t), w = Math.min(3, Math.max(1.7, most * 0.3)), h = w / 2;
+    let d0 = 1.1; if (!inRing(r, X - nx * d0, Z - nz * d0)) return; const k = (at(d0 + 0.6) - at(d0)) / 0.6; if (k < 0.25 || Math.abs(at(d0, h) - at(d0, -h)) > 0.12) return; // it has to rise from the street, and evenly
+    let top = d0; while (top < 9 && at(top + 0.2) > at(top) + 0.02) top += 0.2; const foot = at(d0), room = at(top) - foot, hi = Math.min(1.3, room - 0.35), lift = K.dormer === 1 ? Math.min(w * 0.36, room - hi - 0.05) : Math.min(0.6, room - hi - 0.05); if (hi < 0.75 || lift < 0.12) return;
+    const wall = K.style === STYLE.FRAME ? hex(paintOf(a, b).front) : [0x6b655d, 0x7c766c, 0x575c60, 0x8a8274][K.row % 4], skin = K.style === STYLE.FRAME ? BOARDS : SHINGLE, roofs = hex(paintOf(a, b, true).roof), tc = TRIMS[K.trim], back = (y: number) => -(y / k), e = 0.24, H = h + 0.2; // out of the front is +x, its foot is 0
+    S.at(c + X - nx * d0, foot, c + Z - nz * d0, Math.atan2(-nz, nx));
+    S.quad([0, -0.1, h], [0, -0.1, -h], [0, hi, -h], [0, hi, h], wall, skin); for (const m of [1, -1]) S.quad([back(hi), hi, m * h], [0.02, -0.1, m * h], [0, hi, m * h], [back(hi), hi, m * h], wall, skin, true);
+    const y = hi - 0.05, P = hi + lift, R = back(P); // the eaves, the ridge, and where that runs into the roof
+    if (K.dormer === 1) { S.quad([0, hi, h], [0, hi, -h], [0, P - 0.04, 0], [0, P - 0.04, 0], wall, skin); for (const m of [1, -1]) { S.quad([back(y), y, m * H], [e, y, m * H], [e, P, 0], [R, P, 0], roofs, SHINGLE, true); S.quad([e, y - 0.13, m * H], [e, P - 0.13, 0], [e, P, 0], [e, y, m * H], tc, 0, true); } }
+    else { const n = Math.min(-0.05, e - H * 0.8); S.quad([e, y, H], [e, y, -H], [n, P, 0], [n, P, 0], roofs, SHINGLE); for (const m of [1, -1]) S.quad([back(y), y, m * H], [e, y, m * H], [n, P, 0], [Math.min(R, n), P, 0], roofs, SHINGLE, true); S.quad([e, y - 0.14, H], [e, y - 0.14, -H], [e, y, -H], [e, y, H], tc); for (const m of [1, -1]) S.quad([back(y), y - 0.14, m * H], [e, y - 0.14, m * H], [e, y, m * H], [back(y), y, m * H], tc, 0, true); }
+    const panes = w > 2.3 ? 3 : 2, s = (w - 0.4) / panes, y0 = 0.14, y1 = hi - 0.16; for (let i = 0; i < panes; i++) { const z = (i - (panes - 1) / 2) * s, g = (d: number, u: number, a0: number, a1: number, col: number, code: number) => S.quad([d, a0, z + u], [d, a0, z - u], [d, a1, z - u], [d, a1, z + u], col, code); g(0.02, s / 2, y0 - 0.07, y1 + 0.07, tc, 0); g(0.035, s / 2 - 0.08, y0, y1, 0x15191c, dice(K.seed, 63) < 0.4 ? 13 : 9); }
+  }
   /** Dormers where the attic has room for them: small ones with a gable on the slope to the street, or else one with a flat roof on a side. Gives side, place along the ridge and width of each. */
   function dormers(b: number, K: Look, roof: NonNullable<ReturnType<typeof roofParams>>): number[][] {
     const { r } = rings[b], sd = K.seed, st = K.style, q = bp0[b], out: number[][] = [], { ca, sa, slope } = roof;
+    if (K.dormer) { bungalow(b, K, roof); return out; }
     if (slope < 0.55 || bp0[b + 1] - q > 1 || dice(sd, 61) > 0.36) return out;
     let t0 = 1e9, t1 = -1e9, most = 0, fx = 0, fz = 0; const span = [0, 0];
     for (let s = rv0[pr0[q]], e = rv0[pr0[q] + 1], i = s; i < e; i++) {
