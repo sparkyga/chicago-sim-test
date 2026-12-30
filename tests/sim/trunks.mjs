@@ -53,6 +53,9 @@ for (const [i, j] of mine) {
     for (const g of K.fences(X, Z, r)) { const ex = g.bx - g.ax, ez = g.bz - g.az, t = Math.max(0, Math.min(1, ((X - g.ax) * ex + (Z - g.az) * ez) / (ex * ex + ez * ez || 1))); if (g.y0 < y + 2 && g.y1 > y + 0.2 && Math.hypot(X - g.ax - ex * t, Z - g.az - ez * t) < r - 0.02) why.push(own_('segs', g) ? 'fence' : 'made by hand'); }
     const T = things.find((t) => Math.hypot(t[0] - X, t[1] - Z) < t[2] + r + 0.05); if (T) why.push(T[3]);
     else for (const p of K.posts.near(X, Z, r, [])) if (p.y0 < y + 2 && p.y1 > y + 0.2 && Math.hypot(p.x - X, p.z - Z) < r + p.r - 0.03) why.push(own_('posts', p) ? 'post' : 'made by hand');
+    { let lid = null; c.decks?.each(X, Z, (Y) => { if (Y > y + 2 && Y < y + h * 0.8) lid = 'through a deck'; }); // and not through what is over it: a bridge, the tracks of the L, a balcony, a canopy
+      if (!lid) for (const p of K.near(X, Z, r, [])) if (p.b === undefined && p.z0 > y + 2.2 && p.z0 < y + h * 0.75 && inPrism(p, X, Z)) { lid = own_('prisms', p) ? 'through a balcony' : 'through something over it'; break; }
+      if (lid) why.push(lid); }
     K.add({ prisms: [], segs: [], posts: own });
     for (let d = 0; d < c.doors.length; d += 4) { if (!c.doors[d + 3]) continue; const ux = Math.cos(c.doors[d + 2]), uz = -Math.sin(c.doors[d + 2]), ex = X - c.x0 - c.doors[d], ez = Z - c.z0 - c.doors[d + 1], l = ex * ux + ez * uz; if (l > -0.3 && l < Math.min(5, Math.max(2.5, c.doors[d + 3])) && Math.abs(ex * uz - ez * ux) < r + 0.5) { why.push('before a door'); break; } }
     for (let d = 0; d < mouths.length; d += 6) { const ex = X - c.x0 - mouths[d], ez = Z - c.z0 - mouths[d + 1], l = ex * mouths[d + 2] + ez * mouths[d + 3]; if (l > 0 && l < mouths[d + 5] && Math.abs(ex * mouths[d + 3] - ez * mouths[d + 2]) < mouths[d + 4] + r * 0.8) { why.push('before a garage'); break; } }

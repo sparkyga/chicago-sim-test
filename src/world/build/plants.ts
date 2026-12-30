@@ -30,8 +30,8 @@ export function buildTrees(p: Pack, size: number, H: HeightGrid, posts: Posts, S
     if (!is && !fir && i < n - sown && r > 1.2) { const free = S.off(x, z, thick(h), r, H.at(x, z) + h * 0.62); if (free) { [x, z] = free; S.keep(x, z); } }
     const y = H.at(x, z);
     if (!is && i < n - sown && r > 1.2) { // close to a house a tree is narrower, and lower as well, or it would look like a column; no two of them the same
-      const w = Math.min(S.wall(x, z, r, y + h * 0.62), S.rail(x, z, r) + 0.3) + BRUSH + 0.35 * luck, slim = 0.25 + 0.07 * ((luck * 37) % 1);
-      if (w < r) { r = Math.min(r, Math.max(w, slim * h * LOWER, 1.2)); h = Math.min(h, Math.max(h * LOWER, r / slim)); }
+      const w = Math.min(S.wall(x, z, r, y + h * 0.62), S.rail(x, z, r) + 0.3, S.span(x, z, r, y + h * 0.35, y + h) - 0.5) + BRUSH + 0.35 * luck, slim = 0.25 + 0.07 * ((luck * 37) % 1);
+      if (w < r) { const low = w < slim * h * LOWER - 0.6 ? LEAST : LOWER; r = Math.min(r, Math.max(w, slim * h * low, 1.2)); h = Math.min(h, Math.max(h * low, r / slim)); }
     }
     if (fir) { const w = S.free(x, z, r + 0.2) - 0.1; if (w < r) { if (w < 1.1 && i < n - sown) continue; h = Math.min(h, Math.max(h * LOWER, w / 0.2)); r = Math.max(w, 1); } } // nobody has to bend under its boughs
     const trunk = thick(h);
@@ -44,7 +44,7 @@ export function buildTrees(p: Pack, size: number, H: HeightGrid, posts: Posts, S
 /** Radius of the trunk of a tree of so many metres. */
 const thick = (h: number) => Math.min(0.42, 0.1 + h * 0.018);
 /** So far twigs may brush over a wall, and so much of its height a tree keeps beside one. */
-const BRUSH = 0.35, LOWER = 0.66;
+const BRUSH = 0.35, LOWER = 0.66, /** And where it would still stand deep in a wall. */ LEAST = 0.48;
 
 export const srgb = (v: number) => { const c = v / 255; return c < 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
 

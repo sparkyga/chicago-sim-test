@@ -7,6 +7,7 @@ import { P } from './props';
 import { shopping } from '../shopping';
 import { LANES, rims } from './rims';
 import type { Laying } from './plan';
+import type { DeckGrid } from '../decks';
 import LISTED from '../trunks.json';
 
 /** Where a trunk may stand. The survey has the middle of a crown from the air, a guess of a metre or two; walks, doors and walls are right. So the tree steps aside, to the nearest place that a crew of the city would
@@ -47,7 +48,7 @@ export class Stands {
   /** Where trunks stand already. */ private taken = new Map<number, number[]>();
   /** `plan`: the ground with the houses drawn in (plan.ts). `cars` five numbers each, `lines` fences of the map: ends in chunk metres. `shut`: a place made by hand that wants no trees. */
   private boards: Float32Array[]; private sills = new Map<number, number[]>();
-  constructor(a: Pack['a'], private size: number, private plan: Uint8Array | null, private H: HeightGrid, posts: number[], private steps: number[], private doors: number[], private pads: number[], private feet: number[], private cars: Float32Array, lines: number[][], private shut: (x: number, z: number) => boolean, laid?: Laying[]) {
+  constructor(a: Pack['a'], private size: number, private plan: Uint8Array | null, private H: HeightGrid, posts: number[], private steps: number[], private doors: number[], private pads: number[], private feet: number[], private cars: Float32Array, lines: number[][], private shut: (x: number, z: number) => boolean, laid?: Laying[], private decks: DeckGrid | null = null) {
     this.over = (a as unknown as { over?: number[] }).over ?? [];
     const q = size / 65535, sk = a.sk as Uint16Array | undefined;
     if (sk) for (let o = 0; o < sk.length; o += 6) if (ROAD[sk[o + 5]] && sk[o + 4] !== C.WALL) this.line(this.curbs, sk[o] * q, sk[o + 1] * q, sk[o + 2] * q, sk[o + 3] * q, 0);
@@ -89,6 +90,11 @@ export class Stands {
   curb(x: number, z: number, r = 7): Curb { const c = this.nearest(this.curbs, x, z, r); if (!c) return { d: 99, nx: 1, nz: 0 }; const l = c[0] || 1; return { d: c[0], nx: (c[1] - x) / l, nz: (c[2] - z) / l }; }
   /** How far it is to a wall that stands at the height y, up to r. */
   wall(x: number, z: number, r: number, y: number) { return this.nearest(this.sides, x, z, r, y)?.[0] ?? r; }
+
+  /** Is there a bridge or a track of the L over this spot, or a hand beside it? */
+  private lid(x: number, z: number, r: number) { if (!this.decks) return false; const y = this.H.at(x, z) + 1.8; let is = false; for (const [u, v] of [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]]) this.decks.each(x + u, z + v, (Y) => { is ||= Y > y; }); return is; }
+  /** How far a crown between the heights y0 and y1 may reach until it touches one, up to R. */
+  span(x: number, z: number, R: number, y0: number, y1: number) { if (this.decks) for (let d = 0.5; d < R; d += 0.5) for (let q = 0; q < 12; q++) { let hit = false; this.decks.each(x + d * Math.cos(q * 0.5236), z + d * Math.sin(q * 0.5236), (Y) => { hit ||= Y > y0 - 3 && Y < y1; }); if (hit) return d; } return R; } // over the tracks there are trains
 
   /** The back porch that stands over this spot, with a hand of air around it. */
   porch(x: number, z: number) { for (const b of this.boards) if (Math.abs(x - b[0]) < 14 && Math.abs(z - b[1]) < 14) { let q = 0; for (let i = 0, j = 6; i < 8; j = i, i += 2) q += Math.sign((b[i] - b[j]) * (z - b[j + 1]) - (b[i + 1] - b[j + 1]) * (x - b[j])); if (Math.abs(q) === 4) return b; } return null; }
@@ -148,6 +154,7 @@ export class Stands {
       if (stay && c.d > 7 && this.rim(x, z) < 6) { /* the curb may lie in the next block: whoever stands wrong here is on the list */ } else if (curb || c.d < 4.6 || k === C.SIDEWALK || c.d < 7 && this.wall(x, z, c.d, this.H.at(x, z) + 1.5) < c.d) { if (c.d < r + NEAR - (stay ? 0.15 : 0) || c.d > r + FAR + (stay ? 0.1 : 0) || !this.room(x, z, -c.nx, -c.nz, r, r + PASS)) return false; }
       else { let n = 0; for (let q = 0; q < 8 && !n; q++) if (this.room(x, z, Math.cos(q * 0.7854), Math.sin(q * 0.7854), r, r + PASS)) n++; if (!n) return false; }
     }
+    if (this.lid(x, z, stay ? 0 : r + 0.4)) return false;
     if (this.slot(x, z, stay ? 1 : 1.6)) return false; // where nobody gets past, no tree either
     if ([1, 2.2].some((up) => this.wall(x, z, r + 1, this.H.at(x, z) + up) < r + (stay ? 0.02 : 0.3)) || (stay ? this.hits(this.listed, x, z, 0.05) : this.hits(this.made, x, z, r))) return false;
     return !this.before(x, z, r, stay) && !this.hits(this.things, x, z, r + (stay ? 0.05 : 0.25)) && !this.car(x, z, r + (stay ? 0.02 : 0.12)) && !this.nearest(this.walls, x, z, r + (stay ? 0.02 : 0.12));
