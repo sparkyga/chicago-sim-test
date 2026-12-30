@@ -9,8 +9,8 @@ import { letters, lunette, rib } from './oldtown-corner';
 /** Corners of the Gold Coast and the Crilly row on Wells Street, after street photos of 2019, 2022 and 2023 (Mapillary). */
 const B = M.BRICK, CUT = M.CONCRETE, COAL = 0x232527, WHITE = 0xe6e3da;
 
-/** 1700 to 1718 N Wells, 1893: red-brown brick with bays of cream metal over one long shop front of black iron, a cream cornice, a round bay on the corner of Eugenie Street. */
-const ROW: [number, number, number, number, string, string][] = [[1250.58, 781.39, 1250.43, 773.85, 'CHASE', '#9fc0e8'], [1250.43, 773.85, 1250.32, 767.31, '', ''], [1250.32, 767.31, 1250.22, 761.54, 'ADELAIDE', '#e9e2cf'], [1250.22, 761.54, 1250.1, 755.04, 'FLEET FEET', '#f0ede4'], [1250.1, 755.04, 1250, 749.07, '', ''], [1250, 749.07, 1249.88, 742.73, '', ''], [1249.88, 742.73, 1249.77, 736.75, '', ''], [1249.77, 736.75, 1249.65, 730.15, '', ''], [1249.65, 730.15, 1249.55, 724.52, 'GREEN', '#e6e3da']];
+/** 1700 to 1720 N Wells, 1893: red-brown brick with bays of cream metal over one long shop front of black iron, a cream cornice, a round bay on the corner of Eugenie Street. */
+const ROW: [number, number, number, number, string, string][] = [[1250.58, 781.39, 1250.43, 773.85, 'CHASE', '#9fc0e8'], [1250.43, 773.85, 1250.32, 767.31, '', ''], [1250.32, 767.31, 1250.22, 761.54, 'ADELAIDE', '#e9e2cf'], [1250.22, 761.54, 1250.1, 755.04, 'FLEET FEET', '#f0ede4'], [1250.1, 755.04, 1250, 749.07, '', ''], [1250, 749.07, 1249.88, 742.73, '', ''], [1249.88, 742.73, 1249.77, 736.75, '', ''], [1249.77, 736.75, 1249.65, 730.15, '', ''], [1249.65, 730.15, 1249.55, 724.52, '', ''], [1249.55, 724.52, 1249.44, 717.55, 'GREEN', '#e6e3da']];
 function crilly(k: Kit) {
   k.cast = 80; const BR = 0x7c483b, C = 0xd9d0ba, K = 0x1d1e20, y0 = k.wall(ROW[4][0], ROW[4][1], ROW[4][2], ROW[4][3]).y;
   ROW.forEach(([ax, az, bx, bz, name, ink], i) => {
@@ -22,6 +22,7 @@ function crilly(k: Kit) {
   });
   const q = front(k, [1239.4, 781.63, 1250.58, 781.39], { h: 11.6, from: 3.9, wall: BR, bands: [[7.65, 0.2, C], [10.6, 0.3, C]], rows: [4.9, 8.3].map((y) => ({ y, h: 2.1, w: 0.95, z: [4.4, 1.9, -0.6], trim: C })) }, y0); crown(q.S, 11.5, q.L, C, { h: 0.75, d: 0.5 }); q.S.box(0.0, 1.9, 0, 0.05, 4.4, q.L * 2, BR, B, 'kb'); q.S.box(0.03, 1.9, -q.L + 1.9, 0.06, 4.2, 3.8, K, 0, 'kb'); pane(q.p, 1.85, -q.L + 1.9, 3.4, 2.9, K, { x: 0.07, kind: 'bare', seed: 3 });
   P.cornerTurret(k.at(1250.2, 781.0, -Math.PI / 4, y0), { r: 1.35, y0: 4.3, y1: 12.1, floors: 2, top: 'flat', rise: 0.4, wall: C, trim: 0xe6decb, finial: 'none' });
+  const n = front(k, [1249.44, 717.55, 1233.82, 717.82], { h: 11.6, from: 3.9, wall: BR, bands: [[7.65, 0.2, C], [10.6, 0.3, C]], rows: [4.9, 8.3].map((y) => ({ y, h: 2.1, w: 0.95, z: [4.2, 1.2, -1.8, -4.8], trim: C })) }, y0); crown(n.S, 11.5, n.L, C, { h: 0.75, d: 0.5 }); n.S.box(0.0, 1.9, 0, 0.05, 4.4, n.L * 2, BR, B, 'kb'); n.S.box(0.03, 1.9, n.L - 1.9, 0.06, 4.2, 3.8, K, 0, 'kb'); pane(n.p, 1.85, n.L - 1.9, 3.4, 2.9, K, { x: 0.07, kind: 'table', seed: 4 }); P.cornerTurret(k.at(1249.1, 717.9, Math.PI / 4, y0), { r: 1.35, y0: 4.3, y1: 12.1, floors: 2, top: 'flat', rise: 0.4, wall: C, trim: 0xe6decb, finial: 'none' });
 }
 
 /** 1118 N State at the corner north of Mariano Park: a corner shop painted white, its parapet in curves, a band of black and white tiles over the panes. */

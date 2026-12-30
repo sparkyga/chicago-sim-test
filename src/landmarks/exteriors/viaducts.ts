@@ -250,6 +250,10 @@ export function viaducts(g: Game) {
   g.world.clearing([[1474, -1381.8], [1488, -1381.8], [1488, -1380.4], [1474, -1380.4]], { trees: false, cars: false });
   // Ravenswood and Roscoe: a mapped wall on the corner lawn before the wall that holds the bank, with nothing behind it.
   g.world.clearing([[-1975.4, -2391.6], [-1960.6, -2390.2], [-1960.6, -2388.4], [-1972.6, -2388.2], [-1975.4, -2389.8]], { trees: false, furniture: false, cars: false, banks: true });
+  // Beside the walk at -1924,-979 a mapped wall held a box of gravel three metres high, open behind, with the bank five metres farther back.
+  g.world.clearing([[-1929.4, -985.5], [-1919.7, -985.5], [-1919.7, -978.4], [-1929.4, -978.4]], { trees: false, furniture: false, cars: false, banks: true });
+  // The bank under the west end of the bridge at the river near Diversey: scraps of lawn between slabs.
+  repave(g, [[-2356, -940.5], [-2352, -947], [-2341.5, -949], [-2341.5, -936.5], [-2349, -937.5]], { [C.LAWN]: C.WALL, [C.GRASS]: C.WALL, [C.PAVED]: C.WALL, [C.PLAZA]: C.WALL }); repave(g, [[-2349.5, -942], [-2349.5, -948], [-2341.5, -949], [-2341.5, -939.5]], { [C.SIDEWALK]: C.WALL });
   // Augusta Boulevard below the railroad: the survey let the bank run out over the west lane and the walk.
   g.world.lower([-635, 2249, -631, 2261], (_x, z) => 3.63 + max(0, z - 2250) * 0.05);
   for (const u of UNDER_DRIVE) {

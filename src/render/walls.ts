@@ -242,9 +242,10 @@ void facade(inout vec3 col, inout vec3 glow, vec3 N, vec3 V, vec4 inf, vec4 lk, 
   #ifndef BIG
   if (plan > 127) { row_ = true; told = ((plan >> 2) & 3) + ((plan >> 4) & 4); plan = (plan & 51) + ((mark & 128) != 0 ? 8 : 0); } // the row of openings as a photo shows it, rowOf in look.ts: how many beside the one over the door, plus 4 for one wide group instead on the ground floor
   #endif
+  bool blocks_ = F.z < 0.0; // glass block in the basement
   if (shopH) b0 = 0.0; // a shop is on a level with the sidewalk, and the number says what its front is like
   vec3 trim = TRIM[L1 & 7], frameC = FRAME[(L1 >> 3) & 7], metal = METAL[L1 >> 6], Tn = vec3(N.z, 0.0, -N.x);
-  float px = max(pu, pv), u = F.x, v = F.y, L = F.z, H = F.w, e = max(pu, 0.001), g = max(pv, 0.001);
+  float px = max(pu, pv), u = F.x, v = F.y, L = abs(F.z), H = F.w, e = max(pu, 0.001), g = max(pv, 0.001);
   bool masonry = st > 1.5 && st < 5.5 || st > 6.5 && st < 10.5 || st > 12.5 && st < 13.5 || st > 5.5 && st < 6.5 && head != 5;
   #ifdef BIG
   const bool raw = false;
@@ -690,7 +691,8 @@ void facade(inout vec3 col, inout vec3 glow, vec3 N, vec3 V, vec4 inf, vec4 lk, 
   // A flat half under the ground floor.
   if ((mark & 16) != 0 && !side && ground && b0 > 1.0 && !shopH) {
     float w = min(a, 0.62), k = band(fu, -w, w, e) * band(v, 0.18, b0 - 0.32, g) * (1.0 - far) * (blank || door && abs(du) < 1.9 ? 0.0 : 1.0);
-    c = mix(c, mix(frameC, mix(dark, refl, fres * 0.6), band(abs(fu), 0.04, w - 0.05, e) * band(v, 0.23, b0 - 0.37, g)), k);
+    if (blocks_) { vec2 z = fract(vec2(fu, v - 0.18) / 0.19), cell = floor(vec2(fu, v - 0.18) / 0.19); float m = 1.0 - smoothstep(0.03, 0.10, px); c = mix(c, vec3(0.24, 0.29, 0.29) * (0.82 + 0.36 * h21(cell + sd)) * (1.0 - 0.5 * m * (1.0 - band(z.x, 0.07, 0.93, e / 0.19) * band(z.y, 0.07, 0.93, g / 0.19)) + 0.18 * m * band(z.x, 0.25, 0.6, e / 0.19) * band(z.y, 0.4, 0.75, g / 0.19)), k); }
+    else c = mix(c, mix(frameC, mix(dark, refl, fres * 0.6), band(abs(fu), 0.04, w - 0.05, e) * band(v, 0.23, b0 - 0.37, g)), k);
     glow += k * uNight * step(0.68, h21(id + 31.0)) * vec3(0.9, 0.58, 0.28) * 0.6 * band(abs(fu), 0.04, w - 0.05, e);
   }
   #endif
