@@ -44,6 +44,14 @@ export interface Page {
   over?: 'one' | 'even';
   /** How many windows are in the triangle of a pitched roof: none, one, two, or three with a higher one in the middle. */
   attic?: 0 | 1 | 2 | 3;
+  /** The colour of the front door, as in 0x8a1f1a. */
+  leaf?: number;
+  /** The door stands a step back in the wall, in a frame of stone. */
+  deep?: true;
+  /** The roof over the door or the porch has a small gable to the street. */
+  peak?: true;
+  /** One dormer in the middle of the roof to the street, with a gable or a hipped roof of its own, as bungalows have it. Only on a roof that slopes to the street, so mostly together with `hip`. */
+  dormer?: 'gable' | 'hip';
   /** The ground floor under brick, or what a wooden house stands on, is of stone. */
   foot?: 'stone';
   /** For kind `modern`, `courtyard`, `towerConcrete` and `towerGlass`, since about 1950: how it is put together, see `TYPE` in build/late.ts. `loggias` open balconies within the wall, `balconies` some that stand out,

@@ -3,7 +3,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { boot, pause } from './boot.mjs';
 import { roofY } from '../../src/world/collision';
 
-const [, , part, parts, list, file] = process.argv, all = JSON.parse(readFileSync(list, 'utf8')), mine = all.slice(Math.round((part * all.length) / parts), Math.round(((+part + 1) * all.length) / parts)), s = await boot({ radius: 150, settings: { life: 0 } }), { game: G, world: W } = s, K = W.collision, bad = [];
+const [, , part, parts, list, file] = process.argv, all = JSON.parse(readFileSync(list, 'utf8')), mine = all.slice(Math.round((part * all.length) / parts), Math.round(((+part + 1) * all.length) / parts)), s = await boot({ radius: 150, settings: { life: 0 } }), { game: G, world: W } = s, K = W.collision, bad = [], lawn = [];
 /** Paving beside the roadway: what one walks round something on. */
 const PAVED = new Set([3, 4, 5, 6, 7, 8, 9, 10, 18, 25, 33, 37, 43, 45, 46, 47, 48]);
 /** The widest free way between two places across, in steps of 15 cm: nothing solid, and no step or slope of more than 2 in 3. Where the line of the map lies on the edge of a bank, the level walk beside it counts. */
@@ -30,9 +30,10 @@ for (const [x, z, nx, nz] of mine) {
   const y = W.surface(x, z).y; const g = W.ground ? W.ground(x, z) : y;
   if (!K.near(x, z, 1.6).length && !K.fences(x, z, 1.6).length && !K.columns(x, z, 1.6).length && [-1.2, -0.6, 0, 0.6, 1.2].every((o) => Math.abs(W.surface(x + nx * o, z + nz * o).y - g) < 0.4)) continue; // nothing near by: most of the map
   const best = widest(x, z, nx, nz, 1.5, g);
+  if (best >= 1.05) { const w = widest(x, z, nx, nz, 3, g, PAVED); if (w > 0.1 && w < 0.7) lawn.push([x, z, Math.round(w * 100) / 100]); }
   if (best < 1.05) { // the line of the map may be off by a metre or two: how wide is the paving beside it?
     const wide = widest(x, z, nx, nz, 4.5, g, PAVED);
     const why = {}; for (let o = -1.5; o <= 1.501; o += 0.15) { const X = x + nx * o, Z = z + nz * o, h = W.surface(X, Z).y; for (const k of [...(Math.abs(h - g) >= 0.4 ? [`ground ${h > g ? 'up' : 'down'}`] : []), ...what(X, Z, h + 0.35, h + 1.8)]) why[k] = (why[k] ?? 0) + 1; }
     const near = [...G.sites.live.keys()].map((k) => [k, G.sites.list.find((q) => q.id === k)]).filter(([, q]) => q && Math.hypot(q.x - x, q.z - z) < 25).sort((a, b) => Math.hypot(a[1].x - x, a[1].z - z) - Math.hypot(b[1].x - x, b[1].z - z)).slice(0, 3).map(([k]) => k); bad.push([x, z, Math.round(best * 100) / 100, Math.round((y - g) * 100) / 100, near.join(' '), Object.entries(why).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([k, n]) => `${k} (${n})`).join(', '), Math.round(wide * 100) / 100]); }
 }
-writeFileSync(file, JSON.stringify(bad)); console.log(`part ${part}: ${mine.length} points, ${bad.length} narrow`); process.exit(0);
+writeFileSync(file, JSON.stringify([bad, lawn])); console.log(`part ${part}: ${mine.length} points, ${bad.length} narrow`); process.exit(0);

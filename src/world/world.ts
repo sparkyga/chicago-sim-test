@@ -620,7 +620,7 @@ export class World {
     if (F && F.idx.length) {
       const g = new THREE.BufferGeometry();
       g.setAttribute('position', new THREE.BufferAttribute(F.pos, 3));
-      g.setAttribute('normal', new THREE.BufferAttribute(F.nrm, 4, true));
+      g.setAttribute('normal', new THREE.BufferAttribute(F.nrm, 4, true)); g.setAttribute('entry', g.attributes.normal); // its fourth byte says what the door is like
       g.setAttribute('color', new THREE.BufferAttribute(F.col, 4, true));
       g.setAttribute('wuv', new THREE.BufferAttribute(F.uv, 4));
       g.setAttribute('inf', new THREE.BufferAttribute(F.inf, 4));
