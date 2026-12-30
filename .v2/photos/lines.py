@@ -21,11 +21,14 @@ def line(s):
         if m == 'stone' and c not in STONE: c = {'lightgrey': 'grey', 'darkgrey': 'grey', 'beige': 'cream', 'yellow': 'tan'}.get(c, c); l['wall'] = f'{m} {c}'
         if c not in (BRICK if m == 'brick' else STONE if m == 'stone' else PAINT) and c not in PAINT: l['bad'].append('wall ' + l['wall']); l['wall'] = '-'
     return l
-def kept(part):
-    """The lines of a part that are kept as text in the repository, by place: {(x, z): (month, how sure the place of the camera is, line)}."""
-    f = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lines', part + '.txt'); out = {}
-    for s in (open(f) if os.path.exists(f) else []):
-        if (m := re.match(r'(-?[\d.]+),(-?[\d.]+)\|([\d-]+)\|([\d.-]+)\|(.*)', s)) and (l := line('0|' + m[5])): out[float(m[1]), float(m[2])] = (m[3], float(m[4]), l)
+def kept(part, own=False):
+    """The lines of a part that are kept as text in the repository, PART.txt and PART-….txt, by place: {(x, z): (month, how sure the place of the camera is, line)}."""
+    here = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lines'); out = {}
+    for f in [f'{here}/{part}.txt'] if own else sorted(f for f in glob.glob(f'{here}/{part}*.txt') if re.fullmatch(re.escape(part) + r'([^a-z].*)?\.txt', os.path.basename(f))):
+      for s in (open(f) if os.path.exists(f) else []):
+        if (m := re.match(r'(-?[\d.]+),(-?[\d.]+)\|([\d-]+)\|([\d.-]+)\|(.*)', s)) and (l := line('0|' + m[5])):
+            at = (float(m[1]), float(m[2])); was = out.get(at)  # of two lines for a house the clearer one counts, then the newer picture
+            if not was or (l['see'] == 'y', m[3]) > (was[2]['see'] == 'y', was[0]): out[at] = (m[3], float(m[4]), l)
     return out
 def read(X):
     """All lines of a set, by number. A later file wins."""

@@ -532,9 +532,27 @@ function carDoors(a: Pack['a'], size: number, house: (x: number, z: number, me: 
 }
 
 /** Measure the ground before every front door, in decimetres. Houses at the edge of the sidewalk have their door at its level, and steps end before it. */
+/** Many outlines hold the porch as well: then the front wall of the game stands where the posts are, and the stairs would have to go into it. A page that has seen such a porch moves the wall back, as far as porch and stairs need, if the house stands free. */
+function withdraw(a: Pack['a'], size: number, cls: Uint8Array) {
+  const { bp0, pr0, rv0, vxy, vf, proof } = a, c = size / 2;
+  for (let b = 0; b < a.bstyle.length; b++) {
+    const p = pageOf(a, b); if (!p?.behind || a.bflag[b] & 21) continue;
+    const q = bp0[b], s = rv0[pr0[q]], e = rv0[pr0[q] + 1], next = (i: number) => (i + 1 < e ? i + 1 : s), prev = (i: number) => (i > s ? i - 1 : e - 1), len = (i: number) => { const j = next(i); return Math.hypot(vxy[j * 2] - vxy[i * 2], vxy[j * 2 + 1] - vxy[i * 2 + 1]) * 0.01; };
+    let m = -1; for (let i = s; i < e; i++) if ((vf[i] & 7) === 6 && (m < 0 || len(i) > len(m))) m = i;
+    if (m < 0 || len(m) < 4.4) continue;
+    let other = 0; for (let k = q + 1; k < bp0[b + 1]; k++) other = Math.max(other, a.pz1[k] - a.pz0[k]); if (other > 20) continue; // blocks on it would stay behind
+    const j = next(m), l = len(m), x = vxy[m * 2] * 0.01, z = vxy[m * 2 + 1] * 0.01, dx = (vxy[j * 2] * 0.01 - x) / l, dz = (vxy[j * 2 + 1] * 0.01 - z) / l, nx = -dz, nz = dx, sides = [prev(m), j];
+    if (sides.some((i) => { const k = next(i), w = len(i); return w < 9 || Math.abs((vxy[k * 2] - vxy[i * 2]) * nx + (vxy[k * 2 + 1] - vxy[i * 2 + 1]) * nz) * 0.01 < 0.96 * w; })) continue; // walls beside a neighbor are drawn too, without windows, so nothing gapes
+    let free = 7; for (const t of [0.15, 0.5, 0.85]) for (let d = 0.25; d < free; d += 0.25) { const X = Math.floor((c + x + dx * l * t + nx * d) * 2), Z = Math.floor((c + z + dz * l * t + nz * d) * 2); if (X < 0 || Z < 0 || X >= size * 2 || Z >= size * 2) break; const k = cls[Z * 512 + X]; if (k >= C.STREET && k <= C.SIDEWALK || k === C.TRAIL) free = d; }
+    const deep = p.porch === 'wide' ? 2 : p.porch === 'piers' ? 1.85 : 1.5, short = deep + Math.max(0, Math.ceil((p.base ?? 0.9) / 0.17) - 1) * STOOP.tread + 0.15 - free; if (short < 0.3) continue;
+    const by = Math.min(short, deep + 0.6), o = proof[q] * 8;
+    if (o >= 0 && a.roof && a.roof[o + 7] >= 0) { const along = nx * Math.cos(a.roof[o + 2]) - nz * Math.sin(a.roof[o + 2]); if (Math.abs(along) < 0.8) continue; a.roof[o + 7] = Math.max(0, a.roof[o + 7] - by / 2); a.roof[o + 6] -= Math.sign(along) * by / 2; }
+    for (const i of [m, j]) { vxy[i * 2] -= Math.round(nx * by * 100); vxy[i * 2 + 1] -= Math.round(nz * by * 100); }
+  }
+}
 export function settle(a: Pack['a'], size: number) {
   const n = a.bstyle?.length ?? 0, yard = new Uint8Array(n).fill(255), { bp0, pr0, rv0, vxy, vf } = a, cls = a.cls as Uint8Array | undefined, c = size / 2;
-  a.byard = yard;
+  a.byard = yard; if (cls && vf) withdraw(a, size, cls);
   roundCorner(a);
   if (cls) {
     // Which houses reach into a square of 8 m: another one before the door takes the room as a sidewalk does, see `taken` in houseTrim.ts.

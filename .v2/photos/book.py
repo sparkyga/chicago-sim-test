@@ -55,6 +55,8 @@ def page(l, b, j, old):
     st = int(l['steps']) if l['steps'] != '-' else 6 if '+b' in l['floors'] else 2; base = 0 if shop else max(st * 0.175, 0.75 if '+b' in l['floors'] else 0.15)
     edge = 0.4 if p['kind'] == 'frame' else 0.8; wall = (old or {}).get('high') or H; fl = n
     if not shop:
+        full = base + fl * 2.72 + edge; m_ = front(b)['n']
+        if (wall - base - edge) / fl < 2.7 and l['roof'] == 'gable' and '+b' in l['floors'] and j['w'] < 11 and b['poly'].area < 260 and b['h'] - full > 0.3 * j['w'] / 2: p['gable'] = [round(full, 1), round(b['h'], 1), round(math.degrees(math.atan2(m_[1], m_[0])) % 180)]; wall = full  # a high basement and long stairs stay, the edge of the roof goes up
         while base > 0.45 and (wall - base - edge) / fl < 2.7: base -= 0.15
         if (wall - base - edge) / fl < 2.6 and l['roof'] in ('gable', 'side', 'hip') and fl > 1:
             e_ = base + fl * 2.72 + edge; m_ = front(b)['n']
@@ -80,9 +82,9 @@ def page(l, b, j, old):
     if p['kind'] == 'frame' and p['head'] in ('stone', 'brick', None): p['head'] = 'wood' if old_ else 'none'
     e, _, tin = l['edge'].partition(' '); peak = l['roof'] in ('gable', 'side', 'hip')
     p['top'], p['edge'] = ('gable', 'none') if peak or e == 'eave' and pitched else ('mansard', 'frieze') if l['roof'] == 'mansard' else {'plain': ('coping', 'none'), 'cornice': ('metal', 'frieze'), 'stone': ('stone', 'band'), 'step': ('step', 'none'), 'piers': ('piers', 'none'), 'curve': ('curve', 'none'), 'gable': ('gable', 'none'), 'eave': ('coping', 'none')}.get(e, (None, None))
-    if e == 'cornice' and not tin and m in ('brick', 'stone') and (year >= 1915 or m == 'stone'): p['top'], p['edge'] = 'stone', 'band'; e = 'stone'  # by then the edge that stands out is of stone, or of the brick itself
+    if e == 'cornice' and not tin and m in ('brick', 'stone') and (year >= 1908 or m == 'stone'): p['top'], p['edge'] = 'stone', 'band'; e = 'stone'  # by then the edge that stands out is of stone, or of the brick itself
     if tin and e == 'cornice' and not peak: p['metal'] = {'green': 'green', 'darkgreen': 'green', 'turquoise': 'green', 'brown': 'brown', 'red': 'brown', 'darkred': 'brown', 'white': 'cream', 'cream': 'cream', 'tan': 'cream', 'beige': 'cream', 'lightgrey': 'cream', 'yellow': 'cream'}.get(tin, 'black')
-    elif e == 'cornice' and not peak: p['metal'] = 'green' if 'green cornice' in note else 'black' if t == 'black' or re.search(r'(dark|black)[a-z ]* cornice', note) else {'green': 'green', 'brown': 'brown', 'red': 'brown'}.get(t, 'cream' if m not in ('brick', 'stone') and t in ('white', 'cream', 'tan') else None)  # else the dice of the house decide, as they do for all
+    elif e == 'cornice' and not peak: p['metal'] = 'green' if 'green cornice' in note else 'black' if t == 'black' or re.search(r'(dark|black)[a-z ]* cornice', note) else {'green': 'green', 'brown': 'brown', 'red': 'brown'}.get(t, 'cream' if m not in ('brick', 'stone') and t in ('white', 'cream', 'tan') else 'brown' if m == 'brick' else None)  # else the dice of the house decide, as they do for all
     bay = l['bay'].split(); p['bay'] = None if l['bay'] == '-' else {'none': 'none', 'slant': 'slant', 'square': 'square', 'round': 'slant'}[bay[0]]
     if len(bay) > 2 and re.search(r'turret|cone roof|conical|witch|(pointed|spire)[a-z ]* roof (on|over) (the )?(corner )?bay|corner tower', note): p['bay'] = 'turret'
     if len(bay) > 2 and (bay[2][-1] == '1' and (n > 1 or l['entry'] == 'full')): p['bay'] = 'none'  # a bow window in the garden floor is none that goes up the house
@@ -171,6 +173,7 @@ def without(text, at):
 def main():
     osm, H, T = city(); by = {b['id']: b for b in H}; best = {}; stat = collections.Counter()
     # The lines that are kept in the repository, then those of the sheets on this machine: they win.
+    mine = kept_lines(part, True); extra = {at for at, v in kept_lines(part).items() if at not in mine or mine[at][2] != v[2]}  # those of other files stay in them
     for at, (month, sure, l) in kept_lines(part).items():
         k = T.query(shapely.Point(at[0], -at[1]), predicate='within')
         if not len(k): continue
@@ -194,8 +197,10 @@ def main():
         if 'high' in out and abs(out['high'] * 10 - round(out['high'] * 10)) > 1e-4: del out['high']
         return out
     os.makedirs('.v2/photos/lines', exist_ok=True)
+    for i, (l, j) in best.items():
+        if i in new: extra.discard(tuple(j['at']))
     with open(f'.v2/photos/lines/{part}.txt', 'w') as o:  # so that this can run again on any machine when the book learns a new word
-        for l, j in sorted(best.values(), key=lambda a: a[1]['at']): o.write(f"{j['at'][0]:g},{j['at'][1]:g}|{j['date'][:7]}|{(j['shift'][2] if len(j['shift']) > 2 else 0):.3f}|" + '|'.join(str(l[k]) for k in F[1:]) + '\n')
+        for l, j in sorted((v for v in best.values() if tuple(v[1]['at']) not in extra), key=lambda a: a[1]['at']): o.write(f"{j['at'][0]:g},{j['at'][1]:g}|{j['date'][:7]}|{(j['shift'][2] if len(j['shift']) > 2 else 0):.3f}|" + '|'.join(str(l[k]) for k in F[1:]) + '\n')
     S = [by[i] for i in best]; K = known(S); rows, gone, doubt = [], [], []
     for b, (how, old) in zip(S, K):
         l, j = best[b['id']]

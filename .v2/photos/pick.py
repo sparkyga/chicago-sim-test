@@ -27,10 +27,11 @@ def guessed(p):
     if re.search(r'street photo of 20\d\d', p['what']): return False  # written after a photo, whatever else the sentence says
     if re.search(r'Streets$|streets', p.get('file', '')) and not re.search(r'guess|no photo', p['what']): return False  # main streets were looked at one by one
     return not p.get('made') and (bool(GUESS.search(p['what'])) or not SEEN.search(p['what']))
+OWN = [(0, 0, os.path.basename(f)[:-3]) for f in glob.glob('.v2/hoods/*.md')]  # the files book.py writes itself: what stands in them is never held against new lines
 def book():
     """What the book says of buildings: a tree over their places, and the pages. Made anew when a file of the book has changed."""
     f = D + '/book.json'; old = os.path.getmtime(f) if os.path.exists(f) else 0
-    if any(os.path.getmtime(g) > old for g in glob.glob('src/world/book/**/*.ts', recursive=True) + ['src/world/hung.ts']): subprocess.run(['node', '.v2/bin/pages.mjs', f], check=True, stdout=subprocess.DEVNULL, env={**os.environ, 'FULL': '1'})
+    if any(os.path.getmtime(g) > old for g in glob.glob('src/world/book/*.ts') + ['src/world/hung.ts'] if os.path.basename(g) != 'photo.ts' and not any(os.path.basename(g) == h[2] + '-photos.ts' for h in OWN)): subprocess.run(['node', '.v2/bin/pages.mjs', f], check=True, stdout=subprocess.DEVNULL, env={**os.environ, 'FULL': '1'})
     J = json.load(open(f)); P = J['pages']; return shapely.points([(p['at'][0], -p['at'][1]) for p in P]), P, shapely.points([(a, -b) for a, b in J['hung']])
 def known(S):
     """For every house: 'hand' (drawn or looked at by somebody, stays as it is), 'guess' or '' and its page."""

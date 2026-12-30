@@ -65,6 +65,8 @@ export interface Page {
   door?: number; porch?: keyof typeof ENTRY;
   /** The front steps back at one side, and the door is in that part of it, on the side that `door` says. */
   wing?: boolean;
+  /** The outline that the survey drew may hold the porch too. Where the one of `porch` finds no room before the front wall, the wall steps back behind it. */
+  behind?: true;
   /** A balcony with a rail on the flat roof of the porch (`posts`, `piers`). */
   terrace?: true;
   /** Two front doors side by side, one for each flat. */

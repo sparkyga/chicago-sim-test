@@ -23,13 +23,13 @@ export const seen = photos([
   [-366.1, -2757.1, '612117--500-0500-4-3e0-e00--'], // 3455 N Clark: long bare painted wall
   [-381.5, -2798.4, '60p--702500-08-1-222x0--002-'], // 3461 N Clark: painted blocks, thin red band over window
   [-666.2, -3175.1, '509--1005---05-00213f2--00d-'], // 3658 N Clark: plain painted wall, darker grey ground floor
-  [-668.3, -3182.9, '50a--500500-15-00213f4--00d-'], // 3660 N Clark: all painted black, ivy round the shop front
+  [-668.3, -3182.9, '50a--500500215-00213f4--00d-'], // 3660 N Clark: all painted black, ivy round the shop front
   [-672, -3198.3, '5002-6---00-08-00213e0--00-0'], // 3664 N Clark: iron balcony under green awning, terrace on the roof
   [-703.8, -3253, '5003-012040-05-00212x0--00ed'], // 3710-3712 N Clark: round gable in the middle, raised ends, stone door arch
   [-714.3, -3263.4, '50a--512500-02-00212x0--00d-'], // 3714 N Clark: dark painted brick, row of lamps at the top
   [-714.8, -3275.6, '5003-711500-05-00222x0--00dd'], // 3716-3720 N Clark: plain flat brick wall
   [-662.5, -3290.3, '80511315500-020004-2x0-g10--', { round: true }], // 3721 N Clark: long low modern block with a flagpole
-  [-721.3, -3285.5, '5073-010340-18-00212x4--00d-'], // 3722 N Clark: low curved parapet with ornament panel
+  [-721.3, -3285.5, '5073-010340318-00212x4--00d-'], // 3722 N Clark: low curved parapet with ornament panel
   [-725.4, -3296.6, '500--011140-05-00212x0--00d-'], // 3724-3726 N Clark: small round gable in the middle of the parapet
   [-684.5, -3310.9, '20521411500-020004-2x1--90--'], // 3727 N Clark: glass block window below, plain dark brick
   [-695.5, -3318, '5033-002030-05-00222x0--00dd'], // 3729-3733 N Clark: ornate brick piers, stone door frame
@@ -81,7 +81,7 @@ export const seen = photos([
   [-492.7, -3541.5, '30d38010000-1814-4-3f0-d00--'], // 3824 N Kenmore: bright orange porch roof, painted cream top
   [-443.8, -3546.7, '20032010000-0-5004-3f2--00--'], // 3825-3827 N Kenmore: brick porches at both sides, each under its own gable
   [-492.7, -3549.8, '20138010140-182c04-3fg-d00--'], // 3826 N Kenmore: carved keystones over windows, black porch, stone base
-  [-492.9, -3557.2, '30d380-00---1820-4-3f4--00--'], // 3828 N Kenmore: white columns and railings at the stairs
+  [-492.9, -3557.2, '30d380-00--31820-4-3f4--00--'], // 3828 N Kenmore: white columns and railings at the stairs
   [-446.8, -3559, '30d2701001231224-4-3f0-600--'], // 3829 N Kenmore: white columns, turquoise stairs and rails
   [-493.5, -3564.4, '200270020122082404-3fh-e00--'], // 3830 N Kenmore: left half stands forward and higher, brown wooden porch
   [-445.1, -3566.4, '20047012050-082804-3f10d20--', { high: 13 }], // 3831 N Kenmore: white gabled porch, iron balconies, stone base
@@ -151,7 +151,7 @@ export const seen = photos([
   [-888, -3249.5, '30d36000021-1804-4-3d0--00--'], // 3706 N Magnolia
   [-841.5, -3250.5, '30d37010021-1224-5-3d0-e00--', { high: 12.001 }], // 3707 N Magnolia: heavy stone balustrades, top floor set back behind terrace
   [-890, -3259.8, '30d39010021-1824-4-3d0-d00--'], // 3710 N Magnolia: stone porch with balustrade
-  [-840.3, -3259.1, '30d28000021-1820-4-3d4-d00--'], // 3711 N Magnolia: round stone arch window below, rough stone, toothed balcony
+  [-840.3, -3259.1, '30d2800002131820-4-3d4-d00--'], // 3711 N Magnolia: round stone arch window below, rough stone, toothed balcony
   [-889.4, -3267.5, '30d27020050-1824-4-3d0-100--'], // 3712 N Magnolia: pointed peak and small stone knobs on the parapet
   [-841.1, -3268.7, '30d28000021-1220-4-3d0-e00--'], // 3713 N Magnolia: stone porch with balustrade
   [-889.5, -3278.9, '30d37010021-1824-4-3d0-d00--'], // 3716 N Magnolia: iron balcony over a stone porch
@@ -189,7 +189,7 @@ export const seen = photos([
   [-900.1, -3426.7, '400350000123150c04-3d0-d00--', { round: true }], // 3762-3764 N Magnolia: stone base, pale stone frame round the door
   [-845, -3428, '20435011540-051504-3d0-e80--', { round: true }], // 3763-3765 N Magnolia: brick bands, pointed stone door surround, glass blocks in basement
   [-533.7, -3294.7, '60r33500500-0500-4-3f0-g10--'], // 3721 N Seminary: side walls of brick stand higher, terrace on top, wood at entry
-  [-535.4, -3338.2, '10t234-2550-0254-4-3f01000--'], // 3733 N Seminary: unpainted wooden porch with balcony above, white shingles in gable
+  [-535.4, -3338.2, '10t2a4-2550-0254-4-3f01000--', { gable: [7.4, 10.4, 0] }], // 3733 N Seminary: unpainted wooden porch with balcony above, white shingles in gable
   [-538.2, -3393.1, '10o12411550-0820-4-3f01-00--', { gable: [5.1, 8.9, 4] }], // 3751 N Seminary: barn-shaped gable, brown wooden fence, overgrown garden
   [-555.9, -3742.1, '40137012570-0--604-3f0--00--', { round: true }], // 3945 N Seminary: pale stone quoins at the corner
   [-329.6, -2838.1, '20445013000-055404-3d0-f00--', { high: 12.6, round: true }], // 3501 N Sheffield: pale stone balusters on deep balconies at both sides, set back top
@@ -270,7 +270,7 @@ export const seen = photos([
   [-229.5, -2840.7, '200510121---051805-3f8-d00--', { high: 16.4, round: true }], // 924 W Cornelia: dark red iron balconies, ivy, limestone ground floor
   [-899.8, -2939.2, '20327700550-183004-3g01e20--', { gable: [8, 12.1, 92] }], // 1242 W Eddy: terrace under the gable, pediment over porch, tall chimney
   [-909.1, -2934.4, '200290------083004-3g0-d00--'], // 1244 W Eddy: curved brick parapet over the porch
-  [-512.7, -3474.7, '20227010000-18040c-3d4-e10--'], // 1042 W Grace: round arched entry with keystone, dark red stairs, pale base
+  [-512.7, -3474.7, '20227010000218040c-3d4-e10--'], // 1042 W Grace: round arched entry with keystone, dark red stairs, pale base
   [-858.1, -3467.9, '5062-610512118-002-3d4--004-'], // 1222-1226 W Grace: green metal bays at both ends, one with pointed roof
   [-896.1, -3470.3, '5002-0105---02-002-3d2--004-'], // 1236 W Grace: shop window covered with panels
   [-904.6, -3474.1, '30d27010521-1220-4-3d0-d00--'], // 1240 W Grace: dark metal porch roof, iron fence
