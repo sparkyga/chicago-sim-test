@@ -1,3 +1,3 @@
 #!/bin/bash
 # again DIR [n,n…]   New pictures of the game for the sheets of DIR (or only these numbers), beside the photos that are there already; the place list comes from DIR/list.txt
-D=$1; A=$(cut -d'|' -f2 $D/list.txt | tr -d ' ' | tr '\n' ' '); AT="$A" ONLY=$2 "$V2/../.venv/bin/python" "$V2/bin/pairs.py" $D
+D=$1; A=$(cut -d'|' -f2 $D/list.txt | tr -d ' ' | tr '\n' ' '); AT="$A" ONLY=$2 "$V2/../.venv/bin/python" "$V2/bin/lve-pairs.py" $D

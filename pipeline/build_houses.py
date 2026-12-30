@@ -136,6 +136,18 @@ def facing(b):
     return (v - y) / d, (x - u) / d
 
 
+def front(b):
+    """Middle, way it looks and length of the wall with the door."""
+    f = b["flags"].get((0, 0, 0))
+    k = [i for i in range(len(f)) if f[i] & 4] if f is not None else []
+    if not k:
+        return 0.0, 0.0, 0.0, 0.0, 0.0
+    c = shapely.get_coordinates(b["parts"][0][0][0].exterior)
+    (x, y), (u, v) = max(((c[i], c[i + 1]) for i in k), key=lambda e: np.hypot(*(e[1] - e[0])))
+    d = max(1e-6, np.hypot(v - y, x - u))
+    return (x + u) / 2, (y + v) / 2, (v - y) / d, (x - u) / d, d
+
+
 def kind_of(s, y, wall, part, pitched, h, area, size, key):
     """What a home is made of. The shares are those of 5,900 pages whose walls and year are on record. `wall`: 1 wood, 2 brick or stone, 3 both, 4 plaster, 0 not known."""
     r = dice(key, "material")
@@ -143,19 +155,20 @@ def kind_of(s, y, wall, part, pitched, h, area, size, key):
         return s
     if y >= 1985 or s == MODERN:
         if area > 420 and h > 9 or h > 14.5:
-            return MODERN
-        if wall == 1 or wall == 0 and pitched and h < 11.5 and r > 0.7:
-            return FRAME
-        brick, stone = (0.72, 0.04) if 0 < y < 1998 else (0.52, 0.08) if y < 2009 else (0.34, 0.14)
-        if wall == 3 and r > 0.8:
-            return FRAME
-        return BRICK if r < brick else GREYSTONE if r < brick + stone else MODERN
+            return MODERN  # of brick or not says its colour, see below
+        # Brick, stone, boards, the rest panels: 1,740 pages by decade, record and roof, with half of their panels taken for brick, for of 100 new fronts on street photos of 2022 only 6 have panels.
+        # What the county calls wood is often a wooden house behind a front of brick.
+        late = 0 if 0 < y < 1998 else 1 if y < 2009 else 2
+        brick, stone, wood = ((0.86, 0.05, 0.02), (0.8, 0.05, 0.02), (0.56, 0.07, 0.02))[late] if wall in (0, 2, 4) else ((0.5, 0, 0.45), (0.38, 0, 0.55), (0.2, 0, 0.65))[late] if wall == 1 else ((0.5, 0, 0.42), (0.75, 0.07, 0.05), (0.4, 0, 0.35))[late]
+        if pitched and wall in (0, 1) and late:
+            brick, wood = brick - 0.1, wood + 0.1
+        return BRICK if r < brick else GREYSTONE if r < brick + stone else FRAME if r < brick + stone + wood else MODERN
     if wall == 0:
         if y < 1940 and pitched and h < 11.5:
             wall = 1 if r < (0.72, 0.6, 0.42, 0.1)[part] else 2
         elif y < 1940 and h < 7.2 and size < 4:
             wall = 1 if r < (0.4, 0.3, 0.15, 0.0)[part] else 2
-    if wall == 1 or wall == 3 and r < 0.45:
+    if r < (0, 0.95 if pitched else 0.8, 0, 0.55 if pitched else 0.2, 0.2)[wall]:
         return FRAME
     stone = 0 if h < 7.2 or y >= 1945 else (0.07, 0.33, 0.17, 0.4)[part] * (1 if 1886 <= y < 1912 else 0.5)
     return GREYSTONE if dice(key, "stone") < stone else BRICK
@@ -281,7 +294,17 @@ def main():
         gap = shapely.distance(geo[a], geo[t])
         ratio = np.maximum(area[a], area[t]) / np.maximum(1, np.minimum(area[a], area[t]))
         known = (yr[a] == yr[t]) & (yr[a] > 0)
-        like = np.where(known, (np.abs(top[a] - top[t]) < 0.9) & (ratio < 1.22), (np.abs(top[a] - top[t]) < 0.3) & (ratio < 1.1) & (gap < 0.5) & ((yr[a] == 0) | (yr[t] == 0)))
+        if sure:
+            # Counted on 8,215 pairs of neighbours that both have a page: of those as good as equal in height, size, width and line of the front 7 to 9 in 10 are one design, whatever their years, of
+            # those roughly equal 6 to 7 if their year is the same or not known, of those that only have the year in common and are alike from afar 4. All other pairs differ.
+            back, wide, high = np.abs(((face[t] - face[a])[:, :2] * face[a][:, 2:4]).sum(1)), np.abs(face[a][:, 4] - face[t][:, 4]), np.abs(top[a] - top[t])
+            same = ((face[a] * face[t])[:, 2:4].sum(1) > 0.9)
+            maybe = known | (yr[a] == 0) | (yr[t] == 0)
+            tight, close, near_ = ((high < x) & (ratio < y) & (back < z) & (wide < w) for x, y, z, w in ((0.3, 1.05, 0.3, 0.25), (0.5, 1.1, 0.6, 0.5), (0.9, 1.22, 1.2, 1)))
+            luck = np.array([dice(B[i]["id"], B[j]["id"], "row") for i, j in zip(a.tolist(), t.tolist())])
+            like = same & (tight | maybe & close | maybe & near_ & (luck < 0.35))
+        else:
+            like = np.where(known, (np.abs(top[a] - top[t]) < 0.9) & (ratio < 1.22), (np.abs(top[a] - top[t]) < 0.3) & (ratio < 1.1) & (gap < 0.5) & ((yr[a] == 0) | (yr[t] == 0)))
         for i, j in zip(a[like], t[like]):
             i, j = root(i), root(j)
             if i != j:
@@ -289,11 +312,21 @@ def main():
         g = np.array([root(i) for i in range(len(B))])
         return g, Counter(g.tolist())
 
+    face = np.array([front(b) for b in B])
     # A page was written over the lots drawn before anything of this was known, and so were hand-made things: those houses keep them.
     told_by = np.zeros(len(B), bool)
     told_by[sorted(book | made)] = True
     group, size = rows(np.where(guess, 0, yr), st, True)
     first, count = rows(yr0, st0, False)
+    # Houses of one build are of one year, also where the records differ or know it of one only.
+    kin = defaultdict(list)
+    for i in np.flatnonzero(np.isin(st, (FRAME, BRICK, GREYSTONE, MODERN)) & ~told_by).tolist():
+        kin[int(group[i])].append(i)
+    for l in kin.values():
+        real = sorted(int(yr[i]) for i in l if yr[i] and not guess[i])
+        for i in l if len(l) > 1 and real else ():
+            if yr[i] != real[len(real) // 2]:
+                yr[i] = told[i] = real[len(real) // 2]
     log("rows of two or more", sum(1 for v in size.values() if v > 1), "with", sum(v for v in size.values() if v > 1), "houses, longest", max(size.values()))
     # ---- shops ----
     pts = [(x, y, trade(t)) for _i, x, y, t in osm["nodes"]]
@@ -395,9 +428,14 @@ def main():
     for g in roots.tolist():
         key, y, w, part = B[g]["id"], int(yr[g]), int(max((wall[i] for i in members[g]), key=lambda v: v > 0)), part_of_city(*mid[g])
         s = kind_of(st[g], y, w, part, bool(pitched[g]), h[g], area[g], size[g], key)
-        k = {FRAME: "frame", GREYSTONE: "greystone", MODERN: "modern"}.get(s, "brick")
         born = y or (2002 if s == MODERN else 1895)
+        # Large blocks since 1985 are mostly of brick, too. Their colour is one of face brick then, and look.ts gives them no panels.
+        k = {FRAME: "frame", GREYSTONE: "greystone", MODERN: "modern"}.get(s, "brick")
+        if s == MODERN and dice(key, "block") < (0.75 if born < 2009 else 0.5) and (area[g] > 420 and h[g] > 9 or h[g] > 14.5):
+            k = "brick"
         w_ = np.array(next(v for v in seen[k]["era"] if born < v[0])[1:], float) * (np.array(seen[k]["part"][part]) + 1) / (np.sum(seen[k]["part"], 0) + 4)
+        if k in ("brick", "frame"):  # how much more or less often street photos show it than the pages say, see "street" in colors.json
+            w_ = w_ * np.array(seen[k]["street"][born >= 1946 and k == "brick"])
         by = [done[j] for j in sorted((j for j in beside_[g] if j in done), key=lambda j: ((mid[j] - mid[g]) ** 2).sum())]
         # Of ten colours and forty lots the pair that is least like what stands beside it. Two colours are alike under 12, two lots under 0.3.
         best = None

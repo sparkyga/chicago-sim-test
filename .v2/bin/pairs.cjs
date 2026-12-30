@@ -1,19 +1,22 @@
-// The game's half of pairs.py: node pairs.cjs shots.json W H     each shot has the standpoint, the way it looks, the size of a pixel and the middle of the picture as tangents
-const { open } = require('../../tests/browser/lib.cjs'), fs = require('fs');
+#!/usr/bin/env node
+// The game pictures for pairs.py: node pairs.cjs jobs.json 0|1   (half of the list each). A lens that is shifted, not tilted, so uprights stay upright.
+const { open } = require(`${process.env.V2}/../tests/browser/lib.cjs`), fs = require('fs'), [, , file, half] = process.argv, J = JSON.parse(fs.readFileSync(file)), { W, H, up, out } = J, two = J.L.length > 8, m = Math.ceil(J.L.length / 2);
+const L = two ? (+half ? J.L.slice(m) : J.L.slice(0, m)) : J.L;
 (async () => {
-  const [, , f, w, h] = process.argv, W = +w, H = +h, L = JSON.parse(fs.readFileSync(f, 'utf8')), t0 = Date.now(), n = Math.min(+process.env.TABS || 2, Math.ceil(L.length / 6));
-  await Promise.all(Array.from({ length: n }, async (_, i) => {
-    const mine = L.slice(Math.floor((L.length * i) / n), Math.floor((L.length * (i + 1)) / n)), { b, p, errs } = await open({ w: W, h: H, settings: { life: 0, viewRadius: 200, shadows: true, season: process.env.SEASON || 'winter', time: 'noon', weather: 'clear' }, save: { tutorial: true } });
-    await p.evaluate(() => { for (const e of document.querySelectorAll('body > *:not(#app)')) e.style.visibility = 'hidden'; });
-    for (const s of mine) {
-      const u = await p.evaluate(async ([s, W, H]) => {
-        const c = sim.stage.camera, yaw = Math.atan2(-s.fx, -s.fz); await sim.teleport(s.x, s.z, yaw, 0); const wait = (ms) => new Promise((r) => setTimeout(r, ms)), t0 = performance.now(); while ((sim.world.pending || !sim.game.settled) && performance.now() - t0 < 15000) { sim.advance(1 / 60); await wait(10); }
-        sim.advance(0.2, 1 / 10); sim.game.avatar.root.visible = false; const y = sim.world.surface(s.x, s.z).y + 2.2, up = c.updateProjectionMatrix;
-        c.updateProjectionMatrix = function () { const n = this.near, x = (W / 2) * s.s, a = s.mid + (H / 2) * s.s, b = s.mid - (H / 2) * s.s; this.projectionMatrix.makePerspective(-x * n, x * n, a * n, b * n, n, this.far, this.coordinateSystem); this.projectionMatrixInverse.copy(this.projectionMatrix).invert(); };
-        c.position.set(s.x, y, s.z); c.rotation.set(0, yaw, 0); c.updateProjectionMatrix(); c.updateMatrixWorld(true); sim.stage.render(0, 2.2); const u = sim.stage.renderer.domElement.toDataURL('image/jpeg', 0.9); c.updateProjectionMatrix = up; c.updateProjectionMatrix(); return u;
-      }, [s, W, H]);
-      fs.writeFileSync(s.out, Buffer.from(u.split(',')[1], 'base64'));
-    }
-    if (errs.length) console.log(errs.slice(0, 3).join('\n')); await b.close();
-  })); console.log(L.length, 'views', ((Date.now() - t0) / 1000).toFixed(0), 's');
+  const { b, p, errs } = await open({ w: W, h: H, settings: { viewRadius: 260, shadows: true, season: process.env.SEASON || 'winter', time: process.env.TIME || 'noon', weather: 'clear' } });
+  for (let i = 0; i < L.length; i += 10) {
+    const r = await p.evaluate(async ([V, W, H, up]) => {
+      const wait = (ms) => new Promise((r) => setTimeout(r, ms)), S = document.createElement('canvas'), c = S.getContext('2d'), res = []; S.width = W; S.height = H; const hide = document.createElement('style'); hide.textContent = '.hud{display:none!important}'; document.head.append(hide);
+      for (const v of V) {
+        await sim.teleport(v.x, v.z, Math.atan2(-v.fx, -v.fz)); const t0 = performance.now(); while ((sim.world.pending || !sim.game.settled) && performance.now() - t0 < 25000) { sim.advance(1 / 60); await wait(10); }
+        for (let k = 0; k < 14; k++) { sim.advance(1 / 30); if (k % 5 === 0) await wait(8); }
+        const cam = sim.stage.camera, g = sim.world.surface(v.x, v.z).y; if (sim.game.avatar) sim.game.avatar.root.visible = false;
+        const put = () => { cam.position.set(v.x, g + up, v.z); cam.up.set(0, 1, 0); cam.lookAt(v.x + v.fx * 10, g + up, v.z + v.fz * 10); cam.aspect = W / H; cam.fov = 80; cam.updateProjectionMatrix(); const n = cam.near; cam.projectionMatrix.makePerspective(v.l * n, v.r * n, v.t * n, v.b * n, n, cam.far, cam.coordinateSystem); cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert(); cam.updateMatrixWorld(true); };
+        const upd = cam.updateProjectionMatrix; put(); sim.stage.ask(up); await wait(120); put(); cam.updateProjectionMatrix = () => {}; sim.stage.render(0, up); cam.updateProjectionMatrix = upd; c.drawImage(sim.stage.renderer.domElement, 0, 0, W, H); res.push([v.a, S.toDataURL('image/jpeg', 0.86)]);
+      }
+      return res;
+    }, [L.slice(i, i + 10), W, H, up]);
+    for (const [a, u] of r) fs.writeFileSync(`${out}/g_${a}.jpg`, Buffer.from(u.split(',')[1], 'base64'));
+  }
+  if (errs.length) console.log(errs.slice(0, 3).join('\n')); await b.close();
 })();
