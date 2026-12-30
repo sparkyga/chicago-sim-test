@@ -6,7 +6,7 @@ import collections, glob, json, os, re, sys
 D = os.environ.get('OUT', '/tmp/v2out') + '/photos'; F = 'n see floors steps roof wall trim bay door entry windows heads edge ground note leaf front'.split()
 BRICK = 'red darkred orange rose brown darkbrown tan yellow cream grey black white'.split(); STONE = 'limestone greystone tan brown grey white cream'.split(); PAINT = 'white cream yellow tan beige lightgrey grey darkgrey black lightblue blue darkblue sage green darkgreen brown red pink purple orange'.split()
 OK = dict(see='[yphw]', floors=r'\d+(\+a[\d-]?)?(\+b)?', steps=r'\d+', roof='flat|gable|side|hip|mansard', wall=r'(brick|stone|boards|shingles|stucco|panels|concrete) \w+', trim='white|cream|grey|black|brown|green|red|=|\\w+', bay=r'none|(slant|square|round) (L|C|R|LR|LCR) \d(-\d+)?', door=r'L|C|R|LL|CC|RR|L\+R|L\+C|C\+R|L\+C\+R', entry='flat|recess|hood|porch|piers|full|stack|awning',
-    windows=r'(tall|pair|triple|wide|small|french|steel|slider) (\d+|-)( [\w-]+)?', heads='stone|arch|round|hood|brick|wood|none', edge='plain|cornice|stone|step|piers|curve|gable|eave', ground=r'home|garage|blank|shop.*|other.*', note='.*', leaf=r'\w+', front=r'(\w+|-)/(\w+|-)')
+    windows=r'(tall|pair|triple|wide|small|french|steel|slider) (\d+|-)( [\w-]+)?', heads='stone|arch|round|hood|brick|wood|none', edge=r'plain|cornice( \w+)?|stone|step|piers|curve|gable|eave', ground=r'home|garage|blank|shop.*|other.*', note='.*', leaf=r'\w+', front=r'(\w+|-)/(\w+|-)')
 LEAF = 'red darkred orange yellow green darkgreen turquoise blue darkblue purple white cream grey black brown wood glass'.split()
 def line(s):
     v = [a.strip() for a in s.strip().strip('`').split('|')]

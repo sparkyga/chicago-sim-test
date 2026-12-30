@@ -434,7 +434,7 @@ export function buildFacades(p: Pack, land?: { at(x: number, z: number): number 
               if (k + 2 === line.length && t1 === null) piece(cap(m1 + 0.012, m, d), cap(m1 + 0.012, m, -0.2), cap(m1 + 0.012, t, -0.2), cap(m1 + 0.012, t, d), cc);
             }
           }
-          if (L > 4.4 && !plain && (!corner || st === STYLE.CHURCH) && !lim0 && lim1 === L && L < (K.plan || K.mill ? 160 : 90) && ground) for (let part = 0, S = L / F.n; part < F.n; part++) {
+          if (L > ((a as { page?: unknown[] }).page?.[b] ? 3.4 : 4.4) && !plain && (!corner || st === STYLE.CHURCH) && !lim0 && lim1 === L && L < (K.plan || K.mill ? 160 : 90) && ground) for (let part = 0, S = L / F.n; part < F.n; part++) {
             /** Brick over the edge of the roof, from one point of a line to the next, capped with stone, o metres out from the wall. */
             const raise = (line: [number, number][], o: number) => { for (let k = 0; k + 1 < line.length; k++) {
               const [m0, h0] = line[k], [m1, h1] = line[k + 1], lip = o + 0.05;

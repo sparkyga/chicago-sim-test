@@ -43,6 +43,9 @@ class Pics:
         s.all = [p for l in {p[2]: p for l in L for p in l}.values() for p in [l]]; s.tree = shapely.STRtree(shapely.points([(p[0], p[1]) for p in s.all]))
     def near(s, g, r): return [s.all[i] for i in s.tree.query(g, predicate='dwithin', distance=r)]
 
+def upright(p):
+    """World to camera. Flat pictures that were taken upside down come turned round already."""
+    R = rot(p[5]); return np.diag([-1, -1, 1]) @ R if not p[4] and R[1, 2] > 0.3 else R
 def rot(r):
     r = np.array(r, float); a = np.linalg.norm(r)
     if a < 1e-9: return np.eye(3)
@@ -78,7 +81,7 @@ def sight(p, h, b, H, T):
     slant = math.degrees(math.atan2(abs(along), out))
     if slant > 48: return None
     if not p[4]:  # a flat picture has to hold the front
-        R = rot(p[5]); q = R @ np.array([m[0] + r[0] * mid - p[0], m[1] + r[1] * mid - p[1], 0.0]); f = (p[6] or [0.7])[0]
+        R = upright(p); q = R @ np.array([m[0] + r[0] * mid - p[0], m[1] + r[1] * mid - p[1], 0.0]); f = (p[6] or [0.7])[0]
         if q[2] <= 0 or abs(q[0] / q[2]) * f > 0.42 or p[7] not in ('perspective', 'fisheye', 'brown'): return None
         half = min(math.hypot(out, along), 60); need = math.atan2(w / 2, half); have = 0.5 / f if p[7] != 'fisheye' else 0.5 / f
         if need > have * 0.8: return None
@@ -88,7 +91,7 @@ def sight(p, h, b, H, T):
     if clear < 2: return None
     y, mo = int(p[3][:4]), int(p[3][5:7]); px = p[8] / 360 if p[4] else p[8] * (p[6] or [0.7])[0] * math.pi / 180
     fine = math.degrees(w / math.hypot(out, along)) * px  # pixels the front is wide
-    return (0 if p[4] else 18) + LEAF.get(mo, 9) * 1.6 + max(0, 2024 - y) * 2.2 + slant * 0.4 + max(0, slant - 26) * 1.5 + max(0, 230 - fine) * 0.05 + (3 - clear) * 8 + max(0, 9 - out) * 1.5
+    return (0 if p[4] else 18 if p[3] != '2019-07-15' else 60) + LEAF.get(mo, 9) * 1.6 + max(0, 2024 - y) * 2.2 + slant * 0.4 + max(0, slant - 26) * 1.5 + max(0, 230 - fine) * 0.05 + (3 - clear) * 8 + max(0, 9 - out) * 1.5
 
 def raw(p):
     from PIL import Image
@@ -102,7 +105,7 @@ def straight(a, p, h, ground, top, size, side=0.3, eye=2.4, foot=1.6, sky=2.2, s
     W, Hh = size; m, n, r = h['m'], h['n'], h['r']; w = h['u1'] - h['u0']; mid = (h['u0'] + h['u1']) / 2; wide = max(w * (1 + 2 * side), 10); tall = top + foot + sky; s = min(W / wide, Hh / tall); wide, tall = W / s, Hh / s
     U = mid - shift + (np.arange(W) + 0.5) / s - wide / 2; Y = -foot + tall - (np.arange(Hh) + 0.5) / s
     UU, YY = np.meshgrid(U, Y); vx = m[0] + r[0] * UU - p[0]; vy = m[1] + r[1] * UU - p[1]; vz = YY - eye
-    R = rot(p[5]); X = R[0, 0] * vx + R[0, 1] * vy + R[0, 2] * vz; Yc = R[1, 0] * vx + R[1, 1] * vy + R[1, 2] * vz; Z = R[2, 0] * vx + R[2, 1] * vy + R[2, 2] * vz
+    R = upright(p); X = R[0, 0] * vx + R[0, 1] * vy + R[0, 2] * vz; Yc = R[1, 0] * vx + R[1, 1] * vy + R[1, 2] * vz; Z = R[2, 0] * vx + R[2, 1] * vy + R[2, 2] * vz
     ih, iw = a.shape[:2]
     if p[4]: x = (0.5 + np.arctan2(X, Z) / (2 * math.pi)) * iw - 0.5; y = (0.5 + np.arctan2(Yc, np.hypot(X, Z)) / math.pi) * ih - 0.5; bad = None
     else:

@@ -60,6 +60,9 @@ def page(l, b, j, old):
         u_ = (wall - base - edge) / fl
         if u_ > 4.3 and flat and b['h'] < 17 and j['w'] < 16 and l['see'] == 'y':  # the survey measured a top floor that stands back from the street, and the front ends lower
             p['cut'] = round(base + n * 3.35 + edge + (1.6 if l['roof'] == 'mansard' else 0.2), 1); u_ = 3.3
+        if u_ > 4.4 and l['roof'] == 'gable' and b['roof'] and fl < 3 and j['w'] < 11 and b['poly'].area < 260:  # a storey and a half: the windows upstairs begin in the wall and end in the triangle, so the edge of the roof hangs lower than the survey guessed
+            e_ = max(base + fl * 3.3 + edge, b['h'] - 1.25 * j['w'] / 2); m_ = front(b)['n']; u_ = (e_ - base - edge) / fl
+            if b['h'] - e_ > 1.5: p['gable'] = [round(e_, 1), round(b['h'], 1), round(math.degrees(math.atan2(m_[1], m_[0])) % 180)]
         if not 2.65 < u_ < 4.6: fl = None
     elif n == 1: fl = None
     elif not 2.65 < (wall - 4.2 - edge) / (n - 1) < 4.8: fl = None
@@ -70,9 +73,11 @@ def page(l, b, j, old):
     p['win'] = k if k in WIN else None; p['head'] = 'none' if p['kind'] == 'modern' else {'-': None}.get(l['heads'], l['heads']); old_ = year < 1945
     if p['kind'] == 'modern' and m == 'brick': p['head'] = 'stone'
     if p['kind'] == 'frame' and p['head'] in ('stone', 'brick', None): p['head'] = 'wood' if old_ else 'none'
-    e = l['edge']; peak = l['roof'] in ('gable', 'side', 'hip')
+    e, _, tin = l['edge'].partition(' '); peak = l['roof'] in ('gable', 'side', 'hip')
     p['top'], p['edge'] = ('gable', 'none') if peak or e == 'eave' and pitched else ('mansard', 'frieze') if l['roof'] == 'mansard' else {'plain': ('coping', 'none'), 'cornice': ('metal', 'frieze'), 'stone': ('stone', 'band'), 'step': ('step', 'none'), 'piers': ('piers', 'none'), 'curve': ('curve', 'none'), 'gable': ('gable', 'none'), 'eave': ('coping', 'none')}.get(e, (None, None))
-    if e == 'cornice' and not peak: p['metal'] = {'green': 'green', 'brown': 'brown', 'red': 'brown', 'white': 'cream', 'cream': 'cream', 'tan': 'cream'}.get('green' if 'green cornice' in note else 'black' if t in ('=', '-', 'cream') and re.search(r'(dark|black)[a-z ]* cornice', note) else t if m not in ('brick', 'stone') else 'black', 'black')
+    if e == 'cornice' and not tin and m in ('brick', 'stone') and (year >= 1915 or m == 'stone'): p['top'], p['edge'] = 'stone', 'band'; e = 'stone'  # by then the edge that stands out is of stone, or of the brick itself
+    if tin and e == 'cornice' and not peak: p['metal'] = {'green': 'green', 'darkgreen': 'green', 'turquoise': 'green', 'brown': 'brown', 'red': 'brown', 'darkred': 'brown', 'white': 'cream', 'cream': 'cream', 'tan': 'cream', 'beige': 'cream', 'lightgrey': 'cream', 'yellow': 'cream'}.get(tin, 'black')
+    elif e == 'cornice' and not peak: p['metal'] = 'green' if 'green cornice' in note else 'black' if t == 'black' or re.search(r'(dark|black)[a-z ]* cornice', note) else {'green': 'green', 'brown': 'brown', 'red': 'brown'}.get(t, 'cream' if m not in ('brick', 'stone') and t in ('white', 'cream', 'tan') else None)  # else the dice of the house decide, as they do for all
     bay = l['bay'].split(); p['bay'] = None if l['bay'] == '-' else {'none': 'none', 'slant': 'slant', 'square': 'square', 'round': 'turret' if re.search('turret|cone|tower', note) else 'slant'}[bay[0]]
     if len(bay) > 2 and (bay[2][-1] == '1' and (n > 1 or l['entry'] == 'full')): p['bay'] = 'none'  # a bow window in the garden floor is none that goes up the house
     d = l['door']; p['door'] = {'L': 2, 'C': 5, 'R': 8}.get(d[0]) if d != '-' and '+' not in d else None
@@ -187,23 +192,25 @@ def main():
         if p.get('cut'): more['high'] = p['cut'] + 0.001  # a millimetre more marks a height that was worked out here: the next run works it out again
         if p['more'] & 1 and 'high' not in more: more['high'] = round(b['h'] - 0.2, 1) + 0.001  # the front goes up as high as the highest that was measured
         if p.get('cut'): stat['ends lower'] += 1
-        rows.append((streets(b)[0], int((re.match(r'\d+', streets(b)[1]) or [0])[0]), j['at'], letters(p, j['date']), more, j['ad'], l['note'])); stat['pages'] += 1; stat[p['kind']] += 1; stat['wings'] += p['more2'] // 16; stat['hips'] += bool(p['hip']); stat['gables'] += bool(p['gable']); stat['floors unsure'] += p['floors'] is None and not p['more'] & 2
-    rows.sort(key=lambda r: r[:2]); print(dict(stat)); open(f'{D}/{part}/doubt.txt', 'w').write('\n'.join(doubt) + '\n')
+        rows.append((streets(b)[0], int((re.match(r'\d+', streets(b)[1]) or [0])[0]), j['at'], letters(p, j['date']), more, j['ad'], l['note'], old if old and 'at' in old else None)); stat['pages'] += 1; stat[p['kind']] += 1; stat['wings'] += p['more2'] // 16; stat['hips'] += bool(p['hip']); stat['gables'] += bool(p['gable']); stat['floors unsure'] += p['floors'] is None and not p['more'] & 2
+    os.makedirs(f'{D}/{part}', exist_ok=True); rows.sort(key=lambda r: r[:2]); print(dict(stat)); open(f'{D}/{part}/doubt.txt', 'w').write('\n'.join(doubt) + '\n')
     if os.environ.get('DRY'): return
     js = lambda m: ', { ' + ', '.join(f"{k}: " + (f"0x{v:06x}" if k == 'roof' else f"'{v}'" if isinstance(v, str) else str(v).lower() if isinstance(v, bool) else '[' + ', '.join(f'{q:g}' for q in v) + ']' if isinstance(v, list) else f'{v:.7g}') for k, v in m.items()) + ' }' if m else ''
     clean = lambda s: re.sub(r'\s+', ' ', re.sub(r'[^\x20-\x7e]', '', s)).strip(' -')
+    files = {g: open(g).read() for g in glob.glob('src/world/book/*.ts') if not g.endswith(('-photos.ts', 'photo.ts', 'index.ts', 'shelf.ts'))}; first = dict(files); stuck = set()
+    for o in gone:
+        for g in files:
+            if (t := without(files[g], o['at'])) is not None: files[g] = t.replace('([] as const)', '([] as any[])'); break
+        else:
+            r = next(r for r in rows if r[-1] is o); rows.remove(r); stuck.add(tuple(r[2])); doubt.append(f"{o['at'][0]},{o['at'][1]}  {r[5]}  its guessed page is made in a loop of {o['file']}: take it out there by hand and run again  ({o['what'][:80]})")
+    open(f'{D}/{part}/doubt.txt', 'w').write('\n'.join(doubt) + '\n')
+    for g, t in files.items():
+        if t != first[g]: open(g, 'w').write(t)
     text = {tuple(r[2]): f"  [{r[2][0]:g}, {r[2][1]:g}, '{r[3]}'{js(r[4])}], // {r[5]}{': ' + clean(r[6]) if clean(r[6]) else ''}" for r in rows}
-    tried = {tuple(best[i][1]['at']) for i in best}; text |= {k: v[0] for k, v in had.items() if k not in text and k not in tried}
+    tried = {tuple(best[i][1]['at']) for i in best}; text |= {k: v[0] for k, v in had.items() if k not in text and k not in tried and k not in stuck}
     street = lambda q: (lambda a: (re.sub(r'^[\d-]+ ', '', a), int((re.match(r'\d+', a) or [0])[0])))(q.split('], // ')[1].split(':')[0]); body = ''.join(q + '\n' for q in sorted(text.values(), key=lambda q: (street(q), q)))
     open(f, 'w').write(f"import {{ photos }} from './photo';\n\n/** Fronts read off street photos, one line a house (see photo.ts). Written by .v2/photos/book.py: a house that needs more gets a page of its own in another file and leaves this one. */\nexport const seen = photos([\n{body}]);\n")
     name = re.sub(r'\W', '', part) + 'Photos'; sh = open('src/world/book/shelf.ts').read()
     if f"'./{part}-photos'" not in sh: sh = sh.replace('Record<string, Part<Page[]>> = {\n', f"Record<string, Part<Page[]>> = {{\n  {name}: part(() => import('./{part}-photos'), (m) => m.seen),\n"); open('src/world/book/shelf.ts', 'w').write(sh)
-    left = 0; files = {g: open(g).read() for g in glob.glob('src/world/book/*.ts') if not g.endswith(('-photos.ts', 'photo.ts', 'index.ts', 'shelf.ts'))}; first = dict(files)
-    for o in gone:
-        for g in files:
-            if (t := without(files[g], o['at'])) is not None: files[g] = t; break
-        else: left += 1; print('not found in any file:', o['at'], o['what'][:60])
-    for g, t in files.items():
-        if t != first[g]: open(g, 'w').write(t)
-    print(len(text), 'pages in', f, '|', len(gone) - left, 'guessed ones taken out', '|', len(doubt), 'left alone, see', f'{D}/{part}/doubt.txt')
+    print(len(text), 'pages in', f, '|', len(gone) - len(stuck), 'guessed ones taken out', '|', len(doubt), 'left alone, see', f'{D}/{part}/doubt.txt')
 if __name__ == '__main__': main()
