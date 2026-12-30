@@ -15,6 +15,7 @@ import { LANDINGS } from './landings';
 import { boreAt, boxOf, lid, roofAt, type Bore } from './bores';
 import { treadAt, Walks } from './walk';
 import { Green } from './green';
+import { EDGE } from '../render/species';
 import { BANKS, FENCES, PEN, ROOFS, TURF, WANT, type Grown } from './build/grow';
 import type { Room } from './build/carve';
 import { dips } from './build/mouths';
@@ -493,6 +494,8 @@ export class World {
    *  (x0, z0) to (x1, z1). Where the survey took a truss or an arch for the road. `was` is what the slab measures on the map, two cross-sections of
    *  [along, outer left, left curb, right curb, outer right], and `to` where these four lines belong. Call it while the module registers. */
   level(ring: [number, number][], line: [number, number, number, number], y: [number, number][], was?: number[][], to?: number[]) { this.levels.push({ ring, line, y, was, to }); }
+  /** Ground that modules make something else of (landmarks/ground.ts): a ring, its box and which class becomes which. The workers have to know, or trees and gardens would stand on it. */
+  laid: { ring: [number, number][]; box: number[]; to: Record<number, number> }[] = [];
   private saplings: number[][] = [];
   /** A tree of a module's own, with its height and the radius of its crown. Its species follows from place and measures like that of a mapped one (`speciesAt` in
    *  render/species.ts): most broad ones under 6.5 m are crab apples. `clearing` does not touch it. Call it while the module registers. */
@@ -514,7 +517,7 @@ export class World {
   private afloat(x0: number, z0: number) { const s = this.man.chunk; return this.rafts.filter(({ line: l, r }) => Math.max(l[0], l[2]) + r + 3 > x0 && Math.min(l[0], l[2]) - r - 3 < x0 + s && Math.max(l[1], l[3]) + r + 3 > z0 && Math.min(l[1], l[3]) - r - 3 < z0 + s).map(({ line: l, r, y, path }) => [l[0] - x0, l[1] - z0, l[2] - x0, l[3] - z0, r, y, path]); }
 
   /** Everything that modules have asked of the map, in the order they did. */
-  get asked(): unknown[][] { return [this.clearings, this.cuts, this.pens, this.lows, this.faces, this.grades, this.caps, this.carvings, this.lifts, this.levels, this.saplings, this.rafts, this.bores, this.onChunk]; }
+  get asked(): unknown[][] { return [this.clearings, this.cuts, this.pens, this.lows, this.faces, this.grades, this.caps, this.carvings, this.lifts, this.levels, this.saplings, this.rafts, this.bores, this.laid, this.onChunk]; }
   private order: number[][] = [];
   /** Places in the order of registration for `n` modules, some of which come later: what they ask of the map, and the sites they add to `sites`, is put where it would stand if all had come at once. Where two want
    *  something different of the same spot, the order decides. */
@@ -566,7 +569,7 @@ export class World {
       for (let v = Math.max(0, Math.ceil((b[1] - z0) / 2)); v <= Math.min(128, (b[3] - z0) / 2); v++) for (let u = Math.max(0, Math.ceil((b[0] - x0) / 2)); u <= Math.min(128, (b[2] - x0) / 2); u++) lift[v * 129 + u] = Math.max(lift[v * 129 + u], low(x0 + u * 2, z0 + v * 2) * 100);
     }
     const level = this.levels.filter((c) => c.ring.some(([x, z]) => x > x0 - 90 && x < x0 + s + 90 && z > z0 - 90 && z < z0 + s + 90)).map((c) => ({ y: c.y, was: c.was, to: c.to, line: c.line.map((v, n) => v - (n % 2 ? z0 : x0)), ring: new Float32Array(c.ring.flatMap(([x, z]) => [x - x0, z - z0])) }));
-    return { type: 'near', url: this.abs(`c/${i}_${j}.bin`), chunk: k, looks: this.abs('houses.bin'), size: s, at: [x0 + s / 2, z0 + s / 2], want, cover: base ? undefined : this.green.cover(k), clear, cut, hung, grade, level, cap, lift, face, land, float, plant, rooms: this.roomsIn(x0, z0), pierce: this.under(x0, z0)?.filter((b) => !b.roof).map((b) => new Float32Array(b.p.flatMap(([x, z]) => [x - x0, z - z0]))), lids: this.under(x0, z0)?.filter((b) => b.roof).map((b) => ({ ...b, run: undefined, p: b.p.map(([x, z, y]): [number, number, number] => [x - x0, z - z0, y]) })) };
+    return { type: 'near', url: this.abs(`c/${i}_${j}.bin`), chunk: k, looks: this.abs('houses.bin'), size: s, at: [x0 + s / 2, z0 + s / 2], want, cover: base ? undefined : this.green.cover(k), clear, cut, hung, grade, level, cap, lift, face, land, float, plant, wide: this.crop(x0, z0), laid: this.laid.filter(({ box: b }) => b[0] < x0 + s && b[1] > x0 && b[2] < z0 + s && b[3] > z0).map((l) => ({ ring: new Float32Array(l.ring.flatMap(([x, z]) => [x - x0, z - z0])), to: l.to })), rooms: this.roomsIn(x0, z0), pierce: this.under(x0, z0)?.filter((b) => !b.roof).map((b) => new Float32Array(b.p.flatMap(([x, z]) => [x - x0, z - z0]))), lids: this.under(x0, z0)?.filter((b) => b.roof).map((b) => ({ ...b, run: undefined, p: b.p.map(([x, z, y]): [number, number, number] => [x - x0, z - z0, y]) })) };
   }
 
   private attach(k: number, r: NearResult, want: number) {
@@ -725,6 +728,10 @@ export class World {
   private mapped(x: number, z: number): number {
     const { w, h, res } = this.man.overview, u = Math.floor((x - this.man.x0) / res), v = Math.floor((z - this.man.z0) / res);
     return u < 0 || v < 0 || u >= w || v >= h ? C.NONE : this.overview[v * w + u];
+  }
+  /** The same of a block and EDGE cells around it, for its worker. */
+  private crop(x0: number, z0: number): Uint8Array {
+    const { res } = this.man.overview, n = this.man.chunk / res + 2 * EDGE, out = new Uint8Array(n * n); for (let v = 0; v < n; v++) for (let u = 0; u < n; u++) out[v * n + u] = this.mapped(x0 + (u - EDGE + 0.5) * res, z0 + (v - EDGE + 0.5) * res); return out;
   }
   /** Lake or city past the mapped area. Out on the lake there are no chunks. */
   private afar(x: number, z: number): number {
