@@ -76,7 +76,7 @@ for d in sys.argv[1:]:
         if hung or at in ORIELS or at in DECKS: p.update(made=True, bay='none', porch='none')  # the walls stay flat behind what hangs on them
         note = re.sub(r'\s+', ' ', r.get('note') or r.get('front') or '').strip(); note = (note if len(note) < 190 else note[:190].rsplit(' ', 1)[0]).rstrip('.;:, '); year = shots[n]['date'][:4] if n in shots else '2022'
         old_what = old.get('what', ''); m = re.search(r'\b(1[89]\d\d|20[0-2]\d)s?\b', old_what.split(':')[0]); a = re.sub(r'^(\S+) (North|South|West|East) (.*?) (Street|Avenue|Parkway|Place|Road|Boulevard|Drive|Court)\b', lambda q: f'{q[1]} {q[2][0]} {q[3]}', address).strip()
-        p['what'] = f"{a}{', ' + m[1] if m else ''}: {note + '; ' if note else ''}street photo of {year}"; store[at] = dict(old={**old, 'part': None}, page=p); told['page'] += 1
+        p['what'] = f"{a}{', ' + m[1] if m else ''}: {note + '; ' if note else ''}photo of {year}"; store[at] = dict(old={**old, 'part': None}, page=p); told['page'] += 1
 def js(v): return json.dumps(v, ensure_ascii=False) if not isinstance(v, str) else "'" + v.replace('\\', '').replace("'", '’') + "'"
 def line(p): return '  { ' + ', '.join(f"{a}: {('0x%06x' % p[a]) if a in ('wall', 'side', 'roof', 'box') else '[' + ', '.join(js(m) for m in p[a]) + ']' if a in ('marks', 'at') else js(p[a])}" for a in ORDER if a in p and p[a] is not None and p[a] is not False) + ' },'
 print(told, len(store), 'pages in all')
