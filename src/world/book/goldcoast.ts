@@ -6,7 +6,7 @@ const by: Omit<Page, 'at' | 'what'> = { made: true, base: 0, top: 'coping', edge
 /** Town houses that were built in one go: Sutton Place, the gardens at 55 W Goethe, the row on the garage at 1000 N State. */
 const SUTTON = { kind: 'brick', floors: 4, high: 12.4, base: 0.3, flat: true, shop: false, wall: 0x7d6152, side: 0x7d6152, trim: 'dark', win: 'wide', head: 'none', frame: 'bronze', top: 'coping', edge: 'none', marks: [], bay: 'none', porch: 'none' } satisfies Partial<Page>;
 const GOETHE = { kind: 'brick', floors: 3, base: 0.6, flat: true, shop: false, wall: 0x98604b, side: 0x98604b, trim: 'limestone', win: 'triple', head: 'stone', frame: 'white', top: 'coping', edge: 'band', marks: ['belt'], bay: 'none', porch: 'hood' } satisfies Partial<Page>;
-const STATE = { kind: 'brick', floors: 6, base: 0.3, flat: true, shop: false, wall: 0x8d6350, side: 0x8d6350, trim: 'limestone', win: 'pair', head: 'none', frame: 'black', top: 'coping', edge: 'band', marks: ['belt'], bay: 'none', porch: 'none' } satisfies Partial<Page>;
+const STATE = { made: true, kind: 'brick', floors: 6, base: 0.3, flat: true, shop: false, wall: 0x8d6350, side: 0x8d6350, trim: 'limestone', win: 'pair', head: 'none', frame: 'black', top: 'coping', edge: 'band', marks: ['belt'], bay: 'none', porch: 'none' } satisfies Partial<Page>;
 
 /** Gold Coast. */
 export const goldcoast: Page[] = [
@@ -285,7 +285,7 @@ export const goldcoast: Page[] = [
   { at: [1728, 1337], what: '1400 N State, 1960: brown grey frames and balconies', kind: 'towerConcrete', floors: 17, wall: 0x9a8e80, side: 0x9a8e80, round: true, win: 'slider', frame: 'black' },
   { at: [1810, 1445], what: '1340 N Astor, Astor House, 1969: brown brick with stacks of white balconies', kind: 'towerConcrete', wall: 0x8f6f5e, side: 0x8f6f5e, round: true, win: 'slider', frame: 'black' },
   { at: [1808, 1372], what: '1 E Schiller, 1963: brown walls between pale edges', kind: 'towerConcrete', floors: 21, wall: 0xa49584, side: 0xa49584, round: true, win: 'slider', frame: 'black' },
-  { at: [1721, 1113], what: '1516 N State, 1974: pale concrete (street photo of 2023)', kind: 'towerGlass', floors: 19, wall: 0xd2c4b4, side: 0xd5d0c6, round: true, win: 'french', frame: 'black', type: 'balconies' },
+  { at: [1721, 1113], what: '1516 N State, 1974: pale concrete (street photo of 2023)', kind: 'towerGlass', floors: 19, wall: 0xd2c4b4, side: 0xd5d0c6, round: true, win: 'french', frame: 'black', type: 'balconies', made: true },
   { at: [1788, 1140], what: '1501 N State, the Warvick, 1974: light grey concrete (street photo of 2023)', kind: 'towerConcrete', floors: 24, wall: 0xd0ccc4, side: 0xbdb9b1, round: true, win: 'wide', frame: 'black', type: 'balconies' },
   { at: [1792, 1209], what: '1445 N State, 1961: light grey, balconies on all sides', kind: 'towerConcrete', floors: 27, wall: 0xb9b5ae, side: 0xb9b5ae, round: true, win: 'slider', frame: 'black' },
   { at: [1830, 1269], what: '1430 N Astor, 1974: white, with a blank wall to the south', kind: 'towerConcrete', floors: 19, wall: 0xeeebe5, side: 0xeeebe5, round: true, win: 'slider', frame: 'black' },
@@ -412,7 +412,7 @@ export const goldcoast: Page[] = [
   { at: [1678, 1245], what: '1435 N Dearborn: cream brick flats with panels of slate', kind: 'modern', floors: 4, flat: true, wall: 0xc1ab80, side: 0xb39c74, ...by },
   { at: [1676, 1237.5], what: '1437 N Dearborn, 1889: brown stone and brick, a green pediment', kind: 'brick', floors: 3, high: 9.9, flat: true, wall: 0x86705f, side: 0x80604f, ...by },
   { at: [1688, 1630], what: '1247 N Dearborn: brown brick, a tower of windows framed in wood', kind: 'modern', floors: 4, flat: true, wall: 0x76614f, side: 0x76614f, ...by },
-  { at: [1616, 1328], what: '50 W Schiller: brown brick and stone, three tall arched windows', kind: 'brick', floors: 4, high: 15.4, flat: true, wall: 0x7b5c4c, side: 0x7b5c4c, ...by },
+  { at: [1616, 1328], what: '50 W Schiller: brown brick and stone, three tall arched windows (street photo of 2019)', kind: 'brick', floors: 3, high: 13.4, flat: true, wall: 0x8f5442, side: 0x7b5c4c, ...by, made: true, top: 'coping', edge: 'none' },
   { at: [1986.7, 1488], what: '61 E Banks, 2018, by Booth Hansen: pale cast stone, bays of blue glass in dark metal', kind: 'towerConcrete', floors: 8, wall: 0xd6d4cc, side: 0xd6d4cc, round: true, win: 'wide', frame: 'black', marks: [], made: true },
   { at: [2198, 2246], what: 'The Palmolive Building, 919 N Michigan, 1929, by Holabird and Root: limestone in steps, a beacon on the roof', kind: 'towerOld', wall: 0xc7c0b0, side: 0xc7c0b0, round: true, trim: 'limestone', win: 'pair', marks: [], made: true },
   { at: [2485, 2148], what: '999 N Lake Shore Drive, 1912, by Benjamin Marshall: red brown brick and stone under a dark mansard', kind: 'towerOld', floors: 10, wall: 0x86604f, side: 0x86604f, round: true, trim: 'limestone', top: 'mansard' },
