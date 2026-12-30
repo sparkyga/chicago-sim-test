@@ -207,7 +207,7 @@ vec4 shopRoom(vec2 p, vec2 eye, int tr, float r, float px) {
 ${BACKS}
 void facade(inout vec3 col, inout vec3 glow, vec3 N, vec3 V, vec4 inf, vec4 lk, vec4 F, vec3 wp, float pu, float pv) {
   float b0 = floor(inf.x / 16.0), st = inf.x - b0 * 16.0, lv = max(1.0, mod(inf.z, 64.0)), spare = mod(floor(inf.z / 64.0), 4.0) * 0.4, sd = inf.w;
-  int front = int(b0 + 0.5), plan = int(inf.z / 256.0 + 0.001); b0 *= 0.15; // plan: PLAN in look.ts, only on houses by rule until 1945
+  int front = int(b0 + 0.5), plan = int(inf.z / 256.0 + 0.001); b0 *= 0.15; // plan: PLAN in look.ts, only on houses by rule until 1945 and since 1980
   int fl = int(inf.y + 0.5), kind = fl & 3, L0 = int(lk.x + 0.5), L1 = int(lk.y + 0.5), mark = st < 0.5 ? 0 : int(lk.z + 0.5), win = L0 & 7, head = (L0 >> 3) & 7, orn = L0 >> 6;
   bool ground = (fl & 16) != 0, shopH = (fl & 8) != 0, shop = shopH && kind == 2 && ground, ent = (fl & 4) != 0, bay = (fl & 32) != 0;
   if (shopH) b0 = 0.0; // a shop is on a level with the sidewalk, and the number says what its front is like
@@ -329,7 +329,7 @@ void facade(inout vec3 col, inout vec3 glow, vec3 N, vec3 V, vec4 inf, vec4 lk, 
   lay = kind == 2 && !bay ? plan & 3 : 0;
   if (lay > 0) { // one window over the door, the others in what is left beside it
     float dx = lk.w / 255.0 * L, near = min(dx, L - dx), cd = abs(dx - L * 0.5) < 0.7 ? min(L * 0.36, 2.5) : 2.0 * min(near, 1.3), s = u > dx ? 1.0 : -1.0, room = (s > 0.0 ? L - dx : dx) - cd * 0.5;
-    if (abs(u - dx) < cd * 0.5 || room < 1.3) { iu = 0.0; fu = u - dx; cw = cd; ww = min(lay == 2 ? 1.0 : 0.88, 2.0 * near - 0.4); m2 = 1.0; if (win == 1 || win == 2 || win == 5) win = 0; if ((plan & 4) != 0) low = 0.22; }
+    if (abs(u - dx) < cd * 0.5 || room < 1.3) { iu = 0.0; fu = u - dx; cw = cd; ww = min(lay == 2 ? 1.0 : 0.88, 2.0 * near - 0.4); m2 = 1.0; if (win == 1 || win == 2 || win == 5 || win == 7) { if (win == 7) s0 = 0.72; win = 0; } if ((plan & 4) != 0) low = 0.22; }
     else {
       float m = max(1.0, floor((room - 0.02) / (win == 0 || win == 3 ? (lay == 2 ? 1.85 : 2.3) : sp - 0.2))); cw = room / m; float t = (abs(u - dx) - cd * 0.5) / cw; iu = min(floor(t), m - 1.0); fu = (t - iu - 0.5) * cw * s; iu += s > 0.0 ? 1.0 : 9.0;
       if (win == 0 && m < 1.5 && cw > 2.7) { win = 1; ww = 1.9; m2 = 2.0; } else if (win == 1 && cw < 1.9 || win == 2 && cw < 2.0 || win == 5 && cw < 1.9) { win = 0; ww = 1.05; m2 = 1.0; } else if (win == 2 && cw < 2.6) { win = 1; m2 = 2.0; }

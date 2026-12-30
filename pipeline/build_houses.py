@@ -155,19 +155,20 @@ def kind_of(s, y, wall, part, pitched, h, area, size, key):
         return s
     if y >= 1985 or s == MODERN:
         if area > 420 and h > 9 or h > 14.5:
-            return MODERN
-        if wall == 1 or wall == 0 and pitched and h < 11.5 and r > 0.7:
-            return FRAME
-        brick, stone = (0.72, 0.04) if 0 < y < 1998 else (0.52, 0.08) if y < 2009 else (0.34, 0.14)
-        if wall == 3 and r > 0.8:
-            return FRAME
-        return BRICK if r < brick else GREYSTONE if r < brick + stone else MODERN
+            return MODERN  # of brick or not says its colour, see below
+        # Brick, stone, boards, the rest panels: 1,740 pages by decade, record and roof, with half of their panels taken for brick, for of 100 new fronts on street photos of 2022 only 6 have panels.
+        # What the county calls wood is often a wooden house behind a front of brick.
+        late = 0 if 0 < y < 1998 else 1 if y < 2009 else 2
+        brick, stone, wood = ((0.86, 0.05, 0.02), (0.8, 0.05, 0.02), (0.56, 0.07, 0.02))[late] if wall in (0, 2, 4) else ((0.5, 0, 0.45), (0.38, 0, 0.55), (0.2, 0, 0.65))[late] if wall == 1 else ((0.5, 0, 0.42), (0.75, 0.07, 0.05), (0.4, 0, 0.35))[late]
+        if pitched and wall in (0, 1) and late:
+            brick, wood = brick - 0.1, wood + 0.1
+        return BRICK if r < brick else GREYSTONE if r < brick + stone else FRAME if r < brick + stone + wood else MODERN
     if wall == 0:
         if y < 1940 and pitched and h < 11.5:
             wall = 1 if r < (0.72, 0.6, 0.42, 0.1)[part] else 2
         elif y < 1940 and h < 7.2 and size < 4:
             wall = 1 if r < (0.4, 0.3, 0.15, 0.0)[part] else 2
-    if wall == 1 or wall == 3 and r < 0.45:
+    if r < (0, 0.95 if pitched else 0.8, 0, 0.55 if pitched else 0.2, 0.2)[wall]:
         return FRAME
     stone = 0 if h < 7.2 or y >= 1945 else (0.07, 0.33, 0.17, 0.4)[part] * (1 if 1886 <= y < 1912 else 0.5)
     return GREYSTONE if dice(key, "stone") < stone else BRICK
@@ -427,8 +428,11 @@ def main():
     for g in roots.tolist():
         key, y, w, part = B[g]["id"], int(yr[g]), int(max((wall[i] for i in members[g]), key=lambda v: v > 0)), part_of_city(*mid[g])
         s = kind_of(st[g], y, w, part, bool(pitched[g]), h[g], area[g], size[g], key)
-        k = {FRAME: "frame", GREYSTONE: "greystone", MODERN: "modern"}.get(s, "brick")
         born = y or (2002 if s == MODERN else 1895)
+        # Large blocks since 1985 are mostly of brick, too. Their colour is one of face brick then, and look.ts gives them no panels.
+        k = {FRAME: "frame", GREYSTONE: "greystone", MODERN: "modern"}.get(s, "brick")
+        if s == MODERN and dice(key, "block") < (0.75 if born < 2009 else 0.5) and (area[g] > 420 and h[g] > 9 or h[g] > 14.5):
+            k = "brick"
         w_ = np.array(next(v for v in seen[k]["era"] if born < v[0])[1:], float) * (np.array(seen[k]["part"][part]) + 1) / (np.sum(seen[k]["part"], 0) + 4)
         by = [done[j] for j in sorted((j for j in beside_[g] if j in done), key=lambda j: ((mid[j] - mid[g]) ** 2).sum())]
         # Of ten colours and forty lots the pair that is least like what stands beside it. Two colours are alike under 12, two lots under 0.3.

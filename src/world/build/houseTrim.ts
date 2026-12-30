@@ -172,6 +172,7 @@ export function houseTrim(a: Pack['a'], size: number, S: Shape, H: HeightGrid, p
         const hits = (d: number, z: number) => { const x = X + nx * d - ux * z, q = Z + nz * d - uz * z, k = kind(x, q); return k >= 1 && k <= 6 || taken(x - c, q - c); };
         let room = 0; while (room < 7 && ![-w, 0.15 - w, -0.4, 0, 0.4, w - 0.15, w].some((z) => hits(room + 0.1, z))) room += 0.1; // for the steps, over their whole width
         let how: number = plain || !high && (K.porch === PORCH.PIERS || K.porch === PORCH.WIDE || K.porch === PORCH.STACK) || K.porch === PORCH.STACK && busy(b, X, Z, ux, uz, nx, nz, wp + 0.1, 2) ? PORCH.NONE : K.porch, y = g + 0.12, h0 = b0, end = 0;
+        if (how === PORCH.AWNING && b0 + 3.7 > H0 && !pageOf(a, b)) how = PORCH.HOOD; // its dome would stand over the edge of a low roof
         if (high) {
           // The porch only where its floor and the steps before it end before the sidewalk. Steps get steeper and the landing shorter where there is little room, as in `flight`.
           const deep = how === PORCH.PIERS ? 1.75 : how === PORCH.WIDE ? 1.9 : how === PORCH.STACK ? 1.7 : 0, ends = how === PORCH.WIDE ? [u - L + 0.12, u - 0.12] : /* along the whole front, around its bays */ [-reach(-1, wp), reach(1, wp)];
