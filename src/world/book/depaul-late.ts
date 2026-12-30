@@ -12,7 +12,6 @@ export const late: Page[] = [
   { at: [109.9, -1302.3], what: '2703 N Halsted, 2020: nearly black brick, two open balconies on every floor, a band of limestone over a nail studio (street photo)', ...today, base: 0.1, floors: 4, type: 'loggias', wall: 0x3f3632, side: 0x4a403a, trim: 'limestone', sells: 'nails', roof: 0xc3c0b8 },
   { at: [106.5, -1325.9], what: '2711 N Halsted, 2002: orange red brick over a ground floor of stone, open balconies with iron rails (street photo)', ...today, base: 0.1, floors: 4, type: 'loggias', wall: 0x9c5c47, side: 0xa08a72, trim: 'limestone', sells: 'realty', roof: 0xdcdad3 },
   { at: [106, -1349.2], what: '2719 N Halsted: orange brick, open balconies, a clinic behind plain glass in a stone front (street photo)', ...today, base: 0.1, floors: 4, type: 'loggias', wall: 0xa5694e, side: 0xa08a72, trim: 'limestone', sells: 'dentist', roof: 0x757371 },
-  { at: [138.3, -462.6], what: '2317 N Halsted, 1889: rough limestone, an arched window beside the door, small windows of a basement (street photo)', kind: 'greystone', floors: 3, base: 1.3, flat: true, wall: 0xc9bda2, side: 0xa08a72, trim: 'limestone', frame: 'white', win: 'wide', head: 'round', top: 'stone', edge: 'frieze', marks: ['belt', 'rough', 'garden'], bay: 'none', porch: 'none', roof: 0xdcdad3 },
   // Lincoln Avenue.
   { at: [-98.3, -831.5], what: '2503 to 2505 N Lincoln at Altgeld, 1893: 6 flats over three shops', ...store, floors: 3, wall: 0x8a4d3f, round: true, metal: 'black', bay: 'square', shop: true, roof: 0xdcdad3 },
   { at: [-79.0, -742.5], what: '2464 to 2466 N Lincoln, 1927: flats over a hot dog restaurant', ...store, floors: 3, wall: 0xa88c5e, win: 'triple', head: 'brick', top: 'step', edge: 'band', set: 3, sells: 'restaurant', roof: 0xdcdad3 },
@@ -24,18 +23,12 @@ export const late: Page[] = [
   // Fullerton Avenue and Diversey Parkway.
   { at: [-625.3, -618.9], what: '1136 W Fullerton, 2006: 4 flats, the lowest half in the ground; of one build with 1134', ...later, floors: 3, base: 1.3, wall: 0x7c4a3c, win: 'wide', top: 'stone', bay: 'square', marks: ['belt', 'garden'], roof: 0xc3c0b8 },
   { at: [-615.8, -619.2], what: '1134 W Fullerton, 2006: 4 flats, the lowest half in the ground; of one build with 1136', ...later, floors: 3, base: 1.3, wall: 0x7c4a3c, win: 'wide', top: 'stone', bay: 'square', marks: ['belt', 'garden'], roof: 0xc3c0b8 },
-  { at: [29.9, -1381.3], what: '801 to 817 W Diversey: a low store with a parking lot beside it, no licence of today', ...store, wall: 0xb7a27e, side: 0xb7a27e, win: 'wide', head: 'none', top: 'coping', edge: 'none', marks: [], shop: true, roof: 0xdcdad3 },
-  { at: [-175.8, -1388.5], what: '915 to 917 W Diversey, 1916: 6 flats', kind: 'brick', floors: 3, base: 0.9, flat: true, wall: 0x9c7b58, trim: 'limestone', frame: 'cream', win: 'triple', head: 'brick', top: 'step', edge: 'band', set: 3, marks: ['belt', 'garden'], bay: 'square', porch: 'hood', roof: 0xdcdad3 },
   // Wrightwood Avenue.
   { at: [-541.0, -1017.2], what: '1106 W Wrightwood, 2021: a house of four floors with its garage', ...today, floors: 4, base: 0.3, type: 'piers', wall: 0x4f4b48, trim: 'limestone', roof: 0xc3c0b8 },
   { at: [-585.1, -1018.5], what: '1120 W Wrightwood, 1999: a house of red brick', ...later, floors: 3, base: 1.5, wall: 0x8a4a3b, win: 'pair', top: 'gable', bay: 'square', marks: ['belt', 'garden'], roof: 0xdcdad3 },
   { at: [-592.3, -1017.0], what: '1122 W Wrightwood, 1999: a house with a front of limestone', ...lime, floors: 3, base: 1.5, wall: 0xcdc3ad, bay: 'slant', roof: 0xdcdad3 },
   { at: [-475.4, -1022.5], what: '1050 W Wrightwood, 2006: a house with a front of limestone', ...lime, floors: 3, wall: 0xc8bfaa, roof: 0xc3c0b8 },
-  { at: [10.3, -984.1], what: '823 W Wrightwood, 2011: 3 flats, a deck on the garage', ...today, floors: 4, type: 'balconies', wall: 0x74584a, trim: 'limestone', roof: 0x9c9a95 },
   { at: [33.0, -988.1], what: '817 W Wrightwood, 2007: a house of three floors, front of limestone', ...lime, floors: 3, base: 1.6, wall: 0xd0c8b4, bay: 'square', roof: 0x9c9a95 },
-  { at: [-81.1, -979.5], what: '857 W Wrightwood, 1998: flats', ...later, floors: 4, wall: 0xa3805c, win: 'pair', top: 'step' },
-  { at: [-88.6, -980.9], what: '859 W Wrightwood, 1995: 3 flats', ...later, floors: 4, wall: 0x8a4d3f, win: 'triple', top: 'stone', bay: 'square' },
-  { at: [-96.3, -982.2], what: '861 W Wrightwood, 1993: flats', ...later, floors: 4, wall: 0xaf9a78, win: 'wide', head: 'arch', top: 'gable', roof: 0xc3c0b8 },
   { at: [-224.5, -976.8], what: '931 to 933 W Wrightwood: part of 18 row houses round a yard', kind: 'brick', floors: 3, base: 0.9, flat: true, wall: 0x9a6550, trim: 'limestone', frame: 'white', win: 'pair', head: 'brick', top: 'stone', edge: 'band', marks: ['belt'], porch: 'hood', roof: 0xdcdad3 },
   { at: [-208.7, -977.1], what: '927 to 929 W Wrightwood: part of 18 row houses round a yard', kind: 'brick', floors: 3, base: 0.9, flat: true, wall: 0x9a6550, trim: 'limestone', frame: 'white', win: 'pair', head: 'brick', top: 'stone', edge: 'band', marks: ['belt'], porch: 'hood', roof: 0xc3c0b8 },
   // Racine Avenue.
@@ -48,9 +41,6 @@ export const late: Page[] = [
   { at: [-664.3, -50.9], what: '2119 N Racine, 2024: 2 flats, an iron fence, a deck on the roof', ...today, floors: 3, base: 1, type: 'piers', wall: 0x6d5a4e, trim: 'limestone', roof: 0xdcdad3 },
   { at: [-666.3, -73.7], what: '2127 N Racine, 2025: 2 flats', ...today, floors: 3, base: 1, type: 'grid', wall: 0xb9b0a0, roof: 0xdcdad3 },
   // Sheffield Avenue.
-  { at: [-285.6, -1077.1], what: '2623 N Sheffield, 2006: 6 flats', ...later, floors: 4, base: 0.3, wall: 0x8c4f41, win: 'triple', top: 'coping', bay: 'square', roof: 0xdcdad3 },
-  { at: [-291.5, -1296.5], what: '2727 to 2729 N Sheffield, 2006: 6 flats', ...later, floors: 3, base: 1.1, wall: 0xa78c68, win: 'wide', top: 'step', roof: 0xdcdad3 },
-  { at: [-293.6, -1347.8], what: '2743 N Sheffield, 2008: 8 flats with 2741', ...later, floors: 5, wall: 0x97634b, win: 'wide', head: 'brick', top: 'step', roof: 0xc3c0b8 },
   { at: [-346.2, -847.6], what: '2512 to 2520 N Sheffield: flats in the yard behind the street, wooden decks along the front (aerial photo)', kind: 'brick', floors: 3, base: 0.3, flat: true, wall: 0x9a6c55, trim: 'limestone', frame: 'white', win: 'french', head: 'none', top: 'coping', edge: 'none', marks: [], porch: 'slab', roof: 0xdcdad3 },
   { at: [-261.3, -137.1], what: '2145 N Sheffield, 2004: 3 flats', ...later, floors: 3, base: 1.1, wall: 0x85483a, win: 'triple', top: 'stone', bay: 'square', marks: ['belt', 'garden'] },
   { at: [-308.4, -58.2], what: '2118 N Sheffield, 2025: 2 flats', ...today, floors: 3, base: 1, type: 'piers', wall: 0x9a5f4b, trim: 'limestone', roof: 0xdcdad3 },
@@ -75,7 +65,6 @@ export const late: Page[] = [
   { at: [-47.9, 896.0], what: '1641 N Clybourn: flats over a shop', ...store, floors: 3, wall: 0x7d4a3c, metal: 'brown' },
   { at: [-558.7, 738.0], what: '1738 N Kingsbury: an office and store of two floors with a yard on both sides', kind: 'industrial', floors: 2, base: 0.1, flat: true, round: true, wall: 0xa89f90, side: 0xa89f90, trim: 'grey', frame: 'black', win: 'wide', head: 'none', top: 'coping', edge: 'none', marks: [], roof: 0xdcdad3 },
   { at: [-16.1, -120.4], what: '2138 N Dayton, 2019: one house over two lots, three floors, front of limestone', ...lime, floors: 3, wall: 0xd1c9b6, roof: 0xdcdad3 },
-  { at: [-203.8, -933.4], what: '2547 to 2555 N Lincoln at Lill, 1933: a garage that still mends cars', kind: 'industrial', floors: 1, base: 0.1, flat: true, round: true, wall: 0x8d5a45, side: 0x9a7a60, trim: 'limestone', frame: 'black', win: 'steel', head: 'brick', top: 'step', edge: 'band', marks: [] },
   { at: [-496.6, 645.0], what: '1135 W Wisconsin, 1972: a station of the power company, brick with few openings', kind: 'industrial', floors: 1, base: 0.1, flat: true, round: true, wall: 0x9d8a72, side: 0x9d8a72, trim: 'grey', frame: 'grey', win: 'small', head: 'none', top: 'coping', edge: 'none', marks: [] },
   { at: [23.2, 961.3], what: '810 to 824 W North, 1989: a low corner of shops for phones and hair', kind: 'store', base: 0.1, shop: true, flat: true, round: true, wall: 0xb9ab95, side: 0xb9ab95, trim: 'grey', frame: 'black', win: 'wide', head: 'none', top: 'coping', edge: 'none', marks: [], bay: 'none' },
 ];
