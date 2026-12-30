@@ -17,7 +17,7 @@ for k in K:
     j = J[str(k)]; b = by[j['id']]; h = front(b); m, n, r = h['m'], h['n'], h['r']; cx, cy = j['cam'][0] + j['shift'][0], j['cam'][1] + j['shift'][1]; w = h['u1'] - h['u0']; mid = (h['u0'] + h['u1']) / 2; top = max(b['h'], 5)
     wide, tall = max(w * 1.6, 10), top + foot + sky; s = min(496 / wide, 470 / tall); wide, tall = 496 / s, 470 / s; d = (cx - m[0]) * n[0] + (cy - m[1]) * n[1]; al = (cx - m[0]) * r[0] + (cy - m[1]) * r[1]
     V.append(dict(k=k, x=round(cx, 2), z=round(-cy, 2), y=round(b['gmed'] + 2.4, 2), yaw=round(math.atan2(n[0], -n[1]), 4), d=round(d, 2), l=round(mid - wide / 2 - al, 2), r=round(mid + wide / 2 - al, 2), b=round(-foot - 2.4, 2), t=round(tall - foot - 2.4, 2), size=[W, HH]))
-parts = [V[i::2] for i in range(2)]; ps = []
+parts = [V[i::3] for i in range(3)]; ps = []
 for i, q in enumerate(parts):
     if q: json.dump(q, open(f'{tmp}/v{i}.json', 'w')); ps.append(subprocess.Popen(['node', '.v2/photos/pairs.cjs', f'{tmp}/v{i}.json', tmp]))
 for p in ps: p.wait()

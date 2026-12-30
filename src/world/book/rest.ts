@@ -191,7 +191,7 @@ export const rest: Page[] = [
   { at: [568.9, -1522.6], what: '2820 to 2830 N Cambridge, 1971: 106 small flats on four floors over open parking', kind: 'brick', wall: 0xa98d66, high: 13.8, flat: true, made: true },
   { at: [361.9, -2151], what: '630 W Briar, 2001: four flats, French windows', kind: 'brick', wall: 0x8f4f3e, high: 14.6, flat: true, made: true },
   { at: [354.4, -2150.8], what: '632 W Briar, 1999: four flats, a bay of limestone', kind: 'brick', wall: 0xb0936e, high: 14.3, flat: true, made: true },
-  { at: [323, -2197], what: '643 W Belmont, 1999: four flats in a narrow house', kind: 'brick', wall: 0x7a4a3c, high: 15, flat: true, made: true },
+  { at: [323, -2197], what: '643 W Belmont: narrow new house, three storeys of red brick with two wide small-paned windows on each floor over a ground floor of pale grey stone with a white three-part glass door in the middle, two thin stone bands; street photo of 2018', kind: 'brick', wall: 0x8b5f55, high: 15, flat: true, made: true, floors: 4, side: 0x98856e, trim: 'limestone', frame: 'white', win: 'pair', head: 'none', marks: ['belt'], porch: 'none' },
   { at: [953.4, -2002.1], what: '334 W Barry, 1977: six flats of plain brown brick, balconies in the wall', kind: 'brick', wall: 0x86624c, high: 9.6, flat: true, made: true },
   { at: [969.5, -1760.5], what: '332 W Oakdale, 2005: a single house of three floors in limestone', kind: 'brick', wall: 0xd0c6b2, high: 14.1, flat: true, made: true },
   { at: [-314.7, 1129.8], what: '1570 N Kingsbury, 1997: two large stores under one roof, outdoor clothes and artists\' supplies; licences of December 2026', kind: 'brick', wall: 0xa3694e, high: 9.3, flat: true, made: true },
