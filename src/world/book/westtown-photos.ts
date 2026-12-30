@@ -14,7 +14,7 @@ export const seen = photos([
   [-1446.3, 749.7, '20032000050-0--005-2x2--00--3', { high: 11.4 }], // 1725 N Ashland: stands alone, top window under a small pointed gable, pale stone top
   [-1384.8, 1279.8, '200334121---181104-1z0--00--2'], // 1450 N Bosworth: white stone bands and keystones, row of brick teeth above ground floor
   [-1384.1, 1019.8, '20022010050-0--004-1z21-00--2'], // 1602 N Bosworth: corner house, long side of pale brick, dormers in pale boards
-  [-1142.4, 1408.9, '10p351125---2510-4-1z0-a80--2'], // 1405 N Cleaver: orange brick bay below grey shingles, white door, glass block strip
+  [-1142.4, 1408.9, '10p351125---2410-4-1z0-a80--2'], // 1405 N Cleaver: orange brick bay below grey shingles, white door, glass block strip
   [-1142.5, 1397.7, '10p354126---0810-4-1z1--00--2'], // 1409 N Cleaver: left part tan brick, right part grey siding, black stair rail
   [-985.7, 1137.8, '200190-0150-02-004-1v21-00--2'], // 1526 N Elston: side wall covered with ivy, trees all around
   [-1072.1, 977.7, '60o--4--500-0--0-2-360--00---'], // 1600 N Elston: low box on a base of pale stone
@@ -40,7 +40,7 @@ export const seen = photos([
   [-981.4, 2079.6, '10j-3412550-0--4-4-1z0--00--1', { roof: 0x6a5849, round: true, hip: [5.7, 7, 1] }], // 1345-1347 W Cortez: white upper box over a dark brick base, iron fence
   [-1166.6, 2121.1, '20232012250-050004-1z00-10--3', { gable: [9.3, 10.6, 92] }], // 1436 W Cortez: corner blocks of pale stone, round arched stair windows, arched door
   [-1201.5, 2169, '30g264025---0820-5-1z1--00--2', { high: 8.6 }], // 1451 W Cortez: metal awnings over the windows, thin layered stone facing
-  [-1308.8, 2124.4, '20342008021-250004-1z0--10--3'], // 1518-1520 W Cortez: roof terrace with iron rail, set back top floor, iron balconies
+  [-1308.8, 2124.4, '20342008021-240004-1z0--10--3'], // 1518-1520 W Cortez: roof terrace with iron rail, set back top floor, iron balconies
   [-973.3, 1750.9, '10o294106---0804-5-1z2--10--3', { high: 8 }], // 1363 W Crystal: white fan ornaments over windows and door, white stairs, vines
   [-989.2, 1751.2, '20022000450-08-004-1z21-00--3', { gable: [9.7, 14, 90] }], // 1367 W Crystal: pale ornate window caps, wooden stairs at the right
   [-1395.2, 1881.3, '30h2-450021-0--0-2-1z0--00--4'], // 1541-1543 W Division: white ornate low front with columns between the windows

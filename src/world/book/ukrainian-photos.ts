@@ -30,7 +30,7 @@ export const seen = photos([
   [-2481.5, 2290.2, '200320000121180004-1n4--80--4'], // 958 N Hoyne: rounded corner bay, pale green cornice, glass blocks in base
   [-2443.9, 2241.3, '20732002330-080014-1nh--00--2'], // 1005 N Hoyne: corner house, small pale stone diamonds in the brick
   [-2435.3, 2218.8, '20122002050-120004-1n0--10--2'], // 1015 N Hoyne: steep pointed gable over the bay with a brick arch
-  [-2484.3, 2189.1, '200220020120353004-1z0--20--2'], // 1024 N Hoyne: small pointed turret roof, hipped porch roof, black cornice
+  [-2484.3, 2189.1, '200220020120363004-1z0--20--2'], // 1024 N Hoyne: small pointed turret roof, hipped porch roof, black cornice
   [-2480.7, 2146.7, '20117002250-082c04-1z01-00--1'], // 1038 N Hoyne: stone base, stained glass in arched window, carved yellow gable ornament
   [-2480.1, 2138.5, '2011c045250-024004-1z01-00--1'], // 1040 N Hoyne: white iron lattice porch posts, carved boards in the gable
   [-2436.2, 2134.3, '30d32610021-0200-4-1ng--10--2'], // 1043 N Hoyne: big green copper cornice, arched ground floor window and entry
@@ -95,7 +95,7 @@ export const seen = photos([
   [-2028.1, 2245, '207-1100550-056004-1z0--00--2'], // 1003 N Wolcott: flared parapet corner, long dark awning over the door
   [-2075.1, 2238.7, '30e32030500-0--0-4-1n2--00--2'], // 1006 N Wolcott: smooth pale stone front, dark brick side wall
   [-2074.1, 2215.9, '206321--500-0-5004-1n0--00---'], // 1012 N Wolcott: modern, stepped terraces, wooden roof deck
-  [-2076.4, 2171.7, '20022010450-020004-1ng1-00--3', { gable: [8.3, 12.3, 180] }], // 1028 N Wolcott: ornate stone caps
+  [-2076.4, 2171.7, '20022010450-020004-1n21-00--3', { gable: [8.3, 12.3, 180] }], // 1028 N Wolcott: ornate stone caps
   [-2074.6, 2162.8, '20022010450-02-004-1n21-00--3'], // 1030 N Wolcott: pale curved window hoods
   [-2075.9, 2123.4, '20032012021-0--004-1n0--00--1'], // 1044 N Wolcott: brick fence posts with iron fence, tall spruce before it
   [-2075.6, 2086.4, '20632105500-0--004-1n0--00--1'], // 1056 N Wolcott: top floor set back, roof terrace with railing

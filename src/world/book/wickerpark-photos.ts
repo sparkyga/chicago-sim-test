@@ -94,7 +94,7 @@ export const seen = photos([
   [-1643.9, 1308.6, '20129041221-020504-1z1--10--2', { roof: 0x9c9a95 }], // 1445 N Paulina: wide arched windows with pale keystones, stone bands, iron stairs
   [-1646.2, 1283.3, '20122412530-080014-1z1--00--2'], // 1455 N Paulina: white diamond stones in the brick, iron fence
   [-1645.9, 1261.2, '20525000021-080605-1z2-', { high: 8.4 }], // 1461 N Paulina: round arches on ground floor, pale stone quoins, iron fence
-  [-1697.7, 943.4, '20425010050-020004-1zg0-00--3', { gable: [7, 9.6, 179] }], // 1628 N Paulina: outer stairs with iron railing to the door
+  [-1697.7, 943.4, '20425010050-020004-1z20-00--3', { gable: [7, 9.6, 179] }], // 1628 N Paulina: outer stairs with iron railing to the door
   [-1649.2, 915.1, '2003200001220--014-1z2--00--3', { high: 11.4, roof: 0xdcdad3 }], // 1639 N Paulina: raised brick corners, diamond stones between the floors
   [-1697, 792.5, '10p22411650-0--0-4-1z00-00--1', { gable: [6.2, 8.9, 1] }], // 1712 N Paulina: dark wooden fence, bushy tree in front
   [-3061.2, 920.7, '10r--5--500-05-0-2a1n0--00-2-', { roof: 0xdcdad3 }], // 1651 N Western: black corner block, orange awnings
