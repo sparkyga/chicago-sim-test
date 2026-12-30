@@ -16,7 +16,7 @@ export const seen = photos([
   [713.6, 215.6, '5043-001370-05-0021360--00--4', { round: true }], // 1952-1954 N Cleveland: small brick frieze, vertical brick strips, dark ground floor windows
   [891.6, 687.3, '200271016---0--4-4-0q0--00--2', { upper: 0xdfd8c2 }], // 1731 N Fern Court: red brick ground floor under cream boards
   [894.8, 679.5, '20622200650-0--0-4-0q20-00--2', { upper: 0x424b54 }], // 1735 N Fern Court: tan brick ground floor with one wide window, flower boxes
-  [893, 670.8, '20422201650-0--0-4-0q00-00--1', { upper: 0x3b3b3c }], // 1737 N Fern Court: ground floor of orange brick, iron window box, wide dark window
+  [893, 670.8, '204-2201650-0--0-4-0q00-00--1', { upper: 0x3b3b3c }], // 1737 N Fern Court: ground floor of orange brick, iron window box, wide dark window
   [891.9, 663.3, '205-1300000-080804-0qa-f10--3'], // 1739 N Fern Court: brownstone ground floor, arched wooden door, garage at left
   [890.5, 647.5, '20032700300-020004-0q2-c00--3'], // 1745 N Fern Court: grey door frame, side wall of tan common brick
   [88, 968.2, '5013-101500-0--002-2x0--00--6', { roof: 0xdcdad3, round: true }], // 1600 N Halsted: long block with pale grey piers between six bays
@@ -125,6 +125,7 @@ export const seen = photos([
   [663, 689.1, '30c45002021-0504-4-360--10--3', { high: 13.201 }], // 1733 N Mohawk St 1N: dark red brick strips between limestone, curved dormers in grey roof
   [1088.3, 1363.6, '201410005212250804-1zc--00--3', { round: true }], // 1400 N N Park: limestone ground floor and centre, black metal bay on the side
   [1184.9, 907.5, '404320015---0--004-2y0--00--2', { round: true }], // 1625 N N Park: iron fence
+  [1121.8, 857.5, '10t314106---0201-4-0q2-d00--3', { sashes: '1 1 1' }], // 1641 N N Park: white cornice band over the ground floor, white carved door frame
   [354.6, 556.4, '200320500---0--004-360--00--2', { high: 12.1 }], // 1837-1839 N Orchard
   [309.4, 531.9, '30c21252550-0800-4-3603-10--1'], // 1846 N Orchard: large window wall, arched light at the top of the gable
   [354.3, 528.1, '10o27411650-0200-4-3610-00--2'], // 1847 N Orchard: arched front door, wide triangle of the gable, lamps
@@ -146,6 +147,7 @@ export const seen = photos([
   [1051.5, 1768.9, '204320110---0--904-1z0--00--2', { round: true }], // 1201-1209 N Orleans: pale stone bands at the base, iron fence
   [784.6, 945.9, '400327---50-0--004-360--00---', { round: true }], // 1602-1612 N Saint Michaels Court: long block, terraces cut into grey roofs, small brick gable
   [933.8, 1677.7, '20121005050-020104-2x0--10---', { high: 7.6 }], // 1240 N Sedgwick: wide flat overhanging roof, pale upper band, tall glazed entrance
+  [973.9, 1261.8, '10j3-4116---1--0-221z4--00-42'], // 1435 N Sedgwick: brick part with round arch set back at right
   [908, 880.2, '10r12150650-0--0-4-1z21-00--3', { gable: [4.9, 8.9, 1] }], // 1634 N Sedgwick: round window in the gable, very tall windows
   [909.7, 572.3, '205-2411500-0--004-1z0--00--2'], // 1806 N Sedgwick: white panels between the windows, iron fence
   [1255.7, 1599.8, '200310002122050004-380--00--8', { high: 12.9 }], // 1256-1260 N Wells: rows of arched windows with stone keystones, long front
@@ -165,6 +167,7 @@ export const seen = photos([
   [1234.2, 519.4, '5083-000012005-002-2y0--00--6', { high: 12.7 }], // 1816 N Wells: black fire escape in the middle, heavy black cornice
   [1223, 506, '5012-000012005-002-2y2--00d-3', { sells: 'hair' }], // 1820 N Wells: heavy black cornice, black shop front
   [1245.7, 1171.5, '60q--415500-0--0-222y0--00--4'], // 1506 N Wells St: upper floor is a white framed glass house, terrace plants
+  [1168.6, 1045, '20a411020---080104-1z0--10--1', { sashes: '4' }], // 1542 N Wieland: grey stone bands between the floors
   [746.6, 172, '200370100---05040c-1s0--00--4'], // 454 W Armitage: black iron stairs from both sides to one landing
   [739.3, 170.8, '20037010012005050c-360-000--4'], // 456 W Armitage: two red doors, iron landing, stone bands, black cornice
   [696.7, 212.7, '60k42452500-0--0-4-360--00--1'], // 507 W Armitage: open garage below, small balcony, top floor set back
@@ -179,8 +182,10 @@ export const seen = photos([
   [552.5, 210.4, '20542504500-0--004-360--00--2'], // 555 W Armitage Ave 2W: columns of gridded windows, brick garden wall
   [1091.5, 898.8, '201270-001220--504-1z2--00--3'], // 301 W Concord Place: corner house, pale stone sill bands, rough stone lintels
   [1085.3, 894, '10p271-0450-0--4-4-1z21-00--3'], // 303 W Concord Place: wooden upper floors over a dark ground floor, arched window in gable
+  [1249.7, 1767.8, '50b2-400500-08-002c1z2--00--3', { sashes: '1 1 1' }], // 206 W Division
   [1372.1, 747.1, '205423--500-0--004-3e0--00---', { round: true }], // 150 W Eugenie: long low block between two towers
   [1235.3, 777.9, '200310015---050004-2y0--10--2'], // 206 W Eugenie: large arched opening at the ground
+  [1035.9, 1460, '200227103---020004-1z2-a00--2', { sashes: '1 1' }], // 322 W Evergreen: pointed brick triangles over door and windows, iron fence
   [1318.8, 1568.7, '40022723500-0--004-2y0--00--1'], // 160-170 W Goethe: nearly blank brick wall, small round window at right
   [1211.6, 1601.8, '20027013000-081404-2x0--00--3', { high: 7.4 }], // 215 W Goethe: white wooden bay, white chimneys, one hood over two doors
   [1205.3, 1602, '20027010000-021405-2x0--00--3', { high: 7.4 }], // 217 W Goethe: white wooden bay, white chimneys, one hood over two doors

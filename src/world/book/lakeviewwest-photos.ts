@@ -26,8 +26,8 @@ export const seen = photos([
   [-1503.9, -1622.7, '202317003120220005-1u4-a00--3', { high: 12.301 }], // 2909 N Ashland: bay of dark brown metal with terrace on top, iron fence
   [-1509.2, -1703.3, '10o284106---12-4-4-1u0-000--3'], // 2937 N Ashland: white wooden stairs
   [-1509.1, -1711.2, '10j29410650-1250-4-1u01-00--3'], // 2939 N Ashland: brown wooden stairs and balcony
-  [-1511.1, -1719, '20421412650-0200-4-1u11b00--2', { upper: 0xdfd8c2 }], // 2941 N Ashland: ground floor of pale brick, clipped gable
-  [-1511, -1726.4, '20021412650-0860-4-1u11-00-a2', { upper: 0xab9b82 }], // 2945 N Ashland: ground floor of dark red brick, clipped gable, white awning
+  [-1511.1, -1719, '204-1412650-0200-4-1u11b00--2', { upper: 0xdfd8c2 }], // 2941 N Ashland: ground floor of pale brick, clipped gable
+  [-1511, -1726.4, '200-1412650-0860-4-1u11-00-a2', { upper: 0xab9b82 }], // 2945 N Ashland: ground floor of dark red brick, clipped gable, white awning
   [-1508, -1734.4, '10m29410650--254-4-1u01a00--2'], // 2947 N Ashland: wooden porch and balcony at the left, shingles in the gable
   [-1504.9, -1758, '10j2-312650-08-1-2-3801-000-1'], // 2953 N Ashland: brown shingled roof band over a dark red shop front
   [-1504.8, -1767.2, '60o--450500-0--0-26380--00--4'], // 2955 N Ashland: low wide corner shop with plain high front
