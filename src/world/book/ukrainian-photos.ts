@@ -27,13 +27,13 @@ export const seen = photos([
   [-1733.6, 1924.9, '201320080---020004-1z0--10--2'], // 1113 N Hermitage: stone framed windows, iron balconies
   [-1929.4, 2188.5, '20a32008021-0--104-1n0--00--2'], // 1021 N Honore: pale stone bands, iron balconies, iron fence
   [-1928.9, 2158.7, '20422000050-0--004-1n21-00--3'], // 1031 N Honore: carved white boards under the eaves
-  [-2481.5, 2290.2, '200320000121180004-1n4--80--4'], // 958 N Hoyne: rounded corner bay, pale green cornice, glass blocks in base
+  [-2481.5, 2290.2, '200320000121080004-1n0--80--4'], // 958 N Hoyne: rounded corner bay, pale green cornice, glass blocks in base
   [-2443.9, 2241.3, '20732002330-080014-1nh--00--2'], // 1005 N Hoyne: corner house, small pale stone diamonds in the brick
   [-2435.3, 2218.8, '20122002050-120004-1n0--10--2'], // 1015 N Hoyne: steep pointed gable over the bay with a brick arch
   [-2484.3, 2189.1, '200220020120363004-1z0--20--2'], // 1024 N Hoyne: small pointed turret roof, hipped porch roof, black cornice
   [-2480.7, 2146.7, '20117005250-082c04-1z01-00--1'], // 1038 N Hoyne: stone base, stained glass in arched window, carved yellow gable ornament
   [-2480.1, 2138.5, '2011c043250-024004-1z01-00--1'], // 1040 N Hoyne: white iron lattice porch posts, carved boards in the gable
-  [-2436.2, 2134.3, '30d32610021-0200-4-1ng--10--2'], // 1043 N Hoyne: big green copper cornice, arched ground floor window and entry
+  [-2436.2, 2134.3, '30d3261001210200-4-1ng--10--2'], // 1043 N Hoyne: big green copper cornice, arched ground floor window and entry
   [-2481.4, 2131.7, '207220452600080005-1z00-10--1', { high: 7.101 }], // 1044 N Hoyne: ornate gable, round arched entry, small balcony over the door
   [-2436.6, 2110.4, '201-34110122082004-1n0--20--3'], // 1051 N Hoyne: white columned porch, white cornice with pediment, arched windows
   [-2432.8, 2088.1, '30d22000221-38-0-4-1n0--00--3'], // 1057 N Hoyne: corner turret with pointed metal roof, red brick side
@@ -44,7 +44,7 @@ export const seen = photos([
   [-2439.4, 1954.9, '20122620250-0-2004-1n20-00--2', { gable: [7, 9.8, 2] }], // 1137 N Hoyne: slate turret, blue gable with cream flowers, horseshoe window, green porch
   [-2440.9, 1788.2, '2012231001220--004-1n2--00--2'], // 1221 N Hoyne
   [-2441, 1752.6, '30e320105---12-1-4-1n0--00--3'], // 1233 N Hoyne: carved stone band between the floors, orange brick side wall
-  [-2679.4, 2294.7, '20131001021-120004-1n0--00--3'], // 958 N Leavitt: rounded corner, cream toothed parapet, stone framed door
+  [-2679.4, 2294.7, '20131001021-020004-1n0--00--3'], // 958 N Leavitt: rounded corner, cream toothed parapet, stone framed door
   [-2645.3, 2203.8, '20432010000-1--104-1n0--00--4'], // 1021-1023 N Leavitt: corner house, stone sills and bands
   [-2685.4, 2103.2, '200220100212124004-1n4--00--3'], // 1054 N Leavitt: white wooden porch with a low triangular gable
   [-2644.2, 2100.4, '207-20000303122004-1n4--20--2'], // 1057 N Leavitt: porch with pediment, dark cornice under the parapet
@@ -62,7 +62,7 @@ export const seen = photos([
   [-1577, 1948.2, '200320--500-0-5004-1z0--00---'], // 1104 N Marshfield: deep balconies with iron rails
   [-2835.5, 2269.1, '20237010030-12-404-1n0--00--3'], // 1001 N Oakley Boulevard: corner house, row of brick teeth under the parapet
   [-2839.9, 2241.6, '206320300------004-1n0--00--2'], // 1011 N Oakley Boulevard
-  [-2890.4, 2171.7, '201270---21-0-4404-1n0--00---'], // 1034 N Oakley Boulevard: green copper cornice, brick porch, iron fence
+  [-2890.4, 2171.7, '201270---1220-4404-1n0--00---'], // 1034 N Oakley Boulevard: green copper cornice, brick porch, iron fence
   [-2887.4, 2134, '20022000021-182004-1n0--00--4'], // 1046 N Oakley Boulevard: white porch roof beside the bay
   [-2842.4, 2125.5, '201220100---122004-1n0--00--3'], // 1049 N Oakley Boulevard: white wooden porch roof beside the bay
   [-2846.3, 2102.4, '40135002050-180404-1n0--00--3'], // 1057-1059 N Oakley Boulevard: corner block, stone arch round the door, stone blocks round windows
@@ -183,7 +183,7 @@ export const seen = photos([
   [-1913.6, 1986.2, '20022411050-0--004-1z00-00--1', { gable: [6.6, 7.8, 91] }], // 1815 W Haddon: broad white gable boards, three windows below, iron fence
   [-2317.4, 1948.8, '20012010050-020004-1z22-00--2', { gable: [4.9, 9, 92] }], // 2014 W Haddon: white boards under the gable, iron fence
   [-2317, 1991.7, '30d32000021----0-4-1z0--00--3'], // 2015 W Haddon
-  [-2405.3, 1952.6, '20732031021-02-004-0c1--00--2'], // 2044 W Haddon: red-brown cornice
+  [-2405.3, 1952.6, '20732031012202-004-0c1--00--2'], // 2044 W Haddon: red-brown cornice
   [-2541.8, 1958.1, '20032052070-0-5004-1z0--00--1'], // 2122 W Haddon: brick balconies with iron rails, top floor set back
   [-2604.4, 1950, '60q324105---28-0-4-1z0--00--3', { high: 11.4 }], // 2140-2142 W Haddon: metal boxes jut out, brown frame round the windows
   [-2170.4, 2040.3, '20537000000-0--404-1z0--00--4'], // 1934 W Thomas: iron fence

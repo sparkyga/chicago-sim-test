@@ -212,7 +212,7 @@ export const seen = photos([
   [-2543.9, -2680.1, '60p28510550-1214-4-3f00-00--4', { gable: [7.5, 9.3, 2] }], // 3431 N Hoyne: dark grey boards beside bay, black metal roof over door
   [-2538, -2696.7, '20327000050-020404-3f00-00---', { gable: [7.4, 9.9, 180] }], // 3435 N Hoyne: small slate roof tower at left, stone door frame
   [-2585.1, -2741.6, '10j28500550-0264-4-3f00d00--4', { gable: [7.4, 10.9, 1] }], // 3450 N Hoyne: black door, black metal roof over door, dark brick base
-  [-2544.4, -2800.6, '20127010021-18240c-3f0-e00--4'], // 3503 N Hoyne: dark green cornice with brackets, brown wooden doors and stairs
+  [-2544.4, -2800.6, '20127010012118240c-3f0-e00--4'], // 3503 N Hoyne: dark green cornice with brackets, brown wooden doors and stairs
   [-2545.9, -2808.6, '10j16411650-2224-4-3f02a00--1', { gable: [5.3, 8.6, 1] }], // 3505 N Hoyne: white iron door, small bay window with roof, blue base, many plants
   [-2544.6, -2815.9, '20029010250-080004-3f20-00--3'], // 3509 N Hoyne: three arched windows with shutters, tall dark windows below
   [-2545.3, -2823.7, '10j27501550-0204-4-3f00-00--1'], // 3511 N Hoyne: dark door, black stairs, wide black-framed window
@@ -400,7 +400,7 @@ export const seen = photos([
   [-2744.5, -2754.6, '10w1c413650-1254-4-3f01-00--1'], // 3455 N Leavitt: red brown wooden decks and stairs across the front, blue green boards
   [-2793.4, -2788.3, '20025010300-050404-3f0--00--9'], // 3500 N Leavitt: very wide low apartment block, three chimneys
   [-2745.6, -2789.4, '20121010000-020104-3f2-a00--3'], // 3501 N Leavitt: white door, air conditioner, stone band between floors
-  [-2787.8, -2806.8, '20128000021-182404-3f0--00--4'], // 3506 N Leavitt: black cornice with white garlands, black porch
+  [-2787.8, -2806.8, '201280000120182404-3f0--00--4'], // 3506 N Leavitt: black cornice with white garlands, black porch
   [-2745.1, -2812.8, '10n19412650-02-4-4-3f02-80--1'], // 3509 N Leavitt: dark red shingles in gable, glass blocks below, stairs at left side
   [-2790.1, -2817.3, '20128000040-182c04-3f0--00--4'], // 3510 N Leavitt: white porch and stairs, stone keystones over windows, stone base
   [-2744.2, -2822.4, '20012013050-0--004-3f01-00--1'], // 3511 N Leavitt: wide low bungalow gable, chimney, small tiled roof over front window
@@ -410,7 +410,7 @@ export const seen = photos([
   [-2789.9, -2844.5, '30d29000030-1824-4-3f0--40--4'], // 3518 N Leavitt: stone porch with balcony, balusters beside stairs
   [-2745.9, -2852.8, '20227000021-122404-3f0--00--4'], // 3521 N Leavitt: dark wooden porch on pale stone wall
   [-2789.9, -2854.4, '20135012030-220414-3fh--00--3'], // 3522 N Leavitt: projecting middle with battlements, diamond stone ornaments
-  [-2744.9, -2861.7, '20229000021-122404-3f0-d00--4'], // 3525 N Leavitt: black cornice, black metal porch roof, black door
+  [-2744.9, -2861.7, '202290000120122404-3f0-d00--4'], // 3525 N Leavitt: black cornice, black metal porch roof, black door
   [-2733.8, -2423.8, '20928000050-281404-3f0--00--2', { hip: [7.7, 10, 2] }], // 3313 N Leavitt St: dark mottled brick, slate roof
   [-2740.1, -2723.4, '60j29502550-022c-4-3f10-00--2', { gable: [7.6, 9.2, 1] }], // 3445 N Leavitt St: black strips dividing white panels, pale stone base
   [-2789.7, -2796.6, '10j28400550-0814-4-3f20d00--3', { gable: [7.4, 10.1, 1] }], // 3504 N Leavitt St 1: black door, black flat hood, very wide lower window
@@ -487,7 +487,7 @@ export const seen = photos([
   [-1135.5, -2954.6, '5044-000221-05-802-3d8--00-d1'], // 3541-3543 N Southport: recessed balconies both sides, tall stair tower, limestone ground floor, black awnings
   [-1139.1, -2966.7, '5063-011340-02-80283d9--00--2'], // 3549 N Southport: stone ground floor, brick pilasters with stone brackets, curved parapet
   [-1139.2, -2975.7, '50a3-405621-08-00213d1--00--2'], // 3553 N Southport: white top floor, glass garage doors above, wooden terrace
-  [-1131.9, -2989.1, '5063-000121314-10213d4--00--8', { round: true }], // 3555-3557 N Southport: round corner at left, stone bands, dark cornice
+  [-1131.9, -2989.1, '5063-000112014-10213d4--00--8', { round: true }], // 3555-3557 N Southport: round corner at left, stone bands, dark cornice
   [-1136.5, -3228.3, '20035030021-122504-3e0--00--4', { round: true }], // 3701 N Southport: checkered brick parapet, pale stone bands, corner house
   [-1187.9, -3236.9, '20125408021-080604-3e0--10--4', { high: 8.401 }], // 3706 N Southport: smooth white stone centre, quoins, small iron balcony
   [-1144.8, -3242.2, '20035012030-140404-3e0--00--7'], // 3707 N Southport: stone door arch, battlements, large apartment house
@@ -541,7 +541,7 @@ export const seen = photos([
   [-1092.4, -3190.7, '10n-3415650-0240-4-3d0-a00--1'], // 3654 N Wayne: round-topped gable window, white door, slender porch posts
   [-1107.6, -3233.4, '40135012350-080404-3d0--00--5', { round: true }], // 3704-3706 N Wayne: wide apartment house, small pointed parapet over the door
   [-1043.5, -3239.8, '200380100---123404-3d0--00--4'], // 3705 N Wayne: balcony over the stone-stepped porch
-  [-1089.1, -3249.8, '30d38500021-1824-4-3d0--00--4'], // 3708 N Wayne: dark cornice, dark porch, iron fence
+  [-1089.1, -3249.8, '30d3850001201824-4-3d0--00--4'], // 3708 N Wayne: dark cornice, dark porch, iron fence
   [-1044.2, -3250.3, '20036048021-080804-3d8--10--3'], // 3709 N Wayne: narrow side windows, iron balconies, stone ground floor
   [-1090.2, -3259.3, '20029700000-182404-3d0--00--4'], // 3710 N Wayne: white porch column, iron fence
   [-1044.3, -3259.3, '30d29010021-1264-4-3d0--00--4'], // 3711 N Wayne: small dark round awning over door
@@ -561,7 +561,7 @@ export const seen = photos([
   [-1090.6, -3332.5, '30c2920806000204-5-3fg3-00--4', { high: 9.001 }], // 3734 N Wayne: arched ground floor openings, stone balustrade before blue mansard
   [-1045.3, -3331.7, '30d39500021-1224-4-3d0--00--4'], // 3735 N Wayne: black porch and black iron window grilles
   [-1092.2, -3339.5, '20327002050-080404-3d01-10--3', { gable: [7.4, 11, 4] }], // 3738 N Wayne: steep black gable over right half, curved dormer at left
-  [-1044.8, -3341.5, '202283300122122404-3d0-000--4'], // 3739 N Wayne: red door, dark red porch roof, red brown cornice
+  [-1044.8, -3341.5, '202283300120122404-3d0-000--4'], // 3739 N Wayne: red door, dark red porch roof, red brown cornice
   [-1091.5, -3349.6, '20228002050-080404-3d01-10--3', { gable: [8.6, 12.5, 2] }], // 3740 N Wayne: steep black gable over right half, arched stone door
   [-1040.9, -3351.3, '20629030021-122404-3d0-f00--4'], // 3741 N Wayne: white porch with gable and columns, wooden double door
   [-1045.7, -3361.3, '30c29201521-0204-5-3d0-c00--4', { high: 9.101 }], // 3745 N Wayne: grey door, tall french windows on first floor
@@ -683,7 +683,7 @@ export const seen = photos([
   [-1000.1, -2836.4, '30d38030021-1224-4-3f0--00--4'], // 1310 W Cornelia: stone porch with columns and balcony
   [-999.1, -2787.2, '20137410021-183404-3f0--00--4'], // 1311 W Cornelia: white cornice on the porch
   [-1009.1, -2836.2, '20036010021-120504-3f0-f00--4'], // 1312 W Cornelia: wooden door between two slits, yellow brick band on top
-  [-1007.9, -2780.1, '30d35010021-0814-4-3f0-000--1'], // 1313 W Cornelia: dark red door, stacked stone loggias with carved cornice on the left
+  [-1007.9, -2780.1, '30d3501001200814-4-3f0-000--1'], // 1313 W Cornelia: dark red door, stacked stone loggias with carved cornice on the left
   [-1018.3, -2835.7, '20337710421-123404-3f0--40--4'], // 1314 W Cornelia: balcony on the porch
   [-1017.3, -2782.6, '30d38010021-1224-4-3f0--00--4'], // 1315 W Cornelia: blue-grey steps
   [-1027.6, -2831.4, '20737410021-122404-3f0--40--4'], // 1318 W Cornelia: painted orange yellow, white columns, balcony on the porch

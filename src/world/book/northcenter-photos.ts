@@ -103,7 +103,7 @@ export const seen = photos([
   [-2903.6, -3459.5, '20125012030-021414-3fh--20--2'], // 3822 N Bell: white pediment over door, entrance wing at left, diamond ornaments
   [-2857.8, -3458.9, '10m28411650-0244-4-3f11-00--2'], // 3823 N Bell: honey-coloured shingles, two stepped gables, white porch
   [-2902.9, -3467.5, '10k27410650-1840-4-3f4--01--4', { hip: [7, 10.6, 2] }], // 3824 N Bell: big dormer with clipped gable, full porch with columns
-  [-2857.6, -3467.1, '20127000021-123c04-3f0--00--4'], // 3825 N Bell: dark heavy cornice, rough stone base
+  [-2857.6, -3467.1, '201270000120123c04-3f0--00--4'], // 3825 N Bell: dark heavy cornice, rough stone base
   [-2857.5, -3475.8, '20425000150-080004-3f00e10--4', { gable: [7, 9.8, 3] }], // 3827 N Bell: red-brown wooden door under a brick arch, wide low gable
   [-2902.5, -3475.7, '205290000500020405-3f01-10--4', { high: 8.201 }], // 3828 N Bell: three small dormers, arched stone door surround, small iron balconies
   [-2900.1, -3486.1, '20528001021-082404-3f0--00--3'], // 3830 N Bell: small dark porch roof on white columns, stone window frames
@@ -162,7 +162,7 @@ export const seen = photos([
   [-2387.2, -2895.5, '10o18411650-0840-4-3f04-00--1'], // 3532 N Damen: half round window in the gable, white porch rails
   [-2387.3, -2910.1, '10n184--650-0824-4-3f01-00---', { gable: [4.8, 8.3, 1] }], // 3538 N Damen: small hipped porch, white stair rails
   [-2344.6, -2910, '20025712330-020404-3fh-400--1'], // 3539 N Damen: tall narrow stair window, dark green door
-  [-2347.2, -3035, '20027620021-182504-3fg--00--4'], // 3611 N Damen: dark green cornice, pale stone bands
+  [-2347.2, -3035, '200276200121182504-3fg--00--4'], // 3611 N Damen: dark green cornice, pale stone bands
   [-2397.5, -3042.3, '20q36005000-080404-3f0--10--1'], // 3614 N Damen: deep balconies cut into the front, glass rails
   [-2346.8, -3042.4, '20628010021-125404-3f0--00--4'], // 3615 N Damen: brown wooden balcony over the porch
   [-2346.9, -3048.9, '20227000021-120404-3f0--80--4'], // 3617 N Damen: iron balcony over the door, glass blocks in the pale base
@@ -215,7 +215,7 @@ export const seen = photos([
   [-2653.3, -3439.5, '30c28200040-1224-4-3f0--40--5'], // 3815 N Hamilton: stone balustrade over porch, carved top piece
   [-2703.4, -3448.1, '20128000000-183404-3f0--00--4'], // 3816 N Hamilton: porch gable with dark ornament
   [-2654.1, -3449.7, '10p29411650-0244-4-3f11-00--2', { gable: [7.4, 11.1, 2] }], // 3817 N Hamilton: double gable, white shingled front gable, small porch gable
-  [-2704, -3458.9, '20527500421-182c04-3f0--00--4'], // 3820 N Hamilton: black cornice, white porch columns, stone base
+  [-2704, -3458.9, '205275004120182c04-3f0--00--4'], // 3820 N Hamilton: black cornice, white porch columns, stone base
   [-2656.1, -3459.9, '10y27303650-0248-4-3f01-00--2', { gable: [7, 9.7, 1] }], // 3821 N Hamilton: pale stone porch base, arched porch gable, oval gable window
   [-2657, -3466.3, '10y28300650-0548-4-3f21-00--3', { gable: [8, 11.7, 2] }], // 3823 N Hamilton: arched porch gable, pale stone porch base
   [-2704.2, -3467.4, '20129010000-122504-3f0--00--4'], // 3824 N Hamilton: pale stone bands
@@ -227,7 +227,7 @@ export const seen = photos([
   [-2654.2, -3497.5, '20029010421-123404-3f0--00--4'], // 3833 N Hamilton: yellow cornice and porch, carved top piece
   [-2656.6, -3507, '10j26710650-1220-4-3f0--01--4', { hip: [6.7, 10.8, 2] }], // 3835 N Hamilton: dark red roof edges
   [-2704.7, -3510.8, '20128300000-183004-3f0--00--4'], // 3838 N Hamilton: white porch gable with ornament
-  [-2655.2, -3515.8, '20029010021-125404-3f0--00--4'], // 3839 N Hamilton: white bracketed cornice, balcony on porch, red steps
+  [-2655.2, -3515.8, '200290100122125404-3f0--00--4'], // 3839 N Hamilton: white bracketed cornice, balcony on porch, red steps
   [-2704.3, -3520.8, '10p25410650-1820-4-3f01-00--4'], // 3840 N Hamilton: wide low gable window, white stairs
   [-2660, -3525.5, '10l29412650-2240-4-3f40200--2'], // 3843 N Hamilton: double gable, turned porch posts, orange door
   [-2703.7, -3528.5, '10u-8413650-0840-4-3f0--00--2', { gable: [6.4, 11.1, 1] }], // 3844 N Hamilton: arched porch roof over the stairs, white rails
@@ -379,7 +379,7 @@ export const seen = photos([
   [-2749.2, -3036.4, '20128010000-125404-3f0--00--4'], // 3615 N Leavitt: dark red wooden balcony on the porch, red stairs
   [-2749.5, -3044.7, '20028010000-123404-3f0--80--4'], // 3617 N Leavitt: blue-grey porch gable with garland, glass block basement
   [-2749.6, -3052.4, '20129010000-123404-3f0--80--4'], // 3619 N Leavitt: white porch gable with scroll ornament, glass block basement
-  [-2794.5, -3053.7, '20129000021-020404-3f2--10--3'], // 3622 N Leavitt: deep black cornice, stone door frame
+  [-2794.5, -3053.7, '201290000120020404-3f2--10--3'], // 3622 N Leavitt: deep black cornice, stone door frame
   [-2749.6, -3067.2, '20717412550-1--504-3f01-00--1', { gable: [4.6, 7, 4] }], // 3625 N Leavitt: bungalow with gambrel roof, striped awnings, flower box, arched basement window
   [-2793.7, -3072.2, '20028010300-18340c-3f0--00--4'], // 3626 N Leavitt: porch gable with scroll ornament
   [-2751, -3075.4, '10l2a411650-0224-4-3f04-00--2'], // 3629 N Leavitt: half-round gable window, porch roof across the front
@@ -428,7 +428,7 @@ export const seen = photos([
   [-2804.5, -3432.4, '20023000050-020804-3f04-00--4'], // 3812 N Leavitt: arched ground floor openings, half-round window in gable, stone base
   [-2755.3, -3437.6, '30e28000021-1424-4-3f0--00--4'], // 3815 N Leavitt: black wooden porch with gable
   [-2802.7, -3442.3, '10p28100650-1840-4-3f4--01--4', { hip: [7.6, 11.3, 2] }], // 3816 N Leavitt: wide dormer, grey wooden porch with lattice
-  [-2757.1, -3446.5, '30e29500021-1224-4-3f0--00--4'], // 3817 N Leavitt: black cornice, black porch
+  [-2757.1, -3446.5, '30e2950001201224-4-3f0--00--4'], // 3817 N Leavitt: black cornice, black porch
   [-2802.9, -3451.2, '10k27410650-1820-4-3f04-00--4'], // 3818 N Leavitt: arched window group in the gable, porch gable with ornament
   [-2756.3, -3455.2, '30e28000021-122c-4-3f0--00--4'], // 3819 N Leavitt: dark green porch posts, stone porch base
   [-2803.1, -3460.6, '10p27410650-1840-4-3f4--01--4', { hip: [7.8, 11.4, 1] }], // 3822 N Leavitt: dormer with two windows, low iron fence
@@ -662,7 +662,7 @@ export const seen = photos([
   [-2277.9, -2961.2, '10p23410650-1220-4-3f01-00--4'], // 1933 W Addison: white urns before porch, low iron fence
   [-2285.5, -2963, '10p23412650-0820-4-3f00020--1'], // 1935 W Addison: red door, ornate white pediment, overhanging gable
   [-2293.3, -2961.3, '10j18412650-1820-4-3f01-20--1'], // 1939 W Addison: steep gabled porch, small panes in upper sashes, iron fence
-  [-2316, -2959.3, '20129010021-182404-3f0--00--4'], // 1945 W Addison: pale metal cornice, concrete stairs
+  [-2316, -2959.3, '201290100122182404-3f0--00--4'], // 1945 W Addison: pale metal cornice, concrete stairs
   [-2323.5, -2962.2, '10p18411650-0840-4-3f01-00--1'], // 1949 W Addison: white railing and lattice under porch
   [-2394.8, -2958.3, '205323---00----004-3f0--00---'], // 2007 W Addison
   [-2402.7, -2957, '200390020---022405-1n0--00--1', { high: 14.3 }], // 2009 W Addison: stone balustrades, iron balconies, round arched windows on top, stone corners
@@ -822,7 +822,7 @@ export const seen = photos([
   [-2213.5, -3613.2, '20035011040-050404-3e0--10--5'], // 1906-1908 W Byron: stone framed stair windows in the middle, arched stone entrance
   [-2223.5, -3613.4, '20027002050-080404-3e00-10--1'], // 1912 W Byron: brick gable, brick fence posts with iron fence
   [-2238.5, -3615.4, '10j28410650-1225-4-3e01-00--4'], // 1916 W Byron: blue painted bands, small balcony in the gable, brick fence
-  [-2353.4, -3577.9, '20737000121-18-504-3f0--00--4', { round: true }], // 1951-1953 W Byron: bright yellow brick with pale bands, dark cornice
+  [-2353.4, -3577.9, '20737000112018-504-3f0--00--4', { round: true }], // 1951-1953 W Byron: bright yellow brick with pale bands, dark cornice
   [-2554, -3571.3, '200370100122165c04-3f0--00--4', { round: true }], // 2053-2055 W Byron: recessed balconies in the middle, white cornice, pale stone base
   [-2606.6, -3604.4, '20137010300-182c04-3f0--00--5', { round: true }], // 2102-2104 W Byron: pale stone base, iron fence
   [-2609.5, -3573.2, '20637100121-0--404-3f2--00--3', { round: true }], // 2103-2105 W Byron: dark brick base, toothed brick corners, small middle windows
@@ -912,7 +912,7 @@ export const seen = photos([
   [-2092.1, -3067, '20028000021-182404-3f0--00--4'], // 1821 W Patterson: green wooden porch and stairs
   [-2097.9, -3120, '60j22505500-22-0-4-3f0--00--2'], // 1822 W Patterson: modern, white box overhanging dark ground floor, tall glass at the right
   [-2099.7, -3070.8, '10o18413650-1824-4-3f01-20--1'], // 1825 W Patterson: small pointed porch roof with green trim, wooden stairs
-  [-2110.1, -3119.3, '30d37300021-1220-4-3f0--00--4'], // 1826 W Patterson: rough stone blocks, yellow wooden porch and cornice
+  [-2110.1, -3119.3, '30d3730001221220-4-3f0--00--4'], // 1826 W Patterson: rough stone blocks, yellow wooden porch and cornice
   [-2106.6, -3066.4, '30d29500040-1824-4-3fg--00--4'], // 1827 W Patterson: curved parapet above a black cornice, wide concrete stairs
   [-2115.3, -3072.3, '20125312330-080404-3fh--00--2'], // 1829 W Patterson: stepped battlement parapet, door at ground level
   [-2116.8, -3109.9, '20135312330-281404-3fh--00--2'], // 1830 W Patterson: white hood over a door at ground level, stair windows above
