@@ -46,6 +46,7 @@ Began on ef04fc82, December 30, 02:12 UTC. Online before the round: 7a18865c.
 | windows 3 | 3d5915c51 | ground floors without a window beside the door, fronts of 5 to 13 m: 20 on c04e2c71, 167 after windows 1 and 2, 23 now; wider groups | side by side windows 1 alone brought nothing one sees: 10 closer, 12 less close, 92 no difference |
 | photo-rest 2, done | 1ab19ec14 | 157 houses in all after second or ordinary pictures; of 42 looked at all are the right house | the drive of December 2019 in West Town and Bucktown left out; five buildings taller than the survey says |
 | play 2, done | b8e14876e | cars that swing out judge the narrowest place (6 of 16 scenes touched, now 0); every front door with steps walked out of: 23 of 16,283 not straight, 10 of them beyond the map, 11 left, nobody shut in | the 11 in its report |
+| plain, done | 7ec7908df | 291 large buildings without a look of their own have a page, 23 after street photos, 268 from records only; five long blocks of Lincoln, Clark and Webster after photos; 13 houses in doubt mended | plausible guesses, not facts, where no photo is named; rows of town houses with one or two doors in place of one each |
 
 ### Houses of the chain beside their photos
 
@@ -157,3 +158,5 @@ Photo pages, on 140eb13e: a line a house, 849 of them 36 KB, 11 KB packed; at th
 - README.md, credits: "Street photos looked at while drawing: Mapillary and KartaView contributors, CC BY-SA 4.0; none is part of the game."
 
 ## What is left
+
+- **418 pages, 415 of them in `lincolneast.ts`, say that they rest on a photo in a listing**, 25 more on the text of a listing. They are from an earlier round and online. Such sites are closed to us, so these pages are being drawn again from street photos and records.

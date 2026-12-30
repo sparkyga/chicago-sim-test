@@ -318,7 +318,6 @@ export const seen = photos([
   [-344.5, -3600.1, '5055-010070-0--002-3e0--00a-7', { high: 21.6, round: true, kind: 'industrial' }], // 957 W Sheridan Road: white ornaments hanging from the parapet, glass ground floor
   [456.8, -2773.8, '208-1015500-056004-3d0--00-d4'], // 603 W Stratford Place: plain low block set back behind a yard, black awning
   [396.5, -2760.3, '200410103120050004-3d0-d00--6', { high: 14.6 }], // 623-625 W Stratford Place: white portico with pediment round the door, garage opening at left
-  [153.2, -3271.7, '20037012050-0--404-3d0--00---'], // 734-736 W Waveland: corner house, pointed parapet, pale stone round front windows
   [-478.7, -3243.4, '20435012521-029404-3e1-d80--2', { high: 11.801 }], // 1032 W Waveland: enclosed porches with red panels at the right end, glass blocks
   [-485.9, -3240.4, '20435012540-059404-3e0-d00--3', { high: 11.801 }], // 1034 W Waveland: curved stone ornament on parapet, enclosed porches with red panels
   [-504.9, -3249.2, '20435012540-089404-3e0-d00--4'], // 1040-1042 W Waveland: enclosed porches at left under green tiles, curved ornament on parapet
