@@ -13,7 +13,7 @@ Picture: `finish-northcenter.jpg`, twelve places before and after, game only.
 
 ## Crossed out in `open.md`
 
-Looked at, no fault any more or none in reality: awning -2018,-3108; slab -2049,-3118; fin -2827,-1855; red house -2074,-2896; garage look -2291,-3280; HALF INCH BOLT; bank with floating blocks (drawn anew); slanted beam -2389,-3621; green wall -2004,-2097; store -2570,-1632; Wolcott -2163,-2362 and -2396, -2147,-2463; white wall -1976,-2400; barn -2786,-2969; yellow boxes -2768,-2058 and -2321,-1559; ICE & COLD STORAGE and its fence; plank fence on Berenice; firs -2460,-1500 and -2151,-3096; St. Benedict's steps. **True to the photos**: the row of garages before shops at -2359,-2128; the red wall with five small windows at -2531,-1961; the long plain wall of the drugstore at -2978,-3740 (its brick is brown now). Bell's wing, parish hall and the dark block on Irving Park (its side toward the tracks): done.
+Looked at, no fault any more or none in reality: awning -2018,-3108; slab -2049,-3118; fin -2827,-1855; HALF INCH BOLT; bank with floating blocks (drawn anew); slanted beam -2389,-3621; green wall -2004,-2097; store -2570,-1632; Wolcott -2163,-2362 and -2396, -2147,-2463; white wall -1976,-2400; barn -2786,-2969; yellow boxes -2768,-2058 and -2321,-1559; ICE & COLD STORAGE and its fence; plank fence on Berenice; firs -2460,-1500 and -2151,-3096; St. Benedict's steps. **True to the photos**: the row of garages before shops at -2359,-2128; the red wall with five small windows at -2531,-1961; the long plain wall of the drugstore at -2978,-3740 (its brick is brown now). Bell's wing, parish hall and the dark block on Irving Park (its side toward the tracks): done.
 
 ## Checked
 
@@ -34,6 +34,10 @@ So the new rules brought no gain that can be measured here. Right in most cases:
 - Lines of other files taken out because a house was drawn here: `rest.ts` 3, `western.ts` 13, `southport.ts` 1, `lakeviewwest.ts` 1, `lakeviewwest-blocks.ts` one entry (2857 N Clybourn).
 
 ## Weak or open
+
+- **Folded gables, eleven seen on 360 views of the side streets**: on wooden houses whose mapped front has a bay, the gable follows the outline and comes out split, spiked or overhanging. Eye points: -3095,-3673.9; -2977.6,-3739.5; -2417.5,-2975; -2688.7,-3467.4; -2973.3,-3535.6; -2771.7,-3500.7; -2291.1,-2267.9; -2469.6,-3177.1; -2297.2,-3180.4; -2673.9,-3634.4; -2247.9,-3684.6. A rule, not mended here.
+- Strips and patches of glass block (rule) read as a teal plate over a window from across the street: -2448.9,-1650.1; -2558.4,-3275.3; -2941.7,-1946.2; -2130.4,-2086.1; -3064.7,-3091.1; -2474.3,-3704.9; -2148,-2979.4.
+- Blank upper fronts: -2290.6,-3279.9; -1944.2,-3203.1; -2073.6,-2896. The first and the last stand in `open.md` too, I had crossed them out after one look in winter; they are still faults. Large blank wall at the alley: -2659.7,-2929.3. The same red two-flat with a bay five times in a row: -2963.8,-3093.9 (the photos show such rows there, but not five alike).
 
 - Irving Park: most photos are taken from the walk, so floors over the shops are the survey's and the records'.
 - North of Clybourn, 1911 W Irving Park and 3738 N Lincoln: a squashed row of windows over the shops, no usable photo.
