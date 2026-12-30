@@ -129,7 +129,7 @@ The page does not load the whole program at the start. A file that only matters 
 NEAR=1 node tests/sim/run.mjs near
 ```
 
-  It writes `src/landmarks/near.json`: the blocks each part touches, and its `lowerFar` and `lamps`, which count from the start. A part that has changed since then is loaded before the start; the build names it. That is never wrong, only heavier.
+  It writes `src/landmarks/near.json`: the blocks each part touches, and its `lowerFar`, `greenFar` (artificial turf, which `lay` and `repave` report themselves) and `lamps`, which count from the start. A part that has changed since then is loaded before the start; the build names it. That is never wrong, only heavier.
 - **Drawings of a group**: `const { biograph } = later(() => import('./exteriors/biograph'))` in place of the import, then `group(g, id, x, z, r, biograph)` as always. `X.by((m) => m.pylons(1, 2))` is for drawings that have to be told something first.
 - **Drawings of a site**: `files: [HOUSE]` in `g.sites.add({ … })`, and `HOUSE.it!.house(g)` in its `build`. Anywhere else `HOUSE.it` may be null: ask first, and call `HOUSE.come()` if it is wanted early.
 

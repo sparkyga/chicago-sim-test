@@ -7,12 +7,15 @@ import { split } from './wrigley/ground';
 
 type XZ = [number, number];
 
+/** What becomes artificial turf shows from afar too. */
+const green = (g: Game, ring: XZ[], to: Record<number, number>) => { if (to[C.LAWN] === C.TURF || to[C.PITCH] === C.TURF) g.world.greenFar(ring, Object.keys(to).map(Number).filter((k) => to[k] === C.TURF)); };
+
 /** Changes what the ground is made of inside an outline, where the map has it wrong: `to` says which class becomes which other one, and
  *  everything else stays. The edge is cut along the outline. With `looks` only the picture changes, while routes and steps go on as before.
  *  Call it while the module registers, before any chunk loads. */
 export function repave(g: Game, ring: XZ[], to: Record<number, number>, looks = false) {
   const R = new Float32Array(ring.flat()), X = ring.map((q) => q[0]), Z = ring.map((q) => q[1]), box = [Math.min(...X), Math.max(...X), Math.min(...Z), Math.max(...Z)];
-  g.world.laid.push({ ring, box, to });
+  g.world.laid.push({ ring, box, to }); green(g, ring, to);
   g.world.onChunk.push((c, on) => {
     if (!on || c.x0 > box[1] || c.x0 + 256 < box[0] || c.z0 > box[3] || c.z0 + 256 < box[2]) return;
     for (const o of c.group.children) if (o instanceof THREE.Mesh && !(o instanceof THREE.InstancedMesh) && o.geometry.getAttribute('cls') && o.geometry.getAttribute('normal')) cut(o.geometry, c, ring, R, box, to);
@@ -23,7 +26,7 @@ export function repave(g: Game, ring: XZ[], to: Record<number, number>, looks = 
 /** A surface laid over whatever is there, such as rubber or wood chips: it looks like the class `look` and feels like `feel` underfoot. Water, streets and paint stay. */
 export function lay(g: Game, ring: XZ[], look: number, feel: number = C.PLAYGROUND, from: number[] = LAID) {
   const R = new Float32Array(ring.flat()), X = ring.map((q) => q[0]), Z = ring.map((q) => q[1]), box = [Math.min(...X), Math.max(...X), Math.min(...Z), Math.max(...Z)], of = (k: number) => Object.fromEntries([...from, look, feel].map((c) => [c, k])), a = of(look), b = of(feel);
-  g.world.laid.push({ ring, box, to: a });
+  g.world.laid.push({ ring, box, to: a }); green(g, ring, a);
   g.world.onChunk.push((c, on) => {
     if (!on || c.x0 > box[1] || c.x0 + 256 < box[0] || c.z0 > box[3] || c.z0 + 256 < box[2]) return;
     for (const o of c.group.children) if (o instanceof THREE.Mesh && !(o instanceof THREE.InstancedMesh) && o.geometry.getAttribute('cls') && o.geometry.getAttribute('normal')) cut(o.geometry, c, ring, R, box, a);
