@@ -3,7 +3,8 @@
 The camera's turn is mended by the edges of the houses (turn.py). Its place cannot be: it is off by up to a lot. So the helper finds the house himself, by the drawing: heights, widths, gables, gaps, colours of neighbors that are known.
 
   .venv/bin/python .v2/photos/strips.py PART [MAX=n]             houses without a page after a photo in any branch: the set PART-strip
-  .venv/bin/python .v2/photos/strips.py PART NOT=2019-12-12       leaves out a drive by its day: on this one in Wicker Park and Bucktown only one house in nine could be told from its neighbor
+  .venv/bin/python .v2/photos/strips.py PART ALL=1                also those that have a 360-degree picture, once these were read and showed too little. Move the earlier set to PART-strip1 first
+  NOT=2019-12-12       leaves out a drive by its day: on this one in Wicker Park and Bucktown only one house in nine could be told from its neighbor
   .venv/bin/python .v2/photos/strips.py PART TEST=1 MAX=n        houses that were read off 360-degree pictures: the set PART-test, to see how good this is
 Then lines.py PART-strip --jobs, lines.py PART-strip, and lines.py PART-strip --keep."""
 import os, sys
@@ -87,6 +88,7 @@ def main():
     def inside(at): return set(shapely.STRtree([b['poly'] for b in S]).query(shapely.points([(x, -z) for x, z in at]), predicate='within')[1].tolist()) if at else set()
     if O.get('TEST'): truth = kept(part, True); done = inside([k for k, v in truth.items() if v[1] >= 0.02 and v[2]['see'] == 'y']); S = [b for i, b in enumerate(S) if i in done]
     else: done = inside(paged(part)); S = [b for i, b in enumerate(S) if i not in done]; S = [b for b, k in zip(S, known(S)) if k[0] != 'hand' and b['style'] not in (9, 10, 11, 12, 13)]
+    was = {j['id'] for f_ in glob.glob(f'{D}/{part}-strip?*/sheets.json') for j in json.load(open(f_)).values()}; S = [b for b in S if b['id'] not in was]  # an earlier set that was read and moved to PART-strip1
     A = []
     for b, h, L in picks(S):
         yr, nw = record(b)['year'], rebuilt(b); L = [l for l in L if shows(l[1], b, yr, nw)]; C = []

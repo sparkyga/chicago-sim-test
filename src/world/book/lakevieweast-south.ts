@@ -51,7 +51,6 @@ const old: Page[] = [
 const walkups: Page[] = [
   { at: [-713.9, -2137], what: '3141 N Racine, flats since 1957: three flats, plain pale brick, wide windows; records, no photo', ...SIX, floors: 4, wall: 0xbda883, head: 'fifties', win: 'wide', top: 'coping', edge: 'none', marks: ['belt'], roof: 0xc3c0b8 },
   { at: [172.7, -2090.4], what: 'In the block south of Barry, 1927: flats, rose brown brick; records, no photo', ...SIX, floors: 3, wall: 0x9a6450, win: 'pair', top: 'metal', metal: 'black', edge: 'frieze', roof: 0xdcdad3 },
-  { at: [-514.5, -2046.4], what: '3111 N Seminary, 1920: six flats, sand brick, a frieze; records, no photo', ...SIX, floors: 3, wall: 0xbda883, top: 'stone', edge: 'frieze', win: 'triple', roof: 0xdcdad3 },
   { at: [-106.2, -2041.8], what: '850-852 W Barry: flats, cream brick, sun rooms; records, no photo', ...SIX, floors: 3, wall: 0xcdbf9f, bay: 'square', top: 'stone', edge: 'band', roof: 0xc3c0b8 },
   { at: [190.3, -2050.2], what: 'In the block south of Barry: flats in the middle of the block, sand brick, reached from Barry; records, no photo', ...SIX, floors: 3, wall: 0xbda883, win: 'pair', head: 'none', marks: ['belt'], roof: 0xdcdad3 },
   { at: [191.7, -2064.6], what: 'In the block south of Barry, 1927: flats behind Barry, tan brick; records, no photo', ...SIX, floors: 3, wall: 0xa98560, win: 'pair', marks: ['belt'], top: 'coping', roof: 0xdcdad3 },
@@ -102,7 +101,6 @@ const late: Page[] = [
   { at: [-169.9, -2037.7], what: '906 W Barry, 2003: four flats, limestone; records, no photo', ...LATE, marks: ['belt', 'quoins'], floors: 4, wall: 0xc2b8a2, win: 'triple', bay: 'square' },
   { at: [-153.9, -2038.4], what: '902 W Barry, 2011: three tall flats, smooth limestone; records, no photo', ...LATE, floors: 5, wall: 0xc2b8a2, type: 'balconies', win: 'french', roof: 0xc3c0b8 },
   { at: [230.5, -2015], what: '708 W Barry, 2003: eight flats in a very deep house, sand brick; records, no photo', ...LATE, floors: 4, wall: 0xbda883, type: 'balconies', roof: 0xc3c0b8 },
-  { at: [-921.8, -1971.5], what: '3053-3057 N Lakewood, 1991: one house of 1991 over its garage, sand brick; records, no photo', ...LATE, floors: 2, wall: 0xbda883, win: 'wide', top: 'coping', bay: 'none', roof: 0xc3c0b8 },
   { at: [-408.9, -1926.9], what: '3037 N Kenmore, 1999: four flats, tan brick, balconies; records, no photo', ...LATE, floors: 3, wall: 0xa98560, type: 'balconies', win: 'french', roof: 0xdcdad3 },
   { at: [289.3, -1890.3], what: '3012 N Waterloo, 1975: flats under a flat roof, their long side to a garden, tan brick; records, no photo', ...SEVENTY, floors: 3, wall: 0xa98560, round: true, roof: 0xdcdad3 },
   { at: [289.4, -1906.6], what: '3020 N Waterloo: the other side of the garden, brown brick; records, no photo', ...SEVENTY, floors: 3, wall: 0x85604c, round: true, type: 'slabs', roof: 0xdcdad3 },
@@ -154,7 +152,6 @@ const fresh: Page[] = [
 const avenues: Page[] = [
   { at: [195, -1890.8], what: '3001-3025 N Clark at Wellington, 1985: a low bent row of eight shops behind its car park, tan brick under one pale band; licences of December 2026, shape from the air, no photo', kind: 'store', base: 0.15, wall: 0xb09a7c, trim: 'cream', frame: 'black', win: 'wide', head: 'none', top: 'coping', edge: 'band', marks: [], bay: 'none', shop: false, made: true, roof: 0xdcdad3 },
   { at: [156.3, -1445.5], what: '740 W Diversey at Burling: one drug store with its door on the cut corner, sand brick, flat; licence of December 2026, shape from the air, no photo', kind: 'store', round: true, base: 0.15, wall: 0xbda883, trim: 'cream', frame: 'black', win: 'wide', head: 'none', top: 'coping', edge: 'band', marks: ['quoins'], bay: 'none', shop: false, made: true, roof: 0xdcdad3 },
-  { at: [-1253.3, -1405.2], what: '1438 W Diversey, 1908: two flats, sage boards, a gable; records, no photo', ...WOOD, floors: 2, wall: 0x93a08c, win: 'tall', bay: 'none', porch: 'posts', top: 'gable', roof: 0xc3c0b8 },
   { at: [-1246, -1406.8], what: '1434 W Diversey, 1901: two flats, altered in 2001, dark brown brick, a square bay; records, no photo', ...OLD, floors: 3, wall: 0x6f4a3e, win: 'pair', head: 'stone', bay: 'square', metal: 'green' },
   { at: [-1239.1, -1406.9], what: '1432 W Diversey, 1900: one home, grey blue boards; records, no photo', ...WOOD, floors: 2, wall: 0x8494a1, win: 'tall', bay: 'square', porch: 'posts', metal: 'green', roof: 0xdcdad3 },
   { at: [-1209.4, -1405.7], what: '1422 W Diversey, 1906: flats, tan shingles, a gable; records, no photo', ...WOOD, floors: 2, wall: 0xa58f70, win: 'pair', bay: 'slant', porch: 'hood', top: 'gable' },
@@ -165,7 +162,6 @@ const avenues: Page[] = [
   { at: [-981.8, -1414.9], what: '1314 W Diversey, 1888: three flats, grey stone, a square bay; records, no photo', ...OLD, floors: 3, wall: 0xb0a794, kind: 'greystone', win: 'pair', head: 'stone', bay: 'square', metal: 'green' },
   { at: [-902.1, -1419.1], what: '1254 W Diversey, 1887: six flats, red brick, a square bay; records, no photo', ...OLD, floors: 3, wall: 0x8d4b3c, win: 'pair', head: 'stone', bay: 'square', metal: 'brown', roof: 0xdcdad3 },
   { at: [-895.7, -1415.4], what: '1252 W Diversey, 1891: flats, yellow brown brick; records, no photo', ...OLD, floors: 3, wall: 0xb4946a, win: 'tall', head: 'stone', bay: 'none', metal: 'brown', roof: 0xdcdad3 },
-  { at: [-1117.2, -2014.9], what: '3103 N Southport, 1889: one home, brown brick, a square bay; records, no photo', ...OLD, floors: 2, wall: 0x85604c, win: 'tall', head: 'stone', bay: 'square', top: 'gable' },
   { at: [-1110.7, -1667.6], what: '2923 N Southport, 2025: one home, pale grey brick; records, no photo', ...NEW, floors: 3, wall: 0xb6b0a6, type: 'loggias', roof: 0xdcdad3 },
   { at: [-1097, -1313.8], what: '2739 N Southport, 1999: one home, sand brick; records, no photo', ...LATE, floors: 3, wall: 0xbda883, win: 'pair', bay: 'none', roof: 0x9c9a95 },
   { at: [-620.1, -1327.4], what: '2751 N Lincoln, 1889: two flats, grey blue boards, a gable; records, no photo', ...WOOD, floors: 2, wall: 0x8494a1, win: 'tall', bay: 'square', porch: 'stack', top: 'gable', roof: 0x7d6f61 },
