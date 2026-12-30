@@ -27,7 +27,7 @@ After every merge that changes shops, pages or `today.ts`: `python3 -I pipeline/
 ## Tests on the way
 
 - 140eb13e (the chain): tsc, `book near fronts` green.
-- ceef4e24 (names): tsc, data, `book switches`, browser `shaders` green.
+- ceef4e24 (names): tsc, data, `book switches houses` (houses 15 minutes beside other suites), browser `shaders` green.
 
 ## The full set
 
