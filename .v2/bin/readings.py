@@ -33,11 +33,11 @@ for q in files:
         if d: seen[d['at']] = {**seen.get(d['at'], {}), **d}
 for at, d in seen.items():
     x, z = map(float, at.split(',')); k = house(x, z); o = old.get(k); b = B[k]; t = b.get('tags') or {}; addr = f"{t.get('addr:housenumber', '')} {t.get('addr:street', '').replace('North ', 'N ').replace('West ', 'W ').replace(' Street', '').replace(' Avenue', '').replace(' Place', ' Pl')}".strip()
-    if d.get('skip') or not d.get('see') or d.get('fit') is None or not d.get('kind') or d['fit'] == 3: continue
-    if (o and o.get('made')) or k in hung: 
+    if d.get('skip') or not d.get('see') or d.get('fit') is None or not d.get('kind') or d['fit'] == 3 and not d.get('set'): continue
+    if ((o and o.get('made')) or k in hung) and not d.get('set'): 
         if d['fit'] <= 1 or d.get('note'): left.append(f"{at} {addr} fit {d['fit']}: {d.get('note', '')[:300]}")
         continue
-    if d['fit'] == 2 and (o or d['see'] < 2 or 'wall' not in d): continue
+    if d['fit'] == 2 and not d.get('set') and (o or d['see'] < 2 or 'wall' not in d): continue
     v = {}; P = o or {}; pitched = b.get('roof') is not None
     for a, w in SAY.items():
         if d.get(a) in w: v[a] = d[a]
@@ -64,10 +64,12 @@ for at, d in seen.items():
         if len(s) + len(part) > 170 and s: break
         s += (' ' if s else '') + part
     s = re.sub(r'\b(Metres|WALL)\b.*$|\(records[^)]*\)', '', s).strip(); s = s[:1].lower() + s[1:]; S_ = sorted(SEEN.get(at, []), key=lambda p: (-p[7], -p[5])); year = S_[0][1][:4] if S_ else '2024'
+    v.update({a: w for a, w in (d.get('set') or {}).items()})
+    for a in [a for a, w in v.items() if w is None]: v.pop(a)
     word = {'frame': 'boards', 'brick': 'brick', 'greystone': 'grey stone', 'store': 'a shop with floors above' if v.get('floors', 1) > 1 else 'a shop', 'courtyard': 'a block of flats', 'modern': 'a newer building', 'industrial': 'a workshop', 'bigbox': 'a store'}[v['kind']]
     v['what'] = f"{addr}: {s.rstrip('.; ') if s and re.search('brick|board|stone|shingle|flat|house|shop|box', s[:60]) else word + (', ' + s.rstrip('.; ') if s else '')}; street photo of {d.get('year', year)}" + (', only partly seen' if d['see'] < 2 else ''); rows.append((k, x, z, v, o))
     if o: mem[at] = {a: o[a] for a in ('high', 'round', 'roof', 'flat', 'sells') if a in o}
-order = 'what kind floors base high flat round wall side roof trim frame metal win head top edge marks set bay door porch shop sells type'.split()
+order = 'what kind floors base high flat round wall side roof trim frame metal win head top edge marks set bay door porch shop sells type made'.split()
 def lit(a, v): return v if a in ('wall', 'side', 'roof') and isinstance(v, str) else hex(v) if a in ('wall', 'side', 'roof') else 'true' if v is True else 'false' if v is False else str(v) if isinstance(v, (int, float)) else '[' + ', '.join(f"'{m}'" for m in v) + ']' if isinstance(v, list) else "'" + v + "'"
 T_ = "import type { Page } from './index';\n\n/** " + head + " */\nexport const " + name + ': Page[] = [\n' + ''.join('  { at: [%s, %s], %s },\n' % (x, z, ', '.join(f'{a}: {lit(a, v[a])}' for a in order if a in v)) for _, x, z, v, _ in rows) + '];\n'
 open(out, 'w').write(T_)
