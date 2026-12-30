@@ -80,7 +80,6 @@
 576.4,1369.2|2019-07|0.000|p|2+b|10|gable|brick red|cream|none|L|hood|-|-|eave|home|black iron stairs, pale base, red door|red
 576.7,1375.4|2019-07|0.000|p|2+b|10|-|brick red|white|none|L|flat|triple 2 white|stone|-|home|pale stone base, black steel stairs, iron fence
 600,236.9|2023-07|0.016|y|2+b|-|flat|brick red|cream|slant C 2|-|-|tall 3 black|none|plain|home|black metal bay, high brick garden wall with plants
-600.3,217.3|2023-07|0.019|y|2+a1|0|gable|brick red|grey|none|R|-|tall 2 grey|arch|eave|home|brick cottage with brackets under the eaves, brick garden wall
 601,229.4|2023-07|0.017|y|2+b|-|flat|brick red|cream|slant C 2|-|-|tall 3 black|none|plain|home|black metal bay, high brick garden wall with plants
 604.4,290|2023-07|0.009|y|3+b|3|flat|stone limestone|brown|slant R 2-3|L|recess|tall 4 brown|none|cornice|home|dark brown metal bay on smooth stone, deep doorway
 605.4,281.9|2023-07|0.010|y|3+a3+b|8|mansard|brick grey|grey|none|R|stack|triple 1 black|none|stone|home|deep loggias on two floors, pale slate roof, stone stairs

@@ -119,7 +119,6 @@ export const seen = photos([
   [610, 273.7, '20339000021-020404-362--00--3'], // 1936 N Mohawk: narrow, stone frames round the windows, iron fence
   [648.7, 260.8, '200380010122020405-360--00--1', { high: 15.7 }], // 1941 N Mohawk: one half of a double house, wide arched window below
   [600, 236.9, '2002700050021--404-364--00--3', { high: 8.801 }], // 1948 N Mohawk: black metal bay, high brick garden wall with plants
-  [600.3, 217.3, '20021150150-08-004-3621-00--2', { round: true }], // 1954-1956 N Mohawk: brick cottage with brackets under the eaves, brick garden wall
   [658.5, 275, '200370000122180404-360--10--4'], // 1935 N Mohawk St: heavy carved stone frame round the door, stone stair walls
   [649.9, 268, '20849001021-080404-361--10--2'], // 1937 N Mohawk St 1: deep covered balconies at the right on upper floors
   [663, 689.1, '30c45002021-0504-4-360--10--3', { high: 13.201 }], // 1733 N Mohawk St 1N: dark red brick strips between limestone, curved dormers in grey roof
