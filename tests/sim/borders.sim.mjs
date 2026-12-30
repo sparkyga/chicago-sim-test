@@ -19,7 +19,7 @@ for (const { i, j, a } of G.values()) {
   for (let b = 0; b < a.bstyle.length; b++) {
     if (!home(a, b)) continue; const s = a.rv0[a.pr0[a.bp0[b]]], r = outline(a, b), m = r.length / 2;
     for (let q = 0; q < m; q++) {
-      if ((a.vf[s + q] & 7) !== 6) continue; const n = (q + 1) % m, x = r[q * 2], z = r[q * 2 + 1], l = Math.hypot(r[n * 2] - x, r[n * 2 + 1] - z), ux = (r[n * 2] - x) / l, uz = (r[n * 2 + 1] - z) / l; if (l < 2) continue;
+      if ((a.vf[s + q] & 7) !== 6) continue; const n = (q + 1) % m, x = r[q * 2], z = r[q * 2 + 1], l = Math.hypot(r[n * 2] - x, r[n * 2 + 1] - z), ux = (r[n * 2] - x) / l, uz = (r[n * 2 + 1] - z) / l; if (l < 1.2) continue;
       for (let o = -1.5; o <= l + 1.5; o += 0.4) for (let d = 0; d < 14; d += 0.4) { const X = x + ux * o - uz * d, Z = z + uz * o + ux * d, O = [-X, X - S, -Z, Z - S], k = O.findIndex((v) => v >= 0); if (k < 0) continue; if (O.filter((v) => v >= 0).length > 1) break; need[k][Math.floor((k < 2 ? Z : X) * 2)] = 1; if (paved(ground(i, j, X, Z))) break; }
     }
   }

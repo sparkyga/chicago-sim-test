@@ -520,17 +520,19 @@ const climb = (room: number) => { const [D, T, rise] = FLIGHTS[FLIGHTS.length - 
 const asDrawn = (a: Pack['a'], b: number, i: number, j: number, K: Look) => { const q = a.bp0[b], v = a.vxy; return frontLook(a, b, q, K, !!(a.vf[i] & PLAIN), a.proof[q] >= 0, goesOn(a, b, q, v[i * 2] * 0.01, v[i * 2 + 1] * 0.01, v[j * 2] * 0.01, v[j * 2 + 1] * 0.01)); };
 /** As many floors as are drawn: the record may know of none. */
 const drawnFloors = (a: Pack['a'], b: number, K: Look) => { const q = a.bp0[b], flat = a.proof[q] < 0; return floors(K, false, a.bfl?.[b] ?? 0, (a.pz1[q] - a.bgmed[b]) * 0.01 + (flat ? PARAPET[K.style] ?? 0 : 0), flat).n; };
+/** Half the width of the steps, for two doors or one. In a short wall beside a bay they end where the wall does. */
+export const stepsOf = (twin: boolean, L: number, u: number) => { const w = twin ? 1.15 : STOOP.width / 2; return L < 3 ? Math.min(w, Math.max(0.5, Math.min(u, L - u))) : w; };
 /** Metres from the front doors of a house straight out to the sidewalk, over the width of the steps. */
 function room(a: Pack['a'], b: number, K: Look): number {
   const paved = GROUND.get(a); if (!paved) return 7;
-  const { bp0, pr0, rv0, vxy, vf } = a, s = rv0[pr0[bp0[b]]], e = rv0[pr0[bp0[b]] + 1], w = K.twin ? 1.15 : STOOP.width / 2; let least = 7;
+  const { bp0, pr0, rv0, vxy, vf } = a, s = rv0[pr0[bp0[b]]], e = rv0[pr0[bp0[b]] + 1]; let least = 7;
   for (let i = s; i < e; i++) {
     if ((vf[i] & 7) !== 6) continue;
-    const j = i + 1 < e ? i + 1 : s, x = vxy[i * 2] * 0.01, z = vxy[i * 2 + 1] * 0.01, dx = vxy[j * 2] * 0.01 - x, dz = vxy[j * 2 + 1] * 0.01 - z, l = Math.hypot(dx, dz), ux = dx / l, uz = dz / l; if (l < 2.2) continue;
-    for (const u of frontOf(asDrawn(a, b, i, j, K), l, drawnFloors(a, b, K), false, true).doors) for (const o of [-w, -w / 2, 0, w / 2, w]) {
+    const j = i + 1 < e ? i + 1 : s, x = vxy[i * 2] * 0.01, z = vxy[i * 2 + 1] * 0.01, dx = vxy[j * 2] * 0.01 - x, dz = vxy[j * 2 + 1] * 0.01 - z, l = Math.hypot(dx, dz), ux = dx / l, uz = dz / l; if (l < 1.2) continue;
+    for (const u of frontOf(asDrawn(a, b, i, j, K), l, drawnFloors(a, b, K), false, true).doors) { const w = stepsOf(!!K.twin, l, u); for (const o of [-w, -w / 2, 0, w / 2, w]) {
       let d = 0; while (d < least && !paved(x + ux * (u + o) - uz * (d + 0.1), z + uz * (u + o) + ux * (d + 0.1))) d += 0.1;
       least = Math.min(least, d);
-    }
+    } }
   }
   return least;
 }
