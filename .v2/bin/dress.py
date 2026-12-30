@@ -51,7 +51,7 @@ def close(l, i):  # the end of the object that begins at i
 def edit(l, i, ch):
     j = close(l, i); s = l[i:j + 1]
     for k, v in ch.items():
-        m = re.search(r"(?<=[{,] )" + k + r": ('(?:[^'\\]|\\.)*'|\[[^\]]*\]|[^,}]+?)(?=, | })", s)
+        m = re.search(r"(?<=[{,] )" + k + r": ('(?:[^'\\]|\\.)*'|\"[^\"]*\"|\[[^\]]*\]|[^,}]+?)(?=, | })", s)
         if v is None:
             if m: s = s[:m.start()] + s[m.end():]; s = s.replace(', , ', ', ').replace(',  }', ' }').replace(', }', ' }')
         elif m: s = s[:m.start()] + f'{k}: {v}' + s[m.end():]

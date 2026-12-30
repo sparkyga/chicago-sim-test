@@ -65,8 +65,6 @@ export function sides(g: Game) {
   put(g, 'ln:sides-marshfield', -1585, -782, [{ q: [-1569.8, -782.7, -1600.6, -782], y: 0.5, u: 3.5, n: 2, houses: 4, frame: 0xd9d5cb, cols: [0xa77262, 0x9b6758] }]); // Altgeld at Marshfield
   put(g, 'ln:sides-paulina', -1694, -956, [{ q: [-1700.2, -956.3, -1688.5, -956.5], y: 1, u: 3.3, n: 4, bays: [-3.6, 3.6], bw: 3.2, frame: 0xd9d5cb, bay: 0xc9c0ac, code: CUT, trim: 0xd8d1c0, door: 0, over: 'stone', tint: 0xcbc1ad }]); // 1655 W Wrightwood
   put(g, 'ln:sides-ashland', -1530, -866, [
-    { q: [-1529.1, -866.4, -1528.8, -851.9], y: 0.8, u: 3.4, n: 4, balc: [-4.8, 4.8], w: 3.2, d: 1.4, rail: 'bars', slab: 0xb9b2a5, from: 1, bays: [0], bw: 3, frame: 0xd9d5cb, bay: 0x935842, trim: 0xcbc1ad, door: 0, over: 'stone', tint: 0xcbc1ad }, // 2522 N Ashland
-    { q: [-1529.8, -881.3, -1529.4, -868], y: 0.8, u: 3.4, n: 4, balc: [-4.3, 4.3], w: 3, d: 1.4, rail: 'bars', slab: 0xb9b2a5, from: 1, bays: [0], bw: 3, frame: 0xd9d5cb, bay: 0xa9916e, trim: 0xcbc1ad, door: 0, over: 'stone', tint: 0xcbc1ad }, // 2530
   ]);
   put(g, 'ln:sides-ashland2', -1539, -1260, [
     { q: [-1538.6, -1227.1, -1538.3, -1212], y: 0.8, u: 3.2, n: 4, bays: [-4.8, 4.8], bw: 3.6, frame: 0xd9d5cb, bay: 0x74423a, trim: 0xcbc1ad, door: 0, over: 'stone', tint: 0xcbc1ad }, // 2708
